@@ -727,6 +727,56 @@ export function TriggerConfigFields({ triggerType, value, onChange, stacked }: P
     }
     case "activity_scheduled":
       return <ActivityScheduledFields value={value} patch={patch} />;
+    case "activity_created":
+      return (
+        <div className="space-y-3">
+          <div className={pair}>
+            <PipelineSelect
+              id="tc-act-pipe"
+              label="Pipeline (opcional)"
+              value={String(value.pipelineId ?? "")}
+              onChange={(pid, pipelineName) =>
+                patch({
+                  pipelineId: pid,
+                  pipelineName,
+                  stageIds: [],
+                  stageNames: [],
+                })
+              }
+            />
+            <StageMultiSelect
+              id="tc-act-stage"
+              label="Estágio do negócio (opcional)"
+              values={readStageIdsFromConfig(value, "stage")}
+              onChange={(sids, owner, names) =>
+                patch({
+                  stageIds: sids,
+                  stageNames: names,
+                  ...(owner && !value.pipelineId
+                    ? { pipelineId: owner.id, pipelineName: owner.name }
+                    : {}),
+                })
+              }
+              pipelinesFromValue={String(value.pipelineId ?? "")}
+              helper="Só dispara se o negócio estiver num destes estágios."
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Tipo de tarefa</Label>
+            <DropdownGlass
+              triggerClassName="w-full"
+              value={typeof value.activityType === "string" ? value.activityType : ""}
+              options={ACTIVITY_TYPE_OPTIONS}
+              onValueChange={(v) => patch({ activityType: v })}
+            />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Dispara quando alguém cria uma tarefa vinculada a um negócio. Tarefas
+            criadas por automação não disparam. No Webhook use{" "}
+            {"{{data.activityTitle}}"} e {"{{activityCompany.id}}"} (empresa da tarefa).
+          </p>
+        </div>
+      );
     case "message_received":
     case "message_sent":
       return (

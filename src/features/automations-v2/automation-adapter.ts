@@ -32,6 +32,7 @@ const TRIGGER_LABEL: Record<string, AutomationTrigger> = {
   call_made: "Ligação realizada",
   call_permission_granted: "Permissão de ligação concedida",
   activity_scheduled: "Horário da tarefa",
+  activity_created: "Tarefa criada no negócio",
   manual: "Manual",
 };
 

@@ -31,6 +31,8 @@ export type AutomationTriggerType =
   | "whatsapp_session_expiring"
   /** Horário da tarefa (Activity.scheduledAt), com deslocamento antes/depois. */
   | "activity_scheduled"
+  /** Tarefa criada vinculada a um negócio. */
+  | "activity_created"
   | "lead_distributed"
   | "manual";
 
@@ -60,6 +62,7 @@ export const AUTOMATION_TRIGGER_TYPES: AutomationTriggerType[] = [
   "attendance_closing",
   "whatsapp_session_expiring",
   "activity_scheduled",
+  "activity_created",
   "lead_distributed",
   "manual",
 ];
@@ -247,6 +250,7 @@ export function triggerTypeLabel(t: string): string {
     attendance_closing: "Atendimento sendo encerrado",
     whatsapp_session_expiring: "Sessão do WhatsApp prestes a encerrar",
     activity_scheduled: "Horário da tarefa",
+    activity_created: "Tarefa criada no negócio",
     lead_distributed: "Lead distribuído (consultor humano)",
     manual: "Manual (executar pela conversa)",
   };
@@ -500,6 +504,15 @@ export function summarizeTriggerConfig(
       return `${String(c.hoursBeforeExpiry ?? 1)}h antes do encerramento`;
     case "activity_scheduled":
       return describeActivitySchedule(c);
+    case "activity_created": {
+      const parts: string[] = [];
+      if (c.pipelineName || c.pipelineId) parts.push(`Pipeline: ${String(c.pipelineName || c.pipelineId)}`);
+      const stageNames = Array.isArray(c.stageNames) ? c.stageNames.filter(Boolean) : [];
+      if (stageNames.length) parts.push(`Estágio: ${stageNames.join(", ")}`);
+      const type = typeof c.activityType === "string" ? c.activityType : "";
+      if (type) parts.push(ACTIVITY_SCHEDULE_TYPE_LABEL[type] ?? type);
+      return parts.length ? parts.join(" · ") : "Qualquer tarefa em negócio";
+    }
     case "lifecycle_changed": {
       const to = c.toLifecycle ?? c.lifecycleStage;
       const from = c.fromLifecycle ?? c.from;
@@ -1289,6 +1302,8 @@ export function defaultTriggerConfig(triggerType: string): Record<string, unknow
       return { departmentId: "", tabulationId: "", tabulationLabel: "", requireTabulation: false };
     case "whatsapp_session_expiring":
       return { hoursBeforeExpiry: 1 };
+    case "activity_created":
+      return { pipelineId: "", stageIds: [], activityType: "" };
     case "activity_scheduled":
       return {
         timing: "before",

@@ -30,6 +30,8 @@ export type WebhookVariableGroup =
   | "Automação"
   | "Sistema"
   | "Evento"
+  | "Tarefa"
+  | "Empresa da tarefa"
   | "Campos customizados do contato"
   | "Campos customizados do negócio";
 
@@ -280,6 +282,26 @@ export const WEBHOOK_VARIABLE_OPTIONS: WebhookVariableOption[] = [
     defaultKeyPath: "hoje",
   },
 
+  // ─── Tarefa (gatilhos "Tarefa criada no negócio" / "Horário da tarefa") ─
+  { group: "Tarefa", key: "data.activityId", token: "{{data.activityId}}", label: "ID da tarefa", hint: "Gatilhos de tarefa", defaultKeyPath: "activity_id" },
+  { group: "Tarefa", key: "data.activityTitle", token: "{{data.activityTitle}}", label: "Título", defaultKeyPath: "activity_title" },
+  { group: "Tarefa", key: "data.activityType", token: "{{data.activityType}}", label: "Tipo (TASK, CALL, MEETING…)", defaultKeyPath: "activity_type" },
+  { group: "Tarefa", key: "data.activityDescription", token: "{{data.activityDescription}}", label: "Descrição", defaultKeyPath: "activity_description" },
+  { group: "Tarefa", key: "data.activityScheduledAt", token: "{{data.activityScheduledAt}}", label: "Agendada para (ISO)", defaultKeyPath: "activity_scheduled_at" },
+  { group: "Tarefa", key: "data.activityScheduledAtFormatted", token: "{{data.activityScheduledAtFormatted}}", label: "Agendada para (dd/mm/aaaa hh:mm)", defaultKeyPath: "activity_scheduled_at_br" },
+  // ─── Empresa da tarefa (backend: automation-activity-company.ts) ─
+  { group: "Empresa da tarefa", key: "activityCompany.id", token: "{{activityCompany.id}}", label: "ID da empresa", hint: "Empresa vinculada à tarefa do gatilho; vazio se não houver", defaultKeyPath: "company_id" },
+  { group: "Empresa da tarefa", key: "activityCompany.number", token: "{{activityCompany.number}}", label: "Número (ID na tela)", defaultKeyPath: "company_number" },
+  { group: "Empresa da tarefa", key: "activityCompany.name", token: "{{activityCompany.name}}", label: "Nome", defaultKeyPath: "company_name" },
+  { group: "Empresa da tarefa", key: "activityCompany.cnpj", token: "{{activityCompany.cnpj}}", label: "CNPJ", defaultKeyPath: "company_cnpj" },
+  { group: "Empresa da tarefa", key: "activityCompany.email", token: "{{activityCompany.email}}", label: "E-mail", defaultKeyPath: "company_email" },
+  { group: "Empresa da tarefa", key: "activityCompany.phone", token: "{{activityCompany.phone}}", label: "Telefone", defaultKeyPath: "company_phone" },
+  { group: "Empresa da tarefa", key: "activityCompany.address", token: "{{activityCompany.address}}", label: "Endereço", defaultKeyPath: "company_address" },
+  { group: "Empresa da tarefa", key: "activityCompany.cep", token: "{{activityCompany.cep}}", label: "CEP", defaultKeyPath: "company_cep" },
+  { group: "Empresa da tarefa", key: "activityCompany.city", token: "{{activityCompany.city}}", label: "Cidade", defaultKeyPath: "company_city" },
+  { group: "Empresa da tarefa", key: "activityCompany.state", token: "{{activityCompany.state}}", label: "UF", defaultKeyPath: "company_state" },
+  { group: "Empresa da tarefa", key: "activityCompany.industry", token: "{{activityCompany.industry}}", label: "Setor", defaultKeyPath: "company_industry" },
+  { group: "Empresa da tarefa", key: "activityCompany", token: "{{activityCompany}}", label: "Empresa completa (JSON)", hint: "Objeto inteiro da empresa", defaultKeyPath: "company" },
   // ─── Evento ──────────────────────────────────────────────
   {
     group: "Evento",
@@ -302,6 +324,8 @@ export const WEBHOOK_VARIABLE_OPTIONS: WebhookVariableOption[] = [
 export const WEBHOOK_VARIABLE_GROUPS: WebhookVariableGroup[] = [
   "Negócio",
   "Produto do negócio",
+  "Tarefa",
+  "Empresa da tarefa",
   "Contato",
   "Anúncio (Meta CTWA)",
   "Campos customizados do negócio",
