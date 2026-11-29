@@ -361,7 +361,12 @@ function formatMoneyPlain(value: number): string {
   return value.toFixed(2).replace(".", ",");
 }
 
-function buildCourseOfferMessage(input: {
+/**
+ * Bloco padrão de um produto com ficha (nível, grau, modalidade, duração)
+ * quando a org não tem modelo de mensagem próprio. Texto neutro: sem copy de
+ * venda de nicho — só os dados preenchidos do produto e o preço.
+ */
+function buildDetailedProductMessage(input: {
   name: string;
   levelLabel: string;
   grau: string;
@@ -369,35 +374,36 @@ function buildCourseOfferMessage(input: {
   semesterLabel: string;
   basePrice: number;
   promoPrice: number;
-  /** Pós-graduação: parcelas da cota selecionada. */
+  /** Parcelas da opção de preço selecionada. */
   installments?: number | null;
 }): string {
-  const lines = [
-    `🎓 Conheça o curso de ${input.name}!`,
-    "",
-    "Confira as principais informações:",
-    "",
-    `📚 Nível: ${input.levelLabel}`,
-    `🎓 Grau: ${input.grau}`,
-    `💻 Modalidade: ${input.modeLabel}`,
-    `⏳ Duração: ${input.semesterLabel}`,
+  const lines = [`📦 ${input.name}`, ""];
+  const details: Array<[string, string]> = [
+    ["Nível", input.levelLabel],
+    ["Grau", input.grau],
+    ["Modalidade", input.modeLabel],
+    ["Duração", input.semesterLabel],
   ];
+  for (const [label, value] of details) {
+    const v = value.trim();
+    if (v && v !== "—") lines.push(`${label}: ${v}`);
+  }
   if (
     input.installments != null &&
     Number.isFinite(input.installments) &&
     input.installments > 0
   ) {
-    lines.push(`💳 Parcelas: ${input.installments}x`);
+    lines.push(`Parcelas: ${input.installments}x`);
   }
-  lines.push(
-    "",
-    `💰 Valor original: ~R$ ${formatMoneyPlain(input.basePrice)}~`,
-    `🔥 Valor promocional: R$ ${formatMoneyPlain(input.promoPrice)}`,
-    "",
-    "Essa é uma condição especial disponível para sua inscrição. 😊",
-    "",
-    "Se tiver interesse, me avise por aqui que te explico os próximos passos para garantir sua vaga e aproveitar o desconto! 🎓",
-  );
+  if (lines.length > 2) lines.push("");
+  if (input.promoPrice < input.basePrice - 0.005) {
+    lines.push(
+      `Valor original: ~R$ ${formatMoneyPlain(input.basePrice)}~`,
+      `Valor promocional: R$ ${formatMoneyPlain(input.promoPrice)}`,
+    );
+  } else {
+    lines.push(`Valor: R$ ${formatMoneyPlain(input.basePrice)}`);
+  }
   return lines.join("\n");
 }
 
@@ -746,7 +752,7 @@ export function DealProductsSection({
     const promoPrice =
       basePrice * (1 - Math.min(100, Math.max(0, Number(item.discount) || 0)) / 100);
 
-    return buildCourseOfferMessage({
+    return buildDetailedProductMessage({
       name: product.name ?? item.productName,
       levelLabel: level,
       grau,

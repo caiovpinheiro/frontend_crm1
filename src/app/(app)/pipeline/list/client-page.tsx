@@ -397,7 +397,7 @@ export default function V2PipelineListClientPage() {
               optionsLoading={filterOptionsLoading}
               sortKey={sortKey}
               onSortKeyChange={setSortKey}
-              placeholder="Buscar por título, contato, CPF, RGM…"
+              placeholder="Buscar por título, contato, CPF…"
               pipelineId={pipelineId}
               onFilterPanelOpenChange={setFilterPanelOpen}
               onPickDeal={(deal) => {

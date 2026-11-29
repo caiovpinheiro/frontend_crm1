@@ -10,10 +10,10 @@ export type KeepsTourScene = "pipeline" | "inbox";
 const SAMPLE_NOTES = [
   {
     title: "Script de preço",
-    body: "A mensalidade deste curso é de R$ 249. Posso enviar o plano de pagamento.",
+    body: "A assinatura deste plano é de R$ 249 por mês. Posso enviar as condições de pagamento.",
   },
   {
-    title: "Checklist matrícula",
+    title: "Checklist de fechamento",
     body: "Documentos, contrato assinado e confirmação do primeiro boleto.",
   },
 ] as const;

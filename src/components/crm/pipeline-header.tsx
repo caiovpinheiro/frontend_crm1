@@ -100,7 +100,7 @@ export function PipelineHeader({
   tabCounts,
   search,
   onSearchChange,
-  searchPlaceholder = "Buscar por título, contato, CPF, RGM…",
+  searchPlaceholder = "Buscar por título, contato, CPF…",
   searchSlot,
   period,
   menuSlot,
