@@ -463,10 +463,10 @@ export const STEP_FIELDS: Record<string, EditorField[]> = {
       label: "O que muda de responsável",
       allowEmpty: false,
       options: [
-        { value: "", label: "Contato (padrão)" },
+        { value: "", label: "Seguir o 'Aplicar em' (padrão)" },
         { value: "conversation_only", label: "Só a conversa" },
       ],
-      hint: "Só a conversa: o agente atende a conversa; contato e negócio ficam com o dono atual.",
+      hint: "Padrão: muda o responsável do que estiver em 'Aplicar em' (contato ou negócio). Só a conversa: o agente atende a conversa; contato e negócio ficam com o dono atual.",
     },
     { kind: "select", key: "target", label: "Aplicar em", options: TARGET_OPTS },
     {

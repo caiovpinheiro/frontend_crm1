@@ -30,7 +30,7 @@ describe("transfer_to_ai_agent — campos", () => {
         kind: "select",
         label: "O que muda de responsável",
         options: [
-          { value: "", label: "Contato (padrão)" },
+          { value: "", label: "Seguir o 'Aplicar em' (padrão)" },
           { value: "conversation_only", label: "Só a conversa" },
         ],
       }),
