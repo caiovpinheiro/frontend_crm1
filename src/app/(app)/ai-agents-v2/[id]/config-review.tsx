@@ -19,6 +19,7 @@ import { apiFetch, parseApiResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 import { IconChip, Pill, SURFACE, Segmented, type Tone } from "./ui";
+import { ProtectedFieldsNotice, ProtectedTag, isProtectedChangePath } from "./protected-fields";
 
 type Model = { id: string; name: string; provider?: "openai" | "anthropic"; hint?: string };
 
@@ -40,6 +41,8 @@ type Suggestion = {
   atendimentos?: string[];
   pontos?: string[];
   rebaixada?: string;
+  /** Campos protegidos que a sugestão tocaria (E0.7d): ignorados, só mudam à mão com publicação. */
+  protegidos?: string[];
 };
 
 type Run = {
@@ -139,7 +142,7 @@ export function ConfigReviewCard({
 
   const apply = useMutation({
     mutationFn: (ids: string[]) =>
-      send<{ applied: string[]; failed: Array<{ id: string; erro: string }> }>(`/api/ai-agents-v2/${agentId}/review/${current!.id}/apply`, { suggestionIds: ids }, "Erro ao aplicar."),
+      send<{ applied: string[]; failed: Array<{ id: string; erro: string; protegidos?: string[] }> }>(`/api/ai-agents-v2/${agentId}/review/${current!.id}/apply`, { suggestionIds: ids }, "Erro ao aplicar."),
     onSuccess: (r) => {
       if (r.applied.length > 0) {
         toast.success(`${r.applied.length} ${r.applied.length === 1 ? "sugestão aplicada" : "sugestões aplicadas"} no rascunho. Teste antes de publicar.`);
@@ -354,7 +357,8 @@ export function ConfigReviewCard({
                         )}
                         {s.recusada && <Pill tone="slate">recusada</Pill>}
                         {!s.aplicavel && s.alteracoes.length === 0 && <Pill tone="sky">fazer à mão</Pill>}
-                        {!s.aplicavel && s.alteracoes.length > 0 && <Pill tone="rose">não aplicável</Pill>}
+                        {!s.aplicavel && s.alteracoes.length > 0 && !s.protegidos?.length && <Pill tone="rose">não aplicável</Pill>}
+                        {!!s.protegidos?.length && !s.aplicada && <ProtectedTag />}
                       </div>
                       {s.problema && <p className="text-[13px]">{s.problema}</p>}
                       {s.correcao && (
@@ -363,7 +367,11 @@ export function ConfigReviewCard({
                           {s.correcao}
                         </p>
                       )}
-                      {s.erro && <p className="text-xs text-rose-600 v2-dark:text-rose-300">{s.erro}</p>}
+                      {s.protegidos?.length && !s.aplicada ? (
+                        <ProtectedFieldsNotice protegidos={s.protegidos} />
+                      ) : (
+                        s.erro && <p className="text-xs text-rose-600 v2-dark:text-rose-300">{s.erro}</p>
+                      )}
                       {proofs.length > 0 && (
                         <p className="text-[11px] text-muted-foreground">
                           Prova: <span className="font-mono">{proofs.join(", ")}</span>
@@ -375,6 +383,9 @@ export function ConfigReviewCard({
                           {s.alteracoes.map((a, i) => (
                             <li key={i} className="truncate font-mono text-[11px] text-muted-foreground" title={a.path}>
                               {OP_LABEL[a.op]} · {a.path}
+                              {!s.aplicada && isProtectedChangePath(a.path, s.protegidos) && (
+                                <span className="ml-1.5 font-sans font-medium text-amber-700 v2-dark:text-amber-300">· protegido, ignorado</span>
+                              )}
                             </li>
                           ))}
                         </ul>

@@ -103,7 +103,7 @@ import { TextListEditor } from "./text-list-editor";
 import { MaterialAttachments } from "./material-attachments";
 import { RulesExportMenu } from "./rules-export-menu";
 import { ConfigReviewCard } from "./config-review";
-import { ConfigValidation, PublishBlockedDialog, RoutingMap, useConfigValidation } from "./config-validation";
+import { ConfigValidation, PublishBlockedDialog, RoutingMap, useConfigValidation, publishErrorText, type BreakGlassInput, type BreakGlassState } from "./config-validation";
 import type { ValidationFinding } from "./config-validation-target";
 import { ListenHomeCard, ListenTeam } from "./listen-team";
 import { ModelPicker } from "./model-picker";
@@ -571,10 +571,17 @@ async function saveDraft(id: string, config: Record<string, unknown>, expectedDr
   return parseApiResponse<AgentDetail>(res, "Erro ao salvar rascunho.");
 }
 
-/** O servidor barrou a publicação pelos validadores da configuração (409). */
+/**
+ * O servidor barrou a publicação pelos validadores da configuração (409).
+ * `critical` não tem contorno; o resto só passa por quebra de vidro.
+ */
 class PublishBlockedError extends Error {
   readonly code = "CONFIG_BLOCKED";
-  constructor(readonly findings: ValidationFinding[]) {
+  constructor(
+    readonly findings: ValidationFinding[],
+    readonly critical: ValidationFinding[],
+    readonly breakGlass: BreakGlassState,
+  ) {
     super("A configuração tem problemas que bloqueiam a publicação.");
   }
 }
@@ -586,11 +593,30 @@ async function publishAgent(id: string, comment?: string, force?: boolean): Prom
     body: JSON.stringify({ comment }),
   });
   if (res.status === 409) {
-    const body = (await res.json().catch(() => null)) as { code?: string; findings?: ValidationFinding[] } | null;
-    if (body?.code === "CONFIG_BLOCKED") throw new PublishBlockedError(body.findings ?? []);
+    const body = (await res.clone().json().catch(() => null)) as {
+      code?: string;
+      findings?: ValidationFinding[];
+      criticalFindings?: ValidationFinding[];
+      breakGlass?: BreakGlassState;
+    } | null;
+    if (body?.code === "CONFIG_BLOCKED") {
+      // Servidor antigo não manda `breakGlass`: sem ele, nada de contorno.
+      throw new PublishBlockedError(body.findings ?? [], body.criticalFindings ?? [], body.breakGlass ?? { allowed: false });
+    }
   }
   return parseApiResponse<{ versionNumber: number }>(res, "Erro ao publicar agente.");
 }
+
+/** Abre a quebra de vidro da publicação: motivo e validade ficam na trilha do agente. */
+async function openBreakGlass(id: string, input: BreakGlassInput): Promise<{ expiresAt: string }> {
+  const res = await apiFetch(`/api/ai-agents-v2/${id}/break-glass`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  return parseApiResponse<{ expiresAt: string }>(res, "Erro ao abrir a quebra de vidro.");
+}
+
 
 async function validateAgentKey(id: string): Promise<{ ok: boolean; message: string }> {
   const res = await apiFetch(`/api/ai-agents-v2/${id}/validate-key`, {
@@ -1148,6 +1174,13 @@ export default function AIAgentV2EditPage() {
           setSaveError(err instanceof Error ? err.message : "Escolha o número de WhatsApp antes de ligar o agente.");
           return;
         }
+        // Nunca publicado: ligar exige uma versão publicada. Volta o interruptor.
+        if ((err as { code?: string } | null)?.code === "ACTIVATION_NEEDS_VERSION") {
+          confirmAnyChannel.current = false;
+          setActive(false);
+          setSaveError(err instanceof Error ? err.message : "Publique uma versão antes de ligar o agente.");
+          return;
+        }
         setSaveError(err instanceof Error ? err.message : "Erro ao salvar.");
         throw err;
       } finally {
@@ -1210,7 +1243,13 @@ export default function AIAgentV2EditPage() {
   } | null>(null);
   // Publicação barrada pelos validadores: achados que bloqueiam + o comentário
   // digitado, para "publicar mesmo assim" (`force=1`) sem pedir de novo.
-  const [publishBlocked, setPublishBlocked] = React.useState<{ findings: ValidationFinding[]; comment: string; first: boolean } | null>(null);
+  const [publishBlocked, setPublishBlocked] = React.useState<{
+    findings: ValidationFinding[];
+    critical: ValidationFinding[];
+    breakGlass: BreakGlassState;
+    comment: string;
+    first: boolean;
+  } | null>(null);
   // Validadores rodam a cada salvamento do rascunho (a chave muda com `savedAt`).
   const validationQuery = useConfigValidation(id, savedAt ? savedAt.getTime() : null);
 
@@ -1284,8 +1323,12 @@ export default function AIAgentV2EditPage() {
     } catch (err) {
       if (err instanceof PublishBlockedError) {
         setPublishInfo(null);
-        setPublishBlocked({ findings: err.findings, comment, first });
+        setPublishBlocked({ findings: err.findings, critical: err.critical, breakGlass: err.breakGlass, comment, first });
         return;
+      }
+      // O rascunho mudou no meio: recarrega para a próxima tentativa ver o atual.
+      if ((err as { code?: string } | null)?.code === "DRAFT_CHANGED") {
+        queryClient.invalidateQueries({ queryKey: ["ai-agents-v2", id] });
       }
       throw err;
     }
@@ -1305,7 +1348,32 @@ export default function AIAgentV2EditPage() {
 
   const confirmPublish = async (comment: string) => {
     if (!publishInfo) return;
-    await runPublish(comment, publishInfo.first, false);
+    try {
+      await runPublish(comment, publishInfo.first, false);
+    } catch (err) {
+      // Antes, erro aqui sumia calado: o diálogo ficava aberto sem dizer nada.
+      setPublishInfo(null);
+      await confirm(publishErrorText(err));
+    }
+  };
+
+  // Quebra de vidro: abre (com motivo e validade) quando não há uma vigente e
+  // publica com `force=1`. O erro volta para o diálogo mostrar no lugar.
+  const breakGlassPublish = async (input: BreakGlassInput | null) => {
+    if (!publishBlocked) return;
+    if (input) {
+      try {
+        await openBreakGlass(id, input);
+      } catch (err) {
+        if ((err as { status?: number } | null)?.status === 403) throw new Error(publishErrorText({ code: "BREAK_GLASS_FORBIDDEN" }).description);
+        throw err;
+      }
+    }
+    try {
+      await runPublish(publishBlocked.comment, publishBlocked.first, true);
+    } catch (err) {
+      throw new Error(publishErrorText(err).description);
+    }
   };
 
   const reloadAfterRestore = () => {
@@ -1436,11 +1504,14 @@ export default function AIAgentV2EditPage() {
         )}
         {publishBlocked && (
           <PublishBlockedDialog
+            key={`${publishBlocked.findings.length}-${publishBlocked.breakGlass.active ? 1 : 0}`}
             findings={publishBlocked.findings}
+            critical={publishBlocked.critical}
+            breakGlass={publishBlocked.breakGlass}
             config={config}
             publishing={publishMutation.isPending}
             onCancel={() => setPublishBlocked(null)}
-            onForce={() => void runPublish(publishBlocked.comment, publishBlocked.first, true)}
+            onBreakGlassPublish={breakGlassPublish}
             onGoTo={openTarget}
           />
         )}
@@ -6232,6 +6303,72 @@ function LeadsHandoffCard({
   );
 }
 
+/**
+ * Destino departamento: como a conversa entra nele e o que a transferência
+ * leva. Padrão (da organização, seguir o departamento) = comportamento de
+ * sempre; nada muda para quem não mexer aqui.
+ */
+function DepartmentHandoffCard({
+  config,
+  onChange,
+}: {
+  config: Record<string, unknown>;
+  onChange: (path: string, value: unknown) => void;
+}) {
+  const handoff = getPath(config, "handoff", {}) as Record<string, unknown>;
+  const leadsOn = !!(handoff.leads as { enabled?: boolean } | undefined)?.enabled;
+  const mode = handoff.departmentDistribution === "department" || handoff.departmentDistribution === "tag_only" ? handoff.departmentDistribution : "org";
+  const scope = handoff.transferScope === "conversation_only" ? "conversation_only" : "follow_department";
+  const modeHint: Record<string, string> = {
+    org: "Como sempre: vale a distribuição da página Distribuição. Com ela desligada, a conversa fica no departamento sem responsável.",
+    department:
+      "Distribui entre as pessoas do departamento sem depender do interruptor de outro modo da organização (como o passo “Executar distribuição” da automação). Sem ninguém disponível, a conversa espera na fila do departamento e o aviso de fila continua valendo.",
+    tag_only: "Só marca o departamento na conversa e deixa sem responsável, esperando a equipe dele. Não distribui.",
+  };
+  return (
+    <SectionCard
+      title="Como a conversa entra no departamento"
+      description="Vale quando o destino é um departamento. O departamento fica sempre gravado na conversa, mesmo quando a distribuição não escolhe ninguém."
+    >
+      {leadsOn && (
+        <p className="text-xs text-muted-foreground">
+          O modo por leads está ligado logo abaixo: ele manda na distribuição e a opção “Distribuição” daqui não entra.
+        </p>
+      )}
+      <Field label="Distribuição" hint={modeHint[mode]}>
+        <Segmented
+          value={mode}
+          onChange={(v) => onChange("handoff.departmentDistribution", v)}
+          options={[
+            { value: "org", label: "Da organização" },
+            { value: "department", label: "Do departamento" },
+            { value: "tag_only", label: "Só marcar o departamento" },
+          ]}
+        />
+      </Field>
+      <Field
+        label="O que transferir"
+        hint={
+          mode === "tag_only"
+            ? "Sem distribuição não há troca de responsável: esta opção não tem efeito."
+            : scope === "conversation_only"
+              ? "Troca só o responsável da conversa. O negócio e o contato ficam com o dono humano atual."
+              : "Vale o “manter dono do negócio” do cadastro do departamento."
+        }
+      >
+        <Segmented
+          value={scope}
+          onChange={(v) => onChange("handoff.transferScope", v)}
+          options={[
+            { value: "follow_department", label: "Seguir o departamento" },
+            { value: "conversation_only", label: "Só a conversa" },
+          ]}
+        />
+      </Field>
+    </SectionCard>
+  );
+}
+
 function StepTeam({
   config,
   catalogs,
@@ -6284,6 +6421,8 @@ function StepTeam({
           />
         </Field>
       </SectionCard>
+
+      <DepartmentHandoffCard config={config} onChange={onChange} />
 
       <LeadsHandoffCard config={config} catalogs={catalogs} onChange={onChange} />
 
