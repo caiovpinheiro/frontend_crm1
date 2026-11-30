@@ -71,6 +71,8 @@ export const WEBHOOK_VARIABLE_OPTIONS: WebhookVariableOption[] = [
   { group: "Negócio", key: "deal.pipelineId", token: "{{deal.pipelineId}}", label: "ID do pipeline" },
   { group: "Negócio", key: "deal.pipelineName", token: "{{deal.pipelineName}}", label: "Nome do pipeline" },
   { group: "Negócio", key: "deal.ownerId", token: "{{deal.ownerId}}", label: "ID do responsável" },
+  { group: "Negócio", key: "deal.ownerName", token: "{{deal.ownerName}}", label: "Nome do responsável", defaultKeyPath: "ownerName" },
+  { group: "Negócio", key: "deal.ownerEmail", token: "{{deal.ownerEmail}}", label: "E-mail do responsável", defaultKeyPath: "ownerEmail" },
   { group: "Negócio", key: "deal.createdAt", token: "{{deal.createdAt}}", label: "Criado em (ISO)" },
   { group: "Negócio", key: "deal.updatedAt", token: "{{deal.updatedAt}}", label: "Atualizado em (ISO)" },
 
@@ -117,6 +119,8 @@ export const WEBHOOK_VARIABLE_OPTIONS: WebhookVariableOption[] = [
   { group: "Contato", key: "contact.ttadId", token: "{{contact.ttadId}}", label: "ttad_id", defaultKeyPath: "ttad_id" },
   { group: "Contato", key: "contact.ttadName", token: "{{contact.ttadName}}", label: "ttad_name", defaultKeyPath: "ttad_name" },
   { group: "Contato", key: "contact.assignedToId", token: "{{contact.assignedToId}}", label: "ID do responsável" },
+  { group: "Contato", key: "contact.assignedToName", token: "{{contact.assignedToName}}", label: "Nome do responsável", defaultKeyPath: "assignedToName" },
+  { group: "Contato", key: "contact.assignedToEmail", token: "{{contact.assignedToEmail}}", label: "E-mail do responsável", defaultKeyPath: "assignedToEmail" },
   { group: "Contato", key: "contact.companyId", token: "{{contact.companyId}}", label: "ID da empresa" },
   { group: "Contato", key: "contact.whatsappJid", token: "{{contact.whatsappJid}}", label: "WhatsApp JID" },
   { group: "Contato", key: "contact.whatsappBsuid", token: "{{contact.whatsappBsuid}}", label: "WhatsApp BSUID" },
