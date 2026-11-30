@@ -33,6 +33,8 @@ export type EditorField =
   | (Common & { kind: "textarea" })
   | (Common & { kind: "number"; min?: number; step?: number; suffix?: string })
   | (Common & { kind: "select"; options: Opt[]; allowEmpty?: boolean })
+  /** Liga/desliga: grava `true`/`false` em `config[key]` (ausente = false). */
+  | (Common & { kind: "checkbox" })
   | (Common & { kind: "source"; source: SourceKey })
   | (Common & { kind: "departmentMulti" })
   /** Modo do passo Executar distribuição; vazio mostra o padrão real da org. */
@@ -455,7 +457,24 @@ export const STEP_FIELDS: Record<string, EditorField[]> = {
   ],
   transfer_to_ai_agent: [
     { kind: "source", source: "aiAgentUserId", key: "agentUserId", label: "Agente IA" },
+    {
+      kind: "select",
+      key: "ownership",
+      label: "O que muda de responsável",
+      allowEmpty: false,
+      options: [
+        { value: "", label: "Seguir o 'Aplicar em' (padrão)" },
+        { value: "conversation_only", label: "Só a conversa" },
+      ],
+      hint: "Padrão: muda o responsável do que estiver em 'Aplicar em' (contato ou negócio). Só a conversa: o agente atende a conversa; contato e negócio ficam com o dono atual.",
+    },
     { kind: "select", key: "target", label: "Aplicar em", options: TARGET_OPTS },
+    {
+      kind: "checkbox",
+      key: "replyNow",
+      label: "Responder agora a última mensagem do cliente",
+      hint: "Desligado: o agente fala na próxima mensagem do cliente.",
+    },
   ],
   consume_stock: [{ kind: "info", text: "Baixa o estoque dos produtos do negócio. Bloqueia se faltar saldo." }],
   execute_distribution: [
