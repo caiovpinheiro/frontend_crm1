@@ -6151,6 +6151,62 @@ function StepOutputs({
 // Etapa 10 — Equipe e horários
 // ─────────────────────────────────────────────────────────────────────────────
 
+function DepartmentRoutingCard({
+  config,
+  onChange,
+}: {
+  config: Record<string, unknown>;
+  onChange: (path: string, value: unknown) => void;
+}) {
+  const handoff = getPath(config, "handoff", {}) as Record<string, unknown>;
+  const raw = handoff.departmentDistribution as string | undefined;
+  const mode = raw === "department" || raw === "tag_only" ? raw : "org";
+  const ownership = (handoff.dealOwnership as string) === "conversation_only" ? "conversation_only" : "follow_department";
+  const leadsOn = !!(handoff.leads as { enabled?: boolean } | undefined)?.enabled;
+
+  return (
+    <SectionCard
+      title="Transferir para um departamento"
+      description="Vale quando o destino (padrão, de um assunto ou de um atalho) é um departamento. Só este agente."
+    >
+      <Field label="Como distribuir">
+        <Segmented
+          value={mode}
+          onChange={(v) => onChange("handoff.departmentDistribution", v)}
+          options={[
+            { value: "org", label: "Seguir a aba Distribuição" },
+            { value: "department", label: "Distribuir no departamento" },
+            { value: "tag_only", label: "Só marcar o departamento" },
+          ]}
+        />
+      </Field>
+      <p className="text-xs text-muted-foreground">
+        {mode === "department"
+          ? "Distribui entre quem está disponível no departamento, como o bloco “Executar distribuição” no modo inteligente, mesmo com a aba Distribuição desligada. Sem ninguém disponível, a conversa espera na fila do departamento."
+          : mode === "tag_only"
+            ? "A conversa fica com o departamento e sem responsável. O time pega na fila do departamento."
+            : "Como sempre foi: usa a aba Distribuição. Com ela desligada, ninguém recebe e a conversa sai do agente sem departamento."}
+        {leadsOn ? " O modo por leads, abaixo, está ligado e vale antes desta escolha." : ""}
+      </p>
+      <Field label="O que muda de responsável">
+        <Segmented
+          value={ownership}
+          onChange={(v) => onChange("handoff.dealOwnership", v)}
+          options={[
+            { value: "follow_department", label: "Seguir o departamento" },
+            { value: "conversation_only", label: "Só a conversa" },
+          ]}
+        />
+      </Field>
+      <p className="text-xs text-muted-foreground">
+        {ownership === "conversation_only"
+          ? "Só a conversa muda de responsável. O dono do negócio e o do contato continuam os mesmos."
+          : "Vale a opção “Manter dono do negócio” do departamento."}
+      </p>
+    </SectionCard>
+  );
+}
+
 function LeadsHandoffCard({
   config,
   catalogs,
@@ -6285,6 +6341,7 @@ function StepTeam({
         </Field>
       </SectionCard>
 
+      <DepartmentRoutingCard config={config} onChange={onChange} />
       <LeadsHandoffCard config={config} catalogs={catalogs} onChange={onChange} />
 
       <SectionCard
