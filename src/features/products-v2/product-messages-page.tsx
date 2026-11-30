@@ -228,7 +228,7 @@ function MessageDialog({
         courseLevel: kind === "COURSE" ? level || null : null,
         content,
         active,
-        buttons,
+        buttons: buttons.map((b) => ({ ...b, label: b.label.trim() })),
       };
       const res = await fetch(apiUrl(editing ? `/api/product-messages/${editing.id}` : "/api/product-messages"), {
         method: editing ? "PATCH" : "POST",

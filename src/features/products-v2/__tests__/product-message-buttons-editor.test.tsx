@@ -23,7 +23,10 @@ beforeEach(() => {
     if (url.includes("/api/tags")) return json([{ id: "t1", name: "Quente" }]);
     if (url.includes("/api/automations")) {
       return json({
-        automations: [
+        total: 4,
+        page: 1,
+        perPage: 100,
+        items: [
           { id: "a1", name: "Manual ativa", active: true, triggerType: "manual" },
           { id: "a2", name: "Inativa", active: false, triggerType: "manual" },
           { id: "a3", name: "Gatilho auto", active: true, triggerType: "tag_added", allowManualRun: false },
@@ -102,6 +105,11 @@ describe("ProductMessageButtonsEditor", () => {
     expect(screen.getByText("Informe o texto da nota.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Texto da nota"), { target: { value: "Interessado" } });
     expect(screen.queryByText("Informe o texto da nota.")).toBeNull();
+  });
+
+  it("nome duplicado (sem caixa/espaços) é erro no botão repetido", () => {
+    wrap(<Harness initial={[custom("Ver"), custom(" ver ")]} />);
+    expect(screen.getAllByText("Já existe um botão com esse nome.")).toHaveLength(1);
   });
 
   it("seletor de automação lista só ativas manuais", async () => {
