@@ -1,35 +1,43 @@
-name: Build & Deploy
+name: Build & Deploy (DEV)
 
-# Estrategia pre-built: `next build` roda diretamente no runner GHA com
-# actions/cache para node_modules (.next/cache). Depois, o Docker apenas
-# empacota o output standalone (Dockerfile.prebuilt -- sem npm install,
-# sem compilacao). Resultado esperado:
+# Pipeline simples (decisão do dono, 30/11/2026):
 #
-#   Antes (build inline no Docker): ~3-4 min por push
-#   Depois (pre-built + cache quente): ~1-1.5 min por push
+#   push no `main`  -> checks -> duas imagens do MESMO commit (ver abaixo)
+#                   -> redeploy SÓ do frontend de DEV (EASYPANEL_WEBHOOK_DEV).
+#   produção        -> NUNCA por aqui. Só pelo `promote-production.yml`,
+#                      disparado manualmente pelo DONO depois do "sobe o #N".
+#
+# Por que duas imagens: o Next.js embute as NEXT_PUBLIC_* (URL da API, domínio)
+# no `next build`, então a imagem do DEV não serve para PROD. Cada push no main
+# gera, em paralelo (matriz `variant`):
+#   dev   -> :dev-<sha> (imutável), :main e :dev   -> vai para o DEV agora
+#   prod  -> :prod-<sha> (imutável)                -> candidata; o promote
+#            reaponta `:latest` para ela sem rebuild
+#
+# Este workflow NÃO publica `:latest` (a tag que o frontend de PRODUÇÃO puxa) e
+# NÃO chama webhook de produção. O único segredo de produção usado aqui é o
+# NEXTAUTH_SECRET_PROD no `next build` da variante prod, como já era antes.
+#
+# O que deixou de existir aqui (não apague as branches):
+#   - DEV_BRANCH como gatilho: push nela não faz deploy por este arquivo.
+#     Atenção: um push numa branch roda o workflow DAQUELA branch. A cópia do
+#     arquivo dentro da DEV_BRANCH precisa da mesma mudança (PR à parte).
+#   - `workflow_dispatch` e o mapeamento "main = produção".
+#   - redeploy que terminava verde quando o EasyPanel não respondia.
 #
 # Setup no GitHub (Settings -> Secrets and variables -> Actions):
-#
-#   Variables (Repository variables):
-#     API_BASE_PROD          Ex: https://crm-backend.easypanel.host
-#     API_BASE_DEV           Ex: https://crm-dev-backend.ca31ey.easypanel.host
-#     NEXTAUTH_URL_PROD      Ex: https://crm.easypanel.host
-#     NEXTAUTH_URL_DEV       Ex: https://crm-dev-frontend.ca31ey.easypanel.host
-#
-#   Secrets:
-#     NEXTAUTH_SECRET_PROD           (mesmo valor do NEXTAUTH_SECRET em prod)
-#     NEXTAUTH_SECRET_DEV            (idem para dev)
-#     EASYPANEL_WEBHOOK_PROD         URL do webhook do servico frontend em prod
-#     EASYPANEL_WEBHOOK_DEV          URL do webhook do servico frontend em dev
+#   Variables: API_BASE_DEV, NEXTAUTH_URL_DEV (build da variante dev)
+#   Secrets:   NEXTAUTH_SECRET_DEV, NEXTAUTH_SECRET_PROD (build de cada variante)
+#              EASYPANEL_WEBHOOK_DEV (redeploy do frontend de DEV)
+#   O webhook de produção (EASYPANEL_FRONT_DO) só é usado no promote.
 
 on:
   push:
-    branches: [main, DEV_BRANCH]
-  workflow_dispatch:
+    branches: [main]
 
-# Cancela runs anteriores da MESMA branch ainda em andamento quando um push
-# novo chega. Evita fila/desperdicio quando voce empurra varios commits
-# seguidos (o ultimo e o que importa pro deploy).
+# Um push novo no main cancela o run anterior ainda em andamento. Na
+# transição, isso também cancela um run antigo (que ainda chamaria produção)
+# se ele estiver rodando quando este arquivo chegar ao main.
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -40,99 +48,39 @@ env:
 
 jobs:
   # Portão: lint + tsc + vitest antes de publicar a imagem (mesmo job do
-  # checks.yml dos PRs). Falhou, não há deploy.
+  # checks.yml dos PRs). Falhou, não há imagem nem deploy.
   checks:
     uses: ./.github/workflows/checks.yml
     permissions:
       contents: read
 
-  build-and-push:
+  build:
     needs: checks
+    # Redundante com o gatilho (só push no main), de propósito.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        variant: [dev, prod]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Resolve environment
-        id: env
-        # Passar vars/secrets via `env:` (nao inline via ${{ }}) evita
-        # que valores com newline/aspas colados no GitHub UI quebrem o
-        # parser de $GITHUB_OUTPUT. Alem disso, trim manual com `tr -d '\n\r'`
-        # remove qualquer whitespace acidental (Enter no fim do paste).
+      - name: Resolve build config
+        id: cfg
         env:
-          BRANCH_REF: ${{ github.ref }}
-          V_API_BASE_PROD: ${{ vars.API_BASE_PROD }}
+          VARIANT: ${{ matrix.variant }}
+          IMG: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          SHA: ${{ github.sha }}
           V_API_BASE_DEV: ${{ vars.API_BASE_DEV }}
-          V_NEXTAUTH_URL_PROD: ${{ vars.NEXTAUTH_URL_PROD }}
           V_NEXTAUTH_URL_DEV: ${{ vars.NEXTAUTH_URL_DEV }}
-          S_NEXTAUTH_SECRET_PROD: ${{ secrets.NEXTAUTH_SECRET_PROD }}
-          S_NEXTAUTH_SECRET_DEV: ${{ secrets.NEXTAUTH_SECRET_DEV }}
-          S_WEBHOOK_PROD: ${{ secrets.EASYPANEL_WEBHOOK_PROD }}
-          S_WEBHOOK_FRONT_DO: ${{ secrets.EASYPANEL_FRONT_DO }}
-          S_WEBHOOK_DEV: ${{ secrets.EASYPANEL_WEBHOOK_DEV }}
-        run: |
-          if [ "$BRANCH_REF" = "refs/heads/main" ]; then
-            TAG=latest
-            # Produção DigitalOcean: NÃO usar API_BASE_PROD / NEXTAUTH_URL_PROD
-            # se ainda apontarem para *.easypanel.host (Hostinger). NEXT_PUBLIC_*
-            # é inlined no `next build`; env do EasyPanel no container não troca.
-            API_BASE="https://api.bwipo.com"
-            NEXTAUTH_URL="https://bwipo.com"
-            NEXTAUTH_SECRET="$S_NEXTAUTH_SECRET_PROD"
-            # Webhook do serviço frontend no EasyPanel DO (EASYPANEL_FRONT_DO);
-            # fallback para o secret antigo de prod se o novo não existir.
-            WEBHOOK="${S_WEBHOOK_FRONT_DO:-$S_WEBHOOK_PROD}"
-            TENANT_BASE="bwipo.com"
-            APP_URL="https://bwipo.com"
-            MOBILE_RELEASE_URL="https://crm-mobile.7w7dai.easypanel.host/mobile-release.json"
-          else
-            TAG=dev
-            API_BASE="$V_API_BASE_DEV"
-            NEXTAUTH_URL="$V_NEXTAUTH_URL_DEV"
-            NEXTAUTH_SECRET="$S_NEXTAUTH_SECRET_DEV"
-            WEBHOOK="$S_WEBHOOK_DEV"
-            TENANT_BASE=""
-            # Mantido apontando para o host de dev: com APP_URL vazio o app
-            # mobile compilado em dev cairia no default `bwipo.com` do
-            # `getTenantBaseDomain()` — ou seja, logaria em produção.
-            APP_URL="$V_NEXTAUTH_URL_DEV"
-            MOBILE_RELEASE_URL="https://crm-apk-dev.ca31ey.easypanel.host/mobile-release.json"
-          fi
-          TAG=$(printf '%s' "$TAG" | tr -d '\r\n')
-          API_BASE=$(printf '%s' "$API_BASE" | tr -d '\r\n')
-          NEXTAUTH_URL=$(printf '%s' "$NEXTAUTH_URL" | tr -d '\r\n')
-          NEXTAUTH_SECRET=$(printf '%s' "$NEXTAUTH_SECRET" | tr -d '\r\n')
-          WEBHOOK=$(printf '%s' "$WEBHOOK" | tr -d '\r\n')
-          TENANT_BASE=$(printf '%s' "$TENANT_BASE" | tr -d '\r\n')
-          APP_URL=$(printf '%s' "$APP_URL" | tr -d '\r\n')
-          MOBILE_RELEASE_URL=$(printf '%s' "$MOBILE_RELEASE_URL" | tr -d '\r\n')
-          {
-            echo "TAG=$TAG"
-            echo "API_BASE=$API_BASE"
-            echo "NEXTAUTH_URL=$NEXTAUTH_URL"
-            echo "NEXTAUTH_SECRET=$NEXTAUTH_SECRET"
-            echo "WEBHOOK=$WEBHOOK"
-            echo "TENANT_BASE=$TENANT_BASE"
-            echo "APP_URL=$APP_URL"
-            echo "MOBILE_RELEASE_URL=$MOBILE_RELEASE_URL"
-          } >> "$GITHUB_OUTPUT"
-          echo "::group::env resolved (values masked)"
-          [ -n "$TAG" ]             && echo "TAG=<set>"             || echo "TAG=<EMPTY>"
-          [ -n "$API_BASE" ]        && echo "API_BASE=<set>"        || echo "API_BASE=<EMPTY>"
-          [ -n "$NEXTAUTH_URL" ]    && echo "NEXTAUTH_URL=<set>"    || echo "NEXTAUTH_URL=<EMPTY>"
-          [ -n "$NEXTAUTH_SECRET" ] && echo "NEXTAUTH_SECRET=<set>" || echo "NEXTAUTH_SECRET=<EMPTY>"
-          [ -n "$WEBHOOK" ]         && echo "WEBHOOK=<set>"         || echo "WEBHOOK=<EMPTY>"
-          [ -n "$TENANT_BASE" ]     && echo "TENANT_BASE=<set>"     || echo "TENANT_BASE=<EMPTY>"
-          [ -n "$APP_URL" ]         && echo "APP_URL=<set>"         || echo "APP_URL=<EMPTY>"
-          [ -n "$MOBILE_RELEASE_URL" ] && echo "MOBILE_RELEASE_URL=<set>" || echo "MOBILE_RELEASE_URL=<EMPTY>"
-          echo "::endgroup::"
+        run: bash .github/scripts/resolve-build-config.sh
 
       # ── Build Next.js fora do Docker ─────────────────────────────────────
-      # actions/setup-node com cache: 'npm' cacheia node_modules baseado no
-      # hash do package-lock.json. npm ci fica em ~5-10s quando cache quente.
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -149,39 +97,41 @@ jobs:
           path: node_modules
           key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
-      # Cache separado para .next/cache (webpack incremental). Chave inclui
-      # hash de src/** para cache exato; restore-keys dao fallback progressivo:
-      # 1) mesma branch + mesmo source (hit exato, mais rapido)
-      # 2) mesma branch (webpack usa cache parcial)
-      # 3) main (DEV_BRANCH herda cache da main quando proprio esta frio)
+      # Cache do webpack por VARIANTE: as NEXT_PUBLIC_* mudam entre dev e prod.
       - name: Restore Next.js build cache
         uses: actions/cache@v4
         with:
           path: .next/cache
-          key: nextjs-${{ github.ref_name }}-${{ hashFiles('src/**', 'package-lock.json') }}
+          key: nextjs-${{ matrix.variant }}-${{ hashFiles('src/**', 'package-lock.json') }}
           restore-keys: |
-            nextjs-${{ github.ref_name }}-
-            nextjs-main-
+            nextjs-${{ matrix.variant }}-
 
-      # So roda npm ci quando o cache de node_modules NAO bateu (deps
-      # mudaram). Cache hit => pula direto pro build.
       - name: Install dependencies
         if: steps.node-modules-cache.outputs.cache-hit != 'true'
         run: npm ci
 
+      # Cada variante recebe só o seu segredo: a expressão devolve '' para a
+      # outra, então a variante prod nunca cai no segredo de DEV (nem o
+      # contrário). O segredo não passa por $GITHUB_OUTPUT.
       - name: Build Next.js
         env:
-          NEXT_PUBLIC_API_BASE_URL: ${{ steps.env.outputs.API_BASE }}
-          NEXTAUTH_URL: ${{ steps.env.outputs.NEXTAUTH_URL }}
-          NEXTAUTH_SECRET: ${{ steps.env.outputs.NEXTAUTH_SECRET }}
-          AUTH_SECRET: ${{ steps.env.outputs.NEXTAUTH_SECRET }}
-          NEXT_PUBLIC_TENANT_BASE_DOMAIN: ${{ steps.env.outputs.TENANT_BASE }}
-          NEXT_PUBLIC_APP_URL: ${{ steps.env.outputs.APP_URL }}
+          VARIANT: ${{ matrix.variant }}
+          S_SECRET_PROD: ${{ matrix.variant == 'prod' && secrets.NEXTAUTH_SECRET_PROD || '' }}
+          S_SECRET_DEV: ${{ matrix.variant == 'dev' && secrets.NEXTAUTH_SECRET_DEV || '' }}
+          NEXT_PUBLIC_API_BASE_URL: ${{ steps.cfg.outputs.API_BASE }}
+          NEXTAUTH_URL: ${{ steps.cfg.outputs.NEXTAUTH_URL }}
+          NEXT_PUBLIC_TENANT_BASE_DOMAIN: ${{ steps.cfg.outputs.TENANT_BASE }}
+          NEXT_PUBLIC_APP_URL: ${{ steps.cfg.outputs.APP_URL }}
           NEXT_PUBLIC_TENANT_PROTOCOL: https
-          NEXT_PUBLIC_MOBILE_RELEASE_MANIFEST_URL: ${{ steps.env.outputs.MOBILE_RELEASE_URL }}
+          NEXT_PUBLIC_MOBILE_RELEASE_MANIFEST_URL: ${{ steps.cfg.outputs.MOBILE_RELEASE_URL }}
           BUILD_ID: ${{ github.sha }}
           GITHUB_SHA: ${{ github.sha }}
-        run: npm run build
+        run: |
+          if [ "$VARIANT" = "prod" ]; then SECRET="$S_SECRET_PROD"; else SECRET="$S_SECRET_DEV"; fi
+          SECRET=$(printf '%s' "$SECRET" | tr -d '\r\n')
+          export NEXTAUTH_SECRET="$SECRET" AUTH_SECRET="$SECRET"
+          unset S_SECRET_PROD S_SECRET_DEV SECRET
+          npm run build
 
       # ── Empacotar em imagem Docker (so COPY, ~10s) ───────────────────────
       - name: Set up Docker Buildx
@@ -195,63 +145,73 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push image
+        id: image
         uses: docker/build-push-action@v6
         with:
           context: .
           file: Dockerfile.prebuilt
           push: true
-          tags: |
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.env.outputs.TAG }}
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
-          # Cache minimo: a imagem pre-built nao tem layers de build pesadas,
-          # entao mode=min e suficiente (so cacheia a camada base do SO).
-          cache-from: type=gha
-          cache-to: type=gha,mode=min
+          # dev: :dev-<sha>, :main, :dev. prod: só :prod-<sha>. Nunca :latest.
+          tags: ${{ steps.cfg.outputs.TAGS }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+            crm.build-variant=${{ matrix.variant }}
+          cache-from: type=gha,scope=frontend-${{ matrix.variant }}
+          cache-to: type=gha,scope=frontend-${{ matrix.variant }},mode=min
 
-      - name: Trigger Easypanel redeploy
-        if: steps.env.outputs.WEBHOOK != ''
-        timeout-minutes: 5
+      - name: Resumo da imagem
+        env:
+          VARIANT: ${{ matrix.variant }}
+          DIGEST: ${{ steps.image.outputs.digest }}
+          TAGS: ${{ steps.cfg.outputs.TAGS }}
         run: |
-          echo "Chamando webhook do Easypanel (fire-and-forget, com retry)..."
-          WEBHOOK="${{ steps.env.outputs.WEBHOOK }}"
-          code=000
-          ex=
-          tconn=
-          got_http_response=0
-          for i in 1 2 3 4 5; do
-            # --connect-timeout: falha rapido se o host nao responder.
-            # --max-time: NUNCA pendura — o EasyPanel mantem a conexao aberta
-            #   transmitindo o build, entao limitamos o tempo de leitura.
-            out=$(curl -sS -o /dev/null \
-              -w "%{http_code} %{exitcode} %{time_connect}" \
-              --connect-timeout 15 --max-time 45 \
-              -X POST "$WEBHOOK" \
-              -H "User-Agent: github-actions/frontend_crm1") || true
-            code=$(printf '%s' "$out" | awk '{print $1}')
-            ex=$(printf '%s' "$out" | awk '{print $2}')
-            tconn=$(printf '%s' "$out" | awk '{print $3}')
-            echo "Tentativa $i -> HTTP ${code:-000} (curl exit ${ex:-?}, connect ${tconn:-?}s)"
-            case "$code" in
-              2*) echo "Webhook aceito pelo Easypanel (HTTP $code)."; exit 0 ;;
-            esac
-            # Qualquer HTTP real (3xx/4xx/5xx) = conexao estabelecida e resposta do servidor.
-            # Nao tratar como "falha de rede" no final; 4xx/5xx devem falhar o step.
-            if [ -n "$code" ] && [ "$code" != "000" ]; then
-              got_http_response=1
+          {
+            echo "### Imagem $VARIANT publicada"
+            echo ""
+            echo "- Commit: \`$GITHUB_SHA\`"
+            echo "- Digest: \`$DIGEST\`"
+            echo "- Tags: $(for t in $TAGS; do printf '`%s` ' "${t##*:}"; done)"
+            if [ "$VARIANT" = "prod" ]; then
+              echo ""
+              echo "Candidata a produção. Produção **não** foi alterada: ela só muda pelo workflow **Promote to Production**, disparado pelo dono com este SHA."
             fi
-            # Timeout de LEITURA apos conectar (exit 28 + conexao estabelecida):
-            # o EasyPanel ja RECEBEU o POST e faz o redeploy de forma assincrona.
-            if [ "$ex" = "28" ] && [ -n "$tconn" ] && [ "$tconn" != "0.000000" ] && [ "$tconn" != "0" ]; then
-              echo "Timeout de leitura apos envio — redeploy disparado (assincrono). OK."
-              exit 0
-            fi
-            sleep 5
-          done
-          # Sem HTTP real apos retries (HTTP 000, curl 28/7 etc.): imagem ja no GHCR;
-          # nao invalidar o job — so avisar que o redeploy nao disparou.
-          if [ "$got_http_response" != "1" ]; then
-            echo "::warning::Imagem publicada no GHCR, mas redeploy do Easypanel nao foi disparado (falha de conexao/timeout apos 5 tentativas; ultimo HTTP ${code:-000}, curl exit ${ex:-?}). Dispare o redeploy manualmente se necessario."
-            exit 0
-          fi
-          echo "ERRO: webhook do Easypanel respondeu erro apos 5 tentativas (ultimo HTTP ${code:-000})."
-          exit 1
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-dev:
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve environment
+        id: target
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BRANCH_REF: ${{ github.ref }}
+        run: bash .github/scripts/deploy-target.sh
+
+      # Só o webhook do DEV. Nenhum webhook de produção é lido neste workflow.
+      - name: Resolve DEV webhooks
+        id: hooks
+        if: steps.target.outputs.target == 'dev'
+        env:
+          SERVICE_VARS: frontend:WH_FRONTEND
+          WH_FRONTEND: ${{ secrets.EASYPANEL_WEBHOOK_DEV }}
+        run: bash .github/scripts/collect-webhooks.sh
+
+      # Sem tolerância a falha: se o EasyPanel não receber o redeploy, o job
+      # FALHA (antes, falha de conexão terminava verde com um aviso).
+      - name: Trigger Easypanel redeploy (DEV)
+        if: steps.target.outputs.target == 'dev'
+        timeout-minutes: 15
+        env:
+          SERVICES: ${{ steps.hooks.outputs.webhooks }}
+          IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:dev-${{ github.sha }}
+          ENV_LABEL: DEV
+          USER_AGENT: github-actions/frontend_crm1
+        run: bash .github/scripts/easypanel-redeploy.sh
