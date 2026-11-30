@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import { ProductMessageButtonsEditor, type ProductMessageButton } from "../product-message-buttons-editor";
-import { ProductMessagesPage } from "../product-messages-page";
+import { ProductMessagesPage, initialDialogButtons } from "../product-messages-page";
 
 const fetchMock = vi.fn();
 
@@ -35,7 +35,7 @@ beforeEach(() => {
       });
     }
     if (url.includes("/api/product-messages/variables")) return json({ variables: [] });
-    if (url.includes("/api/product-messages") && init?.method === "POST") return json({});
+    if (url.includes("/api/product-messages") && (init?.method === "POST" || init?.method === "PATCH")) return json({});
     if (url.includes("/api/product-messages")) {
       return json({
         templates: [{ id: "m1", name: "Curso", kind: "COURSE", courseLevel: null, content: "Oi", active: true, buttons: [] }],
@@ -124,7 +124,7 @@ describe("ProductMessageButtonsEditor", () => {
 });
 
 describe("MessageDialog save", () => {
-  it("envia buttons no payload", async () => {
+  async function fillNew() {
     wrap(<ProductMessagesPage />);
     fireEvent.click(await screen.findByText("Nova mensagem"));
     const inputs = await screen.findAllByRole("textbox");
@@ -132,13 +132,52 @@ describe("MessageDialog save", () => {
     fireEvent.change(screen.getAllByRole("textbox").find((e) => e.tagName === "TEXTAREA")!, {
       target: { value: "Olá" },
     });
-    fireEvent.click(screen.getByText("+ Botão de grade"));
+  }
+
+  function sentBody(method: string) {
+    const call = fetchMock.mock.calls.find(([, init]) => init?.method === method);
+    expect(call).toBeTruthy();
+    return JSON.parse(call![1].body as string);
+  }
+
+  it("nova mensagem de curso já nasce com o botão de grade no payload", async () => {
+    await fillNew();
+    expect(screen.queryByText("+ Botão de grade")).toBeNull();
     fireEvent.click(screen.getByText("Salvar"));
     await waitFor(() => {
-      const post = fetchMock.mock.calls.find(([, init]) => init?.method === "POST");
-      expect(post).toBeTruthy();
-      const body = JSON.parse(post![1].body as string);
-      expect(body.buttons).toEqual([{ id: "", label: "Ver grade curricular", kind: "grade", actions: [] }]);
+      expect(sentBody("POST").buttons).toEqual([{ id: "", label: "Ver grade curricular", kind: "grade", actions: [] }]);
     });
+  });
+
+  it("nova mensagem que sai de curso perde a grade e, ao voltar para curso, ganha de novo", async () => {
+    await fillNew();
+    fireEvent.click(screen.getByRole("button", { name: "Físico" }));
+    expect(screen.queryByLabelText("Nome do botão 1")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Curso" }));
+    expect((screen.getByLabelText("Nome do botão 1") as HTMLInputElement).value).toBe("Ver grade curricular");
+  });
+
+  it("editar mensagem existente não adiciona o botão de grade", async () => {
+    wrap(<ProductMessagesPage />);
+    fireEvent.click(await screen.findByLabelText("Editar mensagem"));
+    await screen.findByText("Salvar");
+    expect(screen.queryByLabelText("Nome do botão 1")).toBeNull();
+    fireEvent.click(screen.getByText("Salvar"));
+    await waitFor(() => expect(sentBody("PATCH").buttons).toEqual([]));
+  });
+});
+
+describe("initialDialogButtons", () => {
+  it("novo curso → grade; novo não-curso → vazio; existente → os seus", () => {
+    expect(initialDialogButtons(null, "COURSE")).toEqual([
+      { id: "", label: "Ver grade curricular", kind: "grade", actions: [] },
+    ]);
+    expect(initialDialogButtons(null, "PHYSICAL")).toEqual([]);
+    expect(
+      initialDialogButtons(
+        { id: "m1", name: "x", kind: "COURSE", courseLevel: null, content: "Oi", active: true, buttons: [] },
+        "COURSE",
+      ),
+    ).toEqual([]);
   });
 });
