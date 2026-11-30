@@ -73,3 +73,14 @@ describe("buildPublishDiff — resumo do atendimento", () => {
     expect(comeco.lines).toContainEqual({ label: "Nível de detalhe do resumo", from: "Padrão", to: "Detalhado" });
   });
 });
+
+describe("buildPublishDiff — distribuição no departamento", () => {
+  it("modo e 'o que transferir' aparecem com os rótulos da tela, e o campo ausente (padrão) aparece como não definido", () => {
+    const before = { handoff: { defaultDestination: { type: "department", id: "d1" } } };
+    const after = { handoff: { defaultDestination: { type: "department", id: "d1" }, departmentDistribution: "department", transferScope: "conversation_only" } };
+    const out = buildPublishDiff(before, after, catalogs);
+    const transf = out.find((s) => s.section === "Quando chama a equipe")!;
+    expect(transf.lines).toContainEqual({ label: "Distribuição no departamento", from: "(não definido)", to: "Do departamento" });
+    expect(transf.lines).toContainEqual({ label: "O que a transferência leva", from: "(não definido)", to: "Só a conversa" });
+  });
+});
