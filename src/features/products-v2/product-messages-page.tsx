@@ -19,6 +19,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
+import {
+  MAX_BODY_WITH_BUTTONS,
+  ProductMessageButtonsEditor,
+  buttonsValid,
+  type ProductMessageButton,
+} from "./product-message-buttons-editor";
 import { COURSE_LEVEL_LABEL, KIND_LABEL, type CourseLevel, type ProductKind } from "./types";
 
 type Template = {
@@ -28,6 +34,7 @@ type Template = {
   courseLevel: CourseLevel | null;
   content: string;
   active: boolean;
+  buttons?: ProductMessageButton[];
 };
 
 type Variable = { key: string; label: string; sample: string };
@@ -195,6 +202,7 @@ function MessageDialog({
   const [level, setLevel] = React.useState<"" | CourseLevel>("");
   const [content, setContent] = React.useState("");
   const [active, setActive] = React.useState(true);
+  const [buttons, setButtons] = React.useState<ProductMessageButton[]>([]);
 
   React.useEffect(() => {
     if (!open) return;
@@ -203,6 +211,7 @@ function MessageDialog({
     setLevel(editing?.courseLevel ?? "");
     setContent(editing?.content ?? "");
     setActive(editing?.active ?? true);
+    setButtons(editing?.buttons ?? []);
   }, [open, editing]);
 
   const { data: variables = [] } = useQuery({
@@ -219,6 +228,7 @@ function MessageDialog({
         courseLevel: kind === "COURSE" ? level || null : null,
         content,
         active,
+        buttons,
       };
       const res = await fetch(apiUrl(editing ? `/api/product-messages/${editing.id}` : "/api/product-messages"), {
         method: editing ? "PATCH" : "POST",
@@ -253,6 +263,7 @@ function MessageDialog({
     });
   }
 
+  const bodyTooLong = buttons.length > 0 && content.length > MAX_BODY_WITH_BUTTONS;
   const preview = fillSample(content, variables).trim();
 
   return (
@@ -276,7 +287,7 @@ function MessageDialog({
           <ButtonGlass
             variant="primary"
             className={formDialogPrimaryClass}
-            disabled={save.isPending || !name.trim() || !content.trim()}
+            disabled={save.isPending || !name.trim() || !content.trim() || bodyTooLong || !buttonsValid(buttons)}
             onClick={() => save.mutate()}
           >
             Salvar
@@ -295,7 +306,10 @@ function MessageDialog({
             type="button"
             onClick={() => {
               setKind(item);
-              if (item !== "COURSE") setLevel("");
+              if (item !== "COURSE") {
+                setLevel("");
+                setButtons((prev) => prev.filter((b) => b.kind !== "grade"));
+              }
             }}
             className={cn(
               "rounded-full border px-3 py-1.5 text-[12px] font-semibold",
@@ -361,6 +375,13 @@ function MessageDialog({
         rows={8}
         className="rounded-xl border-border bg-card"
       />
+      {buttons.length > 0 && (
+        <p className={cn("mt-1 text-right text-[11px]", bodyTooLong ? "text-destructive" : "text-muted-foreground")}>
+          {content.length}/{MAX_BODY_WITH_BUTTONS}
+        </p>
+      )}
+
+      <ProductMessageButtonsEditor value={buttons} onChange={setButtons} kind={kind} />
 
       <label className="mt-3 flex items-center gap-2 text-[13px] text-foreground">
         <input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />
@@ -371,6 +392,20 @@ function MessageDialog({
         <div className="mt-4 rounded-xl border border-border bg-secondary/40 px-3 py-2">
           <p className={formLabelClass}>Prévia com exemplo</p>
           <p className="whitespace-pre-wrap text-[13px] text-foreground">{preview}</p>
+          {buttons.some((b) => b.label.trim()) && (
+            <div className="mt-2 flex flex-col gap-1.5" data-testid="buttons-preview">
+              {buttons
+                .filter((b) => b.label.trim())
+                .map((b, i) => (
+                  <div
+                    key={i}
+                    className="rounded-lg border border-border bg-card py-1.5 text-center text-[12px] font-semibold text-primary"
+                  >
+                    {b.label}
+                  </div>
+                ))}
+            </div>
+          )}
         </div>
       ) : null}
     </FormDialog>
