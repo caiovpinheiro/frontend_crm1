@@ -37,6 +37,7 @@ variante `prod` que já foi construída — sem rebuild.
 | `checks.yml` | PR (e chamado pelo build) | lint, tsc, vitest. Não publica nada. |
 | `build-and-deploy.yml` | push no `main` | checks, imagens `dev` e `prod`, redeploy **só do DEV**. |
 | `promote-production.yml` | manual (`workflow_dispatch`, entrada `sha`) | promove um commit do `main` para produção. **Só o dono dispara.** |
+| `workflow-lint.yml` | PR que mexe em `.github/` | actionlint + shellcheck nos workflows. |
 | `mirror-base-image.yml` | semanal / manual | espelha a imagem base do Node no GHCR. |
 
 ## Tags da imagem `ghcr.io/caiovpinheiro/frontend_crm1`
@@ -64,7 +65,15 @@ dentro da `DEV_BRANCH` precisa da mesma mudança.
 6. Vermelho = algo não completou; o resumo diz o quê. "Re-run failed jobs"
    repete com segurança.
 
-**Voltar atrás:** rode o mesmo workflow com o SHA anterior. Para commits
+O promote recusa SHA sem **evidência de DEV**: precisa existir um run verde do
+`build-and-deploy.yml` (push no `main`) para aquele SHA exato. O resumo mostra
+o link desse run e se o DEV ainda roda aquele commit.
+
+**Rollback de produção:** rode o mesmo workflow com o SHA anterior.
+
+**Rollback do pipeline** (reverter o PR que criou este fluxo): **não
+recomendado** — volta o deploy automático em produção a cada merge. A
+contingência é corrigir para frente. Para commits
 anteriores a este pipeline (sem `:prod-<sha>`), a volta é manual no painel:
 imagem `ghcr.io/caiovpinheiro/frontend_crm1:<sha>` → Deploy.
 
@@ -95,3 +104,4 @@ As URLs de produção da variante prod estão fixas em
 - `collect-webhooks.sh`, `easypanel-redeploy.sh`: lista de webhooks e chamada
   com retry; falha se o EasyPanel não receber.
 - `verify-sha-on-main.sh`: valida o SHA da promoção.
+- `verify-dev-run.sh`: exige run verde do build-and-deploy para o SHA.

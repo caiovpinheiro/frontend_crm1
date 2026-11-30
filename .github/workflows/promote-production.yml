@@ -7,17 +7,24 @@ name: Promote to Production
 #
 # O que faz, sem rebuild:
 #   1. confere que o SHA informado está no `main`;
-#   2. confere que a imagem `:prod-<sha>` existe (variante prod, publicada pelo
+#   2. exige EVIDÊNCIA DE DEV: um run verde do build-and-deploy.yml (push no
+#      main) para esse SHA exato — checks, as duas imagens e redeploy do DEV
+#      aceito — e registra se o DEV ainda roda esse commit
+#      (`:main` == `:dev-<sha>`);
+#   3. confere que a imagem `:prod-<sha>` existe (variante prod, publicada pelo
 #      build-and-deploy do main depois dos checks) e lê o digest;
-#   3. reaponta `:latest` (a tag do frontend de produção) para ESSE digest
+#   4. reaponta `:latest` (a tag do frontend de produção) para ESSE digest
 #      (`docker buildx imagetools create`, que com uma única origem copia o
 #      manifesto byte a byte) e confere que a tag ficou no digest;
-#   4. chama o webhook de produção (EASYPANEL_FRONT_DO); sem ele, o resumo
+#   5. chama o webhook de produção (EASYPANEL_FRONT_DO); sem ele, o resumo
 #      pede reinício manual;
-#   5. escreve no resumo: SHA, digest, digest anterior do `:latest` (para
+#   6. escreve no resumo: SHA, digest, digest anterior do `:latest` (para
 #      voltar atrás) e quem disparou.
 #
-# Voltar atrás = rodar este workflow com o SHA anterior. Commits do main
+# Rollback de PRODUÇÃO = rodar este workflow com o SHA anterior (o resumo de
+# cada promoção mostra o digest anterior). Rollback do PIPELINE (reverter o PR
+# que criou este fluxo) NÃO é recomendado: volta o deploy automático em
+# produção a cada merge. A contingência do pipeline é corrigir para frente. Commits do main
 # anteriores a este workflow não têm `:prod-<sha>`: para eles, a volta é
 # manual no painel (imagem `ghcr.io/caiovpinheiro/frontend_crm1:<sha>`).
 #
@@ -51,6 +58,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
+      actions: read
       contents: read
       packages: write
     steps:
@@ -64,6 +72,14 @@ jobs:
         env:
           INPUT_SHA: ${{ inputs.sha }}
         run: bash .github/scripts/verify-sha-on-main.sh
+
+      - name: Evidência de DEV (run verde para este SHA)
+        id: devrun
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ steps.sha.outputs.sha }}
+        run: bash .github/scripts/verify-dev-run.sh
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -91,6 +107,18 @@ jobs:
             exit 1
           fi
           PREVIOUS=$(digest_of "$IMG:latest")
+          # O DEV ainda roda este commit? (`:main` é o que o DEV puxa.) Não
+          # bloqueia: promover um SHA mais antigo que o DEV é legítimo (rollback
+          # ou merge seguinte já no DEV), mas fica registrado no resumo.
+          DEV_DIGEST=$(digest_of "$IMG:dev-$SHA")
+          MAIN_DIGEST=$(digest_of "$IMG:main")
+          if [ -n "$DEV_DIGEST" ] && [ "$DEV_DIGEST" = "$MAIN_DIGEST" ]; then
+            DEV_NOW="sim (:main = dev-<sha>)"
+          else
+            DEV_NOW="não: o DEV hoje roda outro commit"
+            echo "::warning title=DEV roda outro commit::O DEV (:main) não está neste SHA agora. A evidência é o run verde do DEV para este SHA."
+          fi
+          echo "dev_now=$DEV_NOW" >> "$GITHUB_OUTPUT"
           echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
           echo "previous=${PREVIOUS:-desconhecido}" >> "$GITHUB_OUTPUT"
           echo "Imagem $IMG:prod-$SHA -> $DIGEST (latest atual: ${PREVIOUS:-desconhecido})"
@@ -139,6 +167,9 @@ jobs:
           SHA: ${{ steps.sha.outputs.sha }}
           DIGEST: ${{ steps.image.outputs.digest }}
           PREVIOUS: ${{ steps.image.outputs.previous }}
+          DEV_RUN: ${{ steps.devrun.outputs.run_url }}
+          DEV_RUN_DATE: ${{ steps.devrun.outputs.run_date }}
+          DEV_NOW: ${{ steps.image.outputs.dev_now }}
           SKIPPED: ${{ steps.hooks.outputs.skipped }}
           RETAG: ${{ steps.retag.outcome }}
           REDEPLOY: ${{ steps.redeploy.outcome }}
@@ -154,6 +185,8 @@ jobs:
             echo "|---|---|"
             echo "| SHA pedido | \`${INPUT_SHA}\` |"
             echo "| SHA confirmado no main | \`${SHA:-não confirmado}\` |"
+            echo "| Evidência de DEV (run verde do build-and-deploy para este SHA) | ${DEV_RUN:-não encontrada} ${DEV_RUN_DATE} |"
+            echo "| O DEV roda este commit agora? | ${DEV_NOW:-—} |"
             echo "| Digest promovido | \`${DIGEST:-—}\` |"
             echo "| Digest anterior do \`:latest\` (para voltar atrás) | \`${PREVIOUS:-—}\` |"
             echo "| Tag \`:latest\` | ${RETAG:-não executado} |"
@@ -165,7 +198,7 @@ jobs:
               echo "**Sem webhook (reinício manual no painel, se o serviço existir):** $SKIPPED"
               echo ""
             fi
-            echo "Para voltar atrás: rode este workflow de novo com o SHA anterior."
+            echo "Rollback de produção: rode este workflow de novo com o SHA anterior."
           } >> "$GITHUB_STEP_SUMMARY"
           if [ -n "$SKIPPED" ] && [ "$RETAG" = "success" ]; then
             echo "::warning title=Reinício manual::Frontend de produção sem webhook (EASYPANEL_FRONT_DO): reinicie no painel."
