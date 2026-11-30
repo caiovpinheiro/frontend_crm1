@@ -25,7 +25,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   insertComposerSequence,
-  type ComposerInsertStep,
 } from "@/lib/composer-insert";
 import { dt } from "@/lib/design-tokens";
 import { AvailabilityBadge } from "@/features/products-v2/availability-badge";
