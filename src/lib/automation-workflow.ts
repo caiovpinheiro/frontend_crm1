@@ -460,6 +460,11 @@ export function summarizeTriggerConfig(
       return parts.length ? parts.join(" · ") : "Qualquer mudança de estágio";
     }
     case "tag_added": {
+      const routes = Array.isArray(c.tagRoutes) ? (c.tagRoutes as Array<Record<string, unknown>>) : [];
+      if (routes.length > 0) {
+        const names = routes.map((r) => String(r?.tagName ?? "")).filter(Boolean);
+        return names.length ? `Tags: ${names.join(", ")}` : "Escolha as tags";
+      }
       if (c.tagName) return `Tag: ${String(c.tagName)}`;
       if (c.tagId) return "Tag filtrada";
       return "Qualquer tag";

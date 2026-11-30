@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
-import { IconCheck, IconChevronDown } from "@tabler/icons-react";
+import { IconCheck, IconChevronDown, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 
 import {
@@ -25,6 +25,7 @@ import {
   triggerTypeLabel,
 } from "@/lib/automation-workflow";
 
+import { newTagRouteId, readTagRoutes, type TagRoute } from "@/lib/automation-tag-routes";
 import { useTagOptions } from "./editor-data";
 import { ActiveChannelMultiSelect, useConnectedStepChannels } from "./step-channel-picker";
 
@@ -420,6 +421,96 @@ function PipelineSelect({
  * PipelineSelect). Se o valor atual não estiver mais na lista (tag
  * renomeada/apagada), inclui uma option extra pra não perder a seleção.
  */
+/**
+ * "Tag adicionada": uma tag (um caminho) ou vários caminhos, um por tag —
+ * cada tag vira uma saída no card do gatilho (`tagRoutes`).
+ */
+function TagAddedFields({
+  value,
+  patch,
+}: {
+  value: Record<string, unknown>;
+  patch: (next: Record<string, unknown>) => void;
+}) {
+  const routes = readTagRoutes(value);
+  const multi = routes.length > 0;
+  const setRoutes = (next: TagRoute[]) => patch({ tagRoutes: next });
+
+  return (
+    <div className="space-y-3">
+      <label className="flex cursor-pointer items-center gap-2 rounded-md border border-border bg-muted/30 px-3 py-2 text-sm">
+        <input
+          type="checkbox"
+          className="size-4 accent-[var(--brand-primary)]"
+          checked={multi}
+          onChange={(e) => {
+            if (e.target.checked) {
+              const current = String(value.tagName ?? "");
+              patch({
+                tagName: "",
+                tagRoutes: [
+                  { id: newTagRouteId(), tagName: current },
+                  { id: newTagRouteId(), tagName: "" },
+                ],
+              });
+            } else {
+              patch({ tagName: routes[0]?.tagName ?? "", tagRoutes: [] });
+            }
+          }}
+        />
+        <span>Um caminho para cada tag</span>
+      </label>
+
+      {!multi ? (
+        <TagSelect
+          id="tc-tag"
+          label="Nome da tag"
+          value={String(value.tagName ?? "")}
+          onChange={(tagName) => patch({ tagName })}
+        />
+      ) : (
+        <div className="space-y-2">
+          {routes.map((r, i) => (
+            <div key={r.id} className="flex items-end gap-2">
+              <div className="min-w-0 flex-1">
+                <TagSelect
+                  id={`tc-tag-${r.id}`}
+                  label={`Tag ${i + 1}`}
+                  value={r.tagName}
+                  onChange={(tagName) =>
+                    setRoutes(routes.map((x) => (x.id === r.id ? { ...x, tagName } : x)))
+                  }
+                />
+              </div>
+              {routes.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setRoutes(routes.filter((x) => x.id !== r.id))}
+                  aria-label={`Remover tag ${i + 1}`}
+                  className="mb-1 grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-destructive"
+                >
+                  <IconTrash className="size-4" />
+                </button>
+              )}
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => setRoutes([...routes, { id: newTagRouteId(), tagName: "" }])}
+            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold text-[var(--brand-primary)] hover:bg-muted"
+          >
+            <IconPlus className="size-3.5" /> Adicionar tag
+          </button>
+          <p className="text-xs text-muted-foreground">
+            Cada tag tem a sua saída no card. O fluxo segue pela saída da tag que
+            foi adicionada; tag sem passo ligado não executa nada.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function TagSelect({
   id,
   label,
@@ -539,14 +630,7 @@ export function TriggerConfigFields({ triggerType, value, onChange, stacked }: P
       );
       // (stage_changed não usa pipelineId no config — só estágios.)
     case "tag_added":
-      return (
-        <TagSelect
-          id="tc-tag"
-          label="Nome da tag"
-          value={String(value.tagName ?? "")}
-          onChange={(tagName) => set("tagName", tagName)}
-        />
-      );
+      return <TagAddedFields value={value} patch={patch} />;
     case "lead_score_reached":
       return (
         <div className="space-y-2">
