@@ -39,6 +39,8 @@ export const FINDING_LABEL: Record<string, string> = {
   tabulacao_inexistente: "Tabulação não existe",
   fluxo_fala_com_cliente_no_encerramento: "Fluxo fala no encerramento",
   fluxo_encerramento_nao_roda_pelo_agente: "Fluxo não roda pelo agente",
+  referencia_outra_organizacao: "Aponta para outra organização",
+  configuracao_invalida: "Configuração inválida",
 };
 
 const SECTION_LABEL: Record<string, string> = {
