@@ -2,14 +2,25 @@ import type { ComposerInsertStep } from "@/lib/composer-insert";
 
 import type { DealProductItem } from "./shared";
 
-export const PRODUCT_BUTTONS_CONFIRM_TEXT = "Enviar mensagem com botões para o lead?";
+/** Limite do corpo da mensagem com botões no WhatsApp (Meta). */
+export const PRODUCT_MESSAGE_MAX_BODY = 1024;
 
 export type ConfiguredProductMessage = {
   text?: string | null;
   buttons?: unknown[] | null;
 } | null;
 
+/** O que a janela de revisão mostra: o mesmo texto/imagem/botões que sairiam. */
+export type ProductMessagePreview = {
+  text: string;
+  imageUrl: string | null;
+  imageMime: string | null;
+  imageName: string | null;
+  buttons: { label: string }[];
+};
+
 type ProductMessageResponse = {
+  preview?: boolean;
   sent?: boolean;
   messageId?: string;
   reason?: string;
@@ -17,6 +28,7 @@ type ProductMessageResponse = {
   imageUrl?: string | null;
   imageMime?: string | null;
   imageName?: string | null;
+  buttons?: { label?: unknown }[] | null;
   message?: string;
   code?: string;
 };
@@ -28,7 +40,11 @@ export type SendProductsDeps = {
   loadConfigured: (item: DealProductItem) => Promise<ConfiguredProductMessage>;
   /** Texto de fallback quando não há mensagem configurada. */
   fallbackText: (item: DealProductItem) => Promise<string>;
-  confirm: () => Promise<boolean>;
+  /**
+   * Janela de revisão: o consultor edita o texto (os botões só aparecem).
+   * Devolve o texto final, ou null se ele cancelou este produto.
+   */
+  review: (item: DealProductItem, preview: ProductMessagePreview) => Promise<string | null>;
   post: (path: string, body: unknown) => Promise<Response>;
 };
 
@@ -63,10 +79,23 @@ function stepFor(
   return { text: trimmed, media, productId: item.productId };
 }
 
+function readPreview(data: ProductMessageResponse): ProductMessagePreview {
+  return {
+    text: data.text?.trim() ?? "",
+    imageUrl: data.imageUrl ?? null,
+    imageMime: data.imageMime ?? null,
+    imageName: data.imageName ?? null,
+    buttons: (data.buttons ?? [])
+      .map((b) => (typeof b?.label === "string" ? { label: b.label } : null))
+      .filter((b): b is { label: string } => b !== null),
+  };
+}
+
 /**
- * Itens com botões vão por POST /api/deals/:id/product-message (envio direto);
- * sem botões (ou `sent:false`) caem no fluxo do composer. A confirmação é pedida
- * uma única vez, só se algum item tiver botões, antes da primeira chamada POST.
+ * Itens cuja mensagem tem botões: pede a prévia ao servidor, abre a janela de
+ * revisão (texto editável, botões fixos) e envia por
+ * POST /api/deals/:id/product-message com o texto revisado. Sem botões (ou
+ * `sent:false`) caem no fluxo do composer, como antes.
  */
 export async function sendProductsWithButtons(
   deps: SendProductsDeps,
@@ -82,11 +111,10 @@ export async function sendProductsWithButtons(
   const configs = await Promise.all(
     deps.items.map((item) => deps.loadConfigured(item).catch(() => null)),
   );
-  const anyButtons = configs.some((c) => (c?.buttons?.length ?? 0) > 0);
-  if (anyButtons && !(await deps.confirm())) {
-    result.cancelled = true;
-    return result;
-  }
+
+  let reviewed = 0;
+  let skipped = 0;
+  const path = `/api/deals/${deps.dealId}/product-message`;
 
   for (let i = 0; i < deps.items.length; i++) {
     const item = deps.items[i];
@@ -100,13 +128,39 @@ export async function sendProductsWithButtons(
       continue;
     }
 
+    const base = {
+      productId: item.productId,
+      unitPrice: item.unitPrice,
+      discount: item.discount,
+      quantity: item.quantity,
+    };
+
     try {
-      const res = await deps.post(`/api/deals/${deps.dealId}/product-message`, {
-        productId: item.productId,
-        unitPrice: item.unitPrice,
-        discount: item.discount,
-        quantity: item.quantity,
-      });
+      const previewRes = await deps.post(path, { ...base, preview: true });
+      const previewData = (await previewRes.json().catch(() => ({}))) as ProductMessageResponse;
+      if (!previewRes.ok) {
+        result.errors.push(previewData.message ?? "Falha ao preparar a mensagem do produto.");
+        continue;
+      }
+      const preview = readPreview(previewData);
+      if (!preview.text || preview.buttons.length === 0) {
+        const step = stepFor(
+          item,
+          preview.text || configuredText || (await deps.fallbackText(item)),
+          { url: preview.imageUrl, mime: preview.imageMime, name: preview.imageName },
+        );
+        if (step) result.steps.push(step);
+        continue;
+      }
+
+      reviewed += 1;
+      const edited = await deps.review(item, preview);
+      if (edited === null) {
+        skipped += 1;
+        continue;
+      }
+
+      const res = await deps.post(path, { ...base, text: edited });
       const data = (await res.json().catch(() => ({}))) as ProductMessageResponse;
       if (res.status === 409 && data.code === "SESSION_CLOSED") {
         result.sessionClosed = data.message ?? "Sessão de 24h encerrada neste canal.";
@@ -120,16 +174,22 @@ export async function sendProductsWithButtons(
         result.sentCount += 1;
         continue;
       }
-      const text = data.text?.trim() || configuredText || (await deps.fallbackText(item));
-      const step = stepFor(item, text, {
-        url: data.imageUrl,
-        mime: data.imageMime,
-        name: data.imageName,
+      // Canal sem botões: o texto revisado vai para o composer.
+      const step = stepFor(item, edited, {
+        url: data.imageUrl ?? preview.imageUrl,
+        mime: data.imageMime ?? preview.imageMime,
+        name: data.imageName ?? preview.imageName,
       });
       if (step) result.steps.push(step);
     } catch {
       result.errors.push("Falha ao enviar a mensagem com botões.");
     }
   }
+
+  result.cancelled =
+    reviewed > 0 &&
+    skipped === reviewed &&
+    result.steps.length === 0 &&
+    result.errors.length === 0;
   return result;
 }

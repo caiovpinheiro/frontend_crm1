@@ -17,10 +17,8 @@ import { DealCompaniesSection } from "@/components/pipeline/deal-detail/deal-com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SendGradeButton } from "./send-grade-button";
-import {
-  PRODUCT_BUTTONS_CONFIRM_TEXT,
-  sendProductsWithButtons,
-} from "./send-product-with-buttons";
+import { useProductMessageReview } from "./product-message-review-dialog";
+import { sendProductsWithButtons } from "./send-product-with-buttons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -441,6 +439,8 @@ export function DealProductsSection({
 }) {
   const queryClient = useQueryClient();
   const confirmDialog = useConfirm();
+  const { review: reviewProductMessage, dialog: productMessageReviewDialog } =
+    useProductMessageReview();
   const [showAdd, setShowAdd] = React.useState(false);
   const [search, setSearch] = React.useState("");
   const [editingItem, setEditingItem] = React.useState<string | null>(null);
@@ -811,12 +811,7 @@ export function DealProductsSection({
         items: list,
         loadConfigured: loadConfiguredProductMessage,
         fallbackText: messageForProductItem,
-        confirm: () =>
-          confirmDialog({
-            title: "Enviar mensagem com botões",
-            description: PRODUCT_BUTTONS_CONFIRM_TEXT,
-            confirmLabel: "Enviar",
-          }),
+        review: reviewProductMessage,
         post: (path, body) =>
           fetch(apiUrl(path), {
             method: "POST",
@@ -861,6 +856,7 @@ export function DealProductsSection({
           : "overflow-hidden rounded-2xl border border-border bg-white shadow-sm"
       }
     >
+      {productMessageReviewDialog}
       {/* ── Cabeçalho ──
           hideTitle: só badge + Adicionar (SectionHeader já mostra "Produtos"). */}
       <div
