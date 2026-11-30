@@ -16,6 +16,7 @@ import { DealCustomFieldsSection } from "@/components/pipeline/deal-custom-field
 import { DealCompaniesSection } from "@/components/pipeline/deal-detail/deal-companies-section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SendGradeButton } from "./send-grade-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -809,8 +810,6 @@ export function DealProductsSection({
         if (!text) continue;
         const imageUrl =
           typeof item.imageUrl === "string" ? item.imageUrl.trim() : "";
-        const gradeUrl =
-          typeof configured?.gradeUrl === "string" ? configured.gradeUrl.trim() : "";
         const media: NonNullable<ComposerInsertStep["media"]> = [];
         if (imageUrl) {
           media.push({
@@ -818,14 +817,6 @@ export function DealProductsSection({
             name: item.imageName ?? null,
             mimeType: item.imageMime ?? null,
             sendBeforeText: true,
-          });
-        }
-        if (gradeUrl) {
-          media.push({
-            url: gradeUrl,
-            name: configured?.gradeFileName ?? null,
-            mimeType: configured?.gradeMime ?? null,
-            sendBeforeText: false,
           });
         }
         steps.push({
@@ -1209,6 +1200,7 @@ export function DealProductsSection({
                     <span className="text-sm font-semibold tabular-nums text-foreground">
                       {formatCurrency(item.total)}
                     </span>
+                    {item.productKind === "COURSE" && <SendGradeButton item={item} />}
                     <div className="flex items-center gap-0.5">
                       {item.productKind === "COURSE" && (
                         <Button
