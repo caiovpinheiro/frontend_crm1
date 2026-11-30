@@ -71,7 +71,15 @@ function useOptions() {
     queryKey: ["product-btn-automations"],
     staleTime: 60_000,
     queryFn: async () => {
-      const list = asList(await getJson("/api/automations?active=true&perPage=200"), ["automations", "items", "data"]);
+      const all: Record<string, unknown>[] = [];
+      for (let page = 1; page <= 10; page++) {
+        const json = await getJson(`/api/automations?active=true&perPage=100&page=${page}`);
+        const items = asList(json, ["items", "automations", "data"]);
+        all.push(...items);
+        const total = json && typeof json === "object" ? Number((json as Record<string, unknown>).total) : NaN;
+        if (items.length === 0 || !Number.isFinite(total) || all.length >= total) break;
+      }
+      const list = all;
       return toOpts(
         list.filter((a) => a.active === true && (a.triggerType === "manual" || a.allowManualRun === true)),
       );
@@ -111,9 +119,13 @@ function actionComplete(a: ProductButtonAction): boolean {
 }
 
 /** Erro de validação local de um botão (null = ok). */
-export function buttonError(b: ProductMessageButton): string | null {
-  if (!b.label.trim()) return "Informe o nome do botão.";
-  if (b.label.length > MAX_LABEL) return `Nome com até ${MAX_LABEL} caracteres.`;
+export function buttonError(b: ProductMessageButton, all: ProductMessageButton[] = [b]): string | null {
+  const label = b.label.trim();
+  if (!label) return "Informe o nome do botão.";
+  if (label.length > MAX_LABEL) return `Nome com até ${MAX_LABEL} caracteres.`;
+  const key = label.toLowerCase();
+  const first = all.findIndex((x) => x.label.trim().toLowerCase() === key);
+  if (first !== -1 && all[first] !== b) return "Já existe um botão com esse nome.";
   if (b.kind === "custom") {
     if (b.actions.length === 0) return "Adicione ao menos uma ação.";
     if (b.actions.some((a) => a.type === "add_note" && !a.text.trim())) return "Informe o texto da nota.";
@@ -123,7 +135,7 @@ export function buttonError(b: ProductMessageButton): string | null {
 }
 
 export function buttonsValid(buttons: ProductMessageButton[]): boolean {
-  return buttons.every((b) => buttonError(b) === null);
+  return buttons.every((b) => buttonError(b, buttons) === null);
 }
 
 export function ProductMessageButtonsEditor({
@@ -150,7 +162,7 @@ export function ProductMessageButtonsEditor({
       <label className={formLabelClass}>Botões (até {MAX_BUTTONS})</label>
       <div className="flex flex-col gap-2">
         {value.map((button, i) => {
-          const error = buttonError(button);
+          const error = buttonError(button, value);
           return (
             <div key={i} className="rounded-xl border border-border bg-card p-3" data-testid="message-button">
               <div className="flex items-center gap-2">
