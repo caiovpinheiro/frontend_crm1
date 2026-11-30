@@ -1,4 +1,4 @@
-import { IconBell as Bell, IconBroadcast as Broadcast, IconCalendarTime as CalendarTime, IconDatabase as Database, IconForms as Forms, IconHeadphones as Headphones, IconLifebuoy as LifeBuoy, IconListTree as ListTree, IconLock as Lock, IconMail as Mail, IconMessageCircle as MessageCircle, IconMessage as MessageSquare, IconPackage as Package, IconPlugConnected as PlugConnected, IconAdjustments as Settings2, IconDeviceMobile as Smartphone, IconSparkles as Sparkles, IconTag as Tag, IconTemplate as Template, IconUsers as Users } from "@tabler/icons-react";
+import { IconBell as Bell, IconBroadcast as Broadcast, IconCalendarTime as CalendarTime, IconDatabase as Database, IconForms as Forms, IconHandStop as HandStop, IconHeadphones as Headphones, IconLifebuoy as LifeBuoy, IconListTree as ListTree, IconLock as Lock, IconMail as Mail, IconMessageCircle as MessageCircle, IconMessage as MessageSquare, IconPackage as Package, IconPlugConnected as PlugConnected, IconAdjustments as Settings2, IconDeviceMobile as Smartphone, IconSparkles as Sparkles, IconTag as Tag, IconTemplate as Template, IconUsers as Users } from "@tabler/icons-react";
 import type { ComponentType } from "react";
 import { UserRole } from "@/lib/prisma-enum-types";
 
@@ -236,6 +236,17 @@ export const SETTINGS_NAV: SettingsNavGroup[] = [
         href: "/settings/security",
         allowedRoles: SO_ADMIN,
         requiredPermission: "settings:security",
+      },
+      {
+        // Kill switch de envio proativo (E0.1). A permissão manda: só quem
+        // tem `settings:proactive_sends` (ADMIN por padrão) vê o item.
+        id: "proactive-sends",
+        label: "Envios proativos",
+        description: "Parar e retomar envios automáticos",
+        icon: HandStop,
+        href: "/settings/proactive-sends",
+        allowedRoles: SO_ADMIN,
+        requiredPermission: "settings:proactive_sends",
       },
       {
         id: "mobile-layout",
