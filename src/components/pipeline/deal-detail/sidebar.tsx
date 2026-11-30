@@ -17,6 +17,10 @@ import { DealCompaniesSection } from "@/components/pipeline/deal-detail/deal-com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SendGradeButton } from "./send-grade-button";
+import {
+  PRODUCT_BUTTONS_CONFIRM_TEXT,
+  sendProductsWithButtons,
+} from "./send-product-with-buttons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -765,6 +769,7 @@ export function DealProductsSection({
 
   async function loadConfiguredProductMessage(item: DealProductItem): Promise<{
     text?: string | null;
+    buttons?: unknown[] | null;
     gradeUrl?: string | null;
     gradeFileName?: string | null;
     gradeMime?: string | null;
@@ -777,6 +782,7 @@ export function DealProductsSection({
     if (!res.ok) return null;
     const data = (await res.json()) as {
       text?: string | null;
+      buttons?: unknown[] | null;
       gradeUrl?: string | null;
       gradeFileName?: string | null;
       gradeMime?: string | null;
@@ -801,30 +807,35 @@ export function DealProductsSection({
     if (list.length === 0 || sendingCourseOfferId) return;
     setSendingCourseOfferId(list[0].id);
     try {
-      const steps: ComposerInsertStep[] = [];
-      for (const item of list) {
-        const configured = await loadConfiguredProductMessage(item).catch(() => null);
-        const text = (
-          configured?.text?.trim() || (await messageForProductItem(item))
-        ).trim();
-        if (!text) continue;
-        const imageUrl =
-          typeof item.imageUrl === "string" ? item.imageUrl.trim() : "";
-        const media: NonNullable<ComposerInsertStep["media"]> = [];
-        if (imageUrl) {
-          media.push({
-            url: imageUrl,
-            name: item.imageName ?? null,
-            mimeType: item.imageMime ?? null,
-            sendBeforeText: true,
-          });
-        }
-        steps.push({
-          text,
-          media,
-          productId: item.productId,
-        });
+      const result = await sendProductsWithButtons({
+        dealId,
+        items: list,
+        loadConfigured: loadConfiguredProductMessage,
+        fallbackText: messageForProductItem,
+        confirm: () =>
+          confirmDialog({
+            title: "Enviar mensagem com botões",
+            description: PRODUCT_BUTTONS_CONFIRM_TEXT,
+            confirmLabel: "Enviar",
+          }),
+        post: (path, body) =>
+          fetch(apiUrl(path), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          }),
+      });
+      if (result.cancelled) return;
+      if (result.sentCount > 0) {
+        toast.success(
+          result.sentCount === 1
+            ? "Mensagem com botões enviada ao lead."
+            : "Mensagens com botões enviadas ao lead.",
+        );
       }
+      if (result.sessionClosed) toast.error(result.sessionClosed);
+      for (const msg of new Set(result.errors)) toast.error(msg);
+      const steps = result.steps;
       if (steps.length === 0) return;
       insertComposerSequence(steps);
       toast.success(
