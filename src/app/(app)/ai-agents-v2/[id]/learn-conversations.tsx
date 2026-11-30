@@ -71,7 +71,16 @@ function dateTime(iso: string): string {
   return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
-const WHO_LABEL: Record<Who, string> = { both: "Equipe e agente", human: "Só a equipe", agent: "Só o agente IA" };
+const WHO_LABEL: Record<Who, string> = { human: "Só a equipe", both: "Equipe e agente", agent: "Só o agente IA" };
+
+/**
+ * Padrão: só as falas da equipe (o mesmo da API). Aprender com as respostas
+ * da própria IA repete o que ela já faz, inclusive os erros; ela entra só
+ * quando o operador escolhe. A tela manda o valor sempre, então o padrão
+ * daqui é o que vale — não pode divergir do da API.
+ */
+export const LEARN_WHO_DEFAULT: Who = "human";
+export const LEARN_WHO_OPTIONS = (Object.keys(WHO_LABEL) as Who[]).map((w) => ({ value: w, label: WHO_LABEL[w] }));
 
 export function LearnFromConversations({
   agentId,
@@ -84,7 +93,7 @@ export function LearnFromConversations({
   const queryClient = useQueryClient();
   const [topic, setTopic] = React.useState("");
   const [days, setDays] = React.useState<"30" | "90" | "180">("90");
-  const [who, setWho] = React.useState<Who>("both");
+  const [who, setWho] = React.useState<Who>(LEARN_WHO_DEFAULT);
   const [onlyResolved, setOnlyResolved] = React.useState(true);
   const [tabulationIds, setTabulationIds] = React.useState<string[]>([]);
   const [runId, setRunId] = React.useState<string | null>(null);
@@ -154,8 +163,13 @@ export function LearnFromConversations({
             <Segmented
               value={who}
               onChange={setWho}
-              options={(Object.keys(WHO_LABEL) as Who[]).map((w) => ({ value: w, label: WHO_LABEL[w] }))}
+              options={LEARN_WHO_OPTIONS}
             />
+            {who !== "human" && (
+              <p className="max-w-[360px] text-[12px] text-muted-foreground">
+                Inclui respostas do agente IA: o material pode repetir o que ele já faz, inclusive erros.
+              </p>
+            )}
           </div>
           <div className="min-w-[240px] space-y-1.5">
             <span className="block text-[13px] font-medium">Só com estas tabulações (opcional)</span>

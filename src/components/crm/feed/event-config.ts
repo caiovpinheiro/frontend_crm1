@@ -31,6 +31,12 @@ export const EVENT_CONFIG: Record<string, EventVisualConfig> = {
     bg: "bg-primary-soft",
     label: "Negócio criado",
   },
+  PRODUCT_BUTTON_CLICKED: {
+    Icon: Package,
+    ring: "ring-primary/30 text-primary",
+    bg: "bg-primary-soft",
+    label: "Botão do produto",
+  },
   STAGE_CHANGED: {
     Icon: ArrowRight,
     ring: "ring-primary/30 text-primary-dark",
@@ -467,6 +473,11 @@ export function eventDescription(ev: FeedEvent): string {
         formatCreatedAtLabel(String(m.createdAt ?? "")) ||
         formatCreatedAtLabel(ev.occurredAt);
       return when ? `Criado em ${when}` : String(ev.entityLabel ?? "");
+    }
+    case "PRODUCT_BUTTON_CLICKED": {
+      const label = String(m.buttonLabel ?? "");
+      const product = String(m.productName ?? "");
+      return product ? `Lead clicou em "${label}" (${product})` : `Lead clicou em "${label}"`;
     }
     case "STAGE_CHANGED": {
       const from = (m.from as { name?: string })?.name ?? ev.oldValue ?? "?";

@@ -6303,6 +6303,72 @@ function LeadsHandoffCard({
   );
 }
 
+/**
+ * Destino departamento: como a conversa entra nele e o que a transferência
+ * leva. Padrão (da organização, seguir o departamento) = comportamento de
+ * sempre; nada muda para quem não mexer aqui.
+ */
+function DepartmentHandoffCard({
+  config,
+  onChange,
+}: {
+  config: Record<string, unknown>;
+  onChange: (path: string, value: unknown) => void;
+}) {
+  const handoff = getPath(config, "handoff", {}) as Record<string, unknown>;
+  const leadsOn = !!(handoff.leads as { enabled?: boolean } | undefined)?.enabled;
+  const mode = handoff.departmentDistribution === "department" || handoff.departmentDistribution === "tag_only" ? handoff.departmentDistribution : "org";
+  const scope = handoff.transferScope === "conversation_only" ? "conversation_only" : "follow_department";
+  const modeHint: Record<string, string> = {
+    org: "Como sempre: vale a distribuição da página Distribuição. Com ela desligada, a conversa fica no departamento sem responsável.",
+    department:
+      "Distribui entre as pessoas do departamento sem depender do interruptor de outro modo da organização (como o passo “Executar distribuição” da automação). Sem ninguém disponível, a conversa espera na fila do departamento e o aviso de fila continua valendo.",
+    tag_only: "Só marca o departamento na conversa e deixa sem responsável, esperando a equipe dele. Não distribui.",
+  };
+  return (
+    <SectionCard
+      title="Como a conversa entra no departamento"
+      description="Vale quando o destino é um departamento. O departamento fica sempre gravado na conversa, mesmo quando a distribuição não escolhe ninguém."
+    >
+      {leadsOn && (
+        <p className="text-xs text-muted-foreground">
+          O modo por leads está ligado logo abaixo: ele manda na distribuição e a opção “Distribuição” daqui não entra.
+        </p>
+      )}
+      <Field label="Distribuição" hint={modeHint[mode]}>
+        <Segmented
+          value={mode}
+          onChange={(v) => onChange("handoff.departmentDistribution", v)}
+          options={[
+            { value: "org", label: "Da organização" },
+            { value: "department", label: "Do departamento" },
+            { value: "tag_only", label: "Só marcar o departamento" },
+          ]}
+        />
+      </Field>
+      <Field
+        label="O que transferir"
+        hint={
+          mode === "tag_only"
+            ? "Sem distribuição não há troca de responsável: esta opção não tem efeito."
+            : scope === "conversation_only"
+              ? "Troca só o responsável da conversa. O negócio e o contato ficam com o dono humano atual."
+              : "Vale o “manter dono do negócio” do cadastro do departamento."
+        }
+      >
+        <Segmented
+          value={scope}
+          onChange={(v) => onChange("handoff.transferScope", v)}
+          options={[
+            { value: "follow_department", label: "Seguir o departamento" },
+            { value: "conversation_only", label: "Só a conversa" },
+          ]}
+        />
+      </Field>
+    </SectionCard>
+  );
+}
+
 function StepTeam({
   config,
   catalogs,
@@ -6355,6 +6421,8 @@ function StepTeam({
           />
         </Field>
       </SectionCard>
+
+      <DepartmentHandoffCard config={config} onChange={onChange} />
 
       <LeadsHandoffCard config={config} catalogs={catalogs} onChange={onChange} />
 
