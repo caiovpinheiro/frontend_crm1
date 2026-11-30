@@ -279,6 +279,22 @@ function Field({
         </Labeled>
       )
 
+    case "checkbox":
+      return (
+        <div className="flex flex-col gap-1">
+          <label className="flex cursor-pointer items-center gap-2 text-[12px] font-medium text-[var(--text-primary)]">
+            <input
+              type="checkbox"
+              className="nodrag size-3.5 accent-[var(--brand-primary)]"
+              checked={config[field.key] === true}
+              onChange={(e) => set(field.key, e.target.checked)}
+            />
+            <span>{field.label}</span>
+          </label>
+          {field.hint && <p className="cfg-info">{field.hint}</p>}
+        </div>
+      )
+
     case "step":
       return (
         <Labeled label={field.label} optional={field.optional} hint={field.hint}>

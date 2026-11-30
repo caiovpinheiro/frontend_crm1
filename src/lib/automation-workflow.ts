@@ -1132,6 +1132,10 @@ export function defaultStepConfig(stepType: string): Record<string, unknown> {
         // olha pra decidir se assume a conversa.
         // Tabulador (TABULACAO) grava "contact" — não assume o negócio.
         target: "deal",
+        // "" = segue `target`; "conversation_only" = só o responsável da conversa.
+        ownership: "",
+        // true = o agente responde já as mensagens do cliente sem resposta.
+        replyNow: false,
       };
     case "execute_distribution":
       return { distributionType: "", departmentIds: [], departmentNames: [] };
