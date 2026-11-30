@@ -6277,6 +6277,47 @@ function StepTeam({
             </SelectContent>
           </Select>
         </Field>
+        <Field
+          label="Como distribuir no departamento"
+          hint={
+            handoff.departmentDistribution === "department"
+              ? "A conversa é distribuída entre as pessoas do departamento mesmo com a distribuição da organização desligada. Sem ninguém disponível, ela espera na fila do departamento."
+              : handoff.departmentDistribution === "tag_only"
+                ? "Só marca o departamento na conversa. Ninguém é escolhido: a conversa fica na fila do departamento, sem responsável."
+                : "Segue a distribuição da organização. Com ela desligada, a conversa fica sem responsável, na fila do departamento. Só vale quando o destino é um departamento e o repasse por leads está desligado."
+          }
+        >
+          <Select
+            value={(handoff.departmentDistribution as string) || "org"}
+            onValueChange={(v) => onChange("handoff.departmentDistribution", v)}
+          >
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="org">Seguir a distribuição da organização</SelectItem>
+              <SelectItem value="department">Distribuir no departamento</SelectItem>
+              <SelectItem value="tag_only">Só marcar o departamento</SelectItem>
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field
+          label="O que transferir"
+          hint={
+            handoff.ownershipScope === "conversation_only"
+              ? "Troca só o responsável da conversa. O negócio e o contato continuam com o dono atual."
+              : "Segue a opção de dono do negócio do departamento."
+          }
+        >
+          <Select
+            value={(handoff.ownershipScope as string) || "follow_department"}
+            onValueChange={(v) => onChange("handoff.ownershipScope", v)}
+          >
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="follow_department">Seguir o departamento</SelectItem>
+              <SelectItem value="conversation_only">Só a conversa</SelectItem>
+            </SelectContent>
+          </Select>
+        </Field>
         <Field label="Mensagem ao passar para a equipe">
           <Textarea
             value={(handoff.message as string) ?? ""}
