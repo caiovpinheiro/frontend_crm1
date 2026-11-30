@@ -22,10 +22,16 @@ name: Build & Deploy
 #     EASYPANEL_WEBHOOK_PROD         URL do webhook do servico frontend em prod
 #     EASYPANEL_WEBHOOK_DEV          URL do webhook do servico frontend em dev
 
+# DEV_BRANCH NÃO faz mais deploy (decisão do dono, 30/11/2026): o DEV passa a
+# rodar o `main`. Um push numa branch roda o workflow DAQUELA branch, por isso
+# esta cópia também perde o gatilho da DEV_BRANCH e o `workflow_dispatch`.
+# Push no main usa o arquivo do main (pipeline simples: main -> DEV, produção
+# só pelo promote-production.yml). NÃO faça merge desta branch no main sem
+# manter o build-and-deploy.yml do main: esta cópia ainda mapeia main ->
+# produção.
 on:
   push:
-    branches: [main, DEV_BRANCH]
-  workflow_dispatch:
+    branches: [main]
 
 # Cancela runs anteriores da MESMA branch ainda em andamento quando um push
 # novo chega. Evita fila/desperdicio quando voce empurra varios commits
