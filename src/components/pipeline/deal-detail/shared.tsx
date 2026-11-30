@@ -127,6 +127,8 @@ export type DealProductItem = {
   courseDuration?: string | null;
   /** EAD, Presencial ou Semi-Presencial. */
   courseMode?: string | null;
+  /** Grade curricular do curso (só curso com grade cadastrada). */
+  grade?: { url: string; fileName: string | null; mimeType: string | null } | null;
 };
 
 export type CatalogProduct = {
