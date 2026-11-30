@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -10,12 +10,23 @@ import { ProductMessageButtonsEditor, type ProductMessageButton } from "../produ
 import { ProductMessagesPage, initialDialogButtons } from "../product-messages-page";
 
 const fetchMock = vi.fn();
+const nativeShowModal = HTMLDialogElement.prototype.showModal;
 
 function json(body: unknown, ok = true) {
   return new Response(JSON.stringify(body), { status: ok ? 200 : 400 });
 }
 
 beforeEach(() => {
+  // jsdom não implementa <dialog>.showModal: sem `open` o conteúdo do modal
+  // fica inacessível para as queries por role.
+  HTMLDialogElement.prototype.showModal = function () {
+    this.setAttribute("open", "");
+  };
+  vi.stubGlobal("requestAnimationFrame", (fn: FrameRequestCallback) => {
+    fn(0);
+    return 0;
+  });
+  vi.stubGlobal("cancelAnimationFrame", () => {});
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
@@ -46,6 +57,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  HTMLDialogElement.prototype.showModal = nativeShowModal;
   vi.unstubAllGlobals();
   fetchMock.mockReset();
 });
@@ -101,6 +113,7 @@ describe("ProductMessageButtonsEditor", () => {
   it("ação 'Adicionar nota' exige texto", () => {
     wrap(<Harness />);
     fireEvent.click(screen.getByText("+ Adicionar botão"));
+    fireEvent.change(screen.getByLabelText("Nome do botão 1"), { target: { value: "Falar" } });
     fireEvent.click(screen.getByText("+ Adicionar nota"));
     expect(screen.getByText("Informe o texto da nota.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Texto da nota"), { target: { value: "Interessado" } });
@@ -127,9 +140,10 @@ describe("MessageDialog save", () => {
   async function fillNew() {
     wrap(<ProductMessagesPage />);
     fireEvent.click(await screen.findByText("Nova mensagem"));
-    const inputs = await screen.findAllByRole("textbox");
+    const dialog = await screen.findByRole("dialog");
+    const inputs = within(dialog).getAllByRole("textbox");
     fireEvent.change(inputs[0], { target: { value: "Minha msg" } });
-    fireEvent.change(screen.getAllByRole("textbox").find((e) => e.tagName === "TEXTAREA")!, {
+    fireEvent.change(inputs.find((e) => e.tagName === "TEXTAREA")!, {
       target: { value: "Olá" },
     });
   }
@@ -151,9 +165,10 @@ describe("MessageDialog save", () => {
 
   it("nova mensagem que sai de curso perde a grade e, ao voltar para curso, ganha de novo", async () => {
     await fillNew();
-    fireEvent.click(screen.getByRole("button", { name: "Físico" }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Físico" }));
     expect(screen.queryByLabelText("Nome do botão 1")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Curso" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Curso" }));
     expect((screen.getByLabelText("Nome do botão 1") as HTMLInputElement).value).toBe("Ver grade curricular");
   });
 
