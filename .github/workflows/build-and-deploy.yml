@@ -170,7 +170,7 @@ jobs:
             echo ""
             echo "- Commit: \`$GITHUB_SHA\`"
             echo "- Digest: \`$DIGEST\`"
-            echo "- Tags: $(for t in $TAGS; do printf '`%s` ' "${t##*:}"; done)"
+            echo "- Tags: $(for t in $TAGS; do printf "\`%s\` " "${t##*:}"; done)"
             if [ "$VARIANT" = "prod" ]; then
               echo ""
               echo "Candidata a produção. Produção **não** foi alterada: ela só muda pelo workflow **Promote to Production**, disparado pelo dono com este SHA."
