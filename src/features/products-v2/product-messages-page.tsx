@@ -20,7 +20,9 @@ import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 import {
+  DEFAULT_GRADE_LABEL,
   MAX_BODY_WITH_BUTTONS,
+  MAX_BUTTONS,
   ProductMessageButtonsEditor,
   buttonsValid,
   type ProductMessageButton,
@@ -38,6 +40,17 @@ type Template = {
 };
 
 type Variable = { key: string; label: string; sample: string };
+
+/** Botão de grade pré-incluído em mensagens de curso novas (o backend gera o id). */
+export function defaultGradeButton(): ProductMessageButton {
+  return { id: "", label: DEFAULT_GRADE_LABEL, kind: "grade", actions: [] };
+}
+
+/** Botões iniciais do diálogo: template existente mantém os seus; novo de curso nasce com o de grade. */
+export function initialDialogButtons(editing: Template | null, kind: ProductKind): ProductMessageButton[] {
+  if (editing) return editing.buttons ?? [];
+  return kind === "COURSE" ? [defaultGradeButton()] : [];
+}
 
 const KINDS: ProductKind[] = ["PHYSICAL", "SERVICE", "COURSE", "JOB_OPENING"];
 
@@ -211,7 +224,7 @@ function MessageDialog({
     setLevel(editing?.courseLevel ?? "");
     setContent(editing?.content ?? "");
     setActive(editing?.active ?? true);
-    setButtons(editing?.buttons ?? []);
+    setButtons(initialDialogButtons(editing, editing?.kind ?? "COURSE"));
   }, [open, editing]);
 
   const { data: variables = [] } = useQuery({
@@ -309,6 +322,13 @@ function MessageDialog({
               if (item !== "COURSE") {
                 setLevel("");
                 setButtons((prev) => prev.filter((b) => b.kind !== "grade"));
+              } else if (!editing) {
+                // Mensagem nova voltando para curso: devolve o botão de grade pré-incluído.
+                setButtons((prev) =>
+                  prev.some((b) => b.kind === "grade") || prev.length >= MAX_BUTTONS
+                    ? prev
+                    : [defaultGradeButton(), ...prev],
+                );
               }
             }}
             className={cn(
