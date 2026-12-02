@@ -236,14 +236,14 @@ export function Composer({
     if (!mark || mark.conversationId !== conversationId) return undefined;
     return { productId: mark.productId, ...(dealId ? { dealId } : {}) };
   }
-  // Texto do rascunho que saiu com a marca — a marca só volta se ele ainda
-  // estiver no campo (senão viraria marca de uma mensagem nova qualquer).
+  // Texto do rascunho que saiu com a marca — a marca só volta se o campo
+  // ainda for EXATAMENTE esse texto (senão viraria marca de outra mensagem).
   const markedDraftTextRef = useRef<string | null>(null);
   function restoreProductMark(mark: ProductSendMark, sentFrom: string | null) {
     if (productMarkRef.current || conversationIdRef.current !== sentFrom) return;
     const sentText = markedDraftTextRef.current;
     const draftNow = (draftRef.current ?? "").trim();
-    if (!sentText || !draftNow || !draftNow.includes(sentText)) return;
+    if (!sentText || draftNow !== sentText.trim()) return;
     productMarkRef.current = { productId: mark.productId, conversationId: sentFrom };
     productMarkSawDraftRef.current = true;
   }

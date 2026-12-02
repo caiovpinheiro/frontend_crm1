@@ -305,6 +305,35 @@ describe("Composer — marca do produto no envio do rascunho", () => {
     expect(onSend.mock.calls[2][1]).toBeUndefined();
   });
 
+  it("falha tardia não marca mensagem nova que só contém o texto do produto", async () => {
+    let rejectFirst: (e: Error) => void = () => {};
+    const onSend = vi
+      .fn<(v: string, mark?: unknown) => Promise<void>>()
+      .mockImplementationOnce(
+        () =>
+          new Promise<void>((_, reject) => {
+            rejectFirst = reject;
+          }),
+      )
+      .mockResolvedValue(undefined);
+    const { textarea } = renderHost(onSend);
+    insert({ text: "Curso A", steps: [{ text: "Curso A", productId: "p1" }], productIds: ["p1"] });
+    await waitFor(() => expect(textarea.value).toBe("Curso A"));
+    await pressEnter(textarea); // #1 marcado, fica pendente
+    await waitFor(() => expect(onSend).toHaveBeenCalledTimes(1));
+    // Enquanto #1 está no ar, o consultor apaga e escreve outra mensagem
+    // que só CONTÉM o texto do produto.
+    fireEvent.change(textarea, { target: { value: "" } });
+    fireEvent.change(textarea, { target: { value: "Curso A custa quanto?" } });
+    await act(async () => {
+      rejectFirst(new Error("rede"));
+    });
+    await pressEnter(textarea);
+    await waitFor(() => expect(onSend).toHaveBeenCalledTimes(2));
+    expect(onSend.mock.calls[1][0]).toBe("Curso A custa quanto?");
+    expect(onSend.mock.calls[1][1]).toBeUndefined();
+  });
+
   it("capa + texto curto no rascunho: a marca vai na imagem com legenda", async () => {
     const onSend = vi.fn(async (_v: string, _mark?: unknown) => {});
     const { textarea } = renderHost(onSend);
