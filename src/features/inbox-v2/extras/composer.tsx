@@ -225,8 +225,17 @@ export function Composer({
   }, [value, pendingMediaList]);
   const markConversationRef = useRef(conversationId);
   useEffect(() => {
-    if (markConversationRef.current === conversationId) return;
+    const previous = markConversationRef.current;
+    if (previous === conversationId) return;
     markConversationRef.current = conversationId;
+    const mark = productMarkRef.current;
+    // Celular: o composer monta antes da conversa carregar, e a marca nasce
+    // sem conversa. A primeira conversa que chega fica com ela; trocar de uma
+    // conversa real para outra continua limpando.
+    if (mark && mark.conversationId == null && previous == null && conversationId != null) {
+      productMarkRef.current = { ...mark, conversationId };
+      return;
+    }
     productMarkRef.current = null;
   }, [conversationId]);
   /** Tira a marca do rascunho (uma vez só) para o envio que está saindo. */

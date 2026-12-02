@@ -177,7 +177,7 @@ describe("Composer — marca do produto no envio do rascunho", () => {
     conversationId = "conv-1",
   }: {
     onSend: (v: string, mark?: unknown) => Promise<void>;
-    conversationId?: string;
+    conversationId?: string | null;
   }) {
     const [value, setValue] = useState("");
     return (
@@ -194,17 +194,20 @@ describe("Composer — marca do produto no envio do rascunho", () => {
     );
   }
 
-  function renderHost(onSend: (v: string, mark?: unknown) => Promise<void>) {
+  function renderHost(
+    onSend: (v: string, mark?: unknown) => Promise<void>,
+    initialConversationId?: string | null,
+  ) {
     const qc = new QueryClient();
     const utils = render(
       <QueryClientProvider client={qc}>
         <TooltipProvider>
-          <Host onSend={onSend} />
+          <Host onSend={onSend} conversationId={initialConversationId} />
         </TooltipProvider>
       </QueryClientProvider>,
     );
     const textarea = utils.container.querySelector("textarea") as HTMLTextAreaElement;
-    const rerenderConv = (conversationId: string) =>
+    const rerenderConv = (conversationId: string | null) =>
       utils.rerender(
         <QueryClientProvider client={qc}>
           <TooltipProvider>
@@ -256,6 +259,29 @@ describe("Composer — marca do produto no envio do rascunho", () => {
     await waitFor(() => expect(textarea.value).toBe("Curso A"));
     rerenderConv("conv-2");
     fireEvent.change(textarea, { target: { value: "Mensagem na outra" } });
+    await pressEnter(textarea);
+    await waitFor(() => expect(onSend).toHaveBeenCalledTimes(1));
+    expect(onSend.mock.calls[0][1]).toBeUndefined();
+  });
+
+  it("montado sem conversa (celular): a marca fica com a primeira conversa que chega", async () => {
+    const onSend = vi.fn(async (_v: string, _mark?: unknown) => {});
+    const { textarea, rerenderConv } = renderHost(onSend, null);
+    insert({ text: "Curso A", steps: [{ text: "Curso A", productId: "p1" }], productIds: ["p1"] });
+    await waitFor(() => expect(textarea.value).toBe("Curso A"));
+    rerenderConv("conv-1");
+    await pressEnter(textarea);
+    await waitFor(() => expect(onSend).toHaveBeenCalledTimes(1));
+    expect(onSend.mock.calls[0]).toEqual(["Curso A", { productId: "p1", dealId: "d1" }]);
+  });
+
+  it("depois de carimbada, trocar de conversa ainda limpa a marca", async () => {
+    const onSend = vi.fn(async (_v: string, _mark?: unknown) => {});
+    const { textarea, rerenderConv } = renderHost(onSend, null);
+    insert({ text: "Curso A", steps: [{ text: "Curso A", productId: "p1" }], productIds: ["p1"] });
+    await waitFor(() => expect(textarea.value).toBe("Curso A"));
+    rerenderConv("conv-1");
+    rerenderConv("conv-2");
     await pressEnter(textarea);
     await waitFor(() => expect(onSend).toHaveBeenCalledTimes(1));
     expect(onSend.mock.calls[0][1]).toBeUndefined();
