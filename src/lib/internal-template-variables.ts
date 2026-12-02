@@ -20,6 +20,7 @@
 export type InternalTemplateVariableGroup =
   | "Contato"
   | "Negócio"
+  | "Produto"
   | "Atendente"
   | "Agora";
 
@@ -29,6 +30,38 @@ export interface InternalTemplateVariableOption {
   label: string;
   hint?: string;
   group: InternalTemplateVariableGroup;
+}
+
+/**
+ * Variáveis do produto do negócio (`{{produto.<chave>}}`). Mesmas chaves da
+ * mensagem do produto (Configurações › Produtos › Mensagens); o backend
+ * resolve a partir do último produto adicionado ao negócio, com o preço e o
+ * desconto do item. Usadas no modelo interno e nos campos da automação.
+ */
+export const PRODUCT_VARIABLE_FIELDS: ReadonlyArray<{ key: string; label: string; hint?: string }> = [
+  { key: "nome", label: "Nome" },
+  { key: "descricao", label: "Descrição" },
+  { key: "sku", label: "SKU / código" },
+  { key: "preco", label: "Preço", hint: "Ex.: 164,70" },
+  { key: "preco_promocional", label: "Preço com desconto", hint: "Ex.: 115,29" },
+  { key: "desconto", label: "Desconto (%)" },
+  { key: "quantidade", label: "Quantidade" },
+  { key: "unidade", label: "Unidade" },
+  { key: "tipo", label: "Tipo" },
+  { key: "nivel", label: "Nível", hint: "Graduação / Pós-Graduação" },
+  { key: "grau", label: "Grau" },
+  { key: "modalidade", label: "Modalidade" },
+  { key: "duracao", label: "Duração" },
+  { key: "parcelas", label: "Parcelas" },
+];
+
+/** `{{produto.nome}}` → opção com rótulo "Produto: Nome". */
+export function productVariableOptions(): Array<{ token: string; label: string; hint?: string }> {
+  return PRODUCT_VARIABLE_FIELDS.map((f) => ({
+    token: `{{produto.${f.key}}}`,
+    label: `Produto: ${f.label}`,
+    hint: f.hint ?? "Produto do negócio",
+  }));
 }
 
 export const INTERNAL_TEMPLATE_VARIABLE_OPTIONS: InternalTemplateVariableOption[] = [
@@ -97,6 +130,9 @@ export const INTERNAL_TEMPLATE_VARIABLE_OPTIONS: InternalTemplateVariableOption[
     group: "Negócio",
   },
 
+  // Produto do negócio
+  ...productVariableOptions().map((o) => ({ ...o, group: "Produto" as const })),
+
   // Atendente (usuário logado)
   {
     token: "{{atendente.nome}}",
@@ -128,6 +164,7 @@ export const INTERNAL_TEMPLATE_VARIABLE_OPTIONS: InternalTemplateVariableOption[
 export const INTERNAL_TEMPLATE_VARIABLE_GROUPS: InternalTemplateVariableGroup[] = [
   "Contato",
   "Negócio",
+  "Produto",
   "Atendente",
   "Agora",
 ];
@@ -158,6 +195,11 @@ export interface InternalTemplateContext {
     name?: string | null;
     email?: string | null;
   } | null;
+  /**
+   * Valores de `{{produto.*}}` (`GET /api/deals/:id/product-variables`).
+   * Ausente = tokens de produto ficam como estão.
+   */
+  product?: Record<string, string> | null;
   /** Permite congelar o "agora" em testes. */
   now?: Date;
 }
@@ -219,6 +261,11 @@ export function interpolateInternalTemplate(
     "negocio.produto": ctx.deal?.productName ?? "",
     "atendente.nome": ctx.agent?.name ?? "",
     "atendente.email": ctx.agent?.email ?? "",
+    ...(ctx.product
+      ? Object.fromEntries(
+          Object.entries(ctx.product).map(([k, v]) => [`produto.${k}`, v ?? ""]),
+        )
+      : {}),
     data: now.toLocaleDateString("pt-BR"),
     hora: now.toLocaleTimeString("pt-BR", {
       hour: "2-digit",
@@ -243,6 +290,11 @@ export function interpolateInternalTemplateAttachments<
     if (typeof raw !== "string" || !raw.trim()) return a;
     return { ...a, messageBefore: interpolateInternalTemplate(raw, ctx) };
   });
+}
+
+/** O texto (ou algum passo do anexo) usa `{{produto.*}}`. */
+export function usesProductVariables(...texts: Array<string | null | undefined>): boolean {
+  return texts.some((t) => typeof t === "string" && /\{\{\s*produto\./.test(t));
 }
 
 /** Lista todos os tokens conhecidos pelo catálogo (útil pra validação). */
