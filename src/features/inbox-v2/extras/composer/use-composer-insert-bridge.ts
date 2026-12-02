@@ -32,12 +32,18 @@ export function useComposerInsertBridge({
   draftRef,
   setPendingMediaList,
   sendProductStepsRef,
+  setPendingProductId,
 }: {
   insertTemplateTextRef: RefObject<(text: string) => void>;
   draftRef: RefObject<string>;
   setPendingMediaList: Dispatch<SetStateAction<PendingMedia[]>>;
   /** Vários produtos: uma mensagem por item, sem juntar o texto. */
   sendProductStepsRef: RefObject<(steps: ComposerInsertStep[]) => Promise<void>>;
+  /**
+   * Um produto: o rascunho passa a carregar a marca do produto, que vai só
+   * no envio deste rascunho (o Composer limpa depois).
+   */
+  setPendingProductId: (productId: string) => void;
 }) {
   useEffect(() => {
     function applyInsert(payload: ComposerInsertPayload) {
@@ -75,6 +81,11 @@ export function useComposerInsertBridge({
           const extra = media.filter((m) => !urls.has(m.url));
           return extra.length > 0 ? [...prev, ...extra] : prev;
         });
+      }
+      const productId =
+        (steps.length > 0 ? steps[0]?.productId : undefined) ?? payload?.productIds?.[0];
+      if (typeof productId === "string" && productId.trim()) {
+        setPendingProductId(productId.trim());
       }
       clearPendingComposerInsert();
     }

@@ -2,12 +2,18 @@ import type { ReactNode } from "react";
 import type { OutboundChannelOption } from "@/features/inbox-v2/hooks/use-channels";
 import type { PendingTemplate } from "../template-compose-panel";
 
+/**
+ * Marca do produto ("Produto enviado"): vai só na mensagem gerada pelo
+ * clique no produto — nunca em outra mensagem do rascunho seguinte.
+ */
+export type ProductSendMark = { productId: string; dealId?: string | null };
+
 export interface ComposerProps {
   conversationId: string | null;
   value: string;
   onChange: (value: string) => void;
   /** Pode retornar Promise — o composer aguarda antes de enviar anexos do modelo. */
-  onSend: (value: string) => void | Promise<void>;
+  onSend: (value: string, productMark?: ProductSendMark) => void | Promise<void>;
   /** Envio como nota interna (isPrivate). Quando ausente, o item "Nota interna" não aparece no menu. */
   onSendNote?: (value: string) => void;
   sending?: boolean;

@@ -3,11 +3,14 @@
 import { useState } from "react";
 
 import { Composer } from "@/features/inbox-v2/extras";
-import type { ComposerProps } from "@/features/inbox-v2/extras/composer/types";
+import type {
+  ComposerProps,
+  ProductSendMark,
+} from "@/features/inbox-v2/extras/composer/types";
 
 type InboxComposerProps = Omit<ComposerProps, "value" | "onChange" | "onSend" | "onSendNote"> & {
   /** Envia; resolvido = enviado (o rascunho é limpo), rejeitado = mantém o texto. */
-  onSend: (value: string) => Promise<unknown>;
+  onSend: (value: string, productMark?: ProductSendMark) => Promise<unknown>;
   /** Salva a nota interna; resolvido = salvo (o rascunho é limpo). */
   onSendNote: (value: string) => Promise<unknown>;
 };
@@ -22,8 +25,8 @@ type InboxComposerProps = Omit<ComposerProps, "value" | "onChange" | "onSend" | 
 export function InboxComposer({ onSend, onSendNote, ...props }: InboxComposerProps) {
   const [draft, setDraft] = useState("");
 
-  async function handleSend(value: string) {
-    await onSend(value);
+  async function handleSend(value: string, productMark?: ProductSendMark) {
+    await onSend(value, productMark);
     setDraft("");
   }
 
