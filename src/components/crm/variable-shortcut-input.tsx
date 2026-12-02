@@ -18,6 +18,7 @@ import { useQuery } from "@tanstack/react-query";
 
 import { apiUrl } from "@/lib/api";
 import { InputGlass } from "@/components/crm/input-glass";
+import { productVariableOptions } from "@/lib/internal-template-variables";
 
 export type CrmVariableOption = { label: string; token: string; hint?: string };
 
@@ -65,6 +66,7 @@ export function useCrmVariableOptions(enabled: boolean): CrmVariableOption[] {
         token: "{{assignee.name}}",
         hint: "Consultor da conversa; sem ele, o dono do negócio",
       },
+      ...productVariableOptions(),
     ];
     for (const cf of data?.contacts ?? []) {
       out.push({

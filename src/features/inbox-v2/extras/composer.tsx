@@ -27,6 +27,7 @@ import {
   SlashCommandMenu,
 } from "@/components/inbox/slash-command-menu";
 import { getContact } from "@/features/inbox-v2/api/misc";
+import { apiFetch } from "@/lib/api";
 import {
   sendInternalTemplateSequence,
   mediaNeedsSequence,
@@ -285,6 +286,20 @@ export function Composer({
     staleTime: 60_000,
   });
 
+  // Valores de {{produto.*}} do negócio aberto (último produto adicionado).
+  const productDealId = contactData?.deals?.[0]?.id ?? null;
+  const { data: productValues } = useQuery({
+    queryKey: ["deal-product-variables", productDealId ?? "__none__"],
+    queryFn: async () => {
+      const res = await apiFetch(`/api/deals/${productDealId}/product-variables`);
+      if (!res.ok) return null;
+      const body = (await res.json().catch(() => null)) as { values?: Record<string, string> } | null;
+      return body?.values ?? null;
+    },
+    enabled: !!productDealId,
+    staleTime: 60_000,
+  });
+
   // Ref para o textarea — exigido pelo useSlashMenu para movimentar o cursor
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   // Container do composer — usado para detectar clique-fora do slash menu.
@@ -344,8 +359,9 @@ export function Composer({
       agent: session?.user
         ? { name: session.user.name ?? undefined, email: session.user.email ?? undefined }
         : undefined,
+      product: productValues ?? undefined,
     };
-  }, [contactData, session]);
+  }, [contactData, session, productValues]);
   const signature = useComposerSignature({ agentName, signatureAllowed });
   const { applySignature } = signature;
 

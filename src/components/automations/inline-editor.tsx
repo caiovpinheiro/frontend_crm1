@@ -85,6 +85,7 @@ import { TagStepInput } from "./tag-step-input"
 import { readStepAllowedChannelIds, readStepChannelScope } from "@/lib/automation-workflow"
 import { useDistributionSettings } from "@/features/distribution/hooks"
 import { distributionModeOptions } from "./distribution-mode-options"
+import { productVariableOptions } from "@/lib/internal-template-variables"
 
 const CUSTOM_FIELD_SENTINEL = "__custom__"
 
@@ -601,6 +602,7 @@ function useMessageVariables(): VarOpt[] {
       { token: "{{empresa.email}}", label: "E-mail da empresa" },
       { token: "{{empresa.endereco}}", label: "Endereço da empresa" },
       { token: "{{empresa.cidade}}", label: "Cidade da empresa" },
+      ...productVariableOptions(),
     ]
     for (const c of contact) {
       if (!c.name) continue
