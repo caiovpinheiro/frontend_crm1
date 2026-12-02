@@ -4292,7 +4292,7 @@ function StepEntry({
 
       <SectionCard
         title="Primeiro atendimento"
-        description="Quando o agente pega uma conversa que ainda não tinha atendimento dele."
+        description="A conversa vai sempre para o agente. Aqui você escolhe o que acontece com o dono do contato e do negócio."
       >
         <FirstAttendanceField
           value={entry.firstAttendanceOwnership}
