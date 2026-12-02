@@ -34,6 +34,8 @@ export type AutomationTriggerType =
   /** Tarefa criada vinculada a um negócio. */
   | "activity_created"
   | "lead_distributed"
+  | "custom_field_filled"
+  | "product_sent"
   | "manual";
 
 export type AutomationStep = {
@@ -64,6 +66,8 @@ export const AUTOMATION_TRIGGER_TYPES: AutomationTriggerType[] = [
   "activity_scheduled",
   "activity_created",
   "lead_distributed",
+  "custom_field_filled",
+  "product_sent",
   "manual",
 ];
 
@@ -233,6 +237,8 @@ export function triggerTypeLabel(t: string): string {
   const map: Record<string, string> = {
     stage_changed: "Estágio alterado",
     tag_added: "Tag adicionada",
+    custom_field_filled: "Campo adicional preenchido",
+    product_sent: "Produto enviado",
     lead_score_reached: "Lead score atingido",
     deal_created: "Negócio criado",
     deal_won: "Negócio ganho",
@@ -468,6 +474,17 @@ export function summarizeTriggerConfig(
       if (c.tagName) return `Tag: ${String(c.tagName)}`;
       if (c.tagId) return "Tag filtrada";
       return "Qualquer tag";
+    }
+    case "custom_field_filled": {
+      const entity = c.entity === "contact" ? "Contato" : "Negócio";
+      const field =
+        typeof c.field === "string" && c.field.trim() ? c.field.trim() : "Selecione o campo";
+      const mode = c.mode === "first_time" ? "Primeira vez" : "Sempre que alterar";
+      return `${entity} · ${field} · ${mode}`;
+    }
+    case "product_sent": {
+      const id = typeof c.productId === "string" ? c.productId.trim() : "";
+      return id ? `Produto: ${lookup?.[id] ?? id}` : "Qualquer produto";
     }
     case "lead_score_reached":
       return `Mín.: ${c.threshold ?? c.minScore ?? "—"}`;
@@ -1275,6 +1292,10 @@ export function defaultTriggerConfig(triggerType: string): Record<string, unknow
       return { fromStageId: "", toStageId: "" };
     case "tag_added":
       return { tagName: "" };
+    case "custom_field_filled":
+      return { entity: "deal", field: "", mode: "on_change" };
+    case "product_sent":
+      return { productId: "" };
     case "lead_score_reached":
       return { threshold: 50 };
     case "deal_created":
