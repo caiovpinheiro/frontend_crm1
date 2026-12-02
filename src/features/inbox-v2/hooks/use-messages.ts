@@ -434,6 +434,9 @@ export function useSendMessage(
       asNote?: boolean;
       replyToId?: string | null;
       channelId?: string | null;
+      /** Marca do produto ("Produto enviado") — só na mensagem do produto. */
+      productId?: string | null;
+      dealId?: string | null;
     }
   >({
     mutationFn: (vars) =>

@@ -70,7 +70,7 @@ import { useComposerSignature } from "./composer/use-composer-signature";
 import { useComposerSlash } from "./composer/use-composer-slash";
 import { useFileDropListeners } from "./composer/use-file-drop-listeners";
 import { usePendingFiles } from "./composer/use-pending-files";
-import type { ComposerProps } from "./composer/types";
+import type { ComposerProps, ProductSendMark } from "./composer/types";
 
 /**
  * Composer completo para o ChatArea. Substitui o footer estático
@@ -197,6 +197,50 @@ export function Composer({
   useEffect(() => {
     draftRef.current = value;
   }, [value]);
+
+  // Marca do produto ("Produto enviado"): posta pela ponte quando UM produto
+  // cai no rascunho. Vai só no envio deste rascunho (texto; imagem com
+  // legenda; ou, sem texto, a última mídia) e some ao enviar, quando o
+  // rascunho fica vazio ou quando a conversa muda.
+  const productMarkRef = useRef<{ productId: string; conversationId: string | null } | null>(
+    null,
+  );
+  // O rascunho já teve conteúdo desde que a marca entrou? Só então "ficar
+  // vazio" quer dizer que o consultor apagou.
+  const productMarkSawDraftRef = useRef(false);
+  const conversationIdRef = useRef(conversationId);
+  conversationIdRef.current = conversationId;
+  const setPendingProductId = useCallback((productId: string) => {
+    productMarkRef.current = { productId, conversationId: conversationIdRef.current };
+    productMarkSawDraftRef.current =
+      Boolean((draftRef.current ?? "").trim()) || pendingMediaListRef.current.length > 0;
+  }, []);
+  useEffect(() => {
+    if (!productMarkRef.current) return;
+    if (value.trim() || pendingMediaList.length > 0) {
+      productMarkSawDraftRef.current = true;
+    } else if (productMarkSawDraftRef.current) {
+      productMarkRef.current = null;
+    }
+  }, [value, pendingMediaList]);
+  const markConversationRef = useRef(conversationId);
+  useEffect(() => {
+    if (markConversationRef.current === conversationId) return;
+    markConversationRef.current = conversationId;
+    productMarkRef.current = null;
+  }, [conversationId]);
+  /** Tira a marca do rascunho (uma vez só) para o envio que está saindo. */
+  function takeProductMark(): ProductSendMark | undefined {
+    const mark = productMarkRef.current;
+    productMarkRef.current = null;
+    if (!mark || mark.conversationId !== conversationId) return undefined;
+    return { productId: mark.productId, ...(dealId ? { dealId } : {}) };
+  }
+  function restoreProductMark(mark: ProductSendMark, sentFrom: string | null) {
+    if (productMarkRef.current || conversationIdRef.current !== sentFrom) return;
+    productMarkRef.current = { productId: mark.productId, conversationId: sentFrom };
+    productMarkSawDraftRef.current = true;
+  }
 
   // 29/jul/26 — trava local da sequência multi-anexo: `sending` do pai só
   // cobre a mutation, não o upload longo — sem isso o Enter reenvia o texto.
@@ -404,6 +448,7 @@ export function Composer({
     draftRef,
     setPendingMediaList,
     sendProductStepsRef,
+    setPendingProductId,
   });
 
   const slash = useComposerSlash({
@@ -464,6 +509,7 @@ export function Composer({
       await sendProductSteps({
         conversationId,
         channelId: selectedChannelId,
+        dealId,
         steps,
         qc,
         applySignature,
@@ -521,6 +567,7 @@ export function Composer({
     pendingFilesRef,
     setPendingFiles,
     setSequenceSending,
+    restoreProductMark: (mark) => restoreProductMark(mark, conversationId),
   });
 
   async function performSend() {
@@ -556,13 +603,14 @@ export function Composer({
       return;
     }
     if (!(await confirmChannelSwitchIfNeeded())) return;
+    const productMark = takeProductMark();
     // Capa de produto (sendBeforeText): 1 mensagem imagem+caption se o texto
     // couber em 1024 chars; senão imagem e texto separados.
     if (trimmed) {
-      await flushOutbound(applySignature(trimmed));
+      await flushOutbound(applySignature(trimmed), productMark);
       return;
     }
-    await flushOutbound(null);
+    await flushOutbound(null, productMark);
   }
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {

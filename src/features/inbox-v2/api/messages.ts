@@ -170,6 +170,10 @@ export async function sendMessage(
     channelId?: string | null;
     /** Espera o worker Meta marcar sent/failed (sequência texto+imagem). */
     waitUntilSent?: boolean;
+    /** Marca do produto (gatilho "Produto enviado"): só na mensagem do produto. */
+    productId?: string | null;
+    /** Negócio da conversa — vai junto com `productId`. */
+    dealId?: string | null;
   },
 ): Promise<{ message: InboxMessageDto; metaError?: string }> {
   const body: Record<string, unknown> = payload.asNote
@@ -179,6 +183,10 @@ export async function sendMessage(
   // Override só faz sentido fora do modo nota (notas internas não saem por canal).
   if (!payload.asNote && payload.channelId) body.channelId = payload.channelId;
   if (payload.waitUntilSent) body.waitUntilSent = true;
+  if (!payload.asNote && payload.productId) {
+    body.productId = payload.productId;
+    if (payload.dealId) body.dealId = payload.dealId;
+  }
   const res = await fetch(apiUrl(`/api/conversations/${conversationId}/messages`), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -209,6 +217,9 @@ export async function sendAttachment(
     channelId?: string | null;
     /** Grava como nota interna. O arquivo não sai no WhatsApp. */
     asNote?: boolean;
+    /** Marca do produto — mesma semântica de `sendMessage`. */
+    productId?: string | null;
+    dealId?: string | null;
   },
 ): Promise<{
   message: InboxMessageDto;
@@ -224,6 +235,10 @@ export async function sendAttachment(
   if (options?.caption) form.append("caption", options.caption);
   if (options?.asNote) form.append("asNote", "1");
   else if (options?.channelId) form.append("channelId", options.channelId);
+  if (!options?.asNote && options?.productId) {
+    form.append("productId", options.productId);
+    if (options.dealId) form.append("dealId", options.dealId);
+  }
   const res = await fetch(apiUrl(`/api/conversations/${conversationId}/attachments`), {
     method: "POST",
     body: form,
@@ -264,6 +279,9 @@ export async function sendAttachmentReuse(
     waitUntilSent?: boolean;
     /** Só encaminhar produto: a bolha entra no chat depois do worker. */
     deferChatUntilSent?: boolean;
+    /** Marca do produto — mesma semântica de `sendMessage`. */
+    productId?: string | null;
+    dealId?: string | null;
   },
 ): Promise<{
   message: InboxMessageDto;
@@ -283,6 +301,12 @@ export async function sendAttachmentReuse(
         ...(options.channelId ? { channelId: options.channelId } : {}),
         ...(options.waitUntilSent ? { waitUntilSent: true } : {}),
         ...(options.deferChatUntilSent ? { deferChatUntilSent: true } : {}),
+        ...(options.productId
+          ? {
+              productId: options.productId,
+              ...(options.dealId ? { dealId: options.dealId } : {}),
+            }
+          : {}),
       }),
     },
     options.waitUntilSent ? 50_000 : 20_000,
