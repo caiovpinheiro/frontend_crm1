@@ -29,12 +29,22 @@ export type DiffLine = {
   removed?: string[];
   /** Mudança sem valor legível (ex.: só a ordem). */
   note?: string;
+  /** Destaque: passa a assumir tudo ao transferir (pode trocar um dono humano). */
+  warn?: boolean;
 };
 
 /** Item de lista (assunto, atalho) com as mudanças dentro dele. */
 export type DiffItem = { name: string; lines: DiffLine[] };
 
-export type DiffGroup = { label: string; added: string[]; removed: string[]; changed: DiffItem[]; reordered: boolean };
+export type DiffGroup = {
+  label: string;
+  added: string[];
+  removed: string[];
+  changed: DiffItem[];
+  reordered: boolean;
+  /** Itens novos que já nascem com um destino "assumir tudo". */
+  warnAdded?: string[];
+};
 
 export type DiffSection = { section: string; lines: DiffLine[]; groups: DiffGroup[] };
 
@@ -342,8 +352,29 @@ function idCatalog(path: string, c: NameCatalogs): Array<{ id: string; name: str
   return null;
 }
 
+const TAKE_OVER_TEXT = "assumir tudo (pode trocar um dono humano)";
+
+/** Rótulos do dono por destino. `take_over` leva um aviso: pode trocar dono humano. */
+const OWNERSHIP_LABEL: Record<string, string> = {
+  follow_department: "seguir o departamento",
+  conversation_only: "só atender",
+  take_over: TAKE_OVER_TEXT,
+  take_over_unless_human: "assumir só se não houver dono humano",
+};
+
+function ownershipSuffix(v: Obj): string {
+  const o = v.ownership;
+  if (typeof o !== "string") return "";
+  const text = OWNERSHIP_LABEL[o];
+  return text ? ` · dono: ${text}` : "";
+}
+
 function destination(v: unknown, c: NameCatalogs): string {
   if (!isObj(v) || !v.type) return "Destino padrão";
+  return `${destinationBase(v, c)}${ownershipSuffix(v)}`;
+}
+
+function destinationBase(v: Obj, c: NameCatalogs): string {
   const list =
     v.type === "department"
       ? c.departments
@@ -424,6 +455,12 @@ function isEmptyValue(v: unknown): boolean {
   return false;
 }
 
+/** Marca com destaque a linha que passa a ter um destino com "assumir tudo". */
+function withWarn(line: DiffLine): DiffLine {
+  const hit = (line.to ?? "").includes(TAKE_OVER_TEXT) || (line.added ?? []).some((x) => x.includes(TAKE_OVER_TEXT));
+  return hit ? { ...line, warn: true } : line;
+}
+
 function diffValue(path: string, label: string, a: unknown, b: unknown, c: NameCatalogs, out: DiffLine[]) {
   // Campo novo ainda sem valor ("" → nada, [] → nada) não é mudança.
   if (same(a, b) || (isEmptyValue(a) && isEmptyValue(b))) return;
@@ -491,6 +528,7 @@ function diffItems(key: "themes" | "rules", label: string, a: unknown, b: unknow
     const old = byId.get(String(x.id));
     if (!old) {
       group.added.push(name(x));
+      if (stableJson(x).includes('"ownership":"take_over"')) (group.warnAdded ??= []).push(name(x));
       continue;
     }
     if (same(old, x)) continue;
@@ -525,7 +563,9 @@ export function buildPublishDiff(published: Obj | undefined, draft: Obj | undefi
       seen.add(k);
       return true;
     });
-    if (unique.length || groups.length) out.push({ section: g.section, lines: unique, groups });
+    const marked = unique.map(withWarn);
+    for (const gr of groups) gr.changed = gr.changed.map((it) => ({ ...it, lines: it.lines.map(withWarn) }));
+    if (marked.length || groups.length) out.push({ section: g.section, lines: marked, groups });
   }
   return out;
 }

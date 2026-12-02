@@ -84,3 +84,60 @@ describe("buildPublishDiff — distribuição no departamento", () => {
     expect(transf.lines).toContainEqual({ label: "O que a transferência leva", from: "(não definido)", to: "Só a conversa" });
   });
 });
+
+describe("buildPublishDiff — dono por destino", () => {
+  const cat = {
+    departments: [{ id: "d1", name: "Suporte" }],
+    users: [{ id: "u1", name: "Ana" }],
+    aiAgents: [{ id: "a1", name: "Outro" }],
+  };
+  const dest = { type: "department", id: "d1" };
+
+  it("destino padrão: mostra cada valor com o rótulo, e take_over é destacado", () => {
+    const rows = [
+      ["follow_department", "Departamento: Suporte · dono: seguir o departamento"],
+      ["conversation_only", "Departamento: Suporte · dono: só atender"],
+      ["take_over", "Departamento: Suporte · dono: assumir tudo (pode trocar um dono humano)"],
+      ["take_over_unless_human", "Departamento: Suporte · dono: assumir só se não houver dono humano"],
+    ] as const;
+    for (const [mode, text] of rows) {
+      const out = buildPublishDiff({ handoff: { defaultDestination: dest } }, { handoff: { defaultDestination: { ...dest, ownership: mode } } }, cat);
+      const line = out.find((s) => s.section === "Quando chama a equipe")!.lines[0];
+      expect(line).toMatchObject({ label: "Destino padrão", from: "Departamento: Suporte", to: text });
+      expect(!!line.warn).toBe(mode === "take_over");
+    }
+  });
+
+  it("ausente nos dois lados não aparece, e voltar ao padrão aparece como mudança", () => {
+    expect(buildPublishDiff({ handoff: { defaultDestination: dest } }, { handoff: { defaultDestination: { ...dest } } }, cat)).toEqual([]);
+    const out = buildPublishDiff({ handoff: { defaultDestination: { ...dest, ownership: "take_over" } } }, { handoff: { defaultDestination: dest } }, cat);
+    const line = out[0].lines[0];
+    expect(line.to).toBe("Departamento: Suporte");
+    expect(line.warn).toBeUndefined();
+  });
+
+  it("assunto e atalho: aparece o dono, com destaque no take_over (inclusive item novo)", () => {
+    const t = { id: "t1", name: "Cobrança" };
+    const out = buildPublishDiff(
+      { themes: [t], rules: [] },
+      {
+        themes: [{ ...t, handoffDestination: { type: "user", id: "u1", ownership: "take_over" } }],
+        rules: [{ id: "r1", name: "Atalho", actions: [{ type: "handoff", destination: { type: "ai_agent", id: "a1", ownership: "take_over" } }] }],
+      },
+      cat,
+    );
+    const cuida = out.find((s) => s.section === "Do que ele cuida")!;
+    const themes = cuida.groups.find((g) => g.label === "Assuntos")!;
+    expect(themes.changed[0].lines[0]).toMatchObject({ label: "Se transferir", to: "Uma pessoa: Ana · dono: assumir tudo (pode trocar um dono humano)", warn: true });
+    const rules = cuida.groups.find((g) => g.label === "Atalhos automáticos")!;
+    expect(rules.warnAdded).toEqual(["Atalho"]);
+  });
+
+  it("ação de atalho alterada mostra o dono no item da lista", () => {
+    const before = { id: "r1", name: "Atalho", actions: [{ type: "handoff", destination: dest }] };
+    const after = { id: "r1", name: "Atalho", actions: [{ type: "handoff", destination: { ...dest, ownership: "conversation_only" } }] };
+    const out = buildPublishDiff({ rules: [before] }, { rules: [after] }, cat);
+    const line = out[0].groups[0].changed[0].lines[0];
+    expect(line.added).toEqual(["passar para a equipe (Departamento: Suporte · dono: só atender)"]);
+  });
+});

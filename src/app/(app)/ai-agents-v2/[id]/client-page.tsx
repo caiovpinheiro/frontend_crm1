@@ -95,6 +95,13 @@ import { EngineAudit } from "./engine-audit";
 import { ReplyQuality } from "./reply-quality";
 import { IconChip, Pill, SURFACE, Segmented, TABS_LIST, TABS_TRIGGER, type Tone } from "./ui";
 import { buildPublishDiff, type DiffLine, type DiffSection } from "./publish-diff";
+import {
+  DestinationOwnershipField,
+  destinationHasOwnership,
+  nextDestination,
+  type DestinationChange,
+  type DestinationValue,
+} from "./destination-ownership";
 import { CalendarStep } from "./calendar-step";
 import { NoticesStep } from "./notices-step";
 import { AutoSendStep } from "./auto-send-step";
@@ -844,12 +851,15 @@ function DestinationPicker({
   catalogs,
   onChange,
   hideMessage = false,
+  agentTransferScope = false,
 }: {
-  value: { type?: string; id?: string; message?: string } | null | undefined;
+  value: DestinationValue | null | undefined;
   catalogs: Catalogs;
-  onChange: (v: { type: string; id?: string; message?: string }) => void;
+  onChange: (v: DestinationValue & { type: string }) => void;
   /** O destino padrão já tem "Mensagem ao transferir". */
   hideMessage?: boolean;
+  /** O agente já usa "O que transferir" em "Quando chama a equipe". */
+  agentTransferScope?: boolean;
 }) {
   const kind = value?.type ?? "department";
   const id = value?.id ?? "";
@@ -863,10 +873,12 @@ function DestinationPicker({
           : kind === "ai_agent"
             ? catalogs.aiAgents
             : [];
+  const emit = (change: DestinationChange) => onChange(nextDestination(value, change) as DestinationValue & { type: string });
+  const uid = React.useId();
   return (
     <div className="space-y-2">
       <div className="grid grid-cols-2 gap-2">
-        <Select value={kind} onValueChange={(t) => onChange({ type: t })}>
+        <Select value={kind} onValueChange={(t) => emit({ kind: "type", type: t })}>
           <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
@@ -879,7 +891,7 @@ function DestinationPicker({
           </SelectContent>
         </Select>
         {options.length > 0 && (
-          <Select value={id} onValueChange={(v) => onChange({ type: kind, id: v, message: value?.message })}>
+          <Select value={id} onValueChange={(v) => emit({ kind: "id", id: v })}>
             <SelectTrigger>
               <SelectValue placeholder="Escolha…" />
             </SelectTrigger>
@@ -897,7 +909,15 @@ function DestinationPicker({
         <Input
           placeholder="Mensagem ao transferir para este destino (opcional; vazio usa a padrão)"
           value={value?.message ?? ""}
-          onChange={(e) => onChange({ type: kind, id, message: e.target.value })}
+          onChange={(e) => emit({ kind: "message", message: e.target.value })}
+        />
+      )}
+      {id && destinationHasOwnership(kind) && (
+        <DestinationOwnershipField
+          value={value}
+          idPrefix={uid}
+          agentTransferScope={agentTransferScope}
+          onChange={(v) => onChange(v as DestinationValue & { type: string })}
         />
       )}
       {id && options.length > 0 && !options.find((o) => o.id === id) && (
@@ -1880,6 +1900,11 @@ function ChangeRow({ line, compact }: { line: DiffLine; compact?: boolean }) {
     <div className={cn("grid gap-1 sm:grid-cols-[190px_minmax(0,1fr)] sm:gap-4", compact ? "px-3 py-2" : "px-4 py-2.5")}>
       <span className="text-[13px] text-muted-foreground">{line.label}</span>
       <div className="min-w-0 text-[13px]">
+        {line.warn && (
+          <p className="mb-1 inline-flex items-center gap-1 rounded-md bg-amber-50 px-1.5 py-0.5 text-[12px] font-semibold text-amber-800 v2-dark:bg-amber-500/10 v2-dark:text-amber-300">
+            <IconAlertTriangle className="size-3.5" /> Atenção: passa a assumir tudo e pode trocar um dono humano
+          </p>
+        )}
         {line.from !== undefined && line.to !== undefined ? (
           long ? (
             <div className="space-y-1">
@@ -1971,6 +1996,11 @@ function PublishDialog({
                             <p className="text-[13px] font-medium text-muted-foreground">{g.label}</p>
                             {(g.added.length > 0 || g.removed.length > 0) && (
                               <ChangeChips added={g.added.map((n) => `${n} (novo)`)} removed={g.removed.map((n) => `${n} (excluído)`)} />
+                            )}
+                            {(g.warnAdded?.length ?? 0) > 0 && (
+                              <p className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-1.5 py-0.5 text-[12px] font-semibold text-amber-800 v2-dark:bg-amber-500/10 v2-dark:text-amber-300">
+                                <IconAlertTriangle className="size-3.5" /> Atenção: {g.warnAdded!.join(", ")} passa a assumir tudo e pode trocar um dono humano
+                              </p>
                             )}
                             {g.changed.map((item) => (
                               <div key={item.name} className="rounded-lg border border-border/70">
@@ -5582,8 +5612,9 @@ function ThemeEditor({
 
         <EditorBlock title="Se precisar transferir" description="Vazio: usa o destino padrão de “Quando chama a equipe”.">
           <DestinationPicker
-            value={t.handoffDestination as Record<string, string> | undefined}
+            value={t.handoffDestination as DestinationValue | undefined}
             catalogs={catalogs}
+            agentTransferScope={!!(config.handoff as { transferScope?: string } | undefined)?.transferScope}
             onChange={(v) => onPatch({ handoffDestination: v })}
           />
         </EditorBlock>
@@ -6042,8 +6073,9 @@ function StepRules({
                         )}
                         {a.type === "handoff" && (
                           <DestinationPicker
-                            value={a.destination as Record<string, string> | undefined}
+                            value={a.destination as DestinationValue | undefined}
                             catalogs={catalogs}
+                            agentTransferScope={!!(config.handoff as { transferScope?: string } | undefined)?.transferScope}
                             onChange={(v) => {
                               const next = rules.slice();
                               (next[i].actions as Array<Record<string, unknown>>)[ai] = { ...a, destination: v };
@@ -6352,8 +6384,8 @@ function DepartmentHandoffCard({
           mode === "tag_only"
             ? "Sem distribuição não há troca de responsável: esta opção não tem efeito."
             : scope === "conversation_only"
-              ? "Troca só o responsável da conversa. O negócio e o contato ficam com o dono humano atual."
-              : "Vale o “manter dono do negócio” do cadastro do departamento."
+              ? "Troca só o responsável da conversa. O negócio e o contato ficam com o dono humano atual. Se o destino tiver a sua própria escolha de dono, a do destino vence."
+              : "Vale o “manter dono do negócio” do cadastro do departamento. Se o destino tiver a sua própria escolha de dono, a do destino vence."
         }
       >
         <Segmented
@@ -6386,8 +6418,9 @@ function StepTeam({
       <SectionCard title="Para quem ele passa a conversa" description="Vale sempre que nenhum assunto ou atalho disser outro destino.">
         <Field label="Destino">
           <DestinationPicker
-            value={handoff.defaultDestination as Record<string, string> | undefined}
+            value={handoff.defaultDestination as DestinationValue | undefined}
             catalogs={catalogs}
+            agentTransferScope={!!handoff.transferScope}
             onChange={(v) => onChange("handoff.defaultDestination", v)}
             hideMessage
           />
