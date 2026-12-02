@@ -133,7 +133,7 @@ export function useOutboundFlush({
   async function flushOutbound(text: string | null, productMark?: ProductSendMark) {
     const all = pendingMediaListRef.current;
     const before = all.filter((m) => Boolean(m.sendBeforeText));
-    const hasAfterMedia = all.some((m) => !m.sendBeforeText);
+    const hasAfterMedia = all.some((m) => !m.sendBeforeText && Boolean(m.url?.trim()));
     const captionText = text?.trim() ?? "";
     const canCaption =
       Boolean(conversationId) &&

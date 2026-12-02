@@ -236,8 +236,14 @@ export function Composer({
     if (!mark || mark.conversationId !== conversationId) return undefined;
     return { productId: mark.productId, ...(dealId ? { dealId } : {}) };
   }
+  // Texto do rascunho que saiu com a marca — a marca só volta se ele ainda
+  // estiver no campo (senão viraria marca de uma mensagem nova qualquer).
+  const markedDraftTextRef = useRef<string | null>(null);
   function restoreProductMark(mark: ProductSendMark, sentFrom: string | null) {
     if (productMarkRef.current || conversationIdRef.current !== sentFrom) return;
+    const sentText = markedDraftTextRef.current;
+    const draftNow = (draftRef.current ?? "").trim();
+    if (!sentText || !draftNow || !draftNow.includes(sentText)) return;
     productMarkRef.current = { productId: mark.productId, conversationId: sentFrom };
     productMarkSawDraftRef.current = true;
   }
@@ -604,6 +610,7 @@ export function Composer({
     }
     if (!(await confirmChannelSwitchIfNeeded())) return;
     const productMark = takeProductMark();
+    markedDraftTextRef.current = productMark ? trimmed : null;
     // Capa de produto (sendBeforeText): 1 mensagem imagem+caption se o texto
     // couber em 1024 chars; senão imagem e texto separados.
     if (trimmed) {

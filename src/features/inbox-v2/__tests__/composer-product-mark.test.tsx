@@ -37,6 +37,7 @@ vi.mock("@/features/inbox-v2/api/messages", async (importOriginal) => {
 
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Composer } from "@/features/inbox-v2/extras/composer";
+import { useOutboundFlush } from "@/features/inbox-v2/extras/composer/outbound-flush";
 import { sendProductSteps } from "@/features/inbox-v2/extras/composer/send-product-steps";
 import { useComposerInsertBridge } from "@/features/inbox-v2/extras/composer/use-composer-insert-bridge";
 import { COMPOSER_INSERT_EVENT, type ComposerInsertPayload } from "@/lib/composer-insert";
@@ -275,6 +276,35 @@ describe("Composer — marca do produto no envio do rascunho", () => {
     expect(onSend.mock.calls[1]).toEqual(["Curso A", { productId: "p1", dealId: "d1" }]);
   });
 
+  it("falha depois do rascunho já limpo não devolve a marca (Enter duplo)", async () => {
+    let rejectFirst: (e: Error) => void = () => {};
+    const onSend = vi
+      .fn<(v: string, mark?: unknown) => Promise<void>>()
+      .mockImplementationOnce(
+        () =>
+          new Promise<void>((_, reject) => {
+            rejectFirst = reject;
+          }),
+      )
+      .mockResolvedValue(undefined);
+    const { textarea } = renderHost(onSend);
+    insert({ text: "Curso A", steps: [{ text: "Curso A", productId: "p1" }], productIds: ["p1"] });
+    await waitFor(() => expect(textarea.value).toBe("Curso A"));
+    await pressEnter(textarea); // #1 marcado, fica pendente
+    await pressEnter(textarea); // #2 duplicado, resolve e limpa o rascunho
+    await waitFor(() => expect(onSend).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(textarea.value).toBe(""));
+    await act(async () => {
+      rejectFirst(new Error("rede"));
+    });
+    fireEvent.change(textarea, { target: { value: "Oi" } });
+    await pressEnter(textarea);
+    await waitFor(() => expect(onSend).toHaveBeenCalledTimes(3));
+    expect(onSend.mock.calls[0][1]).toEqual({ productId: "p1", dealId: "d1" });
+    expect(onSend.mock.calls[2][0]).toBe("Oi");
+    expect(onSend.mock.calls[2][1]).toBeUndefined();
+  });
+
   it("capa + texto curto no rascunho: a marca vai na imagem com legenda", async () => {
     const onSend = vi.fn(async (_v: string, _mark?: unknown) => {});
     const { textarea } = renderHost(onSend);
@@ -323,6 +353,37 @@ describe("Composer — marca do produto no envio do rascunho", () => {
     const reuse = api.sendAttachmentReuse.mock.calls.map((c) => c[1]);
     expect(reuse[0].productId).toBeUndefined();
     expect(reuse[1]).toMatchObject({ reuseUrl: "https://x/g.pdf", productId: "p1", dealId: "d1" });
+  });
+});
+
+describe("useOutboundFlush — passo só de texto não consome a marca", () => {
+  it("sem texto: item sem url depois da capa não leva a marca embora", async () => {
+    const pendingMediaListRef = {
+      current: [
+        { url: "https://x/a.jpg", name: null, sendBeforeText: true },
+        { url: "", name: null, messageBefore: "Veja abaixo" },
+      ],
+    };
+    const { flushOutbound } = useOutboundFlush({
+      conversationId: "c1",
+      selectedChannelId: null,
+      qc: new QueryClient(),
+      onChange: vi.fn(),
+      onSend: vi.fn(),
+      draftRef: { current: "" },
+      pendingMediaListRef,
+      setPendingMediaList: vi.fn(),
+      pendingFilesRef: { current: [] },
+      setPendingFiles: vi.fn(),
+      setSequenceSending: vi.fn(),
+    });
+    await flushOutbound(null, { productId: "p1", dealId: "d1" });
+    expect(api.sendAttachmentReuse).toHaveBeenCalledTimes(1);
+    expect(api.sendAttachmentReuse.mock.calls[0][1]).toMatchObject({
+      reuseUrl: "https://x/a.jpg",
+      productId: "p1",
+      dealId: "d1",
+    });
   });
 });
 
