@@ -25,7 +25,7 @@ import {
   triggerTypeLabel,
 } from "@/lib/automation-workflow";
 
-import { useTagOptions } from "./editor-data";
+import { useFieldOptions, useProductOptions, useTagOptions } from "./editor-data";
 import { ActiveChannelMultiSelect, useConnectedStepChannels } from "./step-channel-picker";
 
 type Props = {
@@ -64,6 +64,7 @@ export function useTriggerNameLookup(): Record<string, string> {
   const { data: pipelines = [] } = usePipelines();
   const wa = useConnectedStepChannels("send_whatsapp_message");
   const em = useConnectedStepChannels("send_email");
+  const { options: products } = useProductOptions();
   return React.useMemo(() => {
     const map: Record<string, string> = {};
     for (const p of pipelines) {
@@ -72,8 +73,9 @@ export function useTriggerNameLookup(): Record<string, string> {
     }
     for (const o of wa.options) map[o.id] = o.label;
     for (const o of em.options) map[o.id] = o.label;
+    for (const o of products) map[o.value] = o.label.split(" · ")[0] ?? o.label;
     return map;
-  }, [pipelines, wa.options, em.options]);
+  }, [pipelines, wa.options, em.options, products]);
 }
 
 /**
@@ -481,6 +483,111 @@ function TagSelect({
 }
 
 /**
+ * Gatilho "Campo adicional preenchido": entidade + campo personalizado +
+ * modo. `field` é o slug (`CustomField.name`); trocar a entidade o limpa.
+ */
+function CustomFieldFilledFields({
+  value,
+  patch,
+  set,
+  className,
+}: {
+  value: Record<string, unknown>;
+  patch: (next: Record<string, unknown>) => void;
+  set: (k: string, v: unknown) => void;
+  className: string;
+}) {
+  const entity: "contact" | "deal" = value.entity === "contact" ? "contact" : "deal";
+  const { options, isLoading } = useFieldOptions(entity);
+  const field = String(value.field ?? "");
+  const customOptions = options.filter((o) => o.group === "Campos personalizados");
+  const hasCurrent = !field || customOptions.some((o) => o.value === field);
+  const mode = value.mode === "first_time" ? "first_time" : "on_change";
+
+  return (
+    <div className={className}>
+      <div className="space-y-2">
+        <Label>Entidade</Label>
+        <DropdownGlass
+          triggerClassName="w-full"
+          value={entity}
+          options={[
+            { value: "contact", label: "Contato" },
+            { value: "deal", label: "Negócio" },
+          ]}
+          onValueChange={(v) => patch({ entity: v, field: "" })}
+        />
+      </div>
+      <div className="space-y-2">
+        <Label>Campo</Label>
+        <DropdownGlass
+          triggerClassName="w-full"
+          searchable
+          placeholder={isLoading ? "Carregando campos…" : "Selecione o campo…"}
+          value={field}
+          options={[
+            ...(!hasCurrent ? [{ value: field, label: `${field} (valor personalizado)` }] : []),
+            ...customOptions.map((o) => ({ value: o.value, label: o.label })),
+          ]}
+          onValueChange={(v) => set("field", v)}
+        />
+        {!isLoading && customOptions.length === 0 ? (
+          <p className="text-xs text-muted-foreground">
+            Nenhum campo personalizado cadastrado para esta entidade.
+          </p>
+        ) : null}
+      </div>
+      <div className="space-y-2">
+        <Label>Quando</Label>
+        <DropdownGlass
+          triggerClassName="w-full"
+          value={mode}
+          options={[
+            { value: "first_time", label: "Primeira vez" },
+            { value: "on_change", label: "Sempre que alterar" },
+          ]}
+          onValueChange={(v) => set("mode", v)}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** Gatilho "Produto enviado": vazio = qualquer produto. */
+function ProductSentSelect({
+  id,
+  value,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  onChange: (productId: string) => void;
+}) {
+  const { options: products } = useProductOptions();
+  const hasCurrent = !value || products.some((p) => p.value === value);
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>Produto</Label>
+      <DropdownGlass
+        triggerClassName="w-full"
+        searchable
+        placeholder="Qualquer produto"
+        value={value}
+        options={[
+          { value: "", label: "Qualquer produto" },
+          ...(!hasCurrent ? [{ value, label: `${value} (produto indisponível)` }] : []),
+          ...products.map((p) => ({ value: p.value, label: p.label })),
+        ]}
+        onValueChange={onChange}
+      />
+      <p className="text-xs text-muted-foreground">
+        Dispara quando o consultor envia o produto pela conversa.
+      </p>
+    </div>
+  );
+}
+
+/**
  * Lê os estágios selecionados de um campo do config, aceitando o formato
  * novo (array `<key>Ids`) e o legado (string `<key>Id`). Ex.: key="stage"
  * → lê `stageIds` (array) ou `stageId` (legado).
@@ -545,6 +652,23 @@ export function TriggerConfigFields({ triggerType, value, onChange, stacked }: P
           label="Nome da tag"
           value={String(value.tagName ?? "")}
           onChange={(tagName) => set("tagName", tagName)}
+        />
+      );
+    case "custom_field_filled":
+      return (
+        <CustomFieldFilledFields
+          value={value}
+          patch={patch}
+          set={set}
+          className={pair}
+        />
+      );
+    case "product_sent":
+      return (
+        <ProductSentSelect
+          id="tc-product"
+          value={String(value.productId ?? "")}
+          onChange={(productId) => set("productId", productId)}
         />
       );
     case "lead_score_reached":
