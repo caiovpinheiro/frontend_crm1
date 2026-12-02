@@ -5,6 +5,7 @@
  * a UI sem 29 blocos JSX à mão.
  */
 import type { Opt } from "./editor-data"
+import { PRODUCT_VARIABLE_FIELDS } from "@/lib/internal-template-variables"
 
 export type SourceKey =
   | "stage"
@@ -555,6 +556,13 @@ export const CONDITION_FIELDS: Opt[] = [
   { value: "deal.pipelineId", label: "Funil", group: "Negócio" },
   { value: "deal.ownerId", label: "Responsável (negócio)", group: "Negócio" },
   { value: "deal.tags", label: "Tags do negócio", group: "Negócio" },
+  // Produto (último produto adicionado ao negócio; no "Enviar produto", o do passo).
+  // Preço, desconto, quantidade e parcelas comparam como número.
+  ...PRODUCT_VARIABLE_FIELDS.map((f) => ({
+    value: `produto.${f.key}`,
+    label: `Produto: ${f.label}`,
+    group: "Produto",
+  })),
   // Conversa
   { value: "conversation.channel", label: "Canal", group: "Conversa" },
   { value: "conversation.assignedToId", label: "Atendente", group: "Conversa" },

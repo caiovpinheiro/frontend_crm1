@@ -2250,7 +2250,7 @@ function ConditionValue({
       />
     )
   }
-  return <InputGlass className="nodrag" placeholder="valor" value={value} onChange={(e) => onChange(e.target.value)} />
+  return <VariableInput className="nodrag" placeholder="Valor ou { para variáveis" value={value} onChange={onChange} />
 }
 
 function ConditionBuilder({ config, steps, onChange }: { config: Cfg; steps: StepOpt[]; onChange: (next: Cfg) => void }) {
