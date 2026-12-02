@@ -8,6 +8,7 @@ import {
   WEBHOOK_VARIABLE_OPTIONS,
   buildCustomFieldOptions,
 } from "@/lib/automation-webhook-variables"
+import { productVariableOptions } from "@/lib/internal-template-variables"
 import { useCustomFieldTokens } from "@/components/automations/editor-data"
 
 export type FlowVarOpt = {
@@ -30,16 +31,13 @@ const GROUP_ORDER = [
 ] as const
 
 // "Produto do negócio" só resolve no passo Webhook (o backend carrega os
-// produtos lá); nas mensagens o produto é `{{produto.*}}`, do Enviar produto.
+// produtos lá); nas mensagens o produto é `{{produto.*}}`: o do Enviar
+// produto naquele passo, senão o último produto adicionado ao negócio.
 const SKIP_WEBHOOK_GROUPS = new Set(["Evento", "Automação", "Sistema", "Produto do negócio"])
 
 const EXTRA_OPTIONS: FlowVarOpt[] = [
   { group: "Contato", token: "{{contact.name|first_name}}", label: "Primeiro nome do contato" },
-  { group: "Produto", token: "{{produto.nome}}", label: "Nome do produto" },
-  { group: "Produto", token: "{{produto.preco}}", label: "Preço do produto", hint: "Formatado em R$" },
-  { group: "Produto", token: "{{produto.sku}}", label: "SKU do produto" },
-  { group: "Produto", token: "{{produto.descricao}}", label: "Descrição do produto" },
-  { group: "Produto", token: "{{produto.unidade}}", label: "Unidade do produto" },
+  ...productVariableOptions().map((o) => ({ ...o, group: "Produto" })),
   // Empresa principal vinculada ao negócio (bloco Empresas do lead).
   { group: "Empresa", token: "{{empresa.nome}}", label: "Nome da empresa", hint: "Empresa principal do negócio" },
   { group: "Empresa", token: "{{empresa.cnpj}}", label: "CNPJ da empresa" },
