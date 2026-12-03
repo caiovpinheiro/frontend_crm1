@@ -125,6 +125,8 @@ export interface PendingMedia {
   messageBefore?: string | null;
   /** Capa de produto: sai antes do texto (ou como caption se couber). */
   sendBeforeText?: boolean;
+  /** Grade curricular ("Enviar grade"): a barra oferece "Visualizar grade". */
+  kind?: "grade";
 }
 
 /** Arquivo colado / arrastado / anexado, pendente de envio. */

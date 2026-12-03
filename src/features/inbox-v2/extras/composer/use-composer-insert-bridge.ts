@@ -24,6 +24,7 @@ function mediaFrom(list: ComposerInsertMedia[] | undefined): PendingMedia[] {
       name: m.name ?? null,
       mimeType: m.mimeType ?? null,
       sendBeforeText: Boolean(m.sendBeforeText),
+      ...(m.kind === "grade" ? { kind: "grade" as const } : {}),
     }));
 }
 

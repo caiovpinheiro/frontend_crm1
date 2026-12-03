@@ -43,7 +43,7 @@ describe("Enviar grade", () => {
       {
         text: "",
         media: [
-          { url: "https://x/grade.pdf", name: "grade.pdf", mimeType: "application/pdf", sendBeforeText: false },
+          { url: "https://x/grade.pdf", name: "grade.pdf", mimeType: "application/pdf", sendBeforeText: false, kind: "grade" },
         ],
       },
     ]);

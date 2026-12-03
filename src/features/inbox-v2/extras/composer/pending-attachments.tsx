@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
-import { IconFile, IconPaperclip, IconX } from "@tabler/icons-react";
+import { IconEye, IconFile, IconPaperclip, IconX } from "@tabler/icons-react";
+import { resolveChatMediaUrl } from "@/lib/chat-media-url";
 import { formatFileSize } from "./attachment-helpers";
 import type { PendingFile, PendingMedia } from "./types";
 
@@ -15,6 +16,7 @@ export function PendingMediaChips({
     <div className="mb-2 flex flex-col gap-1.5">
       {pendingMediaList.map((media, i) => {
         const before = i > 0 ? media.messageBefore?.trim() : "";
+        const gradeHref = media.kind === "grade" ? resolveChatMediaUrl(media.url) : null;
         return (
           <div
             key={`${media.url}-${i}`}
@@ -36,6 +38,20 @@ export function PendingMediaChips({
                 </span>
               ) : null}
             </div>
+            {media.kind === "grade" && gradeHref ? (
+              // Só abre o arquivo (nova aba: o navegador exibe o PDF e permite baixar);
+              // não envia nada nem tira o anexo da barra.
+              <a
+                href={gradeHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="Abrir a grade para conferir antes de enviar"
+                className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-1 font-body text-[11.5px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--glass-bg-overlay)] hover:text-[var(--brand-primary)]"
+              >
+                <IconEye size={14} />
+                Visualizar grade
+              </a>
+            ) : null}
             <button
               type="button"
               onClick={() => setPendingMediaList((prev) => prev.filter((_, idx) => idx !== i))}
