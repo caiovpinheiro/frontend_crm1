@@ -30,6 +30,7 @@ export function SendGradeButton({ item }: { item: DealProductItem }) {
                 name: grade.fileName,
                 mimeType: grade.mimeType,
                 sendBeforeText: false,
+                kind: "grade",
               },
             ],
           },
