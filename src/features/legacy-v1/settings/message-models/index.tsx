@@ -18,6 +18,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatMetaChannelLabel } from "@/lib/meta-whatsapp/meta-cloud-channels";
@@ -87,6 +88,9 @@ type MetaFlowListItem = {
   categories: string[];
   alreadyImported: boolean;
   crmFlowDefinitionId: string | null;
+  channelId?: string | null;
+  channelName?: string | null;
+  wabaId?: string | null;
 };
 
 const META_STATUS: Record<string, string> = {
@@ -104,6 +108,7 @@ export default function MessageModelsHubPage() {
   const queryClient = useQueryClient();
   const [newOpen, setNewOpen] = React.useState(false);
   const [importOpen, setImportOpen] = React.useState(false);
+  const [importIdInput, setImportIdInput] = React.useState("");
   const [ioMode, setIoMode] = React.useState<"import" | "export" | null>(null);
   const [repairOpen, setRepairOpen] = React.useState(false);
   const [repairResult, setRepairResult] = React.useState<RepairMediaResult | null>(null);
@@ -345,11 +350,11 @@ export default function MessageModelsHubPage() {
   });
 
   const importFlowMutation = useMutation({
-    mutationFn: async (metaFlowId: string) => {
+    mutationFn: async (input: { metaFlowId: string; channelId?: string | null }) => {
       const r = await fetch(apiUrl("/api/whatsapp-flow-definitions/import"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ metaFlowId }),
+        body: JSON.stringify({ metaFlowId: input.metaFlowId, channelId: input.channelId ?? undefined }),
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(typeof j?.message === "string" ? j.message : "Erro ao importar.");
@@ -359,6 +364,7 @@ export default function MessageModelsHubPage() {
       queryClient.invalidateQueries({ queryKey: ["whatsapp-flow-definitions"] });
       queryClient.invalidateQueries({ queryKey: ["whatsapp-flow-meta-list"] });
       setImportOpen(false);
+      setImportIdInput("");
       toast.success(out.created ? "Flow importado da Meta." : "Flow já estava no CRM — abrindo editor.");
       router.push(`/settings/message-models/flows/${out.id}`);
     },
@@ -1211,6 +1217,35 @@ export default function MessageModelsHubPage() {
               configurar o mapeamento no lead.
             </DialogDescription>
           </DialogHeader>
+          <form
+            className="flex items-end gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const id = importIdInput.replace(/\s+/g, "");
+              if (id) importFlowMutation.mutate({ metaFlowId: id });
+            }}
+          >
+            <div className="min-w-0 flex-1 space-y-1">
+              <Label htmlFor="import-meta-flow-id" className="text-xs">
+                Importar por ID (do flow ou do template com botão de flow)
+              </Label>
+              <Input
+                id="import-meta-flow-id"
+                inputMode="numeric"
+                placeholder="Ex.: 1033802062390246"
+                value={importIdInput}
+                onChange={(e) => setImportIdInput(e.target.value)}
+              />
+            </div>
+            <ButtonGlass
+              type="submit"
+              variant="primary"
+              size="sm"
+              disabled={!importIdInput.trim() || importFlowMutation.isPending}
+            >
+              {importFlowMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : "Importar ID"}
+            </ButtonGlass>
+          </form>
           {loadingMetaFlows ? (
             <div className="space-y-2 py-4">
               <Skeleton className="h-10 w-full" />
@@ -1231,6 +1266,7 @@ export default function MessageModelsHubPage() {
                     <p className="truncate text-sm font-medium text-[var(--text-primary)]">{mf.name}</p>
                     <p className="font-mono text-[10px] text-[var(--text-muted)]">
                       {mf.id} · {mf.status}
+                      {mf.channelName ? ` · ${mf.channelName}` : ""}
                     </p>
                   </div>
                   {mf.alreadyImported ? (
@@ -1253,7 +1289,7 @@ export default function MessageModelsHubPage() {
                       variant="primary"
                       size="sm"
                       disabled={importFlowMutation.isPending}
-                      onClick={() => importFlowMutation.mutate(mf.id)}
+                      onClick={() => importFlowMutation.mutate({ metaFlowId: mf.id, channelId: mf.channelId })}
                     >
                       {importFlowMutation.isPending ? (
                         <Loader2 className="size-4 animate-spin" />
