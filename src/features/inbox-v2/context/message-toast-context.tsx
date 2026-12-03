@@ -72,6 +72,18 @@ const MessageToastContext = createContext<MessageToastContextValue | null>(null)
 /** Marca, entre abas, que o operador voltou ao CRM (apaga o balão das outras). */
 const TAB_ALERT_SEEN_KEY = "inbox:tab-alert-seen";
 
+/** Conversas que outra aba mostrava ao ser focada (`{ conversationIds }`). */
+function parseSeenConversationIds(raw: string): string[] {
+  try {
+    const parsed = JSON.parse(raw) as { conversationIds?: unknown };
+    return Array.isArray(parsed?.conversationIds)
+      ? parsed.conversationIds.filter((id): id is string => typeof id === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 export function useMessageToast() {
   const ctx = useContext(MessageToastContext);
   if (!ctx) throw new Error("useMessageToast must be used within MessageToastProvider");
@@ -344,23 +356,37 @@ export function MessageToastProvider({ children }: { children: React.ReactNode }
     setMounted(true);
   }, []);
 
-  // Ícone da aba (canal `tab`) volta ao normal quando o operador volta ao
-  // CRM. O aviso acende em todas as abas abertas; focar uma delas apaga o
-  // das outras (evento `storage`), senão ficava um balão velho nas demais.
+  // Conversas que acenderam o aviso DESTA aba (canal `tab`).
+  const tabAlertConversationsRef = useRef(new Set<string>());
+
+  // O aviso da aba é por conversa, não em bloco: focar a aba apaga o dela e
+  // avisa as outras (evento `storage`) só das conversas que esta aba mostra.
+  // Lá, sai só o aviso dessas conversas; o de outros negócios continua.
   useEffect(() => {
     const clear = () => {
+      tabAlertConversationsRef.current.clear();
       if (isTabAlertActive()) setTabAlert(false);
     };
     const onFocus = () => {
       clear();
+      const conversationIds = [...activeConversationsRef.current.keys()];
+      if (conversationIds.length === 0) return;
       try {
-        window.localStorage.setItem(TAB_ALERT_SEEN_KEY, String(Date.now()));
+        window.localStorage.setItem(
+          TAB_ALERT_SEEN_KEY,
+          JSON.stringify({ at: Date.now(), conversationIds }),
+        );
       } catch {
         /* armazenamento indisponível: só esta aba é limpa */
       }
     };
     const onStorage = (e: StorageEvent) => {
-      if (e.key === TAB_ALERT_SEEN_KEY) clear();
+      if (e.key !== TAB_ALERT_SEEN_KEY || !e.newValue) return;
+      const seen = parseSeenConversationIds(e.newValue);
+      if (seen.length === 0) return;
+      const lit = tabAlertConversationsRef.current;
+      for (const id of seen) lit.delete(id);
+      if (lit.size === 0 && isTabAlertActive()) setTabAlert(false);
     };
     window.addEventListener("focus", onFocus);
     window.addEventListener("storage", onStorage);
@@ -390,8 +416,14 @@ export function MessageToastProvider({ children }: { children: React.ReactNode }
       if (options?.native) showInboxNativeNotification(conversationId, payload);
       // Visual da aba: vale para quem está em outra aba ou janela, com
       // qualquer tela do CRM aberta. Não depende do som nem do toast.
+      // Aba com conversa aberta (Pipeline em Kanban/Flow/Lista, Inbox) só
+      // acende com mensagem dela; aba sem conversa aberta, com qualquer uma.
       if (options?.tab && !document.hasFocus()) {
-        setTabAlert(true);
+        const open = activeConversationsRef.current;
+        if (open.size === 0 || open.has(conversationId)) {
+          tabAlertConversationsRef.current.add(conversationId);
+          setTabAlert(true);
+        }
       }
       const isOpenHere = activeConversationsRef.current.has(conversationId);
       if (isOpenHere) return;
