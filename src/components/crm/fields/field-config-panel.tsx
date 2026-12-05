@@ -1055,7 +1055,7 @@ function FieldForm({
               type="text"
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              placeholder="Ex.: Tipo de Inscrição"
+              placeholder="Ex.: Tipo de Cliente"
               className="h-8 rounded-[var(--radius-sm)] border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] px-2.5 font-display text-[12.5px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--brand-primary)]"
             />
           </label>

@@ -186,7 +186,7 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
   const [gradeMime, setGradeMime] = React.useState<string | null>(null);
   const [gradeUploading, setGradeUploading] = React.useState(false);
   const gradeInputRef = React.useRef<HTMLInputElement>(null);
-  const [courseMode, setCourseMode] = React.useState<CourseMode>("EAD");
+  const [courseMode, setCourseMode] = React.useState<CourseMode | "">("");
   const [postSalePipelineId, setPostSalePipelineId] = React.useState("");
   const [classes, setClasses] = React.useState<CourseClass[]>([]);
   const [pricingRows, setPricingRows] = React.useState<PricingRow[]>([newPricingRow()]);
@@ -327,7 +327,7 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
       setGradeUrl(null);
       setGradeFileName(null);
       setGradeMime(null);
-      setCourseMode("EAD");
+      setCourseMode("");
       setPostSalePipelineId("");
       setClasses([]);
       setPricingRows([newPricingRow()]);
@@ -359,7 +359,7 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
     setGradeUrl(detail.courseConfig?.gradeUrl ?? null);
     setGradeFileName(detail.courseConfig?.gradeFileName ?? null);
     setGradeMime(detail.courseConfig?.gradeMime ?? null);
-    setCourseMode(detail.courseConfig?.mode ?? "EAD");
+    setCourseMode(detail.courseConfig?.mode ?? "");
     setPostSalePipelineId(detail.courseConfig?.postSalePipelineId ?? "");
     setClasses(detail.courseConfig?.classes ?? []);
     const opts = Array.isArray(detail.courseConfig?.pricingOptions)
@@ -478,7 +478,7 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
           : courseSemester === ""
             ? null
             : Number(courseSemester),
-        mode: courseMode,
+        mode: courseMode || null,
         gradeUrl: gradeUrl || null,
         gradeFileName: gradeUrl ? gradeFileName : null,
         gradeMime: gradeUrl ? gradeMime : null,
@@ -523,16 +523,11 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
                 kind === "COURSE"
                   ? Number(pricingRows[0]?.price) || 0
                   : Number(price) || 0,
-              unit:
-                kind === "SERVICE"
-                  ? "serviço"
-                  : kind === "COURSE"
-                    ? "matrícula"
-                    : unit,
+              unit: kind === "SERVICE" ? "serviço" : unit.trim() || "un",
               sku: sku.trim() || null,
               description: description.trim() || null,
               catalogId: catalogId || null,
-              ...(kind === "COURSE" ? { courseMode } : {}),
+              ...(kind === "COURSE" && courseMode ? { courseMode } : {}),
             }),
           }),
           "Erro ao criar produto.",
@@ -1281,6 +1276,7 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
                       label: COURSE_MODE_LABEL[m],
                     }))}
                     value={courseMode}
+                    placeholder="Selecione"
                     onValueChange={(v) => setCourseMode(v as CourseMode)}
                     triggerClassName="mt-1 h-9 w-full"
                   />

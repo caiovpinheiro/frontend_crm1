@@ -313,7 +313,7 @@ export function QuotaDialog({
                 value={exclusionGroup}
                 onChange={(e) => setExclusionGroup(e.target.value)}
                 className="mt-1"
-                placeholder="Ex.: bolsas"
+                placeholder="Ex.: descontos"
               />
             </div>
             <div>
