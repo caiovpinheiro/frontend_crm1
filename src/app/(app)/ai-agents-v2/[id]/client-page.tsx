@@ -95,6 +95,7 @@ import { EngineAudit } from "./engine-audit";
 import { ReplyQuality } from "./reply-quality";
 import { IconChip, Pill, SURFACE, Segmented, TABS_LIST, TABS_TRIGGER, type Tone } from "./ui";
 import { buildPublishDiff, type DiffLine, type DiffSection } from "./publish-diff";
+import { FirstAttendanceField } from "./first-attendance";
 import { CalendarStep } from "./calendar-step";
 import { NoticesStep } from "./notices-step";
 import { AutoSendStep } from "./auto-send-step";
@@ -519,7 +520,7 @@ function getPath(obj: Record<string, unknown>, path: string, fallback: unknown =
   return cur === undefined ? fallback : cur;
 }
 
-function setPath(obj: Record<string, unknown>, path: string, value: unknown): Record<string, unknown> {
+export function setPath(obj: Record<string, unknown>, path: string, value: unknown): Record<string, unknown> {
   const parts = path.split(".");
   const next = clone(obj);
   let cur: Record<string, unknown> = next;
@@ -528,7 +529,9 @@ function setPath(obj: Record<string, unknown>, path: string, value: unknown): Re
     cur[p] = isObject(cur[p]) ? clone(cur[p]) : {};
     cur = cur[p] as Record<string, unknown>;
   }
-  cur[parts[parts.length - 1]] = value;
+  // undefined remove a chave: campo opcional ausente não pode ficar gravado como "vazio".
+  if (value === undefined) delete cur[parts[parts.length - 1]];
+  else cur[parts[parts.length - 1]] = value;
   return next;
 }
 
@@ -4285,6 +4288,16 @@ function StepEntry({
             </SelectContent>
           </Select>
         </Field>
+      </SectionCard>
+
+      <SectionCard
+        title="Primeiro atendimento"
+        description="A conversa vai sempre para o agente. Aqui você escolhe o que acontece com o dono do contato e do negócio."
+      >
+        <FirstAttendanceField
+          value={entry.firstAttendanceOwnership}
+          onChange={(v) => onChange("entry.firstAttendanceOwnership", v)}
+        />
       </SectionCard>
 
       <SectionCard title="Confirmar quem é o cliente" description="Antes de atender, ele pergunta se está falando com a pessoa do cadastro.">
