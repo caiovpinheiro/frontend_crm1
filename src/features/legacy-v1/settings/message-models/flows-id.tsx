@@ -53,6 +53,12 @@ type FlowDefDetail = {
 
 type CustomFieldOpt = { id: string; label: string; name: string; type?: string };
 
+/** DocumentPicker/PhotoPicker importados da Meta. */
+function isFileFieldType(fieldType?: string): boolean {
+  const t = (fieldType ?? "").toUpperCase();
+  return t === "DOCUMENT" || t === "PHOTO";
+}
+
 const FIELD_TYPE_OPTIONS = [
   { value: "TEXT", label: "Texto curto" },
   { value: "TEXTAREA", label: "Resposta longa" },
@@ -256,26 +262,53 @@ function DealMappingSelect({
   nativeFields,
   customFields,
   customFieldsHint,
+  fieldType,
 }: {
   value: string;
   onChange: (value: string) => void;
   nativeFields: MappingNativeOpt[];
   customFields: CustomFieldOpt[];
   customFieldsHint?: React.ReactNode;
+  fieldType?: string;
 }) {
+  const isFile = isFileFieldType(fieldType);
   const options = React.useMemo<DropdownOption[]>(() => {
     const out: DropdownOption[] = [{ value: "", label: "— Não mapear —" }];
+    if (isFile) {
+      // Arquivo só faz sentido em campo personalizado: Documento mostra o
+      // preview para o consultor; URL/Texto recebem só o link.
+      const docs = customFields.filter((cf) => (cf.type ?? "").toUpperCase() === "DOCUMENT");
+      const links = customFields.filter((cf) =>
+        ["URL", "TEXT"].includes((cf.type ?? "").toUpperCase()),
+      );
+      for (const cf of docs) {
+        out.push({ value: `cf:${cf.id}`, label: cf.label, description: "Documento — mostra o arquivo no negócio" });
+      }
+      for (const cf of links) {
+        out.push({ value: `cf:${cf.id}`, label: cf.label, description: "Grava só o link do arquivo" });
+      }
+      return out;
+    }
     for (const o of nativeFields) {
       out.push({ value: `d:${o.key}`, label: o.label, description: "Campo padrão do negócio" });
     }
     for (const cf of customFields) {
+      if ((cf.type ?? "").toUpperCase() === "DOCUMENT") continue;
       out.push({ value: `cf:${cf.id}`, label: cf.label, description: "Campo personalizado" });
     }
     return out;
-  }, [nativeFields, customFields]);
+  }, [nativeFields, customFields, isFile]);
+
+  const hasDocumentField = customFields.some((cf) => (cf.type ?? "").toUpperCase() === "DOCUMENT");
 
   return (
     <>
+      {isFile && !hasDocumentField ? (
+        <p className="mb-1 text-[11px] text-[var(--text-muted)]">
+          Crie um campo personalizado de negócio do tipo <strong>Documento</strong> para o consultor ver o arquivo no
+          negócio.
+        </p>
+      ) : null}
       <DropdownGlass
         options={options}
         value={value}
@@ -639,6 +672,11 @@ export default function FlowDefinitionEditorPage({
                           Pergunta no WhatsApp
                         </p>
                         <p className="mt-0.5 text-sm font-bold text-[var(--text-primary)]">{f.label}</p>
+                        {isFileFieldType(f.fieldType) ? (
+                          <p className="mt-0.5 text-[10px] font-semibold text-[var(--text-muted)]">
+                            {f.fieldType.toUpperCase() === "PHOTO" ? "Envio de foto" : "Envio de arquivo"}
+                          </p>
+                        ) : null}
                         {f.required ? (
                           <p className="mt-0.5 text-[10px] font-semibold text-[var(--color-warn)]">Obrigatória no formulário</p>
                         ) : null}
@@ -652,6 +690,7 @@ export default function FlowDefinitionEditorPage({
                             nativeFields={nativeFields}
                             customFields={customFields}
                             customFieldsHint={customFieldsHint}
+                            fieldType={f.fieldType}
                           />
                         </div>
                       </div>
