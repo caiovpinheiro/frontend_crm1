@@ -83,6 +83,7 @@ const TYPES = [
   { value: "URL", label: "URL" },
   { value: "EMAIL", label: "E-mail" },
   { value: "PHONE", label: "Telefone" },
+  { value: "DOCUMENT", label: "Documento" },
 ] as const;
 
 const TYPE_LABEL: Record<string, string> = Object.fromEntries(

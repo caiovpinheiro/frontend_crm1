@@ -1,12 +1,12 @@
 name: Checks
 
 # Lint + typecheck + testes em todo pull request para main/DEV_BRANCH. Em push
-# nessas branches ele roda chamado pelo build-and-deploy.yml (workflow_call),
-# como portão: a imagem só é publicada se os checks passarem.
+# no main ele roda chamado pelo build-and-deploy.yml (workflow_call), como
+# portão: a imagem só é publicada se os checks passarem.
 #
-# Deliberadamente SEM build e SEM deploy: o `build-and-deploy.yml` já roda o
-# `next build` em push para main/DEV_BRANCH e é ele quem publica a imagem e
-# dispara o redeploy. Este workflow não usa secret nem variável do
+# Deliberadamente SEM build e SEM deploy: o `build-and-deploy.yml` roda o
+# `next build` em push no main, publica as imagens e faz o redeploy do DEV; a
+# produção só muda pelo `promote-production.yml`, disparado pelo dono. Este workflow não usa secret nem variável do
 # repositório — nenhum dos passos precisa de ambiente (lint, tsc e vitest
 # rodam sobre o código-fonte puro), então PR de fork também roda.
 

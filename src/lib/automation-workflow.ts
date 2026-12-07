@@ -31,7 +31,11 @@ export type AutomationTriggerType =
   | "whatsapp_session_expiring"
   /** Horário da tarefa (Activity.scheduledAt), com deslocamento antes/depois. */
   | "activity_scheduled"
+  /** Tarefa criada vinculada a um negócio. */
+  | "activity_created"
   | "lead_distributed"
+  | "custom_field_filled"
+  | "product_sent"
   | "manual";
 
 export type AutomationStep = {
@@ -60,7 +64,10 @@ export const AUTOMATION_TRIGGER_TYPES: AutomationTriggerType[] = [
   "attendance_closing",
   "whatsapp_session_expiring",
   "activity_scheduled",
+  "activity_created",
   "lead_distributed",
+  "custom_field_filled",
+  "product_sent",
   "manual",
 ];
 
@@ -230,6 +237,8 @@ export function triggerTypeLabel(t: string): string {
   const map: Record<string, string> = {
     stage_changed: "Estágio alterado",
     tag_added: "Tag adicionada",
+    custom_field_filled: "Campo adicional preenchido",
+    product_sent: "Produto enviado",
     lead_score_reached: "Lead score atingido",
     deal_created: "Negócio criado",
     deal_won: "Negócio ganho",
@@ -247,6 +256,7 @@ export function triggerTypeLabel(t: string): string {
     attendance_closing: "Atendimento sendo encerrado",
     whatsapp_session_expiring: "Sessão do WhatsApp prestes a encerrar",
     activity_scheduled: "Horário da tarefa",
+    activity_created: "Tarefa criada no negócio",
     lead_distributed: "Lead distribuído (consultor humano)",
     manual: "Manual (executar pela conversa)",
   };
@@ -456,9 +466,25 @@ export function summarizeTriggerConfig(
       return parts.length ? parts.join(" · ") : "Qualquer mudança de estágio";
     }
     case "tag_added": {
+      const routes = Array.isArray(c.tagRoutes) ? (c.tagRoutes as Array<Record<string, unknown>>) : [];
+      if (routes.length > 0) {
+        const names = routes.map((r) => String(r?.tagName ?? "")).filter(Boolean);
+        return names.length ? `Tags: ${names.join(", ")}` : "Escolha as tags";
+      }
       if (c.tagName) return `Tag: ${String(c.tagName)}`;
       if (c.tagId) return "Tag filtrada";
       return "Qualquer tag";
+    }
+    case "custom_field_filled": {
+      const entity = c.entity === "contact" ? "Contato" : "Negócio";
+      const field =
+        typeof c.field === "string" && c.field.trim() ? c.field.trim() : "Selecione o campo";
+      const mode = c.mode === "first_time" ? "Primeira vez" : "Sempre que alterar";
+      return `${entity} · ${field} · ${mode}`;
+    }
+    case "product_sent": {
+      const id = typeof c.productId === "string" ? c.productId.trim() : "";
+      return id ? `Produto: ${lookup?.[id] ?? id}` : "Qualquer produto";
     }
     case "lead_score_reached":
       return `Mín.: ${c.threshold ?? c.minScore ?? "—"}`;
@@ -500,6 +526,15 @@ export function summarizeTriggerConfig(
       return `${String(c.hoursBeforeExpiry ?? 1)}h antes do encerramento`;
     case "activity_scheduled":
       return describeActivitySchedule(c);
+    case "activity_created": {
+      const parts: string[] = [];
+      if (c.pipelineName || c.pipelineId) parts.push(`Pipeline: ${String(c.pipelineName || c.pipelineId)}`);
+      const stageNames = Array.isArray(c.stageNames) ? c.stageNames.filter(Boolean) : [];
+      if (stageNames.length) parts.push(`Estágio: ${stageNames.join(", ")}`);
+      const type = typeof c.activityType === "string" ? c.activityType : "";
+      if (type) parts.push(ACTIVITY_SCHEDULE_TYPE_LABEL[type] ?? type);
+      return parts.length ? parts.join(" · ") : "Qualquer tarefa em negócio";
+    }
     case "lifecycle_changed": {
       const to = c.toLifecycle ?? c.lifecycleStage;
       const from = c.fromLifecycle ?? c.from;
@@ -1119,6 +1154,10 @@ export function defaultStepConfig(stepType: string): Record<string, unknown> {
         // olha pra decidir se assume a conversa.
         // Tabulador (TABULACAO) grava "contact" — não assume o negócio.
         target: "deal",
+        // "" = segue `target`; "conversation_only" = só o responsável da conversa.
+        ownership: "",
+        // true = o agente responde já as mensagens do cliente sem resposta.
+        replyNow: false,
       };
     case "execute_distribution":
       return { distributionType: "", departmentIds: [], departmentNames: [] };
@@ -1253,6 +1292,10 @@ export function defaultTriggerConfig(triggerType: string): Record<string, unknow
       return { fromStageId: "", toStageId: "" };
     case "tag_added":
       return { tagName: "" };
+    case "custom_field_filled":
+      return { entity: "deal", field: "", mode: "on_change" };
+    case "product_sent":
+      return { productId: "" };
     case "lead_score_reached":
       return { threshold: 50 };
     case "deal_created":
@@ -1289,6 +1332,8 @@ export function defaultTriggerConfig(triggerType: string): Record<string, unknow
       return { departmentId: "", tabulationId: "", tabulationLabel: "", requireTabulation: false };
     case "whatsapp_session_expiring":
       return { hoursBeforeExpiry: 1 };
+    case "activity_created":
+      return { pipelineId: "", stageIds: [], activityType: "" };
     case "activity_scheduled":
       return {
         timing: "before",

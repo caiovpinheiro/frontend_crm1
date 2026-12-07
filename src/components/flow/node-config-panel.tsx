@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { DropdownGlass } from "@/components/crm/dropdown-glass"
 import { type FlowNodeData, type NodeConfig } from "@/lib/flow-data"
+import { triggerOutputs } from "@/lib/automation-tag-routes"
 import {
   firstMessageChannel,
   migrateConditionNode,
@@ -99,6 +100,17 @@ type NodeOption = { id: string; ref: number; title: string }
  * Painel de configuração INLINE no card selecionado.
  * O formulário segue o `stepType` real — não o kind visual genérico.
  */
+
+/** Remove arestas do gatilho cujas saídas não existem mais (ex.: tag removida). */
+function pruneTriggerEdges<E extends { source: string; sourceHandle?: string | null }>(
+  edges: E[],
+  triggerId: string,
+  outputs: { key: string }[],
+): E[] {
+  const keys = new Set(outputs.map((o) => o.key))
+  return edges.filter((e) => e.source !== triggerId || keys.has(e.sourceHandle ?? "next"))
+}
+
 export function NodeConfigPanel({ id, data }: { id: string; data: FlowNodeData }) {
   const { updateNodeData, setEdges } = useReactFlow()
   const allNodes = useNodes<Node<FlowNodeData>>()
@@ -183,14 +195,17 @@ export function NodeConfigPanel({ id, data }: { id: string; data: FlowNodeData }
       if (prev.__rfPos !== undefined) nextConfig.__rfPos = prev.__rfPos
       if (prev.__entryDisconnected === true) nextConfig.__entryDisconnected = true
       if (prev.startWhileAiAttends === true) nextConfig.startWhileAiAttends = true
+      const outputs = triggerOutputs(nextType, nextConfig, data.outputs)
       updateNodeData(id, {
         triggerType: nextType,
         title: triggerTypeLabel(nextType),
         config: nextConfig as NodeConfig,
+        outputs,
         preview: summarizeTriggerConfig(nextType, nextConfig, triggerLookup),
       })
+      setEdges((eds) => pruneTriggerEdges(eds, id, outputs))
     },
-    [id, triggerType, data.config, triggerLookup, updateNodeData],
+    [id, triggerType, data.config, data.outputs, triggerLookup, updateNodeData, setEdges],
   )
 
   useEffect(() => {
@@ -221,10 +236,37 @@ export function NodeConfigPanel({ id, data }: { id: string; data: FlowNodeData }
               triggerType={triggerType}
               value={cfg as Record<string, unknown>}
               onChange={(next) => {
+                // Caminhos por tag mudam as saídas do card: recalcula e tira
+                // as arestas de saídas que deixaram de existir. Ao ligar o
+                // modo, o caminho atual ("Iniciar fluxo") vai para a 1ª tag.
+                const prevOutputs = data.outputs
+                let outputs = triggerOutputs(triggerType, next, prevOutputs)
+                const oldNext = prevOutputs.find((o) => o.key === "next")?.target
+                const movedTo =
+                  oldNext && !outputs.some((o) => o.key === "next") && outputs[0] && !outputs[0].target
+                    ? outputs[0].key
+                    : null
+                if (movedTo) {
+                  outputs = outputs.map((o) => (o.key === movedTo ? { ...o, target: oldNext } : o))
+                }
                 updateNodeData(id, {
                   config: next as NodeConfig,
+                  outputs,
                   preview: summarizeTriggerConfig(triggerType, next, triggerLookup),
                 })
+                setEdges((eds) =>
+                  pruneTriggerEdges(
+                    movedTo
+                      ? eds.map((e) =>
+                          e.source === id && (e.sourceHandle ?? "next") === "next"
+                            ? { ...e, sourceHandle: movedTo, id: `${id}::${movedTo}->${e.target}` }
+                            : e,
+                        )
+                      : eds,
+                    id,
+                    outputs,
+                  ),
+                )
               }}
             />
           ) : null}

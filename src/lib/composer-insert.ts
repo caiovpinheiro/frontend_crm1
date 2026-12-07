@@ -18,6 +18,8 @@ export type ComposerInsertMedia = {
   mimeType?: string | null;
   /** Se true, o composer envia esta mídia antes do texto no Enter. */
   sendBeforeText?: boolean;
+  /** "grade": grade curricular do curso — a barra mostra "Visualizar grade". */
+  kind?: "grade";
 };
 
 export type ComposerInsertStep = {

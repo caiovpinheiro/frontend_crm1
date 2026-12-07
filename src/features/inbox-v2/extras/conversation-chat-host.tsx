@@ -39,6 +39,7 @@ import { toast } from "sonner";
 import { ChatArea } from "@/components/crm/chat-area";
 import { FavoritesPanel } from "@/components/crm/favorites-panel";
 import type { Message as BubbleMessage } from "@/components/crm/message-bubble";
+import type { ProductSendMark } from "./composer/types";
 import { usePinDurationDialog } from "@/components/crm/pin-duration-dialog";
 import { ActivitiesPanel } from "@/components/pipeline/deal-workspace/panels/activities";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -436,10 +437,12 @@ export function ConversationChatHost({
   }, [onOpenFavorites]);
 
   const handleSend = useCallback(
-    async (value: string) => {
+    async (value: string, productMark?: ProductSendMark) => {
       try {
         const data = await sendMutateAsync({
           content: value,
+          // Marca do produto: só quando o rascunho veio do clique no produto.
+          ...(productMark ?? {}),
           ...(replyTo ? { replyToId: replyTo.id } : {}),
           ...(selectedChannelId && selectedChannelId !== conversationChannelId
             ? { channelId: selectedChannelId }

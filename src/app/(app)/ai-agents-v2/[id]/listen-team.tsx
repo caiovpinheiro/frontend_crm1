@@ -34,6 +34,7 @@ import { apiFetch, parseApiResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 import { BlockHeader, IconChip, Pill, SURFACE, Segmented, type Tone } from "./ui";
+import { ProtectedFieldsNotice, ProtectedTag, isProtectedChangePath } from "./protected-fields";
 
 type Status = "on" | "paused" | "expired" | "off";
 type Kind = "knowledge" | "approach" | "tone";
@@ -53,7 +54,7 @@ type Session = {
   costTodayUsd: number;
 };
 
-type Proposal = {
+export type Proposal = {
   id: string;
   kind: Kind;
   title: string;
@@ -64,6 +65,8 @@ type Proposal = {
   payload: { title?: string; content?: string; confirm?: boolean; alteracoes?: Change[] };
   status: "open" | "applied" | "refused" | "stale";
   error: string | null;
+  /** Campos protegidos que a proposta tocaria (E0.7d): ignorados, só mudam à mão com publicação. */
+  protegidos?: string[];
 };
 
 type Run = { id: string; status: "running" | "done" | "error"; total: number; done: number; error: string | null; createdAt: string };
@@ -534,7 +537,8 @@ function KnowledgeCard({ agentId, p, onDocAdded, onChanged }: { agentId: string;
   );
 }
 
-function ConfigCard({
+/** Exportado para teste (E0.7d: aviso de campo protegido). */
+export function ConfigCard({
   agentId,
   p,
   themeName,
@@ -551,7 +555,7 @@ function ConfigCard({
 }) {
   const refuse = useRefuse(agentId, p, onChanged);
   const apply = useMutation({
-    mutationFn: () => send<{ applied: boolean; error?: string }>(`/api/ai-agents-v2/${agentId}/listen/proposals/${p.id}/apply`, {}, "Erro ao aplicar."),
+    mutationFn: () => send<{ applied: boolean; error?: string; protegidos?: string[] }>(`/api/ai-agents-v2/${agentId}/listen/proposals/${p.id}/apply`, {}, "Erro ao aplicar."),
     onSuccess: (r) => {
       if (r.applied) {
         toast.success("Aplicado no rascunho. Teste e publique para valer.");
@@ -570,12 +574,16 @@ function ConfigCard({
         <Pill tone="teal">em {p.occurrences} de {p.sampleCount} atendimentos</Pill>
         {p.status === "applied" && <Pill tone="emerald" icon={IconCheck}>no rascunho</Pill>}
         {p.status === "refused" && <Pill tone="slate">recusada</Pill>}
+        {p.status === "open" && !!p.protegidos?.length && <ProtectedTag />}
       </div>
       {p.kind !== "tone" && p.summary && <p className="text-[13px]">{p.summary}</p>}
       {(p.payload.alteracoes ?? []).map((a, i) => (
         <div key={i} className="space-y-1 rounded-lg bg-slate-50 p-2 text-xs v2-dark:bg-muted/40">
           <p className="font-medium">
             {pathLabel(a.path, themeName)} <span className="font-normal text-muted-foreground">· {OP_LABEL[a.op]}</span>
+            {p.status === "open" && isProtectedChangePath(a.path, p.protegidos) && (
+              <span className="ml-1.5 font-medium text-amber-700 v2-dark:text-amber-300">· protegido, ignorado</span>
+            )}
           </p>
           <div className="grid gap-2 sm:grid-cols-2">
             <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded bg-rose-50 p-1.5 text-[11px] v2-dark:bg-rose-500/10">{show(valueLabel(a.path, a.before))}</pre>
@@ -585,11 +593,12 @@ function ConfigCard({
           </div>
         </div>
       ))}
+      {p.status === "open" && <ProtectedFieldsNotice protegidos={p.protegidos} />}
       <Evidence p={p} />
       <div className="flex flex-wrap items-center gap-2">
         {p.status === "open" && (
           <>
-            <Button size="sm" className="gap-1.5" disabled={apply.isPending || blockApply} onClick={() => apply.mutate()}>
+            <Button size="sm" className="gap-1.5" disabled={apply.isPending || blockApply || !!p.protegidos?.length} onClick={() => apply.mutate()}>
               {apply.isPending ? <IconLoader2 className="size-4 animate-spin" /> : <IconCheck className="size-4" />} Aplicar no rascunho
             </Button>
             <Button size="sm" variant="ghost" className="gap-1" disabled={refuse.isPending} onClick={() => refuse.mutate(true)}>

@@ -1,105 +1,107 @@
-# CI/CD — GitHub Actions + GHCR + Easypanel
+# CI/CD — GitHub Actions + GHCR + EasyPanel (pipeline simples)
 
-Este repo builda a imagem Docker no GitHub Actions (com cache persistente),
-publica em `ghcr.io/mikyxx1234/frontend_crm1` e dispara um webhook do
-Easypanel para redeploy. Deploy fim-a-fim: **~30-60 segundos** (vs
-5-10 min do build direto no Easypanel).
-
-## Como funciona
+Decisão do dono (30/11/2026): **merge no `main` vai só para o DEV**. A
+produção só muda quando o dono manda ("sobe o #N") e ele mesmo dispara a
+promoção.
 
 ```
-git push main / DEV_BRANCH
-   |
-   v
-GitHub Actions
-   1. Checkout
-   2. docker buildx build (com cache-from/to: type=gha)
-   3. docker push ghcr.io/mikyxx1234/frontend_crm1:<tag>
-   4. curl POST <EASYPANEL_WEBHOOK>
-   |
-   v
-Easypanel
-   docker pull ghcr.io/mikyxx1234/frontend_crm1:<tag>
-   docker restart <container>
+PR -> checks.yml (lint + tsc + vitest)
+        |
+   merge no main
+        |
+        v
+build-and-deploy.yml   checks -> 2 imagens do mesmo commit -> redeploy do DEV
+                       dev:  :dev-<sha> + :main + :dev   (URLs do DEV embutidas)
+                       prod: :prod-<sha>                 (URLs de PROD embutidas)
+        |
+   dono testa no DEV e manda "sobe o #N"
+        |
+        v
+promote-production.yml (manual, só o dono)
+        confere SHA no main + imagem :prod-<sha>
+        -> :latest aponta para o MESMO digest (sem rebuild)
+        -> webhook de produção (EASYPANEL_FRONT_DO)
 ```
 
-Tags:
-- **push main** → `:latest` + `:<sha>`
-- **push DEV_BRANCH** → `:dev` + `:<sha>`
+## Por que duas imagens por commit
 
-O `:<sha>` permite rollback: no Easypanel troque a tag da imagem para
-`ghcr.io/mikyxx1234/frontend_crm1:<sha-antigo>` e faça deploy.
+O Next.js embute as `NEXT_PUBLIC_*` (URL da API, domínio, URL do app) no
+`next build`. A imagem do DEV não serve para PROD e vice-versa. Por isso cada
+push no `main` gera as duas variantes em paralelo, e a promoção só reaponta a
+variante `prod` que já foi construída — sem rebuild.
 
-## Setup inicial (fazer 1x)
+## Workflows
 
-### 1) GitHub — Secrets & Variables
+| Arquivo | Quando roda | O que faz |
+|---|---|---|
+| `checks.yml` | PR (e chamado pelo build) | lint, tsc, vitest. Não publica nada. |
+| `build-and-deploy.yml` | push no `main` | checks, imagens `dev` e `prod`, redeploy **só do DEV**. |
+| `promote-production.yml` | manual (`workflow_dispatch`, entrada `sha`) | promove um commit do `main` para produção. **Só o dono dispara.** |
+| `workflow-lint.yml` | PR que mexe em `.github/` | actionlint + shellcheck nos workflows. |
+| `mirror-base-image.yml` | semanal / manual | espelha a imagem base do Node no GHCR. |
 
-**Repository variables** (Settings → Secrets and variables → Actions → Variables):
+## Tags da imagem `ghcr.io/caiovpinheiro/frontend_crm1`
 
-| Name                | Valor                                              |
-| ------------------- | -------------------------------------------------- |
-| `API_BASE_PROD`     | `https://crm-backend.easypanel.host`               |
-| `API_BASE_DEV`      | `https://crm-dev-backend.ca31ey.easypanel.host`    |
-| `NEXTAUTH_URL_PROD` | `https://crm.easypanel.host`                       |
-| `NEXTAUTH_URL_DEV`  | `https://crm-dev-frontend.ca31ey.easypanel.host`   |
+| Tag | Quem escreve | Quem usa |
+|---|---|---|
+| `:dev-<sha>` | build do `main` (imutável, variante dev) | rollback do DEV |
+| `:main`, `:dev` | build do `main` (variante dev) | frontend de DEV |
+| `:prod-<sha>` | build do `main` (imutável, variante prod) | entrada da promoção |
+| `:latest` | **só** `promote-production.yml` | frontend de PRODUÇÃO |
+| `:<sha>` | não é mais publicada (era ambígua entre main e DEV_BRANCH) | — |
 
-**Repository secrets** (Settings → Secrets and variables → Actions → Secrets):
+A `DEV_BRANCH` não faz mais deploy pelo arquivo do `main`. Atenção: um push
+numa branch roda o workflow **daquela branch**; por isso a cópia do workflow
+dentro da `DEV_BRANCH` precisa da mesma mudança.
 
-| Name                     | Valor                                                     |
-| ------------------------ | --------------------------------------------------------- |
-| `NEXTAUTH_SECRET_PROD`   | Mesmo valor de `NEXTAUTH_SECRET` no Easypanel de prod     |
-| `NEXTAUTH_SECRET_DEV`    | Mesmo valor de `NEXTAUTH_SECRET` no Easypanel de dev      |
-| `EASYPANEL_WEBHOOK_PROD` | URL do webhook do serviço frontend em prod (ver abaixo)   |
-| `EASYPANEL_WEBHOOK_DEV`  | URL do webhook do serviço frontend em dev (ver abaixo)    |
+## Como promover para produção (dono)
 
-### 2) GHCR — tornar imagem pública (opcional mas recomendado)
+1. Confira no DEV que o PR aprovado está funcionando.
+2. Abra o PR mergeado e copie o SHA do merge (aparece em "merged commit …").
+3. GitHub → **Actions** → **Promote to Production** → **Run workflow**.
+4. Branch: `main`. Campo `sha`: cole o SHA. **Run workflow**.
+5. Ao terminar, leia o resumo do run: SHA, digest, digest anterior e se o
+   webhook foi chamado.
+6. Vermelho = algo não completou; o resumo diz o quê. "Re-run failed jobs"
+   repete com segurança.
 
-Depois do primeiro push, o pacote aparece em
-`https://github.com/Mikyxx1234?tab=packages`. Abra o pacote
-`frontend_crm1` → **Package settings** → **Change visibility** → **Public**.
+O promote recusa SHA sem **evidência de DEV**: precisa existir um run verde do
+`build-and-deploy.yml` (push no `main`) para aquele SHA exato. O resumo mostra
+o link desse run e se o DEV ainda roda aquele commit.
 
-Se preferir manter privada:
-- Crie um GitHub PAT com escopo `read:packages`.
-- No Easypanel: **Registries** → **Add** → tipo `Docker Hub`-like:
-  - URL: `ghcr.io`
-  - Username: seu login GitHub
-  - Password: o PAT
-- Selecione essa credencial no serviço.
+**Rollback de produção:** rode o mesmo workflow com o SHA anterior.
 
-### 3) Easypanel — mudar source pra Docker Image
+**Rollback do pipeline** (reverter o PR que criou este fluxo): **não
+recomendado** — volta o deploy automático em produção a cada merge. A
+contingência é corrigir para frente. Para commits
+anteriores a este pipeline (sem `:prod-<sha>`), a volta é manual no painel:
+imagem `ghcr.io/caiovpinheiro/frontend_crm1:<sha>` → Deploy.
 
-Em cada ambiente (prod e dev), no serviço `frontend`:
+## Deploy parcial não fica verde
 
-1. **App** → **General** → **Source**: mudar de `Git` para **Docker Image**.
-2. **Image**:
-   - Prod: `ghcr.io/mikyxx1234/frontend_crm1:latest`
-   - Dev:  `ghcr.io/mikyxx1234/frontend_crm1:dev`
-3. **Registry**: selecionar a credencial GHCR (se privado). Se público, deixar vazio.
-4. Salvar.
+Se o EasyPanel não aceitar o redeploy (depois de 6 rodadas de tentativa), o
+job falha e o resumo diz que o serviço ficou com a imagem anterior.
 
-### 4) Easypanel — Deploy Hook (Webhook)
+## Secrets e variáveis
 
-Ainda no serviço `frontend`:
+| Nome | Tipo | Uso |
+|---|---|---|
+| `API_BASE_DEV`, `NEXTAUTH_URL_DEV` | variable | build da variante dev |
+| `NEXTAUTH_SECRET_DEV` | secret | build da variante dev |
+| `NEXTAUTH_SECRET_PROD` | secret | build da variante prod |
+| `EASYPANEL_WEBHOOK_DEV` | secret | redeploy do frontend de DEV |
+| `EASYPANEL_FRONT_DO` | secret | redeploy do frontend de PRODUÇÃO (só no promote) |
+| `EASYPANEL_WEBHOOK_PROD`, `API_BASE_PROD`, `NEXTAUTH_URL_PROD` | — | legado (Hostinger); não usados |
 
-1. **Deployments** → **Deploy Hook** → **Enable** → copia a URL gerada.
-2. Cola essa URL em `EASYPANEL_WEBHOOK_PROD` (ou `_DEV`) no GitHub.
+As URLs de produção da variante prod estão fixas em
+`.github/scripts/resolve-build-config.sh`.
 
-### 5) Primeiro deploy (manual)
+## Scripts (`.github/scripts/`)
 
-Faça um push qualquer em `main` ou `DEV_BRANCH`. O workflow roda,
-publica a imagem e dispara o Easypanel. Se algo falhar:
-
-- Ver logs em GitHub → Actions.
-- Testar manualmente no Easypanel: **Deployments** → **Deploy now**
-  (Easypanel puxa a imagem que o Actions acabou de publicar).
-
-## Deploy manual (sem push)
-
-Actions → **Build & Deploy** → **Run workflow** → escolhe branch.
-
-## Rollback rápido
-
-1. Ver histórico em GitHub → **Packages** → `frontend_crm1` → **Versions**.
-2. Copiar o SHA da versão anterior.
-3. No Easypanel, mudar Image para
-   `ghcr.io/mikyxx1234/frontend_crm1:<sha-antigo>` → **Deploy**.
+- `resolve-build-config.sh`: configuração e tags de cada variante.
+- `deploy-target.sh`: push no `main` → `dev`; qualquer outra coisa → `none`.
+  Não existe saída "produção".
+- `collect-webhooks.sh`, `easypanel-redeploy.sh`: lista de webhooks e chamada
+  com retry; falha se o EasyPanel não receber.
+- `verify-sha-on-main.sh`: valida o SHA da promoção.
+- `verify-dev-run.sh`: exige run verde do build-and-deploy para o SHA.

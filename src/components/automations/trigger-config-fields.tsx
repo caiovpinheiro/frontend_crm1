@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
-import { IconCheck, IconChevronDown } from "@tabler/icons-react";
+import { IconCheck, IconChevronDown, IconPlus, IconTrash } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 
 import {
@@ -25,7 +25,8 @@ import {
   triggerTypeLabel,
 } from "@/lib/automation-workflow";
 
-import { useTagOptions } from "./editor-data";
+import { newTagRouteId, readTagRoutes, type TagRoute } from "@/lib/automation-tag-routes";
+import { useFieldOptions, useProductOptions, useTagOptions } from "./editor-data";
 import { ActiveChannelMultiSelect, useConnectedStepChannels } from "./step-channel-picker";
 
 type Props = {
@@ -64,6 +65,7 @@ export function useTriggerNameLookup(): Record<string, string> {
   const { data: pipelines = [] } = usePipelines();
   const wa = useConnectedStepChannels("send_whatsapp_message");
   const em = useConnectedStepChannels("send_email");
+  const { options: products } = useProductOptions();
   return React.useMemo(() => {
     const map: Record<string, string> = {};
     for (const p of pipelines) {
@@ -72,8 +74,9 @@ export function useTriggerNameLookup(): Record<string, string> {
     }
     for (const o of wa.options) map[o.id] = o.label;
     for (const o of em.options) map[o.id] = o.label;
+    for (const o of products) map[o.value] = o.label.split(" · ")[0] ?? o.label;
     return map;
-  }, [pipelines, wa.options, em.options]);
+  }, [pipelines, wa.options, em.options, products]);
 }
 
 /**
@@ -420,6 +423,96 @@ function PipelineSelect({
  * PipelineSelect). Se o valor atual não estiver mais na lista (tag
  * renomeada/apagada), inclui uma option extra pra não perder a seleção.
  */
+/**
+ * "Tag adicionada": uma tag (um caminho) ou vários caminhos, um por tag —
+ * cada tag vira uma saída no card do gatilho (`tagRoutes`).
+ */
+function TagAddedFields({
+  value,
+  patch,
+}: {
+  value: Record<string, unknown>;
+  patch: (next: Record<string, unknown>) => void;
+}) {
+  const routes = readTagRoutes(value);
+  const multi = routes.length > 0;
+  const setRoutes = (next: TagRoute[]) => patch({ tagRoutes: next });
+
+  return (
+    <div className="space-y-3">
+      <label className="flex cursor-pointer items-center gap-2 rounded-md border border-border bg-muted/30 px-3 py-2 text-sm">
+        <input
+          type="checkbox"
+          className="size-4 accent-[var(--brand-primary)]"
+          checked={multi}
+          onChange={(e) => {
+            if (e.target.checked) {
+              const current = String(value.tagName ?? "");
+              patch({
+                tagName: "",
+                tagRoutes: [
+                  { id: newTagRouteId(), tagName: current },
+                  { id: newTagRouteId(), tagName: "" },
+                ],
+              });
+            } else {
+              patch({ tagName: routes[0]?.tagName ?? "", tagRoutes: [] });
+            }
+          }}
+        />
+        <span>Um caminho para cada tag</span>
+      </label>
+
+      {!multi ? (
+        <TagSelect
+          id="tc-tag"
+          label="Nome da tag"
+          value={String(value.tagName ?? "")}
+          onChange={(tagName) => patch({ tagName })}
+        />
+      ) : (
+        <div className="space-y-2">
+          {routes.map((r, i) => (
+            <div key={r.id} className="flex items-end gap-2">
+              <div className="min-w-0 flex-1">
+                <TagSelect
+                  id={`tc-tag-${r.id}`}
+                  label={`Tag ${i + 1}`}
+                  value={r.tagName}
+                  onChange={(tagName) =>
+                    setRoutes(routes.map((x) => (x.id === r.id ? { ...x, tagName } : x)))
+                  }
+                />
+              </div>
+              {routes.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setRoutes(routes.filter((x) => x.id !== r.id))}
+                  aria-label={`Remover tag ${i + 1}`}
+                  className="mb-1 grid size-8 shrink-0 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-destructive"
+                >
+                  <IconTrash className="size-4" />
+                </button>
+              )}
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => setRoutes([...routes, { id: newTagRouteId(), tagName: "" }])}
+            className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold text-[var(--brand-primary)] hover:bg-muted"
+          >
+            <IconPlus className="size-3.5" /> Adicionar tag
+          </button>
+          <p className="text-xs text-muted-foreground">
+            Cada tag tem a sua saída no card. O fluxo segue pela saída da tag que
+            foi adicionada; tag sem passo ligado não executa nada.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function TagSelect({
   id,
   label,
@@ -476,6 +569,111 @@ function TagSelect({
         ]}
         onValueChange={onChange}
       />
+    </div>
+  );
+}
+
+/**
+ * Gatilho "Campo adicional preenchido": entidade + campo personalizado +
+ * modo. `field` é o slug (`CustomField.name`); trocar a entidade o limpa.
+ */
+function CustomFieldFilledFields({
+  value,
+  patch,
+  set,
+  className,
+}: {
+  value: Record<string, unknown>;
+  patch: (next: Record<string, unknown>) => void;
+  set: (k: string, v: unknown) => void;
+  className: string;
+}) {
+  const entity: "contact" | "deal" = value.entity === "contact" ? "contact" : "deal";
+  const { options, isLoading } = useFieldOptions(entity);
+  const field = String(value.field ?? "");
+  const customOptions = options.filter((o) => o.group === "Campos personalizados");
+  const hasCurrent = !field || customOptions.some((o) => o.value === field);
+  const mode = value.mode === "first_time" ? "first_time" : "on_change";
+
+  return (
+    <div className={className}>
+      <div className="space-y-2">
+        <Label>Entidade</Label>
+        <DropdownGlass
+          triggerClassName="w-full"
+          value={entity}
+          options={[
+            { value: "contact", label: "Contato" },
+            { value: "deal", label: "Negócio" },
+          ]}
+          onValueChange={(v) => patch({ entity: v, field: "" })}
+        />
+      </div>
+      <div className="space-y-2">
+        <Label>Campo</Label>
+        <DropdownGlass
+          triggerClassName="w-full"
+          searchable
+          placeholder={isLoading ? "Carregando campos…" : "Selecione o campo…"}
+          value={field}
+          options={[
+            ...(!hasCurrent ? [{ value: field, label: `${field} (valor personalizado)` }] : []),
+            ...customOptions.map((o) => ({ value: o.value, label: o.label })),
+          ]}
+          onValueChange={(v) => set("field", v)}
+        />
+        {!isLoading && customOptions.length === 0 ? (
+          <p className="text-xs text-muted-foreground">
+            Nenhum campo personalizado cadastrado para esta entidade.
+          </p>
+        ) : null}
+      </div>
+      <div className="space-y-2">
+        <Label>Quando</Label>
+        <DropdownGlass
+          triggerClassName="w-full"
+          value={mode}
+          options={[
+            { value: "first_time", label: "Primeira vez" },
+            { value: "on_change", label: "Sempre que alterar" },
+          ]}
+          onValueChange={(v) => set("mode", v)}
+        />
+      </div>
+    </div>
+  );
+}
+
+/** Gatilho "Produto enviado": vazio = qualquer produto. */
+function ProductSentSelect({
+  id,
+  value,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  onChange: (productId: string) => void;
+}) {
+  const { options: products } = useProductOptions();
+  const hasCurrent = !value || products.some((p) => p.value === value);
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={id}>Produto</Label>
+      <DropdownGlass
+        triggerClassName="w-full"
+        searchable
+        placeholder="Qualquer produto"
+        value={value}
+        options={[
+          { value: "", label: "Qualquer produto" },
+          ...(!hasCurrent ? [{ value, label: `${value} (produto indisponível)` }] : []),
+          ...products.map((p) => ({ value: p.value, label: p.label })),
+        ]}
+        onValueChange={onChange}
+      />
+      <p className="text-xs text-muted-foreground">
+        Dispara quando o consultor envia o produto pela conversa.
+      </p>
     </div>
   );
 }
@@ -539,12 +737,22 @@ export function TriggerConfigFields({ triggerType, value, onChange, stacked }: P
       );
       // (stage_changed não usa pipelineId no config — só estágios.)
     case "tag_added":
+      return <TagAddedFields value={value} patch={patch} />;
+    case "custom_field_filled":
       return (
-        <TagSelect
-          id="tc-tag"
-          label="Nome da tag"
-          value={String(value.tagName ?? "")}
-          onChange={(tagName) => set("tagName", tagName)}
+        <CustomFieldFilledFields
+          value={value}
+          patch={patch}
+          set={set}
+          className={pair}
+        />
+      );
+    case "product_sent":
+      return (
+        <ProductSentSelect
+          id="tc-product"
+          value={String(value.productId ?? "")}
+          onChange={(productId) => set("productId", productId)}
         />
       );
     case "lead_score_reached":
@@ -727,6 +935,56 @@ export function TriggerConfigFields({ triggerType, value, onChange, stacked }: P
     }
     case "activity_scheduled":
       return <ActivityScheduledFields value={value} patch={patch} />;
+    case "activity_created":
+      return (
+        <div className="space-y-3">
+          <div className={pair}>
+            <PipelineSelect
+              id="tc-act-pipe"
+              label="Pipeline (opcional)"
+              value={String(value.pipelineId ?? "")}
+              onChange={(pid, pipelineName) =>
+                patch({
+                  pipelineId: pid,
+                  pipelineName,
+                  stageIds: [],
+                  stageNames: [],
+                })
+              }
+            />
+            <StageMultiSelect
+              id="tc-act-stage"
+              label="Estágio do negócio (opcional)"
+              values={readStageIdsFromConfig(value, "stage")}
+              onChange={(sids, owner, names) =>
+                patch({
+                  stageIds: sids,
+                  stageNames: names,
+                  ...(owner && !value.pipelineId
+                    ? { pipelineId: owner.id, pipelineName: owner.name }
+                    : {}),
+                })
+              }
+              pipelinesFromValue={String(value.pipelineId ?? "")}
+              helper="Só dispara se o negócio estiver num destes estágios."
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Tipo de tarefa</Label>
+            <DropdownGlass
+              triggerClassName="w-full"
+              value={typeof value.activityType === "string" ? value.activityType : ""}
+              options={ACTIVITY_TYPE_OPTIONS}
+              onValueChange={(v) => patch({ activityType: v })}
+            />
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Dispara quando alguém cria uma tarefa vinculada a um negócio. Tarefas
+            criadas por automação não disparam. No Webhook use{" "}
+            {"{{data.activityTitle}}"} e {"{{activityCompany.id}}"} (empresa da tarefa).
+          </p>
+        </div>
+      );
     case "message_received":
     case "message_sent":
       return (

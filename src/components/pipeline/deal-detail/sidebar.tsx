@@ -16,11 +16,13 @@ import { DealCustomFieldsSection } from "@/components/pipeline/deal-custom-field
 import { DealCompaniesSection } from "@/components/pipeline/deal-detail/deal-companies-section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { SendGradeButton } from "./send-grade-button";
+import { useProductMessageReview } from "./product-message-review-dialog";
+import { sendProductsWithButtons } from "./send-product-with-buttons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   insertComposerSequence,
-  type ComposerInsertStep,
 } from "@/lib/composer-insert";
 import { dt } from "@/lib/design-tokens";
 import { AvailabilityBadge } from "@/features/products-v2/availability-badge";
@@ -437,6 +439,8 @@ export function DealProductsSection({
 }) {
   const queryClient = useQueryClient();
   const confirmDialog = useConfirm();
+  const { review: reviewProductMessage, dialog: productMessageReviewDialog } =
+    useProductMessageReview();
   const [showAdd, setShowAdd] = React.useState(false);
   const [search, setSearch] = React.useState("");
   const [editingItem, setEditingItem] = React.useState<string | null>(null);
@@ -764,6 +768,7 @@ export function DealProductsSection({
 
   async function loadConfiguredProductMessage(item: DealProductItem): Promise<{
     text?: string | null;
+    buttons?: unknown[] | null;
     gradeUrl?: string | null;
     gradeFileName?: string | null;
     gradeMime?: string | null;
@@ -776,6 +781,7 @@ export function DealProductsSection({
     if (!res.ok) return null;
     const data = (await res.json()) as {
       text?: string | null;
+      buttons?: unknown[] | null;
       gradeUrl?: string | null;
       gradeFileName?: string | null;
       gradeMime?: string | null;
@@ -800,40 +806,30 @@ export function DealProductsSection({
     if (list.length === 0 || sendingCourseOfferId) return;
     setSendingCourseOfferId(list[0].id);
     try {
-      const steps: ComposerInsertStep[] = [];
-      for (const item of list) {
-        const configured = await loadConfiguredProductMessage(item).catch(() => null);
-        const text = (
-          configured?.text?.trim() || (await messageForProductItem(item))
-        ).trim();
-        if (!text) continue;
-        const imageUrl =
-          typeof item.imageUrl === "string" ? item.imageUrl.trim() : "";
-        const gradeUrl =
-          typeof configured?.gradeUrl === "string" ? configured.gradeUrl.trim() : "";
-        const media: NonNullable<ComposerInsertStep["media"]> = [];
-        if (imageUrl) {
-          media.push({
-            url: imageUrl,
-            name: item.imageName ?? null,
-            mimeType: item.imageMime ?? null,
-            sendBeforeText: true,
-          });
-        }
-        if (gradeUrl) {
-          media.push({
-            url: gradeUrl,
-            name: configured?.gradeFileName ?? null,
-            mimeType: configured?.gradeMime ?? null,
-            sendBeforeText: false,
-          });
-        }
-        steps.push({
-          text,
-          media,
-          productId: item.productId,
-        });
+      const result = await sendProductsWithButtons({
+        dealId,
+        items: list,
+        loadConfigured: loadConfiguredProductMessage,
+        fallbackText: messageForProductItem,
+        review: reviewProductMessage,
+        post: (path, body) =>
+          fetch(apiUrl(path), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          }),
+      });
+      if (result.cancelled) return;
+      if (result.sentCount > 0) {
+        toast.success(
+          result.sentCount === 1
+            ? "Mensagem com botões enviada ao lead."
+            : "Mensagens com botões enviadas ao lead.",
+        );
       }
+      if (result.sessionClosed) toast.error(result.sessionClosed);
+      for (const msg of new Set(result.errors)) toast.error(msg);
+      const steps = result.steps;
       if (steps.length === 0) return;
       insertComposerSequence(steps);
       toast.success(
@@ -860,6 +856,7 @@ export function DealProductsSection({
           : "overflow-hidden rounded-2xl border border-border bg-white shadow-sm"
       }
     >
+      {productMessageReviewDialog}
       {/* ── Cabeçalho ──
           hideTitle: só badge + Adicionar (SectionHeader já mostra "Produtos"). */}
       <div
@@ -1209,6 +1206,7 @@ export function DealProductsSection({
                     <span className="text-sm font-semibold tabular-nums text-foreground">
                       {formatCurrency(item.total)}
                     </span>
+                    {item.productKind === "COURSE" && <SendGradeButton item={item} />}
                     <div className="flex items-center gap-0.5">
                       {item.productKind === "COURSE" && (
                         <Button

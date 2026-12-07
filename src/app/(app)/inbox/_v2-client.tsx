@@ -93,6 +93,7 @@ import {
   SESSION_CLOSED_TOAST,
 } from "@/features/inbox-v2/extras/channel-switch-confirm";
 import type { ConversationListRow } from "@/features/inbox-v2/api";
+import type { ProductSendMark } from "@/features/inbox-v2/extras/composer/types";
 import { inboxQueueTabFor, pickVisibleInboxTab, rowBelongsToAnyInboxTab } from "@/features/inbox-v2/inbox-queue-tab";
 import { toInboxListCards } from "@/features/inbox-v2/inbox-list-order";
 import {
@@ -475,11 +476,13 @@ export default function InboxV2ClientPage({
   }
 
   // O `InboxComposer` limpa o rascunho quando isto resolve.
-  async function handleSend(value: string) {
+  async function handleSend(value: string, productMark?: ProductSendMark) {
     if (!conversationApiId) return;
     try {
       const data = await sendMessage.mutateAsync({
         content: value,
+        // Marca do produto: só quando o rascunho veio do clique no produto.
+        ...(productMark ?? {}),
         ...(replyTo ? { replyToId: replyTo.id } : {}),
         // Só envia override quando o canal escolhido difere do canal
         // atual da conversa — caminho rápido no backend (sem round-trip

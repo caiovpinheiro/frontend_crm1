@@ -54,6 +54,7 @@ import {
   type InternalTemplateContext,
 } from "@/lib/internal-template-variables";
 import type { OperatorVariableMeta } from "@/lib/meta-whatsapp/operator-template-variables";
+import type { TemplateButtonInfo } from "@/components/automations/template-variables";
 import { fetchAgentAutomations } from "@/features/automations-v2/api";
 import { applyOutboundPreviewToInboxCaches } from "@/features/inbox-v2/hooks/apply-outbound-inbox-card";
 
@@ -113,6 +114,11 @@ export type SlashItem = SlashItemHighlight &
       flowAction: string | null;
       flowId: string | null;
       operatorVariables: OperatorVariableMeta[] | null;
+      /**
+       * Botões na ordem do template. Sem eles o painel de envio não pede o
+       * final do link de um botão URL dinâmico e a Meta recusa (131008).
+       */
+      buttons?: TemplateButtonInfo[] | null;
     }
   | {
       kind: "wa-flow";
@@ -232,6 +238,7 @@ type MetaRow = {
   flowAction?: string | null;
   flowId?: string | null;
   operatorVariables?: OperatorVariableMeta[] | null;
+  buttons?: TemplateButtonInfo[] | null;
 };
 
 async function fetchInternalTemplates(): Promise<InternalRow[]> {
@@ -680,6 +687,7 @@ export function useSlashMenu({
           flowAction: m.flowAction ?? null,
           flowId: m.flowId ?? null,
           operatorVariables: Array.isArray(m.operatorVariables) ? m.operatorVariables : null,
+          buttons: Array.isArray(m.buttons) ? m.buttons : null,
           favorite: p.favorite,
           useCount: p.useCount,
         });

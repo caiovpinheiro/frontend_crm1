@@ -9,7 +9,7 @@ import {
 } from "@/features/inbox-v2/api";
 import { applyOutboundPreviewToInboxCaches, messagesKey } from "@/features/inbox-v2/hooks";
 import { WHATSAPP_IMAGE_CAPTION_MAX } from "./attachment-helpers";
-import type { ComposerProps, PendingFile, PendingMedia } from "./types";
+import type { ComposerProps, PendingFile, PendingMedia, ProductSendMark } from "./types";
 
 /**
  * Envio do que está encostado no composer (mídia de modelo, arquivos e
@@ -28,6 +28,7 @@ export function useOutboundFlush({
   pendingFilesRef,
   setPendingFiles,
   setSequenceSending,
+  restoreProductMark,
 }: {
   conversationId: ComposerProps["conversationId"];
   selectedChannelId: ComposerProps["selectedChannelId"];
@@ -40,12 +41,14 @@ export function useOutboundFlush({
   pendingFilesRef: RefObject<PendingFile[]>;
   setPendingFiles: Dispatch<SetStateAction<PendingFile[]>>;
   setSequenceSending: Dispatch<SetStateAction<boolean>>;
+  /** O texto marcado falhou (rascunho mantido): devolve a marca ao rascunho. */
+  restoreProductMark?: (mark: ProductSendMark) => void;
 }) {
   // Envia os anexos encostados (mídia de modelo/mensagem rápida) logo após o
   // texto do Enter — via o helper compartilhado (SEQUENCIAL, com toast em
   // falha intermediária). Lê de `pendingMediaListRef` (não do state direto)
   // pra evitar stale closure entre o render que agendou e o flush em si.
-  async function flushPendingMedia(beforeText: boolean) {
+  async function flushPendingMedia(beforeText: boolean, mark?: ProductSendMark) {
     const all = pendingMediaListRef.current;
     const list = all.filter((m) => Boolean(m.sendBeforeText) === beforeText);
     if (list.length === 0 || !conversationId) return;
@@ -57,6 +60,7 @@ export function useOutboundFlush({
       content: "",
       attachments: list,
       channelId: selectedChannelId,
+      ...(mark ? { lastAttachmentMark: mark } : {}),
     });
   }
 
@@ -91,7 +95,7 @@ export function useOutboundFlush({
     }
   }
 
-  async function flushPendingFiles(caption?: string) {
+  async function flushPendingFiles(caption?: string, mark?: ProductSendMark) {
     const files = pendingFilesRef.current;
     if (files.length === 0 || !conversationId) return;
     setPendingFiles([]);
@@ -102,7 +106,7 @@ export function useOutboundFlush({
         await sendAttachment(conversationId, f.file, {
           fileName: f.name,
           channelId: selectedChannelId,
-          ...(index === 0 && caption ? { caption } : {}),
+          ...(index === 0 && caption ? { caption, ...(mark ?? {}) } : {}),
         });
       } catch {
         failed += 1;
@@ -121,9 +125,15 @@ export function useOutboundFlush({
 
   // Limite de caption de imagem na WhatsApp Cloud API.
 
-  async function flushOutbound(text: string | null) {
+  /**
+   * `productMark`: marca do produto deste rascunho. Vai numa única mensagem:
+   * a imagem com legenda, senão o texto, senão (sem texto) a última mídia
+   * encostada. As demais saem sem marca.
+   */
+  async function flushOutbound(text: string | null, productMark?: ProductSendMark) {
     const all = pendingMediaListRef.current;
     const before = all.filter((m) => Boolean(m.sendBeforeText));
+    const hasAfterMedia = all.some((m) => !m.sendBeforeText && Boolean(m.url?.trim()));
     const captionText = text?.trim() ?? "";
     const canCaption =
       Boolean(conversationId) &&
@@ -147,6 +157,7 @@ export function useOutboundFlush({
           caption: captionText,
           channelId: selectedChannelId,
           waitUntilSent: true,
+          ...(productMark ?? {}),
         });
         for (const m of rest) {
           await sendAttachmentReuse(conversationId, {
@@ -181,7 +192,7 @@ export function useOutboundFlush({
         draftRef.current = "";
         setSequenceSending(true);
         try {
-          await flushPendingFiles(captionText);
+          await flushPendingFiles(captionText, productMark);
           applyOutboundPreviewToInboxCaches(qc, conversationId, {
             content: captionText,
           });
@@ -199,14 +210,18 @@ export function useOutboundFlush({
           "Texto longo demais para legenda do WhatsApp; enviando arquivo e texto separados.",
         );
       }
-      await flushPendingMedia(true);
+      await flushPendingMedia(true, !text && !hasAfterMedia ? productMark : undefined);
       if (text) {
         try {
-          await Promise.resolve(onSend(text));
+          await Promise.resolve(productMark ? onSend(text, productMark) : onSend(text));
         } catch {
           /* texto falhou; ainda tenta anexos se o caller não bloqueou */
+          if (productMark) restoreProductMark?.(productMark);
         }
       }
+      await flushPendingMedia(false, !text ? productMark : undefined);
+      await flushPendingFiles();
+      return;
     }
     await flushPendingMedia(false);
     await flushPendingFiles();

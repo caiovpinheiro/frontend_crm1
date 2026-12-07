@@ -35,6 +35,7 @@ import {
   type ActionStepType,
 } from "./automation-workflow"
 import { layoutFlow, NODE_WIDTH, type LayoutDirection } from "./layout"
+import { readTagRoutes, tagRouteHandle, triggerOutputs } from "./automation-tag-routes"
 
 export const TRIGGER_NODE_ID = "trigger"
 export const STOP_SENTINEL = "__none__"
@@ -150,7 +151,10 @@ export function automationToFlowGraph(source: AutomationFlowSource): AutomationF
       topic: "inicio",
       title: triggerTypeLabel(source.triggerType),
       preview: summarizeTrigger(source.triggerType, triggerCfg),
-      outputs: [{ key: "next", label: "Iniciar fluxo", kind: "navigation", target: entryId }],
+      // "Tag adicionada" com vários caminhos: uma saída por tag (`tag:<id>`).
+      outputs: triggerOutputs(source.triggerType, triggerCfg, [
+        { key: "next", label: "Iniciar fluxo", kind: "navigation", target: entryId },
+      ]),
       stats: { sucessos: 0, alertas: 0, erros: 0 },
       config: triggerCfg as NodeConfig,
     },
@@ -317,6 +321,21 @@ export function flowGraphToAutomation(
     typeof triggerNode?.data.triggerType === "string" && triggerNode.data.triggerType
       ? triggerNode.data.triggerType
       : source.triggerType
+
+  // Caminhos por tag: o destino de cada tag vem da aresta da sua saída.
+  const tagRoutes = triggerType === "tag_added" ? readTagRoutes(triggerConfig) : []
+  if (tagRoutes.length > 0) {
+    triggerConfig = {
+      ...triggerConfig,
+      tagRoutes: tagRoutes.map((r) => {
+        const edge = edges.find(
+          (e) => e.source === TRIGGER_NODE_ID && e.sourceHandle === tagRouteHandle(r.id),
+        )
+        const { nextStepId: _old, ...rest } = r
+        return edge && byId.has(edge.target) ? { ...rest, nextStepId: edge.target } : rest
+      }),
+    }
+  }
 
   // `__entryDisconnected` é a forma legada de dizer "o gatilho não aponta para
   // o primeiro step". Mantemos a mesma semântica nos dois sentidos.

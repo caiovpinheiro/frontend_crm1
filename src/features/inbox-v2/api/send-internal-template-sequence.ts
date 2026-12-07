@@ -101,13 +101,17 @@ export async function sendInternalTemplateSequence({
   content,
   attachments,
   channelId,
+  lastAttachmentMark,
 }: {
   conversationId: string;
   content?: string | null;
   attachments: InternalTemplateSequenceAttachment[];
   /** Override de canal de saída (org com >1 WhatsApp conectado). */
   channelId?: string | null;
+  /** Marca do produto — vai só no último arquivo da sequência. */
+  lastAttachmentMark?: { productId: string; dealId?: string | null };
 }): Promise<void> {
+  const lastWithUrl = [...attachments].reverse().find((a) => a.url?.trim());
   const trimmedContent = (content ?? "").trim();
   if (trimmedContent) {
     try {
@@ -143,6 +147,7 @@ export async function sendInternalTemplateSequence({
         mimeType: att.mimeType ?? undefined,
         channelId,
         waitUntilSent: true,
+        ...(lastAttachmentMark && att === lastWithUrl ? lastAttachmentMark : {}),
       });
     } catch (err) {
       if (isVideoTooLarge(err)) {

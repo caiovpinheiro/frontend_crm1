@@ -92,6 +92,8 @@ const PATH_LABEL: Record<string, string> = {
   "handoff.humanRequestKeywords": "Palavras que pedem atendente",
   "handoff.humanRequestWithSubject": "Pedido de pessoa com assunto",
   "handoff.whileQueued": "Cliente escreve na fila",
+  "handoff.departmentDistribution": "Distribuição no departamento",
+  "handoff.transferScope": "O que a transferência leva",
   "handoff.queuedMessage": "Aviso de fila",
   "fallback.confusion.action": "Cliente não entendeu",
   "closure.summary": "Resumo do atendimento",
@@ -246,6 +248,8 @@ const VALUE_LABEL: Record<string, Record<string, string>> = {
   "sentiment.threshold": { any: "Qualquer sinal de insatisfação", dissatisfied: "Cliente insatisfeito", angry: "Cliente bravo" },
   "sentiment.action": { handoff: "Passar para a equipe", notify_and_continue: "Continuar atendendo", log_only: "Só registrar no rastro" },
   "limits.nonsenseAction": { warn_and_silence: "Avisar e parar de responder", handoff: "Passar para a equipe" },
+  "handoff.departmentDistribution": { org: "Da organização", department: "Do departamento", tag_only: "Só marcar o departamento" },
+  "handoff.transferScope": { follow_department: "Seguir o departamento", conversation_only: "Só a conversa" },
   "closure.summary.verbosity": { minimal: "Mínimo", standard: "Padrão", detailed: "Detalhado" },
 };
 
