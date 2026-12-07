@@ -67,5 +67,6 @@ export const CustomFieldType = {
   URL: "URL",
   EMAIL: "EMAIL",
   PHONE: "PHONE",
+  DOCUMENT: "DOCUMENT",
 } as const;
 export type CustomFieldType = (typeof CustomFieldType)[keyof typeof CustomFieldType];
