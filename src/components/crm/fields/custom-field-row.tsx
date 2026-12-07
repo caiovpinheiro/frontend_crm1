@@ -32,28 +32,71 @@ function storedFileUrl(value: string): boolean {
   return v.includes("/api/storage/") || v.startsWith("/uploads/");
 }
 
-export function resolveStoredFieldFile(value: string | null | undefined): {
+export type StoredFieldFile = {
   href: string;
   kind: "image" | "file";
   name: string;
-} | null {
-  const text = value?.trim() ?? "";
+};
+
+function safeDecode(raw: string): string {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
+function singleStoredFile(text: string, name?: string | null, mimeType?: string | null): StoredFieldFile | null {
   if (!text || !storedFileUrl(text)) return null;
   const href = resolveChatMediaUrl(text);
   if (!href) return null;
   const path = (text.split("?")[0] ?? text).trim();
-  const kind = /\.(jpe?g|png|gif|webp)$/i.test(path) ? "image" : "file";
+  const isImage = (mimeType ?? "").toLowerCase().startsWith("image/") || /\.(jpe?g|png|gif|webp)$/i.test(path);
   const rawName = text.split("/").pop()?.split("?")[0] ?? "Arquivo";
-  let name = rawName || "Arquivo";
-  try {
-    name = decodeURIComponent(rawName) || "Arquivo";
-  } catch {
-    name = rawName || "Arquivo";
-  }
-  return { href, kind, name };
+  return {
+    href,
+    kind: isImage ? "image" : "file",
+    name: name?.trim() || safeDecode(rawName) || "Arquivo",
+  };
 }
 
-/** Valor gravado no campo. URL de arquivo do storage vira a imagem ou o link do anexo. */
+/**
+ * Arquivos gravados no campo. Aceita a URL de um arquivo do storage ou o JSON
+ * do tipo Documento (`[{ url, name, mimeType }]`, ex.: anexo de WhatsApp Flow).
+ */
+export function resolveStoredFieldFiles(value: string | null | undefined): StoredFieldFile[] {
+  const text = value?.trim() ?? "";
+  if (!text) return [];
+  if (text.startsWith("[") || text.startsWith("{")) {
+    try {
+      const parsed = JSON.parse(text) as unknown;
+      const list = Array.isArray(parsed) ? parsed : [parsed];
+      const out: StoredFieldFile[] = [];
+      for (const item of list) {
+        if (!item || typeof item !== "object") continue;
+        const o = item as { url?: unknown; name?: unknown; mimeType?: unknown };
+        if (typeof o.url !== "string") continue;
+        const f = singleStoredFile(
+          o.url.trim(),
+          typeof o.name === "string" ? o.name : null,
+          typeof o.mimeType === "string" ? o.mimeType : null,
+        );
+        if (f) out.push(f);
+      }
+      return out;
+    } catch {
+      return [];
+    }
+  }
+  const one = singleStoredFile(text);
+  return one ? [one] : [];
+}
+
+export function resolveStoredFieldFile(value: string | null | undefined): StoredFieldFile | null {
+  return resolveStoredFieldFiles(value)[0] ?? null;
+}
+
+/** Valor gravado no campo. Arquivo(s) do storage viram a imagem ou o link do anexo. */
 export function CustomFieldValueView({
   value,
   align = "left",
@@ -65,25 +108,37 @@ export function CustomFieldValueView({
   if (!text) {
     return <span className="font-normal text-[var(--color-ink-muted)]">—</span>;
   }
-  const alignClass = align === "right" ? "ml-auto text-right" : "";
-  const file = resolveStoredFieldFile(text);
-  if (file?.kind === "image") {
+  const files = resolveStoredFieldFiles(text);
+  if (files.length > 0) {
     return (
-      <a href={file.href} target="_blank" rel="noreferrer" className={`inline-flex min-w-0 ${alignClass}`} aria-label="Abrir imagem">
-        <img src={file.href} alt="" className="h-10 w-10 rounded-[var(--radius-sm)] object-cover" />
-      </a>
-    );
-  }
-  if (file) {
-    return (
-      <a
-        href={file.href}
-        target="_blank"
-        rel="noreferrer"
-        className={`block min-w-0 truncate text-sm font-medium text-[var(--text-primary)] underline ${alignClass}`}
-      >
-        {file.name}
-      </a>
+      <div className={`flex min-w-0 flex-wrap items-center gap-1.5 ${align === "right" ? "ml-auto justify-end" : ""}`}>
+        {files.map((file, i) =>
+          file.kind === "image" ? (
+            <a
+              key={`${file.href}-${i}`}
+              href={file.href}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex shrink-0"
+              aria-label={`Abrir imagem ${file.name}`}
+              title={file.name}
+            >
+              <img src={file.href} alt="" className="h-10 w-10 rounded-[var(--radius-sm)] object-cover" />
+            </a>
+          ) : (
+            <a
+              key={`${file.href}-${i}`}
+              href={file.href}
+              target="_blank"
+              rel="noreferrer"
+              title={file.name}
+              className="block min-w-0 max-w-full truncate text-sm font-medium text-[var(--text-primary)] underline"
+            >
+              {file.name}
+            </a>
+          ),
+        )}
+      </div>
     );
   }
   return (
@@ -118,7 +173,11 @@ export function CustomFieldRow({
       <Label className="w-[40%] shrink-0 text-xs font-medium text-[var(--text-muted)]">
         {f.label}
       </Label>
-      {editing ? (
+      {editing && f.type === "DOCUMENT" ? (
+        <div className="min-w-0 flex-1">
+          <CustomFieldValueView value={f.value} />
+        </div>
+      ) : editing ? (
         <div className="min-w-0 flex-1">
           {f.type === "SELECT" && f.options.length > 0 ? (
             <SelectNative

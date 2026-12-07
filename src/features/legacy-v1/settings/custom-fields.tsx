@@ -12,6 +12,7 @@ import {
   IconLink,
   IconList,
   IconMail,
+  IconPaperclip,
   IconPhone,
   IconPlus,
   IconSearch,
@@ -68,6 +69,7 @@ const TYPES = [
   { value: "URL",          label: "URL" },
   { value: "EMAIL",        label: "E-mail" },
   { value: "PHONE",        label: "Telefone" },
+  { value: "DOCUMENT",     label: "Documento" },
 ] as const;
 
 const TYPE_ICONS: Record<string, React.ReactNode> = {
@@ -80,6 +82,7 @@ const TYPE_ICONS: Record<string, React.ReactNode> = {
   URL:          <IconLink size={13} strokeWidth={2.2} />,
   EMAIL:        <IconMail size={13} strokeWidth={2.2} />,
   PHONE:        <IconPhone size={13} strokeWidth={2.2} />,
+  DOCUMENT:     <IconPaperclip size={13} strokeWidth={2.2} />,
 };
 
 type EntityTab = "deal" | "contact";
