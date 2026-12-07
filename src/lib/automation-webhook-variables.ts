@@ -242,6 +242,14 @@ export const WEBHOOK_VARIABLE_OPTIONS: WebhookVariableOption[] = [
     token: "{{conversation.assignedToId}}",
     label: "ID do responsável da conversa",
   },
+  {
+    group: "Conversa",
+    key: "conversation.lastInboundMessage",
+    token: "{{conversation.lastInboundMessage}}",
+    label: "Última mensagem recebida do cliente",
+    hint: "Texto da última mensagem que o cliente enviou (ex.: \"Oi tudo bem?\")",
+    defaultKeyPath: "last_message",
+  },
 
   // ─── Automação ───────────────────────────────────────────
   {
