@@ -100,6 +100,10 @@ const TOOL_LABEL: Record<string, string> = {
   "oauth.revoke": "Conexão revogada",
   get_conversation_events: "Linha do tempo da conversa",
   get_queue_status: "Situação das filas",
+  list_activity_log: "Log de eventos",
+  get_activity_stats: "Estatísticas do log",
+  list_calls: "Chamadas",
+  get_system_usage: "Uso do sistema",
 };
 
 const STATUS_BADGE: Record<string, { label: string; variant: "success" | "destructive" | "warning" | "muted" }> = {
