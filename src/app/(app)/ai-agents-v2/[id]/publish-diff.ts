@@ -96,6 +96,7 @@ const PATH_LABEL: Record<string, string> = {
   "entry.onDealNotFound": "Quando não achar o negócio",
   "entry.automationVariablesMapping": "Variáveis da automação",
   "entry.maxAttempts": "Tentativas de identificação",
+  "entry.firstAttendanceOwnership": "Primeiro atendimento",
 
   "handoff.defaultDestination": "Destino padrão",
   "handoff.message": "Mensagem ao transferir",
@@ -254,6 +255,7 @@ const VALUE_LABEL: Record<string, Record<string, string>> = {
   dealSelection: { latest: "Usar o mais recente", ask: "Perguntar ao cliente qual" },
   typingPerCharMs: { "10": "Rápido", "25": "Normal", "50": "Calmo", "90": "Lento" },
   "entry.onDealNotFound": { ask_identification: "Pedir os dados", create_deal: "Criar um negócio e seguir", handoff: "Passar para a equipe" },
+  "entry.firstAttendanceOwnership": { take_unowned: "Como hoje (padrão)", conversation_only: "Só atender" },
   "entry.confirmationMode": { combined: "Na mesma mensagem das boas-vindas", separate_turn: "Na mensagem seguinte" },
   "sentiment.threshold": { any: "Qualquer sinal de insatisfação", dissatisfied: "Cliente insatisfeito", angry: "Cliente bravo" },
   "sentiment.action": { handoff: "Passar para a equipe", notify_and_continue: "Continuar atendendo", log_only: "Só registrar no rastro" },
