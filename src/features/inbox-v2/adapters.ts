@@ -995,9 +995,13 @@ export function toContactAside(
   function cleanFlowOption(s: string): string {
     return s.replace(/^\d+_/, "").replace(/_+/g, " ").trim();
   }
+  /** Arquivo, link, e-mail e telefone não passam pela limpeza: o "_" faz parte do valor. */
+  const RAW_VALUE_TYPES = new Set(["DOCUMENT", "URL", "EMAIL", "PHONE"]);
   /** Limpa valor de opção individual ou lista "n_Texto, n_Texto" do Meta Flow. */
-  function cleanFlowValue(v: string): string {
+  function cleanFlowValue(v: string, type?: string | null): string {
     if (!v) return v;
+    if (RAW_VALUE_TYPES.has(String(type ?? "").toUpperCase())) return v;
+    if (v.includes("/api/storage/") || v.includes("://") || v.includes("@")) return v;
     if (v.includes(", ") && v.split(", ").every((p) => /^\d+_/.test(p.trim()))) {
       return v.split(", ").map((p) => cleanFlowOption(p.trim())).join(", ");
     }
@@ -1019,7 +1023,7 @@ export function toContactAside(
     .map((f) => ({
       fieldId: f.fieldId,
       label: f.label || f.name,
-      value: cleanFlowValue((f.value ?? "") as string),
+      value: cleanFlowValue((f.value ?? "") as string, f.type),
       type: f.type,
       options: f.options ?? [],
       entityType: f._entityType,
