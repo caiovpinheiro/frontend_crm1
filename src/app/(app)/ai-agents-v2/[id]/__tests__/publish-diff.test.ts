@@ -141,3 +141,29 @@ describe("buildPublishDiff — dono por destino", () => {
     expect(line.added).toEqual(["passar para a equipe (Departamento: Suporte · dono: só atender)"]);
   });
 });
+
+describe("buildPublishDiff — previsão de espera", () => {
+  it("modo, ação e tabulação aparecem com os rótulos da tela", () => {
+    const before = { handoff: { defaultDestination: { type: "department", id: "d1" } } };
+    const after = {
+      handoff: {
+        defaultDestination: { type: "department", id: "d1" },
+        waitEstimate: { mode: "above_threshold", thresholdMinutes: 15, laterAction: "close", laterTabulationId: "t1", waitLabel: "Aguardo" },
+      },
+    };
+    const out = buildPublishDiff(before, after, { ...catalogs, tabulations: [{ id: "t1", name: "Sem retorno" }] });
+    const transf = out.find((s) => s.section === "Quando chama a equipe")!;
+    expect(transf.lines).toContainEqual({ label: "Previsão de espera", from: "(não definido)", to: "Só acima do limite" });
+    expect(transf.lines).toContainEqual({ label: "Previsão: avisar acima de (min)", from: "(não definido)", to: "15" });
+    expect(transf.lines).toContainEqual({ label: "Previsão: ao escolher chamar depois", from: "(não definido)", to: "Encerrar o atendimento" });
+    expect(transf.lines).toContainEqual({ label: "Previsão: tabulação ao encerrar", from: "(não definido)", to: "Sem retorno" });
+    expect(transf.lines).toContainEqual({ label: "Previsão: botão de aguardar", from: "(não definido)", to: "“Aguardo”" });
+  });
+
+  it("desligar (mode off) mostra a mudança de valor; sem mudança, nada", () => {
+    const wait = (mode: string) => ({ handoff: { defaultDestination: { type: "department", id: "d1" }, waitEstimate: { mode } } });
+    const out = buildPublishDiff(wait("always"), wait("off"), catalogs);
+    expect(out.find((s) => s.section === "Quando chama a equipe")!.lines).toContainEqual({ label: "Previsão de espera", from: "Sempre", to: "Desligada" });
+    expect(buildPublishDiff(wait("off"), wait("off"), catalogs)).toEqual([]);
+  });
+});

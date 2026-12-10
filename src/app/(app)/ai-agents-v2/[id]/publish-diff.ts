@@ -17,6 +17,7 @@ export type NameCatalogs = {
   contactCustomFields?: Array<{ id: string; name: string }>;
   dealCustomFields?: Array<{ id: string; name: string }>;
   models?: Array<{ id: string; name: string }>;
+  tabulations?: Array<{ id: string; name: string }>;
   pipelines?: Array<{ id: string; name: string; stages: Array<{ id: string; name: string }> }>;
 };
 
@@ -106,6 +107,22 @@ const PATH_LABEL: Record<string, string> = {
   "handoff.departmentDistribution": "Distribuição no departamento",
   "handoff.transferScope": "O que a transferência leva",
   "handoff.queuedMessage": "Aviso de fila",
+  "handoff.waitEstimate": "Previsão de espera",
+  "handoff.waitEstimate.mode": "Previsão de espera",
+  "handoff.waitEstimate.thresholdMinutes": "Previsão: avisar acima de (min)",
+  "handoff.waitEstimate.windowMinutes": "Previsão: janela do ritmo recente (min)",
+  "handoff.waitEstimate.minSamples": "Previsão: mínimo de atendimentos para medir o ritmo",
+  "handoff.waitEstimate.minutesPerService": "Previsão: minutos por atendimento",
+  "handoff.waitEstimate.concurrentPerAgent": "Previsão: atendimentos simultâneos por atendente",
+  "handoff.waitEstimate.minMinutes": "Previsão: mínimo (min)",
+  "handoff.waitEstimate.maxMinutes": "Previsão: máximo (min)",
+  "handoff.waitEstimate.busyMessage": "Previsão: mensagem com o tempo",
+  "handoff.waitEstimate.unknownMessage": "Previsão: mensagem sem estimativa",
+  "handoff.waitEstimate.closedMessage": "Previsão: mensagem fora do horário",
+  "handoff.waitEstimate.waitLabel": "Previsão: botão de aguardar",
+  "handoff.waitEstimate.laterLabel": "Previsão: botão de chamar depois",
+  "handoff.waitEstimate.laterAction": "Previsão: ao escolher chamar depois",
+  "handoff.waitEstimate.laterTabulationId": "Previsão: tabulação ao encerrar",
   "fallback.confusion.action": "Cliente não entendeu",
   "closure.summary": "Resumo do atendimento",
   "closure.summary.enabled": "Resumir o atendimento",
@@ -262,6 +279,8 @@ const VALUE_LABEL: Record<string, Record<string, string>> = {
   "limits.nonsenseAction": { warn_and_silence: "Avisar e parar de responder", handoff: "Passar para a equipe" },
   "handoff.departmentDistribution": { org: "Da organização", department: "Do departamento", tag_only: "Só marcar o departamento" },
   "handoff.transferScope": { follow_department: "Seguir o departamento", conversation_only: "Só a conversa" },
+  "handoff.waitEstimate.mode": { off: "Desligada", above_threshold: "Só acima do limite", always: "Sempre" },
+  "handoff.waitEstimate.laterAction": { keep_queue: "Manter na fila", close: "Encerrar o atendimento", callback_task: "Criar tarefa de retorno" },
   "closure.summary.verbosity": { minimal: "Mínimo", standard: "Padrão", detailed: "Detalhado" },
 };
 
@@ -346,6 +365,7 @@ function idCatalog(path: string, c: NameCatalogs): Array<{ id: string; name: str
   if (last === "allowedKnowledgeDocIds") return c.knowledgeDocs ?? [];
   if (last === "allowedMessageModelIds") return c.messageTemplates ?? [];
   if (last === "allowedFlowIds") return c.messageFlows ?? [];
+  if (last === "laterTabulationId") return c.tabulations ?? [];
   if (path === "channelIds") return c.channels ?? [];
   if (path === "model") return c.models ?? [];
   if (path === "contextFields.contact") return c.contactCustomFields ?? [];

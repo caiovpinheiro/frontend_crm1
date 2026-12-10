@@ -11,6 +11,7 @@ import {
   IconList,
   IconRocket,
   IconAlertCircle,
+  IconClock,
   IconCheck,
   IconUpload,
   IconX,
@@ -103,6 +104,7 @@ import {
   type DestinationValue,
 } from "./destination-ownership";
 import { FirstAttendanceField } from "./first-attendance";
+import { WaitEstimateCard, type WaitEstimateValue } from "./wait-estimate-card";
 import { CalendarStep } from "./calendar-step";
 import { NoticesStep } from "./notices-step";
 import { AutoSendStep } from "./auto-send-step";
@@ -227,6 +229,24 @@ type TestResult = {
   materialText?: string;
   /** Texto que seria falado: a resposta iria por áudio e `reply` é a linha escrita que acompanha. */
   voiceText?: string;
+  /** Previsão de espera calculada na transferência (só com a opção ligada). */
+  waitEstimate?: WaitEstimateFacts;
+};
+
+type WaitEstimateFacts = {
+  mode?: string;
+  state?: "busy" | "unknown" | "closed";
+  outcome?: string;
+  ahead?: number;
+  agents?: number;
+  concurrent?: number;
+  samples?: number;
+  windowMinutes?: number;
+  method?: "A" | "B";
+  raw?: number;
+  limited?: number;
+  range?: string;
+  origin?: "cache" | "db";
 };
 
 /** Rótulo amigável para a ferramenta chamada (sem jargão de código). */
@@ -6526,6 +6546,14 @@ function StepTeam({
         </Field>
       </SectionCard>
 
+      <WaitEstimateCard
+        value={handoff.waitEstimate as WaitEstimateValue | undefined}
+        onChange={(key, v) => onChange(`handoff.waitEstimate.${key}`, v)}
+        destinationType={(handoff.defaultDestination as { type?: string } | undefined)?.type}
+        businessHoursEnabled={!!bh?.enabled}
+        tabulations={catalogs.tabulations ?? []}
+      />
+
       <SectionCard title="Horário de atendimento" description="Expediente da equipe. Fora dele, o agente segue respondendo; ao transferir ou avisar a fila, acrescenta quando a equipe volta. Também vale para a condição &quot;Fora do horário&quot; das regras.">
         <div className="flex items-center gap-3">
           <Switch
@@ -7039,6 +7067,36 @@ function formatCrmValue(v: unknown): string {
   return String(v);
 }
 
+const WAIT_METHOD_LABEL: Record<string, string> = {
+  A: "ritmo medido na janela",
+  B: "tempo fixo por atendimento (pouca amostra)",
+};
+
+/** Bloco "Previsão de espera" da justificativa: fila, disponíveis, ritmo, método e faixa. */
+function WaitEstimateWhy({ facts }: { facts: WaitEstimateFacts }) {
+  const sent = facts.outcome === "offer" || facts.outcome === "closed_message";
+  return (
+    <div>
+      <p className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+        <IconClock className="size-3.5" /> Previsão de espera
+      </p>
+      <ul className="list-inside list-disc rounded-lg bg-background px-3 py-2 text-[13px]">
+        <li>Na fila à frente: {facts.ahead ?? 0} · atendentes disponíveis: {facts.agents ?? 0} · simultâneos por pessoa: {facts.concurrent ?? 1}</li>
+        <li>Ritmo recente: {facts.samples ?? 0} atendimento(s) em {facts.windowMinutes ?? 60} min</li>
+        {facts.state === "busy" ? (
+          <>
+            <li>Método: {WAIT_METHOD_LABEL[facts.method ?? "B"]}</li>
+            <li>Cálculo: {facts.raw} min{facts.limited !== undefined && facts.limited !== facts.raw ? ` (ajustado para ${facts.limited} min)` : ""} → <strong>{facts.range}</strong></li>
+          </>
+        ) : (
+          <li>{facts.state === "closed" ? "Fora do horário de atendimento: sem minutos." : "Ninguém disponível para calcular: sem minutos."}</li>
+        )}
+        <li>{sent ? "Aviso de espera enviado no lugar da mensagem de transferência." : "Sem aviso de espera (mensagem de transferência de sempre)."}{facts.origin === "cache" ? " Números do cache (até 45 s)." : ""}</li>
+      </ul>
+    </div>
+  );
+}
+
 function WhyPanel({ result, onEditTheme, onEditRule }: {
   result: TestResult;
   onEditTheme?: () => void;
@@ -7090,6 +7148,8 @@ function WhyPanel({ result, onEditTheme, onEditRule }: {
           </span>
         )}
       </div>
+
+      {result.waitEstimate && <WaitEstimateWhy facts={result.waitEstimate} />}
 
       {result.globalRules && result.globalRules.length > 0 && (
         <div>
