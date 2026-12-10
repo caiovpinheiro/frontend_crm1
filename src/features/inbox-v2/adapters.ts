@@ -381,7 +381,8 @@ export function toConversationCard(
  *   ↳ Valor 2
  *
  * Cada campo ocupa DUAS linhas: a primeira com o rótulo em negrito,
- * a segunda começando com ↳ (ou ↓ / L) e o valor.
+ * a segunda começando com ↳ (ou ↓ / L) e o valor. Anexo do formulário
+ * vem como `📎 nome`, um por linha, logo abaixo do ↳.
  * Retorna null se o conteúdo não corresponder ao padrão.
  */
 function parseFormResponse(content: string): { title: string; fields: FormField[] } | null {
@@ -412,7 +413,18 @@ function parseFormResponse(content: string): { title: string; fields: FormField[
       if (j < raw.length) {
         const valueMatch = raw[j].match(/^[↳↓L]\s*(.+)/);
         if (valueMatch) {
-          fields.push({ label: labelMatch[1].trim(), value: valueMatch[1].trim() });
+          // Valor de várias linhas (um anexo por linha): segue até a linha
+          // em branco ou o próximo rótulo/valor.
+          const lines = [valueMatch[1].trim()];
+          while (
+            j + 1 < raw.length &&
+            raw[j + 1] &&
+            !/^[↳↓]/.test(raw[j + 1]) &&
+            !/^[*_]+(.+?)[*_]+$/.test(raw[j + 1])
+          ) {
+            lines.push(raw[++j]);
+          }
+          fields.push({ label: labelMatch[1].trim(), value: lines.join("\n") });
           i = j; // avança o cursor para após o valor
           continue;
         }

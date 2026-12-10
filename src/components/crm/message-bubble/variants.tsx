@@ -138,7 +138,7 @@ export function FormBubble({ message, className }: { message: Message; className
                   {/* Último campo: spacer flutuante reserva só a largura do horário
                       (padrão WhatsApp) — sem padding-right fixo que abre um vão. */}
                   <div className="relative">
-                    <p className="flow-root font-body text-[12.5px] leading-snug text-[var(--text-primary)]">
+                    <p className="flow-root whitespace-pre-line font-body text-[12.5px] leading-snug text-[var(--text-primary)]">
                       {f.value}
                       {isLast && (
                         <span
