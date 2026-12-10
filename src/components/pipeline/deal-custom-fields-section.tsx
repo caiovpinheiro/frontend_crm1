@@ -125,7 +125,11 @@ export function DealCustomFieldsSection({
           className={`flex items-center gap-3 px-3.5 py-2.5 ${i < fields.length - 1 ? "border-b border-border/80" : ""}`}
         >
           <Label className="w-[40%] shrink-0 text-xs font-medium text-[var(--text-muted)]">{f.label}</Label>
-          {editing ? (
+          {editing && f.type === "DOCUMENT" ? (
+            <div className="min-w-0 flex-1">
+              <CustomFieldValueView value={f.value} />
+            </div>
+          ) : editing ? (
             <div className="min-w-0 flex-1">
               {f.type === "SELECT" && f.options.length > 0 ? (
                 <SelectNative

@@ -236,6 +236,22 @@ export const WEBHOOK_VARIABLE_OPTIONS: WebhookVariableOption[] = [
     token: "{{conversation.assignedToId}}",
     label: "ID do responsável da conversa",
   },
+  {
+    group: "Conversa",
+    key: "conversation.lastInboundMessage",
+    token: "{{conversation.lastInboundMessage}}",
+    label: "Última mensagem recebida do cliente",
+    hint: "Texto da última mensagem que o cliente enviou (ex.: \"Oi tudo bem?\")",
+    defaultKeyPath: "last_message",
+  },
+  {
+    group: "Conversa",
+    key: "conversation.lastInboundMessageRef",
+    token: "{{conversation.lastInboundMessageRef}}",
+    label: "Ref do site da última mensagem",
+    hint: "Código de rastreio do site que veio na última mensagem do cliente (vazio se não houver). Não aparece no chat.",
+    defaultKeyPath: "ref",
+  },
 
   // ─── Automação ───────────────────────────────────────────
   {
