@@ -10,6 +10,7 @@ import {
   IconLoader2,
   IconPlus,
   IconSchool,
+  IconTicket,
   IconTrash,
   IconUsers,
   IconBrandWhatsapp,
@@ -38,6 +39,12 @@ import { InventoryPanel } from "./inventory-panel";
 import { ProductMessagePreview } from "./product-message-preview";
 import { OffersSection } from "./offers-section";
 import { StakeholdersSection } from "./stakeholders-section";
+import {
+  CouponsSection,
+  couponRowsFromDetail,
+  couponsPayload,
+  type CouponRow,
+} from "./coupons-section";
 import {
   COURSE_LEVEL_LABEL,
   COURSE_MODE_LABEL,
@@ -177,6 +184,8 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
   const [weightGrams, setWeightGrams] = React.useState("");
   // Serviço
   const [plans, setPlans] = React.useState<ProductPlan[]>([]);
+  // Cupons (salvos junto com o produto no Salvar)
+  const [coupons, setCoupons] = React.useState<CouponRow[]>([]);
   // Curso
   const [courseLevel, setCourseLevel] = React.useState<CourseLevel | "">("");
   const [courseGrau, setCourseGrau] = React.useState("");
@@ -321,6 +330,7 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
       setImageName(null);
       setWeightGrams("");
       setPlans([]);
+      setCoupons([]);
       setCourseLevel("");
       setCourseGrau("");
       setCourseSemester("");
@@ -351,6 +361,7 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
     setImageName(detail.imageName ?? null);
     setWeightGrams(detail.shipping?.weightGrams != null ? String(detail.shipping.weightGrams) : "");
     setPlans(detail.plans ?? []);
+    setCoupons(couponRowsFromDetail(detail.coupons));
     setCourseLevel(detail.courseConfig?.level ?? "");
     setCourseGrau(detail.courseConfig?.grau ?? "");
     setCourseSemester(
@@ -428,6 +439,8 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
       imageUrl: imageUrl || null,
       imageMime: imageUrl ? imageMime : null,
       imageName: imageUrl ? imageName : null,
+      // Só envia quando a lista do servidor já foi carregada: lista vazia apaga.
+      ...(!isEdit || detail?.coupons ? { coupons: couponsPayload(coupons) } : {}),
     };
     if (kind === "PHYSICAL") {
       body.shipping = { weightGrams: weightGrams ? Number(weightGrams) : null };
@@ -575,6 +588,15 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
     const cat = catalogs.find((c) => c.id === catalogId);
     return (cat?.capabilities ?? []).filter((c) => c.enabled);
   }, [catalogs, catalogId]);
+
+  const couponsCard = (
+    <div className={sectionClass}>
+      <p className={sectionTitleClass}>
+        <IconTicket size={14} /> Cupons
+      </p>
+      <CouponsSection value={coupons} onChange={setCoupons} />
+    </div>
+  );
 
   return (
     <FormDialog
@@ -1526,9 +1548,12 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
                 </p>
                 <StakeholdersSection productId={productId} />
               </div>
+              {couponsCard}
               {canInventoryView && <InventoryPanel productId={productId} />}
             </>
           )}
+          {/* Criação: cupons vão no PUT logo depois do POST. */}
+          {!isEdit && couponsCard}
 
           {detail?.jobOpenings && detail.jobOpenings.length > 0 && (
             <div className={sectionClass}>
