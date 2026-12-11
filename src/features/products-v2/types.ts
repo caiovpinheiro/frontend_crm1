@@ -117,6 +117,17 @@ export type CourseClass = {
   poolId?: string | null;
 };
 
+export type ProductCouponMode = "UNLIMITED" | "LIMITED";
+
+export type ProductCoupon = {
+  id: string;
+  code: string;
+  mode: ProductCouponMode;
+  /** Saldo restante (LIMITED); null = sem limite. */
+  quantity: number | null;
+  discountPct: number | null;
+};
+
 export type ProductDetail = {
   id: string;
   name: string;
@@ -156,6 +167,7 @@ export type ProductDetail = {
     classes: CourseClass[];
   } | null;
   stakeholders: Stakeholder[];
+  coupons?: ProductCoupon[];
   jobOpenings: { id: string; title: string; status: string; poolId: string }[];
   metaLinks?: {
     id: string;
