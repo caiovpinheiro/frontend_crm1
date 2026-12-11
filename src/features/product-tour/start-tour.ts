@@ -184,7 +184,7 @@ function ensureTourFallback(step: PageTourStep): void {
     const body = document.createElement("p");
     body.className = "text-sm leading-relaxed text-muted-foreground";
     body.textContent =
-      "A mensalidade deste curso é de R$ 249. Posso enviar o plano de pagamento.";
+      "A assinatura deste plano é de R$ 249 por mês. Posso enviar as condições de pagamento.";
     ghost.append(title, body);
     anchor.insertAdjacentElement("afterend", ghost);
     return;
