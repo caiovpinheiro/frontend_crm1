@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { MotionConfig, motion } from "framer-motion";
 import {
   IconApi as ApiIcon,
   IconArrowRight as ArrowRight,
@@ -72,6 +72,14 @@ export function LandingSections() {
 
 /* ───────────────────────────── primitivas ───────────────────────────── */
 
+/**
+ * Entrada suave das seções. Sempre o MESMO elemento no servidor e no
+ * cliente: ramificar pela preferência de movimento do sistema gerava HTML
+ * diferente na hidratação (servidor com `opacity:0`, cliente sem estilo) e o
+ * React não corrige atributo divergente — a seção ficava invisível para quem
+ * usa "animações reduzidas". Com `reducedMotion="user"` o framer pula o
+ * deslocamento e só ajusta a opacidade.
+ */
 function Reveal({
   children,
   className,
@@ -81,18 +89,18 @@ function Reveal({
   className?: string;
   delay?: number;
 }) {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
   return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.45, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
-    >
-      {children}
-    </motion.div>
+    <MotionConfig reducedMotion="user">
+      <motion.div
+        className={className}
+        initial={{ opacity: 0, y: 18 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 0.45, delay, ease: [0.25, 0.46, 0.45, 0.94] }}
+      >
+        {children}
+      </motion.div>
+    </MotionConfig>
   );
 }
 
