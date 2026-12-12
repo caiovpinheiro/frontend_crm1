@@ -77,6 +77,11 @@ export interface HeroGeometricProps
   baseColor?: string;
   /** Conteúdo sobreposto ao efeito (ex.: formulário). */
   children?: React.ReactNode;
+  /**
+   * Fixa o efeito na viewport: gradiente, shapes e vinheta ficam atrás do
+   * conteúdo durante a rolagem (páginas longas, ex.: landing). Padrão: false.
+   */
+  fixedBackground?: boolean;
 }
 
 /** Converte hex (#rrggbb) em "r, g, b" para usar em rgba(). */
@@ -110,6 +115,7 @@ export function HeroGeometric({
   baseColor = "#141d33",
   className,
   children,
+  fixedBackground = false,
   ...props
 }: HeroGeometricProps) {
   const rgb1 = hexToRgb(color1);
@@ -128,18 +134,13 @@ export function HeroGeometric({
     }),
   };
 
-  return (
-    <div
-      className={cn(
-        "relative min-h-dvh w-full overflow-hidden",
-        className,
-      )}
-      style={{
-        backgroundColor: baseColor,
-        backgroundImage: `radial-gradient(125% 125% at 50% 8%, ${baseColor} 30%, rgba(${rgb1}, 0.45) 78%, rgba(${rgb2}, 0.55) 100%)`,
-      }}
-      {...props}
-    >
+  const backgroundStyle: React.CSSProperties = {
+    backgroundColor: baseColor,
+    backgroundImage: `radial-gradient(125% 125% at 50% 8%, ${baseColor} 30%, rgba(${rgb1}, 0.45) 78%, rgba(${rgb2}, 0.55) 100%)`,
+  };
+
+  const effect = (
+    <>
       {/* Brilho de fundo */}
       <div
         className="pointer-events-none absolute inset-0 blur-3xl"
@@ -197,6 +198,37 @@ export function HeroGeometric({
         />
       </div>
 
+      {/* Vinheta suave (usa a cor base) + conteúdo sobreposto */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background: `linear-gradient(to top, ${baseColor}cc, transparent 35%, transparent 70%, ${baseColor}99)`,
+        }}
+      />
+    </>
+  );
+
+  return (
+    <div
+      className={cn(
+        "relative min-h-dvh w-full overflow-hidden",
+        className,
+      )}
+      style={fixedBackground ? { backgroundColor: baseColor } : backgroundStyle}
+      {...props}
+    >
+      {fixedBackground ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 overflow-hidden"
+          style={backgroundStyle}
+        >
+          {effect}
+        </div>
+      ) : (
+        effect
+      )}
+
       {/* Título opcional */}
       {(title1 || title2 || description) && (
         <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center px-4 pt-24 text-center md:pt-32">
@@ -242,13 +274,6 @@ export function HeroGeometric({
         </div>
       )}
 
-      {/* Vinheta suave (usa a cor base) + conteúdo sobreposto */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: `linear-gradient(to top, ${baseColor}cc, transparent 35%, transparent 70%, ${baseColor}99)`,
-        }}
-      />
       {children ? <div className="relative z-10">{children}</div> : null}
     </div>
   );

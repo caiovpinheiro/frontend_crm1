@@ -18,6 +18,8 @@ import {
 } from "@/lib/tenant-url";
 import { cn } from "@/lib/utils";
 
+import { LandingSections, SIGNUP_ANCHOR_ID } from "./landing-sections";
+
 /**
  * Landing publica. Hero + features + form de signup na mesma tela.
  * Ao submeter, chama POST /api/signup (cria Org + User ADMIN em
@@ -26,7 +28,7 @@ import { cn } from "@/lib/utils";
  */
 export function LandingClient() {
   return (
-    <HeroGeometric color1="#3B82F6" color2="#F0F9FF" speed={1}>
+    <HeroGeometric color1="#3B82F6" color2="#F0F9FF" speed={1} fixedBackground>
     <main className="min-h-dvh text-white">
       <Header />
       <section className="relative mx-auto max-w-6xl px-6 py-12 md:py-20">
@@ -93,6 +95,8 @@ export function LandingClient() {
           <SignupCard />
         </div>
       </section>
+
+      <LandingSections />
 
       <footer className="border-t border-[var(--glass-border-subtle)] py-8">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-2 px-6 text-center text-sm text-white md:flex-row md:justify-between md:text-left">
@@ -283,7 +287,8 @@ function SignupCard() {
 
   return (
     <motion.div
-      className="relative"
+      id={SIGNUP_ANCHOR_ID}
+      className="relative scroll-mt-6"
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: 0.08, ease: [0.25, 0.46, 0.45, 0.94] }}
