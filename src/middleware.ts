@@ -163,6 +163,10 @@ const PUBLIC_PATHS = new Set([
   "/reset-password",
   "/verify-email",
   "/politica-de-privacidade",
+  // SEO / crawlers: conteúdo varia por host (só o apex é indexável).
+  "/robots.txt",
+  "/sitemap.xml",
+  "/llms.txt",
   // Rotas de dev (`/test-bulk-bar`, `/dev/*`) NÃO entram aqui: ver
   // `@/lib/dev-only-routes` — públicas fora de produção, 404 em produção (SEC-25).
   // Cockpit: HTML estático; dados via Bearer token ou sessão CRM.
