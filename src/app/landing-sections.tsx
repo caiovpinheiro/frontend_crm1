@@ -109,7 +109,7 @@ function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={cn("relative mx-auto max-w-6xl scroll-mt-8 px-6 py-16 md:py-24", className)}
+      className={cn("relative mx-auto max-w-7xl scroll-mt-8 px-6 py-16 lg:px-8 2xl:max-w-[88rem] md:py-24", className)}
     >
       {children}
     </section>
@@ -1127,7 +1127,7 @@ function FaqSection() {
 
 function FinalCta() {
   return (
-    <section aria-labelledby="cta-final-title" className="relative mx-auto max-w-6xl px-6 pb-20 pt-8 md:pb-28">
+    <section aria-labelledby="cta-final-title" className="relative mx-auto max-w-7xl px-6 pb-20 pt-8 lg:px-8 2xl:max-w-[88rem] md:pb-28">
       <Reveal>
         <div
           className="relative overflow-hidden rounded-2xl border border-white/10 px-6 py-12 text-center md:px-12 md:py-16"
