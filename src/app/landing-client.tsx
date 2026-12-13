@@ -6,6 +6,11 @@ import * as React from "react";
 import { motion } from "framer-motion";
 import { IconArrowRight as ArrowRight, IconCircleCheck as CheckCircle2, IconLayoutKanban as KanbanSquare, IconLoader2 as Loader2, IconMessageCircle as MessageCircle, IconSparkles as Sparkles, IconUsers as Users } from "@tabler/icons-react";
 
+import {
+  TURNSTILE_SITE_KEY,
+  TurnstileWidget,
+  type TurnstileHandle,
+} from "@/components/auth/turnstile-widget";
 import { AUTH_CARD_CLASS } from "@/components/ui/auth-surface";
 import { Button } from "@/components/ui/button";
 import { HeroGeometric } from "@/components/ui/hero-geometric";
@@ -215,6 +220,24 @@ function SignupCard() {
   const [confirm, setConfirm] = React.useState("");
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = React.useState<string | null>(null);
+  const captchaRef = React.useRef<TurnstileHandle>(null);
+  // Etapa 2.1: o super-admin pode fechar o cadastro público. `null` = ainda
+  // não sabemos (ou a consulta falhou): o formulário segue e o POST decide.
+  const [signupsOpen, setSignupsOpen] = React.useState<boolean | null>(null);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    fetch(apiUrl("/api/signup"), { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { open?: unknown } | null) => {
+        if (!cancelled && d && typeof d.open === "boolean") setSignupsOpen(d.open);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // Auto-gera slug do nome da empresa enquanto user nao editar slug.
   React.useEffect(() => {
@@ -245,6 +268,10 @@ function SignupCard() {
       setError("As senhas não coincidem.");
       return;
     }
+    if (TURNSTILE_SITE_KEY && !captchaToken) {
+      setError("Conclua a verificação anti-robô.");
+      return;
+    }
 
     setLoading(true);
     try {
@@ -257,6 +284,7 @@ function SignupCard() {
           adminName: adminName.trim(),
           adminEmail: adminEmail.trim().toLowerCase(),
           password,
+          ...(captchaToken ? { captchaToken } : {}),
         }),
       });
       const data = (await res.json().catch(() => ({}))) as {
@@ -266,6 +294,9 @@ function SignupCard() {
         organizationSlug?: string;
       };
       if (!res.ok) {
+        if (res.status === 403) setSignupsOpen(false);
+        // Token do captcha é de uso único: qualquer falha pede um novo.
+        captchaRef.current?.reset();
         throw new Error(data?.message ?? "Erro ao criar conta.");
       }
 
@@ -410,7 +441,16 @@ function SignupCard() {
           </div>
         </div>
 
-        <Button type="submit" disabled={loading} className="mt-2">
+        <TurnstileWidget ref={captchaRef} onToken={setCaptchaToken} className="mt-1" />
+
+        {signupsOpen === false ? (
+          <p className="rounded-md border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+            Novos cadastros estão temporariamente fechados. Fale com o suporte da Bwipo para criar
+            sua conta.
+          </p>
+        ) : null}
+
+        <Button type="submit" disabled={loading || signupsOpen === false} className="mt-2">
           {loading ? (
             <Loader2 className="mr-2 size-4 animate-spin" />
           ) : (
