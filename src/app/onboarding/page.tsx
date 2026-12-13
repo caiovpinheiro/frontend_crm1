@@ -20,12 +20,17 @@ export default async function OnboardingPage() {
     id: string;
     organizationId?: string | null;
     isSuperAdmin?: boolean;
+    role?: string;
   };
 
   if (!u.organizationId) {
     if (u.isSuperAdmin) redirect("/admin/organizations");
     redirect("/");
   }
+
+  // As rotas /api/onboarding/* exigem ADMIN (Etapa 1, B2): quem não é
+  // admin veria só erros 403 no wizard, então volta para o CRM.
+  if (u.role !== "ADMIN" && !u.isSuperAdmin) redirect("/");
 
   return <OnboardingWizard initialOrganization={null} />;
 }
