@@ -1,0 +1,58 @@
+/**
+ * Catraca dos tokens da nova interface (D4): sem a classe `ui-d4` no <html>
+ * o arquivo não pode mudar nada. Todo seletor exige `.ui-d4`, só há
+ * variáveis CSS e as fontes da produção (next/font) não são tocadas.
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+import { UI_D4_CLASS } from "@/lib/ui-variant";
+
+const css = readFileSync(join(__dirname, "d4-tokens.css"), "utf8").replace(
+  /\/\*[\s\S]*?\*\//g,
+  "",
+);
+
+/** Seletores dos blocos de declaração (ignora o cabeçalho de @media). */
+function selectors(): string[] {
+  const out: string[] = [];
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const sel = m[1].replace(/^[\s\S]*@media[^{]*$/, "").trim();
+    if (sel) out.push(...sel.split(",").map((s) => s.trim()));
+  }
+  return out;
+}
+
+function declarations(): string[] {
+  const out: string[] = [];
+  for (const m of css.matchAll(/\{([^{}]*)\}/g)) {
+    for (const d of m[1].split(";")) if (d.trim()) out.push(d.trim());
+  }
+  return out;
+}
+
+describe("d4-tokens.css", () => {
+  it("todo seletor depende da classe ui-d4 no <html>", () => {
+    const sels = selectors();
+    expect(sels.length).toBeGreaterThan(0);
+    const fora = sels.filter((s) => !s.startsWith(`:root.${UI_D4_CLASS}`));
+    expect(fora).toEqual([]);
+  });
+
+  it("só declara variáveis CSS", () => {
+    const naoVariavel = declarations().filter((d) => !d.startsWith("--"));
+    expect(naoVariavel).toEqual([]);
+  });
+
+  it("não troca as fontes da produção", () => {
+    expect(css).not.toMatch(/--font-(sans|mono)\s*:/);
+  });
+
+  it("o escuro tem mais peso que o claro", () => {
+    expect(selectors()).toEqual(
+      expect.arrayContaining([`:root.${UI_D4_CLASS}.dark`, `:root.${UI_D4_CLASS}.v2-dark`]),
+    );
+  });
+});
