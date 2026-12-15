@@ -124,6 +124,9 @@ jobs:
           NEXT_PUBLIC_APP_URL: ${{ steps.cfg.outputs.APP_URL }}
           NEXT_PUBLIC_TENANT_PROTOCOL: https
           NEXT_PUBLIC_MOBILE_RELEASE_MANIFEST_URL: ${{ steps.cfg.outputs.MOBILE_RELEASE_URL }}
+          # Chave da nova interface (migração D4): só a imagem do DEV mostra a
+          # opção em Perfil. A imagem de produção sai sem ela (string vazia).
+          NEXT_PUBLIC_UI_D4_TOGGLE: ${{ matrix.variant == 'dev' && '1' || '' }}
           BUILD_ID: ${{ github.sha }}
           GITHUB_SHA: ${{ github.sha }}
         run: |

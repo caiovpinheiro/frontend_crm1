@@ -14,5 +14,7 @@ export interface SidebarPreferencesResponse {
   availableKeys?: string[];
   appearance?: {
     theme: "light" | "dark" | null;
+    /** Chave de interface (migração D4). Ausente em backend antigo. */
+    ui?: "classic" | "d4" | null;
   };
 }

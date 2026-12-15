@@ -20,6 +20,7 @@ import { UpdateAvailableBanner } from "@/components/layout/update-banner";
 import { SoftphoneWidget } from "@/features/softphone/components";
 import { WhatsappIncomingCallWidget } from "@/components/inbox/whatsapp-incoming-call-widget";
 import { ChatThemeApplier } from "@/components/providers/chat-theme-applier";
+import { UiVariantApplier } from "@/components/providers/ui-variant-applier";
 import { MobileBottomNav } from "@/components/crm/mobile-bottom-nav";
 import { NavRailV2 } from "@/components/crm/nav-rail-v2";
 import { MobileStartRoute } from "@/components/layout/mobile-start-route";
@@ -54,6 +55,7 @@ export default function AppLayout({
       <MessageToastProvider>
       <SendToChatProvider>
       <ChatThemeApplier />
+      <UiVariantApplier />
       <SystemPresenceHeartbeat />
       <InboxConversationsPrefetch />
       {/* Bip + toast de mensagem recebida em qualquer tela do CRM. */}

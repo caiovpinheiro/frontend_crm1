@@ -2,6 +2,7 @@
 
 import OldProfilePage from "@/features/legacy-v1/settings/profile";
 import { ProfileSidebarCard } from "@/features/sidebar/profile-sidebar-card";
+import { UiVariantCard } from "@/features/settings/ui-variant-card";
 import { SettingsV2Shell } from "../_v2-shell";
 
 /**
@@ -16,6 +17,7 @@ export default function ProfileV2ClientPage() {
     >
       <OldProfilePage />
       <ProfileSidebarCard />
+      <UiVariantCard />
     </SettingsV2Shell>
   );
 }
