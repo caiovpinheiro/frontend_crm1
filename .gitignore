@@ -109,3 +109,7 @@ src/features/ui-proto/
 scripts/_*.mjs
 scripts/perf-*.json
 scripts/flow-load-audit.json
+
+# Playwright (e2e)
+/test-results/
+/playwright-report/

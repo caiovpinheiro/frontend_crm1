@@ -105,3 +105,10 @@ As URLs de produção da variante prod estão fixas em
   com retry; falha se o EasyPanel não receber.
 - `verify-sha-on-main.sh`: valida o SHA da promoção.
 - `verify-dev-run.sh`: exige run verde do build-and-deploy para o SHA.
+
+## Testes de ponta a ponta (`e2e.yml`)
+
+Playwright nos fluxos críticos, nas interfaces atual e nova (D4), com o app em
+modo preview (dados fictícios, sem backend e sem secret). Roda em push e PR
+para o `main`, à parte: **não trava o deploy do DEV**. Detalhes em
+`e2e/README.md`.

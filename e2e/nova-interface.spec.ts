@@ -1,0 +1,55 @@
+import { expect, expectUi, test } from "./fixtures";
+
+/**
+ * A chave "Nova interface" (Perfil) liga e desliga a classe `ui-d4` na hora,
+ * sem recarregar, e a escolha vale ao navegar para outra tela.
+ */
+test("a chave em Perfil troca a interface sem recarregar", async ({ page, ui, pageErrors }) => {
+  await page.goto("/settings/profile");
+  await expect(page.getByRole("heading", { name: "Nova interface" })).toBeVisible();
+  await expectUi(page, ui);
+
+  const chave = page.getByRole("switch", { name: "Usar a nova interface" });
+  await expect(chave).toHaveAttribute("aria-checked", ui === "d4" ? "true" : "false");
+
+  // Marca o documento: se a página recarregar, a marca some.
+  await page.evaluate(() => ((window as unknown as { __semReload: boolean }).__semReload = true));
+
+  const outra = ui === "d4" ? "classic" : "d4";
+  await chave.click();
+  await expectUi(page, outra);
+  await expect(chave).toHaveAttribute("aria-checked", outra === "d4" ? "true" : "false");
+  expect(await page.evaluate(() => (window as unknown as { __semReload?: boolean }).__semReload)).toBe(true);
+
+  // A escolha vale nas outras telas.
+  await page
+    .getByRole("navigation", { name: "Navegação principal" })
+    .getByRole("link", { name: "Pipeline", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/pipeline/);
+  await expectUi(page, outra);
+
+  // E volta.
+  await page.goto("/settings/profile");
+  await page.getByRole("switch", { name: "Usar a nova interface" }).click();
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+test("vitrine das peças da D4", async ({ page, ui, pageErrors }) => {
+  await page.goto("/nova-interface/pecas");
+  await expect(page.getByRole("heading", { name: "Nova interface · peças" })).toBeVisible();
+  if (ui === "classic") {
+    await expect(page.getByRole("button", { name: "Ligar a nova interface" })).toBeVisible();
+  } else {
+    await expect(page.getByRole("button", { name: "Ligar a nova interface" })).toHaveCount(0);
+  }
+  await expect(page.getByText("Parado há 12 d").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mais ações de Implantação CRM" }).first()).toBeVisible();
+  // Com a D4, as peças têm o visual dela (raio do selo vem do token).
+  const selo = page.locator(".d4-badge").first();
+  const raio = await selo.evaluate((el) => getComputedStyle(el).borderRadius);
+  if (ui === "d4") expect(raio).not.toBe("0px");
+  else expect(raio).toBe("0px");
+  expect(pageErrors).toEqual([]);
+});

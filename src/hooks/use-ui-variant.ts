@@ -50,7 +50,7 @@ async function saveUi(ui: UiVariant): Promise<Appearance | null> {
 export function useUiVariant() {
   const qc = useQueryClient();
   const toggleEnabled = isUiD4ToggleEnabled();
-  const { data } = useSidebarPreferences(toggleEnabled);
+  const { data, isSuccess } = useSidebarPreferences(toggleEnabled);
   const serverUi = data?.appearance?.ui ?? null;
   const ui = effectiveUiVariant(serverUi, toggleEnabled);
 
@@ -73,6 +73,11 @@ export function useUiVariant() {
     available: toggleEnabled,
     setUi: (next: UiVariant) => mutation.mutateAsync(next),
     saving: mutation.isPending,
+    /**
+     * Preferência já lida. Antes disso `ui` vale "classic" mesmo com a D4
+     * ativa (o anti-FOUC já pôs a classe), então a troca fica desabilitada.
+     */
+    ready: isSuccess,
   };
 }
 

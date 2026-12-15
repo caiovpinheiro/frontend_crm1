@@ -81,7 +81,7 @@ function Labeled({ label, children }: { label: string; children: React.ReactNode
 const demo = (what: string) => () => toast.info(`${what}: o menu é da tela que usar a peça`);
 
 export default function ShowcaseClient() {
-  const { ui, setUi, saving } = useUiVariant();
+  const { ui, setUi, saving, ready } = useUiVariant();
   const now = React.useMemo(() => new Date(), []);
   const year = now.getFullYear();
 
@@ -96,7 +96,7 @@ export default function ShowcaseClient() {
         />
 
         <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-auto pr-2 pt-3.5">
-          {ui !== "d4" ? (
+          {ready && ui !== "d4" ? (
             <div
               role="status"
               className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4 text-sm text-foreground"

@@ -10,7 +10,7 @@ import { useUiVariant } from "@/hooks/use-ui-variant";
  * build com `NEXT_PUBLIC_UI_D4_TOGGLE=1` (hoje, só o DEV).
  */
 export function UiVariantCard() {
-  const { ui, available, setUi, saving } = useUiVariant();
+  const { ui, available, setUi, saving, ready } = useUiVariant();
   if (!available) return null;
 
   const on = ui === "d4";
@@ -38,7 +38,7 @@ export function UiVariantCard() {
         <SwitchGlass
           checked={on}
           onChange={handleChange}
-          disabled={saving}
+          disabled={saving || !ready}
           aria-label="Usar a nova interface"
         />
       </div>

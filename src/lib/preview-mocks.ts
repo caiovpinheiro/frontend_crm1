@@ -1509,6 +1509,31 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
       };
     },
   },
+  // Preferências do usuário: no preview a chave "Nova interface" fica só no
+  // navegador (`crm-ui`, ver `src/lib/ui-variant.ts`); sem isto o fallback
+  // responde sem `appearance` e a interface volta para a atual.
+  {
+    test: (u, method) => method === "GET" && u.pathname === "/api/profile/preferences",
+    handler: () => {
+      let ui: "d4" | null = null;
+      try {
+        ui = window.localStorage.getItem("crm-ui") === "d4" ? "d4" : null;
+      } catch {
+        /* localStorage indisponível */
+      }
+      return { appearance: { theme: null, ui } };
+    },
+  },
+  // Contatos: `/api/tags?counts=1` e `/api/custom-fields` devolvem LISTA (não
+  // `{ items }`); sem isto o fallback quebra a tela no preview e nos testes e2e.
+  {
+    test: (u, method) => method === "GET" && u.pathname === "/api/tags" && u.searchParams.get("counts") === "1",
+    handler: () => TAGS.map((t, i) => ({ ...t, dealCount: 3 - (i % 3), contactCount: 6 - i })),
+  },
+  {
+    test: (u, method) => method === "GET" && u.pathname === "/api/custom-fields",
+    handler: () => [],
+  },
   {
     test: (u) => u.pathname === "/api/deal-tags" || u.pathname === "/api/tags",
     handler: () => ({ items: TAGS, total: TAGS.length }),
