@@ -1,0 +1,54 @@
+---
+description: Nova interface (D4) — chave por usuário, tokens e peças canônicas K01–K15
+globs:
+  - src/components/crm/d4/**
+  - src/styles/d4-*.css
+  - src/app/(app)/ds-showcase/d4/**
+alwaysApply: false
+---
+
+# Nova interface (D4)
+
+A D4 convive com a interface atual (glass) enquanto as telas são portadas. Fonte de verdade do visual: o protótipo `bwipo-d4-prototipo` (`site/proto/d4.html`, `d4-b.css`, e a página `d4-canonicos.html` "Peças sem padrão"). `crm-ui-canonical.mdc` continua valendo para a interface atual.
+
+## Chave
+
+- Por usuário: `appearance.ui = "classic" | "d4"` (backend `PATCH /api/profile/preferences/appearance`). Front: `useUiVariant()` / `UiVariantApplier`; classe `ui-d4` no `<html>` (`src/lib/ui-variant.ts`).
+- Só existe no build com `NEXT_PUBLIC_UI_D4_TOGGLE=1` (variante `dev` do `build-and-deploy.yml`). A imagem de produção sai sem.
+- Sem a classe, nada da D4 pode mudar a tela. Catracas: `src/styles/d4-tokens.test.ts` e `d4-pieces.test.ts`.
+
+## Tokens
+
+- `src/styles/d4-tokens.css` é **gerado**: `python scripts/gen-d4-tokens.py <protótipo>/site src/styles/d4-tokens.css <sha>`. Não editar à mão; corrigir no protótipo.
+- Fontes ficam com o `next/font` da produção (`--font-sans` não entra).
+
+## Peças canônicas (`src/components/crm/d4`)
+
+Use as peças; não refaça avatar, selo, etapa ou prévia dentro da tela.
+
+| Regra | Peça |
+| --- | --- |
+| K01 canal no canto do avatar, sem anel | `D4Avatar channel` |
+| K02 44 px conversa/cabeçalho · 36 px card/linha · 24 px pessoa secundária | `D4Avatar size="md" \| "sm" \| "xs"` |
+| K03 centavos só quando não são zero (campo em edição continua com centavos) | `formatBrlD4` |
+| K04 "02/12", ano só fora do ano atual; mensagem: hora, ontem, dia da semana, data | `formatCalendarDateD4`, `formatMessageTimeD4` |
+| K05 "#N · 02/12" em card/linha/fila; "#N · funil · Etapa X de Y" no cabeçalho | `formatDealCaptionD4`, `formatDealHeaderCaptionD4` |
+| K06 mesma pílula de etapa; com seta e "Mover de etapa" onde dá para mover | `D4StagePill onMove` |
+| K07 responsável: avatar 24 px + primeiro nome, editável | `D4OwnerPill` |
+| K08 "Parado há N d" (aviso) e "Ação vencida" (erro), com ícone e texto | `D4DealBadges` |
+| K09 contador azul junto da prévia | `D4UnreadCount` |
+| K10 mesma caixa de prévia em card, linha e fila | `D4MessagePreview layout="card" \| "row"` |
+| K11 até 2 tags e "+N"; todas na lateral; "+" em todo lugar | `D4DealTags` (`all` na lateral) |
+| K12 "Ganho · 08/12", "Perdido · Preço" | `D4DealBadges` |
+| K13 "produto · valor" | `D4ProductValue` |
+| K14 empresa em texto junto do contato; avatar quadrado só em Empresas | `D4Avatar shape="square"` |
+| K15 "Mais ações" em todo "⋯", com o alvo no nome acessível; itens na mesma ordem | `D4MoreActionsButton`, `D4_DEAL_MENU_ORDER` |
+
+- Ações: etapa, responsável e tags ficam à vista; ganho, perdido, reabrir, duplicar e excluir só no "⋯ Mais ações" (excluir por último).
+- Palavra única "etapa" ("Mover de etapa"), nunca "fase".
+- Vitrine: `/ds-showcase/d4` (só no DEV).
+
+## CSS
+
+- Classes `d4-*` e atributos `data-d4-*` em `src/styles/d4-pieces.css`, todo seletor começando em `.ui-d4 `. Só tokens; sem hex, exceto as cores de marca dos canais.
+- Uma tela portada não importa peça glass e peça D4 para a mesma coisa.

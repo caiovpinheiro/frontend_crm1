@@ -1,0 +1,46 @@
+/**
+ * Catraca das peças da nova interface (D4): sem a classe `ui-d4` no <html>
+ * nada de d4-pieces.css se aplica, e o arquivo não redefine tokens (eles moram
+ * em d4-tokens.css, gerado do protótipo).
+ */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { describe, expect, it } from "vitest";
+
+import { UI_D4_CLASS } from "@/lib/ui-variant";
+
+const css = readFileSync(join(__dirname, "d4-pieces.css"), "utf8").replace(
+  /\/\*[\s\S]*?\*\//g,
+  "",
+);
+
+/** Seletores dos blocos de declaração (ignora os cabeçalhos de @media). */
+function selectors(): string[] {
+  const out: string[] = [];
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const sel = m[1].replace(/^[\s\S]*@media[^{]*$/, "").trim();
+    if (sel) out.push(...sel.split(",").map((s) => s.trim()));
+  }
+  return out;
+}
+
+describe("d4-pieces.css", () => {
+  it("todo seletor depende da classe ui-d4", () => {
+    const sels = selectors();
+    expect(sels.length).toBeGreaterThan(20);
+    const fora = sels.filter((s) => !s.startsWith(`.${UI_D4_CLASS} `));
+    expect(fora).toEqual([]);
+  });
+
+  it("só estiliza classes e atributos próprios da D4", () => {
+    const alvo = selectors().map((s) => s.slice(UI_D4_CLASS.length + 2));
+    const fora = alvo.filter((s) => !/^(a|button)?\.d4-|^\[data-d4-/.test(s));
+    expect(fora).toEqual([]);
+  });
+
+  it("não redefine tokens fora do prefixo --d4-", () => {
+    const decl = [...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]);
+    expect(decl.filter((d) => !d.startsWith("--d4-"))).toEqual([]);
+  });
+});

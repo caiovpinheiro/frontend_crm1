@@ -1,0 +1,133 @@
+/*
+ * Peças canônicas da nova interface (D4) — K01 a K15 da página "Peças sem
+ * padrão" do protótipo (bwipo-d4-prototipo, site/proto/d4-canonicos.html).
+ * Medidas e cores copiadas de site/proto/d4.html e d4-b.css; os valores vêm
+ * dos tokens de d4-tokens.css.
+ *
+ * Todo seletor começa em `.ui-d4` (catraca em d4-pieces.test.ts): sem a chave
+ * "Nova interface" nada daqui se aplica. As classes `d4-*` só são usadas pelos
+ * componentes de src/components/crm/d4.
+ */
+
+/* ═══ Tons de status (badge, selo) ═══ */
+.ui-d4 [data-d4-tone="info"] { --d4-t: var(--status-info); --d4-t-soft: var(--status-info-soft); --d4-t-fg: var(--status-info-fg); }
+.ui-d4 [data-d4-tone="success"] { --d4-t: var(--status-success); --d4-t-soft: var(--status-success-soft); --d4-t-fg: var(--status-success-fg); }
+.ui-d4 [data-d4-tone="warning"] { --d4-t: var(--status-warning); --d4-t-soft: var(--status-warning-soft); --d4-t-fg: var(--status-warning-fg); }
+.ui-d4 [data-d4-tone="danger"] { --d4-t: var(--status-danger); --d4-t-soft: var(--status-danger-soft); --d4-t-fg: var(--status-danger-fg); }
+.ui-d4 [data-d4-tone="ai"] { --d4-t: var(--status-ai); --d4-t-soft: var(--status-ai-soft); --d4-t-fg: var(--status-ai-fg); }
+
+/* ═══ Selo (K08, K12) ═══ */
+.ui-d4 .d4-badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: var(--radius-pill); background: var(--d4-t-soft, var(--status-neutral-soft)); color: var(--d4-t-fg, var(--status-neutral-fg)); font: 500 0.75rem/1rem var(--font-sans); white-space: nowrap; flex: none; max-width: 100%; }
+.ui-d4 .d4-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+.ui-d4 .d4-badge:has(> svg)::before { display: none; }
+.ui-d4 .d4-badge > svg { width: 14px; height: 14px; flex: none; }
+.ui-d4 .d4-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+
+/* ═══ Avatar e canal (K01, K02) ═══ */
+.ui-d4 .d4-avatar { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; overflow: visible; background: var(--avatar-2); color: var(--avatar-2-foreground); font: 600 0.875rem/1 var(--font-sans); flex: none; user-select: none; }
+.ui-d4 .d4-avatar > img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.ui-d4 .d4-avatar[data-av="0"] { background: var(--status-ai-soft); color: var(--status-ai-fg); }
+.ui-d4 .d4-avatar[data-av="1"] { background: var(--avatar-1); color: var(--avatar-1-foreground); }
+.ui-d4 .d4-avatar[data-av="2"] { background: var(--avatar-2); color: var(--avatar-2-foreground); }
+.ui-d4 .d4-avatar[data-av="3"] { background: var(--avatar-3); color: var(--avatar-3-foreground); }
+.ui-d4 .d4-avatar[data-av="4"] { background: var(--avatar-4); color: var(--avatar-4-foreground); }
+.ui-d4 .d4-avatar[data-av="5"] { background: var(--avatar-5); color: var(--avatar-5-foreground); }
+.ui-d4 .d4-avatar[data-av="6"] { background: var(--avatar-6); color: var(--avatar-6-foreground); }
+.ui-d4 .d4-avatar[data-av="7"] { background: var(--avatar-7); color: var(--avatar-7-foreground); }
+.ui-d4 .d4-avatar[data-av="8"] { background: var(--avatar-8); color: var(--avatar-8-foreground); }
+.ui-d4 .d4-avatar[data-shape="square"] { border-radius: 30%; }
+.ui-d4 .d4-avatar[data-size="xs"] { width: 24px; height: 24px; font: 600 0.75rem/1 var(--font-sans); letter-spacing: -0.03em; }
+.ui-d4 .d4-avatar[data-size="sm"] { width: 36px; height: 36px; font-size: 0.8125rem; }
+.ui-d4 .d4-avatar[data-size="md"] { width: 44px; height: 44px; }
+.ui-d4 .d4-avatar[data-size="lg"] { width: 56px; height: 56px; font-size: 1.125rem; }
+.ui-d4 .d4-avatar > svg { width: 16px; height: 16px; }
+
+.ui-d4 .d4-presence { position: absolute; right: -1px; bottom: -1px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--card); background: var(--status-neutral); }
+.ui-d4 .d4-presence[data-status="online"] { background: var(--status-success); }
+.ui-d4 .d4-presence[data-status="away"] { background: var(--status-warning); }
+.ui-d4 .d4-presence[data-status="offline"] { background: var(--card); outline: 2px solid var(--status-neutral); outline-offset: -4px; }
+
+/* canal: ícone branco sobre a cor da marca, fixa nos dois temas */
+.ui-d4 [data-d4-channel="whatsapp"] { --d4-ch: var(--logo-whatsapp); }
+.ui-d4 [data-d4-channel="instagram"] { --d4-ch: var(--logo-instagram); }
+.ui-d4 [data-d4-channel="email"] { --d4-ch: oklch(0.56 0.13 250); }
+.ui-d4 [data-d4-channel="webchat"] { --d4-ch: oklch(0.561 0.218 264.2); }
+.ui-d4 .d4-channel { display: inline-grid; place-items: center; width: 22px; min-width: 22px; height: 22px; border-radius: 50%; background: var(--d4-ch, var(--status-neutral)); color: var(--logo-fg); flex: none; }
+.ui-d4 .d4-channel > svg { width: 14px; height: 14px; }
+
+.ui-d4 .d4-avc { position: relative; display: inline-flex; flex: none; }
+.ui-d4 .d4-avc > .d4-channel { position: absolute; right: -3px; bottom: -3px; width: 18px; min-width: 18px; height: 18px; outline: 2px solid var(--card); }
+.ui-d4 .d4-avc > .d4-channel > svg { width: 11px; height: 11px; }
+.ui-d4 .d4-avc:has(> .d4-avatar[data-size="sm"]) > .d4-channel { width: 15px; min-width: 15px; height: 15px; right: -2px; bottom: -2px; outline-width: 1.5px; }
+.ui-d4 .d4-avc:has(> .d4-avatar[data-size="sm"]) > .d4-channel > svg { width: 9px; height: 9px; }
+.ui-d4 .d4-avc:has(> .d4-avatar[data-size="lg"]) > .d4-channel { width: 22px; min-width: 22px; height: 22px; right: -2px; bottom: -2px; }
+.ui-d4 .d4-avc:has(> .d4-avatar[data-size="lg"]) > .d4-channel > svg { width: 13px; height: 13px; }
+
+/* ═══ Contador de não lidas (K09) ═══ */
+.ui-d4 .d4-count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--primary); color: var(--primary-foreground); font: 600 0.75rem/1 var(--font-sans); font-variant-numeric: tabular-nums; flex: none; }
+
+/* ═══ Tags (K11) ═══ */
+.ui-d4 [data-d4-tc] { --d4-tc: var(--tag-azul); --d4-tc-fg: var(--tag-fg); }
+.ui-d4 [data-d4-tc="rosa"] { --d4-tc: var(--tag-rosa); }
+.ui-d4 [data-d4-tc="verde"] { --d4-tc: var(--tag-verde); }
+.ui-d4 [data-d4-tc="vermelho"] { --d4-tc: var(--tag-vermelho); }
+.ui-d4 [data-d4-tc="ceu"] { --d4-tc: var(--tag-ceu); }
+.ui-d4 [data-d4-tc="magenta"] { --d4-tc: var(--tag-magenta); }
+.ui-d4 [data-d4-tc="cinza"] { --d4-tc: var(--tag-cinza); }
+.ui-d4 [data-d4-tc="ambar"] { --d4-tc: var(--tag-ambar); --d4-tc-fg: var(--tag-ambar-fg); }
+.ui-d4 .d4-tag { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: var(--radius-tag); background: var(--d4-tc); color: var(--d4-tc-fg); font: 600 0.75rem/1rem var(--font-sans); white-space: nowrap; flex: none; }
+.ui-d4 .d4-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.ui-d4 .d4-meta { font: var(--d-type-meta); color: var(--muted-foreground); }
+
+/* ═══ Botões das peças (pílula de etapa, responsável, ⋯, +) ═══ */
+.ui-d4 .d4-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--control-h-sm); padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); white-space: nowrap; cursor: pointer; min-width: 0; }
+.ui-d4 .d4-btn:hover { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-btn:disabled { cursor: default; }
+.ui-d4 .d4-btn > svg { width: 16px; height: 16px; flex: none; }
+.ui-d4 .d4-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-btn[data-variant="ghost"] { background: transparent; box-shadow: none; }
+.ui-d4 .d4-btn[data-variant="ghost"]:hover { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-btn[data-variant="icon"] { width: var(--control-h-sm); padding: 0; background: transparent; box-shadow: none; }
+.ui-d4 .d4-btn[data-variant="icon"]:hover { background: var(--ctl-bg-hover); }
+
+/* etapa (K06): s1–s4 dos tokens; Ganho = success; Perdido = neutral */
+.ui-d4 .d4-stage { --d4-stage: var(--d-stage-1); }
+.ui-d4 .d4-stage[data-si="2"] { --d4-stage: var(--d-stage-2); }
+.ui-d4 .d4-stage[data-si="3"] { --d4-stage: var(--d-stage-3); }
+.ui-d4 .d4-stage[data-si="4"] { --d4-stage: var(--d-stage-4); }
+.ui-d4 .d4-stage[data-si="won"] { --d4-stage: var(--status-success); }
+.ui-d4 .d4-stage[data-si="lost"] { --d4-stage: var(--status-neutral); }
+.ui-d4 .d4-stage { max-width: 168px; }
+.ui-d4 .d4-sdot { width: 8px; height: 8px; border-radius: var(--radius-pill); background: var(--d4-stage); flex: none; }
+
+/* responsável (K07): avatar de 24 px e primeiro nome */
+.ui-d4 .d4-owner { min-height: 28px; max-width: 100%; padding: 0 8px 0 2px; gap: 6px; }
+
+/* ═══ Prévia da última mensagem (K10) ═══ */
+.ui-d4 .d4-prev { display: flex; align-items: flex-start; gap: 8px; min-width: 0; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 12px; background: var(--d-field, var(--muted)); color: var(--foreground); font: var(--d-type-label); font-weight: 400; text-align: left; text-decoration: none; }
+.ui-d4 a.d4-prev:hover, .ui-d4 button.d4-prev:hover { background: var(--d-field-hover, var(--muted)); cursor: pointer; }
+.ui-d4 .d4-prev:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-prev > .d4-channel { margin-top: 3px; }
+.ui-d4 .d4-prev-t { flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.ui-d4 .d4-prev-m { display: grid; justify-items: end; gap: 4px; flex: none; }
+.ui-d4 .d4-prev[data-empty] { align-items: center; color: var(--muted-foreground); }
+.ui-d4 .d4-prev[data-empty] > .d4-channel { margin-top: 0; }
+.ui-d4 .d4-prev[data-layout="row"] { width: 100%; max-width: 440px; min-height: 0; padding: 6px 10px; align-items: center; }
+.ui-d4 .d4-prev[data-layout="row"] > .d4-channel { margin-top: 0; }
+.ui-d4 .d4-prev[data-layout="row"] .d4-prev-t { -webkit-line-clamp: 1; line-clamp: 1; }
+.ui-d4 .d4-prev[data-layout="row"] .d4-prev-m { display: flex; align-items: center; gap: 6px; }
+
+/* ═══ Produto · valor (K13) e legenda (K05) ═══ */
+.ui-d4 .d4-deal-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.ui-d4 .d4-deal-prod { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--d-type-label); color: var(--muted-foreground); }
+.ui-d4 .d4-deal-value { font: 700 1.125rem/1.5rem var(--d-num-font); letter-spacing: var(--d-tracking-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ui-d4 .d4-caption { font: var(--d-type-meta); color: var(--muted-foreground); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* rótulo só para leitor de tela */
+.ui-d4 .d4-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (pointer: coarse) {
+  .ui-d4 .d4-btn { min-height: 36px; }
+  .ui-d4 .d4-btn[data-variant="icon"] { min-width: 44px; min-height: 44px; }
+}

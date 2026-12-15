@@ -12,6 +12,8 @@ alwaysApply: false
 
 Referência visual: lista Empresas/Contatos (card por linha). Toda tela nova segue o mesmo DNA.
 
+Vale para a interface atual (glass). A nova interface (D4), atrás da chave por usuário, segue `crm-ui-d4.mdc` e as peças de `src/components/crm/d4`.
+
 ## Conteúdo (lista, KPI, empty, `<Card>`)
 
 - Raio: `rounded-xl` (`--radius-xl`, 16px). `--radius-card` é alias disso.
