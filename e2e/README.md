@@ -9,7 +9,7 @@ roda duas vezes, nos projetos `classic` e `d4`.
 | Arquivo | O que confere |
 | --- | --- |
 | `navegacao.spec.ts` | Dashboard, Inbox, Pipeline, Contatos, Empresas, Tarefas, Automações e Perfil abrem, mostram o título e não têm erro de JavaScript. |
-| `fluxos.spec.ts` | Inbox: abrir conversa e escrever (sem enviar). Pipeline: Kanban, abrir negócio, trocar para Lista. Contatos: lista e busca. Empresas: abrir empresa. |
+| `fluxos.spec.ts` | Inbox: abrir conversa e escrever (sem enviar). Pipeline: Kanban (na D4, o card novo e a pílula da etapa abrindo "Mover para", fechado com Esc; na atual, nenhum card D4), abrir negócio, trocar para Lista. Contatos: lista e busca. Empresas: abrir empresa. |
 | `nova-interface.spec.ts` | A chave em Perfil troca a interface na hora, sem recarregar, e vale nas outras telas. Vitrine `/nova-interface/pecas`. |
 
 Todo teste termina exigindo zero erro de JavaScript não tratado na página.

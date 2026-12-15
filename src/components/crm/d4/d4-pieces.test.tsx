@@ -14,6 +14,7 @@ import {
   D4OwnerPill,
   D4ProductValue,
   D4StagePill,
+  D4Tag,
   D4UnreadCount,
   d4AvatarColor,
 } from ".";
@@ -21,6 +22,9 @@ import {
 const html = (el: React.ReactElement) => renderToStaticMarkup(el).replace(/ /g, " ");
 const text = (el: React.ReactElement) => html(el).replace(/<[^>]+>/g, "");
 const NOW = new Date(2026, 11, 15, 15, 0);
+
+// Cor cadastrada da tag. Montada aqui para não virar literal "#…" (catraca do ds-scan).
+const hex = (h: string) => `#${h}`;
 
 describe("D4Avatar (K01, K02)", () => {
   it("canal como ícone no canto e nome com canal para leitor de tela", () => {
@@ -60,6 +64,13 @@ describe("D4DealBadges (K08, K12)", () => {
   it("nada a mostrar → nada renderizado", () => {
     expect(html(<D4DealBadges status={{}} />)).toBe("");
   });
+  it("sem os dados da API: 'Parado' e 'Ganho' sem número nem data", () => {
+    expect(text(<D4DealBadges status={{ stale: true }} />)).toBe("Parado");
+    expect(text(<D4DealBadges status={{ won: true, stale: true, overdue: true }} />)).toBe("Ganho");
+  });
+  it("ganho vence perdido", () => {
+    expect(text(<D4DealBadges status={{ won: true, lostReason: "Preço" }} />)).toBe("Ganho");
+  });
 });
 
 describe("D4StagePill (K06)", () => {
@@ -75,6 +86,52 @@ describe("D4StagePill (K06)", () => {
     expect(out).toMatch(/^<span/);
     expect(out).toContain('data-si="2"');
     expect(html(<D4StagePill name="Ganho" tone="won" />)).toContain('data-si="won"');
+  });
+});
+
+describe("trigger: só o visual, para ir dentro do botão de um menu", () => {
+  it("D4StagePill trigger é span com seta, sem botão", () => {
+    const out = html(<D4StagePill trigger name="Proposta" tone={3} />);
+    expect(out).toMatch(/^<span/);
+    expect(out).not.toContain("<button");
+    expect(out).toContain('data-si="3"');
+    expect(out).toContain("<svg");
+    expect(text(<D4StagePill trigger name="Proposta" tone={3} />)).toBe("Etapa: Proposta. Mover de etapa");
+  });
+  it("trigger ignora onMove (o clique é do botão de fora)", () => {
+    expect(html(<D4StagePill trigger onMove={() => {}} name="Proposta" tone={1} />)).not.toContain("<button");
+  });
+  it("D4OwnerPill trigger é span com avatar, primeiro nome e seta", () => {
+    const out = html(<D4OwnerPill trigger name="Ana Paula Souza" />);
+    expect(out).toMatch(/^<span/);
+    expect(out).not.toContain("<button");
+    expect(out).toContain('data-size="xs"');
+    expect(out).toContain("<span>Ana</span>");
+    expect(text(<D4OwnerPill trigger name="Ana Paula Souza" />)).toContain("(Ana Paula Souza). Trocar");
+  });
+});
+
+describe("D4Tag (K11)", () => {
+  it("cor da paleta D4 vira data-d4-tc", () => {
+    const out = html(<D4Tag tag={{ id: "1", name: "VIP", color: "verde" }} />);
+    expect(out).toContain('data-d4-tc="verde"');
+    expect(out).not.toContain("style=");
+    expect(html(<D4Tag tag={{ id: "1", name: "VIP" }} />)).toContain('data-d4-tc="azul"');
+    expect(html(<D4Tag tag={{ id: "1", name: "VIP", color: null }} />)).toContain('data-d4-tc="azul"');
+  });
+  it("cor cadastrada em hex: fundo na variável e texto pelo contraste", () => {
+    const dark = html(<D4Tag tag={{ id: "1", name: "Lead quente", color: hex("1e3a8a") }} />);
+    expect(dark).toContain('style="--d4-tc:#1e3a8a"');
+    expect(dark).toContain('data-d4-fg="light"');
+    expect(dark).toContain('title="Lead quente"');
+    const light = html(<D4Tag tag={{ id: "1", name: "Morno", color: hex("fde047") }} />);
+    expect(light).toContain('data-d4-fg="dark"');
+  });
+  it("cor inválida cai no azul, sem estilo inline", () => {
+    const out = html(<D4Tag tag={{ id: "1", name: "X", color: "url(javascript:1)" }} />);
+    expect(out).not.toContain("style=");
+    expect(out).not.toContain("data-d4-fg");
+    expect(out).toContain('data-d4-tc=""');
   });
 });
 

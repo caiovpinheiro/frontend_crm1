@@ -54,6 +54,8 @@ export interface Deal {
     sendError?: string | null
     /** Textos das msgs inbound aguardando — tooltip em balões separados. */
     awaitingTexts?: string[]
+    /** Data/hora ISO da mensagem mostrada (card da nova interface, K04). */
+    at?: string
   }
   timeAgo?: string
   tags?: { label: string; type: TagType }[]
@@ -71,6 +73,21 @@ export interface Deal {
   phone?: string | null
   /** Mensagens não lidas do deal — badge no canto (mesmo visual do inbox). */
   unreadCount?: number
+  // ── Usados só pelo card da nova interface (D4); o card atual ignora. ──
+  /** Título do negócio (o `subtitle` cai no produto quando falta). */
+  title?: string
+  /** Valor numérico do negócio (K13). */
+  value?: number
+  /** Produto do negócio (K13). */
+  productName?: string | null
+  /** OPEN | WON | LOST (K08/K12). */
+  status?: string
+  /** Parado além do prazo da etapa (K08). */
+  isRotting?: boolean
+  /** Tem tarefa vencida (K08). */
+  hasOverdueActivity?: boolean
+  /** Criação do negócio, ISO (K05: "#N · 02/12"). */
+  createdAt?: string
 }
 
 interface DealCardProps {
@@ -153,7 +170,7 @@ function truncatePreviewText(text: string, max = PREVIEW_MSG_MAX): string {
  * Preview estilo chat compacto — painel próprio (TooltipGlass `plain`
  * não traz chrome). Balões inbound contidos, scroll discreto.
  */
-function AwaitingMessagesTooltip({ texts }: { texts: string[] }) {
+export function AwaitingMessagesTooltip({ texts }: { texts: string[] }) {
   const unique = texts.map((t) => t.trim()).filter(Boolean)
   if (unique.length === 0) return null
   return (

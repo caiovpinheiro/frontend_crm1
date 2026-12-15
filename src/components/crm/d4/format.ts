@@ -98,18 +98,44 @@ export function firstNameD4(name: string): string {
   return name.trim().split(/\s+/)[0] ?? "";
 }
 
-/** K08 — selo de negócio parado: "Parado há 12 d". */
-export function staleLabelD4(days: number): string {
-  return `Parado há ${days} d`;
+/**
+ * K08 — selo de negócio parado: "Parado há 12 d". Sem a contagem de dias
+ * (o board hoje só manda `isRotting`), fica "Parado".
+ */
+export function staleLabelD4(days?: number | null): string {
+  return days != null && days > 0 ? `Parado há ${days} d` : "Parado";
 }
 
-/** K12 — selo de negócio fechado: "Ganho · 08/12" ou "Perdido · Preço". */
+/**
+ * K12 — selo de negócio fechado: "Ganho · 08/12" ou "Perdido · Preço".
+ * Sem a data do ganho, fica "Ganho".
+ */
 export function closedLabelD4(
-  status: { won: Date | string } | { lostReason: string | null },
+  status: { won: Date | string | null } | { lostReason: string | null },
   now: Date = new Date(),
 ): string {
-  if ("won" in status) return `Ganho · ${formatCalendarDateD4(status.won, now)}`;
+  if ("won" in status) {
+    const date = status.won ? formatCalendarDateD4(status.won, now) : "";
+    return date ? `Ganho · ${date}` : "Ganho";
+  }
   return status.lostReason ? `Perdido · ${status.lostReason}` : "Perdido";
+}
+
+/**
+ * Cor do texto sobre o fundo sólido de uma tag (`#rgb` ou `#rrggbb`):
+ * escuro em cor clara, branco em cor escura (contraste WCAG). Cor inválida → null.
+ */
+export function readableOnD4(hex: string | null | undefined): "dark" | "light" | null {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec((hex ?? "").trim());
+  if (!m) return null;
+  const h = m[1].length === 3 ? m[1].replace(/./g, (c) => c + c) : m[1];
+  const lin = (i: number) => {
+    const c = parseInt(h.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const l = 0.2126 * lin(0) + 0.7152 * lin(2) + 0.0722 * lin(4);
+  // Contraste com branco (1.05/(l+.05)) vs com quase preto (≈ (l+.05)/.05).
+  return 1.05 / (l + 0.05) >= (l + 0.05) / 0.06 ? "light" : "dark";
 }
 
 /** K11 — tags em card, linha e fila: até 2 à vista e "+N" para o resto. */

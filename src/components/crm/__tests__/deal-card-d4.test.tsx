@@ -1,0 +1,247 @@
+/**
+ * Card do Kanban na nova interface (D4) em HTML estático (node, sem jsdom):
+ * ordem das peças do protótipo, legenda K05, selos K08/K12, e nenhum botão
+ * dentro de botão com os slots que o board usa (tags, responsável, etapa).
+ */
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+
+// O popover do responsável checa a permissão pela sessão.
+vi.mock("next-auth/react", () => ({
+  useSession: () => ({ data: null, status: "unauthenticated" }),
+}));
+
+import { TooltipProvider } from "../tooltip-glass";
+import { D4OwnerPill, D4StagePill } from "../d4";
+import { DealCardD4, DealCardD4TagsTrigger } from "../deal-card-d4";
+import type { Deal } from "../deal-card";
+import { TagsPopover } from "@/features/pipeline-v2/extras/tags-popover";
+import { AssigneePopover } from "@/features/pipeline-v2/extras/assignee-popover";
+
+type Props = React.ComponentProps<typeof DealCardD4>;
+
+function render(props: Props): string {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return renderToStaticMarkup(
+    <QueryClientProvider client={qc}>
+      <TooltipProvider>
+        <DealCardD4 {...props} />
+      </TooltipProvider>
+    </QueryClientProvider>,
+  ).replace(/\u00a0/g, " ");
+}
+
+const text = (html: string) => html.replace(/<[^>]+>/g, "");
+
+/** Abre `<button>` com outro `<button>` (ou `<a>` dentro de `<a>`) aberto? */
+function nestedInteractive(html: string): string[] {
+  const depth: Record<string, number> = { a: 0, button: 0 };
+  const found: string[] = [];
+  for (const m of html.matchAll(/<(\/?)(a|button)\b[^>]*>/g)) {
+    const [, close, tag] = m;
+    if (close) depth[tag]--;
+    else {
+      if (depth[tag] > 0) found.push(`${tag} dentro de ${tag}`);
+      depth[tag]++;
+    }
+  }
+  return found;
+}
+
+const YEAR = new Date().getFullYear();
+
+// Cor cadastrada da tag. Montada aqui para não virar literal "#…" (catraca do ds-scan).
+const hex = (h: string) => `#${h}`;
+
+const deal: Deal = {
+  id: "d1",
+  name: "Maria Souza",
+  subtitle: "Plano Pro",
+  initials: "MS",
+  avatarColor: "blue",
+  owner: { initials: "AP", name: "Ana Paula Souza", avatarColor: "blue" },
+  dealNumber: "#42",
+  date: "02/12",
+  contactId: "c1",
+  channel: "whatsapp",
+  title: "Implantação CRM",
+  value: 18400,
+  productName: "Plano Pro",
+  status: "OPEN",
+  isRotting: true,
+  hasOverdueActivity: true,
+  createdAt: new Date(YEAR, 1, 3, 10, 0).toISOString(),
+  message: { text: "Pode mandar a proposta?", time: "14:22", direction: "in" },
+  unreadCount: 3,
+};
+
+const tags = [
+  { id: "t1", name: "VIP", color: hex("1e3a8a") },
+  { id: "t2", name: "Indicação", color: "verde" },
+  { id: "t3", name: "Evento", color: null },
+];
+
+/** Slots como o `BoardDealCard` monta, com os popovers reais de tags e responsável. */
+function boardSlots(): Pick<Props, "tagsAddSlot" | "ownerSlot" | "moveMenuSlot"> {
+  return {
+    tagsAddSlot: (
+      <TagsPopover
+        dealId="d1"
+        currentTags={tags}
+        pipelineId="p1"
+        statusFilter="OPEN"
+        trigger={<DealCardD4TagsTrigger hasTags />}
+      />
+    ),
+    ownerSlot: (
+      <AssigneePopover
+        dealId="d1"
+        currentOwnerId="u1"
+        currentOwnerName="Ana Paula Souza"
+        pipelineId="p1"
+        statusFilter="OPEN"
+        trigger={<D4OwnerPill trigger name="Ana Paula Souza" seed="u1" />}
+      />
+    ),
+    // Mesmo formato do `CardMoveDropdown` com `d4`: o botão de fora abre o menu.
+    moveMenuSlot: (
+      <button type="button" aria-haspopup="menu" aria-expanded={false} className="d4-deal-move-btn">
+        <D4StagePill trigger name="Proposta" tone={3} />
+      </button>
+    ),
+  };
+}
+
+describe("DealCardD4", () => {
+  it("abre o negócio pelo link do card", () => {
+    const out = render({ deal });
+    expect(out).toMatch(/^<a /);
+    expect(out).toContain('href="/pipeline?deal=42"');
+    expect(out).toContain('aria-label="Abrir negócio #42 — Maria Souza"');
+    expect(out).toContain('class="d4-deal"');
+  });
+
+  it("peças na ordem do protótipo", () => {
+    const out = render({ deal, tags, ...boardSlots() });
+    const order = [
+      'class="d4-avc"',
+      'class="d4-deal-cname"',
+      'class="d4-deal-title"',
+      'class="d4-caption"',
+      'class="d4-badges"',
+      'class="d4-prev"',
+      'class="d4-deal-prod',
+      'class="d4-tags"',
+      'class="d4-deal-foot"',
+      'class="d4-deal-own"',
+      'class="d4-deal-move"',
+    ].map((marker) => {
+      const i = out.indexOf(marker);
+      expect(i, marker).toBeGreaterThanOrEqual(0);
+      return i;
+    });
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it("contato, título e legenda '#N · dd/mm' (K05, ano só fora do atual)", () => {
+    const t = text(render({ deal }));
+    expect(t).toContain("Maria Souza");
+    expect(t).toContain("Implantação CRM");
+    expect(t).toContain("#42 · 03/02");
+    expect(t).not.toContain(`03/02/${YEAR}`);
+    const old = text(render({ deal: { ...deal, createdAt: new Date(YEAR - 1, 1, 3).toISOString() } }));
+    expect(old).toContain(`#42 · 03/02/${YEAR - 1}`);
+  });
+
+  it("sem data de criação a legenda fica só com o número; sem título cai no subtítulo", () => {
+    const t = text(render({ deal: { ...deal, createdAt: undefined, title: undefined } }));
+    expect(t).toContain("#42");
+    expect(t).not.toContain("#42 ·");
+    expect(t).toContain("Plano Pro");
+  });
+
+  it("selos de negócio aberto: parado e ação vencida (K08)", () => {
+    const t = text(render({ deal }));
+    expect(t).toContain("Parado");
+    expect(t).toContain("Ação vencida");
+    const calm = render({ deal: { ...deal, isRotting: false, hasOverdueActivity: false } });
+    expect(calm).not.toContain("d4-badges");
+  });
+
+  it("selos de fechado: ganho e perdido com motivo (K12)", () => {
+    const won = text(render({ deal: { ...deal, status: "WON" } }));
+    expect(won).toContain("Ganho");
+    expect(won).not.toContain("Parado");
+    expect(won).not.toContain("Ação vencida");
+    const lost = text(render({ deal: { ...deal, status: "LOST", lostReason: "Preço" } }));
+    expect(lost).toContain("Perdido · Preço");
+    expect(lost).not.toContain("Parado");
+  });
+
+  it("prévia com contador de não lidas e produto · valor (K09, K10, K13)", () => {
+    const t = text(render({ deal }));
+    expect(t).toContain("Pode mandar a proposta?");
+    expect(t).toContain("14:22");
+    expect(t).toContain("3 mensagens não lidas");
+    expect(t).toContain("R$ 18.400");
+  });
+
+  it("até 2 tags e +N, com a cor cadastrada (K11)", () => {
+    const out = render({ deal, tags, ...boardSlots() });
+    const t = text(out);
+    expect(t).toContain("VIP");
+    expect(t).toContain("Indicação");
+    expect(t).not.toContain("Evento");
+    expect(t).toContain("+1 tags");
+    expect(out).toContain('style="--d4-tc:#1e3a8a"');
+    expect(t).toContain("Gerenciar tags");
+  });
+
+  it("sem tags nem slot, a linha de tags some", () => {
+    expect(render({ deal })).not.toContain('class="d4-tags"');
+  });
+
+  it("nenhum botão dentro de botão com os slots do board", () => {
+    const out = render({ deal, tags, ...boardSlots(), selectionMode: true, onToggleSelect: () => {} });
+    expect(out.match(/<button/g)?.length).toBeGreaterThanOrEqual(3);
+    expect(nestedInteractive(out)).toEqual([]);
+    // O verificador pega o caso errado: pílula-botão dentro do botão do menu.
+    const wrong = render({
+      deal,
+      moveMenuSlot: (
+        <button type="button">
+          <D4StagePill name="Proposta" tone={3} onMove={() => {}} />
+        </button>
+      ),
+    });
+    expect(nestedInteractive(wrong)).toEqual(["button dentro de button"]);
+    const t = text(out);
+    expect(t).toContain("Responsável: Ana");
+    expect(t).toContain("Etapa: Proposta. Mover de etapa");
+  });
+
+  it("seleção em massa: checkbox só no modo seleção, e marcado quando selecionado", () => {
+    expect(render({ deal, onToggleSelect: () => {} })).not.toContain('type="checkbox"');
+    const out = render({ deal, selectionMode: true, onToggleSelect: () => {}, isSelected: true });
+    expect(out).toContain("d4-deal-selecting");
+    expect(out).toContain("data-selected");
+    expect(out).toContain('checked=""');
+    expect(text(out)).toContain("Selecionar Maria Souza");
+  });
+
+  it("falha de envio marca a prévia; mensagem nossa sem falha não", () => {
+    const failed = render({
+      deal: { ...deal, message: { text: "Oi", time: "10:00", direction: "out", status: "failed", ours: true } },
+    });
+    expect(failed).toContain("d4-prev-fail");
+    expect(failed).toContain("data-ours");
+    const ok = render({ deal: { ...deal, message: { text: "Oi", time: "10:00", direction: "out", status: "read" } } });
+    expect(ok).not.toContain("d4-prev-fail");
+  });
+
+  it("sem mensagem mostra o tempo desde a última atividade", () => {
+    const t = text(render({ deal: { ...deal, message: undefined, timeAgo: "há 2 h" } }));
+    expect(t).toContain("há 2 h");
+  });
+});

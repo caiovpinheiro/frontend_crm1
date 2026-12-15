@@ -16,6 +16,7 @@ import {
   closedLabelD4,
   firstNameD4,
   formatBrlD4,
+  readableOnD4,
   splitTagsD4,
   staleLabelD4,
 } from "./format";
@@ -43,10 +44,14 @@ export function D4Badge({
 }
 
 export interface D4DealStatus {
-  /** Negócio aberto e parado há N dias (K08). */
+  /** Negócio aberto e parado (K08). Com `staleDays`, mostra os dias. */
+  stale?: boolean;
+  /** Dias parado na etapa (K08). */
   staleDays?: number | null;
   /** Próxima ação vencida (K08). */
   overdue?: boolean;
+  /** Ganho (K12). Com `wonAt`, mostra a data. */
+  won?: boolean;
   /** Data do ganho (K12). */
   wonAt?: Date | string | null;
   /** Perdido: `null` sem motivo, texto com motivo (K12). `undefined` = não perdido. */
@@ -67,11 +72,12 @@ export function D4DealBadges({
   now?: Date;
   className?: string;
 }) {
-  const won = status.wonAt != null;
-  const lost = status.lostReason !== undefined;
+  const won = !!status.won || status.wonAt != null;
+  const lost = !won && status.lostReason !== undefined;
   const open = !won && !lost;
   const items: React.ReactNode[] = [];
-  if (open && status.staleDays != null && status.staleDays > 0) {
+  const stale = !!status.stale || (status.staleDays != null && status.staleDays > 0);
+  if (open && stale) {
     items.push(
       <D4Badge key="stale" tone="warning" icon={<IconHourglass aria-hidden="true" />}>
         {staleLabelD4(status.staleDays)}
@@ -88,7 +94,7 @@ export function D4DealBadges({
   if (won) {
     items.push(
       <D4Badge key="won" tone="success" icon={<IconTrophy aria-hidden="true" />}>
-        {closedLabelD4({ won: status.wonAt as Date | string }, now)}
+        {closedLabelD4({ won: status.wonAt ?? null }, now)}
       </D4Badge>,
     );
   } else if (lost) {
@@ -119,12 +125,18 @@ export function D4StagePill({
   tone,
   onMove,
   expanded,
+  trigger = false,
   className,
 }: {
   name: string;
   tone: D4StageTone;
   onMove?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   expanded?: boolean;
+  /**
+   * Só o visual (com a seta), para ir DENTRO do botão de um menu que já
+   * existe (o botão de fora tem o clique e o aria). Evita botão em botão.
+   */
+  trigger?: boolean;
   className?: string;
 }) {
   const content = (
@@ -133,6 +145,16 @@ export function D4StagePill({
       <span>{name}</span>
     </>
   );
+  if (trigger) {
+    return (
+      <span className={cn("d4-btn d4-stage", className)} data-si={stageTone(tone)} title="Mover de etapa">
+        <span className="d4-sr">Etapa: </span>
+        {content}
+        <span className="d4-sr">. Mover de etapa</span>
+        <IconChevronDown aria-hidden="true" />
+      </span>
+    );
+  }
   if (!onMove) {
     return (
       <span className={cn("d4-btn d4-stage", className)} data-variant="ghost" data-si={stageTone(tone)}>
@@ -169,6 +191,7 @@ export function D4OwnerPill({
   seed,
   onChange,
   expanded,
+  trigger = false,
   className,
 }: {
   name: string;
@@ -176,9 +199,23 @@ export function D4OwnerPill({
   seed?: string | null;
   onChange?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   expanded?: boolean;
+  /** Só o visual (com a seta), para ir dentro do botão de um popover existente. */
+  trigger?: boolean;
   className?: string;
 }) {
   const first = firstNameD4(name) || name;
+  if (trigger) {
+    return (
+      <span className={cn("d4-btn d4-owner", className)} title={name}>
+        <D4Avatar size="xs" name={name} seed={seed ?? name} imageUrl={imageUrl} srLabel={false} />
+        <span className="d4-sr">Responsável: </span>
+        <span>{first}</span>
+        {first !== name ? <span className="d4-sr"> ({name})</span> : null}
+        <span className="d4-sr">. Trocar</span>
+        <IconChevronDown aria-hidden="true" />
+      </span>
+    );
+  }
   return (
     <button
       type="button"
@@ -217,12 +254,33 @@ export type D4TagColor =
 export interface D4TagItem {
   id: string;
   name: string;
-  color?: D4TagColor;
+  /** Cor da paleta D4 ou a cor cadastrada da tag (`#rrggbb`). */
+  color?: D4TagColor | string | null;
 }
 
+const D4_TAG_COLORS = new Set<string>([
+  "azul", "rosa", "verde", "vermelho", "ceu", "magenta", "cinza", "ambar",
+]);
+
 export function D4Tag({ tag }: { tag: D4TagItem }) {
+  const color = tag.color ?? "azul";
+  if (D4_TAG_COLORS.has(color)) {
+    return (
+      <span className="d4-tag" data-d4-tc={color} title={tag.name}>
+        {tag.name}
+      </span>
+    );
+  }
+  // Cor cadastrada na tag: fundo sólido, texto escuro ou claro pelo contraste.
+  const fg = readableOnD4(color);
   return (
-    <span className="d4-tag" data-d4-tc={tag.color ?? "azul"}>
+    <span
+      className="d4-tag"
+      data-d4-tc=""
+      data-d4-fg={fg ?? undefined}
+      title={tag.name}
+      style={fg ? ({ "--d4-tc": color } as React.CSSProperties) : undefined}
+    >
       {tag.name}
     </span>
   );

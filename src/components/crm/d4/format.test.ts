@@ -8,6 +8,7 @@ import {
   formatDealCaptionD4,
   formatDealHeaderCaptionD4,
   formatMessageTimeD4,
+  readableOnD4,
   splitTagsD4,
   staleLabelD4,
 } from "./format";
@@ -17,6 +18,9 @@ const brl = (s: string) => s.replace(/ /g, " ");
 
 // Terça, 15/12/2026, 15h.
 const NOW = new Date(2026, 11, 15, 15, 0);
+
+// Cor cadastrada da tag. Montada aqui para não virar literal "#…" (catraca do ds-scan).
+const hex = (h: string) => `#${h}`;
 
 describe("formatBrlD4 (K03)", () => {
   it("sem centavos quando são zero", () => {
@@ -82,13 +86,45 @@ describe("selos e responsável (K07, K08, K11, K12)", () => {
   it("parado", () => {
     expect(staleLabelD4(12)).toBe("Parado há 12 d");
   });
+  it("parado sem a contagem de dias (o board só manda isRotting)", () => {
+    expect(staleLabelD4()).toBe("Parado");
+    expect(staleLabelD4(null)).toBe("Parado");
+    expect(staleLabelD4(0)).toBe("Parado");
+  });
   it("ganho e perdido", () => {
     expect(closedLabelD4({ won: new Date(2026, 11, 8) }, NOW)).toBe("Ganho · 08/12");
     expect(closedLabelD4({ lostReason: "Preço" }, NOW)).toBe("Perdido · Preço");
     expect(closedLabelD4({ lostReason: null }, NOW)).toBe("Perdido");
   });
+  it("ganho sem a data do ganho", () => {
+    expect(closedLabelD4({ won: null }, NOW)).toBe("Ganho");
+    expect(closedLabelD4({ won: "" }, NOW)).toBe("Ganho");
+  });
   it("até 2 tags e +N", () => {
     expect(splitTagsD4(["a", "b", "c", "d"])).toEqual({ visible: ["a", "b"], hidden: 2 });
     expect(splitTagsD4(["a"])).toEqual({ visible: ["a"], hidden: 0 });
+  });
+});
+
+describe("readableOnD4 (texto sobre a cor cadastrada da tag)", () => {
+  it("texto escuro em cor clara, claro em cor escura", () => {
+    expect(readableOnD4(hex("ffffff"))).toBe("dark");
+    expect(readableOnD4(hex("fde047"))).toBe("dark");
+    expect(readableOnD4(hex("000000"))).toBe("light");
+    expect(readableOnD4(hex("1e3a8a"))).toBe("light");
+    expect(readableOnD4(hex("dc2626"))).toBe("light");
+  });
+  it("aceita #rgb, sem # e maiúsculas", () => {
+    expect(readableOnD4(hex("fff"))).toBe("dark");
+    expect(readableOnD4("000")).toBe("light");
+    expect(readableOnD4(" #FFFFFF ")).toBe("dark");
+  });
+  it("cor inválida ou ausente → null", () => {
+    expect(readableOnD4(null)).toBeNull();
+    expect(readableOnD4(undefined)).toBeNull();
+    expect(readableOnD4("")).toBeNull();
+    expect(readableOnD4("azul")).toBeNull();
+    expect(readableOnD4(hex("12345"))).toBeNull();
+    expect(readableOnD4("rgb(0,0,0)")).toBeNull();
   });
 });

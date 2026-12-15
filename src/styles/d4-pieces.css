@@ -131,3 +131,33 @@
   .ui-d4 .d4-btn { min-height: 36px; }
   .ui-d4 .d4-btn[data-variant="icon"] { min-width: 44px; min-height: 44px; }
 }
+
+/* ═══ Tag com a cor cadastrada (contraste calculado em readableOnD4) ═══ */
+.ui-d4 .d4-tag[data-d4-fg="dark"] { --d4-tc-fg: oklch(0.2 0.02 262); }
+.ui-d4 .d4-tag[data-d4-fg="light"] { --d4-tc-fg: oklch(1 0 0); }
+.ui-d4 .d4-tag { max-width: 9.5rem; overflow: hidden; text-overflow: ellipsis; }
+
+/* ═══ Card do Kanban (d4-b.css .b-deal) ═══ */
+.ui-d4 .d4-deal { position: relative; display: grid; gap: 12px; padding: 16px; border-radius: var(--radius-card); background: var(--d-card-bg); color: var(--foreground); box-shadow: var(--d-card-shadow); cursor: pointer; text-decoration: none; overflow: hidden; transition: transform var(--d-motion) var(--d-ease-spring), box-shadow var(--d-motion) var(--d-ease-spring); }
+.ui-d4 .d4-deal:hover { transform: translateY(-1px); box-shadow: var(--d-card-shadow-hover); }
+.ui-d4 .d4-deal:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-deal[data-selected] { outline: 2px solid var(--primary); outline-offset: -2px; }
+.ui-d4 .d4-deal-selecting { padding-left: 44px; }
+.ui-d4 .d4-deal-check { position: absolute; left: 14px; top: 18px; display: grid; place-items: center; width: 20px; height: 20px; cursor: pointer; }
+.ui-d4 .d4-deal-check > input { width: 16px; height: 16px; accent-color: var(--primary); pointer-events: none; }
+.ui-d4 .d4-deal-top { display: flex; align-items: flex-start; gap: 12px; min-width: 0; padding: 2px 0 0 2px; }
+.ui-d4 .d4-deal-id { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ui-d4 .d4-deal-cname { font: 600 0.9375rem/1.25rem var(--font-sans); color: var(--foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-deal-title { font: var(--d-type-label); color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-deal-when { display: inline-flex; align-items: center; gap: 6px; }
+.ui-d4 .d4-deal-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.ui-d4 .d4-deal-own { display: flex; min-width: 0; flex: 0 1 auto; }
+.ui-d4 .d4-deal-move { display: flex; min-width: 0; flex: 0 1 auto; margin-left: auto; }
+.ui-d4 .d4-deal-awaiting { margin: 0 -16px -16px; }
+.ui-d4 .d4-prev[data-ours] .d4-prev-t { color: var(--muted-foreground); font-style: italic; }
+.ui-d4 .d4-prev-fail { display: inline-flex; flex: none; margin-top: 3px; }
+.ui-d4 .d4-deal[data-just-arrived] .d4-prev { background: var(--d-selected, var(--d-field)); }
+@media (prefers-reduced-motion: reduce) { .ui-d4 .d4-deal { transition: none; } .ui-d4 .d4-deal:hover { transform: none; } }
+.ui-d4 .d4-deal-move-btn { display: flex; min-width: 0; max-width: 100%; padding: 0; border: 0; border-radius: var(--radius-pill); background: none; cursor: pointer; }
+.ui-d4 .d4-deal-move-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-deal-move-btn:disabled { cursor: wait; opacity: 0.6; }

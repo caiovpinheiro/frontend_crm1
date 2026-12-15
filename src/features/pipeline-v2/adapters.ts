@@ -214,6 +214,7 @@ function buildDealCard(deal: BoardDealDto): Deal {
           awaitingTexts: (deal.awaitingMessages ?? [])
             .map((m) => (m.content ?? "").trim())
             .filter(Boolean),
+          at: shown.createdAt,
         }
       : undefined,
     tags: (deal.tags ?? []).map((t) => ({
@@ -235,6 +236,13 @@ function buildDealCard(deal: BoardDealDto): Deal {
     avatarUrl: deal.contact?.avatarUrl ?? null,
     phone: deal.contact?.phone ?? null,
     unreadCount: deal.unreadCount ?? 0,
+    title: deal.title || undefined,
+    value: dealValueNumber(deal.value),
+    productName: deal.productName ?? null,
+    status: deal.status,
+    isRotting: deal.isRotting,
+    hasOverdueActivity: deal.hasOverdueActivity ?? false,
+    createdAt: deal.createdAt,
   };
 }
 

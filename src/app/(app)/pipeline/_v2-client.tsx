@@ -42,6 +42,9 @@ import { PipelineHeader } from "@/components/crm/pipeline-header";
 import { PageTourButton } from "@/features/product-tour";
 import { KanbanColumn } from "@/components/crm/kanban-column";
 import { DealCard } from "@/components/crm/deal-card";
+import { DealCardD4, DealCardD4TagsTrigger } from "@/components/crm/deal-card-d4";
+import { D4OwnerPill, D4StagePill, type D4StageTone } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { ScrollMap } from "@/components/crm/scroll-map";
 import { ScrollMapVertical } from "@/components/crm/scroll-map-vertical";
 import { DealDetailPanel, type DealDetail } from "@/components/crm/deal-detail-panel";
@@ -1907,7 +1910,9 @@ function CardMoveMenu({
   statusFilter,
   stages,
   onRequestMove,
+  d4 = false,
 }: {
+  d4?: boolean;
   dealId: string;
   currentStageId: string;
   pipelineId: string | null;
@@ -1935,10 +1940,21 @@ function CardMoveMenu({
           currentPipelineId={pipelineId}
           isPending={isPending}
           onSelect={onSelectStage}
+          d4={d4}
         />
       )}
     </StagePicker>
   );
+}
+
+/** Cor da pílula de etapa na D4: 1–4 pela ordem das etapas abertas; ganho e perdido à parte. */
+function d4StageTone(stages: BoardStageDto[], stageId: string): D4StageTone {
+  const st = stages.find((x) => x.id === stageId);
+  if (st?.isWon) return "won";
+  if (st?.isLost) return "lost";
+  const open = stages.filter((x) => !x.isWon && !x.isLost);
+  const i = open.findIndex((x) => x.id === stageId);
+  return i >= 0 ? i + 1 : 1;
 }
 
 function CardMoveDropdown({
@@ -1947,12 +1963,15 @@ function CardMoveDropdown({
   currentPipelineId,
   isPending,
   onSelect,
+  d4 = false,
 }: {
   stages: BoardStageDto[];
   currentStageId: string;
   currentPipelineId: string | null;
   isPending: boolean;
   onSelect: (stageId: string, toPipelineId?: string | null) => void;
+  /** Gatilho da nova interface (pílula da etapa). */
+  d4?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<{
@@ -1978,6 +1997,23 @@ function CardMoveDropdown({
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [open]);
+
+  // Nova interface: teclado. Ao abrir, o foco entra na lista (o menu está num
+  // portal no fim do <body>, fora da ordem do Tab); Esc fecha e devolve o
+  // foco à pílula da etapa.
+  useEffect(() => {
+    if (!d4 || !open) return;
+    menuRef.current?.querySelector<HTMLElement>("button:not(:disabled)")?.focus();
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+      btnRef.current?.focus();
+    }
+    document.addEventListener("keydown", onKeyDown, true);
+    return () => document.removeEventListener("keydown", onKeyDown, true);
+  }, [d4, open]);
 
   function handleOpen() {
     if (!btnRef.current) return;
@@ -2030,6 +2066,27 @@ function CardMoveDropdown({
         document.body,
       )
     : null;
+
+  if (d4) {
+    // Nova interface (K06): a própria pílula da etapa abre "Mover de etapa".
+    const current = stages.find((st) => st.id === currentStageId);
+    return (
+      <>
+        <button
+          ref={btnRef}
+          type="button"
+          disabled={isPending}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          onClick={handleOpen}
+          className="d4-deal-move-btn"
+        >
+          <D4StagePill trigger name={current?.name ?? "Etapa"} tone={d4StageTone(stages, currentStageId)} />
+        </button>
+        {menu}
+      </>
+    );
+  }
 
   return (
     <>
@@ -2318,6 +2375,61 @@ const BoardDealCard = memo(function BoardDealCard({
   const handleClick = useCallback(() => onDealClick(dealId), [onDealClick, dealId]);
   const handleToggleSelect = useCallback(() => onToggleSelect(dealId), [onToggleSelect, dealId]);
   const allTags = raw?.tags ?? EMPTY_TAGS;
+  const d4 = useUiD4Active();
+  if (d4) {
+    const ownerName = ownerLabel(raw?.owner?.name, raw?.owner?.type);
+    return (
+      <DealCardD4
+        deal={deal}
+        tags={allTags}
+        onClick={handleClick}
+        isSelected={isSelected}
+        selectionMode={selectionMode}
+        onToggleSelect={handleToggleSelect}
+        tagsAddSlot={
+          <TagsPopover
+            dealId={dealId}
+            currentTags={allTags}
+            pipelineId={pipelineId}
+            statusFilter={statusFilter}
+            trigger={<DealCardD4TagsTrigger hasTags={allTags.length > 0} />}
+          />
+        }
+        ownerSlot={
+          <AssigneePopover
+            dealId={dealId}
+            currentOwnerId={raw?.owner?.id ?? null}
+            currentOwnerName={ownerName || null}
+            pipelineId={pipelineId}
+            statusFilter={statusFilter}
+            trigger={
+              raw?.owner?.name ? (
+                <D4OwnerPill
+                  trigger
+                  name={ownerName || raw.owner.name}
+                  seed={raw.owner.id}
+                  imageUrl={raw.owner.avatarUrl ?? null}
+                />
+              ) : (
+                <span className="d4-btn" data-variant="ghost">+ Responsável</span>
+              )
+            }
+          />
+        }
+        moveMenuSlot={
+          <CardMoveMenu
+            dealId={dealId}
+            currentStageId={stageId}
+            pipelineId={pipelineId}
+            statusFilter={statusFilter}
+            stages={stages}
+            onRequestMove={onRequestMove}
+            d4
+          />
+        }
+      />
+    );
+  }
   // Excedente não vira mais chip "+N": a lista completa (e a remoção)
   // vive na seção "Selecionadas" do popover "Gerenciar tags".
   const MAX_VISIBLE = 2;

@@ -24,12 +24,32 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
   for (const etapa of ["Novo lead", "Qualificado", "Proposta"]) {
     await expect(page.getByRole("heading", { name: etapa, exact: true })).toBeVisible();
   }
+  if (ui === "d4") {
+    // Card da nova interface; a pílula da etapa abre "Mover para" sem abrir o negócio.
+    const card = page.locator("a.d4-deal").first();
+    await expect(card).toBeVisible();
+    const pill = card.getByRole("button", { name: /Mover de etapa/ });
+    await pill.click();
+    const menu = page.getByText("Mover para", { exact: true });
+    await expect(menu).toBeVisible();
+    await expect(pill).toHaveAttribute("aria-expanded", "true");
+    await expect(page).not.toHaveURL(/[?&]deal=/);
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await expect(pill).toBeFocused();
+  } else {
+    await expect(page.locator("a[href*='/pipeline?deal=']").first()).toBeVisible();
+    await expect(page.locator(".d4-deal")).toHaveCount(0);
+  }
   await page.getByText("Ana Beatriz Ferreira").first().click();
   await expect(page).toHaveURL(/[?&]deal=/);
   await expect(page.getByText("#2001").first()).toBeVisible();
   await page.goto("/pipeline");
   await page.getByRole("button", { name: "Lista", exact: true }).click();
-  await expect(page.getByText("Carlos Eduardo Lima").first()).toBeVisible();
+  // A Lista vem de /api/deals (mock à parte do board): conferir uma linha
+  // dela, não um nome do Kanban, que só aparece até a Lista carregar.
+  await expect(page.getByRole("button", { name: "Lista", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("link", { name: "Abrir negócio Implantação CRM Acme" })).toBeVisible();
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });

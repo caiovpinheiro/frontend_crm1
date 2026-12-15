@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ConversationCard } from "../conversation-card";
 import { DealCard } from "../deal-card";
+import { DealCardD4 } from "../deal-card-d4";
 import { KanbanColumn } from "../kanban-column";
 import { MessageBubble } from "../message-bubble";
 
@@ -22,6 +23,7 @@ function asMemo(component: unknown): MemoLike {
 describe("componentes de lista memoizados (FE-1/FE-2)", () => {
   it.each([
     ["DealCard", DealCard],
+    ["DealCardD4", DealCardD4],
     ["KanbanColumn", KanbanColumn],
     ["ConversationCard", ConversationCard],
     ["MessageBubble", MessageBubble],
