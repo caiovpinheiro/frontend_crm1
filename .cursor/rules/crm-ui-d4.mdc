@@ -3,7 +3,7 @@ description: Nova interface (D4) — chave por usuário, tokens e peças canôni
 globs:
   - src/components/crm/d4/**
   - src/styles/d4-*.css
-  - src/app/(app)/ds-showcase/d4/**
+  - src/app/(app)/nova-interface/**
 alwaysApply: false
 ---
 
@@ -46,7 +46,7 @@ Use as peças; não refaça avatar, selo, etapa ou prévia dentro da tela.
 
 - Ações: etapa, responsável e tags ficam à vista; ganho, perdido, reabrir, duplicar e excluir só no "⋯ Mais ações" (excluir por último).
 - Palavra única "etapa" ("Mover de etapa"), nunca "fase".
-- Vitrine: `/ds-showcase/d4` (só no DEV).
+- Vitrine: `/nova-interface/pecas` (só no DEV).
 
 ## CSS
 

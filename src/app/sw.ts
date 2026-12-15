@@ -151,7 +151,7 @@ const APP_SHELL_SEGMENTS = new Set([
   "activities", "ai-agents", "ai-agents-v2", "analytics", "automations",
   "bwipo-chat", "bwipo-keeps", "calls", "campaigns", "companies", "contacts",
   "dashboard", "demands", "developers", "ds-showcase", "email", "fluxo",
-  "grupos-whatsapp", "inbox", "job-openings", "logs", "orbita", "pipeline",
+  "grupos-whatsapp", "inbox", "job-openings", "logs", "nova-interface", "orbita", "pipeline",
   "rely", "reports", "saleshub", "settings", "showcase", "tarefas",
   "team-chat", "v2-permissions", "widgets",
 ]);

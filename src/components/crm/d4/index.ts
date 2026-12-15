@@ -1,7 +1,7 @@
 /**
  * Peças canônicas da nova interface (D4). Só têm visual com a chave "Nova
  * interface" ligada (classe `ui-d4` no <html>): o CSS fica em
- * `src/styles/d4-pieces.css`. Vitrine: `/ds-showcase/d4` (build do DEV).
+ * `src/styles/d4-pieces.css`. Vitrine: `/nova-interface/pecas` (build do DEV).
  *
  * Nenhuma tela da interface atual importa daqui; cada tela passa a usar estas
  * peças quando for portada para a D4.
