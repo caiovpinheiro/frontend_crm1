@@ -162,6 +162,15 @@ test("Contatos: lista e busca", async ({ page, ui, pageErrors }) => {
   await page.goto("/contacts");
   await expect(page.getByRole("heading", { name: "Contatos", exact: true })).toBeVisible();
   await expect(page.getByText("Algo deu errado")).toHaveCount(0);
+  // Linhas da nova interface: avatar com canal (K01) e legenda; na atual, nenhuma.
+  // A página monta as variantes de tablet e desktop juntas; vale a visível.
+  const rows = page.locator('[data-d4-part="list-row"]:visible');
+  if (ui === "d4") {
+    await expect(rows.first().locator(".d4-list-contact .d4-avatar")).toBeVisible();
+    await expect(rows.first().locator(".d4-list-name-btn")).toBeVisible();
+  } else {
+    await expect(page.locator(".d4-list-contact")).toHaveCount(0);
+  }
   const busca = page.getByRole("searchbox").or(page.getByPlaceholder(/Pesquisar|Buscar/i)).first();
   await expect(busca).toBeVisible();
   await busca.fill("zzz-sem-resultado");
@@ -172,6 +181,14 @@ test("Contatos: lista e busca", async ({ page, ui, pageErrors }) => {
 
 test("Empresas: abre a ficha de uma empresa", async ({ page, ui, pageErrors }) => {
   await page.goto("/companies");
+  // Nova interface: avatar quadrado só em Empresas (K14); na atual, nenhum.
+  const acme = page.locator('[data-d4-part="list-row"]').filter({ hasText: "Acme Tech" });
+  if (ui === "d4") {
+    await expect(acme.locator('.d4-avatar[data-shape="square"]')).toBeVisible();
+    await expect(acme.locator(".d4-list-deal .d4-caption")).toContainText("acme.com");
+  } else {
+    await expect(page.locator(".d4-list-contact")).toHaveCount(0);
+  }
   await page.getByRole("button", { name: "Acme Tech", exact: true }).click();
   await expect(page.getByText("acme.com").first()).toBeVisible();
   await expect(page.getByText("Algo deu errado")).toHaveCount(0);
