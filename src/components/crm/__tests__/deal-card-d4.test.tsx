@@ -129,7 +129,7 @@ describe("DealCardD4", () => {
       'class="d4-avc"',
       'class="d4-deal-cname"',
       'class="d4-deal-title"',
-      'class="d4-caption"',
+      'class="d4-deal-num"',
       'class="d4-badges"',
       'class="d4-prev"',
       'class="d4-deal-prod',
@@ -145,20 +145,21 @@ describe("DealCardD4", () => {
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
-  it("contato, título e legenda '#N · dd/mm' (K05, ano só fora do atual)", () => {
-    const t = text(render({ deal }));
+  it("contato, título e '#N' sobre a data à direita (K05, ano só fora do atual)", () => {
+    const out = render({ deal });
+    const t = text(out);
     expect(t).toContain("Maria Souza");
     expect(t).toContain("Implantação CRM");
-    expect(t).toContain("#42 · 03/02");
+    expect(out).toContain('<span class="d4-deal-num"><span class="d4-deal-n">#42</span><span class="d4-meta">03/02</span></span>');
     expect(t).not.toContain(`03/02/${YEAR}`);
-    const old = text(render({ deal: { ...deal, createdAt: new Date(YEAR - 1, 1, 3).toISOString() } }));
-    expect(old).toContain(`#42 · 03/02/${YEAR - 1}`);
+    const old = render({ deal: { ...deal, createdAt: new Date(YEAR - 1, 1, 3).toISOString() } });
+    expect(old).toContain(`<span class="d4-meta">03/02/${YEAR - 1}</span>`);
   });
 
-  it("sem data de criação a legenda fica só com o número; sem título cai no subtítulo", () => {
-    const t = text(render({ deal: { ...deal, createdAt: undefined, title: undefined } }));
-    expect(t).toContain("#42");
-    expect(t).not.toContain("#42 ·");
+  it("sem data de criação fica só o número; sem título cai no subtítulo", () => {
+    const out = render({ deal: { ...deal, createdAt: undefined, title: undefined } });
+    const t = text(out);
+    expect(out).toContain('<span class="d4-deal-num"><span class="d4-deal-n">#42</span></span>');
     expect(t).toContain("Plano Pro");
   });
 
@@ -202,22 +203,23 @@ describe("DealCardD4", () => {
     expect(t).toContain("Gerenciar tags");
   });
 
-  it("sem tags nem slot, a linha de tags some", () => {
-    expect(render({ deal })).not.toContain('class="d4-tags"');
+  it("a linha de tags fica sempre (card de altura padrão do protótipo)", () => {
+    expect(render({ deal })).toContain('class="d4-tags"');
   });
 
-  it("sem tags, o + fica ao lado do responsável, sem linha própria", () => {
+  it("sem tags, o + fica na linha de tags e o rodapé só tem o responsável", () => {
     const out = render({ deal, tags: [], ...boardSlots() });
-    expect(out).not.toContain('class="d4-tags"');
-    const own = out.slice(out.indexOf('class="d4-deal-own"'), out.indexOf('class="d4-deal-move"'));
+    const tagRow = out.slice(out.indexOf('class="d4-tags"'), out.indexOf('class="d4-deal-foot"'));
+    expect(text(tagRow)).toMatch(/Adicionar tag|Gerenciar tags/);
+    const own = out.slice(out.indexOf('class="d4-deal-foot"'), out.indexOf('class="d4-deal-move"'));
     expect(text(own)).toContain("Responsável: Ana");
-    expect(text(own)).toMatch(/Adicionar tag|Gerenciar tags/);
+    expect(text(own)).not.toMatch(/Adicionar tag|Gerenciar tags/);
   });
 
-  it("produto · valor só quando há produto ou valor (K13)", () => {
+  it("linha produto · valor sempre, com 'Sem produto' / 'Sem valor' (K13)", () => {
     const none = text(render({ deal: { ...deal, productName: null, value: 0 } }));
-    expect(none).not.toContain("Sem produto");
-    expect(none).not.toContain("Sem valor");
+    expect(none).toContain("Sem produto");
+    expect(none).toContain("Sem valor");
     const onlyValue = text(render({ deal: { ...deal, productName: null, value: 900 } }));
     expect(onlyValue).toContain("R$ 900");
     expect(onlyValue).toContain("Sem produto");
@@ -289,8 +291,9 @@ describe("DealCardD4", () => {
     expect(ok).not.toContain("d4-prev-fail");
   });
 
-  it("sem mensagem mostra o tempo desde a última atividade", () => {
-    const t = text(render({ deal: { ...deal, message: undefined, timeAgo: "há 2 h" } }));
-    expect(t).toContain("há 2 h");
+  it("sem mensagem não há linha de prévia nem legenda de tempo (protótipo)", () => {
+    const out = render({ deal: { ...deal, message: undefined, timeAgo: "há 2 h" } });
+    expect(out).not.toContain('class="d4-prev"');
+    expect(text(out)).not.toContain("há 2 h");
   });
 });

@@ -29,6 +29,8 @@ export type FilterSearchTriggerProps = {
   filterLabel?: string | false;
   /** Chips Kommo (`Título: N`) dentro da pílula. */
   chips?: ActiveFilterChipModel[];
+  /** Nova interface (D4): busca e "Filtrar" separados. */
+  variant?: "glass" | "d4";
 };
 
 export function FilterSearchTrigger({
@@ -45,6 +47,7 @@ export function FilterSearchTrigger({
   onKeyDown,
   filterLabel,
   chips,
+  variant,
 }: FilterSearchTriggerProps) {
   void _tooltipLabel;
   return (
@@ -63,6 +66,7 @@ export function FilterSearchTrigger({
       clearable
       filterLabel={filterLabel}
       chips={chips}
+      variant={variant}
     />
   );
 }

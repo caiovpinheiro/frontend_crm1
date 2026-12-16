@@ -7,12 +7,13 @@
  * Duas variantes:
  *  - `dropdown` (default): gatilho padrão com nome do funil (Settings, Lista).
  *  - `icon`: chevron compacto para plugar ao lado do título (Kanban).
+ *  - `d4`: pílula com o nome do funil (nova interface, protótipo `pipeHead`).
  *
  * Envolto em <ClientOnly> porque o `DropdownMenu` do Radix usa `useId()`
  * internamente e a contagem de chamadas estava divergindo entre SSR e CSR.
  */
 
-import { IconChevronDown, IconFilter } from "@tabler/icons-react";
+import { IconChevronDown, IconFilter, IconLayoutKanban } from "@tabler/icons-react";
 
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
 import { ClientOnly } from "@/components/util/client-only";
@@ -29,7 +30,7 @@ function pipelineDealTotal(
 interface PipelineSwitcherProps {
   selectedId: string | null;
   onChange: (id: string) => void;
-  variant?: "dropdown" | "icon";
+  variant?: "dropdown" | "icon" | "d4";
 }
 
 export function PipelineSwitcher({ selectedId, onChange, variant = "dropdown" }: PipelineSwitcherProps) {
@@ -51,6 +52,42 @@ export function PipelineSwitcher({ selectedId, onChange, variant = "dropdown" }:
       ),
     };
   });
+
+  if (variant === "d4") {
+    const current = pipelines.find((p) => p.id === selectedId);
+    const name = current?.name ?? "Funil";
+    return (
+      <div data-tour="pipeline-switcher" className="d4-funnel">
+        <ClientOnly
+          fallback={
+            <span aria-hidden className="d4-pill">
+              <IconLayoutKanban aria-hidden />
+              <span>{name}</span>
+              <IconChevronDown aria-hidden />
+            </span>
+          }
+        >
+          <DropdownGlass
+            options={options}
+            value={selectedId ?? undefined}
+            onValueChange={onChange}
+            menuLabel="Trocar de funil"
+            align="start"
+            matchTriggerWidth={false}
+            className="min-w-[220px]"
+            disabled={isLoading}
+            trigger={
+              <button type="button" className="d4-pill" aria-label={`Funil: ${name}. Trocar funil`}>
+                <IconLayoutKanban aria-hidden />
+                <span>{name}</span>
+                <IconChevronDown aria-hidden />
+              </button>
+            }
+          />
+        </ClientOnly>
+      </div>
+    );
+  }
 
   if (variant === "icon") {
     const current = pipelines.find((p) => p.id === selectedId);

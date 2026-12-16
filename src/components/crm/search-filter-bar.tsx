@@ -146,7 +146,13 @@ export function SearchFilterBar({
   leading,
   chips,
   children,
+  variant = "glass",
 }: {
+  /**
+   * `d4`: nova interface (protótipo, `pipeToolbar`): campo de busca próprio e
+   * "Filtrar" como botão ao lado, com a contagem de filtros.
+   */
+  variant?: "glass" | "d4"
   value?: string
   onChange?: (value: string) => void
   placeholder?: string
@@ -203,6 +209,67 @@ export function SearchFilterBar({
       ) : null}
     </button>
   )
+
+  if (variant === "d4") {
+    return (
+      <div className={cn("d4-sfb", className)}>
+        <div className="d4-search" data-chips={hasChips ? "" : undefined}>
+          {hasChips ? (
+            <SearchPillChipScroll>
+              {chips!.map((chip) => (
+                <ActiveFilterChip
+                  key={chip.id}
+                  title={chip.title}
+                  count={chip.count}
+                  onRemove={chip.onRemove}
+                />
+              ))}
+            </SearchPillChipScroll>
+          ) : (
+            <>
+              {leading ?? <Search aria-hidden="true" />}
+              <input
+                type="search"
+                value={value}
+                onChange={(e) => onChange?.(e.target.value)}
+                onFocus={onFocus}
+                onKeyDown={onKeyDown}
+                placeholder={placeholder}
+                aria-label={ariaLabel ?? placeholder}
+                autoComplete="off"
+              />
+              {showClear ? (
+                <button type="button" className="d4-search-clear" aria-label="Limpar busca" onClick={() => onChange?.("")}>
+                  <X aria-hidden="true" />
+                </button>
+              ) : null}
+            </>
+          )}
+        </div>
+        {showFilter
+          ? (filterSlot ?? (
+              <button
+                type="button"
+                className="d4-btn d4-fbtn"
+                onClick={onFilterClick}
+                aria-expanded={filterOpen}
+                data-on={activeCount > 0 ? "true" : undefined}
+              >
+                <SlidersHorizontal aria-hidden="true" />
+                <span>{filterLabel || "Filtrar"}</span>
+                {activeCount > 0 ? (
+                  <span className="d4-count">
+                    {activeCount}
+                    <span className="d4-sr"> {activeCount === 1 ? "filtro ativo" : "filtros ativos"}</span>
+                  </span>
+                ) : null}
+              </button>
+            ))
+          : null}
+        {children}
+      </div>
+    )
+  }
 
   const inputClass = cn(
     "bg-transparent font-body text-[13px] text-foreground outline-none",

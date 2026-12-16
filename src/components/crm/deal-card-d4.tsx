@@ -1,7 +1,7 @@
 "use client"
 
 import { memo } from "react"
-import { IconClock, IconPlus } from "@tabler/icons-react"
+import { IconPlus } from "@tabler/icons-react"
 
 import { cn } from "@/lib/utils"
 import { useJustArrived } from "@/lib/just-arrived"
@@ -29,9 +29,10 @@ import { AwaitingMessagesTooltip, type Deal } from "./deal-card"
  * cliques e slots do `DealCard` atual (o board escolhe um ou outro pela
  * chave "Nova interface"); muda o visual para as peças K01–K13.
  *
- * Ordem (protótipo, `dealCard` em d4-b.js): contato em destaque, título e
- * "#N · 02/12"; selos; prévia da última mensagem; produto · valor; tags com
- * o "+"; responsável e etapa.
+ * Ordem (protótipo, `dealCard` em d4-b.js): contato em destaque e título,
+ * "#N" e data à direita; selos; prévia da última mensagem; produto · valor;
+ * tags com o "+"; responsável. A etapa é a coluna; "Mover de etapa" fica no
+ * menu "⋯".
  */
 interface DealCardD4Props {
   deal: Deal
@@ -42,7 +43,7 @@ interface DealCardD4Props {
   tagsAddSlot?: React.ReactNode
   /** Popover do responsável (K07). */
   ownerSlot?: React.ReactNode
-  /** Menu "Mover de etapa" com a pílula da etapa (K06). */
+  /** Menu "Mover de etapa" (aberto pelo "⋯"; sem pílula à vista no card). */
   moveMenuSlot?: React.ReactNode
   /** Menu "⋯ Mais ações" (K15), no canto do topo. */
   moreSlot?: React.ReactNode
@@ -104,7 +105,6 @@ export const DealCardD4 = memo(function DealCardD4({
   const status = (deal.status ?? "OPEN").toUpperCase()
   const title = deal.title?.trim() || deal.subtitle
   const created = deal.createdAt ? formatCalendarDateD4(deal.createdAt) : ""
-  const caption = created ? `${deal.dealNumber} · ${created}` : deal.dealNumber
   const { visible, hidden } = splitTagsD4(tags)
   const msg = deal.message
   const msgTime = msg ? (msg.at ? formatMessageTimeD4(msg.at) : msg.time) : ""
@@ -131,6 +131,8 @@ export const DealCardD4 = memo(function DealCardD4({
         </label>
       ) : null}
 
+      {/* Protótipo (d4-b.js dealCard, card compacto de altura padrão): cada
+          linha tem altura fixa e o que sobra fica acima do rodapé. */}
       <div className="d4-deal-top">
         <D4Avatar
           size="sm"
@@ -143,23 +145,30 @@ export const DealCardD4 = memo(function DealCardD4({
         <div className="d4-deal-id">
           <strong className="d4-deal-cname" title={deal.name}>{deal.name}</strong>
           {title ? <span className="d4-deal-title" title={title}>{title}</span> : null}
-          <span className="d4-caption">{caption}</span>
         </div>
+        <span className="d4-deal-num">
+          <span className="d4-deal-n">{deal.dealNumber}</span>
+          {created ? <span className="d4-meta">{created}</span> : null}
+        </span>
         {moreSlot ? <div className="d4-deal-more" {...STOP_MORE}>{moreSlot}</div> : null}
       </div>
 
-      <D4DealBadges
-        status={{
-          // "Parado" só com a contagem de dias (K08: "Parado há 12 d"). O board
-          // manda só `isRotting`, ligado na maioria dos negócios: sem os dias,
-          // o selo virava ruído em todo card. Volta quando o backend mandar a
-          // data de entrada na etapa.
-          stale: false,
-          overdue: status === "OPEN" && !!deal.hasOverdueActivity,
-          won: status === "WON",
-          lostReason: status === "LOST" ? (deal.lostReason ?? null) : undefined,
-        }}
-      />
+      {status !== "OPEN" || deal.hasOverdueActivity ? (
+        <div className="d4-kc-st">
+          <D4DealBadges
+            status={{
+              // "Parado" só com a contagem de dias (K08: "Parado há 12 d"). O board
+              // manda só `isRotting`, ligado na maioria dos negócios: sem os dias,
+              // o selo virava ruído em todo card. Volta quando o backend mandar a
+              // data de entrada na etapa.
+              stale: false,
+              overdue: status === "OPEN" && !!deal.hasOverdueActivity,
+              won: status === "WON",
+              lostReason: status === "LOST" ? (deal.lostReason ?? null) : undefined,
+            }}
+          />
+        </div>
+      ) : null}
 
       {msg ? (
         <div className="d4-prev" data-ours={msg.ours ? "" : undefined}>
@@ -191,44 +200,36 @@ export const DealCardD4 = memo(function DealCardD4({
             </span>
           ) : null}
         </div>
-      ) : deal.timeAgo ? (
-        <span className="d4-meta d4-deal-when">
-          <IconClock aria-hidden="true" size={14} />
-          {deal.timeAgo}
-        </span>
       ) : null}
 
-      {/* K13 só quando há produto ou valor: "Sem produto · Sem valor" em
-          quase todo card só aumentava a altura. */}
-      {deal.productName?.trim() || (deal.value ?? 0) > 0 ? (
-        <D4ProductValue product={deal.productName} value={deal.value ?? null} />
-      ) : null}
+      {/* K13: produto · valor, sempre ("Sem produto" / "Sem valor"). */}
+      <D4ProductValue product={deal.productName} value={deal.value ?? null} />
 
-      {visible.length ? (
-        <div className="d4-tags" {...(tagsAddSlot ? STOP : {})}>
-          {visible.map((t) => (
-            <D4Tag key={t.id} tag={t} />
-          ))}
-          {hidden ? (
-            <span className="d4-meta">
-              +{hidden}
-              <span className="d4-sr"> tags</span>
-            </span>
-          ) : null}
-          {tagsAddSlot}
-        </div>
-      ) : null}
+      {/* K11: até 2 tags e "+N", com o "+" sempre na linha. */}
+      <div className="d4-tags" {...(tagsAddSlot ? STOP : {})}>
+        {visible.map((t) => (
+          <D4Tag key={t.id} tag={t} />
+        ))}
+        {hidden ? (
+          <span className="d4-meta">
+            +{hidden}
+            <span className="d4-sr"> tags</span>
+          </span>
+        ) : null}
+        {tagsAddSlot}
+      </div>
 
       <div className="d4-deal-foot">
-        {ownerSlot || (!visible.length && tagsAddSlot) ? (
+        {ownerSlot ? (
           <div className="d4-deal-own" {...STOP}>
             {ownerSlot}
-            {/* Sem tags, o "+" fica ao lado do responsável (como no card atual). */}
-            {!visible.length ? tagsAddSlot : null}
           </div>
         ) : null}
-        {moveMenuSlot ? <div className="d4-deal-move" {...STOP}>{moveMenuSlot}</div> : null}
       </div>
+
+      {/* "Mover de etapa" abre pelo menu "⋯" (protótipo): o menu de etapas
+          se ancora aqui, sem pílula à vista no card. */}
+      {moveMenuSlot ? <div className="d4-deal-move" {...STOP}>{moveMenuSlot}</div> : null}
 
       {showInboundSignal ? <AwaitingReplyFooter unreadCount={unread} className="d4-deal-awaiting" /> : null}
     </a>

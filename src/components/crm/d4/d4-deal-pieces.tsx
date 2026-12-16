@@ -344,7 +344,7 @@ export function D4ProductValue({
 }) {
   return (
     <div className={cn("d4-deal-row", className)}>
-      <span className="d4-deal-prod">{product || "Sem produto"}</span>
+      <span className="d4-deal-prod">{product || <span className="d4-meta">Sem produto</span>}</span>
       {value ? (
         <strong className="d4-deal-value">{formatBrlD4(value)}</strong>
       ) : (

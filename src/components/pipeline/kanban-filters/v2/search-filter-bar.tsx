@@ -24,6 +24,7 @@ import { usePipelines } from "@/features/pipeline-v2/hooks";
 import { usePipelineOmnisearch } from "@/features/pipeline-v2/use-pipeline-omnisearch";
 
 import { dealFilterChips } from "../filter-chips";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { createSavedFilter } from "../api";
 import {
   countPanelFilters,
@@ -94,6 +95,8 @@ export function PipelineSearchFilterBar({
     [onFilterPanelOpenChange],
   );
   const [saving, setSaving] = React.useState(false);
+  // Nova interface (D4): busca e "Filtrar" lado a lado (protótipo, pipeToolbar).
+  const d4 = useUiD4Active();
 
   const hits = usePipelineOmnisearch(search, search.trim().length >= 3);
   const { data: pipelines = [] } = usePipelines();
@@ -160,6 +163,7 @@ export function PipelineSearchFilterBar({
           placeholder={placeholder}
           ariaLabel="Buscar e filtrar negócios"
           chips={chips}
+          variant={d4 ? "d4" : undefined}
         />
       </div>
 
