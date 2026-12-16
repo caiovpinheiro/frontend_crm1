@@ -1425,10 +1425,36 @@ html.ui-d4 .v2-root {
     padding-left: 16px;
     padding-right: 16px;
   }
+  /* Inbox: 12px entre a barra do topo e o título (.page do protótipo). */
+  html.ui-d4 .v2-root .v2-screen:has(.d4-ix-page) {
+    padding-top: calc(52px + 12px);
+  }
 }
 @keyframes d4-sheet-up {
   from { transform: translateY(24px); opacity: 0; }
   to { transform: none; opacity: 1; }
+}
+/* Popover de filas da Inbox D4: no tema escuro as caixas de marcar nativas
+   seguem o tema (o protótipo declara color-scheme: dark na raiz). */
+html.ui-d4.v2-dark .d4-ix-qpop {
+  color-scheme: dark;
+}
+/* Popover de filas da Inbox D4 (protótipo d4-pop). */
+@keyframes d4-ix-qin {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Inbox da nova interface (D4) a partir do tablet: margens da página do
+   protótipo (.page[data-fill]: 12px em cima, 16px embaixo, 24px à direita e
+   96px da borda até o conteúdo, com a NavRail de 76px). */
+@media (min-width: 768px) {
+  html.ui-d4 .v2-root .v2-screen:has(.d4-ix-page) {
+    padding-top: 12px;
+    padding-right: 24px;
+    padding-bottom: 16px;
+    column-gap: 20px;
+  }
 }
 
 /* Kanban da nova interface (D4) no computador: margens da página do

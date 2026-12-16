@@ -27,8 +27,15 @@ import {
   IconInfoCircle,
   IconPhone,
   IconCheck,
+  IconCopy,
+  IconListDetails,
+  IconSortAscending,
+  IconSortDescending,
+  IconSearch,
+  IconAdjustmentsHorizontal,
   type Icon as TablerIcon,
 } from "@tabler/icons-react"
+import { D4ActiveFiltersSlot } from "@/components/crm/d4-active-filters"
 import {
   ArrowDown,
   ArrowUp,
@@ -48,10 +55,31 @@ import { InputGlass } from "./input-glass"
 import { type TabItem } from "./tabs-glass"
 import { TooltipGlass } from "./tooltip-glass"
 import { ConversationCard, type Conversation } from "./conversation-card"
+import { ConversationCardD4 } from "./conversation-card-d4"
+import { InboxQueuePopoverD4, inboxQueueIconD4, inboxQueueToneD4 } from "./inbox-queue-popover-d4"
+import { D4State } from "./d4/d4-state"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { CheckboxGlass } from "./checkbox-glass"
 import { QueueSection } from "@/features/inbox-v2/extras/queue-section"
 
 interface ConversationColumnProps {
+  /**
+   * Nova interface (D4): contexto dos estados vazios do protótipo
+   * (busca sem resultado, filtros sem resultado, fila vazia).
+   */
+  d4Empty?: {
+    /** Busca digitada (vazia = sem busca). */
+    query?: string
+    /** Há filtros (chips ou período) cortando a lista. */
+    filtered?: boolean
+    onClearSearch?: () => void
+    onClearFilters?: () => void
+  }
+  /**
+   * Nova interface (D4): busca, Filtrar e menu ⋯ da lista (protótipo
+   * `ix-tools`), logo abaixo do gatilho das filas.
+   */
+  d4Tools?: React.ReactNode
   conversations: Conversation[]
   activeConversationId?: string
   onSelectConversation?: (id: string) => void
@@ -412,6 +440,7 @@ const ConversationRow = memo(function ConversationRow({
   onToggle,
   assigneeSlot,
   menuSlot,
+  d4 = false,
 }: {
   conversation: Conversation
   active: boolean
@@ -421,10 +450,25 @@ const ConversationRow = memo(function ConversationRow({
   onToggle?: (id: string) => void
   assigneeSlot?: React.ReactNode
   menuSlot?: React.ReactNode
+  /** Nova interface (D4): cartão do protótipo (`cvItem`). */
+  d4?: boolean
 }) {
   const id = conversation.id
   const handleClick = useCallback(() => onSelect?.(id), [onSelect, id])
   const handleToggle = useCallback(() => onToggle?.(id), [onToggle, id])
+  if (d4) {
+    return (
+      <ConversationCardD4
+        conversation={conversation}
+        active={active}
+        onClick={handleClick}
+        assigneeSlot={assigneeSlot}
+        selectionMode={selectionMode}
+        selected={selected}
+        onToggleSelect={handleToggle}
+      />
+    )
+  }
   return (
     <ConversationCard
       conversation={conversation}
@@ -473,7 +517,11 @@ export function ConversationColumn({
   onRefresh,
   isRefreshing = false,
   scrollToTopKey,
+  d4Tools,
+  d4Empty,
 }: ConversationColumnProps) {
+  const d4 = useUiD4Active()
+  const [d4ChipsSlot, setD4ChipsSlot] = useState<HTMLDivElement | null>(null)
   // Sentinela no fim da lista: um pedido por gesto de rolagem
   // (`useScrollLoadMore`). A sentinela que continua visível depois de
   // uma página (página que não acrescenta cards, seções recolhidas) NÃO
@@ -607,7 +655,8 @@ export function ConversationColumn({
   } | null>(null)
 
   useEffect(() => {
-    if (!dropdownOpen) return
+    // D4: o seletor próprio (InboxQueuePopoverD4) cuida da posição e do fechar.
+    if (!dropdownOpen || d4) return
     const el = dropdownBtnRef.current
     if (!el) return
     const r = el.getBoundingClientRect()
@@ -643,21 +692,76 @@ export function ConversationColumn({
       document.removeEventListener("mousedown", onDocClick, true)
       document.removeEventListener("keydown", onKey)
     }
-  }, [dropdownOpen])
+  }, [dropdownOpen, d4])
 
   return (
     <section
       aria-label="Lista de conversas"
       className={cn(
-        "@container relative flex flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-panel)] px-2 pb-2 pt-1.5 backdrop-blur-md shadow-[var(--glass-shadow)]",
+        d4
+          ? "d4-ix-list @container relative flex flex-col"
+          : "@container relative flex flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-panel)] px-2 pb-2 pt-1.5 backdrop-blur-md shadow-[var(--glass-shadow)]",
         className,
       )}
     >
       {resizerSlot}
+      {d4 ? (
+        <>
+          <div className="d4-ix-bar">
+            <button
+              ref={dropdownBtnRef}
+              type="button"
+              onClick={() => setDropdownOpen((v) => !v)}
+              title={triggerTitle}
+              aria-haspopup="dialog"
+              aria-expanded={dropdownOpen}
+              className="d4-ix-queue"
+              data-tour="inbox-queues"
+            >
+              <span className="d4-ix-queue-ic">
+                <IconCopy aria-hidden />
+              </span>
+              <span className="d4-sr">Filas: </span>
+              <span className="d4-ix-queue-l">{currentTabLabel}</span>
+              {currentTabCount != null ? (
+                <span className="d4-count">
+                  {currentTabCount.toLocaleString("pt-BR")}
+                  <span className="d4-sr"> {currentTabCount === 1 ? "conversa" : "conversas"}</span>
+                </span>
+              ) : null}
+              <IconChevronDown className="d4-ix-queue-chev" aria-hidden />
+            </button>
+            {selectedQueueIds.length >= 2 ? (
+              <button
+                type="button"
+                data-tour="inbox-multi-queue-view"
+                aria-pressed={ligado}
+                aria-label={`Ordem da lista: ${ORDENACAO_ROTULOS[ordenacao]}`}
+                title={ORDENACAO_ROTULOS[ordenacao]}
+                onClick={cycleOrdenacao}
+                className="d4-btn d4-ix-tool"
+              >
+                {ordenacao === 2 ? (
+                  <IconSortAscending aria-hidden />
+                ) : ordenacao === 1 ? (
+                  <IconSortDescending aria-hidden />
+                ) : (
+                  <IconListDetails aria-hidden />
+                )}
+              </button>
+            ) : null}
+          </div>
+          <D4ActiveFiltersSlot.Provider value={d4ChipsSlot}>
+            <div className="d4-ix-tools">{d4Tools}</div>
+          </D4ActiveFiltersSlot.Provider>
+          <div ref={setD4ChipsSlot} className="d4-factive-row d4-ix-active" />
+          {filterSlot}
+        </>
+      ) : null}
       {/* Busca + filtros inline (título "Conversas" removido). A variante
           `full` mantém o badge de urgência e o botão "+" do design v0.
           Quando `hideSearch`, esses controles vivem no header da página. */}
-      {!hideSearch && (
+      {!d4 && !hideSearch && (
         <div className="mb-2 flex items-center gap-2">
           <InputGlass
             withSearch
@@ -688,6 +792,7 @@ export function ConversationColumn({
       )}
 
       {/* Uma linha: filas | Clock (2+) | refresh | mais — densidade h-9 */}
+      {!d4 ? (
       <div className="mb-2 flex items-center gap-1.5">
         <div data-tour="inbox-queues" className="mr-0.5 min-w-0 flex-1">
           {/* Sem TooltipGlass no gatilho: Radix Trigger asChild compete com o
@@ -788,8 +893,30 @@ export function ConversationColumn({
         ) : null}
         {filterSlot}
       </div>
+      ) : null}
+
+      {dropdownOpen && d4 ? (
+        <InboxQueuePopoverD4
+          anchorRef={dropdownBtnRef}
+          tabs={tabs}
+          isSelected={(tab, idx) =>
+            tab.id ? selectedQueueIds.includes(tab.id) : activeTab === idx
+          }
+          iconFor={(tab) => statusVisual(tab).Icon}
+          onToggle={(tab, idx) => {
+            if (tab.id && onToggleTab) {
+              onToggleTab(tab.id)
+              return tab.id === "todos"
+            }
+            handleTabChange(idx)
+            return true
+          }}
+          onClose={() => setDropdownOpen(false)}
+        />
+      ) : null}
 
       {dropdownOpen &&
+        !d4 &&
         dropdownPos &&
         typeof document !== "undefined" &&
         createPortal(
@@ -991,6 +1118,19 @@ export function ConversationColumn({
         <div className="flex min-h-full flex-col gap-2">
         {isLoading ? (
           <AppLoading variant="inline" className="min-h-0 flex-1" />
+        ) : noQueuesSelected && d4 ? (
+          <D4State
+            icon={IconCopy}
+            title="Nenhuma fila marcada"
+            text="Selecione ao menos uma fila para ver as conversas."
+            actions={
+              onToggleTab ? (
+                <button type="button" className="d4-btn" onClick={() => onToggleTab("todos")}>
+                  Ver todas as conversas
+                </button>
+              ) : undefined
+            }
+          />
         ) : noQueuesSelected ? (
           <div className="px-2 py-6 text-center text-xs text-[var(--text-muted)]">
             Selecione ao menos uma fila para ver as conversas
@@ -1018,6 +1158,7 @@ export function ConversationColumn({
                           menuSlot={slots?.menuSlot}
                           selectionMode={selectionMode}
                           selected={selectedIds?.has(conversation.id) ?? false}
+                          d4={d4}
                         />
                       )
                     }}
@@ -1033,6 +1174,7 @@ export function ConversationColumn({
               }
 
               const visual = statusVisual({ id: section.id, label: section.label })
+              const SectionIcon = (d4 && inboxQueueIconD4(section.id)) || visual.Icon
               const collapsed = collapsedQueues.has(section.id)
               return (
                 <QueueSection
@@ -1042,15 +1184,52 @@ export function ConversationColumn({
                   count={section.items.length}
                   collapsed={collapsed}
                   onToggle={() => toggleQueueCollapsed(section.id!)}
-                  Icon={visual.Icon}
+                  Icon={SectionIcon}
                   iconBg={visual.bg}
                   iconFg={visual.fg}
+                  d4Tone={d4 ? inboxQueueToneD4(section.id) : undefined}
                 >
                   {renderCards(section.items)}
                 </QueueSection>
               )
             })}
-            {displayed.length === 0 && !isLoadingMore && (!isMulti || ligado) && (
+            {d4 && displayed.length === 0 && !isLoadingMore && (!isMulti || ligado) ? (
+              d4Empty?.query?.trim() ? (
+                <D4State
+                  icon={IconSearch}
+                  title={`Nenhuma conversa para “${d4Empty.query.trim()}”`}
+                  text="Busque pelo nome do contato ou por um trecho da última mensagem."
+                  actions={
+                    d4Empty.onClearSearch ? (
+                      <button type="button" className="d4-btn" onClick={d4Empty.onClearSearch}>
+                        Limpar busca
+                      </button>
+                    ) : undefined
+                  }
+                />
+              ) : d4Empty?.filtered ? (
+                <D4State
+                  icon={IconAdjustmentsHorizontal}
+                  title="Nenhuma conversa com esses filtros"
+                  text="Tire um filtro ou troque de fila para ver mais conversas."
+                  actions={
+                    d4Empty.onClearFilters ? (
+                      <button type="button" className="d4-btn" onClick={d4Empty.onClearFilters}>
+                        Limpar filtros
+                      </button>
+                    ) : undefined
+                  }
+                />
+              ) : (
+                <D4State
+                  kind="success"
+                  icon={IconCircleCheck}
+                  title="Fila vazia"
+                  text={`Nenhuma conversa ${selectedQueueIds.length > 1 ? "nestas filas" : "nesta fila"} agora.`}
+                />
+              )
+            ) : null}
+            {!d4 && displayed.length === 0 && !isLoadingMore && (!isMulti || ligado) && (
               <div className="px-2 py-6 text-center text-xs text-[var(--text-muted)]">
                 Nenhuma conversa encontrada.
               </div>

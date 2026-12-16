@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   INBOX_CHAT_MIN_WIDTH,
+  inboxD4ListDefault,
+  resolveInboxD4TabletListWidth,
   resolveInboxPanelWidths,
   resolveInboxTabletListWidth,
 } from "../inbox-panel-widths";
@@ -89,5 +91,42 @@ describe("L4 — gatilho da fila: rótulo curto só para 'Todas as conversas'", 
     expect(inboxQueueTriggerShortLabel(["todos"])).toBe("Todas");
     expect(inboxQueueTriggerShortLabel(["entrada"])).toBeUndefined();
     expect(inboxQueueTriggerShortLabel(["todos", "entrada"])).toBeUndefined();
+  });
+});
+
+describe("D4 — larguras do protótipo (.ix: lista e contato a 22% da tela)", () => {
+  const d4 = { ...none, d4: true, navRail: 76 };
+
+  it("1.366 px: lista 300, contato 301, conversa o resto, 20 px entre os painéis", () => {
+    const w = resolveInboxPanelWidths({ viewport: 1366, ...d4 });
+    expect(w.list).toBe(inboxD4ListDefault(1366));
+    expect(w.list).toBe(301);
+    expect(w.aside).toBe(301);
+    expect(w.list + w.aside + w.chat).toBe(1366 - 76 - 44 - 40);
+  });
+
+  it("1.740 px: respeita os máximos do protótipo (360 / 380)", () => {
+    const w = resolveInboxPanelWidths({ viewport: 2400, ...d4 });
+    expect(w.list).toBe(360);
+    expect(w.aside).toBe(380);
+  });
+
+  it("até 1.100 px a lista fica em 300; contato recolhido tira um vão", () => {
+    expect(inboxD4ListDefault(1024)).toBe(300);
+    const w = resolveInboxPanelWidths({ viewport: 1024, ...d4, asideCollapsed: true });
+    expect(w.aside).toBe(0);
+    expect(w.list + w.chat).toBe(1024 - 76 - 44 - 20);
+  });
+
+  it("a conversa nunca fica abaixo de 400 px (a lista cede até 220)", () => {
+    const w = resolveInboxPanelWidths({ viewport: 1100, ...d4 });
+    expect(w.chat).toBeGreaterThanOrEqual(400);
+    expect(w.list).toBeGreaterThanOrEqual(220);
+  });
+
+  it("tablet: lista de até 300 px com a conversa em 400+", () => {
+    expect(resolveInboxD4TabletListWidth(1023, 76)).toBe(300);
+    expect(resolveInboxD4TabletListWidth(768, 76)).toBe(228);
+    expect(resolveInboxD4TabletListWidth(600, 76)).toBe(220);
   });
 });

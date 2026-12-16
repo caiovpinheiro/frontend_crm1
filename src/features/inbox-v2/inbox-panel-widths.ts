@@ -21,6 +21,49 @@ export const INBOX_CHAT_MIN_WIDTH = 400;
 export const INBOX_LIST_DRAG = { min: 220, max: 520 } as const;
 export const INBOX_ASIDE_DRAG = { min: 240, max: 480 } as const;
 
+/**
+ * D4 (protótipo d4-dl.css + d4-rs.css): vão de 20 px entre a NavRail e a
+ * página, 24 px de margem à direita e 20 px entre os painéis.
+ */
+const D4_PAGE_PX = 20 + 24;
+const D4_GAP_PX = 20;
+/** A conversa nunca fica abaixo disto (`--rs-chat-min`). */
+const D4_CHAT_MIN_PX = 400;
+
+/** Lista: `clamp(300px, 22vw, 360px)`; 300 px até 1100 px de tela. */
+export function inboxD4ListDefault(viewport: number): number {
+  return viewport <= 1100 ? 300 : clamp(Math.round(viewport * 0.22), 300, 360);
+}
+/** Contato: `clamp(300px, 22vw, 380px)`. */
+export function inboxD4AsideDefault(viewport: number): number {
+  return clamp(Math.round(viewport * 0.22), 300, 380);
+}
+
+function resolveD4(
+  input: {
+    viewport: number;
+    storedList: number | null;
+    storedAside: number | null;
+    asideCollapsed: boolean;
+    navRail?: number;
+  },
+): { list: number; aside: number; chat: number } {
+  const aside = input.asideCollapsed
+    ? 0
+    : clamp(input.storedAside ?? inboxD4AsideDefault(input.viewport), INBOX_ASIDE_DRAG.min, INBOX_ASIDE_DRAG.max);
+  const gaps = aside > 0 ? 2 * D4_GAP_PX : D4_GAP_PX;
+  const available = Math.max(0, input.viewport - (input.navRail ?? NAV_RAIL_PX) - D4_PAGE_PX - gaps);
+  const wanted = input.storedList ?? inboxD4ListDefault(input.viewport);
+  const list = Math.max(INBOX_LIST_DRAG.min, Math.min(wanted, available - D4_CHAT_MIN_PX - aside));
+  return { list, aside, chat: Math.max(0, available - list - aside) };
+}
+
+/** D4 no tablet (768–1023): lista de até 300 px; conversa com pelo menos 400 px. */
+export function resolveInboxD4TabletListWidth(viewport: number, navRail: number = NAV_RAIL_PX): number {
+  const available = Math.max(0, viewport - navRail - D4_PAGE_PX - D4_GAP_PX);
+  return Math.max(INBOX_LIST_DRAG.min, Math.min(300, available - D4_CHAT_MIN_PX));
+}
+
 function clamp(n: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, n));
 }
@@ -35,7 +78,13 @@ export function resolveInboxPanelWidths(input: {
   asideCollapsed: boolean;
   /** Largura da NavRail (72 recolhida, 220 expandida). */
   navRail?: number;
+  /**
+   * Nova interface (D4, protótipo `.ix`): larguras do protótipo (lista e
+   * contato a 22% da tela, conversa com pelo menos 400 px).
+   */
+  d4?: boolean;
 }): { list: number; aside: number; chat: number } {
+  if (input.d4) return resolveD4(input);
   const available = Math.max(
     0,
     input.viewport - (input.navRail ?? NAV_RAIL_PX) - GAPS_PX,

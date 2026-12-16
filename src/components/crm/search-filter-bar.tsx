@@ -246,9 +246,11 @@ export function SearchFilterBar({
                 onClick={onFilterClick}
                 aria-expanded={filterOpen}
                 data-on={activeCount > 0 ? "true" : undefined}
+                data-icon={iconFilter ? "" : undefined}
+                title={iconFilter ? "Filtrar" : undefined}
               >
                 <SlidersHorizontal aria-hidden="true" />
-                <span>{filterLabel || "Filtrar"}</span>
+                <span className={iconFilter ? "d4-sr" : undefined}>{filterLabel || "Filtrar"}</span>
                 {activeCount > 0 ? (
                   <span className="d4-count">
                     {activeCount}

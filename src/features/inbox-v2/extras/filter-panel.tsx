@@ -86,6 +86,31 @@ interface InboxSearchFilterBarProps {
   period?: React.ReactNode;
   /** Tour (?) ao lado do calendário. */
   trailing?: React.ReactNode;
+  /**
+   * Nova interface (D4, protótipo `ix-tools`): busca própria, "Filtrar" como
+   * botão de ícone ao lado e os filtros ativos numa linha abaixo.
+   */
+  variant?: "d4";
+}
+
+/** Tira só os filtros que viram chip (período e ordenação ficam). */
+export function clearInboxChipFilters(f: InboxFilters): InboxFilters {
+  return {
+    ...f,
+    ownerId: undefined,
+    ownerIds: undefined,
+    withoutOwner: undefined,
+    channel: undefined,
+    channelIds: undefined,
+    stageId: undefined,
+    stageIds: undefined,
+    tagIds: undefined,
+    sources: undefined,
+    sessionExpiresWithinHours: undefined,
+    windowState: undefined,
+    lastMessageDirection: undefined,
+    painelException: undefined,
+  };
 }
 
 const CHANNEL_TYPE_LABELS: Record<string, string> = {
@@ -264,6 +289,11 @@ function inboxFilterChips(
   }
 
   return chips;
+}
+
+/** Há filtro que corta a lista (chips; ordenação não conta). */
+export function hasInboxChipFilters(f: InboxFilters): boolean {
+  return countActive(f) - (sortIdFromFilters(f) !== DEFAULT_SORT_ID ? 1 : 0) > 0;
 }
 
 function countActive(f: InboxFilters): number {
@@ -583,7 +613,9 @@ export function InboxSearchFilterBar({
   onPickConversation,
   period,
   trailing,
+  variant,
 }: InboxSearchFilterBarProps) {
+  const d4 = variant === "d4";
   const [open, setOpen] = React.useState(false);
   const activeCount = countActive(filters);
   const chips = React.useMemo(
@@ -660,6 +692,11 @@ export function InboxSearchFilterBar({
             ariaLabel="Buscar contatos e negócios"
             tooltipLabel="Filtrar conversas"
             chips={chips}
+            variant={d4 ? "d4" : undefined}
+            filterLabel={d4 ? false : undefined}
+            onClearChips={
+              d4 ? () => onChangeFilters(clearInboxChipFilters(filters)) : undefined
+            }
           />
         </div>
         {rowEnd ? (

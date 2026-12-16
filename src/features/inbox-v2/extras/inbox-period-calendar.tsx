@@ -17,12 +17,24 @@ export function isInboxPeriodActive(f: InboxFilters): boolean {
 export function InboxPeriodCalendar({
   filters,
   onChange,
+  openRequest,
+  anchorOnly,
+  onClosed,
 }: {
   filters: InboxFilters
   onChange: (next: InboxFilters) => void
+  /** D4: abre pelo item "Período" do menu ⋯ da lista. */
+  openRequest?: number
+  anchorOnly?: boolean
+  onClosed?: () => void
 }) {
   return (
-    <PeriodCalendarButton active={isInboxPeriodActive(filters)}>
+    <PeriodCalendarButton
+      active={isInboxPeriodActive(filters)}
+      openRequest={openRequest}
+      anchorOnly={anchorOnly}
+      onClosed={onClosed}
+    >
       <PeriodIsoRangePanel
         from={filters.lastMessageFrom ?? ""}
         to={filters.lastMessageTo ?? ""}

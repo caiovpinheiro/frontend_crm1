@@ -29,7 +29,9 @@ function InboxTabletBody({
   hasActiveConversation,
   drawerOpen,
   onDrawerChange,
+  d4 = false,
 }: {
+  d4?: boolean;
   convWidth: number;
   conversationColumn: React.ReactNode;
   chat: React.ReactNode;
@@ -50,7 +52,7 @@ function InboxTabletBody({
   return (
     <div
       data-testid="inbox-tablet-body"
-      className="relative grid min-h-0 flex-1 gap-2"
+      className={cn("relative grid min-h-0 flex-1", d4 ? "d4-ix" : "gap-2")}
       style={{ gridTemplateColumns: `${convWidth}px minmax(0, 1fr)` }}
     >
       {conversationColumn}
@@ -130,7 +132,13 @@ export function InboxShell({
   mobileCallButton,
   templateModal,
   extraDialogs,
+  d4Header,
 }: {
+  /**
+   * Nova interface (D4, protótipo `head("Inbox", …)`): título e subtítulo com
+   * as filas no lugar do PageHeader; a busca fica na lista.
+   */
+  d4Header?: { title: string; subtitle?: string };
   pageHeader?: { icon: React.ReactNode; title: string };
   /** Faixa de layout: celular (painel único), tablet (lista + conversa) ou desktop (3 colunas). */
   layout: ViewportLayout;
@@ -172,7 +180,15 @@ export function InboxShell({
   // decisão de mostrar/esconder o pill nunca dependa de estado
   // pré-hidratação.
   const expandHeaderBtn = headerHydrated && headerCollapsed ? (
-    <InboxExpandHeaderButton onExpand={() => setHeaderCollapsed(false)} />
+    <InboxExpandHeaderButton d4={Boolean(d4Header)} onExpand={() => setHeaderCollapsed(false)} />
+  ) : null;
+
+  const d4HeaderNode = d4Header ? (
+    // <div> e não <header>: no celular a barra do topo já é o banner da página.
+    <div className="d4-ix-page-head">
+      <h1 className="d4-page-title">{d4Header.title}</h1>
+      {d4Header.subtitle ? <p className="d4-ix-page-sub">{d4Header.subtitle}</p> : null}
+    </div>
   ) : null;
 
   const mobilePaneToggle = (
@@ -197,21 +213,25 @@ export function InboxShell({
           <div
             className={cn(
               "relative flex min-h-0 min-w-0 flex-col overflow-hidden",
-              headerCollapsed ? "gap-0" : "gap-4",
+              d4Header && "d4-ix-page",
+              headerCollapsed ? "gap-0" : d4Header ? undefined : "gap-4",
             )}
           >
             <InboxCollapsiblePageHeader
               headerHydrated={headerHydrated}
               headerCollapsed={headerCollapsed}
             >
+              {d4HeaderNode ?? (
               <PageHeader
                 icon={pageHeader.icon}
                 title={pageHeader.title}
                 center={searchFilterWithPeriod}
                 actions={<InboxCollapseHeaderButton onCollapse={() => setHeaderCollapsed(true)} />}
               />
+              )}
             </InboxCollapsiblePageHeader>
             <InboxTabletBody
+              d4={Boolean(d4Header)}
               convWidth={convWidth}
               conversationColumn={conversationColumn}
               chat={chat}
@@ -236,13 +256,21 @@ export function InboxShell({
           <div
             className={cn(
               "relative flex min-h-0 min-w-0 flex-col overflow-hidden",
-              headerCollapsed ? "gap-0" : hasActiveConversation ? "gap-1" : "gap-4",
+              d4Header && !hasActiveConversation && "d4-ix-page",
+              headerCollapsed
+                ? "gap-0"
+                : hasActiveConversation
+                  ? "gap-1"
+                  : d4Header
+                    ? undefined
+                    : "gap-4",
             )}
           >
             <InboxCollapsiblePageHeader
               headerHydrated={headerHydrated}
               headerCollapsed={headerCollapsed}
             >
+              {d4HeaderNode && !hasActiveConversation ? d4HeaderNode : (
               <PageHeader
                 icon={pageHeader.icon}
                 title={pageHeader.title}
@@ -251,6 +279,7 @@ export function InboxShell({
                 className={hasActiveConversation ? "max-md:gap-y-0 max-md:pb-0" : undefined}
                 center={hasActiveConversation ? undefined : searchFilterWithPeriod}
               />
+              )}
             </InboxCollapsiblePageHeader>
             {!hasActiveConversation ? (
               <div className="min-h-0 flex-1 overflow-hidden">
@@ -290,13 +319,15 @@ export function InboxShell({
         <div
           className={cn(
             "relative flex min-h-0 min-w-0 flex-col overflow-hidden",
-            headerCollapsed ? "gap-0" : "gap-4",
+            d4Header && "d4-ix-page",
+            headerCollapsed ? "gap-0" : d4Header ? undefined : "gap-4",
           )}
         >
           <InboxCollapsiblePageHeader
             headerHydrated={headerHydrated}
             headerCollapsed={headerCollapsed}
           >
+            {d4HeaderNode ?? (
             <PageHeader
               icon={pageHeader.icon}
               title={pageHeader.title}
@@ -308,10 +339,20 @@ export function InboxShell({
                 </>
               }
             />
+            )}
           </InboxCollapsiblePageHeader>
           <div
-            className="grid min-h-0 flex-1 gap-2 transition-[grid-template-columns] duration-200"
-            style={{ gridTemplateColumns: `${convWidth}px minmax(0, 1fr) ${asideCollapsed ? "0px" : `${asideWidth}px`}` }}
+            className={cn(
+              "grid min-h-0 flex-1 transition-[grid-template-columns] duration-200",
+              d4Header ? "d4-ix" : "gap-2",
+            )}
+            data-aside={d4Header ? String(!asideCollapsed) : undefined}
+            style={{
+              gridTemplateColumns:
+                d4Header && asideCollapsed
+                  ? `${convWidth}px minmax(0, 1fr)`
+                  : `${convWidth}px minmax(0, 1fr) ${asideCollapsed ? "0px" : `${asideWidth}px`}`,
+            }}
           >
             {conversationColumn}
             {chat}

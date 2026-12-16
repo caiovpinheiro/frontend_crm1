@@ -1,13 +1,24 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import {
   IconBell,
   IconBellOff,
+  IconCalendar,
+  IconCheck,
   IconCircleCheck,
+  IconDots,
+  IconLayoutNavbarCollapse,
+  IconRefresh,
   IconRotateClockwise,
   IconSquareCheck,
 } from "@tabler/icons-react";
 import { Plus } from "lucide-react";
+
+import {
+  computePopoverPosition,
+  usePortalPopover,
+} from "@/features/pipeline-v2/extras/use-portal-popover";
 
 import { RequirePermission } from "@/components/auth/require-permission";
 import { ButtonGlass } from "@/components/crm/button-glass";
@@ -217,5 +228,160 @@ export function InboxBulkResolveDialogs({
         }
       />
     </>
+  );
+}
+
+/**
+ * Nova interface (D4): menu ⋯ da lista de conversas. O protótipo não tem
+ * estas funções; o dono decidiu mantê-las aqui (Atualizar fila, Período,
+ * Notificações, Seleção de múltiplas e Ocultar cabeçalho).
+ */
+export function InboxListMenuD4({
+  soundMuted,
+  setSoundMuted,
+  selectionMode,
+  onEnterSelectionMode,
+  onExitSelectionMode,
+  onRefresh,
+  isRefreshing = false,
+  onOpenPeriod,
+  periodActive = false,
+  onHideHeader,
+  triggerRef: externalTriggerRef,
+}: {
+  soundMuted: boolean;
+  setSoundMuted: (muted: boolean) => void;
+  selectionMode: boolean;
+  onEnterSelectionMode: () => void;
+  onExitSelectionMode: () => void;
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
+  onOpenPeriod?: () => void;
+  periodActive?: boolean;
+  onHideHeader?: () => void;
+  /** Recebe o botão ⋯ (o painel de Período devolve o foco a ele). */
+  triggerRef?: React.MutableRefObject<HTMLButtonElement | null>;
+}) {
+  const { open, rect, triggerRef, popoverRef, toggle, close } = usePortalPopover();
+  const pos = computePopoverPosition(rect, 280, 264);
+  const run = (fn?: () => void) => () => {
+    close();
+    fn?.();
+  };
+  return (
+    <div data-tour="inbox-list-more" className="d4-ix-more">
+      <button
+        ref={(el) => {
+          triggerRef.current = el;
+          if (externalTriggerRef) externalTriggerRef.current = el;
+        }}
+        type="button"
+        className="d4-btn d4-ix-tool"
+        aria-label="Mais ações da lista"
+        title="Mais ações"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={toggle}
+      >
+        <IconDots aria-hidden />
+        {isRefreshing ? <span className="d4-sr" role="status">Sincronizando conversas</span> : null}
+      </button>
+      {open && rect && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              ref={popoverRef}
+              role="menu"
+              aria-label="Mais ações da lista"
+              className="d4-menu"
+              style={{
+                position: "fixed",
+                top: pos.top,
+                left: Math.max(8, rect.right - 264),
+                width: 264,
+                zIndex: "var(--z-popover)",
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  e.preventDefault();
+                  close();
+                  triggerRef.current?.focus();
+                  return;
+                }
+                // Menu: setas, Home e End andam entre os itens habilitados.
+                if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+                const items = Array.from(
+                  e.currentTarget.querySelectorAll<HTMLButtonElement>(".d4-menu-item:not(:disabled)"),
+                );
+                if (!items.length) return;
+                const at = items.indexOf(document.activeElement as HTMLButtonElement);
+                const next =
+                  e.key === "Home"
+                    ? 0
+                    : e.key === "End"
+                      ? items.length - 1
+                      : (at + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+                items[next]?.focus();
+                e.preventDefault();
+              }}
+            >
+              {onRefresh ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="d4-menu-item"
+                  disabled={isRefreshing}
+                  autoFocus
+                  onClick={run(onRefresh)}
+                >
+                  <IconRefresh aria-hidden />
+                  <span>{isRefreshing ? "Sincronizando…" : "Atualizar fila"}</span>
+                </button>
+              ) : null}
+              {onOpenPeriod ? (
+                <button type="button" role="menuitem" className="d4-menu-item" onClick={run(onOpenPeriod)}>
+                  <IconCalendar aria-hidden />
+                  <span className="d4-menu-t">
+                    <span>Período</span>
+                    <span className="d4-menu-d">{periodActive ? "Filtro de período ativo" : "Última mensagem ou criação"}</span>
+                  </span>
+                </button>
+              ) : null}
+              <div className="d4-menu-sep" role="separator" />
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={!soundMuted}
+                className="d4-menu-item"
+                onClick={run(() => setSoundMuted(!soundMuted))}
+              >
+                {soundMuted ? <IconBellOff aria-hidden /> : <IconBell aria-hidden />}
+                <span className="d4-menu-t">Notificações</span>
+                {!soundMuted ? <IconCheck className="d4-own-ck" aria-hidden /> : null}
+              </button>
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={selectionMode}
+                className="d4-menu-item"
+                onClick={run(selectionMode ? onExitSelectionMode : onEnterSelectionMode)}
+              >
+                <IconSquareCheck aria-hidden />
+                <span className="d4-menu-t">Seleção de múltiplas</span>
+                {selectionMode ? <IconCheck className="d4-own-ck" aria-hidden /> : null}
+              </button>
+              {onHideHeader ? (
+                <>
+                  <div className="d4-menu-sep" role="separator" />
+                  <button type="button" role="menuitem" className="d4-menu-item" onClick={run(onHideHeader)}>
+                    <IconLayoutNavbarCollapse aria-hidden />
+                    <span>Ocultar cabeçalho</span>
+                  </button>
+                </>
+              ) : null}
+            </div>,
+            document.body,
+          )
+        : null}
+    </div>
   );
 }
