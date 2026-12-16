@@ -111,6 +111,16 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
   } else {
     await expect(page.locator(".d4-hero")).toHaveCount(0);
   }
+  // Corpo do painel: a aba ativa (Conversa) é sublinhada na D4 (sem fundo) e
+  // preenchida na interface atual — o CSS da D4 não vaza para a atual.
+  const activeTab = page.locator('[data-d4-part="tab"][data-d4-active]').first();
+  await expect(activeTab).toContainText("Conversa");
+  const tabBg = await activeTab.evaluate((el) => getComputedStyle(el).backgroundColor);
+  if (ui === "d4") expect(tabBg).toBe("rgba(0, 0, 0, 0)");
+  else expect(tabBg).not.toBe("rgba(0, 0, 0, 0)");
+  // Perfil/Produto: só a presença aqui. A troca é intermitente no modo
+  // preview (nas duas interfaces), então é conferida à mão no DEV.
+  await expect(page.locator('[data-d4-part="side-tab"]')).toHaveCount(2);
   await page.goto("/pipeline");
   await page.getByRole("button", { name: "Lista", exact: true }).click();
   // A Lista vem de /api/deals (mock à parte do board): conferir uma linha

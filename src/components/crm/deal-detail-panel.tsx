@@ -1122,13 +1122,13 @@ export function DealDetailPanel({
             </div>
 
             {/* Conteúdo rolável: lista densa de campos */}
-            <div className="aside-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-4">
+            <div data-d4-part="aside" className="aside-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 py-4">
                 <div className="flex min-w-0 flex-col gap-5">
                   {/* Origem + Tags migraram para dentro do hero (paridade com o
                       aside do inbox). */}
 
                   {/* ── Abas: Perfil / Produto + toggle de visão (ref. Stitch) ── */}
-                  <nav className="flex items-center gap-2" aria-label="Alternar entre Perfil e Produto">
+                  <nav data-d4-part="side-tabs" className="flex items-center gap-2" aria-label="Alternar entre Perfil e Produto">
                     {SIDEBAR_TAB_ITEMS.map((item) => {
                       const active = activeSidebarTab === item.value
                       return (
@@ -1137,6 +1137,7 @@ export function DealDetailPanel({
                           type="button"
                           onClick={() => setActiveSidebarTab(item.value as SidebarTab)}
                           aria-pressed={active}
+                          data-d4-part="side-tab"
                           className={cn(
                             "flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition-colors",
                             active
@@ -1452,12 +1453,13 @@ export function DealDetailPanel({
                                           return (
                                             <div
                                               key={field.fieldId}
+                                              data-d4-part="cell"
                                               className={cn(
                                                 "flex min-w-0 max-w-full flex-col items-start gap-0.5 rounded-xl border border-slate-100 bg-slate-50 p-2.5",
                                                 isLong && "col-span-2",
                                               )}
                                             >
-                                              <span className="text-[11px] font-medium text-slate-500">
+                                              <span data-d4-part="cell-label" className="text-[11px] font-medium text-slate-500">
                                                 {field.label}
                                               </span>
                                               <div className="min-w-0 w-full max-w-full">
@@ -1720,10 +1722,10 @@ function TabsBar({
   onChange: (id: TabId) => void
 }) {
   return (
-    <div className="shrink-0 border-b border-[var(--glass-border-subtle)]">
+    <div data-d4-part="tabs" className="shrink-0 border-b border-[var(--glass-border-subtle)]">
       <header className="flex items-center gap-2 px-4 py-3">
         {/* Borda/radius no scroller — H-scroll não corta a pílula em reta. */}
-        <div className="toolbar-hscroll min-w-0 max-w-full flex-1 overflow-x-auto overscroll-x-contain rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-tour="pipeline-chat-tabs">
+        <div data-d4-part="tabs-scroll" className="toolbar-hscroll min-w-0 max-w-full flex-1 overflow-x-auto overscroll-x-contain rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-tour="pipeline-chat-tabs">
           <div className="inline-flex w-max flex-nowrap items-center gap-1">
             {TABS.map((tab) => {
               const Icon = tab.icon
@@ -1733,6 +1735,9 @@ function TabsBar({
                   key={tab.id}
                   type="button"
                   onClick={() => onChange(tab.id)}
+                  data-d4-part="tab"
+                  data-d4-active={isActive ? "" : undefined}
+                  aria-current={isActive ? "page" : undefined}
                   {...(tab.id === "keeps" ? { "data-tour": "keeps-chat-tab" } : {})}
                   className={cn(
                     "inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 font-display text-[12px] font-bold transition-all",
@@ -1968,7 +1973,7 @@ function FieldCard({
   children: React.ReactNode
 }) {
   return (
-    <section className="overflow-hidden rounded-[var(--radius-xl)] border border-slate-100 bg-white shadow-sm">
+    <section data-d4-part="blk" className="overflow-hidden rounded-[var(--radius-xl)] border border-slate-100 bg-white shadow-sm">
       {/* Header com título + alça — agora DENTRO do card branco, para que
           título e conteúdo fiquem no MESMO container (igual ao hero e ao
           aside do inbox). Antes o título flutuava acima do card. */}
@@ -1983,7 +1988,7 @@ function FieldCard({
           </span>
         )}
         {title && (
-          <span className="flex min-w-0 flex-1 items-center gap-1.5 text-slate-600">
+          <span data-d4-part="blk-title" className="flex min-w-0 flex-1 items-center gap-1.5 text-slate-600">
             {title === "Contato" ? (
               <IconUser size={16} className="shrink-0 text-orange-500" />
             ) : title === "Extensão" ? (

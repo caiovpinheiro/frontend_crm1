@@ -273,3 +273,29 @@
 .ui-d4 .d4-callout > div { min-width: 0; }
 .ui-d4 .d4-callout-title { margin: 0; font: 600 0.875rem/1.25rem var(--font-sans); color: color-mix(in oklab, var(--d4-t-fg, var(--status-info-fg)) 85%, var(--foreground)); }
 .ui-d4 .d4-callout-text { margin: 0; color: var(--foreground); overflow-wrap: anywhere; }
+
+/* ═══ Corpo do painel do negócio: abas, Perfil/Produto e blocos (d4.html .tabs/.tab, .seg, .blk) ═══ */
+/* As partes do painel atual ganham data-d4-part (sem efeito fora da D4). */
+.ui-d4 [data-d4-part="tabs"] { border-bottom: 1px solid var(--d-divider); background: transparent; }
+.ui-d4 [data-d4-part="tabs"] > header { padding: 0 12px; }
+.ui-d4 [data-d4-part="tabs-scroll"] { padding: 0; border: 0; border-radius: 0; background: transparent; }
+.ui-d4 [data-d4-part="tab"] { position: relative; height: 44px; padding: 0 14px; border-radius: 10px 10px 0 0; background: transparent; box-shadow: none; color: var(--muted-foreground); font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 [data-d4-part="tab"]:hover { color: var(--foreground); }
+.ui-d4 [data-d4-part="tab"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 [data-d4-part="tab"][data-d4-active] { background: transparent; box-shadow: none; color: var(--foreground); font-weight: 600; }
+.ui-d4 [data-d4-part="tab"][data-d4-active]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--primary); }
+.ui-d4 [data-d4-part="tab"] > svg { width: 16px; height: 16px; }
+.ui-d4 [data-d4-part="tab"] > span { min-width: 20px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--ctl-bg); color: var(--muted-foreground); font: 600 0.6875rem/1.125rem var(--font-sans); text-align: center; }
+.ui-d4 [data-d4-part="tab"][data-d4-active] > span { background: var(--primary); color: var(--primary-foreground); }
+
+.ui-d4 [data-d4-part="side-tab"] { min-height: 40px; border: 0; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--muted-foreground); font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 [data-d4-part="side-tab"]:hover { background: var(--ctl-bg-hover); color: var(--foreground); }
+.ui-d4 [data-d4-part="side-tab"][aria-pressed="true"] { border: 0; background: var(--primary); box-shadow: none; color: var(--primary-foreground); font-weight: 600; }
+
+.ui-d4 [data-d4-part="aside"] [data-d4-part="blk"] { border: 0; border-radius: 16px; background: var(--d-work); box-shadow: none; }
+.ui-d4 [data-d4-part="aside"] [data-d4-part="blk-title"] { color: var(--muted-foreground); font: 600 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 [data-d4-part="aside"] [data-d4-part="blk-title"] svg { color: var(--muted-foreground); }
+.ui-d4 [data-d4-part="aside"] [data-d4-part="cell"] { border: 0; border-radius: 12px; background: var(--card); }
+.ui-d4 [data-d4-part="aside"] [data-d4-part="cell-label"] { font: var(--d-type-meta); color: var(--muted-foreground); }
+.ui-d4 [data-d4-part="aside"] [data-d4-part="group"] > button > span { color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); letter-spacing: 0.02em; }
+.ui-d4 [data-d4-part="aside"] [data-d4-part="group"] > button > svg { color: var(--muted-foreground); }

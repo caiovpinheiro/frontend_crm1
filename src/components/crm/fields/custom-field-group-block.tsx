@@ -43,7 +43,7 @@ export function CustomFieldGroupBlock({
     });
   };
   return (
-    <div className="mt-1 first:mt-0">
+    <div data-d4-part="group" className="mt-1 first:mt-0">
       <button
         type="button"
         onClick={toggle}
