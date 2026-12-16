@@ -46,6 +46,7 @@ import {
 } from "@/features/inbox-v2/hooks/use-inbox-sound";
 import { useInboxSoundOwner } from "@/features/inbox-v2/hooks/use-inbox-sound-owner";
 import { usePushSubscription } from "@/hooks/use-push-subscription";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { subscribeSSEEvents } from "@/hooks/use-sse";
 import { apiUrl } from "@/lib/api";
 import { markJustArrived } from "@/lib/just-arrived";
@@ -245,6 +246,13 @@ const PERMISSION_DISMISS_KEY = "inbox:notification-prompt-dismissed";
  * fechar a aba.
  */
 function NotificationPermissionButton() {
+  // Nova interface (D4): sem o aviso flutuante, como no protótipo (decisão do
+  // dono, 16/12/2026); ativar notificações fica em Configurações › Notificações.
+  const d4 = useUiD4Active();
+  return d4 ? null : <NotificationPermissionPill />;
+}
+
+function NotificationPermissionPill() {
   const push = usePushSubscription();
   const [permission, setPermission] = useState<NotificationPermission | null>(null);
   const [dismissed, setDismissed] = useState(true);

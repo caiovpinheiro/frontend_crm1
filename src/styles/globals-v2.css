@@ -1430,3 +1430,13 @@ html.ui-d4 .v2-root {
   from { transform: translateY(24px); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
+
+/* Kanban da nova interface (D4) no computador: margens da página do
+   protótipo (.page: 12px em cima, 24px dos lados a partir do menu). */
+@media (min-width: 768px) {
+  html.ui-d4 .v2-root .v2-screen:has(.d4-board) {
+    padding-top: 12px;
+    padding-right: 24px;
+    column-gap: 20px;
+  }
+}
