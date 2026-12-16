@@ -236,8 +236,12 @@
 .ui-d4 .d4-hero-title { margin: 0; font: 600 1.125rem/1.5rem var(--font-sans); color: var(--d4-hero-fg); overflow-wrap: anywhere; }
 .ui-d4 .d4-hero-cap { margin: 0; font: var(--d-type-meta); color: var(--d4-hero-muted); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-hero-line { display: flex; flex-wrap: wrap; align-items: center; row-gap: 6px; gap: 8px; min-width: 0; }
-.ui-d4 .d4-hero-stage { flex: none; min-width: 0; max-width: 100%; }
-.ui-d4 .d4-hero-stage button, .ui-d4 .d4-hero-stage-static { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; max-width: 100%; margin-left: -8px; padding: 2px 8px; border: 0; border-radius: var(--radius-pill); background: transparent; box-shadow: none; color: var(--d4-hero-fg); font: 700 1.0625rem/1.375rem var(--font-sans); letter-spacing: var(--d-tracking-display); text-transform: none; }
+/* A etapa não é cortada ("Propo…"): o rótulo quebra em duas linhas se for longo,
+   e o responsável desce de linha quando os dois não cabem (protótipo, RODADA L).
+   A margem negativa fica no wrapper: no botão, ela encolhia a largura calculada. */
+.ui-d4 .d4-hero-stage { flex: 0 1 auto; min-width: 0; max-width: 100%; margin-left: -8px; }
+.ui-d4 .d4-hero-stage button > span:not(:first-child) { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.ui-d4 .d4-hero-stage button, .ui-d4 .d4-hero-stage-static { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; max-width: 100%; padding: 2px 8px; border: 0; border-radius: var(--radius-pill); background: transparent; box-shadow: none; color: var(--d4-hero-fg); font: 700 1.0625rem/1.375rem var(--font-sans); letter-spacing: var(--d-tracking-display); text-transform: none; }
 .ui-d4 .d4-hero-stage button:hover, .ui-d4 .d4-hero-stage button[aria-expanded="true"] { background: var(--d4-hero-line); color: var(--d4-hero-fg); }
 .ui-d4 .d4-hero-stage svg { width: 16px; height: 16px; flex: none; }
 .ui-d4 .d4-hero-stage .d4-sdot { width: 10px; height: 10px; background: var(--d4-stage); }
