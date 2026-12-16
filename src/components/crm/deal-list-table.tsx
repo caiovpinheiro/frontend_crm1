@@ -16,6 +16,17 @@ import { ListHScroll } from "./list-hscroll";
 import { LIST_PAGE_STACK_CLASS } from "./pagination-glass";
 import { SortableHeader, type SortDir } from "./sortable-header";
 import { StageDot } from "./stage-dot";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { IconCircleX, IconTrophy } from "@tabler/icons-react";
+import {
+  D4Avatar,
+  D4Badge,
+  D4StagePill,
+  firstNameD4,
+  formatBrlD4,
+  formatCalendarDateD4,
+  formatMessageTimeD4,
+} from "./d4";
 
 export type DealListStatus = "OPEN" | "WON" | "LOST";
 export type DealListTab = "abertos" | "ganhos" | "perdidos" | "todos";
@@ -47,6 +58,17 @@ export interface DealListRow {
   /** ISO da última interação (mensagem ou alteração do negócio). */
   lastInteractionAt?: string | null;
   status: DealListStatus;
+  // ── Usados só pela nova interface (D4); a atual ignora. ──
+  /** Valor numérico (K03: centavos só quando não são zero). */
+  valueNum?: number;
+  /** Criação ISO (K04/K05: "#N · 02/12"). */
+  createdAtIso?: string;
+  /** Posição da etapa no funil (cor da pílula, K06). */
+  stagePosition?: number;
+  contactId?: string | null;
+  contactAvatarUrl?: string | null;
+  ownerId?: string | null;
+  ownerAvatarUrl?: string | null;
 }
 
 export const DEAL_LIST_COLUMNS: {
@@ -171,6 +193,8 @@ export function DealListTable({
     else setInternalSelected(next);
   };
   const { getWidth, setWidth } = useColumnWidths(WIDTHS_STORAGE_KEY, COLUMN_WIDTH_DEFAULTS);
+  // Nova interface (D4): mesmas colunas e lógica, células com as peças K01–K12.
+  const d4 = useUiD4Active();
 
   const columns = useMemo(() => resolveColumns(visibleColumns), [visibleColumns]);
   const gridTemplate = [
@@ -235,7 +259,85 @@ export function DealListTable({
     });
   };
 
+  function renderCellD4(d: DealListRow, key: DealListColumnKey) {
+    switch (key) {
+      case "dealTitle": {
+        // Data inválida/ausente não deixa "#1 · " pendurado: mostra só o que existe.
+        const created =
+          (d.createdAtIso ? formatCalendarDateD4(d.createdAtIso) : "") || d.createdAt || "";
+        const caption = [d.number != null ? `#${d.number}` : "", created].filter(Boolean).join(" · ");
+        return (
+          <div className="d4-list-deal">
+            <span className="d4-list-title" title={d.dealTitle}>{d.dealTitle}</span>
+            {caption ? <span className="d4-caption">{caption}</span> : null}
+          </div>
+        );
+      }
+      case "contactName":
+        return (
+          <div className="d4-list-contact">
+            <D4Avatar
+              size="sm"
+              name={d.contactName}
+              seed={d.contactId ?? d.contactName}
+              imageUrl={d.contactAvatarUrl ?? null}
+              channel={d.channel ?? null}
+              srLabel={false}
+            />
+            <span className="d4-list-title" title={d.contactName}>{d.contactName}</span>
+          </div>
+        );
+      case "value":
+        return (d.valueNum ?? 0) > 0 ? (
+          <strong className="d4-list-value">{formatBrlD4(d.valueNum as number)}</strong>
+        ) : (
+          <span className="d4-meta">Sem valor</span>
+        );
+      case "stageName":
+        return (
+          <D4StagePill
+            name={d.stageName}
+            tone={
+              d.status === "WON" ? "won" : d.status === "LOST" ? "lost" : (d.stagePosition ?? 0) + 1
+            }
+          />
+        );
+      case "ownerName":
+        return d.ownerName ? (
+          <span className="d4-list-owner" title={d.ownerName}>
+            <D4Avatar size="xs" name={d.ownerName} seed={d.ownerId ?? d.ownerName} imageUrl={d.ownerAvatarUrl ?? null} srLabel={false} />
+            <span>{firstNameD4(d.ownerName) || d.ownerName}</span>
+          </span>
+        ) : (
+          <span className="d4-meta">Sem responsável</span>
+        );
+      case "lastInteractionAt":
+        return (
+          <span className="d4-meta">
+            {d.lastInteractionAt ? formatMessageTimeD4(d.lastInteractionAt) : "—"}
+          </span>
+        );
+      case "createdAt":
+        return (
+          <span className="d4-meta">
+            {(d.createdAtIso ? formatCalendarDateD4(d.createdAtIso) : "") || d.createdAt || "—"}
+          </span>
+        );
+      case "status":
+        return d.status === "WON" ? (
+          <D4Badge tone="success" icon={<IconTrophy aria-hidden />}>Ganho</D4Badge>
+        ) : d.status === "LOST" ? (
+          <D4Badge icon={<IconCircleX aria-hidden />}>Perdido</D4Badge>
+        ) : (
+          <D4Badge tone="info">Aberto</D4Badge>
+        );
+      default:
+        return null;
+    }
+  }
+
   function renderCell(d: DealListRow, key: DealListColumnKey) {
+    if (d4) return renderCellD4(d, key);
     switch (key) {
       case "dealTitle":
         return (
@@ -361,6 +463,8 @@ export function DealListTable({
             return (
               <DataRow
                 key={d.id}
+                data-d4-part={view === "cards" ? "list-row" : undefined}
+                data-selected={isChecked ? "" : undefined}
                 className={cn(
                   "group cursor-pointer",
                   isChecked && "border-primary bg-primary/10",

@@ -127,6 +127,18 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
   // dela, não um nome do Kanban, que só aparece até a Lista carregar.
   await expect(page.getByRole("button", { name: "Lista", exact: true })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("link", { name: "Abrir negócio Implantação CRM Acme" })).toBeVisible();
+  // Lista da nova interface: linhas com as peças D4 (K05 legenda, K01 avatar
+  // com canal, K06 pílula da etapa, K12 selo de status); na atual, nenhuma.
+  const row = page.locator('[data-d4-part="list-row"]').filter({ hasText: "Implantação CRM Acme" });
+  if (ui === "d4") {
+    // "#N · 02/12" ou só "#N" se a data faltar — nunca um "·" pendurado.
+    await expect(row.locator(".d4-list-deal .d4-caption")).toHaveText(/^#\d+( · \d{2}\/\d{2}(\/\d{4})?)?$/);
+    await expect(row.locator(".d4-stage")).toBeVisible();
+    await expect(row.locator(".d4-badge")).toBeVisible();
+    await expect(row.locator(".d4-avatar").first()).toBeVisible();
+  } else {
+    await expect(page.locator(".d4-list-deal")).toHaveCount(0);
+  }
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });

@@ -335,5 +335,12 @@ export function toDealListRow(deal: DealListItemDto): DealListRow {
     createdAt: formatDateBr(deal.createdAt),
     lastInteractionAt: deal.lastInteractionAt || deal.updatedAt || null,
     status: DEAL_STATUS_TO_LIST[deal.status] ?? "OPEN",
+    valueNum: dealValueNumber(deal.value),
+    createdAtIso: deal.createdAt,
+    stagePosition: deal.stage.position,
+    contactId: deal.contact?.id ?? null,
+    contactAvatarUrl: deal.contact?.avatarUrl ?? null,
+    ownerId: deal.owner?.id ?? null,
+    ownerAvatarUrl: deal.owner?.avatarUrl ?? null,
   };
 }

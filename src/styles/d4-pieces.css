@@ -299,3 +299,14 @@
 .ui-d4 [data-d4-part="aside"] [data-d4-part="cell-label"] { font: var(--d-type-meta); color: var(--muted-foreground); }
 .ui-d4 [data-d4-part="aside"] [data-d4-part="group"] > button > span { color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); letter-spacing: 0.02em; }
 .ui-d4 [data-d4-part="aside"] [data-d4-part="group"] > button > svg { color: var(--muted-foreground); }
+
+/* ═══ Lista do Pipeline (linhas em cartão; d4-b.js lista com as peças K01–K12) ═══ */
+.ui-d4 [data-d4-part="list-row"] { border: 0; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); }
+.ui-d4 [data-d4-part="list-row"]:hover { background: var(--d-card-bg); box-shadow: var(--d-card-shadow-hover); }
+.ui-d4 [data-d4-part="list-row"][data-selected] { outline: 2px solid var(--primary); outline-offset: -2px; background: var(--d-card-bg); }
+.ui-d4 .d4-list-deal { display: grid; gap: 2px; min-width: 0; }
+.ui-d4 .d4-list-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 0.875rem/1.25rem var(--font-sans); color: var(--foreground); }
+.ui-d4 .d4-list-contact { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ui-d4 .d4-list-value { font: 600 0.875rem/1.25rem var(--d-num-font); font-variant-numeric: tabular-nums; color: var(--foreground); white-space: nowrap; }
+.ui-d4 .d4-list-owner { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font: var(--d-type-label); color: var(--foreground); }
+.ui-d4 .d4-list-owner > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
