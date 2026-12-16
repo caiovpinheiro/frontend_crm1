@@ -2190,6 +2190,12 @@ function DroppableColumnBody({
   const allSelected = fullySelected && totalInColumn > 0;
   const someSelected = allSelected || selectedInColumnCount > 0;
   const selectedCount = allSelected ? totalInColumn : selectedInColumnCount;
+  // Nova interface (D4): cor e número da etapa no cabeçalho da coluna.
+  const d4Tone = useMemo(() => d4StageTone(stages, column.stageId), [stages, column.stageId]);
+  const d4Position = useMemo(() => {
+    const i = stages.findIndex((st) => st.id === column.stageId);
+    return i >= 0 ? i + 1 : undefined;
+  }, [stages, column.stageId]);
 
   const onDealClickRef = useRef(onDealClick);
   const onAddDealRef = useRef(onAddDeal);
@@ -2334,6 +2340,8 @@ function DroppableColumnBody({
       dealsContainerProps={dealsContainerProps}
       placeholderSlot={provided.placeholder}
       renderDeal={renderDeal}
+      d4Tone={d4Tone}
+      d4Position={d4Position}
     />
   );
 }

@@ -161,3 +161,22 @@
 .ui-d4 .d4-deal-move-btn { display: flex; min-width: 0; max-width: 100%; padding: 0; border: 0; border-radius: var(--radius-pill); background: none; cursor: pointer; }
 .ui-d4 .d4-deal-move-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 .ui-d4 .d4-deal-move-btn:disabled { cursor: wait; opacity: 0.6; }
+
+/* ═══ Coluna do Kanban (d4-b.css .b-col) ═══ */
+.ui-d4 .d4-col { --d4-stage: var(--d-stage-1); display: flex; flex: 0 0 var(--d-kanban-col, 300px); width: var(--d-kanban-col, 300px); min-width: 0; min-height: 0; flex-direction: column; gap: 12px; border-radius: var(--radius-card); }
+.ui-d4 .d4-col[data-si="2"] { --d4-stage: var(--d-stage-2); }
+.ui-d4 .d4-col[data-si="3"] { --d4-stage: var(--d-stage-3); }
+.ui-d4 .d4-col[data-si="4"] { --d4-stage: var(--d-stage-4); }
+.ui-d4 .d4-col[data-si="won"] { --d4-stage: var(--status-success); }
+.ui-d4 .d4-col[data-si="lost"] { --d4-stage: var(--status-neutral); }
+.ui-d4 .d4-col-head { display: grid; flex: none; gap: 8px; padding: 14px 16px; border-radius: var(--radius-card); background: color-mix(in oklab, var(--d4-stage) 14%, var(--card)); }
+.ui-d4 .d4-col-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.ui-d4 .d4-col-ic { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--radius-tag); background: color-mix(in oklab, var(--d4-stage) 26%, var(--card)); color: var(--foreground); font: 600 0.8125rem/1 var(--font-sans); }
+.ui-d4 .d4-col-ic > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-col-name { flex: 1; min-width: 0; margin: 0; font: 600 0.9375rem/1.375rem var(--font-sans); color: var(--foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-col-sum { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font: var(--d-type-body); color: var(--foreground); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-col-sum strong { font-weight: 600; }
+.ui-d4 .d4-col-list { display: flex; flex: 1; min-height: 96px; flex-direction: column; gap: 12px; overflow-x: hidden; overflow-y: auto; padding: 2px 2px 12px; }
+.ui-d4 .d4-col-empty { margin: 0; padding: 20px 16px; border-radius: var(--radius-card); background: color-mix(in oklab, var(--d-card-bg) 55%, transparent); text-align: center; }
+.ui-d4 .d4-col-sentinel { height: 1px; flex: none; }
+.ui-d4 .d4-col-more { width: 100%; flex: none; border: 1px dashed color-mix(in oklab, var(--primary) 35%, transparent); background: color-mix(in oklab, var(--primary) 6%, transparent); box-shadow: none; color: var(--primary-text, var(--primary)); }

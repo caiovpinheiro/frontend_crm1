@@ -12,6 +12,9 @@ import {
 import type { HTMLAttributes, ReactNode } from "react"
 import { memo, useCallback, useRef } from "react"
 import { useScrollLoadMore } from "@/hooks/use-scroll-load-more"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
+import { IconCircleX, IconTrophy } from "@tabler/icons-react"
+import type { D4StageTone } from "./d4"
 import { DealCard, type Deal } from "./deal-card"
 
 export type ColumnColor = "novo" | "quali" | "proposta" | "nego" | "fecha"
@@ -77,6 +80,18 @@ interface KanbanColumnProps {
     loading: boolean
     onClick: () => void
   }
+  /**
+   * Nova interface (D4): cor da etapa pela posição (1–4) ou ganho/perdido,
+   * a mesma da pílula de etapa do card (K06). Sem a D4, ignorado.
+   */
+  d4Tone?: D4StageTone
+  /** Número da etapa no funil, mostrado no cabeçalho da coluna na D4. */
+  d4Position?: number
+}
+
+function d4ToneAttr(tone: D4StageTone | undefined): string {
+  if (tone === "won" || tone === "lost") return tone
+  return String((((tone ?? 1) - 1) % 4 + 4) % 4 + 1)
 }
 
 const colorMap: Record<ColumnColor, string> = {
@@ -133,7 +148,10 @@ export const KanbanColumn = memo(function KanbanColumn({
   selection,
   addFormSlot,
   loadMore,
+  d4Tone,
+  d4Position,
 }: KanbanColumnProps) {
+  const d4 = useUiD4Active()
   const showSelectAll =
     !!selection &&
     selection.totalInColumn > 0 &&
@@ -180,6 +198,110 @@ export const KanbanColumn = memo(function KanbanColumn({
   const effectiveBg = stageColor
     ? `color-mix(in srgb, ${stageColor} 15%, transparent)`
     : colorBgMap[color]
+
+  if (d4) {
+    // Nova interface (D4): mesma lógica, apresentação do protótipo (d4-b.css .b-col).
+    const tone = d4ToneAttr(d4Tone)
+    return (
+      <section aria-label={`Coluna ${title}`} className="kanban-col d4-col" data-si={tone}>
+        <header className="d4-col-head">
+          <div className="d4-col-top">
+            {showSelectAll && selection ? (
+              <button
+                type="button"
+                className="d4-btn"
+                data-variant="icon"
+                disabled={selection.loading}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  if (selection.loading) return
+                  selection.onToggleAll()
+                }}
+                aria-label={
+                  selection.loading
+                    ? "Carregando seleção desta etapa"
+                    : selection.allSelected
+                      ? "Limpar seleção desta etapa"
+                      : "Selecionar todos desta etapa"
+                }
+                aria-pressed={selection.someSelected}
+                aria-busy={selection.loading || undefined}
+                title={
+                  selection.allSelected
+                    ? `Limpar seleção desta etapa (${selection.selectedCount})`
+                    : `Selecionar todos os ${selection.totalInColumn} desta etapa`
+                }
+              >
+                {selection.loading ? (
+                  <IconLoader2 className="animate-spin" aria-hidden />
+                ) : selection.allSelected ? (
+                  <IconSquareCheckFilled aria-hidden />
+                ) : selection.someSelected ? (
+                  <IconSquareMinus aria-hidden />
+                ) : (
+                  <IconSquare aria-hidden />
+                )}
+              </button>
+            ) : null}
+            <span className="d4-col-ic" aria-hidden="true">
+              {tone === "won" ? <IconTrophy /> : tone === "lost" ? <IconCircleX /> : (d4Position ?? tone)}
+            </span>
+            <h3 className="d4-col-name" title={title}>{title}</h3>
+            <span className="d4-count">
+              {count}
+              <span className="d4-sr"> {count === 1 ? "negócio" : "negócios"}</span>
+            </span>
+            <button
+              type="button"
+              className="d4-btn"
+              data-variant="icon"
+              onClick={onAddDeal}
+              aria-label={`Adicionar negócio em ${title}`}
+              title="Adicionar negócio"
+            >
+              <IconPlus aria-hidden />
+            </button>
+          </div>
+          <div className="d4-col-sum">
+            <strong>{total}</strong>
+          </div>
+        </header>
+
+        <div {...dealsContainerProps} ref={setDealsEl} className="kanban-scroll d4-col-list">
+          {addFormSlot}
+          {deals.map((deal, index) =>
+            renderDeal ? (
+              renderDeal(deal, index)
+            ) : (
+              <DefaultDealItem key={deal.id} deal={deal} onDealClick={onDealClick} />
+            ),
+          )}
+          {placeholderSlot}
+          {count === 0 && deals.length === 0 && !addFormSlot ? (
+            <p className="d4-col-empty d4-meta">Nenhum negócio nesta etapa. Arraste um card para cá.</p>
+          ) : null}
+          {hasLoadMore ? <div ref={sentinelRef} aria-hidden className="d4-col-sentinel" /> : null}
+          {loadMore && loadMore.remaining > 0 ? (
+            <button
+              type="button"
+              className="d4-btn d4-col-more"
+              disabled={loadMore.loading}
+              onClick={requestLoadMore}
+            >
+              {loadMore.loading ? (
+                <>
+                  <IconLoader2 className="animate-spin" aria-hidden />
+                  <span>Carregando...</span>
+                </>
+              ) : (
+                <span>{`Carregar mais (${loadMore.remaining})`}</span>
+              )}
+            </button>
+          ) : null}
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section

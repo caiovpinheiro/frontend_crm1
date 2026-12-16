@@ -25,6 +25,14 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
     await expect(page.getByRole("heading", { name: etapa, exact: true })).toBeVisible();
   }
   if (ui === "d4") {
+    // Colunas da nova interface: cabeçalho por etapa com contagem e "+".
+    const cols = page.locator("section.d4-col");
+    await expect(cols.first()).toBeVisible();
+    expect(await cols.count()).toBeGreaterThanOrEqual(3);
+    const novo = page.getByRole("region", { name: "Coluna Novo lead" });
+    await expect(novo.locator(".d4-col-head")).toContainText("Novo lead");
+    await expect(novo.getByRole("button", { name: "Adicionar negócio em Novo lead" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Coluna Ganho" }).locator(".d4-col-empty")).toBeVisible();
     // Card da nova interface; a pílula da etapa abre "Mover para" sem abrir o negócio.
     const card = page.locator("a.d4-deal").first();
     await expect(card).toBeVisible();
@@ -40,6 +48,7 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
   } else {
     await expect(page.locator("a[href*='/pipeline?deal=']").first()).toBeVisible();
     await expect(page.locator(".d4-deal")).toHaveCount(0);
+    await expect(page.locator(".d4-col")).toHaveCount(0);
   }
   // Popover do card (responsável/tags): Esc fecha e devolve o foco ao gatilho.
   const popTrigger = page.locator('a[href*="/pipeline?deal="] button[aria-haspopup="listbox"]').first();
