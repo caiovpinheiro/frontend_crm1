@@ -12,6 +12,7 @@ import {
   ActiveFilterChip,
   type ActiveFilterChipModel,
 } from "@/components/crm/active-filter-chip"
+import { D4ActiveFilters } from "@/components/crm/d4-active-filters"
 import { cn } from "@/lib/utils"
 
 /**
@@ -145,6 +146,7 @@ export function SearchFilterBar({
   clearable = false,
   leading,
   chips,
+  onClearChips,
   children,
   variant = "glass",
 }: {
@@ -171,6 +173,8 @@ export function SearchFilterBar({
   leading?: ReactNode
   /** Chips Kommo dentro da pílula (`Responsável: 7`). */
   chips?: ActiveFilterChipModel[]
+  /** D4: "Limpar tudo" na linha de filtros ativos. */
+  onClearChips?: () => void
   children?: ReactNode
 }) {
   const showClear = clearable && Boolean(value?.trim())
@@ -213,39 +217,27 @@ export function SearchFilterBar({
   if (variant === "d4") {
     return (
       <div className={cn("d4-sfb", className)}>
-        <div className="d4-search" data-chips={hasChips ? "" : undefined}>
-          {hasChips ? (
-            <SearchPillChipScroll>
-              {chips!.map((chip) => (
-                <ActiveFilterChip
-                  key={chip.id}
-                  title={chip.title}
-                  count={chip.count}
-                  onRemove={chip.onRemove}
-                />
-              ))}
-            </SearchPillChipScroll>
-          ) : (
-            <>
-              {leading ?? <Search aria-hidden="true" />}
-              <input
-                type="search"
-                value={value}
-                onChange={(e) => onChange?.(e.target.value)}
-                onFocus={onFocus}
-                onKeyDown={onKeyDown}
-                placeholder={placeholder}
-                aria-label={ariaLabel ?? placeholder}
-                autoComplete="off"
-              />
-              {showClear ? (
-                <button type="button" className="d4-search-clear" aria-label="Limpar busca" onClick={() => onChange?.("")}>
-                  <X aria-hidden="true" />
-                </button>
-              ) : null}
-            </>
-          )}
+        {/* Protótipo: a busca segue digitável com filtro; os filtros ativos
+            vão para a linha de baixo do cabeçalho (D4ActiveFilters). */}
+        <div className="d4-search">
+          {leading ?? <Search aria-hidden="true" />}
+          <input
+            type="search"
+            value={value}
+            onChange={(e) => onChange?.(e.target.value)}
+            onFocus={onFocus}
+            onKeyDown={onKeyDown}
+            placeholder={placeholder}
+            aria-label={ariaLabel ?? placeholder}
+            autoComplete="off"
+          />
+          {showClear ? (
+            <button type="button" className="d4-search-clear" aria-label="Limpar busca" onClick={() => onChange?.("")}>
+              <X aria-hidden="true" />
+            </button>
+          ) : null}
         </div>
+        {hasChips ? <D4ActiveFilters chips={chips!} onClear={onClearChips} /> : null}
         {showFilter
           ? (filterSlot ?? (
               <button

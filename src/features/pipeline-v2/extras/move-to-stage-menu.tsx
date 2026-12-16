@@ -19,6 +19,7 @@
  */
 
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { IconCircleX, IconSearch, IconTrophy } from "@tabler/icons-react";
 import * as React from "react";
 
 import { usePipelines } from "@/features/pipeline-v2/hooks";
@@ -57,6 +58,11 @@ interface MoveToStageMenuProps {
   header?: React.ReactNode;
   /** Habilita/desabilita a seção "Outro funil". Default: true. */
   enableCrossPipeline?: boolean;
+  /**
+   * Nova interface (protótipo, seletor de etapa): nome do funil com "etapa
+   * X de N", busca, etapas abertas em linha do tempo e Ganho/Perdido no pé.
+   */
+  variant?: "d4";
 }
 
 /**
@@ -113,7 +119,10 @@ export function MoveToStageMenu({
   className,
   header,
   enableCrossPipeline = true,
+  variant,
 }: MoveToStageMenuProps) {
+  const d4 = variant === "d4";
+  const [q, setQ] = React.useState("");
   const [view, setView] = React.useState<
     | { kind: "root" }
     | { kind: "pipelines" }
@@ -121,7 +130,7 @@ export function MoveToStageMenu({
   >({ kind: "root" });
 
   const { data: pipelines = [], isLoading: pipelinesLoading } = usePipelines(
-    view.kind !== "root" && enableCrossPipeline,
+    (view.kind !== "root" && enableCrossPipeline) || d4,
   );
 
   const otherPipelines = React.useMemo(
@@ -131,6 +140,91 @@ export function MoveToStageMenu({
 
   // Todas as etapas do funil atual, mesmo as fora do filtro do board.
   const rootStages = usePipelineMoveStages(currentPipelineId, stages);
+
+  if (d4 && view.kind === "root") {
+    const open = [...rootStages]
+      .filter((st) => !st.isWon && !st.isLost)
+      .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+    const won = rootStages.find((st) => st.isWon);
+    const lost = rootStages.find((st) => st.isLost);
+    const cur = open.findIndex((st) => st.id === currentStageId);
+    const needle = q.trim().toLowerCase();
+    const rows = needle ? open.filter((st) => st.name.toLowerCase().includes(needle)) : open;
+    const pipeName = pipelines.find((p) => p.id === currentPipelineId)?.name;
+    const isClosed = currentStageId != null && (won?.id === currentStageId || lost?.id === currentStageId);
+    return (
+      <div className={cn("d4-mv", className)}>
+        <p className="d4-mv-h">
+          {pipeName ?? "Mover de etapa"}
+          {cur >= 0 ? ` · etapa ${cur + 1} de ${open.length}` : ""}
+        </p>
+        <label className="d4-mv-q">
+          <IconSearch aria-hidden="true" />
+          <input
+            type="text"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar etapa"
+            aria-label="Buscar etapa"
+            autoComplete="off"
+          />
+        </label>
+        {rows.length === 0 ? (
+          <p className="d4-mv-empty" role="status">Nenhuma etapa com “{q.trim()}”</p>
+        ) : (
+          <ul className="d4-mv-l" role="listbox" aria-label={pipeName ? `Etapas de ${pipeName}` : "Etapas"}>
+            {rows.map((st) => {
+              const i = open.indexOf(st);
+              const state = cur < 0 ? "none" : i < cur ? "past" : i === cur ? "cur" : "next";
+              const isCurrent = state === "cur";
+              return (
+                <li key={st.id} role="presentation">
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={isCurrent}
+                    className="d4-mv-o"
+                    data-st={state}
+                    disabled={isPending || isCurrent}
+                    onClick={() => onSelect(st.id, currentPipelineId)}
+                  >
+                    <span className="d4-mv-dot" aria-hidden="true" />
+                    <span className="d4-mv-n">{st.name}</span>
+                    {isCurrent ? <span className="d4-mv-m">atual</span> : null}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {!isClosed && (won || lost) ? (
+          <div className="d4-mv-f">
+            {won ? (
+              <button type="button" className="d4-mv-won" disabled={isPending} onClick={() => onSelect(won.id, currentPipelineId)}>
+                <IconTrophy aria-hidden="true" />
+                <span>{won.name}</span>
+              </button>
+            ) : null}
+            {lost ? (
+              <button type="button" className="d4-mv-lost" disabled={isPending} onClick={() => onSelect(lost.id, currentPipelineId)}>
+                <IconCircleX aria-hidden="true" />
+                <span>{lost.name}…</span>
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+        {enableCrossPipeline ? (
+          <>
+            <div className="d4-menu-sep" role="separator" />
+            <button type="button" className="d4-menu-item" onClick={() => setView({ kind: "pipelines" })}>
+              <span className="min-w-0 flex-1 truncate">Outro funil…</span>
+              <ChevronRight aria-hidden="true" />
+            </button>
+          </>
+        ) : null}
+      </div>
+    );
+  }
 
   if (view.kind === "root") {
     return (
@@ -155,6 +249,36 @@ export function MoveToStageMenu({
             </button>
           </>
         ) : null}
+      </div>
+    );
+  }
+
+  if (d4 && view.kind === "pipelines") {
+    return (
+      <div className={cn("d4-mv", className)}>
+        <button type="button" className="d4-menu-item d4-mv-back" onClick={() => setView({ kind: "root" })}>
+          <ChevronLeft aria-hidden="true" />
+          <span>Outro funil</span>
+        </button>
+        <div className="d4-mv-l">
+          {pipelinesLoading ? (
+            <p className="d4-mv-empty">Carregando funis…</p>
+          ) : otherPipelines.length === 0 ? (
+            <p className="d4-mv-empty">Nenhum outro funil disponível.</p>
+          ) : (
+            otherPipelines.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className="d4-menu-item"
+                onClick={() => setView({ kind: "stages", pipelineId: p.id, pipelineName: p.name })}
+              >
+                <span className="min-w-0 flex-1 truncate">{p.name}</span>
+                <ChevronRight aria-hidden="true" />
+              </button>
+            ))
+          )}
+        </div>
       </div>
     );
   }
@@ -204,6 +328,36 @@ export function MoveToStageMenu({
       isLost: s.isLost,
     }),
   );
+
+  if (d4) {
+    const sorted = [...targetStages].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+    return (
+      <div className={cn("d4-mv", className)}>
+        <button type="button" className="d4-menu-item d4-mv-back" onClick={() => setView({ kind: "pipelines" })}>
+          <ChevronLeft aria-hidden="true" />
+          <span className="min-w-0 flex-1 truncate">{view.pipelineName}</span>
+        </button>
+        <ul className="d4-mv-l" role="listbox" aria-label={`Etapas de ${view.pipelineName}`}>
+          {sorted.map((st) => (
+            <li key={st.id} role="presentation">
+              <button
+                type="button"
+                role="option"
+                aria-selected={false}
+                className="d4-mv-o"
+                data-st="none"
+                disabled={isPending}
+                onClick={() => onSelect(st.id, view.pipelineId)}
+              >
+                <span className="d4-mv-dot" aria-hidden="true" />
+                <span className="d4-mv-n">{st.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
 
   return (
     <div className={cn("min-w-[220px]", className)}>

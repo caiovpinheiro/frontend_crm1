@@ -15,6 +15,8 @@ import {
   IconCopy,
   IconExternalLink,
   IconArrowsSplit,
+  IconTrophy,
+  IconUser,
 } from "@tabler/icons-react";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -46,6 +48,8 @@ interface DealActionsMenuProps {
   onOpen?: () => void;
   /** Item "Mover de etapa" (D4, card do Kanban). Sem ele, o item não aparece. */
   onMoveStage?: () => void;
+  /** Item "Trocar responsável" (D4, card do Kanban). Sem ele, o item não aparece. */
+  onChangeOwner?: () => void;
   /** Nome acessível do botão (K15: "Mais ações de Implantação CRM"). */
   ariaLabel?: string;
 }
@@ -60,6 +64,7 @@ export function DealActionsMenu({
   variant = "glass",
   onOpen,
   onMoveStage,
+  onChangeOwner,
   ariaLabel,
 }: DealActionsMenuProps) {
   const [open, setOpen] = useState(false);
@@ -68,7 +73,7 @@ export function DealActionsMenu({
   const [duplicateOpen, setDuplicateOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const [dropdownPos, setDropdownPos] = useState<{ top: number; right: number } | null>(null);
+  const [dropdownPos, setDropdownPos] = useState<{ top: number; right: number; left: number | null } | null>(null);
 
   const setStatus = useSetDealStatus(pipelineId, statusFilter);
   const deleteDealMut = useDeleteDeal(pipelineId, statusFilter);
@@ -89,9 +94,13 @@ export function DealActionsMenu({
     // Calcula posição fixed a partir do trigger para escapar de overflow:hidden
     if (containerRef.current) {
       const rect = containerRef.current.getBoundingClientRect();
+      // D4 (protótipo): o menu abre a partir da borda esquerda do botão; perto
+      // da borda direita da tela, alinha pela direita para não sair dela.
+      const fitsLeft = rect.left + 248 <= window.innerWidth - 8;
       setDropdownPos({
         top: rect.bottom + 6,
         right: window.innerWidth - rect.right,
+        left: variant === "d4" && fitsLeft ? rect.left : null,
       });
     }
     function onClickOutside(e: MouseEvent) {
@@ -123,7 +132,7 @@ export function DealActionsMenu({
       document.removeEventListener("mousedown", onClickOutside);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open]);
+  }, [open, variant]);
 
   function askDelete() {
     if (!dealId) return;
@@ -179,7 +188,12 @@ export function DealActionsMenu({
         <div
           ref={dropdownRef}
           className="d4-menu"
-          style={{ position: "fixed", top: dropdownPos.top, right: dropdownPos.right, zIndex: "var(--z-popover)" }}
+          style={{
+            position: "fixed",
+            top: dropdownPos.top,
+            ...(dropdownPos.left != null ? { left: dropdownPos.left } : { right: dropdownPos.right }),
+            zIndex: "var(--z-popover)",
+          }}
           role="menu"
           aria-label={ariaLabel ?? "Mais ações"}
         >
@@ -189,25 +203,36 @@ export function DealActionsMenu({
               <span>Abrir negócio</span>
             </button>
           ) : null}
+          {/* Ordem do protótipo (dealMenu): mover e responsável; ganho/perdido
+              (ou reabrir, se fechado); duplicar; excluir. */}
           {onMoveStage ? (
             <button type="button" role="menuitem" className="d4-menu-item" onClick={() => { setOpen(false); onMoveStage(); }}>
               <IconArrowsSplit aria-hidden />
-              <span>Mover de etapa</span>
+              <span className="d4-menu-t">
+                <span>Mover de etapa</span>
+                <span className="d4-menu-d">Escolher outra etapa do funil</span>
+              </span>
             </button>
           ) : null}
-          {currentStatus !== "WON" && (
-            <button type="button" role="menuitem" className="d4-menu-item" disabled={setStatus.isPending} onClick={() => apply("WON")}>
-              <IconCircleCheck aria-hidden />
-              <span>Marcar como ganho</span>
+          {onChangeOwner ? (
+            <button type="button" role="menuitem" className="d4-menu-item" onClick={() => { setOpen(false); onChangeOwner(); }}>
+              <IconUser aria-hidden />
+              <span>Trocar responsável</span>
             </button>
-          )}
-          {currentStatus !== "LOST" && (
-            <button type="button" role="menuitem" className="d4-menu-item" disabled={setStatus.isPending || lossMetaLoading} onClick={askLost}>
-              <IconCircleX aria-hidden />
-              <span>Marcar como perdido</span>
-            </button>
-          )}
-          {currentStatus !== "OPEN" && (
+          ) : null}
+          {onOpen || onMoveStage || onChangeOwner ? <div className="d4-menu-sep" role="separator" /> : null}
+          {currentStatus === "OPEN" ? (
+            <>
+              <button type="button" role="menuitem" className="d4-menu-item" disabled={setStatus.isPending} onClick={() => apply("WON")}>
+                <IconTrophy aria-hidden />
+                <span>Marcar como ganho</span>
+              </button>
+              <button type="button" role="menuitem" className="d4-menu-item" disabled={setStatus.isPending || lossMetaLoading} onClick={askLost}>
+                <IconCircleX aria-hidden />
+                <span>Marcar como perdido</span>
+              </button>
+            </>
+          ) : (
             <button type="button" role="menuitem" className="d4-menu-item" disabled={setStatus.isPending} onClick={() => apply("OPEN")}>
               <IconRefresh aria-hidden />
               <span>Reabrir negócio</span>

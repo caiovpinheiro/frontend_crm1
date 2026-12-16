@@ -66,7 +66,6 @@ export function dealFilterChips(
     chips.push({
       id: "all-stages",
       title: "Todas as fases",
-      count: 1,
       onRemove: () => onPatch({ showAllStages: undefined }),
     });
   }

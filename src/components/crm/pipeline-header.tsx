@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Kanban, List, MessagesSquare } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
+import { D4ActiveFiltersSlot } from "@/components/crm/d4-active-filters"
 import { HeaderPillToggle, SectionHeader } from "@/components/crm/section-header"
 import { SearchInput } from "@/components/crm/search-input"
 import type { PageHeaderBack } from "@/components/crm/page-header"
@@ -120,6 +121,7 @@ export function PipelineHeader({
   // Nova interface (D4): só nas visões do funil (Kanban, Flow, Lista).
   // Configurações → Pipeline (`hideActions` + `back`) segue com o layout atual.
   const d4 = useUiD4Active() && !hideActions && !back
+  const [filtersRow, setFiltersRow] = useState<HTMLDivElement | null>(null)
 
   const handleTabChange = (newTab: TabId) => {
     setTab(newTab)
@@ -215,6 +217,7 @@ export function PipelineHeader({
     // linha 1 fica só com funil, visão em ícones e "⋯" (o "+" da barra de baixo
     // cria negócio); título e resumo saem da tela, mas ficam para o leitor de tela.
     return (
+      <D4ActiveFiltersSlot.Provider value={filtersRow}>
       <header className="d4-pipe-head">
         <div className="d4-pipe-top">
           <div className="d4-pipe-title">
@@ -277,7 +280,10 @@ export function PipelineHeader({
             {secondaryTabs}
           </div>
         )}
+        {/* Filtros ativos (protótipo b-factive): preenchida pela busca. */}
+        <div ref={setFiltersRow} className="d4-factive-row" />
       </header>
+      </D4ActiveFiltersSlot.Provider>
     )
   }
 

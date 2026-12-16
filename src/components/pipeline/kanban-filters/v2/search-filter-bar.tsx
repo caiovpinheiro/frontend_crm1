@@ -163,6 +163,15 @@ export function PipelineSearchFilterBar({
           placeholder={placeholder}
           ariaLabel="Buscar e filtrar negócios"
           chips={chips}
+          onClearChips={
+            d4
+              ? () => {
+                  // Protótipo (clear-pipe): "Limpar tudo" zera filtros e busca.
+                  onClearFilters();
+                  onSearch("");
+                }
+              : undefined
+          }
           variant={d4 ? "d4" : undefined}
         />
       </div>

@@ -152,6 +152,7 @@ export function CardFieldsButtonD4({ off, onChange }: { off: D4CardRow[]; onChan
         ref={btnRef}
         type="button"
         className="d4-btn d4-pipe-tool"
+        data-on={hidden ? "" : undefined}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={hidden ? `Campos do card, ${hidden} ${hidden === 1 ? "oculto" : "ocultos"}` : "Campos do card"}
