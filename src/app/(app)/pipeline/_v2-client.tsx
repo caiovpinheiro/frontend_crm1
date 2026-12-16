@@ -26,6 +26,7 @@ import {
   IconTrophy,
   IconUpload,
   IconX,
+  IconDots,
 } from "@tabler/icons-react";
 import { cn, ownerLabel } from "@/lib/utils";
 import {
@@ -2439,6 +2440,22 @@ const BoardDealCard = memo(function BoardDealCard({
             stages={stages}
             onRequestMove={onRequestMove}
             d4
+          />
+        }
+        moreSlot={
+          <DealActionsMenu
+            variant="d4"
+            dealId={dealId}
+            currentStatus={raw?.status ?? "OPEN"}
+            pipelineId={pipelineId}
+            statusFilter={statusFilter}
+            onOpen={handleClick}
+            ariaLabel={`Mais ações de ${raw?.title?.trim() || deal.name}`}
+            trigger={
+              <span className="d4-btn" data-variant="icon" title="Mais ações">
+                <IconDots aria-hidden />
+              </span>
+            }
           />
         }
       />

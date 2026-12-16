@@ -53,6 +53,27 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
     await page.keyboard.press("Escape");
     await expect(menu).toHaveCount(0);
     await expect(pill).toBeFocused();
+    // Menu "⋯ Mais ações" (K15): itens na ordem da matriz, Esc fecha, "Abrir negócio" abre.
+    const more = card.getByRole("button", { name: /^Mais ações de / });
+    await more.click();
+    const actions = page.getByRole("menu", { name: /^Mais ações de / });
+    await expect(actions).toBeVisible();
+    const items = await actions.getByRole("menuitem").allInnerTexts();
+    expect(items.map((t) => t.trim())).toEqual([
+      "Abrir negócio",
+      "Marcar como ganho",
+      "Marcar como perdido",
+      "Duplicar negócio",
+      "Excluir negócio",
+    ]);
+    await expect(page).not.toHaveURL(/[?&]deal=/);
+    await page.keyboard.press("Escape");
+    await expect(actions).toHaveCount(0);
+    await expect(more).toBeFocused();
+    await more.click();
+    await actions.getByRole("menuitem", { name: "Abrir negócio" }).click();
+    await expect(page).toHaveURL(/[?&]deal=/);
+    await page.goto("/pipeline");
   } else {
     await expect(page.locator("a[href*='/pipeline?deal=']").first()).toBeVisible();
     await expect(page.locator(".d4-deal")).toHaveCount(0);

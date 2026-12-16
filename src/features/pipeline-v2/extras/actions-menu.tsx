@@ -13,6 +13,7 @@ import {
   IconCircleCheck,
   IconRefresh,
   IconCopy,
+  IconExternalLink,
 } from "@tabler/icons-react";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -34,6 +35,16 @@ interface DealActionsMenuProps {
   trigger: React.ReactNode;
   /** Notifica o caller para fechar o detail panel apos exclusao. */
   onDeleted?: () => void;
+  /**
+   * Nova interface (D4): menu "Mais ações" com o visual do protótipo e os
+   * itens na ordem da matriz de ações (d4-canonicos.html): Abrir negócio,
+   * ganho, perdido, reabrir, duplicar e, por último, excluir.
+   */
+  variant?: "glass" | "d4";
+  /** Item "Abrir negócio" (D4). Sem ele, o item não aparece. */
+  onOpen?: () => void;
+  /** Nome acessível do botão (K15: "Mais ações de Implantação CRM"). */
+  ariaLabel?: string;
 }
 
 export function DealActionsMenu({
@@ -43,8 +54,12 @@ export function DealActionsMenu({
   statusFilter = "OPEN",
   trigger,
   onDeleted,
+  variant = "glass",
+  onOpen,
+  ariaLabel,
 }: DealActionsMenuProps) {
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [lostDialogOpen, setLostDialogOpen] = useState(false);
   const [duplicateOpen, setDuplicateOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -89,9 +104,46 @@ export function DealActionsMenu({
         setOpen(false);
       }
     }
+    // Esc fecha e devolve o foco ao botão (teclado, definição de pronto D4).
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    }
     document.addEventListener("mousedown", onClickOutside);
-    return () => document.removeEventListener("mousedown", onClickOutside);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onClickOutside);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [open]);
+
+  function askDelete() {
+    if (!dealId) return;
+    void confirm({
+      title: "Excluir negócio?",
+      description: "Esta ação não pode ser desfeita.",
+      confirmLabel: "Excluir",
+      destructive: true,
+    }).then((ok) => {
+      if (!ok) return;
+      deleteDealMut.mutate(
+        { dealId },
+        {
+          onSuccess: () => {
+            setOpen(false);
+            onDeleted?.();
+          },
+        },
+      );
+    });
+  }
+
+  function askLost() {
+    setOpen(false);
+    if (lossReasonsActive) setLostDialogOpen(true);
+    else apply("LOST");
+  }
 
   function apply(status: DealStatus, lostReason?: string) {
     if (!dealId) return;
@@ -104,17 +156,77 @@ export function DealActionsMenu({
   return (
     <div ref={containerRef} className="relative inline-flex">
       <button
+        ref={triggerRef}
         type="button"
         disabled={!dealId}
         onClick={() => setOpen((v) => !v)}
         className="inline-flex"
         aria-haspopup="menu"
         aria-expanded={open}
+        aria-label={ariaLabel}
       >
         {trigger}
       </button>
 
-      {open && dropdownPos && typeof document !== "undefined" && createPortal(
+      {variant === "d4" && open && dropdownPos && typeof document !== "undefined" && createPortal(
+        <div
+          ref={dropdownRef}
+          className="d4-menu"
+          style={{ position: "fixed", top: dropdownPos.top, right: dropdownPos.right, zIndex: "var(--z-popover)" }}
+          role="menu"
+          aria-label={ariaLabel ?? "Mais ações"}
+        >
+          {onOpen ? (
+            <button type="button" role="menuitem" className="d4-menu-item" onClick={() => { setOpen(false); onOpen(); }}>
+              <IconExternalLink aria-hidden />
+              <span>Abrir negócio</span>
+            </button>
+          ) : null}
+          {currentStatus !== "WON" && (
+            <button type="button" role="menuitem" className="d4-menu-item" disabled={setStatus.isPending} onClick={() => apply("WON")}>
+              <IconCircleCheck aria-hidden />
+              <span>Marcar como ganho</span>
+            </button>
+          )}
+          {currentStatus !== "LOST" && (
+            <button type="button" role="menuitem" className="d4-menu-item" disabled={setStatus.isPending || lossMetaLoading} onClick={askLost}>
+              <IconCircleX aria-hidden />
+              <span>Marcar como perdido</span>
+            </button>
+          )}
+          {currentStatus !== "OPEN" && (
+            <button type="button" role="menuitem" className="d4-menu-item" disabled={setStatus.isPending} onClick={() => apply("OPEN")}>
+              <IconRefresh aria-hidden />
+              <span>Reabrir negócio</span>
+            </button>
+          )}
+          <button
+            type="button"
+            role="menuitem"
+            className="d4-menu-item"
+            disabled={!dealId}
+            onClick={() => { setOpen(false); setDuplicateOpen(true); }}
+          >
+            <IconCopy aria-hidden />
+            <span>Duplicar negócio</span>
+          </button>
+          <div className="d4-menu-sep" role="separator" />
+          <button
+            type="button"
+            role="menuitem"
+            className="d4-menu-item"
+            data-tone="danger"
+            disabled={!dealId || deleteDealMut.isPending}
+            onClick={askDelete}
+          >
+            <IconTrash aria-hidden />
+            <span>Excluir negócio</span>
+          </button>
+        </div>,
+        document.body,
+      )}
+
+      {variant !== "d4" && open && dropdownPos && typeof document !== "undefined" && createPortal(
         <div
           ref={dropdownRef}
           className="w-56 overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-white py-1.5 shadow-[0_8px_32px_rgba(15,20,40,0.18)]"

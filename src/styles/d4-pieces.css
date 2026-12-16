@@ -205,3 +205,13 @@
   .ui-d4 .d4-seg-item { width: 44px; padding: 0; justify-content: center; }
   .ui-d4 .d4-pipe-search { flex-basis: 100%; max-width: none; }
 }
+
+/* ═══ Menu "⋯ Mais ações" (K15) ═══ */
+.ui-d4 .d4-deal-more { display: flex; flex: none; margin: -4px -6px 0 0; }
+.ui-d4 .d4-menu { min-width: 224px; padding: 6px; border-radius: var(--radius-card); background: var(--popover, var(--card)); color: var(--popover-foreground, var(--foreground)); box-shadow: var(--elev-3, var(--d-card-shadow)); }
+.ui-d4 .d4-menu-item { display: flex; width: 100%; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: var(--foreground); font: 500 0.875rem/1.25rem var(--font-sans); text-align: left; cursor: pointer; }
+.ui-d4 .d4-menu-item > svg { width: 16px; height: 16px; flex: none; color: var(--muted-foreground); }
+.ui-d4 .d4-menu-item:hover, .ui-d4 .d4-menu-item:focus-visible { background: var(--ctl-bg-hover); outline: none; }
+.ui-d4 .d4-menu-item:disabled { opacity: 0.55; cursor: default; }
+.ui-d4 .d4-menu-item[data-tone="danger"], .ui-d4 .d4-menu-item[data-tone="danger"] > svg { color: var(--status-danger-fg); }
+.ui-d4 .d4-menu-sep { height: 1px; margin: 6px 4px; background: var(--d-divider, var(--border)); }

@@ -44,6 +44,8 @@ interface DealCardD4Props {
   ownerSlot?: React.ReactNode
   /** Menu "Mover de etapa" com a pílula da etapa (K06). */
   moveMenuSlot?: React.ReactNode
+  /** Menu "⋯ Mais ações" (K15), no canto do topo. */
+  moreSlot?: React.ReactNode
   isSelected?: boolean
   onToggleSelect?: () => void
   selectionMode?: boolean
@@ -52,6 +54,24 @@ interface DealCardD4Props {
 function dealOpenHref(deal: Deal): string {
   const raw = deal.dealNumber.replace(/^#/, "")
   return /^\d+$/.test(raw) ? `/pipeline?deal=${encodeURIComponent(raw)}` : "/pipeline"
+}
+
+/**
+ * Menu "⋯": não abre o negócio nem inicia o arrasto. O `preventDefault` vale
+ * só para o clique no próprio botão (dentro do link do card); o menu e os
+ * diálogos dele (perda, duplicar, excluir) são portais — o evento React
+ * passa por aqui, mas impedir o padrão ali quebraria rádio, checkbox e
+ * seleção desses diálogos.
+ */
+const STOP_MORE = {
+  onClick: (e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (e.currentTarget.contains(e.target as Node)) e.preventDefault()
+  },
+  onMouseDown: (e: React.MouseEvent) => e.stopPropagation(),
+  onPointerDown: (e: React.PointerEvent) => e.stopPropagation(),
+  onTouchStart: (e: React.TouchEvent) => e.stopPropagation(),
+  onKeyDown: (e: React.KeyboardEvent) => e.stopPropagation(),
 }
 
 /** Cliques dentro do card que não abrem o negócio nem iniciam o arrasto. */
@@ -69,6 +89,7 @@ export const DealCardD4 = memo(function DealCardD4({
   tagsAddSlot,
   ownerSlot,
   moveMenuSlot,
+  moreSlot,
   isSelected,
   onToggleSelect,
   selectionMode,
@@ -124,6 +145,7 @@ export const DealCardD4 = memo(function DealCardD4({
           {title ? <span className="d4-deal-title" title={title}>{title}</span> : null}
           <span className="d4-caption">{caption}</span>
         </div>
+        {moreSlot ? <div className="d4-deal-more" {...STOP_MORE}>{moreSlot}</div> : null}
       </div>
 
       <D4DealBadges

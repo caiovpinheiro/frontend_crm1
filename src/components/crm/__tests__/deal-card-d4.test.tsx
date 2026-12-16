@@ -18,6 +18,7 @@ import { DealCardD4, DealCardD4TagsTrigger } from "../deal-card-d4";
 import type { Deal } from "../deal-card";
 import { TagsPopover } from "@/features/pipeline-v2/extras/tags-popover";
 import { AssigneePopover } from "@/features/pipeline-v2/extras/assignee-popover";
+import { DealActionsMenu } from "@/features/pipeline-v2/extras/actions-menu";
 
 type Props = React.ComponentProps<typeof DealCardD4>;
 
@@ -242,6 +243,31 @@ describe("DealCardD4", () => {
     const t = text(out);
     expect(t).toContain("Responsável: Ana");
     expect(t).toContain("Etapa: Proposta. Mover de etapa");
+  });
+
+  it("menu ⋯ 'Mais ações' no topo, com o alvo no nome e sem botão dentro de botão (K15)", () => {
+    const out = render({
+      deal,
+      tags,
+      ...boardSlots(),
+      moreSlot: (
+        <DealActionsMenu
+          variant="d4"
+          dealId="d1"
+          currentStatus="OPEN"
+          pipelineId="p1"
+          onOpen={() => {}}
+          ariaLabel="Mais ações de Implantação CRM"
+          trigger={<span className="d4-btn" data-variant="icon" title="Mais ações" />}
+        />
+      ),
+    });
+    expect(out).toContain('aria-label="Mais ações de Implantação CRM"');
+    expect(out).toContain('aria-haspopup="menu"');
+    // No topo do card, antes da prévia.
+    expect(out.indexOf('class="d4-deal-more"')).toBeGreaterThan(out.indexOf('class="d4-deal-top"'));
+    expect(out.indexOf('class="d4-deal-more"')).toBeLessThan(out.indexOf('class="d4-prev"'));
+    expect(nestedInteractive(out)).toEqual([]);
   });
 
   it("seleção em massa: checkbox só no modo seleção, e marcado quando selecionado", () => {
