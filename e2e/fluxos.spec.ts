@@ -131,6 +131,17 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
   expect(pageErrors).toEqual([]);
 });
 
+test("Pipeline: link com busca e negócio aberto não dá erro de hidratação", async ({ page, ui, pageErrors }) => {
+  // Com `?deal=` o board é renderizado no servidor. A busca (`?q=`) precisa
+  // começar igual nos dois lados, senão o React acusa #418 (achado no DEV).
+  await page.goto("/pipeline?q=Ana&sort=name_az&deal=2001");
+  await expect(page.getByRole("heading", { name: "Pipeline", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/[?&]deal=/);
+  await expect(page.getByRole("button", { name: "Voltar" }).first()).toBeVisible();
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
 test("Contatos: lista e busca", async ({ page, ui, pageErrors }) => {
   await page.goto("/contacts");
   await expect(page.getByRole("heading", { name: "Contatos", exact: true })).toBeVisible();

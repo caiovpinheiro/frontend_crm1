@@ -16,6 +16,7 @@
 "use client";
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 
 import { isInternalFunnelEntry } from "@/lib/pipeline-entry-navigation";
 import { applyUrlParams, readLiveParams, useUrlPopstate } from "@/lib/url-state";
@@ -42,8 +43,14 @@ function isSortKey(raw: string | null | undefined): raw is PipelineSortKey {
   return !!raw && (SORT_KEYS as readonly string[]).includes(raw);
 }
 
-function initialSearch(): string {
-  if (typeof window === "undefined") return "";
+/**
+ * `routerValue`: o mesmo parâmetro lido por `useSearchParams()`, que existe
+ * também na renderização do servidor. Sem ele, o servidor começava com busca
+ * vazia e o navegador com a da URL — com `?deal=` (board renderizado no
+ * servidor) isso dava hydration mismatch (React #418) em todo link com `?q=`.
+ */
+function initialSearch(routerValue: string | null): string {
+  if (typeof window === "undefined") return routerValue ?? "";
   const fromUrl = readLiveParams().get(SEARCH_URL_PARAM);
   if (fromUrl != null) return fromUrl;
   // Abertura fria com URL limpa = busca vazia; o salvo só volta em navegação
@@ -56,8 +63,8 @@ function initialSearch(): string {
   }
 }
 
-function initialSort(): PipelineSortKey {
-  if (typeof window === "undefined") return "default";
+function initialSort(routerValue: string | null): PipelineSortKey {
+  if (typeof window === "undefined") return isSortKey(routerValue) ? routerValue : "default";
   const fromUrl = readLiveParams().get(SORT_URL_PARAM);
   if (isSortKey(fromUrl)) return fromUrl;
   try {
@@ -77,8 +84,14 @@ export type UsePipelineSearchSortResult = {
 };
 
 export function usePipelineSearchSort(): UsePipelineSearchSortResult {
-  const [search, setSearch] = React.useState<string>(initialSearch);
-  const [sortKey, setSortKey] = React.useState<PipelineSortKey>(initialSort);
+  // Fora do App Router (testes) o contexto não existe e vem `null`.
+  const routerParams = useSearchParams();
+  const [search, setSearch] = React.useState<string>(() =>
+    initialSearch(routerParams?.get(SEARCH_URL_PARAM) ?? null),
+  );
+  const [sortKey, setSortKey] = React.useState<PipelineSortKey>(() =>
+    initialSort(routerParams?.get(SORT_URL_PARAM) ?? null),
+  );
 
   React.useEffect(() => {
     applyUrlParams({ [SEARCH_URL_PARAM]: search.trim() || null }, "replace");
