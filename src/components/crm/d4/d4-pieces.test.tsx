@@ -35,6 +35,15 @@ describe("D4Avatar (K01, K02)", () => {
     expect(out).toContain(">MS<");
     expect(text(<D4Avatar name="Maria Souza" channel="whatsapp" />)).toContain("Maria Souza · WhatsApp");
   });
+  it("foto sem Referer; do Meta pelo proxy do CRM; sem foto, iniciais", () => {
+    const own = html(<D4Avatar name="Maria Souza" imageUrl="/api/storage/a.jpg" />);
+    expect(own).toContain('src="/api/storage/a.jpg"');
+    expect(own).toContain('referrerPolicy="no-referrer"');
+    const meta = html(<D4Avatar name="Maria Souza" imageUrl="https://pps.whatsapp.net/v/t61/x.jpg" />);
+    expect(meta).toContain('src="/api/media/proxy?url=https%3A%2F%2Fpps.whatsapp.net%2Fv%2Ft61%2Fx.jpg"');
+    expect(html(<D4Avatar name="Maria Souza" imageUrl="  " />)).toContain(">MS<");
+  });
+
   it("sem canal não tem o envelope do selo", () => {
     expect(html(<D4Avatar name="Ana" />)).not.toContain("d4-avc");
   });

@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import {
   IconBrandInstagram,
   IconBrandWhatsapp,
@@ -9,7 +12,7 @@ import {
 } from "@tabler/icons-react";
 
 import { avatarInitials, hashSeed } from "@/lib/avatar";
-import { cn } from "@/lib/utils";
+import { cn, resolveContactAvatarDisplayUrl } from "@/lib/utils";
 
 /**
  * K02 — escala de avatar da D4:
@@ -94,6 +97,11 @@ export function D4Avatar({
 }: D4AvatarProps) {
   const label = srLabel ? (name ?? "") : "";
   const av = bot ? 0 : d4AvatarColor(seed ?? name ?? "?");
+  // Foto que falha (arquivo apagado, link expirado do Meta) cai nas iniciais
+  // em vez do ícone de imagem quebrada. Fotos do Meta passam pelo proxy do CRM.
+  const src = resolveContactAvatarDisplayUrl(imageUrl);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const showImage = !!src && failedSrc !== src;
   const body = (
     <span
       className={cn("d4-avatar", !channel && className)}
@@ -102,9 +110,9 @@ export function D4Avatar({
       data-shape={shape === "square" ? "square" : undefined}
       aria-hidden="true"
     >
-      {imageUrl ? (
+      {showImage ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={imageUrl} alt="" />
+        <img src={src} alt="" referrerPolicy="no-referrer" onError={() => setFailedSrc(src)} />
       ) : bot ? (
         <IconSparkles stroke={2} />
       ) : name ? (
