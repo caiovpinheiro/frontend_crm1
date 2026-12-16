@@ -1400,3 +1400,33 @@ dialog *  { scrollbar-width: thin; scrollbar-color: rgba(15,23,42,0.18) transpar
 }
 
 @import "./ds-tokens.css";
+
+/* ── Nova interface (D4) ─────────────────────────────────────────────
+   O protótipo D4 é desenhado em escala 1: com a classe `ui-d4` (só na
+   imagem do DEV) a escala global 0.93 sai, para as medidas baterem com
+   o protótipo. A interface atual segue em 0.93. */
+html.ui-d4 .v2-root {
+  --v2-scale: 1;
+  zoom: 1;
+}
+/* Celular D4: barra do topo fixa (52px) e barra de baixo flutuante
+   (64px + 12px da borda) — o miolo das telas fica entre as duas. */
+@media (max-width: 767px) {
+  html.ui-d4 .v2-root .v2-screen {
+    padding-top: calc(52px + 8px);
+    padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+  }
+  /* Kanban: o quadro vai até o pé da tela (os cards passam por baixo da
+     barra flutuante, como no protótipo); a folga fica no fim de cada coluna. */
+  html.ui-d4 .v2-root .v2-screen:has(.d4-board) {
+    padding-bottom: 0;
+  }
+  html.ui-d4 .v2-root .v2-screen:not(.v2-screen-fill) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+@keyframes d4-sheet-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}

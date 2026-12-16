@@ -36,6 +36,7 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
 import { useCan } from "@/hooks/use-my-permissions";
+import { useCreateIntent } from "@/hooks/use-create-intent";
 import { AppLoading } from "@/components/crm/app-loading";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { DataView, DataRow } from "@/components/automations/data-view";
@@ -339,6 +340,8 @@ export default function V2ContactsClientPage() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const deleteMut = useDeleteContact();
   const canCreateContact = useCan("contact:create");
+  // "+" da barra de baixo da nova interface (Criar → Contato).
+  useCreateIntent("contato", () => setCreateOpen(true), canCreateContact);
   const canEditContact = useCan("contact:edit");
   const canDeleteContact = useCan("contact:delete");
   const canImportContact = useCan("contact:import");

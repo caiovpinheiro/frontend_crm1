@@ -468,5 +468,125 @@
   .ui-d4 .d4-pipe-head > .d4-pipe-bar { grid-column: 2; grid-row: 1; flex-wrap: nowrap; min-width: 0; }
   .ui-d4 .d4-pipe-head .d4-pipe-actions { grid-column: 3; grid-row: 1; margin-left: 0; flex-wrap: nowrap; }
   .ui-d4 .d4-pipe-head > :not(.d4-pipe-top):not(.d4-pipe-bar) { grid-column: 1 / -1; }
-  .ui-d4 .d4-pipe-head .d4-search { width: 360px; }
+  .ui-d4 .d4-pipe-head .d4-search { width: 360px; min-width: 0; }
 }
+
+/* ═══ Pipeline no celular (protótipo d4-b.css "cabeçalho do Pipeline no celular") ═══
+   Linha 1 presa no topo: funil, visão em ícones e "⋯". Título, resumo e "Novo negócio" saem da tela (o "+" da barra de baixo
+   e o "⋯" criam negócio; título e resumo seguem para o leitor de tela). Linha 2: busca com a sobra e os botões de ícone. */
+.ui-d4 .d4-vseg-m { display: none; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-pipe-head { gap: 12px; }
+  .ui-d4 .d4-pipe-top { position: sticky; top: 0; z-index: 30; flex-wrap: nowrap; gap: 8px; background: var(--d-canvas); }
+  .ui-d4 .d4-pipe-title { flex: 1; min-width: 0; flex-wrap: nowrap; }
+  .ui-d4 .d4-pipe-title > .d4-page-title, .ui-d4 .d4-pipe-title > .d4-psum { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-funnel { min-width: 0; max-width: 100%; }
+  .ui-d4 .d4-pill { min-height: 44px; }
+  .ui-d4 .d4-pipe-actions { flex: none; margin-left: 0; flex-wrap: nowrap; gap: 8px; }
+  .ui-d4 .d4-pipe-actions > .d4-pipe-new { display: none; }
+  .ui-d4 .d4-vseg-m { display: inline-flex; flex: none; height: 44px; }
+  .ui-d4 .d4-vseg-d { display: none; }
+  .ui-d4 .d4-pipe-more { width: 44px; height: 44px; }
+  .ui-d4 .d4-pipe-bar { flex-wrap: nowrap; gap: 8px; }
+  .ui-d4 .d4-pipe-bar > .d4-pipe-spacer { display: none; }
+  .ui-d4 .d4-pipe-search { flex: 1 1 0; min-width: 0; max-width: none; }
+  .ui-d4 .d4-sfb { gap: 8px; }
+  .ui-d4 .d4-search { flex: 1 1 0; width: auto; min-width: 0; height: 44px; }
+  .ui-d4 .d4-fbtn { position: relative; width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .ui-d4 .d4-fbtn > span:not(.d4-count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-fbtn > .d4-count { position: absolute; top: -4px; right: -4px; }
+  .ui-d4 .d4-pipe-bar [data-tour="pipeline-period"] button[aria-haspopup="dialog"] { width: 44px; height: 44px; }
+}
+
+/* ═══ Celular: barra do topo e barra de baixo fixa (protótipo d4.html .mtop, .tabbar, #dlg-criar) ═══ */
+.ui-d4 .d4-mtop, .ui-d4 .d4-tabbar { display: none; }
+@media (max-width: 767px) {
+  .ui-d4 .d4-mtop { position: fixed; top: 0; left: 0; right: 0; z-index: 40; display: flex; align-items: center; gap: 8px; height: 52px; padding: 8px 12px 0 16px; box-sizing: border-box; background: var(--d-canvas); }
+  .ui-d4 .d4-mtop-org { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; color: inherit; text-decoration: none; }
+  .ui-d4 .d4-mtop-logo { display: grid; place-items: center; flex: none; width: 36px; height: 36px; overflow: hidden; border-radius: 12px; background: var(--primary); color: var(--primary-foreground); font: 700 1rem/1 var(--font-sans); box-shadow: var(--elev-1); }
+  .ui-d4 .d4-mtop-logo > img { width: 100%; height: 100%; object-fit: cover; }
+  .ui-d4 .d4-mtop-name { display: grid; min-width: 0; }
+  .ui-d4 .d4-mtop-name > strong { overflow: hidden; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+  .ui-d4 .d4-mtop-me { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+  .ui-d4 .d4-mtop-me .d4-avatar[data-size="sm"] { width: 32px; height: 32px; font-size: 0.75rem; }
+  .ui-d4 .d4-mtop-org:focus-visible, .ui-d4 .d4-mtop-me:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); border-radius: 12px; }
+
+  .ui-d4 .d4-tabbar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 6px; box-sizing: border-box; border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--elev-3); }
+  .ui-d4 .d4-tb-item { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; height: 56px; padding: 0; border: 0; border-radius: var(--radius-pill); background: none; color: var(--muted-foreground); font: 500 0.75rem/1rem var(--font-sans); text-decoration: none; cursor: pointer; }
+  .ui-d4 .d4-tb-item > svg { width: 20px; height: 20px; flex: none; }
+  .ui-d4 .d4-tb-item[aria-current] { background: var(--d-selected); color: var(--primary-text); font-weight: 600; }
+  .ui-d4 .d4-tb-item > .d4-count { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 20px; height: 20px; }
+  .ui-d4 .d4-tb-plus { display: grid; place-items: center; flex: none; width: 56px; height: 56px; margin: 0 4px; padding: 0; border: 0; border-radius: 50%; background: var(--primary); color: var(--primary-foreground); box-shadow: var(--elev-2); cursor: pointer; }
+  .ui-d4 .d4-tb-plus > svg { width: 24px; height: 24px; }
+  .ui-d4 .d4-tb-item:focus-visible, .ui-d4 .d4-tb-plus:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+
+  /* "Criar": folha de baixo */
+  .ui-d4 .d4-sheet-wrap { position: fixed; inset: 0; z-index: 110; }
+  .ui-d4 .d4-sheet-backdrop { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); cursor: default; }
+  .ui-d4 .d4-sheet { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; max-height: calc(100dvh - 40px); padding-bottom: env(safe-area-inset-bottom, 0px); border-radius: var(--radius-shell) var(--radius-shell) 0 0; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); animation: d4-sheet-up var(--d-motion-panel, 240ms) var(--d-ease, ease-out); }
+  .ui-d4 .d4-sheet::before { content: ""; align-self: center; flex: none; width: 40px; height: 4px; margin-top: 8px; border-radius: 2px; background: var(--border-control); }
+  .ui-d4 .d4-sheet-head { display: flex; align-items: flex-start; gap: 12px; padding: 24px 24px 8px; }
+  .ui-d4 .d4-sheet-title { flex: 1; min-width: 0; margin: 0; font: 600 1.125rem/1.5rem var(--font-sans); }
+  .ui-d4 .d4-sheet-close { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; margin: -8px -8px 0 auto; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); cursor: pointer; }
+  .ui-d4 .d4-sheet-close > svg { width: 20px; height: 20px; }
+  .ui-d4 .d4-sheet { overflow: auto; }
+  .ui-d4 .d4-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 24px 16px; }
+  .ui-d4 .d4-tile-link[aria-current] { background: var(--d-selected); outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
+  .ui-d4 .d4-tile-link > span:last-child { max-width: 100%; overflow-wrap: anywhere; }
+  .ui-d4 .d4-tile-link .d4-count { display: inline-grid; vertical-align: middle; }
+  /* "Ativar notificações" não passa por cima das folhas */
+  .ui-d4 .d4-alerts { z-index: 55; }
+  .ui-d4 .d4-tile-link { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; min-height: 84px; text-decoration: none; padding: 14px 6px 12px; border: 0; border-radius: 16px; background: var(--d-work); color: var(--foreground); font: 500 0.75rem/1rem var(--font-sans); text-align: center; cursor: pointer; }
+  .ui-d4 .d4-tile-link:hover { background: var(--d-chrome-hover); }
+  .ui-d4 .d4-tile-link:focus-visible, .ui-d4 .d4-sheet-close:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+  .ui-d4 .d4-tile { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 13px; background: var(--d-tile); color: var(--d-tile-fg); }
+  .ui-d4 .d4-tile > svg { width: 20px; height: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .ui-d4 .d4-sheet { animation: none; } }
+
+/* mapa de rolagem do quadro (protótipo .smap): colado à direita; no celular, logo acima da barra de baixo */
+.ui-d4 .d4-smap { right: 0; }
+@media (max-width: 767px) {
+  .ui-d4 .d4-smap { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  /* o quadro vai até o pé da tela e os cards passam por baixo da barra flutuante, como no protótipo */
+  .ui-d4 .d4-col-list { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+  /* "Ativar notificações" acima do mapa de rolagem e da barra de baixo */
+  .ui-d4 .d4-alerts { bottom: calc(140px + env(safe-area-inset-bottom, 0px)); }
+  /* Cabeçalho do Pipeline como o protótipo (pílula a 10px da barra do topo, 10px embaixo; 16px até as colunas) */
+  .ui-d4 .d4-pipe-head { margin-bottom: 6px; }
+  .ui-d4 .d4-pipe-top { padding: 2px 0 10px; }
+}
+
+/* Barra do Pipeline: Filtros salvos e Campos do card (protótipo b-f2-tb / b-kc-btn) */
+.ui-d4 .d4-pipe-tool { position: relative; flex: none; width: var(--d-control-tool); height: var(--d-control-tool); padding: 0; }
+.ui-d4 .d4-pipe-tool > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-pipe-tool > .d4-count { position: absolute; top: -4px; right: -4px; }
+@media (max-width: 760px) { .ui-d4 .d4-pipe-tool { width: 44px; height: 44px; } }
+.ui-d4 .d4-pipe-tool > .d4-pipe-tool-l { display: none; }
+/* tablet e notebook estreito: com nome, como no protótipo */
+@media (min-width: 761px) and (max-width: 1359px) {
+  .ui-d4 .d4-pipe-tool { width: auto; padding: 0 16px; gap: 8px; font: 500 0.875rem/1.25rem var(--font-sans); }
+  .ui-d4 .d4-pipe-tool > .d4-pipe-tool-l { display: inline; }
+}
+.ui-d4 .d4-pop { width: min(320px, calc(100vw - 24px)); max-height: min(70dvh, 520px); overflow: auto; }
+.ui-d4 .d4-pop-sv { width: min(420px, calc(100vw - 24px)); }
+.ui-d4 .d4-pop-h { margin: 0; padding: 8px 10px 6px; color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-pop-none { margin: 0; padding: 4px 10px 10px; }
+.ui-d4 .d4-pop-ck { cursor: pointer; }
+.ui-d4 .d4-pop-ck > input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--primary); }
+.ui-d4 .d4-sv { margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-sv-i { display: flex; align-items: center; gap: 2px; }
+.ui-d4 .d4-sv-a { flex: 1; min-width: 0; min-height: 48px; padding-block: 6px; }
+.ui-d4 .d4-sv-a[aria-current] > svg { color: var(--primary-text); }
+.ui-d4 .d4-sv-t { display: grid; min-width: 0; }
+.ui-d4 .d4-sv-t > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-sv-b { display: flex; flex: none; }
+.ui-d4 .d4-sv-b .d4-btn[aria-pressed="true"] { color: var(--primary-text); }
+
+/* Campos do card: linhas escondidas pelo usuário */
+.ui-d4 [data-d4-kc-off] .d4-deal { min-height: 0; }
+.ui-d4 [data-d4-kc-off~="status"] .d4-kc-st,
+.ui-d4 [data-d4-kc-off~="preview"] .d4-prev,
+.ui-d4 [data-d4-kc-off~="value"] .d4-deal-row,
+.ui-d4 [data-d4-kc-off~="tags"] .d4-tags,
+.ui-d4 [data-d4-kc-off~="owner"] .d4-deal-foot { display: none; }

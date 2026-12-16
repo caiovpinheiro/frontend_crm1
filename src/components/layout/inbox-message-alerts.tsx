@@ -223,7 +223,7 @@ export function InboxMessageAlerts() {
 
   if (!ready) return null;
   return (
-    <div className="pointer-events-none fixed bottom-4 left-1/2 z-[100] flex -translate-x-1/2 flex-col items-center gap-2 max-md:bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] md:left-[calc(var(--nav-rail-w,0px)+1rem)] md:translate-x-0 md:items-start">
+    <div className="d4-alerts pointer-events-none fixed bottom-4 left-1/2 z-[100] flex -translate-x-1/2 flex-col items-center gap-2 max-md:bottom-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] md:left-[calc(var(--nav-rail-w,0px)+1rem)] md:translate-x-0 md:items-start">
       <NotificationPermissionButton />
       <InboxAudioUnlockButton />
     </div>

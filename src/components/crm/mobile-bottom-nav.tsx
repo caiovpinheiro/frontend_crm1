@@ -22,6 +22,7 @@ import {
 } from "@/components/crm/agent-status";
 import { useSharedAgentStatus } from "@/components/crm/agent-status-context";
 import { MobileMoreSheet } from "@/components/crm/mobile-more-sheet";
+import { MobileShellD4 } from "@/components/crm/mobile-shell-d4";
 import { OrgSwitcherDialog } from "@/components/crm/org-switcher-dialog";
 import { NavUnreadBadge } from "@/components/crm/nav-unread-badge";
 import {
@@ -30,6 +31,7 @@ import {
 } from "@/components/layout/nav-message-alerts";
 import { MobileModuleIcon } from "@/components/layout/mobile-module-icon";
 import { useMobileLayout } from "@/hooks/use-mobile-layout";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useMyPermissions } from "@/hooks/use-my-permissions";
 import { useUserRole } from "@/hooks/use-user-role";
 import { inboxPrefetchIntentProps } from "@/lib/inbox-prefetch-intent";
@@ -72,7 +74,9 @@ function computeActiveHrefs(pathname: string, hrefs: readonly string[]): Set<str
 }
 
 export function MobileBottomNav() {
-  return <MobileBottomNavClassic />;
+  // Nova interface (D4): barra do topo + barra de baixo fixa do protótipo.
+  const d4 = useUiD4Active();
+  return d4 ? <MobileShellD4 /> : <MobileBottomNavClassic />;
 }
 
 function MobileBottomNavClassic() {

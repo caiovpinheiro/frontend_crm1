@@ -52,6 +52,7 @@ export function MobileMoreSheet({
   displayName,
   email,
   initials,
+  accountOnly = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -62,6 +63,9 @@ export function MobileMoreSheet({
   displayName: string;
   email: string | null;
   initials: string;
+  /** Nova interface (D4): só conta, status e tema (perfil do avatar do topo);
+   *  as seções ficam no "Mais" em blocos, como no protótipo. */
+  accountOnly?: boolean;
 }) {
   const pathname = usePathname() ?? "";
   const { theme, toggle } = useThemeV2();
@@ -204,6 +208,8 @@ export function MobileMoreSheet({
         </div>
 
         <div className="px-3 py-4">
+          {accountOnly ? null : (
+          <>
           <p className="px-2 pb-2 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
             Mais seções
           </p>
@@ -241,8 +247,15 @@ export function MobileMoreSheet({
               </p>
             )}
           </div>
+          </>
+          )}
 
-          <p className="mt-4 px-2 pb-2 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+          <p
+            className={cn(
+              "px-2 pb-2 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]",
+              !accountOnly && "mt-4",
+            )}
+          >
             Conta
           </p>
           <div className="grid grid-cols-1 gap-1.5">
