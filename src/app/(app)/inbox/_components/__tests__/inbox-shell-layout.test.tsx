@@ -26,6 +26,8 @@ function renderShell(
     hasActiveConversation?: boolean;
     drawerOpen?: boolean;
     onDrawer?: (open: boolean) => void;
+    d4?: boolean;
+    asideCollapsed?: boolean;
   } = {},
 ) {
   return render(
@@ -43,7 +45,7 @@ function renderShell(
       conversationColumn={<section>lista</section>}
       chat={<section>chat</section>}
       aside={<aside>contato</aside>}
-      asideCollapsed={false}
+      asideCollapsed={over.asideCollapsed ?? false}
       convWidth={300}
       asideWidth={320}
       setAsideWidth={() => {}}
@@ -56,6 +58,7 @@ function renderShell(
       mobileCallButton={null}
       templateModal={null}
       extraDialogs={null}
+      d4Header={over.d4 ? { title: "Inbox", subtitle: "6 na Entrada · 7 aguardando resposta · 1 com erro" } : undefined}
     />,
   );
 }
@@ -110,5 +113,39 @@ describe("InboxShell por faixa de largura", () => {
       (el) => el.style.gridTemplateColumns.startsWith("300px"),
     );
     expect(grid?.style.gridTemplateColumns).toBe("300px minmax(0, 1fr) 320px");
+  });
+});
+
+describe("InboxShell na nova interface (D4)", () => {
+  it("desktop: título e resumo das filas no lugar do PageHeader; grade .d4-ix", () => {
+    const { container } = renderShell("desktop", { d4: true });
+    expect(screen.getByRole("heading", { level: 1, name: "Inbox" })).toBeTruthy();
+    expect(screen.getByText("6 na Entrada · 7 aguardando resposta · 1 com erro")).toBeTruthy();
+    expect(container.querySelector(".d4-ix-page")).toBeTruthy();
+    const grid = container.querySelector<HTMLElement>(".d4-ix");
+    expect(grid?.getAttribute("data-aside")).toBe("true");
+  });
+
+  it("desktop com contato recolhido: duas colunas", () => {
+    const { container } = renderShell("desktop", { d4: true, asideCollapsed: true });
+    const grid = container.querySelector<HTMLElement>(".d4-ix");
+    expect(grid?.getAttribute("data-aside")).toBe("false");
+    expect(grid?.style.gridTemplateColumns).toBe("300px minmax(0, 1fr)");
+  });
+
+  it("tablet: cabeçalho D4 e corpo .d4-ix", () => {
+    const { container } = renderShell("tablet", { d4: true });
+    expect(screen.getByRole("heading", { level: 1, name: "Inbox" })).toBeTruthy();
+    expect(container.querySelector("[data-testid='inbox-tablet-body'].d4-ix")).toBeTruthy();
+  });
+
+  it("celular: lista com cabeçalho D4; conversa aberta volta à barra compacta", () => {
+    const { container } = renderShell("mobile", { d4: true, hasActiveConversation: false });
+    expect(screen.getByRole("heading", { level: 1, name: "Inbox" })).toBeTruthy();
+    expect(container.querySelector(".d4-ix-page")).toBeTruthy();
+    cleanup();
+    const r = renderShell("mobile", { d4: true, hasActiveConversation: true });
+    expect(screen.queryByRole("heading", { level: 1, name: "Inbox" })).toBeNull();
+    expect(r.container.querySelector(".d4-ix-page")).toBeNull();
   });
 });

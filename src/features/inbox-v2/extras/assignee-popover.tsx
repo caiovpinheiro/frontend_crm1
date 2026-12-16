@@ -8,10 +8,14 @@
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 
+import { IconCheck, IconSparkles, IconUserMinus, IconUserPlus } from "@tabler/icons-react";
+
 import { Chip } from "@/components/crm/chip";
+import { D4Avatar, D4Badge, firstNameD4 } from "@/components/crm/d4";
 import { UserAvatar } from "@/components/crm/user-avatar";
 import {
   SystemPresenceIndicator,
+  describeSystemPresence,
   sortByPresence,
 } from "@/components/crm/system-presence-indicator";
 import {
@@ -35,7 +39,15 @@ interface AssigneePopoverProps {
   currentAssigneeName?: string;
   currentAssigneeId?: string | null;
   currentAssigneeImageUrl?: string | null;
+  /** User.type do responsável (`AI` = agente de IA). */
+  currentAssigneeType?: string | null;
   disabled?: boolean;
+  /**
+   * Nova interface (D4): gatilho do cartão da lista (protótipo `cvi-who`:
+   * avatar 24 e primeiro nome, "Sem responsável" ou "IA atendendo") e o menu
+   * de responsável do protótipo (`ownerMenu`).
+   */
+  variant?: "d4";
 }
 
 export function AssigneePopover({
@@ -43,8 +55,11 @@ export function AssigneePopover({
   currentAssigneeName,
   currentAssigneeId,
   currentAssigneeImageUrl,
+  currentAssigneeType,
   disabled,
+  variant,
 }: AssigneePopoverProps) {
+  const d4 = variant === "d4";
   const { open, rect, triggerRef, popoverRef, toggle, close } =
     usePortalPopover();
   const [filter, setFilter] = useState("");
@@ -80,6 +95,150 @@ export function AssigneePopover({
   }
 
   const pos = computePopoverPosition(rect, 336, 256);
+  // "Fulano (IA)" vem do adapter; no D4 o nome aparece sem o sufixo.
+  const cleanName = (currentAssigneeName ?? "").replace(/ \(IA\)$/, "");
+  const isAiAssignee = (currentAssigneeType ?? "").toUpperCase() === "AI";
+
+  if (d4) {
+    return (
+      <>
+        <button
+          ref={triggerRef}
+          type="button"
+          disabled={disabled || !conversationId}
+          onClick={(e) => {
+            e.stopPropagation();
+            toggle();
+          }}
+          onMouseDown={(e) => e.stopPropagation()}
+          className="d4-cvi-who"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          title={cleanName ? `Responsável: ${cleanName}` : "Sem responsável"}
+        >
+          {cleanName && isAiAssignee ? (
+            <D4Badge tone="ai" icon={<IconSparkles aria-hidden />}>
+              IA atendendo
+            </D4Badge>
+          ) : cleanName ? (
+            <>
+              <D4Avatar
+                size="xs"
+                name={cleanName}
+                seed={currentAssigneeId ?? cleanName}
+                imageUrl={currentAssigneeImageUrl ?? null}
+                srLabel={false}
+              />
+              <span className="d4-sr">Responsável: </span>
+              <span>{firstNameD4(cleanName) || cleanName}</span>
+            </>
+          ) : (
+            <D4Badge icon={<IconUserPlus aria-hidden />}>Sem responsável</D4Badge>
+          )}
+        </button>
+        {open && rect && typeof document !== "undefined"
+          ? createPortal(
+              <div
+                ref={popoverRef}
+                role="menu"
+                aria-label="Responsável"
+                data-assignee-popover=""
+                className="d4-menu d4-own"
+                style={{
+                  position: "fixed",
+                  top: pos.top,
+                  left: pos.left,
+                  width: 256,
+                  zIndex: "var(--z-popover)",
+                }}
+                onMouseDown={(e) => e.stopPropagation()}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <p className="d4-pop-h">Responsável</p>
+                <input
+                  autoFocus
+                  type="search"
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                  placeholder="Buscar pessoa…"
+                  aria-label="Buscar pessoa"
+                  className="d4-own-q"
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") close();
+                  }}
+                />
+                <DealOwnerScopeChoice
+                  keepDealOwner={keepDealOwner}
+                  onChange={setKeepOwner}
+                  className="mb-1.5"
+                />
+                <div className="d4-own-list">
+                  {isLoading ? <p className="d4-own-empty">Carregando…</p> : null}
+                  {!isLoading && filtered.length === 0 ? (
+                    <p className="d4-own-empty">Ninguém encontrado.</p>
+                  ) : null}
+                  {filtered.map((u) => {
+                    const isActive = u.id === currentAssigneeId;
+                    const isAi = (u.type ?? "").toUpperCase() === "AI";
+                    const name = u.name ?? u.email ?? "—";
+                    return (
+                      <button
+                        key={u.id}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={isActive}
+                        className="d4-menu-item d4-own-item"
+                        disabled={assign.isPending}
+                        onClick={() => handleSelect(u.id)}
+                      >
+                        <D4Avatar
+                          name={name}
+                          seed={u.id}
+                          imageUrl={u.avatarUrl ?? null}
+                          size="sm"
+                          bot={isAi}
+                          presence={u.systemOnline ? "online" : null}
+                          srLabel={false}
+                        />
+                        <span className="d4-menu-t">
+                          <span>
+                            {name}
+                            {isAi ? " (IA)" : ""}
+                          </span>
+                          <span className="d4-menu-d">
+                            {describeSystemPresence({
+                              systemOnline: u.systemOnline,
+                              lastSeenAt: u.lastSeenAt,
+                            })}
+                          </span>
+                        </span>
+                        {isActive ? <IconCheck className="d4-own-ck" aria-hidden /> : null}
+                      </button>
+                    );
+                  })}
+                </div>
+                {currentAssigneeId ? (
+                  <>
+                    <div className="d4-menu-sep" role="separator" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="d4-menu-item"
+                      disabled={assign.isPending}
+                      onClick={() => handleSelect(null)}
+                    >
+                      <IconUserMinus aria-hidden />
+                      <span>Remover responsável</span>
+                    </button>
+                  </>
+                ) : null}
+              </div>,
+              document.body,
+            )
+          : null}
+      </>
+    );
+  }
 
   return (
     <>

@@ -34,7 +34,11 @@ const ChatAreaWithTyping = dynamic(
     ),
   },
 );
-import { InboxPeriodCalendar } from "@/features/inbox-v2/extras/inbox-period-calendar";
+import {
+  InboxPeriodCalendar,
+  isInboxPeriodActive,
+} from "@/features/inbox-v2/extras/inbox-period-calendar";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import {
   ColumnResizer,
   useStoredWidth,
@@ -43,6 +47,7 @@ import {
   INBOX_ASIDE_DRAG,
   INBOX_LIST_DRAG,
   resolveInboxPanelWidths,
+  resolveInboxD4TabletListWidth,
   resolveInboxTabletListWidth,
 } from "@/features/inbox-v2/inbox-panel-widths";
 import { useViewportLayout } from "@/hooks/use-media-query";
@@ -86,7 +91,11 @@ import {
   type PendingTemplate,
 } from "@/features/inbox-v2/extras";
 import { useUserRole } from "@/hooks/use-user-role";
-import { InboxSearchFilterBar } from "@/features/inbox-v2/extras/filter-panel";
+import {
+  InboxSearchFilterBar,
+  clearInboxChipFilters,
+  hasInboxChipFilters,
+} from "@/features/inbox-v2/extras/filter-panel";
 import { PageTourButton } from "@/features/product-tour";
 import {
   isSessionClosedError,
@@ -118,6 +127,7 @@ import {
   InboxBulkActionsBar,
   InboxBulkResolveDialogs,
   InboxColumnMoreMenu,
+  InboxListMenuD4,
 } from "./_components/inbox-list-controls";
 import { EmptyAside, EmptyChatArea, NoDealTab } from "./_components/inbox-placeholders";
 import { InboxShell } from "./_components/inbox-shell";
@@ -220,6 +230,10 @@ export default function InboxV2ClientPage({
 
   // ── Seleção múltipla + ações em massa (encerrar/reabrir) ────────
   const { confirm: confirmDialog, dialog: confirmDialogNode } = useConfirm();
+  // Nova interface (D4): lista, cabeçalho e painéis do protótipo (`vInbox`).
+  const d4Ui = useUiD4Active();
+  const [d4PeriodRequest, setD4PeriodRequest] = useState(0);
+  const d4ListMoreRef = useRef<HTMLButtonElement | null>(null);
   // Os dois `useCan` precisam ser chamados sempre: com `||` o segundo era
   // pulado quando o primeiro virava true (authz carregou), mudando a
   // contagem de hooks entre renders e derrubando o inbox.
@@ -297,9 +311,12 @@ export default function InboxV2ClientPage({
     storedAside: storedAsideWidth,
     asideCollapsed: effectiveAsideCollapsed,
     navRail: navRailWidth,
+    d4: d4Ui,
   });
   const convWidth = isTablet
-    ? resolveInboxTabletListWidth(viewportWidth, navRailWidth)
+    ? d4Ui
+      ? resolveInboxD4TabletListWidth(viewportWidth, navRailWidth)
+      : resolveInboxTabletListWidth(viewportWidth, navRailWidth)
     : panelWidths.list;
   // Largura do painel mesmo recolhido (o grid usa 0 quando recolhido).
   const asideWidth = resolveInboxPanelWidths({
@@ -308,6 +325,7 @@ export default function InboxV2ClientPage({
     storedAside: storedAsideWidth,
     asideCollapsed: false,
     navRail: navRailWidth,
+    d4: d4Ui,
   }).aside;
 
   const {
@@ -611,7 +629,13 @@ export default function InboxV2ClientPage({
   );
   const renderCardSlots = useCallback(
     (c: (typeof conversationCards)[number]) => {
-      const key = [c.assignee ?? "", c.assigneeId ?? "", c.assigneeAvatarUrl ?? ""].join("|");
+      const key = [
+        c.assignee ?? "",
+        c.assigneeId ?? "",
+        c.assigneeAvatarUrl ?? "",
+        c.assigneeType ?? "",
+        d4Ui ? "d4" : "",
+      ].join("|");
       const hit = cardSlotCache.current.get(c.id);
       if (hit && hit.key === key) return hit.slots;
       const slots = {
@@ -624,6 +648,8 @@ export default function InboxV2ClientPage({
                 currentAssigneeName={c.assignee}
                 currentAssigneeId={c.assigneeId ?? null}
                 currentAssigneeImageUrl={c.assigneeAvatarUrl ?? null}
+                currentAssigneeType={c.assigneeType ?? null}
+                variant={d4Ui ? "d4" : undefined}
                 disabled
               />
             }
@@ -633,6 +659,8 @@ export default function InboxV2ClientPage({
               currentAssigneeName={c.assignee}
               currentAssigneeId={c.assigneeId ?? null}
               currentAssigneeImageUrl={c.assigneeAvatarUrl ?? null}
+              currentAssigneeType={c.assigneeType ?? null}
+              variant={d4Ui ? "d4" : undefined}
             />
           </RequirePermission>
         ),
@@ -640,7 +668,7 @@ export default function InboxV2ClientPage({
       cardSlotCache.current.set(c.id, { key, slots });
       return slots;
     },
-    [],
+    [d4Ui],
   );
 
   const conversationColumnNode = (
@@ -656,16 +684,74 @@ export default function InboxV2ClientPage({
       scrollToTopKey={pinnedFromSearch?.id}
       // Sem PageHeader, o filtro permanece ao lado do status. No Inbox ele
       // sobe junto da busca, como botão irmão (fora do input).
+      d4Empty={
+        d4Ui
+          ? {
+              query: searchInput,
+              filtered: hasInboxChipFilters(filters) || isInboxPeriodActive(filters),
+              onClearSearch: () => setSearchInput(""),
+              onClearFilters: () =>
+                setFilters((f) => ({
+                  ...clearInboxChipFilters(f),
+                  lastMessageFrom: undefined,
+                  lastMessageTo: undefined,
+                  createdFrom: undefined,
+                  createdTo: undefined,
+                })),
+            }
+          : undefined
+      }
+      d4Tools={
+        d4Ui ? (
+          <InboxSearchFilterBar
+            variant="d4"
+            placeholder="Buscar conversas"
+            search={searchInput}
+            onSearch={setSearchInput}
+            filters={filters}
+            onChangeFilters={setFilters}
+            onPickConversation={handlePickSearchConversation}
+            trailing={
+              <span className="d4-ix-more-wrap">
+                <InboxListMenuD4
+                  triggerRef={d4ListMoreRef}
+                  soundMuted={soundMuted}
+                  setSoundMuted={setSoundMuted}
+                  selectionMode={selectionMode}
+                  onEnterSelectionMode={() => setSelectionMode(true)}
+                  onExitSelectionMode={exitSelectionMode}
+                  onRefresh={() => {
+                    void refreshInboxQueue();
+                  }}
+                  isRefreshing={inboxRefreshing}
+                  onOpenPeriod={() => setD4PeriodRequest((n) => n + 1)}
+                  periodActive={isInboxPeriodActive(filters)}
+                  onHideHeader={pageHeader ? () => setHeaderCollapsed(true) : undefined}
+                />
+                <InboxPeriodCalendar
+                  filters={filters}
+                  onChange={setFilters}
+                  openRequest={d4PeriodRequest}
+                  anchorOnly
+                  onClosed={() => d4ListMoreRef.current?.focus()}
+                />
+              </span>
+            }
+          />
+        ) : undefined
+      }
       filterSlot={
         <>
-          <InboxColumnMoreMenu
-            soundMuted={soundMuted}
-            setSoundMuted={setSoundMuted}
-            selectionMode={selectionMode}
-            onEnterSelectionMode={() => setSelectionMode(true)}
-            onExitSelectionMode={exitSelectionMode}
-          />
-          {!searchInHeader && (
+          {!d4Ui ? (
+            <InboxColumnMoreMenu
+              soundMuted={soundMuted}
+              setSoundMuted={setSoundMuted}
+              selectionMode={selectionMode}
+              onEnterSelectionMode={() => setSelectionMode(true)}
+              onExitSelectionMode={exitSelectionMode}
+            />
+          ) : null}
+          {!searchInHeader && !d4Ui && (
             <InboxFilterButton value={filters} onChange={setFilters} />
           )}
           {confirmDialogNode}
@@ -1047,8 +1133,19 @@ export default function InboxV2ClientPage({
     />
   );
 
+  // D4: subtítulo do protótipo (D4Q.sub) com as contagens que a API manda por fila.
+  const d4Header = useMemo(() => {
+    if (!d4Ui || !pageHeader) return undefined;
+    const n = (id: string) => (tabCounts?.[id as keyof typeof tabCounts] as number | undefined) ?? 0;
+    const subtitle = tabCounts
+      ? `${n("entrada")} na Entrada · ${n("esperando")} aguardando resposta · ${n("erro")} com erro`
+      : undefined;
+    return { title: "Inbox", subtitle };
+  }, [d4Ui, pageHeader, tabCounts]);
+
   return (
     <InboxShell
+      d4Header={d4Header}
       pageHeader={pageHeader}
       layout={layout}
       navRail={navRailNode}

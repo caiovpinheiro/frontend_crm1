@@ -72,7 +72,27 @@ export function InboxCollapseHeaderButton({ onCollapse }: { onCollapse: () => vo
 // SUPERIOR DIREITO do outer grid (fora do container com overflow-hidden,
 // senão é cortado). Alinhado verticalmente com o pill da NavRail
 // (`top-6` = mesmo offset dela).
-export function InboxExpandHeaderButton({ onExpand }: { onExpand: () => void }) {
+export function InboxExpandHeaderButton({
+  onExpand,
+  d4 = false,
+}: {
+  onExpand: () => void;
+  /** Nova interface: botão de ícone D4 no canto (mesma ação). */
+  d4?: boolean;
+}) {
+  if (d4) {
+    return (
+      <button
+        type="button"
+        onClick={onExpand}
+        aria-label="Mostrar cabeçalho"
+        title="Mostrar cabeçalho"
+        className="d4-btn d4-ix-tool d4-ix-showhead"
+      >
+        <IconChevronsDown aria-hidden />
+      </button>
+    );
+  }
   return (
     <TooltipGlass label="Mostrar cabeçalho" side="left">
       <button

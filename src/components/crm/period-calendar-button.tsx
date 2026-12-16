@@ -95,13 +95,36 @@ export function PeriodCalendarButton({
   align = "start",
   "aria-label": ariaLabel = "Filtrar por período",
   children,
+  openRequest = 0,
+  anchorOnly = false,
+  onClosed,
 }: {
   active?: boolean
   align?: "start" | "center" | "end"
   "aria-label"?: string
   children: ReactNode
+  /**
+   * Nova interface (D4): abrir por fora (item "Período" do menu ⋯). Cada
+   * incremento abre o painel.
+   */
+  openRequest?: number
+  /** D4: o gatilho vira só uma âncora sem tamanho (o painel abre pelo menu). */
+  anchorOnly?: boolean
+  /** D4: devolve o foco a quem abriu (o botão ⋯) quando o painel fecha. */
+  onClosed?: () => void
 }) {
   const [open, setOpen] = useState(false)
+  const lastRequest = useRef(openRequest)
+  useEffect(() => {
+    if (openRequest === lastRequest.current) return
+    lastRequest.current = openRequest
+    setOpen(true)
+  }, [openRequest])
+  const wasOpen = useRef(false)
+  useEffect(() => {
+    if (wasOpen.current && !open) onClosed?.()
+    wasOpen.current = open
+  }, [open, onClosed])
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const labelId = useId()
@@ -177,6 +200,15 @@ export function PeriodCalendarButton({
 
   return (
     <>
+      {anchorOnly ? (
+        <button
+          ref={triggerRef}
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="d4-period-anchor"
+        />
+      ) : (
       <button
         ref={triggerRef}
         type="button"
@@ -194,6 +226,7 @@ export function PeriodCalendarButton({
       >
         <Calendar className="size-4" aria-hidden="true" />
       </button>
+      )}
       {open && typeof document !== "undefined"
         ? createPortal(
             <div

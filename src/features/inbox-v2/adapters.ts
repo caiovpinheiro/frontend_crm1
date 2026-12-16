@@ -20,6 +20,7 @@ import { sanitizeContactName } from "@/lib/display-name";
 import { normalizeAdReferral } from "@/lib/ad-referral";
 
 import { agentNameFromWhatsappCallSender } from "@/lib/whatsapp-call-chat";
+import { rowBelongsToInboxTab } from "./inbox-queue-tab";
 import {
   parseTemplateMeta,
   prettifyChatMessageBody,
@@ -353,6 +354,8 @@ export function toConversationCard(
     departmentColor: row.department?.color ?? null,
     sessionExpiresIn: sess.label,
     sessionExpired: sess.expired,
+    callAuthorized: rowBelongsToInboxTab(row, "ligar"),
+    automationRunning: rowBelongsToInboxTab(row, "automacao"),
     lastMessageType,
     lastMessageDirection,
     lastMessageStatus,

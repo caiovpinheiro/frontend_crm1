@@ -15,6 +15,8 @@ type QueueSectionProps = {
   iconBg: string;
   iconFg: string;
   children: ReactNode;
+  /** Nova interface (protótipo d4-q1.css `.q1-sec`): ícone no tom da fila, título e contagem. */
+  d4Tone?: string;
 };
 
 /**
@@ -31,11 +33,32 @@ export function QueueSection({
   iconBg,
   iconFg,
   children,
+  d4Tone,
 }: QueueSectionProps) {
   const bodyId = `inbox-queue-section-${id}`;
+  const d4 = d4Tone !== undefined;
 
   return (
     <div className="flex flex-col">
+      {d4 ? (
+        <h3 className="d4-ix-sec" data-d4-tone={d4Tone}>
+          <button
+            type="button"
+            aria-expanded={!collapsed}
+            aria-controls={bodyId}
+            onClick={onToggle}
+            className="d4-ix-sec-btn"
+          >
+            <Icon aria-hidden className="d4-ix-sec-ic" />
+            <span className="d4-ix-sec-l">{label}</span>
+            <span className="d4-count">
+              {count.toLocaleString("pt-BR")}
+              <span className="d4-sr"> {count === 1 ? "conversa" : "conversas"}</span>
+            </span>
+            <IconChevronDown aria-hidden className="d4-ix-sec-chev" />
+          </button>
+        </h3>
+      ) : (
       <button
         type="button"
         aria-expanded={!collapsed}
@@ -70,6 +93,7 @@ export function QueueSection({
           {count.toLocaleString("pt-BR")}
         </span>
       </button>
+      )}
 
       <div
         id={bodyId}
@@ -83,9 +107,9 @@ export function QueueSection({
             collapsed ? "opacity-0" : "opacity-100",
           )}
         >
-          <div className="flex flex-col gap-2 pt-1">
+          <div className={d4 ? "d4-ix-sec-body" : "flex flex-col gap-2 pt-1"}>
             {count === 0 ? (
-              <p className="px-2 py-2 text-center text-[11px] text-[var(--text-muted)]">
+              <p className={d4 ? "d4-ix-sec-empty" : "px-2 py-2 text-center text-[11px] text-[var(--text-muted)]"}>
                 Nenhuma conversa nesta fila
               </p>
             ) : (

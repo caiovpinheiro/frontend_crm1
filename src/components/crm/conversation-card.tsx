@@ -110,6 +110,10 @@ export interface Conversation {
   sessionExpiresIn?: string | null
   /** Define a cor do badge de sessao (vermelho se true, ambar/cinza senao). */
   sessionExpired?: boolean
+  /** WhatsApp com permissão de ligação ativa (fila "Ligação autorizada"). */
+  callAuthorized?: boolean
+  /** Chatbot/automação em execução (fila "Automação"). */
+  automationRunning?: boolean
   /** Tipo da ultima mensagem — define o icone exibido antes do preview. */
   lastMessageType?: LastMessageType
   /** Direcao da ultima mensagem — quando "out", prefixa "Você:". */
