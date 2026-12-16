@@ -100,6 +100,8 @@ import {
   useDeleteCompany,
 } from "@/features/directory-v2/hooks";
 import { EditCompanyDialog, FieldInput } from "@/components/companies/edit-company-dialog";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4Avatar, formatCalendarDateD4 } from "@/components/crm/d4";
 import type {
   CompanyFacetsDto,
   CompanyListItemDto,
@@ -185,6 +187,26 @@ const NATIVE_COLUMNS: ColumnDef[] = [
   },
   { key: "createdAt", label: "Criado em", width: "w-[130px]", sortField: "createdAt", cell: (c) => txtCell(fmtDateBR(c.createdAt)) },
 ];
+
+/**
+ * Nova interface (D4): contagem de contatos no contador e data "02/12" (K04).
+ * `undefined` = célula de sempre.
+ */
+function companyCellD4(key: string, c: CompanyListItemDto): React.ReactNode | undefined {
+  switch (key) {
+    case "contacts":
+      return (
+        <span className="d4-count" data-d4-quiet="">
+          {c._count.contacts}
+          <span className="d4-sr"> {c._count.contacts === 1 ? "contato" : "contatos"}</span>
+        </span>
+      );
+    case "createdAt":
+      return <span className="d4-meta">{c.createdAt ? formatCalendarDateD4(c.createdAt) || "—" : "—"}</span>;
+    default:
+      return undefined;
+  }
+}
 
 const DEFAULT_COLUMN_KEYS = ["number", "phone", "domain", "city", "state", "contacts", "createdAt"];
 const COLUMNS_STORAGE_KEY = "v2:companies:columns:v1";
@@ -994,6 +1016,7 @@ function CardsView({
   onEdit: (c: CompanyListItemDto) => void;
 }) {
   const dirFor = (f: CompanySortField): SortDir => (sortBy === f ? sortOrder : null);
+  const d4 = useUiD4Active();
   const nameW = getWidth(NAME_COL_KEY, 240);
   const gridTemplate = [
     "32px",
@@ -1048,6 +1071,8 @@ function CardsView({
             key={c.id}
             role="button"
             tabIndex={0}
+            data-d4-part={view === "cards" ? "list-row" : undefined}
+            data-selected={isSelected ? "" : undefined}
             onClick={() => onEdit(c)}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onEdit(c); } }}
             className={cn(
@@ -1059,6 +1084,25 @@ function CardsView({
               <CheckboxGlass checked={isSelected} onChange={() => onToggleOne(c.id)} aria-label={`Selecionar ${c.name}`} />
             </span>
 
+            {d4 ? (
+              // Nova interface: avatar quadrado só aqui em Empresas (K14).
+              <div className="d4-list-contact">
+                <D4Avatar size="sm" shape="square" name={c.name} seed={c.id} srLabel={false} />
+                <div className="d4-list-deal">
+                  <button
+                    type="button"
+                    onClick={(e) => { e.stopPropagation(); onEdit(c); }}
+                    title={c.name}
+                    className="d4-list-title d4-list-name-btn"
+                  >
+                    {c.name}
+                  </button>
+                  <span className="d4-caption">
+                    {[c.number != null ? `#${c.number}` : "", c.domain ?? ""].filter(Boolean).join(" · ") || "Sem e-mail"}
+                  </span>
+                </div>
+              </div>
+            ) : (
             <div className="flex min-w-0 items-center gap-2.5">
               <ChatAvatar
                 user={{ id: c.id, name: c.name }}
@@ -1079,10 +1123,11 @@ function CardsView({
                 </div>
               </div>
             </div>
+            )}
 
             {columns.map((col) => (
               <div key={col.key} className="min-w-0">
-                {col.cell(c)}
+                {(d4 ? companyCellD4(col.key, c) : undefined) ?? col.cell(c)}
               </div>
             ))}
 

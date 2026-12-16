@@ -121,6 +121,8 @@ import {
   type TagWithCountDto,
 } from "@/features/directory-v2/api";
 import { usePipelines, useCreateDeal } from "@/features/pipeline-v2/hooks";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4Avatar, D4Tag, firstNameD4, formatCalendarDateD4, splitTagsD4 } from "@/components/crm/d4";
 
 const DEFAULT_PER_PAGE = 25;
 type ViewMode = CardsTableView;
@@ -209,6 +211,45 @@ function txtCell(v: React.ReactNode) {
       {v}
     </span>
   );
+}
+
+/**
+ * Nova interface (D4): células das colunas nativas com as peças da D4 —
+ * tags até 2 e "+N" na cor cadastrada (K11), datas "02/12" (K04) e
+ * responsável com avatar e primeiro nome (K07). `undefined` = usa a célula
+ * de sempre (telefone, empresa e campos personalizados).
+ */
+function contactCellD4(key: string, c: ContactListItemDto): React.ReactNode | undefined {
+  switch (key) {
+    case "tags": {
+      const { visible, hidden } = splitTagsD4(c.tags ?? []);
+      if (!visible.length) return <span className="d4-meta">Sem tags</span>;
+      return (
+        <div className="d4-tags">
+          {visible.map((t) => (
+            <D4Tag key={t.id} tag={{ id: t.id, name: t.name, color: t.color }} />
+          ))}
+          {hidden ? <span className="d4-meta">+{hidden}<span className="d4-sr"> tags</span></span> : null}
+        </div>
+      );
+    }
+    case "assignedTo":
+      return c.assignedTo ? (
+        <span className="d4-list-owner" title={c.assignedTo.name}>
+          <D4Avatar size="xs" name={c.assignedTo.name} seed={c.assignedTo.id} imageUrl={c.assignedTo.avatarUrl} srLabel={false} />
+          <span>{firstNameD4(c.assignedTo.name) || c.assignedTo.name}</span>
+        </span>
+      ) : (
+        <span className="d4-meta">Sem responsável</span>
+      );
+    case "createdAt":
+    case "updatedAt": {
+      const iso = key === "createdAt" ? c.createdAt : c.updatedAt;
+      return <span className="d4-meta">{iso ? formatCalendarDateD4(iso) || "—" : "—"}</span>;
+    }
+    default:
+      return undefined;
+  }
 }
 
 /** Colunas nativas opcionais (a coluna Nome/E-mail é fixa e não entra aqui). */
@@ -1433,10 +1474,38 @@ function ContactRowActions({
 function ContactRowIdentity({
   contact: c,
   onEdit,
+  d4 = false,
 }: {
   contact: ContactListItemDto;
   onEdit: (c: ContactListItemDto) => void;
+  d4?: boolean;
 }) {
+  if (d4) {
+    // Nova interface: avatar de 36 px com o canal no canto (K01/K02).
+    return (
+      <div className="d4-list-contact">
+        <D4Avatar
+          size="sm"
+          name={c.name}
+          seed={c.id}
+          imageUrl={c.avatarUrl ?? null}
+          channel={c.phone ? "whatsapp" : null}
+          srLabel={false}
+        />
+        <div className="d4-list-deal">
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); onEdit(c); }}
+            title={c.name}
+            className="d4-list-title d4-list-name-btn"
+          >
+            {c.name}
+          </button>
+          <span className="d4-caption" title={c.email ?? undefined}>{c.email ?? "Sem e-mail"}</span>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="flex min-w-0 items-center gap-2.5">
       <ChatAvatar
@@ -1482,6 +1551,7 @@ function CardsView({
   openingLeadId: string | null;
 }) {
   const dirFor = (f: SortField): SortDir => (sortBy === f ? sortOrder : null);
+  const d4 = useUiD4Active();
   const nameW = getWidth(NAME_COL_KEY, 240);
   const gridTemplate = [
     "32px",
@@ -1535,6 +1605,8 @@ function CardsView({
             key={c.id}
             role="button"
             tabIndex={0}
+            data-d4-part={view === "cards" ? "list-row" : undefined}
+            data-selected={isSelected ? "" : undefined}
             onClick={() => onEdit(c)}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onEdit(c); } }}
             className={cn(
@@ -1545,10 +1617,10 @@ function CardsView({
             <span onClick={(e) => e.stopPropagation()}>
               <CheckboxGlass checked={isSelected} onChange={() => onToggleOne(c.id)} aria-label={`Selecionar ${c.name}`} touchTarget />
             </span>
-            <ContactRowIdentity contact={c} onEdit={onEdit} />
+            <ContactRowIdentity contact={c} onEdit={onEdit} d4={d4} />
             {columns.map((col) => (
               <div key={col.key} className="min-w-0">
-                {col.cell(c)}
+                {(d4 ? contactCellD4(col.key, c) : undefined) ?? col.cell(c)}
               </div>
             ))}
             <ContactRowActions
@@ -1602,6 +1674,8 @@ function CardsView({
                   key={`${c.id}-lg`}
                   role="button"
                   tabIndex={0}
+                  data-d4-part={view === "cards" ? "list-row" : undefined}
+                  data-selected={isSelected ? "" : undefined}
                   onClick={() => onEdit(c)}
                   onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onEdit(c); } }}
                   className={cn(
@@ -1612,10 +1686,10 @@ function CardsView({
                   <span onClick={(e) => e.stopPropagation()}>
                     <CheckboxGlass checked={isSelected} onChange={() => onToggleOne(c.id)} aria-label={`Selecionar ${c.name}`} touchTarget />
                   </span>
-                  <ContactRowIdentity contact={c} onEdit={onEdit} />
+                  <ContactRowIdentity contact={c} onEdit={onEdit} d4={d4} />
                   {columns.map((col) => (
                     <div key={col.key} className="min-w-0">
-                      {col.cell(c)}
+                      {(d4 ? contactCellD4(col.key, c) : undefined) ?? col.cell(c)}
                     </div>
                   ))}
                   <ContactRowActions

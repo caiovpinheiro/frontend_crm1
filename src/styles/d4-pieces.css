@@ -590,3 +590,9 @@
 .ui-d4 [data-d4-kc-off~="value"] .d4-deal-row,
 .ui-d4 [data-d4-kc-off~="tags"] .d4-tags,
 .ui-d4 [data-d4-kc-off~="owner"] .d4-deal-foot { display: none; }
+
+/* ═══ Contatos e Empresas (mesma linha em cartão da Lista) ═══ */
+.ui-d4 .d4-list-name-btn { display: block; max-width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.ui-d4 .d4-list-name-btn:hover { color: var(--primary-text, var(--primary)); }
+.ui-d4 .d4-list-name-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; border-radius: 4px; }
+.ui-d4 .d4-count[data-d4-quiet] { background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--foreground); }
