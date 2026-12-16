@@ -8,7 +8,13 @@
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 
-import { IconCheck, IconSparkles, IconUserMinus, IconUserPlus } from "@tabler/icons-react";
+import {
+  IconCheck,
+  IconChevronDown,
+  IconSparkles,
+  IconUserMinus,
+  IconUserPlus,
+} from "@tabler/icons-react";
 
 import { Chip } from "@/components/crm/chip";
 import { D4Avatar, D4Badge, firstNameD4 } from "@/components/crm/d4";
@@ -45,9 +51,11 @@ interface AssigneePopoverProps {
   /**
    * Nova interface (D4): gatilho do cartão da lista (protótipo `cvi-who`:
    * avatar 24 e primeiro nome, "Sem responsável" ou "IA atendendo") e o menu
-   * de responsável do protótipo (`ownerMenu`).
+   * de responsável do protótipo (`ownerMenu`). `d4-head`: o mesmo menu com
+   * o gatilho do cabeçalho da conversa (protótipo `ix-own`: avatar, nome
+   * curto e seta; "Atribuir" sem responsável).
    */
-  variant?: "d4";
+  variant?: "d4" | "d4-head";
 }
 
 export function AssigneePopover({
@@ -59,7 +67,8 @@ export function AssigneePopover({
   disabled,
   variant,
 }: AssigneePopoverProps) {
-  const d4 = variant === "d4";
+  const d4 = variant === "d4" || variant === "d4-head";
+  const head = variant === "d4-head";
   const { open, rect, triggerRef, popoverRef, toggle, close } =
     usePortalPopover();
   const [filter, setFilter] = useState("");
@@ -111,12 +120,45 @@ export function AssigneePopover({
             toggle();
           }}
           onMouseDown={(e) => e.stopPropagation()}
-          className="d4-cvi-who"
+          className={head ? "d4-btn d4-ix-own" : "d4-cvi-who"}
           aria-haspopup="menu"
           aria-expanded={open}
-          title={cleanName ? `Responsável: ${cleanName}` : "Sem responsável"}
+          aria-label={head ? `Responsável: ${cleanName || "ninguém"}` : undefined}
+          title={
+            head
+              ? "Responsável pela conversa"
+              : cleanName
+                ? `Responsável: ${cleanName}`
+                : "Sem responsável"
+          }
         >
-          {cleanName && isAiAssignee ? (
+          {head ? (
+            <>
+              {cleanName ? (
+                <>
+                  <D4Avatar
+                    size="xs"
+                    name={cleanName}
+                    seed={currentAssigneeId ?? cleanName}
+                    imageUrl={currentAssigneeImageUrl ?? null}
+                    bot={isAiAssignee}
+                    srLabel={false}
+                  />
+                  <span className="d4-ix-own-n" aria-hidden="true">
+                    {firstNameD4(cleanName) || cleanName}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <IconUserPlus aria-hidden="true" />
+                  <span className="d4-ix-own-n" aria-hidden="true">
+                    Atribuir
+                  </span>
+                </>
+              )}
+              <IconChevronDown aria-hidden="true" />
+            </>
+          ) : cleanName && isAiAssignee ? (
             <D4Badge tone="ai" icon={<IconSparkles aria-hidden />}>
               IA atendendo
             </D4Badge>

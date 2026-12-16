@@ -1429,6 +1429,8 @@ html.ui-d4 .v2-root {
   html.ui-d4 .v2-root .v2-screen:has(.d4-ix-page) {
     padding-top: calc(52px + 12px);
   }
+  /* conversa aberta no celular (modo imersivo): sem a folga da barra do topo, que some */
+  html.ui-d4 .v2-root .v2-screen:has(.d4-ix-mconv) { padding: 0; }
 }
 @keyframes d4-sheet-up {
   from { transform: translateY(24px); opacity: 0; }

@@ -6,6 +6,7 @@ import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 
 import {
+  IconDots,
   IconDotsVertical,
   IconSearch,
   IconLink,
@@ -96,6 +97,8 @@ interface ConversationActionsMenuProps {
     deals: AiHandoffDeal[];
     departmentName?: string | null;
   };
+  /** Nova interface (D4): gatilho do cabeçalho (protótipo `conv-menu`) e menu `.d4-menu`. */
+  variant?: "d4";
 }
 
 export function ConversationActionsMenu({
@@ -111,8 +114,13 @@ export function ConversationActionsMenu({
   assigneeName,
   assigneeType,
   aiHandoffContext,
+  variant,
 }: ConversationActionsMenuProps) {
+  const d4 = variant === "d4";
+  const menuItemProps = d4 ? ({ role: "menuitem" } as const) : {};
   const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const [deptMenuOpen, setDeptMenuOpen] = useState(false);
   // "Transferir também o dono do negócio?" — vale para Assumir, Devolver à
   // IA e Distribuir p/ departamento. null = padrão do departamento atual.
@@ -198,6 +206,40 @@ export function ConversationActionsMenu({
     document.addEventListener("mousedown", onClickOutside);
     return () => document.removeEventListener("mousedown", onClickOutside);
   }, [open]);
+
+  // D4: foco no primeiro item ao abrir; setas/Home/End entre os itens; Esc
+  // fecha e devolve o foco ao ⋯ (como o menu ⋯ da lista).
+  useEffect(() => {
+    if (!open || !d4) return;
+    const first = menuRef.current?.querySelector<HTMLElement>(".d4-menu-item:not(:disabled)");
+    first?.focus();
+    function onKey(e: globalThis.KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      setOpen(false);
+      setDeptMenuOpen(false);
+      triggerRef.current?.focus();
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, d4]);
+
+  function onMenuKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (!d4) return;
+    const items = Array.from(
+      menuRef.current?.querySelectorAll<HTMLElement>(".d4-menu-item:not(:disabled)") ?? [],
+    );
+    if (items.length === 0) return;
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    let next = -1;
+    if (e.key === "ArrowDown") next = (i + 1) % items.length;
+    else if (e.key === "ArrowUp") next = (i - 1 + items.length) % items.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = items.length - 1;
+    if (next < 0) return;
+    e.preventDefault();
+    items[next].focus();
+  }
 
   function handleSearch() {
     setOpen(false);
@@ -307,7 +349,7 @@ export function ConversationActionsMenu({
 
   return (
     <div ref={containerRef} className="relative inline-flex items-center gap-1.5">
-      {isAiAssignee && (
+      {isAiAssignee && !d4 && (
         <span
           className="inline-flex items-center gap-1 rounded-full border border-[var(--glass-border-subtle)] bg-[var(--glass-bg-overlay)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]"
           title="Conversa atribuída a um agente de IA"
@@ -316,6 +358,22 @@ export function ConversationActionsMenu({
           IA
         </span>
       )}
+      {d4 ? (
+        <button
+          ref={triggerRef}
+          type="button"
+          className="d4-btn d4-ix-tool"
+          data-variant="icon"
+          aria-label="Mais ações da conversa"
+          title="Mais ações"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          disabled={disabled || !conversationId}
+          onClick={() => setOpen((v) => !v)}
+        >
+          <IconDots aria-hidden="true" />
+        </button>
+      ) : (
       <ButtonGlass
         variant="glass"
         size="icon"
@@ -325,12 +383,21 @@ export function ConversationActionsMenu({
       >
         <IconDotsVertical size={18} />
       </ButtonGlass>
+      )}
 
       {open && (
         // Dropdown limpo (fundo branco solido, sombra suave) para casar
         // com o padrao dos menus contextuais do CRM. Icones a esquerda,
         // labels a direita — legibilidade + affordance clara.
-        <div className="absolute right-0 top-full z-30 mt-2 w-56 overflow-visible rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-white p-1 shadow-[0_12px_32px_rgba(15,23,42,0.12)] v2-dark:bg-[#1a1f2e]">
+        <div
+          ref={menuRef}
+          {...(d4 ? { role: "menu", "aria-label": "Ações da conversa", onKeyDown: onMenuKeyDown } : {})}
+          className={
+            d4
+              ? "d4-menu d4-ix-cmenu"
+              : "absolute right-0 top-full z-30 mt-2 w-56 overflow-visible rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-white p-1 shadow-[0_12px_32px_rgba(15,23,42,0.12)] v2-dark:bg-[#1a1f2e]"
+          }
+        >
           {!isResolved && (
             <DealOwnerScopeChoice
               keepDealOwner={keepDealOwner}
@@ -343,7 +410,8 @@ export function ConversationActionsMenu({
               type="button"
               onClick={handleAssume}
               disabled={assign.isPending || !currentUserId}
-              className="flex w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--glass-bg-overlay)] disabled:opacity-50"
+              className={d4 ? "d4-menu-item" : "flex w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--glass-bg-overlay)] disabled:opacity-50"}
+              {...menuItemProps}
             >
               {assign.isPending ? (
                 <IconLoader2
@@ -371,7 +439,8 @@ export function ConversationActionsMenu({
                   aiAgentsQuery.data.agents.length > 0
                 )
               }
-              className="flex w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--glass-bg-overlay)] disabled:opacity-50"
+              className={d4 ? "d4-menu-item" : "flex w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--glass-bg-overlay)] disabled:opacity-50"}
+              {...menuItemProps}
             >
               {assign.isPending || aiAgentsQuery.isLoading ? (
                 <IconLoader2
@@ -392,7 +461,8 @@ export function ConversationActionsMenu({
           <button
             type="button"
             onClick={handleSearch}
-            className="flex w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--glass-bg-overlay)]"
+            className={d4 ? "d4-menu-item" : "flex w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--glass-bg-overlay)]"}
+              {...menuItemProps}
           >
             <IconSearch size={16} className="shrink-0 text-[var(--text-muted)]" stroke={2} />
             <span>Buscar na conversa</span>
@@ -404,7 +474,8 @@ export function ConversationActionsMenu({
               toggleHideEvents();
               setOpen(false);
             }}
-            className="flex w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--glass-bg-overlay)]"
+            className={d4 ? "d4-menu-item" : "flex w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--glass-bg-overlay)]"}
+              {...menuItemProps}
           >
             {hideEvents ? (
               <IconEyeOff size={16} className="shrink-0 text-[var(--text-muted)]" stroke={2} />
@@ -418,7 +489,8 @@ export function ConversationActionsMenu({
             type="button"
             onClick={handleCopyLink}
             disabled={!conversationId}
-            className="flex w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--glass-bg-overlay)] disabled:opacity-50"
+            className={d4 ? "d4-menu-item" : "flex w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--glass-bg-overlay)] disabled:opacity-50"}
+              {...menuItemProps}
           >
             <IconLink size={16} className="shrink-0 text-[var(--text-muted)]" stroke={2} />
             <span>Copiar link da conversa</span>
@@ -429,7 +501,8 @@ export function ConversationActionsMenu({
               type="button"
               onClick={handleSendToChat}
               disabled={!conversationId && !dealId}
-              className="flex w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--glass-bg-overlay)] disabled:opacity-50"
+              className={d4 ? "d4-menu-item" : "flex w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--glass-bg-overlay)] disabled:opacity-50"}
+              {...menuItemProps}
             >
               <IconMessagePlus size={16} className="shrink-0 text-[var(--text-muted)]" stroke={2} />
               <span>Enviar para o Bwipo Chat</span>
@@ -443,7 +516,8 @@ export function ConversationActionsMenu({
                 setOpen(false);
                 onOpenFavorites();
               }}
-              className="flex w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--glass-bg-overlay)]"
+              className={d4 ? "d4-menu-item" : "flex w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--glass-bg-overlay)]"}
+              {...menuItemProps}
             >
               <IconStarFilled size={16} className="shrink-0 text-amber-500" />
               <span>Mensagens favoritas</span>
@@ -456,7 +530,8 @@ export function ConversationActionsMenu({
                 type="button"
                 disabled={executeDist.isPending}
                 onClick={() => setDeptMenuOpen((v) => !v)}
-                className="flex w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--glass-bg-overlay)] disabled:opacity-50"
+                className={d4 ? "d4-menu-item" : "flex w-full items-center gap-3 rounded-[var(--radius-md)] px-3 py-2.5 text-left text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--glass-bg-overlay)] disabled:opacity-50"}
+              {...menuItemProps}
               >
                 {executeDist.isPending ? (
                   <IconLoader2
@@ -475,8 +550,14 @@ export function ConversationActionsMenu({
               </button>
 
               {deptMenuOpen && (
-                <div className="absolute right-full top-0 z-40 mr-1 w-56 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-white p-1 shadow-[0_12px_32px_rgba(15,23,42,0.12)] v2-dark:bg-[#1a1f2e]">
-                  <p className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
+                <div
+                  className={
+                    d4
+                      ? "d4-menu d4-ix-cmenu-sub"
+                      : "absolute right-full top-0 z-40 mr-1 w-56 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-white p-1 shadow-[0_12px_32px_rgba(15,23,42,0.12)] v2-dark:bg-[#1a1f2e]"
+                  }
+                >
+                  <p className={d4 ? "d4-pop-h" : "px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[var(--text-muted)]"}>
                     Escolha o departamento
                   </p>
                   {departmentsQuery.isLoading ? (
@@ -495,7 +576,12 @@ export function ConversationActionsMenu({
                           type="button"
                           disabled={executeDist.isPending}
                           onClick={() => handleDistributeToDepartment(d)}
-                          className="flex w-full items-center gap-2 rounded-[var(--radius-md)] px-3 py-2 text-left text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--glass-bg-overlay)] disabled:opacity-50"
+                          {...menuItemProps}
+                          className={
+                            d4
+                              ? "d4-menu-item"
+                              : "flex w-full items-center gap-2 rounded-[var(--radius-md)] px-3 py-2 text-left text-[13px] font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--glass-bg-overlay)] disabled:opacity-50"
+                          }
                         >
                           <span className="truncate">{d.name}</span>
                         </button>

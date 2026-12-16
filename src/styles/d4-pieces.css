@@ -838,3 +838,66 @@
 /* contato recolhido: duas colunas, como no protótipo (sem o vão sobrando à direita) */
 .ui-d4 .d4-ix[data-aside="false"] > :nth-child(3) { display: none; }
 .ui-d4 .d4-ix-list, .ui-d4 .d4-cvi { font: var(--d-type-body); }
+
+/* ═══ Inbox — conversa: cabeçalho e abas (d4.html .ix-conv, .ix-head, .ix-who, .ix-acts, .ix-own, .ix-resolve, .tabs/.tab, .channel) ═══ */
+.ui-d4 .d4-ix-conv { gap: 12px; min-width: 0; container: d4conv / inline-size; }
+.ui-d4 .d4-ix-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); flex: none; min-width: 0; }
+/* controles do cabeçalho em fundo de campo, sem sombra (protótipo: --ctl-bg: var(--d-field)) */
+.ui-d4 .d4-ix-head .d4-btn { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-ix-head .d4-btn[data-variant="icon"] { background: transparent; }
+.ui-d4 .d4-ix-head .d4-btn:hover { background: var(--d-field-hover); }
+.ui-d4 .d4-ix-head > .d4-avc, .ui-d4 .d4-ix-head > .d4-avatar { flex: none; }
+.ui-d4 .d4-ix-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ui-d4 .d4-ix-who > h2 { margin: 0; font: 600 1rem/1.375rem var(--font-sans); color: var(--foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-ix-who > div { display: flex; align-items: center; gap: 6px; min-width: 0; font: var(--d-type-meta); color: var(--muted-foreground); overflow: hidden; white-space: nowrap; }
+.ui-d4 .d4-ix-who > div > .d4-channel-chip, .ui-d4 .d4-ix-who > div > .d4-ix-num { flex: none; }
+.ui-d4 .d4-ix-who > div > .d4-badge { flex: 0 1 auto; min-width: 0; }
+.ui-d4 .d4-ix-who > div > .d4-badge > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.ui-d4 .d4-ix-num { font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-ix-typing { flex: 0 1 auto; min-width: 0; max-width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--d-type-meta); font-style: italic; color: var(--muted-foreground); }
+.ui-d4 .d4-ix-acts { display: flex; align-items: center; gap: 6px; flex: none; }
+.ui-d4 .d4-ix-acts .d4-ix-tool { width: 40px; height: 40px; }
+.ui-d4 .d4-ix-acts .d4-ix-tool[aria-pressed="true"], .ui-d4 .d4-ix-acts .d4-ix-tool[aria-expanded="true"] { background: var(--d-field-hover); }
+.ui-d4 .d4-ix-acts .d4-ix-tool > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-ix-own, .ui-d4 .d4-ix-resolve, .ui-d4 .d4-ix-side { flex: none; min-width: 36px; }
+.ui-d4 .d4-ix-own > .d4-avatar { flex: none; }
+.ui-d4 .d4-ix-own > svg, .ui-d4 .d4-ix-resolve > svg, .ui-d4 .d4-ix-side > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-ix-cmenu { position: absolute; top: calc(100% + 8px); right: 0; z-index: var(--z-popover, 50); }
+.ui-d4 .d4-ix-cmenu-sub { position: absolute; top: 0; right: calc(100% + 4px); z-index: 1; max-height: 240px; overflow-y: auto; }
+.ui-d4 .d4-ix-find { flex: none; padding: 0 6px; }
+@container d4conv (max-width: 640px) {
+  .ui-d4 .d4-ix-own .d4-ix-own-n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@container d4conv (max-width: 500px) {
+  .ui-d4 .d4-ix-head { gap: 8px; padding-inline: 12px; }
+  .ui-d4 .d4-ix-head > .d4-avc, .ui-d4 .d4-ix-head > .d4-avatar { display: none; }
+  .ui-d4 .d4-ix-head .d4-ix-acts { gap: 4px; }
+  .ui-d4 .d4-ix-own > svg:last-child { display: none; }
+  .ui-d4 .d4-ix-own { padding: 0 4px; }
+  .ui-d4 .d4-ix-resolve { width: 36px; padding: 0; }
+  .ui-d4 .d4-ix-resolve-x, .ui-d4 .d4-ix-side-x { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-ix-who > div > .d4-channel-chip { width: 24px; padding: 0; justify-content: center; }
+  .ui-d4 .d4-ix-who > div > .d4-channel-chip > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* selo do canal com o nome */
+.ui-d4 .d4-channel-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px 0 6px; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--d4-ch, var(--status-neutral)) 16%, var(--card)); font: 500 0.75rem/1rem var(--font-sans); white-space: nowrap; flex: none; }
+.ui-d4 .d4-channel-chip > svg { box-sizing: border-box; width: 18px; height: 18px; margin-left: -4px; padding: 3px; border-radius: 50%; background: var(--d4-ch, var(--status-neutral)); color: var(--logo-fg); flex: none; }
+.ui-d4 .d4-channel-chip > span { color: color-mix(in oklab, var(--d4-ch, var(--status-neutral)) 45%, var(--foreground)); }
+/* abas da conversa */
+.ui-d4 .d4-ix-tabs { display: flex; gap: 4px; flex: none; border-bottom: 1px solid var(--d-divider); overflow-x: auto; scrollbar-width: none; }
+.ui-d4 .d4-ix-tab { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 0; border-radius: 10px 10px 0 0; background: none; color: var(--muted-foreground); font: 500 0.875rem/1.25rem var(--font-sans); white-space: nowrap; cursor: pointer; flex: none; }
+.ui-d4 .d4-ix-tab:hover { color: var(--foreground); }
+.ui-d4 .d4-ix-tab:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-ix-tab[aria-selected="true"] { color: var(--foreground); font-weight: 600; }
+.ui-d4 .d4-ix-tab[aria-selected="true"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--primary); }
+/* celular com a conversa aberta: modo imersivo (só o cabeçalho com Voltar, o fio e o composer) */
+.ui-d4 .d4-ix-head .d4-ix-back { flex: none; width: 44px; height: 44px; }
+.ui-d4 .d4-ix-back > svg { width: 22px; height: 22px; }
+.ui-d4 .d4-ix-mconv { padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 767px) {
+  .ui-d4 .d4-ix-head { padding: 10px 10px 10px 6px; gap: 8px; }
+  .ui-d4 .d4-ix-head .d4-btn { min-height: 36px; }
+  .ui-d4 .d4-ix-head .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
+  /* celular: o Encerrar fica no "+" do composer e no ⋯ (protótipo) */
+  .ui-d4 .d4-ix-head .d4-ix-resolve { display: none; }
+}
