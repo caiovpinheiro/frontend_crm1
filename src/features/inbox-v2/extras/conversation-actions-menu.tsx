@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode, type KeyboardEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 
 import {
+  IconArrowsExchange,
   IconDots,
   IconDotsVertical,
   IconSearch,
@@ -99,6 +100,10 @@ interface ConversationActionsMenuProps {
   };
   /** Nova interface (D4): gatilho do cabeçalho (protótipo `conv-menu`) e menu `.d4-menu`. */
   variant?: "d4";
+  /** D4: item "Transferir conversa" (sai do composer — decisão do dono). */
+  onTransfer?: () => void;
+  /** D4: rodapé do menu (assinatura do agente). */
+  d4Footer?: ReactNode;
 }
 
 export function ConversationActionsMenu({
@@ -115,6 +120,8 @@ export function ConversationActionsMenu({
   assigneeType,
   aiHandoffContext,
   variant,
+  onTransfer,
+  d4Footer,
 }: ConversationActionsMenuProps) {
   const d4 = variant === "d4";
   const menuItemProps = d4 ? ({ role: "menuitem" } as const) : {};
@@ -224,7 +231,7 @@ export function ConversationActionsMenu({
     return () => document.removeEventListener("keydown", onKey);
   }, [open, d4]);
 
-  function onMenuKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+  function onMenuKeyDown(e: KeyboardEvent<HTMLDivElement>) {
     if (!d4) return;
     const items = Array.from(
       menuRef.current?.querySelectorAll<HTMLElement>(".d4-menu-item:not(:disabled)") ?? [],
@@ -458,6 +465,22 @@ export function ConversationActionsMenu({
             </button>
           )}
 
+          {d4 && onTransfer && !isResolved ? (
+            <RequirePermission permission="conversation:transfer">
+              <button
+                type="button"
+                className="d4-menu-item"
+                role="menuitem"
+                onClick={() => {
+                  setOpen(false);
+                  onTransfer();
+                }}
+              >
+                <IconArrowsExchange size={16} stroke={2} />
+                <span>Transferir conversa</span>
+              </button>
+            </RequirePermission>
+          ) : null}
           <button
             type="button"
             onClick={handleSearch}
@@ -593,6 +616,12 @@ export function ConversationActionsMenu({
             </div>
           )}
 
+          {d4 && d4Footer ? (
+            <>
+              <div className="d4-menu-sep" role="separator" />
+              {d4Footer}
+            </>
+          ) : null}
         </div>
       )}
     </div>

@@ -42,6 +42,7 @@ import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { IconBuilding, IconCircleCheck, IconLayoutSidebarRight } from "@tabler/icons-react";
 import { D4Badge, D4ChannelChip } from "@/components/crm/d4";
 import { ConversationResolveButton } from "@/features/inbox-v2/extras/conversation-resolve-button";
+import { SignatureMenuRow } from "@/features/inbox-v2/extras/composer/signature-menu-row";
 import {
   ColumnResizer,
   useStoredWidth,
@@ -907,6 +908,8 @@ export default function InboxV2ClientPage({
     </div>
   ) : null;
 
+  // D4: "Transferir conversa" no ⋯ do cabeçalho abre o mesmo popover do composer.
+  const [d4TransferRequest, setD4TransferRequest] = useState(0);
   const markResolvedLocally = (id: string) => {
     setStickyRow((prev) =>
       prev?.id === id
@@ -1047,6 +1050,16 @@ export default function InboxV2ClientPage({
             />
             <ConversationActionsMenu
               variant={d4Ui ? "d4" : undefined}
+              onTransfer={d4Ui ? () => setD4TransferRequest((n) => n + 1) : undefined}
+              d4Footer={
+                d4Ui ? (
+                  <SignatureMenuRow
+                    agentName={(session?.user?.name ?? "").trim()}
+                    signatureAllowed={convFeatures.agentSignatureEnabled}
+                    signatureEditable={convFeatures.agentSignatureEditable}
+                  />
+                ) : undefined
+              }
               conversationId={conversationApiId}
               conversationNumber={activeRow?.number}
               contactId={activeContactId}
@@ -1082,6 +1095,19 @@ export default function InboxV2ClientPage({
               }}
             />
             {d4Ui ? (
+              <RequirePermission permission="conversation:transfer">
+                <span className="d4-ix-xfer">
+                  <TransferPopover
+                    hideTrigger
+                    openRequest={d4TransferRequest}
+                    conversationId={conversationApiId}
+                    currentAssigneeId={activeRow.assignedToId ?? activeRow.assignedTo?.id ?? null}
+                    currentDepartmentId={activeRow.departmentId ?? activeRow.department?.id ?? null}
+                  />
+                </span>
+              </RequirePermission>
+            ) : null}
+            {d4Ui ? (
               <button
                 type="button"
                 className="d4-btn d4-ix-side"
@@ -1110,6 +1136,7 @@ export default function InboxV2ClientPage({
         }
         composerSlot={
           <InboxComposer
+            variant={d4Ui ? "d4" : undefined}
             conversationId={conversationApiId}
             onSend={handleSend}
             onSendNote={handleSendNote}

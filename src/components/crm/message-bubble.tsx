@@ -1,6 +1,7 @@
 import { memo, useState, useRef, useEffect, useCallback, type TouchEvent } from "react"
 import { IconPinFilled, IconRefresh } from "@tabler/icons-react"
 import { cn } from "@/lib/utils"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { NoteRow } from "@/components/crm/chat-timeline"
 import type { MessageBubbleProps } from "./message-bubble/types"
 import {
@@ -56,7 +57,9 @@ export const MessageBubble = memo(function MessageBubble({
   onFavoriteMessage,
   onJumpToQuotedMessage,
   onResendMessage,
+  d4ShowSender = false,
 }: MessageBubbleProps) {
+  const d4 = useUiD4Active()
   const isOutgoing = message.type === "outgoing"
   const deliveryStale = useDeliveryStale(
     isOutgoing ? message.status : undefined,
@@ -177,14 +180,32 @@ export const MessageBubble = memo(function MessageBubble({
       }
     : {}
 
+  // D4 (protótipo `.bub`): origem da bolha enviada vira `data-src` e as
+  // cores saem do CSS da D4 (sem estilo em linha).
+  const d4Src = isCallRec
+    ? "callrec"
+    : isCampaign
+      ? "camp"
+      : isBot
+        ? "bot"
+        : isOutgoing
+          ? "agent"
+          : undefined
+  const d4By =
+    d4 && d4ShowSender && isOutgoing && !isBot && !isCampaign && senderName ? senderName : null
+
   return (
     <div
       className={cn(
-        "flex w-fit max-w-[75%] flex-col gap-0.5 overflow-visible",
-        isOutgoing ? "ml-auto items-end" : "items-start",
-        hasReactions && "relative z-[2] mb-3",
+        d4
+          ? "d4-bub-row"
+          : "flex w-fit max-w-[75%] flex-col gap-0.5 overflow-visible",
+        !d4 && (isOutgoing ? "ml-auto items-end" : "items-start"),
+        !d4 && hasReactions && "relative z-[2] mb-3",
         className,
       )}
+      data-dir={d4 ? (isOutgoing ? "out" : "in") : undefined}
+      data-react={d4 && hasReactions ? "" : undefined}
     >
       <div
         className={cn(
@@ -196,7 +217,7 @@ export const MessageBubble = memo(function MessageBubble({
         {/* Avatar: robô para bot, iniciais para agente — com tooltip do nome.
             Automação manual (colab): robô + chip de iniciais do agente que
             acionou, sobreposto no canto inferior direito. */}
-        {isOutgoing && (
+        {isOutgoing && !d4 && (
           <SenderAvatar
             message={message}
             isBot={isBot}
@@ -206,7 +227,10 @@ export const MessageBubble = memo(function MessageBubble({
           />
         )}
         <div
-          className={cn(
+          data-dir={d4 ? (isOutgoing ? "out" : "in") : undefined}
+          data-src={d4 ? d4Src : undefined}
+          data-failed={d4 && isOutgoing && message.status === "failed" ? "" : undefined}
+          className={d4 ? "d4-bub" : cn(
             "relative min-w-0 overflow-visible rounded-[var(--radius-lg)] px-3 py-2 text-sm leading-[1.45]",
             hasReactions && "z-[2]",
             isOutgoing ? "chat-bubble-sent" : "chat-bubble-received",
@@ -226,7 +250,9 @@ export const MessageBubble = memo(function MessageBubble({
                 : "rounded-bl text-[var(--text-primary)] shadow-[0_2px_12px_rgba(100,130,180,0.10)]",
           )}
           style={
-            isCallRec
+            d4
+              ? undefined
+              : isCallRec
               ? isOutgoing
                 ? { background: "#1b4332", color: "#e8f5e9" }
                 : { background: "#245c3d", color: "#e8f5e9" }
@@ -263,7 +289,14 @@ export const MessageBubble = memo(function MessageBubble({
               <IconPinFilled size={10} className="text-[var(--brand-primary)]" />
             </span>
           )}
+          {d4By ? (
+            <div className="d4-bub-by">
+              <span className="d4-sr">Enviada por </span>
+              <span>{d4By}</span>
+            </div>
+          ) : null}
           <BubbleBadges
+            d4={d4}
             message={message}
             isOutgoing={isOutgoing}
             isBot={isBot}
@@ -297,6 +330,7 @@ export const MessageBubble = memo(function MessageBubble({
               `bottom`/`right` batem com py-2 / px-3.
               COM botões, entra em fluxo abaixo deles. */}
           <BubbleMeta
+            d4={d4}
             message={message}
             isOutgoing={isOutgoing}
             isBot={isBot}

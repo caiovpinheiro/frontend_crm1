@@ -463,6 +463,7 @@ export function AudioRecorderButton({
       onClick={start}
       disabled={sendPending || !hasTarget || !!disabled || starting}
       title={disabled ? "Sessão encerrada — use um template" : "Gravar áudio"}
+      aria-label="Gravar áudio"
     >
       {starting ? (
         <span className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--glass-border)] border-t-[var(--brand-primary)]" />

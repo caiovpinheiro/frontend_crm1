@@ -35,6 +35,12 @@ interface TransferPopoverProps {
    * `composer` — ícone colorido no padrão Encerrar/Reabrir (barra do composer).
    */
   variant?: "header" | "composer";
+  /**
+   * Nova interface (D4): sem gatilho próprio — abre quando `openRequest`
+   * muda (item "Transferir conversa" do ⋯ do cabeçalho).
+   */
+  hideTrigger?: boolean;
+  openRequest?: number;
 }
 
 export function TransferPopover({
@@ -43,8 +49,17 @@ export function TransferPopover({
   currentDepartmentId,
   disabled,
   variant = "header",
+  hideTrigger = false,
+  openRequest = 0,
 }: TransferPopoverProps) {
   const [open, setOpen] = useState(false);
+  // Pedido de abertura vindo de fora (⋯ do cabeçalho na D4): ajusta no
+  // render, sem efeito (padrão do React para "mudou a prop").
+  const [seenRequest, setSeenRequest] = useState(openRequest);
+  if (openRequest !== seenRequest) {
+    setSeenRequest(openRequest);
+    if (openRequest > 0) setOpen(true);
+  }
   const [agentId, setAgentId] = useState<string | null>(null);
   const [deptId, setDeptId] = useState<string | null>(null);
   // "Manter dono do negócio": null = segue o departamento (destino ou atual).
@@ -116,7 +131,7 @@ export function TransferPopover({
 
   return (
     <div ref={containerRef} className="relative inline-flex shrink-0">
-      {isComposer ? (
+      {hideTrigger ? null : isComposer ? (
         <TooltipGlass label="Transferir conversa" side="top">
           <button
             type="button"

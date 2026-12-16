@@ -31,6 +31,13 @@ export interface ComposerProps {
    * Configurações › Conversas: esconde o botão ✓/↻ ao lado do Nº da conversa.
    */
   hideResolveButton?: boolean;
+  /**
+   * Nova interface (D4): composer do protótipo (`cp-wa`) — campo em pílula
+   * com o cadeado da nota, emoji, respostas rápidas e "+" dentro, e o enviar
+   * redondo ao lado. Sem a linha de cima (Transferir e assinatura vão para o
+   * ⋯ do cabeçalho; Encerrar e Nº, para o cabeçalho).
+   */
+  variant?: "d4";
   contactId?: string | null;
   contactName?: string | null;
   /** Negócio exibido — padrão ao criar tarefa pelo menu "+". */

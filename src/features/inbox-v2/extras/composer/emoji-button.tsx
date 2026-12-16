@@ -55,6 +55,8 @@ export function EmojiButton({
             type="button"
             variant="icon"
             size="icon"
+            aria-label="Emoji"
+            aria-expanded={emojiOpen}
             className={cn(
               "h-9 w-9 shrink-0",
               emojiOpen && "text-[var(--brand-primary)]",

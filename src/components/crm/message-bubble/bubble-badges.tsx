@@ -11,13 +11,60 @@ export function BubbleBadges({
   isBot,
   isCampaign,
   senderName,
+  d4 = false,
 }: {
+  /** Nova interface (D4): selos `bub-pill` do protótipo, cores no CSS da D4. */
+  d4?: boolean
   message: Message
   isOutgoing: boolean
   isBot: boolean
   isCampaign: boolean
   senderName: string | undefined
 }) {
+  if (d4) {
+    const tpl = message.messageType === "template" ? templateBadgeInfo(message.templateMeta) : null
+    const TplIcon = tpl?.icon
+    return (
+      <>
+        {isCampaign ? (
+          <div className="d4-bub-camp">
+            <span className="d4-bub-pill" data-kind="camp" title={senderName || "Campanha"}>
+              <IconSpeakerphone aria-hidden />
+              Campanha
+            </span>
+            {message.campaignName ? <strong>{message.campaignName}</strong> : null}
+          </div>
+        ) : isBot ? (
+          <div
+            className="d4-bub-by"
+            title={message.isAutomationRun ? "Automação disparada manualmente" : senderName || "Automação"}
+          >
+            <AutomationBotIcon size={14} />
+            <span>
+              {message.isAutomationRun
+                ? "Automação · disparada manualmente"
+                : senderName
+                  ? `Automação · ${senderName}`
+                  : "Automação"}
+            </span>
+          </div>
+        ) : null}
+        {tpl && TplIcon ? (
+          <div className="d4-bub-tplh">
+            <span
+              className="d4-bub-pill"
+              data-kind="tpl"
+              title={tpl.title}
+              data-template-category={tpl.category ?? undefined}
+            >
+              <TplIcon aria-hidden />
+              {tpl.label}
+            </span>
+          </div>
+        ) : null}
+      </>
+    )
+  }
   return (
     <>
       {/* Badge CAMPANHA — pill + nome da campanha (sem duplicar

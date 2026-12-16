@@ -104,6 +104,7 @@ export function MetaReserve({
   return (
     <span
       aria-hidden
+      data-bub-reserve=""
       className="invisible float-right ml-2 inline-flex h-[15px] items-center gap-0.5 whitespace-nowrap text-[10.5px] leading-none"
     >
       {isFavorited && <IconStarFilled size={10} />}

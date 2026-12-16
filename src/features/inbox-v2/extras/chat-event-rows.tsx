@@ -11,6 +11,7 @@
  *     (Meta Calling API — concedida temporária/permanente, recusada, genérica).
  */
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import {
   IconAlertCircle,
   IconArrowRight,
@@ -56,6 +57,7 @@ export function SystemEventRow({
   time?: string | null
   className?: string
 }) {
+  const d4 = useUiD4Active()
   const text = systemEventBody(body)
   const change = parseNumberChange(text)
 
@@ -93,6 +95,18 @@ export function SystemEventRow({
             Histórico preservado · Cadastro atualizado automaticamente
           </p>
         </div>
+      </div>
+    )
+  }
+
+  if (d4) {
+    return (
+      <div role="status" data-chat-system-event="generic" className={cn("d4-th-row", className)}>
+        <p className="d4-th-sys" data-d4-tone="warning">
+          <IconAlertCircle className="d4-th-ic" aria-hidden />
+          <span>{text}</span>
+          {time ? <time>{time}</time> : null}
+        </p>
       </div>
     )
   }

@@ -192,6 +192,11 @@ export interface Message {
 
 export interface MessageBubbleProps {
   message: Message
+  /**
+   * Nova interface (D4): mostra o remetente no topo da bolha enviada
+   * (protótipo `bub-by`) — só na primeira de uma sequência do mesmo autor.
+   */
+  d4ShowSender?: boolean
   /** @deprecated Não usar para avatar — a bolha identifica o REMETENTE
    *  (`senderName` / `senderImageUrl`), nunca o usuário da sessão. */
   agentInitials?: string

@@ -1121,7 +1121,14 @@ export function ChatArea({
       <div className="flex min-h-0 flex-1 flex-col">
       {/* MESSAGES — única área rolável; min-h-0 permite encolher e manter
           o footer (composer) sempre visível na base. */}
-      <div ref={messagesRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain [overflow-anchor:none] px-3 pt-3 pb-8 max-md:px-2">
+      <div
+        ref={messagesRef}
+        {...(d4 ? { role: "log", "aria-label": "Mensagens", tabIndex: 0 } : {})}
+        className={cn(
+          "flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain [overflow-anchor:none]",
+          d4 ? "d4-ix-thread" : "px-3 pt-3 pb-8 max-md:px-2",
+        )}
+      >
         {messages.length > 0 && !messagesLoading && !messagesError ? (
           <StickyDayPill date={stickyDayLabel} />
         ) : null}
@@ -1192,6 +1199,8 @@ export function ChatArea({
           let lastChannelId: string | null = null
           let lastDayLabel: string | null = null
           let lastLane: "in" | "out" | "other" | null = null
+          // D4: remetente da bolha enviada só na primeira de cada sequência.
+          let lastSenderKey: string | null = null
           const sectionHasEvent = (
             from: number,
             pred: (content: string) => boolean,
@@ -1267,6 +1276,12 @@ export function ChatArea({
                   : "in"
             const clusterBreak = !isNewDay && lastLane !== null && lastLane !== lane
             lastLane = lane
+            const senderKey =
+              lane === "out"
+                ? `${message.isBot ? "bot" : message.isCampaign ? "camp" : "agent"}|${message.senderName ?? ""}`
+                : null
+            const d4ShowSender = senderKey !== null && (senderKey !== lastSenderKey || showDay)
+            lastSenderKey = senderKey
             let sealChannel: string | null = null
             if (showChannelSeals && message.channel && lane !== "other") {
               if (message.channel !== lastSealChannel) sealChannel = message.channel
@@ -1332,6 +1347,7 @@ export function ChatArea({
                   ) : (
                     <MessageBubble
                       message={message}
+                      d4ShowSender={d4ShowSender}
                       agentInitials={agentInitials}
                       agentName={agentName}
                       senderPhotoByName={senderPhotoByName}
@@ -1402,7 +1418,11 @@ export function ChatArea({
           bottom nav some via useMobileChatChrome — bloco fica na base. */}
       <div
         data-chat-composer-footer
-        className="shrink-0 border-t border-[var(--glass-border-subtle)] bg-[var(--glass-bg-panel)]/95 pb-[max(0.25rem,env(safe-area-inset-bottom,0px))] pt-0.5 backdrop-blur-md"
+        className={
+          d4
+            ? "d4-ix-foot shrink-0"
+            : "shrink-0 border-t border-[var(--glass-border-subtle)] bg-[var(--glass-bg-panel)]/95 pb-[max(0.25rem,env(safe-area-inset-bottom,0px))] pt-0.5 backdrop-blur-md"
+        }
       >
       {sessionAlertVisible && <SessionAlert onUseTemplate={onUseTemplate} />}
 
