@@ -128,7 +128,11 @@ export const DealCardD4 = memo(function DealCardD4({
 
       <D4DealBadges
         status={{
-          stale: status === "OPEN" && !!deal.isRotting,
+          // "Parado" só com a contagem de dias (K08: "Parado há 12 d"). O board
+          // manda só `isRotting`, ligado na maioria dos negócios: sem os dias,
+          // o selo virava ruído em todo card. Volta quando o backend mandar a
+          // data de entrada na etapa.
+          stale: false,
           overdue: status === "OPEN" && !!deal.hasOverdueActivity,
           won: status === "WON",
           lostReason: status === "LOST" ? (deal.lostReason ?? null) : undefined,
@@ -172,9 +176,13 @@ export const DealCardD4 = memo(function DealCardD4({
         </span>
       ) : null}
 
-      <D4ProductValue product={deal.productName} value={deal.value ?? null} />
+      {/* K13 só quando há produto ou valor: "Sem produto · Sem valor" em
+          quase todo card só aumentava a altura. */}
+      {deal.productName?.trim() || (deal.value ?? 0) > 0 ? (
+        <D4ProductValue product={deal.productName} value={deal.value ?? null} />
+      ) : null}
 
-      {visible.length || tagsAddSlot ? (
+      {visible.length ? (
         <div className="d4-tags" {...(tagsAddSlot ? STOP : {})}>
           {visible.map((t) => (
             <D4Tag key={t.id} tag={t} />
@@ -190,7 +198,13 @@ export const DealCardD4 = memo(function DealCardD4({
       ) : null}
 
       <div className="d4-deal-foot">
-        {ownerSlot ? <div className="d4-deal-own" {...STOP}>{ownerSlot}</div> : null}
+        {ownerSlot || (!visible.length && tagsAddSlot) ? (
+          <div className="d4-deal-own" {...STOP}>
+            {ownerSlot}
+            {/* Sem tags, o "+" fica ao lado do responsável (como no card atual). */}
+            {!visible.length ? tagsAddSlot : null}
+          </div>
+        ) : null}
         {moveMenuSlot ? <div className="d4-deal-move" {...STOP}>{moveMenuSlot}</div> : null}
       </div>
 

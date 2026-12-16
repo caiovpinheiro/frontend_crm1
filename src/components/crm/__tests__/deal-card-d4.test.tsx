@@ -161,10 +161,13 @@ describe("DealCardD4", () => {
     expect(t).toContain("Plano Pro");
   });
 
-  it("selos de negócio aberto: parado e ação vencida (K08)", () => {
+  it("selos de negócio aberto: ação vencida; 'Parado' só com os dias (K08)", () => {
     const t = text(render({ deal }));
-    expect(t).toContain("Parado");
     expect(t).toContain("Ação vencida");
+    // O board só manda `isRotting`, sem os dias: o selo ficava em quase todo
+    // card. Sem a contagem, ele não aparece.
+    expect(deal.isRotting).toBe(true);
+    expect(t).not.toContain("Parado");
     const calm = render({ deal: { ...deal, isRotting: false, hasOverdueActivity: false } });
     expect(calm).not.toContain("d4-badges");
   });
@@ -200,6 +203,26 @@ describe("DealCardD4", () => {
 
   it("sem tags nem slot, a linha de tags some", () => {
     expect(render({ deal })).not.toContain('class="d4-tags"');
+  });
+
+  it("sem tags, o + fica ao lado do responsável, sem linha própria", () => {
+    const out = render({ deal, tags: [], ...boardSlots() });
+    expect(out).not.toContain('class="d4-tags"');
+    const own = out.slice(out.indexOf('class="d4-deal-own"'), out.indexOf('class="d4-deal-move"'));
+    expect(text(own)).toContain("Responsável: Ana");
+    expect(text(own)).toMatch(/Adicionar tag|Gerenciar tags/);
+  });
+
+  it("produto · valor só quando há produto ou valor (K13)", () => {
+    const none = text(render({ deal: { ...deal, productName: null, value: 0 } }));
+    expect(none).not.toContain("Sem produto");
+    expect(none).not.toContain("Sem valor");
+    const onlyValue = text(render({ deal: { ...deal, productName: null, value: 900 } }));
+    expect(onlyValue).toContain("R$ 900");
+    expect(onlyValue).toContain("Sem produto");
+    const onlyProduct = text(render({ deal: { ...deal, productName: "Plano Pro", value: 0 } }));
+    expect(onlyProduct).toContain("Plano Pro");
+    expect(onlyProduct).toContain("Sem valor");
   });
 
   it("nenhum botão dentro de botão com os slots do board", () => {

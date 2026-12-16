@@ -109,6 +109,22 @@ export function usePortalPopover(): PortalPopoverState {
     return () => document.removeEventListener("mousedown", onClickOutside, true);
   }, [open]);
 
+  // Esc fecha e devolve o foco ao gatilho (teclado: definição de pronto da
+  // migração D4). Se o Esc nasce dentro de um menu/popover do Radix aberto
+  // por cima, quem fecha é ele — este só fecha na próxima tecla.
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const el = e.target instanceof Element ? e.target : null;
+      if (el?.closest("[data-radix-popper-content-wrapper], [role='menu']")) return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
   return { open, rect, triggerRef, popoverRef, toggle, close };
 }
 

@@ -151,7 +151,7 @@
 .ui-d4 .d4-deal-title { font: var(--d-type-label); color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-deal-when { display: inline-flex; align-items: center; gap: 6px; }
 .ui-d4 .d4-deal-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
-.ui-d4 .d4-deal-own { display: flex; min-width: 0; flex: 0 1 auto; }
+.ui-d4 .d4-deal-own { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; }
 .ui-d4 .d4-deal-move { display: flex; min-width: 0; flex: 0 1 auto; margin-left: auto; }
 .ui-d4 .d4-deal-awaiting { margin: 0 -16px -16px; }
 .ui-d4 .d4-prev[data-ours] .d4-prev-t { color: var(--muted-foreground); font-style: italic; }

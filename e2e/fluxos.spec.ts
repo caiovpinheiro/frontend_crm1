@@ -41,6 +41,14 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
     await expect(page.locator("a[href*='/pipeline?deal=']").first()).toBeVisible();
     await expect(page.locator(".d4-deal")).toHaveCount(0);
   }
+  // Popover do card (responsável/tags): Esc fecha e devolve o foco ao gatilho.
+  const popTrigger = page.locator('a[href*="/pipeline?deal="] button[aria-haspopup="listbox"]').first();
+  await popTrigger.click();
+  await expect(popTrigger).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Escape");
+  await expect(popTrigger).toHaveAttribute("aria-expanded", "false");
+  await expect(popTrigger).toBeFocused();
+  await expect(page).not.toHaveURL(/[?&]deal=/);
   await page.getByText("Ana Beatriz Ferreira").first().click();
   await expect(page).toHaveURL(/[?&]deal=/);
   await expect(page.getByText("#2001").first()).toBeVisible();
