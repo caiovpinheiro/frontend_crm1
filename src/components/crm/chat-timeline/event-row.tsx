@@ -1,5 +1,6 @@
 "use client";
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useMemo } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -78,6 +79,7 @@ export function EventRow({
   time,
   className,
 }: EventRowProps) {
+  const d4 = useUiD4Active();
   const hasActor = Boolean(actor?.trim()) || Boolean(actorId);
   const needsLookup = hasActor && isGenericHumanEventActor(actor) && Boolean(actorId);
   const { data: teamUsers } = useTeamUsersQuery(needsLookup);
@@ -100,6 +102,29 @@ export function EventRow({
     iconClassName ??
     (action ? ACTION_ICON_CLASS[action] : undefined) ??
     "text-[var(--color-primary)]";
+
+  if (d4) {
+    // Nova interface (D4): `.th-sys` do protótipo — pílula neutra centrada,
+    // ícone na cor do tipo de evento.
+    return (
+      <div className={cn("d4-th-row", className)}>
+        <p
+          className="d4-th-sys"
+          data-ev={action ?? undefined}
+          aria-label={showActor ? `${displayText} ${actorSep} ${displayActor}` : displayText}
+        >
+          <Icon className={cn("d4-th-ic", iconTone)} strokeWidth={2} aria-hidden />
+          <span>{displayText}</span>
+          {showActor ? (
+            <span>
+              {actorSep} {displayActor}
+            </span>
+          ) : null}
+          {time ? <time>{time}</time> : null}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div

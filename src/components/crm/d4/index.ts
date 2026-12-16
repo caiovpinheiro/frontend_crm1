@@ -8,6 +8,7 @@
  */
 export {
   D4Avatar,
+  D4ChannelChip,
   D4ChannelIcon,
   D4_CHANNEL_LABEL,
   d4AvatarColor,

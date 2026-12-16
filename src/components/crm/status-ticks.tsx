@@ -52,6 +52,7 @@ export function StatusTicks({
       <span
         className="inline-flex shrink-0 !text-[#ef4444]"
         style={{ color: "#ef4444" }}
+        role="img"
         aria-label="Falha no envio"
       >
         <IconAlertCircleFilled
@@ -79,6 +80,7 @@ export function StatusTicks({
       <span
         className="inline-flex shrink-0 !text-[#38bdf8]"
         style={{ color: "#38bdf8" }}
+        role="img"
         aria-label="Lida"
       >
         <IconChecks

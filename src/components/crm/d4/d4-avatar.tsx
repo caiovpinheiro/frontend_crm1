@@ -65,6 +65,18 @@ export function D4ChannelIcon({
   );
 }
 
+/** Selo do canal com o nome (protótipo `chan(c, true)`: pílula clara com o ícone na cor da marca). */
+export function D4ChannelChip({ channel, className }: { channel: D4Channel | string; className?: string }) {
+  const Icon = CHANNEL_ICON[channel as D4Channel] ?? IconMessage;
+  const text = D4_CHANNEL_LABEL[channel as D4Channel] ?? channel;
+  return (
+    <span className={cn("d4-channel-chip", className)} data-d4-channel={channel}>
+      <Icon aria-hidden="true" stroke={2} />
+      <span>{text}</span>
+    </span>
+  );
+}
+
 interface D4AvatarProps {
   name?: string | null;
   /** Semente da cor; por padrão, o nome. */

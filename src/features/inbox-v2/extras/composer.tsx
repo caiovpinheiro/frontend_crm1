@@ -9,11 +9,14 @@ import {
   type ClipboardEvent,
   type FormEvent,
   type KeyboardEvent,
+  useId,
 } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import {
+  IconCheck,
+  IconLock,
   IconSend,
 } from "@tabler/icons-react";
 
@@ -21,6 +24,7 @@ import { composerDraftKey } from "../composer-draft";
 import { useComposerDraftPersistence } from "../hooks/use-composer-draft";
 import { useTypingNotifier } from "../hooks/use-typing-notifier";
 import { ButtonGlass } from "@/components/crm/button-glass";
+import { ChannelSelector } from "./channel-selector";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
@@ -133,7 +137,10 @@ export function Composer({
   enableCallPermission,
   whatsappFeatures = true,
   attachmentsEnabled = true,
+  variant,
 }: ComposerProps) {
+  const d4 = variant === "d4";
+  const d4TextId = useId();
   const { confirm: confirmDialog, dialog: confirmDialogNode } = useConfirm();
   const [noteMode, setNoteMode] = useState(false);
   const [audioRecState, setAudioRecState] = useState<AudioRecordState>("idle");
@@ -391,13 +398,14 @@ export function Composer({
   useEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
+    // D4: 1 linha = 44 px (padding 11 + 22 de linha), até 140 px.
     if (!value.trim()) {
-      el.style.height = "24px";
+      el.style.height = d4 ? "44px" : "24px";
       return;
     }
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
-  }, [value, disabled, noteMode]);
+    el.style.height = `${Math.min(el.scrollHeight, d4 ? 140 : 120)}px`;
+  }, [value, disabled, noteMode, d4]);
 
   // Insere o texto de um modelo interno no campo (editável) e foca o cursor.
   // Se `media` vier junto:
@@ -789,7 +797,10 @@ export function Composer({
       : true;
 
   return (
-    <div ref={rootRef} className="relative mx-3 mb-1 max-md:mx-2 max-md:mb-1 sm:mx-4">
+    <div
+      ref={rootRef}
+      className={d4 ? "d4-cp relative" : "relative mx-3 mb-1 max-md:mx-2 max-md:mb-1 sm:mx-4"}
+    >
       {confirmDialogNode}
       {/* Agendamentos pendentes da conversa — acima do input, em todo host */}
       <ScheduledMessagesBanner conversationId={conversationId} />
@@ -848,8 +859,35 @@ export function Composer({
         onToggleFavorite={slash.toggleFavorite}
       />
 
+      {d4 ? (
+        <>
+          {(!noteMode && availableChannels && availableChannels.length > 1 && onSelectChannel) ||
+          viewersSlot ? (
+            <div className="d4-cp-top">
+              {!noteMode && availableChannels && availableChannels.length > 1 && onSelectChannel ? (
+                <ChannelSelector
+                  channels={availableChannels}
+                  selectedChannelId={selectedChannelId ?? null}
+                  conversationChannelId={conversationChannelId ?? null}
+                  customerChannelId={customerChannelId}
+                  onSelect={onSelectChannel}
+                  disabled={busy}
+                />
+              ) : null}
+              {viewersSlot}
+            </div>
+          ) : null}
+          {noteMode ? (
+            <p className="d4-cp-hint">
+              <IconLock aria-hidden />
+              <span>Nota interna: só a equipe vê.</span>
+            </p>
+          ) : null}
+        </>
+      ) : null}
+
       {/* ── Row: Transferir + tabs (esq.) … Nº + Encerrar/Reabrir (dir.) ── */}
-      {(transferSlot ||
+      {!d4 && (transferSlot ||
         onSendNote ||
         (signatureAllowed && !noteMode) ||
         (!noteMode && (availableChannels?.length ?? 0) > 1) ||
@@ -887,6 +925,149 @@ export function Composer({
         />
       )}
 
+      {d4 ? (
+        <form onSubmit={handleSubmit} className="d4-cp-row" data-mode={noteMode ? "note" : "message"}>
+          <div className="d4-cp-field">
+            {!isAudioActive && onSendNote ? (
+              <button
+                type="button"
+                className="d4-cp-mode"
+                aria-pressed={noteMode}
+                aria-label="Nota interna"
+                title={noteMode ? "Voltar para mensagem" : "Escrever nota interna"}
+                onClick={() => setNoteMode((v) => !v)}
+              >
+                <IconLock aria-hidden />
+              </button>
+            ) : null}
+            {!isAudioActive && (
+              <>
+                <label className="d4-sr" htmlFor={d4TextId}>
+                  {noteMode ? "Nota interna" : contactName ? `Mensagem para ${contactName}` : "Mensagem"}
+                </label>
+            <textarea
+              id={d4TextId}
+              ref={textareaRef}
+              rows={1}
+              value={value}
+              onChange={(e) => {
+                const next = e.target.value;
+                onChange(next);
+                notifyTyping(next);
+                if (!next.trim()) {
+                  e.target.style.height = "44px";
+                  return;
+                }
+                e.target.style.height = "auto";
+                e.target.style.height = `${Math.min(e.target.scrollHeight, 140)}px`;
+              }}
+              onKeyDown={handleKeyDown}
+              onPaste={handlePaste}
+              placeholder={
+                noteMode
+                  ? "Nota interna…"
+                  : inputDisabled
+                    ? "Sessão encerrada — use um template"
+                    : placeholder ?? "Escreva uma mensagem ou / para modelos..."
+              }
+              disabled={inputDisabled}
+              readOnly={busy}
+              data-d4-cp-text=""
+              className="w-full resize-none overflow-y-auto border-none bg-transparent font-body text-sm leading-snug text-[var(--text-primary)] outline-none placeholder:truncate placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:opacity-50"
+              style={{ height: "44px" }}
+            />
+              </>
+            )}
+            {!isAudioActive && (
+              <>
+            <EmojiButton
+              emojiWrapRef={emojiWrapRef}
+              emojiOpen={emojiOpen}
+              setEmojiOpen={setEmojiOpen}
+              inputDisabled={inputDisabled}
+              busy={busy}
+              insertEmoji={insertEmoji}
+            />
+            <QuickReplyPopover
+              disabled={busy}
+              sending={busy}
+              onSend={insertQuickReply}
+              onOpenChange={(next) => {
+                if (next) {
+                  setEmojiOpen(false);
+                  setNoteMode(false);
+                }
+              }}
+            />
+            <ComposerMenu
+              conversationId={conversationId}
+              channelId={selectedChannelId ?? conversationChannelId ?? null}
+              scheduleTemplateFallback={scheduleTemplateFallback}
+              className="h-9 w-9 shrink-0"
+              noteMode={noteMode}
+              onToggleNote={onSendNote ? () => setNoteMode((v) => !v) : undefined}
+              isResolved={hideResolveInMenu ? undefined : isResolved}
+              contactId={contactId}
+              contactName={contactName}
+              dealId={dealId}
+              dealTitle={dealTitle}
+              deals={deals}
+              templateContext={templateContext}
+              onPickInternal={insertTemplateText}
+              onPickTemplate={(tpl) => setPendingTemplate(whatsappTemplateToPending(tpl))}
+              departmentId={departmentId ?? null}
+              assignedToId={assignedToId}
+              requireTabulationOnClose={requireTabulationOnClose}
+              onReopenNewConversation={onReopenNewConversation}
+              onResolved={onResolved}
+              onFollowedUp={onFollowedUp}
+              outboundDisabled={inputDisabled}
+              beforeOutboundSend={confirmChannelSwitchIfNeeded}
+              onOutboundBlocked={warnOutboundBlocked}
+              onStageFiles={(files) => stageFiles(files)}
+              enableCallPermission={enableCallPermission}
+              showWhatsappTemplates={whatsappFeatures}
+              showAttachments={attachmentsEnabled}
+            />
+              </>
+            )}
+            {!noteMode && attachmentsEnabled && (
+              <AudioRecorderButton
+                conversationId={conversationId}
+                channelId={selectedChannelId}
+                className="h-9 w-9 shrink-0"
+                onStateChange={setAudioRecState}
+                disabled={inputDisabled}
+                beforeSend={confirmChannelSwitchIfNeeded}
+                onBlocked={warnOutboundBlocked}
+              />
+            )}
+            {!isAudioActive && contactId && (
+              <ActiveBotsButton
+                inline
+                contactId={contactId}
+                conversationId={conversationId}
+                dealId={dealId}
+              />
+            )}
+          </div>
+          {!isAudioActive && (
+            <button
+              type="submit"
+              className="d4-cp-send"
+              aria-label={noteMode ? "Salvar nota" : "Enviar mensagem"}
+              title={noteMode ? "Salvar nota" : "Enviar"}
+              disabled={
+                (!value.trim() && pendingFiles.length === 0 && pendingMediaList.length === 0) ||
+                busy ||
+                inputDisabled
+              }
+            >
+              {noteMode ? <IconCheck aria-hidden /> : <IconSend aria-hidden />}
+            </button>
+          )}
+        </form>
+      ) : (
       <form
         onSubmit={handleSubmit}
         className="flex min-h-11 min-w-0 items-center gap-1.5 overflow-visible rounded-[var(--radius-2xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] py-1 pl-3 pr-1.5 backdrop-blur-md shadow-[var(--glass-shadow-sm)] sm:gap-2"
@@ -1025,6 +1206,7 @@ export function Composer({
           </TooltipGlass>
         )}
       </form>
+      )}
     </div>
   );
 }

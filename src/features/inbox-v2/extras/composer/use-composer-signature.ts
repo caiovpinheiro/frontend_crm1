@@ -5,6 +5,16 @@ import { useEffect, useState } from "react";
  * persistidos em localStorage (mesmas chaves do /inbox v1). Quando ligada
  * e fora do modo nota, prefixa `*Nome*: ` na mensagem.
  */
+const SIGNATURE_SYNC_EVENT = "eduit:signature-sync";
+
+function announceSignatureChange() {
+  try {
+    window.dispatchEvent(new Event(SIGNATURE_SYNC_EVENT));
+  } catch {
+    /* ignore */
+  }
+}
+
 export function useComposerSignature({
   agentName,
   signatureAllowed,
@@ -18,14 +28,20 @@ export function useComposerSignature({
   const [sigDraft, setSigDraft] = useState("");
 
   useEffect(() => {
-    try {
-      const e = window.localStorage.getItem("eduit:signature:enabled");
-      const v = window.localStorage.getItem("eduit:signature:value");
-      if (e !== null) setSigEnabled(e === "1");
-      if (v !== null) setSigValue(v);
-    } catch {
-      /* ignore */
+    function load() {
+      try {
+        const e = window.localStorage.getItem("eduit:signature:enabled");
+        const v = window.localStorage.getItem("eduit:signature:value");
+        if (e !== null) setSigEnabled(e === "1");
+        if (v !== null) setSigValue(v);
+      } catch {
+        /* ignore */
+      }
     }
+    load();
+    // Outra instância (ex.: o ⋯ do cabeçalho na D4) mudou a assinatura.
+    window.addEventListener(SIGNATURE_SYNC_EVENT, load);
+    return () => window.removeEventListener(SIGNATURE_SYNC_EVENT, load);
   }, []);
 
   const effectiveSignature = (sigValue.trim() || agentName).trim();
@@ -37,6 +53,7 @@ export function useComposerSignature({
     } catch {
       /* ignore */
     }
+    announceSignatureChange();
   }
   function persistSigValue(v: string) {
     setSigValue(v);
@@ -45,6 +62,7 @@ export function useComposerSignature({
     } catch {
       /* ignore */
     }
+    announceSignatureChange();
   }
 
   // Prefixa a assinatura de forma idempotente (não duplica se o texto já

@@ -249,6 +249,22 @@ export function InboxShell({
     }
 
     // ── Mobile: layout de painel único (lista → chat/negócio) ──────
+    // D4 com a conversa aberta: modo imersivo do protótipo — só o cabeçalho
+    // da conversa (com Voltar) e o fio; a barra do topo e a de baixo já
+    // somem pelo `useMobileChatChrome` do chat. O painel do negócio segue
+    // o layout atual (com o seletor Chat/Negócio para voltar).
+    if (!isDesktop && d4Header && hasActiveConversation && mobilePaneTab === "chat") {
+      return (
+        <div className="v2-screen relative grid grid-cols-[var(--nav-rail-w,72px)_minmax(0,1fr)] overflow-hidden">
+          {navRail}
+          <div className="d4-ix-mconv relative flex min-h-0 min-w-0 flex-col overflow-hidden">
+            {chat}
+          </div>
+          {templateModal}
+          {extraDialogs}
+        </div>
+      );
+    }
     if (!isDesktop) {
       return (
         <div className="v2-screen relative grid grid-cols-[var(--nav-rail-w,72px)_minmax(0,1fr)] overflow-hidden">

@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCircleCheck, IconRotateClockwise } from "@tabler/icons-react";
+import { IconCircleCheck, IconCornerUpLeft, IconRotateClockwise } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
 import { RequirePermission } from "@/components/auth/require-permission";
@@ -25,6 +25,7 @@ export function ConversationResolveButton({
   contactName,
   dealId,
   disabled,
+  variant,
 }: {
   conversationId: string | null;
   isResolved?: boolean;
@@ -39,6 +40,8 @@ export function ConversationResolveButton({
   contactName?: string | null;
   dealId?: string | null;
   disabled?: boolean;
+  /** Nova interface (D4): botão com rótulo do cabeçalho da conversa (protótipo `ix-resolve`). */
+  variant?: "d4";
 }) {
   const { handleToggleResolve, toggleResolve, dialogs } =
     useResolveConversationFlow({
@@ -56,6 +59,31 @@ export function ConversationResolveButton({
     });
 
   const label = isResolved ? "Reabrir conversa" : "Encerrar conversa";
+
+  if (variant === "d4") {
+    return (
+      <RequirePermission permission="conversation:resolve">
+        <>
+          <button
+            type="button"
+            className="d4-btn d4-ix-resolve"
+            onClick={handleToggleResolve}
+            disabled={disabled || !conversationId || toggleResolve.isPending}
+            title={label}
+          >
+            {isResolved ? (
+              <IconCornerUpLeft aria-hidden="true" />
+            ) : (
+              <IconCircleCheck aria-hidden="true" />
+            )}
+            <span className="d4-ix-resolve-x">{isResolved ? "Reabrir" : "Encerrar"}</span>
+            <span className="d4-sr"> conversa</span>
+          </button>
+          {dialogs}
+        </>
+      </RequirePermission>
+    );
+  }
 
   return (
     <RequirePermission permission="conversation:resolve">

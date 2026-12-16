@@ -295,6 +295,8 @@ export function ComposerMenu({
         onMouseDown={(e) => e.stopPropagation()}
         disabled={!conversationId}
         title="Anexos e mais opções"
+        aria-label="Anexos e mais opções"
+        aria-expanded={open}
       >
         <IconPlus size={22} />
       </ButtonGlass>

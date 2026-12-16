@@ -39,6 +39,10 @@ import {
   isInboxPeriodActive,
 } from "@/features/inbox-v2/extras/inbox-period-calendar";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { IconBuilding, IconCircleCheck, IconLayoutSidebarRight } from "@tabler/icons-react";
+import { D4Badge, D4ChannelChip } from "@/components/crm/d4";
+import { ConversationResolveButton } from "@/features/inbox-v2/extras/conversation-resolve-button";
+import { SignatureMenuRow } from "@/features/inbox-v2/extras/composer/signature-menu-row";
 import {
   ColumnResizer,
   useStoredWidth,
@@ -904,6 +908,56 @@ export default function InboxV2ClientPage({
     </div>
   ) : null;
 
+  // D4: "Transferir conversa" no ⋯ do cabeçalho abre o mesmo popover do composer.
+  const [d4TransferRequest, setD4TransferRequest] = useState(0);
+  const markResolvedLocally = (id: string) => {
+    setStickyRow((prev) =>
+      prev?.id === id
+        ? {
+            ...prev,
+            status: "RESOLVED",
+            closedAt: new Date().toISOString(),
+          }
+        : prev,
+    );
+  };
+
+  // D4: linha abaixo do nome (protótipo `ix-who`): canal, Nº da conversa,
+  // departamento como selo neutro e "Encerrada" (decisão do dono, item d).
+  const d4ClosedAt = activeRow?.closedAt ? new Date(activeRow.closedAt) : null;
+  const d4ConversationSub =
+    d4Ui && activeRow ? (
+      <>
+        {chatContact?.channel ?? activeRow.channel ? (
+          <D4ChannelChip channel={String(chatContact?.channel ?? activeRow.channel)} />
+        ) : null}
+        {activeRow.number != null ? (
+          <span className="d4-ix-num" title={`Conversa Nº ${activeRow.number}`}>
+            Nº {activeRow.number}
+          </span>
+        ) : null}
+        {activeRow.department?.name ? (
+          <D4Badge icon={<IconBuilding aria-hidden />}>
+            <span className="d4-sr">Departamento: </span>
+            {activeRow.department.name}
+          </D4Badge>
+        ) : null}
+        {activeRow.status === "RESOLVED" ? (
+          <D4Badge tone="success" icon={<IconCircleCheck aria-hidden />}>
+            <span
+              title={
+                d4ClosedAt && !Number.isNaN(d4ClosedAt.getTime())
+                  ? `Encerrada em ${d4ClosedAt.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`
+                  : undefined
+              }
+            >
+              Encerrada
+            </span>
+          </D4Badge>
+        ) : null}
+      </>
+    ) : null;
+
   const chatNode =
     chatContact && activeRow ? (
       <ChatAreaWithTyping
@@ -933,8 +987,58 @@ export default function InboxV2ClientPage({
         onUnpinMessage={handleUnpinMessage}
         onReplyMessage={handleReplyMessage}
         searchControlRef={searchControlRef}
+        d4={
+          d4Ui
+            ? {
+                sub: d4ConversationSub,
+                onBack: layout === "mobile" ? closeActiveConversation : undefined,
+              }
+            : null
+        }
         headerActionsSlot={
           <>
+            {d4Ui ? (
+              <>
+                <RequirePermission
+                  permission="conversation:reassign_others"
+                  fallback={
+                    <AssigneePopover
+                      variant="d4-head"
+                      conversationId={activeRow.id}
+                      currentAssigneeName={activeRow.assignedTo?.name ?? undefined}
+                      currentAssigneeId={activeRow.assignedToId ?? activeRow.assignedTo?.id ?? null}
+                      currentAssigneeImageUrl={activeRow.assignedTo?.avatarUrl ?? null}
+                      currentAssigneeType={activeRow.assignedTo?.type ?? null}
+                      disabled
+                    />
+                  }
+                >
+                  <AssigneePopover
+                    variant="d4-head"
+                    conversationId={activeRow.id}
+                    currentAssigneeName={activeRow.assignedTo?.name ?? undefined}
+                    currentAssigneeId={activeRow.assignedToId ?? activeRow.assignedTo?.id ?? null}
+                    currentAssigneeImageUrl={activeRow.assignedTo?.avatarUrl ?? null}
+                    currentAssigneeType={activeRow.assignedTo?.type ?? null}
+                  />
+                </RequirePermission>
+                <ConversationResolveButton
+                  variant="d4"
+                  conversationId={conversationApiId}
+                  isResolved={activeRow.status === "RESOLVED"}
+                  departmentId={activeRow.departmentId ?? activeRow.department?.id ?? null}
+                  assignedToId={activeRow.assignedToId ?? null}
+                  requireTabulationOnClose={activeRow.department?.requireTabulationOnClose ?? false}
+                  onReopenNewConversation={handleReopenNewConversation}
+                  onResolved={markResolvedLocally}
+                  onFollowedUp={handleFollowedUp}
+                  contactId={activeContactId}
+                  contactName={contactAsideView?.name ?? activeRow.contact?.name ?? null}
+                  dealId={firstDealId}
+                  disabled={sendMessage.isPending}
+                />
+              </>
+            ) : null}
             <WhatsappCallChip
               conversationId={activeRow.id}
               channel={activeRow.channel}
@@ -945,6 +1049,17 @@ export default function InboxV2ClientPage({
               }
             />
             <ConversationActionsMenu
+              variant={d4Ui ? "d4" : undefined}
+              onTransfer={d4Ui ? () => setD4TransferRequest((n) => n + 1) : undefined}
+              d4Footer={
+                d4Ui ? (
+                  <SignatureMenuRow
+                    agentName={(session?.user?.name ?? "").trim()}
+                    signatureAllowed={convFeatures.agentSignatureEnabled}
+                    signatureEditable={convFeatures.agentSignatureEditable}
+                  />
+                ) : undefined
+              }
               conversationId={conversationApiId}
               conversationNumber={activeRow?.number}
               contactId={activeContactId}
@@ -979,10 +1094,49 @@ export default function InboxV2ClientPage({
                 );
               }}
             />
+            {d4Ui ? (
+              <RequirePermission permission="conversation:transfer">
+                <span className="d4-ix-xfer">
+                  <TransferPopover
+                    hideTrigger
+                    openRequest={d4TransferRequest}
+                    conversationId={conversationApiId}
+                    currentAssigneeId={activeRow.assignedToId ?? activeRow.assignedTo?.id ?? null}
+                    currentDepartmentId={activeRow.departmentId ?? activeRow.department?.id ?? null}
+                  />
+                </span>
+              </RequirePermission>
+            ) : null}
+            {d4Ui ? (
+              <button
+                type="button"
+                className="d4-btn d4-ix-side"
+                aria-expanded={
+                  layout === "mobile"
+                    ? false
+                    : isTablet
+                      ? tabletDrawerOpen
+                      : !effectiveAsideCollapsed
+                }
+                title={firstDealId ? "Detalhes do negócio" : "Detalhes do contato"}
+                onClick={() =>
+                  layout === "mobile"
+                    ? setMobilePaneTab("negocio")
+                    : isTablet
+                      ? setTabletDrawerOpen((v) => !v)
+                      : setAsideCollapsed((v) => !v)
+                }
+              >
+                <IconLayoutSidebarRight aria-hidden="true" />
+                <span className="d4-ix-side-x">{firstDealId ? "Negócio" : "Contato"}</span>
+                <span className="d4-sr"> (painel lateral)</span>
+              </button>
+            ) : null}
           </>
         }
         composerSlot={
           <InboxComposer
+            variant={d4Ui ? "d4" : undefined}
             conversationId={conversationApiId}
             onSend={handleSend}
             onSendNote={handleSendNote}
@@ -990,6 +1144,7 @@ export default function InboxV2ClientPage({
             disabled={composerDisabled}
             placeholder={composerPlaceholder}
             isResolved={activeRow.status === "RESOLVED"}
+            hideResolveButton={d4Ui}
             contactId={activeContactId}
             contactName={
               contactAsideView?.name ??
@@ -1024,19 +1179,9 @@ export default function InboxV2ClientPage({
               activeRow.department?.requireTabulationOnClose ?? false
             }
             onReopenNewConversation={handleReopenNewConversation}
-            onResolved={(id) => {
-              setStickyRow((prev) =>
-                prev?.id === id
-                  ? {
-                      ...prev,
-                      status: "RESOLVED",
-                      closedAt: new Date().toISOString(),
-                    }
-                  : prev,
-              );
-            }}
+            onResolved={markResolvedLocally}
             onFollowedUp={handleFollowedUp}
-            conversationNumber={activeRow?.number ?? null}
+            conversationNumber={d4Ui ? null : (activeRow?.number ?? null)}
             enableCallPermission={
               activeRow.channel === "whatsapp" || activeRow.channel === "meta"
             }

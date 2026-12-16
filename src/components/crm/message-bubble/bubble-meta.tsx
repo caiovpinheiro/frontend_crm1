@@ -18,7 +18,10 @@ export function BubbleMeta({
   hasButtons,
   timeOverMedia,
   deliveryStale,
+  d4 = false,
 }: {
+  /** Nova interface (D4): cor e posição vêm do CSS da D4 (sem estilo em linha). */
+  d4?: boolean
   message: Message
   isOutgoing: boolean
   isBot: boolean
@@ -29,6 +32,7 @@ export function BubbleMeta({
 }) {
   return (
     <span
+      data-bub-meta=""
       className={cn(
         "pointer-events-none select-none items-center gap-0.5 whitespace-nowrap text-[10.5px] leading-none",
         hasButtons
@@ -41,7 +45,7 @@ export function BubbleMeta({
         !timeOverMedia && !isOutgoing && "text-[var(--text-muted)]",
       )}
       style={
-        !timeOverMedia && isOutgoing && !isBot && !isCampaign
+        !d4 && !timeOverMedia && isOutgoing && !isBot && !isCampaign
           ? { color: "var(--chat-bubble-sent-time)" }
           : undefined
       }

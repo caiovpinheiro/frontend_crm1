@@ -14,6 +14,7 @@ import { isPreviewMode, PREVIEW_USER } from "@/lib/preview-mode"
 import { AppLoading } from "@/components/crm/app-loading"
 import { ConversationHistoryLoadRing, ConversationThreadSkeleton } from "@/components/crm/conversation-skeleton"
 import { ChatAvatar } from "@/components/inbox/chat-avatar"
+import { D4Avatar } from "@/components/crm/d4"
 import { AVATAR_SIZE, avatarInitials } from "@/lib/avatar"
 import { MessageBubble, ConnectionDivider, MessageChannelSeal, ConversationClosedMarker, TicketDivider, DaySeparator, formatChatDayLabel, StickyDayPill, useStickyDayLabel, type Message } from "./message-bubble"
 import {
@@ -51,6 +52,7 @@ import {
   IconChevronDown,
   IconBulb,
   IconSearch,
+  IconArrowLeft,
 } from "@tabler/icons-react"
 
 export type ChatTabId = "conversa" | "notas" | "atividades" | "timeline" | "chamadas" | "keeps"
@@ -133,6 +135,12 @@ interface ChatAreaProps {
   composerSlot?: React.ReactNode
   /** Slot opcional que substitui os botoes do canto direito do header. */
   headerActionsSlot?: React.ReactNode
+  /**
+   * Nova interface (D4): cabeçalho do protótipo (`ix-head`: avatar, nome,
+   * linha de canal/Nº/departamento e ações) e as abas numa linha embaixo
+   * (`ix-tabs`). Só a Inbox liga; sem isto o cabeçalho clássico fica igual.
+   */
+  d4?: { sub?: React.ReactNode; onBack?: () => void } | null
   /**
    * "Fulano está digitando…" ao lado do avatar no header (evento SSE
    * `typing`, ver `useConversationTyping`). `null`/vazio esconde.
@@ -277,6 +285,7 @@ export function ChatArea({
   inputDisabled,
   composerSlot,
   headerActionsSlot,
+  d4,
   typingHint,
   searchControlRef,
   conversationNumber,
@@ -829,10 +838,84 @@ export function ChatArea({
         // h-full min-h-0: o pai (inbox mobile) limita a altura; sem isso a
         // lista de mensagens estoura o viewport e o composer some abaixo
         // do clip em conversas longas.
-        "relative flex h-full min-h-0 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] outline-none backdrop-blur-md shadow-[var(--glass-shadow)]",
+        d4
+          ? "d4-ix-conv relative flex h-full min-h-0 flex-col outline-none"
+          : "relative flex h-full min-h-0 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] outline-none backdrop-blur-md shadow-[var(--glass-shadow)]",
         className,
       )}
     >
+      {d4 ? (
+        <>
+          <header className="d4-ix-head">
+            {d4.onBack ? (
+              <button
+                type="button"
+                className="d4-btn d4-ix-back"
+                data-variant="icon"
+                aria-label="Voltar para a lista"
+                onClick={d4.onBack}
+              >
+                <IconArrowLeft aria-hidden="true" />
+              </button>
+            ) : null}
+            <D4Avatar
+              name={contact.name}
+              seed={contact.contactId ?? contact.name}
+              imageUrl={contact.imageUrl ?? null}
+              channel={contact.channel ?? connection?.type ?? null}
+              size="md"
+              srLabel={false}
+            />
+            <div className="d4-ix-who">
+              <h2>{contact.name}</h2>
+              {d4.sub ? <div>{d4.sub}</div> : null}
+            </div>
+            {typingHint ? (
+              <span aria-live="polite" data-testid="chat-typing-hint" className="d4-ix-typing">
+                {typingHint}
+              </span>
+            ) : null}
+            <div className="d4-ix-acts">
+              <button
+                type="button"
+                className="d4-btn d4-ix-tool"
+                data-variant="icon"
+                aria-label="Buscar na conversa"
+                title="Buscar na conversa"
+                aria-pressed={searchActive}
+                onClick={searchActive ? closeSearch : openSearch}
+              >
+                <IconSearch aria-hidden="true" />
+              </button>
+              {headerActionsSlot}
+            </div>
+          </header>
+          {searchActive ? (
+            <div className="d4-ix-find">
+              <ConversationSearchBar
+                query={searchQuery}
+                onQueryChange={setSearchQuery}
+                search={conversationSearch}
+                onClose={closeSearch}
+                inputRef={searchInputRef}
+              />
+            </div>
+          ) : tabsEnabled ? (
+            <ChatTabsBar
+              d4
+              activeTab={activeTab}
+              onChange={setActiveTab}
+              hiddenTabs={{
+                notas: !notesSlot,
+                atividades: !activitiesSlot,
+                timeline: !timelineSlot,
+                chamadas: !callsSlot,
+                keeps: !keepsSlot,
+              }}
+            />
+          ) : null}
+        </>
+      ) : (
       <header className="shrink-0 border-b border-[var(--glass-border-subtle)] bg-[var(--glass-bg-panel)]">
         <div className="flex items-center gap-3 px-4 py-2">
           <TooltipGlass label={contact.name} side="bottom">
@@ -919,6 +1002,7 @@ export function ChatArea({
           </div>
         </div>
       </header>
+      )}
 
       {/* Botão flutuante "Robôs ativos" — overlay no canto inf. direito,
           ao lado da composer. O slot cuida do próprio posicionamento. */}
@@ -929,7 +1013,7 @@ export function ChatArea({
 
       {/* Faixa sutil de conversa resolvida — substitui o chip "ENCERRADA"
           do header. Verde suave, discreta, colada abaixo do header. */}
-      {conversationResolved && (
+      {conversationResolved && !d4 && (
         <div
           role="status"
           className="flex shrink-0 items-center justify-center gap-1.5 border-b border-emerald-500/15 bg-emerald-500/10 px-4 py-1 text-[11px] font-medium text-emerald-700 v2-dark:text-emerald-400"
@@ -1037,7 +1121,14 @@ export function ChatArea({
       <div className="flex min-h-0 flex-1 flex-col">
       {/* MESSAGES — única área rolável; min-h-0 permite encolher e manter
           o footer (composer) sempre visível na base. */}
-      <div ref={messagesRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain [overflow-anchor:none] px-3 pt-3 pb-8 max-md:px-2">
+      <div
+        ref={messagesRef}
+        {...(d4 ? { role: "log", "aria-label": "Mensagens", tabIndex: 0 } : {})}
+        className={cn(
+          "flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain [overflow-anchor:none]",
+          d4 ? "d4-ix-thread" : "px-3 pt-3 pb-8 max-md:px-2",
+        )}
+      >
         {messages.length > 0 && !messagesLoading && !messagesError ? (
           <StickyDayPill date={stickyDayLabel} />
         ) : null}
@@ -1108,6 +1199,8 @@ export function ChatArea({
           let lastChannelId: string | null = null
           let lastDayLabel: string | null = null
           let lastLane: "in" | "out" | "other" | null = null
+          // D4: remetente da bolha enviada só na primeira de cada sequência.
+          let lastSenderKey: string | null = null
           const sectionHasEvent = (
             from: number,
             pred: (content: string) => boolean,
@@ -1183,6 +1276,12 @@ export function ChatArea({
                   : "in"
             const clusterBreak = !isNewDay && lastLane !== null && lastLane !== lane
             lastLane = lane
+            const senderKey =
+              lane === "out"
+                ? `${message.isBot ? "bot" : message.isCampaign ? "camp" : "agent"}|${message.senderName ?? ""}`
+                : null
+            const d4ShowSender = senderKey !== null && (senderKey !== lastSenderKey || showDay)
+            lastSenderKey = senderKey
             let sealChannel: string | null = null
             if (showChannelSeals && message.channel && lane !== "other") {
               if (message.channel !== lastSealChannel) sealChannel = message.channel
@@ -1248,6 +1347,7 @@ export function ChatArea({
                   ) : (
                     <MessageBubble
                       message={message}
+                      d4ShowSender={d4ShowSender}
                       agentInitials={agentInitials}
                       agentName={agentName}
                       senderPhotoByName={senderPhotoByName}
@@ -1318,7 +1418,11 @@ export function ChatArea({
           bottom nav some via useMobileChatChrome — bloco fica na base. */}
       <div
         data-chat-composer-footer
-        className="shrink-0 border-t border-[var(--glass-border-subtle)] bg-[var(--glass-bg-panel)]/95 pb-[max(0.25rem,env(safe-area-inset-bottom,0px))] pt-0.5 backdrop-blur-md"
+        className={
+          d4
+            ? "d4-ix-foot shrink-0"
+            : "shrink-0 border-t border-[var(--glass-border-subtle)] bg-[var(--glass-bg-panel)]/95 pb-[max(0.25rem,env(safe-area-inset-bottom,0px))] pt-0.5 backdrop-blur-md"
+        }
       >
       {sessionAlertVisible && <SessionAlert onUseTemplate={onUseTemplate} />}
 
@@ -1412,15 +1516,66 @@ export function ChatArea({
 /**
  * Barra de abas do card de conversa (Conversa / Atividades / Notas / Timeline).
  */
+/** Rótulos do protótipo (`IXT` em d4.html) para as abas da conversa na D4. */
+const CHAT_TAB_LABEL_D4: Record<ChatTabId, string> = {
+  conversa: "Conversa",
+  atividades: "Tarefas",
+  notas: "Notas",
+  timeline: "Linha do tempo",
+  chamadas: "Ligações",
+  keeps: "Keeps",
+}
+
 function ChatTabsBar({
   activeTab,
   onChange,
   hiddenTabs,
+  d4 = false,
 }: {
   activeTab: ChatTabId
   onChange: (id: ChatTabId) => void
   hiddenTabs?: Partial<Record<ChatTabId, boolean>>
+  d4?: boolean
 }) {
+  if (d4) {
+    const tabs = CHAT_TABS.filter((t) => t.id === "conversa" || !hiddenTabs?.[t.id])
+    const move = (e: React.KeyboardEvent<HTMLDivElement>) => {
+      const i = tabs.findIndex((t) => t.id === activeTab)
+      let next = -1
+      if (e.key === "ArrowRight") next = (i + 1) % tabs.length
+      else if (e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length
+      else if (e.key === "Home") next = 0
+      else if (e.key === "End") next = tabs.length - 1
+      if (next < 0) return
+      e.preventDefault()
+      onChange(tabs[next].id)
+      requestAnimationFrame(() =>
+        e.currentTarget.querySelector<HTMLElement>(`[data-tab="${tabs[next].id}"]`)?.focus(),
+      )
+    }
+    return (
+      <div className="d4-ix-tabs" role="tablist" aria-label="Seções da conversa" onKeyDown={move}>
+        {tabs.map((tab) => {
+          const on = activeTab === tab.id
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              data-tab={tab.id}
+              aria-selected={on}
+              tabIndex={on ? 0 : -1}
+              onClick={() => onChange(tab.id)}
+              className="d4-ix-tab"
+              {...(tab.id === "keeps" ? { "data-tour": "keeps-chat-tab" } : {})}
+            >
+              {CHAT_TAB_LABEL_D4[tab.id]}
+            </button>
+          )
+        })}
+      </div>
+    )
+  }
   return (
     // Borda/radius no container do scroll — evita corte reto ao H-scroll
     // (overflow retangular sobre a pílula interna).
