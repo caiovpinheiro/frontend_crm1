@@ -153,7 +153,6 @@
 .ui-d4 .d4-deal-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
 .ui-d4 .d4-deal-own { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; }
 .ui-d4 .d4-deal-move { display: flex; min-width: 0; flex: 0 1 auto; margin-left: auto; }
-.ui-d4 .d4-deal-awaiting { margin: 0 calc(-1 * var(--d4-kc-pad-x, 16px)) calc(-1 * var(--d4-kc-pad, 16px)); }
 .ui-d4 .d4-prev[data-ours] .d4-prev-t { color: var(--muted-foreground); font-style: italic; }
 .ui-d4 .d4-prev-fail { display: inline-flex; flex: none; margin-top: 3px; }
 .ui-d4 .d4-deal[data-just-arrived] .d4-prev { background: var(--d-selected, var(--d-field)); }
@@ -590,6 +589,28 @@
 .ui-d4 [data-d4-kc-off~="value"] .d4-deal-row,
 .ui-d4 [data-d4-kc-off~="tags"] .d4-tags,
 .ui-d4 [data-d4-kc-off~="owner"] .d4-deal-foot { display: none; }
+
+/* Resumo do funil (protótipo b-psum-x): no cabeçalho de uma linha, abertos e valor só com folga (≥1700px) */
+@media (min-width: 1360px) and (max-width: 1699px) {
+  .ui-d4 .d4-psum-x { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* Kanban denso: entrelinha do protótipo (coluna 14/20, card 13/20, produto 12/20) */
+@media (min-width: 761px) and (pointer: fine) {
+  .ui-d4 .d4-col { font-size: 0.875rem; line-height: 1.25rem; }
+  .ui-d4 .d4-deal { line-height: 1.25rem; }
+  .ui-d4 .d4-deal .d4-deal-prod { line-height: 1.25rem; }
+}
+
+/* Detalhes do protótipo no computador: respiro do quadro (6px em cima, 4px embaixo) e "Novo negócio" com ícone 20px */
+@media (min-width: 761px) {
+  .ui-d4 .d4-board { padding-top: 6px; padding-bottom: 4px; }
+  .ui-d4 .d4-pipe-new { gap: 8px; }
+  .ui-d4 .d4-pipe-new > svg { width: 20px; height: 20px; }
+}
+/* ícones de 20px na barra (protótipo: lupa da busca e Filtrar) */
+.ui-d4 .d4-search > svg, .ui-d4 .d4-fbtn > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-pipe-tool { font-size: 0.875rem; }
 
 /* ═══ Contatos e Empresas (mesma linha em cartão da Lista) ═══ */
 .ui-d4 .d4-list-name-btn { display: block; max-width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }

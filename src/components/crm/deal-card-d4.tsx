@@ -8,8 +8,6 @@ import { useJustArrived } from "@/lib/just-arrived"
 import { summarizeSendError } from "@/lib/meta-error-catalog"
 import { StatusTicks } from "@/components/crm/status-ticks"
 import { TooltipGlass } from "@/components/crm/tooltip-glass"
-import { AwaitingReplyFooter } from "@/components/crm/awaiting-reply-footer"
-import { useInboxSettings } from "@/features/conversations-settings/hooks/use-inbox-settings"
 import {
   D4Avatar,
   D4ChannelIcon,
@@ -98,9 +96,6 @@ export const DealCardD4 = memo(function DealCardD4({
   const showCheckbox = !!selectionMode && !!onToggleSelect
   const unread = deal.unreadCount ?? 0
   const justArrived = useJustArrived(deal.contactId)
-  const unreplied = deal.message?.direction === "in"
-  const { settings: inboxSettings } = useInboxSettings()
-  const showInboundSignal = inboxSettings.showInboundSignal && unreplied
 
   const status = (deal.status ?? "OPEN").toUpperCase()
   const title = deal.title?.trim() || deal.subtitle
@@ -231,7 +226,8 @@ export const DealCardD4 = memo(function DealCardD4({
           se ancora aqui, sem pílula à vista no card. */}
       {moveMenuSlot ? <div className="d4-deal-move" {...STOP}>{moveMenuSlot}</div> : null}
 
-      {showInboundSignal ? <AwaitingReplyFooter unreadCount={unread} className="d4-deal-awaiting" /> : null}
+      {/* Sem a faixa "aguardando resposta" (decisão do dono, 16/12/2026): como no
+          protótipo, quem espera resposta aparece pela bolinha azul na prévia. */}
     </a>
   )
 })

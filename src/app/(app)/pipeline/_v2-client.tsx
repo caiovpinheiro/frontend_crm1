@@ -46,6 +46,7 @@ import { KanbanColumn } from "@/components/crm/kanban-column";
 import { DealCard } from "@/components/crm/deal-card";
 import { DealCardD4, DealCardD4TagsTrigger } from "@/components/crm/deal-card-d4";
 import { D4OwnerPill, type D4StageTone } from "@/components/crm/d4";
+import { formatBrlD4 } from "@/components/crm/d4/format";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useCreateIntent } from "@/hooks/use-create-intent";
 import { ScrollMap } from "@/components/crm/scroll-map";
@@ -703,6 +704,18 @@ export default function KanbanV2ClientPage({
     [visibleStages],
   );
 
+  // D4 (resumo do protótipo): abertos e valor em aberto das colunas visíveis.
+  // O valor só aparece quando todas as etapas abertas estão carregadas por
+  // inteiro — o board não manda o valor total da etapa, e uma soma parcial
+  // enganaria.
+  const d4OpenSummary = useMemo(() => {
+    const open = visibleStages.filter((s) => !s.isWon && !s.isLost);
+    const count = open.reduce((acc, s) => acc + (s.totalCount ?? s.deals.length), 0);
+    const complete = open.every((s) => s.deals.length >= (s.totalCount ?? s.deals.length));
+    const value = complete ? open.reduce((acc, s) => acc + stageValueSum(s), 0) : null;
+    return { count, value };
+  }, [visibleStages]);
+
   // Total do funil SEM filtro. Vem do board não filtrado, que o React Query
   // mantém em cache mesmo enquanto o board filtrado está ativo — por isso não
   // custa requisição extra. `null` quando o usuário abriu a página já com
@@ -1137,19 +1150,42 @@ export default function KanbanV2ClientPage({
                     !totalsPending &&
                     pipelineTotalUnfiltered != null &&
                     pipelineTotalUnfiltered !== filteredTotal ? (
-                    <span className="d4-psum-i">
-                      <strong>{filteredTotal.toLocaleString("pt-BR")}</strong> de{" "}
-                      {pipelineTotalUnfiltered.toLocaleString("pt-BR")}{" "}
-                      {pipelineTotalUnfiltered === 1 ? "negócio" : "negócios"}
-                    </span>
+                    <>
+                      <span className="d4-psum-i">
+                        <strong>{filteredTotal.toLocaleString("pt-BR")}</strong> de{" "}
+                        {pipelineTotalUnfiltered.toLocaleString("pt-BR")}{" "}
+                        {pipelineTotalUnfiltered === 1 ? "negócio" : "negócios"}
+                      </span>
+                      {d4OpenSummary.value != null ? (
+                        <span className="d4-psum-i d4-psum-x">
+<span className="d4-sr">, </span>
+                          <strong>{formatBrlD4(d4OpenSummary.value)}</strong> no filtro
+                        </span>
+                      ) : null}
+                    </>
                   ) : (
                     (() => {
                       const n =
                         totalsPending && totalChip.value != null ? totalChip.value : filteredTotal;
+                      const { count: open, value } = d4OpenSummary;
                       return (
-                        <span className="d4-psum-i">
-                          <strong>{n.toLocaleString("pt-BR")}</strong> {n === 1 ? "negócio" : "negócios"}
-                        </span>
+                        <>
+                          <span className="d4-psum-i">
+                            <strong>{n.toLocaleString("pt-BR")}</strong> {n === 1 ? "negócio" : "negócios"}
+                          </span>
+                          {!totalsPending ? (
+                            <span className="d4-psum-i d4-psum-x">
+<span className="d4-sr">, </span>
+                              <strong>{open.toLocaleString("pt-BR")}</strong> {open === 1 ? "aberto" : "abertos"}
+                            </span>
+                          ) : null}
+                          {!totalsPending && open > 0 && value != null ? (
+                            <span className="d4-psum-i d4-psum-x">
+<span className="d4-sr">, </span>
+                              <strong>{formatBrlD4(value)}</strong> em aberto
+                            </span>
+                          ) : null}
+                        </>
                       );
                     })()
                   )}
