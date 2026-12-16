@@ -691,6 +691,17 @@ export default function KanbanV2ClientPage({
     [visibleStages],
   );
 
+  // "Novo negócio" (D4) entra na 1ª coluna; enquanto o board filtrado carrega,
+  // usa a 1ª etapa aberta do funil — o botão não some nem faz o cabeçalho pular.
+  const newDealStage = useMemo(() => {
+    if (columns[0]) return { id: columns[0].stageId, name: columns[0].title };
+    const grants = myPerms?.stageGrants ?? [];
+    const s = (boardNormal.data ?? []).find(
+      (x) => !x.isWon && !x.isLost && (grants.length === 0 || grants.includes(x.id)),
+    );
+    return s ? { id: s.id, name: s.name } : null;
+  }, [columns, boardNormal.data, myPerms?.stageGrants]);
+
   // ── Contagem total do board ──────────────────────────────────────
   // Soma os `totalCount` das colunas visíveis para o operador não precisar
   // somar etapa por etapa. Com filtro server-side o backend devolve o total
@@ -1119,11 +1130,7 @@ export default function KanbanV2ClientPage({
           tabsOverride={<></>}
           activeView="kanban"
           // Só a nova interface mostra o botão; na atual, "Novo" segue no menu.
-          onNewDeal={
-            columns.length > 0
-              ? () => setAddStage({ id: columns[0].stageId, name: columns[0].title })
-              : undefined
-          }
+          onNewDeal={newDealStage ? () => setAddStage(newDealStage) : undefined}
           onViewChange={(view) => {
             writePipelineViewPreference(view);
             if (view === "kanban") return;
@@ -1400,7 +1407,7 @@ export default function KanbanV2ClientPage({
               );
             })}
             {columns.length === 0 ? (
-              <EmptyBoard canFetch={canFetch} />
+              <EmptyBoard canFetch={canFetch} loading={totalsPending} />
             ) : null}
           </div>
           {/* ScrollMap horizontal: só desktop — no mobile a barra inferior atrapalha.
@@ -2116,7 +2123,8 @@ function CardMoveDropdown({
 }) {
   const [open, setOpen] = useState(false);
   const [coords, setCoords] = useState<{
-    right: number;
+    right?: number;
+    left?: number;
     top?: number;
     bottom?: number;
   } | null>(null);
@@ -2144,7 +2152,8 @@ function CardMoveDropdown({
   // foco à pílula da etapa.
   useEffect(() => {
     if (!d4 || !open) return;
-    menuRef.current?.querySelector<HTMLElement>("button:not(:disabled)")?.focus();
+    // Protótipo: o foco vai para "Buscar etapa".
+    menuRef.current?.querySelector<HTMLElement>("input, button:not(:disabled)")?.focus();
     function onKeyDown(e: KeyboardEvent) {
       if (e.key !== "Escape") return;
       e.preventDefault();
@@ -2171,6 +2180,24 @@ function CardMoveDropdown({
 
   function handleOpen(force = false) {
     if (!btnRef.current) return;
+    if (d4) {
+      // Protótipo (moveMenu): abaixo do "⋯" do card, pela borda esquerda;
+      // sobe se não couber embaixo e não sai da tela pelos lados.
+      const anchor =
+        btnRef.current.closest(".d4-deal")?.querySelector<HTMLElement>(".d4-deal-more button") ??
+        btnRef.current;
+      const r = anchor.getBoundingClientRect();
+      const w = Math.min(340, window.innerWidth - 16);
+      const left = Math.max(8, Math.min(r.left + w > window.innerWidth - 8 ? r.right - w : r.left, window.innerWidth - w - 8));
+      const below = window.innerHeight - r.bottom;
+      setCoords(
+        below < 360 && r.top > below
+          ? { left, bottom: window.innerHeight - r.top + 6 }
+          : { left, top: r.bottom + 6 },
+      );
+      setOpen((v) => (force ? true : !v));
+      return;
+    }
     const rect = btnRef.current.getBoundingClientRect();
     // Alinhado à direita do botão. Abre para cima (padrão: botão fica no
     // rodapé do card) e só desce quando falta espaço acima — evita o menu
@@ -2197,19 +2224,29 @@ function CardMoveDropdown({
             top: coords.top,
             bottom: coords.bottom,
             right: coords.right,
+            left: coords.left,
             zIndex: "var(--z-popover)",
           }}
-          className="min-w-[220px] max-w-[320px] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--dropdown-solid-bg)] py-1 shadow-[0_8px_24px_rgba(15,20,40,0.18)]"
+          className={
+            d4
+              ? "d4-menu d4-mv-pop"
+              : "min-w-[220px] max-w-[320px] overflow-hidden rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--dropdown-solid-bg)] py-1 shadow-[0_8px_24px_rgba(15,20,40,0.18)]"
+          }
+          role={d4 ? "dialog" : undefined}
+          aria-label={d4 ? "Mover de etapa" : undefined}
         >
           <MoveToStageMenu
             stages={stages}
             currentStageId={currentStageId}
             currentPipelineId={currentPipelineId}
             isPending={isPending}
+            variant={d4 ? "d4" : undefined}
             header={
-              <div className="px-3 py-1.5 font-display text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                Mover para
-              </div>
+              d4 ? undefined : (
+                <div className="px-3 py-1.5 font-display text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                  Mover para
+                </div>
+              )
             }
             onSelect={(stageId, toPipeId) => {
               onSelect(stageId, toPipeId);
@@ -2602,6 +2639,13 @@ const BoardDealCard = memo(function BoardDealCard({
   // D4: "Mover de etapa" do "⋯" abre o menu de etapas do card.
   const [moveRequest, setMoveRequest] = useState(0);
   const requestMoveMenu = useCallback(() => setMoveRequest((n) => n + 1), []);
+  const [ownerRequest, setOwnerRequest] = useState(0);
+  const requestOwnerMenu = useCallback(() => setOwnerRequest((n) => n + 1), []);
+  // Mesma regra do AssigneePopover: trocar dono exige transfer_owner; sem
+  // dono, deal:edit basta para assumir.
+  const canTransferOwner = useCan("deal:transfer_owner");
+  const canEditDeal = useCan("deal:edit");
+  const canChangeOwner = canTransferOwner || (canEditDeal && !raw?.owner?.id);
   if (d4) {
     const ownerName = ownerLabel(raw?.owner?.name, raw?.owner?.type);
     return (
@@ -2628,6 +2672,7 @@ const BoardDealCard = memo(function BoardDealCard({
             currentOwnerName={ownerName || null}
             pipelineId={pipelineId}
             statusFilter={statusFilter}
+            openRequest={ownerRequest}
             trigger={
               raw?.owner?.name ? (
                 <D4OwnerPill
@@ -2663,6 +2708,7 @@ const BoardDealCard = memo(function BoardDealCard({
             statusFilter={statusFilter}
             onOpen={handleClick}
             onMoveStage={requestMoveMenu}
+            onChangeOwner={canChangeOwner ? requestOwnerMenu : undefined}
             ariaLabel={`Mais ações de ${raw?.title?.trim() || deal.name}`}
             trigger={
               <span className="d4-btn" data-variant="icon" title="Mais ações">
@@ -2760,17 +2806,25 @@ const BoardDealCard = memo(function BoardDealCard({
   );
 });
 
-function EmptyBoard({ canFetch }: { canFetch: boolean }) {
+function EmptyBoard({ canFetch, loading = false }: { canFetch: boolean; loading?: boolean }) {
+  // Enquanto o board (filtrado ou não) carrega, só "Carregando": antes o aviso
+  // de funil sem etapas piscava a cada filtro aplicado.
+  const busy = loading || !canFetch;
   return (
-    <div className="grid w-full place-items-center rounded-[var(--radius-xl)] border border-dashed border-[var(--glass-border)] bg-[var(--glass-bg)] p-12 text-center backdrop-blur-md">
+    <div
+      className="grid w-full place-items-center rounded-[var(--radius-xl)] border border-dashed border-[var(--glass-border)] bg-[var(--glass-bg)] p-12 text-center backdrop-blur-md"
+      role={busy ? "status" : undefined}
+    >
       <div>
         <h2 className="font-display text-base font-bold text-[var(--text-primary)]">
-          {canFetch ? "Selecione um pipeline" : "Carregando..."}
+          {busy ? "Carregando o funil…" : "Selecione um pipeline"}
         </h2>
-        <p className="mt-1 max-w-sm text-[12.5px] text-[var(--text-muted)]">
-          Pipeline ativo nao retornou estagios. Verifique a configuracao no painel
-          de administracao.
-        </p>
+        {busy ? null : (
+          <p className="mt-1 max-w-sm text-[12.5px] text-[var(--text-muted)]">
+            O funil ativo não retornou etapas. Confira a configuração em
+            Configurações › Pipeline.
+          </p>
+        )}
       </div>
     </div>
   );

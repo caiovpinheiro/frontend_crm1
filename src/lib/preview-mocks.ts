@@ -619,8 +619,8 @@ const BOARD_STAGES = [
   },
   { id: "st-3", name: "Proposta",   color: "#f59e0b", position: 2, winProbability: 60, rottingDays: 14, totalCount: 0, deals: [] },
   { id: "st-4", name: "Negociação", color: "#10b981", position: 3, winProbability: 85, rottingDays: 21, totalCount: 0, deals: [] },
-  { id: "st-5", name: "Ganho",      color: "#22c55e", position: 4, winProbability: 100, rottingDays: 0, totalCount: 0, deals: [] },
-  { id: "st-6", name: "Perdido",    color: "#ef4444", position: 5, winProbability: 0, rottingDays: 0, totalCount: 0, deals: [] },
+  { id: "st-5", name: "Ganho",      color: "#22c55e", isWon: true, position: 4, winProbability: 100, rottingDays: 0, totalCount: 0, deals: [] },
+  { id: "st-6", name: "Perdido",    color: "#ef4444", isLost: true, position: 5, winProbability: 0, rottingDays: 0, totalCount: 0, deals: [] },
 ];
 
 /* ── Quick replies ── */

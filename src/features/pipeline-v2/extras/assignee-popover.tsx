@@ -7,6 +7,7 @@
  */
 
 import {
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -15,17 +16,21 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { IconCheck, IconUserMinus } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { refreshInboxLists } from "@/features/inbox-v2/hooks/inbox-list-refresh";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import {
   SystemPresenceIndicator,
+  describeSystemPresence,
   sortByPresence,
 } from "@/components/crm/system-presence-indicator";
 
 import { useTeamUsers, useUpdateDeal } from "@/features/pipeline-v2/hooks";
 import type { StatusFilter } from "@/features/pipeline-v2/api";
 import { useCan } from "@/hooks/use-my-permissions";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4Avatar } from "@/components/crm/d4";
 
 import { computePopoverPosition, usePortalPopover } from "./use-portal-popover";
 
@@ -49,6 +54,8 @@ interface AssigneePopoverProps {
   }) => Promise<boolean>;
   /** Atribui o ticket aberto (loga no chat mesmo se a conversa estiver encerrada). */
   onTransferConversation?: (assignedToId: string | null) => Promise<void>;
+  /** D4: cada incremento abre o popover (item "Trocar responsável" do "⋯"). */
+  openRequest?: number;
 }
 
 export function AssigneePopover({
@@ -63,10 +70,12 @@ export function AssigneePopover({
   conversationAssigneeId,
   askTransferConversation,
   onTransferConversation,
+  openRequest = 0,
 }: AssigneePopoverProps) {
   const qc = useQueryClient();
   const { open, rect, triggerRef, popoverRef, toggle, close } = usePortalPopover();
   const [filter, setFilter] = useState("");
+  const d4 = useUiD4Active();
 
   // `deal:transfer_owner` é obrigatório para trocar ou remover o responsável
   // de um negócio que já tem dono. `deal:edit` só assume card sem dono.
@@ -75,6 +84,15 @@ export function AssigneePopover({
   const readOnly =
     Boolean(disabled) ||
     (!canTransferOwner && !(canEditDeal && !currentOwnerId));
+
+  // D4: o item "Trocar responsável" do "⋯" pede a abertura (respeita a permissão).
+  const lastRequest = useRef(openRequest);
+  useEffect(() => {
+    if (openRequest === lastRequest.current) return;
+    lastRequest.current = openRequest;
+    if (!open && !readOnly && dealId) toggle();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openRequest]);
 
   const { data: users = [], isLoading } = useTeamUsers(open, { includeAi: true });
   const update = useUpdateDeal(pipelineId, statusFilter);
@@ -195,7 +213,100 @@ export function AssigneePopover({
         </button>
       </TooltipGlass>
 
-      {open && rect && typeof document !== "undefined" &&
+      {d4 && open && rect && typeof document !== "undefined" &&
+        createPortal(
+          // Nova interface (protótipo ownerMenu): "Responsável", pessoa com
+          // avatar e uma linha de apoio, ✓ na atual. Busca só com equipe grande.
+          <div
+            ref={popoverRef}
+            role="menu"
+            aria-label="Responsável"
+            data-assignee-popover=""
+            className="d4-menu d4-own"
+            style={{
+              position: "fixed",
+              top: position.top,
+              left: position.left,
+              width: 256,
+              zIndex: "var(--z-popover)",
+            }}
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <p className="d4-pop-h">Responsável</p>
+            {users.length > 6 ? (
+              <input
+                autoFocus
+                type="search"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+                placeholder="Buscar pessoa…"
+                aria-label="Buscar pessoa"
+                className="d4-own-q"
+              />
+            ) : null}
+            <div className="d4-own-list">
+              {isLoading ? <p className="d4-own-empty">Carregando…</p> : null}
+              {!isLoading && filtered.length === 0 ? (
+                <p className="d4-own-empty">Ninguém encontrado.</p>
+              ) : null}
+              {filtered.map((u) => {
+                const isActive = u.id === currentOwnerId;
+                const isAi = (u.type ?? "").toUpperCase() === "AI";
+                const name = u.name ?? u.email ?? "—";
+                return (
+                  <button
+                    key={u.id}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={isActive}
+                    className="d4-menu-item d4-own-item"
+                    disabled={update.isPending}
+                    {...selectHandlers(u.id)}
+                  >
+                    <D4Avatar
+                      name={name}
+                      seed={u.id}
+                      imageUrl={u.avatarUrl ?? null}
+                      size="sm"
+                      bot={isAi}
+                      presence={u.systemOnline ? "online" : null}
+                      srLabel={false}
+                    />
+                    <span className="d4-menu-t">
+                      <span>
+                        {name}
+                        {isAi ? " (IA)" : ""}
+                      </span>
+                      <span className="d4-menu-d">
+                        {describeSystemPresence({ systemOnline: u.systemOnline, lastSeenAt: u.lastSeenAt })}
+                      </span>
+                    </span>
+                    {isActive ? <IconCheck className="d4-own-ck" aria-hidden /> : null}
+                  </button>
+                );
+              })}
+            </div>
+            {currentOwnerId ? (
+              <>
+                <div className="d4-menu-sep" role="separator" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="d4-menu-item"
+                  disabled={update.isPending}
+                  {...selectHandlers(null)}
+                >
+                  <IconUserMinus aria-hidden />
+                  <span>Remover responsável</span>
+                </button>
+              </>
+            ) : null}
+          </div>,
+          document.body,
+        )}
+
+      {!d4 && open && rect && typeof document !== "undefined" &&
         createPortal(
           <div
             ref={popoverRef}
