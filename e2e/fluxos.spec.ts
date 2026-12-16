@@ -40,7 +40,9 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
     const novo = page.getByRole("region", { name: "Coluna Novo lead" });
     await expect(novo.locator(".d4-col-head")).toContainText("Novo lead");
     await expect(novo.getByRole("button", { name: "Adicionar negócio em Novo lead" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Coluna Ganho" }).locator(".d4-col-empty")).toBeVisible();
+    // Ganho e Perdido ficam fora do quadro até "Exibir todas as fases" (como no protótipo).
+    await expect(page.getByRole("region", { name: "Coluna Ganho" })).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Coluna Perdido" })).toHaveCount(0);
     // Cabeçalho de uma linha do protótipo: funil em pílula, resumo e "⋯" com o tour.
     await expect(head.getByRole("button", { name: /^Funil: / })).toBeVisible();
     await expect(head.locator(".d4-psum")).toContainText("negócio");
@@ -52,17 +54,19 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
     await more.click();
     const actions = page.getByRole("menu", { name: /^Mais ações de / });
     await expect(actions).toBeVisible();
+    // Ordem do protótipo ("Trocar responsável" aparece porque o preview tem a permissão).
     const items = await actions.getByRole("menuitem").allInnerTexts();
-    expect(items.map((t) => t.trim())).toEqual([
+    expect(items.map((t) => t.trim().split("\n")[0].trim())).toEqual([
       "Abrir negócio",
       "Mover de etapa",
+      "Trocar responsável",
       "Marcar como ganho",
       "Marcar como perdido",
       "Duplicar negócio",
       "Excluir negócio",
     ]);
     await actions.getByRole("menuitem", { name: "Mover de etapa" }).click();
-    const menu = page.getByText("Mover para", { exact: true });
+    const menu = page.getByRole("dialog", { name: "Mover de etapa" });
     await expect(menu).toBeVisible();
     await expect(page).not.toHaveURL(/[?&]deal=/);
     await page.keyboard.press("Escape");
