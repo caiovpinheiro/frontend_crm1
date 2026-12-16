@@ -87,6 +87,8 @@ interface KanbanColumnProps {
   d4Tone?: D4StageTone
   /** Número da etapa no funil, mostrado no cabeçalho da coluna na D4. */
   d4Position?: number
+  /** Participação da etapa no valor do funil, em % (D4). */
+  d4Share?: number
 }
 
 function d4ToneAttr(tone: D4StageTone | undefined): string {
@@ -150,6 +152,7 @@ export const KanbanColumn = memo(function KanbanColumn({
   loadMore,
   d4Tone,
   d4Position,
+  d4Share = 0,
 }: KanbanColumnProps) {
   const d4 = useUiD4Active()
   const showSelectAll =
@@ -251,19 +254,15 @@ export const KanbanColumn = memo(function KanbanColumn({
               {count}
               <span className="d4-sr"> {count === 1 ? "negócio" : "negócios"}</span>
             </span>
-            <button
-              type="button"
-              className="d4-btn"
-              data-variant="icon"
-              onClick={onAddDeal}
-              aria-label={`Adicionar negócio em ${title}`}
-              title="Adicionar negócio"
-            >
-              <IconPlus aria-hidden />
-            </button>
           </div>
           <div className="d4-col-sum">
             <strong>{total}</strong>
+            <span className="d4-meta">
+              {d4Share}%<span className="d4-col-sum-x"> do valor do funil</span>
+            </span>
+          </div>
+          <div className="d4-share" aria-hidden="true">
+            <span style={{ width: `${Math.max(0, Math.min(100, d4Share))}%` }} />
           </div>
         </header>
 
@@ -296,6 +295,17 @@ export const KanbanColumn = memo(function KanbanColumn({
               ) : (
                 <span>{`Carregar mais (${loadMore.remaining})`}</span>
               )}
+            </button>
+          ) : null}
+          {onAddDeal && tone !== "won" && tone !== "lost" ? (
+            <button
+              type="button"
+              className="d4-col-add"
+              onClick={onAddDeal}
+              aria-label={`Adicionar negócio em ${title}`}
+            >
+              <IconPlus aria-hidden />
+              <span>Adicionar negócio</span>
             </button>
           ) : null}
         </div>

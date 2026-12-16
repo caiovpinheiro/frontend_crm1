@@ -33,7 +33,7 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
     const views = head.getByRole("group", { name: "Visão do funil" });
     await expect(views.getByRole("button", { name: "Kanban" })).toHaveAttribute("aria-pressed", "true");
     await expect(views.getByRole("button", { name: "Lista" })).toHaveAttribute("aria-pressed", "false");
-    // Colunas da nova interface: cabeçalho por etapa com contagem e "+".
+    // Colunas da nova interface: cabeçalho por etapa com contagem; "Adicionar negócio" no pé.
     const cols = page.locator("section.d4-col");
     await expect(cols.first()).toBeVisible();
     expect(await cols.count()).toBeGreaterThanOrEqual(3);
@@ -41,19 +41,13 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
     await expect(novo.locator(".d4-col-head")).toContainText("Novo lead");
     await expect(novo.getByRole("button", { name: "Adicionar negócio em Novo lead" })).toBeVisible();
     await expect(page.getByRole("region", { name: "Coluna Ganho" }).locator(".d4-col-empty")).toBeVisible();
-    // Card da nova interface; a pílula da etapa abre "Mover para" sem abrir o negócio.
+    // Cabeçalho de uma linha do protótipo: funil em pílula, resumo e "⋯" com o tour.
+    await expect(head.getByRole("button", { name: /^Funil: / })).toBeVisible();
+    await expect(head.locator(".d4-psum")).toContainText("negócio");
+    await expect(head.getByRole("button", { name: "Mais ações do pipeline" })).toBeVisible();
+    // Card da nova interface: "⋯ Mais ações" (K15) com "Mover de etapa", sem abrir o negócio.
     const card = page.locator("a.d4-deal").first();
     await expect(card).toBeVisible();
-    const pill = card.getByRole("button", { name: /Mover de etapa/ });
-    await pill.click();
-    const menu = page.getByText("Mover para", { exact: true });
-    await expect(menu).toBeVisible();
-    await expect(pill).toHaveAttribute("aria-expanded", "true");
-    await expect(page).not.toHaveURL(/[?&]deal=/);
-    await page.keyboard.press("Escape");
-    await expect(menu).toHaveCount(0);
-    await expect(pill).toBeFocused();
-    // Menu "⋯ Mais ações" (K15): itens na ordem da matriz, Esc fecha, "Abrir negócio" abre.
     const more = card.getByRole("button", { name: /^Mais ações de / });
     await more.click();
     const actions = page.getByRole("menu", { name: /^Mais ações de / });
@@ -61,11 +55,21 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
     const items = await actions.getByRole("menuitem").allInnerTexts();
     expect(items.map((t) => t.trim())).toEqual([
       "Abrir negócio",
+      "Mover de etapa",
       "Marcar como ganho",
       "Marcar como perdido",
       "Duplicar negócio",
       "Excluir negócio",
     ]);
+    await actions.getByRole("menuitem", { name: "Mover de etapa" }).click();
+    const menu = page.getByText("Mover para", { exact: true });
+    await expect(menu).toBeVisible();
+    await expect(page).not.toHaveURL(/[?&]deal=/);
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await expect(more).toBeFocused();
+    await more.click();
+    await expect(actions).toBeVisible();
     await expect(page).not.toHaveURL(/[?&]deal=/);
     await page.keyboard.press("Escape");
     await expect(actions).toHaveCount(0);

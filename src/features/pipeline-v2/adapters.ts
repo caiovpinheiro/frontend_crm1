@@ -260,17 +260,21 @@ export interface KanbanColumnView {
   stageColor?: string;
   count: number;
   total: string;
+  /** Soma numérica de `total` (participação no funil, D4). */
+  totalValue: number;
   deals: Deal[];
 }
 
 const HEX_COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
+/** Soma do valor dos negócios carregados da etapa (o mesmo `total` da coluna). */
+export function stageValueSum(stage: BoardStageDto): number {
+  return stage.deals.reduce((acc, d) => acc + dealValueNumber(d.value), 0);
+}
+
 /** BoardStageDto → props do `<KanbanColumn>`. */
 export function toKanbanColumn(stage: BoardStageDto): KanbanColumnView {
-  const totalValue = stage.deals.reduce(
-    (acc, d) => acc + dealValueNumber(d.value),
-    0,
-  );
+  const totalValue = stageValueSum(stage);
   // Terminais fixos têm cor determinística pelas flags (verde/vermelho);
   // os demais seguem a heurística por nome.
   const color: ColumnColor = stage.isWon
@@ -292,6 +296,7 @@ export function toKanbanColumn(stage: BoardStageDto): KanbanColumnView {
     stageColor,
     count: stage.totalCount ?? stage.deals.length,
     total: formatCurrencyBR(totalValue),
+    totalValue,
     deals: stage.deals.map(toDealCard),
   };
 }

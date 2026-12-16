@@ -14,6 +14,7 @@ import {
   IconRefresh,
   IconCopy,
   IconExternalLink,
+  IconArrowsSplit,
 } from "@tabler/icons-react";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -43,6 +44,8 @@ interface DealActionsMenuProps {
   variant?: "glass" | "d4";
   /** Item "Abrir negócio" (D4). Sem ele, o item não aparece. */
   onOpen?: () => void;
+  /** Item "Mover de etapa" (D4, card do Kanban). Sem ele, o item não aparece. */
+  onMoveStage?: () => void;
   /** Nome acessível do botão (K15: "Mais ações de Implantação CRM"). */
   ariaLabel?: string;
 }
@@ -56,6 +59,7 @@ export function DealActionsMenu({
   onDeleted,
   variant = "glass",
   onOpen,
+  onMoveStage,
   ariaLabel,
 }: DealActionsMenuProps) {
   const [open, setOpen] = useState(false);
@@ -183,6 +187,12 @@ export function DealActionsMenu({
             <button type="button" role="menuitem" className="d4-menu-item" onClick={() => { setOpen(false); onOpen(); }}>
               <IconExternalLink aria-hidden />
               <span>Abrir negócio</span>
+            </button>
+          ) : null}
+          {onMoveStage ? (
+            <button type="button" role="menuitem" className="d4-menu-item" onClick={() => { setOpen(false); onMoveStage(); }}>
+              <IconArrowsSplit aria-hidden />
+              <span>Mover de etapa</span>
             </button>
           ) : null}
           {currentStatus !== "WON" && (

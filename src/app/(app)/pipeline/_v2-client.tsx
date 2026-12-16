@@ -27,6 +27,7 @@ import {
   IconUpload,
   IconX,
   IconDots,
+  IconHelpCircle,
 } from "@tabler/icons-react";
 import { cn, ownerLabel } from "@/lib/utils";
 import {
@@ -40,11 +41,11 @@ import {
 import { AppLoading } from "@/components/crm/app-loading";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { PipelineHeader } from "@/components/crm/pipeline-header";
-import { PageTourButton } from "@/features/product-tour";
+import { PageTourButton, startPageTour } from "@/features/product-tour";
 import { KanbanColumn } from "@/components/crm/kanban-column";
 import { DealCard } from "@/components/crm/deal-card";
 import { DealCardD4, DealCardD4TagsTrigger } from "@/components/crm/deal-card-d4";
-import { D4OwnerPill, D4StagePill, type D4StageTone } from "@/components/crm/d4";
+import { D4OwnerPill, type D4StageTone } from "@/components/crm/d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { ScrollMap } from "@/components/crm/scroll-map";
 import { ScrollMapVertical } from "@/components/crm/scroll-map-vertical";
@@ -65,6 +66,7 @@ import { TagChip } from "@/components/crm/tag-chip";
 import { UserAvatar } from "@/components/crm/user-avatar";
 
 import {
+  stageValueSum,
   toKanbanColumns,
   type KanbanColumnView,
 } from "@/features/pipeline-v2/adapters";
@@ -191,6 +193,8 @@ export default function KanbanV2ClientPage({
   const router = useRouter();
   const { status: sessionStatus } = useSession();
   const canFetch = sessionStatus !== "unauthenticated";
+  // Nova interface (D4): cabeçalho do protótipo (pipeHead + pipeToolbar).
+  const d4Ui = useUiD4Active();
 
   useEffect(() => {
     writePipelineViewPreference("kanban");
@@ -1098,6 +1102,41 @@ export default function KanbanV2ClientPage({
             );
           }}
           titleAccessory={
+            d4Ui ? (
+              <>
+                <PipelineSwitcher
+                  variant="d4"
+                  selectedId={pipelineId}
+                  onChange={(id) => setPipelineId(id)}
+                />
+                {/* Resumo do funil em pílula (protótipo, pipeSub): número em
+                    destaque; com filtro, tingida e "N de M negócios". */}
+                <p className="d4-psum" data-f={isFiltering ? "" : undefined} aria-live="polite">
+                  {totalChip.counting ? (
+                    <span className="d4-psum-i">Contando…</span>
+                  ) : isFiltering &&
+                    !totalsPending &&
+                    pipelineTotalUnfiltered != null &&
+                    pipelineTotalUnfiltered !== filteredTotal ? (
+                    <span className="d4-psum-i">
+                      <strong>{filteredTotal.toLocaleString("pt-BR")}</strong> de{" "}
+                      {pipelineTotalUnfiltered.toLocaleString("pt-BR")}{" "}
+                      {pipelineTotalUnfiltered === 1 ? "negócio" : "negócios"}
+                    </span>
+                  ) : (
+                    (() => {
+                      const n =
+                        totalsPending && totalChip.value != null ? totalChip.value : filteredTotal;
+                      return (
+                        <span className="d4-psum-i">
+                          <strong>{n.toLocaleString("pt-BR")}</strong> {n === 1 ? "negócio" : "negócios"}
+                        </span>
+                      );
+                    })()
+                  )}
+                </p>
+              </>
+            ) : (
             <div className="flex items-center gap-2">
               <PipelineSwitcher
                 variant="icon"
@@ -1138,6 +1177,7 @@ export default function KanbanV2ClientPage({
                 )}
               </span>
             </div>
+            )
           }
           searchSlot={
             <PipelineSearchFilterBar
@@ -1162,6 +1202,22 @@ export default function KanbanV2ClientPage({
           }
           period={<PipelinePeriodCalendar filters={filters} onPatch={patchFilters} />}
           menuSlot={
+            d4Ui ? (
+              <button
+                ref={kebabBtnRef}
+                type="button"
+                data-pipeline-kebab-trigger=""
+                data-tour="pipeline-actions"
+                onClick={() => setKebabOpen((v) => !v)}
+                aria-label="Mais ações do pipeline"
+                aria-haspopup="menu"
+                aria-expanded={kebabOpen}
+                title="Mais ações do pipeline"
+                className="d4-btn d4-pipe-more"
+              >
+                <IconDots aria-hidden />
+              </button>
+            ) : (
             <div className="flex items-center gap-2">
               <PageTourButton tourId="pipeline" />
               <TooltipGlass label="Ordenar, importar e exportar" side="bottom">
@@ -1182,6 +1238,7 @@ export default function KanbanV2ClientPage({
                 </button>
               </TooltipGlass>
             </div>
+            )
           }
         />
         {/* Portal do menu ancorado no botão do header — irmão, não filho do slot. */}
@@ -1213,6 +1270,14 @@ export default function KanbanV2ClientPage({
             setKebabOpen(false);
           }}
           onClose={() => setKebabOpen(false)}
+          onTour={
+            d4Ui
+              ? () => {
+                  setKebabOpen(false);
+                  window.setTimeout(() => startPageTour("pipeline"), 60);
+                }
+              : undefined
+          }
         />
 
         {!activeDealId && (waitingForPipeline || waitingForBoard) ? (
@@ -1223,7 +1288,7 @@ export default function KanbanV2ClientPage({
           <div
             ref={boardRef}
             data-tour="pipeline-kanban"
-            className="kanban-board-hscroll flex min-h-0 min-w-0 flex-1 gap-3.5 overflow-x-auto overflow-y-hidden"
+            className={cn("kanban-board-hscroll flex min-h-0 min-w-0 flex-1 gap-3.5 overflow-x-auto overflow-y-hidden", d4Ui && "d4-board")}
           >
             {columns.map((col) => {
               // Etapa do board que está na tela (paginado ou filtrado): o
@@ -1910,8 +1975,11 @@ function CardMoveMenu({
   stages,
   onRequestMove,
   d4 = false,
+  openRequest = 0,
 }: {
   d4?: boolean;
+  /** D4: cada incremento abre o menu (item "Mover de etapa" do "⋯"). */
+  openRequest?: number;
   dealId: string;
   currentStageId: string;
   pipelineId: string | null;
@@ -1940,6 +2008,7 @@ function CardMoveMenu({
           isPending={isPending}
           onSelect={onSelectStage}
           d4={d4}
+          openRequest={openRequest}
         />
       )}
     </StagePicker>
@@ -1963,7 +2032,10 @@ function CardMoveDropdown({
   isPending,
   onSelect,
   d4 = false,
+  openRequest = 0,
 }: {
+  /** D4: cada incremento abre o menu, ancorado no canto do card. */
+  openRequest?: number;
   stages: BoardStageDto[];
   currentStageId: string;
   currentPipelineId: string | null;
@@ -2008,13 +2080,26 @@ function CardMoveDropdown({
       e.preventDefault();
       e.stopPropagation();
       setOpen(false);
-      btnRef.current?.focus();
+      // O menu abre pelo "⋯" do card: o foco volta para ele.
+      btnRef.current
+        ?.closest(".d4-deal")
+        ?.querySelector<HTMLElement>(".d4-deal-more button")
+        ?.focus();
     }
     document.addEventListener("keydown", onKeyDown, true);
     return () => document.removeEventListener("keydown", onKeyDown, true);
   }, [d4, open]);
 
-  function handleOpen() {
+  // D4: o item "Mover de etapa" do "⋯" pede a abertura.
+  const lastRequest = useRef(openRequest);
+  useEffect(() => {
+    if (openRequest === lastRequest.current) return;
+    lastRequest.current = openRequest;
+    handleOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openRequest]);
+
+  function handleOpen(force = false) {
     if (!btnRef.current) return;
     const rect = btnRef.current.getBoundingClientRect();
     // Alinhado à direita do botão. Abre para cima (padrão: botão fica no
@@ -2030,7 +2115,7 @@ function CardMoveDropdown({
         ? { right, bottom: window.innerHeight - rect.top + 6 }
         : { right, top: rect.bottom + 6 },
     );
-    setOpen((v) => !v);
+    setOpen((v) => (force ? true : !v));
   }
 
   const menu = open && coords && typeof document !== "undefined"
@@ -2067,21 +2152,18 @@ function CardMoveDropdown({
     : null;
 
   if (d4) {
-    // Nova interface (K06): a própria pílula da etapa abre "Mover de etapa".
-    const current = stages.find((st) => st.id === currentStageId);
+    // Nova interface (protótipo): sem pílula no card; o item "Mover de etapa"
+    // do "⋯" abre o menu, ancorado neste ponto (canto de cima do card).
     return (
       <>
         <button
           ref={btnRef}
           type="button"
+          tabIndex={-1}
+          aria-hidden="true"
           disabled={isPending}
-          aria-haspopup="listbox"
-          aria-expanded={open}
-          onClick={handleOpen}
-          className="d4-deal-move-btn"
-        >
-          <D4StagePill trigger name={current?.name ?? "Etapa"} tone={d4StageTone(stages, currentStageId)} />
-        </button>
+          className="d4-deal-move-anchor"
+        />
         {menu}
       </>
     );
@@ -2095,7 +2177,7 @@ function CardMoveDropdown({
           type="button"
           disabled={isPending}
           aria-label="Mover de fase"
-          onClick={handleOpen}
+          onClick={() => handleOpen()}
           // Espelha o botão de transferência de conversa (inbox): pílula
           // ciano sólida, para a ação não passar despercebida no rodapé.
           className="touch-target-40 flex size-7 items-center justify-center rounded-full bg-cyan-500 text-white shadow-[0_2px_8px_rgba(6,182,212,0.35)] transition-all hover:bg-cyan-600 disabled:cursor-wait disabled:opacity-50"
@@ -2195,6 +2277,11 @@ function DroppableColumnBody({
     const i = stages.findIndex((st) => st.id === column.stageId);
     return i >= 0 ? i + 1 : undefined;
   }, [stages, column.stageId]);
+  // Participação da etapa no valor do funil (protótipo: "22% do valor do funil").
+  const d4Share = useMemo(() => {
+    const all = stages.reduce((acc, st) => acc + stageValueSum(st), 0);
+    return all > 0 ? Math.round((column.totalValue / all) * 100) : 0;
+  }, [stages, column.totalValue]);
 
   const onDealClickRef = useRef(onDealClick);
   const onAddDealRef = useRef(onAddDeal);
@@ -2341,6 +2428,7 @@ function DroppableColumnBody({
       renderDeal={renderDeal}
       d4Tone={d4Tone}
       d4Position={d4Position}
+      d4Share={d4Share}
     />
   );
 }
@@ -2441,6 +2529,9 @@ const BoardDealCard = memo(function BoardDealCard({
   const handleToggleSelect = useCallback(() => onToggleSelect(dealId), [onToggleSelect, dealId]);
   const allTags = raw?.tags ?? EMPTY_TAGS;
   const d4 = useUiD4Active();
+  // D4: "Mover de etapa" do "⋯" abre o menu de etapas do card.
+  const [moveRequest, setMoveRequest] = useState(0);
+  const requestMoveMenu = useCallback(() => setMoveRequest((n) => n + 1), []);
   if (d4) {
     const ownerName = ownerLabel(raw?.owner?.name, raw?.owner?.type);
     return (
@@ -2490,6 +2581,7 @@ const BoardDealCard = memo(function BoardDealCard({
             stages={stages}
             onRequestMove={onRequestMove}
             d4
+            openRequest={moveRequest}
           />
         }
         moreSlot={
@@ -2500,6 +2592,7 @@ const BoardDealCard = memo(function BoardDealCard({
             pipelineId={pipelineId}
             statusFilter={statusFilter}
             onOpen={handleClick}
+            onMoveStage={requestMoveMenu}
             ariaLabel={`Mais ações de ${raw?.title?.trim() || deal.name}`}
             trigger={
               <span className="d4-btn" data-variant="icon" title="Mais ações">
@@ -2652,6 +2745,8 @@ interface PipelineKebabMenuProps {
   selectionMode: boolean;
   onToggleSelectionMode: () => void;
   onClose: () => void;
+  /** Nova interface (D4): o tour sai do "?" do cabeçalho e entra aqui. */
+  onTour?: () => void;
 }
 
 function PipelineKebabMenu({
@@ -2665,6 +2760,7 @@ function PipelineKebabMenu({
   selectionMode,
   onToggleSelectionMode,
   onClose,
+  onTour,
 }: PipelineKebabMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
   const [rect, setRect] = useState<DOMRect | null>(null);
@@ -2819,6 +2915,19 @@ function PipelineKebabMenu({
         <IconSettings size={13} className="shrink-0" />
         Configurar pipeline
       </button>
+      {onTour ? (
+        <>
+          <div className="mx-3 my-1.5 h-px bg-[var(--glass-border-subtle)]" />
+          <button
+            type="button"
+            onClick={onTour}
+            className="flex w-full items-center gap-2.5 px-3 py-2 pb-3 text-left font-display text-[12.5px] font-semibold text-[var(--text-secondary)] transition-colors hover:bg-[var(--color-primary-soft)] hover:text-[var(--brand-primary)]"
+          >
+            <IconHelpCircle size={13} className="shrink-0" />
+            Fazer tour desta página
+          </button>
+        </>
+      ) : null}
     </div>,
     document.body,
   );
