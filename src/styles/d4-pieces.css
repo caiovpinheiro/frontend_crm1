@@ -180,3 +180,28 @@
 .ui-d4 .d4-col-empty { margin: 0; padding: 20px 16px; border-radius: var(--radius-card); background: color-mix(in oklab, var(--d-card-bg) 55%, transparent); text-align: center; }
 .ui-d4 .d4-col-sentinel { height: 1px; flex: none; }
 .ui-d4 .d4-col-more { width: 100%; flex: none; border: 1px dashed color-mix(in oklab, var(--primary) 35%, transparent); background: color-mix(in oklab, var(--primary) 6%, transparent); box-shadow: none; color: var(--primary-text, var(--primary)); }
+
+/* ═══ Barra do topo do Pipeline (d4-b.js pipeHead + pipeToolbar) ═══ */
+.ui-d4 .d4-pipe-head { display: grid; gap: 12px; min-width: 0; }
+.ui-d4 .d4-pipe-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+.ui-d4 .d4-pipe-title { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-width: 0; }
+.ui-d4 .d4-page-title { margin: 0; font: var(--d-type-page); letter-spacing: var(--d-tracking-display); color: var(--foreground); }
+.ui-d4 .d4-pipe-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.ui-d4 .d4-pipe-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-pipe-search { flex: 1 1 360px; min-width: 0; max-width: 520px; }
+.ui-d4 .d4-pipe-spacer { flex: 1 1 0; }
+.ui-d4 .d4-btn-primary { height: var(--control-h-md); padding: 0 18px; background: var(--primary); color: var(--primary-foreground); box-shadow: none; font-weight: 600; }
+.ui-d4 .d4-btn-primary:hover { background: color-mix(in oklab, var(--primary) 88%, black); }
+.ui-d4 .d4-seg { display: inline-flex; align-items: center; gap: 2px; height: var(--control-h-md); padding: 3px; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); }
+.ui-d4 .d4-seg-item { display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted-foreground); font: 500 0.8125rem/1.125rem var(--font-sans); white-space: nowrap; cursor: pointer; }
+.ui-d4 .d4-seg-item > svg { width: 16px; height: 16px; flex: none; }
+.ui-d4 .d4-seg-item:hover { color: var(--foreground); }
+.ui-d4 .d4-seg-item[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+.ui-d4 .d4-seg-item:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+@media (max-width: 760px) {
+  .ui-d4 .d4-btn-primary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-btn-primary { width: var(--control-h-md); padding: 0; }
+  .ui-d4 .d4-seg-item > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-seg-item { width: 44px; padding: 0; justify-content: center; }
+  .ui-d4 .d4-pipe-search { flex-basis: 100%; max-width: none; }
+}

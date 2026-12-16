@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { Kanban, List, MessagesSquare } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { HeaderPillToggle, SectionHeader } from "@/components/crm/section-header"
 import { SearchInput } from "@/components/crm/search-input"
 import type { PageHeaderBack } from "@/components/crm/page-header"
@@ -11,6 +12,7 @@ import {
   IconCircleCheck,
   IconCircleX,
   IconGridDots,
+  IconPlus,
 } from "@tabler/icons-react"
 
 type TabId = "abertos" | "ganhos" | "perdidos" | "todos"
@@ -112,6 +114,9 @@ export function PipelineHeader({
 }: PipelineHeaderProps) {
   const [tab, setTab] = useState<TabId>(activeTab)
   const [view, setView] = useState<ViewType>(activeView)
+  // Nova interface (D4): só nas visões do funil (Kanban, Flow, Lista).
+  // Configurações → Pipeline (`hideActions` + `back`) segue com o layout atual.
+  const d4 = useUiD4Active() && !hideActions && !back
 
   const handleTabChange = (newTab: TabId) => {
     setTab(newTab)
@@ -130,9 +135,8 @@ export function PipelineHeader({
     { id: "todos", label: "Todos", icon: <IconGridDots size={14} />, count: tabCounts?.todos },
   ]
 
-  // `onNewDeal` continua na API por compat; hoje a ação "Novo" vive dentro
-  // do hambúrguer (menuSlot), então o botão dedicado foi removido.
-  void onNewDeal
+  // Interface atual: a ação "Novo" vive dentro do hambúrguer (menuSlot).
+  // Na D4 (protótipo, pipeHead) ela também fica à vista como botão primário.
   const actionButtons = !hideActions ? (
     <div data-tour="pipeline-views">
       <HeaderPillToggle
@@ -200,6 +204,61 @@ export function PipelineHeader({
         placeholder={searchPlaceholder}
       />
     ) : undefined)
+
+  if (d4) {
+    // Protótipo (d4-b.js pipeHead + pipeToolbar): linha 1 com título, funil e
+    // contagem à esquerda e "Novo negócio" + menu à direita; linha 2 com busca,
+    // filtros e período, e a visão (Kanban · Flow · Lista) no fim.
+    return (
+      <header className="d4-pipe-head">
+        <div className="d4-pipe-top">
+          <div className="d4-pipe-title">
+            <h1 className="d4-page-title">Pipeline</h1>
+            {titleAccessory}
+          </div>
+          <div className="d4-pipe-actions">
+            {onNewDeal ? (
+              <button type="button" className="d4-btn d4-btn-primary" onClick={onNewDeal}>
+                <IconPlus aria-hidden />
+                <span>Novo negócio</span>
+              </button>
+            ) : null}
+            {menuSlot}
+          </div>
+        </div>
+        <div className="d4-pipe-bar">
+          {center ? <div className="d4-pipe-search">{center}</div> : null}
+          {period}
+          <span className="d4-pipe-spacer" />
+          <div className="d4-seg" role="group" aria-label="Visão do funil" data-tour="pipeline-views">
+            {VIEW_OPTIONS.map(({ key, label, icon: Icon }) => (
+              <button
+                key={key}
+                type="button"
+                className="d4-seg-item"
+                aria-pressed={view === key}
+                onClick={() => handleViewChange(key)}
+              >
+                <Icon aria-hidden="true" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        {hasSecondary && (
+          <div className="toolbar-hscroll flex flex-nowrap items-center gap-2 px-1">
+            {pipelineNameSlot ? (
+              <div className="flex shrink-0 items-center gap-1.5">
+                {pipelineNameSlot}
+                {settingsSlot}
+              </div>
+            ) : null}
+            {secondaryTabs}
+          </div>
+        )}
+      </header>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-2">

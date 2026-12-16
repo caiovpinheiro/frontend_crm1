@@ -1081,6 +1081,12 @@ export default function KanbanV2ClientPage({
         <PipelineHeader
           tabsOverride={<></>}
           activeView="kanban"
+          // Só a nova interface mostra o botão; na atual, "Novo" segue no menu.
+          onNewDeal={
+            columns.length > 0
+              ? () => setAddStage({ id: columns[0].stageId, name: columns[0].title })
+              : undefined
+          }
           onViewChange={(view) => {
             writePipelineViewPreference(view);
             if (view === "kanban") return;

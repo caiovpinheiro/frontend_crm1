@@ -25,6 +25,14 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
     await expect(page.getByRole("heading", { name: etapa, exact: true })).toBeVisible();
   }
   if (ui === "d4") {
+    // Barra do topo da nova interface: título, "Novo negócio" e a visão do funil.
+    const head = page.locator("header.d4-pipe-head");
+    await expect(head).toBeVisible();
+    await expect(head.getByRole("heading", { level: 1, name: "Pipeline" })).toBeVisible();
+    await expect(head.getByRole("button", { name: "Novo negócio" })).toBeVisible();
+    const views = head.getByRole("group", { name: "Visão do funil" });
+    await expect(views.getByRole("button", { name: "Kanban" })).toHaveAttribute("aria-pressed", "true");
+    await expect(views.getByRole("button", { name: "Lista" })).toHaveAttribute("aria-pressed", "false");
     // Colunas da nova interface: cabeçalho por etapa com contagem e "+".
     const cols = page.locator("section.d4-col");
     await expect(cols.first()).toBeVisible();
@@ -49,6 +57,7 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
     await expect(page.locator("a[href*='/pipeline?deal=']").first()).toBeVisible();
     await expect(page.locator(".d4-deal")).toHaveCount(0);
     await expect(page.locator(".d4-col")).toHaveCount(0);
+    await expect(page.locator(".d4-pipe-head")).toHaveCount(0);
   }
   // Popover do card (responsável/tags): Esc fecha e devolve o foco ao gatilho.
   const popTrigger = page.locator('a[href*="/pipeline?deal="] button[aria-haspopup="listbox"]').first();
