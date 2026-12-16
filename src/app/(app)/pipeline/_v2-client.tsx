@@ -1494,21 +1494,13 @@ export default function KanbanV2ClientPage({
         deleteSlot={undefined}
         moreActionsSlot={
           activeDealId ? (
-            <DealActionsMenu
+            <PanelMoreActions
               dealId={activeDealId}
               currentStatus={dealDetail?.status ?? "OPEN"}
               pipelineId={pipelineId}
               statusFilter={status}
+              dealTitle={dealDetail?.title ?? null}
               onDeleted={() => setActiveDeal(null)}
-              trigger={
-                <TooltipGlass label="Mais opções" side="left">
-                  <span
-                    className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/80 transition-all hover:bg-white/20 hover:text-white hover:border-white/35"
-                  >
-                    <IconDotsVertical size={14} />
-                  </span>
-                </TooltipGlass>
-              }
             />
           ) : undefined
         }
@@ -2349,6 +2341,64 @@ function DroppableColumnBody({
       renderDeal={renderDeal}
       d4Tone={d4Tone}
       d4Position={d4Position}
+    />
+  );
+}
+
+/**
+ * "⋯" do painel do negócio: na nova interface (D4) usa o menu "Mais ações"
+ * do protótipo (mesmos itens e ordem do card, K15); na atual, o de sempre.
+ */
+function PanelMoreActions({
+  dealId,
+  currentStatus,
+  pipelineId,
+  statusFilter,
+  dealTitle,
+  onDeleted,
+}: {
+  dealId: string;
+  currentStatus: string;
+  pipelineId: string | null;
+  statusFilter: StatusFilter;
+  dealTitle: string | null;
+  onDeleted: () => void;
+}) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    return (
+      <DealActionsMenu
+        variant="d4"
+        dealId={dealId}
+        currentStatus={currentStatus}
+        pipelineId={pipelineId}
+        statusFilter={statusFilter}
+        onDeleted={onDeleted}
+        ariaLabel={dealTitle ? `Mais ações de ${dealTitle}` : "Mais ações"}
+        trigger={
+          <span className="d4-btn" data-variant="icon" title="Mais ações">
+            <IconDots aria-hidden />
+          </span>
+        }
+      />
+    );
+  }
+  return (
+    <DealActionsMenu
+      dealId={dealId}
+      currentStatus={currentStatus}
+      pipelineId={pipelineId}
+      statusFilter={statusFilter}
+      onDeleted={onDeleted}
+      trigger={
+        <TooltipGlass label="Mais opções" side="left">
+          <span
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/80 transition-all hover:bg-white/20 hover:text-white hover:border-white/35"
+          >
+            <IconDotsVertical size={14} />
+          </span>
+        </TooltipGlass>
+      }
     />
   );
 }

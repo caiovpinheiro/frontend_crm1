@@ -10,6 +10,13 @@ import {
   type DropResult,
 } from "@hello-pangea/dnd"
 import { cn } from "@/lib/utils"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
+import {
+  D4DealBadges,
+  formatBrlD4,
+  formatDealHeaderCaptionD4,
+  type D4StageTone,
+} from "@/components/crm/d4"
 import { Row } from "@/components/crm/aside-row"
 import { CopyValueButton } from "@/components/crm/copy-value-button"
 import { TooltipGlass } from "@/components/crm/tooltip-glass"
@@ -391,6 +398,8 @@ export function DealDetailPanel({
       return false
     }
   })
+  // Nova interface (D4): cabeçalho do negócio do protótipo (heroBody).
+  const d4 = useUiD4Active()
   const toggleHeroCollapsed = useCallback(() => {
     setHeroCollapsed((v) => {
       try {
@@ -588,7 +597,8 @@ export function DealDetailPanel({
   useEffect(() => {
     if (!isOpen) return
     function onKey(e: KeyboardEvent) {
-      if (e.key !== "Escape") return
+      // Esc já tratado por um menu/popover aberto por cima: fecha só ele.
+      if (e.key !== "Escape" || e.defaultPrevented) return
       const t = e.target as HTMLElement | null
       const tag = t?.tagName
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || t?.isContentEditable) return
@@ -905,6 +915,23 @@ export function DealDetailPanel({
                     })}
                 </div>
               )}
+              {d4 ? (
+                <DealHeroD4
+                  deal={deal}
+                  onClose={onClose}
+                  headerActionsSlot={headerActionsSlot}
+                  moreActionsSlot={moreActionsSlot}
+                  stageDropdownSlot={stageDropdownSlot}
+                  ownerSlot={ownerSlot}
+                  tagsSlot={tagsSlot}
+                  connection={connection}
+                  sortedFunnel={sortedFunnel}
+                  currentSegIdx={currentSegIdx}
+                  collapsed={heroCollapsed}
+                  onToggleCollapsed={toggleHeroCollapsed}
+                />
+              ) : (
+              <>
               {/* ── Hero header (ref. Stitch): card escuro #2e3b6e, edge-to-edge
                   no topo do container via margens negativas, cantos inferiores
                   grandes (rounded-b-3xl) e sombra. ── */}
@@ -1090,6 +1117,8 @@ export function DealDetailPanel({
                   </div>
                 </div>
               ) : null}
+              </>
+              )}
             </div>
 
             {/* Conteúdo rolável: lista densa de campos */}
@@ -2057,4 +2086,173 @@ function formatMoney(v: number | string | null | undefined): string | undefined 
   const n = typeof v === "string" ? Number(v) : v
   if (Number.isNaN(n)) return undefined
   return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
+}
+
+/**
+ * Cabeçalho do negócio na nova interface (D4) — protótipo `heroBody`
+ * (d4-b.js) e `.b-dhero` (d4-b.css): cartão azul-escuro, "Voltar" e ações em
+ * cima, título e legenda K05 ("#N · funil · Etapa X de Y"), selos K12, etapa
+ * em destaque (abre o mover, K06) e responsável em pílula branca (K07), valor,
+ * progresso no funil e Origem/Canal/Tags. Mesmos slots do cabeçalho atual.
+ */
+function DealHeroD4({
+  deal,
+  onClose,
+  headerActionsSlot,
+  moreActionsSlot,
+  stageDropdownSlot,
+  ownerSlot,
+  tagsSlot,
+  connection,
+  sortedFunnel,
+  currentSegIdx,
+  collapsed,
+  onToggleCollapsed,
+}: {
+  deal: DealDetail
+  onClose: () => void
+  headerActionsSlot?: React.ReactNode
+  moreActionsSlot?: React.ReactNode
+  stageDropdownSlot?: React.ReactNode
+  ownerSlot?: React.ReactNode
+  tagsSlot?: React.ReactNode
+  connection?: ConnectionRef | null
+  sortedFunnel?: { id: string; name: string; color: string; position: number }[] | null
+  currentSegIdx: number
+  collapsed: boolean
+  onToggleCollapsed: () => void
+}) {
+  const status = (deal.status ?? "OPEN").toUpperCase()
+  const total = sortedFunnel?.length ?? 0
+  const tone: D4StageTone =
+    status === "WON" ? "won" : status === "LOST" ? "lost" : Math.max(0, currentSegIdx) + 1
+  const toneAttr = tone === "won" || tone === "lost" ? tone : String(((tone - 1) % 4) + 1)
+  const number = deal.number ?? deal.id.slice(-6).toUpperCase()
+  const caption =
+    total > 0 && currentSegIdx >= 0
+      ? formatDealHeaderCaptionD4(number, deal.pipelineName ?? "Funil de vendas", currentSegIdx + 1, total)
+      : `#${number} · ${deal.pipelineName ?? "Funil de vendas"}`
+  const valueNum = deal.value == null || deal.value === "" ? 0 : Number(deal.value)
+  const lostReason = status === "LOST" ? deal.lostReason?.trim() || null : null
+
+  return (
+    <>
+      <header className="d4-hero" data-si={toneAttr}>
+        <div className="d4-hero-bar">
+          <button type="button" onClick={onClose} className="d4-btn d4-hero-back">
+            <IconArrowLeft aria-hidden />
+            <span>Voltar</span>
+          </button>
+          <span className="d4-pipe-spacer" />
+          {headerActionsSlot ? <div className="d4-hero-acts">{headerActionsSlot}</div> : null}
+          {moreActionsSlot ? <div className="d4-hero-acts">{moreActionsSlot}</div> : null}
+        </div>
+
+        <div className="d4-hero-id">
+          <h2 className="d4-hero-title">{deal.name}</h2>
+          <p className="d4-hero-cap">{caption}</p>
+        </div>
+
+        {!collapsed && (
+          <>
+            <D4DealBadges
+              status={{
+                won: status === "WON",
+                lostReason: status === "LOST" ? (deal.lostReason ?? null) : undefined,
+              }}
+            />
+            <div className="d4-hero-line">
+              <div className="d4-hero-stage">
+                {stageDropdownSlot ?? (
+                  <span className="d4-hero-stage-static">
+                    <span className="d4-sdot" aria-hidden="true" />
+                    <span>{deal.stage ?? "Em processo"}</span>
+                  </span>
+                )}
+              </div>
+              {ownerSlot ? <div className="d4-hero-own">{ownerSlot}</div> : null}
+            </div>
+            <p className="d4-hero-val">
+              <strong>{valueNum > 0 ? formatBrlD4(valueNum) : "Sem valor definido"}</strong>
+            </p>
+            {sortedFunnel && total > 0 ? (
+              <ol className="d4-hero-progress" aria-label={`Progresso no funil ${deal.pipelineName ?? ""}`.trim()}>
+                {sortedFunnel.map((seg, i) => {
+                  const state =
+                    status === "LOST"
+                      ? i === currentSegIdx ? "current" : "todo"
+                      : i < currentSegIdx ? "done" : i === currentSegIdx ? "current" : "todo"
+                  return (
+                    <li key={seg.id} data-state={state} aria-current={state === "current" ? "step" : undefined} title={seg.name}>
+                      <span className="d4-sr">
+                        {seg.name}
+                        {state === "done" ? " (concluída)" : ""}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ol>
+            ) : null}
+            <dl className="d4-hero-kv">
+              <div>
+                <dt>Origem</dt>
+                <dd>
+                  {deal.contactId ? (
+                    <InlineNativeEditor
+                      value={deal.contactSource ?? undefined}
+                      entityType="contact"
+                      entityId={deal.contactId}
+                      fieldKey="source"
+                      placeholder="Adicionar origem"
+                      suggestionsFrom="contact-sources"
+                      invalidateKeys={[
+                        ["contact-sidebar", deal.contactId],
+                        ["deal-detail-v2", deal.id],
+                      ]}
+                      textClassName="d4-hero-kv-text"
+                      emptyClassName="d4-hero-kv-empty"
+                    />
+                  ) : (
+                    <span className="d4-hero-kv-empty">Vincule um contato</span>
+                  )}
+                </dd>
+              </div>
+              {connection ? (
+                <div>
+                  <dt>Canal</dt>
+                  <dd title={`Conversando por ${formatConnectionLabel(connection)}`}>
+                    <IconAffiliate aria-hidden size={12} /> {formatConnectionShort(connection)}
+                  </dd>
+                </div>
+              ) : null}
+              <div data-wide="">
+                <dt>Tags</dt>
+                <dd className="d4-hero-tags">{tagsSlot ?? <span className="d4-hero-kv-empty">Nenhuma tag</span>}</dd>
+              </div>
+            </dl>
+          </>
+        )}
+
+        <button
+          type="button"
+          onClick={onToggleCollapsed}
+          aria-label={collapsed ? "Expandir cabeçalho" : "Recolher cabeçalho"}
+          aria-expanded={!collapsed}
+          className="d4-hero-collapse"
+        >
+          {collapsed ? <IconChevronDown aria-hidden /> : <IconChevronUp aria-hidden />}
+        </button>
+      </header>
+
+      {lostReason ? (
+        <div className="d4-callout" data-d4-tone="danger" role="note">
+          <IconCircleX aria-hidden />
+          <div>
+            <p className="d4-callout-title">Motivo da perda</p>
+            <p className="d4-callout-text">{lostReason}</p>
+          </div>
+        </div>
+      ) : null}
+    </>
+  )
 }

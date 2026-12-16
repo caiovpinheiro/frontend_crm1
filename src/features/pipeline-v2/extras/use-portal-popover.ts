@@ -118,6 +118,8 @@ export function usePortalPopover(): PortalPopoverState {
       if (e.key !== "Escape" || e.defaultPrevented) return;
       const el = e.target instanceof Element ? e.target : null;
       if (el?.closest("[data-radix-popper-content-wrapper], [role='menu']")) return;
+      // Marca como tratado para o painel do negócio não fechar junto.
+      e.preventDefault();
       setOpen(false);
       triggerRef.current?.focus();
     }

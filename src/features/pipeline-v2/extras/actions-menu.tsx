@@ -107,6 +107,9 @@ export function DealActionsMenu({
     // Esc fecha e devolve o foco ao botão (teclado, definição de pronto D4).
     function onKeyDown(e: KeyboardEvent) {
       if (e.key !== "Escape" || e.defaultPrevented) return;
+      // Marca como tratado: o painel do negócio (que também fecha com Esc)
+      // ignora este Esc — cada Esc fecha só a camada de cima.
+      e.preventDefault();
       setOpen(false);
       triggerRef.current?.focus();
     }

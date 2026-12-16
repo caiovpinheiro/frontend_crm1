@@ -215,3 +215,57 @@
 .ui-d4 .d4-menu-item:disabled { opacity: 0.55; cursor: default; }
 .ui-d4 .d4-menu-item[data-tone="danger"], .ui-d4 .d4-menu-item[data-tone="danger"] > svg { color: var(--status-danger-fg); }
 .ui-d4 .d4-menu-sep { height: 1px; margin: 6px 4px; background: var(--d-divider, var(--border)); }
+
+/* ═══ Cabeçalho do negócio (d4-b.css .b-dhero) ═══ */
+.ui-d4 .d4-hero { --d4-hero: oklch(0.368 0.089 271); --d4-hero-fg: oklch(0.98 0.004 262); --d4-hero-muted: oklch(0.82 0.03 266); --d4-hero-line: color-mix(in oklab, var(--d4-hero-fg) 14%, transparent); --d4-stage: var(--d-stage-1);
+  position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0; margin-bottom: 14px; padding: 14px 16px 18px; border-radius: 20px; background: var(--d4-hero); color: var(--d4-hero-fg); box-shadow: 0 10px 24px -10px color-mix(in oklab, var(--d4-hero) 55%, transparent); }
+.ui-d4 .d4-hero[data-si="2"] { --d4-stage: var(--d-stage-2); }
+.ui-d4 .d4-hero[data-si="3"] { --d4-stage: var(--d-stage-3); }
+.ui-d4 .d4-hero[data-si="4"] { --d4-stage: var(--d-stage-4); }
+.ui-d4 .d4-hero[data-si="won"] { --d4-stage: var(--status-success); }
+.ui-d4 .d4-hero[data-si="lost"] { --d4-stage: var(--status-neutral); }
+.ui-d4 .d4-hero :focus-visible { outline-color: var(--d4-hero-fg); }
+.ui-d4 .d4-hero-bar { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ui-d4 .d4-hero-back { height: 32px; padding: 0 12px; border: 1px solid color-mix(in oklab, var(--d4-hero-fg) 24%, transparent); background: color-mix(in oklab, var(--d4-hero-fg) 10%, transparent); box-shadow: none; color: var(--d4-hero-fg); }
+.ui-d4 .d4-hero-back:hover { background: var(--d4-hero-line); }
+.ui-d4 .d4-hero-acts { display: flex; align-items: center; gap: 2px; color: var(--d4-hero-fg); }
+.ui-d4 .d4-hero-acts button { color: var(--d4-hero-fg); }
+.ui-d4 .d4-hero-acts .d4-btn { background: transparent; box-shadow: none; color: var(--d4-hero-fg); }
+.ui-d4 .d4-hero-acts .d4-btn:hover, .ui-d4 .d4-hero-acts [aria-expanded="true"] .d4-btn { background: var(--d4-hero-line); }
+.ui-d4 .d4-hero-id { display: grid; gap: 2px; min-width: 0; }
+.ui-d4 .d4-hero-title { margin: 0; font: 600 1.125rem/1.5rem var(--font-sans); color: var(--d4-hero-fg); overflow-wrap: anywhere; }
+.ui-d4 .d4-hero-cap { margin: 0; font: var(--d-type-meta); color: var(--d4-hero-muted); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-hero-line { display: flex; flex-wrap: wrap; align-items: center; row-gap: 6px; gap: 8px; min-width: 0; }
+.ui-d4 .d4-hero-stage { flex: none; min-width: 0; max-width: 100%; }
+.ui-d4 .d4-hero-stage button, .ui-d4 .d4-hero-stage-static { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; max-width: 100%; margin-left: -8px; padding: 2px 8px; border: 0; border-radius: var(--radius-pill); background: transparent; box-shadow: none; color: var(--d4-hero-fg); font: 700 1.0625rem/1.375rem var(--font-sans); letter-spacing: var(--d-tracking-display); text-transform: none; }
+.ui-d4 .d4-hero-stage button:hover, .ui-d4 .d4-hero-stage button[aria-expanded="true"] { background: var(--d4-hero-line); color: var(--d4-hero-fg); }
+.ui-d4 .d4-hero-stage svg { width: 16px; height: 16px; flex: none; }
+.ui-d4 .d4-hero-stage .d4-sdot { width: 10px; height: 10px; background: var(--d4-stage); }
+.ui-d4 .d4-hero-own { flex: none; margin-left: auto; }
+.ui-d4 .d4-hero-own button, .ui-d4 .d4-hero-own button > span { border-color: transparent; border-radius: var(--radius-pill); background: var(--d4-hero-fg); color: var(--d4-hero); box-shadow: var(--elev-1); }
+.ui-d4 .d4-hero-own button:hover { background: color-mix(in oklab, var(--d4-hero) 8%, var(--d4-hero-fg)); }
+.ui-d4 .d4-hero-val { margin: 0; font: var(--d-type-body); }
+.ui-d4 .d4-hero-val strong { color: var(--d4-hero-fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-hero-progress { display: flex; gap: 4px; margin: 0; padding: 6px 0; list-style: none; }
+.ui-d4 .d4-hero-progress > li { position: relative; flex: 1; min-width: 0; height: 4px; border-radius: 2px; background: color-mix(in oklab, var(--d4-hero-fg) 22%, transparent); }
+.ui-d4 .d4-hero-progress > li[data-state="done"], .ui-d4 .d4-hero-progress > li[data-state="current"] { background: var(--d4-stage); }
+.ui-d4 .d4-hero-progress > li[data-state="current"] { box-shadow: 0 0 0 2px color-mix(in oklab, var(--d4-stage) 35%, transparent); }
+.ui-d4 .d4-hero-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding-top: 12px; border-top: 1px solid var(--d4-hero-line); }
+.ui-d4 .d4-hero-kv > div { min-width: 0; }
+.ui-d4 .d4-hero-kv > [data-wide] { grid-column: 1 / -1; }
+.ui-d4 .d4-hero-kv dt { font: var(--d-type-meta); color: var(--d4-hero-muted); }
+.ui-d4 .d4-hero-kv dd { display: flex; align-items: center; gap: 4px; min-width: 0; margin: 2px 0 0; font: 500 0.875rem/1.25rem var(--font-sans); color: var(--d4-hero-fg); overflow-wrap: anywhere; }
+.ui-d4 .d4-hero-kv-text { color: var(--d4-hero-fg); font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-hero-kv-empty { color: var(--d4-hero-muted); font-style: italic; }
+.ui-d4 .d4-hero-kv input { border-radius: 6px; background: var(--card); color: var(--foreground); }
+.ui-d4 .d4-hero-tags { flex-wrap: nowrap; overflow: hidden; }
+.ui-d4 .d4-hero-collapse { position: absolute; bottom: -12px; left: 50%; display: grid; place-items: center; width: 24px; height: 24px; transform: translateX(-50%); border: 0; border-radius: 50%; background: var(--card); color: var(--d4-hero); box-shadow: var(--elev-2, var(--d-card-shadow)); cursor: pointer; }
+.ui-d4 .d4-hero-collapse > svg { width: 14px; height: 14px; }
+.ui-d4 .d4-hero .d4-badge { background: color-mix(in oklab, var(--d4-hero-fg) 14%, transparent); color: var(--d4-hero-fg); }
+
+/* ═══ Aviso (d4.html .callout) ═══ */
+.ui-d4 .d4-callout { display: flex; align-items: flex-start; gap: 12px; min-width: 0; margin-bottom: 12px; padding: 14px 16px; border-radius: var(--radius-card); background: var(--d4-t-soft, var(--status-info-soft)); color: var(--foreground); }
+.ui-d4 .d4-callout > svg { width: 18px; height: 18px; flex: none; margin-top: 1px; color: var(--d4-t-fg, var(--status-info-fg)); }
+.ui-d4 .d4-callout > div { min-width: 0; }
+.ui-d4 .d4-callout-title { margin: 0; font: 600 0.875rem/1.25rem var(--font-sans); color: color-mix(in oklab, var(--d4-t-fg, var(--status-info-fg)) 85%, var(--foreground)); }
+.ui-d4 .d4-callout-text { margin: 0; color: var(--foreground); overflow-wrap: anywhere; }

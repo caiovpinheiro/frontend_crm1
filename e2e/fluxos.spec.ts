@@ -91,6 +91,26 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
   await page.getByText("Ana Beatriz Ferreira").first().click();
   await expect(page).toHaveURL(/[?&]deal=/);
   await expect(page.getByText("#2001").first()).toBeVisible();
+  // Painel do negócio: cabeçalho da nova interface (K05, K06, K07, K15).
+  if (ui === "d4") {
+    const hero = page.locator("header.d4-hero");
+    await expect(hero).toBeVisible();
+    // K05: "#N · funil · Etapa X de Y" (o mock do detalhe numera à parte do board).
+    await expect(hero.locator(".d4-hero-cap")).toHaveText(/^#\d+ · .+ · Etapa \d+ de \d+$/);
+    await expect(hero.getByRole("button", { name: "Voltar" })).toBeVisible();
+    await expect(hero.getByRole("list", { name: /^Progresso no funil/ })).toBeVisible();
+    const heroMore = hero.getByRole("button", { name: /^Mais ações/ });
+    await heroMore.click();
+    await expect(page.locator(".d4-menu")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".d4-menu")).toHaveCount(0);
+    await expect(heroMore).toBeFocused();
+    await hero.getByRole("button", { name: "Recolher cabeçalho" }).click();
+    await expect(hero.getByRole("list", { name: /^Progresso no funil/ })).toHaveCount(0);
+    await hero.getByRole("button", { name: "Expandir cabeçalho" }).click();
+  } else {
+    await expect(page.locator(".d4-hero")).toHaveCount(0);
+  }
   await page.goto("/pipeline");
   await page.getByRole("button", { name: "Lista", exact: true }).click();
   // A Lista vem de /api/deals (mock à parte do board): conferir uma linha
