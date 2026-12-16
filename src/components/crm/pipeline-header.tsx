@@ -62,6 +62,8 @@ interface PipelineHeaderProps {
    * Criação e fechamento vivem aqui, não no modal Filtros do funil.
    */
   period?: React.ReactNode
+  /** Nova interface (D4): botões da barra depois do período (Filtros salvos, Campos do card). */
+  tools?: React.ReactNode
   /**
    * Slot livre à direita das ações, exibido após o toggle Kanban/Lista e
    * antes do botão "+ Novo". Padrão do kanban: hambúrguer azul.
@@ -105,6 +107,7 @@ export function PipelineHeader({
   searchPlaceholder = "Buscar por título, contato, CPF, RGM…",
   searchSlot,
   period,
+  tools,
   menuSlot,
   tabsOverride,
   settingsSlot,
@@ -208,7 +211,9 @@ export function PipelineHeader({
   if (d4) {
     // Protótipo (d4-b.js pipeHead + pipeToolbar): linha 1 com título, funil e
     // contagem à esquerda e "Novo negócio" + menu à direita; linha 2 com busca,
-    // filtros e período, e a visão (Kanban · Flow · Lista) no fim.
+    // filtros e período, e a visão (Kanban · Flow · Lista) no fim. No celular a
+    // linha 1 fica só com funil, visão em ícones e "⋯" (o "+" da barra de baixo
+    // cria negócio); título e resumo saem da tela, mas ficam para o leitor de tela.
     return (
       <header className="d4-pipe-head">
         <div className="d4-pipe-top">
@@ -217,8 +222,23 @@ export function PipelineHeader({
             {titleAccessory}
           </div>
           <div className="d4-pipe-actions">
+            {/* Celular (protótipo b-vseg-m): a visão sobe para a linha do funil, só com ícones. */}
+            <div className="d4-seg d4-vseg-m" role="group" aria-label="Visão do funil">
+              {VIEW_OPTIONS.map(({ key, label, icon: Icon }) => (
+                <button
+                  key={key}
+                  type="button"
+                  className="d4-seg-item"
+                  aria-pressed={view === key}
+                  aria-label={label}
+                  onClick={() => handleViewChange(key)}
+                >
+                  <Icon aria-hidden="true" />
+                </button>
+              ))}
+            </div>
             {onNewDeal ? (
-              <button type="button" className="d4-btn d4-btn-primary" onClick={onNewDeal}>
+              <button type="button" className="d4-btn d4-btn-primary d4-pipe-new" onClick={onNewDeal}>
                 <IconPlus aria-hidden />
                 <span>Novo negócio</span>
               </button>
@@ -229,8 +249,9 @@ export function PipelineHeader({
         <div className="d4-pipe-bar">
           {center ? <div className="d4-pipe-search">{center}</div> : null}
           {period}
+          {tools}
           <span className="d4-pipe-spacer" />
-          <div className="d4-seg" role="group" aria-label="Visão do funil" data-tour="pipeline-views">
+          <div className="d4-seg d4-vseg-d" role="group" aria-label="Visão do funil" data-tour="pipeline-views">
             {VIEW_OPTIONS.map(({ key, label, icon: Icon }) => (
               <button
                 key={key}

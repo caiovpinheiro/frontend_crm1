@@ -5,6 +5,7 @@ import { toast } from "sonner"
 import { Calendar } from "lucide-react"
 
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer"
+import { useCreateIntent } from "@/hooks/use-create-intent"
 import { ActivityComposer } from "@/components/crm/activities/activity-composer"
 import { ActivityDetailDialog } from "@/components/crm/activities/activity-detail-dialog"
 import { TasksView } from "@/components/crm/tasks-view"
@@ -43,6 +44,11 @@ export default function V2ActivitiesClientPage() {
   const [scopeFilter, setScopeFilter] = useState<ScopeFilter>("all")
   const [composerOpen, setComposerOpen] = useState(false)
   const [composerDate, setComposerDate] = useState(() => new Date())
+  // "+" da barra de baixo da nova interface (Criar → Tarefa).
+  useCreateIntent("tarefa", () => {
+    setComposerDate(new Date())
+    setComposerOpen(true)
+  })
   const [detailActivity, setDetailActivity] = useState<Activity | null>(null)
   const [rescheduleTarget, setRescheduleTarget] = useState<Activity | null>(null)
   const [rescheduleDate, setRescheduleDate] = useState("")

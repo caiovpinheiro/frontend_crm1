@@ -47,7 +47,13 @@ import { DealCard } from "@/components/crm/deal-card";
 import { DealCardD4, DealCardD4TagsTrigger } from "@/components/crm/deal-card-d4";
 import { D4OwnerPill, type D4StageTone } from "@/components/crm/d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { useCreateIntent } from "@/hooks/use-create-intent";
 import { ScrollMap } from "@/components/crm/scroll-map";
+import {
+  CardFieldsButtonD4,
+  SavedFiltersButtonD4,
+  useD4CardFields,
+} from "@/features/pipeline-v2/extras/pipeline-bar-tools-d4";
 import { ScrollMapVertical } from "@/components/crm/scroll-map-vertical";
 import { DealDetailPanel, type DealDetail } from "@/components/crm/deal-detail-panel";
 import { KeepPeekPanel } from "@/features/keeps/keep-peek-panel";
@@ -191,10 +197,12 @@ export default function KanbanV2ClientPage({
   initialDealId = null,
 }: KanbanV2ClientPageProps = {}) {
   const router = useRouter();
-  const { status: sessionStatus } = useSession();
+  const { status: sessionStatus, data: session } = useSession();
   const canFetch = sessionStatus !== "unauthenticated";
   // Nova interface (D4): cabeçalho do protótipo (pipeHead + pipeToolbar).
   const d4Ui = useUiD4Active();
+  // D4 "Campos do card": linhas escondidas (preferência deste aparelho).
+  const cardFields = useD4CardFields();
 
   useEffect(() => {
     writePipelineViewPreference("kanban");
@@ -1076,6 +1084,17 @@ export default function KanbanV2ClientPage({
     });
   }
 
+  // "+" da barra de baixo da nova interface (Criar → Negócio): abre o mesmo
+  // formulário de "Novo negócio", na primeira etapa do funil.
+  const firstColumn = columns[0];
+  useCreateIntent(
+    "negocio",
+    () => {
+      if (firstColumn) setAddStage({ id: firstColumn.stageId, name: firstColumn.title });
+    },
+    Boolean(firstColumn),
+  );
+
   return (
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 p-4" style={{ gridTemplateRows: "1fr" }}>
       {navRail ?? <NavRailSpacer />}
@@ -1201,6 +1220,18 @@ export default function KanbanV2ClientPage({
             />
           }
           period={<PipelinePeriodCalendar filters={filters} onPatch={patchFilters} />}
+          tools={
+            d4Ui ? (
+              <>
+                <SavedFiltersButtonD4
+                  filters={filters}
+                  onApply={setFilters}
+                  currentUserId={(session?.user as { id?: string } | undefined)?.id}
+                />
+                <CardFieldsButtonD4 off={cardFields.off} onChange={cardFields.setOff} />
+              </>
+            ) : undefined
+          }
           menuSlot={
             d4Ui ? (
               <button
@@ -1288,6 +1319,7 @@ export default function KanbanV2ClientPage({
           <div
             ref={boardRef}
             data-tour="pipeline-kanban"
+            data-d4-kc-off={d4Ui && cardFields.off.length ? cardFields.off.join(" ") : undefined}
             className={cn("kanban-board-hscroll flex min-h-0 min-w-0 flex-1 gap-3.5 overflow-x-auto overflow-y-hidden", d4Ui && "d4-board")}
           >
             {columns.map((col) => {
@@ -1335,13 +1367,15 @@ export default function KanbanV2ClientPage({
               <EmptyBoard canFetch={canFetch} />
             ) : null}
           </div>
-          {/* ScrollMap horizontal: só desktop — no mobile a barra inferior atrapalha. */}
+          {/* ScrollMap horizontal: só desktop — no mobile a barra inferior atrapalha.
+              Nova interface: como no protótipo (.smap), também no celular, logo
+              acima da barra de baixo, e sem o mapa vertical. */}
           <ScrollMap
             boardRef={boardRef}
             columnCount={columns.length}
-            className="max-md:hidden"
+            className={d4Ui ? "d4-smap" : "max-md:hidden"}
           />
-          <ScrollMapVertical boardRef={boardRef} columnCount={columns.length} />
+          {d4Ui ? null : <ScrollMapVertical boardRef={boardRef} columnCount={columns.length} />}
           </div>{/* fim relative wrapper */}
         </DragDropContext>
         )}
