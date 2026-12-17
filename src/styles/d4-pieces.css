@@ -1221,3 +1221,65 @@
   .ui-d4 .d4-dws-mbar .d4-dws-mback, .ui-d4 .d4-dws-mseg .d4-seg-item { position: relative; }
   .ui-d4 .d4-dws-mbar .d4-dws-mback::after, .ui-d4 .d4-dws-mseg .d4-seg-item::after { content: ""; position: absolute; inset: -4px 0; }
 }
+
+/* ===== Flow do Pipeline (protótipo d4-b.js flowBody / d4-b.css "b-fl") =====
+   Faixa de etapas em chips, fila com o item de conversa da Inbox (.d4-cvi) e
+   os dados do negócio, conversa no cartão da página do negócio (.d4-dws-c). */
+.ui-d4 .d4-flr { display: flex; flex: none; gap: 8px; margin-bottom: 12px; padding: 2px; overflow-x: auto; scrollbar-width: none; }
+.ui-d4 .d4-flr::-webkit-scrollbar { display: none; }
+.ui-d4 .d4-flr-i { display: inline-flex; flex: none; align-items: center; gap: 6px; height: var(--d-control); padding: 0 12px 0 8px; border: 0; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); white-space: nowrap; cursor: pointer; }
+.ui-d4 .d4-flr-i:hover { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-flr-i[aria-selected="true"] { background: var(--d-selected); color: var(--primary-text); font-weight: 600; outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
+.ui-d4 .d4-flr-i:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-flr-i .d4-col-ic { width: 24px; height: 24px; }
+.ui-d4 .d4-flr-i .d4-col-ic > svg { width: 14px; height: 14px; }
+.ui-d4 .d4-flr-all { width: 18px; height: 18px; margin: 0 3px; flex: none; }
+.ui-d4 .d4-flr-n { white-space: nowrap; }
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .ui-d4 .d4-fl-main { grid-template-columns: minmax(320px, 38%) minmax(0, 1fr); }
+}
+@media (min-width: 1024px) {
+  .ui-d4 .d4-fl-main { grid-template-columns: clamp(380px, 29vw, 440px) minmax(0, 1fr) minmax(0px, 0px); column-gap: var(--d-gap); }
+  .ui-d4 .d4-fl-main[data-panel] { grid-template-columns: clamp(300px, calc(100vw - 932px), 420px) minmax(0, 1fr) minmax(360px, 360px); }
+}
+
+.ui-d4 .d4-flq-col { gap: 12px; }
+.ui-d4 .d4-flq-head { display: flex; flex: none; align-items: center; gap: 8px; min-width: 0; padding: 2px 4px 0; }
+.ui-d4 .d4-flq-title { min-width: 0; margin: 0; overflow: hidden; font: var(--d-type-section); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-flq-sum { flex: none; margin-left: auto; font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-flq-tools { display: flex; flex: none; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-flq-sortw { display: flex; flex: 1; min-width: 0; }
+.ui-d4 .d4-flq-sort { flex: 1; justify-content: flex-start; min-width: 0; }
+.ui-d4 .d4-flq-sort > span { flex: 1; min-width: 0; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-flq-sort > svg { width: 16px; height: 16px; flex: none; }
+.ui-d4 .d4-menu-item > .d4-flq-check { width: 18px; height: 18px; margin-left: auto; color: var(--primary); }
+.ui-d4 .d4-flq-scroll { flex: 1; min-height: 0; padding: 2px 4px 12px 2px; overflow-x: clip; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.ui-d4 .d4-flq-list { display: flex; flex-direction: column; gap: 8px; }
+.ui-d4 .d4-flq-more { width: 100%; }
+
+.ui-d4 .d4-flq[data-moved] { outline: 2px solid var(--status-success); outline-offset: -2px; }
+.ui-d4 .d4-flq-main { gap: 6px; }
+.ui-d4 .d4-flq .d4-badges { max-width: 100%; }
+.ui-d4 .d4-flq-msg { margin: 0; }
+.ui-d4 .d4-flq-out { width: 14px; height: 14px; margin-right: 4px; color: var(--muted-foreground); vertical-align: -2px; }
+.ui-d4 .d4-flq-x { position: relative; z-index: 2; display: grid; gap: 8px; margin-top: 2px; }
+.ui-d4 .d4-flq-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.ui-d4 .d4-flq-foot-r { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ui-d4 .d4-flq-move { display: inline-flex; max-width: 100%; padding: 0; border: 0; border-radius: var(--radius-pill); background: none; cursor: pointer; }
+.ui-d4 .d4-flq-move:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-flq-move:disabled { cursor: default; opacity: 0.6; }
+
+.ui-d4 .d4-fl-chat { padding-top: 4px; }
+.ui-d4 .d4-fl-empty { display: grid; flex: 1; place-items: center; padding: 24px; }
+.ui-d4 .d4-fl-mback { display: flex; flex: none; padding: 4px 0 8px; }
+.ui-d4 .d4-fl-aside { border-radius: 20px; }
+/* Flow: a conversa leva mais botões que a Inbox (ocultar eventos, conversas
+   do contato). Sem espaço, o nome fica legível e os botões descem de linha. */
+.ui-d4 .d4-fl-chat .d4-ix-head { flex-wrap: wrap; row-gap: 8px; }
+.ui-d4 .d4-fl-chat .d4-ix-who { flex: 1 1 140px; }
+.ui-d4 .d4-fl-chat .d4-ix-acts { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+@container d4conv (max-width: 720px) {
+  .ui-d4 .d4-fl-chat .d4-ix-resolve { width: 36px; padding: 0; }
+  .ui-d4 .d4-fl-chat .d4-ix-resolve-x, .ui-d4 .d4-fl-chat .d4-ix-side-x { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

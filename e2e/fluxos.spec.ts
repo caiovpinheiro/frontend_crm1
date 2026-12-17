@@ -166,6 +166,41 @@ test("Pipeline: link com busca e negócio aberto não dá erro de hidratação",
   expect(pageErrors).toEqual([]);
 });
 
+test("Pipeline: Flow com fila por etapa e conversa", async ({ page, ui, pageErrors }) => {
+  await page.goto("/pipeline/flow");
+  const etapas = page.getByRole("tablist", { name: "Filtrar por etapa" });
+  await expect(etapas.getByRole("tab", { name: /Todos/ })).toHaveAttribute("aria-selected", "true");
+  if (ui === "d4") {
+    // Faixa de etapas em chips (número da coluna e contagem) e a fila com o
+    // item de conversa da Inbox, com os dados do negócio.
+    await expect(etapas).toHaveClass(/d4-flr/);
+    const itens = page.locator(".d4-flq");
+    await expect(itens.first()).toBeVisible();
+    await expect(itens.first().locator(".d4-avatar")).toBeVisible();
+    await expect(itens.first().locator(".d4-deal-row")).toBeVisible();
+    // Ordenação no menu D4.
+    await page.getByRole("button", { name: /Ordenar fila/ }).click();
+    const ordem = page.getByRole("menu", { name: "Ordenar fila" });
+    await expect(ordem.getByRole("menuitemradio")).toHaveCount(2);
+    await page.keyboard.press("Escape");
+    await expect(ordem).toHaveCount(0);
+    // Escolher um negócio abre a conversa com o cabeçalho D4.
+    await expect(page.getByRole("heading", { name: "Selecione um negócio" })).toBeVisible();
+    await itens.first().locator(".d4-cvi-open").click();
+    await expect(page.locator(".d4-fl-chat .d4-ix-conv")).toBeVisible();
+    await expect(page.locator(".d4-fl-chat").getByRole("button", { name: /Negócio/ })).toBeVisible();
+    // Filtrar por etapa.
+    const qualificado = etapas.getByRole("tab", { name: /Qualificado/ });
+    await qualificado.click();
+    await expect(qualificado).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator(".d4-flq-title")).toHaveText("Qualificado");
+  } else {
+    await expect(page.locator(".d4-flr, .d4-flq")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
 test("Contatos: lista e busca", async ({ page, ui, pageErrors }) => {
   await page.goto("/contacts");
   await expect(page.getByRole("heading", { name: "Contatos", exact: true })).toBeVisible();

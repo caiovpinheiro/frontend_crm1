@@ -58,6 +58,7 @@ import {
 } from "@/features/pipeline-v2/extras/use-portal-popover";
 import { TooltipHost } from "@/components/ui/tooltip";
 import { useCan } from "@/hooks/use-my-permissions";
+import { D4StagePill, type D4StageTone } from "@/components/crm/d4";
 
 type StatusFilter = "OPEN" | "WON" | "LOST" | "ALL";
 
@@ -223,12 +224,18 @@ export function DealMoveStageButton({
   pipelineId,
   statusFilter,
   onMoved,
+  d4,
 }: {
   deal: (BoardDeal & { stageId: string }) | null;
   stages: BoardStage[];
   pipelineId: string;
   statusFilter: StatusFilter;
   onMoved?: (dealId: string) => void;
+  /**
+   * Nova interface (D4, fila do Flow): o gatilho é a pílula da etapa
+   * (protótipo `stagePill`) e o menu é o mesmo "Mover de etapa" do Kanban D4.
+   */
+  d4?: { name: string; tone: D4StageTone } | null;
 }) {
   const { open, rect, triggerRef, popoverRef, toggle, close } =
     usePortalPopover();
@@ -270,20 +277,51 @@ export function DealMoveStageButton({
 
   React.useEffect(() => {
     if (!open) return;
+    // D4: o foco entra no menu (protótipo: "Buscar etapa").
+    if (d4) popoverRef.current?.querySelector<HTMLElement>("input, button:not(:disabled)")?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+      if (e.key !== "Escape") return;
+      if (d4) {
+        // Só o menu fecha (o painel do negócio ignora Esc já tratado).
+        e.preventDefault();
+        triggerRef.current?.focus();
+      }
+      close();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, close]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, close, d4]);
 
   // Fecha o popover se o deal ativo sumir (ex.: moveu de etapa).
   React.useEffect(() => {
     if (!deal && open) close();
   }, [deal, open, close]);
 
+  const d4Width = typeof window !== "undefined" ? Math.min(340, window.innerWidth - 16) : 340;
+  const d4Left = rect && typeof window !== "undefined"
+    ? Math.max(8, Math.min(rect.left, window.innerWidth - d4Width - 8))
+    : 8;
+
   return (
     <div className="relative shrink-0">
+      {d4 ? (
+        <button
+          ref={triggerRef}
+          type="button"
+          className="d4-flq-move"
+          disabled={disabled}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          title={tooltip}
+          onClick={() => {
+            if (disabled) return;
+            toggle();
+          }}
+        >
+          <D4StagePill trigger name={d4.name} tone={d4.tone} />
+        </button>
+      ) : (
       <TooltipHost label={tooltip} side="top">
         <button
           ref={triggerRef}
@@ -307,19 +345,25 @@ export function DealMoveStageButton({
           <ArrowsExchange className="size-3.5" strokeWidth={2.2} />
         </button>
       </TooltipHost>
+      )}
       {open && deal && rect && typeof document !== "undefined"
         ? createPortal(
             <div
               ref={popoverRef}
-              role="listbox"
-              className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--dropdown-solid-bg)] py-1 shadow-[0_12px_32px_rgba(15,23,42,0.18)] v2-dark:shadow-[0_12px_32px_rgba(0,0,0,0.55)]"
+              role={d4 ? "dialog" : "listbox"}
+              aria-label={d4 ? "Mover de etapa" : undefined}
+              className={
+                d4
+                  ? "d4-menu d4-mv-pop"
+                  : "overflow-hidden rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--dropdown-solid-bg)] py-1 shadow-[0_12px_32px_rgba(15,23,42,0.18)] v2-dark:shadow-[0_12px_32px_rgba(0,0,0,0.55)]"
+              }
               style={{
                 position: "fixed",
                 ...(openUp
                   ? { bottom: viewportH - rect.top + 4 }
                   : { top: rect.bottom + 4 }),
-                left: popoverLeft,
-                width: 240,
+                left: d4 ? d4Left : popoverLeft,
+                width: d4 ? d4Width : 240,
                 zIndex: "var(--z-popover)",
               }}
               onMouseDown={(e) => e.stopPropagation()}
@@ -330,10 +374,13 @@ export function DealMoveStageButton({
                 currentStageId={deal.stageId}
                 currentPipelineId={pipelineId}
                 isPending={moveMutation.isPending}
+                variant={d4 ? "d4" : undefined}
                 header={
-                  <div className="px-3 py-1.5 font-display text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                    Mover para
-                  </div>
+                  d4 ? undefined : (
+                    <div className="px-3 py-1.5 font-display text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      Mover para
+                    </div>
+                  )
                 }
                 onSelect={(stageId, toPipelineId) => {
                   const vars: MovePayload = {

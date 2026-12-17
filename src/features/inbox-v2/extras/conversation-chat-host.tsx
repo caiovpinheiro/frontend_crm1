@@ -175,7 +175,7 @@ export interface ConversationChatHostProps {
   /**
    * Nova interface (D4): cabeçalho da conversa do protótipo (`.ix-head`:
    * avatar, nome, canal e Nº, busca e ações) e fio/composer D4. Opt-in —
-   * só a página do negócio liga; o Sales Hub continua como está.
+   * ligam a página do negócio e o Flow do Pipeline (Sales Hub).
    */
   d4?: boolean;
 

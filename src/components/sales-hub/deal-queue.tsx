@@ -21,6 +21,9 @@ import {
   IconArrowsUpDown as ArrowUpDown,
   IconCheck as Check,
   IconChevronDown as ChevronDown,
+  IconInbox,
+  IconSortAscending,
+  IconSortDescending,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { useScrollLoadMore } from "@/hooks/use-scroll-load-more";
@@ -35,6 +38,9 @@ import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { UserAvatar } from "@/components/crm/user-avatar";
 import { DealMoveStageButton } from "@/components/sales-hub/deal-actions";
 import { toDealCard } from "@/features/pipeline-v2/adapters";
+import { DealQueueItemD4 } from "@/components/sales-hub/deal-queue-item-d4";
+import { D4State } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import type { BoardDealDto } from "@/features/pipeline-v2/api";
 import {
   AssigneePopover,
@@ -101,14 +107,92 @@ export function DealQueueSortMenu({
     usePortalPopover();
   const position = computePopoverPosition(rect, 300, 160);
 
+  const d4 = useUiD4Active();
+
   useEffect(() => {
     if (!open) return;
+    if (d4) popoverRef.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+      if (e.key !== "Escape") return;
+      if (d4) {
+        e.preventDefault();
+        triggerRef.current?.focus();
+      }
+      close();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, close]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, close, d4]);
+
+  if (d4) {
+    // Nova interface (protótipo `b-fl-sort`): botão secundário com o nome da
+    // ordenação e o menu D4 com a explicação de cada uma.
+    const SortIcon = sortMode === "message_new" ? IconSortDescending : IconSortAscending;
+    return (
+      <div className="d4-flq-sortw">
+        <button
+          ref={triggerRef}
+          type="button"
+          className="d4-btn d4-flq-sort"
+          onClick={toggle}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-label={`Ordenar fila: ${SORT_LABELS[sortMode]}`}
+        >
+          <SortIcon aria-hidden />
+          <span>{SORT_LABELS[sortMode]}</span>
+          <ChevronDown aria-hidden />
+        </button>
+        {open && rect && typeof document !== "undefined"
+          ? createPortal(
+              <div
+                ref={popoverRef}
+                role="menu"
+                aria-label="Ordenar fila"
+                className="d4-menu"
+                style={{
+                  position: "fixed",
+                  top: position.top,
+                  left: position.left,
+                  width: 300,
+                  zIndex: "var(--z-popover)",
+                }}
+                onMouseDown={(e) => e.stopPropagation()}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {(Object.keys(SORT_LABELS) as DealQueueSortMode[]).map((mode) => {
+                  const isActive = mode === sortMode;
+                  const Icon = mode === "message_new" ? IconSortDescending : IconSortAscending;
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={isActive}
+                      className="d4-menu-item"
+                      onClick={() => {
+                        onSortModeChange(mode);
+                        close();
+                        triggerRef.current?.focus();
+                      }}
+                    >
+                      <Icon aria-hidden />
+                      <span className="d4-menu-t">
+                        <span>{SORT_LABELS[mode]}</span>
+                        <span className="d4-menu-d">{SORT_HINTS[mode]}</span>
+                      </span>
+                      {isActive ? <Check aria-hidden className="d4-flq-check" /> : null}
+                    </button>
+                  );
+                })}
+              </div>,
+              document.body,
+            )
+          : null}
+      </div>
+    );
+  }
 
   return (
     <div className={cn("relative shrink-0", fullWidth && "w-full min-w-0")}>
@@ -437,7 +521,9 @@ export function DealQueue({
   pipelineId,
   statusFilter = "OPEN",
   onMoved,
+  onOpenFullDeal,
 }: DealQueueProps) {
+  const d4 = useUiD4Active();
   // Mantem o card ativo sempre visivel na fila — quando a selecao
   // muda, rola suave pro card novo ficar no viewport.
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -632,9 +718,16 @@ export function DealQueue({
       <div
         ref={scrollerRef}
         // pt extra: hover -translate-y do 1º card não clipa no header da fila.
-        className="scrollbar-thin min-h-0 flex-1 overflow-x-clip overflow-y-auto overscroll-contain px-2 pb-2 pt-3"
+        className={
+          d4
+            ? "d4-flq-scroll"
+            : "scrollbar-thin min-h-0 flex-1 overflow-x-clip overflow-y-auto overscroll-contain px-2 pb-2 pt-3"
+        }
       >
-        <div className="flex flex-col gap-2" key={stageListKey}>
+        <div
+          className={d4 ? "d4-flq-list" : "flex flex-col gap-2"}
+          key={stageListKey}
+        >
           {isStageSwitching ? (
             <div
               className="flex min-h-[200px] items-center justify-center py-8"
@@ -650,6 +743,30 @@ export function DealQueue({
                 const isExpanded = expandedDealId === deal.id;
                 const wasRecentlyMoved = recentlyMovedDealId === deal.id;
 
+                if (d4) {
+                  return (
+                    <div
+                      key={deal.id}
+                      ref={(el) => {
+                        if (el) itemRefs.current.set(deal.id, el);
+                        else itemRefs.current.delete(deal.id);
+                      }}
+                    >
+                      <DealQueueItemD4
+                        deal={deal}
+                        stages={stages}
+                        isActive={isActive}
+                        isExpanded={isExpanded}
+                        onToggle={handleToggleDeal}
+                        wasRecentlyMoved={wasRecentlyMoved}
+                        pipelineId={pipelineId}
+                        statusFilter={statusFilter}
+                        onMoved={onMoved}
+                        onOpenFullDeal={onOpenFullDeal}
+                      />
+                    </div>
+                  );
+                }
                 return (
                   <div
                     key={deal.id}
@@ -685,7 +802,11 @@ export function DealQueue({
                     lastNetworkLoadAtCountRef.current = -1;
                     requestNetworkPage();
                   }}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-primary/30 bg-primary/5 py-2 text-[11px] font-medium text-primary transition-colors hover:border-primary/50 hover:bg-primary/10 disabled:opacity-60"
+                  className={
+                    d4
+                      ? "d4-btn d4-flq-more"
+                      : "flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-primary/30 bg-primary/5 py-2 text-[11px] font-medium text-primary transition-colors hover:border-primary/50 hover:bg-primary/10 disabled:opacity-60"
+                  }
                 >
                   {loadingMore
                     ? "Carregando…"
@@ -701,6 +822,13 @@ export function DealQueue({
           {!isStageSwitching && visibleDeals.length === 0 && (
             isLoading ? (
               <AppLoading variant="inline" />
+            ) : d4 ? (
+              <D4State
+                icon={IconInbox}
+                title="Nenhum negócio encontrado"
+                text="Ajuste a busca ou os filtros do funil, ou escolha outra etapa."
+                headingLevel={3}
+              />
             ) : (
               <p className="px-2 py-8 text-center text-xs text-[var(--text-muted)]">
                 Nenhum deal encontrado
