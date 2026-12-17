@@ -1,0 +1,65 @@
+import type { ReactNode } from "react";
+
+import { IconTrendingDown, IconTrendingUp } from "@tabler/icons-react";
+
+import { D4Badge } from "./d4-deal-pieces";
+
+/**
+ * Indicador da nova interface (protótipo d4-dash.js `kpi()`): quadrado com
+ * ícone à esquerda, rótulo, valor e, embaixo, a variação contra o período
+ * anterior (seta e cor pelo sentido bom) ou um selo ("hoje").
+ */
+export function D4Kpi({
+  icon,
+  label,
+  value,
+  delta,
+  goodDown = false,
+  badge,
+  help,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: ReactNode;
+  /** Variação em % contra o período anterior; `undefined` não mostra nada. */
+  delta?: number;
+  /** Para indicadores em que cair é bom (ex.: tempo de espera). */
+  goodDown?: boolean;
+  badge?: string;
+  /** Ajuda ao lado do rótulo. */
+  help?: ReactNode;
+}) {
+  const hasDelta = typeof delta === "number" && Number.isFinite(delta);
+  const up = hasDelta && delta >= 0;
+  const good = hasDelta && (goodDown ? delta <= 0 : delta >= 0);
+  const sign = !hasDelta ? "" : delta > 0 ? "+" : delta < 0 ? "−" : "";
+  const deltaText = hasDelta
+    ? `${sign}${Math.abs(delta).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
+    : "";
+  return (
+    <article className="d4-kpi">
+      <div className="d4-kpi-label">
+        <span className="d4-kpi-tile" aria-hidden="true">
+          {icon}
+        </span>
+        <span className="d4-kpi-l">{label}</span>
+        {help}
+      </div>
+      <div className="d4-kpi-value">{value}</div>
+      {hasDelta || badge ? (
+        <div className="d4-kpi-foot">
+          {badge ? <D4Badge tone="info">{badge}</D4Badge> : null}
+          {hasDelta ? (
+            <>
+              <span className="d4-kpi-delta" data-good={good ? "true" : "false"}>
+                {up ? <IconTrendingUp aria-hidden="true" /> : <IconTrendingDown aria-hidden="true" />}
+                <span>{deltaText}</span>
+              </span>
+              <span className="d4-kpi-vs">vs período anterior</span>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+    </article>
+  );
+}

@@ -51,7 +51,10 @@ export function DashboardSearchFilterBar({
   userOptions = [],
   liveUserOptions = [],
   departmentOptions = [],
+  d4 = false,
 }: {
+  /** Nova interface (D4): busca e "Filtrar" no desenho da barra do protótipo. */
+  d4?: boolean;
   search: string;
   onSearch: (value: string) => void;
   filters: DashboardFiltersState;
@@ -140,8 +143,9 @@ export function DashboardSearchFilterBar({
   }
 
   return (
-    <div className="relative w-full">
+    <div className={d4 ? "relative min-w-0" : "relative w-full"}>
       <SearchFilterBar
+        variant={d4 ? "d4" : undefined}
         value={search}
         onChange={onSearch}
         placeholder="Pesquisar e filtrar..."
