@@ -1,8 +1,10 @@
 "use client";
 
 import { RotateCw, CircleHelp, Info } from "lucide-react";
+import { IconChartBar, IconHelpCircle, type Icon as TablerIcon } from "@tabler/icons-react";
 
 import { CARD_SURFACE_CLASS } from "@/components/crm/sortable-header";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { unavailableNoticeText } from "@/features/dashboard-v2/service-availability";
 import { cn } from "@/lib/utils";
 
@@ -14,16 +16,52 @@ export function PainelCard({
   wrapAction = false,
   children,
   className,
+  icon,
 }: {
   title?: string;
   subtitle?: string;
   info?: string;
+  /** Nova interface (D4): ícone do quadrado no cabeçalho do card. */
+  icon?: TablerIcon;
   action?: React.ReactNode;
   /** A ação desce para a linha de baixo quando não cabe ao lado do título. */
   wrapAction?: boolean;
   children: React.ReactNode;
   className?: string;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    // Protótipo d4-dash.js `card()`: quadrado com ícone, título, subtítulo e
+    // ferramentas à direita — mesma moldura do D4SettingsCard (.d4-scard).
+    const Icon = icon ?? IconChartBar;
+    return (
+      <section className={cn("d4-scard d4-dz-card", className)}>
+        {title || action ? (
+          <header className="d4-scard-head">
+            <span className="d4-scard-ic" aria-hidden="true">
+              <Icon />
+            </span>
+            <div className="d4-scard-t">
+              {title ? (
+                <h2 className="d4-scard-title">
+                  {title}
+                  {info ? (
+                    <span className="d4-dz-help" title={info}>
+                      <IconHelpCircle aria-hidden="true" />
+                      <span className="d4-sr">{info}</span>
+                    </span>
+                  ) : null}
+                </h2>
+              ) : null}
+              {subtitle ? <p className="d4-meta">{subtitle}</p> : null}
+            </div>
+            {action ? <div className="d4-scard-acts">{action}</div> : null}
+          </header>
+        ) : null}
+        {children}
+      </section>
+    );
+  }
   return (
     <section className={cn(CARD_SURFACE_CLASS, "p-3.5", className)}>
       {(title || action) && (

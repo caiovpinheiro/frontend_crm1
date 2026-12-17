@@ -35,4 +35,5 @@ export {
 export { D4MessagePreview } from "./d4-message-preview";
 export { D4State, type D4StateKind } from "./d4-state";
 export { D4SettingsCard, D4SortTh, D4Usage } from "./d4-settings";
+export { D4Kpi } from "./d4-kpi";
 export * from "./format";

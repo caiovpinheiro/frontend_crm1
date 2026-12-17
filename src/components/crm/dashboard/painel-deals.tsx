@@ -26,7 +26,21 @@ import {
   YAxis,
 } from "recharts";
 
+import {
+  IconAlertTriangle,
+  IconBriefcase,
+  IconChartFunnel,
+  IconChartLine,
+  IconChartPie,
+  IconCurrencyReal,
+  IconPercentage,
+  IconReceipt,
+  IconTrophy,
+} from "@tabler/icons-react";
+
 import { KpiCard } from "@/components/crm/kpi-card";
+import { D4Kpi } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { PipelineProgress } from "@/components/pipeline-progress";
 import {
   LIST_CARD_HEAD_STATIC_CLASS,
@@ -205,8 +219,25 @@ function DealKpis({
   block: PainelDealsResult["kpis"];
   onRetry: () => void;
 }) {
+  const d4 = useUiD4Active();
   if (!block.ok) return <PainelBlockError message={block.error} onRetry={onRetry} />;
   const k = block.data;
+  if (d4) {
+    // Protótipo d4-dash.js `wKpis()`: "Indicadores" e os 5 cartões numa linha.
+    const pct = (d?: PainelDelta) => (!d || d.hidden ? undefined : d.value);
+    return (
+      <section className="d4-dz-kpis" aria-labelledby="d4-dz-kpis-t">
+        <h2 className="d4-dz-kpis-title" id="d4-dz-kpis-t">Indicadores</h2>
+        <div className="d4-dz-kpi-grid">
+          <D4Kpi icon={<IconCurrencyReal />} label="Receita ganha" value={kpiValue(k.receitaGanha, "money")} delta={pct(k.receitaGanha.delta)} />
+          <D4Kpi icon={<IconTrophy />} label="Negócios ganhos" value={kpiValue(k.negociosGanhos, "count")} delta={pct(k.negociosGanhos.delta)} />
+          <D4Kpi icon={<IconReceipt />} label="Ticket médio" value={kpiValue(k.ticketMedio, "money")} delta={pct(k.ticketMedio.delta)} />
+          <D4Kpi icon={<IconPercentage />} label="Taxa de conversão" value={kpiValue(k.taxaConversao, "pct")} delta={pct(k.taxaConversao.delta)} />
+          <D4Kpi icon={<IconBriefcase />} label="Valor em aberto" value={kpiValue(k.valorEmAberto, "money")} badge="hoje" />
+        </div>
+      </section>
+    );
+  }
   return (
     <div className={KPI_CONTAINER_CLASS}>
     <div className={DEAL_KPI_GRID_CLASS}>
@@ -314,6 +345,7 @@ function DealFunnel({
   if (funnel.empty) {
     return (
       <PainelCard
+        icon={IconChartFunnel}
         title="Funil e progresso"
         subtitle="Estoque aberto, entradas e perdas por etapa"
         action={
@@ -468,7 +500,7 @@ function DealEvolution({
   if (!evo.available) {
     const beyond = evo.reason === "beyond_retention";
     return (
-      <PainelCard title="Evolução diária" subtitle="Negócios abertos por etapa">
+      <PainelCard icon={IconChartLine} title="Evolução diária" subtitle="Negócios abertos por etapa">
         <PainelEmpty
           embedded
           title={
@@ -497,6 +529,7 @@ function DealEvolution({
 
   return (
     <PainelCard
+      icon={IconChartLine}
       title="Evolução diária"
       subtitle={
         useBars
@@ -633,6 +666,7 @@ function DealAgents({
   }
   return (
     <PainelCard
+      icon={IconTrophy}
       title="Ganhos por agente"
       subtitle="Ordenado por receita ganha · em empate, por negócios em aberto"
       wrapAction
@@ -699,7 +733,7 @@ function DealSources({
     );
   }
   return (
-    <PainelCard title="Origem" subtitle="Ganhos e receita · máximo 8 + Outras">
+    <PainelCard icon={IconChartPie} title="Origem" subtitle="Ganhos e receita · máximo 8 + Outras">
       <ul className="flex flex-col gap-3">
         {rows.map((row) => (
           <li key={row.key}>
@@ -741,13 +775,13 @@ function DealExceptions({
 }) {
   if (!block.ok) {
     return (
-      <PainelCard title="Exceções" subtitle="Clique para abrir a lista filtrada">
+      <PainelCard icon={IconAlertTriangle} title="Exceções" subtitle="Clique para abrir a lista filtrada">
         <PainelBlockError message={block.error} onRetry={onRetry} />
       </PainelCard>
     );
   }
   return (
-    <PainelCard title="Exceções" subtitle="Clique para abrir a lista filtrada">
+    <PainelCard icon={IconAlertTriangle} title="Exceções" subtitle="Clique para abrir a lista filtrada">
       <div className={KPI_CONTAINER_CLASS}>
       <div className={cn(EXCEPTIONS_GRID_CLASS, "gap-3")}>
         {block.data.map((row) => {

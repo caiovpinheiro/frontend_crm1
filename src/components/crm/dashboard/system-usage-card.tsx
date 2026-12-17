@@ -1,5 +1,7 @@
 "use client";
 
+import { IconClock } from "@tabler/icons-react";
+
 import { PainelCard, PainelEmptyCard } from "@/components/crm/dashboard/painel-block";
 import { StatList } from "@/components/crm/dashboard/stat-list";
 import { SystemUsageBars } from "@/components/crm/dashboard/system-usage-bars";
@@ -31,6 +33,7 @@ export function SystemUsageCard({ rows }: { rows: SystemUsageAggregateRow[] }) {
 
   return (
     <PainelCard
+      icon={IconClock}
       title="Uso do sistema hoje"
       subtitle="Tempo ativo por usuário"
       className="flex flex-col"

@@ -98,6 +98,7 @@ export function PeriodCalendarButton({
   openRequest = 0,
   anchorOnly = false,
   onClosed,
+  d4Label,
 }: {
   active?: boolean
   align?: "start" | "center" | "end"
@@ -112,6 +113,11 @@ export function PeriodCalendarButton({
   anchorOnly?: boolean
   /** D4: devolve o foco a quem abriu (o botão ⋯) quando o painel fecha. */
   onClosed?: () => void
+  /**
+   * D4 (protótipo d4-dash.js, botão de período da barra): o gatilho vira um
+   * botão com o ícone e o período por extenso ("Últimos 30 dias").
+   */
+  d4Label?: string
 }) {
   const [open, setOpen] = useState(false)
   const lastRequest = useRef(openRequest)
@@ -208,6 +214,20 @@ export function PeriodCalendarButton({
           aria-hidden="true"
           className="d4-period-anchor"
         />
+      ) : d4Label ? (
+        <button
+          ref={triggerRef}
+          type="button"
+          aria-label={`${ariaLabel}: ${d4Label}`}
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          onClick={() => setOpen((v) => !v)}
+          className="d4-btn d4-fbtn"
+          data-on={open ? "true" : undefined}
+        >
+          <Calendar aria-hidden="true" />
+          <span>{d4Label}</span>
+        </button>
       ) : (
       <button
         ref={triggerRef}

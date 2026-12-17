@@ -3,9 +3,18 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { Check, LayoutDashboard, Move, Plus } from "lucide-react";
+import {
+  IconBriefcase,
+  IconCheck,
+  IconHeadset,
+  IconLayoutGrid,
+  IconPlus,
+} from "@tabler/icons-react";
 
 import { AppLoading } from "@/components/crm/app-loading";
 import { NavRail } from "@/components/crm/nav-rail";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { useOrganization } from "@/hooks/use-organization";
 import { STUCK_TIMEOUT_MS } from "@/hooks/use-stuck-timeout";
 import { HeaderTabs, SectionHeader } from "@/components/crm/section-header";
 import { PeriodCalendarButton } from "@/components/crm/period-calendar-button";
@@ -387,6 +396,8 @@ function ManagerHome({
   const isDeals = activeTab === "deals";
   const isService = activeTab === "service";
   const isMobile = useIsMobile();
+  const d4 = useUiD4Active();
+  const { data: organization } = useOrganization();
 
   // Funis (com etapas) da lista do shell: resolve `?pipeline=7` → CUID e
   // alimenta o seletor/painel. As opções de filtro (`filter-options`, rota
@@ -645,6 +656,7 @@ function ManagerHome({
 
   const filterBar = (
     <DashboardSearchFilterBar
+      d4={d4}
       search={search}
       onSearch={setSearch}
       filters={filters}
@@ -694,10 +706,109 @@ function ManagerHome({
 
   const showTabLoader = !pagePainted;
 
+  // Nova interface (protótipo d4-dash.js `header()`): título | busca, Filtrar,
+  // período e relógio, Negócios/Atendimentos | Organizar e Adicionar card.
+  // Exportar/Importar (sem par no protótipo) ficam no menu ⋯.
+  const d4PipelineName = pipelines?.find((p) => p.id === effectivePipelineId)?.name;
+  const d4Sub = [
+    organization?.name,
+    dashboardPeriodLabel(filters),
+    isService
+      ? `relógio ${clock === "elapsed" ? "corrido" : "comercial"}`
+      : d4PipelineName
+        ? `funil ${d4PipelineName}`
+        : undefined,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const d4Head = d4 ? (
+    <header className="d4-dz-head">
+      <div className="d4-dz-title">
+        <h1 className="d4-page-title">Dashboard</h1>
+        {d4Sub ? <p className="d4-dz-sub">{d4Sub}</p> : null}
+      </div>
+      <div className="d4-dz-bar">
+        {filterBar}
+        <PeriodCalendarButton
+          active={periodActive}
+          align="start"
+          d4Label={dashboardPeriodLabel(filters)}
+        >
+          <DashboardPeriodPanel filters={filters} onPatch={patch} />
+        </PeriodCalendarButton>
+        {isService ? <ClockToggle value={clock} onChange={setClock} /> : null}
+        <span className="d4-dz-spacer" />
+        <div
+          className="d4-seg d4-dz-tabs"
+          role="tablist"
+          aria-label="Visão do dashboard"
+          onKeyDown={(e) => {
+            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+            e.preventDefault();
+            const list = e.currentTarget;
+            const i = DASHBOARD_TABS.findIndex((t) => t.key === activeTab);
+            const next = DASHBOARD_TABS[(i + (e.key === "ArrowRight" ? 1 : -1) + DASHBOARD_TABS.length) % DASHBOARD_TABS.length]!;
+            setActiveTab(next.key);
+            requestAnimationFrame(() =>
+              list.querySelector<HTMLButtonElement>(`[data-tab="${next.key}"]`)?.focus(),
+            );
+          }}
+        >
+          {DASHBOARD_TABS.map((tab) => {
+            const Icon = tab.key === "deals" ? IconBriefcase : IconHeadset;
+            const on = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                className="d4-seg-item"
+                data-tab={tab.key}
+                aria-selected={on}
+                tabIndex={on ? 0 : -1}
+                onClick={() => setActiveTab(tab.key)}
+              >
+                <Icon aria-hidden="true" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="d4-dz-acts">
+        <button
+          type="button"
+          className="d4-btn d4-dz-org"
+          aria-pressed={organizing}
+          onClick={() => setOrganizing((value) => !value)}
+        >
+          {organizing ? <IconCheck aria-hidden="true" /> : <IconLayoutGrid aria-hidden="true" />}
+          <span>{organizing ? "Concluir organização" : "Organizar"}</span>
+        </button>
+        <button
+          type="button"
+          className="d4-btn d4-btn-primary d4-dz-add"
+          onClick={() => setAddCardOpen(true)}
+        >
+          <IconPlus aria-hidden="true" />
+          <span>Adicionar card</span>
+        </button>
+        {transfer.items.length ? (
+          <PageActionsMenu
+            aria-label="Mais ações do dashboard"
+            className="d4-dz-more"
+            items={transfer.items}
+          />
+        ) : null}
+      </div>
+    </header>
+  ) : undefined;
+
   return (
     <Shell
       navRail={navRail}
       title="Dashboard"
+      d4Head={d4Head}
       searchSlot={filterBar}
       period={
         <>
@@ -1235,6 +1346,7 @@ function DashboardTabSwitch({
 
 function Shell({
   navRail,
+  d4Head,
   title,
   search,
   onSearch,
@@ -1247,6 +1359,8 @@ function Shell({
   children,
 }: {
   navRail?: React.ReactNode;
+  /** Nova interface (D4): cabeçalho próprio no lugar do SectionHeader. */
+  d4Head?: React.ReactNode;
   title: string;
   search?: string;
   onSearch?: (value: string) => void;
@@ -1263,8 +1377,9 @@ function Shell({
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       {navRail ?? <NavRail />}
       <main
-        className={cn("flex min-w-0 flex-col gap-4 overflow-hidden", DASHBOARD_TOUCH_TARGET_CLASS)}
+        className={cn("flex min-w-0 flex-col overflow-hidden", d4Head ? "gap-3" : "gap-4", DASHBOARD_TOUCH_TARGET_CLASS)}
       >
+        {d4Head ?? (
         <SectionHeader
           icon={LayoutDashboard}
           title={title}
@@ -1282,6 +1397,7 @@ function Shell({
         >
           {headerBelow}
         </SectionHeader>
+        )}
         <div
           data-scroll-root
           className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-1"
