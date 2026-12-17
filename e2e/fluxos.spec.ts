@@ -290,6 +290,24 @@ test("Diálogos: visual da D4 e fechar por Cancelar", async ({ page, ui, pageErr
   expect(pageErrors).toEqual([]);
 });
 
+test("Configurações › Campos personalizados: Campos, Grupos e Extensão", async ({ page, ui, pageErrors }) => {
+  await page.goto("/settings/custom-fields");
+  const modos = page.getByRole("tablist", { name: "Modo de exibição" });
+  const cartoes: [string, string][] = [
+    ["Campos", "Campos personalizados"],
+    ["Grupos", "Grupos de campos de negócio"],
+    ["Extensão", "Extensão do cartão"],
+  ];
+  for (const [modo, cartao] of cartoes) {
+    await modos.getByRole("tab", { name: modo, exact: true }).click();
+    await expect(modos.getByRole("tab", { name: modo, exact: true })).toHaveAttribute("aria-selected", "true");
+    if (ui === "d4") await expect(page.locator(".d4-scard-title", { hasText: cartao })).toBeVisible();
+    else await expect(page.locator(".d4-scard")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
 test("Contatos: lista e busca", async ({ page, ui, pageErrors }) => {
   await page.goto("/contacts");
   await expect(page.getByRole("heading", { name: "Contatos", exact: true })).toBeVisible();

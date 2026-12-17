@@ -59,6 +59,8 @@ import {
 } from "@/components/crm/settings-filter-bar";
 import { listTableHeadRowClass } from "@/components/crm/sortable-header";
 import { FormDialog } from "@/components/ui/form-dialog";
+import { D4Badge, D4SettingsCard, D4State } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import {
   SETTINGS_HUB_BACK,
@@ -169,6 +171,7 @@ export default function CustomFieldsV2ClientPage() {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 function CustomFieldsPage() {
+  const d4 = useUiD4Active();
   const queryClient = useQueryClient();
   const confirm = useConfirm();
   const slots = useSettingsHeaderSlots();
@@ -390,6 +393,198 @@ function CustomFieldsPage() {
 
   if (mode === "extension") {
     return <CardExtensionManager />;
+  }
+
+  const fieldDialogs = (
+    <>
+      <FieldFormDialog
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        mode="create"
+        defaultEntity={activeEntity}
+        onSaved={() => {
+          queryClient.invalidateQueries({ queryKey });
+          setCreateOpen(false);
+        }}
+      />
+      {editItem && (
+        <FieldFormDialog
+          open={!!editItem}
+          onOpenChange={(o) => {
+            if (!o) setEditItem(null);
+          }}
+          mode="edit"
+          initial={editItem}
+          onSaved={() => {
+            queryClient.invalidateQueries({ queryKey });
+            setEditItem(null);
+          }}
+        />
+      )}
+    </>
+  );
+
+  const askDelete = async (field: CustomFieldItem) => {
+    const ok = await confirm({
+      title: "Excluir campo",
+      description: `Excluir o campo "${field.label}"? Todos os valores serão perdidos.`,
+      confirmLabel: "Excluir",
+      variant: "destructive",
+    });
+    if (ok) deleteMutation.mutate(field.id);
+  };
+
+  if (d4) {
+    // Nova interface (protótipo d4-s2.js fieldsHtml): cartão com a lista na
+    // ordem em que os campos aparecem, arrastável; cada campo com o ícone do
+    // tipo, nome, tipo e identificador, onde aparece e as ações. Os KPIs
+    // viram a linha de contexto (o filtro do cabeçalho filtra por eles).
+    const entityName = activeEntity === "deal" ? "Negócio" : "Contato";
+    const meta = fields.length
+      ? [
+          `${fields.length} ${fields.length === 1 ? "campo" : "campos"} de ${entityName.toLowerCase()}`,
+          `${inboxCount} no painel da Inbox`,
+          activeEntity === "deal" ? `${dealCount} no painel do negócio` : "",
+          requiredCount ? `${requiredCount} ${requiredCount === 1 ? "obrigatório" : "obrigatórios"}` : "",
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : `Nenhum campo de ${entityName.toLowerCase()} ainda`;
+    const newBtn = (
+      <button type="button" className="d4-btn d4-btn-primary" onClick={() => setCreateOpen(true)}>
+        <IconPlus aria-hidden />
+        Novo campo
+      </button>
+    );
+    const filtering = filtered.length !== fields.length;
+    return (
+      <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3.5">
+        <D4SettingsCard icon={IconForms} title="Campos personalizados" meta={meta} actions={newBtn}>
+          {isLoading ? (
+            <D4State kind="loading" icon={IconForms} title="Carregando campos" headingLevel={3} />
+          ) : filtered.length === 0 ? (
+            <D4State
+              icon={IconForms}
+              title={fields.length === 0 ? `Nenhum campo em ${entityName}` : "Nenhum campo encontrado"}
+              text={
+                fields.length === 0
+                  ? "Crie campos para guardar o que é específico do seu negócio, como segmento, número de filiais ou data de renovação."
+                  : "Confira a busca ou limpe os filtros."
+              }
+              headingLevel={3}
+              actions={
+                fields.length === 0 ? (
+                  newBtn
+                ) : (
+                  <button type="button" className="d4-btn" onClick={resetFilters}>
+                    Limpar filtros
+                  </button>
+                )
+              }
+            />
+          ) : (
+            <>
+              <DragDropContext onDragEnd={onDragEnd}>
+                <Droppable droppableId="custom-fields-list-d4" isDropDisabled={filtering}>
+                  {(provided) => (
+                    <ol
+                      ref={provided.innerRef}
+                      {...provided.droppableProps}
+                      className="d4-sfields"
+                      aria-label={`Campos de ${entityName.toLowerCase()}, na ordem em que aparecem`}
+                    >
+                      {filtered.map((field, index) => {
+                        const typeLabel = TYPES.find((t) => t.value === field.type)?.label ?? field.type;
+                        const opts =
+                          (field.type === "SELECT" || field.type === "MULTI_SELECT") && field.options?.length
+                            ? ` · ${field.options.length} ${field.options.length === 1 ? "opção" : "opções"}`
+                            : "";
+                        const showVis = field.entity === "deal" || field.entity === "contact";
+                        return (
+                          <Draggable key={field.id} draggableId={field.id} index={index} isDragDisabled={filtering}>
+                            {(drag, snapshot) => (
+                              <li
+                                ref={drag.innerRef}
+                                {...drag.draggableProps}
+                                className="d4-sfield"
+                                data-d4-dragging={snapshot.isDragging ? "" : undefined}
+                              >
+                                <span
+                                  {...drag.dragHandleProps}
+                                  className="d4-sfield-grip"
+                                  title={filtering ? "Limpe a busca e os filtros para reordenar" : "Arraste para reordenar"}
+                                  aria-label={`Reordenar ${field.label}`}
+                                >
+                                  <IconGripVertical aria-hidden />
+                                </span>
+                                <span className="d4-scard-ic" aria-hidden>
+                                  {TYPE_ICONS[field.type] ?? <IconLetterT />}
+                                </span>
+                                <span className="d4-sfield-t">
+                                  <span className="d4-stag">
+                                    <button type="button" className="d4-list-name-btn d4-scell-name" onClick={() => setEditItem(field)}>
+                                      {field.label}
+                                    </button>
+                                    {field.required ? <D4Badge tone="warning">Obrigatório</D4Badge> : null}
+                                  </span>
+                                  <span className="d4-meta">
+                                    {typeLabel}
+                                    {opts} · <code className="d4-sfield-slug">{field.name}</code>
+                                  </span>
+                                  {showVis ? (
+                                    <span className="d4-sfield-vis" role="group" aria-label={`Onde ${field.label} aparece`}>
+                                      <span className="d4-sfield-v" data-d4-on={field.showInInboxLeadPanel ? "" : undefined}>
+                                        {field.showInInboxLeadPanel ? <IconEye aria-hidden /> : <IconEyeOff aria-hidden />}
+                                        Inbox
+                                        <span className="d4-sr">: {field.showInInboxLeadPanel ? "visível" : "oculto"}</span>
+                                      </span>
+                                      {field.entity === "deal" ? (
+                                        <span className="d4-sfield-v" data-d4-on={field.showInDealPanel ? "" : undefined}>
+                                          {field.showInDealPanel ? <IconEye aria-hidden /> : <IconEyeOff aria-hidden />}
+                                          Negócio
+                                          <span className="d4-sr">: {field.showInDealPanel ? "visível" : "oculto"}</span>
+                                        </span>
+                                      ) : null}
+                                    </span>
+                                  ) : null}
+                                </span>
+                                <span className="d4-stbl-act">
+                                  <button type="button" className="d4-btn" onClick={() => setEditItem(field)}>
+                                    <IconPencil aria-hidden />
+                                    Editar<span className="d4-sr"> {field.label}</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="d4-btn"
+                                    data-variant="icon"
+                                    aria-label={`Excluir ${field.label}`}
+                                    title="Excluir"
+                                    onClick={() => void askDelete(field)}
+                                  >
+                                    <IconTrash aria-hidden />
+                                  </button>
+                                </span>
+                              </li>
+                            )}
+                          </Draggable>
+                        );
+                      })}
+                      {provided.placeholder}
+                    </ol>
+                  )}
+                </Droppable>
+              </DragDropContext>
+              <p className="d4-meta">
+                {filtering
+                  ? "Com busca ou filtro ativo a ordem não muda. Limpe-os para arrastar."
+                  : "Arraste pela alça para mudar a ordem em que os campos aparecem."}
+              </p>
+            </>
+          )}
+        </D4SettingsCard>
+        {fieldDialogs}
+      </div>
+    );
   }
 
   return (
@@ -667,30 +862,7 @@ function CustomFieldsPage() {
       )}
 
       {/* Modais */}
-      <FieldFormDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        mode="create"
-        defaultEntity={activeEntity}
-        onSaved={() => {
-          queryClient.invalidateQueries({ queryKey });
-          setCreateOpen(false);
-        }}
-      />
-      {editItem && (
-        <FieldFormDialog
-          open={!!editItem}
-          onOpenChange={(o) => {
-            if (!o) setEditItem(null);
-          }}
-          mode="edit"
-          initial={editItem}
-          onSaved={() => {
-            queryClient.invalidateQueries({ queryKey });
-            setEditItem(null);
-          }}
-        />
-      )}
+      {fieldDialogs}
     </div>
   );
 }
@@ -730,6 +902,7 @@ async function saveExtension(fieldIds: string[]): Promise<ExtensionField[]> {
 }
 
 function CardExtensionManager() {
+  const d4 = useUiD4Active();
   const queryClient = useQueryClient();
   const { data: selected = [], isLoading: loadingSelected } = useQuery({
     queryKey: ["custom-fields-card-extension"],
@@ -779,6 +952,96 @@ function CardExtensionManager() {
     if (!moved) return;
     next.splice(result.destination.index, 0, moved);
     save.mutate(next);
+  }
+
+  if (d4) {
+    // Nova interface: o mesmo item de lista dos campos; os marcados ficam no
+    // topo, na ordem do segundo card, e arrastam; os demais logo abaixo.
+    const loading = loadingSelected || loadingDeal || loadingContact;
+    const item = (field: ExtensionField, on: boolean) => (
+      <>
+        <button
+          type="button"
+          className="d4-scheck"
+          aria-pressed={on}
+          aria-label={on ? `Tirar ${field.label} da extensão` : `Incluir ${field.label} na extensão`}
+          disabled={save.isPending}
+          onClick={() => toggle(field.id)}
+        >
+          {on ? <IconCheck aria-hidden /> : null}
+        </button>
+        <span className="d4-sfield-t">
+          <span className="d4-scell-name">{field.label}</span>
+          <span className="d4-meta">{TYPE_LABEL[field.type] ?? field.type}</span>
+        </span>
+        <D4Badge tone={field.entity === "deal" ? "info" : "neutral"}>
+          {field.entity === "deal" ? "Negócio" : "Contato"}
+        </D4Badge>
+      </>
+    );
+    return (
+      <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3.5">
+        <D4SettingsCard
+          icon={IconStack2}
+          title="Extensão do cartão"
+          meta="Marque campos que já existem. Eles aparecem num segundo card na conversa do negócio, nesta ordem. O que for preenchido ali fica só nesse card, separado do card de cima."
+        >
+          {loading ? (
+            <D4State kind="loading" icon={IconStack2} title="Carregando campos" headingLevel={3} />
+          ) : catalog.length === 0 ? (
+            <D4State icon={IconStack2} title="Nenhum campo cadastrado" text="Crie campos em Campos para escolher os que vão para o segundo card." headingLevel={3} />
+          ) : (
+            <>
+              {selected.length ? (
+                <DragDropContext onDragEnd={onDragEnd}>
+                  <Droppable droppableId="card-extension-d4">
+                    {(provided) => (
+                      <ol
+                        ref={provided.innerRef}
+                        {...provided.droppableProps}
+                        className="d4-sfields"
+                        aria-label="Campos no segundo card, na ordem em que aparecem"
+                      >
+                        {selected.map((field, index) => (
+                          <Draggable key={field.id} draggableId={field.id} index={index}>
+                            {(drag, snapshot) => (
+                              <li
+                                ref={drag.innerRef}
+                                {...drag.draggableProps}
+                                className="d4-sfield"
+                                data-d4-dragging={snapshot.isDragging ? "" : undefined}
+                              >
+                                <span {...drag.dragHandleProps} className="d4-sfield-grip" aria-label={`Reordenar ${field.label}`}>
+                                  <IconGripVertical aria-hidden />
+                                </span>
+                                {item(field, true)}
+                              </li>
+                            )}
+                          </Draggable>
+                        ))}
+                        {provided.placeholder}
+                      </ol>
+                    )}
+                  </Droppable>
+                </DragDropContext>
+              ) : (
+                <p className="d4-meta">Nenhum campo marcado: o segundo card não aparece.</p>
+              )}
+              {rest.length ? (
+                <ul className="d4-sfields" aria-label="Outros campos">
+                  {rest.map((field) => (
+                    <li key={field.id} className="d4-sfield" data-d4-quiet="">
+                      <span className="d4-sfield-grip" aria-hidden />
+                      {item(field, false)}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </>
+          )}
+        </D4SettingsCard>
+      </div>
+    );
   }
 
   if (loadingSelected || loadingDeal || loadingContact) {
@@ -903,6 +1166,7 @@ const genGroupId = (entity: string) =>
  * Persiste no escopo "admin" (padrão para os agentes) em ambos os contextos.
  */
 function CustomFieldGroupsManager({ entity }: { entity: FieldConfigEntity }) {
+  const d4 = useUiD4Active();
   const deal = useFieldLayout("deal_panel_v2");
   const inbox = useFieldLayout("inbox_lead_v2");
 
@@ -998,6 +1262,78 @@ function CustomFieldGroupsManager({ entity }: { entity: FieldConfigEntity }) {
 
   const saving = deal.saveAdminPending || inbox.saveAdminPending;
   const entityLabel = entity === "deal" ? "Negócio" : "Contato";
+
+  if (d4) {
+    // Nova interface: um cartão com a explicação e as contagens na linha de
+    // contexto; os cartões de grupo ganham o visual da D4 pelo data-d4-part.
+    return (
+      <div className="flex w-full min-w-0 flex-col gap-3.5">
+        <D4SettingsCard
+          icon={IconStack2}
+          title={`Grupos de campos de ${entityLabel.toLowerCase()}`}
+          meta={`${working.length} ${working.length === 1 ? "grupo" : "grupos"} · ${assigned.size} ${assigned.size === 1 ? "campo agrupado" : "campos agrupados"} · ${orphans.length} sem grupo. Os grupos aparecem nos painéis laterais da Inbox e do Negócio para todos os agentes; cada campo fica em um grupo só.`}
+        >
+          <div className="d4-sgroups">
+            {working.map((g) => (
+              <GroupCardRow
+                key={g.id}
+                group={g}
+                fieldsById={fieldsById}
+                orphans={orphans}
+                onRename={(label) => renameGroup(g.id, label)}
+                onDelete={() => deleteGroup(g.id)}
+                onAssign={(field) => assignField(g.id, field)}
+                onRemoveField={(fieldId) => removeField(g.id, fieldId)}
+              />
+            ))}
+          </div>
+          {orphans.length > 0 ? (
+            <div className="d4-sorphans">
+              <p className="d4-meta">Sem grupo ({orphans.length})</p>
+              <span className="d4-stag">
+                {orphans.map((f) => (
+                  <D4Badge key={f.id}>{f.label}</D4Badge>
+                ))}
+              </span>
+            </div>
+          ) : null}
+          <div className="d4-snew">
+            <label className="d4-sr" htmlFor="d4-new-group">Nome do novo grupo</label>
+            <input
+              id="d4-new-group"
+              className="d4-sinput"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addGroup();
+                }
+              }}
+              placeholder="Nome do novo grupo (ex.: Documentos)"
+              autoComplete="off"
+            />
+            <button type="button" className="d4-btn" onClick={addGroup} disabled={!newName.trim()}>
+              <IconPlus aria-hidden />
+              Grupo
+            </button>
+          </div>
+        </D4SettingsCard>
+        {dirty ? (
+          <div className="d4-ssave" role="status">
+            <span>Alterações não salvas</span>
+            <button type="button" className="d4-btn" data-variant="ghost" onClick={() => setDraft(null)} disabled={saving}>
+              Cancelar
+            </button>
+            <button type="button" className="d4-btn d4-btn-primary" onClick={save} disabled={saving}>
+              {saving ? <IconLoader2 aria-hidden className="animate-spin" /> : <IconCheck aria-hidden />}
+              Salvar grupos
+            </button>
+          </div>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3.5">
@@ -1170,7 +1506,7 @@ function GroupCardRow({
   };
 
   return (
-    <div className="group rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-base)] px-4 py-3.5 shadow-[var(--glass-shadow-sm)] backdrop-blur-md transition-all hover:shadow-[var(--glass-shadow)]">
+    <div data-d4-part="sgroup" className="group rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-base)] px-4 py-3.5 shadow-[var(--glass-shadow-sm)] backdrop-blur-md transition-all hover:shadow-[var(--glass-shadow)]">
       {/* Cabeçalho do grupo */}
       <div className="flex items-center gap-2.5">
         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--brand-primary)]/10 text-[var(--brand-primary)]">
