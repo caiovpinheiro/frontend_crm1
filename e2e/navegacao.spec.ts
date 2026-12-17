@@ -4,9 +4,10 @@ import { expect, expectUi, test } from "./fixtures";
  * Cada tela principal abre, mostra o título e não tem erro de JavaScript —
  * na interface atual e na nova.
  */
-const TELAS: { rota: string; titulo: string | RegExp }[] = [
+const TELAS: { rota: string; titulo: string | RegExp; tituloD4?: string }[] = [
   { rota: "/dashboard", titulo: "Dashboard" },
-  { rota: "/inbox", titulo: "Caixa de entrada" },
+  // Na nova interface o título da Inbox é "Inbox", como no protótipo.
+  { rota: "/inbox", titulo: "Caixa de entrada", tituloD4: "Inbox" },
   { rota: "/pipeline", titulo: "Pipeline" },
   { rota: "/contacts", titulo: "Contatos" },
   { rota: "/companies", titulo: "Empresas" },
@@ -15,11 +16,12 @@ const TELAS: { rota: string; titulo: string | RegExp }[] = [
   { rota: "/settings/profile", titulo: "Perfil" },
 ];
 
-for (const { rota, titulo } of TELAS) {
+for (const { rota, titulo, tituloD4 } of TELAS) {
   test(`abre ${rota}`, async ({ page, ui, pageErrors }) => {
     const res = await page.goto(rota);
     expect(res?.status()).toBeLessThan(400);
-    await expect(page.getByRole("heading", { name: titulo, exact: true }).first()).toBeVisible();
+    const nome = ui === "d4" && tituloD4 ? tituloD4 : titulo;
+    await expect(page.getByRole("heading", { name: nome, exact: true }).first()).toBeVisible();
     await expect(page.getByText("Algo deu errado")).toHaveCount(0);
     await expectUi(page, ui);
     expect(pageErrors).toEqual([]);
