@@ -1,5 +1,6 @@
 "use client";
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 const CREATED_TITLE = "Negócios criados no período, em qualquer etapa.";
@@ -44,6 +45,41 @@ export function FunnelPipelinePicker({
   created?: FunnelCreatedSummary;
 }) {
   const createdLabel = created?.today ? "Criados hoje" : "Criados no período";
+  const d4 = useUiD4Active();
+  if (d4) {
+    // Protótipo d4-dash.js `wFunnel()` (.dz-fn-side): rótulo, funis como
+    // botões (no celular viram pílulas lado a lado) e os criados embaixo.
+    return (
+      <nav aria-label="Funil de vendas" className="d4-fn-side">
+        <p className="d4-fn-eyebrow">Funil de vendas</p>
+        {pipelines.length === 0 ? (
+          <p className="d4-meta">Nenhum funil</p>
+        ) : (
+          <ul className="d4-fn-pipes">
+            {pipelines.map((p) => (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  className="d4-fn-pipe"
+                  aria-pressed={p.id === selectedId}
+                  onClick={() => onSelect(p.id)}
+                >
+                  {p.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {created ? (
+          <div data-funnel-created className="d4-fn-new" title={CREATED_TITLE}>
+            <strong>{created.count > 0 ? `+${numberFmt.format(created.count)}` : "0"}</strong>
+            <span>{createdLabel}</span>
+            <span className="d4-meta">{created.value > 0 ? formatCreatedMoney(created.value) : "R$ 0"}</span>
+          </div>
+        ) : null}
+      </nav>
+    );
+  }
   return (
     <nav aria-label="Funil de vendas" className="flex h-full min-h-0 flex-col">
       <p className="shrink-0 px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">

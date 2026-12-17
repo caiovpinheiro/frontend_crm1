@@ -304,6 +304,7 @@ function DealFunnel({
   pipelines?: ReadonlyArray<FunnelFlowPipeline>;
   onRetry: () => void;
 }) {
+  const d4 = useUiD4Active();
   if (!block.ok) return <PainelBlockError message={block.error} onRetry={onRetry} />;
   const funnel = block.data;
   const stages = funnel.stages.filter((s) => textMatchesQuery(s.name, search));
@@ -339,7 +340,8 @@ function DealFunnel({
     funnelPicker,
     funnel.novos,
     period?.label === "Hoje",
-    funnel.stages.some((stage) => stage.exited != null),
+    // D4 (protótipo): os criados ficam sempre embaixo da lista de funis.
+    d4 || funnel.stages.some((stage) => stage.exited != null),
   );
 
   if (funnel.empty) {
@@ -357,6 +359,16 @@ function DealFunnel({
           </Link>
         }
       >
+        {d4 ? (
+          <div className="d4-fn">
+            {sidebar}
+            <PainelEmpty
+              embedded
+              title="Este funil não tem etapas"
+              description="Cadastre etapas no pipeline ou escolha outro funil."
+            />
+          </div>
+        ) : (
         <div className={sidebar ? "flex min-h-0 items-stretch max-md:flex-col" : undefined}>
           {sidebar ? (
             <aside className="w-[196px] shrink-0 border-r border-border py-2 max-md:w-full max-md:border-b max-md:border-r-0">
@@ -371,6 +383,7 @@ function DealFunnel({
             />
           </div>
         </div>
+        )}
       </PainelCard>
     );
   }
