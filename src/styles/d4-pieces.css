@@ -1221,3 +1221,87 @@
   .ui-d4 .d4-dws-mbar .d4-dws-mback, .ui-d4 .d4-dws-mseg .d4-seg-item { position: relative; }
   .ui-d4 .d4-dws-mbar .d4-dws-mback::after, .ui-d4 .d4-dws-mseg .d4-seg-item::after { content: ""; position: absolute; inset: -4px 0; }
 }
+
+/* ── Pipeline — Lista (protótipo `.b-lst-tabs`, `.b-tbl-deals`, `.lp-foot`) ──
+   Abas de status sublinhadas com contador azul; tabela em cartões de linha
+   (8 px entre linhas, células com 16 px dos lados, raio 16); rodapé com
+   "1–12 de 12 negócios", "Itens por página" e "Página X de Y", grudado embaixo. */
+.ui-d4 .d4-lst-tabs { display: flex; flex: none; align-items: flex-end; margin-bottom: 4px; border-bottom: 1px solid var(--d-divider); overflow-x: auto; scrollbar-width: none; }
+.ui-d4 .d4-lst-tabs::-webkit-scrollbar { display: none; }
+.ui-d4 .d4-lst-tabs > [data-d4-part="tab"] { display: inline-flex; flex: none; align-items: center; gap: 8px; border: 0; cursor: pointer; }
+.ui-d4 .d4-lst-tabs > [data-d4-part="tab"] > span,
+.ui-d4 .d4-lst-tabs > [data-d4-part="tab"][data-d4-active] > span { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; background: var(--primary); color: var(--primary-foreground); font: 600 0.75rem/0.75rem var(--font-sans); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-dl { gap: 8px; padding-top: 10px; }
+.ui-d4 .d4-dl > :first-child { display: grid; min-height: 33px; padding: 4px 0; column-gap: 0; border: 0; box-shadow: none; color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-dl > :first-child > * { padding: 0 16px; }
+.ui-d4 .d4-dl > :first-child > ::after { display: none; }
+/* títulos como no protótipo: texto 500 na cor do texto; a seta só na coluna ordenada (e no hover/foco) */
+.ui-d4 .d4-dl > :first-child button[aria-sort] { padding: 0; color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-dl > :first-child button[aria-sort="none"] > svg { opacity: 0; }
+.ui-d4 .d4-dl > :first-child button[aria-sort="none"]:hover > svg,
+.ui-d4 .d4-dl > :first-child button[aria-sort="none"]:focus-visible > svg { opacity: 1; }
+.ui-d4 .d4-dl > [data-d4-part="list-row"] { padding: 8px 0; column-gap: 0; border-radius: 16px; }
+.ui-d4 .d4-dl > :first-child,
+.ui-d4 .d4-dl > [data-d4-part="list-row"],
+.ui-d4 .d4-dl > [data-d4-part="list-row"] > a { grid-template-columns: var(--d4-dl-now, var(--d4-dl-cols)); }
+.ui-d4 .d4-dl > [data-d4-part="list-row"] > a { grid-column: 1 / -1; grid-row: 1; column-gap: 0; }
+/* Valor alinhado à direita (protótipo `td.num`), título incluído */
+@media (min-width: 761px) {
+  .ui-d4 .d4-dl [data-d4-col="value"] { text-align: right; }
+  .ui-d4 .d4-dl > :first-child > [data-d4-col="value"] button[aria-sort] { flex-direction: row; justify-content: flex-end; }
+}
+@media (min-width: 1101px) and (max-width: 1520px) {
+  .ui-d4 .d4-dl > * { --d4-dl-now: var(--d4-dl-cols-lg); }
+  .ui-d4 .d4-dl [data-d4-col="lastInteractionAt"] { display: none; }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .ui-d4 .d4-dl > * { --d4-dl-now: var(--d4-dl-cols-md); }
+  .ui-d4 .d4-dl [data-d4-col="contactName"],
+  .ui-d4 .d4-dl [data-d4-col="ownerName"],
+  .ui-d4 .d4-dl [data-d4-col="createdAt"] { display: none; }
+}
+@media (min-width: 761px) and (max-width: 899px) {
+  .ui-d4 .d4-dl > * { --d4-dl-now: var(--d4-dl-cols-sm); }
+  .ui-d4 .d4-dl [data-d4-col="lastInteractionAt"] { display: none; }
+}
+.ui-d4 .d4-dl > [data-d4-part="list-row"] > span { grid-column: 1; grid-row: 1; }
+.ui-d4 .d4-dl > [data-d4-part="list-row"] > a > * { padding: 0 16px; }
+.ui-d4 .d4-dl > [data-d4-part="list-row"] > span { padding-left: 16px; }
+.ui-d4 .d4-lp-foot { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-top: auto; padding: 12px 0 16px; }
+/* fora do celular o rodapé gruda no pé da tela quando a lista é longa (fundo da tela, as linhas passam por baixo) */
+@media (min-width: 761px) {
+  .ui-d4 .d4-lp-foot { position: sticky; bottom: 0; z-index: 20; background: var(--bg-base); }
+}
+.ui-d4 .d4-lp-count { margin: 0; color: var(--muted-foreground); font: 400 0.875rem/1.25rem var(--font-sans); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-lp-count > strong { color: var(--foreground); font-weight: 600; }
+.ui-d4 .d4-lp-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.ui-d4 .d4-lp-per { display: inline-flex; align-items: center; gap: 8px; color: var(--muted-foreground); font: 400 0.875rem/1.25rem var(--font-sans); white-space: nowrap; }
+.ui-d4 .d4-lp-select { height: var(--control-h-sm); padding: 0 34px 0 12px; border: 0; border-radius: 14px; appearance: none; background-color: var(--d-field); background-image: linear-gradient(45deg, transparent 50%, var(--foreground) 50%), linear-gradient(135deg, var(--foreground) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); cursor: pointer; }
+.ui-d4 .d4-lp-select:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-lp-nav { display: inline-flex; align-items: center; gap: 8px; }
+.ui-d4 .d4-lp-nav > .d4-btn { font: 500 0.8125rem/1.125rem var(--font-sans); color: var(--foreground); }
+.ui-d4 .d4-lp-nav > .d4-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.ui-d4 .d4-lp-pg { min-width: 7.5em; color: var(--muted-foreground); font: 400 0.8125rem/1.125rem var(--font-sans); font-variant-numeric: tabular-nums; text-align: center; white-space: nowrap; }
+/* Celular (protótipo d4-dl.css ≤ 760 px): cada negócio vira um cartão —
+   linha 1 seleção + negócio; linha 2 etapa e status; linha 3 valor. Contato,
+   responsável e datas ficam no negócio aberto. */
+@media (max-width: 760px) {
+  .ui-d4 .d4-dl > :first-child { display: flex; gap: 12px; padding: 4px 16px; }
+  .ui-d4 .d4-dl > :first-child > * { align-self: center; padding: 0; }
+  .ui-d4 .d4-dl > :first-child > :nth-child(n+3) { display: none; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] { grid-template-columns: minmax(0, 1fr); padding: 14px 12px 12px 16px; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] > a { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px 12px; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] > a > * { padding: 0; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] > a > span:first-child { grid-row: 1; grid-column: 1; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] > span { align-self: start; padding-left: 0; }
+  .ui-d4 .d4-dl [data-d4-col] { display: none; }
+  .ui-d4 .d4-dl [data-d4-col="dealTitle"] { display: block; grid-row: 1; grid-column: 2 / -1; }
+  .ui-d4 .d4-dl [data-d4-col="stageName"] { display: block; grid-row: 2; grid-column: 2; }
+  .ui-d4 .d4-dl [data-d4-col="status"] { display: block; grid-row: 2; grid-column: 3; }
+  .ui-d4 .d4-dl [data-d4-col="value"] { display: block; grid-row: 3; grid-column: 2; }
+}
+@media (max-width: 767px) {
+  .ui-d4 .d4-lp-foot { flex-direction: column; align-items: stretch; }
+  .ui-d4 .d4-lp-ctl { justify-content: space-between; }
+  .ui-d4 .d4-lp-nav > .d4-btn { min-height: 44px; }
+}

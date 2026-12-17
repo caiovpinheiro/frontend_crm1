@@ -68,6 +68,8 @@ import {
 } from "@/components/ui/dialog";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { useCan } from "@/hooks/use-my-permissions";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { ListStatusTabsD4 } from "./list-status-tabs-d4";
 import { useStuckTimeout } from "@/hooks/use-stuck-timeout";
 
 import {
@@ -148,6 +150,7 @@ function readStoredColumns(): DealListColumnKey[] {
 
 export default function V2PipelineListClientPage() {
   const router = useRouter();
+  const d4 = useUiD4Active();
   const { status: sessionStatus } = useSession();
   const canFetch = sessionStatus !== "unauthenticated";
   const bump = useImportExportBump();
@@ -448,6 +451,13 @@ export default function V2PipelineListClientPage() {
       >
 
         <div className={LIST_PAGE_PANE_CLASS}>
+        {d4 ? (
+          <ListStatusTabsD4
+            value={listStatusTab}
+            counts={tabCounts}
+            onChange={(tab) => setStatusTab(tab)}
+          />
+        ) : null}
         {waitingForPipeline || waitingForDeals ? (
           <AppLoading variant="inline" className="min-h-0 flex-1" />
         ) : dealsQuery.error || dealsStuck ? (
@@ -506,6 +516,8 @@ export default function V2PipelineListClientPage() {
           onNext={() => setPage((p) => Math.min(lastPage, p + 1))}
           perPage={perPage}
           perPageOptions={[25, 50, 100, 1000]}
+          variant={d4 ? "d4" : undefined}
+          entitySingular="negócio"
           onPerPageChange={(value) => {
             setPerPage(value);
             setPage(1);

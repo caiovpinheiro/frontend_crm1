@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
 
 import { DataView, DataRow } from "@/components/automations/data-view";
@@ -135,6 +135,10 @@ function formatLastInteraction(iso: string | null | undefined): string {
   return `${date} ${time}`;
 }
 
+/** D4: colunas que o protótipo esconde por largura (`.b-hide-sm` / `.b-hide-md`). */
+const D4_HIDE_LG = ["lastInteractionAt"] as const;
+const D4_HIDE_MD = ["contactName", "ownerName", "createdAt"] as const;
+
 const statusToTab: Record<DealListStatus, Exclude<DealListTab, "todos">> = {
   OPEN: "abertos",
   WON: "ganhos",
@@ -197,10 +201,30 @@ export function DealListTable({
   const d4 = useUiD4Active();
 
   const columns = useMemo(() => resolveColumns(visibleColumns), [visibleColumns]);
-  const gridTemplate = [
-    "42px",
-    ...columns.map((c) => `${getWidth(c.key, c.minPx)}px`),
-  ].join(" ");
+  // D4 (protótipo `.b-tbl-deals`): a tabela ocupa a largura da página —
+  // cada coluna parte do mínimo e reparte o resto na proporção da largura
+  // salva (arrastar o divisor continua mudando a proporção).
+  const d4Template = (hide: readonly string[] = []) =>
+    [
+      "52px",
+      ...columns
+        .filter((c) => !hide.includes(c.key))
+        .map((c) => `minmax(${c.minPx}px, ${getWidth(c.key, c.minPx)}fr)`),
+    ].join(" ");
+  const gridTemplate = d4
+    ? d4Template()
+    : ["42px", ...columns.map((c) => `${getWidth(c.key, c.minPx)}px`)].join(" ");
+  // Como no protótipo, colunas saem com a largura (o CSS some com as células
+  // e troca a grade): 1101–1520 px sem "Última interação"; até 1100 px sem
+  // Contato, Responsável e Criado em; 761–899 px também sem "Última interação".
+  const d4Style = d4
+    ? ({
+        "--d4-dl-cols": gridTemplate,
+        "--d4-dl-cols-lg": d4Template(D4_HIDE_LG),
+        "--d4-dl-cols-md": d4Template(D4_HIDE_MD),
+        "--d4-dl-cols-sm": d4Template([...D4_HIDE_MD, ...D4_HIDE_LG]),
+      } as CSSProperties)
+    : undefined;
 
   const filtered = useMemo(() => {
     const base =
@@ -426,7 +450,11 @@ export function DealListTable({
       {columns.map((col) => {
         const w = getWidth(col.key, col.minPx);
         return (
-          <div key={col.key} className="relative min-w-0 overflow-x-hidden overflow-y-visible pr-1">
+          <div
+            key={col.key}
+            className="relative min-w-0 overflow-x-hidden overflow-y-visible pr-1"
+            data-d4-col={d4 ? col.key : undefined}
+          >
             <SortableHeader
               label={col.label}
               sort={sortFor(col.key)}
@@ -450,8 +478,10 @@ export function DealListTable({
         view={view}
         columnClass="grid items-center gap-3"
         header={header}
-        className={cn("w-max min-w-full", LIST_PAGE_STACK_CLASS)}
-        style={{ gridTemplateColumns: gridTemplate }}
+        className={d4 ? "d4-dl" : cn("w-max min-w-full", LIST_PAGE_STACK_CLASS)}
+        fitViewport={d4}
+        // D4: as colunas vão em variáveis para o CSS trocar a grade por largura.
+        style={d4 ? d4Style : { gridTemplateColumns: gridTemplate }}
       >
         {filtered.length === 0 ? (
           <p className="py-10 text-center font-body text-[13px] text-[var(--text-muted)]">
@@ -478,18 +508,22 @@ export function DealListTable({
                   prefetch={false}
                   aria-label={`Abrir negócio ${d.dealTitle}`}
                   className="z-0 row-start-1 grid min-w-0 items-center gap-3 rounded-[inherit] text-inherit no-underline outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-                  style={{ gridColumn: "1 / -1", gridRow: 1, gridTemplateColumns: gridTemplate }}
+                  style={
+                    d4
+                      ? undefined
+                      : { gridColumn: "1 / -1", gridRow: 1, gridTemplateColumns: gridTemplate }
+                  }
                 >
                   <span aria-hidden="true" />
                   {columns.map((col) => (
-                    <div key={col.key} className="min-w-0">
+                    <div key={col.key} className="min-w-0" data-d4-col={d4 ? col.key : undefined}>
                       {renderCell(d, col.key)}
                     </div>
                   ))}
                 </Link>
                 <span
                   className="relative z-10 flex items-center"
-                  style={{ gridColumn: 1, gridRow: 1 }}
+                  style={d4 ? undefined : { gridColumn: 1, gridRow: 1 }}
                   onClick={(e) => e.stopPropagation()}
                   onKeyDown={(e) => e.stopPropagation()}
                 >
