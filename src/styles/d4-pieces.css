@@ -1171,6 +1171,15 @@
 .ui-d4 .d4-dws-side [data-d4-part="side-tab"] { min-height: 0; height: 100%; padding: 0 14px; border-radius: var(--radius-pill); background: transparent; box-shadow: none; font: 500 0.8125rem/1.125rem var(--font-sans); color: var(--muted-foreground); }
 .ui-d4 .d4-dws-side [data-d4-part="side-tab"]:hover { color: var(--foreground); }
 .ui-d4 .d4-dws-side [data-d4-part="side-tab"][aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+/* Rótulos das linhas (Nome, Telefone…) no tom do protótipo (`dt`): o slate-500 dava 4,1:1 sobre o fundo do bloco. */
+.ui-d4 .d4-dws-side [data-d4-part="row-label"] { color: var(--muted-foreground); }
+/* Blocos do Perfil/Produto (protótipo `.blk`): 14 px por dentro, título 600 13/18
+   e 10 px até o conteúdo, 14 px entre os blocos. */
+.ui-d4 .d4-dws-side [data-d4-part="blk-stack"] { gap: 14px; }
+.ui-d4 .d4-dws-side [data-d4-part="blk"] { display: grid; gap: 10px; padding: 14px; }
+.ui-d4 .d4-dws-side [data-d4-part="blk"] > :first-child { padding: 0; }
+.ui-d4 .d4-dws-side [data-d4-part="blk"] > :not(:first-child) { padding-inline: 0; }
+.ui-d4 .d4-dws-side [data-d4-part="blk-title"] > span { font: inherit; }
 .ui-d4 .d4-dws-c { padding: 8px 20px 16px; border: 0; border-radius: 20px; background: var(--card); box-shadow: var(--d-card-shadow); backdrop-filter: none; }
 .ui-d4 .d4-dws-c > [data-d4-part="tabs"] > header { padding: 0; }
 .ui-d4 .d4-dws-mbar { display: flex; flex: none; align-items: center; gap: 8px; min-width: 0; height: 44px; }

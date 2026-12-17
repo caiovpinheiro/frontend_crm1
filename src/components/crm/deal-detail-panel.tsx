@@ -1222,6 +1222,7 @@ export function DealDetailPanel({
                       <div
                         ref={droppableProvided.innerRef}
                         {...droppableProvided.droppableProps}
+                        data-d4-part="blk-stack"
                         className="flex min-w-0 flex-col gap-5"
                       >
                         {tabbedSections.map((sectionId, index) => {
@@ -2207,7 +2208,7 @@ function DealPageHeadD4({
 }) {
   const status = (deal.status ?? "OPEN").toUpperCase()
   return (
-    <header className="d4-dws-head">
+    <div className="d4-dws-head">
       <button
         type="button"
         onClick={onClose}
@@ -2231,7 +2232,7 @@ function DealPageHeadD4({
       </div>
       {headerActionsSlot ? <div className="d4-dws-acts">{headerActionsSlot}</div> : null}
       {moreActionsSlot ? <div className="d4-dws-acts d4-dws-more">{moreActionsSlot}</div> : null}
-    </header>
+    </div>
   )
 }
 
