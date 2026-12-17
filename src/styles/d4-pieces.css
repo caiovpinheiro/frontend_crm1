@@ -1120,7 +1120,7 @@
 .ui-d4 .d4-cas-fields dd { margin: 2px 0 0; color: var(--foreground); font: 500 0.875rem/1.25rem var(--font-sans); overflow-wrap: anywhere; }
 .ui-d4 .d4-cas-fields dd[data-empty] { color: var(--muted-foreground); font-weight: 400; font-style: italic; }
 /* Perfil / Produto: o segmentado do protótipo (.seg.b-ix-pseg, 40 px) */
-.ui-d4 [data-d4-part="cas-tabs"] { gap: 2px; height: 40px; padding: 4px; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); }
+.ui-d4 [data-d4-part="cas-tabs"] { gap: 2px; height: 40px; padding: 4px; border-radius: var(--radius-pill); background: var(--d-field); box-shadow: none; }
 .ui-d4 [data-d4-part="cas-tabs"] > [data-d4-part="side-tab"] { min-height: 0; height: 100%; padding: 0 12px; border-radius: var(--radius-pill); background: transparent; box-shadow: none; }
 .ui-d4 [data-d4-part="cas-tabs"] > [data-d4-part="side-tab"][aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
 .ui-d4 [data-d4-part="cas-tabs"] > [data-d4-part="side-tab"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
@@ -1143,4 +1143,46 @@
   z-index: -1;
   background: linear-gradient(to bottom, var(--background) 72%, transparent);
   pointer-events: none;
+}
+
+/* ── Negócio — página do negócio (painel sobre o Pipeline) ─────────────────
+   Protótipo `dealPage` (d4-b.js) / `.b-dws*` (d4-b.css): cabeçalho de página
+   (Voltar, título 700 22/30, legenda K05 e Mais ações), lateral em cartão de
+   360 px (padding 20, raio 28, gap 14) e cartão da conversa (padding 8/20/16,
+   raio 20), 20 px entre eles. Celular: barra Voltar | Chat · Negócio. */
+.ui-d4 [data-d4-part="dws-root"] { background: var(--d-canvas); }
+.ui-d4 .d4-dws { gap: 8px; }
+.ui-d4 .d4-dws-head { display: flex; flex: none; align-items: flex-start; gap: 8px 16px; min-width: 0; padding: 0 4px; }
+.ui-d4 .d4-dws-head > .d4-dws-back { flex: none; width: 40px; height: 40px; margin-top: 8px; color: var(--foreground); }
+.ui-d4 .d4-dws-back > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-dws-head-main { display: grid; flex: 1; gap: 6px; min-width: 0; }
+.ui-d4 .d4-dws-title { margin: 0; font: 700 1.375rem/1.875rem var(--font-sans); color: var(--foreground); overflow-wrap: anywhere; }
+.ui-d4 .d4-dws-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; font: 400 0.875rem/1.25rem var(--font-sans); color: var(--muted-foreground); }
+.ui-d4 .d4-dws-acts { display: flex; flex: none; align-items: center; gap: 8px; margin-top: 8px; }
+.ui-d4 .d4-dws-more button { width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--ctl-shadow); color: var(--foreground); }
+.ui-d4 .d4-dws-more button:hover { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-dws-grid { column-gap: 6px; }
+.ui-d4 .d4-dws-side { gap: 14px; padding: 20px; border: 0; border-radius: 28px; background: var(--card); box-shadow: var(--d-card-shadow); backdrop-filter: none; }
+.ui-d4 .d4-dws-side > div { padding: 0; }
+.ui-d4 .d4-dws-side > div:first-child { display: flex; flex-direction: column; gap: 14px; }
+.ui-d4 .d4-dws-side .d4-hero { margin: 0; padding: 14px 16px 16px; }
+.ui-d4 .d4-dws-side .d4-hero[data-d4-in-page] { gap: 12px; }
+.ui-d4 .d4-dws-side [data-d4-part="side-tabs"] { gap: 2px; height: 40px; padding: 4px; border-radius: var(--radius-pill); background: var(--d-field); }
+.ui-d4 .d4-dws-side [data-d4-part="side-tab"] { min-height: 0; height: 100%; padding: 0 14px; border-radius: var(--radius-pill); background: transparent; box-shadow: none; font: 500 0.8125rem/1.125rem var(--font-sans); color: var(--muted-foreground); }
+.ui-d4 .d4-dws-side [data-d4-part="side-tab"]:hover { color: var(--foreground); }
+.ui-d4 .d4-dws-side [data-d4-part="side-tab"][aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+.ui-d4 .d4-dws-c { padding: 8px 20px 16px; border: 0; border-radius: 20px; background: var(--card); box-shadow: var(--d-card-shadow); backdrop-filter: none; }
+.ui-d4 .d4-dws-c > [data-d4-part="tabs"] > header { padding: 0; }
+.ui-d4 .d4-dws-mbar { display: flex; flex: none; align-items: center; gap: 8px; min-width: 0; height: 44px; }
+.ui-d4 .d4-dws-mback { height: 36px; padding: 0 12px; font: 500 0.8125rem/1.125rem var(--font-sans); color: var(--foreground); }
+.ui-d4 .d4-dws-mback > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-dws-mseg { height: 44px; padding: 4px; background: var(--card); }
+@media (max-width: 767px) {
+  .ui-d4 .d4-dws { padding: 8px; }
+  .ui-d4 .d4-dws-side { padding: 16px; }
+  .ui-d4 .d4-dws-c { padding: 4px 12px 12px; }
+}
+@media (max-width: 760px) {
+  .ui-d4 .d4-dws-mseg > .d4-seg-item { width: auto; padding: 0 14px; }
+  .ui-d4 .d4-dws-mseg > .d4-seg-item > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }

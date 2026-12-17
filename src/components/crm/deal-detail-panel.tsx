@@ -513,6 +513,8 @@ export function DealDetailPanel({
   const SIDEBAR_WIDTH_MIN = 280
   const SIDEBAR_WIDTH_MAX = 560
   const SIDEBAR_WIDTH_DEFAULT = 340
+  /** D4: lateral de 360 px do protótipo (`.b-dws-side`) até o operador arrastar. */
+  const SIDEBAR_WIDTH_DEFAULT_D4 = 360
   const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
     if (typeof window === "undefined") return SIDEBAR_WIDTH_DEFAULT
     const raw = window.localStorage.getItem(SIDEBAR_WIDTH_STORAGE_KEY)
@@ -520,6 +522,16 @@ export function DealDetailPanel({
     if (!Number.isFinite(parsed)) return SIDEBAR_WIDTH_DEFAULT
     return Math.min(SIDEBAR_WIDTH_MAX, Math.max(SIDEBAR_WIDTH_MIN, parsed))
   })
+  const [widthTouched, setWidthTouched] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false
+    try {
+      return window.localStorage.getItem(SIDEBAR_WIDTH_STORAGE_KEY) != null
+    } catch {
+      return false
+    }
+  })
+  const widthDefault = d4 ? SIDEBAR_WIDTH_DEFAULT_D4 : SIDEBAR_WIDTH_DEFAULT
+  const asideWidth = d4 && !widthTouched ? SIDEBAR_WIDTH_DEFAULT_D4 : sidebarWidth
   const resizeRef = useRef<{ startX: number; startWidth: number } | null>(null)
 
   const onResizeMove = useCallback((e: MouseEvent) => {
@@ -557,7 +569,8 @@ export function DealDetailPanel({
   const onResizeStart = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
       e.preventDefault()
-      resizeRef.current = { startX: e.clientX, startWidth: sidebarWidth }
+      resizeRef.current = { startX: e.clientX, startWidth: asideWidth }
+      setWidthTouched(true)
       // Visual hint enquanto arrasta — cursor global e bloqueio de seleção
       // de texto evitam "fantasmas" de highlight ao puxar rápido.
       document.body.style.cursor = "col-resize"
@@ -565,7 +578,7 @@ export function DealDetailPanel({
       window.addEventListener("mousemove", onResizeMove)
       window.addEventListener("mouseup", onResizeEnd)
     },
-    [sidebarWidth, onResizeMove, onResizeEnd],
+    [asideWidth, onResizeMove, onResizeEnd],
   )
 
   // Seções visíveis na aba ativa (Origem/Tags são fixos, fora daqui).
@@ -634,6 +647,7 @@ export function DealDetailPanel({
           "flex h-full min-h-0 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] shadow-[var(--glass-shadow)] backdrop-blur-md",
           !crmOnly && isMobile && "max-h-[42vh] h-auto shrink-0",
           crmOnly && "rounded-none border-0 shadow-none",
+          d4 && !crmOnly && "d4-dws-side",
         )}
       >
         <div className={cn("shrink-0 px-3", crmOnly ? "pt-1.5" : "pt-2")}>
@@ -680,22 +694,28 @@ export function DealDetailPanel({
     return (
       <div
         className="fixed inset-0 z-50 translate-x-0 transition-transform duration-300 ease-out"
-        style={{
-          background:
-            "linear-gradient(135deg, var(--bg-base) 0%, var(--bg-mesh-1) 40%, var(--bg-mesh-2) 70%, var(--bg-base) 100%)",
-          backgroundAttachment: "fixed",
-        }}
+        data-d4-part={d4 ? "dws-root" : undefined}
+        style={
+          d4
+            ? undefined
+            : {
+                background:
+                  "linear-gradient(135deg, var(--bg-base) 0%, var(--bg-mesh-1) 40%, var(--bg-mesh-2) 70%, var(--bg-base) 100%)",
+                backgroundAttachment: "fixed",
+              }
+        }
       >
-        <div className="flex h-full flex-col gap-3.5 overflow-hidden p-4">
+        <div className={cn("flex h-full flex-col gap-3.5 overflow-hidden p-4", d4 && "d4-dws")}>
           <div
             className={cn(
               "min-h-0 flex-1 overflow-hidden",
               isMobile ? "flex flex-col gap-2" : "grid gap-1",
+              d4 && !isMobile && "d4-dws-grid",
             )}
             style={
               !isMobile
                 ? {
-                    gridTemplateColumns: `${sidebarWidth}px 8px minmax(0, 1fr)`,
+                    gridTemplateColumns: `${asideWidth}px 8px minmax(0, 1fr)`,
                     gridTemplateRows: "minmax(0, 1fr)",
                   }
                 : undefined
@@ -709,9 +729,10 @@ export function DealDetailPanel({
               className={cn(
                 "flex h-full min-h-0 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] shadow-[var(--glass-shadow)] backdrop-blur-md",
                 isMobile && "flex-1",
+                d4 && "d4-dws-c",
               )}
             >
-              <TabsBar activeTab="conversa" onChange={() => undefined} />
+              <TabsBar activeTab="conversa" onChange={() => undefined} d4={d4} />
               <ConversationThreadSkeleton />
             </main>
           </div>
@@ -768,8 +789,9 @@ export function DealDetailPanel({
           : "fixed inset-0 z-50 transition-transform duration-300 ease-out",
         !crmOnly && (isOpen ? "translate-x-0" : "translate-x-full"),
       )}
+      data-d4-part={d4 && !crmOnly ? "dws-root" : undefined}
       style={
-        crmOnly
+        crmOnly || d4
           ? undefined
           : {
               background:
@@ -782,6 +804,7 @@ export function DealDetailPanel({
         className={cn(
           "flex h-full flex-col overflow-hidden",
           crmOnly ? "gap-0 p-0" : "gap-3.5 p-4",
+          d4 && !crmOnly && "d4-dws",
         )}
       >
         {/* Barra de topo REMOVIDA (jul/26): duplicava nome/#id/telefone que já
@@ -794,6 +817,33 @@ export function DealDetailPanel({
             painel por vez (paridade com o Inbox), já que empilhar aside +
             chat cortava as mensagens em telas pequenas. */}
         {!crmOnly && isMobile && (
+          d4 ? (
+            <div className="d4-dws-mbar">
+              <button type="button" onClick={onClose} className="d4-btn d4-dws-mback" data-variant="ghost">
+                <IconArrowLeft aria-hidden />
+                <span>Voltar</span>
+              </button>
+              <div className="d4-seg d4-dws-mseg" role="group" aria-label="Mostrar">
+                {(
+                  [
+                    ["chat", "Chat", IconMessageCircle],
+                    ["negocio", "Negócio", IconBriefcase],
+                  ] as const
+                ).map(([id, label, Icon]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className="d4-seg-item"
+                    aria-pressed={mobilePaneTab === id}
+                    onClick={() => setMobilePaneTab(id)}
+                  >
+                    <Icon aria-hidden />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
           <div className="flex min-w-0 shrink-0 items-center gap-1 overflow-hidden border-b border-[var(--glass-border)] bg-[var(--glass-bg)] px-2 py-1.5">
             <button
               type="button"
@@ -833,16 +883,27 @@ export function DealDetailPanel({
               </button>
             </div>
           </div>
+          )
         )}
+        {d4 && !crmOnly && !isMobile ? (
+          <DealPageHeadD4
+            deal={deal}
+            caption={dealCaptionD4(deal, sortedFunnel, currentSegIdx)}
+            onClose={onClose}
+            headerActionsSlot={headerActionsSlot}
+            moreActionsSlot={moreActionsSlot}
+          />
+        ) : null}
         <div
           className={cn(
             "min-h-0 flex-1 overflow-hidden",
             crmOnly ? "flex" : isMobile ? "flex flex-col gap-2" : "grid gap-1",
+            d4 && !crmOnly && !isMobile && "d4-dws-grid",
           )}
           style={
             !crmOnly && !isMobile
               ? {
-                  gridTemplateColumns: `${sidebarWidth}px 8px minmax(0, 1fr)`,
+                  gridTemplateColumns: `${asideWidth}px 8px minmax(0, 1fr)`,
                   gridTemplateRows: "minmax(0, 1fr)",
                 }
               : undefined
@@ -857,6 +918,7 @@ export function DealDetailPanel({
                 ? "w-full rounded-none border-0 shadow-none"
                 : "rounded-[var(--radius-xl)] border border-[var(--glass-border)] shadow-[var(--glass-shadow)]",
               !crmOnly && isMobile && "flex-1",
+              d4 && !crmOnly && "d4-dws-side",
             )}
           >
             {/* Cabeçalho fixo: hero do negócio — paridade visual com o
@@ -929,6 +991,8 @@ export function DealDetailPanel({
                   currentSegIdx={currentSegIdx}
                   collapsed={heroCollapsed}
                   onToggleCollapsed={toggleHeroCollapsed}
+                  inPage={!crmOnly && !isMobile}
+                  hideBack={!crmOnly && isMobile}
                 />
               ) : (
               <>
@@ -1596,7 +1660,7 @@ export function DealDetailPanel({
             role="separator"
             aria-label="Redimensionar painel de detalhes"
             aria-orientation="vertical"
-            aria-valuenow={sidebarWidth}
+            aria-valuenow={asideWidth}
             aria-valuemin={SIDEBAR_WIDTH_MIN}
             aria-valuemax={SIDEBAR_WIDTH_MAX}
             tabIndex={0}
@@ -1604,11 +1668,12 @@ export function DealDetailPanel({
             onDoubleClick={() => {
               // Duplo-clique restaura o tamanho default — atalho útil
               // pra desfazer um arrasto acidental.
-              setSidebarWidth(SIDEBAR_WIDTH_DEFAULT)
+              setSidebarWidth(widthDefault)
+              setWidthTouched(true)
               try {
                 window.localStorage.setItem(
                   SIDEBAR_WIDTH_STORAGE_KEY,
-                  String(SIDEBAR_WIDTH_DEFAULT),
+                  String(widthDefault),
                 )
               } catch {
                 /* fail-silent */
@@ -1618,12 +1683,14 @@ export function DealDetailPanel({
               if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return
               e.preventDefault()
               const step = e.shiftKey ? 32 : 16
-              setSidebarWidth((w) => {
+              const base = asideWidth
+              setWidthTouched(true)
+              setSidebarWidth(() => {
                 const next = Math.min(
                   SIDEBAR_WIDTH_MAX,
                   Math.max(
                     SIDEBAR_WIDTH_MIN,
-                    w + (e.key === "ArrowRight" ? step : -step),
+                    base + (e.key === "ArrowRight" ? step : -step),
                   ),
                 )
                 try {
@@ -1656,9 +1723,10 @@ export function DealDetailPanel({
               className={cn(
                 "flex h-full min-h-0 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] backdrop-blur-md shadow-[var(--glass-shadow)]",
                 isMobile && "flex-1",
+                d4 && "d4-dws-c",
               )}
             >
-              <TabsBar activeTab={activeTab} onChange={setActiveTab} />
+              <TabsBar activeTab={activeTab} onChange={setActiveTab} d4={d4} />
               <div className="min-h-0 flex-1 overflow-hidden">
                 {tabContentOverride[activeTab]}
               </div>
@@ -1672,9 +1740,10 @@ export function DealDetailPanel({
               className={cn(
                 "relative flex h-full min-h-0 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] backdrop-blur-md shadow-[var(--glass-shadow)]",
                 isMobile && "flex-1",
+                d4 && "d4-dws-c",
               )}
             >
-              <TabsBar activeTab={activeTab} onChange={setActiveTab} />
+              <TabsBar activeTab={activeTab} onChange={setActiveTab} d4={d4} />
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
                 {chatSlot}
               </div>
@@ -1686,9 +1755,10 @@ export function DealDetailPanel({
               className={cn(
                 "flex h-full min-h-0 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] backdrop-blur-md shadow-[var(--glass-shadow)]",
                 isMobile && "flex-1",
+                d4 && "d4-dws-c",
               )}
             >
-              <TabsBar activeTab={activeTab} onChange={setActiveTab} />
+              <TabsBar activeTab={activeTab} onChange={setActiveTab} d4={d4} />
               <div className="min-h-0 flex-1 overflow-hidden">
                 <ChatArea
                   contact={{ name: deal.name, badge: "enterprise", badgeLabel: "ENTERPRISE" }}
@@ -1714,12 +1784,22 @@ export function DealDetailPanel({
  * ocultar eventos e encerrar/reabrir vivem no header/kebab do ChatArea
  * (host canônico) dentro da aba Conversa.
  */
+/** Rótulos da D4 (protótipo `DW_TABS`): mesmos da conversa da Inbox na D4. */
+const TAB_LABELS_D4: Partial<Record<TabId, string>> = {
+  timeline: "Linha do tempo",
+  chamadas: "Ligações",
+  keeps: "Keeps",
+}
+
 function TabsBar({
   activeTab,
   onChange,
+  d4 = false,
 }: {
   activeTab: TabId
   onChange: (id: TabId) => void
+  /** Nova interface: abas sem ícone, rótulos do protótipo. */
+  d4?: boolean
 }) {
   return (
     <div data-d4-part="tabs" className="shrink-0 border-b border-[var(--glass-border-subtle)]">
@@ -1746,8 +1826,8 @@ function TabsBar({
                       : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]",
                   )}
                 >
-                  <Icon size={14} />
-                  {tab.label}
+                  {d4 ? null : <Icon size={14} />}
+                  {d4 ? (TAB_LABELS_D4[tab.id] ?? tab.label) : tab.label}
                   {tab.count !== undefined && (
                     <span
                       className={cn(
@@ -2093,6 +2173,68 @@ function formatMoney(v: number | string | null | undefined): string | undefined 
   return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
 }
 
+/** Legenda K05 da D4: "#N · funil · Etapa X de Y" (sem funil carregado, só "#N · funil"). */
+function dealCaptionD4(
+  deal: DealDetail,
+  sortedFunnel: { id: string; name: string; color: string; position: number }[] | null | undefined,
+  currentSegIdx: number,
+): string {
+  const total = sortedFunnel?.length ?? 0
+  const number = deal.number ?? deal.id.slice(-6).toUpperCase()
+  return total > 0 && currentSegIdx >= 0
+    ? formatDealHeaderCaptionD4(number, deal.pipelineName ?? "Funil de vendas", currentSegIdx + 1, total)
+    : `#${number} · ${deal.pipelineName ?? "Funil de vendas"}`
+}
+
+/**
+ * Cabeçalho da página do negócio na D4 (≥ 768 px) — protótipo `.b-dws-head`
+ * (cabeçalho canônico de página de detalhe): Voltar, título, legenda K05 com
+ * os selos de status e "Mais ações". O cabeçalho escuro da lateral deixa de
+ * repetir Voltar e título.
+ */
+function DealPageHeadD4({
+  deal,
+  caption,
+  onClose,
+  headerActionsSlot,
+  moreActionsSlot,
+}: {
+  deal: DealDetail
+  caption: string
+  onClose: () => void
+  headerActionsSlot?: React.ReactNode
+  moreActionsSlot?: React.ReactNode
+}) {
+  const status = (deal.status ?? "OPEN").toUpperCase()
+  return (
+    <header className="d4-dws-head">
+      <button
+        type="button"
+        onClick={onClose}
+        className="d4-btn d4-dws-back"
+        data-variant="icon"
+        aria-label="Voltar para o Pipeline"
+      >
+        <IconArrowLeft aria-hidden />
+      </button>
+      <div className="d4-dws-head-main">
+        <h1 className="d4-dws-title">{deal.name}</h1>
+        <div className="d4-dws-sub">
+          <span>{caption}</span>
+          <D4DealBadges
+            status={{
+              won: status === "WON",
+              lostReason: status === "LOST" ? (deal.lostReason ?? null) : undefined,
+            }}
+          />
+        </div>
+      </div>
+      {headerActionsSlot ? <div className="d4-dws-acts">{headerActionsSlot}</div> : null}
+      {moreActionsSlot ? <div className="d4-dws-acts d4-dws-more">{moreActionsSlot}</div> : null}
+    </header>
+  )
+}
+
 /**
  * Cabeçalho do negócio na nova interface (D4) — protótipo `heroBody`
  * (d4-b.js) e `.b-dhero` (d4-b.css): cartão azul-escuro, "Voltar" e ações em
@@ -2113,6 +2255,8 @@ function DealHeroD4({
   currentSegIdx,
   collapsed,
   onToggleCollapsed,
+  inPage = false,
+  hideBack = false,
 }: {
   deal: DealDetail
   onClose: () => void
@@ -2126,46 +2270,57 @@ function DealHeroD4({
   currentSegIdx: number
   collapsed: boolean
   onToggleCollapsed: () => void
+  /** Página do negócio (≥ 768 px): Voltar, título, selos e ações ficam no
+   *  cabeçalho da página; o cartão escuro mostra só etapa, valor, faixa e
+   *  dados (protótipo `.b-dws-hero` com `.b-dws-bar`/`.b-dws-id` ocultos). */
+  inPage?: boolean
+  /** Celular: o Voltar fica na barra Chat | Negócio (protótipo `.b-dws-mbar`). */
+  hideBack?: boolean
 }) {
   const status = (deal.status ?? "OPEN").toUpperCase()
   const total = sortedFunnel?.length ?? 0
+  const isCollapsed = inPage ? false : collapsed
   const tone: D4StageTone =
     status === "WON" ? "won" : status === "LOST" ? "lost" : Math.max(0, currentSegIdx) + 1
   const toneAttr = tone === "won" || tone === "lost" ? tone : String(((tone - 1) % 4) + 1)
-  const number = deal.number ?? deal.id.slice(-6).toUpperCase()
-  const caption =
-    total > 0 && currentSegIdx >= 0
-      ? formatDealHeaderCaptionD4(number, deal.pipelineName ?? "Funil de vendas", currentSegIdx + 1, total)
-      : `#${number} · ${deal.pipelineName ?? "Funil de vendas"}`
+  const caption = dealCaptionD4(deal, sortedFunnel, currentSegIdx)
   const valueNum = deal.value == null || deal.value === "" ? 0 : Number(deal.value)
   const lostReason = status === "LOST" ? deal.lostReason?.trim() || null : null
 
   return (
     <>
-      <header className="d4-hero" data-si={toneAttr}>
-        <div className="d4-hero-bar">
-          <button type="button" onClick={onClose} className="d4-btn d4-hero-back">
-            <IconArrowLeft aria-hidden />
-            <span>Voltar</span>
-          </button>
-          <span className="d4-pipe-spacer" />
-          {headerActionsSlot ? <div className="d4-hero-acts">{headerActionsSlot}</div> : null}
-          {moreActionsSlot ? <div className="d4-hero-acts">{moreActionsSlot}</div> : null}
-        </div>
-
-        <div className="d4-hero-id">
-          <h2 className="d4-hero-title">{deal.name}</h2>
-          <p className="d4-hero-cap">{caption}</p>
-        </div>
-
-        {!collapsed && (
+      <header className="d4-hero" data-si={toneAttr} data-d4-in-page={inPage ? "" : undefined}>
+        {inPage ? null : (
           <>
-            <D4DealBadges
-              status={{
-                won: status === "WON",
-                lostReason: status === "LOST" ? (deal.lostReason ?? null) : undefined,
-              }}
-            />
+            <div className="d4-hero-bar">
+              {hideBack ? null : (
+                <button type="button" onClick={onClose} className="d4-btn d4-hero-back">
+                  <IconArrowLeft aria-hidden />
+                  <span>Voltar</span>
+                </button>
+              )}
+              <span className="d4-pipe-spacer" />
+              {headerActionsSlot ? <div className="d4-hero-acts">{headerActionsSlot}</div> : null}
+              {moreActionsSlot ? <div className="d4-hero-acts">{moreActionsSlot}</div> : null}
+            </div>
+
+            <div className="d4-hero-id">
+              <h2 className="d4-hero-title">{deal.name}</h2>
+              <p className="d4-hero-cap">{caption}</p>
+            </div>
+          </>
+        )}
+
+        {!isCollapsed && (
+          <>
+            {inPage ? null : (
+              <D4DealBadges
+                status={{
+                  won: status === "WON",
+                  lostReason: status === "LOST" ? (deal.lostReason ?? null) : undefined,
+                }}
+              />
+            )}
             <div className="d4-hero-line">
               <div className="d4-hero-stage">
                 {stageDropdownSlot ?? (
@@ -2238,15 +2393,17 @@ function DealHeroD4({
           </>
         )}
 
-        <button
-          type="button"
-          onClick={onToggleCollapsed}
-          aria-label={collapsed ? "Expandir cabeçalho" : "Recolher cabeçalho"}
-          aria-expanded={!collapsed}
-          className="d4-hero-collapse"
-        >
-          {collapsed ? <IconChevronDown aria-hidden /> : <IconChevronUp aria-hidden />}
-        </button>
+        {inPage ? null : (
+          <button
+            type="button"
+            onClick={onToggleCollapsed}
+            aria-label={collapsed ? "Expandir cabeçalho" : "Recolher cabeçalho"}
+            aria-expanded={!collapsed}
+            className="d4-hero-collapse"
+          >
+            {collapsed ? <IconChevronDown aria-hidden /> : <IconChevronUp aria-hidden />}
+          </button>
+        )}
       </header>
 
       {lostReason ? (
