@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import { IconDownload, IconFile, IconPlayerPlay, IconStarFilled } from "@tabler/icons-react"
 import { cn } from "@/lib/utils"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import {
   LazyChatDocument,
   LazyChatImage,
@@ -31,7 +32,30 @@ function MediaFallback({
   label: string
   href?: string | null
 }) {
+  const d4 = useUiD4Active()
   const Icon = kind === "video" ? IconPlayerPlay : IconFile
+  if (d4) {
+    const d4Body = (
+      <>
+        <span className="d4-bub-tile" aria-hidden="true">
+          <Icon />
+        </span>
+        <span className="d4-bub-file-tx">
+          <strong>{label}</strong>
+        </span>
+        {href ? <IconDownload className="d4-bub-file-ic" aria-hidden="true" /> : null}
+      </>
+    )
+    return href ? (
+      <a href={href} target="_blank" rel="noopener noreferrer" className="d4-bub-file">
+        {d4Body}
+      </a>
+    ) : (
+      <div className="d4-bub-file" data-unavailable="">
+        {d4Body}
+      </div>
+    )
+  }
   const body = (
     <>
       <div

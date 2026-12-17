@@ -39,7 +39,7 @@ export function Row({
         className,
       )}
     >
-      <span className="flex shrink-0 items-center gap-2 font-medium text-slate-500">
+      <span data-d4-part="row-label" className="flex shrink-0 items-center gap-2 font-medium text-slate-500">
         {icon}
         {label}
       </span>

@@ -7,7 +7,8 @@ import { expect, expectUi, test } from "./fixtures";
 
 test("Inbox: abre a conversa e prepara uma resposta", async ({ page, ui, pageErrors }) => {
   await page.goto("/inbox");
-  await expect(page.getByRole("heading", { name: "Caixa de entrada" })).toBeVisible();
+  const titulo = ui === "d4" ? "Inbox" : "Caixa de entrada";
+  await expect(page.getByRole("heading", { name: titulo, exact: true }).first()).toBeVisible();
   await page.getByText("Ana Beatriz Costa").first().click();
   await expect(page.getByText("Selecione uma conversa")).toHaveCount(0);
   await expect(page.getByText("Top! Manda a proposta por favor").first()).toBeVisible();

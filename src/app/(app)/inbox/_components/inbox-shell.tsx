@@ -57,7 +57,8 @@ function InboxTabletBody({
     >
       {conversationColumn}
       {chat}
-      {hasActiveConversation && !drawerOpen ? (
+      {/* D4: abre pelo botão "Negócio" do cabeçalho da conversa (protótipo). */}
+      {hasActiveConversation && !drawerOpen && !d4 ? (
         <button
           type="button"
           onClick={() => onDrawerChange(true)}
@@ -81,9 +82,14 @@ function InboxTabletBody({
             data-testid="inbox-tablet-drawer"
             role="dialog"
             aria-label="Detalhes do contato"
-            className="absolute inset-y-0 right-0 z-40 w-[min(380px,92%)] overflow-hidden rounded-[var(--radius-xl)] shadow-[0_12px_32px_rgba(15,23,42,0.28)]"
+            className={cn(
+              "absolute inset-y-0 right-0 z-40 w-[min(380px,92%)] overflow-hidden shadow-[0_12px_32px_rgba(15,23,42,0.28)]",
+              d4 ? "rounded-[28px]" : "rounded-[var(--radius-xl)]",
+            )}
           >
             {aside}
+            {/* D4: o "Fechar" fica no cabeçalho escuro do painel. */}
+            {d4 ? null : (
             <button
               type="button"
               onClick={() => onDrawerChange(false)}
@@ -92,6 +98,7 @@ function InboxTabletBody({
             >
               <IconX size={16} />
             </button>
+            )}
           </div>
         </>
       ) : null}

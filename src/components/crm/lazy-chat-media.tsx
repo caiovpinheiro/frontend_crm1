@@ -10,6 +10,7 @@ import {
 
 import { ImageLightbox } from "@/components/crm/image-lightbox";
 import { cn } from "@/lib/utils";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 export type LazyChatMediaKind = "image" | "video" | "audio" | "document";
 
@@ -53,8 +54,41 @@ export function LazyChatMediaPlaceholder({
   href?: string;
   download?: boolean;
 }) {
+  const d4 = useUiD4Active();
   const Icon =
     kind === "image" ? IconPhoto : kind === "document" ? IconFile : IconPlayerPlay;
+  if (d4) {
+    // Nova interface (D4): `.bub-file` do protótipo — sem cartão próprio
+    // (herda a cor da bolha), ladrilho de 36 px, nome e tipo.
+    const d4Inner = (
+      <>
+        <span className="d4-bub-tile" aria-hidden="true">
+          <Icon />
+        </span>
+        <span className="d4-bub-file-tx">
+          <strong>{fileName}</strong>
+          <span>
+            {kindLabel(kind)}
+            {durationLabel ? ` · ${durationLabel}` : ""}
+          </span>
+        </span>
+        {kind === "document" ? (
+          <IconDownload className="d4-bub-file-ic" aria-hidden="true" />
+        ) : (
+          <span className="d4-bub-file-act">{actionLabel(kind)}</span>
+        )}
+      </>
+    );
+    return href ? (
+      <a href={href} target="_blank" rel="noopener noreferrer" download={download || undefined} className="d4-bub-file">
+        {d4Inner}
+      </a>
+    ) : (
+      <button type="button" onClick={onAction} className="d4-bub-file">
+        {d4Inner}
+      </button>
+    );
+  }
   const inner = (
     <>
       <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">

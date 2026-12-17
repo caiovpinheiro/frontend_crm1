@@ -12,6 +12,7 @@ import {
   IconStarFilled,
 } from "@tabler/icons-react"
 import { cn } from "@/lib/utils"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { EmojiPicker } from "@/components/inbox/emoji-picker"
 import { QUICK_REACTIONS } from "./constants"
 import type { Message } from "./types"
@@ -64,6 +65,7 @@ export function MessageActionsMenu({
   /** Esconde Fixar/Favoritar quando não há handler (grupos WhatsApp). O inbox não usa. */
   hideUnavailableActions?: boolean
 }) {
+  const d4 = useUiD4Active()
   const setOpen = useCallback(
     (next: boolean | ((current: boolean) => boolean)) => {
       onOpenChange(typeof next === "function" ? next(open) : next)
@@ -201,16 +203,22 @@ export function MessageActionsMenu({
           aria-label="Reagir à mensagem"
           title="Reagir"
           aria-expanded={open}
-          className={cn(
-            "flex h-7 w-7 items-center justify-center rounded-full border border-black/5 shadow-[0_2px_6px_rgba(15,20,40,0.22)] transition-opacity",
-            isOutgoing ? "mr-1" : "ml-1",
-            open
-              ? "opacity-100"
-              : "pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100",
-          )}
-          style={{ background: "#ffffff", color: "#334155" }}
+          aria-haspopup="menu"
+          data-open={d4 && open ? "" : undefined}
+          className={
+            d4
+              ? "d4-bub-react-btn"
+              : cn(
+                  "flex h-7 w-7 items-center justify-center rounded-full border border-black/5 shadow-[0_2px_6px_rgba(15,20,40,0.22)] transition-opacity",
+                  isOutgoing ? "mr-1" : "ml-1",
+                  open
+                    ? "opacity-100"
+                    : "pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100",
+                )
+          }
+          style={d4 ? undefined : { background: "#ffffff", color: "#334155" }}
         >
-          <IconMoodPlus size={16} stroke={2.1} />
+          <IconMoodPlus size={d4 ? 18 : 16} stroke={2.1} aria-hidden />
         </button>
       </div>
 
@@ -219,32 +227,43 @@ export function MessageActionsMenu({
             <div
               ref={contentRef}
               role="menu"
-              style={{
-                position: "fixed",
-                top: coords.top,
-                left: coords.left,
-                background: "#ffffff",
-                color: "#0f172a",
-              }}
-              className={cn(
-                "z-[100] max-w-[calc(100vw-16px)] overflow-hidden rounded-[var(--radius-lg)] border border-black/5 shadow-[0_12px_32px_rgba(15,20,40,0.22)]",
-                emojiPickerOpen ? "w-[288px]" : "w-[224px]",
-              )}
+              aria-label="Ações da mensagem"
+              style={
+                d4
+                  ? { position: "fixed", top: coords.top, left: coords.left }
+                  : {
+                      position: "fixed",
+                      top: coords.top,
+                      left: coords.left,
+                      background: "#ffffff",
+                      color: "#0f172a",
+                    }
+              }
+              className={
+                d4
+                  ? cn("d4-menu d4-msg-menu", emojiPickerOpen && "d4-msg-menu-wide")
+                  : cn(
+                      "z-[100] max-w-[calc(100vw-16px)] overflow-hidden rounded-[var(--radius-lg)] border border-black/5 shadow-[0_12px_32px_rgba(15,20,40,0.22)]",
+                      emojiPickerOpen ? "w-[288px]" : "w-[224px]",
+                    )
+              }
               onClick={(e) => e.stopPropagation()}
             >
               {/* Barra de reações rápidas — sempre visível. Se onReact
                   não estiver plugado, ainda mostramos, mas emoji clica
                   no stub (fecha menu) até o container implementar. */}
               <div
-                className="flex items-center gap-0.5 border-b px-1.5 py-1"
-                style={{ borderColor: "#e2e8f0", background: "#f8fafc" }}
+                {...(d4 ? { role: "group", "aria-label": "Reações rápidas" } : {})}
+                className={d4 ? "d4-msg-quick" : "flex items-center gap-0.5 border-b px-1.5 py-1"}
+                style={d4 ? undefined : { borderColor: "#e2e8f0", background: "#f8fafc" }}
               >
                 {QUICK_REACTIONS.map((emoji) => (
                   <button
                     key={emoji}
                     type="button"
                     onClick={() => handleReact(emoji)}
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-lg transition-transform hover:scale-125 hover:bg-white"
+                    role={d4 ? "menuitem" : undefined}
+                    className={d4 ? "d4-msg-emo" : "flex h-8 w-8 items-center justify-center rounded-full text-lg transition-transform hover:scale-125 hover:bg-white"}
                     aria-label={`Reagir com ${emoji}`}
                   >
                     {emoji}
@@ -262,8 +281,9 @@ export function MessageActionsMenu({
                 </div>
               ) : null}
 
-              <ul className={cn("py-1", emojiPickerOpen && "hidden")}>
+              <ul role={d4 ? "none" : undefined} className={cn(d4 ? "d4-msg-list" : "py-1", emojiPickerOpen && "hidden")}>
                 <MenuItem
+                  d4={d4}
                   icon={<IconArrowBackUp size={15} />}
                   label="Responder"
                   onClick={() => {
@@ -276,6 +296,7 @@ export function MessageActionsMenu({
                   }}
                 />
                 <MenuItem
+                  d4={d4}
                   icon={<IconMoodPlus size={15} />}
                   label="Reagir"
                   onClick={() => {
@@ -291,6 +312,7 @@ export function MessageActionsMenu({
                     o ForwardDialog quando conhece a conversa). */}
                 {onForward ? (
                   <MenuItem
+                    d4={d4}
                     icon={<IconShare2 size={15} />}
                     label="Encaminhar"
                     onClick={() => {
@@ -302,6 +324,7 @@ export function MessageActionsMenu({
                 {hideUnavailableActions && !onPin ? null : (
                   <>
                   <MenuItem
+                    d4={d4}
                     icon={
                       message.isPinnedMessage ? (
                         <IconPinFilled size={15} className="text-[var(--brand-primary)]" />
@@ -320,6 +343,7 @@ export function MessageActionsMenu({
                     }}
                   />
                   <MenuItem
+                    d4={d4}
                     icon={
                       message.isFavorited ? (
                         <IconStarFilled size={15} className="text-amber-500" />
@@ -341,6 +365,7 @@ export function MessageActionsMenu({
                 )}
                 {canCopy && (
                   <MenuItem
+                    d4={d4}
                     icon={<IconCopy size={15} />}
                     label={copied ? "Copiado!" : "Copiar"}
                     onClick={handleCopy}
@@ -359,11 +384,23 @@ function MenuItem({
   icon,
   label,
   onClick,
+  d4 = false,
 }: {
   icon: ReactNode
   label: string
   onClick: () => void
+  d4?: boolean
 }) {
+  if (d4) {
+    return (
+      <li role="none">
+        <button type="button" onClick={onClick} role="menuitem" className="d4-menu-item">
+          {icon}
+          <span>{label}</span>
+        </button>
+      </li>
+    )
+  }
   return (
     <li>
       <button

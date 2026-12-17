@@ -135,10 +135,13 @@ export function ReactionBadge({
   reactions,
   anchor,
   onClick,
+  d4 = false,
 }: {
   reactions: NonNullable<Message["reactions"]>
   anchor: "left" | "right"
   onClick?: () => void
+  /** Nova interface (D4): pílula `.bub-react` do protótipo. */
+  d4?: boolean
 }) {
   // Agrupa por emoji (contagem). WhatsApp 1:1 quase sempre entrega
   // apenas uma reação por bolha; a agregação é defensiva para grupos
@@ -172,7 +175,12 @@ export function ReactionBadge({
             }
           : undefined
       }
-      className={cn(
+      aria-label={
+        onClick
+          ? `Reações: ${entries.map(([e]) => e).join(" ")}${total > 1 ? ` (${total})` : ""}`
+          : undefined
+      }
+      className={d4 ? "d4-bub-react" : cn(
         // top-full -mt-1: pílula na frente da borda, ~4px sobre o card —
         // abaixo do horário (bottom-2) pra não cobrir time/ticks.
         "absolute top-full z-20 -mt-1 flex items-center gap-0.5 overflow-visible rounded-full border border-black/5 bg-white px-1.5 py-0.5 shadow-[0_2px_6px_rgba(15,20,40,0.18)]",
@@ -182,12 +190,12 @@ export function ReactionBadge({
       title={reactions.map((r) => r.emoji).join(" ")}
     >
       {entries.slice(0, 2).map(([emoji]) => (
-        <span key={emoji} className="text-[13px] leading-none">
+        <span key={emoji} className={d4 ? undefined : "text-[13px] leading-none"}>
           {emoji}
         </span>
       ))}
       {total > 1 && (
-        <span className="ml-0.5 font-display text-[10px] font-semibold text-slate-600">
+        <span className={d4 ? "d4-bub-react-n" : "ml-0.5 font-display text-[10px] font-semibold text-slate-600"}>
           {total}
         </span>
       )}

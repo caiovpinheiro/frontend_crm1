@@ -59,22 +59,34 @@ describe("AssigneePopover variant d4", () => {
     expect(badge?.textContent).toContain("IA atendendo");
   });
 
-  it("menu: busca filtra, rádio marca o atual e escolher atribui", () => {
+  it("diálogo: busca filtra, rádio marca o atual e escolher atribui", () => {
     render(
       <AssigneePopover conversationId="c1" currentAssigneeId="u1" currentAssigneeName="Thiago Souza" variant="d4" />,
     );
     fireEvent.click(document.querySelector(".d4-cvi-who")!);
-    const menu = screen.getByRole("menu");
-    expect(menu.classList.contains("d4-own")).toBe(true);
+    const dialog = screen.getByRole("dialog", { name: "Responsável" });
+    expect(dialog.classList.contains("d4-own")).toBe(true);
+    // o menu só tem as pessoas (e "Remover"); busca e escopo ficam fora dele
+    const menu = screen.getByRole("menu", { name: "Pessoas" });
+    expect(menu.querySelector("input")).toBeNull();
     const radios = screen.getAllByRole("menuitemradio");
     expect(radios.map((r) => r.getAttribute("aria-checked"))).toEqual(["true", "false"]);
-    fireEvent.change(document.querySelector(".d4-own-q")!, { target: { value: "raf" } });
+    fireEvent.change(screen.getByRole("searchbox", { name: "Buscar pessoa" }), { target: { value: "raf" } });
     expect(screen.getAllByRole("menuitemradio")).toHaveLength(1);
     fireEvent.click(screen.getByRole("menuitemradio", { name: /Rafael/ }));
     expect(h.mutate).toHaveBeenCalledWith(
       { conversationId: "c1", assignedToId: "u2", keepDealOwner: false },
       expect.anything(),
     );
+  });
+
+  it("Esc fecha o diálogo e devolve o foco ao gatilho", () => {
+    render(<AssigneePopover conversationId="c1" currentAssigneeId="u1" currentAssigneeName="Thiago Souza" variant="d4" />);
+    const trigger = document.querySelector(".d4-cvi-who") as HTMLElement;
+    fireEvent.click(trigger);
+    fireEvent.keyDown(screen.getByRole("searchbox", { name: "Buscar pessoa" }), { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Responsável" })).toBeNull();
+    expect(document.activeElement).toBe(trigger);
   });
 
   it("Remover responsável só aparece com alguém atribuído", () => {

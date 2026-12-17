@@ -73,7 +73,7 @@ vi.mock("@/hooks/use-my-permissions", () => ({
 }));
 vi.mock("@/hooks/use-viewer-scope-sync", () => ({ useViewerScopeSync: () => {} }));
 vi.mock("@/hooks/use-user-role", () => ({ useUserRole: () => ({ isSuperAdmin: false }) }));
-vi.mock("@/hooks/use-media-query", () => ({ useViewportLayout: () => "desktop" }));
+vi.mock("@/hooks/use-media-query", () => ({ useViewportLayout: () => "desktop", useMediaQuery: () => false }));
 vi.mock("@/components/crm/nav-rail", () => ({ NavRail: () => null }));
 vi.mock("@/features/keeps/keep-peek-panel", () => ({ KeepPeekPanel: () => null }));
 vi.mock("@/features/inbox-v2/extras/inbox-period-calendar", () => ({

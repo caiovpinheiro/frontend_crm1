@@ -139,6 +139,16 @@ describe("InboxShell na nova interface (D4)", () => {
     expect(container.querySelector("[data-testid='inbox-tablet-body'].d4-ix")).toBeTruthy();
   });
 
+  it("tablet D4 (e D4 abaixo de 1280 px): sem abinha lateral nem segundo Fechar na gaveta", () => {
+    renderShell("tablet", { d4: true });
+    expect(screen.queryByLabelText("Abrir painel do contato")).toBeNull();
+    cleanup();
+    renderShell("tablet", { d4: true, drawerOpen: true });
+    const drawer = screen.getByTestId("inbox-tablet-drawer");
+    expect(drawer.querySelector('button[aria-label="Fechar painel do contato"]')).toBeNull();
+    expect(drawer.className).toContain("rounded-[28px]");
+  });
+
   it("celular: lista com cabeçalho D4; conversa aberta volta à barra compacta", () => {
     const { container } = renderShell("mobile", { d4: true, hasActiveConversation: false });
     expect(screen.getByRole("heading", { level: 1, name: "Inbox" })).toBeTruthy();
