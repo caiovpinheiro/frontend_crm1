@@ -54,6 +54,8 @@ import { useCan } from "@/hooks/use-my-permissions";
 import { ProductDialog } from "./product-dialog";
 import { WhatsAppCatalogDialog } from "./whatsapp-catalog-dialog";
 import { KIND_LABEL, type ProductKind } from "./types";
+import { ProductsListD4 } from "./products-list-d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 type ProductRow = {
   id: string;
@@ -145,6 +147,7 @@ export function ProductsV2Page({
   const canIo = role === "ADMIN" || role === "MANAGER";
   // Cadastro de produtos: só quem tem a permissão (Administrador e Gestor).
   // O servidor já recusa; aqui os botões somem para não levar a um erro.
+  const d4 = useUiD4Active();
   const canCreate = useCan("product:create");
   const canEdit = useCan("product:edit");
   const canDelete = useCan("product:delete");
@@ -413,6 +416,39 @@ export function ProductsV2Page({
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3.5">
+      {d4 ? (
+        <ProductsListD4
+          total={products.length}
+          activeCount={products.filter((p) => p.isActive).length}
+          rows={sorted}
+          kindCounts={kindCounts}
+          kindFilter={kindFilter}
+          onKindFilter={setKindFilter}
+          loading={isLoading}
+          error={isError ? (error instanceof Error ? error.message : "Erro ao carregar produtos.") : null}
+          onRetry={() => void refetch()}
+          selected={selected}
+          allChecked={allChecked}
+          someChecked={someChecked}
+          onToggleAll={toggleAll}
+          onToggleOne={toggleOne}
+          dirFor={dirFor}
+          onSort={toggleSort}
+          canCreate={canCreate}
+          canEdit={canEdit}
+          canDelete={canDelete}
+          onCreate={openCreate}
+          onEdit={openEdit}
+          onDelete={(p) => setDeleting(products.find((x) => x.id === p.id) ?? null)}
+          onToggleActive={(p) => toggleActiveMut.mutate({ id: p.id, isActive: !p.isActive })}
+          togglingId={toggleActiveMut.isPending ? (toggleActiveMut.variables?.id ?? null) : null}
+          onClearSelection={() => setSelected(new Set())}
+          onBulkActive={(isActive) => bulkActiveMut.mutate({ ids: [...selected], isActive })}
+          bulkPending={bulkActiveMut.isPending}
+          onBulkDelete={() => setConfirmBulk(true)}
+        />
+      ) : (
+      <>
       <KpiStrip aria-label="Indicadores de produtos">
         <KpiCard
           label="Todos"
@@ -647,6 +683,8 @@ export function ProductsV2Page({
             );
           })}
         </MobileTableScroll>
+      )}
+      </>
       )}
 
       <ProductDialog

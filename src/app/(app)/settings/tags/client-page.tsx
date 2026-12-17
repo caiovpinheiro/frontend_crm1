@@ -48,6 +48,8 @@ import {
   SettingsV2Shell,
   useSettingsHeaderSlots,
 } from "../_v2-shell";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { TagsListD4 } from "./tags-d4";
 import { apiUrl } from "@/lib/api";
 import { AppLoading } from "@/components/crm/app-loading";
 import { cn } from "@/lib/utils";
@@ -120,6 +122,7 @@ function TagsPage() {
   const queryClient = useQueryClient();
   const slots = useSettingsHeaderSlots();
 
+  const d4 = useUiD4Active();
   const [kpiFilter, setKpiFilter] = React.useState<KpiFilter>("");
   const [filter, setFilter] = React.useState<FilterTab>("todos");
   const [search, setSearch] = React.useState("");
@@ -379,6 +382,30 @@ function TagsPage() {
     <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3.5">
       {isLoading ? (
         <AppLoading variant="inline" className="min-h-0 flex-1" />
+      ) : d4 ? (
+        <TagsListD4
+          all={tags.length}
+          rows={sorted}
+          unusedCount={unusedCount}
+          filtered={Boolean(kpiFilter || filter !== "todos" || search.trim())}
+          selected={selected}
+          allChecked={allChecked}
+          someChecked={someChecked}
+          onToggleAll={toggleAll}
+          onToggleOne={toggleOne}
+          dirFor={dirFor}
+          onSort={toggleSort}
+          onCreate={() => setCreateOpen(true)}
+          onEdit={setEditingTag}
+          onDelete={setDeleting}
+          onClearSelection={() => setSelected(new Set())}
+          onBulkDelete={() => setConfirmBulk(true)}
+          onClearFilters={() => {
+            setKpiFilter("");
+            setFilter("todos");
+            setSearch("");
+          }}
+        />
       ) : (
       <>
       {/* ── Mini-dash KPI ── */}

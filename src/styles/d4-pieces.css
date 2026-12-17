@@ -1332,3 +1332,56 @@
   .ui-d4 .d4-setnav-t { overflow: visible; }
   .ui-d4 .d4-setnav-none { flex: none; }
 }
+
+/* ===== Configurações: conteúdo das seções (protótipo d4.html .card/.table e d4-s2.css) =====
+   Cartão da seção, tabela com linhas separadas por divisória, uso com barra. */
+.ui-d4 .d4-scard { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 20px; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); color: var(--foreground); }
+.ui-d4 .d4-scard-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; row-gap: 12px; min-width: 0; }
+.ui-d4 .d4-scard-ic { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 .d4-scard-ic > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-scard-t { display: grid; flex: 1 1 220px; gap: 2px; min-width: 0; }
+.ui-d4 .d4-scard-title { margin: 0; font: var(--d-type-section); }
+.ui-d4 .d4-scard-t > .d4-meta { margin: 0; }
+.ui-d4 .d4-scard-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+.ui-d4 .d4-scard-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 14px; border-top: 1px solid var(--d-divider); color: var(--muted-foreground); font: var(--d-type-meta); }
+
+.ui-d4 .d4-stbl-wrap { margin: -2px; padding: 2px; overflow-x: auto; }
+.ui-d4 .d4-stbl { width: 100%; border-collapse: separate; border-spacing: 0; font: var(--d-type-dense, var(--d-type-body)); }
+.ui-d4 .d4-stbl th { padding: 4px 16px; color: var(--muted-foreground); font: var(--d-type-label); text-align: left; white-space: nowrap; }
+.ui-d4 .d4-stbl th[aria-sort] { color: var(--foreground); }
+.ui-d4 .d4-stbl th[aria-sort="ascending"] > button::after { content: " ↑"; }
+.ui-d4 .d4-stbl th[aria-sort="descending"] > button::after { content: " ↓"; }
+.ui-d4 .d4-stbl th > button { padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.ui-d4 .d4-stbl th > button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-stbl td { height: var(--d-row, 56px); padding: 12px 16px; border-top: 1px solid var(--d-divider); vertical-align: middle; }
+.ui-d4 .d4-stbl [data-d4-align="right"] { text-align: right; }
+.ui-d4 .d4-stbl tbody tr:hover > td { background: var(--d-chrome-hover); }
+.ui-d4 .d4-stbl tbody tr[aria-selected="true"] > td { background: var(--d-selected); }
+.ui-d4 .d4-stbl-ck { width: 1%; padding-right: 0; }
+.ui-d4 .d4-stbl-main { min-width: 160px; }
+.ui-d4 .d4-stbl-act { width: 1%; text-align: right; white-space: nowrap; }
+.ui-d4 .d4-stbl-act > .d4-btn + .d4-btn { margin-left: 6px; }
+.ui-d4 .d4-stbl .d4-check, .ui-d4 .d4-scard .d4-check { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); cursor: pointer; vertical-align: middle; }
+.ui-d4 .d4-num { font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-stag { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 100%; }
+.ui-d4 .d4-suse { display: grid; gap: 6px; min-width: 120px; }
+.ui-d4 .d4-progress { display: block; max-width: 180px; height: 8px; overflow: hidden; border-radius: var(--radius-pill); background: var(--d-chart-fill, var(--muted)); }
+.ui-d4 .d4-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+.ui-d4 .d4-sbulk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-radius: 14px; background: var(--d-selected); font: var(--d-type-label); }
+.ui-d4 .d4-sbulk > span { margin-right: auto; }
+.ui-d4 .d4-scard .d4-btn[data-tone="danger"] { color: var(--status-danger-fg); }
+.ui-d4 .d4-stools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-stools .d4-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.ui-d4 .d4-scell { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ui-d4 .d4-scell-t { display: grid; gap: 2px; min-width: 0; }
+.ui-d4 .d4-scell-name { overflow: hidden; font: 600 0.9375rem/1.25rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-stbl tbody tr[data-d4-off] .d4-scell { opacity: 0.6; }
+/* Chave liga/desliga (protótipo `sw()`): trilho de 36 × 20 com o botão que corre. */
+.ui-d4 .d4-swl { display: inline-flex; align-items: center; gap: 8px; }
+.ui-d4 .d4-sw { position: relative; flex: none; width: 36px; height: 20px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--muted-foreground); cursor: pointer; transition: background-color 160ms ease; }
+.ui-d4 .d4-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--card); box-shadow: var(--elev-1); transition: transform 160ms ease; }
+.ui-d4 .d4-sw[aria-checked="true"] { background: var(--primary); }
+.ui-d4 .d4-sw[aria-checked="true"]::after { transform: translateX(16px); }
+.ui-d4 .d4-sw:disabled { cursor: default; opacity: 0.55; }
+.ui-d4 .d4-sw:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ui-d4 .d4-sw, .ui-d4 .d4-sw::after { transition: none; } }

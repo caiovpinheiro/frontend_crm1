@@ -211,6 +211,13 @@ test("Configurações: menu das seções e cabeçalho", async ({ page, ui, pageE
     await expect(menu.getByRole("group", { name: "Conta" })).toBeVisible();
     await expect(menu.getByRole("link", { name: "Tags" })).toHaveAttribute("aria-current", "page");
     await expect(page.locator(".d4-set-sub")).toHaveText("Configurações › CRM & Dados");
+    // Conteúdo de Tags: cartão com "Nova tag" e a tabela com uso e ações.
+    const tabela = page.getByRole("table", { name: "Tags" });
+    await expect(page.getByRole("button", { name: "Nova tag" })).toBeVisible();
+    await expect(tabela.locator("tbody tr").first()).toBeVisible();
+    await expect(tabela.getByRole("button", { name: /^Editar / }).first()).toBeVisible();
+    await tabela.getByRole("button", { name: "Negócios" }).click();
+    await expect(tabela.locator("th[aria-sort]")).toHaveText("Negócios");
     // Busca no menu.
     await menu.getByRole("searchbox").fill("produt");
     await expect(menu.getByRole("link")).toHaveCount(1);
