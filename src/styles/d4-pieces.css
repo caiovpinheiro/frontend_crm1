@@ -1616,11 +1616,12 @@
 }
 /* ===== Configurações › Campos personalizados (protótipo d4-s2.js fieldsHtml / d4-s2.css .s2-item) ===== */
 .ui-d4 .d4-sfields { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.ui-d4 .d4-sfield { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 12px 10px 6px; border-radius: 16px; background: var(--d-field); }
+.ui-d4 .d4-sfield { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 12px 10px 6px; border-radius: 16px; background: var(--d-work); } /* protótipo .s2-item: linha tingida, não o cinza de campo */
 .ui-d4 .d4-sfield[data-d4-dragging] { background: var(--d-selected); box-shadow: var(--elev-4); }
 .ui-d4 .d4-sfield[data-d4-quiet] { background: transparent; }
 .ui-d4 .d4-sfield[data-d4-quiet]:hover { background: var(--d-chrome-hover); }
 .ui-d4 .d4-sfield-grip { display: grid; flex: none; place-items: center; width: 24px; height: 36px; border-radius: 8px; color: var(--muted-foreground); cursor: grab; }
+.ui-d4 .d4-sfield-grip:hover { background: var(--card); color: var(--foreground); }
 .ui-d4 .d4-sfield-grip:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-sfield-grip > svg { width: 18px; height: 18px; }
 .ui-d4 .d4-sfield-t { display: grid; flex: 1; gap: 4px; min-width: 0; }
@@ -1638,7 +1639,7 @@
 .ui-d4 .d4-scheck:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 /* Grupos: cada grupo vira um bloco no tom de campo dentro do cartão. */
 .ui-d4 .d4-sgroups { display: grid; gap: 10px; }
-.ui-d4 [data-d4-part="sgroup"] { border-color: transparent; border-radius: 16px; background: var(--d-field); box-shadow: none; backdrop-filter: none; }
+.ui-d4 [data-d4-part="sgroup"] { border-color: transparent; border-radius: 16px; background: var(--d-work); box-shadow: none; backdrop-filter: none; }
 .ui-d4 [data-d4-part="sgroup"]:hover { box-shadow: none; }
 .ui-d4 .d4-sorphans { display: grid; gap: 8px; padding: 12px 14px; border-radius: 16px; border: 1px dashed var(--d-divider); }
 .ui-d4 .d4-sorphans > .d4-meta { margin: 0; }
