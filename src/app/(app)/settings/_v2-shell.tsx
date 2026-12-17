@@ -1,9 +1,20 @@
 "use client";
 
 import * as React from "react";
-import { IconSettings } from "@tabler/icons-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { IconArrowLeft, IconSettings } from "@tabler/icons-react";
 
-import { PageChrome, PageHeader, type PageHeaderBack } from "@/components/crm/page-header";
+import {
+  PAGE_HEADER_STICKY_ATTR,
+  PageChrome,
+  PageHeader,
+  usePublishStickyChromeHeight,
+  type PageHeaderBack,
+} from "@/components/crm/page-header";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+
+import { settingsGroupLabelFor } from "./_components/settings-nav-d4";
 
 /**
  * Voltar ao hub `/settings`. No desktop o hub redireciona para Perfil;
@@ -85,10 +96,21 @@ export function SettingsV2Shell({
     [],
   );
 
+  const d4 = useUiD4Active();
+
   return (
     <SettingsHeaderSlotsContext.Provider value={slotSetters}>
       <PageChrome
         header={
+          d4 ? (
+            <SettingsHeaderD4
+              title={title}
+              back={back}
+              center={center ?? slotCenter}
+              actions={actions ?? slotActions}
+              titleAccessory={slotTitleAccessory}
+            />
+          ) : (
           <PageHeader
             back={back}
             icon={icon}
@@ -100,11 +122,63 @@ export function SettingsV2Shell({
             titleAccessory={slotTitleAccessory}
             titleAccessoryFills={Boolean(slotTitleAccessory)}
           />
+          )
         }
         bodyClassName="gap-3 pr-1 sm:gap-3.5 [-webkit-overflow-scrolling:touch]"
       >
         {children}
       </PageChrome>
     </SettingsHeaderSlotsContext.Provider>
+  );
+}
+
+/**
+ * Cabeçalho da seção na nova interface (protótipo `.page-head` de
+ * Configurações): título, a trilha "Configurações › Grupo" e, à direita,
+ * a busca e as ações que a seção publica. "Voltar" quando a seção é filha.
+ */
+function SettingsHeaderD4({
+  title,
+  back,
+  center,
+  actions,
+  titleAccessory,
+}: {
+  title: string;
+  back?: PageHeaderBack;
+  center?: React.ReactNode;
+  actions?: React.ReactNode;
+  titleAccessory?: React.ReactNode;
+}) {
+  const pathname = usePathname() ?? "";
+  const group = settingsGroupLabelFor(pathname);
+  const ref = React.useRef<HTMLDivElement>(null);
+  usePublishStickyChromeHeight(ref);
+  const sticky = { [PAGE_HEADER_STICKY_ATTR]: "" };
+  return (
+    <header ref={ref} className="d4-set-head" {...sticky}>
+      {/* O menu está sempre à vista: "Voltar" só para a seção pai, não para o índice. */}
+      {back && back.href !== SETTINGS_HUB_BACK.href ? (
+        <Link className="d4-btn" data-variant="ghost" href={back.href}>
+          <IconArrowLeft aria-hidden />
+          {back.label}
+        </Link>
+      ) : null}
+      <div className="d4-set-id">
+        <div className="d4-set-tl">
+          <h1 className="d4-page-title">{title}</h1>
+          {titleAccessory}
+        </div>
+        <p className="d4-set-sub">
+          Configurações{group ? ` › ${group}` : ""}
+        </p>
+      </div>
+      {center || actions ? (
+        <div className="d4-set-acts">
+          {center ? <div className="d4-set-find">{center}</div> : null}
+          {actions}
+        </div>
+      ) : null}
+    </header>
   );
 }

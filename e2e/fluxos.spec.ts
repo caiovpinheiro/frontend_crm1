@@ -201,6 +201,32 @@ test("Pipeline: Flow com fila por etapa e conversa", async ({ page, ui, pageErro
   expect(pageErrors).toEqual([]);
 });
 
+test("Configurações: menu das seções e cabeçalho", async ({ page, ui, pageErrors }) => {
+  await page.goto("/settings/tags");
+  await expect(page.getByRole("heading", { name: "Tags", exact: true }).first()).toBeVisible();
+  if (ui === "d4") {
+    // Menu sempre visível, em grupos, com a seção aberta marcada.
+    const menu = page.getByRole("navigation", { name: "Seções de configurações" });
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole("group", { name: "Conta" })).toBeVisible();
+    await expect(menu.getByRole("link", { name: "Tags" })).toHaveAttribute("aria-current", "page");
+    await expect(page.locator(".d4-set-sub")).toHaveText("Configurações › CRM & Dados");
+    // Busca no menu.
+    await menu.getByRole("searchbox").fill("produt");
+    await expect(menu.getByRole("link")).toHaveCount(1);
+    await expect(menu.getByRole("link", { name: "Produtos" })).toBeVisible();
+    await menu.getByRole("searchbox").fill("");
+    // Trocar de seção pelo menu.
+    await menu.getByRole("link", { name: "Canais" }).click();
+    await expect(page).toHaveURL(/\/settings\/channels/);
+    await expect(menu.getByRole("link", { name: "Canais" })).toHaveAttribute("aria-current", "page");
+  } else {
+    await expect(page.locator(".d4-setnav, .d4-set-head")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
 test("Contatos: lista e busca", async ({ page, ui, pageErrors }) => {
   await page.goto("/contacts");
   await expect(page.getByRole("heading", { name: "Contatos", exact: true })).toBeVisible();

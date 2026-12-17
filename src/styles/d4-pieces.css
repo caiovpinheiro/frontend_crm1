@@ -1288,3 +1288,47 @@
 }
 /* "Negócio" no Flow é um alternador (aria-pressed); na Inbox, aria-expanded. */
 .ui-d4 .d4-fl-chat .d4-ix-side[aria-pressed="true"] { background: var(--d-selected); color: var(--primary-text); }
+
+/* ===== Configurações: moldura (protótipo d4-b.js settingsPage / d4-b.css ".b-set") =====
+   Menu sempre visível ao lado do conteúdo, em grupos; cada coluna rola sozinha. */
+.ui-d4 .d4-set { grid-template-columns: var(--nav-rail-w, 72px) 264px minmax(0, 1fr); gap: var(--d-gap); }
+@media (max-width: 1279px) {
+  .ui-d4 .d4-set { grid-template-columns: var(--nav-rail-w, 72px) 220px minmax(0, 1fr); }
+}
+.ui-d4 .d4-setnav { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; padding: 12px 8px; overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); scrollbar-width: thin; }
+.ui-d4 .d4-setnav-search { flex: none; width: auto; min-width: 0; margin: 0 4px; }
+.ui-d4 .d4-setnav-g { display: grid; gap: 4px; }
+.ui-d4 .d4-setnav-g + .d4-setnav-g { padding-top: 12px; border-top: 1px solid var(--d-divider); }
+.ui-d4 .d4-setnav-h { margin: 0; padding: 4px 8px; color: var(--muted-foreground); font: var(--d-type-label); }
+.ui-d4 .d4-setnav-a { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 40px; padding: 0 12px 0 6px; border-radius: 12px; color: var(--foreground); font: var(--d-type-label); text-decoration: none; }
+.ui-d4 .d4-setnav-a:hover { background: var(--d-chrome-hover); }
+.ui-d4 .d4-setnav-a[aria-current="page"] { background: var(--d-chrome-active-bg); color: var(--d-chrome-active-fg); font-weight: 600; }
+.ui-d4 .d4-setnav-a:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-setnav-a[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-setnav-ic { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 .d4-setnav-ic > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-setnav-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-setnav-none { margin: 0; padding: 8px; color: var(--muted-foreground); font: var(--d-type-body); }
+
+.ui-d4 .d4-set-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 0 4px 12px; }
+.ui-d4 .d4-set-id { flex: 1 1 240px; min-width: 0; }
+.ui-d4 .d4-set-tl { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-set-tl > .d4-page-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-set-sub { margin: 2px 0 0; color: var(--muted-foreground); font: var(--d-type-body); }
+.ui-d4 .d4-set-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; margin-left: auto; }
+.ui-d4 .d4-set-find { flex: 1 1 260px; min-width: 0; }
+/* Tablet: o menu vira uma faixa de pílulas acima do conteúdo (protótipo, celular),
+   para a seção não perder largura. */
+@media (max-width: 1023px) {
+  .ui-d4 .d4-set { grid-template-columns: var(--nav-rail-w, 72px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .ui-d4 .d4-set > :first-child { grid-row: 1 / span 2; }
+  .ui-d4 .d4-setnav { flex-direction: row; align-items: center; gap: 8px; margin: -4px; padding: 4px; overflow-x: auto; overflow-y: hidden; border-radius: 0; background: transparent; box-shadow: none; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .ui-d4 .d4-setnav::-webkit-scrollbar { display: none; }
+  .ui-d4 .d4-setnav-search { flex: none; width: 220px; margin: 0; }
+  .ui-d4 .d4-setnav-g { display: contents; }
+  .ui-d4 .d4-setnav-h { display: none; }
+  .ui-d4 .d4-setnav-a { flex: none; padding-right: 16px; border-radius: var(--radius-pill); background: var(--d-card-bg); box-shadow: var(--elev-1); scroll-snap-align: start; }
+  .ui-d4 .d4-setnav-ic { width: 24px; height: 24px; border-radius: 50%; }
+  .ui-d4 .d4-setnav-t { overflow: visible; }
+  .ui-d4 .d4-setnav-none { flex: none; }
+}
