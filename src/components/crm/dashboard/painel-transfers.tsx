@@ -8,6 +8,15 @@
  */
 
 import { useMemo, useState } from "react";
+import { IconArrowsSplit } from "@tabler/icons-react";
+
+import {
+  D4DashStats,
+  D4DashTable,
+  D4TableToggle,
+  useD4TableView,
+} from "@/components/crm/dashboard/d4-dash-pieces";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import {
   PainelBlockError,
@@ -69,6 +78,8 @@ export function TransfersWidget({
   notice?: string | null;
   onRetry: () => void;
 }) {
+  const d4 = useUiD4Active();
+  const [table, setTable] = useD4TableView();
   const [mode, setMode] = useState<Mode>("people");
   const [hover, setHover] = useState<Hover>(null);
   const { ref: flowRef, width: flowWidth } = useElementWidth<HTMLDivElement>(720);
@@ -147,8 +158,28 @@ export function TransfersWidget({
     return (side === "from" ? link.fromId : link.toId) === id;
   };
 
+  const statItems = [
+    { label: "Transferências", value: formatNumber(total) },
+    {
+      label: "Conversas transferidas",
+      value: formatNumber(conversations),
+      hint: total > conversations ? "algumas passaram mais de uma vez" : undefined,
+    },
+    {
+      label: "Mais transferiu",
+      value: topFrom ? short(topFrom.name, 22) : "—",
+      hint: topFrom ? `${formatNumber(topFrom.total)} · ${shareLabel(topFrom.total, total)}` : undefined,
+    },
+    {
+      label: "Mais recebeu",
+      value: topTo ? short(topTo.name, 22) : "—",
+      hint: topTo ? `${formatNumber(topTo.total)} · ${shareLabel(topTo.total, total)}` : undefined,
+    },
+  ];
+
   return (
     <PainelCard
+      icon={IconArrowsSplit}
       title="Transferências de conversas"
       subtitle={teamSubtitle("De quem para quem as conversas foram passadas no período", {
         filtered,
@@ -160,9 +191,31 @@ export function TransfersWidget({
           : "Troca de departamento da conversa feita pela ação Transferir. Com filtro de departamento, entra a rota que sai ou chega nele; com filtro de usuário, quem fez a transferência."
       }
       wrapAction
-      action={modeToggle}
+      action={
+        d4 ? (
+          <>
+            {modeToggle}
+            <D4TableToggle on={table} onToggle={() => setTable((v) => !v)} title="Transferências de conversas" />
+          </>
+        ) : (
+          modeToggle
+        )
+      }
     >
-        <TipScope>
+      {d4 && table ? (
+        <D4DashTable
+          label="Transferências de conversas"
+          columns={[{ label: "De" }, { label: "Para" }, { label: "Transferências", num: true }]}
+          rows={flows.map((f) => ({
+            key: routeKey(f.from.id, f.to.id),
+            cells: [f.from.name, f.to.name, formatNumber(f.count)],
+          }))}
+        />
+      ) : (
+        <TipScope className={d4 ? "d4-dz-body" : undefined}>
+          {d4 ? (
+            <D4DashStats label="Totais de transferências" items={statItems} cols={4} />
+          ) : (
           <StatList
             ariaLabel="Totais de transferências"
             items={[
@@ -188,17 +241,29 @@ export function TransfersWidget({
               },
             ]}
           />
+          )}
 
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <div
+            className={
+              d4 ? "d4-dz-tr" : "grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
+            }
+          >
             {/* Fluxo */}
             <div className="min-w-0">
-              <p className="mb-1.5 flex justify-between text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <p
+                className={
+                  d4
+                    ? "d4-dz-eyebrow d4-dz-tr-h"
+                    : "mb-1.5 flex justify-between text-[10px] font-semibold uppercase tracking-wide text-muted-foreground"
+                }
+              >
                 <span>De ({noun})</span>
                 <span>Para ({noun})</span>
               </p>
               <div
                 ref={flowRef}
-                className="w-full overflow-x-auto"
+                className={cn("w-full overflow-x-auto", d4 && "d4-dz-scroll")}
+                {...(d4 ? { tabIndex: 0, role: "region", "aria-label": "Fluxo de transferências" } : null)}
                 onMouseLeave={() => setHover(null)}
               >
                 <svg
@@ -259,10 +324,14 @@ export function TransfersWidget({
 
             {/* Principais rotas */}
             <div className="min-w-0">
-              <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <p
+                className={
+                  d4 ? "d4-dz-eyebrow" : "mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground"
+                }
+              >
                 Principais rotas
               </p>
-              <ol aria-label="Principais rotas de transferência">
+              <ol aria-label="Principais rotas de transferência" className={d4 ? "d4-dz-routes" : undefined}>
                 {routes.map((r, i) => {
                   const key = routeKey(r.from.id, r.to.id);
                   const inDiagram = layout.links.some(
@@ -270,6 +339,31 @@ export function TransfersWidget({
                   );
                   const lit = hover?.kind === "link" && hover.key === key;
                   const light = () => (inDiagram ? setHover({ kind: "link", key }) : undefined);
+                  if (d4) {
+                    // Protótipo `.dz-routes`: "A → B", selo de ida e volta e o total.
+                    return (
+                      <li
+                        key={key}
+                        tabIndex={0}
+                        data-lit={lit ? "" : undefined}
+                        onMouseEnter={light}
+                        onFocus={light}
+                        onMouseLeave={() => setHover(null)}
+                        onBlur={() => setHover(null)}
+                      >
+                        <span className="d4-dz-route" title={`${r.from.name} → ${r.to.name}`}>
+                          {r.from.name} <span aria-hidden="true">→</span>
+                          <span className="d4-sr"> para </span> {r.to.name}
+                        </span>
+                        {roundTrips.has(key) ? (
+                          <span className="d4-dz-rt" title="Existe a rota inversa">
+                            ⇄ ida e volta
+                          </span>
+                        ) : null}
+                        <strong>{formatNumber(r.count)}</strong>
+                      </li>
+                    );
+                  }
                   return (
                     <li
                       key={key}
@@ -319,13 +413,14 @@ export function TransfersWidget({
                 })}
               </ol>
               {flows.length > TOP_ROUTES ? (
-                <p className="mt-2 text-xs text-muted-foreground">
+                <p className={d4 ? "d4-meta d4-dz-routes-more" : "mt-2 text-xs text-muted-foreground"}>
                   +{formatNumber(flows.length - TOP_ROUTES)} rotas menores
                 </p>
               ) : null}
             </div>
           </div>
         </TipScope>
+      )}
     </PainelCard>
   );
 }

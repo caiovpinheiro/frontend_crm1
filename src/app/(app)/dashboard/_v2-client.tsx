@@ -46,7 +46,14 @@ import {
   TabulationKpiWidget,
   TabulationLogWidget,
   TabulationTopWidget,
+  tabulationByUserEmptyText,
 } from "@/app/(app)/settings/tabulations/tabulations-dashboard";
+import {
+  D4TabulationByUser,
+  D4TabulationKpis,
+  D4TabulationLog,
+  D4TabulationTop,
+} from "@/components/crm/dashboard/d4-tabulations";
 import { useUserRole } from "@/hooks/use-user-role";
 import { useIsMobile } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
@@ -1043,6 +1050,7 @@ function ManagerHome({
                     setTabDepartmentIds,
                     tabLogPage,
                     setTabLogPage,
+                    d4,
                   )
                 : isTeamWidgetId(id)
                   ? renderTeamWidget(id, {
@@ -1094,6 +1102,8 @@ export function renderTabBoardWidget(
   setDepartmentIds: (ids: string[]) => void,
   page: number,
   setPage: (page: number) => void,
+  /** Nova interface: cards D4 (só o Dashboard; Configurações segue igual). */
+  d4 = false,
 ) {
   const data = query.data;
   // Pendente OU ainda não disparada (intersecção): esqueleto, nunca o vazio.
@@ -1122,10 +1132,37 @@ export function renderTabBoardWidget(
   );
   const totalPages = data ? Math.max(1, Math.ceil(data.total / data.perPage)) : 1;
 
-  if (id === "kpis") return <TabulationKpiWidget data={data} loadingValue={loadingValue} />;
+  if (id === "kpis") {
+    return d4 ? (
+      <D4TabulationKpis data={data} loadingValue={loadingValue} />
+    ) : (
+      <TabulationKpiWidget data={data} loadingValue={loadingValue} />
+    );
+  }
   if (id === "top" || id === "byUser") {
     if (waiting) return <PainelSkeleton className="min-h-48" />;
     if (failed) return <PainelBlockError message={errorMessage} onRetry={retry} />;
+  }
+  const toggleDepartment = (next: string) => {
+    setDepartmentIds(
+      departmentIds.includes(next)
+        ? departmentIds.filter((id) => id !== next)
+        : [...departmentIds, next],
+    );
+    setPage(1);
+  };
+  if (id === "top" && d4) {
+    return (
+      <D4TabulationTop
+        rows={byTabulation}
+        departmentIds={departmentIds}
+        onToggleDepartment={toggleDepartment}
+        onClearDepartments={() => {
+          setDepartmentIds([]);
+          setPage(1);
+        }}
+      />
+    );
   }
   if (id === "top") {
     return (
@@ -1143,11 +1180,28 @@ export function renderTabBoardWidget(
       />
     );
   }
+  if (id === "byUser" && d4) {
+    return (
+      <D4TabulationByUser rows={byUser} emptyText={tabulationByUserEmptyText(actorUserIds.length > 0)} />
+    );
+  }
   if (id === "byUser") {
     return <TabulationByUserWidget rows={byUser} filtered={actorUserIds.length > 0} />;
   }
   if (id === "log") {
     if (failed) return <PainelBlockError message={errorMessage} onRetry={retry} />;
+    if (d4) {
+      return (
+        <D4TabulationLog
+          data={data}
+          items={logItems}
+          page={page}
+          totalPages={totalPages}
+          isLoading={waiting}
+          onPage={setPage}
+        />
+      );
+    }
     return (
       <TabulationLogWidget
         data={data}

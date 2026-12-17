@@ -141,8 +141,17 @@ export type D4HBarRow = {
   soft?: boolean;
   /** Cor da barra (ex.: do departamento); padrão = primária. */
   color?: string;
+  /** Barra em partes (protótipo `segs`), no lugar de `pct`: cheia + clara. */
+  segs?: { pct: number; soft?: boolean }[];
+  /** Linha de apoio embaixo da barra (protótipo `sub`). */
+  sub?: ReactNode;
   title?: string;
 };
+
+/** Cor cheia ou clara (42% sobre o card), como `data-soft` com a primária. */
+function d4Fill(color: string, soft?: boolean) {
+  return soft ? `color-mix(in oklab, ${color} 42%, var(--d-card-bg))` : color;
+}
 
 export function D4HBars({
   label,
@@ -175,15 +184,19 @@ export function D4HBars({
             {row.detail ? <span className="d4-dz-hb-d"> {row.detail}</span> : null}
           </span>
           <span className="d4-dz-hb-track" aria-hidden="true">
-            <span
-              className="d4-dz-hb-bar"
-              data-soft={row.soft ? "" : undefined}
-              style={{
-                width: `${Math.max(0, Math.min(100, row.pct)).toFixed(2)}%`,
-                ...(row.color ? { background: row.color } : null),
-              }}
-            />
+            {(row.segs ?? [{ pct: row.pct, soft: row.soft }]).map((seg, i) => (
+              <span
+                key={i}
+                className="d4-dz-hb-bar"
+                data-soft={seg.soft ? "" : undefined}
+                style={{
+                  width: `${Math.max(0, Math.min(100, seg.pct)).toFixed(2)}%`,
+                  ...(row.color ? { background: d4Fill(row.color, seg.soft) } : null),
+                }}
+              />
+            ))}
           </span>
+          {row.sub ? <span className="d4-dz-hb-sub">{row.sub}</span> : null}
         </div>
       ))}
       {average ? (
@@ -203,12 +216,15 @@ export function D4HBars({
 export function D4DashStats({
   label,
   items,
+  cols,
 }: {
   label: string;
   items: { label: string; value: ReactNode; hint?: ReactNode }[];
+  /** Colunas no desktop (padrão 3). */
+  cols?: 4;
 }) {
   return (
-    <dl className="d4-dz-stats" aria-label={label}>
+    <dl className="d4-dz-stats" aria-label={label} data-cols={cols}>
       {items.map((item) => (
         <div key={item.label}>
           <dt className="d4-dz-stat-l">{item.label}</dt>
@@ -235,7 +251,7 @@ export function D4DashLegend({
           <span
             className="d4-dz-legend-sw"
             data-soft={item.soft ? "" : undefined}
-            style={item.color ? { background: item.color } : undefined}
+            style={item.color ? { background: d4Fill(item.color, item.soft) } : undefined}
             aria-hidden="true"
           />
           {item.label}

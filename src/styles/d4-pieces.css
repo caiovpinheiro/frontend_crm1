@@ -1834,3 +1834,64 @@
 @media (max-width: 760px), (pointer: coarse) {
   .ui-d4 .d4-dz-chip, .ui-d4 .d4-dz-th { min-height: 44px; }
 }
+/* ── Dashboard › Atendimentos, parte E: equipe e tabulações (protótipo wDeptHour…wTabLog) ── */
+.ui-d4 .d4-kpi-value[data-text] { white-space: normal; overflow-wrap: anywhere; font: 600 1.0625rem/1.5rem var(--font-sans); letter-spacing: 0; }
+.ui-d4 .d4-dz-hb-sub { grid-column: 1 / -1; font: var(--d-type-label); font-weight: 400; color: var(--muted-foreground); }
+.ui-d4 .d4-dz-stats[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ui-d4 .d4-dz-stats[data-cols="4"] > div { align-content: start; }
+.ui-d4 .d4-dz-eyebrow { margin: 0 0 8px; font: 600 0.75rem/1rem var(--font-sans); letter-spacing: 0.04em; color: var(--muted-foreground); }
+.ui-d4 .d4-dz-scroll:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+/* Estado vazio em uma linha. */
+.ui-d4 .d4-dz-empty { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ui-d4 .d4-dz-empty > .d4-meta { flex: 1 1 200px; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-dz-empty > .d4-scard-acts { margin-left: auto; }
+/* Ranking de tempo médio: mediana (vazado) e média (cheio) na trilha. */
+.ui-d4 .d4-dz-dp { position: relative; display: grid; gap: 12px; padding-bottom: 22px; }
+.ui-d4 .d4-dz-dp-row { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; }
+.ui-d4 .d4-dz-dp-d { font: 600 0.8125rem/1.125rem var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ui-d4 .d4-dz-dp-d[data-good="true"] { color: var(--status-success-fg); }
+.ui-d4 .d4-dz-dp-d[data-good="false"] { color: var(--status-danger-fg); }
+.ui-d4 .d4-dz-dp-track { position: relative; top: 7px; grid-column: 1 / -1; height: 14px; border-top: 1px solid var(--d-divider); }
+.ui-d4 .d4-dz-dp-mean, .ui-d4 .d4-dz-dp-med { position: absolute; top: -7px; left: var(--d4-dz-x); box-sizing: border-box; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; box-shadow: 0 0 0 2px var(--d-card-bg); }
+.ui-d4 .d4-dz-dp-mean { background: var(--d4-dz-c); }
+.ui-d4 .d4-dz-dp-med { border: 2px solid var(--d4-dz-c); background: var(--d-card-bg); }
+.ui-d4 .d4-dz-dp-team { position: absolute; top: 0; bottom: 18px; left: var(--d4-dz-x); border-left: 1px solid var(--foreground); opacity: 0.45; pointer-events: none; }
+.ui-d4 .d4-dz-dp-ax { position: absolute; right: 0; bottom: 0; left: 0; height: 1rem; font: 400 0.75rem/1rem var(--font-sans); color: var(--muted-foreground); }
+.ui-d4 .d4-dz-dp-ax > span { position: absolute; left: var(--d4-dz-x); transform: translateX(-50%); white-space: nowrap; }
+.ui-d4 .d4-dz-dp-ax > span:first-child { transform: none; }
+.ui-d4 .d4-dz-dp-ax > span:last-child { transform: translateX(-100%); }
+.ui-d4 .d4-dz-dp-k { width: 10px; height: 10px; border-radius: 50%; background: var(--d4-dz-c, var(--primary)); }
+.ui-d4 .d4-dz-dp-k[data-hollow] { box-sizing: border-box; border: 2px solid var(--d4-dz-c, var(--primary)); background: transparent; }
+.ui-d4 .d4-dz-dp-kl { width: 0; height: 14px; border-left: 1px solid var(--foreground); opacity: 0.6; }
+/* Transferências: fluxo + principais rotas. */
+.ui-d4 .d4-dz-tr { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr); gap: 20px; align-items: start; }
+.ui-d4 .d4-dz-tr-h { display: flex; justify-content: space-between; }
+.ui-d4 .d4-dz-body > .d4-dz-tr { margin-top: 4px; }
+.ui-d4 .d4-dz-routes { display: grid; gap: 8px; margin: 0; padding: 0 0 0 20px; }
+.ui-d4 .d4-dz-routes > li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 8px; font: var(--d-type-label); font-weight: 400; }
+.ui-d4 .d4-dz-routes > li::marker { color: var(--muted-foreground); }
+.ui-d4 .d4-dz-routes > li[data-lit] { background: var(--d-field); }
+.ui-d4 .d4-dz-routes > li:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-dz-route { flex: 1 1 140px; min-width: 0; }
+.ui-d4 .d4-dz-rt { color: var(--muted-foreground); white-space: nowrap; }
+.ui-d4 .d4-dz-routes strong { margin-left: auto; font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-dz-routes-more { margin: 8px 0 0; }
+/* Principais tabulações: participação por departamento. */
+.ui-d4 .d4-dz-share { display: flex; gap: 2px; height: 12px; }
+.ui-d4 .d4-dz-share > span { flex-basis: 0; min-width: 4px; }
+.ui-d4 .d4-dz-share > span:first-child { border-radius: 6px 0 0 6px; }
+.ui-d4 .d4-dz-share > span:last-child { border-radius: 0 6px 6px 0; }
+.ui-d4 .d4-dz-share > span[data-off] { opacity: 0.3; }
+.ui-d4 .d4-dz-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
+.ui-d4 .d4-dz-pager .d4-btn > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-dz-pager .d4-btn:disabled { opacity: 0.45; cursor: default; }
+@media (max-width: 1279px) {
+  .ui-d4 .d4-dz-tr { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .ui-d4 .d4-dz-stats[data-cols="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-dz-routes > li { min-height: 44px; }
+}
+.ui-d4 .d4-dz-when { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--muted-foreground); white-space: nowrap; }

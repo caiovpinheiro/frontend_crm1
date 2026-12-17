@@ -10,6 +10,11 @@
  */
 
 import { useMemo, useState } from "react";
+import { IconCalendarTime, IconTrophy } from "@tabler/icons-react";
+
+import { D4Avatar } from "@/components/crm/d4";
+import { D4DashLegend, D4HBars } from "@/components/crm/dashboard/d4-dash-pieces";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import {
   PainelBlockError,
@@ -134,6 +139,7 @@ function HeatmapCard({
   color: string;
   subtitle: string;
 }) {
+  const d4 = useUiD4Active();
   const rows = useMemo(
     () => data.rows.filter((r) => textMatchesQuery(r.label, search)),
     [data.rows, search],
@@ -152,6 +158,7 @@ function HeatmapCard({
 
   return (
     <PainelCard
+      icon={IconCalendarTime}
       title="Mapa de calor por departamento"
       subtitle={subtitle}
       info="'Geral' compara todas as células entre si. 'Por depto.' compara cada hora com o pico do próprio departamento: bom para ver o padrão de equipes pequenas. As barras no topo somam as conversas de cada hora; as da direita, o total de cada departamento."
@@ -176,7 +183,11 @@ function HeatmapCard({
         />
       ) : (
         <TipScope>
-          <div className="w-full overflow-x-auto pb-1">
+          <div
+            className={cn("w-full overflow-x-auto pb-1", d4 && "d4-dz-scroll")}
+            // Nova interface: a rolagem lateral alcançável pelo teclado.
+            {...(d4 ? { tabIndex: 0, role: "region", "aria-label": "Mapa de calor por departamento" } : null)}
+          >
             <div
               role="table"
               aria-label="Conversas iniciadas por departamento e hora"
@@ -220,7 +231,13 @@ function HeatmapCard({
 
               {/* Horas */}
               <div role="row" className="contents">
-                <span role="columnheader" aria-label="Departamento" />
+                {d4 ? (
+                  <span role="columnheader">
+                    <span className="d4-sr">Departamento</span>
+                  </span>
+                ) : (
+                  <span role="columnheader" aria-label="Departamento" />
+                )}
                 {HOURS.map((h) => (
                   <span
                     key={h}
@@ -370,9 +387,10 @@ export function TeamRankingsWidget({
   clock: DashboardClock;
   onRetry: () => void;
 }) {
+  const d4 = useUiD4Active();
   if (teamBlockPending(block)) {
     return (
-      <div className="grid grid-cols-1 gap-1.5 lg:grid-cols-2">
+      <div className={d4 ? "d4-dz-pair" : "grid grid-cols-1 gap-1.5 lg:grid-cols-2"}>
         <PainelSkeleton className="min-h-[220px]" />
         <PainelSkeleton className="min-h-[220px]" />
       </div>
@@ -381,7 +399,10 @@ export function TeamRankingsWidget({
   if (!block!.ok) return <PainelBlockError message={block!.error} onRetry={onRetry} />;
   // Lado a lado com a mesma altura (antes `items-start`: 130 × 152 px).
   return (
-    <div data-team-rankings className="grid grid-cols-1 items-stretch gap-1.5 lg:grid-cols-2">
+    <div
+      data-team-rankings
+      className={d4 ? "d4-dz-pair" : "grid grid-cols-1 items-stretch gap-1.5 lg:grid-cols-2"}
+    >
       <AttendedRanking
         rows={block!.data.rows}
         search={search}
@@ -401,6 +422,9 @@ export function TeamRankingsWidget({
   );
 }
 
+const ATTENDED_INFO =
+  "Conta a conversa para todo atendente que a recebeu (responsável atual + distribuições). Uma conversa transferida aparece para os dois, então a soma pode passar do total de conversas. 'Encerradas no período' são as conversas que o atendente encerrou dentro do período (podem ter começado antes): nunca passam do total da barra. 'Sem encerramento no período' = total − encerradas; não é o estoque atual de conversas abertas.";
+
 function AttendedRanking({
   rows: all,
   search,
@@ -414,6 +438,8 @@ function AttendedRanking({
   notice?: string | null;
   periodTotal?: number | null;
 }) {
+  const d4 = useUiD4Active();
+  const [showAll, setShowAll] = useState(false);
   const color = MEASURE_COLOR.conversations;
   const ranked = useMemo(() => rankByAttended(all), [all]);
   const total = ranked.reduce((acc, r) => acc + r.attended, 0);
@@ -429,12 +455,79 @@ function AttendedRanking({
     );
   }
 
+  if (d4) {
+    // Protótipo `wTeamRankings()`: avatar, nome e total em cima; barra cheia
+    // (encerradas) + clara (sem encerramento); a quebra na linha de baixo.
+    const max = Math.max(1, ...rows.map((r) => r.attended));
+    const capped = rows.length > TOP_N;
+    const visible = capped && !showAll ? rows.slice(0, TOP_N) : rows;
+    return (
+      <PainelCard
+        icon={IconTrophy}
+        className="h-full"
+        title="Ranking de atendimentos"
+        subtitle={teamSubtitle("Conversas do período que passaram pelo atendente", { filtered, notice })}
+        info={ATTENDED_INFO}
+      >
+        <div className="d4-dz-body">
+          <D4HBars
+            label="Ranking de atendimentos por atendente"
+            rows={visible.map((r) => {
+              const p = attendedParts(r.attended, r.finished);
+              const text = attendedRowText(p);
+              return {
+                id: r.id,
+                label: r.name,
+                pre: <D4Avatar name={r.name} seed={r.id} size="xs" srLabel={false} />,
+                pct: 0,
+                segs: [
+                  { pct: (p.closed / max) * 100 },
+                  { pct: (p.open / max) * 100, soft: true },
+                ],
+                color,
+                text: formatNumber(p.total),
+                sub: `${text.displayDetail} · ${text.detail}`,
+                title: [
+                  r.name,
+                  `${formatNumber(p.total)} atendimentos · ${shareLabel(p.total, total)}`,
+                  ...text.tipLines,
+                ].join("\n"),
+              };
+            })}
+          />
+          <div className="d4-dz-foot">
+            <D4DashLegend
+              items={[
+                { label: "Encerradas no período", color },
+                { label: `Total (${ATTENDED_OPEN_LABEL})`, color, soft: true },
+              ]}
+            />
+            <span className="d4-meta">
+              {ranked.length} atendentes · {formatNumber(total)} atendimentos
+            </span>
+            {capped ? (
+              <button
+                type="button"
+                className="d4-btn"
+                data-variant="ghost"
+                aria-expanded={showAll}
+                onClick={() => setShowAll((v) => !v)}
+              >
+                {showAll ? `Mostrar top ${TOP_N}` : `Ver todos (${rows.length})`}
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </PainelCard>
+    );
+  }
+
   return (
     <PainelCard
       className="h-full"
       title="Ranking de atendimentos"
       subtitle={teamSubtitle("Conversas do período que passaram pelo atendente", { filtered, notice })}
-      info="Conta a conversa para todo atendente que a recebeu (responsável atual + distribuições). Uma conversa transferida aparece para os dois, então a soma pode passar do total de conversas. 'Encerradas no período' são as conversas que o atendente encerrou dentro do período (podem ter começado antes): nunca passam do total da barra. 'Sem encerramento no período' = total − encerradas; não é o estoque atual de conversas abertas."
+      info={ATTENDED_INFO}
     >
         <RankBarList
           variant="rank"
@@ -492,6 +585,8 @@ function ServiceTimeRanking({
   notice?: string | null;
   clock: DashboardClock;
 }) {
+  const d4 = useUiD4Active();
+  const [showAll, setShowAll] = useState(false);
   const color = MEASURE_COLOR.time;
   const [order, setOrder] = useState<"fast" | "slow">("fast");
   const teamMean = useMemo(() => teamMeanMs(all), [all]);
@@ -511,6 +606,136 @@ function ServiceTimeRanking({
         message={`Sem encerramentos suficientes: ninguém encerrou ${MIN_SERVICE_SAMPLE}+ conversas no período.`}
         className="h-full"
       />
+    );
+  }
+
+  const orderToggle = (
+    <SegmentedToggle
+      label="Ordem"
+      value={order}
+      onChange={setOrder}
+      options={[
+        { value: "fast", label: "Rápidos" },
+        { value: "slow", label: "Lentos" },
+      ]}
+    />
+  );
+  const title = "Ranking de tempo médio de atendimento";
+  const subtitle = teamSubtitle(`Abertura → encerramento · ${clockLabel(clock)}`, { filtered, notice });
+  const info = `Tempo médio entre abrir e encerrar as conversas encerradas no período, creditado a quem estava responsável no encerramento. Entra quem encerrou ao menos ${MIN_SERVICE_SAMPLE} conversas. Ponto cheio = média, ponto vazado = mediana; a linha vertical marca a média da equipe.`;
+  const notes = `${fasterCount} de ${rows.length} abaixo da média${
+    status.left > 0 ? ` · ${status.left} com menos de ${MIN_SERVICE_SAMPLE} encerradas fora` : ""
+  }${capped ? " · amostra das 10 mil mais recentes" : ""}`;
+
+  if (d4) {
+    // Protótipo `wTeamRankings()` › `.dz-dp`: nome e diferença para a média da
+    // equipe em cima; na trilha, mediana (vazado) e média (cheio); a linha
+    // vertical é a média da equipe e o eixo fica embaixo.
+    const many = rows.length > TOP_N;
+    const visible = many && !showAll ? rows.slice(0, TOP_N) : rows;
+    return (
+      <PainelCard icon={IconTrophy} className="h-full" title={title} subtitle={subtitle} info={info} action={orderToggle}>
+        <div className="d4-dz-body">
+          <div
+            className="d4-dz-dp"
+            role="list"
+            aria-label="Tempo médio de atendimento por atendente"
+            style={{ "--d4-dz-c": color } as React.CSSProperties}
+          >
+            {visible.map((r) => {
+              const mean = r.serviceMeanMs ?? 0;
+              const median = r.serviceMedianMs ?? mean;
+              const delta = deltaFromTeam(r.serviceMeanMs, teamMean);
+              const good = delta.kind === "faster" || delta.kind === "on";
+              const deltaText =
+                delta.kind === "on"
+                  ? "na média"
+                  : delta.kind === "faster"
+                    ? `▼ ${formatDurationMs(delta.ms)}`
+                    : delta.kind === "slower"
+                      ? `▲ ${formatDurationMs(delta.ms)}`
+                      : "";
+              return (
+                <div
+                  key={r.id}
+                  className="d4-dz-dp-row"
+                  role="listitem"
+                  title={`${r.name} · média ${formatDurationMs(mean)} · mediana ${formatDurationMs(median)} · ${formatNumber(r.serviceSample)} encerradas`}
+                >
+                  <span className="d4-dz-hb-l">
+                    <D4Avatar name={r.name} seed={r.id} size="xs" srLabel={false} />
+                    <span className="d4-dz-hb-n">{r.name}</span>
+                    <span className="d4-sr">
+                      : média {formatDurationMs(mean)}, mediana {formatDurationMs(median)},{" "}
+                      {formatNumber(r.serviceSample)} encerradas
+                      {delta.kind === "faster"
+                        ? `, ${formatDurationMs(delta.ms)} mais rápido que a média da equipe`
+                        : delta.kind === "slower"
+                          ? `, ${formatDurationMs(delta.ms)} mais lento que a média da equipe`
+                          : ""}
+                    </span>
+                  </span>
+                  <span className="d4-dz-dp-d" data-good={deltaText ? String(good) : undefined} aria-hidden="true">
+                    {deltaText}
+                  </span>
+                  <span className="d4-dz-dp-track" aria-hidden="true">
+                    <span
+                      className="d4-dz-dp-med"
+                      style={{ "--d4-dz-x": `${x(median).toFixed(2)}%` } as React.CSSProperties}
+                    />
+                    <span
+                      className="d4-dz-dp-mean"
+                      style={{ "--d4-dz-x": `${x(mean).toFixed(2)}%` } as React.CSSProperties}
+                    />
+                  </span>
+                </div>
+              );
+            })}
+            {teamMean != null ? (
+              <span
+                className="d4-dz-dp-team"
+                aria-hidden="true"
+                style={{ "--d4-dz-x": `${x(teamMean).toFixed(2)}%` } as React.CSSProperties}
+              />
+            ) : null}
+            <div className="d4-dz-dp-ax" aria-hidden="true">
+              {axis.ticks.map((t) => (
+                <span key={t} style={{ "--d4-dz-x": `${x(t).toFixed(2)}%` } as React.CSSProperties}>
+                  {axisDurationLabel(t)}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="d4-dz-foot">
+            <ul className="d4-dz-legend">
+              <li>
+                <span className="d4-dz-dp-k" aria-hidden="true" />
+                Média
+              </li>
+              <li>
+                <span className="d4-dz-dp-k" data-hollow="" aria-hidden="true" />
+                Mediana
+              </li>
+              <li>
+                <span className="d4-dz-dp-kl" aria-hidden="true" />
+                Média da equipe {formatDurationMs(teamMean)}
+              </li>
+            </ul>
+            <span className="d4-meta">{notes}</span>
+            {many ? (
+              <button
+                type="button"
+                className="d4-btn"
+                data-variant="ghost"
+                aria-expanded={showAll}
+                onClick={() => setShowAll((v) => !v)}
+              >
+                {showAll ? `Mostrar top ${TOP_N}` : `Ver todos (${rows.length})`}
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </PainelCard>
     );
   }
 

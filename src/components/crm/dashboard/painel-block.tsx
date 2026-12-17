@@ -208,6 +208,19 @@ export function PainelEmptyCard({
   action?: React.ReactNode;
   className?: string;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    // Nova interface: a mesma linha única, na moldura .d4-scard.
+    return (
+      <section data-painel-empty-compact className={cn("d4-scard d4-dz-card d4-dz-empty", className)}>
+        <h2 className="d4-scard-title">{title}</h2>
+        <p className="d4-meta" title={message}>
+          {message}
+        </p>
+        {action ? <div className="d4-scard-acts">{action}</div> : null}
+      </section>
+    );
+  }
   return (
     <section
       data-painel-empty-compact
