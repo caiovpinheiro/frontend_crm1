@@ -102,21 +102,24 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
   await expect(page.getByText("#2001").first()).toBeVisible();
   // Painel do negócio: cabeçalho da nova interface (K05, K06, K07, K15).
   if (ui === "d4") {
+    // Página do negócio (protótipo `.b-dws-head`): título, legenda, Voltar e
+    // Mais ações no cabeçalho da página; o cartão escuro mantém o progresso.
+    const head = page.locator(".d4-dws-head");
+    await expect(head.getByRole("heading", { level: 1 })).toBeVisible();
+    // K05: "#N · funil · Etapa X de Y" (o mock do detalhe numera à parte do board).
+    await expect(head.locator(".d4-dws-sub > span").first()).toHaveText(/^#\d+ · .+ · Etapa \d+ de \d+$/);
+    await expect(head.getByRole("button", { name: "Voltar para o Pipeline" })).toBeVisible();
     const hero = page.locator("header.d4-hero");
     await expect(hero).toBeVisible();
-    // K05: "#N · funil · Etapa X de Y" (o mock do detalhe numera à parte do board).
-    await expect(hero.locator(".d4-hero-cap")).toHaveText(/^#\d+ · .+ · Etapa \d+ de \d+$/);
-    await expect(hero.getByRole("button", { name: "Voltar" })).toBeVisible();
     await expect(hero.getByRole("list", { name: /^Progresso no funil/ })).toBeVisible();
-    const heroMore = hero.getByRole("button", { name: /^Mais ações/ });
-    await heroMore.click();
+    // No desktop o cartão não recolhe (o título está no cabeçalho da página).
+    await expect(hero.getByRole("button", { name: "Recolher cabeçalho" })).toHaveCount(0);
+    const headMore = head.getByRole("button", { name: /^Mais ações/ });
+    await headMore.click();
     await expect(page.locator(".d4-menu")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.locator(".d4-menu")).toHaveCount(0);
-    await expect(heroMore).toBeFocused();
-    await hero.getByRole("button", { name: "Recolher cabeçalho" }).click();
-    await expect(hero.getByRole("list", { name: /^Progresso no funil/ })).toHaveCount(0);
-    await hero.getByRole("button", { name: "Expandir cabeçalho" }).click();
+    await expect(headMore).toBeFocused();
   } else {
     await expect(page.locator(".d4-hero")).toHaveCount(0);
   }
