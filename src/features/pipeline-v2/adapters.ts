@@ -343,6 +343,7 @@ export function toDealListRow(deal: DealListItemDto): DealListRow {
     valueNum: dealValueNumber(deal.value),
     createdAtIso: deal.createdAt,
     stagePosition: deal.stage.position,
+    stageId: deal.stageId ?? deal.stage?.id ?? null,
     contactId: deal.contact?.id ?? null,
     contactAvatarUrl: deal.contact?.avatarUrl ?? null,
     ownerId: deal.owner?.id ?? null,

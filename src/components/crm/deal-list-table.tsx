@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 
 import { DataView, DataRow } from "@/components/automations/data-view";
@@ -65,6 +65,8 @@ export interface DealListRow {
   createdAtIso?: string;
   /** Posição da etapa no funil (cor da pílula, K06). */
   stagePosition?: number;
+  /** Etapa atual (menu "Mover de etapa" da linha D4). */
+  stageId?: string | null;
   contactId?: string | null;
   contactAvatarUrl?: string | null;
   ownerId?: string | null;
@@ -106,8 +108,25 @@ const COLUMN_WIDTH_DEFAULTS: Record<string, number> = {
 
 type SortKey = DealListColumnKey;
 
+/**
+ * Nova interface (D4): ações na linha, como no protótipo — pílula da etapa e
+ * do responsável clicáveis e o "⋯" na coluna "Ações". A tela monta os menus
+ * (os mesmos do Kanban D4); a tabela só guarda, por linha, os pedidos de
+ * abertura vindos do "⋯" ("Mover de etapa", "Trocar responsável").
+ */
+export interface DealListRowActionsD4 {
+  stage: (deal: DealListRow, ctl: { openRequest: number }) => ReactNode;
+  owner: (deal: DealListRow, ctl: { openRequest: number }) => ReactNode;
+  more: (
+    deal: DealListRow,
+    ctl: { onMoveStage: () => void; onChangeOwner: () => void },
+  ) => ReactNode;
+}
+
 interface DealListTableProps {
   deals: DealListRow[];
+  /** D4: ações na linha (sem isto, etapa e responsável ficam só de leitura). */
+  d4Actions?: DealListRowActionsD4;
   statusTab?: DealListTab;
   visibleColumns?: DealListColumnKey[];
   className?: string;
@@ -135,6 +154,10 @@ function formatLastInteraction(iso: string | null | undefined): string {
   return `${date} ${time}`;
 }
 
+/** D4: colunas que o protótipo esconde por largura (`.b-hide-sm` / `.b-hide-md`). */
+const D4_HIDE_LG = ["lastInteractionAt"] as const;
+const D4_HIDE_MD = ["contactName", "ownerName", "createdAt"] as const;
+
 const statusToTab: Record<DealListStatus, Exclude<DealListTab, "todos">> = {
   OPEN: "abertos",
   WON: "ganhos",
@@ -151,7 +174,7 @@ const statusBadge: Record<
 };
 
 /** Mesma URL do clique simples: o kanban abre o negócio em `?deal=`. */
-function dealListOpenHref(number: number | null | undefined): string {
+export function dealListOpenHref(number: number | null | undefined): string {
   if (typeof number === "number" && Number.isFinite(number)) {
     return `/pipeline?deal=${encodeURIComponent(String(number))}`;
   }
@@ -181,6 +204,7 @@ export function DealListTable({
   lastInteractionSort = null,
   onLastInteractionSort,
   onClearLastInteractionSort,
+  d4Actions,
 }: DealListTableProps) {
   const [sortKey, setSortKey] = useState<SortKey>("createdAt");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
@@ -197,10 +221,31 @@ export function DealListTable({
   const d4 = useUiD4Active();
 
   const columns = useMemo(() => resolveColumns(visibleColumns), [visibleColumns]);
-  const gridTemplate = [
-    "42px",
-    ...columns.map((c) => `${getWidth(c.key, c.minPx)}px`),
-  ].join(" ");
+  // D4 (protótipo `.b-tbl-deals`): a tabela ocupa a largura da página —
+  // cada coluna parte do mínimo e reparte o resto na proporção da largura
+  // salva (arrastar o divisor continua mudando a proporção).
+  const d4Template = (hide: readonly string[] = []) =>
+    [
+      "52px",
+      ...columns
+        .filter((c) => !hide.includes(c.key))
+        .map((c) => `minmax(${c.minPx}px, ${getWidth(c.key, c.minPx)}fr)`),
+      ...(d4Actions ? ["64px"] : []),
+    ].join(" ");
+  const gridTemplate = d4
+    ? d4Template()
+    : ["42px", ...columns.map((c) => `${getWidth(c.key, c.minPx)}px`)].join(" ");
+  // Como no protótipo, colunas saem com a largura (o CSS some com as células
+  // e troca a grade): 1101–1520 px sem "Última interação"; até 1100 px sem
+  // Contato, Responsável e Criado em; 761–899 px também sem "Última interação".
+  const d4Style = d4
+    ? ({
+        "--d4-dl-cols": gridTemplate,
+        "--d4-dl-cols-lg": d4Template(D4_HIDE_LG),
+        "--d4-dl-cols-md": d4Template(D4_HIDE_MD),
+        "--d4-dl-cols-sm": d4Template([...D4_HIDE_MD, ...D4_HIDE_LG]),
+      } as CSSProperties)
+    : undefined;
 
   const filtered = useMemo(() => {
     const base =
@@ -426,7 +471,11 @@ export function DealListTable({
       {columns.map((col) => {
         const w = getWidth(col.key, col.minPx);
         return (
-          <div key={col.key} className="relative min-w-0 overflow-x-hidden overflow-y-visible pr-1">
+          <div
+            key={col.key}
+            className="relative min-w-0 overflow-x-hidden overflow-y-visible pr-1"
+            data-d4-col={d4 ? col.key : undefined}
+          >
             <SortableHeader
               label={col.label}
               sort={sortFor(col.key)}
@@ -441,6 +490,11 @@ export function DealListTable({
           </div>
         );
       })}
+      {d4 && d4Actions ? (
+        <div data-d4-col="actions">
+          <span className="d4-sr">Ações</span>
+        </div>
+      ) : null}
     </>
   );
 
@@ -450,8 +504,10 @@ export function DealListTable({
         view={view}
         columnClass="grid items-center gap-3"
         header={header}
-        className={cn("w-max min-w-full", LIST_PAGE_STACK_CLASS)}
-        style={{ gridTemplateColumns: gridTemplate }}
+        className={d4 ? "d4-dl" : cn("w-max min-w-full", LIST_PAGE_STACK_CLASS)}
+        fitViewport={d4}
+        // D4: as colunas vão em variáveis para o CSS trocar a grade por largura.
+        style={d4 ? d4Style : { gridTemplateColumns: gridTemplate }}
       >
         {filtered.length === 0 ? (
           <p className="py-10 text-center font-body text-[13px] text-[var(--text-muted)]">
@@ -460,6 +516,19 @@ export function DealListTable({
         ) : (
           filtered.map((d) => {
             const isChecked = selected.has(d.id);
+            if (d4 && view === "cards") {
+              return (
+                <DealListRowD4
+                  key={d.id}
+                  deal={d}
+                  checked={isChecked}
+                  onToggle={() => toggleOne(d.id)}
+                  columns={columns}
+                  renderCell={renderCellD4}
+                  actions={d4Actions}
+                />
+              );
+            }
             return (
               <DataRow
                 key={d.id}
@@ -478,18 +547,22 @@ export function DealListTable({
                   prefetch={false}
                   aria-label={`Abrir negócio ${d.dealTitle}`}
                   className="z-0 row-start-1 grid min-w-0 items-center gap-3 rounded-[inherit] text-inherit no-underline outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
-                  style={{ gridColumn: "1 / -1", gridRow: 1, gridTemplateColumns: gridTemplate }}
+                  style={
+                    d4
+                      ? undefined
+                      : { gridColumn: "1 / -1", gridRow: 1, gridTemplateColumns: gridTemplate }
+                  }
                 >
                   <span aria-hidden="true" />
                   {columns.map((col) => (
-                    <div key={col.key} className="min-w-0">
+                    <div key={col.key} className="min-w-0" data-d4-col={d4 ? col.key : undefined}>
                       {renderCell(d, col.key)}
                     </div>
                   ))}
                 </Link>
                 <span
                   className="relative z-10 flex items-center"
-                  style={{ gridColumn: 1, gridRow: 1 }}
+                  style={d4 ? undefined : { gridColumn: 1, gridRow: 1 }}
                   onClick={(e) => e.stopPropagation()}
                   onKeyDown={(e) => e.stopPropagation()}
                 >
@@ -506,5 +579,71 @@ export function DealListTable({
         )}
       </DataView>
     </ListHScroll>
+  );
+}
+
+/**
+ * Linha da Lista na nova interface (protótipo `.b-tbl-deals`): o link do
+ * negócio é uma camada de clique sob a linha inteira (clique simples segue no
+ * app; Ctrl/Cmd, Shift e o botão do meio abrem outra aba), e a seleção, as
+ * pílulas e o "⋯" ficam ao lado dele — nada interativo dentro do link.
+ */
+function DealListRowD4({
+  deal,
+  checked,
+  onToggle,
+  columns,
+  renderCell,
+  actions,
+}: {
+  deal: DealListRow;
+  checked: boolean;
+  onToggle: () => void;
+  columns: { key: DealListColumnKey }[];
+  renderCell: (d: DealListRow, key: DealListColumnKey) => ReactNode;
+  actions?: DealListRowActionsD4;
+}) {
+  // Pedidos do "⋯": cada incremento abre o menu da etapa / do responsável.
+  const [moveRequest, setMoveRequest] = useState(0);
+  const [ownerRequest, setOwnerRequest] = useState(0);
+  const cell = (key: DealListColumnKey) => {
+    if (actions && key === "stageName") return actions.stage(deal, { openRequest: moveRequest });
+    if (actions && key === "ownerName") return actions.owner(deal, { openRequest: ownerRequest });
+    return renderCell(deal, key);
+  };
+  return (
+    <DataRow
+      data-d4-part="list-row"
+      data-selected={checked ? "" : undefined}
+      className="group cursor-pointer"
+    >
+      <Link
+        href={dealListOpenHref(deal.number)}
+        prefetch={false}
+        aria-label={`Abrir negócio ${deal.dealTitle}`}
+        className="d4-dl-hit"
+      />
+      <span className="d4-dl-check">
+        <CheckboxGlass
+          checked={checked}
+          onChange={onToggle}
+          aria-label={`Selecionar ${deal.dealTitle}`}
+          touchTarget
+        />
+      </span>
+      {columns.map((col) => (
+        <div key={col.key} className="min-w-0" data-d4-col={col.key}>
+          {cell(col.key)}
+        </div>
+      ))}
+      {actions ? (
+        <div data-d4-col="actions">
+          {actions.more(deal, {
+            onMoveStage: () => setMoveRequest((n) => n + 1),
+            onChangeOwner: () => setOwnerRequest((n) => n + 1),
+          })}
+        </div>
+      ) : null}
+    </DataRow>
   );
 }

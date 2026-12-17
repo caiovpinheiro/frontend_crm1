@@ -26,6 +26,13 @@ interface PaginationGlassProps {
   showNav?: boolean;
   /** Total é piso (ex.: busca de contatos no teto 5000) — badge mostra "5.000+". */
   totalCapped?: boolean;
+  /**
+   * Nova interface (D4), opt-in por tela: rodapé do protótipo (`.lp-foot`):
+   * "1–12 de 12 negócios", "Itens por página" e "Página X de Y".
+   */
+  variant?: "d4";
+  /** Singular da entidade no D4 ("negócio") quando o total é 1. */
+  entitySingular?: string;
 }
 
 const DEFAULT_PER_PAGE_OPTIONS = [25, 50, 100] as const;
@@ -60,11 +67,79 @@ export function PaginationGlass({
   perPageOptions = DEFAULT_PER_PAGE_OPTIONS,
   showNav = true,
   totalCapped = false,
+  variant,
+  entitySingular,
 }: PaginationGlassProps) {
   const showPerPage = perPage !== undefined && onPerPageChange !== undefined;
   const hasTotal = typeof total === "number";
   const paged =
     hasTotal && typeof page === "number" && typeof lastPage === "number";
+
+  if (variant === "d4") {
+    const pg = page ?? 1;
+    const fmt = (n: number) => n.toLocaleString("pt-BR");
+    const unit = total === 1 && entitySingular ? entitySingular : entityLabel;
+    const from = hasTotal && total > 0 && perPage ? (pg - 1) * perPage + 1 : 0;
+    const to = hasTotal && perPage ? Math.min(pg * perPage, total) : 0;
+    return (
+      <div data-pagination-glass className={cn("d4-lp-foot", className)}>
+        <p className="d4-lp-count" aria-live="polite">
+          {hasTotal ? (
+            from > 0 ? (
+              <>
+                <strong>
+                  {fmt(from)}–{fmt(to)}
+                </strong>{" "}
+                de {fmt(total)}
+                {totalCapped ? "+" : ""} {unit}
+              </>
+            ) : (
+              <>
+                {fmt(total)} {unit}
+              </>
+            )
+          ) : (
+            label
+          )}
+        </p>
+        <div className="d4-lp-ctl">
+          {showPerPage ? (
+            <label className="d4-lp-per">
+              <span>Itens por página</span>
+              <select
+                className="d4-lp-select"
+                value={perPage}
+                onChange={(e) => onPerPageChange?.(Number(e.target.value))}
+              >
+                {perPageOptions.map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          {showNav ? (
+            <nav className="d4-lp-nav" aria-label="Páginas">
+              <button type="button" className="d4-btn" onClick={onPrev} disabled={!canPrev}>
+                <ChevronLeft aria-hidden />
+                <span>Anterior</span>
+              </button>
+              {paged ? (
+                <span className="d4-lp-pg">
+                  Página {fmt(pg)} de {fmt(lastPage)}
+                </span>
+              ) : null}
+              <button type="button" className="d4-btn" onClick={onNext} disabled={!canNext}>
+                <span>Próxima</span>
+                <ChevronRight aria-hidden />
+              </button>
+            </nav>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
