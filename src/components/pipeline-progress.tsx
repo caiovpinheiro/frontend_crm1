@@ -13,12 +13,15 @@ import {
   type ReactNode,
 } from "react";
 import {
+  IconArrowRight,
+  IconChartFunnel,
   IconChevronLeft,
   IconChevronRight,
   IconFilter,
 } from "@tabler/icons-react";
 
 import { EmptyState } from "@/components/crm/empty-state";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 export type PipelineProgressStage = {
@@ -201,7 +204,7 @@ const POPOVER_GAP = 6;
  * Esc fecha e devolve o foco ao botão. O popover vai para o `body` porque o
  * trilho do funil corta o que passa da altura da coluna.
  */
-function StageFlow({ stage }: { stage: PipelineProgressStage }) {
+function StageFlow({ stage, d4 = false }: { stage: PipelineProgressStage; d4?: boolean }) {
   const entered = Math.max(0, stage.entered);
   const exited = Math.max(0, stage.exited ?? 0);
   const lost = Math.max(0, stage.lost);
@@ -279,7 +282,7 @@ function StageFlow({ stage }: { stage: PipelineProgressStage }) {
   const summary = `${formatCount(entered)} ${entered === 1 ? "entrou" : "entraram"}, ${formatCount(exited)} ${exited === 1 ? "saiu" : "saíram"}, ${formatCount(lost)} ${lost === 1 ? "perda" : "perdas"}`;
 
   return (
-    <div className="mt-auto">
+    <div className={d4 ? "d4-fn-flow" : "mt-auto"}>
       <button
         ref={buttonRef}
         type="button"
@@ -303,8 +306,27 @@ function StageFlow({ stage }: { stage: PipelineProgressStage }) {
           toggle();
         }}
         onClick={toggle}
-        className="w-full rounded-[var(--radius-md)] border border-[var(--pipeline-border)] bg-[var(--pipeline-surface)] px-2.5 py-2 text-left outline-none hover:border-[var(--pipeline-control-hover)] focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
+        className={
+          d4
+            ? "d4-fn-flow-btn"
+            : "w-full rounded-[var(--radius-md)] border border-[var(--pipeline-border)] bg-[var(--pipeline-surface)] px-2.5 py-2 text-left outline-none hover:border-[var(--pipeline-control-hover)] focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
+        }
       >
+        {d4 ? (
+          // Protótipo .dz-fn-flow: "+26 entraram", "−18 saíram", "4 perdas".
+          <>
+            <span className="d4-fn-in" data-zero={entered > 0 ? undefined : ""} title={ENTERED_TITLE}>
+              {`${entered > 0 ? `+${formatCount(entered)}` : "0"} ${entered === 1 ? "entrou" : "entraram"}`}
+            </span>
+            <span className="d4-fn-out">
+              {`${exited > 0 ? `−${formatCount(exited)}` : "0"} ${exited === 1 ? "saiu" : "saíram"}`}
+            </span>
+            <span className="d4-fn-lost" data-funnel-lost data-zero={lost > 0 ? undefined : ""} title={LOST_FROM_STAGE_TITLE}>
+              {`${formatCount(lost)} ${lost === 1 ? "perda" : "perdas"}`}
+            </span>
+          </>
+        ) : (
+        <>
         <span className="flex flex-wrap items-end gap-x-3 gap-y-1.5">
           <span className="flex min-w-0 flex-col">
             <span
@@ -352,6 +374,8 @@ function StageFlow({ stage }: { stage: PipelineProgressStage }) {
         >
           {`${formatCount(lost)} ${lost === 1 ? "perda" : "perdas"}`}
         </span>
+        </>
+        )}
       </button>
       {open && typeof document !== "undefined"
         ? createPortal(
@@ -477,6 +501,72 @@ function StageColumn({ stage }: { stage: PipelineProgressStage }) {
         </>
       )}
     </article>
+  );
+}
+
+/** Coluna de etapa na nova interface (protótipo .dz-fn-col). */
+function D4StageColumn({ stage }: { stage: PipelineProgressStage }) {
+  const lost = Math.max(0, stage.lost);
+  return (
+    <article className="d4-fn-col" style={{ "--d4-fn-c": stage.color || "var(--primary)" } as React.CSSProperties}>
+      <span className="d4-fn-stripe" aria-hidden="true" />
+      <h3 className="d4-fn-name" title={stage.name}>
+        {stage.name}
+      </h3>
+      <MetricLink href={stage.href} className="d4-fn-metric">
+        <span className="d4-fn-count">{formatCount(stage.count)}</span>
+        <span className="d4-fn-val">{formatMoney(stage.value)}</span>
+      </MetricLink>
+      {stage.exited != null ? (
+        <StageFlow stage={stage} d4 />
+      ) : (
+        <div className="d4-fn-flow">
+          <span className="d4-fn-in" data-zero={stage.entered > 0 ? undefined : ""} title={ENTERED_TITLE}>
+            {stage.entered > 0
+              ? `+${formatCount(stage.entered)} ${stage.entered === 1 ? "entrou" : "entraram"}`
+              : stage.passThrough != null
+                ? `${stage.passThrough.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% passagem`
+                : "0 entraram"}
+          </span>
+          <MetricLink href={stage.href} className="d4-fn-lost" >
+            <span data-zero={lost > 0 ? undefined : ""}>{`${formatCount(lost)} ${lost === 1 ? "perda" : "perdas"}`}</span>
+          </MetricLink>
+        </div>
+      )}
+    </article>
+  );
+}
+
+/** Ganhos e Perdidos na nova interface (protótipo .dz-fn-end / .dz-fn-res). */
+function D4SummaryColumn({ summary }: { summary: PipelineProgressSummary }) {
+  const sent = Math.max(0, summary.lostSentInPeriod ?? 0);
+  return (
+    <div className="d4-fn-end">
+      <MetricLink href={summary.href} className="d4-fn-res">
+        <span className="d4-fn-res-in" data-tone="success">
+          <span className="d4-fn-name">Ganhos</span>
+          <span className="d4-fn-count">{formatCount(summary.wonCount)}</span>
+          <span className="d4-fn-val">{formatMoney(summary.wonValue)}</span>
+        </span>
+      </MetricLink>
+      <MetricLink href={summary.lostHref ?? summary.href} className="d4-fn-res">
+        <span className="d4-fn-res-in" data-tone="danger">
+          <span className="d4-fn-name" title={summary.lostIsStock ? LOST_STOCK_TITLE : undefined}>
+            Perdidos
+          </span>
+          <span className="d4-fn-count">{formatCount(summary.lostCount)}</span>
+          <span className="d4-fn-val">{formatMoney(summary.lostValue)}</span>
+          {summary.lostIsStock ? (
+            <>
+              <span className="d4-meta">na etapa hoje</span>
+              {sent > 0 ? (
+                <span className="d4-meta">{`+${formatCount(sent)} ${sent === 1 ? "enviado" : "enviados"} no período`}</span>
+              ) : null}
+            </>
+          ) : null}
+        </span>
+      </MetricLink>
+    </div>
   );
 }
 
@@ -646,6 +736,7 @@ export function PipelineProgress({
   sidebar?: ReactNode;
 }) {
   const labelId = useId();
+  const d4 = useUiD4Active();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef({
     pointerId: -1,
@@ -754,6 +845,135 @@ export function PipelineProgress({
   const hasFlow = stages.some((s) => s.exited != null);
   const fromLabel = period ? formatDay(period.from) : "";
   const toLabel = period ? formatDay(period.to) : "";
+
+  const subtitle = (
+    <>
+      {hasFlow
+        ? "Estoque aberto, entradas e saídas por etapa"
+        : "Estoque aberto, entradas e perdas por etapa"}
+      {period?.label ? (
+        <>
+          {" · "}
+          {period.label}
+        </>
+      ) : period && fromLabel && toLabel ? (
+        <>
+          {" · "}
+          <time dateTime={period.from}>{fromLabel}</time>
+          {" – "}
+          <time dateTime={period.to}>{toLabel}</time>
+        </>
+      ) : null}
+    </>
+  );
+
+  if (d4) {
+    // Protótipo d4-dash.js `wFunnel()`: moldura do card, funis à esquerda;
+    // à direita a salsicha e as colunas por etapa, com Ganhos e Perdidos no fim.
+    // Os criados no período ficam embaixo da lista de funis (sidebar).
+    const total = stages.reduce((sum, st) => sum + Math.max(0, st.count), 0);
+    return (
+      <section className="d4-scard d4-dz-card" aria-labelledby={labelId}>
+        <header className="d4-scard-head">
+          <span className="d4-scard-ic" aria-hidden="true">
+            <IconChartFunnel />
+          </span>
+          <div className="d4-scard-t">
+            <h2 id={labelId} className="d4-scard-title">
+              Funil e progresso
+            </h2>
+            <p className="d4-meta">{subtitle}</p>
+          </div>
+          <div className="d4-scard-acts">
+            {headerAction}
+            <Link href={pipelineHref} className="d4-btn" data-variant="ghost">
+              <span>Pipeline</span>
+              <IconArrowRight aria-hidden="true" />
+            </Link>
+          </div>
+        </header>
+        <div className={sidebar ? "d4-fn" : "d4-fn d4-fn-solo"}>
+          {sidebar}
+          <div className="d4-fn-main">
+            {stages.length > 0 && total > 0 ? (
+              <div
+                className="d4-fn-saus"
+                role="img"
+                aria-label={`Estoque aberto por etapa: ${stages.map((st) => `${st.name} ${formatCount(st.count)}`).join(", ")}`}
+              >
+                {stages.map((st) =>
+                  st.count > 0 ? (
+                    <span
+                      key={st.id}
+                      title={`${st.name}: ${formatCount(st.count)}`}
+                      style={{ flexGrow: st.count, background: st.color || "var(--primary)" }}
+                    />
+                  ) : null,
+                )}
+              </div>
+            ) : null}
+            {stages.length === 0 ? (
+              <EmptyState
+                icon={<IconFilter size={24} />}
+                title="Sem etapas neste funil"
+                description="Selecione outro pipeline ou cadastre etapas."
+                className="py-10"
+              />
+            ) : (
+              <div className="d4-fn-scroll">
+                <div
+                  ref={scrollerRef}
+                  tabIndex={0}
+                  role="group"
+                  aria-label="Etapas do funil"
+                  className="d4-fn-cols"
+                  data-dragging={dragging ? "" : undefined}
+                  onPointerDown={onPointerDown}
+                  onPointerMove={onPointerMove}
+                  onPointerUp={endDrag}
+                  onPointerCancel={endDrag}
+                  onKeyDown={onKeyDown}
+                  onClickCapture={(e) => {
+                    if (!suppressClickRef.current) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    suppressClickRef.current = false;
+                  }}
+                >
+                  {stages.map((stage) => (
+                    <D4StageColumn key={stage.id} stage={stage} />
+                  ))}
+                  <D4SummaryColumn summary={summary} />
+                </div>
+                {canPrev ? (
+                  <button
+                    type="button"
+                    className="d4-fn-arrow"
+                    data-dir="prev"
+                    aria-label="Ver etapas anteriores"
+                    onClick={() => scrollByDir(-1)}
+                  >
+                    <IconChevronLeft aria-hidden="true" />
+                  </button>
+                ) : null}
+                {canNext ? (
+                  <button
+                    type="button"
+                    className="d4-fn-arrow"
+                    data-dir="next"
+                    aria-label="Ver próximas etapas"
+                    onClick={() => scrollByDir(1)}
+                  >
+                    <IconChevronRight aria-hidden="true" />
+                  </button>
+                ) : null}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section

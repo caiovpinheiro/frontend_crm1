@@ -1649,3 +1649,62 @@
 .ui-d4 .d4-sinput:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
 .ui-d4 .d4-ssave { position: sticky; bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px 10px 18px; border-radius: var(--radius-pill); background: var(--popover); box-shadow: var(--elev-4); font: var(--d-type-label); }
 .ui-d4 .d4-ssave > span { margin-right: auto; color: var(--muted-foreground); }
+/* Funil e progresso (protótipo .dz-fn*): funis à esquerda, salsicha e colunas por etapa. */
+.ui-d4 .d4-fn { display: grid; grid-template-columns: 196px minmax(0, 1fr); gap: 20px; min-width: 0; }
+.ui-d4 .d4-fn-solo { grid-template-columns: minmax(0, 1fr); }
+.ui-d4 .d4-fn-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ui-d4 .d4-fn-eyebrow { margin: 0; font: 600 0.75rem/1rem var(--font-sans); letter-spacing: .04em; color: var(--muted-foreground); }
+.ui-d4 .d4-fn-pipes { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-fn-pipe { width: 100%; min-height: 36px; padding: 6px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--muted-foreground); font: var(--d-type-label); text-align: left; cursor: pointer; }
+.ui-d4 .d4-fn-pipe:hover { background: var(--d-field); color: var(--foreground); }
+.ui-d4 .d4-fn-pipe[aria-pressed="true"] { background: var(--d-selected); color: var(--primary-text); font-weight: 600; outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
+.ui-d4 .d4-fn-pipe:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-fn-new { display: grid; gap: 2px; margin-top: auto; padding: 12px 14px; border-radius: 14px; background: var(--d-field); font: var(--d-type-label); color: var(--foreground); }
+.ui-d4 .d4-fn-new > strong { font: 700 1.5rem/2rem var(--font-sans); color: var(--primary-text); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-fn-main { display: grid; align-content: start; gap: 14px; min-width: 0; }
+.ui-d4 .d4-fn-saus { display: flex; gap: 2px; height: 14px; }
+.ui-d4 .d4-fn-saus > span { flex-basis: 0; min-width: 6px; }
+.ui-d4 .d4-fn-saus > span:first-child { border-radius: 7px 0 0 7px; }
+.ui-d4 .d4-fn-saus > span:last-child { border-radius: 0 7px 7px 0; }
+.ui-d4 .d4-fn-saus > span:only-child { border-radius: 7px; }
+.ui-d4 .d4-fn-scroll { position: relative; min-width: 0; }
+.ui-d4 .d4-fn-cols { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; padding: 2px; scrollbar-width: thin; }
+.ui-d4 .d4-fn-cols:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-fn-cols[data-dragging] { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+.ui-d4 .d4-fn-col { position: relative; display: grid; flex: 1 0 160px; align-content: start; gap: 4px; min-width: 0; padding: 14px; overflow: hidden; border-radius: 14px; background: var(--d-field); scroll-snap-align: start; }
+.ui-d4 .d4-fn-stripe { position: absolute; inset: 0 0 auto; height: 4px; background: var(--d4-fn-c); }
+.ui-d4 .d4-fn-name { margin: 4px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 0.75rem/1rem var(--font-sans); letter-spacing: .04em; color: var(--muted-foreground); }
+.ui-d4 .d4-fn-metric { display: grid; gap: 4px; color: inherit; text-decoration: none; border-radius: 8px; }
+.ui-d4 .d4-fn-metric:focus-visible, .ui-d4 .d4-fn-res:focus-visible, .ui-d4 .d4-fn-flow-btn:focus-visible, .ui-d4 .d4-fn-flow a:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-fn-count { font: 700 1.75rem/2.25rem var(--d-num-font); font-variant-numeric: tabular-nums; color: var(--foreground); }
+.ui-d4 .d4-fn-val { font: var(--d-type-label); color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-fn-flow { display: grid; gap: 4px; margin-top: 8px; padding-top: 8px; border-top: 1px solid color-mix(in oklab, var(--border) 75%, var(--card)); font: var(--d-type-label); }
+.ui-d4 .d4-fn-flow-btn { display: grid; gap: 4px; justify-items: start; width: 100%; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--foreground); font: inherit; text-align: left; cursor: help; }
+.ui-d4 .d4-fn-flow a { color: inherit; text-decoration: none; }
+.ui-d4 .d4-fn-in { color: var(--status-success-fg); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-fn-out { color: var(--foreground); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-fn-lost { color: var(--status-danger-fg); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-fn-flow [data-zero] { color: var(--muted-foreground); }
+.ui-d4 .d4-fn-end { display: grid; flex: 1 0 180px; align-content: start; gap: 8px; min-width: 0; }
+.ui-d4 .d4-fn-res { display: block; border-radius: 14px; color: inherit; text-decoration: none; }
+.ui-d4 .d4-fn-res-in { display: grid; gap: 2px; padding: 12px 14px; border-radius: 14px; }
+.ui-d4 .d4-fn-res-in[data-tone="success"] { background: var(--status-success-soft); }
+.ui-d4 .d4-fn-res-in[data-tone="danger"] { background: var(--status-danger-soft); }
+.ui-d4 .d4-fn-res-in[data-tone="success"] > .d4-fn-name, .ui-d4 .d4-fn-res-in[data-tone="success"] > .d4-fn-count { color: var(--status-success-fg); }
+.ui-d4 .d4-fn-res-in[data-tone="danger"] > .d4-fn-name, .ui-d4 .d4-fn-res-in[data-tone="danger"] > .d4-fn-count { color: var(--status-danger-fg); }
+.ui-d4 .d4-fn-res-in > .d4-fn-count { font-size: 1.5rem; line-height: 2rem; }
+.ui-d4 .d4-fn-arrow { position: absolute; top: 50%; z-index: 2; display: grid; place-items: center; width: 36px; height: 36px; margin-top: -18px; border: 0; border-radius: 50%; background: var(--card); color: var(--foreground); box-shadow: var(--elev-2); cursor: pointer; }
+.ui-d4 .d4-fn-arrow[data-dir="prev"] { left: -10px; }
+.ui-d4 .d4-fn-arrow[data-dir="next"] { right: -10px; }
+.ui-d4 .d4-fn-arrow > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-fn-arrow:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+@media (max-width: 1023px) {
+  .ui-d4 .d4-fn { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-fn-pipes { display: flex; flex-wrap: wrap; }
+  .ui-d4 .d4-fn-pipe { width: auto; }
+  .ui-d4 .d4-fn-new { margin-top: 0; }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-fn-pipe { min-height: 44px; }
+  .ui-d4 .d4-fn-arrow { width: 44px; height: 44px; margin-top: -22px; }
+}
