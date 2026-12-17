@@ -29,6 +29,13 @@ import {
 import {
   IconAlertTriangle,
   IconBriefcase,
+  IconCalendarPlus,
+  IconCalendarTime,
+  IconChevronRight,
+  IconEye,
+  IconEyeOff,
+  IconHourglass,
+  IconInfoCircle,
   IconChartFunnel,
   IconChartLine,
   IconChartPie,
@@ -39,7 +46,13 @@ import {
 } from "@tabler/icons-react";
 
 import { KpiCard } from "@/components/crm/kpi-card";
-import { D4Kpi } from "@/components/crm/d4";
+import { D4Avatar, D4Kpi } from "@/components/crm/d4";
+import {
+  D4DashTable,
+  D4HBars,
+  D4TableToggle,
+  useD4TableView,
+} from "@/components/crm/dashboard/d4-dash-pieces";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { PipelineProgress } from "@/components/pipeline-progress";
 import {
@@ -507,6 +520,8 @@ function DealEvolution({
   period?: { from: string; to: string; label?: string };
   onRetry: () => void;
 }) {
+  const d4 = useUiD4Active();
+  const [table, setTable] = useD4TableView();
   if (!block.ok) return <PainelBlockError message={block.error} onRetry={onRetry} />;
   const evo = block.data;
 
@@ -539,6 +554,149 @@ function DealEvolution({
   // Área com 1–2 pontos quase não aparece: poucos dias gravados = barras.
   const useBars = evo.useBars || evo.points.length < EVOLUTION_FORMING_MIN_DAYS;
   const forming = evolutionFormingText(evo.points.length, period);
+  const chart = (
+    <div className="h-[280px] w-full">
+      <ResponsiveContainer width="100%" height="100%">
+        {useBars ? (
+          <BarChart
+            data={chartData}
+            barGap={2}
+            barCategoryGap="30%"
+            maxBarSize={EVOLUTION_MAX_BAR_SIZE}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+            <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
+            <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11 }} width={32} />
+            <Tooltip />
+            {evo.stages.map((s, i) => (
+              <Bar
+                key={s.id}
+                dataKey={s.id}
+                name={s.name}
+                stackId="a"
+                fill={s.color}
+                radius={i === evo.stages.length - 1 ? [4, 4, 0, 0] : 0}
+              >
+                {chartData.map((d) => (
+                  <Cell
+                    key={`${s.id}-${d.date}`}
+                    fill={s.color}
+                    fillOpacity={d.incomplete ? 0.45 : 1}
+                  />
+                ))}
+              </Bar>
+            ))}
+          </BarChart>
+        ) : (
+          <AreaChart data={chartData}>
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+            <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
+            <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11 }} width={32} />
+            <Tooltip />
+            {evo.stages.map((s) => (
+              <Area
+                key={s.id}
+                type="monotone"
+                dataKey={s.id}
+                name={s.name}
+                stackId="a"
+                stroke={s.color}
+                fill={s.color}
+                fillOpacity={0.55}
+                strokeDasharray={undefined}
+              />
+            ))}
+          </AreaChart>
+        )}
+      </ResponsiveContainer>
+    </div>
+  );
+
+  if (d4) {
+    // Protótipo `wEvolution()`: gráfico, resumo por etapa (hoje e variação
+    // no período, da própria série) e avisos; Tabela troca o gráfico.
+    const first = evo.points[0]?.byStage ?? {};
+    const last = evo.points[evo.points.length - 1]?.byStage ?? {};
+    const sumOf = (by: Record<string, number>) =>
+      evo.stages.reduce((acc, st) => acc + (by[st.id] ?? 0), 0);
+    const diff = (d: number) =>
+      d === 0 ? (
+        <span className="d4-meta">sem variação</span>
+      ) : (
+        <span className="d4-dz-evo-d" data-dir={d > 0 ? "up" : "down"}>
+          {`${d > 0 ? "+" : "−"}${formatNumber(Math.abs(d))}`}
+        </span>
+      );
+    return (
+      <PainelCard
+        icon={IconChartLine}
+        title="Evolução diária"
+        subtitle={
+          useBars
+            ? "Barras empilhadas · estoque aberto por etapa"
+            : "Área empilhada · estoque aberto por etapa"
+        }
+        action={
+          <>
+            {evo.reason === "beyond_retention" ? (
+              <span className="d4-meta">Retenção {evo.retentionDays}d</span>
+            ) : null}
+            <D4TableToggle on={table} onToggle={() => setTable((v) => !v)} title="Evolução diária" />
+          </>
+        }
+      >
+        <div className="d4-dz-body">
+          {table ? (
+            <D4DashTable
+              label="Estoque aberto por etapa, por dia"
+              columns={[{ label: "Dia" }, ...evo.stages.map((st) => ({ label: st.name, num: true }))]}
+              rows={evo.points.map((p) => ({
+                key: p.date,
+                cells: [p.date.slice(5), ...evo.stages.map((st) => formatNumber(p.byStage[st.id] ?? 0))],
+              }))}
+            />
+          ) : (
+            <>
+              {chart}
+              <dl className="d4-dz-evo-sum" aria-label="Estoque por etapa: hoje e variação no período">
+                {evo.stages.map((st) => (
+                  <div key={st.id}>
+                    <dt>
+                      <span className="d4-dz-evo-sw" style={{ background: st.color }} aria-hidden="true" />
+                      {st.name}
+                    </dt>
+                    <dd>
+                      <strong>{formatNumber(last[st.id] ?? 0)}</strong>
+                      {diff((last[st.id] ?? 0) - (first[st.id] ?? 0))}
+                    </dd>
+                  </div>
+                ))}
+                <div className="d4-dz-evo-tot">
+                  <dt>Total em aberto</dt>
+                  <dd>
+                    <strong>{formatNumber(sumOf(last))}</strong>
+                    {diff(sumOf(last) - sumOf(first))}
+                  </dd>
+                </div>
+              </dl>
+            </>
+          )}
+          {forming ? (
+            <p data-evolution-forming="" className="d4-dz-note">
+              <IconInfoCircle aria-hidden="true" />
+              <span>{forming}</span>
+            </p>
+          ) : null}
+          {evo.incompleteLast ? (
+            <p className="d4-dz-note">
+              <IconInfoCircle aria-hidden="true" />
+              <span>O último ponto (hoje) está incompleto.</span>
+            </p>
+          ) : null}
+        </div>
+      </PainelCard>
+    );
+  }
 
   return (
     <PainelCard
@@ -557,61 +715,7 @@ function DealEvolution({
         ) : null
       }
     >
-      <div className="h-[280px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          {useBars ? (
-            <BarChart
-              data={chartData}
-              barGap={2}
-              barCategoryGap="30%"
-              maxBarSize={EVOLUTION_MAX_BAR_SIZE}
-            >
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-              <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
-              <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11 }} width={32} />
-              <Tooltip />
-              {evo.stages.map((s, i) => (
-                <Bar
-                  key={s.id}
-                  dataKey={s.id}
-                  name={s.name}
-                  stackId="a"
-                  fill={s.color}
-                  radius={i === evo.stages.length - 1 ? [4, 4, 0, 0] : 0}
-                >
-                  {chartData.map((d) => (
-                    <Cell
-                      key={`${s.id}-${d.date}`}
-                      fill={s.color}
-                      fillOpacity={d.incomplete ? 0.45 : 1}
-                    />
-                  ))}
-                </Bar>
-              ))}
-            </BarChart>
-          ) : (
-            <AreaChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-              <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
-              <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11 }} width={32} />
-              <Tooltip />
-              {evo.stages.map((s) => (
-                <Area
-                  key={s.id}
-                  type="monotone"
-                  dataKey={s.id}
-                  name={s.name}
-                  stackId="a"
-                  stroke={s.color}
-                  fill={s.color}
-                  fillOpacity={0.55}
-                  strokeDasharray={undefined}
-                />
-              ))}
-            </AreaChart>
-          )}
-        </ResponsiveContainer>
-      </div>
+      {chart}
       {forming ? (
         <p data-evolution-forming="" className="mt-2 text-xs text-muted-foreground">
           {forming}
@@ -641,6 +745,7 @@ function DealAgents({
   onHideInactive?: (next: boolean) => void;
   onRetry: () => void;
 }) {
+  const d4 = useUiD4Active();
   if (!block.ok) return <PainelBlockError message={block.error} onRetry={onRetry} />;
   const scoped = block.data.filter((r) => {
     if (userIds?.length && !userIds.includes(r.id)) return false;
@@ -658,6 +763,20 @@ function DealAgents({
   }
   const toggle =
     onHideInactive && (inactiveCount > 0 || hideInactive) ? (
+      d4 ? (
+        <button
+          type="button"
+          className="d4-btn"
+          data-variant="ghost"
+          aria-pressed={hideInactive}
+          onClick={() => onHideInactive(!hideInactive)}
+        >
+          {hideInactive ? <IconEye aria-hidden="true" /> : <IconEyeOff aria-hidden="true" />}
+          <span>
+            {hideInactive ? "Mostrar" : "Ocultar"} sem atividade ({inactiveCount})
+          </span>
+        </button>
+      ) : (
       <button
         type="button"
         aria-pressed={hideInactive}
@@ -666,6 +785,7 @@ function DealAgents({
       >
         {hideInactive ? "Mostrar" : "Ocultar"} sem atividade ({inactiveCount})
       </button>
+      )
     ) : undefined;
   if (rows.length === 0) {
     // Todos ocultos por "sem atividade": uma linha, com o botão para mostrar.
@@ -675,6 +795,53 @@ function DealAgents({
         message="Nenhum agente com atividade"
         action={toggle}
       />
+    );
+  }
+  if (d4) {
+    // Protótipo `wAgents()`: tabela com avatar e números à direita.
+    return (
+      <PainelCard
+        icon={IconTrophy}
+        title="Ganhos por agente"
+        subtitle="Ordenado por receita ganha · em empate, por negócios em aberto"
+        wrapAction
+        action={toggle}
+      >
+        <D4DashTable
+          label="Ganhos por agente"
+          columns={[
+            { label: "Agente" },
+            { label: "Receita ganha", num: true },
+            { label: "Ganhos", num: true },
+            { label: "Conversão", num: true },
+            { label: "Ticket médio", num: true },
+            {
+              label: (
+                <span className="d4-dz-th-help">
+                  Em aberto
+                  <InfoHint text={DASHBOARD_HELP_TEXT.agentsOpenToday} />
+                </span>
+              ),
+              num: true,
+            },
+          ]}
+          rows={rows.map((row) => ({
+            key: row.id,
+            muted: isInactiveAgent(row),
+            cells: [
+              <span key="who" className="d4-dz-who" data-agent-inactive={isInactiveAgent(row) ? "true" : undefined}>
+                <D4Avatar name={row.name} seed={row.id} size="sm" srLabel={false} />
+                <span>{row.name}</span>
+              </span>,
+              formatBRL(row.wonValue),
+              formatNumber(row.wonCount),
+              formatPct(row.conversion),
+              formatBRL(row.ticket),
+              formatNumber(row.openToday),
+            ],
+          }))}
+        />
+      </PainelCard>
     );
   }
   return (
@@ -737,12 +904,47 @@ function DealSources({
   search: string;
   onRetry: () => void;
 }) {
+  const d4 = useUiD4Active();
+  const [table, setTable] = useD4TableView();
   if (!block.ok) return <PainelBlockError message={block.error} onRetry={onRetry} />;
   const rows = block.data.filter((r) => textMatchesQuery(r.label, search));
   const max = Math.max(1, ...rows.map((r) => r.wonValue));
   if (rows.length === 0) {
     return (
       <PainelEmptyCard title="Origem" message="Nenhum ganho com origem neste recorte." />
+    );
+  }
+  if (d4) {
+    // Protótipo `wSources()`: barras grossas e Tabela no cabeçalho.
+    return (
+      <PainelCard
+        icon={IconChartPie}
+        title="Origem"
+        subtitle="Ganhos e receita · máximo 8 + Outras"
+        action={<D4TableToggle on={table} onToggle={() => setTable((v) => !v)} title="Origem" />}
+      >
+        {table ? (
+          <D4DashTable
+            label="Ganhos e receita por origem"
+            columns={[{ label: "Origem" }, { label: "Ganhos", num: true }, { label: "Receita ganha", num: true }]}
+            rows={rows.map((row) => ({
+              key: row.key,
+              cells: [row.label, formatNumber(row.wonCount), formatBRL(row.wonValue)],
+            }))}
+          />
+        ) : (
+          <D4HBars
+            label="Ganhos e receita por origem"
+            thick
+            rows={rows.map((row) => ({
+              id: row.key,
+              label: row.label,
+              pct: Math.max(2, (row.wonValue / max) * 100),
+              text: `${formatNumber(row.wonCount)} · ${formatBRL(row.wonValue)}`,
+            }))}
+          />
+        )}
+      </PainelCard>
     );
   }
   return (
@@ -779,6 +981,13 @@ const EXCEPTION_COPY: Record<
   empty_value: { label: "Sem valor preenchido", icon: <CircleHelp className="size-5" /> },
 };
 
+const D4_EXCEPTION_ICON = {
+  no_task: IconCalendarPlus,
+  stalled: IconHourglass,
+  overdue: IconCalendarTime,
+  empty_value: IconCurrencyReal,
+} as const;
+
 function DealExceptions({
   block,
   onRetry,
@@ -786,10 +995,43 @@ function DealExceptions({
   block: PainelDealsResult["exceptions"];
   onRetry: () => void;
 }) {
+  const d4 = useUiD4Active();
   if (!block.ok) {
     return (
       <PainelCard icon={IconAlertTriangle} title="Exceções" subtitle="Clique para abrir a lista filtrada">
         <PainelBlockError message={block.error} onRetry={onRetry} />
+      </PainelCard>
+    );
+  }
+  if (d4) {
+    // Protótipo `exc()`: quadro com ícone, número, rótulo e seta.
+    return (
+      <PainelCard icon={IconAlertTriangle} title="Exceções" subtitle="Clique para abrir a lista filtrada">
+        <div className="d4-dz-exc">
+          {block.data.map((row) => {
+            const Icon = D4_EXCEPTION_ICON[row.key];
+            const label =
+              row.key === "stalled"
+                ? `Parados há mais de ${row.stalledDays ?? 7} dias`
+                : EXCEPTION_COPY[row.key].label;
+            return (
+              <Link
+                key={row.key}
+                href={row.href}
+                data-painel-exception={row.key}
+                className="d4-dz-exc-i"
+                data-tone={row.count > 0 ? "warning" : undefined}
+              >
+                <span className="d4-dz-exc-ic" aria-hidden="true">
+                  <Icon />
+                </span>
+                <span className="d4-dz-exc-v">{formatNumber(row.count)}</span>
+                <span className="d4-dz-exc-l">{label}</span>
+                <IconChevronRight className="d4-dz-exc-go" aria-hidden="true" />
+              </Link>
+            );
+          })}
+        </div>
       </PainelCard>
     );
   }

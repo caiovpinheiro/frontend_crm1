@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useIsDesktop, useMediaQuery } from "@/hooks/use-media-query";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import {
   FLUID_GRID_BREAKPOINT,
   FLUID_GRID_CLASS,
@@ -60,6 +61,20 @@ const GRID_CONFIG = {
   rowHeight: DASHBOARD_GRID_ROW_HEIGHT,
   margin: DASHBOARD_GRID_MARGIN,
   containerPadding: [0, 0] as [number, number],
+};
+
+/**
+ * Nova interface (protótipo: 20 px entre cards). A unidade da linha continua
+ * a mesma (altura + margem = 24 px), então os `h` salvos valem nas duas
+ * interfaces; a célula fica `D4_GRID_EXTRA_PX` mais baixa e a medida do
+ * conteúdo soma essa diferença ao virar linhas.
+ */
+const D4_GRID_GAP = 20;
+export const D4_GRID_EXTRA_PX = D4_GRID_GAP - DASHBOARD_GRID_MARGIN[1];
+export const D4_GRID_CONFIG = {
+  ...GRID_CONFIG,
+  rowHeight: DASHBOARD_GRID_ROW_HEIGHT - D4_GRID_EXTRA_PX,
+  margin: [D4_GRID_GAP, D4_GRID_GAP] as const,
 };
 
 /**
@@ -199,6 +214,9 @@ export function SortableWidgetGrid({
   const { confirm, dialog: confirmDialog } = useConfirm();
   // Abaixo do desktop não há grid em pixels: grade CSS fluida (ver fluid-grid.ts).
   const isDesktop = useIsDesktop();
+  const d4 = useUiD4Active();
+  const gridConfig = d4 ? D4_GRID_CONFIG : GRID_CONFIG;
+  const extraPx = d4 ? D4_GRID_EXTRA_PX : 0;
   // Com mouse o card inteiro arrasta; no toque só a alça (senão tocar no card
   // não rola a página).
   const finePointer = useMediaQuery("(pointer: fine)", true);
@@ -262,8 +280,9 @@ export function SortableWidgetGrid({
     const rows = new Map<string, number>();
     let grown = layoutRef.current;
     let grew = false;
-    natural.forEach((px, id) => {
-      if (!(px > 0)) return;
+    natural.forEach((measured, id) => {
+      if (!(measured > 0)) return;
+      const px = measured + extraPx;
       const item = layoutRef.current.find((entry) => entry.i === id);
       if (!item) return;
       const needed = contentRowsForPx(px);
@@ -278,7 +297,7 @@ export function SortableWidgetGrid({
     });
     setContentRows((prev) => (sameRows(prev, rows) ? prev : rows));
     if (grew) commit(grown, "auto");
-  }, [commit]);
+  }, [commit, extraPx]);
 
   const hasWidth = width > 0;
   useEffect(() => {
@@ -321,8 +340,9 @@ export function SortableWidgetGrid({
    * o layout com o `h` correspondente — uma única mudança `user` (1 PATCH).
    */
   function fitHeightsToContent() {
-    const heights = measureNaturalHeights(gridRootRef.current);
-    if (heights.size === 0) return;
+    const measured = measureNaturalHeights(gridRootRef.current);
+    if (measured.size === 0) return;
+    const heights = new Map([...measured].map(([id, px]) => [id, px > 0 ? px + extraPx : px]));
     commit(fitLayoutToContent(layoutRef.current, heights), "user");
   }
 
@@ -395,7 +415,7 @@ export function SortableWidgetGrid({
     return (
       <>
         <div
-          className={cn("negocios-grid-fluid min-w-0", FLUID_GRID_CLASS)}
+          className={cn("negocios-grid-fluid min-w-0", FLUID_GRID_CLASS, d4 && "d4-dz-fluid")}
           data-fluid-grid={`<${FLUID_GRID_BREAKPOINT}`}
         >
           {fluidOrder(visibleLayout).map((id) => {
@@ -421,13 +441,13 @@ export function SortableWidgetGrid({
 
   const colWidth =
     width > 0
-      ? (width - DASHBOARD_GRID_MARGIN[0] * (DASHBOARD_GRID_COLS - 1)) / DASHBOARD_GRID_COLS
+      ? (width - gridConfig.margin[0] * (DASHBOARD_GRID_COLS - 1)) / DASHBOARD_GRID_COLS
       : 0;
   // Guias das 12 colunas (só ao organizar): faixas discretas no fundo.
   const guideStyle: CSSProperties | undefined =
     organizing && colWidth > 0
       ? {
-          backgroundImage: `repeating-linear-gradient(to right, var(--negocios-grid-guide) 0 ${colWidth}px, transparent ${colWidth}px ${colWidth + DASHBOARD_GRID_MARGIN[0]}px)`,
+          backgroundImage: `repeating-linear-gradient(to right, var(--negocios-grid-guide) 0 ${colWidth}px, transparent ${colWidth}px ${colWidth + gridConfig.margin[0]}px)`,
         }
       : undefined;
 
@@ -466,7 +486,7 @@ export function SortableWidgetGrid({
             width={width}
             layout={shownLayout}
             autoSize
-            gridConfig={GRID_CONFIG}
+            gridConfig={gridConfig}
             dragConfig={{
               enabled: organizing,
               handle: `.${DASHBOARD_GRID_DRAG_SURFACE}`,
