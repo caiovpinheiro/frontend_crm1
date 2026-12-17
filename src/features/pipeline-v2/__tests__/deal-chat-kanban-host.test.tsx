@@ -130,6 +130,11 @@ vi.mock("@/features/inbox-v2/extras/channel-switch-confirm", () => ({
   isSessionClosedError: () => false,
 }));
 vi.mock("@/components/crm/favorites-panel", () => ({ FavoritesPanel: () => null }));
+// Peças do cabeçalho D4 do host (só montam com a nova interface; aqui, stubs).
+vi.mock("@/components/auth/require-permission", () => ({ RequirePermission: () => null }));
+vi.mock("@/features/inbox-v2/extras/assignee-popover", () => ({ AssigneePopover: () => null }));
+vi.mock("@/features/inbox-v2/extras/conversation-resolve-button", () => ({ ConversationResolveButton: () => null }));
+vi.mock("@/features/inbox-v2/extras/composer/signature-menu-row", () => ({ SignatureMenuRow: () => null }));
 vi.mock("@/components/crm/pin-duration-dialog", () => ({
   usePinDurationDialog: () => ({ requestDuration: vi.fn(), dialog: null }),
 }));
