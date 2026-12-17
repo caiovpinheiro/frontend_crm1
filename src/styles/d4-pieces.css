@@ -1629,7 +1629,7 @@
 .ui-d4 .d4-sfield-v { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: var(--radius-pill); background: var(--card); color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-sfield-v[data-d4-on] { background: var(--d-selected); color: var(--primary-text); }
 .ui-d4 .d4-sfield-v > svg { width: 14px; height: 14px; }
-.ui-d4 .d4-sfield > .d4-stbl-act { display: flex; flex: none; align-items: center; gap: 6px; }
+.ui-d4 .d4-sfield > .d4-stbl-act { display: flex; flex: none; align-items: center; gap: 6px; width: auto; }
 /* Caixa de marcar (Extensão): 22 px, cheia quando marcada. */
 .ui-d4 .d4-scheck { display: grid; flex: none; place-items: center; width: 22px; height: 22px; padding: 0; border: 2px solid var(--muted-foreground); border-radius: 6px; background: var(--card); color: var(--primary-foreground); cursor: pointer; }
 .ui-d4 .d4-scheck[aria-pressed="true"] { border-color: var(--primary); background: var(--primary); }
