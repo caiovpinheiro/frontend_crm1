@@ -45,6 +45,8 @@ import { CatalogWizard } from "./catalog-wizard";
 import { capabilityMeta } from "./constants";
 import { useCatalogs, useSaveAsTemplate } from "./hooks";
 import type { CatalogView } from "./types";
+import { CatalogsListD4 } from "./catalogs-list-d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 /** Grid: [check] Nome | Produtos | Capacidades | Ações */
 const LIST_GRID = "32px minmax(0,1fr) 80px minmax(0,180px) max-content";
@@ -61,6 +63,7 @@ async function deleteCatalogRequest(id: string) {
 
 export function CatalogsManager() {
   const slots = useSettingsHeaderSlots();
+  const d4 = useUiD4Active();
   const queryClient = useQueryClient();
   const { data: catalogs = [], isLoading } = useCatalogs();
   const templateMutation = useSaveAsTemplate();
@@ -259,6 +262,30 @@ export function CatalogsManager() {
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3.5">
+      {d4 ? (
+        <CatalogsListD4
+          stats={stats}
+          rows={sorted}
+          query={query.trim()}
+          loading={isLoading}
+          selected={selected}
+          bulkableCount={bulkableSelected.length}
+          allChecked={allChecked}
+          someChecked={someChecked}
+          onToggleAll={toggleAll}
+          onToggleOne={toggleOne}
+          dirFor={dirFor}
+          onSort={toggleSort}
+          onCreate={() => setWizardOpen(true)}
+          onEdit={setEditing}
+          onSaveTemplate={handleSaveTemplate}
+          templatePending={templateMutation.isPending}
+          onDelete={setDeleting}
+          onClearSelection={() => setSelected(new Set())}
+          onBulkDelete={() => setConfirmBulk(true)}
+        />
+      ) : (
+      <>
       {/* KPI MINI-DASH */}
       <section
         className="grid shrink-0 grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-5"
@@ -505,6 +532,8 @@ export function CatalogsManager() {
             );
           })}
         </div>
+      )}
+      </>
       )}
 
       {/* WIZARD — criar */}

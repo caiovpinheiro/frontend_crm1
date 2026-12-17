@@ -21,6 +21,8 @@ import { useConfirm } from "@/components/ui/confirm-dialog";
 import { CategoriesPage } from "./categories-page";
 import { CategoryDialog } from "./category-dialog";
 import { QuotaDialog } from "./quota-dialog";
+import { D4Badge, D4SettingsCard, D4State } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 type QuotaRow = {
   id: string;
@@ -76,6 +78,7 @@ type Tab = "categories" | "quotas";
 export function QuotasPage() {
   const { confirm, dialog } = useConfirm();
   const slots = useSettingsHeaderSlots();
+  const d4 = useUiD4Active();
   const [search, setSearch] = React.useState("");
   const [tab, setTab] = React.useState<Tab>("categories");
   const [dialogOpen, setDialogOpen] = React.useState(false);
@@ -156,6 +159,130 @@ export function QuotasPage() {
       slots.setActions(null);
     };
   }, [slots, searchNode, actionsNode]);
+
+  if (d4) {
+    // Nova interface: as duas listas em segmentos e cada uma num cartão com
+    // tabela (o protótipo não desenhou cotas; vocabulário de Tags e Produtos).
+    const askDeactivate = async (q: QuotaRow) => {
+      const ok = await confirm({ title: "Desativar cota", description: `Desativar cota "${q.name}"?`, destructive: true });
+      if (ok) deleteMut.mutate(q.id);
+    };
+    const activeCount = quotas.filter((q) => q.active).length;
+    const createBtn = (
+      <button type="button" className="d4-btn d4-btn-primary" onClick={openCreate}>
+        <IconPlus aria-hidden />
+        Nova cota
+      </button>
+    );
+    return (
+      <div className="flex w-full min-w-0 flex-col gap-3.5">
+        <div className="d4-stools">
+          <div className="d4-seg" role="group" aria-label="Tipo de desconto">
+            {(
+              [
+                { key: "categories", label: "Categorias" },
+                { key: "quotas", label: "Cotas avulsas (legado)" },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.key}
+                type="button"
+                className="d4-seg-item"
+                aria-pressed={tab === t.key}
+                onClick={() => setTab(t.key)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {tab === "categories" ? (
+          <CategoriesPage search={search} />
+        ) : (
+          <D4SettingsCard
+            icon={IconTicket}
+            title="Cotas avulsas"
+            meta={quotas.length ? `${quotas.length} ${quotas.length === 1 ? "cota" : "cotas"} · ${activeCount} ${activeCount === 1 ? "ativa" : "ativas"}` : "Nenhuma cota avulsa"}
+            actions={createBtn}
+            headingLevel={3}
+          >
+            {isLoading ? (
+              <D4State kind="loading" icon={IconTicket} title="Carregando cotas" headingLevel={3} />
+            ) : quotas.length === 0 ? (
+              <D4State icon={IconTicket} title="Nenhuma cota cadastrada" headingLevel={3} actions={createBtn} />
+            ) : (
+              <div className="d4-stbl-wrap">
+                <table className="d4-stbl" aria-label="Cotas avulsas">
+                  <thead>
+                    <tr>
+                      <th scope="col">Cota</th>
+                      <th scope="col">Desconto</th>
+                      <th scope="col" data-d4-align="right">Saldo</th>
+                      <th scope="col">Vigência</th>
+                      <th scope="col">Situação</th>
+                      <th scope="col"><span className="d4-sr">Ações</span></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {quotas.map((q) => {
+                      const sub = [
+                        q.product?.name ?? "Qualquer produto",
+                        q.orgUnit?.name ?? "Qualquer unidade",
+                        q.exclusionGroup ? `grupo ${q.exclusionGroup}` : "",
+                        q.maxStacks > 1 ? `combina até ${q.maxStacks}` : "",
+                        q.calcMode === "SUM_SIMPLE" ? "soma simples" : "",
+                      ].filter(Boolean).join(" · ");
+                      return (
+                        <tr key={q.id} data-d4-off={q.active ? undefined : ""}>
+                          <td className="d4-stbl-main">
+                            <span className="d4-scell-t">
+                              <button type="button" className="d4-list-name-btn d4-scell-name" onClick={() => openEdit(q.id)}>
+                                {q.name}
+                              </button>
+                              <span className="d4-meta">{sub}</span>
+                            </span>
+                          </td>
+                          <td className="d4-num"><strong>{fmtDiscount(q.discountType, q.discountValue)}</strong></td>
+                          <td data-d4-align="right" className="d4-num">
+                            {q.qtyTotal === null ? "Ilimitada" : `${q.qtyConsumed}/${q.qtyTotal}`}
+                          </td>
+                          <td>{fmtValidity(q.validFrom, q.validTo)}</td>
+                          <td>
+                            <D4Badge tone={q.active ? "success" : "neutral"}>{q.active ? "Ativa" : "Inativa"}</D4Badge>
+                          </td>
+                          <td className="d4-stbl-act">
+                            <button type="button" className="d4-btn" onClick={() => openEdit(q.id)}>
+                              <IconPencil aria-hidden />
+                              Editar<span className="d4-sr"> {q.name}</span>
+                            </button>
+                            {q.active ? (
+                              <button
+                                type="button"
+                                className="d4-btn"
+                                data-variant="icon"
+                                aria-label={`Desativar ${q.name}`}
+                                title="Desativar"
+                                onClick={() => void askDeactivate(q)}
+                              >
+                                <IconTrash aria-hidden />
+                              </button>
+                            ) : null}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </D4SettingsCard>
+        )}
+        <QuotaDialog open={dialogOpen} onOpenChange={setDialogOpen} quotaId={editingId} />
+        <CategoryDialog open={catDialogOpen} onOpenChange={setCatDialogOpen} categoryId={null} />
+        {dialog}
+      </div>
+    );
+  }
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3.5">

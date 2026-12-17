@@ -234,6 +234,33 @@ test("Configurações: menu das seções e cabeçalho", async ({ page, ui, pageE
   expect(pageErrors).toEqual([]);
 });
 
+test("Configurações › Produtos: abas Catálogo, Cotas e Mensagens", async ({ page, ui, pageErrors }) => {
+  const abas: { tab: string; cartao: string }[] = [
+    { tab: "catalog", cartao: "Catálogos" },
+    { tab: "cotas", cartao: "Categorias de desconto" },
+    { tab: "mensagens", cartao: "Mensagens de produto" },
+  ];
+  for (const { tab, cartao } of abas) {
+    await page.goto(`/settings/products?tab=${tab}`);
+    await expect(page.getByRole("heading", { name: "Produtos", exact: true }).first()).toBeVisible();
+    if (ui === "d4") {
+      await expect(page.locator(".d4-scard-title", { hasText: cartao })).toBeVisible();
+    } else {
+      await expect(page.locator(".d4-scard")).toHaveCount(0);
+    }
+  }
+  if (ui === "d4") {
+    // Cotas: as duas listas em segmentos.
+    await page.goto("/settings/products?tab=cotas");
+    const seg = page.getByRole("group", { name: "Tipo de desconto" });
+    await seg.getByRole("button", { name: "Cotas avulsas (legado)" }).click();
+    await expect(seg.getByRole("button", { name: "Cotas avulsas (legado)" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".d4-scard-title", { hasText: "Cotas avulsas" })).toBeVisible();
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
 test("Contatos: lista e busca", async ({ page, ui, pageErrors }) => {
   await page.goto("/contacts");
   await expect(page.getByRole("heading", { name: "Contatos", exact: true })).toBeVisible();

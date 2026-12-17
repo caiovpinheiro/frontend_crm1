@@ -17,6 +17,8 @@ import {
 } from "@/components/ui/form-dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { apiUrl } from "@/lib/api";
+import { D4Badge, D4SettingsCard, D4State } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 import {
@@ -82,6 +84,7 @@ function fillSample(content: string, variables: Variable[]): string {
 
 export function ProductMessagesPage() {
   const { confirm, dialog } = useConfirm();
+  const d4 = useUiD4Active();
   const queryClient = useQueryClient();
   const [open, setOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<Template | null>(null);
@@ -105,6 +108,127 @@ export function ProductMessagesPage() {
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Erro"),
   });
+
+  const openNew = () => {
+    setEditing(null);
+    setOpen(true);
+  };
+  const askRemove = (row: Template) => {
+    void confirm({
+      title: "Remover mensagem",
+      description: `Remover “${row.name}”? O encaminhamento desse tipo volta ao texto atual.`,
+      confirmLabel: "Remover",
+      destructive: true,
+    }).then((ok) => {
+      if (ok) remove.mutate(row.id);
+    });
+  };
+  const messageDialog = (
+    <MessageDialog
+      open={open}
+      editing={editing}
+      onOpenChange={setOpen}
+      onSaved={() => {
+        setOpen(false);
+        queryClient.invalidateQueries({ queryKey: ["product-messages"] });
+        queryClient.invalidateQueries({ queryKey: ["product-message-preview"] });
+      }}
+    />
+  );
+
+  if (d4) {
+    // Nova interface: cartão com a explicação na linha de contexto e a lista
+    // (o protótipo não desenhou esta aba; vocabulário de Tags e Produtos).
+    const newBtn = (
+      <button type="button" className="d4-btn d4-btn-primary" onClick={openNew}>
+        <IconPlus aria-hidden />
+        Nova mensagem
+      </button>
+    );
+    return (
+      <>
+        <D4SettingsCard
+          icon={IconMessage}
+          title="Mensagens de produto"
+          meta="Texto enviado no chat ao encaminhar um produto. Use as variáveis dos dados cadastrados."
+          actions={newBtn}
+        >
+          {isLoading ? (
+            <D4State kind="loading" icon={IconMessage} title="Carregando mensagens" headingLevel={3} />
+          ) : templates.length === 0 ? (
+            <D4State
+              icon={IconMessage}
+              title="Nenhuma mensagem cadastrada"
+              text="Sem modelo, o encaminhamento continua com o texto atual."
+              headingLevel={3}
+              actions={newBtn}
+            />
+          ) : (
+            <div className="d4-stbl-wrap">
+              <table className="d4-stbl" aria-label="Mensagens de produto">
+                <thead>
+                  <tr>
+                    <th scope="col">Mensagem</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col"><span className="d4-sr">Ações</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {templates.map((row) => (
+                    <tr key={row.id} data-d4-off={row.active ? undefined : ""}>
+                      <td className="d4-stbl-main">
+                        <span className="d4-scell-t">
+                          <button
+                            type="button"
+                            className="d4-list-name-btn d4-scell-name"
+                            onClick={() => {
+                              setEditing(row);
+                              setOpen(true);
+                            }}
+                          >
+                            {row.name}
+                          </button>
+                          <span className="d4-meta">{scopeLabel(row)}</span>
+                        </span>
+                      </td>
+                      <td>
+                        <D4Badge tone={row.active ? "success" : "neutral"}>{row.active ? "Ativa" : "Inativa"}</D4Badge>
+                      </td>
+                      <td className="d4-stbl-act">
+                        <button
+                          type="button"
+                          className="d4-btn"
+                          onClick={() => {
+                            setEditing(row);
+                            setOpen(true);
+                          }}
+                        >
+                          <IconPencil aria-hidden />
+                          Editar<span className="d4-sr"> {row.name}</span>
+                        </button>
+                        <button
+                          type="button"
+                          className="d4-btn"
+                          data-variant="icon"
+                          aria-label={`Remover ${row.name}`}
+                          title="Remover"
+                          onClick={() => askRemove(row)}
+                        >
+                          <IconTrash aria-hidden />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </D4SettingsCard>
+        {messageDialog}
+        {dialog}
+      </>
+    );
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
