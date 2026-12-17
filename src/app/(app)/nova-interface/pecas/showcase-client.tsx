@@ -78,12 +78,19 @@ function Labeled({ label, children }: { label: string; children: React.ReactNode
   );
 }
 
+const noopSubscribe = () => () => {};
+
 const demo = (what: string) => () => toast.info(`${what}: o menu é da tela que usar a peça`);
 
 export default function ShowcaseClient() {
   const { ui, setUi, saving, ready } = useUiVariant();
   const now = React.useMemo(() => new Date(), []);
   const year = now.getFullYear();
+  // As datas de exemplo dependem do fuso: o servidor (UTC) e o navegador
+  // discordam do dia entre 21h e 0h de Brasília e o React acusa erro de
+  // hidratação (#418). A vitrine só desenha depois de montar no navegador.
+  const mounted = React.useSyncExternalStore(noopSubscribe, () => true, () => false);
+  if (!mounted) return <div className="v2-screen" aria-busy="true" />;
 
   return (
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
