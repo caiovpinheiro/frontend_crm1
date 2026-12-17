@@ -261,6 +261,35 @@ test("Configurações › Produtos: abas Catálogo, Cotas e Mensagens", async ({
   expect(pageErrors).toEqual([]);
 });
 
+test("Diálogos: visual da D4 e fechar por Cancelar", async ({ page, ui, pageErrors }) => {
+  const painel = page.locator('[data-d4-part="dlg-panel"]');
+  const raio = () => painel.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
+  // Confirmação de excluir tag (existe nas duas interfaces). Só abre e cancela.
+  await page.goto("/settings/tags");
+  await page.getByRole("button", { name: /^Excluir Novo lead/ }).click();
+  await expect(painel.getByRole("heading", { name: "Excluir tag?" })).toBeVisible();
+  if (ui === "d4") expect(await raio()).toBe("28px");
+  else expect(await raio()).not.toBe("28px");
+  await painel.getByRole("button", { name: "Cancelar" }).click();
+  await expect(painel).toHaveCount(0);
+  if (ui === "d4") {
+    // Formulários: Nova tag e Novo produto abrem no visual da D4 e fecham.
+    for (const { rota, titulo } of [
+      { rota: "/settings/tags", titulo: "Nova tag" },
+      { rota: "/settings/products?tab=products", titulo: "Novo produto" },
+    ]) {
+      await page.goto(rota);
+      await page.locator(".d4-scard-acts").getByRole("button", { name: titulo }).click();
+      await expect(painel.getByRole("heading", { name: titulo })).toBeVisible();
+      expect(await raio()).toBe("28px");
+      await painel.getByRole("button", { name: "Cancelar" }).click();
+      await expect(painel).toHaveCount(0);
+    }
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
 test("Contatos: lista e busca", async ({ page, ui, pageErrors }) => {
   await page.goto("/contacts");
   await expect(page.getByRole("heading", { name: "Contatos", exact: true })).toBeVisible();

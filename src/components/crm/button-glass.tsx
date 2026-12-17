@@ -100,6 +100,7 @@ export const ButtonGlass = forwardRef<HTMLButtonElement, ButtonGlassProps>(
         return (
           <Slot
             ref={ref as React.Ref<unknown>}
+            data-d4-variant={variant}
             className={classes}
             {...(props as React.ComponentPropsWithoutRef<"span">)}
           >
@@ -108,7 +109,7 @@ export const ButtonGlass = forwardRef<HTMLButtonElement, ButtonGlassProps>(
         )
       })()
     ) : (
-      <button ref={ref} className={classes} {...props}>
+      <button ref={ref} data-d4-variant={variant} className={classes} {...props}>
         {children}
       </button>
     )

@@ -221,6 +221,7 @@ const DialogContent = React.forwardRef<HTMLDialogElement, DialogContentProps>(
     return createPortal(
       <dialog
         ref={setRefs}
+        data-d4-part="dlg"
         className={cn(
           // `<dialog>` nativo tem estilos do UA (margin: auto, border,
           // etc.) que já tentam centralizar, mas tiramos tudo pra o
@@ -242,6 +243,7 @@ const DialogContent = React.forwardRef<HTMLDialogElement, DialogContentProps>(
       >
         <div
           role="document"
+          data-d4-part="dlg-panel"
           className={cn(
             // Painel base glass (DS v2):
             // - radius via token --radius-2xl
@@ -289,6 +291,7 @@ const DialogHeader = ({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
+    data-d4-part="dlg-head"
     className={cn("flex flex-col gap-2 text-center sm:text-left", className)}
     {...props}
   />
@@ -300,6 +303,7 @@ const DialogFooter = ({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
+    data-d4-part="dlg-foot"
     className={cn(
       "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end",
       className
@@ -315,6 +319,7 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <h2
     ref={ref}
+    data-d4-part="dlg-title"
     className={cn("font-display text-lg font-bold leading-tight tracking-tight text-[var(--text-primary)]", className)}
     {...props}
   />
@@ -327,6 +332,7 @@ const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <p
     ref={ref}
+    data-d4-part="dlg-desc"
     className={cn("text-sm text-[var(--text-muted)]", className)}
     {...props}
   />
@@ -343,6 +349,7 @@ const DialogClose = React.forwardRef<HTMLButtonElement, DialogCloseProps>(
       <button
         ref={ref}
         type={type}
+        data-d4-part="dlg-close"
         className={cn(
           "absolute end-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none",
           className

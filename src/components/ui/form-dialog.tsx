@@ -46,7 +46,7 @@ type FormDialogSize = "sm" | "md" | "lg" | "xl" | "2xl";
 /** Badge circular do header — círculo primary suave, ícone primary. */
 export function FormDialogIcon({ children }: { children: React.ReactNode }) {
   return (
-    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+    <span data-d4-part="dlg-ic" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
       {children}
     </span>
   );
@@ -64,7 +64,7 @@ export function FormDialogGlyphPlus({ children }: { children: React.ReactNode })
 
 /** Labels de FormDialog: small, ALL-CAPS, muted. Listas continuam sentence-case. */
 export const formLabelClass =
-  "mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-muted-foreground";
+  "d4-flabel mb-1.5 block text-[11px] font-medium uppercase tracking-wide text-muted-foreground";
 
 /** Inputs / pickers / busca de tags: raio xl, borda muted, fundo card. */
 export const formControlClass =
@@ -165,7 +165,7 @@ export function FormDialog({
             <div className="min-w-0">
               <DialogTitle>{title}</DialogTitle>
               {description ? (
-                <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>
+                <p data-d4-part="dlg-desc" className="mt-0.5 text-sm text-muted-foreground">{description}</p>
               ) : null}
             </div>
           </div>
