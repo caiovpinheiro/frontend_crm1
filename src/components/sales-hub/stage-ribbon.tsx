@@ -7,6 +7,9 @@
 
 import { type RefObject } from "react";
 
+import { IconCircleX, IconLayoutKanban, IconTrophy } from "@tabler/icons-react";
+
+import type { D4StageTone } from "@/components/crm/d4";
 import { formatCount } from "@/lib/dashboard-tokens";
 import { cn, getContrastColor } from "@/lib/utils";
 
@@ -15,7 +18,15 @@ type StageRibbonStage = {
   name: string;
   color: string;
   count: number;
+  /** D4: posição da etapa (1–N) ou ganho/perdido — número e cor do chip. */
+  d4Tone?: D4StageTone;
 };
+
+/** Cor D4 da etapa: as abertas giram nas 4 cores; ganho e perdido à parte. */
+function d4ToneAttr(tone: D4StageTone | undefined): string {
+  if (tone === "won" || tone === "lost") return tone;
+  return String((((tone ?? 1) - 1) % 4 + 4) % 4 + 1);
+}
 
 type StageRibbonProps = {
   stages: StageRibbonStage[];
@@ -26,6 +37,8 @@ type StageRibbonProps = {
   compact?: boolean;
   /** Faixa rolável do ribbon. */
   scrollerRef?: RefObject<HTMLDivElement | null>;
+  /** Nova interface (D4): chips do protótipo (`b-fl-rib`). */
+  d4?: boolean;
 };
 
 function stageTone(color: string): { bg: string; fg: string } {
@@ -40,7 +53,49 @@ export function StageRibbon({
   onSelectStage,
   compact = false,
   scrollerRef,
+  d4 = false,
 }: StageRibbonProps) {
+  if (d4) {
+    // Protótipo `flRibbon`: "Todos" e um chip por etapa, com o número da
+    // coluna do Kanban (ou troféu/x em ganho e perdido) e a contagem.
+    const select = (id: string | null) =>
+      onSelectStage(id === null ? null : id === selectedStageId ? null : id);
+    return (
+      <div ref={scrollerRef} className="d4-flr" role="tablist" aria-label="Filtrar por etapa">
+        <button
+          type="button"
+          role="tab"
+          className="d4-flr-i"
+          aria-selected={selectedStageId === null}
+          onClick={() => select(null)}
+        >
+          <IconLayoutKanban aria-hidden className="d4-flr-all" />
+          <span className="d4-flr-n">Todos</span>
+          <span className="d4-count">{formatCount(totalDeals)}</span>
+        </button>
+        {stages.map((stage) => {
+          const tone = d4ToneAttr(stage.d4Tone);
+          return (
+            <button
+              key={stage.id}
+              type="button"
+              role="tab"
+              className="d4-flr-i d4-stage"
+              data-si={tone}
+              aria-selected={stage.id === selectedStageId}
+              onClick={() => select(stage.id)}
+            >
+              <span className="d4-col-ic" aria-hidden>
+                {tone === "won" ? <IconTrophy /> : tone === "lost" ? <IconCircleX /> : stage.d4Tone}
+              </span>
+              <span className="d4-flr-n">{stage.name}</span>
+              <span className="d4-count">{formatCount(stage.count)}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
   const items = [
     {
       id: null as string | null,

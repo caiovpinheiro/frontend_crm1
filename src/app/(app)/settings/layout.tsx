@@ -5,8 +5,10 @@ import { usePathname } from "next/navigation";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { useSettingsDrawer } from "@/features/settings/settings-drawer-context";
 import { useIsMobile } from "@/hooks/use-media-query";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
+import { SettingsNavD4 } from "./_components/settings-nav-d4";
 import { SettingsSidebar } from "./_components/settings-sidebar";
 
 /**
@@ -25,6 +27,7 @@ export default function SettingsLayout({
   const isMobile = useIsMobile();
   const pathname = usePathname();
   const isHub = pathname === "/settings" || pathname === "/settings/";
+  const d4 = useUiD4Active();
 
   // Mobile: lista→detalhe. No hub mostra só o menu (sem NavRail, sem
   // painel direito); numa sub-rota mostra só a página, full-width.
@@ -41,6 +44,22 @@ export default function SettingsLayout({
       <div className="v2-screen flex min-w-0 flex-col overflow-hidden p-3 sm:p-4">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-clip">
           {children}
+        </div>
+      </div>
+    );
+  }
+
+  if (d4) {
+    // Nova interface (protótipo `.b-set`): menu sempre visível ao lado do
+    // conteúdo, sem a gaveta da engrenagem; cada coluna rola sozinha.
+    return (
+      <div className="v2-screen d4-set grid min-w-0 grid-rows-[minmax(0,1fr)] overflow-hidden p-3 sm:p-4">
+        <NavRailSpacer />
+        <SettingsNavD4 />
+        <div className="relative flex min-w-0 flex-col overflow-hidden">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-clip">
+            {children}
+          </div>
         </div>
       </div>
     );

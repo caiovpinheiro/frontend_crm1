@@ -166,6 +166,101 @@ test("Pipeline: link com busca e negócio aberto não dá erro de hidratação",
   expect(pageErrors).toEqual([]);
 });
 
+test("Pipeline: Flow com fila por etapa e conversa", async ({ page, ui, pageErrors }) => {
+  await page.goto("/pipeline/flow");
+  const etapas = page.getByRole("tablist", { name: "Filtrar por etapa" });
+  await expect(etapas.getByRole("tab", { name: /Todos/ })).toHaveAttribute("aria-selected", "true");
+  if (ui === "d4") {
+    // Faixa de etapas em chips (número da coluna e contagem) e a fila com o
+    // item de conversa da Inbox, com os dados do negócio.
+    await expect(etapas).toHaveClass(/d4-flr/);
+    const itens = page.locator(".d4-flq");
+    await expect(itens.first()).toBeVisible();
+    await expect(itens.first().locator(".d4-avatar")).toBeVisible();
+    await expect(itens.first().locator(".d4-deal-row")).toBeVisible();
+    // Ordenação no menu D4.
+    await page.getByRole("button", { name: /Ordenar fila/ }).click();
+    const ordem = page.getByRole("menu", { name: "Ordenar fila" });
+    await expect(ordem.getByRole("menuitemradio")).toHaveCount(2);
+    await page.keyboard.press("Escape");
+    await expect(ordem).toHaveCount(0);
+    // Escolher um negócio abre a conversa com o cabeçalho D4.
+    await expect(page.getByRole("heading", { name: "Selecione um negócio" })).toBeVisible();
+    await itens.first().locator(".d4-cvi-open").click();
+    await expect(page.locator(".d4-fl-chat .d4-ix-conv")).toBeVisible();
+    await expect(page.locator(".d4-fl-chat").getByRole("button", { name: /Negócio/ })).toBeVisible();
+    // Filtrar por etapa.
+    const qualificado = etapas.getByRole("tab", { name: /Qualificado/ });
+    await qualificado.click();
+    await expect(qualificado).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator(".d4-flq-title")).toHaveText("Qualificado");
+  } else {
+    await expect(page.locator(".d4-flr, .d4-flq")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações: menu das seções e cabeçalho", async ({ page, ui, pageErrors }) => {
+  await page.goto("/settings/tags");
+  await expect(page.getByRole("heading", { name: "Tags", exact: true }).first()).toBeVisible();
+  if (ui === "d4") {
+    // Menu sempre visível, em grupos, com a seção aberta marcada.
+    const menu = page.getByRole("navigation", { name: "Seções de configurações" });
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole("group", { name: "Conta" })).toBeVisible();
+    await expect(menu.getByRole("link", { name: "Tags" })).toHaveAttribute("aria-current", "page");
+    await expect(page.locator(".d4-set-sub")).toHaveText("Configurações › CRM & Dados");
+    // Conteúdo de Tags: cartão com "Nova tag" e a tabela com uso e ações.
+    const tabela = page.getByRole("table", { name: "Tags" });
+    await expect(page.getByRole("button", { name: "Nova tag" })).toBeVisible();
+    await expect(tabela.locator("tbody tr").first()).toBeVisible();
+    await expect(tabela.getByRole("button", { name: /^Editar / }).first()).toBeVisible();
+    await tabela.getByRole("button", { name: "Negócios" }).click();
+    await expect(tabela.locator("th[aria-sort]")).toHaveText("Negócios");
+    // Busca no menu.
+    await menu.getByRole("searchbox").fill("produt");
+    await expect(menu.getByRole("link")).toHaveCount(1);
+    await expect(menu.getByRole("link", { name: "Produtos" })).toBeVisible();
+    await menu.getByRole("searchbox").fill("");
+    // Trocar de seção pelo menu.
+    await menu.getByRole("link", { name: "Canais" }).click();
+    await expect(page).toHaveURL(/\/settings\/channels/);
+    await expect(menu.getByRole("link", { name: "Canais" })).toHaveAttribute("aria-current", "page");
+  } else {
+    await expect(page.locator(".d4-setnav, .d4-set-head")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações › Produtos: abas Catálogo, Cotas e Mensagens", async ({ page, ui, pageErrors }) => {
+  const abas: { tab: string; cartao: string }[] = [
+    { tab: "catalog", cartao: "Catálogos" },
+    { tab: "cotas", cartao: "Categorias de desconto" },
+    { tab: "mensagens", cartao: "Mensagens de produto" },
+  ];
+  for (const { tab, cartao } of abas) {
+    await page.goto(`/settings/products?tab=${tab}`);
+    await expect(page.getByRole("heading", { name: "Produtos", exact: true }).first()).toBeVisible();
+    if (ui === "d4") {
+      await expect(page.locator(".d4-scard-title", { hasText: cartao })).toBeVisible();
+    } else {
+      await expect(page.locator(".d4-scard")).toHaveCount(0);
+    }
+  }
+  if (ui === "d4") {
+    // Cotas: as duas listas em segmentos.
+    await page.goto("/settings/products?tab=cotas");
+    const seg = page.getByRole("group", { name: "Tipo de desconto" });
+    await seg.getByRole("button", { name: "Cotas avulsas (legado)" }).click();
+    await expect(seg.getByRole("button", { name: "Cotas avulsas (legado)" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".d4-scard-title", { hasText: "Cotas avulsas" })).toBeVisible();
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
 test("Contatos: lista e busca", async ({ page, ui, pageErrors }) => {
   await page.goto("/contacts");
   await expect(page.getByRole("heading", { name: "Contatos", exact: true })).toBeVisible();

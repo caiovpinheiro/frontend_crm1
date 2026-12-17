@@ -26,6 +26,10 @@ export type SalesHubChatProps = {
   lastInboundAt?: string | null;
   /** Responsável atual — kebab (transferir) e Composer. */
   assignedToId?: string | null;
+  /** Nome do responsável (D4: pílula no cabeçalho da conversa). */
+  assignedToName?: string | null;
+  /** Nova interface (D4): cabeçalho, fio e composer do protótipo. */
+  d4?: boolean;
   /** Departamento — tabulação ao encerrar (Composer e kebab). */
   departmentId?: string | null;
   requireTabulationOnClose?: boolean;
@@ -56,6 +60,8 @@ export function SalesHubChat({
   conversationClosedAt,
   lastInboundAt,
   assignedToId,
+  assignedToName,
+  d4 = false,
   departmentId,
   requireTabulationOnClose,
   contactId,
@@ -76,8 +82,9 @@ export function SalesHubChat({
       closedAt: conversationClosedAt ?? null,
       lastInboundAt: lastInboundAt ?? null,
       assignedToId: assignedToId ?? null,
+      assignedToName: assignedToName ?? null,
     }),
-    [conversationStatus, conversationNumber, conversationClosedAt, lastInboundAt, assignedToId],
+    [conversationStatus, conversationNumber, conversationClosedAt, lastInboundAt, assignedToId, assignedToName],
   );
   const contact = useMemo(
     () => ({
@@ -99,6 +106,7 @@ export function SalesHubChat({
       departmentId={departmentId}
       requireTabulationOnClose={requireTabulationOnClose}
       headerActionsSlot={headerActionsSlot}
+      d4={d4}
       searchControlRef={searchControlRef}
       onConversationReopened={onConversationReopened}
       onResolved={onResolved}

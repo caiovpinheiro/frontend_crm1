@@ -65,6 +65,7 @@ describe("SalesHubChat → ConversationChatHost", () => {
       closedAt: "2026-09-28T12:00:00.000Z",
       lastInboundAt: "2026-09-27T12:00:00.000Z",
       assignedToId: "user-2",
+      assignedToName: null,
     });
     expect(props.contact).toEqual({
       id: "contact-1",
@@ -96,6 +97,7 @@ describe("SalesHubChat → ConversationChatHost", () => {
       closedAt: null,
       lastInboundAt: null,
       assignedToId: null,
+      assignedToName: null,
     });
     expect(first.contact).toEqual({ id: "contact-1", name: "Maria", phone: null, channel: null });
 

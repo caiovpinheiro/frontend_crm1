@@ -21,6 +21,10 @@ import {
   IconBriefcase as Briefcase,
   IconEye,
   IconEyeOff,
+  IconLayoutSidebarRight,
+  IconMessageCircleOff,
+  IconRoute,
+  IconUserOff,
   IconMessageOff as MessageSquareOff,
   IconMessages as MessagesIcon,
   IconPin as Pin,
@@ -39,6 +43,9 @@ import { stableDealIdForEffects } from "@/features/pipeline-v2/deal-deep-link-ga
 import { DealViewersStack } from "@/components/crm/deal-viewers-stack";
 import { dealDetailKey } from "@/features/pipeline-v2/hooks/use-deal-detail";
 import { StageRibbon } from "@/components/sales-hub/stage-ribbon";
+import { flowStageToneD4 } from "@/components/sales-hub/deal-queue-item-d4";
+import { D4State } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import {
   DealQueue,
   DealQueueSortMenu,
@@ -191,10 +198,20 @@ function conversationFromDeal(c: DealConversationSource): ConversationRow {
 function SalesHubChatEmptyState({
   title,
   subtitle,
+  d4Icon,
 }: {
   title: string;
   subtitle: string;
+  /** Nova interface: estado do protótipo (`stateView`) com este ícone. */
+  d4Icon?: typeof IconRoute;
 }) {
+  if (d4Icon) {
+    return (
+      <div className="d4-fl-empty">
+        <D4State icon={d4Icon} title={title} text={subtitle} />
+      </div>
+    );
+  }
   // Surface neutra usando tokens do tema — `bg-white` virava placa
   // branca destoante em dark mode. Agora segue o background do app.
   return (
@@ -307,6 +324,7 @@ export function SalesHubView({
   contactFieldConfigSlot,
   dealFieldConfigSlot,
 }: SalesHubViewProps) {
+  const d4 = useUiD4Active();
   const [selectedStageId, setSelectedStageId] = useState<string | null>(null);
   /** Só sobe em troca explícita de etapa (ribbon/atalho) — limpa a fila. */
   const [stageSwitchToken, setStageSwitchToken] = useState(0);
@@ -694,8 +712,9 @@ export function SalesHubView({
         // Com board paginado (50/etapa) `deals.length` sub-reporta — usa o
         // total real da etapa quando o backend o envia.
         count: s.totalCount ?? s.deals.length,
+        d4Tone: flowStageToneD4(stages, s.id),
       })),
-    [filteredStages],
+    [filteredStages, stages],
   );
 
   /** Header da fila — espelha o header de coluna do kanban CRM. */
@@ -853,6 +872,7 @@ export function SalesHubView({
         totalDeals={totalDeals}
         compact={hubChromeCompact}
         scrollerRef={ribbonScrollRef}
+        d4={d4}
       />
 
       <div
@@ -880,18 +900,54 @@ export function SalesHubView({
           detailsOpen && activeDeal
             ? "lg:grid-cols-[300px_minmax(0,1fr)_minmax(360px,360px)]"
             : "lg:grid-cols-[300px_minmax(0,1fr)_minmax(0px,0px)]",
+          d4 && "d4-fl-main",
         )}
+        data-panel={d4 && detailsOpen && activeDeal ? "" : undefined}
       >
         {/* Coluna 1 — Fila: superfície igual `KanbanColumn`
             (`glass-bg` semitransparente sobre lavanda + cards `glass-bg-strong`). */}
         <div
           className={cn(
-            "flex min-h-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--glass-border-subtle)] bg-[var(--glass-bg)] shadow-[var(--glass-shadow-sm)] backdrop-blur-md",
+            d4
+              ? "d4-flq-col flex min-h-0 flex-col"
+              : "flex min-h-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--glass-border-subtle)] bg-[var(--glass-bg)] shadow-[var(--glass-shadow-sm)] backdrop-blur-md",
             activeDeal
               ? "hidden min-w-0 md:flex"
               : "min-w-0",
           )}
+          aria-busy={d4 && queueRefreshing ? true : undefined}
         >
+          {d4 ? (
+            <>
+              <header className="d4-flq-head">
+                <h2 className="d4-flq-title">{queueStageHeader.name}</h2>
+                <span className="d4-count">{queueStageHeader.count}</span>
+                <span className="d4-meta d4-flq-sum">
+                  {formatCurrency(queueStageHeader.totalValue)}
+                </span>
+              </header>
+              <div className="d4-flq-tools">
+                <DealQueueSortMenu
+                  sortMode={sortMode}
+                  onSortModeChange={onSortModeChange}
+                  fullWidth
+                />
+                {onRefreshQueue ? (
+                  <button
+                    type="button"
+                    className="d4-btn d4-ix-tool"
+                    data-variant="ghost"
+                    aria-label={queueRefreshing ? "Sincronizando fila…" : "Atualizar fila"}
+                    title={queueRefreshing ? "Sincronizando fila…" : "Atualizar fila"}
+                    onClick={onRefreshQueue}
+                    disabled={queueRefreshing}
+                  >
+                    <IconRefresh aria-hidden className={queueRefreshing ? "animate-spin" : undefined} />
+                  </button>
+                ) : null}
+              </div>
+            </>
+          ) : (
           <header className="relative shrink-0 border-b border-[var(--glass-border-subtle)] bg-[var(--glass-bg-strong)] px-3 py-2.5 backdrop-blur">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -948,6 +1004,7 @@ export function SalesHubView({
               {formatCurrency(queueStageHeader.totalValue)}
             </p>
           </header>
+          )}
 
           <DealQueue
             deals={sortedDeals}
@@ -980,13 +1037,22 @@ export function SalesHubView({
         <div
           onMouseLeave={handleChatPaneMouseLeave}
           className={cn(
-            "flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--glass-border-subtle)] bg-[var(--glass-bg)] shadow-[var(--glass-shadow-sm)] backdrop-blur-md",
+            d4
+              ? "d4-dws-c d4-fl-chat flex min-h-0 min-w-0 flex-col overflow-hidden"
+              : "flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--glass-border-subtle)] bg-[var(--glass-bg)] shadow-[var(--glass-shadow-sm)] backdrop-blur-md",
             // Mobile: sem deal a fila ocupa a tela; com deal o chat entra.
             !activeDeal && "hidden md:flex",
             detailsOpen && activeDeal && "max-md:hidden",
           )}
         >
-          {activeDeal ? (
+          {activeDeal && d4 ? (
+            <div className="d4-fl-mback md:hidden">
+              <button type="button" className="d4-btn" data-variant="ghost" onClick={handleDeselectDeal}>
+                <IconArrowLeft aria-hidden />
+                Voltar para a fila
+              </button>
+            </div>
+          ) : activeDeal ? (
             <div className="flex shrink-0 items-center gap-1 border-b border-[var(--glass-border-subtle)] bg-[var(--glass-bg)] px-2 py-1.5 md:hidden">
               <button
                 type="button"
@@ -1005,20 +1071,27 @@ export function SalesHubView({
             <SalesHubChatEmptyState
               title="Selecione um negócio"
               subtitle="Escolha um card na fila à esquerda para abrir a conversa."
+              d4Icon={d4 ? IconRoute : undefined}
             />
           ) : !activeDeal && !detailDeal ? (
             <ConversationPaneSkeleton />
           ) : !activeContactId ? (
             <SalesHubChatEmptyState
-              title="Deal sem contato"
-              subtitle="Este deal nao tem contato vinculado — atribua um contato para iniciar a conversa."
+              title={d4 ? "Negócio sem contato" : "Deal sem contato"}
+              subtitle={
+                d4
+                  ? "Este negócio não tem contato vinculado. Vincule um contato para iniciar a conversa."
+                  : "Este deal nao tem contato vinculado — atribua um contato para iniciar a conversa."
+              }
+              d4Icon={d4 ? IconUserOff : undefined}
             />
           ) : conversationsLoading ? (
             <ConversationPaneSkeleton />
           ) : !activeConversation ? (
             <SalesHubChatEmptyState
               title="Sem conversa aberta"
-              subtitle={`${activeDeal?.contact?.name ?? detailDeal?.name ?? "Este contato"} ainda nao tem nenhuma conversa. Abra uma nova a partir do Inbox.`}
+              subtitle={`${activeDeal?.contact?.name ?? detailDeal?.name ?? "Este contato"} ainda ${d4 ? "não" : "nao"} tem nenhuma conversa. Abra uma nova a partir do Inbox.`}
+              d4Icon={d4 ? IconMessageCircleOff : undefined}
             />
           ) : (
             <SalesHubChat
@@ -1042,6 +1115,8 @@ export function SalesHubView({
               dealId={activeDeal?.id ?? activeDealId ?? ""}
               pipelineId={pipelineId}
               assignedToId={activeConversation.assignedToId ?? null}
+              assignedToName={activeConversation.assignedTo?.name ?? null}
+              d4={d4}
               departmentId={
                 activeConversation.departmentId ??
                 activeConversation.department?.id ??
@@ -1055,6 +1130,19 @@ export function SalesHubView({
               searchControlRef={chatSearchRef}
               headerActionsSlot={
                 <>
+                  {d4 ? (
+                    <button
+                      type="button"
+                      className="d4-btn d4-ix-tool"
+                      data-variant="ghost"
+                      aria-label={hideEvents ? "Mostrar eventos" : "Ocultar eventos"}
+                      title={hideEvents ? "Mostrar eventos" : "Ocultar eventos"}
+                      aria-pressed={hideEvents}
+                      onClick={toggleHideEvents}
+                    >
+                      {hideEvents ? <IconEyeOff aria-hidden /> : <IconEye aria-hidden />}
+                    </button>
+                  ) : (
                   <TooltipHost
                     label={hideEvents ? "Mostrar eventos" : "Ocultar eventos"}
                     side="bottom"
@@ -1078,6 +1166,7 @@ export function SalesHubView({
                       )}
                     </button>
                   </TooltipHost>
+                  )}
                   {/* Quem mais está neste negócio — ao lado do botão de ligação. */}
                   <DealViewersStack viewers={dealViewers} variant="banner" />
                   <WhatsappCallChip
@@ -1093,7 +1182,19 @@ export function SalesHubView({
                       ""
                     }
                   />
-                  {contactConversations.length > 1 ? (
+                  {contactConversations.length > 1 && d4 ? (
+                    <button
+                      type="button"
+                      className="d4-btn d4-ix-tool"
+                      data-variant="ghost"
+                      aria-label="Conversas do contato"
+                      title="Conversas do contato"
+                      aria-haspopup="dialog"
+                      onClick={() => setConvListOpen(true)}
+                    >
+                      <MessagesIcon aria-hidden />
+                    </button>
+                  ) : contactConversations.length > 1 ? (
                     <TooltipHost label="Conversas do contato" side="bottom">
                       <button
                         type="button"
@@ -1105,6 +1206,19 @@ export function SalesHubView({
                       </button>
                     </TooltipHost>
                   ) : null}
+                  {d4 ? (
+                    <button
+                      type="button"
+                      className="d4-btn d4-ix-side"
+                      aria-pressed={detailsOpen}
+                      title="Detalhes do negócio"
+                      onClick={() => setDetailsOpen((v) => !v)}
+                    >
+                      <IconLayoutSidebarRight aria-hidden />
+                      <span className="d4-ix-side-x">Negócio</span>
+                      <span className="d4-sr"> (detalhes do negócio)</span>
+                    </button>
+                  ) : (
                   <TooltipHost label="Detalhes do negócio" side="bottom">
                     <button
                       type="button"
@@ -1121,6 +1235,7 @@ export function SalesHubView({
                       <Briefcase className="size-4" strokeWidth={1.7} />
                     </button>
                   </TooltipHost>
+                  )}
                 </>
               }
             />
@@ -1134,7 +1249,9 @@ export function SalesHubView({
         {activeDeal ? (
           <aside
             className={cn(
-              "min-h-0 min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] border bg-[var(--glass-bg-modal)] backdrop-blur-md",
+              d4
+                ? "d4-fl-aside min-h-0 min-w-0 flex-col overflow-hidden"
+                : "min-h-0 min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] border bg-[var(--glass-bg-modal)] backdrop-blur-md",
               // Mesmos tokens da gaveta de Configurações: desliza 100px,
               // abre com power3.out e fecha mais curto. `border-color`
               // e `box-shadow` ficam FORA da lista de transição: repintar
@@ -1158,7 +1275,7 @@ export function SalesHubView({
             onMouseLeave={handleAsideMouseLeave}
           >
             {/* Sem chrome branco: pin/X vão no hero azul do DealDetailPanel. */}
-            <div className="min-h-0 flex-1 overflow-hidden bg-[var(--glass-bg)]">
+            <div className={d4 ? "min-h-0 flex-1 overflow-hidden" : "min-h-0 flex-1 overflow-hidden bg-[var(--glass-bg)]"}>
               <DealDetailPanel
                 crmOnly
                 isOpen={detailsOpen}
@@ -1224,6 +1341,35 @@ export function SalesHubView({
                 contactFieldConfigSlot={contactFieldConfigSlot}
                 dealFieldConfigSlot={dealFieldConfigSlot}
                 headerActionsSlot={
+                  d4 ? (
+                    <>
+                      <button
+                        type="button"
+                        className="d4-btn"
+                        data-variant="icon"
+                        aria-pressed={asidePinned}
+                        aria-label={asidePinned ? "Desafixar painel" : "Fixar painel"}
+                        title={
+                          asidePinned
+                            ? "Desafixar painel (fecha ao trocar de negócio)"
+                            : "Fixar painel (permanece ao trocar de negócio)"
+                        }
+                        onClick={toggleAsidePinned}
+                      >
+                        {asidePinned ? <PinFilled aria-hidden /> : <Pin aria-hidden />}
+                      </button>
+                      <button
+                        type="button"
+                        className="d4-btn"
+                        data-variant="icon"
+                        aria-label="Fechar"
+                        title="Fechar"
+                        onClick={() => setDetailsOpen(false)}
+                      >
+                        <X aria-hidden />
+                      </button>
+                    </>
+                  ) : (
                   <>
                     <TooltipHost
                       label={
@@ -1263,6 +1409,7 @@ export function SalesHubView({
                       <X className="size-4" />
                     </button>
                   </>
+                  )
                 }
               />
             </div>
