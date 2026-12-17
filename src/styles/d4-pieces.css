@@ -1227,7 +1227,7 @@
    os dados do negócio, conversa no cartão da página do negócio (.d4-dws-c). */
 .ui-d4 .d4-flr { display: flex; flex: none; gap: 8px; margin-bottom: 12px; padding: 2px; overflow-x: auto; scrollbar-width: none; }
 .ui-d4 .d4-flr::-webkit-scrollbar { display: none; }
-.ui-d4 .d4-flr-i { display: inline-flex; flex: none; align-items: center; gap: 6px; height: var(--d-control); padding: 0 12px 0 8px; border: 0; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); white-space: nowrap; cursor: pointer; }
+.ui-d4 .d4-flr-i { display: inline-flex; flex: none; max-width: none; align-items: center; gap: 6px; height: var(--d-control); padding: 0 12px 0 8px; border: 0; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); white-space: nowrap; cursor: pointer; }
 .ui-d4 .d4-flr-i:hover { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-flr-i[aria-selected="true"] { background: var(--d-selected); color: var(--primary-text); font-weight: 600; outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
 .ui-d4 .d4-flr-i:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
@@ -1272,7 +1272,10 @@
 
 .ui-d4 .d4-fl-chat { padding-top: 4px; }
 .ui-d4 .d4-fl-empty { display: grid; flex: 1; place-items: center; padding: 24px; }
-.ui-d4 .d4-fl-mback { display: flex; flex: none; padding: 4px 0 8px; }
+/* Barra "Voltar para a fila" só no celular (o display venceria o md:hidden). */
+@media (max-width: 767px) {
+  .ui-d4 .d4-fl-mback { display: flex; flex: none; padding: 4px 0 8px; }
+}
 .ui-d4 .d4-fl-aside { border-radius: 20px; }
 /* Flow: a conversa leva mais botões que a Inbox (ocultar eventos, conversas
    do contato). Sem espaço, o nome fica legível e os botões descem de linha. */
@@ -1283,3 +1286,5 @@
   .ui-d4 .d4-fl-chat .d4-ix-resolve { width: 36px; padding: 0; }
   .ui-d4 .d4-fl-chat .d4-ix-resolve-x, .ui-d4 .d4-fl-chat .d4-ix-side-x { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+/* "Negócio" no Flow é um alternador (aria-pressed); na Inbox, aria-expanded. */
+.ui-d4 .d4-fl-chat .d4-ix-side[aria-pressed="true"] { background: var(--d-selected); color: var(--primary-text); }
