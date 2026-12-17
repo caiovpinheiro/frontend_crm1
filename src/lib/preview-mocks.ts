@@ -1539,7 +1539,8 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
       } catch {
         /* localStorage indisponível */
       }
-      return { appearance: { theme: null, ui } };
+      // `sidebar.items` vazio = menu padrão do catálogo (Perfil › Menu lateral).
+      return { appearance: { theme: null, ui }, sidebar: { items: [] } };
     },
   },
   // Contatos: `/api/tags?counts=1` e `/api/custom-fields` devolvem LISTA (não

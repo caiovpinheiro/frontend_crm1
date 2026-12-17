@@ -327,6 +327,14 @@ test("Configurações › Perfil: cartões e barra de salvar", async ({ page, ui
     await expect(fim).toHaveAttribute("aria-checked", "false");
     await fim.click();
     await expect(page.getByLabel("Sua mensagem de encerramento")).toBeVisible();
+    // Menu lateral: linhas da D4; a seta troca a ordem e libera o Salvar menu.
+    const menu = page.getByRole("list", { name: "Itens do menu lateral, na ordem em que aparecem" });
+    await expect(menu.locator(".d4-sfield").first()).toContainText("Dashboard");
+    const salvarMenu = page.getByRole("button", { name: "Salvar menu" });
+    await expect(salvarMenu).toBeDisabled();
+    await page.getByRole("button", { name: "Mover Pipeline para cima" }).click();
+    await expect(menu.locator(".d4-sfield").first()).toContainText("Pipeline");
+    await expect(salvarMenu).toBeEnabled();
   } else {
     await expect(page.locator(".d4-scard")).toHaveCount(0);
   }

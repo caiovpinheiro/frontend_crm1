@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { IconLayoutSidebar, IconLoader2 as Loader2 } from "@tabler/icons-react";
+import { IconLayoutSidebar, IconLoader2 as Loader2, IconRotate } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
@@ -70,8 +70,12 @@ export function ProfileSidebarCard() {
           <p className="d4-meta">Não foi possível carregar os atalhos do menu.</p>
         ) : (
           <>
-            <SidebarItemsEditor items={items} onChange={setItems} disabled={busy} onReset={handleReset} />
+            <SidebarItemsEditor items={items} onChange={setItems} disabled={busy} d4 />
             <div className="d4-sacts">
+              <button type="button" className="d4-btn" data-variant="ghost" disabled={busy} onClick={handleReset}>
+                {reset.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <IconRotate aria-hidden />}
+                <span>Restaurar padrão</span>
+              </button>
               <button
                 type="button"
                 className="d4-btn d4-btn-primary"

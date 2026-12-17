@@ -1782,3 +1782,19 @@
   .ui-d4 .d4-sprof .d4-btn-primary > span { position: static; width: auto; height: auto; overflow: hidden; clip-path: none; }
 }
 .ui-d4 .d4-sopt[data-d4-wrap] > .d4-sopt-t { flex-basis: 240px; }
+
+/* Menu lateral no Perfil: linhas de Campos personalizados com setas de ordem e chave. */
+.ui-d4 .d4-sfield[draggable="true"] { cursor: grab; }
+.ui-d4 .d4-sfield[data-d4-off] .d4-sfield-t,
+.ui-d4 .d4-sfield[data-d4-off] .d4-scard-ic { opacity: 0.55; }
+.ui-d4 .d4-sfield .d4-badge > svg { width: 12px; height: 12px; }
+.ui-d4 .d4-smove { display: grid; flex: none; }
+.ui-d4 .d4-smove > button { display: grid; place-items: center; width: 24px; height: 18px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted-foreground); cursor: pointer; }
+.ui-d4 .d4-smove > button:hover:not(:disabled) { background: var(--card); color: var(--foreground); }
+.ui-d4 .d4-smove > button:disabled { cursor: default; opacity: 0.3; }
+.ui-d4 .d4-smove > button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
+.ui-d4 .d4-smove > button > svg { width: 16px; height: 16px; }
+@media (max-width: 767px) {
+  .ui-d4 .d4-sfield > .d4-sfield-grip { display: none; }
+  .ui-d4 .d4-smove > button { width: 32px; height: 22px; }
+}
