@@ -1019,7 +1019,7 @@ export default function KanbanV2ClientPage({
             number?: number | null;
             channel?: string | null;
             lastInboundAt?: string | null;
-            assignedTo?: { id: string } | null;
+            assignedTo?: { id: string; name?: string | null } | null;
             departmentId?: string | null;
             department?: {
               id: string;
@@ -1485,6 +1485,7 @@ export default function KanbanV2ClientPage({
                       closedAt: dealConversation.closedAt ?? null,
                       lastInboundAt: dealConversation.lastInboundAt ?? null,
                       assignedToId: dealConversation.assignedTo?.id ?? null,
+                      assignedToName: dealConversation.assignedTo?.name ?? null,
                     }
                   : { status: "OPEN" }
               }
@@ -1499,6 +1500,7 @@ export default function KanbanV2ClientPage({
               departmentId={dealConversationDepartmentId}
               requireTabulationOnClose={dealConversationRequiresTabulation}
               showTabs={false}
+              d4={d4Ui}
               headerActionsSlot={
                 <>
                   {/* Quem mais está neste negócio — ao lado do botão de ligação. */}

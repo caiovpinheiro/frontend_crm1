@@ -1,0 +1,190 @@
+/** @vitest-environment jsdom */
+/**
+ * Página do negócio na nova interface (protótipo `dealPage`, `.b-dws*`):
+ * cabeçalho de página com Voltar, título, legenda K05 e Mais ações; o cartão
+ * escuro da lateral deixa de repetir Voltar/título; abas com os rótulos da
+ * D4; lateral fluida do protótipo (360 px no jsdom); no celular, barra Voltar | Chat · Negócio.
+ */
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const mobile = vi.hoisted(() => ({ value: false }));
+
+vi.mock("next-auth/react", () => ({
+  useSession: () => ({ data: { user: { id: "me", name: "Ana" } }, status: "authenticated" }),
+}));
+vi.mock("@/hooks/use-my-permissions", () => ({ useCan: () => true }));
+vi.mock("@/components/pipeline/deal-detail/sidebar", () => ({ DealProductsSection: () => null }));
+vi.mock("@/components/pipeline/deal-detail/deal-companies-section", () => ({ DealCompaniesSection: () => null }));
+vi.mock("@/components/crm/tracked-info-section", () => ({ TrackedInfoSection: () => null }));
+vi.mock("@/hooks/use-media-query", async (orig) => ({
+  ...(await orig<typeof import("@/hooks/use-media-query")>()),
+  useIsMobile: () => mobile.value,
+}));
+
+import { DealDetailPanel, type DealDetail } from "@/components/crm/deal-detail-panel";
+import { TooltipProvider } from "@/components/crm/tooltip-glass";
+
+const deal: DealDetail = {
+  id: "d1",
+  number: 101,
+  contactId: "ct1",
+  name: "Implantação CRM Acme",
+  initials: "IA",
+  avatarColor: "#333",
+  value: 48000,
+  stage: "Proposta",
+  pipelineName: "Vendas B2B",
+  status: "OPEN",
+};
+
+const funnel = [
+  { id: "s1", name: "Contato", color: "#999", position: 0 },
+  { id: "s2", name: "Proposta", color: "#999", position: 1 },
+  { id: "s3", name: "Fechamento", color: "#999", position: 2 },
+];
+
+function wrap(ui: ReactNode) {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } });
+  return (
+    <QueryClientProvider client={qc}>
+      <TooltipProvider>{ui}</TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+function renderPanel(onClose = vi.fn(), extra: Partial<Parameters<typeof DealDetailPanel>[0]> = {}) {
+  render(
+    wrap(
+      <DealDetailPanel
+        isOpen
+        onClose={onClose}
+        deal={deal}
+        funnelSegments={funnel}
+        moreActionsSlot={<button type="button" aria-label="Mais ações">⋯</button>}
+        ownerSlot={<button type="button">Gestor Demo</button>}
+        chatSlot={<div>conversa</div>}
+        {...extra}
+      />,
+    ),
+  );
+  return onClose;
+}
+
+beforeEach(() => {
+  mobile.value = false;
+  document.documentElement.classList.add("ui-d4");
+});
+afterEach(() => {
+  cleanup();
+  document.documentElement.classList.remove("ui-d4");
+  window.localStorage.clear();
+});
+
+describe("DealDetailPanel (D4) — página do negócio", () => {
+  it("cabeçalho de página: Voltar, título h1, legenda K05 e Mais ações", () => {
+    const onClose = renderPanel();
+    const head = document.querySelector(".d4-dws-head")!;
+    expect(head).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Implantação CRM Acme" })).toBeTruthy();
+    expect(head.querySelector(".d4-dws-sub")?.textContent).toContain("#101 · Vendas B2B · Etapa 2 de 3");
+    expect(head.querySelector(".d4-dws-more [aria-label='Mais ações']")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Voltar para o Pipeline" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("cartão escuro não repete Voltar, título nem o recolher", () => {
+    renderPanel();
+    const hero = document.querySelector(".d4-dws-side .d4-hero")!;
+    expect(hero.hasAttribute("data-d4-in-page")).toBe(true);
+    expect(hero.querySelector(".d4-hero-back, .d4-hero-title, .d4-hero-collapse")).toBeNull();
+    expect(hero.querySelector(".d4-hero-val")?.textContent).toMatch(/R\$\s?48\.000/);
+    expect(hero.querySelectorAll(".d4-hero-progress li")).toHaveLength(3);
+    expect(screen.queryByRole("heading", { level: 2, name: "Implantação CRM Acme" })).toBeNull();
+  });
+
+  it("abas com os rótulos da D4 e sem ícone", () => {
+    renderPanel();
+    const tabs = [...document.querySelectorAll('.d4-dws-c [data-d4-part="tab"]')];
+    expect(tabs.map((t) => t.textContent)).toEqual([
+      "Conversa",
+      "Tarefas",
+      "Notas",
+      "Linha do tempo",
+      "Ligações",
+      "Keeps",
+    ]);
+    expect(tabs.some((t) => t.querySelector("svg"))).toBe(false);
+  });
+
+  it("lateral de 360 px por padrão; o tamanho salvo pelo operador continua valendo", () => {
+    renderPanel();
+    const grid = document.querySelector<HTMLElement>(".d4-dws-grid")!;
+    expect(grid.style.gridTemplateColumns).toBe("var(--d4-dws-side-w, 360px) 8px minmax(0, 1fr)");
+    expect(screen.getByRole("separator").getAttribute("aria-valuenow")).toBe("360");
+    cleanup();
+    window.localStorage.setItem("crm:deal-detail.sidebarWidth", "420");
+    renderPanel();
+    expect(document.querySelector<HTMLElement>(".d4-dws-grid")!.style.gridTemplateColumns).toBe(
+      "420px 8px minmax(0, 1fr)",
+    );
+  });
+
+  it("teclado no divisor parte dos 360 px da D4", () => {
+    renderPanel();
+    fireEvent.keyDown(screen.getByRole("separator"), { key: "ArrowRight" });
+    expect(screen.getByRole("separator").getAttribute("aria-valuenow")).toBe("376");
+    expect(window.localStorage.getItem("crm:deal-detail.sidebarWidth")).toBe("376");
+  });
+
+  it("largura segue a tela como no protótipo (1740 → 440; 800 → 340); duplo-clique volta ao fluido", () => {
+    const original = window.innerWidth;
+    try {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: 1740 });
+      renderPanel();
+      expect(screen.getByRole("separator").getAttribute("aria-valuenow")).toBe("440");
+      cleanup();
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: 800 });
+      renderPanel();
+      const sep = screen.getByRole("separator");
+      expect(sep.getAttribute("aria-valuenow")).toBe("340");
+      fireEvent.keyDown(sep, { key: "ArrowLeft" });
+      expect(sep.getAttribute("aria-valuenow")).toBe("324");
+      fireEvent.doubleClick(sep);
+      expect(sep.getAttribute("aria-valuenow")).toBe("340");
+      expect(window.localStorage.getItem("crm:deal-detail.sidebarWidth")).toBeNull();
+      expect(document.querySelector<HTMLElement>(".d4-dws-grid")!.style.gridTemplateColumns).toBe(
+        "var(--d4-dws-side-w, 360px) 8px minmax(0, 1fr)",
+      );
+    } finally {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: original });
+    }
+  });
+
+  it("celular: barra Voltar | Chat · Negócio; cartão escuro mantém título e Mais ações, sem Voltar", () => {
+    mobile.value = true;
+    const onClose = renderPanel();
+    expect(document.querySelector(".d4-dws-head")).toBeNull();
+    const chat = screen.getByRole("button", { name: "Chat" });
+    const neg = screen.getByRole("button", { name: "Negócio" });
+    expect(chat.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(neg);
+    expect(neg.getAttribute("aria-pressed")).toBe("true");
+    const hero = document.querySelector(".d4-dws-side .d4-hero")!;
+    expect(hero.querySelector(".d4-hero-back")).toBeNull();
+    expect(hero.querySelector(".d4-hero-title")?.textContent).toBe("Implantação CRM Acme");
+    expect(hero.querySelector("[aria-label='Mais ações']")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("fora da D4 nada disso aparece (cabeçalho e abas atuais)", () => {
+    document.documentElement.classList.remove("ui-d4");
+    renderPanel();
+    expect(document.querySelector(".d4-dws, .d4-dws-head, .d4-dws-side, .d4-dws-c")).toBeNull();
+    expect(screen.getByText("Timeline")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Voltar" })).toBeTruthy();
+  });
+});
