@@ -17,6 +17,7 @@ export function D4Kpi({
   goodDown = false,
   badge,
   help,
+  hint,
 }: {
   icon: ReactNode;
   label: string;
@@ -28,6 +29,8 @@ export function D4Kpi({
   badge?: string;
   /** Ajuda ao lado do rótulo. */
   help?: ReactNode;
+  /** Texto curto no rodapé (ex.: "12 abertos antes do período"). */
+  hint?: ReactNode;
 }) {
   const hasDelta = typeof delta === "number" && Number.isFinite(delta);
   const up = hasDelta && delta >= 0;
@@ -46,7 +49,7 @@ export function D4Kpi({
         {help}
       </div>
       <div className="d4-kpi-value">{value}</div>
-      {hasDelta || badge ? (
+      {hasDelta || badge || hint ? (
         <div className="d4-kpi-foot">
           {badge ? <D4Badge tone="info">{badge}</D4Badge> : null}
           {hasDelta ? (
@@ -58,6 +61,7 @@ export function D4Kpi({
               <span className="d4-kpi-vs">vs período anterior</span>
             </>
           ) : null}
+          {hint ? <span className="d4-kpi-hint">{hint}</span> : null}
         </div>
       ) : null}
     </article>

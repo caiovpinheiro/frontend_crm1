@@ -7,7 +7,15 @@
  * Só a nova interface usa; a atual segue com as peças de sempre.
  */
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { IconChartBar, IconTable } from "@tabler/icons-react";
+import {
+  IconChartBar,
+  IconHelpCircle,
+  IconInfoCircle,
+  IconSelector,
+  IconSortAscending,
+  IconSortDescending,
+  IconTable,
+} from "@tabler/icons-react";
 
 /** Estado da alternância gráfico/tabela de um card (não é salvo). */
 export function useD4TableView() {
@@ -39,7 +47,12 @@ export function D4TableToggle({
   );
 }
 
-export type D4DashColumn = { label: ReactNode; num?: boolean };
+export type D4DashColumn = {
+  label: ReactNode;
+  num?: boolean;
+  /** Coluna ordenável: sentido atual (ou null) e o clique. */
+  sort?: { dir: "asc" | "desc" | null; onSort: () => void };
+};
 
 /** Tabela do card: 1ª coluna é o cabeçalho da linha; números à direita. */
 export function D4DashTable({
@@ -57,8 +70,28 @@ export function D4DashTable({
         <thead>
           <tr>
             {columns.map((col, i) => (
-              <th key={i} scope="col" data-d4-align={col.num ? "right" : undefined}>
-                {col.label}
+              <th
+                key={i}
+                scope="col"
+                data-d4-align={col.num ? "right" : undefined}
+                aria-sort={
+                  col.sort?.dir === "asc" ? "ascending" : col.sort?.dir === "desc" ? "descending" : undefined
+                }
+              >
+                {col.sort ? (
+                  <button type="button" className="d4-dz-th" onClick={col.sort.onSort}>
+                    {col.label}
+                    {col.sort.dir === "asc" ? (
+                      <IconSortAscending aria-hidden="true" />
+                    ) : col.sort.dir === "desc" ? (
+                      <IconSortDescending aria-hidden="true" />
+                    ) : (
+                      <IconSelector aria-hidden="true" />
+                    )}
+                  </button>
+                ) : (
+                  col.label
+                )}
               </th>
             ))}
           </tr>
@@ -106,6 +139,8 @@ export type D4HBarRow = {
   detail?: ReactNode;
   /** Barra clara (ex.: abaixo da média). */
   soft?: boolean;
+  /** Cor da barra (ex.: do departamento); padrão = primária. */
+  color?: string;
   title?: string;
 };
 
@@ -143,7 +178,10 @@ export function D4HBars({
             <span
               className="d4-dz-hb-bar"
               data-soft={row.soft ? "" : undefined}
-              style={{ width: `${Math.max(0, Math.min(100, row.pct)).toFixed(2)}%` }}
+              style={{
+                width: `${Math.max(0, Math.min(100, row.pct)).toFixed(2)}%`,
+                ...(row.color ? { background: row.color } : null),
+              }}
             />
           </span>
         </div>
@@ -185,15 +223,76 @@ export function D4DashStats({
 }
 
 /** Legenda (quadradinho + rótulo), como `legend()` do protótipo. */
-export function D4DashLegend({ items }: { items: { label: string; soft?: boolean }[] }) {
+export function D4DashLegend({
+  items,
+}: {
+  items: { label: string; soft?: boolean; color?: string }[];
+}) {
   return (
     <ul className="d4-dz-legend">
       {items.map((item) => (
         <li key={item.label}>
-          <span className="d4-dz-legend-sw" data-soft={item.soft ? "" : undefined} aria-hidden="true" />
+          <span
+            className="d4-dz-legend-sw"
+            data-soft={item.soft ? "" : undefined}
+            style={item.color ? { background: item.color } : undefined}
+            aria-hidden="true"
+          />
           {item.label}
         </li>
       ))}
     </ul>
+  );
+}
+
+/** (?) com a explicação no `title` e para leitor de tela (mesmo do `PainelCard`). */
+export function D4DashHelp({ text }: { text: string }) {
+  return (
+    <span className="d4-dz-help" title={text}>
+      <IconHelpCircle aria-hidden="true" />
+      <span className="d4-sr">{text}</span>
+    </span>
+  );
+}
+
+/**
+ * Seção sem moldura (protótipo `dz-card-flat`: "Agora", "Volume", "Tempo de
+ * resposta"): título de seção, subtítulo e o conteúdo — como "Indicadores".
+ */
+export function D4DashSection({
+  id,
+  title,
+  subtitle,
+  info,
+  children,
+}: {
+  id: string;
+  title: string;
+  subtitle?: ReactNode;
+  info?: string;
+  children: ReactNode;
+}) {
+  const titleId = `d4-dz-sec-${id}`;
+  return (
+    <section className="d4-dz-kpis" aria-labelledby={titleId}>
+      <div className="d4-dz-kpis-head">
+        <h2 className="d4-dz-kpis-title" id={titleId}>
+          {title}
+          {info ? <D4DashHelp text={info} /> : null}
+        </h2>
+        {subtitle ? <p className="d4-meta">{subtitle}</p> : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** Nota de rodapé do card (protótipo `note()`): ícone (i) e texto. */
+export function D4DashNote({ children, ...rest }: { children: ReactNode } & Record<`data-${string}`, string>) {
+  return (
+    <p className="d4-dz-note" {...rest}>
+      <IconInfoCircle aria-hidden="true" />
+      <span>{children}</span>
+    </p>
   );
 }

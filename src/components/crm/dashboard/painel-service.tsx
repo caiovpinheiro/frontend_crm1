@@ -30,7 +30,39 @@ import {
   YAxis,
 } from "recharts";
 
+import {
+  IconAlarm,
+  IconAlertTriangle,
+  IconBuilding,
+  IconCalendar,
+  IconChartBar,
+  IconChevronRight,
+  IconCircleCheck,
+  IconClock,
+  IconHeadset,
+  IconHourglass,
+  IconMessage2,
+  IconMessageCircle,
+  IconMessages,
+  IconPlug,
+  IconUserPlus,
+  IconUsers,
+  type Icon as TablerIcon,
+} from "@tabler/icons-react";
+
+import { D4Avatar, D4Kpi } from "@/components/crm/d4";
+import {
+  D4DashHelp,
+  D4DashLegend,
+  D4DashNote,
+  D4DashSection,
+  D4DashTable,
+  D4HBars,
+  D4TableToggle,
+  useD4TableView,
+} from "@/components/crm/dashboard/d4-dash-pieces";
 import { HeatmapGrid } from "@/components/crm/heatmap-grid";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { KpiCard } from "@/components/crm/kpi-card";
 import {
   LIST_CARD_HEAD_STATIC_CLASS,
@@ -98,12 +130,21 @@ function ServicePair({
   solo?: boolean;
   children: ReactNode;
 }) {
+  const d4 = useUiD4Active();
   if (pending) return <PainelSkeleton className="min-h-[72px]" />;
   if (empty) {
     return (
       <PainelCard>
         <PainelEmpty embedded title={emptyTitle ?? "Não há dados no período"} />
       </PainelCard>
+    );
+  }
+  if (d4) {
+    // Protótipo `.dz-pair`: dois cards lado a lado, 20 px entre eles.
+    return (
+      <div className="d4-dz-pair" data-solo={solo ? "" : undefined}>
+        {children}
+      </div>
     );
   }
   return (
@@ -116,6 +157,11 @@ function ServicePair({
       {children}
     </div>
   );
+}
+
+/** Variação em % para o `D4Kpi` (sem variação quando a API a esconde). */
+function deltaPct(delta: PainelDelta | undefined) {
+  return !delta || delta.hidden ? undefined : delta.value;
 }
 
 function deltaHint(delta: PainelDelta | undefined) {
@@ -147,6 +193,7 @@ export function PainelAgoraWidget({
   clock: DashboardClock;
   onRetry: () => void;
 }) {
+  const d4 = useUiD4Active();
   if (error && !data) {
     const message = error instanceof Error ? error.message : "Erro ao carregar Agora.";
     return <PainelBlockError message={message} onRetry={onRetry} />;
@@ -154,6 +201,49 @@ export function PainelAgoraWidget({
   if (!data) return <PainelAgoraSkeleton />;
 
   const wait = data.longestWait;
+  if (d4) {
+    // Protótipo `wAgora()`: seção sem moldura, 3 indicadores e a maior espera.
+    return (
+      <D4DashSection
+        id="agora"
+        title="Agora"
+        subtitle={withClock(`agora · atualizado às ${formatAsOf(data.asOf)}`, clock)}
+      >
+        <div className="d4-dz-kpi-grid" data-cols="3">
+          <D4Kpi
+            icon={<IconHourglass />}
+            label="Aguardando resposta"
+            help={<D4DashHelp text={DASHBOARD_HELP_TEXT.serviceAgora} />}
+            value={formatNumber(data.awaitingReply)}
+          />
+          <D4Kpi icon={<IconHeadset />} label="Em atendimento" value={formatNumber(data.inService)} />
+          <D4Kpi
+            icon={<IconUsers />}
+            label="Atendentes disponíveis"
+            value={`${data.agents.online}/${data.agents.total}`}
+            hint="online / total"
+          />
+        </div>
+        <div className="d4-dz-wait" data-agora-wait data-over={wait.overSla ? "true" : undefined}>
+          <span className="d4-dz-stat-l">Maior espera atual</span>
+          <strong className="d4-dz-wait-v">{wait.ms > 0 ? formatDurationMs(wait.ms) : "—"}</strong>
+          <span
+            className="d4-meta"
+            title={`${wait.contactName ?? "Ninguém aguardando"}${wait.agentName ? ` · ${wait.agentName}` : ""}`}
+          >
+            {wait.contactName ?? "Ninguém aguardando"}
+            {wait.agentName ? ` · ${wait.agentName}` : ""}
+          </span>
+          {wait.overSla ? (
+            <span className="d4-dz-wait-sla">
+              <IconAlarm aria-hidden="true" />
+              Acima do SLA
+            </span>
+          ) : null}
+        </div>
+      </D4DashSection>
+    );
+  }
   return (
     <PainelCard
       title="Agora"
@@ -296,6 +386,7 @@ function ServiceVolume({
   block: PainelServiceResult["volume"];
   onRetry: () => void;
 }) {
+  const d4 = useUiD4Active();
   if (blockPending(block)) return <PainelSkeleton className="min-h-[72px]" />;
   if (isBlockUnavailable(block)) return null;
   if (!block.ok) return <PainelBlockError message={block.error} onRetry={onRetry} />;
@@ -315,6 +406,7 @@ function ServiceVolume({
     ...d,
     label: d.date.slice(5),
   }));
+  if (d4) return <D4ServiceVolume volume={v} chartData={chartData} />;
   return (
     <div className="flex flex-col gap-1.5">
       <div className={KPI_CONTAINER_CLASS}>
@@ -358,6 +450,84 @@ function ServiceVolume({
         info="Acúmulo aparece quando iniciadas superam finalizadas por vários dias. Mensagens e volume respeitam o calendário — diferente do bloco Agora."
       >
         <VolumeDayChart chartData={chartData} />
+      </PainelCard>
+    </div>
+  );
+}
+
+/** Protótipo `wVolume()`: "Volume" sem moldura (4 indicadores) e o card de barras. */
+function D4ServiceVolume({ volume: v, chartData }: { volume: PainelVolume; chartData: VolumeDay[] }) {
+  const [table, setTable] = useD4TableView();
+  const carry = finishedCarryoverText(v.partition);
+  const title = "Iniciadas vs finalizadas";
+  const openHelp = <D4DashHelp text={DASHBOARD_HELP_TEXT.serviceOpen} />;
+  return (
+    <div className="d4-dz-stack">
+      <D4DashSection id="volume" title="Volume">
+        <div className="d4-dz-kpi-grid" data-cols="4">
+          <D4Kpi
+            icon={<IconMessages />}
+            label="Total de atendimentos"
+            badge="período"
+            value={formatNumber(v.started.value)}
+            delta={deltaPct(v.started.delta)}
+          />
+          <div className="d4-dz-kpi-slot" title={carry?.tip} data-finished-carryover={carry ? "" : undefined}>
+            <D4Kpi
+              icon={<IconCircleCheck />}
+              label="Atendimentos finalizados"
+              help={<D4DashHelp text={DASHBOARD_HELP_TEXT.serviceFinished} />}
+              badge="período"
+              value={formatNumber(v.finished.value)}
+              delta={deltaPct(v.finished.delta)}
+              hint={carry?.short}
+            />
+          </div>
+          <D4Kpi
+            icon={<IconMessageCircle />}
+            label="Em aberto — Iniciados"
+            help={openHelp}
+            badge="período"
+            value={formatNumber(v.openStarted.value)}
+            delta={deltaPct(v.openStarted.delta)}
+            goodDown
+          />
+          <D4Kpi
+            icon={<IconHourglass />}
+            label="Em aberto — Aguardando"
+            help={openHelp}
+            badge="período"
+            value={formatNumber(v.openWaiting.value)}
+            delta={deltaPct(v.openWaiting.delta)}
+            goodDown
+          />
+        </div>
+      </D4DashSection>
+      <PainelCard
+        icon={IconChartBar}
+        title={title}
+        subtitle={
+          v.messagesIn > 0 || v.messagesOut > 0
+            ? `Barras por dia · ${formatNumber(v.messagesIn)} msgs in · ${formatNumber(v.messagesOut)} out`
+            : "Barras por dia"
+        }
+        info="Acúmulo aparece quando iniciadas superam finalizadas por vários dias. Mensagens e volume respeitam o calendário — diferente do bloco Agora."
+        action={<D4TableToggle on={table} onToggle={() => setTable((t) => !t)} title={title} />}
+      >
+        <div className="d4-dz-body">
+          {table ? (
+            <D4DashTable
+              label="Atendimentos iniciados e finalizados por dia"
+              columns={[{ label: "Dia" }, { label: "Iniciadas", num: true }, { label: "Finalizadas", num: true }]}
+              rows={chartData.map((d) => ({
+                key: d.date,
+                cells: [d.label, formatNumber(d.started), formatNumber(d.finished)],
+              }))}
+            />
+          ) : (
+            <VolumeDayChart chartData={chartData} d4 />
+          )}
+        </div>
       </PainelCard>
     </div>
   );
@@ -451,7 +621,7 @@ function clippedValueLabel(outliers: ReadonlySet<number>, cap: number, active: b
  * recorta o eixo para os demais dias não ficarem invisíveis; o valor real fica
  * escrito na barra e no balão, e dá para alternar para a escala completa.
  */
-function VolumeDayChart({ chartData }: { chartData: VolumeDay[] }) {
+function VolumeDayChart({ chartData, d4 = false }: { chartData: VolumeDay[]; d4?: boolean }) {
   const [fullScale, setFullScale] = useState(false);
   const analysis = useMemo(
     () => analyzeOutliers([chartData.map((d) => d.started), chartData.map((d) => d.finished)]),
@@ -503,8 +673,17 @@ function VolumeDayChart({ chartData }: { chartData: VolumeDay[] }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
+      {d4 ? (
+        <D4DashLegend
+          items={[
+            { label: "Iniciadas", color: "var(--color-primary)" },
+            { label: "Finalizadas", color: "var(--color-success)" },
+          ]}
+        />
+      ) : null}
       {note ? (
-        <p className="mt-2 text-xs text-muted-foreground" data-outlier-note>
+        <p className={d4 ? "d4-dz-note" : "mt-2 text-xs text-muted-foreground"} data-outlier-note>
+          {d4 ? <IconAlertTriangle aria-hidden="true" /> : null}
           {note}{" "}
           <button
             type="button"
@@ -517,7 +696,11 @@ function VolumeDayChart({ chartData }: { chartData: VolumeDay[] }) {
         </p>
       ) : null}
       {chartData.some((d) => d.incomplete) ? (
-        <p className="mt-2 text-xs text-muted-foreground">O dia de hoje está incompleto.</p>
+        d4 ? (
+          <D4DashNote>O dia de hoje está incompleto.</D4DashNote>
+        ) : (
+          <p className="mt-2 text-xs text-muted-foreground">O dia de hoje está incompleto.</p>
+        )
       ) : null}
     </>
   );
@@ -552,10 +735,60 @@ function ServiceTempo({
   clock: DashboardClock;
   onRetry: () => void;
 }) {
+  const d4 = useUiD4Active();
   if (blockPending(block)) return <PainelSkeleton className="min-h-[72px]" />;
   if (isBlockUnavailable(block)) return null;
   if (!block.ok) return <PainelBlockError message={block.error} onRetry={onRetry} />;
   const t = block.data;
+  if (d4) {
+    // Protótipo `wTempo()`: seção sem moldura (3 indicadores) e o par de gráficos.
+    const hint = (stat: PainelTimeStat) =>
+      stat.sample ? `média ${formatDurationMs(stat.meanMs)}` : undefined;
+    return (
+      <div className="d4-dz-stack">
+        <D4DashSection
+          id="tempo"
+          title="Tempo de resposta"
+          subtitle={withClock(
+            "Mediana em destaque · média ao lado. Primeira resposta = até a primeira mensagem humana.",
+            clock,
+          )}
+        >
+          {t.empty ? (
+            <PainelCard>
+              <PainelEmpty
+                embedded
+                title="Não há dados no período"
+                description="Nenhuma resposta humana neste recorte."
+              />
+            </PainelCard>
+          ) : (
+            <div className="d4-dz-kpi-grid" data-cols="3">
+              <D4Kpi icon={<IconClock />} label="Primeira resposta" value={formatDurationMs(t.firstResponse.medianMs)} hint={hint(t.firstResponse)} />
+              <D4Kpi icon={<IconMessage2 />} label="Resposta subsequente" value={formatDurationMs(t.subsequent.medianMs)} hint={hint(t.subsequent)} />
+              <D4Kpi icon={<IconCircleCheck />} label="Até finalização" value={formatDurationMs(t.untilClose.medianMs)} hint={hint(t.untilClose)} />
+            </div>
+          )}
+        </D4DashSection>
+        {t.empty ? null : (
+          <div className="d4-dz-pair">
+            <MsDayChart
+              title="Tempo de resposta"
+              subtitle="Tempo médio das respostas dentro do período"
+              points={t.responseByDay}
+              color="var(--color-primary)"
+            />
+            <MsDayChart
+              title="Tempo para iniciar atendimento"
+              subtitle="Tempo médio para iniciar atendimento no período"
+              points={t.startByDay}
+              color="var(--color-warning)"
+            />
+          </div>
+        )}
+      </div>
+    );
+  }
   return (
     <PainelCard
       title="Tempo de resposta"
@@ -638,6 +871,8 @@ function MsDayChart({
   points: { date: string; ms: number | null; incomplete: boolean }[];
   color: string;
 }) {
+  const d4 = useUiD4Active();
+  const [table, setTable] = useD4TableView();
   const hasData = points.some((p) => p.ms != null && p.ms > 0);
   const chartData = points.map((p) => ({
     label: p.date.slice(5),
@@ -645,8 +880,26 @@ function MsDayChart({
     incomplete: p.incomplete,
   }));
   return (
-    <PainelCard title={title} subtitle={subtitle}>
-      {!hasData ? (
+    <PainelCard
+      title={title}
+      subtitle={subtitle}
+      icon={IconClock}
+      action={
+        d4 && hasData ? (
+          <D4TableToggle on={table} onToggle={() => setTable((v) => !v)} title={title} />
+        ) : undefined
+      }
+    >
+      {d4 && hasData && table ? (
+        <D4DashTable
+          label={`${title}, por dia`}
+          columns={[{ label: "Dia" }, { label: "Tempo médio", num: true }]}
+          rows={points.map((p) => ({
+            key: p.date,
+            cells: [p.date.slice(5), formatDurationMs(p.ms)],
+          }))}
+        />
+      ) : !hasData ? (
         <PainelEmpty
           embedded
           title="Não há dados no período"
@@ -692,6 +945,7 @@ function DailySeriesChart({
   empty,
   useBars,
   variant,
+  icon,
 }: {
   title: string;
   subtitle: string;
@@ -700,16 +954,40 @@ function DailySeriesChart({
   empty: boolean;
   useBars?: boolean;
   variant: "stack" | "line";
+  /** Nova interface: ícone do quadrado no cabeçalho. */
+  icon?: TablerIcon;
 }) {
+  const d4 = useUiD4Active();
+  const [table, setTable] = useD4TableView();
   const chartData = points.map((p) => ({
     label: p.date.slice(5),
     incomplete: p.incomplete,
     ...p.values,
   }));
   const hasValue = points.some((p) => series.some((s) => (p.values[s.key] ?? 0) > 0));
+  const showTable = d4 && table && !empty && hasValue;
+  const fmt = (v: number) => v.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
   return (
-    <PainelCard title={title} subtitle={subtitle}>
-      {empty || !hasValue ? (
+    <PainelCard
+      title={title}
+      subtitle={subtitle}
+      icon={icon}
+      action={
+        d4 && !empty && hasValue ? (
+          <D4TableToggle on={table} onToggle={() => setTable((v) => !v)} title={title} />
+        ) : undefined
+      }
+    >
+      {showTable ? (
+        <D4DashTable
+          label={`${title}, por dia`}
+          columns={[{ label: "Dia" }, ...series.map((s) => ({ label: s.label, num: true }))]}
+          rows={points.map((p) => ({
+            key: p.date,
+            cells: [p.date.slice(5), ...series.map((s) => fmt(p.values[s.key] ?? 0))],
+          }))}
+        />
+      ) : empty || !hasValue ? (
         <PainelEmpty
           embedded
           title="Não há dados no período"
@@ -776,9 +1054,17 @@ function DailySeriesChart({
               )}
             </ResponsiveContainer>
           </div>
-          <SeriesLegend series={series} />
+          {d4 ? (
+            <D4DashLegend items={series.map((s) => ({ label: s.label, color: s.color }))} />
+          ) : (
+            <SeriesLegend series={series} />
+          )}
           {chartData.some((d) => d.incomplete) ? (
-            <p className="mt-2 text-xs text-muted-foreground">O dia de hoje está incompleto.</p>
+            d4 ? (
+              <D4DashNote>O dia de hoje está incompleto.</D4DashNote>
+            ) : (
+              <p className="mt-2 text-xs text-muted-foreground">O dia de hoje está incompleto.</p>
+            )
           ) : null}
         </>
       )}
@@ -786,15 +1072,66 @@ function DailySeriesChart({
   );
 }
 
+const D4_RANK_LIMIT = 10;
+
 function RankList({
   title,
   subtitle,
   rows,
+  icon,
+  avatars = false,
 }: {
   title: string;
   subtitle: string;
   rows: { key: string; label: string; color?: string; started: number }[];
+  /** Nova interface: ícone do quadrado no cabeçalho. */
+  icon?: TablerIcon;
+  /** Nova interface: avatar (iniciais) antes do nome. */
+  avatars?: boolean;
 }) {
+  const d4 = useUiD4Active();
+  const [showAll, setShowAll] = useState(false);
+  if (d4) {
+    // Protótipo `wSummaries()`: barras horizontais com nome e valor em cima.
+    const max = Math.max(1, ...rows.map((r) => r.started));
+    const capped = rows.length > D4_RANK_LIMIT;
+    const visible = capped && !showAll ? rows.slice(0, D4_RANK_LIMIT) : rows;
+    return (
+      <PainelCard title={title} subtitle={subtitle} icon={icon}>
+        {rows.length === 0 ? (
+          <PainelEmpty embedded title="Não há dados no período" />
+        ) : (
+          <div className="d4-dz-body">
+            <D4HBars
+              label={title}
+              rows={visible.map((row) => ({
+                id: row.key,
+                label: row.label,
+                pre: avatars ? <D4Avatar name={row.label} seed={row.key} size="xs" srLabel={false} /> : undefined,
+                pct: (row.started / max) * 100,
+                text: formatNumber(row.started),
+                color: avatars ? undefined : row.color,
+                title: `${row.label}: ${formatNumber(row.started)} atendimentos`,
+              }))}
+            />
+            {capped ? (
+              <div className="d4-dz-foot">
+                <button
+                  type="button"
+                  className="d4-btn"
+                  data-variant="ghost"
+                  aria-expanded={showAll}
+                  onClick={() => setShowAll((v) => !v)}
+                >
+                  {showAll ? `Mostrar top ${D4_RANK_LIMIT}` : `Ver todos (${rows.length})`}
+                </button>
+              </div>
+            ) : null}
+          </div>
+        )}
+      </PainelCard>
+    );
+  }
   return (
     <PainelCard title={title} subtitle={subtitle}>
       {rows.length === 0 ? (
@@ -828,7 +1165,9 @@ function ServiceDeptAndHour({
   onRetryHeatmap: () => void;
   onRetryDept: () => void;
 }) {
+  const d4 = useUiD4Active();
   const [deptKey, setDeptKey] = useState<string>("all");
+  const [heatTable, setHeatTable] = useD4TableView();
   const h = heatmap.ok ? heatmap.data : null;
   const activeCells =
     deptKey === "all" || !h
@@ -862,6 +1201,7 @@ function ServiceDeptAndHour({
         <PainelBlockError message={byDepartment.error} onRetry={onRetryDept} />
       ) : (
         <DailySeriesChart
+          icon={IconCalendar}
           title="Atendimentos"
           subtitle="Atendimentos iniciados no período"
           series={byDepartment.data.series}
@@ -885,6 +1225,65 @@ function ServiceDeptAndHour({
             title="Não há dados no período"
             description="Nenhuma conversa iniciada neste recorte."
           />
+        </PainelCard>
+      ) : d4 ? (
+        // Protótipo `wHeatmap()`: filtro de departamento em pílulas acima do mapa.
+        <PainelCard
+          icon={IconCalendar}
+          title="Atendimentos iniciados por hora"
+          subtitle="Média de atendimentos iniciados por hora no período"
+          info="Células vazias são ausência naquele horário. Filtre pelas pílulas para ver um departamento."
+          action={
+            <D4TableToggle
+              on={heatTable}
+              onToggle={() => setHeatTable((v) => !v)}
+              title="Atendimentos iniciados por hora"
+            />
+          }
+        >
+          {h.series.length > 0 ? (
+            <div className="d4-dz-chips" role="group" aria-label="Departamento">
+              {[{ key: "all", label: "Todos" }, ...h.series].map((s) => (
+                <button
+                  key={s.key}
+                  type="button"
+                  className="d4-dz-chip"
+                  aria-pressed={deptKey === s.key}
+                  onClick={() => setDeptKey(s.key)}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          {heatTable ? (
+            <D4DashTable
+              label="Atendimentos iniciados por hora"
+              columns={[{ label: "Dia" }, ...h.xLabels.map((x) => ({ label: x, num: true }))]}
+              rows={h.yLabels.map((y, yi) => ({
+                key: y,
+                cells: [
+                  y,
+                  ...h.xLabels.map((_, xi) =>
+                    (activeCells?.find((c) => c.x === xi && c.y === yi)?.value ?? 0).toLocaleString("pt-BR", {
+                      maximumFractionDigits: 1,
+                    }),
+                  ),
+                ],
+              }))}
+            />
+          ) : (
+            // A rolagem lateral fica no invólucro, alcançável pelo teclado.
+            <div className="d4-dz-heat" tabIndex={0} role="region" aria-label="Mapa de calor por hora">
+              <HeatmapGrid
+                data={activeCells ?? []}
+                xLabels={h.xLabels}
+                yLabels={h.yLabels}
+                baseColor={activeColor}
+                formatValue={(v) => `${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} iniciadas`}
+              />
+            </div>
+          )}
         </PainelCard>
       ) : (
         <PainelCard
@@ -970,6 +1369,7 @@ function ServiceSummaries({
         <PainelBlockError message={dept.error} onRetry={onRetryDept} />
       ) : (
         <RankList
+          icon={IconBuilding}
           title="Atendimentos por departamento"
           subtitle="Atendimentos iniciados por departamento no período"
           rows={dept.data.summaries.filter((r) => textMatchesQuery(r.label, search))}
@@ -981,6 +1381,8 @@ function ServiceSummaries({
         <PainelBlockError message={attendants.error} onRetry={onRetryAttendants} />
       ) : (
         <RankList
+          icon={IconUsers}
+          avatars
           title="Atendimentos por atendentes"
           subtitle="Atendimentos iniciados por atendentes no período"
           rows={attendants.data.rows
@@ -1035,6 +1437,7 @@ function LineBlock({
 }) {
   return (
     <DailySeriesChart
+      icon={IconPlug}
       title={title}
       subtitle={subtitle}
       series={block.series}
@@ -1121,6 +1524,31 @@ function DeptMetricsTable({
     return [...filtered].sort((a, b) => (tableVal(a, sort) - tableVal(b, sort)) * mul);
   }, [rows, search, sort, dir]);
 
+  const d4 = useUiD4Active();
+  const toggle = (next: TableSort) => {
+    if (sort === next) setDir((d) => (d === "asc" ? "desc" : "asc"));
+    else {
+      setSort(next);
+      setDir("desc");
+    }
+  };
+  if (d4) {
+    return (
+      <PainelCard
+        icon={IconHeadset}
+        title="Departamentos"
+        subtitle={withClock("Finalizados, em aberto e tempos médios no período", clock)}
+      >
+        <D4MetricsTable
+          label="Departamentos"
+          sort={sort}
+          dir={dir}
+          onToggle={toggle}
+          rows={list.map((row) => ({ key: row.key, name: row.label, row }))}
+        />
+      </PainelCard>
+    );
+  }
   return (
     <PainelCard
       title="Departamentos"
@@ -1195,6 +1623,35 @@ function AttendantMetricsTable({
     );
   }, [rows, search, sort, dir]);
 
+  const d4 = useUiD4Active();
+  if (d4) {
+    return (
+      <PainelCard icon={IconHeadset} title="Atendentes" subtitle={withClock(attribution, clock)}>
+        <D4MetricsTable
+          label="Atendentes"
+          sort={sort}
+          dir={dir}
+          onToggle={(next) => {
+            if (sort === next) setDir((d) => (d === "asc" ? "desc" : "asc"));
+            else {
+              setSort(next);
+              setDir("desc");
+            }
+          }}
+          rows={list.map((row) => ({
+            key: row.id,
+            name: (
+              <span className="d4-dz-who">
+                <D4Avatar name={row.name} seed={row.id} size="xs" srLabel={false} />
+                {row.name}
+              </span>
+            ),
+            row,
+          }))}
+        />
+      </PainelCard>
+    );
+  }
   return (
     <PainelCard title="Atendentes" subtitle={withClock(attribution, clock)}>
       {list.length === 0 ? (
@@ -1262,6 +1719,58 @@ function attVal(row: PainelAttendantRow, sort: TableSort): number {
   if (sort === "response") return row.responseMeanMs ?? -1;
   if (sort === "start") return row.startMeanMs ?? -1;
   return row.serviceMeanMs ?? -1;
+}
+
+const D4_METRIC_COLS: { key: TableSort; label: string }[] = [
+  { key: "finished", label: "Finalizados" },
+  { key: "open", label: "Em aberto" },
+  { key: "response", label: "Tempo médio resposta" },
+  { key: "start", label: "Tempo médio iniciar" },
+  { key: "service", label: "Tempo médio atendimento" },
+];
+
+/** Protótipo `wAttendants()`: tabela ordenável pelas colunas (`table(..., {sortable})`). */
+function D4MetricsTable({
+  label,
+  sort,
+  dir,
+  onToggle,
+  rows,
+}: {
+  label: string;
+  sort: TableSort;
+  dir: "asc" | "desc";
+  onToggle: (next: TableSort) => void;
+  rows: {
+    key: string;
+    name: ReactNode;
+    row: Pick<PainelDeptTableRow, "finished" | "stillOpen" | "responseMeanMs" | "startMeanMs" | "serviceMeanMs">;
+  }[];
+}) {
+  return (
+    <D4DashTable
+      label={label}
+      columns={[
+        { label: "Nome" },
+        ...D4_METRIC_COLS.map((c) => ({
+          label: c.label,
+          num: true,
+          sort: { dir: sort === c.key ? dir : null, onSort: () => onToggle(c.key) },
+        })),
+      ]}
+      rows={rows.map(({ key, name, row }) => ({
+        key,
+        cells: [
+          name,
+          formatNumber(row.finished),
+          formatNumber(row.stillOpen),
+          formatDurationMs(row.responseMeanMs),
+          formatDurationMs(row.startMeanMs),
+          formatDurationMs(row.serviceMeanMs),
+        ],
+      }))}
+    />
+  );
 }
 
 function MetricsTable({
@@ -1364,6 +1873,33 @@ function ShortList({
   rows: { key: string; label: string; count: number; firstResponseMedianMs: number | null }[];
   clock: DashboardClock;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    // Protótipo `wChannels()`: barras com "volume · mediana" à direita.
+    const max = Math.max(1, ...rows.map((r) => r.count));
+    return (
+      <PainelCard
+        icon={IconMessages}
+        title={title}
+        subtitle={withClock("Volume e mediana de primeira resposta", clock)}
+      >
+        {rows.length === 0 ? (
+          <PainelEmpty embedded title={emptyTitle} />
+        ) : (
+          <D4HBars
+            label={title}
+            rows={rows.map((row) => ({
+              id: row.key,
+              label: row.label,
+              pct: (row.count / max) * 100,
+              text: `${formatNumber(row.count)} · ${formatDurationMs(row.firstResponseMedianMs)}`,
+              title: `${row.label}: ${formatNumber(row.count)} atendimentos · mediana da 1ª resposta ${formatDurationMs(row.firstResponseMedianMs)}`,
+            }))}
+          />
+        )}
+      </PainelCard>
+    );
+  }
   return (
     <PainelCard title={title} subtitle={withClock("Volume e mediana de primeira resposta", clock)}>
       {rows.length === 0 ? (
@@ -1389,6 +1925,13 @@ function ShortList({
   );
 }
 
+const D4_SERVICE_EX_ICON = {
+  no_reply: IconAlarm,
+  open_24h: IconHourglass,
+  unassigned: IconUserPlus,
+  send_failure: IconAlertTriangle,
+} as const;
+
 const SERVICE_EX_COPY = {
   no_reply: { label: "Sem resposta há mais de 1h comercial", icon: <Timer className="size-5" /> },
   open_24h: { label: "Abertas há mais de 24h", icon: <Hourglass className="size-5" /> },
@@ -1403,9 +1946,38 @@ function ServiceExceptions({
   block: PainelServiceResult["exceptions"];
   onRetry: () => void;
 }) {
+  const d4 = useUiD4Active();
   if (blockPending(block)) return <PainelSkeleton className="min-h-[72px]" />;
   if (isBlockUnavailable(block)) return null;
   if (!block.ok) return <PainelBlockError message={block.error} onRetry={onRetry} />;
+  if (d4) {
+    // Protótipo `wAtdExceptions()`: os mesmos quadros das exceções de Negócios.
+    return (
+      <PainelCard icon={IconAlertTriangle} title="Exceções" subtitle="Clique para abrir a inbox filtrada">
+        <div className="d4-dz-exc">
+          {block.data.map((row) => {
+            const Icon = D4_SERVICE_EX_ICON[row.key];
+            return (
+              <Link
+                key={row.key}
+                href={row.href}
+                data-painel-exception={row.key}
+                className="d4-dz-exc-i"
+                data-tone={row.count > 0 ? "warning" : undefined}
+              >
+                <span className="d4-dz-exc-ic" aria-hidden="true">
+                  <Icon />
+                </span>
+                <span className="d4-dz-exc-v">{formatNumber(row.count)}</span>
+                <span className="d4-dz-exc-l">{SERVICE_EX_COPY[row.key].label}</span>
+                <IconChevronRight className="d4-dz-exc-go" aria-hidden="true" />
+              </Link>
+            );
+          })}
+        </div>
+      </PainelCard>
+    );
+  }
   return (
     <PainelCard title="Exceções" subtitle="Clique para abrir a inbox filtrada">
       <div className={KPI_CONTAINER_CLASS}>
