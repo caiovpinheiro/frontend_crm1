@@ -308,6 +308,32 @@ test("Configurações › Campos personalizados: Campos, Grupos e Extensão", as
   expect(pageErrors).toEqual([]);
 });
 
+test("Configurações › Perfil: cartões e barra de salvar", async ({ page, ui, pageErrors }) => {
+  await page.goto("/settings/profile");
+  const nome = page.locator("#name");
+  await expect(nome).toHaveValue("Gestor Demo");
+  if (ui === "d4") {
+    for (const cartao of ["Seus dados", "Mensagens", "Senha e acesso", "Menu lateral", "Nova interface"]) {
+      await expect(page.locator(".d4-scard-title", { hasText: cartao })).toBeVisible();
+    }
+    const barra = page.getByRole("region", { name: "Alterações não salvas" });
+    await expect(barra).toHaveCount(0);
+    await nome.fill("Gestor Demo Silva");
+    await expect(barra).toBeVisible();
+    await barra.getByRole("button", { name: "Descartar" }).click();
+    await expect(nome).toHaveValue("Gestor Demo");
+    await expect(barra).toHaveCount(0);
+    const fim = page.getByRole("switch", { name: "Mensagem de finalização de conversa" });
+    await expect(fim).toHaveAttribute("aria-checked", "false");
+    await fim.click();
+    await expect(page.getByLabel("Sua mensagem de encerramento")).toBeVisible();
+  } else {
+    await expect(page.locator(".d4-scard")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
 test("Contatos: lista e busca", async ({ page, ui, pageErrors }) => {
   await page.goto("/contacts");
   await expect(page.getByRole("heading", { name: "Contatos", exact: true })).toBeVisible();

@@ -1,10 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { IconLoader2 as Loader2 } from "@tabler/icons-react";
+import { IconLayoutSidebar, IconLoader2 as Loader2 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
+import { D4SettingsCard } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import {
   useResetSidebarPreferences,
@@ -27,6 +29,7 @@ export function ProfileSidebarCard() {
   const { data: prefs, isLoading, isError } = useSidebarPreferences();
   const save = useSaveSidebarPreferences();
   const reset = useResetSidebarPreferences();
+  const d4 = useUiD4Active();
   const [items, setItems] = React.useState<SidebarEditorItem[]>([]);
   const baseline = React.useMemo(() => toPersonalEditorItems(prefs), [prefs]);
   const baselineKey = React.useMemo(() => JSON.stringify(baseline), [baseline]);
@@ -50,6 +53,39 @@ export function ProfileSidebarCard() {
       onSuccess: () => toast.success("Menu restaurado para o padrão do seu papel"),
       onError: (e: Error) => toast.error(e.message),
     });
+  }
+
+  if (d4) {
+    return (
+      <D4SettingsCard
+        icon={IconLayoutSidebar}
+        title="Menu lateral"
+        meta="Ordem e ícones da NavRail. O que o papel desligou não entra nesta lista."
+      >
+        {isLoading ? (
+          <div className="flex justify-center py-6" role="status" aria-label="Carregando o menu">
+            <Loader2 className="size-6 animate-spin text-muted-foreground" aria-hidden />
+          </div>
+        ) : isError ? (
+          <p className="d4-meta">Não foi possível carregar os atalhos do menu.</p>
+        ) : (
+          <>
+            <SidebarItemsEditor items={items} onChange={setItems} disabled={busy} onReset={handleReset} />
+            <div className="d4-sacts">
+              <button
+                type="button"
+                className="d4-btn d4-btn-primary"
+                disabled={!dirty || busy}
+                onClick={handleSave}
+              >
+                {save.isPending ? <Loader2 className="animate-spin" aria-hidden /> : null}
+                <span>Salvar menu</span>
+              </button>
+            </div>
+          </>
+        )}
+      </D4SettingsCard>
+    );
   }
 
   return (

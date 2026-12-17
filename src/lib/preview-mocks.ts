@@ -1512,6 +1512,21 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
       };
     },
   },
+  // Perfil do usuário logado (Configurações › Perfil); sem isto a tela cai no erro.
+  {
+    test: (u, method) => method === "GET" && u.pathname === "/api/profile",
+    handler: () => ({
+      id: USER.id,
+      name: USER.name,
+      email: USER.email,
+      role: USER.role,
+      avatarUrl: null,
+      phone: "(11) 99999-0000",
+      signature: "Gestor · Demo",
+      closingMessage: null,
+      chatTheme: "azul",
+    }),
+  },
   // Preferências do usuário: no preview a chave "Nova interface" fica só no
   // navegador (`crm-ui`, ver `src/lib/ui-variant.ts`); sem isto o fallback
   // responde sem `appearance` e a interface volta para a atual.
