@@ -193,9 +193,12 @@ const STAGES = [
   { id: "st-6", name: "Perdido",     color: "#ef4444", order: 6 },
 ];
 
+// `number` é o que vai na URL (`?pipeline=1`), como na API. Sem ele o
+// Dashboard escolhia o funil padrão, não conseguia gravá-lo na URL, lia a URL
+// sem funil e escolhia de novo — laço (React #185, "Algo deu errado").
 const PIPELINES = [
-  { id: "pl-1", name: "Pipeline Padrão", isDefault: true },
-  { id: "pl-2", name: "Renovações",      isDefault: false },
+  { id: "pl-1", number: 1, name: "Pipeline Padrão", isDefault: true },
+  { id: "pl-2", number: 2, name: "Renovações",      isDefault: false },
 ];
 
 /* ── Deals ── */
