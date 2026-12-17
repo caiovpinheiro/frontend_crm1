@@ -70,6 +70,7 @@ import { FormDialog } from "@/components/ui/form-dialog";
 import { useCan } from "@/hooks/use-my-permissions";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { ListStatusTabsD4 } from "./list-status-tabs-d4";
+import { useDealListRowActionsD4 } from "./list-row-actions-d4";
 import { useStuckTimeout } from "@/hooks/use-stuck-timeout";
 
 import {
@@ -299,6 +300,14 @@ export default function V2PipelineListClientPage() {
     };
   }, [pipelineId, listStatusTab, filters, listSearch, stages, total]);
 
+  // D4: pílulas de etapa/responsável e "⋯" na linha (mesmos menus do Kanban D4).
+  const d4RowActions = useDealListRowActionsD4({
+    enabled: d4,
+    pipelineId,
+    pipelineStages: pipelines.find((p) => p.id === pipelineId)?.stages,
+    statusFilter: statusFromTab(listStatusTab) ?? "ALL",
+  });
+
   const tabCounts = useMemo(
     () => ({
       abertos: rows.filter((d) => d.status === "OPEN").length,
@@ -502,6 +511,7 @@ export default function V2PipelineListClientPage() {
               );
             }}
             onClearLastInteractionSort={() => setSortKey("default")}
+            d4Actions={d4RowActions}
           />
         )}
 

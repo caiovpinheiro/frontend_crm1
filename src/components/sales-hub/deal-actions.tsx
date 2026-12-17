@@ -225,12 +225,15 @@ export function DealMoveStageButton({
   statusFilter,
   onMoved,
   d4,
+  openRequest = 0,
 }: {
   deal: (BoardDeal & { stageId: string }) | null;
   stages: BoardStage[];
   pipelineId: string;
   statusFilter: StatusFilter;
   onMoved?: (dealId: string) => void;
+  /** D4: cada incremento abre o menu (item "Mover de etapa" do "⋯" da Lista). */
+  openRequest?: number;
   /**
    * Nova interface (D4, fila do Flow): o gatilho é a pílula da etapa
    * (protótipo `stagePill`) e o menu é o mesmo "Mover de etapa" do Kanban D4.
@@ -292,6 +295,14 @@ export function DealMoveStageButton({
     return () => document.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, close, d4]);
+
+  const lastRequest = React.useRef(openRequest);
+  React.useEffect(() => {
+    if (openRequest === lastRequest.current) return;
+    lastRequest.current = openRequest;
+    if (!open && !disabled) toggle();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openRequest]);
 
   // Fecha o popover se o deal ativo sumir (ex.: moveu de etapa).
   React.useEffect(() => {

@@ -1240,11 +1240,23 @@
 .ui-d4 .d4-dl > :first-child button[aria-sort="none"] > svg { opacity: 0; }
 .ui-d4 .d4-dl > :first-child button[aria-sort="none"]:hover > svg,
 .ui-d4 .d4-dl > :first-child button[aria-sort="none"]:focus-visible > svg { opacity: 1; }
-.ui-d4 .d4-dl > [data-d4-part="list-row"] { padding: 8px 0; column-gap: 0; border-radius: 16px; }
+.ui-d4 .d4-dl > [data-d4-part="list-row"] { position: relative; padding: 8px 0; column-gap: 0; border-radius: 16px; }
 .ui-d4 .d4-dl > :first-child,
-.ui-d4 .d4-dl > [data-d4-part="list-row"],
-.ui-d4 .d4-dl > [data-d4-part="list-row"] > a { grid-template-columns: var(--d4-dl-now, var(--d4-dl-cols)); }
-.ui-d4 .d4-dl > [data-d4-part="list-row"] > a { grid-column: 1 / -1; grid-row: 1; column-gap: 0; }
+.ui-d4 .d4-dl > [data-d4-part="list-row"] { grid-template-columns: var(--d4-dl-now, var(--d4-dl-cols)); }
+/* o link do negócio é a camada de clique da linha; seleção, pílulas e "⋯" ficam por cima dele */
+.ui-d4 .d4-dl-hit { position: absolute; inset: 0; z-index: 0; border-radius: inherit; outline: none; }
+.ui-d4 .d4-dl-hit:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-dl > [data-d4-part="list-row"] > :not(.d4-dl-hit) { position: relative; z-index: 1; min-width: 0; padding: 0 16px; pointer-events: none; }
+.ui-d4 .d4-dl > [data-d4-part="list-row"] > :not(.d4-dl-hit) button,
+.ui-d4 .d4-dl > [data-d4-part="list-row"] > :not(.d4-dl-hit) input,
+.ui-d4 .d4-dl > [data-d4-part="list-row"] > :not(.d4-dl-hit) label { pointer-events: auto; }
+.ui-d4 .d4-dl-check { display: flex; align-items: center; }
+.ui-d4 .d4-dl [data-d4-col="actions"] { display: flex; justify-content: center; }
+/* toque: área de 44 px nas pílulas e no "⋯" (o desenho continua o mesmo; o botão externo é transparente) */
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] [data-d4-col] button { min-height: 44px; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] [data-d4-col="actions"] button { min-width: 44px; }
+}
 /* Valor alinhado à direita (protótipo `td.num`), título incluído */
 @media (min-width: 761px) {
   .ui-d4 .d4-dl [data-d4-col="value"] { text-align: right; }
@@ -1264,9 +1276,6 @@
   .ui-d4 .d4-dl > * { --d4-dl-now: var(--d4-dl-cols-sm); }
   .ui-d4 .d4-dl [data-d4-col="lastInteractionAt"] { display: none; }
 }
-.ui-d4 .d4-dl > [data-d4-part="list-row"] > span { grid-column: 1; grid-row: 1; }
-.ui-d4 .d4-dl > [data-d4-part="list-row"] > a > * { padding: 0 16px; }
-.ui-d4 .d4-dl > [data-d4-part="list-row"] > span { padding-left: 16px; }
 .ui-d4 .d4-lp-foot { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-top: auto; padding: 12px 0 16px; }
 /* fora do celular o rodapé gruda no pé da tela quando a lista é longa (fundo da tela, as linhas passam por baixo) */
 @media (min-width: 761px) {
@@ -1289,16 +1298,15 @@
   .ui-d4 .d4-dl > :first-child { display: flex; gap: 12px; padding: 4px 16px; }
   .ui-d4 .d4-dl > :first-child > * { align-self: center; padding: 0; }
   .ui-d4 .d4-dl > :first-child > :nth-child(n+3) { display: none; }
-  .ui-d4 .d4-dl > [data-d4-part="list-row"] { grid-template-columns: minmax(0, 1fr); padding: 14px 12px 12px 16px; }
-  .ui-d4 .d4-dl > [data-d4-part="list-row"] > a { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px 12px; }
-  .ui-d4 .d4-dl > [data-d4-part="list-row"] > a > * { padding: 0; }
-  .ui-d4 .d4-dl > [data-d4-part="list-row"] > a > span:first-child { grid-row: 1; grid-column: 1; }
-  .ui-d4 .d4-dl > [data-d4-part="list-row"] > span { align-self: start; padding-left: 0; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 10px 12px; padding: 14px 12px 12px 16px; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] > :not(.d4-dl-hit) { padding: 0; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] > .d4-dl-check { grid-row: 1; grid-column: 1; align-self: start; }
   .ui-d4 .d4-dl [data-d4-col] { display: none; }
   .ui-d4 .d4-dl [data-d4-col="dealTitle"] { display: block; grid-row: 1; grid-column: 2 / -1; }
   .ui-d4 .d4-dl [data-d4-col="stageName"] { display: block; grid-row: 2; grid-column: 2; }
   .ui-d4 .d4-dl [data-d4-col="status"] { display: block; grid-row: 2; grid-column: 3; }
   .ui-d4 .d4-dl [data-d4-col="value"] { display: block; grid-row: 3; grid-column: 2; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] > [data-d4-col="actions"] { display: flex; grid-row: 3; grid-column: 3; }
 }
 @media (max-width: 767px) {
   .ui-d4 .d4-lp-foot { flex-direction: column; align-items: stretch; }
