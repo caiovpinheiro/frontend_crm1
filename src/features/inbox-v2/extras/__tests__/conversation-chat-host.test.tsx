@@ -881,3 +881,65 @@ describe("ConversationChatHost — 24h × provider do canal", () => {
     expect(lastComposer().disabled).toBe(true);
   });
 });
+
+// ── Nova interface (D4) — página do negócio ────────────────────────────────
+vi.mock("@/components/auth/require-permission", () => ({
+  RequirePermission: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+vi.mock("../assignee-popover", () => ({
+  AssigneePopover: (props: any) => (
+    <span data-testid="d4-assignee" data-variant={props.variant} data-id={props.currentAssigneeId ?? ""}>
+      {props.currentAssigneeName ?? "Atribuir"}
+    </span>
+  ),
+}));
+vi.mock("../conversation-resolve-button", () => ({
+  ConversationResolveButton: (props: any) => (
+    <span data-testid="d4-resolve" data-variant={props.variant} data-resolved={String(!!props.isResolved)} />
+  ),
+}));
+vi.mock("../composer/signature-menu-row", () => ({
+  SignatureMenuRow: (props: any) => <span data-testid="d4-signature">{props.agentName}</span>,
+}));
+
+describe("ConversationChatHost — nova interface (D4) na página do negócio", () => {
+  afterEach(() => document.documentElement.classList.remove("ui-d4"));
+
+  it("d4 + ui-d4: cabeçalho D4 com canal e Nº; responsável, Encerrar e ⋯ D4 com assinatura; composer D4", () => {
+    document.documentElement.classList.add("ui-d4");
+    renderHost({
+      d4: true,
+      conversation: { ...baseProps.conversation, assignedToName: "Marina" },
+    });
+    const area = lastChatArea();
+    expect(area.d4).toBeTruthy();
+    render(<div data-testid="sub">{area.d4.sub}</div>);
+    expect(screen.getByTestId("sub").textContent).toContain("Nº 42");
+    expect(screen.getByTestId("sub").querySelector(".d4-channel-chip")).toBeTruthy();
+    const assignee = screen.getByTestId("d4-assignee");
+    expect(assignee.dataset.variant).toBe("d4-head");
+    expect(assignee.dataset.id).toBe("user-2");
+    expect(assignee.textContent).toBe("Marina");
+    expect(screen.getByTestId("d4-resolve").dataset.variant).toBe("d4");
+    expect(lastKebab().variant).toBe("d4");
+    expect(lastKebab().d4Footer).toBeTruthy();
+    expect(lastComposer().variant).toBe("d4");
+  });
+
+  it("d4 sem a classe ui-d4 (interface atual): nada muda", () => {
+    renderHost({ d4: true });
+    expect(lastChatArea().d4).toBeNull();
+    expect(lastComposer().variant).toBeUndefined();
+    expect(lastKebab().variant).toBeUndefined();
+    expect(screen.queryByTestId("d4-assignee")).toBeNull();
+    expect(screen.queryByTestId("d4-resolve")).toBeNull();
+  });
+
+  it("ui-d4 sem o opt-in (Sales Hub): continua como está", () => {
+    document.documentElement.classList.add("ui-d4");
+    renderHost();
+    expect(lastChatArea().d4).toBeNull();
+    expect(lastComposer().variant).toBeUndefined();
+    expect(screen.queryByTestId("d4-assignee")).toBeNull();
+  });
+});

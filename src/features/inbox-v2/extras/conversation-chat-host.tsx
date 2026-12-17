@@ -37,6 +37,9 @@ import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 
 import { ChatArea } from "@/components/crm/chat-area";
+import { D4ChannelChip } from "@/components/crm/d4";
+import { RequirePermission } from "@/components/auth/require-permission";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { FavoritesPanel } from "@/components/crm/favorites-panel";
 import type { Message as BubbleMessage } from "@/components/crm/message-bubble";
 import type { ProductSendMark } from "./composer/types";
@@ -83,7 +86,10 @@ import { CallHistoryList } from "@/features/softphone/components/call-history-li
 import { DealCallButton } from "@/features/softphone/components/deal-call-button";
 
 import { isSessionClosedError, SESSION_CLOSED_TOAST } from "./channel-switch-confirm";
+import { AssigneePopover } from "./assignee-popover";
 import { Composer } from "./composer";
+import { SignatureMenuRow } from "./composer/signature-menu-row";
+import { ConversationResolveButton } from "./conversation-resolve-button";
 import { ConversationActionsMenu } from "./conversation-actions-menu";
 import { ConversationTimelineTab } from "./conversation-timeline-tab";
 import { whatsappTemplateToPending, type PendingTemplate } from "./template-compose-panel";
@@ -98,6 +104,8 @@ export interface ConversationChatHostConversation {
   lastInboundAt?: string | null;
   /** Responsável atual — alimenta o kebab e o Composer (tabulação). */
   assignedToId?: string | null;
+  /** Nome do responsável (D4: pílula do responsável no cabeçalho). */
+  assignedToName?: string | null;
 }
 
 export interface ConversationChatHostContact {
@@ -164,6 +172,12 @@ export interface ConversationChatHostProps {
   /** Marca a conversa como lida ao abrir. Default true. */
   markAsRead?: boolean;
   className?: string;
+  /**
+   * Nova interface (D4): cabeçalho da conversa do protótipo (`.ix-head`:
+   * avatar, nome, canal e Nº, busca e ações) e fio/composer D4. Opt-in —
+   * só a página do negócio liga; o Sales Hub continua como está.
+   */
+  d4?: boolean;
 
   // ── Notas internas (overrides; o host já liga os hooks por padrão) ──
   /** Fixar/desafixar nota interna (`null` = desafixar). */
@@ -202,6 +216,7 @@ export function ConversationChatHost({
   realtime = true,
   markAsRead = true,
   className,
+  d4 = false,
   onPinNote,
   onEditNote,
   onDeleteNote,
@@ -635,10 +650,73 @@ export function ConversationChatHost({
     [dealId],
   );
 
+  const d4Ui = useUiD4Active() && d4;
+  // D4: linha abaixo do nome no cabeçalho (protótipo `.ix-head`): canal e Nº.
+  const d4Head = d4Ui
+    ? {
+        sub:
+          contactChannel || conversationNumber != null ? (
+            <>
+              {contactChannel ? <D4ChannelChip channel={contactChannel} /> : null}
+              {conversationNumber != null ? (
+                <span className="d4-ix-num" title={`Conversa Nº ${conversationNumber}`}>
+                  Nº {conversationNumber}
+                </span>
+              ) : null}
+            </>
+          ) : undefined,
+      }
+    : null;
+
+  // D4: o composer não tem a linha de cima (Encerrar, assinatura) — como na
+  // Inbox D4, responsável e Encerrar vão para o cabeçalho e a assinatura para
+  // o rodapé do menu ⋯ (protótipo `.b-dconv-head`: busca, responsável,
+  // Encerrar, Mais ações).
+  const d4HeadActions = d4Ui ? (
+    <>
+      <RequirePermission
+        permission="conversation:reassign_others"
+        fallback={
+          <AssigneePopover
+            variant="d4-head"
+            conversationId={conversationId}
+            currentAssigneeName={conversation?.assignedToName ?? undefined}
+            currentAssigneeId={assignedToId}
+            disabled
+          />
+        }
+      >
+        <AssigneePopover
+          variant="d4-head"
+          conversationId={conversationId}
+          currentAssigneeName={conversation?.assignedToName ?? undefined}
+          currentAssigneeId={assignedToId}
+        />
+      </RequirePermission>
+      {convFeatures.showResolveInFunnel === false ? null : (
+        <ConversationResolveButton
+          variant="d4"
+          conversationId={conversationId}
+          isResolved={isResolved}
+          departmentId={departmentId ?? null}
+          assignedToId={assignedToId}
+          requireTabulationOnClose={requireTabulationOnClose ?? false}
+          onReopenNewConversation={onConversationReopened}
+          onResolved={onResolved}
+          contactId={contactId}
+          contactName={contactName}
+          dealId={dealId ?? null}
+          disabled={sending}
+        />
+      )}
+    </>
+  ) : null;
+
   const headerActions =
-    headerActionsSlot || showActionsMenu ? (
+    headerActionsSlot || showActionsMenu || d4HeadActions ? (
       <>
         {headerActionsSlot}
+        {d4HeadActions}
         {showActionsMenu ? (
           <ConversationActionsMenu
             conversationId={conversationId}
@@ -648,6 +726,16 @@ export function ConversationChatHost({
             dealId={dealId ?? null}
             onSearchInConversation={openSearch}
             onOpenFavorites={openFavorites}
+            variant={d4Ui ? "d4" : undefined}
+            d4Footer={
+              d4Ui ? (
+                <SignatureMenuRow
+                  agentName={(session?.user?.name ?? "").trim()}
+                  signatureAllowed={convFeatures.agentSignatureEnabled}
+                  signatureEditable={convFeatures.agentSignatureEditable}
+                />
+              ) : undefined
+            }
           />
         ) : null}
       </>
@@ -692,6 +780,7 @@ export function ConversationChatHost({
         onAddToLog={onAddToLog ?? (dealId ? handleAddToLog : undefined)}
         pinnedNote={effectivePinnedNote}
         headerActionsSlot={headerActions}
+        d4={d4Head}
         typingHint={typingHint}
         searchControlRef={searchRef}
         className={className ?? CHAT_AREA_CLASS}
@@ -773,6 +862,7 @@ export function ConversationChatHost({
             enableCallPermission={enableCallPermission}
             viewersSlot={viewersSlot}
             transferSlot={transferSlot}
+            variant={d4Ui ? "d4" : undefined}
           />
         }
         floatingCallSlot={callFab}

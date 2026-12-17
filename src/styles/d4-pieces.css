@@ -1186,3 +1186,18 @@
   .ui-d4 .d4-dws-mseg > .d4-seg-item { width: auto; padding: 0 14px; }
   .ui-d4 .d4-dws-mseg > .d4-seg-item > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }
+
+/* ── Negócio — conversa dentro do cartão (protótipo `.b-dconv`) ────────────
+   Painel da aba com padding 12/6/6 e 12 px entre as partes; cabeçalho plano
+   de 44 px (avatar 44, nome 600 15/22 com o canal na mesma linha, ações à
+   direita); fio com o fundo de trabalho, raio 16, padding 10/8. */
+.ui-d4 .d4-dws-c .d4-ix-conv { margin: 0 -6px; padding: 12px 6px 6px; }
+.ui-d4 .d4-dws-c .d4-ix-head { min-height: 44px; padding: 0; gap: 10px; border-radius: 0; background: transparent; box-shadow: none; }
+.ui-d4 .d4-dws-c .d4-ix-head > .d4-avatar { width: 44px; height: 44px; }
+.ui-d4 .d4-dws-c .d4-ix-who { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.ui-d4 .d4-dws-c .d4-ix-who > h2 { font: 600 0.9375rem/1.375rem var(--font-sans); }
+.ui-d4 .d4-dws-c .d4-ix-thread { padding: 10px 8px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-dws-c .d4-ix-thread > [data-sticky-day-bar] > div::before { inset: -10px -8px 0; background: linear-gradient(to bottom, var(--d-work) 72%, transparent); }
+@media (max-width: 767px) {
+  .ui-d4 .d4-dws-c .d4-ix-conv { margin: 0; padding: 8px 0 0; }
+}
