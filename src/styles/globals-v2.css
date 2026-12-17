@@ -1441,6 +1441,9 @@ html.ui-d4 .v2-root {
 html.ui-d4.v2-dark .d4-ix-qpop {
   color-scheme: dark;
 }
+/* Responsável no cabeçalho escuro do negócio (Inbox e painel do negócio):
+   a pílula clara não herda o `bg-white` escurecido das telas legadas. */
+html.ui-d4.v2-dark .v2-root .v2-screen .d4-hero-own .bg-white { background-color: var(--d4-hero-fg); }
 /* bolha de campanha no escuro (protótipo d4-dl.css .dark) */
 html.ui-d4.v2-dark .d4-bub[data-src="camp"] { --d4-camp-bg: oklch(0.386 0.063 188.416); --d4-camp-fg: oklch(0.979 0.021 166.113); --d4-camp-border: oklch(0.777 0.152 181.912 / 35%); --d4-camp-badge-bg: oklch(0.979 0.021 166.113 / 14%); --d4-camp-badge-fg: oklch(0.91 0.093 180.426); }
 /* Popover de filas da Inbox D4 (protótipo d4-pop). */

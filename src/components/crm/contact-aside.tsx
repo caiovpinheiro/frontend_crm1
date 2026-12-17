@@ -8,6 +8,8 @@ import {
   type DropResult,
 } from "@hello-pangea/dnd"
 import { cn } from "@/lib/utils"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
+import { D4DealBadges, formatBrlD4, formatDealHeaderCaptionD4 } from "@/components/crm/d4"
 import { Row } from "@/components/crm/aside-row"
 import { CopyValueButton } from "@/components/crm/copy-value-button"
 import { TooltipGlass } from "@/components/crm/tooltip-glass"
@@ -21,6 +23,7 @@ import {
   IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
+  IconCircleX,
   IconGripVertical,
   IconId,
   IconLayoutList,
@@ -280,6 +283,7 @@ function SectionHeader({
         type="button"
         onClick={onToggle}
         disabled={!onToggle}
+        data-d4-part="blk-title"
         className={cn(
           // Header padronizado (ref. Stitch): ícone 16px + título bold 14px
           // + #meta opacity-60 + chevron. Sem caixa alta, sem tracking largo.
@@ -683,6 +687,197 @@ function DealInline({
   )
 }
 
+/**
+ * Nova interface (D4): o negócio da conversa no cabeçalho escuro do protótipo
+ * (`.b-dhero` da Inbox) — título, "#N · Funil · Etapa x de y", etapa com o
+ * menu de mover, responsável em pílula clara, valor, progresso e
+ * Origem/Canal/Tags. Mesmos slots e dados do `DealInline`.
+ */
+function DealHeroAsideD4({
+  deal,
+  contact,
+  collapsed = false,
+  onToggle,
+  onClose,
+}: {
+  deal: NonNullable<ContactDetails["deals"]>[number]
+  contact: ContactDetails
+  collapsed?: boolean
+  onToggle?: () => void
+  onClose?: () => void
+}) {
+  const sorted = deal.funnelSegments
+    ? [...deal.funnelSegments].sort((a, b) => a.position - b.position)
+    : []
+  const idx = sorted.findIndex((s) => s.id === deal.stageId)
+  const status = (deal.status ?? "OPEN").toUpperCase()
+  const tone =
+    status === "WON" ? "won" : status === "LOST" ? "lost" : String((Math.max(0, idx) % 4) + 1)
+  const stageLabel = deal.stageName ?? sorted[idx]?.name ?? "Sem etapa"
+  const number = deal.number ?? null
+  const pipeline = deal.pipelineName ?? "Funil de vendas"
+  const caption =
+    sorted.length > 0 && idx >= 0
+      ? formatDealHeaderCaptionD4(number ?? "—", pipeline, idx + 1, sorted.length)
+      : `${number != null ? `#${number} · ` : ""}${pipeline}`
+  const lostReason = status === "LOST" ? (deal.lostReason ?? "").trim() : ""
+  const fields = deal.customFields ?? []
+
+  if (collapsed) {
+    return (
+      <button type="button" className="d4-cas-deal" data-si={tone} onClick={onToggle} aria-expanded={false}>
+        <span className="d4-sdot" aria-hidden="true" />
+        <span className="d4-cas-deal-t">
+          {number != null ? <span>#{number}</span> : null}
+          {stageLabel}
+          <span> · {pipeline}</span>
+        </span>
+        <IconChevronDown aria-hidden />
+      </button>
+    )
+  }
+
+  return (
+    <>
+      <header className="d4-hero d4-cas-hero" data-si={tone}>
+        <div className="d4-hero-bar">
+          <span className="d4-pipe-spacer" />
+          <div className="d4-hero-acts">
+            {onToggle ? (
+              <button
+                type="button"
+                className="d4-btn"
+                data-variant="icon"
+                onClick={onToggle}
+                aria-expanded
+                aria-label="Recolher negócio"
+                title="Recolher"
+              >
+                <IconChevronDown aria-hidden className="rotate-180" />
+              </button>
+            ) : null}
+            {onClose ? (
+              <button
+                type="button"
+                className="d4-btn"
+                data-variant="icon"
+                onClick={onClose}
+                aria-label="Fechar painel do negócio"
+                title="Fechar"
+              >
+                <IconX aria-hidden />
+              </button>
+            ) : null}
+          </div>
+        </div>
+        <div className="d4-hero-id">
+          <h2 className="d4-hero-title">{deal.title}</h2>
+          <p className="d4-hero-cap">{caption}</p>
+        </div>
+        <D4DealBadges
+          status={{
+            won: status === "WON",
+            lostReason: status === "LOST" ? (deal.lostReason ?? null) : undefined,
+          }}
+        />
+        <div className="d4-hero-line">
+          <div className="d4-hero-stage">
+            {deal.stageDropdownSlot ?? (
+              <span className="d4-hero-stage-static">
+                <span className="d4-sdot" aria-hidden="true" />
+                <span>{stageLabel}</span>
+              </span>
+            )}
+          </div>
+          {deal.assigneeSlot ? <div className="d4-hero-own">{deal.assigneeSlot}</div> : null}
+        </div>
+        <p className="d4-hero-val">
+          <strong>{deal.value && deal.value > 0 ? formatBrlD4(deal.value) : "Sem valor definido"}</strong>
+        </p>
+        {sorted.length > 0 ? (
+          <ol className="d4-hero-progress" aria-label={`Progresso no funil ${pipeline}`}>
+            {sorted.map((seg, i) => {
+              const state =
+                status === "LOST"
+                  ? i === idx ? "current" : "todo"
+                  : i < idx ? "done" : i === idx ? "current" : "todo"
+              return (
+                <li key={seg.id} data-state={state} aria-current={state === "current" ? "step" : undefined} title={seg.name}>
+                  <span className="d4-sr">
+                    {seg.name}
+                    {state === "done" ? " (concluída)" : ""}
+                  </span>
+                </li>
+              )
+            })}
+          </ol>
+        ) : null}
+        {deal.origin || contact.connection || deal.dealTagsNode !== undefined || deal.departmentName ? (
+          <dl className="d4-hero-kv">
+            {deal.origin ? (
+              <div>
+                <dt>Origem</dt>
+                <dd>{deal.origin}</dd>
+              </div>
+            ) : null}
+            {contact.connection ? (
+              <div>
+                <dt>Canal</dt>
+                <dd>
+                  <IconAffiliate aria-hidden size={12} /> {formatConnectionShort(contact.connection)}
+                </dd>
+              </div>
+            ) : null}
+            {deal.departmentName ? (
+              <div>
+                <dt>Departamento</dt>
+                <dd>{deal.departmentName}</dd>
+              </div>
+            ) : null}
+            {deal.dealTagsNode !== undefined ? (
+              <div data-wide="">
+                <dt>Tags</dt>
+                <dd className="d4-hero-tags">{deal.dealTagsNode}</dd>
+              </div>
+            ) : null}
+          </dl>
+        ) : null}
+      </header>
+
+      {lostReason ? (
+        <div className="d4-callout" data-d4-tone="danger" role="note">
+          <IconCircleX aria-hidden />
+          <div>
+            <p className="d4-callout-title">Motivo da perda</p>
+            <p className="d4-callout-text">{lostReason}</p>
+          </div>
+        </div>
+      ) : null}
+
+      {fields.length > 0 ? (
+        <section className="d4-cas-fields" aria-label={`Campos do negócio${number != null ? ` #${number}` : ""}`}>
+          <h3>
+            <IconBriefcase aria-hidden />
+            <span>Negócio</span>
+          </h3>
+          <dl>
+            {fields.map((f) => {
+              const empty = !f.value || f.value === PLACEHOLDER
+              const wide = !empty && (f.value!.length > 18 || f.value!.includes("@"))
+              return (
+                <div key={f.fieldId} data-wide={wide ? "" : undefined}>
+                  <dt>{f.label}</dt>
+                  <dd data-empty={empty ? "" : undefined}>{empty ? "Não informado" : f.value}</dd>
+                </div>
+              )
+            })}
+          </dl>
+        </section>
+      ) : null}
+    </>
+  )
+}
+
 // ─────────────────────────────────────────────────────────────────
 // ContactAside — componente principal
 // ─────────────────────────────────────────────────────────────────
@@ -701,6 +896,7 @@ export function ContactAside({
   contactTagsNode,
   siteContextNode,
 }: ContactAsideProps) {
+  const d4 = useUiD4Active()
   const course = contact.course ?? contact.product
   const deals = contact.deals ?? []
 
@@ -902,6 +1098,8 @@ export function ContactAside({
      Kommo-style: o painel some por completo (a coluna vira 0px no grid do
      inbox) e deixamos só uma abinha flutuante grudada na borda direita para
      reabrir. Sem card, sem avatar, sem largura própria. */
+  // D4: recolhido some por completo; reabre pelo botão "Negócio" do cabeçalho.
+  if (collapsed && d4) return null
   if (collapsed) {
     return (
       <TooltipGlass label={`Abrir painel · ${contact.name}`} side="left">
@@ -920,12 +1118,13 @@ export function ContactAside({
   return (
     <aside
       aria-label="Detalhes do contato"
+      data-d4-part="cas"
       className={cn("relative flex h-full min-h-0 flex-col overflow-hidden", className)}
     >
       {/* Botao recolher — MESMA abinha do botao de abrir (estado recolhido),
           apenas espelhada: colada na borda esquerda do painel (border-l-0),
           chevron apontando para a direita (fecha empurrando pro lado). */}
-      {onToggleCollapse && (
+      {onToggleCollapse && !d4 && (
         <TooltipGlass label="Recolher painel de contato" side="left">
           <button
             type="button"
@@ -937,7 +1136,10 @@ export function ContactAside({
           </button>
         </TooltipGlass>
       )}
-      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] backdrop-blur-md shadow-[var(--glass-shadow)]">
+      <div
+        data-d4-part="cas-in"
+        className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] backdrop-blur-md shadow-[var(--glass-shadow)]"
+      >
 
         {/* Header de acoes do contato (IB4 do questionario):
             DealCallButton entra aqui via `headerActionsNode`. Antes ficava
@@ -954,7 +1156,44 @@ export function ContactAside({
         {/* ── Hero do negócio (FIXO no topo, fora das abas) ──
             Com 2+ negócios: lista retraída (# + etapa); atendente expande
             só o que for atender. Com 1 negócio: sempre expandido. */}
-        {deals.length > 0 && !sectionHiddenMap["negocios"] && (
+        {d4 && (deals.length === 0 || sectionHiddenMap["negocios"]) && onToggleCollapse ? (
+          <div className="d4-cas-bar">
+            <h2>Contato</h2>
+            <button
+              type="button"
+              className="d4-btn"
+              data-variant="icon"
+              onClick={onToggleCollapse}
+              aria-label="Fechar painel do contato"
+              title="Fechar"
+            >
+              <IconX aria-hidden />
+            </button>
+          </div>
+        ) : null}
+        {d4 && deals.length > 0 && !sectionHiddenMap["negocios"] ? (
+          <div className="d4-cas-top">
+            {multiDeal ? <p className="d4-cas-multi">{deals.length} negócios — toque para expandir</p> : null}
+            {deals.map((deal, i) => {
+              const isExpanded = !multiDeal || expandedDealId === deal.id
+              return (
+                <DealHeroAsideD4
+                  key={deal.id}
+                  deal={deal}
+                  contact={contact}
+                  collapsed={multiDeal && !isExpanded}
+                  onToggle={
+                    multiDeal
+                      ? () => setExpandedDealId((cur) => (cur === deal.id ? null : deal.id))
+                      : undefined
+                  }
+                  onClose={i === 0 ? onToggleCollapse : undefined}
+                />
+              )
+            })}
+          </div>
+        ) : null}
+        {!d4 && deals.length > 0 && !sectionHiddenMap["negocios"] && (
           <div className="shrink-0 space-y-0.5 border-b border-[var(--glass-border-subtle)] pb-2">
             {multiDeal && (
               <p className="px-2 pt-2 font-display text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--text-muted)]">
@@ -985,7 +1224,7 @@ export function ContactAside({
         {siteContextNode}
 
         {/* ── Abas: Perfil / Produto + toggle de visão (ref. Stitch) ── */}
-        <nav className="flex shrink-0 items-center gap-1.5 px-2.5 py-2" aria-label="Alternar entre Perfil e Produto">
+        <nav data-d4-part="cas-tabs" className="flex shrink-0 items-center gap-1.5 px-2.5 py-2" aria-label="Alternar entre Perfil e Produto">
           {ASIDE_TAB_ITEMS.map((item) => {
             const active = activeTab === item.value
             return (
@@ -994,7 +1233,8 @@ export function ContactAside({
                 type="button"
                 onClick={() => setActiveTab(item.value as AsideTab)}
                 aria-pressed={active}
-                className={cn(
+                data-d4-part="side-tab"
+                className={d4 ? "flex flex-1 items-center justify-center gap-2" : cn(
                   "flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition-colors",
                   active
                     ? "border border-slate-200 bg-white text-indigo-600 shadow-sm"
@@ -1011,7 +1251,7 @@ export function ContactAside({
         </nav>
 
         {/* Scroll só no conteúdo das abas — hero + nav ficam fixos acima. */}
-        <div className="aside-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-8">
+        <div data-d4-part="aside" className="aside-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-8">
         <DragDropContext onDragEnd={handleDragEnd}>
           <Droppable droppableId="aside-sections">
             {(droppableProvided) => (
@@ -1035,7 +1275,7 @@ export function ContactAside({
                         >
                           {/* ── Detalhes de Contato (campos nativos + personalizados) ── */}
                           {sectionId === "contato" && (
-                            <div className={SECTION_CARD_CLASS}>
+                            <div data-d4-part="blk" className={SECTION_CARD_CLASS}>
                               <SectionHeader
                                 dragHandleProps={provided.dragHandleProps ?? undefined}
                                 icon={<IconUser size={16} className="text-orange-500" />}
@@ -1267,7 +1507,7 @@ export function ContactAside({
                               como target — cenario dominante no inbox e um
                               contato com um deal ativo por vez. */}
                           {sectionId === "produtos" && activeDeal && (
-                            <div className={SECTION_CARD_CLASS}>
+                            <div data-d4-part="blk" className={SECTION_CARD_CLASS}>
                               <SectionHeader
                                 dragHandleProps={provided.dragHandleProps ?? undefined}
                                 icon={<IconPackage size={16} />}
@@ -1301,7 +1541,7 @@ export function ContactAside({
                           {/* ── Campos de Negócio (personalizados) ── */}
                           {sectionId === "campos-negocio" &&
                             (resolvedDealPanelFields.length > 0 || resolvedDealConfig) && (
-                              <div className={SECTION_CARD_CLASS}>
+                              <div data-d4-part="blk" className={SECTION_CARD_CLASS}>
                                 <SectionHeader
                                   dragHandleProps={provided.dragHandleProps ?? undefined}
                                   icon={<IconBriefcase size={16} className="text-[var(--brand-primary)]" />}

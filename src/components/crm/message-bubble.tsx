@@ -230,6 +230,13 @@ export const MessageBubble = memo(function MessageBubble({
           data-dir={d4 ? (isOutgoing ? "out" : "in") : undefined}
           data-src={d4 ? d4Src : undefined}
           data-failed={d4 && isOutgoing && message.status === "failed" ? "" : undefined}
+          data-media={
+            d4 && mediaKind
+              ? String(message.messageType ?? "").toLowerCase() === "sticker"
+                ? "sticker"
+                : mediaKind
+              : undefined
+          }
           className={d4 ? "d4-bub" : cn(
             "relative min-w-0 overflow-visible rounded-[var(--radius-lg)] px-3 py-2 text-sm leading-[1.45]",
             hasReactions && "z-[2]",
@@ -344,6 +351,7 @@ export const MessageBubble = memo(function MessageBubble({
               overflow visible + margem pra não clipar. */}
           {message.reactions && message.reactions.length > 0 && (
             <ReactionBadge
+              d4={d4}
               reactions={message.reactions}
               anchor={isOutgoing ? "left" : "right"}
               onClick={

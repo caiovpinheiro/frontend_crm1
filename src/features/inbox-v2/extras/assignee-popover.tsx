@@ -11,6 +11,7 @@ import { createPortal } from "react-dom";
 import {
   IconCheck,
   IconChevronDown,
+  IconSearch,
   IconSparkles,
   IconUserMinus,
   IconUserPlus,
@@ -121,7 +122,7 @@ export function AssigneePopover({
           }}
           onMouseDown={(e) => e.stopPropagation()}
           className={head ? "d4-btn d4-ix-own" : "d4-cvi-who"}
-          aria-haspopup="menu"
+          aria-haspopup="dialog"
           aria-expanded={open}
           aria-label={head ? `Responsável: ${cleanName || "ninguém"}` : undefined}
           title={
@@ -182,7 +183,7 @@ export function AssigneePopover({
           ? createPortal(
               <div
                 ref={popoverRef}
-                role="menu"
+                role="dialog"
                 aria-label="Responsável"
                 data-assignee-popover=""
                 className="d4-menu d4-own"
@@ -195,25 +196,33 @@ export function AssigneePopover({
                 }}
                 onMouseDown={(e) => e.stopPropagation()}
                 onClick={(e) => e.stopPropagation()}
+                onKeyDown={(e) => {
+                  // Esc fecha de qualquer ponto do diálogo e devolve o foco ao gatilho.
+                  if (e.key !== "Escape") return;
+                  e.stopPropagation();
+                  close();
+                  triggerRef.current?.focus();
+                }}
               >
                 <p className="d4-pop-h">Responsável</p>
-                <input
-                  autoFocus
-                  type="search"
-                  value={filter}
-                  onChange={(e) => setFilter(e.target.value)}
-                  placeholder="Buscar pessoa…"
-                  aria-label="Buscar pessoa"
-                  className="d4-own-q"
-                  onKeyDown={(e) => {
-                    if (e.key === "Escape") close();
-                  }}
-                />
+                <label className="d4-search d4-own-q">
+                  <IconSearch aria-hidden />
+                  <input
+                    autoFocus
+                    type="search"
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
+                    placeholder="Buscar pessoa…"
+                    aria-label="Buscar pessoa"
+                  />
+                </label>
                 <DealOwnerScopeChoice
                   keepDealOwner={keepDealOwner}
                   onChange={setKeepOwner}
-                  className="mb-1.5"
                 />
+                {/* Busca e escopo ficam no diálogo; o menu é só a lista de pessoas
+                    (filhos válidos de `role="menu"`). */}
+                <div role="menu" aria-label="Pessoas" className="d4-own-menu">
                 <div className="d4-own-list">
                   {isLoading ? <p className="d4-own-empty">Carregando…</p> : null}
                   {!isLoading && filtered.length === 0 ? (
@@ -274,6 +283,7 @@ export function AssigneePopover({
                     </button>
                   </>
                 ) : null}
+                </div>
               </div>,
               document.body,
             )

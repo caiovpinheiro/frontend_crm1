@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 import { apiUrl } from "@/lib/api"
 import { isImmediateMediaSrc } from "@/components/crm/lazy-chat-media"
 import { AudioWaveform } from "@/components/inbox/audio-waveform"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 
 /**
  * MP3 convertido pelo backend (`GET /api/media/audio-mp3?url=&name=`) —
@@ -69,6 +70,7 @@ export function AudioPlayer({
   isOutgoing: boolean
   variant?: "voice" | "call"
 }) {
+  const d4 = useUiD4Active()
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const [playing, setPlaying] = useState(false)
   const [current, setCurrent] = useState(0)
@@ -272,6 +274,116 @@ export function AudioPlayer({
       setDownloading(false)
     }
   }, [url, downloading, isCall])
+
+  if (d4) {
+    // Nova interface (D4): `.bub-audio` do protótipo — play redondo de 40 px
+    // na cor primária, onda de barras de 3 px e tempo; velocidade, baixar e
+    // "Transcrever" (recursos do CRM) seguem no mesmo padrão visual.
+    const seek = (nextTime: number) => {
+      const el = audioRef.current
+      if (!el) return
+      el.currentTime = nextTime
+      setCurrent(nextTime)
+    }
+    return (
+      <div className="d4-aud" data-dir={isOutgoing ? "out" : "in"} data-call={isCall ? "" : undefined}>
+        {isCall ? (
+          <p className="d4-aud-call">
+            <IconPhone aria-hidden />
+            Ligação WhatsApp
+          </p>
+        ) : null}
+        <audio
+          ref={audioRef}
+          src={armed && src ? src : undefined}
+          preload="none"
+          aria-hidden="true"
+          onError={handleAudioError}
+        />
+        <div className="d4-aud-row">
+          <button
+            type="button"
+            onClick={toggle}
+            disabled={!url}
+            className="d4-aud-play"
+            aria-label={
+              playing
+                ? "Pausar áudio"
+                : duration > 0
+                  ? `Reproduzir áudio de ${fmtTime(duration)}`
+                  : "Reproduzir áudio"
+            }
+          >
+            {playing ? <IconPlayerPause aria-hidden fill="currentColor" /> : <IconPlayerPlay aria-hidden fill="currentColor" />}
+          </button>
+          <AudioWaveform
+            className="d4-aud-wave"
+            currentTime={current}
+            duration={duration}
+            outgoing={isOutgoing}
+            disabled={!url || duration <= 0}
+            onSeek={seek}
+          />
+          <span className="d4-aud-t">
+            {playing || current > 0 ? fmtTime(current) : duration > 0 ? fmtTime(duration) : "--:--"}
+          </span>
+          <button
+            type="button"
+            onClick={cycleSpeed}
+            disabled={!url}
+            className="d4-aud-rate"
+            aria-label={`Velocidade de reprodução: ${rate}x`}
+          >
+            {rate}x
+          </button>
+          {url ? (
+            <button
+              type="button"
+              onClick={downloadAudio}
+              disabled={downloading}
+              className="d4-aud-dl"
+              aria-label="Baixar áudio"
+              title="Baixar áudio"
+            >
+              {downloading ? <IconLoader2 aria-hidden className="animate-spin" /> : <IconDownload aria-hidden />}
+            </button>
+          ) : null}
+        </div>
+        {url && !isCall && transcript.status !== "done" ? (
+          <button
+            type="button"
+            className="d4-aud-tr"
+            disabled={transcript.status === "loading"}
+            onClick={handleTranscribe}
+          >
+            {transcript.status === "loading" ? <IconLoader2 aria-hidden className="animate-spin" /> : <IconTextCaption aria-hidden />}
+            {transcript.status === "loading" ? "Transcrevendo…" : "Transcrever"}
+          </button>
+        ) : null}
+        {transcript.status === "done" && transcript.text ? (
+          <div className="d4-aud-txt">
+            <p data-clamp={transcriptExpanded ? undefined : ""}>{transcript.text}</p>
+            {transcript.text.length > 80 ? (
+              <button
+                type="button"
+                className="d4-aud-tr"
+                aria-expanded={transcriptExpanded}
+                onClick={() => setTranscriptExpanded((v) => !v)}
+              >
+                {transcriptExpanded ? "Ver menos" : "Ver mais"}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+        {transcript.status === "done" && !transcript.text ? (
+          <p className="d4-aud-note">Áudio sem fala detectada.</p>
+        ) : null}
+        {transcript.status === "error" ? (
+          <p className="d4-aud-err" role="alert">{transcript.message}</p>
+        ) : null}
+      </div>
+    )
+  }
 
   return (
     <div

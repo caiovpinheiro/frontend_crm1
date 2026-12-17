@@ -54,7 +54,7 @@ import {
   resolveInboxD4TabletListWidth,
   resolveInboxTabletListWidth,
 } from "@/features/inbox-v2/inbox-panel-widths";
-import { useViewportLayout } from "@/hooks/use-media-query";
+import { useMediaQuery, useViewportLayout } from "@/hooks/use-media-query";
 import { useNavRailWidth, useViewportWidth } from "@/hooks/use-viewport-width";
 import { useStableCallback } from "@/hooks/use-stable-callback";
 import { useViewerScopeSync } from "@/hooks/use-viewer-scope-sync";
@@ -175,7 +175,13 @@ export default function InboxV2ClientPage({
   const canFetchInbox = sessionStatus !== "unauthenticated";
   // Faixas: celular (< 768) painel único; tablet (768–1023) lista + conversa
   // com o contato em gaveta; desktop (>= 1024) três colunas.
-  const layout = useViewportLayout();
+  const viewportLayout = useViewportLayout();
+  // Nova interface (D4): o protótipo esconde o painel do negócio abaixo de
+  // 1280 px e o abre por cima da conversa — aqui, a mesma gaveta do tablet.
+  const d4Ui = useUiD4Active();
+  const d4Below1280 = useMediaQuery("(max-width: 1279px)");
+  const layout =
+    d4Ui && viewportLayout === "desktop" && d4Below1280 ? "tablet" : viewportLayout;
   const isDesktop = layout === "desktop";
   const isTablet = layout === "tablet";
   const { data: myPermissions } = useMyPermissions();
@@ -234,8 +240,8 @@ export default function InboxV2ClientPage({
 
   // ── Seleção múltipla + ações em massa (encerrar/reabrir) ────────
   const { confirm: confirmDialog, dialog: confirmDialogNode } = useConfirm();
-  // Nova interface (D4): lista, cabeçalho e painéis do protótipo (`vInbox`).
-  const d4Ui = useUiD4Active();
+  // Nova interface (D4): lista, cabeçalho e painéis do protótipo (`vInbox`) —
+  // `d4Ui` vem do topo (também decide a gaveta abaixo de 1280 px).
   const [d4PeriodRequest, setD4PeriodRequest] = useState(0);
   const d4ListMoreRef = useRef<HTMLButtonElement | null>(null);
   // Os dois `useCan` precisam ser chamados sempre: com `||` o segundo era

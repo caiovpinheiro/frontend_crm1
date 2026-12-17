@@ -11,7 +11,9 @@
  * qualquer jeito (regra do backend).
  */
 
+import { useId } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import { useDepartments } from "@/features/conversations-settings/hooks/use-departments";
 import { findCachedConversationRow } from "@/features/inbox-v2/hooks/apply-outbound-inbox-card";
@@ -52,6 +54,37 @@ export function DealOwnerScopeChoice({
   disabled,
   className,
 }: DealOwnerScopeChoiceProps) {
+  const d4 = useUiD4Active();
+  const labelId = useId();
+  if (d4) {
+    // Nova interface (D4): o mesmo par de rádios no segmentado `.seg` do kit.
+    const item = (value: boolean, label: string) => (
+      <button
+        type="button"
+        role="radio"
+        aria-checked={keepDealOwner === value}
+        disabled={disabled}
+        className="d4-seg-item"
+        onClick={(e) => {
+          e.stopPropagation();
+          onChange(value);
+        }}
+      >
+        {label}
+      </button>
+    );
+    return (
+      <div className={className ? `d4-scope ${className}` : "d4-scope"}>
+        <p className="d4-scope-l" id={labelId}>
+          Transferir também o dono do negócio?
+        </p>
+        <div role="radiogroup" aria-labelledby={labelId} className="d4-seg d4-scope-seg">
+          {item(false, "Conversa e negócio")}
+          {item(true, "Só a conversa")}
+        </div>
+      </div>
+    );
+  }
   const option = (value: boolean, label: string) => {
     const active = keepDealOwner === value;
     return (
