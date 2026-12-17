@@ -3,7 +3,7 @@
  * Página do negócio na nova interface (protótipo `dealPage`, `.b-dws*`):
  * cabeçalho de página com Voltar, título, legenda K05 e Mais ações; o cartão
  * escuro da lateral deixa de repetir Voltar/título; abas com os rótulos da
- * D4; largura padrão de 360 px; no celular, barra Voltar | Chat · Negócio.
+ * D4; lateral fluida do protótipo (360 px no jsdom); no celular, barra Voltar | Chat · Negócio.
  */
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -122,7 +122,7 @@ describe("DealDetailPanel (D4) — página do negócio", () => {
   it("lateral de 360 px por padrão; o tamanho salvo pelo operador continua valendo", () => {
     renderPanel();
     const grid = document.querySelector<HTMLElement>(".d4-dws-grid")!;
-    expect(grid.style.gridTemplateColumns).toBe("360px 8px minmax(0, 1fr)");
+    expect(grid.style.gridTemplateColumns).toBe("var(--d4-dws-side-w, 360px) 8px minmax(0, 1fr)");
     expect(screen.getByRole("separator").getAttribute("aria-valuenow")).toBe("360");
     cleanup();
     window.localStorage.setItem("crm:deal-detail.sidebarWidth", "420");
@@ -137,6 +137,30 @@ describe("DealDetailPanel (D4) — página do negócio", () => {
     fireEvent.keyDown(screen.getByRole("separator"), { key: "ArrowRight" });
     expect(screen.getByRole("separator").getAttribute("aria-valuenow")).toBe("376");
     expect(window.localStorage.getItem("crm:deal-detail.sidebarWidth")).toBe("376");
+  });
+
+  it("largura segue a tela como no protótipo (1740 → 440; 800 → 340); duplo-clique volta ao fluido", () => {
+    const original = window.innerWidth;
+    try {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: 1740 });
+      renderPanel();
+      expect(screen.getByRole("separator").getAttribute("aria-valuenow")).toBe("440");
+      cleanup();
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: 800 });
+      renderPanel();
+      const sep = screen.getByRole("separator");
+      expect(sep.getAttribute("aria-valuenow")).toBe("340");
+      fireEvent.keyDown(sep, { key: "ArrowLeft" });
+      expect(sep.getAttribute("aria-valuenow")).toBe("324");
+      fireEvent.doubleClick(sep);
+      expect(sep.getAttribute("aria-valuenow")).toBe("340");
+      expect(window.localStorage.getItem("crm:deal-detail.sidebarWidth")).toBeNull();
+      expect(document.querySelector<HTMLElement>(".d4-dws-grid")!.style.gridTemplateColumns).toBe(
+        "var(--d4-dws-side-w, 360px) 8px minmax(0, 1fr)",
+      );
+    } finally {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: original });
+    }
   });
 
   it("celular: barra Voltar | Chat · Negócio; cartão escuro mantém título e Mais ações, sem Voltar", () => {

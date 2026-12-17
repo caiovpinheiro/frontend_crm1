@@ -1173,6 +1173,8 @@
 .ui-d4 .d4-dws-side [data-d4-part="side-tab"][aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
 /* Rótulos das linhas (Nome, Telefone…) no tom do protótipo (`dt`): o slate-500 dava 4,1:1 sobre o fundo do bloco. */
 .ui-d4 .d4-dws-side [data-d4-part="row-label"] { color: var(--muted-foreground); }
+/* Sem divisórias entre as linhas, como o `.kv` do protótipo (no escuro o slate-50 virava traço claro). */
+.ui-d4 .d4-dws-side div:has(> [data-d4-part="row-label"]) { border-top-color: transparent; }
 /* Blocos do Perfil/Produto (protótipo `.blk`): 14 px por dentro, título 600 13/18
    e 10 px até o conteúdo, 14 px entre os blocos. */
 .ui-d4 .d4-dws-side [data-d4-part="blk-stack"] { gap: 14px; }
@@ -1181,6 +1183,12 @@
 .ui-d4 .d4-dws-side [data-d4-part="blk"] > :not(:first-child) { padding-inline: 0; }
 .ui-d4 .d4-dws-side [data-d4-part="blk-title"] > span { font: inherit; }
 .ui-d4 .d4-dws-c { padding: 8px 20px 16px; border: 0; border-radius: 20px; background: var(--card); box-shadow: var(--d-card-shadow); backdrop-filter: none; }
+/* Largura da lateral (protótipo `.b-dws-grid`): fluida até o operador arrastar. */
+.ui-d4 .d4-dws-grid { --d4-dws-side-w: clamp(360px, 26vw, 440px); }
+@media (max-width: 1023px) {
+  .ui-d4 .d4-dws-grid { --d4-dws-side-w: 340px; }
+  .ui-d4 .d4-dws-c { padding: 4px 14px 14px; }
+}
 .ui-d4 .d4-dws-c > [data-d4-part="tabs"] > header { padding: 0; }
 .ui-d4 .d4-dws-mbar { display: flex; flex: none; align-items: center; gap: 8px; min-width: 0; height: 44px; }
 .ui-d4 .d4-dws-mback { height: 36px; padding: 0 12px; font: 500 0.8125rem/1.125rem var(--font-sans); color: var(--foreground); }
@@ -1208,5 +1216,8 @@
 .ui-d4 .d4-dws-c .d4-ix-thread { padding: 10px 8px; border-radius: 16px; background: var(--d-work); }
 .ui-d4 .d4-dws-c .d4-ix-thread > [data-sticky-day-bar] > div::before { inset: -10px -8px 0; background: linear-gradient(to bottom, var(--d-work) 72%, transparent); }
 @media (max-width: 767px) {
-  .ui-d4 .d4-dws-c .d4-ix-conv { margin: 0; padding: 8px 0 0; }
+  .ui-d4 .d4-dws-c .d4-ix-conv { margin: 0; padding: 12px 0 0; }
+  /* alvo de toque de 44 px sem mudar o desenho (Voltar e Chat | Negócio têm 36 px visíveis) */
+  .ui-d4 .d4-dws-mbar .d4-dws-mback, .ui-d4 .d4-dws-mseg .d4-seg-item { position: relative; }
+  .ui-d4 .d4-dws-mbar .d4-dws-mback::after, .ui-d4 .d4-dws-mseg .d4-seg-item::after { content: ""; position: absolute; inset: -4px 0; }
 }

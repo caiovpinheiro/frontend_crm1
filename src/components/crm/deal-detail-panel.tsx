@@ -513,8 +513,14 @@ export function DealDetailPanel({
   const SIDEBAR_WIDTH_MIN = 280
   const SIDEBAR_WIDTH_MAX = 560
   const SIDEBAR_WIDTH_DEFAULT = 340
-  /** D4: lateral de 360 px do protótipo (`.b-dws-side`) até o operador arrastar. */
-  const SIDEBAR_WIDTH_DEFAULT_D4 = 360
+  /** D4: lateral do protótipo (`.b-dws-grid`) até o operador arrastar —
+   *  `clamp(360px, 26vw, 440px)`, 340 px abaixo de 1024. O CSS desenha
+   *  (`--d4-dws-side-w`); aqui só o número do divisor (teclado/leitor). */
+  const d4DefaultSideWidth = () => {
+    if (typeof window === "undefined") return 360
+    const vw = window.innerWidth
+    return vw < 1024 ? 340 : Math.min(440, Math.max(360, Math.round(vw * 0.26)))
+  }
   const [sidebarWidth, setSidebarWidth] = useState<number>(() => {
     if (typeof window === "undefined") return SIDEBAR_WIDTH_DEFAULT
     const raw = window.localStorage.getItem(SIDEBAR_WIDTH_STORAGE_KEY)
@@ -530,8 +536,9 @@ export function DealDetailPanel({
       return false
     }
   })
-  const widthDefault = d4 ? SIDEBAR_WIDTH_DEFAULT_D4 : SIDEBAR_WIDTH_DEFAULT
-  const asideWidth = d4 && !widthTouched ? SIDEBAR_WIDTH_DEFAULT_D4 : sidebarWidth
+  const d4Fluid = d4 && !widthTouched
+  const asideWidth = d4Fluid ? d4DefaultSideWidth() : sidebarWidth
+  const asideCol = d4Fluid ? "var(--d4-dws-side-w, 360px)" : `${sidebarWidth}px`
   const resizeRef = useRef<{ startX: number; startWidth: number } | null>(null)
 
   const onResizeMove = useCallback((e: MouseEvent) => {
@@ -715,7 +722,7 @@ export function DealDetailPanel({
             style={
               !isMobile
                 ? {
-                    gridTemplateColumns: `${asideWidth}px 8px minmax(0, 1fr)`,
+                    gridTemplateColumns: `${asideCol} 8px minmax(0, 1fr)`,
                     gridTemplateRows: "minmax(0, 1fr)",
                   }
                 : undefined
@@ -903,7 +910,7 @@ export function DealDetailPanel({
           style={
             !crmOnly && !isMobile
               ? {
-                  gridTemplateColumns: `${asideWidth}px 8px minmax(0, 1fr)`,
+                  gridTemplateColumns: `${asideCol} 8px minmax(0, 1fr)`,
                   gridTemplateRows: "minmax(0, 1fr)",
                 }
               : undefined
@@ -1668,13 +1675,22 @@ export function DealDetailPanel({
             onMouseDown={onResizeStart}
             onDoubleClick={() => {
               // Duplo-clique restaura o tamanho default — atalho útil
-              // pra desfazer um arrasto acidental.
-              setSidebarWidth(widthDefault)
-              setWidthTouched(true)
+              // pra desfazer um arrasto acidental. Na D4 volta à largura
+              // fluida do protótipo (sem tamanho salvo).
+              if (d4) {
+                setWidthTouched(false)
+                try {
+                  window.localStorage.removeItem(SIDEBAR_WIDTH_STORAGE_KEY)
+                } catch {
+                  /* fail-silent */
+                }
+                return
+              }
+              setSidebarWidth(SIDEBAR_WIDTH_DEFAULT)
               try {
                 window.localStorage.setItem(
                   SIDEBAR_WIDTH_STORAGE_KEY,
-                  String(widthDefault),
+                  String(SIDEBAR_WIDTH_DEFAULT),
                 )
               } catch {
                 /* fail-silent */
