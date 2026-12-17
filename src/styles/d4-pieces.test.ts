@@ -39,6 +39,15 @@ describe("d4-pieces.css", () => {
     expect(fora).toEqual([]);
   });
 
+  it("pílula de data fixa da Inbox tem faixa de fundo (não atravessa o 1º item)", () => {
+    const m = css.match(
+      /\.ui-d4 \.d4-ix-thread > \[data-sticky-day-bar\] > div::before\s*\{([^}]*)\}/,
+    );
+    expect(m).not.toBeNull();
+    expect(m![1]).toMatch(/z-index:\s*-1/);
+    expect(m![1]).toMatch(/var\(--background\)/);
+  });
+
   it("não redefine tokens fora do prefixo --d4-", () => {
     const decl = [...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]);
     expect(decl.filter((d) => !d.startsWith("--d4-"))).toEqual([]);

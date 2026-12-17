@@ -1129,3 +1129,18 @@
 .ui-d4 [data-d4-part="cas"] [data-d4-part="blk-title"] { font: 600 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 [data-d4-part="cas"] [data-d4-part="row-label"] { color: var(--muted-foreground); }
 .ui-d4 .d4-own-menu { display: flex; flex-direction: column; min-height: 0; }
+
+/* ── Inbox — pílula de data fixa ─────────────────────────────────────────
+   A pílula do dia flutua no topo da conversa. Sem fundo, o primeiro item
+   visível (em geral um evento centrado, "Atribuída a … por Sistema") ficava
+   atravessado por ela. A faixa da cor da tela atrás da pílula faz o conteúdo
+   passar por baixo; no topo (rolagem 0) ela cobre só o lugar do separador
+   do dia, que já fica invisível. Cobre também o padding do fio (4/6 px). */
+.ui-d4 .d4-ix-thread > [data-sticky-day-bar] > div::before {
+  content: "";
+  position: absolute;
+  inset: -4px -6px 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, var(--background) 72%, transparent);
+  pointer-events: none;
+}
