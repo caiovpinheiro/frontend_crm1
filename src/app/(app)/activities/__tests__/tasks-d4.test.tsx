@@ -1,10 +1,10 @@
 /** @vitest-environment jsdom */
 /**
  * Tarefas na nova interface (D4): Lista em blocos (Atrasadas, Manhã, Tarde,
- * Amanhã), concluir na linha, chips de tipo, Filtros, troca de visão salva e
- * o Mês em tabela.
+ * Amanhã), concluir na linha, chips de tipo, Filtros, troca de visão salva,
+ * o Mês em tabela, a grade de Dia/Semana, a Agenda do dia e a janelinha do evento.
  */
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, createEvent, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -20,6 +20,7 @@ vi.mock("next/link", () => ({
 vi.mock("@/components/crm/nav-rail-spacer", () => ({ NavRailSpacer: () => null }));
 
 import { TasksD4, bucketOf } from "../tasks-d4";
+import { lanes } from "../tasks-d4-cal";
 import { activityToTask } from "@/features/directory-v2/activity-adapter";
 
 // Sexta-feira, 18/12/2026, 13:00 (hora local).
@@ -106,10 +107,46 @@ describe("Tarefas D4", () => {
     expect(document.activeElement).toBe(cb);
   });
 
-  it("abre o detalhe pelo título, mostra Atrasada e o negócio", () => {
+  it("o título abre a janelinha; Detalhes abre o diálogo completo", () => {
     const p = setup();
-    fireEvent.click(screen.getByRole("button", { name: "Proposta atrasada" }));
+    const title = screen.getByRole("button", { name: "Proposta atrasada" });
+    fireEvent.click(title);
+    const pop = screen.getByRole("dialog", { name: "Proposta atrasada" });
+    expect(pop.querySelector(".d4-tk-pop-k")?.textContent).toBe("Tarefa · Atrasada");
+    expect(within(pop).getByText(/Quinta-feira, 17 de dezembro de 2026 · 18:00–18:30 \(30 min\)/)).toBeTruthy();
+    expect(within(pop).getByRole("link", { name: /Abrir negócio/ }).getAttribute("href")).toBe("/pipeline/d1");
+    expect(p.onOpen).not.toHaveBeenCalled();
+    fireEvent.click(within(pop).getByRole("button", { name: /Detalhes/ }));
     expect(p.onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: "a1" }));
+    expect(screen.queryByRole("dialog", { name: "Proposta atrasada" })).toBeNull();
+  });
+
+  it("janelinha: Concluir grava e devolve o foco; Esc fecha", () => {
+    const p = setup();
+    const title = screen.getByRole("button", { name: "Ligar à tarde" });
+    fireEvent.click(title);
+    let pop = screen.getByRole("dialog", { name: "Ligar à tarde" });
+    const concluir = within(pop).getByRole("button", { name: /Concluir/ });
+    expect(document.activeElement).toBe(concluir);
+    // Sem negócio, sem "Abrir negócio".
+    expect(within(pop).queryByRole("link", { name: /Abrir negócio/ })).toBeNull();
+    fireEvent.click(concluir);
+    expect(p.onToggleDone).toHaveBeenCalledWith(expect.objectContaining({ id: "a3" }), true);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(title);
+    fireEvent.click(screen.getByRole("button", { name: "Ligar cedo" }));
+    pop = screen.getByRole("dialog", { name: "Ligar cedo" });
+    fireEvent.click(within(pop).getByRole("button", { name: /Reabrir/ }));
+    expect(p.onToggleDone).toHaveBeenCalledWith(expect.objectContaining({ id: "a2" }), false);
+    fireEvent.click(screen.getByRole("button", { name: "Reunião amanhã" }));
+    expect(screen.getByRole("dialog", { name: "Reunião amanhã" })).toBeTruthy();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Reunião amanhã" }));
+  });
+
+  it("mostra Atrasada e o negócio na linha", () => {
+    setup();
     const late = section("Atrasadas");
     expect(within(late).getByText("Atrasada")).toBeTruthy();
     expect(within(late).getByRole("link", { name: "Negócio X" }).getAttribute("href")).toBe("/pipeline/d1");
@@ -167,7 +204,8 @@ describe("Tarefas D4", () => {
     const table = screen.getByRole("table");
     expect(within(table).getByText("Dezembro de 2026")).toBeTruthy();
     fireEvent.click(within(table).getByRole("button", { name: /Ligação: Ligar à tarde, 16:00/ }));
-    expect(p.onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: "a3" }));
+    expect(screen.getByRole("dialog", { name: "Ligar à tarde" })).toBeTruthy();
+    fireEvent.keyDown(document, { key: "Escape" });
     const cell = within(table)
       .getByRole("button", { name: /^Quinta-feira, 24 de dezembro: sem tarefas\. Abrir dia$/i })
       .closest("td") as HTMLElement;
@@ -176,6 +214,74 @@ describe("Tarefas D4", () => {
     expect([created.getDate(), created.getHours()]).toEqual([24, 9]);
     fireEvent.click(within(table).getByRole("button", { name: /^Quinta-feira, 17 de dezembro: 1 tarefa, 1 atrasada\. Abrir dia$/i }));
     expect(screen.getByRole("button", { name: "Dia" }).getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("Dia: grade com rótulos completos e a Agenda do dia", () => {
+    window.localStorage.setItem("crm-d4-tarefas-vista", "dia");
+    setup();
+    expect(screen.getByRole("heading", { level: 2, name: "Sexta-feira, 18 de dezembro de 2026" })).toBeTruthy();
+    const grid = screen.getByRole("region", { name: "Horários de sexta-feira, 18 de dezembro" });
+    const ev = within(grid).getByRole("button", { name: "Ligação: Ligar à tarde, 16:00 até 16:30, Ana Lima" });
+    expect(ev.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(within(grid).getByRole("button", { name: /^Ligação: Ligar cedo, 09:30 até 10:00, Sem responsável, concluída$/ })).toBeTruthy();
+    const side = screen.getByRole("heading", { level: 2, name: "Agenda do dia" }).closest("section") as HTMLElement;
+    expect(within(side).getByText("1")).toBeTruthy();
+    expect(within(side).getByRole("checkbox", { name: "Concluída: Ligar à tarde" })).toBeTruthy();
+    fireEvent.click(ev);
+    expect(screen.getByRole("dialog", { name: "Ligar à tarde" })).toBeTruthy();
+  });
+
+  it("Dia sem tarefas mostra Nada agendado", () => {
+    window.localStorage.setItem("crm-d4-tarefas-vista", "dia");
+    setup({ activities: [] });
+    expect(screen.getByText("Nada agendado")).toBeTruthy();
+    expect(screen.getByText("Nenhuma tarefa neste dia.")).toBeTruthy();
+  });
+
+  it("Semana: cabeçalho do dia abre o Dia e o vazio da coluna cria na meia hora", () => {
+    window.localStorage.setItem("crm-d4-tarefas-vista", "semana");
+    const p = setup();
+    const grid = screen.getByRole("region", { name: "Horários de toda a semana" });
+    expect(within(grid).getByRole("button", { name: /^Tarefa: Proposta atrasada, 18:00 até 18:30, Sem responsável, atrasada$/ })).toBeTruthy();
+    const col = screen.getByRole("list", { name: "Sábado, 19 de dezembro" });
+    // jsdom: coluna começa em 0; 7h é o topo da grade (52px por hora).
+    fireEvent.click(col, { clientY: 3 * 52 + 40 });
+    const created = vi.mocked(p.onCreateAt).mock.calls[0][0] as Date;
+    expect([created.getDate(), created.getHours(), created.getMinutes()]).toEqual([19, 10, 30]);
+    fireEvent.click(screen.getByRole("button", { name: "Quinta-feira, 17 de dezembro: 1 tarefa. Abrir dia" }));
+    expect(screen.getByRole("button", { name: "Dia" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("heading", { level: 2, name: "Quinta-feira, 17 de dezembro de 2026" })).toBeTruthy();
+  });
+
+  it("Semana: arrastar remarca em passos de 15 minutos", () => {
+    window.localStorage.setItem("crm-d4-tarefas-vista", "semana");
+    const p = setup();
+    const ev = screen.getByRole("button", { name: /^Ligação: Ligar à tarde/ });
+    const dataTransfer = { setData: vi.fn(), effectAllowed: "" };
+    // jsdom não tem DragEvent com clientY: o evento recebe a posição à mão.
+    const drag = (name: "dragStart" | "dragOver" | "drop", el: HTMLElement, clientY: number) => {
+      const e = createEvent[name](el, { dataTransfer });
+      Object.defineProperty(e, "clientY", { value: clientY });
+      fireEvent(el, e);
+    };
+    drag("dragStart", ev, 0);
+    const col = screen.getByRole("list", { name: "Sábado, 19 de dezembro" });
+    drag("dragOver", col, 5 * 52 + 15);
+    drag("drop", col, 5 * 52 + 15);
+    expect(p.onReschedule).toHaveBeenCalledTimes(1);
+    const [a, next] = vi.mocked(p.onReschedule).mock.calls[0] as [Activity, Date];
+    expect(a.id).toBe("a3");
+    expect([next.getDate(), next.getHours(), next.getMinutes()]).toEqual([19, 12, 15]);
+  });
+
+  it("lanes: compromissos sobrepostos dividem a coluna", () => {
+    const ev = (id: string, start: number, end: number) =>
+      ({ item: { activity: { id } as Activity, task: {} as never }, start, end }) as Parameters<typeof lanes>[0][number];
+    const pos = lanes([ev("x", 600, 660), ev("y", 630, 690), ev("z", 720, 750), ev("w", 660, 680)]);
+    expect(pos.get("x")).toEqual({ col: 0, n: 2 });
+    expect(pos.get("y")).toEqual({ col: 1, n: 2 });
+    expect(pos.get("w")).toEqual({ col: 0, n: 2 });
+    expect(pos.get("z")).toEqual({ col: 0, n: 1 });
   });
 
   it("mostra erro e carregando", () => {

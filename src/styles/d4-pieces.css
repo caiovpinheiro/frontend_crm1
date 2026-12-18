@@ -2214,8 +2214,8 @@
 .ui-d4 .d4-tk-filters > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-tk-filters[data-on] { background: var(--d-selected); color: var(--primary-text); outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
 .ui-d4 .d4-tk-step { display: inline-flex; align-items: center; gap: 4px; }
-.ui-d4 .d4-tk-step > .d4-btn[data-variant="icon"] { background: transparent; box-shadow: none; }
-.ui-d4 .d4-tk-today { height: 36px; padding: 0 14px; font: 600 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-tk-step > .d4-btn[data-variant="icon"] { width: 40px; height: 40px; background: transparent; box-shadow: none; }
+.ui-d4 .d4-tk-today { height: 32px; padding: 0 12px; font: 500 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 .d4-tk-range { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .ui-d4 .d4-tk-range-t { margin: 0; font: var(--d-type-section); color: var(--foreground); }
 .ui-d4 .d4-tk-range-m { margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
@@ -2257,14 +2257,6 @@
 
 /* Dia, Semana e Mês: grade atual dentro do cartão (visual D4 na parte B) */
 .ui-d4 .d4-tk-cal { flex: 1 1 auto; gap: 0; min-width: 0; min-height: 360px; padding: 12px; overflow: auto; }
-/* Blocos da grade no D4 (protótipo .cal-ev): fundo suave da cor, filete de 3px e texto de leitura */
-.ui-d4 [data-d4-ev] { --d4-ev: var(--color-chip-blue); border: 0; border-radius: 6px; background: color-mix(in oklab, var(--d4-ev) 16%, var(--card)); box-shadow: inset 3px 0 0 var(--d4-ev); color: var(--foreground); padding-left: 8px; }
-.ui-d4 [data-d4-ev]:hover { background: color-mix(in oklab, var(--d4-ev) 26%, var(--card)); }
-.ui-d4 [data-d4-ev="violet"] { --d4-ev: var(--color-chip-violet); }
-.ui-d4 [data-d4-ev="green"] { --d4-ev: var(--color-chip-green); }
-.ui-d4 [data-d4-ev="orange"] { --d4-ev: var(--color-chip-orange); }
-.ui-d4 [data-d4-ev="red"] { --d4-ev: var(--color-chip-red); }
-.ui-d4 [data-d4-ev] svg { color: var(--d4-ev); }
 .ui-d4 .d4-tk-wk-m { display: none; flex-direction: column; gap: var(--d-gap); }
 .ui-d4 .d4-tk-daylink { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ui-d4 .d4-tk-daylink[aria-current] { color: var(--primary); }
@@ -2318,6 +2310,65 @@
 .ui-d4 .d4-cal-dots > i[data-tc="evento"] { --d4-tc: var(--tag-rosa); }
 .ui-d4 .d4-tk-msel { display: none; flex: none; }
 
+/* Grade de horários de Dia e Semana (protótipo .cal-tg, d4-cal.css) — parte B */
+.ui-d4 .d4-tk-page { --d4-cal-gut: 56px; }
+.ui-d4 .d4-tk-cal[data-grid] { display: flex; flex-direction: column; overflow: hidden; }
+.ui-d4 .d4-cal-tg { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; min-height: 0; }
+.ui-d4 .d4-cal-wh { display: grid; grid-template-columns: var(--d4-cal-gut) repeat(var(--d4-days), minmax(0, 1fr)); padding-bottom: 8px; }
+.ui-d4 .d4-cal-dh { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border: 0; border-radius: 10px; background: transparent; color: var(--muted-foreground); font: var(--d-type-meta); cursor: pointer; }
+.ui-d4 .d4-cal-dh:hover { background: var(--d-field-hover); color: var(--foreground); }
+.ui-d4 .d4-cal-dh:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 1px; }
+.ui-d4 .d4-cal-dh-n { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--foreground); font: 600 1rem/1 var(--font-sans); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-cal-dh[aria-current] { color: var(--primary-text); font-weight: 600; }
+.ui-d4 .d4-cal-dh[aria-current] .d4-cal-dh-n { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 .d4-cal-tg-body { max-height: min(66dvh, 680px); overflow: auto; border-top: 1px solid var(--d-divider); scrollbar-width: thin; }
+.ui-d4 .d4-cal-tg-body:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-cal-tg-in { position: relative; display: grid; grid-template-columns: var(--d4-cal-gut) repeat(var(--d4-days), minmax(0, 1fr)); }
+.ui-d4 .d4-cal-gut { position: relative; }
+.ui-d4 .d4-cal-gut > span { position: absolute; right: 8px; transform: translateY(4px); color: var(--muted-foreground); font: var(--d-type-meta); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-cal-col { position: relative; margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--d-divider); background-image: repeating-linear-gradient(to bottom, var(--d-divider) 0 1px, transparent 1px var(--d4-hpx)); }
+.ui-d4 .d4-cal-col[data-today] { background-color: color-mix(in oklab, var(--primary) 5%, transparent); }
+.ui-d4 .d4-cal-slot { position: absolute; display: flex; }
+.ui-d4 .d4-cal-ev-blk { position: relative; display: block; height: 100%; padding: 4px 6px 4px 8px; }
+.ui-d4 .d4-cal-ev-in { display: flex; flex-direction: column; gap: 2px; height: 100%; min-width: 0; overflow: hidden; }
+.ui-d4 .d4-cal-ev-top { display: flex; align-items: center; gap: 4px; }
+.ui-d4 .d4-cal-ev-top > svg { width: 14px; height: 14px; flex: none; }
+.ui-d4 .d4-cal-ev-top > .d4-cal-ev-late { color: var(--status-danger); }
+.ui-d4 .d4-cal-ev-blk .d4-cal-ev-t { display: -webkit-box; white-space: normal; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.ui-d4 .d4-cal-ev-blk[data-short] { padding-top: 0; padding-bottom: 0; }
+.ui-d4 .d4-cal-ev-blk[data-short] .d4-cal-ev-in { flex-direction: row; align-items: center; gap: 6px; }
+.ui-d4 .d4-cal-ev-blk[data-short] .d4-cal-ev-t { display: block; white-space: nowrap; }
+.ui-d4 .d4-cal-ev-m { overflow: hidden; color: var(--muted-foreground); font: var(--d-type-meta); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-cal-now { position: absolute; left: 0; right: 0; z-index: 1; height: 2px; background: var(--status-danger-solid); pointer-events: none; }
+.ui-d4 .d4-cal-now::before { content: ""; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--status-danger-solid); }
+
+/* Dia: grade + Agenda do dia (protótipo .cal-day) */
+.ui-d4 .d4-cal-day { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: var(--d-gap); align-items: start; min-width: 0; }
+.ui-d4 .d4-cal-side { position: sticky; top: 0; }
+
+/* Janelinha do evento (protótipo .cal-pop) */
+.ui-d4 .d4-tk-pop { display: grid; gap: 12px; font: 400 0.875rem/1.25rem var(--font-sans); width: min(340px, calc(100vw - 16px)); min-width: 0; max-width: none; padding: 16px; border-radius: var(--radius-popover); }
+.ui-d4 .d4-tk-pop-h { display: flex; align-items: flex-start; gap: 12px; }
+.ui-d4 .d4-tk-pop-h > div { flex: 1; min-width: 0; }
+.ui-d4 .d4-tk-pop-tile { --d4-tc: var(--tag-azul); display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: color-mix(in oklab, var(--d4-tc) 18%, var(--card)); color: var(--foreground); }
+.ui-d4 .d4-tk-pop-tile > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-tk-pop-tile[data-tc="reuniao"] { --d4-tc: var(--tag-magenta); }
+.ui-d4 .d4-tk-pop-tile[data-tc="email"] { --d4-tc: var(--tag-ceu); }
+.ui-d4 .d4-tk-pop-tile[data-tc="tarefa"] { --d4-tc: var(--tag-ambar); }
+.ui-d4 .d4-tk-pop-tile[data-tc="evento"] { --d4-tc: var(--tag-rosa); }
+.ui-d4 .d4-tk-pop-k { margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-tk-pop-t { margin: 2px 0 0; font: 600 1rem/1.375rem var(--font-sans); overflow-wrap: anywhere; }
+.ui-d4 .d4-tk-pop-l { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font: 400 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-tk-pop-l > li { display: flex; align-items: flex-start; gap: 8px; }
+.ui-d4 .d4-tk-pop-l svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--muted-foreground); }
+.ui-d4 .d4-tk-pop-a { display: flex; flex-wrap: wrap; gap: 8px; }
+.ui-d4 .d4-tk-pop-a > .d4-btn > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-tk-pop .d4-btn:not([data-variant]) { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-tk-pop .d4-btn:not([data-variant]):hover { background: var(--d-field-hover); }
+.ui-d4 .d4-tk-pop .d4-btn[data-variant="primary"] { background: var(--primary); box-shadow: none; color: var(--primary-foreground); }
+.ui-d4 .d4-tk-pop .d4-btn[data-variant="primary"]:hover { background: color-mix(in oklab, var(--primary) 88%, black); }
+.ui-d4 .d4-tk-pop .d4-btn[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
+
 /* Filtros (o que a tela atual já tinha: busca, situação, responsável e período) */
 .ui-d4 .d4-tk-fpop { display: flex; flex-direction: column; gap: 12px; width: min(328px, calc(100vw - 24px)); padding: 12px; }
 .ui-d4 .d4-tk-fsearch { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: var(--radius-pill); background: var(--d-field); color: var(--muted-foreground); }
@@ -2337,12 +2388,24 @@
 
 /* Computador: Dia/Semana/Mês ocupam a altura da tela (protótipo .page[data-fill]) */
 @media (min-width: 721px) {
-  .ui-d4 .d4-tk-page[data-view="dia"] { height: 100%; padding-bottom: 16px; overflow: hidden; }
-  .ui-d4 .d4-tk-page[data-view="semana"] { height: 100%; padding-bottom: 16px; overflow: hidden; }
-  .ui-d4 .d4-tk-page[data-view="mes"] { height: 100%; padding-bottom: 16px; overflow: hidden; }
+  .ui-d4 .d4-tk-page[data-view="dia"] { height: 100%; padding-bottom: 0; overflow: hidden; }
+  .ui-d4 .d4-tk-page[data-view="dia"] .d4-cal-tg-body { flex: 1 1 0; min-height: 0; max-height: none; }
+  .ui-d4 .d4-tk-page[data-view="semana"] .d4-cal-tg-body { flex: 1 1 0; min-height: 0; max-height: none; }
+  .ui-d4 .d4-tk-page[data-view="dia"] .d4-cal-day { flex: 1 1 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; min-height: 0; }
+  .ui-d4 .d4-tk-page[data-view="dia"] .d4-cal-day > .d4-scard { min-height: 0; }
+  .ui-d4 .d4-tk-page[data-view="dia"] .d4-cal-side { position: static; overflow-y: auto; scrollbar-width: thin; }
+  .ui-d4 .d4-tk-page[data-view="semana"] { height: 100%; padding-bottom: 0; overflow: hidden; }
+  .ui-d4 .d4-tk-page[data-view="mes"] { height: 100%; padding-bottom: 0; overflow: hidden; }
+}
+@media (max-width: 1100px) {
+  .ui-d4 .d4-cal-day { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-cal-side { position: static; }
+  .ui-d4 .d4-tk-page[data-view="dia"] .d4-cal-day { grid-template-rows: minmax(0, 3fr) minmax(0, 2fr); }
 }
 /* Celular: Semana vira um cartão por dia (protótipo .cal-wk-m) */
 @media (max-width: 720px) {
+  .ui-d4 .d4-tk-page { --d4-cal-gut: 44px; }
+  .ui-d4 .d4-cal-tg-body { max-height: 60dvh; }
   .ui-d4 .d4-tk-wk-m { display: flex; }
   .ui-d4 .d4-tk-cal[data-has-mobile] { display: none; }
   .ui-d4 .d4-tk-range { order: -1; flex: 1 1 100%; }
@@ -2385,4 +2448,8 @@
   .ui-d4 .d4-tk-link::after { content: ""; position: absolute; inset: -14px 0; }
   .ui-d4 .d4-tk-daylink { position: relative; }
   .ui-d4 .d4-tk-daylink::after { content: ""; position: absolute; inset: -11px 0; }
+  /* Bloco da grade: área extra só para baixo (o bloco seguinte fica por cima e não perde o toque). */
+  .ui-d4 .d4-cal-ev-blk::after { content: ""; position: absolute; top: 0; right: 0; bottom: -20px; left: 0; }
+  .ui-d4 .d4-cal-dh { min-height: 44px; }
+  .ui-d4 .d4-tk-pop-a > .d4-btn { min-height: 44px; }
 }

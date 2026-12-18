@@ -427,7 +427,7 @@ test("Contato: ficha abre com dados, negócios e histórico", async ({ page, ui,
   expect(pageErrors).toEqual([]);
 });
 
-test("Tarefas: Lista em blocos, concluir na linha e trocar de visão", async ({ page, ui, pageErrors }) => {
+test("Tarefas: Lista em blocos, concluir na linha, janelinha do evento e trocar de visão", async ({ page, ui, pageErrors }) => {
   await page.goto("/activities");
   await expect(page.getByText("Algo deu errado")).toHaveCount(0);
   if (ui === "d4") {
@@ -447,8 +447,18 @@ test("Tarefas: Lista em blocos, concluir na linha e trocar de visão", async ({ 
     await tipos.getByRole("button", { name: "Reuniões" }).click();
     await expect(page.getByText("Follow-up Acme")).toHaveCount(0);
     await tipos.getByRole("button", { name: "Todas" }).click();
-    // Visões: Semana e Mês.
+    // Visões: Dia (grade + Agenda do dia + janelinha), Semana e Mês.
     const visoes = page.getByRole("group", { name: "Visualização" });
+    await visoes.getByRole("button", { name: "Dia" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "Agenda do dia" })).toBeVisible();
+    const bloco = page.getByRole("region", { name: /^Horários de / }).getByRole("button", { name: /^Ligação: Follow-up Acme/ });
+    await bloco.click();
+    const pop = page.getByRole("dialog", { name: "Follow-up Acme" });
+    await expect(pop).toBeVisible();
+    await expect(pop.getByRole("link", { name: /Abrir negócio/ })).toHaveAttribute("href", "/pipeline/dl-1");
+    await page.keyboard.press("Escape");
+    await expect(pop).toHaveCount(0);
+    await expect(bloco).toBeFocused();
     await visoes.getByRole("button", { name: "Semana" }).click();
     await expect(page.getByRole("button", { name: "Próxima semana" })).toBeVisible();
     await visoes.getByRole("button", { name: "Mês" }).click();

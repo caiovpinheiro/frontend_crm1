@@ -1549,14 +1549,15 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
     handler: () => ({ items: ACTIVITIES, total: ACTIVITIES.length, page: 1, perPage: 50 }),
   },
   {
-    // Detalhe e concluir/reabrir na prévia (a API real grava completed/completedAt).
+    // Detalhe, concluir/reabrir e remarcar na prévia (a API real grava completed/completedAt/scheduledAt).
     test: (u, method) => (method === "GET" || method === "PUT" || method === "PATCH") && /^\/api\/activities\/[^/]+$/.test(u.pathname),
     handler: (u, init) => {
       const found = ACTIVITIES.find((a) => a.id === u.pathname.split("/")[3]);
       if (!found) return { ok: false };
       if ((init?.method ?? "GET").toUpperCase() === "GET") return found;
-      const patch = parseMockBody(init) as { completed?: boolean; completedAt?: string | null };
+      const patch = parseMockBody(init) as { completed?: boolean; completedAt?: string | null; scheduledAt?: string };
       if (typeof patch.completed === "boolean") found.completed = patch.completed;
+      if (typeof patch.scheduledAt === "string") found.scheduledAt = patch.scheduledAt;
       if (patch.completedAt !== undefined) (found as { completedAt: string | null }).completedAt = patch.completedAt;
       return found;
     },
