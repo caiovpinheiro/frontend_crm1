@@ -30,8 +30,10 @@ export function useInboxActiveConversation(params: {
   visibleTabs: readonly { id: InboxTab }[];
   tab: InboxTab[];
   replaceTab: (next: InboxTab | InboxTab[]) => void;
+  /** Aberta sozinha e sem ação da pessoa (`useInboxAutoOpen`): fica fora da URL. */
+  passive?: boolean;
 }) {
-  const { activeId, setActiveId, rows, listData, visibleTabs, tab, replaceTab } =
+  const { activeId, setActiveId, rows, listData, visibleTabs, tab, replaceTab, passive = false } =
     params;
 
   // ── Sticky activeRow ────────────────────────────────────────────
@@ -160,8 +162,8 @@ export function useInboxActiveConversation(params: {
     liveRow && activeId && matchesConversationUrlRef(liveRow, activeId)
       ? liveRow
       : stickyRow;
-  const { closeActiveConversation } = useInboxUrlSync(
-    activeId,
+  const { hydrated: urlHydrated, closeActiveConversation } = useInboxUrlSync(
+    passive ? null : activeId,
     setActiveId,
     activeRow?.number,
     activeRow?.id,
@@ -177,5 +179,6 @@ export function useInboxActiveConversation(params: {
     conversationApiId,
     activeRow,
     closeActiveConversation,
+    urlHydrated,
   };
 }

@@ -401,6 +401,25 @@ function flatItemsForOrdenacao(
   return items
 }
 
+/**
+ * Primeira conversa à vista na coluna, com a ordenação e as seções recolhidas
+ * que a pessoa escolheu. `null` = nenhuma à vista.
+ */
+export function firstVisibleConversationId(
+  conversations: Conversation[],
+  selectedQueueIds: readonly string[],
+): string | null {
+  const ordenacao = readOrdenacao()
+  if (selectedQueueIds.length > 1 && ordenacao === 0) {
+    const collapsed = readCollapsedQueues()
+    const section = groupConversationsByQueue(conversations, [...selectedQueueIds]).find(
+      (s) => s.items.length > 0 && !(s.id && collapsed.has(s.id)),
+    )
+    return section?.items[0]?.id ?? null
+  }
+  return flatItemsForOrdenacao(conversations, ordenacao)[0]?.id ?? null
+}
+
 function groupQueueTabs(tabs: ReadonlyArray<TabItem>) {
   const groups: {
     key: string
