@@ -2225,6 +2225,9 @@
 
 /* Lista em blocos (protótipo .planner: colunas na ordem do dia) */
 .ui-d4 .d4-planner { columns: 3 340px; column-gap: var(--d-gap); }
+/* Poucos blocos ocupam a largura toda: um sozinho usa a tela inteira e dois dividem ao meio. */
+.ui-d4 .d4-planner:has(> .d4-scard:only-child) { columns: auto; }
+.ui-d4 .d4-planner:has(> .d4-scard:nth-child(2):last-child) { columns: 2 340px; }
 .ui-d4 .d4-planner > .d4-scard { width: 100%; margin: 0 0 var(--d-gap); break-inside: avoid; }
 .ui-d4 .d4-plan-head[data-tone="danger"] { margin: -20px -20px 0; padding: 16px 20px; border-radius: var(--radius-card) var(--radius-card) 0 0; background: var(--status-danger-soft); }
 .ui-d4 .d4-plan-head[data-tone="danger"] .d4-scard-title { color: var(--status-danger-fg); }

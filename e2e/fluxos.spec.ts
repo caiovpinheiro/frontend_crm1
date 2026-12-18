@@ -446,6 +446,12 @@ test("Tarefas: Lista em blocos, concluir na linha, janelinha do evento e trocar 
     // Filtro por tipo e volta.
     await tipos.getByRole("button", { name: "Reuniões" }).click();
     await expect(page.getByText("Follow-up Acme")).toHaveCount(0);
+    // Um bloco só ocupa a largura toda da lista.
+    const blocos = page.locator(".d4-planner > .d4-scard");
+    await expect(blocos).toHaveCount(1);
+    const lista = await page.locator(".d4-planner").boundingBox();
+    const bloco1 = await blocos.boundingBox();
+    expect(Math.abs((lista?.width ?? 0) - (bloco1?.width ?? -1))).toBeLessThan(2);
     await tipos.getByRole("button", { name: "Todas" }).click();
     // Visões: Dia (grade + Agenda do dia + janelinha), Semana e Mês.
     const visoes = page.getByRole("group", { name: "Visualização" });
