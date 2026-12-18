@@ -53,3 +53,21 @@ test("vitrine das peças da D4", async ({ page, ui, pageErrors }) => {
   else expect(raio).toBe("0px");
   expect(pageErrors).toEqual([]);
 });
+
+test("barra lateral: rótulos sob os ícones na D4, só ícones na atual", async ({ page, ui, pageErrors }) => {
+  await page.goto("/activities");
+  const nav = page.getByRole("navigation", { name: "Navegação principal" });
+  const tarefas = nav.getByRole("link", { name: "Tarefas", exact: true });
+  await expect(tarefas).toBeVisible();
+  if (ui === "d4") {
+    await expect(tarefas).toHaveAttribute("aria-current", "page");
+    await expect(tarefas.locator(".d4-rail-label")).toHaveText("Tarefas");
+    await nav.getByRole("link", { name: "Pipeline", exact: true }).click();
+    await expect(page).toHaveURL(/\/pipeline/);
+    await expect(nav.getByRole("link", { name: "Pipeline", exact: true })).toHaveAttribute("aria-current", "page");
+  } else {
+    await expect(nav.locator(".d4-rail-item")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});

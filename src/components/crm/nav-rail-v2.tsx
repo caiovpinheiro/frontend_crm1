@@ -44,6 +44,7 @@ import {
 import { useSharedAgentStatus } from "@/components/crm/agent-status-context";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 import { useUserRole } from "@/hooks/use-user-role";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useSettingsDrawer } from "@/features/settings/settings-drawer-context";
 import { cn } from "@/lib/utils";
 import { isPreviewMode, PREVIEW_USER } from "@/lib/preview-mode";
@@ -64,6 +65,7 @@ import {
 } from "@/hooks/use-organization";
 import { SoftphoneNavIcon } from "@/features/softphone/components/softphone-nav-icon";
 import { NavUnreadBadge } from "@/components/crm/nav-unread-badge";
+import { NavRailD4Item } from "@/components/crm/nav-rail-d4-item";
 import {
   navAlertForKey,
   useNavMessageAlerts,
@@ -147,6 +149,9 @@ export function NavRailV2({ className }: { className?: string }) {
   const { data: prefs } = useSidebarPreferences();
   const { data: myPerms } = useMyPermissions();
   const navAlerts = useNavMessageAlerts();
+  // Nova interface (D4): recolhida, cada item mostra o rótulo sob o ícone e o
+  // contador na pílula (protótipo d4.html .rail-item, variação "a").
+  const d4 = useUiD4Active();
   const { data: organization } = useOrganization();
   const {
     onGearEnter,
@@ -383,18 +388,20 @@ export function NavRailV2({ className }: { className?: string }) {
     "flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl outline-none",
     companyLogo && "rounded-full font-display text-base font-bold text-accent-foreground ring-1 ring-sidebar-primary/40",
   );
+  // D4: marca de 36px como no protótipo (.rail-logo); interface clássica, 48px.
+  const markPx = d4 ? 36 : 48;
   const brandMark = (
     <span
       className="flex size-12 shrink-0 items-center justify-center overflow-hidden"
-      style={{ width: 48, height: 48 }}
+      style={{ width: markPx, height: markPx }}
     >
       {companyLogo ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={companyLogo}
           alt={companyName || "Empresa"}
-          width={48}
-          height={48}
+          width={markPx}
+          height={markPx}
           draggable={false}
           className="size-full object-cover"
         />
@@ -420,11 +427,13 @@ export function NavRailV2({ className }: { className?: string }) {
         // Mobile: rail lateral some — navegação vai para MobileBottomNav.
         "max-md:hidden",
         expanded ? "items-stretch px-2" : "items-center",
+        d4 && "d4-rail",
+        d4 && expanded && "d4-rail-open",
         className,
       )}
     >
       {/* Brand mark + chevron de expandir colado no logo (HANDOFF). */}
-      <div className={cn("relative mb-3", expanded && "self-center")}>
+      <div className={cn("relative mb-3", expanded && "self-center")} data-d4-rail-brand={d4 ? "" : undefined}>
       {!mounted ? (
         <Link
           href="/dashboard"
@@ -432,7 +441,7 @@ export function NavRailV2({ className }: { className?: string }) {
           title="Início"
           aria-label="Início"
           className={cn(companyMarkClass, "rounded-xl transition-opacity hover:opacity-80")}
-          style={{ width: 48, height: 48 }}
+          style={{ width: markPx, height: markPx }}
         >
           {brandMark}
         </Link>
@@ -445,7 +454,7 @@ export function NavRailV2({ className }: { className?: string }) {
               companyMarkClass,
               "transition-shadow hover:ring-2 hover:ring-sidebar-primary/40 focus-visible:ring-2 focus-visible:ring-sidebar-primary/50",
             )}
-            style={{ width: 48, height: 48 }}
+            style={{ width: markPx, height: markPx }}
           >
             {brandMark}
           </DropdownMenuTrigger>
@@ -546,6 +555,7 @@ export function NavRailV2({ className }: { className?: string }) {
         <button
           type="button"
           onClick={toggleExpanded}
+          data-d4-rail-toggle={d4 ? "" : undefined}
           title={expanded ? "Recolher navegação" : "Expandir menu"}
           aria-label={expanded ? "Recolher navegação" : "Expandir menu"}
           className="absolute -right-1.5 -bottom-0.5 z-10 flex size-6 items-center justify-center rounded-full bg-sidebar-primary text-sidebar-primary-foreground ring-4 ring-sidebar"
@@ -579,6 +589,7 @@ export function NavRailV2({ className }: { className?: string }) {
             "flex w-full min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto overflow-x-clip py-1 [scrollbar-width:none] [scrollbar-gutter:stable_both-edges] [&::-webkit-scrollbar]:hidden",
             expanded ? "items-stretch" : "items-center",
           )}
+          data-d4-rail-list={d4 ? "" : undefined}
         >
         {(() => {
           const activeHrefs = computeActiveHrefs(
@@ -609,6 +620,20 @@ export function NavRailV2({ className }: { className?: string }) {
                   <span className="min-w-0 flex-1 truncate">{item.title}</span>
                   <NavUnreadBadge count={alert.count} pulse={alert.pulse} contrast={isActive} />
                 </Link>
+              );
+            }
+            if (d4) {
+              return (
+                <NavRailD4Item
+                  key={item.key}
+                  href={item.href}
+                  title={item.title}
+                  icon={Icon}
+                  active={isActive}
+                  count={alert.count}
+                  pulse={alert.pulse}
+                  intentProps={intentProps}
+                />
               );
             }
             return (
