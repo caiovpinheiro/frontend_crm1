@@ -41,6 +41,15 @@ describe("NavRailD4Item", () => {
     expect(screen.getByRole("link", { name: "E-mail, 1 não lida" })).toBeTruthy();
   });
 
+  it("tarefas: o nome acessível diz atrasadas, não \"não lidas\"", () => {
+    const noun = ["atrasada", "atrasadas"] as const;
+    render(<NavRailD4Item href="/activities" title="Tarefas" icon={Icon} active={false} count={2} countNoun={noun} pulse={false} />);
+    expect(screen.getByRole("link", { name: "Tarefas, 2 atrasadas" })).toBeTruthy();
+    cleanup();
+    render(<NavRailD4Item href="/activities" title="Tarefas" icon={Icon} active={false} count={1} countNoun={noun} pulse={false} />);
+    expect(screen.getByRole("link", { name: "Tarefas, 1 atrasada" })).toBeTruthy();
+  });
+
   it("acima de 99 mostra 99+; sem contagem, só o ponto do aviso", () => {
     render(<NavRailD4Item href="/email" title="E-mail" icon={Icon} active={false} count={150} pulse />);
     expect(screen.getByRole("link").querySelector(".d4-count")?.textContent).toBe("99+");

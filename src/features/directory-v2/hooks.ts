@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useDocumentVisible } from "@/hooks/use-document-visible";
+import { OVERDUE_TASKS_POLL_MS, pollWhileVisible } from "@/lib/shell-polling";
 
 import {
   addContactNote,
@@ -32,6 +33,7 @@ import {
   fetchContactFieldDefs,
   fetchContactStats,
   fetchDuplicates,
+  fetchOverdueTaskCount,
   fetchTagsWithCounts,
   mergeContacts,
   removeContactTag,
@@ -587,6 +589,24 @@ export function useDeleteActivityComment(activityId: string | null) {
       if (activityId) invalidateActivityComments(qc, activityId);
     },
   });
+}
+
+/**
+ * Contador de tarefas atrasadas da barra lateral (D4). A chave começa com
+ * `ACTIVITIES_QUERY_KEY`, então toda mutação de tarefa já o atualiza
+ * (`invalidateActivities`); fora isso, só o poll com a aba visível.
+ */
+export function useOverdueTaskCount(enabled: boolean): number {
+  const visible = useDocumentVisible();
+  const { data } = useQuery<number>({
+    queryKey: [ACTIVITIES_QUERY_KEY, "overdue-count"],
+    queryFn: fetchOverdueTaskCount,
+    enabled,
+    staleTime: 60_000,
+    retry: 1,
+    ...pollWhileVisible(visible, OVERDUE_TASKS_POLL_MS),
+  });
+  return enabled ? (data ?? 0) : 0;
 }
 
 const ACTIVITY_ALERT_KEY = ["v2-activity-alert"] as const;

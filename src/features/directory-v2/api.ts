@@ -900,6 +900,18 @@ export function postActivityAlertAction(
 }
 
 /**
+ * Quantas tarefas (tipo TASK) do próprio usuário passaram do horário de início
+ * sem conclusão. A API responde `{ count: 0 }` também em erro interno.
+ */
+export async function fetchOverdueTaskCount(): Promise<number> {
+  const body = await getJson<{ count?: number }>(
+    "/api/activities/overdue-count",
+    "Erro ao carregar tarefas atrasadas.",
+  );
+  return typeof body?.count === "number" ? body.count : 0;
+}
+
+/**
  * Conflito/stale: limpar card no client.
  * 404/409 tipados; 400 cobre mensagens conhecidas do contrato atual.
  */

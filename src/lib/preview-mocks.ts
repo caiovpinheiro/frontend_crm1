@@ -1549,6 +1549,13 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
     handler: () => ({ items: ACTIVITIES, total: ACTIVITIES.length, page: 1, perPage: 50 }),
   },
   {
+    // Mesma regra da API: tipo TASK, em aberto, início já passou.
+    test: (u) => u.pathname === "/api/activities/overdue-count",
+    handler: () => ({
+      count: ACTIVITIES.filter((a) => a.type === "TASK" && !a.completed && Date.parse(a.scheduledAt) < Date.now()).length,
+    }),
+  },
+  {
     // Detalhe, concluir/reabrir e remarcar na prévia (a API real grava completed/completedAt/scheduledAt).
     test: (u, method) => (method === "GET" || method === "PUT" || method === "PATCH") && /^\/api\/activities\/[^/]+$/.test(u.pathname),
     handler: (u, init) => {

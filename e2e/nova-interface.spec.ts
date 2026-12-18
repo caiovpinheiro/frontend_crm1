@@ -57,11 +57,11 @@ test("vitrine das peças da D4", async ({ page, ui, pageErrors }) => {
 test("barra lateral: rótulos sob os ícones na D4, só ícones na atual", async ({ page, ui, pageErrors }) => {
   await page.goto("/activities");
   const nav = page.getByRole("navigation", { name: "Navegação principal" });
-  const tarefas = nav.getByRole("link", { name: "Tarefas", exact: true });
+  const tarefas = nav.getByRole("link", { name: /^Tarefas/ });
   await expect(tarefas).toBeVisible();
   if (ui === "d4") {
     await expect(tarefas).toHaveAttribute("aria-current", "page");
-    await expect(tarefas.locator(".d4-rail-label")).toHaveText("Tarefas");
+    await expect(tarefas.locator(".d4-rail-label")).toHaveText(/^Tarefas/);
     await nav.getByRole("link", { name: "Pipeline", exact: true }).click();
     await expect(page).toHaveURL(/\/pipeline/);
     await expect(nav.getByRole("link", { name: "Pipeline", exact: true })).toHaveAttribute("aria-current", "page");
@@ -101,5 +101,25 @@ test("barra lateral abaixo de 1100px: recolhida e sem seta na D4, preferência m
   await page.setViewportSize({ width: 1100, height: 900 });
   await expect(recolher).toBeVisible();
   expect(await salva()).toBe("1");
+  expect(pageErrors).toEqual([]);
+});
+
+test("barra lateral: tarefas atrasadas no contador, só na D4, e concluir diminui", async ({ page, ui, pageErrors }) => {
+  await page.goto("/activities");
+  const tarefas = page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /^Tarefas/ });
+  await expect(tarefas).toBeVisible();
+  if (ui === "d4") {
+    // Na prévia há 1 ou 2 atrasadas, conforme a hora do dia (uma é de hoje, às 11h).
+    const contador = tarefas.locator(".d4-count");
+    await expect(contador).toHaveText(/^[12]$/);
+    const antes = Number(await contador.textContent());
+    await expect(tarefas).toHaveAccessibleName(antes === 1 ? /^Tarefas ?, 1 atrasada$/ : /^Tarefas ?, 2 atrasadas$/);
+    await page.getByRole("checkbox", { name: "Concluída: Preparar proposta Initech" }).click();
+    if (antes === 1) await expect(contador).toHaveCount(0);
+    else await expect(contador).toHaveText(String(antes - 1));
+  } else {
+    await expect(tarefas).toHaveAccessibleName("Tarefas");
+  }
+  await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
