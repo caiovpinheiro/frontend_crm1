@@ -24,7 +24,6 @@ import {
   type ConversationListRow,
   type InboxFilters,
   type InboxTab,
-  type TabCounts,
 } from "../api";
 
 import { isPreviewMode } from "@/lib/preview-mode";
@@ -73,6 +72,14 @@ function tabCountsFilterKey(filters: InboxFilters) {
     sources: filters.sources ?? [],
     sessionExpiresWithinHours: filters.sessionExpiresWithinHours ?? null,
     windowState: filters.windowState ?? null,
+  };
+}
+
+/** Chave + GET `?counts=1`: a mesma entrada de cache para a Inbox, o prefetch e a barra lateral. */
+export function tabCountsQuery(filters: InboxFilters | null, search: string | null) {
+  return {
+    queryKey: ["conversations", "tab-counts", filters ? tabCountsFilterKey(filters) : null, search] as const,
+    queryFn: ({ signal }: { signal: AbortSignal }) => fetchTabCounts(filters, search, signal),
   };
 }
 
@@ -442,8 +449,7 @@ export function prefetchInboxWarmCache(
       staleTime: 60_000,
     }),
     queryClient.prefetchQuery({
-      queryKey: ["conversations", "tab-counts", tabCountsFilterKey(filters), null],
-      queryFn: ({ signal }) => fetchTabCounts(filters, null, signal),
+      ...tabCountsQuery(filters, null),
       staleTime: 60_000,
     }),
   ]);
@@ -654,11 +660,8 @@ export function useTabCounts(
   filters?: InboxFilters | null,
   search?: string | null,
 ) {
-  const searchKey = search?.trim() || null;
-  const filterKey = filters ? tabCountsFilterKey(filters) : null;
-  return useQuery<TabCounts>({
-    queryKey: ["conversations", "tab-counts", filterKey, searchKey],
-    queryFn: ({ signal }) => fetchTabCounts(filters, searchKey, signal),
+  return useQuery({
+    ...tabCountsQuery(filters ?? null, search?.trim() || null),
     // Sem timer. Badges ±1 no SSE; GET `?counts=1` só em troca de
     // aba/filtro/busca, bulk, refresh explícito ou reconnect com gap.
     refetchInterval: false,
