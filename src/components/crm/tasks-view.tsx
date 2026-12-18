@@ -127,13 +127,13 @@ const HOURS = Array.from({ length: HOUR_END - HOUR_START }, (_, i) => HOUR_START
 const GRID_HEIGHT = HOURS.length * HOUR_HEIGHT
 const TASK_DRAG_MIME = "application/x-crm-task"
 
-const SCOPE_FILTERS: { key: ActivityScopeFilter; label: string }[] = [
+export const SCOPE_FILTERS: { key: ActivityScopeFilter; label: string }[] = [
   { key: "all", label: "Todas" },
   { key: "mine", label: "Minhas" },
   { key: "department", label: "Departamento" },
 ]
 
-function dateAtHour(day: Date, hour: number, minute = 0): Date {
+export function dateAtHour(day: Date, hour: number, minute = 0): Date {
   const next = new Date(day)
   next.setHours(hour, minute, 0, 0)
   return next
@@ -147,7 +147,7 @@ function slotFromPointer(day: Date, clientY: number, columnTop: number): Date {
   return dateAtHour(day, Math.floor(clamped / 60), clamped % 60)
 }
 
-const SITUATION_OPTIONS: { id: TaskSituationFilter; label: string }[] = [
+export const SITUATION_OPTIONS: { id: TaskSituationFilter; label: string }[] = [
   { id: "all", label: "Todas" },
   { id: "overdue", label: "Vencidas" },
   { id: "upcoming", label: "A vencer" },
@@ -260,7 +260,7 @@ function layoutDayTasks(
   return { placed, overflow }
 }
 
-function useNow(): Date {
+export function useNow(): Date {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 30_000)
@@ -335,6 +335,7 @@ function TaskBlock({
         e.stopPropagation()
         onOpen?.(task)
       }}
+      data-d4-ev={tone ?? meta.colorKey}
       className={cn(
         "h-full w-full overflow-hidden rounded-lg border px-1.5 py-0.5 text-left shadow-sm",
         CHIP_BLOCK[tone ?? meta.colorKey],
@@ -379,7 +380,7 @@ function TaskBlock({
   )
 }
 
-function TimeGrid({
+export function TimeGrid({
   days,
   tasks,
   now,
@@ -548,6 +549,7 @@ function TimeGrid({
                       e.stopPropagation()
                       setOpenOverflow(isOpen ? null : { day: key, clusterId: cluster.clusterId })
                     }}
+                    data-d4-ev="blue"
                     className={cn(
                       "absolute z-[2] flex flex-col overflow-hidden rounded-lg border px-1.5 py-1 text-left shadow-sm",
                       CHIP_BLOCK.blue,
