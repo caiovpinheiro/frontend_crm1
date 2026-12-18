@@ -21,6 +21,7 @@ import {
 } from "@tabler/icons-react";
 
 import { EmptyState } from "@/components/crm/empty-state";
+import { D4DashTable, D4TableToggle } from "@/components/crm/dashboard/d4-dash-pieces";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
@@ -737,6 +738,7 @@ export function PipelineProgress({
 }) {
   const labelId = useId();
   const d4 = useUiD4Active();
+  const [table, setTable] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef({
     pointerId: -1,
@@ -770,7 +772,7 @@ export function PipelineProgress({
       el.removeEventListener("scroll", updateEdges);
       ro.disconnect();
     };
-  }, [stages.length, updateEdges]);
+  }, [stages.length, updateEdges, table]);
 
   const scrollByDir = useCallback((dir: -1 | 1) => {
     const el = scrollerRef.current;
@@ -886,12 +888,39 @@ export function PipelineProgress({
           </div>
           <div className="d4-scard-acts">
             {headerAction}
+            {stages.length > 0 ? (
+              <D4TableToggle on={table} onToggle={() => setTable((v) => !v)} title="Funil e progresso" />
+            ) : null}
             <Link href={pipelineHref} className="d4-btn" data-variant="ghost">
               <span>Pipeline</span>
               <IconArrowRight aria-hidden="true" />
             </Link>
           </div>
         </header>
+        {table && stages.length > 0 ? (
+          <D4DashTable
+            label="Funil por etapa"
+            columns={[
+              { label: "Etapa" },
+              { label: "Abertos", num: true },
+              { label: "Valor", num: true },
+              { label: "Entraram", num: true },
+              ...(hasFlow ? [{ label: "Saíram", num: true }] : []),
+              { label: "Perdas", num: true },
+            ]}
+            rows={stages.map((st) => ({
+              key: st.id,
+              cells: [
+                st.name,
+                formatCount(st.count),
+                formatMoney(st.value),
+                formatCount(Math.max(0, st.entered)),
+                ...(hasFlow ? [formatCount(Math.max(0, st.exited ?? 0))] : []),
+                formatCount(Math.max(0, st.lost)),
+              ],
+            }))}
+          />
+        ) : (
         <div className={sidebar ? "d4-fn" : "d4-fn d4-fn-solo"}>
           {sidebar}
           <div className="d4-fn-main">
@@ -971,6 +1000,7 @@ export function PipelineProgress({
             )}
           </div>
         </div>
+        )}
       </section>
     );
   }
