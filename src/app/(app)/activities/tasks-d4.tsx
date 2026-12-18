@@ -5,10 +5,10 @@
  * Parte A: cabeçalho, chips de tipo com o progresso do dia, troca de visão
  * (Lista, Dia, Semana, Mês), Filtros (busca, situação, período e escopo, que a
  * tela atual já tinha) e a visão Lista em blocos (Atrasadas, Manhã, Tarde,
- * Amanhã) com concluir na linha. Dia/Semana/Mês usam as grades atuais dentro
- * do cartão D4 até a parte B.
+ * Amanhã) com concluir na linha. Parte B (`tasks-d4-cal.tsx`): grade de
+ * horários de Dia/Semana, Agenda do dia e a janelinha do evento.
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
@@ -42,14 +42,12 @@ import {
   SCOPE_FILTERS,
   dateAtHour,
   SITUATION_OPTIONS,
-  TimeGrid,
   useNow,
   type ActivityScopeFilter,
 } from "@/components/crm/tasks-view";
 import type { Activity, ActivityKind } from "@/lib/activities-data";
 import {
   dateKey,
-  dayPeriodTitle,
   isTaskCompleted,
   monthPeriodTitle,
   taskStart,
@@ -60,11 +58,25 @@ import {
   tasksForMonth,
   tasksForWeek,
   weekDays,
-  weekPeriodTitle,
   type Task,
   type TaskSituationFilter,
 } from "@/lib/tasks-data";
 import { activityToTask } from "@/features/directory-v2/activity-adapter";
+import {
+  TYPE_ONE,
+  addDays,
+  byStart,
+  cap,
+  hhmm,
+  keyOf,
+  longDay,
+  plural,
+  shortDay,
+  type Item,
+} from "./tasks-d4-meta";
+import { EventPop, TimeGridD4 } from "./tasks-d4-cal";
+
+type OpenFn = (a: Activity, anchor: HTMLElement) => void;
 
 export type TasksD4View = "lista" | "dia" | "semana" | "mes";
 type TypeFilter = "all" | ActivityKind;
@@ -80,13 +92,6 @@ const TYPES: { id: TypeFilter; label: string; icon: TablerIcon }[] = [
   { id: "tarefa", label: "Tarefas", icon: IconListCheck },
   { id: "evento", label: "Eventos", icon: IconFlag },
 ];
-const TYPE_ONE: Record<ActivityKind, { label: string; icon: TablerIcon }> = {
-  ligacao: { label: "Ligação", icon: IconPhone },
-  reuniao: { label: "Reunião", icon: IconCalendarEvent },
-  email: { label: "E-mail", icon: IconMail },
-  tarefa: { label: "Tarefa", icon: IconListCheck },
-  evento: { label: "Evento", icon: IconFlag },
-};
 
 const VIEWS: { id: TasksD4View; label: string; icon: TablerIcon }[] = [
   { id: "lista", label: "Lista", icon: IconLayoutList },
@@ -103,39 +108,6 @@ const BUCKETS: { id: Bucket; label: string; icon: TablerIcon; danger?: boolean }
   { id: "tomorrow", label: "Amanhã", icon: IconCalendar },
 ];
 
-type Item = { activity: Activity; task: Task };
-
-function plural(n: number, one: string, many: string) {
-  return `${n} ${n === 1 ? one : many}`;
-}
-
-function cap(s: string) {
-  return s.charAt(0).toUpperCase() + s.slice(1);
-}
-
-function todayLabel(now: Date) {
-  return cap(
-    now.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }),
-  );
-}
-
-function keyOf(t: Task) {
-  return dateKey(taskStart(t));
-}
-
-function hhmm(d: Date) {
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-}
-
-function byStart(a: Item, b: Item) {
-  return taskStart(a.task).getTime() - taskStart(b.task).getTime();
-}
-
-function addDays(d: Date, n: number) {
-  const x = new Date(d);
-  x.setDate(x.getDate() + n);
-  return x;
-}
 
 /** Bloco da Lista; `null` = fora da Lista (outros dias ou concluída antes de hoje). */
 export function bucketOf(task: Task, now: Date): Bucket | null {
@@ -209,7 +181,6 @@ export function TasksD4({
     () => activities.filter((a) => Boolean(a.start)).map((a) => ({ activity: a, task: activityToTask(a) })),
     [activities],
   );
-  const byId = useMemo(() => new Map(items.map((i) => [i.activity.id, i.activity])), [items]);
 
   // Filtros da barra (busca, situação, período) valem para todas as visões; o tipo vem dos chips.
   const filtered = useMemo(
@@ -241,14 +212,20 @@ export function TasksD4({
     onScopeChange("all");
   }
 
-  const openTask = (t: Task) => {
-    const a = byId.get(t.id);
-    if (a) onOpen(a);
+  // Janelinha do evento (decisão 3a): todo clique numa tarefa abre o resumo; "Detalhes" abre o diálogo completo.
+  const [pop, setPop] = useState<{ id: string; anchor: HTMLElement } | null>(null);
+  const popRef = useRef(pop);
+  const openPop: OpenFn = (a, anchor) => {
+    popRef.current = { id: a.id, anchor };
+    setPop(popRef.current);
   };
-  const reschedule = (t: Task, next: Date) => {
-    const a = byId.get(t.id);
-    if (a) onReschedule(a, next);
-  };
+  const closePop = useCallback((restoreFocus: boolean) => {
+    const p = popRef.current;
+    popRef.current = null;
+    setPop(null);
+    if (restoreFocus && p?.anchor.isConnected) p.anchor.focus();
+  }, []);
+  const popItem = pop ? items.find((i) => i.activity.id === pop.id) : undefined;
 
   let body: ReactNode;
   if (error) {
@@ -271,18 +248,16 @@ export function TasksD4({
         type={type}
         filtered={activeFilters > 0}
         onClearType={() => setType("all")}
-        onOpen={onOpen}
+        onOpen={openPop}
         onToggleDone={onToggleDone}
         pendingId={pendingId}
       />
     );
   } else {
-    const tasks = filtered.map((i) => i.task);
     body = (
       <CalendarBody
         view={view}
         cursor={cursor}
-        tasks={tasks}
         items={filtered}
         now={now}
         onSelectDate={setCursor}
@@ -290,10 +265,9 @@ export function TasksD4({
           setCursor(d);
           setView("dia");
         }}
-        onOpenTask={openTask}
-        onOpen={onOpen}
+        onOpen={openPop}
         onCreateAt={onCreateAt}
-        onReschedule={reschedule}
+        onReschedule={onReschedule}
         onToggleDone={onToggleDone}
         pendingId={pendingId}
       />
@@ -308,7 +282,7 @@ export function TasksD4({
           <div className="d4-tk-idt">
             <h1 className="d4-page-title">Tarefas</h1>
             <p className="d4-tk-sub">
-              {todayLabel(now)} · {plural(pendingToday, "pendente hoje", "pendentes hoje")}
+              {longDay(now)} · {plural(pendingToday, "pendente hoje", "pendentes hoje")}
             </p>
           </div>
           <div className="d4-tk-acts">
@@ -392,6 +366,17 @@ export function TasksD4({
 
         {body}
       </main>
+      {pop && popItem ? (
+        <EventPop
+          item={popItem}
+          anchor={pop.anchor}
+          now={now}
+          pending={pendingId === popItem.activity.id}
+          onClose={closePop}
+          onToggleDone={onToggleDone}
+          onDetails={onOpen}
+        />
+      ) : null}
     </div>
   );
 }
@@ -414,8 +399,7 @@ function RangeNav({
   const inRange =
     view === "dia" ? tasksForDay(cursor, tasks) : view === "semana" ? tasksForWeek(cursor, tasks) : tasksForMonth(cursor, tasks);
   const late = inRange.filter((t) => taskMatchesSituation(t, "overdue", now)).length;
-  const title =
-    view === "dia" ? cap(dayPeriodTitle(cursor)) : view === "semana" ? weekPeriodTitle(cursor) : cap(monthPeriodTitle(cursor));
+  const title = view === "dia" ? longDay(cursor) : view === "semana" ? weekTitle(cursor) : cap(monthPeriodTitle(cursor));
   const unit = view === "dia" ? ["Dia anterior", "Próximo dia"] : view === "semana" ? ["Semana anterior", "Próxima semana"] : ["Mês anterior", "Próximo mês"];
   function step(dir: number) {
     const next = new Date(cursor);
@@ -456,6 +440,16 @@ function RangeNav({
   );
 }
 
+const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+
+/** "13 – 19 de dezembro de 2026" (protótipo rangeLabel). */
+export function weekTitle(cursor: Date) {
+  const [a, b] = [weekDays(cursor)[0], weekDays(cursor)[6]];
+  if (a.getMonth() === b.getMonth()) return `${a.getDate()} – ${b.getDate()} de ${MONTHS[b.getMonth()]} de ${b.getFullYear()}`;
+  const y = a.getFullYear() !== b.getFullYear() ? ` de ${a.getFullYear()}` : "";
+  return `${a.getDate()} de ${MONTHS[a.getMonth()]}${y} – ${b.getDate()} de ${MONTHS[b.getMonth()]} de ${b.getFullYear()}`;
+}
+
 /* ── Lista (protótipo .planner) ── */
 
 function Planner({
@@ -473,7 +467,7 @@ function Planner({
   type: TypeFilter;
   filtered: boolean;
   onClearType: () => void;
-  onOpen: (a: Activity) => void;
+  onOpen: OpenFn;
   onToggleDone: (a: Activity, done: boolean) => void;
   pendingId?: string | null;
 }) {
@@ -557,7 +551,7 @@ export function TaskList({
 }: {
   items: Item[];
   now: Date;
-  onOpen: (a: Activity) => void;
+  onOpen: OpenFn;
   onToggleDone: (a: Activity, done: boolean) => void;
   pendingId?: string | null;
 }) {
@@ -589,7 +583,7 @@ export function TaskList({
               <IconCheck aria-hidden />
             </button>
             <div className="d4-tk-main">
-              <button type="button" className="d4-tk-title" aria-haspopup="dialog" onClick={() => onOpen(a)}>
+              <button type="button" className="d4-tk-title" aria-haspopup="dialog" onClick={(e) => onOpen(a, e.currentTarget)}>
                 {a.title}
               </button>
               <span className="d4-tk-meta">
@@ -638,17 +632,15 @@ export function TaskList({
   );
 }
 
-/* ── Dia, Semana e Mês: grades atuais no cartão D4 (visual D4 na parte B) ── */
+/* ── Dia, Semana e Mês (protótipo d4-cal.js) ── */
 
 function CalendarBody({
   view,
   cursor,
-  tasks,
   items,
   now,
   onSelectDate,
   onOpenDay,
-  onOpenTask,
   onOpen,
   onCreateAt,
   onReschedule,
@@ -657,15 +649,13 @@ function CalendarBody({
 }: {
   view: Exclude<TasksD4View, "lista">;
   cursor: Date;
-  tasks: Task[];
   items: Item[];
   now: Date;
   onSelectDate: (d: Date) => void;
   onOpenDay: (d: Date) => void;
-  onOpenTask: (t: Task) => void;
-  onOpen: (a: Activity) => void;
+  onOpen: OpenFn;
   onCreateAt: (d: Date) => void;
-  onReschedule: (t: Task, next: Date) => void;
+  onReschedule: (a: Activity, next: Date) => void;
   onToggleDone: (a: Activity, done: boolean) => void;
   pendingId?: string | null;
 }) {
@@ -683,7 +673,7 @@ function CalendarBody({
             <div className="d4-scard-head">
               <h2 className="d4-scard-title" id={`d4-wk-${key}`}>
                 <button type="button" className="d4-tk-daylink" aria-current={isToday ? "date" : undefined} onClick={() => onOpenDay(d)}>
-                  {cap(d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }))}
+                  {shortDay(d)}
                 </button>
               </h2>
               {isToday ? <D4Badge tone="info">Hoje</D4Badge> : null}
@@ -712,7 +702,7 @@ function CalendarBody({
       <section className="d4-scard d4-tk-msel" aria-labelledby="d4-tk-msel">
         <div className="d4-scard-head">
           <h2 className="d4-scard-title" id="d4-tk-msel">
-            {cap(sel.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }))}
+            {shortDay(sel)}
           </h2>
           <span className="d4-count" aria-label={plural(list.length, "tarefa", "tarefas")}>
             {list.length}
@@ -727,14 +717,61 @@ function CalendarBody({
     );
   }
 
+  const grid =
+    view === "mes" ? null : (
+      <TimeGridD4
+        days={view === "dia" ? [cursor] : weekDays(cursor)}
+        items={items}
+        now={now}
+        wide={view === "dia"}
+        onOpen={onOpen}
+        onOpenDay={onOpenDay}
+        onCreateAt={onCreateAt}
+        onReschedule={onReschedule}
+      />
+    );
+
+  // Dia: grade + "Agenda do dia" ao lado (protótipo vDia).
+  if (view === "dia") {
+    const key = dateKey(cursor);
+    const day = items.filter((i) => keyOf(i.task) === key).sort(byStart);
+    const pend = day.filter((i) => !isTaskCompleted(i.task)).length;
+    return (
+      <div className="d4-cal-day">
+        <section className="d4-scard d4-tk-cal" data-grid="" aria-label="Calendário do dia">
+          {grid}
+        </section>
+        <section className="d4-scard d4-cal-side" aria-labelledby="d4-cal-ag">
+          <div className="d4-scard-head">
+            <span className="d4-scard-ic">
+              <IconListCheck aria-hidden />
+            </span>
+            <h2 className="d4-scard-title" id="d4-cal-ag">
+              Agenda do dia
+            </h2>
+            <span className="d4-count" aria-label={plural(pend, "pendente", "pendentes")}>
+              {pend}
+            </span>
+          </div>
+          {day.length ? (
+            <TaskList items={day} now={now} onOpen={onOpen} onToggleDone={onToggleDone} pendingId={pendingId} />
+          ) : (
+            <D4State kind="empty" icon={IconCalendar} title="Nada agendado" text="Nenhuma tarefa neste dia." headingLevel={3} />
+          )}
+        </section>
+      </div>
+    );
+  }
+
   return (
     <>
       {mobileWeek}
       <section
         className="d4-scard d4-tk-cal"
         data-month={view === "mes" ? "" : undefined}
+        data-grid={view === "mes" ? undefined : ""}
         data-has-mobile={mobileWeek ? "" : undefined}
-        aria-label={view === "dia" ? "Calendário do dia" : view === "semana" ? "Semana" : "Mês"}
+        aria-label={view === "semana" ? "Semana" : "Mês"}
       >
         {view === "mes" ? (
           <MonthTable
@@ -747,14 +784,7 @@ function CalendarBody({
             onCreateAt={onCreateAt}
           />
         ) : (
-          <TimeGrid
-            days={view === "dia" ? [cursor] : weekDays(cursor)}
-            tasks={view === "dia" ? tasksForDay(cursor, tasks) : tasksForWeek(cursor, tasks)}
-            now={now}
-            onOpen={onOpenTask}
-            onCreateAt={onCreateAt}
-            onReschedule={onReschedule}
-          />
+          grid
         )}
       </section>
       {monthDay}
@@ -781,7 +811,7 @@ function MonthTable({
   now: Date;
   onSelect: (d: Date) => void;
   onOpenDay: (d: Date) => void;
-  onOpen: (a: Activity) => void;
+  onOpen: OpenFn;
   onCreateAt: (d: Date) => void;
 }) {
   const month = cursor.getMonth();
@@ -824,7 +854,7 @@ function MonthTable({
               const ev = byDay.get(k) ?? [];
               const lateN = ev.filter((i) => taskMatchesSituation(i.task, "overdue", now)).length;
               const label =
-                cap(d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })) +
+                shortDay(d) +
                 ": " +
                 (ev.length
                   ? plural(ev.length, "tarefa", "tarefas") + (lateN ? `, ${plural(lateN, "atrasada", "atrasadas")}` : "")
@@ -870,7 +900,7 @@ function MonthTable({
                                 data-done={done || undefined}
                                 aria-haspopup="dialog"
                                 aria-label={`${ty.label}: ${a.title}, ${hhmm(taskStart(task))}${late ? ", atrasada" : done ? ", concluída" : ""}`}
-                                onClick={() => onOpen(a)}
+                                onClick={(e) => onOpen(a, e.currentTarget)}
                               >
                                 <ty.icon aria-hidden />
                                 <span className="d4-cal-ev-n">{hhmm(taskStart(task))}</span>

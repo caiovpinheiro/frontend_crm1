@@ -335,7 +335,6 @@ function TaskBlock({
         e.stopPropagation()
         onOpen?.(task)
       }}
-      data-d4-ev={tone ?? meta.colorKey}
       className={cn(
         "h-full w-full overflow-hidden rounded-lg border px-1.5 py-0.5 text-left shadow-sm",
         CHIP_BLOCK[tone ?? meta.colorKey],
@@ -380,7 +379,7 @@ function TaskBlock({
   )
 }
 
-export function TimeGrid({
+function TimeGrid({
   days,
   tasks,
   now,
@@ -549,7 +548,6 @@ export function TimeGrid({
                       e.stopPropagation()
                       setOpenOverflow(isOpen ? null : { day: key, clusterId: cluster.clusterId })
                     }}
-                    data-d4-ev="blue"
                     className={cn(
                       "absolute z-[2] flex flex-col overflow-hidden rounded-lg border px-1.5 py-1 text-left shadow-sm",
                       CHIP_BLOCK.blue,
