@@ -45,6 +45,7 @@ import {
 import { FlowConditionConfig } from "./flow-condition-config"
 import { FlowRoundRobinConfig } from "./flow-round-robin-config"
 import { cn } from "@/lib/utils"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 
 const HIDE_EDITOR_KEYS = new Set([
   "timeoutGotoStepId",
@@ -112,6 +113,7 @@ function pruneTriggerEdges<E extends { source: string; sourceHandle?: string | n
 }
 
 export function NodeConfigPanel({ id, data }: { id: string; data: FlowNodeData }) {
+  const d4 = useUiD4Active()
   const { updateNodeData, setEdges } = useReactFlow()
   const allNodes = useNodes<Node<FlowNodeData>>()
 
@@ -222,8 +224,10 @@ export function NodeConfigPanel({ id, data }: { id: string; data: FlowNodeData }
 
   return (
     <div
+      {...(d4 ? { role: "group", "aria-label": "Configuração do passo" } : {})}
       className={cn(
         "nodrag nopan cursor-default border-t border-border bg-[var(--color-bg-card)] px-3.5 py-4",
+        d4 && "d4-fxc-cfg",
         isTrigger && "[&_label]:text-xs",
       )}
     >

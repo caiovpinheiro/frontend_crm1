@@ -3369,3 +3369,89 @@
 @media (prefers-reduced-motion: reduce) {
   .ui-d4 .d4-fx-ex { transition: none; }
 }
+
+/* ───────────────────────────── Automações — cards do passo ─────────────────────────────
+   Protótipo d4-fx.css (.fx-node): caixa 320px com faixa interna de 4px na cor
+   da família, cabeçalho tile+título+#N, saídas com divisor e alça colorida
+   pela rota, rodapé Sucessos/Alertas/Erros. Cards "preenchidos" (gatilho,
+   condição, transferir automação, fins) viram data-d4-fill. A clássica não
+   usa nada daqui (classes d4-fxc-* só entram com a nova interface ativa). */
+.ui-d4 .d4-fxc { --d4-fxc-acc: var(--status-warning); --d4-fxc-on: oklch(0.99 0.003 264); --d4-fxc-on90: oklch(1 0 0 / 0.9); --d4-fxc-on86: oklch(1 0 0 / 0.86); --d4-fxc-fill: color-mix(in oklab, var(--d4-fxc-acc) 88%, oklch(0.22 0.04 265)); --d4-fxc-wac: oklch(0.5 0.099 170); --d4-fxf-border: var(--border); --d4-fxf-bg: oklch(0.948 0.003 0); --d4-fxf-fg: var(--foreground); --d4-fxf-ph: var(--muted-foreground); --d4-fxf-bg-focus: var(--card); display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--card); color: var(--foreground); box-shadow: inset 0 4px 0 var(--d4-fxc-acc), var(--d-card-shadow); cursor: pointer; user-select: none; transition: box-shadow var(--d-motion) ease, opacity var(--d-motion) ease; }
+.ui-d4 .d4-fxc[data-d4-fam="brand"] { --d4-fxc-acc: var(--primary); }
+.ui-d4 .d4-fxc[data-d4-fam="message"] { --d4-fxc-acc: var(--status-success); }
+.ui-d4 .d4-fxc[data-d4-fam="condition"] { --d4-fxc-acc: var(--d4-fx-cyan); }
+.ui-d4 .d4-fxc[data-d4-fam="finish"] { --d4-fxc-acc: var(--status-danger); }
+.ui-d4 .d4-fxc[data-d4-fam="webhook"] { --d4-fxc-acc: var(--muted-foreground); }
+.ui-d4 .d4-fxc:hover { box-shadow: inset 0 4px 0 var(--d4-fxc-acc), var(--d-card-shadow-hover); }
+.ui-d4 .d4-fxc[data-d4-sel] { outline: 2px solid var(--d-selected-rule); outline-offset: 2px; box-shadow: inset 0 4px 0 var(--d4-fxc-acc), var(--d-card-shadow-hover); cursor: default; }
+.ui-d4 .d4-fx-canvas .react-flow__node:focus-visible .d4-fxc { outline: 2px solid var(--d-selected-rule); outline-offset: 2px; }
+.ui-d4 .d4-fxc[data-d4-fill] { border-color: transparent; background: var(--d4-fxc-fill); color: var(--d4-fxc-on); box-shadow: var(--d-card-shadow); }
+.ui-d4 .d4-fxc[data-d4-fill]:hover { box-shadow: var(--d-card-shadow-hover); }
+.ui-d4 .d4-fxc[data-d4-fill][data-d4-sel] { box-shadow: var(--d-card-shadow-hover); }
+
+/* Alças: entrada 10px na cor da família; saída 12px na cor da rota. */
+.ui-d4 .d4-fxc .d4-fxc-tgt { width: 10px; height: 10px; min-width: 10px; min-height: 10px; border: 2px solid var(--card); border-radius: 50%; background: var(--d4-fxc-acc); left: -1px; }
+.ui-d4 .d4-fxc .d4-fxc-h { width: 12px; height: 12px; min-width: 12px; min-height: 12px; border: 2px solid var(--card); border-radius: 50%; transition: transform var(--d-motion) ease; }
+.ui-d4 .d4-fxc .d4-fxc-h::after { content: ""; position: absolute; inset: -10px; }
+.ui-d4 .d4-fxc .d4-fxc-h:hover { transform: translate(50%, -50%) scale(1.4); }
+.ui-d4 .d4-fxc[data-d4-fill] .d4-fxc-h { border-color: var(--d4-fxc-fill); }
+.ui-d4 .d4-fxc .d4-fxc-tgt.d4-fxc-tgt-off { opacity: 0; pointer-events: none; }
+
+/* Cabeçalho. */
+.ui-d4 .d4-fxc .d4-fxc-nh { gap: 10px; padding: 16px 14px 6px; }
+.ui-d4 .d4-fxc .d4-fxc-ti { width: 28px; height: 28px; border-radius: 8px; background: color-mix(in oklab, var(--d4-fxc-acc) 15%, var(--card)); color: color-mix(in oklab, var(--d4-fxc-acc) 82%, var(--foreground)); }
+.ui-d4 .d4-fxc[data-d4-fill] .d4-fxc-ti { background: oklch(1 0 0 / 0.22); color: inherit; }
+.ui-d4 .d4-fxc .d4-fxc-ntt { display: block; font: 600 0.875rem/1.25rem var(--font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-fxc .d4-fxc-act { width: 24px; height: 24px; border-radius: 6px; color: inherit; transition: background-color var(--d-motion) ease, color var(--d-motion) ease; }
+.ui-d4 .d4-fxc .d4-fxc-act:hover { background: color-mix(in oklab, currentColor 12%, transparent); }
+.ui-d4 .d4-fxc .d4-fxc-del:hover { color: var(--status-danger-fg); }
+.ui-d4 .d4-fxc[data-d4-fill] .d4-fxc-del:hover { color: inherit; background: oklch(0 0 0 / 0.15); }
+.ui-d4 .d4-fxc .d4-fxc-ref { padding: 1px 6px; border-radius: var(--radius-tag); background: var(--muted); color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-mono); }
+.ui-d4 .d4-fxc[data-d4-fill] .d4-fxc-ref { background: oklch(0 0 0 / 0.2); color: inherit; }
+
+/* Corpo: resumo e mensagem. */
+.ui-d4 .d4-fxc .d4-fxc-nb { display: grid; gap: 4px; padding: 0 14px 12px; font: 400 0.8125rem/1.25rem var(--font-sans); color: var(--muted-foreground); }
+.ui-d4 .d4-fxc[data-d4-fill] .d4-fxc-nb { color: var(--d4-fxc-on90); }
+.ui-d4 .d4-fxc .d4-fxc-msg { color: var(--foreground); }
+.ui-d4 .d4-fxc[data-d4-fill] .d4-fxc-msg { color: inherit; }
+.ui-d4 .d4-fxc .d4-fxc-ph { font-style: italic; color: var(--muted-foreground); }
+.ui-d4 .d4-fxc[data-d4-fill] .d4-fxc-ph { color: var(--d4-fxc-on90); }
+.ui-d4 .d4-fxc .d4-fxc-wa { font: 600 0.75rem/1.25rem var(--font-sans); color: var(--d4-fxc-wac); }
+
+/* Saídas. */
+.ui-d4 .d4-fxc .d4-fxc-outs { border-top-color: var(--d-divider); }
+.ui-d4 .d4-fxc .d4-fxc-oh { border-bottom-color: var(--d-divider); color: var(--muted-foreground); }
+.ui-d4 .d4-fxc .d4-fxc-oh .font-bold { color: var(--foreground); }
+.ui-d4 .d4-fxc .d4-fxc-out { min-height: 32px; padding: 5px 18px 5px 14px; border-bottom-color: var(--d-divider); font: 500 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-fxc[data-d4-fill] .d4-fxc-outs { border-top-color: oklch(1 0 0 / 0.18); }
+.ui-d4 .d4-fxc[data-d4-fill] .d4-fxc-oh { border-bottom-color: oklch(1 0 0 / 0.18); color: var(--d4-fxc-on90); }
+.ui-d4 .d4-fxc[data-d4-fill] .d4-fxc-oh .font-bold { color: inherit; }
+.ui-d4 .d4-fxc[data-d4-fill] .d4-fxc-out { border-bottom-color: oklch(1 0 0 / 0.18); background: oklch(0 0 0 / 0.08); }
+.ui-d4 .d4-fxc .d4-fxc-add { padding: 4px 14px; border-bottom: 1px solid var(--d-divider); color: var(--muted-foreground); font: 500 0.75rem/1rem var(--font-sans); transition: background-color var(--d-motion) ease, color var(--d-motion) ease; }
+.ui-d4 .d4-fxc .d4-fxc-add:hover { background: color-mix(in oklab, currentColor 6%, transparent); color: var(--foreground); }
+.ui-d4 .d4-fxc .d4-fxc-outs > :last-child > .d4-fxc-out { border-bottom: 0; }
+.ui-d4 .d4-fxc .d4-fxc-outs > .d4-fxc-add:last-child { border-bottom: 0; }
+
+/* Rodapé de números: número forte em --foreground, cor no rótulo. */
+.ui-d4 .d4-fxc .d4-fxc-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: auto; border-top: 1px solid var(--d-divider); border-radius: 0 0 calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px); background: color-mix(in oklab, var(--muted) 55%, var(--card)); }
+.ui-d4 .d4-fxc .d4-fxc-st { display: grid; justify-items: center; padding: 7px 4px 8px; border-left: 1px solid var(--d-divider); border-radius: 0; transition: background-color var(--d-motion) ease; }
+.ui-d4 .d4-fxc .d4-fxc-st:first-child { border-left: 0; border-bottom-left-radius: calc(var(--radius-card) - 1px); }
+.ui-d4 .d4-fxc .d4-fxc-st:last-child { border-bottom-right-radius: calc(var(--radius-card) - 1px); }
+.ui-d4 .d4-fxc .d4-fxc-st:hover { background: color-mix(in oklab, currentColor 6%, transparent); }
+.ui-d4 .d4-fxc .d4-fxc-num { font: 900 0.875rem/1.25rem var(--font-sans); color: var(--foreground); }
+.ui-d4 .d4-fxc .d4-fxc-stl { font: 500 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-fxc[data-d4-fill] .d4-fxc-stats { border-top-color: oklch(1 0 0 / 0.18); background: oklch(0 0 0 / 0.12); }
+.ui-d4 .d4-fxc[data-d4-fill] .d4-fxc-st { border-left-color: oklch(1 0 0 / 0.18); }
+.ui-d4 .d4-fxc[data-d4-fill] .d4-fxc-num { color: inherit; }
+
+/* Bandeira de fim de fluxo. */
+.ui-d4 .d4-fxc .d4-fxc-fin { top: -10px; right: -10px; width: 24px; height: 24px; border: 2px solid var(--card); border-radius: 50%; background: var(--status-danger); color: var(--status-danger-solid-fg); }
+
+/* Configuração dentro do próprio card (como no protótipo). */
+.ui-d4 .d4-fxc .d4-fxc-cfg { --d4-fxf-h: 40px; --d4-fxf-lh: 38px; --d4-fxf-r: 14px; display: grid; gap: 12px; padding: 14px 16px 16px; border-top: 1px solid var(--d-divider); background: var(--card); color: var(--foreground); cursor: auto; user-select: text; }
+.ui-d4 .d4-fxc .d4-fxc-cfg label { font: 500 0.8125rem/1.125rem var(--font-sans); color: var(--foreground); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-d4 .d4-fxc { transition: none; }
+  .ui-d4 .d4-fxc .d4-fxc-h { transition: none; }
+}
