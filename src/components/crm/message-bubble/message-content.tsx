@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { IconDownload, IconFile, IconPlayerPlay, IconStarFilled } from "@tabler/icons-react"
+import { IconDownload, IconFile, IconPhotoOff, IconPlayerPlay, IconStarFilled } from "@tabler/icons-react"
 import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import {
@@ -25,23 +25,30 @@ function MediaFallback({
   kind,
   isOutgoing,
   label,
+  unavailable,
   href,
 }: {
   kind: "image" | "video" | "document"
   isOutgoing: boolean
   label: string
+  /** "Imagem indisponível" etc.: na D4 aparece mesmo quando há legenda/nome. */
+  unavailable: string
   href?: string | null
 }) {
   const d4 = useUiD4Active()
   const Icon = kind === "video" ? IconPlayerPlay : IconFile
   if (d4) {
+    const D4Icon = kind === "image" ? IconPhotoOff : Icon
+    const isFile = kind === "document"
+    const extra = label !== unavailable ? label : null
     const d4Body = (
       <>
         <span className="d4-bub-tile" aria-hidden="true">
-          <Icon />
+          <D4Icon />
         </span>
         <span className="d4-bub-file-tx">
-          <strong>{label}</strong>
+          <strong title={isFile ? label : undefined}>{isFile ? label : unavailable}</strong>
+          {isFile && extra ? <span>{unavailable}</span> : null}
         </span>
         {href ? <IconDownload className="d4-bub-file-ic" aria-hidden="true" /> : null}
       </>
@@ -51,9 +58,14 @@ function MediaFallback({
         {d4Body}
       </a>
     ) : (
-      <div className="d4-bub-file" data-unavailable="">
-        {d4Body}
-      </div>
+      <>
+        <div className="d4-bub-file" data-unavailable="">
+          {d4Body}
+        </div>
+        {!isFile && extra ? (
+          <CaptionText caption={extra} isOutgoing={isOutgoing} />
+        ) : null}
+      </>
     )
   }
   const body = (
@@ -255,6 +267,7 @@ export function MessageContent({
         kind={kind}
         isOutgoing={isOutgoing}
         label={mediaFileLabel(content, labels[kind])}
+        unavailable={labels[kind]}
       />
     )
   }

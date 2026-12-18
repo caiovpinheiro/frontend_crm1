@@ -79,6 +79,17 @@ export const MessageBubble = memo(function MessageBubble({
     !!message.mediaUrl &&
     (mediaKind === "image" || mediaKind === "video") &&
     isPlaceholderContent(message.content ?? "")
+  // D4 (protótipo `.bub-foot`): sem texto onde encaixar o horário, ele vai
+  // numa linha própria — por cima, cobria o baixar e o "Ver" do cartão.
+  const hasSharedContacts =
+    /^contacts?$/i.test(message.messageType ?? "") && !!message.sharedContacts?.length
+  const metaBelow =
+    d4 &&
+    !hasButtons &&
+    (hasSharedContacts ||
+      mediaKind === "audio" ||
+      mediaKind === "document" ||
+      (!!mediaKind && (!message.mediaUrl || timeOverMedia)))
 
   // Menu WhatsApp-like em qualquer bolha não-nota — recebidas e enviadas
   // (citar/reagir/fixar/favoritar/encaminhar na própria mensagem, como o
@@ -151,7 +162,7 @@ export const MessageBubble = memo(function MessageBubble({
   }
 
   const metaReserve =
-    !hasButtons && !timeOverMedia ? (
+    !hasButtons && !timeOverMedia && !metaBelow ? (
       <MetaReserve
         time={message.time}
         isOutgoing={isOutgoing}
@@ -343,7 +354,8 @@ export const MessageBubble = memo(function MessageBubble({
             isBot={isBot}
             isCampaign={isCampaign}
             hasButtons={hasButtons}
-            timeOverMedia={timeOverMedia}
+            timeOverMedia={timeOverMedia && !metaBelow}
+            below={metaBelow}
             deliveryStale={deliveryStale}
           />
           {/* Badge de reação: sobrepõe a borda inferior (não o horário, que

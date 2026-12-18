@@ -17,6 +17,7 @@ export function BubbleMeta({
   isCampaign,
   hasButtons,
   timeOverMedia,
+  below = false,
   deliveryStale,
   d4 = false,
 }: {
@@ -28,6 +29,8 @@ export function BubbleMeta({
   isCampaign: boolean
   hasButtons: boolean
   timeOverMedia: boolean
+  /** D4: linha própria abaixo da mídia (`.bub-foot` do protótipo). */
+  below?: boolean
   deliveryStale: boolean
 }) {
   return (
@@ -37,6 +40,8 @@ export function BubbleMeta({
         "pointer-events-none select-none items-center gap-0.5 whitespace-nowrap text-[10.5px] leading-none",
         hasButtons
           ? "mt-1.5 flex w-full justify-end"
+          : below
+          ? "mt-0.5 flex w-full justify-end"
           : "absolute bottom-2 right-3 inline-flex",
         timeOverMedia &&
           "rounded px-1 py-0.5 text-white shadow-[0_1px_2px_rgba(0,0,0,0.55)] [text-shadow:0_1px_2px_rgba(0,0,0,0.75)] bg-black/35",
