@@ -1512,6 +1512,21 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
       };
     },
   },
+  // Perfil do usuário logado (Configurações › Perfil); sem isto a tela cai no erro.
+  {
+    test: (u, method) => method === "GET" && u.pathname === "/api/profile",
+    handler: () => ({
+      id: USER.id,
+      name: USER.name,
+      email: USER.email,
+      role: USER.role,
+      avatarUrl: null,
+      phone: "(11) 99999-0000",
+      signature: "Gestor · Demo",
+      closingMessage: null,
+      chatTheme: "azul",
+    }),
+  },
   // Preferências do usuário: no preview a chave "Nova interface" fica só no
   // navegador (`crm-ui`, ver `src/lib/ui-variant.ts`); sem isto o fallback
   // responde sem `appearance` e a interface volta para a atual.
@@ -1524,7 +1539,8 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
       } catch {
         /* localStorage indisponível */
       }
-      return { appearance: { theme: null, ui } };
+      // `sidebar.items` vazio = menu padrão do catálogo (Perfil › Menu lateral).
+      return { appearance: { theme: null, ui }, sidebar: { items: [] } };
     },
   },
   // Contatos: `/api/tags?counts=1` e `/api/custom-fields` devolvem LISTA (não

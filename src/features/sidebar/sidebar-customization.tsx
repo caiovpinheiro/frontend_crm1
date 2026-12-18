@@ -94,6 +94,12 @@ interface SidebarItemsEditorProps {
   /** Handler opcional do botao "Restaurar padrao" (catalogo completo). */
   onReset?: () => void;
   className?: string;
+  /**
+   * Nova interface (D4): linhas do protótipo (.d4-sfield, como Campos
+   * personalizados) e sem o "Restaurar padrão" — o pai põe o botão ao lado
+   * do Salvar.
+   */
+  d4?: boolean;
 }
 
 /**
@@ -106,6 +112,7 @@ export function SidebarItemsEditor({
   disabled,
   onReset,
   className,
+  d4 = false,
 }: SidebarItemsEditorProps) {
   const dragIndex = React.useRef<number | null>(null);
 
@@ -131,6 +138,83 @@ export function SidebarItemsEditor({
       onChange(SIDEBAR_CATALOG.map((i) => ({ key: i.key, enabled: true })));
     }
   };
+
+  if (d4) {
+    return (
+      <ul className={cn("d4-sfields", className)} aria-label="Itens do menu lateral, na ordem em que aparecem">
+        {items.map((it, idx) => {
+          const meta = getSidebarCatalogItem(it.key);
+          if (!meta) return null;
+          const Icon = meta.icon;
+          return (
+            <li
+              key={it.key}
+              className="d4-sfield"
+              data-d4-off={it.enabled ? undefined : ""}
+              draggable={!disabled}
+              onDragStart={() => {
+                dragIndex.current = idx;
+              }}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (dragIndex.current !== null && dragIndex.current !== idx) {
+                  move(dragIndex.current, idx);
+                }
+                dragIndex.current = null;
+              }}
+            >
+              <span className="d4-sfield-grip" title="Arraste para reordenar" aria-hidden>
+                <GripVertical />
+              </span>
+              <span className="d4-smove">
+                <button
+                  type="button"
+                  onClick={() => move(idx, idx - 1)}
+                  disabled={disabled || idx === 0}
+                  aria-label={`Mover ${meta.title} para cima`}
+                >
+                  <ChevronUp aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => move(idx, idx + 1)}
+                  disabled={disabled || idx === items.length - 1}
+                  aria-label={`Mover ${meta.title} para baixo`}
+                >
+                  <ChevronDown aria-hidden />
+                </button>
+              </span>
+              <span className="d4-scard-ic" aria-hidden>
+                <Icon />
+              </span>
+              <span className="d4-sfield-t">
+                <span className="d4-stag">
+                  <span className="d4-scell-name">{meta.title}</span>
+                  {meta.locked ? (
+                    <span className="d4-badge">
+                      <Lock aria-hidden />
+                      Obrigatório
+                    </span>
+                  ) : null}
+                </span>
+                <span className="d4-meta">{meta.description}</span>
+              </span>
+              <button
+                type="button"
+                role="switch"
+                className="d4-sw"
+                aria-checked={it.enabled}
+                aria-label={`Mostrar ${meta.title} no menu lateral`}
+                disabled={disabled || meta.locked}
+                onClick={() => toggle(it.key)}
+              />
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
 
   return (
     <div className={className}>

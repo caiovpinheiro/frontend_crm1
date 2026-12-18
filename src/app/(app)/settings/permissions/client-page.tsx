@@ -184,24 +184,26 @@ function Sidebar({
   ];
 
   return (
-    <aside className="flex min-w-0 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-base)] shadow-[var(--glass-shadow)] backdrop-blur-md v2-dark:bg-[var(--glass-bg-modal)] lg:h-full lg:min-h-0">
+    <aside data-d4-part="acc" className="flex min-w-0 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-base)] shadow-[var(--glass-shadow)] backdrop-blur-md v2-dark:bg-[var(--glass-bg-modal)] lg:h-full lg:min-h-0">
       {/* Header + segmented (um contexto por vez) */}
-      <div className="flex flex-col gap-3 border-b border-[var(--glass-border-subtle)] px-3.5 pb-3 pt-3">
+      <div data-d4-part="acc-head" className="flex flex-col gap-3 border-b border-[var(--glass-border-subtle)] px-3.5 pb-3 pt-3">
         <div className="flex items-center gap-2">
           <span className="text-[var(--brand-primary)]">
             <IconShieldCheck size={16} />
           </span>
-          <h2 className="font-display text-[13px] font-bold text-[var(--text-primary)]">
+          <h2 data-d4-part="acc-title" className="font-display text-[13px] font-bold text-[var(--text-primary)]">
             Acessos
           </h2>
         </div>
-        <div className="flex gap-1 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] p-1">
+        <div data-d4-part="acc-seg" className="flex gap-1 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] p-1">
           {TABS.map((t) => {
             const on = tab === t.id;
             return (
               <button
                 key={t.id}
                 type="button"
+                data-d4-part="acc-seg-item"
+                aria-pressed={on}
                 onClick={() => setTab(t.id)}
                 className={cn(
                   "flex flex-1 items-center justify-center gap-1.5 rounded-[7px] px-2 py-1.5 font-display text-[12px] font-bold transition-colors",
@@ -212,6 +214,7 @@ function Sidebar({
               >
                 {t.label}
                 <span
+                  data-d4-part="acc-seg-n"
                   className={cn(
                     "rounded-full px-1.5 text-[10px] font-bold leading-4",
                     on
@@ -238,6 +241,7 @@ function Sidebar({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar…"
+            data-d4-part="acc-search"
             className="h-8 w-full rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] pl-8 pr-2 font-display text-[12.5px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]/30"
           />
         </div>
@@ -245,6 +249,7 @@ function Sidebar({
           <button
             type="button"
             onClick={handleAdd}
+            data-d4-part="acc-add"
             className="flex h-8 shrink-0 items-center gap-1 rounded-[var(--radius-md)] bg-[var(--brand-primary)] px-2.5 font-display text-[12px] font-bold text-white shadow-[0_3px_12px_rgba(91,111,245,0.3)] transition-colors hover:bg-[var(--brand-primary-dark)]"
           >
             <IconPlus size={13} />
@@ -254,7 +259,7 @@ function Sidebar({
       </div>
 
       {/* Lista do contexto ativo */}
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2.5 pb-2.5">
+      <div data-d4-part="acc-list" className="flex min-h-0 min-w-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2.5 pb-2.5">
         {tab === "role" && (
           <>
             {filteredRoles.map((r) => (
@@ -312,6 +317,8 @@ function RowShell({
     <button
       type="button"
       onClick={onClick}
+      data-d4-part="acc-row"
+      aria-current={active ? "true" : undefined}
       className={cn(
         "relative flex w-full items-center gap-2.5 rounded-[var(--radius-md)] px-2.5 py-2 text-left transition-colors",
         active
@@ -320,11 +327,12 @@ function RowShell({
       )}
     >
       {active && (
-        <span className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-[var(--brand-primary)]" />
+        <span data-d4-part="acc-bar" className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-[var(--brand-primary)]" />
       )}
       {leading}
       <span className="min-w-0 flex-1">
         <span
+          data-d4-part="acc-row-t"
           className={cn(
             "block truncate font-display text-[12.5px] font-semibold leading-tight",
             active ? "text-[var(--brand-primary)]" : "text-[var(--text-primary)]",
@@ -333,7 +341,7 @@ function RowShell({
           {title}
         </span>
         {meta && (
-          <span className="mt-0.5 block truncate font-body text-[11px] leading-tight text-[var(--text-muted)]">
+          <span data-d4-part="acc-row-m" className="mt-0.5 block truncate font-body text-[11px] leading-tight text-[var(--text-muted)]">
             {meta}
           </span>
         )}
@@ -361,7 +369,7 @@ function RoleRow({
       active={active}
       onClick={onClick}
       leading={
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-[var(--color-primary-soft)] text-[var(--brand-primary)]">
+        <span data-d4-part="acc-tile" className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-[var(--color-primary-soft)] text-[var(--brand-primary)]">
           <Icon size={16} />
         </span>
       }
@@ -369,7 +377,7 @@ function RoleRow({
       meta={meta}
       trailing={
         role.isSystem ? (
-          <span className="shrink-0 rounded-full bg-[var(--glass-bg-strong)] px-2 py-0.5 font-display text-[9.5px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
+          <span data-d4-part="acc-base" className="shrink-0 rounded-full bg-[var(--glass-bg-strong)] px-2 py-0.5 font-display text-[9.5px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
             Base
           </span>
         ) : undefined

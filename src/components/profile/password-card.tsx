@@ -21,11 +21,13 @@ import {
 import { toast } from "sonner";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
+import { D4SettingsCard } from "@/components/crm/d4";
 import { GlassCard } from "@/components/crm/glass-card";
 import { InputGlass } from "@/components/crm/input-glass";
 import { SwitchGlass } from "@/components/crm/switch-glass";
 import { Label } from "@/components/ui/label";
 import { useConfirm } from "@/hooks/use-confirm";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { apiUrl } from "@/lib/api";
 import { runWithSessionRenewal } from "@/lib/session-renewal";
 import { signOutToLogin } from "@/lib/sign-out-to-login";
@@ -92,6 +94,7 @@ function Field({
 export function PasswordCard() {
   const { update } = useSession();
   const confirm = useConfirm();
+  const d4 = useUiD4Active();
   const [currentPassword, setCurrentPassword] = React.useState("");
   const [newPassword, setNewPassword] = React.useState("");
   const [confirmPassword, setConfirmPassword] = React.useState("");
@@ -165,6 +168,111 @@ export function PasswordCard() {
     });
     if (ok) revokeMutation.mutate(keepCurrent);
   };
+
+  if (d4) {
+    return (
+      <D4SettingsCard
+        icon={Key}
+        title="Senha e acesso"
+        meta="Ao trocar a senha, as sessões em outros dispositivos são encerradas; esta continua."
+      >
+        <form
+          className="d4-sform"
+          aria-label="Trocar senha"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (canSubmit) passwordMutation.mutate();
+          }}
+        >
+          <div className="d4-sfld">
+            <label htmlFor="current-password">Senha atual</label>
+            <InputGlass
+              id="current-password"
+              type="password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+            />
+          </div>
+          <div className="d4-sform-2">
+            <div className="d4-sfld">
+              <label htmlFor="new-password">Nova senha</label>
+              <InputGlass
+                id="new-password"
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                autoComplete="new-password"
+                aria-invalid={tooShort || undefined}
+                aria-describedby="new-password-h"
+                required
+              />
+              <p className="d4-shint" id="new-password-h" data-tone={tooShort ? "danger" : undefined}>
+                Use pelo menos 8 caracteres.
+              </p>
+            </div>
+            <div className="d4-sfld">
+              <label htmlFor="confirm-password">Confirmar nova senha</label>
+              <InputGlass
+                id="confirm-password"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                autoComplete="new-password"
+                aria-invalid={mismatch || undefined}
+                aria-describedby={mismatch ? "confirm-password-h" : undefined}
+                required
+              />
+              {mismatch ? (
+                <p className="d4-shint" id="confirm-password-h" data-tone="danger">
+                  As senhas não coincidem.
+                </p>
+              ) : null}
+            </div>
+          </div>
+          <div className="d4-sacts">
+            <button type="submit" className="d4-btn d4-btn-primary" disabled={!canSubmit}>
+              {passwordMutation.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <Key aria-hidden />}
+              <span>Atualizar senha</span>
+            </button>
+          </div>
+        </form>
+
+        <div className="d4-sopt" data-d4-wrap="">
+          <div className="d4-sopt-t">
+            <span className="d4-sopt-title">Outros dispositivos</span>
+            <span className="d4-meta">
+              Encerre as sessões abertas em outros navegadores e aparelhos, por exemplo num computador compartilhado.
+            </span>
+            <label className="d4-swl">
+              <button
+                type="button"
+                role="switch"
+                className="d4-sw"
+                aria-checked={keepCurrent}
+                disabled={busy}
+                onClick={() => setKeepCurrent((v) => !v)}
+              />
+              <span>Manter este dispositivo conectado</span>
+            </label>
+          </div>
+          <div className="d4-sopt-c">
+            <button
+              type="button"
+              className="d4-btn"
+              data-tone={keepCurrent ? undefined : "danger"}
+              disabled={busy}
+              onClick={() => void handleRevoke()}
+            >
+              {revokeMutation.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <LogOut aria-hidden />}
+              <span>{keepCurrent ? "Sair dos outros dispositivos" : "Sair de todos os dispositivos"}</span>
+            </button>
+          </div>
+        </div>
+      </D4SettingsCard>
+    );
+  }
 
   return (
     <GlassCard variant="overlay" className="min-w-0 p-5 sm:p-8">
