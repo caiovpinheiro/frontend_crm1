@@ -2173,3 +2173,216 @@
   .ui-d4 .d4-ct-note > .d4-btn { height: 44px; }
   .ui-d4 .d4-ct-note-input { height: 44px; }
 }
+
+/* ═══ Tarefas (protótipo vTasks + d4-cal.js) — parte A: cabeçalho, chips, visões e Lista ═══ */
+.ui-d4 .d4-tk-page { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; padding-bottom: 72px; font: 400 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-tk-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; }
+.ui-d4 .d4-tk-idt { display: flex; flex: 1 1 220px; flex-wrap: wrap; align-items: baseline; gap: 0 12px; min-width: 0; }
+.ui-d4 .d4-tk-idt > .d4-page-title { font: 700 1.375rem/1.875rem var(--font-sans); }
+.ui-d4 .d4-tk-sub { margin: 0; color: var(--muted-foreground); font: 400 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-tk-acts { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.ui-d4 .d4-tk-new[data-d4-cta] { gap: 8px; height: 40px; padding: 0 16px; background: var(--primary); box-shadow: none; color: var(--primary-foreground); font: 600 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-tk-new[data-d4-cta]:hover { background: color-mix(in oklab, var(--primary) 88%, black); }
+.ui-d4 .d4-tk-new > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-tk-spacer { flex: 1; }
+.ui-d4 .d4-tk-head { flex: none; }
+.ui-d4 .d4-tk-bar { flex: none; }
+.ui-d4 .d4-tk-nav { flex: none; }
+.ui-d4 .d4-planner { flex: none; }
+.ui-d4 .d4-tk-wk-m { flex: none; }
+
+/* Chips de tipo (protótipo .chip com aria-pressed; ícone na cor do tipo no calendário) */
+.ui-d4 .d4-tk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-tchip { display: inline-flex; flex: none; align-items: center; gap: 6px; height: var(--d-control); padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); white-space: nowrap; cursor: pointer; }
+.ui-d4 .d4-tchip:hover { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-tchip > svg { width: 16px; height: 16px; flex: none; }
+.ui-d4 .d4-tchip[aria-pressed="true"] { background: var(--d-selected); color: var(--primary-text); font-weight: 600; outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
+.ui-d4 .d4-tchip:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-tchip[data-tc="ligacao"] > svg { color: var(--tag-azul); }
+.ui-d4 .d4-tchip[data-tc="reuniao"] > svg { color: var(--tag-magenta); }
+.ui-d4 .d4-tchip[data-tc="email"] > svg { color: var(--tag-ceu); }
+.ui-d4 .d4-tchip[data-tc="tarefa"] > svg { color: var(--tag-ambar); }
+.ui-d4 .d4-tchip[data-tc="evento"] > svg { color: var(--tag-rosa); }
+.ui-d4 .d4-tchip[aria-pressed="true"] > svg { color: inherit; }
+.ui-d4 .d4-tk-prog { display: inline-flex; flex: none; align-items: center; gap: 8px; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-tk-prog > .d4-progress { width: 120px; }
+
+/* Visões e período (protótipo .cal-nav, .cal-step, .cal-range) */
+.ui-d4 .d4-tk-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-width: 0; }
+.ui-d4 .d4-tk-views { flex: none; }
+.ui-d4 .d4-tk-filters { gap: 8px; height: var(--d-control); padding: 0 16px; font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-tk-filters > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-tk-filters[data-on] { background: var(--d-selected); color: var(--primary-text); outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
+.ui-d4 .d4-tk-step { display: inline-flex; align-items: center; gap: 4px; }
+.ui-d4 .d4-tk-step > .d4-btn[data-variant="icon"] { background: transparent; box-shadow: none; }
+.ui-d4 .d4-tk-today { height: 36px; padding: 0 14px; font: 600 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-tk-range { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ui-d4 .d4-tk-range-t { margin: 0; font: var(--d-type-section); color: var(--foreground); }
+.ui-d4 .d4-tk-range-m { margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-tk-late { color: var(--status-danger); font-weight: 600; }
+
+/* Lista em blocos (protótipo .planner: colunas na ordem do dia) */
+.ui-d4 .d4-planner { columns: 3 340px; column-gap: var(--d-gap); }
+.ui-d4 .d4-planner > .d4-scard { width: 100%; margin: 0 0 var(--d-gap); break-inside: avoid; }
+.ui-d4 .d4-plan-head[data-tone="danger"] { margin: -20px -20px 0; padding: 16px 20px; border-radius: var(--radius-card) var(--radius-card) 0 0; background: var(--status-danger-soft); }
+.ui-d4 .d4-plan-head[data-tone="danger"] .d4-scard-title { color: var(--status-danger-fg); }
+.ui-d4 .d4-plan-head[data-tone="danger"] .d4-scard-ic { background: var(--status-danger-soft); color: var(--status-danger-fg); }
+.ui-d4 .d4-tk-empty { column-span: all; }
+.ui-d4 .d4-tk-page .d4-scard-title { flex: 1 1 0; min-width: 0; }
+
+/* Linha da tarefa (protótipo .tk) */
+.ui-d4 .d4-tk-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-tk { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; min-height: 56px; padding: 10px 0; }
+.ui-d4 .d4-tk + .d4-tk { border-top: 1px solid var(--d-divider); }
+.ui-d4 .d4-tk-check { position: relative; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 2px solid var(--border-control-hover); border-radius: 50%; background: transparent; color: transparent; cursor: pointer; }
+.ui-d4 .d4-tk-check::before { content: ""; position: absolute; inset: -10px; }
+.ui-d4 .d4-tk-check:hover { border-color: var(--status-success); }
+.ui-d4 .d4-tk-check[aria-checked="true"] { border-color: var(--status-success-solid); background: var(--status-success-solid); color: var(--status-success-solid-fg); }
+.ui-d4 .d4-tk-check > svg { width: 16px; height: 16px; stroke-width: 3; }
+.ui-d4 .d4-tk-check[aria-disabled="true"] { opacity: 0.6; cursor: progress; }
+.ui-d4 .d4-tk-check:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-tk-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ui-d4 .d4-tk-title { padding: 0; border: 0; background: none; color: inherit; font: 500 0.875rem/1.25rem var(--font-sans); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.ui-d4 .d4-tk-title:hover { text-decoration: underline; }
+.ui-d4 .d4-tk-title:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; border-radius: 4px; }
+.ui-d4 .d4-tk[data-done] .d4-tk-title { color: var(--muted-foreground); text-decoration: line-through; }
+.ui-d4 .d4-tk-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-tk-num { font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-tk-link { color: var(--primary-text); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.ui-d4 .d4-tk-link:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; border-radius: 4px; }
+.ui-d4 .d4-tk-end { display: flex; align-items: center; gap: 8px; }
+.ui-d4 .d4-tk-tile { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 .d4-tk-tile > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-tk-dept { max-width: 120px; overflow: hidden; color: var(--muted-foreground); font: var(--d-type-meta); text-overflow: ellipsis; white-space: nowrap; }
+
+/* Dia, Semana e Mês: grade atual dentro do cartão (visual D4 na parte B) */
+.ui-d4 .d4-tk-cal { flex: 1 1 auto; gap: 0; min-width: 0; min-height: 360px; padding: 12px; overflow: auto; }
+/* Blocos da grade no D4 (protótipo .cal-ev): fundo suave da cor, filete de 3px e texto de leitura */
+.ui-d4 [data-d4-ev] { --d4-ev: var(--color-chip-blue); border: 0; border-radius: 6px; background: color-mix(in oklab, var(--d4-ev) 16%, var(--card)); box-shadow: inset 3px 0 0 var(--d4-ev); color: var(--foreground); padding-left: 8px; }
+.ui-d4 [data-d4-ev]:hover { background: color-mix(in oklab, var(--d4-ev) 26%, var(--card)); }
+.ui-d4 [data-d4-ev="violet"] { --d4-ev: var(--color-chip-violet); }
+.ui-d4 [data-d4-ev="green"] { --d4-ev: var(--color-chip-green); }
+.ui-d4 [data-d4-ev="orange"] { --d4-ev: var(--color-chip-orange); }
+.ui-d4 [data-d4-ev="red"] { --d4-ev: var(--color-chip-red); }
+.ui-d4 [data-d4-ev] svg { color: var(--d4-ev); }
+.ui-d4 .d4-tk-wk-m { display: none; flex-direction: column; gap: var(--d-gap); }
+.ui-d4 .d4-tk-daylink { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ui-d4 .d4-tk-daylink[aria-current] { color: var(--primary); }
+.ui-d4 .d4-tk-daylink:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; border-radius: 4px; }
+.ui-d4 .d4-tk-free { margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+
+/* Mês (protótipo .cal-m): tabela com dia, eventos com a tinta do tipo e "+N mais" */
+.ui-d4 .d4-tk-cal[data-month] { padding: 0; overflow-y: auto; }
+.ui-d4 .d4-cal-m { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ui-d4 .d4-cal-m th { padding: 10px 8px 8px; color: var(--muted-foreground); font: var(--d-type-meta); font-weight: 600; text-align: left; }
+.ui-d4 .d4-cal-m abbr { text-decoration: none; }
+.ui-d4 .d4-cal-mc { height: 124px; padding: 0; border-top: 1px solid var(--d-divider); vertical-align: top; }
+.ui-d4 .d4-cal-mc + .d4-cal-mc { border-left: 1px solid var(--d-divider); }
+.ui-d4 .d4-cal-mc[data-out] { background: color-mix(in oklab, var(--muted) 55%, transparent); }
+.ui-d4 .d4-cal-mc-in { display: flex; flex-direction: column; gap: 2px; min-width: 0; height: 100%; padding: 4px; }
+.ui-d4 .d4-cal-mc-n { display: grid; align-self: flex-start; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--foreground); font: 600 0.8125rem/1 var(--font-sans); font-variant-numeric: tabular-nums; cursor: pointer; }
+.ui-d4 .d4-cal-mc-n:hover { background: var(--d-field-hover); }
+.ui-d4 .d4-cal-mc[data-out] .d4-cal-mc-n { color: var(--muted-foreground); font-weight: 500; }
+.ui-d4 .d4-cal-mc-n[aria-current] { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 .d4-cal-mc-l { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-cal-ev { --d4-tc: var(--tag-azul); display: flex; align-items: center; gap: 4px; width: 100%; min-width: 0; min-height: 24px; padding: 2px 6px 2px 8px; border: 0; border-radius: 6px; background: color-mix(in oklab, var(--d4-tc) 16%, var(--card)); box-shadow: inset 3px 0 0 var(--d4-tc); color: var(--foreground); font: 500 0.75rem/1rem var(--font-sans); text-align: left; cursor: pointer; }
+.ui-d4 .d4-cal-ev:hover { background: color-mix(in oklab, var(--d4-tc) 26%, var(--card)); }
+.ui-d4 .d4-cal-ev > svg { width: 14px; height: 14px; flex: none; }
+.ui-d4 .d4-cal-ev-n { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-cal-ev-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-cal-ev[data-done] { background: color-mix(in oklab, var(--d4-tc) 7%, var(--card)); color: var(--muted-foreground); }
+.ui-d4 .d4-cal-ev[data-done] .d4-cal-ev-t { text-decoration: line-through; }
+.ui-d4 .d4-cal-ev[data-late] { box-shadow: inset 3px 0 0 var(--status-danger-solid), inset 0 0 0 1px var(--status-danger-border); }
+.ui-d4 .d4-cal-ev > .d4-cal-ev-late { color: var(--status-danger); }
+.ui-d4 .d4-cal-ev[data-tc="reuniao"] { --d4-tc: var(--tag-magenta); }
+.ui-d4 .d4-cal-ev[data-tc="email"] { --d4-tc: var(--tag-ceu); }
+.ui-d4 .d4-cal-ev[data-tc="tarefa"] { --d4-tc: var(--tag-ambar); }
+.ui-d4 .d4-cal-ev[data-tc="evento"] { --d4-tc: var(--tag-rosa); }
+.ui-d4 .d4-cal-more { align-self: flex-start; padding: 2px 6px; border: 0; border-radius: 6px; background: transparent; color: var(--primary-text); font: 600 0.75rem/1rem var(--font-sans); cursor: pointer; }
+.ui-d4 .d4-cal-more:hover { background: var(--d-field-hover); }
+.ui-d4 .d4-cal-mc-n:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 1px; }
+.ui-d4 .d4-cal-ev:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 1px; }
+.ui-d4 .d4-cal-more:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 1px; }
+.ui-d4 .d4-cal-mc-b { display: none; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; width: 100%; height: 52px; padding: 6px 0 0; border: 0; background: transparent; color: var(--foreground); font: 600 0.875rem/1 var(--font-sans); font-variant-numeric: tabular-nums; cursor: pointer; }
+.ui-d4 .d4-cal-mc[data-out] .d4-cal-mc-b { color: var(--muted-foreground); font-weight: 500; }
+.ui-d4 .d4-cal-mc[data-today] .d4-cal-mc-b { color: var(--primary-text); }
+.ui-d4 .d4-cal-mc .d4-cal-mc-b[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 .d4-cal-mc-b:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -3px; }
+.ui-d4 .d4-cal-dots { display: flex; gap: 3px; min-height: 6px; }
+.ui-d4 .d4-cal-dots > i { --d4-tc: var(--tag-azul); width: 6px; height: 6px; border-radius: 50%; background: var(--d4-tc); }
+.ui-d4 .d4-cal-dots > i[data-late] { box-shadow: 0 0 0 1.5px var(--status-danger-solid); }
+.ui-d4 .d4-cal-mc-b[aria-pressed="true"] .d4-cal-dots > i { box-shadow: 0 0 0 1.5px var(--primary-foreground); }
+.ui-d4 .d4-cal-dots > i[data-tc="reuniao"] { --d4-tc: var(--tag-magenta); }
+.ui-d4 .d4-cal-dots > i[data-tc="email"] { --d4-tc: var(--tag-ceu); }
+.ui-d4 .d4-cal-dots > i[data-tc="tarefa"] { --d4-tc: var(--tag-ambar); }
+.ui-d4 .d4-cal-dots > i[data-tc="evento"] { --d4-tc: var(--tag-rosa); }
+.ui-d4 .d4-tk-msel { display: none; flex: none; }
+
+/* Filtros (o que a tela atual já tinha: busca, situação, responsável e período) */
+.ui-d4 .d4-tk-fpop { display: flex; flex-direction: column; gap: 12px; width: min(328px, calc(100vw - 24px)); padding: 12px; }
+.ui-d4 .d4-tk-fsearch { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: var(--radius-pill); background: var(--d-field); color: var(--muted-foreground); }
+.ui-d4 .d4-tk-fsearch > svg { width: 18px; height: 18px; flex: none; }
+.ui-d4 .d4-tk-fsearch > input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; color: var(--foreground); font: 400 0.875rem/1.25rem var(--font-sans); outline: none; }
+.ui-d4 .d4-tk-fsearch:focus-within { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
+.ui-d4 .d4-tk-fset { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ui-d4 .d4-tk-fset > legend { padding: 0 0 6px; color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-tk-fopts { display: flex; flex-wrap: wrap; gap: 6px; }
+.ui-d4 .d4-tk-fopts > .d4-tchip { height: 32px; padding: 0 12px; }
+.ui-d4 .d4-tk-fset > .d4-seg { align-self: flex-start; }
+.ui-d4 .d4-tk-frange { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ui-d4 .d4-tk-frange > label { display: flex; flex-direction: column; gap: 4px; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-tk-frange input { height: 40px; padding: 0 10px; border: 0; border-radius: 12px; background: var(--d-field); color: var(--foreground); font: 400 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-tk-frange input:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
+.ui-d4 .d4-tk-ffoot { display: flex; justify-content: flex-end; }
+
+/* Computador: Dia/Semana/Mês ocupam a altura da tela (protótipo .page[data-fill]) */
+@media (min-width: 721px) {
+  .ui-d4 .d4-tk-page[data-view="dia"] { height: 100%; padding-bottom: 16px; overflow: hidden; }
+  .ui-d4 .d4-tk-page[data-view="semana"] { height: 100%; padding-bottom: 16px; overflow: hidden; }
+  .ui-d4 .d4-tk-page[data-view="mes"] { height: 100%; padding-bottom: 16px; overflow: hidden; }
+}
+/* Celular: Semana vira um cartão por dia (protótipo .cal-wk-m) */
+@media (max-width: 720px) {
+  .ui-d4 .d4-tk-wk-m { display: flex; }
+  .ui-d4 .d4-tk-cal[data-has-mobile] { display: none; }
+  .ui-d4 .d4-tk-range { order: -1; flex: 1 1 100%; }
+  .ui-d4 .d4-tk-cal[data-month] { flex: none; min-height: 0; overflow: visible; }
+  .ui-d4 .d4-cal-mc { height: auto; }
+  .ui-d4 .d4-cal-m th { padding: 8px 0; text-align: center; }
+  .ui-d4 .d4-cal-mc-in { display: none; }
+  .ui-d4 .d4-cal-mc-b { display: flex; }
+  .ui-d4 .d4-tk-msel { display: flex; }
+}
+@media (max-width: 760px) {
+  .ui-d4 .d4-tk-page { gap: 16px; padding-bottom: 152px; }
+  .ui-d4 .d4-tk-head { flex-wrap: nowrap; align-items: flex-start; gap: 12px 16px; }
+  .ui-d4 .d4-tk-idt { display: block; }
+  .ui-d4 .d4-tk-idt > .d4-page-title { font-size: 1.5rem; }
+  .ui-d4 .d4-tk-sub { margin-top: 2px; }
+  .ui-d4 .d4-tk-acts { flex: none; }
+  .ui-d4 .d4-tk-new[data-d4-cta] { height: 44px; padding: 0 14px; }
+  .ui-d4 .d4-tk-bar { flex-wrap: nowrap; margin: -2px; padding: 2px; overflow-x: auto; scrollbar-width: none; }
+  .ui-d4 .d4-tk-bar > .d4-tk-spacer { display: none; }
+  .ui-d4 .d4-tchip { height: 44px; }
+  .ui-d4 .d4-tk-nav { gap: 8px 12px; }
+  .ui-d4 .d4-tk-views { flex: 1 1 100%; height: 44px; }
+  .ui-d4 .d4-tk-views > .d4-seg-item { position: relative; flex: 1 1 0; justify-content: center; padding: 0 8px; }
+  .ui-d4 .d4-tk-views > .d4-seg-item { height: 36px; }
+  .ui-d4 .d4-tk-views > .d4-seg-item::after { content: ""; position: absolute; inset: -4px 0; }
+  .ui-d4 .d4-tk-nav > .d4-tk-spacer { display: none; }
+  .ui-d4 .d4-tk-filters { height: 44px; }
+  .ui-d4 .d4-tk-step > .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
+  .ui-d4 .d4-tk-today { height: 44px; }
+  .ui-d4 .d4-tk-fopts > .d4-tchip { height: 44px; }
+  .ui-d4 .d4-tk-frange input { height: 44px; }
+  .ui-d4 .d4-tk-fsearch { height: 44px; }
+}
+/* Tarefas: alvos de 44px no toque sem mudar o desenho (mesmo recurso da ficha do contato) */
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-tk-title { position: relative; }
+  .ui-d4 .d4-tk-title::after { content: ""; position: absolute; inset: -12px 0; }
+  .ui-d4 .d4-tk-link { position: relative; z-index: 1; }
+  .ui-d4 .d4-tk-link::after { content: ""; position: absolute; inset: -14px 0; }
+  .ui-d4 .d4-tk-daylink { position: relative; }
+  .ui-d4 .d4-tk-daylink::after { content: ""; position: absolute; inset: -11px 0; }
+}

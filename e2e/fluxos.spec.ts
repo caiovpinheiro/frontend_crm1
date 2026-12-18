@@ -426,3 +426,38 @@ test("Contato: ficha abre com dados, negócios e histórico", async ({ page, ui,
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Tarefas: Lista em blocos, concluir na linha e trocar de visão", async ({ page, ui, pageErrors }) => {
+  await page.goto("/activities");
+  await expect(page.getByText("Algo deu errado")).toHaveCount(0);
+  if (ui === "d4") {
+    await expect(page.getByRole("heading", { level: 1, name: "Tarefas" })).toBeVisible();
+    // Blocos da Lista: Atrasadas (ontem) e Amanhã sempre têm tarefa nos dados de prévia.
+    await expect(page.getByRole("heading", { level: 2, name: "Atrasadas" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Amanhã" })).toBeVisible();
+    const tipos = page.getByRole("group", { name: "Filtrar por tipo" });
+    await expect(tipos.getByRole("button", { name: "Todas" })).toHaveAttribute("aria-pressed", "true");
+    // Concluir e desfazer pela caixa da linha.
+    const caixa = page.getByRole("checkbox", { name: "Concluída: Follow-up Acme" });
+    await caixa.click();
+    await expect(caixa).toHaveAttribute("aria-checked", "true");
+    await page.getByRole("button", { name: "Desfazer" }).first().click();
+    await expect(caixa).toHaveAttribute("aria-checked", "false");
+    // Filtro por tipo e volta.
+    await tipos.getByRole("button", { name: "Reuniões" }).click();
+    await expect(page.getByText("Follow-up Acme")).toHaveCount(0);
+    await tipos.getByRole("button", { name: "Todas" }).click();
+    // Visões: Semana e Mês.
+    const visoes = page.getByRole("group", { name: "Visualização" });
+    await visoes.getByRole("button", { name: "Semana" }).click();
+    await expect(page.getByRole("button", { name: "Próxima semana" })).toBeVisible();
+    await visoes.getByRole("button", { name: "Mês" }).click();
+    await expect(page.getByRole("table")).toBeVisible();
+    await visoes.getByRole("button", { name: "Lista" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "Atrasadas" })).toBeVisible();
+  } else {
+    await expect(page.locator(".d4-tk-page")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});

@@ -81,7 +81,7 @@ const CONTACTS = [
     company: { id: "co-1", name: "Acme Tech", domain: "acme.com" },
     tags: [TAGS[0], TAGS[1]],
     deals: [{ id: "dl-1", title: "Implantação CRM Acme", value: 48000, stageId: "st-3", stageName: "Proposta", productName: "CRM Pro" }],
-    activities: [{ id: "ac-1", type: "CALL", title: "Follow-up Acme", scheduledAt: "2026-06-02T15:00:00Z", completedAt: null }],
+    activities: [{ id: "atv-1", type: "CALL", title: "Follow-up Acme", scheduledAt: "2026-06-02T15:00:00Z", completedAt: null }],
   },
   {
     id: "ct-2", name: "Bruno Lima",         email: "bruno@example.com",   phone: "+5511999990008", avatarUrl: null,
@@ -91,7 +91,7 @@ const CONTACTS = [
     company: { id: "co-2", name: "Globex Logistics", domain: "globex.com.br" },
     tags: [TAGS[2]],
     deals: [{ id: "dl-2", title: "Renovação anual Globex", value: 120000, stageId: "st-4", stageName: "Negociação", productName: "ERP Lite" }],
-    activities: [{ id: "ac-2", type: "MEETING", title: "Reunião kickoff Globex", scheduledAt: "2026-06-03T10:00:00Z", completedAt: null }],
+    activities: [{ id: "atv-2", type: "MEETING", title: "Reunião kickoff Globex", scheduledAt: "2026-06-03T10:00:00Z", completedAt: null }],
   },
   {
     id: "ct-3", name: "Camila Rodrigues",   email: "camila.rodrigues@example.com",    phone: "+5511999990009", avatarUrl: null,
@@ -101,7 +101,7 @@ const CONTACTS = [
     company: { id: "co-3", name: "Initech Consultoria", domain: "initech.com" },
     tags: [TAGS[3]],
     deals: [{ id: "dl-3", title: "Consultoria Initech Q3", value: 32000, stageId: "st-2", stageName: "Qualificado", productName: "Consultoria" }],
-    activities: [{ id: "ac-3", type: "TASK", title: "Preparar proposta Initech", scheduledAt: "2026-06-01T18:00:00Z", completedAt: null }],
+    activities: [{ id: "atv-3", type: "TASK", title: "Preparar proposta Initech", scheduledAt: "2026-06-01T18:00:00Z", completedAt: null }],
   },
   {
     id: "ct-4", name: "Diego Almeida",      email: "diego@example.com", phone: "+5511999990010", avatarUrl: null,
@@ -111,7 +111,7 @@ const CONTACTS = [
     company: { id: "co-4", name: "Umbrella Saúde", domain: "umbrella.health" },
     tags: [TAGS[1]],
     deals: [{ id: "dl-4", title: "Upsell Umbrella Premium", value: 95000, stageId: "st-4", stageName: "Negociação", productName: "Enterprise" }],
-    activities: [{ id: "ac-4", type: "EMAIL", title: "Enviar contrato Umbrella", scheduledAt: "2026-05-30T14:00:00Z", completedAt: "2026-05-30T14:30:00Z" }],
+    activities: [{ id: "atv-4", type: "EMAIL", title: "Enviar contrato Umbrella", scheduledAt: "2026-05-30T14:00:00Z", completedAt: "2026-05-30T14:30:00Z" }],
   },
   {
     id: "ct-5", name: "Eduarda Silva",      email: "eduarda@example.com", phone: "+5511999990011", avatarUrl: null,
@@ -161,7 +161,7 @@ const CONTACTS = [
     company: { id: "co-6", name: "Stellar Educação", domain: "stellar.edu.br" },
     tags: [TAGS[2], TAGS[5]],
     deals: [{ id: "dl-8", title: "LMS Stellar Educação", value: 67000, stageId: "st-3", stageName: "Proposta", productName: "LMS Pro" }],
-    activities: [{ id: "ac-5", type: "MEETING", title: "Demo LMS Stellar", scheduledAt: "2026-06-04T14:00:00Z", completedAt: null }],
+    activities: [{ id: "atv-5", type: "MEETING", title: "Demo LMS Stellar", scheduledAt: "2026-06-04T14:00:00Z", completedAt: null }],
   },
   {
     id: "ct-10", name: "João Victor Nunes",  email: "joao@example.com",          phone: "+5511999990016", avatarUrl: null,
@@ -215,14 +215,22 @@ const DEALS = [
 ];
 
 /* ── Atividades ── */
+/** Datas relativas a hoje (hora local), para a Lista de Tarefas mostrar Atrasadas, Manhã, Tarde e Amanhã. */
+function mockAt(dayOffset: number, hh: number, mm = 0): string {
+  const d = new Date();
+  d.setDate(d.getDate() + dayOffset);
+  d.setHours(hh, mm, 0, 0);
+  return d.toISOString();
+}
+
 const ACTIVITIES = [
-  { id: "ac-1", type: "CALL",    title: "Follow-up Acme",            description: "Ligar pra Ana Beatriz após envio da proposta", completed: false, scheduledAt: "2026-06-02T15:00:00Z", completedAt: null,                   createdAt: "2026-05-31T10:00:00Z", user: { id: "u-demo-gestor", name: "Gestor Demo", email: "gestor.demo@example.com", avatarUrl: null }, contact: { id: "ct-1", name: "Ana Beatriz Costa",  email: "ana@example.com"         }, deal: { id: "dl-1", title: "Implantação CRM Acme",     stageId: "st-3" } },
-  { id: "ac-2", type: "MEETING", title: "Reunião kickoff Globex",    description: "Apresentação do time + cronograma",            completed: false, scheduledAt: "2026-06-03T10:00:00Z", completedAt: null,                   createdAt: "2026-05-30T12:00:00Z", user: { id: "u-demo-agente-a", name: "Agente Demo A",   email: "agente.a@example.com", avatarUrl: null }, contact: { id: "ct-2", name: "Bruno Lima",           email: "bruno@example.com"  }, deal: { id: "dl-2", title: "Renovação anual Globex",   stageId: "st-4" } },
-  { id: "ac-3", type: "TASK",    title: "Preparar proposta Initech", description: null,                                           completed: false, scheduledAt: "2026-06-01T18:00:00Z", completedAt: null,                   createdAt: "2026-05-29T09:00:00Z", user: { id: "u-demo-gestor", name: "Gestor Demo", email: "gestor.demo@example.com", avatarUrl: null }, contact: { id: "ct-3", name: "Camila Rodrigues",     email: "camila.rodrigues@example.com"   }, deal: { id: "dl-3", title: "Consultoria Initech Q3",   stageId: "st-2" } },
-  { id: "ac-4", type: "EMAIL",   title: "Enviar contrato Umbrella",  description: "Anexar contrato + termo aditivo",              completed: true,  scheduledAt: "2026-05-30T14:00:00Z", completedAt: "2026-05-30T14:30:00Z", createdAt: "2026-05-29T10:00:00Z", user: { id: "u-demo-agente-b",  name: "Agente Demo B",  email: "agente.b@example.com",  avatarUrl: null }, contact: { id: "ct-4", name: "Diego Almeida",        email: "diego@example.com" }, deal: { id: "dl-4", title: "Upsell Umbrella Premium",  stageId: "st-4" } },
-  { id: "ac-5", type: "MEETING", title: "Demo LMS Stellar",         description: "Demo do módulo LMS para equipe pedagógica",    completed: false, scheduledAt: "2026-06-04T14:00:00Z", completedAt: null,                   createdAt: "2026-05-28T08:00:00Z", user: { id: "u-demo-agente-c",  name: "Agente Demo C",    email: "agente.c@example.com",  avatarUrl: null }, contact: { id: "ct-9", name: "Isabela Ferreira",      email: "isabela@example.com" }, deal: { id: "dl-8", title: "LMS Stellar Educação",     stageId: "st-3" } },
-  { id: "ac-6", type: "CALL",    title: "Qualificar Pied Piper",     description: "Confirmar budget e prazo de decisão",          completed: true,  scheduledAt: "2026-05-27T11:00:00Z", completedAt: "2026-05-27T11:22:00Z", createdAt: "2026-05-26T14:00:00Z", user: { id: "u-demo-gestor", name: "Gestor Demo", email: "gestor.demo@example.com", avatarUrl: null }, contact: { id: "ct-5", name: "Eduarda Silva",         email: "eduarda@example.com" }, deal: { id: "dl-5", title: "Trial Pied Piper",           stageId: "st-1" } },
-  { id: "ac-7", type: "TASK",    title: "Onboarding João Victor",    description: null,                                           completed: false, scheduledAt: "2026-06-05T09:00:00Z", completedAt: null,                   createdAt: "2026-05-31T10:00:00Z", user: { id: "u-demo-agente-a", name: "Agente Demo A",   email: "agente.a@example.com", avatarUrl: null }, contact: { id: "ct-10", name: "João Victor Nunes",   email: "joao@example.com"        }, deal: null },
+  { id: "atv-1", type: "CALL",    title: "Follow-up Acme",            description: "Ligar pra Ana Beatriz após envio da proposta", completed: false, scheduledAt: mockAt(0, 16), completedAt: null,                   createdAt: "2026-05-31T10:00:00Z", user: { id: "u-demo-gestor", name: "Gestor Demo", email: "gestor.demo@example.com", avatarUrl: null }, contact: { id: "ct-1", name: "Ana Beatriz Costa",  email: "ana@example.com"         }, deal: { id: "dl-1", title: "Implantação CRM Acme",     stageId: "st-3" } },
+  { id: "atv-2", type: "MEETING", title: "Reunião kickoff Globex",    description: "Apresentação do time + cronograma",            completed: false, scheduledAt: mockAt(1, 10), completedAt: null,                   createdAt: "2026-05-30T12:00:00Z", user: { id: "u-demo-agente-a", name: "Agente Demo A",   email: "agente.a@example.com", avatarUrl: null }, contact: { id: "ct-2", name: "Bruno Lima",           email: "bruno@example.com"  }, deal: { id: "dl-2", title: "Renovação anual Globex",   stageId: "st-4" } },
+  { id: "atv-3", type: "TASK",    title: "Preparar proposta Initech", description: null,                                           completed: false, scheduledAt: mockAt(-1, 18), completedAt: null,                   createdAt: "2026-05-29T09:00:00Z", user: { id: "u-demo-gestor", name: "Gestor Demo", email: "gestor.demo@example.com", avatarUrl: null }, contact: { id: "ct-3", name: "Camila Rodrigues",     email: "camila.rodrigues@example.com"   }, deal: { id: "dl-3", title: "Consultoria Initech Q3",   stageId: "st-2" } },
+  { id: "atv-4", type: "EMAIL",   title: "Enviar contrato Umbrella",  description: "Anexar contrato + termo aditivo",              completed: true,  scheduledAt: mockAt(0, 9, 30), completedAt: mockAt(0, 9, 45), createdAt: "2026-05-29T10:00:00Z", user: { id: "u-demo-agente-b",  name: "Agente Demo B",  email: "agente.b@example.com",  avatarUrl: null }, contact: { id: "ct-4", name: "Diego Almeida",        email: "diego@example.com" }, deal: { id: "dl-4", title: "Upsell Umbrella Premium",  stageId: "st-4" } },
+  { id: "atv-5", type: "MEETING", title: "Demo LMS Stellar",         description: "Demo do módulo LMS para equipe pedagógica",    completed: false, scheduledAt: mockAt(3, 14), completedAt: null,                   createdAt: "2026-05-28T08:00:00Z", user: { id: "u-demo-agente-c",  name: "Agente Demo C",    email: "agente.c@example.com",  avatarUrl: null }, contact: { id: "ct-9", name: "Isabela Ferreira",      email: "isabela@example.com" }, deal: { id: "dl-8", title: "LMS Stellar Educação",     stageId: "st-3" } },
+  { id: "atv-6", type: "CALL",    title: "Qualificar Pied Piper",     description: "Confirmar budget e prazo de decisão",          completed: true,  scheduledAt: "2026-05-27T11:00:00Z", completedAt: "2026-05-27T11:22:00Z", createdAt: "2026-05-26T14:00:00Z", user: { id: "u-demo-gestor", name: "Gestor Demo", email: "gestor.demo@example.com", avatarUrl: null }, contact: { id: "ct-5", name: "Eduarda Silva",         email: "eduarda@example.com" }, deal: { id: "dl-5", title: "Trial Pied Piper",           stageId: "st-1" } },
+  { id: "atv-7", type: "TASK",    title: "Onboarding João Victor",    description: null,                                           completed: false, scheduledAt: mockAt(0, 11), completedAt: null,                   createdAt: "2026-05-31T10:00:00Z", user: { id: "u-demo-agente-a", name: "Agente Demo A",   email: "agente.a@example.com", avatarUrl: null }, contact: { id: "ct-10", name: "João Victor Nunes",   email: "joao@example.com"        }, deal: null },
 ];
 
 /* ── Conversas ── */
@@ -1539,6 +1547,19 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
   {
     test: (u) => u.pathname === "/api/activities",
     handler: () => ({ items: ACTIVITIES, total: ACTIVITIES.length, page: 1, perPage: 50 }),
+  },
+  {
+    // Detalhe e concluir/reabrir na prévia (a API real grava completed/completedAt).
+    test: (u, method) => (method === "GET" || method === "PUT" || method === "PATCH") && /^\/api\/activities\/[^/]+$/.test(u.pathname),
+    handler: (u, init) => {
+      const found = ACTIVITIES.find((a) => a.id === u.pathname.split("/")[3]);
+      if (!found) return { ok: false };
+      if ((init?.method ?? "GET").toUpperCase() === "GET") return found;
+      const patch = parseMockBody(init) as { completed?: boolean; completedAt?: string | null };
+      if (typeof patch.completed === "boolean") found.completed = patch.completed;
+      if (patch.completedAt !== undefined) (found as { completedAt: string | null }).completedAt = patch.completedAt;
+      return found;
+    },
   },
 
   /* ── Automations ── */
