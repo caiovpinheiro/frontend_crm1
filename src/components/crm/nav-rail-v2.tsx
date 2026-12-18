@@ -45,6 +45,7 @@ import { useSharedAgentStatus } from "@/components/crm/agent-status-context";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 import { useUserRole } from "@/hooks/use-user-role";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { useSettingsDrawer } from "@/features/settings/settings-drawer-context";
 import { cn } from "@/lib/utils";
 import { isPreviewMode, PREVIEW_USER } from "@/lib/preview-mode";
@@ -265,11 +266,16 @@ export function NavRailV2({ className }: { className?: string }) {
   // coluna do trilho automaticamente — sem `position: fixed` (que quebrava
   // o layout, deixando o main "flutuando" fora da viewport) e sem precisar
   // tocar em cada page shell.
-  const [expanded, setExpanded] = useState(false);
+  const [expandedPref, setExpandedPref] = useState(false);
+  // D4 abaixo de 1100px: sempre recolhida e sem a seta, como no protótipo. A
+  // preferência salva não muda e volta a valer a partir de 1100px.
+  const narrow = useMediaQuery("(max-width: 1099px)");
+  const railLocked = d4 && narrow;
+  const expanded = expandedPref && !railLocked;
   useEffect(() => {
     try {
       const next = window.localStorage.getItem(SIDEBAR_EXPANDED_CACHE) === "1";
-      setExpanded(next);
+      setExpandedPref(next);
     } catch {
       /* localStorage indisponivel — ignora */
     }
@@ -284,7 +290,7 @@ export function NavRailV2({ className }: { className?: string }) {
     };
   }, [expanded]);
   function toggleExpanded() {
-    setExpanded((v) => {
+    setExpandedPref((v) => {
       const next = !v;
       try {
         window.localStorage.setItem(SIDEBAR_EXPANDED_CACHE, next ? "1" : "0");
@@ -555,7 +561,7 @@ export function NavRailV2({ className }: { className?: string }) {
           />
         </DropdownMenu>
       )}
-        <button
+        {!railLocked && <button
           type="button"
           onClick={toggleExpanded}
           data-d4-rail-toggle={d4 ? "" : undefined}
@@ -568,7 +574,7 @@ export function NavRailV2({ className }: { className?: string }) {
           ) : (
             <ChevronsRight className="size-3.5" aria-hidden="true" />
           )}
-        </button>
+        </button>}
       </div>
 
       {/* Miolo rolavel — quando ha overflow, chevrons piscantes indicam scroll.

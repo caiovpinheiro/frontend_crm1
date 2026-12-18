@@ -74,3 +74,32 @@ test("barra lateral: rótulos sob os ícones na D4, só ícones na atual", async
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("barra lateral abaixo de 1100px: recolhida e sem seta na D4, preferência mantida", async ({ page, ui, pageErrors }) => {
+  const salva = () => page.evaluate(() => window.localStorage.getItem("crm:sidebar-expanded"));
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.goto("/activities");
+  const nav = page.getByRole("navigation", { name: "Navegação principal" });
+  const recolher = nav.getByRole("button", { name: "Recolher navegação" });
+  await nav.getByRole("button", { name: "Expandir menu" }).click();
+  await expect(recolher).toBeVisible();
+
+  await page.setViewportSize({ width: 1099, height: 900 });
+  if (ui === "d4") {
+    const tarefas = nav.locator(".d4-rail-item", { hasText: "Tarefas" });
+    await expect(tarefas).toBeVisible();
+    await expect(nav.getByRole("button", { name: /Expandir menu|Recolher navegação/ })).toHaveCount(0);
+    // Recarregar estreito também não mexe na preferência salva.
+    await page.reload();
+    await expect(tarefas).toBeVisible();
+    await expect(nav.getByRole("button", { name: /Expandir menu|Recolher navegação/ })).toHaveCount(0);
+  } else {
+    await expect(recolher).toBeVisible();
+  }
+  expect(await salva()).toBe("1");
+
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await expect(recolher).toBeVisible();
+  expect(await salva()).toBe("1");
+  expect(pageErrors).toEqual([]);
+});
