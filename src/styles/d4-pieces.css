@@ -294,10 +294,12 @@
 .ui-d4 [data-d4-part="side-tab"]:hover { background: var(--ctl-bg-hover); color: var(--foreground); }
 .ui-d4 [data-d4-part="side-tab"][aria-pressed="true"] { border: 0; background: var(--primary); box-shadow: none; color: var(--primary-foreground); font-weight: 600; }
 
-.ui-d4 [data-d4-part="aside"] [data-d4-part="blk"] { border: 0; border-radius: 16px; background: var(--d-work); box-shadow: none; }
+/* Blocos e campos da lateral no branco do cartão com o fio do divisor (pedido
+   do usuário: o --d-work em área grande lia como cinza). */
+.ui-d4 [data-d4-part="aside"] [data-d4-part="blk"] { border: 0; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--d-divider); }
 .ui-d4 [data-d4-part="aside"] [data-d4-part="blk-title"] { color: var(--muted-foreground); font: 600 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 [data-d4-part="aside"] [data-d4-part="blk-title"] svg { color: var(--muted-foreground); }
-.ui-d4 [data-d4-part="aside"] [data-d4-part="cell"] { border: 0; border-radius: 12px; background: var(--card); }
+.ui-d4 [data-d4-part="aside"] [data-d4-part="cell"] { border: 0; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1px var(--d-divider); }
 .ui-d4 [data-d4-part="aside"] [data-d4-part="cell-label"] { font: var(--d-type-meta); color: var(--muted-foreground); }
 .ui-d4 [data-d4-part="aside"] [data-d4-part="group"] > button > span { color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); letter-spacing: 0.02em; }
 .ui-d4 [data-d4-part="aside"] [data-d4-part="group"] > button > svg { color: var(--muted-foreground); }
@@ -1110,7 +1112,7 @@
 .ui-d4 .d4-cas-deal:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-cas-bar { display: flex; align-items: center; gap: 8px; }
 .ui-d4 .d4-cas-bar > h2 { flex: 1; margin: 0; font: 600 1.125rem/1.5rem var(--font-sans); color: var(--foreground); }
-.ui-d4 .d4-cas-fields { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-cas-fields { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--d-divider); }
 .ui-d4 .d4-cas-fields > h3 { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--muted-foreground); font: 600 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 .d4-cas-fields > h3 > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-cas-fields > dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
@@ -1150,7 +1152,7 @@
    (Voltar, título 700 22/30, legenda K05 e Mais ações), lateral em cartão de
    360 px (padding 20, raio 28, gap 14) e cartão da conversa (padding 8/20/16,
    raio 20), 20 px entre eles. Celular: barra Voltar | Chat · Negócio. */
-.ui-d4 [data-d4-part="dws-root"] { background: var(--d-canvas); }
+.ui-d4 [data-d4-part="dws-root"] { background: var(--background); }
 .ui-d4 .d4-dws { gap: 8px; }
 .ui-d4 .d4-dws-head { display: flex; flex: none; align-items: flex-start; gap: 8px 16px; min-width: 0; padding: 0 4px; }
 .ui-d4 .d4-dws-head > .d4-dws-back { flex: none; width: 40px; height: 40px; margin-top: 8px; color: var(--foreground); }
