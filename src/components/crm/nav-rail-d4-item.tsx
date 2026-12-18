@@ -15,6 +15,7 @@ export function NavRailD4Item({
   icon: Icon,
   active,
   count,
+  countNoun = ["não lida", "não lidas"],
   pulse,
   intentProps,
 }: {
@@ -23,6 +24,8 @@ export function NavRailD4Item({
   icon: ComponentType<{ size?: number; "aria-hidden"?: boolean }>;
   active: boolean;
   count: number;
+  /** O que o contador conta, no singular e no plural (leitor de tela). */
+  countNoun?: readonly [string, string];
   pulse: boolean;
   intentProps?: HTMLAttributes<HTMLAnchorElement>;
 }) {
@@ -48,7 +51,7 @@ export function NavRailD4Item({
         {title}
         {count > 0 ? (
           <span className="d4-sr">
-            , {count} não lida{count === 1 ? "" : "s"}
+            , {count} {countNoun[count === 1 ? 0 : 1]}
           </span>
         ) : null}
       </span>

@@ -45,7 +45,8 @@ import { useSharedAgentStatus } from "@/components/crm/agent-status-context";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 import { useUserRole } from "@/hooks/use-user-role";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
-import { useMediaQuery } from "@/hooks/use-media-query";
+import { useIsMobile, useMediaQuery } from "@/hooks/use-media-query";
+import { useOverdueTaskCount } from "@/features/directory-v2/hooks";
 import { useSettingsDrawer } from "@/features/settings/settings-drawer-context";
 import { cn } from "@/lib/utils";
 import { isPreviewMode, PREVIEW_USER } from "@/lib/preview-mode";
@@ -364,6 +365,13 @@ export function NavRailV2({ className }: { className?: string }) {
   if (computedNavItems.length > 0) lastNavItemsRef.current = computedNavItems;
   const navItems =
     computedNavItems.length > 0 ? computedNavItems : lastNavItemsRef.current;
+  // Contadores com consulta própria: só na D4, com a barra na tela e o item na
+  // lista do usuário. Espera as permissões: sem elas o filtro deixa tudo passar.
+  const isMobile = useIsMobile();
+  const canCount = d4 && mounted && !isMobile && Boolean(session?.user) && (isSuperAdmin || Boolean(myPerms));
+  const overdueTasks = useOverdueTaskCount(
+    canCount && computedNavItems.some((i) => i.key === "activities"),
+  );
   useEffect(() => {
     const preview = isPreviewMode();
     const sessUser = session?.user;
@@ -608,10 +616,16 @@ export function NavRailV2({ className }: { className?: string }) {
           return navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeHrefs.has(item.href);
-            const alert = navAlertForKey(item.key, navAlerts);
+            const isTasks = item.key === "activities";
+            const alert = isTasks
+              ? { count: overdueTasks, pulse: false }
+              : navAlertForKey(item.key, navAlerts);
+            const countNoun = isTasks
+              ? (["atrasada", "atrasadas"] as const)
+              : (["não lida", "não lidas"] as const);
             const alertTitle =
               alert.count > 0
-                ? `${item.title} (${alert.count} não lida${alert.count === 1 ? "" : "s"})`
+                ? `${item.title} (${alert.count} ${countNoun[alert.count === 1 ? 0 : 1]})`
                 : item.title;
             // Hover/foco/toque no Inbox aquece a lista (FE-23).
             const intentProps = inboxPrefetchIntentProps(item.href);
@@ -641,6 +655,7 @@ export function NavRailV2({ className }: { className?: string }) {
                   icon={Icon}
                   active={isActive}
                   count={alert.count}
+                  countNoun={countNoun}
                   pulse={alert.pulse}
                   intentProps={intentProps}
                 />
