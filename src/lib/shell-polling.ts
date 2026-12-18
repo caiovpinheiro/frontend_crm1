@@ -13,6 +13,11 @@ export const EMAIL_ACCOUNTS_POLL_MS = 5 * 60_000;
 /** Tarefas atrasadas na barra lateral (D4). Criar, concluir ou remarcar tarefa atualiza na hora. */
 export const OVERDUE_TASKS_POLL_MS = 5 * 60_000;
 
+/** "Cliente respondeu" na barra lateral (D4), fora da Inbox. */
+export const NAV_INBOX_COUNT_POLL_MS = 5 * 60_000;
+/** Cache de `GET /api/conversations?counts=1` no backend: pedir antes disso não traz nada novo. */
+export const INBOX_COUNTS_BACKEND_CACHE_MS = 90_000;
+
 /** `/api/app-revision` — detector de deploy compartilhado (banner + mobile). */
 export const APP_REVISION_POLL_MS = 3 * 60_000;
 

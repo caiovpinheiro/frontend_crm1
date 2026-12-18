@@ -123,3 +123,22 @@ test("barra lateral: tarefas atrasadas no contador, só na D4, e concluir diminu
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("barra lateral: \"Cliente respondeu\" no contador da Inbox, só na D4", async ({ page, ui, pageErrors }) => {
+  await page.goto("/activities");
+  const inbox = page.getByRole("navigation", { name: "Navegação principal" }).getByRole("link", { name: /^Inbox/ });
+  await expect(inbox).toBeVisible();
+  if (ui === "d4") {
+    const contador = inbox.locator(".d4-count");
+    await expect(contador).toHaveText(/^\d+$/);
+    await expect(inbox).toHaveAccessibleName(/^Inbox ?, \d+ clientes? respond(eu|eram)$/);
+    // Segue com número dentro da própria Inbox.
+    await inbox.click();
+    await expect(page).toHaveURL(/\/inbox/);
+    await expect(contador).toHaveText(/^\d+$/);
+  } else {
+    await expect(inbox).toHaveAccessibleName("Inbox");
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});

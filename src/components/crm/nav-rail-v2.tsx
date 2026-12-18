@@ -47,6 +47,7 @@ import { useUserRole } from "@/hooks/use-user-role";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useIsMobile, useMediaQuery } from "@/hooks/use-media-query";
 import { useOverdueTaskCount } from "@/features/directory-v2/hooks";
+import { useNavInboxCount } from "@/features/inbox-v2/hooks/use-nav-inbox-count";
 import { useSettingsDrawer } from "@/features/settings/settings-drawer-context";
 import { cn } from "@/lib/utils";
 import { isPreviewMode, PREVIEW_USER } from "@/lib/preview-mode";
@@ -372,6 +373,10 @@ export function NavRailV2({ className }: { className?: string }) {
   const overdueTasks = useOverdueTaskCount(
     canCount && computedNavItems.some((i) => i.key === "activities"),
   );
+  const inboxWaiting = useNavInboxCount(
+    canCount && computedNavItems.some((i) => i.key === "inbox"),
+    pathname === "/inbox" || pathname.startsWith("/inbox/"),
+  );
   useEffect(() => {
     const preview = isPreviewMode();
     const sessUser = session?.user;
@@ -616,13 +621,16 @@ export function NavRailV2({ className }: { className?: string }) {
           return navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeHrefs.has(item.href);
-            const isTasks = item.key === "activities";
-            const alert = isTasks
-              ? { count: overdueTasks, pulse: false }
+            const ownCount =
+              item.key === "activities"
+                ? { count: overdueTasks, noun: ["atrasada", "atrasadas"] as const }
+                : item.key === "inbox"
+                  ? { count: inboxWaiting, noun: ["cliente respondeu", "clientes responderam"] as const }
+                  : null;
+            const alert = ownCount
+              ? { count: ownCount.count, pulse: false }
               : navAlertForKey(item.key, navAlerts);
-            const countNoun = isTasks
-              ? (["atrasada", "atrasadas"] as const)
-              : (["não lida", "não lidas"] as const);
+            const countNoun = ownCount?.noun ?? (["não lida", "não lidas"] as const);
             const alertTitle =
               alert.count > 0
                 ? `${item.title} (${alert.count} ${countNoun[alert.count === 1 ? 0 : 1]})`
