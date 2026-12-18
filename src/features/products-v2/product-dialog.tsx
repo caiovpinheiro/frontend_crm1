@@ -590,8 +590,8 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
   }, [catalogs, catalogId]);
 
   const couponsCard = (
-    <div className={sectionClass}>
-      <p className={sectionTitleClass}>
+    <div className={sectionClass} data-d4-part="psec">
+      <p className={sectionTitleClass} data-d4-part="psec-title">
         <IconTicket size={14} /> Cupons
       </p>
       <CouponsSection value={coupons} onChange={setCoupons} />
@@ -630,11 +630,11 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
     >
       <div className="space-y-4">
           {/* Seletor de tipo */}
-          <div className={sectionClass}>
-            <p className={sectionTitleClass}>Tipo de produto</p>
+          <div className={sectionClass} data-d4-part="psec">
+            <p className={sectionTitleClass} data-d4-part="psec-title">Tipo de produto</p>
             {isEdit ? (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] px-3 py-2 text-sm font-medium text-[var(--text-secondary)]">
+                <span className="inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] px-3 py-2 text-sm font-medium text-[var(--text-secondary)]" data-d4-part="pchoice">
                   {KIND_ICON[kind]}
                   {KIND_LABEL[kind]}
                 </span>
@@ -651,6 +651,9 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
                       <button
                         key={k}
                         type="button"
+                        data-d4-part="pchoice"
+                        data-d4-on={selected ? "" : undefined}
+                        aria-pressed={selected}
                         onClick={() => {
                           setKind(k);
                           // Ao escolher Curso, já destaca Graduação (pode trocar no balão).
@@ -684,8 +687,8 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
 
           {/* Nível do curso — balão só com kind = COURSE, logo abaixo do tipo */}
           {kind === "COURSE" && (
-            <div className={sectionClass}>
-              <p className={sectionTitleClass}>Nível do curso</p>
+            <div className={sectionClass} data-d4-part="psec">
+              <p className={sectionTitleClass} data-d4-part="psec-title">Nível do curso</p>
               <div
                 className="grid grid-cols-2 gap-2"
                 role="radiogroup"
@@ -699,6 +702,8 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
                       type="button"
                       role="radio"
                       aria-checked={selected}
+                      data-d4-part="pchoice"
+                      data-d4-on={selected ? "" : undefined}
                       onClick={() => setCourseLevel(level)}
                       className={[
                         "flex items-center justify-center gap-2 rounded-[var(--radius-md)] border px-3 py-2.5 text-sm font-medium transition-colors",
@@ -721,8 +726,8 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
           )}
 
           {/* Campos base */}
-          <div className={sectionClass}>
-            <p className={sectionTitleClass}>Dados gerais</p>
+          <div className={sectionClass} data-d4-part="psec">
+            <p className={sectionTitleClass} data-d4-part="psec-title">Dados gerais</p>
             <div
               className={[
                 "grid gap-3",
@@ -1075,8 +1080,8 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
           </div>
 
           {/* Catálogo (capacidades herdadas) */}
-          <div className={sectionClass}>
-            <p className={sectionTitleClass}>
+          <div className={sectionClass} data-d4-part="psec">
+            <p className={sectionTitleClass} data-d4-part="psec-title">
               <IconBoxMultiple size={14} /> Catálogo
             </p>
             <DropdownGlass
@@ -1121,8 +1126,8 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
           </div>
 
           {isEdit ? (
-            <div className={sectionClass}>
-              <p className={sectionTitleClass}>
+            <div className={sectionClass} data-d4-part="psec">
+              <p className={sectionTitleClass} data-d4-part="psec-title">
                 <IconBrandWhatsapp size={14} /> WhatsApp / Meta
               </p>
               <p className="mb-3 text-[12px] leading-relaxed text-[var(--text-secondary)]">
@@ -1172,8 +1177,8 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
 
           {/* PHYSICAL: envio */}
           {kind === "PHYSICAL" && (
-            <div className={sectionClass}>
-              <p className={sectionTitleClass}>
+            <div className={sectionClass} data-d4-part="psec">
+              <p className={sectionTitleClass} data-d4-part="psec-title">
                 <IconBuildingStore size={14} /> Envio e logística
               </p>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -1197,9 +1202,9 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
 
           {/* SERVICE: planos */}
           {kind === "SERVICE" && (
-            <div className={sectionClass}>
+            <div className={sectionClass} data-d4-part="psec">
               <div className="mb-3 flex items-center justify-between">
-                <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                <p data-d4-part="psec-title" className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                   <IconCash size={14} /> Planos
                 </p>
                 <Button
@@ -1285,8 +1290,8 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
 
           {/* COURSE */}
           {kind === "COURSE" && (
-            <div className={sectionClass}>
-              <p className={sectionTitleClass}>
+            <div className={sectionClass} data-d4-part="psec">
+              <p className={sectionTitleClass} data-d4-part="psec-title">
                 <IconSchool size={14} /> Curso
               </p>
               <div
@@ -1437,7 +1442,7 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
                 />
               </div>
 
-              <p className="mt-3 rounded-[var(--radius-md)] border border-dashed border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] px-3 py-2 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+              <p data-d4-part="pnote" className="mt-3 rounded-[var(--radius-md)] border border-dashed border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] px-3 py-2 text-[11px] leading-relaxed text-[var(--text-secondary)]">
                 Duração, Público-Alvo e Observações (ex.: 5 estrelas MEC) são
                 Campos Personalizados. Cadastre em{" "}
                 <span className="font-medium text-[var(--text-primary)]">
@@ -1447,7 +1452,7 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
               </p>
 
               <div className="mt-4 flex items-center justify-between">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                <p data-d4-part="psub" className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                   Turmas
                 </p>
                 <Button
@@ -1522,8 +1527,8 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
 
           {/* JOB_OPENING */}
           {kind === "JOB_OPENING" && (
-            <div className={sectionClass}>
-              <p className={sectionTitleClass}>
+            <div className={sectionClass} data-d4-part="psec">
+              <p className={sectionTitleClass} data-d4-part="psec-title">
                 <IconBriefcase size={14} /> Vaga
               </p>
               <p className="text-[12px] leading-relaxed text-[var(--text-secondary)]">
@@ -1538,12 +1543,12 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
           {/* Seções que exigem produto salvo */}
           {isEdit && productId && (
             <>
-              <div className={sectionClass}>
+              <div className={sectionClass} data-d4-part="psec">
                 <ProductMessagePreview productId={productId} />
               </div>
               <OffersSection productId={productId} basePrice={Number(price) || 0} />
-              <div className={sectionClass}>
-                <p className={sectionTitleClass}>
+              <div className={sectionClass} data-d4-part="psec">
+                <p className={sectionTitleClass} data-d4-part="psec-title">
                   <IconUsers size={14} /> Stakeholders
                 </p>
                 <StakeholdersSection productId={productId} />
@@ -1556,8 +1561,8 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
           {!isEdit && couponsCard}
 
           {detail?.jobOpenings && detail.jobOpenings.length > 0 && (
-            <div className={sectionClass}>
-              <p className={sectionTitleClass}>Vagas vinculadas</p>
+            <div className={sectionClass} data-d4-part="psec">
+              <p className={sectionTitleClass} data-d4-part="psec-title">Vagas vinculadas</p>
               <div className="flex flex-wrap gap-2">
                 {detail.jobOpenings.map((j) => (
                   <Badge key={j.id} variant="outline">

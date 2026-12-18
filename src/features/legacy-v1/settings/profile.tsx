@@ -27,7 +27,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import { IconAlertTriangle as AlertTriangle, IconCamera as Camera, IconCheck as Check, IconFingerprint as Fingerprint, IconInfoCircle as Info, IconLoader2 as Loader2, IconRefresh as RefreshCw, IconSparkles as Sparkles } from "@tabler/icons-react";
+import { IconAlertTriangle as AlertTriangle, IconCamera as Camera, IconCheck as Check, IconDeviceMobile, IconFingerprint as Fingerprint, IconInfoCircle as Info, IconLoader2 as Loader2, IconLock, IconMessage2, IconRefresh as RefreshCw, IconSparkles as Sparkles, IconUpload, IconUserCircle } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
@@ -36,6 +36,8 @@ import { InputGlass } from "@/components/crm/input-glass";
 import { Label } from "@/components/ui/label";
 import { SwitchGlass } from "@/components/crm/switch-glass";
 import { Textarea } from "@/components/ui/textarea";
+import { D4SettingsCard, D4State } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { TooltipHost } from "@/components/ui/tooltip";
 import type { ChatThemeKey } from "@/lib/chat-theme";
 import {
@@ -86,7 +88,7 @@ type Profile = {
  * flag (evita ligar o cadeado sem confirmar que a biometria funciona no
  * aparelho). Desligar não exige nada (ver AGENT.md § Biometria no APK).
  */
-function BiometricLockField() {
+function BiometricLockField({ d4 = false }: { d4?: boolean }) {
   const [native, setNative] = React.useState(false);
   const [enabled, setEnabled] = React.useState(false);
   const [available, setAvailable] = React.useState(true);
@@ -131,6 +133,41 @@ function BiometricLockField() {
     }
   }
 
+  if (d4) {
+    return (
+      <D4SettingsCard icon={IconDeviceMobile} title="Este aparelho">
+        <div className="d4-sopt">
+          <div className="d4-sopt-t">
+            <span className="d4-sopt-title" id="d4-bio-l">
+              <Fingerprint aria-hidden />
+              Desbloquear com biometria
+            </span>
+            <span className="d4-meta">Use a digital ou o Face Unlock do aparelho para abrir o app.</span>
+          </div>
+          <div className="d4-sopt-c">
+            <button
+              type="button"
+              role="switch"
+              className="d4-sw"
+              aria-checked={enabled}
+              aria-labelledby="d4-bio-l"
+              disabled={checking || busy || !available}
+              onClick={() => void handleToggle(!enabled)}
+            />
+          </div>
+        </div>
+        {!checking && !available ? (
+          <div className="d4-callout" data-d4-tone="warning">
+            <Info aria-hidden />
+            <p className="d4-callout-text">
+              Cadastre digital ou reconhecimento facial no aparelho para usar este recurso.
+            </p>
+          </div>
+        ) : null}
+      </D4SettingsCard>
+    );
+  }
+
   return (
     <div className="space-y-2 rounded-2xl">
       <label className="flex cursor-pointer items-center gap-3">
@@ -161,9 +198,11 @@ function BiometricLockField() {
 function ChatThemeField({
   profile,
   queryClient,
+  d4 = false,
 }: {
   profile: Profile;
   queryClient: ReturnType<typeof useQueryClient>;
+  d4?: boolean;
 }) {
   const current: ChatThemeKey = isChatThemeKey(profile.chatTheme)
     ? profile.chatTheme
@@ -220,6 +259,41 @@ function ChatThemeField({
     },
     onError: (e: Error) => toast.error(e.message),
   });
+
+  if (d4) {
+    return (
+      <div className="d4-sfld">
+        <span className="d4-sphoto-title" id="d4-theme-l">Tema das bolhas na Inbox</span>
+        <p className="d4-shint">
+          Cor das mensagens enviadas e do fundo do histórico. Muda na hora, sem precisar salvar.
+        </p>
+        <ul className="d4-sthemes" aria-labelledby="d4-theme-l">
+          {CHAT_THEME_OPTIONS.map((theme) => (
+            <li key={theme.key}>
+              <button
+                type="button"
+                className="d4-stheme"
+                disabled={themeMutation.isPending}
+                onClick={() => themeMutation.mutate(theme.key)}
+                aria-pressed={current === theme.key}
+              >
+                <span className="d4-stheme-sw" style={{ background: theme.preview.chatBg }} aria-hidden>
+                  <span
+                    className="d4-stheme-out"
+                    style={{ background: theme.preview.bubbleBg, color: theme.preview.bubbleText }}
+                  >
+                    Oi!
+                  </span>
+                  <span className="d4-stheme-in">Olá!</span>
+                </span>
+                {theme.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3">
@@ -291,6 +365,7 @@ function ChatThemeField({
 export default function ProfilePage() {
   const { update } = useSession();
   const queryClient = useQueryClient();
+  const d4 = useUiD4Active();
 
   const { data: profile, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ["profile"],
@@ -326,6 +401,22 @@ export default function ProfilePage() {
   if (isError || !profile) {
     const msg =
       error instanceof Error ? error.message : "Não foi possível carregar o perfil.";
+    if (d4) {
+      return (
+        <D4State
+          kind="error"
+          icon={AlertTriangle}
+          title="Não foi possível carregar seu perfil"
+          text={msg}
+          actions={
+            <button type="button" className="d4-btn" onClick={() => void refetch()} disabled={isFetching}>
+              {isFetching ? <Loader2 className="animate-spin" aria-hidden /> : <RefreshCw aria-hidden />}
+              <span>Tentar novamente</span>
+            </button>
+          }
+        />
+      );
+    }
     return (
       <div className="w-full rounded-[var(--radius-xl)] border border-[var(--color-danger)]/30 bg-[color-mix(in_srgb,var(--color-danger)_10%,transparent)] p-8 text-center shadow-[var(--glass-shadow)]">
         <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--color-danger)_18%,transparent)] text-[var(--color-danger)]">
@@ -358,6 +449,16 @@ export default function ProfilePage() {
     );
   }
 
+  if (d4) {
+    // Na D4 os cartões entram direto na pilha da página (client-page).
+    return (
+      <>
+        <ProfileCard profile={profile} queryClient={queryClient} update={update} d4 />
+        <PasswordCard />
+      </>
+    );
+  }
+
   return (
     <div className="w-full min-w-0 space-y-6">
       <div className="grid min-w-0 gap-4 sm:gap-6 lg:grid-cols-2">
@@ -378,10 +479,12 @@ function ProfileCard({
   profile,
   queryClient,
   update,
+  d4 = false,
 }: {
   profile: Profile;
   queryClient: ReturnType<typeof useQueryClient>;
   update: ReturnType<typeof useSession>["update"];
+  d4?: boolean;
 }) {
   const [name, setName] = React.useState(profile.name);
   const [signature, setSignature] = React.useState(profile.signature ?? "");
@@ -392,8 +495,7 @@ function ProfileCard({
   );
   const [closingMessage, setClosingMessage] = React.useState(profile.closingMessage ?? "");
 
-  // Sincroniza quando a query de perfil se atualiza (ex.: depois de salvar)
-  React.useEffect(() => {
+  const resetFromProfile = React.useCallback(() => {
     setName(profile.name);
     setSignature(profile.signature ?? "");
     setPhone(profile.phone ?? "");
@@ -401,6 +503,20 @@ function ProfileCard({
     setClosingEnabled(Boolean(profile.closingMessage));
     setClosingMessage(profile.closingMessage ?? "");
   }, [profile]);
+
+  // Sincroniza quando a query de perfil se atualiza (ex.: depois de salvar)
+  React.useEffect(() => {
+    resetFromProfile();
+  }, [resetFromProfile]);
+
+  // Algo a salvar? (barra "Alterações não salvas" da D4)
+  const dirty =
+    name !== profile.name ||
+    signature !== (profile.signature ?? "") ||
+    phone !== (profile.phone ?? "") ||
+    avatarUrl !== profile.avatarUrl ||
+    closingEnabled !== Boolean(profile.closingMessage) ||
+    (closingEnabled && closingMessage !== (profile.closingMessage ?? ""));
 
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = React.useState(false);
@@ -469,6 +585,215 @@ function ProfileCard({
     },
     onError: (e: Error) => toast.error(e.message),
   });
+
+  const cropDialog = (
+    <AvatarCropDialog
+      file={pendingFile}
+      isApplying={uploading}
+      onCancel={() => setPendingFile(null)}
+      onApply={(cropped) => uploadAvatar(cropped)}
+    />
+  );
+
+  if (d4) {
+    return (
+      <form
+        className="d4-sprof-form"
+        aria-label="Seus dados e mensagens"
+        onSubmit={(e) => {
+          e.preventDefault();
+          saveMutation.mutate();
+        }}
+      >
+        <D4SettingsCard
+          icon={IconUserCircle}
+          title="Seus dados"
+          meta="Nome, foto e telefone da sua conta"
+        >
+          <div className="d4-sphoto">
+            <UserAvatar size={88} name={name} imageUrl={avatarUrl} className="d4-sphoto-av" />
+            <div className="d4-sphoto-t">
+              <span className="d4-sphoto-title">Foto do perfil</span>
+              <span className="d4-meta">
+                Envie uma foto ou escolha um avatar pronto. A troca vale depois de salvar.
+              </span>
+              <div className="d4-sphoto-acts">
+                <button
+                  type="button"
+                  className="d4-btn"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploading}
+                >
+                  {uploading ? <Loader2 className="animate-spin" aria-hidden /> : <IconUpload aria-hidden />}
+                  <span>Trocar foto</span>
+                </button>
+                <button
+                  type="button"
+                  className="d4-btn"
+                  data-variant="ghost"
+                  aria-expanded={showPresets}
+                  aria-controls="d4-presets"
+                  onClick={() => setShowPresets((v) => !v)}
+                >
+                  <Sparkles aria-hidden />
+                  <span>{showPresets ? "Ocultar avatares" : "Escolher um avatar"}</span>
+                </button>
+              </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                tabIndex={-1}
+                aria-label="Escolher foto do perfil"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) setPendingFile(f);
+                  e.target.value = "";
+                }}
+              />
+            </div>
+          </div>
+          {showPresets ? (
+            <ul className="d4-spresets" id="d4-presets" aria-label="Avatares prontos">
+              {PRESET_AVATARS.map((url, i) => (
+                <li key={url}>
+                  <button
+                    type="button"
+                    className="d4-spreset"
+                    aria-label={`Avatar ${i + 1}`}
+                    aria-pressed={avatarUrl === url}
+                    onClick={() => setAvatarUrl(url)}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={url} alt="" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <div className="d4-sform">
+            <div className="d4-sform-2">
+              <div className="d4-sfld">
+                <label htmlFor="name">Nome</label>
+                <InputGlass
+                  id="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  autoComplete="name"
+                />
+              </div>
+              <div className="d4-sfld">
+                <label htmlFor="phone">Telefone</label>
+                <InputGlass
+                  id="phone"
+                  type="tel"
+                  inputMode="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="(11) 99999-0000"
+                  autoComplete="tel"
+                />
+              </div>
+            </div>
+            <div className="d4-sfld">
+              <label htmlFor="profile-email">E-mail de acesso</label>
+              <InputGlass
+                id="profile-email"
+                type="email"
+                value={profile.email}
+                readOnly
+                disabled
+                aria-describedby="profile-email-h"
+              />
+              <p className="d4-shint" id="profile-email-h">
+                <IconLock aria-hidden />O e-mail de acesso não muda por aqui.
+              </p>
+            </div>
+          </div>
+        </D4SettingsCard>
+
+        <D4SettingsCard
+          icon={IconMessage2}
+          title="Mensagens"
+          meta="Assinatura, encerramento e cor das suas conversas"
+        >
+          <div className="d4-sform">
+            <div className="d4-sfld">
+              <label htmlFor="signature">Assinatura</label>
+              <InputGlass
+                id="signature"
+                value={signature}
+                onChange={(e) => setSignature(e.target.value)}
+                placeholder="Ex.: Marcelo · Bwipo"
+                aria-describedby="signature-h"
+              />
+              <p className="d4-shint" id="signature-h">
+                Aparece no final das suas mensagens. Se ficar vazia, vai o seu nome.
+              </p>
+            </div>
+            <div className="d4-sopt">
+              <div className="d4-sopt-t">
+                <span className="d4-sopt-title" id="d4-closing-l">
+                  Mensagem de finalização de conversa
+                </span>
+                <span className="d4-meta">
+                  Se definida, tem precedência sobre a mensagem de finalização da organização.
+                </span>
+              </div>
+              <div className="d4-sopt-c">
+                <button
+                  type="button"
+                  role="switch"
+                  className="d4-sw"
+                  aria-checked={closingEnabled}
+                  aria-labelledby="d4-closing-l"
+                  onClick={() => setClosingEnabled((v) => !v)}
+                />
+              </div>
+            </div>
+            {closingEnabled ? (
+              <div className="d4-sfld">
+                <label htmlFor="closing-message">Sua mensagem de encerramento</label>
+                <Textarea
+                  id="closing-message"
+                  value={closingMessage}
+                  onChange={(e) => setClosingMessage(e.target.value)}
+                  rows={4}
+                  className="resize-y"
+                />
+              </div>
+            ) : null}
+            <ChatThemeField profile={profile} queryClient={queryClient} d4 />
+          </div>
+        </D4SettingsCard>
+
+        {dirty ? (
+          <div className="d4-ssavebar" role="region" aria-label="Alterações não salvas">
+            <AlertTriangle aria-hidden />
+            <span className="d4-ssavebar-t">Alterações não salvas</span>
+            <button
+              type="button"
+              className="d4-btn"
+              data-variant="ghost"
+              onClick={resetFromProfile}
+              disabled={saveMutation.isPending}
+            >
+              <span>Descartar</span>
+            </button>
+            <button type="submit" className="d4-btn d4-btn-primary" disabled={saveMutation.isPending}>
+              {saveMutation.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <Check aria-hidden />}
+              <span>Salvar</span>
+            </button>
+          </div>
+        ) : null}
+
+        <BiometricLockField d4 />
+        {cropDialog}
+      </form>
+    );
+  }
 
   return (
     <GlassCard variant="overlay" className="min-w-0 p-5 sm:p-8">
@@ -699,12 +1024,7 @@ function ProfileCard({
         imagem é selecionada (`pendingFile != null`). O upload real
         só acontece em `onApply`, recebendo o JPEG já recortado.
       */}
-      <AvatarCropDialog
-        file={pendingFile}
-        isApplying={uploading}
-        onCancel={() => setPendingFile(null)}
-        onApply={(cropped) => uploadAvatar(cropped)}
-      />
+      {cropDialog}
     </GlassCard>
   );
 }
