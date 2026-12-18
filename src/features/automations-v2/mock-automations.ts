@@ -2,6 +2,7 @@ import type {
   AutomationListItemDto,
   AutomationListPage,
   AutomationListSummary,
+  AutomationsAudit,
   FetchAutomationsParams,
 } from "./api";
 
@@ -158,6 +159,22 @@ const MOCK_ITEMS: AutomationListItemDto[] = [
     successRate: 0,
     lastRunAt: null,
   },
+  {
+    id: "auto-10",
+    name: "Aniversário do cliente",
+    description: "Ainda sem passos.",
+    triggerType: "custom_field_filled",
+    triggerConfig: null,
+    active: false,
+    createdAt: daysAgo(9),
+    updatedAt: daysAgo(9),
+    stepCount: 0,
+    stepTypes: [],
+    runs: 0,
+    runsToday: 0,
+    successRate: 0,
+    lastRunAt: null,
+  },
 ];
 
 export function mockAutomationsPage(
@@ -206,6 +223,29 @@ export function mockAutomationSummary(): AutomationListSummary {
     paused: MOCK_ITEMS.length - active,
     runsToday,
     avgSuccess,
+  };
+}
+
+/** Só as ativas, como na API; uma delas com um passo sem configuração. */
+export function mockAutomationsAudit(): AutomationsAudit {
+  return {
+    reports: MOCK_ITEMS.filter((a) => a.active).map((a) => {
+      const broken = a.id === "auto-9";
+      return {
+        automationId: a.id,
+        automationName: a.name,
+        errorCount: broken ? 1 : 0,
+        issues: broken
+          ? [
+              {
+                code: "step_incomplete_config",
+                severity: "error" as const,
+                message: "Enviar mídia está sem configuração obrigatória.",
+              },
+            ]
+          : [],
+      };
+    }),
   };
 }
 

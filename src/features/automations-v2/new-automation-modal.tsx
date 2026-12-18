@@ -20,8 +20,10 @@ import {
   AUTOMATION_TRIGGER_TYPES,
   triggerTypeLabel,
 } from "@/lib/automation-workflow";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import { useCreateAutomation } from "./hooks";
+import { NewAutomationDialogD4 } from "./new-automation-dialog-d4";
 
 const STEPS = [
   { id: 1, label: "Identificação" },
@@ -41,6 +43,7 @@ export function NewAutomationModal({
   onOpenChange,
 }: NewAutomationModalProps) {
   const router = useRouter();
+  const d4 = useUiD4Active();
   const createMutation = useCreateAutomation();
   const [step, setStep] = useState<StepId>(1);
   const [name, setName] = useState("");
@@ -93,6 +96,31 @@ export function NewAutomationModal({
         err instanceof Error ? err.message : "Erro ao criar automação",
       );
     }
+  }
+
+  if (d4) {
+    return (
+      <NewAutomationDialogD4
+        open={open}
+        onOpenChange={onOpenChange}
+        steps={STEPS}
+        step={step}
+        onBack={() => setStep((s) => Math.max(1, s - 1) as StepId)}
+        onNext={goNext}
+        name={name}
+        onNameChange={setName}
+        description={description}
+        onDescriptionChange={setDescription}
+        triggerType={triggerType}
+        onTriggerTypeChange={setTriggerType}
+        allowManualRun={allowManualRun}
+        onAllowManualRunChange={setAllowManualRun}
+        keepRunningOnAgentReply={keepRunningOnAgentReply}
+        onKeepRunningOnAgentReplyChange={setKeepRunningOnAgentReply}
+        pending={createMutation.isPending}
+        onCreate={() => void handleCreate()}
+      />
+    );
   }
 
   const stepMeta = STEPS[step - 1];

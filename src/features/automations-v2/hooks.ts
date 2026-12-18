@@ -17,6 +17,7 @@ import {
   fetchAutomationStats,
   fetchAutomationSummary,
   fetchAutomations,
+  fetchAutomationsAudit,
   replaceAutomation,
   saveAutomationSteps,
   toggleAutomationActive,
@@ -26,6 +27,7 @@ import {
   type AutomationListPage,
   type AutomationListSummary,
   type AutomationLogsPage,
+  type AutomationsAudit,
   type AutomationStepInput,
   type AutomationWriteBody,
 } from "./api";
@@ -77,6 +79,17 @@ export function useAutomationsSummary(enabled?: boolean) {
   });
 }
 
+/** Problemas de configuração das automações ativas. Só a nova interface (D4) pede. */
+export function useAutomationsAudit(enabled: boolean) {
+  return useQuery<AutomationsAudit>({
+    queryKey: ["v2-automations-audit"],
+    queryFn: fetchAutomationsAudit,
+    enabled,
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+  });
+}
+
 export function useToggleAutomation() {
   const qc = useQueryClient();
   return useMutation<AutomationListItemDto, Error, string>({
@@ -84,6 +97,7 @@ export function useToggleAutomation() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["v2-automations"], exact: false });
       qc.invalidateQueries({ queryKey: ["v2-automations-summary"] });
+      qc.invalidateQueries({ queryKey: ["v2-automations-audit"] });
       qc.invalidateQueries({ queryKey: ["v2-automation"], exact: false });
     },
   });
@@ -172,6 +186,7 @@ function invalidateAutomations(
 ) {
   qc.invalidateQueries({ queryKey: ["v2-automations"], exact: false });
   qc.invalidateQueries({ queryKey: ["v2-automations-summary"] });
+  qc.invalidateQueries({ queryKey: ["v2-automations-audit"] });
   if (id) qc.invalidateQueries({ queryKey: ["v2-automation", id] });
 }
 

@@ -7,6 +7,7 @@ import { ButtonGlass } from "@/components/crm/button-glass";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useDialogFirstFocus } from "@/hooks/use-dialog-first-focus";
 
 export function NewAgentDialogD4({
   open,
@@ -37,11 +38,7 @@ export function NewAgentDialogD4({
 }) {
   // O <dialog> põe o foco no botão de fechar; o protótipo começa no nome.
   const nameRef = React.useRef<HTMLInputElement>(null);
-  React.useEffect(() => {
-    if (!open) return;
-    const t = window.setTimeout(() => nameRef.current?.focus(), 0);
-    return () => window.clearTimeout(t);
-  }, [open]);
+  useDialogFirstFocus(open, nameRef);
 
   // Grupo de opções: uma só parada no Tab; as setas escolhem a próxima.
   function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
