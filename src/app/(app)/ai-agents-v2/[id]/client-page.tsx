@@ -109,6 +109,7 @@ import { MaterialAttachments } from "./material-attachments";
 import { RulesExportMenu } from "./rules-export-menu";
 import { ACTION_TYPES, CONDITIONS_WITH_VALUES, CONDITION_PLACEHOLDER, CONDITION_TYPES } from "./rules-options";
 import { RulesD4 } from "./rules-d4";
+import { AgentStateD4, ModelKeysD4, PublishCardD4, PublishDialogD4, VersionListD4 } from "./publish-d4";
 import { ConfigReviewCard } from "./config-review";
 import { ConfigValidation, PublishBlockedDialog, RoutingMap, useConfigValidation, publishErrorText, type BreakGlassInput, type BreakGlassState } from "./config-validation";
 import type { ValidationFinding } from "./config-validation-target";
@@ -771,14 +772,21 @@ function formatFileSize(bytes: number): string {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Seções com os cartões e campos da nova interface (D4). */
-const FORM_SECTIONS_D4 = new Set<SectionId>(["quem", "comeco", "canais", "equipe", "sabe", "cuida"]);
+const FORM_SECTIONS_D4 = new Set<SectionId>(["quem", "comeco", "canais", "equipe", "sabe", "cuida", "testes", "relatorio", "publicacao", "validacao"]);
 /** Seções com os cartões numa coluna só. */
-const SINGLE_COLUMN_D4 = new Set<SectionId>(["sabe", "cuida"]);
+const SINGLE_COLUMN_D4 = new Set<SectionId>(["sabe", "cuida", "testes"]);
 
 /** Agrupador dos cartões de uma seção. Na D4 ele some e os cartões entram nas colunas. */
-function Steps({ children }: { children: React.ReactNode }) {
-  return <div className={useStepsClass()}>{children}</div>;
+function Steps({ classic, children }: { classic?: string; children: React.ReactNode }) {
+  return <div className={useStepsClass(classic)}>{children}</div>;
 }
+
+const TEST_PARTS = [
+  { value: "whatsapp", label: "Pelo WhatsApp" },
+  { value: "compare", label: "Comparar com a equipe" },
+  { value: "try", label: "Conversa de teste" },
+  { value: "feedback", label: "Feedback" },
+];
 
 const KNOW_TABS = [
   { value: "materiais", label: "Materiais" },
@@ -1917,23 +1925,36 @@ export default function AIAgentV2EditPage() {
                     onChange={updateConfig}
                   />
                 )}
+                {section === "publicacao" && d4 && (
+                  <PublishCardD4 version={lastVersion ?? 0} changed={changedSincePublish} publishing={publishMutation.isPending} onPublish={() => void handlePublish()} />
+                )}
                 {section === "publicacao" && (
-                  <VersionHistory agentId={id} lastVersion={lastVersion} onRestored={reloadAfterRestore} />
+                  <VersionHistory agentId={id} lastVersion={lastVersion} changed={changedSincePublish} onRestored={reloadAfterRestore} />
                 )}
                 {section === "validacao" && (
-                  <div className="space-y-4">
+                  <Steps classic="space-y-4">
                     <ConfigValidation config={config} query={validationQuery} onGoTo={openTarget} />
                     <RoutingMap currentAgentId={id} />
-                  </div>
+                  </Steps>
                 )}
-                {section === "relatorio" && (<div className="space-y-4"><EngineAudit agentId={id} /><ReplyQuality agentId={id} /><ActionsReport agentId={id} /></div>)}
-                {section === "testes" && (
+                {section === "relatorio" && (<Steps classic="space-y-4"><EngineAudit agentId={id} /><ReplyQuality agentId={id} /><ActionsReport agentId={id} /></Steps>)}
+                {section === "testes" && d4 && (
+                  <>
+                    <PartsNavD4 label="Formas de testar" value={testsTab} onChange={setTestsTab} items={TEST_PARTS} />
+                    <Steps>
+                      {testsTab === "whatsapp" && <TestConversations agentId={id} onOpenChannels={() => openTarget({ section: "canais" })} />}
+                      {testsTab === "compare" && <CompareHuman agentId={id} />}
+                      {testsTab === "try" && <section className="d4-scard d4-ag-chatcard">{testChatD4()}</section>}
+                      {testsTab === "feedback" && <FeedbackReport agentId={id} onNavigate={openTarget} />}
+                    </Steps>
+                  </>
+                )}
+                {section === "testes" && !d4 && (
                   <Tabs value={testsTab} onValueChange={setTestsTab} className="space-y-4">
                     <TabsList className={TABS_LIST}>
-                      <TabsTrigger value="whatsapp" className={TABS_TRIGGER}>Pelo WhatsApp</TabsTrigger>
-                      <TabsTrigger value="compare" className={TABS_TRIGGER}>Comparar com a equipe</TabsTrigger>
-                      <TabsTrigger value="try" className={TABS_TRIGGER}>Conversa de teste</TabsTrigger>
-                      <TabsTrigger value="feedback" className={TABS_TRIGGER}>Feedback</TabsTrigger>
+                      {TEST_PARTS.map((t) => (
+                        <TabsTrigger key={t.value} value={t.value} className={TABS_TRIGGER}>{t.label}</TabsTrigger>
+                      ))}
                     </TabsList>
                     <TabsContent value="whatsapp">
                       <TestConversations agentId={id} />
@@ -1941,7 +1962,7 @@ export default function AIAgentV2EditPage() {
                     <TabsContent value="compare">
                       <CompareHuman agentId={id} />
                     </TabsContent>
-                    <TabsContent value="try">{d4 ? <section className="d4-scard d4-ag-chatcard">{testChatD4()}</section> : testChat(false)}</TabsContent>
+                    <TabsContent value="try">{testChat(false)}</TabsContent>
                     <TabsContent value="feedback">
                       <FeedbackReport agentId={id} onNavigate={openTarget} />
                     </TabsContent>
@@ -2248,7 +2269,11 @@ function ChangeRow({ line, compact }: { line: DiffLine; compact?: boolean }) {
   );
 }
 
-function PublishDialog({
+function PublishDialog(props: React.ComponentProps<typeof PublishDialogD4>) {
+  return useUiD4Active() ? <PublishDialogD4 {...props} /> : <PublishDialogClassic {...props} />;
+}
+
+function PublishDialogClassic({
   open,
   nextVersion,
   firstPublish,
@@ -2362,7 +2387,18 @@ function PublishDialog({
   );
 }
 
-function VersionHistory({ agentId, lastVersion, onRestored }: { agentId: string; lastVersion?: number; onRestored: () => void }) {
+function VersionHistory({
+  agentId,
+  lastVersion,
+  changed,
+  onRestored,
+}: {
+  agentId: string;
+  lastVersion?: number;
+  changed: boolean;
+  onRestored: () => void;
+}) {
+  const d4 = useAgentFormD4();
   const { confirm, dialog } = useConfirm();
   const versionsQuery = useQuery({
     queryKey: ["ai-agents-v2-versions", agentId, lastVersion],
@@ -2384,10 +2420,16 @@ function VersionHistory({ agentId, lastVersion, onRestored }: { agentId: string;
   };
 
   return (
-    <SectionCard title="Versões" description="Cada publicação vira uma versão. Dá para trazer uma antiga de volta para o rascunho.">
+    <SectionCard wide title="Versões" description="Cada publicação vira uma versão. Dá para trazer uma antiga de volta para o rascunho.">
       {dialog}
+      {d4 && restoreMutation.isError && <p className="d4-ag-err" role="alert">{(restoreMutation.error as Error)?.message ?? "Erro ao restaurar."}</p>}
+      {d4 && versionsQuery.isError && <p className="d4-ag-err" role="alert">{(versionsQuery.error as Error).message}</p>}
       {versionsQuery.isLoading ? (
         <Skeleton className="h-24" />
+      ) : d4 ? (
+        versionsQuery.isError ? null : (
+          <VersionListD4 versions={versions} current={lastVersion} canRestoreCurrent={changed} busy={restoreMutation.isPending} onRestore={(n) => void restore(n)} />
+        )
       ) : versions.length === 0 ? (
         <p className="text-sm text-muted-foreground">Nenhuma versão publicada ainda.</p>
       ) : (
@@ -2637,6 +2679,7 @@ function StepStart({
   const modelValid = catalogs.models.some((m) => m.id === modelId);
   const autonomy = (config.autonomyMode as string) ?? "suggest";
   const d4 = useAgentFormD4();
+  const stepsClass = useStepsClass();
 
   const modelIsClaude = modelId.startsWith("claude-");
   const hasOpenai = hasOpenaiKey || looksLikeOpenAiApiKey(openaiKey);
@@ -2703,8 +2746,58 @@ function StepStart({
   );
   if (part === "canais") return channelCards;
 
+  const swLine = d4 ? "d4-ag-line" : "flex items-center justify-between gap-3 rounded-xl border px-4 py-3";
+  const swLabel = d4 ? "d4-ag-label" : "text-sm font-medium";
+  const missingKey = hasKeyForPublish
+    ? null
+    : hasOpenai
+      ? "Com um modelo Claude, a chave da Anthropic é obrigatória para testar e publicar."
+      : "A chave da OpenAI é obrigatória para testar e publicar.";
+  const stateCard = d4 ? (
+    <AgentStateD4
+      name={name}
+      onNameChange={onNameChange}
+      active={active}
+      onActiveChange={onActiveChange}
+      version={publishedVersionNumber ?? 0}
+      changed={hasUnpublishedChanges}
+      realClients={showRealClientWarning}
+    />
+  ) : null;
+  const keysCard = d4 ? (
+    <ModelKeysD4
+      rows={[
+        {
+          id: "openai",
+          name: "OpenAI",
+          saved: hasOpenaiKey,
+          hint: openaiKeyHint,
+          value: openaiKey,
+          onChange: onKeyChange,
+          placeholder: "sk-…",
+          required: true,
+          problem: openaiKey.trim() && !looksLikeOpenAiApiKey(openaiKey) ? "Confira se copiou a chave inteira." : undefined,
+        },
+        {
+          id: "anthropic",
+          name: "Anthropic",
+          saved: hasAnthropicKey,
+          hint: anthropicKeyHint,
+          value: anthropicKey,
+          onChange: onAnthropicKeyChange,
+          placeholder: "sk-ant-…",
+          required: modelIsClaude,
+          locked: hasOpenai ? undefined : "Cole e salve antes a chave da OpenAI: ela é usada na busca nos materiais, no áudio e na checagem das respostas.",
+          problem: anthropicKey.trim() && !looksLikeAnthropicKey(anthropicKey) ? "A chave da Anthropic começa com sk-ant-." : undefined,
+        },
+      ]}
+      check={{ run: onValidateKey, pending: validatingKey, ready: hasKeyForPublish, ok: keyValidation.ok, message: keyValidation.message, missing: missingKey }}
+    />
+  ) : null;
+
   return (
-    <div className="space-y-6">
+    <div className={stepsClass}>
+      {stateCard ?? (
       <SectionCard title="Estado do agente" description="Se ele está atendendo e qual versão o WhatsApp usa.">
         {!hideName && (
           <Field label="Nome do agente">
@@ -2739,24 +2832,27 @@ function StepStart({
           </div>
         )}
       </SectionCard>
+      )}
 
       {!part && channelCards}
 
       <SectionCard
         title="Modelo de IA"
-        description="Quem escreve as respostas. Para comparar antes de trocar, teste outro modelo na Conversa de teste ou em Testes › Comparar com a equipe."
+        description={`Quem escreve as respostas. Para comparar antes de trocar, teste outro modelo na Conversa de teste ou em ${d4 ? "Testar" : "Testes"} › Comparar com a equipe.`}
       >
         <ModelPicker value={modelId} models={catalogs.models} agentId={agentId} onChange={(v) => onChange("model", v)} />
         {!modelValid && modelId && (
-          <p className="flex items-center gap-1 text-xs text-amber-600">
-            <IconAlertCircle className="size-3" />
+          <p className={d4 ? "d4-ag-warn" : "flex items-center gap-1 text-xs text-amber-600"}>
+            {!d4 && <IconAlertCircle className="size-3" />}
             O modelo atual ({modelId}) não está mais na lista. Escolha outro.
           </p>
         )}
       </SectionCard>
 
+      {keysCard}
       <SpendingCapCard config={config} onChange={onChange} model={catalogs.models.find((m) => m.id === modelId)} />
 
+      {!d4 && (
       <SectionCard
         title="Contas dos modelos"
         description="As chaves ficam guardadas com segurança e só o final aparece aqui. A da OpenAI é sempre necessária (busca nos materiais e áudios); a da Anthropic, para os modelos Claude."
@@ -2785,26 +2881,35 @@ function StepStart({
         {!hasKeyForPublish && (
           <p className="flex items-center gap-1 text-sm text-destructive">
             <IconAlertCircle className="size-4" />
-            {hasOpenai ? "Com um modelo Claude, a chave da Anthropic é obrigatória para testar e publicar." : "A chave da OpenAI é obrigatória para testar e publicar."}
+            {missingKey}
           </p>
         )}
       </SectionCard>
+      )}
 
       <AdvancedOptions count={3}>
 
         <SectionCard title="Parecer humano no WhatsApp" description="Antes de responder, ele pode mostrar “digitando…” e marcar a mensagem como lida.">
-          <div className="grid gap-3 md:grid-cols-2">
-            <div className="flex items-center justify-between gap-3 rounded-xl border px-4 py-3">
-              <p className="text-sm font-medium">Mostrar “digitando…”</p>
+          <div className={d4 ? "d4-ag-stack" : "grid gap-3 md:grid-cols-2"}>
+            <div className={swLine}>
+              <p className={swLabel}>Mostrar “digitando…”</p>
               <Switch checked={config.simulateTyping !== false} onCheckedChange={(v) => onChange("simulateTyping", v)} id="simulate-typing" aria-label="Mostrar digitando" />
             </div>
-            <div className="flex items-center justify-between gap-3 rounded-xl border px-4 py-3">
-              <p className="text-sm font-medium">Marcar como lida</p>
+            <div className={swLine}>
+              <p className={swLabel}>Marcar como lida</p>
               <Switch checked={config.markMessagesRead !== false} onCheckedChange={(v) => onChange("markMessagesRead", v)} id="mark-read" aria-label="Marcar como lida" />
             </div>
           </div>
           {config.simulateTyping !== false && (
             <Field label="Ritmo do “digitando…”">
+              {d4 ? (
+                <Segmented
+                  label="Ritmo do digitando"
+                  value={String(config.typingPerCharMs ?? 25)}
+                  onChange={(v) => onChange("typingPerCharMs", Number(v))}
+                  options={TYPING_PACE_OPTIONS}
+                />
+              ) : (
               <div className="inline-flex rounded-full bg-muted p-1" role="radiogroup" aria-label="Ritmo do digitando">
                 {TYPING_PACE_OPTIONS.map((o) => {
                   const on = String(config.typingPerCharMs ?? 25) === o.value;
@@ -2822,6 +2927,7 @@ function StepStart({
                   );
                 })}
               </div>
+              )}
             </Field>
           )}
         </SectionCard>
@@ -2831,12 +2937,13 @@ function StepStart({
             values={((config.allowedDomains as string[]) ?? []).map(String)}
             onChange={(v) => onChange("allowedDomains", v)}
             placeholder="suaempresa.com.br"
+            inputLabel={d4 ? "Sites que ele pode mandar como link" : undefined}
           />
         </SectionCard>
 
         <SectionCard title="Resposta sempre no formato do agente" description="Recomendado. Evita perder transferências e dados quando o modelo responde fora do padrão.">
-          <div className="flex items-center justify-between gap-3 rounded-xl border px-4 py-3">
-            <p className="text-sm font-medium">Ligado</p>
+          <div className={swLine}>
+            <p className={swLabel}>Ligado</p>
             <Switch checked={config.structuredOutput === true} onCheckedChange={(v) => onChange("structuredOutput", v)} id="structured-output" aria-label="Resposta sempre no formato do agente" />
           </div>
         </SectionCard>
@@ -8883,6 +8990,7 @@ function SpendingCapCard({
   model?: CatalogModelOption;
 }) {
   const costNotice = modelCostNotice(model);
+  const d4 = useAgentFormD4();
   const cap = (getPath(config, "costCap", null) as { maxUsdPerDay?: number; maxUsdPerMonth?: number } | null) ?? null;
   const tokens = Number(getPath(config, "dailyTokenCap", 0) ?? 0);
   const setCap = (key: "maxUsdPerDay" | "maxUsdPerMonth", raw: string) => {
@@ -8895,7 +9003,7 @@ function SpendingCapCard({
       title="Limite de gasto"
       description="Passou do limite, o agente para de responder e passa a conversa para a equipe até virar o dia ou o mês (no fuso do horário de atendimento). Vazio ou 0: sem limite. O gasto é estimado pelo preço do modelo escolhido."
     >
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className={d4 ? "d4-ag-g3" : "grid gap-4 md:grid-cols-3"}>
         <Field label="US$ por dia">
           <Input inputMode="decimal" value={cap?.maxUsdPerDay ? String(cap.maxUsdPerDay) : ""} placeholder="Sem limite" onChange={(e) => setCap("maxUsdPerDay", e.target.value)} />
         </Field>
@@ -8912,8 +9020,8 @@ function SpendingCapCard({
         </Field>
       </div>
       {costNotice && (
-        <p className="flex items-start gap-1.5 text-xs text-amber-600">
-          <IconAlertCircle className="mt-0.5 size-3.5 shrink-0" />
+        <p className={d4 ? "d4-ag-hint" : "flex items-start gap-1.5 text-xs text-amber-600"}>
+          {!d4 && <IconAlertCircle className="mt-0.5 size-3.5 shrink-0" />}
           {costNotice}
         </p>
       )}

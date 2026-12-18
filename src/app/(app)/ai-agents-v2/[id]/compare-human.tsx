@@ -21,10 +21,8 @@ import {
   IconInfoCircle,
   IconLoader2,
   IconMessages,
-  IconPhoto,
   IconPlayerPlay,
   IconPlayerStop,
-  IconPlugConnected,
   IconRefresh,
   IconRobot,
   IconUpload,
@@ -42,229 +40,35 @@ import { Textarea } from "@/components/ui/textarea";
 import { apiFetch, parseApiResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
+import { CancelD4, CompareStartD4, ImportD4, PointD4, RerunD4, RunDetailD4, RunListD4 } from "./compare-d4";
+import {
+  CAUSE,
+  GOAL,
+  HANDOFF_CAUSE,
+  OUTCOME,
+  OUTCOME_ORDER,
+  SOURCE_OPTIONS,
+  dateTime,
+  isHit,
+  money,
+  noteTone,
+  pct,
+  postReplay,
+  replayRunsQuery,
+  runSourceLabel,
+  scoreTone,
+  type Estimate,
+  type Imported,
+  type Item,
+  type ModelOption,
+  type Params,
+  type ParsedTranscript,
+  type Run,
+  type Summary,
+  type Verdict,
+} from "./compare-model";
+import { useAgentFormD4 } from "./form-context";
 import { BlockHeader, IconChip, Pill, SURFACE, Segmented, type Tone } from "./ui";
-
-type Verdict = {
-  desfecho: "igual" | "parcial" | "diferente";
-  correto: "sim" | "nao" | "nao_verificavel";
-  inventou: boolean;
-  invencao: string;
-  humanoConsultouSistema: boolean;
-  causa: "ok" | "material" | "comportamento" | "integracao" | "midia";
-  tom: "adequado" | "inadequado";
-  assunto: string;
-  explicacao: string;
-};
-
-type Outcome =
-  | "igual"
-  | "parcial"
-  | "transferiu_certo"
-  | "inventou"
-  | "incorreto"
-  | "deveria_transferir"
-  | "transferiu_sem_precisar"
-  | "diferente";
-
-type Item = {
-  id: string;
-  conversationId: string;
-  pointIndex: number;
-  at: string | null;
-  clientText: string;
-  humanText: string;
-  agentText: string | null;
-  agentHandoff: boolean;
-  themeName: string | null;
-  sources: Array<{ title: string; content: string; similarity: number | null }>;
-  verdict: Verdict | null;
-  skipReason: string | null;
-  error: string | null;
-  outcome: Outcome | null;
-  history?: Array<{ role: "user" | "assistant"; content: string }>;
-  /** Por que o agente respondeu assim: decisão do modelo, causa da transferência e passos-chave. */
-  why?: { reason: string | null; cause: string | null; forwardedTo: string | null; steps: string[] } | null;
-};
-
-const HANDOFF_CAUSE: Record<string, string> = {
-  model: "decisão do modelo",
-  human_request: "cliente pediu pessoa",
-  verification: "citava algo que não está nos materiais",
-  no_source: "nada nos materiais",
-  rule: "atalho",
-  direct_theme: "assunto que só encaminha",
-  sentiment: "cliente irritado",
-  guard: "promessa de retorno",
-  message_model_not_allowed: "mensagem pronta não liberada",
-};
-
-type Metrics = {
-  avaliados: number;
-  resolveuComoHumano: number;
-  resultados: Partial<Record<Outcome, number>>;
-};
-
-type Summary = {
-  pontos: number;
-  naoAvaliaveis: number;
-  motivosNaoAvaliavel: Record<string, number>;
-  erros: number;
-  geral: Metrics;
-  causas: Record<string, number>;
-  porAssunto: Array<{ assunto: string } & Metrics>;
-  /** Notas 0–100 e tempo (p90, em segundos). */
-  notas?: { atendimento: number | null; soMateriais: number | null; tempoP90s: number | null; avaliados: number };
-};
-
-type Params = {
-  days: number;
-  conversations: number;
-  config: "draft" | "published";
-  source?: "crm" | "crm_ids" | "import" | "rerun";
-  /** Execução de onde vêm os pontos (source "rerun"). */
-  baseRunId?: string;
-  files?: string[];
-  conversationIds?: string[];
-  /** Modelo testado no lugar do configurado (benchmark). */
-  model?: string;
-};
-
-type ModelOption = { id: string; name: string; provider?: string };
-
-type Run = {
-  id: string;
-  status: "running" | "done" | "error" | "canceled";
-  params: Params;
-  total: number;
-  done: number;
-  summary: Summary | null;
-  error: string | null;
-  costUsd: number;
-  createdAt: string;
-  finishedAt: string | null;
-};
-
-type Estimate = {
-  availableConversations: number;
-  conversations: number;
-  estimatedPoints: number;
-  evaluablePoints?: number;
-  notFound?: string[];
-  audioPoints?: number;
-  transcription?: boolean;
-  estimatedCalls: number;
-  estimatedCostUsd: number;
-  model: string;
-};
-
-const CAUSE: Record<Verdict["causa"], { label: string; hint: string; tone: Tone; icon: React.ComponentType<{ className?: string }> }> = {
-  ok: { label: "Sem diferença", hint: "O agente fez o mesmo que a pessoa.", tone: "emerald", icon: IconCheck },
-  material: {
-    label: "Material",
-    hint: "Falta ou está errada a informação nos materiais de consulta ou nas mensagens prontas.",
-    tone: "amber",
-    icon: IconBook,
-  },
-  comportamento: {
-    label: "Comportamento",
-    hint: "A informação existia, mas ele respondeu mal: não perguntou o necessário, fugiu do pedido, tom, não transferiu.",
-    tone: "violet",
-    icon: IconMessages,
-  },
-  integracao: {
-    label: "Integração",
-    hint: "A pessoa consultou dados do cliente num sistema. Sem integração, o certo é transferir com resumo.",
-    tone: "sky",
-    icon: IconPlugConnected,
-  },
-  midia: { label: "Mídia", hint: "Dependia de ouvir áudio ou ver imagem.", tone: "slate", icon: IconPhoto },
-};
-
-/** Resultado único de cada ponto (as categorias somam 100% dos avaliados). */
-const OUTCOME: Record<Outcome, { label: string; hint: string; hit: boolean; bar: string; tone: Tone }> = {
-  igual: { label: "Igual à pessoa", hint: "Levou o cliente ao mesmo resultado.", hit: true, bar: "bg-emerald-500", tone: "emerald" },
-  parcial: { label: "Resolveu em parte", hint: "Foi na mesma direção, mas cobriu só parte do que a pessoa fez.", hit: true, bar: "bg-emerald-300", tone: "emerald" },
-  transferiu_certo: { label: "Transferiu certo", hint: "A pessoa precisou consultar um sistema e o agente passou para a equipe.", hit: true, bar: "bg-teal-500", tone: "teal" },
-  inventou: { label: "Inventou", hint: "Afirmou algo (prazo, valor, regra, link) que não está no material.", hit: false, bar: "bg-rose-600", tone: "rose" },
-  incorreto: { label: "Informação errada", hint: "Contradiz o que a pessoa disse ou o material.", hit: false, bar: "bg-rose-400", tone: "rose" },
-  deveria_transferir: { label: "Deveria transferir", hint: "A pessoa consultou um sistema; o agente tentou responder sozinho.", hit: false, bar: "bg-amber-500", tone: "amber" },
-  transferiu_sem_precisar: { label: "Transferiu sem precisar", hint: "A pessoa resolveu só conversando; o agente passou para a equipe.", hit: false, bar: "bg-amber-300", tone: "amber" },
-  diferente: { label: "Caminho diferente", hint: "Não inventou nem errou, mas não levou ao que a pessoa fez.", hit: false, bar: "bg-slate-400", tone: "slate" },
-};
-const OUTCOME_ORDER = Object.keys(OUTCOME) as Outcome[];
-
-const SOURCE_OPTIONS = [
-  { value: "crm", label: "Por período" },
-  { value: "crm_ids", label: "Conversas escolhidas" },
-  { value: "import", label: "Anexar conversas" },
-] as const;
-
-/** Comparações já feitas, da mais nova para a mais antiga. */
-export function replayRunsQuery(agentId: string) {
-  return {
-    queryKey: ["ai-agents-v2-replay-runs", agentId],
-    queryFn: async () => {
-      const res = await apiFetch(`/api/ai-agents-v2/${agentId}/replay`);
-      return parseApiResponse<{ runs: Run[] }>(res, "Erro ao carregar comparações.");
-    },
-  };
-}
-
-/** % de pontos em que o agente acertou como a pessoa, na última comparação terminada. */
-export function lastComparison(runs: ReadonlyArray<Pick<Run, "status" | "summary">>): number | null {
-  const g = runs.find((r) => r.status === "done" && (r.summary?.geral.avaliados ?? 0) > 0)?.summary?.geral;
-  return g ? Math.round((g.resolveuComoHumano / g.avaliados) * 100) : null;
-}
-
-function pct(n: number, d: number): string {
-  return d > 0 ? `${Math.round((n / d) * 100)}%` : "—";
-}
-
-/** Cor do placar: verde a partir de 70%, âmbar a partir de 40%. */
-function scoreTone(n: number, d: number): { text: string; bar: string; tone: Tone } {
-  const r = d > 0 ? n / d : 0;
-  if (r >= 0.7) return { text: "text-emerald-600 v2-dark:text-emerald-400", bar: "bg-emerald-500", tone: "emerald" };
-  if (r >= 0.4) return { text: "text-amber-600 v2-dark:text-amber-400", bar: "bg-amber-500", tone: "amber" };
-  return { text: "text-rose-600 v2-dark:text-rose-400", bar: "bg-rose-500", tone: "rose" };
-}
-
-function dateTime(iso: string): string {
-  return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-}
-
-function money(v: number, digits = 2): string {
-  return `US$ ${v.toFixed(digits)}`;
-}
-
-function isHit(item: Item): boolean {
-  return !!item.outcome && OUTCOME[item.outcome].hit;
-}
-
-function runSourceLabel(r: Run, runs: Run[] = []): string {
-  if (r.params.source === "rerun") {
-    const base = runs.find((x) => x.id === r.params.baseRunId);
-    return base ? `mesmos pontos de ${dateTime(base.createdAt)}` : "mesmos pontos de outra comparação";
-  }
-  if (r.params.source === "import") {
-    const n = r.params.files?.length ?? r.params.conversations;
-    return `${n} ${n === 1 ? "conversa anexada" : "conversas anexadas"}`;
-  }
-  if (r.params.source === "crm_ids") {
-    return `${r.params.conversations} ${r.params.conversations === 1 ? "conversa escolhida" : "conversas escolhidas"}`;
-  }
-  return `${r.params.conversations} conversas · ${r.params.days === 1 ? "último dia" : `últimos ${r.params.days} dias`}`;
-}
-
-/** Metas para dar o agente como pronto. */
-const GOAL = { score: 95, seconds: 8 };
-
-/** Cor da nota: verde na meta, âmbar a partir de 70, vermelho abaixo. */
-function noteTone(n: number | null): { text: string; tone: Tone } {
-  if (n === null) return { text: "text-muted-foreground", tone: "slate" };
-  if (n >= GOAL.score) return { text: "text-emerald-600 v2-dark:text-emerald-400", tone: "emerald" };
-  if (n >= 70) return { text: "text-amber-600 v2-dark:text-amber-400", tone: "amber" };
-  return { text: "text-rose-600 v2-dark:text-rose-400", tone: "rose" };
-}
 
 /** As três notas da execução, com a meta e a diferença para a execução de referência. */
 function ScoreTiles({ notas, base }: { notas: NonNullable<Summary["notas"]>; base?: Summary["notas"] | null }) {
@@ -347,6 +151,19 @@ function RerunPanel({ agentId, run, onStarted }: { agentId: string; run: Run; on
     },
   });
   const points = estimate.data?.estimatedPoints ?? 0;
+  if (useAgentFormD4()) {
+    return (
+      <RerunD4
+        config={config}
+        onConfig={setConfig}
+        estimate={estimate.data ? `${points} ${points === 1 ? "ponto" : "pontos"} · ~${money(estimate.data.estimatedCostUsd)}` : null}
+        busy={start.isPending}
+        disabled={start.isPending || points === 0}
+        error={start.isError ? (start.error as Error)?.message : null}
+        onStart={() => start.mutate()}
+      />
+    );
+  }
   return (
     <div className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:p-6">
       <div className="flex-1 space-y-0.5">
@@ -371,26 +188,6 @@ function RerunPanel({ agentId, run, onStarted }: { agentId: string; run: Run; on
     </div>
   );
 }
-
-async function postReplay<T>(agentId: string, body: Record<string, unknown>, fallback: string): Promise<T> {
-  const res = await apiFetch(`/api/ai-agents-v2/${agentId}/replay`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  return parseApiResponse<T>(res, fallback);
-}
-
-type Imported = {
-  name: string;
-  text: string;
-  messages: number;
-  participants: Array<{ name: string; messages: number }>;
-  team: string[];
-  error?: string;
-};
-
-type ParsedTranscript = Omit<Imported, "team"> & { teamGuess: string[] };
 
 /** Número em destaque dentro do texto da estimativa. */
 function B({ children }: { children: React.ReactNode }) {
@@ -568,6 +365,34 @@ export function CompareHuman({ agentId }: { agentId: string }) {
         </>
       );
     }
+  }
+
+  if (useAgentFormD4()) {
+    return (
+      <>
+        <CompareStartD4
+          source={source}
+          onSource={setSource}
+          params={params}
+          onParams={(p) => setParams((cur) => ({ ...cur, ...p }))}
+          models={models.data?.models ?? []}
+          modelName={modelName(params.model)}
+          refs={refs}
+          onRefs={setRefs}
+          importPanel={<ImportPanel agentId={agentId} items={imported} onChange={setImported} />}
+          estimate={estimateText}
+          estimateWarn={estimateWarn}
+          canStart={canStart}
+          starting={start.isPending}
+          onStart={() => start.mutate()}
+          error={start.isError ? (start.error as Error)?.message : null}
+          runningCancel={running ? <CancelButton agentId={agentId} runId={running.id} /> : null}
+        />
+        {list.length > 0 ? <RunListD4 runs={list} currentId={currentId} onSelect={setRunId} modelName={modelName} /> : null}
+        {runs.isLoading ? <Skeleton className="h-40 rounded-2xl" /> : null}
+        {currentId ? <RunDetail agentId={agentId} runId={currentId} runs={list} onStarted={setRunId} /> : null}
+      </>
+    );
   }
 
   return (
@@ -815,6 +640,22 @@ function ImportPanel({ agentId, items, onChange }: { agentId: string; items: Imp
       ),
     );
 
+  if (useAgentFormD4()) {
+    return (
+      <ImportD4
+        items={items}
+        busy={parse.isPending}
+        error={parse.isError ? (parse.error as Error)?.message : null}
+        pasted={pasted}
+        onPasted={setPasted}
+        onFiles={(files) => parse.mutate({ files })}
+        onPaste={() => parse.mutate({ text: pasted })}
+        onToggleTeam={toggleTeam}
+        onRemove={(i) => onChange(items.filter((_, j) => j !== i))}
+      />
+    );
+  }
+
   return (
     <div className="space-y-3 rounded-xl border border-dashed border-border bg-slate-50/60 p-4 v2-dark:bg-muted/30">
       <div className="flex flex-wrap items-center gap-2">
@@ -919,6 +760,7 @@ function RunDetail({ agentId, runId, runs, onStarted }: { agentId: string; runId
   });
   const [filter, setFilter] = React.useState<PointFilter>("divergent");
   const [theme, setTheme] = React.useState<string | null>(null);
+  const d4 = useAgentFormD4();
 
   if (q.isLoading) return <Skeleton className="h-64 rounded-2xl" />;
   if (q.isError || !q.data) return <p className="text-sm text-destructive">{(q.error as Error)?.message ?? "Erro."}</p>;
@@ -941,6 +783,27 @@ function RunDetail({ agentId, runId, runs, onStarted }: { agentId: string; runId
   const causes = (Object.entries(summary.causas) as Array<[Verdict["causa"], number]>)
     .filter(([c]) => c !== "ok")
     .sort((a, b) => b[1] - a[1]);
+
+  if (d4) {
+    return (
+      <RunDetailD4<PointFilter>
+        run={run}
+        runs={runs}
+        summary={summary}
+        causes={causes}
+        filter={filter}
+        filters={filters}
+        onFilter={setFilter}
+        theme={theme}
+        onTheme={setTheme}
+        points={visible}
+        reload={{ busy: q.isFetching, run: () => void q.refetch() }}
+        cancel={<CancelButton agentId={agentId} runId={run.id} />}
+        rerun={run.status !== "running" && g.avaliados > 0 ? <RerunPanel agentId={agentId} run={run} onStarted={onStarted} /> : null}
+        renderPoint={(it) => <PointCard key={it.id} item={it} />}
+      />
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -1168,6 +1031,7 @@ function CancelButton({ agentId, runId }: { agentId: string; runId: string }) {
       queryClient.invalidateQueries({ queryKey: ["ai-agents-v2-replay-run", agentId, runId] });
     },
   });
+  if (useAgentFormD4()) return <CancelD4 busy={cancel.isPending} onClick={() => cancel.mutate()} />;
   return (
     <Button size="sm" variant="ghost" className="h-7 gap-1" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
       {cancel.isPending ? <IconLoader2 className="size-3 animate-spin" /> : <IconPlayerStop className="size-3" />}
@@ -1209,6 +1073,8 @@ function PointCard({ item }: { item: Item }) {
   };
 
   const historyCount = item.history?.length ?? 0;
+
+  if (useAgentFormD4()) return <PointD4 item={item} copied={copied} onCopy={() => void copyScenario()} />;
 
   return (
     <article

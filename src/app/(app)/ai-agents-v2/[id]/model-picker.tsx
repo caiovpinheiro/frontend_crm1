@@ -37,6 +37,10 @@ import {
   type ModelProvider,
   type RefreshResult,
 } from "./model-catalog-ui";
+import { D4Badge } from "@/components/crm/d4";
+
+import { FieldD4 } from "./form";
+import { useAgentFormD4, useFieldInfo } from "./form-context";
 import { Pill } from "./ui";
 
 /** Texto de aviso (preço desconhecido, provedor com erro). */
@@ -126,6 +130,83 @@ export function ModelPicker({
     setOpen(false);
     setEditing(m);
   };
+
+  const dialog = editing && (
+    <PriceDialog
+      model={editing}
+      onClose={() => setEditing(null)}
+      onSaved={(next) => {
+        queryClient.setQueryData<CatalogResponse | undefined>(modelsKey, (old) => (old ? { ...old, models: next } : old));
+        void queryClient.invalidateQueries({ queryKey: CATALOGS_KEY });
+        setEditing(null);
+      }}
+    />
+  );
+
+  const d4 = useAgentFormD4();
+  if (d4) {
+    const priced = selected && selected.priceSource !== "unknown" && selected.inputPer1M != null && selected.outputPer1M != null;
+    const price = !selected
+      ? ""
+      : priced
+        ? `US$ ${formatPrice(selected.inputPer1M)} por milhão de tokens de entrada · US$ ${formatPrice(selected.outputPer1M)} de saída (${priceSourceLabel(selected)}).`
+        : selected.priceSource === "unknown"
+          ? "Preço desconhecido."
+          : "";
+    const hint = [price, selectedCost && `${selectedCost[0].toUpperCase()}${selectedCost.slice(1)}.`].filter(Boolean).join(" ");
+    return (
+      <div className="d4-ag-stack">
+        <FieldD4 label="Modelo" hint={hint || undefined}>
+          <ModelMenuD4
+            value={value}
+            selected={selected}
+            models={models}
+            visible={visible}
+            query={query}
+            onQuery={setQuery}
+            usage={usage}
+            canManage={canManage}
+            open={open}
+            onOpen={(o) => {
+              setOpen(o);
+              if (!o) setQuery("");
+            }}
+            onPick={pick}
+            onEditPrice={editPrice}
+          />
+        </FieldD4>
+        {selected?.missing ? <p className="d4-ag-warn">O provedor não listou este modelo na última atualização. Ele pode ter sido aposentado ou a chave não tem acesso.</p> : null}
+        {notice ? <p className="d4-ag-warn">{notice}</p> : null}
+        <div className="d4-ag-line">
+          <p className="d4-ag-hint">{catalog.isLoading ? "Carregando…" : `${models.length} modelos na lista. ${lastRefreshLabel(catalog.data?.lastRefresh)}`}</p>
+          {canManage ? (
+            <div className="d4-ag-acts">
+              {selected ? (
+                <button type="button" className="d4-btn" data-variant="ghost" aria-label={`Editar preço de ${selected.name}`} onClick={() => setEditing(selected)}>
+                  <IconPencil aria-hidden />
+                  Preço
+                </button>
+              ) : null}
+              <button type="button" className="d4-btn d4-ag-add" onClick={() => refresh.mutate()} disabled={refresh.isPending}>
+                {refresh.isPending ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconRefresh aria-hidden />}
+                Atualizar modelos
+              </button>
+            </div>
+          ) : null}
+        </div>
+        {lastSummary.length > 0 ? (
+          <ul className="d4-ag-notes" role="status">
+            {lastSummary.map((l) => (
+              <li key={l.text} className={l.ok ? "d4-ag-hint" : "d4-ag-warn"}>
+                {l.text}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {dialog}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3">
@@ -236,18 +317,132 @@ export function ModelPicker({
         </ul>
       )}
 
-      {editing && (
-        <PriceDialog
-          model={editing}
-          onClose={() => setEditing(null)}
-          onSaved={(next) => {
-            queryClient.setQueryData<CatalogResponse | undefined>(modelsKey, (old) => (old ? { ...old, models: next } : old));
-            void queryClient.invalidateQueries({ queryKey: CATALOGS_KEY });
-            setEditing(null);
-          }}
-        />
-      )}
+      {dialog}
     </div>
+  );
+}
+
+/** Lista de modelos da D4: campo como os outros da tela; abre com busca, preço e custo por conversa. */
+function ModelMenuD4({
+  value,
+  selected,
+  models,
+  visible,
+  query,
+  onQuery,
+  usage,
+  canManage,
+  open,
+  onOpen,
+  onPick,
+  onEditPrice,
+}: {
+  value: string;
+  selected?: CatalogModelOption;
+  models: CatalogModelOption[];
+  visible: CatalogModelOption[];
+  query: string;
+  onQuery: (v: string) => void;
+  usage: AgentTokenUsage | null;
+  canManage: boolean;
+  open: boolean;
+  onOpen: (o: boolean) => void;
+  onPick: (id: string) => void;
+  onEditPrice: (m: CatalogModelOption) => void;
+}) {
+  const field = useFieldInfo();
+  const trigger = React.useRef<HTMLButtonElement>(null);
+  const textId = React.useId();
+  const close = () => {
+    onOpen(false);
+    trigger.current?.focus();
+  };
+  // Setas andam entre a busca e os modelos; Esc fecha e devolve o foco ao campo.
+  const onKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      close();
+      return;
+    }
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    e.preventDefault();
+    const stops = [...e.currentTarget.querySelectorAll<HTMLElement>("input, [data-model]")];
+    const at = stops.indexOf(document.activeElement as HTMLElement);
+    stops[(at + (e.key === "ArrowDown" ? 1 : -1) + stops.length) % stops.length]?.focus();
+  };
+  return (
+    <DropdownMenu open={open} onOpenChange={onOpen} className="d4-ag-mm">
+      <DropdownMenuTrigger ref={trigger} className="d4-ag-trigger" aria-haspopup="dialog" aria-labelledby={`${field?.labelId} ${textId}`}>
+        <span id={textId}>{selected ? `${selected.name} · ${PROVIDER_LABEL[selected.provider ?? "openai"]}` : value ? `${value} (fora da lista)` : "Nenhum modelo escolhido"}</span>
+        <IconChevronDown aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent role="dialog" aria-labelledby={undefined} aria-label="Escolher modelo" className="d4-ag-pop d4-ag-mpop" onKeyDown={onKey}>
+        <input
+          type="search"
+          autoFocus
+          value={query}
+          onChange={(e) => onQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && visible[0]) {
+              e.preventDefault();
+              onPick(visible[0].id);
+              trigger.current?.focus();
+            }
+          }}
+          placeholder={`Buscar entre ${models.length} modelos (nome ou id)`}
+          aria-label="Buscar modelo"
+          className="d4-ag-input"
+        />
+        <div className="d4-ag-mlist">
+          {visible.length === 0 ? <p className="d4-ag-hint">Nenhum modelo com “{query.trim()}”.</p> : null}
+          {GROUPS.map(([provider, label]) => {
+            const list = visible.filter((m) => (m.provider ?? "openai") === provider);
+            if (list.length === 0) return null;
+            return (
+              <div key={provider} role="group" aria-label={label}>
+                <p className="d4-ag-hint">
+                  {label} · {list.length}
+                </p>
+                <ul>
+                  {list.map((m) => (
+                    <li key={m.id}>
+                      <button
+                        type="button"
+                        data-model
+                        aria-current={m.id === value ? "true" : undefined}
+                        onClick={() => {
+                          onPick(m.id);
+                          trigger.current?.focus();
+                        }}
+                      >
+                        <span className="d4-ag-doct">
+                          <span className="d4-ag-label">
+                            {m.name}
+                            {m.source === "discovered" && !m.missing ? <D4Badge tone="success">Novo</D4Badge> : null}
+                            {m.missing ? <D4Badge tone="warning">Fora da lista do provedor</D4Badge> : null}
+                          </span>
+                          <span className="d4-ag-hint">{m.id}</span>
+                        </span>
+                        <span className="d4-ag-mprice">
+                          <span className="d4-ag-hint">{modelPriceLabel(m) || "—"}</span>
+                          {conversationCostLabel(m, usage) ? <span className="d4-ag-hint">{conversationCostLabel(m, usage)}</span> : null}
+                        </span>
+                      </button>
+                      {canManage ? (
+                        <button type="button" className="d4-btn" data-variant="icon" aria-label={`Editar preço de ${m.name}`} onClick={() => onEditPrice(m)}>
+                          <IconPencil aria-hidden />
+                        </button>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+        <p className="d4-ag-hint">Preço em US$ por 1 milhão de tokens (entrada / saída). {usageBasisLabel(usage)}</p>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 

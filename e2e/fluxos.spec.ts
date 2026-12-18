@@ -776,3 +776,56 @@ test("Editor do agente: Conhecimento e Assuntos e ações", async ({ page, ui, p
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Editor do agente: Testar, Relatório e Publicação", async ({ page, ui, pageErrors }) => {
+  await page.goto("/ai-agents-v2/ag-1?section=testes");
+  if (ui === "d4") {
+    const parte = (nome: string) => page.locator(".d4-ag-parts").getByRole("button", { name: nome, exact: true });
+    const cartao = (titulo: string | RegExp) => page.locator(".d4-ag-c").filter({ has: page.getByRole("heading", { name: titulo, level: 3 }) });
+    const aba = (nome: string) => page.getByRole("navigation", { name: "Seções do agente" }).getByRole("button", { name: nome }).click();
+    // Pelo WhatsApp: marcar erro abre o campo, e cancelar devolve o foco.
+    await expect(cartao("Conversas pelo WhatsApp")).toContainText("11999990001");
+    await page.getByRole("button", { name: "Marcar erro" }).click();
+    await expect(page.getByLabel("Onde o agente errou e o que você esperava?")).toBeFocused();
+    await page.getByRole("button", { name: "Cancelar" }).click();
+    await expect(page.getByRole("button", { name: "Marcar erro" })).toBeFocused();
+    // Comparar: o assunto escolhido filtra os pontos.
+    await parte("Comparar com a equipe").click();
+    const detalhe = cartao(/^Comparação de /);
+    await expect(detalhe.getByRole("button", { name: "Onde errou · 2" })).toHaveAttribute("aria-pressed", "true");
+    await detalhe.getByRole("region", { name: "Por assunto" }).getByRole("button", { name: "Falar com vendas" }).click();
+    await expect(detalhe.getByRole("button", { name: "Onde errou · 1" })).toBeVisible();
+    await detalhe.getByRole("button", { name: "Todos os assuntos" }).click();
+    // Feedback: resolver tira dos abertos.
+    await parte("Feedback").click();
+    await expect(page.getByRole("button", { name: "Abertos · 4" })).toBeVisible();
+    await page.getByRole("button", { name: "Resolvido: Uso no tablet" }).click();
+    await expect(page.getByRole("button", { name: "Abertos · 3" })).toBeVisible();
+    // Relatório: filtro com várias escolhas e a linha que abre.
+    await aba("Relatório");
+    await expect(cartao("Auditoria do motor")).toContainText("96,9%");
+    const acoes = cartao("Relatório de ações");
+    const linhas = acoes.getByRole("region", { name: "Lista de ações" }).locator("tbody tr");
+    await expect(linhas).toHaveCount(7);
+    await acoes.getByRole("button", { name: "Situação Todas" }).click();
+    await page.getByRole("checkbox", { name: /^Barrada/ }).check();
+    await page.keyboard.press("Escape");
+    await expect(linhas).toHaveCount(2);
+    await acoes.getByRole("button", { name: /^Ver mais de Criou tarefa/ }).click();
+    await expect(acoes).toContainText("Número de teste");
+    await acoes.getByRole("button", { name: "Limpar filtros" }).click();
+    await expect(linhas).toHaveCount(8);
+    // Publicação: conferência, versões e a janela de publicar.
+    await aba("Publicação");
+    await expect(cartao("Versões")).toBeVisible();
+    await cartao("Modelo de IA").getByRole("button", { name: /GPT-4\.1 mini/ }).click();
+    await expect(page.getByLabel("Buscar modelo")).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(cartao("Modelo de IA").getByRole("button", { name: /GPT-4\.1 mini/ })).toBeFocused();
+  } else {
+    await expect(page.getByRole("tab", { name: "Comparar com a equipe" })).toBeVisible();
+    await expect(page.locator(".d4-ag-flow, .d4-ag-parts")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});

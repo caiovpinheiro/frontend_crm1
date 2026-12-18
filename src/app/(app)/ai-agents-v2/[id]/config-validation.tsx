@@ -13,8 +13,10 @@ import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { IconAlertOctagon, IconAlertTriangle, IconArrowRight, IconArrowsSplit, IconChecklist, IconCircleCheck, IconLoader2, IconRefresh } from "@tabler/icons-react";
 
+import { ButtonGlass } from "@/components/crm/button-glass";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,8 +24,11 @@ import { apiFetch, parseApiResponse } from "@/lib/api";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
-import { FINDING_LABEL, pathTarget, pathTargetD4, type ValidationFinding, type ValidationSeverity, type ValidationTarget } from "./config-validation-target";
-import { BlockHeader, Pill, SURFACE, Segmented, type Tone } from "./ui";
+import { FINDING_LABEL, pathTarget, type ValidationFinding, type ValidationSeverity, type ValidationTarget } from "./config-validation-target";
+import { RadioCardsD4, FieldD4, Textarea as FormTextarea } from "./form";
+import { AgentFormContext, useAgentFormD4 } from "./form-context";
+import { BlockHeader, D4Seg, Pill, SURFACE, Segmented, type Tone } from "./ui";
+import { ConfigValidationD4, FindingListD4, RoutingMapD4 } from "./validation-d4";
 
 export type ValidationData = { findings: ValidationFinding[]; blocking: number };
 
@@ -54,11 +59,10 @@ export function FindingList({
   onGoTo?: (t: ValidationTarget) => void;
   compact?: boolean;
 }) {
-  const d4 = useUiD4Active();
   return (
     <ul className="divide-y divide-border rounded-xl border border-border">
       {findings.map((f, i) => {
-        const target = (d4 ? pathTargetD4 : pathTarget)(f.path, config);
+        const target = pathTarget(f.path, config);
         return (
           <li key={`${f.path}-${f.code}-${i}`} className={cn("space-y-1.5", compact ? "p-2.5" : "p-3")}>
             <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -96,6 +100,19 @@ export function ConfigValidation({
   const blocking = findings.filter((f) => f.severity === "bloqueia").length;
   const warnings = findings.length - blocking;
   const shown = findings.filter((f) => only === "all" || f.severity === only);
+
+  if (useAgentFormD4()) {
+    return (
+      <ConfigValidationD4
+        findings={data?.findings ?? null}
+        error={query.isError ? (query.error as Error).message : null}
+        busy={query.isFetching}
+        config={config}
+        onReload={() => void query.refetch()}
+        onGoTo={onGoTo}
+      />
+    );
+  }
 
   return (
     <section className={cn(SURFACE, "space-y-4 p-5 sm:p-6")}>
@@ -255,6 +272,7 @@ export function PublishBlockedDialog({
   const noteOk = trimmed.length <= BREAK_GLASS_NOTE_MAX && (category !== "outro" || trimmed.length >= BREAK_GLASS_NOTE_MIN_OTHER);
   const reasonOk = category !== null && noteOk && !personal;
   const working = busy || publishing;
+  const d4 = useUiD4Active();
 
   const submit = async (input: BreakGlassInput | null) => {
     setBusy(true);
@@ -268,19 +286,107 @@ export function PublishBlockedDialog({
     }
   };
 
+  const description = (
+    <>
+      {findings.length === 1 ? "Um ponto da configuração" : `${findings.length} pontos da configuração`} vão dar errado no atendimento.{" "}
+      {critical.length > 0
+        ? `${critical.length === 1 ? "Um deles não pode" : `${critical.length} deles não podem`} ser contornado${critical.length === 1 ? "" : "s"}: corrija e publique de novo.`
+        : canBreakGlass
+          ? "Corrija e publique de novo. Se for urgente, dá para publicar por quebra de vidro, com o motivo registrado."
+          : "Corrija e publique de novo."}
+    </>
+  );
+  const noteHint = personal
+    ? "Não escreva telefone, e-mail ou CPF: o texto fica na trilha do agente."
+    : `Sem dado de cliente. ${category === "outro" ? `Mínimo de ${BREAK_GLASS_NOTE_MIN_OTHER} caracteres. ` : ""}${trimmed.length}/${BREAK_GLASS_NOTE_MAX}.`;
+  const confirmBreakGlass = () => category && void submit({ category, note: trimmed, minutes: Number(minutes) });
+  const backToList = () => {
+    setStep("list");
+    setError(null);
+  };
+
+  if (d4) {
+    const glass = (label: string, onClick: () => void, variant: "glass" | "primary" = "glass", disabled = working) => (
+      <ButtonGlass type="button" variant={variant} className={variant === "primary" ? formDialogPrimaryClass : formDialogCancelClass} onClick={onClick} disabled={disabled}>
+        {label}
+      </ButtonGlass>
+    );
+    return (
+      <FormDialog
+        open
+        onOpenChange={(o) => !o && onCancel()}
+        busy={working}
+        size="xl"
+        className="d4-ag-dlg"
+        title="A publicação foi barrada"
+        description={description}
+        footer={
+          step === "list" ? (
+            <>
+              {canBreakGlass && activeUntil ? glass(`Publicar com a quebra de vidro aberta (até ${activeUntil})`, () => void submit(null)) : null}
+              {canBreakGlass && !activeUntil ? glass("Publicar por quebra de vidro…", () => setStep("form")) : null}
+              {glass("Corrigir", onCancel, "primary")}
+            </>
+          ) : (
+            <>
+              {glass("Voltar", backToList)}
+              {glass(working ? "Publicando…" : "Abrir quebra de vidro e publicar", confirmBreakGlass, "primary", working || !reasonOk)}
+            </>
+          )
+        }
+      >
+        <AgentFormContext.Provider value>
+          <div className="d4-ag-flow" data-cols="1">
+            {step === "list" ? (
+              <FindingListD4
+                findings={findings}
+                config={config}
+                onGoTo={(t) => {
+                  onCancel();
+                  onGoTo(t);
+                }}
+              />
+            ) : (
+              <>
+                <div className="d4-callout d4-ag-callout" data-d4-tone="warning">
+                  <IconAlertTriangle aria-hidden />
+                  <p className="d4-callout-text">
+                    A quebra de vidro vale para uma publicação deste agente, por você, até vencer. O motivo fica registrado na trilha do agente e gera alerta.
+                  </p>
+                </div>
+                <FieldD4 label="Por que publicar com esses problemas agora?">
+                  <RadioCardsD4<BreakGlassCategory | "">
+                    label="Por que publicar com esses problemas agora?"
+                    value={category ?? ""}
+                    options={BREAK_GLASS_CATEGORIES}
+                    onChange={(v) => v && setCategory(v)}
+                  />
+                </FieldD4>
+                <FieldD4 label={category === "outro" ? "Descreva o motivo" : "Complemento (opcional)"} hint={personal ? <span className="d4-ag-err">{noteHint}</span> : noteHint}>
+                  <FormTextarea value={note} maxLength={BREAK_GLASS_NOTE_MAX} onChange={(e) => setNote(e.target.value)} placeholder="Ex.: destino apagado às 9h; corrijo amanhã cedo." rows={2} />
+                </FieldD4>
+                <FieldD4 label="Vale por">
+                  <D4Seg label="Vale por" value={minutes} onChange={setMinutes} options={BREAK_GLASS_MINUTES.map((m) => ({ value: String(m), label: `${m} min` }))} />
+                </FieldD4>
+              </>
+            )}
+            {error ? (
+              <p className="d4-ag-err" role="alert">
+                {error}
+              </p>
+            ) : null}
+          </div>
+        </AgentFormContext.Provider>
+      </FormDialog>
+    );
+  }
+
   return (
     <Dialog open onOpenChange={(o) => !o && !working && onCancel()}>
       <DialogContent size="xl">
         <DialogHeader>
           <DialogTitle>A publicação foi barrada</DialogTitle>
-          <DialogDescription>
-            {findings.length === 1 ? "Um ponto da configuração" : `${findings.length} pontos da configuração`} vão dar errado no atendimento.{" "}
-            {critical.length > 0
-              ? `${critical.length === 1 ? "Um deles não pode" : `${critical.length} deles não podem`} ser contornado${critical.length === 1 ? "" : "s"}: corrija e publique de novo.`
-              : canBreakGlass
-                ? "Corrija e publique de novo. Se for urgente, dá para publicar por quebra de vidro, com o motivo registrado."
-                : "Corrija e publique de novo."}
-          </DialogDescription>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         {step === "list" ? (
           <div className="space-y-4">
@@ -347,9 +453,7 @@ export function PublishBlockedDialog({
                 rows={2}
               />
               <p className={cn("text-xs", personal ? "text-destructive" : "text-muted-foreground")}>
-                {personal
-                  ? "Não escreva telefone, e-mail ou CPF: o texto fica na trilha do agente."
-                  : `Sem dado de cliente. ${category === "outro" ? `Mínimo de ${BREAK_GLASS_NOTE_MIN_OTHER} caracteres. ` : ""}${trimmed.length}/${BREAK_GLASS_NOTE_MAX}.`}
+                {noteHint}
               </p>
             </div>
             <div className="space-y-1.5">
@@ -363,10 +467,10 @@ export function PublishBlockedDialog({
             </div>
             {error && <p className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
             <div className="flex justify-end gap-2">
-              <Button variant="ghost" onClick={() => { setStep("list"); setError(null); }} disabled={working}>
+              <Button variant="ghost" onClick={backToList} disabled={working}>
                 Voltar
               </Button>
-              <Button onClick={() => category && void submit({ category, note: trimmed, minutes: Number(minutes) })} disabled={working || !reasonOk} className="gap-1">
+              <Button onClick={confirmBreakGlass} disabled={working || !reasonOk} className="gap-1">
                 {working && <IconLoader2 className="size-4 animate-spin" />}
                 Abrir quebra de vidro e publicar
               </Button>
@@ -416,6 +520,46 @@ export function RoutingMap({ currentAgentId }: { currentAgentId: string }) {
   const agents = (data?.nodes ?? [])
     .filter((n) => n.kind === "ai_agent" && !n.missing)
     .sort((a, b) => (a.id === currentAgentId ? -1 : b.id === currentAgentId ? 1 : a.name.localeCompare(b.name)));
+
+  if (useAgentFormD4()) {
+    return (
+      <RoutingMapD4
+        error={q.isError ? (q.error as Error).message : null}
+        busy={q.isFetching}
+        onReload={() => void q.refetch()}
+        agents={
+          data
+            ? agents.map((a) => {
+                const key = nodeKey(a);
+                return {
+                  id: a.id,
+                  name: a.name,
+                  current: a.id === currentAgentId,
+                  off: a.active === false,
+                  firstAttendance: Boolean(a.firstAttendance),
+                  channels: a.channelCount ?? 0,
+                  from: data.edges.filter((e) => e.to === key).map((e) => `${nodes.get(e.from)?.name ?? "?"} (${e.label})`),
+                  rows: data.edges
+                    .filter((e) => e.from === key)
+                    .map((e) => {
+                      const to = nodes.get(e.to);
+                      const agent = to?.kind === "ai_agent";
+                      return {
+                        kind: EDGE_KIND[e.kind].label,
+                        name: e.kind === "default" ? "—" : e.label,
+                        direct: e.direct && e.kind === "theme",
+                        to: to?.name ?? e.to,
+                        toKind: to ? NODE_KIND[to.kind] : "",
+                        problems: [to?.missing && "Não existe", agent && to.active === false && "Desligado", agent && to.id === a.id && "Ele mesmo"].filter((p): p is string => Boolean(p)),
+                      };
+                    }),
+                };
+              })
+            : null
+        }
+      />
+    );
+  }
 
   return (
     <section className={cn(SURFACE, "space-y-4 p-5 sm:p-6")}>

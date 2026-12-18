@@ -10,7 +10,7 @@ vi.mock("@/components/crm/nav-rail-spacer", () => ({ NavRailSpacer: () => null }
 
 import { AgentEditorD4, type AgentEditorD4Props } from "../agent-editor-d4";
 import { AgentHomeD4, AgentKpisD4 } from "../agent-overview-d4";
-import { lastComparison } from "../compare-human";
+import { lastComparison } from "../compare-model";
 import { SECTION_D4, TABS_D4, tabOfSection, type SectionId } from "../editor-tabs";
 import { TestChatD4 } from "../test-chat-d4";
 import { useTestChat } from "../use-test-chat";
