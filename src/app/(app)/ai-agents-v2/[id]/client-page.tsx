@@ -7,6 +7,7 @@ import {
   IconBrain,
   IconTrash,
   IconSend,
+  IconShieldCheck,
   IconPlus,
   IconList,
   IconRocket,
@@ -106,6 +107,8 @@ import { VOICE_DEFAULTS, VoiceStep, looksLikeVoiceKey } from "./voice-step";
 import { TextListEditor } from "./text-list-editor";
 import { MaterialAttachments } from "./material-attachments";
 import { RulesExportMenu } from "./rules-export-menu";
+import { ACTION_TYPES, CONDITIONS_WITH_VALUES, CONDITION_PLACEHOLDER, CONDITION_TYPES } from "./rules-options";
+import { RulesD4 } from "./rules-d4";
 import { ConfigReviewCard } from "./config-review";
 import { ConfigValidation, PublishBlockedDialog, RoutingMap, useConfigValidation, publishErrorText, type BreakGlassInput, type BreakGlassState } from "./config-validation";
 import type { ValidationFinding } from "./config-validation-target";
@@ -115,6 +118,7 @@ import { modelCostNotice, type CatalogModelOption } from "./model-catalog-ui";
 import {
   AgentFormD4,
   Button,
+  CHIPS_MAX,
   CardD4,
   ChipInput,
   FieldD4,
@@ -130,6 +134,9 @@ import {
   useStepsClass,
 } from "./form";
 import { useAgentFormD4 } from "./form-context";
+import { AddListD4, AskD4, EditorCardD4, PartsNavD4, ToggleListD4, useReturnToList } from "./parts-d4";
+import { AddFileDialogD4, AddTextDialogD4, EditMaterialDialogD4, MaterialRowsD4 } from "./materials-d4";
+import { ContextFieldsD4 } from "./context-fields-d4";
 import { D4Badge } from "@/components/crm/d4";
 import { WeekHoursD4, type WeekSlot } from "./week-hours-d4";
 import { AgentEditorD4, AgentEditorErrorD4, AgentEditorSkeletonD4, type SaveState } from "./agent-editor-d4";
@@ -393,38 +400,6 @@ const DEST_KIND_OPTIONS = [
   { value: "ai_agent", label: "Outro agente" },
   { value: "automation", label: "Automação" },
 ];
-
-const CONDITION_TYPES = [
-  { value: "keywords", label: "a mensagem contiver" },
-  { value: "first_message", label: "for a primeira mensagem" },
-  { value: "out_of_hours", label: "estiver fora do horário" },
-  { value: "contact_tag", label: "o cliente tiver a etiqueta" },
-  { value: "deal_stage", label: "o negócio estiver na etapa" },
-  { value: "no_deal", label: "o cliente não tiver negócio aberto" },
-  { value: "media_kind", label: "o cliente mandar mídia do tipo" },
-  { value: "message_type", label: "a mensagem for do tipo" },
-];
-/** Só estas condições pedem valores; nas outras o campo não fazia sentido. */
-const CONDITIONS_WITH_VALUES = new Set(["keywords", "contact_tag", "deal_stage", "media_kind", "message_type"]);
-const CONDITION_PLACEHOLDER: Record<string, string> = {
-  keywords: "Ex.: atendente, falar com alguém",
-  contact_tag: "Nome da etiqueta",
-  deal_stage: "Nome da etapa, ou Funil > Etapa",
-  media_kind: "audio, image ou document",
-  message_type: "Ex.: text, audio",
-};
-
-const ACTION_TYPES = [
-  { value: "send_message", label: "enviar a mensagem" },
-  { value: "handoff", label: "passar para a equipe" },
-  { value: "set_theme", label: "tratar como o assunto" },
-  { value: "add_tag", label: "adicionar a etiqueta" },
-  { value: "send_message_model", label: "enviar a mensagem pronta" },
-  { value: "close_conversation", label: "encerrar a conversa" },
-  { value: "no_reply", label: "não responder" },
-];
-// Fora da lista até a tela ter onde preencher os parâmetros (template
-// oficial, variável, dúvida): salvas sem eles, falhavam em silêncio.
 
 const WEEKDAYS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
@@ -796,11 +771,69 @@ function formatFileSize(bytes: number): string {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Seções com os cartões e campos da nova interface (D4). */
-const FORM_SECTIONS_D4 = new Set<SectionId>(["quem", "comeco", "canais", "equipe"]);
+const FORM_SECTIONS_D4 = new Set<SectionId>(["quem", "comeco", "canais", "equipe", "sabe", "cuida"]);
+/** Seções com os cartões numa coluna só. */
+const SINGLE_COLUMN_D4 = new Set<SectionId>(["sabe", "cuida"]);
 
 /** Agrupador dos cartões de uma seção. Na D4 ele some e os cartões entram nas colunas. */
 function Steps({ children }: { children: React.ReactNode }) {
   return <div className={useStepsClass()}>{children}</div>;
+}
+
+const KNOW_TABS = [
+  { value: "materiais", label: "Materiais" },
+  { value: "calendario", label: "Calendário" },
+  { value: "avisos", label: "Avisos temporários" },
+  { value: "dados", label: "Dados do cliente e da empresa" },
+  { value: "prontas", label: "Mensagens prontas e catálogo" },
+  { value: "aprender", label: "Aprender com conversas" },
+  { value: "escutar", label: "Escutar a equipe" },
+];
+const CARE_TABS = [
+  { value: "assuntos", label: "Assuntos" },
+  { value: "acoes", label: "O que ele pode fazer" },
+  { value: "atalhos", label: "Atalhos automáticos" },
+  { value: "escopo", label: "Fora do escopo" },
+];
+
+/** Partes de uma seção: abas na clássica, etiquetas na D4. Só a parte aberta existe na tela. */
+function SectionParts({
+  d4,
+  label,
+  items,
+  value,
+  onChange,
+  className,
+  panels,
+}: {
+  d4: boolean;
+  label: string;
+  items: Array<{ value: string; label: string }>;
+  value: string;
+  onChange: (v: string) => void;
+  className: string;
+  panels: Record<string, () => React.ReactNode>;
+}) {
+  if (d4) {
+    return (
+      <>
+        <PartsNavD4 label={label} value={value} onChange={onChange} items={items} />
+        {panels[value]?.()}
+      </>
+    );
+  }
+  return (
+    <Tabs value={value} onValueChange={onChange} className="space-y-4">
+      <TabsList className={className}>
+        {items.map((t) => (
+          <TabsTrigger key={t.value} value={t.value} className={TABS_TRIGGER}>
+            {t.label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      <TabsContent value={value}>{panels[value]?.()}</TabsContent>
+    </Tabs>
+  );
 }
 
 /** Na D4 o campo também tem rótulo escrito, além do título do cartão. */
@@ -892,12 +925,15 @@ function InfoLabel({ label, tooltip }: { label: string; tooltip?: string }) {
 function Field({
   label,
   hint,
+  hintFirst,
   tooltip,
   children,
   className,
 }: {
   label: string;
   hint?: string;
+  /** Só na D4: a dica fica antes do controle. */
+  hintFirst?: boolean;
   tooltip?: string;
   children: React.ReactNode;
   className?: string;
@@ -905,7 +941,7 @@ function Field({
   // Na D4 a explicação fica escrita: o balão só abria com o mouse.
   if (useAgentFormD4()) {
     return (
-      <FieldD4 label={label} hint={[hint, tooltip].filter(Boolean).join(" ") || undefined} className={className}>
+      <FieldD4 label={label} hint={[hint, tooltip].filter(Boolean).join(" ") || undefined} hintFirst={hintFirst} className={className}>
         {children}
       </FieldD4>
     );
@@ -981,6 +1017,7 @@ function DestinationPicker({
       </div>
       {!hideMessage && (
         <Input
+          aria-label={d4 ? "Mensagem ao transferir para este destino" : undefined}
           placeholder="Mensagem ao transferir para este destino (opcional; vazio usa a padrão)"
           value={value?.message ?? ""}
           onChange={(e) => emit({ kind: "message", message: e.target.value })}
@@ -1737,80 +1774,81 @@ export default function AIAgentV2EditPage() {
                   </Steps>
                 )}
                 {section === "sabe" && (
-                  <Tabs value={knowTab} onValueChange={setKnowTab} className="space-y-4">
-                    <TabsList className={cn("flex", TABS_LIST)}>
-                      <TabsTrigger value="materiais" className={TABS_TRIGGER}>Materiais</TabsTrigger>
-                      <TabsTrigger value="calendario" className={TABS_TRIGGER}>Calendário</TabsTrigger>
-                      <TabsTrigger value="avisos" className={TABS_TRIGGER}>Avisos temporários</TabsTrigger>
-                      <TabsTrigger value="dados" className={TABS_TRIGGER}>Dados do cliente e da empresa</TabsTrigger>
-                      <TabsTrigger value="prontas" className={TABS_TRIGGER}>Mensagens prontas e catálogo</TabsTrigger>
-                      <TabsTrigger value="aprender" className={TABS_TRIGGER}>Aprender com conversas</TabsTrigger>
-                      <TabsTrigger value="escutar" className={TABS_TRIGGER}>Escutar a equipe</TabsTrigger>
-                    </TabsList>
-                    <TabsContent value="materiais">
-                      <StepMaterials agentId={id} config={config} onChange={updateConfig} />
-                    </TabsContent>
-                    <TabsContent value="calendario">
-                      <CalendarStep agentId={id} config={config} onChange={updateConfig} />
-                    </TabsContent>
-                    <TabsContent value="avisos">
-                      <NoticesStep config={config} onChange={updateConfig} />
-                    </TabsContent>
-                    <TabsContent value="dados">
-                      <StepContext config={config} catalogs={catalogs} onChange={updateConfig} />
-                    </TabsContent>
-                    <TabsContent value="prontas">
-                      <StepMessagesProducts config={config} catalogs={catalogs} onChange={updateConfig} />
-                    </TabsContent>
-                    <TabsContent value="aprender">
-                      <LearnFromConversations
-                        agentId={id}
-                        onDocAdded={(doc) => {
-                          const current = (config.allowedKnowledgeDocIds as string[]) ?? [];
-                          if (!current.includes(doc.id)) updateConfig("allowedKnowledgeDocIds", [...current, doc.id]);
-                          queryClient.invalidateQueries({ queryKey: ["ai-agents", id, "knowledge"] });
-                        }}
-                      />
-                    </TabsContent>
-                    <TabsContent value="escutar">
-                      <ListenTeam
-                        agentId={id}
-                        users={(catalogs.users ?? []).filter((u) => u.type === "HUMAN")}
-                        pipelines={catalogs.pipelines ?? []}
-                        themes={((config.themes as Array<{ id: string; name: string }>) ?? []).map((t) => ({ id: t.id, name: t.name }))}
-                        dirty={dirty}
-                        saving={saving}
-                        onDocAdded={(doc) => {
-                          const current = (config.allowedKnowledgeDocIds as string[]) ?? [];
-                          if (!current.includes(doc.id)) updateConfig("allowedKnowledgeDocIds", [...current, doc.id]);
-                          queryClient.invalidateQueries({ queryKey: ["ai-agents", id, "knowledge"] });
-                        }}
-                        onConfigApplied={reloadAfterRestore}
-                      />
-                    </TabsContent>
-                  </Tabs>
+                  <SectionParts
+                    d4={d4}
+                    label="Partes de Conhecimento"
+                    items={KNOW_TABS}
+                    value={knowTab}
+                    onChange={setKnowTab}
+                    className={cn("flex", TABS_LIST)}
+                    panels={{
+                      materiais: () => (
+                        <StepMaterials agentId={id} config={config} onChange={updateConfig} />
+                      ),
+                      calendario: () => (
+                        <CalendarStep agentId={id} config={config} onChange={updateConfig} />
+                      ),
+                      avisos: () => (
+                        <NoticesStep config={config} onChange={updateConfig} />
+                      ),
+                      dados: () => (
+                        <StepContext config={config} catalogs={catalogs} onChange={updateConfig} />
+                      ),
+                      prontas: () => (
+                        <StepMessagesProducts config={config} catalogs={catalogs} onChange={updateConfig} />
+                      ),
+                      aprender: () => (
+                        <LearnFromConversations
+                          agentId={id}
+                          onDocAdded={(doc) => {
+                            const current = (config.allowedKnowledgeDocIds as string[]) ?? [];
+                            if (!current.includes(doc.id)) updateConfig("allowedKnowledgeDocIds", [...current, doc.id]);
+                            queryClient.invalidateQueries({ queryKey: ["ai-agents", id, "knowledge"] });
+                          }}
+                        />
+                      ),
+                      escutar: () => (
+                        <ListenTeam
+                          agentId={id}
+                          users={(catalogs.users ?? []).filter((u) => u.type === "HUMAN")}
+                          pipelines={catalogs.pipelines ?? []}
+                          themes={((config.themes as Array<{ id: string; name: string }>) ?? []).map((t) => ({ id: t.id, name: t.name }))}
+                          dirty={dirty}
+                          saving={saving}
+                          onDocAdded={(doc) => {
+                            const current = (config.allowedKnowledgeDocIds as string[]) ?? [];
+                            if (!current.includes(doc.id)) updateConfig("allowedKnowledgeDocIds", [...current, doc.id]);
+                            queryClient.invalidateQueries({ queryKey: ["ai-agents", id, "knowledge"] });
+                          }}
+                          onConfigApplied={reloadAfterRestore}
+                        />
+                      ),
+                    }}
+                  />
                 )}
                 {section === "cuida" && (
-                  <Tabs value={careTab} onValueChange={setCareTab} className="space-y-4">
-                    <TabsList className={TABS_LIST}>
-                      <TabsTrigger value="assuntos" className={TABS_TRIGGER}>Assuntos</TabsTrigger>
-                      <TabsTrigger value="acoes" className={TABS_TRIGGER}>O que ele pode fazer</TabsTrigger>
-                      <TabsTrigger value="atalhos" className={TABS_TRIGGER}>Atalhos automáticos</TabsTrigger>
-                      <TabsTrigger value="escopo" className={TABS_TRIGGER}>Fora do escopo</TabsTrigger>
-                    </TabsList>
-                    <TabsContent value="assuntos">
-                      <StepThemes agentId={id} config={config} catalogs={catalogs} onChange={updateConfig} focusTheme={focusTheme} />
-                    </TabsContent>
-                    <TabsContent value="acoes">
-                      <StepActions config={config} catalogs={catalogs} onChange={updateConfig} />
-                    </TabsContent>
-                    <TabsContent value="escopo">
-                      <StepScope config={config} onChange={updateConfig} />
-                    </TabsContent>
-                    <TabsContent value="atalhos">
-                      <StepRules config={config} catalogs={catalogs} onChange={updateConfig} />
-                    </TabsContent>
-                  </Tabs>
+                  <SectionParts
+                    d4={d4}
+                    label="Partes de Assuntos e ações"
+                    items={CARE_TABS}
+                    value={careTab}
+                    onChange={setCareTab}
+                    className={TABS_LIST}
+                    panels={{
+                      assuntos: () => (
+                        <StepThemes agentId={id} config={config} catalogs={catalogs} onChange={updateConfig} focusTheme={focusTheme} />
+                      ),
+                      acoes: () => (
+                        <StepActions config={config} catalogs={catalogs} onChange={updateConfig} />
+                      ),
+                      escopo: () => (
+                        <StepScope config={config} onChange={updateConfig} />
+                      ),
+                      atalhos: () => (
+                        <StepRules config={config} catalogs={catalogs} onChange={updateConfig} />
+                      ),
+                    }}
+                  />
                 )}
                 {section === "comeco" && (
                   <Steps>
@@ -2012,7 +2050,13 @@ export default function AIAgentV2EditPage() {
               />
             </div>
           )}
-          {FORM_SECTIONS_D4.has(section) ? <AgentFormD4 key={section}>{sections}</AgentFormD4> : sections}
+          {FORM_SECTIONS_D4.has(section) ? (
+            <AgentFormD4 key={section} single={SINGLE_COLUMN_D4.has(section)}>
+              {sections}
+            </AgentFormD4>
+          ) : (
+            sections
+          )}
         </AgentEditorD4>
       </TooltipProvider>
     );
@@ -3397,10 +3441,13 @@ function DerivedFieldCard({
     return out;
   })();
   const selectCls = "h-9 w-auto min-w-[120px]";
+  const d4 = useAgentFormD4();
+  // Na D4 toda lista da frase tem nome para o leitor de tela.
+  const said = (k: number, what: string) => (d4 ? `Parte ${k + 1}: ${what}` : undefined);
 
   return (
-    <div className="space-y-4 rounded-xl border border-border/70 p-4">
-      <div className="flex flex-wrap items-end gap-3">
+    <div className={d4 ? "d4-ag-sub" : "space-y-4 rounded-xl border border-border/70 p-4"}>
+      <div className={d4 ? "d4-ag-der" : "flex flex-wrap items-end gap-3"}>
         <Field label="Nome da informação" className="min-w-[200px] flex-1">
           <Input value={field.label} placeholder="Ex.: Senha provisória" onChange={(e) => onPatch({ label: e.target.value })} />
         </Field>
@@ -3423,15 +3470,15 @@ function DerivedFieldCard({
         </Button>
       </div>
 
-      <div className="space-y-2">
-        <p className="text-[13px] font-medium">Montada com, nesta ordem:</p>
+      <div className={d4 ? "d4-ag-list" : "space-y-2"}>
+        <p className={d4 ? "d4-ag-strong" : "text-[13px] font-medium"}>Montada com, nesta ordem:</p>
         {field.parts.map((part, k) => (
-          <div key={k} className="flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-lg bg-slate-50 px-3 py-2 text-[13px] v2-dark:bg-muted/40">
-            <span className="w-5 text-right text-xs text-muted-foreground">{k + 1}.</span>
+          <div key={k} className={d4 ? "d4-ag-part" : "flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-lg bg-slate-50 px-3 py-2 text-[13px] v2-dark:bg-muted/40"}>
+            <span className={d4 ? "d4-ag-li-n" : "w-5 text-right text-xs text-muted-foreground"}>{k + 1}.</span>
             {part.kind === "text" ? (
               <>
                 <span className="text-muted-foreground">o texto</span>
-                <Input className="h-9 w-[160px]" value={part.text ?? ""} placeholder="Ex.: @" onChange={(e) => patchPart(k, { text: e.target.value })} />
+                <Input aria-label={said(k, "texto fixo")} className="h-9 w-[160px]" value={part.text ?? ""} placeholder="Ex.: @" onChange={(e) => patchPart(k, { text: e.target.value })} />
               </>
             ) : (
               <>
@@ -3443,7 +3490,7 @@ function DerivedFieldCard({
                     patchPart(k, { entity: entity as "contact" | "deal", key });
                   }}
                 >
-                  <SelectTrigger className={cn("h-9 w-[220px]", !part.key && "border-amber-400")}>
+                  <SelectTrigger aria-label={said(k, "campo")} className={cn("h-9 w-[220px]", !part.key && "border-amber-400")}>
                     <SelectValue placeholder="Escolha o campo…" />
                   </SelectTrigger>
                   <SelectContent>
@@ -3456,7 +3503,7 @@ function DerivedFieldCard({
                 </Select>
                 <span className="text-muted-foreground">pegar</span>
                 <Select value={part.take ?? "all"} onValueChange={(v) => patchPart(k, { take: v as DerivedPart["take"], ...(v !== "all" && !part.count ? { count: 3 } : {}) })}>
-                  <SelectTrigger className={selectCls}>
+                  <SelectTrigger aria-label={said(k, "quais")} className={selectCls}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -3480,7 +3527,7 @@ function DerivedFieldCard({
                   value={part.charset ?? (part.digitsOnly ? "digits" : "all")}
                   onValueChange={(v) => patchPart(k, { charset: v as DerivedPart["charset"], digitsOnly: undefined })}
                 >
-                  <SelectTrigger className={selectCls}>
+                  <SelectTrigger aria-label={said(k, "letras ou números")} className={selectCls}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -3493,7 +3540,7 @@ function DerivedFieldCard({
                 </Select>
                 <span className="text-muted-foreground">em</span>
                 <Select value={part.letterCase ?? "keep"} onValueChange={(v) => patchPart(k, { letterCase: v as DerivedPart["letterCase"] })}>
-                  <SelectTrigger className={cn(selectCls, "min-w-[160px]")}>
+                  <SelectTrigger aria-label={said(k, "maiúsculas")} className={cn(selectCls, "min-w-[160px]")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -3505,7 +3552,7 @@ function DerivedFieldCard({
                   </SelectContent>
                 </Select>
                 <Select value={part.accents ?? "keep"} onValueChange={(v) => patchPart(k, { accents: v as DerivedPart["accents"] })}>
-                  <SelectTrigger className={cn(selectCls, "min-w-[150px]")} aria-label="Acentos">
+                  <SelectTrigger className={cn(selectCls, "min-w-[150px]")} aria-label={said(k, "acentos") ?? "Acentos"}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -3529,7 +3576,7 @@ function DerivedFieldCard({
             </Button>
           </div>
         ))}
-        <div className="flex flex-wrap gap-2">
+        <div className={d4 ? "d4-ag-row" : "flex flex-wrap gap-2"}>
           <Button variant="ghost" size="sm" onClick={() => onPatch({ parts: [...field.parts, { kind: "field", take: "all" }] })}>
             <IconPlus className="size-4" /> Campo
           </Button>
@@ -3538,17 +3585,17 @@ function DerivedFieldCard({
           </Button>
         </div>
         {missing >= 0 && (
-          <p className="text-xs text-amber-700 v2-dark:text-amber-400">Parte {missing + 1}: escolha o campo — sem ele a informação não é montada.</p>
+          <p className={d4 ? "d4-ag-warn" : "text-xs text-amber-700 v2-dark:text-amber-400"}>Parte {missing + 1}: escolha o campo — sem ele a informação não é montada.</p>
         )}
       </div>
 
       {used.length > 0 && (
-        <div className="space-y-2 rounded-lg border border-dashed border-border px-3 py-3">
-          <p className="text-[13px] font-medium">Testar com valores de exemplo</p>
-          <div className="grid gap-2 sm:grid-cols-2">
+        <div className={d4 ? "d4-ag-blk" : "space-y-2 rounded-lg border border-dashed border-border px-3 py-3"}>
+          <p className={d4 ? "d4-ag-strong" : "text-[13px] font-medium"}>Testar com valores de exemplo</p>
+          <div className={d4 ? "d4-ag-pair" : "grid gap-2 sm:grid-cols-2"}>
             {used.map((part) => (
-              <label key={fieldId(part)} className="space-y-1">
-                <span className="block text-xs text-muted-foreground">{fieldName(part)}</span>
+              <label key={fieldId(part)} className={d4 ? "d4-ag-field" : "space-y-1"}>
+                <span className={d4 ? "d4-ag-label" : "block text-xs text-muted-foreground"}>{fieldName(part)}</span>
                 <Input
                   className="h-9"
                   value={samples[fieldId(part)] ?? ""}
@@ -3558,7 +3605,7 @@ function DerivedFieldCard({
               </label>
             ))}
           </div>
-          <p className="text-[13px]">
+          <p className={d4 ? undefined : "text-[13px]"} aria-live={d4 ? "polite" : undefined}>
             <span className="text-muted-foreground">{field.label || "Resultado"}: </span>
             {preview ? (
               <b className="font-mono">{preview}</b>
@@ -3584,6 +3631,7 @@ function DerivedFieldsEditor({
   onChange: (path: string, value: unknown) => void;
   fields: Array<{ entity: "contact" | "deal"; key: string; label: string }>;
 }) {
+  const d4 = useAgentFormD4();
   const list = (getPath(config, "derivedFields", []) as DerivedField[] | undefined) ?? [];
   const save = (next: DerivedField[]) => onChange("derivedFields", next);
   return (
@@ -3591,7 +3639,8 @@ function DerivedFieldsEditor({
       title="Informações montadas"
       description="Algo que o agente pode dizer ao cliente montado com pedaços de campos do cadastro e textos fixos. O motor monta o valor; em mensagens use @Nome da informação. Se algum campo usado estiver vazio, a informação não é dita."
     >
-      <div className="space-y-4">
+      <div className={d4 ? "d4-ag-list" : "space-y-4"}>
+        {d4 && list.length === 0 && <p className="d4-ag-hint">Nenhuma informação montada.</p>}
         {list.map((d, i) => (
           <DerivedFieldCard
             key={d.id}
@@ -3604,8 +3653,8 @@ function DerivedFieldsEditor({
         <Button variant="outline" onClick={() => save([...list, { id: `d_${Date.now().toString(36)}`, label: "", parts: [{ kind: "field", take: "all" }] }])}>
           <IconPlus className="size-4" /> Adicionar informação
         </Button>
-        <p className="text-xs text-muted-foreground">
-          Campos disponíveis: nome, telefone e e-mail do contato e os campos adicionados nas tabelas acima.
+        <p className={d4 ? "d4-ag-hint" : "text-xs text-muted-foreground"}>
+          Campos disponíveis: nome, telefone e e-mail do contato e os campos adicionados {d4 ? "na tabela" : "nas tabelas"} acima.
         </p>
       </div>
     </SectionCard>
@@ -3621,6 +3670,8 @@ function StepContext({
   catalogs: Catalogs;
   onChange: (path: string, value: unknown) => void;
 }) {
+  const d4 = useAgentFormD4();
+  const steps = useStepsClass();
   const contactFields = (getPath(config, "contextFields.contact", []) as Array<{ key: string; label?: string; permissions: string[] }>) ?? [];
   const dealFields = (getPath(config, "contextFields.deal", []) as Array<{ key: string; label?: string; permissions: string[] }>) ?? [];
 
@@ -3675,12 +3726,12 @@ function StepContext({
     );
   }
 
-  function renderFieldTable(
-    title: string,
+  /** Campos ainda livres e o que dá para fazer com os escolhidos (contato ou negócio). */
+  function fieldActions(
     catalogFields: Array<{ id: string; name: string }>,
     stored: Array<{ key: string; label?: string; permissions: string[]; mask?: string }>,
     entity: string,
-    other: { fields: Array<{ id: string; name: string }>; title: string },
+    other: { fields: Array<{ id: string; name: string }> },
   ) {
     // Campo de mesmo nome na outra tabela: o valor pode estar lá (contato × negócio).
     const norm = (t: string) => t.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -3728,6 +3779,17 @@ function StepContext({
         stored.map((s) => (s.key === key ? { ...s, mask: mask === "none" ? undefined : mask } : s)),
       );
 
+    return { twinOf, options, add, remove, toggle, setMask };
+  }
+
+  function renderFieldTable(
+    title: string,
+    catalogFields: Array<{ id: string; name: string }>,
+    stored: Array<{ key: string; label?: string; permissions: string[]; mask?: string }>,
+    entity: string,
+    other: { fields: Array<{ id: string; name: string }>; title: string },
+  ) {
+    const { twinOf, options, add, remove, toggle, setMask } = fieldActions(catalogFields, stored, entity, other);
     return (
       <SectionCard title={title} description="Dados do cadastro que ele usa. Marque o que ele pode fazer com cada um.">
         <div className="overflow-x-auto">
@@ -3814,10 +3876,64 @@ function StepContext({
 
   const variables = (config.variables as Array<{ key: string; value: string }>) ?? [];
 
+  const fieldGroup = (
+    entity: "contact" | "deal",
+    stored: Array<{ key: string; label?: string; permissions: string[]; mask?: string }>,
+  ) => {
+    const [own, other] = entity === "contact" ? [catalogs.contactCustomFields, catalogs.dealCustomFields] : [catalogs.dealCustomFields, catalogs.contactCustomFields];
+    const { twinOf, ...actions } = fieldActions(own, stored, entity, { fields: other });
+    const rows = stored.map((s) => {
+      const label = fieldLabel(s.key, own);
+      const twin = twinOf(label);
+      const where = entity === "contact" ? "negócio" : "contato";
+      return {
+        key: s.key,
+        label,
+        example: exampleValue(s.key, label),
+        permissions: s.permissions,
+        mask: s.mask,
+        warning: twin ? `Também existe “${twin.name}” nos dados do ${where}. Se o valor está preenchido lá, adicione o de lá.` : undefined,
+      };
+    });
+    return entity === "contact"
+      ? { entity, prefix: "Contato", title: "Dados do contato", rows, ...actions }
+      : { entity, prefix: "Negócio", title: "Dados do negócio", rows, ...actions };
+  };
+  const dealChoice = (
+    <Select value={(config.dealSelection as string) ?? "latest"} onValueChange={(v) => onChange("dealSelection", v)}>
+      <SelectTrigger><SelectValue placeholder="Escolha…" /></SelectTrigger>
+      <SelectContent>
+        <SelectItem value="latest">Usar o mais recente</SelectItem>
+        <SelectItem value="ask">Perguntar ao cliente qual</SelectItem>
+      </SelectContent>
+    </Select>
+  );
+
   return (
-    <div className="space-y-6">
-      {renderFieldTable("Dados do contato", catalogs.contactCustomFields, contactFields, "contact", { fields: catalogs.dealCustomFields, title: "Dados do negócio" })}
-      {renderFieldTable("Dados do negócio", catalogs.dealCustomFields, dealFields, "deal", { fields: catalogs.contactCustomFields, title: "Dados do contato" })}
+    <div className={steps}>
+      {d4 ? (
+        <CardD4 title="Dados do cliente" description="Dados do cadastro que ele usa. Marque o que ele pode fazer com cada um.">
+          <ContextFieldsD4 groups={[fieldGroup("contact", contactFields), fieldGroup("deal", dealFields)]} masks={FIELD_MASK_OPTIONS} />
+          <AdvancedOptions count={2}>
+            <FieldD4 label="Se o cliente tiver mais de um negócio aberto · Qual negócio ele usa">{dealChoice}</FieldD4>
+            <label className="d4-ag-swrow">
+              <Switch checked={config.includeLostDeals === true} onCheckedChange={(v) => onChange("includeLostDeals", v)} aria-label="Usar o negócio perdido" />
+              <span>
+                Se o cliente só tiver negócio perdido: usar o negócio perdido
+                <span className="text-xs text-muted-foreground">
+                  Desligado, o agente trata esse cliente como sem negócio. Ligado, ele usa o negócio perdido mais recente e enxerga a etapa, o motivo da
+                  perda e os demais dados liberados acima. Um negócio em andamento sempre tem prioridade.
+                </span>
+              </span>
+            </label>
+          </AdvancedOptions>
+        </CardD4>
+      ) : (
+        <>
+          {renderFieldTable("Dados do contato", catalogs.contactCustomFields, contactFields, "contact", { fields: catalogs.dealCustomFields, title: "Dados do negócio" })}
+          {renderFieldTable("Dados do negócio", catalogs.dealCustomFields, dealFields, "deal", { fields: catalogs.contactCustomFields, title: "Dados do contato" })}
+        </>
+      )}
       <DerivedFieldsEditor
         config={config}
         onChange={onChange}
@@ -3831,20 +3947,10 @@ function StepContext({
         ]}
       />
 
+      {!d4 && (
       <AdvancedOptions count={2}>
       <SectionCard title="Se o cliente tiver mais de um negócio aberto">
-        <Field label="Qual negócio ele usa">
-          <Select
-            value={(config.dealSelection as string) ?? "latest"}
-            onValueChange={(v) => onChange("dealSelection", v)}
-          >
-            <SelectTrigger><SelectValue placeholder="Escolha…" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="latest">Usar o mais recente</SelectItem>
-              <SelectItem value="ask">Perguntar ao cliente qual</SelectItem>
-            </SelectContent>
-          </Select>
-        </Field>
+        <Field label="Qual negócio ele usa">{dealChoice}</Field>
       </SectionCard>
       <SectionCard
         title="Se o cliente só tiver negócio perdido"
@@ -3861,13 +3967,15 @@ function StepContext({
         </div>
       </SectionCard>
       </AdvancedOptions>
+      )}
 
       <SectionCard title="Informações da empresa" description="Escreva @ e o nome da informação nas mensagens (ex.: @NomeDaEmpresa) e o agente troca pelo valor. Ele também usa essas informações para responder.">
-        <div className="space-y-2">
+        <div className={d4 ? "d4-ag-list" : "space-y-2"}>
           {variables.map((v, i) => (
-            <div key={i} className="flex gap-2">
+            <div key={i} className={d4 ? "d4-ag-var" : "flex gap-2"}>
               <Input
                 placeholder="Nome (ex.: NomeDaEmpresa)"
+                aria-label={d4 ? `Nome da informação ${i + 1}` : undefined}
                 value={v.key}
                 onChange={(e) => {
                   const next = variables.slice();
@@ -3877,6 +3985,7 @@ function StepContext({
               />
               <Input
                 placeholder="Valor"
+                aria-label={d4 ? `Valor de ${v.key || `informação ${i + 1}`}` : undefined}
                 value={v.value}
                 onChange={(e) => {
                   const next = variables.slice();
@@ -3887,6 +3996,7 @@ function StepContext({
               <Button
                 variant="ghost"
                 size="icon"
+                aria-label={d4 ? `Remover ${v.key || `informação ${i + 1}`}` : undefined}
                 onClick={() => onChange("variables", variables.filter((_, j) => j !== i))}
               >
                 <IconTrash className="size-4" />
@@ -3993,6 +4103,8 @@ function StepMaterials({
 }) {
   // O `dialog` precisa ser renderizado: sem ele a confirmação abria invisível
   // e o clique na lixeira não fazia nada.
+  const d4 = useAgentFormD4();
+  const steps = useStepsClass();
   const { confirm: confirmDelete, dialog: confirmDeleteDialog } = useConfirm();
   const docsQuery = useQuery({
     queryKey: ["ai-agents", agentId, "knowledge"],
@@ -4007,6 +4119,9 @@ function StepMaterials({
   const [file, setFile] = React.useState<File | null>(null);
   const [pasteTitle, setPasteTitle] = React.useState("");
   const [pasteContent, setPasteContent] = React.useState("");
+  // Na D4 enviar arquivo e colar texto abrem em janela.
+  const [adding, setAdding] = React.useState<"file" | "text" | null>(null);
+  const replaceDoc = React.useRef<KnowledgeDoc | null>(null);
 
   // Material novo entra direto nos permitidos: antes ficava na lista sem o
   // agente consultar até alguém marcá-lo, salvar e publicar.
@@ -4021,6 +4136,7 @@ function StepMaterials({
     mutationFn: (f: File) => uploadKnowledgeDoc(agentId, f),
     onSuccess: (doc) => {
       setFile(null);
+      setAdding(null);
       allowNewDoc(doc);
       docsQuery.refetch();
     },
@@ -4031,6 +4147,7 @@ function StepMaterials({
     onSuccess: (doc) => {
       setPasteTitle("");
       setPasteContent("");
+      setAdding(null);
       allowNewDoc(doc);
       docsQuery.refetch();
     },
@@ -4176,6 +4293,203 @@ function StepMaterials({
       destructive: true,
     });
     if (ok) deleteMutation.mutate(doc.id);
+  }
+
+  if (d4) {
+    const withDoc = (run: (doc: KnowledgeDoc) => void) => (id: string) => {
+      const doc = items.find((d) => d.id === id);
+      if (doc) run(doc);
+    };
+    return (
+      <div className={steps}>
+        {confirmDeleteDialog}
+        <CardD4
+          title="Materiais"
+          description="Ligue os que ele pode consultar. Os que estão sendo processados atualizam sozinhos."
+          action={
+            <>
+              <Button onClick={() => setAdding("file")}>
+                <IconUpload aria-hidden />
+                <span>Adicionar arquivo</span>
+              </Button>
+              <Button onClick={() => setAdding("text")}>
+                <IconFile aria-hidden />
+                <span>Adicionar texto</span>
+              </Button>
+            </>
+          }
+        >
+          <p className="d4-ag-hint d4-ag-lead">
+            <strong>Materiais permitidos:</strong> documentos que o agente pode citar em qualquer assunto. Assuntos também podem ter sua própria lista.
+          </p>
+          {deleteMutation.isError && (
+            <p className="d4-ag-err" role="alert">
+              Não foi possível remover: {(deleteMutation.error as Error)?.message ?? "erro desconhecido"}
+            </p>
+          )}
+          {addedNotice && (
+            <div className="d4-callout d4-ag-callout" role="status">
+              <IconAlertCircle aria-hidden />
+              <p className="d4-callout-text">
+                “{addedNotice}” foi incluído nos materiais permitidos. Para o agente usar no atendimento, <strong>publique</strong>. No teste do agente, ele
+                já vale depois de salvar.
+              </p>
+              <button type="button" className="d4-btn" data-variant="ghost" onClick={() => setAddedNotice(null)}>
+                Ok
+              </button>
+            </div>
+          )}
+          {docsQuery.isLoading ? (
+            <Skeleton className="h-32" />
+          ) : docsQuery.isError ? (
+            <div className="d4-ag-row" role="alert">
+              <p className="d4-ag-err">Não foi possível carregar os materiais.</p>
+              <Button onClick={() => docsQuery.refetch()}>Tentar de novo</Button>
+            </div>
+          ) : (
+            <MaterialRowsD4
+              rows={items.map((d) => ({
+                id: d.id,
+                title: d.title,
+                meta: `${formatFileSize(d.sizeBytes)} · enviado em ${formatDate(d.createdAt)}`,
+                status: d.status,
+                chunks: d.chunkCount ?? 0,
+                error: d.errorMessage,
+                allowed: allowedIds.includes(d.id),
+                released: isReleased(d.id),
+                busy:
+                  retryMutation.isPending && retryMutation.variables === d.id
+                    ? "retry"
+                    : deleteMutation.isPending && deleteMutation.variables === d.id
+                      ? "remove"
+                      : undefined,
+              }))}
+              onAllow={(id, on) => onChange("allowedKnowledgeDocIds", on ? [...allowedIds, id] : allowedIds.filter((x) => x !== id))}
+              onRetry={(id) => retryMutation.mutate(id)}
+              onEdit={withDoc(openEdit)}
+              onDownload={withDoc(exportDoc)}
+              onReplace={(id) => {
+                replaceDoc.current = items.find((d) => d.id === id) ?? null;
+                if (replaceDoc.current) importInputRef.current?.click();
+              }}
+              onRemove={withDoc(handleDelete)}
+            />
+          )}
+          <input
+            type="file"
+            ref={importInputRef}
+            hidden
+            accept=".txt,.md,.csv,.tsv"
+            aria-label="Trocar o conteúdo por um arquivo"
+            onChange={(e) => {
+              const doc = replaceDoc.current;
+              const picked = e.target.files?.[0];
+              if (doc && picked) {
+                setEditingDoc(doc);
+                setEditTitle(doc.title);
+                setEditContent("");
+                setEditError(null);
+                onImportFileSelected(picked);
+              }
+              e.target.value = "";
+            }}
+          />
+        </CardD4>
+
+        <CardD4 title="O que ele acharia" description="Escreva uma pergunta de cliente para ver quais trechos ele encontraria nos materiais.">
+          <AskD4
+            label="Pergunta de cliente"
+            placeholder="Ex.: qual o prazo de emissão do documento X?"
+            value={testQuery}
+            onChange={setTestQuery}
+            onAsk={() => testSearchMutation.mutate()}
+            pending={testSearchMutation.isPending}
+            button="Buscar"
+          />
+          {testSearchMutation.error && (
+            <p className="d4-ag-err" role="alert">
+              {(testSearchMutation.error as Error)?.message ?? "Erro ao testar busca."}
+            </p>
+          )}
+          {testSearchResult && (
+            <div className="d4-ag-list" role="status">
+              {testSearchResult.chunks.length === 0 ? (
+                <p className="d4-ag-hint">Nenhum trecho encontrado para esta pergunta.</p>
+              ) : (
+                <ol className="d4-ag-hits">
+                  {testSearchResult.chunks.map((chunk, i) => (
+                    <li key={i}>
+                      <p className="d4-ag-strong">
+                        {chunk.docTitle}{" "}
+                        <span className="d4-ag-hint">{Math.max(0, Math.min(100, Math.round((1 - chunk.distance) * 100)))}% parecido</span>
+                      </p>
+                      <p>
+                        {chunk.content.slice(0, 300)}
+                        {chunk.content.length > 300 ? "…" : ""}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          )}
+        </CardD4>
+
+        <AdvancedOptions count={1}>
+          <CardD4 title="Trechos que ele lê" description="Quais trechos dos materiais encontrados na busca vão para o agente responder.">
+            <RadioCardsD4
+              label="Trechos que ele lê"
+              value={(getPath(config, "knowledgeSearch.preset", "all") as string) || "all"}
+              options={KNOWLEDGE_SEARCH_PRESETS}
+              onChange={(v) => onChange("knowledgeSearch", { preset: v })}
+            />
+          </CardD4>
+        </AdvancedOptions>
+
+        <AddFileDialogD4
+          open={adding === "file"}
+          onClose={() => {
+            setAdding(null);
+            setFile(null);
+            uploadMutation.reset();
+          }}
+          pending={uploadMutation.isPending}
+          error={uploadMutation.error ? ((uploadMutation.error as Error).message ?? "Erro ao enviar material.") : null}
+          file={file}
+          onFile={setFile}
+          onAdd={() => file && uploadMutation.mutate(file)}
+        />
+        <AddTextDialogD4
+          open={adding === "text"}
+          onClose={() => {
+            setAdding(null);
+            pasteMutation.reset();
+          }}
+          pending={pasteMutation.isPending}
+          error={pasteMutation.error ? ((pasteMutation.error as Error).message ?? "Erro ao salvar material.") : null}
+          title={pasteTitle}
+          content={pasteContent}
+          onTitle={setPasteTitle}
+          onContent={setPasteContent}
+          onAdd={() => pasteMutation.mutate()}
+        />
+        <EditMaterialDialogD4
+          open={!!editingDoc}
+          onClose={closeEdit}
+          pending={updateMutation.isPending}
+          error={editError}
+          agentId={agentId}
+          docId={editingDoc?.id ?? null}
+          docTitle={editingDoc?.title ?? ""}
+          loading={editLoading}
+          title={editTitle}
+          content={editContent}
+          onTitle={setEditTitle}
+          onContent={setEditContent}
+          onSave={() => updateMutation.mutate()}
+        />
+      </div>
+    );
   }
 
   return (
@@ -4592,6 +4906,97 @@ function StepMessagesProducts({
 
   const allowedProductIds = (pp.allowedProductIds as string[]) ?? [];
   const productOptions = catalogs.products.map((p) => ({ value: p.id, label: p.name }));
+  const d4 = useAgentFormD4();
+  const steps = useStepsClass();
+
+  if (d4) {
+    return (
+      <div className={steps}>
+        <CardD4 title="Mensagens prontas que ele pode enviar" description="Modelos de mensagem do CRM (com vídeo, imagem, áudio ou texto). Ele só envia os que estiverem ligados.">
+          <ToggleListD4
+            label="Mensagens prontas"
+            items={catalogs.messageTemplates.map((m) => ({ value: m.id, label: m.name }))}
+            selected={allowedModels}
+            onChange={(v) => onChange("allowedMessageModelIds", v)}
+            searchPlaceholder="Buscar mensagem pronta…"
+            emptyLabel="Nenhuma mensagem pronta cadastrada no CRM."
+            onLabel="Liberadas"
+          />
+          <label className="d4-ag-swrow">
+            <Switch checked={config.messageModelAdapt === true} onCheckedChange={(v) => onChange("messageModelAdapt", v)} aria-label="Adaptar o texto à conversa" />
+            <span>
+              Adaptar o texto à conversa
+              <span className="d4-ag-hint">
+                Quando fizer sentido, ele ajusta a saudação e a ordem da mensagem ao que o cliente perguntou. Links, números, datas e passos ficam iguais;
+                se a versão ajustada mudar algum deles, vai o texto original.
+              </span>
+            </span>
+          </label>
+          <FieldD4 label="Quando há material e mensagem pronta sobre o mesmo pedido">
+            <RadioCardsD4
+              label="Quando há material e mensagem pronta sobre o mesmo pedido"
+              value={(config.messageModelMode as string) || "auto"}
+              options={MESSAGE_MODEL_MODE_OPTIONS}
+              onChange={(v) => onChange("messageModelMode", v === "auto" ? undefined : v)}
+            />
+          </FieldD4>
+        </CardD4>
+        <CardD4
+          title="Flows que ele pode enviar"
+          description="Formulários publicados na organização (aba Flows das mensagens). Ele só manda os que estiverem ligados, quando o cliente precisar preencher aquele formulário."
+        >
+          <ToggleListD4
+            label="Flows"
+            items={(catalogs.messageFlows ?? []).map((f) => ({ value: f.id, label: f.name }))}
+            selected={allowedFlows}
+            onChange={(v) => onChange("allowedFlowIds", v)}
+            searchPlaceholder="Buscar flow…"
+            emptyLabel="Nenhum flow publicado na organização."
+            onLabel="Liberados"
+          />
+        </CardD4>
+        <CardD4 title="Catálogo" description="Se ele pode falar dos produtos e serviços cadastrados no CRM.">
+          <label className="d4-ag-swrow">
+            <Switch checked={!!pp.enabled} onCheckedChange={(v) => onChange("productPolicy", { ...pp, enabled: v })} aria-label="Pode falar do catálogo" />
+            <span>Pode falar do catálogo</span>
+          </label>
+          {!!pp.enabled && (
+            <>
+              <FieldD4 label="Produtos" hint="Vazio: todos os produtos ativos do CRM. Escolha alguns para limitar." hintFirst>
+                <MultiSelectPopover
+                  label="Todos os produtos ativos"
+                  options={productOptions}
+                  selected={allowedProductIds}
+                  onChange={(v) => onChange("productPolicy", { ...pp, allowedProductIds: v })}
+                  emptyLabel="Nenhum produto cadastrado no CRM"
+                />
+              </FieldD4>
+              <label className="d4-ag-swrow">
+                <Switch checked={pp.sendCard === true} onCheckedChange={(v) => onChange("productPolicy", { ...pp, sendCard: v })} aria-label="Enviar o cartão do produto" />
+                <span>
+                  Enviar o cartão do produto
+                  <span className="d4-ag-hint">
+                    Quando ajudar o cliente a decidir, ele manda a imagem do produto com o texto de Produtos › Mensagens — o mesmo que a equipe envia ao
+                    encaminhar um produto. Sem imagem cadastrada, vai só o texto.
+                  </span>
+                </span>
+              </label>
+              <FieldD4
+                label="Opção de preço que ele usa (opcional)"
+                hint="Nome do canal de preço cadastrado nos produtos. Com ele, o agente informa e envia o preço e o desconto dessa opção. Vazio: preço de tabela, sem desconto."
+              >
+                <Input
+                  value={(pp.priceChannel as string) ?? ""}
+                  onChange={(e) => onChange("productPolicy", { ...pp, priceChannel: e.target.value })}
+                  placeholder="Ex.: o mesmo canal que a equipe escolhe ao adicionar o produto"
+                />
+              </FieldD4>
+            </>
+          )}
+        </CardD4>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -4968,6 +5373,87 @@ function ThemeRecognitionTest({
   const how = (x: Recognition) =>
     x.method === "trigger" ? "pelas palavras" : x.method === "semantic" ? `pelo sentido (${Math.round((x.similarity ?? 0) * 100)}%)` : "";
   const hit = r && focusThemeId ? r.themeId === focusThemeId : false;
+  const pct = (v: number) => Math.max(0, Math.min(100, Math.round(v * 100)));
+  if (useAgentFormD4()) {
+    const ok = focusThemeId ? hit : !!r?.themeId;
+    return (
+      <>
+        <AskD4
+          label="Mensagem de teste"
+          placeholder="Escreva como o cliente escreveria. Ex.: preciso da segunda via"
+          value={message}
+          onChange={setMessage}
+          onAsk={run}
+          pending={test.isPending}
+          button="Testar reconhecimento"
+          icon={IconTarget}
+        />
+        {test.isError && (
+          <p className="d4-ag-err" role="alert">
+            {(test.error as Error)?.message}
+          </p>
+        )}
+        {r && (
+          <div className="d4-ag-list" role="status">
+            <p className={ok ? "d4-ag-verdict" : "d4-ag-verdict d4-ag-warn"}>
+              {ok ? <IconCircleCheck aria-hidden /> : <IconCircleX aria-hidden />}
+              <span>
+                {focusThemeId
+                  ? hit
+                    ? `Reconhece este assunto ${how(r)}.`
+                    : r.themeId
+                      ? `Iria para outro assunto: ${r.themeName}. Acrescente palavras ou exemplos parecidos com esta mensagem.`
+                      : "Nenhum assunto reconheceria. Acrescente palavras ou exemplos parecidos com esta mensagem."
+                  : r.themeId
+                    ? `Iria para “${r.themeName}” ${how(r)}.`
+                    : "Nenhum assunto: ele responde só com as regras gerais e os materiais."}
+              </span>
+            </p>
+            {r.ranking.length > 0 && (
+              <ol className="d4-ag-hits">
+                {r.ranking.slice(0, 5).map((t) => (
+                  <li key={t.id}>
+                    <p className="d4-ag-strong">
+                      {onOpenTheme ? (
+                        <button type="button" className="d4-ag-go" onClick={() => onOpenTheme(t.id)}>
+                          {t.name}
+                        </button>
+                      ) : (
+                        t.name
+                      )}{" "}
+                      {t.id === r.themeId && <D4Badge tone="success">escolhido</D4Badge>}
+                    </p>
+                    {t.matched.length > 0 && <p className="d4-ag-hint">Palavras: {t.matched.slice(0, 4).join(", ")}</p>}
+                    {t.similarity !== null && (
+                      <>
+                        <div
+                          className="d4-ag-meter"
+                          role="meter"
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={pct(t.similarity)}
+                          aria-label={`Proximidade de sentido com ${t.name}`}
+                        >
+                          <span style={{ width: `${pct(t.similarity)}%` }} />
+                          <i style={{ left: `${pct(r.minSimilarity)}%` }} aria-hidden />
+                        </div>
+                        <p className="d4-ag-hint">{pct(t.similarity)}% de proximidade de sentido com o assunto</p>
+                      </>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            )}
+            <p className="d4-ag-hint">
+              {r.semantic
+                ? "Palavras cadastradas contam primeiro; sem elas, vale o assunto mais próximo em sentido (acima da marca)."
+                : "Sem chave do modelo válida: o teste usa só as palavras cadastradas."}
+            </p>
+          </div>
+        )}
+      </>
+    );
+  }
 
   return (
     <div className="space-y-3">
@@ -5162,6 +5648,17 @@ const KNOWLEDGE_SEARCH_PRESETS = [
 /** "Do que ele cuida › Assuntos › Reconhecimento": opção com nome, sem números. */
 function ThemeRecognitionSettings({ config, onChange }: { config: Record<string, unknown>; onChange: (path: string, value: unknown) => void }) {
   const preset = (getPath(config, "themeRecognition.preset", "balanced") as string) || "balanced";
+  if (useAgentFormD4()) {
+    return (
+      <CardD4
+        title="Reconhecimento de assunto"
+        description="Quanto a mensagem precisa se parecer com um assunto para ele escolher esse assunto — e para trocar de assunto no meio da conversa."
+      >
+        <RadioCardsD4 label="Reconhecimento de assunto" value={preset} options={THEME_RECOGNITION_PRESETS} onChange={(v) => onChange("themeRecognition", { preset: v })} />
+        <p className="d4-ag-hint">Use “Testar reconhecimento” acima para ver o efeito com mensagens de clientes.</p>
+      </CardD4>
+    );
+  }
   return (
     <SectionCard
       title="Reconhecimento de assunto"
@@ -5302,23 +5799,27 @@ function ThemeIdleEditor({
   const set = (patch: Partial<ThemeIdle>) => onChange({ ...(value ?? {}), ...patch });
   const setSteps = (next: FollowUpStep[]) => set({ followUps: next });
   const update = (i: number, patch: Partial<FollowUpStep>) => setSteps(steps.map((st, j) => (j === i ? { ...st, ...patch } : st)));
+  const d4 = useAgentFormD4();
+  const note = d4 ? "d4-ag-hint" : "text-xs text-muted-foreground";
+  const warn = d4 ? "d4-ag-warn" : "text-xs text-amber-700 v2-dark:text-amber-400";
+  const stack = d4 ? "d4-ag-stack" : "space-y-3";
   return (
-    <div className="space-y-3">
-      <Segmented value={own ? "own" : "agent"} onChange={(v) => onChange(v === "own" ? { followUps: [], onTimeout: "close" } : undefined)} options={THEME_IDLE_MODES} />
+    <div className={stack}>
+      <Segmented label={d4 ? "Se o cliente não responder" : undefined} value={own ? "own" : "agent"} onChange={(v) => onChange(v === "own" ? { followUps: [], onTimeout: "close" } : undefined)} options={THEME_IDLE_MODES} />
       {!agentOn && own && (
-        <p className="text-xs text-amber-700 v2-dark:text-amber-400">
+        <p className={warn}>
           Ligue “Lembrar e encerrar por falta de resposta” em Começo e fim: sem ela, esta regra não roda.
         </p>
       )}
       {own && (
-        <div className="space-y-3">
+        <div className={stack}>
           {steps.map((st, i) => {
             const mode = st.mode ?? "fixed";
             const late = limit > 0 && st.after >= limit;
             return (
-              <div key={i} className="space-y-2 rounded-md border p-3">
-                <div className="flex flex-wrap items-end gap-3">
-                  <div className="w-40">
+              <div key={i} className={d4 ? "d4-ag-sub" : "space-y-2 rounded-md border p-3"}>
+                <div className={d4 ? "d4-ag-subhead" : "flex flex-wrap items-end gap-3"}>
+                  <div className={d4 ? undefined : "w-40"}>
                     <NumberField
                       label={`Lembrete ${i + 1} depois de (min)`}
                       value={st.after || undefined}
@@ -5327,14 +5828,14 @@ function ThemeIdleEditor({
                       onChange={(v) => update(i, { after: Math.max(1, Math.round(v ?? 1)) })}
                     />
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <Segmented value={mode} onChange={(v) => update(i, { mode: v as FollowUpStep["mode"] })} options={FOLLOWUP_MODES} />
+                  <div className={d4 ? undefined : "min-w-0 flex-1"}>
+                    <Segmented label={d4 ? `Texto do lembrete ${i + 1}` : undefined} value={mode} onChange={(v) => update(i, { mode: v as FollowUpStep["mode"] })} options={FOLLOWUP_MODES} />
                   </div>
                   <Button variant="ghost" size="icon" aria-label={`Remover lembrete ${i + 1}`} onClick={() => setSteps(steps.filter((_, j) => j !== i))}>
                     <IconTrash className="size-4" />
                   </Button>
                 </div>
-                {late && <p className="text-xs text-amber-700 v2-dark:text-amber-400">Este lembrete sai depois do fim do prazo; do jeito que está, ele não é enviado.</p>}
+                {late && <p className={warn}>Este lembrete sai depois do fim do prazo; do jeito que está, ele não é enviado.</p>}
                 {mode === "fixed" && (
                   <Field label="Texto" hint={`Vazio: “${FOLLOWUP_DEFAULTS.message}”`}>
                     <Textarea value={st.message ?? ""} onChange={(e) => update(i, { message: e.target.value })} />
@@ -5375,7 +5876,7 @@ function ThemeIdleEditor({
             placeholder={agentClose ? String(agentClose) : "30"}
             onChange={(v) => set({ closeAfter: v ? Math.max(1, Math.round(v)) : undefined })}
           />
-          <p className="text-xs text-muted-foreground">Contado da última mensagem do agente. Vazio: o prazo de encerramento do agente.</p>
+          <p className={note}>Contado da última mensagem do agente. Vazio: o prazo de encerramento do agente.</p>
           <Field label="No fim do prazo">
             <Segmented value={value?.onTimeout ?? "close"} onChange={(v) => set({ onTimeout: v as ThemeIdle["onTimeout"] })} options={THEME_IDLE_TIMEOUT} />
           </Field>
@@ -5384,7 +5885,7 @@ function ThemeIdleEditor({
               <Textarea value={value?.timeoutMessage ?? ""} onChange={(e) => set({ timeoutMessage: e.target.value })} />
             </Field>
           )}
-          <p className="text-xs text-muted-foreground">
+          <p className={note}>
             {value?.onTimeout === "handoff"
               ? "Transfere para o destino deste assunto (ou o padrão do agente), com tabulação e resumo, como numa transferência normal."
               : "Encerra como o agente: mensagem de encerramento e, se ligado, negócio para perdido."}
@@ -5787,6 +6288,125 @@ function StepThemes({
     onChange("themes", next);
   };
 
+  const d4 = useAgentFormD4();
+  const steps = useStepsClass();
+  const listRef = useReturnToList(openIdx >= 0 ? openId : null);
+  // O foco segue o assunto movido; na ponta da lista, passa para o outro botão.
+  const moveThemeBy = (i: number, dir: -1 | 1) => {
+    moveTheme(i, i + dir);
+    const row = listRef.current?.children[i];
+    requestAnimationFrame(() => {
+      const [first, second] = dir < 0 ? ["up", "down"] : ["down", "up"];
+      const button = (way: string) => row?.querySelector<HTMLButtonElement>(`[data-move="${way}"]:not(:disabled)`);
+      (button(first) ?? button(second))?.focus();
+    });
+  };
+
+  if (d4) {
+    if (openIdx >= 0) {
+      return (
+        <div className={steps}>
+          {confirmRemoveDialog}
+          <ThemeEditor
+            key={String(themes[openIdx].id)}
+            agentId={agentId}
+            index={openIdx}
+            theme={themes[openIdx]}
+            themes={themes}
+            config={config}
+            catalogs={catalogs}
+            onPatch={(p) => patchTheme(openIdx, p)}
+            onDelete={() => removeTheme(openIdx)}
+            onClose={() => setOpenId(null)}
+          />
+        </div>
+      );
+    }
+    return (
+      <div className={steps}>
+        {confirmRemoveDialog}
+        <CardD4
+          title="Assuntos"
+          action={
+            <button type="button" className="d4-btn d4-ag-pub" onClick={addTheme}>
+              <IconPlus aria-hidden />
+              <span>Novo assunto</span>
+            </button>
+          }
+        >
+          {themes.length === 0 ? (
+            <p className="d4-ag-hint">Nenhum assunto. Sem assuntos ele responde tudo pelo geral, com os materiais e as regras do agente.</p>
+          ) : (
+            <ul ref={listRef} className="d4-ag-themes">
+              {themes.map((t, i) => {
+                const id = String(t.id);
+                const name = (t.name as string) || "Assunto sem nome";
+                const when = ((t.when as string[]) ?? []).length;
+                const examples = ((t.examples as string[]) ?? []).length;
+                const own = ((t.allowedTools as string[]) ?? []).filter((a) => ACTION_IDS.has(a)).length;
+                const custom = ((t.allowedTools as string[]) ?? []).length > 0;
+                const dest = t.handoffDestination as { type?: string; id?: string } | undefined;
+                return (
+                  <li
+                    key={id}
+                    className="d4-ag-theme"
+                    data-dragging={dragIdx === i ? "" : undefined}
+                    draggable
+                    onDragStart={() => setDragIdx(i)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      if (dragIdx !== null) moveTheme(dragIdx, i);
+                      setDragIdx(null);
+                    }}
+                    onDragEnd={() => setDragIdx(null)}
+                  >
+                    <span className="d4-ag-grip" title="Arrastar para mudar a ordem" aria-hidden>
+                      <IconGripVertical />
+                    </span>
+                    <div className="d4-ag-doct">
+                      <p className="d4-ag-strong">{name}</p>
+                      <p className="d4-ag-hint">
+                        {[
+                          `${when} ${when === 1 ? "palavra" : "palavras"}`,
+                          `${examples} ${examples === 1 ? "exemplo" : "exemplos"}`,
+                          t.directHandoff ? "Só encaminha para a equipe" : dest?.id ? `Transfere para ${destinationLabel(dest, catalogs)}` : "Destino padrão",
+                          custom ? (own > 0 ? `${own} ${own === 1 ? "ação própria" : "ações próprias"}` : "Sem ações") : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                        {!String(t.instructions ?? "").trim() && !t.directHandoff && <span className="d4-ag-warn"> · Falta o que fazer</span>}
+                      </p>
+                    </div>
+                    <button type="button" className="d4-btn" data-variant="icon" data-move="up" aria-label={`Subir “${name}”`} disabled={i === 0} onClick={() => moveThemeBy(i, -1)}>
+                      <IconChevronUp aria-hidden />
+                    </button>
+                    <button type="button" className="d4-btn" data-variant="icon" data-move="down" aria-label={`Descer “${name}”`} disabled={i === themes.length - 1} onClick={() => moveThemeBy(i, 1)}>
+                      <IconChevronDown aria-hidden />
+                    </button>
+                    <button type="button" className="d4-btn" data-edit={id} aria-label={`Editar o assunto “${name}”`} onClick={() => setOpenId(id)}>
+                      <IconPencil aria-hidden />
+                      <span>Editar</span>
+                    </button>
+                    <button type="button" className="d4-btn" data-variant="icon" aria-label={`Excluir o assunto “${name}”`} onClick={() => removeTheme(i)}>
+                      <IconTrash aria-hidden />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </CardD4>
+        <CardD4 title="Testar reconhecimento" description="Qual assunto uma mensagem de cliente pegaria. Usa o que está na tela, mesmo antes de salvar.">
+          <ThemeRecognitionTest agentId={agentId} themes={themes} onOpenTheme={setOpenId} />
+        </CardD4>
+        <AdvancedOptions count={1}>
+          <ThemeRecognitionSettings config={config} onChange={onChange} />
+        </AdvancedOptions>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       {confirmRemoveDialog}
@@ -5911,6 +6531,18 @@ function StepThemes({
 }
 
 function EditorBlock({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
+  const id = React.useId();
+  if (useAgentFormD4()) {
+    return (
+      <section className="d4-ag-blk" aria-labelledby={id}>
+        <h4 id={id} className="d4-ag-strong">
+          {title}
+        </h4>
+        {description && <p className="d4-ag-hint">{description}</p>}
+        {children}
+      </section>
+    );
+  }
   return (
     <section className="space-y-3 border-t border-border/70 px-6 py-5 first:border-t-0">
       <div className="space-y-0.5">
@@ -5920,6 +6552,11 @@ function EditorBlock({ title, description, children }: { title: string; descript
       {children}
     </section>
   );
+}
+
+/** Um campo do bloco, com o mesmo formato de `EditorBlock`. */
+function EditorFieldD4({ title, children }: { title: string; children: React.ReactNode }) {
+  return <FieldD4 label={title}>{children}</FieldD4>;
 }
 
 /** Painel lateral de um assunto: tudo dele num lugar, com o teste no topo. */
@@ -5955,6 +6592,236 @@ function ThemeEditor({
     onPatch({ allowedTools: ["handoff", ...keep, ...actions] });
   };
 
+  const d4 = useAgentFormD4();
+  const test = (
+    <EditorBlock title="Testar reconhecimento" description="Uma mensagem de cliente que deveria cair aqui.">
+      <ThemeRecognitionTest agentId={agentId} themes={themes} focusThemeId={String(t.id)} />
+    </EditorBlock>
+  );
+  const recognize = (
+    <EditorBlock title="Como reconhecer">
+      <Field label="Nome" hint="Curto, ex.: Cancelamento, Segunda via.">
+        <Input value={(t.name as string) ?? ""} onChange={(e) => onPatch({ name: e.target.value })} />
+      </Field>
+      <Field label="Palavras ou frases do cliente" hint="Prefira frases de 2 ou mais palavras. Mesmo sem elas, ele reconhece pelo sentido." hintFirst>
+        {d4 ? (
+          <AddListD4 values={((t.when as string[]) ?? []).map(String)} onChange={(v) => onPatch({ when: v })} itemLabel="palavra" placeholder="Ex.: quero cancelar" />
+        ) : (
+          <ChipInput values={(t.when as string[]) ?? []} onChange={(v) => onPatch({ when: v })} placeholder="Ex.: quero cancelar" />
+        )}
+      </Field>
+      <Field label="Exemplos de mensagens do cliente" hint="Ajudam a reconhecer pelo sentido." hintFirst>
+        {d4 ? (
+          <AddListD4
+            editable
+            values={(t.examples as string[]) ?? []}
+            onChange={(v) => onPatch({ examples: v })}
+            itemLabel="exemplo"
+            placeholder="Ex.: quero cancelar meu pedido"
+          />
+        ) : (
+          <TextListEditor
+            values={(t.examples as string[]) ?? []}
+            onChange={(v) => onPatch({ examples: v })}
+            numbered={false}
+            addLabel="Adicionar exemplo"
+            itemLabel="Exemplo"
+            placeholder="Ex.: quero cancelar meu pedido"
+          />
+        )}
+      </Field>
+    </EditorBlock>
+  );
+  // Na D4 estas duas escolhas são campos de "O que fazer"; na clássica, blocos próprios.
+  const Part = d4 ? EditorFieldD4 : EditorBlock;
+  const ownEnding = (t.replyEnding as { inherit?: boolean } | undefined)?.inherit === false;
+  const endingEditor = <ReplyEndingEditor value={t.replyEnding} onChange={(v) => onPatch({ replyEnding: { ...v, inherit: false } })} compact />;
+  const tools = !t.directHandoff && (
+    <Part title="O que ele pode fazer neste assunto">
+      <Segmented
+        label={d4 ? "O que ele pode fazer neste assunto" : undefined}
+        value={custom ? "custom" : "inherit"}
+        onChange={(v) => (v === "inherit" ? onPatch({ allowedTools: [] }) : setThemeActions(globalActions))}
+        options={[
+          { value: "inherit", label: "Igual ao agente" },
+          { value: "custom", label: "Escolher para este assunto" },
+        ]}
+      />
+      {custom && d4 ? (
+        <div className="d4-ag-chips" role="group" aria-label="Ações deste assunto">
+          {ACTION_DEFS.map((a) => {
+            const on = themeActions.includes(a.id);
+            return (
+              <button key={a.id} type="button" className="d4-tchip" title={a.hint} aria-pressed={on} onClick={() => setThemeActions(on ? themeActions.filter((x) => x !== a.id) : [...themeActions, a.id])}>
+                {on ? <IconCheck aria-hidden /> : null}
+                <span>{a.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      ) : custom ? (
+        <div className="divide-y divide-border/60 rounded-xl border border-border/70">
+          {ACTION_DEFS.map((a) => {
+            const on = themeActions.includes(a.id);
+            return (
+              <label key={a.id} className="flex cursor-pointer items-center gap-3 px-3 py-2.5">
+                <IconChip icon={a.icon} tone={a.tone} size="sm" />
+                <span className="min-w-0 flex-1 text-sm">
+                  <span className="font-medium">{a.label}</span>
+                  <span className="block text-xs text-muted-foreground">{a.hint}</span>
+                </span>
+                <Switch
+                  checked={on}
+                  onCheckedChange={(v) => setThemeActions(v ? [...themeActions, a.id] : themeActions.filter((x) => x !== a.id))}
+                />
+              </label>
+            );
+          })}
+        </div>
+      ) : (
+        <p className={d4 ? "d4-ag-hint" : "rounded-xl bg-slate-50 px-3 py-2.5 text-[13px] text-muted-foreground v2-dark:bg-muted/40"}>
+          {globalActions.length > 0
+            ? `Usa o que está liberado para o agente: ${ACTION_DEFS.filter((a) => globalActions.includes(a.id))
+                .map((a) => a.label.toLowerCase())
+                .join(", ")}.`
+            : "Nenhuma ação liberada para o agente: ele responde, envia mensagens prontas e transfere."}
+        </p>
+      )}
+      {custom && themeActions.some((a) => a === "add_tag" || a === "move_stage") && (
+        <p className={d4 ? "d4-ag-hint" : "text-xs text-muted-foreground"}>Etiquetas e etapas vêm da lista em “O que ele pode fazer”.</p>
+      )}
+    </Part>
+  );
+  const ending = !t.directHandoff && (
+    <Part title="Como terminar as respostas neste assunto">
+      <Segmented
+        label={d4 ? "Como terminar as respostas neste assunto" : undefined}
+        value={ownEnding ? "own" : "inherit"}
+        onChange={(v) =>
+          onPatch({
+            replyEnding:
+              v === "inherit"
+                ? undefined
+                : { ...normalizeReplyEnding((t.replyEnding as unknown) ?? config.replyEnding), inherit: false },
+          })
+        }
+        options={[
+          { value: "inherit", label: "Igual ao agente" },
+          { value: "own", label: "Frases deste assunto" },
+        ]}
+      />
+      {ownEnding ? (d4 ? null : endingEditor) : (
+        <p className={d4 ? "d4-ag-hint" : "rounded-xl bg-slate-50 px-3 py-2.5 text-[13px] text-muted-foreground v2-dark:bg-muted/40"}>
+          {d4 ? "Usa as frases de “Comportamento › Como terminar as respostas”." : "Usa as frases de “Quem é o agente › Como terminar as respostas”."}
+        </p>
+      )}
+    </Part>
+  );
+  const rest = (
+    <>
+      <EditorBlock title="O que fazer" description="Escreva como orientaria alguém novo na equipe.">
+        <Textarea
+          rows={d4 ? 5 : 7}
+          aria-label={d4 ? "O que fazer" : undefined}
+          value={(t.instructions as string) ?? ""}
+          onChange={(e) => onPatch({ instructions: e.target.value })}
+          disabled={!!t.directHandoff}
+          placeholder={t.directHandoff ? "Este assunto só encaminha: ele não responde." : ""}
+        />
+        <label className={d4 ? "d4-ag-swrow" : "flex items-center gap-3 rounded-xl border border-border/70 px-3 py-2.5"}>
+          <Switch checked={!!t.directHandoff} onCheckedChange={(v) => onPatch({ directHandoff: v })} aria-label={d4 ? "Só encaminha para a equipe" : undefined} />
+          <span className="text-sm">
+            <span className="font-medium">Só encaminha para a equipe</span>
+            <span className="block text-xs text-muted-foreground">Ele avisa o cliente e transfere, sem responder o pedido.</span>
+          </span>
+        </label>
+        {d4 ? tools : null}
+        {d4 ? ending : null}
+        {d4 && ownEnding && !t.directHandoff ? endingEditor : null}
+      </EditorBlock>
+
+      {d4 ? null : tools}
+      {d4 ? null : ending}
+
+      <EditorBlock title="Se precisar transferir" description={d4 ? "Vazio: usa o destino padrão de “Transferência”." : "Vazio: usa o destino padrão de “Quando chama a equipe”."}>
+        <DestinationPicker
+          value={t.handoffDestination as DestinationValue | undefined}
+          catalogs={catalogs}
+          agentTransferScope={!!(config.handoff as { transferScope?: string } | undefined)?.transferScope}
+          onChange={(v) => onPatch({ handoffDestination: v })}
+        />
+      </EditorBlock>
+
+      {!t.directHandoff && (
+        <EditorBlock title="Se o cliente não responder" description={d4 ? "Igual ao agente: vale “Cliente sem responder”, em Comportamento." : "Vazio: vale “Começo e fim › Cliente sem responder” do agente."}>
+          <ThemeIdleEditor
+            value={t.idle as ThemeIdle | undefined}
+            agentInactivity={(getPath(config, "inactivity", {}) ?? {}) as Record<string, unknown>}
+            onChange={(v) => onPatch({ idle: v })}
+          />
+        </EditorBlock>
+      )}
+
+      {!t.directHandoff && (
+        <EditorBlock title="Materiais e mensagens prontas deste assunto">
+          <Field label="Materiais extras" hint="Somam aos materiais gerais." hintFirst>
+            <MultiSelectPopover
+              label="Materiais"
+              options={catalogs.knowledgeDocs.map((d) => ({
+                value: d.id,
+                label: (d.name || d.title || "Material sem nome").trim() || "Material sem nome",
+              }))}
+              selected={((t.allowedKnowledgeDocIds as string[]) ?? []).map(String)}
+              onChange={(v) => onPatch({ allowedKnowledgeDocIds: v })}
+            />
+          </Field>
+          <Field label="Mensagens prontas" hint="Se escolher alguma, só estas valem neste assunto (a lista geral deixa de valer)." hintFirst>
+            <MultiSelectPopover
+              label="Mensagens"
+              options={catalogs.messageTemplates.map((m) => ({ value: m.id, label: m.name }))}
+              selected={((t.allowedMessageModelIds as string[]) ?? []).map(String)}
+              onChange={(v) => onPatch({ allowedMessageModelIds: v })}
+            />
+          </Field>
+          <Field
+            label="Material e mensagem pronta juntos"
+            hint={
+              (t.messageModelMode as string)
+                ? MESSAGE_MODEL_MODE_OPTIONS.find((o) => o.value === t.messageModelMode)?.hint
+                : d4
+                    ? "Usa a escolha do agente (Conhecimento › Mensagens prontas e catálogo)."
+                    : "Usa a escolha do agente (O que ele sabe › Mensagens prontas)."
+            }
+          >
+            <Select value={(t.messageModelMode as string) || "inherit"} onValueChange={(v) => onPatch({ messageModelMode: v === "inherit" ? undefined : v })}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="inherit">Igual ao agente</SelectItem>
+                {MESSAGE_MODEL_MODE_OPTIONS.map((o) => (
+                  <SelectItem key={o.value} value={o.value}>
+                    {o.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+        </EditorBlock>
+      )}
+    </>
+  );
+
+  if (d4) {
+    return (
+      <EditorCardD4 kicker="Assunto" title={(t.name as string) || "Assunto sem nome"} onClose={onClose}>
+        {recognize}
+        {test}
+        {rest}
+      </EditorCardD4>
+    );
+  }
+
   return (
     <div className="flex h-full max-h-[100dvh] flex-col">
       <header className="flex items-center gap-3 border-b border-border/70 px-6 py-4">
@@ -5977,185 +6844,9 @@ function ThemeEditor({
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <EditorBlock title="Testar reconhecimento" description="Uma mensagem de cliente que deveria cair aqui.">
-          <ThemeRecognitionTest agentId={agentId} themes={themes} focusThemeId={String(t.id)} />
-        </EditorBlock>
-
-        <EditorBlock title="Como reconhecer">
-          <Field label="Nome" hint="Curto, ex.: Cancelamento, Segunda via.">
-            <Input value={(t.name as string) ?? ""} onChange={(e) => onPatch({ name: e.target.value })} />
-          </Field>
-          <Field label="Palavras ou frases do cliente" hint="Prefira frases de 2 ou mais palavras. Mesmo sem elas, ele reconhece pelo sentido.">
-            <ChipInput values={(t.when as string[]) ?? []} onChange={(v) => onPatch({ when: v })} placeholder="Ex.: quero cancelar" />
-          </Field>
-          <Field label="Exemplos de mensagens do cliente" hint="Ajudam a reconhecer pelo sentido.">
-            <TextListEditor
-              values={(t.examples as string[]) ?? []}
-              onChange={(v) => onPatch({ examples: v })}
-              numbered={false}
-              addLabel="Adicionar exemplo"
-              itemLabel="Exemplo"
-              placeholder="Ex.: quero cancelar meu pedido"
-            />
-          </Field>
-        </EditorBlock>
-
-        <EditorBlock title="O que fazer" description="Escreva como orientaria alguém novo na equipe.">
-          <Textarea
-            rows={7}
-            value={(t.instructions as string) ?? ""}
-            onChange={(e) => onPatch({ instructions: e.target.value })}
-            disabled={!!t.directHandoff}
-            placeholder={t.directHandoff ? "Este assunto só encaminha: ele não responde." : ""}
-          />
-          <label className="flex items-center gap-3 rounded-xl border border-border/70 px-3 py-2.5">
-            <Switch checked={!!t.directHandoff} onCheckedChange={(v) => onPatch({ directHandoff: v })} />
-            <span className="text-sm">
-              <span className="font-medium">Só encaminha para a equipe</span>
-              <span className="block text-xs text-muted-foreground">Ele avisa o cliente e transfere, sem responder o pedido.</span>
-            </span>
-          </label>
-        </EditorBlock>
-
-        {!t.directHandoff && (
-          <EditorBlock title="O que ele pode fazer neste assunto">
-            <Segmented
-              value={custom ? "custom" : "inherit"}
-              onChange={(v) => (v === "inherit" ? onPatch({ allowedTools: [] }) : setThemeActions(globalActions))}
-              options={[
-                { value: "inherit", label: "Igual ao agente" },
-                { value: "custom", label: "Escolher para este assunto" },
-              ]}
-            />
-            {custom ? (
-              <div className="divide-y divide-border/60 rounded-xl border border-border/70">
-                {ACTION_DEFS.map((a) => {
-                  const on = themeActions.includes(a.id);
-                  return (
-                    <label key={a.id} className="flex cursor-pointer items-center gap-3 px-3 py-2.5">
-                      <IconChip icon={a.icon} tone={a.tone} size="sm" />
-                      <span className="min-w-0 flex-1 text-sm">
-                        <span className="font-medium">{a.label}</span>
-                        <span className="block text-xs text-muted-foreground">{a.hint}</span>
-                      </span>
-                      <Switch
-                        checked={on}
-                        onCheckedChange={(v) => setThemeActions(v ? [...themeActions, a.id] : themeActions.filter((x) => x !== a.id))}
-                      />
-                    </label>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="rounded-xl bg-slate-50 px-3 py-2.5 text-[13px] text-muted-foreground v2-dark:bg-muted/40">
-                {globalActions.length > 0
-                  ? `Usa o que está liberado para o agente: ${ACTION_DEFS.filter((a) => globalActions.includes(a.id))
-                      .map((a) => a.label.toLowerCase())
-                      .join(", ")}.`
-                  : "Nenhuma ação liberada para o agente: ele responde, envia mensagens prontas e transfere."}
-              </p>
-            )}
-            {custom && themeActions.some((a) => a === "add_tag" || a === "move_stage") && (
-              <p className="text-xs text-muted-foreground">Etiquetas e etapas vêm da lista em “O que ele pode fazer”.</p>
-            )}
-          </EditorBlock>
-        )}
-
-        {!t.directHandoff && (
-          <EditorBlock title="Como terminar as respostas neste assunto">
-            <Segmented
-              value={(t.replyEnding as { inherit?: boolean } | undefined)?.inherit === false ? "own" : "inherit"}
-              onChange={(v) =>
-                onPatch({
-                  replyEnding:
-                    v === "inherit"
-                      ? undefined
-                      : { ...normalizeReplyEnding((t.replyEnding as unknown) ?? config.replyEnding), inherit: false },
-                })
-              }
-              options={[
-                { value: "inherit", label: "Igual ao agente" },
-                { value: "own", label: "Frases deste assunto" },
-              ]}
-            />
-            {(t.replyEnding as { inherit?: boolean } | undefined)?.inherit === false ? (
-              <ReplyEndingEditor
-                value={t.replyEnding}
-                onChange={(v) => onPatch({ replyEnding: { ...v, inherit: false } })}
-                compact
-              />
-            ) : (
-              <p className="rounded-xl bg-slate-50 px-3 py-2.5 text-[13px] text-muted-foreground v2-dark:bg-muted/40">
-                Usa as frases de “Quem é o agente › Como terminar as respostas”.
-              </p>
-            )}
-          </EditorBlock>
-        )}
-
-        <EditorBlock title="Se precisar transferir" description="Vazio: usa o destino padrão de “Quando chama a equipe”.">
-          <DestinationPicker
-            value={t.handoffDestination as DestinationValue | undefined}
-            catalogs={catalogs}
-            agentTransferScope={!!(config.handoff as { transferScope?: string } | undefined)?.transferScope}
-            onChange={(v) => onPatch({ handoffDestination: v })}
-          />
-        </EditorBlock>
-
-        {!t.directHandoff && (
-          <EditorBlock title="Se o cliente não responder" description="Vazio: vale “Começo e fim › Cliente sem responder” do agente.">
-            <ThemeIdleEditor
-              value={t.idle as ThemeIdle | undefined}
-              agentInactivity={(getPath(config, "inactivity", {}) ?? {}) as Record<string, unknown>}
-              onChange={(v) => onPatch({ idle: v })}
-            />
-          </EditorBlock>
-        )}
-
-        {!t.directHandoff && (
-          <EditorBlock title="Materiais e mensagens prontas deste assunto">
-            <Field label="Materiais extras" hint="Somam aos materiais gerais.">
-              <MultiSelectPopover
-                label="Materiais"
-                options={catalogs.knowledgeDocs.map((d) => ({
-                  value: d.id,
-                  label: (d.name || d.title || "Material sem nome").trim() || "Material sem nome",
-                }))}
-                selected={((t.allowedKnowledgeDocIds as string[]) ?? []).map(String)}
-                onChange={(v) => onPatch({ allowedKnowledgeDocIds: v })}
-              />
-            </Field>
-            <Field label="Mensagens prontas" hint="Se escolher alguma, só estas valem neste assunto (a lista geral deixa de valer).">
-              <MultiSelectPopover
-                label="Mensagens"
-                options={catalogs.messageTemplates.map((m) => ({ value: m.id, label: m.name }))}
-                selected={((t.allowedMessageModelIds as string[]) ?? []).map(String)}
-                onChange={(v) => onPatch({ allowedMessageModelIds: v })}
-              />
-            </Field>
-            <Field
-              label="Material e mensagem pronta juntos"
-              hint={
-                (t.messageModelMode as string)
-                  ? MESSAGE_MODEL_MODE_OPTIONS.find((o) => o.value === t.messageModelMode)?.hint
-                  : "Usa a escolha do agente (O que ele sabe › Mensagens prontas)."
-              }
-            >
-              <Select value={(t.messageModelMode as string) || "inherit"} onValueChange={(v) => onPatch({ messageModelMode: v === "inherit" ? undefined : v })}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="inherit">Igual ao agente</SelectItem>
-                  {MESSAGE_MODEL_MODE_OPTIONS.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>
-                      {o.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </Field>
-          </EditorBlock>
-        )}
+        {test}
+        {recognize}
+        {rest}
       </div>
 
       <footer className="flex items-center gap-2 border-t border-border/70 px-6 py-3">
@@ -6182,6 +6873,8 @@ function ChosenChips({ items, tone }: { items: string[]; tone: Tone }) {
   );
 }
 
+const ALWAYS_ALLOWED = ["Responder com os materiais e dados do cliente", "Enviar as mensagens prontas liberadas", "Transferir para a equipe", "Encerrar a conversa"];
+
 /** "O que ele pode fazer": ações liberadas para o agente todo. */
 function StepActions({
   config,
@@ -6203,11 +6896,73 @@ function StepActions({
   const stageOptions = (catalogs.pipelines ?? []).flatMap((p) => p.stages.map((s) => ({ value: s.id, label: `${p.name} › ${s.name}` })));
   const themesWithOwn = ((config.themes as Array<Record<string, unknown>>) ?? []).filter((t) => ((t.allowedTools as string[]) ?? []).length > 0);
 
+  const d4 = useAgentFormD4();
+  const steps = useStepsClass();
+
+  if (d4) {
+    return (
+      <div className={steps}>
+        <CardD4 title="Sempre pode" description="Não precisa liberar.">
+          <ul className="d4-ag-always">
+            {ALWAYS_ALLOWED.map((x) => (
+              <li key={x}>
+                <IconCircleCheck aria-hidden />
+                {x}
+              </li>
+            ))}
+          </ul>
+        </CardD4>
+        <CardD4 title="Ações que você libera" description="Ele só faz quando o pedido ou as instruções do assunto pedirem. No teste, nada é executado de verdade.">
+          {ACTION_DEFS.map((a) => {
+            const checked = on.includes(a.id);
+            return (
+              <React.Fragment key={a.id}>
+                <label className="d4-ag-swrow">
+                  <Switch checked={checked} onCheckedChange={(v) => setActions(v ? [...on, a.id] : on.filter((x) => x !== a.id))} aria-label={a.label} />
+                  <span>
+                    {a.label}
+                    <span className="d4-ag-hint">{a.hint}</span>
+                  </span>
+                </label>
+                {checked && a.id === "add_tag" && (
+                  <div className="d4-ag-indent">
+                    <FieldD4 label="Etiquetas que ele pode usar" hint="Sem etiquetas escolhidas, ele só usa as citadas nas instruções.">
+                      <MultiSelectPopover
+                        label="Etiquetas que ele pode usar"
+                        options={(catalogs.tags ?? []).map((t) => ({ value: t.name, label: t.name }))}
+                        selected={tags}
+                        onChange={(v) => setOpts({ tags: v })}
+                      />
+                      {(catalogs.tags ?? []).length > CHIPS_MAX && tags.length > 0 ? <p className="d4-ag-hint">Escolhidas: {tags.join(", ")}.</p> : null}
+                    </FieldD4>
+                  </div>
+                )}
+                {checked && a.id === "move_stage" && (
+                  <div className="d4-ag-indent">
+                    <FieldD4 label="Etapas para onde ele pode mover">
+                      <MultiSelectPopover label="Etapas para onde ele pode mover" options={stageOptions} selected={stageIds} onChange={(v) => setOpts({ stageIds: v })} />
+                      {stageIds.length === 0 ? (
+                        <p className="d4-ag-warn">Escolha ao menos uma etapa: sem etapas ele não move.</p>
+                      ) : stageOptions.length > CHIPS_MAX ? (
+                        <p className="d4-ag-hint">Escolhidas: {stageIds.map((id) => stageOptions.find((o) => o.value === id)?.label ?? id).join(", ")}.</p>
+                      ) : null}
+                    </FieldD4>
+                  </div>
+                )}
+              </React.Fragment>
+            );
+          })}
+          {themesWithOwn.length > 0 && <p className="d4-ag-hint">Assuntos com lista própria: {themesWithOwn.map((t) => String(t.name ?? "")).join(", ")}.</p>}
+        </CardD4>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
       <SectionCard title="Sempre pode" description="Não precisa liberar.">
         <ul className="grid gap-2 sm:grid-cols-2">
-          {["Responder com os materiais e dados do cliente", "Enviar as mensagens prontas liberadas", "Transferir para a equipe", "Encerrar a conversa"].map((x) => (
+          {ALWAYS_ALLOWED.map((x) => (
             <li key={x} className="flex items-center gap-2 text-sm">
               <IconCircleCheck className="size-4 shrink-0 text-emerald-500" /> {x}
             </li>
@@ -6278,6 +7033,38 @@ function StepActions({
 function StepScope({ config, onChange }: { config: Record<string, unknown>; onChange: (path: string, value: unknown) => void }) {
   const scope = (config.scope as { message?: string; forbidden?: Array<Record<string, unknown>> } | undefined) ?? {};
   const forbidden = scope.forbidden ?? [];
+  const d4 = useAgentFormD4();
+  const steps = useStepsClass();
+  const setSubjects = (v: string[]) =>
+    onChange(
+      "scope.forbidden",
+      v.map((subject) => forbidden.find((f) => f.subject === subject) ?? { subject }),
+    );
+  const subjects = forbidden.map((f) => String(f.subject ?? "")).filter(Boolean);
+  if (d4) {
+    return (
+      <div className={steps}>
+        <div className="d4-callout d4-ag-callout">
+          <IconShieldCheck aria-hidden />
+          <p className="d4-callout-text">
+            <strong>Ele já recusa sozinho</strong> contas e cálculos, conhecimentos gerais, programação, opiniões e dados internos da empresa. Se a
+            mensagem mistura, responde só a parte do atendimento.
+          </p>
+        </div>
+        <CardD4 title="Assuntos que ele não trata" description="Quando o cliente pedir um destes, ele não responde e transfere para a equipe (destino padrão).">
+          <AddListD4 values={subjects} onChange={setSubjects} itemLabel="assunto" placeholder="Ex.: negociação de dívida" />
+          <FieldD4 label="Mensagem para recusar" hint="Vazio: ele recusa com uma frase gentil própria.">
+            <Textarea
+              rows={2}
+              value={scope.message ?? ""}
+              onChange={(e) => onChange("scope.message", e.target.value)}
+              placeholder="Ex.: Por aqui eu só consigo ajudar com o seu atendimento. Posso te ajudar com mais alguma coisa?"
+            />
+          </FieldD4>
+        </CardD4>
+      </div>
+    );
+  }
   return (
     <div className="space-y-5">
       <div className="flex gap-3 rounded-2xl border border-border bg-slate-50 px-5 py-4 v2-dark:bg-muted/40">
@@ -6292,13 +7079,8 @@ function StepScope({ config, onChange }: { config: Record<string, unknown>; onCh
         description="Quando o cliente pedir um destes, ele não responde e transfere para a equipe (destino padrão)."
       >
         <ChipInput
-          values={forbidden.map((f) => String(f.subject ?? "")).filter(Boolean)}
-          onChange={(v) =>
-            onChange(
-              "scope.forbidden",
-              v.map((subject) => forbidden.find((f) => f.subject === subject) ?? { subject }),
-            )
-          }
+          values={subjects}
+          onChange={setSubjects}
           placeholder="Ex.: negociação de dívida"
         />
       </SectionCard>
@@ -6330,10 +7112,11 @@ function StepRules({
   const rules = (config.rules as Array<Record<string, unknown>>) ?? [];
 
   const addRule = () => {
+    const id = `rule_${Date.now()}`;
     onChange("rules", [
       ...rules,
       {
-        id: `rule_${Date.now()}`,
+        id,
         name: "Nova regra",
         enabled: true,
         order: rules.length,
@@ -6341,6 +7124,7 @@ function StepRules({
         actions: [{ type: "send_message", message: "" }],
       },
     ]);
+    return id;
   };
 
   const { confirm: confirmRemove, dialog: confirmRemoveDialog } = useConfirm();
@@ -6353,6 +7137,38 @@ function StepRules({
     });
     if (ok) onChange("rules", rules.filter((_, j) => j !== i));
   };
+
+  const d4 = useAgentFormD4();
+  const steps = useStepsClass();
+  if (d4) {
+    const themes = ((config.themes as Array<Record<string, unknown>>) ?? []).map((t) => ({ id: String(t.id), name: (t.name as string) ?? "Assunto" }));
+    return (
+      <div className={steps}>
+        {confirmRemoveDialog}
+        <RulesD4
+          rules={rules}
+          themes={themes}
+          models={catalogs.messageTemplates}
+          text={{
+            destination: (v) => destinationLabel(v as { type?: string; id?: string } | undefined, catalogs),
+            theme: (id) => themes.find((t) => t.id === id)?.name,
+            model: (id) => catalogs.messageTemplates.find((m) => m.id === id)?.name,
+          }}
+          onChange={(v) => onChange("rules", v)}
+          onAdd={addRule}
+          onRemove={removeRule}
+          renderDestination={(value, set) => (
+            <DestinationPicker
+              value={value as DestinationValue | undefined}
+              catalogs={catalogs}
+              agentTransferScope={!!(config.handoff as { transferScope?: string } | undefined)?.transferScope}
+              onChange={set}
+            />
+          )}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -6585,7 +7401,7 @@ function StepRules({
           </Card>
         );
       })}
-      <Button variant="ghost" onClick={addRule}>
+      <Button variant="ghost" onClick={() => addRule()}>
         <IconPlus className="size-4" /> Nova regra
       </Button>
     </div>

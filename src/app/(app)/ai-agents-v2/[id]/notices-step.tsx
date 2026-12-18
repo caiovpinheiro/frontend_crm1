@@ -9,13 +9,12 @@
 import * as React from "react";
 import { IconAlertTriangle, IconPlus, IconTrash } from "@tabler/icons-react";
 
-import { ChipInput } from "@/components/ai-agents/chip-input";
+import { D4Badge, type D4Tone } from "@/components/crm/d4";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
-import { MultiSelectPopover } from "@/features/dashboard-v2/components/multi-select-popover";
+
+import { Button, CardD4, ChipInput, FieldD4, Input, MultiSelectPopover, Switch, Textarea } from "./form";
+import { useAgentFormD4 } from "./form-context";
+import { AddListD4 } from "./parts-d4";
 
 export type Notice = {
   id: string;
@@ -59,6 +58,8 @@ const STATUS: Record<ReturnType<typeof noticeStatus>, { label: string; variant: 
   invalid: { label: "Sem início", variant: "destructive" },
 };
 
+const STATUS_D4: Record<ReturnType<typeof noticeStatus>, D4Tone> = { active: "success", scheduled: "info", ended: "neutral", invalid: "danger" };
+
 export function NoticesStep({
   config,
   onChange,
@@ -76,6 +77,97 @@ export function NoticesStep({
     setNotices([{ id: newId(), title: "", message: "", startsAt: localInput(now), endsAt: localInput(end), themeIds: [], when: [], holdTransfers: true }, ...notices]);
   };
   const ended = notices.filter((n) => noticeStatus(n) === "ended");
+
+  if (useAgentFormD4()) {
+    return (
+      <div className="d4-ag-steps">
+        <CardD4
+          title="Avisos temporários"
+          description="Uma situação que vale por um tempo — sistema em manutenção, instabilidade, prazo prorrogado. Enquanto o aviso estiver em vigor, o agente explica a situação quando o pedido tiver relação com ela, diz o que o cliente deve fazer e não transfere por causa disso. Depois do fim, o aviso deixa de valer sozinho."
+          action={
+            <Button onClick={add}>
+              <IconPlus aria-hidden />
+              <span>Novo aviso</span>
+            </Button>
+          }
+        >
+          {notices.length === 0 ? (
+            <p className="d4-ag-hint">Nenhum aviso. Use quando algo fora do normal estiver acontecendo e o agente precisar saber.</p>
+          ) : (
+            <ul className="d4-ag-subs">
+              {notices.map((n, i) => {
+                const status = noticeStatus(n);
+                const name = n.title?.trim() || `aviso ${i + 1}`;
+                return (
+                  <li key={n.id} className="d4-ag-sub" aria-label={name}>
+                    <div className="d4-ag-noticeh">
+                      <D4Badge tone={STATUS_D4[status]}>{STATUS[status].label}</D4Badge>
+                      <Input
+                        value={n.title ?? ""}
+                        aria-label={`Título do aviso ${i + 1}`}
+                        placeholder="Título (ex.: Sistema em manutenção)"
+                        onChange={(e) => update(n.id, { title: e.target.value })}
+                      />
+                      <button type="button" className="d4-btn" data-variant="icon" aria-label={`Apagar ${name}`} onClick={() => setNotices(notices.filter((x) => x.id !== n.id))}>
+                        <IconTrash aria-hidden />
+                      </button>
+                    </div>
+                    <FieldD4 label="O que o agente deve dizer" hint="O agente só afirma o que estiver aqui sobre a situação: escreva prazos e condições completos.">
+                      <Textarea
+                        value={n.message}
+                        rows={3}
+                        maxLength={600}
+                        placeholder="O fato e o que o cliente deve fazer. Ex.: O sistema está em manutenção até amanhã às 8h. Aguarde e tente de novo depois desse horário."
+                        onChange={(e) => update(n.id, { message: e.target.value })}
+                      />
+                    </FieldD4>
+                    <div className="d4-ag-pair">
+                      <FieldD4 label="Começa">
+                        <Input type="datetime-local" value={n.startsAt ?? ""} onChange={(e) => update(n.id, { startsAt: e.target.value })} />
+                      </FieldD4>
+                      <FieldD4 label="Termina (vazio: 24 h depois do início)">
+                        <Input type="datetime-local" value={n.endsAt ?? ""} onChange={(e) => update(n.id, { endsAt: e.target.value || undefined })} />
+                      </FieldD4>
+                    </div>
+                    <FieldD4 label="Vale para os assuntos (nenhum: todos)">
+                      <MultiSelectPopover
+                        label="Todos os assuntos"
+                        options={themes.map((t) => ({ value: t.id, label: t.name || t.id }))}
+                        selected={(n.themeIds ?? []).map(String)}
+                        onChange={(v) => update(n.id, { themeIds: v })}
+                        emptyLabel="Nenhum assunto criado: o aviso vale para todas as conversas."
+                      />
+                    </FieldD4>
+                    <FieldD4 label="Palavras que ligam a mensagem ao aviso (em qualquer assunto)">
+                      <AddListD4 values={(n.when ?? []).map(String)} onChange={(v) => update(n.id, { when: v })} itemLabel="palavra" placeholder="fora do ar" />
+                    </FieldD4>
+                    <label className="d4-ag-swrow">
+                      <Switch checked={n.holdTransfers !== false} onCheckedChange={(v) => update(n.id, { holdTransfers: v })} aria-label="Segurar transferência por falha" />
+                      <span>
+                        Segurar transferência por falha
+                        <span className="d4-ag-hint">
+                          Quando o cliente disser que tentou e deu erro, o agente responde com este aviso em vez de passar para a equipe (uma vez por conversa; se o
+                          cliente insistir, transfere).
+                        </span>
+                      </span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          {ended.length > 0 ? (
+            <div className="d4-ag-row d4-ag-split">
+              <p className="d4-ag-hint">
+                {ended.length === 1 ? "1 aviso já encerrado" : `${ended.length} avisos já encerrados`} (o agente não usa mais).
+              </p>
+              <Button onClick={() => setNotices(notices.filter((x) => noticeStatus(x) !== "ended"))}>Apagar encerrados</Button>
+            </div>
+          ) : null}
+        </CardD4>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

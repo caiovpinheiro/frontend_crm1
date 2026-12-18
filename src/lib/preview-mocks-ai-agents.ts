@@ -60,12 +60,12 @@ const MODELS = [
 const theme = (id: string, name: string, keyword: string, example: string, instructions: string) => ({
   id,
   name,
-  keywords: [keyword],
+  when: [keyword],
   examples: [example],
   instructions,
   enabled: true,
-  knowledgeDocIds: [],
-  messageModelIds: [],
+  allowedKnowledgeDocIds: [],
+  allowedMessageModelIds: [],
   allowedTools: [],
 });
 
@@ -92,7 +92,70 @@ const ANA_CONFIG: MockConfig = {
     procedure: { enabled: true, phrases: ["Faz esses passos e me avisa se funcionou."], buttons: ["Funcionou", "Não funcionou"] },
     info: { enabled: true, phrases: ["Ficou alguma dúvida?"], buttons: [] },
   },
-  contextFields: { contact: [{ key: "email", label: "E-mail", permissions: ["read", "write"] }], deal: [] },
+  contextFields: {
+    contact: [
+      { key: "name", label: "Nome", permissions: ["read", "cite"] },
+      { key: "email", label: "E-mail", permissions: ["read", "write"], mask: "email" },
+      { key: "cf-1", label: "Plano", permissions: ["read", "cite"] },
+    ],
+    deal: [{ key: "stage", label: "Etapa", permissions: ["read"] }],
+  },
+  variables: [
+    { key: "NomeDaEmpresa", value: "Empresa Demo" },
+    { key: "HorarioDeAtendimento", value: "Segunda a sexta, das 8h às 18h" },
+  ],
+  derivedFields: [
+    {
+      id: "df-1",
+      label: "Login do portal",
+      parts: [
+        { kind: "field", entity: "contact", key: "email", take: "first", count: 5 },
+        { kind: "text", text: "@demo" },
+      ],
+    },
+  ],
+  calendar: {
+    events: [
+      { id: "ev-a", start: "2026-01-05", title: "Início das vendas do ano" },
+      { id: "ev-b", start: "2027-01-18", end: "2027-01-29", title: "Semana de renovação" },
+      { id: "ev-c", start: "2027-02-15", title: "Feriado: sem atendimento" },
+    ],
+  },
+  notices: [
+    {
+      id: "nt-1",
+      title: "Sistema em manutenção",
+      message: "O sistema está em manutenção até amanhã às 8h. Aguarde e tente de novo depois desse horário.",
+      startsAt: "2026-01-10T08:00",
+      endsAt: "2030-01-11T08:00",
+      themeIds: ["t-1"],
+      when: ["fora do ar"],
+      holdTransfers: true,
+    },
+  ],
+  allowedMessageModelIds: ["mm-1"],
+  productPolicy: { enabled: true, allowedProductIds: [] },
+  enabledTools: ["ask_with_options", "add_tag", "move_stage"],
+  actionOptions: { tags: ["VIP"], stageIds: [] },
+  rules: [
+    {
+      id: "rl-a",
+      name: "Fora do horário",
+      enabled: true,
+      order: 0,
+      conditions: [{ type: "out_of_hours", values: [] }],
+      actions: [{ type: "send_message", message: "Nosso horário é de segunda a sexta, das 8h às 18h." }],
+    },
+    {
+      id: "rl-b",
+      name: "Quem já é VIP",
+      enabled: false,
+      order: 1,
+      conditions: [{ type: "contact_tag", values: ["VIP"] }, { type: "keywords", values: ["atendente"] }],
+      actions: [{ type: "handoff", destination: { type: "department", id: "dep-1" } }, { type: "add_tag", tag: "Retorno" }],
+    },
+  ],
+  scope: { forbidden: [{ subject: "Negociação de dívida" }, { subject: "Assuntos jurídicos" }], message: "" },
   closure: {
     summary: { enabled: true },
     lossReasons: { enabled: true, reasonIds: [] },
@@ -154,12 +217,12 @@ const CATALOGS = {
   distributionRules: named(["dr-1", "Comercial"]),
   users: [{ id: "u-demo-agente-a", name: "Agente Demo A", type: "HUMAN" }],
   aiAgents: [],
-  messageTemplates: named(["mm-1", "Segunda via"]),
+  messageTemplates: named(["mm-1", "Segunda via"], ["mm-2", "Link de agendamento"], ["mm-3", "Dados para pagamento"]),
   messageFlows: named(["fl-1", "Qualificação"]),
   knowledgeDocs: named(["kb-1", "Perguntas frequentes"], ["kb-2", "Manual do usuário.pdf"]),
   channels: named(["ch-1", "WhatsApp oficial"]),
   pipelines: [{ id: "p-1", name: "Vendas", stages: [{ id: "st-1", name: "Novo" }, { id: "st-2", name: "Perdido", isLost: true }] }],
-  tags: named(["tg-1", "VIP"]),
+  tags: named(["tg-1", "VIP"], ["tg-2", "Retorno"], ["tg-3", "Suporte"]),
   tabulations: named(["tb-1", "Dúvida resolvida"]),
   contactCustomFields: named(["cf-1", "Plano"]),
   dealCustomFields: [],
@@ -173,7 +236,7 @@ const CATALOGS = {
   lossReasons: named(["lr-1", "Preço"], ["lr-2", "Comprou no concorrente"]),
 };
 
-const doc = (id: string, title: string) => ({
+const doc = (id: string, title: string, over: Record<string, unknown> = {}) => ({
   id,
   title,
   source: "upload",
@@ -181,7 +244,113 @@ const doc = (id: string, title: string) => ({
   status: "READY",
   chunkCount: 24,
   createdAt: "2026-05-10T10:00:00Z",
+  ...over,
 });
+
+/** Materiais em cada estado: prontos, um sem uso, um em leitura e um que falhou. */
+let docs = [
+  doc("kb-1", "Perguntas frequentes", { sizeBytes: 18_400, chunkCount: 38 }),
+  doc("kb-2", "Manual do usuário.pdf", { sizeBytes: 2_400_000, chunkCount: 112 }),
+  doc("kb-3", "Política de cancelamento.docx", { sizeBytes: 64_000, chunkCount: 9 }),
+  doc("kb-4", "Tabela de preços 2027.csv", { sizeBytes: 9_200, status: "INDEXING", chunkCount: 0 }),
+  doc("kb-5", "Contrato antigo escaneado.pdf", { sizeBytes: 5_100_000, status: "FAILED", chunkCount: 0, errorMessage: "PDF escaneado (foto): o texto não pôde ser lido." }),
+];
+const DOC_TEXT = "A segunda via sai pelo CPF do titular. O link vale por 3 dias e pode ser pedido quantas vezes for preciso.";
+const docPath = (tail = "") => new RegExp(`^/api/ai-agents/[^/]+/knowledge${tail}$`);
+const docIdOf = (u: URL) => u.pathname.split("/")[5] ?? "";
+
+/** "Aprender com conversas": uma busca terminada, com rascunho. */
+const learnRun = {
+  id: "lr-a",
+  status: "done",
+  params: { topic: "segunda via pelo app", days: 90, tabulationIds: [], who: "human", onlyResolved: true },
+  stats: { terms: 4, candidates: 31, analyzed: 14, onTopic: 11, success: 9 },
+  result: {
+    terms: ["segunda via", "boleto"],
+    conversations: [
+      { conversationId: "conv-demo-1", number: 1201, at: "2026-05-20T13:00:00Z", tabulationName: "Dúvida resolvida", onTopic: true, outcome: "resolved", success: true, ref: 1, confirmation: "Deu certo, obrigado", clientAsked: "Não acho o boleto no app" },
+      { conversationId: "conv-demo-2", number: 1202, at: "2026-05-21T13:00:00Z", tabulationName: "Dúvida resolvida", onTopic: true, outcome: "resolved", success: true, ref: 2, confirmation: null, clientAsked: "Preciso da segunda via" },
+      { conversationId: "conv-demo-3", number: 1203, at: "2026-05-22T13:00:00Z", tabulationName: null, onTopic: true, outcome: "unresolved", success: false, ref: null, confirmation: null, clientAsked: "O link não abre" },
+    ],
+    docs: [
+      { id: "ld-1", title: "Como emitir a segunda via pelo app", content: "1. Abra o app e toque em Financeiro.\n2. Escolha Boletos.\n3. Toque em Segunda via. (confirmar)", basedOn: [1, 2], addedDocId: null },
+    ],
+  },
+  total: 14,
+  done: 14,
+  costUsd: 0.31,
+  error: null,
+  createdAt: "2026-05-28T14:20:00Z",
+};
+
+/** "Escutar a equipe" ligada, com propostas de cada tipo. */
+const listenState = {
+  session: {
+    id: "ls-1",
+    status: "on",
+    people: [{ id: "u-demo-agente-a", name: "Agente Demo A" }],
+    origins: [{ id: "st-1", name: "Novo", pipelineName: "Vendas" }],
+    mode: "continuous",
+    endsAt: null,
+    maxUsdPerDay: 2,
+    lastSweepAt: "2026-05-28T17:48:00Z",
+    stats: { conversations: 230, samples: 214, skipped: 16 },
+    costUsd: 4.1,
+    costTodayUsd: 0.42,
+  },
+  runs: [],
+  proposals: [
+    {
+      id: "pp-1",
+      kind: "knowledge",
+      title: "Prazo do estorno no cartão",
+      summary: "O estorno aparece em até 2 faturas, conforme o banco.",
+      occurrences: 4,
+      sampleCount: 214,
+      evidence: [{ conversationNumber: 1201, quote: "Pode levar até duas faturas para aparecer" }],
+      payload: { title: "Prazo do estorno no cartão", content: "O estorno aparece em até 2 faturas, conforme o banco. [confirmar] se vale para débito.", confirm: true },
+      status: "open",
+      error: null,
+    },
+    {
+      id: "pp-2",
+      kind: "approach",
+      title: "Pedir o print antes do passo a passo",
+      summary: "Em erro de acesso, a equipe pede o print da tela primeiro e resolve em menos mensagens.",
+      occurrences: 6,
+      sampleCount: 214,
+      evidence: [],
+      payload: { alteracoes: [{ path: "globalRules", op: "add", value: "Em erro de acesso, peça o print da tela antes do passo a passo." }] },
+      status: "open",
+      error: null,
+    },
+    {
+      id: "pp-3",
+      kind: "tone",
+      title: "Chamar pelo primeiro nome",
+      summary: "A equipe usa o primeiro nome do cliente na primeira resposta.",
+      occurrences: 11,
+      sampleCount: 214,
+      evidence: [],
+      payload: { alteracoes: [{ path: "tone", op: "set", before: "Simpático e paciente.", value: "Simpático e paciente. Chama o cliente pelo primeiro nome." }] },
+      status: "applied",
+      error: null,
+    },
+  ],
+};
+
+/** Teste de reconhecimento: pelas palavras cadastradas no assunto. */
+function testTheme(_u: URL, init?: RequestInit) {
+  const body = bodyOf(init);
+  const text = String(body.message ?? "").toLowerCase();
+  const ranking = ((body.themes as Array<Record<string, unknown>>) ?? []).map((t, i) => {
+    const matched = ((t.when as string[]) ?? []).filter((w) => text.includes(w.toLowerCase()));
+    return { id: String(t.id), name: String(t.name ?? ""), matched, similarity: matched.length ? 0.86 : 0.34 - i * 0.05 };
+  });
+  ranking.sort((a, b) => b.similarity - a.similarity);
+  const hit = ranking.find((r) => r.matched.length > 0);
+  return { themeId: hit?.id ?? null, themeName: hit?.name ?? null, method: hit ? "trigger" : "none", similarity: hit?.similarity ?? null, ranking, minSimilarity: 0.55, semantic: true };
+}
 
 const event = (n: number, type: string, clientMessage: string, detailText: string) => ({
   id: `ev-${n}`,
@@ -335,9 +504,23 @@ export const AI_AGENT_ROUTES: MockRoute[] = [
   },
   { test: at("/models"), handler: () => ({ models: MODELS }) },
   { test: at("/catalogs"), handler: () => CATALOGS },
+  { test: (u, method) => method === "GET" && docPath().test(u.pathname), handler: () => ({ items: docs, total: docs.length }) },
   {
-    test: (u, method) => method === "GET" && /^\/api\/ai-agents\/[^/]+\/knowledge$/.test(u.pathname),
-    handler: () => ({ items: [doc("kb-1", "Perguntas frequentes"), doc("kb-2", "Manual do usuário.pdf")], total: 2 }),
+    test: (u, method) => method === "POST" && docPath().test(u.pathname),
+    handler: (_u, init) => {
+      const { title } = bodyOf(init);
+      const created = doc(`kb-${Date.now()}`, typeof title === "string" && title ? title : "Arquivo enviado.pdf", { chunkCount: 6, createdAt: minutesAgo(0) });
+      docs = [created, ...docs];
+      return created;
+    },
+  },
+  { test: (u, method) => method === "GET" && docPath("/[^/]+").test(u.pathname), handler: (u) => ({ ...docs.find((d) => d.id === docIdOf(u)), content: DOC_TEXT }) },
+  {
+    test: (u, method) => method === "DELETE" && docPath("/[^/]+").test(u.pathname),
+    handler: (u) => {
+      docs = docs.filter((d) => d.id !== docIdOf(u));
+      return { ok: true };
+    },
   },
   {
     test: onAgent("/versions", "GET"),
@@ -357,7 +540,41 @@ export const AI_AGENT_ROUTES: MockRoute[] = [
   },
   { test: onAgent("/replay", "GET"), handler: replayRuns },
   { test: onAgent("/feedback", "GET"), handler: () => ({ reports: [] }) },
-  { test: onAgent("/listen", "GET"), handler: () => ({ session: null, runs: [], proposals: [] }) },
+  { test: onAgent("/listen", "GET"), handler: (u) => (idOf(u) === "ag-1" ? listenState : { session: null, runs: [], proposals: [] }) },
+  { test: onAgent("/listen/estimate", "POST"), handler: () => ({ conversationsPerDay: 18, usdPerDay: 0.4 }) },
+  { test: onAgent("/learn", "GET"), handler: (u) => ({ runs: idOf(u) === "ag-1" ? [learnRun] : [], tabulations: [{ id: "tb-1", name: "Dúvida resolvida", parentName: null }] }) },
+  { test: onAgent("/learn/[^/]+", "GET"), handler: () => ({ run: learnRun }) },
+  { test: onAgent("/test-theme", "POST"), handler: testTheme },
+  {
+    test: onAgent("/calendar/import", "POST"),
+    handler: () => ({
+      events: [
+        { id: "im-1", start: "2027-03-02", end: "2027-03-05", title: "Semana de inscrições" },
+        { id: "im-2", start: "2027-03-19", title: "Divulgação dos resultados" },
+      ],
+      unparsed: ["Datas sujeitas a mudança"],
+      method: "lines",
+    }),
+  },
+  {
+    test: onAgent("/test-search", "POST"),
+    handler: (_u, init) => ({
+      query: String(bodyOf(init).query ?? ""),
+      chunks: [
+        { docId: "kb-1", docTitle: "Perguntas frequentes", content: DOC_TEXT, distance: 0.18 },
+        { docId: "kb-3", docTitle: "Política de cancelamento.docx", content: "O pedido de cancelamento é respondido em até 2 dias úteis.", distance: 0.41 },
+      ],
+    }),
+  },
+  {
+    test: onAgent("/materials/[^/]+/attachments", "GET"),
+    handler: () => ({
+      attachments: [
+        { id: "at-1", docId: "kb-1", url: "/logo.png", mimeType: "image/png", name: "Tela do boleto", description: "quando o cliente não achar o botão", autoSend: false, resendWindow: "7d", kind: "image" },
+      ],
+      limits: { perMaterial: 5 },
+    }),
+  },
   { test: onAgent("/review", "GET"), handler: () => ({ runs: [], currentConfigHash: null }) },
   { test: onAgent("/test", "POST"), handler: testReply },
   { test: onAgent("/validate", "GET", "POST"), handler: () => ({ findings: [], blocking: 0, warnings: 0 }) },

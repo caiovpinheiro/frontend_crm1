@@ -11,15 +11,26 @@ import {
   IconAdjustmentsHorizontal,
   IconArrowForwardUp,
   IconArrowsShuffle,
+  IconArrowsSplit,
   IconBan,
+  IconBell,
+  IconBolt,
   IconBrandWhatsapp,
   IconBuilding,
+  IconBulb,
+  IconCalendarEvent,
+  IconCalendarPlus,
   IconCheck,
   IconChecks,
   IconClock,
+  IconFileInvoice,
+  IconFileText,
+  IconFolders,
   IconForms,
   IconGitBranch,
+  IconHeadset,
   IconHelpCircle,
+  IconHierarchy2,
   IconHourglass,
   IconId,
   IconListDetails,
@@ -31,12 +42,17 @@ import {
   IconMoodSad,
   IconMoodSmile,
   IconNotes,
+  IconPackage,
   IconPaperclip,
   IconPlus,
   IconRepeat,
+  IconSchool,
   IconSend,
   IconTag,
+  IconTarget,
+  IconTemplate,
   IconTrendingDown,
+  IconUser,
   IconUserHeart,
   IconUserPlus,
   IconUserQuestion,
@@ -62,13 +78,13 @@ import { AgentFormContext, FieldContext, useAgentFormD4, useFieldInfo, type Fiel
 
 /* ── Área da aba ─────────────────────────────────────────────────────────── */
 
-/** Conteúdo de uma aba na D4: cartões em até duas colunas. */
-export function AgentFormD4({ children }: { children: React.ReactNode }) {
+/** Conteúdo de uma aba na D4: cartões em até duas colunas, ou numa só (`single`). */
+export function AgentFormD4({ single, children }: { single?: boolean; children: React.ReactNode }) {
   const ref = React.useRef<HTMLDivElement>(null);
   useCardColumns(ref);
   return (
     <AgentFormContext.Provider value>
-      <div ref={ref} className="d4-ag-flow">
+      <div ref={ref} className="d4-ag-flow" data-cols={single ? "1" : undefined}>
         {children}
       </div>
     </AgentFormContext.Provider>
@@ -113,6 +129,31 @@ const CARD_ICONS: Record<string, Icon> = {
   "Onde ele atende": IconBrandWhatsapp,
   "Como ele responde": IconMessageChatbot,
   "Horário de atendimento": IconClock,
+  Materiais: IconFolders,
+  "O que ele acharia": IconBulb,
+  "Trechos que ele lê": IconFileText,
+  "Datas cadastradas": IconCalendarEvent,
+  "Importar calendário": IconCalendarPlus,
+  "Avisos temporários": IconBell,
+  "Dados do cliente": IconUser,
+  "Informações montadas": IconTemplate,
+  "Informações da empresa": IconBuilding,
+  "Mensagens prontas que ele pode enviar": IconMessage2,
+  "Flows que ele pode enviar": IconHierarchy2,
+  Catálogo: IconPackage,
+  "Aprender com conversas": IconSchool,
+  "Rascunho do material": IconFileText,
+  "Conversas lidas": IconMessages,
+  "Escutar a equipe": IconHeadset,
+  Propostas: IconFileInvoice,
+  Decididas: IconChecks,
+  Assuntos: IconListDetails,
+  "Testar reconhecimento": IconTarget,
+  "Reconhecimento de assunto": IconAdjustmentsHorizontal,
+  "Sempre pode": IconChecks,
+  "Ações que você libera": IconBolt,
+  "Atalhos automáticos": IconArrowsSplit,
+  "Assuntos que ele não trata": IconBan,
 };
 
 /** Cartão da D4 com ícone e título. `wide` ocupa as duas colunas. */
@@ -120,11 +161,14 @@ export function CardD4({
   title,
   description,
   wide,
+  action,
   children,
 }: {
   title: string;
   description?: React.ReactNode;
   wide?: boolean;
+  /** Botões à direita do título. */
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const id = React.useId();
@@ -138,6 +182,7 @@ export function CardD4({
         <h3 id={id} className="d4-scard-title">
           {title}
         </h3>
+        {action ? <div className="d4-ag-acts">{action}</div> : null}
       </div>
       {description ? <p className="d4-ag-desc">{description}</p> : null}
       {children}

@@ -19,11 +19,11 @@ import {
   IconVideo,
 } from "@tabler/icons-react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectItem, SelectValue } from "@/components/ui/select";
 import { apiFetch, apiUrl, parseApiResponse } from "@/lib/api";
+
+import { Button, Input, Label, SelectContent, SelectTrigger } from "./form";
+import { useAgentFormD4 } from "./form-context";
 
 type Kind = "image" | "video" | "audio" | "document";
 
@@ -142,15 +142,17 @@ export function MaterialAttachments({ agentId, docId }: { agentId: string; docId
 
   const items = list.data?.attachments ?? [];
   const max = list.data?.limits.perMaterial ?? 5;
+  const d4 = useAgentFormD4();
 
   return (
-    <div className="grid gap-2 rounded-xl border border-border/70 p-3">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className={d4 ? "d4-ag-blk" : "grid gap-2 rounded-xl border border-border/70 p-3"}>
+      <div className={d4 ? "d4-ag-row d4-ag-split" : "flex flex-wrap items-center gap-2"}>
         <Label className="flex-1">Anexos para enviar ao cliente</Label>
         <input
           ref={inputRef}
           type="file"
           className="hidden"
+          aria-label={d4 ? "Arquivo para anexar" : undefined}
           accept="image/*,video/*,audio/*,application/pdf"
           onChange={(e) => {
             const file = e.target.files?.[0];
@@ -170,23 +172,23 @@ export function MaterialAttachments({ agentId, docId }: { agentId: string; docId
           Anexar arquivo
         </Button>
       </div>
-      <p className="text-xs text-muted-foreground">
+      <p className={d4 ? "d4-ag-hint" : "text-xs text-muted-foreground"}>
         Vídeo, imagem, áudio ou PDF (até 16 MB, {max} por material). Quando o agente usar este material, ele pode enviar o anexo depois da
         resposta — escreva quando enviar, ou marque para enviar sempre. Salvos na hora.
       </p>
-      {list.isLoading && <p className="text-xs text-muted-foreground">Carregando…</p>}
+      {list.isLoading && <p className={d4 ? "d4-ag-hint" : "text-xs text-muted-foreground"}>Carregando…</p>}
       {items.map((a) => {
         const Icon = KIND_ICON[a.kind];
         return (
-          <div key={a.id} className="grid gap-2 rounded-lg border border-border/60 p-2">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="flex min-w-0 items-center gap-2 sm:w-56 sm:shrink-0">
+          <div key={a.id} className={d4 ? "d4-ag-sub" : "grid gap-2 rounded-lg border border-border/60 p-2"}>
+          <div className={d4 ? "d4-ag-list" : "flex flex-col gap-2 sm:flex-row sm:items-center"}>
+            <div className={d4 ? "d4-ag-strong d4-ag-att" : "flex min-w-0 items-center gap-2 sm:w-56 sm:shrink-0"}>
               <Icon className="size-4 shrink-0 text-muted-foreground" aria-label={KIND_LABEL[a.kind]} />
               <a href={a.url} target="_blank" rel="noreferrer" className="truncate text-sm font-medium hover:underline" title={a.name}>
                 {a.name}
               </a>
             </div>
-            <div className="flex flex-1 items-center gap-2">
+            <div className={d4 ? "d4-ag-withx" : "flex flex-1 items-center gap-2"}>
               <DescriptionField key={`${a.id}:${a.description}`} agentId={agentId} docId={docId} item={a} />
               <Button
                 type="button"
@@ -201,11 +203,11 @@ export function MaterialAttachments({ agentId, docId }: { agentId: string; docId
               </Button>
             </div>
           </div>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <label className="flex items-start gap-2 text-xs text-muted-foreground">
+          <div className={d4 ? "d4-ag-list" : "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"}>
+            <label className={d4 ? "d4-ag-checkline" : "flex items-start gap-2 text-xs text-muted-foreground"}>
               <input
                 type="checkbox"
-                className="mt-0.5 size-4 shrink-0 accent-primary"
+                className={d4 ? "d4-check" : "mt-0.5 size-4 shrink-0 accent-primary"}
                 checked={a.autoSend}
                 disabled={update.isPending}
                 onChange={(e) => update.mutate({ id: a.id, body: { autoSend: e.target.checked } })}
@@ -229,8 +231,8 @@ export function MaterialAttachments({ agentId, docId }: { agentId: string; docId
         );
       })}
       {error && (
-        <p className="flex items-start gap-1.5 text-xs text-destructive">
-          <IconAlertCircle className="mt-0.5 size-3.5 shrink-0" />
+        <p className={d4 ? "d4-ag-err" : "flex items-start gap-1.5 text-xs text-destructive"} role={d4 ? "alert" : undefined}>
+          {!d4 && <IconAlertCircle className="mt-0.5 size-3.5 shrink-0" />}
           {error}
         </p>
       )}
