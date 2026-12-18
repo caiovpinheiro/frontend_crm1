@@ -14,7 +14,7 @@ import { D4Badge, D4Kpi } from "@/components/crm/d4";
 
 import { fetchAgents } from "../agents-api";
 import { handoffShare } from "../agents-list-meta";
-import { lastComparison, replayRunsQuery } from "./compare-human";
+import { lastComparison, replayRunsQuery } from "./compare-model";
 import type { SectionId } from "./editor-tabs";
 import { engineAuditTodayQuery } from "./engine-audit";
 

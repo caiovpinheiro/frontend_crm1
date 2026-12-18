@@ -9,15 +9,12 @@
 import * as React from "react";
 import { IconKey, IconLoader2, IconPlayerPlay, IconRefresh } from "@tabler/icons-react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectItem, SelectValue } from "@/components/ui/select";
 import { apiFetch, parseApiResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
+import { Button, CardD4, FieldD4, Input, Label, RadioCardsD4, SelectContent, SelectTrigger, Switch, Textarea } from "./form";
+import { useAgentFormD4 } from "./form-context";
 import { SURFACE } from "./ui";
 
 type VoiceOption = { id: string; name: string; language: string | null };
@@ -61,7 +58,15 @@ export function looksLikeVoiceKey(raw: string): boolean {
   return raw.trim().length >= 16 && !/\s/.test(raw.trim());
 }
 
+const MODES = [
+  { value: "mirror", title: "Só para quem mandou áudio", text: "Responde no mesmo formato do cliente. Não precisa pedir permissão." },
+  { value: "agent", title: "O agente decide", text: "Além disso, usa áudio quando as orientações abaixo indicarem. Pede permissão antes do primeiro." },
+];
+const INTRO =
+  "Ele manda a resposta como mensagem de voz, falada de um jeito mais coloquial, com uma linha escrita junto. Valor, data e link vão sempre também por escrito. Se o áudio não puder sair, a resposta vai em texto.";
+
 function Row({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  if (useAgentFormD4()) return <FieldD4 label={label} hint={hint}>{children}</FieldD4>;
   return (
     <div className="space-y-1.5">
       <Label>{label}</Label>
@@ -151,25 +156,15 @@ export function VoiceStep({
   const showKeyInput = editingKey || !hasSavedKey;
   const options = voices ?? [];
   const knownVoice = options.some((o) => o.id === voiceId);
+  const d4 = useAgentFormD4();
+  const power = <Switch checked={enabled} onCheckedChange={(v) => set({ enabled: v })} aria-label="Ligar resposta por áudio" />;
+  const hintClass = d4 ? "d4-ag-hint" : "text-xs text-muted-foreground";
 
-  return (
-    <section className={cn(SURFACE, "space-y-5 p-5 sm:p-6")}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h3 className="text-[15px] font-semibold leading-tight tracking-tight">Resposta por áudio</h3>
-          <p className="text-[13px] leading-relaxed text-muted-foreground">
-            Ele manda a resposta como mensagem de voz, falada de um jeito mais coloquial, com uma linha escrita junto. Valor, data e link vão
-            sempre também por escrito. Se o áudio não puder sair, a resposta vai em texto.
-          </p>
-        </div>
-        <Switch checked={enabled} onCheckedChange={(v) => set({ enabled: v })} aria-label="Ligar resposta por áudio" />
-      </div>
-
-      {enabled && (
-        <div className="space-y-5">
-          <div className="space-y-1.5">
+  const settings = enabled && (
+        <div className={d4 ? "d4-ag-stack" : "space-y-5"}>
+          <div className={d4 ? "d4-ag-field" : "space-y-1.5"}>
             <Label htmlFor="ag-voice-key" className="flex items-center gap-1.5">
-              <IconKey className="size-3.5" /> Chave do provedor de voz (ElevenLabs)
+              {!d4 && <IconKey className="size-3.5" />} Chave do provedor de voz (ElevenLabs)
             </Label>
             {showKeyInput ? (
               <Input
@@ -181,18 +176,18 @@ export function VoiceStep({
                 placeholder="Cole a chave da conta"
               />
             ) : (
-              <div className="flex h-10 items-center justify-between rounded-lg border border-border bg-white px-3 text-sm v2-dark:bg-card">
+              <div className={d4 ? "d4-ag-line" : "flex h-10 items-center justify-between rounded-lg border border-border bg-white px-3 text-sm v2-dark:bg-card"}>
                 <span className="tabular-nums">•••• {savedHint}</span>
-                <Button type="button" variant="ghost" size="sm" className="h-7" onClick={() => setEditingKey(true)}>
+                <Button type="button" variant="ghost" size="sm" className="h-7" onClick={() => setEditingKey(true)} aria-label={d4 ? "Trocar a chave do provedor de voz" : undefined}>
                   Trocar
                 </Button>
               </div>
             )}
-            <p className="text-xs text-muted-foreground">Fica guardada cifrada e não aparece de novo. Sem ela não há áudio.</p>
+            <p className={hintClass}>Fica guardada cifrada e não aparece de novo. Sem ela não há áudio.</p>
           </div>
 
           <Row label="Voz" hint="Carregue as vozes da conta para escolher, ou cole o identificador da voz.">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className={d4 ? "d4-ag-li-add" : "flex flex-wrap items-center gap-2"}>
               {options.length > 0 ? (
                 <Select value={knownVoice ? voiceId : ""} onValueChange={(v) => set({ voiceId: v })}>
                   <SelectTrigger className="min-w-[220px] flex-1">
@@ -219,8 +214,8 @@ export function VoiceStep({
                 Ouvir
               </Button>
             </div>
-            {!hasSavedKey && <p className="text-xs text-muted-foreground">Salve a chave para carregar as vozes e ouvir a prévia.</p>}
-            {message && <p className="text-xs text-amber-600">{message}</p>}
+            {!hasSavedKey && <p className={hintClass}>Salve a chave para carregar as vozes e ouvir a prévia.</p>}
+            {message && <p className={d4 ? "d4-ag-warn" : "text-xs text-amber-600"} role={d4 ? "status" : undefined}>{message}</p>}
           </Row>
 
           <Row label="Modelo de voz" hint={model.hint}>
@@ -238,13 +233,13 @@ export function VoiceStep({
             </Select>
           </Row>
 
-          <details className="rounded-xl border border-border/70 p-4">
-            <summary className="cursor-pointer text-sm font-semibold">Opções avançadas da voz</summary>
-            <div className="mt-4 space-y-4">
-              <p className="text-xs text-muted-foreground">
+          <details className={d4 ? "d4-ag-sub d4-ag-det" : "rounded-xl border border-border/70 p-4"}>
+            <summary className={d4 ? undefined : "cursor-pointer text-sm font-semibold"}>Opções avançadas da voz</summary>
+            <div className={d4 ? "d4-ag-stack" : "mt-4 space-y-4"}>
+              <p className={hintClass}>
                 Sem mexer, vale o padrão do modelo escolhido. Use “Ouvir” para comparar antes de salvar.
               </p>
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className={d4 ? "d4-ag-pair" : "grid gap-4 sm:grid-cols-2"}>
                 <Row label="Estabilidade" hint="Menor: mais variação e emoção. Maior: mais uniforme e monótona.">
                   <Input
                     type="number"
@@ -286,10 +281,10 @@ export function VoiceStep({
                   />
                 </Row>
               </div>
-              <label className="flex cursor-pointer items-center justify-between gap-3">
+              <label className={d4 ? "d4-ag-swrow" : "flex cursor-pointer items-center justify-between gap-3"}>
                 <span className="min-w-0">
-                  <span className="block text-sm font-medium">Reforço do locutor</span>
-                  <span className="block text-xs text-muted-foreground">Deixa a fala mais parecida com a voz original; a geração demora um pouco mais.</span>
+                  <span className={d4 ? "d4-ag-label" : "block text-sm font-medium"}>Reforço do locutor</span>
+                  <span className={d4 ? "d4-ag-hint" : "block text-xs text-muted-foreground"}>Deixa a fala mais parecida com a voz original; a geração demora um pouco mais.</span>
                 </span>
                 <Switch checked={setting("speakerBoost")} onCheckedChange={(v) => setSetting({ speakerBoost: v })} aria-label="Reforço do locutor" />
               </label>
@@ -301,13 +296,20 @@ export function VoiceStep({
             </div>
           </details>
 
+          {d4 ? (
+            <FieldD4 label="Quando ele responde por áudio">
+              <RadioCardsD4
+                label="Quando ele responde por áudio"
+                value={mode}
+                options={MODES.map((o) => ({ value: o.value, label: o.title, hint: o.text }))}
+                onChange={(v) => set({ mode: v })}
+              />
+            </FieldD4>
+          ) : (
           <div className="space-y-2">
             <Label>Quando ele responde por áudio</Label>
             <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Quando ele responde por áudio">
-              {[
-                { value: "mirror", title: "Só para quem mandou áudio", text: "Responde no mesmo formato do cliente. Não precisa pedir permissão." },
-                { value: "agent", title: "O agente decide", text: "Além disso, usa áudio quando as orientações abaixo indicarem. Pede permissão antes do primeiro." },
-              ].map((o) => (
+              {MODES.map((o) => (
                 <button
                   key={o.value}
                   type="button"
@@ -325,6 +327,7 @@ export function VoiceStep({
               ))}
             </div>
           </div>
+          )}
 
           {mode === "agent" && (
             <>
@@ -354,7 +357,7 @@ export function VoiceStep({
             />
           </Row>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className={d4 ? "d4-ag-pair" : "grid gap-4 sm:grid-cols-3"}>
             <Row label="Tamanho máximo do áudio" hint="Em caracteres falados (cerca de 15 por segundo). Acima disso, vai em texto.">
               <Input
                 type="number"
@@ -382,11 +385,30 @@ export function VoiceStep({
               />
             </Row>
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className={hintClass}>
             Só há áudio com o agente em “Responder sozinho”. No modo “Sugerir para a equipe” a resposta fica em texto.
           </p>
         </div>
-      )}
+  );
+
+  if (d4) {
+    return (
+      <CardD4 wide title="Resposta por áudio" description={INTRO} action={power}>
+        {settings || null}
+      </CardD4>
+    );
+  }
+  return (
+    <section className={cn(SURFACE, "space-y-5 p-5 sm:p-6")}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h3 className="text-[15px] font-semibold leading-tight tracking-tight">Resposta por áudio</h3>
+          <p className="text-[13px] leading-relaxed text-muted-foreground">{INTRO}</p>
+        </div>
+        {power}
+      </div>
+
+      {settings}
     </section>
   );
 }

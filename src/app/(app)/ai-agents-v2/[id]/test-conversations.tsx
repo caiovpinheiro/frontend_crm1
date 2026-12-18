@@ -28,139 +28,27 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
-import { apiFetch, parseApiResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
+import { useAgentFormD4 } from "./form-context";
+import {
+  CATEGORY_LABEL,
+  CONFIDENCE_LABEL,
+  DELIVERY_TYPE,
+  deliveryState,
+  fetchTestLogs,
+  isProblem,
+  lastActivity,
+  sendFeedback,
+  sessionLabel,
+  time,
+  type Feedback,
+  type TestTurn,
+} from "./test-logs-model";
+import { TestConversationsD4, TurnD4 } from "./tests-d4";
 import { BlockHeader, IconChip, Pill, SURFACE, Segmented } from "./ui";
 
-type TraceStep = { step: string; detail: string; at: number; data?: Record<string, unknown> };
-
-type Diagnosis = {
-  resumo: string;
-  causa: string;
-  categoria: "configuracao" | "material" | "modelo" | "motor";
-  correcoes: Array<{ onde: string; oque: string }>;
-  pedidoParaDev: string | null;
-  confianca: "alta" | "media" | "baixa";
-};
-
-type Feedback = {
-  comment: string;
-  createdAt: string;
-  diagnosis: Diagnosis | null;
-  diagnosisError?: string;
-};
-
-type TestTurn = {
-  id: string;
-  createdAt: string;
-  isReset: boolean;
-  inbound: string;
-  reply: string | null;
-  handoff: boolean;
-  closed: boolean;
-  error: string | null;
-  stage: string | null;
-  theme: string | null;
-  rule: string | null;
-  llmReason: string | null;
-  trace: TraceStep[];
-  /** Texto dos trechos da base que o modelo leu no turno. */
-  sources?: Array<{ title: string; content: string; similarity: number | null }>;
-  discardedActions: string[];
-  latencyMs: number | null;
-  tokens: number;
-  feedback: Feedback | null;
-  /** O que saiu de fato para o WhatsApp neste turno (texto e anexos). */
-  deliveries?: Delivery[];
-};
-
-type Delivery = { at: string; type: string; preview: string; status: string | null; error: string | null };
-
-const DELIVERY_TYPE: Record<string, string> = { text: "Texto", image: "Imagem", video: "Vídeo", audio: "Áudio", ptt: "Áudio", document: "Documento", interactive: "Botões" };
-
-function deliveryState(d: Delivery): { label: string; tone: "ok" | "fail" | "wait" } {
-  const s = (d.status ?? "").toLowerCase();
-  if (s === "failed" || s === "error") return { label: "falhou", tone: "fail" };
-  if (s === "read") return { label: "lida", tone: "ok" };
-  if (s === "delivered") return { label: "entregue", tone: "ok" };
-  if (s === "sent") return { label: "enviada", tone: "ok" };
-  if (s === "pending" || s === "queued") return { label: "na fila de envio", tone: "wait" };
-  return { label: s || "sem situação", tone: "wait" };
-}
-
-type TestContact = {
-  contactId: string;
-  name: string | null;
-  phone: string | null;
-  sessions: Array<{ startedAt: string; turns: TestTurn[] }>;
-};
-
-type TestLogsResponse = { testNumbers: string[]; scope?: "test" | "all"; contacts: TestContact[] };
-
-const CATEGORY_LABEL: Record<Diagnosis["categoria"], string> = {
-  configuracao: "Ajuste na configuração",
-  material: "Ajuste no material de consulta",
-  modelo: "Instrução mais clara para o modelo",
-  motor: "Correção no motor (pedir ao dev)",
-};
-
-const CONFIDENCE_LABEL: Record<Diagnosis["confianca"], string> = {
-  alta: "confiança alta",
-  media: "confiança média",
-  baixa: "confiança baixa",
-};
-
-function time(iso: string): string {
-  return new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-}
-
-function dateTime(iso: string): string {
-  return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-}
-
-function hourMinute(iso: string): string {
-  return new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-}
-
-/** Última mensagem da sessão (o #reset abre a sessão, mas a conversa pode ser bem depois). */
-function lastActivity(session: { startedAt: string; turns: TestTurn[] }): string {
-  return session.turns[session.turns.length - 1]?.createdAt ?? session.startedAt;
-}
-
-/** "27/09, 12:03 → 12:37": início (o #reset) e a última mensagem, quando não é o mesmo minuto. */
-function sessionLabel(session: { startedAt: string; turns: TestTurn[] }): string {
-  const start = dateTime(session.startedAt);
-  const end = lastActivity(session);
-  const endLabel = new Date(end).toDateString() === new Date(session.startedAt).toDateString() ? hourMinute(end) : dateTime(end);
-  return dateTime(end) === start ? start : `${start} → ${endLabel}`;
-}
-
-/** Passos que indicam problema — aparecem mesmo com o rastro recolhido. */
-function isProblem(step: TraceStep): boolean {
-  if (step.step === "parada" || step.step === "limites") return true;
-  if (step.step === "resposta" && step.detail.startsWith("NÃO enviada")) return true;
-  if (step.step === "llm" && step.detail.startsWith("O modelo não respondeu")) return true;
-  if (step.step === "base" && step.detail.startsWith("Falha")) return true;
-  return false;
-}
-
-async function fetchTestLogs(agentId: string): Promise<TestLogsResponse> {
-  const res = await apiFetch(`/api/ai-agents-v2/${agentId}/test-logs?days=7`);
-  return parseApiResponse<TestLogsResponse>(res, "Erro ao carregar conversas de teste.");
-}
-
-async function sendFeedback(agentId: string, logId: string, comment: string): Promise<Feedback> {
-  const res = await apiFetch(`/api/ai-agents-v2/${agentId}/test-logs/${logId}/feedback`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ comment }),
-  });
-  const data = await parseApiResponse<{ feedback: Feedback }>(res, "Erro ao diagnosticar.");
-  return data.feedback;
-}
-
-export function TestConversations({ agentId }: { agentId: string }) {
+export function TestConversations({ agentId, onOpenChannels }: { agentId: string; onOpenChannels?: () => void }) {
   const query = useQuery({
     queryKey: ["ai-agents-v2-test-logs", agentId],
     queryFn: () => fetchTestLogs(agentId),
@@ -173,6 +61,27 @@ export function TestConversations({ agentId }: { agentId: string }) {
   const current = contacts.find((c) => c.contactId === selected) ?? contacts[0] ?? null;
   const testNumbers = query.data?.testNumbers ?? [];
   const allConversations = query.data?.scope === "all";
+
+  if (useAgentFormD4()) {
+    return (
+      <TestConversationsD4
+        contacts={contacts}
+        current={current}
+        onContact={setSelected}
+        testNumbers={testNumbers}
+        all={allConversations}
+        loading={query.isLoading}
+        error={query.isError ? ((query.error as Error)?.message ?? "Erro ao carregar.") : null}
+        reload={{
+          busy: query.isFetching,
+          at: query.dataUpdatedAt ? time(new Date(query.dataUpdatedAt).toISOString()) : null,
+          run: () => void query.refetch(),
+        }}
+        onOpenChannels={onOpenChannels}
+        renderTurn={(turn) => <TurnCard agentId={agentId} turn={turn} />}
+      />
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -288,6 +197,8 @@ function ChatAction({ onClick, children }: { onClick: () => void; children: Reac
   );
 }
 
+const MASK = /\[senha removida\]|\*{3}@/;
+
 function TurnCard({ agentId, turn }: { agentId: string; turn: TestTurn }) {
   const [open, setOpen] = React.useState(false);
   const [sourcesOpen, setSourcesOpen] = React.useState(false);
@@ -306,6 +217,25 @@ function TurnCard({ agentId, turn }: { agentId: string; turn: TestTurn }) {
 
   const problems = turn.trace.filter(isProblem);
   const noReply = !turn.reply && !turn.handoff && !turn.closed;
+  // A conversa gravada oculta senha e e-mail; a entrega mostra o que saiu.
+  const masked =
+    !!turn.reply && MASK.test(turn.reply) && (turn.deliveries?.some((d) => d.preview && !MASK.test(d.preview)) ?? false);
+
+  if (useAgentFormD4()) {
+    return (
+      <TurnD4
+        turn={turn}
+        masked={masked}
+        comment={comment}
+        onComment={setComment}
+        marking={reporting}
+        onMarking={setReporting}
+        busy={mutation.isPending}
+        error={mutation.isError ? ((mutation.error as Error)?.message ?? "Erro ao diagnosticar.") : null}
+        onSend={() => mutation.mutate()}
+      />
+    );
+  }
 
   return (
     <div className="space-y-1.5">
@@ -330,8 +260,7 @@ function TurnCard({ agentId, turn }: { agentId: string; turn: TestTurn }) {
               <span className="italic">{turn.error ? `Sem resposta — ${turn.error}` : noReply ? "Sem resposta" : "—"}</span>
             )}
           </span>
-          {/* A conversa gravada oculta senha e e-mail; a entrega mostra o que saiu. */}
-          {turn.reply && /\[senha removida\]|\*{3}@/.test(turn.reply) && (turn.deliveries?.some((d) => d.preview && !/\[senha removida\]|\*{3}@/.test(d.preview)) ?? false) && (
+          {masked && (
             <p className="mt-1 text-[10.5px] italic text-[#667781] v2-dark:text-muted-foreground">
               Senha e e-mail aparecem ocultos só nesta tela. O cliente recebeu o texto completo (veja em Entrega).
             </p>

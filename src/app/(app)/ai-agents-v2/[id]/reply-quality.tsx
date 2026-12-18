@@ -18,6 +18,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch, parseApiResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
+import { useAgentFormD4 } from "./form-context";
+import { ReplyQualityD4 } from "./report-d4";
 import { BlockHeader, Pill, SURFACE, Segmented, type Tone } from "./ui";
 
 type ClaimKind = "contato" | "valor" | "prazo" | "procedimento" | "outro";
@@ -85,6 +87,9 @@ const SIZES = {
 } as const;
 type Size = keyof typeof SIZES;
 type Period = "7" | "15" | "30";
+
+const PERIODS: Array<{ value: Period; label: string }> = [{ value: "7", label: "7 dias" }, { value: "15", label: "15 dias" }, { value: "30", label: "30 dias" }];
+const SIZE_OPTIONS = (Object.keys(SIZES) as Size[]).map((k) => ({ value: k, label: SIZES[k].label }));
 
 function isoDay(d: Date): string {
   const p = (n: number) => String(n).padStart(2, "0");
@@ -160,6 +165,69 @@ export function ReplyQuality({ agentId }: { agentId: string }) {
   const handlingExamples = (res?.handling.examples ?? []).filter((e) => catFilter === "all" || e.category === catFilter);
   const live = res?.claims.byLiveCheck;
 
+  const estimateText = est
+    ? `${br(r.from)} a ${br(r.to)}: ${est.turns} resposta${est.turns === 1 ? "" : "s"} do modelo em ${est.conversations} conversa${est.conversations === 1 ? "" : "s"}. Confere ${est.claimItems} respostas e ${est.handlingItems} conversas${est.cached > 0 ? ` (${est.cached} já conferidas antes, sem custo)` : ""} · ${usd(est.costUsd)}`
+    : "Calculando o tamanho do período…";
+  const stageText = running?.progress.stage === "handling" ? "Avaliando como o agente conduziu as conversas…" : "Conferindo as respostas com os materiais…";
+  const liveText =
+    live && (live.rules.checked > 0 || live.model.checked > 0)
+      ? `Com a checagem por modelo ligada no atendimento: ${pct(live.model.flagged, live.model.checked)} das respostas ainda tinham afirmação sem fonte (${live.model.checked} conferidas). Só com as regras fixas: ${pct(live.rules.flagged, live.rules.checked)} (${live.rules.checked} conferidas).`
+      : null;
+
+  if (useAgentFormD4()) {
+    return (
+      <ReplyQualityD4<Period, Size, ClaimKind, HandlingCategory>
+        period={period}
+        periods={PERIODS}
+        onPeriod={setPeriod}
+        size={size}
+        sizes={SIZE_OPTIONS}
+        onSize={setSize}
+        estimate={!est && estimate.isError ? (estimate.error as Error).message : estimateText}
+        estimateError={!est && estimate.isError}
+        canStart={!running && !start.isPending && !!est && est.turns > 0}
+        starting={!!running || start.isPending}
+        onStart={() => start.mutate()}
+        progress={running ? { text: stageText, done: running.progress.done, total: running.progress.total } : null}
+        error={runs.isError ? (runs.error as Error).message : lastError && !running ? (lastError.error ?? "A análise falhou.") : null}
+        loading={runs.isLoading}
+        view={
+          shown && res
+            ? {
+                caption: `Análise de ${br(shown.params.from)} a ${br(shown.params.to)}, feita em ${dateTime(shown.createdAt)} · custo ${usd(shown.costUsd)}`,
+                tiles: [
+                  {
+                    label: "Respostas com afirmação sem fonte",
+                    value: `${res.claims.withUnsupported} de ${res.claims.checked}`,
+                    detail: `${pct(res.claims.withUnsupported, res.claims.checked)} das conferidas (${res.claims.eligible} no período)${res.claims.notChecked > 0 ? ` · ${res.claims.notChecked} sem conferência (falha do modelo)` : ""}`,
+                  },
+                  {
+                    label: "Conversas com problema na condução",
+                    value: `${res.handling.withIssue} de ${res.handling.reviewed}`,
+                    detail: `${pct(res.handling.withIssue, res.handling.reviewed)} das avaliadas (${res.handling.eligible} no período)`,
+                  },
+                ],
+                live: liveText,
+                themes: res.claims.byTheme.slice(0, 20).map((t) => ({ ...t, share: pct(t.flagged, t.checked) })),
+                kinds: (Object.keys(KIND) as ClaimKind[]).map((k) => ({ id: k, label: KIND[k].label, count: res.claims.byKind[k] ?? 0 })),
+                kind: kindFilter,
+                onKind: setKindFilter,
+                claims: claimExamples.map((e, i) => ({ id: `${e.conversationId}-${i}`, number: e.number, at: dateTime(e.at), theme: e.theme, kind: KIND[e.kind].label, claim: e.claim, rulesOnly: e.liveCheck === "rules" })),
+                claimsTotal: res.claims.examples.length,
+                categories: (Object.keys(CATEGORY) as HandlingCategory[]).map((c) => ({ id: c, label: CATEGORY[c].label, count: res.handling.byCategory[c] ?? 0 })),
+                category: catFilter,
+                onCategory: setCatFilter,
+                handling: handlingExamples.map((e, i) => ({ id: `${e.conversationId}-${i}`, number: e.number, category: CATEGORY[e.category].label, excerpt: e.excerpt, why: e.why })),
+                handlingTotal: res.handling.examples.length,
+                showClaims: res.claims.checked > 0,
+                showHandling: res.handling.reviewed > 0,
+              }
+            : null
+        }
+      />
+    );
+  }
+
   return (
     <section className={cn(SURFACE, "space-y-4 p-5 sm:p-6")}>
       <BlockHeader
@@ -170,18 +238,15 @@ export function ReplyQuality({ agentId }: { agentId: string }) {
       />
 
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border p-3">
-        <Segmented value={period} onChange={setPeriod} size="sm" options={[{ value: "7", label: "7 dias" }, { value: "15", label: "15 dias" }, { value: "30", label: "30 dias" }]} />
-        <Segmented value={size} onChange={setSize} size="sm" options={(Object.keys(SIZES) as Size[]).map((k) => ({ value: k, label: SIZES[k].label }))} />
+        <Segmented value={period} onChange={setPeriod} size="sm" options={PERIODS} />
+        <Segmented value={size} onChange={setSize} size="sm" options={SIZE_OPTIONS} />
         <div className="min-w-0 flex-1 text-xs text-muted-foreground">
           {est ? (
-            <>
-              {br(r.from)} a {br(r.to)}: {est.turns} resposta{est.turns === 1 ? "" : "s"} do modelo em {est.conversations} conversa{est.conversations === 1 ? "" : "s"}. Confere {est.claimItems} respostas e {est.handlingItems} conversas
-              {est.cached > 0 ? ` (${est.cached} já conferidas antes, sem custo)` : ""} · {usd(est.costUsd)}
-            </>
+            estimateText
           ) : estimate.isError ? (
             <span className="text-destructive">{(estimate.error as Error).message}</span>
           ) : (
-            "Calculando o tamanho do período…"
+            estimateText
           )}
         </div>
         <Button className="h-9 gap-1.5" disabled={!!running || start.isPending || !est || est.turns === 0} onClick={() => start.mutate()}>
@@ -194,7 +259,7 @@ export function ReplyQuality({ agentId }: { agentId: string }) {
         <div className="space-y-1.5 rounded-xl border border-border p-3 text-sm">
           <div className="flex items-center gap-2">
             <IconLoader2 className="size-4 animate-spin text-muted-foreground" />
-            {running.progress.stage === "handling" ? "Avaliando como o agente conduziu as conversas…" : "Conferindo as respostas com os materiais…"}
+            {stageText}
             <span className="tabular-nums text-muted-foreground">
               {running.progress.done}/{running.progress.total || "…"}
             </span>
@@ -236,11 +301,7 @@ export function ReplyQuality({ agentId }: { agentId: string }) {
             </div>
           </div>
 
-          {live && (live.rules.checked > 0 || live.model.checked > 0) && (
-            <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-muted-foreground v2-dark:bg-muted">
-              Com a checagem por modelo ligada no atendimento: {pct(live.model.flagged, live.model.checked)} das respostas ainda tinham afirmação sem fonte ({live.model.checked} conferidas). Só com as regras fixas: {pct(live.rules.flagged, live.rules.checked)} ({live.rules.checked} conferidas).
-            </p>
-          )}
+          {liveText && <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-muted-foreground v2-dark:bg-muted">{liveText}</p>}
 
           {res.claims.checked > 0 && (
             <div className="space-y-3">

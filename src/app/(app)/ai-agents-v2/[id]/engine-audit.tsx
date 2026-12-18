@@ -15,6 +15,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch, parseApiResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
+import { useAgentFormD4 } from "./form-context";
+import { EngineAuditD4 } from "./report-d4";
 import { BlockHeader, Pill, SURFACE, Segmented, type Tone } from "./ui";
 
 type Flag =
@@ -59,6 +61,12 @@ const FLAG: Record<Flag, { label: string; what: string; tone: Tone }> = {
 };
 
 type Period = "today" | "7" | "30";
+
+const PERIODS: Array<{ value: Period; label: string }> = [
+  { value: "today", label: "Hoje" },
+  { value: "7", label: "7 dias" },
+  { value: "30", label: "30 dias" },
+];
 
 function isoDay(d: Date): string {
   const p = (n: number) => String(n).padStart(2, "0");
@@ -106,6 +114,38 @@ export function EngineAudit({ agentId }: { agentId: string }) {
   const index = data?.engineIndex ?? null;
   const indexTone = index === null ? "text-muted-foreground" : index >= 99.5 ? "text-emerald-600" : index >= 90 ? "text-amber-600" : "text-rose-600";
 
+  if (useAgentFormD4()) {
+    return (
+      <EngineAuditD4<Period, Flag>
+        period={period}
+        periods={PERIODS}
+        onPeriod={setPeriod}
+        error={q.isError ? (q.error as Error).message : null}
+        only={only}
+        onOnly={setOnly}
+        flags={(Object.keys(FLAG) as Flag[]).map((f) => ({ id: f, label: FLAG[f].label, count: data?.byFlag[f] ?? 0, title: FLAG[f].what }))}
+        data={
+          data
+            ? {
+                index: data.engineIndex ?? null,
+                conversations: data.conversations,
+                withDefects: data.withDefects,
+                turns: data.turns,
+                truncated: data.truncated,
+                totalItems: data.items.length,
+                items: items.slice(0, 100).map((it) => ({
+                  id: it.conversationId,
+                  number: it.number,
+                  contact: it.contactName,
+                  findings: it.findings.map((f) => ({ label: FLAG[f.flag].label, at: hhmm(f.at), detail: f.detail })),
+                })),
+              }
+            : null
+        }
+      />
+    );
+  }
+
   return (
     <section className={cn(SURFACE, "space-y-4 p-5 sm:p-6")}>
       <BlockHeader
@@ -117,11 +157,7 @@ export function EngineAudit({ agentId }: { agentId: string }) {
           <Segmented
             value={period}
             onChange={setPeriod}
-            options={[
-              { value: "today", label: "Hoje" },
-              { value: "7", label: "7 dias" },
-              { value: "30", label: "30 dias" },
-            ]}
+            options={PERIODS}
             size="sm"
           />
         }

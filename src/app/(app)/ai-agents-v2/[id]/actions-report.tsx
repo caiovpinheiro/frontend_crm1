@@ -47,6 +47,8 @@ import { MultiSelectPopover } from "@/features/dashboard-v2/components/multi-sel
 import { apiFetch, parseApiResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
+import { useAgentFormD4 } from "./form-context";
+import { ActionsReportD4 } from "./report-d4";
 import { BlockHeader, IconChip, Pill, SURFACE, Segmented, type Tone } from "./ui";
 
 type EventType =
@@ -150,6 +152,19 @@ const CAUSES: Array<{ value: string; label: string }> = [
 ];
 
 type Period = "today" | "7" | "30" | "90" | "custom";
+
+const PERIODS: Array<{ value: Period; label: string }> = [
+  { value: "today", label: "Hoje" },
+  { value: "7", label: "7 dias" },
+  { value: "30", label: "30 dias" },
+  { value: "90", label: "90 dias" },
+  { value: "custom", label: "Escolher" },
+];
+const SOURCES = [
+  { value: "production", label: "Conversas reais" },
+  { value: "test", label: "Números de teste" },
+];
+const STATUS_D4: Record<Status, "success" | "danger" | "warning"> = { ok: "success", failed: "danger", discarded: "warning" };
 
 /** yyyy-mm-dd no fuso do navegador. */
 function isoDay(d: Date): string {
@@ -266,6 +281,78 @@ export function ActionsReport({ agentId }: { agentId: string }) {
   const last = data ? Math.min(data.page * data.pageSize, data.total) : 0;
   const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
+  const themeOptions = [...(data?.themes ?? []).map((t) => ({ value: t.id, label: t.name })), { value: "__none__", label: "Sem assunto" }];
+  const truncatedText = data?.truncated
+    ? `Período grande: o relatório considera os ${data.turns.toLocaleString("pt-BR")} turnos mais recentes. Diminua o período para ver tudo.`
+    : null;
+  const rangeText = data ? `${first.toLocaleString("pt-BR")}–${last.toLocaleString("pt-BR")} de ${data.total.toLocaleString("pt-BR")}` : "";
+
+  if (useAgentFormD4()) {
+    const count = (n: number | undefined) => (n ? ` (${n.toLocaleString("pt-BR")})` : "");
+    return (
+      <ActionsReportD4<Period>
+        period={period}
+        periods={PERIODS}
+        onPeriod={setPeriod}
+        custom={period === "custom" ? custom : null}
+        onCustom={setCustom}
+        search={search}
+        onSearch={setSearch}
+        filters={[
+          { label: "Ação", all: "Todas", options: (Object.keys(TYPE) as EventType[]).map((t) => ({ value: t, label: `${TYPE[t].label}${count(data?.byType[t])}` })), selected: types, onChange: setTypes },
+          { label: "Situação", all: "Todas", options: (Object.keys(STATUS) as Status[]).map((s) => ({ value: s, label: `${STATUS[s].label}${count(data?.byStatus[s])}` })), selected: statuses, onChange: setStatuses },
+          { label: "Origem", all: "Todas", options: SOURCES, selected: sources, onChange: setSources },
+          { label: "Assunto", all: "Todos", options: themeOptions, selected: themes, onChange: setThemes },
+          { label: "Motivo da transferência", all: "Todos", options: CAUSES, selected: causes, onChange: setCauses },
+        ]}
+        hasFilters={hasFilters}
+        onClear={clear}
+        summary={
+          data
+            ? [
+                `${data.total.toLocaleString("pt-BR")} ${data.total === 1 ? "ação" : "ações"} em ${data.conversations.toLocaleString("pt-BR")} ${data.conversations === 1 ? "conversa" : "conversas"}`,
+                data.byStatus.failed ? `${data.byStatus.failed} ${data.byStatus.failed === 1 ? "falhou" : "falharam"}` : null,
+                data.byStatus.discarded ? `${data.byStatus.discarded} ${data.byStatus.discarded === 1 ? "barrada" : "barradas"}` : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")
+            : "Carregando…"
+        }
+        truncated={truncatedText}
+        busy={report.isFetching}
+        error={report.isError ? (report.error as Error)?.message : null}
+        exportError={exportError}
+        exporting={exporting}
+        canExport={!!data?.total}
+        onExport={() => void exportCsv()}
+        rows={
+          data
+            ? data.events.map((e) => ({
+                id: e.id,
+                when: dateTime(e.at),
+                client: e.contactName || e.contactPhone || "Cliente",
+                phone: e.contactPhone,
+                number: e.conversationNumber,
+                test: e.source === "test",
+                action: (TYPE[e.type] ?? TYPE.failure).label,
+                detail: e.detail,
+                reason: CAUSES.find((c) => c.value === e.handoffCause)?.label ?? null,
+                rule: e.ruleName,
+                theme: e.themeName,
+                status: { label: STATUS[e.status].label, tone: STATUS_D4[e.status] },
+                clientMessage: e.clientMessage,
+              }))
+            : null
+        }
+        pager={
+          data && data.total > data.pageSize
+            ? { text: rangeText, prev: page > 1 ? () => setPage((p) => p - 1) : null, next: page < pages ? () => setPage((p) => p + 1) : null }
+            : null
+        }
+      />
+    );
+  }
+
   return (
     <div className="space-y-4">
       <section className={cn(SURFACE, "space-y-4 p-5 sm:p-6")}>
@@ -287,13 +374,7 @@ export function ActionsReport({ agentId }: { agentId: string }) {
           <Segmented
             value={period}
             onChange={setPeriod}
-            options={[
-              { value: "today", label: "Hoje" },
-              { value: "7", label: "7 dias" },
-              { value: "30", label: "30 dias" },
-              { value: "90", label: "90 dias" },
-              { value: "custom", label: "Escolher" },
-            ]}
+            options={PERIODS}
           />
           {period === "custom" && (
             <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -344,17 +425,14 @@ export function ActionsReport({ agentId }: { agentId: string }) {
           />
           <MultiSelectPopover
             label="Origem"
-            options={[
-              { value: "production", label: "Conversas reais" },
-              { value: "test", label: "Números de teste" },
-            ]}
+            options={SOURCES}
             selected={sources}
             onChange={setSources}
             searchable={false}
           />
           <MultiSelectPopover
             label="Assunto"
-            options={[...(data?.themes ?? []).map((t) => ({ value: t.id, label: t.name })), { value: "__none__", label: "Sem assunto" }]}
+            options={themeOptions}
             selected={themes}
             onChange={setThemes}
           />
@@ -409,7 +487,7 @@ export function ActionsReport({ agentId }: { agentId: string }) {
         </div>
         {data?.truncated && (
           <p className="flex items-center gap-2 border-b border-border/70 bg-amber-50 px-5 py-2 text-xs text-amber-800 v2-dark:bg-amber-500/10 v2-dark:text-amber-300">
-            <IconAlertTriangle className="size-3.5 shrink-0" /> Período grande: o relatório considera os {data.turns.toLocaleString("pt-BR")} turnos mais recentes. Diminua o período para ver tudo.
+            <IconAlertTriangle className="size-3.5 shrink-0" /> {truncatedText}
           </p>
         )}
 
@@ -506,7 +584,7 @@ export function ActionsReport({ agentId }: { agentId: string }) {
         {data && data.total > data.pageSize && (
           <div className="flex items-center gap-2 border-t border-border/70 px-5 py-2.5 text-[13px] text-muted-foreground">
             <span className="tabular-nums">
-              {first.toLocaleString("pt-BR")}–{last.toLocaleString("pt-BR")} de {data.total.toLocaleString("pt-BR")}
+              {rangeText}
             </span>
             <span className="ml-auto flex gap-1">
               <Button variant="ghost" size="sm" className="h-8 gap-1" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>

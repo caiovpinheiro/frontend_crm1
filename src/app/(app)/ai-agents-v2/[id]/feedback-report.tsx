@@ -12,26 +12,18 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   IconAlertTriangle,
   IconArrowRight,
-  IconBook,
-  IconBookOff,
   IconCheck,
   IconChevronDown,
   IconClipboardText,
   IconCopy,
-  IconFileSearch,
   IconFilePlus,
   IconHistory,
   IconLoader2,
-  IconLock,
   IconMessages,
-  IconPhoto,
   IconPlayerPlay,
   IconPlayerStop,
   IconRobot,
-  IconRoute,
   IconSparkles,
-  IconTarget,
-  IconTool,
   IconUser,
   IconUsers,
   IconX,
@@ -41,151 +33,46 @@ import { D4Badge } from "@/components/crm/d4";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { apiFetch, parseApiResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
-import { BlockHeader, IconChip, Pill, SURFACE, Segmented, type Tone } from "./ui";
+import { useAgentFormD4 } from "./form-context";
+import { FeedbackItemD4, FeedbackStartD4, ReportDetailD4, ReportListD4 } from "./feedback-d4";
+import {
+  CATEGORY,
+  DRAFTABLE,
+  GROUPS,
+  SOURCE_LABEL,
+  STRIPE,
+  dateTime,
+  fetchReport,
+  fetchReports,
+  post,
+  severityPill,
+  targetLabel,
+  type Estimate,
+  type Evidence,
+  type FeedbackTarget,
+  type Group,
+  type Item,
+  type Report,
+  type SourceType,
+} from "./feedback-model";
+import { BlockHeader, IconChip, Pill, SURFACE, Segmented } from "./ui";
 
-type SourceType = "turn" | "test_turn" | "replay_point";
+export type { FeedbackTarget } from "./feedback-model";
 
-type Category =
-  | "material_faltando"
-  | "material_nao_liberado"
-  | "busca_nao_achou"
-  | "material_ruim"
-  | "instrucao_assunto"
-  | "regra_global"
-  | "reconhecimento_assunto"
-  | "tom"
-  | "transferencia_desnecessaria"
-  | "transferencia_faltando"
-  | "acao_nao_liberada"
-  | "mensagem_pronta"
-  | "escopo"
-  | "midia"
-  | "integracao"
-  | "motor";
-
-export type FeedbackTarget = { section: string; tab?: string; themeId?: string; docId?: string; docTitle?: string; themeName?: string };
-
-type Evidence = { sourceType: SourceType; sourceId: string; conversationId: string; at: string; client: string; agent: string; human?: string; pills: string[] };
-
-type Item = {
-  id: string;
-  category: Category;
-  severity: number;
-  score: number;
-  minor: boolean;
-  title: string;
-  summary: string;
-  target: FeedbackTarget | null;
-  recommendation: { action: string; text: string; questions: string[]; triggers: string[] } | null;
-  conversations: number;
-  evidenceCount: number;
-  evidences: Evidence[];
-  status: "open" | "resolved" | "ignored";
-};
-
-type Report = {
-  id: string;
-  status: "running" | "done" | "error" | "canceled";
-  params: { days: number; sources: SourceType[] };
-  stats: { turns: number; candidates: number; sampled: boolean; items: number; bySource: Partial<Record<SourceType, number>> } | null;
-  total: number;
-  done: number;
-  costUsd: number;
-  error: string | null;
-  createdAt: string;
-};
-
-type Estimate = {
-  turns: number;
-  bySource: Partial<Record<SourceType, number>>;
-  candidates: number;
-  sampled: boolean;
-  calls: number;
-  estimatedCostUsd: number;
-  model: string;
-};
-
-type Group = "materiais" | "assuntos" | "transferencias" | "acoes" | "escopo" | "outros";
-
-const GROUPS: Record<Group, { label: string; icon: React.ComponentType<{ className?: string }>; tone: Tone }> = {
-  materiais: { label: "Materiais", icon: IconBook, tone: "amber" },
-  assuntos: { label: "Assuntos", icon: IconTarget, tone: "emerald" },
-  transferencias: { label: "Transferências", icon: IconRoute, tone: "rose" },
-  acoes: { label: "Ações", icon: IconTool, tone: "violet" },
-  escopo: { label: "Escopo", icon: IconLock, tone: "slate" },
-  outros: { label: "Outros", icon: IconPhoto, tone: "sky" },
-};
-
-const CATEGORY: Record<Category, { label: string; group: Group; icon: React.ComponentType<{ className?: string }> }> = {
-  material_faltando: { label: "Material faltando", group: "materiais", icon: IconFilePlus },
-  material_nao_liberado: { label: "Material não liberado", group: "materiais", icon: IconBookOff },
-  busca_nao_achou: { label: "A busca não encontra", group: "materiais", icon: IconFileSearch },
-  material_ruim: { label: "Material a melhorar", group: "materiais", icon: IconBook },
-  instrucao_assunto: { label: "Instrução do assunto", group: "assuntos", icon: IconTarget },
-  reconhecimento_assunto: { label: "Reconhecimento de assunto", group: "assuntos", icon: IconTarget },
-  regra_global: { label: "Regra geral", group: "assuntos", icon: IconUser },
-  tom: { label: "Tom", group: "assuntos", icon: IconUser },
-  transferencia_desnecessaria: { label: "Transfere sem precisar", group: "transferencias", icon: IconRoute },
-  transferencia_faltando: { label: "Deveria transferir", group: "transferencias", icon: IconRoute },
-  acao_nao_liberada: { label: "Ação não liberada", group: "acoes", icon: IconTool },
-  mensagem_pronta: { label: "Mensagem pronta", group: "acoes", icon: IconMessages },
-  escopo: { label: "Fora do escopo", group: "escopo", icon: IconLock },
-  midia: { label: "Mídia", group: "outros", icon: IconPhoto },
-  integracao: { label: "Integração", group: "outros", icon: IconTool },
-  motor: { label: "Falha técnica", group: "outros", icon: IconAlertTriangle },
-};
-
-const SOURCE_LABEL: Record<SourceType, string> = { turn: "Conversas reais", test_turn: "Testes", replay_point: "Comparações" };
-const DRAFTABLE = new Set<Category>(["material_faltando", "material_ruim", "busca_nao_achou"]);
-
-function severityPill(sev: number): { label: string; tone: Tone } {
-  if (sev >= 5) return { label: "inventou", tone: "rose" };
-  if (sev >= 4) return { label: "errou", tone: "rose" };
-  if (sev >= 3) return { label: "importante", tone: "amber" };
-  return { label: "ajuste", tone: "slate" };
-}
-
-const STRIPE: Record<string, string> = { rose: "before:bg-rose-500", amber: "before:bg-amber-400", slate: "before:bg-slate-300" };
-
-function dateTime(iso: string): string {
-  return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-}
-
-function targetLabel(t: FeedbackTarget | null): string | null {
-  if (!t) return null;
-  if (t.section === "cuida" && t.themeId) return `Abrir o assunto${t.themeName ? ` ${t.themeName}` : ""}`;
-  if (t.section === "cuida" && t.tab === "acoes") return "Abrir O que ele pode fazer";
-  if (t.section === "cuida" && t.tab === "escopo") return "Abrir Fora do escopo";
-  if (t.section === "cuida") return "Abrir assuntos";
-  if (t.section === "sabe" && t.tab === "prontas") return "Abrir mensagens prontas";
-  if (t.section === "sabe") return "Abrir materiais";
-  if (t.section === "quem") return "Abrir Quem é o agente";
-  return null;
-}
-
-async function fetchReports(agentId: string): Promise<Report[]> {
-  const res = await apiFetch(`/api/ai-agents-v2/${agentId}/feedback`);
-  return (await parseApiResponse<{ reports: Report[] }>(res, "Erro ao carregar relatórios.")).reports;
-}
-
-async function fetchReport(agentId: string, reportId: string): Promise<{ report: Report; items: Item[] }> {
-  const res = await apiFetch(`/api/ai-agents-v2/${agentId}/feedback/${reportId}`);
-  return parseApiResponse<{ report: Report; items: Item[] }>(res, "Erro ao carregar o relatório.");
-}
-
-async function post<T>(url: string, body: unknown, fallback: string, method = "POST"): Promise<T> {
-  const res = await apiFetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  return parseApiResponse<T>(res, fallback);
-}
+type Days = "7" | "30" | "90";
+const PERIODS: Array<{ value: Days; label: string }> = [
+  { value: "7", label: "7 dias" },
+  { value: "30", label: "30 dias" },
+  { value: "90", label: "90 dias" },
+];
 
 // ─── Aba Feedback ───────────────────────────────────────────────────────
 
 export function FeedbackReport({ agentId, onNavigate }: { agentId: string; onNavigate: (t: FeedbackTarget) => void }) {
   const queryClient = useQueryClient();
-  const [days, setDays] = React.useState<"7" | "30" | "90">("30");
+  const [days, setDays] = React.useState<Days>("30");
   const [sources, setSources] = React.useState<SourceType[]>(["turn", "test_turn", "replay_point"]);
   const [reportId, setReportId] = React.useState<string | null>(null);
   const params = { days: Number(days), sources };
@@ -214,6 +101,37 @@ export function FeedbackReport({ agentId, onNavigate }: { agentId: string; onNav
   const est = estimate.data;
   const toggleSource = (s: SourceType) => setSources((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s]));
 
+  if (useAgentFormD4()) {
+    return (
+      <>
+        <FeedbackStartD4<Days>
+          days={days}
+          periods={PERIODS}
+          onDays={setDays}
+          sources={sources}
+          counts={est?.bySource ?? {}}
+          onToggleSource={toggleSource}
+          estimate={
+            estimate.isError
+              ? ((estimate.error as Error)?.message ?? "Erro ao estimar.")
+              : !est
+                ? "Calculando…"
+                : est.turns === 0
+                  ? "Nenhuma conversa desse agente no período."
+                  : `${est.turns} turnos · ${est.candidates} com sinal de problema${est.sampled ? " (analisa os mais graves)" : ""} · ~US$ ${est.estimatedCostUsd.toFixed(2)}`
+          }
+          error={start.isError ? (start.error as Error)?.message : null}
+          canStart={!start.isPending && !running && !!est?.candidates && sources.length > 0}
+          starting={start.isPending}
+          onStart={() => start.mutate()}
+        />
+        {list.length > 0 ? <ReportListD4 reports={list} currentId={currentId} onSelect={setReportId} /> : null}
+        {reports.isLoading ? <Skeleton className="h-40 rounded-2xl" /> : null}
+        {currentId ? <ReportDetail agentId={agentId} reportId={currentId} onNavigate={onNavigate} /> : null}
+      </>
+    );
+  }
+
   return (
     <div className="space-y-4">
       <section className={cn(SURFACE, "space-y-5 p-5 sm:p-6")}>
@@ -227,11 +145,7 @@ export function FeedbackReport({ agentId, onNavigate }: { agentId: string; onNav
           <Segmented
             value={days}
             onChange={setDays}
-            options={[
-              { value: "7", label: "7 dias" },
-              { value: "30", label: "30 dias" },
-              { value: "90", label: "90 dias" },
-            ]}
+            options={PERIODS}
           />
           <div className="flex flex-wrap gap-1.5">
             {(Object.keys(SOURCE_LABEL) as SourceType[]).map((s) => {
@@ -340,6 +254,7 @@ function ReportDetail({ agentId, reportId, onNavigate }: { agentId: string; repo
   const [group, setGroup] = React.useState<Group | "all">("all");
   const [status, setStatus] = React.useState<Item["status"]>("open");
   const [minorOpen, setMinorOpen] = React.useState(false);
+  const d4 = useAgentFormD4();
   const cancel = useMutation({
     mutationFn: () => post(`/api/ai-agents-v2/${agentId}/feedback/${reportId}`, {}, "Erro ao interromper.", "DELETE"),
     onSettled: () => {
@@ -351,6 +266,20 @@ function ReportDetail({ agentId, reportId, onNavigate }: { agentId: string; repo
   if (q.isLoading) return <Skeleton className="h-64 rounded-2xl" />;
   if (q.isError || !q.data) return <p className="text-sm text-destructive">{(q.error as Error)?.message ?? "Erro."}</p>;
   const { report, items } = q.data;
+
+  if (d4) {
+    return (
+      <ReportDetailD4
+        report={report}
+        items={items}
+        status={status}
+        onStatus={setStatus}
+        canceling={cancel.isPending}
+        onCancel={() => cancel.mutate()}
+        renderItem={(it) => <ItemCard key={it.id} agentId={agentId} reportId={reportId} item={it} onNavigate={onNavigate} />}
+      />
+    );
+  }
 
   if (report.status === "running") {
     return (
@@ -493,6 +422,27 @@ function ItemCard({ agentId, reportId, item, onNavigate }: { agentId: string; re
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
+
+  if (useAgentFormD4()) {
+    return (
+      <FeedbackItemD4
+        item={item}
+        busy={setStatus.isPending}
+        error={setStatus.isError ? (setStatus.error as Error)?.message : null}
+        onStatus={(s) => setStatus.mutate(s)}
+        onGo={() => onNavigate(item.target!)}
+        onOpenMaterials={() => onNavigate({ section: "sabe", tab: "materiais" })}
+        draft={{
+          text: draft.data?.text ?? null,
+          busy: draft.isPending,
+          error: draft.isError ? (draft.error as Error)?.message : null,
+          run: () => draft.mutate(),
+        }}
+        copied={copied}
+        onCopy={(text) => void copy(text)}
+      />
+    );
+  }
 
   return (
     <article className={cn(SURFACE, "relative overflow-hidden before:absolute before:inset-y-0 before:left-0 before:w-1", STRIPE[sev.tone])}>

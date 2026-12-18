@@ -15,13 +15,16 @@ import {
   IconBan,
   IconBell,
   IconBolt,
+  IconBrain,
   IconBrandWhatsapp,
   IconBuilding,
   IconBulb,
   IconCalendarEvent,
   IconCalendarPlus,
+  IconCash,
   IconCheck,
   IconChecks,
+  IconClipboardList,
   IconClock,
   IconFileInvoice,
   IconFileText,
@@ -31,14 +34,20 @@ import {
   IconHeadset,
   IconHelpCircle,
   IconHierarchy2,
+  IconHistory,
   IconHourglass,
   IconId,
+  IconKey,
+  IconKeyboard,
+  IconLink,
+  IconListCheck,
   IconListDetails,
   IconLogout,
   IconMessage2,
   IconMessageChatbot,
   IconMessageCircle,
   IconMessages,
+  IconMicrophone,
   IconMoodSad,
   IconMoodSmile,
   IconNotes,
@@ -46,8 +55,13 @@ import {
   IconPaperclip,
   IconPlus,
   IconRepeat,
+  IconRocket,
+  IconRoute,
   IconSchool,
   IconSend,
+  IconSettings,
+  IconShieldCheck,
+  IconStar,
   IconTag,
   IconTarget,
   IconTemplate,
@@ -56,6 +70,7 @@ import {
   IconUserHeart,
   IconUserPlus,
   IconUserQuestion,
+  IconUsers,
   IconX,
   type Icon,
 } from "@tabler/icons-react";
@@ -154,6 +169,24 @@ const CARD_ICONS: Record<string, Icon> = {
   "Ações que você libera": IconBolt,
   "Atalhos automáticos": IconArrowsSplit,
   "Assuntos que ele não trata": IconBan,
+  "Modelo de IA": IconBrain,
+  "Contas dos modelos": IconKey,
+  "Limite de gasto": IconCash,
+  "Resposta por áudio": IconMicrophone,
+  "Parecer humano no WhatsApp": IconKeyboard,
+  "Sites que ele pode mandar como link": IconLink,
+  "Resposta sempre no formato do agente": IconShieldCheck,
+  Versões: IconHistory,
+  "Validação da configuração": IconShieldCheck,
+  "Mapa de roteamento": IconRoute,
+  "Conversas pelo WhatsApp": IconBrandWhatsapp,
+  "Comparar com a equipe": IconUsers,
+  "Comparações feitas": IconHistory,
+  "Feedback do agente": IconClipboardList,
+  Relatórios: IconHistory,
+  "Auditoria do motor": IconSettings,
+  "Qualidade da resposta": IconStar,
+  "Relatório de ações": IconListCheck,
 };
 
 /** Cartão da D4 com ícone e título. `wide` ocupa as duas colunas. */
@@ -161,18 +194,21 @@ export function CardD4({
   title,
   description,
   wide,
+  icon,
   action,
   children,
 }: {
   title: string;
   description?: React.ReactNode;
   wide?: boolean;
+  /** Título que muda (com data ou número) diz o próprio ícone. */
+  icon?: Icon;
   /** Botões à direita do título. */
   action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const id = React.useId();
-  const Glyph = CARD_ICONS[title] ?? IconAdjustmentsHorizontal;
+  const Glyph = icon ?? CARD_ICONS[title] ?? (title.startsWith("Publicar a versão") ? IconRocket : IconAdjustmentsHorizontal);
   return (
     <section className="d4-scard d4-ag-c" aria-labelledby={id} data-wide={wide ? "" : undefined}>
       <div className="d4-ag-chead">

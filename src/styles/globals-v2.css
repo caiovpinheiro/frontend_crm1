@@ -1441,6 +1441,10 @@ html.ui-d4 .v2-root {
 html.ui-d4.v2-dark .d4-ix-qpop {
   color-scheme: dark;
 }
+/* Editor do agente D4: caixas de marcar e calendário do navegador no escuro. */
+html.ui-d4.v2-dark .d4-ag-ed {
+  color-scheme: dark;
+}
 /* Responsável no cabeçalho escuro do negócio (Inbox e painel do negócio):
    a pílula clara não herda o `bg-white` escurecido das telas legadas. */
 html.ui-d4.v2-dark .v2-root .v2-screen .d4-hero-own .bg-white { background-color: var(--d4-hero-fg); }

@@ -53,7 +53,7 @@ let agents = [
 ];
 
 const MODELS = [
-  { id: "gpt-4.1-mini", name: "GPT-4.1 mini", label: "GPT-4.1 mini", provider: "openai", inputPrice: 0.4, outputPrice: 1.6 },
+  { id: "gpt-4.1-mini", name: "GPT-4.1 mini", label: "GPT-4.1 mini", provider: "openai", inputPrice: 0.4, outputPrice: 1.6, inputPer1M: 0.4, outputPer1M: 1.6, priceSource: "builtin" },
   { id: "gpt-4.1", name: "GPT-4.1", label: "GPT-4.1", provider: "openai", inputPrice: 2, outputPrice: 8 },
 ];
 
@@ -352,42 +352,61 @@ function testTheme(_u: URL, init?: RequestInit) {
   return { themeId: hit?.id ?? null, themeName: hit?.name ?? null, method: hit ? "trigger" : "none", similarity: hit?.similarity ?? null, ranking, minSimilarity: 0.55, semantic: true };
 }
 
-const event = (n: number, type: string, clientMessage: string, detailText: string) => ({
+type ActionOver = { status?: string; theme?: string | null; source?: string; cause?: string; rule?: string };
+const event = (n: number, minutes: number, contact: string, type: string, clientMessage: string, detailText: string, over: ActionOver = {}) => ({
   id: `ev-${n}`,
-  at: minutesAgo(n * 12),
+  at: minutesAgo(minutes),
   conversationId: `conv-demo-${n}`,
   conversationNumber: 1200 + n,
-  contactName: `Contato Demo ${n}`,
+  contactName: contact,
   contactPhone: null,
   clientMessage,
   type,
-  status: "ok",
+  status: over.status ?? "ok",
   detail: detailText,
-  themeId: "t-1",
-  themeName: "Segunda via de boleto",
-  source: "production",
-  handoffCause: null,
-  ruleName: null,
+  themeId: over.theme === undefined ? "t-1" : over.theme ? "t-2" : null,
+  themeName: over.theme === undefined ? "Segunda via de boleto" : over.theme,
+  source: over.source ?? "production",
+  handoffCause: over.cause ?? null,
+  ruleName: over.rule ?? null,
 });
 
-/** Relatório de ações: três ações de hoje, com os totais da mesma lista. */
-function actionsReport() {
-  const events = [
-    event(1, "reply", "preciso do boleto", "Enviou o link da segunda via."),
-    event(2, "add_tag", "sou cliente do plano Pro", "VIP"),
-    event(3, "handoff", "quero falar com uma pessoa", "Atendimento"),
-  ];
+const ACTION_EVENTS = [
+  event(1, 12, "Contato Demo 1", "reply", "preciso do boleto", "Enviou o link da segunda via."),
+  event(2, 24, "Contato Demo 2", "add_tag", "sou cliente do plano Pro", "VIP", { rule: "Cliente VIP" }),
+  event(3, 36, "Contato Demo 3", "handoff", "quero falar com uma pessoa", "Atendimento", { theme: null, cause: "human_request" }),
+  event(4, 48, "Contato Demo 4", "reply", "até quando posso pagar?", "Citava um prazo que não está nos materiais", { status: "discarded", source: "test" }),
+  event(5, 61, "Contato Demo 4", "create_activity", "me liga amanhã?", "Ação não liberada", { status: "discarded", theme: null, source: "test" }),
+  event(6, 75, "Contato Demo 5", "move_stage", "quero fechar", "Lead novo → Qualificação", { status: "failed", theme: "Falar com vendas" }),
+  event(7, 90, "Contato Demo 6", "close", "", "Sem resposta há 60 min", { theme: null }),
+];
+
+/** Relatório de ações: filtros e totais da mesma lista. */
+function actionsReport(u: URL) {
+  const wanted = (key: string) => (u.searchParams.get(key) ?? "").split(",").filter(Boolean);
+  const pass = (list: string[], value: string | null) => list.length === 0 || list.includes(value ?? "__none__");
+  const q = (u.searchParams.get("q") ?? "").toLowerCase();
+  const events = ACTION_EVENTS.filter(
+    (e) =>
+      pass(wanted("types"), e.type) &&
+      pass(wanted("status"), e.status) &&
+      pass(wanted("source"), e.source) &&
+      pass(wanted("themes"), e.themeId) &&
+      pass(wanted("causes"), e.handoffCause) &&
+      `${e.contactName} ${e.clientMessage} ${e.conversationNumber}`.toLowerCase().includes(q),
+  );
+  const tally = (key: "type" | "status") => events.reduce<Record<string, number>>((acc, e) => ({ ...acc, [e[key]]: (acc[e[key]] ?? 0) + 1 }), {});
   return {
     total: events.length,
-    conversations: 3,
-    turns: 3,
+    conversations: new Set(events.map((e) => e.conversationNumber)).size,
+    turns: events.length,
     truncated: false,
     page: 1,
     pageSize: 50,
     events,
-    byType: { reply: 1, add_tag: 1, handoff: 1 },
-    byStatus: { ok: 3 },
-    themes: [{ id: "t-1", name: "Segunda via de boleto" }],
+    byType: tally("type"),
+    byStatus: tally("status"),
+    themes: [{ id: "t-1", name: "Segunda via de boleto" }, { id: "t-2", name: "Falar com vendas" }],
   };
 }
 
@@ -399,9 +418,136 @@ const engineAudit = (u: URL) => ({
   conversations: 128,
   withDefects: 4,
   engineIndex: 96.9,
-  byFlag: { pergunta_repetida: 4 },
-  items: [],
+  byFlag: { pergunta_repetida: 3, transferencia_muda: 2, sem_resposta: 1 },
+  items: [
+    {
+      conversationId: "conv-demo-3",
+      number: 1203,
+      contactName: "Contato Demo 3",
+      findings: [
+        { flag: "transferencia_muda", at: minutesAgo(36), detail: "Passou para Atendimento sem mensagem ao cliente." },
+        { flag: "pergunta_repetida", at: minutesAgo(38), detail: "“Qual é o CPF do titular?” duas vezes seguidas." },
+      ],
+    },
+    { conversationId: "conv-demo-7", number: 1207, contactName: "Contato Demo 6", findings: [{ flag: "sem_resposta", at: minutesAgo(90), detail: "O turno rodou e nada saiu." }] },
+  ],
 });
+
+/** Análise de qualidade já terminada, no primeiro agente. */
+const qualityRuns = (u: URL) => ({
+  runs:
+    idOf(u) === "ag-1"
+      ? [
+          {
+            id: "qa-1",
+            status: "done",
+            params: { from: "2026-05-22", to: "2026-05-28", claimSample: 300, handlingSample: 60 },
+            progress: { done: 160, total: 160, stage: "done" },
+            error: null,
+            costUsd: 0.12,
+            createdAt: "2026-05-28T13:10:00Z",
+            finishedAt: "2026-05-28T13:14:00Z",
+            result: {
+              claims: {
+                eligible: 312,
+                checked: 120,
+                notChecked: 0,
+                withUnsupported: 4,
+                rate: 3.3,
+                byTheme: [
+                  { theme: "Segunda via de boleto", checked: 64, flagged: 3 },
+                  { theme: "Falar com vendas", checked: 56, flagged: 1 },
+                ],
+                byKind: { contato: 1, valor: 0, prazo: 2, procedimento: 0, outro: 1 },
+                byLiveCheck: { rules: { checked: 40, flagged: 2 }, model: { checked: 80, flagged: 2 } },
+                examples: [
+                  { conversationId: "conv-demo-4", number: 1204, at: minutesAgo(48), theme: "Segunda via de boleto", kind: "prazo", claim: "você paga sem multa em até 5 dias", liveCheck: "rules" },
+                  { conversationId: "conv-demo-1", number: 1201, at: minutesAgo(12), theme: "Segunda via de boleto", kind: "contato", claim: "ligue para o 0800 do financeiro", liveCheck: "model" },
+                ],
+              },
+              handling: {
+                eligible: 128,
+                reviewed: 40,
+                notReviewed: 0,
+                withIssue: 3,
+                rate: 7.5,
+                byCategory: { nao_respondeu: 1, pediu_dado_ja_informado: 2, assumiu: 0, contradisse: 0, insistiu: 0, tom: 0 },
+                examples: [
+                  { conversationId: "conv-demo-2", number: 1202, category: "pediu_dado_ja_informado", excerpt: "Pode me informar o seu CPF?", why: "O cliente já tinha mandado o CPF na primeira mensagem." },
+                  { conversationId: "conv-demo-5", number: 1205, category: "nao_respondeu", excerpt: "Posso ajudar com mais alguma coisa?", why: "O cliente perguntou o preço e não teve resposta." },
+                ],
+              },
+            },
+          },
+        ]
+      : [],
+});
+
+const replayParams = { days: 7, conversations: 30, config: "published", source: "crm" };
+const replayMetrics = (avaliados: number, resolveuComoHumano: number, resultados: Record<string, number>) => ({ avaliados, resolveuComoHumano, resultados });
+const replaySummary = {
+  pontos: 62,
+  naoAvaliaveis: 2,
+  motivosNaoAvaliavel: {},
+  erros: 0,
+  geral: replayMetrics(60, 38, { igual: 22, parcial: 8, transferiu_certo: 8, inventou: 6, transferiu_sem_precisar: 10, diferente: 6 }),
+  causas: { ok: 38, material: 8, comportamento: 10, integracao: 4 },
+  porAssunto: [
+    { assunto: "Segunda via de boleto", ...replayMetrics(34, 24, { igual: 16, parcial: 8, inventou: 6, diferente: 4 }) },
+    { assunto: "Falar com vendas", ...replayMetrics(18, 12, { igual: 4, transferiu_certo: 8, transferiu_sem_precisar: 6 }) },
+    { assunto: "Sem assunto", ...replayMetrics(8, 2, { igual: 2, transferiu_sem_precisar: 4, diferente: 2 }) },
+  ],
+  notas: { atendimento: 63, soMateriais: 83, tempoP90s: 4.8, avaliados: 60 },
+};
+const replayVerdict = (over: Record<string, unknown>) => ({
+  desfecho: "diferente",
+  correto: "nao",
+  inventou: false,
+  invencao: "",
+  humanoConsultouSistema: false,
+  causa: "comportamento",
+  tom: "adequado",
+  assunto: "",
+  explicacao: "",
+  ...over,
+});
+const replayItem = (n: number, theme: string | null, client: string, human: string, agent: string | null, outcome: string | null, over: Record<string, unknown> = {}) => ({
+  id: `pt-${n}`,
+  conversationId: `conv-demo-${n}`,
+  pointIndex: n,
+  at: minutesAgo(n * 240),
+  clientText: client,
+  humanText: human,
+  agentText: agent,
+  agentHandoff: false,
+  themeName: theme,
+  sources: [],
+  verdict: null,
+  skipReason: null,
+  error: null,
+  outcome,
+  ...over,
+});
+const REPLAY_ITEMS = [
+  replayItem(1, "Segunda via de boleto", "o boleto venceu ontem, ainda dá pra pagar?", "Dá sim! A segunda via já sai com a data nova.", "Dá sim! A segunda via sai com nova data e você paga sem multa em até 5 dias.", "inventou", {
+    verdict: replayVerdict({ inventou: true, invencao: "sem multa em até 5 dias", causa: "material", explicacao: "O prazo sem multa não está nos materiais." }),
+    sources: [{ title: "Perguntas frequentes", content: "A segunda via sai pelo CPF do titular. O link vale por 3 dias.", similarity: 0.82 }],
+    history: [
+      { role: "user", content: "oi" },
+      { role: "assistant", content: "Oi! Como posso ajudar?" },
+    ],
+    why: { reason: "O material fala da segunda via.", cause: null, forwardedTo: null, steps: ["Assunto: Segunda via de boleto", "Leu 1 trecho"] },
+  }),
+  replayItem(2, "Falar com vendas", "o código de verificação não chega", "Confere a caixa de spam? Se não estiver lá, eu reenvio por aqui.", "Vou te passar para a equipe de suporte.", "transferiu_sem_precisar", {
+    agentHandoff: true,
+    verdict: replayVerdict({ explicacao: "A pessoa resolveu só conversando." }),
+    why: { reason: "Não achou o passo a passo.", cause: "no_source", forwardedTo: null, steps: [] },
+  }),
+  replayItem(3, "Segunda via de boleto", "preciso da segunda via do boleto", "Claro! Você emite pela área do cliente.", "Claro! Vou te mandar o passo a passo para emitir pelo app.", "igual", {
+    verdict: replayVerdict({ desfecho: "igual", correto: "sim", causa: "ok", explicacao: "Mesmo caminho da pessoa." }),
+  }),
+  replayItem(4, null, "[áudio 0:42]", "ok", null, null, { skipReason: "A pessoa respondeu sem conteúdo." }),
+];
 
 /** Comparação com a equipe já terminada, só no primeiro agente. */
 const replayRuns = (u: URL) => ({
@@ -411,24 +557,170 @@ const replayRuns = (u: URL) => ({
           {
             id: "rp-1",
             status: "done",
-            params: { days: 7, conversations: 30, config: "published", source: "crm" },
+            params: replayParams,
             total: 60,
             done: 60,
             error: null,
             createdAt: minutesAgo(60 * 30),
-            summary: {
-              pontos: 60,
-              naoAvaliaveis: 0,
-              motivosNaoAvaliavel: {},
-              erros: 0,
-              geral: { avaliados: 60, resolveuComoHumano: 38, resultados: { igual: 30, transferiu_certo: 8, parcial: 12, incorreto: 10 } },
-              causas: { ok: 38, material: 12, comportamento: 10 },
-              porAssunto: [],
-            },
+            costUsd: 0.84,
+            finishedAt: minutesAgo(60 * 29),
+            summary: replaySummary,
+          },
+          {
+            id: "rp-2",
+            status: "done",
+            params: { ...replayParams, config: "draft", source: "rerun", baseRunId: "rp-1" },
+            total: 60,
+            done: 60,
+            error: null,
+            createdAt: minutesAgo(60 * 54),
+            costUsd: 0.8,
+            finishedAt: minutesAgo(60 * 53),
+            summary: { ...replaySummary, geral: { ...replaySummary.geral, resolveuComoHumano: 31 }, notas: { atendimento: 52, soMateriais: 78, tempoP90s: 5.4, avaliados: 60 } },
           },
         ]
       : [],
 });
+
+function replayDetail(u: URL) {
+  const run = replayRuns(u).runs.find((r) => r.id === u.pathname.split("/")[5]);
+  return run ? { run, items: REPLAY_ITEMS, summary: run.summary } : null;
+}
+
+/** Feedback do agente: um relatório pronto, com itens de cada grupo. */
+const feedbackItem = (id: string, category: string, severity: number, title: string, summary: string, over: Record<string, unknown> = {}) => ({
+  id,
+  category,
+  severity,
+  score: severity * 10,
+  minor: false,
+  title,
+  summary,
+  target: null as Record<string, unknown> | null,
+  recommendation: null as Record<string, unknown> | null,
+  conversations: 3,
+  evidenceCount: 0,
+  evidences: [] as unknown[],
+  status: "open",
+  ...over,
+});
+const advice = (text: string, questions: string[] = [], triggers: string[] = []) => ({ action: "", text, questions, triggers });
+let feedbackItems = [
+  feedbackItem("fb-1", "material_faltando", 4, "Uso no tablet", "Clientes perguntam se o app funciona no tablet e nenhum material responde.", {
+    target: { section: "sabe", tab: "materiais" },
+    recommendation: advice("", ["consigo instalar no tablet?", "o app roda no iPad?"], ["tablet", "iPad"]),
+    evidenceCount: 1,
+    evidences: [{ sourceType: "turn", sourceId: "ev-1", conversationId: "conv-demo-1", at: minutesAgo(300), client: "consigo instalar no tablet?", agent: "Vou transferir para um atendente.", pills: ["transferiu"] }],
+  }),
+  feedbackItem("fb-2", "instrucao_assunto", 3, "Falar com vendas", "O assunto não diz o que fazer quando quem escreve já é cliente.", {
+    target: { section: "cuida", tab: "assuntos", themeId: "t-2", themeName: "Falar com vendas" },
+    recommendation: advice("Se a pessoa já for cliente, pergunte o que ela quer contratar e passe para Vendas com o resumo."),
+  }),
+  feedbackItem("fb-3", "transferencia_desnecessaria", 3, "Código de verificação", "Transferiu dúvidas sobre o código de verificação que o material resolve.", {
+    target: { section: "sabe", tab: "materiais" },
+    evidenceCount: 1,
+    evidences: [{ sourceType: "replay_point", sourceId: "pt-2", conversationId: "conv-demo-2", at: minutesAgo(480), client: "o código de verificação não chega", agent: "Vou te passar para a equipe de suporte.", human: "Confere a caixa de spam?", pills: [] }],
+  }),
+  feedbackItem("fb-4", "tom", 1, "Respostas longas", "Uma resposta com mais de seis frases.", { minor: true, conversations: 1 }),
+  feedbackItem("fb-5", "regra_global", 2, "CPF completo", "Pediu o CPF completo, contra a regra geral.", { status: "resolved", target: { section: "quem" } }),
+];
+const feedbackReport = {
+  id: "fr-1",
+  status: "done",
+  params: { days: 30, sources: ["turn", "test_turn", "replay_point"] },
+  stats: { turns: 214, candidates: 38, sampled: false, items: 5, bySource: { turn: 180, test_turn: 22, replay_point: 12 } },
+  total: 6,
+  done: 6,
+  costUsd: 0.21,
+  error: null,
+  createdAt: "2026-05-28T18:10:00Z",
+};
+
+/** Conversas dos números de teste: uma sessão com acerto, erro marcado e recomeço. */
+const testTurn = (id: string, minutes: number, inbound: string, reply: string | null, over: Record<string, unknown> = {}) => ({
+  id,
+  createdAt: minutesAgo(minutes),
+  isReset: false,
+  inbound,
+  reply,
+  handoff: false,
+  closed: false,
+  error: null,
+  stage: null,
+  theme: null,
+  rule: null,
+  llmReason: null,
+  trace: [],
+  discardedActions: [],
+  latencyMs: 1800,
+  tokens: 920,
+  feedback: null,
+  ...over,
+});
+const testLogs = {
+  testNumbers: ["11999990001"],
+  scope: "test",
+  contacts: [
+    {
+      contactId: "c-teste",
+      name: "Número de teste",
+      phone: "11999990001",
+      sessions: [
+        {
+          startedAt: minutesAgo(40),
+          turns: [
+            testTurn("tl-0", 40, "#reset", null, { isReset: true }),
+            testTurn("tl-1", 39, "preciso da segunda via", "Claro! Me confirma o CPF do titular?", {
+              theme: "Segunda via de boleto",
+              llmReason: "Assunto reconhecido pela palavra boleto.",
+              trace: [
+                { step: "assunto", detail: "Segunda via de boleto", at: 120 },
+                { step: "base", detail: "1 trecho lido", at: 480 },
+              ],
+              sources: [{ title: "Perguntas frequentes", content: "A segunda via sai pelo CPF do titular.", similarity: 0.82 }],
+              deliveries: [{ at: minutesAgo(39), type: "text", preview: "Claro! Me confirma o CPF do titular?", status: "read", error: null }],
+            }),
+            testTurn("tl-2", 36, "consigo instalar no tablet?", "Vou transferir para um atendente.", {
+              handoff: true,
+              trace: [{ step: "base", detail: "Falha: nenhum trecho acima do mínimo", at: 510 }],
+              feedback: {
+                comment: "Devia ter respondido com os requisitos do manual em vez de transferir.",
+                createdAt: minutesAgo(30),
+                diagnosis: {
+                  resumo: "Não achou “tablet” nos materiais.",
+                  causa: "Material faltando",
+                  categoria: "material",
+                  correcoes: [{ onde: "Conhecimento › Materiais", oque: "Incluir os requisitos para tablet." }],
+                  pedidoParaDev: null,
+                  confianca: "alta",
+                },
+              },
+            }),
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const FINDINGS = [
+  { code: "destino_desligado", severity: "bloqueia", agentId: "ag-2", path: "handoff.defaultDestination", message: "O departamento escolhido está desligado: a conversa transferida não chega a ninguém." },
+  { code: "gatilho_palavra_solta", severity: "avisa", agentId: "ag-2", path: "themes[0].when[0]", message: "Uma palavra sozinha reconhece o assunto em conversas que não são dele.", evidence: "boleto" },
+];
+
+const ROUTING_MAP = {
+  nodes: [
+    { id: "ag-1", kind: "ai_agent", name: "Ana · Recepção", active: true, firstAttendance: true, channelCount: 1 },
+    { id: "ag-2", kind: "ai_agent", name: "Suporte técnico", active: true, channelCount: 1 },
+    { id: "dep-1", kind: "department", name: "Atendimento" },
+    { id: "dep-2", kind: "department", name: "Vendas" },
+  ],
+  edges: [
+    { from: "ai_agent:ag-1", to: "ai_agent:ag-2", kind: "theme", label: "Falar com vendas", path: "themes[1].destination", direct: true, themeId: "t-2" },
+    { from: "ai_agent:ag-1", to: "department:dep-1", kind: "default", label: "Destino padrão", path: "handoff.defaultDestination", direct: false },
+    { from: "ai_agent:ag-2", to: "department:dep-2", kind: "default", label: "Destino padrão", path: "handoff.defaultDestination", direct: false },
+  ],
+};
 
 /** Resposta do teste: reconhece o boleto e o pedido de pessoa, como a conversa de exemplo. */
 function testReply(_u: URL, init?: RequestInit) {
@@ -527,19 +819,55 @@ export const AI_AGENT_ROUTES: MockRoute[] = [
     handler: (u) => {
       const n = agents.find((a) => a.id === idOf(u))?.lastVersionNumber ?? 0;
       return {
-        versions: n ? [{ versionNumber: n, createdAt: "2026-05-28T18:02:00Z", comment: null, createdByName: "Agente Demo A" }] : [],
+        versions: [
+          { versionNumber: n, createdAt: "2026-05-28T18:02:00Z", comment: "Aviso de instabilidade no e-mail", createdByName: "Agente Demo A" },
+          { versionNumber: n - 1, createdAt: "2026-05-21T10:15:00Z", comment: "Novo assunto: falar com vendas", createdByName: "Agente Demo A" },
+          { versionNumber: n - 2, createdAt: "2026-05-11T16:40:00Z", comment: null, createdByName: "Agente Demo B" },
+        ].filter((v) => v.versionNumber > 0),
       };
     },
   },
   { test: onAgent("/actions-report", "GET"), handler: actionsReport },
   { test: onAgent("/audit", "GET"), handler: engineAudit },
-  { test: onAgent("/audit/quality", "GET"), handler: () => ({ runs: [] }) },
+  { test: onAgent("/audit/quality", "GET"), handler: qualityRuns },
   {
     test: onAgent("/audit/quality/estimate", "GET"),
     handler: () => ({ turns: 312, conversations: 128, claimItems: 100, handlingItems: 30, cached: 0, costUsd: 0.12 }),
   },
   { test: onAgent("/replay", "GET"), handler: replayRuns },
-  { test: onAgent("/feedback", "GET"), handler: () => ({ reports: [] }) },
+  { test: onAgent("/replay/[^/]+", "GET"), handler: replayDetail },
+  {
+    test: onAgent("/replay/parse", "POST"),
+    handler: () => ({
+      transcripts: [{ name: "Conversa colada 1", text: "Cliente: oi\nAna: Oi!", messages: 2, participants: [{ name: "Cliente", messages: 1 }, { name: "Ana", messages: 1 }], teamGuess: [] }],
+    }),
+  },
+  {
+    test: onAgent("/replay", "POST"),
+    handler: (_u, init) =>
+      bodyOf(init).estimate
+        ? { availableConversations: 42, conversations: 30, estimatedPoints: 60, estimatedCalls: 120, estimatedCostUsd: 0.84, model: "gpt-4.1-mini" }
+        : { runId: "rp-1" },
+  },
+  { test: onAgent("/feedback", "GET"), handler: (u) => ({ reports: idOf(u) === "ag-1" ? [feedbackReport, { ...feedbackReport, id: "fr-0", createdAt: "2026-05-14T09:20:00Z", stats: { ...feedbackReport.stats, items: 3 } }] : [] }) },
+  {
+    test: onAgent("/feedback", "POST"),
+    handler: (_u, init) =>
+      bodyOf(init).estimate
+        ? { turns: 214, bySource: { turn: 180, test_turn: 22, replay_point: 12 }, candidates: 38, sampled: false, calls: 6, estimatedCostUsd: 0.21, model: "gpt-4.1-mini" }
+        : { reportId: "fr-1" },
+  },
+  { test: onAgent("/feedback/items/[^/]+/draft", "POST"), handler: () => ({ text: "Uso no tablet\n\nPergunta: consigo instalar no tablet?\nResposta: [preencher]" }) },
+  {
+    test: onAgent("/feedback/items/[^/]+", "PATCH"),
+    handler: (u, init) => {
+      feedbackItems = feedbackItems.map((i) => (i.id === u.pathname.split("/")[6] ? { ...i, status: String(bodyOf(init).status) } : i));
+      return { ok: true };
+    },
+  },
+  { test: onAgent("/feedback/[^/]+", "GET"), handler: () => ({ report: feedbackReport, items: feedbackItems }) },
+  { test: onAgent("/test-logs", "GET"), handler: (u) => (idOf(u) === "ag-1" ? testLogs : { testNumbers: [], scope: "all", contacts: [] }) },
+  { test: at("/routing-map"), handler: () => ROUTING_MAP },
   { test: onAgent("/listen", "GET"), handler: (u) => (idOf(u) === "ag-1" ? listenState : { session: null, runs: [], proposals: [] }) },
   { test: onAgent("/listen/estimate", "POST"), handler: () => ({ conversationsPerDay: 18, usdPerDay: 0.4 }) },
   { test: onAgent("/learn", "GET"), handler: (u) => ({ runs: idOf(u) === "ag-1" ? [learnRun] : [], tabulations: [{ id: "tb-1", name: "Dúvida resolvida", parentName: null }] }) },
@@ -577,7 +905,7 @@ export const AI_AGENT_ROUTES: MockRoute[] = [
   },
   { test: onAgent("/review", "GET"), handler: () => ({ runs: [], currentConfigHash: null }) },
   { test: onAgent("/test", "POST"), handler: testReply },
-  { test: onAgent("/validate", "GET", "POST"), handler: () => ({ findings: [], blocking: 0, warnings: 0 }) },
+  { test: onAgent("/validate", "GET", "POST"), handler: (u) => (idOf(u) === "ag-2" ? { findings: FINDINGS, blocking: 1, warnings: 1 } : { findings: [], blocking: 0, warnings: 0 }) },
   {
     test: onAgent("/draft", "PUT"),
     handler: (u, init) => {
