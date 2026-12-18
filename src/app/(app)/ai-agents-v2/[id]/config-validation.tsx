@@ -19,9 +19,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch, parseApiResponse } from "@/lib/api";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
-import { FINDING_LABEL, pathTarget, type ValidationFinding, type ValidationSeverity, type ValidationTarget } from "./config-validation-target";
+import { FINDING_LABEL, pathTarget, pathTargetD4, type ValidationFinding, type ValidationSeverity, type ValidationTarget } from "./config-validation-target";
 import { BlockHeader, Pill, SURFACE, Segmented, type Tone } from "./ui";
 
 export type ValidationData = { findings: ValidationFinding[]; blocking: number };
@@ -53,10 +54,11 @@ export function FindingList({
   onGoTo?: (t: ValidationTarget) => void;
   compact?: boolean;
 }) {
+  const d4 = useUiD4Active();
   return (
     <ul className="divide-y divide-border rounded-xl border border-border">
       {findings.map((f, i) => {
-        const target = pathTarget(f.path, config);
+        const target = (d4 ? pathTargetD4 : pathTarget)(f.path, config);
         return (
           <li key={`${f.path}-${f.code}-${i}`} className={cn("space-y-1.5", compact ? "p-2.5" : "p-3")}>
             <div className="flex flex-wrap items-center gap-2 text-xs">

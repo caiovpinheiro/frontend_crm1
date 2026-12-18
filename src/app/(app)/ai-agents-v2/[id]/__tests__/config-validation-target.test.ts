@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { pathTarget } from "../config-validation-target";
+import { pathTarget, pathTargetD4 } from "../config-validation-target";
 
 const config = { themes: [{ id: "t-a", name: "Troca" }, { id: "t-b", name: "Prazo" }] };
 
@@ -23,5 +23,23 @@ describe("pathTarget", () => {
     expect(pathTarget("variables[1].key", config)).toMatchObject({ section: "sabe", tab: "dados" });
     expect(pathTarget("channelIds", config).section).toBe("publicacao");
     expect(pathTarget("algo.desconhecido", null).section).toBe("inicio");
+  });
+});
+
+describe("pathTargetD4", () => {
+  it("leva os campos de canal e horário para Canais e horários", () => {
+    for (const path of ["channelIds", "allowedPhoneNumbers[0]", "autonomyMode", "businessHours.days[1]"]) {
+      expect(pathTargetD4(path, config)).toMatchObject({ section: "canais", label: "Canais e horários" });
+    }
+  });
+
+  it("usa os nomes das abas e mantém aba interna e assunto", () => {
+    expect(pathTargetD4("themes[1].when[0]", config)).toEqual({
+      section: "cuida",
+      tab: "assuntos",
+      themeId: "t-b",
+      label: "Assuntos e ações › Assuntos › “Prazo”",
+    });
+    expect(pathTargetD4("handoff.defaultDestination", config)).toMatchObject({ section: "equipe", label: "Transferência" });
   });
 });

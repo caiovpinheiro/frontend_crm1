@@ -43,6 +43,7 @@ import { cn } from "@/lib/utils";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
+import { fetchAgents } from "./agents-api";
 import { AgentsListD4 } from "./agents-list-d4";
 import {
   formatUsdToday,
@@ -65,12 +66,6 @@ const PRESET_HINTS: Record<string, string> = {
 };
 // "Primeiros dias" cria etapas de acompanhamento que a tela ainda não edita.
 const HIDDEN_PRESETS = new Set(["onboarding"]);
-
-async function fetchAgents(): Promise<V2AgentRow[]> {
-  const res = await apiFetch("/api/ai-agents-v2");
-  const data = await parseApiResponse<{ agents: V2AgentRow[] }>(res, "Erro ao carregar agentes.");
-  return data.agents;
-}
 
 /** Nome dos modelos (catálogo da organização) para a coluna "Modelo". */
 async function fetchModelNames(): Promise<Map<string, string>> {

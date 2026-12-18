@@ -77,7 +77,9 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { apiFetch, parseApiResponse } from "@/lib/api";
+import { ApiError, apiFetch, parseApiResponse } from "@/lib/api";
+import { toast } from "sonner";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ChipInput } from "@/components/ai-agents/chip-input";
@@ -118,6 +120,11 @@ import type { ValidationFinding } from "./config-validation-target";
 import { ListenHomeCard, ListenTeam } from "./listen-team";
 import { ModelPicker } from "./model-picker";
 import { modelCostNotice, type CatalogModelOption } from "./model-catalog-ui";
+import { AgentEditorD4, AgentEditorErrorD4, AgentEditorSkeletonD4, type SaveState } from "./agent-editor-d4";
+import { AgentHomeD4, AgentKpisD4, type CheckItem } from "./agent-overview-d4";
+import { type SectionId } from "./editor-tabs";
+import { TestChatD4 } from "./test-chat-d4";
+import { useTestChat } from "./use-test-chat";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Tipos
@@ -191,7 +198,7 @@ type KnowledgeDoc = {
   createdAt: string;
 };
 
-type TestResult = {
+export type TestResult = {
   userMessage: string;
   appliedRuleId: string | null;
   appliedRuleName?: string | null;
@@ -267,7 +274,7 @@ const RESPONSE_LENGTH_LABELS: Record<string, string> = {
   long: "Detalhada",
 };
 
-type ChatTurn = {
+export type ChatTurn = {
   id: string;
   userMessage: string;
   result?: TestResult;
@@ -956,8 +963,6 @@ function DestinationPicker({
 // Página: seções no menu lateral + teste sempre ao lado
 // ─────────────────────────────────────────────────────────────────────────────
 
-type SectionId = "inicio" | "quem" | "sabe" | "cuida" | "comeco" | "equipe" | "validacao" | "publicacao" | "testes" | "relatorio";
-
 const SECTIONS: Array<{
   id: SectionId;
   title: string;
@@ -1028,16 +1033,16 @@ const SECTIONS: Array<{
     icon: IconReportAnalytics,
   },
 ];
-const SECTION_IDS = SECTIONS.map((s) => s.id);
+const SECTION_IDS: SectionId[] = [...SECTIONS.map((s) => s.id), "canais"];
 
 /** O que falta, por seção, para o agente poder atender. Vira o ponto vermelho no menu. */
-function pendingBySection(cfg: Record<string, unknown>, hasKey: boolean): Partial<Record<SectionId, string[]>> {
+function pendingBySection(cfg: Record<string, unknown>, hasKey: boolean, channelsAt: SectionId = "publicacao"): Partial<Record<SectionId, string[]>> {
   const out: Partial<Record<SectionId, string[]>> = {};
   const add = (id: SectionId, msg: string) => (out[id] = [...(out[id] ?? []), msg]);
   if (!String(cfg.tone ?? "").trim()) add("quem", "Falta o tom de voz");
   const dest = (cfg.handoff as { defaultDestination?: { id?: string } } | undefined)?.defaultDestination;
   if (!dest?.id) add("equipe", "Falta escolher para quem transferir");
-  if (((cfg.channelIds as string[]) ?? []).length === 0) add("publicacao", "Falta escolher o número de WhatsApp");
+  if (((cfg.channelIds as string[]) ?? []).length === 0) add(channelsAt, "Falta escolher o número de WhatsApp");
   if (!hasKey) add("publicacao", "Falta a conta do modelo de IA");
   return out;
 }
@@ -1062,6 +1067,17 @@ function sectionFromUrl(): SectionId {
   return s && SECTION_IDS.includes(s) ? s : "inicio";
 }
 
+/** Destino escolhido na transferência, para o checklist da D4 ("Departamento: Atendimento"). */
+function destinationText(dest: { type?: string; id?: string } | undefined, catalogs: Catalogs): string | undefined {
+  if (!dest?.id) return undefined;
+  const kind = dest.type ?? "department";
+  const list =
+    kind === "distribution_rule" ? catalogs.distributionRules : kind === "user" ? catalogs.users : kind === "ai_agent" ? catalogs.aiAgents : catalogs.departments;
+  const name = (list ?? []).find((x) => x.id === dest.id)?.name;
+  const label = DEST_KIND_OPTIONS.find((o) => o.value === kind)?.label ?? "Destino";
+  return name ? `${label}: ${name}` : "Não encontrado no CRM";
+}
+
 function formatTime(d: Date): string {
   return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
 }
@@ -1073,13 +1089,23 @@ export default function AIAgentV2EditPage() {
   /** A pessoa confirmou ligar sem número escolhido na versão publicada. */
   const confirmAnyChannel = React.useRef(false);
 
-  const [section, setSection] = React.useState<SectionId>("inicio");
+  const d4 = useUiD4Active();
+  const [sectionState, setSection] = React.useState<SectionId>("inicio");
+  // "Canais e horários" só existe na D4; na interface atual esses cartões ficam em Publicação.
+  const section: SectionId = !d4 && sectionState === "canais" ? "publicacao" : sectionState;
   const [knowTab, setKnowTab] = React.useState("materiais");
   const [careTab, setCareTab] = React.useState("assuntos");
   const [focusTheme, setFocusTheme] = React.useState<{ id: string; at: number } | null>(null);
-  const [testsTab, setTestsTab] = React.useState("whatsapp");
-  const [testOpen, setTestOpen] = React.useState(true);
+  const [testsTabState, setTestsTab] = React.useState<string | null>(null);
+  /** Veio do "Testar" da lista (`?tab=test`): na D4 abre direto na conversa. */
+  const [fromTestLink, setFromTestLink] = React.useState(false);
+  const testsTab = testsTabState ?? (d4 && fromTestLink ? "try" : "whatsapp");
+  // Na D4 o teste começa fechado e abre no botão Testar.
+  const [testOpenState, setTestOpen] = React.useState<boolean | null>(null);
+  const testOpen = testOpenState ?? !d4;
   const isWide = useMinWidth(1280);
+  const isWideD4 = useMinWidth(1180);
+  const [focusTitle, setFocusTitle] = React.useState(0);
   const [config, setConfig] = React.useState<Record<string, unknown> | null>(null);
   const [name, setName] = React.useState("");
   const [active, setActive] = React.useState(true);
@@ -1102,6 +1128,7 @@ export default function AIAgentV2EditPage() {
 
   React.useEffect(() => {
     setSection(sectionFromUrl());
+    setFromTestLink(new URLSearchParams(window.location.search).get("tab") === "test");
   }, []);
 
   const goTo = React.useCallback((next: SectionId) => {
@@ -1125,6 +1152,7 @@ export default function AIAgentV2EditPage() {
         if (t.themeId) setFocusTheme({ id: t.themeId, at: Date.now() });
       }
       goTo(t.section as SectionId);
+      setFocusTitle((n) => n + 1);
     },
     [goTo],
   );
@@ -1235,6 +1263,20 @@ export default function AIAgentV2EditPage() {
   // Ligar com a versão publicada sem número: ele assumiria as conversas novas
   // de qualquer número sem agente próprio. Só liga depois de confirmar.
   const handleActiveChange = async (next: boolean) => {
+    if (d4 && next && !agentQuery.data?.lastVersionNumber) {
+      // A API recusa ligar sem versão publicada; avisa antes de tentar.
+      toast.warning(`Publique a primeira versão antes de ligar ${name || "o agente"}.`);
+      return;
+    }
+    if (d4 && !next) {
+      const ok = await confirm({
+        title: `Desligar ${name || "o agente"}?`,
+        description: "As conversas dos números dele passam para a distribuição normal até você ligar de novo.",
+        confirmLabel: "Desligar",
+        cancelLabel: "Cancelar",
+      });
+      if (!ok) return;
+    }
     if (next) {
       const published = (agentQuery.data?.publishedConfig ?? {}) as { channelIds?: unknown };
       const channels = Array.isArray(published.channelIds) ? published.channelIds.filter(Boolean).length : 0;
@@ -1425,6 +1467,20 @@ export default function AIAgentV2EditPage() {
     queryClient.invalidateQueries({ queryKey: ["ai-agents-v2", id] });
   };
 
+  const chat = useTestChat({
+    agentId: id,
+    dirty,
+    contacts: catalogsQuery.data?.contacts,
+    onSave: async () => saveDraftMutation.mutateAsync(),
+    testAgent,
+  });
+
+  if (d4 && agentQuery.isError && !agentQuery.data) {
+    const status = agentQuery.error instanceof ApiError ? agentQuery.error.status : 0;
+    return <AgentEditorErrorD4 notFound={status === 404} message={agentQuery.error.message} onRetry={() => void agentQuery.refetch()} />;
+  }
+  if (d4 && (agentQuery.isLoading || catalogsQuery.isLoading || !config)) return <AgentEditorSkeletonD4 />;
+
   if (agentQuery.isLoading || catalogsQuery.isLoading || !config) {
     return (
       <AppV2PageShell title="Agente de IA" icon={<IconBrain size={22} />}>
@@ -1446,7 +1502,7 @@ export default function AIAgentV2EditPage() {
 
   const catalogs = catalogsQuery.data ?? ({} as Catalogs);
   const meta = agentQuery.data;
-  const pending = pendingBySection(config, hasKey);
+  const pending = pendingBySection(config, hasKey, d4 ? "canais" : "publicacao");
   if ((validationQuery.data?.blocking ?? 0) > 0) pending.validacao = ["A configuração tem problemas que bloqueiam a publicação"];
   const current = SECTIONS.find((s) => s.id === section) ?? SECTIONS[0];
   const lastVersion = meta.lastVersionNumber;
@@ -1479,7 +1535,7 @@ export default function AIAgentV2EditPage() {
       <span className={cn("hidden text-xs sm:inline", saveError ? "text-destructive" : "text-muted-foreground")}>{saveStatus}</span>
       <RulesExportMenu agentId={id} />
       {section !== "testes" && (
-        <Button variant="ghost" onClick={() => setTestOpen((v) => !v || !isWide)} className="gap-1">
+        <Button variant="ghost" onClick={() => setTestOpen(!testOpen || !isWide)} className="gap-1">
           <IconMessageCircle2 className="size-4" />
           {isWide && testOpen ? "Esconder teste" : "Testar"}
         </Button>
@@ -1522,15 +1578,29 @@ export default function AIAgentV2EditPage() {
     />
   );
 
-  return (
-    <TooltipProvider>
-      <AppV2PageShell
-        title={name || "Novo agente de IA"}
-        icon={<IconBrain size={22} />}
-        actions={headerActions}
-        backHref="/ai-agents-v2"
-        backLabel="Agentes"
-      >
+  const testChatD4 = (onClose?: () => void) => (
+    <TestChatD4
+      chat={chat}
+      agentName={name}
+      models={catalogs.models ?? []}
+      starters={testStarters(config)}
+      onClose={onClose}
+      autoFocus={Boolean(onClose)}
+      renderWhy={(turn) =>
+        turn.result && (
+          <WhyD4
+            result={turn.result}
+            onEditTheme={(themeId) => openTarget({ section: "cuida", tab: "assuntos", themeId })}
+            onEditRule={() => openTarget({ section: "cuida", tab: "atalhos" })}
+            onMaterials={() => openTarget({ section: "sabe", tab: "materiais" })}
+          />
+        )
+      }
+    />
+  );
+
+  const dialogs = (
+      <>
         {dialog}
         {publishInfo && (
           <PublishDialog
@@ -1558,72 +1628,12 @@ export default function AIAgentV2EditPage() {
             onGoTo={openTarget}
           />
         )}
-        <div className="p-2 sm:p-4">
-          {saveError && (
-            <div className="mb-3 flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-              <IconAlertCircle className="size-4 shrink-0" />
-              <span className="flex-1">Não conseguimos salvar: {saveError}</span>
-              <Button size="sm" variant="ghost" onClick={() => saveDraftMutation.mutate()}>
-                Tentar de novo
-              </Button>
-            </div>
-          )}
+      </>
+  );
 
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
-            {/* seções: coluna no desktop, faixa rolável no celular */}
-            <nav
-              aria-label="Seções do agente"
-              className={cn(SURFACE, "flex shrink-0 gap-1 overflow-x-auto p-2 lg:sticky lg:top-4 lg:w-[216px] lg:flex-col lg:overflow-visible lg:p-3")}
-            >
-              {SECTIONS.map((s, idx) => {
-                const on = s.id === section;
-                const todo = (pending[s.id] ?? []).length > 0;
-                const Icon = s.icon;
-                const groupStart = idx === 0 || SECTIONS[idx - 1].group !== s.group;
-                return (
-                  <React.Fragment key={s.id}>
-                    {groupStart && (
-                      <p
-                        className={cn(
-                          "hidden px-3 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/80 lg:block",
-                          idx > 0 && "mt-3 border-t border-border/60 pt-4",
-                        )}
-                      >
-                        {s.group === "config" ? "Configurar" : "Colocar no ar"}
-                      </p>
-                    )}
-                    <button
-                      type="button"
-                      aria-current={on ? "page" : undefined}
-                      onClick={() => goTo(s.id)}
-                      className={cn(
-                        "group flex h-10 shrink-0 items-center gap-2.5 rounded-lg px-2 text-left text-[13.5px] transition-colors",
-                        on
-                          ? "bg-slate-100 font-semibold text-foreground v2-dark:bg-muted"
-                          : "text-foreground/75 hover:bg-slate-50 hover:text-foreground v2-dark:hover:bg-muted/60",
-                      )}
-                    >
-                      <IconChip icon={Icon} tone={s.tone} size="sm" className={cn("size-7 [&>svg]:size-4", !on && "opacity-90")} />
-                      <span className="flex-1 truncate whitespace-nowrap">{s.nav}</span>
-                      {todo && <span aria-label="Falta configurar" className="size-1.5 shrink-0 rounded-full bg-destructive" />}
-                    </button>
-                  </React.Fragment>
-                );
-              })}
-            </nav>
-
-            <main className="min-w-0 flex-1">
-              {/* Com o teste aberto ao lado, coluna de leitura; sem ele, ocupa a largura (limite para telas ultralargas). */}
-              <div className={cn("space-y-5", showSidePanel ? "max-w-[960px]" : "max-w-[1600px]")}>
-                <div className="flex items-center gap-3.5 px-1 pt-1">
-                  <IconChip icon={current.icon} tone={current.tone} size="lg" />
-                  <div className="min-w-0 space-y-0.5">
-                    <h2 className="text-[22px] font-bold leading-tight tracking-tight">{current.title}</h2>
-                    <p className="text-sm text-muted-foreground">{current.intro}</p>
-                  </div>
-                </div>
-
-                {section === "inicio" && (
+  const sections = (
+              <>
+                {section === "inicio" && !d4 && (
                   <div className="space-y-6">
                     <SectionHome
                       config={config}
@@ -1766,12 +1776,13 @@ export default function AIAgentV2EditPage() {
                 )}
                 {section === "equipe" && (
                   <div className="space-y-6">
-                    <StepTeam config={config} catalogs={catalogs} onChange={updateConfig} />
+                    <StepTeam config={config} catalogs={catalogs} onChange={updateConfig} part={d4 ? "equipe" : undefined} />
                     <StepOutputs config={config} onChange={updateConfig} />
                   </div>
                 )}
-                {section === "publicacao" && (
+                {(section === "publicacao" || section === "canais") && (
                   <StepStart
+                    part={d4 ? (section === "canais" ? "canais" : "publicacao") : undefined}
                     agentId={id}
                     config={config}
                     catalogs={catalogs}
@@ -1807,6 +1818,7 @@ export default function AIAgentV2EditPage() {
                     onValidateKey={() => validateKeyMutation.mutate()}
                   />
                 )}
+                {section === "canais" && <StepTeam config={config} catalogs={catalogs} onChange={updateConfig} part="horario" />}
                 {section === "publicacao" && (
                   <VoiceStep
                     agentId={id}
@@ -1845,12 +1857,197 @@ export default function AIAgentV2EditPage() {
                     <TabsContent value="compare">
                       <CompareHuman agentId={id} />
                     </TabsContent>
-                    <TabsContent value="try">{testChat(false)}</TabsContent>
+                    <TabsContent value="try">{d4 ? <section className="d4-scard d4-ag-chatcard">{testChatD4()}</section> : testChat(false)}</TabsContent>
                     <TabsContent value="feedback">
                       <FeedbackReport agentId={id} onNavigate={openTarget} />
                     </TabsContent>
                   </Tabs>
                 )}
+              </>
+  );
+
+  // ── Nova interface (D4): cabeçalho, 9 abas e o teste fechado até pedir ──
+  if (d4) {
+    const goFocus = (next: SectionId) => {
+      goTo(next);
+      setFocusTitle((n) => n + 1);
+    };
+    const showSide = testOpen && isWideD4 && section !== "testes";
+    const openTest = () => {
+      if (isWideD4 && section !== "testes") {
+        setTestOpen(true);
+        return;
+      }
+      setTestsTab("try");
+      goFocus("testes");
+    };
+    const openTests = (tab: string) => {
+      setTestsTab(tab);
+      goFocus("testes");
+    };
+    const saveState: SaveState = saving ? "saving" : saveError ? "error" : dirty ? "pending" : "saved";
+    const themes = ((config.themes as unknown[]) ?? []).length;
+    const materials = ((config.allowedKnowledgeDocIds as unknown[]) ?? []).length;
+    const channelIds = ((config.channelIds as string[]) ?? []).map(String);
+    const dest = (config.handoff as { defaultDestination?: { type?: string; id?: string } } | undefined)?.defaultDestination;
+    const tone = String(config.tone ?? "").trim();
+    const keyHint = [
+      hasOpenaiKey ? `OpenAI${meta.openaiApiKeyHint ? ` · ${meta.openaiApiKeyHint}` : ""}` : null,
+      modelIsClaude && hasAnthropicKey ? `Anthropic${meta.anthropicApiKeyHint ? ` · ${meta.anthropicApiKeyHint}` : ""}` : null,
+    ].filter(Boolean).join(" · ");
+    const checklist: CheckItem[] = [
+      { title: "Tom de voz", detail: tone ? tone.slice(0, 80) : "Como ele fala com o cliente", done: Boolean(tone), required: true, go: "quem" },
+      { title: "Para quem transferir", detail: destinationText(dest, catalogs) ?? "Sem isso, as transferências não chegam a ninguém", done: Boolean(dest?.id), required: true, go: "equipe" },
+      { title: "Conta do modelo de IA", detail: hasKey ? keyHint : "Necessária para testar e publicar", done: hasKey, required: true, go: "publicacao" },
+      {
+        title: "Número de WhatsApp",
+        detail: channelIds.length ? channelIds.map((c) => (catalogs.channels ?? []).find((x) => x.id === c)?.name ?? c).join(", ") : "Onde ele vai atender",
+        done: channelIds.length > 0,
+        required: true,
+        go: "canais",
+      },
+      { title: "Assuntos ou materiais", detail: `${themes} assunto(s) · ${materials} material(is) em uso`, done: themes + materials > 0, required: false, go: "cuida" },
+    ];
+
+    return (
+      <TooltipProvider>
+        {dialogs}
+        <AgentEditorD4
+          name={name}
+          active={active}
+          lastVersion={lastVersion ?? 0}
+          changed={changedSincePublish}
+          save={{ state: saveState, text: saveStatus }}
+          saveError={saveError}
+          onRetrySave={() => saveDraftMutation.mutate()}
+          onActiveChange={(v) => void handleActiveChange(v)}
+          exportMenu={<RulesExportMenu agentId={id} variant="d4" />}
+          testOpen={showSide}
+          onTest={() => (showSide ? setTestOpen(false) : openTest())}
+          onPublish={() => void handlePublish()}
+          publishing={publishMutation.isPending}
+          publishHint={hasKey ? undefined : "Falta a conta do modelo de IA (em Publicação)."}
+          section={section}
+          pending={pending}
+          focusTitle={focusTitle}
+          onSection={goTo}
+          side={showSide ? testChatD4(() => setTestOpen(false)) : null}
+        >
+          {section === "inicio" && (
+            <div className="d4-ag-body">
+              <AgentKpisD4 agentId={id} onReport={() => goFocus("relatorio")} onCompare={() => openTests("compare")} />
+              <AgentHomeD4
+                active={active}
+                lastVersion={lastVersion ?? 0}
+                changed={changedSincePublish}
+                items={checklist}
+                onGo={goFocus}
+                onTest={openTest}
+              />
+              <div className="d4-ag-g2">
+                <FeedbackHomeCard agentId={id} variant="d4" onOpen={() => openTests("feedback")} />
+                <ListenHomeCard
+                  agentId={id}
+                  variant="d4"
+                  onOpen={() => {
+                    setKnowTab("escutar");
+                    goFocus("sabe");
+                  }}
+                />
+              </div>
+              <ConfigReviewCard
+                variant="d4"
+                agentId={id}
+                models={catalogs.models ?? []}
+                defaultModel={(config.model as string) ?? ""}
+                dirty={dirty}
+                saving={saving}
+                onApplied={reloadAfterRestore}
+              />
+            </div>
+          )}
+          {sections}
+        </AgentEditorD4>
+      </TooltipProvider>
+    );
+  }
+
+  return (
+    <TooltipProvider>
+      <AppV2PageShell
+        title={name || "Novo agente de IA"}
+        icon={<IconBrain size={22} />}
+        actions={headerActions}
+        backHref="/ai-agents-v2"
+        backLabel="Agentes"
+      >
+        {dialogs}
+        <div className="p-2 sm:p-4">
+          {saveError && (
+            <div className="mb-3 flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+              <IconAlertCircle className="size-4 shrink-0" />
+              <span className="flex-1">Não conseguimos salvar: {saveError}</span>
+              <Button size="sm" variant="ghost" onClick={() => saveDraftMutation.mutate()}>
+                Tentar de novo
+              </Button>
+            </div>
+          )}
+
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
+            {/* seções: coluna no desktop, faixa rolável no celular */}
+            <nav
+              aria-label="Seções do agente"
+              className={cn(SURFACE, "flex shrink-0 gap-1 overflow-x-auto p-2 lg:sticky lg:top-4 lg:w-[216px] lg:flex-col lg:overflow-visible lg:p-3")}
+            >
+              {SECTIONS.map((s, idx) => {
+                const on = s.id === section;
+                const todo = (pending[s.id] ?? []).length > 0;
+                const Icon = s.icon;
+                const groupStart = idx === 0 || SECTIONS[idx - 1].group !== s.group;
+                return (
+                  <React.Fragment key={s.id}>
+                    {groupStart && (
+                      <p
+                        className={cn(
+                          "hidden px-3 pb-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted-foreground/80 lg:block",
+                          idx > 0 && "mt-3 border-t border-border/60 pt-4",
+                        )}
+                      >
+                        {s.group === "config" ? "Configurar" : "Colocar no ar"}
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      aria-current={on ? "page" : undefined}
+                      onClick={() => goTo(s.id)}
+                      className={cn(
+                        "group flex h-10 shrink-0 items-center gap-2.5 rounded-lg px-2 text-left text-[13.5px] transition-colors",
+                        on
+                          ? "bg-slate-100 font-semibold text-foreground v2-dark:bg-muted"
+                          : "text-foreground/75 hover:bg-slate-50 hover:text-foreground v2-dark:hover:bg-muted/60",
+                      )}
+                    >
+                      <IconChip icon={Icon} tone={s.tone} size="sm" className={cn("size-7 [&>svg]:size-4", !on && "opacity-90")} />
+                      <span className="flex-1 truncate whitespace-nowrap">{s.nav}</span>
+                      {todo && <span aria-label="Falta configurar" className="size-1.5 shrink-0 rounded-full bg-destructive" />}
+                    </button>
+                  </React.Fragment>
+                );
+              })}
+            </nav>
+
+            <main className="min-w-0 flex-1">
+              {/* Com o teste aberto ao lado, coluna de leitura; sem ele, ocupa a largura (limite para telas ultralargas). */}
+              <div className={cn("space-y-5", showSidePanel ? "max-w-[960px]" : "max-w-[1600px]")}>
+                <div className="flex items-center gap-3.5 px-1 pt-1">
+                  <IconChip icon={current.icon} tone={current.tone} size="lg" />
+                  <div className="min-w-0 space-y-0.5">
+                    <h2 className="text-[22px] font-bold leading-tight tracking-tight">{current.title}</h2>
+                    <p className="text-sm text-muted-foreground">{current.intro}</p>
+                  </div>
+                </div>
+
+                {sections}
               </div>
             </main>
 
@@ -2293,6 +2490,7 @@ function AnthropicKeyField({
 }
 
 function StepStart({
+  part,
   agentId,
   config,
   catalogs,
@@ -2316,6 +2514,8 @@ function StepStart({
   onChange,
   onValidateKey,
 }: {
+  /** D4: "canais" mostra onde ele atende e como responde; "publicacao", o resto. Sem valor, tudo. */
+  part?: "canais" | "publicacao";
   /** Para "Atualizar modelos" usar a chave deste agente primeiro. */
   agentId?: string;
   config: Record<string, unknown>;
@@ -2353,43 +2553,8 @@ function StepStart({
   const hasKeyForPublish = hasOpenai && (!modelIsClaude || hasAnthropic);
   const showRealClientWarning = active && channelIds.length > 0 && allowedPhoneNumbers.length === 0;
 
-  return (
-    <div className="space-y-6">
-      <SectionCard title="Estado do agente" description="Se ele está atendendo e qual versão o WhatsApp usa.">
-        {!hideName && (
-          <Field label="Nome do agente">
-            <Input value={name} onChange={(e) => onNameChange(e.target.value)} placeholder="Ex.: Atendimento" />
-          </Field>
-        )}
-        <div className="flex items-center justify-between gap-3 rounded-xl border px-4 py-3">
-          <div>
-            <p className="text-sm font-semibold">{active ? "Ligado" : "Desligado"}</p>
-            <p className="text-xs text-muted-foreground">
-              {active
-                ? "Atende nos números escolhidos com a versão publicada."
-                : "As conversas dos números escolhidos vão para a distribuição normal."}
-            </p>
-          </div>
-          <Switch checked={active} onCheckedChange={onActiveChange} id="active" aria-label="Ligar ou desligar o agente" />
-        </div>
-        <p className="text-xs text-muted-foreground">
-          {publishedVersionNumber
-            ? hasUnpublishedChanges
-              ? `O WhatsApp usa a versão ${publishedVersionNumber}. O que você mudou depois só vale no teste até publicar.`
-              : `O WhatsApp usa a versão ${publishedVersionNumber}, igual ao que está aqui.`
-            : "Ainda não publicado: ele só responde no teste."}
-        </p>
-        {showRealClientWarning && (
-          <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-            <IconAlertCircle className="mt-0.5 size-4 shrink-0" />
-            <div>
-              <p className="font-medium">Ele vai responder clientes reais.</p>
-              <p className="text-xs">Está ligado, com número escolhido e sem números na fase de teste. Para testar só com alguns números, preencha a fase de teste abaixo.</p>
-            </div>
-          </div>
-        )}
-      </SectionCard>
-
+  const channelCards = (
+    <>
       <SectionCard title="Onde ele atende" description="Os números de WhatsApp que passam as conversas para este agente.">
         <Field label="Números de WhatsApp que ele atende">
           <MultiSelectPopover
@@ -2437,6 +2602,48 @@ function StepStart({
           ))}
         </div>
       </SectionCard>
+    </>
+  );
+  if (part === "canais") return <div className="space-y-6">{channelCards}</div>;
+
+  return (
+    <div className="space-y-6">
+      <SectionCard title="Estado do agente" description="Se ele está atendendo e qual versão o WhatsApp usa.">
+        {!hideName && (
+          <Field label="Nome do agente">
+            <Input value={name} onChange={(e) => onNameChange(e.target.value)} placeholder="Ex.: Atendimento" />
+          </Field>
+        )}
+        <div className="flex items-center justify-between gap-3 rounded-xl border px-4 py-3">
+          <div>
+            <p className="text-sm font-semibold">{active ? "Ligado" : "Desligado"}</p>
+            <p className="text-xs text-muted-foreground">
+              {active
+                ? "Atende nos números escolhidos com a versão publicada."
+                : "As conversas dos números escolhidos vão para a distribuição normal."}
+            </p>
+          </div>
+          <Switch checked={active} onCheckedChange={onActiveChange} id="active" aria-label="Ligar ou desligar o agente" />
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {publishedVersionNumber
+            ? hasUnpublishedChanges
+              ? `O WhatsApp usa a versão ${publishedVersionNumber}. O que você mudou depois só vale no teste até publicar.`
+              : `O WhatsApp usa a versão ${publishedVersionNumber}, igual ao que está aqui.`
+            : "Ainda não publicado: ele só responde no teste."}
+        </p>
+        {showRealClientWarning && (
+          <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+            <IconAlertCircle className="mt-0.5 size-4 shrink-0" />
+            <div>
+              <p className="font-medium">Ele vai responder clientes reais.</p>
+              <p className="text-xs">Está ligado, com número escolhido e sem números na fase de teste. Para testar só com alguns números, preencha a fase de teste {part ? "em Canais e horários" : "abaixo"}.</p>
+            </div>
+          </div>
+        )}
+      </SectionCard>
+
+      {!part && channelCards}
 
       <SectionCard
         title="Modelo de IA"
@@ -6435,10 +6642,13 @@ function DepartmentHandoffCard({
 }
 
 function StepTeam({
+  part,
   config,
   catalogs,
   onChange,
 }: {
+  /** D4: o horário fica em Canais e horários ("horario"); o resto, em Transferência ("equipe"). Sem valor, tudo. */
+  part?: "horario" | "equipe";
   config: Record<string, unknown>;
   catalogs: Catalogs;
   onChange: (path: string, value: unknown) => void;
@@ -6446,114 +6656,7 @@ function StepTeam({
   const handoff = getPath(config, "handoff", {}) as Record<string, unknown>;
   const bh = getPath(config, "businessHours", null) as Record<string, unknown> | null;
 
-  return (
-    <div className="space-y-6">
-      <SectionCard title="Para quem ele passa a conversa" description="Vale sempre que nenhum assunto ou atalho disser outro destino.">
-        <Field label="Destino">
-          <DestinationPicker
-            value={handoff.defaultDestination as DestinationValue | undefined}
-            catalogs={catalogs}
-            agentTransferScope={!!handoff.transferScope}
-            onChange={(v) => onChange("handoff.defaultDestination", v)}
-            hideMessage
-          />
-          {!(handoff.defaultDestination as { id?: string } | undefined)?.id && (
-            <p className="text-xs text-destructive">Obrigatório: sem isso, as transferências não chegam a ninguém.</p>
-          )}
-        </Field>
-        <Field
-          label="Etapa ao chamar a equipe"
-          hint="Vazio: a transferência não muda a etapa do negócio. Com uma etapa, o card vai para ela antes de distribuir — no atalho, no pedido do agente e no sentimento. Não vale quando o destino é outro agente de IA."
-        >
-          <Select
-            value={(typeof handoff.moveToStageId === "string" && handoff.moveToStageId) || "__none__"}
-            onValueChange={(v) => onChange("handoff.moveToStageId", v === "__none__" ? "" : v)}
-          >
-            <SelectTrigger><SelectValue placeholder="Não mover" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="__none__">Não mover</SelectItem>
-              {(catalogs.pipelines ?? []).flatMap((p) =>
-                (p.stages ?? []).map((s) => (
-                  <SelectItem key={s.id} value={s.id}>{p.name} › {s.name}</SelectItem>
-                )),
-              )}
-            </SelectContent>
-          </Select>
-        </Field>
-        <Field label="Mensagem ao passar para a equipe">
-          <Textarea
-            value={(handoff.message as string) ?? ""}
-            onChange={(e) => onChange("handoff.message", e.target.value)}
-          />
-        </Field>
-      </SectionCard>
-
-      <DepartmentHandoffCard config={config} onChange={onChange} />
-
-      <LeadsHandoffCard config={config} catalogs={catalogs} onChange={onChange} />
-
-      <SectionCard
-        title="Palavras que pedem uma pessoa"
-        description="Numa mensagem curta (até 4 palavras), qualquer uma delas conta como pedido de atendente. Vale a palavra inteira: o plural ou uma palavra parecida não conta — se quiser, inclua o plural aqui. O atalho “Pedido de humano” usa esta lista junto com as palavras dele."
-      >
-        <ChipInput
-          values={((handoff.humanRequestKeywords as string[]) ?? []).map(String)}
-          onChange={(v) => onChange("handoff.humanRequestKeywords", v)}
-          placeholder="atendente"
-        />
-        <p className="text-xs text-muted-foreground">
-          Tire daqui palavras que também aparecem em nomes de produtos, áreas ou serviços. Frases como “falar com atendente” e “falar com a equipe”
-          valem sempre, mesmo com a lista vazia.
-        </p>
-      </SectionCard>
-
-      <SectionCard
-        title="Quando o cliente pede uma pessoa e já diz o assunto"
-        description="Ex.: “quero falar com um atendente, não consigo emitir a segunda via”. Pedido sem assunto continua igual: o agente pergunta uma vez o que a pessoa precisa e transfere na mensagem seguinte."
-      >
-        <Segmented
-          value={(handoff.humanRequestWithSubject as string) === "transfer" ? "transfer" : "answer_first"}
-          onChange={(v) => onChange("handoff.humanRequestWithSubject", v)}
-          options={[
-            { value: "answer_first", label: "Tentar resolver antes" },
-            { value: "transfer", label: "Transferir direto" },
-          ]}
-        />
-        <p className="text-xs text-muted-foreground">
-          {(handoff.humanRequestWithSubject as string) === "transfer"
-            ? "Transfere na hora, sem responder o assunto. O assunto vai no resumo para a equipe."
-            : "Responde o assunto e oferece passar para a equipe se não resolver (texto “Oferta de atendente” em Mensagens automáticas). Se o cliente pedir de novo ou disser que não resolveu, transfere."}
-        </p>
-      </SectionCard>
-
-      <SectionCard
-        title="Se o cliente escrever enquanto espera na fila"
-        description="Depois de transferir, a conversa espera um atendente. Se o cliente escrever de novo e ninguém da equipe tiver assumido, a conversa volta para o agente."
-      >
-        <Segmented
-          value={(handoff.whileQueued as string) === "answer" ? "answer" : "notify"}
-          onChange={(v) => onChange("handoff.whileQueued", v)}
-          options={[
-            { value: "notify", label: "Só avisar que está na fila" },
-            { value: "answer", label: "Responder normalmente" },
-          ]}
-        />
-        <Field
-          label="Aviso de fila"
-          hint="Vazio: “Você já está na fila de atendimento. Em instantes alguém da equipe continua com você por aqui.” Em “Responder normalmente”, se ele decidir transferir de novo, manda só este aviso."
-        >
-          <Textarea value={(handoff.queuedMessage as string) ?? ""} onChange={(e) => onChange("handoff.queuedMessage", e.target.value)} />
-        </Field>
-      </SectionCard>
-
-      <WaitEstimateCard
-        value={handoff.waitEstimate as WaitEstimateValue | undefined}
-        onChange={(key, v) => onChange(`handoff.waitEstimate.${key}`, v)}
-        destinationType={(handoff.defaultDestination as { type?: string } | undefined)?.type}
-        businessHoursEnabled={!!bh?.enabled}
-        tabulations={catalogs.tabulations ?? []}
-      />
-
+  const hoursCard = (
       <SectionCard title="Horário de atendimento" description="Expediente da equipe. Fora dele, o agente segue respondendo; ao transferir ou avisar a fila, acrescenta quando a equipe volta. Também vale para a condição &quot;Fora do horário&quot; das regras.">
         <div className="flex items-center gap-3">
           <Switch
@@ -6669,6 +6772,118 @@ function StepTeam({
           </>
         )}
       </SectionCard>
+  );
+  if (part === "horario") return hoursCard;
+
+  return (
+    <div className="space-y-6">
+      <SectionCard title="Para quem ele passa a conversa" description="Vale sempre que nenhum assunto ou atalho disser outro destino.">
+        <Field label="Destino">
+          <DestinationPicker
+            value={handoff.defaultDestination as DestinationValue | undefined}
+            catalogs={catalogs}
+            agentTransferScope={!!handoff.transferScope}
+            onChange={(v) => onChange("handoff.defaultDestination", v)}
+            hideMessage
+          />
+          {!(handoff.defaultDestination as { id?: string } | undefined)?.id && (
+            <p className="text-xs text-destructive">Obrigatório: sem isso, as transferências não chegam a ninguém.</p>
+          )}
+        </Field>
+        <Field
+          label="Etapa ao chamar a equipe"
+          hint="Vazio: a transferência não muda a etapa do negócio. Com uma etapa, o card vai para ela antes de distribuir — no atalho, no pedido do agente e no sentimento. Não vale quando o destino é outro agente de IA."
+        >
+          <Select
+            value={(typeof handoff.moveToStageId === "string" && handoff.moveToStageId) || "__none__"}
+            onValueChange={(v) => onChange("handoff.moveToStageId", v === "__none__" ? "" : v)}
+          >
+            <SelectTrigger><SelectValue placeholder="Não mover" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__none__">Não mover</SelectItem>
+              {(catalogs.pipelines ?? []).flatMap((p) =>
+                (p.stages ?? []).map((s) => (
+                  <SelectItem key={s.id} value={s.id}>{p.name} › {s.name}</SelectItem>
+                )),
+              )}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label="Mensagem ao passar para a equipe">
+          <Textarea
+            value={(handoff.message as string) ?? ""}
+            onChange={(e) => onChange("handoff.message", e.target.value)}
+          />
+        </Field>
+      </SectionCard>
+
+      <DepartmentHandoffCard config={config} onChange={onChange} />
+
+      <LeadsHandoffCard config={config} catalogs={catalogs} onChange={onChange} />
+
+      <SectionCard
+        title="Palavras que pedem uma pessoa"
+        description="Numa mensagem curta (até 4 palavras), qualquer uma delas conta como pedido de atendente. Vale a palavra inteira: o plural ou uma palavra parecida não conta — se quiser, inclua o plural aqui. O atalho “Pedido de humano” usa esta lista junto com as palavras dele."
+      >
+        <ChipInput
+          values={((handoff.humanRequestKeywords as string[]) ?? []).map(String)}
+          onChange={(v) => onChange("handoff.humanRequestKeywords", v)}
+          placeholder="atendente"
+        />
+        <p className="text-xs text-muted-foreground">
+          Tire daqui palavras que também aparecem em nomes de produtos, áreas ou serviços. Frases como “falar com atendente” e “falar com a equipe”
+          valem sempre, mesmo com a lista vazia.
+        </p>
+      </SectionCard>
+
+      <SectionCard
+        title="Quando o cliente pede uma pessoa e já diz o assunto"
+        description="Ex.: “quero falar com um atendente, não consigo emitir a segunda via”. Pedido sem assunto continua igual: o agente pergunta uma vez o que a pessoa precisa e transfere na mensagem seguinte."
+      >
+        <Segmented
+          value={(handoff.humanRequestWithSubject as string) === "transfer" ? "transfer" : "answer_first"}
+          onChange={(v) => onChange("handoff.humanRequestWithSubject", v)}
+          options={[
+            { value: "answer_first", label: "Tentar resolver antes" },
+            { value: "transfer", label: "Transferir direto" },
+          ]}
+        />
+        <p className="text-xs text-muted-foreground">
+          {(handoff.humanRequestWithSubject as string) === "transfer"
+            ? "Transfere na hora, sem responder o assunto. O assunto vai no resumo para a equipe."
+            : "Responde o assunto e oferece passar para a equipe se não resolver (texto “Oferta de atendente” em Mensagens automáticas). Se o cliente pedir de novo ou disser que não resolveu, transfere."}
+        </p>
+      </SectionCard>
+
+      <SectionCard
+        title="Se o cliente escrever enquanto espera na fila"
+        description="Depois de transferir, a conversa espera um atendente. Se o cliente escrever de novo e ninguém da equipe tiver assumido, a conversa volta para o agente."
+      >
+        <Segmented
+          value={(handoff.whileQueued as string) === "answer" ? "answer" : "notify"}
+          onChange={(v) => onChange("handoff.whileQueued", v)}
+          options={[
+            { value: "notify", label: "Só avisar que está na fila" },
+            { value: "answer", label: "Responder normalmente" },
+          ]}
+        />
+        <Field
+          label="Aviso de fila"
+          hint="Vazio: “Você já está na fila de atendimento. Em instantes alguém da equipe continua com você por aqui.” Em “Responder normalmente”, se ele decidir transferir de novo, manda só este aviso."
+        >
+          <Textarea value={(handoff.queuedMessage as string) ?? ""} onChange={(e) => onChange("handoff.queuedMessage", e.target.value)} />
+        </Field>
+      </SectionCard>
+
+      <WaitEstimateCard
+        value={handoff.waitEstimate as WaitEstimateValue | undefined}
+        onChange={(key, v) => onChange(`handoff.waitEstimate.${key}`, v)}
+        destinationType={(handoff.defaultDestination as { type?: string } | undefined)?.type}
+        businessHoursEnabled={!!bh?.enabled}
+        tabulations={catalogs.tabulations ?? []}
+      />
+
+      {!part && hoursCard}
 
       <SystemMessagesCard config={config} onChange={onChange} />
     </div>
@@ -7298,6 +7513,108 @@ function WhyPanel({ result, onEditTheme, onEditRule }: {
   );
 }
 
+/** Começos de conversa do teste na D4: "oi" e exemplos dos assuntos do agente. */
+function testStarters(config: Record<string, unknown>): string[] {
+  const themes = (config.themes as Array<{ examples?: unknown; enabled?: boolean }> | undefined) ?? [];
+  const examples = themes
+    .filter((t) => t.enabled !== false)
+    .map((t) => (Array.isArray(t.examples) ? String(t.examples[0] ?? "").trim() : ""))
+    .filter(Boolean);
+  return [...new Set(["oi", ...(examples.length ? examples : ["preciso de ajuda", "quero falar com alguém"])])].slice(0, 4);
+}
+
+/** "Por que respondeu isso" na D4 (protótipo `.ag-why`): o mesmo conteúdo do `WhyPanel`, em lista. */
+function WhyD4({
+  result: r,
+  onEditTheme,
+  onEditRule,
+  onMaterials,
+}: {
+  result: TestResult;
+  onEditTheme: (themeId: string) => void;
+  onEditRule: () => void;
+  onMaterials: () => void;
+}) {
+  const executed = r.executedActions.map((a) => normalizeActionEntry(a as Record<string, unknown>));
+  const discarded = r.discardedActions.map((a) => normalizeActionEntry(a as Record<string, unknown>));
+  const entries = (o?: Record<string, unknown> | null) => Object.entries(o ?? {}).map(([k, v]) => `${k}: ${formatCrmValue(v).slice(0, 200)}`);
+  const contact = entries(r.crmContext?.contact);
+  const deal = entries(r.crmContext?.selectedDeal);
+  const deals = r.crmContext?.deals?.length ?? 0;
+  const wait = r.waitEstimate;
+  const rows: Array<[string, React.ReactNode[]]> = [
+    ["Por quê", [r.reason || "Sem motivo informado."]],
+    ["Atalho", [r.appliedRuleName ?? r.appliedRuleId ?? "Nenhum (o modelo decidiu)"]],
+    ["Assunto", [r.themeName ?? r.themeId ?? "Nenhum assunto reconhecido"]],
+    [
+      "Materiais",
+      r.ragChunks.length
+        ? r.ragChunks.map((c) => `${c.docTitle ? `${c.docTitle}: ` : ""}${(c.text ?? "").slice(0, 220) || "(sem trecho)"}`)
+        : ["Nenhum trecho usado."],
+    ],
+    ["Contato", contact.length ? contact : ["Nenhum contato encontrado para esta conversa."]],
+    [
+      "Negócio",
+      [
+        ...(deal.length ? deal : ["Nenhum negócio selecionado."]),
+        ...(r.dealSelectionReason ? [r.dealSelectionReason] : []),
+        ...(deals > 1 && !r.crmContext?.selectedDeal ? [`${deals} negócios abertos encontrados. Aguardando escolha do cliente.`] : []),
+      ],
+    ],
+    ["Resultado", [r.handoff ? "Passou para a equipe" : r.closed ? "Encerrou a conversa" : "Respondeu o cliente"]],
+    ["Regras gerais", r.globalRules ?? []],
+    ["Tom", r.tone ? [r.tone] : []],
+    ["Tamanho", r.responseLength ? [RESPONSE_LENGTH_LABELS[r.responseLength] ?? r.responseLength] : []],
+    ["Consultas", r.toolCalls.map((t) => `${toolLabel(t.toolName)} → ${JSON.stringify(t.result).slice(0, 160)}`)],
+    ["Ações", executed.map((a) => a.label)],
+    ["Ações descartadas", discarded.map((a) => `${a.label} — ${a.reason ?? "Não permitida neste contexto."}`)],
+    ["Espera na fila", wait ? [<WaitEstimateWhy key="wait" facts={wait} />] : []],
+    [
+      "Avisos",
+      [
+        ...(r.expandedByLength ? ["Resposta foi curta demais; o modelo foi chamado de novo com mais espaço."] : []),
+        ...(r.scrubbedFields?.length
+          ? ["Campos marcados apenas como “Ler” apareceram no texto do modelo e foram removidos antes de ir ao cliente."]
+          : []),
+      ],
+    ],
+    ["Uso", [`${r.inputTokens + r.outputTokens} tokens · ${r.latencyMs} ms`]],
+  ];
+  return (
+    <div className="d4-ag-whyp">
+      <dl className="d4-ag-why">
+        {rows
+          .filter(([, values]) => values.length > 0)
+          .map(([label, values]) => (
+            <React.Fragment key={label}>
+              <dt>{label}</dt>
+              <dd>
+                {values.map((v, i) => (
+                  <div key={i}>{v}</div>
+                ))}
+              </dd>
+            </React.Fragment>
+          ))}
+      </dl>
+      <div className="d4-ag-whygo">
+        {r.appliedRuleId ? (
+          <button type="button" className="d4-btn" data-variant="ghost" onClick={onEditRule}>
+            Ajustar o atalho
+          </button>
+        ) : null}
+        {r.themeId ? (
+          <button type="button" className="d4-btn" data-variant="ghost" onClick={() => onEditTheme(r.themeId!)}>
+            Ajustar o assunto
+          </button>
+        ) : null}
+        <button type="button" className="d4-btn" data-variant="ghost" onClick={onMaterials}>
+          Ver materiais
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /**
  * Teto de gasto do agente. Passou do teto: a conversa vai para a equipe
  * (mensagem de transferência) até virar o dia/mês no fuso do horário de
@@ -7374,105 +7691,20 @@ function StepTestPublish({
   onGoToRule?: (ruleId: string) => void;
 }) {
   const [message, setMessage] = React.useState("");
-  const [turns, setTurns] = React.useState<ChatTurn[]>([]);
-  const [testing, setTesting] = React.useState(false);
   const [openWhyId, setOpenWhyId] = React.useState<string | null>(null);
-  const [testContactId, setTestContactId] = React.useState<string>("");
-  const [contactSearch, setContactSearch] = React.useState("");
-  const [debouncedContactSearch, setDebouncedContactSearch] = React.useState("");
-  const [testStage, setTestStage] = React.useState<TestResult["stage"]>("idle");
-  /** Outro modelo só no teste (vazio = o do agente). */
-  const [testModel, setTestModel] = React.useState("");
   const scrollRef = React.useRef<HTMLDivElement>(null);
-
-  React.useEffect(() => {
-    const t = setTimeout(() => setDebouncedContactSearch(contactSearch.trim()), 300);
-    return () => clearTimeout(t);
-  }, [contactSearch]);
-
-  const contactsQuery = useQuery({
-    queryKey: ["ai-agents-v2-test-contacts", debouncedContactSearch],
-    queryFn: async () => {
-      const res = await apiFetch(`/api/contacts?search=${encodeURIComponent(debouncedContactSearch)}&perPage=20`);
-      return parseApiResponse<{ items: Array<{ id: string; name: string | null; phone: string | null; email: string | null }> }>(
-        res,
-        "Erro ao buscar contatos.",
-      );
-    },
-    enabled: debouncedContactSearch.length >= 2,
-    staleTime: 60_000,
-  });
-
-  const selectedContact = React.useMemo(() => {
-    if (!testContactId) return null;
-    return (
-      (catalogs.contacts ?? []).find((c) => c.id === testContactId) ??
-      contactsQuery.data?.items.find((c) => c.id === testContactId) ??
-      null
-    );
-  }, [testContactId, catalogs.contacts, contactsQuery.data]);
-
-  const contactOptions = React.useMemo(() => {
-    const generic = { value: "", label: "Contato genérico" };
-    const searched = (contactsQuery.data?.items ?? []).map((c) => ({
-      value: c.id,
-      label: c.name || c.phone || c.email || c.id,
-      sub: c.phone || c.email || undefined,
-    }));
-    const selectedOption = selectedContact
-      ? {
-          value: selectedContact.id,
-          label: selectedContact.name || selectedContact.phone || selectedContact.email || selectedContact.id,
-          sub: selectedContact.phone || selectedContact.email || undefined,
-        }
-      : undefined;
-    const options: Array<{ value: string; label: string; sub?: string }> = [generic];
-    if (selectedOption && !searched.some((s) => s.value === selectedOption.value)) {
-      options.push(selectedOption);
-    }
-    options.push(...searched);
-    return options;
-  }, [contactsQuery.data, selectedContact]);
+  const chat = useTestChat({ agentId, dirty, contacts: catalogs.contacts, onSave, testAgent });
+  const { turns, testing, contactOptions, contactId: testContactId, setContactId: setTestContactId, setContactSearch, model: testModel, setModel: setTestModel } = chat;
 
   React.useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [turns, testing]);
 
-  const runTest = async (choice?: string) => {
-    const text = (choice ?? message).trim();
-    if (!text) return;
-    if (dirty) await onSave();
-    const turnId = `t_${Date.now()}`;
-    const history: Array<{ role: "user" | "assistant"; content: string }> = [];
-    for (const t of turns) {
-      history.push({ role: "user", content: t.userMessage });
-      // Com botões, o histórico leva a marca "[Botões: …]", como na conversa real.
-      const agentText = [t.result?.interactive?.displayContent ?? t.result?.reply, t.result?.materialText]
-        .filter((part): part is string => typeof part === "string" && part.trim().length > 0)
-        .join("\n\n");
-      if (agentText) history.push({ role: "assistant", content: agentText });
-    }
-    setTurns((prev) => [...prev, { id: turnId, userMessage: text }]);
-    if (choice === undefined) setMessage("");
-    setTesting(true);
-    try {
-      const lastThemeId = [...turns].reverse().find((t) => t.result?.themeId)?.result?.themeId ?? null;
-      const r = await testAgent(agentId, text, history, testContactId || undefined, testStage, lastThemeId, testModel || undefined);
-      setTurns((prev) => prev.map((t) => (t.id === turnId ? { ...t, result: r } : t)));
-      if (r.stage) setTestStage(r.stage);
-    } catch (err) {
-      setTurns((prev) =>
-        prev.map((t) => (t.id === turnId ? { ...t, error: err instanceof Error ? err.message : "Erro no teste" } : t)),
-      );
-    } finally {
-      setTesting(false);
-    }
-  };
+  const runTest = (choice?: string) => chat.send(choice ?? message, choice === undefined ? () => setMessage("") : undefined);
 
   const restart = () => {
-    setTurns([]);
+    chat.restart();
     setOpenWhyId(null);
-    setTestStage("idle");
   };
 
   const contactPicker = (

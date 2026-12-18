@@ -199,6 +199,23 @@ const SOURCE_OPTIONS = [
   { value: "import", label: "Anexar conversas" },
 ] as const;
 
+/** Comparações já feitas, da mais nova para a mais antiga. */
+export function replayRunsQuery(agentId: string) {
+  return {
+    queryKey: ["ai-agents-v2-replay-runs", agentId],
+    queryFn: async () => {
+      const res = await apiFetch(`/api/ai-agents-v2/${agentId}/replay`);
+      return parseApiResponse<{ runs: Run[] }>(res, "Erro ao carregar comparações.");
+    },
+  };
+}
+
+/** % de pontos em que o agente acertou como a pessoa, na última comparação terminada. */
+export function lastComparison(runs: ReadonlyArray<Pick<Run, "status" | "summary">>): number | null {
+  const g = runs.find((r) => r.status === "done" && (r.summary?.geral.avaliados ?? 0) > 0)?.summary?.geral;
+  return g ? Math.round((g.resolveuComoHumano / g.avaliados) * 100) : null;
+}
+
 function pct(n: number, d: number): string {
   return d > 0 ? `${Math.round((n / d) * 100)}%` : "—";
 }
@@ -461,11 +478,7 @@ export function CompareHuman({ agentId }: { agentId: string }) {
   });
 
   const runs = useQuery({
-    queryKey: ["ai-agents-v2-replay-runs", agentId],
-    queryFn: async () => {
-      const res = await apiFetch(`/api/ai-agents-v2/${agentId}/replay`);
-      return parseApiResponse<{ runs: Run[] }>(res, "Erro ao carregar comparações.");
-    },
+    ...replayRunsQuery(agentId),
     refetchInterval: (q) => ((q.state.data?.runs ?? []).some((r) => r.status === "running") ? 5000 : false),
   });
 

@@ -56,7 +56,11 @@ function fileNameFrom(res: Response, fallback: string): string {
   return /filename="([^"]+)"/.exec(cd)?.[1] ?? fallback;
 }
 
-export function RulesExportMenu({ agentId }: { agentId: string }) {
+export function RulesExportMenu({ agentId, variant }: { agentId: string; variant?: "d4" }) {
+  const d4 = variant === "d4";
+  const itemClass = cn("flex flex-col items-start gap-0.5", d4 && "d4-menu-item d4-ag-mi");
+  const titleClass = d4 ? "block" : "text-sm font-medium";
+  const hintClass = d4 ? "d4-menu-d" : "text-xs text-muted-foreground";
   const [busy, setBusy] = React.useState(false);
 
   const download = async (c: Choice) => {
@@ -88,22 +92,25 @@ export function RulesExportMenu({ agentId }: { agentId: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        data-variant={d4 ? "ghost" : undefined}
         className={cn(
-          "inline-flex h-9 items-center gap-1 rounded-md px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50",
+          d4
+            ? "d4-btn d4-ag-hb"
+            : "inline-flex h-9 items-center gap-1 rounded-md px-3 text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:opacity-50",
         )}
         aria-label="Exportar regras"
         title="Exportar as regras do agente para revisar gaps"
       >
         {busy ? <IconLoader2 className="size-4 animate-spin" /> : <IconDownload className="size-4" />}
-        <span className="hidden sm:inline">Exportar regras</span>
+        <span className={d4 ? "d4-ag-hide-sm" : "hidden sm:inline"}>Exportar regras</span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[min(300px,calc(100vw-2rem))]">
+      <DropdownMenuContent align="end" className={cn("w-[min(300px,calc(100vw-2rem))]", d4 && "d4-menu")}>
         <DropdownMenuLabel>Exportar regras</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {CHOICES.map((c) => (
-          <DropdownMenuItem key={`${c.version}-${c.format}`} onClick={() => !busy && void download(c)} className="flex flex-col items-start gap-0.5">
-            <span className="text-sm font-medium">{c.label}</span>
-            <span className="text-xs text-muted-foreground">{c.hint}</span>
+          <DropdownMenuItem key={`${c.version}-${c.format}`} onClick={() => !busy && void download(c)} className={itemClass}>
+            <span className={titleClass}>{c.label}</span>
+            <span className={hintClass}>{c.hint}</span>
           </DropdownMenuItem>
         ))}
         <DropdownMenuSeparator />
@@ -114,10 +121,10 @@ export function RulesExportMenu({ agentId }: { agentId: string }) {
               .then(() => toast.success("Prompt copiado. Cole numa IA junto da ficha e do CSV do relatório de ações."))
               .catch(() => toast.error("Não foi possível copiar."));
           }}
-          className="flex flex-col items-start gap-0.5"
+          className={itemClass}
         >
-          <span className="text-sm font-medium">Copiar prompt para IA</span>
-          <span className="text-xs text-muted-foreground">Para achar gaps cruzando a ficha com o relatório de ações</span>
+          <span className={titleClass}>Copiar prompt para IA</span>
+          <span className={hintClass}>Para achar gaps cruzando a ficha com o relatório de ações</span>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <p className="px-2 py-1.5 text-xs text-muted-foreground">
