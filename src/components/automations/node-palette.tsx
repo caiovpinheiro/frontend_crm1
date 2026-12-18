@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type DragEvent } from "react";
 import {
   IconPin,
   IconPinFilled,
@@ -15,6 +15,7 @@ import type { ActionStepType } from "@/lib/automation-workflow";
 import { stepTypeLabel } from "@/lib/automation-workflow";
 
 import { DISTRIBUTION_LEADS_ENTRY, stepColor, stepIcon } from "./add-step-node";
+import { NodePaletteD4 } from "./node-palette-d4";
 
 function normalize(s: string) {
   return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -46,14 +47,24 @@ export function readPaletteDragType(
   return { type: raw as ActionStepType };
 }
 
-type PaletteItem = {
+function writePaletteDrag(e: DragEvent, { type, presetConfig }: PaletteItem) {
+  e.dataTransfer.setData(
+    PALETTE_DRAG_TYPE,
+    presetConfig ? JSON.stringify({ type, presetConfig }) : type,
+  );
+  e.dataTransfer.effectAllowed = "copy";
+}
+
+export type PaletteItem = {
   type: ActionStepType;
   /** Rótulo próprio (variante); default = stepTypeLabel(type). */
   label?: string;
   presetConfig?: Record<string, unknown>;
 };
 
-const GROUPS: { title: string; items: PaletteItem[] }[] = [
+export type PaletteGroup = { title: string; items: PaletteItem[] };
+
+const GROUPS: PaletteGroup[] = [
   {
     title: "Ações",
     items: [
@@ -131,8 +142,13 @@ export function NodePalette({
   pinned,
   onTogglePin,
   onAdd,
+  variant = "classic",
+  onClose,
 }: {
   className?: string;
+  variant?: "classic" | "d4";
+  /** Só na D4: botão de fechar a gaveta. */
+  onClose?: () => void;
   pinned?: boolean;
   onTogglePin?: () => void;
   onAdd?: (type: ActionStepType, presetConfig?: Record<string, unknown>) => void;
@@ -155,6 +171,21 @@ export function NodePalette({
       };
     }).filter((g) => g.items.length > 0);
   }, [q]);
+
+  if (variant === "d4") {
+    return (
+      <NodePaletteD4
+        groups={filteredGroups}
+        query={query}
+        onQuery={setQuery}
+        pinned={!!pinned}
+        onTogglePin={onTogglePin}
+        onClose={onClose}
+        onAdd={onAdd}
+        onDragStart={writePaletteDrag}
+      />
+    );
+  }
 
   return (
     <div
@@ -250,15 +281,7 @@ export function NodePalette({
                         data-step-type={type}
                         draggable
                         onClick={() => onAdd?.(type, presetConfig)}
-                        onDragStart={(e) => {
-                          e.dataTransfer.setData(
-                            PALETTE_DRAG_TYPE,
-                            presetConfig
-                              ? JSON.stringify({ type, presetConfig })
-                              : type,
-                          );
-                          e.dataTransfer.effectAllowed = "copy";
-                        }}
+                        onDragStart={(e) => writePaletteDrag(e, { type, presetConfig })}
                         className="group/item flex w-full cursor-grab items-center gap-2.5 rounded-xl border border-[var(--glass-border-subtle)] bg-[var(--color-bg-card)] px-2.5 py-2 text-left transition-all duration-200 hover:-translate-y-px hover:border-primary/30 hover:bg-[var(--color-primary-soft)]/40 hover:shadow-[var(--shadow-indigo-glow)] active:cursor-grabbing"
                       >
                         <span

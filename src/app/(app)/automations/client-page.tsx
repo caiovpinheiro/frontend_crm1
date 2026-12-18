@@ -49,6 +49,7 @@ import { useConfirm } from "@/components/ui/confirm-dialog"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 
 import { AutomationsListD4 } from "./automations-list-d4"
+import { automationActions } from "@/features/automations-v2/permissions"
 
 const DEFAULT_PER_PAGE = 25
 const FILTERS = ["Todas", "Ativas", "Pausadas"] as const
@@ -63,6 +64,9 @@ export default function V2AutomationsClientPage() {
     isManagerUp ||
     grantsNavPermission(permsQuery.data?.permissions, "nav:automations")
   const accessReady = ready && (isManagerUp || permsQuery.isFetched)
+  // Ações de escrita na D4: espelham as chaves que o servidor confere em cada
+  // rota. Enquanto as permissões carregam, nenhum botão de escrita aparece.
+  const can = automationActions(permsQuery.data?.permissions, isManagerUp, permsQuery.isFetched)
 
   useEffect(() => {
     if (accessReady && !canOpen) router.replace("/dashboard")
@@ -386,6 +390,7 @@ export default function V2AutomationsClientPage() {
           onToggle={handleToggle}
           onDelete={(id) => void handleDelete(id)}
           onImport={handleImportClick}
+          can={can}
           importing={isImporting}
         />
         {confirmDialog}

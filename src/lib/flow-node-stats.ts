@@ -55,6 +55,22 @@ function triggerStats(trigger: Record<string, number> | undefined): FlowNodeStat
 }
 
 /**
+ * Execuções da automação no período e % de sucesso, com a mesma conta da lista
+ * (`buildAutomationListStats` no backend). `null` = nada terminou ainda.
+ */
+export function flowRunSummary(
+  stats: AutomationStats | undefined,
+): { runs: number; successRate: number | null } {
+  const t = stats?.trigger ?? {}
+  const completed = t.COMPLETED ?? 0
+  const finished = completed + sumStatuses(t, ["COMPLETED_WITH_ERRORS", "FAILED"])
+  return {
+    runs: t.STARTED || finished,
+    successRate: finished > 0 ? Math.round((completed / finished) * 100) : null,
+  }
+}
+
+/**
  * Status crus enviados em `GET /logs?status=` e `logStatus=`. No gatilho o
  * sucesso é o desfecho; no passo o card só conta `SUCCESS` (o groupBy
  * de `/stats`).

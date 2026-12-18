@@ -199,8 +199,8 @@ const STAGES = [
 // Dashboard escolhia o funil padrão, não conseguia gravá-lo na URL, lia a URL
 // sem funil e escolhia de novo — laço (React #185, "Algo deu errado").
 const PIPELINES = [
-  { id: "pl-1", number: 1, name: "Pipeline Padrão", isDefault: true },
-  { id: "pl-2", number: 2, name: "Renovações",      isDefault: false },
+  { id: "pl-1", number: 1, name: "Pipeline Padrão", isDefault: true,  stages: STAGES },
+  { id: "pl-2", number: 2, name: "Renovações",      isDefault: false, stages: [{ id: "st-21", name: "A renovar", color: "#3b82f6", order: 1 }] },
 ];
 
 /* ── Deals ── */
@@ -546,20 +546,24 @@ function makeMessages(conversationId: string) {
 const AUTOMATIONS = [
   {
     id: "au-3001",
-    name: "Boas-vindas novo lead",
+    name: "Boas-vindas e qualificação no WhatsApp",
     description: "Mensagem automática ao entrar lead via WhatsApp",
-    triggerType: "CONTACT_CREATED",
-    triggerConfig: { channel: "WHATSAPP" },
+    triggerType: "message_received",
+    triggerConfig: { channel: "WHATSAPP", __rfPos: { x: 80, y: 80 } },
     active: true,
     executionCount: 312,
     createdAt: "2026-03-10T10:00:00Z",
     updatedAt: "2026-05-20T08:00:00Z",
-    stepCount: 4,
+    stepCount: 8,
     steps: [
-      { id: "as-3001a", automationId: "au-3001", type: "WAIT",            config: { delay: 300, unit: "seconds" },                           position: 1 },
-      { id: "as-3001b", automationId: "au-3001", type: "SEND_MESSAGE",    config: { templateId: "tpl-welcome", channel: "WHATSAPP" },        position: 2 },
-      { id: "as-3001c", automationId: "au-3001", type: "ADD_TAG",         config: { tagId: "tag-3" },                                        position: 3 },
-      { id: "as-3001d", automationId: "au-3001", type: "CREATE_ACTIVITY", config: { type: "TASK", title: "Qualificar novo lead" },           position: 4 },
+      { id: "as-3001a", automationId: "au-3001", type: "business_hours", position: 1, config: { nextStepId: "as-3001b", elseStepId: "as-3001c", __hasExplicitEdges: true, __rfPos: { x: 560, y: 145 } } },
+      { id: "as-3001b", automationId: "au-3001", type: "send_whatsapp_message", position: 2, config: { content: "Olá, {{nome}}! Que bom ter você por aqui. Como podemos ajudar?", nextStepId: "as-3001d", __hasExplicitEdges: true, __rfPos: { x: 1040, y: 40 } } },
+      { id: "as-3001c", automationId: "au-3001", type: "send_whatsapp_message", position: 3, config: { content: "Retornamos às 8h.", nextStepId: "__none__", __hasExplicitEdges: true, __rfPos: { x: 1040, y: 420 } } },
+      { id: "as-3001d", automationId: "au-3001", type: "wait_for_reply", position: 4, config: { timeoutMs: 600000, receivedGotoStepId: "as-3001e", timeoutGotoStepId: "as-3001f", __hasExplicitEdges: true, __rfPos: { x: 1520, y: 80 } } },
+      { id: "as-3001e", automationId: "au-3001", type: "condition", position: 5, config: { branches: [{ id: "b1", label: "Quer comprar", rules: [{ field: "message", op: "contains", value: "comprar" }], nextStepId: "as-3001g" }], elseStepId: "as-3001f", __hasExplicitEdges: true, __rfPos: { x: 2000, y: 20 } } },
+      { id: "as-3001f", automationId: "au-3001", type: "create_activity", position: 6, config: { type: "TASK", title: "Retomar contato", nextStepId: "__none__", __hasExplicitEdges: true, __rfPos: { x: 2480, y: 380 } } },
+      { id: "as-3001g", automationId: "au-3001", type: "add_tag", position: 7, config: { tagName: "Lead quente", nextStepId: "as-3001h", __hasExplicitEdges: true, __rfPos: { x: 2480, y: 40 } } },
+      { id: "as-3001h", automationId: "au-3001", type: "finish", position: 8, config: { __hasExplicitEdges: true, __rfPos: { x: 2960, y: 60 } } },
     ],
   },
   {
@@ -599,6 +603,26 @@ const AUTOMATIONS = [
     ],
   },
 ];
+
+/** Shape de /api/automations/:id/stats, para a automação au-3001. */
+const AUTOMATION_STATS = {
+  trigger: { STARTED: 1310, COMPLETED: 1256, FAILED: 28 },
+  steps: {
+    "as-3001a": { stepType: "business_hours", success: 1284, failed: 0, skipped: 0 },
+    "as-3001b": { stepType: "send_whatsapp_message", success: 996, failed: 14, skipped: 0 },
+    "as-3001c": { stepType: "send_whatsapp_message", success: 260, failed: 14, skipped: 0 },
+    "as-3001d": { stepType: "wait_for_reply", success: 982, failed: 0, skipped: 14 },
+    "as-3001e": { stepType: "condition", success: 701, failed: 0, skipped: 0 },
+    "as-3001f": { stepType: "create_activity", success: 630, failed: 0, skipped: 0 },
+    "as-3001g": { stepType: "add_tag", success: 352, failed: 0, skipped: 0 },
+    "as-3001h": { stepType: "finish", success: 352, failed: 0, skipped: 0 },
+  },
+  routes: {
+    "as-3001a": { true: 1010, false: 274 },
+    "as-3001d": { received: 701, timeout: 281 },
+    "as-3001e": { "branch:b1": 352, else: 349 },
+  },
+};
 
 /* ── Contacts list (shape de /api/contacts — dados reais anonimizados) ── */
 const CONTACTS_LIST = [
@@ -1583,6 +1607,15 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
       total: AUTOMATIONS.length,
       page: 1, perPage: 50,
     }),
+  },
+  {
+    test: (u) => /^\/api\/automations\/[^/]+\/stats$/.test(u.pathname),
+    // Os números são da au-3001; as demais automações da prévia ficam zeradas
+    // para não repetir "1.310 execuções" em todo editor aberto.
+    handler: (u) =>
+      u.pathname.split("/")[3] === "au-3001"
+        ? AUTOMATION_STATS
+        : { trigger: {}, steps: {}, routes: {} },
   },
   {
     test: (u) => /^\/api\/automations\/[^/]+$/.test(u.pathname),

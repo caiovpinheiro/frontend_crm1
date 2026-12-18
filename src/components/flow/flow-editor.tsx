@@ -20,6 +20,11 @@ import {
 import { AppLoading } from "@/components/crm/app-loading"
 import { PageHeader } from "@/components/crm/page-header"
 import { PageActionsMenu, PageGhostButton, PagePrimaryButton } from "@/components/crm/page-toolbar"
+import { D4ContextMenu } from "@/components/crm/d4"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
+import { useUserRole } from "@/hooks/use-user-role"
+import { useMyPermissions } from "@/hooks/use-my-permissions"
+import { automationActions } from "@/features/automations-v2/permissions"
 import {
   addEdge,
   Background,
@@ -31,6 +36,7 @@ import {
   useEdgesState,
   useNodesState,
   useReactFlow,
+  useStoreApi,
   type Connection,
   type Edge,
   type Node,
@@ -59,7 +65,7 @@ import {
   TRIGGER_NODE_ID,
   type AutomationFlowSource,
 } from "@/lib/flow-automation-adapter"
-import { applyStatsToNodes } from "@/lib/flow-node-stats"
+import { applyStatsToNodes, flowRunSummary } from "@/lib/flow-node-stats"
 import { STATS_PERIOD_OPTIONS, type StatsPeriod } from "@/lib/automation-stats-types"
 import {
   useAutomation,
@@ -77,10 +83,22 @@ import { FlowNode } from "./flow-node"
 import { LogsContext } from "./logs-context"
 import { LogsModal, type LogsTarget } from "./logs-modal"
 import { DeletableEdge } from "./deletable-edge"
+import { DeletableEdgeD4 } from "./deletable-edge-d4"
+import {
+  FLOW_ARIA_D4,
+  FlowFrameD4,
+  FlowMiniMapD4,
+  FlowOverlaysD4,
+  FlowPlaceholderD4,
+  openViewportD4,
+  ROUTE_COLOR_D4,
+  runsLabel,
+} from "./flow-editor-d4"
 import { FlowSimulator } from "./flow-simulator"
 
 const nodeTypes = { flowNode: FlowNode }
 const edgeTypes = { deletable: DeletableEdge }
+const edgeTypesD4 = { deletable: DeletableEdgeD4 }
 
 /** Zoom ao abrir: gatilho no centro, com folga (fitView sem maxZoom chegava a 1.6×). */
 const OPEN_VIEW_ZOOM = 0.65
@@ -122,6 +140,14 @@ function getInitialDirection(): LayoutDirection {
 }
 
 function InnerEditor({ automationId }: { automationId: string }) {
+  const d4 = useUiD4Active()
+
+  // Só a nova interface esconde ações de quem não tem a permissão que o
+  // servidor confere (`automation:edit`); a clássica fica exatamente como está.
+  const { isManagerUp } = useUserRole()
+  const myPerms = useMyPermissions()
+  const canEdit =
+    !d4 || automationActions(myPerms.data?.permissions, isManagerUp, myPerms.isFetched).edit
   const [direction, setDirection] = useState<LayoutDirection>("LR")
   const [showErrors, setShowErrors] = useState(true)
   const [hovered, setHovered] = useState<string | null>(null)
@@ -129,7 +155,7 @@ function InnerEditor({ automationId }: { automationId: string }) {
   const [statsPeriod, setStatsPeriod] = useState<StatsPeriod>("all")
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [pickerOpen, setPickerOpen] = useState(false)
-  const [paneMenu, setPaneMenu] = useState<{ x: number; y: number } | null>(null)
+  const [paneMenu, setPaneMenu] = useState<{ x: number; y: number; prev?: HTMLElement | null } | null>(null)
   const [nodeMenu, setNodeMenu] = useState<{ id: string; x: number; y: number } | null>(null)
   const [simOpen, setSimOpen] = useState(false)
   const [connectStroke, setConnectStroke] = useState("var(--route-navigation)")
@@ -150,7 +176,8 @@ function InnerEditor({ automationId }: { automationId: string }) {
   const pendingConn = useRef<{ sourceId: string; sourceHandle: string } | null>(null)
   const connectStartRef = useRef<{ sourceId: string; sourceHandle: string } | null>(null)
   const shouldFrameOpenRef = useRef(false)
-  const { fitView, screenToFlowPosition, setCenter, getNode } = useReactFlow()
+  const { fitView, screenToFlowPosition, setCenter, setViewport, getNode, getNodes } = useReactFlow()
+  const flowStore = useStoreApi()
 
   const logsContext = useMemo(
     () => ({ openLogs: (t: LogsTarget) => setLogsTarget(t) }),
@@ -219,11 +246,20 @@ function InnerEditor({ automationId }: { automationId: string }) {
     setNodes(positioned)
     setEdges(graph.edges)
 
+  }, [detail, setNodes, setEdges])
+
+  // Pronto 400ms depois da carga de cada automação: mudanças antes disso são
+  // programáticas (medidas, telemetria) e não marcam rascunho. Chaveado pelo
+  // id — um refetch que só troca a identidade de `detail` não cancela o timer.
+  const detailId = detail?.id
+  useEffect(() => {
+    if (!detailId) return
+    readyRef.current = false
     const t = window.setTimeout(() => {
       readyRef.current = true
     }, 400)
     return () => window.clearTimeout(t)
-  }, [detail, setNodes, setEdges])
+  }, [detailId])
 
   useEffect(() => {
     if (!shouldFrameOpenRef.current || nodes.length === 0) return
@@ -232,6 +268,15 @@ function InnerEditor({ automationId }: { automationId: string }) {
       if (cancelled || !shouldFrameOpenRef.current) return
       const trigger = getNode(TRIGGER_NODE_ID)
       if (!trigger) return
+      if (d4) {
+        const { width, height } = flowStore.getState()
+        // Canvas ainda sem medida (0×0) enquadraria como celular; deixa a
+        // flag de pé para a próxima chamada (rAF ou timer) tentar de novo.
+        if (!width || !height) return
+        shouldFrameOpenRef.current = false
+        void setViewport(openViewportD4(trigger, getNodes(), { width, height }))
+        return
+      }
       shouldFrameOpenRef.current = false
       frameTriggerInView(getNode, setCenter)
     }
@@ -244,7 +289,7 @@ function InnerEditor({ automationId }: { automationId: string }) {
       cancelAnimationFrame(raf1)
       window.clearTimeout(timer)
     }
-  }, [nodes.length, getNode, setCenter])
+  }, [nodes.length, getNode, getNodes, setCenter, setViewport, flowStore, d4])
 
   // Telemetria é aplicada DEPOIS da montagem do grafo, nunca dentro do
   // adaptador: os contadores não são persistidos no save e não podem virar
@@ -449,21 +494,28 @@ function InnerEditor({ automationId }: { automationId: string }) {
         const touchesHover =
           hovered && (e.source === hovered || e.target === hovered)
         const dimmed = hovered && !touchesHover
+        const refOf = (id: string) => nodes.find((n) => n.id === id)?.data.ref
         return {
           ...e,
+          ...(d4
+            ? {
+                hidden: rt === "error" && !showErrors,
+                ariaLabel: `Conexão de #${refOf(e.source)} para #${refOf(e.target)}`,
+              }
+            : null),
           type: "deletable",
           sourceHandle,
           animated: Boolean(touchesHover),
           style: {
-            stroke: meta.color,
+            stroke: d4 ? ROUTE_COLOR_D4[rt] : meta.color,
             strokeWidth: e.selected ? 3 : touchesHover ? 2.4 : 1.5,
             strokeDasharray: meta.dashed ? "6 5" : undefined,
-            opacity: dimmed ? 0.08 : 0.85,
+            opacity: dimmed ? 0.08 : d4 && (touchesHover || e.selected) ? 1 : 0.85,
             transition: "opacity 160ms ease, stroke-width 120ms ease",
           },
         }
       })
-  }, [edges, nodes, hovered])
+  }, [edges, nodes, hovered, d4, showErrors])
 
   // Nós renderizados: esmaece os que estão fora do caminho ativo
   const displayNodes = useMemo(() => {
@@ -589,10 +641,10 @@ function InnerEditor({ automationId }: { automationId: string }) {
       if (params.nodeId && params.handleId) {
         connectStartRef.current = { sourceId: params.nodeId, sourceHandle: params.handleId }
         const rt = routeTypeFromHandle(nodes, params.nodeId, params.handleId)
-        setConnectStroke(ROUTE_META[rt].color)
+        setConnectStroke(d4 ? ROUTE_COLOR_D4[rt] : ROUTE_META[rt].color)
       }
     },
-    [nodes],
+    [nodes, d4],
   )
 
   const onConnectEnd = useCallback(
@@ -722,13 +774,15 @@ function InnerEditor({ automationId }: { automationId: string }) {
     }
   }, [detail, toggleAutomation])
 
+  const Placeholder = d4 ? FlowPlaceholderD4 : EditorPlaceholder
+
   if (!detail && !automation.isError) {
-    return <EditorPlaceholder state="loading" />
+    return <Placeholder state="loading" />
   }
 
   if (automation.isError || !detail) {
     return (
-      <EditorPlaceholder
+      <Placeholder
         state="error"
         message={
           automation.error instanceof Error
@@ -741,6 +795,314 @@ function InnerEditor({ automationId }: { automationId: string }) {
   }
 
   const isEmpty = nodes.every((n) => n.id === TRIGGER_NODE_ID)
+  const fitToView = () => void fitView({ padding: 0.3, maxZoom: 0.85, minZoom: 0.2, duration: 500 })
+  /** "Adicionar bloco" a partir de um card: liga na primeira saída dele. */
+  const addAfterNode = (nodeId: string) => {
+    const node = nodes.find((n) => n.id === nodeId)
+    const firstOut = node?.data.outputs[0]?.key
+    if (node && firstOut) {
+      pendingConn.current = { sourceId: node.id, sourceHandle: firstOut }
+    } else if (node) {
+      pendingPosition.current = { x: node.position.x + 340, y: node.position.y }
+    }
+    setPickerOpen(true)
+  }
+
+  const canvas = (
+    <>
+      <ReactFlow
+        nodes={displayNodes}
+        edges={styledEdges}
+        onNodesChange={handleNodesChange}
+        onEdgesChange={handleEdgesChange}
+        onNodesDelete={(deleted) => {
+          const ids = new Set(deleted.map((n) => n.id))
+          if (deleted.some((n) => n.id === selectedNodeId)) {
+            setSelectedNodeId(null)
+          }
+          setNodes((prev) =>
+            prev.map((n) => {
+              if (ids.has(n.id)) return n
+              return {
+                ...n,
+                data: {
+                  ...n.data,
+                  outputs: n.data.outputs.map((o) =>
+                    o.target && ids.has(o.target) ? { ...o, target: undefined } : o,
+                  ),
+                  config: stripDeletedStepTargets(n.data.config ?? {}, ids, n.data.stepType),
+                },
+              }
+            }),
+          )
+        }}
+        onConnect={onConnect}
+        isValidConnection={isValidConnection}
+        onConnectStart={onConnectStart}
+        onConnectEnd={onConnectEnd as unknown as (event: MouseEvent | TouchEvent) => void}
+        nodeTypes={nodeTypes}
+        edgeTypes={d4 ? edgeTypesD4 : edgeTypes}
+        ariaLabelConfig={d4 ? FLOW_ARIA_D4 : undefined}
+        onNodeMouseEnter={(_, n) => setHovered(n.id)}
+        onNodeMouseLeave={() => setHovered(null)}
+        onNodeClick={(_, n) => setSelectedNodeId(n.id)}
+        onPaneClick={() => {
+          setHovered(null)
+          setSelectedNodeId(null)
+          setPaneMenu(null)
+          setNodeMenu(null)
+        }}
+        onPaneContextMenu={(e) => {
+          e.preventDefault()
+          if (!canEdit) return
+          setNodeMenu(null)
+          setPaneMenu({
+            x: e.clientX,
+            y: e.clientY,
+            prev: document.activeElement instanceof HTMLElement ? document.activeElement : null,
+          })
+          pendingPosition.current = screenToFlowPosition({ x: e.clientX, y: e.clientY })
+        }}
+        onNodeContextMenu={(e, node) => {
+          if (node.type !== "flowNode") return
+          e.preventDefault()
+          if (!canEdit) return
+          setPaneMenu(null)
+          setNodeMenu({ id: node.id, x: e.clientX, y: e.clientY })
+        }}
+        onDragOver={onDragOver}
+        onDrop={onDrop}
+        deleteKeyCode={canEdit ? ["Backspace", "Delete"] : null}
+        nodesDraggable={canEdit}
+        nodesConnectable={canEdit}
+        elementsSelectable
+        zoomOnDoubleClick={false}
+        connectionLineType={"smoothstep" as never}
+        connectionLineStyle={{ stroke: connectStroke, strokeWidth: 2 }}
+        defaultViewport={{ x: 0, y: 0, zoom: OPEN_VIEW_ZOOM }}
+        minZoom={0.2}
+        maxZoom={1.6}
+        proOptions={{ hideAttribution: true }}
+        className="bg-background"
+      >
+        <Background
+          variant={BackgroundVariant.Dots}
+          gap={22}
+          size={d4 ? 2 : 1.4}
+          color={d4 ? "var(--d4-fx-dot)" : "var(--border)"}
+        />
+        {d4 ? <FlowMiniMapD4 /> : <>
+        <Controls
+          className="!rounded-lg !border !border-border !bg-[var(--color-bg-card)] !shadow-sm [&_button]:!border-border [&_button]:!bg-[var(--color-bg-card)] [&_button]:!text-foreground [&_button:hover]:!bg-muted"
+          showInteractive={false}
+        />
+        <MiniMap
+          pannable
+          zoomable
+          className="!rounded-lg !border !border-border !bg-[var(--color-bg-card)]"
+          maskColor="color-mix(in oklch, var(--muted) 60%, transparent)"
+          nodeColor={(n) => {
+            const d = n.data as FlowNodeData
+            return TOPIC_META[d.topic]?.color ?? "var(--muted-foreground)"
+          }}
+          nodeStrokeWidth={0}
+        />
+        </>}
+      </ReactFlow>
+
+      {d4 ? (
+        <FlowOverlaysD4 period={statsPeriod} onPeriod={setStatsPeriod} empty={isEmpty} onFit={fitToView} />
+      ) : <>
+      <Legend />
+      <StatsPeriodPicker value={statsPeriod} onChange={setStatsPeriod} />
+
+      {isEmpty && (
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
+          <div className="pointer-events-auto max-w-sm rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--color-bg-card)] px-6 py-5 text-center shadow-[var(--glass-shadow-sm)]">
+            <p className="text-sm font-bold text-[var(--text-strong)]">
+              Esta automação ainda não tem passos
+            </p>
+            <p className="mt-1 text-[13px] text-[var(--text-muted)]">
+              Arraste um bloco da paleta à esquerda, ou puxe uma conexão do
+              gatilho, para criar o primeiro passo do fluxo.
+            </p>
+          </div>
+        </div>
+      )}
+      </>}
+
+      <LogsModal
+        automationId={automationId}
+        target={logsTarget}
+        open={logsTarget !== null}
+        onOpenChange={(o) => !o && setLogsTarget(null)}
+        period={statsPeriod}
+      />
+      <StepPickerModal
+        open={pickerOpen}
+        onClose={() => {
+          setPickerOpen(false)
+          pendingPosition.current = null
+          pendingConn.current = null
+        }}
+        onSelect={(type, presetConfig) => addNode(type, undefined, presetConfig)}
+      />
+
+      {d4 && paneMenu ? (
+        <D4ContextMenu
+          x={paneMenu.x}
+          y={paneMenu.y}
+          label="Ações do canvas"
+          items={[{ label: "Adicionar bloco de automação", icon: IconPlus, onSelect: () => setPickerOpen(true) }]}
+          onClose={(refocus) => {
+            setPaneMenu(null)
+            if (refocus) paneMenu.prev?.focus()
+          }}
+        />
+      ) : null}
+      {d4 && nodeMenu ? (
+        <D4ContextMenu
+          x={nodeMenu.x}
+          y={nodeMenu.y}
+          label="Ações do passo"
+          items={[{ label: "Adicionar bloco", icon: IconPlus, onSelect: () => addAfterNode(nodeMenu.id) }]}
+          onClose={(refocus) => {
+            setNodeMenu(null)
+            if (refocus) document.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(nodeMenu.id)}"]`)?.focus()
+          }}
+        />
+      ) : null}
+
+      {!d4 && paneMenu && (
+        <>
+          <div
+            className="fixed inset-0 z-(--z-overlay)"
+            onClick={() => setPaneMenu(null)}
+            onContextMenu={(e) => {
+              e.preventDefault()
+              setPaneMenu(null)
+            }}
+          />
+          <div
+            className="fixed z-(--z-sheet) min-w-[208px] overflow-hidden rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg-modal)] py-1 shadow-[var(--glass-shadow)] backdrop-blur-md"
+            style={{ top: paneMenu.y, left: paneMenu.x }}
+          >
+            <button
+              type="button"
+              className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--brand-primary)]/12"
+              onClick={() => {
+                setPickerOpen(true)
+                setPaneMenu(null)
+              }}
+            >
+              <IconPlus className="size-4 text-[var(--text-secondary)]" strokeWidth={2.2} />
+              Adicionar bloco de automação
+            </button>
+          </div>
+        </>
+      )}
+
+      {!d4 && nodeMenu && (
+        <>
+          <div
+            className="fixed inset-0 z-(--z-overlay)"
+            onClick={() => setNodeMenu(null)}
+            onContextMenu={(e) => {
+              e.preventDefault()
+              setNodeMenu(null)
+            }}
+          />
+          <div
+            className="fixed z-(--z-sheet) min-w-[208px] overflow-hidden rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg-modal)] py-1 shadow-[var(--glass-shadow)] backdrop-blur-md"
+            style={{ top: nodeMenu.y, left: nodeMenu.x }}
+          >
+            <button
+              type="button"
+              className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--brand-primary)]/12"
+              onClick={() => {
+                addAfterNode(nodeMenu.id)
+                setNodeMenu(null)
+              }}
+            >
+              <IconPlus className="size-4 text-[var(--text-secondary)]" strokeWidth={2.2} />
+              Adicionar bloco
+            </button>
+          </div>
+        </>
+      )}
+
+      <FlowSimulator
+        open={simOpen}
+        onOpenChange={setSimOpen}
+        nodes={nodes}
+        edges={edges}
+        onStepChange={setSelectedNodeId}
+      />
+    </>
+  )
+
+  if (d4) {
+    const { runs, successRate } = flowRunSummary(statsData)
+    return (
+      <LogsContext.Provider value={logsContext}>
+        <FlowFrameD4
+          palette={canEdit ? <NodePaletteDrawer onAdd={(type, presetConfig) => addNode(type, undefined, presetConfig)} /> : null}
+          readOnly={!canEdit}
+          header={{
+            name: name || detail.name,
+            active,
+            dirty,
+            saving: replaceAutomation.isPending,
+            trigger: nodes.find((n) => n.id === TRIGGER_NODE_ID)?.data.title ?? "Gatilho",
+            runs: runsLabel(runs, successRate, statsPeriod),
+            canSimulate: !isEmpty,
+            canEdit,
+            editing: editingName,
+            draft: nameDraft,
+            onDraft: setNameDraft,
+            onRename: beginRename,
+            onCommit: () => void commitName(),
+            onCancel: () => setEditingName(false),
+            onSimulate: () => setSimOpen(true),
+            onSave: () => void saveFlow(),
+            menu: [
+              // Ações que escrevem só aparecem com `automation:edit`.
+              ...(canEdit
+                ? [
+                    {
+                      icon: active ? IconPlayerPause : IconPlayerPlay,
+                      label: active ? "Pausar automação" : "Ativar automação",
+                      onSelect: () => void toggleActive(),
+                    },
+                    { icon: IconPencil, label: "Renomear", onSelect: beginRename },
+                    {
+                      icon: IconMessageCheck,
+                      label: "Continuar se o consultor responder",
+                      checked: keepRunningOnAgentReply,
+                      onSelect: () => void toggleKeepRunningOnAgentReply(),
+                    },
+                    { icon: IconSitemap, label: "Auto alinhar", separated: true, onSelect: () => runLayout(direction) },
+                  ]
+                : []),
+              { icon: IconMaximize, label: "Ajustar à tela", onSelect: fitToView },
+              {
+                icon: showErrors ? IconEyeOff : IconEye,
+                label: showErrors ? "Ocultar erros" : "Mostrar erros",
+                onSelect: () => {
+                  setShowErrors(!showErrors)
+                  toast(showErrors ? "Conexões de erro ocultas" : "Conexões de erro visíveis")
+                },
+              },
+              { icon: IconDeviceMobile, label: "Simular fluxo", disabled: isEmpty, onSelect: () => setSimOpen(true) },
+              { icon: IconDownload, label: "Exportar JSON", onSelect: exportJson },
+            ],
+          }}
+        >
+          {canvas}
+        </FlowFrameD4>
+      </LogsContext.Provider>
+    )
+  }
 
   return (
     <LogsContext.Provider value={logsContext}>
@@ -835,8 +1197,7 @@ function InnerEditor({ automationId }: { automationId: string }) {
               {
                 icon: <IconMaximize size={16} stroke={2.2} />,
                 label: "Ajustar à tela",
-                onClick: () =>
-                  fitView({ padding: 0.3, maxZoom: 0.85, minZoom: 0.2, duration: 500 }),
+                onClick: fitToView,
               },
               {
                 icon: showErrors ? <IconEyeOff size={16} stroke={2.2} /> : <IconEye size={16} stroke={2.2} />,
@@ -866,206 +1227,7 @@ function InnerEditor({ automationId }: { automationId: string }) {
 
       <div className="relative min-h-0 min-w-0 flex-1">
 
-      <ReactFlow
-        nodes={displayNodes}
-        edges={styledEdges}
-        onNodesChange={handleNodesChange}
-        onEdgesChange={handleEdgesChange}
-        onNodesDelete={(deleted) => {
-          const ids = new Set(deleted.map((n) => n.id))
-          if (deleted.some((n) => n.id === selectedNodeId)) {
-            setSelectedNodeId(null)
-          }
-          setNodes((prev) =>
-            prev.map((n) => {
-              if (ids.has(n.id)) return n
-              return {
-                ...n,
-                data: {
-                  ...n.data,
-                  outputs: n.data.outputs.map((o) =>
-                    o.target && ids.has(o.target) ? { ...o, target: undefined } : o,
-                  ),
-                  config: stripDeletedStepTargets(n.data.config ?? {}, ids, n.data.stepType),
-                },
-              }
-            }),
-          )
-        }}
-        onConnect={onConnect}
-        isValidConnection={isValidConnection}
-        onConnectStart={onConnectStart}
-        onConnectEnd={onConnectEnd as unknown as (event: MouseEvent | TouchEvent) => void}
-        nodeTypes={nodeTypes}
-        edgeTypes={edgeTypes}
-        onNodeMouseEnter={(_, n) => setHovered(n.id)}
-        onNodeMouseLeave={() => setHovered(null)}
-        onNodeClick={(_, n) => setSelectedNodeId(n.id)}
-        onPaneClick={() => {
-          setHovered(null)
-          setSelectedNodeId(null)
-          setPaneMenu(null)
-          setNodeMenu(null)
-        }}
-        onPaneContextMenu={(e) => {
-          e.preventDefault()
-          setNodeMenu(null)
-          setPaneMenu({ x: e.clientX, y: e.clientY })
-          pendingPosition.current = screenToFlowPosition({ x: e.clientX, y: e.clientY })
-        }}
-        onNodeContextMenu={(e, node) => {
-          if (node.type !== "flowNode") return
-          e.preventDefault()
-          setPaneMenu(null)
-          setNodeMenu({ id: node.id, x: e.clientX, y: e.clientY })
-        }}
-        onDragOver={onDragOver}
-        onDrop={onDrop}
-        deleteKeyCode={["Backspace", "Delete"]}
-        nodesDraggable
-        nodesConnectable
-        elementsSelectable
-        zoomOnDoubleClick={false}
-        connectionLineType={"smoothstep" as never}
-        connectionLineStyle={{ stroke: connectStroke, strokeWidth: 2 }}
-        defaultViewport={{ x: 0, y: 0, zoom: OPEN_VIEW_ZOOM }}
-        minZoom={0.2}
-        maxZoom={1.6}
-        proOptions={{ hideAttribution: true }}
-        className="bg-background"
-      >
-        <Background
-          variant={BackgroundVariant.Dots}
-          gap={22}
-          size={1.4}
-          color="var(--border)"
-        />
-        <Controls
-          className="!rounded-lg !border !border-border !bg-[var(--color-bg-card)] !shadow-sm [&_button]:!border-border [&_button]:!bg-[var(--color-bg-card)] [&_button]:!text-foreground [&_button:hover]:!bg-muted"
-          showInteractive={false}
-        />
-        <MiniMap
-          pannable
-          zoomable
-          className="!rounded-lg !border !border-border !bg-[var(--color-bg-card)]"
-          maskColor="color-mix(in oklch, var(--muted) 60%, transparent)"
-          nodeColor={(n) => {
-            const d = n.data as FlowNodeData
-            return TOPIC_META[d.topic]?.color ?? "var(--muted-foreground)"
-          }}
-          nodeStrokeWidth={0}
-        />
-      </ReactFlow>
-
-      <Legend />
-      <StatsPeriodPicker value={statsPeriod} onChange={setStatsPeriod} />
-
-      {isEmpty && (
-        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-          <div className="pointer-events-auto max-w-sm rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--color-bg-card)] px-6 py-5 text-center shadow-[var(--glass-shadow-sm)]">
-            <p className="text-sm font-bold text-[var(--text-strong)]">
-              Esta automação ainda não tem passos
-            </p>
-            <p className="mt-1 text-[13px] text-[var(--text-muted)]">
-              Arraste um bloco da paleta à esquerda, ou puxe uma conexão do
-              gatilho, para criar o primeiro passo do fluxo.
-            </p>
-          </div>
-        </div>
-      )}
-
-      <LogsModal
-        automationId={automationId}
-        target={logsTarget}
-        open={logsTarget !== null}
-        onOpenChange={(o) => !o && setLogsTarget(null)}
-        period={statsPeriod}
-      />
-      <StepPickerModal
-        open={pickerOpen}
-        onClose={() => {
-          setPickerOpen(false)
-          pendingPosition.current = null
-          pendingConn.current = null
-        }}
-        onSelect={(type, presetConfig) => addNode(type, undefined, presetConfig)}
-      />
-
-      {paneMenu && (
-        <>
-          <div
-            className="fixed inset-0 z-(--z-overlay)"
-            onClick={() => setPaneMenu(null)}
-            onContextMenu={(e) => {
-              e.preventDefault()
-              setPaneMenu(null)
-            }}
-          />
-          <div
-            className="fixed z-(--z-sheet) min-w-[208px] overflow-hidden rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg-modal)] py-1 shadow-[var(--glass-shadow)] backdrop-blur-md"
-            style={{ top: paneMenu.y, left: paneMenu.x }}
-          >
-            <button
-              type="button"
-              className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--brand-primary)]/12"
-              onClick={() => {
-                setPickerOpen(true)
-                setPaneMenu(null)
-              }}
-            >
-              <IconPlus className="size-4 text-[var(--text-secondary)]" strokeWidth={2.2} />
-              Adicionar bloco de automação
-            </button>
-          </div>
-        </>
-      )}
-
-      {nodeMenu && (
-        <>
-          <div
-            className="fixed inset-0 z-(--z-overlay)"
-            onClick={() => setNodeMenu(null)}
-            onContextMenu={(e) => {
-              e.preventDefault()
-              setNodeMenu(null)
-            }}
-          />
-          <div
-            className="fixed z-(--z-sheet) min-w-[208px] overflow-hidden rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg-modal)] py-1 shadow-[var(--glass-shadow)] backdrop-blur-md"
-            style={{ top: nodeMenu.y, left: nodeMenu.x }}
-          >
-            <button
-              type="button"
-              className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--brand-primary)]/12"
-              onClick={() => {
-                const node = nodes.find((n) => n.id === nodeMenu.id)
-                const firstOut = node?.data.outputs[0]?.key
-                if (node && firstOut) {
-                  pendingConn.current = { sourceId: node.id, sourceHandle: firstOut }
-                } else if (node) {
-                  pendingPosition.current = {
-                    x: node.position.x + 340,
-                    y: node.position.y,
-                  }
-                }
-                setPickerOpen(true)
-                setNodeMenu(null)
-              }}
-            >
-              <IconPlus className="size-4 text-[var(--text-secondary)]" strokeWidth={2.2} />
-              Adicionar bloco
-            </button>
-          </div>
-        </>
-      )}
-
-      <FlowSimulator
-        open={simOpen}
-        onOpenChange={setSimOpen}
-        nodes={nodes}
-        edges={edges}
-        onStepChange={setSelectedNodeId}
-      />
+      {canvas}
       </div>
       </div>
     </div>

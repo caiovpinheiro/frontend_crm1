@@ -2,9 +2,11 @@
 
 /**
  * Lista de Automações na nova interface (D4) — protótipo d4-b.js
- * (`automationsPage`/`autosBody`): indicadores, aviso de erro, busca com
- * filtros e cartões. "Com erro" vem da auditoria de configuração da API; a
- * tabela, a miniatura do fluxo, Importar e Excluir já existiam no CRM e ficam.
+ * (`automationsPage`/`autosBody`): indicadores, aviso "Para corrigir", busca
+ * com filtros e cartões. "Para corrigir" vem da auditoria de configuração da
+ * API (a conferência só vê configuração, não falhas de envio); a tabela, a
+ * miniatura do fluxo, Importar e Excluir já existiam no CRM e ficam, mas as
+ * ações de escrita somem sem a permissão que o servidor confere em cada rota.
  */
 import * as React from "react";
 import Link from "next/link";
@@ -26,6 +28,7 @@ import {
 } from "@tabler/icons-react";
 
 import type { CardsTableView } from "@/components/automations/view-toggle";
+import type { AutomationActions } from "@/features/automations-v2/permissions";
 import { D4Badge, D4Kpi, D4Menu, D4State } from "@/components/crm/d4";
 import { blockKeyForStepType } from "@/components/crm/flow-block-icon";
 import { MiniFlow } from "@/components/crm/mini-flow";
@@ -89,6 +92,8 @@ export interface AutomationsListD4Props {
   onDelete: (id: string) => void;
   onImport: () => void;
   importing: boolean;
+  /** Ações de escrita que o servidor permite — sem elas, os controles somem. */
+  can: AutomationActions;
 }
 
 export function AutomationsListD4(props: AutomationsListD4Props) {
@@ -106,12 +111,12 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
     { id: 2, label: "Pausadas", count: summary?.paused },
   ];
 
-  const newButton = (
+  const newButton = props.can.create ? (
     <Link href="/automations/new" className="d4-btn d4-tk-new" data-d4-cta>
       <IconPlus aria-hidden />
       <span>Nova automação</span>
     </Link>
-  );
+  ) : null;
 
   let body: React.ReactNode;
   if (total === 0 && !props.filtered) {
@@ -156,6 +161,7 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
             toggling={props.togglingId === a.id}
             onToggle={props.onToggle}
             onDelete={props.onDelete}
+            can={props.can}
           />
         ))}
       </ul>
@@ -181,6 +187,7 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
           </nav>
           <div className="d4-tk-acts">
             {newButton}
+            {props.can.create ? (
             <D4Menu
               className="d4-ag-more d4-au-more"
               label="Mais ações de automações"
@@ -194,6 +201,7 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
                 },
               ]}
             />
+            ) : null}
           </div>
         </header>
 
@@ -230,7 +238,7 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
             <div className="d4-ag-body">
               <Kpis summary={summary} audit={audit} broken={broken.length} />
               {broken.length > 0 ? (
-                <BrokenCallout broken={broken} togglingId={props.togglingId} onPause={props.onToggle} />
+                <BrokenCallout broken={broken} togglingId={props.togglingId} onPause={props.onToggle} canEdit={props.can.edit} />
               ) : null}
 
               <div className="d4-ag-tools">
@@ -342,7 +350,7 @@ function Kpis({ summary, audit, broken }: { summary?: AutomationListSummary; aud
       <D4Kpi
         icon={<IconAlertTriangle />}
         tone={broken > 0 ? "danger" : "neutral"}
-        label="Com erro"
+        label="Para corrigir"
         value={audit.data ? num(broken) : "—"}
         hint={auditHint}
       />
@@ -361,41 +369,45 @@ function BrokenCallout({
   broken,
   togglingId,
   onPause,
+  canEdit,
 }: {
   broken: BrokenAutomation[];
   togglingId?: string | null;
   onPause: (id: string) => void;
+  canEdit: boolean;
 }) {
   const [first] = broken;
   const shown = broken.slice(0, 3);
   const rest = broken.length - shown.length;
   return (
-    <section className="d4-callout d4-au-callout" data-d4-tone="danger" aria-label="Automações com erro">
+    <section className="d4-callout d4-au-callout" data-d4-tone="danger" aria-label="Automações para corrigir">
       <IconAlertTriangle aria-hidden />
       {broken.length === 1 ? (
         <>
           <div>
-            <p className="d4-callout-title">1 automação com erro: {first.name}</p>
+            <p className="d4-callout-title">1 automação para corrigir: {first.name}</p>
             <p className="d4-callout-text">{first.message}</p>
           </div>
-          <div className="d4-au-cacts">
-            <Link className="d4-btn" href={hrefOf(first.id)} aria-label={`Corrigir ${first.name}`}>
-              Corrigir
-            </Link>
-            <button
-              type="button"
-              className="d4-btn"
-              data-variant="ghost"
-              disabled={togglingId === first.id}
-              onClick={() => onPause(first.id)}
-            >
-              Pausar automação
-            </button>
-          </div>
+          {canEdit ? (
+            <div className="d4-au-cacts">
+              <Link className="d4-btn" href={hrefOf(first.id)} aria-label={`Corrigir ${first.name}`}>
+                Corrigir
+              </Link>
+              <button
+                type="button"
+                className="d4-btn"
+                data-variant="ghost"
+                disabled={togglingId === first.id}
+                onClick={() => onPause(first.id)}
+              >
+                Pausar automação
+              </button>
+            </div>
+          ) : null}
         </>
       ) : (
         <div>
-          <p className="d4-callout-title">{num(broken.length)} automações com erro</p>
+          <p className="d4-callout-title">{num(broken.length)} automações para corrigir</p>
           <ul className="d4-au-clist">
             {shown.map((b) => (
               <li key={b.id}>
@@ -418,7 +430,7 @@ function StatusBadge({ automation: a, problem }: { automation: AutomationRowD4; 
   if (problem)
     return (
       <D4Badge tone="danger" icon={<IconAlertTriangle aria-hidden />}>
-        Com erro
+        Para corrigir
       </D4Badge>
     );
   if (a.steps === 0)
@@ -459,7 +471,15 @@ function ActiveSwitch({
   );
 }
 
-function AutomationMenu({ automation: a, onDelete }: { automation: AutomationRowD4; onDelete: (id: string) => void }) {
+function AutomationMenu({
+  automation: a,
+  onDelete,
+  canDelete,
+}: {
+  automation: AutomationRowD4;
+  onDelete: (id: string) => void;
+  canDelete: boolean;
+}) {
   const router = useRouter();
   return (
     <D4Menu
@@ -468,7 +488,9 @@ function AutomationMenu({ automation: a, onDelete }: { automation: AutomationRow
       menuLabel={`Ações de ${a.name}`}
       items={[
         { label: "Editar fluxo", icon: IconPencil, onSelect: () => router.push(hrefOf(a.id)) },
-        { label: "Excluir automação", icon: IconTrash, separated: true, onSelect: () => onDelete(a.id) },
+        ...(canDelete
+          ? [{ label: "Excluir automação", icon: IconTrash, separated: true, onSelect: () => onDelete(a.id) }]
+          : []),
       ]}
     />
   );
@@ -498,12 +520,14 @@ function AutomationCardD4({
   toggling,
   onToggle,
   onDelete,
+  can,
 }: {
   automation: AutomationRowD4;
   problem?: string;
   toggling: boolean;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
+  can: AutomationActions;
 }) {
   const action = problem ? "Corrigir" : a.steps === 0 ? "Continuar" : "Editar fluxo";
   return (
@@ -514,8 +538,8 @@ function AutomationCardD4({
         </span>
         <StatusBadge automation={a} problem={problem} />
         <span className="d4-tk-spacer" />
-        <ActiveSwitch automation={a} pending={toggling} onToggle={onToggle} />
-        <AutomationMenu automation={a} onDelete={onDelete} />
+        {can.edit ? <ActiveSwitch automation={a} pending={toggling} onToggle={onToggle} /> : null}
+        <AutomationMenu automation={a} onDelete={onDelete} canDelete={can.delete} />
       </div>
       <h2 className="d4-ag-name">
         <Link href={hrefOf(a.id)}>{a.name}</Link>
@@ -568,6 +592,7 @@ function AutomationsTable({
   togglingId,
   onToggle,
   onDelete,
+  can,
 }: AutomationsListD4Props & { problems: Map<string, string> }) {
   return (
     <section className="d4-scard" aria-label="Automações">
@@ -610,10 +635,10 @@ function AutomationsTable({
                   <td className="d4-num">{num(a.runs)}</td>
                   <td>{a.lastRun}</td>
                   <td>
-                    <ActiveSwitch automation={a} pending={togglingId === a.id} onToggle={onToggle} />
+                    {can.edit ? <ActiveSwitch automation={a} pending={togglingId === a.id} onToggle={onToggle} /> : null}
                   </td>
                   <td className="d4-stbl-act">
-                    <AutomationMenu automation={a} onDelete={onDelete} />
+                    <AutomationMenu automation={a} onDelete={onDelete} canDelete={can.delete} />
                   </td>
                 </tr>
               );
