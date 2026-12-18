@@ -20,15 +20,16 @@ import {
   IconPlayerPlay,
   IconPlayerStop,
   IconSchool,
+  IconSearch,
 } from "@tabler/icons-react";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { D4Badge, type D4Tone } from "@/components/crm/d4";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Switch } from "@/components/ui/switch";
-import { MultiSelectPopover } from "@/features/dashboard-v2/components/multi-select-popover";
 import { apiFetch, parseApiResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
+
+import { Button, CardD4, FieldD4, Input, MultiSelectPopover, SelectNative, Switch, Textarea } from "./form";
+import { useAgentFormD4 } from "./form-context";
 
 import { BlockHeader, Pill, SURFACE, Segmented } from "./ui";
 
@@ -123,6 +124,111 @@ export function LearnFromConversations({
   const tabulations = list.data?.tabulations ?? [];
   const running = runs.find((r) => r.status === "running");
   const currentId = runId ?? runs[0]?.id ?? null;
+  const ready = !start.isPending && !running && topic.trim().length >= 3;
+
+  if (useAgentFormD4()) {
+    return (
+      <div className="d4-ag-steps">
+        <CardD4
+          title="Aprender com conversas"
+          description="Busca no CRM atendimentos sobre um assunto que deram certo e escreve o material com o caminho que funcionou. Você revisa e adiciona aos materiais."
+        >
+          <form
+            className="d4-ag-stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (ready) start.mutate();
+            }}
+          >
+            <FieldD4 label="Assunto" hint="Com as palavras do cliente.">
+              <Input value={topic} maxLength={200} placeholder="Ex.: o processo que você quer documentar" autoComplete="off" onChange={(e) => setTopic(e.target.value)} />
+            </FieldD4>
+            <div className="d4-ag-pair">
+              <FieldD4 label="Período">
+                <Segmented
+                  label="Período"
+                  value={days}
+                  onChange={setDays}
+                  options={[
+                    { value: "30", label: "30 dias" },
+                    { value: "90", label: "90 dias" },
+                    { value: "180", label: "180 dias" },
+                  ]}
+                />
+              </FieldD4>
+              <FieldD4
+                label="Respostas de"
+                hint={who === "human" ? undefined : "Inclui respostas do agente IA: o material pode repetir o que ele já faz, inclusive erros."}
+              >
+                <SelectNative value={who} onChange={(e) => setWho(e.target.value as Who)}>
+                  {LEARN_WHO_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </SelectNative>
+              </FieldD4>
+            </div>
+            <FieldD4 label="Só com estas tabulações (opcional)">
+              <MultiSelectPopover
+                label={tabulationIds.length ? `${tabulationIds.length} ${tabulationIds.length === 1 ? "tabulação" : "tabulações"}` : "Qualquer tabulação"}
+                options={tabulations.map((t) => ({ value: t.id, label: t.parentName ? `${t.parentName} › ${t.name}` : t.name }))}
+                selected={tabulationIds}
+                onChange={setTabulationIds}
+                emptyLabel="Nenhuma tabulação cadastrada."
+                searchable
+              />
+            </FieldD4>
+            <label className="d4-ag-checkline">
+              <input type="checkbox" className="d4-check" checked={onlyResolved} onChange={(e) => setOnlyResolved(e.target.checked)} />
+              Só atendimentos encerrados
+            </label>
+            <p className="d4-ag-hint">
+              Conta como sucesso quando o cliente confirma na conversa que deu certo. Com tabulação escolhida, vale também o atendimento sem confirmação,
+              desde que ele não diga que não resolveu. Analisa até 40 conversas.
+            </p>
+            <button type="submit" className="d4-btn d4-ag-add d4-ag-hb" disabled={!ready}>
+              {start.isPending ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconSearch aria-hidden />}
+              <span>Buscar atendimentos</span>
+            </button>
+            {start.isError ? (
+              <p className="d4-ag-err" role="alert">
+                {(start.error as Error)?.message}
+              </p>
+            ) : null}
+          </form>
+          {list.isError ? (
+            <p className="d4-ag-err" role="alert">
+              Não foi possível carregar as buscas.
+            </p>
+          ) : null}
+          {runs.length > 0 ? (
+            <div className="d4-ag-list">
+              <p className="d4-ag-strong">Buscas</p>
+              <ul className="d4-ag-runs">
+                {runs.slice(0, 6).map((r) => (
+                  <li key={r.id}>
+                    <button type="button" aria-current={r.id === currentId ? "true" : undefined} onClick={() => setRunId(r.id)}>
+                      <span className="d4-ag-strong">{r.params.topic}</span>
+                      <span className="d4-ag-hint">
+                        {dateTime(r.createdAt)} · últimos {r.params.days} dias · {WHO_LABEL[r.params.who].toLowerCase()}
+                      </span>
+                      {r.status === "running" ? <D4Badge tone="info">buscando</D4Badge> : null}
+                      {r.status === "error" ? <D4Badge tone="danger">parou</D4Badge> : null}
+                      {r.status === "canceled" ? <D4Badge>interrompida</D4Badge> : null}
+                      {r.status === "done" && r.stats ? <D4Badge tone="success">{r.stats.success} com sucesso</D4Badge> : null}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </CardD4>
+        {list.isLoading ? <Skeleton className="h-40 rounded-2xl" /> : null}
+        {currentId ? <RunDetail agentId={agentId} runId={currentId} onDocAdded={onDocAdded} /> : null}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -258,9 +364,42 @@ function RunDetail({ agentId, runId, onDocAdded }: { agentId: string; runId: str
   });
 
   const run = q.data?.run;
+  const d4 = useAgentFormD4();
+  if (d4 && q.isError) {
+    return (
+      <section className="d4-scard d4-ag-c">
+        <p className="d4-ag-err" role="alert">
+          Não foi possível carregar a busca.
+        </p>
+      </section>
+    );
+  }
   if (q.isLoading || !run) return <Skeleton className="h-40 rounded-2xl" />;
   if (run.status === "running") {
     const pct = run.total > 0 ? Math.round((run.done / run.total) * 100) : 0;
+    if (d4) {
+      return (
+        <section className="d4-scard d4-ag-c">
+          <div className="d4-ag-row d4-ag-split">
+            <p className="d4-ag-verdict" role="status">
+              <IconLoader2 className="animate-spin" aria-hidden />
+              <span>
+                {run.total === 0
+                  ? "Procurando conversas sobre o assunto…"
+                  : `Lendo as conversas: ${run.done} de ${run.total}${run.stats ? ` · ${run.stats.onTopic} no assunto` : ""}`}
+              </span>
+            </p>
+            <Button disabled={cancel.isPending} onClick={() => cancel.mutate()}>
+              <IconPlayerStop aria-hidden />
+              <span>Parar</span>
+            </Button>
+          </div>
+          <div className="d4-ag-meter" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Conversas lidas">
+            <span style={{ width: `${pct}%` }} />
+          </div>
+        </section>
+      );
+    }
     return (
       <section className={cn(SURFACE, "space-y-3 p-5")}>
         <div className="flex items-center gap-3">
@@ -283,7 +422,7 @@ function RunDetail({ agentId, runId, onDocAdded }: { agentId: string; runId: str
   }
   if (run.status === "error" || run.status === "canceled") {
     return (
-      <section className={cn(SURFACE, "p-5 text-sm text-muted-foreground")}>
+      <section className={d4 ? "d4-scard d4-ag-c d4-ag-hint" : cn(SURFACE, "p-5 text-sm text-muted-foreground")}>
         {run.status === "canceled" ? "Busca interrompida." : (run.error ?? "A busca falhou.")}
       </section>
     );
@@ -293,6 +432,42 @@ function RunDetail({ agentId, runId, onDocAdded }: { agentId: string; runId: str
   const stats = run.stats;
   const successes = (result?.conversations ?? []).filter((c) => c.success).sort((a, b) => (a.ref ?? 0) - (b.ref ?? 0));
   const byRef = new Map(successes.map((c) => [c.ref!, c]));
+
+  if (d4) {
+    const tiles: Array<[string, string]> = [
+      ["Conversas que citam o assunto", String(stats?.candidates ?? 0)],
+      ["Lidas", String(stats?.analyzed ?? 0)],
+      ["Eram mesmo sobre ele", String(stats?.onTopic ?? 0)],
+      ["Deram certo", String(stats?.success ?? 0)],
+      ["Custo da busca", `US$ ${run.costUsd.toFixed(2).replace(".", ",")}`],
+    ];
+    return (
+      <>
+        <section className="d4-scard d4-ag-c" aria-label={`Resultado da busca “${run.params.topic}”`}>
+          <p className="d4-ag-strong">Resultado de “{run.params.topic}”</p>
+          <dl className="d4-ag-tiles">
+            {tiles.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {(result?.docs.length ?? 0) === 0 ? (
+            <p className="d4-ag-hint">
+              {stats?.candidates === 0
+                ? "Nenhuma conversa no período cita o assunto. Tente outras palavras ou um período maior."
+                : "Nenhum atendimento com sucesso comprovado para escrever o material. Tente escolher as tabulações que indicam atendimento resolvido."}
+            </p>
+          ) : null}
+        </section>
+        {(result?.docs ?? []).map((d) => (
+          <DocDraft key={d.id} agentId={agentId} runId={run.id} doc={d} sources={d.basedOn.map((n) => byRef.get(n)).filter(Boolean) as Conversation[]} onDocAdded={onDocAdded} />
+        ))}
+        {(result?.conversations.length ?? 0) > 0 ? <ConversationList conversations={result!.conversations} /> : null}
+      </>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -367,6 +542,70 @@ function DocDraft({
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 30_000);
   };
+  const copy = () => {
+    void navigator.clipboard.writeText(`${title}\n\n${content}`);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  if (useAgentFormD4()) {
+    return (
+      <CardD4
+        title="Rascunho do material"
+        action={
+          <D4Badge tone={sources.length >= 2 ? "success" : "warning"}>
+            baseado em {sources.length} {sources.length === 1 ? "atendimento" : "atendimentos"}
+          </D4Badge>
+        }
+      >
+        <FieldD4 label="Título do material">
+          <Input value={title} autoComplete="off" onChange={(e) => setTitle(e.target.value)} />
+        </FieldD4>
+        <FieldD4
+          label="Conteúdo do material"
+          hint="Passos marcados com “(confirmar)” apareceram em um só atendimento; “[confirmar]” substitui número ou nome que não estava nas conversas."
+        >
+          <Textarea value={content} rows={Math.min(24, Math.max(8, content.split("\n").length + 1))} onChange={(e) => setContent(e.target.value)} />
+        </FieldD4>
+        {sources.length > 0 ? (
+          <div className="d4-ag-chips" role="group" aria-label="Atendimentos usados">
+            {sources.map((c) => (
+              <a
+                key={c.conversationId}
+                className="d4-ag-src"
+                href={`/inbox?c=${encodeURIComponent(String(c.number))}`}
+                target="_blank"
+                rel="noreferrer"
+                title={c.confirmation ? `Cliente: “${c.confirmation}”` : undefined}
+              >
+                <IconMessages aria-hidden />#{c.number}
+                <span className="d4-sr">, abre a conversa em outra aba</span>
+              </a>
+            ))}
+          </div>
+        ) : null}
+        <div className="d4-ag-row">
+          <button type="button" className="d4-btn d4-ag-hb d4-ag-pub" disabled={added || add.isPending || !title.trim() || content.trim().length < 20} onClick={() => add.mutate()}>
+            {add.isPending ? <IconLoader2 className="animate-spin" aria-hidden /> : added ? <IconCheck aria-hidden /> : <IconFilePlus aria-hidden />}
+            <span>{added ? "Nos materiais do agente" : "Adicionar aos materiais"}</span>
+          </button>
+          <Button onClick={download}>
+            <IconDownload aria-hidden />
+            <span>Baixar</span>
+          </Button>
+          <Button onClick={copy}>
+            {copied ? <IconCheck aria-hidden /> : <IconCopy aria-hidden />}
+            <span>{copied ? "Copiado" : "Copiar"}</span>
+          </Button>
+        </div>
+        {add.isError ? (
+          <p className="d4-ag-err" role="alert">
+            {(add.error as Error)?.message}
+          </p>
+        ) : null}
+      </CardD4>
+    );
+  }
 
   return (
     <section className={cn(SURFACE, "space-y-3 p-5 sm:p-6")}>
@@ -414,11 +653,7 @@ function DocDraft({
         <Button
           variant="ghost"
           className="gap-1.5"
-          onClick={() => {
-            void navigator.clipboard.writeText(`${title}\n\n${content}`);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-          }}
+          onClick={copy}
         >
           {copied ? <IconCheck className="size-4" /> : <IconCopy className="size-4" />}
           {copied ? "Copiado" : "Copiar"}
@@ -429,15 +664,53 @@ function DocDraft({
   );
 }
 
-const OUTCOME: Record<Conversation["outcome"], { label: string; tone: "teal" | "rose" | "slate" }> = {
-  resolved: { label: "deu certo", tone: "teal" },
-  unresolved: { label: "não resolveu", tone: "rose" },
-  unclear: { label: "sem confirmação", tone: "slate" },
+const OUTCOME: Record<Conversation["outcome"], { label: string; tone: "teal" | "rose" | "slate"; d4: D4Tone }> = {
+  resolved: { label: "deu certo", tone: "teal", d4: "success" },
+  unresolved: { label: "não resolveu", tone: "rose", d4: "danger" },
+  unclear: { label: "sem confirmação", tone: "slate", d4: "neutral" },
 };
 
 function ConversationList({ conversations }: { conversations: Conversation[] }) {
   const [open, setOpen] = React.useState(false);
   const shown = [...conversations].sort((a, b) => Number(b.success) - Number(a.success) || Number(b.onTopic) - Number(a.onTopic));
+  if (useAgentFormD4()) {
+    return (
+      <CardD4
+        title="Conversas lidas"
+        action={
+          <button type="button" className="d4-btn" data-variant="ghost" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+            <span>{open ? "Esconder" : `Mostrar (${conversations.length})`}</span>
+          </button>
+        }
+      >
+        {open ? (
+          <ul className="d4-ag-runs">
+            {shown.map((c) => (
+              <li key={c.conversationId}>
+                <div>
+                  <a
+                    className="d4-ag-strong d4-ag-go d4-ag-tick"
+                    href={`/inbox?c=${encodeURIComponent(String(c.number))}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Atendimento ${c.number}, abre em outra aba`}
+                  >
+                    #{c.number}
+                  </a>
+                  <span className="d4-ag-doct">
+                    <span>{c.clientAsked || "—"}</span>
+                    {c.confirmation ? <span className="d4-ag-hint">Cliente: “{c.confirmation}”</span> : null}
+                    {c.tabulationName ? <span className="d4-ag-hint">{c.tabulationName}</span> : null}
+                  </span>
+                  {c.onTopic ? <D4Badge tone={OUTCOME[c.outcome].d4}>{OUTCOME[c.outcome].label}</D4Badge> : <D4Badge>outro assunto</D4Badge>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </CardD4>
+    );
+  }
   return (
     <section className={cn(SURFACE, "overflow-hidden")}>
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center gap-2 px-5 py-3 text-left">

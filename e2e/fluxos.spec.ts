@@ -726,3 +726,53 @@ test("Editor do agente: Comportamento, Canais e horários e Transferência", asy
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Editor do agente: Conhecimento e Assuntos e ações", async ({ page, ui, pageErrors }) => {
+  await page.goto("/ai-agents-v2/ag-1?section=sabe");
+  if (ui === "d4") {
+    const parte = (nome: string) => page.locator(".d4-ag-parts").getByRole("button", { name: nome, exact: true });
+    const cartao = (titulo: string) => page.locator(".d4-ag-c").filter({ has: page.getByRole("heading", { name: titulo, level: 3, exact: true }) });
+    // Materiais: situação de cada um, busca e texto novo numa janela.
+    const materiais = cartao("Materiais");
+    await expect(materiais.getByRole("listitem")).toHaveCount(5);
+    await expect(materiais).toContainText("Não foi lido");
+    await page.getByLabel("Pergunta de cliente").fill("segunda via");
+    await page.keyboard.press("Enter");
+    await expect(cartao("O que ele acharia")).toContainText("82% parecido");
+    await materiais.getByRole("button", { name: "Adicionar texto" }).click();
+    await page.getByRole("dialog").getByLabel("Título").fill("Prazos de entrega");
+    await page.getByRole("dialog").getByLabel("Conteúdo").fill("O prazo é de 5 dias úteis.");
+    await page.getByRole("dialog").getByRole("button", { name: "Adicionar", exact: true }).click();
+    await expect(materiais).toContainText("Prazos de entrega");
+    // Calendário: a importação passa por conferência antes de entrar.
+    await parte("Calendário").click();
+    await page.getByLabel("Ou cole o texto, uma data por linha").fill("02/03/2027 a 05/03/2027 – Semana de inscrições");
+    await page.getByRole("button", { name: "Ler datas" }).click();
+    await page.getByRole("button", { name: "Adicionar às atuais" }).click();
+    await expect(page.getByRole("region", { name: "Tabela de datas" }).getByRole("row")).toHaveCount(5);
+    await parte("Dados do cliente e da empresa").click();
+    await expect(page.getByRole("region", { name: "Permissões por campo" }).getByRole("rowheader")).toHaveCount(4);
+    await parte("Escutar a equipe").click();
+    await expect(cartao("Propostas")).toContainText("O estorno aparece em até 2 faturas");
+    // Assunto: a edição toma o lugar da lista e o foco volta ao botão.
+    await page.getByRole("navigation", { name: "Seções do agente" }).getByRole("button", { name: "Assuntos e ações" }).click();
+    await cartao("Assuntos").getByRole("button", { name: "Editar o assunto “Segunda via de boleto”" }).click();
+    await page.getByLabel("Palavras ou frases do cliente").fill("fatura vencida");
+    await page.keyboard.press("Enter");
+    await page.getByRole("button", { name: "Pronto", exact: true }).click();
+    await expect(cartao("Assuntos")).toContainText("2 palavras");
+    await expect(page.getByRole("button", { name: "Editar o assunto “Segunda via de boleto”" })).toBeFocused();
+    await parte("Atalhos automáticos").click();
+    await expect(cartao("Atalhos automáticos")).toContainText("Sempre que estiver fora do horário, enviar a mensagem.");
+    await parte("Fora do escopo").click();
+    await page.getByPlaceholder("Ex.: negociação de dívida").fill("Processos");
+    await page.keyboard.press("Enter");
+    await expect(cartao("Assuntos que ele não trata").getByRole("listitem")).toHaveCount(3);
+    await expect(page.getByText(/^Salvo às/).first()).toBeVisible();
+  } else {
+    await expect(page.getByRole("tab", { name: "Materiais" })).toBeVisible();
+    await expect(page.locator(".d4-ag-flow, .d4-ag-parts")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});

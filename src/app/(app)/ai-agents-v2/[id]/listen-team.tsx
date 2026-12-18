@@ -26,15 +26,14 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-import { D4Badge } from "@/components/crm/d4";
-import { Button } from "@/components/ui/button";
+import { D4Badge, type D4Tone } from "@/components/crm/d4";
 import { useConfirm } from "@/components/ui/confirm-dialog";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MultiSelectPopover } from "@/features/dashboard-v2/components/multi-select-popover";
 import { apiFetch, parseApiResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
+import { Button, CardD4, FieldD4, Input, MultiSelectPopover, Textarea } from "./form";
+import { useAgentFormD4 } from "./form-context";
 import { BlockHeader, IconChip, Pill, SURFACE, Segmented, type Tone } from "./ui";
 import { ProtectedFieldsNotice, ProtectedTag, isProtectedChangePath } from "./protected-fields";
 
@@ -83,6 +82,8 @@ const STATUS: Record<Status, { label: string; tone: Tone }> = {
   expired: { label: "Encerrou", tone: "slate" },
   off: { label: "Desligada", tone: "slate" },
 };
+
+const STATUS_D4: Record<Status, D4Tone> = { on: "success", paused: "warning", expired: "neutral", off: "neutral" };
 
 const KIND: Record<Kind, { label: string; icon: React.ComponentType<{ className?: string }> }> = {
   knowledge: { label: "Conhecimento", icon: IconBook },
@@ -192,10 +193,102 @@ export function ListenTeam({
     if (ok) control.mutate({ action: "off" });
   };
 
+  const d4 = useAgentFormD4();
+
   if (state.isLoading) return <Skeleton className="h-64 w-full rounded-2xl" />;
+  if (state.error && d4) {
+    return (
+      <section className="d4-scard d4-ag-c">
+        <p className="d4-ag-err" role="alert">
+          Não foi possível carregar a escuta.
+        </p>
+        <div className="d4-ag-row">
+          <Button onClick={() => state.refetch()}>Tentar de novo</Button>
+        </div>
+      </section>
+    );
+  }
   if (state.error) return <div className={cn(SURFACE, "p-5 text-sm text-destructive")}>Erro ao carregar a escuta.</div>;
 
   const proposals = state.data?.proposals ?? [];
+
+  if (d4) {
+    const people = active
+      ? [active.origins?.length ? active.origins.map((o) => o.name).join(", ") : "", active.people.map((p) => p.name).join(", ")].filter(Boolean).join(" · ") ||
+        "Equipe"
+      : "";
+    return (
+      <div className="d4-ag-steps">
+        {dialog}
+        {active ? (
+          <CardD4 title="Escutar a equipe" description={LISTEN_DESCRIPTION}>
+            <div className="d4-ag-row">
+              <D4Badge tone={STATUS_D4[active.status]}>{STATUS[active.status].label}</D4Badge>
+              {active.stats.capHit ? <D4Badge tone="warning">limite do dia atingido</D4Badge> : null}
+              <span className="d4-ag-hint">
+                <strong>{people}</strong> · {until(active)} · lê os atendimentos depois que encerram ou ficam 1 h sem mensagens
+              </span>
+            </div>
+            <dl className="d4-ag-tiles">
+              <Stat label="Atendimentos lidos" value={String(active.stats.samples ?? 0)} hint={active.stats.skipped ? `${active.stats.skipped} pulados` : undefined} />
+              <Stat label="Propostas abertas" value={String(proposals.filter((p) => p.status === "open").length)} />
+              <Stat label="Custo hoje" value={usd(active.costTodayUsd)} hint={`limite ${usd(active.maxUsdPerDay)}`} />
+              <Stat label="Última leitura" value={active.lastSweepAt ? dateTime(active.lastSweepAt) : "ainda não"} />
+            </dl>
+            {running ? (
+              <p className="d4-ag-verdict" role="status">
+                <IconLoader2 className="animate-spin" aria-hidden />
+                <span>
+                  Lendo {running.done} de {running.total} {running.total === 1 ? "atendimento" : "atendimentos"}…
+                </span>
+              </p>
+            ) : null}
+            {!running && lastRun?.status === "error" ? (
+              <p className="d4-ag-err" role="alert">
+                {lastRun.error}
+              </p>
+            ) : null}
+            <div className="d4-ag-row">
+              <Button disabled={control.isPending} onClick={() => void turnOff()}>
+                <IconPower aria-hidden />
+                <span>Desligar escuta</span>
+              </Button>
+              {active.status === "on" ? (
+                <Button disabled={control.isPending} onClick={() => control.mutate({ action: "pause" })}>
+                  <IconPlayerPause aria-hidden />
+                  <span>Pausar</span>
+                </Button>
+              ) : (
+                <Button disabled={control.isPending} onClick={() => control.mutate({ action: "resume" })}>
+                  <IconPlayerPlay aria-hidden />
+                  <span>Retomar</span>
+                </Button>
+              )}
+              <Button disabled={!!running || sweep.isPending || active.status !== "on"} onClick={() => sweep.mutate()}>
+                <IconRefresh aria-hidden />
+                <span>Ler agora</span>
+              </Button>
+              <Button disabled={control.isPending} onClick={() => control.mutate({ action: "extend", mode: "days", days: 7 })}>
+                Estender 7 dias
+              </Button>
+            </div>
+          </CardD4>
+        ) : (
+          <StartListening agentId={agentId} users={users} pipelines={pipelines} previous={session} onStarted={refresh} />
+        )}
+        <Proposals
+          agentId={agentId}
+          proposals={proposals}
+          themes={themes}
+          blockApply={dirty || saving}
+          onDocAdded={onDocAdded}
+          onConfigApplied={onConfigApplied}
+          onChanged={refresh}
+          listening={!!active}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -272,6 +365,15 @@ export function ListenTeam({
 }
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  if (useAgentFormD4()) {
+    return (
+      <div>
+        <dt>{label}</dt>
+        <dd>{value}</dd>
+        {hint ? <dd className="d4-ag-hint">{hint}</dd> : null}
+      </div>
+    );
+  }
   return (
     <div className="rounded-xl bg-slate-50 px-3 py-2 v2-dark:bg-muted/40">
       <dt className="text-[11px] text-muted-foreground">{label}</dt>
@@ -280,6 +382,9 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
     </div>
   );
 }
+
+const LISTEN_DESCRIPTION =
+  "Escolha a origem do cliente, as pessoas da equipe, ou as duas. Ele lê esses atendimentos e propõe conhecimento, jeito de conduzir e tom de voz. Você decide o que entra.";
 
 // ─── Ligar ──────────────────────────────────────────────────────────────
 
@@ -336,6 +441,84 @@ function StartListening({
   const names = users.filter((u) => people.includes(u.id)).map((u) => u.name);
   const originNames = originOptions.filter((o) => origins.includes(o.value)).map((o) => o.label);
   const ready = people.length > 0 || origins.length > 0;
+
+  if (useAgentFormD4()) {
+    return (
+      <CardD4 title="Escutar a equipe" description={LISTEN_DESCRIPTION}>
+        <div className="d4-ag-row">
+          <D4Badge>{previous ? STATUS[previous.status].label : "Desligada"}</D4Badge>
+          {previous ? (
+            <span className="d4-ag-hint">
+              Última escuta:{" "}
+              {[previous.origins?.length ? previous.origins.map((o) => o.name).join(", ") : "", previous.people.map((p) => p.name).join(", ")]
+                .filter(Boolean)
+                .join(" · ") || "sem filtro"}{" "}
+              · {previous.stats.samples ?? 0} {previous.stats.samples === 1 ? "atendimento lido" : "atendimentos lidos"}
+            </span>
+          ) : null}
+        </div>
+        <div className="d4-ag-pair">
+          <FieldD4 label="Origem" hint="A etapa de onde o cliente veio antes de entrar em atendimento. Vale mesmo com o card em Em Atendimento.">
+            <MultiSelectPopover
+              label={originNames.length ? originNames.join(", ") : "Etapa de onde veio"}
+              options={originOptions}
+              selected={origins}
+              onChange={setOrigins}
+              emptyLabel="Nenhuma etapa fora do funil Atendimento."
+              searchable
+            />
+          </FieldD4>
+          <FieldD4 label="Quem" hint="Vazio: qualquer pessoa da equipe.">
+            <MultiSelectPopover
+              label={names.length ? names.join(", ") : "Qualquer pessoa da equipe"}
+              options={users.map((u) => ({ value: u.id, label: u.name }))}
+              selected={people}
+              onChange={setPeople}
+              emptyLabel="Nenhuma pessoa na equipe."
+              searchable
+            />
+          </FieldD4>
+        </div>
+        <div className="d4-ag-pair">
+          <FieldD4 label="Por quanto tempo">
+            <Segmented
+              label="Por quanto tempo"
+              value={period}
+              onChange={setPeriod}
+              options={[
+                { value: "today", label: "Hoje" },
+                { value: "7", label: "7 dias" },
+                { value: "30", label: "30 dias" },
+                { value: "continuous", label: "Até eu desligar" },
+              ]}
+            />
+          </FieldD4>
+          <FieldD4 label="Limite por dia (US$)">
+            <Input value={limit} inputMode="decimal" className="d4-ag-num" onChange={(e) => setLimit(e.target.value)} />
+          </FieldD4>
+        </div>
+        {ready ? (
+          <p className="d4-ag-hint" role="status">
+            {estimate.isLoading
+              ? "Calculando…"
+              : estimate.data
+                ? estimate.data.conversationsPerDay > 0
+                  ? `Pelos últimos 7 dias: cerca de ${String(estimate.data.conversationsPerDay).replace(".", ",")} ${estimate.data.conversationsPerDay === 1 ? "atendimento" : "atendimentos"} por dia · ≈ ${usd(estimate.data.usdPerDay)} por dia`
+                  : "Nada nesse recorte nos últimos 7 dias: a escuta pode demorar a ter o que ler."
+                : ""}
+          </p>
+        ) : null}
+        <p className="d4-ag-hint">Nada muda no atendimento enquanto escuta. Dados de clientes são mascarados antes de ir ao modelo.</p>
+        <div className="d4-ag-row">
+          <button type="button" className="d4-btn d4-ag-hb d4-ag-pub" disabled={!ready || start.isPending} onClick={() => start.mutate()}>
+            {start.isPending ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconEar aria-hidden />}
+            <span>Ligar escuta</span>
+          </button>
+          {!ready ? <span className="d4-ag-hint">Escolha a origem, as pessoas, ou as duas.</span> : null}
+        </div>
+      </CardD4>
+    );
+  }
 
   return (
     <section className={cn(SURFACE, "space-y-4 p-5 sm:p-6")}>
@@ -444,6 +627,35 @@ function Proposals({
   const decided = proposals.filter((p) => p.status === "applied" || p.status === "refused");
   const list = tab === "decided" ? decided : open.filter((p) => p.kind === tab);
   const themeName = (id: string) => themes.find((t) => t.id === id)?.name;
+  if (useAgentFormD4()) {
+    const card = (p: Proposal) =>
+      p.kind === "knowledge" && p.status === "open" ? (
+        <KnowledgeCard key={p.id} agentId={agentId} p={p} onDocAdded={onDocAdded} onChanged={onChanged} />
+      ) : (
+        <ConfigCard key={p.id} agentId={agentId} p={p} themeName={themeName} blockApply={blockApply} onConfigApplied={onConfigApplied} onChanged={onChanged} />
+      );
+    if (proposals.length === 0 && !listening) return null;
+    return (
+      <>
+        <CardD4 title="Propostas">
+          {open.length > 0 ? (
+            <ul className="d4-ag-subs">{open.map(card)}</ul>
+          ) : (
+            <p className="d4-ag-hint">
+              {proposals.length > 0
+                ? "Nenhuma proposta aberta."
+                : "Ainda nada: os atendimentos entram depois de encerrar ou ficar 1 h sem mensagens. Um jeito de atender só vira proposta quando aparece em pelo menos 3 atendimentos."}
+            </p>
+          )}
+        </CardD4>
+        {decided.length > 0 ? (
+          <CardD4 title="Decididas">
+            <ul className="d4-ag-runs">{decided.map(card)}</ul>
+          </CardD4>
+        ) : null}
+      </>
+    );
+  }
   if (proposals.length === 0) {
     return listening ? (
       <p className={cn(SURFACE, "p-5 text-sm text-muted-foreground")}>
@@ -474,7 +686,19 @@ function Proposals({
 }
 
 function Evidence({ p }: { p: Proposal }) {
+  const d4 = useAgentFormD4();
   if (p.evidence.length === 0) return null;
+  if (d4) {
+    return (
+      <ul className="d4-ag-quotes" aria-label="Onde apareceu">
+        {p.evidence.slice(0, 3).map((e, i) => (
+          <li key={i} className="d4-ag-hint">
+            “{e.quote}”{e.conversationNumber ? ` · atendimento #${e.conversationNumber}` : ""}
+          </li>
+        ))}
+      </ul>
+    );
+  }
   return (
     <ul className="space-y-1">
       {p.evidence.slice(0, 3).map((e, i) => (
@@ -511,6 +735,37 @@ function KnowledgeCard({ agentId, p, onDocAdded, onChanged }: { agentId: string;
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Erro ao salvar o material."),
   });
+  if (useAgentFormD4()) {
+    return (
+      <li className="d4-ag-sub" aria-label={p.title}>
+        <div className="d4-ag-row">
+          <D4Badge tone="info">{KIND[p.kind].label}</D4Badge>
+          <span className="d4-ag-hint">
+            Visto em {p.occurrences} {p.occurrences === 1 ? "atendimento" : "atendimentos"}
+          </span>
+          {p.payload.confirm ? <D4Badge tone="warning">confirmar os passos</D4Badge> : null}
+        </div>
+        <FieldD4 label="Título do material">
+          <Input value={title} onChange={(e) => setTitle(e.target.value)} />
+        </FieldD4>
+        <FieldD4
+          label="Conteúdo do material"
+          hint="Revise antes: o texto vem do que a equipe respondeu. “[confirmar]” marca o que não dá para garantir."
+        >
+          <Textarea value={content} rows={Math.min(18, Math.max(3, content.split("\n").length + 1))} onChange={(e) => setContent(e.target.value)} />
+        </FieldD4>
+        <Evidence p={p} />
+        <div className="d4-ag-row">
+          <button type="button" className="d4-btn d4-ag-pub" disabled={add.isPending || !title.trim() || content.trim().length < 20} onClick={() => add.mutate()}>
+            {add.isPending ? "Adicionando…" : "Adicionar aos materiais"}
+          </button>
+          <button type="button" className="d4-btn" data-variant="ghost" disabled={refuse.isPending} onClick={() => refuse.mutate(true)}>
+            Descartar
+          </button>
+        </div>
+      </li>
+    );
+  }
   return (
     <article className={cn(SURFACE, "space-y-3 p-5")}>
       <div className="flex flex-wrap items-center gap-2">
@@ -568,6 +823,79 @@ export function ConfigCard({
     onError: (e) => toast.error(e instanceof Error ? e.message : "Erro ao aplicar."),
   });
   const Icon = KIND[p.kind].icon;
+  if (useAgentFormD4()) {
+    const changes = (p.payload.alteracoes ?? []).map((a, i) => (
+      <div key={i} className="d4-ag-list">
+        <p className="d4-ag-strong">
+          {pathLabel(a.path, themeName)} <span className="d4-ag-hint">· {OP_LABEL[a.op]}</span>
+          {p.status === "open" && isProtectedChangePath(a.path, p.protegidos) ? <span className="d4-ag-warn"> · protegido, ignorado</span> : null}
+        </p>
+        <div className="d4-ag-pair">
+          <div className="d4-ag-diff">
+            <span className="d4-ag-hint">Hoje</span>
+            <p>{show(valueLabel(a.path, a.before))}</p>
+          </div>
+          <div className="d4-ag-diff" data-new="">
+            <span className="d4-ag-hint">{a.op === "add" ? "Acrescenta" : a.op === "remove" ? "Tira" : "Fica assim"}</span>
+            <p>{show(valueLabel(a.path, a.value))}</p>
+          </div>
+        </div>
+      </div>
+    ));
+    if (p.status !== "open") {
+      return (
+        <li>
+          <details>
+            <summary>
+              <span className="d4-ag-strong">{p.title}</span>
+              <span className="d4-ag-hint">
+                {KIND[p.kind].label} · visto em {p.occurrences} {p.occurrences === 1 ? "atendimento" : "atendimentos"}
+              </span>
+              {p.status === "applied" ? <D4Badge tone="success">Aplicada</D4Badge> : <D4Badge>Descartada</D4Badge>}
+            </summary>
+            <div className="d4-ag-stack">
+              {p.summary ? <p>{p.summary}</p> : null}
+              {changes}
+              <Evidence p={p} />
+              {p.status === "refused" ? (
+                <div className="d4-ag-row">
+                  <Button disabled={refuse.isPending} onClick={() => refuse.mutate(false)}>
+                    <IconArrowBackUp aria-hidden />
+                    <span>Desfazer</span>
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+          </details>
+        </li>
+      );
+    }
+    return (
+      <li className="d4-ag-sub" aria-label={p.title}>
+        <div className="d4-ag-row">
+          <D4Badge tone="info">{KIND[p.kind].label}</D4Badge>
+          <span className="d4-ag-hint">
+            Visto em {p.occurrences} de {p.sampleCount} atendimentos
+          </span>
+          {p.protegidos?.length ? <ProtectedTag /> : null}
+        </div>
+        <p className="d4-ag-strong">{p.title}</p>
+        {p.kind !== "tone" && p.summary ? <p>{p.summary}</p> : null}
+        {changes}
+        <ProtectedFieldsNotice protegidos={p.protegidos} />
+        <Evidence p={p} />
+        <div className="d4-ag-row">
+          <button type="button" className="d4-btn d4-ag-pub" disabled={apply.isPending || blockApply || !!p.protegidos?.length} onClick={() => apply.mutate()}>
+            {apply.isPending ? "Aplicando…" : "Aplicar no rascunho"}
+          </button>
+          <button type="button" className="d4-btn" data-variant="ghost" disabled={refuse.isPending} onClick={() => refuse.mutate(true)}>
+            Descartar
+          </button>
+          {blockApply ? <span className="d4-ag-hint">Aguarde salvar as alterações da tela.</span> : null}
+        </div>
+      </li>
+    );
+  }
   return (
     <article className={cn(SURFACE, "space-y-3 p-5", p.status === "refused" && "opacity-70")}>
       <div className="flex flex-wrap items-center gap-2">

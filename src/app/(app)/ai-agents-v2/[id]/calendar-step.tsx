@@ -9,14 +9,15 @@
 
 import * as React from "react";
 import { useMutation } from "@tanstack/react-query";
-import { IconCalendarEvent, IconLoader2, IconPlus, IconTrash, IconUpload } from "@tabler/icons-react";
+import { IconCalendarEvent, IconCalendarPlus, IconLoader2, IconPlus, IconTrash, IconUpload } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { D4Badge, type D4Tone } from "@/components/crm/d4";
 import { apiFetch, parseApiResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
+
+import { Button, CardD4, FieldD4, Input, Textarea } from "./form";
+import { useAgentFormD4 } from "./form-context";
 
 type CalendarEvent = { id: string; start: string; end?: string; title: string };
 type ImportResult = { events: CalendarEvent[]; unparsed: string[]; method: "lines" | "ai" };
@@ -28,6 +29,8 @@ const STATUS: Record<Status, { label: string; variant: "muted" | "success" | "in
   ongoing: { label: "em andamento", variant: "success" },
   upcoming: { label: "próximo", variant: "indigo" },
 };
+
+const STATUS_D4: Record<Status, D4Tone> = { past: "neutral", today: "success", ongoing: "success", upcoming: "info" };
 
 function todayIso(): string {
   const d = new Date();
@@ -118,6 +121,196 @@ export function CalendarStep({
 
   const update = (id: string, patch: Partial<CalendarEvent>) =>
     setEvents(events.map((e) => (e.id === id ? { ...e, ...patch } : e)));
+
+  if (useAgentFormD4()) {
+    const reading = importer.isPending ? <IconLoader2 className="animate-spin" aria-hidden /> : null;
+    return (
+      <div className="d4-ag-steps">
+        <CardD4
+          title="Datas cadastradas"
+          description="O agente responde datas daqui. O sistema calcula sozinho o que já passou e o que vem, então ele não apresenta como próximo um evento que já passou. Vale no atendimento depois de publicar."
+        >
+          {counts.past > 0 ? (
+            <div className="d4-ag-row d4-ag-split">
+              <p className="d4-ag-hint">
+                {counts.next} {counts.next === 1 ? "próxima ou em andamento" : "próximas ou em andamento"} · {counts.past} já{" "}
+                {counts.past === 1 ? "passou" : "passaram"}
+              </p>
+              <label className="d4-ag-checkline">
+                <input type="checkbox" className="d4-check" checked={showPast} onChange={(e) => setShowPast(e.target.checked)} />
+                Mostrar as que já passaram
+              </label>
+            </div>
+          ) : null}
+          {visible.length === 0 ? (
+            <p className="d4-ag-hint">{events.length === 0 ? "Nenhuma data cadastrada." : "Nenhuma data próxima."}</p>
+          ) : (
+            <div className="d4-stbl-wrap" tabIndex={0} role="region" aria-label="Tabela de datas">
+              <table className="d4-stbl d4-ag-cal">
+                <thead>
+                  <tr>
+                    <th scope="col">Início</th>
+                    <th scope="col">Fim (se for período)</th>
+                    <th scope="col">O que acontece</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col">
+                      <span className="d4-sr">Remover</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visible.map((e) => {
+                    const status = statusOf(e, today);
+                    const name = e.title || `data de ${br(e.start)}`;
+                    return (
+                      <tr key={e.id}>
+                        <td>
+                          <input type="date" value={e.start} aria-label={`Início de ${name}`} onChange={(ev) => update(e.id, { start: ev.target.value })} />
+                        </td>
+                        <td>
+                          <input type="date" value={e.end ?? ""} aria-label={`Fim de ${name}`} onChange={(ev) => update(e.id, { end: ev.target.value || undefined })} />
+                        </td>
+                        <td>
+                          <input value={e.title} placeholder="Ex.: Feriado" aria-label={`O que acontece em ${br(e.start)}`} onChange={(ev) => update(e.id, { title: ev.target.value })} />
+                        </td>
+                        <td>
+                          <D4Badge tone={STATUS_D4[status]}>{STATUS[status].label}</D4Badge>
+                        </td>
+                        <td>
+                          <button type="button" className="d4-btn" data-variant="icon" aria-label={`Remover ${name}`} onClick={() => setEvents(events.filter((x) => x.id !== e.id))}>
+                            <IconTrash aria-hidden />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <Button onClick={() => setEvents([...events, { id: newId(), start: today, title: "" }])}>
+            <IconCalendarPlus aria-hidden />
+            <span>Adicionar data</span>
+          </Button>
+        </CardD4>
+
+        <CardD4
+          title="Importar calendário"
+          description="Envie o arquivo (PDF, Word, TXT ou CSV) ou cole o texto. Linhas no formato “dd/mm/aaaa – evento” entram direto; PDF de tabela é organizado automaticamente. Você confere antes de entrar."
+        >
+          <div className="d4-ag-row d4-ag-end">
+            <FieldD4 label="Ano de referência">
+              <Input type="number" className="d4-ag-num" value={year} onChange={(e) => setYear(Number(e.target.value) || year)} />
+            </FieldD4>
+            <input
+              ref={fileRef}
+              type="file"
+              hidden
+              accept=".pdf,.txt,.csv,.tsv,.md,.docx"
+              aria-label="Arquivo do calendário"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) importer.mutate({ file });
+                e.target.value = "";
+              }}
+            />
+            <Button disabled={importer.isPending} onClick={() => fileRef.current?.click()}>
+              {reading ?? <IconUpload aria-hidden />}
+              <span>Enviar arquivo</span>
+            </Button>
+          </div>
+          <FieldD4 label="Ou cole o texto, uma data por linha">
+            <Textarea
+              rows={4}
+              value={pasted}
+              onChange={(e) => setPasted(e.target.value)}
+              placeholder={"02/10/2026 a 05/10/2026 – Semana de inscrições\n19/10/2026 – Divulgação dos resultados"}
+            />
+          </FieldD4>
+          <Button disabled={!pasted.trim() || importer.isPending} onClick={() => importer.mutate({ text: pasted })}>
+            {reading ?? <IconCalendarEvent aria-hidden />}
+            <span>Ler datas</span>
+          </Button>
+          {importer.isError ? (
+            <p className="d4-ag-err" role="alert">
+              {(importer.error as Error)?.message}
+            </p>
+          ) : null}
+          {preview ? (
+            <div className="d4-ag-sub">
+              <p className="d4-ag-strong" role="status">
+                {preview.events.length} {preview.events.length === 1 ? "data encontrada" : "datas encontradas"}{" "}
+                <span className="d4-ag-hint">
+                  {preview.method === "ai"
+                    ? "organizadas automaticamente a partir do arquivo: confira mês e ano antes de usar."
+                    : "lidas linha a linha."}
+                </span>
+              </p>
+              <ul className="d4-ag-picks" aria-label="Datas encontradas">
+                {preview.events.map((e) => (
+                  <li key={e.id}>
+                    <label className="d4-ag-checkline">
+                      <input
+                        type="checkbox"
+                        className="d4-check"
+                        checked={preview.selected.has(e.id)}
+                        onChange={(ev) => {
+                          const next = new Set(preview.selected);
+                          if (ev.target.checked) next.add(e.id);
+                          else next.delete(e.id);
+                          setPreview({ ...preview, selected: next });
+                        }}
+                      />
+                      <span>
+                        <strong>
+                          {br(e.start)}
+                          {e.end ? ` a ${br(e.end)}` : ""}
+                        </strong>{" "}
+                        {e.title}
+                        {statusOf(e, today) === "past" ? <span className="d4-ag-hint"> · já passou</span> : null}
+                      </span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+              {preview.unparsed.length > 0 ? (
+                <details className="d4-ag-hint">
+                  <summary>{preview.unparsed.length === 1 ? "1 linha sem data ficou de fora" : `${preview.unparsed.length} linhas sem data ficaram de fora`}</summary>
+                  <ul>
+                    {preview.unparsed.slice(0, 30).map((l, i) => (
+                      <li key={i}>{l}</li>
+                    ))}
+                  </ul>
+                </details>
+              ) : null}
+              <div className="d4-ag-row">
+                <button
+                  type="button"
+                  className="d4-btn d4-ag-pub"
+                  disabled={preview.selected.size === 0}
+                  onClick={() => applyPreview(events.length > 0 ? "replace" : "append")}
+                >
+                  {events.length > 0
+                    ? events.length === 1
+                      ? "Substituir a data atual"
+                      : `Substituir as ${events.length} datas atuais`
+                    : `Usar ${preview.selected.size} ${preview.selected.size === 1 ? "data" : "datas"}`}
+                </button>
+                {events.length > 0 ? (
+                  <Button disabled={preview.selected.size === 0} onClick={() => applyPreview("append")}>
+                    Adicionar às atuais
+                  </Button>
+                ) : null}
+                <button type="button" className="d4-btn" data-variant="ghost" onClick={() => setPreview(null)}>
+                  Descartar
+                </button>
+              </div>
+            </div>
+          ) : null}
+        </CardD4>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

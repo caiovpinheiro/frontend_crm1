@@ -7,6 +7,9 @@
 
 import { IconLock } from "@tabler/icons-react";
 
+import { D4Badge } from "@/components/crm/d4";
+
+import { useAgentFormD4 } from "./form-context";
 import { Pill } from "./ui";
 
 export const PROTECTED_FIELDS_EXPLANATION =
@@ -24,6 +27,13 @@ export function isProtectedChangePath(path: string, protegidos: readonly string[
 }
 
 export function ProtectedTag() {
+  if (useAgentFormD4()) {
+    return (
+      <D4Badge tone="warning" icon={<IconLock aria-hidden />}>
+        campo protegido
+      </D4Badge>
+    );
+  }
   return (
     <Pill tone="amber" icon={IconLock} title={PROTECTED_FIELDS_EXPLANATION}>
       campo protegido
@@ -33,7 +43,19 @@ export function ProtectedTag() {
 
 /** Aviso com os campos ignorados. Nada aparece se não houver campo protegido. */
 export function ProtectedFieldsNotice({ protegidos }: { protegidos: readonly string[] | undefined }) {
+  const d4 = useAgentFormD4();
   if (!protegidos?.length) return null;
+  if (d4) {
+    return (
+      <div role="note" aria-label="Campos protegidos ignorados" className="d4-callout d4-ag-callout" data-d4-tone="warning">
+        <IconLock aria-hidden />
+        <div className="d4-callout-text">
+          <strong>Ignorado {protegidos.length === 1 ? "o campo protegido" : "os campos protegidos"}:</strong> {protegidos.join(", ")}
+          <p className="d4-ag-hint">{PROTECTED_FIELDS_EXPLANATION}</p>
+        </div>
+      </div>
+    );
+  }
   return (
     <div
       role="note"
