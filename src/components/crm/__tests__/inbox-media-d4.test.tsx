@@ -7,6 +7,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { MessageBubble } from "@/components/crm/message-bubble";
 import { LazyChatDocument, LazyChatMediaPlaceholder } from "@/components/crm/lazy-chat-media";
 import { AudioPlayer } from "@/components/crm/message-bubble/audio-player";
 import { ReactionBadge } from "@/components/crm/message-bubble/bubble-parts";
@@ -92,6 +93,59 @@ describe("Cartões de arquivo e mídia (D4 .bub-file)", () => {
     setD4(false);
     render(<LazyChatDocument url="https://cdn.example/x.pdf" fileName="x.pdf" />);
     expect(document.querySelector(".d4-bub-file")).toBeNull();
+  });
+});
+
+describe("Horário, legenda e mídia indisponível na bolha (D4)", () => {
+  const base = { id: "m1", type: "incoming", time: "12:14", content: "" } as const;
+  const show = (extra: Partial<Message>) => {
+    render(<MessageBubble message={{ ...base, ...extra } as Message} />);
+    return {
+      meta: document.querySelector("[data-bub-meta]") as HTMLElement,
+      title: document.querySelector(".d4-bub-file-tx > strong")?.textContent,
+      sub: document.querySelector(".d4-bub-file-tx > span")?.textContent,
+    };
+  };
+  const onOwnLine = (meta: HTMLElement) =>
+    !meta.className.includes("absolute") && !meta.className.includes("bg-black");
+
+  it.each([
+    ["documento", { messageType: "document", mediaUrl: "https://cdn.example/a.xlsx", content: "📎 a.xlsx" }],
+    ["imagem sem legenda", { messageType: "image", mediaUrl: "https://cdn.example/a.jpg", content: "[image]" }],
+    ["vídeo sem legenda", { messageType: "video", mediaUrl: "https://cdn.example/a.mp4", content: "" }],
+    ["áudio", { messageType: "audio", mediaUrl: "blob:a", content: "" }],
+    ["imagem indisponível", { messageType: "image", mediaUrl: null, content: "[image]" }],
+  ] as [string, Partial<Message>][])("%s: horário em linha própria, sem cobrir botão", (_n, extra) => {
+    expect(onOwnLine(show(extra).meta)).toBe(true);
+  });
+
+  it("texto e legenda seguem com o horário na última linha", () => {
+    expect(show({ messageType: "text", content: "Oi" }).meta.className).toContain("absolute");
+    cleanup();
+    const withCaption = show({ messageType: "image", mediaUrl: "https://cdn.example/a.jpg", content: "olha isso" });
+    expect(withCaption.meta.className).toContain("absolute");
+    expect(document.querySelector("[data-bub-reserve]")).toBeTruthy();
+  });
+
+  it("imagem com legenda não repete a legenda no título do cartão", () => {
+    const { title, sub } = show({ messageType: "image", mediaUrl: "https://cdn.example/a.jpg", content: "olha isso" });
+    expect(title).toBe("Imagem");
+    expect(sub).toBeUndefined();
+    expect(screen.getAllByText("olha isso")).toHaveLength(1);
+  });
+
+  it("mídia indisponível: diz que não abriu e mantém a legenda ou o nome", () => {
+    expect(show({ messageType: "image", mediaUrl: null, content: "minha foto" }).title).toBe("Imagem indisponível");
+    expect(screen.getByText("minha foto")).toBeTruthy();
+    cleanup();
+    const doc = show({ messageType: "document", mediaUrl: null, content: "📎 boleto.pdf" });
+    expect(doc.title).toBe("boleto.pdf");
+    expect(doc.sub).toBe("Documento indisponível");
+  });
+
+  it("fora da D4 o horário continua por cima da mídia", () => {
+    setD4(false);
+    expect(show({ messageType: "image", mediaUrl: "https://cdn.example/a.jpg", content: "" }).meta.className).toContain("absolute");
   });
 });
 
