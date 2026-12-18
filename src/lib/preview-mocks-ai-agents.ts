@@ -70,7 +70,8 @@ const theme = (id: string, name: string, keyword: string, example: string, instr
 });
 
 const ANA_CONFIG: MockConfig = {
-  tone: "Acolhedor e simples, como uma boa recepcionista.",
+  tone: "Simpático e paciente. Explica com calma, em frases completas, e chama o cliente pelo nome no começo da conversa.",
+  emojis: "light",
   channelIds: ["ch-1"],
   model: "gpt-4.1-mini",
   autonomyMode: "auto",
@@ -84,7 +85,43 @@ const ANA_CONFIG: MockConfig = {
     defaultDestination: { type: "department", id: "dep-1" },
     message: "Vou te passar para a equipe.",
     humanRequestKeywords: ["humano", "pessoa"],
+    leads: { enabled: true, roleIds: [], userIds: [] },
+    waitEstimate: { mode: "above_threshold" },
   },
+  replyEnding: {
+    procedure: { enabled: true, phrases: ["Faz esses passos e me avisa se funcionou."], buttons: ["Funcionou", "Não funcionou"] },
+    info: { enabled: true, phrases: ["Ficou alguma dúvida?"], buttons: [] },
+  },
+  contextFields: { contact: [{ key: "email", label: "E-mail", permissions: ["read", "write"] }], deal: [] },
+  closure: {
+    summary: { enabled: true },
+    lossReasons: { enabled: true, reasonIds: [] },
+    fieldUpdates: [{ entity: "contact", key: "email", value: "atendido" }],
+    postCloseWindowHours: 24,
+  },
+  inactivity: {
+    enabled: true,
+    closeAfter: 60,
+    followUps: [{ after: 10, mode: "fixed", message: "Oi! Ainda posso te ajudar?" }, { after: 30, mode: "generated" }],
+    lostDeal: { enabled: true },
+  },
+  tabulation: { enabled: true, strategy: "ai" },
+  sentiment: { enabled: true },
+  scheduling: { enabled: true },
+  autoSend: { sendWindow: [1, 2, 3, 4, 5].map((day) => ({ day, start: "08:00", end: "18:00" })), templates: [{ name: "retomada", language: "pt_BR" }], optOutTerms: ["sair"] },
+  followUpSequences: [{ id: "fs-1", name: "Orçamento parado", enabled: true, dealStages: [], steps: [{ after: 60, mode: "fixed", message: "Conseguiu ver o orçamento?" }] }],
+  businessHours: {
+    enabled: true,
+    timezone: "America/Sao_Paulo",
+    weekdays: [
+      { day: 1, start: "08:00", end: "12:00" },
+      { day: 1, start: "13:00", end: "18:00" },
+      ...[2, 3, 4, 5].map((day) => ({ day, start: "08:00", end: "18:00" })),
+    ],
+    holidaysClosed: true,
+    closures: [{ id: "c-1", label: "Treinamento da equipe", startsAt: "2026-12-18T14:00", endsAt: "2026-12-18T17:00" }],
+  },
+  systemMessages: { humanRequestOffer: "Se precisar, eu chamo alguém da equipe." },
 };
 
 /** Rascunhos por agente; os que não têm configuração abrem com o padrão da tela. */
@@ -130,10 +167,10 @@ const CATALOGS = {
   whatsappTemplates: named(["wt-1", "retomada"]),
   models: MODELS,
   contacts: [],
-  roles: [],
-  departmentMembers: [],
+  roles: named(["rl-1", "Vendedor"]),
+  departmentMembers: [{ departmentId: "dep-1", userId: "u-demo-agente-a" }],
   roleAssignments: [],
-  lossReasons: [],
+  lossReasons: named(["lr-1", "Preço"], ["lr-2", "Comprou no concorrente"]),
 };
 
 const doc = (id: string, title: string) => ({

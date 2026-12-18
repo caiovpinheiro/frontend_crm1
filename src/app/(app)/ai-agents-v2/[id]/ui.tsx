@@ -9,6 +9,8 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+import { useAgentFormD4, useFieldInfo } from "./form-context";
+
 /** Cartão branco com borda e sombra leves. Sobrescreve o vidro do <Card>. */
 export const SURFACE =
   "rounded-2xl border border-border bg-white text-card-foreground shadow-[0_1px_3px_rgba(15,23,42,0.06)] backdrop-blur-none hover:shadow-[0_1px_3px_rgba(15,23,42,0.06)] v2-dark:bg-card";
@@ -118,13 +120,19 @@ export function Segmented<T extends string>({
   options,
   className,
   size = "md",
+  label,
 }: {
   value: T;
   onChange: (v: T) => void;
   options: ReadonlyArray<{ value: T; label: React.ReactNode; count?: number; tone?: "danger" | "warning" }>;
   className?: string;
   size?: "sm" | "md";
+  /** Nome da escolha na nova interface, quando não há um campo em volta. */
+  label?: string;
 }) {
+  const d4 = useAgentFormD4();
+  const field = useFieldInfo();
+  if (d4) return <D4Seg label={label ?? field?.label ?? "Opções"} value={value} onChange={onChange} options={options} />;
   return (
     <div role="tablist" className={cn("inline-flex max-w-full flex-wrap gap-1 rounded-xl bg-slate-100 p-1 v2-dark:bg-muted", className)}>
       {options.map((o) => {
@@ -179,11 +187,21 @@ export function D4Seg<T extends string>({
   label: string;
   value: T;
   onChange: (v: T) => void;
-  options: ReadonlyArray<{ value: T; label: string }>;
+  options: ReadonlyArray<{ value: T; label: React.ReactNode }>;
   disabled?: boolean;
 }) {
+  const ref = React.useRef<HTMLDivElement>(null);
+  // No celular o seletor rola de lado: a opção escolhida começa visível.
+  React.useEffect(() => {
+    const el = ref.current;
+    const on = el?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!el || !on || el.scrollWidth <= el.clientWidth) return;
+    const a = el.getBoundingClientRect();
+    const b = on.getBoundingClientRect();
+    if (b.right > a.right || b.left < a.left) el.scrollLeft += b.left - a.left - 4;
+  }, [value]);
   return (
-    <div className="d4-seg d4-ag-seg" role="group" aria-label={label}>
+    <div ref={ref} className="d4-seg d4-ag-seg" role="group" aria-label={label}>
       {options.map((o) => (
         <button
           key={o.value}

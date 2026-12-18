@@ -316,4 +316,5 @@ export {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  useSelectContext,
 };

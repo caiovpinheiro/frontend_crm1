@@ -32,6 +32,7 @@ import {
   IconListCheck,
   IconUser,
   IconChevronDown,
+  IconChevronUp,
   IconGripVertical,
   IconPencil,
   IconDownload,
@@ -56,16 +57,9 @@ import {
 } from "@tabler/icons-react";
 
 import { AppV2PageShell } from "../../_v2-page-shell";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import {
   Select,
-  SelectContent,
   SelectItem,
-  SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -82,8 +76,6 @@ import { toast } from "sonner";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { ChipInput } from "@/components/ai-agents/chip-input";
-import { MultiSelectPopover } from "@/features/dashboard-v2/components/multi-select-popover";
 import { OpenAiKeyField } from "@/components/agent-settings/openai-key-field";
 import { looksLikeOpenAiApiKey } from "@/lib/agent-key";
 import { cn, formatDate } from "@/lib/utils";
@@ -120,6 +112,26 @@ import type { ValidationFinding } from "./config-validation-target";
 import { ListenHomeCard, ListenTeam } from "./listen-team";
 import { ModelPicker } from "./model-picker";
 import { modelCostNotice, type CatalogModelOption } from "./model-catalog-ui";
+import {
+  AgentFormD4,
+  Button,
+  CardD4,
+  ChipInput,
+  FieldD4,
+  Input,
+  Label,
+  MultiSelectPopover,
+  RadioCardsD4,
+  SelectContent,
+  SelectTrigger,
+  ShortListD4,
+  Switch,
+  Textarea,
+  useStepsClass,
+} from "./form";
+import { useAgentFormD4 } from "./form-context";
+import { D4Badge } from "@/components/crm/d4";
+import { WeekHoursD4, type WeekSlot } from "./week-hours-d4";
 import { AgentEditorD4, AgentEditorErrorD4, AgentEditorSkeletonD4, type SaveState } from "./agent-editor-d4";
 import { AgentHomeD4, AgentKpisD4, type CheckItem } from "./agent-overview-d4";
 import { type SectionId } from "./editor-tabs";
@@ -783,6 +795,19 @@ function formatFileSize(bytes: number): string {
 // Componentes auxiliares
 // ─────────────────────────────────────────────────────────────────────────────
 
+/** Seções com os cartões e campos da nova interface (D4). */
+const FORM_SECTIONS_D4 = new Set<SectionId>(["quem", "comeco", "canais", "equipe"]);
+
+/** Agrupador dos cartões de uma seção. Na D4 ele some e os cartões entram nas colunas. */
+function Steps({ children }: { children: React.ReactNode }) {
+  return <div className={useStepsClass()}>{children}</div>;
+}
+
+/** Na D4 o campo também tem rótulo escrito, além do título do cartão. */
+function NameField({ children }: { children: React.ReactNode }) {
+  return useAgentFormD4() ? <FieldD4 label="Nome">{children}</FieldD4> : <>{children}</>;
+}
+
 /** Ação secundária de linha: só o ícone, sem borda nem cor até passar o mouse. */
 function QuietIconButton({
   label,
@@ -820,12 +845,22 @@ function QuietIconButton({
 function SectionCard({
   title,
   description,
+  wide,
   children,
 }: {
   title: string;
   description?: string;
+  /** Nova interface: ocupa as duas colunas. */
+  wide?: boolean;
   children: React.ReactNode;
 }) {
+  if (useAgentFormD4()) {
+    return (
+      <CardD4 title={title} description={description} wide={wide}>
+        {children}
+      </CardD4>
+    );
+  }
   return (
     <section className={cn(SURFACE, "space-y-5 p-5 sm:p-6")}>
       <div className="space-y-1">
@@ -867,6 +902,14 @@ function Field({
   children: React.ReactNode;
   className?: string;
 }) {
+  // Na D4 a explicação fica escrita: o balão só abria com o mouse.
+  if (useAgentFormD4()) {
+    return (
+      <FieldD4 label={label} hint={[hint, tooltip].filter(Boolean).join(" ") || undefined} className={className}>
+        {children}
+      </FieldD4>
+    );
+  }
   return (
     <div className={cn("space-y-1.5", className)}>
       <InfoLabel label={label} tooltip={tooltip} />
@@ -905,9 +948,10 @@ function DestinationPicker({
             : [];
   const emit = (change: DestinationChange) => onChange(nextDestination(value, change) as DestinationValue & { type: string });
   const uid = React.useId();
+  const d4 = useAgentFormD4();
   return (
-    <div className="space-y-2">
-      <div className="grid grid-cols-2 gap-2">
+    <div className={d4 ? "d4-ag-stack" : "space-y-2"}>
+      <div className={d4 ? "d4-ag-dest" : "grid grid-cols-2 gap-2"}>
         <Select value={kind} onValueChange={(t) => emit({ kind: "type", type: t })}>
           <SelectTrigger>
             <SelectValue />
@@ -1669,17 +1713,19 @@ export default function AIAgentV2EditPage() {
                   </div>
                 )}
                 {section === "quem" && (
-                  <div className="space-y-6">
+                  <Steps>
                     <SectionCard title="Nome" description="Como ele aparece na lista de agentes e nas conversas.">
-                      <Input
-                        value={name}
-                        onChange={(e) => {
-                          setName(e.target.value);
-                          markDirty();
-                        }}
-                        placeholder="Ex.: Atendimento"
-                        aria-label="Nome do agente"
-                      />
+                      <NameField>
+                        <Input
+                          value={name}
+                          onChange={(e) => {
+                            setName(e.target.value);
+                            markDirty();
+                          }}
+                          placeholder="Ex.: Atendimento"
+                          aria-label="Nome do agente"
+                        />
+                      </NameField>
                     </SectionCard>
                     <StepTone config={config} onChange={updateConfig} />
                     <SectionCard
@@ -1688,7 +1734,7 @@ export default function AIAgentV2EditPage() {
                     >
                       <ReplyEndingEditor value={config.replyEnding} onChange={(v) => updateConfig("replyEnding", v)} />
                     </SectionCard>
-                  </div>
+                  </Steps>
                 )}
                 {section === "sabe" && (
                   <Tabs value={knowTab} onValueChange={setKnowTab} className="space-y-4">
@@ -1767,18 +1813,18 @@ export default function AIAgentV2EditPage() {
                   </Tabs>
                 )}
                 {section === "comeco" && (
-                  <div className="space-y-6">
+                  <Steps>
                     <StepEntry config={config} onChange={updateConfig} />
                     <StepMedia config={config} onChange={updateConfig} />
                     <StepClosure config={config} catalogs={catalogs} onChange={updateConfig} />
                     <AutoSendStep agentId={id} config={config} catalogs={catalogs} onChange={updateConfig} />
-                  </div>
+                  </Steps>
                 )}
                 {section === "equipe" && (
-                  <div className="space-y-6">
+                  <Steps>
                     <StepTeam config={config} catalogs={catalogs} onChange={updateConfig} part={d4 ? "equipe" : undefined} />
                     <StepOutputs config={config} onChange={updateConfig} />
-                  </div>
+                  </Steps>
                 )}
                 {(section === "publicacao" || section === "canais") && (
                   <StepStart
@@ -1966,7 +2012,7 @@ export default function AIAgentV2EditPage() {
               />
             </div>
           )}
-          {sections}
+          {FORM_SECTIONS_D4.has(section) ? <AgentFormD4 key={section}>{sections}</AgentFormD4> : sections}
         </AgentEditorD4>
       </TooltipProvider>
     );
@@ -2546,6 +2592,7 @@ function StepStart({
   const modelId = (config.model as string) ?? "";
   const modelValid = catalogs.models.some((m) => m.id === modelId);
   const autonomy = (config.autonomyMode as string) ?? "suggest";
+  const d4 = useAgentFormD4();
 
   const modelIsClaude = modelId.startsWith("claude-");
   const hasOpenai = hasOpenaiKey || looksLikeOpenAiApiKey(openaiKey);
@@ -2580,11 +2627,16 @@ function StepStart({
       </SectionCard>
 
       <SectionCard title="Como ele responde">
+        {d4 ? (
+          <RadioCardsD4
+            label="Como ele responde"
+            value={autonomy}
+            options={AUTONOMY_OPTIONS.map((o) => ({ value: o.value, label: o.title, hint: o.text }))}
+            onChange={(v) => onChange("autonomyMode", v)}
+          />
+        ) : (
         <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Como ele responde">
-          {[
-            { value: "auto", title: "Responder sozinho", text: "Envia a resposta direto ao cliente." },
-            { value: "suggest", title: "Sugerir para a equipe", text: "A resposta fica como rascunho e alguém da equipe aprova antes de enviar." },
-          ].map((o) => (
+          {AUTONOMY_OPTIONS.map((o) => (
             <button
               key={o.value}
               type="button"
@@ -2601,10 +2653,11 @@ function StepStart({
             </button>
           ))}
         </div>
+        )}
       </SectionCard>
     </>
   );
-  if (part === "canais") return <div className="space-y-6">{channelCards}</div>;
+  if (part === "canais") return channelCards;
 
   return (
     <div className="space-y-6">
@@ -2748,9 +2801,26 @@ function StepStart({
   );
 }
 
+const AUTONOMY_OPTIONS = [
+  { value: "auto", title: "Responder sozinho", text: "Envia a resposta direto ao cliente." },
+  { value: "suggest", title: "Sugerir para a equipe", text: "A resposta fica como rascunho e alguém da equipe aprova antes de enviar." },
+];
+
 /** Opções que quase ninguém precisa mexer: recolhidas por padrão. */
 function AdvancedOptions({ count, children }: { count: number; children: React.ReactNode }) {
   const [open, setOpen] = React.useState(false);
+  const d4 = useAgentFormD4();
+  if (d4) {
+    return (
+      <div className="d4-ag-adv">
+        <button type="button" className="d4-btn" data-variant="ghost" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          {open ? <IconChevronUp aria-hidden /> : <IconChevronDown aria-hidden />}
+          <span>{open ? "Esconder opções avançadas" : `Mostrar opções avançadas (${count})`}</span>
+        </button>
+        {open && children}
+      </div>
+    );
+  }
   return (
     <div className="space-y-4">
       <button
@@ -2780,6 +2850,13 @@ const TONE_STARTERS = [
 /** Botões de resposta rápida do WhatsApp (até 3, rótulo até 20 caracteres). */
 function QuickReplyButtonsEditor({ values, onChange }: { values: string[]; onChange: (v: string[]) => void }) {
   const list = values.slice(0, 3);
+  if (useAgentFormD4()) {
+    return (
+      <FieldD4 label="Botões de resposta (opcional)">
+        <ShortListD4 values={values} onChange={onChange} itemLabel="Botão" addLabel="Adicionar botão" placeholder="Ex.: Sim" max={3} maxLength={20} />
+      </FieldD4>
+    );
+  }
   return (
     <div className="space-y-2">
       <p className="text-xs font-medium text-muted-foreground">Botões de resposta (opcional)</p>
@@ -2900,6 +2977,69 @@ function ReplyEndingEditor({
   const v = normalizeReplyEnding(value);
   const setRule = (key: "procedure" | "info", patch: Partial<ReplyEndingRuleValue>) =>
     onChange({ ...v, [key]: { ...v[key], ...patch } });
+  if (useAgentFormD4()) {
+    return (
+      <>
+        {REPLY_ENDING_RULES.map((r) => {
+          const rule = v[r.key];
+          const first = rule.phrases.find((p) => p.trim());
+          const buttons = (rule.buttons ?? []).filter((b) => b.trim());
+          return (
+            <div key={r.key} className="d4-ag-sub">
+              <label className="d4-ag-swrow">
+                <span>
+                  <span className="d4-ag-label">{r.title}</span>
+                  <span className="d4-ag-hint">{r.hint}</span>
+                </span>
+                <Switch checked={rule.enabled} onCheckedChange={(on) => setRule(r.key, { enabled: on })} aria-label={r.title} />
+              </label>
+              {rule.enabled && (
+                <>
+                  <FieldD4 label="Frases">
+                    <TextListEditor
+                      values={rule.phrases}
+                      onChange={(list) => setRule(r.key, { phrases: list })}
+                      numbered={false}
+                      addLabel="Adicionar frase"
+                      itemLabel="Frase"
+                      placeholder={r.placeholder}
+                    />
+                    {!first && <p className="d4-ag-err">Adicione ao menos uma frase.</p>}
+                  </FieldD4>
+                  <QuickReplyButtonsEditor values={rule.buttons ?? []} onChange={(list) => setRule(r.key, { buttons: list })} />
+                  {first && (
+                    <FieldD4 label="Como chega ao cliente">
+                      <div className="d4-ag-preview">
+                        <p className="d4-ag-bubble">
+                          {r.sample}
+                          {"\n\n"}
+                          <b>{first}</b>
+                        </p>
+                        {buttons.length > 0 && (
+                          <ul className="d4-ag-chips" aria-label="Botões">
+                            {buttons.map((b, i) => (
+                              <li key={i} className="d4-ag-word">
+                                {b}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </FieldD4>
+                  )}
+                </>
+              )}
+            </div>
+          );
+        })}
+        <p className="d4-ag-hint">
+          Nunca vai depois de transferência, encerramento, confirmação de dados, botões de opção ou resposta que pergunta ou pede algo ao
+          cliente. Com mais de uma frase, ele alterna e não repete a da mensagem anterior. Os botões saem no WhatsApp oficial; nos outros
+          canais, como opções numeradas.
+        </p>
+      </>
+    );
+  }
   return (
     <div className="space-y-3">
       <div className={cn("grid items-start gap-3", !compact && "lg:grid-cols-2")}>
@@ -2962,6 +3102,78 @@ function StepTone({ config, onChange }: { config: Record<string, unknown>; onCha
   const tone = (config.tone as string) ?? "";
   const length = (config.responseLength as string) ?? "medium";
   const behavior = (config.responseBehavior as string) ?? "balanced";
+  const d4 = useAgentFormD4();
+  if (d4) {
+    const emoji = EMOJI_OPTIONS.find((o) => o.value === config.emojis) ?? EMOJI_OPTIONS[0];
+    const bold = BOLD_OPTIONS.find((o) => o.value === config.bold) ?? BOLD_OPTIONS[0];
+    return (
+      <CardD4 title="Tom de voz" description="Como ele fala com o cliente. Escolha um ponto de partida e ajuste do seu jeito.">
+        <div className="d4-ag-chips" role="group" aria-label="Pontos de partida do tom de voz">
+          {TONE_STARTERS.map((s) => (
+            <button key={s.label} type="button" className="d4-tchip" aria-pressed={tone === s.text} onClick={() => onChange("tone", s.text)}>
+              {s.label}
+            </button>
+          ))}
+        </div>
+        <FieldD4 label="Tom de voz">
+          <Textarea
+            value={tone}
+            onChange={(e) => onChange("tone", e.target.value)}
+            placeholder="Ex.: profissional, direto e educado"
+            aria-invalid={!tone.trim() || undefined}
+          />
+          {!tone.trim() && <p className="d4-ag-err">Obrigatório.</p>}
+        </FieldD4>
+        <FieldD4 label="Tamanho das respostas" hint="Passo a passo sai sempre completo, em qualquer tamanho.">
+          <Segmented
+            value={length}
+            onChange={(v) => onChange("responseLength", v)}
+            options={[
+              { value: "short", label: "Curtas" },
+              { value: "medium", label: "Médias" },
+              { value: "long", label: "Longas" },
+            ]}
+          />
+        </FieldD4>
+        <FieldD4 label="Emojis">
+          <Segmented value={emoji.value} onChange={(v) => onChange("emojis", v)} options={EMOJI_OPTIONS} />
+          <p className="d4-ag-hint">Deixam a mensagem mais calorosa e fácil de ler no WhatsApp. Em reclamação ou cobrança ele não usa.</p>
+          <p className="d4-ag-bubble">{emoji.example}</p>
+        </FieldD4>
+        <FieldD4 label="Destaques em negrito">
+          <Segmented value={bold.value} onChange={(v) => onChange("bold", v)} options={BOLD_OPTIONS} />
+          <p className="d4-ag-hint">Negrito do WhatsApp para o cliente achar rápido o que importa na mensagem. {bold.hint}</p>
+          <p className="d4-ag-bubble">
+            <WhatsAppBoldPreview text={bold.example} />
+          </p>
+        </FieldD4>
+        <FieldD4
+          label="Regras que ele sempre segue"
+          hint="Valem em qualquer assunto. Uma regra por item, escrita como se orientasse alguém novo na equipe. As de cima pesam mais."
+          hintFirst
+        >
+          <TextListEditor
+            values={(config.globalRules as string[]) ?? []}
+            onChange={(v) => onChange("globalRules", v)}
+            addLabel="Adicionar regra"
+            itemLabel="Regra"
+            placeholder="Ex.: Nunca peça senha nem número de cartão."
+            emptyText="Nenhuma regra ainda."
+          />
+        </FieldD4>
+        <AdvancedOptions count={1}>
+          <FieldD4 label="Estilo de resposta" hint="Quanto ele varia a forma de dizer as coisas. O que ele sabe não muda." hintFirst>
+            <RadioCardsD4
+              label="Estilo de resposta"
+              value={behavior}
+              options={BEHAVIOR_OPTIONS.map((o) => ({ value: o.value, label: o.label, hint: o.description }))}
+              onChange={(v) => onChange("responseBehavior", v)}
+            />
+          </FieldD4>
+        </AdvancedOptions>
+      </CardD4>
+    );
+  }
   return (
     <div className="space-y-6">
       <SectionCard title="Tom de voz" description="Como ele fala com o cliente. Escolha um ponto de partida e ajuste do seu jeito.">
@@ -3693,6 +3905,7 @@ function StepContext({
 
 /** Política de mídia: fica em "Começo e fim da conversa". */
 function StepMedia({ config, onChange }: { config: Record<string, unknown>; onChange: (path: string, value: unknown) => void }) {
+  const d4 = useAgentFormD4();
   return (
       <SectionCard
         title="Se o cliente mandar áudio, imagem ou arquivo"
@@ -3705,7 +3918,7 @@ function StepMedia({ config, onChange }: { config: Record<string, unknown>; onCh
           const value = options.some((o) => o.value === current) ? current : "handoff";
           const understands = value === "transcribe" || value === "describe";
           return (
-            <div key={kind} className="grid gap-3 rounded-xl border p-3 md:grid-cols-2">
+            <div key={kind} className={d4 ? "d4-ag-sub" : "grid gap-3 rounded-xl border p-3 md:grid-cols-2"}>
               <Field label={MEDIA_KIND_LABEL[kind]} hint={MEDIA_KIND_HINT[kind]}>
                 <Select value={value} onValueChange={(v) => onChange(`media.${kind}.action`, v)}>
                   <SelectTrigger><SelectValue placeholder="Escolha…" /></SelectTrigger>
@@ -3747,7 +3960,7 @@ function StepMedia({ config, onChange }: { config: Record<string, unknown>; onCh
             </div>
           );
         })}
-        <div className="flex items-start gap-3 pt-1">
+        <div className={d4 ? "d4-ag-swrow" : "flex items-start gap-3 pt-1"}>
           <Switch
             checked={!!getPath(config, "media.confirmUnderstanding", true)}
             onCheckedChange={(v) => onChange("media.confirmUnderstanding", v)}
@@ -4499,6 +4712,7 @@ function StepEntry({
   config: Record<string, unknown>;
   onChange: (path: string, value: unknown) => void;
 }) {
+  const d4 = useAgentFormD4();
   const entry = getPath(config, "entry", {}) as Record<string, unknown>;
   const fields = [
     ...((getPath(config, "contextFields.contact", []) as Array<{ key: string; label?: string }>) ?? []).map((f) => ({
@@ -4511,10 +4725,11 @@ function StepEntry({
     })),
   ];
 
+  const steps = useStepsClass();
   return (
-    <div className="space-y-6">
+    <div className={steps}>
       <SectionCard title="Boas-vindas" description="O que ele manda quando o cliente escreve pela primeira vez.">
-        <div className="flex items-center gap-3">
+        <div className={d4 ? "d4-ag-swrow" : "flex items-center gap-3"}>
           <Switch
             checked={!!entry.openingEnabled}
             onCheckedChange={(v) => onChange("entry.openingEnabled", v)}
@@ -4558,7 +4773,7 @@ function StepEntry({
       </SectionCard>
 
       <SectionCard title="Confirmar quem é o cliente" description="Antes de atender, ele pergunta se está falando com a pessoa do cadastro.">
-        <div className="flex items-center gap-3">
+        <div className={d4 ? "d4-ag-swrow" : "flex items-center gap-3"}>
           <Switch
             checked={!!entry.confirmContact}
             onCheckedChange={(v) => onChange("entry.confirmContact", v)}
@@ -4583,6 +4798,16 @@ function StepEntry({
               />
             </Field>
             <Field label="Quando perguntar">
+              {d4 ? (
+                <Segmented
+                  value={(entry.confirmationMode as string) ?? "combined"}
+                  onChange={(v) => onChange("entry.confirmationMode", v)}
+                  options={[
+                    { value: "combined", label: "Na mesma mensagem das boas-vindas" },
+                    { value: "separate_turn", label: "Na mensagem seguinte" },
+                  ]}
+                />
+              ) : (
               <Select
                 value={(entry.confirmationMode as string) ?? "combined"}
                 onValueChange={(v) => onChange("entry.confirmationMode", v)}
@@ -4593,6 +4818,7 @@ function StepEntry({
                   <SelectItem value="separate_turn">Na mensagem seguinte</SelectItem>
                 </SelectContent>
               </Select>
+              )}
             </Field>
           </>
         )}
@@ -4629,6 +4855,7 @@ function StepEntry({
             <Field label="Quantas vezes pedir se a resposta não trouxer e-mail nem documento">
               <Input
                 type="number"
+                className={d4 ? "d4-ag-num" : undefined}
                 value={String(entry.maxAttempts ?? 2)}
                 onChange={(e) => onChange("entry.maxAttempts", Number(e.target.value))}
               />
@@ -4861,6 +5088,7 @@ function NumberField({
   max?: number;
   placeholder?: string;
 }) {
+  const d4 = useAgentFormD4();
   return (
     <Field label={label} hint={hint}>
       <Input
@@ -4876,7 +5104,7 @@ function NumberField({
           const n = Number(raw);
           onChange(raw === "" || !Number.isFinite(n) ? undefined : Math.min(max ?? Infinity, Math.max(min ?? -Infinity, n)));
         }}
-        className="max-w-[180px]"
+        className={d4 ? "d4-ag-num" : "max-w-[180px]"}
       />
     </Field>
   );
@@ -4963,17 +5191,28 @@ function SummarySettings({ config, onChange }: { config: Record<string, unknown>
   const verbosity = (typeof summary.verbosity === "string" ? summary.verbosity : "standard") as "minimal" | "standard" | "detailed";
   const everyTurn = !!summary.everyTurn;
   const set = (patch: Record<string, unknown>) => onChange("closure.summary", { verbosity: "standard", everyTurn: false, ...summary, ...patch });
+  const d4 = useAgentFormD4();
   return (
     <SectionCard
       title="Resumir o atendimento"
       description="Ao encerrar ou transferir, o agente escreve um resumo do que aconteceu. Ele aparece no chat como um cartão que só a equipe vê, e é lido pelo próximo agente ou pessoa que assumir a conversa, mesmo dias depois. O cliente não recebe nada."
     >
-      <label className="flex cursor-pointer items-center gap-3">
+      <label className={d4 ? "d4-ag-swrow" : "flex cursor-pointer items-center gap-3"}>
         <Switch checked={enabled} onCheckedChange={(v) => set({ enabled: v })} aria-label="Resumir o atendimento" />
         <span className="text-sm">Resumir ao encerrar ou transferir</span>
       </label>
       {enabled && (
-        <div className="space-y-4">
+        <div className={d4 ? "d4-ag-stack" : "space-y-4"}>
+          {d4 ? (
+            <FieldD4 label="Nível de detalhe">
+              <RadioCardsD4
+                label="Nível de detalhe do resumo"
+                value={verbosity}
+                options={SUMMARY_LEVELS.map((l) => ({ value: l.id, label: l.recommended ? `${l.title} (recomendado)` : l.title, hint: l.description }))}
+                onChange={(v) => set({ verbosity: v })}
+              />
+            </FieldD4>
+          ) : (
           <div className="space-y-1.5">
             <InfoLabel label="Nível de detalhe" />
             <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Nível de detalhe do resumo">
@@ -5003,7 +5242,8 @@ function SummarySettings({ config, onChange }: { config: Record<string, unknown>
               })}
             </div>
           </div>
-          <label className="flex cursor-pointer items-start gap-3">
+          )}
+          <label className={d4 ? "d4-ag-swrow" : "flex cursor-pointer items-start gap-3"}>
             <Switch checked={everyTurn} onCheckedChange={(v) => set({ everyTurn: v })} aria-label="Atualizar o resumo a cada resposta" />
             <span className="text-sm">
               Atualizar a cada resposta
@@ -5182,12 +5422,13 @@ function InactivitySettings({
   );
   const setSteps = (next: FollowUpStep[]) => onChange("inactivity", { ...inactivity, followUps: next, nudgeAfter: 0 });
   const update = (i: number, patch: Partial<FollowUpStep>) => setSteps(steps.map((st, j) => (j === i ? { ...st, ...patch } : st)));
+  const d4 = useAgentFormD4();
   return (
     <SectionCard
       title="Cliente sem responder"
       description="Contado da última mensagem do agente. Use o mesmo prazo que a frase de fecho promete (ex.: “caso não responda em 30 minutos, encerrarei…”)."
     >
-      <label className="flex cursor-pointer items-center gap-3">
+      <label className={d4 ? "d4-ag-swrow" : "flex cursor-pointer items-center gap-3"}>
         <Switch
           checked={enabled}
           onCheckedChange={(v) => onChange("inactivity", { nudgeAfter: 0, closeAfter: 30, ...inactivity, enabled: v })}
@@ -5196,7 +5437,7 @@ function InactivitySettings({
         <span className="text-sm">Lembrar e encerrar por falta de resposta</span>
       </label>
       {enabled && (
-        <div className="space-y-4">
+        <div className={d4 ? "d4-ag-stack" : "space-y-4"}>
           <NumberField
             label="Encerrar depois de (minutos)"
             value={closeAfter || undefined}
@@ -5204,8 +5445,8 @@ function InactivitySettings({
             placeholder="30"
             onChange={(v) => onChange("inactivity.closeAfter", Math.max(0, Math.round(v ?? 0)))}
           />
-          <div className="space-y-3 rounded-md border p-3">
-            <div className="space-y-0.5">
+          <div className={d4 ? "d4-ag-field" : "space-y-3 rounded-md border p-3"}>
+            <div className={d4 ? "d4-ag-field" : "space-y-0.5"}>
               <Label>Lembretes antes de encerrar</Label>
               <p className="text-xs text-muted-foreground">
                 Até 3, cada um com o próprio prazo desde a última mensagem do agente. Fora da janela de 24 h do WhatsApp o lembrete não sai, só o encerramento.
@@ -5215,9 +5456,9 @@ function InactivitySettings({
               const mode = st.mode ?? "fixed";
               const late = closeAfter > 0 && st.after >= closeAfter;
               return (
-                <div key={i} className="space-y-2 rounded-md border p-3">
-                  <div className="flex flex-wrap items-end gap-3">
-                    <div className="w-40">
+                <div key={i} className={d4 ? "d4-ag-sub" : "space-y-2 rounded-md border p-3"}>
+                  <div className={d4 ? "d4-ag-subhead" : "flex flex-wrap items-end gap-3"}>
+                    <div className={d4 ? undefined : "w-40"}>
                       <NumberField
                         label={`Lembrete ${i + 1} depois de (min)`}
                         value={st.after || undefined}
@@ -5226,8 +5467,8 @@ function InactivitySettings({
                         onChange={(v) => update(i, { after: Math.max(1, Math.round(v ?? 1)) })}
                       />
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <Segmented value={mode} onChange={(v) => update(i, { mode: v as FollowUpStep["mode"] })} options={FOLLOWUP_MODES} />
+                    <div className={d4 ? undefined : "min-w-0 flex-1"}>
+                      <Segmented label={`Como o lembrete ${i + 1} é escrito`} value={mode} onChange={(v) => update(i, { mode: v as FollowUpStep["mode"] })} options={FOLLOWUP_MODES} />
                     </div>
                     <Button variant="ghost" size="icon" aria-label={`Remover lembrete ${i + 1}`} onClick={() => setSteps(steps.filter((_, j) => j !== i))}>
                       <IconTrash className="size-4" />
@@ -5277,8 +5518,8 @@ function InactivitySettings({
           <Field label="Mensagem ao encerrar" hint="Vazio: encerra sem mensagem.">
             <Textarea value={(inactivity.closeMessage as string) ?? ""} onChange={(e) => onChange("inactivity.closeMessage", e.target.value)} />
           </Field>
-          <div className="space-y-3 rounded-md border p-3">
-            <label className="flex cursor-pointer items-center gap-3">
+          <div className={d4 ? "d4-ag-stack" : "space-y-3 rounded-md border p-3"}>
+            <label className={d4 ? "d4-ag-swrow" : "flex cursor-pointer items-center gap-3"}>
               <Switch
                 checked={!!lostDeal.enabled}
                 onCheckedChange={(v) => setLost({ enabled: v })}
@@ -5290,7 +5531,7 @@ function InactivitySettings({
               O card sai da etapa em que está e não fica acumulado. O motivo é o do catálogo de motivos de perda.
             </p>
             {lostDeal.enabled && (
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className={d4 ? "d4-ag-pair" : "grid gap-3 md:grid-cols-2"}>
                 <Field label="Etapa de perdido">
                   <Select value={lostDeal.stageId || undefined} onValueChange={(v) => setLost({ stageId: v })}>
                     <SelectTrigger><SelectValue placeholder="Escolha a etapa…" /></SelectTrigger>
@@ -5345,11 +5586,12 @@ function TabulationSettings({
   const options = catalogs.tabulations ?? [];
   const themes = (getPath(config, "themes", []) as Array<{ id: string; name: string }>) ?? [];
   const byAgent = tab.strategy === "ai";
+  const d4 = useAgentFormD4();
   const allowedIds = (tab.allowedIds as string[] | undefined) ?? [];
   // A lista abre com a largura do botão: estreito, os nomes quebravam letra a letra.
   const picker = (value: string | undefined, onPick: (v: string | undefined) => void, emptyLabel: string) => (
     <Select value={value || NO_TABULATION} onValueChange={(v) => onPick(v === NO_TABULATION ? undefined : v)}>
-      <SelectTrigger className="w-full min-w-0 sm:w-[420px] [&>span]:truncate">
+      <SelectTrigger className={d4 ? undefined : "w-full min-w-0 sm:w-[420px] [&>span]:truncate"}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -5371,7 +5613,7 @@ function TabulationSettings({
             value={(tab.transferFallbackId as string | undefined) || NO_TABULATION}
             onValueChange={(v) => onChange("tabulation.transferFallbackId", v === NO_TABULATION ? undefined : v)}
           >
-            <SelectTrigger className="w-full min-w-0 sm:w-[420px] [&>span]:truncate">
+            <SelectTrigger className={d4 ? undefined : "w-full min-w-0 sm:w-[420px] [&>span]:truncate"}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -5388,10 +5630,10 @@ function TabulationSettings({
       )}
       {themes.length > 0 && (
         <Field label="Por assunto" hint="Vazio: usa a padrão.">
-          <div className="space-y-2">
+          <div className={d4 ? "d4-ag-list" : "space-y-2"}>
             {themes.map((t) => (
-              <div key={t.id} className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
-                <span className="min-w-0 text-sm sm:w-56 sm:shrink-0 sm:truncate" title={t.name}>
+              <div key={t.id} className={d4 ? "d4-ag-kv" : "flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3"}>
+                <span className={d4 ? "d4-ag-label" : "min-w-0 text-sm sm:w-56 sm:shrink-0 sm:truncate"} title={t.name}>
                   {t.name}
                 </span>
                 {picker(byTheme[t.id], (v) => {
@@ -5412,12 +5654,12 @@ function TabulationSettings({
       title="Tabulação"
       description="Ao encerrar e/ou transferir, ele aplica uma tabulação. Nunca troca uma tabulação já aplicada."
     >
-      <label className="flex cursor-pointer items-center gap-3">
+      <label className={d4 ? "d4-ag-swrow" : "flex cursor-pointer items-center gap-3"}>
         <Switch checked={enabled} onCheckedChange={(v) => onChange("tabulation", { when: "on_close", byTheme: {}, ...tab, enabled: v })} aria-label="Tabular a conversa" />
         <span className="text-sm">Tabular a conversa</span>
       </label>
       {enabled && (
-        <div className="space-y-4">
+        <div className={d4 ? "d4-ag-stack" : "space-y-4"}>
           {options.length === 0 && <p className="text-xs text-amber-700 v2-dark:text-amber-400">Nenhuma tabulação cadastrada no CRM.</p>}
           <Field label="Quando">
             <Segmented value={(tab.when as string) || "on_close"} onChange={(v) => onChange("tabulation.when", v)} options={TABULATION_WHEN} />
@@ -5434,7 +5676,7 @@ function TabulationSettings({
           </Field>
           {byAgent ? (
             <>
-              <p className="rounded-xl bg-slate-50 px-3 py-2.5 text-[13px] text-muted-foreground v2-dark:bg-muted/40">
+              <p className={d4 ? "d4-ag-hint" : "rounded-xl bg-slate-50 px-3 py-2.5 text-[13px] text-muted-foreground v2-dark:bg-muted/40"}>
                 Ele lê o atendimento e escolhe a tabulação que melhor descreve o motivo e o desfecho. O motivo da escolha aparece nos
                 passos da conversa. Se nenhuma servir, vale a regra abaixo.
               </p>
@@ -5452,14 +5694,14 @@ function TabulationSettings({
               <Field label="Orientações (opcional)" hint="Ex.: quando usar cada uma, o que conta como resolvido.">
                 <Textarea value={(tab.instructions as string) ?? ""} onChange={(e) => onChange("tabulation.instructions", e.target.value)} />
               </Field>
-              <div className="space-y-4 border-t border-border/70 pt-4">
-                <p className="text-[13px] font-semibold">Se ele não decidir</p>
+              <div className={d4 ? "d4-ag-blk" : "space-y-4 border-t border-border/70 pt-4"}>
+                <p className={d4 ? "d4-ag-strong" : "text-[13px] font-semibold"}>Se ele não decidir</p>
                 {fixedRules}
               </div>
             </>
           ) : (
             <>
-              <p className="text-[13px] text-muted-foreground">
+              <p className={d4 ? "d4-ag-hint" : "text-[13px] text-muted-foreground"}>
                 A folha do assunto; sem ela, a padrão; sem nenhuma, ao encerrar vale a de encerramento automático do departamento.
               </p>
               {fixedRules}
@@ -6362,9 +6604,15 @@ function StepOutputs({
   onChange: (path: string, value: unknown) => void;
 }) {
   const fallback = getPath(config, "fallback", {}) as Record<string, unknown>;
+  const d4 = useAgentFormD4();
+  const steps = useStepsClass();
+  const groundingOptions = [
+    { value: "model", label: "Afirmação por afirmação (recomendado)" },
+    { value: "rules", label: "Só números, datas e nomes" },
+  ];
 
   return (
-    <div className="space-y-6">
+    <div className={steps}>
       <SectionCard title="Quando não souber">
         <Field label="Se não achar a informação nos materiais" hint="Vazio: passa para a equipe.">
           <Textarea
@@ -6376,14 +6624,20 @@ function StepOutputs({
           label="Conferir cada resposta com os materiais"
           hint="“Afirmação por afirmação” pega também o que não tem número (“a instalação é gratuita”, recurso que não existe). Leva de 1 a 2 segundos a mais por resposta."
         >
+          {d4 ? (
+            <RadioCardsD4
+              label="Conferir cada resposta com os materiais"
+              value={(config.groundingCheck as string) === "rules" ? "rules" : "model"}
+              onChange={(v) => onChange("groundingCheck", v)}
+              options={groundingOptions}
+            />
+          ) : (
           <Segmented
             value={(config.groundingCheck as string) === "rules" ? "rules" : "model"}
             onChange={(v) => onChange("groundingCheck", v)}
-            options={[
-              { value: "model", label: "Afirmação por afirmação (recomendado)" },
-              { value: "rules", label: "Só números, datas e nomes" },
-            ]}
+            options={groundingOptions}
           />
+          )}
         </Field>
         <Field label="Se o cliente não entender (“?”, “não entendi”)">
           <Segmented
@@ -6404,7 +6658,7 @@ function StepOutputs({
       </SectionCard>
 
       <SectionCard title="Se o cliente se irritar">
-        <div className="flex items-center gap-3">
+        <div className={d4 ? "d4-ag-swrow" : "flex items-center gap-3"}>
           <Switch
             checked={!!getPath(config, "sentiment.enabled", false)}
             onCheckedChange={(v) => onChange("sentiment.enabled", v)}
@@ -6413,7 +6667,7 @@ function StepOutputs({
           <Label htmlFor="sentiment">Reagir quando o cliente se irritar</Label>
         </div>
         {!!getPath(config, "sentiment.enabled", false) && (
-          <div className="grid gap-4 md:grid-cols-2 pt-2">
+          <div className={d4 ? "d4-ag-pair" : "grid gap-4 md:grid-cols-2 pt-2"}>
             <Field label="A partir de">
               <Select
                 value={(getPath(config, "sentiment.threshold", "dissatisfied") as string)}
@@ -6445,7 +6699,7 @@ function StepOutputs({
       </SectionCard>
       <AdvancedOptions count={3}>
       <SectionCard title="Quando ele para de insistir" description="Limites para conversas que não andam.">
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className={d4 ? "d4-ag-pair" : "grid gap-4 md:grid-cols-3"}>
           {[
             { path: "limits.maxCourtesyReplies", label: "Respostas a agradecimentos depois de encerrar", tooltip: "Quantas vezes ele responde a um obrigado depois que a conversa foi encerrada." },
             { path: "limits.nonsenseLimit", label: "Mensagens fora do assunto seguidas", tooltip: "Quantas mensagens fora do assunto (ou repetidas) ele aceita antes de agir." },
@@ -6503,6 +6757,7 @@ function LeadsHandoffCard({
   catalogs: Catalogs;
   onChange: (path: string, value: unknown) => void;
 }) {
+  const d4 = useAgentFormD4();
   const handoff = getPath(config, "handoff", {}) as Record<string, unknown>;
   const leads = (handoff.leads ?? {}) as { enabled?: boolean; roleIds?: string[]; userIds?: string[] };
   const dest = handoff.defaultDestination as { type?: string; id?: string } | undefined;
@@ -6530,7 +6785,7 @@ function LeadsHandoffCard({
       title="Distribuir no modo por leads"
       description="Só este agente. Desligado, o destino departamento segue a distribuição inteligente. Ligado, o sorteio usa o peso do modo por leads e só entra quem tem o papel escolhido — o cargo atribuído, não só quem está na tabela do departamento — e, se você marcar pessoas, só elas. A pessoa precisa estar no rodízio por leads com peso maior que zero. Horário e presença não entram nesse sorteio. Se ninguém tiver peso, o card fica sem responsável. Não entra em fila — fila de espera é só da distribuição inteligente."
     >
-      <div className="flex items-center gap-3">
+      <div className={d4 ? "d4-ag-swrow" : "flex items-center gap-3"}>
         <Switch
           checked={!!leads.enabled}
           onCheckedChange={(v) => setLeads({ enabled: v })}
@@ -6540,7 +6795,7 @@ function LeadsHandoffCard({
         <Label htmlFor="handoff-leads">Usar o modo por leads neste repasse</Label>
       </div>
       {leads.enabled && (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className={d4 ? "d4-ag-stack" : "grid gap-4 md:grid-cols-2"}>
           <Field
             label="Papéis que podem receber"
             hint="Vazio: qualquer papel, desde que a pessoa esteja no departamento. O peso continua o do modo por leads."
@@ -6641,6 +6896,44 @@ function DepartmentHandoffCard({
   );
 }
 
+const TIMEZONES = [
+  { value: "America/Sao_Paulo", label: "Brasília (UTC−3)" },
+  { value: "America/Manaus", label: "Manaus (UTC−4)" },
+  { value: "America/Cuiaba", label: "Cuiabá (UTC−4)" },
+  { value: "America/Rio_Branco", label: "Rio Branco (UTC−5)" },
+  { value: "America/Noronha", label: "Fernando de Noronha (UTC−2)" },
+];
+const OTHER_TIMEZONE = "__other__";
+
+/** Fusos do Brasil numa lista; "Outro" abre o campo livre de sempre. */
+function TimezoneSelectD4({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [other, setOther] = React.useState(() => !!value && !TIMEZONES.some((t) => t.value === value));
+  return (
+    <div className="d4-ag-dest">
+      <Select
+        value={other ? OTHER_TIMEZONE : value}
+        onValueChange={(v) => {
+          setOther(v === OTHER_TIMEZONE);
+          if (v !== OTHER_TIMEZONE) onChange(v);
+        }}
+      >
+        <SelectTrigger>
+          <SelectValue placeholder="Escolha…" />
+        </SelectTrigger>
+        <SelectContent>
+          {TIMEZONES.map((t) => (
+            <SelectItem key={t.value} value={t.value}>
+              {t.label}
+            </SelectItem>
+          ))}
+          <SelectItem value={OTHER_TIMEZONE}>Outro fuso</SelectItem>
+        </SelectContent>
+      </Select>
+      {other && <Input value={value} onChange={(e) => onChange(e.target.value)} placeholder="Ex.: Europe/Lisbon" aria-label="Nome do fuso" />}
+    </div>
+  );
+}
+
 function StepTeam({
   part,
   config,
@@ -6653,12 +6946,14 @@ function StepTeam({
   catalogs: Catalogs;
   onChange: (path: string, value: unknown) => void;
 }) {
+  const d4 = useAgentFormD4();
+  const steps = useStepsClass();
   const handoff = getPath(config, "handoff", {}) as Record<string, unknown>;
   const bh = getPath(config, "businessHours", null) as Record<string, unknown> | null;
 
   const hoursCard = (
       <SectionCard title="Horário de atendimento" description="Expediente da equipe. Fora dele, o agente segue respondendo; ao transferir ou avisar a fila, acrescenta quando a equipe volta. Também vale para a condição &quot;Fora do horário&quot; das regras.">
-        <div className="flex items-center gap-3">
+        <div className={d4 ? "d4-ag-swrow" : "flex items-center gap-3"}>
           <Switch
             checked={!!bh?.enabled}
             onCheckedChange={(v) =>
@@ -6676,14 +6971,20 @@ function StepTeam({
         {!!bh?.enabled && (
           <>
             <Field label="Fuso horário" tooltip="Fuso usado para calcular se está dentro do expediente.">
-              <Input value={(bh.timezone as string) ?? ""} onChange={(e) => onChange("businessHours.timezone", e.target.value)} />
+              {d4 ? (
+                <TimezoneSelectD4 value={(bh.timezone as string) ?? ""} onChange={(v) => onChange("businessHours.timezone", v)} />
+              ) : (
+                <Input value={(bh.timezone as string) ?? ""} onChange={(e) => onChange("businessHours.timezone", e.target.value)} />
+              )}
             </Field>
+            {d4 && <WeekHoursD4 slots={(bh.weekdays as WeekSlot[]) ?? []} onChange={(next) => onChange("businessHours.weekdays", next)} />}
             <Field
               label="Aviso fora do horário"
               hint="Vai junto da transferência e do aviso de fila fora do expediente. {{horario}} vira os dias e horários abaixo; {{retorno}} vira quando a equipe volta (“na terça-feira, 13/10, às 08:00”), já pulando feriado e pausa. Vazio: “Nossa equipe atende {{horario}}. Sua mensagem fica registrada e seguimos com você {{retorno}}.”"
             >
               <Textarea value={(bh.offHoursMessage as string) ?? ""} onChange={(e) => onChange("businessHours.offHoursMessage", e.target.value)} />
             </Field>
+            {!d4 && (
             <div className="space-y-2">
               {((bh.weekdays as Array<Record<string, unknown>>) ?? []).map((slot, i) => (
                 <div key={i} className="flex items-center gap-2">
@@ -6752,7 +7053,8 @@ function StepTeam({
                 <IconPlus className="size-4" /> Adicionar dia
               </Button>
             </div>
-            <div className="flex items-start gap-3 rounded-md border p-3">
+            )}
+            <div className={d4 ? "d4-ag-swrow" : "flex items-start gap-3 rounded-md border p-3"}>
               <Switch
                 checked={!!bh.holidaysClosed}
                 onCheckedChange={(v) => onChange("businessHours.holidaysClosed", v)}
@@ -6775,8 +7077,41 @@ function StepTeam({
   );
   if (part === "horario") return hoursCard;
 
+  const withSubject = (
+    <Segmented
+        value={(handoff.humanRequestWithSubject as string) === "transfer" ? "transfer" : "answer_first"}
+        onChange={(v) => onChange("handoff.humanRequestWithSubject", v)}
+        options={[
+          { value: "answer_first", label: "Tentar resolver antes" },
+          { value: "transfer", label: "Transferir direto" },
+        ]}
+      />
+  );
+  const withSubjectHint =
+    (handoff.humanRequestWithSubject as string) === "transfer"
+            ? "Transfere na hora, sem responder o assunto. O assunto vai no resumo para a equipe."
+            : "Responde o assunto e oferece passar para a equipe se não resolver (texto “Oferta de atendente” em Mensagens automáticas). Se o cliente pedir de novo ou disser que não resolveu, transfere.";
+  const whileQueued = (
+    <Segmented
+        value={(handoff.whileQueued as string) === "answer" ? "answer" : "notify"}
+        onChange={(v) => onChange("handoff.whileQueued", v)}
+        options={[
+          { value: "notify", label: "Só avisar que está na fila" },
+          { value: "answer", label: "Responder normalmente" },
+        ]}
+      />
+  );
+  const queuedMessage = (
+    <Field
+        label="Aviso de fila"
+        hint="Vazio: “Você já está na fila de atendimento. Em instantes alguém da equipe continua com você por aqui.” Em “Responder normalmente”, se ele decidir transferir de novo, manda só este aviso."
+      >
+        <Textarea value={(handoff.queuedMessage as string) ?? ""} onChange={(e) => onChange("handoff.queuedMessage", e.target.value)} />
+      </Field>
+  );
+
   return (
-    <div className="space-y-6">
+    <div className={steps}>
       <SectionCard title="Para quem ele passa a conversa" description="Vale sempre que nenhum assunto ou atalho disser outro destino.">
         <Field label="Destino">
           <DestinationPicker
@@ -6815,6 +7150,23 @@ function StepTeam({
             onChange={(e) => onChange("handoff.message", e.target.value)}
           />
         </Field>
+        {d4 && (
+          <>
+            <FieldD4
+              label="Quando o cliente pede uma pessoa e já diz o assunto"
+              hint={`Ex.: “quero falar com um atendente, não consigo emitir a segunda via”. ${withSubjectHint} Pedido sem assunto continua igual: o agente pergunta uma vez o que a pessoa precisa e transfere na mensagem seguinte.`}
+            >
+              {withSubject}
+            </FieldD4>
+            <FieldD4
+              label="Se o cliente escrever enquanto espera na fila"
+              hint="Depois de transferir, a conversa espera um atendente. Se o cliente escrever de novo e ninguém da equipe tiver assumido, a conversa volta para o agente."
+            >
+              {whileQueued}
+            </FieldD4>
+            {queuedMessage}
+          </>
+        )}
       </SectionCard>
 
       <DepartmentHandoffCard config={config} onChange={onChange} />
@@ -6829,6 +7181,7 @@ function StepTeam({
           values={((handoff.humanRequestKeywords as string[]) ?? []).map(String)}
           onChange={(v) => onChange("handoff.humanRequestKeywords", v)}
           placeholder="atendente"
+          inputLabel={d4 ? "Nova palavra que pede uma pessoa" : undefined}
         />
         <p className="text-xs text-muted-foreground">
           Tire daqui palavras que também aparecem em nomes de produtos, áreas ou serviços. Frases como “falar com atendente” e “falar com a equipe”
@@ -6836,44 +7189,27 @@ function StepTeam({
         </p>
       </SectionCard>
 
+      {!d4 && (
       <SectionCard
         title="Quando o cliente pede uma pessoa e já diz o assunto"
         description="Ex.: “quero falar com um atendente, não consigo emitir a segunda via”. Pedido sem assunto continua igual: o agente pergunta uma vez o que a pessoa precisa e transfere na mensagem seguinte."
       >
-        <Segmented
-          value={(handoff.humanRequestWithSubject as string) === "transfer" ? "transfer" : "answer_first"}
-          onChange={(v) => onChange("handoff.humanRequestWithSubject", v)}
-          options={[
-            { value: "answer_first", label: "Tentar resolver antes" },
-            { value: "transfer", label: "Transferir direto" },
-          ]}
-        />
+        {withSubject}
         <p className="text-xs text-muted-foreground">
-          {(handoff.humanRequestWithSubject as string) === "transfer"
-            ? "Transfere na hora, sem responder o assunto. O assunto vai no resumo para a equipe."
-            : "Responde o assunto e oferece passar para a equipe se não resolver (texto “Oferta de atendente” em Mensagens automáticas). Se o cliente pedir de novo ou disser que não resolveu, transfere."}
+          {withSubjectHint}
         </p>
       </SectionCard>
+      )}
 
+      {!d4 && (
       <SectionCard
         title="Se o cliente escrever enquanto espera na fila"
         description="Depois de transferir, a conversa espera um atendente. Se o cliente escrever de novo e ninguém da equipe tiver assumido, a conversa volta para o agente."
       >
-        <Segmented
-          value={(handoff.whileQueued as string) === "answer" ? "answer" : "notify"}
-          onChange={(v) => onChange("handoff.whileQueued", v)}
-          options={[
-            { value: "notify", label: "Só avisar que está na fila" },
-            { value: "answer", label: "Responder normalmente" },
-          ]}
-        />
-        <Field
-          label="Aviso de fila"
-          hint="Vazio: “Você já está na fila de atendimento. Em instantes alguém da equipe continua com você por aqui.” Em “Responder normalmente”, se ele decidir transferir de novo, manda só este aviso."
-        >
-          <Textarea value={(handoff.queuedMessage as string) ?? ""} onChange={(e) => onChange("handoff.queuedMessage", e.target.value)} />
-        </Field>
+        {whileQueued}
+        {queuedMessage}
       </SectionCard>
+      )}
 
       <WaitEstimateCard
         value={handoff.waitEstimate as WaitEstimateValue | undefined}
@@ -6933,6 +7269,49 @@ function TeamClosuresEditor({ closures, onChange }: { closures: Array<Record<str
     next[i] = { ...next[i], ...patch };
     onChange(next);
   };
+  const d4 = useAgentFormD4();
+  if (d4) {
+    return (
+      <FieldD4
+        label="Pausas da equipe"
+        hint="Treinamento, convenção, evento interno: período em que ninguém da equipe atende. O agente segue respondendo; ao transferir ou avisar a fila, diz o motivo e quando a equipe volta. Fora do período, vale o horário normal."
+        hintFirst
+      >
+        <div className="d4-ag-list">
+          {closures.length === 0 && <p className="d4-ag-hint">Nenhuma pausa.</p>}
+          {closures.map((c, i) => {
+            const startsAt = (c.startsAt as string) ?? "";
+            const endsAt = (c.endsAt as string) ?? "";
+            return (
+              <div key={(c.id as string) ?? i} className="d4-ag-sub">
+                <FieldD4 label="Motivo">
+                  <Input placeholder="Ex.: treinamento da equipe" value={(c.label as string) ?? ""} onChange={(e) => update(i, { label: e.target.value })} />
+                </FieldD4>
+                <div className="d4-ag-pair">
+                  <FieldD4 label="Início da pausa">
+                    <Input type="datetime-local" value={startsAt} onChange={(e) => update(i, { startsAt: e.target.value })} />
+                  </FieldD4>
+                  <FieldD4 label="Fim da pausa">
+                    <Input type="datetime-local" value={endsAt} onChange={(e) => update(i, { endsAt: e.target.value })} />
+                  </FieldD4>
+                </div>
+                {!!startsAt && !!endsAt && endsAt <= startsAt && <p className="d4-ag-err">O fim está antes do início.</p>}
+                {(!startsAt || !endsAt) && <p className="d4-ag-hint">Sem início e fim, a pausa não vale.</p>}
+                <button type="button" className="d4-btn d4-ag-add" data-variant="ghost" onClick={() => onChange(closures.filter((_, j) => j !== i))}>
+                  <IconTrash aria-hidden />
+                  <span>Remover pausa</span>
+                </button>
+              </div>
+            );
+          })}
+          <Button onClick={() => onChange([...closures, { id: newClosureId(), label: "", startsAt: "", endsAt: "" }])}>
+            <IconPlus aria-hidden />
+            <span>Adicionar pausa</span>
+          </Button>
+        </div>
+      </FieldD4>
+    );
+  }
   return (
     <div className="space-y-2 rounded-md border p-3">
       <div className="space-y-0.5">
@@ -6980,6 +7359,55 @@ function TeamClosuresEditor({ closures, onChange }: { closures: Array<Record<str
 function SystemMessagesCard({ config, onChange }: { config: Record<string, unknown>; onChange: (path: string, value: unknown) => void }) {
   const values = (getPath(config, "systemMessages", {}) as Record<string, string> | null) ?? {};
   const customized = SYSTEM_MESSAGES.filter((m) => (values[m.key] ?? "").trim()).length;
+  const d4 = useAgentFormD4();
+  const [editing, setEditing] = React.useState<string | null>(null);
+  if (d4) {
+    return (
+      <CardD4
+        wide
+        title="Mensagens automáticas"
+        description={`Textos que o próprio sistema escreve ao cliente em situações fixas (fila, reenvio de arquivo, repetição…). Vazio usa o padrão. ${customized > 0 ? `${customized} personalizada(s).` : "Todas no padrão."}`}
+      >
+        <ul className="d4-ag-syslist">
+          {SYSTEM_MESSAGES.map((m) => {
+            const value = values[m.key] ?? "";
+            const open = editing === m.key;
+            const common = { value, placeholder: m.placeholder, maxLength: m.max, autoFocus: true };
+            return (
+              <li key={m.key} className="d4-ag-sys">
+                {open ? (
+                  <FieldD4 label={m.label} hint={m.when}>
+                    {m.max ? (
+                      <Input {...common} onChange={(e) => onChange(`systemMessages.${m.key}`, e.target.value)} />
+                    ) : (
+                      <Textarea {...common} rows={2} onChange={(e) => onChange(`systemMessages.${m.key}`, e.target.value)} />
+                    )}
+                  </FieldD4>
+                ) : (
+                  <div className="d4-ag-syst">
+                    <p className="d4-ag-strong">{m.label}</p>
+                    <p className="d4-ag-hint">
+                      {value.trim() || m.placeholder} {value.trim() ? <D4Badge tone="info">personalizada</D4Badge> : null}
+                    </p>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  className="d4-btn"
+                  data-variant="ghost"
+                  aria-expanded={open}
+                  aria-label={open ? `Pronto: ${m.label}` : `Editar ${m.label}`}
+                  onClick={() => setEditing(open ? null : m.key)}
+                >
+                  {open ? "Pronto" : "Editar"}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </CardD4>
+    );
+  }
   return (
     <SectionCard
       title="Mensagens automáticas"
@@ -7022,6 +7450,7 @@ function LossReasonSettings({
   catalogs: Catalogs;
   onChange: (path: string, value: unknown) => void;
 }) {
+  const d4 = useAgentFormD4();
   const loss = (getPath(config, "closure.lossReasons", {}) ?? {}) as { enabled?: boolean; reasonIds?: string[] };
   const set = (patch: Partial<typeof loss>) =>
     onChange("closure.lossReasons", { reasonIds: [], ...loss, ...patch });
@@ -7030,7 +7459,7 @@ function LossReasonSettings({
       title="Motivo ao perder o negócio"
       description="Quando ele move o card para uma etapa de perdido, grava um motivo desta lista. Diga nas regras qual motivo usar em cada caso, com o nome exatamente como está aqui. Motivo fora da lista não é gravado. Desligado, a etapa muda e o motivo fica vazio."
     >
-      <div className="flex items-center gap-3">
+      <div className={d4 ? "d4-ag-swrow" : "flex items-center gap-3"}>
         <Switch
           checked={!!loss.enabled}
           onCheckedChange={(v) => set({ enabled: v })}
@@ -7062,6 +7491,8 @@ function StepClosure({
   catalogs: Catalogs;
   onChange: (path: string, value: unknown) => void;
 }) {
+  const d4 = useAgentFormD4();
+  const steps = useStepsClass();
   const closure = getPath(config, "closure", {}) as Record<string, unknown>;
   const fieldUpdates = (closure.fieldUpdates as Array<{ entity: "contact" | "deal"; key: string; value: string }>) ?? [];
 
@@ -7083,7 +7514,7 @@ function StepClosure({
   const setFieldUpdates = (next: typeof fieldUpdates) => onChange("closure.fieldUpdates", next);
 
   return (
-    <div className="space-y-6">
+    <div className={steps}>
       <SectionCard title="Despedida" description="O que ele manda ao encerrar a conversa.">
         <Field label="Mensagem de despedida" hint="Vazio: encerra sem mensagem.">
           <Textarea
@@ -7100,7 +7531,7 @@ function StepClosure({
 
       <AdvancedOptions count={5}>
       <SectionCard title="Usar o texto do disparo" description="Quando o cliente responde um modelo, o agente lê o texto que ficou no chat. Se a bolha só tiver o nome, busca o texto salvo do modelo e continua a partir da resposta, sem começar de novo.">
-        <div className="flex items-center gap-3">
+        <div className={d4 ? "d4-ag-swrow" : "flex items-center gap-3"}>
           <Switch
             checked={config.useDispatchText === true}
             onCheckedChange={(v) => onChange("useDispatchText", v)}
@@ -7110,9 +7541,9 @@ function StepClosure({
         </div>
       </SectionCard>
       <SectionCard title="Dados a gravar ao encerrar" description="Ao encerrar, ele atualiza estes dados do contato ou do negócio.">
-        <div className="space-y-2">
+        <div className={d4 ? "d4-ag-list" : "space-y-2"}>
           {fieldUpdates.map((fu, i) => (
-            <div key={i} className="flex gap-2">
+            <div key={i} className={d4 ? "d4-ag-rrow" : "flex gap-2"}>
               <Select
                 value={`${fu.entity}:${fu.key}`}
                 onValueChange={(v) => {
@@ -7122,7 +7553,7 @@ function StepClosure({
                   setFieldUpdates(next);
                 }}
               >
-                <SelectTrigger className="w-64">
+                <SelectTrigger className={d4 ? undefined : "w-64"} aria-label={d4 ? `Campo ${i + 1}: ${writableOptions.find((o) => o.entity === fu.entity && o.key === fu.key)?.label ?? "não escolhido"}` : undefined}>
                   <SelectValue placeholder="Campo…" />
                 </SelectTrigger>
                 <SelectContent>
@@ -7135,6 +7566,7 @@ function StepClosure({
               </Select>
               <Input
                 placeholder="Novo valor"
+                aria-label={d4 ? `Novo valor do campo ${i + 1}` : undefined}
                 value={fu.value}
                 onChange={(e) => {
                   const next = fieldUpdates.slice();
@@ -7142,7 +7574,7 @@ function StepClosure({
                   setFieldUpdates(next);
                 }}
               />
-              <Button variant="ghost" size="icon" onClick={() => setFieldUpdates(fieldUpdates.filter((_, j) => j !== i))}>
+              <Button variant="ghost" size="icon" aria-label={d4 ? `Remover campo ${i + 1}` : undefined} onClick={() => setFieldUpdates(fieldUpdates.filter((_, j) => j !== i))}>
                 <IconTrash className="size-4" />
               </Button>
             </div>
@@ -7177,6 +7609,7 @@ function StepClosure({
         <Field label="Por quantas horas uma nova mensagem continua a mesma conversa">
           <Input
             type="number"
+            className={d4 ? "d4-ag-num" : undefined}
             value={String(closure.postCloseWindowHours ?? 6)}
             onChange={(e) => onChange("closure.postCloseWindowHours", Number(e.target.value))}
           />
@@ -7186,10 +7619,10 @@ function StepClosure({
           const messages = (closure.postCloseMessages as Record<string, string> | undefined) ?? {};
           const withMessage = behavior === "short_reply" || behavior === "handoff";
           return (
-            <div key={c.key} className="space-y-2 rounded-xl border border-border/70 p-4">
+            <div key={c.key} className={d4 ? "d4-ag-sub" : "space-y-2 rounded-xl border border-border/70 p-4"}>
               <Field label={c.label} tooltip={c.tooltip}>
                 <Select value={behavior} onValueChange={(v) => onChange(`closure.${c.key}`, v)}>
-                  <SelectTrigger className="w-full sm:w-[320px]">
+                  <SelectTrigger className={d4 ? undefined : "w-full sm:w-[320px]"}>
                     <SelectValue placeholder="Escolha…" />
                   </SelectTrigger>
                   <SelectContent>
@@ -7217,8 +7650,11 @@ function StepClosure({
           );
         })}
         {!!(closure.shortReplyMessage as string)?.trim() && (
-          <div className="flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-900 sm:flex-row sm:items-center v2-dark:border-amber-500/30 v2-dark:bg-amber-500/10 v2-dark:text-amber-200">
-            <p className="flex-1">
+          <div
+            className={d4 ? "d4-callout d4-ag-callout" : "flex flex-col gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-900 sm:flex-row sm:items-center v2-dark:border-amber-500/30 v2-dark:bg-amber-500/10 v2-dark:text-amber-200"}
+            data-d4-tone={d4 ? "warning" : undefined}
+          >
+            <p className={d4 ? "d4-callout-text" : "flex-1"}>
               Resposta antiga, que não é mais usada: “{closure.shortReplyMessage as string}”. Se ela era para algum caso acima, copie para
               o campo dele e apague esta.
             </p>
@@ -7233,7 +7669,7 @@ function StepClosure({
             onChange={(e) => onChange("closure.postCloseQuestion.message", e.target.value)}
           />
         </Field>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className={d4 ? "d4-ag-pair" : "grid gap-3 sm:grid-cols-2"}>
           <Field label="Botão “sim”">
             <Input
               maxLength={20}

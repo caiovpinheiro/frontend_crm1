@@ -9,8 +9,8 @@
 
 import * as React from "react";
 
-import { SelectNative } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
+import { FieldD4, Label, SelectNative } from "./form";
+import { useAgentFormD4 } from "./form-context";
 
 export type DestinationOwnership = "follow_department" | "conversation_only" | "take_over" | "take_over_unless_human";
 
@@ -96,39 +96,50 @@ export function DestinationOwnershipField({
   /** O agente já usa "O que transferir" (só vale em departamento). */
   agentTransferScope?: boolean;
 }) {
+  const d4 = useAgentFormD4();
   const current = ownershipSelectValue(value?.ownership);
   const option = OWNERSHIP_OPTIONS.find((o) => o.value === current);
   const selectId = `${idPrefix}-ownership`;
   const hintId = `${idPrefix}-ownership-hint`;
+  const select = (
+    <SelectNative
+      id={selectId}
+      aria-describedby={d4 ? undefined : hintId}
+      value={current}
+      onChange={(e) => {
+        const v = e.target.value;
+        onChange(nextDestination(value, { kind: "ownership", ownership: v === OWNERSHIP_DEFAULT ? undefined : v }));
+      }}
+    >
+      <option value={OWNERSHIP_DEFAULT}>Como hoje (padrão)</option>
+      {OWNERSHIP_OPTIONS.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </SelectNative>
+  );
+  const hint =
+    (option ? option.hint : "Sem escolha aqui, vale o que já valia. Nada muda para quem não mexer.") +
+    (option && value?.type === "department" && agentTransferScope
+      ? ` Esta escolha vence “O que transferir”, em “${d4 ? "Como a conversa entra no departamento" : "Quando chama a equipe"}”.`
+      : "");
+  if (d4) {
+    return (
+      <FieldD4 label="Quem fica como dono" hint={hint} controlId={selectId}>
+        {select}
+      </FieldD4>
+    );
+  }
   return (
     <div className="space-y-1.5">
       <Label htmlFor={selectId} className="text-xs text-muted-foreground">
         Quem fica como dono
       </Label>
       {/* Lista nativa: abre, navega e escolhe pelo teclado e por leitor de tela. */}
-      <SelectNative
-        id={selectId}
-        aria-describedby={hintId}
-        value={current}
-        onChange={(e) => {
-          const v = e.target.value;
-          onChange(nextDestination(value, { kind: "ownership", ownership: v === OWNERSHIP_DEFAULT ? undefined : v }));
-        }}
-      >
-        <option value={OWNERSHIP_DEFAULT}>Como hoje (padrão)</option>
-        {OWNERSHIP_OPTIONS.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </SelectNative>
+      {select}
       <p id={hintId} className={current === "take_over" ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
-        {option
-          ? option.hint
-          : "Sem escolha aqui, vale o que já valia. Nada muda para quem não mexer."}
-        {option && value?.type === "department" && agentTransferScope
-          ? " Esta escolha vence “O que transferir”, em “Quando chama a equipe”."
-          : ""}
+        {hint}
       </p>
     </div>
   );
