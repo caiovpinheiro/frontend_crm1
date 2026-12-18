@@ -9,6 +9,7 @@ import {
   Clock,
   Ban,
   Copy,
+  Flag,
   Trash2,
   Square,
   Plus,
@@ -41,6 +42,7 @@ import {
 import { useTriggerNameLookup } from "@/components/automations/trigger-config-fields"
 import { summarizeTriggerConfig } from "@/lib/automation-workflow"
 import { useLogs } from "./logs-context"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { NodeConfigPanel } from "./node-config-panel"
 import { useVariableTrigger, VariablePickerMenu } from "./flow-variable-picker"
 import {
@@ -51,16 +53,16 @@ import {
 
 type LogsTab = "entered" | "success" | "alert" | "error"
 
-function OutputIcon({ output }: { output: Output }) {
+function OutputIcon({ output, color }: { output: Output; color?: string }) {
   const cls = "h-3.5 w-3.5 shrink-0"
   if (output.kind === "response") {
-    return <CircleDot className={cls} style={{ color: "var(--route-response)" }} />
+    return <CircleDot className={cls} style={{ color: color ?? "var(--route-response)" }} />
   }
   if (output.kind === "error") {
     const Icon = output.key === "timeout" ? Clock : Ban
-    return <Icon className={cls} style={{ color: "var(--route-error)" }} />
+    return <Icon className={cls} style={{ color: color ?? "var(--route-error)" }} />
   }
-  return <ArrowRight className={cls} style={{ color: "var(--route-navigation)" }} />
+  return <ArrowRight className={cls} style={{ color: color ?? "var(--route-navigation)" }} />
 }
 
 function InlineText({
@@ -201,6 +203,9 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
   const [msgExpanded, setMsgExpanded] = useState(false)
   const [msgClipped, setMsgClipped] = useState(false)
 
+  // Nova interface: o cartão vira o `.fx-node` do protótipo (d4-fx.css) via
+  // classes `d4-fxc-*`; a clássica mantém as strings exatas de sempre.
+  const d4 = useUiD4Active()
   const stepType = resolveStepType(d)
   const canAddChoice =
     stepType === "send_whatsapp_interactive" ||
@@ -217,6 +222,9 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
     stepType === "transfer_automation"
       ? { color: "var(--brand-primary)", tint: "color-mix(in oklch, var(--brand-primary) 18%, white)" }
       : familyAccent(family)
+  // O protótipo agrupa gatilho, distribuição e transferência de automação na família "brand".
+  const d4Fam =
+    stepType === "transfer_automation" || family === "trigger" || family === "distribution" ? "brand" : family
   const Icon = stepIcon[stepType] ?? MessageSquare
   const iconClass = stepColor[stepType] ?? "text-[var(--text-muted)]"
   const triggerLookup = useTriggerNameLookup()
@@ -384,36 +392,59 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
   return (
     <div
       ref={cardRef}
-      className={`flow-card group relative rounded-xl border border-t-4 shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.06)] transition-shadow duration-200 hover:shadow-[0_4px_14px_rgba(15,23,42,0.10)] ${
-        selected ? "shadow-[0_4px_16px_rgba(15,23,42,0.12)]" : ""
-      }`}
-      style={{
-        width: selected && stepType === "webhook" ? 840 : 320,
-        borderColor: isMilestone ? accent.color : "#E2E8F0",
-        borderTopColor: accent.color,
-        backgroundColor: isMilestone ? accent.color : "#ffffff",
-      }}
+      className={
+        d4
+          ? "flow-card d4-fxc group relative"
+          : `flow-card group relative rounded-xl border border-t-4 shadow-[0_1px_3px_rgba(15,23,42,0.08),0_1px_2px_rgba(15,23,42,0.06)] transition-shadow duration-200 hover:shadow-[0_4px_14px_rgba(15,23,42,0.10)] ${
+              selected ? "shadow-[0_4px_16px_rgba(15,23,42,0.12)]" : ""
+            }`
+      }
+      data-d4-fam={d4 ? d4Fam : undefined}
+      data-d4-fill={d4 && isMilestone ? "" : undefined}
+      data-d4-sel={d4 && selected ? "" : undefined}
+      style={
+        d4
+          ? { width: selected && stepType === "webhook" ? 840 : 320 }
+          : {
+              width: selected && stepType === "webhook" ? 840 : 320,
+              borderColor: isMilestone ? accent.color : "#E2E8F0",
+              borderTopColor: accent.color,
+              backgroundColor: isMilestone ? accent.color : "#ffffff",
+            }
+      }
     >
       <Handle
         type="target"
         position={Position.Left}
-        className={`!h-2.5 !w-2.5 !border-2 ${isMilestone ? "!border-white" : "!border-[var(--color-bg-card)]"}`}
-        style={{ backgroundColor: isMilestone ? "#ffffff" : accent.color, top: 34 }}
+        className={
+          d4
+            ? `d4-fxc-tgt${isTriggerCard ? " d4-fxc-tgt-off" : ""}`
+            : `!h-2.5 !w-2.5 !border-2 ${isMilestone ? "!border-white" : "!border-[var(--color-bg-card)]"}`
+        }
+        style={d4 ? { top: 34 } : { backgroundColor: isMilestone ? "#ffffff" : accent.color, top: 34 }}
       />
 
-      <div className="flex items-center gap-2 p-3.5 pt-4">
+      <div className={d4 ? "d4-fxc-nh flex items-center" : "flex items-center gap-2 p-3.5 pt-4"}>
         <span
-          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${
-            isMilestone ? "text-white" : iconClass
-          }`}
-          style={{ backgroundColor: isMilestone ? "rgba(255,255,255,0.22)" : accent.tint }}
+          className={
+            d4
+              ? "d4-fxc-ti flex shrink-0 items-center justify-center"
+              : `flex h-7 w-7 shrink-0 items-center justify-center rounded-md ${
+                  isMilestone ? "text-white" : iconClass
+                }`
+          }
+          style={d4 ? undefined : { backgroundColor: isMilestone ? "rgba(255,255,255,0.22)" : accent.tint }}
         >
           <Icon className="h-4 w-4" />
         </span>
         <InlineText
           value={d.title}
           onCommit={(v) => updateNodeData(id, { title: v })}
-          className={`min-w-0 flex-1 text-sm font-bold ${isMilestone ? "text-white" : "text-card-foreground"}`}
+          className={
+            d4
+              ? "d4-fxc-ntt min-w-0 flex-1"
+              : `min-w-0 flex-1 text-sm font-bold ${isMilestone ? "text-white" : "text-card-foreground"}`
+          }
           placeholder="Sem título"
         />
         <div
@@ -432,11 +463,15 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
               e.stopPropagation()
               duplicate()
             }}
-            className={`flex h-6 w-6 items-center justify-center rounded-md transition-colors ${
-              isMilestone
-                ? "text-white/80 hover:bg-white/15 hover:text-white"
-                : "text-muted-foreground hover:bg-muted hover:text-card-foreground"
-            }`}
+            className={
+              d4
+                ? "d4-fxc-act flex items-center justify-center"
+                : `flex h-6 w-6 items-center justify-center rounded-md transition-colors ${
+                    isMilestone
+                      ? "text-white/80 hover:bg-white/15 hover:text-white"
+                      : "text-muted-foreground hover:bg-muted hover:text-card-foreground"
+                  }`
+            }
           >
             <Copy className="h-3.5 w-3.5" />
           </button>
@@ -448,28 +483,40 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
               e.stopPropagation()
               remove()
             }}
-            className={`flex h-6 w-6 items-center justify-center rounded-md transition-colors ${
-              isMilestone
-                ? "text-white/80 hover:bg-black/15 hover:text-white"
-                : "text-muted-foreground hover:bg-[color-mix(in_oklch,var(--route-error)_15%,transparent)] hover:text-[var(--route-error)]"
-            }`}
+            className={
+              d4
+                ? "d4-fxc-act d4-fxc-del flex items-center justify-center"
+                : `flex h-6 w-6 items-center justify-center rounded-md transition-colors ${
+                    isMilestone
+                      ? "text-white/80 hover:bg-black/15 hover:text-white"
+                      : "text-muted-foreground hover:bg-[color-mix(in_oklch,var(--route-error)_15%,transparent)] hover:text-[var(--route-error)]"
+                  }`
+            }
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
         </div>
         <span
-          className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] font-medium ${
-            isMilestone ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
-          }`}
+          className={
+            d4
+              ? "d4-fxc-ref shrink-0"
+              : `shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[11px] font-medium ${
+                  isMilestone ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
+                }`
+          }
         >
           #{d.ref}
         </span>
       </div>
 
       <div
-        className={`px-3.5 pb-2 text-[13px] leading-relaxed ${
-          isMilestone ? "text-white/80" : "text-muted-foreground"
-        }`}
+        className={
+          d4
+            ? "d4-fxc-nb"
+            : `px-3.5 pb-2 text-[13px] leading-relaxed ${
+                isMilestone ? "text-white/80" : "text-muted-foreground"
+              }`
+        }
       >
         {isTriggerCard ||
         stepType === "send_product" ||
@@ -493,13 +540,13 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
         stepType === "execute_distribution" ? (
           <span className="block break-words leading-relaxed">
             {preview || (
-              <span className={isMilestone ? "text-white/50" : "text-muted-foreground/50"}>
+              <span className={d4 ? "d4-fxc-ph" : isMilestone ? "text-white/50" : "text-muted-foreground/50"}>
                 {previewPlaceholder(stepType)}
               </span>
             )}
           </span>
         ) : (
-          <div ref={msgRef}>
+          <div ref={msgRef} className={d4 ? "d4-fxc-msg" : undefined}>
             <InlineText
               value={preview}
               onCommit={(v) => {
@@ -540,7 +587,11 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
                   e.stopPropagation()
                   setPreviewOpen(true)
                 }}
-                className="nodrag text-[11px] font-semibold text-[#008069] hover:underline"
+                className={
+                  d4
+                    ? "d4-fxc-wa nodrag font-semibold hover:underline"
+                    : "nodrag text-[11px] font-semibold text-[#008069] hover:underline"
+                }
               >
                 Ver como o cliente recebe
               </button>
@@ -549,25 +600,32 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
         )}
       </div>
 
-      {selected && isTriggerCard && <NodeConfigPanel id={id} data={d} />}
+      {selected && isTriggerCard && !d4 && <NodeConfigPanel id={id} data={d} />}
 
       {d.outputs.length > 0 && (
         <div
-          className="mt-3 flex flex-col border-t"
-          style={{ borderColor: isMilestone ? "rgba(255,255,255,0.22)" : "#E2E8F0" }}
+          className={d4 ? "d4-fxc-outs mt-3 flex flex-col border-t" : "mt-3 flex flex-col border-t"}
+          style={d4 ? undefined : { borderColor: isMilestone ? "rgba(255,255,255,0.22)" : "#E2E8F0" }}
         >
           {routeTotal > 0 && (
             <div
-              className="flex items-center justify-between border-b px-3.5 py-1 text-[10px] font-medium uppercase tracking-wide"
-              style={{
-                borderColor: isMilestone ? "rgba(255,255,255,0.22)" : "#E2E8F0",
-                color: isMilestone ? "rgba(255,255,255,0.8)" : "var(--muted-foreground)",
-              }}
+              className={`${d4 ? "d4-fxc-oh " : ""}flex items-center justify-between border-b px-3.5 py-1 text-[10px] font-medium uppercase tracking-wide`}
+              style={
+                d4
+                  ? undefined
+                  : {
+                      borderColor: isMilestone ? "rgba(255,255,255,0.22)" : "#E2E8F0",
+                      color: isMilestone ? "rgba(255,255,255,0.8)" : "var(--muted-foreground)",
+                    }
+              }
               title="Contatos que já saíram deste passo, por saída"
             >
               <span>Saídas</span>
               <span className="tabular-nums">
-                <span className="font-bold" style={{ color: isMilestone ? "#ffffff" : "var(--card-foreground)" }}>
+                <span
+                  className="font-bold"
+                  style={d4 ? undefined : { color: isMilestone ? "#ffffff" : "var(--card-foreground)" }}
+                >
                   {routeTotal.toLocaleString("pt-BR")}
                 </span>{" "}
                 no total
@@ -584,15 +642,19 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
                 (!hasButtons && i === 0))
             const routeCount = d.routes?.[o.key] ?? 0
             const routePct = routeTotal > 0 ? (routeCount / routeTotal) * 100 : 0
-            const routeColor = isMilestone ? "#ffffff" : ROUTE_META[o.kind].color
+            const routeColor = d4 || !isMilestone ? ROUTE_META[o.kind].color : "#ffffff"
             return (
               <div key={o.key}>
                 <div
-                  className="relative flex items-center gap-2 border-b px-3.5 py-1.5"
-                  style={{
-                    borderColor: isMilestone ? "rgba(255,255,255,0.22)" : "#E2E8F0",
-                    backgroundColor: isMilestone ? "rgba(0,0,0,0.08)" : undefined,
-                  }}
+                  className={`${d4 ? "d4-fxc-out " : ""}relative flex items-center gap-2 border-b px-3.5 py-1.5`}
+                  style={
+                    d4
+                      ? undefined
+                      : {
+                          borderColor: isMilestone ? "rgba(255,255,255,0.22)" : "#E2E8F0",
+                          backgroundColor: isMilestone ? "rgba(0,0,0,0.08)" : undefined,
+                        }
+                  }
                 >
                   {routeTotal > 0 && routeCount > 0 && (
                     <span
@@ -605,17 +667,20 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
                       }}
                     />
                   )}
-                  <OutputIcon output={o} />
+                  <OutputIcon output={o} color={d4 && isMilestone ? "var(--d4-fxc-on90)" : undefined} />
                   {routeTotal > 0 && (
                     <span
                       className="relative shrink-0 whitespace-nowrap text-[10px] tabular-nums leading-none"
                       title={`${routeCount.toLocaleString("pt-BR")} de ${routeTotal.toLocaleString("pt-BR")} contatos saíram por aqui`}
                       style={{
-                        color: isMilestone
-                          ? "rgba(255,255,255,0.85)"
-                          : routeCount > 0
-                            ? "var(--card-foreground)"
-                            : "var(--muted-foreground)",
+                        color:
+                          isMilestone && !d4
+                            ? "rgba(255,255,255,0.85)"
+                            : d4 && isMilestone
+                              ? "var(--d4-fxc-on90)"
+                              : routeCount > 0
+                                ? "var(--card-foreground)"
+                                : "var(--muted-foreground)",
                       }}
                     >
                       <span className="font-bold">{formatRoutePct(routePct)}</span>{" "}
@@ -626,7 +691,15 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
                     {o.key === "else" ? (
                       <span
                         className="inline-block max-w-full break-words font-medium"
-                        style={{ color: isMilestone ? "rgba(255,255,255,0.92)" : "var(--route-error)" }}
+                        style={{
+                          color: d4
+                            ? isMilestone
+                              ? "var(--d4-fxc-on90)"
+                              : "var(--status-danger-fg)"
+                            : isMilestone
+                              ? "rgba(255,255,255,0.92)"
+                              : "var(--route-error)",
+                        }}
                       >
                         {o.label || "Senão"}
                       </span>
@@ -636,14 +709,19 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
                       onCommit={(v) => setOutputLabel(o.key, v)}
                       className="inline-block max-w-full text-right"
                       style={{
-                        color: isMilestone
-                          ? "rgba(255,255,255,0.92)"
-                          : o.kind === "error"
-                            ? "var(--route-error)"
-                            : o.kind === "response"
-                              ? "var(--card-foreground)"
-                              : "var(--muted-foreground)",
-                        fontWeight: o.kind === "response" ? 700 : 400,
+                        color:
+                          isMilestone && !d4
+                            ? "rgba(255,255,255,0.92)"
+                            : d4 && isMilestone
+                              ? "var(--d4-fxc-on90)"
+                              : o.kind === "error"
+                                ? d4
+                                  ? "var(--status-danger-fg)"
+                                  : "var(--route-error)"
+                                : o.kind === "response"
+                                  ? "var(--card-foreground)"
+                                  : "var(--muted-foreground)",
+                        fontWeight: o.kind === "response" ? (d4 ? 600 : 700) : d4 ? 500 : 400,
                       }}
                       placeholder="Rótulo"
                     />
@@ -667,12 +745,20 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
                     id={o.key}
                     type="source"
                     position={Position.Right}
-                    className={`!h-3 !w-3 !border-2 ${isMilestone ? "!border-white" : "!border-[var(--color-bg-card)]"}`}
-                    style={{
-                      backgroundColor: isMilestone ? "#ffffff" : ROUTE_META[o.kind].color,
-                      right: -6,
-                      cursor: "crosshair",
-                    }}
+                    className={
+                      d4
+                        ? "d4-fxc-h"
+                        : `!h-3 !w-3 !border-2 ${isMilestone ? "!border-white" : "!border-[var(--color-bg-card)]"}`
+                    }
+                    style={
+                      d4
+                        ? { backgroundColor: ROUTE_META[o.kind].color, right: -1, cursor: "crosshair" }
+                        : {
+                            backgroundColor: isMilestone ? "#ffffff" : ROUTE_META[o.kind].color,
+                            right: -6,
+                            cursor: "crosshair",
+                          }
+                    }
                   />
                 </div>
                 {showAdd && (
@@ -682,7 +768,11 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
                       e.stopPropagation()
                       addButton()
                     }}
-                    className="nodrag nopan flex w-full items-center justify-center gap-1 border-b border-[#E2E8F0] px-3.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-[#F8FAFC] hover:text-card-foreground"
+                    className={
+                      d4
+                        ? "d4-fxc-add nodrag nopan flex w-full items-center justify-center gap-1"
+                        : "nodrag nopan flex w-full items-center justify-center gap-1 border-b border-[#E2E8F0] px-3.5 py-1 text-[11px] font-medium text-muted-foreground hover:bg-[#F8FAFC] hover:text-card-foreground"
+                    }
                   >
                     <Plus className="h-3 w-3" />
                     {stepType === "send_whatsapp_interactive" && responseCount >= 3
@@ -696,19 +786,48 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
         </div>
       )}
 
-      {selected && !isTriggerCard && <NodeConfigPanel id={id} data={d} />}
+      {selected && (d4 || !isTriggerCard) && <NodeConfigPanel id={id} data={d} />}
 
-      <div className="flex items-center justify-around gap-2 rounded-b-xl border-t border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-center">
-        <Stat value={d.stats.sucessos} label="Sucessos" color="var(--route-response)" onClick={() => openLogs("success")} />
-        <Stat value={d.stats.alertas} label="Alertas" color="var(--topic-documentos)" onClick={() => openLogs("alert")} />
-        <Stat value={d.stats.erros} label="Erros" color="var(--route-error)" onClick={() => openLogs("error")} />
+      <div
+        className={
+          d4
+            ? "d4-fxc-stats flex items-center justify-around text-center"
+            : "flex items-center justify-around gap-2 rounded-b-xl border-t border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-center"
+        }
+      >
+        <Stat
+          value={d.stats.sucessos}
+          label="Sucessos"
+          color={d4 ? (isMilestone ? "var(--d4-fxc-on86)" : "var(--status-success-fg)") : "var(--route-response)"}
+          d4={d4}
+          onClick={() => openLogs("success")}
+        />
+        <Stat
+          value={d.stats.alertas}
+          label="Alertas"
+          color={d4 ? (isMilestone ? "var(--d4-fxc-on86)" : "var(--status-warning-fg)") : "var(--topic-documentos)"}
+          d4={d4}
+          onClick={() => openLogs("alert")}
+        />
+        <Stat
+          value={d.stats.erros}
+          label="Erros"
+          color={d4 ? (isMilestone ? "var(--d4-fxc-on86)" : "var(--status-danger-fg)") : "var(--route-error)"}
+          d4={d4}
+          onClick={() => openLogs("error")}
+        />
       </div>
 
-      {isFinish && (
-        <span className="pointer-events-none absolute -right-1 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-card">
-          <Square className="h-3.5 w-3.5" style={{ color: accent.color }} />
-        </span>
-      )}
+      {isFinish &&
+        (d4 ? (
+          <span className="d4-fxc-fin pointer-events-none absolute flex items-center justify-center">
+            <Flag className="h-3.5 w-3.5" aria-hidden />
+          </span>
+        ) : (
+          <span className="pointer-events-none absolute -right-1 top-3 flex h-6 w-6 items-center justify-center rounded-full bg-card">
+            <Square className="h-3.5 w-3.5" style={{ color: accent.color }} />
+          </span>
+        ))}
 
       {isWhatsAppPreviewable(stepType) && (
         <WhatsAppCustomerPreview
@@ -736,13 +855,16 @@ function Stat({
   value,
   label,
   color,
+  d4,
   onClick,
 }: {
   value: number
   label: string
   color: string
+  d4?: boolean
   onClick?: () => void
 }) {
+  // No protótipo o número é Geist 900 em `--foreground` e a cor fica no rótulo.
   return (
     <button
       type="button"
@@ -750,13 +872,22 @@ function Stat({
         e.stopPropagation()
         onClick?.()
       }}
-      className="nodrag flex flex-1 flex-col items-center rounded-lg py-1 transition-colors hover:bg-muted"
+      className={
+        d4
+          ? "d4-fxc-st nodrag flex flex-1 flex-col items-center"
+          : "nodrag flex flex-1 flex-col items-center rounded-lg py-1 transition-colors hover:bg-muted"
+      }
       title={`Ver logs de ${label.toLowerCase()}`}
     >
-      <span className="text-sm font-semibold" style={{ color }}>
+      <span className={d4 ? "d4-fxc-num" : "text-sm font-semibold"} style={d4 ? undefined : { color }}>
         {value}
       </span>
-      <span className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</span>
+      <span
+        className={d4 ? "d4-fxc-stl" : "text-[10px] uppercase tracking-wide text-muted-foreground"}
+        style={d4 ? { color } : undefined}
+      >
+        {label}
+      </span>
     </button>
   )
 }

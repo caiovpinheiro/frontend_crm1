@@ -1450,6 +1450,20 @@ html.ui-d4.v2-dark .d4-ix-qpop {
 html.ui-d4.v2-dark .d4-ag-ed {
   color-scheme: dark;
 }
+html.ui-d4 .v2-root .d4-fx-page {
+  --route-navigation: var(--status-info);
+  --route-response: var(--status-success);
+  --route-error: var(--status-danger);
+}
+
+/* Cards do passo no escuro: preenchido mistura menos pigmento (56% sobre o
+   card), campos de formulário escuros e verde do WhatsApp mais claro. */
+html.ui-d4.v2-dark .v2-root .d4-fxc {
+  --d4-fxc-fill: color-mix(in oklab, var(--d4-fxc-acc) 56%, var(--card));
+  --d4-fxc-wac: oklch(0.76 0.12 165);
+  --d4-fxf-bg: oklch(0.284 0.018 262);
+}
+
 /* Editor de automação D4 no escuro (protótipo d4-fx.css html.dark). */
 html.ui-d4.v2-dark .v2-root .d4-fx-page {
   --d4-fx-cyan: oklch(0.74 0.11 215);

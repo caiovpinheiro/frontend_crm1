@@ -15,15 +15,15 @@
 .crm-flow-editor .flow-card input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
 .crm-flow-editor .flow-card select {
   display: block !important;
-  height: 36px !important;
-  min-height: 36px !important;
+  height: var(--d4-fxf-h, 36px) !important;
+  min-height: var(--d4-fxf-h, 36px) !important;
   width: 100% !important;
   padding: 0 10px !important;
-  line-height: 34px !important;
-  border: 1.5px solid #cbd5e1 !important;
-  border-radius: 8px !important;
-  background: #f8fafc !important;
-  color: #0f172a !important;
+  line-height: var(--d4-fxf-lh, 34px) !important;
+  border: 1.5px solid var(--d4-fxf-border, #cbd5e1) !important;
+  border-radius: var(--d4-fxf-r, 8px) !important;
+  background: var(--d4-fxf-bg, #f8fafc) !important;
+  color: var(--d4-fxf-fg, #0f172a) !important;
   box-shadow: none !important;
   outline: none !important;
   backdrop-filter: none !important;
@@ -40,10 +40,10 @@
   overflow-wrap: anywhere;
   padding: 8px 10px !important;
   line-height: 1.4 !important;
-  border: 1.5px solid #cbd5e1 !important;
-  border-radius: 8px !important;
-  background: #f8fafc !important;
-  color: #0f172a !important;
+  border: 1.5px solid var(--d4-fxf-border, #cbd5e1) !important;
+  border-radius: var(--d4-fxf-r, 8px) !important;
+  background: var(--d4-fxf-bg, #f8fafc) !important;
+  color: var(--d4-fxf-fg, #0f172a) !important;
   box-shadow: none !important;
   outline: none !important;
   backdrop-filter: none !important;
@@ -60,18 +60,18 @@
 }
 .crm-flow-editor .flow-card .cfg-select-wrap {
   display: block;
-  height: 36px;
+  height: var(--d4-fxf-h, 36px);
   width: 100%;
   overflow: hidden;
-  border: 1.5px solid #cbd5e1;
-  border-radius: 8px;
-  background: #f8fafc;
+  border: 1.5px solid var(--d4-fxf-border, #cbd5e1);
+  border-radius: var(--d4-fxf-r, 8px);
+  background: var(--d4-fxf-bg, #f8fafc);
 }
 /* Combo de tags: a lista fica abaixo do input — não prender em 36px. */
 .crm-flow-editor .flow-card .cfg-combo {
   display: block;
   height: auto;
-  min-height: 36px;
+  min-height: var(--d4-fxf-h, 36px);
   width: 100%;
   overflow: visible;
   border: none;
@@ -81,14 +81,14 @@
 .crm-flow-editor .flow-card .cfg-combo > button,
 .crm-flow-editor .flow-card .cfg-field > button:not(.cfg-add):not(.cfg-x):not(.cfg-pop-item) {
   display: flex !important;
-  height: 36px !important;
-  min-height: 36px !important;
+  height: var(--d4-fxf-h, 36px) !important;
+  min-height: var(--d4-fxf-h, 36px) !important;
   width: 100% !important;
   align-items: center !important;
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
-  color: #0f172a !important;
+  color: var(--d4-fxf-fg, #0f172a) !important;
   box-shadow: none !important;
   outline: none !important;
   backdrop-filter: none !important;
@@ -96,7 +96,7 @@
 }
 .crm-flow-editor .flow-card input::placeholder,
 .crm-flow-editor .flow-card textarea::placeholder {
-  color: #94a3b8 !important;
+  color: var(--d4-fxf-ph, #94a3b8) !important;
 }
 .crm-flow-editor .flow-card .ds-flow .n-config {
   padding: 0;
@@ -109,7 +109,7 @@
 .crm-flow-editor .flow-card select:focus,
 .crm-flow-editor .flow-card .cfg-select-wrap:focus-within {
   border-color: var(--brand-primary) !important;
-  background: #fff !important;
+  background: var(--d4-fxf-bg-focus, #fff) !important;
   box-shadow: none !important;
   outline: none !important;
 }

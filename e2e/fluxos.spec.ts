@@ -895,9 +895,20 @@ test("Automações: editor de fluxo (moldura)", async ({ page, ui, pageErrors })
     // teste corria mais rápido que a janela). Espera a janela passar antes de
     // editar, senão "Alterações não salvas" nunca aparece.
     await page.waitForTimeout(600);
-    // Gaveta Blocos: pesquisa e adiciona um passo.
+    // Cartões do passo (variante D4): classe, gatilho preenchido, seleção
+    // abre a configuração dentro do cartão e rodapé com números em 900.
     const cards = page.locator(".react-flow__node");
     await expect(cards.first()).toBeVisible();
+    expect(await page.locator(".d4-fxc").count()).toBeGreaterThan(0);
+    await expect(page.locator(".d4-fxc[data-d4-fam='brand'][data-d4-fill]").first()).toBeVisible();
+    await expect(page.locator(".d4-fxc-num").first()).toBeVisible();
+    await expect(page.locator(".d4-fxc-num").first()).toHaveCSS("font-weight", "900");
+    const alvo = page.locator(".d4-fxc:not([data-d4-fill]) .d4-fxc-ntt").first();
+    await alvo.click();
+    const cardSel = page.locator(".d4-fxc[data-d4-sel]").first();
+    await expect(cardSel).toBeVisible();
+    await expect(cardSel.getByLabel("Configuração do passo")).toBeVisible();
+    // Gaveta Blocos: pesquisa e adiciona um passo.
     const antes = await cards.count();
     await page.getByRole("button", { name: "Blocos" }).click();
     const gaveta = page.getByRole("region", { name: "Blocos" });
