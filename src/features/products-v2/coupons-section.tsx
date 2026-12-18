@@ -103,7 +103,7 @@ export function CouponsSection({
           {value.map((r, i) => (
             <div
               key={r.id ?? `new-${i}`}
-              className="flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] px-3 py-2"
+              data-d4-part="pitem" className="flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] px-3 py-2"
             >
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-[var(--text-primary)]">
@@ -136,7 +136,7 @@ export function CouponsSection({
         </div>
       )}
 
-      <div className="mt-3 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] p-3">
+      <div data-d4-part="pitem" className="mt-3 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] p-3">
         <div className="grid gap-2 sm:grid-cols-12">
           <div className="sm:col-span-3">
             <Label className="text-[11px]">Código</Label>

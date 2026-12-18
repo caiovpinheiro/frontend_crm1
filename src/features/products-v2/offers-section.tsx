@@ -58,7 +58,7 @@ export function OffersSection({
 
   return (
     <div className={sectionClass}>
-      <p className="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+      <p data-d4-part="psec-title" className="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
         Ofertas por unidade
       </p>
 
@@ -67,10 +67,10 @@ export function OffersSection({
           Sem ofertas específicas. As unidades usam o preço base ({formatCurrency(basePrice)}).
         </p>
       ) : (
-        <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--glass-border)]">
+        <div data-d4-part="ptbl" className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--glass-border)]">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-[var(--glass-border)] text-left text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+              <tr data-d4-part="ptbl-head" className="border-b border-[var(--glass-border)] text-left text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
                 <th className="px-3 py-2">Unidade</th>
                 <th className="px-3 py-2 text-right">Preço</th>
                 <th className="px-3 py-2 text-right">Desconto</th>

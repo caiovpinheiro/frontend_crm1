@@ -282,6 +282,12 @@ test("Diálogos: visual da D4 e fechar por Cancelar", async ({ page, ui, pageErr
       await page.locator(".d4-scard-acts").getByRole("button", { name: titulo }).click();
       await expect(painel.getByRole("heading", { name: titulo })).toBeVisible();
       expect(await raio()).toBe("28px");
+      if (titulo === "Novo produto") {
+        // Blocos do diálogo de produto sem borda, no fundo de trabalho da D4.
+        const bloco = painel.locator('[data-d4-part="psec"]').first();
+        await expect(bloco).toBeVisible();
+        expect(await bloco.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
+      }
       await painel.getByRole("button", { name: "Cancelar" }).click();
       await expect(painel).toHaveCount(0);
     }
@@ -303,6 +309,40 @@ test("Configurações › Campos personalizados: Campos, Grupos e Extensão", as
     await expect(modos.getByRole("tab", { name: modo, exact: true })).toHaveAttribute("aria-selected", "true");
     if (ui === "d4") await expect(page.locator(".d4-scard-title", { hasText: cartao })).toBeVisible();
     else await expect(page.locator(".d4-scard")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações › Perfil: cartões e barra de salvar", async ({ page, ui, pageErrors }) => {
+  await page.goto("/settings/profile");
+  const nome = page.locator("#name");
+  await expect(nome).toHaveValue("Gestor Demo");
+  if (ui === "d4") {
+    for (const cartao of ["Seus dados", "Mensagens", "Senha e acesso", "Menu lateral", "Nova interface"]) {
+      await expect(page.locator(".d4-scard-title", { hasText: cartao })).toBeVisible();
+    }
+    const barra = page.getByRole("region", { name: "Alterações não salvas" });
+    await expect(barra).toHaveCount(0);
+    await nome.fill("Gestor Demo Silva");
+    await expect(barra).toBeVisible();
+    await barra.getByRole("button", { name: "Descartar" }).click();
+    await expect(nome).toHaveValue("Gestor Demo");
+    await expect(barra).toHaveCount(0);
+    const fim = page.getByRole("switch", { name: "Mensagem de finalização de conversa" });
+    await expect(fim).toHaveAttribute("aria-checked", "false");
+    await fim.click();
+    await expect(page.getByLabel("Sua mensagem de encerramento")).toBeVisible();
+    // Menu lateral: linhas da D4; a seta troca a ordem e libera o Salvar menu.
+    const menu = page.getByRole("list", { name: "Itens do menu lateral, na ordem em que aparecem" });
+    await expect(menu.locator(".d4-sfield").first()).toContainText("Dashboard");
+    const salvarMenu = page.getByRole("button", { name: "Salvar menu" });
+    await expect(salvarMenu).toBeDisabled();
+    await page.getByRole("button", { name: "Mover Pipeline para cima" }).click();
+    await expect(menu.locator(".d4-sfield").first()).toContainText("Pipeline");
+    await expect(salvarMenu).toBeEnabled();
+  } else {
+    await expect(page.locator(".d4-scard")).toHaveCount(0);
   }
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
@@ -342,6 +382,19 @@ test("Empresas: abre a ficha de uma empresa", async ({ page, ui, pageErrors }) =
   await page.getByRole("button", { name: "Acme Tech", exact: true }).click();
   await expect(page.getByText("acme.com").first()).toBeVisible();
   await expect(page.getByText("Algo deu errado")).toHaveCount(0);
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações › Permissões: lista de Papéis", async ({ page, ui, pageErrors }) => {
+  await page.goto("/settings/permissions");
+  const papeis = page.getByRole("button", { name: /^Papéis/ });
+  await expect(papeis).toHaveAttribute("aria-pressed", "true");
+  const linha = page.locator('[data-d4-part="acc-row"]').first();
+  await expect(linha).toBeVisible();
+  const raio = await linha.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
+  if (ui === "d4") expect(raio).toBe("16px");
+  else expect(raio).not.toBe("16px");
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });

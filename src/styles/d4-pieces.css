@@ -1521,6 +1521,81 @@
 /* Rótulo de formulário (formLabelClass): frase normal, como .label do protótipo. */
 .ui-d4 .d4-flabel { color: var(--foreground); font: var(--d-type-label); letter-spacing: normal; text-transform: none; }
 
+/* Diálogo de produto (product-dialog e seções): blocos no fundo de trabalho
+   (--d-work, o mesmo de Campos personalizados), sem borda; itens internos no
+   fundo do cartão; títulos em frase normal. Campos dentro dos blocos ficam no
+   fundo do cartão, sem o cinza de --d-field sobre o azul. */
+.ui-d4 [data-d4-part="psec"] { border: 0; border-radius: 16px; background: var(--d-work); box-shadow: none; }
+.ui-d4 [data-d4-part="psec-title"] { color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); letter-spacing: normal; text-transform: none; }
+.ui-d4 [data-d4-part="psec-title"] > svg { color: var(--muted-foreground); }
+.ui-d4 [data-d4-part="psub"] { color: var(--foreground); font: 600 0.8125rem/1.125rem var(--font-sans); letter-spacing: normal; text-transform: none; }
+.ui-d4 [data-d4-part="pitem"] { border: 0; border-radius: 12px; background: var(--card); box-shadow: none; }
+.ui-d4 [data-d4-part="pnote"] { border: 0; border-radius: 12px; background: var(--card); color: var(--muted-foreground); }
+.ui-d4 [data-d4-part="ptbl"] { border: 0; border-radius: 12px; background: var(--card); }
+.ui-d4 [data-d4-part="ptbl"] tr { border-color: var(--d-divider); }
+.ui-d4 [data-d4-part="ptbl-head"] { color: var(--muted-foreground); font: var(--d-type-meta); letter-spacing: normal; text-transform: none; }
+.ui-d4 [data-d4-part="pchoice"] { border: 0; border-radius: var(--radius-control); background: var(--card); box-shadow: none; color: var(--foreground); }
+.ui-d4 [data-d4-part="pchoice"]:is(button):hover { background: var(--d-selected); }
+.ui-d4 [data-d4-part="pchoice"][data-d4-on] { background: var(--d-selected); color: var(--primary); box-shadow: inset 0 0 0 2px var(--d-selected-rule); font-weight: 600; }
+.ui-d4 [data-d4-part="pchoice"]:is(button):focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 [data-d4-part="psec"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]),
+.ui-d4 [data-d4-part="psec"] textarea,
+.ui-d4 [data-d4-part="psec"] select,
+.ui-d4 [data-d4-part="psec"] [data-slot="select-trigger"],
+.ui-d4 [data-d4-part="psec"] [data-dropdown-trigger] { background-color: var(--card); }
+.ui-d4 [data-d4-part="psec"] [data-d4-part="pitem"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]),
+.ui-d4 [data-d4-part="psec"] [data-d4-part="pitem"] textarea,
+.ui-d4 [data-d4-part="psec"] [data-d4-part="pitem"] [data-dropdown-trigger] { background-color: var(--d-field); }
+
+/* Acessos › lista de Papéis e Pessoas (protótipo d4-s1.css .s1-roles): cartão
+   da D4, abas em pílula, busca cheia e linhas soltas no fundo de trabalho
+   (--d-work, como em Campos personalizados), a selecionada em --d-selected. */
+.ui-d4 [data-d4-part="acc"] { border: 0; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ui-d4 [data-d4-part="acc-head"] { gap: 12px; padding: 16px 16px 12px; border-bottom: 0; }
+.ui-d4 [data-d4-part="acc-title"] { color: var(--foreground); font: 600 1rem/1.5rem var(--font-sans); }
+.ui-d4 [data-d4-part="acc-seg"] { gap: 2px; height: 40px; padding: 4px; border: 0; border-radius: var(--radius-pill); background: var(--d-field); }
+.ui-d4 [data-d4-part="acc-seg-item"] { border-radius: var(--radius-pill); padding: 0 12px; background: transparent; box-shadow: none; color: var(--muted-foreground); font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 [data-d4-part="acc-seg-item"]:hover { background: transparent; color: var(--foreground); }
+.ui-d4 [data-d4-part="acc-seg-item"][aria-pressed="true"] { background: var(--primary); box-shadow: none; color: var(--primary-foreground); font-weight: 600; }
+.ui-d4 [data-d4-part="acc-seg-item"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 [data-d4-part="acc-seg-n"] { background: var(--card); color: var(--muted-foreground); font: 600 0.6875rem/1.125rem var(--font-sans); }
+.ui-d4 [data-d4-part="acc-seg-item"][aria-pressed="true"] > [data-d4-part="acc-seg-n"] { background: color-mix(in oklab, var(--primary-foreground) 25%, transparent); color: var(--primary-foreground); }
+.ui-d4 [data-d4-part="acc-search"] { height: var(--d-control); border: 0; border-radius: var(--radius-pill); background: var(--d-field); color: var(--foreground); font: var(--d-type-body); }
+.ui-d4 [data-d4-part="acc-search"]:hover { background: var(--d-field-hover); }
+.ui-d4 [data-d4-part="acc-search"]:focus { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; box-shadow: none; }
+.ui-d4 [data-d4-part="acc-add"] { height: var(--d-control); padding: 0 14px; border-radius: var(--radius-pill); background: var(--primary); box-shadow: none; color: var(--primary-foreground); font: 600 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 [data-d4-part="acc-add"]:hover { background: color-mix(in oklab, var(--primary) 88%, black); }
+.ui-d4 [data-d4-part="acc-list"] { gap: 8px; padding: 4px 16px 16px; }
+.ui-d4 [data-d4-part="acc-row"] { gap: 12px; min-height: 56px; padding: 10px 12px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 [data-d4-part="acc-row"]:hover { background: var(--d-selected); }
+.ui-d4 [data-d4-part="acc-row"][aria-current="true"] { background: var(--d-selected); box-shadow: inset 0 0 0 2px var(--d-selected-rule); }
+.ui-d4 [data-d4-part="acc-row"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 [data-d4-part="acc-bar"] { display: none; }
+.ui-d4 [data-d4-part="acc-tile"] { width: 36px; height: 36px; border-radius: 12px; background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 [data-d4-part="acc-row-t"] { color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 [data-d4-part="acc-row-m"] { margin-top: 2px; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 [data-d4-part="acc-base"] { height: 24px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: var(--radius-pill); background: var(--status-neutral-soft); color: var(--status-neutral-fg); font: 500 0.75rem/1rem var(--font-sans); letter-spacing: normal; text-transform: none; }
+
+/* Aba Notas do negócio (deal-notes-tab; protótipo d4.html .note e .composer
+   com data-mode="note"): nota em âmbar claro, fixada com borda dupla, autor e
+   hora em meta; o campo de escrever é o compositor de nota da D4. */
+.ui-d4 [data-d4-part="note"] { gap: 8px; padding: 14px 16px; border: 1px solid var(--note-border); border-radius: 16px; background: var(--note-bg); box-shadow: none; color: var(--foreground); }
+.ui-d4 [data-d4-part="note"][data-d4-pinned] { border-width: 2px; }
+.ui-d4 [data-d4-part="note-body"] { color: var(--foreground); font: var(--d-type-body); overflow-wrap: anywhere; }
+.ui-d4 [data-d4-part="note-pin"] { gap: 4px; height: 24px; padding: 0 10px; background: var(--status-warning-soft); }
+.ui-d4 [data-d4-part="note-pin"] > svg { width: 14px; height: 14px; color: var(--status-warning-fg); }
+.ui-d4 [data-d4-part="note-pin-t"] { color: var(--status-warning-fg); font: 500 0.75rem/1rem var(--font-sans); letter-spacing: normal; text-transform: none; }
+.ui-d4 [data-d4-part="note-ic"] { color: var(--note-fg-label); }
+.ui-d4 [data-d4-part="note"] [data-d4-part="note-meta"] { color: var(--note-fg-label); font: var(--d-type-meta); }
+.ui-d4 [data-d4-part="note"] [data-d4-part="note-who"] { color: var(--note-fg-label); font: var(--d-type-label); }
+.ui-d4 [data-d4-part="note-foot"] { margin-top: 10px; padding-top: 0; border-top: 0; color: var(--note-fg-label); font: var(--d-type-meta); }
+.ui-d4 [data-d4-part="notes-empty"] { color: var(--muted-foreground); }
+.ui-d4 [data-d4-part="note-comp"] { margin: 0 12px 12px; padding: 12px; border: 1px solid var(--note-border); border-radius: 24px; background: var(--note-bg); }
+.ui-d4 [data-d4-part="note-comp"] textarea { border-color: transparent; border-radius: var(--radius-control); background: var(--card); color: var(--foreground); box-shadow: none; font: var(--d-type-body); }
+.ui-d4 [data-d4-part="note-comp"] textarea::placeholder { color: var(--muted-foreground); opacity: 1; }
+.ui-d4 [data-d4-part="note-send"] { background: var(--primary); box-shadow: none; color: var(--primary-foreground); }
+.ui-d4 [data-d4-part="note-send"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+
 /* ── Dashboard (protótipo d4-dash.css .dz-*) ─────────────────────────────
    Cabeçalho: título e ações numa linha e a barra (busca, período, abas) na
    de baixo; a partir de 1360px tudo numa linha só, como no Pipeline. */
@@ -1833,4 +1908,93 @@
 }
 @media (max-width: 760px), (pointer: coarse) {
   .ui-d4 .d4-dz-chip, .ui-d4 .d4-dz-th { min-height: 44px; }
+}
+
+/* ── Configurações › Perfil (protótipo d4-s1 .s1-photo-row, .s1-opt, .form-2) ──
+   Os campos seguem o campo cheio dos diálogos; as linhas de opção usam a
+   linha tingida (--d-work), como os itens de Campos personalizados. */
+.ui-d4 .d4-sprof { display: grid; gap: 16px; min-width: 0; }
+.ui-d4 .d4-sform { display: grid; gap: 16px; min-width: 0; }
+.ui-d4 .d4-sform-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; min-width: 0; }
+.ui-d4 .d4-sfld { display: grid; gap: 6px; min-width: 0; align-content: start; }
+.ui-d4 .d4-sfld > label { color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-shint { display: flex; align-items: center; gap: 4px; margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-shint > svg { width: 14px; height: 14px; flex: none; }
+.ui-d4 .d4-shint[data-tone="danger"] { color: var(--status-danger-fg); }
+.ui-d4 .d4-sform input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]),
+.ui-d4 .d4-sform textarea { width: 100%; min-height: var(--d-control); border-color: transparent; border-radius: var(--radius-control); background-color: var(--d-field); color: var(--foreground); box-shadow: none; }
+.ui-d4 .d4-sform input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]):hover:not(:disabled),
+.ui-d4 .d4-sform textarea:hover { background-color: var(--d-field-hover); }
+.ui-d4 .d4-sform input:disabled { color: var(--muted-foreground); opacity: 1; cursor: default; }
+.ui-d4 .d4-sform input::placeholder,
+.ui-d4 .d4-sform textarea::placeholder { color: var(--muted-foreground); opacity: 1; }
+.ui-d4 .d4-sphoto { display: flex; align-items: center; gap: 20px; min-width: 0; }
+.ui-d4 .d4-sphoto-av { flex: none; border-radius: 50%; box-shadow: var(--elev-2); }
+.ui-d4 .d4-sphoto-t { display: grid; flex: 1; gap: 6px; min-width: 0; justify-items: start; }
+.ui-d4 .d4-sphoto-title { color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-sphoto-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ui-d4 .d4-spresets { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 10px; max-width: 560px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-spreset { display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; overflow: hidden; background: var(--d-field); cursor: pointer; }
+.ui-d4 .d4-spreset > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ui-d4 .d4-spreset[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--primary); }
+.ui-d4 .d4-spreset:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-sopt { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 8px 16px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-sopt-t { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.ui-d4 .d4-sopt-title { display: flex; align-items: center; gap: 6px; color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-sopt-title > svg { width: 16px; height: 16px; flex: none; color: var(--muted-foreground); }
+.ui-d4 .d4-sopt-c { display: flex; flex: none; align-items: center; gap: 8px; }
+.ui-d4 .d4-sthemes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-stheme { display: grid; justify-items: center; gap: 6px; padding: 8px; border: 0; border-radius: 16px; background: transparent; color: var(--muted-foreground); font: var(--d-type-meta); cursor: pointer; }
+.ui-d4 .d4-stheme:hover { background: var(--d-work); }
+.ui-d4 .d4-stheme[aria-pressed="true"] { background: var(--d-work); color: var(--foreground); box-shadow: inset 0 0 0 2px var(--primary); }
+.ui-d4 .d4-stheme:disabled { cursor: default; opacity: 0.6; }
+.ui-d4 .d4-stheme:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-stheme-sw { display: grid; gap: 4px; width: 84px; padding: 6px; border-radius: 12px; box-shadow: var(--elev-1); }
+.ui-d4 .d4-stheme-out,
+.ui-d4 .d4-stheme-in { padding: 2px 8px; font-size: 0.625rem; line-height: 0.875rem; font-weight: 500; }
+.ui-d4 .d4-stheme-out { justify-self: end; border-radius: 8px 8px 2px 8px; }
+.ui-d4 .d4-stheme-in { justify-self: start; border-radius: 8px 8px 8px 2px; background: var(--card); color: var(--foreground); box-shadow: var(--elev-1); }
+.ui-d4 .d4-ssavebar { position: sticky; bottom: 16px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-self: center; gap: 8px; max-width: 100%; padding: 8px 8px 8px 16px; border-radius: var(--radius-pill); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); }
+.ui-d4 .d4-ssavebar > svg { width: 18px; height: 18px; flex: none; color: var(--status-warning-fg); }
+.ui-d4 .d4-ssavebar-t { margin-right: 8px; font: var(--d-type-label); white-space: nowrap; min-width: 0; }
+@media (max-width: 767px) {
+  .ui-d4 .d4-sform-2 { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-sphoto { align-items: flex-start; gap: 16px; }
+  .ui-d4 .d4-sopt { align-items: flex-start; padding: 12px 16px; }
+  .ui-d4 .d4-sopt-c { min-height: 44px; }
+}
+.ui-d4 .d4-sprof-form { display: contents; }
+.ui-d4 .d4-sprof .d4-callout { margin: 0; }
+.ui-d4 .d4-sacts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.ui-d4 .d4-sdiv { height: 1px; margin: 4px 0; border: 0; background: var(--d-divider); }
+@media (max-width: 767px) {
+  .ui-d4 .d4-sopt[data-d4-wrap] { flex-wrap: wrap; }
+}
+.ui-d4 .d4-ssavebar > .d4-btn { flex: none; }
+.ui-d4 .d4-sopt .d4-swl { margin-top: 6px; color: var(--foreground); font: var(--d-type-body); cursor: pointer; }
+@media (max-width: 480px) {
+  .ui-d4 .d4-ssavebar { flex-wrap: nowrap; gap: 4px; padding-left: 12px; }
+  .ui-d4 .d4-ssavebar-t { margin-right: 4px; white-space: normal; }
+}
+@media (max-width: 760px) {
+  /* No Perfil o botão principal mantém o texto (Salvar, Atualizar senha, Salvar menu). */
+  .ui-d4 .d4-sprof .d4-btn-primary { width: auto; padding: 0 16px; }
+  .ui-d4 .d4-sprof .d4-btn-primary > span { position: static; width: auto; height: auto; overflow: hidden; clip-path: none; }
+}
+.ui-d4 .d4-sopt[data-d4-wrap] > .d4-sopt-t { flex-basis: 240px; }
+
+/* Menu lateral no Perfil: linhas de Campos personalizados com setas de ordem e chave. */
+.ui-d4 .d4-sfield[draggable="true"] { cursor: grab; }
+.ui-d4 .d4-sfield[data-d4-off] .d4-sfield-t,
+.ui-d4 .d4-sfield[data-d4-off] .d4-scard-ic { opacity: 0.55; }
+.ui-d4 .d4-sfield .d4-badge > svg { width: 12px; height: 12px; }
+.ui-d4 .d4-smove { display: grid; flex: none; }
+.ui-d4 .d4-smove > button { display: grid; place-items: center; width: 24px; height: 18px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted-foreground); cursor: pointer; }
+.ui-d4 .d4-smove > button:hover:not(:disabled) { background: var(--card); color: var(--foreground); }
+.ui-d4 .d4-smove > button:disabled { cursor: default; opacity: 0.3; }
+.ui-d4 .d4-smove > button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
+.ui-d4 .d4-smove > button > svg { width: 16px; height: 16px; }
+@media (max-width: 767px) {
+  .ui-d4 .d4-sfield > .d4-sfield-grip { display: none; }
+  .ui-d4 .d4-smove > button { width: 32px; height: 22px; }
 }
