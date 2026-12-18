@@ -1429,6 +1429,11 @@ html.ui-d4 .v2-root {
   html.ui-d4 .v2-root .v2-screen:has(.d4-ix-page) {
     padding-top: calc(52px + 12px);
   }
+  /* Editor de automação: o canvas vai até 12px acima da barra de baixo. */
+  html.ui-d4 .v2-root .v2-screen:has(.d4-fx-page) {
+    padding-top: calc(52px + 12px);
+    padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  }
   /* conversa aberta no celular (modo imersivo): sem a folga da barra do topo, que some */
   html.ui-d4 .v2-root .v2-screen:has(.d4-ix-mconv) { padding: 0; }
 }
@@ -1444,6 +1449,11 @@ html.ui-d4.v2-dark .d4-ix-qpop {
 /* Editor do agente D4: caixas de marcar e calendário do navegador no escuro. */
 html.ui-d4.v2-dark .d4-ag-ed {
   color-scheme: dark;
+}
+/* Editor de automação D4 no escuro (protótipo d4-fx.css html.dark). */
+html.ui-d4.v2-dark .v2-root .d4-fx-page {
+  --d4-fx-cyan: oklch(0.74 0.11 215);
+  --d4-fx-dot: color-mix(in oklab, var(--foreground) 16%, transparent);
 }
 /* Responsável no cabeçalho escuro do negócio (Inbox e painel do negócio):
    a pílula clara não herda o `bg-white` escurecido das telas legadas. */
@@ -1463,7 +1473,8 @@ html.ui-d4.v2-dark .d4-bub[data-src="camp"] { --d4-camp-bg: oklch(0.386 0.063 18
    protótipo (.page[data-fill]: 12px em cima, 16px embaixo, 24px à direita e
    96px da borda até o conteúdo, com a NavRail de 76px). */
 @media (min-width: 768px) {
-  html.ui-d4 .v2-root .v2-screen:has(.d4-ix-page) {
+  html.ui-d4 .v2-root .v2-screen:has(.d4-ix-page),
+  html.ui-d4 .v2-root .v2-screen:has(.d4-fx-page) {
     padding-top: 12px;
     padding-right: 24px;
     padding-bottom: 16px;

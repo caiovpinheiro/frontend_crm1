@@ -2,6 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { IconLayoutGridAdd } from "@tabler/icons-react";
+
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { UI_D4_CLASS } from "@/lib/ui-variant";
 import { cn } from "@/lib/utils";
 
 import type { ActionStepType } from "@/lib/automation-workflow";
@@ -36,14 +41,25 @@ export function NodePaletteDrawer({
 }: {
   onAdd?: (type: ActionStepType, presetConfig?: Record<string, unknown>) => void;
 }) {
-  const [pinned, setPinned] = useState(false);
+  const d4 = useUiD4Active();
+  const phone = useMediaQuery("(max-width: 760px)");
+  const [pinnedPref, setPinned] = useState(false);
+  // D4 no celular: a gaveta cobre o canvas, então não há o que fixar.
+  const pinned = pinnedPref && !(d4 && phone);
   const [open, setOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
+  const tabRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const isPinned = readPinned();
     setPinned(isPinned);
-    if (isPinned) setOpen(true);
+    // `open` acompanha o fixado para que desafixar não feche a gaveta. Só no
+    // celular D4 a gaveta cobre o canvas e deve começar fechada; na clássica
+    // o comportamento é o de sempre, em qualquer largura.
+    const d4Phone =
+      document.documentElement.classList.contains(UI_D4_CLASS) &&
+      Boolean(window.matchMedia?.("(max-width: 760px)").matches);
+    if (isPinned && !d4Phone) setOpen(true);
   }, []);
 
   const togglePinned = useCallback(() => {
@@ -56,6 +72,13 @@ export function NodePaletteDrawer({
   }, []);
 
   const visible = pinned || open;
+
+  // Fechada pelo teclado ou pelo "×" (D4): o foco volta para a aba "Blocos".
+  const backToTabRef = useRef(false);
+  useEffect(() => {
+    if (!visible && backToTabRef.current) tabRef.current?.focus();
+    backToTabRef.current = false;
+  }, [visible]);
 
   useEffect(() => {
     if (pinned || !open) return;
@@ -70,11 +93,57 @@ export function NodePaletteDrawer({
   useEffect(() => {
     if (pinned || !open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      if (drawerRef.current?.contains(document.activeElement)) backToTabRef.current = true;
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [pinned, open]);
+
+  const add = onAdd
+    ? (type: ActionStepType, presetConfig?: Record<string, unknown>) => {
+        onAdd(type, presetConfig);
+        if (!pinned) {
+          // O botão clicado é desmontado com a gaveta: devolve o foco à aba
+          // "Blocos" em vez de deixá-lo cair no body (adição pelo teclado).
+          if (drawerRef.current?.contains(document.activeElement)) backToTabRef.current = true;
+          setOpen(false);
+        }
+      }
+    : undefined;
+
+  if (d4) {
+    return visible ? (
+      <div
+        id="automations-blocks-drawer"
+        ref={drawerRef}
+        role="region"
+        aria-label="Blocos"
+        className="d4-fx-pal"
+        data-pinned={pinned || undefined}
+        onDragEnd={() => {
+          if (!pinned) setOpen(false);
+        }}
+      >
+        <NodePalette
+          variant="d4"
+          pinned={pinned}
+          onTogglePin={phone ? undefined : togglePinned}
+          onClose={() => {
+            backToTabRef.current = true;
+            setOpen(false);
+          }}
+          onAdd={add}
+        />
+      </div>
+    ) : (
+      <button ref={tabRef} type="button" className="d4-fx-pal-tab" aria-expanded={false} onClick={() => setOpen(true)}>
+        <IconLayoutGridAdd aria-hidden />
+        <span>Blocos</span>
+      </button>
+    );
+  }
 
   return (
     <>
@@ -124,14 +193,7 @@ export function NodePaletteDrawer({
           className="h-full w-full"
           pinned={pinned}
           onTogglePin={togglePinned}
-          onAdd={
-            onAdd
-              ? (type, presetConfig) => {
-                  onAdd(type, presetConfig);
-                  if (!pinned) setOpen(false);
-                }
-              : undefined
-          }
+          onAdd={add}
         />
       </div>
     </>

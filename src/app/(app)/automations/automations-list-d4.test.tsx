@@ -1,8 +1,9 @@
 /** @vitest-environment jsdom */
 /**
- * Automações na nova interface (D4): indicadores, "Com erro" pela auditoria da
- * API, filtros, cartões, tabela, menus, pausar com Desfazer, excluir e
- * importar. A clássica continua igual e não pede a auditoria.
+ * Automações na nova interface (D4): indicadores, "Para corrigir" pela
+ * auditoria da API, filtros, cartões, tabela, menus, pausar com Desfazer,
+ * excluir, importar e as permissões (perfil só de leitura × permissão total).
+ * A clássica continua igual e não pede a auditoria.
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -21,6 +22,8 @@ const m = vi.hoisted(() => ({
   errors: {} as Record<string, string>,
   failList: false,
   failAudit: false,
+  role: { ready: true, isManagerUp: true },
+  perms: { data: undefined as { permissions: string[] } | undefined, isFetched: true },
 }));
 
 vi.mock("next/link", () => ({
@@ -33,8 +36,8 @@ vi.mock("next/link", () => ({
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: m.push, replace: vi.fn() }) }));
 vi.mock("sonner", () => ({ toast: m.toast }));
 vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => m.d4 }));
-vi.mock("@/hooks/use-user-role", () => ({ useUserRole: () => ({ ready: true, isManagerUp: true }) }));
-vi.mock("@/hooks/use-my-permissions", () => ({ useMyPermissions: () => ({ data: undefined, isFetched: true }) }));
+vi.mock("@/hooks/use-user-role", () => ({ useUserRole: () => m.role }));
+vi.mock("@/hooks/use-my-permissions", () => ({ useMyPermissions: () => m.perms }));
 vi.mock("@/components/ui/confirm-dialog", () => ({ useConfirm: () => ({ confirm: m.confirm, dialog: null }) }));
 vi.mock("@/components/crm/nav-rail-spacer", () => ({ NavRailSpacer: () => null }));
 vi.mock("@/components/crm/page-header", () => ({
@@ -105,7 +108,7 @@ const kpi = (label: string) =>
 const sent = (method: string) => m.calls.filter((c) => c.method === method).map((c) => c.path);
 
 beforeEach(() => {
-  Object.assign(m, { d4: true, calls: [], rows: ROWS, errors: { a2: "Enviar mídia está sem configuração obrigatória." }, failList: false, failAudit: false });
+  Object.assign(m, { d4: true, calls: [], rows: ROWS, errors: { a2: "Enviar mídia está sem configuração obrigatória." }, failList: false, failAudit: false, role: { ready: true, isManagerUp: true }, perms: { data: undefined, isFetched: true } });
   m.confirm.mockResolvedValue(true);
   vi.stubGlobal("fetch", async (i: RequestInfo | URL, init?: RequestInit) => api(i, init));
   localStorage.clear();
@@ -134,38 +137,84 @@ describe("Automações (D4)", () => {
     expect((await card("Pesquisa")).getByText("0%")).toBeTruthy();
   });
 
-  it("com erro: selo, aviso com Corrigir e gatilho em português", async () => {
+  it("para corrigir: selo, aviso com Corrigir e gatilho em português", async () => {
     setup();
     const bad = await card("Cobrança");
-    expect(await bad.findByText("Com erro")).toBeTruthy();
+    expect(await bad.findByText("Para corrigir")).toBeTruthy();
     expect(bad.getByText("Campo adicional preenchido")).toBeTruthy();
     expect(bad.getByText("Enviar mídia está sem configuração obrigatória.")).toBeTruthy();
     expect(bad.getByRole("link", { name: "Corrigir Cobrança" })).toBeTruthy();
-    expect(kpi("Com erro").textContent).toContain("1");
-    const callout = within(screen.getByRole("region", { name: "Automações com erro" }));
-    expect(callout.getByText("1 automação com erro: Cobrança")).toBeTruthy();
+    expect(kpi("Para corrigir").textContent).toContain("1");
+    const callout = within(screen.getByRole("region", { name: "Automações para corrigir" }));
+    expect(callout.getByText("1 automação para corrigir: Cobrança")).toBeTruthy();
     fireEvent.click(callout.getByRole("button", { name: "Pausar automação" }));
     await waitFor(() => expect(sent("POST")).toEqual(["/api/automations/a2/toggle"]));
     // Pausada sai da auditoria: o aviso some.
-    await waitFor(() => expect(screen.queryByRole("region", { name: "Automações com erro" })).toBeNull());
-    expect(kpi("Com erro").textContent).toContain("configuração em ordem");
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Automações para corrigir" })).toBeNull());
+    expect(kpi("Para corrigir").textContent).toContain("configuração em ordem");
   });
 
-  it("várias com erro viram uma lista de links", async () => {
+  it("várias para corrigir viram uma lista de links", async () => {
     m.errors = { a1: "Erro um.", a2: "Erro dois." };
     setup();
-    const callout = within(await screen.findByRole("region", { name: "Automações com erro" }));
-    expect(callout.getByText("2 automações com erro")).toBeTruthy();
+    const callout = within(await screen.findByRole("region", { name: "Automações para corrigir" }));
+    expect(callout.getByText("2 automações para corrigir")).toBeTruthy();
     expect(callout.getByRole("link", { name: "Boas-vindas" }).getAttribute("href")).toBe("/automations/a1");
     expect(callout.queryByRole("button")).toBeNull();
+  });
+
+  it("perfil só de leitura: vê a lista sem nenhuma ação de escrita", async () => {
+    m.role = { ready: true, isManagerUp: false };
+    m.perms = { data: { permissions: ["automation:view"] }, isFetched: true };
+    setup();
+    const ok = await card("Boas-vindas");
+    expect(screen.queryByRole("link", { name: /Nova automação/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Mais ações de automações" })).toBeNull();
+    expect(screen.queryByRole("switch")).toBeNull();
+    // O aviso continua visível para quem só vê, mas sem Corrigir e Pausar.
+    const callout = within(await screen.findByRole("region", { name: "Automações para corrigir" }));
+    expect(callout.getByText("1 automação para corrigir: Cobrança")).toBeTruthy();
+    expect(callout.queryByRole("link", { name: "Corrigir Cobrança" })).toBeNull();
+    expect(callout.queryByRole("button", { name: "Pausar automação" })).toBeNull();
+    // O menu "⋯" do cartão fica (Editar fluxo é navegação), sem Excluir.
+    fireEvent.click(ok.getByRole("button", { name: "Mais ações de Boas-vindas" }));
+    expect(screen.getByRole("menuitem", { name: "Editar fluxo" })).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: "Excluir automação" })).toBeNull();
+  });
+
+  it("permissão total pelas chaves: todas as ações aparecem", async () => {
+    m.role = { ready: true, isManagerUp: false };
+    m.perms = {
+      data: { permissions: ["automation:view", "automation:create", "automation:edit", "automation:delete"] },
+      isFetched: true,
+    };
+    setup();
+    const ok = await card("Boas-vindas");
+    expect(screen.getByRole("link", { name: /Nova automação/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Mais ações de automações" })).toBeTruthy();
+    expect(ok.getByRole("switch", { name: "Pausar Boas-vindas" })).toBeTruthy();
+    const callout = within(await screen.findByRole("region", { name: "Automações para corrigir" }));
+    expect(callout.getByRole("link", { name: "Corrigir Cobrança" })).toBeTruthy();
+    expect(callout.getByRole("button", { name: "Pausar automação" })).toBeTruthy();
+    fireEvent.click(ok.getByRole("button", { name: "Mais ações de Boas-vindas" }));
+    expect(screen.getByRole("menuitem", { name: "Excluir automação" })).toBeTruthy();
+  });
+
+  it("enquanto as permissões carregam, nenhum botão de escrita aparece", async () => {
+    m.role = { ready: true, isManagerUp: false };
+    m.perms = { data: undefined, isFetched: false };
+    setup();
+    await card("Boas-vindas");
+    expect(screen.queryByRole("link", { name: /Nova automação/ })).toBeNull();
+    expect(screen.queryByRole("switch")).toBeNull();
   });
 
   it("auditoria fora do ar não derruba a lista nem diz que está tudo certo", async () => {
     m.failAudit = true;
     setup();
     await card("Boas-vindas");
-    await waitFor(() => expect(kpi("Com erro").textContent).toContain("não foi possível conferir"));
-    expect(kpi("Com erro").textContent).toContain("—");
+    await waitFor(() => expect(kpi("Para corrigir").textContent).toContain("não foi possível conferir"));
+    expect(kpi("Para corrigir").textContent).toContain("—");
   });
 
   it("sem passos mostra o selo e Continuar", async () => {
@@ -229,7 +278,7 @@ describe("Automações (D4)", () => {
     await card("Boas-vindas");
     fireEvent.click(screen.getByRole("button", { name: "Tabela" }));
     const row = within(screen.getByRole("link", { name: "Cobrança" }).closest("tr") as HTMLElement);
-    expect(await row.findByText("Com erro")).toBeTruthy();
+    expect(await row.findByText("Para corrigir")).toBeTruthy();
     expect(row.getByRole("switch", { name: "Pausar Cobrança" })).toBeTruthy();
     expect(row.getByRole("button", { name: "Mais ações de Cobrança" })).toBeTruthy();
     expect(localStorage.getItem("crm:list-view")).toBe("tabela");

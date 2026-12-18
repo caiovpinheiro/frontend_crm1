@@ -835,7 +835,7 @@ test("Automações: filtros, erro, menu, tabela e Nova automação", async ({ pa
   if (ui === "d4") {
     const cartoes = page.getByRole("list", { name: "Automações" }).locator(":scope > li");
     await expect(cartoes).toHaveCount(10);
-    await expect(page.getByRole("region", { name: "Automações com erro" })).toContainText("AR Pós-Graduação – MSG");
+    await expect(page.getByRole("region", { name: "Automações para corrigir" })).toContainText("AR Pós-Graduação – MSG");
     await page.getByRole("button", { name: /^Pausadas/ }).click();
     await expect(cartoes).toHaveCount(5);
     await page.getByRole("searchbox").fill("zzz");
@@ -863,6 +863,62 @@ test("Automações: filtros, erro, menu, tabela e Nova automação", async ({ pa
     await page.goto("/automations/new");
     await expect(page.getByText("Passo 1 de 3 · Identificação")).toBeVisible();
     await expect(page.getByRole("button", { name: "Próximo →" })).toBeVisible();
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Automações: editor de fluxo (moldura)", async ({ page, ui, pageErrors }) => {
+  await page.goto("/automations/au-3001");
+  if (ui === "d4") {
+    const nome = "Boas-vindas e qualificação no WhatsApp";
+    const titulo = page.getByRole("button", { name: nome });
+    await expect(titulo).toBeVisible();
+    await titulo.click();
+    const campo = page.getByLabel("Nome da automação");
+    await expect(campo).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(campo).toHaveCount(0);
+    await expect(titulo).toBeFocused();
+    await expect(page.getByText("Ativa", { exact: true })).toBeVisible();
+    await expect(page.getByText("1.310 execuções · 98% de sucesso")).toBeVisible();
+    // Zoom, ajuste e legenda das conexões.
+    await expect(page.getByRole("button", { name: "Aumentar zoom" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Diminuir zoom" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Ajustar à tela" })).toBeVisible();
+    const legenda = page.getByRole("note", { name: "Legenda das conexões" });
+    await expect(legenda).toContainText("Navegação");
+    await expect(legenda).toContainText("Resposta");
+    await expect(legenda).toContainText("Erro / sem resposta");
+    // O editor ignora mudanças nos primeiros 400ms depois da carga (mudanças
+    // programáticas não viram rascunho; o build de produção abre em ~0,3s e o
+    // teste corria mais rápido que a janela). Espera a janela passar antes de
+    // editar, senão "Alterações não salvas" nunca aparece.
+    await page.waitForTimeout(600);
+    // Gaveta Blocos: pesquisa e adiciona um passo.
+    const cards = page.locator(".react-flow__node");
+    await expect(cards.first()).toBeVisible();
+    const antes = await cards.count();
+    await page.getByRole("button", { name: "Blocos" }).click();
+    const gaveta = page.getByRole("region", { name: "Blocos" });
+    await expect(page.getByRole("searchbox", { name: "Pesquisar bloco" })).toBeFocused();
+    await page.keyboard.type("tag");
+    await gaveta.getByRole("button", { name: "Adicionar tag" }).click();
+    await expect(gaveta).toHaveCount(0);
+    await expect(cards).toHaveCount(antes + 1);
+    await expect(page.getByText("Alterações não salvas")).toBeVisible();
+    // Menu "⋯": ações, opção de liga e desliga e ocultar erros.
+    await page.getByRole("button", { name: "Mais ações" }).click();
+    await expect(page.getByRole("menuitem", { name: "Pausar automação" })).toBeVisible();
+    await expect(page.getByRole("menuitemcheckbox", { name: "Continuar se o consultor responder" })).toBeVisible();
+    const tracejadas = page.locator('.react-flow__edge path[style*="stroke-dasharray"]');
+    await expect(tracejadas.first()).toBeAttached();
+    await page.getByRole("menuitem", { name: "Ocultar erros" }).click();
+    await expect(page.getByText("Conexões de erro ocultas")).toBeVisible();
+    await expect(tracejadas).toHaveCount(0);
+  } else {
+    await expect(page.locator(".d4-fx-page")).toHaveCount(0);
+    await expect(page.locator(".react-flow").first()).toBeVisible();
   }
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
