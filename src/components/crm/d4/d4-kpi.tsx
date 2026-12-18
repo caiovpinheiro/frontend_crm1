@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { IconTrendingDown, IconTrendingUp } from "@tabler/icons-react";
 
-import { D4Badge } from "./d4-deal-pieces";
+import { D4Badge, type D4Tone } from "./d4-deal-pieces";
 
 /**
  * Indicador da nova interface (protótipo d4-dash.js `kpi()`): quadrado com
@@ -11,6 +11,7 @@ import { D4Badge } from "./d4-deal-pieces";
  */
 export function D4Kpi({
   icon,
+  tone,
   label,
   value,
   delta,
@@ -21,6 +22,8 @@ export function D4Kpi({
   text = false,
 }: {
   icon: ReactNode;
+  /** Cor do quadrado do ícone; sem ela, a cor padrão. */
+  tone?: D4Tone;
   label: string;
   value: ReactNode;
   /** Variação em % contra o período anterior; `undefined` não mostra nada. */
@@ -45,7 +48,7 @@ export function D4Kpi({
   return (
     <article className="d4-kpi">
       <div className="d4-kpi-label">
-        <span className="d4-kpi-tile" aria-hidden="true">
+        <span className="d4-kpi-tile" data-d4-tone={tone} aria-hidden="true">
           {icon}
         </span>
         <span className="d4-kpi-l">{label}</span>

@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import {
   IconArrowsExchange,
   IconCircleDot,
@@ -40,28 +41,17 @@ import {
 import { apiFetch, parseApiResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useConfirm } from "@/hooks/use-confirm";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
-type V2AgentRow = {
-  id: string;
-  name: string;
-  flow: string;
-  active: boolean;
-  createdAt: string;
-  updatedAt: string;
-  lastVersionNumber?: number;
-  hasUnpublishedChanges?: boolean;
-  channelCount?: number;
-  testPhoneCount?: number;
-  autonomyMode?: string;
-  themeCount?: number;
-  conversationsToday?: number;
-  handoffsToday?: number;
-  /** Modelo em uso (id). */
-  model?: string;
-  /** Gasto estimado de hoje (US$) pelo preço do modelo; "unknown" = teto do provedor. */
-  costTodayUsd?: number;
-  costPriceSource?: "builtin" | "org" | "unknown";
-};
+import { AgentsListD4 } from "./agents-list-d4";
+import {
+  formatUsdToday,
+  handoffShare,
+  relativeTime,
+  type AgentsFilter,
+  type V2AgentRow,
+} from "./agents-list-meta";
+import { NewAgentDialogD4 } from "./new-agent-dialog-d4";
 
 type V2Preset = { key: string; label: string };
 
@@ -87,17 +77,6 @@ async function fetchModelNames(): Promise<Map<string, string>> {
   const res = await apiFetch("/api/ai-agents-v2/models");
   const data = await parseApiResponse<{ models: Array<{ id: string; name: string }> }>(res, "Erro ao carregar os modelos.");
   return new Map(data.models.map((m) => [m.id, m.name]));
-}
-
-function formatUsdToday(v: number): string {
-  return `US$ ${v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: v > 0 && v < 0.01 ? 4 : 2 })}`;
-}
-
-/** % das conversas de hoje que passaram para a equipe (cada transferência conta uma vez por turno). */
-function handoffShare(a: { conversationsToday?: number; handoffsToday?: number }): number | null {
-  const c = a.conversationsToday ?? 0;
-  if (c <= 0) return null;
-  return Math.min(100, Math.round(((a.handoffsToday ?? 0) / c) * 100));
 }
 
 async function fetchPresets(): Promise<V2Preset[]> {
@@ -144,20 +123,6 @@ function initialsOf(name: string): string {
   );
 }
 
-function relativeTime(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime();
-  const min = Math.round(diff / 60000);
-  if (min < 1) return "agora";
-  if (min < 60) return `há ${min} min`;
-  const h = Math.round(min / 60);
-  if (h < 24) return `há ${h} h`;
-  const d = Math.round(h / 24);
-  if (d < 30) return `há ${d} dia${d > 1 ? "s" : ""}`;
-  return new Date(iso).toLocaleDateString("pt-BR");
-}
-
-type Filter = "all" | "on" | "off";
-
 const columnClass =
   "grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(220px,1.5fr)_minmax(140px,1fr)_minmax(140px,1fr)_150px_110px_96px]";
 
@@ -165,22 +130,24 @@ export default function AIAgentsV2ListClientPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const confirm = useConfirm();
+  const d4 = useUiD4Active();
   const [creating, setCreating] = React.useState(false);
   const [newName, setNewName] = React.useState("");
   const [newPreset, setNewPreset] = React.useState("");
   const [query, setQuery] = React.useState("");
-  const [filter, setFilter] = React.useState<Filter>("all");
+  const [filter, setFilter] = React.useState<AgentsFilter>("all");
 
   const agentsQuery = useQuery({ queryKey: ["ai-agents-v2"], queryFn: fetchAgents });
   const [view, setView] = useCardsTableView();
   const { data: modelNames } = useQuery({ queryKey: ["ai-agents-v2-model-names"], queryFn: fetchModelNames, staleTime: 5 * 60_000 });
   const agents = React.useMemo(() => agentsQuery.data ?? [], [agentsQuery.data]);
 
-  const { data: presets = [] } = useQuery({
+  const presetsQuery = useQuery({
     queryKey: ["ai-agents-v2-presets"],
     queryFn: fetchPresets,
     enabled: creating,
   });
+  const presets = presetsQuery.data ?? [];
 
   const createMutation = useMutation({
     mutationFn: createAgent,
@@ -218,7 +185,15 @@ export default function AIAgentsV2ListClientPage() {
       cancelLabel: "Cancelar",
       destructive: true,
     });
-    if (ok) deleteMutation.mutate(agent.id);
+    if (!ok) return;
+    if (d4) {
+      deleteMutation.mutate(agent.id, {
+        onSuccess: () => toast.success("Agente excluído"),
+        onError: (e) => toast.error(e.message),
+      });
+      return;
+    }
+    deleteMutation.mutate(agent.id);
   }
 
   async function handleToggle(agent: V2AgentRow) {
@@ -230,6 +205,22 @@ export default function AIAgentsV2ListClientPage() {
         cancelLabel: "Cancelar",
       });
       if (!ok) return;
+    }
+    if (d4) {
+      const name = agent.name || "Agente sem nome";
+      // A API recusa ligar sem versão publicada; avisa antes de tentar.
+      if (!agent.active && (agent.lastVersionNumber ?? 0) === 0) {
+        toast.warning(`Publique a primeira versão antes de ligar ${name}.`);
+        return;
+      }
+      toggleMutation.mutate(
+        { id: agent.id, active: !agent.active },
+        {
+          onSuccess: () => toast.success(`${name} ${agent.active ? "desligado" : "ligado"}`),
+          onError: (e) => toast.error(e.message),
+        },
+      );
+      return;
     }
     toggleMutation.mutate({ id: agent.id, active: !agent.active });
   }
@@ -255,6 +246,59 @@ export default function AIAgentsV2ListClientPage() {
   const visible = agents.filter(
     (a) => (filter === "all" || (filter === "on" ? a.active : !a.active)) && (!q || foldText(a.name).includes(q)),
   );
+
+  if (d4) {
+    const presetOptions = presets
+      .filter((p) => !HIDDEN_PRESETS.has(p.key))
+      .map((p) => ({ ...p, hint: PRESET_HINTS[p.key] ?? "" }));
+    return (
+      <>
+        <AgentsListD4
+          agents={agents}
+          visible={visible}
+          modelNames={modelNames}
+          loading={agentsQuery.isLoading}
+          error={
+            agentsQuery.isError
+              ? agentsQuery.error instanceof Error
+                ? agentsQuery.error.message
+                : "Erro ao carregar agentes."
+              : null
+          }
+          onRetry={() => void agentsQuery.refetch()}
+          query={query}
+          onQueryChange={setQuery}
+          filter={filter}
+          onFilterChange={setFilter}
+          view={view}
+          onViewChange={setView}
+          togglingId={toggleMutation.isPending ? toggleMutation.variables?.id : null}
+          onCreate={() => {
+            setNewName("");
+            setNewPreset("");
+            createMutation.reset();
+            setCreating(true);
+          }}
+          onToggle={(a) => void handleToggle(a)}
+          onDelete={(a) => void handleDelete(a)}
+        />
+        <NewAgentDialogD4
+          open={creating}
+          onOpenChange={setCreating}
+          name={newName}
+          onNameChange={setNewName}
+          presets={presetOptions}
+          presetsLoading={presetsQuery.isLoading}
+          presetsError={presetsQuery.isError}
+          preset={newPreset}
+          onPresetChange={setNewPreset}
+          onSubmit={handleCreate}
+          pending={createMutation.isPending}
+          error={createMutation.isError ? createMutation.error.message : null}
+        />
+      </>
+    );
+  }
 
   return (
     <div className="v2-screen v2-screen-fill grid grid-cols-[var(--nav-rail-w,76px)_1fr] overflow-hidden bg-background">

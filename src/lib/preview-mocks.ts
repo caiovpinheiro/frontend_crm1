@@ -20,6 +20,8 @@
  *  - Fallback GET → { items: [], total: 0 }; Fallback mutation → { ok: true }
  */
 
+import { AI_AGENT_ROUTES } from "@/lib/preview-mocks-ai-agents";
+
 type MockHandler = (url: URL, init?: RequestInit) => unknown;
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -1569,6 +1571,9 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
       return found;
     },
   },
+
+  /* ── Agentes de IA ── */
+  ...AI_AGENT_ROUTES,
 
   /* ── Automations ── */
   {
