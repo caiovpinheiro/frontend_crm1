@@ -12,6 +12,7 @@ import { GripVertical } from "lucide-react";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { armSuppressClickAfterDrag } from "@/features/dashboard-v2/click-vs-drag";
 import { useReportSeen } from "@/features/dashboard-v2/use-seen-widgets";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 import { WidgetOrganizeRail, WidgetOverflowMenu } from "./sortable-widget-grid";
@@ -57,6 +58,7 @@ export function SortableWidgetStack({
   placeholderPx?: (id: string) => number | null;
 }) {
   const { confirm, dialog: confirmDialog } = useConfirm();
+  const d4 = useUiD4Active();
   const stackRef = useRef<HTMLDivElement>(null);
   const shownIds = ids.filter((id) => !hiddenIds?.has(id));
   useReportSeen(stackRef, shownIds.join("\0"), onSeen, organizing && !disabled);
@@ -102,7 +104,7 @@ export function SortableWidgetStack({
   if (disabled || !organizing) {
     return (
       <>
-        <div ref={stackRef} className="flex min-w-0 flex-col gap-1.5">
+        <div ref={stackRef} className={cn("flex min-w-0 flex-col gap-1.5", d4 && "d4-dz-stack")}>
           {shownIds.map((id) => {
             const reserve = placeholderPx?.(id) ?? null;
             return (
@@ -136,7 +138,7 @@ export function SortableWidgetStack({
           <div
             ref={dropProvided.innerRef}
             {...dropProvided.droppableProps}
-            className="flex min-w-0 flex-col gap-1.5"
+            className={cn("flex min-w-0 flex-col gap-1.5", d4 && "d4-dz-stack")}
           >
             {ids.map((id, index) => (
               <Draggable key={id} draggableId={id} index={index}>

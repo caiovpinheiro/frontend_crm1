@@ -1862,6 +1862,53 @@
   .ui-d4 .d4-fn-flow a, .ui-d4 .d4-fn-flow-btn { display: flex; align-items: center; min-height: 44px; }
   .ui-d4 .d4-fn-flow-btn { display: grid; align-content: center; }
 }
+/* ── Dashboard › Atendimentos (protótipo d4-dash.js wAgora…wAtdExceptions) ── */
+/* Pilha de cards e pares: 20 px entre eles, como na aba Negócios. */
+.ui-d4 .d4-dz-stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.ui-d4 .d4-dz-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: stretch; min-width: 0; }
+.ui-d4 .d4-dz-pair[data-solo] { grid-template-columns: minmax(0, 1fr); }
+/* Seção sem moldura ("Agora", "Volume", "Tempo de resposta"). */
+.ui-d4 .d4-dz-kpis-head { display: grid; gap: 2px; min-width: 0; }
+.ui-d4 .d4-dz-kpis-title { display: flex; align-items: center; }
+.ui-d4 .d4-dz-kpi-grid[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ui-d4 .d4-dz-kpi-grid[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ui-d4 .d4-dz-kpi-slot { display: grid; min-width: 0; }
+.ui-d4 .d4-kpi-hint { min-width: 0; }
+/* Maior espera atual: cartão branco com o selo "Acima do SLA" à direita. */
+.ui-d4 .d4-dz-wait { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; padding: 16px 20px; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); }
+.ui-d4 .d4-dz-wait > .d4-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-dz-wait-v { font: 700 1.75rem/2.25rem var(--font-sans); font-variant-numeric: tabular-nums; color: var(--foreground); }
+.ui-d4 .d4-dz-wait[data-over] .d4-dz-wait-v { color: var(--status-danger-fg); }
+.ui-d4 .d4-dz-wait-sla { display: inline-flex; grid-column: 2; grid-row: 1 / span 3; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--radius-pill); background: var(--status-danger-soft); color: var(--status-danger-fg); font: 600 0.8125rem/1 var(--font-sans); }
+.ui-d4 .d4-dz-wait-sla > svg { width: 16px; height: 16px; flex: none; }
+/* Filtro de departamento do mapa de calor (pílulas). */
+.ui-d4 .d4-dz-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ui-d4 .d4-dz-chip { height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: transparent; color: var(--muted-foreground); font: var(--d-type-label); cursor: pointer; }
+.ui-d4 .d4-dz-chip:hover { color: var(--foreground); }
+.ui-d4 .d4-dz-chip[aria-pressed="true"] { border-color: transparent; background: var(--d-tile); color: var(--d-tile-fg); font-weight: 600; }
+/* Mapa de calor: o invólucro focável rola; o da grade não. */
+.ui-d4 .d4-dz-heat { min-width: 0; overflow-x: auto; border-radius: 8px; }
+.ui-d4 .d4-dz-heat > div { overflow: visible; }
+.ui-d4 .d4-dz-heat:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+/* Cabeçalho ordenável da tabela. */
+.ui-d4 .d4-dz-th { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: inherit; cursor: pointer; }
+.ui-d4 .d4-dz-th > svg { width: 16px; height: 16px; flex: none; }
+.ui-d4 .d4-dz-tbl th[aria-sort] > .d4-dz-th::after { content: none; }
+.ui-d4 .d4-dz-chip:focus-visible, .ui-d4 .d4-dz-th:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+@media (max-width: 1279px) {
+  .ui-d4 .d4-dz-kpi-grid[data-cols="4"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 1023px) {
+  .ui-d4 .d4-dz-pair { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-dz-kpi-grid[data-cols="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .ui-d4 .d4-dz-kpi-grid[data-cols="3"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ui-d4 .d4-dz-wait { padding: 14px 16px; }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-dz-chip, .ui-d4 .d4-dz-th { min-height: 44px; }
+}
 
 /* ── Configurações › Perfil (protótipo d4-s1 .s1-photo-row, .s1-opt, .form-2) ──
    Os campos seguem o campo cheio dos diálogos; as linhas de opção usam a
