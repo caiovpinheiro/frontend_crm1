@@ -14,17 +14,12 @@ import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { IconPlus, IconSparkles, IconTrash } from "@tabler/icons-react";
 
-import { ChipInput } from "@/components/ai-agents/chip-input";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
-import { MultiSelectPopover } from "@/features/dashboard-v2/components/multi-select-popover";
+import { Select, SelectItem, SelectValue } from "@/components/ui/select";
 import { apiFetch, parseApiResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { Button, CardD4, ChipInput, FieldD4, Input, Label, MultiSelectPopover, SelectContent, SelectTrigger, Switch, Textarea, useStepsClass } from "./form";
+import { useAgentFormD4 } from "./form-context";
 import { SURFACE, Segmented } from "./ui";
 
 export type AutoSendTemplate = { name: string; language?: string; variables?: string[]; purpose?: string };
@@ -82,6 +77,13 @@ function unitOf(minutes: number): Unit {
 const newId = () => `regua_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
 
 function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
+  if (useAgentFormD4()) {
+    return (
+      <CardD4 title={title} description={description}>
+        {children}
+      </CardD4>
+    );
+  }
   return (
     <section className={cn(SURFACE, "space-y-5 p-5 sm:p-6")}>
       <div className="space-y-1">
@@ -94,6 +96,13 @@ function Section({ title, description, children }: { title: string; description?
 }
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  if (useAgentFormD4()) {
+    return (
+      <FieldD4 label={label} hint={hint}>
+        {children}
+      </FieldD4>
+    );
+  }
   return (
     <div className="space-y-1.5">
       <Label>{label}</Label>
@@ -111,6 +120,7 @@ function NumberInput({ value, onChange, min, max, placeholder, className }: {
   placeholder?: string;
   className?: string;
 }) {
+  const d4 = useAgentFormD4();
   return (
     <Input
       type="number"
@@ -123,7 +133,7 @@ function NumberInput({ value, onChange, min, max, placeholder, className }: {
         const n = Number(e.target.value);
         onChange(e.target.value === "" || !Number.isFinite(n) ? undefined : Math.min(max ?? Infinity, Math.max(min ?? -Infinity, Math.round(n))));
       }}
-      className={cn("max-w-[140px]", className)}
+      className={d4 ? "d4-ag-num" : cn("max-w-[140px]", className)}
     />
   );
 }
@@ -131,10 +141,11 @@ function NumberInput({ value, onChange, min, max, placeholder, className }: {
 /** Prazo em minutos editado como número + unidade. */
 function DurationInput({ minutes, onChange, minMinutes = 10 }: { minutes: number; onChange: (m: number) => void; minMinutes?: number }) {
   const [unit, setUnit] = React.useState<Unit>(unitOf(minutes));
+  const d4 = useAgentFormD4();
   const factor = UNITS.find((u) => u.value === unit)!.factor;
   const shown = minutes > 0 ? Math.round((minutes / factor) * 100) / 100 : undefined;
   return (
-    <div className="flex items-center gap-2">
+    <div className={d4 ? "d4-ag-dur" : "flex items-center gap-2"}>
       <NumberInput
         value={shown}
         min={1}
@@ -142,7 +153,7 @@ function DurationInput({ minutes, onChange, minMinutes = 10 }: { minutes: number
         className="max-w-[100px]"
       />
       <Select value={unit} onValueChange={(v) => setUnit(v as Unit)}>
-        <SelectTrigger className="w-[120px]"><SelectValue /></SelectTrigger>
+        <SelectTrigger className={d4 ? undefined : "w-[120px]"}><SelectValue /></SelectTrigger>
         <SelectContent>
           {UNITS.map((u) => <SelectItem key={u.value} value={u.value}>{u.label}</SelectItem>)}
         </SelectContent>
@@ -179,6 +190,7 @@ function TemplatePicker({ agentId, purpose, value, onChange, emptyHint }: {
   onChange: (next: AutoSendTemplate[]) => void;
   emptyHint: string;
 }) {
+  const d4 = useAgentFormD4();
   const [asked, setAsked] = React.useState<string | null>(null);
   const list = useTemplateSuggestions(agentId, "", true);
   const suggest = useTemplateSuggestions(agentId, asked ?? "", asked !== null);
@@ -191,12 +203,12 @@ function TemplatePicker({ agentId, purpose, value, onChange, emptyHint }: {
     onChange([...value, { name: t.name, language: t.language, ...(t.label ? { purpose: t.label } : {}) }]);
   };
   return (
-    <div className="space-y-2">
+    <div className={d4 ? "d4-ag-list" : "space-y-2"}>
       {value.length === 0 && <p className="text-xs text-muted-foreground">{emptyHint}</p>}
       {value.map((t, i) => {
         const meta = byName.get(t.name);
         return (
-          <div key={t.name} className="space-y-2 rounded-md border p-2">
+          <div key={t.name} className={d4 ? "d4-ag-sub" : "space-y-2 rounded-md border p-2"}>
             <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{meta?.label || t.name}</p>
@@ -218,9 +230,9 @@ function TemplatePicker({ agentId, purpose, value, onChange, emptyHint }: {
           </div>
         );
       })}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className={d4 ? "d4-ag-row" : "flex flex-wrap items-center gap-2"}>
         <Select value="" onValueChange={(name) => { const t = rows.find((r) => r.name === name); if (t) add(t); }}>
-          <SelectTrigger className="w-[260px]"><SelectValue placeholder={list.isLoading ? "Carregando modelos…" : "Adicionar modelo…"} /></SelectTrigger>
+          <SelectTrigger className={d4 ? undefined : "w-[260px]"}><SelectValue placeholder={list.isLoading ? "Carregando modelos…" : "Adicionar modelo…"} /></SelectTrigger>
           <SelectContent>
             {rows.filter((r) => !chosen.has(r.name)).map((r) => (
               <SelectItem key={r.name} value={r.name}>
@@ -252,6 +264,8 @@ export function AutoSendStep({ agentId, config, catalogs, onChange }: {
   catalogs: CatalogsLite;
   onChange: (path: string, value: unknown) => void;
 }) {
+  const d4 = useAgentFormD4();
+  const stepsClass = useStepsClass();
   const scheduling = (config.scheduling ?? {}) as Scheduling;
   const autoSend = (config.autoSend ?? {}) as AutoSend;
   const sequences = (Array.isArray(config.followUpSequences) ? config.followUpSequences : []) as FollowUpSequence[];
@@ -269,21 +283,31 @@ export function AutoSendStep({ agentId, config, catalogs, onChange }: {
   const windowEnd = window[0]?.end ?? "20:00";
   const setWindow = (days: number[], start: string, end: string) =>
     setAutoSend({ sendWindow: days.sort((a, b) => a - b).map((day) => ({ day, start, end })) });
+  const sendRange = (
+    <>
+      <Field label="Das">
+        <Input type="time" value={windowStart} onChange={(e) => setWindow([...windowDays], e.target.value, windowEnd)} className="w-[120px]" />
+      </Field>
+      <Field label="Até">
+        <Input type="time" value={windowEnd} onChange={(e) => setWindow([...windowDays], windowStart, e.target.value)} className="w-[120px]" />
+      </Field>
+    </>
+  );
   const anyOn = scheduling.enabled === true || sequences.some((s) => s.enabled !== false);
 
   return (
-    <div className="space-y-6">
+    <div className={stepsClass}>
       <Section
         title="Retomar mais tarde"
         description="Quando o cliente pede “me manda mais tarde”, “amanhã”, “segunda” ou “depois das 18h”, o agente agenda a volta e confirma quando vai chamar. Na hora, o motor confere se o cliente já voltou a escrever, se uma pessoa assumiu ou se o atendimento foi encerrado por alguém; se sim, não envia."
       >
-        <label className="flex cursor-pointer items-center gap-3">
+        <label className={d4 ? "d4-ag-swrow" : "flex cursor-pointer items-center gap-3"}>
           <Switch checked={scheduling.enabled === true} onCheckedChange={(v) => setScheduling({ enabled: v })} aria-label="Agendar a retomada a pedido do cliente" />
           <span className="text-sm">Agendar a retomada a pedido do cliente</span>
         </label>
         {scheduling.enabled && (
-          <div className="space-y-4">
-            <div className="flex flex-wrap gap-6">
+          <div className={d4 ? "d4-ag-stack" : "space-y-4"}>
+            <div className={d4 ? "d4-ag-pair" : "flex flex-wrap gap-6"}>
               <Field label="Até quantos dias à frente">
                 <NumberInput value={scheduling.maxDaysAhead ?? 7} min={1} max={30} onChange={(v) => setScheduling({ maxDaysAhead: v ?? 7 })} />
               </Field>
@@ -297,7 +321,7 @@ export function AutoSendStep({ agentId, config, catalogs, onChange }: {
             >
               <Textarea value={scheduling.fallbackMessage ?? ""} onChange={(e) => setScheduling({ fallbackMessage: e.target.value })} />
             </Field>
-            <label className="flex cursor-pointer items-center gap-3">
+            <label className={d4 ? "d4-ag-swrow" : "flex cursor-pointer items-center gap-3"}>
               <Switch checked={scheduling.stopOnStageChange === true} onCheckedChange={(v) => setScheduling({ stopOnStageChange: v })} aria-label="Cancelar se o negócio mudar de etapa" />
               <span className="text-sm">Cancelar se o negócio mudar de etapa até lá</span>
             </label>
@@ -316,14 +340,14 @@ export function AutoSendStep({ agentId, config, catalogs, onChange }: {
           const end: OnEnd = seq.onEnd ?? { action: "none" };
           const setEnd = (patch: Partial<OnEnd>) => updateSeq(i, { onEnd: { ...end, ...patch } });
           return (
-            <div key={seq.id} className="space-y-4 rounded-md border p-4">
-              <div className="flex flex-wrap items-end gap-3">
-                <div className="min-w-[220px] flex-1">
+            <div key={seq.id} className={d4 ? "d4-ag-sub" : "space-y-4 rounded-md border p-4"}>
+              <div className={d4 ? "d4-ag-subhead" : "flex flex-wrap items-end gap-3"}>
+                <div className={d4 ? undefined : "min-w-[220px] flex-1"}>
                   <Field label="Nome">
                     <Input value={seq.name} placeholder="Ex.: Inscrição pendente" onChange={(e) => updateSeq(i, { name: e.target.value })} />
                   </Field>
                 </div>
-                <label className="flex cursor-pointer items-center gap-2 pb-2">
+                <label className={d4 ? "d4-ag-swrow" : "flex cursor-pointer items-center gap-2 pb-2"}>
                   <Switch checked={seq.enabled !== false} onCheckedChange={(v) => updateSeq(i, { enabled: v })} aria-label={`Ligar ${seq.name || "régua"}`} />
                   <span className="text-sm">Ligada</span>
                 </label>
@@ -343,15 +367,16 @@ export function AutoSendStep({ agentId, config, catalogs, onChange }: {
                   {(seq.dealStages ?? []).map((s) => <Badge key={s} variant="secondary">{stageLabel.get(s) ?? s}</Badge>)}
                 </div>
               </Field>
-              <div className="space-y-3">
+              <div className={d4 ? "d4-ag-field" : "space-y-3"}>
                 <Label>Mensagens</Label>
                 {steps.map((st, si) => (
-                  <div key={si} className="space-y-3 rounded-md border p-3">
-                    <div className="flex flex-wrap items-end gap-3">
+                  <div key={si} className={d4 ? "d4-ag-sub" : "space-y-3 rounded-md border p-3"}>
+                    <div className={d4 ? "d4-ag-subhead" : "flex flex-wrap items-end gap-3"}>
                       <Field label={`${si + 1}ª depois de`}>
                         <DurationInput minutes={st.after} onChange={(m) => setSteps(steps.map((x, j) => (j === si ? { ...x, after: m } : x)))} />
                       </Field>
                       <Segmented
+                        label={`Como a mensagem ${si + 1} é escrita`}
                         value={st.mode ?? "fixed"}
                         onChange={(v) => setSteps(steps.map((x, j) => (j === si ? { ...x, mode: v as SeqStep["mode"] } : x)))}
                         options={[{ value: "fixed", label: "Texto fixo" }, { value: "generated", label: "Escrito pelo agente" }]}
@@ -390,14 +415,14 @@ export function AutoSendStep({ agentId, config, catalogs, onChange }: {
                   </Button>
                 )}
               </div>
-              <label className="flex cursor-pointer items-center gap-3">
+              <label className={d4 ? "d4-ag-swrow" : "flex cursor-pointer items-center gap-3"}>
                 <Switch checked={seq.stopOnStageChange !== false} onCheckedChange={(v) => updateSeq(i, { stopOnStageChange: v })} aria-label="Parar se o negócio mudar de etapa" />
                 <span className="text-sm">Parar se o negócio mudar de etapa</span>
               </label>
-              <div className="space-y-3 rounded-md border p-3">
+              <div className={d4 ? "d4-ag-stack" : "space-y-3 rounded-md border p-3"}>
                 <Field label="No fim, sem resposta">
                   <Select value={end.action} onValueChange={(v) => setEnd({ action: v as OnEnd["action"] })}>
-                    <SelectTrigger className="w-[260px]"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className={d4 ? undefined : "w-[260px]"}><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">Nada</SelectItem>
                       <SelectItem value="close">Encerrar a conversa</SelectItem>
@@ -415,7 +440,7 @@ export function AutoSendStep({ agentId, config, catalogs, onChange }: {
                 {end.action === "move_stage" && (
                   <Field label="Etapa">
                     <Select value={end.stageId || undefined} onValueChange={(v) => setEnd({ stageId: v })}>
-                      <SelectTrigger className="w-[320px]"><SelectValue placeholder="Escolha a etapa…" /></SelectTrigger>
+                      <SelectTrigger className={d4 ? undefined : "w-[320px]"}><SelectValue placeholder="Escolha a etapa…" /></SelectTrigger>
                       <SelectContent>
                         {stageOptions.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
                       </SelectContent>
@@ -425,7 +450,7 @@ export function AutoSendStep({ agentId, config, catalogs, onChange }: {
                 {end.action === "add_tag" && (
                   <Field label="Etiqueta">
                     <Select value={end.tag || undefined} onValueChange={(v) => setEnd({ tag: v })}>
-                      <SelectTrigger className="w-[320px]"><SelectValue placeholder="Escolha a etiqueta…" /></SelectTrigger>
+                      <SelectTrigger className={d4 ? undefined : "w-[320px]"}><SelectValue placeholder="Escolha a etiqueta…" /></SelectTrigger>
                       <SelectContent>
                         {(catalogs.tags ?? []).map((t) => <SelectItem key={t.id} value={t.name}>{t.name}</SelectItem>)}
                       </SelectContent>
@@ -465,31 +490,34 @@ export function AutoSendStep({ agentId, config, catalogs, onChange }: {
           />
         </Field>
         {restricted && (
-          <div className="flex flex-wrap items-end gap-4">
-            <div className="flex flex-wrap gap-1">
+          <div className={d4 ? "d4-ag-stack" : "flex flex-wrap items-end gap-4"}>
+            <div className={d4 ? "d4-ag-chips" : "flex flex-wrap gap-1"} role={d4 ? "group" : undefined} aria-label={d4 ? "Dias em que pode enviar" : undefined}>
               {DAYS.map((d, day) => {
                 const on = windowDays.has(day);
+                const toggleDay = () => {
+                  const next = on ? [...windowDays].filter((x) => x !== day) : [...windowDays, day];
+                  if (next.length > 0) setWindow(next, windowStart, windowEnd);
+                };
+                if (d4) {
+                  return (
+                    <button key={d} type="button" className="d4-tchip" aria-pressed={on} onClick={toggleDay}>
+                      {d}
+                    </button>
+                  );
+                }
                 return (
                   <Button
                     key={d}
                     size="sm"
                     variant={on ? "default" : "outline"}
-                    onClick={() => {
-                      const next = on ? [...windowDays].filter((x) => x !== day) : [...windowDays, day];
-                      if (next.length > 0) setWindow(next, windowStart, windowEnd);
-                    }}
+                    onClick={toggleDay}
                   >
                     {d}
                   </Button>
                 );
               })}
             </div>
-            <Field label="Das">
-              <Input type="time" value={windowStart} onChange={(e) => setWindow([...windowDays], e.target.value, windowEnd)} className="w-[120px]" />
-            </Field>
-            <Field label="Até">
-              <Input type="time" value={windowEnd} onChange={(e) => setWindow([...windowDays], windowStart, e.target.value)} className="w-[120px]" />
-            </Field>
+            {d4 ? <div className="d4-ag-pair">{sendRange}</div> : sendRange}
             <p className="w-full text-xs text-muted-foreground">Fora desses horários o envio espera a próxima abertura. Fuso do horário de atendimento do agente (padrão: Brasília).</p>
           </div>
         )}
@@ -505,7 +533,7 @@ export function AutoSendStep({ agentId, config, catalogs, onChange }: {
             emptyHint="Nenhum modelo escolhido."
           />
         </Field>
-        <label className="flex cursor-pointer items-center gap-3">
+        <label className={d4 ? "d4-ag-swrow" : "flex cursor-pointer items-center gap-3"}>
           <Switch checked={autoSend.autoPickTemplates !== false} onCheckedChange={(v) => setAutoSend({ autoPickTemplates: v })} aria-label="Escolher entre os modelos liberados para agente" />
           <span className="text-sm">Sem modelo escolhido, o agente escolhe entre os liberados para agente (sem variáveis)</span>
         </label>

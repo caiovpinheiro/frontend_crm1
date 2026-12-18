@@ -23,12 +23,21 @@ export function ChipInput({
   onChange,
   placeholder,
   suggestions,
+  variant,
+  inputId,
+  inputLabel,
 }: {
   values: string[];
   onChange: (next: string[]) => void;
   placeholder?: string;
   suggestions?: Array<string | { name?: string | null }>;
+  /** Aparência da nova interface (D4). */
+  variant?: "d4";
+  /** Liga o campo ao rótulo de fora. */
+  inputId?: string;
+  inputLabel?: string;
 }) {
+  const d4 = variant === "d4";
   const [draft, setDraft] = React.useState("");
   const listId = React.useId().replace(/:/g, "");
 
@@ -58,9 +67,11 @@ export function ChipInput({
   }, [suggestions, values]);
 
   return (
-    <div className="space-y-2">
-      <div className="flex gap-2">
+    <div className={d4 ? "d4-ag-list" : "space-y-2"}>
+      <div className={d4 ? "d4-ag-li-add" : "flex gap-2"}>
         <Input
+          id={inputId}
+          aria-label={inputLabel}
           value={draft}
           list={unusedSuggestions.length ? listId : undefined}
           onChange={(e) => setDraft(e.target.value)}
@@ -76,10 +87,17 @@ export function ChipInput({
           }}
           placeholder={placeholder}
         />
-        <Button type="button" variant="outline" onClick={() => add(draft)}>
-          <Plus className="size-4" />
-          Adicionar
-        </Button>
+        {d4 ? (
+          <button type="button" className="d4-btn d4-ag-add" onClick={() => add(draft)}>
+            <Plus aria-hidden />
+            <span>Adicionar</span>
+          </button>
+        ) : (
+          <Button type="button" variant="outline" onClick={() => add(draft)}>
+            <Plus className="size-4" />
+            Adicionar
+          </Button>
+        )}
       </div>
       {unusedSuggestions.length > 0 && (
         <datalist id={listId}>
@@ -89,20 +107,20 @@ export function ChipInput({
         </datalist>
       )}
       {values.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className={d4 ? "d4-ag-chips" : "flex flex-wrap gap-1.5"}>
           {values.map((k, i) => {
             const label = asName(k);
             if (!label) return null;
             return (
               <span
                 key={`${label}-${i}`}
-                className="inline-flex items-center gap-1 rounded-full border bg-muted/40 px-2.5 py-1 text-[12px]"
+                className={d4 ? "d4-ag-word" : "inline-flex items-center gap-1 rounded-full border bg-muted/40 px-2.5 py-1 text-[12px]"}
               >
                 {label}
                 <button
                   type="button"
                   onClick={() => onChange(values.filter((_, j) => j !== i))}
-                  className="text-muted-foreground hover:text-destructive"
+                  className={d4 ? undefined : "text-muted-foreground hover:text-destructive"}
                   aria-label={`Remover "${label}"`}
                 >
                   ×

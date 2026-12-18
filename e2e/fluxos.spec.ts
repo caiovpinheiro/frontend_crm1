@@ -672,3 +672,57 @@ test("Editor do agente: abas, atalhos da Visão geral, desligar com confirmaçã
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Editor do agente: Comportamento, Canais e horários e Transferência", async ({ page, ui, pageErrors }) => {
+  await page.goto("/ai-agents-v2/ag-1?section=quem");
+  if (ui === "d4") {
+    const cartao = (titulo: string) => page.locator(".d4-ag-c").filter({ has: page.getByRole("heading", { name: titulo, level: 3, exact: true }) });
+    // Tom de voz: ponto de partida, seletor e regra nova com foco no campo.
+    const tom = cartao("Tom de voz");
+    await expect(tom.getByRole("button", { name: "Acolhedor" })).toHaveAttribute("aria-pressed", "true");
+    await tom.getByRole("button", { name: "Descontraído" }).click();
+    await expect(tom.getByRole("textbox", { name: "Tom de voz" })).toHaveValue(/^Leve e próximo/);
+    await tom.getByRole("group", { name: "Tamanho das respostas" }).getByRole("button", { name: "Curtas" }).click();
+    await tom.getByRole("button", { name: "Adicionar regra" }).click();
+    await expect(tom.getByRole("textbox", { name: "Regra 2" })).toBeFocused();
+    await page.keyboard.type("Não prometa prazo.");
+    // Salva sozinho e o rascunho volta igual ao trocar de aba.
+    await expect(page.getByText(/^Salvo às/).first()).toBeVisible();
+    await page.getByRole("navigation", { name: "Seções do agente" }).getByRole("button", { name: "Canais e horários" }).click();
+    const horario = cartao("Horário de atendimento");
+    const dias = horario.getByRole("list", { name: "Dias e horários" });
+    await expect(dias.getByRole("listitem")).toHaveCount(7);
+    // Desligar e ligar a segunda devolve os dois intervalos.
+    const segunda = dias.getByRole("switch", { name: "Atende segunda" });
+    await segunda.click();
+    await expect(dias.getByLabel("Seg, intervalo 2: até")).toHaveCount(0);
+    await segunda.click();
+    await expect(dias.getByLabel("Seg, intervalo 2: até")).toHaveValue("18:00");
+    // Outro fuso abre o campo livre.
+    await horario.getByRole("button", { name: /^Fuso horário/ }).click();
+    await expect(page.getByRole("menuitemradio", { name: "Brasília (UTC−3)" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(horario.getByRole("button", { name: /^Fuso horário/ })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("End");
+    await page.keyboard.press("Enter");
+    await expect(horario.getByLabel("Nome do fuso")).toHaveValue("America/Sao_Paulo");
+    await cartao("Como ele responde").getByRole("radio", { name: /Sugerir para a equipe/ }).check();
+    // Transferência: editar uma mensagem automática no lugar.
+    await page.getByRole("navigation", { name: "Seções do agente" }).getByRole("button", { name: "Transferência" }).click();
+    const mensagens = cartao("Mensagens automáticas");
+    await mensagens.getByRole("button", { name: "Editar Mensagem repetida" }).click();
+    await expect(mensagens.getByRole("textbox", { name: "Mensagem repetida" })).toBeFocused();
+    await page.keyboard.type("Já recebi, um instante.");
+    await mensagens.getByRole("button", { name: "Pronto: Mensagem repetida" }).click();
+    await expect(mensagens.getByText("Já recebi, um instante.")).toBeVisible();
+    await expect(mensagens.getByText("personalizada", { exact: true })).toHaveCount(2);
+    await page.getByRole("navigation", { name: "Seções do agente" }).getByRole("button", { name: "Comportamento" }).click();
+    await expect(cartao("Tom de voz").getByRole("textbox", { name: "Regra 2" })).toHaveValue("Não prometa prazo.");
+  } else {
+    await expect(page.getByRole("heading", { name: "Tom de voz" })).toBeVisible();
+    await expect(page.locator(".d4-ag-flow, .d4-ag-c")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});

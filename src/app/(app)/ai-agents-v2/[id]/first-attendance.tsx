@@ -10,8 +10,8 @@
 
 import * as React from "react";
 
-import { SelectNative } from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
+import { FieldD4, Label, SelectNative } from "./form";
+import { useAgentFormD4 } from "./form-context";
 
 export type FirstAttendanceOwnership = "take_unowned" | "conversation_only";
 
@@ -30,21 +30,34 @@ export function FirstAttendanceField({
   onChange: (v: FirstAttendanceOwnership | undefined) => void;
 }) {
   const id = React.useId();
+  const d4 = useAgentFormD4();
   const current = value === "conversation_only" ? "conversation_only" : FIRST_ATTENDANCE_DEFAULT;
   const hintId = `${id}-hint`;
+  const select = (
+    <SelectNative id={id} aria-describedby={d4 ? undefined : hintId} value={current} onChange={(e) => onChange(nextFirstAttendance(e.target.value))}>
+      <option value={FIRST_ATTENDANCE_DEFAULT}>Como hoje (padrão)</option>
+      <option value="conversation_only">Só atender</option>
+    </SelectNative>
+  );
+  const hint =
+    current === "conversation_only"
+      ? "O agente atende a conversa. O dono do contato e do negócio não muda, mesmo que esteja sem dono."
+      : "Como sempre: o agente atende a conversa e vira dono do contato e do negócio que estão sem dono ou com outro agente de IA. Um dono humano nunca é trocado.";
+  if (d4) {
+    return (
+      <FieldD4 label="Quem fica como dono" hint={hint} controlId={id}>
+        {select}
+      </FieldD4>
+    );
+  }
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id} className="text-xs text-muted-foreground">
         Quem fica como dono
       </Label>
-      <SelectNative id={id} aria-describedby={hintId} value={current} onChange={(e) => onChange(nextFirstAttendance(e.target.value))}>
-        <option value={FIRST_ATTENDANCE_DEFAULT}>Como hoje (padrão)</option>
-        <option value="conversation_only">Só atender</option>
-      </SelectNative>
+      {select}
       <p id={hintId} className="text-xs text-muted-foreground">
-        {current === "conversation_only"
-          ? "O agente atende a conversa. O dono do contato e do negócio não muda, mesmo que esteja sem dono."
-          : "Como sempre: o agente atende a conversa e vira dono do contato e do negócio que estão sem dono ou com outro agente de IA. Um dono humano nunca é trocado."}
+        {hint}
       </p>
     </div>
   );

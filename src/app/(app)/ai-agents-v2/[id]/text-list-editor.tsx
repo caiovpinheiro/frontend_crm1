@@ -7,10 +7,12 @@
  */
 
 import * as React from "react";
-import { IconArrowDown, IconArrowUp, IconPlus, IconTrash } from "@tabler/icons-react";
+import { IconArrowDown, IconArrowUp, IconPlus, IconTrash, IconX } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
+import { useAgentFormD4 } from "./form-context";
 
 function AutoTextarea({
   value,
@@ -19,6 +21,7 @@ function AutoTextarea({
   placeholder,
   autoFocus,
   ariaLabel,
+  className,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -26,7 +29,9 @@ function AutoTextarea({
   placeholder?: string;
   autoFocus?: boolean;
   ariaLabel: string;
+  className?: string;
 }) {
+  const d4 = useAgentFormD4();
   const ref = React.useRef<HTMLTextAreaElement>(null);
   // Cresce com o texto: a regra inteira fica visível, sem rolagem interna.
   React.useLayoutEffect(() => {
@@ -35,6 +40,20 @@ function AutoTextarea({
     el.style.height = "auto";
     el.style.height = `${el.scrollHeight}px`;
   }, [value]);
+  // Na D4 a largura do cartão muda (testar ao lado, girar o celular): refaz a altura.
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!d4 || !el || typeof ResizeObserver === "undefined") return;
+    let width = el.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (el.clientWidth === width) return;
+      width = el.clientWidth;
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight}px`;
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [d4]);
   return (
     <textarea
       ref={ref}
@@ -45,7 +64,7 @@ function AutoTextarea({
       placeholder={placeholder}
       onChange={(e) => onChange(e.target.value)}
       onBlur={onBlur}
-      className="min-h-10 w-full resize-none overflow-hidden rounded-lg border bg-background px-3 py-2 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+      className={className ?? "min-h-10 w-full resize-none overflow-hidden rounded-lg border bg-background px-3 py-2 text-sm leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-primary/40"}
     />
   );
 }
@@ -79,6 +98,65 @@ export function TextListEditor({
     [next[i], next[j]] = [next[j], next[i]];
     onChange(next);
   };
+
+  const d4 = useAgentFormD4();
+  if (d4) {
+    const name = itemLabel.toLowerCase();
+    return (
+      <div className="d4-ag-list">
+        {values.length === 0 && emptyText ? <p className="d4-ag-hint">{emptyText}</p> : null}
+        {values.length > 0 ? (
+          <ol className="d4-ag-li">
+            {values.map((v, i) => (
+              <li key={i} className="d4-ag-li-i">
+                {numbered ? (
+                  <span className="d4-ag-li-n" aria-hidden>
+                    {i + 1}
+                  </span>
+                ) : null}
+                <AutoTextarea
+                  className="d4-ag-li-t"
+                  value={v}
+                  ariaLabel={`${itemLabel} ${i + 1}`}
+                  placeholder={placeholder}
+                  autoFocus={focusIndex === i}
+                  onChange={(nv) => set(i, nv)}
+                  onBlur={() => {
+                    if (!v.trim()) remove(i);
+                    setFocusIndex(null);
+                  }}
+                />
+                {numbered ? (
+                  <>
+                    <button type="button" className="d4-btn" data-variant="icon" disabled={i === 0} onClick={() => move(i, -1)} aria-label={`Subir ${name} ${i + 1}`}>
+                      <IconArrowUp aria-hidden />
+                    </button>
+                    <button type="button" className="d4-btn" data-variant="icon" disabled={i === values.length - 1} onClick={() => move(i, 1)} aria-label={`Descer ${name} ${i + 1}`}>
+                      <IconArrowDown aria-hidden />
+                    </button>
+                  </>
+                ) : null}
+                <button type="button" className="d4-btn" data-variant="icon" onClick={() => remove(i)} aria-label={`Remover ${name} ${i + 1}`}>
+                  <IconX aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ol>
+        ) : null}
+        <button
+          type="button"
+          className="d4-btn d4-ag-add"
+          onClick={() => {
+            onChange([...values, ""]);
+            setFocusIndex(values.length);
+          }}
+        >
+          <IconPlus aria-hidden />
+          <span>{addLabel}</span>
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-2">

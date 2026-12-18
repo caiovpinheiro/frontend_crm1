@@ -11,12 +11,10 @@
 
 import * as React from "react";
 
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { SelectNative } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
+import { CardD4, FieldD4, Input, Label, SelectNative, Textarea } from "./form";
+import { useAgentFormD4 } from "./form-context";
 import { SURFACE, Segmented } from "./ui";
 
 export type WaitMode = "off" | "above_threshold" | "always";
@@ -150,6 +148,13 @@ export function validateWaitEstimate(w: WaitEstimateValue | undefined, ctx: Wait
 }
 
 function MiniField({ label, hint, htmlFor, children }: { label: string; hint?: string; htmlFor?: string; children: React.ReactNode }) {
+  if (useAgentFormD4()) {
+    return (
+      <FieldD4 label={label} hint={hint} controlId={htmlFor}>
+        {children}
+      </FieldD4>
+    );
+  }
   return (
     <div className="space-y-1.5">
       <Label htmlFor={htmlFor}>{label}</Label>
@@ -218,6 +223,7 @@ function TemplateField({
     });
   };
   const preview = previewWaitMessage(value, kind);
+  const d4 = useAgentFormD4();
   return (
     <MiniField label={label} hint={hint} htmlFor={id}>
       <Textarea
@@ -227,21 +233,21 @@ function TemplateField({
         placeholder={kind === "busy" ? WAIT_DEFAULTS.busyMessage : kind === "unknown" ? WAIT_DEFAULTS.unknownMessage : "Vazio: vai o aviso de horário de sempre."}
         onChange={(e) => onChange(e.target.value === "" ? undefined : e.target.value)}
       />
-      <div className="flex flex-wrap items-center gap-1.5" aria-label="Variáveis">
+      <div className={d4 ? "d4-ag-chips" : "flex flex-wrap items-center gap-1.5"} role={d4 ? "group" : undefined} aria-label="Variáveis">
         {WAIT_VARIABLES.filter((v) => variables.includes(v.key)).map((v) => (
           <button
             key={v.key}
             type="button"
             title={v.hint}
             onClick={() => insert(v.key)}
-            className="rounded-full border bg-background px-2 py-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground"
+            className={d4 ? "d4-tchip" : "rounded-full border bg-background px-2 py-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:text-foreground"}
           >
             {`{${v.key}}`}
           </button>
         ))}
       </div>
-      <p className="rounded-lg bg-muted/50 px-3 py-2 text-[13px]" data-testid={`${id}-preview`}>
-        <span className="mb-0.5 block text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Prévia com exemplo</span>
+      <p className={d4 ? "d4-ag-bubble" : "rounded-lg bg-muted/50 px-3 py-2 text-[13px]"} data-testid={`${id}-preview`}>
+        <span className={d4 ? "d4-ag-hint" : "mb-0.5 block text-[11px] font-medium uppercase tracking-wide text-muted-foreground"}>Prévia com exemplo</span>
         {preview}
       </p>
     </MiniField>
@@ -262,6 +268,7 @@ export function WaitEstimateCard({
   businessHoursEnabled: boolean;
   tabulations: ReadonlyArray<{ id: string; name: string }>;
 }) {
+  const d4 = useAgentFormD4();
   const w = value ?? {};
   const mode: WaitMode = w.mode === "above_threshold" || w.mode === "always" ? w.mode : "off";
   const on = mode !== "off";
@@ -280,16 +287,8 @@ export function WaitEstimateCard({
       />
     </MiniField>
   );
-  return (
-    <section className={cn(SURFACE, "space-y-5 p-5 sm:p-6")} aria-labelledby="wait-estimate-title">
-      <div className="space-y-1">
-        <h3 id="wait-estimate-title" className="text-[15px] font-semibold leading-tight tracking-tight">Previsão de espera</h3>
-        <p className="text-[13px] leading-relaxed text-muted-foreground">
-          Ao transferir, calcula quanto tempo o cliente deve esperar (fila, atendentes disponíveis e ritmo recente) e pergunta se ele quer aguardar ou ser chamado depois.
-          A transferência acontece na hora: quem não responde continua na fila.
-        </p>
-      </div>
-
+  const body = (
+    <>
       <MiniField
         label="Quando avisar"
         hint={
@@ -313,7 +312,7 @@ export function WaitEstimateCard({
 
       {on && (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={d4 ? "d4-ag-pair" : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
             {mode === "above_threshold" && (
               <NumberField id="wait-threshold" label="Avisar acima de (min)" hint="Padrão 10. Entre o mínimo e o máximo." value={w.thresholdMinutes} placeholder={WAIT_DEFAULTS.thresholdMinutes} onChange={(v) => onChange("thresholdMinutes", v)} min={1} />
             )}
@@ -353,7 +352,7 @@ export function WaitEstimateCard({
             onChange={(v) => onChange("closedMessage", v)}
           />
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className={d4 ? "d4-ag-pair" : "grid gap-4 sm:grid-cols-2"}>
             {labelField("waitLabel", "Botão de aguardar")}
             {labelField("laterLabel", "Botão de chamar depois")}
           </div>
@@ -399,9 +398,9 @@ export function WaitEstimateCard({
           )}
 
           {issues.length > 0 && (
-            <ul className="space-y-1" aria-label="Avisos da previsão de espera">
+            <ul className={d4 ? "d4-ag-notes" : "space-y-1"} aria-label="Avisos da previsão de espera">
               {issues.map((i) => (
-                <li key={i.code} className={cn("text-xs", i.level === "block" ? "text-destructive" : "text-warning")}>
+                <li key={i.code} className={d4 ? (i.level === "block" ? "d4-ag-err" : "d4-ag-warn") : cn("text-xs", i.level === "block" ? "text-destructive" : "text-warning")}>
                   {i.level === "block" ? "Corrija: " : "Atenção: "}
                   {i.text}
                 </li>
@@ -410,6 +409,25 @@ export function WaitEstimateCard({
           )}
         </>
       )}
+    </>
+  );
+  const about =
+    "Ao transferir, calcula quanto tempo o cliente deve esperar (fila, atendentes disponíveis e ritmo recente) e pergunta se ele quer aguardar ou ser chamado depois. A transferência acontece na hora: quem não responde continua na fila.";
+  if (d4) {
+    return (
+      <CardD4 title="Previsão de espera" description={about}>
+        {body}
+      </CardD4>
+    );
+  }
+  return (
+    <section className={cn(SURFACE, "space-y-5 p-5 sm:p-6")} aria-labelledby="wait-estimate-title">
+      <div className="space-y-1">
+        <h3 id="wait-estimate-title" className="text-[15px] font-semibold leading-tight tracking-tight">Previsão de espera</h3>
+        <p className="text-[13px] leading-relaxed text-muted-foreground">{about}</p>
+      </div>
+
+      {body}
     </section>
   );
 }
