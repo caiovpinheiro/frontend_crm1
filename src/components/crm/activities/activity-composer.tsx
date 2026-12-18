@@ -53,6 +53,8 @@ interface ActivityComposerProps {
   presetCompanyName?: string | null
   /** Impede trocar a empresa (contexto com empresa fixa). */
   lockCompany?: boolean
+  /** Tipo já marcado ao abrir (ex.: "reuniao" no Agendar reunião). Padrão: tarefa. */
+  presetKind?: ActivityKind
 }
 
 const pillOff =
@@ -81,6 +83,7 @@ export function ActivityComposer({
   presetCompanyId = null,
   presetCompanyName = null,
   lockCompany = false,
+  presetKind = "tarefa",
 }: ActivityComposerProps) {
   const [kind, setKind] = useState<ActivityKind>("tarefa")
   const [title, setTitle] = useState("")
@@ -146,6 +149,7 @@ export function ActivityComposer({
     presetDealTitle,
     presetCompanyId,
     presetCompanyName,
+    presetKind,
   })
   seedRef.current = {
     defaultDate,
@@ -155,6 +159,7 @@ export function ActivityComposer({
     presetDealTitle,
     presetCompanyId,
     presetCompanyName,
+    presetKind,
   }
 
   useEffect(() => {
@@ -163,7 +168,7 @@ export function ActivityComposer({
     const seedDate = seed.defaultDate
     setDate(dateKey(seedDate))
     setTitle("")
-    setKind("tarefa")
+    setKind(seed.presetKind)
     const hh = String(seedDate.getHours()).padStart(2, "0")
     const mm = String(seedDate.getMinutes()).padStart(2, "0")
     setTime(

@@ -27,6 +27,7 @@ import {
   fetchCompanyFacets,
   fetchCompanyStats,
   fetchContact,
+  fetchContactTimeline,
   fetchContacts,
   fetchContactFieldDefs,
   fetchContactStats,
@@ -55,6 +56,7 @@ import {
   type CompanyStatsDto,
   type CompanyWriteBody,
   type ContactDetailDto,
+  type ContactTimelineItemDto,
   type ContactListPage,
   type ContactNoteDto,
   type ContactFieldDefDto,
@@ -192,10 +194,23 @@ export function useContact(id: string | null) {
   });
 }
 
+/** Linha do tempo da ficha do contato (nova interface). */
+export function useContactTimeline(id: string | null) {
+  return useQuery<ContactTimelineItemDto[]>({
+    queryKey: ["v2-contact-timeline", id ?? "__none__"],
+    queryFn: () => fetchContactTimeline(id as string),
+    enabled: !!id,
+    staleTime: 10_000,
+  });
+}
+
 function invalidateContacts(qc: ReturnType<typeof useQueryClient>, id?: string) {
   qc.invalidateQueries({ queryKey: ["v2-contacts"], exact: false });
   qc.invalidateQueries({ queryKey: ["v2-contact-stats"] });
-  if (id) qc.invalidateQueries({ queryKey: ["v2-contact", id] });
+  if (id) {
+    qc.invalidateQueries({ queryKey: ["v2-contact", id] });
+    qc.invalidateQueries({ queryKey: ["v2-contact-timeline", id] });
+  }
 }
 
 export function useCreateContact() {
@@ -400,6 +415,7 @@ export function invalidateActivities(qc: ReturnType<typeof useQueryClient>) {
   qc.invalidateQueries({ queryKey: [ACTIVITIES_QUERY_KEY], exact: false });
   qc.invalidateQueries({ queryKey: ["deal-activities"], exact: false });
   qc.invalidateQueries({ queryKey: ["v2-activity"], exact: false });
+  qc.invalidateQueries({ queryKey: ["v2-contact-timeline"], exact: false });
 }
 
 export function useCreateActivity() {

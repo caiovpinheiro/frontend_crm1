@@ -398,3 +398,31 @@ test("Configurações › Permissões: lista de Papéis", async ({ page, ui, pag
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Contato: ficha abre com dados, negócios e histórico", async ({ page, ui, pageErrors }) => {
+  await page.goto("/contacts/ct-1");
+  await expect(page.getByRole("heading", { level: 1, name: "Ana Beatriz Costa" })).toBeVisible();
+  if (ui === "d4") {
+    // Protótipo `contactPage`: cabeçalho com ações e 4 cards.
+    const head = page.locator("header.d4-ct-head");
+    await expect(head.getByRole("link", { name: /Mensagem/ })).toHaveAttribute("href", /^\/inbox/);
+    for (const card of ["Dados", "Negócios", "Conversas", "Linha do tempo"]) {
+      await expect(page.getByRole("region", { name: card, exact: true })).toBeVisible();
+    }
+    await expect(page.getByRole("region", { name: "Negócios" }).getByRole("link").first()).toHaveAttribute(
+      "href",
+      /^\/pipeline\//
+    );
+    const more = head.getByRole("button", { name: "Mais ações do contato" });
+    await more.click();
+    await expect(page.getByRole("menuitem").first()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".d4-menu")).toHaveCount(0);
+    await expect(more).toBeFocused();
+  } else {
+    await expect(page.locator(".d4-ct-page")).toHaveCount(0);
+    await expect(page.getByText(/Negócios vinculados/i).first()).toBeVisible();
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
