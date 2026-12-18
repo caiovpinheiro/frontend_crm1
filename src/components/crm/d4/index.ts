@@ -32,6 +32,7 @@ export {
   type D4TagItem,
   type D4Tone,
 } from "./d4-deal-pieces";
+export { D4Menu, type D4MenuItem } from "./d4-menu";
 export { D4MessagePreview } from "./d4-message-preview";
 export { D4State, type D4StateKind } from "./d4-state";
 export { D4SettingsCard, D4SortTh, D4Usage } from "./d4-settings";

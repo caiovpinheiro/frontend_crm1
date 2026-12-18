@@ -35,6 +35,7 @@ import { LIST_PAGE_PANE_CLASS, PaginationGlass } from "@/components/crm/paginati
 import { KpiCard, type KpiTone } from "@/components/crm/kpi-card"
 import {
   useAutomations,
+  useAutomationsAudit,
   useAutomationsSummary,
   useCreateAutomation,
   useDeleteAutomation,
@@ -43,8 +44,11 @@ import {
 } from "@/features/automations-v2/hooks"
 import { dtoToAutomation } from "@/features/automations-v2/automation-adapter"
 import { isPageMockMode } from "@/lib/page-mock-mode"
-import { AUTOMATION_TRIGGER_TYPES } from "@/lib/automation-workflow"
+import { AUTOMATION_TRIGGER_TYPES, triggerTypeLabel } from "@/lib/automation-workflow"
 import { useConfirm } from "@/components/ui/confirm-dialog"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
+
+import { AutomationsListD4 } from "./automations-list-d4"
 
 const DEFAULT_PER_PAGE = 25
 const FILTERS = ["Todas", "Ativas", "Pausadas"] as const
@@ -94,6 +98,8 @@ export default function V2AutomationsClientPage() {
 
   // KPIs / popover — COUNT + logs de hoje. Não bloqueia a galeria.
   const summaryQuery = useAutomationsSummary()
+  const d4 = useUiD4Active()
+  const auditQuery = useAutomationsAudit(d4)
 
   const toggleMutation = useToggleAutomation()
   const createMutation = useCreateAutomation()
@@ -130,6 +136,8 @@ export default function V2AutomationsClientPage() {
   const total = listQuery.data?.total ?? 0
   const lastPage = Math.max(1, Math.ceil(total / perPage))
   const safePage = Math.min(page, lastPage)
+  // Pausar ou excluir o último item da última página não deixa a lista vazia.
+  if (d4 && listQuery.data && !listQuery.isPlaceholderData && page > lastPage) setPage(lastPage)
 
   const handleToggle = (id: string) => {
     if (isDemo) {
@@ -137,6 +145,12 @@ export default function V2AutomationsClientPage() {
       return
     }
     toggleMutation.mutate(id, {
+      onSuccess: d4
+        ? (updated) =>
+            toast.success(updated.active ? "Automação ativada" : "Automação pausada", {
+              action: { label: "Desfazer", onClick: () => handleToggle(id) },
+            })
+        : undefined,
       onError: (err) =>
         toast.error(err instanceof Error ? err.message : "Erro ao alternar automação"),
     })
@@ -330,6 +344,54 @@ export default function V2AutomationsClientPage() {
     !isLoading && !isError && total === 0 && hasFilters
 
   if (accessReady && !canOpen) return <RestrictedScreen />
+
+  if (d4) {
+    const triggers = new Map(listQuery.data?.items.map((a) => [a.id, triggerTypeLabel(a.triggerType)]))
+    return (
+      <>
+        <input
+          ref={importInputRef}
+          type="file"
+          accept=".json,application/json"
+          className="hidden"
+          onChange={handleImportFile}
+        />
+        <AutomationsListD4
+          rows={listItems.map((a) => ({ ...a, trigger: triggers.get(a.id) ?? a.trigger }))}
+          summary={summaryQuery.data}
+          audit={{ data: auditQuery.data, failed: auditQuery.isError }}
+          loading={isLoading}
+          error={
+            isError
+              ? listQuery.error instanceof Error
+                ? listQuery.error.message
+                : "Erro ao carregar automações."
+              : null
+          }
+          onRetry={() => void listQuery.refetch()}
+          query={query}
+          onQueryChange={setQuery}
+          filter={filter}
+          onFilterChange={setFilter}
+          filtered={hasFilters}
+          view={view}
+          onViewChange={setView}
+          total={total}
+          page={safePage}
+          lastPage={lastPage}
+          onPageChange={setPage}
+          perPage={perPage}
+          onPerPageChange={setPerPage}
+          togglingId={toggleMutation.isPending ? toggleMutation.variables : null}
+          onToggle={handleToggle}
+          onDelete={(id) => void handleDelete(id)}
+          onImport={handleImportClick}
+          importing={isImporting}
+        />
+        {confirmDialog}
+      </>
+    )
+  }
 
   return (
     <div

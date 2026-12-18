@@ -829,3 +829,41 @@ test("Editor do agente: Testar, Relatório e Publicação", async ({ page, ui, p
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Automações: filtros, erro, menu, tabela e Nova automação", async ({ page, ui, pageErrors }) => {
+  await page.goto("/automations");
+  if (ui === "d4") {
+    const cartoes = page.getByRole("list", { name: "Automações" }).locator(":scope > li");
+    await expect(cartoes).toHaveCount(10);
+    await expect(page.getByRole("region", { name: "Automações com erro" })).toContainText("AR Pós-Graduação – MSG");
+    await page.getByRole("button", { name: /^Pausadas/ }).click();
+    await expect(cartoes).toHaveCount(5);
+    await page.getByRole("searchbox").fill("zzz");
+    await page.getByRole("button", { name: "Mostrar todas" }).click();
+    await expect(cartoes).toHaveCount(10);
+    const mais = page.getByRole("button", { name: "Mais ações de Encerramento" });
+    await mais.click();
+    await expect(page.getByRole("menuitem", { name: "Editar fluxo" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(mais).toBeFocused();
+    await page.getByRole("button", { name: "Tabela" }).click();
+    await expect(page.getByRole("row")).toHaveCount(11);
+    await page.getByRole("link", { name: "Nova automação" }).click();
+    await expect(page.getByLabel("Nome")).toBeFocused();
+    await page.keyboard.type("Boas-vindas");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("radio", { name: "Estágio alterado" })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await page.getByRole("button", { name: "Próximo" }).click();
+    await expect(page.getByRole("button", { name: "Criar e abrir o fluxo" })).toBeVisible();
+    await expect(page.getByRole("dialog")).toContainText("Tag adicionada");
+  } else {
+    await expect(page.getByText("Encerramento", { exact: true }).first()).toBeVisible();
+    await expect(page.locator(".d4-ag-page")).toHaveCount(0);
+    await page.goto("/automations/new");
+    await expect(page.getByText("Passo 1 de 3 · Identificação")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Próximo →" })).toBeVisible();
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});

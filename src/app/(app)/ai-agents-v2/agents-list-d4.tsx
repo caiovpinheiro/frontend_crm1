@@ -6,7 +6,6 @@
  * da lista. A tabela, o modelo e o gasto do dia já existiam no CRM e ficam.
  */
 import * as React from "react";
-import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -15,7 +14,6 @@ import {
   IconBrandWhatsapp,
   IconChevronRight,
   IconCircleCheck,
-  IconDotsVertical,
   IconLayoutGrid,
   IconLayoutList,
   IconMessageChatbot,
@@ -29,7 +27,7 @@ import {
 } from "@tabler/icons-react";
 
 import type { CardsTableView } from "@/components/automations/view-toggle";
-import { D4Badge, D4Kpi, D4State } from "@/components/crm/d4";
+import { D4Badge, D4Kpi, D4Menu, D4State } from "@/components/crm/d4";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -506,129 +504,19 @@ function AgentsTable({ rows, modelNames, togglingId, onToggle, onDelete }: Agent
   );
 }
 
-const MENU_W = 248;
-
 /** "⋯" do agente: Testar, Editar e Excluir (protótipo `card-menu`). */
 function AgentMenu({ agent, onDelete }: { agent: V2AgentRow; onDelete: (a: V2AgentRow) => void }) {
   const router = useRouter();
-  const [pos, setPos] = React.useState<{ top: number; left: number } | null>(null);
-  const triggerRef = React.useRef<HTMLButtonElement>(null);
-  const menuRef = React.useRef<HTMLDivElement>(null);
-
-  React.useEffect(() => {
-    if (!pos) return;
-    menuRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
-    const onDown = (e: MouseEvent) => {
-      const t = e.target as Node;
-      if (!triggerRef.current?.contains(t) && !menuRef.current?.contains(t)) setPos(null);
-    };
-    // Menu fixo na tela: some quando a tela muda de tamanho ou o botão sai do lugar ao rolar.
-    const close = () => setPos(null);
-    const start = triggerRef.current?.getBoundingClientRect();
-    const onScroll = () => {
-      const now = triggerRef.current?.getBoundingClientRect();
-      if (!start || !now || Math.abs(now.top - start.top) + Math.abs(now.left - start.left) > 1) setPos(null);
-    };
-    document.addEventListener("mousedown", onDown);
-    window.addEventListener("resize", close);
-    window.addEventListener("scroll", onScroll, true);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      window.removeEventListener("resize", close);
-      window.removeEventListener("scroll", onScroll, true);
-    };
-  }, [pos]);
-
-  function toggle() {
-    const r = triggerRef.current?.getBoundingClientRect();
-    if (pos || !r) return setPos(null);
-    const height = 160;
-    setPos({
-      top: r.bottom + 6 + height > window.innerHeight ? Math.max(8, r.top - 6 - height) : r.bottom + 6,
-      left: Math.max(8, Math.min(r.left, window.innerWidth - MENU_W - 8)),
-    });
-  }
-
-  function run(action: () => void) {
-    return () => {
-      setPos(null);
-      triggerRef.current?.focus();
-      action();
-    };
-  }
-
-  function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
-    if (e.key === "Escape") {
-      e.preventDefault();
-      setPos(null);
-      triggerRef.current?.focus();
-      return;
-    }
-    if (e.key === "Tab") return setPos(null);
-    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
-    e.preventDefault();
-    const items = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button"));
-    const at = items.indexOf(document.activeElement as HTMLButtonElement);
-    const next =
-      e.key === "Home"
-        ? 0
-        : e.key === "End"
-          ? items.length - 1
-          : (at + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
-    items[next]?.focus();
-  }
-
   return (
-    <>
-      <button
-        ref={triggerRef}
-        type="button"
-        className="d4-btn d4-ag-more"
-        data-variant="icon"
-        aria-haspopup="menu"
-        aria-expanded={Boolean(pos)}
-        aria-label={`Mais ações de ${nameOf(agent)}`}
-        onClick={toggle}
-      >
-        <IconDotsVertical aria-hidden />
-      </button>
-      {pos
-        ? createPortal(
-            <div
-              ref={menuRef}
-              role="menu"
-              aria-label={`Ações de ${nameOf(agent)}`}
-              className="d4-menu"
-              style={{ position: "fixed", top: pos.top, left: pos.left, width: MENU_W, zIndex: "var(--z-popover)" }}
-              onKeyDown={onKeyDown}
-            >
-              <button
-                type="button"
-                role="menuitem"
-                className="d4-menu-item"
-                onClick={run(() => router.push(`/ai-agents-v2/${agent.id}?tab=test`))}
-              >
-                <IconMessageChatbot aria-hidden />
-                <span>Testar</span>
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                className="d4-menu-item"
-                onClick={run(() => router.push(`/ai-agents-v2/${agent.id}`))}
-              >
-                <IconPencil aria-hidden />
-                <span>Editar</span>
-              </button>
-              <div className="d4-menu-sep" role="separator" />
-              <button type="button" role="menuitem" className="d4-menu-item" onClick={run(() => onDelete(agent))}>
-                <IconTrash aria-hidden />
-                <span>Excluir agente</span>
-              </button>
-            </div>,
-            document.body,
-          )
-        : null}
-    </>
+    <D4Menu
+      className="d4-ag-more"
+      label={`Mais ações de ${nameOf(agent)}`}
+      menuLabel={`Ações de ${nameOf(agent)}`}
+      items={[
+        { label: "Testar", icon: IconMessageChatbot, onSelect: () => router.push(`/ai-agents-v2/${agent.id}?tab=test`) },
+        { label: "Editar", icon: IconPencil, onSelect: () => router.push(`/ai-agents-v2/${agent.id}`) },
+        { label: "Excluir agente", icon: IconTrash, separated: true, onSelect: () => onDelete(agent) },
+      ]}
+    />
   );
 }

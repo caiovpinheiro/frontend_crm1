@@ -13,8 +13,9 @@
 
 import { apiUrl } from "@/lib/api";
 import type { AutomationStats, StatsPeriod } from "@/lib/automation-stats-types";
+import type { AuditReport } from "@/lib/automation-auditor";
 import { isPageMockMode } from "@/lib/page-mock-mode";
-import { mockAutomationSummary, mockAutomationsPage } from "./mock-automations";
+import { mockAutomationSummary, mockAutomationsAudit, mockAutomationsPage } from "./mock-automations";
 
 async function getJson<T>(
   path: string,
@@ -130,6 +131,18 @@ export function fetchAutomationSummary(): Promise<AutomationListSummary> {
     "/api/automations/summary",
     "Erro ao carregar resumo de automações.",
   );
+}
+
+/** Auditoria de configuração das automações ativas (GET /api/automations/audit). */
+export interface AutomationsAudit {
+  reports: Pick<AuditReport, "automationId" | "automationName" | "errorCount" | "issues">[];
+}
+
+export function fetchAutomationsAudit(): Promise<AutomationsAudit> {
+  if (isPageMockMode()) {
+    return Promise.resolve(mockAutomationsAudit());
+  }
+  return getJson<AutomationsAudit>("/api/automations/audit", "Erro ao auditar automações");
 }
 
 export function fetchAutomation(id: string): Promise<AutomationDetailDto> {
