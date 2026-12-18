@@ -1,9 +1,21 @@
 import { IconDeviceLaptop, IconMessageCircle } from "@tabler/icons-react";
 
+import { D4State } from "@/components/crm/d4/d4-state";
 import { CARD_SURFACE_CLASS } from "@/components/crm/sortable-header";
 import { cn } from "@/lib/utils";
 
-export function EmptyChatArea() {
+export function EmptyChatArea({ d4 = false }: { d4?: boolean }) {
+  if (d4) {
+    return (
+      <main className="d4-ix-none" aria-label="Conversa">
+        <D4State
+          icon={IconMessageCircle}
+          title="Selecione uma conversa"
+          text="Mensagens, ligações e o histórico do contato aparecem aqui."
+        />
+      </main>
+    );
+  }
   // `h-full min-h-0` cobre a coluna do grid; o card fica no centro do
   // container de conversa (não da página). Sem isso o main colapsava e
   // sobrava faixa vazia no F5.

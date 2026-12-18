@@ -708,6 +708,9 @@
   .ui-d4 .d4-ix-page-sub { margin-top: 2px; }
   .ui-d4 .d4-ix-tool, .ui-d4 .d4-ix-tools .d4-fbtn[data-icon] { min-width: 44px; }
 }
+/* sem conversa para abrir: cartão no centro da área da conversa */
+.ui-d4 .d4-ix-none { display: flex; align-items: center; justify-content: center; height: 100%; min-width: 0; min-height: 0; }
+.ui-d4 .d4-ix-none > .d4-state { flex: 0 1 480px; border-radius: var(--radius-card); background: var(--card); box-shadow: var(--elev-1); }
 /* lista: sem painel; filas, busca e cartões flutuam sobre o fundo */
 .ui-d4 .d4-ix-list { gap: 12px; min-width: 0; min-height: 0; }
 .ui-d4 .d4-ix-list > [data-tour="inbox-list"] { margin: 0 -2px; padding: 2px 2px 56px; }

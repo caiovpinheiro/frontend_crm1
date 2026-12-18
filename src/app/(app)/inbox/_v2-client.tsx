@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 import dynamic from "next/dynamic";
 import { NavRail } from "@/components/crm/nav-rail";
-import { ConversationColumn } from "@/components/crm/conversation-column";
+import { ConversationColumn, firstVisibleConversationId } from "@/components/crm/conversation-column";
 import { KeepPeekPanel } from "@/features/keeps/keep-peek-panel";
 
 const FavoritesPanel = dynamic(
@@ -71,6 +71,7 @@ import {
   useInboxSoundMuted,
 } from "@/features/inbox-v2/hooks";
 import { useInboxActiveConversation } from "@/features/inbox-v2/hooks/use-inbox-active-conversation";
+import { useInboxAutoOpen } from "@/features/inbox-v2/hooks/use-inbox-auto-open";
 import { useInboxActiveConversationSync } from "@/features/inbox-v2/hooks/use-inbox-active-conversation-sync";
 import { useInboxBulkActions } from "@/features/inbox-v2/hooks/use-inbox-bulk-actions";
 import { useInboxConversationList } from "@/features/inbox-v2/hooks/use-inbox-conversation-list";
@@ -222,6 +223,10 @@ export default function InboxV2ClientPage({
   });
 
   const [activeId, setActiveId] = useState<string | null>(null);
+  // D4: conversa que a tela abriu sozinha ao entrar. Enquanto a pessoa não age
+  // nela, não é lida nem vai para a URL (`useInboxAutoOpen`).
+  const [autoOpenedId, setAutoOpenedId] = useState<string | null>(null);
+  const passiveConversation = activeId !== null && activeId === autoOpenedId;
   // Rascunho do composer vive no `InboxComposer` (FE-1): digitar não
   // re-renderiza a página.
   const [templateOpen, setTemplateOpen] = useState(false);
@@ -294,6 +299,7 @@ export default function InboxV2ClientPage({
     conversationApiId,
     activeRow,
     closeActiveConversation,
+    urlHydrated,
   } = useInboxActiveConversation({
     activeId,
     setActiveId,
@@ -302,6 +308,7 @@ export default function InboxV2ClientPage({
     visibleTabs,
     tab,
     replaceTab,
+    passive: passiveConversation,
   });
   const activeContactId = activeRow?.contact?.id ?? null;
 
@@ -372,6 +379,7 @@ export default function InboxV2ClientPage({
     enabled: canFetchInbox && tabHydrated && filtersHydrated,
     // Mensagem recebida com a conversa aberta: marca como lida (visto azul).
     onOpenConversationInbound: handleOpenConversationInbound,
+    passive: passiveConversation,
   });
   // Escopo "só as minhas": o cache da lista tira a conversa transferida a
   // outro agente por evento, sem refetch.
@@ -473,10 +481,32 @@ export default function InboxV2ClientPage({
     activeRow,
   });
 
+  const conversationCards = useMemo(
+    () =>
+      toInboxListCards(displayRows, { tab, activeId }),
+    [displayRows, activeId, tab],
+  );
+  // D4: ao entrar sem conversa na URL, abre a primeira à vista (sem marcar lida).
+  const { engage: engageConversation } = useInboxAutoOpen({
+    enabled: d4Ui && layout !== "mobile",
+    ready:
+      urlHydrated && tabHydrated && filtersHydrated && Boolean(listData) && !isPlaceholderData,
+    activeId,
+    setActiveId,
+    autoOpenedId,
+    setAutoOpenedId,
+    firstId: () => firstVisibleConversationId(conversationCards, tab),
+    listVersion: conversationCards,
+    markReadIfUnread,
+  });
+
   // Identidade estável: vai para cada linha `memo` da coluna.
   const handleSelect = useStableCallback((id: string) => {
     if (pinnedFromSearch && pinnedFromSearch.id !== id) setPinnedFromSearch(null);
-    if (id === activeId) return;
+    if (id === activeId) {
+      engageConversation();
+      return;
+    }
     setActiveId(id);
     // Só com não lidas: voltar a uma conversa já lida não manda POST /read.
     markReadIfUnread(id);
@@ -498,6 +528,8 @@ export default function InboxV2ClientPage({
       setActiveId(row.id);
       markReadIfUnread(row.id);
       setReplyTo(null);
+    } else {
+      engageConversation();
     }
     setSearchInput("");
     setMobilePaneTab("chat");
@@ -553,11 +585,6 @@ export default function InboxV2ClientPage({
   }
 
   // ── Adapters → tipos do v0 ─────────────────────────────────────
-  const conversationCards = useMemo(
-    () =>
-      toInboxListCards(displayRows, { tab, activeId }),
-    [displayRows, activeId, tab],
-  );
   const { messageBubbles, pinnedMessagesPreview } = useInboxMessageBubbles(
     messagesData,
     messages,
@@ -1224,7 +1251,7 @@ export default function InboxV2ClientPage({
         keepsSlot={<KeepPeekPanel />}
       />
     ) : (
-      <EmptyChatArea />
+      <EmptyChatArea d4={d4Ui} />
     );
 
   const asideNode =
@@ -1308,7 +1335,16 @@ export default function InboxV2ClientPage({
       mobilePaneTab={mobilePaneTab}
       setMobilePaneTab={setMobilePaneTab}
       conversationColumn={conversationColumnNode}
-      chat={chatNode}
+      chat={
+        d4Ui ? (
+          // Clicar na conversa ou começar a escrever conta como ação da pessoa.
+          <div className="contents" onClickCapture={engageConversation} onInputCapture={engageConversation}>
+            {chatNode}
+          </div>
+        ) : (
+          chatNode
+        )
+      }
       aside={asideNode}
       asideCollapsed={effectiveAsideCollapsed}
       convWidth={convWidth}

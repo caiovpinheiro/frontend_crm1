@@ -1137,11 +1137,22 @@ export function useInboxRealtime(options: {
    * (o `unreadCount` em cache já conta a mensagem).
    */
   onOpenConversationInbound?: (conversationId: string) => void;
+  /**
+   * A conversa ativa foi aberta pela tela, não pela pessoa
+   * (`useInboxAutoOpen`): recebe as mensagens ao vivo, mas não conta como
+   * sendo lida — o contador sobe, `onOpenConversationInbound` não sai e os
+   * avisos (toast, balão da aba) continuam como se nada estivesse aberto.
+   */
+  passive?: boolean;
 }) {
-  const { activeConversationId, currentUserId = null, enabled = true } = options;
+  const { activeConversationId, currentUserId = null, enabled = true, passive = false } = options;
   const qc = useQueryClient();
   const activeRef = useRef(activeConversationId);
   activeRef.current = activeConversationId;
+  const passiveRef = useRef(passive);
+  useEffect(() => {
+    passiveRef.current = passive;
+  }, [passive]);
   const userIdRef = useRef(currentUserId);
   userIdRef.current = currentUserId;
   const onOpenInboundRef = useRef(options.onOpenConversationInbound);
@@ -1149,9 +1160,9 @@ export function useInboxRealtime(options: {
   const { registerActiveConversation } = useMessageToast();
 
   useEffect(() => {
-    if (!activeConversationId) return;
+    if (!activeConversationId || passive) return;
     return registerActiveConversation(activeConversationId);
-  }, [registerActiveConversation, activeConversationId]);
+  }, [registerActiveConversation, activeConversationId, passive]);
 
   const dailyStatsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const cardSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1282,7 +1293,7 @@ export function useInboxRealtime(options: {
       // mensagem recebida). Um não lido do evento — ou do card —, que pode ser
       // anterior à leitura, não ressuscita o contador do item.
       const reading = Boolean(
-        id && eventTouchesOpenConversation(qc, id, activeRef.current),
+        id && !passiveRef.current && eventTouchesOpenConversation(qc, id, activeRef.current),
       );
       if (reading && typeof payload.unreadCount === "number" && payload.unreadCount > 0) {
         payload = { ...payload, unreadCount: undefined };
@@ -1469,6 +1480,7 @@ export function useInboxRealtime(options: {
           data.direction === "in" &&
           data.conversationId &&
           data.conversationId === activeRef.current &&
+          !passiveRef.current &&
           !isEventMessageType(data.messageType)
         ) {
           try {

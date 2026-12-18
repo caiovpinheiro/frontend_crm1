@@ -20,6 +20,115 @@ test("Inbox: abre a conversa e prepara uma resposta", async ({ page, ui, pageErr
   expect(pageErrors).toEqual([]);
 });
 
+test("Inbox: na D4 abre a primeira sem marcar como lida; na clássica espera a escolha", async ({ page, ui, pageErrors }) => {
+  // Anota os pedidos (os dados da prévia respondem dentro da página) e troca o
+  // tempo real por um que o teste controla.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __req: string[]; __emit: (name: string, data: unknown) => void };
+    w.__req = [];
+    const native = window.fetch.bind(window);
+    let current: typeof fetch | null = null;
+    Object.defineProperty(window, "fetch", {
+      configurable: true,
+      get: () => current ?? native,
+      set: (fn: typeof fetch) => {
+        current = (input, init) => {
+          const url = input instanceof Request ? input.url : String(input);
+          w.__req.push(`${init?.method ?? "GET"} ${new URL(url, location.origin).pathname}`);
+          return fn(input, init);
+        };
+      },
+    });
+    const sources: Map<string, Set<(e: unknown) => void>>[] = [];
+    class FakeEventSource {
+      onopen: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      private listeners = new Map<string, Set<(e: unknown) => void>>();
+      constructor() {
+        sources.push(this.listeners);
+        setTimeout(() => this.onopen?.(), 0);
+      }
+      addEventListener(name: string, fn: (e: unknown) => void) {
+        if (!this.listeners.has(name)) this.listeners.set(name, new Set());
+        this.listeners.get(name)!.add(fn);
+      }
+      removeEventListener(name: string, fn: (e: unknown) => void) {
+        this.listeners.get(name)?.delete(fn);
+      }
+      close() {
+        this.listeners.clear();
+      }
+    }
+    (window as unknown as { EventSource: unknown }).EventSource = FakeEventSource;
+    w.__emit = (name, data) => {
+      for (const l of sources) for (const fn of l.get(name) ?? []) fn({ type: name, data: JSON.stringify(data) });
+    };
+  });
+  const lidas = () =>
+    page.evaluate(() => (window as unknown as { __req: string[] }).__req.filter((r) => /^POST .*\/read$/.test(r)));
+  const chega = (conversationId: string, contactId: string) =>
+    page.evaluate(
+      ([c, ct]) =>
+        (window as unknown as { __emit: (n: string, d: unknown) => void }).__emit("new_message", {
+          conversationId: c,
+          contactId: ct,
+          direction: "in",
+          content: "Chegou agora",
+          messageType: "text",
+          timestamp: new Date().toISOString(),
+        }),
+      [conversationId, contactId],
+    );
+
+  await page.goto("/inbox?tab=entrada");
+  const ana = page.getByRole("button", { name: /^Abrir conversa com Ana Beatriz Costa/ });
+  const conversa = page.getByRole("main", { name: "Conversa com Ana Beatriz Costa" });
+  if (ui === "d4") {
+    // Computador: a primeira da fila abre sozinha e continua não lida.
+    await expect(conversa).toBeVisible();
+    await expect(page.getByText("Selecione uma conversa")).toHaveCount(0);
+    await expect(ana).toHaveAccessibleName(/2 não lidas/);
+    await chega("cv-1", "ct-1");
+    await expect(ana).toHaveAccessibleName(/3 não lidas/);
+    expect(await lidas()).toEqual([]);
+    // Clicar na conversa conta como ler: um pedido só.
+    await conversa.getByRole("log", { name: "Mensagens" }).click();
+    await expect.poll(lidas).toEqual(["POST /api/conversations/cv-1/read"]);
+    await expect(ana).not.toHaveAccessibleName(/não lida/);
+
+    // Começar a escrever também conta.
+    await page.goto("/inbox?tab=entrada");
+    await expect(conversa).toBeVisible();
+    const composer = page.getByPlaceholder(/Escreva uma mensagem/i);
+    await composer.focus();
+    expect(await lidas()).toEqual([]);
+    await composer.pressSequentially("Oi");
+    await expect.poll(lidas).toEqual(["POST /api/conversations/cv-1/read"]);
+
+    // Fila vazia: cartão da nova interface.
+    await page.goto("/inbox?tab=agente_ia");
+    await expect(page.locator(".d4-ix-none").getByRole("heading", { name: "Selecione uma conversa" })).toBeVisible();
+
+    // Celular: continua abrindo na lista.
+    await page.setViewportSize({ width: 412, height: 900 });
+    await page.goto("/inbox?tab=entrada");
+    await expect(ana).toBeVisible();
+    await expect(conversa).toHaveCount(0);
+    expect(await lidas()).toEqual([]);
+  } else {
+    await expect(page.getByText("Ana Beatriz Costa").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Selecione uma conversa" })).toBeVisible();
+    await expect(page.locator(".d4-ix-none")).toHaveCount(0);
+    expect(await lidas()).toEqual([]);
+    await page.getByText("Ana Beatriz Costa").first().click();
+    await expect.poll(lidas).toEqual(["POST /api/conversations/cv-1/read"]);
+    await chega("cv-1", "ct-1");
+    await expect.poll(async () => (await lidas()).length).toBe(2);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
 test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, pageErrors }) => {
   await page.goto("/pipeline");
   for (const etapa of ["Novo lead", "Qualificado", "Proposta"]) {
