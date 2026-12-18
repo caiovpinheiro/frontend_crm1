@@ -1,5 +1,6 @@
 "use client";
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 /** Seletor compacto do card (Comercial/Corrido, Rápidos/Lentos, Pessoas/Departamentos...). */
@@ -15,6 +16,25 @@ export function SegmentedToggle<T extends string>({
   /** Nome do grupo para leitor de tela. */
   label: string;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    // Protótipo `seg()`: trilho .d4-seg com o item pressionado em destaque.
+    return (
+      <div role="group" aria-label={label} className="d4-seg d4-dz-seg">
+        {options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            className="d4-seg-item"
+            aria-pressed={value === option.value}
+            onClick={() => onChange(option.value)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    );
+  }
   return (
     <div
       role="group"
