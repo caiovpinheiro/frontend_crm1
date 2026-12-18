@@ -365,10 +365,12 @@ export function NavRailV2({ className }: { className?: string }) {
   if (computedNavItems.length > 0) lastNavItemsRef.current = computedNavItems;
   const navItems =
     computedNavItems.length > 0 ? computedNavItems : lastNavItemsRef.current;
-  // Tarefas atrasadas: só na D4, com a barra na tela e o item na lista do usuário.
+  // Contadores com consulta própria: só na D4, com a barra na tela e o item na
+  // lista do usuário. Espera as permissões: sem elas o filtro deixa tudo passar.
   const isMobile = useIsMobile();
+  const canCount = d4 && mounted && !isMobile && Boolean(session?.user) && (isSuperAdmin || Boolean(myPerms));
   const overdueTasks = useOverdueTaskCount(
-    d4 && mounted && !isMobile && Boolean(session?.user) && computedNavItems.some((i) => i.key === "activities"),
+    canCount && computedNavItems.some((i) => i.key === "activities"),
   );
   useEffect(() => {
     const preview = isPreviewMode();
