@@ -81,20 +81,21 @@ test("Inbox: na D4 abre a primeira sem marcar como lida; na clássica espera a e
     );
 
   await page.goto("/inbox?tab=entrada");
-  const ana = page.getByRole("button", { name: /^Abrir conversa com Ana Beatriz Costa/ });
-  const conversa = page.getByRole("main", { name: "Conversa com Ana Beatriz Costa" });
+  // Primeira da fila Entrada nos dados da prévia.
+  const primeira = page.getByRole("button", { name: /^Abrir conversa com Henrique Pereira/ });
+  const conversa = page.getByRole("main", { name: "Conversa com Henrique Pereira" });
   if (ui === "d4") {
     // Computador: a primeira da fila abre sozinha e continua não lida.
     await expect(conversa).toBeVisible();
     await expect(page.getByText("Selecione uma conversa")).toHaveCount(0);
-    await expect(ana).toHaveAccessibleName(/2 não lidas/);
-    await chega("cv-1", "ct-1");
-    await expect(ana).toHaveAccessibleName(/3 não lidas/);
+    await expect(primeira).toHaveAccessibleName(/1 não lida/);
+    await chega("cv-8", "ct-8");
+    await expect(primeira).toHaveAccessibleName(/2 não lidas/);
     expect(await lidas()).toEqual([]);
     // Clicar na conversa conta como ler: um pedido só.
     await conversa.getByRole("log", { name: "Mensagens" }).click();
-    await expect.poll(lidas).toEqual(["POST /api/conversations/cv-1/read"]);
-    await expect(ana).not.toHaveAccessibleName(/não lida/);
+    await expect.poll(lidas).toEqual(["POST /api/conversations/cv-8/read"]);
+    await expect(primeira).not.toHaveAccessibleName(/não lida/);
 
     // Começar a escrever também conta.
     await page.goto("/inbox?tab=entrada");
@@ -103,7 +104,7 @@ test("Inbox: na D4 abre a primeira sem marcar como lida; na clássica espera a e
     await composer.focus();
     expect(await lidas()).toEqual([]);
     await composer.pressSequentially("Oi");
-    await expect.poll(lidas).toEqual(["POST /api/conversations/cv-1/read"]);
+    await expect.poll(lidas).toEqual(["POST /api/conversations/cv-8/read"]);
 
     // Fila vazia: cartão da nova interface.
     await page.goto("/inbox?tab=agente_ia");
@@ -112,7 +113,7 @@ test("Inbox: na D4 abre a primeira sem marcar como lida; na clássica espera a e
     // Celular: continua abrindo na lista.
     await page.setViewportSize({ width: 412, height: 900 });
     await page.goto("/inbox?tab=entrada");
-    await expect(ana).toBeVisible();
+    await expect(primeira).toBeVisible();
     await expect(conversa).toHaveCount(0);
     expect(await lidas()).toEqual([]);
   } else {
