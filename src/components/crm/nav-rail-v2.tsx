@@ -386,7 +386,7 @@ export function NavRailV2({ className }: { className?: string }) {
 
   const companyMarkClass = cn(
     "flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl outline-none",
-    companyLogo && "rounded-full font-display text-base font-bold text-accent-foreground ring-1 ring-sidebar-primary/40",
+    companyLogo && !d4 && "rounded-full font-display text-base font-bold text-accent-foreground ring-1 ring-sidebar-primary/40",
   );
   // D4: marca de 36px como no protótipo (.rail-logo); interface clássica, 48px.
   const markPx = d4 ? 36 : 48;
@@ -405,6 +405,9 @@ export function NavRailV2({ className }: { className?: string }) {
           draggable={false}
           className="size-full object-cover"
         />
+      ) : d4 && (organization || companyName) ? (
+        // D4 sem logo: inicial da empresa, como no topo do celular (mobile-shell-d4).
+        <span className="d4-rail-mark">{(companyName[0] ?? "B").toUpperCase()}</span>
       ) : null}
     </span>
   );
@@ -613,6 +616,7 @@ export function NavRailV2({ className }: { className?: string }) {
                   href={item.href}
                   prefetch={false}
                   aria-label={alertTitle}
+                  aria-current={d4 && isActive ? "page" : undefined}
                   {...intentProps}
                   className={cn(expandedItemBase, isActive ? expandedItemActive : expandedItemIdle)}
                 >

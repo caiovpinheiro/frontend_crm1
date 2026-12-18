@@ -65,6 +65,9 @@ test("barra lateral: rótulos sob os ícones na D4, só ícones na atual", async
     await nav.getByRole("link", { name: "Pipeline", exact: true }).click();
     await expect(page).toHaveURL(/\/pipeline/);
     await expect(nav.getByRole("link", { name: "Pipeline", exact: true })).toHaveAttribute("aria-current", "page");
+    await nav.getByRole("button", { name: "Expandir menu" }).click();
+    await expect(nav.locator(".d4-rail-item")).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: "Pipeline", exact: true })).toHaveAttribute("aria-current", "page");
   } else {
     await expect(nav.locator(".d4-rail-item")).toHaveCount(0);
   }
