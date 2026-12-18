@@ -16,6 +16,7 @@ import {
   IconBookOff,
   IconCheck,
   IconChevronDown,
+  IconClipboardText,
   IconCopy,
   IconFileSearch,
   IconFilePlus,
@@ -36,6 +37,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { D4Badge } from "@/components/crm/d4";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -674,7 +676,7 @@ function Bubble({ icon: Icon, title, text, box }: { icon: React.ComponentType<{ 
 
 // ─── Cartão do Início ───────────────────────────────────────────────────
 
-export function FeedbackHomeCard({ agentId, onOpen }: { agentId: string; onOpen: () => void }) {
+export function FeedbackHomeCard({ agentId, onOpen, variant }: { agentId: string; onOpen: () => void; variant?: "d4" }) {
   const reports = useQuery({ queryKey: ["ai-agents-v2-feedback", agentId], queryFn: () => fetchReports(agentId) });
   const latest = (reports.data ?? []).find((r) => r.status === "done");
   const detail = useQuery({
@@ -686,6 +688,51 @@ export function FeedbackHomeCard({ agentId, onOpen }: { agentId: string; onOpen:
   const serious = open.filter((i) => i.severity >= 4).length;
   const important = open.filter((i) => i.severity === 3).length;
   const other = open.length - serious - important;
+
+  if (variant === "d4") {
+    return (
+      <section className="d4-scard d4-ag-c">
+        <div className="d4-ag-chead">
+          <span className="d4-scard-ic" aria-hidden>
+            <IconClipboardText />
+          </span>
+          <h3 className="d4-scard-title">Feedback do agente</h3>
+        </div>
+        <p className="d4-ag-desc">
+          {latest ? `Último relatório: ${dateTime(latest.createdAt)}. ` : ""}Veja o que falta nos materiais e o que ajustar, a partir das conversas.
+        </p>
+        {latest && detail.data ? (
+          <>
+            <div className="d4-badges">
+              {serious > 0 && <D4Badge tone="danger">{serious} {serious === 1 ? "grave" : "graves"}</D4Badge>}
+              {important > 0 && <D4Badge tone="warning">{important} {important === 1 ? "importante" : "importantes"}</D4Badge>}
+              {other > 0 && <D4Badge>{other} {other === 1 ? "ajuste" : "ajustes"}</D4Badge>}
+              {open.length === 0 && <D4Badge tone="success">nada aberto</D4Badge>}
+            </div>
+            {open.length > 0 ? (
+              <ul className="d4-ag-fb">
+                {open.slice(0, 3).map((i) => {
+                  const Icon = (CATEGORY[i.category] ?? CATEGORY.motor).icon;
+                  return (
+                    <li key={i.id}>
+                      <Icon aria-hidden />
+                      <span>{i.title}</span>
+                      <span className="d4-meta">{i.conversations} conv.</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+          </>
+        ) : null}
+        <div className="d4-ag-row">
+          <button type="button" className="d4-btn" onClick={onOpen}>
+            {latest ? "Ver relatório" : "Gerar relatório"}
+          </button>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className={cn(SURFACE, "space-y-3 p-5")}>

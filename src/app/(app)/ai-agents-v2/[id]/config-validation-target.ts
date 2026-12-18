@@ -53,6 +53,18 @@ const SECTION_LABEL: Record<string, string> = {
   publicacao: "Publicação",
 };
 
+/** Nomes das abas da nova interface (D4) para as mesmas seções. */
+const SECTION_LABEL_D4: Record<string, string> = {
+  inicio: "Visão geral",
+  quem: "Comportamento › Quem é o agente",
+  comeco: "Comportamento › Começo e fim",
+  sabe: "Conhecimento",
+  cuida: "Assuntos e ações",
+  canais: "Canais e horários",
+  equipe: "Transferência",
+  publicacao: "Publicação",
+};
+
 const TAB_LABEL: Record<string, string> = {
   materiais: "Materiais",
   calendario: "Calendário",
@@ -67,6 +79,17 @@ const TAB_LABEL: Record<string, string> = {
 function withLabel(t: Omit<ValidationTarget, "label">, extra?: string): ValidationTarget {
   const parts = [SECTION_LABEL[t.section] ?? t.section, t.tab ? TAB_LABEL[t.tab] : undefined, extra].filter(Boolean);
   return { ...t, label: parts.join(" › ") };
+}
+
+/** Campos que na D4 ficam em "Canais e horários". */
+const CHANNEL_FIELDS = new Set(["channelIds", "allowedPhoneNumbers", "autonomyMode", "businessHours"]);
+
+/** `pathTarget` com as abas da nova interface (D4). */
+export function pathTargetD4(path: string, config: Record<string, unknown> | null | undefined): ValidationTarget {
+  const t = pathTarget(path, config);
+  const section = CHANNEL_FIELDS.has(path.split(/[.[]/)[0] ?? "") ? "canais" : t.section;
+  const [, ...rest] = t.label.split(" › ");
+  return { ...t, section, label: [SECTION_LABEL_D4[section] ?? section, ...rest].join(" › ") };
 }
 
 /** Seção/aba da tela (e assunto, quando houver) onde o campo do achado se corrige. */

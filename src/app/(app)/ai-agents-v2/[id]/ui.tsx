@@ -168,6 +168,38 @@ export function Segmented<T extends string>({
   );
 }
 
+/** Escolha única da nova interface (D4): `d4-seg` com a opção ativa marcada. */
+export function D4Seg<T extends string>({
+  label,
+  value,
+  onChange,
+  options,
+  disabled,
+}: {
+  label: string;
+  value: T;
+  onChange: (v: T) => void;
+  options: ReadonlyArray<{ value: T; label: string }>;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="d4-seg d4-ag-seg" role="group" aria-label={label}>
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          className="d4-seg-item"
+          aria-pressed={o.value === value}
+          disabled={disabled}
+          onClick={() => onChange(o.value)}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** Abas (Tabs) no mesmo estilo do controle segmentado. */
 export const TABS_LIST =
   "h-auto flex-wrap justify-start gap-1 rounded-xl border-0 bg-slate-200/60 p-1 shadow-none backdrop-blur-none v2-dark:bg-muted";

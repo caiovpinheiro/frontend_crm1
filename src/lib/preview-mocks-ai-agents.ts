@@ -197,6 +197,72 @@ const engineAudit = (u: URL) => ({
   items: [],
 });
 
+/** Comparação com a equipe já terminada, só no primeiro agente. */
+const replayRuns = (u: URL) => ({
+  runs:
+    idOf(u) === "ag-1"
+      ? [
+          {
+            id: "rp-1",
+            status: "done",
+            params: { days: 7, conversations: 30, config: "published", source: "crm" },
+            total: 60,
+            done: 60,
+            error: null,
+            createdAt: minutesAgo(60 * 30),
+            summary: {
+              pontos: 60,
+              naoAvaliaveis: 0,
+              motivosNaoAvaliavel: {},
+              erros: 0,
+              geral: { avaliados: 60, resolveuComoHumano: 38, resultados: { igual: 30, transferiu_certo: 8, parcial: 12, incorreto: 10 } },
+              causas: { ok: 38, material: 12, comportamento: 10 },
+              porAssunto: [],
+            },
+          },
+        ]
+      : [],
+});
+
+/** Resposta do teste: reconhece o boleto e o pedido de pessoa, como a conversa de exemplo. */
+function testReply(_u: URL, init?: RequestInit) {
+  const body = bodyOf(init);
+  const text = String(body.userMessage ?? "");
+  const boleto = /boleto/i.test(text);
+  const person = /humano|pessoa|algu[eé]m/i.test(text);
+  return {
+    userMessage: text,
+    appliedRuleId: null,
+    themeId: boleto ? "t-1" : null,
+    themeName: boleto ? "Segunda via de boleto" : null,
+    reply: person
+      ? "Vou te passar para a equipe."
+      : boleto
+        ? "Claro! Para enviar a *segunda via*, me confirma o CPF do titular?"
+        : "Oi! Sou a Ana, da recepção. Como posso ajudar?",
+    reason: person ? "O cliente pediu uma pessoa." : boleto ? "Assunto reconhecido pela palavra boleto." : "Cumprimento sem assunto.",
+    handoff: person,
+    closed: false,
+    toolCalls: [],
+    ragChunks: boleto ? [{ docId: "kb-1", docTitle: "Perguntas frequentes", text: "A segunda via sai pelo CPF do titular.", score: 0.82 }] : [],
+    executedActions: [],
+    discardedActions: [],
+    inputTokens: 820,
+    outputTokens: 46,
+    latencyMs: 1240,
+    stage: "active",
+    interactive:
+      boleto || person
+        ? null
+        : {
+            kind: "buttons",
+            body: "Oi! Sou a Ana, da recepção. Como posso ajudar?",
+            labels: ["Segunda via de boleto", "Falar com vendas"],
+            displayContent: "Oi! Sou a Ana, da recepção. Como posso ajudar? [Botões: Segunda via de boleto | Falar com vendas]",
+          },
+  };
+}
+
 const BASE = "/api/ai-agents-v2";
 const idOf = (u: URL) => u.pathname.split("/")[3] ?? "";
 const at = (path: string, verb = "GET") => (u: URL, method: string) => u.pathname === BASE + path && method === verb;
@@ -252,6 +318,11 @@ export const AI_AGENT_ROUTES: MockRoute[] = [
     test: onAgent("/audit/quality/estimate", "GET"),
     handler: () => ({ turns: 312, conversations: 128, claimItems: 100, handlingItems: 30, cached: 0, costUsd: 0.12 }),
   },
+  { test: onAgent("/replay", "GET"), handler: replayRuns },
+  { test: onAgent("/feedback", "GET"), handler: () => ({ reports: [] }) },
+  { test: onAgent("/listen", "GET"), handler: () => ({ session: null, runs: [], proposals: [] }) },
+  { test: onAgent("/review", "GET"), handler: () => ({ runs: [], currentConfigHash: null }) },
+  { test: onAgent("/test", "POST"), handler: testReply },
   { test: onAgent("/validate", "GET", "POST"), handler: () => ({ findings: [], blocking: 0, warnings: 0 }) },
   {
     test: onAgent("/draft", "PUT"),

@@ -10,7 +10,7 @@
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { IconAlertCircle, IconArrowBackUp, IconCheck, IconChevronDown, IconCircleCheck, IconLoader2, IconWand, IconX } from "@tabler/icons-react";
+import { IconAlertCircle, IconArrowBackUp, IconCheck, IconChevronDown, IconCircleCheck, IconLoader2, IconSparkles, IconWand, IconX } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -18,7 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { apiFetch, parseApiResponse } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
-import { IconChip, Pill, SURFACE, Segmented, type Tone } from "./ui";
+import { D4Seg, IconChip, Pill, SURFACE, Segmented, type Tone } from "./ui";
 import { ProtectedFieldsNotice, ProtectedTag, isProtectedChangePath } from "./protected-fields";
 
 type Model = { id: string; name: string; provider?: "openai" | "anthropic"; hint?: string };
@@ -86,6 +86,16 @@ function show(v: unknown): string {
   return s.length > 600 ? `${s.slice(0, 600)}…` : s;
 }
 
+const SCOPE_OPTIONS = [
+  { value: "problemas", label: "Problemas com prova" },
+  { value: "texto", label: "Texto da configuração" },
+] as const;
+const DAY_OPTIONS = [
+  { value: "7", label: "7 dias" },
+  { value: "15", label: "15 dias" },
+  { value: "30", label: "30 dias" },
+] as const;
+
 export function ConfigReviewCard({
   agentId,
   models,
@@ -93,6 +103,7 @@ export function ConfigReviewCard({
   dirty,
   saving,
   onApplied,
+  variant,
 }: {
   agentId: string;
   models: Model[];
@@ -102,6 +113,7 @@ export function ConfigReviewCard({
   saving: boolean;
   /** Recarrega a configuração do servidor depois de aplicar. */
   onApplied: () => void;
+  variant?: "d4";
 }) {
   const queryClient = useQueryClient();
   const { confirm, dialog } = useConfirm();
@@ -199,17 +211,84 @@ export function ConfigReviewCard({
   const openHigh = suggestions.filter((s) => s.gravidade === "alta" && !s.aplicada && !s.recusada).length;
   const blockApply = dirty || saving;
 
-  return (
-    <section className={cn(SURFACE, "space-y-4 p-5")}>
-      {dialog}
+  const intro = scope === "texto"
+    ? "Um modelo lê o que está escrito — regras, assuntos, atalhos, mensagens — e aponta o que falta escrever, onde a direção não está clara, o que pode ficar mais enxuto e o que se contradiz. Não precisa de atendimentos. Você aplica ou recusa cada sugestão, só no rascunho."
+    : "Um modelo lê as regras do agente e os atendimentos recentes e aponta problemas com prova. Você aplica ou recusa cada um — só no rascunho — e a próxima revisão não repete o que foi decidido.";
+  const changeScope = (v: "problemas" | "texto") => {
+    setScope(v);
+    setIncludeTurns(v === "problemas");
+  };
+
+  const busy = running || start.isPending;
+  const controls = variant === "d4" ? (
+    <>
+      <div className="d4-ag-chead">
+        <span className="d4-scard-ic" aria-hidden>
+          <IconSparkles />
+        </span>
+        <h3 className="d4-scard-title">Revisar com IA</h3>
+      </div>
+      <p className="d4-ag-desc">{intro}</p>
+      <div className="d4-ag-row2">
+        <div className="d4-ag-field">
+          <span className="d4-ag-label">O que revisar</span>
+          <D4Seg
+            label="O que revisar"
+            value={scope}
+            onChange={changeScope}
+            options={SCOPE_OPTIONS}
+          />
+        </div>
+        <div className="d4-ag-field">
+          <label className="d4-ag-label" htmlFor="ag-review-model">
+            Modelo que revisa
+          </label>
+          <select id="ag-review-model" className="d4-ag-select" value={model} onChange={(e) => setModel(e.target.value)}>
+            {groups.map(([provider, label]) => {
+              const own = models.filter((m) => (m.provider ?? "openai") === provider);
+              return own.length ? (
+                <optgroup key={provider} label={label}>
+                  {own.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null;
+            })}
+          </select>
+        </div>
+      </div>
+      {scope === "texto" ? (
+        <p className="d4-meta">
+          Quatro dimensões: <strong>Falta escrever</strong> (situação sem instrução), <strong>Direção</strong> (não diz o que fazer), <strong>Qualidade</strong> (longo, repetido, jargão) e <strong>Conflito</strong> (regras que se contradizem). Avalia a escrita, não o negócio.
+        </p>
+      ) : null}
+      <div className="d4-ag-row">
+        <label className="d4-ag-chk">
+          <input type="checkbox" className="d4-check" checked={includeTurns} onChange={(e) => setIncludeTurns(e.target.checked)} />
+          Incluir atendimentos dos últimos
+        </label>
+        <D4Seg label="Período dos atendimentos" value={days} onChange={setDays} options={DAY_OPTIONS} disabled={!includeTurns} />
+      </div>
+      <div className="d4-ag-row">
+        <button type="button" className="d4-btn d4-ag-hb" disabled={!model || busy} onClick={() => void runReview()}>
+          {busy ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconSparkles aria-hidden />}
+          <span>{running ? "Revisando…" : "Revisar com IA"}</span>
+        </button>
+      </div>
+      <p className="d4-meta">
+        Usa a chave do agente (a mesma de Publicação). Modelos maiores revisam melhor e custam mais; a revisão leva de 30 s a 3 min e lê até 80 atendimentos. Confira cada alteração antes de aplicar.
+      </p>
+    </>
+  ) : (
+    <>
       <div className="flex items-start gap-3">
         <IconChip icon={IconWand} tone="violet" />
         <div className="min-w-0 flex-1">
           <h3 className="text-[15px] font-semibold leading-tight">Revisar com IA</h3>
           <p className="text-[13px] text-muted-foreground">
-            {scope === "texto"
-              ? "Um modelo lê o que está escrito — regras, assuntos, atalhos, mensagens — e aponta o que falta escrever, onde a direção não está clara, o que pode ficar mais enxuto e o que se contradiz. Não precisa de atendimentos. Você aplica ou recusa cada sugestão, só no rascunho."
-              : "Um modelo lê as regras do agente e os atendimentos recentes e aponta problemas com prova. Você aplica ou recusa cada um — só no rascunho — e a próxima revisão não repete o que foi decidido."}
+            {intro}
           </p>
         </div>
       </div>
@@ -219,14 +298,8 @@ export function ConfigReviewCard({
         <Segmented
           size="sm"
           value={scope}
-          onChange={(v) => {
-            setScope(v);
-            setIncludeTurns(v === "problemas");
-          }}
-          options={[
-            { value: "problemas", label: "Problemas com prova" },
-            { value: "texto", label: "Texto da configuração" },
-          ]}
+          onChange={changeScope}
+          options={SCOPE_OPTIONS}
         />
         {scope === "texto" && (
           <p className="text-xs text-muted-foreground">
@@ -263,11 +336,7 @@ export function ConfigReviewCard({
           size="sm"
           value={days}
           onChange={setDays}
-          options={[
-            { value: "7", label: "7 dias" },
-            { value: "15", label: "15 dias" },
-            { value: "30", label: "30 dias" },
-          ]}
+          options={DAY_OPTIONS}
           className={cn(!includeTurns && "pointer-events-none opacity-50")}
         />
         <Button size="sm" className="gap-1.5" disabled={!model || running || start.isPending} onClick={() => void runReview()}>
@@ -278,6 +347,13 @@ export function ConfigReviewCard({
       <p className="text-xs text-muted-foreground">
         Usa a chave do agente (a mesma de Publicação). Modelos maiores revisam melhor e custam mais; a revisão leva de 30 s a 3 min e lê até 80 atendimentos. Confira cada alteração antes de aplicar.
       </p>
+    </>
+  );
+
+  return (
+    <section className={variant === "d4" ? "d4-scard d4-ag-c" : cn(SURFACE, "space-y-4 p-5")}>
+      {dialog}
+      {controls}
 
       {list.length > 1 && (
         <div className="flex flex-wrap gap-1.5">

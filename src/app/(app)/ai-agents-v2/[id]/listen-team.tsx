@@ -15,6 +15,7 @@ import {
   IconBook,
   IconCheck,
   IconEar,
+  IconHeadphones,
   IconLoader2,
   IconMessageCircle,
   IconPlayerPause,
@@ -25,6 +26,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { D4Badge } from "@/components/crm/d4";
 import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
@@ -619,7 +621,7 @@ export function ConfigCard({
 
 // ─── Card do Início ─────────────────────────────────────────────────────
 
-export function ListenHomeCard({ agentId, onOpen }: { agentId: string; onOpen: () => void }) {
+export function ListenHomeCard({ agentId, onOpen, variant }: { agentId: string; onOpen: () => void; variant?: "d4" }) {
   const state = useQuery({ queryKey: ["ai-agents-v2-listen", agentId], queryFn: () => fetchState(agentId) });
   const s = state.data?.session;
   const open = (state.data?.proposals ?? []).filter((p) => p.status === "open").length;
@@ -627,20 +629,45 @@ export function ListenHomeCard({ agentId, onOpen }: { agentId: string; onOpen: (
   // Sempre visível: escondido sem escuta ativa, ninguém achava a opção (fica
   // na 6ª aba de "O que ele sabe").
   const idle = !active && open === 0;
+  const text = idle
+    ? "O agente acompanha atendimentos reais pela origem do cliente ou pelas pessoas da equipe, e propõe materiais, jeito de conduzir e tom de voz. Você decide o que entra."
+    : active
+      ? `${STATUS[s!.status].label} ${[
+          s!.origins?.length ? s!.origins.map((o) => o.name).join(", ") : "",
+          s!.people.map((p) => p.name).join(", "),
+        ].filter(Boolean).join(" · ") || "qualquer consultor"} · ${until(s!)}`
+      : "Escuta encerrada";
+
+  if (variant === "d4") {
+    return (
+      <section className="d4-scard d4-ag-c">
+        <div className="d4-ag-chead">
+          <span className="d4-scard-ic" aria-hidden>
+            <IconHeadphones />
+          </span>
+          <h3 className="d4-scard-title">Escutar a equipe</h3>
+        </div>
+        <p className="d4-ag-desc">
+          {text}
+          {open > 0 ? ` · ${open} proposta${open === 1 ? "" : "s"} para decidir` : ""}
+        </p>
+        <div className="d4-ag-row">
+          {active ? <D4Badge tone={s!.status === "on" ? "success" : "warning"}>{STATUS[s!.status].label}</D4Badge> : <D4Badge>Desligada</D4Badge>}
+          <button type="button" className="d4-btn" onClick={onOpen}>
+            {idle ? "Configurar escuta" : "Ver escuta"}
+          </button>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className={cn(SURFACE, "flex flex-wrap items-center gap-3 p-5")}>
       <IconChip icon={IconEar} tone="teal" />
       <div className="min-w-0 flex-1">
         <h3 className="text-[15px] font-semibold leading-tight">Escutar a equipe</h3>
         <p className="text-[13px] text-muted-foreground">
-          {idle
-            ? "O agente acompanha atendimentos reais pela origem do cliente ou pelas pessoas da equipe, e propõe materiais, jeito de conduzir e tom de voz. Você decide o que entra."
-            : active
-              ? `${STATUS[s!.status].label} ${[
-                  s!.origins?.length ? s!.origins.map((o) => o.name).join(", ") : "",
-                  s!.people.map((p) => p.name).join(", "),
-                ].filter(Boolean).join(" · ") || "qualquer consultor"} · ${until(s!)}`
-              : "Escuta encerrada"}
+          {text}
           {open > 0 ? ` · ${open} proposta${open === 1 ? "" : "s"} para decidir` : ""}
         </p>
       </div>

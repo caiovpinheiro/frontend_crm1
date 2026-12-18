@@ -631,3 +631,44 @@ test("Agentes de IA: filtros, tabela, menu, desligar com confirmação e Novo ag
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Editor do agente: abas, atalhos da Visão geral, desligar com confirmação e conversa de teste", async ({ page, ui, pageErrors }) => {
+  await page.goto("/ai-agents-v2/ag-1");
+  if (ui === "d4") {
+    const abas = page.getByRole("navigation", { name: "Seções do agente" });
+    await expect(abas.getByRole("button")).toHaveCount(9);
+    const numeros = page.getByRole("region", { name: "Indicadores" });
+    await expect(numeros).toContainText("128");
+    await expect(numeros).toContainText("63%");
+    // Desligar no topo pede confirmação; cancelar não muda nada.
+    const ligado = page.getByRole("switch", { name: "Agente ligado" });
+    await ligado.click();
+    await page.getByRole("button", { name: "Cancelar" }).click();
+    await expect(ligado).toHaveAttribute("aria-checked", "true");
+    // A conversa começa fechada, abre no Testar e não se perde ao trocar de aba.
+    await expect(page.getByLabel("Mensagem de teste")).toHaveCount(0);
+    await page.getByRole("button", { name: "Testar", exact: true }).first().click();
+    await page.getByLabel("Mensagem de teste").fill("preciso do boleto");
+    await page.keyboard.press("Enter");
+    const conversa = page.getByRole("log", { name: "Mensagens do teste" });
+    await expect(conversa).toContainText("me confirma o CPF do titular?");
+    await conversa.getByRole("button", { name: "Por que respondeu isso" }).click();
+    await conversa.getByRole("button", { name: "Ajustar o assunto" }).click();
+    await expect(page).toHaveURL(/section=cuida/);
+    // O atalho abre o próprio assunto; a conversa continua ao fechar.
+    await page.getByRole("button", { name: "Pronto", exact: true }).click();
+    await expect(conversa).toContainText("preciso do boleto");
+    await conversa.getByRole("button", { name: "Ver materiais" }).click();
+    await expect(page.getByRole("heading", { name: "Conhecimento", level: 2 })).toBeFocused();
+    // Link antigo de seção abre a aba certa.
+    await page.goto("/ai-agents-v2/ag-1?section=validacao");
+    await expect(abas.locator("[aria-current=page]")).toContainText("Publicação");
+    await page.goto("/ai-agents-v2/ag-1?tab=test");
+    await expect(page.getByLabel("Mensagem de teste")).toBeVisible();
+  } else {
+    await expect(page.getByText("Escutar a equipe").first()).toBeVisible();
+    await expect(page.locator(".d4-ag-ed")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});

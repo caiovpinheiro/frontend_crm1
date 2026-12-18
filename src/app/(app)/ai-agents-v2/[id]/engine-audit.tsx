@@ -75,17 +75,29 @@ function hhmm(iso: string): string {
   return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
+/** Mesma consulta (e mesmo cache) do Relatório com "Hoje" escolhido. */
+export function engineAuditTodayQuery(agentId: string) {
+  const r = range("today");
+  return auditQuery(agentId, `from=${r.from}&to=${r.to}`);
+}
+
+function auditQuery(agentId: string, key: string) {
+  return {
+    queryKey: ["ai-agents-v2-audit", agentId, key],
+    queryFn: async () => {
+      const res = await apiFetch(`/api/ai-agents-v2/${agentId}/audit?${key}`);
+      return parseApiResponse<AuditData>(res, "Erro ao carregar a auditoria.");
+    },
+  };
+}
+
 export function EngineAudit({ agentId }: { agentId: string }) {
   const [period, setPeriod] = React.useState<Period>("today");
   const [only, setOnly] = React.useState<Flag | "all">("all");
   const r = range(period);
   const key = `from=${r.from}&to=${r.to}`;
   const q = useQuery({
-    queryKey: ["ai-agents-v2-audit", agentId, key],
-    queryFn: async () => {
-      const res = await apiFetch(`/api/ai-agents-v2/${agentId}/audit?${key}`);
-      return parseApiResponse<AuditData>(res, "Erro ao carregar a auditoria.");
-    },
+    ...auditQuery(agentId, key),
     placeholderData: (prev) => prev,
   });
   const data = q.data;
