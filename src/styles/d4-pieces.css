@@ -1521,6 +1521,81 @@
 /* Rótulo de formulário (formLabelClass): frase normal, como .label do protótipo. */
 .ui-d4 .d4-flabel { color: var(--foreground); font: var(--d-type-label); letter-spacing: normal; text-transform: none; }
 
+/* Diálogo de produto (product-dialog e seções): blocos no fundo de trabalho
+   (--d-work, o mesmo de Campos personalizados), sem borda; itens internos no
+   fundo do cartão; títulos em frase normal. Campos dentro dos blocos ficam no
+   fundo do cartão, sem o cinza de --d-field sobre o azul. */
+.ui-d4 [data-d4-part="psec"] { border: 0; border-radius: 16px; background: var(--d-work); box-shadow: none; }
+.ui-d4 [data-d4-part="psec-title"] { color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); letter-spacing: normal; text-transform: none; }
+.ui-d4 [data-d4-part="psec-title"] > svg { color: var(--muted-foreground); }
+.ui-d4 [data-d4-part="psub"] { color: var(--foreground); font: 600 0.8125rem/1.125rem var(--font-sans); letter-spacing: normal; text-transform: none; }
+.ui-d4 [data-d4-part="pitem"] { border: 0; border-radius: 12px; background: var(--card); box-shadow: none; }
+.ui-d4 [data-d4-part="pnote"] { border: 0; border-radius: 12px; background: var(--card); color: var(--muted-foreground); }
+.ui-d4 [data-d4-part="ptbl"] { border: 0; border-radius: 12px; background: var(--card); }
+.ui-d4 [data-d4-part="ptbl"] tr { border-color: var(--d-divider); }
+.ui-d4 [data-d4-part="ptbl-head"] { color: var(--muted-foreground); font: var(--d-type-meta); letter-spacing: normal; text-transform: none; }
+.ui-d4 [data-d4-part="pchoice"] { border: 0; border-radius: var(--radius-control); background: var(--card); box-shadow: none; color: var(--foreground); }
+.ui-d4 [data-d4-part="pchoice"]:is(button):hover { background: var(--d-selected); }
+.ui-d4 [data-d4-part="pchoice"][data-d4-on] { background: var(--d-selected); color: var(--primary); box-shadow: inset 0 0 0 2px var(--d-selected-rule); font-weight: 600; }
+.ui-d4 [data-d4-part="pchoice"]:is(button):focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 [data-d4-part="psec"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]),
+.ui-d4 [data-d4-part="psec"] textarea,
+.ui-d4 [data-d4-part="psec"] select,
+.ui-d4 [data-d4-part="psec"] [data-slot="select-trigger"],
+.ui-d4 [data-d4-part="psec"] [data-dropdown-trigger] { background-color: var(--card); }
+.ui-d4 [data-d4-part="psec"] [data-d4-part="pitem"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]),
+.ui-d4 [data-d4-part="psec"] [data-d4-part="pitem"] textarea,
+.ui-d4 [data-d4-part="psec"] [data-d4-part="pitem"] [data-dropdown-trigger] { background-color: var(--d-field); }
+
+/* Acessos › lista de Papéis e Pessoas (protótipo d4-s1.css .s1-roles): cartão
+   da D4, abas em pílula, busca cheia e linhas soltas no fundo de trabalho
+   (--d-work, como em Campos personalizados), a selecionada em --d-selected. */
+.ui-d4 [data-d4-part="acc"] { border: 0; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ui-d4 [data-d4-part="acc-head"] { gap: 12px; padding: 16px 16px 12px; border-bottom: 0; }
+.ui-d4 [data-d4-part="acc-title"] { color: var(--foreground); font: 600 1rem/1.5rem var(--font-sans); }
+.ui-d4 [data-d4-part="acc-seg"] { gap: 2px; height: 40px; padding: 4px; border: 0; border-radius: var(--radius-pill); background: var(--d-field); }
+.ui-d4 [data-d4-part="acc-seg-item"] { border-radius: var(--radius-pill); padding: 0 12px; background: transparent; box-shadow: none; color: var(--muted-foreground); font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 [data-d4-part="acc-seg-item"]:hover { background: transparent; color: var(--foreground); }
+.ui-d4 [data-d4-part="acc-seg-item"][aria-pressed="true"] { background: var(--primary); box-shadow: none; color: var(--primary-foreground); font-weight: 600; }
+.ui-d4 [data-d4-part="acc-seg-item"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 [data-d4-part="acc-seg-n"] { background: var(--card); color: var(--muted-foreground); font: 600 0.6875rem/1.125rem var(--font-sans); }
+.ui-d4 [data-d4-part="acc-seg-item"][aria-pressed="true"] > [data-d4-part="acc-seg-n"] { background: color-mix(in oklab, var(--primary-foreground) 25%, transparent); color: var(--primary-foreground); }
+.ui-d4 [data-d4-part="acc-search"] { height: var(--d-control); border: 0; border-radius: var(--radius-pill); background: var(--d-field); color: var(--foreground); font: var(--d-type-body); }
+.ui-d4 [data-d4-part="acc-search"]:hover { background: var(--d-field-hover); }
+.ui-d4 [data-d4-part="acc-search"]:focus { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; box-shadow: none; }
+.ui-d4 [data-d4-part="acc-add"] { height: var(--d-control); padding: 0 14px; border-radius: var(--radius-pill); background: var(--primary); box-shadow: none; color: var(--primary-foreground); font: 600 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 [data-d4-part="acc-add"]:hover { background: color-mix(in oklab, var(--primary) 88%, black); }
+.ui-d4 [data-d4-part="acc-list"] { gap: 8px; padding: 4px 16px 16px; }
+.ui-d4 [data-d4-part="acc-row"] { gap: 12px; min-height: 56px; padding: 10px 12px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 [data-d4-part="acc-row"]:hover { background: var(--d-selected); }
+.ui-d4 [data-d4-part="acc-row"][aria-current="true"] { background: var(--d-selected); box-shadow: inset 0 0 0 2px var(--d-selected-rule); }
+.ui-d4 [data-d4-part="acc-row"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 [data-d4-part="acc-bar"] { display: none; }
+.ui-d4 [data-d4-part="acc-tile"] { width: 36px; height: 36px; border-radius: 12px; background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 [data-d4-part="acc-row-t"] { color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 [data-d4-part="acc-row-m"] { margin-top: 2px; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 [data-d4-part="acc-base"] { height: 24px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: var(--radius-pill); background: var(--status-neutral-soft); color: var(--status-neutral-fg); font: 500 0.75rem/1rem var(--font-sans); letter-spacing: normal; text-transform: none; }
+
+/* Aba Notas do negócio (deal-notes-tab; protótipo d4.html .note e .composer
+   com data-mode="note"): nota em âmbar claro, fixada com borda dupla, autor e
+   hora em meta; o campo de escrever é o compositor de nota da D4. */
+.ui-d4 [data-d4-part="note"] { gap: 8px; padding: 14px 16px; border: 1px solid var(--note-border); border-radius: 16px; background: var(--note-bg); box-shadow: none; color: var(--foreground); }
+.ui-d4 [data-d4-part="note"][data-d4-pinned] { border-width: 2px; }
+.ui-d4 [data-d4-part="note-body"] { color: var(--foreground); font: var(--d-type-body); overflow-wrap: anywhere; }
+.ui-d4 [data-d4-part="note-pin"] { gap: 4px; height: 24px; padding: 0 10px; background: var(--status-warning-soft); }
+.ui-d4 [data-d4-part="note-pin"] > svg { width: 14px; height: 14px; color: var(--status-warning-fg); }
+.ui-d4 [data-d4-part="note-pin-t"] { color: var(--status-warning-fg); font: 500 0.75rem/1rem var(--font-sans); letter-spacing: normal; text-transform: none; }
+.ui-d4 [data-d4-part="note-ic"] { color: var(--note-fg-label); }
+.ui-d4 [data-d4-part="note"] [data-d4-part="note-meta"] { color: var(--note-fg-label); font: var(--d-type-meta); }
+.ui-d4 [data-d4-part="note"] [data-d4-part="note-who"] { color: var(--note-fg-label); font: var(--d-type-label); }
+.ui-d4 [data-d4-part="note-foot"] { margin-top: 10px; padding-top: 0; border-top: 0; color: var(--note-fg-label); font: var(--d-type-meta); }
+.ui-d4 [data-d4-part="notes-empty"] { color: var(--muted-foreground); }
+.ui-d4 [data-d4-part="note-comp"] { margin: 0 12px 12px; padding: 12px; border: 1px solid var(--note-border); border-radius: 24px; background: var(--note-bg); }
+.ui-d4 [data-d4-part="note-comp"] textarea { border-color: transparent; border-radius: var(--radius-control); background: var(--card); color: var(--foreground); box-shadow: none; font: var(--d-type-body); }
+.ui-d4 [data-d4-part="note-comp"] textarea::placeholder { color: var(--muted-foreground); opacity: 1; }
+.ui-d4 [data-d4-part="note-send"] { background: var(--primary); box-shadow: none; color: var(--primary-foreground); }
+.ui-d4 [data-d4-part="note-send"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+
 /* ── Dashboard (protótipo d4-dash.css .dz-*) ─────────────────────────────
    Cabeçalho: título e ações numa linha e a barra (busca, período, abas) na
    de baixo; a partir de 1360px tudo numa linha só, como no Pipeline. */

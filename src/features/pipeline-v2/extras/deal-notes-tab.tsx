@@ -20,6 +20,7 @@ import { toast } from "sonner";
 
 import { apiUrl } from "@/lib/api";
 import { Textarea } from "@/components/ui/textarea";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 interface PinnedNote {
   id: string;
@@ -65,6 +66,7 @@ function formatDateTime(iso: string): string {
 
 export function DealNotesTab({ dealId, pinnedNote }: DealNotesTabProps) {
   const queryClient = useQueryClient();
+  const d4 = useUiD4Active();
   const [draft, setDraft] = useState("");
 
   const { data: notes = [], isLoading } = useQuery<DealNote[]>({
@@ -112,40 +114,42 @@ export function DealNotesTab({ dealId, pinnedNote }: DealNotesTabProps) {
   }, [draft, mutation]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div data-d4-part="notes" className="flex h-full min-h-0 flex-col">
       {/* ── Nota fixada da conversa ── */}
       {pinnedNote && (
         <div className="px-5.5 pt-5.5">
           <div
+            data-d4-part="note"
+            data-d4-pinned=""
             className="flex flex-col gap-1.5 rounded-[var(--radius-lg)] border border-[var(--color-warning)]/40 p-3"
-            style={{
+            style={d4 ? undefined : {
               background: "linear-gradient(135deg, color-mix(in srgb, var(--color-warning) 10%, transparent) 0%, color-mix(in srgb, var(--color-warning) 7%, transparent) 100%)",
             }}
           >
             <div className="flex items-center gap-2">
-              <span className="flex items-center gap-1 rounded-full bg-[var(--color-warning)]/15 px-2 py-0.5">
+              <span data-d4-part="note-pin" className="flex items-center gap-1 rounded-full bg-[var(--color-warning)]/15 px-2 py-0.5">
                 <IconPinFilled size={10} className="text-[var(--color-warning)]" />
-                <span className="font-display text-[9px] font-bold uppercase tracking-widest text-[var(--color-warning)]">
+                <span data-d4-part="note-pin-t" className="font-display text-[9px] font-bold uppercase tracking-widest text-[var(--color-warning)]">
                   Nota fixada
                 </span>
               </span>
-              <IconLock size={11} className="text-[var(--color-warning)]/60" />
-              <span className="font-display text-[10px] text-[var(--color-warning)]/60">
+              <IconLock size={11} data-d4-part="note-ic" className="text-[var(--color-warning)]/60" />
+              <span data-d4-part="note-meta" className="font-display text-[10px] text-[var(--color-warning)]/60">
                 Nota interna da conversa
               </span>
             </div>
-            <p className="text-[13px] leading-relaxed text-[var(--text-primary)]">
+            <p data-d4-part="note-body" className="text-[13px] leading-relaxed text-[var(--text-primary)]">
               {pinnedNote.content}
             </p>
             {(pinnedNote.senderName || pinnedNote.time) && (
               <div className="flex items-center gap-2 pt-0.5">
                 {pinnedNote.senderName && (
-                  <span className="font-display text-[11px] font-semibold text-[var(--color-warning)]/70">
+                  <span data-d4-part="note-who" className="font-display text-[11px] font-semibold text-[var(--color-warning)]/70">
                     {pinnedNote.senderName}
                   </span>
                 )}
                 {pinnedNote.time && (
-                  <span className="font-body text-[10.5px] text-[var(--color-warning)]/50">
+                  <span data-d4-part="note-meta" className="font-body text-[10.5px] text-[var(--color-warning)]/50">
                     {pinnedNote.time}
                   </span>
                 )}
@@ -162,7 +166,7 @@ export function DealNotesTab({ dealId, pinnedNote }: DealNotesTabProps) {
             <IconLoader2 size={20} className="animate-spin text-[var(--text-muted)]" />
           </div>
         ) : notes.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-10 text-center text-[var(--text-muted)]">
+          <div data-d4-part="notes-empty" className="flex flex-col items-center justify-center py-10 text-center text-[var(--text-muted)]">
             <IconFileText size={36} className="opacity-30" />
             <p className="mt-2 font-display text-[13px] font-semibold">
               Nenhuma nota ainda
@@ -177,13 +181,14 @@ export function DealNotesTab({ dealId, pinnedNote }: DealNotesTabProps) {
             {notes.map((n) => (
               <article
                 key={n.id}
+                data-d4-part="note"
                 className="rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-white p-3.5 shadow-[var(--glass-shadow-sm)]"
               >
-                <p className="whitespace-pre-wrap text-[13.5px] leading-relaxed text-[var(--text-primary)]">
+                <p data-d4-part="note-body" className="whitespace-pre-wrap text-[13.5px] leading-relaxed text-[var(--text-primary)]">
                   {n.content}
                 </p>
-                <p className="mt-2 border-t border-[var(--glass-border)] pt-2 text-[11px] text-[var(--text-muted)]">
-                  <span className="font-display font-semibold text-[var(--text-secondary)]">
+                <p data-d4-part="note-foot" className="mt-2 border-t border-[var(--glass-border)] pt-2 text-[11px] text-[var(--text-muted)]">
+                  <span data-d4-part="note-who" className="font-display font-semibold text-[var(--text-secondary)]">
                     {n.user?.name ?? "—"}
                   </span>
                   {" · "}
@@ -201,6 +206,7 @@ export function DealNotesTab({ dealId, pinnedNote }: DealNotesTabProps) {
           e.preventDefault();
           handleSubmit();
         }}
+        data-d4-part="note-comp"
         className="shrink-0 border-t border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] p-3"
       >
         <div className="flex items-end gap-2">
@@ -221,8 +227,9 @@ export function DealNotesTab({ dealId, pinnedNote }: DealNotesTabProps) {
             type="submit"
             disabled={!draft.trim() || mutation.isPending}
             aria-label="Salvar nota"
+            data-d4-part="note-send"
             className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-all hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
-            style={{
+            style={d4 ? undefined : {
               background: "var(--brand-primary, #5b6ff5)",
               boxShadow: "0 4px 14px rgba(91,111,245,0.35)",
             }}

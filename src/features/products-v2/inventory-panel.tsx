@@ -75,8 +75,8 @@ export function InventoryPanel({ productId }: { productId: string }) {
   };
 
   return (
-    <div className="rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--glass-bg-base)] p-4">
-      <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+    <div data-d4-part="psec" className="rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--glass-bg-base)] p-4">
+      <p data-d4-part="psec-title" className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
         <IconBox size={14} /> Alocação / Estoque
       </p>
 
@@ -93,7 +93,7 @@ export function InventoryPanel({ productId }: { productId: string }) {
           {pools.map((p) => (
             <div
               key={p.id}
-              className="rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] p-3"
+              data-d4-part="pitem" className="rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] p-3"
             >
               <p className="text-sm font-medium text-[var(--text-primary)]">
                 {p.orgUnit?.name ?? "Pool global"}
@@ -122,10 +122,10 @@ export function InventoryPanel({ productId }: { productId: string }) {
       {/* Extrato */}
       {movements.length > 0 && (
         <div className="mt-4">
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+          <p data-d4-part="psub" className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
             Extrato
           </p>
-          <div className="max-h-48 overflow-y-auto rounded-[var(--radius-md)] border border-[var(--glass-border)]">
+          <div data-d4-part="ptbl" className="max-h-48 overflow-y-auto rounded-[var(--radius-md)] border border-[var(--glass-border)]">
             <table className="w-full text-[12px]">
               <tbody>
                 {movements.map((m) => (
@@ -154,8 +154,8 @@ export function InventoryPanel({ productId }: { productId: string }) {
 
       {/* Ajuste manual */}
       {canAdjust && (
-        <div className="mt-4 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] p-3">
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+        <div data-d4-part="pitem" className="mt-4 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] p-3">
+          <p data-d4-part="psub" className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
             Ajuste manual
           </p>
           <div className="grid gap-2 sm:grid-cols-12">

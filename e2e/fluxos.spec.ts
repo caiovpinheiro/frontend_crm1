@@ -282,6 +282,12 @@ test("Diálogos: visual da D4 e fechar por Cancelar", async ({ page, ui, pageErr
       await page.locator(".d4-scard-acts").getByRole("button", { name: titulo }).click();
       await expect(painel.getByRole("heading", { name: titulo })).toBeVisible();
       expect(await raio()).toBe("28px");
+      if (titulo === "Novo produto") {
+        // Blocos do diálogo de produto sem borda, no fundo de trabalho da D4.
+        const bloco = painel.locator('[data-d4-part="psec"]').first();
+        await expect(bloco).toBeVisible();
+        expect(await bloco.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
+      }
       await painel.getByRole("button", { name: "Cancelar" }).click();
       await expect(painel).toHaveCount(0);
     }
@@ -376,6 +382,19 @@ test("Empresas: abre a ficha de uma empresa", async ({ page, ui, pageErrors }) =
   await page.getByRole("button", { name: "Acme Tech", exact: true }).click();
   await expect(page.getByText("acme.com").first()).toBeVisible();
   await expect(page.getByText("Algo deu errado")).toHaveCount(0);
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações › Permissões: lista de Papéis", async ({ page, ui, pageErrors }) => {
+  await page.goto("/settings/permissions");
+  const papeis = page.getByRole("button", { name: /^Papéis/ });
+  await expect(papeis).toHaveAttribute("aria-pressed", "true");
+  const linha = page.locator('[data-d4-part="acc-row"]').first();
+  await expect(linha).toBeVisible();
+  const raio = await linha.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
+  if (ui === "d4") expect(raio).toBe("16px");
+  else expect(raio).not.toBe("16px");
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
