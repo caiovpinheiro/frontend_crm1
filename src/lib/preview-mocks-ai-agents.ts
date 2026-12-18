@@ -1,0 +1,285 @@
+/**
+ * Dados de exemplo de Agentes de IA para a prévia (`preview-mocks.ts`).
+ * Mesmo shape de `/api/ai-agents-v2*` do backend; pessoas e empresas fictícias.
+ * As mudanças (ligar, criar, excluir, salvar rascunho) valem até recarregar.
+ */
+
+type MockRoute = {
+  test: (u: URL, method: string) => boolean;
+  handler: (url: URL, init?: RequestInit) => unknown;
+};
+
+type MockConfig = Record<string, unknown>;
+
+const minutesAgo = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+const named = (...items: [string, string][]) => items.map(([id, name]) => ({ id, name }));
+
+function bodyOf(init?: RequestInit): Record<string, unknown> {
+  try {
+    return typeof init?.body === "string" ? (JSON.parse(init.body) as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+}
+
+const row = (over: { id: string; name: string } & Record<string, unknown>) => ({
+  userId: `u-${over.id}`,
+  flow: "full",
+  active: false,
+  createdAt: "2026-05-01T12:00:00Z",
+  updatedAt: minutesAgo(0),
+  lastVersionNumber: 0,
+  hasUnpublishedChanges: false,
+  channelCount: 0,
+  testPhoneCount: 0,
+  autonomyMode: "suggest",
+  themeCount: 0,
+  conversationsToday: 0,
+  handoffsToday: 0,
+  model: "gpt-4.1-mini",
+  inputTokensToday: 0,
+  outputTokensToday: 0,
+  costTodayUsd: 0,
+  costPriceSource: "builtin",
+  ...over,
+});
+
+/** Os quatro casos da lista: publicado, com alterações em fase de teste, desligado e nunca publicado. */
+let agents = [
+  row({ id: "ag-1", name: "Ana · Recepção", active: true, updatedAt: minutesAgo(120), lastVersionNumber: 7, channelCount: 1, autonomyMode: "auto", themeCount: 2, conversationsToday: 128, handoffsToday: 41, costTodayUsd: 1.84 }),
+  row({ id: "ag-2", name: "Suporte técnico", active: true, updatedAt: minutesAgo(15), lastVersionNumber: 12, hasUnpublishedChanges: true, channelCount: 1, testPhoneCount: 2, themeCount: 1, conversationsToday: 6, handoffsToday: 2, costTodayUsd: 0.21 }),
+  row({ id: "ag-3", name: "Vendedor B2B", updatedAt: "2026-05-05T12:00:00Z", lastVersionNumber: 3, autonomyMode: "auto", themeCount: 1 }),
+  row({ id: "ag-4", name: "Pós-venda", updatedAt: minutesAgo(60 * 26) }),
+];
+
+const MODELS = [
+  { id: "gpt-4.1-mini", name: "GPT-4.1 mini", label: "GPT-4.1 mini", provider: "openai", inputPrice: 0.4, outputPrice: 1.6 },
+  { id: "gpt-4.1", name: "GPT-4.1", label: "GPT-4.1", provider: "openai", inputPrice: 2, outputPrice: 8 },
+];
+
+const theme = (id: string, name: string, keyword: string, example: string, instructions: string) => ({
+  id,
+  name,
+  keywords: [keyword],
+  examples: [example],
+  instructions,
+  enabled: true,
+  knowledgeDocIds: [],
+  messageModelIds: [],
+  allowedTools: [],
+});
+
+const ANA_CONFIG: MockConfig = {
+  tone: "Acolhedor e simples, como uma boa recepcionista.",
+  channelIds: ["ch-1"],
+  model: "gpt-4.1-mini",
+  autonomyMode: "auto",
+  globalRules: ["Nunca peça senha nem número de cartão."],
+  allowedKnowledgeDocIds: ["kb-1", "kb-2"],
+  themes: [
+    theme("t-1", "Segunda via de boleto", "boleto", "preciso do boleto", "Confirme o CPF e envie o link."),
+    theme("t-2", "Falar com vendas", "preço", "quanto custa?", "Passe para o time de vendas."),
+  ],
+  handoff: {
+    defaultDestination: { type: "department", id: "dep-1" },
+    message: "Vou te passar para a equipe.",
+    humanRequestKeywords: ["humano", "pessoa"],
+  },
+};
+
+/** Rascunhos por agente; os que não têm configuração abrem com o padrão da tela. */
+const configs = new Map<string, MockConfig>([["ag-1", ANA_CONFIG]]);
+
+function detail(id: string) {
+  const a = agents.find((x) => x.id === id) ?? agents[0];
+  if (!a) return { message: "Agente não encontrado." };
+  const config = { model: a.model, autonomyMode: a.autonomyMode, ...configs.get(a.id), name: a.name };
+  return {
+    id: a.id,
+    name: a.name,
+    active: a.active,
+    config,
+    publishedConfig: config,
+    draftConfig: config,
+    hasUnpublishedChanges: a.hasUnpublishedChanges,
+    lastVersionNumber: a.lastVersionNumber,
+    hasOwnOpenaiKey: true,
+    openaiApiKeyHint: "demo",
+    hasAnthropicKey: false,
+    createdAt: a.createdAt,
+    updatedAt: a.updatedAt,
+    draftVersion: 1,
+  };
+}
+
+const CATALOGS = {
+  departments: named(["dep-1", "Atendimento"], ["dep-2", "Vendas"]),
+  distributionRules: named(["dr-1", "Comercial"]),
+  users: [{ id: "u-demo-agente-a", name: "Agente Demo A", type: "HUMAN" }],
+  aiAgents: [],
+  messageTemplates: named(["mm-1", "Segunda via"]),
+  messageFlows: named(["fl-1", "Qualificação"]),
+  knowledgeDocs: named(["kb-1", "Perguntas frequentes"], ["kb-2", "Manual do usuário.pdf"]),
+  channels: named(["ch-1", "WhatsApp oficial"]),
+  pipelines: [{ id: "p-1", name: "Vendas", stages: [{ id: "st-1", name: "Novo" }, { id: "st-2", name: "Perdido", isLost: true }] }],
+  tags: named(["tg-1", "VIP"]),
+  tabulations: named(["tb-1", "Dúvida resolvida"]),
+  contactCustomFields: named(["cf-1", "Plano"]),
+  dealCustomFields: [],
+  products: named(["pr-1", "Plano Pro"]),
+  whatsappTemplates: named(["wt-1", "retomada"]),
+  models: MODELS,
+  contacts: [],
+  roles: [],
+  departmentMembers: [],
+  roleAssignments: [],
+  lossReasons: [],
+};
+
+const doc = (id: string, title: string) => ({
+  id,
+  title,
+  source: "upload",
+  sizeBytes: 120_000,
+  status: "READY",
+  chunkCount: 24,
+  createdAt: "2026-05-10T10:00:00Z",
+});
+
+const event = (n: number, type: string, clientMessage: string, detailText: string) => ({
+  id: `ev-${n}`,
+  at: minutesAgo(n * 12),
+  conversationId: `conv-demo-${n}`,
+  conversationNumber: 1200 + n,
+  contactName: `Contato Demo ${n}`,
+  contactPhone: null,
+  clientMessage,
+  type,
+  status: "ok",
+  detail: detailText,
+  themeId: "t-1",
+  themeName: "Segunda via de boleto",
+  source: "production",
+  handoffCause: null,
+  ruleName: null,
+});
+
+/** Relatório de ações: três ações de hoje, com os totais da mesma lista. */
+function actionsReport() {
+  const events = [
+    event(1, "reply", "preciso do boleto", "Enviou o link da segunda via."),
+    event(2, "add_tag", "sou cliente do plano Pro", "VIP"),
+    event(3, "handoff", "quero falar com uma pessoa", "Atendimento"),
+  ];
+  return {
+    total: events.length,
+    conversations: 3,
+    turns: 3,
+    truncated: false,
+    page: 1,
+    pageSize: 50,
+    events,
+    byType: { reply: 1, add_tag: 1, handoff: 1 },
+    byStatus: { ok: 3 },
+    themes: [{ id: "t-1", name: "Segunda via de boleto" }],
+  };
+}
+
+const engineAudit = (u: URL) => ({
+  from: u.searchParams.get("from") ?? "",
+  to: u.searchParams.get("to") ?? "",
+  turns: 312,
+  truncated: false,
+  conversations: 128,
+  withDefects: 4,
+  engineIndex: 96.9,
+  byFlag: { pergunta_repetida: 4 },
+  items: [],
+});
+
+const BASE = "/api/ai-agents-v2";
+const idOf = (u: URL) => u.pathname.split("/")[3] ?? "";
+const at = (path: string, verb = "GET") => (u: URL, method: string) => u.pathname === BASE + path && method === verb;
+const onAgent = (suffix: string, ...verbs: string[]) => {
+  const re = new RegExp(`^${BASE}/[^/]+${suffix}$`);
+  return (u: URL, method: string) => re.test(u.pathname) && verbs.includes(method);
+};
+
+export const AI_AGENT_ROUTES: MockRoute[] = [
+  { test: at(""), handler: () => ({ agents }) },
+  {
+    // Como a API: nasce desligado e sem versão.
+    test: at("", "POST"),
+    handler: (_u, init) => {
+      const { name } = bodyOf(init);
+      const agent = row({ id: `ag-${Date.now()}`, name: typeof name === "string" ? name : "Novo agente" });
+      agents = [agent, ...agents];
+      return agent;
+    },
+  },
+  {
+    test: at("/presets"),
+    handler: () => ({
+      presets: [
+        { key: "reception", label: "Recepção" },
+        { key: "full", label: "Atendimento" },
+        { key: "sales", label: "Vendedor" },
+        { key: "support", label: "Suporte técnico" },
+        { key: "onboarding", label: "Primeiros dias" },
+        { key: "blank", label: "Em branco" },
+      ],
+    }),
+  },
+  { test: at("/models"), handler: () => ({ models: MODELS }) },
+  { test: at("/catalogs"), handler: () => CATALOGS },
+  {
+    test: (u, method) => method === "GET" && /^\/api\/ai-agents\/[^/]+\/knowledge$/.test(u.pathname),
+    handler: () => ({ items: [doc("kb-1", "Perguntas frequentes"), doc("kb-2", "Manual do usuário.pdf")], total: 2 }),
+  },
+  {
+    test: onAgent("/versions", "GET"),
+    handler: (u) => {
+      const n = agents.find((a) => a.id === idOf(u))?.lastVersionNumber ?? 0;
+      return {
+        versions: n ? [{ versionNumber: n, createdAt: "2026-05-28T18:02:00Z", comment: null, createdByName: "Agente Demo A" }] : [],
+      };
+    },
+  },
+  { test: onAgent("/actions-report", "GET"), handler: actionsReport },
+  { test: onAgent("/audit", "GET"), handler: engineAudit },
+  { test: onAgent("/audit/quality", "GET"), handler: () => ({ runs: [] }) },
+  {
+    test: onAgent("/audit/quality/estimate", "GET"),
+    handler: () => ({ turns: 312, conversations: 128, claimItems: 100, handlingItems: 30, cached: 0, costUsd: 0.12 }),
+  },
+  { test: onAgent("/validate", "GET", "POST"), handler: () => ({ findings: [], blocking: 0, warnings: 0 }) },
+  {
+    test: onAgent("/draft", "PUT"),
+    handler: (u, init) => {
+      const { config } = bodyOf(init);
+      if (config && typeof config === "object") configs.set(idOf(u), config as MockConfig);
+      agents = agents.map((a) => (a.id === idOf(u) ? { ...a, hasUnpublishedChanges: a.lastVersionNumber > 0, updatedAt: minutesAgo(0) } : a));
+      return detail(idOf(u));
+    },
+  },
+  { test: onAgent("", "GET"), handler: (u) => detail(idOf(u)) },
+  {
+    test: onAgent("", "PUT"),
+    handler: (u, init) => {
+      const { active, name } = bodyOf(init);
+      agents = agents.map((a) =>
+        a.id === idOf(u)
+          ? { ...a, active: typeof active === "boolean" ? active : a.active, name: typeof name === "string" ? name : a.name }
+          : a,
+      );
+      return detail(idOf(u));
+    },
+  },
+  {
+    test: onAgent("", "DELETE"),
+    handler: (u) => {
+      agents = agents.filter((a) => a.id !== idOf(u));
+      return { ok: true };
+    },
+  },
+];

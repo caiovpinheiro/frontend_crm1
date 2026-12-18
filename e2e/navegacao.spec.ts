@@ -12,6 +12,7 @@ const TELAS: { rota: string; titulo: string | RegExp; tituloD4?: string }[] = [
   { rota: "/contacts", titulo: "Contatos" },
   { rota: "/companies", titulo: "Empresas" },
   { rota: "/activities", titulo: "Tarefas" },
+  { rota: "/ai-agents-v2", titulo: "Agentes de IA" },
   { rota: "/automations", titulo: "Automações" },
   { rota: "/settings/profile", titulo: "Perfil" },
 ];

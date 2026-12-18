@@ -477,3 +477,47 @@ test("Tarefas: Lista em blocos, concluir na linha, janelinha do evento e trocar 
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Agentes de IA: filtros, tabela, menu, desligar com confirmação e Novo agente", async ({ page, ui, pageErrors }) => {
+  await page.goto("/ai-agents-v2");
+  if (ui === "d4") {
+    const lista = page.getByRole("list", { name: "Agentes de IA" });
+    await expect(lista.getByRole("listitem")).toHaveCount(4);
+    await expect(lista.getByText("GPT-4.1 mini · ≈ US$ 1,84 hoje")).toBeVisible();
+    const filtros = page.getByRole("group", { name: "Filtrar agentes" });
+    await filtros.getByRole("button", { name: "Desligados" }).click();
+    await expect(lista.getByRole("listitem")).toHaveCount(2);
+    await filtros.getByRole("button", { name: "Todos" }).click();
+    // Tabela e volta.
+    await page.getByRole("button", { name: "Tabela" }).click();
+    await expect(page.getByRole("table")).toContainText("128 conversas");
+    await page.getByRole("button", { name: "Cartões" }).click();
+    // "⋯" abre, Esc fecha e devolve o foco.
+    const mais = page.getByRole("button", { name: "Mais ações de Suporte técnico" });
+    await mais.click();
+    await expect(page.getByRole("menuitem", { name: "Testar" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(mais).toBeFocused();
+    // Desligar pede confirmação.
+    await page.getByRole("switch", { name: "Desligar Suporte técnico" }).click();
+    await page.getByRole("button", { name: "Desligar", exact: true }).click();
+    await expect(page.getByRole("switch", { name: "Ligar Suporte técnico" })).toHaveAttribute("aria-checked", "false");
+    await expect(filtros.getByRole("button", { name: "Desligados" })).toContainText("3");
+    // Novo agente: só cria com nome e modelo.
+    await page.getByRole("button", { name: "Novo agente" }).click();
+    await expect(page.getByLabel("Nome do agente")).toBeFocused();
+    const criar = page.getByRole("button", { name: "Criar", exact: true });
+    await page.getByLabel("Nome do agente").fill("Bia");
+    await expect(criar).toBeDisabled();
+    await page.getByRole("radio", { name: /^Atendimento/ }).click();
+    await expect(criar).toBeEnabled();
+    await page.getByRole("button", { name: "Cancelar" }).click();
+    await expect(criar).toHaveCount(0);
+  } else {
+    await expect(page.getByText("v7 publicada · Responde sozinho")).toBeVisible();
+    await expect(page.locator(".d4-ag-page")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
