@@ -1121,6 +1121,82 @@ function enrichDeal(d: typeof DEALS[number]) {
   };
 }
 
+/**
+ * Ficha do contato no formato de `GET /api/contacts/:id` (tags em `{ tag }`,
+ * notas em lista, negócios com `stage`, conversas com canal e status). O
+ * `CONTACTS` acima serve a outras telas no formato antigo.
+ */
+function contactDetailMock(id: string) {
+  const c = CONTACTS.find((x) => x.id === id) ?? CONTACTS[0];
+  const owner = AGENTS.find((a) => DEALS.some((d) => d.contactId === c.id && d.ownerId === a.id)) ?? AGENTS[0];
+  const deals = DEALS.filter((d) => d.contactId === c.id).map((d) => {
+    const stage = STAGES.find((s) => s.id === d.stageId) ?? STAGES[0];
+    return {
+      id: d.id,
+      title: d.title,
+      value: String(d.value),
+      status: stage.id === "st-5" ? "WON" : stage.id === "st-6" ? "LOST" : "OPEN",
+      stageId: stage.id,
+      stageName: stage.name,
+      stageColor: stage.color,
+      stage: { id: stage.id, name: stage.name, color: stage.color },
+    };
+  });
+  const notes = c.notes
+    ? [{ id: `nt-${c.id}`, content: c.notes, createdAt: "2026-05-30T13:10:00Z", user: { id: USER.id, name: USER.name } }]
+    : [];
+  const conversations = CONVERSATIONS.filter((cv) => cv.contact.id === c.id).map((cv) => ({
+    id: cv.id,
+    channel: cv.channel,
+    status: cv.status,
+    inboxName: "Comercial",
+    createdAt: cv.lastMessageAt,
+    updatedAt: cv.lastMessageAt,
+    assignedTo: cv.assignedTo ?? null,
+  }));
+  return {
+    ...c,
+    id: c.id,
+    number: Number(c.id.replace("ct-", "")),
+    name: c.name,
+    email: c.email,
+    phone: c.phone,
+    avatarUrl: c.avatarUrl,
+    leadScore: c.leadScore,
+    // O enum da API não tem QUALIFIED; na ficha vira SQL.
+    lifecycleStage: c.lifecycleStage === "QUALIFIED" ? "SQL" : c.lifecycleStage,
+    source: "Site",
+    createdAt: c.createdAt,
+    updatedAt: c.createdAt,
+    company: c.company,
+    assignedTo: { id: owner.id, name: owner.name, email: owner.email },
+    tags: c.tags.map((tag) => ({ tag })),
+    deals,
+    notes,
+    conversations,
+  };
+}
+
+/** Linha do tempo no formato de `GET /api/contacts/:id/timeline`. */
+function contactTimelineMock(id: string) {
+  const c = contactDetailMock(id);
+  const items: { kind: string; at: string; [k: string]: unknown }[] = [];
+  for (const a of ACTIVITIES.filter((x) => x.contact?.id === c.id)) {
+    items.push({
+      kind: "activity",
+      at: a.scheduledAt ?? a.completedAt ?? a.createdAt,
+      activity: { id: a.id, type: a.type, title: a.title, completed: a.completed, user: a.user, deal: a.deal },
+    });
+  }
+  for (const n of c.notes) items.push({ kind: "note", at: n.createdAt, note: n });
+  for (const d of DEALS.filter((x) => x.contactId === c.id)) {
+    const deal = { id: d.id, title: d.title, status: d.stageId === "st-5" ? "WON" : d.stageId === "st-6" ? "LOST" : "OPEN", owner: AGENTS.find((a) => a.id === d.ownerId) ?? null };
+    items.push({ kind: "deal", at: "2026-05-20T12:00:00Z", event: "created", deal });
+    items.push({ kind: "deal", at: d.updatedAt, event: deal.status === "OPEN" ? "updated" : "closed", deal });
+  }
+  return items.sort((a, b) => b.at.localeCompare(a.at));
+}
+
 const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandler }[] = [
   /* ── Auth ── */
   {
@@ -1432,10 +1508,11 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
   },
   {
     test: (u) => /^\/api\/contacts\/[^/]+$/.test(u.pathname),
-    handler: (u) => {
-      const id = u.pathname.split("/")[3];
-      return CONTACTS.find((c) => c.id === id) ?? CONTACTS[0];
-    },
+    handler: (u) => contactDetailMock(u.pathname.split("/")[3]),
+  },
+  {
+    test: (u) => /^\/api\/contacts\/[^/]+\/timeline$/.test(u.pathname),
+    handler: (u) => contactTimelineMock(u.pathname.split("/")[3]),
   },
   {
     test: (u) => u.pathname === "/api/companies/stats",

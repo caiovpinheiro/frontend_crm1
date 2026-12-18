@@ -1153,7 +1153,7 @@ function ActionsMenu({
 
 // ── Localizar duplicadas ─────────────────────────────────────────────────────
 
-function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
+export function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const { data, isLoading, refetch } = useContactDuplicates(open);
   const mergeMut = useMergeContacts();
   const [merging, setMerging] = useState<string | null>(null); // grupo sendo mesclado

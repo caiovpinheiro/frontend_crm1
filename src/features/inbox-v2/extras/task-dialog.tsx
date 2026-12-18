@@ -8,7 +8,7 @@ import {
   activityKindToType,
   localDateTimeToIso,
 } from "@/features/directory-v2/activity-adapter";
-import type { Activity } from "@/lib/activities-data";
+import type { Activity, ActivityKind } from "@/lib/activities-data";
 
 export type TaskDialogDealOption = { id: string; title: string };
 
@@ -24,6 +24,7 @@ export function TaskDialog({
   dealId,
   dealTitle,
   deals,
+  presetKind,
 }: {
   open: boolean;
   onClose: () => void;
@@ -34,6 +35,8 @@ export function TaskDialog({
   dealId?: string | null;
   dealTitle?: string | null;
   deals?: TaskDialogDealOption[];
+  /** Tipo já marcado ao abrir (Agendar reunião da ficha do contato). */
+  presetKind?: ActivityKind;
 }) {
   const createMutation = useCreateActivity();
 
@@ -73,6 +76,7 @@ export function TaskDialog({
       presetDealTitle={dealTitle}
       availableDeals={deals}
       lockContact={Boolean(contactId)}
+      presetKind={presetKind}
     />
   );
 }

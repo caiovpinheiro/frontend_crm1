@@ -283,13 +283,58 @@ export interface ContactDetailDto {
   tags: { tag: { id: string; name: string; color: string | null } }[];
   deals: ContactDealDto[];
   notes: ContactNoteDto[];
-  conversations: { id: string }[];
+  conversations: ContactConversationDto[];
+}
+
+/**
+ * Conversa do contato como `GET /api/contacts/:id` devolve (até 50, mais
+ * recente primeiro). O backend não manda a última mensagem nem não lidas.
+ */
+export interface ContactConversationDto {
+  id: string;
+  channel?: string | null;
+  status?: "OPEN" | "RESOLVED" | "PENDING" | "SNOOZED" | string | null;
+  inboxName?: string | null;
+  updatedAt?: string | null;
+  assignedTo?: { id: string; name: string } | null;
 }
 
 export function fetchContact(id: string): Promise<ContactDetailDto> {
   return getJson<ContactDetailDto>(
     `/api/contacts/${id}`,
     "Erro ao carregar contato.",
+  );
+}
+
+type TimelineUser = { id: string; name: string } | null;
+
+/** Item de `GET /api/contacts/:id/timeline` (atividades, notas, negócios e chat interno). */
+export type ContactTimelineItemDto =
+  | {
+      kind: "activity";
+      at: string;
+      activity: {
+        id: string;
+        type: string;
+        title: string;
+        completed?: boolean;
+        user?: TimelineUser;
+        deal?: { id: string; title: string } | null;
+      };
+    }
+  | { kind: "note"; at: string; note: { id: string; content: string; user?: TimelineUser } }
+  | {
+      kind: "deal";
+      at: string;
+      event: "created" | "updated" | "closed";
+      deal: { id: string; title: string; status?: string | null; owner?: TimelineUser };
+    }
+  | { kind: "chat"; at: string; title: string; authorName: string | null };
+
+export function fetchContactTimeline(id: string): Promise<ContactTimelineItemDto[]> {
+  return getJson<ContactTimelineItemDto[]>(
+    `/api/contacts/${id}/timeline`,
+    "Erro ao carregar a linha do tempo.",
   );
 }
 

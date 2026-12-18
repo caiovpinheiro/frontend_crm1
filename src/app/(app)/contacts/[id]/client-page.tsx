@@ -34,22 +34,17 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { removeContactTag } from "@/features/directory-v2/api";
 import { useConfirm } from "@/hooks/use-confirm";
 import { entityPath, rewriteNumericPath } from "@/lib/public-path";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+
+import { ContactDetailD4 } from "./contact-detail-d4";
+import { LIFECYCLE_OPTIONS } from "./lifecycle";
 
 /**
  * /contacts/[id] — Detalhe + edição inline + delete.
  * Versão glassmorphism. Para ports avançados (custom fields, UTM,
  * timeline), use o v0 partindo deste arquivo.
+ * Com a nova interface (D4) ligada, a ficha é `ContactDetailD4`.
  */
-const LIFECYCLE_OPTIONS = [
-  { value: "SUBSCRIBER", label: "Assinante" },
-  { value: "LEAD", label: "Lead" },
-  { value: "MQL", label: "MQL" },
-  { value: "SQL", label: "SQL" },
-  { value: "OPPORTUNITY", label: "Oportunidade" },
-  { value: "CUSTOMER", label: "Cliente" },
-  { value: "EVANGELIST", label: "Evangelista" },
-  { value: "OTHER", label: "Outro" },
-] as const;
 
 type EditState = {
   name: string;
@@ -68,6 +63,11 @@ const EMPTY_EDIT: EditState = {
 };
 
 export default function ContactDetailClientPage({ id }: { id: string }) {
+  const d4 = useUiD4Active();
+  return d4 ? <ContactDetailD4 id={id} /> : <ContactDetailClassic id={id} />;
+}
+
+function ContactDetailClassic({ id }: { id: string }) {
   const router = useRouter();
   const confirm = useConfirm();
 
