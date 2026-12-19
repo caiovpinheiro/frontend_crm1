@@ -78,6 +78,7 @@ vi.mock("@/features/distribution/hooks", () => ({
   useRedistributeResponsible: () => ({ mutate: vi.fn(), isPending: false }),
   useDistributionLogs: () => ({ data: { pages: [{ items: [] }] }, isLoading: false, error: null, refetch: vi.fn() }),
 }));
+vi.mock("./historico-leads", () => ({ HistoricoLeads: () => <div>histórico por leads</div> }));
 vi.mock("./tab-equipe-leads", () => ({ TabEquipeLeads: () => <div>visão por leads</div> }));
 vi.mock("../client-page", () => ({ default: () => <div>tela clássica</div> }));
 vi.mock("@/features/distribution/edit-responsible-dialog", () => ({
@@ -224,6 +225,14 @@ describe("Distribuição D4 — cabeçalho e abas", () => {
     m.settings = { ...m.settings, data: { ...(m.settings.data as object), mode: "leads" } };
     render(<DistributionEntry />);
     expect(screen.getByText("visão por leads")).toBeTruthy();
+  });
+
+  it("?mode=leads&pane=ranking (link antigo) abre o Histórico por leads", () => {
+    m.search = "mode=leads&pane=ranking";
+    m.settings = { ...m.settings, data: { ...(m.settings.data as object), mode: "leads" } };
+    render(<DistributionEntry />);
+    expect(screen.getByRole("tab", { name: "Histórico" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByText("histórico por leads")).toBeTruthy();
   });
 });
 

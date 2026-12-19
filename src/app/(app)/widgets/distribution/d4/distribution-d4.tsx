@@ -102,9 +102,13 @@ export function DistributionD4() {
   const queueLive =
     canFetch && (isPageMockMode() || widgetFromApi === true || (widgetFromApi === undefined && cachedInstalled !== false));
 
-  // Aba ativa: `?tab=` (vocabulário novo e antigo; `?mode=leads` abre a Equipe).
+  // Aba ativa: `?tab=` (vocabulário novo e antigo; `?mode=leads` abre a Equipe ou, com `pane`, o Histórico).
   const visibleTabs = DIST_TAB_ORDER.filter((t) => DIST_TAB_PANELS[t.id]);
-  const requested = parseDistTab(searchParams.get("tab")) ?? (searchParams.get("mode") === "leads" ? "equipe" : null);
+  // Links antigos de Por Leads: `?mode=leads&pane=ranking|history` abre o Histórico; sem `pane`, a Equipe.
+  const legacyPane = searchParams.get("pane");
+  const requested =
+    parseDistTab(searchParams.get("tab")) ??
+    (searchParams.get("mode") === "leads" ? (legacyPane === "ranking" || legacyPane === "history" ? "historico" : "equipe") : null);
   const tab: DistTab = visibleTabs.some((t) => t.id === requested) ? requested! : "aovivo";
   const goTab = useCallback(
     (next: DistTab) => {

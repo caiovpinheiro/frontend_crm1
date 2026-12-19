@@ -5,6 +5,7 @@
  * período e "Carregar mais") e ranking. Mesmos hooks e mesmas regras de busca da clássica.
  */
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { IconSearch, IconTrophy, IconUserCheck } from "@tabler/icons-react";
 
 import { D4Avatar, D4State } from "@/components/crm/d4";
@@ -18,7 +19,8 @@ import type { DistTabContext } from "./tabs";
 type Pane = "history" | "ranking";
 
 export function HistoricoLeads({ ctx }: { ctx: DistTabContext }) {
-  const [pane, setPane] = useState<Pane>("history");
+  const searchParams = useSearchParams();
+  const [pane, setPane] = useState<Pane>(searchParams?.get("pane") === "ranking" ? "ranking" : "history");
   const [userId, setUserId] = useState("");
   const [search, setSearch] = useState("");
   const participants = useLeadsParticipants().data?.participants;
