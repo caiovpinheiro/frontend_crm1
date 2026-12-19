@@ -61,8 +61,9 @@ const cancel = () =>
 type Api = ReturnType<typeof useConfirm>;
 let api: Api;
 function Harness() {
-  api = useConfirm();
-  return <div id="host">{api.dialog}</div>;
+  const v = useConfirm();
+  React.useEffect(() => { api = v; });
+  return <div id="host">{v.dialog}</div>;
 }
 /** Abre o confirm e devolve a promise + um espião do desfecho. */
 async function ask(opts: ConfirmOptions) {

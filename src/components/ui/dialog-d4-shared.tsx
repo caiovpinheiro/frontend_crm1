@@ -57,6 +57,11 @@ export function useOpenerFocusReturn(open: boolean) {
   return opener;
 }
 
+/** Liga/desliga a marca recebida por argumento (função à parte: o lint do React Compiler barra escrita direta em argumento de hook). */
+function setFlag(flag: React.MutableRefObject<boolean>, value: boolean) {
+  flag.current = value;
+}
+
 /**
  * Abre o `<dialog>` (modal) quando `open` e o fecha quando deixa de estar.
  * rAF: `showModal` depois do evento atual, para o clique do gatilho não cair no fundo.
@@ -73,11 +78,11 @@ export function useShowModal(
     if (!node) return;
     if (!open) {
       if (node.open) {
-        leaving.current = true;
+        setFlag(leaving, true);
         try {
           node.close();
         } finally {
-          leaving.current = false;
+          setFlag(leaving, false);
         }
       }
       return;

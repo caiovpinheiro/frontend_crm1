@@ -34,7 +34,7 @@ const props = (over: Partial<React.ComponentProps<typeof OmnisearchResultsPanel>
   query: "ana",
   empty: false,
   total: 3,
-  children: <button role="option">hit</button>,
+  children: <button role="option" aria-selected="false">hit</button>,
   ...over,
 });
 

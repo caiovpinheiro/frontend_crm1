@@ -163,7 +163,10 @@
 .ui-d4 .d4-fld-rowtxt { display: grid; flex: 1; gap: 2px; min-width: 0; }
 .ui-d4 .d4-fld-rowtxt > label { cursor: pointer; }
 .ui-d4 .d4-fld-rowdesc { color: var(--muted-foreground); font: var(--d-type-meta); }
-.ui-d4 .d4-fld-row[data-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+/* Linha desligada sem opacity (a descrição caía a 2,08:1 no axe): o texto vai para o muted-foreground e o controle de dentro já se apaga sozinho. */
+.ui-d4 .d4-fld-row[data-disabled="true"] { color: var(--muted-foreground); cursor: not-allowed; }
+.ui-d4 .d4-fld-row[data-disabled="true"] label, .ui-d4 .d4-fld-row[data-disabled="true"] > input { cursor: not-allowed; }
+.ui-d4 .d4-fld-check[data-disabled="true"] > input { opacity: 0.55; }
 /* Só leitura (interruptor, caixa, cartão): mesmo desenho do campo de texto readonly (sem fundo, filete), contraste normal, sem hover. */
 .ui-d4 .d4-fld-row[data-readonly="true"], .ui-d4 .d4-opt[data-readonly="true"] { background: transparent; box-shadow: inset 0 0 0 1px var(--d-divider); cursor: default; }
 .ui-d4 .d4-fld-row[data-readonly="true"] label, .ui-d4 .d4-fld-row[data-readonly="true"] > input, .ui-d4 .d4-fld-check[data-readonly="true"] > input, .ui-d4 .d4-opt[data-readonly="true"] > input, .ui-d4 .d4-sw[data-readonly="true"] { cursor: default; }

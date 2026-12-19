@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 /** ui/select próprio aberto dentro de janela: Esc fecha só a lista, só na D4. */
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

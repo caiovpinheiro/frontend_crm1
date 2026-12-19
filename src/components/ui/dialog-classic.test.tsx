@@ -399,7 +399,8 @@ describe("Dialog (clássica) — portal de destino e foco", () => {
   it("publica o próprio <dialog> no ModalPortalContext (popovers internos portam para dentro dele)", async () => {
     let seen: HTMLElement | null = null;
     function Probe() {
-      seen = useModalPortalContainer();
+      const v = useModalPortalContainer();
+      React.useEffect(() => { seen = v; });
       return null;
     }
     render(

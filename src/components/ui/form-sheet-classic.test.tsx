@@ -51,8 +51,6 @@ afterEach(() => {
 
 const flushRaf = () => act(async () => { await new Promise((r) => setTimeout(r, 30)); });
 const dlgEl = () => document.querySelector("dialog") as HTMLDialogElement;
-/** Primeiro pointerdown com o modal aberto: libera o dismiss (regra do primeiro clique). */
-const unlock = () => act(() => { fireEvent.pointerDown(window); });
 /** Esc nativo do <dialog>. */
 const cancel = () =>
   act(() => { dlgEl().dispatchEvent(new Event("cancel", { cancelable: true, bubbles: false })); });

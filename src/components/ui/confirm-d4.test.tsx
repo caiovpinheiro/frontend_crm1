@@ -27,8 +27,9 @@ const esc = () => act(() => { fireEvent.keyDown(dlg()!, { key: "Escape" }); });
 
 let api: ReturnType<typeof useConfirm>;
 function Harness() {
-  api = useConfirm();
-  return <div>{api.dialog}</div>;
+  const v = useConfirm();
+  React.useEffect(() => { api = v; });
+  return <div>{v.dialog}</div>;
 }
 async function ask(opts: ConfirmOptions) {
   render(<Harness />);
@@ -160,7 +161,7 @@ describe("useConfirm (D4)", () => {
 
 describe("ConfirmProvider (D4)", () => {
   let ask2!: ReturnType<typeof useConfirmCtx>;
-  function Grab() { ask2 = useConfirmCtx(); return null; }
+  function Grab() { const v = useConfirmCtx(); React.useEffect(() => { ask2 = v; }); return null; }
 
   it("destrutivo por variant ou destructive; typeToConfirm; segundo confirm() resolve o primeiro com false", async () => {
     render(<ConfirmProvider><Grab /></ConfirmProvider>);

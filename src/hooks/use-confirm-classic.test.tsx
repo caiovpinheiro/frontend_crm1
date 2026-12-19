@@ -60,7 +60,8 @@ const cancel = () =>
 
 let confirm!: ReturnType<typeof useConfirm>;
 function Grab() {
-  confirm = useConfirm();
+  const v = useConfirm();
+  React.useEffect(() => { confirm = v; });
   return null;
 }
 function setup() {

@@ -62,11 +62,6 @@ afterEach(() => {
 
 const flushRaf = () => act(async () => { await new Promise((r) => setTimeout(r, 30)); });
 const dlgEl = () => document.querySelector("dialog") as HTMLDialogElement;
-/** Primeiro pointerdown com o modal aberto: libera o dismiss (regra do primeiro clique). */
-const unlock = () => act(() => { fireEvent.pointerDown(window); });
-/** Esc nativo do <dialog>. */
-const cancel = () =>
-  act(() => { dlgEl().dispatchEvent(new Event("cancel", { cancelable: true, bubbles: false })); });
 
 function Basic(p: { open?: boolean; onOpenChange?: (o: boolean) => void; side?: "top" | "bottom" | "left" | "right"; className?: string }) {
   return (
@@ -325,7 +320,8 @@ describe("Sheet (clássica) — portal e foco", () => {
   it("publica o <dialog> no ModalPortalContext", async () => {
     let seen: HTMLElement | null = null;
     function Probe() {
-      seen = useModalPortalContainer();
+      const v = useModalPortalContainer();
+      React.useEffect(() => { seen = v; });
       return null;
     }
     render(

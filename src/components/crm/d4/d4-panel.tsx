@@ -44,6 +44,9 @@ export type D4PanelVariant = "column" | "drawer";
 export type D4PanelSide = "right" | "left";
 
 /** Larguras do `drawer`, antes da escala `--d-scale`. */
+/** Montado no cliente (no servidor, falso): sem setState em efeito. */
+const noopSubscribe = () => () => {};
+
 const WIDTH_CLASS: Record<D4PanelSize, string> = {
   sm: "w-[380px]",
   md: "w-[420px]",
@@ -106,8 +109,7 @@ export const D4PanelDrawer = React.forwardRef<HTMLDialogElement, D4PanelDrawerPr
   const nodeRef = React.useRef<HTMLDialogElement | null>(null);
   const panelRef = React.useRef<HTMLDivElement>(null);
   const [node, setNode] = React.useState<HTMLDialogElement | null>(null);
-  const [mounted, setMounted] = React.useState(false);
-  React.useEffect(() => setMounted(true), []);
+  const mounted = React.useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   const leaving = React.useRef(false);
   const setRefs = React.useCallback(
@@ -164,7 +166,7 @@ export const D4PanelDrawer = React.forwardRef<HTMLDialogElement, D4PanelDrawerPr
             if (e.defaultPrevented || !dismissOnOutside) return;
             if (e.target === nodeRef.current && pressedOutside.current) requestClose("outside");
           }}
-          onKeyDown={escapeKeyHandler(() => nodeRef.current, requestClose, onKeyDown)}
+          onKeyDown={(e) => escapeKeyHandler(() => nodeRef.current, requestClose, onKeyDown)(e)}
           onCancel={(e) => {
             // `cancel` de <input type="file"> borbulha até aqui.
             if (e.target !== nodeRef.current) return;
@@ -485,7 +487,7 @@ function D4PanelColumn({
           data-d4-panel="column"
           role={nested ? "region" : undefined}
           className="relative flex h-full flex-col overflow-hidden"
-          onKeyDown={escapeKeyHandler(() => nodeRef.current, requestClose)}
+          onKeyDown={(e) => escapeKeyHandler(() => nodeRef.current, requestClose)(e)}
         >
           <PanelParts {...parts} />
         </aside>
