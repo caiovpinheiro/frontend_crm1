@@ -14,6 +14,11 @@ export type UiVariant = "classic" | "d4";
 export const UI_VARIANT_STORAGE_KEY = "crm-ui";
 export const UI_D4_CLASS = "ui-d4";
 
+/** A nova interface está aplicada agora? Leitura direta do `<html>` (para funções que não são hooks). */
+export function isUiD4Now(): boolean {
+  return typeof document !== "undefined" && document.documentElement.classList.contains(UI_D4_CLASS);
+}
+
 /** Flag de build. `process.env.NEXT_PUBLIC_*` é embutido pelo Next no `next build`. */
 export function isUiD4ToggleEnabled(): boolean {
   return process.env.NEXT_PUBLIC_UI_D4_TOGGLE === "1";

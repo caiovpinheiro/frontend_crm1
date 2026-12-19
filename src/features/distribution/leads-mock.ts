@@ -29,7 +29,56 @@ function slotsFor(weight: number, lastAssignedAt: string | null) {
   }));
 }
 
+/** Dados da interface atual (iguais aos de sempre). */
 export const MOCK_LEADS_PARTICIPANTS: LeadsParticipantsResponse = {
+  participants: [
+    {
+      userId: "u-mock-1",
+      name: "Ana Souza",
+      email: "ana@example.com",
+      avatarUrl: null,
+      status: "ACTIVE",
+      weight: 3,
+      note: "Fecha bem no período da manhã.",
+      slots: slotsFor(3, ago(8)),
+      totalReceived: 42,
+      departments: [{ id: "d-com", name: "Comercial" }],
+      createdAt: ago(60 * 24 * 7),
+      updatedAt: ago(60),
+    },
+    {
+      userId: "u-mock-2",
+      name: "Bruno Lima",
+      email: "bruno@example.com",
+      avatarUrl: null,
+      status: "ACTIVE",
+      weight: 1,
+      note: "",
+      slots: slotsFor(1, ago(32)),
+      totalReceived: 14,
+      departments: [{ id: "d-fin", name: "Financeiro" }],
+      createdAt: ago(60 * 24 * 7),
+      updatedAt: ago(90),
+    },
+    {
+      userId: "u-mock-3",
+      name: "Carla Mendes",
+      email: "carla@example.com",
+      avatarUrl: null,
+      status: "INACTIVE",
+      weight: 0,
+      note: "Afastada até o fim do mês.",
+      slots: slotsFor(0, null),
+      totalReceived: 27,
+      departments: [],
+      createdAt: ago(60 * 24 * 6),
+      updatedAt: ago(200),
+    },
+  ],
+};
+
+/** Dados fictícios só da D4 (departamentos e elegibilidade ilustrativos). */
+export const MOCK_LEADS_PARTICIPANTS_D4: LeadsParticipantsResponse = {
   participants: [
     {
       userId: "u-mock-1",
@@ -116,7 +165,23 @@ export const MOCK_LEADS_DEPARTMENT_SUMMARY: LeadsDepartmentSummaryDto[] = [
   { departmentId: "d-sup", name: "Suporte", color: "#0EA5E9", icon: "headset", totalMembers: 3, activeMembers: 3, inactiveMembers: 0, eligibleMembers: 0, hasEnabledRule: false, availableNow: false, nextChangeAt: null, nextChangeKind: null, rules: [] },
 ];
 
+/** Dados da interface atual (iguais aos de sempre). */
 export const MOCK_LEADS_STATS: LeadsStatsResponse = {
+  total: 83,
+  byUser: [
+    { userId: "u-mock-1", name: "Ana Souza", count: 42 },
+    { userId: "u-mock-2", name: "Bruno Lima", count: 14 },
+    { userId: "u-mock-3", name: "Carla Mendes", count: 27 },
+  ],
+  ranking: [
+    { userId: "u-mock-1", name: "Ana Souza", count: 42 },
+    { userId: "u-mock-3", name: "Carla Mendes", count: 27 },
+    { userId: "u-mock-2", name: "Bruno Lima", count: 14 },
+  ],
+};
+
+/** Dados fictícios só da D4. */
+export const MOCK_LEADS_STATS_D4: LeadsStatsResponse = {
   total: 105,
   byUser: [
     { userId: "u-mock-1", name: "Ana Souza", count: 42 },

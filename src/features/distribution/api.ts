@@ -12,6 +12,7 @@
 import { apiUrl } from "@/lib/api";
 import { isPageMockMode } from "@/lib/page-mock-mode";
 import { isPreviewMode } from "@/lib/preview-mode";
+import { isUiD4Now } from "@/lib/ui-variant";
 
 import type {
   AgentOnlineStatus,
@@ -83,8 +84,8 @@ async function sendJson<T>(
 }
 
 export function fetchResponsibles(): Promise<ResponsiblesResponse> {
-  // No preview o `fetch` é atendido por `preview-mocks` (mudanças ficam em memória).
-  if (isPageMockMode() && !isPreviewMode()) {
+  // Só na D4 e no preview o `fetch` é atendido por `preview-mocks` (mudanças ficam em memória); a clássica mostra o que sempre mostrou.
+  if (isPageMockMode() && !(isPreviewMode() && isUiD4Now())) {
     return Promise.resolve(MOCK_DISTRIBUTION_RESPONSIBLES);
   }
   return getJson<ResponsiblesResponse>(
@@ -193,8 +194,8 @@ export function fetchPending(opts?: {
   cursor?: string | null;
   limit?: number;
 }): Promise<PendingResponse> {
-  // No preview o `fetch` é atendido por `preview-mocks` (mudanças ficam em memória).
-  if (isPageMockMode() && !isPreviewMode()) {
+  // Só na D4 e no preview o `fetch` é atendido por `preview-mocks` (mudanças ficam em memória); a clássica mostra o que sempre mostrou.
+  if (isPageMockMode() && !(isPreviewMode() && isUiD4Now())) {
     return Promise.resolve(MOCK_DISTRIBUTION_PENDING);
   }
   const sp = new URLSearchParams();

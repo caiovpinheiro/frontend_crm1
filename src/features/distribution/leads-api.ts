@@ -6,13 +6,16 @@
 
 import { apiUrl } from "@/lib/api";
 import { isPageMockMode } from "@/lib/page-mock-mode";
+import { isUiD4Now } from "@/lib/ui-variant";
 
 import {
   MOCK_LEADS_HISTORY,
   MOCK_LEADS_DEPARTMENT_SUMMARY,
   MOCK_LEADS_PARTICIPANTS,
+  MOCK_LEADS_PARTICIPANTS_D4,
   MOCK_LEADS_SETTINGS,
   MOCK_LEADS_STATS,
+  MOCK_LEADS_STATS_D4,
 } from "./leads-mock";
 import type {
   BulkAddLeadsParticipantsInput,
@@ -83,6 +86,9 @@ async function sendJson<T>(
   }
 }
 
+/** Participantes fictícios: a D4 tem os seus (a clássica mantém os de sempre). */
+const mockParticipants = () => (isUiD4Now() ? MOCK_LEADS_PARTICIPANTS_D4 : MOCK_LEADS_PARTICIPANTS);
+
 export function fetchLeadsSettings(): Promise<LeadsSettingsResponse> {
   if (isPageMockMode()) return Promise.resolve({ ...MOCK_LEADS_SETTINGS });
   return getJson<LeadsSettingsResponse>(
@@ -113,7 +119,7 @@ export function fetchLeadsDepartmentRulesSummary(): Promise<LeadsDepartmentRules
     return Promise.resolve({
       rulesEnabled: MOCK_LEADS_SETTINGS.departmentRulesEnabled,
       serverNow: new Date().toISOString(),
-      departments: MOCK_LEADS_DEPARTMENT_SUMMARY,
+      departments: isUiD4Now() ? MOCK_LEADS_DEPARTMENT_SUMMARY : [],
     });
   }
   return getJson<LeadsDepartmentRulesSummary>(
@@ -155,7 +161,7 @@ export function deleteLeadsDepartmentRule(id: string): Promise<{ ok: true }> {
 }
 
 export function fetchLeadsParticipants(): Promise<LeadsParticipantsResponse> {
-  if (isPageMockMode()) return Promise.resolve(MOCK_LEADS_PARTICIPANTS);
+  if (isPageMockMode()) return Promise.resolve(mockParticipants());
   return getJson<LeadsParticipantsResponse>(
     "/api/distribution/leads/participants",
     "Erro ao carregar participantes.",
@@ -169,7 +175,7 @@ export function updateLeadsParticipant(
   // Modo mock: grava em memória (sem backend) — os botões de peso/status da
   // página respondem em demo/dev local.
   if (isPageMockMode()) {
-    const p = MOCK_LEADS_PARTICIPANTS.participants.find(
+    const p = mockParticipants().participants.find(
       (x) => x.userId === userId,
     );
     if (p) {
@@ -220,7 +226,7 @@ export function bulkAddLeadsParticipants(
     return Promise.resolve({
       added: input.userIds.length,
       skipped: 0,
-      participants: MOCK_LEADS_PARTICIPANTS.participants,
+      participants: mockParticipants().participants,
     });
   }
   return sendJson<BulkAddLeadsParticipantsResponse>(
@@ -248,7 +254,7 @@ function historySearchParams(
 export function fetchLeadsStats(
   filters: LeadsHistoryFilters,
 ): Promise<LeadsStatsResponse> {
-  if (isPageMockMode()) return Promise.resolve(MOCK_LEADS_STATS);
+  if (isPageMockMode()) return Promise.resolve(isUiD4Now() ? MOCK_LEADS_STATS_D4 : MOCK_LEADS_STATS);
   const qs = historySearchParams(filters, null);
   return getJson<LeadsStatsResponse>(
     `/api/distribution/leads/stats${qs ? `?${qs}` : ""}`,

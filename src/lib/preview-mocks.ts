@@ -21,6 +21,7 @@
  */
 
 import { AI_AGENT_ROUTES } from "@/lib/preview-mocks-ai-agents";
+import { isUiD4Now } from "@/lib/ui-variant";
 
 type MockHandler = (url: URL, init?: RequestInit) => unknown;
 
@@ -1428,6 +1429,12 @@ function distScheduleBody(init?: RequestInit) {
   return parseMockBody(init) as Record<string, unknown>;
 }
 
+type MockRoute = { test: (url: URL, method: string) => boolean; handler: MockHandler };
+
+/** Rotas fictícias da Distribuição só valem na D4: a interface atual responde como sempre respondeu. */
+const distOnlyD4 = (routes: MockRoute[]): MockRoute[] =>
+  routes.map((r) => ({ test: (u, m) => isUiD4Now() && r.test(u, m), handler: r.handler }));
+
 const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandler }[] = [
   /* ── Relatórios de mensageria (/reports) ── */
   {
@@ -1532,8 +1539,10 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
     handler: () => ({ scopeGrants: { canViewAll: true, canAssign: true, canResolve: true, canDelete: false } }),
   },
   /* ── Distribuição: departamentos (lista e edição) ── */
+  ...distOnlyD4([
   {
-    test: (u) => u.pathname === "/api/settings/departments",
+    // A lista nova de departamentos só vale na própria tela; nas outras telas seguem Vendas e Suporte.
+    test: (u) => u.pathname === "/api/settings/departments" && typeof window !== "undefined" && window.location.pathname.startsWith("/widgets/distribution"),
     handler: () => DIST_DEPTS.map((d) => ({ ...d, _count: { conversations: 12, members: DIST_PEOPLE.filter((p) => p.deptIds.includes(d.id)).length } })),
   },
   {
@@ -1682,6 +1691,14 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
       }
       return { ...(p?.schedule ?? {}), participates: p?.participates, visibleInCoverage: p?.visibleInCoverage };
     },
+  },
+  ]),
+  {
+    test: (u) => u.pathname === "/api/settings/departments",
+    handler: () => [
+      { id: "dept-vendas", name: "Vendas", color: "#3B82F6", icon: "briefcase", createdAt: "2026-01-10T10:00:00Z" },
+      { id: "dept-suporte", name: "Suporte", color: "#10B981", icon: "headset", createdAt: "2026-01-10T10:00:00Z" },
+    ],
   },
 
   /* ── Demandas ── */

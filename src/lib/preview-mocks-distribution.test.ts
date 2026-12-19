@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { findMockResponse } from "./preview-mocks";
 
@@ -11,7 +11,15 @@ const call = async (path: string, method = "GET", body?: unknown) => {
   return res!.json();
 };
 
+const html = (on: boolean) => ({ documentElement: { classList: { contains: (c: string) => on && c === "ui-d4" } } });
+
 describe("dados fictícios da Distribuição", () => {
+  beforeAll(() => {
+    vi.stubGlobal("document", html(true));
+    vi.stubGlobal("window", { location: { pathname: "/widgets/distribution" } });
+  });
+  afterAll(() => vi.unstubAllGlobals());
+
   it("há um responsável para cada motivo de bloqueio", async () => {
     const { responsibles } = await call("/api/distribution/responsibles");
     const reasons = new Set(responsibles.flatMap((r: { blockedReasons: string[] }) => r.blockedReasons));
@@ -65,5 +73,31 @@ describe("dados fictícios da Distribuição", () => {
     expect((await call("/api/distribution/logs?limit=40")).items.length).toBeGreaterThan(8);
     expect((await call("/api/distribution/department-stats")).departments.length).toBe(4);
     expect((await call("/api/agents/schedules")).agents.length).toBeGreaterThan(8);
+  });
+});
+
+describe("interface atual (sem D4)", () => {
+  it("não recebe os dados fictícios da Distribuição nem a lista nova de departamentos", async () => {
+    vi.stubGlobal("document", html(false));
+    vi.stubGlobal("window", { location: { pathname: "/widgets/distribution" } });
+    try {
+      const resp = findMockResponse(new URL("/api/distribution/responsibles", "http://x"), { method: "GET" });
+      expect(resp!.headers.get("X-Preview-Mock")).toBe("1-fallback");
+      const depts = await findMockResponse(new URL("/api/settings/departments", "http://x"), { method: "GET" })!.json();
+      expect(depts.map((d: { name: string }) => d.name)).toEqual(["Vendas", "Suporte"]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("na D4, fora da tela de Distribuição, os departamentos seguem Vendas e Suporte", async () => {
+    vi.stubGlobal("document", html(true));
+    vi.stubGlobal("window", { location: { pathname: "/contacts" } });
+    try {
+      const depts = await findMockResponse(new URL("/api/settings/departments", "http://x"), { method: "GET" })!.json();
+      expect(depts.map((d: { name: string }) => d.name)).toEqual(["Vendas", "Suporte"]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
