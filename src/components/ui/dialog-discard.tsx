@@ -5,8 +5,8 @@ import * as React from "react";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 
 /**
- * "Descartar alterações?" da janela com `dirty` (só D4). Ponto único: quando a
- * confirmação nova da D4 existir, é só trocar o hook aqui.
+ * "Descartar alterações?" da janela com `dirty` (só D4). Usa a confirmação
+ * destrutiva da D4 (via `useConfirm`): "Continuar editando" tem o foco; Esc também continua.
  */
 export function DialogDiscardPrompt({ onAnswer }: { onAnswer: (discard: boolean) => void }) {
   const { confirm, dialog } = useConfirm();

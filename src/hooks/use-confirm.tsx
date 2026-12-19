@@ -18,6 +18,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 /**
  * Mesma forma de `ConfirmOptions` de `@/components/ui/confirm-dialog`, para
@@ -33,6 +35,10 @@ type ConfirmOptions = {
   variant?: "default" | "destructive";
   /** Alias de `variant: "destructive"` (chamadas no estilo do confirm-dialog). */
   destructive?: boolean;
+  /** Só D4: o que acontece ao confirmar (lista no modo destrutivo). */
+  consequences?: React.ReactNode[];
+  /** Só D4: texto exato a digitar para liberar o botão (ação em massa). */
+  typeToConfirm?: string;
 };
 
 type ConfirmFn = (opts: ConfirmOptions) => Promise<boolean>;
@@ -46,20 +52,25 @@ export function useConfirm(): ConfirmFn {
 }
 
 export function ConfirmProvider({ children }: { children: React.ReactNode }) {
+  const d4 = useUiD4Active();
   const [open, setOpen] = useState(false);
   const [opts, setOpts] = useState<ConfirmOptions>({
     description: "",
   });
 
+  const [turn, setTurn] = useState(0);
   const resolveRef = useRef<((value: boolean) => void) | null>(null);
 
   const confirm = useCallback<ConfirmFn>((options) => {
+    // D4: o confirm anterior ainda aberto não fica pendurado.
+    if (d4) resolveRef.current?.(false);
     setOpts(options);
+    setTurn((t) => t + 1);
     setOpen(true);
     return new Promise<boolean>((resolve) => {
       resolveRef.current = resolve;
     });
-  }, []);
+  }, [d4]);
 
   function handleResult(result: boolean) {
     setOpen(false);
@@ -70,6 +81,21 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   return (
     <ConfirmContext.Provider value={confirm}>
       {children}
+      {d4 ? (
+        <ConfirmDialogD4
+          open={open}
+          turn={turn}
+          title={opts.title ?? "Confirmação"}
+          description={opts.description}
+          confirmLabel={opts.confirmLabel}
+          cancelLabel={opts.cancelLabel}
+          destructive={opts.variant === "destructive" || opts.destructive}
+          consequences={opts.consequences}
+          typeToConfirm={opts.typeToConfirm}
+          onCancel={() => handleResult(false)}
+          onConfirm={() => handleResult(true)}
+        />
+      ) : (
       <AlertDialog open={open} onOpenChange={(v) => !v && handleResult(false)}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -95,6 +121,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      )}
     </ConfirmContext.Provider>
   );
 }

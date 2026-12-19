@@ -89,6 +89,23 @@
   .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > button { min-height: 48px; }
 }
 
+/* ═══ Confirmação (ui/confirm-d4.tsx; AlertDialog direto ganha só a pele de botão e o foco) ═══
+   Protótipo: .confirm-list d4.html:565-567, dialog alertdialog d4.html:1055-1074. */
+.ui-d4 [data-d4-part="confirm-stack"] { display: flex; align-items: flex-start; gap: 16px; }
+.ui-d4 [data-d4-part="confirm-text"] { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
+.ui-d4 [data-d4-part="confirm-ic"] { display: grid; flex: none; width: 48px; height: 48px; place-items: center; border-radius: 16px; background: var(--status-danger-soft); color: var(--status-danger-fg); }
+.ui-d4 [data-d4-part="confirm-list"] { display: grid; gap: 8px; margin: 0; padding: 14px 16px; border-radius: 16px; background: var(--status-danger-soft); list-style: none; font: var(--d-type-body); }
+.ui-d4 [data-d4-part="confirm-list"] > li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.ui-d4 [data-d4-part="confirm-list"] > li > svg { flex: none; margin-top: 2px; color: var(--status-danger-fg); }
+.ui-d4 [data-d4-part="confirm-type"] { display: grid; gap: 8px; }
+.ui-d4 [data-d4-part="confirm-type"] input { width: 100%; min-height: var(--d-control); padding: 0 14px; }
+.ui-d4 [data-d4-part="confirm-error"] { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--status-danger-fg); font: var(--d-type-label); }
+.ui-d4 [data-d4-part="confirm-error"] > svg { flex: none; margin-top: 1px; }
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > [aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+@media (hover: hover) {
+  .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > [data-d4-variant="primary"][aria-disabled="true"]:hover { background: var(--primary); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ui-d4 [data-d4-part="dlg"]:is(dialog) > [data-d4-part="dlg-panel"] { animation: none; }
   .ui-d4 .d4-layer > .d4-layer-panel { animation: none; }
