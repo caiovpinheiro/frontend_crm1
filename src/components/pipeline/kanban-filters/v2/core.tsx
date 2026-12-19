@@ -38,6 +38,7 @@ import {
 import { UserAvatar } from "@/components/crm/user-avatar";
 import { useModalPortalContainer } from "@/components/ui/modal-portal-context";
 import { DatePicker } from "@/components/ui/date-picker";
+import { MoneyInput, moneyToFilter } from "@/components/ui/money-input";
 
 import {
   DATE_PRESET_LABELS,
@@ -1007,19 +1008,19 @@ export function ValueSection({ draft, setDraftField }: SectionProps) {
       }}
     >
       <div className="flex items-center gap-2">
-        <input
-          type="number"
+        <MoneyInput
+          as="input"
           placeholder="Mínimo"
           value={draft.valueFrom ?? ""}
-          onChange={(e) => setDraftField("valueFrom", e.target.value !== "" ? Number(e.target.value) : undefined)}
+          onValueChange={(v) => setDraftField("valueFrom", moneyToFilter(v))}
           className="h-9 w-full rounded-lg border border-[var(--glass-border)] bg-[var(--glass-bg-modal,#fff)] px-3 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] shadow-none outline-none transition-colors hover:bg-[var(--color-primary-soft)] focus:border-[var(--brand-primary)]/40 focus:ring-2 focus:ring-[var(--brand-primary)]/20"
         />
         <span className="shrink-0 text-[12px] text-ink-subtle">–</span>
-        <input
-          type="number"
+        <MoneyInput
+          as="input"
           placeholder="Máximo"
           value={draft.valueTo ?? ""}
-          onChange={(e) => setDraftField("valueTo", e.target.value !== "" ? Number(e.target.value) : undefined)}
+          onValueChange={(v) => setDraftField("valueTo", moneyToFilter(v))}
           className="h-9 w-full rounded-lg border border-[var(--glass-border)] bg-[var(--glass-bg-modal,#fff)] px-3 text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] shadow-none outline-none transition-colors hover:bg-[var(--color-primary-soft)] focus:border-[var(--brand-primary)]/40 focus:ring-2 focus:ring-[var(--brand-primary)]/20"
         />
       </div>

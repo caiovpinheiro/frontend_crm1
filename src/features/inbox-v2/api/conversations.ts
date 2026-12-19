@@ -9,12 +9,14 @@
 
 import { apiUrl } from "@/lib/api";
 
-import type {
-  ConversationListResponse,
-  ConversationListRow,
-  InboxFilters,
-  InboxTab,
-  TabCounts,
+import {
+  INBOX_SELECT_ALL_BLOCKED_MESSAGE,
+  inboxFiltersBlockSelectAll,
+  type ConversationListResponse,
+  type ConversationListRow,
+  type InboxFilters,
+  type InboxTab,
+  type TabCounts,
 } from "./types";
 
 export interface ListConversationsParams extends InboxFilters {
@@ -418,12 +420,23 @@ export interface BulkActionResult {
 export async function postBulkAction(
   ids: string[],
   action: BulkAction,
-  extra?: Record<string, unknown>,
+  extra?: Record<string, unknown> & { allInFilter?: boolean; filters?: InboxFilters },
 ): Promise<BulkActionResult> {
+  // Última trava: o servidor ignora estes filtros e o lote agiria sobre
+  // conversas que a pessoa não está vendo. Encerrar em massa não tem volta.
+  if (extra?.allInFilter && inboxFiltersBlockSelectAll(extra.filters ?? {})) {
+    throw new Error(INBOX_SELECT_ALL_BLOCKED_MESSAGE);
+  }
+  // Ordenação não faz parte do contrato do lote (undefined some no JSON).
+  const filters = extra?.filters && {
+    ...extra.filters,
+    sortBy: undefined,
+    sortOrder: undefined,
+  };
   const res = await fetch(apiUrl("/api/conversations/bulk"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ ids, action, ...extra }),
+    body: JSON.stringify({ ids, action, ...extra, filters }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {

@@ -313,16 +313,6 @@ function costTitle(a: V2AgentRow): string {
     : "Gasto estimado pelo preço do modelo.";
 }
 
-function PowerBadge({ active }: { active: boolean }) {
-  return active ? (
-    <D4Badge tone="success" icon={<IconCircleCheck aria-hidden />}>
-      Ligado
-    </D4Badge>
-  ) : (
-    <D4Badge icon={<IconPlayerPause aria-hidden />}>Desligado</D4Badge>
-  );
-}
-
 function VersionBadge({ agent }: { agent: V2AgentRow }) {
   const v = agent.lastVersionNumber ?? 0;
   if (v === 0) return <D4Badge>Nunca publicado</D4Badge>;
@@ -390,7 +380,7 @@ function AgentCard({
         <span className="d4-scard-ic d4-ag-ic" data-d4-tone={a.active ? "ai" : undefined} aria-hidden>
           <IconRobot />
         </span>
-        <PowerBadge active={a.active} />
+        {/* Sem selo "Ligado/Desligado": a chave já diz, e o selo quebrava a linha. */}
         <VersionBadge agent={a} />
         <span className="d4-tk-spacer" />
         <PowerSwitch agent={a} pending={toggling} onToggle={onToggle} />

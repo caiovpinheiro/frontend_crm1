@@ -48,19 +48,6 @@ const PAGE_SIZE = 50;
 
 export const INBOX_CONVERSATIONS_QUERY_PREFIX = "inbox-conversations";
 
-/** Campos da URL que o Inbox filtra no client — fora da queryKey da lista. */
-export function inboxListServerFilters(filters: InboxFilters): InboxFilters {
-  const {
-    lastMessageDirection: _direction,
-    lastMessageFrom: _from,
-    lastMessageTo: _to,
-    createdFrom: _createdFrom,
-    createdTo: _createdTo,
-    ...serverFilters
-  } = filters;
-  return serverFilters;
-}
-
 function tabCountsFilterKey(filters: InboxFilters) {
   return {
     ownerIds: filters.ownerIds ?? (filters.ownerId ? [filters.ownerId] : []),
