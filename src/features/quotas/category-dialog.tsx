@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MoneyInput } from "@/components/ui/money-input";
 import { apiUrl } from "@/lib/api";
+import { SelectSwitch } from "@/components/crm/d4/d4-select-switch";
 
 type CategoryDetail = {
   id: string;
@@ -289,16 +290,17 @@ export function CategoryDialog({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label>Tipo</Label>
-                <select
+                <SelectSwitch
+                  d4Label="Tipo"
+                  d4ClassName="mt-1 w-full"
                   value={discountType}
-                  onChange={(e) =>
-                    setDiscountType(e.target.value as "PERCENT" | "FIXED")
-                  }
+                  onValueChange={(v) => setDiscountType(v as "PERCENT" | "FIXED")}
                   className="mt-1 h-9 w-full rounded-md border border-[var(--glass-border)] bg-white px-2 text-sm"
-                >
-                  <option value="PERCENT">Percentual (%)</option>
-                  <option value="FIXED">Valor fixo (R$)</option>
-                </select>
+                  options={[
+                    { value: "PERCENT", label: "Percentual (%)" },
+                    { value: "FIXED", label: "Valor fixo (R$)" },
+                  ]}
+                />
               </div>
               <div>
                 <Label>Valor *</Label>
@@ -327,18 +329,14 @@ export function CategoryDialog({
           <p className={sectionTitleClass}>Escopo por produto</p>
           <div>
             <Label>Produto (opcional)</Label>
-            <select
+            <SelectSwitch
+              d4Label="Produto"
+              d4ClassName="mt-1 w-full"
               value={productId}
-              onChange={(e) => setProductId(e.target.value)}
+              onValueChange={setProductId}
               className="mt-1 h-9 w-full rounded-md border border-[var(--glass-border)] bg-white px-2 text-sm"
-            >
-              <option value="">Qualquer produto/curso</option>
-              {products.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
+              options={[{ value: "", label: "Qualquer produto/curso" }, ...products.map((p) => ({ value: p.id, label: p.name }))]}
+            />
             <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
               Deixe em branco para valer independente do curso (ex.: “Balcão”,
               “Estratégico” aplicam a qualquer curso).
@@ -388,16 +386,17 @@ export function CategoryDialog({
             </div>
             <div className="sm:col-span-2">
               <Label>Modo de cálculo</Label>
-              <select
+              <SelectSwitch
+                d4Label="Modo de cálculo"
+                d4ClassName="mt-1 w-full"
                 value={calcMode}
-                onChange={(e) =>
-                  setCalcMode(e.target.value as "CASCADE" | "SUM_SIMPLE")
-                }
+                onValueChange={(v) => setCalcMode(v as "CASCADE" | "SUM_SIMPLE")}
                 className="mt-1 h-9 w-full rounded-md border border-[var(--glass-border)] bg-white px-2 text-sm"
-              >
-                <option value="CASCADE">Cascata (padrão)</option>
-                <option value="SUM_SIMPLE">Soma simples</option>
-              </select>
+                options={[
+                  { value: "CASCADE", label: "Cascata (padrão)" },
+                  { value: "SUM_SIMPLE", label: "Soma simples" },
+                ]}
+              />
             </div>
           </div>
           <div className="mt-3 flex items-center gap-2">
@@ -436,29 +435,25 @@ export function CategoryDialog({
                   <div key={i} className="grid grid-cols-12 items-end gap-2">
                     <div className="col-span-6">
                       <Label className="text-[11px]">Unidade</Label>
-                      <select
+                      <SelectSwitch
+                        d4Label="Unidade"
+                        d4ClassName="mt-1 w-full"
                         value={a.orgUnitId ?? ""}
-                        onChange={(e) =>
+                        onValueChange={(v) =>
                           setAllocs((arr) =>
                             arr.map((x, j) =>
                               j === i
                                 ? {
                                     ...x,
-                                    orgUnitId: e.target.value || null,
+                                    orgUnitId: v || null,
                                   }
                                 : x,
                             ),
                           )
                         }
                         className="mt-1 h-9 w-full rounded-md border border-[var(--glass-border)] bg-white px-2 text-sm"
-                      >
-                        <option value="">— Global —</option>
-                        {units.map((u) => (
-                          <option key={u.id} value={u.id}>
-                            {u.name}
-                          </option>
-                        ))}
-                      </select>
+                        options={[{ value: "", label: "— Global —" }, ...units.map((u) => ({ value: u.id, label: u.name }))]}
+                      />
                     </div>
                     <div className="col-span-3">
                       <Label className="text-[11px]">Volume total</Label>

@@ -2,7 +2,9 @@
 
 import { format } from "date-fns";
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
+import { D4Period } from "@/components/crm/d4/d4-period";
 import { DateRangePicker, type DateRange } from "@/components/crm/date-range-picker";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import type { ListCallsFilters, CallDirection, CallStatus } from "../api/types";
 
 const DIRECTION_OPTIONS = [
@@ -26,6 +28,7 @@ interface CallHistoryFiltersProps {
 }
 
 export function CallHistoryFilters({ filters, onChange }: CallHistoryFiltersProps) {
+  const d4 = useUiD4Active();
   const rangeValue: DateRange = {
     from: filters.dateFrom ? new Date(filters.dateFrom) : null,
     to: filters.dateTo ? new Date(filters.dateTo) : null,
@@ -62,7 +65,16 @@ export function CallHistoryFilters({ filters, onChange }: CallHistoryFiltersProp
         triggerClassName="min-w-[148px]"
       />
 
-      <DateRangePicker value={rangeValue} onChange={handleRangeChange} />
+      {d4 ? (
+        <D4Period
+          value={{ from: filters.dateFrom ?? "", to: filters.dateTo ?? "" }}
+          onChange={({ from, to }) =>
+            onChange({ ...filters, dateFrom: from || undefined, dateTo: to || undefined, page: 1 })
+          }
+        />
+      ) : (
+        <DateRangePicker value={rangeValue} onChange={handleRangeChange} />
+      )}
     </div>
   );
 }

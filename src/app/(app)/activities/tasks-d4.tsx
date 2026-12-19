@@ -10,8 +10,8 @@
  */
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4Hint } from "@/components/crm/d4/d4-hint";
+import { D4FilterCard, D4FilterPanel, D4FilterPill } from "@/components/crm/d4/d4-filter-panel";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
   IconAdjustmentsHorizontal,
@@ -39,7 +39,7 @@ import {
 } from "@tabler/icons-react";
 
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
-import { D4Avatar, D4Badge, D4State } from "@/components/crm/d4";
+import { D4Avatar, D4Badge, D4Period, D4State } from "@/components/crm/d4";
 import {
   SCOPE_FILTERS,
   dateAtHour,
@@ -982,35 +982,12 @@ function FiltersButton({
   onClear: () => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const popRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const r = triggerRef.current?.getBoundingClientRect();
-    if (r) setPos({ top: r.bottom + 6, left: Math.max(12, Math.min(r.left, window.innerWidth - 340)) });
-    function onDown(e: MouseEvent) {
-      const t = e.target as Node;
-      if (!triggerRef.current?.contains(t) && !popRef.current?.contains(t)) setOpen(false);
-    }
-    function onKey(e: KeyboardEvent) {
-      if (e.key !== "Escape" || e.defaultPrevented) return;
-      e.preventDefault();
-      setOpen(false);
-      triggerRef.current?.focus();
-    }
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (open && pos) popRef.current?.querySelector<HTMLInputElement>("input")?.focus();
-  }, [open, pos]);
+  // Cada escolha já vale na lista (como sempre valeu aqui): o painel só reúne os grupos.
+  const close = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
 
   return (
     <>
@@ -1031,79 +1008,39 @@ function FiltersButton({
           </span>
         ) : null}
       </button>
-      {open && pos && typeof document !== "undefined"
-        ? createPortal(
-            <div
-              ref={popRef}
-              className="d4-menu d4-tk-fpop"
-              role="dialog"
-              aria-label="Filtros das tarefas"
-              style={{ position: "fixed", top: pos.top, left: pos.left, zIndex: "var(--z-popover)" }}
-            >
-              <label className="d4-tk-fsearch">
-                <IconSearch aria-hidden />
-                <span className="d4-sr">Buscar tarefas</span>
-                <input
-                  type="search"
-                  value={search}
-                  placeholder="Buscar tarefas"
-                  onChange={(e) => onSearch(e.target.value)}
-                />
-              </label>
-              <fieldset className="d4-tk-fset">
-                <legend>Situação</legend>
-                <div className="d4-tk-fopts">
-                  {SITUATION_OPTIONS.map((o) => (
-                    <button
-                      key={o.id}
-                      type="button"
-                      className="d4-tchip"
-                      aria-pressed={situation === o.id}
-                      onClick={() => onSituation(o.id)}
-                    >
-                      {o.label}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-              <fieldset className="d4-tk-fset">
-                <legend>Responsável</legend>
-                <div className="d4-seg" role="group" aria-label="Escopo das tarefas">
-                  {SCOPE_FILTERS.map((f) => (
-                    <button
-                      key={f.key}
-                      type="button"
-                      className="d4-seg-item"
-                      aria-pressed={scope === f.key}
-                      onClick={() => onScope(f.key)}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
-              <fieldset className="d4-tk-fset">
-                <legend>Período</legend>
-                <div className="d4-tk-frange">
-                  <label>
-                    <span>De</span>
-                    <input type="date" value={from} max={to || undefined} onChange={(e) => onRange(e.target.value, to)} />
-                  </label>
-                  <label>
-                    <span>Até</span>
-                    <input type="date" value={to} min={from || undefined} onChange={(e) => onRange(from, e.target.value)} />
-                  </label>
-                </div>
-              </fieldset>
-              <div className="d4-tk-ffoot">
-                <button type="button" className="d4-btn" disabled={count === 0} onClick={onClear}>
-                  Limpar filtros
-                </button>
-              </div>
-            </div>,
-            document.body,
-          )
-        : null}
+      <D4FilterPanel
+        open={open}
+        onClose={close}
+        onClear={onClear}
+        count={count}
+        label="Filtros das tarefas"
+        description="Cada escolha já vale na lista."
+      >
+        <D4FilterCard title="Busca" count={search.trim() ? 1 : 0} onClear={() => onSearch("")}>
+          <label className="d4-tk-fsearch">
+            <IconSearch aria-hidden />
+            <span className="d4-sr">Buscar tarefas</span>
+            <input type="search" value={search} placeholder="Buscar tarefas" onChange={(e) => onSearch(e.target.value)} />
+          </label>
+        </D4FilterCard>
+        <D4FilterCard title="Situação" count={situation !== "all" ? 1 : 0} onClear={() => onSituation("all")}>
+          {SITUATION_OPTIONS.map((o) => (
+            <D4FilterPill key={o.id} selected={situation === o.id} onClick={() => onSituation(o.id)}>
+              {o.label}
+            </D4FilterPill>
+          ))}
+        </D4FilterCard>
+        <D4FilterCard title="Responsável" count={scope !== "all" ? 1 : 0} onClear={() => onScope("all")}>
+          {SCOPE_FILTERS.map((f) => (
+            <D4FilterPill key={f.key} selected={scope === f.key} onClick={() => onScope(f.key)}>
+              {f.label}
+            </D4FilterPill>
+          ))}
+        </D4FilterCard>
+        <D4FilterCard title="Período" count={from || to ? 1 : 0} onClear={() => onRange("", "")}>
+          <D4Period className="d4-per-fill" value={{ from, to }} onChange={(p) => onRange(p.from, p.to)} />
+        </D4FilterCard>
+      </D4FilterPanel>
     </>
   );
 }

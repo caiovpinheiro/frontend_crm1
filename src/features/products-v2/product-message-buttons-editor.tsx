@@ -7,6 +7,7 @@ import { IconTrash } from "@tabler/icons-react";
 import { formControlClass, formLabelClass } from "@/components/ui/form-dialog";
 import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { SelectSwitch } from "@/components/crm/d4/d4-select-switch";
 
 export type ProductButtonAction =
   | { type: "move_queue"; departmentId: string }
@@ -194,18 +195,14 @@ export function ProductMessageButtonsEditor({
                 <div className="mt-2 flex flex-col gap-2">
                   {button.actions.map((action, j) => (
                     <div key={j} className="flex items-start gap-2" data-testid="button-action">
-                      <select
+                      <SelectSwitch
                         className={cn(formControlClass, "w-44 shrink-0")}
+                        d4ClassName="w-44 shrink-0"
                         aria-label="Tipo de ação"
                         value={action.type}
-                        onChange={(e) => setAction(i, j, emptyAction(e.target.value as ProductButtonAction["type"]))}
-                      >
-                        {ACTION_TYPES.map((t) => (
-                          <option key={t} value={t}>
-                            {ACTION_LABEL[t]}
-                          </option>
-                        ))}
-                      </select>
+                        onValueChange={(v) => setAction(i, j, emptyAction(v as ProductButtonAction["type"]))}
+                        options={ACTION_TYPES.map((t) => ({ value: t, label: ACTION_LABEL[t] }))}
+                      />
                       <div className="min-w-0 flex-1">
                         {action.type === "add_note" ? (
                           <textarea
@@ -304,18 +301,14 @@ function TargetSelect({
     make = (v) => ({ type: "add_tag", tagId: v });
   }
   return (
-    <select
+    <SelectSwitch
       className={formControlClass}
+      d4ClassName="w-full"
       aria-label={placeholder}
+      placeholder={placeholder}
       value={current}
-      onChange={(e) => onChange(make(e.target.value))}
-    >
-      <option value="">{placeholder}</option>
-      {list.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
+      onValueChange={(v) => onChange(make(v))}
+      options={[{ value: "", label: placeholder }, ...list.map((o) => ({ value: o.value, label: o.label }))]}
+    />
   );
 }

@@ -1,0 +1,117 @@
+/* Escolhas da D4 (crm/d4/d4-option-list.tsx e d4-select.tsx; DropdownGlass na D4).
+   Protótipo: .select, .b-f2-dd, .b-pop, .search, .menu-item. Camada e folha vêm de d4-overlays.css. */
+
+/* ═══ Gatilho ═══ (a largura e a margem são de quem usa) */
+.ui-d4 .d4-sel { box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; height: var(--d-control); padding: 0 12px 0 14px; border: 0; border-radius: var(--radius-control); background: var(--d-field); color: var(--foreground); font: var(--d-type-body); letter-spacing: normal; text-align: left; box-shadow: none; cursor: pointer; transition: background-color var(--d-motion, 200ms) ease; }
+.ui-d4 .d4-sel[data-empty] { color: var(--muted-foreground); }
+.ui-d4 .d4-sel:focus-visible, .ui-d4 .d4-sel[data-state="open"] { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
+.ui-d4 .d4-sel[aria-invalid="true"] { outline: 2px solid var(--status-danger); outline-offset: 0; }
+.ui-d4 .d4-sel:disabled { opacity: 0.55; cursor: not-allowed; }
+.ui-d4 .d4-sel-t { position: relative; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-sel-rule { position: absolute; inset: 0; overflow: hidden; visibility: hidden; white-space: nowrap; }
+.ui-d4 .d4-sel-chev { flex: none; width: 18px; height: 18px; color: var(--muted-foreground); transition: transform var(--d-motion, 200ms) var(--d-ease, ease-out); }
+.ui-d4 .d4-sel[data-state="open"] > .d4-sel-chev { transform: rotate(180deg); }
+.ui-d4 .d4-sel[data-wrap] { height: auto; min-height: var(--d-control); padding-block: 8px; }
+.ui-d4 .d4-sel[data-wrap] > .d4-sel-t { white-space: normal; overflow-wrap: anywhere; }
+/* Sobre o fundo mais escuro, o texto apagado perde contraste: fica na cor normal. */
+@media (hover: hover) { .ui-d4 .d4-sel:hover:not(:disabled) { background: var(--d-field-hover); color: var(--foreground); } }
+
+/* ═══ Camada ═══ */
+.ui-d4 .d4-layer-panel.d4-choice { display: flex; flex-direction: column; overflow: hidden; max-width: min(max(360px, var(--d4-choice-w, 0px)), calc((100vw - 16px) / var(--d-scale, 1))); padding: 6px; }
+.ui-d4 .d4-layer:not([data-sheet]) > .d4-choice[style] { min-width: min(max(200px, var(--d4-choice-w, 0px)), calc((100vw - 16px) / var(--d-scale, 1))); }
+.ui-d4 .d4-layer[data-sheet] > .d4-layer-panel.d4-choice { max-width: none; padding: 28px 8px max(16px, env(safe-area-inset-bottom, 0px)); }
+.ui-d4 .d4-choice-title { flex: none; padding: 8px 10px 4px; color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-layer[data-sheet] .d4-choice-title { padding: 4px 12px 8px; color: var(--foreground); font: 600 1rem/1.375rem var(--font-sans); }
+
+/* ═══ Lista ═══ */
+.ui-d4 .d4-ol { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; gap: 6px; outline: none; }
+.ui-d4 .d4-ol-search { display: flex; flex: none; align-items: center; gap: 8px; height: var(--d-control); padding: 0 14px; border-radius: var(--radius-pill); background: var(--d-field); }
+.ui-d4 .d4-ol-search:focus-within { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-ol-search > svg { flex: none; width: 18px; height: 18px; color: var(--muted-foreground); }
+.ui-d4 .d4-ol-search > input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: transparent; color: var(--foreground); font: var(--d-type-body); outline: none; box-shadow: none; }
+.ui-d4 .d4-ol-search > input::placeholder { color: var(--muted-foreground); opacity: 1; }
+.ui-d4 .d4-ol-list { position: relative; display: flex; flex: 0 1 auto; flex-direction: column; gap: 2px; min-height: 0; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; outline: none; border-radius: 12px; }
+.ui-d4 .d4-layer[data-sheet] .d4-ol-list { max-height: none; }
+.ui-d4 .d4-ol-group { display: flex; flex: none; flex-direction: column; gap: 2px; }
+.ui-d4 .d4-ol-group:not(:first-child) { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--d-divider); }
+.ui-d4 .d4-ol-label { padding: 8px 10px 4px; color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); }
+
+.ui-d4 .d4-ol-item { box-sizing: border-box; display: flex; flex: none; align-items: center; gap: 12px; min-height: 44px; padding: 6px 10px; border-radius: 12px; color: var(--foreground); font: 500 0.875rem/1.25rem var(--font-sans); text-align: left; cursor: pointer; user-select: none; }
+.ui-d4 .d4-ol-item[data-active] { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-ol-item[aria-selected="true"] { background: var(--d-selected); }
+/* Só com o teclado: mostra onde a seta está, também sobre o item marcado. */
+.ui-d4 .d4-ol:has(:focus-visible) .d4-ol-item[data-active] { box-shadow: inset 0 0 0 2px var(--focus-ring-color); }
+.ui-d4 .d4-ol-item[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.ui-d4 .d4-ol-item[data-tone="danger"] { color: var(--status-danger-fg); }
+.ui-d4 .d4-ol-ic { display: inline-flex; flex: none; align-items: center; justify-content: center; min-width: 20px; color: var(--muted-foreground); }
+.ui-d4 .d4-ol-ic > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-ol-item[data-tone="danger"] > .d4-ol-ic { color: inherit; }
+.ui-d4 .d4-ol-own { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; }
+.ui-d4 .d4-ol-t { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+.ui-d4 .d4-ol-l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-ol-d { overflow: hidden; color: var(--muted-foreground); font: 400 0.75rem/1rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-ol[data-wrap] .d4-ol-l, .ui-d4 .d4-ol[data-wrap] .d4-ol-d { overflow-wrap: anywhere; white-space: normal; }
+.ui-d4 .d4-ol-tr { display: inline-flex; flex: none; align-items: center; gap: 6px; color: var(--muted-foreground); font: var(--d-type-meta); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-ol-ck { flex: none; width: 18px; height: 18px; color: var(--primary-text); visibility: hidden; }
+.ui-d4 .d4-ol-ck[data-on] { visibility: visible; }
+.ui-d4 .d4-ol-new { color: var(--primary-text); }
+.ui-d4 .d4-ol-new > .d4-ol-ic { color: inherit; }
+
+/* ═══ Estados e rodapé ═══ */
+.ui-d4 .d4-ol-state { display: flex; flex: 0 1 auto; flex-direction: column; min-width: 200px; }
+.ui-d4 .d4-ol-skel { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 10px; }
+.ui-d4 .d4-ol-msg { display: flex; flex: 0 1 auto; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px 12px; color: var(--muted-foreground); font: var(--d-type-body); text-align: center; }
+.ui-d4 .d4-ol-msg > p { display: flex; align-items: center; gap: 6px; margin: 0; }
+.ui-d4 .d4-ol-msg > p[data-tone="danger"] { color: var(--status-danger-fg); }
+.ui-d4 .d4-ol-msg > p > svg { flex: none; width: 18px; height: 18px; }
+.ui-d4 .d4-ol-foot { display: flex; flex: none; align-items: center; gap: 8px; padding: 6px 4px 2px 10px; border-top: 1px solid var(--d-divider); color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-ol-foot > span { flex: 1; min-width: 0; }
+.ui-d4 .d4-ol-foot > .d4-btn:disabled { opacity: 0.55; }
+.ui-d4 .d4-ol-foot > .d4-ol-done { display: none; }
+.ui-d4 .d4-layer[data-sheet] .d4-ol-foot > .d4-ol-done { display: inline-flex; }
+
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-sel { min-height: 44px; font-size: 1rem; }
+  .ui-d4 .d4-ol-search { height: 44px; }
+  .ui-d4 .d4-ol-search > input { font-size: 1rem; }
+  .ui-d4 .d4-ol-item { min-height: 48px; }
+  .ui-d4 .d4-ol-foot > .d4-btn, .ui-d4 .d4-ol-msg > .d4-btn { width: auto; height: 44px; padding: 0 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-d4 .d4-sel, .ui-d4 .d4-sel-chev { transition: none; }
+}
+/* No toque não há seta nem ponteiro: o item "da vez" não pode parecer escolhido. */
+@media (pointer: coarse) {
+  .ui-d4 .d4-ol:not(:has(:focus-visible)) .d4-ol-item[data-active]:not([aria-selected="true"]) { background: transparent; }
+}
+
+/* ═══ Pessoa, equipe, etapa e etiqueta (d4-person-select, d4-stage-select, d4-tag-select) ═══ */
+.ui-d4 .d4-dot { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--d4-dot, var(--tag-azul)); box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--foreground) 18%, transparent); }
+.ui-d4 .d4-ps { display: inline-flex; align-items: center; gap: 4px; color: var(--muted-foreground); white-space: nowrap; }
+.ui-d4 .d4-ps > svg { width: 14px; height: 14px; flex: none; }
+.ui-d4 .d4-ps[data-p="online"] > svg { color: var(--status-success-fg); }
+.ui-d4 .d4-ps[data-p="away"] > svg { color: var(--status-warning-fg); }
+.ui-d4 .d4-team-tile { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background: var(--d-selected); color: var(--primary-text); }
+.ui-d4 .d4-team-tile > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-team-tile[data-size="xs"] { width: 24px; height: 24px; border-radius: 8px; }
+.ui-d4 .d4-team-tile[data-size="xs"] > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-choice-seg { flex: none; align-self: stretch; margin: 2px 4px 6px; }
+.ui-d4 .d4-choice-seg > .d4-seg-item { flex: 1; justify-content: center; }
+.ui-d4 .d4-sel > .d4-ol-ic > .d4-avatar { flex: none; }
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-choice-seg { height: 44px; }
+}
+
+/* ═══ Gatilho em barra de ferramentas e em linha (substitui o select nativo das telas só da D4) ═══ */
+.ui-d4 .d4-sel.d4-sel-sm { width: auto; min-width: 0; max-width: 100%; height: var(--control-h-sm); border-radius: 14px; }
+.ui-d4 .d4-sel.d4-sel-bare { width: auto; min-width: 0; height: 100%; padding: 0 0 0 4px; background: transparent; font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-cpn-sort > .d4-sel.d4-sel-bare { flex: 1; }
+.ui-d4 .d4-sel.d4-sel-bare:focus-visible, .ui-d4 .d4-sel.d4-sel-bare[data-state="open"] { outline: none; }
+.ui-d4 .d4-ag-cctl > .d4-sel { flex: 1 1 180px; width: auto; }
+@media (hover: hover) { .ui-d4 .d4-sel.d4-sel-bare:hover:not(:disabled) { background: transparent; } }
+@media (max-width: 760px) {
+  .ui-d4 .d4-dist-tools .d4-sel.d4-sel-sm { flex: 1 1 100%; height: 44px; }
+}
+@media (max-width: 720px) {
+  .ui-d4 .d4-dist-tools .d4-sel.d4-sel-sm { flex: 1 1 calc(50% - 6px); }
+}

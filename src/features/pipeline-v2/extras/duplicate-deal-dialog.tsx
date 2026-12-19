@@ -13,6 +13,7 @@ import {
   formLabelClass,
 } from "@/components/ui/form-dialog";
 import { useDuplicateDeal, usePipelines } from "@/features/pipeline-v2/hooks";
+import { SelectSwitch } from "@/components/crm/d4/d4-select-switch";
 
 export function DuplicateDealDialog({
   open,
@@ -76,35 +77,27 @@ export function DuplicateDealDialog({
       }
     >
       <span className={formLabelClass}>Funil</span>
-      <select
+      <SelectSwitch
         className={formControlClass}
+        d4Label="Funil"
+        d4ClassName="w-full"
         value={pipelineId}
-        onChange={(e) => {
-          setPipelineId(e.target.value);
+        onValueChange={(v) => {
+          setPipelineId(v);
           setStageId("");
         }}
-      >
-        <option value="">Selecione</option>
-        {pipelines.map((pipeline) => (
-          <option key={pipeline.id} value={pipeline.id}>
-            {pipeline.name}
-          </option>
-        ))}
-      </select>
+        options={[{ value: "", label: "Selecione" }, ...pipelines.map((pipeline) => ({ value: pipeline.id, label: pipeline.name }))]}
+      />
       <span className={`${formLabelClass} mt-4`}>Etapa</span>
-      <select
+      <SelectSwitch
         className={formControlClass}
+        d4Label="Etapa"
+        d4ClassName="w-full"
         value={stageId}
         disabled={!pipelineId}
-        onChange={(e) => setStageId(e.target.value)}
-      >
-        <option value="">Selecione</option>
-        {stages.map((stage) => (
-          <option key={stage.id} value={stage.id}>
-            {stage.name}
-          </option>
-        ))}
-      </select>
+        onValueChange={setStageId}
+        options={[{ value: "", label: "Selecione" }, ...stages.map((stage) => ({ value: stage.id, label: stage.name }))]}
+      />
     </FormDialog>
   );
 }

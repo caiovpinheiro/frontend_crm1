@@ -20,7 +20,7 @@ import {
   IconHierarchy,
 } from "@tabler/icons-react";
 
-import { D4Kpi, D4State } from "@/components/crm/d4";
+import { D4Kpi, D4Period, D4State, type D4PeriodValue } from "@/components/crm/d4";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -58,8 +58,9 @@ export type ReportsD4Meta = {
 export type ReportsD4Props = {
   from: string;
   to: string;
-  onFromChange: (v: string) => void;
-  onToChange: (v: string) => void;
+  onPeriodChange: (period: D4PeriodValue) => void;
+  /** Período com que a tela abre (mês atual): "Voltar ao padrão". */
+  initialPeriod: D4PeriodValue;
   loading: boolean;
   /** Mensagem de erro do carregamento; null sem erro. */
   error: string | null;
@@ -233,31 +234,28 @@ export function ReportsD4(props: ReportsD4Props) {
             <SyncPill meta={meta} hasMetaData={props.hasMetaData} />
             </>
           }
-          period={
-            <>
-              <label className="d4-rp-pick">
-                <span>De</span>
-                <input type="date" value={props.from} onChange={(e) => props.onFromChange(e.target.value)} />
-              </label>
-              <label className="d4-rp-pick">
-                <span>Até</span>
-                <input type="date" value={props.to} onChange={(e) => props.onToChange(e.target.value)} />
-              </label>
-            </>
-          }
           tools={
-            <button
-              type="button"
-              className="d4-btn"
-              onClick={() => {
-                if (!props.syncing) props.onSync();
-              }}
-              aria-disabled={props.syncing || undefined}
-              title="Puxa o custo oficial cobrado pela Meta (pricing_analytics da Graph API) pro periodo selecionado."
-            >
-              {props.syncing ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconRefresh aria-hidden />}
-              <span>{props.syncing ? "Sincronizando…" : "Sincronizar Meta"}</span>
-            </button>
+            <>
+              <D4Period
+                className="d4-fbtn"
+                required
+                reset={props.initialPeriod}
+                value={{ from: props.from, to: props.to }}
+                onChange={(p) => props.onPeriodChange(p)}
+              />
+              <button
+                type="button"
+                className="d4-btn"
+                onClick={() => {
+                  if (!props.syncing) props.onSync();
+                }}
+                aria-disabled={props.syncing || undefined}
+                title="Puxa o custo oficial cobrado pela Meta (pricing_analytics da Graph API) pro periodo selecionado."
+              >
+                {props.syncing ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconRefresh aria-hidden />}
+                <span>{props.syncing ? "Sincronizando…" : "Sincronizar Meta"}</span>
+              </button>
+            </>
           }
           primary={
             <button

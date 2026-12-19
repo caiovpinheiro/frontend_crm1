@@ -69,6 +69,8 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW);
   window.localStorage.clear();
+  HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
+  HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); this.dispatchEvent(new Event("close")); };
 });
 afterEach(() => {
   cleanup();
@@ -175,12 +177,14 @@ describe("Tarefas D4", () => {
     expect(within(section("Atrasadas")).getByText("Tudo em dia. Bom trabalho!")).toBeTruthy();
   });
 
-  it("Filtros: busca, contador, escopo e Esc devolve o foco", () => {
+  it("Filtros: busca, contador, escopo e Esc devolve o foco", async () => {
     const p = setup();
     const btn = screen.getByRole("button", { name: /^Filtros/ });
     act(() => {
       fireEvent.click(btn);
     });
+    // A janela só abre (showModal) no quadro seguinte.
+    await act(async () => { await new Promise((r) => setTimeout(r, 40)); });
     const dlg = screen.getByRole("dialog", { name: "Filtros das tarefas" });
     fireEvent.change(within(dlg).getByRole("searchbox", { name: "Buscar tarefas" }), { target: { value: "tarde" } });
     expect(screen.queryByText("Ligar cedo")).toBeNull();
@@ -188,7 +192,16 @@ describe("Tarefas D4", () => {
     expect(within(btn).getByLabelText("1 filtro ativo")).toBeTruthy();
     fireEvent.click(within(dlg).getByRole("button", { name: "Minhas" }));
     expect(p.onScopeChange).toHaveBeenCalledWith("mine");
+    // O período abre por cima: o Esc fecha só ele, os filtros continuam.
+    fireEvent.click(within(dlg).getByRole("button", { name: "Período" }));
+    expect(screen.getByRole("dialog", { name: "Período" })).toBeTruthy();
     fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Período" })).toBeNull();
+    expect(screen.getByRole("dialog", { name: "Filtros das tarefas" })).toBeTruthy();
+    // Com nada por cima, o Esc nativo do <dialog> fecha os filtros.
+    // (a janela só aceita fechar depois do primeiro toque nela)
+    fireEvent.pointerDown(dlg);
+    act(() => (dlg as HTMLDialogElement).close());
     expect(screen.queryByRole("dialog", { name: "Filtros das tarefas" })).toBeNull();
     expect(document.activeElement).toBe(btn);
   });

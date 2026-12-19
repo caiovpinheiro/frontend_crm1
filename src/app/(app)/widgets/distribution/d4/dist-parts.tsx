@@ -12,7 +12,7 @@ import {
   IconEyeOff,
 } from "@tabler/icons-react";
 
-import { D4Avatar, D4Badge, D4Tag, type D4Tone } from "@/components/crm/d4";
+import { D4Avatar, D4Badge, D4Period, D4_PERIOD_PRESET_KEYS_90, D4Tag, type D4Tone } from "@/components/crm/d4";
 import { classifyPresence } from "@/features/distribution/derive";
 import {
   BLOCK_REASON_LABELS,
@@ -216,7 +216,7 @@ export function DistSwitch({
   );
 }
 
-/** Período: dois campos de data (vazio = todo o período). */
+/** Período (vazio = todo o período). */
 export function PeriodFields({
   period,
   onChange,
@@ -225,15 +225,6 @@ export function PeriodFields({
   onChange: (p: { from: string; to: string }) => void;
 }) {
   return (
-    <span className="d4-dist-period" role="group" aria-label="Período">
-      <label>
-        <span className="d4-meta">De</span>
-        <input type="date" className="d4-dist-date" value={period.from} max={period.to || undefined} onChange={(e) => onChange({ ...period, from: e.target.value })} />
-      </label>
-      <label>
-        <span className="d4-meta">Até</span>
-        <input type="date" className="d4-dist-date" value={period.to} min={period.from || undefined} onChange={(e) => onChange({ ...period, to: e.target.value })} />
-      </label>
-    </span>
+    <D4Period presets={D4_PERIOD_PRESET_KEYS_90} value={period} onChange={(p) => onChange(p)} />
   );
 }

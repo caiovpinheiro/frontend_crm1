@@ -65,6 +65,7 @@ import { HeaderTabs, SectionHeader } from "@/components/crm/section-header";
 import { SearchFilterBar } from "@/components/crm/search-filter-bar";
 import { FilterChip } from "@/components/crm/filter-popover";
 import { FilterSidebarDialog } from "@/components/crm/filter-sidebar-dialog";
+import { D4Period, D4_PERIOD_PRESET_KEYS_90 } from "@/components/crm/d4/d4-period";
 import {
   PeriodCalendarButton,
   PeriodIsoRangePanel,
@@ -97,6 +98,7 @@ import {
   defaultSystemUsagePeriod,
   type SystemUsagePeriodValue,
 } from "@/features/system-usage/system-usage-period-filter";
+import { SystemUsagePeriodD4 } from "@/features/system-usage/system-usage-period-d4";
 import { useTeamUsersQuery } from "@/features/shared/queries/team-users";
 import { LogsStatsPanel } from "./_stats-panel";
 
@@ -653,6 +655,26 @@ export default function LogsClientPage() {
             </>
           }
           d4Slots={{
+            period:
+              isFeed || isStats ? (
+                <SystemUsagePeriodD4 key="feed" value={feedPeriod} onChange={setFeedPeriod} />
+              ) : isUsage ? (
+                <SystemUsagePeriodD4 key="usage" required value={usagePeriod} onChange={setUsagePeriod} />
+              ) : isCalls && callsWidget.enabled === true ? (
+                <D4Period
+                  key="calls"
+                  className="d4-fbtn"
+                  presets={D4_PERIOD_PRESET_KEYS_90}
+                  value={{ from: callsFilters.dateFrom ?? "", to: callsFilters.dateTo ?? "" }}
+                  onChange={({ from, to }) =>
+                    setCallsFilters((prev) => ({
+                      ...prev,
+                      dateFrom: from || undefined,
+                      dateTo: to || undefined,
+                    }))
+                  }
+                />
+              ) : undefined,
             tools: isFeed || isCalls || isUsage ? <ViewToggle value={view} onChange={setView} /> : undefined,
             tabs: (
                 <HeaderTabs
@@ -1549,6 +1571,7 @@ function FeedSearchFilterBar({
             hint: "Tipo do evento",
             icon: IconBuildingCommunity,
             count: entity !== "ALL" ? 1 : 0,
+            onClear: () => onEntityChange("ALL"),
             body: (
               <div className="flex flex-wrap gap-2">
                 {ENTITY_OPTIONS.map((opt) => (
@@ -1570,6 +1593,7 @@ function FeedSearchFilterBar({
             hint: "Quem fez o evento",
             icon: IconUsers,
             count: actor !== "ALL" ? 1 : 0,
+            onClear: () => onActorChange("ALL"),
             body: (
               <div className="flex flex-wrap gap-2">
                 {ACTOR_OPTIONS.map((opt) => (
@@ -1591,6 +1615,7 @@ function FeedSearchFilterBar({
             hint: "Eventos dessa pessoa",
             icon: IconUser,
             count: ownerUserIds.length,
+            onClear: () => onOwnerUserIdsChange([]),
             body: (
               <div className="flex flex-wrap gap-2">
                 <FilterChip
@@ -1625,6 +1650,11 @@ function FeedSearchFilterBar({
             hint: "Mudança de fase no funil",
             icon: IconArrowsExchange,
             count: stageTransitionActive ? 1 : 0,
+            onClear: () => {
+              onStagePipelineChange(null);
+              onStageFromChange([]);
+              onStageToChange([]);
+            },
             body: (
               <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap gap-2">

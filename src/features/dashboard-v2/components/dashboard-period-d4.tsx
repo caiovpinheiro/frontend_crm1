@@ -1,0 +1,49 @@
+"use client";
+
+import { D4Period } from "@/components/crm/d4/d4-period";
+import { presetRange, todayIso, type D4PeriodPresetKey, type D4PeriodValue } from "@/components/crm/d4/d4-period-presets";
+import type { DashboardFiltersState, PeriodKey } from "@/features/dashboard-v2/api";
+
+/** Os atalhos que o dashboard (e o backend dele) entende como chave. */
+const DASHBOARD_PRESETS = [
+  "today",
+  "yesterday",
+  "last_7",
+  "last_30",
+  "this_month",
+  "last_month",
+] as const satisfies readonly (D4PeriodPresetKey & PeriodKey)[];
+
+const asPeriodKey = (key: string | undefined) => DASHBOARD_PRESETS.find((k) => k === key) ?? null;
+
+/** Atalho guarda a chave ("last_7", que anda com o dia); dias escolhidos à mão guardam as datas. */
+export function dashboardPeriodPatch(
+  value: D4PeriodValue,
+  preset?: D4PeriodPresetKey,
+): Pick<DashboardFiltersState, "period" | "startDate" | "endDate"> {
+  const key = asPeriodKey(preset);
+  if (key) return { period: key, startDate: undefined, endDate: undefined };
+  return { period: "custom", startDate: value.from || undefined, endDate: value.to || undefined };
+}
+
+/** Nova interface (D4): período do dashboard. Nunca fica vazio; o padrão é "Hoje". */
+export function DashboardPeriodD4({
+  filters,
+  onPatch,
+}: {
+  filters: DashboardFiltersState;
+  onPatch: (partial: Partial<DashboardFiltersState>) => void;
+}) {
+  const key = asPeriodKey(filters.period);
+  return (
+    <D4Period
+      className="d4-fbtn"
+      presets={DASHBOARD_PRESETS}
+      preset={key}
+      reset="today"
+      required
+      value={key ? presetRange(key, todayIso()) : { from: filters.startDate ?? "", to: filters.endDate ?? "" }}
+      onChange={(value, _field, preset) => onPatch(dashboardPeriodPatch(value, preset))}
+    />
+  );
+}

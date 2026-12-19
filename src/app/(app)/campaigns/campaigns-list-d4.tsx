@@ -45,7 +45,7 @@ import {
 } from "@tabler/icons-react";
 
 import type { CardsTableView } from "@/components/automations/view-toggle";
-import { D4Badge, D4Kpi, D4Menu, D4State } from "@/components/crm/d4";
+import { D4Badge, D4Kpi, D4Menu, D4Select, D4State } from "@/components/crm/d4";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -417,17 +417,17 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
                     );
                   })}
                 </div>
-                <label className="d4-cpn-sort">
-                <IconArrowsSort aria-hidden />
-                <span className="d4-sr">Ordenar campanhas</span>
-                <select value={props.sortKey} onChange={(e) => props.onSortChange(e.target.value as CampaignSortKey)}>
-                  {SORT_KEYS.map((k) => (
-                    <option key={k} value={k}>
-                      {SORT_LABEL[k]}
-                    </option>
-                  ))}
-                </select>
-                </label>
+                <div className="d4-cpn-sort">
+                  <IconArrowsSort aria-hidden />
+                  <D4Select
+                    className="d4-sel-bare"
+                    aria-label="Ordenar campanhas"
+                    value={props.sortKey}
+                    onValueChange={(k) => props.onSortChange(k as CampaignSortKey)}
+                    options={SORT_KEYS.map((k) => ({ value: k, label: SORT_LABEL[k] }))}
+                    align="end"
+                  />
+                </div>
               </div>
 
               {body}

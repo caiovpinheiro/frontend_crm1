@@ -31,6 +31,7 @@ import { templateNeedsVariableMapping, useCampaignFieldOptions } from "@/feature
 import type { CampaignType, TemplateRow } from "@/features/campaigns/types";
 
 import type { NewCampaignD4Props } from "./new-campaign-d4";
+import { D4Select } from "@/components/crm/d4";
 
 export type StepErrors = Partial<Record<string, string>>;
 
@@ -353,19 +354,13 @@ export function StepAudience({ p, errors }: { p: NewCampaignD4Props; errors: Ste
               <label htmlFor="d4cn-life" className="d4-flabel">
                 Estágio de vida
               </label>
-              <select
+              <D4Select
                 id="d4cn-life"
-                className="d4-ag-select d4-cn-sel"
+                className="d4-cn-sel"
                 value={filters.lifecycleStage ?? ""}
-                onChange={(e) => p.onFiltersChange((f) => ({ ...f, lifecycleStage: e.target.value || undefined }))}
-              >
-                <option value="">Todos</option>
-                {Object.entries(LIFECYCLE_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
+                onValueChange={(value) => p.onFiltersChange((f) => ({ ...f, lifecycleStage: value || undefined }))}
+                options={[{ value: "", label: "Todos" }, ...Object.entries(LIFECYCLE_LABELS).map(([value, label]) => ({ value, label }))]}
+              />
             </div>
             <div className="d4-ag-field">
               <label htmlFor="d4cn-since" className="d4-flabel">

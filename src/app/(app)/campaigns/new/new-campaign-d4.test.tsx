@@ -456,15 +456,17 @@ describe("Nova campanha D4 · mapeamento de variáveis", () => {
     expect(stepTitle().textContent).toBe("O que será enviado");
     expect(screen.getByText("1 variável sem campo. A Meta rejeita o envio.")).toBeTruthy();
 
-    const select = screen.getByLabelText("Variável {{1}}") as HTMLSelectElement;
-    fireEvent.change(select, { target: { value: "{{contact.name|first_name}}" } });
+    const select = screen.getByLabelText("Variável {{1}}");
+    expect(select.getAttribute("aria-invalid")).toBe("true");
+    fireEvent.click(select);
+    fireEvent.click(await screen.findByRole("option", { name: "Primeiro nome do contato" }));
     await waitFor(() => expect(screen.getAllByText(/Oi \{Primeiro nome do contato\}, tudo bem\?/).length).toBeGreaterThan(0));
 
     next();
     expect(stepTitle().textContent).toBe("Quando enviar");
     fireEvent.click(within(screen.getByRole("list", { name: "Etapas da campanha" })).getByRole("button", { name: /Mensagem/ }));
     expect(stepTitle().textContent).toBe("O que será enviado");
-    expect((screen.getByLabelText("Variável {{1}}") as HTMLSelectElement).value).toBe("{{contact.name|first_name}}");
+    expect(screen.getByLabelText("Variável {{1}}").textContent).toContain("Primeiro nome do contato");
 
     next();
     next();

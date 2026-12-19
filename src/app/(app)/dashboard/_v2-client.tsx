@@ -62,6 +62,7 @@ import { cn } from "@/lib/utils";
 
 import { AddDashboardCardDialog } from "@/features/dashboard-v2/components/add-dashboard-card-dialog";
 import { DashboardSearchFilterBar } from "@/features/dashboard-v2/components/dashboard-filters";
+import { DashboardPeriodD4 } from "@/features/dashboard-v2/components/dashboard-period-d4";
 import { DashboardPeriodPanel } from "@/features/dashboard-v2/components/dashboard-period-panel";
 import { FunnelPipelinePicker } from "@/features/dashboard-v2/components/funnel-pipeline-picker";
 import type { FunnelFlowPipeline } from "@/features/dashboard-v2/funnel-flow";
@@ -739,13 +740,7 @@ function ManagerHome({
       center={filterBar}
       period={
         <>
-          <PeriodCalendarButton
-            active={periodActive}
-            align="start"
-            d4Label={dashboardPeriodLabel(filters)}
-          >
-            <DashboardPeriodPanel filters={filters} onPatch={patch} />
-          </PeriodCalendarButton>
+          <DashboardPeriodD4 filters={filters} onPatch={patch} />
           {isService ? <ClockToggle value={clock} onChange={setClock} /> : null}
         </>
       }

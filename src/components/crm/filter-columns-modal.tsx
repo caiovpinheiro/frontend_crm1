@@ -14,8 +14,10 @@ import {
 import { createPortal } from "react-dom"
 import { ChevronLeft, ChevronRight, RotateCw, X } from "lucide-react"
 
+import { D4FilterCard, D4FilterPanel } from "@/components/crm/d4/d4-filter-panel"
 import { FilterApplyButton } from "@/components/crm/filter-popover"
 import { formDialogCancelClass } from "@/components/ui/form-dialog"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { cn } from "@/lib/utils"
 
 function flattenFilterColumns(node: ReactNode): ReactNode[] {
@@ -33,23 +35,7 @@ const scrollArrowClass =
   "absolute top-1/2 z-20 flex size-10 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-md transition-colors hover:bg-secondary"
 
 
-/**
- * Modal de filtros — variação 2 (etiquetas) em colunas.
- * Cada categoria é uma coluna com pílulas. Funil (kanban) continua no modal próprio.
- */
-export function FilterColumnsModal({
-  open,
-  onClose,
-  onClear,
-  onApply,
-  count,
-  clearDisabled,
-  title = "Filtros",
-  description = "Selecione as etiquetas em cada categoria",
-  labelledBy,
-  wide = false,
-  children,
-}: {
+interface FilterColumnsModalProps {
   open: boolean
   onClose: () => void
   onClear: () => void
@@ -62,7 +48,36 @@ export function FilterColumnsModal({
   /** Uma categoria larga, com etiquetas espalhadas em vez de coluna estreita. */
   wide?: boolean
   children: ReactNode
-}) {
+}
+
+/**
+ * Filtros em categorias. Na D4 vira o painel de cartões que aplica na hora:
+ * "Concluir" chama `onApply` (tela sem rascunho só fecha ali; ver `useLiveFilter`).
+ */
+export function FilterColumnsModal(props: FilterColumnsModalProps) {
+  const d4 = useUiD4Active()
+  if (!d4) return <FilterColumnsModalClassic {...props} />
+  const { onApply, labelledBy, description = "Cada escolha já vale na lista.", ...rest } = props
+  return <D4FilterPanel {...rest} description={description} label={labelledBy} onDone={onApply} />
+}
+
+/**
+ * Modal de filtros — variação 2 (etiquetas) em colunas.
+ * Cada categoria é uma coluna com pílulas. Funil (kanban) continua no modal próprio.
+ */
+function FilterColumnsModalClassic({
+  open,
+  onClose,
+  onClear,
+  onApply,
+  count,
+  clearDisabled,
+  title = "Filtros",
+  description = "Selecione as etiquetas em cada categoria",
+  labelledBy,
+  wide = false,
+  children,
+}: FilterColumnsModalProps) {
   const hScrollRef = useRef<HTMLDivElement>(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(false)
@@ -241,21 +256,43 @@ export function FilterColumnsModal({
   )
 }
 
-export function FilterCategoryColumn({
-  title,
-  hint,
-  icon,
-  children,
-  className,
-  stacked = false,
-}: {
+interface FilterCategoryColumnProps {
   title: string
   hint?: string
   icon?: ReactNode
   children: ReactNode
   className?: string
   stacked?: boolean
+}
+
+export function FilterCategoryColumn({
+  count,
+  onClear,
+  ...props
+}: FilterCategoryColumnProps & {
+  /** Só D4: escolhas ativas do grupo (pinta o cartão). */
+  count?: number
+  /** Só D4: "Limpar" deste grupo. */
+  onClear?: () => void
 }) {
+  const d4 = useUiD4Active()
+  if (!d4) return <FilterCategoryColumnClassic {...props} />
+  const { title, hint, icon, children } = props
+  return (
+    <D4FilterCard title={title} hint={hint} icon={icon} count={count} onClear={onClear}>
+      {children}
+    </D4FilterCard>
+  )
+}
+
+function FilterCategoryColumnClassic({
+  title,
+  hint,
+  icon,
+  children,
+  className,
+  stacked = false,
+}: FilterCategoryColumnProps) {
   return (
     <section
       className={cn(

@@ -15,11 +15,11 @@ import {
   IconSearch,
 } from "@tabler/icons-react";
 
-import { D4Badge, type D4Tone } from "@/components/crm/d4";
+import { D4Badge, D4Period, D4_PERIOD_PRESET_KEYS_90, type D4PeriodPresetKey, type D4PeriodValue, type D4Tone } from "@/components/crm/d4";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 
-import { CardD4, FieldD4, Input, SelectNative } from "./form";
+import { CardD4, FieldD4, SelectNative } from "./form";
 import { D4Seg } from "./ui";
 import { TilesD4 } from "./validation-d4";
 
@@ -484,12 +484,9 @@ export type ActionRowD4 = {
   clientMessage: string;
 };
 
-export function ActionsReportD4<P extends string>({
-  period,
-  periods,
-  onPeriod,
-  custom,
-  onCustom,
+export function ActionsReportD4({
+  range,
+  onRange,
   search,
   onSearch,
   filters,
@@ -506,12 +503,10 @@ export function ActionsReportD4<P extends string>({
   rows,
   pager,
 }: {
-  period: P;
-  periods: Array<{ value: P; label: string }>;
-  onPeriod: (p: P) => void;
-  /** Só com "Escolher". */
-  custom: { from: string; to: string } | null;
-  onCustom: (v: { from: string; to: string }) => void;
+  /** Intervalo em vigor (o mesmo que vai para o servidor). */
+  range: D4PeriodValue;
+  /** `preset` vem quando a escolha foi um atalho. */
+  onRange: (v: D4PeriodValue, preset?: D4PeriodPresetKey) => void;
   search: string;
   onSearch: (v: string) => void;
   filters: Array<{ label: string; all: string; options: FilterOption[]; selected: string[]; onChange: (v: string[]) => void }>;
@@ -532,17 +527,9 @@ export function ActionsReportD4<P extends string>({
   const [open, setOpen] = React.useState<string | null>(null);
   return (
     <CardD4 wide title="Relatório de ações" description="Tudo o que o agente fez nas conversas, e o que ele tentou e foi barrado pela configuração.">
-      <D4Seg label="Período do relatório" value={period} onChange={onPeriod} options={periods} />
-      {custom ? (
-        <div className="d4-ag-pair">
-          <FieldD4 label="De">
-            <Input type="date" value={custom.from} max={custom.to} onChange={(e) => onCustom({ ...custom, from: e.target.value })} />
-          </FieldD4>
-          <FieldD4 label="Até">
-            <Input type="date" value={custom.to} min={custom.from} onChange={(e) => onCustom({ ...custom, to: e.target.value })} />
-          </FieldD4>
-        </div>
-      ) : null}
+      <div>
+        <D4Period label="Período do relatório" presets={D4_PERIOD_PRESET_KEYS_90} reset="last_30" required value={range} onChange={(v, _field, key) => onRange(v, key)} />
+      </div>
       <form
         role="search"
         className="d4-ag-li-add d4-ag-asrch"

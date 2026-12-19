@@ -10,7 +10,7 @@
 import { IconRoute } from "@tabler/icons-react";
 import { toast } from "sonner";
 
-import { D4Badge, D4SettingsCard } from "@/components/crm/d4";
+import { D4Badge, D4Select, D4SettingsCard } from "@/components/crm/d4";
 import { useUpdateDistributionSettings } from "@/features/distribution/hooks";
 
 import { DistSwitch } from "./dist-parts";
@@ -136,20 +136,17 @@ export function DeptOrgCard({ ctx }: { ctx: DistTabContext }) {
                 </span>
               </div>
               <div className="d4-sopt-c">
-                <select
+                <D4Select
                   id="d4-dist-fallback"
-                  className="d4-lp-select"
+                  className="d4-sel-sm"
                   value={fallbackId}
                   disabled={!ctx.canManage || busy}
-                  onChange={(e) => setFallback(e.target.value)}
-                >
-                  <option value="">Todos os elegíveis (padrão)</option>
-                  {fallbackOptions.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name} · {d._count?.members ?? 0} membro(s)
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={setFallback}
+                  options={[
+                    { value: "", label: "Todos os elegíveis (padrão)" },
+                    ...fallbackOptions.map((d) => ({ value: d.id, label: `${d.name} · ${d._count?.members ?? 0} membro(s)` })),
+                  ]}
+                />
               </div>
             </div>
           ) : null}

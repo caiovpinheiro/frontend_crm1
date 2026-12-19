@@ -1,5 +1,6 @@
 "use client";
 
+import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import type { ReactNode } from "react";
 import {
   IconAlertTriangle,
@@ -154,34 +155,22 @@ export function ProductsListD4({
         </div>
       ) : null}
 
-      {selected.size > 0 ? (
-        <div className="d4-sbulk" role="status">
-          <span>
-            {selected.size} selecionado{selected.size > 1 ? "s" : ""}
-          </span>
-          <button type="button" className="d4-btn" data-variant="ghost" onClick={onClearSelection}>
-            Limpar
-          </button>
-          {canEdit ? (
-            <>
-              <button type="button" className="d4-btn" disabled={bulkPending} onClick={() => onBulkActive(true)}>
-                <IconPlayerPlay aria-hidden />
-                Ativar
-              </button>
-              <button type="button" className="d4-btn" disabled={bulkPending} onClick={() => onBulkActive(false)}>
-                <IconPlayerPause aria-hidden />
-                Desativar
-              </button>
-            </>
-          ) : null}
-          {canDelete ? (
-            <button type="button" className="d4-btn" data-tone="danger" onClick={onBulkDelete}>
-              <IconTrash aria-hidden />
-              Excluir
-            </button>
-          ) : null}
-        </div>
-      ) : null}
+      <D4SelectionBar
+        count={selected.size}
+        onClear={onClearSelection}
+        label="Ações em massa nos produtos"
+        actions={[
+          ...(canEdit
+            ? [
+                { key: "on", label: "Ativar", icon: IconPlayerPlay, disabled: bulkPending, onSelect: () => onBulkActive(true) },
+                { key: "off", label: "Desativar", icon: IconPlayerPause, disabled: bulkPending, onSelect: () => onBulkActive(false) },
+              ]
+            : []),
+          ...(canDelete
+            ? [{ key: "delete", label: "Excluir", icon: IconTrash, tone: "danger" as const, onSelect: onBulkDelete }]
+            : []),
+        ]}
+      />
 
       {loading ? (
         <D4State kind="loading" icon={IconPackage} title="Carregando produtos" headingLevel={3} />

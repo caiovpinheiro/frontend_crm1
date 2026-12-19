@@ -1,10 +1,12 @@
 "use client"
 
-import { useEffect, useState, type ReactNode } from "react"
+import { useEffect, useState, type ReactNode, type Ref } from "react"
 import { Check, RotateCw, X } from "lucide-react"
 
+import { D4FilterPanel, D4FilterPill, D4FilterRow } from "@/components/crm/d4/d4-filter-panel"
 import { formDialogPrimaryClass } from "@/components/ui/form-dialog"
 import { ModalPortalContext } from "@/components/ui/modal-portal-context"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { cn } from "@/lib/utils"
 
 /**
@@ -177,17 +179,26 @@ export function FilterApplyButton({
   )
 }
 
-export function FilterRadioRow({
-  selected,
-  onClick,
-  children,
-  trailing,
-}: {
+interface FilterRadioRowProps {
   selected: boolean
   onClick: () => void
   children: ReactNode
   trailing?: ReactNode
-}) {
+}
+
+export function FilterRadioRow(props: FilterRadioRowProps) {
+  const d4 = useUiD4Active()
+  if (!d4) return <FilterRadioRowClassic {...props} />
+  const { selected, ...rest } = props
+  return <D4FilterRow kind="radio" checked={selected} {...rest} />
+}
+
+function FilterRadioRowClassic({
+  selected,
+  onClick,
+  children,
+  trailing,
+}: FilterRadioRowProps) {
   return (
     <button
       type="button"
@@ -215,17 +226,24 @@ export function FilterRadioRow({
   )
 }
 
-export function FilterCheckRow({
-  checked,
-  onClick,
-  children,
-  trailing,
-}: {
+interface FilterCheckRowProps {
   checked: boolean
   onClick: () => void
   children: ReactNode
   trailing?: ReactNode
-}) {
+}
+
+export function FilterCheckRow(props: FilterCheckRowProps) {
+  const d4 = useUiD4Active()
+  return d4 ? <D4FilterRow kind="checkbox" {...props} /> : <FilterCheckRowClassic {...props} />
+}
+
+function FilterCheckRowClassic({
+  checked,
+  onClick,
+  children,
+  trailing,
+}: FilterCheckRowProps) {
   return (
     <button
       type="button"
@@ -251,15 +269,7 @@ export function FilterCheckRow({
   )
 }
 
-export function FilterChip({
-  selected,
-  onClick,
-  children,
-  count,
-  tone = "soft",
-  dot,
-  dotColor,
-}: {
+interface FilterChipProps {
   selected: boolean
   onClick: () => void
   children: ReactNode
@@ -269,7 +279,24 @@ export function FilterChip({
   dot?: string
   /** Cor da bolinha (hex do cadastro de tags/etapas). */
   dotColor?: string
-}) {
+}
+
+export function FilterChip(props: FilterChipProps) {
+  const d4 = useUiD4Active()
+  if (!d4) return <FilterChipClassic {...props} />
+  const { tone: _tone, ...rest } = props
+  return <D4FilterPill {...rest} />
+}
+
+function FilterChipClassic({
+  selected,
+  onClick,
+  children,
+  count,
+  tone = "soft",
+  dot,
+  dotColor,
+}: FilterChipProps) {
   const fill = tone === "fill"
   const showDot = Boolean(dot || dotColor)
   return (
@@ -322,19 +349,7 @@ export function FilterChip({
 }
 
 /** Shell de modal Filtrar (Pipeline / Inbox) — mesma linguagem visual de Tarefas. */
-export function FilterModalShell({
-  title = "Filtros",
-  count = 0,
-  onClose,
-  onClear,
-  clearDisabled,
-  onApply,
-  extraFooter,
-  wide,
-  labelledBy,
-  portalRef,
-  children,
-}: {
+interface FilterModalShellProps {
   title?: string
   count?: number
   onClose: () => void
@@ -346,7 +361,38 @@ export function FilterModalShell({
   labelledBy?: string
   portalRef?: (node: HTMLDivElement | null) => void
   children: ReactNode
-}) {
+}
+
+export function FilterModalShell(props: FilterModalShellProps) {
+  const d4 = useUiD4Active()
+  if (!d4) return <FilterModalShellClassic {...props} />
+  const { onApply, labelledBy, portalRef, count = 0, ...rest } = props
+  return (
+    <D4FilterPanel
+      open
+      layout="free"
+      label={labelledBy}
+      onDone={onApply}
+      dialogRef={portalRef as Ref<HTMLDialogElement> | undefined}
+      count={count}
+      {...rest}
+    />
+  )
+}
+
+function FilterModalShellClassic({
+  title = "Filtros",
+  count = 0,
+  onClose,
+  onClear,
+  clearDisabled,
+  onApply,
+  extraFooter,
+  wide,
+  labelledBy,
+  portalRef,
+  children,
+}: FilterModalShellProps) {
   const [portalNode, setPortalNode] = useState<HTMLDivElement | null>(null)
 
   useEffect(() => {

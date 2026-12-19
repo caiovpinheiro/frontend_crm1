@@ -43,6 +43,7 @@ import { DataView, DataRow } from "@/components/automations/data-view";
 import { ViewToggle, useCardsTableView, type CardsTableView } from "@/components/automations/view-toggle";
 import { PageChrome } from "@/components/crm/page-header";
 import { SectionHeader } from "@/components/crm/section-header";
+import { D4Period, D4_PERIOD_PRESET_KEYS_90 } from "@/components/crm/d4/d4-period";
 import {
   PeriodCalendarButton,
   PeriodIsoRangePanel,
@@ -100,7 +101,9 @@ import {
   useDeleteCompany,
 } from "@/features/directory-v2/hooks";
 import { EditCompanyDialog, FieldInput } from "@/components/companies/edit-company-dialog";
+import { useLiveFilter } from "@/hooks/use-live-filter";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4Avatar, formatCalendarDateD4 } from "@/components/crm/d4";
 import type {
   CompanyFacetsDto,
@@ -248,6 +251,7 @@ function fmtDateBR(iso: string | null | undefined): string {
 }
 
 export default function V2CompaniesClientPage() {
+  const d4 = useUiD4Active();
   const { status, data: sessionData } = useSession();
   const canFetch = status !== "unauthenticated";
   // Import/export no backend exigem ADMIN/MANAGER + a permissão da ação.
@@ -312,6 +316,10 @@ export default function V2CompaniesClientPage() {
   useEffect(() => {
     setPage(1);
   }, [segment, sortBy, sortOrder, createdFrom, createdTo, filterState, filterCity, filterIndustry]);
+  // Nova interface: o filtro vale no clique, então a seleção cai junto; ação em massa nunca pega linha escondida.
+  useEffect(() => {
+    if (d4) setSelected(new Set());
+  }, [d4, createdFrom, createdTo, filterState, filterCity, filterIndustry]);
 
   const activeFilterCount =
     (filterState ? 1 : 0) +
@@ -472,6 +480,18 @@ export default function V2CompaniesClientPage() {
           }
           actions={<ViewToggle value={view} onChange={setView} />}
           d4Slots={{
+            period: (
+              <D4Period
+                className="d4-fbtn"
+                label="Criação"
+                presets={D4_PERIOD_PRESET_KEYS_90}
+                value={{ from: createdFrom, to: createdTo }}
+                onChange={({ from, to }) => {
+                  setCreatedFrom(from);
+                  setCreatedTo(to);
+                }}
+              />
+            ),
             tools: <ViewToggle value={view} onChange={setView} />,
             primary: (
               <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={() => setCreateOpen(true)}>
@@ -547,7 +567,7 @@ export default function V2CompaniesClientPage() {
           </div>
         </section>
 
-        {selected.size > 0 && (
+        {selected.size > 0 && !d4 && (
           <div className="flex items-center justify-between rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] px-4 py-2.5 backdrop-blur-md">
             <span className="font-display text-[13px] font-bold text-[var(--text-primary)]">
               {selected.size} selecionada{selected.size > 1 ? "s" : ""}
@@ -618,6 +638,19 @@ export default function V2CompaniesClientPage() {
           onPerPageChange={(value) => { setPerPage(value); setPage(1); }}
         />
         </div>
+        {selected.size > 0 && d4 && (
+          <D4SelectionBar
+            count={selected.size}
+            onClear={() => setSelected(new Set())}
+            label="Ações em massa nas empresas"
+            noun={{ one: "selecionada", other: "selecionadas" }}
+            onSelectAll={toggleAll}
+            allSelected={allChecked}
+            actions={[
+              { key: "delete", label: "Excluir", icon: IconTrash, tone: "danger", onSelect: () => setConfirmOpen(true) },
+            ]}
+          />
+        )}
         </>
         )}
       </PageChrome>
@@ -646,7 +679,8 @@ export default function V2CompaniesClientPage() {
 
 // ── Busca + painel de filtros segmentado (padrão Contatos) ───────────────────
 
-function CompaniesSearchFilterBar({
+/** Exportada só para o teste do filtro. */
+export function CompaniesSearchFilterBar({
   search, onSearch, facets,
   sortBy, sortOrder,
   stateFilter, cityFilter, industryFilter,
@@ -670,6 +704,8 @@ function CompaniesSearchFilterBar({
     sortBy, sortOrder,
     state: stateFilter, city: cityFilter, industry: industryFilter,
   });
+  // Na D4 cada clique já aplica; na clássica `change` é o `setDraft` e o botão aplica.
+  const { live, change, cancel } = useLiveFilter({ draft, setDraft, onApply });
   const ref = useRef<HTMLDivElement>(null);
   const hits = useCompaniesOmnisearch(search, search.trim().length >= 3);
   const menu = useOmnisearchMenu(search, hits.items.length);
@@ -692,6 +728,7 @@ function CompaniesSearchFilterBar({
   const draftActiveCount = localCount;
 
   function handleClear() {
+    cancel();
     setDraft((prev) => ({
       ...prev,
       state: "", city: "", industry: "",
@@ -700,7 +737,7 @@ function CompaniesSearchFilterBar({
   }
 
   function handleApply() {
-    onApply(draft);
+    if (!live) onApply(draft);
     setOpen(false);
   }
 
@@ -809,8 +846,8 @@ function CompaniesSearchFilterBar({
         title="Filtros"
         labelledBy="Filtros de empresas"
       >
-        <FilterCategoryColumn title="Estado">
-          <FilterChip tone="fill" selected={!draft.state} onClick={() => setDraft((p) => ({ ...p, state: "" }))}>
+        <FilterCategoryColumn title="Estado" count={draft.state ? 1 : 0} onClear={() => change((p) => ({ ...p, state: "" }))}>
+          <FilterChip tone="fill" selected={!draft.state} onClick={() => change((p) => ({ ...p, state: "" }))}>
             Todos
           </FilterChip>
           {(facets?.states ?? []).map((opt) => (
@@ -818,14 +855,14 @@ function CompaniesSearchFilterBar({
               key={opt}
               tone="fill"
               selected={draft.state === opt}
-              onClick={() => setDraft((p) => ({ ...p, state: p.state === opt ? "" : opt }))}
+              onClick={() => change((p) => ({ ...p, state: p.state === opt ? "" : opt }))}
             >
               {opt}
             </FilterChip>
           ))}
         </FilterCategoryColumn>
-        <FilterCategoryColumn title="Cidade">
-          <FilterChip tone="fill" selected={!draft.city} onClick={() => setDraft((p) => ({ ...p, city: "" }))}>
+        <FilterCategoryColumn title="Cidade" count={draft.city ? 1 : 0} onClear={() => change((p) => ({ ...p, city: "" }))}>
+          <FilterChip tone="fill" selected={!draft.city} onClick={() => change((p) => ({ ...p, city: "" }))}>
             Todas
           </FilterChip>
           {(facets?.cities ?? []).map((opt) => (
@@ -833,14 +870,14 @@ function CompaniesSearchFilterBar({
               key={opt}
               tone="fill"
               selected={draft.city === opt}
-              onClick={() => setDraft((p) => ({ ...p, city: p.city === opt ? "" : opt }))}
+              onClick={() => change((p) => ({ ...p, city: p.city === opt ? "" : opt }))}
             >
               {opt}
             </FilterChip>
           ))}
         </FilterCategoryColumn>
-        <FilterCategoryColumn title="Setor">
-          <FilterChip tone="fill" selected={!draft.industry} onClick={() => setDraft((p) => ({ ...p, industry: "" }))}>
+        <FilterCategoryColumn title="Setor" count={draft.industry ? 1 : 0} onClear={() => change((p) => ({ ...p, industry: "" }))}>
+          <FilterChip tone="fill" selected={!draft.industry} onClick={() => change((p) => ({ ...p, industry: "" }))}>
             Todos
           </FilterChip>
           {(facets?.industries ?? []).map((opt) => (
@@ -848,7 +885,7 @@ function CompaniesSearchFilterBar({
               key={opt}
               tone="fill"
               selected={draft.industry === opt}
-              onClick={() => setDraft((p) => ({ ...p, industry: p.industry === opt ? "" : opt }))}
+              onClick={() => change((p) => ({ ...p, industry: p.industry === opt ? "" : opt }))}
             >
               {opt}
             </FilterChip>
@@ -862,7 +899,7 @@ function CompaniesSearchFilterBar({
               selected={sortKey === opt.value}
               onClick={() => {
                 const [f, o] = opt.value.split(":");
-                setDraft((prev) => ({
+                change((prev) => ({
                   ...prev,
                   sortBy: f as CompanySortField,
                   sortOrder: o as "asc" | "desc",
