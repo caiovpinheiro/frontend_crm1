@@ -372,8 +372,9 @@ type PageActionsMenuProps = {
 
 export function PageActionsMenu(props: PageActionsMenuProps) {
   const d4 = useUiD4Active();
-  // Interface atual: 1 item só é o botão direto. Nova interface: 1 item só é a ação primária, em pílula com rótulo.
-  if (d4 && props.items.length === 1) return <PageActionsPrimaryD4 {...props} />;
+  // Interface atual: 1 item só é o botão direto. Nova interface: 1 item só é a ação primária, em pílula com rótulo
+  // (menos quando o item vem com `primary: false`: aí fica no ⋯, sem competir com o botão principal).
+  if (d4 && props.items.length === 1 && props.items[0]!.primary !== false) return <PageActionsPrimaryD4 {...props} />;
   return d4 ? <PageActionsMenuD4 {...props} /> : <PageActionsMenuClassic {...props} />;
 }
 

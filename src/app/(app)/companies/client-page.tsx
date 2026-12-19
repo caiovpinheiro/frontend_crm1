@@ -934,7 +934,7 @@ function ActionsMenu({
           },
         }
       : null,
-    { icon: <IconSettings size={13} />, label: "Configurações da lista", onClick: onColumns, divider: true as const },
+    { icon: <IconSettings size={13} />, label: "Configurações da lista", onClick: onColumns, divider: true as const, primary: false as const },
   ].filter((x): x is NonNullable<typeof x> => x !== null);
 
   return <PageActionsMenu items={items} />;

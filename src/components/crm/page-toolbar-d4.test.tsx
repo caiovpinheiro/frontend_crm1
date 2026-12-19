@@ -31,6 +31,13 @@ describe("PageActionsMenu (D4)", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
+  it("1 item com `primary: false` fica no menu, sem virar botão principal", () => {
+    render(<PageActionsMenu items={[{ icon: IC, label: "Configurações da lista", onClick: vi.fn(), primary: false }]} />);
+    expect(screen.queryByRole("button", { name: "Configurações da lista" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Ações" }));
+    expect(screen.getByRole("menuitem", { name: "Configurações da lista" })).toBeTruthy();
+  });
+
   it("2+ itens: botão com aria-haspopup abre o menu D4 com nome, foco no 1º item e ícones", () => {
     render(<PageActionsMenu items={mk(3)} aria-label="Ações da lista" />);
     const trigger = screen.getByRole("button", { name: "Ações da lista" });
