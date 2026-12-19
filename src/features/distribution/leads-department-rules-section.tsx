@@ -81,14 +81,14 @@ function clockToMinute(clock: string): number | null {
   return h * 60 + min;
 }
 
-function weekdaysLabel(days: number[]): string {
+export function weekdaysLabel(days: number[]): string {
   const sorted = [...days].sort((a, b) => a - b);
   if (sorted.length === 7) return "Todos os dias";
   if (sorted.join(",") === WORKDAYS.join(",")) return "Seg a Sex";
   return sorted.map((d) => WEEKDAYS[d]?.short ?? d).join(", ");
 }
 
-function ruleLabel(rule: LeadsDepartmentRuleDto): string {
+export function ruleLabel(rule: LeadsDepartmentRuleDto): string {
   const crosses = rule.startMinute > rule.endMinute;
   return `${minuteToClock(rule.startMinute)} às ${minuteToClock(rule.endMinute)}${
     crosses ? " (dia seguinte)" : ""
@@ -96,7 +96,7 @@ function ruleLabel(rule: LeadsDepartmentRuleDto): string {
 }
 
 /** "hoje 18:00", "amanhã 09:00" ou "seg 09:00", no fuso de São Paulo. */
-function formatNextChange(iso: string, nowIso: string): string {
+export function formatNextChange(iso: string, nowIso: string): string {
   const at = new Date(iso);
   const now = new Date(nowIso);
   const dayKey = (d: Date) =>
@@ -237,7 +237,7 @@ function formFromRule(rule: LeadsDepartmentRuleDto): FormState {
   };
 }
 
-function RulesDialog({
+export function RulesDialog({
   open,
   onClose,
   departments,

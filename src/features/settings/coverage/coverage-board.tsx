@@ -154,7 +154,12 @@ export function useCoverageAgents() {
   };
 }
 
-function DepartmentHoursControl() {
+/** `renderTrigger` troca só o botão que abre o diálogo (a D4 usa o seu); o diálogo e o salvar são os mesmos. */
+export function DepartmentHoursControl({
+  renderTrigger,
+}: {
+  renderTrigger?: (p: { open: () => void; summary: string; disabled: boolean }) => React.ReactNode;
+} = {}) {
   const { data: depts = [], isLoading } = useDepartments();
   const updateMut = useUpdateDepartment();
   const [open, setOpen] = React.useState(false);
@@ -212,16 +217,20 @@ function DepartmentHoursControl() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        disabled={isLoading}
-        className="inline-flex items-center gap-1.5 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-base)] px-3 py-1.5 font-display text-[12px] font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] disabled:opacity-50"
-      >
-        <IconBuilding size={14} className="text-[var(--text-muted)]" />
-        <span className="max-w-[220px] truncate">{summary}</span>
-        <IconPencil size={12} className="text-[var(--text-muted)]" />
-      </button>
+      {renderTrigger ? (
+        renderTrigger({ open: () => setOpen(true), summary, disabled: isLoading })
+      ) : (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          disabled={isLoading}
+          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-base)] px-3 py-1.5 font-display text-[12px] font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] disabled:opacity-50"
+        >
+          <IconBuilding size={14} className="text-[var(--text-muted)]" />
+          <span className="max-w-[220px] truncate">{summary}</span>
+          <IconPencil size={12} className="text-[var(--text-muted)]" />
+        </button>
+      )}
 
       <ScheduleDialogShell
         open={open}
@@ -304,96 +313,19 @@ function DepartmentHoursControl() {
   );
 }
 
-// ─── Componente principal ────────────────────────────────────────────────────
-
-export function CoverageBoard({
-  search = "",
-  deptIds = [],
-  showHidden = false,
-  onShowHiddenChange,
-}: {
-  search?: string;
-  deptIds?: string[];
-  showHidden?: boolean;
-  onShowHiddenChange?: (v: boolean) => void;
-} = {}) {
+/**
+ * Edição de expediente da cobertura (um agente e aplicação em lote): mesmos
+ * PUTs, mesmos toasts e mesmos diálogos para a grade clássica e para a aba da D4.
+ */
+export function useCoverageScheduleEditing({ onBulkApplied }: { onBulkApplied?: () => void } = {}) {
   const qc = useQueryClient();
-  const { data: agents = [], isLoading, isError, isMock } = useCoverageAgents();
-
-  const [weekday, setWeekday] = React.useState<number>(() => new Date().getDay());
-  const deptFilter = React.useMemo(() => new Set(deptIds), [deptIds]);
-  const [presenceFilter, setPresenceFilter] = React.useState<PresenceFilter>("");
-  const [selected, setSelected] = React.useState<Set<string>>(new Set());
   const [editAgent, setEditAgent] = React.useState<CoverageAgent | null>(null);
   const [editSchedule, setEditSchedule] = React.useState<Schedule>(DEFAULT_SCHEDULE);
   const [editParticipates, setEditParticipates] = React.useState(true);
   const [editVisible, setEditVisible] = React.useState(true);
   const [bulkOpen, setBulkOpen] = React.useState(false);
+  const [bulkIds, setBulkIds] = React.useState<string[]>([]);
   const [bulkSchedule, setBulkSchedule] = React.useState<Schedule>(DEFAULT_SCHEDULE);
-
-  // Tick de 1min para o marcador "agora" acompanhar o relógio.
-  const [nowMinutes, setNowMinutes] = React.useState(() => {
-    const n = new Date();
-    return n.getHours() * 60 + n.getMinutes();
-  });
-  React.useEffect(() => {
-    const t = setInterval(() => {
-      const n = new Date();
-      setNowMinutes(n.getHours() * 60 + n.getMinutes());
-    }, 60_000);
-    return () => clearInterval(t);
-  }, []);
-  const isToday = weekday === new Date().getDay();
-
-  // ── Filtro (área + presença + busca) ──────────────────────────────────────
-
-  const q = search.trim().toLowerCase();
-
-  const filtered = React.useMemo(() => {
-    let arr = agents;
-    if (!showHidden) {
-      arr = arr.filter((a) => {
-        if (a.visibleInCoverage !== false) return true;
-        // Busca ainda acha quem foi escondido, para dar pra restaurar.
-        if (!q) return false;
-        return a.name.toLowerCase().includes(q) || a.email.toLowerCase().includes(q);
-      });
-    }
-    if (deptFilter.size > 0) {
-      arr = arr.filter((a) => a.departments.some((d) => deptFilter.has(d.id)));
-    }
-    if (presenceFilter) {
-      arr = arr.filter((a) => (a.agentStatus?.status ?? "OFFLINE") === presenceFilter);
-    }
-    if (q) {
-      arr = arr.filter(
-        (a) => a.name.toLowerCase().includes(q) || a.email.toLowerCase().includes(q),
-      );
-    }
-    return arr;
-  }, [agents, deptFilter, presenceFilter, q, showHidden]);
-
-  const hiddenCount = React.useMemo(
-    () => agents.filter((a) => a.visibleInCoverage === false).length,
-    [agents],
-  );
-
-  const { dayStart, dayEnd, hours } = React.useMemo(
-    () => axisRange(filtered, weekday, nowMinutes, isToday),
-    [filtered, weekday, nowMinutes, isToday],
-  );
-
-  const perHour = React.useMemo(
-    () => coverageByHour(filtered, weekday, hours),
-    [filtered, weekday, hours],
-  );
-
-  const stats = React.useMemo(
-    () => deriveCoverageStats(filtered, perHour),
-    [filtered, perHour],
-  );
-
-  // ── Mutations ─────────────────────────────────────────────────────────────
 
   const saveOne = useMutation({
     mutationFn: async ({
@@ -469,13 +401,181 @@ export function CoverageBoard({
       qc.invalidateQueries({ queryKey: ["agents-coverage"] });
       qc.invalidateQueries({ queryKey: DISTRIBUTION_RESPONSIBLES_KEY });
       setBulkOpen(false);
-      setSelected(new Set());
+      onBulkApplied?.();
       if (fail === 0) toast.success(`Expediente aplicado a ${ok} agente(s).`);
       else if (ok === 0) toast.error("Não foi possível aplicar o expediente.");
       else toast.error(`${ok} aplicado(s), ${fail} falharam.`);
     },
     onError: () => toast.error("Erro ao aplicar expediente."),
   });
+
+  const openEdit = (agent: CoverageAgent) => {
+    setEditAgent(agent);
+    setEditSchedule(agent.schedule ?? DEFAULT_SCHEDULE);
+    setEditParticipates(agent.participates !== false);
+    setEditVisible(agent.visibleInCoverage !== false);
+  };
+  const openBulk = (ids: string[]) => {
+    setBulkIds(ids);
+    setBulkSchedule(DEFAULT_SCHEDULE);
+    setBulkOpen(true);
+  };
+
+  const dialogs = (
+    <>
+      {/* Modal edição individual — padrão das modais de filtros (kanban/inbox) */}
+      <ScheduleDialogShell
+        open={!!editAgent}
+        onOpenChange={(o) => { if (!o) setEditAgent(null); }}
+        title={`Expediente de ${editAgent?.name ?? ""}`}
+        description="Defina o expediente, se aparece na lista e se participa da distribuição."
+        submitLabel="Salvar"
+        submitPending={saveOne.isPending}
+        onSubmit={() => {
+          if (!editAgent) return;
+          saveOne.mutate({
+            userId: editAgent.id,
+            schedule: editSchedule,
+            participates: editParticipates,
+            visibleInCoverage: editVisible,
+          });
+        }}
+      >
+        <div className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-panel)] px-3 py-2.5">
+          <div className="min-w-0">
+            <p className="font-body text-[13px] font-semibold text-[var(--text-primary)]">
+              Aparece na lista de cobertura
+            </p>
+            <p className="text-[11px] text-[var(--text-muted)]">
+              Desligado = some da grade (útil para admins que não atendem).
+            </p>
+          </div>
+          <SwitchGlass
+            checked={editVisible}
+            onChange={setEditVisible}
+            aria-label="Aparece na lista de cobertura"
+          />
+        </div>
+        <div className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-panel)] px-3 py-2.5">
+          <div className="min-w-0">
+            <p className="font-body text-[13px] font-semibold text-[var(--text-primary)]">
+              Participa da distribuição
+            </p>
+            <p className="text-[11px] text-[var(--text-muted)]">
+              Desligado = inativo (não recebe leads).
+            </p>
+          </div>
+          <SwitchGlass
+            checked={editParticipates}
+            onChange={setEditParticipates}
+            aria-label="Participa da distribuição"
+          />
+        </div>
+        <ScheduleFields schedule={editSchedule} onChange={setEditSchedule} />
+      </ScheduleDialogShell>
+
+      {/* Modal aplicação em massa */}
+      <ScheduleDialogShell
+        open={bulkOpen}
+        onOpenChange={setBulkOpen}
+        title={`Aplicar expediente a ${bulkIds.length} agente(s)`}
+        description="O expediente abaixo substitui o horário atual de todos os selecionados."
+        submitLabel={`Aplicar a ${bulkIds.length} agente(s)`}
+        submitPending={applyBulk.isPending}
+        onSubmit={() => {
+          applyBulk.mutate({ userIds: bulkIds, schedule: bulkSchedule });
+        }}
+      >
+        <ScheduleFields schedule={bulkSchedule} onChange={setBulkSchedule} />
+      </ScheduleDialogShell>
+    </>
+  );
+
+  return { openEdit, openBulk, dialogs };
+}
+
+// ─── Componente principal ────────────────────────────────────────────────────
+
+export function CoverageBoard({
+  search = "",
+  deptIds = [],
+  showHidden = false,
+  onShowHiddenChange,
+}: {
+  search?: string;
+  deptIds?: string[];
+  showHidden?: boolean;
+  onShowHiddenChange?: (v: boolean) => void;
+} = {}) {
+  const { data: agents = [], isLoading, isError, isMock } = useCoverageAgents();
+
+  const [weekday, setWeekday] = React.useState<number>(() => new Date().getDay());
+  const deptFilter = React.useMemo(() => new Set(deptIds), [deptIds]);
+  const [presenceFilter, setPresenceFilter] = React.useState<PresenceFilter>("");
+  const [selected, setSelected] = React.useState<Set<string>>(new Set());
+  const editing = useCoverageScheduleEditing({ onBulkApplied: () => setSelected(new Set()) });
+
+  // Tick de 1min para o marcador "agora" acompanhar o relógio.
+  const [nowMinutes, setNowMinutes] = React.useState(() => {
+    const n = new Date();
+    return n.getHours() * 60 + n.getMinutes();
+  });
+  React.useEffect(() => {
+    const t = setInterval(() => {
+      const n = new Date();
+      setNowMinutes(n.getHours() * 60 + n.getMinutes());
+    }, 60_000);
+    return () => clearInterval(t);
+  }, []);
+  const isToday = weekday === new Date().getDay();
+
+  // ── Filtro (área + presença + busca) ──────────────────────────────────────
+
+  const q = search.trim().toLowerCase();
+
+  const filtered = React.useMemo(() => {
+    let arr = agents;
+    if (!showHidden) {
+      arr = arr.filter((a) => {
+        if (a.visibleInCoverage !== false) return true;
+        // Busca ainda acha quem foi escondido, para dar pra restaurar.
+        if (!q) return false;
+        return a.name.toLowerCase().includes(q) || a.email.toLowerCase().includes(q);
+      });
+    }
+    if (deptFilter.size > 0) {
+      arr = arr.filter((a) => a.departments.some((d) => deptFilter.has(d.id)));
+    }
+    if (presenceFilter) {
+      arr = arr.filter((a) => (a.agentStatus?.status ?? "OFFLINE") === presenceFilter);
+    }
+    if (q) {
+      arr = arr.filter(
+        (a) => a.name.toLowerCase().includes(q) || a.email.toLowerCase().includes(q),
+      );
+    }
+    return arr;
+  }, [agents, deptFilter, presenceFilter, q, showHidden]);
+
+  const hiddenCount = React.useMemo(
+    () => agents.filter((a) => a.visibleInCoverage === false).length,
+    [agents],
+  );
+
+  const { dayStart, dayEnd, hours } = React.useMemo(
+    () => axisRange(filtered, weekday, nowMinutes, isToday),
+    [filtered, weekday, nowMinutes, isToday],
+  );
+
+  const perHour = React.useMemo(
+    () => coverageByHour(filtered, weekday, hours),
+    [filtered, weekday, hours],
+  );
+
+  const stats = React.useMemo(
+    () => deriveCoverageStats(filtered, perHour),
+    [filtered, perHour],
+  );
 
   // ── Handlers ──────────────────────────────────────────────────────────────
 
@@ -501,13 +601,6 @@ export function CoverageBoard({
       for (const a of filtered) next.add(a.id);
       return next;
     });
-
-  const openEdit = (agent: CoverageAgent) => {
-    setEditAgent(agent);
-    setEditSchedule(agent.schedule ?? DEFAULT_SCHEDULE);
-    setEditParticipates(agent.participates !== false);
-    setEditVisible(agent.visibleInCoverage !== false);
-  };
 
   // ── Render ────────────────────────────────────────────────────────────────
 
@@ -641,7 +734,7 @@ export function CoverageBoard({
           allSelected={allFilteredSelected}
           onToggleAll={toggleSelectAll}
           onToggle={toggleSelected}
-          onEdit={openEdit}
+          onEdit={editing.openEdit}
         />
       )}
 
@@ -658,10 +751,7 @@ export function CoverageBoard({
             <ButtonGlass
               type="button"
               variant="primary"
-              onClick={() => {
-                setBulkSchedule(DEFAULT_SCHEDULE);
-                setBulkOpen(true);
-              }}
+              onClick={() => editing.openBulk([...selected])}
               className="gap-1.5"
             >
               <IconClock className="size-4" /> Aplicar expediente
@@ -670,71 +760,7 @@ export function CoverageBoard({
         </div>
       )}
 
-      {/* Modal edição individual — padrão das modais de filtros (kanban/inbox) */}
-      <ScheduleDialogShell
-        open={!!editAgent}
-        onOpenChange={(o) => { if (!o) setEditAgent(null); }}
-        title={`Expediente de ${editAgent?.name ?? ""}`}
-        description="Defina o expediente, se aparece na lista e se participa da distribuição."
-        submitLabel="Salvar"
-        submitPending={saveOne.isPending}
-        onSubmit={() => {
-          if (!editAgent) return;
-          saveOne.mutate({
-            userId: editAgent.id,
-            schedule: editSchedule,
-            participates: editParticipates,
-            visibleInCoverage: editVisible,
-          });
-        }}
-      >
-        <div className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-panel)] px-3 py-2.5">
-          <div className="min-w-0">
-            <p className="font-body text-[13px] font-semibold text-[var(--text-primary)]">
-              Aparece na lista de cobertura
-            </p>
-            <p className="text-[11px] text-[var(--text-muted)]">
-              Desligado = some da grade (útil para admins que não atendem).
-            </p>
-          </div>
-          <SwitchGlass
-            checked={editVisible}
-            onChange={setEditVisible}
-            aria-label="Aparece na lista de cobertura"
-          />
-        </div>
-        <div className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-panel)] px-3 py-2.5">
-          <div className="min-w-0">
-            <p className="font-body text-[13px] font-semibold text-[var(--text-primary)]">
-              Participa da distribuição
-            </p>
-            <p className="text-[11px] text-[var(--text-muted)]">
-              Desligado = inativo (não recebe leads).
-            </p>
-          </div>
-          <SwitchGlass
-            checked={editParticipates}
-            onChange={setEditParticipates}
-            aria-label="Participa da distribuição"
-          />
-        </div>
-        <ScheduleFields schedule={editSchedule} onChange={setEditSchedule} />
-      </ScheduleDialogShell>
-
-      {/* Modal aplicação em massa */}
-      <ScheduleDialogShell
-        open={bulkOpen}
-        onOpenChange={setBulkOpen}
-        title={`Aplicar expediente a ${selected.size} agente(s)`}
-        description="O expediente abaixo substitui o horário atual de todos os selecionados."
-        submitLabel={`Aplicar a ${selected.size} agente(s)`}
-        submitPending={applyBulk.isPending}
-        onSubmit={() => {
-          applyBulk.mutate({ userIds: [...selected], schedule: bulkSchedule });
-        }}
-      >
-        <ScheduleFields schedule={bulkSchedule} onChange={setBulkSchedule} />
-      </ScheduleDialogShell>
+      {editing.dialogs}
     </div>
   );
 }
