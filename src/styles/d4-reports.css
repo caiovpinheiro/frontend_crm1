@@ -62,13 +62,14 @@
 .ui-d4 .d4-rp-types {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: 20px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .ui-d4 .d4-rp-type {
   display: grid;
+  align-content: start;
   gap: 6px;
   padding: 16px;
   min-width: 0;
