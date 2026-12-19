@@ -58,6 +58,18 @@ describe("ui/select dentro da janela", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
+  it("D4: o primeiro clique no fundo fecha só a lista; o segundo fecha a janela", async () => {
+    h.d4 = true;
+    const { onOpenChange } = await setup();
+    const dlg = document.querySelector("dialog")!;
+    const press = () => { fireEvent.pointerDown(dlg); fireEvent.mouseDown(dlg); fireEvent.click(dlg); };
+    press();
+    expect(list()).toBeNull();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    press();
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
   it("clássica: o Select não trata Esc (como antes)", async () => {
     h.d4 = false;
     await setup();

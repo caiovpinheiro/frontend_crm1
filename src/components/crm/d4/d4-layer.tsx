@@ -173,11 +173,11 @@ export function hasOpenLayer(): boolean {
   return openLayers.length > 0;
 }
 
-/** Menu ou calendário de outra peça (Radix, DatePicker) aberto por cima: o Esc é dele. */
+/** Menu, calendário ou lista do `ui/select` (outra peça) aberto por cima: o Esc e o primeiro clique no fundo são dele. */
 function foreignLayerOpen(): boolean {
   return Boolean(
     document.querySelector(
-      '[data-date-picker-portal], [data-radix-popper-content-wrapper] [data-state="open"]:not([role="tooltip"]):not(:has([role="tooltip"]))',
+      '[data-date-picker-portal], [data-slot="select-content"], [data-radix-popper-content-wrapper] [data-state="open"]:not([role="tooltip"]):not(:has([role="tooltip"]))',
     ),
   );
 }
