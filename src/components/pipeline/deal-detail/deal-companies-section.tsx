@@ -25,6 +25,9 @@ import { useCompanies, useCompany } from "@/features/directory-v2/hooks";
 import { apiUrl } from "@/lib/api";
 import { insertComposerText } from "@/lib/composer-insert";
 import { cn } from "@/lib/utils";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+
+import { DealCompaniesD4 } from "./deal-companies-d4";
 
 export type DealCompanyItem = {
   companyId: string;
@@ -65,7 +68,8 @@ async function readError(res: Response, fallback: string): Promise<string> {
   return data.message || fallback;
 }
 
-export function DealCompaniesSection({ dealId, compact = false }: { dealId: string; compact?: boolean }) {
+/** Dados e ações das empresas do negócio; as duas interfaces usam as mesmas chamadas. */
+export function useDealCompanies(dealId: string) {
   const queryClient = useQueryClient();
   const [showAdd, setShowAdd] = React.useState(false);
   const [editingId, setEditingId] = React.useState<string | null>(null);
@@ -135,6 +139,17 @@ export function DealCompaniesSection({ dealId, compact = false }: { dealId: stri
 
   const editing = useCompany(editingId);
   const linkedIds = new Set(items.map((i) => i.companyId));
+  return { queryClient, key, items, showAdd, setShowAdd, editingId, setEditingId, link, makePrimary, unlink, editing, linkedIds };
+}
+
+export function DealCompaniesSection({ dealId, compact = false }: { dealId: string; compact?: boolean }) {
+  const d4 = useUiD4Active();
+  return d4 ? <DealCompaniesD4 dealId={dealId} /> : <DealCompaniesClassic dealId={dealId} compact={compact} />;
+}
+
+function DealCompaniesClassic({ dealId, compact = false }: { dealId: string; compact?: boolean }) {
+  const { queryClient, key, items, showAdd, setShowAdd, editingId, setEditingId, link, makePrimary, unlink, editing, linkedIds } =
+    useDealCompanies(dealId);
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">

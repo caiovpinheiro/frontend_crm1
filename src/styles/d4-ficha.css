@@ -121,6 +121,34 @@
 .ui-d4 .d4-ficha-tag-add:focus-visible { outline: var(--focus-ring-width) solid currentColor; outline-offset: 2px; }
 .ui-d4 .d4-ficha-tag-add > svg { width: 14px; height: 14px; }
 
+/* ── Painel do negócio (Pipeline): grupo Produto, rodapé do bloco, motivo da perda e empresas ── */
+.ui-d4 .d4-ficha-group { position: relative; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ui-d4 .d4-ficha-group > .d4-ficha-grip { position: absolute; top: 14px; left: 2px; z-index: 1; margin: 0; }
+.ui-d4 .d4-ficha-group:hover > .d4-ficha-grip, .ui-d4 .d4-ficha-group > .d4-ficha-grip:focus-visible { opacity: 1; }
+.ui-d4 .d4-ficha-foot { display: flex; justify-content: flex-end; }
+.ui-d4 .d4-ficha-lost { min-width: 0; }
+.ui-d4 .d4-ficha-lost > div { padding-block: 0; }
+.ui-d4 .d4-ficha-lost span { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-ficha-lost button { color: var(--foreground); font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-ficha-lost button:hover { color: var(--primary-text); }
+.ui-d4 .d4-ficha-lost button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-co-add { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 12px; border-radius: 12px; background: var(--d-work); }
+.ui-d4 .d4-co-opts { display: flex; flex-direction: column; gap: 4px; max-height: 240px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.ui-d4 .d4-co-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1px var(--d-divider); color: var(--foreground); text-align: left; cursor: pointer; }
+.ui-d4 .d4-co-opt:hover:not(:disabled) { background: var(--d-field-hover); }
+.ui-d4 .d4-co-opt:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-co-opt:disabled { opacity: 0.6; cursor: default; }
+.ui-d4 .d4-co-opt-n { font: 600 0.875rem/1.25rem var(--font-sans); overflow-wrap: anywhere; }
+.ui-d4 .d4-co-opt-d { color: var(--muted-foreground); font: var(--d-type-meta); overflow-wrap: anywhere; }
+.ui-d4 .d4-co-list { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-co { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ui-d4 .d4-co + .d4-co { padding-top: 14px; border-top: 1px solid var(--d-divider); }
+.ui-d4 .d4-co-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.ui-d4 .d4-co-name { min-width: 0; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); overflow-wrap: anywhere; }
+.ui-d4 .d4-co-acts { display: flex; flex-wrap: wrap; gap: 4px; margin-left: -8px; }
+.ui-d4 .d4-co-acts > .d4-btn { height: 32px; padding: 0 8px; gap: 4px; font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-co-acts > .d4-btn > svg { width: 16px; height: 16px; flex: none; }
+
 /* Celular e janela baixa: a ficha inteira rola, e a barra Perfil/Produto fica presa no topo. */
 @media (max-width: 767px), (max-height: 699px) {
   .ui-d4 .d4-ficha[data-d4-part="cas-in"] { overflow-x: hidden; overflow-y: auto; }
@@ -146,4 +174,7 @@
   .ui-d4 .d4-ficha-kv dd { margin: 0; }
   .ui-d4 .d4-ficha-kv dd .group > button[aria-label^="Editar"] { min-width: 44px; min-height: 44px; margin-block: -6px; }
   .ui-d4 .d4-ficha-tag-add { width: 44px; height: 44px; }
+  .ui-d4 .d4-co-acts > .d4-btn { min-height: 44px; }
+  .ui-d4 .d4-ficha-lost button { min-height: 44px; }
+  .ui-d4 .d4-ficha-group > .d4-ficha-grip { top: 6px; height: 44px; opacity: 1; }
 }

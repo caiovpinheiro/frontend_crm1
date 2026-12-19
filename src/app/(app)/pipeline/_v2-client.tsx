@@ -48,6 +48,9 @@ import { DealCardD4, DealCardD4TagsTrigger } from "@/components/crm/deal-card-d4
 import { D4OwnerPill, type D4StageTone } from "@/components/crm/d4";
 import { formatBrlD4 } from "@/components/crm/d4/format";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { DealStageD4 } from "@/components/crm/deal-slots-d4";
+import { D4FichaButton } from "@/components/crm/d4/d4-ficha";
+import { DealTagsD4 } from "@/features/pipeline-v2/extras/deal-tags-d4";
 import { useCreateIntent } from "@/hooks/use-create-intent";
 import { ScrollMap } from "@/components/crm/scroll-map";
 import {
@@ -795,7 +798,13 @@ export default function KanbanV2ClientPage({
     return map;
   }, [board]);
 
-  const { data: dealDetail } = useDealDetail(activeDealId);
+  const {
+    data: dealDetail,
+    isError: dealDetailFailed,
+    refetch: refetchDealDetail,
+  } = useDealDetail(activeDealId);
+  // D4: edição rápida do contato aberta pelo lápis do bloco Contato (diálogo controlado).
+  const [contactEditOpen, setContactEditOpen] = useState(false);
   const queryClient = useQueryClient();
 
   // Troca de funil/status/ordenação/filtro → colunas expandidas voltam a 10.
@@ -1460,6 +1469,9 @@ export default function KanbanV2ClientPage({
         isOpen={!!activeDealId}
         onClose={() => setActiveDeal(null)}
         deal={dealDetailVm ?? undefined}
+        loadError={
+          d4Ui && activeDealId && !dealDetailVm && dealDetailFailed ? { onRetry: () => void refetchDealDetail() } : null
+        }
         siblingDeals={(dealContact?.deals ?? []).map((item) => ({
           id: item.id,
           number: (item as { number?: number | null }).number ?? null,
@@ -1575,16 +1587,27 @@ export default function KanbanV2ClientPage({
               statusFilter={status}
               onRequestMove={requestMove}
             >
-              {({ onSelectStage, isPending, canMove }) => (
-                <StageDropdown
-                  stages={board}
-                  currentStageId={activeDealStageId}
-                  currentPipelineId={pipelineId}
-                  isPending={isPending}
-                  canMove={canMove}
-                  onSelect={onSelectStage}
-                />
-              )}
+              {({ onSelectStage, isPending, canMove }) =>
+                d4Ui ? (
+                  <DealStageD4
+                    stages={board}
+                    currentStageId={activeDealStageId}
+                    currentPipelineId={pipelineId}
+                    isPending={isPending}
+                    canMove={canMove}
+                    onSelect={onSelectStage}
+                  />
+                ) : (
+                  <StageDropdown
+                    stages={board}
+                    currentStageId={activeDealStageId}
+                    currentPipelineId={pipelineId}
+                    isPending={isPending}
+                    canMove={canMove}
+                    onSelect={onSelectStage}
+                  />
+                )
+              }
             </StagePicker>
           ) : undefined
         }
@@ -1621,6 +1644,27 @@ export default function KanbanV2ClientPage({
         }
         contactEditSlot={
           activeDealId && dealContactId ? (
+            d4Ui ? (
+              <>
+                <D4FichaButton label="Editar contato" onClick={() => setContactEditOpen(true)}>
+                  <IconPencil aria-hidden />
+                </D4FichaButton>
+                <ContactEditDialog
+                  contactId={dealContactId}
+                  open={contactEditOpen}
+                  onOpenChange={setContactEditOpen}
+                  initial={{
+                    name: dealDetail?.contact?.name ?? "",
+                    email: dealDetail?.contact?.email ?? null,
+                    phone: dealDetail?.contact?.phone ?? null,
+                  }}
+                  onSaved={() => {
+                    queryClient.invalidateQueries({ queryKey: dealDetailKey(activeDealId) });
+                    queryClient.invalidateQueries({ queryKey: ["pipeline-board"], exact: false });
+                  }}
+                />
+              </>
+            ) : (
             <ContactEditDialog
               contactId={dealContactId}
               initial={{
@@ -1633,6 +1677,7 @@ export default function KanbanV2ClientPage({
                 queryClient.invalidateQueries({ queryKey: ["pipeline-board"], exact: false });
               }}
             />
+            )
           ) : undefined
         }
         deleteSlot={undefined}
@@ -1755,7 +1800,7 @@ export default function KanbanV2ClientPage({
         }}
         productsSlot={
           activeDealId ? (
-            <div className="flex flex-col gap-3">
+            <div className={cn("flex flex-col", d4Ui ? "gap-3.5" : "gap-3")}>
               <DealProductsSection dealId={activeDealId} compact />
               <DealQuotasSection dealId={activeDealId} />
               <DealCompaniesSection dealId={activeDealId} />
@@ -1766,6 +1811,8 @@ export default function KanbanV2ClientPage({
         tagsSlot={
           activeDealId ? (() => {
             const allTags = dealDetail?.tags ?? [];
+            // D4: mesma peça da ficha do contato (até 2 etiquetas, "+N" e o botão que abre a lista).
+            if (d4Ui) return <DealTagsD4 dealId={activeDealId} currentTags={allTags} />;
             // Sem chip "+N": as demais tags aparecem em "Selecionadas",
             // dentro do popover de gerenciar tags.
             const MAX_VISIBLE = 2;

@@ -1,0 +1,79 @@
+/* Produtos e cotas na ficha lateral da nova interface (D4).
+   Peças: src/components/pipeline/deal-detail/deal-products-d4.tsx e deal-quotas-d4.tsx. */
+
+.ui-d4 .d4-prod { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ui-d4 .d4-prod-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.ui-d4 .d4-prod-count { min-width: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-prod-add { flex: none; }
+
+/* Busca e escolha de cota/preço */
+.ui-d4 .d4-prod-add-pane { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 12px; border-radius: 12px; background: var(--d-work); }
+.ui-d4 .d4-prod-pick-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-width: 0; }
+.ui-d4 .d4-prod-pick-h > div { min-width: 0; }
+.ui-d4 .d4-prod-eyebrow { margin: 0; color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-prod-pick-n { margin: 0; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); overflow-wrap: anywhere; }
+.ui-d4 .d4-prod-opts { display: flex; flex-direction: column; gap: 4px; max-height: 240px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.ui-d4 .d4-prod-opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1px var(--d-divider); color: var(--foreground); text-align: left; cursor: pointer; }
+.ui-d4 .d4-prod-opt:hover:not(:disabled) { background: var(--d-field-hover); }
+.ui-d4 .d4-prod-opt:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-prod-opt:disabled { opacity: 0.6; cursor: default; }
+.ui-d4 .d4-prod-opt[data-current] { background: var(--d-tile); }
+.ui-d4 .d4-prod-opt-t { display: flex; flex: 1; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.ui-d4 .d4-prod-opt-t > b { font: 600 0.875rem/1.25rem var(--font-sans); overflow-wrap: anywhere; }
+.ui-d4 .d4-prod-opt-t > em { color: var(--primary-text); font: 600 0.75rem/1rem var(--font-sans); font-style: normal; }
+.ui-d4 .d4-prod-opt-t > small { flex-basis: 100%; color: var(--muted-foreground); font: var(--d-type-meta); overflow-wrap: anywhere; }
+.ui-d4 .d4-prod-price { flex: none; color: var(--status-success-fg); font: 600 0.875rem/1.25rem var(--font-sans); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-prod-none { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 0; text-align: center; }
+.ui-d4 .d4-prod-none > svg { width: 16px; height: 16px; flex: none; }
+
+/* Estados (vazio e erro) menores que a página inteira */
+.ui-d4 .d4-prod-state .d4-state { padding: 8px 0; }
+.ui-d4 .d4-prod-state .d4-state-icon { width: 64px; height: 64px; margin-bottom: 4px; }
+
+/* Lista de itens */
+.ui-d4 .d4-prod-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-prod-item { min-width: 0; padding: 12px 0; border-top: 1px solid var(--d-divider); }
+.ui-d4 .d4-prod-item:first-child { padding-top: 0; border-top: 0; }
+.ui-d4 .d4-prod-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: start; column-gap: 12px; row-gap: 4px; min-width: 0; }
+.ui-d4 .d4-prod-row[data-quota] { grid-template-columns: 36px minmax(0, 1fr) auto; }
+.ui-d4 .d4-prod-tile { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 12px; background: var(--d-tile); color: var(--d-tile-fg); cursor: pointer; }
+.ui-d4 .d4-prod-tile[data-static] { cursor: default; }
+.ui-d4 .d4-prod-tile > svg { width: 18px; height: 18px; }
+.ui-d4 .d4-prod-tile:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-prod-tile[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 .d4-prod-info { min-width: 0; }
+.ui-d4 .d4-prod-name { margin: 0; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); overflow-wrap: anywhere; }
+.ui-d4 .d4-prod-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-prod-disc { color: var(--status-warning-fg); font-weight: 600; }
+.ui-d4 .d4-prod-row[data-quota] .d4-prod-disc { color: var(--status-success-fg); }
+.ui-d4 .d4-prod-cf { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 4px 0 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-prod-cf > span > b { font-weight: 500; }
+.ui-d4 .d4-prod-total { color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ui-d4 .d4-prod-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; grid-column: 2 / -1; gap: 2px; margin-right: -6px; }
+.ui-d4 .d4-prod-row[data-quota] .d4-prod-acts { grid-column: 3; grid-row: 1; margin-block: -4px; }
+.ui-d4 .d4-prod-acts > button[aria-label^="Enviar grade"] { min-height: 32px; }
+
+/* Edição de quantidade e desconto */
+.ui-d4 .d4-prod-edit { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ui-d4 .d4-prod-edit-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ui-d4 .d4-prod-edit-a { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+/* Total, envio e resumo */
+.ui-d4 .d4-prod-totalrow, .ui-d4 .d4-prod-sum > p { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; padding-top: 12px; border-top: 1px solid var(--d-divider); color: var(--muted-foreground); font: var(--d-type-body); }
+.ui-d4 .d4-prod-totalrow > b, .ui-d4 .d4-prod-sum > p > b { color: var(--foreground); font: 700 0.875rem/1.25rem var(--font-sans); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-prod-sum { display: flex; flex-direction: column; gap: 4px; }
+.ui-d4 .d4-prod-sum > p { padding-top: 0; border-top: 0; }
+.ui-d4 .d4-prod-sum > p:first-child { padding-top: 12px; border-top: 1px solid var(--d-divider); }
+.ui-d4 .d4-prod-sum > p > s { font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-prod-sum > p[data-final] > span { color: var(--foreground); font-weight: 600; }
+.ui-d4 .d4-prod-sum > p[data-final] > b { color: var(--status-success-fg); }
+.ui-d4 .d4-prod-send { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ui-d4 .d4-prod-send > .d4-btn { width: 100%; }
+.ui-d4 .d4-prod-help { margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); text-align: center; }
+
+@media (max-width: 767px), (pointer: coarse) {
+  .ui-d4 .d4-prod-add, .ui-d4 .d4-prod-send > .d4-btn, .ui-d4 .d4-prod-edit-a > .d4-btn { min-height: 44px; }
+  .ui-d4 .d4-prod-tile { width: 44px; height: 44px; }
+  .ui-d4 .d4-prod-row, .ui-d4 .d4-prod-row[data-quota] { grid-template-columns: 44px minmax(0, 1fr) auto; }
+  .ui-d4 .d4-prod-acts > button[aria-label^="Enviar grade"] { min-height: 44px; }
+}

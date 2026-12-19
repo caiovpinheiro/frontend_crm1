@@ -10,6 +10,9 @@ import { IconCheck as Check, IconChevronDown as ChevronDown, IconPackage as Pack
 import { toast } from "sonner";
 
 import { useConfirm } from "@/hooks/use-confirm";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { DealProductsD4 } from "./deal-products-d4";
+import { DealQuotasD4 } from "./deal-quotas-d4";
 import { useCan } from "@/hooks/use-my-permissions";
 import { CustomFieldsSection } from "@/components/contacts/custom-fields-section";
 import { DealCustomFieldsSection } from "@/components/pipeline/deal-custom-fields-section";
@@ -275,7 +278,7 @@ export function DealSidebar({
   );
 }
 
-type CoursePricingPick = {
+export type CoursePricingPick = {
   price: number;
   channel: string | null;
   discountPercent: number | null;
@@ -283,7 +286,7 @@ type CoursePricingPick = {
   months: number | null;
 };
 
-function normalizeCoursePricingOptions(product: {
+export function normalizeCoursePricingOptions(product: {
   price?: unknown;
   courseConfig?: {
     channel?: string | null;
@@ -336,7 +339,7 @@ function normalizeCoursePricingOptions(product: {
 }
 
 /** Encontra a cota do curso que bate com preço/desconto do item do negócio. */
-function matchCoursePricingOption(
+export function matchCoursePricingOption(
   options: CoursePricingPick[],
   unitPrice: number,
   discount: number,
@@ -354,7 +357,7 @@ function matchCoursePricingOption(
   return byPrice ?? options[0] ?? null;
 }
 
-function pricingOptionFinal(option: CoursePricingPick): number {
+export function pricingOptionFinal(option: CoursePricingPick): number {
   const disc = option.discountPercent ?? 0;
   return option.price * (1 - Math.min(100, Math.max(0, disc)) / 100);
 }
@@ -363,7 +366,7 @@ function formatMoneyPlain(value: number): string {
   return value.toFixed(2).replace(".", ",");
 }
 
-function buildCourseOfferMessage(input: {
+export function buildCourseOfferMessage(input: {
   name: string;
   levelLabel: string;
   grau: string;
@@ -403,7 +406,7 @@ function buildCourseOfferMessage(input: {
   return lines.join("\n");
 }
 
-function buildSimpleProductMessage(item: DealProductItem): string {
+export function buildSimpleProductMessage(item: DealProductItem): string {
   const base = Number(item.unitPrice) || 0;
   const promo =
     base * (1 - Math.min(100, Math.max(0, Number(item.discount) || 0)) / 100);
@@ -421,13 +424,9 @@ function buildSimpleProductMessage(item: DealProductItem): string {
   return lines.join("\n");
 }
 
-type ProductCustomFieldValue = { fieldId: string; label: string; value: string };
+export type ProductCustomFieldValue = { fieldId: string; label: string; value: string };
 
-export function DealProductsSection({
-  dealId,
-  compact: _compact = false,
-  hideTitle = false,
-}: {
+export type DealProductsSectionProps = {
   dealId: string;
   /** @deprecated sem efeito — layout unificado. */
   compact?: boolean;
@@ -436,7 +435,19 @@ export function DealProductsSection({
    * pesado — o SectionHeader do pai já fornece ambos. Mantém badge + Adicionar.
    */
   hideTitle?: boolean;
-}) {
+};
+
+/** Nova interface (D4) desenha em `deal-products-d4.tsx`; a atual segue igual. */
+export function DealProductsSection(props: DealProductsSectionProps) {
+  const d4 = useUiD4Active();
+  return d4 ? <DealProductsD4 {...props} /> : <DealProductsClassic {...props} />;
+}
+
+function DealProductsClassic({
+  dealId,
+  compact: _compact = false,
+  hideTitle = false,
+}: DealProductsSectionProps) {
   const queryClient = useQueryClient();
   const confirmDialog = useConfirm();
   const { review: reviewProductMessage, dialog: productMessageReviewDialog } =
@@ -1867,7 +1878,7 @@ function ProductCustomFieldsInline({
    final calculado (snapshot vindo do backend).
    ═══════════════════════════════════════════════════════════════════ */
 
-type AvailableQuota = {
+export type AvailableQuota = {
   id: string;
   name: string;
   discountType: "PERCENT" | "FIXED";
@@ -1884,7 +1895,7 @@ type AvailableQuota = {
   linked: boolean;
 };
 
-type LinkedQuota = {
+export type LinkedQuota = {
   id: string;
   quotaId: string;
   status: "SELECTED" | "RESERVED" | "CONSUMED" | "RETURNED" | "EXPIRED";
@@ -1903,17 +1914,17 @@ type LinkedQuota = {
   };
 };
 
-type QuotasResponse = {
+export type QuotasResponse = {
   items: LinkedQuota[];
   priceFullSnapshot: number | null;
   priceFinalSnapshot: number | null;
 };
 
-function formatDiscount(type: "PERCENT" | "FIXED", value: number): string {
+export function formatDiscount(type: "PERCENT" | "FIXED", value: number): string {
   return type === "PERCENT" ? `${value}%` : formatCurrency(value);
 }
 
-function formatValidity(validTo: string | null): string {
+export function formatValidity(validTo: string | null): string {
   if (!validTo) return "Sem prazo";
   const date = new Date(validTo);
   return `até ${date.toLocaleDateString("pt-BR")}`;
@@ -1942,7 +1953,13 @@ const STATUS_LABEL_QUOTA: Record<LinkedQuota["status"], { label: string; classNa
   },
 };
 
+/** Nova interface (D4) desenha em `deal-quotas-d4.tsx`; a atual segue igual. */
 export function DealQuotasSection({ dealId }: { dealId: string }) {
+  const d4 = useUiD4Active();
+  return d4 ? <DealQuotasD4 dealId={dealId} /> : <DealQuotasClassic dealId={dealId} />;
+}
+
+function DealQuotasClassic({ dealId }: { dealId: string }) {
   const queryClient = useQueryClient();
   const [showAdd, setShowAdd] = React.useState(false);
 
