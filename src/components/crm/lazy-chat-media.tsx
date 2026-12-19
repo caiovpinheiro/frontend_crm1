@@ -66,11 +66,13 @@ export function LazyChatMediaPlaceholder({
           <Icon />
         </span>
         <span className="d4-bub-file-tx">
-          <strong>{fileName}</strong>
-          <span>
-            {kindLabel(kind)}
-            {durationLabel ? ` · ${durationLabel}` : ""}
-          </span>
+          <strong title={kind === "document" ? fileName : undefined}>{fileName}</strong>
+          {fileName === kindLabel(kind) && !durationLabel ? null : (
+            <span>
+              {kindLabel(kind)}
+              {durationLabel ? ` · ${durationLabel}` : ""}
+            </span>
+          )}
         </span>
         {kind === "document" ? (
           <IconDownload className="d4-bub-file-ic" aria-hidden="true" />
@@ -151,6 +153,8 @@ export function LazyChatImage({
   caption?: ReactNode;
   isUploading?: boolean;
 }) {
+  // Na D4 a legenda já aparece embaixo: o cartão não a repete no título.
+  const d4 = useUiD4Active();
   const [loaded, setLoaded] = useState(
     () => isImmediateMediaSrc(url) || !!isUploading,
   );
@@ -161,7 +165,7 @@ export function LazyChatImage({
       <div className="flex flex-col gap-1.5">
         <LazyChatMediaPlaceholder
           kind="image"
-          fileName={fileName}
+          fileName={d4 && caption ? kindLabel("image") : fileName}
           onAction={() => setLoaded(true)}
         />
         {caption}
@@ -203,6 +207,8 @@ export function LazyChatVideo({
   caption?: ReactNode;
   isUploading?: boolean;
 }) {
+  // Na D4 a legenda já aparece embaixo: o cartão não a repete no título.
+  const d4 = useUiD4Active();
   const [loaded, setLoaded] = useState(
     () => isImmediateMediaSrc(url) || !!isUploading,
   );
@@ -212,7 +218,7 @@ export function LazyChatVideo({
       <div className="flex flex-col gap-1.5">
         <LazyChatMediaPlaceholder
           kind="video"
-          fileName={fileName}
+          fileName={d4 && caption ? kindLabel("video") : fileName}
           onAction={() => setLoaded(true)}
         />
         {caption}
