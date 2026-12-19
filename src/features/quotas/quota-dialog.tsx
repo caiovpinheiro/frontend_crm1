@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MoneyInput } from "@/components/ui/money-input";
 import { apiUrl } from "@/lib/api";
 
 type QuotaDetail = {
@@ -221,14 +222,22 @@ export function QuotaDialog({
               </div>
               <div>
                 <Label>Valor *</Label>
-                <Input
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  value={discountValue}
-                  onChange={(e) => setDiscountValue(e.target.value)}
-                  className="mt-1"
-                />
+                {discountType === "FIXED" ? (
+                  <MoneyInput
+                    value={discountValue}
+                    onValueChange={setDiscountValue}
+                    className="mt-1"
+                  />
+                ) : (
+                  <Input
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    value={discountValue}
+                    onChange={(e) => setDiscountValue(e.target.value)}
+                    className="mt-1"
+                  />
+                )}
               </div>
             </div>
           </div>
