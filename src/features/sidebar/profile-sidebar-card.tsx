@@ -60,7 +60,7 @@ export function ProfileSidebarCard() {
       <D4SettingsCard
         icon={IconLayoutSidebar}
         title="Menu lateral"
-        meta="Ordem e ícones da NavRail. O que o papel desligou não entra nesta lista."
+        meta="O que aparece na barra lateral. A ordem vale dentro de cada grupo. O que o papel desligou não entra nesta lista."
       >
         {isLoading ? (
           <div className="flex justify-center py-6" role="status" aria-label="Carregando o menu">
