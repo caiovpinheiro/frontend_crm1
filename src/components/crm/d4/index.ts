@@ -37,4 +37,33 @@ export { D4MessagePreview } from "./d4-message-preview";
 export { D4State, type D4StateKind } from "./d4-state";
 export { D4SettingsCard, D4SortTh, D4Usage } from "./d4-settings";
 export { D4Kpi } from "./d4-kpi";
+export {
+  D4Field,
+  D4Input,
+  D4MoneyInput,
+  D4PhoneInput,
+  D4Textarea,
+  useD4FieldContext,
+  type D4FieldProps,
+  type D4InputProps,
+  type D4MoneyInputProps,
+  type D4PhoneInputProps,
+  type D4TextareaProps,
+} from "./d4-field";
+export {
+  D4Checkbox,
+  D4FileField,
+  D4OptionCard,
+  D4OptionGroup,
+  D4Section,
+  D4Switch,
+  type D4CheckboxProps,
+  type D4FileFieldProps,
+  type D4FileItem,
+  type D4OptionCardProps,
+  type D4OptionGroupProps,
+  type D4SectionProps,
+  type D4SwitchProps,
+} from "./d4-field-controls";
+export { formatBrlText, formatPhoneText, parseBrlText } from "./d4-field-format";
 export * from "./format";

@@ -111,3 +111,125 @@
   .ui-d4 .d4-layer > .d4-layer-panel { animation: none; }
   .ui-d4 .d4-layer[data-sheet] > .d4-layer-panel { animation: none; }
 }
+
+/* ═══ Campos (peça 6: crm/d4/d4-field.tsx e d4-field-controls.tsx) ═══
+   Protótipo §12 e §14: controle de 40 px (44 no toque), sem borda, fundo --d-field, raio 14.
+   Dentro da janela as regras de campo de cima têm especificidade (0,2,0) e vêm antes: estas vencem por ordem.
+   Celular e toque: alvo de 44 px e fonte de 16 px (abaixo disso o iPhone dá zoom ao focar). */
+.ui-d4 .d4-fld { display: grid; align-content: start; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ui-d4 .d4-fld-label { padding: 0; color: var(--foreground); font: var(--d-type-label); letter-spacing: normal; text-transform: none; }
+.ui-d4 .d4-fld-req { color: var(--status-danger-fg); }
+.ui-d4 .d4-fld-opt { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-fld-hint { margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-fld-err { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--status-danger-fg); font: var(--d-type-meta); }
+.ui-d4 .d4-fld-err > svg { flex: none; width: 16px; height: 16px; }
+
+.ui-d4 .d4-fld-ctl { box-sizing: border-box; width: 100%; min-width: 0; height: var(--d-control); padding: 0 14px; border: 0; border-radius: var(--radius-control); background: var(--d-field); color: var(--foreground); font: var(--d-type-body); box-shadow: none; outline: none; transition: background-color var(--d-motion, 200ms) ease; }
+.ui-d4 .d4-fld-ctl::placeholder { color: var(--muted-foreground); opacity: 1; }
+.ui-d4 .d4-fld-ctl:focus-visible, .ui-d4 .d4-fld-adorn:focus-within { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
+.ui-d4 .d4-fld-ctl[aria-invalid="true"], .ui-d4 .d4-fld-adorn[data-invalid="true"] { outline: 2px solid var(--status-danger); outline-offset: 0; }
+.ui-d4 .d4-fld-ctl[readonly] { background: transparent; box-shadow: inset 0 0 0 1px var(--d-divider); }
+.ui-d4 .d4-fld-adorn:has(> .d4-fld-bare[readonly]) { background: transparent; box-shadow: inset 0 0 0 1px var(--d-divider); }
+.ui-d4 .d4-fld-ctl:disabled { opacity: 0.55; cursor: not-allowed; }
+/* Valor desligado: a opacidade fica só no campo de dentro, senão o "R$" (que não é campo) reprova no contraste. */
+.ui-d4 .d4-fld-adorn[data-disabled="true"] { cursor: not-allowed; }
+.ui-d4 .d4-fld-adorn[data-disabled="true"] > .d4-fld-bare { opacity: 0.55; }
+@media (hover: hover) {
+  .ui-d4 .d4-fld-ctl:hover:not(:disabled):not([readonly]) { background: var(--d-field-hover); }
+  .ui-d4 .d4-fld-adorn:hover:not([data-disabled="true"]):not(:has(> .d4-fld-bare[readonly])) { background: var(--d-field-hover); }
+}
+.ui-d4 .d4-fld-area { height: auto; min-height: 88px; padding: 10px 14px; resize: vertical; }
+.ui-d4 .d4-fld-areawrap { display: grid; gap: 4px; }
+.ui-d4 .d4-fld-count { margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); text-align: right; font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-fld-adorn { display: flex; align-items: center; gap: 8px; }
+.ui-d4 .d4-fld-pre { flex: none; color: var(--muted-foreground); font: var(--d-type-label); }
+/* Classe repetida: sobe a especificidade acima da pele de campo da janela (que também pinta fundo e erro no <input>). */
+.ui-d4 .d4-fld-bare.d4-fld-bare { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; outline: none; box-shadow: none; }
+.ui-d4 .d4-fld-bare::placeholder { color: var(--muted-foreground); opacity: 1; }
+.ui-d4 .d4-fld-num { font-variant-numeric: tabular-nums; }
+
+/* Linha de interruptor e de caixa: 44 px de alvo, clicável inteira. */
+.ui-d4 .d4-fld-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 8px 14px; border-radius: 16px; background: var(--d-field); color: var(--foreground); font: var(--d-type-body); }
+.ui-d4 .d4-fld-rowtxt { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.ui-d4 .d4-fld-rowtxt > label { cursor: pointer; }
+.ui-d4 .d4-fld-rowdesc { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-fld-row[data-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.ui-d4 .d4-fld-check { justify-content: flex-start; cursor: pointer; }
+.ui-d4 .d4-fld-check > input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+.ui-d4 .d4-fld-check > input:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+@media (hover: hover) { .ui-d4 .d4-fld-check:hover:not([data-disabled="true"]) { background: var(--d-field-hover); } }
+
+/* Cartão de opção (protótipo .c1-opt): o <input> cobre o cartão, invisível mas com foco. */
+.ui-d4 .d4-opt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ui-d4 .d4-opt-grid[data-cols="1"] { grid-template-columns: minmax(0, 1fr); }
+.ui-d4 .d4-opt { position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 56px; padding: 12px 14px; border-radius: 16px; background: var(--d-field); color: var(--foreground); font: var(--d-type-body); cursor: pointer; }
+.ui-d4 .d4-opt > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.ui-d4 .d4-opt-ic { display: inline-grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 .d4-opt-ic > svg { width: 18px; height: 18px; }
+.ui-d4 .d4-opt-txt { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.ui-d4 .d4-opt-title { font: var(--d-type-label); }
+.ui-d4 .d4-opt-desc { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-opt-mark { display: inline-grid; flex: none; place-items: center; width: 20px; height: 20px; border: 2px solid var(--border-control-hover); border-radius: 50%; background: transparent; color: var(--primary-foreground); }
+.ui-d4 .d4-opt-mark[data-kind="checkbox"] { border-radius: 6px; }
+.ui-d4 .d4-opt-mark > svg { width: 14px; height: 14px; opacity: 0; }
+.ui-d4 .d4-opt-mark[data-kind="radio"]::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--primary-foreground); opacity: 0; }
+.ui-d4 .d4-opt:has(> input:checked) { background: var(--d-selected); outline: 2px solid var(--d-selected-rule); outline-offset: 0; }
+.ui-d4 .d4-opt:has(> input:checked) .d4-opt-mark { border-color: var(--primary); background: var(--primary); }
+.ui-d4 .d4-opt:has(> input:checked) .d4-opt-mark > svg, .ui-d4 .d4-opt:has(> input:checked) .d4-opt-mark[data-kind="radio"]::after { opacity: 1; }
+.ui-d4 .d4-opt:has(> input:focus-visible) { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-opt:has(> input:disabled) { opacity: 0.55; cursor: not-allowed; }
+@media (hover: hover) { .ui-d4 .d4-opt:hover:not(:has(> input:checked)):not(:has(> input:disabled)) { background: var(--d-field-hover); } }
+
+/* Arquivo */
+.ui-d4 .d4-file { display: grid; gap: 8px; min-width: 0; }
+.ui-d4 .d4-file-zone { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; padding: 16px; border: 2px dashed var(--border-control-hover); border-radius: 20px; background: var(--d-work); color: var(--muted-foreground); font: var(--d-type-body); text-align: center; transition: background-color var(--d-motion, 200ms) ease; }
+.ui-d4 .d4-file-zone > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-file-zone[data-dragging="true"] { border-color: var(--primary); background: var(--d-selected); }
+.ui-d4 .d4-file-zone[data-invalid="true"] { border-color: var(--status-danger); }
+.ui-d4 .d4-file-zone[data-disabled="true"] { opacity: 0.55; }
+.ui-d4 .d4-file-pick { min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--primary); color: var(--primary-foreground); font: 500 0.875rem/1.25rem var(--font-sans); cursor: pointer; }
+.ui-d4 .d4-file-pick:focus-visible, .ui-d4 .d4-file-rm:focus-visible, .ui-d4 .d4-sec-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-file-pick:disabled { cursor: not-allowed; }
+.ui-d4 .d4-file-hint { flex-basis: 100%; font: var(--d-type-meta); }
+.ui-d4 .d4-file-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-file-item { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; min-width: 0; padding: 8px 8px 8px 14px; border-radius: 16px; background: var(--d-field); color: var(--foreground); font: var(--d-type-body); }
+.ui-d4 .d4-file-name { flex: 1 1 140px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-file-size { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-file-err { flex-basis: 100%; order: 3; color: var(--status-danger-fg); font: var(--d-type-meta); }
+.ui-d4 .d4-file-item[data-error="true"] { outline: 2px solid var(--status-danger); outline-offset: 0; }
+.ui-d4 .d4-file-bar { flex-basis: 100%; order: 4; height: 6px; overflow: hidden; border-radius: var(--radius-pill); background: var(--d-divider); }
+.ui-d4 .d4-file-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--primary); transition: width var(--d-motion, 200ms) ease; }
+.ui-d4 .d4-file-rm { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); cursor: pointer; }
+.ui-d4 .d4-file-rm > svg { width: 20px; height: 20px; }
+@media (hover: hover) { .ui-d4 .d4-file-rm:hover:not(:disabled) { background: var(--d-field-hover); color: var(--foreground); } }
+
+/* Seção recolhível */
+.ui-d4 .d4-sec { border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-sec-h { margin: 0; font: inherit; }
+.ui-d4 .d4-sec-btn { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 16px; border: 0; border-radius: 16px; background: transparent; color: var(--foreground); font: var(--d-type-section); text-align: left; cursor: pointer; }
+.ui-d4 .d4-sec-title { flex: 1; min-width: 0; }
+.ui-d4 .d4-sec-sum { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-sec-btn > svg { flex: none; width: 20px; height: 20px; color: var(--muted-foreground); transition: transform var(--d-motion, 200ms) ease; }
+.ui-d4 .d4-sec[data-open="true"] .d4-sec-btn > svg { transform: rotate(180deg); }
+.ui-d4 .d4-sec-body { display: grid; gap: 16px; padding: 4px 16px 16px; }
+.ui-d4 .d4-sec-body[hidden] { display: none; }
+@media (hover: hover) { .ui-d4 .d4-sec-btn:hover { background: var(--d-field); } }
+
+/* Ícone de busca de Nova tarefa (Contato e Empresa): o ícone absoluto vinha ANTES do campo, e o campo
+   (com backdrop-filter, que cria camada própria) pintava por cima dele. Só na janela da D4. */
+.ui-d4 [data-d4-part="dlg-panel"] .relative > svg.pointer-events-none.absolute:has(+ input) { z-index: 1; }
+
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-fld-ctl, .ui-d4 .d4-fld-bare { font-size: 1rem; }
+  .ui-d4 .d4-fld-ctl { min-height: 44px; }
+  .ui-d4 .d4-fld-area { min-height: 96px; }
+  .ui-d4 .d4-opt-grid { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-opt { min-height: 56px; }
+  .ui-d4 .d4-file-pick { min-height: 44px; }
+  .ui-d4 .d4-file-rm { width: 44px; height: 44px; }
+  .ui-d4 .d4-fld-check { min-height: 48px; }
+  .ui-d4 .d4-sec-btn { min-height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-d4 .d4-fld-ctl, .ui-d4 .d4-file-zone, .ui-d4 .d4-file-bar > span, .ui-d4 .d4-sec-btn > svg { transition: none; }
+}
