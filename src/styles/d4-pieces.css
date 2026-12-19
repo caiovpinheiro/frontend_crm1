@@ -3643,6 +3643,8 @@
 .ui-d4 .d4-cpn-chips .d4-ag-n { font-weight: 500; }
 .ui-d4 .d4-cpn-chips .d4-tchip > svg { width: 16px; height: 16px; flex: none; }
 .ui-d4 .d4-cpn-tools > .d4-ag-search { flex: 1 1 220px; max-width: 360px; }
+.ui-d4 .d4-cpn-tools > .d4-btn { margin-left: auto; }
+.ui-d4 .d4-cpn-stats > div { align-content: start; }
 .ui-d4 .d4-cpn-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .ui-d4 .d4-cpn-stats dd.d4-meta { font: var(--d-type-meta); color: var(--muted-foreground); }
 .ui-d4 .d4-cpn-prog { display: grid; gap: 6px; }
