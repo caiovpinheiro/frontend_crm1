@@ -19,7 +19,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-import { D4Avatar, D4Menu, D4State } from "@/components/crm/d4";
+import { D4Avatar, D4Menu, D4Select, D4State } from "@/components/crm/d4";
 import {
   DepartmentHoursControl,
   useCoverageAgents,
@@ -212,21 +212,26 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
           ))}
         </div>
         {ctx.departments.length > 1 ? (
-          <select className="d4-lp-select" aria-label="Departamento" value={deptId} onChange={(e) => setDeptId(e.target.value)}>
-            <option value="">Todos os departamentos</option>
-            {ctx.departments.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
+          <D4Select
+            className="d4-sel-sm"
+            aria-label="Departamento"
+            value={deptId}
+            onValueChange={setDeptId}
+            options={[{ value: "", label: "Todos os departamentos" }, ...ctx.departments.map((d) => ({ value: d.id, label: d.name }))]}
+          />
         ) : null}
-        <select className="d4-lp-select" aria-label="Presença" value={presence} onChange={(e) => setPresence(e.target.value as PresenceFilter)}>
-          <option value="">Qualquer presença</option>
-          <option value="ONLINE">Online</option>
-          <option value="AWAY">Ausente</option>
-          <option value="OFFLINE">Offline</option>
-        </select>
+        <D4Select
+          className="d4-sel-sm"
+          aria-label="Presença"
+          value={presence}
+          onValueChange={(v) => setPresence(v as PresenceFilter)}
+          options={[
+            { value: "", label: "Qualquer presença" },
+            { value: "ONLINE", label: "Online" },
+            { value: "AWAY", label: "Ausente" },
+            { value: "OFFLINE", label: "Offline" },
+          ]}
+        />
       </div>
       <div className="d4-ag-tools d4-dist-tools" data-d4-extra>
         <DepartmentHoursControl

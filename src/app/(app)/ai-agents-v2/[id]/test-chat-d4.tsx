@@ -14,6 +14,7 @@ import { MultiSelectPopover } from "@/features/dashboard-v2/components/multi-sel
 import type { ChatTurn } from "./client-page";
 import type { CatalogModelOption } from "./model-catalog-ui";
 import type { TestChat } from "./use-test-chat";
+import { D4Select } from "@/components/crm/d4";
 
 export function TestChatD4({
   chat,
@@ -88,15 +89,15 @@ export function TestChatD4({
             triggerClassName="w-full"
           />
         </div>
-        <select className="d4-ag-select" aria-label="Modelo do teste" value={chat.model} onChange={(e) => chat.setModel(e.target.value)}>
-          <option value="">Modelo do agente</option>
-          {models.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-              {m.priceSource === "unknown" ? " (preço desconhecido)" : ""}
-            </option>
-          ))}
-        </select>
+        <D4Select
+          aria-label="Modelo do teste"
+          value={chat.model}
+          onValueChange={chat.setModel}
+          options={[
+            { value: "", label: "Modelo do agente" },
+            ...models.map((m) => ({ value: m.id, label: `${m.name}${m.priceSource === "unknown" ? " (preço desconhecido)" : ""}` })),
+          ]}
+        />
         <button
           type="button"
           className="d4-btn d4-ag-restart"

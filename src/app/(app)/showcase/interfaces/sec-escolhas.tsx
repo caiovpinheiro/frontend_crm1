@@ -6,7 +6,10 @@ import { IconBuildingStore, IconDownload, IconPencil, IconTrash, IconUsers } fro
 import { D4Avatar } from "@/components/crm/d4/d4-avatar"
 import { D4Field } from "@/components/crm/d4/d4-field"
 import type { D4Option } from "@/components/crm/d4/d4-option-list"
+import { D4PersonSelect, type D4Person } from "@/components/crm/d4/d4-person-select"
 import { D4MultiSelect, D4Select } from "@/components/crm/d4/d4-select"
+import { D4StageSelect, type D4PipelineChoice } from "@/components/crm/d4/d4-stage-select"
+import { D4TagSelect, type D4TagChoice } from "@/components/crm/d4/d4-tag-select"
 import { DropdownGlass } from "@/components/crm/dropdown-glass"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 
@@ -24,6 +27,24 @@ const PESSOAS: D4Option[] = [
   ["Íris Campos", "Financeiro"], ["João da Silva", "Financeiro"],
 ].map(([nome, group], i) => ({ value: `p${i}`, label: nome, group, trailing: `${i + 1}` }))
 
+const GENTE: D4Person[] = [
+  { id: "g1", name: "Ana Souza", role: "Vendedora", team: "Vendas", presence: "online" },
+  { id: "g2", name: "Bruno Lima", role: "Gerente", team: "Vendas", presence: "away" },
+  { id: "g3", name: "Carla Dias", role: "Atendente", team: "Suporte", presence: "offline" },
+  { id: "g4", name: "Diego Rocha", role: "Atendente", team: "Suporte" },
+]
+const EQUIPES = [{ id: "t1", name: "Vendas", members: 8 }, { id: "t2", name: "Suporte", members: 1 }]
+const FUNIS: D4PipelineChoice[] = [
+  { id: "f1", name: "Vendas", stages: [{ id: "e1", name: "Novo", color: "azul" }, { id: "e2", name: "Proposta", color: "ambar" }, { id: "e3", name: "Ganho", color: "verde" }] },
+  { id: "f2", name: "Pós-venda", stages: [{ id: "e4", name: "Onboarding", color: "ceu" }, { id: "e5", name: "Renovação", color: "magenta" }] },
+]
+const ETIQUETAS: D4TagChoice[] = [
+  { id: "x1", name: "Lead quente", color: "vermelho" },
+  { id: "x2", name: "Retornar", color: "ambar" },
+  { id: "x3", name: "VIP", color: "#6d28d9" },
+  { id: "x4", name: "Parceiro", color: "verde" },
+]
+
 const vazio = () => {}
 
 export function SecEscolhas() {
@@ -35,6 +56,14 @@ export function SecEscolhas() {
     { value: "quente", label: "Lead quente" },
     { value: "retorno", label: "Retornar" },
   ])
+  const [resp, setResp] = useState<string | null>("g1")
+  const [respEq, setRespEq] = useState<string | null>("g2")
+  const [gente, setGente] = useState<string[]>(["g1"])
+  const [etapa, setEtapa] = useState<string>("e2")
+  const [etapas, setEtapas] = useState<string[]>([])
+  const [funil, setFunil] = useState<string>("f1")
+  const [etiq, setEtiq] = useState<string[]>(["x1"])
+  const [etiqs, setEtiqs] = useState<D4TagChoice[]>(ETIQUETAS)
   const [antiga, setAntiga] = useState("loja")
   const [janela, setJanela] = useState(false)
   const base = { options: CANAIS, value: canal, onValueChange: setCanal }
@@ -82,6 +111,36 @@ export function SecEscolhas() {
               onCreate={(t) => { setOpcoesTag((o) => [...o, { value: t, label: t }]); setTags((v) => [...v, t]) }}
             />
           </D4Field>
+        </span>
+      </Linha>
+      <Linha titulo="Pessoa e equipe">
+        <span data-variante="Responsável com presença" className={campo}>
+          <D4Field label="Responsável"><D4PersonSelect people={GENTE} noneLabel="Sem responsável" value={resp} onValueChange={setResp} title="Responsável" /></D4Field>
+        </span>
+        <span data-variante="Pessoa ou equipe" className={campo}>
+          <D4Field label="Transferir para"><D4PersonSelect people={GENTE} teams={EQUIPES} value={respEq} onValueChange={(v) => setRespEq(v)} title="Transferir para" /></D4Field>
+        </span>
+        <span data-variante="Várias pessoas" className={campo}>
+          <D4Field label="Participantes"><D4PersonSelect multiple people={GENTE} groupByTeam value={gente} onValueChange={setGente} title="Participantes" /></D4Field>
+        </span>
+      </Linha>
+      <Linha titulo="Funil e etapa">
+        <span data-variante="Etapa agrupada por funil" className={campo}>
+          <D4Field label="Etapa"><D4StageSelect pipelines={FUNIS} value={etapa} onValueChange={setEtapa} /></D4Field>
+        </span>
+        <span data-variante="Só funil" className={campo}>
+          <D4Field label="Funil"><D4StageSelect mode="pipeline" pipelines={FUNIS} value={funil} onValueChange={setFunil} /></D4Field>
+        </span>
+        <span data-variante="Várias etapas" className={campo}>
+          <D4Field label="Etapas"><D4StageSelect multiple pipelines={FUNIS} value={etapas} onValueChange={setEtapas} placeholder="Todas as etapas" /></D4Field>
+        </span>
+      </Linha>
+      <Linha titulo="Etiquetas">
+        <span data-variante="Escolher etiquetas" className={campo}>
+          <D4Field label="Etiquetas"><D4TagSelect tags={etiqs} value={etiq} onValueChange={setEtiq} onCreate={(nome) => { const id = `n-${nome}`; setEtiqs((l) => [...l, { id, name: nome, color: "azul" }]); setEtiq((v) => [...v, id]) }} /></D4Field>
+        </span>
+        <span data-variante="Sem permissão para criar" className={campo}>
+          <D4Field label="Etiquetas (só escolher)"><D4TagSelect tags={ETIQUETAS} value={etiq} onValueChange={setEtiq} /></D4Field>
         </span>
       </Linha>
       <Linha titulo="Estados">

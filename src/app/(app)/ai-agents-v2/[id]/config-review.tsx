@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 
 import { D4Seg, IconChip, Pill, SURFACE, Segmented, type Tone } from "./ui";
 import { ProtectedFieldsNotice, ProtectedTag, isProtectedChangePath } from "./protected-fields";
+import { D4Select } from "@/components/crm/d4";
 
 type Model = { id: string; name: string; provider?: "openai" | "anthropic"; hint?: string };
 
@@ -243,20 +244,14 @@ export function ConfigReviewCard({
           <label className="d4-ag-label" htmlFor="ag-review-model">
             Modelo que revisa
           </label>
-          <select id="ag-review-model" className="d4-ag-select" value={model} onChange={(e) => setModel(e.target.value)}>
-            {groups.map(([provider, label]) => {
-              const own = models.filter((m) => (m.provider ?? "openai") === provider);
-              return own.length ? (
-                <optgroup key={provider} label={label}>
-                  {own.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ) : null;
-            })}
-          </select>
+          <D4Select
+            id="ag-review-model"
+            value={model}
+            onValueChange={setModel}
+            options={groups.flatMap(([provider, label]) =>
+              models.filter((m) => (m.provider ?? "openai") === provider).map((m) => ({ value: m.id, label: m.name, group: label })),
+            )}
+          />
         </div>
       </div>
       {scope === "texto" ? (
