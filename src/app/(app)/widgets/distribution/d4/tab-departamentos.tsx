@@ -28,7 +28,7 @@ import {
 import type { LeadsDepartmentSummaryDto } from "@/features/distribution/leads-types";
 
 import { DeptOrgCard } from "./dept-org-card";
-import { DeptTag, DistSwitch, displayName, num } from "./dist-parts";
+import { DistSwitch, displayName, num } from "./dist-parts";
 import type { DistTabContext } from "./tabs";
 
 const DAY_SHORT = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
