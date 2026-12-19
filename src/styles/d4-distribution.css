@@ -25,6 +25,14 @@
 .ui-d4 .d4-dist-depts { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .ui-d4 .d4-dist-depts > .d4-seg-item { width: auto; padding: 0 14px; white-space: nowrap; }
 .ui-d4 .d4-dist-kpis .d4-kpi-value { display: flex; align-items: baseline; gap: 6px; }
+/* A dica do indicador fica embaixo do número (protótipo), não ao lado. */
+.ui-d4 .d4-dist-kpis .d4-kpi-foot { flex: 1 1 100%; }
+/* Ícone do cartão na cor do assunto (como o do indicador). */
+.ui-d4 .d4-dist-card .d4-scard-ic[data-d4-tone] { background: var(--d4-t-soft); color: var(--d4-t-fg); }
+/* "Ver: Inteligente | Por Leads": segunda linha discreta, só olhar. */
+.ui-d4 .d4-dist-viewbar { display: flex; align-items: center; gap: 8px; }
+.ui-d4 .d4-dist-pager { display: inline-flex; align-items: center; gap: 8px; }
+.ui-d4 .d4-dist-pager > .d4-btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }
 
 /* Grade e cartões */
 .ui-d4 .d4-dist-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; gap: 20px; }
@@ -281,6 +289,7 @@
 /* Diálogos da Distribuição no celular: folha presa embaixo (o `<dialog>` vai para o body, por isso a marca fica no body). */
 @media (max-width: 760px) {
   .ui-d4 .d4-dist-on [data-d4-part="dlg"] { z-index: 70; align-items: flex-end; padding: 0; }
+  .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"]:is(form) { --d4-dlg-pb: env(safe-area-inset-bottom, 0px); }
   .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"] { width: 100%; max-width: none; max-height: calc(100dvh - 40px); margin: 0; border-radius: 28px 28px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
   .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"]::before { content: ""; position: absolute; top: 8px; left: 50%; z-index: 1; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--d-divider); }
   .ui-d4 .d4-dist-on [data-d4-part="dlg-head"] { padding-top: 28px; }
@@ -292,13 +301,19 @@
 
 /* Editar e Redistribuir (painéis próprios, não o <dialog> nativo): a mesma pele dos demais diálogos da D4. */
 .ui-d4 .d4-dist-on [data-d4-part="dlg"]:not(dialog) { background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
-.ui-d4 .d4-dist-on [data-d4-part="dlg-panel"]:is(form) { position: relative; max-width: 30rem; padding: 24px; }
+.ui-d4 .d4-dist-on [data-d4-part="dlg-panel"]:is(form) { --d4-dlg-pb: 24px; position: relative; max-width: 30rem; padding: 24px; }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"]:is(form) [data-d4-part="dlg-head"] { padding-top: 0; }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"]:is(form):focus-visible { outline: none; }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"]:is(form) [data-d4-part="dlg-close"] { display: inline-grid; flex: none; width: 40px; height: 40px; margin: -8px -8px 0 0; padding: 0; place-items: center; border-radius: 50%; color: var(--muted-foreground); }
+/* Salvar e Cancelar ficam à vista no fim do painel, mesmo com o formulário rolando. */
+.ui-d4 .d4-dist-on [data-d4-part="dlg-panel"]:is(form) [data-d4-part="dlg-foot"] { position: sticky; bottom: calc(var(--d4-dlg-pb) * -1); z-index: 2; margin-bottom: calc(var(--d4-dlg-pb) * -1); padding: 12px 0 var(--d4-dlg-pb); background: var(--card); }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--d-control); padding: 0 20px; border: 0; border-radius: var(--radius-pill); background: var(--d-field); color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button:hover { background: var(--d-field-hover); }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button[type="submit"] { background: var(--primary); color: var(--primary-foreground); }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button[disabled] { opacity: 0.5; cursor: not-allowed; }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"] [role="switch"] { min-width: 44px; }
+/* Celular: os filtros em seleção ocupam duas colunas, para o conteúdo começar mais alto. */
+@media (max-width: 720px) {
+  .ui-d4 .d4-dist-tools .d4-lp-select { flex: 1 1 calc(50% - 6px); min-width: 0; }
+}
