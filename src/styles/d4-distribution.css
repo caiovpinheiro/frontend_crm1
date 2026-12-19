@@ -322,6 +322,9 @@
 .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"] [role="radio"][aria-checked="true"] { color: var(--foreground); }
 /* Celular: os filtros em seleção ocupam duas colunas, para o conteúdo começar mais alto. */
 @media (max-width: 720px) {
+  .ui-d4 .d4-dist-page .d4-callout { flex-wrap: wrap; }
+  .ui-d4 .d4-dist-page .d4-callout > div { flex: 1 1 0; }
+  .ui-d4 .d4-dist-page .d4-callout > .d4-btn { flex: 1 1 100%; min-height: 44px; margin-left: 0; }
   .ui-d4 .d4-dist-tools .d4-lp-select { flex: 1 1 calc(50% - 6px); min-width: 0; }
   .ui-d4 .d4-dist-viewbar .d4-seg { height: 44px; }
 }
