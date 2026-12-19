@@ -175,3 +175,25 @@ export function DistSwitch({
     />
   );
 }
+
+/** Período: dois campos de data (vazio = todo o período). */
+export function PeriodFields({
+  period,
+  onChange,
+}: {
+  period: { from: string; to: string };
+  onChange: (p: { from: string; to: string }) => void;
+}) {
+  return (
+    <span className="d4-dist-period" role="group" aria-label="Período">
+      <label>
+        <span className="d4-meta">De</span>
+        <input type="date" className="d4-dist-date" value={period.from} max={period.to || undefined} onChange={(e) => onChange({ ...period, from: e.target.value })} />
+      </label>
+      <label>
+        <span className="d4-meta">Até</span>
+        <input type="date" className="d4-dist-date" value={period.to} min={period.from || undefined} onChange={(e) => onChange({ ...period, to: e.target.value })} />
+      </label>
+    </span>
+  );
+}

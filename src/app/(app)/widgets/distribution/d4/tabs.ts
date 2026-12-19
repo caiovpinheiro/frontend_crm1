@@ -5,6 +5,11 @@ import type {
   PendingDistributionDto,
 } from "@/features/distribution/types";
 
+export interface DistPeriod {
+  from: string;
+  to: string;
+}
+
 export type DistTab = "aovivo" | "departamentos" | "equipe" | "cobertura" | "historico";
 
 /** Ordem e nome de todas as abas da tela; só aparecem as que têm painel em `tab-registry.tsx`. */
@@ -58,6 +63,9 @@ export interface DistTabContext {
   /** "Pausar atualização" da aba Ao vivo (para polling e SSE). */
   paused: boolean;
   setPaused: (paused: boolean) => void;
+  /** Período (AAAA-MM-DD, vazio = todo o período): vale para o Histórico e para os números de Por Leads. */
+  period: DistPeriod;
+  setPeriod: (period: DistPeriod) => void;
   openSimulate: () => void;
   goTab: (tab: DistTab) => void;
 }

@@ -41,7 +41,7 @@ import { isPageMockMode } from "@/lib/page-mock-mode";
 
 import { SimulateDialog } from "./simulate-dialog";
 import { DIST_TAB_PANELS } from "./tab-registry";
-import { DIST_TAB_ORDER, parseDistTab, type DistTab, type DistTabContext } from "./tabs";
+import { DIST_TAB_ORDER, parseDistTab, type DistPeriod, type DistTab, type DistTabContext } from "./tabs";
 import { num } from "./dist-parts";
 
 const noopSubscribe = () => () => {};
@@ -133,6 +133,7 @@ export function DistributionD4() {
   const deptsQuery = useDepartments(canFetch);
   const updateSettings = useUpdateDistributionSettings();
   const [simOpen, setSimOpen] = useState(false);
+  const [period, setPeriod] = useState<DistPeriod>({ from: "", to: "" });
 
   const pendingData = pendingQuery.data;
   const pendingTotal = pendingData ? (pendingData.total ?? pendingData.pending.length) : (cachedPendingTotal ?? undefined);
@@ -173,6 +174,8 @@ export function DistributionD4() {
     mode,
     paused,
     setPaused,
+    period,
+    setPeriod,
     openSimulate: () => setSimOpen(true),
     goTab,
   };
