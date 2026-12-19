@@ -8,16 +8,21 @@ const FOCUSABLE =
 /**
  * Acessibilidade de um painel modal feito à mão: ao abrir, leva o foco para dentro;
  * Tab e Shift+Tab ficam presos no painel; ao fechar, devolve o foco a quem abriu.
- * (Esc e clique fora continuam sendo tratados pelo próprio diálogo.)
+ * (Esc e clique fora continuam sendo tratados pelo próprio diálogo.) `enabled=false` não faz nada.
  */
-export function useModalA11y(panelRef: RefObject<HTMLElement | null>) {
+export function useModalA11y(panelRef: RefObject<HTMLElement | null>, enabled = true) {
   useEffect(() => {
+    if (!enabled) return;
     const panel = panelRef.current;
     if (!panel) return;
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const items = () => Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => !el.closest("[hidden]") && getComputedStyle(el).display !== "none" && getComputedStyle(el).visibility !== "hidden");
-    // Primeiro campo útil; sem ele, o próprio painel.
-    const first = panel.querySelector<HTMLElement>('input:not([type="hidden"]):not([type="checkbox"]),select,textarea') ?? items()[0] ?? panel;
+    // No celular (toque) o primeiro campo abriria o teclado ou o seletor de hora: o foco vai para o painel.
+    // No computador: primeiro campo útil; sem ele, o painel.
+    const coarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+    const first = coarse
+      ? panel
+      : (panel.querySelector<HTMLElement>('input:not([type="hidden"]):not([type="checkbox"]),select,textarea') ?? items()[0] ?? panel);
     first.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Tab") return;
@@ -45,5 +50,5 @@ export function useModalA11y(panelRef: RefObject<HTMLElement | null>) {
       document.removeEventListener("keydown", onKey);
       if (opener && opener.isConnected) opener.focus({ preventScroll: true });
     };
-  }, [panelRef]);
+  }, [panelRef, enabled]);
 }

@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { IconCheck, IconLoader2, IconX } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { useModalA11y } from "@/features/distribution/use-modal-a11y";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import { useUpdateResponsible } from "@/features/distribution/hooks";
 import { type DistributionResponsibleDto } from "@/features/distribution/types";
@@ -75,7 +76,10 @@ export function EditResponsibleDialog({
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
   const panelRef = useRef<HTMLFormElement>(null);
-  useModalA11y(panelRef);
+  // Foco preso, devolvido e atributos de diálogo valem só na D4: a interface atual fica como era.
+  const d4 = useUiD4Active();
+  useModalA11y(panelRef, d4);
+  const part = (name: string) => (d4 ? { "data-d4-part": name } : {});
 
   if (typeof document === "undefined") return null;
 
@@ -126,24 +130,24 @@ export function EditResponsibleDialog({
 
   return createPortal(
     <div
-      data-d4-part="dlg"
+      {...part("dlg")}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <form
         ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="d4-edit-title"
-        tabIndex={-1}
-        data-d4-part="dlg-panel"
+        role={d4 ? "dialog" : undefined}
+        aria-modal={d4 ? true : undefined}
+        aria-labelledby={d4 ? "d4-edit-title" : undefined}
+        tabIndex={d4 ? -1 : undefined}
+        {...part("dlg-panel")}
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSave}
         className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] p-6 shadow-[var(--glass-shadow)]"
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h2 id="d4-edit-title" data-d4-part="dlg-title" className="font-display text-[17px] font-bold text-[var(--text-primary)]">
+            <h2 id={d4 ? "d4-edit-title" : undefined} {...part("dlg-title")} className="font-display text-[17px] font-bold text-[var(--text-primary)]">
               Editar responsável
             </h2>
             <p className="font-body text-[13px] text-[var(--text-muted)]">
@@ -155,7 +159,7 @@ export function EditResponsibleDialog({
             onClick={onClose}
             className="cursor-pointer rounded-full p-1 text-[var(--text-muted)] hover:bg-[var(--glass-bg-overlay)]"
             aria-label="Fechar"
-            data-d4-part="dlg-close"
+            {...part("dlg-close")}
           >
             <IconX size={18} />
           </button>
@@ -392,7 +396,7 @@ export function EditResponsibleDialog({
           </div>
         </div>
 
-        <div data-d4-part="dlg-foot" className="mt-6 flex justify-end gap-2">
+        <div {...part("dlg-foot")} className="mt-6 flex justify-end gap-2">
           <button
             type="button"
             onClick={onClose}

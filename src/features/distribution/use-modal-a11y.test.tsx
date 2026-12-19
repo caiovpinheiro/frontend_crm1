@@ -1,13 +1,13 @@
 /** @vitest-environment jsdom */
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useRef, useState } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useModalA11y } from "./use-modal-a11y";
 
-function Panel({ onClose }: { onClose: () => void }) {
+function Panel({ onClose, enabled = true }: { onClose: () => void; enabled?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  useModalA11y(ref);
+  useModalA11y(ref, enabled);
   return (
     <div ref={ref} role="dialog" tabIndex={-1}>
       <input aria-label="primeiro" />
@@ -18,14 +18,14 @@ function Panel({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Host() {
+function Host({ enabled = true }: { enabled?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button type="button" onClick={() => setOpen(true)}>
         abrir
       </button>
-      {open ? <Panel onClose={() => setOpen(false)} /> : null}
+      {open ? <Panel enabled={enabled} onClose={() => setOpen(false)} /> : null}
     </>
   );
 }
@@ -50,5 +50,31 @@ describe("useModalA11y", () => {
 
     fireEvent.click(close);
     expect(document.activeElement).toBe(opener);
+  });
+
+  it("achado 17: desligado (interface atual) não mexe no foco nem prende o Tab", () => {
+    render(<Host enabled={false} />);
+    const opener = screen.getByRole("button", { name: "abrir" });
+    opener.focus();
+    fireEvent.click(opener);
+    expect(document.activeElement).toBe(opener);
+    const close = screen.getByRole("button", { name: "fechar" });
+    close.focus();
+    const prevented = !fireEvent.keyDown(document, { key: "Tab" });
+    expect(prevented).toBe(false);
+  });
+
+  it("achado 13: no celular (toque) o foco vai para o painel, não para o primeiro campo", () => {
+    const original = window.matchMedia;
+    window.matchMedia = vi.fn().mockImplementation((q: string) => ({ matches: q === "(pointer: coarse)", media: q, addEventListener: vi.fn(), removeEventListener: vi.fn() })) as never;
+    try {
+      render(<Host />);
+      const opener = screen.getByRole("button", { name: "abrir" });
+      opener.focus();
+      fireEvent.click(opener);
+      expect(document.activeElement).toBe(screen.getByRole("dialog"));
+    } finally {
+      window.matchMedia = original;
+    }
   });
 });
