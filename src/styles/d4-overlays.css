@@ -233,3 +233,73 @@
 @media (prefers-reduced-motion: reduce) {
   .ui-d4 .d4-fld-ctl, .ui-d4 .d4-file-zone, .ui-d4 .d4-file-bar > span, .ui-d4 .d4-sec-btn > svg { transition: none; }
 }
+
+/* ═══ Menu (peça 5: crm/d4/d4-menu.tsx; ui/dropdown-menu e PageActionsMenu na D4) ═══
+   `.d4-menu-layer` não tem caixa no computador (o menu é o elemento fixo); no celular vira a folha de baixo. */
+.ui-d4 .d4-menu-layer { display: contents; }
+.ui-d4 .d4-menu-layer > [role="menu"] { box-sizing: border-box; max-width: calc(100vw - 16px); overflow-y: auto; overscroll-behavior: contain; outline: none; }
+.ui-d4 .d4-menu-layer > .d4-menu { max-width: min(340px, calc(100vw - 16px)); }
+.ui-d4 .d4-menu-layer:not([data-sheet]) > [role="menu"] { animation: d4-pop-in var(--d-motion, 200ms) var(--d-ease, ease-out); }
+.ui-d4 .d4-menu-layer[data-sheet] { position: fixed; inset: 0; z-index: var(--z-popover, 80); display: flex; align-items: flex-end; background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
+.ui-d4 .d4-menu-layer[data-sheet] > [role="menu"] { position: relative; width: 100%; min-width: 0; max-width: none; max-height: calc(100dvh - 40px); margin: 0; padding: 28px 8px max(12px, env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 28px 28px 0 0; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); animation: d4-sheet-up var(--d-motion-panel, 280ms) var(--d-ease, ease-out); }
+.ui-d4 .d4-menu-layer[data-sheet] > [role="menu"]::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--border-control); }
+.ui-d4 .d4-menu-layer[data-sheet] [role^="menuitem"] { min-height: 48px; }
+/* Partes do item */
+.ui-d4 .d4-menu-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-menu-t { flex: 1; }
+.ui-d4 .d4-menu-ic { display: inline-flex; flex: none; width: 20px; height: 20px; align-items: center; justify-content: center; color: var(--muted-foreground); }
+.ui-d4 .d4-menu-ic > svg { width: 100%; height: 100%; }
+.ui-d4 .d4-menu-item[data-tone="danger"] .d4-menu-ic { color: var(--status-danger-fg); }
+.ui-d4 .d4-menu-kb { margin-left: auto; padding-left: 12px; color: var(--muted-foreground); font: 500 0.75rem/1rem var(--font-sans); white-space: nowrap; }
+.ui-d4 .d4-menu-chev { width: 16px; height: 16px; flex: none; margin-left: auto; color: var(--muted-foreground); }
+.ui-d4 .d4-menu-label { padding: 8px 10px 4px; color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); }
+.ui-d4 [role="group"]:not(:first-child) > .d4-menu-label { margin-top: 4px; }
+.ui-d4 .d4-menu-item[aria-checked="true"] { background: var(--d-selected); }
+.ui-d4 .d4-menu-item[aria-expanded="true"] { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-menu-item[aria-disabled="true"] { cursor: default; }
+.ui-d4 .d4-menu-item[aria-disabled="true"] > .d4-menu-l { opacity: 0.7; }
+.ui-d4 .d4-menu-back { margin-bottom: 4px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-d4 .d4-menu-layer > [role="menu"], .ui-d4 .d4-menu-layer[data-sheet] > [role="menu"] { animation: none; }
+}
+
+/* ═══ Painel lateral (peça 4: crm/d4/d4-panel.tsx; ui/sheet e ui/form-sheet usam por baixo) ═══
+   Protótipo §4: .aside d4.html:810-829, dialog.sheet d4.html:429-430, alça d4-rs.css.
+   Largura e altura da gaveta ficam em classe do Tailwind no componente (a tela vence); aqui só a pele. */
+.ui-d4 [data-d4-part="dlg"][data-d4-drawer]:is(dialog) { padding: 12px; }
+.ui-d4 [data-d4-part="dlg"][data-d4-drawer]:is(dialog) > [data-d4-panel="drawer"] { margin: 0; animation: d4-side-in var(--d-motion-panel, 280ms) var(--d-ease, ease-out); }
+.ui-d4 [data-d4-drawer][data-d4-side="left"] > [data-d4-panel="drawer"] { --d4-side-from: -24px; }
+.ui-d4 [data-d4-part="panel-body"] { overscroll-behavior: contain; }
+
+/* Coluna (>= 1280 px): fica na própria tela, não modal. O painel dentro já está na escala da página. */
+.ui-d4 .d4-panel-col { position: relative; flex: none; align-self: stretch; min-width: 0; max-width: 100%; }
+.ui-d4 [data-d4-part="dlg-panel"][data-d4-panel="column"] { zoom: 1; height: 100%; background: var(--d-pane); animation: d4-side-in var(--d-motion-panel, 280ms) var(--d-ease, ease-out); }
+.ui-d4 [data-d4-side="left"] > [data-d4-panel="column"] { --d4-side-from: -24px; }
+
+/* Alça de redimensionar (separador acessível), no meio do vão entre a coluna e a tela. */
+.ui-d4 [data-d4-part="panel-rs"] { position: absolute; z-index: 6; top: 0; bottom: 0; left: -8px; display: grid; place-items: center; width: 16px; border-radius: var(--radius-pill); cursor: col-resize; touch-action: none; -webkit-tap-highlight-color: transparent; transition: background-color var(--d-motion, 200ms) ease; }
+.ui-d4 [data-d4-side="left"] > [data-d4-part="panel-rs"] { right: -8px; left: auto; }
+.ui-d4 [data-d4-part="panel-rs"]::before { content: ""; width: 4px; height: 40px; border-radius: 2px; background: color-mix(in oklab, var(--foreground) 16%, transparent); transition: height var(--d-motion, 200ms) ease, background-color var(--d-motion, 200ms) ease; }
+.ui-d4 [data-d4-part="panel-rs"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 [data-d4-part="panel-rs"]:focus-visible::before, .ui-d4 [data-d4-part="panel-rs"][data-drag]::before { height: 64px; background: var(--primary); }
+.ui-d4 [data-d4-part="panel-rs"][data-drag] { background: color-mix(in oklab, var(--primary) 12%, transparent); }
+@media (hover: hover) {
+  .ui-d4 [data-d4-part="panel-rs"]:hover { background: color-mix(in oklab, var(--primary) 12%, transparent); }
+  .ui-d4 [data-d4-part="panel-rs"]:hover::before { height: 64px; background: var(--primary); }
+}
+@media (pointer: coarse) {
+  .ui-d4 [data-d4-part="panel-rs"] { left: -12px; width: 24px; }
+  .ui-d4 [data-d4-side="left"] > [data-d4-part="panel-rs"] { right: -12px; left: auto; }
+}
+html.ui-d4[data-rs-drag], html.ui-d4[data-rs-drag] * { cursor: col-resize !important; user-select: none; -webkit-user-select: none; }
+
+/* Celular: a gaveta vira folha de baixo (a janela já dá largura toda, alça e botões de 48 px). */
+@media (max-width: 760px) {
+  .ui-d4 [data-d4-part="dlg"][data-d4-drawer]:is(dialog) { padding: 0 0 var(--d4-kb, 0px); align-items: flex-end; }
+  .ui-d4 [data-d4-part="dlg"][data-d4-drawer]:is(dialog) > [data-d4-panel="drawer"] { height: auto; overflow: hidden auto; animation-name: d4-sheet-up; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-d4 [data-d4-part="dlg"][data-d4-drawer]:is(dialog) > [data-d4-panel="drawer"] { animation: none; }
+  .ui-d4 [data-d4-part="dlg-panel"][data-d4-panel="column"] { animation: none; }
+  .ui-d4 [data-d4-part="panel-rs"], .ui-d4 [data-d4-part="panel-rs"]::before { transition: none; }
+}

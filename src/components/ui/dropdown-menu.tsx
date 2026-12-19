@@ -3,8 +3,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 
-import { useLayerDismiss, useLayerPosition } from "@/components/crm/d4/d4-layer";
-import { useModalPortalContainer } from "@/components/ui/modal-portal-context";
+import { D4MenuLayer } from "@/components/crm/d4/d4-menu";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
@@ -265,16 +264,17 @@ function assignRef<T>(ref: React.Ref<T> | undefined, node: T | null) {
   else if (ref) ref.current = node;
 }
 
-/** D4: posição, Esc e clique fora pela camada única, e portal dentro da janela aberta. */
+/**
+ * D4: camada única do menu (`D4MenuLayer`): posição, Esc e clique fora, portal na
+ * frente da janela aberta, folha de baixo no celular, foco no 1º item e setas,
+ * Home, End, Tab e digitar a letra. A pele (classes) continua a da tela.
+ */
 const DropdownMenuContentD4 = React.forwardRef<
   HTMLDivElement,
   DropdownMenuContentProps
->(({ className, align = "start", style, ...props }, ref) => {
+>(({ className, align = "start", style, onKeyDown, children, ...props }, ref) => {
   const { open, setOpen, contentId, triggerRef, contentRef } =
     useDropdownMenu("DropdownMenuContent");
-  const modal = useModalPortalContainer();
-  const placement = useLayerPosition(open, triggerRef, contentRef, { align });
-  const dismiss = useLayerDismiss(open, triggerRef, contentRef, () => setOpen(false));
 
   const mergedRef = React.useCallback(
     (node: HTMLDivElement | null) => {
@@ -285,31 +285,27 @@ const DropdownMenuContentD4 = React.forwardRef<
   );
 
   if (!open || typeof document === "undefined") return null;
-  return createPortal(
-    <div
+  return (
+    <D4MenuLayer
       ref={mergedRef}
-      role="menu"
+      skin={false}
+      anchor={triggerRef}
+      align={align}
       aria-labelledby={contentId}
       className={cn(
-        "z-(--z-popover) min-w-32 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-xl outline-none",
+        "min-w-32 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-xl outline-none",
         className
       )}
-      {...props}
-      onPointerDownCapture={dismiss.onPointerDownCapture}
-      style={{
-        position: "fixed",
-        top: placement?.top ?? 0,
-        left: placement?.left ?? 0,
-        bottom: "auto",
-        right: "auto",
-        margin: 0,
-        maxHeight: placement?.maxHeight,
-        overflowY: "auto",
-        visibility: placement ? undefined : "hidden",
-        ...style,
+      style={{ margin: 0, overflowY: "auto", ...style }}
+      onKeyDown={onKeyDown}
+      onClose={(refocus) => {
+        setOpen(false);
+        if (refocus) triggerRef.current?.focus({ preventScroll: true });
       }}
-    />,
-    modal ?? document.body
+      {...props}
+    >
+      {children}
+    </D4MenuLayer>
   );
 });
 DropdownMenuContentD4.displayName = "DropdownMenuContentD4";
@@ -336,7 +332,8 @@ const DropdownMenuItem = React.forwardRef<
   HTMLButtonElement,
   DropdownMenuItemProps
 >(({ className, inset, disabled, onClick, ...props }, ref) => {
-  const { setOpen } = useDropdownMenu("DropdownMenuItem");
+  const { setOpen, triggerRef } = useDropdownMenu("DropdownMenuItem");
+  const d4 = useUiD4Active();
   return (
     <button
       ref={ref}
@@ -355,7 +352,11 @@ const DropdownMenuItem = React.forwardRef<
       disabled={disabled}
       onClick={(e) => {
         onClick?.(e);
-        if (!e.defaultPrevented && !disabled) setOpen(false);
+        if (e.defaultPrevented || disabled) return;
+        // D4: o item some com o menu. O foco volta ao botão do menu antes do próximo
+        // render, para a janela que o item abrir saber a quem devolver o foco ao fechar.
+        if (d4) triggerRef.current?.focus({ preventScroll: true });
+        setOpen(false);
       }}
     />
   );
