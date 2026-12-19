@@ -53,7 +53,7 @@ export function useWidgets(enabled?: boolean) {
  * do catálogo (`fetchQuery` na chave `["widgets"]`, deduplicado com a
  * página /widgets quando ela está aberta — continua 1 GET).
  */
-export function useActiveWidgetSlugs(enabled?: boolean) {
+export function useActiveWidgetSlugs(enabled?: boolean, staleTime = WIDGETS_STALE_MS) {
   return useQuery<ActiveWidgetSlugs>({
     queryKey: ACTIVE_WIDGET_SLUGS_KEY,
     queryFn: (ctx) =>
@@ -75,7 +75,7 @@ export function useActiveWidgetSlugs(enabled?: boolean) {
         },
       ),
     enabled: resolveEnabled(enabled),
-    staleTime: WIDGETS_STALE_MS,
+    staleTime,
   });
 }
 
