@@ -80,6 +80,8 @@ interface ConversationColumnProps {
    * `ix-tools`), logo abaixo do gatilho das filas.
    */
   d4Tools?: React.ReactNode
+  /** Nova interface (D4): título da página, na linha das filas; `subtitle` vira dica. */
+  d4Title?: { title: string; subtitle?: string }
   conversations: Conversation[]
   activeConversationId?: string
   onSelectConversation?: (id: string) => void
@@ -540,6 +542,7 @@ export function ConversationColumn({
   isRefreshing = false,
   scrollToTopKey,
   d4Tools,
+  d4Title,
   d4Empty,
 }: ConversationColumnProps) {
   const d4 = useUiD4Active()
@@ -730,6 +733,14 @@ export function ConversationColumn({
       {d4 ? (
         <>
           <div className="d4-ix-bar">
+            {d4Title ? (
+              <>
+                <h1 className="d4-page-title d4-ix-title" title={d4Title.subtitle}>
+                  {d4Title.title}
+                </h1>
+                {d4Title.subtitle ? <p className="d4-sr">{d4Title.subtitle}</p> : null}
+              </>
+            ) : null}
             <button
               ref={dropdownBtnRef}
               type="button"

@@ -81,6 +81,7 @@ export function SettingsListFilterBar({
         activeCount={activeCount}
         onFilterClick={() => setOpen((o) => !o)}
         onFocus={() => openOnFocus && hasFilters && setOpen(true)}
+        onClearChips={onClearAll}
         chips={chips}
       />
 

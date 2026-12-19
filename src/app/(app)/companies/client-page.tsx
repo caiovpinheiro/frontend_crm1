@@ -471,6 +471,15 @@ export default function V2CompaniesClientPage() {
             </PeriodCalendarButton>
           }
           actions={<ViewToggle value={view} onChange={setView} />}
+          d4Slots={{
+            tools: <ViewToggle value={view} onChange={setView} />,
+            primary: (
+              <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={() => setCreateOpen(true)}>
+                <IconPlus aria-hidden />
+                <span>Nova empresa</span>
+              </button>
+            ),
+          }}
           menuSlot={
             <ActionsMenu
               onAdd={() => setCreateOpen(true)}
@@ -882,8 +891,12 @@ function ActionsMenu({
   canImport?: boolean;
   canExport?: boolean;
 }) {
+  // Nova interface: criar é o botão principal do cabeçalho, fora do menu.
+  const d4 = useUiD4Active();
   const items = [
-    { icon: <IconPlus size={14} stroke={2.6} />, label: "Adicionar empresa", onClick: onAdd, primary: true as const },
+    d4
+      ? null
+      : { icon: <IconPlus size={14} stroke={2.6} />, label: "Adicionar empresa", onClick: onAdd, primary: true as const },
     canExport
       ? { icon: <IconDownload size={13} />, label: "Exportar empresas", onClick: onExport }
       : null,
@@ -901,7 +914,7 @@ function ActionsMenu({
           },
         }
       : null,
-    { icon: <IconSettings size={13} />, label: "Configurações da lista", onClick: onColumns, divider: true as const },
+    { icon: <IconSettings size={13} />, label: "Configurações da lista", onClick: onColumns, divider: true as const, primary: false as const },
   ].filter((x): x is NonNullable<typeof x> => x !== null);
 
   return <PageActionsMenu items={items} />;

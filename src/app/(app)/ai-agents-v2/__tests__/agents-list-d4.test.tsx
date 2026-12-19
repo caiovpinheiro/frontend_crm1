@@ -19,6 +19,11 @@ const m = vi.hoisted(() => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
 }));
 
+(globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
 vi.mock("next/link", () => ({
   default: ({ children, href, ...rest }: { children?: ReactNode; href: string }) => (
     <a href={href} {...rest}>
@@ -32,6 +37,8 @@ vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => m.d4 }));
 vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => m.confirm }));
 vi.mock("@/components/crm/nav-rail-spacer", () => ({ NavRailSpacer: () => null }));
 vi.mock("@/components/crm/page-header", () => ({
+  usePublishStickyChromeHeight: () => {},
+  PAGE_HEADER_STICKY_ATTR: "data-sticky-page-header",
   PageChrome: ({ header, children }: { header: ReactNode; children: ReactNode }) => (
     <div data-testid="classica">
       {header}

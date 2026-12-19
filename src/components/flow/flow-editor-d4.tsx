@@ -1,12 +1,10 @@
 "use client"
 
 import { useEffect, useRef, type ReactNode } from "react"
-import Link from "next/link"
 import { MiniMap, useReactFlow, type Node, type Viewport } from "@xyflow/react"
 import {
   IconAlertCircle,
   IconAlertTriangle,
-  IconArrowLeft,
   IconBolt,
   IconCheck,
   IconDeviceMobile,
@@ -19,6 +17,7 @@ import {
   IconPlus,
 } from "@tabler/icons-react"
 
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header"
 import { D4Badge, D4Menu, D4State, type D4MenuItem } from "@/components/crm/d4"
 import { STATS_PERIOD_OPTIONS, type StatsPeriod } from "@/lib/automation-stats-types"
 import { ROUTE_META, TOPIC_META, type FlowNodeData, type RouteType } from "@/lib/flow-data"
@@ -90,11 +89,7 @@ function FrameD4({ header, children, busy }: { header: ReactNode; children: Reac
   )
 }
 
-const backLink = (
-  <Link href="/automations" className="d4-btn d4-ag-back" data-variant="icon" aria-label="Voltar para Automações">
-    <IconArrowLeft aria-hidden />
-  </Link>
-)
+const automationsBack = { href: "/automations", label: "Automações" }
 
 export type FlowHeaderD4Props = {
   name: string
@@ -135,10 +130,11 @@ function HeaderD4(p: FlowHeaderD4Props) {
 
   const idle = !p.dirty || p.saving
   return (
-    <header className="d4-ag-ehead d4-fx-head">
-      {backLink}
-      <div className="d4-fx-idt">
-        <h1 className="d4-page-title d4-fx-title">
+    <D4PageHeader
+      as="header"
+      back={automationsBack}
+      title={
+        <>
           {p.editing ? (
             <input
               ref={inputRef}
@@ -163,7 +159,9 @@ function HeaderD4(p: FlowHeaderD4Props) {
           ) : (
             <span className="d4-fx-title-txt">{p.name}</span>
           )}
-        </h1>
+        </>
+      }
+      tabs={
         <div className="d4-fx-sub">
           {p.active ? (
             <D4Badge tone="success" icon={<IconPlayerPlay aria-hidden />}>
@@ -185,21 +183,25 @@ function HeaderD4(p: FlowHeaderD4Props) {
           </span>
           {p.runs ? <span className="d4-fx-meta">{p.runs}</span> : null}
         </div>
-      </div>
-      <div className="d4-fx-acts">
-        <button type="button" className="d4-btn d4-ag-hb d4-fx-sim" data-variant="ghost" aria-label="Simular" disabled={!p.canSimulate} title={p.canSimulate ? undefined : "Adicione um passo para simular"} onClick={p.onSimulate}>
-          <IconDeviceMobile aria-hidden />
-          <span>Simular</span>
-        </button>
-        {p.canEdit ? (
+      }
+      tools={
+    <button type="button" className="d4-btn d4-ag-hb d4-fx-sim" data-variant="ghost" aria-label="Simular" disabled={!p.canSimulate} title={p.canSimulate ? undefined : "Adicione um passo para simular"} onClick={p.onSimulate}>
+      <IconDeviceMobile aria-hidden />
+      <span>Simular</span>
+    </button>
+      }
+      menu={
+    <D4Menu className="d4-ag-more d4-au-more" icon={IconDots} label="Mais ações" menuLabel="Mais ações da automação" items={p.menu} />
+      }
+      primary={
+        p.canEdit ? (
           <button type="button" className="d4-btn d4-ag-hb d4-ag-pub d4-fx-save" aria-disabled={idle || undefined} onClick={idle ? undefined : p.onSave}>
             {p.saving ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconCheck aria-hidden />}
             <span>{p.saving ? "Salvando…" : p.dirty ? "Salvar" : "Salvo"}</span>
           </button>
-        ) : null}
-        <D4Menu className="d4-ag-more d4-au-more" icon={IconDots} label="Mais ações" menuLabel="Mais ações da automação" items={p.menu} />
-      </div>
-    </header>
+        ) : undefined
+      }
+    />
   )
 }
 
@@ -308,12 +310,7 @@ export function FlowPlaceholderD4({ state, message, onRetry }: { state: "loading
     <FrameD4
       busy={loading}
       header={
-        <header className="d4-ag-ehead d4-fx-head">
-          {backLink}
-          <div className="d4-fx-idt">
-            <h1 className="d4-page-title">{loading ? "Carregando fluxo…" : "Fluxo indisponível"}</h1>
-          </div>
-        </header>
+        <D4PageHeader as="header" back={automationsBack} title={loading ? "Carregando fluxo…" : "Fluxo indisponível"} />
       }
     >
       <div className="d4-fx-editor">

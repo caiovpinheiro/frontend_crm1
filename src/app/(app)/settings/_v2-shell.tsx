@@ -1,15 +1,14 @@
 "use client";
 
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4Hint } from "@/components/crm/d4/d4-hint";
 import * as React from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconArrowLeft, IconSettings } from "@tabler/icons-react";
+import { IconSettings } from "@tabler/icons-react";
 
 import {
-  PAGE_HEADER_STICKY_ATTR,
   PageChrome,
   PageHeader,
-  usePublishStickyChromeHeight,
   type PageHeaderBack,
 } from "@/components/crm/page-header";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
@@ -152,33 +151,16 @@ function SettingsHeaderD4({
 }) {
   const pathname = usePathname() ?? "";
   const group = settingsGroupLabelFor(pathname);
-  const ref = React.useRef<HTMLDivElement>(null);
-  usePublishStickyChromeHeight(ref);
-  const sticky = { [PAGE_HEADER_STICKY_ATTR]: "" };
   return (
-    <header ref={ref} className="d4-set-head" {...sticky}>
-      {/* O menu está sempre à vista: "Voltar" só para a seção pai, não para o índice. */}
-      {back && back.href !== SETTINGS_HUB_BACK.href ? (
-        <Link className="d4-btn" data-variant="ghost" href={back.href}>
-          <IconArrowLeft aria-hidden />
-          {back.label}
-        </Link>
-      ) : null}
-      <div className="d4-set-id">
-        <div className="d4-set-tl">
-          <h1 className="d4-page-title">{title}</h1>
-          {titleAccessory}
-        </div>
-        <p className="d4-set-sub">
-          Configurações{group ? ` › ${group}` : ""}
-        </p>
-      </div>
-      {center || actions ? (
-        <div className="d4-set-acts">
-          {center ? <div className="d4-set-find">{center}</div> : null}
-          {actions}
-        </div>
-      ) : null}
-    </header>
+    <D4PageHeader
+      className="d4-ph-roomy"
+      /* O menu está sempre à vista: "Voltar" só para a seção pai, não para o índice. */
+      back={back && back.href !== SETTINGS_HUB_BACK.href ? back : undefined}
+      title={title}
+      subtitle={<D4Hint text={`Configurações${group ? ` › ${group}` : ""}`} />}
+      tabs={titleAccessory}
+      center={center}
+      primary={actions}
+    />
   );
 }

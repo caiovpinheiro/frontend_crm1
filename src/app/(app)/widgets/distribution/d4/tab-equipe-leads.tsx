@@ -240,7 +240,7 @@ export function TabEquipeLeads({ ctx }: { ctx: DistTabContext }) {
             autoComplete="off"
           />
         </label>
-        <p className="d4-meta d4-dist-leadnote">
+        <p className="d4-sr">
           Status e peso valem só para novos recebimentos. Peso 0–5 = quantas das 5 posições entram no rodízio. Peso 0 não recebe: o lead espera e é
           distribuído quando algum ativo ficar com peso maior que zero.
         </p>
@@ -273,7 +273,9 @@ export function TabEquipeLeads({ ctx }: { ctx: DistTabContext }) {
                 <th scope="col">Departamentos</th>
                 <th scope="col">Recebidos</th>
                 <th scope="col">Rodízio</th>
-                <th scope="col">Peso</th>
+                <th scope="col" title="Peso 0–5 = quantas das 5 posições entram no rodízio. Peso 0 não recebe. Status e peso valem só para novos recebimentos.">
+                  Peso
+                </th>
                 <th scope="col">Elegível</th>
                 <th scope="col">Status</th>
                 <th scope="col">

@@ -447,6 +447,35 @@ export default function BwipoKeepsClientPage() {
                   </div>
                 </div>
               }
+              d4Slots={{
+                accessory: null,
+                modes:
+                  folder === "notes" ? (
+                    <div data-tour="keeps-view-mode">
+                      <HeaderPillToggle
+                        value={viewMode}
+                        onChange={setViewMode}
+                        options={[
+                          { key: "normal", label: "Keeps" },
+                          { key: "categories", label: "Categorias" },
+                        ]}
+                      />
+                    </div>
+                  ) : undefined,
+                tabs: (
+                  <div data-tour="keeps-folders" className="min-w-0">
+                    <HeaderPillToggle
+                      value={folder}
+                      onChange={setFolder}
+                      options={[
+                        { key: "notes", label: "Notas", icon: Lightbulb },
+                        { key: "archive", label: "Arquivo", icon: Archive },
+                        { key: "trash", label: "Lixeira", icon: Trash2 },
+                      ]}
+                    />
+                  </div>
+                ),
+              }}
               menuSlot={
                 <div className={cn("flex shrink-0 items-center gap-1", isMobile && "ml-auto")}>
                 <PageTourButton tourId="bwipo-keeps" />

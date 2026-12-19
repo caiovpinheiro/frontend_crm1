@@ -116,7 +116,7 @@ export function InboxShell({
   navRail,
   hasActiveConversation,
   onCloseConversation,
-  headerCollapsed,
+  headerCollapsed: headerCollapsedPref,
   headerHydrated,
   setHeaderCollapsed,
   mobilePaneTab,
@@ -142,8 +142,8 @@ export function InboxShell({
   d4Header,
 }: {
   /**
-   * Nova interface (D4, protótipo `head("Inbox", …)`): título e subtítulo com
-   * as filas no lugar do PageHeader; a busca fica na lista.
+   * Nova interface (D4): sem faixa de título; o título e o resumo ficam na lista
+   * (`ConversationColumn.d4Title`), e a conversa e o contato começam no topo.
    */
   d4Header?: { title: string; subtitle?: string };
   pageHeader?: { icon: React.ReactNode; title: string };
@@ -186,16 +186,10 @@ export function InboxShell({
   // "fantasma" apareceria por 1 frame. Manter o gate garante que a
   // decisão de mostrar/esconder o pill nunca dependa de estado
   // pré-hidratação.
+  // D4: não há faixa para recolher; a preferência salva na interface atual não vale aqui.
+  const headerCollapsed = headerCollapsedPref && !d4Header;
   const expandHeaderBtn = headerHydrated && headerCollapsed ? (
-    <InboxExpandHeaderButton d4={Boolean(d4Header)} onExpand={() => setHeaderCollapsed(false)} />
-  ) : null;
-
-  const d4HeaderNode = d4Header ? (
-    // <div> e não <header>: no celular a barra do topo já é o banner da página.
-    <div className="d4-ix-page-head">
-      <h1 className="d4-page-title">{d4Header.title}</h1>
-      {d4Header.subtitle ? <p className="d4-ix-page-sub">{d4Header.subtitle}</p> : null}
-    </div>
+    <InboxExpandHeaderButton onExpand={() => setHeaderCollapsed(false)} />
   ) : null;
 
   const mobilePaneToggle = (
@@ -224,19 +218,19 @@ export function InboxShell({
               headerCollapsed ? "gap-0" : d4Header ? undefined : "gap-4",
             )}
           >
+            {d4Header ? null : (
             <InboxCollapsiblePageHeader
               headerHydrated={headerHydrated}
               headerCollapsed={headerCollapsed}
             >
-              {d4HeaderNode ?? (
               <PageHeader
                 icon={pageHeader.icon}
                 title={pageHeader.title}
                 center={searchFilterWithPeriod}
                 actions={<InboxCollapseHeaderButton onCollapse={() => setHeaderCollapsed(true)} />}
               />
-              )}
             </InboxCollapsiblePageHeader>
+            )}
             <InboxTabletBody
               d4={Boolean(d4Header)}
               convWidth={convWidth}
@@ -289,11 +283,11 @@ export function InboxShell({
                     : "gap-4",
             )}
           >
+            {d4Header && !hasActiveConversation ? null : (
             <InboxCollapsiblePageHeader
               headerHydrated={headerHydrated}
               headerCollapsed={headerCollapsed}
             >
-              {d4HeaderNode && !hasActiveConversation ? d4HeaderNode : (
               <PageHeader
                 icon={pageHeader.icon}
                 title={pageHeader.title}
@@ -302,8 +296,8 @@ export function InboxShell({
                 className={hasActiveConversation ? "max-md:gap-y-0 max-md:pb-0" : undefined}
                 center={hasActiveConversation ? undefined : searchFilterWithPeriod}
               />
-              )}
             </InboxCollapsiblePageHeader>
+            )}
             {!hasActiveConversation ? (
               <div className="min-h-0 flex-1 overflow-hidden">
                 {conversationColumn}
@@ -346,11 +340,11 @@ export function InboxShell({
             headerCollapsed ? "gap-0" : d4Header ? undefined : "gap-4",
           )}
         >
+          {d4Header ? null : (
           <InboxCollapsiblePageHeader
             headerHydrated={headerHydrated}
             headerCollapsed={headerCollapsed}
           >
-            {d4HeaderNode ?? (
             <PageHeader
               icon={pageHeader.icon}
               title={pageHeader.title}
@@ -362,8 +356,8 @@ export function InboxShell({
                 </>
               }
             />
-            )}
           </InboxCollapsiblePageHeader>
+          )}
           <div
             className={cn(
               "grid min-h-0 flex-1 transition-[grid-template-columns] duration-200",

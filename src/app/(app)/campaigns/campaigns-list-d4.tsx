@@ -8,6 +8,8 @@
  * CRM e ficam (decisões D1, D4, D7, D13, D15 do levantamento). Duplicar,
  * Arquivar e o canal e-mail do protótipo precisam do backend e ficam fora.
  */
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4Hint } from "@/components/crm/d4/d4-hint";
 import * as React from "react";
 import Link from "next/link";
 import {
@@ -307,27 +309,78 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />
       <main className="d4-tk-page d4-ag-page d4-cpn-page min-w-0 overflow-auto" aria-busy={loading}>
-        <header className="d4-tk-head">
-          <div className="d4-tk-idt">
-            <h1 className="d4-page-title">Campanhas</h1>
-            <p className="d4-tk-sub">Disparos em massa por WhatsApp</p>
-          </div>
-          <nav className="d4-seg d4-au-sec" aria-label="Automações e campanhas" data-tour="campaigns-section-switcher">
-            <Link href="/automations" className="d4-seg-item">
-              Automações
-            </Link>
-            <Link href="/campaigns" className="d4-seg-item" aria-current="page">
-              Campanhas
-            </Link>
-          </nav>
-          <div className="d4-tk-acts">
-            <Link href="/campaigns/segments" className="d4-btn">
-              <IconUsersGroup aria-hidden />
-              <span>Segmentos</span>
-            </Link>
-            {newButton}
-          </div>
-        </header>
+        <D4PageHeader
+          as="header"
+          title="Campanhas"
+          subtitle={<D4Hint text="Disparos em massa por WhatsApp" />}
+          center={
+            <label className="d4-search d4-ag-search">
+              <IconSearch aria-hidden />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => props.onQueryChange(e.target.value)}
+                placeholder="Buscar por nome ou segmento"
+                aria-label="Buscar campanha por nome ou segmento"
+                autoComplete="off"
+              />
+            </label>
+          }
+          modes={
+            <div className="d4-au-modes">
+              <nav className="d4-seg d4-au-sec" aria-label="Automações e campanhas" data-tour="campaigns-section-switcher">
+                <Link href="/automations" className="d4-seg-item">
+                  Automações
+                </Link>
+                <Link href="/campaigns" className="d4-seg-item" aria-current="page">
+                  Campanhas
+                </Link>
+              </nav>
+              <div className="d4-seg d4-ag-view" role="group" aria-label="Modo de visualização" data-tour="campaigns-view">
+                <button
+                  type="button"
+                  className="d4-seg-item"
+                  aria-label="Cartões"
+                  title="Cartões"
+                  aria-pressed={view === "cards"}
+                  onClick={() => props.onViewChange("cards")}
+                >
+                  <IconLayoutGrid aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  className="d4-seg-item"
+                  aria-label="Tabela"
+                  title="Tabela"
+                  aria-pressed={view === "tabela"}
+                  onClick={() => props.onViewChange("tabela")}
+                >
+                  <IconLayoutList aria-hidden />
+                </button>
+              </div>
+            </div>
+          }
+          tools={
+            <>
+              <Link href="/campaigns/segments" className="d4-btn d4-cpn-seg">
+                <IconUsersGroup aria-hidden />
+                <span>Segmentos</span>
+              </Link>
+              <button
+                type="button"
+                className="d4-btn"
+                data-variant="icon"
+                disabled={props.refreshing}
+                aria-label={props.refreshing ? "Atualizando campanhas" : "Atualizar campanhas"}
+                title={updatedTime ? `Atualizar · atualizado às ${updatedTime}` : "Atualizar"}
+                onClick={props.onRefresh}
+              >
+                <IconRefresh aria-hidden />
+              </button>
+            </>
+          }
+          primary={newButton}
+        />
 
         <>
             <div className="d4-ag-body">
@@ -340,17 +393,6 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
               {props.channelDown ? <ChannelCallout notice={props.channelDown} /> : null}
 
               <div className="d4-ag-tools d4-cpn-tools">
-                <label className="d4-search d4-ag-search">
-                  <IconSearch aria-hidden />
-                  <input
-                    type="search"
-                    value={query}
-                    onChange={(e) => props.onQueryChange(e.target.value)}
-                    placeholder="Buscar por nome ou segmento"
-                    aria-label="Buscar campanha por nome ou segmento"
-                    autoComplete="off"
-                  />
-                </label>
                 <div className="d4-ag-filters d4-cpn-chips" role="group" aria-label="Filtrar por status">
                   {CAMPAIGN_STATUS_FILTERS.map((f) => {
                     const label = f.value === "FAILED" ? "Com erro" : f.label;
@@ -376,44 +418,16 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
                   })}
                 </div>
                 <label className="d4-cpn-sort">
-                  <IconArrowsSort aria-hidden />
-                  <span className="d4-sr">Ordenar campanhas</span>
-                  <select value={props.sortKey} onChange={(e) => props.onSortChange(e.target.value as CampaignSortKey)}>
-                    {SORT_KEYS.map((k) => (
-                      <option key={k} value={k}>
-                        {SORT_LABEL[k]}
-                      </option>
-                    ))}
-                  </select>
+                <IconArrowsSort aria-hidden />
+                <span className="d4-sr">Ordenar campanhas</span>
+                <select value={props.sortKey} onChange={(e) => props.onSortChange(e.target.value as CampaignSortKey)}>
+                  {SORT_KEYS.map((k) => (
+                    <option key={k} value={k}>
+                      {SORT_LABEL[k]}
+                    </option>
+                  ))}
+                </select>
                 </label>
-                <div className="d4-seg d4-ag-view" role="group" aria-label="Modo de visualização" data-tour="campaigns-view">
-                  <button
-                    type="button"
-                    className="d4-seg-item"
-                    aria-label="Cartões"
-                    title="Cartões"
-                    aria-pressed={view === "cards"}
-                    onClick={() => props.onViewChange("cards")}
-                  >
-                    <IconLayoutGrid aria-hidden />
-                  </button>
-                  <button
-                    type="button"
-                    className="d4-seg-item"
-                    aria-label="Tabela"
-                    title="Tabela"
-                    aria-pressed={view === "tabela"}
-                    onClick={() => props.onViewChange("tabela")}
-                  >
-                    <IconLayoutList aria-hidden />
-                  </button>
-                </div>
-                <span className="d4-tk-spacer" />
-                {updatedTime ? <span className="d4-ag-n d4-cpn-upd">Atualizado às {updatedTime}</span> : null}
-                <button type="button" className="d4-btn" data-variant="ghost" disabled={props.refreshing} onClick={props.onRefresh}>
-                  <IconRefresh aria-hidden />
-                  <span>{props.refreshing ? "Atualizando…" : "Atualizar"}</span>
-                </button>
               </div>
 
               {body}

@@ -8,6 +8,8 @@
  * Amanhã) com concluir na linha. Parte B (`tasks-d4-cal.tsx`): grade de
  * horários de Dia/Semana, Agenda do dia e a janelinha do evento.
  */
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4Hint } from "@/components/crm/d4/d4-hint";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -278,20 +280,58 @@ export function TasksD4({
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />
       <main className="d4-tk-page min-w-0 overflow-auto" data-view={view} aria-busy={loading}>
-        <header className="d4-tk-head">
-          <div className="d4-tk-idt">
-            <h1 className="d4-page-title">Tarefas</h1>
-            <p className="d4-tk-sub">
-              {longDay(now)} · {plural(pendingToday, "pendente hoje", "pendentes hoje")}
-            </p>
-          </div>
-          <div className="d4-tk-acts">
+        <D4PageHeader
+          as="header"
+          title="Tarefas"
+          subtitle={
+            <D4Hint text={`${longDay(now)} · ${plural(pendingToday, "pendente hoje", "pendentes hoje")}`} />
+          }
+          period={
+            <FiltersButton
+              count={activeFilters}
+              search={search}
+              onSearch={setSearch}
+              situation={situation}
+              onSituation={setSituation}
+              from={from}
+              to={to}
+              onRange={(f, t) => {
+                setFrom(f);
+                setTo(t);
+              }}
+              scope={scope}
+              onScope={onScopeChange}
+              onClear={clearFilters}
+            />
+          }
+          modes={
+            <div className="d4-seg d4-tk-views" role="group" aria-label="Visualização">
+              {VIEWS.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  className="d4-seg-item"
+                  aria-pressed={view === v.id}
+                  onClick={() => setView(v.id)}
+                >
+                  <v.icon aria-hidden />
+                  {v.label}
+                </button>
+              ))}
+            </div>
+          }
+          tools={
+            view !== "lista" ? (
+              <RangeNav part="step" view={view} cursor={cursor} tasks={filtered.map((i) => i.task)} now={now} onCursor={setCursor} />
+            ) : null
+          }
+          primary={
             <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={onCreate}>
               <IconPlus aria-hidden />
               <span>Nova tarefa</span>
             </button>
-          </div>
-        </header>
+          }
+        />
 
         <div className="d4-tk-bar" role="group" aria-label="Filtrar por tipo">
           {TYPES.map((t) => (
@@ -308,6 +348,9 @@ export function TasksD4({
             </button>
           ))}
           <span className="d4-tk-spacer" />
+          {view !== "lista" ? (
+            <RangeNav part="title" view={view} cursor={cursor} tasks={filtered.map((i) => i.task)} now={now} onCursor={setCursor} />
+          ) : null}
           <span className="d4-tk-prog">
             <span
               className="d4-progress"
@@ -320,48 +363,6 @@ export function TasksD4({
               {doneToday} de {todays.length} concluídas hoje
             </span>
           </span>
-        </div>
-
-        <div className="d4-tk-nav">
-          <div className="d4-seg d4-tk-views" role="group" aria-label="Visualização">
-            {VIEWS.map((v) => (
-              <button
-                key={v.id}
-                type="button"
-                className="d4-seg-item"
-                aria-pressed={view === v.id}
-                onClick={() => setView(v.id)}
-              >
-                <v.icon aria-hidden />
-                {v.label}
-              </button>
-            ))}
-          </div>
-          <FiltersButton
-            count={activeFilters}
-            search={search}
-            onSearch={setSearch}
-            situation={situation}
-            onSituation={setSituation}
-            from={from}
-            to={to}
-            onRange={(f, t) => {
-              setFrom(f);
-              setTo(t);
-            }}
-            scope={scope}
-            onScope={onScopeChange}
-            onClear={clearFilters}
-          />
-          {view !== "lista" ? (
-            <RangeNav
-              view={view}
-              cursor={cursor}
-              tasks={filtered.map((i) => i.task)}
-              now={now}
-              onCursor={setCursor}
-            />
-          ) : null}
         </div>
 
         {body}
@@ -384,12 +385,14 @@ export function TasksD4({
 /* ── Navegação do período (protótipo .cal-step + .cal-range) ── */
 
 function RangeNav({
+  part,
   view,
   cursor,
   tasks,
   now,
   onCursor,
 }: {
+  part: "step" | "title";
   view: Exclude<TasksD4View, "lista">;
   cursor: Date;
   tasks: Task[];
@@ -408,9 +411,8 @@ function RangeNav({
     else next.setMonth(next.getMonth() + dir, 1);
     onCursor(next);
   }
-  return (
-    <>
-      <span className="d4-tk-spacer" />
+  if (part === "step")
+    return (
       <div className="d4-tk-step">
         <button type="button" className="d4-btn" data-variant="icon" aria-label={unit[0]} onClick={() => step(-1)}>
           <IconChevronLeft aria-hidden />
@@ -422,21 +424,22 @@ function RangeNav({
           <IconChevronRight aria-hidden />
         </button>
       </div>
-      <div className="d4-tk-range">
-        <h2 className="d4-tk-range-t" aria-live="polite">
-          {title}
-        </h2>
-        <p className="d4-tk-range-m">
-          {plural(inRange.length, "tarefa", "tarefas")}
-          {late ? (
-            <>
-              {" · "}
-              <span className="d4-tk-late">{plural(late, "atrasada", "atrasadas")}</span>
-            </>
-          ) : null}
-        </p>
-      </div>
-    </>
+    );
+  return (
+    <div className="d4-tk-range">
+      <h2 className="d4-tk-range-t" aria-live="polite">
+        {title}
+      </h2>
+      <p className="d4-tk-range-m">
+        {plural(inRange.length, "tarefa", "tarefas")}
+        {late ? (
+          <>
+            {" · "}
+            <span className="d4-tk-late">{plural(late, "atrasada", "atrasadas")}</span>
+          </>
+        ) : null}
+      </p>
+    </div>
   );
 }
 

@@ -3,10 +3,13 @@
 import { isValidElement, type ReactNode } from "react"
 import { Menu, type LucideIcon } from "lucide-react"
 
+import type { D4HeaderSlots } from "@/components/crm/page-header"
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header"
 import { PageHeader } from "@/components/crm/page-header"
 import { SearchFilterBar } from "@/components/crm/search-filter-bar"
 import { pageActionsMenuTriggerClass } from "@/components/crm/page-toolbar"
 import { useIsMobile } from "@/hooks/use-media-query"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { cn } from "@/lib/utils"
 
 /**
@@ -30,29 +33,9 @@ function renderHeaderIcon(icon: LucideIcon | ReactNode) {
  * Busca: `SearchFilterBar` (`h-10 rounded-full`, Filtrar DENTRO da pílula).
  * Período: `PeriodCalendarButton` FORA da pílula, no cluster de ações.
  */
-export function SectionHeader({
-  icon,
-  title,
-  back,
-  onTitleClick,
-  titleAccessory,
-  search = true,
-  searchPlaceholder = "Pesquisar e filtrar...",
-  searchValue,
-  onSearchChange,
-  searchSlot,
-  withFilter = true,
-  filterSlot,
-  period,
-  actions,
-  menu = true,
-  menuSlot,
-  stackSearchOnMobile = false,
-  searchBelowClassName,
-  shrinkActions = false,
-  pinAccessoryEnd = false,
-  children,
-}: {
+type SectionHeaderProps = {
+  /** Só na nova interface: controles de `actions` nos lugares próprios do cabeçalho D4. */
+  d4Slots?: D4HeaderSlots
   icon: LucideIcon | ReactNode
   title: string
   back?: { href: string; label: string }
@@ -79,7 +62,89 @@ export function SectionHeader({
   /** Acessório do título encostado na lateral direita da linha. */
   pinAccessoryEnd?: boolean
   children?: ReactNode
-}) {
+}
+
+export function SectionHeader(props: SectionHeaderProps) {
+  const d4 = useUiD4Active()
+  return d4 ? <SectionHeaderD4 {...props} /> : <SectionHeaderClassic {...props} />
+}
+
+/** Nova interface (D4): o `D4PageHeader` com as mesmas props; sem ícone, sem botão "Menu" que não faz nada. */
+function SectionHeaderD4({
+  title,
+  back,
+  titleAccessory,
+  search = true,
+  searchPlaceholder = "Pesquisar e filtrar...",
+  searchValue,
+  onSearchChange,
+  searchSlot,
+  withFilter = true,
+  filterSlot,
+  period,
+  actions,
+  menu = true,
+  menuSlot,
+  pinAccessoryEnd = false,
+  d4Slots,
+  children,
+}: SectionHeaderProps) {
+  const center = search
+    ? searchSlot ?? (
+        <SearchFilterBar
+          value={searchValue}
+          onChange={onSearchChange}
+          placeholder={searchPlaceholder}
+          withFilter={withFilter || Boolean(filterSlot)}
+          filterSlot={filterSlot}
+        />
+      )
+    : undefined
+  return (
+    <div className="d4-sh">
+      <D4PageHeader
+        title={title}
+        back={back}
+        accessory={d4Slots && "accessory" in d4Slots ? d4Slots.accessory : titleAccessory}
+        accessoryEnd={pinAccessoryEnd}
+        center={center}
+        className={d4Slots?.className}
+        subtitle={d4Slots?.subtitle}
+        period={d4Slots?.period ?? period}
+        tabs={d4Slots?.tabs}
+        modes={d4Slots?.modes}
+        tools={d4Slots?.tools}
+        menu={d4Slots?.menu ?? (menu ? menuSlot : undefined)}
+        primary={d4Slots ? d4Slots.primary : actions}
+      />
+      {children}
+    </div>
+  )
+}
+
+function SectionHeaderClassic({
+  icon,
+  title,
+  back,
+  onTitleClick,
+  titleAccessory,
+  search = true,
+  searchPlaceholder = "Pesquisar e filtrar...",
+  searchValue,
+  onSearchChange,
+  searchSlot,
+  withFilter = true,
+  filterSlot,
+  period,
+  actions,
+  menu = true,
+  menuSlot,
+  stackSearchOnMobile = false,
+  searchBelowClassName,
+  shrinkActions = false,
+  pinAccessoryEnd = false,
+  children,
+}: SectionHeaderProps) {
   const iconNode = renderHeaderIcon(icon)
   const isMobile = useIsMobile()
   const searchBelow = stackSearchOnMobile && isMobile

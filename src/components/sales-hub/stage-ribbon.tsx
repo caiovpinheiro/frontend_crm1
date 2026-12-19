@@ -39,6 +39,8 @@ type StageRibbonProps = {
   scrollerRef?: RefObject<HTMLDivElement | null>;
   /** Nova interface (D4): chips do protótipo (`b-fl-rib`). */
   d4?: boolean;
+  /** D4, só no celular: valor total da etapa marcada, dentro da pílula dela. */
+  selectedValue?: string;
 };
 
 function stageTone(color: string): { bg: string; fg: string } {
@@ -54,6 +56,7 @@ export function StageRibbon({
   compact = false,
   scrollerRef,
   d4 = false,
+  selectedValue,
 }: StageRibbonProps) {
   if (d4) {
     // Protótipo `flRibbon`: "Todos" e um chip por etapa, com o número da
@@ -72,6 +75,7 @@ export function StageRibbon({
           <IconLayoutKanban aria-hidden className="d4-flr-all" />
           <span className="d4-flr-n">Todos</span>
           <span className="d4-count">{formatCount(totalDeals)}</span>
+          {selectedStageId === null && selectedValue ? <span className="d4-flr-v">· {selectedValue}</span> : null}
         </button>
         {stages.map((stage) => {
           const tone = d4ToneAttr(stage.d4Tone);
@@ -90,6 +94,7 @@ export function StageRibbon({
               </span>
               <span className="d4-flr-n">{stage.name}</span>
               <span className="d4-count">{formatCount(stage.count)}</span>
+              {stage.id === selectedStageId && selectedValue ? <span className="d4-flr-v">· {selectedValue}</span> : null}
             </button>
           );
         })}

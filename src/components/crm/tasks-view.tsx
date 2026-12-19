@@ -972,6 +972,7 @@ function TasksSearchFilterBar({
         filterOpen={open}
         activeCount={activeCount}
         onFilterClick={() => setOpen((o) => !o)}
+        onClearChips={onClear}
         chips={[
           ...(!typesAreDefault(enabledTypes)
             ? [{

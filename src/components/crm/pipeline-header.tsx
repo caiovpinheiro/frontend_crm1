@@ -4,7 +4,7 @@ import { useState } from "react"
 import { Kanban, List, MessagesSquare } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
-import { D4ActiveFiltersSlot } from "@/components/crm/d4-active-filters"
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header"
 import { HeaderPillToggle, SectionHeader } from "@/components/crm/section-header"
 import { SearchInput } from "@/components/crm/search-input"
 import type { PageHeaderBack } from "@/components/crm/page-header"
@@ -121,7 +121,6 @@ export function PipelineHeader({
   // Nova interface (D4): só nas visões do funil (Kanban, Flow, Lista).
   // Configurações → Pipeline (`hideActions` + `back`) segue com o layout atual.
   const d4 = useUiD4Active() && !hideActions && !back
-  const [filtersRow, setFiltersRow] = useState<HTMLDivElement | null>(null)
 
   const handleTabChange = (newTab: TabId) => {
     setTab(newTab)
@@ -211,56 +210,31 @@ export function PipelineHeader({
     ) : undefined)
 
   if (d4) {
-    // Protótipo (d4-b.js pipeHead + pipeToolbar): linha 1 com título, funil e
-    // contagem à esquerda e "Novo negócio" + menu à direita; linha 2 com busca,
-    // filtros e período, e a visão (Kanban · Flow · Lista) no fim. No celular a
-    // linha 1 fica só com funil, visão em ícones e "⋯" (o "+" da barra de baixo
-    // cria negócio); título e resumo saem da tela, mas ficam para o leitor de tela.
+    // Uma linha no computador: título, funil e resumo | busca, Filtrar, Período, botões |
+    // Kanban · Flow · Lista | ⋯ e "Novo negócio". No celular (CSS `.d4-pipe-head`): funil,
+    // visão em ícones e ⋯ na primeira linha; busca e botões na segunda.
     return (
-      <D4ActiveFiltersSlot.Provider value={filtersRow}>
-      <header className="d4-pipe-head">
-        <div className="d4-pipe-top">
-          <div className="d4-pipe-title">
-            <h1 className="d4-page-title">Pipeline</h1>
-            {titleAccessory}
-          </div>
-          <div className="d4-pipe-actions">
-            {/* Celular (protótipo b-vseg-m): a visão sobe para a linha do funil, só com ícones. */}
-            <div className="d4-seg d4-vseg-m" role="group" aria-label="Visão do funil">
-              {VIEW_OPTIONS.map(({ key, label, icon: Icon }) => (
-                <button
-                  key={key}
-                  type="button"
-                  className="d4-seg-item"
-                  aria-pressed={view === key}
-                  aria-label={label}
-                  onClick={() => handleViewChange(key)}
-                >
-                  <Icon aria-hidden="true" />
-                </button>
-              ))}
-            </div>
-            {onNewDeal ? (
-              <button type="button" className="d4-btn d4-btn-primary d4-pipe-new" onClick={onNewDeal}>
-                <IconPlus aria-hidden />
-                <span>Novo negócio</span>
-              </button>
-            ) : null}
-            {menuSlot}
-          </div>
-        </div>
-        <div className="d4-pipe-bar">
-          {center ? <div className="d4-pipe-search">{center}</div> : null}
-          {period}
-          {tools}
-          <span className="d4-pipe-spacer" />
-          <div className="d4-seg d4-vseg-d" role="group" aria-label="Visão do funil" data-tour="pipeline-views">
+      <D4PageHeader
+        as="header"
+        className="d4-pipe-head"
+        title="Pipeline"
+        accessory={titleAccessory}
+        center={center}
+        period={
+          <>
+            {period}
+            {tools}
+          </>
+        }
+        modes={
+          <div className="d4-seg d4-pipe-views" role="group" aria-label="Visão do funil" data-tour="pipeline-views">
             {VIEW_OPTIONS.map(({ key, label, icon: Icon }) => (
               <button
                 key={key}
                 type="button"
                 className="d4-seg-item"
                 aria-pressed={view === key}
+                title={label}
                 onClick={() => handleViewChange(key)}
               >
                 <Icon aria-hidden="true" />
@@ -268,22 +242,25 @@ export function PipelineHeader({
               </button>
             ))}
           </div>
-        </div>
-        {hasSecondary && (
-          <div className="toolbar-hscroll flex flex-nowrap items-center gap-2 px-1">
-            {pipelineNameSlot ? (
-              <div className="flex shrink-0 items-center gap-1.5">
-                {pipelineNameSlot}
-                {settingsSlot}
-              </div>
-            ) : null}
-            {secondaryTabs}
-          </div>
-        )}
-        {/* Filtros ativos (protótipo b-factive): preenchida pela busca. */}
-        <div ref={setFiltersRow} className="d4-factive-row" />
-      </header>
-      </D4ActiveFiltersSlot.Provider>
+        }
+        menu={menuSlot}
+        primary={
+          onNewDeal ? (
+            <button type="button" className="d4-btn d4-btn-primary d4-pipe-new" title="Novo negócio" onClick={onNewDeal}>
+              <IconPlus aria-hidden />
+              <span>Novo negócio</span>
+            </button>
+          ) : null
+        }
+        tabs={
+          pipelineNameSlot || settingsSlot ? (
+            <div className="flex shrink-0 items-center gap-1.5">
+              {pipelineNameSlot}
+              {settingsSlot}
+            </div>
+          ) : null
+        }
+      />
     )
   }
 

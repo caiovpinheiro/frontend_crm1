@@ -1,8 +1,8 @@
 "use client";
 
 /**
- * Distribuição na nova interface (D4): cabeçalho com o interruptor geral e
- * "Simular próximo lead", abas sublinhadas e estados de página. O casco busca
+ * Distribuição na nova interface (D4): cabeçalho de uma linha com as abas, os
+ * controles da aba aberta, o interruptor geral e "Simular próximo lead"; e estados de página. O casco busca
  * o que todas as abas usam e entrega em `DistTabContext`; o conteúdo de cada
  * aba vem de `tab-registry.tsx`.
  */
@@ -14,6 +14,7 @@ import { IconAlertTriangle, IconLock, IconPlayerPlay, IconPlugConnected } from "
 import { toast } from "sonner";
 
 import { D4State } from "@/components/crm/d4";
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDepartments } from "@/features/conversations-settings/hooks/use-departments";
@@ -43,6 +44,7 @@ import { SimulateDialog } from "./simulate-dialog";
 import { DIST_TAB_PANELS } from "./tab-registry";
 import { DIST_TAB_ORDER, parseDistTab, type DistPeriod, type DistTab, type DistTabContext } from "./tabs";
 import { ViewModeBar, num } from "./dist-parts";
+import { AoVivoControls } from "./tab-ao-vivo";
 
 const noopSubscribe = () => () => {};
 const sessionSnapshot = (key: string) => () => {
@@ -110,8 +112,10 @@ export function DistributionD4() {
     parseDistTab(searchParams.get("tab")) ??
     (searchParams.get("mode") === "leads" ? (legacyPane === "ranking" || legacyPane === "history" ? "historico" : "equipe") : null);
   const tab: DistTab = visibleTabs.some((t) => t.id === requested) ? requested! : "aovivo";
+  const [liveDept, setLiveDept] = useState<string | null>(null);
   const goTab = useCallback(
     (next: DistTab) => {
+      setLiveDept(null);
       const params = new URLSearchParams(searchParams.toString());
       params.delete("pane");
       if (next === "aovivo") params.delete("tab");
@@ -119,7 +123,7 @@ export function DistributionD4() {
       const qs = params.toString();
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     },
-    [router, pathname, searchParams],
+    [router, pathname, searchParams, setLiveDept],
   );
 
   // "Ver: Inteligente | Por Leads" é só visualização (como na clássica): não troca o motor da organização.
@@ -211,6 +215,7 @@ export function DistributionD4() {
     setViewMode: setViewOverride,
     paused,
     setPaused,
+    liveDept,
     period,
     setPeriod,
     openSimulate: () => setSimOpen(true),
@@ -305,9 +310,6 @@ export function DistributionD4() {
             ) : null}
           </section>
         ) : null}
-        {smartInstalled && (tab === "equipe" || tab === "historico" || tab === "departamentos") ? (
-          <ViewModeBar view={viewMode} onChange={setViewOverride} />
-        ) : null}
         {Panel ? <Panel ctx={ctx} /> : null}
       </div>
     );
@@ -330,62 +332,89 @@ export function DistributionD4() {
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />
       <main className="d4-tk-page d4-ag-page d4-dist-page min-w-0 overflow-auto" aria-busy={!accessReady || respQuery.isLoading}>
-        <header className="d4-tk-head d4-dist-head">
-          <div className="d4-tk-idt">
-            <h1 className="d4-page-title">Distribuição</h1>
-            <p className="d4-tk-sub">Quem recebe cada conversa, por departamento e por pessoa, ao vivo</p>
-          </div>
-          {showActions ? (
-            <div className="d4-tk-acts d4-dist-acts">
-              <span className="d4-swl d4-dist-onoff">
-                <span id="d4-dist-onoff-l" role={settingsFailed ? "status" : undefined}>
-                  {settingsFailed ? "Não foi possível carregar a configuração" : `Distribuição ${enabled ? "ligada" : "desligada"}`}
-                </span>
-                {settingsFailed ? (
-                  <button type="button" className="d4-btn" onClick={() => void settingsQuery.refetch()}>
-                    Tentar de novo
-                  </button>
-                ) : canManage ? (
+        <D4PageHeader
+          as="header"
+          className="d4-dist-ph"
+          title="Distribuição"
+          hint="Quem recebe cada conversa, por departamento e por pessoa, ao vivo"
+          tabs={
+            interactive ? (
+              <div className="d4-dist-tabs" role="tablist" aria-label="Seções da distribuição" onKeyDown={onTabKey}>
+                {visibleTabs.map((t) => (
                   <button
+                    key={t.id}
+                    id={`d4-dist-t-${t.id}`}
                     type="button"
-                    role="switch"
-                    aria-checked={enabled}
-                    aria-labelledby="d4-dist-onoff-l"
-                    className="d4-sw"
-                    data-size="lg"
-                    aria-disabled={updateSettings.isPending || settingsQuery.isLoading}
-                    onClick={toggleEnabled}
+                    role="tab"
+                    className="d4-dist-tab"
+                    aria-selected={tab === t.id}
+                    aria-controls={tab === t.id && !panelShown ? undefined : `d4-dist-p-${t.id}`}
+                    tabIndex={tab === t.id ? 0 : -1}
+                    onClick={() => goTab(t.id)}
+                  >
+                    {t.label}
+                    {t.id === "aovivo" && pendingTotal !== undefined ? <span className="d4-count">{num(pendingTotal)}</span> : null}
+                  </button>
+                ))}
+              </div>
+            ) : null
+          }
+          tools={
+            showActions ? (
+              <>
+                {panelShown && onAoVivo ? (
+                  <AoVivoControls
+                    enabled={enabled}
+                    paused={paused}
+                    setPaused={setPaused}
+                    updatedAt={respQuery.dataUpdatedAt}
+                    departments={ctx.departments}
+                    deptId={liveDept}
+                    setDeptId={setLiveDept}
                   />
                 ) : null}
-              </span>
-              <button type="button" className="d4-btn d4-tk-new" data-d4-cta aria-haspopup="dialog" onClick={() => setSimOpen(true)}>
+                {panelShown && (tab === "equipe" || tab === "historico" || tab === "departamentos") ? (
+                  <ViewModeBar view={viewMode} onChange={setViewOverride} />
+                ) : null}
+                <span className="d4-swl d4-dist-onoff" data-long={settingsFailed ? "" : undefined}>
+                  <span id="d4-dist-onoff-l" role={settingsFailed ? "status" : undefined}>
+                    {settingsFailed ? "Não foi possível carregar a configuração" : `Distribuição ${enabled ? "ligada" : "desligada"}`}
+                  </span>
+                  {/* celular: ao lado do título "Distribuição" basta a situação */}
+                  {settingsFailed ? null : (
+                    <span className="d4-dist-onoff-m" aria-hidden>
+                      {enabled ? "Ligada" : "Desligada"}
+                    </span>
+                  )}
+                  {settingsFailed ? (
+                    <button type="button" className="d4-btn" onClick={() => void settingsQuery.refetch()}>
+                      Tentar de novo
+                    </button>
+                  ) : canManage ? (
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={enabled}
+                      aria-labelledby="d4-dist-onoff-l"
+                      className="d4-sw"
+                      data-size="lg"
+                      aria-disabled={updateSettings.isPending || settingsQuery.isLoading}
+                      onClick={toggleEnabled}
+                    />
+                  ) : null}
+                </span>
+              </>
+            ) : null
+          }
+          primary={
+            showActions ? (
+              <button type="button" className="d4-btn d4-btn-primary" aria-haspopup="dialog" title="Simular próximo lead" onClick={() => setSimOpen(true)}>
                 <IconPlayerPlay aria-hidden />
                 <span>Simular próximo lead</span>
               </button>
-            </div>
-          ) : null}
-        </header>
-
-        {interactive ? (
-          <div className="d4-dist-tabs" role="tablist" aria-label="Seções da distribuição" onKeyDown={onTabKey}>
-            {visibleTabs.map((t) => (
-              <button
-                key={t.id}
-                id={`d4-dist-t-${t.id}`}
-                type="button"
-                role="tab"
-                className="d4-dist-tab"
-                aria-selected={tab === t.id}
-                aria-controls={tab === t.id && !panelShown ? undefined : `d4-dist-p-${t.id}`}
-                tabIndex={tab === t.id ? 0 : -1}
-                onClick={() => goTab(t.id)}
-              >
-                {t.label}
-                {t.id === "aovivo" && pendingTotal !== undefined ? <span className="d4-count">{num(pendingTotal)}</span> : null}
-              </button>
-            ))}
-          </div>
-        ) : null}
+            ) : null
+          }
+        />
 
         {body}
       </main>

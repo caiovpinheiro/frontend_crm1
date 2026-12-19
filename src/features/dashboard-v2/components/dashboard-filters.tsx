@@ -154,6 +154,7 @@ export function DashboardSearchFilterBar({
         filterOpen={open}
         activeCount={activeCount}
         onFilterClick={() => setOpen((o) => !o)}
+        onClearChips={handleClear}
         chips={
           variant === "service"
             ? [

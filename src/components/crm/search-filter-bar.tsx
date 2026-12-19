@@ -13,6 +13,7 @@ import {
   type ActiveFilterChipModel,
 } from "@/components/crm/active-filter-chip"
 import { D4ActiveFilters } from "@/components/crm/d4-active-filters"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { cn } from "@/lib/utils"
 
 /**
@@ -148,11 +149,12 @@ export function SearchFilterBar({
   chips,
   onClearChips,
   children,
-  variant = "glass",
+  variant,
 }: {
   /**
    * `d4`: nova interface (protótipo, `pipeToolbar`): campo de busca próprio e
-   * "Filtrar" como botão ao lado, com a contagem de filtros.
+   * "Filtrar" como botão ao lado, com a contagem de filtros. Sem `variant`,
+   * a nova interface (D4) usa `d4` sozinha e a atual segue com `glass`.
    */
   variant?: "glass" | "d4"
   value?: string
@@ -177,6 +179,8 @@ export function SearchFilterBar({
   onClearChips?: () => void
   children?: ReactNode
 }) {
+  const d4Active = useUiD4Active()
+  const effectiveVariant = variant ?? (d4Active ? "d4" : "glass")
   const showClear = clearable && Boolean(value?.trim())
   const showFilter = withFilter || Boolean(filterSlot)
   const hasChips = Boolean(chips && chips.length > 0)
@@ -214,7 +218,7 @@ export function SearchFilterBar({
     </button>
   )
 
-  if (variant === "d4") {
+  if (effectiveVariant === "d4") {
     return (
       <div className={cn("d4-sfb", className)}>
         {/* Protótipo: a busca segue digitável com filtro; os filtros ativos
