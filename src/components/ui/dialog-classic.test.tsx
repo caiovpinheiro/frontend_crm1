@@ -22,6 +22,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  useDialogRequestClose,
 } from "./dialog";
 
 const ID_RE = /«[^»]*»|_r_[0-9a-z]+_|:r[0-9a-z]+:/g;
@@ -447,5 +448,61 @@ describe("Dialog (clássica) — portal de destino e foco", () => {
     unlock();
     fireEvent.click(screen.getByText("Salvar"));
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("Dialog (clássica) — Cancelar pelo hook useDialogRequestClose", () => {
+  function CancelBtn() {
+    return <button onClick={useDialogRequestClose()}>Cancelar</button>;
+  }
+  const withCancel = (onOpenChange: (o: boolean) => void, extra: Partial<React.ComponentProps<typeof Dialog>> = {}) => (
+    <Dialog open onOpenChange={onOpenChange} {...extra}>
+      <DialogContent>
+        <CancelBtn />
+      </DialogContent>
+    </Dialog>
+  );
+
+  it("aberta pelo teclado (nenhum pointerdown ainda): Cancelar fecha, como o Cancelar próprio das telas", async () => {
+    const onOpenChange = vi.fn();
+    render(withCancel(onOpenChange));
+    await flushRaf();
+    // sem unlock(): quem abre com Enter nunca fez pointerdown; tecla não destrava na clássica
+    fireEvent.keyDown(screen.getByText("Cancelar"), { key: "Enter" });
+    fireEvent.click(screen.getByText("Cancelar"));
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("a trava do 1º gesto segue valendo para fundo e Esc nativo; props 'só D4' são ignoradas", async () => {
+    const onOpenChange = vi.fn();
+    render(withCancel(onOpenChange, { busy: true, dirty: true, dismissOnOutside: false }));
+    await flushRaf();
+    fireEvent.click(dlgEl());
+    cancel();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    // busy/dirty não valem na clássica: Cancelar fecha direto, sem pergunta
+    fireEvent.click(screen.getByText("Cancelar"));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(document.querySelectorAll("dialog").length).toBe(1);
+    // e o fundo, depois do gesto, fecha mesmo com dismissOnOutside={false}
+    onOpenChange.mockClear();
+    unlock();
+    fireEvent.click(dlgEl());
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("não controlada: Cancelar fecha a janela", async () => {
+    render(
+      <Dialog defaultOpen>
+        <DialogContent>
+          <CancelBtn />
+        </DialogContent>
+      </Dialog>,
+    );
+    await flushRaf();
+    fireEvent.click(screen.getByText("Cancelar"));
+    await flushRaf();
+    expect(document.querySelector("dialog")).toBeNull();
   });
 });

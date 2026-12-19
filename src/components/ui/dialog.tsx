@@ -7,7 +7,7 @@ import { IconX as X } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { DialogContentD4 } from "@/components/ui/dialog-d4";
 import { DialogContext, useDialogContext } from "@/components/ui/dialog-context";
-import { DialogDiscardPrompt } from "@/components/ui/dialog-discard";
+import { useCloseGuard } from "@/components/ui/use-close-guard";
 import { ModalPortalContext } from "@/components/ui/modal-portal-context";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
@@ -20,6 +20,8 @@ export interface DialogProps {
   /** Só D4: há alteração não salva; fechar pergunta "Descartar alterações?".
    * O botão Cancelar entra na regra usando `useDialogRequestClose`. */
   dirty?: boolean;
+  /** Só D4: `false` = clicar no fundo não fecha (confirmação destrutiva). Padrão: fecha. */
+  dismissOnOutside?: boolean;
   children: React.ReactNode;
 }
 
@@ -29,82 +31,37 @@ function Dialog({
   onOpenChange,
   busy = false,
   dirty = false,
+  dismissOnOutside = true,
   children,
 }: DialogProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
   const isControlled = openProp !== undefined;
   const open = isControlled ? openProp : uncontrolledOpen;
-  // Clique que abre o modal já passou do pointerdown. O `<dialog>` sobe
-  // pra top-layer e o mesmo pointerup/click é retargetado no backdrop
-  // ou no X — sem um gate, abre e fecha no mesmo gesto. Só libera
-  // dismiss no próximo pointerdown, com o modal já aberto.
-  const allowDismiss = React.useRef(false);
-  const d4 = useUiD4Active();
 
-  React.useEffect(() => {
-    if (!open) {
-      allowDismiss.current = false;
-      return;
-    }
-    allowDismiss.current = false;
-    const unlock = () => {
-      allowDismiss.current = true;
-    };
-    window.addEventListener("pointerdown", unlock, { capture: true, once: true });
-    // Só na D4: qualquer tecla também libera (quem abriu pelo teclado precisa
-    // conseguir fechar). `repeat` é a tecla que abriu, ainda apertada.
-    const unlockKey = (e: KeyboardEvent) => {
-      if (!e.repeat) unlock();
-    };
-    if (d4) window.addEventListener("keydown", unlockKey, true);
-    return () => {
-      window.removeEventListener("pointerdown", unlock, true);
-      window.removeEventListener("keydown", unlockKey, true);
-    };
-  }, [open, d4]);
-
-  const canDismiss = React.useCallback(() => allowDismiss.current, []);
-
-  const setOpen = React.useCallback(
+  const change = React.useCallback(
     (next: boolean) => {
-      if (!next && !allowDismiss.current) return;
       if (!isControlled) setUncontrolledOpen(next);
       onOpenChange?.(next);
     },
     [isControlled, onOpenChange]
   );
-
-  const [asking, setAsking] = React.useState(false);
-  // Fechou por fora (salvou, trocou de rota): a pergunta não sobrevive.
-  if (asking && !open) setAsking(false);
-
-  const requestClose = React.useCallback(() => {
-    if (d4) {
-      if (!allowDismiss.current || busy) return;
-      if (dirty) {
-        setAsking(true);
-        return;
-      }
-    }
-    setOpen(false);
-  }, [d4, busy, dirty, setOpen]);
+  // Trava do 1º gesto (o clique que abre o modal cai no backdrop/X) e pergunta de descartar.
+  const { canDismiss, setOpen, requestClose, prompt } = useCloseGuard({
+    open,
+    busy,
+    dirty,
+    onOpenChange: change,
+  });
 
   const value = React.useMemo(
-    () => ({ open, onOpenChange: setOpen, canDismiss, requestClose, busy }),
-    [open, setOpen, canDismiss, requestClose, busy]
+    () => ({ open, onOpenChange: setOpen, canDismiss, requestClose, busy, dismissOnOutside }),
+    [open, setOpen, canDismiss, requestClose, busy, dismissOnOutside]
   );
 
   return (
     <DialogContext.Provider value={value}>
       {children}
-      {d4 && asking ? (
-        <DialogDiscardPrompt
-          onAnswer={(discard) => {
-            setAsking(false);
-            if (discard) setOpen(false);
-          }}
-        />
-      ) : null}
+      {prompt}
     </DialogContext.Provider>
   );
 }
@@ -114,7 +71,8 @@ function Dialog({
  * e `dirty` na D4; na interface atual só fecha. Use dentro de `<Dialog>`.
  */
 function useDialogRequestClose(): () => void {
-  return useDialogContext("useDialogRequestClose").requestClose;
+  const { requestClose } = useDialogContext("useDialogRequestClose");
+  return React.useCallback(() => requestClose("cancel"), [requestClose]);
 }
 
 /**
@@ -405,7 +363,7 @@ const DialogClose = React.forwardRef<HTMLButtonElement, DialogCloseProps>(
         onClick={(e) => {
           onClick?.(e);
           if (d4) {
-            if (!e.defaultPrevented) requestClose();
+            if (!e.defaultPrevented) requestClose("x");
             return;
           }
           if (!e.defaultPrevented && canDismiss()) onOpenChange?.(false);

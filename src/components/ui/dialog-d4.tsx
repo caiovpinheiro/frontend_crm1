@@ -3,9 +3,10 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 
-import { hasOpenLayer } from "@/components/crm/d4/d4-layer";
+import { anyLayerOpen } from "@/components/crm/d4/d4-layer";
 import { useDialogContext } from "@/components/ui/dialog-context";
 import { ModalPortalContext } from "@/components/ui/modal-portal-context";
+import { registerTopDialog } from "@/components/ui/top-dialog";
 import { useKeyboardInset } from "@/hooks/use-keyboard-inset";
 import { cn } from "@/lib/utils";
 
@@ -69,7 +70,7 @@ export const DialogContentD4 = React.forwardRef<HTMLDialogElement, DialogContent
     },
     ref,
   ) {
-    const { open, requestClose } = useDialogContext("DialogContent");
+    const { open, requestClose, dismissOnOutside } = useDialogContext("DialogContent");
     const titleId = React.useId();
     const descId = React.useId();
     const nodeRef = React.useRef<HTMLDialogElement | null>(null);
@@ -131,32 +132,52 @@ export const DialogContentD4 = React.forwardRef<HTMLDialogElement, DialogContent
     React.useEffect(() => {
       if (!node) return;
       const onClose = (e: Event) => {
-        if (e.target !== node || leaving.current) return;
-        if (node.isConnected && !node.open) node.showModal();
-        requestClose();
+        // `close` chega numa tarefa posterior: se já saiu do DOM, o fechamento já foi tratado.
+        if (!node.isConnected || e.target !== node || leaving.current) return;
+        if (!node.open) node.showModal();
+        requestClose("esc");
       };
       node.addEventListener("close", onClose);
       return () => node.removeEventListener("close", onClose);
     }, [node, requestClose]);
 
-    // Nome e descrição pelo título e texto do cabeçalho. Sem deps: o título pode chegar depois.
+    // Entra no registro da janela de cima (avisos portam para dentro dela).
+    React.useEffect(() => (node ? registerTopDialog(node) : undefined), [node]);
+
+    // Nome e descrição pelo título e texto do cabeçalho. O título pode chegar
+    // depois (estado de um filho): o observador religa quando a árvore muda.
     React.useEffect(() => {
       if (!node) return;
+      const linked: Record<string, string | undefined> = {};
       const link = (attr: string, sel: string, id: string) => {
         const el = node.querySelector<HTMLElement>(sel);
         const current = node.getAttribute(attr);
-        if (!el) return current === id ? node.removeAttribute(attr) : undefined;
-        if (current && current !== id) return;
+        // Valor que não é nosso (nem o último que pusemos) é da tela: não mexe.
+        const ours = !current || current === id || current === linked[attr];
+        if (!el) {
+          if (current && ours) node.removeAttribute(attr);
+          linked[attr] = undefined;
+          return;
+        }
+        if (!ours) return;
         if (!el.id) el.id = id;
         node.setAttribute(attr, el.id);
+        linked[attr] = el.id;
       };
-      if (!node.hasAttribute("aria-label")) link("aria-labelledby", '[data-d4-part="dlg-title"], h1, h2', titleId);
-      link("aria-describedby", '[data-d4-part="dlg-desc"]', descId);
-    });
+      const run = () => {
+        if (!node.hasAttribute("aria-label")) link("aria-labelledby", '[data-d4-part="dlg-title"], h1, h2', titleId);
+        link("aria-describedby", '[data-d4-part="dlg-desc"]', descId);
+      };
+      run();
+      if (typeof MutationObserver === "undefined") return;
+      const mo = new MutationObserver(run);
+      mo.observe(node, { childList: true, subtree: true });
+      return () => mo.disconnect();
+    }, [node, titleId, descId]);
 
     // Só fecha pelo fundo se o clique também começou nele (arrastar seleção de
     // texto para fora não conta) e se não havia menu aberto por cima.
-    const pressedOutside = React.useRef(true);
+    const pressedOutside = React.useRef(false);
 
     if (!mounted || !open) return null;
 
@@ -172,11 +193,12 @@ export const DialogContentD4 = React.forwardRef<HTMLDialogElement, DialogContent
         {...props}
         onPointerDown={(e) => {
           props.onPointerDown?.(e);
-          pressedOutside.current = e.target === nodeRef.current && !hasOpenLayer();
+          pressedOutside.current = e.target === nodeRef.current && !anyLayerOpen();
         }}
         onClick={(e) => {
           onClick?.(e);
-          if (e.target === nodeRef.current && pressedOutside.current) requestClose();
+          if (e.defaultPrevented || !dismissOnOutside) return;
+          if (e.target === nodeRef.current && pressedOutside.current) requestClose("outside");
         }}
         onKeyDown={(e) => {
           onKeyDown?.(e);
@@ -185,13 +207,13 @@ export const DialogContentD4 = React.forwardRef<HTMLDialogElement, DialogContent
           if (!nodeRef.current?.contains(e.target as Node)) return;
           e.preventDefault();
           e.stopPropagation();
-          requestClose();
+          requestClose("esc");
         }}
         onCancel={(e) => {
           // `cancel` de <input type="file"> borbulha até aqui.
           if (e.target !== nodeRef.current) return;
           e.preventDefault();
-          requestClose();
+          requestClose("esc");
         }}
       >
         <div
@@ -203,7 +225,7 @@ export const DialogContentD4 = React.forwardRef<HTMLDialogElement, DialogContent
             "relative z-50 mx-auto my-auto flex max-h-[calc((100dvh-48px)/var(--d-scale,1))] w-full flex-col overflow-hidden",
             SIZE_CLASS[size],
             // Telas antigas põem a largura no <dialog>; aqui ela vale para o painel.
-            className?.split(/\s+/).filter((c) => c.startsWith("max-w-")),
+            className?.split(/\s+/).filter((c) => /(^|:)max-w-/.test(c)),
             panelClassName,
           )}
           onClick={(e) => e.stopPropagation()}

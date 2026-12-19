@@ -172,3 +172,140 @@ describe("janela D4", () => {
     expect(document.querySelector('[data-d4-part="dlg-panel"] > .p-0')).toBeTruthy();
   });
 });
+
+describe("janela D4 — base (revisão)", () => {
+  const pointerClick = (el: Element) => {
+    fireEvent.pointerDown(el);
+    fireEvent.click(el);
+  };
+
+  it("dismissOnOutside={false}: o fundo não fecha; Esc e Cancelar continuam", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Dialog open onOpenChange={onOpenChange} dismissOnOutside={false}>
+        <DialogContent><DialogTitle>T</DialogTitle><Cancel /></DialogContent>
+      </Dialog>,
+    );
+    await tick();
+    const dlg = dialogs()[0];
+    pointerClick(dlg);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("Cancelar"));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("clique no fundo com defaultPrevented (onClick da tela) não fecha", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Dialog open onOpenChange={onOpenChange}>
+        <DialogContent onClick={(e) => e.preventDefault()}><DialogTitle>T</DialogTitle></DialogContent>
+      </Dialog>,
+    );
+    await tick();
+    pointerClick(dialogs()[0]);
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("clique no fundo sem pointerdown antes (nasce falso) não fecha", async () => {
+    const onOpenChange = vi.fn();
+    render(<Dialog open onOpenChange={onOpenChange}><DialogContent><DialogTitle>T</DialogTitle></DialogContent></Dialog>);
+    await tick();
+    fireEvent.click(dialogs()[0]);
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("clique no fundo com calendário/menu de outra peça aberto não fecha a janela", async () => {
+    const onOpenChange = vi.fn();
+    render(<Dialog open onOpenChange={onOpenChange}><DialogContent><DialogTitle>T</DialogTitle></DialogContent></Dialog>);
+    await tick();
+    const foreign = document.createElement("div");
+    foreign.setAttribute("data-date-picker-portal", "");
+    document.body.appendChild(foreign);
+    pointerClick(dialogs()[0]);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    foreign.remove();
+    pointerClick(dialogs()[0]);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("evento close depois de sair do DOM não pede fechar de novo", async () => {
+    const onOpenChange = vi.fn();
+    render(<Dialog open onOpenChange={onOpenChange}><DialogContent><DialogTitle>T</DialogTitle></DialogContent></Dialog>);
+    await tick();
+    const dlg = dialogs()[0];
+    fireEvent.pointerDown(window);
+    Object.defineProperty(dlg, "isConnected", { get: () => false });
+    dlg.dispatchEvent(new Event("close"));
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("descartar com busy ligado durante a pergunta não fecha; dirty falso derruba a pergunta", async () => {
+    const onOpenChange = vi.fn();
+    const App = ({ busy, dirty }: { busy: boolean; dirty: boolean }) => (
+      <Dialog open onOpenChange={onOpenChange} busy={busy} dirty={dirty}>
+        <DialogContent><DialogTitle>Contato</DialogTitle><Cancel /></DialogContent>
+      </Dialog>
+    );
+    const { rerender } = render(<App busy={false} dirty />);
+    await tick();
+    fireEvent.pointerDown(screen.getByText("Cancelar"));
+    fireEvent.click(screen.getByText("Cancelar"));
+    await tick();
+    expect(screen.getByText("Descartar")).toBeTruthy();
+    rerender(<App busy dirty />);
+    fireEvent.click(screen.getByText("Descartar"));
+    await tick();
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    // pergunta aberta e a tela deixa de estar suja: a pergunta some
+    rerender(<App busy={false} dirty />);
+    fireEvent.click(screen.getByText("Cancelar"));
+    await tick();
+    expect(screen.queryByText("Descartar")).toBeTruthy();
+    rerender(<App busy={false} dirty={false} />);
+    await tick();
+    expect(screen.queryByText("Descartar")).toBeNull();
+  });
+
+  it("largura com variante no className do <dialog> (sm:max-w-lg) vai para o painel", async () => {
+    render(<Dialog open><DialogContent className="sm:max-w-lg other"><DialogTitle>T</DialogTitle></DialogContent></Dialog>);
+    await tick();
+    const panel = document.querySelector('[data-d4-part="dlg-panel"]')!;
+    expect(panel.className).toContain("sm:max-w-lg");
+    expect(panel.className).not.toContain("other");
+  });
+
+  it("título que chega depois (estado de um filho) ganha nome; trocar o título religa o id", async () => {
+    function Late() {
+      const [show, setShow] = React.useState(false);
+      return <>{show ? <h2 id="meu">Chegou</h2> : <button onClick={() => setShow(true)}>mostrar</button>}</>;
+    }
+    render(<Dialog open><DialogContent><Late /></DialogContent></Dialog>);
+    await tick();
+    const dlg = dialogs()[0];
+    expect(dlg.hasAttribute("aria-labelledby")).toBe(false);
+    fireEvent.click(screen.getByText("mostrar"));
+    await tick();
+    expect(dlg.getAttribute("aria-labelledby")).toBe("meu");
+  });
+
+  it("título sem id próprio: id dado pela janela; ao sumir o título o atributo é removido", async () => {
+    function Toggle() {
+      const [show, setShow] = React.useState(true);
+      return <>{show ? <h2>Oi</h2> : null}<button onClick={() => setShow(false)}>tirar</button></>;
+    }
+    render(<Dialog open><DialogContent><Toggle /></DialogContent></Dialog>);
+    await tick();
+    const dlg = dialogs()[0];
+    expect(document.getElementById(dlg.getAttribute("aria-labelledby")!)!.textContent).toBe("Oi");
+    fireEvent.click(screen.getByText("tirar"));
+    await tick();
+    expect(dlg.hasAttribute("aria-labelledby")).toBe(false);
+  });
+
+  it("aria-label da tela vence o título", async () => {
+    render(<Dialog open><DialogContent aria-label="Meu"><DialogTitle>T</DialogTitle></DialogContent></Dialog>);
+    await tick();
+    expect(dialogs()[0].hasAttribute("aria-labelledby")).toBe(false);
+  });
+});

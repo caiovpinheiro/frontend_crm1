@@ -182,6 +182,11 @@ function foreignLayerOpen(): boolean {
   );
 }
 
+/** Camada da D4 ou de outra peça (menu Radix, calendário) aberta: a janela deixa o clique no fundo para ela. */
+export function anyLayerOpen(): boolean {
+  return hasOpenLayer() || foreignLayerOpen();
+}
+
 export type D4LayerCloseReason = "esc" | "outside";
 
 /**
@@ -302,11 +307,15 @@ function LayerPanel({
     target?.focus({ preventScroll: true });
   }, [ready, autoFocus]);
 
+  // O gatilho pode trocar enquanto a camada está aberta: vale o último.
   const anchorRef = React.useRef(anchor);
   React.useLayoutEffect(() => {
+    anchorRef.current = anchor;
+  });
+  React.useLayoutEffect(() => {
     const panel = panelRef.current;
-    const a = anchorRef.current;
     return () => {
+      const a = anchorRef.current;
       const at = document.activeElement;
       // O foco já foi para outro campo: não roubar.
       if (!restoreFocus || "x" in a || (at && at !== document.body && !panel?.contains(at))) return;

@@ -18,7 +18,7 @@
 .ui-d4 [data-d4-part="dlg-head"] > [data-d4-part="dlg-desc"] { margin-top: 0; }
 .ui-d4 [data-d4-part="dlg-ic"] { width: 40px; height: 40px; border-radius: 13px; background: var(--d-tile); color: var(--d-tile-fg); }
 .ui-d4 [data-d4-part="dlg-close"] { display: inline-grid; top: 16px; z-index: 3; width: 40px; height: 40px; place-items: center; border-radius: 50%; color: var(--muted-foreground); opacity: 1; }
-.ui-d4 [data-d4-part="dlg-close"]:hover { background: var(--d-field); color: var(--foreground); }
+@media (hover: hover) { .ui-d4 [data-d4-part="dlg-close"]:hover { background: var(--d-field); color: var(--foreground); } }
 .ui-d4 [data-d4-part="dlg-close"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 [data-d4-part="dlg-close"][aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
 .ui-d4 [data-d4-part="dlg-close"] > svg { width: 20px; height: 20px; }
@@ -35,33 +35,34 @@
 .ui-d4 [data-d4-part="dlg-flow"]:has(> [data-d4-part="dlg-close"]) [data-d4-part="dlg-head"] { padding-right: 72px; }
 .ui-d4 [data-d4-part="dlg-flow"] [data-d4-part="dlg-foot"] { position: sticky; bottom: -24px; z-index: 2; margin: 0 -24px -24px; padding: 16px 24px 24px; background: var(--popover); }
 
-/* Campos dentro do diálogo: o mesmo campo cheio do protótipo (sem borda, fundo --d-field). */
-.ui-d4 [data-d4-part="dlg-panel"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]),
-.ui-d4 [data-d4-part="dlg-panel"] textarea,
-.ui-d4 [data-d4-part="dlg-panel"] select,
-.ui-d4 [data-d4-part="dlg-panel"] [data-slot="select-trigger"],
-.ui-d4 [data-d4-part="dlg-panel"] [data-dropdown-trigger] { border-color: transparent; border-radius: var(--radius-control); background-color: var(--d-field); color: var(--foreground); box-shadow: none; }
-.ui-d4 [data-d4-part="dlg-panel"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]):hover,
-.ui-d4 [data-d4-part="dlg-panel"] textarea:hover,
-.ui-d4 [data-d4-part="dlg-panel"] select:hover,
-.ui-d4 [data-d4-part="dlg-panel"] [data-slot="select-trigger"]:hover,
-.ui-d4 [data-d4-part="dlg-panel"] [data-dropdown-trigger]:hover { background-color: var(--d-field-hover); }
-.ui-d4 [data-d4-part="dlg-panel"] input::placeholder,
-.ui-d4 [data-d4-part="dlg-panel"] textarea::placeholder { color: var(--muted-foreground); opacity: 1; }
-.ui-d4 [data-d4-part="dlg-panel"] input[aria-invalid="true"],
-.ui-d4 [data-d4-part="dlg-panel"] textarea[aria-invalid="true"] { outline: 2px solid var(--status-danger); outline-offset: 0; }
+/* Campos dentro do diálogo: o mesmo campo cheio do protótipo (sem borda, fundo --d-field).
+   Alvos em :where() = especificidade baixa (0,2,0): d4-field e as telas ajustam por cima sem briga.
+   O rótulo só vale para <label> de texto: caixa e interruptor (que têm input checkbox/radio) ficam de fora. */
+.ui-d4 [data-d4-part="dlg-panel"] :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), textarea, select, [data-slot="select-trigger"], [data-dropdown-trigger]) { border-color: transparent; border-radius: var(--radius-control); background-color: var(--d-field); color: var(--foreground); box-shadow: none; }
+@media (hover: hover) {
+  .ui-d4 [data-d4-part="dlg-panel"] :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), textarea, select, [data-slot="select-trigger"], [data-dropdown-trigger]):hover { background-color: var(--d-field-hover); }
+}
+.ui-d4 [data-d4-part="dlg-panel"] :where(input, textarea)::placeholder { color: var(--muted-foreground); opacity: 1; }
+.ui-d4 [data-d4-part="dlg-panel"] :where(input, textarea)[aria-invalid="true"] { outline: 2px solid var(--status-danger); outline-offset: 0; }
 /* Rótulo do protótipo: frase normal, sem caixa-alta. */
-.ui-d4 [data-d4-part="dlg-panel"] label { color: var(--foreground); font: var(--d-type-label); letter-spacing: normal; text-transform: none; }
+.ui-d4 [data-d4-part="dlg-panel"] :where(label:not(:has(input[type="checkbox"], input[type="radio"]))) { color: var(--foreground); font: var(--d-type-label); letter-spacing: normal; text-transform: none; }
 
-/* Botões do rodapé no formato da D4 (pílula na altura do controle). */
+/* Botões do rodapé no formato da D4 (pílula na altura do controle).
+   Hover só onde há ponteiro: no toque o :hover fica preso no ponto do último toque, e o
+   botão que nasce embaixo do dedo (Cancelar da folha) aparecia com fundo. */
 .ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant] { min-height: var(--d-control); border-radius: var(--radius-pill); box-shadow: none; transform: none; }
 .ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="glass"] { border-color: transparent; background: var(--d-field); color: var(--foreground); backdrop-filter: none; }
-.ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="glass"]:hover { background: var(--d-field-hover); }
 .ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="primary"] { background: var(--primary); color: var(--primary-foreground); }
 .ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="danger"] { background: var(--status-danger-solid); color: var(--status-danger-solid-fg); }
-/* Rodapé: [Cancelar sem fundo][Ação]. Com ação de perigo o Cancelar mantém o fundo (protótipo §2.7). */
-.ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"]:not(:has(> [data-d4-variant="danger"])) > [data-d4-variant="glass"]:first-child:not(:last-child) { background: transparent; }
-.ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"]:not(:has(> [data-d4-variant="danger"])) > [data-d4-variant="glass"]:first-child:not(:last-child):hover { background: var(--d-field); }
+/* Cancelar sem fundo. Marca explícita `data-d4-role="cancel"` (vale em qualquer rodapé, até com ação de perigo ao lado);
+   sem nenhuma marca no rodapé, vale a reserva: o 1º botão glass, quando não há ação de perigo (protótipo §2.7). */
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > [data-d4-role="cancel"],
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"]:not(:has(> [data-d4-role], > [data-d4-variant="danger"])) > [data-d4-variant="glass"]:first-child:not(:last-child) { background: transparent; }
+@media (hover: hover) {
+  .ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="glass"]:hover { background: var(--d-field-hover); }
+  .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > [data-d4-role="cancel"]:hover,
+  .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"]:not(:has(> [data-d4-role], > [data-d4-variant="danger"])) > [data-d4-variant="glass"]:first-child:not(:last-child):hover { background: var(--d-field); }
+}
 
 /* ═══ Camada flutuante (d4-layer.tsx) ═══
    A casca tem a posição em px da janela; a escala fica no painel de dentro. */

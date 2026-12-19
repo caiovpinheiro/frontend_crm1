@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { IconCheck, IconChevronDown as ChevronDown } from "@tabler/icons-react";
 
 import { useModalPortalContainer } from "@/components/ui/modal-portal-context";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 export interface SelectNativeProps
@@ -202,6 +203,7 @@ function SelectContent({
   // Dentro de um modal/painel (<dialog> no top layer) a lista porta para
   // dentro dele; no body ela ficava atrás do backdrop e sem clique.
   const portalContainer = useModalPortalContainer();
+  const d4 = useUiD4Active();
 
   React.useEffect(() => {
     collectItemLabels(children, labels, registerLabel);
@@ -237,15 +239,26 @@ function SelectContent({
         setOpen(false);
       }
     };
+    // Só D4: Esc fecha só a lista (sem isto fecharia a janela). Captura + preventDefault
+    // seguram também o `cancel` nativo do <dialog>.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.isComposing || e.defaultPrevented) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+      triggerRef.current?.querySelector<HTMLElement>('[data-slot="select-trigger"]')?.focus({ preventScroll: true });
+    };
+    if (d4) document.addEventListener("keydown", onKey, true);
     window.addEventListener("resize", updatePosition);
     window.addEventListener("scroll", updatePosition, true);
     document.addEventListener("mousedown", onDoc);
     return () => {
+      document.removeEventListener("keydown", onKey, true);
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
       document.removeEventListener("mousedown", onDoc);
     };
-  }, [open, setOpen, triggerRef]);
+  }, [open, setOpen, triggerRef, d4]);
 
   if (!open || !position) {
     return null;
