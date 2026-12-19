@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 
 import { TabAoVivo } from "./tab-ao-vivo";
+import { TabDepartamentos } from "./tab-departamentos";
 import { TabEquipe } from "./tab-equipe";
 import type { DistTab, DistTabContext } from "./tabs";
 
@@ -13,7 +14,7 @@ import type { DistTab, DistTabContext } from "./tabs";
 export const DIST_TAB_PANELS: Partial<Record<DistTab, ComponentType<{ ctx: DistTabContext }>>> = {
   aovivo: TabAoVivo,
   equipe: TabEquipe,
-  // departamentos: TabDepartamentos,
+  departamentos: TabDepartamentos,
   // cobertura: TabCobertura,
   // historico: TabHistorico,
 };

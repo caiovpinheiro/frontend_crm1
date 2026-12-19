@@ -139,3 +139,39 @@ export function QueueBar({ count, limit }: { count: number; limit: number }) {
     </span>
   );
 }
+
+/**
+ * Interruptor com nome para leitor de tela. Sem `disabled` (o foco não pode
+ * sumir): ocupado = `aria-disabled` e o clique é ignorado.
+ */
+export function DistSwitch({
+  checked,
+  onToggle,
+  busy = false,
+  label,
+  labelledBy,
+  size,
+}: {
+  checked: boolean;
+  onToggle: () => void;
+  busy?: boolean;
+  label?: string;
+  labelledBy?: string;
+  size?: "lg";
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      className="d4-sw"
+      data-size={size}
+      aria-checked={checked}
+      aria-label={label}
+      aria-labelledby={labelledBy}
+      aria-disabled={busy || undefined}
+      onClick={() => {
+        if (!busy) onToggle();
+      }}
+    />
+  );
+}
