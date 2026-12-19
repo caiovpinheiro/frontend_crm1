@@ -2469,36 +2469,97 @@
   .ui-d4 .d4-tk-pop-a > .d4-btn { min-height: 44px; }
 }
 
-/* Barra lateral do computador (protótipo d4.html .rail, variação "a"):
-   recolhida, rótulo sob o ícone e contador na pílula. Expandida segue a do CRM. */
-.ui-d4 .d4-rail:not(.d4-rail-open) { gap: 6px; padding-top: 14px; border-radius: 0 24px 24px 0; }
-.ui-d4 .d4-rail.d4-rail-open { padding-top: 20px; padding-inline: 10px; }
-.ui-d4 .d4-rail-open [data-d4-rail-list] > a { border-radius: 16px; }
-.ui-d4 .d4-rail-open [data-d4-rail-list] > a:not([aria-current]):not(:hover) { color: var(--nav-text-muted); }
-.ui-d4 [data-d4-rail-brand] { display: flex; margin-bottom: 8px; }
+/* ═══ Barra lateral do computador ═══
+   Três zonas: operação diária (com rótulo), grupos (ícone + submenu) e rodapé
+   fixo. Só o miolo rola. Largura em globals-v2.css (--nav-rail-w). */
+.ui-d4 .d4-rail { gap: 0; padding: 14px 0 12px; border-radius: 0 24px 24px 0; }
+.ui-d4 .d4-rail.d4-rail-open { padding-inline: 0; }
+.ui-d4 [data-d4-rail-brand] { display: flex; flex: none; align-items: center; margin-bottom: 14px; }
 .ui-d4 [data-d4-rail-brand] .rounded-xl { border-radius: 12px; }
+.ui-d4 .d4-rail-open > [data-d4-rail-brand] { gap: 20px; margin-inline: 20px 12px; }
+.ui-d4 .d4-rail-org { min-width: 0; overflow: hidden; color: var(--nav-text-hover); font: 600 0.875rem/1.25rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-rail-mark { display: grid; width: 100%; height: 100%; place-items: center; border-radius: 12px; background: var(--primary); color: var(--primary-foreground); font: 700 1rem/1 var(--font-sans); }
-/* 4px de folga em cima (sem mover os itens): a lista corta o que passa dela, e o
-   contador e o foco do primeiro item passam. */
-.ui-d4 .d4-rail [data-d4-rail-list] { gap: 6px; margin-top: -4px; padding-block: 4px; }
-/* Expandida: a lista vai até a borda da barra para não cortar a sombra do item ativo. */
-.ui-d4 .d4-rail-open [data-d4-rail-list] { width: auto; margin-inline: -10px; padding-inline: 10px; }
-.ui-d4 .d4-rail [data-d4-rail-toggle] { right: -8px; bottom: -5px; width: 20px; height: 20px; box-shadow: 0 0 0 3px var(--color-sidebar); }
+.ui-d4 .d4-rail [data-d4-rail-toggle] { right: -12px; bottom: -8px; width: 24px; height: 24px; box-shadow: 0 0 0 2px var(--color-sidebar); }
+.ui-d4 .d4-rail-open [data-d4-rail-toggle] { right: auto; left: 24px; }
 .ui-d4 .d4-rail [data-d4-rail-toggle] > svg { width: 12px; height: 12px; }
-.ui-d4 [data-d4-rail-toggle]::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
-.ui-d4 .d4-rail-item { display: flex; flex: none; flex-direction: column; align-items: center; gap: 3px; width: 68px; padding: 2px 0; border-radius: 14px; color: var(--nav-text-muted); font: 500 0.6875rem/0.875rem var(--font-sans); text-align: center; text-decoration: none; }
-.ui-d4 .d4-rail-item:hover { color: var(--nav-text-hover); }
-.ui-d4 .d4-rail-item[aria-current] { color: var(--nav-text-hover); font-weight: 600; }
-.ui-d4 .d4-rail-item:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
-.ui-d4 .d4-rail-pill { position: relative; display: grid; flex: none; place-items: center; width: 44px; height: 28px; border-radius: var(--radius-pill); transition: background-color 150ms ease; }
-.ui-d4 .d4-rail-pill > svg { width: 20px; height: 20px; }
-.ui-d4 .d4-rail-item:hover .d4-rail-pill { background: var(--color-sidebar-accent); }
-.ui-d4 .d4-rail-item[aria-current] .d4-rail-pill { background: var(--color-sidebar-primary); color: var(--color-sidebar-primary-foreground); box-shadow: 0 4px 10px -4px color-mix(in oklab, var(--color-sidebar-primary) 55%, transparent); }
-.ui-d4 .d4-rail-pill > .d4-count { position: absolute; top: -4px; right: -7px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 0.625rem; outline: 2px solid var(--color-sidebar); }
+/* Área de clique maior para fora; por dentro fica o logo, que abre outro menu. */
+.ui-d4 [data-d4-rail-toggle]::after { content: ""; position: absolute; inset: 0 -8px -8px 0; }
+/* Miolo: rola sozinho e esmaece na borda que tem mais itens. */
+.ui-d4 .d4-rail [data-d4-rail-list] { --d4-fade-t: 0px; --d4-fade-b: 0px; align-items: stretch; gap: 0; padding-block: 4px; scrollbar-gutter: auto; scroll-padding-block: 28px; }
+.ui-d4 [data-d4-rail-list][data-more-top] { --d4-fade-t: 24px; }
+.ui-d4 [data-d4-rail-list][data-more-bottom] { --d4-fade-b: 24px; }
+.ui-d4 [data-d4-rail-list][data-more-top], .ui-d4 [data-d4-rail-list][data-more-bottom] { mask-image: linear-gradient(to bottom, transparent, #000 var(--d4-fade-t), #000 calc(100% - var(--d4-fade-b)), transparent); }
+.ui-d4 .d4-rail-zone { display: flex; flex: none; flex-direction: column; gap: 4px; padding-inline: 8px; }
+.ui-d4 .d4-rail-zone + .d4-rail-zone::before, .ui-d4 [data-d4-rail-foot]::before { content: ""; flex: none; align-self: center; width: calc(100% - 16px); height: 1px; margin-block: 8px; background: var(--nav-border); }
+.ui-d4 .d4-rail-h { margin: 4px 0 0; padding-inline: 12px; color: var(--nav-text-muted); font: 500 0.75rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-rail-open .d4-rail-zone { gap: 2px; padding-inline: 10px; }
+/* Item */
+.ui-d4 .d4-rail-item { position: relative; display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 44px; padding: 0 2px; border: 0; border-radius: 14px; background: transparent; color: var(--nav-text-muted); font: 500 0.6875rem/0.875rem var(--font-sans); text-align: center; text-decoration: none; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
+.ui-d4 .d4-rail-item[data-layout="label"] { min-height: 56px; }
+.ui-d4 .d4-rail-item[data-layout="row"] { flex-direction: row; justify-content: flex-start; gap: 12px; padding-inline: 12px; font: 500 0.875rem/1.25rem var(--font-sans); text-align: left; }
+.ui-d4 .d4-rail-item:hover, .ui-d4 .d4-rail-item[aria-expanded="true"] { background: var(--color-sidebar-accent); color: var(--nav-text-hover); }
+.ui-d4 .d4-rail-item[data-active] { background: color-mix(in oklab, var(--color-sidebar-primary) 24%, transparent); color: var(--nav-text-hover); font-weight: 600; }
+/* Indicador elétrico, encostado na borda da barra. */
+.ui-d4 .d4-rail-item[data-active]::before { content: ""; position: absolute; top: 10px; bottom: 10px; left: -8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--color-sidebar-primary); }
+.ui-d4 .d4-rail-open .d4-rail-item[data-active]::before { left: -10px; }
+/* Anel claro: o azul do foco some sobre o azul do item ativo. */
+.ui-d4 .d4-rail-item:focus-visible, .ui-d4 [data-d4-rail-me]:focus-visible, .ui-d4 .d4-rail [data-d4-rail-toggle]:focus-visible { outline: 2px solid var(--nav-text-hover); outline-offset: -2px; }
+.ui-d4 .d4-rail-item:disabled { opacity: 0.45; cursor: default; }
+.ui-d4 .d4-rail-ic { position: relative; display: grid; flex: none; place-items: center; width: 24px; height: 24px; color: var(--d4-rail-ic, inherit); }
+.ui-d4 .d4-rail-ic > .d4-count { position: absolute; top: -7px; left: 16px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 0.625rem; outline: 2px solid var(--color-sidebar); }
 .ui-d4 .d4-rail-dot { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); outline: 2px solid var(--color-sidebar); }
-.ui-d4 .d4-rail-label { max-width: 100%; overflow-wrap: anywhere; }
+.ui-d4 .d4-rail-label { max-width: 100%; }
+.ui-d4 .d4-rail-item[data-layout="icon"] > .d4-rail-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ui-d4 .d4-rail-item[data-layout="row"] > .d4-rail-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Na linha, o contador vai para o fim dela. */
+.ui-d4 .d4-rail-item[data-layout="row"] > .d4-rail-ic { position: static; }
+.ui-d4 .d4-rail-item[data-layout="row"] .d4-count, .ui-d4 .d4-rail-item[data-layout="row"] .d4-rail-dot { top: 50%; right: 12px; left: auto; outline: 0; transform: translateY(-50%); }
+.ui-d4 .d4-rail-item[data-layout="row"]:has(.d4-count), .ui-d4 .d4-rail-item[data-layout="row"]:has(.d4-rail-dot) { padding-right: 44px; }
+/* Seta de que abre submenu. */
+.ui-d4 .d4-rail-more { position: absolute; top: 50%; right: 6px; opacity: 0.6; transform: translateY(-50%); }
+.ui-d4 .d4-rail-compact .d4-rail-more { right: 1px; }
+/* Rodapé fixo */
+.ui-d4 .d4-rail [data-d4-rail-foot] { gap: 4px; padding-inline: 8px; }
+.ui-d4 .d4-rail-open [data-d4-rail-foot] { gap: 2px; padding-inline: 10px; }
+.ui-d4 .d4-rail-status { display: flex; width: 100%; flex-direction: column; align-items: center; gap: 4px; }
+.ui-d4 .d4-rail-open .d4-rail-status { flex-direction: row; }
+.ui-d4 .d4-rail-open .d4-rail-status > .d4-rail-item { flex: 1 1 0; width: auto; min-width: 0; }
+.ui-d4 .d4-rail-open .d4-rail-status button { min-width: 44px; min-height: 44px; }
+.ui-d4 [data-d4-rail-me] { display: grid; min-width: 44px; min-height: 44px; place-items: center; }
+.ui-d4 .d4-rail-open [data-d4-rail-me] { display: flex; padding-inline: 6px; border-radius: 14px; }
+/* Submenu do grupo (sobre .d4-menu) */
+.ui-d4 .d4-rail-menu { width: 300px; max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; z-index: var(--z-popover); outline: none; transition: opacity 160ms ease, transform 160ms ease; }
+.ui-d4 .d4-rail-menu-h { padding: 6px 10px 4px; color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-rail-menu .d4-menu-item { min-height: 52px; outline: none; text-decoration: none; }
+.ui-d4 .d4-rail-menu .d4-menu-item[data-highlighted] { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-rail-menu .d4-menu-item[data-highlighted]:focus-visible { box-shadow: inset 0 0 0 2px var(--focus-ring-color); }
+.ui-d4 .d4-rail-menu .d4-menu-item[aria-current] { background: var(--d-chrome-active-bg); color: var(--d-chrome-active-fg); }
+.ui-d4 .d4-rail-menu .d4-menu-item[aria-current] > svg, .ui-d4 .d4-rail-menu .d4-menu-item[aria-current] .d4-menu-d { color: inherit; }
+.ui-d4 .d4-rail-menu .d4-menu-item > .d4-menu-t { flex: 1; }
+.ui-d4 .d4-rail-menu .d4-rail-dot { position: static; outline: 0; }
+@starting-style {
+  .ui-d4 .d4-rail-menu { opacity: 0; transform: translateX(-4px); }
+}
+/* Modo da barra, no menu da conta */
+.ui-d4 .d4-rail-mode { display: grid; gap: 6px; padding: 8px; }
+.ui-d4 .d4-rail-mode-h { color: var(--muted-foreground); font: 500 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-rail-mode-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 3px; border-radius: 12px; background: var(--ctl-bg-hover); }
+.ui-d4 .d4-rail-mode-opts > button { min-height: 44px; border: 0; border-radius: 9px; background: transparent; color: var(--foreground); font: 500 0.75rem/1rem var(--font-sans); cursor: pointer; }
+.ui-d4 .d4-rail-mode-opts > button[aria-checked="true"] { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+.ui-d4 .d4-rail-mode-opts > button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); }
+.ui-d4 .d4-rail-mode-opts > button:disabled { opacity: 0.45; cursor: default; }
+/* Telas baixas (notebook com zoom): tudo mais junto antes de rolar. */
+@media (max-height: 820px) {
+  .ui-d4 [data-d4-rail-brand] { margin-bottom: 8px; }
+  .ui-d4 .d4-rail-item[data-layout="label"] { min-height: 48px; gap: 2px; }
+  .ui-d4 .d4-rail-zone, .ui-d4 .d4-rail [data-d4-rail-foot] { gap: 2px; }
+  .ui-d4 .d4-rail-zone + .d4-rail-zone::before, .ui-d4 [data-d4-rail-foot]::before { margin-block: 5px; }
+}
 @media (pointer: coarse) {
-  .ui-d4 [data-d4-rail-toggle]::after { inset: -12px; }
+  .ui-d4 [data-d4-rail-toggle]::after { inset: -6px -14px -14px -6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-d4 .d4-rail-menu, .ui-d4 .d4-rail-item { transition: none; }
 }
 /* ═══ Agentes de IA — lista (protótipo d4-ag.js listPage/agentCard, d4-m1.css .m1-agents) ═══ */
 .ui-d4 .d4-ag-body { display: flex; flex: none; flex-direction: column; gap: 20px; min-width: 0; }

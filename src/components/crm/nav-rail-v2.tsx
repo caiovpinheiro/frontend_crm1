@@ -53,6 +53,7 @@ import { cn } from "@/lib/utils";
 import { isPreviewMode, PREVIEW_USER } from "@/lib/preview-mode";
 import {
   filterVisibleNavItems,
+  grantsNavPermission,
   toNavItems,
   type SidebarItemPreference,
 } from "@/lib/sidebar-catalog";
@@ -68,7 +69,20 @@ import {
 } from "@/hooks/use-organization";
 import { SoftphoneNavIcon } from "@/features/softphone/components/softphone-nav-icon";
 import { NavUnreadBadge } from "@/components/crm/nav-unread-badge";
-import { NavRailD4Item } from "@/components/crm/nav-rail-d4-item";
+import { NavRailD4Button, NavRailD4Item } from "@/components/crm/nav-rail-d4-item";
+import { NavRailD4List } from "@/components/crm/nav-rail-d4-list";
+import { railMenuKeys } from "@/components/crm/nav-rail-menu-keys";
+import { NavRailModeMenu } from "@/components/crm/nav-rail-mode-menu";
+import { useActiveWidgetSlugs } from "@/features/widgets/hooks";
+import { useNavRailMode } from "@/hooks/use-nav-rail-mode";
+import {
+  activeRailKey,
+  allRailLinks,
+  buildRailStructure,
+  hasOwnSidebarOrder,
+  RAIL_EXTRAS,
+  visibleRailExtras,
+} from "@/lib/nav-rail-structure";
 import {
   navAlertForKey,
   useNavMessageAlerts,
@@ -82,7 +96,8 @@ import {
  * assim que o componente monta (sincrono), antes da resposta da API.
  */
 const SIDEBAR_PREFS_CACHE = "crm:sidebar-prefs-items";
-const SIDEBAR_EXPANDED_CACHE = "crm:sidebar-expanded";
+/** Ordem padrão do backend: diz se a lista salva foi mexida (só na D4). */
+const SIDEBAR_KEYS_CACHE = "crm:sidebar-available-keys";
 
 /** Menus Conta/Perfil — branco sólido (não glass cinza do `bg-popover`). */
 const ACCOUNT_MENU_CONTENT =
@@ -90,13 +105,13 @@ const ACCOUNT_MENU_CONTENT =
 const ACCOUNT_MENU_ITEM =
   "gap-2 px-2 py-1.5 text-[13px] text-[var(--color-popover-foreground)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--brand-primary)] focus:bg-[var(--color-primary-soft)] focus:text-[var(--brand-primary)]";
 
-function readCachedSidebarItems(): SidebarItemPreference[] | undefined {
+function readCachedList<T>(key: string): T[] | undefined {
   if (typeof window === "undefined") return undefined;
   try {
-    const raw = window.localStorage.getItem(SIDEBAR_PREFS_CACHE);
+    const raw = window.localStorage.getItem(key);
     if (!raw) return undefined;
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as SidebarItemPreference[]) : undefined;
+    return Array.isArray(parsed) ? (parsed as T[]) : undefined;
   } catch {
     return undefined;
   }
@@ -237,9 +252,8 @@ export function NavRailV2({ className }: { className?: string }) {
   // Cache lido uma unica vez (lazy). So e USADO apos o mount, entao o 1o
   // render (SSR e client) continua usando a ordem padrao do catalogo —
   // preservando a hidratacao sem mismatch.
-  const [cachedItems] = useState<SidebarItemPreference[] | undefined>(
-    readCachedSidebarItems,
-  );
+  const [cachedItems] = useState(() => readCachedList<SidebarItemPreference>(SIDEBAR_PREFS_CACHE));
+  const [cachedKeys] = useState(() => readCachedList<string>(SIDEBAR_KEYS_CACHE));
 
   // Iniciais resolvidas apenas no client para evitar hydration mismatch —
   // isPreviewMode() depende de NEXT_PUBLIC_PREVIEW_MODE que pode diferir entre SSR e client.
@@ -268,41 +282,26 @@ export function NavRailV2({ className }: { className?: string }) {
   // coluna do trilho automaticamente — sem `position: fixed` (que quebrava
   // o layout, deixando o main "flutuando" fora da viewport) e sem precisar
   // tocar em cada page shell.
-  const [expandedPref, setExpandedPref] = useState(false);
   // D4 abaixo de 1100px: sempre recolhida e sem a seta, como no protótipo. A
   // preferência salva não muda e volta a valer a partir de 1100px.
   const narrow = useMediaQuery("(max-width: 1099px)");
   const railLocked = d4 && narrow;
-  const expanded = expandedPref && !railLocked;
-  useEffect(() => {
-    try {
-      const next = window.localStorage.getItem(SIDEBAR_EXPANDED_CACHE) === "1";
-      setExpandedPref(next);
-    } catch {
-      /* localStorage indisponivel — ignora */
-    }
-  }, []);
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    document.documentElement.dataset.navExpanded = expanded ? "true" : "false";
+  const { mode, expanded, setMode, toggleExpanded } = useNavRailMode(!railLocked);
+  // Antes da pintura, para a largura salva não piscar ao recarregar.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.dataset.navExpanded = expanded ? "true" : "false";
+    if (d4) root.dataset.navMode = mode;
     return () => {
       // Ao desmontar (ex.: signout / mudança de layout), remove o flag
       // pra o próximo layout que não usa NavRail voltar ao default 72px.
-      delete document.documentElement.dataset.navExpanded;
+      delete root.dataset.navExpanded;
+      delete root.dataset.navMode;
     };
-  }, [expanded]);
-  function toggleExpanded() {
-    setExpandedPref((v) => {
-      const next = !v;
-      try {
-        window.localStorage.setItem(SIDEBAR_EXPANDED_CACHE, next ? "1" : "0");
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
-  }
+  }, [expanded, d4, mode]);
 
+  // Quantos destinos a barra mostra (D4): muda quando permissões e widgets chegam.
+  const [railLinkCount, setRailLinkCount] = useState(0);
   // Scroll indicator: quando ha itens abaixo/acima do miolo rolavel, mostramos
   // um chevron piscante como pista visual de que existe mais conteudo.
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -327,7 +326,7 @@ export function NavRailV2({ className }: { className?: string }) {
       el.removeEventListener("scroll", update);
       ro.disconnect();
     };
-  }, [mounted, expanded]);
+  }, [mounted, mode, d4, railLinkCount]);
 
   // Persiste a preferencia assim que a API responde, para o proximo F5 ja
   // abrir com a ordem certa sem esperar a rede.
@@ -336,10 +335,11 @@ export function NavRailV2({ className }: { className?: string }) {
     if (!items) return;
     try {
       window.localStorage.setItem(SIDEBAR_PREFS_CACHE, JSON.stringify(items));
+      if (d4 && prefs?.availableKeys) window.localStorage.setItem(SIDEBAR_KEYS_CACHE, JSON.stringify(prefs.availableKeys));
     } catch {
       /* localStorage indisponivel — ignora */
     }
-  }, [prefs]);
+  }, [prefs, d4]);
 
   // Fonte dos itens: 1o render usa o padrao (mounted=false). Apos montar,
   // aplica a preferencia da API; se ainda nao chegou, usa o cache local —
@@ -377,6 +377,32 @@ export function NavRailV2({ className }: { className?: string }) {
     canCount && computedNavItems.some((i) => i.key === "inbox"),
     pathname === "/inbox" || pathname.startsWith("/inbox/"),
   );
+  // D4: zonas da barra (operação diária + grupos). Os destinos fora do catálogo
+  // esperam as permissões; widgets só são consultados por quem pode ver a IA.
+  const extrasViewer = { isSuperAdmin, permissions: myPerms?.permissions };
+  const mayNeedWidgets =
+    canCount &&
+    RAIL_EXTRAS.some(
+      (e) => e.requiredWidgetSlug && (isSuperAdmin || grantsNavPermission(myPerms?.permissions, e.requiredPermission)),
+    );
+  const { data: widgetSlugs } = useActiveWidgetSlugs(mayNeedWidgets, 5 * 60_000);
+  const railStructure = d4
+    ? buildRailStructure(
+        navItems,
+        mounted
+          ? visibleRailExtras({ ...extrasViewer, activeWidgetSlugs: widgetSlugs?.activeSlugs, prefs: effectiveItems })
+          : [],
+        hasOwnSidebarOrder(effectiveItems, prefs?.availableKeys ?? (mounted ? cachedKeys : undefined)),
+      )
+    : null;
+  const railLinks = railStructure ? allRailLinks(railStructure) : [];
+  const railActiveKey = activeRailKey(pathname, railLinks);
+  useEffect(() => setRailLinkCount(railLinks.length), [railLinks.length]);
+  // Só na D4: o item aceso fica sempre à vista quando a lista rola.
+  useEffect(() => {
+    if (!d4) return;
+    scrollRef.current?.querySelector("[data-active]")?.scrollIntoView({ block: "nearest" });
+  }, [d4, mode, railActiveKey, railLinks.length]);
   useEffect(() => {
     const preview = isPreviewMode();
     const sessUser = session?.user;
@@ -434,6 +460,7 @@ export function NavRailV2({ className }: { className?: string }) {
   return (
     <DockProvider
       aria-label="Navegação principal"
+      calm={d4}
       className={cn(
         // NavRail dedicada: fundo slate-900 translúcido (--nav-bg)
         // para devolver a âncora vertical escura que foi perdida
@@ -451,11 +478,12 @@ export function NavRailV2({ className }: { className?: string }) {
         expanded ? "items-stretch px-2" : "items-center",
         d4 && "d4-rail",
         d4 && expanded && "d4-rail-open",
+        d4 && mode === "compact" && "d4-rail-compact",
         className,
       )}
     >
       {/* Brand mark + chevron de expandir colado no logo (HANDOFF). */}
-      <div className={cn("relative mb-3", expanded && "self-center")} data-d4-rail-brand={d4 ? "" : undefined}>
+      <div className={cn("relative mb-3", expanded && !d4 && "self-center")} data-d4-rail-brand={d4 ? "" : undefined}>
       {!mounted ? (
         <Link
           href="/dashboard"
@@ -481,7 +509,7 @@ export function NavRailV2({ className }: { className?: string }) {
             {brandMark}
           </DropdownMenuTrigger>
 
-          <DropdownMenuContent align="start" className={ACCOUNT_MENU_CONTENT}>
+          <DropdownMenuContent align="start" className={ACCOUNT_MENU_CONTENT} {...(d4 ? railMenuKeys : undefined)}>
             <div className="flex items-center gap-3 px-2 py-2">
               <div
                 className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl"
@@ -574,6 +602,11 @@ export function NavRailV2({ className }: { className?: string }) {
           />
         </DropdownMenu>
       )}
+        {d4 && expanded && companyName ? (
+          <span className="d4-rail-org" title={companyName}>
+            {companyName}
+          </span>
+        ) : null}
         {!railLocked && <button
           type="button"
           onClick={toggleExpanded}
@@ -593,8 +626,9 @@ export function NavRailV2({ className }: { className?: string }) {
       {/* Miolo rolavel — quando ha overflow, chevrons piscantes indicam scroll.
           `overflow-x-clip` permite scroll vertical sem forçar scroll horizontal. */}
       <div className="relative flex w-full min-h-0 flex-1 flex-col">
-        {/* Chevron superior — aparece so quando ha conteudo acima */}
-        {scrollState.top && (
+        {/* Chevron superior — aparece so quando ha conteudo acima.
+            Na D4 a lista esmaece na borda (data-more-*), sem piscar. */}
+        {scrollState.top && !d4 && (
           <div className="pointer-events-none absolute left-0 right-0 top-0 z-10 flex justify-center pb-1 pt-0.5">
             <ChevronDown size={12} className="rotate-180 animate-pulse text-[var(--nav-text-muted)]" />
           </div>
@@ -612,8 +646,23 @@ export function NavRailV2({ className }: { className?: string }) {
             expanded ? "items-stretch" : "items-center",
           )}
           data-d4-rail-list={d4 ? "" : undefined}
+          data-more-top={d4 && scrollState.top ? "" : undefined}
+          data-more-bottom={d4 && scrollState.bottom ? "" : undefined}
         >
-        {(() => {
+        {railStructure ? (
+          <NavRailD4List
+            structure={railStructure}
+            mode={mode}
+            pathname={pathname}
+            alertOf={({ key }) =>
+              key === "activities"
+                ? { count: overdueTasks, pulse: false, noun: ["atrasada", "atrasadas"] }
+                : key === "inbox"
+                  ? { count: inboxWaiting, pulse: false, noun: ["cliente respondeu", "clientes responderam"] }
+                  : { ...navAlertForKey(key, navAlerts), noun: ["não lida", "não lidas"] }
+            }
+          />
+        ) : (() => {
           const activeHrefs = computeActiveHrefs(
             pathname,
             navItems.map((i) => i.href),
@@ -621,19 +670,10 @@ export function NavRailV2({ className }: { className?: string }) {
           return navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeHrefs.has(item.href);
-            const ownCount =
-              item.key === "activities"
-                ? { count: overdueTasks, noun: ["atrasada", "atrasadas"] as const }
-                : item.key === "inbox"
-                  ? { count: inboxWaiting, noun: ["cliente respondeu", "clientes responderam"] as const }
-                  : null;
-            const alert = ownCount
-              ? { count: ownCount.count, pulse: false }
-              : navAlertForKey(item.key, navAlerts);
-            const countNoun = ownCount?.noun ?? (["não lida", "não lidas"] as const);
+            const alert = navAlertForKey(item.key, navAlerts);
             const alertTitle =
               alert.count > 0
-                ? `${item.title} (${alert.count} ${countNoun[alert.count === 1 ? 0 : 1]})`
+                ? `${item.title} (${alert.count} ${alert.count === 1 ? "não lida" : "não lidas"})`
                 : item.title;
             // Hover/foco/toque no Inbox aquece a lista (FE-23).
             const intentProps = inboxPrefetchIntentProps(item.href);
@@ -644,7 +684,6 @@ export function NavRailV2({ className }: { className?: string }) {
                   href={item.href}
                   prefetch={false}
                   aria-label={alertTitle}
-                  aria-current={d4 && isActive ? "page" : undefined}
                   {...intentProps}
                   className={cn(expandedItemBase, isActive ? expandedItemActive : expandedItemIdle)}
                 >
@@ -652,21 +691,6 @@ export function NavRailV2({ className }: { className?: string }) {
                   <span className="min-w-0 flex-1 truncate">{item.title}</span>
                   <NavUnreadBadge count={alert.count} pulse={alert.pulse} contrast={isActive} />
                 </Link>
-              );
-            }
-            if (d4) {
-              return (
-                <NavRailD4Item
-                  key={item.key}
-                  href={item.href}
-                  title={item.title}
-                  icon={Icon}
-                  active={isActive}
-                  count={alert.count}
-                  countNoun={countNoun}
-                  pulse={alert.pulse}
-                  intentProps={intentProps}
-                />
               );
             }
             return (
@@ -691,7 +715,7 @@ export function NavRailV2({ className }: { className?: string }) {
         })()}
         </div>
         {/* Chevron inferior — pista visual de que ha mais itens abaixo */}
-        {scrollState.bottom && (
+        {scrollState.bottom && !d4 && (
           <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-10 flex justify-center pb-0.5 pt-1">
             <ChevronDown size={12} className="animate-pulse text-[var(--nav-text-muted)]" />
           </div>
@@ -700,9 +724,23 @@ export function NavRailV2({ className }: { className?: string }) {
 
       {/* Ícones inferiores: status do agente | telefonia + settings + avatar.
           Sem badge/ping no softphone — o idle fica só no ícone sólido da rail. */}
-      <div className={cn("flex w-full shrink-0 flex-col gap-2 px-3", expanded ? "items-stretch" : "items-center")}>
+      <div
+        className={cn("flex w-full shrink-0 flex-col gap-2 px-3", expanded ? "items-stretch" : "items-center")}
+        data-d4-rail-foot={d4 ? "" : undefined}
+      >
       {/* Status do agente + telefonia (wifi | phone sólido) — sem badge de status */}
-      {expanded ? (
+      {d4 ? (
+        <div className="d4-rail-status">
+          <NavRailD4Button
+            title={`Status: ${statusMeta.label}`}
+            icon={StatusIcon}
+            iconColor={statusMeta.color}
+            layout={expanded ? "row" : "icon"}
+            onClick={() => setStatusPopupOpen(true)}
+          />
+          <SoftphoneNavIcon expanded={expanded} />
+        </div>
+      ) : expanded ? (
         <div className={cn(expandedItemBase, expandedItemIdle, "cursor-default hover:bg-transparent")}>
           <button
             type="button"
@@ -731,7 +769,17 @@ export function NavRailV2({ className }: { className?: string }) {
       )}
 
       {/* Configurações — em /settings, hover abre a gaveta do menu. */}
-      {expanded ? (
+      {d4 ? (
+        <NavRailD4Item
+          href="/settings/profile"
+          title="Configurações"
+          icon={Settings}
+          active={onSettingsRoute}
+          alert={{ count: 0, pulse: false, noun: ["", ""] }}
+          layout={expanded ? "row" : "icon"}
+          {...settingsHoverProps}
+        />
+      ) : expanded ? (
         <Link
           href="/settings/profile"
           prefetch={false}
@@ -766,6 +814,7 @@ export function NavRailV2({ className }: { className?: string }) {
           type="button"
           title="Minha conta"
           aria-label="Abrir menu da conta"
+          data-d4-rail-me={d4 ? "" : undefined}
           className={cn(
             "relative rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--brand-primary)]/25",
             expanded ? "flex w-full items-center gap-3 rounded-2xl px-2 py-1 hover:bg-sidebar-accent" : "block",
@@ -775,7 +824,7 @@ export function NavRailV2({ className }: { className?: string }) {
             <UserAvatar
               name={displayName}
               imageUrl={userImage}
-              size={44}
+              size={d4 ? 36 : 44}
               variant="sidebar"
             />
             <AgentStatusDot
@@ -797,6 +846,7 @@ export function NavRailV2({ className }: { className?: string }) {
         <DropdownMenuTrigger
           title="Minha conta"
           aria-label="Abrir menu da conta"
+          data-d4-rail-me={d4 ? "" : undefined}
           className={cn(
             "relative rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--brand-primary)]/25",
             expanded ? "flex w-full items-center gap-3 rounded-2xl px-2 py-1 text-left hover:bg-sidebar-accent" : "block",
@@ -806,7 +856,7 @@ export function NavRailV2({ className }: { className?: string }) {
             <UserAvatar
               name={displayName}
               imageUrl={userImage}
-              size={44}
+              size={d4 ? 36 : 44}
               variant="sidebar"
             />
             <AgentStatusDot
@@ -827,7 +877,7 @@ export function NavRailV2({ className }: { className?: string }) {
           )}
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent align="start" className={ACCOUNT_MENU_CONTENT}>
+        <DropdownMenuContent align="start" className={ACCOUNT_MENU_CONTENT} {...(d4 ? railMenuKeys : undefined)}>
           <div className="flex items-center gap-3 px-2 py-2">
             <UserAvatar name={displayName} imageUrl={userImage} size={36} />
             <div className="min-w-0">
@@ -879,6 +929,8 @@ export function NavRailV2({ className }: { className?: string }) {
               {theme === "light" ? "Modo escuro" : "Modo claro"}
             </span>
           </DropdownMenuItem>
+
+          {d4 && <NavRailModeMenu mode={mode} canExpand={!railLocked} onChange={setMode} />}
 
           <DropdownMenuSeparator />
 

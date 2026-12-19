@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { NAV_RAIL_COMPACT_KEY, NAV_RAIL_EXPANDED_KEY } from "@/hooks/use-nav-rail-mode";
+
 import {
   UI_D4_CLASS,
   UI_VARIANT_STORAGE_KEY,
@@ -50,12 +52,28 @@ describe("uiVariantBootScript", () => {
     expect(script).toContain(`el.classList.add("${UI_D4_CLASS}")`);
   });
 
-  it("o trecho funciona dentro do script do layout", () => {
+  function runBoot(saved: Record<string, string>, innerWidth = 1440) {
     const classes = new Set<string>();
-    const el = { classList: { add: (c: string) => classes.add(c) } };
-    const storage = { getItem: (k: string) => (k === UI_VARIANT_STORAGE_KEY ? "d4" : null) };
-    new Function("el", "localStorage", uiVariantBootScript(true))(el, storage);
-    expect(classes.has(UI_D4_CLASS)).toBe(true);
+    const el = { classList: { add: (c: string) => classes.add(c) }, dataset: {} as Record<string, string> };
+    const storage = { getItem: (k: string) => saved[k] ?? null };
+    new Function("el", "localStorage", "window", uiVariantBootScript(true))(el, storage, { innerWidth });
+    return { classes, navMode: el.dataset.navMode };
+  }
+  const d4 = { [UI_VARIANT_STORAGE_KEY]: "d4" };
+
+  it("o trecho funciona dentro do script do layout", () => {
+    expect(runBoot(d4).classes.has(UI_D4_CLASS)).toBe(true);
+  });
+
+  it("a barra lateral já nasce no modo salvo, só na interface nova", () => {
+    expect(runBoot(d4).navMode).toBe("hybrid");
+    expect(runBoot({ ...d4, [NAV_RAIL_COMPACT_KEY]: "1" }).navMode).toBe("compact");
+    expect(runBoot({ ...d4, [NAV_RAIL_EXPANDED_KEY]: "1" }).navMode).toBe("expanded");
+    // Abaixo de 1100px a barra não expande: volta ao modo recolhido salvo.
+    expect(runBoot({ ...d4, [NAV_RAIL_EXPANDED_KEY]: "1", [NAV_RAIL_COMPACT_KEY]: "1" }, 1099).navMode).toBe("compact");
+    const classic = runBoot({ [NAV_RAIL_EXPANDED_KEY]: "1" });
+    expect(classic.navMode).toBeUndefined();
+    expect(classic.classes.size).toBe(0);
   });
 });
 
