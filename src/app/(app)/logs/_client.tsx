@@ -652,6 +652,20 @@ export default function LogsClientPage() {
               />
             </>
           }
+          d4Slots={{
+            modes: isFeed || isCalls || isUsage ? <ViewToggle value={view} onChange={setView} /> : undefined,
+            tabs: (
+                <HeaderTabs
+                  tabs={LOG_TABS.map((label, index) => ({
+                    key: String(index),
+                    label,
+                    badge: index === 1 && typeof callsTotal === "number" ? callsTotal : undefined,
+                  }))}
+                  value={String(activeTab)}
+                  onChange={(v) => setActiveTab(Number(v))}
+                />
+            ),
+          }}
           menu={isFeed || (isCalls && callsWidget.enabled === true)}
           menuSlot={
             isFeed ? (
@@ -1494,6 +1508,7 @@ function FeedSearchFilterBar({
         filterOpen={open}
         activeCount={activeCount}
         onFilterClick={() => setOpen((o) => !o)}
+        onClearChips={clearAll}
         chips={[
           ...(entity !== "ALL"
             ? [{ id: "entity", title: "Entidade", count: 1, onRemove: () => onEntityChange("ALL") }]

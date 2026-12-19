@@ -93,6 +93,7 @@ export function CallsSearchFilterBar({
         filterOpen={open}
         activeCount={activeCount}
         onFilterClick={() => setOpen((o) => !o)}
+        onClearChips={handleClear}
         chips={[
           ...(filters.direction
             ? [{

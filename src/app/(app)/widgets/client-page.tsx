@@ -165,6 +165,21 @@ export default function WidgetsClientPage({
               ]}
             />
           }
+          d4Slots={{
+            tabs: (
+              <PageSegmentedControl
+                size="compact"
+                aria-label="Filtrar widgets"
+                value={filter}
+                onChange={(v) => setFilter(v as typeof filter)}
+                items={[
+                  { value: "all", label: <>Todos <span className="opacity-60">{counts.all}</span></> },
+                  { value: "installed", label: <>Instalados <span className="opacity-60">{counts.installed}</span></> },
+                  { value: "available", label: <>Disponíveis <span className="opacity-60">{counts.available}</span></> },
+                ]}
+              />
+            ),
+          }}
         />
 
         {widgetsQuery.isLoading ? (

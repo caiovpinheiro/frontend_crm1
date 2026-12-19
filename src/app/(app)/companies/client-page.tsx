@@ -471,6 +471,7 @@ export default function V2CompaniesClientPage() {
             </PeriodCalendarButton>
           }
           actions={<ViewToggle value={view} onChange={setView} />}
+          d4Slots={{ modes: <ViewToggle value={view} onChange={setView} /> }}
           menuSlot={
             <ActionsMenu
               onAdd={() => setCreateOpen(true)}

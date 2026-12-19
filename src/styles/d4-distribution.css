@@ -1,8 +1,7 @@
 /* ═══ Distribuição (protótipo d4-dist.css `.ds-*`; abas Ao vivo e Equipe) ═══ */
-.ui-d4 .d4-dist-head { align-items: center; }
-.ui-d4 .d4-dist-acts { flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+.ui-d4 .d4-dist-ph .d4-ph-do { gap: 8px 12px; }
+.ui-d4 .d4-dist-ph .d4-ph-title { flex: none; }
 .ui-d4 .d4-dist-onoff { font: var(--d-type-label); color: var(--foreground); }
-.ui-d4 .d4-dist-page .d4-tk-new[data-d4-cta] { height: var(--d-control); padding: 0 18px; text-decoration: none; }
 .ui-d4 .d4-dist-page .d4-sw[aria-disabled="true"] { opacity: 0.55; cursor: default; }
 
 /* Abas sublinhadas */
@@ -17,21 +16,38 @@
 .ui-d4 .d4-dist-page .d4-callout > .d4-btn { flex: none; align-self: center; margin-left: auto; }
 .ui-d4 .d4-dist-body { gap: 20px; }
 
-/* Barra "Ao vivo" */
-.ui-d4 .d4-dist-bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
-.ui-d4 .d4-dist-live { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+/* Controles da Ao vivo (hora do último dado, pausar, departamento), na linha do título */
+.ui-d4 .d4-dist-livebar { display: flex; flex: 0 1 auto; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-dist-live { display: inline-flex; flex: none; align-items: center; gap: 8px; }
+.ui-d4 .d4-dist-livebar > .d4-btn { height: var(--control-h-md); }
+.ui-d4 .d4-dist-pause { flex: none; width: var(--control-h-md); padding: 0; }
+.ui-d4 .d4-dist-pause > svg { width: 18px; height: 18px; }
+.ui-d4 .d4-dist-dept-pick { flex: 0 1 auto; gap: 6px; min-width: 0; max-width: 160px; padding: 0 12px 0 14px; }
+.ui-d4 .d4-dist-dept-pick > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-dist-dept-pick > svg { width: 16px; height: 16px; flex: none; }
+.ui-d4 .d4-dist-livebar > .d4-btn[data-on], .ui-d4 .d4-dist-dept-pick[aria-expanded="true"] { background: var(--d-selected); color: var(--primary-text); }
+@media (min-width: 761px) { .ui-d4 .d4-dist-onoff { white-space: nowrap; } }
+/* tablet em pé: "Simular" em ícone, para título, controles e ação caberem numa linha */
+@media (min-width: 761px) and (max-width: 959px) {
+  .ui-d4 .d4-dist-ph .d4-ph-do > .d4-btn-primary { position: relative; width: var(--control-h-md); padding: 0; }
+  .ui-d4 .d4-dist-ph .d4-ph-do > .d4-btn-primary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* abas na linha do título: um pouco mais juntas */
+@media (min-width: 1280px) {
+  .ui-d4 .d4-dist-ph .d4-dist-tab { height: 40px; padding: 0 10px; }
+  .ui-d4 .d4-dist-ph .d4-dist-tab[aria-selected="true"]::after { right: 8px; bottom: 0; left: 8px; }
+}
 .ui-d4 .d4-dist-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted-foreground); }
 .ui-d4 .d4-dist-live[data-on] .d4-dist-dot { background: var(--status-success-solid); }
 .ui-d4 .d4-dist-clock { font-variant-numeric: tabular-nums; }
-.ui-d4 .d4-dist-depts { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-.ui-d4 .d4-dist-depts > .d4-seg-item { width: auto; padding: 0 14px; white-space: nowrap; }
 .ui-d4 .d4-dist-kpis .d4-kpi-value { display: flex; align-items: baseline; gap: 6px; }
 /* A dica do indicador fica embaixo do número (protótipo), não ao lado. */
 .ui-d4 .d4-dist-kpis .d4-kpi-foot { width: 100%; }
 /* Ícone do cartão na cor do assunto (como o do indicador). */
 .ui-d4 .d4-dist-card .d4-scard-ic[data-d4-tone] { background: var(--d4-t-soft); color: var(--d4-t-fg); }
-/* "Ver: Inteligente | Por Leads": segunda linha discreta, só olhar. */
-.ui-d4 .d4-dist-viewbar { display: flex; align-items: center; gap: 8px; }
+/* "Ver: Inteligente | Por Leads": no cabeçalho, só olhar ("Ver" fica para o leitor de tela). */
+.ui-d4 .d4-dist-viewbar { display: flex; flex: none; align-items: center; gap: 8px; }
+.ui-d4 .d4-dist-viewbar > .d4-meta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ui-d4 .d4-dist-viewbar .d4-seg > .d4-seg-item { width: auto; padding: 0 14px; white-space: nowrap; }
 .ui-d4 .d4-dist-pager { display: inline-flex; align-items: center; gap: 8px; }
 .ui-d4 .d4-dist-pager > .d4-btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }
@@ -130,9 +146,17 @@
 .ui-d4 .d4-dist-dhours > svg { width: 14px; height: 14px; }
 
 /* Cobertura */
-.ui-d4 .d4-dist-tools[data-d4-extra] { margin-top: -4px; }
+/* filtros numa linha só no computador: a busca cede e o horário dos departamentos fica em ícone (nome na dica) */
+@media (min-width: 1280px) {
+  .ui-d4 .d4-dist-tools > .d4-ag-search { flex: 1 1 180px; max-width: 280px; }
+  .ui-d4 .d4-dist-dhours { width: var(--control-h-md); height: var(--control-h-md); padding: 0; }
+  .ui-d4 .d4-dist-dhours > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-dist-dhours > svg:last-child { display: none; }
+}
+.ui-d4 .d4-dist-card .d4-dist-chip:not([aria-pressed="true"]) { background: var(--d-field); box-shadow: none; }
 .ui-d4 .d4-dist-selall { display: inline-flex; align-items: center; gap: 8px; min-height: var(--control-h-sm); color: var(--foreground); font: var(--d-type-label); cursor: pointer; }
-.ui-d4 .d4-dist-cv-leg { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; list-style: none; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-dist-cv .d4-scard-head { flex-wrap: wrap; }
+.ui-d4 .d4-dist-cv-leg { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 0 auto; padding: 0; list-style: none; color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-dist-cv-leg > li { display: inline-flex; align-items: center; gap: 8px; }
 .ui-d4 .d4-dist-cv-sw { width: 24px; height: 12px; border-radius: 4px; background: var(--d-field); }
 .ui-d4 .d4-dist-cv-sw[data-kind="gap"] { background: var(--status-danger-soft); box-shadow: inset 0 0 0 1px var(--status-danger-solid); }
@@ -167,7 +191,7 @@
 .ui-d4 .d4-dist-date:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 .ui-d4 .d4-dist-period { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .ui-d4 .d4-dist-period > label { display: inline-flex; align-items: center; gap: 8px; }
-.ui-d4 .d4-dist-chips { display: flex; gap: 8px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.ui-d4 .d4-dist-chips { display: flex; flex: none; gap: 8px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .ui-d4 .d4-dist-chip { display: flex; flex: none; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 168px; padding: 8px 14px; border: 0; border-radius: 14px; background: var(--d-card-bg); box-shadow: var(--d-card-shadow); color: var(--foreground); text-align: left; cursor: pointer; }
 .ui-d4 .d4-dist-chip > strong { font: var(--d-type-label); }
 .ui-d4 .d4-dist-chip[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--primary); }
@@ -196,7 +220,6 @@
 
 /* Por Leads */
 .ui-d4 .d4-dist-kpis[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.ui-d4 .d4-dist-leadnote { flex: 1 1 320px; max-width: 70ch; margin: 0; }
 .ui-d4 .d4-dist-note { max-width: 260px; overflow: hidden; font-style: italic; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-dist-slots { display: inline-flex; align-items: center; gap: 4px; }
 .ui-d4 .d4-dist-slot { width: 10px; height: 10px; border-radius: 50%; background: var(--d-field); box-shadow: inset 0 0 0 1px var(--d-divider); }
@@ -241,15 +264,17 @@
   .ui-d4 .d4-dist-ldq, .ui-d4 .d4-dist-lds { grid-column: 2 / -1; justify-content: flex-start; }
 }
 @media (max-width: 760px) {
-  .ui-d4 .d4-dist-head { flex-wrap: wrap; align-items: center; }
-  .ui-d4 .d4-dist-head > .d4-tk-idt { flex: 1 1 100%; }
-  .ui-d4 .d4-dist-acts { flex: 1 1 100%; justify-content: space-between; margin-left: 0; }
-  .ui-d4 .d4-dist-page .d4-tk-new[data-d4-cta] { height: 44px; padding: 0 14px; }
+  /* linha 1: título e Simular (ícone); linha 2: interruptor e controles da aba; linha 3: abas */
+  .ui-d4 .d4-dist-ph .d4-ph-do { display: contents; }
+  .ui-d4 .d4-dist-ph .d4-ph-do > .d4-btn-primary { order: 2; width: 44px; height: 44px; padding: 0; }
+  .ui-d4 .d4-dist-ph .d4-dist-onoff { order: 4; flex: 0 1 auto; min-height: 44px; }
+  .ui-d4 .d4-dist-ph .d4-dist-livebar, .ui-d4 .d4-dist-ph .d4-dist-viewbar { order: 4; }
+  .ui-d4 .d4-dist-ph .d4-ph-main::before { content: ""; order: 3; flex: 1 1 100%; height: 0; margin-top: -8px; }
+  .ui-d4 .d4-dist-clock { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-dist-dept-pick { max-width: 120px; }
   .ui-d4 .d4-dist-page .d4-sw[data-size="lg"]::before { content: ""; position: absolute; inset: -8px 0; }
   .ui-d4 .d4-dist-tab { height: 44px; }
-  .ui-d4 .d4-dist-depts { flex: 1 1 100%; }
-  .ui-d4 .d4-dist-bar-row .d4-tk-spacer { display: none; }
-  .ui-d4 .d4-dist-bar-row .d4-btn, .ui-d4 .d4-dist-tools .d4-btn { min-height: 44px; }
+  .ui-d4 .d4-dist-tools .d4-btn { min-height: 44px; }
   .ui-d4 .d4-dist-tools .d4-ag-search, .ui-d4 .d4-dist-tools .d4-lp-select { flex: 1 1 100%; height: 44px; }
   .ui-d4 .d4-dist-pres { flex: 1 1 100%; }
   .ui-d4 .d4-dist-qi { grid-template-columns: auto minmax(0, 1fr); }

@@ -708,8 +708,19 @@ export default function InboxV2ClientPage({
     [d4Ui],
   );
 
+  // D4: título na linha das filas; o resumo (contagens que a API manda por fila) é a dica dele.
+  const d4Header = useMemo(() => {
+    if (!d4Ui || !pageHeader) return undefined;
+    const n = (id: string) => (tabCounts?.[id as keyof typeof tabCounts] as number | undefined) ?? 0;
+    const subtitle = tabCounts
+      ? `${n("entrada")} na Entrada · ${n("esperando")} aguardando resposta · ${n("erro")} com erro`
+      : undefined;
+    return { title: "Inbox", subtitle };
+  }, [d4Ui, pageHeader, tabCounts]);
+
   const conversationColumnNode = (
     <ConversationColumn
+      d4Title={d4Header}
       conversations={conversationCards}
       activeConversationId={
         foundActiveRow?.id ?? stickyRow?.id ?? activeId ?? undefined
@@ -763,7 +774,6 @@ export default function InboxV2ClientPage({
                   isRefreshing={inboxRefreshing}
                   onOpenPeriod={() => setD4PeriodRequest((n) => n + 1)}
                   periodActive={isInboxPeriodActive(filters)}
-                  onHideHeader={pageHeader ? () => setHeaderCollapsed(true) : undefined}
                 />
                 <InboxPeriodCalendar
                   filters={filters}
@@ -1310,16 +1320,6 @@ export default function InboxV2ClientPage({
       contactId={activeContactId ?? undefined}
     />
   );
-
-  // D4: subtítulo do protótipo (D4Q.sub) com as contagens que a API manda por fila.
-  const d4Header = useMemo(() => {
-    if (!d4Ui || !pageHeader) return undefined;
-    const n = (id: string) => (tabCounts?.[id as keyof typeof tabCounts] as number | undefined) ?? 0;
-    const subtitle = tabCounts
-      ? `${n("entrada")} na Entrada · ${n("esperando")} aguardando resposta · ${n("erro")} com erro`
-      : undefined;
-    return { title: "Inbox", subtitle };
-  }, [d4Ui, pageHeader, tabCounts]);
 
   return (
     <InboxShell

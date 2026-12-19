@@ -16,7 +16,8 @@
 .ui-d4 .d4-ph-acc[data-end] { margin-left: auto; }
 .ui-d4 .d4-ph-bar { display: flex; flex: 0 1 auto; align-items: center; gap: 8px; min-width: 0; margin-left: auto; }
 .ui-d4 .d4-ph-modes { display: flex; align-items: center; flex: none; min-width: 0; }
-.ui-d4 .d4-ph-tabs { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+/* abas: linha própria que rola (a partir de 1280, na linha do título; ver abaixo) */
+.ui-d4 .d4-ph-tabs { order: 9; flex: 1 1 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .ui-d4 .d4-ph-find, .ui-d4 .d4-ph-do { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ui-d4 .d4-ph-find { flex: 1 1 auto; }
 .ui-d4 .d4-ph-do { flex: none; }
@@ -37,6 +38,9 @@
   .ui-d4 .d4-ph-id > .d4-ph-sub { flex: none; white-space: nowrap; }
   .ui-d4 .d4-ph-bar { flex: 1 1 auto; flex-wrap: nowrap; }
   .ui-d4 .d4-ph-find { justify-content: flex-end; }
+  .ui-d4 .d4-ph-tabs { order: 0; flex: 0 1 auto; }
+  .ui-d4 .d4-ph .d4-ph-tabs > * { flex-wrap: nowrap; margin-bottom: 0; border-bottom: 0; }
+  .ui-d4 .d4-ph-do { margin-left: auto; }
   .ui-d4 .d4-ph-search { flex: 1 1 360px; max-width: 620px; }
 }
 /* largura média: a busca encolhe e os botões secundários viram ícone antes de quebrar linha */

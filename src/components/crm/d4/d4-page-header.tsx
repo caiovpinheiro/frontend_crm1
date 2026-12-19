@@ -12,6 +12,8 @@ export interface D4PageHeaderProps {
   title: React.ReactNode;
   /** Resumo ou contagem ao lado do título ("12 contatos"). */
   subtitle?: React.ReactNode;
+  /** Frase que explica a tela: vira dica do título e texto para o leitor de tela (não ocupa lugar). */
+  hint?: string;
   /** Voltar à página pai. */
   back?: { href: string; label: string };
   /** Ao lado do título (ex.: seletor de funil). */
@@ -32,7 +34,10 @@ export interface D4PageHeaderProps {
   modes?: React.ReactNode;
   /** Extras livres, depois dos modos. */
   extras?: React.ReactNode;
-  /** Abas da tela, numa linha embaixo (só existe com conteúdo). */
+  /**
+   * Abas da tela (a tela traz o próprio `role="tablist"`): na linha do título em telas
+   * largas (>= 1280); abaixo disso, numa linha própria que rola. Só existe com conteúdo.
+   */
   tabs?: React.ReactNode;
   /** Menu ⋯. */
   menu?: React.ReactNode;
@@ -52,12 +57,12 @@ function has(node: React.ReactNode): boolean {
 }
 
 /**
- * API: title, subtitle, back{href,label}, accessory (seletor, ex.: funil), accessoryEnd, accessoryFills,
+ * API: title, subtitle, hint (frase → dica), back{href,label}, accessory (seletor, ex.: funil), accessoryEnd, accessoryFills,
  * center (busca + Filtrar), globalSearch, period, tools, modes, extras, tabs, menu, primary,
  * secondaryAction, as, className, sticky. Lugar sem conteúdo não existe.
  *
  * Cabeçalho de página da nova interface (protótipo `.page-head`): numa linha só no
- * computador — [voltar] título + resumo + acessório, e à direita busca, período,
+ * computador — [voltar] título + resumo + acessório, abas, e à direita busca, período,
  * botões, ⋯ e a ação primária por último. Lugar sem conteúdo não existe (sem
  * altura nem largura reservada). No celular: título e ⋯/ação na mesma linha, busca
  * e período na seguinte. As etiquetas de filtros ativos vão numa linha embaixo,
@@ -66,6 +71,7 @@ function has(node: React.ReactNode): boolean {
 export function D4PageHeader({
   title,
   subtitle,
+  hint,
   back,
   accessory,
   accessoryEnd = false,
@@ -102,7 +108,10 @@ export function D4PageHeader({
                 <IconChevronLeft aria-hidden />
               </Link>
             ) : null}
-            <h1 className="d4-page-title d4-ph-title">{title}</h1>
+            <h1 className="d4-page-title d4-ph-title" title={hint}>
+              {title}
+            </h1>
+            {hint ? <p className="d4-sr">{hint}</p> : null}
             {has(subtitle) ? <p className="d4-ph-sub">{subtitle}</p> : null}
             {has(accessory) ? (
               <div className="d4-ph-acc" data-end={accessoryEnd ? "" : undefined} data-fills={accessoryFills ? "" : undefined}>
@@ -110,6 +119,7 @@ export function D4PageHeader({
               </div>
             ) : null}
           </div>
+          {has(tabs) ? <div className="d4-ph-tabs">{tabs}</div> : null}
           {hasFind || hasDo || hasModes ? (
             <div className="d4-ph-bar">
               {hasFind ? (
@@ -132,7 +142,6 @@ export function D4PageHeader({
             </div>
           ) : null}
         </div>
-        {has(tabs) ? <div className="d4-ph-tabs">{tabs}</div> : null}
         <div ref={setRow} className="d4-factive-row" />
       </Tag>
     </D4ActiveFiltersSlot.Provider>

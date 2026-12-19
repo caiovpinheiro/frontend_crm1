@@ -33,6 +33,16 @@ const m = vi.hoisted(() => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
 }));
 
+// O cabeçalho publica a própria altura; o jsdom não tem ResizeObserver.
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
+
 vi.mock("next/link", () => ({
   default: ({ children, href, ...rest }: { children?: ReactNode; href: string }) => (
     <a href={href} {...rest}>
@@ -207,6 +217,17 @@ describe("Distribuição D4 — cabeçalho e abas", () => {
     expect(m.updateSettings).toHaveBeenCalledWith({ enabled: true }, expect.any(Object));
   });
 
+  it("uma linha: título com a dica, abas, controles da Ao vivo, interruptor e Simular no mesmo cabeçalho", () => {
+    const { container } = render(<DistributionEntry />);
+    const main = container.querySelector<HTMLElement>(".d4-ph-main")!;
+    expect(within(main).getByRole("heading", { level: 1, name: "Distribuição" }).getAttribute("title")).toMatch(/Quem recebe cada conversa/);
+    expect(within(main).getAllByRole("tab")).toHaveLength(5);
+    expect(within(main).getByRole("button", { name: "Pausar atualização" })).toBeTruthy();
+    expect(within(main).getByRole("button", { name: "Departamento: Todos" })).toBeTruthy();
+    expect(within(main).getByRole("switch", { name: /Distribuição ligada/ })).toBeTruthy();
+    expect(within(main).getByRole("button", { name: /Simular próximo lead/ })).toBeTruthy();
+  });
+
   it("Simular abre o diálogo", () => {
     render(<DistributionEntry />);
     fireEvent.click(screen.getByRole("button", { name: /Simular próximo lead/ }));
@@ -272,7 +293,7 @@ describe("Distribuição D4 — Ao vivo", () => {
     fireEvent.click(screen.getByRole("button", { name: /Pausar atualização/ }));
     expect(m.respOpts.at(-1)).toEqual([true, { poll: false }]);
     expect(m.realtime).toHaveBeenLastCalledWith(false, { pending: true });
-    expect(screen.getByText("Atualização pausada")).toBeTruthy();
+    expect(screen.getByText(/Atualização pausada: os números param de mudar/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Retomar atualização/ }));
     expect(m.respOpts.at(-1)).toEqual([true, { poll: true }]);
   });
@@ -446,7 +467,13 @@ describe("Distribuição D4 — revisão (visão, módulo, fila, polling)", () =
 
   it("achado 4: filtro de departamento sem resultado na página não diz 'Fila zerada'", () => {
     render(<DistributionEntry />);
-    fireEvent.click(within(screen.getByRole("group", { name: "Departamento" })).getByRole("button", { name: "Comercial" }));
+    const pick = screen.getByRole("button", { name: "Departamento: Todos" });
+    fireEvent.click(pick);
+    const menu = screen.getByRole("menu", { name: "Departamento" });
+    expect(within(menu).getAllByRole("menuitemradio").map((i) => i.textContent)).toEqual(["Todos", "Comercial", "Suporte"]);
+    expect(within(menu).getByRole("menuitemradio", { name: "Todos" }).getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(within(menu).getByRole("menuitemradio", { name: "Comercial" }));
+    expect(screen.getByRole("button", { name: "Departamento: Comercial" })).toBeTruthy();
     expect(screen.queryByText("Fila zerada")).toBeNull();
     expect(screen.getByText("Nenhuma conversa deste departamento nesta página")).toBeTruthy();
   });
@@ -513,7 +540,7 @@ describe("Distribuição D4 — revisão (visão, módulo, fila, polling)", () =
     m.search = "";
     r.rerender(ui());
     expect(m.respOpts.at(-1)).toEqual([true, { poll: false }]);
-    expect(screen.getByText("Atualização pausada")).toBeTruthy();
+    expect(screen.getByText(/Atualização pausada: os números param de mudar/)).toBeTruthy();
   });
 
   it("achado 9: motivo de bloqueio novo da API não derruba a Ao vivo", () => {

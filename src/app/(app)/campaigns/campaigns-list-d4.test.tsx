@@ -9,6 +9,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { CampaignListItem, CampaignStatus } from "@/features/campaigns/types";
 
+(globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
 vi.mock("next/link", () => ({
   default: ({ children, href, ...rest }: { children?: ReactNode; href: string }) => (
     <a href={href} {...rest}>

@@ -428,6 +428,7 @@ function CampaignsSearchFilterBar({
         filterOpen={open}
         activeCount={activeCount}
         onFilterClick={() => setOpen((o) => !o)}
+        onClearChips={onClearAll}
         chips={
           statusFilter
             ? [{ id: "status", title: "Status", count: 1, onRemove: () => onStatusChange("") }]

@@ -26,6 +26,11 @@ const m = vi.hoisted(() => ({
   perms: { data: undefined as { permissions: string[] } | undefined, isFetched: true },
 }));
 
+(globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
 vi.mock("next/link", () => ({
   default: ({ children, href, ...rest }: { children?: ReactNode; href: string }) => (
     <a href={href} {...rest}>
@@ -41,6 +46,8 @@ vi.mock("@/hooks/use-my-permissions", () => ({ useMyPermissions: () => m.perms }
 vi.mock("@/components/ui/confirm-dialog", () => ({ useConfirm: () => ({ confirm: m.confirm, dialog: null }) }));
 vi.mock("@/components/crm/nav-rail-spacer", () => ({ NavRailSpacer: () => null }));
 vi.mock("@/components/crm/page-header", () => ({
+  usePublishStickyChromeHeight: () => {},
+  PAGE_HEADER_STICKY_ATTR: "data-sticky-page-header",
   PageChrome: ({ children }: { children: ReactNode }) => <div data-testid="classica">{children}</div>,
 }));
 vi.mock("@/lib/page-mock-mode", () => ({ isPageMockMode: () => false }));

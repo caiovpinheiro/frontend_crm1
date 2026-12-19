@@ -22,12 +22,22 @@ describe("D4PageHeader", () => {
     expect(container.querySelector(".d4-ph-tabs")).toBeNull();
     expect(container.querySelector(".d4-ph-global")).toBeNull();
   });
-  it("ordem: busca, período, ferramentas, modos, extras, ⋯ e ação primária por último", () => {
+  it("abas na linha principal, entre o título e a barra; a frase vira dica e texto de leitor de tela", () => {
+    const { container } = render(
+      <D4PageHeader title="T" hint="Explica a tela" tabs={<div role="tablist" />} primary={<button type="button">Novo</button>} />,
+    );
+    const main = container.querySelector(".d4-ph-main")!;
+    expect([...main.children].map((n) => n.className)).toEqual(["d4-ph-id", "d4-ph-tabs", "d4-ph-bar"]);
+    expect(main.querySelector('.d4-ph-tabs > [role="tablist"]')).toBeTruthy();
+    expect(container.querySelector("h1")?.getAttribute("title")).toBe("Explica a tela");
+    expect(container.querySelector("p.d4-sr")?.textContent).toBe("Explica a tela");
+  });
+  it("ordem: abas, busca, período, ferramentas, modos, extras, ⋯ e ação primária por último", () => {
     const { container } = render(
       <D4PageHeader title="T" center={<i id="c" />} period={<i id="p" />} tools={<i id="t" />} modes={<i id="m" />} extras={<i id="e" />} menu={<i id="x" />} primary={<i id="a" />} tabs={<i id="ab" />} />,
     );
     const ids = [...container.querySelectorAll("i")].map((n) => n.id);
-    expect(ids).toEqual(["c", "p", "m", "t", "e", "x", "a", "ab"]);
+    expect(ids).toEqual(["ab", "c", "p", "m", "t", "e", "x", "a"]);
     expect(container.querySelector("[data-sticky-page-header]")).toBeTruthy();
   });
 });

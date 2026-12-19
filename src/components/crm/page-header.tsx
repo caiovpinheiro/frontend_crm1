@@ -126,7 +126,25 @@ export const PAGE_HEADER_CONTROLS_CLASS =
 export const PAGE_HEADER_SEARCH_SLOT_CLASS =
   "min-w-[7.5rem] flex-1 w-full max-w-[32rem] [&_.relative]:w-full"
 
+/**
+ * Lugares do cabeçalho da nova interface (D4). Só valem na D4; a clássica ignora e segue com `actions`.
+ * Quando vem, substitui `actions` na D4 (cada controle no seu lugar, para a linha única).
+ */
+export interface D4HeaderSlots {
+  /** Presente (mesmo `null`) = substitui `titleAccessory` na D4. */
+  accessory?: React.ReactNode
+  subtitle?: React.ReactNode
+  tabs?: React.ReactNode
+  modes?: React.ReactNode
+  tools?: React.ReactNode
+  period?: React.ReactNode
+  menu?: React.ReactNode
+  primary?: React.ReactNode
+}
+
 interface PageHeaderProps {
+  /** Só na nova interface: controles de `actions` nos lugares próprios do cabeçalho D4. */
+  d4Slots?: D4HeaderSlots
   icon: React.ReactNode
   title: React.ReactNode
   /** @deprecated Ignorado — NavRail não exibe mais descrição sob o título. */
@@ -242,11 +260,17 @@ export function PageHeader(props: PageHeaderProps) {
     <D4PageHeader
       title={props.title}
       back={props.back}
-      accessory={props.titleAccessory}
+      accessory={props.d4Slots && "accessory" in props.d4Slots ? props.d4Slots.accessory : props.titleAccessory}
       accessoryEnd={props.pinAccessoryEnd}
       accessoryFills={props.titleAccessoryFills}
       center={props.center}
-      primary={props.actions}
+      subtitle={props.d4Slots?.subtitle}
+      period={props.d4Slots?.period}
+      tabs={props.d4Slots?.tabs}
+      modes={props.d4Slots?.modes}
+      tools={props.d4Slots?.tools}
+      menu={props.d4Slots?.menu}
+      primary={props.d4Slots ? props.d4Slots.primary : props.actions}
       className={props.className}
     />
   )

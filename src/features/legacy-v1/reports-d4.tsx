@@ -1,5 +1,7 @@
 "use client";
 
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4Hint } from "@/components/crm/d4/d4-hint";
 import * as React from "react";
 import {
   IconAlertTriangle,
@@ -223,23 +225,25 @@ export function ReportsD4(props: ReportsD4Props) {
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />
       <main className="d4-tk-page d4-ag-page d4-rp-page min-w-0 overflow-auto" aria-busy={loading}>
-        <header className="d4-tk-head">
-          <div className="d4-tk-idt">
-            <h1 className="d4-page-title">Relatórios</h1>
-            <p className="d4-tk-sub">
-              Volume de mensagens por tipo e estimativa de custo por conversa WhatsApp (USD) — apenas canal Meta
-              Cloud API (mensagens via Baileys QR não aparecem aqui).
-            </p>
-          </div>
-          <div className="d4-tk-acts d4-rp-acts">
-            <label className="d4-rp-pick">
-              <span>De</span>
-              <input type="date" value={props.from} onChange={(e) => props.onFromChange(e.target.value)} />
-            </label>
-            <label className="d4-rp-pick">
-              <span>Até</span>
-              <input type="date" value={props.to} onChange={(e) => props.onToChange(e.target.value)} />
-            </label>
+        <D4PageHeader
+          as="header"
+          title="Relatórios"
+          subtitle={
+            <D4Hint text="Volume de mensagens por tipo e estimativa de custo por conversa WhatsApp (USD) — apenas canal Meta Cloud API (mensagens via Baileys QR não aparecem aqui)." />
+          }
+          period={
+            <>
+              <label className="d4-rp-pick">
+                <span>De</span>
+                <input type="date" value={props.from} onChange={(e) => props.onFromChange(e.target.value)} />
+              </label>
+              <label className="d4-rp-pick">
+                <span>Até</span>
+                <input type="date" value={props.to} onChange={(e) => props.onToChange(e.target.value)} />
+              </label>
+            </>
+          }
+          tools={
             <button
               type="button"
               className="d4-btn"
@@ -252,6 +256,8 @@ export function ReportsD4(props: ReportsD4Props) {
               {props.syncing ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconRefresh aria-hidden />}
               <span>{props.syncing ? "Sincronizando…" : "Sincronizar Meta"}</span>
             </button>
+          }
+          primary={
             <button
               type="button"
               className="d4-btn d4-tk-new"
@@ -264,8 +270,8 @@ export function ReportsD4(props: ReportsD4Props) {
               <IconDownload aria-hidden />
               <span>Exportar CSV</span>
             </button>
-          </div>
-        </header>
+          }
+        />
         <div className="d4-ag-body d4-rp-body">{body}</div>
       </main>
     </div>

@@ -37,6 +37,7 @@ import { ViewToggle, useCardsTableView } from "@/components/automations/view-tog
 import { CountUpNumber } from "@/components/crm/count-up";
 import { PageChrome } from "@/components/crm/page-header";
 import { PipelineHeader } from "@/components/crm/pipeline-header";
+import { SavedFiltersButtonD4 } from "@/features/pipeline-v2/extras/pipeline-bar-tools-d4";
 import { PipelineSwitcher, AddDealDialog } from "@/features/pipeline-v2/extras";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { ButtonGlass } from "@/components/crm/button-glass";
@@ -152,7 +153,7 @@ function readStoredColumns(): DealListColumnKey[] {
 export default function V2PipelineListClientPage() {
   const router = useRouter();
   const d4 = useUiD4Active();
-  const { status: sessionStatus } = useSession();
+  const { data: session, status: sessionStatus } = useSession();
   const canFetch = sessionStatus !== "unauthenticated";
   const bump = useImportExportBump();
   const queryClient = useQueryClient();
@@ -360,12 +361,37 @@ export default function V2PipelineListClientPage() {
         header={
         <PipelineHeader
           activeView="list"
+          // Só a nova interface mostra o botão; na atual, "Adicionar negócio" segue no menu.
+          onNewDeal={() => setAddOpen(true)}
           onViewChange={(view) => {
             writePipelineViewPreference(view);
             if (view === "list") return;
             router.push(pathForPipelineView(view));
           }}
           titleAccessory={
+            d4 ? (
+              <>
+                <PipelineSwitcher
+                  variant="d4"
+                  selectedId={pipelineId}
+                  onChange={(id) => {
+                    setPipelineId(id);
+                    setPage(1);
+                  }}
+                />
+                <p className="d4-psum" data-f={listFiltering ? "" : undefined} aria-live="polite">
+                  <span className="d4-psum-i">
+                    {listCounting ? (
+                      "Contando…"
+                    ) : (
+                      <>
+                        <strong>{total.toLocaleString("pt-BR")}</strong> {total === 1 ? "negócio" : "negócios"}
+                      </>
+                    )}
+                  </span>
+                </p>
+              </>
+            ) : (
             <div className="flex items-center gap-2">
               <PipelineSwitcher
                 variant="icon"
@@ -394,6 +420,7 @@ export default function V2PipelineListClientPage() {
                 )}
               </span>
             </div>
+            )
           }
           searchSlot={
             <PipelineSearchFilterBar
@@ -422,6 +449,19 @@ export default function V2PipelineListClientPage() {
           period={
             <>
               <PipelinePeriodCalendar filters={filters} onPatch={patchFilters} />
+              {d4 ? null : <ViewToggle value={view} onChange={setView} />}
+            </>
+          }
+          tools={
+            <>
+              {/* No celular a busca precisa do lugar: os salvos seguem no painel Filtrar. */}
+              <span className="d4-lst-sv">
+                <SavedFiltersButtonD4
+                  filters={filters}
+                  onApply={setFilters}
+                  currentUserId={(session?.user as { id?: string } | undefined)?.id}
+                />
+              </span>
               <ViewToggle value={view} onChange={setView} />
             </>
           }

@@ -35,6 +35,10 @@ export function DemandSearchFilterBar({
         activeCount={activeCount}
         placeholder="Pesquisar e filtrar..."
         ariaLabel="Buscar e filtrar demandas"
+        onClearChips={() => {
+          onKindChange("ALL");
+          onPriorityChange("ALL");
+        }}
         chips={[
           ...(kind !== "ALL"
             ? [{ id: "kind", title: "Tipo", count: 1, onRemove: () => onKindChange("ALL") }]

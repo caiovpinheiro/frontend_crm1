@@ -3,6 +3,7 @@
 import { isValidElement, type ReactNode } from "react"
 import { Menu, type LucideIcon } from "lucide-react"
 
+import type { D4HeaderSlots } from "@/components/crm/page-header"
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header"
 import { PageHeader } from "@/components/crm/page-header"
 import { SearchFilterBar } from "@/components/crm/search-filter-bar"
@@ -33,6 +34,8 @@ function renderHeaderIcon(icon: LucideIcon | ReactNode) {
  * Período: `PeriodCalendarButton` FORA da pílula, no cluster de ações.
  */
 type SectionHeaderProps = {
+  /** Só na nova interface: controles de `actions` nos lugares próprios do cabeçalho D4. */
+  d4Slots?: D4HeaderSlots
   icon: LucideIcon | ReactNode
   title: string
   back?: { href: string; label: string }
@@ -83,6 +86,7 @@ function SectionHeaderD4({
   menu = true,
   menuSlot,
   pinAccessoryEnd = false,
+  d4Slots,
   children,
 }: SectionHeaderProps) {
   const center = search
@@ -101,12 +105,16 @@ function SectionHeaderD4({
       <D4PageHeader
         title={title}
         back={back}
-        accessory={titleAccessory}
+        accessory={d4Slots && "accessory" in d4Slots ? d4Slots.accessory : titleAccessory}
         accessoryEnd={pinAccessoryEnd}
         center={center}
-        period={period}
-        menu={menu ? menuSlot : undefined}
-        primary={actions}
+        subtitle={d4Slots?.subtitle}
+        period={d4Slots?.period ?? period}
+        tabs={d4Slots?.tabs}
+        modes={d4Slots?.modes}
+        tools={d4Slots?.tools}
+        menu={d4Slots?.menu ?? (menu ? menuSlot : undefined)}
+        primary={d4Slots ? d4Slots.primary : actions}
       />
       {children}
     </div>

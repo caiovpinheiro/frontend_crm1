@@ -195,8 +195,6 @@ function SmartHistorico({ ctx }: { ctx: DistTabContext }) {
             </option>
           ))}
         </select>
-      </div>
-      <div className="d4-ag-tools d4-dist-tools" data-d4-extra>
         <PeriodFields period={ctx.period} onChange={ctx.setPeriod} />
         {hasFilters ? (
           <button type="button" className="d4-btn" onClick={clear}>
@@ -213,25 +211,24 @@ function SmartHistorico({ ctx }: { ctx: DistTabContext }) {
         ) : null}
       </div>
 
-      {visibleStats.length > 0 ? (
-        <div className="d4-dist-chips" role="group" aria-label="Filtrar pelos números do departamento">
-          {visibleStats.map((row) => {
-            const key = row.departmentId ?? "__none__";
-            const active = department === key;
-            return (
-              <button key={key} type="button" className="d4-dist-chip" aria-pressed={active} onClick={() => setDepartment(active ? "all" : key)}>
-                <strong>{row.departmentName}</strong>
-                <span className="d4-meta d4-dist-num">
-                  {num(row.distributed)} distribuídas
-                  {row.distributedByAi > 0 ? ` · ${num(row.distributedByAi)} IA` : ""} · {num(row.pending)} aguardando
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
-
       <section className="d4-scard d4-dist-card" aria-label="Registros de distribuição">
+        {visibleStats.length > 0 ? (
+          <div className="d4-dist-chips" role="group" aria-label="Filtrar pelos números do departamento">
+            {visibleStats.map((row) => {
+              const key = row.departmentId ?? "__none__";
+              const active = department === key;
+              return (
+                <button key={key} type="button" className="d4-dist-chip" aria-pressed={active} onClick={() => setDepartment(active ? "all" : key)}>
+                  <strong>{row.departmentName}</strong>
+                  <span className="d4-meta d4-dist-num">
+                    {num(row.distributed)} distribuídas
+                    {row.distributedByAi > 0 ? ` · ${num(row.distributedByAi)} IA` : ""} · {num(row.pending)} aguardando
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
         {q.isLoading ? (
           <p className="d4-meta" role="status">
             Carregando os registros…

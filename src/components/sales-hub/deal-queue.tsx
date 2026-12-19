@@ -61,6 +61,12 @@ const SORT_LABELS: Record<DealQueueSortMode, string> = {
   message_old: "Mensagens mais antigas primeiro",
 };
 
+/** D4 (linha das etapas): rótulo curto no botão; o menu traz o nome inteiro. */
+const SORT_SHORT: Record<DealQueueSortMode, string> = {
+  message_new: "Mais recentes",
+  message_old: "Mais antigas",
+};
+
 const SORT_HINTS: Record<DealQueueSortMode, string> = {
   message_new: "Quem falta responder fica no topo. Respondidos descem.",
   message_old: "Quem espera há mais tempo fica no topo. Respondidos vão para o fim.",
@@ -87,7 +93,7 @@ export function filterDealsForQueueSearch(
 /**
  * Dropdown de ordenação da fila (Pipeline Ágil).
  * `iconOnly` — botão quadrado só com ícone (ex.: ao lado da busca na coluna).
- * `compact` — rótulo curto no header (legado); ignorado se `iconOnly`.
+ * `compact` — rótulo curto no header (linha das etapas na D4; legado na atual); ignorado se `iconOnly`.
  */
 export function DealQueueSortMenu({
   sortMode,
@@ -105,9 +111,9 @@ export function DealQueueSortMenu({
 }) {
   const { open, rect, triggerRef, popoverRef, toggle, close } =
     usePortalPopover();
-  const position = computePopoverPosition(rect, 300, 160);
-
   const d4 = useUiD4Active();
+  // D4: menu de 300px; a medida real evita sair da tela (o botão fica no canto direito da linha).
+  const position = d4 ? computePopoverPosition(rect, 160, 300) : computePopoverPosition(rect, 300, 160);
 
   useEffect(() => {
     if (!open) return;
@@ -130,7 +136,7 @@ export function DealQueueSortMenu({
     // ordenação e o menu D4 com a explicação de cada uma.
     const SortIcon = sortMode === "message_new" ? IconSortDescending : IconSortAscending;
     return (
-      <div className="d4-flq-sortw">
+      <div className="d4-flq-sortw" data-compact={compact ? "" : undefined}>
         <button
           ref={triggerRef}
           type="button"
@@ -139,9 +145,10 @@ export function DealQueueSortMenu({
           aria-haspopup="menu"
           aria-expanded={open}
           aria-label={`Ordenar fila: ${SORT_LABELS[sortMode]}`}
+          title={compact ? SORT_LABELS[sortMode] : undefined}
         >
           <SortIcon aria-hidden />
-          <span>{SORT_LABELS[sortMode]}</span>
+          <span>{compact ? SORT_SHORT[sortMode] : SORT_LABELS[sortMode]}</span>
           <ChevronDown aria-hidden />
         </button>
         {open && rect && typeof document !== "undefined"
