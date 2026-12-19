@@ -48,10 +48,34 @@ export function providerPill(provider: string): string {
 
 export const tplKey = (t: { name: string; language: string }) => `${t.name}|${t.language}`;
 
-/** "2026-12-10T09:30" → "10/12 às 09:30" (sem passar por fuso). */
+/** "2026-12-10T09:30" → "10/12/2026 às 09:30" (sem passar por fuso; com o ano, para data errada saltar aos olhos). */
 export function shortWhen(scheduledAt: string): string {
-  const m = /^\d{4}-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(scheduledAt);
-  return m ? `${m[2]}/${m[1]} às ${m[3]}` : "";
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(scheduledAt);
+  return m ? `${m[3]}/${m[2]}/${m[1]} às ${m[4]}` : "";
+}
+
+/** A data escolhida já passou: o servidor envia assim que a campanha for lançada. */
+export function isPast(scheduledAt: string, nowMs: number): boolean {
+  return new Date(scheduledAt).getTime() < nowMs;
+}
+
+function PastDate() {
+  return (
+    <Callout tone="warning" icon={IconAlertTriangle} role="status">
+      <p>Esta data já passou. A campanha vai sair assim que for lançada.</p>
+    </Callout>
+  );
+}
+
+function LoadError({ what, onRetry }: { what: string; onRetry: () => void }) {
+  return (
+    <div className="d4-cn-inline">
+      <p className="d4-ag-err">Não foi possível carregar {what}.</p>
+      <button type="button" className="d4-btn" onClick={onRetry}>
+        Tentar de novo
+      </button>
+    </div>
+  );
 }
 
 /** Busca nas listas longas (mais de 6 itens). */
@@ -190,7 +214,10 @@ function AudienceBox({ p }: { p: NewCampaignD4Props }) {
           ))}
         </p>
       ) : null}
-      <p className="d4-meta">A lista é refeita na hora do envio.</p>
+      <p className="d4-meta">
+        A lista é refeita na hora do envio.
+        {p.effectiveFilters?.hasPhone ? "" : " Quem não tem telefone entra nesta conta, mas não recebe."}
+      </p>
     </div>
   );
 }
@@ -258,9 +285,11 @@ export function StepAudience({ p, errors }: { p: NewCampaignD4Props; errors: Ste
             <p className="d4-ag-hint" role="status">
               Carregando segmentos…
             </p>
+          ) : p.segments.error ? (
+            <LoadError what="os segmentos" onRetry={p.segments.onRetry} />
           ) : p.segments.items.length === 0 ? (
             <p className="d4-ag-hint">
-              Nenhum segmento salvo ainda. <Link href="/campaigns/segments">Gerenciar segmentos</Link>
+              Nenhum segmento salvo ainda. <Link href="/campaigns/segments">Gerenciar segmentos</Link> (sai desta página)
             </p>
           ) : (
             <>
@@ -277,7 +306,7 @@ export function StepAudience({ p, errors }: { p: NewCampaignD4Props; errors: Ste
                 />
               ))}
               <p className="d4-ag-hint">
-                <Link href="/campaigns/segments">Gerenciar segmentos</Link>
+                <Link href="/campaigns/segments">Gerenciar segmentos</Link> (sai desta página)
               </p>
             </>
           )}
@@ -381,6 +410,9 @@ export function fieldTokenLabel(token: string, fields: FieldOptions): string {
   return cf ? `Negócio: ${cf[1]}` : t;
 }
 
+/** O balão formata `_itálico_`, `*negrito*` etc.: num nome técnico de campo isso não vale. */
+const plain = (label: string) => label.replace(/[_*~`]+/g, " ");
+
 /** Texto do template com `{{n}}` mapeado vira `{Rótulo}`; sem mapa, fica `{{n}}`. */
 export function previewParts(
   tpl: TemplateRow,
@@ -390,7 +422,7 @@ export function previewParts(
   const slots = templateVariableSlots(tpl.bodyPreview, tpl.headerPreview, tpl.buttons);
   const vars: TemplateVariableInput[] = templateVariablesFromConfig(slots, components)
     .filter((v) => (v.value ?? "").trim() !== "")
-    .map((v) => ({ ...v, value: `{${fieldTokenLabel(v.value, fields)}}` }));
+    .map((v) => ({ ...v, value: `{${plain(fieldTokenLabel(v.value, fields))}}` }));
   return {
     header: renderTemplatePreview(tpl.headerPreview, templateVariablesOf(vars, "header")),
     body: renderTemplatePreview(tpl.bodyPreview, templateVariablesOf(vars, "body")),
@@ -476,12 +508,7 @@ function TemplateList({ p, errors }: { p: NewCampaignD4Props; errors: StepErrors
     );
   if (p.templates.error)
     return (
-      <div className="d4-cn-inline">
-        <p className="d4-ag-err">Não foi possível carregar os templates.</p>
-        <button type="button" className="d4-btn" onClick={p.templates.onRetry}>
-          Tentar de novo
-        </button>
-      </div>
+      <LoadError what="os templates" onRetry={p.templates.onRetry} />
     );
   if (approved.length === 0)
     return <p className="d4-ag-hint">Nenhum template aprovado neste canal. Crie e aprove um na Meta.</p>;
@@ -527,6 +554,7 @@ function AutomationList({ p, errors }: { p: NewCampaignD4Props; errors: StepErro
         Carregando automações…
       </p>
     );
+  if (p.automations.error) return <LoadError what="as automações" onRetry={p.automations.onRetry} />;
   return (
     <>
       {active.length === 0 ? (
@@ -560,6 +588,8 @@ function AutomationList({ p, errors }: { p: NewCampaignD4Props; errors: StepErro
 
 export function StepMessage({ p, errors, attempted }: { p: NewCampaignD4Props; errors: StepErrors; attempted: boolean }) {
   const chErr = errors.channel;
+  const otherLang =
+    !!p.selectedTemplate && !!p.templateLanguage.trim() && p.selectedTemplate.language !== p.templateLanguage;
   return (
     <div className="d4-cn-msg">
       <div className="d4-cn-col">
@@ -595,7 +625,9 @@ export function StepMessage({ p, errors, attempted }: { p: NewCampaignD4Props; e
                 extra="Por contato"
                 describedBy={chErr ? "d4cn-ch-err" : undefined}
               />
-              {p.channels.items.length === 0 ? (
+              {p.channels.error ? (
+                <LoadError what="os canais" onRetry={p.channels.onRetry} />
+              ) : p.channels.items.length === 0 ? (
                 <p className="d4-ag-hint">
                   Nenhum canal compatível conectado. Conecte um canal WhatsApp em Configurações → Canais.
                 </p>
@@ -635,7 +667,16 @@ export function StepMessage({ p, errors, attempted }: { p: NewCampaignD4Props; e
                 onChange={(e) => p.onTemplateLanguageChange(e.target.value)}
                 placeholder="pt_BR"
                 autoComplete="off"
+                aria-invalid={errors.language ? true : undefined}
+                aria-describedby={errors.language ? "d4cn-lang-err" : otherLang ? "d4cn-lang-warn" : undefined}
               />
+              {errors.language ? (
+                <FieldError id="d4cn-lang-err">{errors.language}</FieldError>
+              ) : otherLang ? (
+                <p id="d4cn-lang-warn" className="d4-ag-hint" role="status">
+                  Não há versão aprovada de “{p.templateName}” em {p.templateLanguage}. A Meta pode recusar o envio.
+                </p>
+              ) : null}
             </div>
             <div id="d4cn-mapping">{p.mapper(attempted)}</div>
           </>
@@ -688,8 +729,7 @@ export function StepSchedule({
   const max = p.type === "TEXT" ? 20 : 80;
   const dateErr = errors.date;
   const picked = when === "date" && p.scheduledAt ? p.scheduledAt : "";
-  const ms = picked ? new Date(picked).getTime() : NaN;
-  const past = !Number.isNaN(ms) && ms < nowMs;
+  const past = isPast(picked, nowMs);
   const hh = picked ? Number(picked.slice(11, 13)) : NaN;
   const offHours = !past && !Number.isNaN(hh) && (hh >= 20 || hh < 8);
   return (
@@ -720,6 +760,7 @@ export function StepSchedule({
           <input
             id="d4cn-date"
             type="datetime-local"
+            max="9999-12-31T23:59"
             className="d4-cn-input"
             value={p.scheduledAt}
             onChange={(e) => {
@@ -739,11 +780,7 @@ export function StepSchedule({
         </div>
       ) : null}
 
-      {past ? (
-        <Callout tone="warning" icon={IconAlertTriangle} role="status">
-          <p>Esta data já passou. A campanha vai sair assim que for lançada.</p>
-        </Callout>
-      ) : null}
+      {past ? <PastDate /> : null}
       {offHours ? (
         <Callout tone="info" icon={IconInfoCircle} role="status">
           <p>Fora do horário comercial. Este envio começa às {picked.slice(11, 16)}. Você pode manter se quiser.</p>
@@ -777,8 +814,10 @@ export function StepSchedule({
 export function StepReview({
   p,
   facts,
+  past,
 }: {
   p: NewCampaignD4Props;
+  past: boolean;
   facts: { label: string; value: string }[];
 }) {
   const a = p.audience;
@@ -807,6 +846,8 @@ export function StepReview({
       </section>
 
       <MessagePreview p={p} />
+
+      {past ? <PastDate /> : null}
 
       <Callout tone="info" icon={IconInfoCircle}>
         <p>A campanha é criada como rascunho. Nada é enviado agora: para enviar, abra a campanha e toque em Lançar.</p>

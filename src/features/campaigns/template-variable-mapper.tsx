@@ -195,11 +195,17 @@ export function CampaignTemplateVariableMapper({
       checked: headerMediaSource === v,
       onChange: () => setHeaderMediaSource(v),
     });
-    const err = missingHeader
-      ? `Selecione o campo com a URL da ${mediaLabel}.`
-      : missingText === 1
+    const err = [
+      missingHeader ? `Selecione o campo com a URL da ${mediaLabel}.` : "",
+      missingText === 1
         ? "1 variável sem campo. A Meta rejeita o envio."
-        : `${missingText} variáveis sem campo. A Meta rejeita o envio.`;
+        : missingText > 1
+          ? `${missingText} variáveis sem campo. A Meta rejeita o envio.`
+          : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const errId = `${uid}-err`;
     const hasErr = showErrors && (missingText > 0 || missingHeader);
     return (
       <fieldset className="d4-cn-vars" data-testid="d4-cn-vars">
@@ -245,6 +251,7 @@ export function CampaignTemplateVariableMapper({
                   className="d4-ag-select d4-cn-sel"
                   aria-label={`Campo com a URL da ${mediaLabel}`}
                   aria-invalid={hasErr && missingHeader ? true : undefined}
+                  aria-describedby={hasErr && missingHeader ? errId : undefined}
                   value={headerMediaToken}
                   onChange={(e) => setHeaderMediaToken(e.target.value)}
                 >
@@ -275,6 +282,7 @@ export function CampaignTemplateVariableMapper({
                 id={id}
                 className="d4-ag-select d4-cn-sel"
                 aria-invalid={hasErr && !value.trim() ? true : undefined}
+                aria-describedby={hasErr && !value.trim() ? errId : undefined}
                 value={value}
                 onChange={(e) => setVars((prev) => setTemplateVariableValue(prev, slot, e.target.value))}
               >
@@ -300,7 +308,7 @@ export function CampaignTemplateVariableMapper({
 
         {fieldsQuery.isLoading ? <p className="d4-ag-hint">Carregando campos do negócio…</p> : null}
         {hasErr ? (
-          <p className="d4-ag-err" role="alert" data-d4-cn-err>
+          <p id={errId} className="d4-ag-err" role="alert" data-d4-cn-err>
             {err}
           </p>
         ) : null}

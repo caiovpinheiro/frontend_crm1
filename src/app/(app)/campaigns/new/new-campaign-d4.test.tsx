@@ -16,6 +16,8 @@ const h = vi.hoisted(() => ({
   previewCalls: [] as unknown[],
   previewCount: 3,
   created: false,
+  pending: false,
+  refetchSegments: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: h.push }) }));
@@ -53,11 +55,11 @@ vi.mock("@/features/campaigns/hooks", async () => {
   const q = <T,>(data: T) => ({ data, isLoading: false, isError: false, refetch: vi.fn() });
   return {
     useChannels: () => q(CHANNELS),
-    useSegments: () => q(SEGMENTS),
+    useSegments: () => ({ ...q(SEGMENTS), refetch: h.refetchSegments }),
     useAudienceOptions: () => q(OPTIONS),
     useTemplates: () => q(TEMPLATES),
     useAutomations: () => q(AUTOMATIONS),
-    useCreateCampaign: () => ({ mutate: h.createMutate, isPending: false, isSuccess: h.created }),
+    useCreateCampaign: () => ({ mutate: h.createMutate, isPending: h.pending, isSuccess: h.created }),
     usePreviewAudience: () => {
       const [vars, setVars] = React.useState<unknown>(undefined);
       return {
@@ -104,6 +106,8 @@ beforeEach(() => {
   h.previewCalls.length = 0;
   h.previewCount = 3;
   h.created = false;
+  h.pending = false;
+  h.refetchSegments.mockReset();
   fetchMock.mockClear();
   vi.stubGlobal("fetch", fetchMock);
 });
@@ -186,7 +190,7 @@ describe("Nova campanha D4 · corpo do POST", () => {
     });
   });
 
-  it("nunca chama /launch nem outra rota além do POST de criação", () => {
+  it("cria uma vez só, sem fetch de envio, e a revisão diz que é rascunho (o e2e confere a rede)", () => {
     render(<Page />);
     typeName();
     next();
@@ -216,6 +220,81 @@ describe("Nova campanha D4 · navegação e erros", () => {
     view.rerender(<Page />);
     fireEvent.click(screen.getByRole("button", { name: "Criando…" }));
     expect(h.createMutate).toHaveBeenCalledTimes(1);
+  });
+
+  it("com o envio em andamento, o botão não cria de novo", () => {
+    const view = render(<Page />);
+    typeName();
+    next();
+    fireEvent.click(radio(/Último canal conversado/));
+    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    next();
+    next();
+    h.pending = true;
+    view.rerender(<Page />);
+    fireEvent.click(screen.getByRole("button", { name: "Criando…" }));
+    expect(h.createMutate).not.toHaveBeenCalled();
+  });
+
+  it("idioma: a revisão mostra o mesmo idioma que vai no POST", () => {
+    render(<Page />);
+    typeName();
+    next();
+    fireEvent.click(radio(/Último canal conversado/));
+    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    const lang = screen.getByLabelText("Idioma");
+
+    fireEvent.change(lang, { target: { value: " " } });
+    next();
+    expect(screen.getByText("Informe o idioma do template.")).toBeTruthy();
+    expect(stepTitle().textContent).toBe("O que será enviado");
+
+    fireEvent.change(lang, { target: { value: "es" } });
+    expect(screen.getByText(/Não há versão aprovada de “boas_vindas” em es/)).toBeTruthy();
+    // há versão nesse idioma: ela passa a ser a escolhida
+    fireEvent.change(lang, { target: { value: "en_US" } });
+    expect((radio(/boas_vindas.*en_US/) as HTMLInputElement).checked).toBe(true);
+    expect(screen.queryByText(/Não há versão aprovada/)).toBeNull();
+
+    next();
+    next();
+    expect(screen.getAllByText("Template boas_vindas (en_US)").length).toBe(2);
+    expect(screen.queryByText(/boas_vindas \(pt_BR\)/)).toBeNull();
+    create();
+    expect(h.createMutate.mock.calls[0][0]).toMatchObject({ templateName: "boas_vindas", templateLanguage: "en_US" });
+  });
+
+  it("velocidade: passar por Texto livre não muda a de quem volta para Template", () => {
+    render(<Page />);
+    typeName();
+    next();
+    fireEvent.click(radio(/Texto livre/));
+    fireEvent.click(radio(/Template Meta/));
+    fireEvent.click(radio(/Último canal conversado/));
+    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    next();
+    next();
+    expect(screen.getByText("80 msgs/s")).toBeTruthy();
+    create();
+    expect(h.createMutate.mock.calls[0][0].sendRate).toBe(80);
+  });
+
+  it("segmentos: relê ao abrir e ao voltar para a janela", () => {
+    render(<Page />);
+    expect(h.refetchSegments).toHaveBeenCalledTimes(1);
+    fireEvent.focus(window);
+    expect(h.refetchSegments).toHaveBeenCalledTimes(2);
+  });
+
+  it("trocar o público tira o número antigo na hora, antes de a contagem nova chegar", async () => {
+    render(<Page />);
+    await screen.findByText("contatos na audiência", undefined, { timeout: 2000 });
+    fireEvent.click(screen.getByRole("button", { name: "Segmento salvo" }));
+    fireEvent.click(radio(/Clientes VIP/));
+    expect(screen.queryByText("contatos na audiência")).toBeNull();
+    expect(screen.getByText(/Contando contatos/)).toBeTruthy();
+    await screen.findByText("contatos na audiência", undefined, { timeout: 2000 });
+    expect(h.previewCalls.at(-1)).toEqual({ tagIds: ["t1"], hasPhone: true });
   });
 
   it("o stepper não deixa pular etapa que ainda não foi alcançada", () => {
@@ -322,6 +401,15 @@ describe("Nova campanha D4 · navegação e erros", () => {
     expect(screen.getByText(/Fora do horário comercial. Este envio começa às 22:30/)).toBeTruthy();
     next();
     expect(stepTitle().textContent).toBe("Revise antes de criar");
+    expect(screen.getAllByText("01/01/2099 às 22:30").length).toBeGreaterThan(1);
+    expect(screen.queryByText(/já passou/)).toBeNull();
+
+    // com data passada, a revisão repete o aviso e mostra o ano
+    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    fireEvent.change(screen.getByLabelText("Dia e hora"), { target: { value: "2020-01-01T10:00" } });
+    next();
+    expect(screen.getAllByText("01/01/2020 às 10:00").length).toBeGreaterThan(1);
+    expect(screen.getByText(/já passou/)).toBeTruthy();
   });
 
   it("o erro do servidor aparece na revisão como alerta", () => {

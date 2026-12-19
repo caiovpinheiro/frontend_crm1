@@ -146,12 +146,23 @@ export default function NewCampaignClientPage() {
   );
 
   const [sendRate, setSendRate] = useState(80);
+  const d4Rate = type === "TEXT" ? Math.min(sendRate, 20) : sendRate;
   const [scheduledAt, setScheduledAt] = useState("");
   const nameInputRef = useRef<HTMLInputElement>(null);
 
   const channelsQuery = useChannels(isAuth);
   const segmentsQuery = useSegments(isAuth);
   const optionsQuery = useAudienceOptions(isAuth);
+  // D4: a tela de segmentos não avisa este cache; sem isto, quem edita um
+  // segmento e volta veria o resumo e a contagem antigos.
+  const refetchSegments = segmentsQuery.refetch;
+  useEffect(() => {
+    if (!d4 || !isAuth) return;
+    const refresh = () => void refetchSegments();
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [d4, isAuth, refetchSegments]);
 
   const providerRequired =
     type === "TEXT" ? "BAILEYS_MD" : "META_CLOUD_API";
@@ -267,7 +278,8 @@ export default function NewCampaignClientPage() {
       name: name.trim(),
       type,
       useLastConversationChannel,
-      sendRate,
+      // D4: texto livre vai até 20 e a tela mostra 20 (a clássica mostra 20 e envia o valor antigo).
+      sendRate: d4 ? d4Rate : sendRate,
     };
     if (!useLastConversationChannel) body.channelId = channelId;
     if (audienceMode === "segment") body.segmentId = segmentId;
@@ -336,9 +348,13 @@ export default function NewCampaignClientPage() {
           setType(t);
           setChannelId("");
           clearTemplate();
-          if (t === "TEXT") setSendRate((r) => Math.min(r, 20));
         }}
-        channels={{ loading: channelsQuery.isLoading, items: availableChannels }}
+        channels={{
+          loading: channelsQuery.isLoading,
+          error: channelsQuery.isError,
+          onRetry: () => void channelsQuery.refetch(),
+          items: availableChannels,
+        }}
         useLastConversationChannel={useLastConversationChannel}
         channelId={channelId}
         channelChosen={useLastConversationChannel || Boolean(channelId)}
@@ -350,7 +366,12 @@ export default function NewCampaignClientPage() {
         }}
         audienceMode={audienceMode}
         onAudienceModeChange={setAudienceMode}
-        segments={{ loading: segmentsQuery.isLoading, items: segmentsQuery.data ?? [] }}
+        segments={{
+          loading: segmentsQuery.isLoading,
+          error: segmentsQuery.isError && !segmentsQuery.data,
+          onRetry: () => void segmentsQuery.refetch(),
+          items: segmentsQuery.data ?? [],
+        }}
         segmentId={segmentId}
         onSegmentChange={setSegmentId}
         filters={filters}
@@ -379,7 +400,18 @@ export default function NewCampaignClientPage() {
           if (t.language) setTemplateLanguage(t.language);
           setD4TplKey(`${t.name}|${t.language}`);
         }}
-        onTemplateLanguageChange={setTemplateLanguage}
+        onTemplateLanguageChange={(lang) => {
+          setTemplateLanguage(lang);
+          // Existe a versão nesse idioma: passa a ser ela (texto, variáveis e prévia certos).
+          const key = `${templateName}|${lang}`;
+          const variant = (templatesQuery.data ?? []).some(
+            (t) => t.status === "APPROVED" && `${t.name}|${t.language}` === key,
+          );
+          if (variant && key !== d4TplKey) {
+            setTemplateComponents(null);
+            setD4TplKey(key);
+          }
+        }}
         mapper={(showErrors) =>
           selectedTemplate && templateNeedsVariableMapping(selectedTemplate) ? (
             <CampaignTemplateVariableMapper
@@ -390,12 +422,17 @@ export default function NewCampaignClientPage() {
             />
           ) : null
         }
-        automations={{ loading: automationsQuery.isLoading, items: automationsQuery.data ?? [] }}
+        automations={{
+          loading: automationsQuery.isLoading,
+          error: automationsQuery.isError,
+          onRetry: () => void automationsQuery.refetch(),
+          items: automationsQuery.data ?? [],
+        }}
         automationId={automationId}
         onAutomationChange={setAutomationId}
         textContent={textContent}
         onTextChange={setTextContent}
-        sendRate={sendRate}
+        sendRate={d4Rate}
         onSendRateChange={setSendRate}
         scheduledAt={scheduledAt}
         onScheduledAtChange={setScheduledAt}

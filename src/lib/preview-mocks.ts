@@ -259,10 +259,12 @@ function campaignId(u: URL) {
 
 /* ── Campanhas: assistente "Nova campanha" (/campaigns/new) ── */
 // Formato que a tela lê em `GET /api/channels` (chave `channels`); `items` segue
-// em CHANNELS para os outros leitores. Só WhatsApp: é o que a tela de campanha usa.
+// em CHANNELS para os outros leitores.
 const CAMPAIGN_API_CHANNELS = [
   { id: "ch-1", name: "WhatsApp Vendas",    type: "WHATSAPP", provider: "META_CLOUD_API", status: "CONNECTED",    phoneNumber: "+5511999990017" },
   { id: "ch-2", name: "WhatsApp Suporte",   type: "WHATSAPP", provider: "META_CLOUD_API", status: "CONNECTED",    phoneNumber: "+5511999990018" },
+  { id: "ch-3", name: "Instagram DMs",      type: "INSTAGRAM", provider: "INSTAGRAM",     status: "CONNECTED",    phoneNumber: null },
+  { id: "ch-4", name: "Chat do Site",       type: "WEBCHAT",   provider: "WEBCHAT",       status: "DISCONNECTED", phoneNumber: null },
   { id: "ch-5", name: "WhatsApp Promoções", type: "WHATSAPP", provider: "BAILEYS_MD",     status: "CONNECTED",    phoneNumber: "+5511999990019" },
   { id: "ch-6", name: "WhatsApp Antigo",    type: "WHATSAPP", provider: "META_CLOUD_API", status: "DISCONNECTED", phoneNumber: "+5511999990020" },
 ];

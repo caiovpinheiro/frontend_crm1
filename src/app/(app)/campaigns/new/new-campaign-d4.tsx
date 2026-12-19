@@ -24,6 +24,7 @@ import type {
 import { PageTourButton } from "@/features/product-tour";
 
 import {
+  isPast,
   shortWhen,
   StepAudience,
   StepMessage,
@@ -39,12 +40,14 @@ export type D4Audience =
   | { status: "error" }
   | { status: "ready"; count: number; sample: { id: string; name: string; phone: string }[] };
 
+type Loadable<T> = { loading: boolean; error: boolean; items: T[]; onRetry: () => void };
+
 export interface NewCampaignD4Props {
   name: string;
   onNameChange: (v: string) => void;
   type: CampaignType;
   onTypeChange: (t: CampaignType) => void;
-  channels: { loading: boolean; items: ChannelRow[] };
+  channels: Loadable<ChannelRow>;
   useLastConversationChannel: boolean;
   channelId: string;
   /** Há canal escolhido (ou "último canal"): libera a lista de templates. */
@@ -52,7 +55,7 @@ export interface NewCampaignD4Props {
   onChannelChange: (next: { useLast: boolean; channelId: string }) => void;
   audienceMode: "filters" | "segment";
   onAudienceModeChange: (m: "filters" | "segment") => void;
-  segments: { loading: boolean; items: SegmentRow[] };
+  segments: Loadable<SegmentRow>;
   segmentId: string;
   onSegmentChange: (id: string) => void;
   filters: CampaignFilters;
@@ -65,7 +68,7 @@ export interface NewCampaignD4Props {
   effectiveFilters: CampaignFilters | null;
   audience: D4Audience;
   onAudienceRetry: () => void;
-  templates: { loading: boolean; error: boolean; items: TemplateRow[]; onRetry: () => void };
+  templates: Loadable<TemplateRow>;
   selectedTemplate: TemplateRow | null;
   /** `nome|idioma` do template escolhido ("" = nenhum). */
   selectedTemplateKey: string;
@@ -77,7 +80,7 @@ export interface NewCampaignD4Props {
   onTemplateLanguageChange: (v: string) => void;
   /** O mapeador de variáveis (lógica única, em `template-variable-mapper.tsx`). */
   mapper: (showErrors: boolean) => React.ReactNode;
-  automations: { loading: boolean; items: AutomationRow[] };
+  automations: Loadable<AutomationRow>;
   automationId: string;
   onAutomationChange: (id: string) => void;
   textContent: string;
@@ -113,8 +116,13 @@ function validateStep(n: number, p: NewCampaignD4Props, when: When): { key: stri
     if (p.type === "TEMPLATE") {
       if (!p.templateName) {
         out.push({ key: "template", id: "d4cn-template-first", msg: "Escolha um template aprovado." });
-      } else if (p.mappingIncomplete) {
-        out.push({ key: "mapping", id: "d4cn-mapping", msg: "Preencha as variáveis do template." });
+      } else {
+        if (!p.templateLanguage.trim()) {
+          out.push({ key: "language", id: "d4cn-lang", msg: "Informe o idioma do template." });
+        }
+        if (p.mappingIncomplete) {
+          out.push({ key: "mapping", id: "d4cn-mapping", msg: "Preencha as variáveis do template." });
+        }
       }
     } else if (p.type === "TEXT") {
       if (!p.textContent.trim()) {
@@ -124,7 +132,7 @@ function validateStep(n: number, p: NewCampaignD4Props, when: When): { key: stri
       out.push({ key: "automation", id: "d4cn-automation-first", msg: "Selecione uma automação ativa." });
     }
   } else if (n === 3) {
-    if (when === "date" && !p.scheduledAt) {
+    if (when === "date" && Number.isNaN(new Date(p.scheduledAt).getTime())) {
       out.push({ key: "date", id: "d4cn-date", msg: "Escolha o dia e a hora do envio." });
     }
   }
@@ -156,6 +164,13 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
   React.useEffect(() => {
     if (focusReq) focusId(focusReq.id);
   }, [focusReq]);
+
+  // Parado na revisão, o horário escolhido pode vencer: o aviso acompanha o relógio.
+  React.useEffect(() => {
+    if (when !== "date") return;
+    const t = setInterval(() => setNowMs(Date.now()), 30_000);
+    return () => clearInterval(t);
+  }, [when]);
 
   const errorsOf = (n: number): StepErrors => {
     if (!attempted[n]) return {};
@@ -205,7 +220,7 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
     p.onCreate();
   }
 
-  const tplLabel = p.selectedTemplate ? `${p.selectedTemplate.name} (${p.selectedTemplate.language})` : p.templateName;
+  const tplLabel = p.selectedTemplate ? `${p.selectedTemplate.name} (${p.templateLanguage.trim() || "sem idioma"})` : p.templateName;
   const segName = p.segments.items.find((s) => s.id === p.segmentId)?.name ?? "";
   const channelName = p.useLastConversationChannel
     ? "Último canal conversado"
@@ -328,7 +343,7 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
                 }}
               />
             ) : null}
-            {step === 4 ? <StepReview p={p} facts={facts} /> : null}
+            {step === 4 ? <StepReview p={p} facts={facts} past={when === "date" && isPast(p.scheduledAt, nowMs)} /> : null}
 
             <div className="d4-cn-foot">
               {step === 1 ? (
