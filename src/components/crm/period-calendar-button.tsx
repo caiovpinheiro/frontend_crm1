@@ -14,6 +14,8 @@ import { format, isSameDay, parseISO, startOfDay, subDays } from "date-fns"
 import { Calendar } from "lucide-react"
 
 import { DATE_PICKER_PORTAL_SELECTOR, DatePicker } from "@/components/ui/date-picker"
+import { D4Layer } from "@/components/crm/d4/d4-layer"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { cn } from "@/lib/utils"
 
 import type { DateRange } from "@/components/crm/date-range-picker"
@@ -119,6 +121,7 @@ export function PeriodCalendarButton({
    */
   d4Label?: string
 }) {
+  const d4 = useUiD4Active()
   const [open, setOpen] = useState(false)
   const lastRequest = useRef(openRequest)
   useEffect(() => {
@@ -164,7 +167,7 @@ export function PeriodCalendarButton({
   }, [align])
 
   useLayoutEffect(() => {
-    if (!open) {
+    if (!open || d4) {
       setCoords(null)
       return
     }
@@ -181,10 +184,10 @@ export function PeriodCalendarButton({
       window.removeEventListener("resize", updateCoords)
       window.removeEventListener("scroll", updateCoords, true)
     }
-  }, [open, updateCoords])
+  }, [open, d4, updateCoords])
 
   useEffect(() => {
-    if (!open) return
+    if (!open || d4) return
     function onPointerDown(e: PointerEvent) {
       const t = e.target as Node
       if (triggerRef.current?.contains(t)) return
@@ -202,7 +205,7 @@ export function PeriodCalendarButton({
       document.removeEventListener("pointerdown", onPointerDown)
       document.removeEventListener("keydown", onKey)
     }
-  }, [open])
+  }, [open, d4])
 
   return (
     <>
@@ -247,7 +250,24 @@ export function PeriodCalendarButton({
         <Calendar className="size-4" aria-hidden="true" />
       </button>
       )}
-      {open && typeof document !== "undefined"
+      {d4 ? (
+        <D4Layer
+          open={open}
+          onClose={() => setOpen(false)}
+          anchor={triggerRef}
+          align={align}
+          // O gatilho-âncora é invisível: quem abriu recebe o foco por `onClosed`.
+          restoreFocus={!anchorOnly}
+          role="dialog"
+          aria-labelledby={labelId}
+          className="d4-layer-pad w-[28rem]"
+        >
+          <p id={labelId} className="mb-3 text-sm font-semibold text-foreground">
+            Período
+          </p>
+          {children}
+        </D4Layer>
+      ) : open && typeof document !== "undefined"
         ? createPortal(
             <div
               ref={panelRef}

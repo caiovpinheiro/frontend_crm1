@@ -291,16 +291,12 @@
   .ui-d4 .d4-dist-table tbody tr { margin-bottom: 0; }
 }
 
-/* Diálogos da Distribuição no celular: folha presa embaixo (o `<dialog>` vai para o body, por isso a marca fica no body). */
+/* Diálogos da Distribuição no celular (o `<dialog>` vai para o body, por isso a marca fica no body).
+   A folha de baixo em si é a padrão, em d4-overlays.css. */
 @media (max-width: 760px) {
-  .ui-d4 .d4-dist-on [data-d4-part="dlg"] { z-index: 70; align-items: flex-end; padding: 0; }
+  .ui-d4 .d4-dist-on [data-d4-part="dlg"] { z-index: 70; }
   .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"]:is(form) { --d4-dlg-pb: env(safe-area-inset-bottom, 0px); }
-  .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"] { width: 100%; max-width: none; max-height: calc(100dvh - 40px); margin: 0; border-radius: 28px 28px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
-  .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"]::before { content: ""; position: absolute; top: 8px; left: 50%; z-index: 1; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--d-divider); }
   .ui-d4 .d4-dist-on [data-d4-part="dlg-head"] { padding-top: 28px; }
-  .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] { flex-direction: column-reverse; align-items: stretch; }
-  .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > * { width: 100%; min-height: 48px; margin-right: 0; }
-  .ui-d4 .d4-dist-on [data-d4-part="dlg-close"] { width: 44px; height: 44px; }
   .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"] [role="radio"] { min-height: 44px; }
 }
 

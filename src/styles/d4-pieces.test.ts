@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { UI_D4_CLASS } from "@/lib/ui-variant";
 
 /** Peças da D4: o arquivo principal e os blocos por tela (mesmas regras). */
-const PIECE_FILES = ["d4-pieces.css", "d4-reports.css", "d4-campanha-nova.css", "d4-distribution.css"];
+const PIECE_FILES = ["d4-overlays.css", "d4-pieces.css", "d4-reports.css", "d4-campanha-nova.css", "d4-distribution.css"];
 const css = PIECE_FILES.map((f) =>
   readFileSync(join(__dirname, f), "utf8"),
 ).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");

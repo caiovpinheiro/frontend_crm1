@@ -2,6 +2,7 @@
 @import "../styles/ds-tokens.css";
 /* Nova interface (D4): só vale com a classe `ui-d4` no <html>. */
 @import "../styles/d4-tokens.css";
+@import "../styles/d4-overlays.css";
 @import "../styles/d4-pieces.css";
 @import "../styles/d4-distribution.css";
 @import "../styles/d4-campanha-nova.css";

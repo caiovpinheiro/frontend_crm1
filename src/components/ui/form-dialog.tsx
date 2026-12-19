@@ -3,11 +3,13 @@
 import * as React from "react";
 import { Plus } from "lucide-react";
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -110,6 +112,8 @@ export interface FormDialogProps {
    * andamento). Backdrop click, ESC e DialogClose sao ignorados.
    */
   busy?: boolean;
+  /** Só D4: há alteração não salva; fechar pergunta "Descartar alterações?" (ver Dialog). */
+  dirty?: boolean;
   /** Classes adicionais aplicadas ao corpo rolavel. */
   bodyClassName?: string;
   /** Classes adicionais aplicadas ao painel do modal. */
@@ -130,12 +134,14 @@ export function FormDialog({
   size = "md",
   footer,
   busy = false,
+  dirty = false,
   bodyClassName,
   className,
   headerAccessory,
   mobileFullScreen = false,
   children,
 }: FormDialogProps) {
+  const d4 = useUiD4Active();
   const handleOpenChange = React.useCallback(
     (next: boolean) => {
       if (busy && !next) return;
@@ -143,6 +149,37 @@ export function FormDialog({
     },
     [busy, onOpenChange],
   );
+
+  if (d4) {
+    return (
+      <Dialog open={open} onOpenChange={handleOpenChange} busy={busy} dirty={dirty}>
+        <DialogContent
+          size={SIZE_TO_DIALOG[size]}
+          panelClassName={cn(mobileFullScreen && "d4-dlg-tall", className)}
+          bodyClassName="flex flex-col gap-0 overflow-hidden p-0"
+        >
+          <DialogHeader className={cn("shrink-0 px-6 pb-2 pe-[72px] pt-6", headerAccessory && "pe-28")}>
+            <div className="flex items-start gap-3">
+              {icon ? <span className="flex shrink-0 items-center justify-center">{icon}</span> : null}
+              <div className="min-w-0">
+                <DialogTitle>{title}</DialogTitle>
+                {description ? <DialogDescription>{description}</DialogDescription> : null}
+              </div>
+            </div>
+          </DialogHeader>
+          {headerAccessory ? <div className="absolute end-16 top-5 z-10">{headerAccessory}</div> : null}
+          <DialogClose />
+          <div
+            data-d4-part="dlg-body"
+            className={cn("min-h-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden px-6 py-4", bodyClassName)}
+          >
+            {children}
+          </div>
+          {footer ? <DialogFooter className="shrink-0 px-6 pb-6 pt-4">{footer}</DialogFooter> : null}
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>

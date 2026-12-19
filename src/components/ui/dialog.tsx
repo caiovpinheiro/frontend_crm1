@@ -5,30 +5,21 @@ import { createPortal } from "react-dom";
 import { IconX as X } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
+import { DialogContentD4 } from "@/components/ui/dialog-d4";
+import { DialogContext, useDialogContext } from "@/components/ui/dialog-context";
+import { DialogDiscardPrompt } from "@/components/ui/dialog-discard";
 import { ModalPortalContext } from "@/components/ui/modal-portal-context";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
-
-type DialogContextValue = {
-  open: boolean;
-  onOpenChange?: (open: boolean) => void;
-  /** False until a pointerdown happens while the dialog is already open. */
-  canDismiss: () => boolean;
-};
-
-const DialogContext = React.createContext<DialogContextValue | null>(null);
-
-function useDialogContext(component: string) {
-  const ctx = React.useContext(DialogContext);
-  if (!ctx) {
-    throw new Error(`${component} must be used within <Dialog>`);
-  }
-  return ctx;
-}
 
 export interface DialogProps {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Só D4: ação em andamento; X, Esc e clique fora não fecham. */
+  busy?: boolean;
+  /** Só D4: há alteração não salva; fechar pergunta "Descartar alterações?".
+   * O botão Cancelar entra na regra usando `useDialogRequestClose`. */
+  dirty?: boolean;
   children: React.ReactNode;
 }
 
@@ -36,6 +27,8 @@ function Dialog({
   open: openProp,
   defaultOpen = false,
   onOpenChange,
+  busy = false,
+  dirty = false,
   children,
 }: DialogProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
@@ -58,9 +51,10 @@ function Dialog({
       allowDismiss.current = true;
     };
     window.addEventListener("pointerdown", unlock, { capture: true, once: true });
-    // Só na D4: o Esc também libera (quem abriu pelo teclado, ou sem clicar de novo, precisa conseguir fechar).
+    // Só na D4: qualquer tecla também libera (quem abriu pelo teclado precisa
+    // conseguir fechar). `repeat` é a tecla que abriu, ainda apertada.
     const unlockKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") unlock();
+      if (!e.repeat) unlock();
     };
     if (d4) window.addEventListener("keydown", unlockKey, true);
     return () => {
@@ -80,14 +74,47 @@ function Dialog({
     [isControlled, onOpenChange]
   );
 
+  const [asking, setAsking] = React.useState(false);
+  // Fechou por fora (salvou, trocou de rota): a pergunta não sobrevive.
+  if (asking && !open) setAsking(false);
+
+  const requestClose = React.useCallback(() => {
+    if (d4) {
+      if (!allowDismiss.current || busy) return;
+      if (dirty) {
+        setAsking(true);
+        return;
+      }
+    }
+    setOpen(false);
+  }, [d4, busy, dirty, setOpen]);
+
   const value = React.useMemo(
-    () => ({ open, onOpenChange: setOpen, canDismiss }),
-    [open, setOpen, canDismiss]
+    () => ({ open, onOpenChange: setOpen, canDismiss, requestClose, busy }),
+    [open, setOpen, canDismiss, requestClose, busy]
   );
 
   return (
-    <DialogContext.Provider value={value}>{children}</DialogContext.Provider>
+    <DialogContext.Provider value={value}>
+      {children}
+      {d4 && asking ? (
+        <DialogDiscardPrompt
+          onAnswer={(discard) => {
+            setAsking(false);
+            if (discard) setOpen(false);
+          }}
+        />
+      ) : null}
+    </DialogContext.Provider>
   );
+}
+
+/**
+ * Pedido de fechar para botões próprios da janela (Cancelar): respeita `busy`
+ * e `dirty` na D4; na interface atual só fecha. Use dentro de `<Dialog>`.
+ */
+function useDialogRequestClose(): () => void {
+  return useDialogContext("useDialogRequestClose").requestClose;
 }
 
 /**
@@ -131,11 +158,9 @@ export interface DialogContentProps
   showCloseButton?: boolean;
 }
 
-const DialogContent = React.forwardRef<HTMLDialogElement, DialogContentProps>(
+const DialogContentClassic = React.forwardRef<HTMLDialogElement, DialogContentProps>(
   ({ className, children, size = "md", panelClassName, bodyClassName, showCloseButton: _showCloseButton, ...props }, ref) => {
     const { open, onOpenChange, canDismiss } = useDialogContext("DialogContent");
-    const d4 = useUiD4Active();
-    const titleId = React.useId();
     const internalRef = React.useRef<HTMLDialogElement | null>(null);
     // Nó publicado no contexto de portal: popovers/menus (DropdownGlass) portam
     // pra dentro do `<dialog>` (top-layer) em vez do body, senão ficam atrás do
@@ -219,17 +244,6 @@ const DialogContent = React.forwardRef<HTMLDialogElement, DialogContentProps>(
       return () => el.removeEventListener("close", onClose);
     }, [open, mounted, onOpenChange, canDismiss]);
 
-    // Só na D4: o título dá nome ao diálogo (leitor de tela) — a interface atual não muda.
-    React.useEffect(() => {
-      if (!d4 || !mounted || !open || !portalNode) return;
-      const title = portalNode.querySelector<HTMLElement>('[data-d4-part="dlg-title"], h1, h2');
-      if (!title) return;
-      if (!title.id) title.id = titleId;
-      if (!portalNode.hasAttribute("aria-label") && !portalNode.hasAttribute("aria-labelledby")) {
-        portalNode.setAttribute("aria-labelledby", title.id);
-      }
-    }, [d4, mounted, open, portalNode, titleId]);
-
     const onDialogClick = (e: React.MouseEvent<HTMLDialogElement>) => {
       if (e.target !== internalRef.current) return;
       if (!canDismiss()) return;
@@ -307,6 +321,14 @@ const DialogContent = React.forwardRef<HTMLDialogElement, DialogContentProps>(
     );
   }
 );
+DialogContentClassic.displayName = "DialogContentClassic";
+
+const DialogContent = React.forwardRef<HTMLDialogElement, DialogContentProps>(
+  (props, ref) => {
+    const d4 = useUiD4Active();
+    return d4 ? <DialogContentD4 ref={ref} {...props} /> : <DialogContentClassic ref={ref} {...props} />;
+  }
+);
 DialogContent.displayName = "DialogContent";
 
 const DialogHeader = ({
@@ -367,7 +389,8 @@ export interface DialogCloseProps
 
 const DialogClose = React.forwardRef<HTMLButtonElement, DialogCloseProps>(
   ({ className, children, type = "button", onClick, ...props }, ref) => {
-    const { onOpenChange, canDismiss } = useDialogContext("DialogClose");
+    const { onOpenChange, canDismiss, requestClose, busy } = useDialogContext("DialogClose");
+    const d4 = useUiD4Active();
     return (
       <button
         ref={ref}
@@ -378,8 +401,13 @@ const DialogClose = React.forwardRef<HTMLButtonElement, DialogCloseProps>(
           className
         )}
         aria-label="Fechar"
+        aria-disabled={d4 && busy ? true : undefined}
         onClick={(e) => {
           onClick?.(e);
+          if (d4) {
+            if (!e.defaultPrevented) requestClose();
+            return;
+          }
           if (!e.defaultPrevented && canDismiss()) onOpenChange?.(false);
         }}
         {...props}
@@ -399,4 +427,5 @@ export {
   DialogTitle,
   DialogDescription,
   DialogClose,
+  useDialogRequestClose,
 };

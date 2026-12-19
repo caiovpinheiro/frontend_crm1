@@ -1450,6 +1450,11 @@ html.ui-d4 .v2-root {
   /* conversa aberta no celular (modo imersivo): sem a folga da barra do topo, que some */
   html.ui-d4 .v2-root .v2-screen:has(.d4-ix-mconv) { padding: 0; }
 }
+/* Entrada de janelas e popovers da D4 (protótipo d4-pop). */
+@keyframes d4-pop-in {
+  from { transform: translateY(8px) scale(0.97); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
 @keyframes d4-sheet-up {
   from { transform: translateY(24px); opacity: 0; }
   to { transform: none; opacity: 1; }

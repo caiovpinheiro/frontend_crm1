@@ -63,7 +63,7 @@ describe("d4-tokens.css", () => {
       "--d-scale: 1",
       "--d-scale: 0.88",
     ]);
-    const pieces = [...ler("./d4-pieces.css").matchAll(/[{;]\s*zoom:\s*([^;}]+)/g)];
+    const pieces = [...(ler("./d4-overlays.css") + ler("./d4-pieces.css")).matchAll(/[{;]\s*zoom:\s*([^;}]+)/g)];
     expect(pieces.map((m) => m[1].trim()).filter((v) => !/^var\(--d-scale|^1$/.test(v))).toEqual([]);
     expect(ler("./globals-v2.css")).toMatch(
       /html\.ui-d4 \.v2-root \{\s*--v2-scale: var\(--d-scale, 1\);/,

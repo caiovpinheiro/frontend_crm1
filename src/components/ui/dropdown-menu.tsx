@@ -3,6 +3,9 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 
+import { useLayerDismiss, useLayerPosition } from "@/components/crm/d4/d4-layer";
+import { useModalPortalContainer } from "@/components/ui/modal-portal-context";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 type DropdownMenuContextValue = {
@@ -56,9 +59,11 @@ function DropdownMenu({
 
   const containerRef = React.useRef<HTMLDivElement>(null);
   const contentRef = React.useRef<HTMLDivElement>(null);
+  const d4 = useUiD4Active();
 
   React.useEffect(() => {
-    if (!open) return;
+    // Na D4 quem fecha é a camada (DropdownMenuContentD4).
+    if (!open || d4) return;
     const onPointerDown = (e: PointerEvent) => {
       const t = e.target as Node;
       // O conteúdo agora é renderizado em portal (fora do containerRef), então
@@ -76,7 +81,7 @@ function DropdownMenu({
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, setOpen]);
+  }, [open, setOpen, d4]);
 
   const value = React.useMemo(
     () => ({ open, setOpen, triggerRef, contentRef, contentId }),
@@ -146,7 +151,7 @@ export interface DropdownMenuContentProps
 
 type Coords = { top: number; left?: number; right?: number };
 
-const DropdownMenuContent = React.forwardRef<
+const DropdownMenuContentClassic = React.forwardRef<
   HTMLDivElement,
   DropdownMenuContentProps
 >(({ className, align = "start", onKeyDown, style, ...props }, ref) => {
@@ -251,6 +256,69 @@ const DropdownMenuContent = React.forwardRef<
       {...props}
     />,
     document.body
+  );
+});
+DropdownMenuContentClassic.displayName = "DropdownMenuContentClassic";
+
+/** D4: posição, Esc e clique fora pela camada única, e portal dentro da janela aberta. */
+const DropdownMenuContentD4 = React.forwardRef<
+  HTMLDivElement,
+  DropdownMenuContentProps
+>(({ className, align = "start", style, ...props }, ref) => {
+  const { open, setOpen, contentId, triggerRef, contentRef } =
+    useDropdownMenu("DropdownMenuContent");
+  const modal = useModalPortalContainer();
+  const placement = useLayerPosition(open, triggerRef, contentRef, { align });
+  const dismiss = useLayerDismiss(open, triggerRef, contentRef, () => setOpen(false));
+
+  const mergedRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      (contentRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref != null) ref.current = node;
+    },
+    [ref, contentRef]
+  );
+
+  if (!open || typeof document === "undefined") return null;
+  return createPortal(
+    <div
+      ref={mergedRef}
+      role="menu"
+      aria-labelledby={contentId}
+      className={cn(
+        "z-(--z-popover) min-w-32 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-xl outline-none",
+        className
+      )}
+      {...props}
+      onPointerDownCapture={dismiss.onPointerDownCapture}
+      style={{
+        position: "fixed",
+        top: placement?.top ?? 0,
+        left: placement?.left ?? 0,
+        bottom: "auto",
+        right: "auto",
+        margin: 0,
+        maxHeight: placement?.maxHeight,
+        overflowY: "auto",
+        visibility: placement ? undefined : "hidden",
+        ...style,
+      }}
+    />,
+    modal ?? document.body
+  );
+});
+DropdownMenuContentD4.displayName = "DropdownMenuContentD4";
+
+const DropdownMenuContent = React.forwardRef<
+  HTMLDivElement,
+  DropdownMenuContentProps
+>((props, ref) => {
+  const d4 = useUiD4Active();
+  return d4 ? (
+    <DropdownMenuContentD4 ref={ref} {...props} />
+  ) : (
+    <DropdownMenuContentClassic ref={ref} {...props} />
   );
 });
 DropdownMenuContent.displayName = "DropdownMenuContent";

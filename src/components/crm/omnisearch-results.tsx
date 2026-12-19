@@ -8,6 +8,9 @@ import {
   IconSearch,
 } from "@tabler/icons-react";
 
+import { placeLayer } from "@/components/crm/d4/d4-layer";
+import { useModalPortalContainer } from "@/components/ui/modal-portal-context";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { ChatAvatar } from "@/components/inbox/chat-avatar";
 import { AVATAR_SIZE } from "@/lib/avatar";
 import { cn } from "@/lib/utils";
@@ -31,13 +34,15 @@ export function OmnisearchResultsPanel({
   children: React.ReactNode;
   onSeeAll?: () => void;
 }) {
+  const modal = useModalPortalContainer();
+  const d4 = useUiD4Active();
   return createPortal(
     <div
       data-omnisearch-results
       role="listbox"
       aria-label="Resultados da busca"
       className="fixed z-(--z-popover) flex max-h-[min(32rem,72vh)] flex-col overflow-hidden rounded-[18px] border border-black/[0.06] bg-white shadow-[0_16px_40px_rgba(15,23,42,0.14)]"
-      style={{
+      style={d4 ? panelStyleD4(coords) : {
         top: coords.top,
         left: coords.left,
         width: Math.max(coords.width, 360),
@@ -92,8 +97,22 @@ export function OmnisearchResultsPanel({
         </footer>
       )}
     </div>,
-    document.body,
+    d4 && modal ? modal : document.body,
   );
+}
+
+/** D4: mesma conta de posição das outras camadas (largura real, sem sair da tela, altura que cabe). */
+function panelStyleD4(coords: OmnisearchCoords): React.CSSProperties {
+  const viewport = { width: document.documentElement.clientWidth, height: window.innerHeight };
+  const width = Math.min(Math.max(coords.width, 360), viewport.width - 16);
+  const { top, left, maxHeight } = placeLayer({
+    anchor: { top: coords.top, bottom: coords.top, left: coords.left, right: coords.left + coords.width },
+    size: { width, height: 0 },
+    viewport,
+    offset: 0,
+    flip: false,
+  });
+  return { top, left, width, maxHeight: Math.min(maxHeight, 512) };
 }
 
 export function OmnisearchKbd({ children }: { children: React.ReactNode }) {

@@ -1,0 +1,95 @@
+/* Camadas da D4: janela e camada flutuante (menus, calendários, popovers).
+   Protótipo: d4.html dialog.dlg, .dlg-head/.dlg-body/.dlg-foot/.dlg-close, .popover, folha <=760.
+   Entra ANTES de d4-pieces.css: é a base, e cada tela pode ajustar depois.
+   As partes saem de ui/dialog, ui/form-dialog e crm/d4/d4-layer. */
+
+/* ═══ Janela ═══ */
+/* O <dialog> é sempre a tela toda, mesmo quando a tela antiga pôs largura nele. */
+.ui-d4 [data-d4-part="dlg"]:is(dialog) { width: 100%; max-width: none; height: 100%; max-height: none; overflow: hidden; padding: 24px 12px; }
+.ui-d4 [data-d4-part="dlg"]::backdrop { background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
+/* Portada para o body, fora do .v2-root: recebe a escala aqui. */
+.ui-d4 [data-d4-part="dlg-panel"] { zoom: var(--d-scale, 1); border: 0; border-radius: var(--radius-shell); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); backdrop-filter: none; }
+.ui-d4 [data-d4-part="dlg-panel"]:focus-visible { outline: none; }
+.ui-d4 [data-d4-part="dlg"]:is(dialog) > [data-d4-part="dlg-panel"] { animation: d4-pop-in var(--d-motion-panel, 280ms) var(--d-ease, ease-out); }
+
+.ui-d4 [data-d4-part="dlg-head"] { gap: 4px; padding-top: 24px; text-align: left; }
+.ui-d4 [data-d4-part="dlg-title"] { color: var(--popover-foreground); font: 600 1.125rem/1.5rem var(--font-sans); letter-spacing: normal; text-wrap: balance; }
+.ui-d4 [data-d4-part="dlg-desc"] { margin-top: 4px; color: var(--muted-foreground); font: var(--d-type-body); }
+.ui-d4 [data-d4-part="dlg-head"] > [data-d4-part="dlg-desc"] { margin-top: 0; }
+.ui-d4 [data-d4-part="dlg-ic"] { width: 40px; height: 40px; border-radius: 13px; background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 [data-d4-part="dlg-close"] { display: inline-grid; top: 16px; z-index: 3; width: 40px; height: 40px; place-items: center; border-radius: 50%; color: var(--muted-foreground); opacity: 1; }
+.ui-d4 [data-d4-part="dlg-close"]:hover { background: var(--d-field); color: var(--foreground); }
+.ui-d4 [data-d4-part="dlg-close"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 [data-d4-part="dlg-close"][aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
+.ui-d4 [data-d4-part="dlg-close"] > svg { width: 20px; height: 20px; }
+.ui-d4 [data-d4-part="dlg-foot"] { align-items: center; padding-top: 16px; border-top: 0; background: transparent; }
+
+/* Janela montada direto com DialogHeader/DialogFooter: um só elemento rola, e
+   cabeçalho e rodapé grudam nas pontas. Flex, não grid: em grid o sticky fica
+   preso à própria linha. O bottom negativo desconta o padding de quem rola. */
+.ui-d4 [data-d4-part="dlg-flow"] { display: flex; flex: 1 1 auto; flex-direction: column; gap: 16px; min-height: 0; overflow: hidden auto; padding: 0 24px 24px; }
+.ui-d4 [data-d4-part="dlg-flow"] > * { flex: none; min-width: 0; }
+.ui-d4 [data-d4-part="dlg-flow"] > :first-child:not([data-d4-part]) { margin-top: 24px; }
+.ui-d4 [data-d4-part="dlg-flow"] > form:has(> [data-d4-part="dlg-foot"]) { display: flex; flex-direction: column; gap: 16px; }
+.ui-d4 [data-d4-part="dlg-flow"] [data-d4-part="dlg-head"] { position: sticky; top: 0; z-index: 2; margin: 0 -24px; padding: 24px 24px 8px; background: var(--popover); }
+.ui-d4 [data-d4-part="dlg-flow"]:has(> [data-d4-part="dlg-close"]) [data-d4-part="dlg-head"] { padding-right: 72px; }
+.ui-d4 [data-d4-part="dlg-flow"] [data-d4-part="dlg-foot"] { position: sticky; bottom: -24px; z-index: 2; margin: 0 -24px -24px; padding: 16px 24px 24px; background: var(--popover); }
+
+/* Campos dentro do diálogo: o mesmo campo cheio do protótipo (sem borda, fundo --d-field). */
+.ui-d4 [data-d4-part="dlg-panel"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]),
+.ui-d4 [data-d4-part="dlg-panel"] textarea,
+.ui-d4 [data-d4-part="dlg-panel"] select,
+.ui-d4 [data-d4-part="dlg-panel"] [data-slot="select-trigger"],
+.ui-d4 [data-d4-part="dlg-panel"] [data-dropdown-trigger] { border-color: transparent; border-radius: var(--radius-control); background-color: var(--d-field); color: var(--foreground); box-shadow: none; }
+.ui-d4 [data-d4-part="dlg-panel"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]):hover,
+.ui-d4 [data-d4-part="dlg-panel"] textarea:hover,
+.ui-d4 [data-d4-part="dlg-panel"] select:hover,
+.ui-d4 [data-d4-part="dlg-panel"] [data-slot="select-trigger"]:hover,
+.ui-d4 [data-d4-part="dlg-panel"] [data-dropdown-trigger]:hover { background-color: var(--d-field-hover); }
+.ui-d4 [data-d4-part="dlg-panel"] input::placeholder,
+.ui-d4 [data-d4-part="dlg-panel"] textarea::placeholder { color: var(--muted-foreground); opacity: 1; }
+.ui-d4 [data-d4-part="dlg-panel"] input[aria-invalid="true"],
+.ui-d4 [data-d4-part="dlg-panel"] textarea[aria-invalid="true"] { outline: 2px solid var(--status-danger); outline-offset: 0; }
+/* Rótulo do protótipo: frase normal, sem caixa-alta. */
+.ui-d4 [data-d4-part="dlg-panel"] label { color: var(--foreground); font: var(--d-type-label); letter-spacing: normal; text-transform: none; }
+
+/* Botões do rodapé no formato da D4 (pílula na altura do controle). */
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant] { min-height: var(--d-control); border-radius: var(--radius-pill); box-shadow: none; transform: none; }
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="glass"] { border-color: transparent; background: var(--d-field); color: var(--foreground); backdrop-filter: none; }
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="glass"]:hover { background: var(--d-field-hover); }
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="primary"] { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="danger"] { background: var(--status-danger-solid); color: var(--status-danger-solid-fg); }
+/* Rodapé: [Cancelar sem fundo][Ação]. Com ação de perigo o Cancelar mantém o fundo (protótipo §2.7). */
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"]:not(:has(> [data-d4-variant="danger"])) > [data-d4-variant="glass"]:first-child:not(:last-child) { background: transparent; }
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"]:not(:has(> [data-d4-variant="danger"])) > [data-d4-variant="glass"]:first-child:not(:last-child):hover { background: var(--d-field); }
+
+/* ═══ Camada flutuante (d4-layer.tsx) ═══
+   A casca tem a posição em px da janela; a escala fica no painel de dentro. */
+.ui-d4 .d4-layer { position: fixed; z-index: var(--z-popover, 80); }
+.ui-d4 .d4-layer-panel { zoom: var(--d-scale, 1); box-sizing: border-box; max-width: calc((100vw - 16px) / var(--d-scale, 1)); max-height: calc(var(--d4-layer-h, 70dvh) / var(--d-scale, 1)); overflow: auto; overscroll-behavior: contain; border-radius: 18px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); }
+.ui-d4 .d4-layer-panel:focus { outline: none; }
+.ui-d4 .d4-layer:not([data-sheet]) > .d4-layer-panel { animation: d4-pop-in var(--d-motion, 200ms) var(--d-ease, ease-out); }
+.ui-d4 .d4-layer-pad { padding: 16px; }
+.ui-d4 .d4-layer[data-sheet] { inset: 0; display: flex; align-items: flex-end; padding-bottom: var(--d4-kb, 0px); background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
+.ui-d4 .d4-layer[data-sheet] > .d4-layer-panel { position: relative; width: 100%; max-width: none; max-height: calc(100dvh - 40px - var(--d4-kb, 0px)); padding-top: 28px; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); border-radius: 28px 28px 0 0; animation: d4-sheet-up var(--d-motion-panel, 280ms) var(--d-ease, ease-out); }
+.ui-d4 .d4-layer[data-sheet] > .d4-layer-panel::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--border-control); }
+
+/* ═══ Celular: a janela vira folha presa embaixo e sobe com o teclado ═══ */
+@media (max-width: 760px) {
+  .ui-d4 [data-d4-part="dlg"] { align-items: flex-end; padding: 0; }
+  .ui-d4 [data-d4-part="dlg"]:is(dialog) { padding: 0 0 var(--d4-kb, 0px); }
+  .ui-d4 [data-d4-part="dlg-panel"] { width: 100%; max-width: none; max-height: calc(100dvh - 40px - var(--d4-kb, 0px)); margin: 0; border-radius: 28px 28px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .ui-d4 [data-d4-part="dlg"]:is(dialog) > [data-d4-part="dlg-panel"] { animation-name: d4-sheet-up; }
+  .ui-d4 [data-d4-part="dlg-panel"]:is(.d4-dlg-tall) { height: calc(100dvh - 40px - var(--d4-kb, 0px)); }
+  .ui-d4 [data-d4-part="dlg-panel"]::before { content: ""; position: absolute; top: 8px; left: 50%; z-index: 4; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--border-control); }
+  .ui-d4 [data-d4-part="dlg-close"] { right: 12px; width: 44px; height: 44px; }
+  .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] { flex-direction: column-reverse; align-items: stretch; }
+  .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > * { width: 100%; margin-right: 0; }
+  .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > button { min-height: 48px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-d4 [data-d4-part="dlg"]:is(dialog) > [data-d4-part="dlg-panel"] { animation: none; }
+  .ui-d4 .d4-layer > .d4-layer-panel { animation: none; }
+  .ui-d4 .d4-layer[data-sheet] > .d4-layer-panel { animation: none; }
+}

@@ -319,7 +319,6 @@
    O .v2-root aplica a escala à página. Menus e diálogos são portados para o body, fora dela: o
    diálogo é centralizado pelo <dialog> e encolhe inteiro; o menu tem posição em px da janela, então
    só fica mais denso. No toque a escala é 1 e os alvos de 44px continuam. */
-.ui-d4 [data-d4-part="dlg-panel"] { zoom: var(--d-scale, 1); }
 @media (min-width: 768px) and (pointer: fine) {
   .ui-d4 .d4-menu-item { gap: 10px; min-height: 36px; padding: 5px 10px; font-size: var(--text-label); line-height: var(--text-label-lh); }
   .ui-d4 .d4-menu-item > svg { width: 18px; height: 18px; }
@@ -1496,45 +1495,6 @@
 .ui-d4 .d4-scell-desc { max-width: 48ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-stbl tbody tr[data-d4-off] .d4-scell-t { opacity: 0.6; }
 
-/* ===== Diálogos (protótipo d4.html dialog.dlg, .dlg-head/.dlg-foot/.dlg-close, .field/.input/.select) =====
-   O Dialog comum marca as partes com data-d4-part; o visual muda só com a chave ligada.
-   Vale para todo diálogo do CRM (FormDialog, confirmações e os montados à mão). */
-.ui-d4 [data-d4-part="dlg"]::backdrop { background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
-.ui-d4 [data-d4-part="dlg-panel"] { border: 0; border-radius: var(--radius-shell); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); backdrop-filter: none; }
-.ui-d4 [data-d4-part="dlg-head"] { padding-top: 24px; }
-.ui-d4 [data-d4-part="dlg-title"] { color: var(--popover-foreground); font: 600 1.125rem/1.5rem var(--font-sans); letter-spacing: normal; text-wrap: balance; }
-.ui-d4 [data-d4-part="dlg-desc"] { margin-top: 4px; color: var(--muted-foreground); font: var(--d-type-body); }
-.ui-d4 [data-d4-part="dlg-ic"] { width: 40px; height: 40px; border-radius: 13px; background: var(--d-tile); color: var(--d-tile-fg); }
-.ui-d4 [data-d4-part="dlg-close"] { display: inline-grid; top: 12px; width: 40px; height: 40px; place-items: center; border-radius: 50%; color: var(--muted-foreground); opacity: 1; }
-.ui-d4 [data-d4-part="dlg-close"]:hover { background: var(--d-field); color: var(--foreground); }
-.ui-d4 [data-d4-part="dlg-close"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
-.ui-d4 [data-d4-part="dlg-close"] > svg { width: 20px; height: 20px; }
-.ui-d4 [data-d4-part="dlg-foot"] { padding-top: 16px; border-top: 0; background: transparent; }
-
-/* Campos dentro do diálogo: o mesmo campo cheio do protótipo (sem borda, fundo --d-field). */
-.ui-d4 [data-d4-part="dlg-panel"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]),
-.ui-d4 [data-d4-part="dlg-panel"] textarea,
-.ui-d4 [data-d4-part="dlg-panel"] select,
-.ui-d4 [data-d4-part="dlg-panel"] [data-slot="select-trigger"],
-.ui-d4 [data-d4-part="dlg-panel"] [data-dropdown-trigger] { border-color: transparent; border-radius: var(--radius-control); background-color: var(--d-field); color: var(--foreground); box-shadow: none; }
-.ui-d4 [data-d4-part="dlg-panel"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]):hover,
-.ui-d4 [data-d4-part="dlg-panel"] textarea:hover,
-.ui-d4 [data-d4-part="dlg-panel"] select:hover,
-.ui-d4 [data-d4-part="dlg-panel"] [data-slot="select-trigger"]:hover,
-.ui-d4 [data-d4-part="dlg-panel"] [data-dropdown-trigger]:hover { background-color: var(--d-field-hover); }
-.ui-d4 [data-d4-part="dlg-panel"] input::placeholder,
-.ui-d4 [data-d4-part="dlg-panel"] textarea::placeholder { color: var(--muted-foreground); opacity: 1; }
-.ui-d4 [data-d4-part="dlg-panel"] input[aria-invalid="true"],
-.ui-d4 [data-d4-part="dlg-panel"] textarea[aria-invalid="true"] { outline: 2px solid var(--status-danger); outline-offset: 0; }
-/* Rótulo do protótipo: frase normal, sem caixa-alta. */
-.ui-d4 [data-d4-part="dlg-panel"] label { color: var(--foreground); font: var(--d-type-label); letter-spacing: normal; text-transform: none; }
-
-/* Botões do rodapé no formato da D4 (pílula na altura do controle). */
-.ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant] { min-height: var(--d-control); border-radius: var(--radius-pill); box-shadow: none; transform: none; }
-.ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="glass"] { border-color: transparent; background: var(--d-field); color: var(--foreground); backdrop-filter: none; }
-.ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="glass"]:hover { background: var(--d-field-hover); }
-.ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="primary"] { background: var(--primary); color: var(--primary-foreground); }
-.ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="danger"] { background: var(--status-danger-solid); color: var(--status-danger-solid-fg); }
 /* Rótulo de formulário (formLabelClass): frase normal, como .label do protótipo. */
 .ui-d4 .d4-flabel { color: var(--foreground); font: var(--d-type-label); letter-spacing: normal; text-transform: none; }
 
