@@ -67,3 +67,13 @@ export {
 } from "./d4-field-controls";
 export { formatBrlText, formatPhoneText, parseBrlText } from "./d4-field-format";
 export * from "./format";
+export {
+  D4StepPanel,
+  D4Steps,
+  D4StepsFooter,
+  d4StepsSummary,
+  type D4Step,
+  type D4StepPanelProps,
+  type D4StepsFooterProps,
+  type D4StepsProps,
+} from "./d4-steps";

@@ -303,3 +303,37 @@ html.ui-d4[data-rs-drag], html.ui-d4[data-rs-drag] * { cursor: col-resize !impor
   .ui-d4 [data-d4-part="dlg-panel"][data-d4-panel="column"] { animation: none; }
   .ui-d4 [data-d4-part="panel-rs"], .ui-d4 [data-d4-part="panel-rs"]::before { transition: none; }
 }
+
+/* ═══ Passos (peça 8: crm/d4/d4-steps.tsx; mesmo desenho do indicador de Nova automação) ═══
+   Círculo 28 px + rótulo 13/500 + conector 20 × 2; feito = visto verde, atual = cheio, a fazer = apagado. */
+.ui-d4 .d4-steps { display: block; }
+.ui-d4 .d4-steps-list { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; color: var(--muted-foreground); font: var(--d-type-label); }
+.ui-d4 .d4-steps-list > li { display: inline-flex; align-items: center; }
+.ui-d4 .d4-steps-list > li + li::before { content: ""; width: 20px; height: 2px; margin: 0 4px; border-radius: 1px; background: var(--d-divider); }
+.ui-d4 .d4-steps-list > li[data-state="done"] + li::before, .ui-d4 .d4-steps-list > li[data-state="current"]::before { background: var(--status-success-fg); }
+.ui-d4 .d4-steps-list > li[aria-current="step"] { color: var(--foreground); }
+.ui-d4 .d4-steps-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; border: 0; border-radius: var(--radius-pill); background: transparent; color: inherit; font: inherit; }
+.ui-d4 button.d4-steps-btn { cursor: pointer; }
+.ui-d4 button.d4-steps-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-steps-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-steps-n { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--d-field); font: 600 0.75rem/1 var(--font-sans); }
+.ui-d4 .d4-steps-n > svg { width: 14px; height: 14px; }
+.ui-d4 .d4-steps-list > li[aria-current="step"] .d4-steps-n { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 .d4-steps-list > li[data-state="done"] .d4-steps-n { background: var(--status-success-soft); color: var(--status-success-fg); }
+.ui-d4 .d4-steps-compact { display: none; margin: 4px 0 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+@media (hover: hover) { .ui-d4 button.d4-steps-btn:not([aria-disabled="true"]):hover .d4-steps-n { background: var(--status-success-soft-hover, var(--status-success-soft)); } }
+/* Painel de um passo: sempre montado, só o atual aparece. */
+.ui-d4 .d4-step-panel { display: grid; gap: 16px; }
+.ui-d4 .d4-step-panel[hidden] { display: none; }
+.ui-d4 .d4-step-title { margin: 0; color: var(--foreground); font: var(--d-type-section); }
+.ui-d4 .d4-step-title:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 4px; border-radius: 4px; }
+/* Motivo do bloqueio: no espaço à esquerda do rodapé (acima dos botões no celular). */
+.ui-d4 .d4-steps-reason { margin-right: auto; max-width: 60%; color: var(--muted-foreground); font: var(--d-type-meta); }
+@media (max-width: 760px) {
+  .ui-d4 .d4-steps-list .d4-steps-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-steps-list > li + li::before { width: 10px; margin: 0 2px; }
+  .ui-d4 .d4-steps-compact { display: block; }
+  .ui-d4 .d4-steps-n { width: 32px; height: 32px; }
+  .ui-d4 .d4-steps-btn { min-width: 44px; justify-content: center; padding: 0; }
+  .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > .d4-steps-reason { order: 3; max-width: none; text-align: center; }
+}
