@@ -15,6 +15,7 @@ vi.mock("../hooks", () => ({
   useRedistributeResponsible: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
+import { useAnySheetOpen } from "@/components/crm/d4/d4-sheet-open";
 import { EditResponsibleDialog } from "../edit-responsible-dialog";
 import { RedistributeDialog } from "../redistribute-dialog";
 
@@ -70,5 +71,19 @@ describe.each([
       const id = sw.getAttribute("aria-labelledby");
       expect(id && document.getElementById(id)?.textContent).toBeTruthy();
     }
+  });
+});
+
+describe("Editar responsável: janela própria conta como folha aberta (avisos sobem ao topo no celular)", () => {
+  const Probe = () => <i data-testid="sheet">{String(useAnySheetOpen())}</i>;
+  it("na D4 marca a folha enquanto aberta; na atual não marca", () => {
+    h.d4 = false;
+    const a = render(wrap(<><Probe /><EditResponsibleDialog responsible={r} onClose={() => {}} /></>));
+    expect(screen.getByTestId("sheet").textContent).toBe("false");
+    a.unmount();
+    h.d4 = true;
+    const b = render(wrap(<><Probe /><EditResponsibleDialog responsible={r} onClose={() => {}} /></>));
+    expect(screen.getByTestId("sheet").textContent).toBe("true");
+    b.unmount();
   });
 });

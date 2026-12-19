@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { IconCheck, IconLoader2, IconX } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { useModalA11y } from "@/features/distribution/use-modal-a11y";
+import { useSheetOpenMark } from "@/components/crm/d4/d4-sheet-open";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import { useUpdateResponsible } from "@/features/distribution/hooks";
@@ -78,6 +79,8 @@ export function EditResponsibleDialog({
   const panelRef = useRef<HTMLFormElement>(null);
   // Foco preso, devolvido e atributos de diálogo valem só na D4: a interface atual fica como era.
   const d4 = useUiD4Active();
+  // Janela própria (não é <dialog>): no celular, avisos sobem ao topo e não cobrem o Salvar.
+  useSheetOpenMark(d4);
   useModalA11y(panelRef, d4);
   const part = (name: string) => (d4 ? { "data-d4-part": name } : {});
 
