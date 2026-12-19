@@ -27,10 +27,23 @@ import { toast } from "sonner";
 
 import { CampaignsList } from "@/features/campaigns/campaigns-list";
 import { CampaignsMiniDash } from "@/features/campaigns/mini-dash";
-import { useAllCampaigns, useCampaignActions, useCampaigns, useDeleteCampaign } from "@/features/campaigns/hooks";
+import {
+  useAllCampaigns,
+  useCampaignActions,
+  useCampaigns,
+  useChannels,
+  useDeleteCampaign,
+} from "@/features/campaigns/hooks";
 import { CAMPAIGN_STATUS_FILTERS } from "@/features/campaigns/constants";
 import type { CampaignAction, CampaignListItem, CampaignStatus } from "@/features/campaigns/types";
 import { SORT_KEYS, SORT_LABEL, sortCampaigns, type CampaignSortKey } from "@/features/campaigns/viz";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+
+import {
+  CampaignsListD4,
+  CAMPAIGNS_D4_PER_PAGE,
+  type ChannelDownNotice,
+} from "./campaigns-list-d4";
 
 const LIST_PER_PAGE = [6, 12, 24] as const;
 const DEFAULT_PER_PAGE = 6;
@@ -60,20 +73,33 @@ function persistCampaignSort(key: CampaignSortKey) {
   }
 }
 
+/** Status em que a queda do canal interrompe ou impede o envio (aviso D5). */
+const CHANNEL_SENSITIVE: CampaignStatus[] = ["SCHEDULED", "PROCESSING", "SENDING"];
+
 export default function CampaignsClientPage() {
   const router = useRouter();
+  const d4 = useUiD4Active();
   const { status: authStatus } = useSession();
   const isAuthenticated = authStatus === "authenticated";
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useState(DEFAULT_PER_PAGE);
+  const [perPageChoice, setPerPage] = useState(DEFAULT_PER_PAGE);
   const [sortKey, setSortKey] = useState<CampaignSortKey>(DEFAULT_SORT);
   const [view, setView] = useCardsTableView();
   const deleteMutation = useDeleteCampaign();
   const campaignActions = useCampaignActions();
   const { confirm, dialog: confirmDialog } = useConfirm();
+  // Na D4 a página é maior (12/24/48, padrão 12 — D11); o clássico segue 6/12/24.
+  const perPage = d4
+    ? (CAMPAIGNS_D4_PER_PAGE as readonly number[]).includes(perPageChoice)
+      ? perPageChoice
+      : CAMPAIGNS_D4_PER_PAGE[0]
+    : (LIST_PER_PAGE as readonly number[]).includes(perPageChoice)
+      ? perPageChoice
+      : DEFAULT_PER_PAGE;
+  const [manualRefreshing, setManualRefreshing] = useState(false);
 
   useEffect(() => {
     const stored = readCampaignSort();
@@ -176,6 +202,71 @@ export default function CampaignsClientPage() {
       },
     );
   };
+
+  // ── Só na D4: canais (aviso de desconexão) e página maior (D11) ──────────
+  const channelsQuery = useChannels(d4 && isAuthenticated);
+  let channelDown: ChannelDownNotice | null = null;
+  if (d4) {
+    for (const ch of channelsQuery.data ?? []) {
+      if (
+        ch.status !== "CONNECTED" &&
+        realItems.some(
+          (c) => c.channel?.id === ch.id && CHANNEL_SENSITIVE.includes(c.status),
+        )
+      ) {
+        channelDown = { name: ch.name };
+        break;
+      }
+    }
+  }
+
+  if (d4) {
+    return (
+      <>
+        <CampaignsListD4
+          rows={visibleItems}
+          kpiItems={metricsQuery.data}
+          loading={isLoading}
+          error={error ? (error instanceof Error ? error.message : "Erro ao carregar.") : null}
+          onRetry={() => listQuery.refetch()}
+          query={search}
+          onQueryChange={setSearch}
+          filter={statusFilter}
+          onFilterChange={setStatusFilter}
+          filtered={Boolean(debouncedSearch || statusFilter)}
+          sortKey={sortKey}
+          onSortChange={handleSortChange}
+          view={view}
+          onViewChange={setView}
+          total={total}
+          page={safePage}
+          lastPage={lastPage}
+          onPageChange={(p) => setPage(Math.min(lastPage, Math.max(1, p)))}
+          perPage={perPage}
+          onPerPageChange={(value) => {
+            setPerPage(value);
+            setPage(1);
+          }}
+          pendingId={
+            campaignActions.isPending ? campaignActions.variables?.id ?? null : null
+          }
+          onPause={(c) => handleCampaignAction(c, "pause")}
+          onResume={(c) => handleCampaignAction(c, "resume")}
+          onDelete={handleDelete}
+          updatedAt={listQuery.dataUpdatedAt}
+          onRefresh={() => {
+            setManualRefreshing(true);
+            void Promise.allSettled([listQuery.refetch(), metricsQuery.refetch()]).finally(() =>
+              setManualRefreshing(false),
+            );
+          }}
+          refreshing={manualRefreshing}
+          channelDown={channelDown}
+        />
+        {confirmDialog}
+      </>
+    );
+  }
 
   return (
     <div
