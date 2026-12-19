@@ -1232,6 +1232,71 @@ function contactTimelineMock(id: string) {
 }
 
 const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandler }[] = [
+  /* ── Relatórios de mensageria (/reports) ── */
+  {
+    test: (u, method) => method === "GET" && u.pathname === "/api/reports/messaging",
+    handler: (u) => {
+      // [date, inbound, outbound, marketing, utility, utilityFree, auth, flow]
+      const rows: [string, number, number, number, number, number, number, number][] = [
+        ["2026-12-01", 142, 118, 64, 31, 12, 8, 0],
+        ["2026-12-02", 168, 135, 0, 42, 15, 11, 0],
+        ["2026-12-03", 155, 127, 88, 36, 9, 6, 24],
+        ["2026-12-04", 190, 161, 112, 48, 18, 14, 0],
+        ["2026-12-05", 121, 98, 0, 27, 7, 5, 0],
+        ["2026-12-06", 74, 59, 35, 14, 4, 0, 0],
+        ["2026-12-07", 52, 41, 21, 9, 3, 2, 0],
+        ["2026-12-08", 176, 149, 97, 44, 16, 12, 38],
+        ["2026-12-09", 184, 153, 105, 47, 20, 13, 0],
+      ];
+      const daily = rows.map(([date, inbound, outbound, marketing, utility, utilityFree, auth, flow]) => ({
+        date, inbound, outbound, marketing, utility, utilityFree, auth, flow,
+      }));
+      const sum = (k: "inbound" | "outbound" | "marketing" | "utility" | "utilityFree" | "auth" | "flow") =>
+        daily.reduce((acc, d) => acc + d[k], 0);
+      const summary = {
+        totalMessages: daily.reduce((acc, d) => acc + d.inbound + d.outbound + d.marketing + d.utility + d.utilityFree + d.auth + d.flow, 0),
+        serviceInbound: sum("inbound"),
+        serviceOutbound: sum("outbound"),
+        templateMarketing: sum("marketing"),
+        templateUtility: sum("utility"),
+        templateUtilityFree: sum("utilityFree"),
+        templateAuth: sum("auth"),
+        templateOther: 0,
+        flowMessages: sum("flow"),
+      };
+      const byCategory = {
+        MARKETING: { cost: 31.2448, volume: summary.templateMarketing },
+        UTILITY: { cost: 6.1832, volume: summary.templateUtility },
+        AUTHENTICATION: { cost: 1.2706, volume: summary.templateAuth },
+        SERVICE: { cost: 0, volume: summary.serviceInbound + summary.serviceOutbound },
+      };
+      const byPricingType = {
+        REGULAR: { cost: 38.6986, volume: summary.templateMarketing + summary.templateUtility + summary.templateAuth },
+        FREE_CUSTOMER_SERVICE: { cost: 0, volume: summary.serviceInbound + summary.serviceOutbound + summary.templateUtilityFree },
+      };
+      const totalCostUsd = Math.round(Object.values(byCategory).reduce((a, c) => a + c.cost, 0) * 10000) / 10000;
+      const totalVolume = Object.values(byCategory).reduce((a, c) => a + c.volume, 0);
+      return {
+        period: { from: u.searchParams.get("from") || "2026-12-01", to: u.searchParams.get("to") || "2026-12-09" },
+        summary,
+        daily,
+        meta: { lastSyncAt: "2026-12-09T08:30:00.000Z", totalCostUsd, totalVolume, byCategory, byPricingType },
+      };
+    },
+  },
+  {
+    test: (u, method) => method === "POST" && u.pathname === "/api/reports/messaging/sync",
+    handler: () => ({
+      ok: true,
+      message: "ok",
+      pointsFetched: 42,
+      rowsUpserted: 42,
+      totalCostUsd: 38.6986,
+      totalVolume: 3194,
+      durationMs: 1870,
+    }),
+  },
+
   /* ── Auth ── */
   {
     test: (u) => u.pathname === "/api/auth/session",
@@ -1714,71 +1779,6 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
   {
     test: (u) => u.pathname === "/api/analytics/deals-overview",
     handler: () => DEALS_OVERVIEW,
-  },
-
-  /* ── Relatórios de mensageria (/reports) ── */
-  {
-    test: (u, method) => method === "GET" && u.pathname === "/api/reports/messaging",
-    handler: (u) => {
-      // [date, inbound, outbound, marketing, utility, utilityFree, auth, flow]
-      const rows: [string, number, number, number, number, number, number, number][] = [
-        ["2026-12-01", 142, 118, 64, 31, 12, 8, 0],
-        ["2026-12-02", 168, 135, 0, 42, 15, 11, 0],
-        ["2026-12-03", 155, 127, 88, 36, 9, 6, 24],
-        ["2026-12-04", 190, 161, 112, 48, 18, 14, 0],
-        ["2026-12-05", 121, 98, 0, 27, 7, 5, 0],
-        ["2026-12-06", 74, 59, 35, 14, 4, 0, 0],
-        ["2026-12-07", 52, 41, 21, 9, 3, 2, 0],
-        ["2026-12-08", 176, 149, 97, 44, 16, 12, 38],
-        ["2026-12-09", 184, 153, 105, 47, 20, 13, 0],
-      ];
-      const daily = rows.map(([date, inbound, outbound, marketing, utility, utilityFree, auth, flow]) => ({
-        date, inbound, outbound, marketing, utility, utilityFree, auth, flow,
-      }));
-      const sum = (k: "inbound" | "outbound" | "marketing" | "utility" | "utilityFree" | "auth" | "flow") =>
-        daily.reduce((acc, d) => acc + d[k], 0);
-      const summary = {
-        totalMessages: daily.reduce((acc, d) => acc + d.inbound + d.outbound + d.marketing + d.utility + d.utilityFree + d.auth + d.flow, 0),
-        serviceInbound: sum("inbound"),
-        serviceOutbound: sum("outbound"),
-        templateMarketing: sum("marketing"),
-        templateUtility: sum("utility"),
-        templateUtilityFree: sum("utilityFree"),
-        templateAuth: sum("auth"),
-        templateOther: 0,
-        flowMessages: sum("flow"),
-      };
-      const byCategory = {
-        MARKETING: { cost: 31.2448, volume: summary.templateMarketing },
-        UTILITY: { cost: 6.1832, volume: summary.templateUtility },
-        AUTHENTICATION: { cost: 1.2706, volume: summary.templateAuth },
-        SERVICE: { cost: 0, volume: summary.serviceInbound + summary.serviceOutbound },
-      };
-      const byPricingType = {
-        REGULAR: { cost: 38.6986, volume: summary.templateMarketing + summary.templateUtility + summary.templateAuth },
-        FREE_CUSTOMER_SERVICE: { cost: 0, volume: summary.serviceInbound + summary.serviceOutbound + summary.templateUtilityFree },
-      };
-      const totalCostUsd = Math.round(Object.values(byCategory).reduce((a, c) => a + c.cost, 0) * 10000) / 10000;
-      const totalVolume = Object.values(byCategory).reduce((a, c) => a + c.volume, 0);
-      return {
-        period: { from: u.searchParams.get("from") || "2026-12-01", to: u.searchParams.get("to") || "2026-12-09" },
-        summary,
-        daily,
-        meta: { lastSyncAt: "2026-12-09T08:30:00.000Z", totalCostUsd, totalVolume, byCategory, byPricingType },
-      };
-    },
-  },
-  {
-    test: (u, method) => method === "POST" && u.pathname === "/api/reports/messaging/sync",
-    handler: () => ({
-      ok: true,
-      message: "ok",
-      pointsFetched: 42,
-      rowsUpserted: 42,
-      totalCostUsd: 38.6986,
-      totalVolume: 3194,
-      durationMs: 1870,
-    }),
   },
 
   /* ── Misc ── */
