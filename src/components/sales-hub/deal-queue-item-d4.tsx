@@ -41,7 +41,8 @@ export function flowStageToneD4(stages: BoardStage[], stageId: string | null | u
  * (d4-b.js): o item de conversa da Inbox (`.cvi`) com os dados do negócio —
  * avatar com o canal, contato e "#N · 02/12", título do negócio, selos,
  * prévia da última mensagem com as não lidas, produto · valor. Aberto (o
- * negócio em foco), mostra tags, responsável, etapa (mover) e "⋯".
+ * negócio em foco), mostra tags, responsável, etapa (mover) e "⋯" na largura
+ * do card; a prévia é sempre de uma linha.
  *
  * Mesmos dados e ações do `DealQueueItem` atual; o cartão inteiro alterna o
  * negócio por um botão que o cobre, e os controles ficam por cima dele.
@@ -81,6 +82,15 @@ export function DealQueueItemD4({
   const msgTime = msg ? (msg.at ? formatMessageTimeD4(msg.at) : msg.time) : "";
   const outbound = msg?.direction === "out";
   const stage = stages.find((s) => s.id === deal.stageId);
+  const tagsAdd = (
+    <TagsPopover
+      dealId={deal.id}
+      currentTags={tags}
+      pipelineId={pipelineId}
+      statusFilter={statusFilter}
+      trigger={<DealCardD4TagsTrigger hasTags={tags.length > 0} />}
+    />
+  );
   const xId = `d4-flq-x-${deal.id}`;
   const label = [
     vm.name,
@@ -166,8 +176,11 @@ export function DealQueueItemD4({
 
         <D4ProductValue product={vm.productName} value={vm.value ?? null} />
 
-        {open ? (
-          <div className="d4-flq-x" id={xId}>
+      </div>
+
+      {open ? (
+        <div className="d4-flq-x" id={xId}>
+          {tags.length > 0 ? (
             <div className="d4-tags">
               {visible.map((t) => (
                 <D4Tag key={t.id} tag={t} />
@@ -178,64 +191,60 @@ export function DealQueueItemD4({
                   <span className="d4-sr"> tags</span>
                 </span>
               ) : null}
-              <TagsPopover
-                dealId={deal.id}
-                currentTags={tags}
-                pipelineId={pipelineId}
-                statusFilter={statusFilter}
-                trigger={<DealCardD4TagsTrigger hasTags={tags.length > 0} />}
-              />
+              {tagsAdd}
             </div>
-            <div className="d4-flq-foot">
-              <AssigneePopover
-                dealId={deal.id}
-                currentOwnerId={deal.owner?.id ?? null}
-                currentOwnerName={deal.owner?.name ?? null}
+          ) : null}
+          <div className="d4-flq-foot">
+            <AssigneePopover
+              dealId={deal.id}
+              currentOwnerId={deal.owner?.id ?? null}
+              currentOwnerName={deal.owner?.name ?? null}
+              pipelineId={pipelineId}
+              statusFilter={statusFilter}
+              trigger={
+                deal.owner?.name ? (
+                  <D4OwnerPill
+                    trigger
+                    name={deal.owner.name}
+                    seed={deal.owner.id}
+                    imageUrl={deal.owner.avatarUrl ?? null}
+                  />
+                ) : (
+                  <span className="d4-btn" data-variant="ghost">
+                    + Responsável
+                  </span>
+                )
+              }
+            />
+            <span className="d4-flq-foot-r">
+              {/* Sem tags, o "+" fica nesta linha: uma linha só para ele sobrava vazia. */}
+              {tags.length === 0 ? tagsAdd : null}
+              <DealMoveStageButton
+                deal={deal}
+                stages={stages}
                 pipelineId={pipelineId}
                 statusFilter={statusFilter}
+                onMoved={onMoved}
+                d4={{ name: stage?.name ?? "Etapa", tone: flowStageToneD4(stages, deal.stageId) }}
+              />
+              <DealActionsMenu
+                variant="d4"
+                dealId={deal.id}
+                currentStatus={vm.status ?? "OPEN"}
+                pipelineId={pipelineId}
+                statusFilter={statusFilter}
+                onOpen={onOpenFullDeal ? () => onOpenFullDeal(deal.id) : undefined}
+                ariaLabel={`Mais ações de ${title || vm.name}`}
                 trigger={
-                  deal.owner?.name ? (
-                    <D4OwnerPill
-                      trigger
-                      name={deal.owner.name}
-                      seed={deal.owner.id}
-                      imageUrl={deal.owner.avatarUrl ?? null}
-                    />
-                  ) : (
-                    <span className="d4-btn" data-variant="ghost">
-                      + Responsável
-                    </span>
-                  )
+                  <span className="d4-btn" data-variant="icon" title="Mais ações">
+                    <IconDots aria-hidden />
+                  </span>
                 }
               />
-              <span className="d4-flq-foot-r">
-                <DealMoveStageButton
-                  deal={deal}
-                  stages={stages}
-                  pipelineId={pipelineId}
-                  statusFilter={statusFilter}
-                  onMoved={onMoved}
-                  d4={{ name: stage?.name ?? "Etapa", tone: flowStageToneD4(stages, deal.stageId) }}
-                />
-                <DealActionsMenu
-                  variant="d4"
-                  dealId={deal.id}
-                  currentStatus={vm.status ?? "OPEN"}
-                  pipelineId={pipelineId}
-                  statusFilter={statusFilter}
-                  onOpen={onOpenFullDeal ? () => onOpenFullDeal(deal.id) : undefined}
-                  ariaLabel={`Mais ações de ${title || vm.name}`}
-                  trigger={
-                    <span className="d4-btn" data-variant="icon" title="Mais ações">
-                      <IconDots aria-hidden />
-                    </span>
-                  }
-                />
-              </span>
-            </div>
+            </span>
           </div>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
     </article>
   );
 }
