@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { Input } from "@/components/ui/input";
+import { INVALID_MONEY_MESSAGE, isMoneyValue, MoneyInput } from "@/components/ui/money-input";
 import { Label } from "@/components/ui/label";
 import { SelectNative } from "@/components/ui/select";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -229,6 +230,10 @@ export function BulkEditFieldsDialog({ open, onOpenChange, dealIds, onEnqueued, 
       toast.error("Preencha ao menos um campo ou selecione uma tag.");
       return;
     }
+    if (!isMoneyValue(dealNative.value)) {
+      toast.error(INVALID_MONEY_MESSAGE);
+      return;
+    }
     setSubmitting(true);
     try {
       const res = await fetch(apiUrl("/api/deals/bulk/custom-fields"), {
@@ -319,10 +324,9 @@ export function BulkEditFieldsDialog({ open, onOpenChange, dealIds, onEnqueued, 
               />
             </NativeField>
             <NativeField label="Valor">
-              <Input
-                type="number"
+              <MoneyInput
                 value={dealNative.value}
-                onChange={(e) => setDealNative((p) => ({ ...p, value: e.target.value }))}
+                onValueChange={(value) => setDealNative((p) => ({ ...p, value }))}
                 placeholder="(manter)"
               />
             </NativeField>

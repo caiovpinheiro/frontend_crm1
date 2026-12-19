@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from "react";
 
-import type { InboxFilters, InboxTab } from "../api";
+import { inboxListServerFilters, type InboxFilters, type InboxTab } from "../api";
 import { inboxQueueSelectedCount } from "../inbox-queue-catalog";
 import { sortInboxListRows } from "../inbox-list-order";
 import { useConversations, useTabCounts } from "./use-conversations";
@@ -47,8 +47,9 @@ export function useInboxConversationList(params: {
     lastMessageTo,
     createdFrom,
     createdTo,
-    ...serverFilters
   } = filters;
+  const { sortBy: _sortBy, sortOrder: _sortOrder, ...serverFilters } =
+    inboxListServerFilters(filters);
 
   const {
     data: listData,
@@ -128,7 +129,6 @@ export function useInboxConversationList(params: {
   const filterTotal = selectedQueueSum ?? listData?.total;
 
   return {
-    serverFilters,
     listData,
     hasNextPage,
     isFetchingNextPage,

@@ -36,6 +36,14 @@ afterEach(() => {
 describe("ConversationColumn D4 — estados", () => {
   beforeEach(() => document.documentElement.classList.add(UI_D4_CLASS));
 
+  it("título da página na linha das filas, com o resumo na dica e para o leitor de tela", () => {
+    mount({ d4Title: { title: "Inbox", subtitle: "6 na Entrada · 7 aguardando resposta · 1 com erro" } });
+    const h1 = screen.getByRole("heading", { level: 1, name: "Inbox" });
+    expect(h1.getAttribute("title")).toBe("6 na Entrada · 7 aguardando resposta · 1 com erro");
+    expect(h1.closest(".d4-ix-bar")?.querySelector("button.d4-ix-queue")).toBeTruthy();
+    expect(screen.getByText("6 na Entrada · 7 aguardando resposta · 1 com erro").className).toBe("d4-sr");
+  });
+
   it("fila vazia (sucesso)", () => {
     mount();
     expect(screen.getByRole("heading", { name: "Fila vazia" })).toBeTruthy();

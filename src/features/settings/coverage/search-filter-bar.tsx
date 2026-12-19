@@ -55,6 +55,10 @@ export function CoverageSearchFilterBar({
         activeCount={activeCount}
         placeholder="Pesquisar e filtrar..."
         ariaLabel="Buscar e filtrar cobertura"
+        onClearChips={() => {
+          onDeptIdsChange([]);
+          onShowHiddenChange(false);
+        }}
         chips={[
           ...(deptIds.length
             ? [{ id: "area", title: "Área", count: deptIds.length, onRemove: () => onDeptIdsChange([]) }]

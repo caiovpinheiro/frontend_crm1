@@ -106,7 +106,10 @@ import {
   isSessionClosedError,
   SESSION_CLOSED_TOAST,
 } from "@/features/inbox-v2/extras/channel-switch-confirm";
-import type { ConversationListRow } from "@/features/inbox-v2/api";
+import {
+  INBOX_SELECT_ALL_BLOCKED_MESSAGE,
+  type ConversationListRow,
+} from "@/features/inbox-v2/api";
 import type { ProductSendMark } from "@/features/inbox-v2/extras/composer/types";
 import { inboxQueueTabFor, pickVisibleInboxTab, rowBelongsToAnyInboxTab } from "@/features/inbox-v2/inbox-queue-tab";
 import { toInboxListCards } from "@/features/inbox-v2/inbox-list-order";
@@ -261,16 +264,16 @@ export default function InboxV2ClientPage({
     selectedIds,
     setSelectedIds,
     selectAllFilter,
+    selectAllBlocked,
     setSelectAllFilter,
     exitSelectionMode,
     toggleSelectOne,
-  } = useInboxSelection(tab);
+  } = useInboxSelection(tab, filters);
 
   const [mobilePaneTab, setMobilePaneTab] = useInboxMobilePane(activeId);
 
   // ── Dados ───────────────────────────────────────────────────────
   const {
-    serverFilters,
     listData,
     hasNextPage,
     isFetchingNextPage,
@@ -455,7 +458,7 @@ export default function InboxV2ClientPage({
     filterTotal,
     tab,
     setTab,
-    serverFilters,
+    filters,
     displayRows,
     sessionUserId: session?.user?.id ?? null,
     canSkipAutomations,
@@ -708,8 +711,19 @@ export default function InboxV2ClientPage({
     [d4Ui],
   );
 
+  // D4: título na linha das filas; o resumo (contagens que a API manda por fila) é a dica dele.
+  const d4Header = useMemo(() => {
+    if (!d4Ui || !pageHeader) return undefined;
+    const n = (id: string) => (tabCounts?.[id as keyof typeof tabCounts] as number | undefined) ?? 0;
+    const subtitle = tabCounts
+      ? `${n("entrada")} na Entrada · ${n("esperando")} aguardando resposta · ${n("erro")} com erro`
+      : undefined;
+    return { title: "Inbox", subtitle };
+  }, [d4Ui, pageHeader, tabCounts]);
+
   const conversationColumnNode = (
     <ConversationColumn
+      d4Title={d4Header}
       conversations={conversationCards}
       activeConversationId={
         foundActiveRow?.id ?? stickyRow?.id ?? activeId ?? undefined
@@ -763,7 +777,6 @@ export default function InboxV2ClientPage({
                   isRefreshing={inboxRefreshing}
                   onOpenPeriod={() => setD4PeriodRequest((n) => n + 1)}
                   periodActive={isInboxPeriodActive(filters)}
-                  onHideHeader={pageHeader ? () => setHeaderCollapsed(true) : undefined}
                 />
                 <InboxPeriodCalendar
                   filters={filters}
@@ -812,7 +825,9 @@ export default function InboxV2ClientPage({
         setSelectAllFilter(false);
         setSelectedIds(new Set(ids));
       }}
-      totalCount={filterTotal}
+      // O total do servidor não conhece estes filtros: conta só as carregadas.
+      totalCount={selectAllBlocked ? undefined : filterTotal}
+      selectAllNotice={selectAllBlocked ? INBOX_SELECT_ALL_BLOCKED_MESSAGE : undefined}
       selectAllFilter={selectAllFilter}
       onSelectAllFilterChange={(v) => {
         setSelectAllFilter(v);
@@ -827,7 +842,7 @@ export default function InboxV2ClientPage({
           canBulkAssign={canBulkAssign}
           filterTotal={filterTotal}
           tab={serializeInboxTabs(tab)}
-          filters={serverFilters as Record<string, unknown>}
+          filters={filters}
           onBulkAction={handleBulkAction}
           onReassignQueued={handleBulkReassignQueued}
           onReassignPersisted={handleBulkReassignPersisted}
@@ -1310,16 +1325,6 @@ export default function InboxV2ClientPage({
       contactId={activeContactId ?? undefined}
     />
   );
-
-  // D4: subtítulo do protótipo (D4Q.sub) com as contagens que a API manda por fila.
-  const d4Header = useMemo(() => {
-    if (!d4Ui || !pageHeader) return undefined;
-    const n = (id: string) => (tabCounts?.[id as keyof typeof tabCounts] as number | undefined) ?? 0;
-    const subtitle = tabCounts
-      ? `${n("entrada")} na Entrada · ${n("esperando")} aguardando resposta · ${n("erro")} com erro`
-      : undefined;
-    return { title: "Inbox", subtitle };
-  }, [d4Ui, pageHeader, tabCounts]);
 
   return (
     <InboxShell

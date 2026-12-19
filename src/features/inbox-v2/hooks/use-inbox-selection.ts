@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-import type { InboxTab } from "../api";
+import {
+  inboxFiltersBlockSelectAll,
+  inboxFiltersSelectionKey,
+  type InboxFilters,
+  type InboxTab,
+} from "../api";
 
 /**
  * Seleção múltipla da lista do inbox.
@@ -11,13 +16,17 @@ import type { InboxTab } from "../api";
  * de abrir conversa nos cards (só o checkbox alterna), evitando abrir a
  * conversa errada por engano ao marcar várias.
  */
-export function useInboxSelection(tab: InboxTab[]) {
+export function useInboxSelection(tab: InboxTab[], filters: InboxFilters) {
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   // "Selecionar todas do filtro" — encerra TODAS as conversas do filtro atual
   // (todas as páginas, não só as carregadas). O backend resolve os ids pelo
   // mesmo `where` da lista e processa no leads-worker.
-  const [selectAllFilter, setSelectAllFilter] = useState(false);
+  const [selectAllFilterOn, setSelectAllFilter] = useState(false);
+  // O lote ignora alguns filtros da tela: com um deles ativo, nunca é "todas".
+  const selectAllBlocked = inboxFiltersBlockSelectAll(filters);
+  const selectAllFilter = selectAllFilterOn && !selectAllBlocked;
+  const filtersKey = inboxFiltersSelectionKey(filters);
 
   const exitSelectionMode = useCallback(() => {
     setSelectionMode(false);
@@ -37,12 +46,12 @@ export function useInboxSelection(tab: InboxTab[]) {
     });
   }, []);
 
-  // Trocar de aba muda o conjunto de conversas visíveis — limpa a seleção
+  // Trocar de aba ou de filtro muda o conjunto de conversas visíveis — limpa a seleção
   // pra não arrastar ids que já não aparecem na lista atual.
   useEffect(() => {
     setSelectedIds(new Set());
     setSelectAllFilter(false);
-  }, [tab]);
+  }, [tab, filtersKey]);
 
   return {
     selectionMode,
@@ -50,6 +59,7 @@ export function useInboxSelection(tab: InboxTab[]) {
     selectedIds,
     setSelectedIds,
     selectAllFilter,
+    selectAllBlocked,
     setSelectAllFilter,
     exitSelectionMode,
     toggleSelectOne,

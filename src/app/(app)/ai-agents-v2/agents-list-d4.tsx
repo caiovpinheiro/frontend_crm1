@@ -5,6 +5,8 @@
  * (`listPage`/`agentCard`): indicadores, busca com filtros, cartões e rodapé
  * da lista. A tabela, o modelo e o gasto do dia já existiam no CRM e ficam.
  */
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4Hint } from "@/components/crm/d4/d4-hint";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -151,13 +153,64 @@ export function AgentsListD4(props: AgentsListD4Props) {
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />
       <main className="d4-tk-page d4-ag-page min-w-0 overflow-auto" aria-busy={loading}>
-        <header className="d4-tk-head">
-          <div className="d4-tk-idt">
-            <h1 className="d4-page-title">Agentes de IA</h1>
-            <p className="d4-tk-sub">Agentes que atendem, qualificam e chamam a equipe na hora certa</p>
-          </div>
-          <div className="d4-tk-acts">{newButton}</div>
-        </header>
+        <D4PageHeader
+          as="header"
+          title="Agentes de IA"
+          subtitle={<D4Hint text="Agentes que atendem, qualificam e chamam a equipe na hora certa" />}
+          center={
+            <label className="d4-search d4-ag-search">
+            <IconSearch aria-hidden />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => props.onQueryChange(e.target.value)}
+              placeholder="Pesquisar agente…"
+              aria-label="Pesquisar agente"
+              autoComplete="off"
+            />
+          </label>
+          }
+          tabs={
+            <div className="d4-ag-filters" role="group" aria-label="Filtrar agentes">
+              {FILTERS.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className="d4-tchip"
+                  aria-pressed={filter === f.id}
+                  onClick={() => props.onFilterChange(f.id)}
+                >
+                  {f.label} <span className="d4-ag-n">{counts[f.id].toLocaleString("pt-BR")}</span>
+                </button>
+              ))}
+            </div>
+          }
+          modes={
+            <div className="d4-seg d4-ag-view" role="group" aria-label="Modo de visualização">
+              <button
+                type="button"
+                className="d4-seg-item"
+                aria-label="Cartões"
+                title="Cartões"
+                aria-pressed={view === "cards"}
+                onClick={() => props.onViewChange("cards")}
+              >
+                <IconLayoutGrid aria-hidden />
+              </button>
+              <button
+                type="button"
+                className="d4-seg-item"
+                aria-label="Tabela"
+                title="Tabela"
+                aria-pressed={view === "tabela"}
+                onClick={() => props.onViewChange("tabela")}
+              >
+                <IconLayoutList aria-hidden />
+              </button>
+            </div>
+          }
+          primary={newButton}
+        />
 
         {loading ? (
           <div className="d4-ag-body">
@@ -219,55 +272,6 @@ export function AgentsListD4(props: AgentsListD4Props) {
                 />
               </section>
 
-              <div className="d4-ag-tools">
-                <label className="d4-search d4-ag-search">
-                  <IconSearch aria-hidden />
-                  <input
-                    type="search"
-                    value={query}
-                    onChange={(e) => props.onQueryChange(e.target.value)}
-                    placeholder="Pesquisar agente…"
-                    aria-label="Pesquisar agente"
-                    autoComplete="off"
-                  />
-                </label>
-                <div className="d4-ag-filters" role="group" aria-label="Filtrar agentes">
-                  {FILTERS.map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      className="d4-tchip"
-                      aria-pressed={filter === f.id}
-                      onClick={() => props.onFilterChange(f.id)}
-                    >
-                      {f.label} <span className="d4-ag-n">{counts[f.id].toLocaleString("pt-BR")}</span>
-                    </button>
-                  ))}
-                </div>
-                <div className="d4-seg d4-ag-view" role="group" aria-label="Modo de visualização">
-                  <button
-                    type="button"
-                    className="d4-seg-item"
-                    aria-label="Cartões"
-                    title="Cartões"
-                    aria-pressed={view === "cards"}
-                    onClick={() => props.onViewChange("cards")}
-                  >
-                    <IconLayoutGrid aria-hidden />
-                  </button>
-                  <button
-                    type="button"
-                    className="d4-seg-item"
-                    aria-label="Tabela"
-                    title="Tabela"
-                    aria-pressed={view === "tabela"}
-                    onClick={() => props.onViewChange("tabela")}
-                  >
-                    <IconLayoutList aria-hidden />
-                  </button>
-                </div>
-              </div>
-
               {body}
             </div>
             <PaginationGlass
@@ -307,16 +311,6 @@ function costTitle(a: V2AgentRow): string {
   return a.costPriceSource === "unknown"
     ? "Modelo sem preço: estimado pelo preço mais caro do provedor até alguém preencher."
     : "Gasto estimado pelo preço do modelo.";
-}
-
-function PowerBadge({ active }: { active: boolean }) {
-  return active ? (
-    <D4Badge tone="success" icon={<IconCircleCheck aria-hidden />}>
-      Ligado
-    </D4Badge>
-  ) : (
-    <D4Badge icon={<IconPlayerPause aria-hidden />}>Desligado</D4Badge>
-  );
 }
 
 function VersionBadge({ agent }: { agent: V2AgentRow }) {
@@ -386,7 +380,7 @@ function AgentCard({
         <span className="d4-scard-ic d4-ag-ic" data-d4-tone={a.active ? "ai" : undefined} aria-hidden>
           <IconRobot />
         </span>
-        <PowerBadge active={a.active} />
+        {/* Sem selo "Ligado/Desligado": a chave já diz, e o selo quebrava a linha. */}
         <VersionBadge agent={a} />
         <span className="d4-tk-spacer" />
         <PowerSwitch agent={a} pending={toggling} onToggle={onToggle} />

@@ -1546,13 +1546,15 @@ html.ui-d4.v2-dark .d4-bub[data-src="camp"] { --d4-camp-bg: oklch(0.386 0.063 18
     padding-bottom: 16px;
     column-gap: 20px;
   }
+  /* mesma folga de cima das outras telas da D4 (16px) */
+  html.ui-d4 .v2-root .v2-screen:has(.d4-ix-page) { padding-top: 16px; }
 }
 
 /* Kanban da nova interface (D4) no computador: margens da página do
-   protótipo (.page: 12px em cima, 24px dos lados a partir do menu). */
+   protótipo (24px dos lados a partir do menu), com os 16px em cima das outras telas. */
 @media (min-width: 768px) {
   html.ui-d4 .v2-root .v2-screen:has(.d4-board) {
-    padding-top: 12px;
+    padding-top: 16px;
     padding-right: 24px;
     column-gap: 20px;
   }

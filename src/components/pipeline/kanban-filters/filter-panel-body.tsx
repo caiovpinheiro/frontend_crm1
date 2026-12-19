@@ -19,6 +19,7 @@ import { IconDeviceFloppy as Save, IconSearch as Search, IconTrash as Trash2, Ic
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { MoneyInput, moneyToFilter } from "@/components/ui/money-input";
 import {
   DropdownGlass,
   FILTER_FIELD_ITEM_CLASS,
@@ -239,23 +240,19 @@ function ValueRangeField({
 }) {
   return (
     <div className="flex items-center gap-1.5">
-      <input
-        type="number"
+      <MoneyInput
+        as="input"
         placeholder="Mínimo"
         value={from ?? ""}
-        onChange={(e) =>
-          onChange(e.target.value !== "" ? Number(e.target.value) : null, to ?? null)
-        }
+        onValueChange={(v) => onChange(moneyToFilter(v) ?? null, to ?? null)}
         className="h-7 w-full rounded-lg border border-[var(--glass-border)] bg-[var(--glass-bg-modal,#fff)] px-2 text-[11px] text-[var(--text-primary)] shadow-none outline-none transition-colors placeholder:text-[var(--text-muted)] hover:bg-[var(--color-primary-soft)] focus:border-[var(--brand-primary)] focus:ring-1 focus:ring-[var(--brand-primary)]/20"
       />
       <span className="shrink-0 text-[10px] text-[var(--text-muted)]">–</span>
-      <input
-        type="number"
+      <MoneyInput
+        as="input"
         placeholder="Máximo"
         value={to ?? ""}
-        onChange={(e) =>
-          onChange(from ?? null, e.target.value !== "" ? Number(e.target.value) : null)
-        }
+        onValueChange={(v) => onChange(from ?? null, moneyToFilter(v) ?? null)}
         className="h-7 w-full rounded-lg border border-[var(--glass-border)] bg-[var(--glass-bg-modal,#fff)] px-2 text-[11px] text-[var(--text-primary)] shadow-none outline-none transition-colors placeholder:text-[var(--text-muted)] hover:bg-[var(--color-primary-soft)] focus:border-[var(--brand-primary)] focus:ring-1 focus:ring-[var(--brand-primary)]/20"
       />
     </div>

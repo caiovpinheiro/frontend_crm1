@@ -190,7 +190,7 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
           </div>
         </section>
       ) : null}
-      <p className="d4-meta">{dateText} · expediente de cada consultor e quantas pessoas recebem leads em cada hora (pelo expediente cadastrado, não pela presença de agora).</p>
+      <p className="d4-sr">{dateText} · expediente de cada consultor e quantas pessoas recebem leads em cada hora (pelo expediente cadastrado, não pela presença de agora).</p>
 
       <div className="d4-ag-tools d4-dist-tools">
         <label className="d4-search d4-ag-search">
@@ -204,7 +204,7 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
             autoComplete="off"
           />
         </label>
-        <div className="d4-seg d4-dist-pres" role="group" aria-label="Dia da semana">
+        <div className="d4-seg d4-dist-pres" role="group" aria-label="Dia da semana" title={`${dateText} · pelo expediente cadastrado, não pela presença de agora`}>
           {WEEKDAYS.map((w) => (
             <button key={w.value} type="button" className="d4-seg-item" aria-pressed={weekday === w.value} aria-label={w.label} onClick={() => setWeekday(w.value)}>
               {w.short}
@@ -232,11 +232,9 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
             { value: "OFFLINE", label: "Offline" },
           ]}
         />
-      </div>
-      <div className="d4-ag-tools d4-dist-tools" data-d4-extra>
         <DepartmentHoursControl
           renderTrigger={({ open, summary, disabled }) => (
-            <button type="button" className="d4-btn" aria-haspopup="dialog" disabled={disabled} onClick={open}>
+            <button type="button" className="d4-btn d4-dist-dhours" aria-haspopup="dialog" disabled={disabled} title={`Horário dos departamentos: ${summary}`} onClick={open}>
               <IconBuilding aria-hidden />
               <span>{summary === "Horário do departamento" || summary.startsWith("Horários") ? summary : `Horário dos departamentos: ${summary}`}</span>
               <IconPencil aria-hidden />
@@ -260,13 +258,6 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
           {num(filtered.length)} {filtered.length === 1 ? "consultor" : "consultores"}
         </span>
       </div>
-
-      <ul className="d4-dist-cv-leg" aria-label="Legenda">
-        <li><span className="d4-dist-cv-sw" data-kind="work" aria-hidden /> Recebe leads</li>
-        <li><span className="d4-dist-cv-sw" data-kind="stop" aria-hidden /> Para antes do almoço ou do fim</li>
-        <li><span className="d4-dist-cv-sw" data-kind="lunch" aria-hidden /> Almoço</li>
-        <li><span className="d4-dist-cv-sw" data-kind="gap" aria-hidden /> Hora sem ninguém</li>
-      </ul>
 
       {cov.isLoading ? (
         <p className="d4-meta" role="status">
@@ -298,7 +289,7 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
           }
         />
       ) : (
-        groups.map((g) => {
+        groups.map((g, gi) => {
           const win = deptWindow(g.hours, weekday);
           const cells = hourCells(g.all, weekday, hours, win);
           const gaps = cells.filter((c) => c.gap);
@@ -313,6 +304,14 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
                 <span className="d4-meta">
                   {g.key === "none" ? "sem horário de departamento" : win.open ? `horário do departamento ${hourShort(win.start)}–${hourShort(win.end)}` : "departamento fechado neste dia"}
                 </span>
+                {gi === 0 ? (
+                  <ul className="d4-dist-cv-leg" aria-label="Legenda">
+                    <li><span className="d4-dist-cv-sw" data-kind="work" aria-hidden /> Recebe leads</li>
+                    <li><span className="d4-dist-cv-sw" data-kind="stop" aria-hidden /> Para antes do almoço ou do fim</li>
+                    <li><span className="d4-dist-cv-sw" data-kind="lunch" aria-hidden /> Almoço</li>
+                    <li><span className="d4-dist-cv-sw" data-kind="gap" aria-hidden /> Hora sem ninguém</li>
+                  </ul>
+                ) : null}
               </header>
               {gaps.length > 0 ? (
                 <section className="d4-callout" data-d4-tone="warning" aria-label={`Horas sem ninguém em ${g.name}`}>

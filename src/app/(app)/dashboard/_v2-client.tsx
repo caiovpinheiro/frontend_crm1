@@ -1,5 +1,7 @@
 "use client";
 
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4Hint } from "@/components/crm/d4/d4-hint";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { Check, LayoutDashboard, Move, Plus } from "lucide-react";
@@ -729,86 +731,93 @@ function ManagerHome({
     .filter(Boolean)
     .join(" · ");
   const d4Head = d4 ? (
-    <header className="d4-dz-head">
-      <div className="d4-dz-title">
-        <h1 className="d4-page-title">Dashboard</h1>
-        {d4Sub ? <p className="d4-dz-sub">{d4Sub}</p> : null}
-      </div>
-      <div className="d4-dz-bar">
-        {filterBar}
-        <PeriodCalendarButton
-          active={periodActive}
-          align="start"
-          d4Label={dashboardPeriodLabel(filters)}
-        >
-          <DashboardPeriodPanel filters={filters} onPatch={patch} />
-        </PeriodCalendarButton>
-        {isService ? <ClockToggle value={clock} onChange={setClock} /> : null}
-        <span className="d4-dz-spacer" />
-        <div
-          className="d4-seg d4-dz-tabs"
-          role="tablist"
-          aria-label="Visão do dashboard"
-          onKeyDown={(e) => {
-            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-            e.preventDefault();
-            const list = e.currentTarget;
-            const i = DASHBOARD_TABS.findIndex((t) => t.key === activeTab);
-            const next = DASHBOARD_TABS[(i + (e.key === "ArrowRight" ? 1 : -1) + DASHBOARD_TABS.length) % DASHBOARD_TABS.length]!;
-            setActiveTab(next.key);
-            requestAnimationFrame(() =>
-              list.querySelector<HTMLButtonElement>(`[data-tab="${next.key}"]`)?.focus(),
-            );
-          }}
-        >
-          {DASHBOARD_TABS.map((tab) => {
-            const Icon = tab.key === "deals" ? IconBriefcase : IconHeadset;
-            const on = activeTab === tab.key;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                className="d4-seg-item"
-                data-tab={tab.key}
-                aria-selected={on}
-                tabIndex={on ? 0 : -1}
-                onClick={() => setActiveTab(tab.key)}
-              >
-                <Icon aria-hidden="true" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-      <div className="d4-dz-acts">
-        <button
-          type="button"
-          className="d4-btn d4-dz-org"
-          aria-pressed={organizing}
-          onClick={() => setOrganizing((value) => !value)}
-        >
-          {organizing ? <IconCheck aria-hidden="true" /> : <IconLayoutGrid aria-hidden="true" />}
-          <span>{organizing ? "Concluir organização" : "Organizar"}</span>
-        </button>
-        <button
-          type="button"
-          className="d4-btn d4-btn-primary d4-dz-add"
-          onClick={() => setAddCardOpen(true)}
-        >
-          <IconPlus aria-hidden="true" />
-          <span>Adicionar card</span>
-        </button>
-        {transfer.items.length ? (
-          <PageActionsMenu
-            aria-label="Mais ações do dashboard"
-            className="d4-dz-more"
-            items={transfer.items}
-          />
-        ) : null}
-      </div>
-    </header>
+    <D4PageHeader
+      as="header"
+      className="d4-ph-tight"
+      title="Dashboard"
+      subtitle={d4Sub ? <D4Hint text={d4Sub} /> : undefined}
+      center={filterBar}
+      period={
+        <>
+          <PeriodCalendarButton
+            active={periodActive}
+            align="start"
+            d4Label={dashboardPeriodLabel(filters)}
+          >
+            <DashboardPeriodPanel filters={filters} onPatch={patch} />
+          </PeriodCalendarButton>
+          {isService ? <ClockToggle value={clock} onChange={setClock} /> : null}
+        </>
+      }
+      modes={
+    <div
+      className="d4-seg d4-dz-tabs"
+      role="tablist"
+      aria-label="Visão do dashboard"
+      onKeyDown={(e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        const list = e.currentTarget;
+        const i = DASHBOARD_TABS.findIndex((t) => t.key === activeTab);
+        const next = DASHBOARD_TABS[(i + (e.key === "ArrowRight" ? 1 : -1) + DASHBOARD_TABS.length) % DASHBOARD_TABS.length]!;
+        setActiveTab(next.key);
+        requestAnimationFrame(() =>
+          list.querySelector<HTMLButtonElement>(`[data-tab="${next.key}"]`)?.focus(),
+        );
+      }}
+    >
+      {DASHBOARD_TABS.map((tab) => {
+        const Icon = tab.key === "deals" ? IconBriefcase : IconHeadset;
+        const on = activeTab === tab.key;
+        return (
+          <button
+            key={tab.key}
+            type="button"
+            role="tab"
+            className="d4-seg-item"
+            data-tab={tab.key}
+            aria-selected={on}
+            tabIndex={on ? 0 : -1}
+            onClick={() => setActiveTab(tab.key)}
+          >
+            <Icon aria-hidden="true" />
+            <span>{tab.label}</span>
+          </button>
+        );
+      })}
+    </div>
+      }
+      tools={
+      <button
+        type="button"
+        className="d4-btn d4-dz-org"
+        aria-pressed={organizing}
+        onClick={() => setOrganizing((value) => !value)}
+      >
+        {organizing ? <IconCheck aria-hidden="true" /> : <IconLayoutGrid aria-hidden="true" />}
+        <span>{organizing ? "Concluir organização" : "Organizar"}</span>
+      </button>
+      }
+      menu={
+      transfer.items.length ? (
+        <PageActionsMenu
+          aria-label="Mais ações do dashboard"
+          className="d4-dz-more"
+          items={transfer.items}
+        />
+      ) : undefined
+      }
+      primary={
+      <button
+        type="button"
+        className="d4-btn d4-btn-primary d4-dz-add"
+        onClick={() => setAddCardOpen(true)}
+      >
+        <IconPlus aria-hidden="true" />
+        <span>Adicionar card</span>
+      </button>
+      }
+    />
   ) : undefined;
 
   return (

@@ -117,12 +117,13 @@ describe("InboxShell por faixa de largura", () => {
 });
 
 describe("InboxShell na nova interface (D4)", () => {
-  it("desktop: título e resumo das filas no lugar do PageHeader; grade .d4-ix", () => {
+  it("desktop: sem faixa de título (o título mora na lista); grade .d4-ix no topo", () => {
     const { container } = renderShell("desktop", { d4: true });
-    expect(screen.getByRole("heading", { level: 1, name: "Inbox" })).toBeTruthy();
-    expect(screen.getByText("6 na Entrada · 7 aguardando resposta · 1 com erro")).toBeTruthy();
-    expect(container.querySelector(".d4-ix-page")).toBeTruthy();
+    expect(container.querySelector("header")).toBeNull();
+    const page = container.querySelector(".d4-ix-page");
+    expect(page).toBeTruthy();
     const grid = container.querySelector<HTMLElement>(".d4-ix");
+    expect(page?.firstElementChild).toBe(grid);
     expect(grid?.getAttribute("data-aside")).toBe("true");
   });
 
@@ -133,10 +134,12 @@ describe("InboxShell na nova interface (D4)", () => {
     expect(grid?.style.gridTemplateColumns).toBe("300px minmax(0, 1fr)");
   });
 
-  it("tablet: cabeçalho D4 e corpo .d4-ix", () => {
+  it("tablet: sem faixa de título; corpo .d4-ix no topo", () => {
     const { container } = renderShell("tablet", { d4: true });
-    expect(screen.getByRole("heading", { level: 1, name: "Inbox" })).toBeTruthy();
-    expect(container.querySelector("[data-testid='inbox-tablet-body'].d4-ix")).toBeTruthy();
+    expect(container.querySelector("header")).toBeNull();
+    const body = container.querySelector("[data-testid='inbox-tablet-body'].d4-ix");
+    expect(body).toBeTruthy();
+    expect(container.querySelector(".d4-ix-page")?.firstElementChild).toBe(body);
   });
 
   it("tablet D4 (e D4 abaixo de 1280 px): sem abinha lateral nem segundo Fechar na gaveta", () => {
@@ -149,9 +152,10 @@ describe("InboxShell na nova interface (D4)", () => {
     expect(drawer.className).toContain("rounded-[28px]");
   });
 
-  it("celular: lista com cabeçalho D4; conversa aberta volta à barra compacta", () => {
+  it("celular: só a lista, sem faixa; conversa aberta volta à barra compacta", () => {
     const { container } = renderShell("mobile", { d4: true, hasActiveConversation: false });
-    expect(screen.getByRole("heading", { level: 1, name: "Inbox" })).toBeTruthy();
+    expect(container.querySelector("header")).toBeNull();
+    expect(screen.getByText("lista")).toBeTruthy();
     expect(container.querySelector(".d4-ix-page")).toBeTruthy();
     cleanup();
     const r = renderShell("mobile", { d4: true, hasActiveConversation: true });

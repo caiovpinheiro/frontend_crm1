@@ -5,11 +5,12 @@
  * os últimos registros. Os números são os da clássica (`computeDistributionStats`);
  * a tela não explica quem foi escolhido, só mostra o `reason` da API.
  */
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   IconAlertTriangle,
   IconBolt,
+  IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
   IconCircleCheck,
@@ -25,7 +26,7 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
-import { D4Avatar, D4Badge, D4ChannelChip, D4Kpi, D4State } from "@/components/crm/d4";
+import { D4Avatar, D4Badge, D4ChannelChip, D4Kpi, D4MenuPopup, D4State } from "@/components/crm/d4";
 import { inboxConversationHref } from "@/features/distribution/access";
 import { computeDistributionStats } from "@/features/distribution/derive";
 import { logResultLabel } from "@/features/distribution/logs-filter";
@@ -52,52 +53,91 @@ const WAIT_DANGER_MIN = 30;
 const clock = (ms: number) =>
   new Date(ms).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
-function Toolbar({
-  ctx,
-  now,
+/**
+ * Controles da aba Ao vivo, no cabeçalho da página: situação e hora do último dado,
+ * pausar ou retomar, e o departamento (menu de escolha única).
+ */
+export function AoVivoControls({
+  enabled,
+  paused,
+  setPaused,
+  updatedAt,
+  departments,
   deptId,
   setDeptId,
 }: {
-  ctx: DistTabContext;
-  now: number;
+  enabled: boolean;
+  paused: boolean;
+  setPaused: (paused: boolean) => void;
+  updatedAt: number;
+  departments: DistTabContext["departments"];
   deptId: string | null;
   setDeptId: (id: string | null) => void;
 }) {
-  const showDepts = ctx.departments.length > 1;
-  const status = !ctx.enabled ? "Distribuição desligada" : ctx.paused ? "Atualização pausada" : "Ao vivo";
-  const meta = ctx.paused ? "os números param de mudar até você retomar" : "atualiza sozinho";
+  const [open, setOpen] = useState(false);
+  const deptRef = useRef<HTMLButtonElement>(null);
+  const status = !enabled ? "Distribuição desligada" : paused ? "Atualização pausada" : "Ao vivo";
+  const meta = paused ? "os números param de mudar até você retomar" : "atualiza sozinho";
+  const pauseLabel = paused ? "Retomar atualização" : "Pausar atualização";
+  const dept = departments.find((d) => d.id === deptId)?.name ?? "Todos";
   return (
-    <div className="d4-dist-bar-row">
-      <span className="d4-dist-live" data-on={ctx.enabled && !ctx.paused ? "" : undefined}>
+    <div className="d4-dist-livebar">
+      <span className="d4-dist-live" data-on={enabled && !paused ? "" : undefined} title={`${status}: ${meta}`}>
         <span className="d4-dist-dot" aria-hidden />
-        <strong>{status}</strong>
-        <span className="d4-meta">{meta}</span>
-        <time className="d4-meta d4-dist-clock" dateTime={new Date(ctx.responsiblesUpdatedAt || now).toISOString()}>
-          {ctx.responsiblesUpdatedAt ? clock(ctx.responsiblesUpdatedAt) : "—"}
+        <span className="d4-sr">
+          {status}: {meta}. Última atualização:{" "}
+        </span>
+        <time className="d4-meta d4-dist-clock" dateTime={updatedAt ? new Date(updatedAt).toISOString() : undefined}>
+          {updatedAt ? clock(updatedAt) : "—"}
         </time>
       </span>
-      <button type="button" className="d4-btn" aria-pressed={ctx.paused} onClick={() => ctx.setPaused(!ctx.paused)}>
-        {ctx.paused ? <IconPlayerPlay aria-hidden /> : <IconPlayerPause aria-hidden />}
-        <span>{ctx.paused ? "Retomar atualização" : "Pausar atualização"}</span>
+      <button
+        type="button"
+        className="d4-btn d4-dist-pause"
+        aria-label={pauseLabel}
+        title={pauseLabel}
+        data-on={paused ? "" : undefined}
+        onClick={() => setPaused(!paused)}
+      >
+        {paused ? <IconPlayerPlay aria-hidden /> : <IconPlayerPause aria-hidden />}
       </button>
-      <span className="d4-tk-spacer" />
-      {showDepts ? (
-        <div className="d4-seg d4-dist-depts" role="group" aria-label="Departamento">
-          <button type="button" className="d4-seg-item" aria-pressed={deptId === null} onClick={() => setDeptId(null)}>
-            Todos
+      {departments.length > 1 ? (
+        <>
+          <button
+            ref={deptRef}
+            type="button"
+            className="d4-btn d4-dist-dept-pick"
+            aria-haspopup="menu"
+            aria-expanded={open}
+            aria-label={`Departamento: ${dept}`}
+            title={`Departamento: ${dept}`}
+            data-on={deptId !== null ? "" : undefined}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <span>{dept}</span>
+            <IconChevronDown aria-hidden />
           </button>
-          {ctx.departments.map((d) => (
-            <button
-              key={d.id}
-              type="button"
-              className="d4-seg-item"
-              aria-pressed={deptId === d.id}
-              onClick={() => setDeptId(d.id)}
-            >
-              {d.name}
-            </button>
-          ))}
-        </div>
+          {open ? (
+            <D4MenuPopup
+              anchor={deptRef}
+              align="end"
+              label="Departamento"
+              items={[
+                { label: "Todos", checked: deptId === null, radio: true, onSelect: () => setDeptId(null) },
+                ...departments.map((d) => ({
+                  label: d.name,
+                  checked: deptId === d.id,
+                  radio: true,
+                  onSelect: () => setDeptId(d.id),
+                })),
+              ]}
+              onClose={(refocus) => {
+                setOpen(false);
+                if (refocus) deptRef.current?.focus();
+              }}
+            />
+          ) : null}
+        </>
       ) : null}
     </div>
   );
@@ -475,10 +515,9 @@ function FeedCard({ ctx }: { ctx: DistTabContext }) {
 
 export function TabAoVivo({ ctx }: { ctx: DistTabContext }) {
   const now = useNow(30_000, ctx.paused);
-  const [deptFilter, setDeptFilter] = useState<string | null>(null);
+  const deptFilter = ctx.liveDept ?? null;
   return (
     <div className="d4-ag-body d4-dist-body">
-      <Toolbar ctx={ctx} now={now} deptId={deptFilter} setDeptId={setDeptFilter} />
       <Kpis ctx={ctx} now={now} />
       <div className="d4-dist-grid">
         <div className="d4-dist-col">

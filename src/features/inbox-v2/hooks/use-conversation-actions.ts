@@ -17,6 +17,7 @@ import {
   postConversationAction,
   type BulkAction,
   type ConversationListRow,
+  type InboxFilters,
 } from "../api";
 import { distributionOutcomeToast } from "@/features/distribution/outcome-toast";
 import {
@@ -553,7 +554,8 @@ export function useBulkConversationAction() {
       allInFilter?: boolean;
       tab?: string;
       search?: string;
-      filters?: Record<string, unknown>;
+      /** Filtros COMPLETOS da tela: `postBulkAction` recusa os que o lote ignora. */
+      filters?: InboxFilters;
       /** Folha do modal de tabulação (mesmo id do encerramento individual). */
       tabulationId?: string | null;
       /** ADMIN: não dispara automações de encerramento. */
@@ -603,7 +605,8 @@ export function useBulkAssignConversations() {
       allInFilter?: boolean;
       tab?: string;
       search?: string;
-      filters?: Record<string, unknown>;
+      /** Filtros COMPLETOS da tela: `postBulkAction` recusa os que o lote ignora. */
+      filters?: InboxFilters;
       /** Resposta de "transferir também o dono do negócio?". */
       keepDealOwner?: boolean;
     }

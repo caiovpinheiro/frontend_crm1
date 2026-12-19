@@ -19,6 +19,11 @@ const m = vi.hoisted(() => ({
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
 }));
 
+(globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
 vi.mock("next/link", () => ({
   default: ({ children, href, ...rest }: { children?: ReactNode; href: string }) => (
     <a href={href} {...rest}>
@@ -32,6 +37,8 @@ vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => m.d4 }));
 vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => m.confirm }));
 vi.mock("@/components/crm/nav-rail-spacer", () => ({ NavRailSpacer: () => null }));
 vi.mock("@/components/crm/page-header", () => ({
+  usePublishStickyChromeHeight: () => {},
+  PAGE_HEADER_STICKY_ATTR: "data-sticky-page-header",
   PageChrome: ({ header, children }: { header: ReactNode; children: ReactNode }) => (
     <div data-testid="classica">
       {header}
@@ -100,6 +107,9 @@ describe("Agentes de IA (D4)", () => {
     await setup();
     const ana = within(await waitFor(() => card("Ana · Recepção")));
     expect(ana.getByText("v7 publicada")).toBeTruthy();
+    // Ligado ou desligado quem diz é a chave: o selo repetido quebrava a linha.
+    expect(ana.queryByText("Ligado")).toBeNull();
+    expect(ana.getByRole("switch", { name: "Desligar Ana · Recepção" }).getAttribute("aria-checked")).toBe("true");
     expect(ana.getByText("Responde sozinho · 3 assuntos")).toBeTruthy();
     expect(ana.getByText("1 número de WhatsApp")).toBeTruthy();
     expect(ana.getByText("32%")).toBeTruthy();

@@ -975,14 +975,21 @@ function invalidateInboxQueriesTouching(
 function applyConversationRowToInboxCaches(
   qc: QueryClient,
   row: ConversationListRow,
+  opts: {
+    /** false = não cria cópia individual de conversa que a tela não conhece. */
+    keepCopy?: boolean;
+    /** O evento trouxe o responsável (atribuição/transferência). */
+    assignmentChanged?: boolean;
+  } = {},
 ): void {
   const prev = findCachedConversationRow(qc, row.id);
   const fromTab = prev ? inboxQueueTabFor(prev) : null;
   const toTab = inboxQueueTabFor(row);
   const mergedRow = prev ? mergeInboxCardRow(prev, row) : row;
 
-  qc.setQueryData(["inbox-conversation", mergedRow.id], mergedRow);
-  if (mergedRow.number != null) {
+  const keepCopy = prev != null || opts.keepCopy !== false;
+  if (keepCopy) qc.setQueryData(["inbox-conversation", mergedRow.id], mergedRow);
+  if (keepCopy && mergedRow.number != null) {
     const prevByNum = qc.getQueryData<ConversationListRow>([
       "inbox-conversation",
       String(mergedRow.number),
@@ -1106,6 +1113,16 @@ function applyConversationRowToInboxCaches(
     }
 
     if (!found && belongs) {
+      // Encerrar não muda a posição do card em "Todas": se ele não está nas
+      // páginas carregadas, a 1ª continua igual e não há o que buscar. Só a
+      // troca de responsável pode fazê-lo entrar num filtro de responsável.
+      if (isClosedInboxRow(mergedRow) && tabs.every((t) => t === "todos")) {
+        const filters = inboxFiltersFromQueryKey(queryKey);
+        const ownerFilter = Boolean(
+          filters?.withoutOwner || filters?.ownerIds?.length || filters?.ownerId,
+        );
+        if (!(opts.assignmentChanged && ownerFilter)) continue;
+      }
       // Filtro opaco: não dá para saber onde o card entra. 1ª página da
       // lista, com debounce (uma rajada de eventos = 1 GET), não todas.
       scheduleInboxListRefresh(qc, queryKey);
@@ -1318,7 +1335,15 @@ export function useInboxRealtime(options: {
           if (reading) {
             row.unreadCount = findCachedConversationRow(qc, id)?.unreadCount ?? 0;
           }
-          applyConversationRowToInboxCaches(qc, row);
+          applyConversationRowToInboxCaches(qc, row, {
+            // Encerrada que a tela nunca mostrou: guardar cópia de cada uma num
+            // lote de milhares deixava a aba cada vez mais lenta (toda busca no
+            // cache percorre as chaves). A aberta (link, funil) sempre guarda.
+            keepCopy:
+              !isClosedInboxRow(row) ||
+              eventTouchesOpenConversation(qc, id, activeRef.current),
+            assignmentChanged: payload.assignedToId !== undefined,
+          });
         } else if (payload.cardOmitted === "hidden") {
           removeHiddenConversation(qc, payload);
         } else if (applyConversationUpdatedPatch(qc, payload, userIdRef.current)) {

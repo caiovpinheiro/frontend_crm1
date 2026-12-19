@@ -27,6 +27,7 @@ import {
   formDialogPrimaryClass,
   formLabelClass,
 } from "@/components/ui/form-dialog";
+import { INVALID_MONEY_MESSAGE, isMoneyValue, MoneyInput } from "@/components/ui/money-input";
 import { cn } from "@/lib/utils";
 
 import { apiUrl } from "@/lib/api";
@@ -148,6 +149,11 @@ export function AddDealDialog({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!canSubmit || pending) return;
+    // Antes de criar contato ou negócio: valor ilegível não pode virar "sem valor".
+    if (!isMoneyValue(value)) {
+      setError(INVALID_MONEY_MESSAGE);
+      return;
+    }
     setError(null);
     setSaving(true);
     try {
@@ -167,12 +173,11 @@ export function AddDealDialog({
         contactId = created.id;
       }
 
-      const num = value.trim() ? Number(value.replace(",", ".")) : undefined;
       const { deal } = await createDeal.mutateAsync({
         // Sem título → não envia; backend gera "Negócio - #<number>".
         title: title.trim() || undefined,
         stageId,
-        value: Number.isFinite(num) ? (num as number) : undefined,
+        value: value === "" ? undefined : Number(value),
         ownerId: ownerId || undefined,
         contactId,
         expectedClose: expectedClose
@@ -260,12 +265,10 @@ export function AddDealDialog({
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
             <span className={formLabelClass}>Valor (R$)</span>
-            <InputGlass
-              type="number"
-              min="0"
-              step="0.01"
+            <MoneyInput
+              as={InputGlass}
               value={value}
-              onChange={(e) => setValue(e.target.value)}
+              onValueChange={setValue}
               placeholder="0,00"
               className={formControlClass}
             />

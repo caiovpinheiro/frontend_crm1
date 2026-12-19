@@ -69,6 +69,8 @@ export interface DistTabContext {
   /** "Pausar atualização" da aba Ao vivo (para polling e SSE; só vale com a aba Ao vivo aberta). */
   paused: boolean;
   setPaused: (paused: boolean) => void;
+  /** Departamento escolhido no cabeçalho da aba Ao vivo (`null` = todos; volta a todos ao trocar de aba). */
+  liveDept?: string | null;
   /** Período (AAAA-MM-DD, vazio = todo o período): vale para o Histórico e para os números de Por Leads. */
   period: DistPeriod;
   setPeriod: (period: DistPeriod) => void;

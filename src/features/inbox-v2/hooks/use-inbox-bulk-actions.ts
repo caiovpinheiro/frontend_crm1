@@ -1,21 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState, type SetStateAction } from "react";
+import { useRef, useState, type SetStateAction } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { refreshInboxLists } from "./inbox-list-refresh";
 import { toast } from "sonner";
 
-import { isBulkOperationFinished, useBulkOperation } from "@/hooks/use-bulk-operation";
-
-import type { ConversationListRow, InboxTab } from "../api";
+import type { ConversationListRow, InboxFilters, InboxTab } from "../api";
+import { showBulkOperationToast } from "../extras/bulk-operation-toast";
 import { pickBulkCloseDepartment } from "../extras/tabulation-dialog";
 import type { useBulkConversationAction } from "./use-conversation-actions";
-import type { useInboxConversationList } from "./use-inbox-conversation-list";
 import { serializeInboxTabs } from "./use-inbox-filters-url-sync";
 
 /**
  * Ações em massa da seleção (encerrar/reabrir/reatribuir): diálogos de
- * tabulação/confirmação e acompanhamento da BulkOperation assíncrona.
+ * tabulação/confirmação. Lote grande roda no leads-worker e é acompanhado
+ * pelo próprio aviso (`showBulkOperationToast`).
  */
 export function useInboxBulkActions(params: {
   bulkAction: ReturnType<typeof useBulkConversationAction>;
@@ -25,7 +23,8 @@ export function useInboxBulkActions(params: {
   filterTotal: number | undefined;
   tab: InboxTab[];
   setTab: (next: SetStateAction<InboxTab[]>) => void;
-  serverFilters: ReturnType<typeof useInboxConversationList>["serverFilters"];
+  /** Filtros completos da tela (a trava do envio precisa de todos). */
+  filters: InboxFilters;
   displayRows: ConversationListRow[];
   sessionUserId: string | null;
   canSkipAutomations: boolean;
@@ -39,7 +38,7 @@ export function useInboxBulkActions(params: {
     filterTotal,
     tab,
     setTab,
-    serverFilters,
+    filters,
     displayRows,
     sessionUserId,
     canSkipAutomations,
@@ -59,11 +58,6 @@ export function useInboxBulkActions(params: {
     useAllInFilter: boolean;
     ids: string[];
   } | null>(null);
-  // Encerramento em massa roda no leads-worker (async). Guardamos o id da
-  // BulkOperation pra pollar progresso e dar feedback ao terminar.
-  const [bulkOpId, setBulkOpId] = useState<string | null>(null);
-  const bulkSkippedRef = useRef(0);
-  const bulkKindRef = useRef<"resolve" | "assign" | "unassign">("resolve");
 
   function executeBulkResolve(extra?: {
     tabulationId?: string | null;
@@ -83,7 +77,7 @@ export function useInboxBulkActions(params: {
             allInFilter: true,
             tab: serializeInboxTabs(tab),
             search: "",
-            filters: serverFilters as Record<string, unknown>,
+            filters,
             tabulationId: extra?.tabulationId,
             skipAutomations: extra?.skipAutomations,
           }
@@ -103,21 +97,12 @@ export function useInboxBulkActions(params: {
           setBulkConfirmOpen(false);
           pendingBulkRef.current = null;
           if (result?.operationId) {
-            bulkKindRef.current = "resolve";
-            bulkSkippedRef.current = skipped;
-            setBulkOpId(result.operationId);
-            const total = result.total ?? count;
-            if (skipped > 0) {
-              toast.warning(
-                `Encerrando ${total} conversa${total > 1 ? "s" : ""} em segundo plano. ${skipped} exigem tabulação e não foram encerradas — encerre com uma tabulação.`,
-                { id: `inbox-bulk-resolve-${result.operationId}` },
-              );
-            } else {
-              toast.loading(
-                `Encerrando ${total} conversa${total > 1 ? "s" : ""}…`,
-                { id: `inbox-bulk-resolve-${result.operationId}` },
-              );
-            }
+            showBulkOperationToast(qc, {
+              operationId: result.operationId,
+              kind: "resolve",
+              total: result.total ?? count,
+              skipped,
+            });
             exitSelectionMode();
             return;
           }
@@ -223,12 +208,11 @@ export function useInboxBulkActions(params: {
     total: number,
     unassign: boolean,
   ) {
-    bulkKindRef.current = unassign ? "unassign" : "assign";
-    setBulkOpId(operationId);
-    toast.loading(
-      `${unassign ? "Removendo responsável de" : "Reatribuindo"} ${total.toLocaleString("pt-BR")} conversa${total > 1 ? "s" : ""}…`,
-      { id: `inbox-bulk-assign-${operationId}` },
-    );
+    showBulkOperationToast(qc, {
+      operationId,
+      kind: unassign ? "unassign" : "assign",
+      total,
+    });
   }
 
   function handleBulkReassignPersisted(
@@ -268,68 +252,6 @@ export function useInboxBulkActions(params: {
         : "Nenhuma conversa para reatribuir.",
     );
   }
-
-  // ── Polling do encerramento em massa (leads-worker) ─────────────
-  const bulkOp = useBulkOperation(bulkOpId);
-  const bulkOpStatus = bulkOp.data?.status;
-  useEffect(() => {
-    if (!bulkOpId || !isBulkOperationFinished(bulkOpStatus)) return;
-    const d = bulkOp.data;
-    if (d) {
-      const kind = bulkKindRef.current;
-      const toastId =
-        kind === "resolve"
-          ? `inbox-bulk-resolve-${bulkOpId}`
-          : `inbox-bulk-assign-${bulkOpId}`;
-      const skipped = bulkSkippedRef.current;
-      const doneVerb =
-        kind === "unassign"
-          ? "sem responsável"
-          : kind === "assign"
-            ? "reatribuída"
-            : "encerrada";
-      const doneVerbPlural =
-        kind === "unassign"
-          ? "sem responsável"
-          : kind === "assign"
-            ? "reatribuídas"
-            : "encerradas";
-      if (bulkOpStatus === "COMPLETED") {
-        if (kind === "resolve" && skipped > 0) {
-          toast.warning(
-            `${d.succeeded} encerrada(s). ${skipped} exigem tabulação e não foram encerradas — encerre com uma tabulação.`,
-            { id: toastId },
-          );
-        } else {
-          toast.success(
-            `${d.succeeded} conversa${d.succeeded > 1 ? "s" : ""} ${
-              d.succeeded > 1 ? doneVerbPlural : doneVerb
-            }`,
-            { id: toastId },
-          );
-        }
-      } else if (bulkOpStatus === "PARTIAL") {
-        toast.warning(
-          kind === "resolve" && skipped > 0
-            ? `${d.succeeded} encerrada(s), ${d.failed} falharam. ${skipped} exigem tabulação — encerre com uma tabulação.`
-            : `${d.succeeded} ${doneVerbPlural}, ${d.failed} falharam`,
-          { id: toastId },
-        );
-      } else if (bulkOpStatus === "FAILED") {
-        toast.error(
-          kind === "resolve"
-            ? "Falha ao encerrar as conversas em massa."
-            : "Falha ao reatribuir as conversas em massa.",
-          { id: toastId },
-        );
-      }
-    }
-    void refreshInboxLists(qc);
-    void qc.refetchQueries({ queryKey: ["conversations", "tab-counts"], type: "active" });
-    qc.invalidateQueries({ queryKey: ["distribution-responsibles"] });
-    qc.invalidateQueries({ queryKey: ["distribution-pending"] });
-    setBulkOpId(null);
-  }, [bulkOpId, bulkOpStatus, bulkOp.data, qc]);
 
   return {
     bulkTabulationOpen,

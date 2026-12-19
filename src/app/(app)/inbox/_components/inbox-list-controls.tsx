@@ -28,6 +28,7 @@ import {
   ResolveConfirmDialog,
   TabulationDialog,
 } from "@/features/inbox-v2/extras";
+import type { InboxFilters } from "@/features/inbox-v2/api";
 
 /** Menu "+" da coluna de conversas: notificações sonoras e modo de seleção. */
 export function InboxColumnMoreMenu({
@@ -118,7 +119,8 @@ export function InboxBulkActionsBar({
   filterTotal: number | undefined;
   /** Abas serializadas (`serializeInboxTabs`). */
   tab: string;
-  filters: Record<string, unknown>;
+  /** Filtros completos da tela. */
+  filters: InboxFilters;
   onBulkAction: (action: "resolve" | "reopen") => void;
   onReassignQueued: (operationId: string, total: number, unassign: boolean) => void;
   onReassignPersisted: (updated: number, skipped: number, unassign: boolean) => void;

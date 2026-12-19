@@ -8,6 +8,8 @@
  * miniatura do fluxo, Importar e Excluir já existiam no CRM e ficam, mas as
  * ações de escrita somem sem a permissão que o servidor confere em cada rota.
  */
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4Hint } from "@/components/crm/d4/d4-hint";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -172,38 +174,91 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />
       <main className="d4-tk-page d4-ag-page d4-au-page min-w-0 overflow-auto" aria-busy={loading}>
-        <header className="d4-tk-head">
-          <div className="d4-tk-idt">
-            <h1 className="d4-page-title">Automações</h1>
-            <p className="d4-tk-sub">Fluxos automáticos e gatilhos</p>
-          </div>
-          <nav className="d4-seg d4-au-sec" aria-label="Automações e campanhas" data-tour="automations-section-switcher">
-            <Link href="/automations" className="d4-seg-item" aria-current="page">
-              Automações
-            </Link>
-            <Link href="/campaigns" className="d4-seg-item">
-              Campanhas
-            </Link>
-          </nav>
-          <div className="d4-tk-acts">
-            {newButton}
-            {props.can.create ? (
-            <D4Menu
-              className="d4-ag-more d4-au-more"
-              label="Mais ações de automações"
-              menuLabel="Ações de automações"
-              items={[
-                {
-                  label: props.importing ? "Importando…" : "Importar .json",
-                  icon: IconUpload,
-                  disabled: props.importing,
-                  onSelect: props.onImport,
-                },
-              ]}
-            />
-            ) : null}
-          </div>
-        </header>
+        <D4PageHeader
+          as="header"
+          title="Automações"
+          subtitle={<D4Hint text="Fluxos automáticos e gatilhos" />}
+          center={
+            <label className="d4-search d4-ag-search d4-au-search">
+              <IconSearch aria-hidden />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => props.onQueryChange(e.target.value)}
+                placeholder="Buscar por nome ou descrição"
+                aria-label="Buscar automação por nome ou descrição"
+                autoComplete="off"
+              />
+            </label>
+          }
+          tabs={
+            <div className="d4-ag-filters" role="group" aria-label="Filtrar automações">
+              {filters.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className="d4-tchip"
+                  aria-pressed={filter === f.id}
+                  onClick={() => props.onFilterChange(f.id)}
+                >
+                  {f.label} {f.count === undefined ? null : <span className="d4-ag-n">{num(f.count)}</span>}
+                </button>
+              ))}
+            </div>
+          }
+          modes={
+            <div className="d4-au-modes">
+            <nav className="d4-seg d4-au-sec" aria-label="Automações e campanhas" data-tour="automations-section-switcher">
+              <Link href="/automations" className="d4-seg-item" aria-current="page">
+                Automações
+              </Link>
+              <Link href="/campaigns" className="d4-seg-item">
+                Campanhas
+              </Link>
+            </nav>
+            <div className="d4-seg d4-ag-view" role="group" aria-label="Modo de visualização" data-tour="automations-view">
+              <button
+                type="button"
+                className="d4-seg-item"
+                aria-label="Cartões"
+                title="Cartões"
+                aria-pressed={view === "cards"}
+                onClick={() => props.onViewChange("cards")}
+              >
+                <IconLayoutGrid aria-hidden />
+              </button>
+              <button
+                type="button"
+                className="d4-seg-item"
+                aria-label="Tabela"
+                title="Tabela"
+                aria-pressed={view === "tabela"}
+                onClick={() => props.onViewChange("tabela")}
+              >
+                <IconLayoutList aria-hidden />
+              </button>
+            </div>
+            </div>
+          }
+          menu={
+            props.can.create ? (
+              <D4Menu
+                className="d4-ag-more d4-au-more"
+                label="Mais ações de automações"
+                menuLabel="Ações de automações"
+                items={[
+                  {
+                    label: props.importing ? "Importando…" : "Importar .json",
+                    icon: IconUpload,
+                    disabled: props.importing,
+                    onSelect: props.onImport,
+                  },
+                ]}
+              />
+            ) : undefined
+          }
+          primary={newButton}
+        />
 
         {loading ? (
           <div className="d4-ag-body">
@@ -240,55 +295,6 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
               {broken.length > 0 ? (
                 <BrokenCallout broken={broken} togglingId={props.togglingId} onPause={props.onToggle} canEdit={props.can.edit} />
               ) : null}
-
-              <div className="d4-ag-tools">
-                <label className="d4-search d4-ag-search d4-au-search">
-                  <IconSearch aria-hidden />
-                  <input
-                    type="search"
-                    value={query}
-                    onChange={(e) => props.onQueryChange(e.target.value)}
-                    placeholder="Buscar por nome ou descrição"
-                    aria-label="Buscar automação por nome ou descrição"
-                    autoComplete="off"
-                  />
-                </label>
-                <div className="d4-ag-filters" role="group" aria-label="Filtrar automações">
-                  {filters.map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      className="d4-tchip"
-                      aria-pressed={filter === f.id}
-                      onClick={() => props.onFilterChange(f.id)}
-                    >
-                      {f.label} {f.count === undefined ? null : <span className="d4-ag-n">{num(f.count)}</span>}
-                    </button>
-                  ))}
-                </div>
-                <div className="d4-seg d4-ag-view" role="group" aria-label="Modo de visualização" data-tour="automations-view">
-                  <button
-                    type="button"
-                    className="d4-seg-item"
-                    aria-label="Cartões"
-                    title="Cartões"
-                    aria-pressed={view === "cards"}
-                    onClick={() => props.onViewChange("cards")}
-                  >
-                    <IconLayoutGrid aria-hidden />
-                  </button>
-                  <button
-                    type="button"
-                    className="d4-seg-item"
-                    aria-label="Tabela"
-                    title="Tabela"
-                    aria-pressed={view === "tabela"}
-                    onClick={() => props.onViewChange("tabela")}
-                  >
-                    <IconLayoutList aria-hidden />
-                  </button>
-                </div>
-              </div>
 
               {body}
             </div>

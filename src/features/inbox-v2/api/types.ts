@@ -235,6 +235,74 @@ export interface InboxFilters {
   painelException?: "no_reply" | "open_24h" | "unassigned" | "send_failure";
 }
 
+/**
+ * Até onde cada filtro vale — lista ÚNICA. Filtro novo em `InboxFilters` não
+ * compila sem entrar aqui.
+ *
+ * - `bulk`: o servidor aplica na lista e no lote "todas do filtro".
+ * - `list`: o servidor aplica na lista, mas `POST /api/conversations/bulk` ignora.
+ * - `screen`: só esconde cards já carregados; o servidor nem recebe.
+ * - `order`: ordenação, não muda quais conversas entram.
+ *
+ * Com filtro `list` ou `screen` ativo, "todas do filtro" agiria sobre
+ * conversas fora dele (ver `inboxFiltersBlockSelectAll`).
+ */
+const INBOX_FILTER_SCOPE: Record<
+  keyof InboxFilters,
+  "bulk" | "list" | "screen" | "order"
+> = {
+  ownerId: "bulk",
+  ownerIds: "bulk",
+  withoutOwner: "bulk",
+  channel: "bulk",
+  channelIds: "bulk",
+  stageId: "bulk",
+  stageIds: "bulk",
+  tagIds: "bulk",
+  sources: "bulk",
+  sessionExpiresWithinHours: "bulk",
+  windowState: "bulk",
+  painelException: "list",
+  lastMessageDirection: "screen",
+  lastMessageFrom: "screen",
+  lastMessageTo: "screen",
+  createdFrom: "screen",
+  createdTo: "screen",
+  sortBy: "order",
+  sortOrder: "order",
+};
+const INBOX_FILTER_KEYS = Object.keys(INBOX_FILTER_SCOPE) as (keyof InboxFilters)[];
+
+/** Filtros que vão ao servidor: tira os que só valem na tela. */
+export function inboxListServerFilters(filters: InboxFilters): InboxFilters {
+  const out = { ...filters };
+  for (const key of INBOX_FILTER_KEYS) {
+    if (INBOX_FILTER_SCOPE[key] === "screen") delete out[key];
+  }
+  return out;
+}
+
+/** Há filtro ativo que o lote "todas do filtro" não sabe respeitar? */
+export function inboxFiltersBlockSelectAll(filters: InboxFilters): boolean {
+  return INBOX_FILTER_KEYS.some(
+    (key) =>
+      (INBOX_FILTER_SCOPE[key] === "screen" || INBOX_FILTER_SCOPE[key] === "list") &&
+      Boolean(filters[key]),
+  );
+}
+
+/** Muda quando muda o conjunto filtrado (a ordenação não conta). */
+export function inboxFiltersSelectionKey(filters: InboxFilters): string {
+  return JSON.stringify(
+    INBOX_FILTER_KEYS.filter((key) => INBOX_FILTER_SCOPE[key] !== "order").map(
+      (key) => filters[key] ?? null,
+    ),
+  );
+}
+
+export const INBOX_SELECT_ALL_BLOCKED_MESSAGE =
+  "Com filtro de data, de quem falou por último ou do Painel, só dá para agir nas conversas já carregadas.";
+
 /** Normaliza filtros legados (`ownerId`/`stageId`) para arrays multi. */
 export function normalizeInboxFilters(raw: InboxFilters): InboxFilters {
   const ownerIds = Array.from(
@@ -267,16 +335,7 @@ export function hasInboxServerFilters(
 ): boolean {
   if (!f) return false;
   const n = normalizeInboxFilters(f);
-  const {
-    sortBy: _sb,
-    sortOrder: _so,
-    lastMessageDirection: _lmd,
-    lastMessageFrom: _lmf,
-    lastMessageTo: _lmt,
-    createdFrom: _cf,
-    createdTo: _ct,
-    ...server
-  } = n;
+  const server = inboxListServerFilters(n);
   return (
     (server.ownerIds?.length ?? 0) > 0 ||
     Boolean(server.withoutOwner) ||

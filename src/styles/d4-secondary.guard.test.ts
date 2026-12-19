@@ -235,5 +235,6 @@ describe("trava contra regressão D4 (peças antigas)", () => {
       }
     }
     expect(problems.join("\n")).toBe("");
-  });
+    // Varre o repositório inteiro: com a suíte toda em paralelo passa dos 5 s.
+  }, 30_000);
 });

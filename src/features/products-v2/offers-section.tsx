@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { INVALID_MONEY_MESSAGE, isMoneyValue, MoneyInput } from "@/components/ui/money-input";
+import { formatBrlText } from "@/components/crm/d4/d4-field-format";
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
 import { useCan } from "@/hooks/use-my-permissions";
 import { formatCurrency } from "@/lib/utils";
@@ -39,6 +41,10 @@ export function OffersSection({
   const handleAdd = async () => {
     if (!newUnit) {
       toast.error("Selecione a unidade.");
+      return;
+    }
+    if (!isMoneyValue(newPrice)) {
+      toast.error(INVALID_MONEY_MESSAGE);
       return;
     }
     try {
@@ -122,12 +128,10 @@ export function OffersSection({
           </div>
           <div className="col-span-3">
             <Label className="text-[11px]">Preço</Label>
-            <Input
-              type="number"
-              step="0.01"
+            <MoneyInput
               value={newPrice}
-              onChange={(e) => setNewPrice(e.target.value)}
-              placeholder={String(basePrice)}
+              onValueChange={setNewPrice}
+              placeholder={formatBrlText(basePrice)}
               className="mt-1 h-9"
             />
           </div>

@@ -80,6 +80,8 @@ interface ConversationColumnProps {
    * `ix-tools`), logo abaixo do gatilho das filas.
    */
   d4Tools?: React.ReactNode
+  /** Nova interface (D4): título da página, na linha das filas; `subtitle` vira dica. */
+  d4Title?: { title: string; subtitle?: string }
   conversations: Conversation[]
   activeConversationId?: string
   onSelectConversation?: (id: string) => void
@@ -167,6 +169,8 @@ interface ConversationColumnProps {
   selectAllFilter?: boolean
   /** Alterna o modo "todas do filtro". */
   onSelectAllFilterChange?: (value: boolean) => void
+  /** Por que "todas do filtro" não está disponível — aparece no lugar do botão. */
+  selectAllNotice?: string
   /** Ações renderizadas ao lado do contador, na barra de seleção (ex.: Encerrar, Reabrir, Cancelar). */
   bulkActionsSlot?: React.ReactNode
   /**
@@ -530,6 +534,7 @@ export function ConversationColumn({
   totalCount,
   selectAllFilter = false,
   onSelectAllFilterChange,
+  selectAllNotice,
   onToggleSelectOne,
   onSelectAllChange,
   bulkActionsSlot,
@@ -537,6 +542,7 @@ export function ConversationColumn({
   isRefreshing = false,
   scrollToTopKey,
   d4Tools,
+  d4Title,
   d4Empty,
 }: ConversationColumnProps) {
   const d4 = useUiD4Active()
@@ -727,6 +733,14 @@ export function ConversationColumn({
       {d4 ? (
         <>
           <div className="d4-ix-bar">
+            {d4Title ? (
+              <>
+                <h1 className="d4-page-title d4-ix-title" title={d4Title.subtitle}>
+                  {d4Title.title}
+                </h1>
+                {d4Title.subtitle ? <p className="d4-sr">{d4Title.subtitle}</p> : null}
+              </>
+            ) : null}
             <button
               ref={dropdownBtnRef}
               type="button"
@@ -1081,7 +1095,7 @@ export function ConversationColumn({
         // Oferece "todas do filtro" quando a página está toda marcada e há
         // mais conversas além das carregadas (ou o modo já está ativo).
         const showFilterSelect =
-          !!onSelectAllFilterChange && (selectAllFilter || (allDisplayedSelected && hasMoreThanLoaded))
+          !!onSelectAllFilterChange && !selectAllNotice && (selectAllFilter || (allDisplayedSelected && hasMoreThanLoaded))
         const selectedLabel = selectAllFilter
           ? `${filterTotal.toLocaleString("pt-BR")} de ${filterTotal.toLocaleString("pt-BR")} selecionada${filterTotal !== 1 ? "s" : ""}`
           : selectedIds?.size
@@ -1110,6 +1124,11 @@ export function ConversationColumn({
             </label>
             {bulkActionsSlot}
           </div>
+          {selectAllNotice ? (
+            <p className="px-1 font-body text-[12px] leading-snug text-[var(--text-muted)]">
+              {selectAllNotice}
+            </p>
+          ) : null}
           {showFilterSelect && (
             <button
               type="button"

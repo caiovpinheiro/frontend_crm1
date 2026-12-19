@@ -21,6 +21,7 @@ import {
   useBulkAssignConversations,
   useTeamUsers,
 } from "@/features/inbox-v2/hooks";
+import type { InboxFilters } from "@/features/inbox-v2/api";
 import { useCan } from "@/hooks/use-my-permissions";
 import {
   computePopoverPosition,
@@ -38,7 +39,8 @@ interface BulkReassignPopoverProps {
   filterTotal?: number;
   tab?: string;
   search?: string;
-  filters?: Record<string, unknown>;
+  /** Filtros completos da tela (a trava do envio precisa de todos). */
+  filters?: InboxFilters;
   onQueued?: (operationId: string, total: number, unassign: boolean) => void;
   /** Persistiu na API (sem worker). `skipped` = IDs sem permissão / não encontrados. */
   onPersisted?: (updated: number, skipped: number, unassign: boolean) => void;

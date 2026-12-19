@@ -6,6 +6,7 @@
  * campos, regras e POST da janela clássica (`client-page.tsx`, que guarda o
  * estado e cria). O botão final só cria o RASCUNHO: nada é enviado daqui.
  */
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import * as React from "react";
 import Link from "next/link";
 import { IconArrowLeft, IconArrowRight, IconCheck, IconLoader2 } from "@tabler/icons-react";
@@ -272,19 +273,13 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />
       <main className="d4-tk-page d4-ag-page d4-cn-page min-w-0 overflow-auto">
-        <header className="d4-cn-head">
-          <div className="d4-cn-idt">
-            <Link href="/campaigns" className="d4-cn-back">
-              <IconArrowLeft aria-hidden />
-              <span>Campanhas</span>
-            </Link>
-            <h1 className="d4-page-title">Nova campanha</h1>
-            <p className="d4-tk-sub">
-              Etapa {step} de 4 · {STEP_NAMES[step - 1]}
-            </p>
-          </div>
-          <PageTourButton tourId="campaigns-create" size="sm" />
-        </header>
+        <D4PageHeader
+          as="header"
+          back={{ href: "/campaigns", label: "Campanhas" }}
+          title="Nova campanha"
+          subtitle={`Etapa ${step} de 4 · ${STEP_NAMES[step - 1]}`}
+          tools={<PageTourButton tourId="campaigns-create" size="sm" />}
+        />
 
         <ol className="d4-cn-steps" aria-label="Etapas da campanha">
           {STEP_NAMES.map((label, i) => {

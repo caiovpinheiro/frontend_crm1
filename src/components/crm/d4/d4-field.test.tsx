@@ -34,6 +34,9 @@ describe("formatação reaproveitada", () => {
     expect(parseBrlText("")).toBeNull();
     expect(parseBrlText("abc")).toBeNull();
     expect(parseBrlText("1.2.3,4,5")).toBeNull();
+    expect(parseBrlText("18,400.50")).toBeNull();
+    expect(parseBrlText(",")).toBeNull();
+    expect(parseBrlText("0,5")).toBe(0.5);
   });
   it("escreve sem o R$", () => {
     expect(formatBrlText(18400.5)).toBe("18.400,50");

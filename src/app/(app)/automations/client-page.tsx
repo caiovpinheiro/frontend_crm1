@@ -669,6 +669,7 @@ function AutomationsSearchFilterBar({
         filterOpen={open}
         activeCount={activeCount}
         onFilterClick={() => setOpen((o) => !o)}
+        onClearChips={onClearAll}
         chips={
           filter !== 0
             ? [{ id: "status", title: "Status", count: 1, onRemove: () => onFilterChange(0) }]

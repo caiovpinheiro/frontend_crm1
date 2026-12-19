@@ -83,8 +83,6 @@ export function HistoricoLeads({ ctx }: { ctx: DistTabContext }) {
             ...people.map((p) => ({ value: p.userId, label: p.name ?? p.email ?? p.userId })),
           ]}
         />
-      </div>
-      <div className="d4-ag-tools d4-dist-tools" data-d4-extra>
         <PeriodFields period={ctx.period} onChange={ctx.setPeriod} />
         <span className="d4-tk-spacer" />
         <span className="d4-meta">{pane === "ranking" ? "Quem mais recebeu leads no período selecionado." : "Atribuições do rodízio no período selecionado."}</span>

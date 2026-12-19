@@ -17,6 +17,8 @@ import { RequirePermission } from "@/components/auth/require-permission";
 import { AppLoading } from "@/components/crm/app-loading";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { PipelineHeader } from "@/components/crm/pipeline-header";
+import { SavedFiltersButtonD4 } from "@/features/pipeline-v2/extras/pipeline-bar-tools-d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { PageActionsMenu, type PageActionsMenuItem } from "@/components/crm/page-toolbar";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { useCan } from "@/hooks/use-my-permissions";
@@ -144,7 +146,8 @@ export type SalesHubHostProps = {
  */
 export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {}) {
   const router = useRouter();
-  const { status: sessionStatus } = useSession();
+  const d4 = useUiD4Active();
+  const { data: session, status: sessionStatus } = useSession();
   const canFetch = sessionStatus !== "unauthenticated";
 
   useEffect(() => {
@@ -660,6 +663,8 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
         <PipelineHeader
           tabsOverride={<></>}
           activeView="flow"
+          // Só a nova interface mostra o botão; na atual, "Adicionar negócio" segue no menu.
+          onNewDeal={stages[0] ? () => setAddStageId(stages[0].id) : undefined}
           onViewChange={(view) => {
             writePipelineViewPreference(view);
             if (view === "flow") return;
@@ -667,7 +672,7 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
           }}
           titleAccessory={
             <PipelineSwitcher
-              variant="icon"
+              variant={d4 ? "d4" : "icon"}
               selectedId={pipelineId}
               onChange={(id) => {
                 setPipelineId(id);
@@ -701,6 +706,13 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
             />
           }
           period={<PipelinePeriodCalendar filters={filters} onPatch={patchFilters} />}
+          tools={
+            <SavedFiltersButtonD4
+              filters={filters}
+              onApply={setFilters}
+              currentUserId={(session?.user as { id?: string } | undefined)?.id}
+            />
+          }
           pipelineNameSlot={
             showPipelineName ? (
               <span className="text-[13px] font-semibold text-[var(--text-primary)]">

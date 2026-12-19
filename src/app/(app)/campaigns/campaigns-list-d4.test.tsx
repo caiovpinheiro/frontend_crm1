@@ -9,6 +9,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { CampaignListItem, CampaignStatus } from "@/features/campaigns/types";
 
+(globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
 vi.mock("next/link", () => ({
   default: ({ children, href, ...rest }: { children?: ReactNode; href: string }) => (
     <a href={href} {...rest}>
@@ -94,6 +99,15 @@ afterEach(() => {
 });
 
 describe("Campanhas (D4)", () => {
+  it("atualizar fica no cabeçalho, com a hora na dica", () => {
+    const p = props({ updatedAt: new Date(2026, 4, 1, 9, 5).getTime() });
+    render(<CampaignsListD4 {...p} />);
+    const b = screen.getByRole("button", { name: "Atualizar campanhas" });
+    expect(b.getAttribute("title")).toContain("09:05");
+    fireEvent.click(b);
+    expect(p.onRefresh).toHaveBeenCalledTimes(1);
+  });
+
   it("vazio da base: convite e Nova campanha", () => {
     setup({ rows: [], total: 0, filtered: false });
     expect(screen.getByText("Nenhuma campanha por aqui")).toBeTruthy();

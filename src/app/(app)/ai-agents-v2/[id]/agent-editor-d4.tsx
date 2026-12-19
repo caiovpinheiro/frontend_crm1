@@ -5,16 +5,15 @@
  * `agentPage`: cabeçalho com situação e ações, 9 abas no topo, conteúdo da aba
  * e a conversa de teste ao lado. O conteúdo de cada aba vem da página.
  */
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import * as React from "react";
 import Link from "next/link";
 import {
   IconAlertCircle,
   IconAlertTriangle,
-  IconArrowLeft,
   IconCircleCheck,
   IconLoader2,
   IconMessageChatbot,
-  IconPlayerPause,
   IconRobot,
   IconRocket,
 } from "@tabler/icons-react";
@@ -63,21 +62,12 @@ function Frame({ children, busy }: { children: React.ReactNode; busy?: boolean }
   );
 }
 
-const backLink = (
-  <Link href="/ai-agents-v2" className="d4-btn d4-ag-back" data-variant="icon" aria-label="Voltar para Agentes de IA">
-    <IconArrowLeft aria-hidden />
-  </Link>
-);
+const agentsBack = { href: "/ai-agents-v2", label: "Agentes de IA" };
 
 export function AgentEditorSkeletonD4() {
   return (
     <Frame busy>
-      <header className="d4-ag-ehead">
-        {backLink}
-        <div className="d4-ag-idt">
-          <h1 className="d4-page-title">Agente de IA</h1>
-        </div>
-      </header>
+      <D4PageHeader as="header" back={agentsBack} title="Agente de IA" />
       <span className="d4-sr" role="status">
         Carregando agente…
       </span>
@@ -97,12 +87,7 @@ export function AgentEditorSkeletonD4() {
 export function AgentEditorErrorD4({ notFound, message, onRetry }: { notFound: boolean; message: string; onRetry: () => void }) {
   return (
     <Frame>
-      <header className="d4-ag-ehead">
-        {backLink}
-        <div className="d4-ag-idt">
-          <h1 className="d4-page-title">{notFound ? "Agente não encontrado" : "Agente de IA"}</h1>
-        </div>
-      </header>
+      <D4PageHeader as="header" back={agentsBack} title={notFound ? "Agente não encontrado" : "Agente de IA"} />
       {notFound ? (
         <D4State
           icon={IconRobot}
@@ -163,20 +148,12 @@ export function AgentEditorD4(props: AgentEditorD4Props) {
 
   return (
     <Frame>
-      <header className="d4-ag-ehead">
-        {backLink}
-        <div className="d4-ag-idt">
-          <h1 className="d4-page-title" title={props.name}>
-            {props.name || "Novo agente de IA"}
-          </h1>
+      <D4PageHeader
+        as="header"
+        back={agentsBack}
+        title={<span title={props.name}>{props.name || "Novo agente de IA"}</span>}
+        tabs={
           <div className="d4-ag-hsub">
-            {active ? (
-              <D4Badge tone="success" icon={<IconCircleCheck aria-hidden />}>
-                Ligado
-              </D4Badge>
-            ) : (
-              <D4Badge icon={<IconPlayerPause aria-hidden />}>Desligado</D4Badge>
-            )}
             {lastVersion === 0 ? (
               <D4Badge>Nunca publicado</D4Badge>
             ) : changed ? (
@@ -195,39 +172,43 @@ export function AgentEditorD4(props: AgentEditorD4Props) {
               {save.text}
             </span>
           </div>
-        </div>
-        <div className="d4-ag-hacts">
-          <span className="d4-ag-power">
-            <span aria-hidden>{active ? "Ligado" : "Desligado"}</span>
-            <button
-              type="button"
-              role="switch"
-              className="d4-sw"
-              data-size="lg"
-              aria-checked={active}
-              aria-label="Agente ligado"
-              onClick={() => props.onActiveChange(!active)}
-            />
-          </span>
-          {props.exportMenu}
-          {section !== "testes" ? (
-            <button type="button" className="d4-btn d4-ag-hb" aria-pressed={testOpen} onClick={props.onTest}>
-              <IconMessageChatbot aria-hidden />
-              <span>{testOpen ? "Esconder teste" : "Testar"}</span>
-            </button>
-          ) : null}
-          <button
-            type="button"
-            className="d4-btn d4-ag-hb d4-ag-pub"
-            title={props.publishHint}
-            disabled={props.publishing}
-            onClick={props.onPublish}
-          >
-            <IconRocket aria-hidden />
-            <span>Publicar</span>
-          </button>
-        </div>
-      </header>
+        }
+        modes={
+          <div className="d4-ag-hmodes">
+            <span className="d4-ag-power">
+              <span aria-hidden>{active ? "Ligado" : "Desligado"}</span>
+              <button
+                type="button"
+                role="switch"
+                className="d4-sw"
+                data-size="lg"
+                aria-checked={active}
+                aria-label="Agente ligado"
+                onClick={() => props.onActiveChange(!active)}
+              />
+            </span>
+            {section !== "testes" ? (
+              <button type="button" className="d4-btn d4-ag-hb" aria-pressed={testOpen} onClick={props.onTest}>
+                <IconMessageChatbot aria-hidden />
+                <span>{testOpen ? "Esconder teste" : "Testar"}</span>
+              </button>
+            ) : null}
+          </div>
+        }
+        menu={props.exportMenu}
+        primary={
+        <button
+          type="button"
+          className="d4-btn d4-ag-hb d4-ag-pub"
+          title={props.publishHint}
+          disabled={props.publishing}
+          onClick={props.onPublish}
+        >
+          <IconRocket aria-hidden />
+          <span>Publicar</span>
+        </button>
+        }
+      />
 
       {props.saveError ? (
         <div className="d4-callout d4-ag-callout" data-d4-tone="danger" role="alert">
