@@ -73,6 +73,35 @@ export function escapeCancelsEdit(e: React.KeyboardEvent, cancel: () => void) {
   cancel();
 }
 
+/**
+ * Data: o calendário abre fora do campo, então não há "saída do campo" para ouvir.
+ * Grava ao clicar ou focar fora do editor e do calendário (o mesmo momento do campo de texto).
+ */
+export function useCommitOnLeave(ref: React.RefObject<HTMLElement | null>, active: boolean, commit: () => void) {
+  const commitRef = React.useRef(commit);
+  React.useEffect(() => {
+    commitRef.current = commit;
+  });
+  React.useEffect(() => {
+    if (!active) return;
+    // O clique fora dispara ponteiro e foco: é uma saída só, uma gravação só.
+    let last = -Infinity;
+    const onLeave = (e: Event) => {
+      const t = e.target;
+      if (!(t instanceof Element) || ref.current?.contains(t) || t.closest("[data-date-picker-portal]")) return;
+      if (e.timeStamp - last < 500) return;
+      last = e.timeStamp;
+      commitRef.current();
+    };
+    document.addEventListener("pointerdown", onLeave, true);
+    document.addEventListener("focusin", onLeave);
+    return () => {
+      document.removeEventListener("pointerdown", onLeave, true);
+      document.removeEventListener("focusin", onLeave);
+    };
+  }, [active, ref]);
+}
+
 /** Devolve o foco ao valor quando a edição termina por teclado ou pelos botões (não ao clicar fora). */
 export function useRestoreFocus(editing: boolean): {
   triggerRef: React.RefObject<HTMLButtonElement | null>;

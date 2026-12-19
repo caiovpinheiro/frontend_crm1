@@ -25,7 +25,7 @@ import { formatBrlText, parseBrlText } from "@/components/crm/d4/d4-field-format
 import { D4OptionList } from "@/components/crm/d4/d4-option-list";
 import { DatePicker } from "@/components/ui/date-picker";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
-import { D4EditActions, D4EditError, escapeCancelsEdit, useRestoreFocus } from "@/components/crm/fields/inline-editor-d4";
+import { D4EditActions, D4EditError, escapeCancelsEdit, useCommitOnLeave, useRestoreFocus } from "@/components/crm/fields/inline-editor-d4";
 
 export interface InlineNativeEditorProps {
   value: string | undefined | null;
@@ -236,6 +236,10 @@ export function InlineNativeEditor({
     if (e.key === "Escape" && !d4) cancel();
   };
 
+  useCommitOnLeave(wrapRef, d4 && editing && inputType === "date", () => {
+    if (!saving && !cancelledRef.current) void save();
+  });
+
   const filteredSuggestions = React.useMemo(() => {
     if (!suggestions?.length) return [];
     const q = draft.trim().toLowerCase();
@@ -315,12 +319,9 @@ export function InlineNativeEditor({
     const aria = label ? `Editar ${label}` : "Valor do campo";
     const bad = error ? { "aria-invalid": true, "aria-describedby": errId } : {};
     const onBlur = () => {
-      // Mesmo momento de gravar de hoje: ao sair do campo, depois do clique nos botões ou numa sugestão.
+      // Mesmo momento de gravar de hoje: ao sair do campo. Ir para as sugestões ou para os botões não é sair.
       setTimeout(() => {
-        if (pickingSuggestion) {
-          setPickingSuggestion(false);
-          return;
-        }
+        if (wrapRef.current?.contains(document.activeElement)) return;
         if (editing && !saving && !cancelledRef.current) void save();
       }, 150);
     };
@@ -334,13 +335,11 @@ export function InlineNativeEditor({
       onKeyDown: (e: React.KeyboardEvent) => {
         if (e.key === "ArrowDown" && filteredSuggestions.length > 0) {
           e.preventDefault();
-          setPickingSuggestion(true);
           wrapRef.current?.querySelector<HTMLElement>('[role="listbox"]')?.focus();
           return;
         }
         onKeyDown(e);
       },
-      onBlur,
       className: "d4-ed-ctl",
       ...bad,
     };
@@ -349,11 +348,12 @@ export function InlineNativeEditor({
         ref={wrapRef}
         className="d4-ed"
         data-d4-part="editor"
+        onBlur={inputType === "date" ? undefined : onBlur}
         onKeyDown={(e) => escapeCancelsEdit(e, cancel)}
       >
         <div className="d4-ed-row">
           {inputType === "date" ? (
-            <DatePicker className="d4-ed-ctl" value={draft || null} onChange={setDraft} />
+            <DatePicker className="d4-ed-ctl" value={draft || null} onChange={setDraft} aria-label={draft ? `${aria}: ${draft.split("-").reverse().join("/")}` : aria} {...bad} />
           ) : money ? (
             <D4MoneyInput
               ref={inputRef}

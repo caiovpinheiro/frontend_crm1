@@ -1328,7 +1328,7 @@ export function SalesHubView({
                 tagsSlot={(() => {
                   const allTags = activeDeal.tags ?? [];
                   // D4: mesma peça da ficha do contato (até 2 etiquetas, "+N" e o botão que abre a lista).
-                  if (d4) return <DealTagsD4 dealId={activeDeal.id} currentTags={allTags} />;
+                  if (d4) return <DealTagsD4 board dealId={activeDeal.id} currentTags={allTags} />;
                   return (
                     <div className="flex w-full min-w-0 flex-wrap items-center gap-1.5">
                       {allTags.slice(0, 2).map((t) => (

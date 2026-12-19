@@ -73,7 +73,7 @@ describe("InboxShell por faixa de largura", () => {
     expect(screen.queryByText("contato")).toBeNull();
     expect(screen.getByLabelText("Abrir painel do contato")).toBeTruthy();
     const grid = screen.getByTestId("inbox-tablet-body");
-    expect(grid.style.gridTemplateColumns).toBe("300px minmax(0, 1fr)");
+    expect(grid.style.gridTemplateColumns).toBe("var(--rs-list, 300px) minmax(0, 1fr)");
   });
 
   it("tablet: o botão pede para abrir; com a gaveta aberta o contato aparece sobre a conversa", () => {
@@ -110,9 +110,9 @@ describe("InboxShell por faixa de largura", () => {
     expect(screen.getByText("contato")).toBeTruthy();
     expect(screen.queryByTestId("inbox-tablet-body")).toBeNull();
     const grid = Array.from(container.querySelectorAll<HTMLElement>("div")).find(
-      (el) => el.style.gridTemplateColumns.startsWith("300px"),
+      (el) => el.style.gridTemplateColumns.startsWith("var(--rs-list, 300px)"),
     );
-    expect(grid?.style.gridTemplateColumns).toBe("300px minmax(0, 1fr) 320px");
+    expect(grid?.style.gridTemplateColumns).toBe("var(--rs-list, 300px) minmax(0, 1fr) var(--rs-aside, 320px)");
   });
 });
 
@@ -131,7 +131,7 @@ describe("InboxShell na nova interface (D4)", () => {
     const { container } = renderShell("desktop", { d4: true, asideCollapsed: true });
     const grid = container.querySelector<HTMLElement>(".d4-ix");
     expect(grid?.getAttribute("data-aside")).toBe("false");
-    expect(grid?.style.gridTemplateColumns).toBe("300px minmax(0, 1fr)");
+    expect(grid?.style.gridTemplateColumns).toBe("var(--rs-list, 300px) minmax(0, 1fr)");
   });
 
   it("tablet: sem faixa de título; corpo .d4-ix no topo", () => {

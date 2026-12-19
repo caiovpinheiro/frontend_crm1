@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { flushSync } from "react-dom"
 import { useQuery } from "@tanstack/react-query"
 import { apiUrl } from "@/lib/api"
 import {
@@ -564,53 +565,58 @@ export function DealDetailPanel({
   const d4Fluid = d4 && !widthTouched
   const asideWidth = d4Fluid ? d4DefaultSideWidth() : sidebarWidth
   const asideCol = d4Fluid ? "var(--d4-dws-side-w, 360px)" : `${sidebarWidth}px`
-  const resizeRef = useRef<{ startX: number; startWidth: number } | null>(null)
-
-  const onResizeMove = useCallback((e: MouseEvent) => {
-    const start = resizeRef.current
-    if (!start) return
-    const delta = (e.clientX - start.startX) / d4Scale()
-    const next = Math.min(
-      SIDEBAR_WIDTH_MAX,
-      Math.max(SIDEBAR_WIDTH_MIN, start.startWidth + delta),
-    )
-    setSidebarWidth(next)
-  }, [])
-
-  const onResizeEnd = useCallback(() => {
-    resizeRef.current = null
-    window.removeEventListener("mousemove", onResizeMove)
-    window.removeEventListener("mouseup", onResizeEnd)
-    document.body.style.cursor = ""
-    document.body.style.userSelect = ""
-    // Persiste a última largura conhecida (lê do DOM via state via closure
-    // do React — atualizamos imediatamente em onResizeMove acima).
-    setSidebarWidth((current) => {
-      try {
-        window.localStorage.setItem(
-          SIDEBAR_WIDTH_STORAGE_KEY,
-          String(current),
-        )
-      } catch {
-        // localStorage pode estar bloqueado (private mode / quota); fail-silent
-      }
-      return current
-    })
-  }, [onResizeMove])
-
+  // Arrasto da divisória: a largura vai direto na grade (uma vez por quadro), sem
+  // redesenhar o painel e a conversa a cada movimento; o estado muda ao soltar.
+  const stopResizeRef = useRef<(() => void) | null>(null)
   const onResizeStart = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
       e.preventDefault()
-      resizeRef.current = { startX: e.clientX, startWidth: asideWidth }
-      setWidthTouched(true)
-      // Visual hint enquanto arrasta — cursor global e bloqueio de seleção
-      // de texto evitam "fantasmas" de highlight ao puxar rápido.
+      stopResizeRef.current?.()
+      const grid = e.currentTarget.parentElement
+      const startX = e.clientX
+      let next: number | null = null
+      let frame = 0
+      const onMove = (ev: MouseEvent) => {
+        const delta = (ev.clientX - startX) / d4Scale()
+        next = Math.min(SIDEBAR_WIDTH_MAX, Math.max(SIDEBAR_WIDTH_MIN, asideWidth + delta))
+        if (frame) return
+        frame = requestAnimationFrame(() => {
+          frame = 0
+          grid?.style.setProperty("--rs-side", `${next}px`)
+        })
+      }
+      const stop = () => {
+        stopResizeRef.current = null
+        if (frame) cancelAnimationFrame(frame)
+        window.removeEventListener("mousemove", onMove)
+        window.removeEventListener("mouseup", onUp)
+        document.body.style.cursor = ""
+        document.body.style.userSelect = ""
+      }
+      const onUp = () => {
+        stop()
+        const width = next
+        if (width === null) return
+        // O estado entra na tela antes de sair a largura do arrasto: sem piscar.
+        flushSync(() => {
+          setWidthTouched(true)
+          setSidebarWidth(width)
+        })
+        grid?.style.removeProperty("--rs-side")
+        try {
+          window.localStorage.setItem(SIDEBAR_WIDTH_STORAGE_KEY, String(width))
+        } catch {
+          // localStorage pode estar bloqueado (private mode / quota); fail-silent
+        }
+      }
+      stopResizeRef.current = stop
+      // Cursor global e bloqueio de seleção de texto evitam "fantasmas" ao puxar rápido.
       document.body.style.cursor = "col-resize"
       document.body.style.userSelect = "none"
-      window.addEventListener("mousemove", onResizeMove)
-      window.addEventListener("mouseup", onResizeEnd)
+      window.addEventListener("mousemove", onMove)
+      window.addEventListener("mouseup", onUp)
     },
-    [asideWidth, onResizeMove, onResizeEnd],
+    [asideWidth],
   )
 
   // Seções visíveis na aba ativa (Origem/Tags são fixos, fora daqui).
@@ -656,14 +662,7 @@ export function DealDetailPanel({
   // Cleanup defensivo: se o componente desmontar (painel fechado) durante
   // um drag em andamento, removemos listeners pra evitar memory leak e
   // restauramos o cursor/seleção globais.
-  useEffect(() => {
-    return () => {
-      window.removeEventListener("mousemove", onResizeMove)
-      window.removeEventListener("mouseup", onResizeEnd)
-      document.body.style.cursor = ""
-      document.body.style.userSelect = ""
-    }
-  }, [onResizeMove, onResizeEnd])
+  useEffect(() => () => stopResizeRef.current?.(), [])
 
   // Enquanto isOpen=true mas o detail ainda está carregando (API assíncrona),
   // mostra o MESMO frame do painel carregado (hero na sidebar + área de
@@ -774,7 +773,7 @@ export function DealDetailPanel({
             style={
               !isMobile
                 ? {
-                    gridTemplateColumns: `${asideCol} 8px minmax(0, 1fr)`,
+                    gridTemplateColumns: `var(--rs-side, ${asideCol}) 8px minmax(0, 1fr)`,
                     gridTemplateRows: "minmax(0, 1fr)",
                   }
                 : undefined
@@ -1068,7 +1067,7 @@ export function DealDetailPanel({
       >
         {dealConfigOpen && resolvedDealConfig ? <div className="d4-ficha-config">{resolvedDealConfig}</div> : null}
         {/* Motivo da perda — sempre visível; só grava o texto (não muda o status). */}
-        <DealLostReasonD4 dealId={deal.id} value={deal.lostReason} view={viewMode} />
+        <DealLostReasonD4 key={deal.id} dealId={deal.id} value={deal.lostReason} view={viewMode} />
         {customFieldGroups.map((g) => {
           const list = <D4FichaList view={viewMode}>{g.fields.map(dealFieldRowD4)}</D4FichaList>
           if (!g.title) return <div key={g.id}>{list}</div>
@@ -1227,7 +1226,7 @@ export function DealDetailPanel({
           style={
             !crmOnly && !isMobile
               ? {
-                  gridTemplateColumns: `${asideCol} 8px minmax(0, 1fr)`,
+                  gridTemplateColumns: `var(--rs-side, ${asideCol}) 8px minmax(0, 1fr)`,
                   gridTemplateRows: "minmax(0, 1fr)",
                 }
               : undefined

@@ -2,7 +2,9 @@
 
 /**
  * Etiquetas do negócio na nova interface (D4): até 2, "+N" e o botão que abre a
- * lista. Mesmas chamadas e o mesmo cache do `DealTagsPopover` da interface atual.
+ * lista. Mesmas chamadas e o mesmo cache de hoje: na Inbox, os do
+ * `DealTagsPopover`; com `board` (Kanban e Flow), os do `TagsPopover`, que
+ * também atualiza o card na hora e permite criar tag.
  */
 import { useMemo, useRef } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -10,32 +12,54 @@ import { IconPlus } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { D4ChoiceLayer, D4Tag, D4TagList, splitTagsD4, useD4Choice } from "@/components/crm/d4";
+import { useAddDealTag, useDealTags, useRemoveDealTag } from "@/features/pipeline-v2/hooks";
 import { addDealTag, listTags, removeDealTag, type DealTag } from "@/features/pipeline-v2/api/deal-tags";
 
-export function DealTagsD4({ dealId, currentTags }: { dealId: string | null; currentTags: DealTag[] }) {
+export function DealTagsD4({
+  dealId,
+  currentTags,
+  board = false,
+}: {
+  dealId: string | null;
+  currentTags: DealTag[];
+  /** Dentro do Pipeline: atualiza os cards e permite criar tag. */
+  board?: boolean;
+}) {
   const qc = useQueryClient();
   const anchor = useRef<HTMLButtonElement>(null);
   const choice = useD4Choice(anchor);
-  const tagsQuery = useQuery<DealTag[]>({
+  const boardTags = useDealTags(choice.open && board);
+  const addToBoard = useAddDealTag(null);
+  const removeFromBoard = useRemoveDealTag(null);
+  const inboxTags = useQuery<DealTag[]>({
     queryKey: ["pipeline-v2-tags"],
     queryFn: listTags,
-    enabled: choice.open,
+    enabled: choice.open && !board,
     staleTime: 60_000,
   });
-  const save = useMutation<unknown, Error, { add: string[]; remove: string[] }>({
+  const tagsQuery = board ? boardTags : inboxTags;
+  const save = useMutation<unknown, Error, { add: string[]; remove: string[]; create?: string }>({
     // Uma chamada por tag, em ordem: "Limpar" tira todas pelo mesmo caminho de tirar uma.
-    mutationFn: async ({ add, remove }) => {
+    mutationFn: async ({ add, remove, create }) => {
       if (!dealId) throw new Error("Negócio não encontrado.");
+      if (board) {
+        if (create) await addToBoard.mutateAsync({ dealId, tagName: create });
+        for (const tagId of add) await addToBoard.mutateAsync({ dealId, tagId });
+        for (const tagId of remove) await removeFromBoard.mutateAsync({ dealId, tagId });
+        return;
+      }
       for (const tagId of add) await addDealTag(dealId, { tagId });
       for (const tagId of remove) await removeDealTag(dealId, tagId);
     },
     // Também depois de erro: parte das tags pode já ter sido gravada.
+    // Espera o negócio recarregar: até lá a lista fica travada e um clique não repete a gravação.
     onSettled: () => {
-      qc.invalidateQueries({ queryKey: ["deal-detail-v2"] });
-      qc.invalidateQueries({ queryKey: ["contact-sidebar"] });
-      qc.invalidateQueries({ queryKey: ["pipeline-board"] });
+      void qc.invalidateQueries({ queryKey: ["contact-sidebar"] });
+      if (!board) void qc.invalidateQueries({ queryKey: ["pipeline-board"] });
+      return qc.invalidateQueries({ queryKey: ["deal-detail-v2"] });
     },
-    onError: (err) => toast.error(err.message || "Falha ao salvar tag"),
+    // No Pipeline o aviso já vem dos próprios hooks.
+    onError: (err) => board || toast.error(err.message || "Falha ao salvar tag"),
   });
 
   const selected = useMemo(() => currentTags.map((t) => t.id), [currentTags]);
@@ -89,6 +113,7 @@ export function DealTagsD4({ dealId, currentTags }: { dealId: string | null; cur
           error={tagsQuery.isError ? "Não foi possível carregar as tags." : undefined}
           onRetry={() => void tagsQuery.refetch()}
           emptyText="Nenhuma tag encontrada."
+          onCreate={board ? (name) => !save.isPending && save.mutate({ add: [], remove: [], create: name }) : undefined}
         />
       </D4ChoiceLayer>
     </div>

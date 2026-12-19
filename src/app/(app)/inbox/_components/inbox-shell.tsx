@@ -128,6 +128,7 @@ export function InboxShell({
   convWidth,
   asideWidth,
   setAsideWidth,
+  onAsideLive,
   asideMinWidth = 240,
   asideMaxWidth = 400,
   tabletDrawerOpen,
@@ -165,6 +166,8 @@ export function InboxShell({
   convWidth: number;
   asideWidth: number;
   setAsideWidth: (width: number) => void;
+  /** Larguras durante o arrasto da divisória do contato. */
+  onAsideLive?: (px: number | null, handle: HTMLElement) => void;
   asideMinWidth?: number;
   asideMaxWidth?: number;
   /** Tablet: gaveta do contato aberta. */
@@ -364,11 +367,12 @@ export function InboxShell({
               d4Header ? "d4-ix" : "gap-2",
             )}
             data-aside={d4Header ? String(!asideCollapsed) : undefined}
+            data-resize-grid=""
             style={{
               gridTemplateColumns:
                 d4Header && asideCollapsed
-                  ? `${convWidth}px minmax(0, 1fr)`
-                  : `${convWidth}px minmax(0, 1fr) ${asideCollapsed ? "0px" : `${asideWidth}px`}`,
+                  ? `var(--rs-list, ${convWidth}px) minmax(0, 1fr)`
+                  : `var(--rs-list, ${convWidth}px) minmax(0, 1fr) ${asideCollapsed ? "0px" : `var(--rs-aside, ${asideWidth}px)`}`,
             }}
           >
             {conversationColumn}
@@ -379,6 +383,7 @@ export function InboxShell({
                   direction="left"
                   value={asideWidth}
                   onChange={setAsideWidth}
+                  onLive={onAsideLive}
                   min={asideMinWidth}
                   max={asideMaxWidth}
                 />
@@ -452,9 +457,10 @@ export function InboxShell({
   return (
     <div
       className="v2-screen grid h-full min-h-0 overflow-hidden"
+      data-resize-grid=""
       style={{
         // Coluna 1 fixa (NavRail), 2 controlada pelo resizer, 3 flexível, 4 redimensionável.
-        gridTemplateColumns: `var(--nav-rail-w, 72px) ${convWidth}px minmax(0, 1fr) ${asideCollapsed ? "0px" : `${asideWidth}px`}`,
+        gridTemplateColumns: `var(--nav-rail-w, 72px) var(--rs-list, ${convWidth}px) minmax(0, 1fr) ${asideCollapsed ? "0px" : `var(--rs-aside, ${asideWidth}px)`}`,
         gridTemplateRows: "minmax(0, 1fr)",
       }}
     >
@@ -467,6 +473,7 @@ export function InboxShell({
             direction="left"
             value={asideWidth}
             onChange={setAsideWidth}
+            onLive={onAsideLive}
             min={asideMinWidth}
             max={asideMaxWidth}
           />

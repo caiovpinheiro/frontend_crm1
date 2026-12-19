@@ -30,7 +30,7 @@ import { D4Input } from "@/components/crm/d4/d4-field";
 import { D4Select } from "@/components/crm/d4/d4-select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
-import { D4EditActions, D4EditError, escapeCancelsEdit, useRestoreFocus } from "@/components/crm/fields/inline-editor-d4";
+import { D4EditActions, D4EditError, escapeCancelsEdit, useCommitOnLeave, useRestoreFocus } from "@/components/crm/fields/inline-editor-d4";
 
 export type FieldEntityType = "contact" | "deal";
 
@@ -190,6 +190,10 @@ export function InlineFieldEditor({
     if (e.key === "Escape" && !d4) cancel();
   };
 
+  useCommitOnLeave(wrapRef, d4 && editing && fieldType === "DATE", () => {
+    if (!mutation.isPending && !cancelledRef.current) save();
+  });
+
   /** D4: grava a escolha na hora (lista e sim/não), com a mesma chamada de sempre. */
   const saveChoice = (v: string) => {
     setDraft(v);
@@ -315,6 +319,8 @@ export function InlineFieldEditor({
           className="d4-ed-ctl"
           value={toDateInputValue(draft) || null}
           onChange={(iso) => setDraft(fromDateInputValue(iso))}
+          aria-label={draft ? `${aria}: ${formatDisplayValue(draft, "DATE")}` : aria}
+          {...bad}
         />
       );
     } else {

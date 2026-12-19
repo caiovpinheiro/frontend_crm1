@@ -648,6 +648,8 @@ export function DealProductsD4({ dealId, hideTitle = false }: DealProductsSectio
                   ) : editingItem === item.id && item.productType !== "SERVICE" ? (
                     <form
                       className="d4-prod-edit"
+                      // Quem valida quantidade e desconto é o servidor, como hoje.
+                      noValidate
                       onSubmit={(e) => {
                         e.preventDefault();
                         saveEdit(item.id);

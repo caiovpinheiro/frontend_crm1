@@ -137,7 +137,56 @@ describe("InlineFieldEditor (D4)", () => {
   });
 });
 
+describe("InlineFieldEditor (D4) — data", () => {
+  const props = { fieldId: "c1", fieldType: "DATE", value: "2026-12-30", entityType: "deal" as const, entityId: "n1" };
+  const open = () => {
+    wrap(
+      <>
+        <InlineFieldEditor {...props} />
+        <button type="button">Fora</button>
+      </>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Editar c1" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Valor do campo/ }));
+    fireEvent.click(screen.getByRole("button", { name: "15" }));
+  };
+
+  it("grava ao clicar fora, como o campo de texto, e só uma vez", async () => {
+    open();
+    expect(h.fetch).not.toHaveBeenCalled();
+    const fora = screen.getByRole("button", { name: "Fora" });
+    fireEvent.pointerDown(fora);
+    act(() => fora.focus());
+    await waitFor(() => expect(h.fetch).toHaveBeenCalledTimes(1));
+    expect(JSON.stringify(bodies()[0].body)).toMatch(/15/);
+  });
+
+  it("cancelar não grava", () => {
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Fora" }));
+    expect(h.fetch).not.toHaveBeenCalled();
+  });
+});
+
 describe("InlineNativeEditor (D4)", () => {
+  it("seta para baixo vai às sugestões sem gravar o texto pela metade", async () => {
+    vi.useFakeTimers();
+    try {
+      wrap(<InlineNativeEditor entityType="contact" entityId="k1" fieldKey="source" value={null} suggestionsFrom="contact-sources" />);
+      fireEvent.click(screen.getByRole("button", { name: "Editar source" }));
+      const input = screen.getByLabelText("Valor do campo");
+      fireEvent.change(input, { target: { value: "in" } });
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      expect(document.activeElement?.getAttribute("role")).toBe("listbox");
+      act(() => void vi.advanceTimersByTime(400));
+      expect(h.fetch).not.toHaveBeenCalled();
+      expect(screen.getByLabelText("Valor do campo")).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   const base = { entityType: "contact" as const, entityId: "k1" };
 
   it("dinheiro: edita em formato brasileiro e envia o número de sempre", async () => {

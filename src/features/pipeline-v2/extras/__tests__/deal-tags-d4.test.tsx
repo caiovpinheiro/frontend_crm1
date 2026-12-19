@@ -11,13 +11,13 @@ import { DealTagsD4 } from "@/features/pipeline-v2/extras/deal-tags-d4";
 
 const tag = (n: string) => ({ id: n, name: n, color: "#ef4444" });
 
-function abrir() {
+function abrir(board = false) {
   api.listTags.mockResolvedValue(["Quente", "VIP", "Novo", "Frio"].map(tag));
   api.addDealTag.mockResolvedValue({});
   api.removeDealTag.mockResolvedValue({});
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <DealTagsD4 dealId="d1" currentTags={["Quente", "VIP", "Novo"].map(tag)} />
+      <DealTagsD4 board={board} dealId="d1" currentTags={["Quente", "VIP", "Novo"].map(tag)} />
     </QueryClientProvider>,
   );
   fireEvent.click(screen.getByRole("button", { name: "Editar tags do negócio" }));
@@ -53,5 +53,18 @@ describe("DealTagsD4", () => {
     fireEvent.click(screen.getByRole("button", { name: "Limpar" }));
     await waitFor(() => expect(api.removeDealTag.mock.calls.map((c) => c[1])).toEqual(["Quente", "VIP", "Novo"]));
     expect(api.addDealTag).not.toHaveBeenCalled();
+  });
+
+  it("no Pipeline permite criar tag, como hoje; na Inbox não", async () => {
+    abrir(true);
+    await screen.findByRole("option", { name: /Frio/ });
+    fireEvent.change(screen.getByPlaceholderText("Buscar tag…"), { target: { value: "Retorno" } });
+    fireEvent.click(screen.getByText(/Criar etiqueta/));
+    await waitFor(() => expect(api.addDealTag.mock.calls).toEqual([["d1", { tagName: "Retorno" }]]));
+    cleanup();
+    abrir();
+    await screen.findByRole("option", { name: /Frio/ });
+    fireEvent.change(screen.getByPlaceholderText("Buscar tag…"), { target: { value: "Retorno" } });
+    expect(screen.queryByText(/Criar etiqueta/)).toBeNull();
   });
 });

@@ -804,7 +804,8 @@ export default function KanbanV2ClientPage({
     refetch: refetchDealDetail,
   } = useDealDetail(activeDealId);
   // D4: edição rápida do contato aberta pelo lápis do bloco Contato (diálogo controlado).
-  const [contactEditOpen, setContactEditOpen] = useState(false);
+  // Guarda de qual negócio é: trocar de negócio fecha, como na clássica.
+  const [contactEditFor, setContactEditFor] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   // Troca de funil/status/ordenação/filtro → colunas expandidas voltam a 10.
@@ -1646,13 +1647,13 @@ export default function KanbanV2ClientPage({
           activeDealId && dealContactId ? (
             d4Ui ? (
               <>
-                <D4FichaButton label="Editar contato" onClick={() => setContactEditOpen(true)}>
+                <D4FichaButton label="Editar contato" onClick={() => setContactEditFor(activeDealId)}>
                   <IconPencil aria-hidden />
                 </D4FichaButton>
                 <ContactEditDialog
                   contactId={dealContactId}
-                  open={contactEditOpen}
-                  onOpenChange={setContactEditOpen}
+                  open={contactEditFor === activeDealId}
+                  onOpenChange={(open) => setContactEditFor(open ? activeDealId : null)}
                   initial={{
                     name: dealDetail?.contact?.name ?? "",
                     email: dealDetail?.contact?.email ?? null,
@@ -1812,7 +1813,7 @@ export default function KanbanV2ClientPage({
           activeDealId ? (() => {
             const allTags = dealDetail?.tags ?? [];
             // D4: mesma peça da ficha do contato (até 2 etiquetas, "+N" e o botão que abre a lista).
-            if (d4Ui) return <DealTagsD4 dealId={activeDealId} currentTags={allTags} />;
+            if (d4Ui) return <DealTagsD4 board dealId={activeDealId} currentTags={allTags} />;
             // Sem chip "+N": as demais tags aparecem em "Selecionadas",
             // dentro do popover de gerenciar tags.
             const MAX_VISIBLE = 2;

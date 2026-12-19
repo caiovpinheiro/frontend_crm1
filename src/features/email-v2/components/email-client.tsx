@@ -14,7 +14,7 @@ import { PagePrimaryButton } from "@/components/crm/page-toolbar";
 import { SearchFilterBar } from "@/components/crm/search-filter-bar";
 import { Input } from "@/components/ui/input";
 import { formDialogCancelClass } from "@/components/ui/form-dialog";
-import { ColumnResizer, usePersistentWidth } from "@/components/crm/column-resizer";
+import { ColumnResizer, liveGridVar, usePersistentWidth } from "@/components/crm/column-resizer";
 import { useIsMobile } from "@/hooks/use-media-query";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { cn } from "@/lib/utils";
@@ -69,6 +69,10 @@ function currentFolderUnread(
   }
   return accounts.reduce((s, a) => s + folderUnreadFor(a, selectedFolder), 0);
 }
+
+/** Arrasto das divisórias: só a largura na grade; grava ao soltar. */
+const liveSide = liveGridVar("--rs-side");
+const liveList = liveGridVar("--rs-list");
 
 const IcoCompose = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -582,11 +586,12 @@ export function EmailClient() {
 
         <div
           className="grid min-h-0 min-w-0 flex-1 grid-rows-[minmax(0,1fr)] overflow-hidden rounded-2xl border border-border bg-card max-md:grid-cols-1"
+          data-resize-grid=""
           style={
             isMobile
               ? undefined
               : {
-                  gridTemplateColumns: `minmax(0, ${sidebarWidth}px) minmax(0, ${listWidth}px) minmax(0, 1fr)`,
+                  gridTemplateColumns: `minmax(0, var(--rs-side, ${sidebarWidth}px)) minmax(0, var(--rs-list, ${listWidth}px)) minmax(0, 1fr)`,
                 }
           }
         >
@@ -631,6 +636,7 @@ export function EmailClient() {
             <ColumnResizer
               value={sidebarWidth}
               onChange={setSidebarWidth}
+              onLive={liveSide}
               min={200}
               max={360}
               className="hidden md:block"
@@ -720,6 +726,7 @@ export function EmailClient() {
             <ColumnResizer
               value={listWidth}
               onChange={setListWidth}
+              onLive={liveList}
               min={280}
               max={560}
               className="hidden md:block"
