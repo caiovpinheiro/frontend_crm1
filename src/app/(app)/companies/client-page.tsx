@@ -316,6 +316,10 @@ export default function V2CompaniesClientPage() {
   useEffect(() => {
     setPage(1);
   }, [segment, sortBy, sortOrder, createdFrom, createdTo, filterState, filterCity, filterIndustry]);
+  // Nova interface: o filtro vale no clique, então a seleção cai junto; ação em massa nunca pega linha escondida.
+  useEffect(() => {
+    if (d4) setSelected(new Set());
+  }, [d4, createdFrom, createdTo, filterState, filterCity, filterIndustry]);
 
   const activeFilterCount =
     (filterState ? 1 : 0) +

@@ -452,6 +452,11 @@ export default function V2ContactsClientPage() {
     setPage(1);
   }, [segment, tagIds, sortBy, sortOrder, createdFrom, createdTo, updatedFrom, updatedTo]);
 
+  // Nova interface: o filtro vale no clique, então a seleção cai junto; ação em massa nunca pega linha escondida.
+  useEffect(() => {
+    if (d4) setSelected(new Set());
+  }, [d4, segment, tagIds, createdFrom, createdTo, updatedFrom, updatedTo]);
+
   const stageFilter = segment === "clientes" ? "CUSTOMER" : segment === "leads" ? "LEAD" : undefined;
   const unassignedFilter = segment === "sem-resp";
 
