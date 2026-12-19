@@ -276,7 +276,8 @@
 .ui-d4 [data-d4-part="dlg-panel"][data-d4-panel="column"] { zoom: 1; height: 100%; background: var(--d-pane); animation: d4-side-in var(--d-motion-panel, 280ms) var(--d-ease, ease-out); }
 .ui-d4 [data-d4-side="left"] > [data-d4-panel="column"] { --d4-side-from: -24px; }
 
-/* Alça de redimensionar (separador acessível), no meio do vão entre a coluna e a tela. */
+/* Alça de redimensionar (separador acessível), no meio do vão entre a coluna e a tela.
+   Arrastando, o ponteiro fica preso na alça (setPointerCapture): o cursor é o dela. */
 .ui-d4 [data-d4-part="panel-rs"] { position: absolute; z-index: 6; top: 0; bottom: 0; left: -8px; display: grid; place-items: center; width: 16px; border-radius: var(--radius-pill); cursor: col-resize; touch-action: none; -webkit-tap-highlight-color: transparent; transition: background-color var(--d-motion, 200ms) ease; }
 .ui-d4 [data-d4-side="left"] > [data-d4-part="panel-rs"] { right: -8px; left: auto; }
 .ui-d4 [data-d4-part="panel-rs"]::before { content: ""; width: 4px; height: 40px; border-radius: 2px; background: color-mix(in oklab, var(--foreground) 16%, transparent); transition: height var(--d-motion, 200ms) ease, background-color var(--d-motion, 200ms) ease; }
@@ -291,7 +292,6 @@
   .ui-d4 [data-d4-part="panel-rs"] { left: -12px; width: 24px; }
   .ui-d4 [data-d4-side="left"] > [data-d4-part="panel-rs"] { right: -12px; left: auto; }
 }
-html.ui-d4[data-rs-drag], html.ui-d4[data-rs-drag] * { cursor: col-resize !important; user-select: none; -webkit-user-select: none; }
 
 /* Celular: a gaveta vira folha de baixo (a janela já dá largura toda, alça e botões de 48 px). */
 @media (max-width: 760px) {
