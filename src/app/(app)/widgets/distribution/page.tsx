@@ -6,7 +6,7 @@
 
 import { Suspense } from "react";
 
-import DistributionClientPage from "./client-page";
+import { DistributionEntry } from "./d4/distribution-entry";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +16,7 @@ export default function DistributionPage() {
   // `useSearchParams`.
   return (
     <Suspense fallback={null}>
-      <DistributionClientPage navRail={<NavRailSpacer />} />
+      <DistributionEntry navRail={<NavRailSpacer />} />
     </Suspense>
   );
 }
