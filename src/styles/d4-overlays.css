@@ -337,3 +337,55 @@ html.ui-d4[data-rs-drag], html.ui-d4[data-rs-drag] * { cursor: col-resize !impor
   .ui-d4 .d4-steps-btn { min-width: 44px; justify-content: center; padding: 0; }
   .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > .d4-steps-reason { order: 3; max-width: none; text-align: center; }
 }
+
+/* ═══ Estados e avisos (peça 7) ═══ */
+/* Aviso de cores (toast): a cor nunca vai no fundo (branco sobre verde dava 2,39:1). O fundo é a superfície
+   da janela e o tom vai só no ícone, par `status-*-fg` sobre `status-*-soft` (conferido ≥ 4,5:1, claro e escuro). */
+.ui-d4 .d4-toast-host { display: contents; }
+.ui-d4 .d4-toaster { font-family: var(--font-sans); }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] { --d4-toast-ic-bg: var(--d-tile); --d4-toast-ic-fg: var(--d-tile-fg); align-items: center; gap: 12px; min-height: 48px; padding: 6px 52px 6px 20px; border: 0; border-radius: 24px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-3); font: 500 0.875rem/1.25rem var(--font-sans); pointer-events: auto; }
+.ui-d4 .d4-toaster [data-sonner-toast][data-type="success"] { --d4-toast-ic-bg: var(--status-success-soft); --d4-toast-ic-fg: var(--status-success-fg); }
+.ui-d4 .d4-toaster [data-sonner-toast][data-type="error"] { --d4-toast-ic-bg: var(--status-danger-soft); --d4-toast-ic-fg: var(--status-danger-fg); }
+.ui-d4 .d4-toaster [data-sonner-toast][data-type="warning"] { --d4-toast-ic-bg: var(--status-warning-soft); --d4-toast-ic-fg: var(--status-warning-fg); }
+.ui-d4 .d4-toaster [data-sonner-toast][data-type="info"] { --d4-toast-ic-bg: var(--status-info-soft); --d4-toast-ic-fg: var(--status-info-fg); }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-icon] { display: grid; flex: none; place-items: center; place-content: center; width: 36px; height: 36px; margin: 0 0 0 -14px; border-radius: 50%; background: var(--d4-toast-ic-bg); color: var(--d4-toast-ic-fg); }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-icon] > svg { width: 20px; height: 20px; margin: 0; }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-content] { gap: 2px; min-width: 0; }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-title] { color: var(--popover-foreground); font: 500 0.875rem/1.25rem var(--font-sans); overflow-wrap: anywhere; }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-description] { color: var(--muted-foreground); font: var(--d-type-body); overflow-wrap: anywhere; }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-button] { flex: none; height: 36px; margin: 0 0 0 auto; padding: 0 14px; border-radius: var(--radius-pill); background: var(--d-selected); color: var(--primary-text); font: 600 0.8125rem/1.125rem var(--font-sans); cursor: pointer; }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-button]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+/* Fechar: sempre visível (no toque não há hover) e dentro do aviso, à direita. */
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-close-button] { top: 50%; right: 6px; left: auto; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); opacity: 1; transform: translateY(-50%); cursor: pointer; }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-close-button] > svg { width: 18px; height: 18px; }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-close-button]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
+@media (hover: hover) {
+  .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-close-button]:hover { background: var(--d-field); color: var(--foreground); border-color: transparent; }
+  .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-button]:hover { background: color-mix(in oklab, var(--primary) 16%, var(--card)); }
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] { padding-right: 60px; }
+  .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-button] { min-height: 44px; }
+  .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-close-button] { right: 4px; width: 44px; height: 44px; }
+}
+
+/* Esqueletos padrão (lista, cartões, formulário). A animação `d4-sk` está em globals-v2.css. */
+.ui-d4 .d4-skel { display: block; flex: none; width: var(--d4-w, 100%); max-width: 100%; height: var(--d4-h, 14px); border-radius: var(--d4-r, 8px); background: var(--d-skeleton); animation: d4-sk var(--motion-skeleton-period, 1.4s) ease-in-out infinite alternate; }
+.ui-d4 .d4-skel-box > div { display: flex; flex-direction: column; gap: 16px; }
+.ui-d4 .d4-skel-row { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 0; }
+.ui-d4 .d4-skel-lines { display: flex; flex: 1 1 auto; flex-direction: column; gap: 8px; min-width: 0; }
+.ui-d4 .d4-skel-cards > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.ui-d4 .d4-skel-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px; border-radius: var(--radius-card); background: var(--card); box-shadow: var(--elev-1); }
+.ui-d4 .d4-skel-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-d4 .d4-skel { animation: none; }
+}
+
+/* Aviso fixo com ações (D4Callout): as ações vão à direita e, sem espaço, para uma linha própria. */
+.ui-d4 .d4-callout.d4-callout-wrap { flex-wrap: wrap; align-items: center; }
+.ui-d4 .d4-callout.d4-callout-wrap > div:not(.d4-callout-actions) { flex: 1 1 220px; }
+.ui-d4 .d4-callout-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-callout-actions { width: 100%; margin-left: 0; }
+  .ui-d4 .d4-callout-actions > .d4-btn { flex: 1 1 auto; min-height: 44px; }
+}
