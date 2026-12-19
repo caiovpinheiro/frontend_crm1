@@ -17,7 +17,6 @@ import { toast } from "sonner";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
-import { formatBrlText, parseBrlText } from "@/components/crm/d4/d4-field-format";
 import { InputGlass } from "@/components/crm/input-glass";
 import {
   FormDialog,
@@ -28,6 +27,7 @@ import {
   formDialogPrimaryClass,
   formLabelClass,
 } from "@/components/ui/form-dialog";
+import { INVALID_MONEY_MESSAGE, isMoneyValue, MoneyInput } from "@/components/ui/money-input";
 import { cn } from "@/lib/utils";
 
 import { apiUrl } from "@/lib/api";
@@ -150,9 +150,8 @@ export function AddDealDialog({
     e.preventDefault();
     if (!canSubmit || pending) return;
     // Antes de criar contato ou negócio: valor ilegível não pode virar "sem valor".
-    const num = value.trim() ? parseBrlText(value) : undefined;
-    if (num === null || (num !== undefined && num < 0)) {
-      setError("Valor inválido. Use o formato 18.400,50.");
+    if (!isMoneyValue(value)) {
+      setError(INVALID_MONEY_MESSAGE);
       return;
     }
     setError(null);
@@ -178,7 +177,7 @@ export function AddDealDialog({
         // Sem título → não envia; backend gera "Negócio - #<number>".
         title: title.trim() || undefined,
         stageId,
-        value: num,
+        value: value === "" ? undefined : Number(value),
         ownerId: ownerId || undefined,
         contactId,
         expectedClose: expectedClose
@@ -266,16 +265,10 @@ export function AddDealDialog({
         <div className="grid grid-cols-2 gap-3">
           <label className="block">
             <span className={formLabelClass}>Valor (R$)</span>
-            <InputGlass
-              type="text"
-              inputMode="decimal"
+            <MoneyInput
+              as={InputGlass}
               value={value}
-              onChange={(e) => setValue(e.target.value)}
-              onBlur={() => {
-                // Mostra como o texto foi entendido ("18.400" → "18.400,00").
-                const n = parseBrlText(value);
-                if (n !== null && n >= 0) setValue(formatBrlText(n));
-              }}
+              onValueChange={setValue}
               placeholder="0,00"
               className={formControlClass}
             />

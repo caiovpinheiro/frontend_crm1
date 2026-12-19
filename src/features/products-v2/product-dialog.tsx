@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/form-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { INVALID_MONEY_MESSAGE, isMoneyValue, MoneyInput } from "@/components/ui/money-input";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { DropdownGlass, type DropdownOption } from "@/components/crm/dropdown-glass";
 import { Textarea } from "@/components/ui/textarea";
@@ -515,6 +516,14 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
       toast.error("Nome é obrigatório.");
       return;
     }
+    const money =
+      kind === "COURSE"
+        ? pricingRows.flatMap((r) => [r.price, r.priceWithDiscount])
+        : [price, ...(kind === "SERVICE" ? plans.map((p) => p.amount) : [])];
+    if (!money.every(isMoneyValue)) {
+      toast.error(INVALID_MONEY_MESSAGE);
+      return;
+    }
     setSaving(true);
     try {
       if (isEdit) {
@@ -755,12 +764,9 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
               {kind === "COURSE" && courseLevel === "POSTGRADUATE" && (
                 <div>
                   <Label>Preço base (R$)</Label>
-                  <Input
-                    type="number"
-                    step="0.01"
-                    min="0"
+                  <MoneyInput
                     value={pricingRows[0]?.price ?? price}
-                    onChange={(e) => setCourseBasePrice(e.target.value)}
+                    onValueChange={setCourseBasePrice}
                     className="mt-1"
                   />
                 </div>
@@ -922,12 +928,9 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
                       ) : (
                         <div className="min-w-0">
                           {idx === 0 && <Label>Preço base (R$)</Label>}
-                          <Input
-                            type="number"
-                            step="0.01"
-                            min="0"
+                          <MoneyInput
                             value={row.price}
-                            onChange={(e) => updatePricingRow(row.key, { price: e.target.value })}
+                            onValueChange={(v) => updatePricingRow(row.key, { price: v })}
                             className={idx === 0 ? "mt-1" : undefined}
                             aria-label={`Preço base linha ${idx + 1}`}
                           />
@@ -958,13 +961,10 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
                       </div>
                       <div className="min-w-0">
                         {idx === 0 && <Label>Valor com desconto (R$)</Label>}
-                        <Input
-                          type="number"
-                          step="0.01"
-                          min="0"
+                        <MoneyInput
                           value={row.priceWithDiscount}
-                          onChange={(e) =>
-                            updatePricingRow(row.key, { priceWithDiscount: e.target.value })
+                          onValueChange={(v) =>
+                            updatePricingRow(row.key, { priceWithDiscount: v })
                           }
                           className={idx === 0 ? "mt-1" : undefined}
                           aria-label={`Valor com desconto linha ${idx + 1}`}
@@ -1049,12 +1049,9 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
                 <div>
                   <Label>{kind === "SERVICE" ? "Valor base (R$)" : "Preço base (R$)"}</Label>
-                  <Input
-                    type="number"
-                    step="0.01"
-                    min="0"
+                  <MoneyInput
                     value={price}
-                    onChange={(e) => setPrice(e.target.value)}
+                    onValueChange={setPrice}
                     className="mt-1"
                   />
                 </div>
@@ -1259,13 +1256,11 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
                       </div>
                       <div className="col-span-3">
                         <Label className="text-[11px]">Valor (R$)</Label>
-                        <Input
-                          type="number"
-                          step="0.01"
+                        <MoneyInput
                           value={p.amount}
-                          onChange={(e) =>
+                          onValueChange={(v) =>
                             setPlans((arr) =>
-                              arr.map((x, j) => (j === i ? { ...x, amount: e.target.value } : x)),
+                              arr.map((x, j) => (j === i ? { ...x, amount: v } : x)),
                             )
                           }
                           className="mt-1 h-9"
