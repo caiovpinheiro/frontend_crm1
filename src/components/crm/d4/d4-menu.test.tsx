@@ -203,6 +203,12 @@ describe("D4Menu: itens novos", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
+  it("o menu mora numa região nomeada (axe `region`)", () => {
+    openRich();
+    const region = screen.getByRole("region", { name: "Ações" });
+    expect(region.contains(screen.getByRole("menu"))).toBe(true);
+  });
+
   it("sem checked não vira caixa: menuitem comum", () => {
     openRich([{ label: "Um", icon: IconPencil, onSelect: a }]);
     expect(screen.getByRole("menuitem", { name: "Um" }).hasAttribute("aria-checked")).toBe(false);

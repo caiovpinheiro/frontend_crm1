@@ -196,6 +196,9 @@ export const D4MenuLayer = React.forwardRef<HTMLDivElement, D4MenuLayerProps>(fu
   if (typeof document === "undefined") return null;
   return createPortal(
     <div
+      // O menu mora no fim do <body>, fora das regiões da página: sem isto o leitor e o axe (`region`) o tratam como conteúdo solto.
+      role="region"
+      aria-label={props["aria-label"] ?? "Menu"}
       className="d4-menu-layer"
       data-sheet={asSheet || undefined}
       onPointerDownCapture={(e) => {
