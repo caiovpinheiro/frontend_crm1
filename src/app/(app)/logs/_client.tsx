@@ -653,7 +653,7 @@ export default function LogsClientPage() {
             </>
           }
           d4Slots={{
-            modes: isFeed || isCalls || isUsage ? <ViewToggle value={view} onChange={setView} /> : undefined,
+            tools: isFeed || isCalls || isUsage ? <ViewToggle value={view} onChange={setView} /> : undefined,
             tabs: (
                 <HeaderTabs
                   tabs={LOG_TABS.map((label, index) => ({

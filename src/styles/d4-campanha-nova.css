@@ -138,6 +138,7 @@
 }
 @media (max-width: 760px) {
   .ui-d4 .d4-cn-steps { padding: 4px; }
+  .ui-d4 .d4-cn-page .d4-ph-sub { display: none; }
   .ui-d4 .d4-cn-step { flex-direction: column; justify-content: center; gap: 4px; min-height: 64px; padding: 6px 2px; text-align: center; }
   .ui-d4 .d4-cn-step-n { width: 28px; height: 28px; }
   .ui-d4 .d4-cn-step-l > strong { font: 600 var(--text-caption)/var(--text-caption-lh) var(--font-sans); overflow-wrap: anywhere; }

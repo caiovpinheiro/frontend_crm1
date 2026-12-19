@@ -372,8 +372,28 @@ type PageActionsMenuProps = {
 
 export function PageActionsMenu(props: PageActionsMenuProps) {
   const d4 = useUiD4Active();
-  // 1 item só continua sendo o botão direto, nas duas interfaces.
-  return d4 && props.items.length !== 1 ? <PageActionsMenuD4 {...props} /> : <PageActionsMenuClassic {...props} />;
+  // Interface atual: 1 item só é o botão direto. Nova interface: 1 item só é a ação primária, em pílula com rótulo.
+  if (d4 && props.items.length === 1) return <PageActionsPrimaryD4 {...props} />;
+  return d4 ? <PageActionsMenuD4 {...props} /> : <PageActionsMenuClassic {...props} />;
+}
+
+/** D4, 1 item: a ação vira a pílula primária do cabeçalho (rótulo à vista; no celular só o ícone). */
+function PageActionsPrimaryD4({ items, className }: PageActionsMenuProps) {
+  const it = items[0]!;
+  return (
+    <button
+      type="button"
+      className={cn("d4-btn d4-tk-new", className)}
+      data-d4-cta
+      aria-label={it.label}
+      disabled={it.disabled}
+      data-tour={it.tourId}
+      onClick={it.onClick}
+    >
+      {it.icon}
+      <span>{it.label}</span>
+    </button>
+  );
 }
 
 /** D4: o mesmo botão, e o menu da peça `D4Menu` (portal na frente da janela, setas, folha no celular). */

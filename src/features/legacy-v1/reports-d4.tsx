@@ -141,7 +141,6 @@ export function ReportsD4(props: ReportsD4Props) {
   } else if (summary) {
     body = (
       <>
-        <SyncPill meta={meta} hasMetaData={props.hasMetaData} />
         <section className="d4-ag-kpis d4-rp-kpis" aria-label="Indicadores de mensageria">
           <D4Kpi
             icon={<IconMessageCircle aria-hidden />}
@@ -229,7 +228,10 @@ export function ReportsD4(props: ReportsD4Props) {
           as="header"
           title="Relatórios"
           subtitle={
+            <>
             <D4Hint text="Volume de mensagens por tipo e estimativa de custo por conversa WhatsApp (USD) — apenas canal Meta Cloud API (mensagens via Baileys QR não aparecem aqui)." />
+            <SyncPill meta={meta} hasMetaData={props.hasMetaData} />
+            </>
           }
           period={
             <>
@@ -290,17 +292,17 @@ function SyncPill({ meta, hasMetaData }: { meta?: ReportsD4Meta; hasMetaData: bo
         })
       : "—";
     return (
-      <p className="d4-rp-sync" data-d4-tone="success">
+      <span className="d4-rp-sync" data-d4-tone="success" title="Última sincronização com a Meta">
         <IconCircleCheck aria-hidden />
-        <span>Última sincronização Meta: {when}</span>
-      </p>
+        <span>Sincronizado em {when}</span>
+      </span>
     );
   }
   return (
-    <p className="d4-rp-sync" data-d4-tone="warning">
+    <span className="d4-rp-sync" data-d4-tone="warning" title="Custo Meta não sincronizado — clique em “Sincronizar Meta” para puxar o valor oficial.">
       <IconRefresh aria-hidden />
-      <span>Custo Meta não sincronizado — clique em “Sincronizar Meta” para puxar o valor oficial.</span>
-    </p>
+      <span>Meta não sincronizado</span>
+    </span>
   );
 }
 

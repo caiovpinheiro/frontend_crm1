@@ -133,6 +133,8 @@ export const PAGE_HEADER_SEARCH_SLOT_CLASS =
 export interface D4HeaderSlots {
   /** Presente (mesmo `null`) = substitui `titleAccessory` na D4. */
   accessory?: React.ReactNode
+  /** Só D4: classe extra do cabeçalho (ex.: `d4-ph-tight` quando o pai já dá o vão). */
+  className?: string
   subtitle?: React.ReactNode
   tabs?: React.ReactNode
   modes?: React.ReactNode
@@ -271,7 +273,7 @@ export function PageHeader(props: PageHeaderProps) {
       tools={props.d4Slots?.tools}
       menu={props.d4Slots?.menu}
       primary={props.d4Slots ? props.d4Slots.primary : props.actions}
-      className={props.className}
+      className={[props.className, props.d4Slots?.className].filter(Boolean).join(" ") || undefined}
     />
   )
 }

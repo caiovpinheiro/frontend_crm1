@@ -875,10 +875,11 @@ export function SalesHubView({
             totalDeals={totalDeals}
             scrollerRef={ribbonScrollRef}
             d4
+            selectedValue={formatCurrency(queueStageHeader.totalValue)}
           />
           <div className={cn("d4-fl-tools", activeDeal && "max-md:hidden")}>
-            <p className="d4-meta d4-flq-sum" title={`Valor total em ${queueStageHeader.name}`}>
-              <span className="d4-sr">Valor total em {queueStageHeader.name}: </span>
+            <p className="d4-flq-sum" title={`Valor total em ${queueStageHeader.name}`}>
+              <span className="d4-flq-sum-l">Total<span className="d4-sr"> em {queueStageHeader.name}:</span></span>{" "}
               {formatCurrency(queueStageHeader.totalValue)}
             </p>
             <DealQueueSortMenu sortMode={sortMode} onSortModeChange={onSortModeChange} compact />

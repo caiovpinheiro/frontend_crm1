@@ -108,6 +108,7 @@ function SectionHeaderD4({
         accessory={d4Slots && "accessory" in d4Slots ? d4Slots.accessory : titleAccessory}
         accessoryEnd={pinAccessoryEnd}
         center={center}
+        className={d4Slots?.className}
         subtitle={d4Slots?.subtitle}
         period={d4Slots?.period ?? period}
         tabs={d4Slots?.tabs}

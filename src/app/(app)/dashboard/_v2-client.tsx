@@ -733,6 +733,7 @@ function ManagerHome({
   const d4Head = d4 ? (
     <D4PageHeader
       as="header"
+      className="d4-ph-tight"
       title="Dashboard"
       subtitle={d4Sub ? <D4Hint text={d4Sub} /> : undefined}
       center={filterBar}

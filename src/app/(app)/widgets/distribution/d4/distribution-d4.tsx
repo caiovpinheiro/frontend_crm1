@@ -376,10 +376,16 @@ export function DistributionD4() {
                 {panelShown && (tab === "equipe" || tab === "historico" || tab === "departamentos") ? (
                   <ViewModeBar view={viewMode} onChange={setViewOverride} />
                 ) : null}
-                <span className="d4-swl d4-dist-onoff">
+                <span className="d4-swl d4-dist-onoff" data-long={settingsFailed ? "" : undefined}>
                   <span id="d4-dist-onoff-l" role={settingsFailed ? "status" : undefined}>
                     {settingsFailed ? "Não foi possível carregar a configuração" : `Distribuição ${enabled ? "ligada" : "desligada"}`}
                   </span>
+                  {/* celular: ao lado do título "Distribuição" basta a situação */}
+                  {settingsFailed ? null : (
+                    <span className="d4-dist-onoff-m" aria-hidden>
+                      {enabled ? "Ligada" : "Desligada"}
+                    </span>
+                  )}
                   {settingsFailed ? (
                     <button type="button" className="d4-btn" onClick={() => void settingsQuery.refetch()}>
                       Tentar de novo

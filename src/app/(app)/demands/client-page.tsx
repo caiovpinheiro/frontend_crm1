@@ -275,6 +275,34 @@ export default function DemandsClientPage({
               </div>
             }
             d4Slots={{
+              className: "d4-ph-tight",
+              accessory:
+                boards.length > 0 ? (
+                  <ClientOnly fallback={null}>
+                    <DropdownGlass
+                      options={boards.map((b) => ({
+                        value: b.id,
+                        label: `${b.name} (${b.itemCount})`,
+                      }))}
+                      value={activeId ?? undefined}
+                      onValueChange={setBoardId}
+                      menuLabel="Trocar de board"
+                      align="start"
+                      matchTriggerWidth={false}
+                      className="min-w-[220px]"
+                      trigger={
+                        <button
+                          type="button"
+                          aria-label={board ? `Board: ${board.name}` : "Selecionar board"}
+                          className="d4-btn"
+                        >
+                          <span className="truncate">{board?.name ?? "Board"}</span>
+                          <IconChevronDown size={16} stroke={2.4} aria-hidden />
+                        </button>
+                      }
+                    />
+                  </ClientOnly>
+                ) : null,
               modes: (
                 <PageSegmentedControl
                   aria-label="Visualização"

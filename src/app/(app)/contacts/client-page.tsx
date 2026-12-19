@@ -633,7 +633,7 @@ export default function V2ContactsClientPage() {
             </PeriodCalendarButton>
           }
           actions={<ViewToggle value={view} onChange={setView} />}
-          d4Slots={{ modes: <ViewToggle value={view} onChange={setView} /> }}
+          d4Slots={{ tools: <ViewToggle value={view} onChange={setView} /> }}
           menuSlot={
             <ActionsMenu
               canCreate={canCreateContact}

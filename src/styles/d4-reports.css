@@ -50,7 +50,8 @@
   gap: 8px;
   justify-self: start;
   margin: 0;
-  padding: 6px 14px;
+  padding: 4px 12px;
+  white-space: nowrap;
   border-radius: var(--radius-pill);
   font: var(--d-type-label);
 }

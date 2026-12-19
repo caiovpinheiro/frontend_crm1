@@ -166,6 +166,7 @@ export default function WidgetsClientPage({
             />
           }
           d4Slots={{
+            className: "d4-ph-tight",
             tabs: (
               <PageSegmentedControl
                 size="compact"

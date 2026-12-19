@@ -26,6 +26,7 @@
 .ui-d4 .d4-dist-dept-pick > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-dist-dept-pick > svg { width: 16px; height: 16px; flex: none; }
 .ui-d4 .d4-dist-livebar > .d4-btn[data-on], .ui-d4 .d4-dist-dept-pick[aria-expanded="true"] { background: var(--d-selected); color: var(--primary-text); }
+.ui-d4 .d4-dist-onoff-m { display: none; }
 @media (min-width: 761px) { .ui-d4 .d4-dist-onoff { white-space: nowrap; } }
 /* tablet em pé: "Simular" em ícone, para título, controles e ação caberem numa linha */
 @media (min-width: 761px) and (max-width: 959px) {
@@ -47,7 +48,6 @@
 .ui-d4 .d4-dist-card .d4-scard-ic[data-d4-tone] { background: var(--d4-t-soft); color: var(--d4-t-fg); }
 /* "Ver: Inteligente | Por Leads": no cabeçalho, só olhar ("Ver" fica para o leitor de tela). */
 .ui-d4 .d4-dist-viewbar { display: flex; flex: none; align-items: center; gap: 8px; }
-.ui-d4 .d4-dist-viewbar > .d4-meta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ui-d4 .d4-dist-viewbar .d4-seg > .d4-seg-item { width: auto; padding: 0 14px; white-space: nowrap; }
 .ui-d4 .d4-dist-pager { display: inline-flex; align-items: center; gap: 8px; }
 .ui-d4 .d4-dist-pager > .d4-btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }
@@ -264,10 +264,13 @@
   .ui-d4 .d4-dist-ldq, .ui-d4 .d4-dist-lds { grid-column: 2 / -1; justify-content: flex-start; }
 }
 @media (max-width: 760px) {
-  /* linha 1: título e Simular (ícone); linha 2: interruptor e controles da aba; linha 3: abas */
+  /* linha 1: título, interruptor ("Ligada") e Simular (ícone); linha 2: controles da aba, se houver; depois as abas */
   .ui-d4 .d4-dist-ph .d4-ph-do { display: contents; }
   .ui-d4 .d4-dist-ph .d4-ph-do > .d4-btn-primary { order: 2; width: 44px; height: 44px; padding: 0; }
-  .ui-d4 .d4-dist-ph .d4-dist-onoff { order: 4; flex: 0 1 auto; min-height: 44px; }
+  .ui-d4 .d4-dist-ph .d4-dist-onoff { order: 1; flex: 0 1 auto; min-height: 44px; margin-left: auto; }
+  .ui-d4 .d4-dist-ph .d4-dist-onoff[data-long] { order: 4; margin-left: 0; }
+  .ui-d4 .d4-dist-onoff:not([data-long]) > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-dist-onoff .d4-dist-onoff-m { display: inline; }
   .ui-d4 .d4-dist-ph .d4-dist-livebar, .ui-d4 .d4-dist-ph .d4-dist-viewbar { order: 4; }
   .ui-d4 .d4-dist-ph .d4-ph-main::before { content: ""; order: 3; flex: 1 1 100%; height: 0; margin-top: -8px; }
   .ui-d4 .d4-dist-clock { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

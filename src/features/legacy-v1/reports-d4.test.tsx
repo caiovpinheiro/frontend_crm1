@@ -113,8 +113,9 @@ describe("ReportsD4", () => {
 
   it("sem sincronização: selo de aviso e custo estimado", () => {
     render(<Page />);
-    expect(screen.getByText(/Custo Meta não sincronizado/)).toBeTruthy();
-    expect(screen.queryByText(/Última sincronização Meta/)).toBeNull();
+    expect(screen.getByText("Meta não sincronizado")).toBeTruthy();
+    expect(screen.getByTitle(/Custo Meta não sincronizado/)).toBeTruthy();
+    expect(screen.queryByText(/Sincronizado em/)).toBeNull();
     expect(screen.getByText("Custo estimado")).toBeTruthy();
     expect(screen.getByText(/Estimativa local — sincronize com a Meta/)).toBeTruthy();
     expect(screen.queryByText("Custo Meta (oficial)")).toBeNull();
@@ -123,7 +124,7 @@ describe("ReportsD4", () => {
 
   it("com sincronização: selo, KPI oficial e tabela de custos Meta", () => {
     render(<Page hasMetaData usingMetaCost meta={META} displayedCost={1.5} />);
-    expect(screen.getByText(/Última sincronização Meta:/)).toBeTruthy();
+    expect(screen.getByText(/Sincronizado em/)).toBeTruthy();
     expect(screen.getByText("Custo Meta (oficial)")).toBeTruthy();
     expect(within(screen.getByRole("region", { name: "Indicadores de mensageria" })).getByText("US$1.50")).toBeTruthy();
     const section = screen.getByRole("heading", { name: "Custos oficiais Meta (pricing_analytics)" }).closest("section")!;

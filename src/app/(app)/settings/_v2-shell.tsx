@@ -156,11 +156,12 @@ function SettingsHeaderD4({
   const group = settingsGroupLabelFor(pathname);
   return (
     <D4PageHeader
+      className="d4-ph-roomy"
       /* O menu está sempre à vista: "Voltar" só para a seção pai, não para o índice. */
       back={back && back.href !== SETTINGS_HUB_BACK.href ? back : undefined}
       title={title}
       subtitle={<D4Hint text={`Configurações${group ? ` › ${group}` : ""}`} />}
-      accessory={titleAccessory}
+      tabs={titleAccessory}
       center={center}
       primary={actions}
     />
