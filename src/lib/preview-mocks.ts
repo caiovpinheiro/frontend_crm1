@@ -1338,7 +1338,7 @@ const distSched = (startTime: string, lunchStart: string, lunchEnd: string, endT
 
 function distPerson(p: Partial<DistPerson> & Pick<DistPerson, "userId" | "name" | "email">): DistPerson {
   return {
-    role: "AGENT", participates: true, queueLimit: 8, volume: 1, type: null, paused: false,
+    role: "MEMBER", participates: true, queueLimit: 8, volume: 1, type: null, paused: false,
     preLunchStopMinutes: 30, lastExecutionAt: distAgo(30), deptIds: ["d-com"], deptWeights: {},
     status: "ONLINE", hasSchedule: true, queueCount: 0, fixed: [], systemOnline: true, lastSeenAt: distAgo(1),
     schedule: distSched("08:00", "12:00", "13:00", "18:00"), visibleInCoverage: true, ...p,
