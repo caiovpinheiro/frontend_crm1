@@ -28,13 +28,53 @@ export function focusInitial(panel: HTMLElement) {
   target.focus({ preventScroll: true });
 }
 
-/** Quem abriu. Item de menu some ao abrir a janela: vale o botão que dá nome ao menu. */
+/** Botão aberto que divide a caixa com o menu (menu próprio sem aria-haspopup). */
+function nearExpanded(menu: Element): HTMLElement | null {
+  for (let box = menu.parentElement, i = 0; box && i < 3; box = box.parentElement, i++) {
+    const hit = [...box.querySelectorAll<HTMLElement>('button[aria-expanded="true"]')].find((b) => !menu.contains(b));
+    if (hit) return hit;
+  }
+  return null;
+}
+
+/** Quem abriu. Item de menu some ao abrir a janela: vale o botão que dá nome ao menu (ou o que o mantém aberto). */
 export function resolveOpener(el: Element | null): HTMLElement | null {
   if (!(el instanceof HTMLElement) || el === document.body) return null;
   const menu = el.closest('[role="menu"]');
   if (!menu) return el;
-  const trigger = document.getElementById(menu.getAttribute("aria-labelledby") ?? "");
-  return trigger ?? el;
+  const byName = document.getElementById(menu.getAttribute("aria-labelledby") ?? "");
+  const byControls = menu.id ? document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(menu.id)}"]`) : null;
+  const expanded = document.querySelector<HTMLElement>('[aria-haspopup][aria-expanded="true"]') ?? nearExpanded(menu);
+  return byName ?? byControls ?? expanded ?? el;
+}
+
+/**
+ * Menu que fecha na mesma hora em que a janela abre (menu próprio da tela): quando a janela monta, o item
+ * focado já saiu do DOM e o foco está no corpo. Guardamos, a cada foco dentro de um menu, o botão dele.
+ */
+let lastMenuOpener: { el: HTMLElement; at: number } | null = null;
+let tracking = false;
+function trackMenuFocus() {
+  if (tracking || typeof document === "undefined") return;
+  tracking = true;
+  document.addEventListener(
+    "focusin",
+    (e) => {
+      const t = e.target;
+      const o = t instanceof HTMLElement && t.closest('[role="menu"]') ? resolveOpener(t) : null;
+      lastMenuOpener = o && o !== t ? { el: o, at: Date.now() } : null;
+    },
+    true,
+  );
+}
+
+trackMenuFocus();
+
+function openerNow(): HTMLElement | null {
+  const direct = resolveOpener(document.activeElement);
+  if (direct) return direct;
+  const m = lastMenuOpener;
+  return m && m.el.isConnected && Date.now() - m.at < 1500 ? m.el : null;
 }
 
 /**
@@ -45,7 +85,8 @@ export function useOpenerFocusReturn(open: boolean) {
   const opener = React.useRef<HTMLElement | null>(null);
   React.useLayoutEffect(() => {
     if (!open) return;
-    opener.current = resolveOpener(document.activeElement);
+    trackMenuFocus();
+    opener.current = openerNow();
     return () => {
       const back = opener.current;
       requestAnimationFrame(() => {

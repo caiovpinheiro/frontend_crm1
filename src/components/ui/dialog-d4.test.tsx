@@ -348,3 +348,104 @@ describe("corpo que rola (axe: região rolável focável)", () => {
     expect(document.querySelector('[role="region"]')).toBeNull();
   });
 });
+
+describe("janela D4 aberta por menu próprio da tela (o menu fecha na mesma hora)", () => {
+  function Tela() {
+    const [menu, setMenu] = React.useState(false);
+    const [dlg, setDlg] = React.useState(false);
+    return (
+      <>
+        <button type="button" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(true)}>
+          mais
+        </button>
+        {menu ? (
+          <div role="menu" aria-label="Ações">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setMenu(false);
+                setDlg(true);
+              }}
+            >
+              editar
+            </button>
+          </div>
+        ) : null}
+        <Dialog open={dlg} onOpenChange={setDlg}>
+          <DialogContent>
+            <DialogTitle>Janela</DialogTitle>
+            <DialogClose>Fechar janela</DialogClose>
+          </DialogContent>
+        </Dialog>
+      </>
+    );
+  }
+
+  it("ao fechar, o foco volta ao botão do menu (e não ao corpo)", async () => {
+    render(<Tela />);
+    fireEvent.click(screen.getByText("mais"));
+    const item = screen.getByRole("menuitem");
+    act(() => item.focus());
+    fireEvent.click(item);
+    await act(async () => {
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+    });
+    expect(document.querySelector("dialog")).not.toBeNull();
+    esc(document.querySelector("dialog")!);
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 400));
+    });
+    expect(document.querySelector("dialog")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByText("mais"));
+  });
+});
+
+describe("janela D4 aberta por menu próprio sem aria-haspopup", () => {
+  it("usa o botão aberto que divide a caixa com o menu", async () => {
+    function Tela2() {
+      const [menu, setMenu] = React.useState(false);
+      const [dlg, setDlg] = React.useState(false);
+      return (
+        <>
+          <div>
+            <button type="button" aria-expanded={menu} onClick={() => setMenu(true)}>
+              mais2
+            </button>
+            {menu ? (
+              <div role="menu">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenu(false);
+                    setDlg(true);
+                  }}
+                >
+                  abrir2
+                </button>
+              </div>
+            ) : null}
+          </div>
+          <Dialog open={dlg} onOpenChange={setDlg}>
+            <DialogContent>
+              <DialogTitle>Janela 2</DialogTitle>
+            </DialogContent>
+          </Dialog>
+        </>
+      );
+    }
+    render(<Tela2 />);
+    fireEvent.click(screen.getByText("mais2"));
+    const item = screen.getByText("abrir2");
+    act(() => item.focus());
+    fireEvent.click(item);
+    await act(async () => {
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+    });
+    esc(document.querySelector("dialog")!);
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 400));
+    });
+    expect(document.activeElement).toBe(screen.getByText("mais2"));
+  });
+});
