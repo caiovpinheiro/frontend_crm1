@@ -3,6 +3,8 @@
 import * as React from "react";
 import * as RadixTooltip from "@radix-ui/react-tooltip";
 
+import { useModalPortalContainer } from "@/components/ui/modal-portal-context";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import {
   tooltipMotionClass,
@@ -95,8 +97,12 @@ export const TooltipContent = React.forwardRef<
       ...props
     },
     ref,
-  ) => (
-    <RadixTooltip.Portal>
+  ) => {
+    // D4: dentro de uma janela a dica mora no <dialog>; no body ficaria atrás dele.
+    const modal = useModalPortalContainer();
+    const d4 = useUiD4Active();
+    return (
+    <RadixTooltip.Portal container={d4 && modal ? modal : undefined}>
       <RadixTooltip.Content
         ref={ref}
         side={side}
@@ -120,7 +126,8 @@ export const TooltipContent = React.forwardRef<
         )}
       </RadixTooltip.Content>
     </RadixTooltip.Portal>
-  ),
+    );
+  },
 );
 TooltipContent.displayName = "TooltipContent";
 

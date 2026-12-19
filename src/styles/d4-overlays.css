@@ -1,0 +1,412 @@
+/* Camadas da D4: janela e camada flutuante (menus, calendários, popovers).
+   Protótipo: d4.html dialog.dlg, .dlg-head/.dlg-body/.dlg-foot/.dlg-close, .popover, folha <=760.
+   Entra ANTES de d4-pieces.css: é a base, e cada tela pode ajustar depois.
+   As partes saem de ui/dialog, ui/form-dialog e crm/d4/d4-layer. */
+
+/* ═══ Janela ═══ */
+/* O <dialog> é sempre a tela toda, mesmo quando a tela antiga pôs largura nele. */
+.ui-d4 [data-d4-part="dlg"]:is(dialog) { width: 100%; max-width: none; height: 100%; max-height: none; overflow: hidden; padding: 24px 12px; }
+.ui-d4 [data-d4-part="dlg"]::backdrop { background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
+/* Portada para o body, fora do .v2-root: recebe a escala aqui. */
+.ui-d4 [data-d4-part="dlg-panel"] { zoom: var(--d-scale, 1); border: 0; border-radius: var(--radius-shell); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); backdrop-filter: none; }
+.ui-d4 [data-d4-part="dlg-panel"]:focus-visible { outline: none; }
+.ui-d4 [data-d4-part="dlg"]:is(dialog) > [data-d4-part="dlg-panel"] { animation: d4-pop-in var(--d-motion-panel, 280ms) var(--d-ease, ease-out); }
+
+.ui-d4 [data-d4-part="dlg-head"] { gap: 4px; padding-top: 24px; text-align: left; }
+.ui-d4 [data-d4-part="dlg-title"] { color: var(--popover-foreground); font: 600 1.125rem/1.5rem var(--font-sans); letter-spacing: normal; text-wrap: balance; }
+.ui-d4 [data-d4-part="dlg-desc"] { margin-top: 4px; color: var(--muted-foreground); font: var(--d-type-body); }
+.ui-d4 [data-d4-part="dlg-head"] > [data-d4-part="dlg-desc"] { margin-top: 0; }
+.ui-d4 [data-d4-part="dlg-ic"] { width: 40px; height: 40px; border-radius: 13px; background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 [data-d4-part="dlg-close"] { display: inline-grid; top: 16px; z-index: 3; width: 40px; height: 40px; place-items: center; border-radius: 50%; color: var(--muted-foreground); opacity: 1; }
+@media (hover: hover) { .ui-d4 [data-d4-part="dlg-close"]:hover { background: var(--d-field); color: var(--foreground); } }
+.ui-d4 [data-d4-part="dlg-close"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 [data-d4-part="dlg-close"][aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
+.ui-d4 [data-d4-part="dlg-close"] > svg { width: 20px; height: 20px; }
+.ui-d4 [data-d4-part="dlg-foot"] { align-items: center; padding-top: 16px; border-top: 0; background: transparent; }
+
+/* Janela montada direto com DialogHeader/DialogFooter: um só elemento rola, e
+   cabeçalho e rodapé grudam nas pontas. Flex, não grid: em grid o sticky fica
+   preso à própria linha. O bottom negativo desconta o padding de quem rola. */
+.ui-d4 [data-d4-part="dlg-flow"] { display: flex; flex: 1 1 auto; flex-direction: column; gap: 16px; min-height: 0; overflow: hidden auto; padding: 0 24px 24px; }
+.ui-d4 [data-d4-part="dlg-flow"] > * { flex: none; min-width: 0; }
+.ui-d4 [data-d4-part="dlg-flow"] > :first-child:not([data-d4-part]) { margin-top: 24px; }
+.ui-d4 [data-d4-part="dlg-flow"] > form:has(> [data-d4-part="dlg-foot"]) { display: flex; flex-direction: column; gap: 16px; }
+.ui-d4 [data-d4-part="dlg-flow"] [data-d4-part="dlg-head"] { position: sticky; top: 0; z-index: 2; margin: 0 -24px; padding: 24px 24px 8px; background: var(--popover); }
+.ui-d4 [data-d4-part="dlg-flow"]:has(> [data-d4-part="dlg-close"]) [data-d4-part="dlg-head"] { padding-right: 72px; }
+.ui-d4 [data-d4-part="dlg-flow"] [data-d4-part="dlg-foot"] { position: sticky; bottom: -24px; z-index: 2; margin: 0 -24px -24px; padding: 16px 24px 24px; background: var(--popover); }
+
+/* Campos dentro do diálogo: o mesmo campo cheio do protótipo (sem borda, fundo --d-field).
+   Alvos em :where() = especificidade baixa (0,2,0; uma regra por alvo, sem vírgula dentro do :where, que o teste de catraca não aceita): d4-field e as telas ajustam por cima sem briga.
+   O rótulo só vale para <label> de texto: caixa e interruptor (que têm input checkbox/radio) ficam de fora. */
+.ui-d4 [data-d4-part="dlg-panel"] :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"])),
+.ui-d4 [data-d4-part="dlg-panel"] :where(textarea),
+.ui-d4 [data-d4-part="dlg-panel"] :where(select),
+.ui-d4 [data-d4-part="dlg-panel"] :where([data-slot="select-trigger"]),
+.ui-d4 [data-d4-part="dlg-panel"] :where([data-dropdown-trigger]) { border-color: transparent; border-radius: var(--radius-control); background-color: var(--d-field); color: var(--foreground); box-shadow: none; }
+@media (hover: hover) {
+  .ui-d4 [data-d4-part="dlg-panel"] :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"])):hover,
+  .ui-d4 [data-d4-part="dlg-panel"] :where(textarea):hover,
+  .ui-d4 [data-d4-part="dlg-panel"] :where(select):hover,
+  .ui-d4 [data-d4-part="dlg-panel"] :where([data-slot="select-trigger"]):hover,
+  .ui-d4 [data-d4-part="dlg-panel"] :where([data-dropdown-trigger]):hover { background-color: var(--d-field-hover); }
+}
+.ui-d4 [data-d4-part="dlg-panel"] :where(input)::placeholder,
+.ui-d4 [data-d4-part="dlg-panel"] :where(textarea)::placeholder { color: var(--muted-foreground); opacity: 1; }
+.ui-d4 [data-d4-part="dlg-panel"] :where(input)[aria-invalid="true"],
+.ui-d4 [data-d4-part="dlg-panel"] :where(textarea)[aria-invalid="true"] { outline: 2px solid var(--status-danger); outline-offset: 0; }
+/* Rótulo do protótipo: frase normal, sem caixa-alta. */
+.ui-d4 [data-d4-part="dlg-panel"] :where(label:not(:has(input[type="checkbox"])):not(:has(input[type="radio"]))) { color: var(--foreground); font: var(--d-type-label); letter-spacing: normal; text-transform: none; }
+
+/* Botões do rodapé no formato da D4 (pílula na altura do controle).
+   Hover só onde há ponteiro: no toque o :hover fica preso no ponto do último toque, e o
+   botão que nasce embaixo do dedo (Cancelar da folha) aparecia com fundo. */
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant] { min-height: var(--d-control); border-radius: var(--radius-pill); box-shadow: none; transform: none; }
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="glass"] { border-color: transparent; background: var(--d-field); color: var(--foreground); backdrop-filter: none; }
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="primary"] { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="danger"] { background: var(--status-danger-solid); color: var(--status-danger-solid-fg); }
+/* Cancelar sem fundo. Marca explícita `data-d4-role="cancel"` (vale em qualquer rodapé, até com ação de perigo ao lado);
+   sem nenhuma marca no rodapé, vale a reserva: o 1º botão glass, quando não há ação de perigo (protótipo §2.7). */
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > [data-d4-role="cancel"],
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"]:not(:has(> [data-d4-role])):not(:has(> [data-d4-variant="danger"])) > [data-d4-variant="glass"]:first-child:not(:last-child) { background: transparent; }
+@media (hover: hover) {
+  .ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="glass"]:hover { background: var(--d-field-hover); }
+  .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > [data-d4-role="cancel"]:hover,
+  .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"]:not(:has(> [data-d4-role])):not(:has(> [data-d4-variant="danger"])) > [data-d4-variant="glass"]:first-child:not(:last-child):hover { background: var(--d-field); }
+}
+
+/* ═══ Camada flutuante (d4-layer.tsx) ═══
+   A casca tem a posição em px da janela; a escala fica no painel de dentro. */
+.ui-d4 .d4-layer { position: fixed; z-index: var(--z-popover, 80); }
+.ui-d4 .d4-layer-panel { zoom: var(--d-scale, 1); box-sizing: border-box; max-width: calc((100vw - 16px) / var(--d-scale, 1)); max-height: calc(var(--d4-layer-h, 70dvh) / var(--d-scale, 1)); overflow: auto; overscroll-behavior: contain; border-radius: 18px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); }
+.ui-d4 .d4-layer-panel:focus { outline: none; }
+.ui-d4 .d4-layer:not([data-sheet]) > .d4-layer-panel { animation: d4-pop-in var(--d-motion, 200ms) var(--d-ease, ease-out); }
+.ui-d4 .d4-layer-pad { padding: 16px; }
+.ui-d4 .d4-layer[data-sheet] { inset: 0; display: flex; align-items: flex-end; padding-bottom: var(--d4-kb, 0px); background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
+.ui-d4 .d4-layer[data-sheet] > .d4-layer-panel { position: relative; width: 100%; max-width: none; max-height: calc(100dvh - 40px - var(--d4-kb, 0px)); padding-top: 28px; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); border-radius: 28px 28px 0 0; animation: d4-sheet-up var(--d-motion-panel, 280ms) var(--d-ease, ease-out); }
+.ui-d4 .d4-layer[data-sheet] > .d4-layer-panel::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--border-control); }
+
+/* ═══ Celular: a janela vira folha presa embaixo e sobe com o teclado ═══ */
+@media (max-width: 760px) {
+  .ui-d4 [data-d4-part="dlg"] { align-items: flex-end; padding: 0; }
+  .ui-d4 [data-d4-part="dlg"]:is(dialog) { padding: 0 0 var(--d4-kb, 0px); }
+  .ui-d4 [data-d4-part="dlg-panel"] { width: 100%; max-width: none; max-height: calc(100dvh - 40px - var(--d4-kb, 0px)); margin: 0; border-radius: 28px 28px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .ui-d4 [data-d4-part="dlg"]:is(dialog) > [data-d4-part="dlg-panel"] { animation-name: d4-sheet-up; }
+  .ui-d4 [data-d4-part="dlg-panel"]:is(.d4-dlg-tall) { height: calc(100dvh - 40px - var(--d4-kb, 0px)); }
+  .ui-d4 [data-d4-part="dlg-panel"]::before { content: ""; position: absolute; top: 8px; left: 50%; z-index: 4; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--border-control); }
+  .ui-d4 [data-d4-part="dlg-close"] { right: 12px; width: 44px; height: 44px; }
+  .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] { flex-direction: column-reverse; align-items: stretch; }
+  .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > * { width: 100%; margin-right: 0; }
+  .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > button { min-height: 48px; }
+}
+
+/* ═══ Confirmação (ui/confirm-d4.tsx; AlertDialog direto ganha só a pele de botão e o foco) ═══
+   Protótipo: .confirm-list d4.html:565-567, dialog alertdialog d4.html:1055-1074. */
+.ui-d4 [data-d4-part="confirm-stack"] { display: flex; align-items: flex-start; gap: 16px; }
+.ui-d4 [data-d4-part="confirm-text"] { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
+.ui-d4 [data-d4-part="confirm-ic"] { display: grid; flex: none; width: 48px; height: 48px; place-items: center; border-radius: 16px; background: var(--status-danger-soft); color: var(--status-danger-fg); }
+.ui-d4 [data-d4-part="confirm-list"] { display: grid; gap: 8px; margin: 0; padding: 14px 16px; border-radius: 16px; background: var(--status-danger-soft); list-style: none; font: var(--d-type-body); }
+.ui-d4 [data-d4-part="confirm-list"] > li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.ui-d4 [data-d4-part="confirm-list"] > li > svg { flex: none; margin-top: 2px; color: var(--status-danger-fg); }
+.ui-d4 [data-d4-part="confirm-type"] { display: grid; gap: 8px; }
+.ui-d4 [data-d4-part="confirm-type"] input { width: 100%; min-height: var(--d-control); padding: 0 14px; }
+.ui-d4 [data-d4-part="confirm-error"] { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--status-danger-fg); font: var(--d-type-label); }
+.ui-d4 [data-d4-part="confirm-error"] > svg { flex: none; margin-top: 1px; }
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > [aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+@media (hover: hover) {
+  .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > [data-d4-variant="primary"][aria-disabled="true"]:hover { background: var(--primary); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-d4 [data-d4-part="dlg"]:is(dialog) > [data-d4-part="dlg-panel"] { animation: none; }
+  .ui-d4 .d4-layer > .d4-layer-panel { animation: none; }
+  .ui-d4 .d4-layer[data-sheet] > .d4-layer-panel { animation: none; }
+}
+
+/* ═══ Campos (peça 6: crm/d4/d4-field.tsx e d4-field-controls.tsx) ═══
+   Protótipo §12 e §14: controle de 40 px (44 no toque), sem borda, fundo --d-field, raio 14.
+   Dentro da janela as regras de campo de cima têm especificidade (0,2,0) e vêm antes: estas vencem por ordem.
+   Celular e toque: alvo de 44 px e fonte de 16 px (abaixo disso o iPhone dá zoom ao focar). */
+.ui-d4 .d4-fld { display: grid; align-content: start; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ui-d4 .d4-fld-label { padding: 0; color: var(--foreground); font: var(--d-type-label); letter-spacing: normal; text-transform: none; }
+.ui-d4 .d4-fld-req { color: var(--status-danger-fg); }
+.ui-d4 .d4-fld-opt { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-fld-hint { margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-fld-err { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--status-danger-fg); font: var(--d-type-meta); }
+.ui-d4 .d4-fld-err > svg { flex: none; width: 16px; height: 16px; }
+
+.ui-d4 .d4-fld-ctl { box-sizing: border-box; width: 100%; min-width: 0; height: var(--d-control); padding: 0 14px; border: 0; border-radius: var(--radius-control); background: var(--d-field); color: var(--foreground); font: var(--d-type-body); box-shadow: none; outline: none; transition: background-color var(--d-motion, 200ms) ease; }
+.ui-d4 .d4-fld-ctl::placeholder { color: var(--muted-foreground); opacity: 1; }
+.ui-d4 .d4-fld-ctl:focus-visible, .ui-d4 .d4-fld-adorn:focus-within { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
+.ui-d4 .d4-fld-ctl[aria-invalid="true"], .ui-d4 .d4-fld-adorn[data-invalid="true"] { outline: 2px solid var(--status-danger); outline-offset: 0; }
+.ui-d4 .d4-fld-ctl[readonly] { background: transparent; box-shadow: inset 0 0 0 1px var(--d-divider); }
+.ui-d4 .d4-fld-adorn:has(> .d4-fld-bare[readonly]) { background: transparent; box-shadow: inset 0 0 0 1px var(--d-divider); }
+.ui-d4 .d4-fld-ctl:disabled { opacity: 0.55; cursor: not-allowed; }
+/* Valor desligado: a opacidade fica só no campo de dentro, senão o "R$" (que não é campo) reprova no contraste. */
+.ui-d4 .d4-fld-adorn[data-disabled="true"] { cursor: not-allowed; }
+.ui-d4 .d4-fld-adorn[data-disabled="true"] > .d4-fld-bare { opacity: 0.55; }
+@media (hover: hover) {
+  .ui-d4 .d4-fld-ctl:hover:not(:disabled):not([readonly]) { background: var(--d-field-hover); }
+  .ui-d4 .d4-fld-adorn:hover:not([data-disabled="true"]):not(:has(> .d4-fld-bare[readonly])) { background: var(--d-field-hover); }
+}
+.ui-d4 .d4-fld-area { height: auto; min-height: 88px; padding: 10px 14px; resize: vertical; }
+.ui-d4 .d4-fld-areawrap { display: grid; gap: 4px; }
+.ui-d4 .d4-fld-count { margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); text-align: right; font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-fld-adorn { display: flex; align-items: center; gap: 8px; }
+.ui-d4 .d4-fld-pre { flex: none; color: var(--muted-foreground); font: var(--d-type-label); }
+/* Classe repetida: sobe a especificidade acima da pele de campo da janela (que também pinta fundo e erro no <input>). */
+.ui-d4 .d4-fld-bare.d4-fld-bare { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; font: inherit; outline: none; box-shadow: none; }
+.ui-d4 .d4-fld-bare::placeholder { color: var(--muted-foreground); opacity: 1; }
+.ui-d4 .d4-fld-num { font-variant-numeric: tabular-nums; }
+
+/* Linha de interruptor e de caixa: 44 px de alvo, clicável inteira. */
+.ui-d4 .d4-fld-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 8px 14px; border-radius: 16px; background: var(--d-field); color: var(--foreground); font: var(--d-type-body); }
+.ui-d4 .d4-fld-rowtxt { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.ui-d4 .d4-fld-rowtxt > label { cursor: pointer; }
+.ui-d4 .d4-fld-rowdesc { color: var(--muted-foreground); font: var(--d-type-meta); }
+/* Linha desligada sem opacity (a descrição caía a 2,08:1 no axe): o texto vai para o muted-foreground e o controle de dentro já se apaga sozinho. */
+.ui-d4 .d4-fld-row[data-disabled="true"] { color: var(--muted-foreground); cursor: not-allowed; }
+.ui-d4 .d4-fld-row[data-disabled="true"] label, .ui-d4 .d4-fld-row[data-disabled="true"] > input { cursor: not-allowed; }
+.ui-d4 .d4-fld-check[data-disabled="true"] > input { opacity: 0.55; }
+/* Só leitura (interruptor, caixa, cartão): mesmo desenho do campo de texto readonly (sem fundo, filete), contraste normal, sem hover. */
+.ui-d4 .d4-fld-row[data-readonly="true"], .ui-d4 .d4-opt[data-readonly="true"] { background: transparent; box-shadow: inset 0 0 0 1px var(--d-divider); cursor: default; }
+.ui-d4 .d4-fld-row[data-readonly="true"] label, .ui-d4 .d4-fld-row[data-readonly="true"] > input, .ui-d4 .d4-fld-check[data-readonly="true"] > input, .ui-d4 .d4-opt[data-readonly="true"] > input, .ui-d4 .d4-sw[data-readonly="true"] { cursor: default; }
+.ui-d4 .d4-fld-check { justify-content: flex-start; cursor: pointer; }
+.ui-d4 .d4-fld-check > input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--primary); cursor: pointer; }
+.ui-d4 .d4-fld-check > input:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+@media (hover: hover) { .ui-d4 .d4-fld-check:hover:not([data-disabled="true"]):not([data-readonly="true"]) { background: var(--d-field-hover); } }
+
+/* Cartão de opção (protótipo .c1-opt): o <input> cobre o cartão, invisível mas com foco. */
+.ui-d4 .d4-opt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ui-d4 .d4-opt-grid[data-cols="1"] { grid-template-columns: minmax(0, 1fr); }
+.ui-d4 .d4-opt { position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 56px; padding: 12px 14px; border-radius: 16px; background: var(--d-field); color: var(--foreground); font: var(--d-type-body); cursor: pointer; }
+.ui-d4 .d4-opt > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.ui-d4 .d4-opt-ic { display: inline-grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 .d4-opt-ic > svg { width: 18px; height: 18px; }
+.ui-d4 .d4-opt-txt { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.ui-d4 .d4-opt-title { font: var(--d-type-label); }
+.ui-d4 .d4-opt-desc { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-opt-mark { display: inline-grid; flex: none; place-items: center; width: 20px; height: 20px; border: 2px solid var(--border-control-hover); border-radius: 50%; background: transparent; color: var(--primary-foreground); }
+.ui-d4 .d4-opt-mark[data-kind="checkbox"] { border-radius: 6px; }
+.ui-d4 .d4-opt-mark > svg { width: 14px; height: 14px; opacity: 0; }
+.ui-d4 .d4-opt-mark[data-kind="radio"]::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--primary-foreground); opacity: 0; }
+.ui-d4 .d4-opt:has(> input:checked) { background: var(--d-selected); outline: 2px solid var(--d-selected-rule); outline-offset: 0; }
+.ui-d4 .d4-opt:has(> input:checked) .d4-opt-mark { border-color: var(--primary); background: var(--primary); }
+.ui-d4 .d4-opt:has(> input:checked) .d4-opt-mark > svg, .ui-d4 .d4-opt:has(> input:checked) .d4-opt-mark[data-kind="radio"]::after { opacity: 1; }
+.ui-d4 .d4-opt:has(> input:focus-visible) { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-opt:has(> input:disabled) { opacity: 0.55; cursor: not-allowed; }
+@media (hover: hover) { .ui-d4 .d4-opt:hover:not(:has(> input:checked)):not(:has(> input:disabled)):not([data-readonly="true"]) { background: var(--d-field-hover); } }
+
+/* Arquivo */
+.ui-d4 .d4-file { display: grid; gap: 8px; min-width: 0; }
+.ui-d4 .d4-file-zone { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; padding: 16px; border: 2px dashed var(--border-control-hover); border-radius: 20px; background: var(--d-work); color: var(--muted-foreground); font: var(--d-type-body); text-align: center; transition: background-color var(--d-motion, 200ms) ease; }
+.ui-d4 .d4-file-zone > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-file-zone[data-dragging="true"] { border-color: var(--primary); background: var(--d-selected); }
+.ui-d4 .d4-file-zone[data-invalid="true"] { border-color: var(--status-danger); }
+/* Desabilitado sem opacity: ela rebaixava o contraste do "ou arraste" (axe). O texto fica no muted-foreground
+   (o mesmo do estado normal); só borda e botão indicam que está parado. */
+.ui-d4 .d4-file-zone[data-disabled="true"] { border-color: var(--border-control); background: transparent; }
+.ui-d4 .d4-file-pick:disabled { background: var(--d-field); color: var(--muted-foreground); }
+.ui-d4 .d4-file-pick { min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--primary); color: var(--primary-foreground); font: 500 0.875rem/1.25rem var(--font-sans); cursor: pointer; }
+.ui-d4 .d4-file-pick:focus-visible, .ui-d4 .d4-file-rm:focus-visible, .ui-d4 .d4-sec-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-file-pick:disabled { cursor: not-allowed; }
+.ui-d4 .d4-file-hint { flex-basis: 100%; font: var(--d-type-meta); }
+.ui-d4 .d4-file-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-file-item { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; min-width: 0; padding: 8px 8px 8px 14px; border-radius: 16px; background: var(--d-field); color: var(--foreground); font: var(--d-type-body); }
+.ui-d4 .d4-file-name { flex: 1 1 140px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-file-size { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-file-err { flex-basis: 100%; order: 3; color: var(--status-danger-fg); font: var(--d-type-meta); }
+.ui-d4 .d4-file-item[data-error="true"] { outline: 2px solid var(--status-danger); outline-offset: 0; }
+.ui-d4 .d4-file-bar { flex-basis: 100%; order: 4; height: 6px; overflow: hidden; border-radius: var(--radius-pill); background: var(--d-divider); }
+.ui-d4 .d4-file-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--primary); transition: width var(--d-motion, 200ms) ease; }
+.ui-d4 .d4-file-rm { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); cursor: pointer; }
+.ui-d4 .d4-file-rm > svg { width: 20px; height: 20px; }
+@media (hover: hover) { .ui-d4 .d4-file-rm:hover:not(:disabled) { background: var(--d-field-hover); color: var(--foreground); } }
+
+/* Seção recolhível */
+.ui-d4 .d4-sec { border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-sec-h { margin: 0; font: inherit; }
+.ui-d4 .d4-sec-btn { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 8px 16px; border: 0; border-radius: 16px; background: transparent; color: var(--foreground); font: var(--d-type-section); text-align: left; cursor: pointer; }
+.ui-d4 .d4-sec-title { flex: 1; min-width: 0; }
+.ui-d4 .d4-sec-sum { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-sec-btn > svg { flex: none; width: 20px; height: 20px; color: var(--muted-foreground); transition: transform var(--d-motion, 200ms) ease; }
+.ui-d4 .d4-sec[data-open="true"] .d4-sec-btn > svg { transform: rotate(180deg); }
+.ui-d4 .d4-sec-body { display: grid; gap: 16px; padding: 4px 16px 16px; }
+.ui-d4 .d4-sec-body[hidden] { display: none; }
+@media (hover: hover) { .ui-d4 .d4-sec-btn:hover { background: var(--d-field); } }
+
+/* Ícone de busca de Nova tarefa (Contato e Empresa): o ícone absoluto vinha ANTES do campo, e o campo
+   (com backdrop-filter, que cria camada própria) pintava por cima dele. Só na janela da D4. */
+.ui-d4 [data-d4-part="dlg-panel"] .relative > svg.pointer-events-none.absolute:has(+ input) { z-index: 1; }
+
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-fld-ctl, .ui-d4 .d4-fld-bare { font-size: 1rem; }
+  .ui-d4 .d4-fld-ctl { min-height: 44px; }
+  .ui-d4 .d4-fld-area { min-height: 96px; }
+  .ui-d4 .d4-opt-grid { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-opt { min-height: 56px; }
+  .ui-d4 .d4-file-pick { min-height: 44px; }
+  .ui-d4 .d4-file-rm { width: 44px; height: 44px; }
+  .ui-d4 .d4-fld-check { min-height: 48px; }
+  .ui-d4 .d4-sec-btn { min-height: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-d4 .d4-fld-ctl, .ui-d4 .d4-file-zone, .ui-d4 .d4-file-bar > span, .ui-d4 .d4-sec-btn > svg { transition: none; }
+}
+
+/* ═══ Menu (peça 5: crm/d4/d4-menu.tsx; ui/dropdown-menu e PageActionsMenu na D4) ═══
+   `.d4-menu-layer` não tem caixa no computador (o menu é o elemento fixo); no celular vira a folha de baixo. */
+.ui-d4 .d4-menu-layer { display: contents; }
+.ui-d4 .d4-menu-layer > [role="menu"] { box-sizing: border-box; max-width: calc(100vw - 16px); overflow-y: auto; overscroll-behavior: contain; outline: none; }
+.ui-d4 .d4-menu-layer > .d4-menu { max-width: min(340px, calc(100vw - 16px)); }
+.ui-d4 .d4-menu-layer:not([data-sheet]) > [role="menu"] { animation: d4-pop-in var(--d-motion, 200ms) var(--d-ease, ease-out); }
+.ui-d4 .d4-menu-layer[data-sheet] { position: fixed; inset: 0; z-index: var(--z-popover, 80); display: flex; align-items: flex-end; background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
+.ui-d4 .d4-menu-layer[data-sheet] > [role="menu"] { position: relative; width: 100%; min-width: 0; max-width: none; max-height: calc(100dvh - 40px); margin: 0; padding: 28px 8px calc(16px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 28px 28px 0 0; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); animation: d4-sheet-up var(--d-motion-panel, 280ms) var(--d-ease, ease-out); }
+.ui-d4 .d4-menu-layer[data-sheet] > [role="menu"]::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--border-control); }
+.ui-d4 .d4-menu-layer[data-sheet] [role^="menuitem"] { min-height: 48px; }
+/* Partes do item */
+.ui-d4 .d4-menu-l { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-menu-t { flex: 1; }
+.ui-d4 .d4-menu-ic { display: inline-flex; flex: none; width: 20px; height: 20px; align-items: center; justify-content: center; color: var(--muted-foreground); }
+.ui-d4 .d4-menu-ic > svg { width: 100%; height: 100%; }
+.ui-d4 .d4-menu-item[data-tone="danger"] .d4-menu-ic { color: var(--status-danger-fg); }
+.ui-d4 .d4-menu-item[data-emphasis="true"] { color: var(--primary-text); font-weight: 600; }
+.ui-d4 .d4-menu-item[data-emphasis="true"] .d4-menu-ic { color: var(--primary-text); }
+.ui-d4 .d4-menu-kb { margin-left: auto; padding-left: 12px; color: var(--muted-foreground); font: 500 0.75rem/1rem var(--font-sans); white-space: nowrap; }
+.ui-d4 .d4-menu-chev { width: 16px; height: 16px; flex: none; margin-left: auto; color: var(--muted-foreground); }
+.ui-d4 .d4-menu-label { padding: 8px 10px 4px; color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-menu-group:not(:first-child) > .d4-menu-label { margin-top: 4px; }
+.ui-d4 .d4-menu-item[aria-checked="true"] { background: var(--d-selected); }
+.ui-d4 .d4-menu-item[aria-expanded="true"] { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-menu-item[aria-disabled="true"] { cursor: default; }
+.ui-d4 .d4-menu-item[aria-disabled="true"] > .d4-menu-l { opacity: 0.7; }
+.ui-d4 .d4-menu-back { margin-bottom: 4px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-d4 .d4-menu-layer > [role="menu"], .ui-d4 .d4-menu-layer[data-sheet] > [role="menu"] { animation: none; }
+}
+
+/* ═══ Painel lateral (peça 4: crm/d4/d4-panel.tsx; ui/sheet e ui/form-sheet usam por baixo) ═══
+   Protótipo §4: .aside d4.html:810-829, dialog.sheet d4.html:429-430, alça d4-rs.css.
+   Largura e altura da gaveta ficam em classe do Tailwind no componente (a tela vence); aqui só a pele. */
+.ui-d4 [data-d4-part="dlg"][data-d4-drawer]:is(dialog) { padding: 12px; }
+.ui-d4 [data-d4-part="dlg"][data-d4-drawer]:is(dialog) > [data-d4-panel="drawer"] { margin: 0; animation: d4-side-in var(--d-motion-panel, 280ms) var(--d-ease, ease-out); }
+.ui-d4 [data-d4-drawer][data-d4-side="left"] > [data-d4-panel="drawer"] { --d4-side-from: -24px; }
+.ui-d4 [data-d4-part="panel-body"] { overscroll-behavior: contain; }
+
+/* Coluna (>= 1280 px): fica na própria tela, não modal. O painel dentro já está na escala da página. */
+.ui-d4 .d4-panel-col { position: relative; flex: none; align-self: stretch; min-width: 0; max-width: 100%; }
+.ui-d4 [data-d4-part="dlg-panel"][data-d4-panel="column"] { zoom: 1; height: 100%; background: var(--d-pane); animation: d4-side-in var(--d-motion-panel, 280ms) var(--d-ease, ease-out); }
+.ui-d4 [data-d4-side="left"] > [data-d4-panel="column"] { --d4-side-from: -24px; }
+
+/* Alça de redimensionar (separador acessível), no meio do vão entre a coluna e a tela.
+   Arrastando, o ponteiro fica preso na alça (setPointerCapture): o cursor é o dela. */
+.ui-d4 [data-d4-part="panel-rs"] { position: absolute; z-index: 6; top: 0; bottom: 0; left: -8px; display: grid; place-items: center; width: 16px; border-radius: var(--radius-pill); cursor: col-resize; touch-action: none; -webkit-tap-highlight-color: transparent; transition: background-color var(--d-motion, 200ms) ease; }
+.ui-d4 [data-d4-side="left"] > [data-d4-part="panel-rs"] { right: -8px; left: auto; }
+.ui-d4 [data-d4-part="panel-rs"]::before { content: ""; width: 4px; height: 40px; border-radius: 2px; background: color-mix(in oklab, var(--foreground) 16%, transparent); transition: height var(--d-motion, 200ms) ease, background-color var(--d-motion, 200ms) ease; }
+.ui-d4 [data-d4-part="panel-rs"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 [data-d4-part="panel-rs"]:focus-visible::before, .ui-d4 [data-d4-part="panel-rs"][data-drag]::before { height: 64px; background: var(--primary); }
+.ui-d4 [data-d4-part="panel-rs"][data-drag] { background: color-mix(in oklab, var(--primary) 12%, transparent); }
+@media (hover: hover) {
+  .ui-d4 [data-d4-part="panel-rs"]:hover { background: color-mix(in oklab, var(--primary) 12%, transparent); }
+  .ui-d4 [data-d4-part="panel-rs"]:hover::before { height: 64px; background: var(--primary); }
+}
+@media (pointer: coarse) {
+  .ui-d4 [data-d4-part="panel-rs"] { left: -12px; width: 24px; }
+  .ui-d4 [data-d4-side="left"] > [data-d4-part="panel-rs"] { right: -12px; left: auto; }
+}
+
+/* Celular: a gaveta vira folha de baixo (a janela já dá largura toda, alça e botões de 48 px). */
+@media (max-width: 760px) {
+  .ui-d4 [data-d4-part="dlg"][data-d4-drawer]:is(dialog) { padding: 0 0 var(--d4-kb, 0px); align-items: flex-end; }
+  .ui-d4 [data-d4-part="dlg"][data-d4-drawer]:is(dialog) > [data-d4-panel="drawer"] { height: auto; overflow: hidden auto; animation-name: d4-sheet-up; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-d4 [data-d4-part="dlg"][data-d4-drawer]:is(dialog) > [data-d4-panel="drawer"] { animation: none; }
+  .ui-d4 [data-d4-part="dlg-panel"][data-d4-panel="column"] { animation: none; }
+  .ui-d4 [data-d4-part="panel-rs"], .ui-d4 [data-d4-part="panel-rs"]::before { transition: none; }
+}
+
+/* ═══ Passos (peça 8: crm/d4/d4-steps.tsx; mesmo desenho do indicador de Nova automação) ═══
+   Círculo 28 px + rótulo 13/500 + conector 20 × 2; feito = visto verde, atual = cheio, a fazer = apagado. */
+.ui-d4 .d4-steps { display: block; }
+.ui-d4 .d4-steps-list { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; color: var(--muted-foreground); font: var(--d-type-label); }
+.ui-d4 .d4-steps-list > li { display: inline-flex; align-items: center; }
+.ui-d4 .d4-steps-list > li + li::before { content: ""; width: 20px; height: 2px; margin: 0 4px; border-radius: 1px; background: var(--d-divider); }
+.ui-d4 .d4-steps-list > li[data-state="done"] + li::before, .ui-d4 .d4-steps-list > li[data-state="current"]::before { background: var(--status-success-fg); }
+.ui-d4 .d4-steps-list > li[aria-current="step"] { color: var(--foreground); }
+.ui-d4 .d4-steps-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; border: 0; border-radius: var(--radius-pill); background: transparent; color: inherit; font: inherit; }
+.ui-d4 button.d4-steps-btn { cursor: pointer; }
+.ui-d4 button.d4-steps-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-steps-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-steps-n { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--d-field); font: 600 0.75rem/1 var(--font-sans); }
+.ui-d4 .d4-steps-n > svg { width: 14px; height: 14px; }
+.ui-d4 .d4-steps-list > li[aria-current="step"] .d4-steps-n { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 .d4-steps-list > li[data-state="done"] .d4-steps-n { background: var(--status-success-soft); color: var(--status-success-fg); }
+.ui-d4 .d4-steps-compact { display: none; margin: 4px 0 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+@media (hover: hover) { .ui-d4 button.d4-steps-btn:not([aria-disabled="true"]):hover .d4-steps-n { background: var(--status-success-soft-hover, var(--status-success-soft)); } }
+/* Painel de um passo: sempre montado, só o atual aparece. */
+.ui-d4 .d4-step-panel { display: grid; gap: 16px; }
+.ui-d4 .d4-step-panel[hidden] { display: none; }
+.ui-d4 .d4-step-title { margin: 0; color: var(--foreground); font: var(--d-type-section); }
+.ui-d4 .d4-step-title:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 4px; border-radius: 4px; }
+/* Motivo do bloqueio: no espaço à esquerda do rodapé (acima dos botões no celular). */
+.ui-d4 .d4-steps-reason { margin-right: auto; max-width: 60%; color: var(--muted-foreground); font: var(--d-type-meta); }
+@media (max-width: 760px) {
+  .ui-d4 .d4-steps-list .d4-steps-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-steps-list > li + li::before { width: 10px; margin: 0 2px; }
+  .ui-d4 .d4-steps-compact { display: block; }
+  .ui-d4 .d4-steps-n { width: 32px; height: 32px; }
+  .ui-d4 .d4-steps-btn { min-width: 44px; justify-content: center; padding: 0; }
+  .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > .d4-steps-reason { order: 3; max-width: none; text-align: center; }
+}
+
+/* ═══ Estados e avisos (peça 7) ═══ */
+/* Aviso de cores (toast): a cor nunca vai no fundo (branco sobre verde dava 2,39:1). O fundo é a superfície
+   da janela e o tom vai só no ícone, par `status-*-fg` sobre `status-*-soft` (conferido ≥ 4,5:1, claro e escuro). */
+.ui-d4 .d4-toast-host { display: contents; }
+.ui-d4 .d4-toaster { font-family: var(--font-sans); }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] { --d4-toast-ic-bg: var(--d-tile); --d4-toast-ic-fg: var(--d-tile-fg); align-items: center; gap: 12px; min-height: 48px; padding: 6px 52px 6px 20px; border: 0; border-radius: 24px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-3); font: 500 0.875rem/1.25rem var(--font-sans); pointer-events: auto; }
+.ui-d4 .d4-toaster [data-sonner-toast][data-type="success"] { --d4-toast-ic-bg: var(--status-success-soft); --d4-toast-ic-fg: var(--status-success-fg); }
+.ui-d4 .d4-toaster [data-sonner-toast][data-type="error"] { --d4-toast-ic-bg: var(--status-danger-soft); --d4-toast-ic-fg: var(--status-danger-fg); }
+.ui-d4 .d4-toaster [data-sonner-toast][data-type="warning"] { --d4-toast-ic-bg: var(--status-warning-soft); --d4-toast-ic-fg: var(--status-warning-fg); }
+.ui-d4 .d4-toaster [data-sonner-toast][data-type="info"] { --d4-toast-ic-bg: var(--status-info-soft); --d4-toast-ic-fg: var(--status-info-fg); }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-icon] { display: grid; flex: none; place-items: center; place-content: center; width: 36px; height: 36px; margin: 0 0 0 -14px; border-radius: 50%; background: var(--d4-toast-ic-bg); color: var(--d4-toast-ic-fg); }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-icon] > svg { width: 20px; height: 20px; margin: 0; }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-content] { gap: 2px; min-width: 0; }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-title] { color: var(--popover-foreground); font: 500 0.875rem/1.25rem var(--font-sans); overflow-wrap: anywhere; }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-description] { color: var(--muted-foreground); font: var(--d-type-body); overflow-wrap: anywhere; }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-button] { flex: none; height: 36px; margin: 0 0 0 auto; padding: 0 14px; border-radius: var(--radius-pill); background: var(--d-selected); color: var(--primary-text); font: 600 0.8125rem/1.125rem var(--font-sans); cursor: pointer; }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-button]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+/* Fechar: sempre visível (no toque não há hover) e dentro do aviso, à direita. */
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-close-button] { top: 50%; right: 6px; left: auto; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); opacity: 1; transform: translateY(-50%); cursor: pointer; }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-close-button] > svg { width: 18px; height: 18px; }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-close-button]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
+@media (hover: hover) {
+  .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-close-button]:hover { background: var(--d-field); color: var(--foreground); border-color: transparent; }
+  .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-button]:hover { background: color-mix(in oklab, var(--primary) 16%, var(--card)); }
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] { padding-right: 60px; }
+  .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-button] { min-height: 44px; }
+  .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-close-button] { right: 4px; width: 44px; height: 44px; }
+}
+
+/* Esqueletos padrão (lista, cartões, formulário). A animação `d4-sk` está em globals-v2.css. */
+.ui-d4 .d4-skel { display: block; flex: none; width: var(--d4-w, 100%); max-width: 100%; height: var(--d4-h, 14px); border-radius: var(--d4-r, 8px); background: var(--d-skeleton); animation: d4-sk var(--motion-skeleton-period, 1.4s) ease-in-out infinite alternate; }
+.ui-d4 .d4-skel-box > div { display: flex; flex-direction: column; gap: 16px; }
+.ui-d4 .d4-skel-row { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 0; }
+.ui-d4 .d4-skel-lines { display: flex; flex: 1 1 auto; flex-direction: column; gap: 8px; min-width: 0; }
+.ui-d4 .d4-skel-cards > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.ui-d4 .d4-skel-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 16px; border-radius: var(--radius-card); background: var(--card); box-shadow: var(--elev-1); }
+.ui-d4 .d4-skel-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .ui-d4 .d4-skel { animation: none; }
+}
+
+/* Aviso fixo com ações (D4Callout): as ações vão à direita e, sem espaço, para uma linha própria. */
+.ui-d4 .d4-callout.d4-callout-wrap { flex-wrap: wrap; align-items: center; }
+.ui-d4 .d4-callout.d4-callout-wrap > div:not(.d4-callout-actions) { flex: 1 1 220px; }
+.ui-d4 .d4-callout-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-callout-actions { width: 100%; margin-left: 0; }
+  .ui-d4 .d4-callout-actions > .d4-btn { flex: 1 1 auto; min-height: 44px; }
+}

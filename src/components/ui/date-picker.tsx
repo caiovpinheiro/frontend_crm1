@@ -9,6 +9,7 @@ import { IconCalendar as CalendarDays, IconChevronLeft as ChevronLeft, IconChevr
 import { cn } from "@/lib/utils";
 import { FILTER_FIELD_TRIGGER_CLASS } from "@/components/crm/dropdown-glass";
 import { useModalPortalContainer } from "@/components/ui/modal-portal-context";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 /** Clique no calendário portado não deve fechar o Período (outro portal). */
 export const DATE_PICKER_PORTAL_SELECTOR = "[data-date-picker-portal]";
@@ -48,6 +49,7 @@ export function DatePicker({
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const panelRef = React.useRef<HTMLDivElement>(null);
   const portalContainer = useModalPortalContainer();
+  const d4 = useUiD4Active();
   const [coords, setCoords] = React.useState<{ top: number; left: number } | null>(null);
   const selectedDate = React.useMemo(() => parseValue(value), [value]);
   const [visibleMonth, setVisibleMonth] = React.useState<Date>(selectedDate ?? new Date());
@@ -119,6 +121,8 @@ export function DatePicker({
     function onKey(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       event.stopImmediatePropagation();
+      // D4: sem isto o Esc nativo do <dialog> fecha a janela junto com o calendário.
+      if (d4) event.preventDefault();
       setOpen(false);
     }
     document.addEventListener("pointerdown", onPointerDown);
@@ -127,7 +131,7 @@ export function DatePicker({
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKey, true);
     };
-  }, [open]);
+  }, [open, d4]);
 
   const monthStart = startOfMonth(visibleMonth);
   const calendarStart = startOfWeek(monthStart, { locale: ptBR });

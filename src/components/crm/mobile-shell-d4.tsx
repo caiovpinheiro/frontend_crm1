@@ -13,7 +13,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import {
   IconApps,
@@ -25,12 +25,12 @@ import {
   IconPlus,
   IconSettings,
   IconUserPlus,
-  IconX,
 } from "@tabler/icons-react";
 
 import { AgentStatusPopup, useAgentStatusAutoPrompt } from "@/components/crm/agent-status";
 import { useSharedAgentStatus } from "@/components/crm/agent-status-context";
 import { D4Avatar } from "@/components/crm/d4";
+import { D4Sheet } from "@/components/crm/d4/d4-sheet";
 import { MobileMoreSheet } from "@/components/crm/mobile-more-sheet";
 import { OrgSwitcherDialog } from "@/components/crm/org-switcher-dialog";
 import { navAlertForHref, useNavMessageAlerts } from "@/components/layout/nav-message-alerts";
@@ -234,42 +234,6 @@ export function MobileShellD4() {
 
       <OrgSwitcherDialog open={orgSwitcherOpen} onOpenChange={setOrgSwitcherOpen} />
     </>
-  );
-}
-
-/** Folha de baixo do protótipo (diálogo no celular): alça, título e fechar. */
-function D4Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const titleId = `d4-sheet-${title.toLowerCase()}`;
-  useEffect(() => {
-    ref.current?.querySelector<HTMLElement>(".d4-tile-link")?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    const prev = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.documentElement.style.overflow = prev;
-    };
-  }, [onClose]);
-
-  return (
-    <div className="d4-sheet-wrap">
-      <button type="button" className="d4-sheet-backdrop" aria-label="Fechar" tabIndex={-1} onClick={onClose} />
-      <div ref={ref} className="d4-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId}>
-        <div className="d4-sheet-head">
-          <h2 className="d4-sheet-title" id={titleId}>
-            {title}
-          </h2>
-          <button type="button" className="d4-sheet-close" aria-label="Fechar" onClick={onClose}>
-            <IconX aria-hidden="true" />
-          </button>
-        </div>
-        {children}
-      </div>
-    </div>
   );
 }
 

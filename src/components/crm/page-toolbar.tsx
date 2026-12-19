@@ -5,7 +5,9 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { ArrowLeft, Menu, Plus, Search } from "lucide-react";
 
+import { D4MenuPopup, type D4MenuItem } from "@/components/crm/d4/d4-menu";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 /**
@@ -330,6 +332,8 @@ export type PageActionsMenuItem = {
   active?: boolean;
   /** Valor de `data-tour` no item (product tour). */
   tourId?: string;
+  /** Só D4: ação de perigo (ex.: Excluir). Vai para o fim do menu, depois de um separador. */
+  danger?: boolean;
 };
 
 /** Classes do item de menu — use quando o menu for montado manualmente. */
@@ -356,20 +360,89 @@ const PAGE_ACTIONS_MENU_GUTTER = 8;
 export const pageActionsMenuTriggerClass =
   "flex size-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity hover:opacity-90";
 
-export function PageActionsMenu({
-  items,
-  "aria-label": ariaLabel = "Ações",
-  className,
-  menuClassName,
-  tooltip,
-}: {
+type PageActionsMenuProps = {
   items: PageActionsMenuItem[];
   "aria-label"?: string;
   className?: string;
   menuClassName?: string;
   /** Texto abaixo do botão + / hamburger no hover. */
   tooltip?: string;
-}) {
+};
+
+export function PageActionsMenu(props: PageActionsMenuProps) {
+  const d4 = useUiD4Active();
+  // 1 item só continua sendo o botão direto, nas duas interfaces.
+  return d4 && props.items.length !== 1 ? <PageActionsMenuD4 {...props} /> : <PageActionsMenuClassic {...props} />;
+}
+
+/** D4: o mesmo botão, e o menu da peça `D4Menu` (portal na frente da janela, setas, folha no celular). */
+function PageActionsMenuD4({
+  items,
+  "aria-label": ariaLabel = "Ações",
+  className,
+  tooltip,
+}: PageActionsMenuProps) {
+  const [open, setOpen] = React.useState(false);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  // Mesma regra do menu clássico: `primary` marca o principal; sem nenhum marcado, o 1º item (se não for liga/desliga).
+  const hasForcedPrimary = items.some((it) => it.primary === true);
+  const menuItems: D4MenuItem[] = items.map((it, idx) => ({
+    emphasis: it.primary === true || (!hasForcedPrimary && it.primary !== false && idx === 0 && !it.active),
+    label: it.label,
+    iconNode: it.icon,
+    onSelect: it.onClick,
+    disabled: it.disabled,
+    separated: it.divider,
+    // `active` (ex.: modo demo ligado) é liga e desliga: o leitor ouve "marcado".
+    checked: it.active,
+    tone: it.danger ? "danger" : undefined,
+    tourId: it.tourId,
+  }));
+  const trigger = (
+    <button
+      ref={triggerRef}
+      type="button"
+      onClick={() => setOpen((o) => !o)}
+      aria-label={ariaLabel}
+      aria-haspopup="menu"
+      aria-expanded={open}
+      className={cn(pageActionsMenuTriggerClass, open && "ring-2 ring-[var(--brand-primary)]/35 brightness-95")}
+    >
+      <Menu size={18} strokeWidth={2} />
+    </button>
+  );
+  return (
+    <div className={cn("relative shrink-0", className)}>
+      {tooltip ? (
+        <TooltipGlass label={tooltip} side="bottom">
+          {trigger}
+        </TooltipGlass>
+      ) : (
+        trigger
+      )}
+      {open ? (
+        <D4MenuPopup
+          anchor={triggerRef}
+          align="end"
+          label={ariaLabel}
+          items={menuItems}
+          onClose={(refocus) => {
+            setOpen(false);
+            if (refocus) triggerRef.current?.focus();
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function PageActionsMenuClassic({
+  items,
+  "aria-label": ariaLabel = "Ações",
+  className,
+  menuClassName,
+  tooltip,
+}: PageActionsMenuProps) {
   const [open, setOpen] = React.useState(false);
   const [coords, setCoords] = React.useState<{ top: number; right: number } | null>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);

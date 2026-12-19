@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
+import { ToasterSwitch } from "@/components/ui/toaster-switch";
 
 import { auth } from "@/lib/auth-public";
 import "@/lib/auth-types";
@@ -146,24 +147,26 @@ export default async function RootLayout({
           {children}
           <NativeApkUpdateDialog />
         </Providers>
-        <Toaster
-          className="crm-toaster"
-          position="bottom-right"
-          theme="light"
-          richColors={false}
-          closeButton
-          icons={{
-            success: <CheckCircle2 aria-hidden="true" />,
-            error: <XCircle aria-hidden="true" />,
-            warning: <AlertTriangle aria-hidden="true" />,
-            info: <Info aria-hidden="true" />,
-            loading: <LoaderCircle aria-hidden="true" className="animate-spin" />,
-            close: <X aria-hidden="true" />,
-          }}
-          toastOptions={{
-            closeButtonAriaLabel: "Fechar notificação",
-          }}
-        />
+        <ToasterSwitch>
+          <Toaster
+            className="crm-toaster"
+            position="bottom-right"
+            theme="light"
+            richColors={false}
+            closeButton
+            icons={{
+              success: <CheckCircle2 aria-hidden="true" />,
+              error: <XCircle aria-hidden="true" />,
+              warning: <AlertTriangle aria-hidden="true" />,
+              info: <Info aria-hidden="true" />,
+              loading: <LoaderCircle aria-hidden="true" className="animate-spin" />,
+              close: <X aria-hidden="true" />,
+            }}
+            toastOptions={{
+              closeButtonAriaLabel: "Fechar notificação",
+            }}
+          />
+        </ToasterSwitch>
       </body>
     </html>
   );

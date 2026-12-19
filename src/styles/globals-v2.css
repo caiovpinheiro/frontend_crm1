@@ -1450,8 +1450,23 @@ html.ui-d4 .v2-root {
   /* conversa aberta no celular (modo imersivo): sem a folga da barra do topo, que some */
   html.ui-d4 .v2-root .v2-screen:has(.d4-ix-mconv) { padding: 0; }
 }
+/* Entrada de janelas e popovers da D4 (protótipo d4-pop). */
+@keyframes d4-pop-in {
+  from { transform: translateY(8px) scale(0.97); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+/* Esqueleto da D4: pulsa de leve; sem movimento com prefers-reduced-motion (a regra fica em d4-overlays.css). */
+@keyframes d4-sk {
+  from { opacity: 1; }
+  to { opacity: 0.45; }
+}
 @keyframes d4-sheet-up {
   from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+/* Entrada do painel lateral (gaveta e coluna); `--d4-side-from` inverte o lado (painel à esquerda). */
+@keyframes d4-side-in {
+  from { transform: translateX(var(--d4-side-from, 24px)); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
 /* Entrada do painel do simulador de fluxo D4 (protótipo fx-in-r). */

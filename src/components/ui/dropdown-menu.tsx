@@ -3,6 +3,8 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 
+import { D4MenuLayer } from "@/components/crm/d4/d4-menu";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 type DropdownMenuContextValue = {
@@ -56,9 +58,11 @@ function DropdownMenu({
 
   const containerRef = React.useRef<HTMLDivElement>(null);
   const contentRef = React.useRef<HTMLDivElement>(null);
+  const d4 = useUiD4Active();
 
   React.useEffect(() => {
-    if (!open) return;
+    // Na D4 quem fecha é a camada (DropdownMenuContentD4).
+    if (!open || d4) return;
     const onPointerDown = (e: PointerEvent) => {
       const t = e.target as Node;
       // O conteúdo agora é renderizado em portal (fora do containerRef), então
@@ -76,7 +80,7 @@ function DropdownMenu({
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, setOpen]);
+  }, [open, setOpen, d4]);
 
   const value = React.useMemo(
     () => ({ open, setOpen, triggerRef, contentRef, contentId }),
@@ -146,7 +150,7 @@ export interface DropdownMenuContentProps
 
 type Coords = { top: number; left?: number; right?: number };
 
-const DropdownMenuContent = React.forwardRef<
+const DropdownMenuContentClassic = React.forwardRef<
   HTMLDivElement,
   DropdownMenuContentProps
 >(({ className, align = "start", onKeyDown, style, ...props }, ref) => {
@@ -253,6 +257,70 @@ const DropdownMenuContent = React.forwardRef<
     document.body
   );
 });
+DropdownMenuContentClassic.displayName = "DropdownMenuContentClassic";
+
+function assignRef<T>(ref: React.Ref<T> | undefined, node: T | null) {
+  if (typeof ref === "function") ref(node);
+  else if (ref) ref.current = node;
+}
+
+/**
+ * D4: camada única do menu (`D4MenuLayer`): posição, Esc e clique fora, portal na
+ * frente da janela aberta, folha de baixo no celular, foco no 1º item e setas,
+ * Home, End, Tab e digitar a letra. A pele (classes) continua a da tela.
+ */
+const DropdownMenuContentD4 = React.forwardRef<
+  HTMLDivElement,
+  DropdownMenuContentProps
+>(({ className, align = "start", style, onKeyDown, children, ...props }, ref) => {
+  const { open, setOpen, contentId, triggerRef, contentRef } =
+    useDropdownMenu("DropdownMenuContent");
+
+  const mergedRef = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      assignRef(contentRef, node);
+      assignRef(ref, node);
+    },
+    [ref, contentRef]
+  );
+
+  if (!open || typeof document === "undefined") return null;
+  return (
+    <D4MenuLayer
+      ref={mergedRef}
+      skin={false}
+      anchor={triggerRef}
+      align={align}
+      aria-labelledby={contentId}
+      className={cn(
+        "min-w-32 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-xl outline-none",
+        className
+      )}
+      style={{ margin: 0, overflowY: "auto", ...style }}
+      onKeyDown={onKeyDown}
+      onClose={(refocus) => {
+        setOpen(false);
+        if (refocus) triggerRef.current?.focus({ preventScroll: true });
+      }}
+      {...props}
+    >
+      {children}
+    </D4MenuLayer>
+  );
+});
+DropdownMenuContentD4.displayName = "DropdownMenuContentD4";
+
+const DropdownMenuContent = React.forwardRef<
+  HTMLDivElement,
+  DropdownMenuContentProps
+>((props, ref) => {
+  const d4 = useUiD4Active();
+  return d4 ? (
+    <DropdownMenuContentD4 ref={ref} {...props} />
+  ) : (
+    <DropdownMenuContentClassic ref={ref} {...props} />
+  );
+});
 DropdownMenuContent.displayName = "DropdownMenuContent";
 
 export interface DropdownMenuItemProps
@@ -264,7 +332,8 @@ const DropdownMenuItem = React.forwardRef<
   HTMLButtonElement,
   DropdownMenuItemProps
 >(({ className, inset, disabled, onClick, ...props }, ref) => {
-  const { setOpen } = useDropdownMenu("DropdownMenuItem");
+  const { setOpen, triggerRef } = useDropdownMenu("DropdownMenuItem");
+  const d4 = useUiD4Active();
   return (
     <button
       ref={ref}
@@ -283,7 +352,11 @@ const DropdownMenuItem = React.forwardRef<
       disabled={disabled}
       onClick={(e) => {
         onClick?.(e);
-        if (!e.defaultPrevented && !disabled) setOpen(false);
+        if (e.defaultPrevented || disabled) return;
+        // D4: o item some com o menu. O foco volta ao botão do menu antes do próximo
+        // render, para a janela que o item abrir saber a quem devolver o foco ao fechar.
+        if (d4) triggerRef.current?.focus({ preventScroll: true });
+        setOpen(false);
       }}
     />
   );
