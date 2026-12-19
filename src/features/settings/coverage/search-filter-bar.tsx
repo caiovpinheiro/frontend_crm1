@@ -4,8 +4,10 @@ import * as React from "react";
 import { IconCheck } from "@tabler/icons-react";
 
 import { FilterCategoryColumn, FilterColumnsModal } from "@/components/crm/filter-columns-modal";
+import { FilterChip } from "@/components/crm/filter-popover";
 import { FilterSearchTrigger } from "@/components/crm/filter-search-trigger";
 import { SwitchGlass } from "@/components/crm/switch-glass";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 import { useCoverageAgents, type CoverageDepartment } from "./coverage-board";
@@ -25,6 +27,7 @@ export function CoverageSearchFilterBar({
   showHidden: boolean;
   onShowHiddenChange: (v: boolean) => void;
 }) {
+  const d4 = useUiD4Active();
   const [open, setOpen] = React.useState(false);
   const { data: agents = [] } = useCoverageAgents();
   const departments = React.useMemo(() => {
@@ -75,7 +78,7 @@ export function CoverageSearchFilterBar({
         title="Filtros"
         labelledBy="Filtros de cobertura"
       >
-        <FilterCategoryColumn title="Área">
+        <FilterCategoryColumn title="Área" count={deptIds.length} onClear={() => onDeptIdsChange([])}>
           {departments.length === 0 ? (
             <p className="rounded-xl border border-dashed border-border bg-secondary px-3 py-3 text-sm text-muted-foreground">
               Nenhuma área cadastrada nos agentes.
@@ -83,6 +86,13 @@ export function CoverageSearchFilterBar({
           ) : (
             departments.map((d) => {
               const active = selected.has(d.id);
+              if (d4) {
+                return (
+                  <FilterChip key={d.id} selected={active} onClick={() => toggleDept(d.id)} dotColor={d.color}>
+                    {d.name}
+                  </FilterChip>
+                );
+              }
               return (
                 <button
                   key={d.id}
@@ -103,7 +113,12 @@ export function CoverageSearchFilterBar({
             })
           )}
         </FilterCategoryColumn>
-        <FilterCategoryColumn title="Visibilidade" stacked>
+        <FilterCategoryColumn
+          title="Visibilidade"
+          stacked
+          count={showHidden ? 1 : 0}
+          onClear={() => onShowHiddenChange(false)}
+        >
           <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2.5">
             <div className="min-w-0">
               <p className="text-sm font-semibold text-foreground">Mostrar ocultos</p>

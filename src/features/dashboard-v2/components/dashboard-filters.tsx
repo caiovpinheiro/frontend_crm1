@@ -250,6 +250,7 @@ export function DashboardSearchFilterBar({
                   hint: "Tabulações e gráficos da equipe",
                   icon: IconUser,
                   count: actorUserIds.length ? 1 : 0,
+                  onClear: () => onActorUserIdsChange?.([]),
                   body: chipList(
                     userOptions,
                     actorUserIds,
@@ -263,6 +264,7 @@ export function DashboardSearchFilterBar({
                   hint: "Tabulações e gráficos da equipe",
                   icon: IconBuilding,
                   count: departmentIds.length ? 1 : 0,
+                  onClear: () => onDepartmentIdsChange?.([]),
                   body: chipList(
                     departmentOptions,
                     departmentIds,
@@ -307,6 +309,7 @@ export function DashboardSearchFilterBar({
                   hint: "Etapas do funil selecionado",
                   icon: IconStack2,
                   count: filters.stageIds.length ? 1 : 0,
+                  onClear: () => onPatch({ stageIds: [] }),
                   body: chipList(
                     stageOptions,
                     filters.stageIds,
@@ -320,6 +323,7 @@ export function DashboardSearchFilterBar({
                   hint: "Etiquetas do negócio",
                   icon: IconTag,
                   count: filters.tagIds.length ? 1 : 0,
+                  onClear: () => onPatch({ tagIds: [] }),
                   body: chipList(
                     tagOptions,
                     filters.tagIds,
@@ -333,6 +337,7 @@ export function DashboardSearchFilterBar({
                   hint: "De onde o negócio entrou",
                   icon: IconRoute,
                   count: filters.sources.length ? 1 : 0,
+                  onClear: () => onPatch({ sources: [] }),
                   body: (
                     <ChipWrap>
                       {sourceOptions.map((s) => (
@@ -354,6 +359,7 @@ export function DashboardSearchFilterBar({
                   hint: "Responsável pelo negócio",
                   icon: IconUser,
                   count: filters.ownerIds.length ? 1 : 0,
+                  onClear: () => onPatch({ ownerIds: [] }),
                   body: chipList(
                     ownerOptions,
                     filters.ownerIds,
@@ -367,6 +373,7 @@ export function DashboardSearchFilterBar({
                   hint: "Tempo desde a última mensagem",
                   icon: IconClock,
                   count: filters.idleMinutes || filters.lastMessageDirection ? 1 : 0,
+                  onClear: () => onPatch({ idleMinutes: undefined, lastMessageDirection: undefined }),
                   body: (
                     <div className="space-y-3">
                       <div>
@@ -427,6 +434,7 @@ export function DashboardSearchFilterBar({
                   hint: "Quem aparece no funil e no uso",
                   icon: IconUsers,
                   count: filters.userIds.length ? 1 : 0,
+                  onClear: () => onPatch({ userIds: [] }),
                   body: chipList(
                     dealUsers,
                     filters.userIds ?? [],

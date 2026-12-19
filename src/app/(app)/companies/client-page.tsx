@@ -100,6 +100,7 @@ import {
   useDeleteCompany,
 } from "@/features/directory-v2/hooks";
 import { EditCompanyDialog, FieldInput } from "@/components/companies/edit-company-dialog";
+import { useLiveFilter } from "@/hooks/use-live-filter";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { D4Avatar, formatCalendarDateD4 } from "@/components/crm/d4";
 import type {
@@ -637,7 +638,8 @@ export default function V2CompaniesClientPage() {
 
 // ── Busca + painel de filtros segmentado (padrão Contatos) ───────────────────
 
-function CompaniesSearchFilterBar({
+/** Exportada só para o teste do filtro. */
+export function CompaniesSearchFilterBar({
   search, onSearch, facets,
   sortBy, sortOrder,
   stateFilter, cityFilter, industryFilter,
@@ -661,6 +663,8 @@ function CompaniesSearchFilterBar({
     sortBy, sortOrder,
     state: stateFilter, city: cityFilter, industry: industryFilter,
   });
+  // Na D4 cada clique já aplica; na clássica `change` é o `setDraft` e o botão aplica.
+  const { live, change, cancel } = useLiveFilter({ draft, setDraft, onApply });
   const ref = useRef<HTMLDivElement>(null);
   const hits = useCompaniesOmnisearch(search, search.trim().length >= 3);
   const menu = useOmnisearchMenu(search, hits.items.length);
@@ -683,6 +687,7 @@ function CompaniesSearchFilterBar({
   const draftActiveCount = localCount;
 
   function handleClear() {
+    cancel();
     setDraft((prev) => ({
       ...prev,
       state: "", city: "", industry: "",
@@ -691,7 +696,7 @@ function CompaniesSearchFilterBar({
   }
 
   function handleApply() {
-    onApply(draft);
+    if (!live) onApply(draft);
     setOpen(false);
   }
 
@@ -800,8 +805,8 @@ function CompaniesSearchFilterBar({
         title="Filtros"
         labelledBy="Filtros de empresas"
       >
-        <FilterCategoryColumn title="Estado">
-          <FilterChip tone="fill" selected={!draft.state} onClick={() => setDraft((p) => ({ ...p, state: "" }))}>
+        <FilterCategoryColumn title="Estado" count={draft.state ? 1 : 0} onClear={() => change((p) => ({ ...p, state: "" }))}>
+          <FilterChip tone="fill" selected={!draft.state} onClick={() => change((p) => ({ ...p, state: "" }))}>
             Todos
           </FilterChip>
           {(facets?.states ?? []).map((opt) => (
@@ -809,14 +814,14 @@ function CompaniesSearchFilterBar({
               key={opt}
               tone="fill"
               selected={draft.state === opt}
-              onClick={() => setDraft((p) => ({ ...p, state: p.state === opt ? "" : opt }))}
+              onClick={() => change((p) => ({ ...p, state: p.state === opt ? "" : opt }))}
             >
               {opt}
             </FilterChip>
           ))}
         </FilterCategoryColumn>
-        <FilterCategoryColumn title="Cidade">
-          <FilterChip tone="fill" selected={!draft.city} onClick={() => setDraft((p) => ({ ...p, city: "" }))}>
+        <FilterCategoryColumn title="Cidade" count={draft.city ? 1 : 0} onClear={() => change((p) => ({ ...p, city: "" }))}>
+          <FilterChip tone="fill" selected={!draft.city} onClick={() => change((p) => ({ ...p, city: "" }))}>
             Todas
           </FilterChip>
           {(facets?.cities ?? []).map((opt) => (
@@ -824,14 +829,14 @@ function CompaniesSearchFilterBar({
               key={opt}
               tone="fill"
               selected={draft.city === opt}
-              onClick={() => setDraft((p) => ({ ...p, city: p.city === opt ? "" : opt }))}
+              onClick={() => change((p) => ({ ...p, city: p.city === opt ? "" : opt }))}
             >
               {opt}
             </FilterChip>
           ))}
         </FilterCategoryColumn>
-        <FilterCategoryColumn title="Setor">
-          <FilterChip tone="fill" selected={!draft.industry} onClick={() => setDraft((p) => ({ ...p, industry: "" }))}>
+        <FilterCategoryColumn title="Setor" count={draft.industry ? 1 : 0} onClear={() => change((p) => ({ ...p, industry: "" }))}>
+          <FilterChip tone="fill" selected={!draft.industry} onClick={() => change((p) => ({ ...p, industry: "" }))}>
             Todos
           </FilterChip>
           {(facets?.industries ?? []).map((opt) => (
@@ -839,7 +844,7 @@ function CompaniesSearchFilterBar({
               key={opt}
               tone="fill"
               selected={draft.industry === opt}
-              onClick={() => setDraft((p) => ({ ...p, industry: p.industry === opt ? "" : opt }))}
+              onClick={() => change((p) => ({ ...p, industry: p.industry === opt ? "" : opt }))}
             >
               {opt}
             </FilterChip>
@@ -853,7 +858,7 @@ function CompaniesSearchFilterBar({
               selected={sortKey === opt.value}
               onClick={() => {
                 const [f, o] = opt.value.split(":");
-                setDraft((prev) => ({
+                change((prev) => ({
                   ...prev,
                   sortBy: f as CompanySortField,
                   sortOrder: o as "asc" | "desc",

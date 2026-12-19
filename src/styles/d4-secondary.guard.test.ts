@@ -5,6 +5,15 @@
  *   - arquivo novo fora da lista falha, com a peça que deve ser usada;
  *   - arquivo da lista que deixou de usar (ou não existe) falha: tirar da lista.
  * Comentários e strings não contam (a análise é pela árvore de sintaxe).
+ *
+ * Regra "filtros-antigos": filter-columns-modal, filter-popover e filter-sidebar-dialog
+ * agora TÊM ramo D4, então importá-los não é problema. Entra na regra o arquivo que:
+ *   (a) passa `onApply` de rascunho (qualquer valor que não seja só `setX(false)`) a um
+ *       <FilterColumnsModal>/<FilterPopover> e não usa `useLiveFilter` (a D4 ficaria com
+ *       "Aplicar" em vez de aplicar na hora); ou
+ *   (b) desenha à mão um painel de filtro: elemento com role="dialog" e aria-label que
+ *       começa com "Filtro", sem usar `useLiveFilter` nem `D4FilterPanel`.
+ * Arquivo que usa `useLiveFilter` (ou só fecha no `onApply`) está resolvido.
  */
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
@@ -18,15 +27,16 @@ const ROOT = path.resolve(HERE, "..", "..");
 const LIST_PATH = path.join(HERE, "d4-secondary.guard.json");
 
 const NATIVE_DIALOGS = new Set(["alert", "confirm", "prompt"]);
-const FILTER_MODULE = /(?:^|\/)filter-(?:columns-modal|popover|sidebar-dialog)(?:\.[jt]sx?)?$/;
+/** Peças de filtro que JÁ têm ramo D4 (painel de cartões). Importá-las não é mais "peça antiga". */
+const DRAFT_FILTER_ELEMENTS = new Set(["FilterColumnsModal", "FilterPopover"]);
 const FIXED_INSET = /\bfixed\s+inset-0\b/;
-const PREFILTER = /filter-|createPortal|<select|confirm|prompt|alert|inset-0/;
+const PREFILTER = /Filter|filtro|createPortal|<select|confirm|prompt|alert|inset-0/;
 
 type RuleKey = "dialogo-nativo" | "filtros-antigos" | "portal-fixed" | "select-cru";
 
 const RULES: Record<RuleKey, string> = {
   "filtros-antigos":
-    "importa filtro antigo (filter-columns-modal, filter-popover ou filter-sidebar-dialog). Use a peça de filtros da D4 (chega na Entrega 2: Filtros e Barra de seleção).",
+    "filtro com rascunho + Aplicar sem useLiveFilter (hooks/use-live-filter), ou painel de filtro desenhado à mão. Na D4 o filtro aplica na hora: use useLiveFilter com FilterColumnsModal/FilterSidebarDialog (ramo D4 = D4FilterPanel).",
   "portal-fixed":
     "usa createPortal com 'fixed inset-0' no mesmo arquivo. Para flutuante use D4Layer (d4-layer.tsx); para janela modal use a Janela da base (ui/dialog).",
   "select-cru":
@@ -69,26 +79,59 @@ function scanFile(rel: string, text: string): Set<RuleKey> {
 
   const declared = new Set<string>();
   const bareCalls = new Set<string>();
-  let filterImport = false;
+  let draftApply = false;
+  let liveFilter = false;
+  let d4Panel = false;
+  let handDialog = false;
   let portal = false;
   let fixed = false;
   let rawSelect = false;
   let windowDialog = false;
 
-  const checkModule = (spec: ts.Node | undefined): void => {
-    if (spec && ts.isStringLiteralLike(spec) && FILTER_MODULE.test(spec.text)) filterImport = true;
+  // `onApply={() => setOpen(false)}` só fecha: não é rascunho.
+  const onlyCloses = (init: ts.JsxAttribute["initializer"]): boolean => {
+    if (!init || !ts.isJsxExpression(init) || !init.expression) return false;
+    const fn = init.expression;
+    if (!ts.isArrowFunction(fn)) return false;
+    let body: ts.Node = fn.body;
+    if (ts.isBlock(body)) {
+      if (body.statements.length !== 1 || !ts.isExpressionStatement(body.statements[0])) return false;
+      body = body.statements[0].expression;
+    }
+    return (
+      ts.isCallExpression(body) &&
+      ts.isIdentifier(body.expression) &&
+      /^set[A-Z]/.test(body.expression.text) &&
+      body.arguments.length === 1 &&
+      body.arguments[0].kind === ts.SyntaxKind.FalseKeyword
+    );
+  };
+
+  const checkOpening = (el: ts.JsxOpeningElement | ts.JsxSelfClosingElement): void => {
+    const attrs = new Map<string, ts.JsxAttribute>();
+    for (const attr of el.attributes.properties) {
+      if (ts.isJsxAttribute(attr) && ts.isIdentifier(attr.name)) attrs.set(attr.name.text, attr);
+    }
+    const tag = ts.isIdentifier(el.tagName) ? el.tagName.text : "";
+    const apply = attrs.get("onApply");
+    if (apply && DRAFT_FILTER_ELEMENTS.has(tag) && !onlyCloses(apply.initializer)) draftApply = true;
+    const role = attrs.get("role")?.initializer;
+    const label = attrs.get("aria-label")?.initializer;
+    if (
+      role &&
+      ts.isStringLiteral(role) &&
+      role.text === "dialog" &&
+      label &&
+      ts.isStringLiteral(label) &&
+      /^filtro/i.test(label.text)
+    ) {
+      handDialog = true;
+    }
   };
 
   const visit = (node: ts.Node): void => {
-    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
-      checkModule(node.moduleSpecifier);
-    } else if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference)) {
-      checkModule(node.moduleReference.expression);
-    } else if (ts.isCallExpression(node)) {
+    if (ts.isCallExpression(node)) {
       const callee = node.expression;
-      if (callee.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(callee) && callee.text === "require")) {
-        checkModule(node.arguments[0]);
-      }
       if (ts.isIdentifier(callee) && NATIVE_DIALOGS.has(callee.text)) bareCalls.add(callee.text);
     } else if (
       ts.isPropertyAccessExpression(node) &&
@@ -99,8 +142,11 @@ function scanFile(rel: string, text: string): Set<RuleKey> {
       windowDialog = true;
     } else if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
       if (ts.isIdentifier(node.tagName) && node.tagName.text === "select") rawSelect = true;
+      checkOpening(node);
     } else if (ts.isIdentifier(node)) {
       if (node.text === "createPortal") portal = true;
+      if (node.text === "useLiveFilter") liveFilter = true;
+      if (node.text === "D4FilterPanel") d4Panel = true;
       const parent = node.parent;
       if (
         parent &&
@@ -128,7 +174,7 @@ function scanFile(rel: string, text: string): Set<RuleKey> {
   };
   visit(sf);
 
-  if (filterImport) found.add("filtros-antigos");
+  if (!liveFilter && (draftApply || (handDialog && !d4Panel))) found.add("filtros-antigos");
   if (portal && fixed) found.add("portal-fixed");
   if (rawSelect) found.add("select-cru");
   // Chamada global de verdade: nome não declarado no arquivo (ex.: `confirm` de useConfirm não conta).

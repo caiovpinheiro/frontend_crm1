@@ -68,7 +68,7 @@
 }
 
 /* ═══ Barra de seleção em massa (protótipo .bulkbar) ═══ */
-.ui-d4 .d4-selbar { display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: calc(100vw - 24px); padding: 8px 8px 8px 20px; border-radius: var(--radius-pill); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); --ctl-bg: var(--d-field); --ctl-bg-hover: var(--d-field-hover); --ctl-shadow: none; }
+.ui-d4 .d4-selbar { display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: calc(100vw - 24px); padding: 8px 8px 8px 20px; border-radius: var(--radius-pill); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); }
 .ui-d4 .d4-selbar[data-placement="fixed"] { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 40; }
 .ui-d4 .d4-selbar[data-placement="sticky"] { position: sticky; bottom: 12px; z-index: 5; width: max-content; margin: 0 auto; }
 .ui-d4 .d4-selbar[data-placement="inline"] { width: max-content; }
@@ -97,3 +97,6 @@
   .ui-d4 .d4-selbar-x { min-width: 44px; min-height: 44px; }
   .ui-d4 .d4-selbar-gap { height: 160px; }
 }
+/* dentro da barra, os botões ficam chapados */
+.ui-d4 .d4-selbar .d4-btn { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-selbar .d4-btn:hover { background: var(--d-field-hover); }

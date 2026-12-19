@@ -58,7 +58,7 @@ export function DemandSearchFilterBar({
         title="Filtros"
         labelledBy="Filtros de demandas"
       >
-        <FilterCategoryColumn title="Tipo">
+        <FilterCategoryColumn title="Tipo" count={kind !== "ALL" ? 1 : 0} onClear={() => onKindChange("ALL")}>
           {[{ value: "ALL", label: "Todos" }, ...kindOptions()].map((o) => (
             <FilterChip
               key={o.value}
@@ -70,7 +70,11 @@ export function DemandSearchFilterBar({
             </FilterChip>
           ))}
         </FilterCategoryColumn>
-        <FilterCategoryColumn title="Prioridade">
+        <FilterCategoryColumn
+          title="Prioridade"
+          count={priority !== "ALL" ? 1 : 0}
+          onClear={() => onPriorityChange("ALL")}
+        >
           {[{ value: "ALL", label: "Todas" }, ...priorityOptions()].map((o) => (
             <FilterChip
               key={o.value}

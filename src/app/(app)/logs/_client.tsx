@@ -1534,6 +1534,7 @@ function FeedSearchFilterBar({
             hint: "Tipo do evento",
             icon: IconBuildingCommunity,
             count: entity !== "ALL" ? 1 : 0,
+            onClear: () => onEntityChange("ALL"),
             body: (
               <div className="flex flex-wrap gap-2">
                 {ENTITY_OPTIONS.map((opt) => (
@@ -1555,6 +1556,7 @@ function FeedSearchFilterBar({
             hint: "Quem fez o evento",
             icon: IconUsers,
             count: actor !== "ALL" ? 1 : 0,
+            onClear: () => onActorChange("ALL"),
             body: (
               <div className="flex flex-wrap gap-2">
                 {ACTOR_OPTIONS.map((opt) => (
@@ -1576,6 +1578,7 @@ function FeedSearchFilterBar({
             hint: "Eventos dessa pessoa",
             icon: IconUser,
             count: ownerUserIds.length,
+            onClear: () => onOwnerUserIdsChange([]),
             body: (
               <div className="flex flex-wrap gap-2">
                 <FilterChip
@@ -1610,6 +1613,11 @@ function FeedSearchFilterBar({
             hint: "Mudança de fase no funil",
             icon: IconArrowsExchange,
             count: stageTransitionActive ? 1 : 0,
+            onClear: () => {
+              onStagePipelineChange(null);
+              onStageFromChange([]);
+              onStageToChange([]);
+            },
             body: (
               <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap gap-2">

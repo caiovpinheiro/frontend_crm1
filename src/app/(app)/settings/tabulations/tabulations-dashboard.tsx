@@ -18,10 +18,12 @@ import {
 import { AppLoading } from "@/components/crm/app-loading";
 import { GlassCard } from "@/components/crm/glass-card";
 import { STUCK_TIMEOUT_MS } from "@/hooks/use-stuck-timeout";
+import { useLiveFilter } from "@/hooks/use-live-filter";
 import { KpiCard } from "@/components/crm/kpi-card";
 import { DateRangePicker, type DateRange } from "@/components/crm/date-range-picker";
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
 import { FilterCategoryColumn, FilterColumnsModal } from "@/components/crm/filter-columns-modal";
+import { FilterChip } from "@/components/crm/filter-popover";
 import { EmptyState } from "@/components/crm/empty-state";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { TipScope, tipText } from "@/components/crm/dashboard/chart-tip";
@@ -564,6 +566,13 @@ export function TabulationsDashboard({
     });
   }, [departmentId, tabulationCatalogQuery.data, tabulationOptions]);
 
+  // Na D4 cada clique já aplica; na clássica `change` é o `setTabDraftIds` e o botão aplica.
+  const { live: liveTabFilter, change: changeTabDraft, cancel: cancelTabDraft } = useLiveFilter({
+    draft: tabDraftIds,
+    setDraft: setTabDraftIds,
+    onApply: (ids) => setTabulationIds(ids),
+  });
+
   function openTabFilter() {
     setTabDraftIds(tabulationIds);
     setTabFilterQuery("");
@@ -571,7 +580,7 @@ export function TabulationsDashboard({
   }
 
   function toggleTabulation(id: string) {
-    setTabDraftIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+    changeTabDraft((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
   }
 
   const fromIso = period?.from
@@ -796,10 +805,17 @@ export function TabulationsDashboard({
       <FilterColumnsModal
         open={tabFilterOpen}
         onClose={() => setTabFilterOpen(false)}
-        onClear={() => setTabDraftIds([])}
+        onClear={() => {
+          cancelTabDraft();
+          // Na D4 o vazio também vale na lista; na clássica só limpa o rascunho.
+          if (liveTabFilter) changeTabDraft([]);
+          else setTabDraftIds([]);
+        }}
         onApply={() => {
-          setTabulationIds(tabDraftIds);
-          setPage(1);
+          if (!liveTabFilter) {
+            setTabulationIds(tabDraftIds);
+            setPage(1);
+          }
           setTabFilterOpen(false);
         }}
         count={tabDraftIds.length}
@@ -809,7 +825,12 @@ export function TabulationsDashboard({
         labelledBy="Filtro de tabulações"
         wide
       >
-        <FilterCategoryColumn title="Tabulação" className="w-full max-w-none flex-1">
+        <FilterCategoryColumn
+          title="Tabulação"
+          className="w-full max-w-none flex-1"
+          count={tabDraftIds.length}
+          onClear={() => changeTabDraft([])}
+        >
           <input
             type="search"
             value={tabFilterQuery}
@@ -827,6 +848,13 @@ export function TabulationsDashboard({
             <div className="flex w-full flex-wrap content-start gap-1.5">
               {visibleTabulationOptions.map((option) => {
                 const selected = tabDraftIds.includes(option.id);
+                if (liveTabFilter) {
+                  return (
+                    <FilterChip key={option.id} selected={selected} onClick={() => toggleTabulation(option.id)}>
+                      {option.label}
+                    </FilterChip>
+                  );
+                }
                 return (
                   <button
                     key={option.id}

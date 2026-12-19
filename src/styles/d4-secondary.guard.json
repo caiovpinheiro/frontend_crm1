@@ -8,23 +8,12 @@
     "src/features/keeps/keep-editor.tsx"
   ],
   "filtros-antigos": [
-    "src/app/(app)/automations/client-page.tsx",
-    "src/app/(app)/campaigns/client-page.tsx",
-    "src/app/(app)/companies/client-page.tsx",
-    "src/app/(app)/contacts/client-page.tsx",
-    "src/app/(app)/logs/_client.tsx",
-    "src/app/(app)/settings/tabulations/tabulations-dashboard.tsx",
-    "src/app/(app)/widgets/distribution/client-page.tsx",
+    "src/app/(app)/activities/tasks-d4.tsx",
     "src/app/(app)/widgets/distribution/distribution-logs-list.tsx",
-    "src/components/crm/filter-columns-modal.tsx",
-    "src/components/crm/settings-filter-bar.tsx",
-    "src/components/crm/tasks-view.tsx",
-    "src/components/pipeline/kanban-filters/v2/variant-modal-three-col.tsx",
-    "src/features/dashboard-v2/components/dashboard-filters.tsx",
-    "src/features/demands/search-filter-bar.tsx",
-    "src/features/email-v2/components/email-client.tsx",
-    "src/features/settings/coverage/search-filter-bar.tsx",
-    "src/features/softphone/components/calls-search-filter-bar.tsx"
+    "src/components/pipeline/kanban-filters/filter-dropdown.tsx",
+    "src/components/pipeline/kanban-filters/v2/variant-drawer.tsx",
+    "src/components/pipeline/kanban-filters/v2/variant-modal-two-col.tsx",
+    "src/features/pipeline-v2/extras/pipeline-bar-tools-d4.tsx"
   ],
   "portal-fixed": [
     "src/app/(app)/pipeline/_v2-client.tsx",
@@ -50,16 +39,7 @@
     "src/features/team-chat/image-viewer.tsx"
   ],
   "select-cru": [
-    "src/app/(app)/ai-agents-v2/[id]/config-review.tsx",
-    "src/app/(app)/ai-agents-v2/[id]/test-chat-d4.tsx",
-    "src/app/(app)/campaigns/campaigns-list-d4.tsx",
-    "src/app/(app)/campaigns/new/new-campaign-d4-steps.tsx",
     "src/app/(app)/settings/tabulations/client-page.tsx",
-    "src/app/(app)/widgets/distribution/d4/dept-org-card.tsx",
-    "src/app/(app)/widgets/distribution/d4/historico-leads.tsx",
-    "src/app/(app)/widgets/distribution/d4/tab-cobertura.tsx",
-    "src/app/(app)/widgets/distribution/d4/tab-equipe.tsx",
-    "src/app/(app)/widgets/distribution/d4/tab-historico.tsx",
     "src/components/crm/activities/activity-composer.tsx",
     "src/components/crm/dashboard/operator-dashboard.tsx",
     "src/components/crm/pagination-glass.tsx",

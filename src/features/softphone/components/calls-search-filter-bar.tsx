@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { IconPhoneIncoming, IconPhoneOutgoing, IconStatusChange } from "@tabler/icons-react";
 
+import { useLiveFilter } from "@/hooks/use-live-filter";
 import { SearchFilterBar } from "@/components/crm/search-filter-bar";
 import { FilterChip } from "@/components/crm/filter-popover";
 import { FilterCategoryColumn, FilterColumnsModal } from "@/components/crm/filter-columns-modal";
@@ -56,6 +57,13 @@ export function CallsSearchFilterBar({
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<CallsFilterState>(filters);
 
+  // Na D4 cada clique já aplica (com o período de fora, como o botão); na clássica `change` é o `setDraft`.
+  const { live, change, cancel } = useLiveFilter({
+    draft,
+    setDraft,
+    onApply: (next) => onFiltersChange({ ...next, dateFrom: filters.dateFrom, dateTo: filters.dateTo }),
+  });
+
   const activeCount = countActive(filters);
   const draftCount = countActive(draft);
 
@@ -64,6 +72,7 @@ export function CallsSearchFilterBar({
   }, [open, filters]);
 
   function handleClear() {
+    cancel();
     const next: CallsFilterState = {
       direction: undefined,
       status: undefined,
@@ -75,11 +84,13 @@ export function CallsSearchFilterBar({
   }
 
   function handleApply() {
-    onFiltersChange({
-      ...draft,
-      dateFrom: filters.dateFrom,
-      dateTo: filters.dateTo,
-    });
+    if (!live) {
+      onFiltersChange({
+        ...draft,
+        dateFrom: filters.dateFrom,
+        dateTo: filters.dateTo,
+      });
+    }
     setOpen(false);
   }
 
@@ -123,14 +134,19 @@ export function CallsSearchFilterBar({
         title="Filtros"
         labelledBy="Filtros de chamadas"
       >
-        <FilterCategoryColumn title="Direção" icon={<IconPhoneIncoming size={16} stroke={2.2} />}>
+        <FilterCategoryColumn
+          title="Direção"
+          icon={<IconPhoneIncoming size={16} stroke={2.2} />}
+          count={draft.direction ? 1 : 0}
+          onClear={() => change((prev) => ({ ...prev, direction: undefined }))}
+        >
           {DIRECTION_OPTIONS.map((opt) => (
             <FilterChip
               key={opt.value || "all-dir"}
               tone="fill"
               selected={(draft.direction ?? "") === opt.value}
               onClick={() =>
-                setDraft((prev) => ({
+                change((prev) => ({
                   ...prev,
                   direction: opt.value || undefined,
                 }))
@@ -140,14 +156,19 @@ export function CallsSearchFilterBar({
             </FilterChip>
           ))}
         </FilterCategoryColumn>
-        <FilterCategoryColumn title="Status" icon={<IconStatusChange size={16} stroke={2.2} />}>
+        <FilterCategoryColumn
+          title="Status"
+          icon={<IconStatusChange size={16} stroke={2.2} />}
+          count={draft.status ? 1 : 0}
+          onClear={() => change((prev) => ({ ...prev, status: undefined }))}
+        >
           {STATUS_OPTIONS.map((opt) => (
             <FilterChip
               key={opt.value || "all-st"}
               tone="fill"
               selected={(draft.status ?? "") === opt.value}
               onClick={() =>
-                setDraft((prev) => ({
+                change((prev) => ({
                   ...prev,
                   status: opt.value || undefined,
                 }))

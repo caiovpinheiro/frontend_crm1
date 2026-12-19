@@ -1,9 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { IconAlertOctagon, IconArrowBackUp, IconFolderShare, IconTrash, IconUser } from "@tabler/icons-react";
-import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
-import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { IconUser } from "@tabler/icons-react";
 import type { EmailCustomFolder, EmailFolder, EmailListItem } from "../api/types";
 import { CheckboxGlass } from "@/components/crm/checkbox-glass";
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
@@ -144,7 +142,6 @@ export function EmailList({
     return customFolders.filter((f) => f.accountId === menu.email.accountId);
   }, [menu, customFolders]);
 
-  const d4 = useUiD4Active();
   if (loading) {
     return (
       <div className="flex flex-col gap-2 p-3">
@@ -231,25 +228,6 @@ export function EmailList({
         />
       ))}
 
-      {d4 ? (
-        <BulkSelectionD4
-          count={checkedIds.size}
-          moveFolders={moveFolders}
-          canInbox={canInbox}
-          inSpam={inSpamView}
-          canMarkSpam={canMarkSpam}
-          busy={bulkBusy}
-          onClear={() => setCheckedIds(new Set())}
-          onSelectAll={() => toggleAll(true)}
-          allChecked={allChecked}
-          onMove={(folderId) => void onBulkMove?.(checkedList, folderId)}
-          onInbox={() => void onBulkInbox?.(checkedList)}
-          onTrash={() => void onBulkTrash?.(checkedList)}
-          onSpam={() => void onBulkSpam?.(checkedList)}
-          onNotSpam={() => void onBulkNotSpam?.(checkedList)}
-        />
-      ) : null}
-
       {hasMore ? (
         <div className="flex flex-col items-center gap-2 py-3">
           <div ref={sentinelRef} aria-hidden className="h-px w-full" />
@@ -331,7 +309,6 @@ function BulkBar({
     ...(canInbox ? [{ value: "__inbox", label: "Caixa de entrada" }] : []),
     ...moveFolders.map((f) => ({ value: f.id, label: f.name })),
   ];
-  const d4 = useUiD4Active();
 
   return (
     <div className="flex items-center gap-2 px-1 pb-0.5">
@@ -346,7 +323,7 @@ function BulkBar({
           ? `${count} selecionado${count === 1 ? "" : "s"}`
           : `Selecionar (${total})`}
       </span>
-      {count > 0 && !d4 ? (
+      {count > 0 ? (
         <div className="flex shrink-0 items-center gap-1.5">
           {moveOptions.length > 0 ? (
             <DropdownGlass
@@ -395,65 +372,6 @@ function BulkBar({
         </div>
       ) : null}
     </div>
-  );
-}
-
-/** Nova interface: as mesmas ações do BulkBar, na barra de seleção, grudada no fim da lista. */
-function BulkSelectionD4({
-  count,
-  moveFolders,
-  canInbox,
-  inSpam,
-  canMarkSpam,
-  busy,
-  allChecked,
-  onClear,
-  onSelectAll,
-  onMove,
-  onInbox,
-  onTrash,
-  onSpam,
-  onNotSpam,
-}: {
-  count: number;
-  moveFolders: EmailCustomFolder[];
-  canInbox: boolean;
-  inSpam: boolean;
-  canMarkSpam: boolean;
-  busy: boolean;
-  allChecked: boolean;
-  onClear: () => void;
-  onSelectAll: () => void;
-  onMove: (folderId: string) => void;
-  onInbox: () => void;
-  onTrash: () => void;
-  onSpam: () => void;
-  onNotSpam: () => void;
-}) {
-  const moveItems = [
-    ...(canInbox ? [{ label: "Caixa de entrada", onSelect: onInbox }] : []),
-    ...moveFolders.map((f) => ({ label: f.name, onSelect: () => onMove(f.id) })),
-  ];
-  return (
-    <D4SelectionBar
-      count={count}
-      onClear={onClear}
-      label="Ações em massa nos e-mails"
-      placement="sticky"
-      onSelectAll={onSelectAll}
-      allSelected={allChecked}
-      actions={[
-        ...(moveItems.length > 0
-          ? [{ key: "move", label: "Mover", icon: IconFolderShare, disabled: busy, items: moveItems }]
-          : []),
-        ...(inSpam
-          ? [{ key: "notspam", label: "Não é spam", icon: IconArrowBackUp, disabled: busy, onSelect: onNotSpam }]
-          : canMarkSpam
-            ? [{ key: "spam", label: "Spam", icon: IconAlertOctagon, disabled: busy, onSelect: onSpam }]
-            : []),
-        { key: "trash", label: "Excluir", icon: IconTrash, tone: "danger" as const, disabled: busy, onSelect: onTrash },
-      ]}
-    />
   );
 }
 

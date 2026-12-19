@@ -62,6 +62,14 @@ import { SOURCE_NONE } from "@/components/pipeline/kanban-filters/types";
 import { useContactSources } from "@/hooks/use-contact-sources";
 import { useMyPermissions } from "@/hooks/use-my-permissions";
 import { useIsDesktop } from "@/hooks/use-media-query";
+import { useLiveFilter } from "@/hooks/use-live-filter";
+import {
+  D4FilterCard,
+  D4FilterPanel,
+  D4FilterPill,
+  D4FilterRow,
+} from "@/components/crm/d4/d4-filter-panel";
+import { formControlClass } from "@/components/ui/form-dialog";
 
 interface InboxFilterButtonProps {
   value: InboxFilters;
@@ -331,7 +339,10 @@ function ConversationSegmentation({
   setDraft,
 }: {
   draft: InboxFilters;
-  setDraft: React.Dispatch<React.SetStateAction<InboxFilters>>;
+  setDraft: (
+    next: React.SetStateAction<InboxFilters>,
+    options?: { typing?: boolean },
+  ) => void;
 }) {
   const activeCount =
     (draft.windowState ? 1 : 0) +
@@ -445,7 +456,7 @@ function ConversationSegmentation({
                   Number.isFinite(hours) && hours > 0 && hours < 24
                     ? hours
                     : undefined,
-              }));
+              }), { typing: true });
             }}
             placeholder="Outro valor (0–24h)"
             className="mt-1.5 h-8 w-full rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-modal)] px-2.5 font-body text-[11px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--brand-primary)]/40"
@@ -755,13 +766,23 @@ export function InboxFilterButton({
   const [middleTab, setMiddleTab] = React.useState<MiddleTab>("conversa");
   const [tagQuery, setTagQuery] = React.useState("");
   const isDesktop = useIsDesktop();
+  // Na D4 cada clique já aplica; na clássica `change` é o `setDraft` e o botão aplica.
+  const { live, change, cancel } = useLiveFilter({
+    draft,
+    setDraft,
+    onApply: (next) => onChange(normalizeInboxFilters(next)),
+  });
 
+  const wasOpen = React.useRef(false);
   React.useEffect(() => {
+    const opening = open && !wasOpen.current;
+    wasOpen.current = open;
     if (!open) return;
     setDraft(normalizeInboxFilters(value));
-    setMiddleTab("conversa");
-    setTagQuery("");
-  }, [open, value]);
+    // Na D4 o filtro muda com o painel aberto: a busca de tags só volta ao abrir, não a cada aplicação.
+    if (!live) setMiddleTab("conversa");
+    if (!live || opening) setTagQuery("");
+  }, [open, value, live]);
 
   const { data: users = [] } = useTeamUsers(open);
   const { data: tags = [] } = useQuery({
@@ -823,7 +844,7 @@ export function InboxFilterButton({
   }, [tags, tagQuery]);
 
   function toggleTag(id: string) {
-    setDraft((d) => {
+    change((d) => {
       const current = d.tagIds ?? [];
       const next = current.includes(id)
         ? current.filter((t) => t !== id)
@@ -833,7 +854,7 @@ export function InboxFilterButton({
   }
 
   function toggleSource(source: string) {
-    setDraft((d) => {
+    change((d) => {
       const current = d.sources ?? [];
       const next = current.includes(source)
         ? current.filter((s) => s !== source)
@@ -843,12 +864,15 @@ export function InboxFilterButton({
   }
 
   function apply() {
-    onChange(normalizeInboxFilters(draft));
+    if (!live) onChange(normalizeInboxFilters(draft));
     setOpen(false);
   }
 
   function clear() {
-    setDraft({});
+    cancel();
+    // Na D4 o vazio também vale na lista; na clássica só limpa o rascunho.
+    if (live) change({});
+    else setDraft({});
   }
 
   const sortColumn = (
@@ -863,7 +887,7 @@ export function InboxFilterButton({
             key={opt.id}
             type="button"
             onClick={() =>
-              setDraft((d) => ({
+              change((d) => ({
                 ...d,
                 sortBy: opt.sortBy,
                 sortOrder: opt.sortOrder,
@@ -882,24 +906,11 @@ export function InboxFilterButton({
         );
       })}
       <div className="my-3 border-t border-[var(--glass-border-subtle)]" />
-      <ConversationSegmentation draft={draft} setDraft={setDraft} />
+      <ConversationSegmentation draft={draft} setDraft={change} />
     </div>
   );
 
-  const conversaContent = (
-    <div className="space-y-3">
-      <FieldCard
-        label="Responsável"
-        active={ownerActive}
-        onClear={() =>
-          setDraft((d) => ({
-            ...d,
-            ownerId: undefined,
-            ownerIds: undefined,
-            withoutOwner: undefined,
-          }))
-        }
-      >
+  const ownerSelect = (
         <MultiSelectDropdown
           placeholder="Selecionar responsáveis…"
           searchable={users.length > 6}
@@ -942,7 +953,7 @@ export function InboxFilterButton({
           ]}
           onToggle={(value) => {
             if (value === "__none__") {
-              setDraft((d) => ({
+              change((d) => ({
                 ...d,
                 withoutOwner: d.withoutOwner ? undefined : true,
                 ownerId: undefined,
@@ -950,7 +961,7 @@ export function InboxFilterButton({
               }));
               return;
             }
-            setDraft((d) => {
+            change((d) => {
               const current = d.ownerIds ?? [];
               const next = current.includes(value)
                 ? current.filter((id) => id !== value)
@@ -964,15 +975,9 @@ export function InboxFilterButton({
             });
           }}
         />
-      </FieldCard>
+  );
 
-      <FieldCard
-        label="Canal"
-        active={hasChannelFilter(draft)}
-        onClear={() =>
-          setDraft((d) => ({ ...d, channel: undefined, channelIds: undefined }))
-        }
-      >
+  const channelSelect = (
         <DropdownGlass
           placeholder="Selecionar canal…"
           searchable={channelOptions.length > 6}
@@ -1006,7 +1011,7 @@ export function InboxFilterButton({
           })}
           value={selectedChannelIds(draft)[0]}
           onValueChange={(v) =>
-            setDraft((d) => {
+            change((d) => {
               const current = selectedChannelIds(d)[0];
               if (current === v) {
                 return { ...d, channel: undefined, channelIds: undefined };
@@ -1015,19 +1020,9 @@ export function InboxFilterButton({
             })
           }
         />
-      </FieldCard>
-    </div>
   );
 
-  const negocioContent = (
-    <div className="grid grid-cols-1 items-stretch gap-3 [&>*]:h-full">
-      <FieldCard
-        label="Negócio na etapa"
-        active={selectedStageIds.length > 0}
-        onClear={() =>
-          setDraft((d) => ({ ...d, stageId: undefined, stageIds: undefined }))
-        }
-      >
+  const stageSelect = (
         <MultiSelectDropdown
           placeholder="Selecionar etapas…"
           emptyLabel="Nenhuma etapa."
@@ -1048,7 +1043,7 @@ export function InboxFilterButton({
             ),
           }))}
           onToggle={(id) =>
-            setDraft((d) => {
+            change((d) => {
               const current = d.stageIds ?? [];
               const next = current.includes(id)
                 ? current.filter((x) => x !== id)
@@ -1061,13 +1056,9 @@ export function InboxFilterButton({
             })
           }
         />
-      </FieldCard>
+  );
 
-      <FieldCard
-        label="Origem"
-        active={selectedSources.length > 0}
-        onClear={() => setDraft((d) => ({ ...d, sources: undefined }))}
-      >
+  const sourceSelect = (
         <MultiSelectDropdown
           placeholder="Selecionar origem…"
           emptyLabel="Nenhuma origem cadastrada."
@@ -1088,6 +1079,55 @@ export function InboxFilterButton({
           ]}
           onToggle={toggleSource}
         />
+  );
+
+  const conversaContent = (
+    <div className="space-y-3">
+      <FieldCard
+        label="Responsável"
+        active={ownerActive}
+        onClear={() =>
+          change((d) => ({
+            ...d,
+            ownerId: undefined,
+            ownerIds: undefined,
+            withoutOwner: undefined,
+          }))
+        }
+      >
+        {ownerSelect}
+      </FieldCard>
+
+      <FieldCard
+        label="Canal"
+        active={hasChannelFilter(draft)}
+        onClear={() =>
+          change((d) => ({ ...d, channel: undefined, channelIds: undefined }))
+        }
+      >
+        {channelSelect}
+      </FieldCard>
+    </div>
+  );
+
+  const negocioContent = (
+    <div className="grid grid-cols-1 items-stretch gap-3 [&>*]:h-full">
+      <FieldCard
+        label="Negócio na etapa"
+        active={selectedStageIds.length > 0}
+        onClear={() =>
+          change((d) => ({ ...d, stageId: undefined, stageIds: undefined }))
+        }
+      >
+        {stageSelect}
+      </FieldCard>
+
+      <FieldCard
+        label="Origem"
+        active={selectedSources.length > 0}
+        onClear={() => change((d) => ({ ...d, sources: undefined }))}
+      >
+        {sourceSelect}
       </FieldCard>
     </div>
   );
@@ -1113,7 +1153,7 @@ export function InboxFilterButton({
         {selectedTagIds.length > 0 && (
           <button
             type="button"
-            onClick={() => setDraft((d) => ({ ...d, tagIds: undefined }))}
+            onClick={() => change((d) => ({ ...d, tagIds: undefined }))}
             className="font-display text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--brand-primary)]"
           >
             Limpar tags
@@ -1218,6 +1258,169 @@ export function InboxFilterButton({
     </div>
   );
 
+  // Nova interface: painel D4 em cartões, cada clique já aplica (ordenar não conta).
+  const d4Count = draftCount - (sortIdFromFilters(draft) !== DEFAULT_SORT_ID ? 1 : 0);
+  const sessionCount = (draft.windowState ? 1 : 0) + (draft.sessionExpiresWithinHours != null ? 1 : 0);
+  const d4Panel = (
+    <D4FilterPanel
+      open={open}
+      onClose={() => setOpen(false)}
+      onClear={clear}
+      count={d4Count}
+      clearDisabled={d4Count === 0 && sortIdFromFilters(draft) === DEFAULT_SORT_ID}
+      label="Filtros de conversas"
+      description="Cada escolha já vale na lista."
+    >
+      <D4FilterCard title="Ordenar">
+        {SORT_OPTIONS.map((opt) => (
+          <D4FilterRow
+            key={opt.id}
+            kind="radio"
+            checked={sortIdFromFilters(draft) === opt.id}
+            onClick={() =>
+              change((d) => ({ ...d, sortBy: opt.sortBy, sortOrder: opt.sortOrder }))
+            }
+          >
+            {opt.label}
+          </D4FilterRow>
+        ))}
+      </D4FilterCard>
+      <D4FilterCard
+        title="Sessão da Meta"
+        hint="Aberta, fechada ou prestes a expirar"
+        count={sessionCount}
+        onClear={() =>
+          change((d) => ({ ...d, windowState: undefined, sessionExpiresWithinHours: undefined }))
+        }
+      >
+        {(["open", "closed"] as const).map((state) => (
+          <D4FilterPill
+            key={state}
+            selected={draft.windowState === state}
+            onClick={() =>
+              change((d) => ({ ...d, windowState: d.windowState === state ? undefined : state }))
+            }
+          >
+            {state === "open" ? "Aberta" : "Fechada"}
+          </D4FilterPill>
+        ))}
+        {[1, 2, 4, 6, 12].map((hours) => (
+          <D4FilterPill
+            key={hours}
+            selected={draft.sessionExpiresWithinHours === hours}
+            onClick={() =>
+              change((d) => ({
+                ...d,
+                sessionExpiresWithinHours: d.sessionExpiresWithinHours === hours ? undefined : hours,
+              }))
+            }
+          >
+            {`Expira em ${hours}h`}
+          </D4FilterPill>
+        ))}
+        <input
+          type="number"
+          min={0.1}
+          max={23.9}
+          step={0.5}
+          aria-label="Sessão expira em até (horas)"
+          value={draft.sessionExpiresWithinHours ?? ""}
+          onChange={(event) => {
+            const hours = Number(event.target.value);
+            change(
+              (d) => ({
+                ...d,
+                sessionExpiresWithinHours:
+                  Number.isFinite(hours) && hours > 0 && hours < 24 ? hours : undefined,
+              }),
+              { typing: true },
+            );
+          }}
+          placeholder="Outro valor (0–24h)"
+          className={cn(formControlClass, "h-9 w-full text-sm")}
+        />
+      </D4FilterCard>
+      <D4FilterCard
+        title="Última mensagem"
+        hint="Quem falou por último"
+        count={draft.lastMessageDirection ? 1 : 0}
+        onClear={() => change((d) => ({ ...d, lastMessageDirection: undefined }))}
+      >
+        {(["out", "in"] as const).map((dir) => (
+          <D4FilterPill
+            key={dir}
+            selected={draft.lastMessageDirection === dir}
+            onClick={() =>
+              change((d) => ({
+                ...d,
+                lastMessageDirection: d.lastMessageDirection === dir ? undefined : dir,
+              }))
+            }
+          >
+            {dir === "out" ? "Agente" : "Cliente"}
+          </D4FilterPill>
+        ))}
+      </D4FilterCard>
+      <D4FilterCard
+        title="Responsável"
+        count={ownerActive ? 1 : 0}
+        onClear={() =>
+          change((d) => ({ ...d, ownerId: undefined, ownerIds: undefined, withoutOwner: undefined }))
+        }
+      >
+        {ownerSelect}
+      </D4FilterCard>
+      <D4FilterCard
+        title="Canal"
+        count={hasChannelFilter(draft) ? 1 : 0}
+        onClear={() => change((d) => ({ ...d, channel: undefined, channelIds: undefined }))}
+      >
+        {channelSelect}
+      </D4FilterCard>
+      <D4FilterCard
+        title="Negócio na etapa"
+        count={selectedStageIds.length > 0 ? 1 : 0}
+        onClear={() => change((d) => ({ ...d, stageId: undefined, stageIds: undefined }))}
+      >
+        {stageSelect}
+      </D4FilterCard>
+      <D4FilterCard
+        title="Origem"
+        count={selectedSources.length > 0 ? 1 : 0}
+        onClear={() => change((d) => ({ ...d, sources: undefined }))}
+      >
+        {sourceSelect}
+      </D4FilterCard>
+      <D4FilterCard
+        title="Tags"
+        count={selectedTagIds.length > 0 ? 1 : 0}
+        onClear={() => change((d) => ({ ...d, tagIds: undefined }))}
+      >
+        <input
+          type="search"
+          value={tagQuery}
+          onChange={(e) => setTagQuery(e.target.value)}
+          placeholder="Localizar tags…"
+          aria-label="Localizar tags"
+          className={cn(formControlClass, "h-9 w-full text-sm")}
+        />
+        {filteredTags.map((tag) => (
+          <D4FilterPill
+            key={tag.id}
+            selected={selectedTagIds.includes(tag.id)}
+            onClick={() => toggleTag(tag.id)}
+            dotColor={tag.color ?? undefined}
+          >
+            {tag.name}
+          </D4FilterPill>
+        ))}
+        {filteredTags.length === 0 ? (
+          <p>{tagQuery.trim() ? "Nenhuma tag encontrada." : "Nenhuma tag cadastrada."}</p>
+        ) : null}
+      </D4FilterCard>
+    </D4FilterPanel>
+  );
+
   return (
     <>
       {!hideTrigger && (
@@ -1263,7 +1466,9 @@ export function InboxFilterButton({
         </TooltipGlass>
       )}
 
-      {open &&
+      {live ? d4Panel : null}
+      {!live &&
+        open &&
         typeof document !== "undefined" &&
         createPortal(
           <InboxFilterModalShell
