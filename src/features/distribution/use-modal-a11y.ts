@@ -15,7 +15,7 @@ export function useModalA11y(panelRef: RefObject<HTMLElement | null>) {
     const panel = panelRef.current;
     if (!panel) return;
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const items = () => Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => el.offsetParent !== null || el === document.activeElement);
+    const items = () => Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => !el.closest("[hidden]") && getComputedStyle(el).display !== "none" && getComputedStyle(el).visibility !== "hidden");
     // Primeiro campo útil; sem ele, o próprio painel.
     const first = panel.querySelector<HTMLElement>('input:not([type="hidden"]):not([type="checkbox"]),select,textarea') ?? items()[0] ?? panel;
     first.focus({ preventScroll: true });
