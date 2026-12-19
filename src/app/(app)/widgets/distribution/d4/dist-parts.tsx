@@ -39,6 +39,27 @@ export function ViewModeBar({ view, onChange }: { view: "smart" | "leads"; onCha
   );
 }
 
+const ORIGIN_LABELS: Record<string, string> = {
+  INBOUND: "Mensagem nova",
+  AUTOMATION: "Automação",
+  AI_AGENT: "Agente de IA",
+  AI: "Agente de IA",
+  RETRY: "Reprocessar",
+  REDISTRIBUTE: "Redistribuição",
+  SYSTEM: "Sistema",
+  MANUAL: "Manual",
+};
+
+/** Origem da distribuição em português ("AUTOMATION+SYSTEM" → "Automação + Sistema"); código desconhecido segue como veio. */
+export function originLabel(raw: string | null | undefined): string {
+  return (raw ?? "")
+    .split("+")
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((p) => ORIGIN_LABELS[p.toUpperCase()] ?? p)
+    .join(" + ");
+}
+
 export const num = (n: number) => n.toLocaleString("pt-BR");
 
 export function DeptTag({ name, color }: { name: string; color?: string | null }) {

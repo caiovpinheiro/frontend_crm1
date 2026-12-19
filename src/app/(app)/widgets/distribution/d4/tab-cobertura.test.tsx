@@ -24,13 +24,13 @@ const agent = (id: string, name: string, startTime: string, endTime: string): Co
   participates: true,
   visibleInCoverage: true,
   agentStatus: null,
-  departments: [{ id: "d1", name: "Comercial", color: "#2563EB" }],
+  departments: [{ id: "d1", name: "Comercial", color: "blue" }],
 });
 
-const h = vi.hoisted(() => ({ agents: [] as unknown[] }));
+const h = vi.hoisted(() => ({ agents: [] as unknown[], openBulk: vi.fn() }));
 vi.mock("@/features/settings/coverage/coverage-board", () => ({
   useCoverageAgents: () => ({ data: h.agents, isLoading: false, isError: false, refetch: vi.fn() }),
-  useCoverageScheduleEditing: () => ({ saving: false, saveOne: vi.fn(), applyBulk: vi.fn(), bulkPending: false }),
+  useCoverageScheduleEditing: () => ({ openEdit: vi.fn(), openBulk: h.openBulk, dialogs: null }),
   DepartmentHoursControl: () => null,
 }));
 vi.mock("@/components/crm/d4", async (orig) => ({ ...(await orig<typeof import("@/components/crm/d4")>()) }));
@@ -40,7 +40,7 @@ import { TabCobertura } from "./tab-cobertura";
 const ctx = {
   canManage: true,
   responsibles: [],
-  departments: [{ id: "d1", name: "Comercial", color: "#2563EB", operatingHours: { start: "08:00", end: "18:00", weekdays: [1, 2, 3, 4, 5] } }],
+  departments: [{ id: "d1", name: "Comercial", color: "blue", operatingHours: { start: "08:00", end: "18:00", weekdays: [1, 2, 3, 4, 5] } }],
 } as unknown as DistTabContext;
 
 afterEach(() => cleanup());
@@ -61,5 +61,24 @@ describe("TabCobertura — hora sem ninguém", () => {
     render(<TabCobertura ctx={ctx} />);
     fireEvent.click(screen.getByRole("button", { name: "Segunda" }));
     expect(screen.getByText(/Hora sem ninguém pelo expediente: 12h, 13h/)).toBeTruthy();
+  });
+});
+
+describe("TabCobertura — Ajustar expedientes (volta 2, D)", () => {
+  it("o aviso de hora sem ninguém traz o botão, que abre o lote com a equipe do departamento", () => {
+    h.openBulk.mockReset();
+    h.agents = [agent("a", "Ana Souza", "08:00", "12:00"), agent("b", "Bruno Lima", "14:00", "18:00")];
+    render(<TabCobertura ctx={ctx} />);
+    fireEvent.click(screen.getByRole("button", { name: "Segunda" }));
+    fireEvent.click(screen.getByRole("button", { name: "Ajustar expedientes" }));
+    expect(h.openBulk).toHaveBeenCalledWith(["a", "b"]);
+  });
+
+  it("sem permissão de gestão o botão não aparece", () => {
+    h.agents = [agent("a", "Ana Souza", "08:00", "12:00"), agent("b", "Bruno Lima", "14:00", "18:00")];
+    render(<TabCobertura ctx={{ ...ctx, canManage: false } as DistTabContext} />);
+    fireEvent.click(screen.getByRole("button", { name: "Segunda" }));
+    expect(screen.getByText(/Hora sem ninguém pelo expediente/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Ajustar expedientes" })).toBeNull();
   });
 });

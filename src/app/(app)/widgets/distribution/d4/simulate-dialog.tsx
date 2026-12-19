@@ -107,6 +107,17 @@ export function SimulateDialog({ open, onOpenChange }: { open: boolean; onOpenCh
     run(undefined, { onError: (e) => toast.error(e.message || "Erro ao simular distribuição.") });
   }, [open, run]);
 
+  // O diálogo sai do DOM ao fechar (não há `close()` nativo para devolver o foco): volta para quem o abriu.
+  useEffect(() => {
+    if (!open) return;
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    return () => {
+      requestAnimationFrame(() => {
+        if (opener?.isConnected) opener.focus({ preventScroll: true });
+      });
+    };
+  }, [open]);
+
   // O `<dialog>` abre um quadro depois: leva o foco para dentro assim que ele abrir, para o Esc já valer.
   useEffect(() => {
     if (!open) return;

@@ -183,7 +183,7 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
   return (
     <div className="d4-ag-body d4-dist-body">
       {cov.isMock ? (
-        <section className="d4-callout" aria-label="Dados de exemplo">
+        <section className="d4-callout" aria-label="Dados de exemplo da cobertura">
           <IconAlertTriangle aria-hidden />
           <div>
             <p className="d4-callout-text">Dados de exemplo: a API não devolveu agentes; equipe ilustrativa (só em desenvolvimento).</p>
@@ -316,6 +316,11 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
                     <p className="d4-callout-title">Hora sem ninguém pelo expediente: {gaps.map((c) => hourShort(c.hour)).join(", ")}</p>
                     <p className="d4-callout-text">Conta o expediente cadastrado, não quem está online agora.</p>
                   </div>
+                  {ctx.canManage ? (
+                    <button type="button" className="d4-btn" aria-haspopup="dialog" onClick={() => editing.openBulk(g.all.map((a) => a.id))}>
+                      Ajustar expedientes
+                    </button>
+                  ) : null}
                 </section>
               ) : null}
               <div className="d4-dist-cv-grid">

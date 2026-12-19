@@ -68,7 +68,7 @@ const ctx = (over: Partial<DistTabContext> = {}): DistTabContext =>
       { userId: "u9", name: "Novo Membro", email: "novo@x.com", role: "MEMBER" },
       { userId: "u8", name: "Chefe", email: "chefe@x.com", role: "ADMIN" },
     ],
-    departments: [{ id: "d1", name: "Comercial", color: "#2563EB" }],
+    departments: [{ id: "d1", name: "Comercial", color: "blue" }],
     mode: "smart",
     viewMode: "smart",
     setViewMode: vi.fn(),
@@ -115,6 +115,20 @@ describe("Histórico (Inteligente)", () => {
     expect(row.getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByText("ASSIGNED")).toBeTruthy();
     expect(screen.getByRole("link", { name: /Abrir conversa/ })).toBeTruthy();
+  });
+
+  it("volta 2 (B): a origem aparece em português nas linhas, nos detalhes e no filtro, sem código cru", () => {
+    m.logs = { ...m.logs, data: { pages: [{ items: [log("1", { triggerSource: "AUTOMATION+SYSTEM" }), log("2", { triggerSource: "AI_AGENT" }), log("3", { triggerSource: "RETRY" })] }] } };
+    render(<TabHistorico ctx={ctx()} />);
+    expect(screen.getByText("· Automação + Sistema")).toBeTruthy();
+    expect(screen.getByText("· Agente de IA")).toBeTruthy();
+    expect(screen.getByText("· Reprocessar")).toBeTruthy();
+    const opts = within(screen.getByLabelText("Origem")).getAllByRole("option").map((o) => o.textContent);
+    expect(opts).toEqual(["Todas as origens", "Agente de IA", "Automação", "Reprocessar", "Sistema"]);
+    fireEvent.change(screen.getByLabelText("Origem"), { target: { value: "AI_AGENT" } });
+    expect(screen.queryByText("· Reprocessar")).toBeNull();
+    fireEvent.click(screen.getAllByRole("button", { expanded: false })[0]!);
+    expect(screen.queryByText("AI_AGENT")).toBeNull();
   });
 
   it("registro sem conversa avisa que não há vínculo", () => {

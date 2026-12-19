@@ -150,14 +150,15 @@ export function RedistributeDialog({
   return createPortal(
     <div
       {...part("dlg")}
+      // O papel de diálogo não vale em `form`: fica no fundo que envolve o painel.
+      role={d4 ? "dialog" : undefined}
+      aria-modal={d4 ? true : undefined}
+      aria-labelledby={d4 ? "d4-redist-title" : undefined}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <form
         ref={panelRef}
-        role={d4 ? "dialog" : undefined}
-        aria-modal={d4 ? true : undefined}
-        aria-labelledby={d4 ? "d4-redist-title" : undefined}
         tabIndex={d4 ? -1 : undefined}
         {...part("dlg-panel")}
         onClick={(e) => e.stopPropagation()}

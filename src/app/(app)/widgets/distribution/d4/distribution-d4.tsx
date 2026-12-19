@@ -174,6 +174,8 @@ export function DistributionD4() {
     isPageMockMode() || widgetFromApi === true || (widgetFromApi !== false && (cachedInstalled === true || Boolean(respQuery.data)));
   const settings = settingsQuery.data;
   const enabled = updateSettings.isPending ? (updateSettings.variables?.enabled ?? settings?.enabled ?? true) : (settings?.enabled ?? true);
+  // Sem as configurações (a busca falhou) não se sabe se está ligada: não afirmar nada.
+  const settingsFailed = settingsQuery.isError && !settings;
   const mode = settings?.mode ?? "smart";
   const viewMode = viewOverride ?? mode;
 
@@ -221,6 +223,8 @@ export function DistributionD4() {
   const Panel = DIST_TAB_PANELS[tab];
 
   let body: React.ReactNode;
+  // Só a aba aberta tem painel, e só quando o conteúdo (não o esqueleto, o erro ou o aviso) está na tela.
+  let panelShown = false;
   if (accessReady && !canOpen) {
     body = (
       <D4State
@@ -276,6 +280,7 @@ export function DistributionD4() {
       />
     );
   } else {
+    panelShown = true;
     body = (
       <div role="tabpanel" id={`d4-dist-p-${tab}`} aria-labelledby={`d4-dist-t-${tab}`} tabIndex={-1}>
         {isPageMockMode() ? (
@@ -333,8 +338,14 @@ export function DistributionD4() {
           {showActions ? (
             <div className="d4-tk-acts d4-dist-acts">
               <span className="d4-swl d4-dist-onoff">
-                <span id="d4-dist-onoff-l">Distribuição {enabled ? "ligada" : "desligada"}</span>
-                {canManage ? (
+                <span id="d4-dist-onoff-l" role={settingsFailed ? "status" : undefined}>
+                  {settingsFailed ? "Não foi possível carregar a configuração" : `Distribuição ${enabled ? "ligada" : "desligada"}`}
+                </span>
+                {settingsFailed ? (
+                  <button type="button" className="d4-btn" onClick={() => void settingsQuery.refetch()}>
+                    Tentar de novo
+                  </button>
+                ) : canManage ? (
                   <button
                     type="button"
                     role="switch"
@@ -365,7 +376,7 @@ export function DistributionD4() {
                 role="tab"
                 className="d4-dist-tab"
                 aria-selected={tab === t.id}
-                aria-controls={`d4-dist-p-${t.id}`}
+                aria-controls={tab === t.id && !panelShown ? undefined : `d4-dist-p-${t.id}`}
                 tabIndex={tab === t.id ? 0 : -1}
                 onClick={() => goTab(t.id)}
               >

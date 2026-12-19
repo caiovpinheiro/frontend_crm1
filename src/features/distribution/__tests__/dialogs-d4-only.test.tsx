@@ -53,6 +53,7 @@ describe.each([
     expect(document.querySelector("[aria-modal]")).toBeNull();
     expect(document.querySelector("[data-d4-part]")).toBeNull();
     expect(document.querySelector("form")!.hasAttribute("tabindex")).toBe(false);
+    expect(document.querySelector("[aria-labelledby]")).toBeNull();
     expect(document.activeElement).toBe(before);
   });
 
@@ -63,5 +64,11 @@ describe.each([
     expect(dlg.getAttribute("aria-modal")).toBe("true");
     expect(dlg.contains(document.activeElement)).toBe(true);
     expect(document.querySelector('[data-d4-part="dlg-panel"]')).not.toBeNull();
+    // O papel de diálogo não vale em `form` (axe); fica no fundo que o envolve. Interruptores têm nome.
+    expect(document.querySelector("form")!.hasAttribute("role")).toBe(false);
+    for (const sw of screen.queryAllByRole("switch")) {
+      const id = sw.getAttribute("aria-labelledby");
+      expect(id && document.getElementById(id)?.textContent).toBeTruthy();
+    }
   });
 });

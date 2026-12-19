@@ -54,8 +54,8 @@ vi.mock("@/features/conversations-settings/hooks/use-departments", async (orig) 
   ...(await orig<typeof import("@/features/conversations-settings/hooks/use-departments")>()),
   useDepartments: () => ({
     data: [
-      { id: "d1", name: "Comercial", color: "#2563EB" },
-      { id: "d2", name: "Suporte", color: "#0EA5E9" },
+      { id: "d1", name: "Comercial", color: "blue" },
+      { id: "d2", name: "Suporte", color: "teal" },
     ],
   }),
 }));
@@ -456,6 +456,27 @@ describe("Distribuição D4 — revisão (visão, módulo, fila, polling)", () =
     render(<DistributionEntry />);
     fireEvent.click(screen.getByRole("switch", { name: /Distribuição ligada/ }));
     expect(m.updateSettings).not.toHaveBeenCalled();
+  });
+
+  it("volta 2 (E): configurações que falharam não afirmam 'ligada': dizem que não carregou, com tentar de novo e sem interruptor", () => {
+    const refetch = vi.fn();
+    m.settings = { data: undefined, isLoading: false, isError: true, refetch } as unknown as typeof m.settings;
+    render(<DistributionEntry />);
+    expect(screen.queryByText(/Distribuição ligada/)).toBeNull();
+    expect(screen.queryByText(/Distribuição desligada/)).toBeNull();
+    expect(screen.getByText("Não foi possível carregar a configuração")).toBeTruthy();
+    expect(screen.queryByRole("switch")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    expect(refetch).toHaveBeenCalled();
+  });
+
+  it("volta 2 (aria): a aba aberta só aponta para um painel que existe", () => {
+    render(<DistributionEntry />);
+    expect(screen.getByRole("tab", { name: /Ao vivo/ }).getAttribute("aria-controls")).toBe("d4-dist-p-aovivo");
+    cleanup();
+    m.resp = { ...m.resp, data: undefined, error: new Error("falhou") };
+    render(<DistributionEntry />);
+    expect(screen.getByRole("tab", { name: /Ao vivo/ }).hasAttribute("aria-controls")).toBe(false);
   });
 
   it("achado 7: só a Ao vivo e a Equipe atualizam sozinhas; a fila só na Ao vivo", () => {

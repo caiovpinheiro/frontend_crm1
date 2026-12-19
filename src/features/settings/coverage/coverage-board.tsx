@@ -33,6 +33,7 @@ import {
   type Schedule,
 } from "@/features/settings/schedules/schedule-shared";
 import { apiUrl } from "@/lib/api";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 import { CoverageGantt } from "./coverage-gantt";
@@ -162,6 +163,7 @@ export function DepartmentHoursControl({
 } = {}) {
   const { data: depts = [], isLoading } = useDepartments();
   const updateMut = useUpdateDepartment();
+  const d4 = useUiD4Active();
   const [open, setOpen] = React.useState(false);
   const [draft, setDraft] = React.useState<Record<string, DepartmentOperatingHours>>({});
 
@@ -268,6 +270,7 @@ export function DepartmentHoursControl({
                       <Label>Início</Label>
                       <InputGlass
                         type="time"
+                        aria-label={d4 ? `Início do horário de ${d.name}` : undefined}
                         value={hours.start}
                         onChange={(e) => patch(d.id, { start: e.target.value })}
                         className="w-full"
@@ -277,6 +280,7 @@ export function DepartmentHoursControl({
                       <Label>Fim</Label>
                       <InputGlass
                         type="time"
+                        aria-label={d4 ? `Fim do horário de ${d.name}` : undefined}
                         value={hours.end}
                         onChange={(e) => patch(d.id, { end: e.target.value })}
                         className="w-full"

@@ -34,7 +34,7 @@ import {
 import type { DistributionLog } from "@/features/distribution/api";
 
 import { HistoricoLeads } from "./historico-leads";
-import { DeptTag, PeriodFields, num } from "./dist-parts";
+import { DeptTag, PeriodFields, num, originLabel } from "./dist-parts";
 import type { DistTabContext } from "./tabs";
 
 function LogRow({ log, ctx, expanded, onToggle }: { log: DistributionLog; ctx: DistTabContext; expanded: boolean; onToggle: () => void }) {
@@ -71,7 +71,7 @@ function LogRow({ log, ctx, expanded, onToggle }: { log: DistributionLog; ctx: D
               {logResultLabel(log)}
             </D4Badge>
             {log.departmentName ? <DeptTag name={log.departmentName} color={deptColor} /> : <span className="d4-meta">Sem departamento</span>}
-            {log.triggerSource ? <span className="d4-meta">· {log.triggerSource}</span> : null}
+            {log.triggerSource ? <span className="d4-meta">· {originLabel(log.triggerSource)}</span> : null}
           </span>
         </span>
         <IconChevronDown className="d4-dist-lgc" aria-hidden />
@@ -91,7 +91,7 @@ function LogRow({ log, ctx, expanded, onToggle }: { log: DistributionLog; ctx: D
             </div>
             <div>
               <dt>Origem</dt>
-              <dd>{log.triggerSource || "—"}</dd>
+              <dd>{originLabel(log.triggerSource) || "—"}</dd>
             </div>
             <div>
               <dt>ID do registro</dt>
@@ -191,7 +191,7 @@ function SmartHistorico({ ctx }: { ctx: DistTabContext }) {
           <option value="all">Todas as origens</option>
           {origins.map((o) => (
             <option key={o} value={o}>
-              {o}
+              {originLabel(o)}
             </option>
           ))}
         </select>

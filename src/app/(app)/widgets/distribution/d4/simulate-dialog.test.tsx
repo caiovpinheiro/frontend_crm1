@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 /** Simular: o foco entra no diálogo assim que o `<dialog>` abre, para o Esc já valer. */
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("sonner", () => ({ toast: { error: vi.fn() } }));
@@ -46,5 +47,26 @@ describe("SimulateDialog", () => {
       expect(panel!.contains(document.activeElement)).toBe(true);
     });
     expect(screen.getByRole("button", { name: "Fechar" })).toBeTruthy();
+  });
+
+  it("volta 2 (F): ao fechar, o foco volta para quem abriu", async () => {
+    function Host() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Simular próximo lead
+          </button>
+          <SimulateDialog open={open} onOpenChange={setOpen} />
+        </>
+      );
+    }
+    render(<Host />);
+    const opener = screen.getByRole("button", { name: "Simular próximo lead" });
+    opener.focus();
+    opener.click();
+    await waitFor(() => expect(document.querySelector("dialog[open] .d4-dist-dlg")!.contains(document.activeElement)).toBe(true));
+    screen.getByRole("button", { name: "Fechar" }).click();
+    await waitFor(() => expect(document.activeElement).toBe(opener));
   });
 });

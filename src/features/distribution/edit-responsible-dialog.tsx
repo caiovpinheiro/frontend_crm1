@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { IconCheck, IconLoader2, IconX } from "@tabler/icons-react";
 import { toast } from "sonner";
@@ -131,14 +131,15 @@ export function EditResponsibleDialog({
   return createPortal(
     <div
       {...part("dlg")}
+      // O papel de diálogo não vale em `form`: fica no fundo que envolve o painel.
+      role={d4 ? "dialog" : undefined}
+      aria-modal={d4 ? true : undefined}
+      aria-labelledby={d4 ? "d4-edit-title" : undefined}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <form
         ref={panelRef}
-        role={d4 ? "dialog" : undefined}
-        aria-modal={d4 ? true : undefined}
-        aria-labelledby={d4 ? "d4-edit-title" : undefined}
         tabIndex={d4 ? -1 : undefined}
         {...part("dlg-panel")}
         onClick={(e) => e.stopPropagation()}
@@ -430,16 +431,19 @@ function ToggleField({
   checked: boolean;
   onChange: (v: boolean) => void;
 }) {
+  const d4 = useUiD4Active();
+  const labelId = useId();
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <p className="font-body text-[13px] font-semibold text-[var(--text-primary)]">{label}</p>
+        <p id={d4 ? labelId : undefined} className="font-body text-[13px] font-semibold text-[var(--text-primary)]">{label}</p>
         <p className="text-[11px] text-[var(--text-muted)]">{hint}</p>
       </div>
       <button
         type="button"
         role="switch"
         aria-checked={checked}
+        aria-labelledby={d4 ? labelId : undefined}
         onClick={() => onChange(!checked)}
         className={cn(
           "relative h-6 w-11 shrink-0 cursor-pointer rounded-full border transition-colors",

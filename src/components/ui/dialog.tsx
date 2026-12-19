@@ -6,6 +6,7 @@ import { IconX as X } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
 import { ModalPortalContext } from "@/components/ui/modal-portal-context";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 type DialogContextValue = {
   open: boolean;
@@ -45,6 +46,7 @@ function Dialog({
   // ou no X — sem um gate, abre e fecha no mesmo gesto. Só libera
   // dismiss no próximo pointerdown, com o modal já aberto.
   const allowDismiss = React.useRef(false);
+  const d4 = useUiD4Active();
 
   React.useEffect(() => {
     if (!open) {
@@ -56,8 +58,16 @@ function Dialog({
       allowDismiss.current = true;
     };
     window.addEventListener("pointerdown", unlock, { capture: true, once: true });
-    return () => window.removeEventListener("pointerdown", unlock, true);
-  }, [open]);
+    // Só na D4: o Esc também libera (quem abriu pelo teclado, ou sem clicar de novo, precisa conseguir fechar).
+    const unlockKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") unlock();
+    };
+    if (d4) window.addEventListener("keydown", unlockKey, true);
+    return () => {
+      window.removeEventListener("pointerdown", unlock, true);
+      window.removeEventListener("keydown", unlockKey, true);
+    };
+  }, [open, d4]);
 
   const canDismiss = React.useCallback(() => allowDismiss.current, []);
 
@@ -124,6 +134,8 @@ export interface DialogContentProps
 const DialogContent = React.forwardRef<HTMLDialogElement, DialogContentProps>(
   ({ className, children, size = "md", panelClassName, bodyClassName, showCloseButton: _showCloseButton, ...props }, ref) => {
     const { open, onOpenChange, canDismiss } = useDialogContext("DialogContent");
+    const d4 = useUiD4Active();
+    const titleId = React.useId();
     const internalRef = React.useRef<HTMLDialogElement | null>(null);
     // Nó publicado no contexto de portal: popovers/menus (DropdownGlass) portam
     // pra dentro do `<dialog>` (top-layer) em vez do body, senão ficam atrás do
@@ -206,6 +218,17 @@ const DialogContent = React.forwardRef<HTMLDialogElement, DialogContentProps>(
       el.addEventListener("close", onClose);
       return () => el.removeEventListener("close", onClose);
     }, [open, mounted, onOpenChange, canDismiss]);
+
+    // Só na D4: o título dá nome ao diálogo (leitor de tela) — a interface atual não muda.
+    React.useEffect(() => {
+      if (!d4 || !mounted || !open || !portalNode) return;
+      const title = portalNode.querySelector<HTMLElement>('[data-d4-part="dlg-title"], h1, h2');
+      if (!title) return;
+      if (!title.id) title.id = titleId;
+      if (!portalNode.hasAttribute("aria-label") && !portalNode.hasAttribute("aria-labelledby")) {
+        portalNode.setAttribute("aria-labelledby", title.id);
+      }
+    }, [d4, mounted, open, portalNode, titleId]);
 
     const onDialogClick = (e: React.MouseEvent<HTMLDialogElement>) => {
       if (e.target !== internalRef.current) return;
