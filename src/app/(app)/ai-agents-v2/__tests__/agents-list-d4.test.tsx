@@ -100,6 +100,9 @@ describe("Agentes de IA (D4)", () => {
     await setup();
     const ana = within(await waitFor(() => card("Ana · Recepção")));
     expect(ana.getByText("v7 publicada")).toBeTruthy();
+    // Ligado ou desligado quem diz é a chave: o selo repetido quebrava a linha.
+    expect(ana.queryByText("Ligado")).toBeNull();
+    expect(ana.getByRole("switch", { name: "Desligar Ana · Recepção" }).getAttribute("aria-checked")).toBe("true");
     expect(ana.getByText("Responde sozinho · 3 assuntos")).toBeTruthy();
     expect(ana.getByText("1 número de WhatsApp")).toBeTruthy();
     expect(ana.getByText("32%")).toBeTruthy();
