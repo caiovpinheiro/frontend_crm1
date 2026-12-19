@@ -128,7 +128,7 @@ describe("DealDetailPanel (D4) — página do negócio", () => {
     window.localStorage.setItem("crm:deal-detail.sidebarWidth", "420");
     renderPanel();
     expect(document.querySelector<HTMLElement>(".d4-dws-grid")!.style.gridTemplateColumns).toBe(
-      "420px 8px minmax(0, 1fr)",
+      "var(--rs-side, 420px) 8px minmax(0, 1fr)",
     );
   });
 

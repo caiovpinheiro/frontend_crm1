@@ -73,7 +73,7 @@ describe("InboxShell por faixa de largura", () => {
     expect(screen.queryByText("contato")).toBeNull();
     expect(screen.getByLabelText("Abrir painel do contato")).toBeTruthy();
     const grid = screen.getByTestId("inbox-tablet-body");
-    expect(grid.style.gridTemplateColumns).toBe("var(--rs-list, 300px) minmax(0, 1fr)");
+    expect(grid.style.gridTemplateColumns).toBe("300px minmax(0, 1fr)");
   });
 
   it("tablet: o botão pede para abrir; com a gaveta aberta o contato aparece sobre a conversa", () => {
