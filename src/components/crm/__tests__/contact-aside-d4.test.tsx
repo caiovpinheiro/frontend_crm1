@@ -137,7 +137,7 @@ describe("ContactAside (D4)", () => {
   it("recolher um bloco esconde só o conteúdo dele", () => {
     render(wrap(<ContactAside contact={contact} />));
     const bloco = screen.getByRole("region", { name: "Contato" });
-    const botao = bloco.querySelector("h3 button")!;
+    const botao = bloco.querySelector("h2 button")!;
     expect(botao.getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(botao);
     expect(botao.getAttribute("aria-expanded")).toBe("false");

@@ -379,7 +379,7 @@ export function D4FichaBlock({
             <IconGripVertical aria-hidden />
           </span>
         ) : null}
-        <h3>
+        <h2>
           {onToggle ? (
             <button type="button" onClick={onToggle} aria-expanded={open} aria-controls={open ? `${id}-c` : undefined}>
               {text}
@@ -388,7 +388,7 @@ export function D4FichaBlock({
           ) : (
             text
           )}
-        </h3>
+        </h2>
         {meta ? <div className="d4-ficha-meta">{meta}</div> : null}
         {actions ? <div className="d4-ficha-acts">{actions}</div> : null}
       </div>

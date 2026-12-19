@@ -18,9 +18,6 @@ vi.mock("@/components/pipeline/deal-detail/deal-companies-section", () => ({ Dea
 vi.mock("@/components/crm/tracked-info-section", () => ({
   TrackedInfoSection: () => <div>Informação rastreada</div>,
 }));
-vi.mock("@/components/crm/deal-lost-reason-field", () => ({
-  DealLostReasonField: () => <div>Motivo da perda</div>,
-}));
 vi.mock("@/hooks/use-media-query", async (orig) => ({
   ...(await orig<typeof import("@/hooks/use-media-query")>()),
   useIsMobile: () => false,
@@ -185,7 +182,7 @@ describe("DealDetailPanel (D4) — blocos da lateral", () => {
     renderPanel();
     const block = screen.getByRole("region", { name: /^Negócio/ });
     const labels = [...block.querySelectorAll(".d4-ficha-kv dt")].map((n) => n.textContent);
-    expect(labels).toEqual(["Segmento", "Observação"]);
+    expect(labels).toEqual(["Motivo da perda", "Segmento", "Observação"]);
     expect(within(block).getByText("Motivo da perda")).toBeTruthy();
     const edit = within(block).getByRole("button", { name: "Editar campos" });
     fireEvent.click(edit);

@@ -130,6 +130,7 @@ import { type Message } from "./message-bubble"
 import { resolveHighlight, SEVERITY_COLORS, type HighlightSeverity } from "@/lib/highlight"
 import { InlineFieldEditor } from "@/components/crm/fields/inline-field-editor"
 import { InlineNativeEditor } from "@/components/crm/fields/inline-native-editor"
+import { DealLostReasonD4 } from "@/components/crm/deal-lost-reason-field-d4"
 import { DealLostReasonField } from "@/components/crm/deal-lost-reason-field"
 import {
   TrackedInfoSection,
@@ -1067,9 +1068,7 @@ export function DealDetailPanel({
       >
         {dealConfigOpen && resolvedDealConfig ? <div className="d4-ficha-config">{resolvedDealConfig}</div> : null}
         {/* Motivo da perda — sempre visível; só grava o texto (não muda o status). */}
-        <div className="d4-ficha-lost">
-          <DealLostReasonField dealId={deal.id} value={deal.lostReason} compact />
-        </div>
+        <DealLostReasonD4 dealId={deal.id} value={deal.lostReason} view={viewMode} />
         {customFieldGroups.map((g) => {
           const list = <D4FichaList view={viewMode}>{g.fields.map(dealFieldRowD4)}</D4FichaList>
           if (!g.title) return <div key={g.id}>{list}</div>
