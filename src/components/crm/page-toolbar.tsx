@@ -384,7 +384,10 @@ function PageActionsMenuD4({
 }: PageActionsMenuProps) {
   const [open, setOpen] = React.useState(false);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
-  const menuItems: D4MenuItem[] = items.map((it) => ({
+  // Mesma regra do menu clássico: `primary` marca o principal; sem nenhum marcado, o 1º item (se não for liga/desliga).
+  const hasForcedPrimary = items.some((it) => it.primary === true);
+  const menuItems: D4MenuItem[] = items.map((it, idx) => ({
+    emphasis: it.primary === true || (!hasForcedPrimary && it.primary !== false && idx === 0 && !it.active),
     label: it.label,
     iconNode: it.icon,
     onSelect: it.onClick,

@@ -43,6 +43,21 @@ describe("PageActionsMenu (D4)", () => {
     expect(menu.querySelectorAll(".d4-menu-ic").length).toBe(3);
   });
 
+  it("destaque do principal: `primary` marca o item; sem marca, o 1º (se não for liga/desliga)", () => {
+    const { unmount } = render(<PageActionsMenu items={mk(3, { primary: true })} aria-label="A" />);
+    fireEvent.click(screen.getByRole("button", { name: "A" }));
+    const em = () => [...document.querySelectorAll('[role^="menuitem"]')].map((n) => n.getAttribute("data-emphasis") === "true");
+    expect(em()).toEqual([false, true, false]);
+    unmount();
+    render(<PageActionsMenu items={mk(3)} aria-label="B" />);
+    fireEvent.click(screen.getByRole("button", { name: "B" }));
+    expect(em()).toEqual([true, false, false]);
+    cleanup();
+    render(<PageActionsMenu items={mk(3).map((it, i) => (i === 0 ? { ...it, active: true } : it))} aria-label="C" />);
+    fireEvent.click(screen.getByRole("button", { name: "C" }));
+    expect(em()).toEqual([false, false, false]);
+  });
+
   it("clique no item fecha e depois executa; o foco já está no botão quando executa", () => {
     const items = mk(2);
     let activeAtRun: Element | null = null;

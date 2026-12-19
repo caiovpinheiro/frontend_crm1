@@ -45,6 +45,8 @@ export interface D4MenuItem {
   shortcut?: string;
   /** `danger`: texto e ícone de perigo. O item vai para o fim da lista, depois de um separador. */
   tone?: "danger";
+  /** Item principal do menu: texto e ícone na cor da marca, em negrito. Só destaque visual; o leitor de tela não muda. */
+  emphasis?: boolean;
   /** Em andamento: mostra o giro no lugar do ícone, avisa o leitor e ignora o clique sem fechar o menu. */
   loading?: boolean;
   /** Rótulo do grupo: itens seguidos com o mesmo `group` ficam sob um título. */
@@ -355,6 +357,7 @@ function MenuPopupInner({
           aria-keyshortcuts={item.shortcut}
           className="d4-menu-item"
           data-tone={item.tone}
+          data-emphasis={item.emphasis ? "true" : undefined}
           data-d4-label={item.label}
           data-tour={item.tourId}
           disabled={item.disabled}

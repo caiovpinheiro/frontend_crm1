@@ -266,6 +266,8 @@
 .ui-d4 .d4-menu-ic { display: inline-flex; flex: none; width: 20px; height: 20px; align-items: center; justify-content: center; color: var(--muted-foreground); }
 .ui-d4 .d4-menu-ic > svg { width: 100%; height: 100%; }
 .ui-d4 .d4-menu-item[data-tone="danger"] .d4-menu-ic { color: var(--status-danger-fg); }
+.ui-d4 .d4-menu-item[data-emphasis="true"] { color: var(--primary-text); font-weight: 600; }
+.ui-d4 .d4-menu-item[data-emphasis="true"] .d4-menu-ic { color: var(--primary-text); }
 .ui-d4 .d4-menu-kb { margin-left: auto; padding-left: 12px; color: var(--muted-foreground); font: 500 0.75rem/1rem var(--font-sans); white-space: nowrap; }
 .ui-d4 .d4-menu-chev { width: 16px; height: 16px; flex: none; margin-left: auto; color: var(--muted-foreground); }
 .ui-d4 .d4-menu-label { padding: 8px 10px 4px; color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); }
