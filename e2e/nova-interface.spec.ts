@@ -54,19 +54,21 @@ test("vitrine das peças da D4", async ({ page, ui, pageErrors }) => {
   expect(pageErrors).toEqual([]);
 });
 
-test("barra lateral: rótulos sob os ícones na D4, só ícones na atual", async ({ page, ui, pageErrors }) => {
+test("barra lateral: rótulos sob os ícones na D4 (híbrida), só ícones na atual", async ({ page, ui, pageErrors }) => {
   await page.goto("/activities");
   const nav = page.getByRole("navigation", { name: "Navegação principal" });
   const tarefas = nav.getByRole("link", { name: /^Tarefas/ });
   await expect(tarefas).toBeVisible();
   if (ui === "d4") {
     await expect(tarefas).toHaveAttribute("aria-current", "page");
+    await expect(tarefas).toHaveAttribute("data-layout", "label");
     await expect(tarefas.locator(".d4-rail-label")).toHaveText(/^Tarefas/);
     await nav.getByRole("link", { name: "Pipeline", exact: true }).click();
     await expect(page).toHaveURL(/\/pipeline/);
     await expect(nav.getByRole("link", { name: "Pipeline", exact: true })).toHaveAttribute("aria-current", "page");
+    // Expandida: o mesmo item passa a ser uma linha, e a página atual continua marcada.
     await nav.getByRole("button", { name: "Expandir menu" }).click();
-    await expect(nav.locator(".d4-rail-item")).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: "Pipeline", exact: true })).toHaveAttribute("data-layout", "row");
     await expect(nav.getByRole("link", { name: "Pipeline", exact: true })).toHaveAttribute("aria-current", "page");
   } else {
     await expect(nav.locator(".d4-rail-item")).toHaveCount(0);
@@ -88,10 +90,13 @@ test("barra lateral abaixo de 1100px: recolhida e sem seta na D4, preferência m
   if (ui === "d4") {
     const tarefas = nav.locator(".d4-rail-item", { hasText: "Tarefas" });
     await expect(tarefas).toBeVisible();
+    // Estreita não expande: volta ao modo recolhido (híbrido), com rótulo.
+    await expect(tarefas).toHaveAttribute("data-layout", "label");
     await expect(nav.getByRole("button", { name: /Expandir menu|Recolher navegação/ })).toHaveCount(0);
     // Recarregar estreito também não mexe na preferência salva.
     await page.reload();
     await expect(tarefas).toBeVisible();
+    await expect(tarefas).toHaveAttribute("data-layout", "label");
     await expect(nav.getByRole("button", { name: /Expandir menu|Recolher navegação/ })).toHaveCount(0);
   } else {
     await expect(recolher).toBeVisible();
@@ -138,6 +143,87 @@ test("barra lateral: \"Cliente respondeu\" no contador da Inbox, só na D4", asy
     await expect(contador).toHaveText(/^\d+$/);
   } else {
     await expect(inbox).toHaveAccessibleName("Inbox");
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+test("barra lateral híbrida: grupo \"Aplicativos\" abre por clique e por teclado, só na D4", async ({ page, ui, pageErrors }) => {
+  await page.goto("/activities");
+  const nav = page.getByRole("navigation", { name: "Navegação principal" });
+  const grupo = nav.getByRole("button", { name: /^Aplicativos/ });
+  if (ui === "d4") {
+    await expect(grupo).toHaveAttribute("aria-expanded", "false");
+    // Clique abre; Esc fecha e devolve o foco ao ícone do grupo.
+    await grupo.click();
+    await expect(grupo).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByRole("menuitem", { name: /^Bwipo Keeps/ })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(grupo).toHaveAttribute("aria-expanded", "false");
+    await expect(grupo).toBeFocused();
+    // Teclado: Enter abre e → também.
+    await page.keyboard.press("Enter");
+    await expect(grupo).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("Escape");
+    await expect(grupo).toHaveAttribute("aria-expanded", "false");
+    await page.keyboard.press("ArrowRight");
+    await expect(grupo).toHaveAttribute("aria-expanded", "true");
+    // Escolher um destino navega e acende o grupo.
+    await page.getByRole("menuitem", { name: /^Bwipo Keeps/ }).click();
+    await expect(page).toHaveURL(/\/bwipo-keeps/);
+    await expect(grupo).toHaveAttribute("aria-expanded", "false");
+    await expect(grupo).toHaveAttribute("data-active", "");
+  } else {
+    await expect(grupo).toHaveCount(0);
+    await expect(nav.locator(".d4-rail-item")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+test("barra lateral: \"Compacta\" no menu da conta sobrevive ao recarregar, só na D4", async ({ page, ui, pageErrors }) => {
+  await page.goto("/activities");
+  const nav = page.getByRole("navigation", { name: "Navegação principal" });
+  if (ui === "d4") {
+    const tarefas = nav.getByRole("link", { name: /^Tarefas/ });
+    await expect(tarefas).toHaveAttribute("data-layout", "label");
+    await nav.getByRole("button", { name: "Abrir menu da conta" }).click();
+    const compacta = page.getByRole("menuitemradio", { name: "Compacta" });
+    await compacta.click();
+    await expect(compacta).toHaveAttribute("aria-checked", "true");
+    await page.keyboard.press("Escape");
+    await expect(tarefas).toHaveAttribute("data-layout", "icon");
+    expect(await page.evaluate(() => window.localStorage.getItem("crm:sidebar-compact"))).toBe("1");
+
+    await page.reload();
+    await expect(tarefas).toHaveAttribute("data-layout", "icon");
+    await nav.getByRole("button", { name: "Abrir menu da conta" }).click();
+    await expect(page.getByRole("menuitemradio", { name: "Compacta" })).toHaveAttribute("aria-checked", "true");
+    // Volta ao padrão para não sujar as outras telas do mesmo perfil de navegador.
+    await page.getByRole("menuitemradio", { name: "Híbrida" }).click();
+    await page.keyboard.press("Escape");
+    await expect(tarefas).toHaveAttribute("data-layout", "label");
+  } else {
+    await expect(nav.locator(".d4-rail-item")).toHaveCount(0);
+    await nav.getByRole("button", { name: "Abrir menu da conta" }).click();
+    await expect(page.getByRole("menuitemradio", { name: "Compacta" })).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+test("barra lateral: entrar direto em /campaigns acende \"Automação\", só na D4", async ({ page, ui, pageErrors }) => {
+  await page.goto("/campaigns");
+  const nav = page.getByRole("navigation", { name: "Navegação principal" });
+  const grupo = nav.getByRole("button", { name: /^Automação/ });
+  if (ui === "d4") {
+    await expect(grupo).toHaveAttribute("data-active", "");
+    // Aberto, o destino atual é o único marcado.
+    await grupo.click();
+    await expect(page.getByRole("menuitem", { name: /^Campanhas/ })).toHaveAttribute("aria-current", "page");
+    await expect(page.locator('[role="menu"] [aria-current="page"]')).toHaveCount(1);
+  } else {
+    await expect(grupo).toHaveCount(0);
   }
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);

@@ -36,6 +36,8 @@ import { tooltipSurfaceClass } from "@/components/crm/tooltip-glass";
  */
 
 const DockMouseYContext = React.createContext<MotionValue<number> | null>(null);
+/** Sem lupa: só cor no hover, e o rótulo também aparece no foco do teclado. */
+const DockCalmContext = React.createContext(false);
 
 /** Escala do GLIFO no pico da magnificação (1 = sem efeito). Aplicada só ao
  *  ícone interno, não ao tile — assim o efeito nunca estoura as bordas da
@@ -51,26 +53,31 @@ interface DockProviderProps {
   children: React.ReactNode;
   className?: string;
   "aria-label"?: string;
+  /** Barra da nova interface (D4): ícones sem a lupa do dock. */
+  calm?: boolean;
 }
 
 export function DockProvider({
   children,
   className,
   "aria-label": ariaLabel,
+  calm = false,
 }: DockProviderProps) {
   const mouseY = useMotionValue<number>(Number.POSITIVE_INFINITY);
 
   return (
+    <DockCalmContext.Provider value={calm}>
     <DockMouseYContext.Provider value={mouseY}>
       <nav
         aria-label={ariaLabel}
-        onMouseMove={(e) => mouseY.set(e.clientY)}
+        onMouseMove={calm ? undefined : (e) => mouseY.set(e.clientY)}
         onMouseLeave={() => mouseY.set(Number.POSITIVE_INFINITY)}
         className={cn("relative z-50", className)}
       >
         {children}
       </nav>
     </DockMouseYContext.Provider>
+    </DockCalmContext.Provider>
   );
 }
 
@@ -101,6 +108,7 @@ export function DockButton({
   className,
 }: DockButtonProps) {
   const mouseY = React.useContext(DockMouseYContext);
+  const calm = React.useContext(DockCalmContext);
   const ref = React.useRef<HTMLDivElement>(null);
   const fallback = useMotionValue(Number.POSITIVE_INFINITY);
   const source = mouseY ?? fallback;
@@ -181,6 +189,8 @@ export function DockButton({
       ref={ref}
       onMouseEnter={showLabel}
       onMouseLeave={hideLabel}
+      onFocus={calm ? showLabel : undefined}
+      onBlur={calm ? hideLabel : undefined}
       className="group relative flex h-11 w-11 shrink-0 items-center justify-center"
     >
       {content}

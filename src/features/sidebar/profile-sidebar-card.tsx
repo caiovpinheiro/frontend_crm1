@@ -19,6 +19,7 @@ import {
   toPersonalEditorItems,
   type SidebarEditorItem,
 } from "@/features/sidebar/sidebar-customization";
+import { hasOwnSidebarOrder, sortByRailOrder } from "@/lib/nav-rail-structure";
 
 function itemsEqual(a: SidebarEditorItem[], b: SidebarEditorItem[]): boolean {
   if (a.length !== b.length) return false;
@@ -31,7 +32,11 @@ export function ProfileSidebarCard() {
   const reset = useResetSidebarPreferences();
   const d4 = useUiD4Active();
   const [items, setItems] = React.useState<SidebarEditorItem[]>([]);
-  const baseline = React.useMemo(() => toPersonalEditorItems(prefs), [prefs]);
+  // Na nova interface, quem nunca mexeu vê aqui a mesma ordem da barra.
+  const baseline = React.useMemo(() => {
+    const own = toPersonalEditorItems(prefs);
+    return d4 && !hasOwnSidebarOrder(prefs?.sidebar?.items, prefs?.availableKeys) ? sortByRailOrder(own) : own;
+  }, [prefs, d4]);
   const baselineKey = React.useMemo(() => JSON.stringify(baseline), [baseline]);
 
   React.useEffect(() => {
@@ -60,7 +65,7 @@ export function ProfileSidebarCard() {
       <D4SettingsCard
         icon={IconLayoutSidebar}
         title="Menu lateral"
-        meta="Ordem e ícones da NavRail. O que o papel desligou não entra nesta lista."
+        meta="O que aparece na barra lateral. A ordem vale dentro de cada grupo. Campanhas, Agentes de IA e o que o papel desligou não entram nesta lista."
       >
         {isLoading ? (
           <div className="flex justify-center py-6" role="status" aria-label="Carregando o menu">

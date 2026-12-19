@@ -403,6 +403,20 @@ html[data-nav-expanded="true"] {
   --nav-rail-w: 220px;
 }
 
+/* Nova interface (D4): larguras dos três modos da barra (data-nav-mode vem do
+   NavRailV2 e, antes dele, do script de início). Espelho em use-viewport-width.ts. */
+@media (min-width: 768px) {
+  html.ui-d4 {
+    --nav-rail-w: 84px;
+  }
+  html.ui-d4[data-nav-mode="compact"] {
+    --nav-rail-w: 64px;
+  }
+  html.ui-d4[data-nav-mode="expanded"] {
+    --nav-rail-w: 232px;
+  }
+}
+
 /* Mobile (< md / 768px): rail lateral some; bottom nav global assume a navegação.
    Com NavRail em `display:none`, forçamos 1 coluna pra o main ocupar 100%
    (senão o item restante cairia na faixa de 72px do grid antigo).
