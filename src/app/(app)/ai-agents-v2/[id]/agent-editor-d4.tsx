@@ -155,30 +155,30 @@ export function AgentEditorD4(props: AgentEditorD4Props) {
         title={<span title={props.name}>{props.name || "Novo agente de IA"}</span>}
         tabs={
           <div className="d4-ag-hsub">
-{active ? (
-  <D4Badge tone="success" icon={<IconCircleCheck aria-hidden />}>
-    Ligado
-  </D4Badge>
-) : (
-  <D4Badge icon={<IconPlayerPause aria-hidden />}>Desligado</D4Badge>
-)}
-{lastVersion === 0 ? (
-  <D4Badge>Nunca publicado</D4Badge>
-) : changed ? (
-  <D4Badge tone="warning">v{lastVersion} · com alterações</D4Badge>
-) : (
-  <D4Badge tone="success">v{lastVersion} publicada</D4Badge>
-)}
-<span className="d4-meta d4-ag-save" data-d4-save={save.state} role="status">
-  {save.state === "saving" || save.state === "pending" ? (
-    <IconLoader2 className="animate-spin" aria-hidden />
-  ) : save.state === "error" ? (
-    <IconAlertTriangle aria-hidden />
-  ) : (
-    <IconCircleCheck aria-hidden />
-  )}
-  {save.text}
-</span>
+            {active ? (
+              <D4Badge tone="success" icon={<IconCircleCheck aria-hidden />}>
+                Ligado
+              </D4Badge>
+            ) : (
+              <D4Badge icon={<IconPlayerPause aria-hidden />}>Desligado</D4Badge>
+            )}
+            {lastVersion === 0 ? (
+              <D4Badge>Nunca publicado</D4Badge>
+            ) : changed ? (
+              <D4Badge tone="warning">v{lastVersion} · com alterações</D4Badge>
+            ) : (
+              <D4Badge tone="success">v{lastVersion} publicada</D4Badge>
+            )}
+            <span className="d4-meta d4-ag-save" data-d4-save={save.state} role="status">
+              {save.state === "saving" || save.state === "pending" ? (
+                <IconLoader2 className="animate-spin" aria-hidden />
+              ) : save.state === "error" ? (
+                <IconAlertTriangle aria-hidden />
+              ) : (
+                <IconCircleCheck aria-hidden />
+              )}
+              {save.text}
+            </span>
           </div>
         }
         modes={

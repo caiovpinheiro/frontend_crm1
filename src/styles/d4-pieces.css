@@ -192,7 +192,7 @@
 .ui-d4 .d4-seg-item:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 @media (max-width: 760px) {
   .ui-d4 .d4-btn-primary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .ui-d4 .d4-btn-primary { width: var(--control-h-md); padding: 0; }
+  .ui-d4 .d4-btn-primary:where(:has(> span)) { width: var(--control-h-md); padding: 0; }
   .ui-d4 .d4-seg-item > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ui-d4 .d4-seg-item { width: 44px; padding: 0; justify-content: center; }
 }
@@ -503,7 +503,7 @@
   .ui-d4 .d4-pipe-head .d4-ph-modes { order: 1; flex: none; overflow: visible; }
   .ui-d4 .d4-pipe-head .d4-ph-do > .d4-pipe-new { display: none; }
   .ui-d4 .d4-pipe-views { height: 44px; }
-  .ui-d4 .d4-pipe-views > .d4-seg-item { width: 44px; }
+  .ui-d4 .d4-pipe-head .d4-ph-modes .d4-pipe-views > .d4-seg-item { width: 44px; padding: 0; }
   .ui-d4 .d4-pipe-more { width: 44px; height: 44px; }
   .ui-d4 .d4-sfb { gap: 8px; }
   .ui-d4 .d4-search { flex: 1 1 0; width: auto; min-width: 0; height: 44px; }
@@ -2130,7 +2130,7 @@
 .ui-d4 .d4-ag-hmodes { display: flex; align-items: center; gap: 12px; min-width: 0; }
 @media (max-width: 760px) {
   .ui-d4 .d4-ph-id:has(> .d4-ph-sub > .d4-hint) { display: flex; align-items: center; flex-wrap: wrap; gap: 0 8px; }
-  .ui-d4 .d4-ph-id:has(> .d4-ph-sub > .d4-hint) > .d4-ph-sub { margin-top: 0; flex: 0 1 auto; max-width: 100%; flex-wrap: wrap; }
+  .ui-d4 .d4-ph-id:has(> .d4-ph-sub > .d4-hint) > .d4-ph-sub { display: contents; }
   .ui-d4 .d4-ph-sub .d4-rp-sync { white-space: normal; }
   .ui-d4 .d4-hint { width: 44px; height: 44px; margin: -8px; }
 }

@@ -31,6 +31,9 @@
 .ui-d4 .d4-ph-search > .d4-sfb { width: 100%; }
 .ui-d4 .d4-ph .d4-ph-search .d4-search { flex: 1 1 0; width: 100%; min-width: 0; max-width: none; }
 .ui-d4 .d4-ph-do > .d4-btn-primary, .ui-d4 .d4-ph-do > .d4-btn[data-variant="primary"] { flex: none; }
+/* botões de ícone (⋯, baixar, organizar): redondos e brancos em todas as telas */
+.ui-d4 .d4-ph .d4-ph-do .d4-btn[data-variant="icon"] { background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--foreground); }
+.ui-d4 .d4-ph .d4-ph-do .d4-btn[data-variant="icon"]:hover { background: var(--ctl-bg-hover); }
 /* controles do cabeçalho: mesma altura (as telas ainda passam botões de tamanhos diferentes) */
 .ui-d4 .d4-ph-do > button, .ui-d4 .d4-ph-do > a, .ui-d4 .d4-ph-find > button { height: 40px; min-height: 40px; }
 .ui-d4 .d4-ph-do .d4-btn[data-variant="icon"], .ui-d4 .d4-ph-find .d4-btn[data-variant="icon"] { width: 40px; height: 40px; border-radius: 9999px; }
@@ -68,6 +71,7 @@
   .ui-d4 .d4-ph-find:not(:has(.d4-ph-search)):not(:has(.d4-ph-global)) { flex: 0 0 auto; }
   .ui-d4 .d4-ph-modes { order: 4; flex: 1 1 160px; overflow-x: auto; scrollbar-width: none; }
   .ui-d4 .d4-ph .d4-ph-modes > *, .ui-d4 .d4-ph .d4-ph-modes .d4-seg-item { flex: none; width: auto; }
+  .ui-d4 .d4-ph .d4-ph-modes .d4-seg-item:has(> span) { padding-inline: 14px; }
   /* quebra de linha depois de título e ⋯/ação, para busca e modos não subirem para ela */
   .ui-d4 .d4-ph-main:has(.d4-ph-find)::after, .ui-d4 .d4-ph-main:has(.d4-ph-modes)::after { content: ""; order: 2; flex: 1 1 100%; height: 0; margin-top: -8px; }
   .ui-d4 .d4-ph .d4-ph-find .d4-search, .ui-d4 .d4-ph .d4-ph-find .d4-fbtn, .ui-d4 .d4-ph .d4-ph-modes .d4-seg { height: 44px; }
@@ -82,7 +86,7 @@
   .ui-d4 .d4-ph-acc { max-width: 100%; margin-top: 4px; overflow-x: auto; scrollbar-width: none; }
   .ui-d4 .d4-ph-acc[data-fills] { flex: 1 1 0; }
   .ui-d4 .d4-ph-id[data-fills] { display: flex; align-items: center; flex-wrap: nowrap; }
-  .ui-d4 .d4-sh > .d4-ph, .ui-d4 .d4-ph.d4-ph-roomy { padding-bottom: 4px; }
+  .ui-d4 .d4-sh > .d4-ph, .ui-d4 .d4-ph.d4-ph-roomy { padding-bottom: 8px; }
   /* seletor ao lado do título (ex.: quadro de Demandas): mesma linha; o título cede com reticências */
   .ui-d4 .d4-ph-id:not([data-fills]):has(> .d4-ph-acc) { display: flex; align-items: center; flex-wrap: nowrap; gap: 0 8px; }
   .ui-d4 .d4-ph-id:not([data-fills]) > .d4-ph-acc { margin-top: 0; flex: 0 1 auto; min-width: 0; overflow: hidden; }
