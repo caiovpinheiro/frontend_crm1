@@ -10,10 +10,11 @@ import { describe, expect, it } from "vitest";
 
 import { UI_D4_CLASS } from "@/lib/ui-variant";
 
-const css = readFileSync(join(__dirname, "d4-pieces.css"), "utf8").replace(
-  /\/\*[\s\S]*?\*\//g,
-  "",
-);
+/** Peças da D4: o arquivo principal e os blocos por tela (mesmas regras). */
+const PIECE_FILES = ["d4-pieces.css", "d4-reports.css"];
+const css = PIECE_FILES.map((f) =>
+  readFileSync(join(__dirname, f), "utf8"),
+).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
 
 /** Seletores dos blocos de declaração (ignora os cabeçalhos de @media). */
 function selectors(): string[] {
