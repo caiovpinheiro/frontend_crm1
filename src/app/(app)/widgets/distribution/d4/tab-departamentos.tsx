@@ -94,7 +94,7 @@ function DeptCard({ d, ctx, stat, locked }: { d: Department; ctx: DistTabContext
       </dl>
       <p className="d4-meta">Tipo: {ctx.mode === "leads" ? "Por Leads" : "Inteligente"} (organização)</p>
       <footer className="d4-dist-dfoot">
-        <span className="d4-dist-avs" aria-label={`Membros: ${people.map(displayName).join(", ") || "nenhum"}`}>
+        <span className="d4-dist-avs" role="group" aria-label={`Membros: ${people.map(displayName).join(", ") || "nenhum"}`}>
           {people.slice(0, 5).map((r) => (
             <D4Avatar key={r.userId} name={displayName(r)} imageUrl={r.avatarUrl} size="xs" srLabel={false} />
           ))}

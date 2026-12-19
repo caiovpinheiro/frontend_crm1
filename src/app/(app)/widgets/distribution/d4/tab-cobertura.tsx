@@ -303,7 +303,7 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
                 </span>
               </header>
               {gaps.length > 0 ? (
-                <section className="d4-callout" data-d4-tone="warning" aria-label="Horas sem ninguém">
+                <section className="d4-callout" data-d4-tone="warning" aria-label={`Horas sem ninguém em ${g.name}`}>
                   <IconAlertTriangle aria-hidden />
                   <div>
                     <p className="d4-callout-title">Hora sem ninguém pelo expediente: {gaps.map((c) => hourShort(c.hour)).join(", ")}</p>

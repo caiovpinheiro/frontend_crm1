@@ -70,6 +70,7 @@ function Row({
   return (
     <tr>
       <td className="d4-dist-who">
+        <div className="d4-dist-wh">
         <D4Avatar name={name} imageUrl={p.avatarUrl} size="md" srLabel={false} />
         <span className="d4-dist-whon">
           <strong>{name}</strong>
@@ -80,6 +81,7 @@ function Row({
             </span>
           ) : null}
         </span>
+        </div>
       </td>
       <td data-label="Departamentos">
         <span className="d4-tags">

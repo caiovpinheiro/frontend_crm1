@@ -120,6 +120,7 @@ function Row({
   return (
     <tr>
       <td className="d4-dist-who">
+        <div className="d4-dist-wh">
         <PersonAvatar r={r} size="md" />
         <span className="d4-dist-whon">
           <strong>
@@ -128,6 +129,7 @@ function Row({
           </strong>
           <span className="d4-meta">{r.email ?? r.role}</span>
         </span>
+        </div>
       </td>
       <td data-label="Departamentos">
         <span className="d4-tags">
