@@ -167,6 +167,8 @@ interface ConversationColumnProps {
   selectAllFilter?: boolean
   /** Alterna o modo "todas do filtro". */
   onSelectAllFilterChange?: (value: boolean) => void
+  /** Por que "todas do filtro" não está disponível — aparece no lugar do botão. */
+  selectAllNotice?: string
   /** Ações renderizadas ao lado do contador, na barra de seleção (ex.: Encerrar, Reabrir, Cancelar). */
   bulkActionsSlot?: React.ReactNode
   /**
@@ -530,6 +532,7 @@ export function ConversationColumn({
   totalCount,
   selectAllFilter = false,
   onSelectAllFilterChange,
+  selectAllNotice,
   onToggleSelectOne,
   onSelectAllChange,
   bulkActionsSlot,
@@ -1081,7 +1084,7 @@ export function ConversationColumn({
         // Oferece "todas do filtro" quando a página está toda marcada e há
         // mais conversas além das carregadas (ou o modo já está ativo).
         const showFilterSelect =
-          !!onSelectAllFilterChange && (selectAllFilter || (allDisplayedSelected && hasMoreThanLoaded))
+          !!onSelectAllFilterChange && !selectAllNotice && (selectAllFilter || (allDisplayedSelected && hasMoreThanLoaded))
         const selectedLabel = selectAllFilter
           ? `${filterTotal.toLocaleString("pt-BR")} de ${filterTotal.toLocaleString("pt-BR")} selecionada${filterTotal !== 1 ? "s" : ""}`
           : selectedIds?.size
@@ -1110,6 +1113,11 @@ export function ConversationColumn({
             </label>
             {bulkActionsSlot}
           </div>
+          {selectAllNotice ? (
+            <p className="px-1 font-body text-[12px] leading-snug text-[var(--text-muted)]">
+              {selectAllNotice}
+            </p>
+          ) : null}
           {showFilterSelect && (
             <button
               type="button"

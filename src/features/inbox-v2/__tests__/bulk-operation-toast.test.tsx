@@ -302,7 +302,7 @@ it("a página não redesenha enquanto o aviso avança", async () => {
         filterTotal: TOTAL,
         tab: ["todos"],
         setTab: noop,
-        serverFilters: {},
+        filters: {},
         displayRows: [],
         sessionUserId: null,
         canSkipAutomations: false,

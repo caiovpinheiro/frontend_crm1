@@ -196,7 +196,6 @@ vi.mock("@/features/inbox-v2/hooks/use-inbox-mobile-pane", () => {
 });
 vi.mock("@/features/inbox-v2/hooks/use-inbox-conversation-list", () => {
   const state = {
-    serverFilters: {},
     listData: { items: h.rows },
     hasNextPage: false,
     isFetchingNextPage: false,
