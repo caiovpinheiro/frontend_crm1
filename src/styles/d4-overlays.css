@@ -36,16 +36,26 @@
 .ui-d4 [data-d4-part="dlg-flow"] [data-d4-part="dlg-foot"] { position: sticky; bottom: -24px; z-index: 2; margin: 0 -24px -24px; padding: 16px 24px 24px; background: var(--popover); }
 
 /* Campos dentro do diálogo: o mesmo campo cheio do protótipo (sem borda, fundo --d-field).
-   Alvos em :where() = especificidade baixa (0,2,0): d4-field e as telas ajustam por cima sem briga.
+   Alvos em :where() = especificidade baixa (0,2,0; uma regra por alvo, sem vírgula dentro do :where, que o teste de catraca não aceita): d4-field e as telas ajustam por cima sem briga.
    O rótulo só vale para <label> de texto: caixa e interruptor (que têm input checkbox/radio) ficam de fora. */
-.ui-d4 [data-d4-part="dlg-panel"] :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), textarea, select, [data-slot="select-trigger"], [data-dropdown-trigger]) { border-color: transparent; border-radius: var(--radius-control); background-color: var(--d-field); color: var(--foreground); box-shadow: none; }
+.ui-d4 [data-d4-part="dlg-panel"] :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"])),
+.ui-d4 [data-d4-part="dlg-panel"] :where(textarea),
+.ui-d4 [data-d4-part="dlg-panel"] :where(select),
+.ui-d4 [data-d4-part="dlg-panel"] :where([data-slot="select-trigger"]),
+.ui-d4 [data-d4-part="dlg-panel"] :where([data-dropdown-trigger]) { border-color: transparent; border-radius: var(--radius-control); background-color: var(--d-field); color: var(--foreground); box-shadow: none; }
 @media (hover: hover) {
-  .ui-d4 [data-d4-part="dlg-panel"] :where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="hidden"]), textarea, select, [data-slot="select-trigger"], [data-dropdown-trigger]):hover { background-color: var(--d-field-hover); }
+  .ui-d4 [data-d4-part="dlg-panel"] :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"])):hover,
+  .ui-d4 [data-d4-part="dlg-panel"] :where(textarea):hover,
+  .ui-d4 [data-d4-part="dlg-panel"] :where(select):hover,
+  .ui-d4 [data-d4-part="dlg-panel"] :where([data-slot="select-trigger"]):hover,
+  .ui-d4 [data-d4-part="dlg-panel"] :where([data-dropdown-trigger]):hover { background-color: var(--d-field-hover); }
 }
-.ui-d4 [data-d4-part="dlg-panel"] :where(input, textarea)::placeholder { color: var(--muted-foreground); opacity: 1; }
-.ui-d4 [data-d4-part="dlg-panel"] :where(input, textarea)[aria-invalid="true"] { outline: 2px solid var(--status-danger); outline-offset: 0; }
+.ui-d4 [data-d4-part="dlg-panel"] :where(input)::placeholder,
+.ui-d4 [data-d4-part="dlg-panel"] :where(textarea)::placeholder { color: var(--muted-foreground); opacity: 1; }
+.ui-d4 [data-d4-part="dlg-panel"] :where(input)[aria-invalid="true"],
+.ui-d4 [data-d4-part="dlg-panel"] :where(textarea)[aria-invalid="true"] { outline: 2px solid var(--status-danger); outline-offset: 0; }
 /* Rótulo do protótipo: frase normal, sem caixa-alta. */
-.ui-d4 [data-d4-part="dlg-panel"] :where(label:not(:has(input[type="checkbox"], input[type="radio"]))) { color: var(--foreground); font: var(--d-type-label); letter-spacing: normal; text-transform: none; }
+.ui-d4 [data-d4-part="dlg-panel"] :where(label:not(:has(input[type="checkbox"])):not(:has(input[type="radio"]))) { color: var(--foreground); font: var(--d-type-label); letter-spacing: normal; text-transform: none; }
 
 /* Botões do rodapé no formato da D4 (pílula na altura do controle).
    Hover só onde há ponteiro: no toque o :hover fica preso no ponto do último toque, e o
@@ -57,11 +67,11 @@
 /* Cancelar sem fundo. Marca explícita `data-d4-role="cancel"` (vale em qualquer rodapé, até com ação de perigo ao lado);
    sem nenhuma marca no rodapé, vale a reserva: o 1º botão glass, quando não há ação de perigo (protótipo §2.7). */
 .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > [data-d4-role="cancel"],
-.ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"]:not(:has(> [data-d4-role], > [data-d4-variant="danger"])) > [data-d4-variant="glass"]:first-child:not(:last-child) { background: transparent; }
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"]:not(:has(> [data-d4-role])):not(:has(> [data-d4-variant="danger"])) > [data-d4-variant="glass"]:first-child:not(:last-child) { background: transparent; }
 @media (hover: hover) {
   .ui-d4 [data-d4-part="dlg-panel"] [data-d4-variant="glass"]:hover { background: var(--d-field-hover); }
   .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > [data-d4-role="cancel"]:hover,
-  .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"]:not(:has(> [data-d4-role], > [data-d4-variant="danger"])) > [data-d4-variant="glass"]:first-child:not(:last-child):hover { background: var(--d-field); }
+  .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"]:not(:has(> [data-d4-role])):not(:has(> [data-d4-variant="danger"])) > [data-d4-variant="glass"]:first-child:not(:last-child):hover { background: var(--d-field); }
 }
 
 /* ═══ Camada flutuante (d4-layer.tsx) ═══
