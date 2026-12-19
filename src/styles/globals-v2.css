@@ -1441,6 +1441,11 @@ html.ui-d4 .v2-root {
   from { transform: translateY(24px); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
+/* Entrada do painel do simulador de fluxo D4 (protótipo fx-in-r). */
+@keyframes d4-fx-sim-in {
+  from { transform: translateX(16px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
 /* Popover de filas da Inbox D4: no tema escuro as caixas de marcar nativas
    seguem o tema (o protótipo declara color-scheme: dark na raiz). */
 html.ui-d4.v2-dark .d4-ix-qpop {
@@ -1450,7 +1455,8 @@ html.ui-d4.v2-dark .d4-ix-qpop {
 html.ui-d4.v2-dark .d4-ag-ed {
   color-scheme: dark;
 }
-html.ui-d4 .v2-root .d4-fx-page {
+html.ui-d4 .v2-root .d4-fx-page,
+html.ui-d4 .d4-dlg {
   --route-navigation: var(--status-info);
   --route-response: var(--status-success);
   --route-error: var(--status-danger);
@@ -1462,6 +1468,24 @@ html.ui-d4.v2-dark .v2-root .d4-fxc {
   --d4-fxc-fill: color-mix(in oklab, var(--d4-fxc-acc) 56%, var(--card));
   --d4-fxc-wac: oklch(0.76 0.12 165);
   --d4-fxf-bg: oklch(0.284 0.018 262);
+}
+
+/* Telefone do simulador D4 no escuro: o replica usa cores fixas de WhatsApp claro,
+   mas o tema escuro do app remapeia bg-white — clareia textos fixos para AA. */
+html.ui-d4.v2-dark .d4-fx-wapill {
+  color: oklch(0.75 0.1 230);
+}
+html.ui-d4.v2-dark .d4-fx-wamut {
+  color: oklch(0.72 0.01 240);
+}
+
+/* Diálogos do editor de fluxo D4 no escuro: ciano das famílias e verde WhatsApp. */
+html.ui-d4.v2-dark .d4-dlg,
+html.ui-d4.v2-dark .d4-fxp {
+  --d4-fx-cyan: oklch(0.74 0.11 215);
+}
+html.ui-d4.v2-dark .v2-root .d4-fx-page {
+  --d4-fx-wa: oklch(0.76 0.12 165);
 }
 
 /* Editor de automação D4 no escuro (protótipo d4-fx.css html.dark). */

@@ -3455,3 +3455,116 @@
   .ui-d4 .d4-fxc { transition: none; }
   .ui-d4 .d4-fxc .d4-fxc-h { transition: none; }
 }
+
+/* ───────────────────────── Automações — diálogos do editor de fluxo ─────────────────────────
+   Protótipo: dialog.dlg genérico (d4.html) + .fx-pick/.fx-log/.fx-sim (d4-fx.css).
+   Os diálogos portam para o body (top-layer), então o remapeamento de cores de rota
+   e o ciano das famílias são redeclarados aqui. */
+.ui-d4 .d4-dlgroot[open] { background: none; }
+.ui-d4 .d4-dlgroot::backdrop { background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
+.ui-d4 .d4-dlgbg { background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
+.ui-d4 .d4-dlg { --d4-fx-cyan: oklch(0.52 0.1 215); border: 0; border-radius: 28px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); backdrop-filter: none; }
+.ui-d4 .d4-dlg-head { position: relative; padding: 24px 24px 8px; }
+.ui-d4 .d4-dlg-title { font-size: 1.125rem; font-weight: 600; line-height: 1.5rem; letter-spacing: normal; text-wrap: balance; color: var(--foreground); }
+.ui-d4 .d4-dlg-desc { margin-top: 4px; font-size: 0.875rem; font-weight: 400; line-height: 1.25rem; letter-spacing: normal; color: var(--muted-foreground); }
+.ui-d4 .d4-dlg-x { position: absolute; top: 16px; right: 16px; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: var(--radius-pill); background: none; box-shadow: none; color: var(--muted-foreground); cursor: pointer; }
+.ui-d4 .d4-dlg-x:hover { background: var(--d-field); color: var(--foreground); }
+.ui-d4 .d4-dlg-x:focus-visible { outline: 2px solid var(--d-selected-rule); outline-offset: 1px; }
+
+/* Logs do passo (.fx-log*) — conteúdo do CRM, abas e linhas do protótipo */
+.ui-d4 .d4-fxl .d4-dlg-head { padding: 24px 72px 0 24px; }
+.ui-d4 .d4-fxl .d4-fxl-tabs { margin-top: 12px; gap: 4px; padding-bottom: 0; border-bottom-color: var(--d-divider); overflow-x: auto; flex-wrap: nowrap; }
+.ui-d4 .d4-fxl .d4-fxl-tab { position: relative; height: 44px; padding: 0 14px; border-radius: 10px 10px 0 0; font-size: 0.875rem; line-height: 1.25rem; white-space: nowrap; }
+.ui-d4 .d4-fxl .d4-fxl-ul { left: 12px; right: 12px; height: 3px; border-radius: 3px 3px 0 0; }
+.ui-d4 .d4-fxl .d4-fxl-count { background: var(--d-field); color: var(--foreground); }
+.ui-d4 .d4-fxl .d4-fxl-row { border: 0; border-radius: 12px; background: none; padding: 10px 8px; transition: background-color var(--d-motion, 160ms) ease; }
+.ui-d4 .d4-fxl .d4-fxl-row:hover { border: 0; background: color-mix(in oklab, var(--foreground) 4%, transparent); }
+
+/* Seletor de passos (.fx-pick) */
+.ui-d4 .d4-fxp { --d4-fx-cyan: oklch(0.52 0.1 215); border: 0; border-radius: 28px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); backdrop-filter: none; }
+.ui-d4 .d4-fxp .d4-fxp-hd { border-bottom: 0; background: none; backdrop-filter: none; padding: 24px 24px 8px; }
+.ui-d4 .d4-fxp .d4-fxp-hd > div:first-child { gap: 12px; }
+.ui-d4 .d4-fxp .d4-dlg-x { position: static; margin: -4px -8px 0 4px; scale: none; }
+.ui-d4 .d4-fxp .d4-fxp-tile { width: 40px; height: 40px; border-radius: 13px; background: linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 55%, var(--status-ai-solid))); color: var(--primary-foreground); box-shadow: none; }
+.ui-d4 .d4-fxp .d4-dlg-title { font-size: 1.125rem; line-height: 1.5rem; font-weight: 600; }
+.ui-d4 .d4-fxp .d4-dlg-desc { margin-top: 4px; font-size: 0.875rem; }
+.ui-d4 .d4-fxp .d4-fxp-q { margin-top: 12px; }
+.ui-d4 .d4-fxp .d4-fxp-search { width: 100%; height: 40px; border: 0; border-radius: var(--radius-pill); background: var(--d-field); padding-left: 12px; }
+.ui-d4 .d4-fxp .d4-fxp-search input { font-size: 0.875rem; }
+.ui-d4 .d4-fxp .d4-fxp-search:focus-within { outline: 2px solid var(--d-selected-rule); outline-offset: 1px; }
+.ui-d4 .d4-fxp .d4-fxp-body { display: grid; align-content: start; gap: 20px; padding: 16px 24px; }
+.ui-d4 .d4-fxp .d4-fxp-body > section { margin-top: 0; }
+.ui-d4 .d4-fxp .d4-fxp-st { margin-bottom: 8px; gap: 8px; }
+.ui-d4 .d4-fxp .d4-fxp-st > span:first-child { width: auto; height: auto; background: none; box-shadow: none; color: var(--d4-fxp-sc, var(--muted-foreground)); }
+.ui-d4 .d4-fxp .d4-fxp-st > span:first-child svg { width: 16px; height: 16px; }
+.ui-d4 .d4-fxp .d4-fxp-st > span:last-child { font-size: 0.8125rem; font-weight: 600; line-height: 1.25rem; letter-spacing: normal; text-transform: none; color: var(--foreground); }
+.ui-d4 .d4-fxp section[data-d4-s="msg"] { --d4-fxp-sc: var(--status-info-fg); }
+.ui-d4 .d4-fxp section[data-d4-s="bot"] { --d4-fxp-sc: var(--status-ai-fg); }
+.ui-d4 .d4-fxp section[data-d4-s="act"] { --d4-fxp-sc: var(--status-warning-fg); }
+.ui-d4 .d4-fxp section[data-d4-s="logic"] { --d4-fxp-sc: var(--d4-fx-cyan); }
+.ui-d4 .d4-fxp section[data-d4-s="int"] { --d4-fxp-sc: var(--status-neutral-fg); }
+.ui-d4 .d4-fxp .d4-fxp-grid { gap: 8px; }
+.ui-d4 .d4-fxp .d4-fxp-c { --d4-fxp-acc: var(--status-warning-solid); gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 16px; background: var(--card); box-shadow: none; transition: border-color var(--d-motion, 160ms) ease, background-color var(--d-motion, 160ms) ease; }
+.ui-d4 .d4-fxp .d4-fxp-c[data-d4-fam="brand"] { --d4-fxp-acc: var(--primary); }
+.ui-d4 .d4-fxp .d4-fxp-c[data-d4-fam="message"] { --d4-fxp-acc: var(--status-success-solid); }
+.ui-d4 .d4-fxp .d4-fxp-c[data-d4-fam="condition"] { --d4-fxp-acc: var(--d4-fx-cyan); }
+.ui-d4 .d4-fxp .d4-fxp-c[data-d4-fam="finish"] { --d4-fxp-acc: var(--status-danger-solid); }
+.ui-d4 .d4-fxp .d4-fxp-c[data-d4-fam="webhook"] { --d4-fxp-acc: var(--muted-foreground); }
+.ui-d4 .d4-fxp .d4-fxp-c:hover { border-color: color-mix(in oklab, var(--d4-fxp-acc) 50%, var(--border)); background: color-mix(in oklab, var(--d4-fxp-acc) 5%, var(--card)); box-shadow: none; }
+.ui-d4 .d4-fxp .d4-fxp-c:focus-visible { outline: 2px solid var(--d-selected-rule); outline-offset: 1px; }
+.ui-d4 .d4-fxp .d4-fxp-ti { width: 40px; height: 40px; border-radius: 12px; background: color-mix(in oklab, var(--d4-fxp-acc) 15%, var(--card)); box-shadow: none; color: color-mix(in oklab, var(--d4-fxp-acc) 82%, var(--foreground)); }
+.ui-d4 .d4-fxp .d4-fxp-ct { font-size: 0.84375rem; font-weight: 600; line-height: 1.25rem; letter-spacing: normal; color: var(--foreground); }
+.ui-d4 .d4-fxp .d4-fxp-cd { font-size: 0.75rem; font-weight: 400; line-height: 1rem; letter-spacing: normal; color: var(--muted-foreground); }
+
+/* Simulador (.fx-sim): painel flutuante sobre o canvas, não modal */
+.ui-d4 .d4-fx-page { --d4-fx-wa: oklch(0.5 0.1 170); }
+.ui-d4 .d4-fx-waon { color: rgb(255 255 255); }
+.ui-d4 .d4-fx-wapill { color: oklch(0.45 0.1 230); }
+.ui-d4 .d4-fx-simp { position: absolute; z-index: 8; top: 12px; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 10px; width: min(360px, 100% - 24px); padding: 14px; border: 1px solid var(--border); border-radius: 20px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); animation: d4-fx-sim-in var(--d-motion-panel, 240ms) var(--d-ease, ease-out); }
+.ui-d4 .d4-fx-sim-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ui-d4 .d4-fx-sim-title { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.5rem; color: var(--foreground); }
+.ui-d4 .d4-fx-sim-x { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; border-radius: 10px; background: none; color: var(--muted-foreground); cursor: pointer; }
+.ui-d4 .d4-fx-sim-x:hover { background: var(--d-field); color: var(--foreground); }
+.ui-d4 .d4-fx-sim-x:focus-visible { outline: 2px solid var(--d-selected-rule); outline-offset: 1px; }
+.ui-d4 .d4-fx-simp > header + div { flex: 1 1 auto; min-height: 0; height: auto; margin: 0 auto; }
+.ui-d4 .d4-fx-sim-hint { margin: 0; text-align: center; font-size: 0.75rem; line-height: 1rem; color: var(--muted-foreground); }
+.ui-d4 .d4-fx-sim-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ui-d4 .d4-fx-sim-skip { min-height: 32px; padding: 0 10px; border: 0; border-radius: 10px; background: none; font-size: 0.8125rem; font-weight: 500; line-height: 1.125rem; color: var(--muted-foreground); cursor: pointer; }
+.ui-d4 .d4-fx-sim-skip:hover { background: var(--d-field); color: var(--foreground); }
+.ui-d4 .d4-fx-sim-skip:disabled { opacity: 0.55; background: none; color: var(--muted-foreground); cursor: default; }
+.ui-d4 .d4-fx-sim-redo { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--card); font-size: 0.8125rem; font-weight: 600; line-height: 1.125rem; color: var(--foreground); cursor: pointer; }
+.ui-d4 .d4-fx-sim-redo:hover { background: var(--d-field); }
+.ui-d4 .d4-fx-sim-skip:focus-visible { outline: 2px solid var(--d-selected-rule); outline-offset: 1px; }
+.ui-d4 .d4-fx-sim-redo:focus-visible { outline: 2px solid var(--d-selected-rule); outline-offset: 1px; }
+
+/* Passo atual da simulação no canvas */
+.ui-d4 .d4-fx-canvas .react-flow__node.d4-fx-simnode .d4-fxc { outline: 3px solid var(--d4-fx-wa); outline-offset: 3px; }
+
+/* Prévia "Como o cliente recebe": painel ancorado à direita (dialog nativo com backdrop transparente) */
+.ui-d4 .d4-fx-prevroot[open] { align-items: stretch; justify-content: flex-end; padding: 106px 12px 12px; background: none; }
+.ui-d4 .d4-fx-prevroot::backdrop { background: none; backdrop-filter: none; }
+.ui-d4 .d4-fx-simdlg { margin: 0; max-height: none; width: min(360px, calc(100vw - 24px)); padding: 14px; border: 1px solid var(--border); border-radius: 20px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); backdrop-filter: none; animation: d4-fx-sim-in var(--d-motion-panel, 240ms) var(--d-ease, ease-out); }
+.ui-d4 .d4-fx-simdlg > div { padding: 0; gap: 10px; }
+
+@media (max-width: 760px) {
+  .ui-d4 .d4-dlgroot[open] { align-items: flex-end; padding: 0; }
+  .ui-d4 .d4-dlg { width: 100%; max-width: none; margin: 0; border-radius: 28px 28px 0 0; max-height: calc(100dvh - 40px); animation: d4-sheet-up var(--d-motion-panel, 240ms) var(--d-ease, ease-out); }
+  .ui-d4 .d4-fxp { position: fixed; left: 0; right: 0; top: auto; bottom: 0; translate: none; width: 100%; max-width: none; max-height: calc(100dvh - 40px); border-radius: 28px 28px 0 0; }
+  .ui-d4 .d4-fxp .d4-fxp-grid { grid-template-columns: 1fr; }
+  .ui-d4 .d4-fxp .d4-fxp-search { height: 44px; }
+  .ui-d4 .d4-fxp .d4-fxp-hd { padding-left: 16px; padding-right: 16px; }
+  .ui-d4 .d4-fxp .d4-fxp-body { padding-left: 16px; padding-right: 16px; }
+  .ui-d4 .d4-fx-simp { top: 8px; right: 8px; bottom: 8px; left: 8px; width: auto; }
+  .ui-d4 .d4-dlg-x { width: 44px; height: 44px; top: 12px; right: 12px; }
+  .ui-d4 .d4-fx-sim-x { width: 44px; height: 36px; }
+  .ui-d4 .d4-fx-sim-skip { min-height: 36px; }
+  .ui-d4 .d4-fx-sim-redo { min-height: 36px; }
+  .ui-d4 .d4-fx-prevroot[open] { padding: 8px; }
+  .ui-d4 .d4-fx-simdlg { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-d4 .d4-fx-simp { animation: none; }
+  .ui-d4 .d4-fx-simdlg { animation: none; }
+  .ui-d4 .d4-dlg { animation: none; }
+}

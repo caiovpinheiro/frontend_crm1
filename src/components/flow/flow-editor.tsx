@@ -176,7 +176,7 @@ function InnerEditor({ automationId }: { automationId: string }) {
   const pendingConn = useRef<{ sourceId: string; sourceHandle: string } | null>(null)
   const connectStartRef = useRef<{ sourceId: string; sourceHandle: string } | null>(null)
   const shouldFrameOpenRef = useRef(false)
-  const { fitView, screenToFlowPosition, setCenter, setViewport, getNode, getNodes } = useReactFlow()
+  const { fitView, screenToFlowPosition, setCenter, setViewport, getNode, getNodes, getViewport } = useReactFlow()
   const flowStore = useStoreApi()
 
   const logsContext = useMemo(
@@ -472,6 +472,23 @@ function InnerEditor({ automationId }: { automationId: string }) {
     return () => window.removeEventListener("keydown", onKey)
   }, [nodes, selectedNodeId, pasteNode])
 
+  // Passo atual da simulação: na nova interface o card ganha o contorno
+  // verde do protótipo (d4-fx-simnode) em vez de ficar selecionado.
+  const [simNodeId, setSimNodeId] = useState<string | null>(null)
+
+  // Protótipo: a cada avanço da simulação o passo atual é rolado para a vista.
+  useEffect(() => {
+    if (!d4 || !simNodeId) return
+    const n = getNode(simNodeId)
+    if (!n) return
+    const w = n.measured?.width ?? 320
+    const h = n.measured?.height ?? 120
+    void setCenter(n.position.x + w / 2, n.position.y + h / 2, {
+      zoom: getViewport().zoom,
+      duration: 450,
+    })
+  }, [d4, simNodeId, getNode, setCenter, getViewport])
+
   // Conjunto de nós ativos ao passar o mouse (mata o "espaguete")
   const activeNodeIds = useMemo(() => {
     if (!hovered) return null
@@ -524,6 +541,7 @@ function InnerEditor({ automationId }: { automationId: string }) {
       return {
         ...n,
         selected: n.id === selectedNodeId,
+        className: d4 && n.id === simNodeId ? "d4-fx-simnode" : undefined,
         style: {
           ...n.style,
           opacity: dimmed ? 0.28 : 1,
@@ -531,7 +549,7 @@ function InnerEditor({ automationId }: { automationId: string }) {
         },
       }
     })
-  }, [nodes, activeNodeIds, selectedNodeId])
+  }, [nodes, activeNodeIds, selectedNodeId, d4, simNodeId])
 
   const addNode = useCallback(
     (type: ActionStepType, position?: { x: number; y: number }, presetConfig?: Record<string, unknown>) => {
@@ -1033,10 +1051,13 @@ function InnerEditor({ automationId }: { automationId: string }) {
 
       <FlowSimulator
         open={simOpen}
-        onOpenChange={setSimOpen}
+        onOpenChange={(o) => {
+          setSimOpen(o)
+          if (!o) setSimNodeId(null)
+        }}
         nodes={nodes}
         edges={edges}
-        onStepChange={setSelectedNodeId}
+        onStepChange={d4 ? setSimNodeId : setSelectedNodeId}
       />
     </>
   )

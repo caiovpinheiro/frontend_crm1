@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
-import { RotateCcw, SendHorizonal, Smile } from "lucide-react"
+import { RotateCcw, SendHorizonal, Smile, X } from "lucide-react"
 import type { Edge, Node } from "@xyflow/react"
 
 import {
@@ -11,6 +11,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { useConnectedStepChannels } from "@/components/automations/step-channel-picker"
+import { cn } from "@/lib/utils"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import {
   getTemplateDetail,
   useStepTemplateCatalog,
@@ -51,7 +53,22 @@ export function FlowSimulator({
   edges: Edge[]
   onStepChange?: (nodeId: string | null) => void
 }) {
+  const d4 = useUiD4Active()
   const [sim, setSim] = useState<SimState>(emptySimState)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  // Painel D4 (não modal): foco inicial no X e devolução ao botão que abriu.
+  const openerRef = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    if (!d4) return
+    if (open) {
+      openerRef.current = document.activeElement as HTMLElement | null
+      closeRef.current?.focus()
+      return () => {
+        openerRef.current?.focus()
+        openerRef.current = null
+      }
+    }
+  }, [open, d4])
   const [draft, setDraft] = useState("")
   const [listOpen, setListOpen] = useState(false)
   const scrollerRef = useRef<HTMLDivElement>(null)
@@ -216,20 +233,20 @@ export function FlowSimulator({
     "Opções"
   const timeoutOut = current?.data.outputs.find((o) => o.key === "timeout")
 
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        size="sm"
-        showCloseButton={false}
-        panelClassName="w-[min(calc(100vw-1rem),340px)] border-0 bg-transparent shadow-none"
-        bodyClassName="flex flex-col items-center gap-2 overflow-hidden p-1"
-      >
-        <DialogTitle className="sr-only">Simular fluxo no WhatsApp</DialogTitle>
-        <DialogDescription className="sr-only">
-          Percorre o fluxo no mesmo preview do celular. Toque nos botões ou responda para avançar.
-        </DialogDescription>
+  const hintText =
+    sim.wait === "choice"
+      ? asList
+        ? "Toque na lista e escolha um item para avançar o fluxo"
+        : "Toque num botão para seguir o caminho"
+      : sim.wait === "reply"
+        ? "Digite a resposta do cliente para continuar"
+        : sim.wait === "branch"
+          ? "Escolha o caminho da condição"
+          : "Fim da simulação"
+  const canSkipReply = Boolean(timeoutOut && (sim.wait === "reply" || sim.wait === "choice"))
 
-        <WhatsAppPhoneShell
+  const phone = (
+    <WhatsAppPhoneShell
           bizName={bizName}
           bizDetail={channel?.detail}
           time={time}
@@ -313,14 +330,14 @@ export function FlowSimulator({
                       key={o.key}
                       type="button"
                       onClick={() => pickBranch(o.key, o.label)}
-                      className="mx-auto w-fit rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-[#027eb5] shadow-sm hover:bg-[#f7f8fa]"
+                      className={cn("mx-auto w-fit rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-[#027eb5] shadow-sm hover:bg-[#f7f8fa]", d4 && "d4-fx-wapill")}
                     >
                       {o.label || o.key}
                     </button>
                   ))}
                 </div>
               )}
-              {sim.wait === "done" && (
+              {sim.wait === "done" && !d4 && (
                 <button
                   type="button"
                   onClick={restart}
@@ -332,21 +349,78 @@ export function FlowSimulator({
               )}
             </div>
           </div>
-        </WhatsAppPhoneShell>
+    </WhatsAppPhoneShell>
+  )
+
+  // Nova interface: painel flutuante sobre o canvas (protótipo .fx-sim) —
+  // sem modal nem backdrop, o fluxo continua visível e interativo ao lado.
+  if (d4) {
+    if (!open) return null
+    return (
+      <section
+        role="dialog"
+        aria-modal={false}
+        aria-label="Simular fluxo"
+        className="d4-fx-simp"
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            e.stopPropagation()
+            onOpenChange(false)
+          }
+        }}
+      >
+        <header className="d4-fx-sim-hd">
+          <h2 className="d4-fx-sim-title">Simular fluxo</h2>
+          <button
+            ref={closeRef}
+            type="button"
+            className="d4-fx-sim-x"
+            aria-label="Fechar simulação"
+            onClick={() => onOpenChange(false)}
+          >
+            <X className="h-4 w-4" aria-hidden />
+          </button>
+        </header>
+        {phone}
+        <p className="d4-fx-sim-hint" aria-live="polite">
+          {hintText}
+        </p>
+        <div className="d4-fx-sim-foot">
+          <button
+            type="button"
+            className="d4-fx-sim-skip"
+            disabled={!canSkipReply}
+            onClick={() => sendReply("(sem resposta)", "timeout")}
+          >
+            Simular sem resposta
+          </button>
+          <button type="button" className="d4-fx-sim-redo" onClick={restart}>
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+            Recomeçar
+          </button>
+        </div>
+      </section>
+    )
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent
+        size="sm"
+        showCloseButton={false}
+        panelClassName="w-[min(calc(100vw-1rem),340px)] border-0 bg-transparent shadow-none"
+        bodyClassName="flex flex-col items-center gap-2 overflow-hidden p-1"
+      >
+        <DialogTitle className="sr-only">Simular fluxo no WhatsApp</DialogTitle>
+        <DialogDescription className="sr-only">
+          Percorre o fluxo no mesmo preview do celular. Toque nos botões ou responda para avançar.
+        </DialogDescription>
+
+        {phone}
 
         <div className="flex flex-col items-center gap-1">
-          <p className="shrink-0 text-center text-[11px] text-white/80">
-            {sim.wait === "choice"
-              ? asList
-                ? "Toque na lista e escolha um item para avançar o fluxo"
-                : "Toque num botão para seguir o caminho"
-              : sim.wait === "reply"
-                ? "Digite a resposta do cliente para continuar"
-                : sim.wait === "branch"
-                  ? "Escolha o caminho da condição"
-                  : "Fim da simulação"}
-          </p>
-          {timeoutOut && (sim.wait === "reply" || sim.wait === "choice") ? (
+          <p className="shrink-0 text-center text-[11px] text-white/80">{hintText}</p>
+          {canSkipReply ? (
             <button
               type="button"
               onClick={() => sendReply("(sem resposta)", "timeout")}

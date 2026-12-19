@@ -9,6 +9,8 @@ import type { Icon as LucideIcon } from "@tabler/icons-react";
 import type { ActionStepType } from "@/lib/automation-workflow";
 import { stepTypeLabel } from "@/lib/automation-workflow";
 import { cn } from "@/lib/utils";
+import { nodeFamily } from "@/lib/flow-step-adapter";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import { DISTRIBUTION_LEADS_ENTRY, STEP_GROUPS, stepColor, stepDescription, stepIcon } from "./add-step-node";
 
@@ -42,6 +44,20 @@ const GROUP_VISUAL: Record<
 };
 
 // Matching tolerante a acento (referenciamos pelos titles do STEP_GROUPS)
+// Nova interface: cor da seção pelo protótipo (d4-fx.js, --fx-eb por data-s).
+const D4_SECTION: Record<string, string> = {
+  Mensagens: "msg",
+  Salesbot: "bot",
+  Acoes: "act",
+  Logica: "logic",
+  Integracoes: "int",
+};
+
+function d4SectionKey(title: string) {
+  const norm = title.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return D4_SECTION[norm] ?? "int";
+}
+
 function visualForGroup(title: string) {
   const norm = title.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   return GROUP_VISUAL[norm] ?? {
@@ -90,6 +106,7 @@ export function StepPickerModal({
   title = "O que deseja automatizar?",
   subtitle = "Selecione um ponto de partida ou uma acao para o seu fluxo.",
 }: StepPickerModalProps) {
+  const d4 = useUiD4Active();
   const [query, setQuery] = React.useState("");
   const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -166,7 +183,7 @@ export function StepPickerModal({
             onClick={onClose}
             onWheel={stopWheel}
             onTouchMove={stopWheel}
-            className="fixed inset-0 z-70 bg-black/30 backdrop-blur-sm"
+            className={cn("fixed inset-0 z-70 bg-black/30 backdrop-blur-sm", d4 && "d4-dlgbg")}
             aria-hidden
           />
 
@@ -184,58 +201,78 @@ export function StepPickerModal({
               "w-[min(720px,calc(100vw-32px))] max-h-[min(80vh,720px)]",
               "flex flex-col overflow-hidden rounded-[var(--radius-2xl)] border border-[var(--glass-border)]",
               "bg-[var(--glass-bg-modal)] shadow-[var(--glass-shadow-lg)] backdrop-blur-xl",
+              d4 && "d4-fxp",
             )}
             onClick={(e) => e.stopPropagation()}
             onWheel={stopWheel}
             onTouchMove={stopWheel}
           >
             {/* Header glass sticky */}
-            <div className="shrink-0 border-b border-[var(--glass-border-subtle)] bg-[var(--glass-bg-overlay)] px-6 pt-6 pb-5 backdrop-blur-md sm:px-7">
+            <div
+              className={cn(
+                "shrink-0 border-b border-[var(--glass-border-subtle)] bg-[var(--glass-bg-overlay)] px-6 pt-6 pb-5 backdrop-blur-md sm:px-7",
+                d4 && "d4-fxp-hd",
+              )}
+            >
               <div className="flex items-start gap-4">
                 <span
                   className={cn(
                     "flex size-11 shrink-0 items-center justify-center rounded-2xl",
                     "bg-linear-to-br from-[var(--brand-primary)] to-[var(--brand-primary-dark)] text-white",
                     "shadow-[var(--glass-shadow)] ring-1 ring-white/40",
+                    d4 && "d4-fxp-tile",
                   )}
                 >
                   <Zap className="size-5" strokeWidth={2.4} />
                 </span>
 
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-[20px] font-bold leading-tight tracking-tighter text-[var(--text-primary)] sm:text-[22px]">
+                  <h2
+                    className={cn(
+                      "text-[20px] font-bold leading-tight tracking-tighter text-[var(--text-primary)] sm:text-[22px]",
+                      d4 && "d4-dlg-title",
+                    )}
+                  >
                     {title}
                   </h2>
-                  <p className="mt-0.5 text-[12px] font-medium tracking-tight text-[var(--text-muted)]">
+                  <p
+                    className={cn(
+                      "mt-0.5 text-[12px] font-medium tracking-tight text-[var(--text-muted)]",
+                      d4 && "d4-dlg-desc",
+                    )}
+                  >
                     {subtitle}
                   </p>
                 </div>
 
-                <div className="hidden items-center gap-2 sm:flex">
-                  <SearchInput
-                    inputRef={inputRef}
-                    value={query}
-                    onChange={setQuery}
-                  />
-                  <CloseButton onClose={onClose} />
-                </div>
+                {!d4 && (
+                  <div className="hidden items-center gap-2 sm:flex">
+                    <SearchInput
+                      inputRef={inputRef}
+                      value={query}
+                      onChange={setQuery}
+                    />
+                    <CloseButton onClose={onClose} />
+                  </div>
+                )}
 
-                <div className="sm:hidden">
-                  <CloseButton onClose={onClose} />
+                <div className={d4 ? undefined : "sm:hidden"}>
+                  <CloseButton onClose={onClose} d4={d4} />
                 </div>
               </div>
 
-              <div className="mt-3 sm:hidden">
+              <div className={cn("mt-3", d4 ? "d4-fxp-q" : "sm:hidden")}>
                 <SearchInput
                   inputRef={inputRef}
                   value={query}
                   onChange={setQuery}
+                  d4={d4}
                 />
               </div>
             </div>
 
             {/* Body */}
-            <div className="scrollbar-thin flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
+            <div className={cn("scrollbar-thin flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6", d4 && "d4-fxp-body")}>
               {filteredGroups.length === 0 ? (
                 <p className="py-12 text-center text-[13px] tracking-tight text-[var(--text-muted)]">
                   Nenhum passo encontrado para &quot;{query}&quot;.
@@ -248,8 +285,9 @@ export function StepPickerModal({
                     <section
                       key={group.title}
                       className={cn(idx > 0 && "mt-6")}
+                      data-d4-s={d4 ? d4SectionKey(group.title) : undefined}
                     >
-                      <div className="mb-3 flex items-center gap-2">
+                      <div className={cn("mb-3 flex items-center gap-2", d4 && "d4-fxp-st")}>
                         <span
                           className={cn(
                             "inline-flex size-5 shrink-0 items-center justify-center rounded-md",
@@ -268,13 +306,14 @@ export function StepPickerModal({
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      <div className={cn("grid grid-cols-1 gap-2.5 sm:grid-cols-2", d4 && "d4-fxp-grid")}>
                         {group.items.map((entry) => (
                           <StepCard
                             key={entry.label ?? entry.type}
                             type={entry.type}
                             label={entry.label}
                             description={entry.description}
+                            d4={d4}
                             onClick={() => {
                               onSelect(entry.type, entry.presetConfig);
                               onClose();
@@ -301,10 +340,12 @@ function SearchInput({
   inputRef,
   value,
   onChange,
+  d4,
 }: {
   inputRef: React.RefObject<HTMLInputElement | null>;
   value: string;
   onChange: (v: string) => void;
+  d4?: boolean;
 }) {
   return (
     <div
@@ -312,6 +353,7 @@ function SearchInput({
         "relative flex h-9 items-center gap-1.5 rounded-full border border-[var(--glass-border)]",
         "bg-[var(--input-bg)] pl-3 pr-1 transition-colors",
         "focus-within:border-[var(--brand-primary)] focus-within:ring-2 focus-within:ring-[var(--brand-primary)]/20",
+        d4 && "d4-fxp-search",
       )}
     >
       <Search className="size-3.5 shrink-0 text-[var(--text-muted)]" strokeWidth={2.2} />
@@ -332,7 +374,7 @@ function SearchInput({
   );
 }
 
-function CloseButton({ onClose }: { onClose: () => void }) {
+function CloseButton({ onClose, d4 }: { onClose: () => void; d4?: boolean }) {
   return (
     <button
       type="button"
@@ -342,6 +384,7 @@ function CloseButton({ onClose }: { onClose: () => void }) {
         "inline-flex size-9 items-center justify-center rounded-full",
         "border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] text-[var(--text-muted)]",
         "transition-colors hover:bg-[var(--glass-bg-strong)] hover:text-[var(--text-primary)] active:scale-95",
+        d4 && "d4-dlg-x",
       )}
     >
       <X className="size-4" strokeWidth={2.2} />
@@ -356,25 +399,34 @@ function StepCard({
   label,
   description,
   onClick,
+  d4,
 }: {
   type: ActionStepType;
   label?: string;
   description?: string;
   onClick: () => void;
+  d4?: boolean;
 }) {
   const Icon = stepIcon[type] ?? Sparkles;
   const color = stepColor[type] ?? "text-[var(--text-muted)]";
+  // Mesmo mapa de famílias dos cards do passo (protótipo agrupa gatilho,
+  // distribuição e transferir automação na família "brand").
+  const fam = nodeFamily(type);
+  const d4Fam =
+    type === "transfer_automation" || fam === "trigger" || fam === "distribution" ? "brand" : fam;
 
   return (
     <motion.button
       type="button"
       onClick={onClick}
-      whileTap={{ scale: 0.98 }}
-      whileHover={{ y: -1 }}
+      whileTap={d4 ? undefined : { scale: 0.98 }}
+      whileHover={d4 ? undefined : { y: -1 }}
+      data-d4-fam={d4 ? d4Fam : undefined}
       className={cn(
         "group/card flex w-full items-start gap-3 rounded-2xl border border-[var(--glass-border-subtle)] bg-[var(--glass-bg-overlay)]",
         "px-3.5 py-3 text-left transition-all duration-150",
         "hover:border-[var(--brand-primary)]/30 hover:shadow-[var(--glass-shadow)]",
+        d4 && "d4-fxp-c",
       )}
     >
       <span
@@ -383,15 +435,26 @@ function StepCard({
           "bg-[var(--glass-bg-subtle)] ring-1 ring-[var(--glass-border-subtle)] transition-all",
           "group-hover/card:bg-[var(--glass-bg-base)] group-hover/card:ring-[var(--brand-primary)]/20",
           color,
+          d4 && "d4-fxp-ti",
         )}
       >
         <Icon className="size-[18px]" strokeWidth={2.2} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[13.5px] font-bold tracking-tight text-[var(--text-primary)]">
+        <p
+          className={cn(
+            "truncate text-[13.5px] font-bold tracking-tight text-[var(--text-primary)]",
+            d4 && "d4-fxp-ct",
+          )}
+        >
           {label ?? stepTypeLabel(type)}
         </p>
-        <p className="mt-0.5 line-clamp-2 text-[11.5px] font-medium leading-snug tracking-tight text-[var(--text-muted)]">
+        <p
+          className={cn(
+            "mt-0.5 line-clamp-2 text-[11.5px] font-medium leading-snug tracking-tight text-[var(--text-muted)]",
+            d4 && "d4-fxp-cd",
+          )}
+        >
           {description ?? stepDescription[type] ?? ""}
         </p>
       </div>

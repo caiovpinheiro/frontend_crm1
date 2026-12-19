@@ -1,6 +1,9 @@
 "use client"
 
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
+
+import { cn } from "@/lib/utils"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import {
   ArrowLeft,
   CheckCheck,
@@ -268,6 +271,20 @@ export function WhatsAppCustomerPreview({
     stepType !== "send_whatsapp_media" &&
     !isProduct
 
+  const d4 = useUiD4Active()
+  // Painel D4 ancorado ao canvas do fluxo: mede o .d4-fx-canvas ao abrir e
+  // ajusta o padding do <dialog> (fallback 106/12/12 no CSS).
+  useLayoutEffect(() => {
+    if (!d4 || !open) return
+    const dlg = document.querySelector<HTMLElement>("dialog.d4-fx-prevroot")
+    const canvas = document.querySelector(".d4-fx-canvas")?.getBoundingClientRect()
+    if (dlg && canvas) {
+      const top = Math.max(12, Math.round(canvas.top) + 12)
+      const right = Math.max(12, Math.round(window.innerWidth - canvas.right) + 12)
+      const bottom = Math.max(12, Math.round(window.innerHeight - canvas.bottom) + 12)
+      dlg.style.padding = `${top}px ${right}px ${bottom}px`
+    }
+  }, [d4, open])
   const [listOpen, setListOpen] = useState(false)
   const [reply, setReply] = useState<string | null>(null)
   const [hint, setHint] = useState<string | null>(null)
@@ -310,10 +327,44 @@ export function WhatsAppCustomerPreview({
       <DialogContent
         size="sm"
         showCloseButton={false}
-        panelClassName="w-[min(calc(100vw-1rem),340px)] border-0 bg-transparent shadow-none"
+        className={d4 ? "d4-fx-prevroot" : undefined}
+        onKeyDown={
+          d4
+            ? (e) => {
+                if (e.key === "Escape") {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  reset()
+                  onOpenChange(false)
+                }
+              }
+            : undefined
+        }
+        panelClassName={
+          d4
+            ? "d4-fx-simdlg w-[min(calc(100vw-1rem),340px)] border-0 bg-transparent shadow-none"
+            : "w-[min(calc(100vw-1rem),340px)] border-0 bg-transparent shadow-none"
+        }
         bodyClassName="flex flex-col items-center gap-2 overflow-hidden p-1"
       >
-        <DialogTitle className="sr-only">Preview WhatsApp — {bizName}</DialogTitle>
+        {d4 ? (
+          <header className="d4-fx-sim-hd">
+            <DialogTitle className="d4-fx-sim-title">Como o cliente recebe</DialogTitle>
+            <button
+              type="button"
+              className="d4-fx-sim-x"
+              aria-label="Fechar prévia"
+              onClick={() => {
+                reset()
+                onOpenChange(false)
+              }}
+            >
+              <X className="h-4 w-4" aria-hidden />
+            </button>
+          </header>
+        ) : (
+          <DialogTitle className="sr-only">Preview WhatsApp — {bizName}</DialogTitle>
+        )}
         <DialogDescription className="sr-only">
           Simulação do que o cliente vê no WhatsApp. Toque nos botões para testar.
         </DialogDescription>
@@ -340,7 +391,7 @@ export function WhatsAppCustomerPreview({
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13px] font-semibold leading-tight">{bizName}</p>
-                <p className="truncate text-[10px] text-white/75">{bizDetail || "online"}</p>
+                <p className={cn("truncate text-[10px] text-white/75", d4 && "d4-fx-waon")}>{bizDetail || "online"}</p>
               </div>
               <Video className="h-3.5 w-3.5 opacity-90" />
               <Phone className="h-3.5 w-3.5 opacity-90" />
@@ -401,7 +452,7 @@ export function WhatsAppCustomerPreview({
                             key={c.id}
                             type="button"
                             onClick={() => tap(c)}
-                            className="flex w-full items-center justify-center gap-1 border-t border-[#e9edef] py-1 text-[11px] font-medium text-[#027eb5] first:border-t-0 hover:bg-[#f7f8fa]"
+                            className={cn("flex w-full items-center justify-center gap-1 border-t border-[#e9edef] py-1 text-[11px] font-medium text-[#027eb5] first:border-t-0 hover:bg-[#f7f8fa]", d4 && "d4-fx-wapill")}
                           >
                             <ChoiceIcon kind={c.kind} />
                             {c.title}
@@ -414,7 +465,7 @@ export function WhatsAppCustomerPreview({
                       <button
                         type="button"
                         onClick={() => setListOpen(true)}
-                        className="-mx-1.5 mt-0.5 flex w-[calc(100%+0.75rem)] items-center justify-center gap-1 border-t border-[#e9edef] py-1 text-[11px] font-medium text-[#027eb5] hover:bg-[#f7f8fa]"
+                        className={cn("-mx-1.5 mt-0.5 flex w-[calc(100%+0.75rem)] items-center justify-center gap-1 border-t border-[#e9edef] py-1 text-[11px] font-medium text-[#027eb5] hover:bg-[#f7f8fa]", d4 && "d4-fx-wapill")}
                       >
                         <List className="h-3 w-3" />
                         {listButton}
@@ -494,7 +545,7 @@ export function WhatsAppCustomerPreview({
           </div>
         </div>
 
-        <p className="shrink-0 text-center text-[11px] text-white/80">
+        <p className={d4 ? "d4-fx-sim-hint shrink-0 text-center" : "shrink-0 text-center text-[11px] text-white/80"}>
           {asList
             ? `Toque em “${listButton}” e escolha um item — é o que o cliente envia de volta`
             : choices.length
