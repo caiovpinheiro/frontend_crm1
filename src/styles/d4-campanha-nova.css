@@ -153,7 +153,6 @@
   .ui-d4 .d4-cn-step-l > strong { font: 600 var(--text-caption)/var(--text-caption-lh) var(--font-sans); overflow-wrap: anywhere; }
   .ui-d4 .d4-cn-step-l > .d4-meta { display: none; }
   .ui-d4 .d4-cn-row2 { grid-template-columns: minmax(0, 1fr); }
-  .ui-d4 .d4-cn-main { padding: 16px; }
   .ui-d4 .d4-cn-foot > .d4-btn { flex: 1 1 auto; min-height: 44px; }
   .ui-d4 .d4-cn-foot > .d4-btn-primary { flex: 1 1 100%; order: -1; min-height: 48px; }
   .ui-d4 .d4-cn-seg { justify-self: stretch; }
@@ -168,5 +167,4 @@
   .ui-d4 .d4-cn-foot > .d4-btn { min-height: 44px; }
   .ui-d4 .d4-cn-check, .ui-d4 .d4-cn-opt { min-height: 52px; }
   .ui-d4 .d4-cn-back { min-height: 44px; }
-  .ui-d4 .d4-cn-step { min-height: 52px; }
 }
