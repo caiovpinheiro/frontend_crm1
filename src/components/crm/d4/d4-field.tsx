@@ -190,7 +190,12 @@ export type D4MoneyInputProps = Omit<ComponentPropsWithRef<"input">, "type" | "i
   onValueChange?: (formatted: string) => void;
 };
 
-/** Valor em reais: prefixo "R$" fixo, teclado numérico, números alinhados. O texto segue como a pessoa digitou. */
+/**
+ * Valor em reais: prefixo "R$" fixo, teclado numérico, números alinhados. O texto segue como a pessoa digitou.
+ * O "R$" é do campo: `value`/`defaultValue` e o que `onValueChange` entrega vão SEM "R$" ("18.400,50").
+ * Se a pessoa colar "R$ 18.400", o texto fica como veio até sair do campo; ao sair,
+ * `onValueChange` devolve "18.400,00" (sem o "R$"), e o prefixo não se repete.
+ */
 export function D4MoneyInput({ className, onValueChange, onBlur, ...props }: D4MoneyInputProps) {
   const c = useControlProps(props);
   return (

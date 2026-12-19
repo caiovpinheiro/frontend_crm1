@@ -53,7 +53,7 @@ function Campos({ estado }: { estado: Estado }) {
         <D4Textarea defaultValue="Cliente indicado pelo parceiro." readOnly={ro} showCount maxLength={200} />
       </D4Field>
       <D4Field label="Valor" error={e("Informe um valor maior que zero.")} disabled={off}>
-        <D4MoneyInput defaultValue={erro ? "" : "R$ 1.250,00"} readOnly={ro} />
+        <D4MoneyInput defaultValue={erro ? "" : "1.250,00"} readOnly={ro} />
       </D4Field>
       <D4Field label="Telefone" error={e("Telefone incompleto.")} disabled={off}>
         <D4PhoneInput defaultValue={erro ? "(11) 9999" : "(11) 98888-7766"} readOnly={ro} />

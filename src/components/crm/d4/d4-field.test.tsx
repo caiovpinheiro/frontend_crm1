@@ -128,6 +128,13 @@ describe("controles de texto", () => {
     expect(fn).not.toHaveBeenCalled();
   });
 
+  it("texto com R$ colado: onValueChange devolve sem R$ (um só prefixo na tela)", () => {
+    render(<D4MoneyInput aria-label="Valor" defaultValue="R$ 1.250,00" onValueChange={fn} />);
+    fireEvent.blur(screen.getByLabelText("Valor"));
+    expect(fn).toHaveBeenCalledWith("1.250,00");
+    expect(screen.getAllByText("R$")).toHaveLength(1);
+  });
+
   it("valor ilegível não é mexido", () => {
     render(<D4MoneyInput aria-label="Valor" value="abc" onChange={fn} onValueChange={fn} />);
     fireEvent.blur(screen.getByLabelText("Valor"));
