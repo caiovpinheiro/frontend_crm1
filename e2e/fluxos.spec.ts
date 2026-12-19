@@ -322,7 +322,11 @@ test("Configurações: menu das seções e cabeçalho", async ({ page, ui, pageE
     await expect(menu).toBeVisible();
     await expect(menu.getByRole("group", { name: "Conta" })).toBeVisible();
     await expect(menu.getByRole("link", { name: "Tags" })).toHaveAttribute("aria-current", "page");
-    await expect(page.locator(".d4-set-sub")).toHaveText("Configurações › CRM & Dados");
+    // O caminho da seção é a dica ao lado do título.
+    await page.getByRole("button", { name: "Sobre esta tela" }).click();
+    await expect(page.locator(".d4-hint-pop")).toHaveText("Configurações › CRM & Dados");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".d4-hint-pop")).toHaveCount(0);
     // Conteúdo de Tags: cartão com "Nova tag" e a tabela com uso e ações.
     const tabela = page.getByRole("table", { name: "Tags" });
     await expect(page.getByRole("button", { name: "Nova tag" })).toBeVisible();
@@ -340,7 +344,7 @@ test("Configurações: menu das seções e cabeçalho", async ({ page, ui, pageE
     await expect(page).toHaveURL(/\/settings\/channels/);
     await expect(menu.getByRole("link", { name: "Canais" })).toHaveAttribute("aria-current", "page");
   } else {
-    await expect(page.locator(".d4-setnav, .d4-set-head")).toHaveCount(0);
+    await expect(page.locator(".d4-setnav, .d4-ph")).toHaveCount(0);
   }
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);

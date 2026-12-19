@@ -633,7 +633,15 @@ export default function V2ContactsClientPage() {
             </PeriodCalendarButton>
           }
           actions={<ViewToggle value={view} onChange={setView} />}
-          d4Slots={{ tools: <ViewToggle value={view} onChange={setView} /> }}
+          d4Slots={{
+            tools: <ViewToggle value={view} onChange={setView} />,
+            primary: canCreateContact ? (
+              <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={() => setCreateOpen(true)}>
+                <IconPlus aria-hidden />
+                <span>Novo contato</span>
+              </button>
+            ) : undefined,
+          }}
           menuSlot={
             <ActionsMenu
               canCreate={canCreateContact}
@@ -1135,8 +1143,10 @@ function ActionsMenu({
   canImport?: boolean;
   canExport?: boolean;
 }) {
+  // Nova interface: criar é o botão principal do cabeçalho, fora do menu.
+  const d4 = useUiD4Active();
   const items = [
-    canCreate
+    canCreate && !d4
       ? { icon: <IconPlus size={14} stroke={2.6} />, label: "Adicionar contato", onClick: onAdd, primary: true as const }
       : null,
     canExport
