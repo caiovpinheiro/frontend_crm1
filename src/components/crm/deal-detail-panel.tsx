@@ -9,6 +9,7 @@ import {
   Draggable,
   type DropResult,
 } from "@hello-pangea/dnd"
+import { d4Scale } from "@/lib/ui-variant"
 import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import {
@@ -544,7 +545,7 @@ export function DealDetailPanel({
   const onResizeMove = useCallback((e: MouseEvent) => {
     const start = resizeRef.current
     if (!start) return
-    const delta = e.clientX - start.startX
+    const delta = (e.clientX - start.startX) / d4Scale()
     const next = Math.min(
       SIDEBAR_WIDTH_MAX,
       Math.max(SIDEBAR_WIDTH_MIN, start.startWidth + delta),

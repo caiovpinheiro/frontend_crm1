@@ -15,6 +15,7 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { d4Scale } from "@/lib/ui-variant";
 import { cn } from "@/lib/utils";
 
 // SSR-safe layout effect — no cliente roda sync antes do paint (evita
@@ -65,7 +66,7 @@ export function ColumnResizer({
   useEffect(() => {
     if (!dragging) return;
     const onMove = (e: PointerEvent) => {
-      const raw = e.clientX - startXRef.current;
+      const raw = (e.clientX - startXRef.current) / d4Scale();
       // Para coluna direita: arrastar para a ESQUERDA (delta negativo) aumenta a largura.
       const delta = direction === "left" ? -raw : raw;
       const next = Math.min(max, Math.max(min, startValueRef.current + delta));

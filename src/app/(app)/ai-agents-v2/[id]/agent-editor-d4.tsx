@@ -148,7 +148,7 @@ export function AgentEditorD4(props: AgentEditorD4Props) {
     if (!bar || !el || bar.scrollWidth <= bar.clientWidth) return;
     const b = bar.getBoundingClientRect();
     const r = el.getBoundingClientRect();
-    if (r.left < b.left || r.right > b.right) bar.scrollLeft += r.left - b.left - (b.width - r.width) / 2;
+    if (r.left < b.left || r.right > b.right) bar.scrollLeft += (r.left - b.left - (b.width - r.width) / 2) * (bar.offsetWidth / b.width || 1);
   }, [tab.id, testOpen]);
 
   React.useEffect(() => {

@@ -75,7 +75,12 @@ export function useCardColumns(ref: React.RefObject<HTMLElement | null>): void {
         const solo = wide[i] || ((wide[i - 1] ?? true) && (wide[i + 1] ?? true));
         el.style.gridColumn = solo ? "1 / -1" : String(columns.get(el) ?? 1);
       });
-      const heights = items.map((el) => Math.ceil(el.getBoundingClientRect().height));
+      // Em px de layout: o rect vem multiplicado pela escala da página (`--v2-scale`).
+      const heights = items.map((el) => {
+        const r = el.getBoundingClientRect();
+        const scale = el.offsetWidth > 0 && r.width > 0 ? r.width / el.offsetWidth : 1;
+        return Math.ceil(r.height / scale - 0.01);
+      });
       const places = placeCards(
         items.map((el, i) => ({ height: heights[i], wide: wide[i], column: columns.get(el) })),
         gap,
