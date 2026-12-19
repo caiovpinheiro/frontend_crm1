@@ -53,3 +53,13 @@ export function uiVariantBootScript(
   if (!toggleEnabled) return "";
   return `if (localStorage.getItem(${JSON.stringify(UI_VARIANT_STORAGE_KEY)}) === "d4") el.classList.add(${JSON.stringify(UI_D4_CLASS)});`;
 }
+
+/** Escala geral da D4 (`--d-scale`, d4-tokens.css); 1 na interface atual.
+ *  Converte px da janela (cursor, `innerWidth`) em px de layout do `.v2-root`. */
+export function d4Scale(): number {
+  if (typeof window === "undefined") return 1;
+  const v = parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue("--d-scale"),
+  );
+  return v > 0 ? v : 1;
+}

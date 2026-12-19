@@ -2,18 +2,22 @@
 
 import { useSyncExternalStore } from "react";
 
+import { d4Scale } from "@/lib/ui-variant";
+
 function subscribe(onChange: () => void) {
   window.addEventListener("resize", onChange);
   return () => window.removeEventListener("resize", onChange);
 }
 
-const getSnapshot = () => window.innerWidth;
 /** Desktop típico: o SSR/hidratação aposta em desktop (ver `useIsDesktop`). */
 const getServerSnapshot = () => 1280;
 
-/** Largura da janela em px, reativa ao resize. */
-export function useViewportWidth(): number {
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+const getLayoutSnapshot = () => Math.round(window.innerWidth / d4Scale());
+
+/** Largura da janela em px de layout (dentro da escala da D4), reativa ao
+ *  resize; na interface atual é a própria largura da janela. */
+export function useLayoutViewportWidth(): number {
+  return useSyncExternalStore(subscribe, getLayoutSnapshot, getServerSnapshot);
 }
 
 /** NavRail recolhida / expandida (`--nav-rail-w`, publicado pelo `NavRailV2`). */
