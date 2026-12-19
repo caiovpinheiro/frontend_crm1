@@ -51,5 +51,7 @@ export function uiVariantBootScript(
   toggleEnabled: boolean = isUiD4ToggleEnabled(),
 ): string {
   if (!toggleEnabled) return "";
-  return `if (localStorage.getItem(${JSON.stringify(UI_VARIANT_STORAGE_KEY)}) === "d4") el.classList.add(${JSON.stringify(UI_D4_CLASS)});`;
+  // O modo salvo da barra lateral entra junto, para a página já nascer na largura
+  // certa. Mesmas chaves e mesmo corte de 1100px do NavRailV2 (use-nav-rail-mode).
+  return `if (localStorage.getItem(${JSON.stringify(UI_VARIANT_STORAGE_KEY)}) === "d4") { el.classList.add(${JSON.stringify(UI_D4_CLASS)}); el.dataset.navMode = localStorage.getItem("crm:sidebar-expanded") === "1" && window.innerWidth >= 1100 ? "expanded" : localStorage.getItem("crm:sidebar-compact") === "1" ? "compact" : "hybrid"; }`;
 }

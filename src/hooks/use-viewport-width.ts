@@ -19,20 +19,23 @@ export function useViewportWidth(): number {
 /** NavRail recolhida / expandida (`--nav-rail-w`, publicado pelo `NavRailV2`). */
 export const NAV_RAIL_COLLAPSED_PX = 72;
 export const NAV_RAIL_EXPANDED_PX = 220;
+/** Nova interface (D4), por modo (`html.ui-d4[data-nav-mode]` em globals-v2.css). */
+const NAV_RAIL_D4_PX: Record<string, number> = { hybrid: 84, compact: 64, expanded: 232 };
 
 function subscribeNavRail(onChange: () => void) {
   const observer = new MutationObserver(onChange);
   observer.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["data-nav-expanded"],
+    attributeFilter: ["data-nav-expanded", "data-nav-mode"],
   });
   return () => observer.disconnect();
 }
 
 const getNavRailSnapshot = () =>
-  document.documentElement.dataset.navExpanded === "true"
+  NAV_RAIL_D4_PX[document.documentElement.dataset.navMode ?? ""] ??
+  (document.documentElement.dataset.navExpanded === "true"
     ? NAV_RAIL_EXPANDED_PX
-    : NAV_RAIL_COLLAPSED_PX;
+    : NAV_RAIL_COLLAPSED_PX);
 
 /** Largura atual da NavRail em px (a preferência do usuário muda a área útil). */
 export function useNavRailWidth(): number {
