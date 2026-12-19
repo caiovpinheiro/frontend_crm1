@@ -123,7 +123,7 @@ export function DistributionD4() {
       const qs = params.toString();
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     },
-    [router, pathname, searchParams],
+    [router, pathname, searchParams, setLiveDept],
   );
 
   // "Ver: Inteligente | Por Leads" é só visualização (como na clássica): não troca o motor da organização.

@@ -366,6 +366,17 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
                 <IconUsersGroup aria-hidden />
                 <span>Segmentos</span>
               </Link>
+              <button
+                type="button"
+                className="d4-btn"
+                data-variant="icon"
+                disabled={props.refreshing}
+                aria-label={props.refreshing ? "Atualizando campanhas" : "Atualizar campanhas"}
+                title={updatedTime ? `Atualizar · atualizado às ${updatedTime}` : "Atualizar"}
+                onClick={props.onRefresh}
+              >
+                <IconRefresh aria-hidden />
+              </button>
             </>
           }
           primary={newButton}
@@ -382,31 +393,31 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
               {props.channelDown ? <ChannelCallout notice={props.channelDown} /> : null}
 
               <div className="d4-ag-tools d4-cpn-tools">
-      <div className="d4-ag-filters d4-cpn-chips" role="group" aria-label="Filtrar por status">
-        {CAMPAIGN_STATUS_FILTERS.map((f) => {
-          const label = f.value === "FAILED" ? "Com erro" : f.label;
-          const ChipIcon = f.value ? BADGES[f.value as CampaignStatus]?.icon : undefined;
-          const count =
-            f.value === ""
-              ? (kpiItems?.length ?? undefined)
-              : kpiItems
-                ? (counts[f.value as CampaignStatus] ?? 0)
-                : undefined;
-          return (
-            <button
-              key={f.value || "all"}
-              type="button"
-              className="d4-tchip"
-              aria-pressed={filter === f.value}
-              onClick={() => props.onFilterChange(f.value)}
-            >
-              {ChipIcon ? React.createElement(ChipIcon, { "aria-hidden": true }) : null}
-              {label} {count === undefined ? null : <span className="d4-ag-n">{nf(count)}</span>}
-            </button>
-          );
-        })}
-      </div>
-            <label className="d4-cpn-sort">
+                <div className="d4-ag-filters d4-cpn-chips" role="group" aria-label="Filtrar por status">
+                  {CAMPAIGN_STATUS_FILTERS.map((f) => {
+                    const label = f.value === "FAILED" ? "Com erro" : f.label;
+                    const ChipIcon = f.value ? BADGES[f.value as CampaignStatus]?.icon : undefined;
+                    const count =
+                      f.value === ""
+                        ? (kpiItems?.length ?? undefined)
+                        : kpiItems
+                          ? (counts[f.value as CampaignStatus] ?? 0)
+                          : undefined;
+                    return (
+                      <button
+                        key={f.value || "all"}
+                        type="button"
+                        className="d4-tchip"
+                        aria-pressed={filter === f.value}
+                        onClick={() => props.onFilterChange(f.value)}
+                      >
+                        {ChipIcon ? React.createElement(ChipIcon, { "aria-hidden": true }) : null}
+                        {label} {count === undefined ? null : <span className="d4-ag-n">{nf(count)}</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+                <label className="d4-cpn-sort">
                 <IconArrowsSort aria-hidden />
                 <span className="d4-sr">Ordenar campanhas</span>
                 <select value={props.sortKey} onChange={(e) => props.onSortChange(e.target.value as CampaignSortKey)}>
@@ -416,9 +427,8 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
                     </option>
                   ))}
                 </select>
-            </label>
+                </label>
               </div>
-
 
               {body}
             </div>

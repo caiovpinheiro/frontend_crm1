@@ -3,15 +3,12 @@
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4Hint } from "@/components/crm/d4/d4-hint";
 import * as React from "react";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconArrowLeft, IconSettings } from "@tabler/icons-react";
+import { IconSettings } from "@tabler/icons-react";
 
 import {
-  PAGE_HEADER_STICKY_ATTR,
   PageChrome,
   PageHeader,
-  usePublishStickyChromeHeight,
   type PageHeaderBack,
 } from "@/components/crm/page-header";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
