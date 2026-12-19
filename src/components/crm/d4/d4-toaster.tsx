@@ -12,6 +12,8 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { useAnySheetOpen } from "@/components/crm/d4/d4-sheet-open";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { useTopDialogNode } from "@/components/ui/top-dialog";
 
 /**
@@ -80,6 +82,10 @@ function usePauseOnFocus(host: HTMLElement | null) {
 export function D4Toaster() {
   const host = React.useSyncExternalStore(noopSubscribe, getHost, () => null);
   const top = useTopDialogNode();
+  const sheetOpen = useAnySheetOpen();
+  const phone = useMediaQuery("(max-width: 760px)");
+  // Celular com janela, painel ou folha aberta: embaixo ficam os botões deles; os avisos vão ao topo (área segura).
+  const atTop = phone && (Boolean(top) || sheetOpen);
 
   // Layout effect: o contêiner muda de pai antes da pintura (sem piscar).
   React.useLayoutEffect(() => {
@@ -98,12 +104,12 @@ export function D4Toaster() {
   return createPortal(
     <Toaster
       className="d4-toaster"
-      position="bottom-center"
+      position={atTop ? "top-center" : "bottom-center"}
       theme="light"
       richColors={false}
       closeButton
       offset={24}
-      mobileOffset={{ bottom: 96, left: 12, right: 12 }}
+      mobileOffset={atTop ? { top: "calc(env(safe-area-inset-top, 0px) + 12px)", left: 12, right: 12 } : { bottom: 96, left: 12, right: 12 }}
       icons={ICONS}
       toastOptions={{ closeButtonAriaLabel: "Fechar aviso" }}
     />,

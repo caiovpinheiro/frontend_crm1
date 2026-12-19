@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 
 import { useModalPortalContainer } from "@/components/ui/modal-portal-context";
 import { useKeyboardInset } from "@/hooks/use-keyboard-inset";
+import { useSheetOpenMark } from "@/components/crm/d4/d4-sheet-open";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 import { d4Scale } from "@/lib/ui-variant";
@@ -294,6 +295,7 @@ function LayerPanel({
   const rootRef = React.useRef<HTMLDivElement>(null);
   const phone = useMediaQuery("(max-width: 760px)");
   const asSheet = sheet && phone;
+  useSheetOpenMark(asSheet);
   const placement = useLayerPosition(!asSheet, anchor, panelRef, { side, align, offset, scaled: true });
   const dismiss = useLayerDismiss(true, anchor, panelRef, onClose);
   useKeyboardInset(rootRef, asSheet);

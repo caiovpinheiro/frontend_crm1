@@ -195,6 +195,34 @@ describe("D4Toaster na janela de cima", () => {
     });
   });
 
+  it("celular: com janela aberta os avisos vão ao topo; sem janela ficam embaixo", async () => {
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      value: (q: string) => ({ matches: /max-width: 760px/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }),
+    });
+    await act(async () => root.render(<D4Toaster />));
+    await act(async () => {
+      toast("Oi", { duration: 60000 });
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    const pos = () => document.querySelector("[data-sonner-toaster]")!.getAttribute("data-y-position");
+    expect(pos()).toBe("bottom");
+    const dlg = document.body.appendChild(document.createElement("dialog"));
+    let un = () => {};
+    await act(async () => {
+      un = registerTopDialog(dlg);
+    });
+    expect(pos()).toBe("top");
+    await act(async () => {
+      dlg.remove();
+      un();
+    });
+    expect(pos()).toBe("bottom");
+    await act(async () => {
+      toast.dismiss();
+    });
+  });
+
   it("janela sobre janela: vai para a de cima", async () => {
     await act(async () => root.render(<D4Toaster />));
     const hostEl = document.querySelector(".d4-toast-host")!;

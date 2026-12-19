@@ -12,6 +12,7 @@ import {
 } from "@tabler/icons-react";
 
 import { useModalPortalContainer } from "@/components/ui/modal-portal-context";
+import { useSheetOpenMark } from "@/components/crm/d4/d4-sheet-open";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
@@ -134,6 +135,7 @@ export const D4MenuLayer = React.forwardRef<HTMLDivElement, D4MenuLayerProps>(fu
   const menuRef = React.useRef<HTMLDivElement | null>(null);
   const phone = useMediaQuery("(max-width: 760px)");
   const asSheet = sheet && phone;
+  useSheetOpenMark(asSheet);
   const placement = useLayerPosition(!asSheet, anchor, menuRef, { side, align, offset });
   const dismiss = useLayerDismiss(true, anchor, menuRef, (reason) => onClose(reason === "esc"));
   const ready = asSheet || placement !== null;
