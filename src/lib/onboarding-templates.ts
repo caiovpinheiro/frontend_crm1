@@ -218,7 +218,7 @@ export const PIPELINE_TEMPLATES: Record<PipelineTemplateId, PipelineTemplate> = 
 };
 
 export const PIPELINE_TEMPLATE_LIST: PipelineTemplate[] = [
-  PIPELINE_TEMPLATES.educational,
-  PIPELINE_TEMPLATES.saas,
   PIPELINE_TEMPLATES.generic,
+  PIPELINE_TEMPLATES.saas,
+  PIPELINE_TEMPLATES.educational,
 ];

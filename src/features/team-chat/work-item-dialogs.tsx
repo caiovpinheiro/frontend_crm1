@@ -242,7 +242,7 @@ export function CreateWorkItemDialog({
         value={body}
         onChange={(e) => setBody(e.target.value)}
         className={cn(formControlClass, "h-32 resize-none py-2")}
-        placeholder={"- Ligar para o aluno\n- Enviar proposta"}
+        placeholder={"- Ligar para o cliente\n- Enviar proposta"}
       />
     </FormDialog>
   );

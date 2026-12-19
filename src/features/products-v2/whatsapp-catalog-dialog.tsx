@@ -12,6 +12,7 @@ import {
   formDialogCancelClass,
   formDialogPrimaryClass,
 } from "@/components/ui/form-dialog";
+import { Input } from "@/components/ui/input";
 import { apiFetch, parseApiResponse } from "@/lib/api";
 
 const MODE_OPTIONS = [
@@ -41,7 +42,14 @@ type SendMode = (typeof MODE_OPTIONS)[number]["value"];
 
 type SettingsPayload = {
   sendMode?: SendMode;
+  /** Título da seção na lista de catálogo (padrão "Produtos"). */
+  listSectionTitle?: string;
+  listSectionTitleDefault?: string;
+  listSectionTitleMax?: number;
 };
+
+const DEFAULT_SECTION_TITLE = "Produtos";
+const SECTION_TITLE_MAX = 24;
 
 type CatalogPayload = {
   connected?: boolean;
@@ -60,6 +68,7 @@ export function WhatsAppCatalogDialog({
 }) {
   const qc = useQueryClient();
   const [sendMode, setSendMode] = React.useState<SendMode>("normal");
+  const [sectionTitle, setSectionTitle] = React.useState("");
 
   const settingsQ = useQuery({
     queryKey: ["products-whatsapp-settings"],
@@ -83,12 +92,21 @@ export function WhatsAppCatalogDialog({
     if (settingsQ.data?.sendMode) setSendMode(settingsQ.data.sendMode);
   }, [settingsQ.data?.sendMode]);
 
+  React.useEffect(() => {
+    if (typeof settingsQ.data?.listSectionTitle === "string") {
+      setSectionTitle(settingsQ.data.listSectionTitle);
+    }
+  }, [settingsQ.data?.listSectionTitle]);
+
+  const sectionDefault = settingsQ.data?.listSectionTitleDefault ?? DEFAULT_SECTION_TITLE;
+  const sectionMax = settingsQ.data?.listSectionTitleMax ?? SECTION_TITLE_MAX;
+
   const saveMut = useMutation({
     mutationFn: async (next: SendMode) => {
       const res = await apiFetch("/api/products/whatsapp-settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sendMode: next }),
+        body: JSON.stringify({ sendMode: next, listSectionTitle: sectionTitle.trim() || null }),
       });
       return parseApiResponse<SettingsPayload>(res, "Erro ao salvar modo de envio");
     },
@@ -158,6 +176,26 @@ export function WhatsAppCatalogDialog({
               onValueChange={(v) => setSendMode(v as SendMode)}
               triggerClassName="h-10 w-full text-[13px]"
             />
+          </div>
+          <div>
+            <label
+              htmlFor="whatsapp-list-section-title"
+              className="mb-2 block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]"
+            >
+              Título da lista de produtos
+            </label>
+            <Input
+              id="whatsapp-list-section-title"
+              value={sectionTitle}
+              maxLength={sectionMax}
+              placeholder={sectionDefault}
+              onChange={(e) => setSectionTitle(e.target.value)}
+              className="h-10 text-[13px]"
+            />
+            <p className="mt-1 text-[12px] text-[var(--text-secondary)]">
+              Aparece no topo da lista quando 2 ou mais produtos vão pelo catálogo.
+              Vazio usa “{sectionDefault}”. Até {sectionMax} caracteres.
+            </p>
           </div>
           <div className="rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] px-3 py-2.5 text-[13px] leading-relaxed text-[var(--text-secondary)]">
             {catalog?.canUseCatalog ? (

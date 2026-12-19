@@ -66,8 +66,9 @@ export default function OnboardingWizard({ initialOrganization }: Props) {
     initialOrganization?.primaryColor ?? "#1e3a8a",
   );
 
+  // Modelo neutro pré-marcado; os de nicho ficam como opção.
   const [templateId, setTemplateId] =
-    useState<PipelineTemplateId>("educational");
+    useState<PipelineTemplateId>("generic");
 
   const [team, setTeam] = useState<TeamInvite[]>([]);
 

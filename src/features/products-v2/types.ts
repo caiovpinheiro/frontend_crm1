@@ -153,7 +153,7 @@ export type ProductDetail = {
   plans: ProductPlan[];
   courseConfig: {
     id: string;
-    mode: CourseMode;
+    mode: CourseMode | null;
     level: CourseLevel | null;
     grau: string | null;
     semester: number | null;

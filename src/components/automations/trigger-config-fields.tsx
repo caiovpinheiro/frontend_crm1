@@ -1220,7 +1220,7 @@ function LeadDistributedFields({
       <p className="text-xs text-muted-foreground">
         Disparado automaticamente quando a distribuição inteligente atribui um
         consultor humano (vindo da IA ou sem responsável) — inclusive se o
-        aluno já teve atendimento humano nesta conversa. Não re-dispara em
+        contato já teve atendimento humano nesta conversa. Não re-dispara em
         transferência entre consultores. Use a mensagem WhatsApp com{" "}
         <span className="font-medium text-foreground">Enviar como → Responsável</span>{" "}
         e tokens{" "}
