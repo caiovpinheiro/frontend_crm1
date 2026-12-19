@@ -177,6 +177,24 @@ describe("D4Toaster na janela de cima", () => {
     });
   });
 
+  it("foco no aviso pausa (expande) e sair do foco solta; se o sonner ganhar pausa própria, este teste avisa", async () => {
+    await act(async () => root.render(<D4Toaster />));
+    await act(async () => {
+      toast.success("Salvo", { duration: 60000 });
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    const li = () => document.querySelector<HTMLElement>("[data-sonner-toast]")!;
+    const close = document.querySelector<HTMLButtonElement>("[data-close-button]")!;
+    expect(li().getAttribute("data-expanded")).toBe("false");
+    await act(async () => close.focus());
+    expect(li().getAttribute("data-expanded")).toBe("true");
+    await act(async () => close.blur());
+    expect(li().getAttribute("data-expanded")).toBe("false");
+    await act(async () => {
+      toast.dismiss();
+    });
+  });
+
   it("janela sobre janela: vai para a de cima", async () => {
     await act(async () => root.render(<D4Toaster />));
     const hostEl = document.querySelector(".d4-toast-host")!;

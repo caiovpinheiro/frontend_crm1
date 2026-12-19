@@ -44,23 +44,16 @@ const ICONS = {
   close: <IconX aria-hidden="true" />,
 };
 
-export function D4Toaster() {
-  const host = React.useSyncExternalStore(noopSubscribe, getHost, () => null);
-  const top = useTopDialogNode();
-
-  // Layout effect: o contêiner muda de pai antes da pintura (sem piscar).
-  React.useLayoutEffect(() => {
-    if (!host) return;
-    const parent: HTMLElement = top && top.isConnected ? top : document.body;
-    if (host.parentNode !== parent) parent.appendChild(host);
-  }, [host, top]);
-  React.useLayoutEffect(() => {
-    if (!host) return;
-    return () => host.remove();
-  }, [host]);
-
-  // Pausa ao focar. O sonner só pausa com o mouse em cima ("expanded"); pelo teclado o aviso sumiria
-  // sob o foco. Foco dentro da lista de avisos vale como mouse entrando, e foco saindo como mouse saindo.
+/**
+ * Pausa o aviso enquanto há foco nele (teclado, leitor de tela).
+ *
+ * Gambiarra isolada e conferida: o sonner instalado (2.0.7) NÃO tem opção própria. Ele só pausa o
+ * tempo com o mouse em cima (`onMouseEnter`/`onMouseLeave` da lista) e o foco apenas devolve o foco
+ * ao sair; sem isto o aviso sumiria sob o foco de quem navega por teclado. Por isso o foco dentro
+ * da lista dispara os mesmos `mouseover`/`mouseout` sintéticos (React traduz para onMouseEnter/Leave).
+ * Se uma versão futura do sonner pausar por foco, apague esta função (o teste de foco avisa).
+ */
+function usePauseOnFocus(host: HTMLElement | null) {
   React.useEffect(() => {
     if (!host) return;
     const lista = (n: EventTarget | null) =>
@@ -82,6 +75,24 @@ export function D4Toaster() {
       host.removeEventListener("focusout", sai);
     };
   }, [host]);
+}
+
+export function D4Toaster() {
+  const host = React.useSyncExternalStore(noopSubscribe, getHost, () => null);
+  const top = useTopDialogNode();
+
+  // Layout effect: o contêiner muda de pai antes da pintura (sem piscar).
+  React.useLayoutEffect(() => {
+    if (!host) return;
+    const parent: HTMLElement = top && top.isConnected ? top : document.body;
+    if (host.parentNode !== parent) parent.appendChild(host);
+  }, [host, top]);
+  React.useLayoutEffect(() => {
+    if (!host) return;
+    return () => host.remove();
+  }, [host]);
+
+  usePauseOnFocus(host);
 
   if (!host) return null;
   return createPortal(
