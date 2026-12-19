@@ -9,7 +9,9 @@ test("Inbox: abre a conversa e prepara uma resposta", async ({ page, ui, pageErr
   await page.goto("/inbox");
   const titulo = ui === "d4" ? "Inbox" : "Caixa de entrada";
   await expect(page.getByRole("heading", { name: titulo, exact: true }).first()).toBeVisible();
-  await page.getByText("Ana Beatriz Costa").first().click();
+  // Na D4 o 1º texto com o nome é o rótulo invisível do botão (1px); clica no cartão.
+  if (ui === "d4") await page.locator(".d4-cvi", { hasText: "Ana Beatriz Costa" }).first().click();
+  else await page.getByText("Ana Beatriz Costa").first().click();
   await expect(page.getByText("Selecione uma conversa")).toHaveCount(0);
   await expect(page.getByText("Top! Manda a proposta por favor").first()).toBeVisible();
   const composer = page.getByPlaceholder(/Escreva uma mensagem/i);

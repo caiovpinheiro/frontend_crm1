@@ -29,6 +29,14 @@ import { byStart, hhmm, keyOf, longDay, shortDay, typeOf, type Item } from "./ta
 export const GRID_H0 = 7;
 export const GRID_H1 = 21;
 export const HPX = 52;
+
+/** Distância do cursor ao topo do elemento em px de layout: a tela pode estar
+ *  em escala (`--v2-scale`), e o cursor e o rect vêm em px da janela. */
+export function layoutY(clientY: number, el: HTMLElement): number {
+  const r = el.getBoundingClientRect();
+  const scale = el.offsetHeight > 0 && r.height > 0 ? r.height / el.offsetHeight : 1;
+  return (clientY - r.top) / scale;
+}
 const MIN_DUR = 20;
 const WEEK_ABBR = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
@@ -135,7 +143,7 @@ export function TimeGridD4({
   }, [rangeKey]);
 
   function minuteAt(e: { clientY: number }, col: HTMLElement, offset: number, step: number) {
-    const y = e.clientY - col.getBoundingClientRect().top - offset;
+    const y = layoutY(e.clientY, col) - offset;
     const m = h0 * 60 + Math.round(((y / HPX) * 60) / step) * step;
     return Math.max(0, Math.min(24 * 60 - step, m));
   }
@@ -147,7 +155,7 @@ export function TimeGridD4({
   function onColClick(e: MouseEvent<HTMLUListElement>, day: Date) {
     // Só o vazio da coluna cria; pelo teclado, "Nova tarefa".
     if (e.target !== e.currentTarget) return;
-    const y = e.clientY - e.currentTarget.getBoundingClientRect().top;
+    const y = layoutY(e.clientY, e.currentTarget);
     const m = h0 * 60 + Math.floor(((y / HPX) * 60) / 30) * 30;
     onCreateAt(at(day, m));
   }
@@ -245,7 +253,7 @@ export function TimeGridD4({
                         aria-haspopup="dialog"
                         aria-label={eventLabel(ev.item, now)}
                         onDragStart={(e) => {
-                          drag.current = { id: a.id, offset: e.clientY - e.currentTarget.getBoundingClientRect().top };
+                          drag.current = { id: a.id, offset: layoutY(e.clientY, e.currentTarget) };
                           e.dataTransfer.setData("text/plain", a.id);
                           e.dataTransfer.effectAllowed = "move";
                         }}

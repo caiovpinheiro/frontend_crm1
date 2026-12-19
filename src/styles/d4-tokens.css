@@ -499,3 +499,13 @@
   --ctl-bg-hover: var(--d-chrome-hover);
   --ctl-shadow: var(--elev-1);
 }
+
+/* ── Escala (CRM) ──
+   O protótipo é desenhado em escala 1. No computador com mouse isso deixava a
+   D4 maior que a interface atual (0.93) e que o WhatsApp Web; 0.88 leva a
+   mensagem a ~13px e o card do Kanban fica do tamanho que já tinha. É o único
+   lugar que define o tamanho geral: não reduza fonte por tela. */
+:root.ui-d4 { --d-scale: 1; }
+@media (min-width: 768px) and (pointer: fine) {
+  :root.ui-d4 { --d-scale: 0.88; }
+}
