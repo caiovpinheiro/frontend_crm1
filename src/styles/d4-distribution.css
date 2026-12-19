@@ -26,11 +26,12 @@
 .ui-d4 .d4-dist-depts > .d4-seg-item { width: auto; padding: 0 14px; white-space: nowrap; }
 .ui-d4 .d4-dist-kpis .d4-kpi-value { display: flex; align-items: baseline; gap: 6px; }
 /* A dica do indicador fica embaixo do número (protótipo), não ao lado. */
-.ui-d4 .d4-dist-kpis .d4-kpi-foot { flex: 1 1 100%; }
+.ui-d4 .d4-dist-kpis .d4-kpi-foot { width: 100%; }
 /* Ícone do cartão na cor do assunto (como o do indicador). */
 .ui-d4 .d4-dist-card .d4-scard-ic[data-d4-tone] { background: var(--d4-t-soft); color: var(--d4-t-fg); }
 /* "Ver: Inteligente | Por Leads": segunda linha discreta, só olhar. */
 .ui-d4 .d4-dist-viewbar { display: flex; align-items: center; gap: 8px; }
+.ui-d4 .d4-dist-viewbar .d4-seg > .d4-seg-item { width: auto; padding: 0 14px; white-space: nowrap; }
 .ui-d4 .d4-dist-pager { display: inline-flex; align-items: center; gap: 8px; }
 .ui-d4 .d4-dist-pager > .d4-btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }
 
@@ -316,4 +317,5 @@
 /* Celular: os filtros em seleção ocupam duas colunas, para o conteúdo começar mais alto. */
 @media (max-width: 720px) {
   .ui-d4 .d4-dist-tools .d4-lp-select { flex: 1 1 calc(50% - 6px); min-width: 0; }
+  .ui-d4 .d4-dist-viewbar .d4-seg { height: 44px; }
 }
