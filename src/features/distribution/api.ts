@@ -11,6 +11,7 @@
 
 import { apiUrl } from "@/lib/api";
 import { isPageMockMode } from "@/lib/page-mock-mode";
+import { isPreviewMode } from "@/lib/preview-mode";
 
 import type {
   AgentOnlineStatus,
@@ -82,7 +83,8 @@ async function sendJson<T>(
 }
 
 export function fetchResponsibles(): Promise<ResponsiblesResponse> {
-  if (isPageMockMode()) {
+  // No preview o `fetch` é atendido por `preview-mocks` (mudanças ficam em memória).
+  if (isPageMockMode() && !isPreviewMode()) {
     return Promise.resolve(MOCK_DISTRIBUTION_RESPONSIBLES);
   }
   return getJson<ResponsiblesResponse>(
@@ -191,7 +193,8 @@ export function fetchPending(opts?: {
   cursor?: string | null;
   limit?: number;
 }): Promise<PendingResponse> {
-  if (isPageMockMode()) {
+  // No preview o `fetch` é atendido por `preview-mocks` (mudanças ficam em memória).
+  if (isPageMockMode() && !isPreviewMode()) {
     return Promise.resolve(MOCK_DISTRIBUTION_PENDING);
   }
   const sp = new URLSearchParams();

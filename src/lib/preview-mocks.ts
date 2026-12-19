@@ -1231,6 +1231,131 @@ function contactTimelineMock(id: string) {
   return items.sort((a, b) => b.at.localeCompare(a.at));
 }
 
+/* ═══════════════════════════════════════════════════════════════════
+   DISTRIBUIÇÃO (/widgets/distribution) — equipe, fila, logs, departamentos,
+   expediente e configurações. Mudanças valem até recarregar.
+══════════════════════════════════════════════════════════════════ */
+
+const distAgo = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+
+const DIST_DEPTS: {
+  id: string; name: string; color: string; icon: string; createdAt: string;
+  distributionEnabled: boolean; operatingHours: { start: string; end: string; weekdays: number[] };
+}[] = [
+  { id: "d-com", name: "Comercial", color: "#2563EB", icon: "briefcase", createdAt: "2026-01-10T10:00:00Z", distributionEnabled: true, operatingHours: { start: "08:00", end: "20:00", weekdays: [1, 2, 3, 4, 5] } },
+  { id: "d-pre", name: "Pré-vendas", color: "#C026D3", icon: "phone", createdAt: "2026-01-10T10:00:00Z", distributionEnabled: true, operatingHours: { start: "08:00", end: "18:00", weekdays: [1, 2, 3, 4, 5] } },
+  { id: "d-sup", name: "Suporte", color: "#0EA5E9", icon: "headset", createdAt: "2026-01-10T10:00:00Z", distributionEnabled: true, operatingHours: { start: "07:00", end: "22:00", weekdays: [1, 2, 3, 4, 5, 6] } },
+  { id: "d-suc", name: "Sucesso do cliente", color: "#16A34A", icon: "heart", createdAt: "2026-01-10T10:00:00Z", distributionEnabled: false, operatingHours: { start: "09:00", end: "18:00", weekdays: [1, 2, 3, 4, 5] } },
+];
+
+type DistPerson = {
+  userId: string; name: string; email: string; role: string; participates: boolean;
+  queueLimit: number; volume: number; type: string | null; paused: boolean; preLunchStopMinutes: number;
+  lastExecutionAt: string | null; deptIds: string[]; deptWeights: Record<string, number | null>;
+  status: "ONLINE" | "AWAY" | "OFFLINE"; hasSchedule: boolean; queueCount: number;
+  /** Motivos que não dependem dos campos editáveis (horário, tipo, departamento). */
+  fixed: string[]; systemOnline: boolean; lastSeenAt: string | null;
+  schedule: { startTime: string; lunchStart: string; lunchEnd: string; endTime: string; timezone: string; weekdays: number[]; saturdayEnabled?: boolean; saturdayStart?: string; saturdayEnd?: string };
+  visibleInCoverage: boolean;
+};
+
+const distSched = (startTime: string, lunchStart: string, lunchEnd: string, endTime: string, sat?: [string, string]) => ({
+  startTime, lunchStart, lunchEnd, endTime, timezone: "America/Sao_Paulo", weekdays: [1, 2, 3, 4, 5],
+  ...(sat ? { saturdayEnabled: true, saturdayStart: sat[0], saturdayEnd: sat[1] } : { saturdayEnabled: false }),
+});
+
+function distPerson(p: Partial<DistPerson> & Pick<DistPerson, "userId" | "name" | "email">): DistPerson {
+  return {
+    role: "AGENT", participates: true, queueLimit: 8, volume: 1, type: null, paused: false,
+    preLunchStopMinutes: 30, lastExecutionAt: distAgo(30), deptIds: ["d-com"], deptWeights: {},
+    status: "ONLINE", hasSchedule: true, queueCount: 0, fixed: [], systemOnline: true, lastSeenAt: distAgo(1),
+    schedule: distSched("08:00", "12:00", "13:00", "18:00"), visibleInCoverage: true, ...p,
+  };
+}
+
+/** Um responsável para cada motivo de bloqueio (e três elegíveis). */
+const DIST_PEOPLE: DistPerson[] = [
+  distPerson({ userId: "u-mock-1", name: "Ana Souza", email: "ana@example.com", role: "MANAGER", type: "Graduação", volume: 3, queueLimit: 10, queueCount: 4, deptIds: ["d-com", "d-pre"], deptWeights: { "d-pre": 2 }, schedule: distSched("08:00", "12:00", "13:00", "18:00", ["08:00", "12:00"]) }),
+  distPerson({ userId: "u-mock-2", name: "Bruno Lima", email: "bruno@example.com", type: "Empresas", volume: 2, queueLimit: 6, queueCount: 3, deptIds: ["d-com"] }),
+  distPerson({ userId: "u-mock-3", name: "Carla Mendes", email: "carla@example.com", type: "Pós-graduação", volume: 3, queueLimit: 12, queueCount: 5, paused: true, status: "AWAY", deptIds: ["d-pre", "d-com"], lastSeenAt: distAgo(40) }),
+  distPerson({ userId: "u-mock-4", name: "Diego Rocha", email: "diego@example.com", type: "Graduação", queueLimit: 8, queueCount: 0, status: "OFFLINE", systemOnline: false, lastSeenAt: distAgo(300), deptIds: ["d-sup"] }),
+  distPerson({ userId: "u-mock-5", name: "Eduarda Nunes", email: "eduarda@example.com", participates: false, queueLimit: 0, volume: 0, status: "OFFLINE", systemOnline: false, lastSeenAt: distAgo(1500), deptIds: [], hasSchedule: false }),
+  distPerson({ userId: "u-mock-6", name: "Fábio Teixeira", email: "fabio@example.com", type: "Graduação", queueLimit: 10, queueCount: 2, deptIds: ["d-pre"], fixed: ["OUTSIDE_WORKING_HOURS"], schedule: distSched("13:00", "17:00", "18:00", "22:00") }),
+  distPerson({ userId: "u-mock-7", name: "Gabriela Prado", email: "gabriela@example.com", type: "Empresas", queueLimit: 8, queueCount: 3, deptIds: ["d-com"], fixed: ["PRE_LUNCH"], schedule: distSched("08:00", "12:00", "13:00", "18:00") }),
+  distPerson({ userId: "u-mock-8", name: "Henrique Alves", email: "henrique@example.com", type: "Graduação", queueLimit: 6, queueCount: 4, deptIds: ["d-sup"], fixed: ["PRE_END"], schedule: distSched("07:00", "11:30", "12:30", "15:00") }),
+  distPerson({ userId: "u-mock-9", name: "Isabela Costa", email: "isabela@example.com", type: "Graduação", queueLimit: 6, queueCount: 6, deptIds: ["d-sup", "d-suc"] }),
+  distPerson({ userId: "u-mock-10", name: "João Pedro Reis", email: "joao@example.com", type: "Pós-graduação", queueLimit: 8, queueCount: 1, deptIds: ["d-pre"], fixed: ["TYPE_INCOMPATIBLE"] }),
+  distPerson({ userId: "u-mock-11", name: "Karina Duarte", email: "karina@example.com", type: null, queueLimit: 8, queueCount: 2, deptIds: ["d-suc"], fixed: ["DEPARTMENT_MISMATCH"], schedule: distSched("09:00", "12:00", "13:00", "18:00") }),
+  distPerson({ userId: "u-mock-12", name: "Tiago Moreira", email: "tiago@example.com", type: "Graduação", volume: 3, queueLimit: 12, queueCount: 5, deptIds: ["d-pre", "d-com"] }),
+  distPerson({ userId: "u-mock-13", name: "Lúcia Ferraz", email: "lucia@example.com", role: "ADMIN", queueLimit: 0, volume: 1, participates: false, status: "ONLINE", deptIds: [], visibleInCoverage: false }),
+];
+
+/** Motivos de bloqueio de agora: parte vem dos campos editáveis, parte é fixa. */
+function distReasons(p: DistPerson): string[] {
+  const out: string[] = [];
+  if (!p.participates) out.push("INACTIVE");
+  if (p.status === "OFFLINE") out.push("OFFLINE");
+  if (p.paused) out.push("ON_PAUSE");
+  out.push(...p.fixed);
+  if (p.participates && p.queueCount >= p.queueLimit) out.push("QUEUE_LIMIT_REACHED");
+  return out;
+}
+
+function distDto(p: DistPerson) {
+  const reasons = distReasons(p);
+  return {
+    userId: p.userId, name: p.name, email: p.email, avatarUrl: null, role: p.role, participates: p.participates,
+    queueLimit: p.queueLimit, volume: p.volume, type: p.type, paused: p.paused, preLunchStopMinutes: p.preLunchStopMinutes,
+    lastExecutionAt: p.lastExecutionAt,
+    departments: p.deptIds.map((id) => ({ id, name: DIST_DEPTS.find((d) => d.id === id)?.name ?? id, weight: p.deptWeights[id] ?? null })),
+    status: p.status, hasSchedule: p.hasSchedule, schedule: p.hasSchedule ? p.schedule : null,
+    queueCount: p.queueCount, eligible: reasons.length === 0, blockedReasons: reasons,
+    systemOnline: p.systemOnline, lastSeenAt: p.lastSeenAt,
+  };
+}
+
+type DistPending = { id: string; number: number; label: string; channel: string; departmentId: string; attempts: number; minutes: number; triggerSource: string };
+const DIST_PENDING: DistPending[] = [
+  { id: "dp-1", number: 5124, label: "Sérgio Paiva", channel: "WHATSAPP", departmentId: "d-suc", attempts: 7, minutes: 35, triggerSource: "INBOUND" },
+  { id: "dp-2", number: 5121, label: "Patrícia Ribeiro", channel: "WHATSAPP", departmentId: "d-suc", attempts: 5, minutes: 23, triggerSource: "INBOUND" },
+  { id: "dp-3", number: 5122, label: "Mariana Kato", channel: "INSTAGRAM", departmentId: "d-suc", attempts: 2, minutes: 9, triggerSource: "AUTOMATION" },
+  { id: "dp-4", number: 5123, label: "Otávio Brandão", channel: "WEBCHAT", departmentId: "d-suc", attempts: 1, minutes: 1, triggerSource: "AI_AGENT" },
+];
+
+const DIST_SETTINGS = { respectDepartment: true, autoOnInbound: true, enabled: true, fallbackDepartmentId: null as string | null, mode: "smart" as "smart" | "leads" };
+
+type DistLog = { id: string; success: boolean; reason: string; triggerSource: string; userId: string | null; name: string | null; contact: string; phone: string; number: number; dept: string | null; minutes: number };
+const DIST_LOGS: DistLog[] = [
+  { id: "dl-1", success: true, reason: "ASSIGNED", triggerSource: "INBOUND", userId: "u-mock-1", name: "Ana Souza", contact: "Marina Duarte", phone: "+5511999990101", number: 5130, dept: "d-com", minutes: 2 },
+  { id: "dl-2", success: false, reason: "QUEUED", triggerSource: "INBOUND", userId: null, name: null, contact: "Sérgio Paiva", phone: "+5511999990102", number: 5124, dept: "d-suc", minutes: 35 },
+  { id: "dl-3", success: true, reason: "ASSIGNED", triggerSource: "AUTOMATION", userId: "u-mock-12", name: "Tiago Moreira", contact: "Rafael Nogueira", phone: "+5511999990103", number: 5129, dept: "d-pre", minutes: 6 },
+  { id: "dl-4", success: false, reason: "NO_ELIGIBLE_RESPONSIBLE", triggerSource: "RETRY", userId: null, name: null, contact: "Patrícia Ribeiro", phone: "+5511999990104", number: 5121, dept: "d-suc", minutes: 11 },
+  { id: "dl-5", success: true, reason: "ASSIGNED", triggerSource: "INBOUND", userId: "u-mock-2", name: "Bruno Lima", contact: "Camila Torres", phone: "+5511999990105", number: 5128, dept: "d-com", minutes: 14 },
+  { id: "dl-6", success: true, reason: "ASSIGNED", triggerSource: "AI_AGENT", userId: "u-mock-12", name: "Tiago Moreira", contact: "Lucas Prado", phone: "+5511999990106", number: 5127, dept: "d-pre", minutes: 22 },
+  { id: "dl-7", success: false, reason: "NO_DEPARTMENT", triggerSource: "INBOUND", userId: null, name: null, contact: "Contato sem departamento", phone: "+5511999990107", number: 5126, dept: null, minutes: 31 },
+  { id: "dl-8", success: true, reason: "ASSIGNED", triggerSource: "MANUAL", userId: "u-mock-1", name: "Ana Souza", contact: "Helena Martins", phone: "+5511999990108", number: 5125, dept: "d-com", minutes: 47 },
+  { id: "dl-9", success: false, reason: "DISTRIBUTION_DISABLED", triggerSource: "INBOUND", userId: null, name: null, contact: "Eduardo Lacerda", phone: "+5511999990109", number: 5118, dept: "d-sup", minutes: 95 },
+  { id: "dl-10", success: true, reason: "ASSIGNED", triggerSource: "RETRY", userId: "u-mock-4", name: "Diego Rocha", contact: "Fernanda Lopes", phone: "+5511999990110", number: 5117, dept: "d-sup", minutes: 130 },
+  { id: "dl-11", success: false, reason: "RETIRED_WHATSAPP_CHANNEL", triggerSource: "INBOUND", userId: null, name: null, contact: "Contato do canal antigo", phone: "+5511999990111", number: 5110, dept: "d-com", minutes: 210 },
+  { id: "dl-12", success: true, reason: "ASSIGNED", triggerSource: "INBOUND", userId: "u-mock-2", name: "Bruno Lima", contact: "Paulo Sampaio", phone: "+5511999990112", number: 5109, dept: "d-com", minutes: 260 },
+];
+
+function distEvaluate() {
+  return DIST_PEOPLE.filter((p) => p.participates).map((p) => {
+    const r = distReasons(p);
+    return { userId: p.userId, name: p.name, eligible: r.length === 0, blockedReasons: r, queueCount: p.queueCount };
+  });
+}
+
+function distPickNext(deptId?: string) {
+  const ok = DIST_PEOPLE.filter((p) => distReasons(p).length === 0 && (!deptId || !DIST_SETTINGS.respectDepartment || p.deptIds.includes(deptId)));
+  return ok.sort((a, b) => a.queueCount - b.queueCount)[0] ?? null;
+}
+
+function distScheduleBody(init?: RequestInit) {
+  return parseMockBody(init) as Record<string, unknown>;
+}
+
 const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandler }[] = [
   /* ── Auth ── */
   {
@@ -1269,12 +1394,157 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
     test: (u) => u.pathname === "/api/settings/permissions",
     handler: () => ({ scopeGrants: { canViewAll: true, canAssign: true, canResolve: true, canDelete: false } }),
   },
+  /* ── Distribuição: departamentos (lista e edição) ── */
   {
     test: (u) => u.pathname === "/api/settings/departments",
-    handler: () => [
-      { id: "dept-vendas", name: "Vendas", color: "#3B82F6", icon: "briefcase", createdAt: "2026-01-10T10:00:00Z" },
-      { id: "dept-suporte", name: "Suporte", color: "#10B981", icon: "headset", createdAt: "2026-01-10T10:00:00Z" },
-    ],
+    handler: () => DIST_DEPTS.map((d) => ({ ...d, _count: { conversations: 12, members: DIST_PEOPLE.filter((p) => p.deptIds.includes(d.id)).length } })),
+  },
+  {
+    test: (u, m) => m === "PUT" && /^\/api\/settings\/departments\/[^/]+$/.test(u.pathname),
+    handler: (u, init) => {
+      const d = DIST_DEPTS.find((x) => x.id === u.pathname.split("/").pop());
+      if (d) Object.assign(d, parseMockBody(init));
+      return d ?? { ok: true };
+    },
+  },
+
+  /* ── Distribuição: equipe, fila, simulação, logs e configurações ── */
+  {
+    test: (u, m) => m === "GET" && u.pathname === "/api/distribution/responsibles",
+    handler: () => ({ responsibles: DIST_PEOPLE.map(distDto) }),
+  },
+  {
+    test: (u, m) => m === "PATCH" && /^\/api\/distribution\/responsibles\/[^/]+$/.test(u.pathname),
+    handler: (u, init) => {
+      const p = DIST_PEOPLE.find((x) => x.userId === u.pathname.split("/").pop());
+      if (!p) return { ok: true };
+      const b = parseMockBody(init) as Record<string, unknown> & { schedule?: Partial<DistPerson["schedule"]>; departmentIds?: string[] };
+      for (const k of ["participates", "paused", "queueLimit", "volume", "type", "preLunchStopMinutes"] as const) {
+        if (b[k] !== undefined) (p as Record<string, unknown>)[k] = b[k];
+      }
+      if (b.departmentIds) p.deptIds = b.departmentIds;
+      if (b.departmentWeights) p.deptWeights = b.departmentWeights as Record<string, number | null>;
+      if (b.schedule) { p.schedule = { ...p.schedule, ...b.schedule }; p.hasSchedule = true; }
+      return { responsible: distDto(p) };
+    },
+  },
+  {
+    test: (u, m) => m === "POST" && /^\/api\/distribution\/responsibles\/[^/]+\/redistribute$/.test(u.pathname),
+    handler: (u, init) => {
+      const src = DIST_PEOPLE.find((x) => x.userId === u.pathname.split("/")[4]);
+      const b = parseMockBody(init) as { mode?: string; recipientUserIds?: string[]; queueScope?: string };
+      const total = src?.queueCount ?? 0;
+      if (!src || total === 0) return { result: { moved: 0, skipped: 0, total, recipients: [] } };
+      const scope = b.queueScope === "entrada" ? Math.ceil(total * 0.6) : b.queueScope === "aguardando" ? Math.floor(total * 0.4) : total;
+      if (b.mode === "to_pending") {
+        src.queueCount -= scope;
+        for (let i = 0; i < scope; i++) DIST_PENDING.push({ id: `dp-r${Date.now()}-${i}`, number: 5200 + i, label: `Conversa de ${src.name.split(" ")[0]} ${i + 1}`, channel: "WHATSAPP", departmentId: src.deptIds[0] ?? "d-com", attempts: 0, minutes: 0, triggerSource: "REDISTRIBUTE" });
+        return { result: { moved: scope, skipped: 0, total, recipients: [] } };
+      }
+      const pool = DIST_PEOPLE.filter((x) => x.userId !== src.userId && (b.mode === "specific" ? (b.recipientUserIds ?? []).includes(x.userId) : distReasons(x).length === 0));
+      const got = new Map<string, number>();
+      let moved = 0;
+      for (let i = 0; i < scope; i++) {
+        const to = pool.filter((x) => x.queueCount < x.queueLimit).sort((a, c) => a.queueCount - c.queueCount)[0];
+        if (!to) break;
+        to.queueCount += 1; moved += 1; got.set(to.userId, (got.get(to.userId) ?? 0) + 1);
+      }
+      src.queueCount -= moved;
+      return { result: { moved, skipped: scope - moved, total, recipients: [...got].map(([userId, received]) => ({ userId, name: DIST_PEOPLE.find((x) => x.userId === userId)?.name ?? null, received })) } };
+    },
+  },
+  {
+    test: (u, m) => m === "POST" && /^\/api\/agents\/[^/]+\/status$/.test(u.pathname),
+    handler: (u, init) => {
+      const p = DIST_PEOPLE.find((x) => x.userId === u.pathname.split("/")[3]);
+      const st = (parseMockBody(init) as { status?: DistPerson["status"] }).status;
+      if (p && st) { p.status = st; p.systemOnline = st === "ONLINE"; }
+      return { ok: true, status: st };
+    },
+  },
+  {
+    test: (u, m) => m === "GET" && u.pathname === "/api/distribution/pending",
+    handler: () => ({
+      total: DIST_PENDING.length, nextCursor: null,
+      pending: DIST_PENDING.map((q) => {
+        const dep = DIST_DEPTS.find((d) => d.id === q.departmentId);
+        return { id: q.id, number: q.number, dealId: null, contactId: `ct-${q.id}`, label: q.label, channel: q.channel, departmentId: q.departmentId, departmentName: dep?.name ?? null, distributionType: null, triggerSource: q.triggerSource, attempts: q.attempts, lastAttemptAt: distAgo(1), createdAt: distAgo(q.minutes) };
+      }),
+    }),
+  },
+  {
+    test: (u, m) => m === "POST" && u.pathname === "/api/distribution/pending/retry",
+    handler: () => {
+      if (!DIST_SETTINGS.enabled) return { resolved: 0, cancelled: 0, pending: DIST_PENDING.length, skipReason: "DISTRIBUTION_DISABLED", skipMessage: "A distribuição está desligada." };
+      let resolved = 0;
+      for (let i = DIST_PENDING.length - 1; i >= 0; i--) {
+        const to = distPickNext(DIST_PENDING[i]!.departmentId);
+        if (to) { to.queueCount += 1; DIST_PENDING.splice(i, 1); resolved += 1; } else DIST_PENDING[i]!.attempts += 1;
+      }
+      return { resolved, cancelled: 0, pending: DIST_PENDING.length };
+    },
+  },
+  {
+    test: (u, m) => m === "POST" && u.pathname === "/api/distribution/simulate",
+    handler: () => {
+      const evaluated = distEvaluate();
+      if (!DIST_SETTINGS.enabled) return { success: false, reason: "DISTRIBUTION_DISABLED", selectedUserId: null, selectedUserName: null, evaluated };
+      const to = distPickNext();
+      return to
+        ? { success: true, reason: "ASSIGNED", selectedUserId: to.userId, selectedUserName: to.name, evaluated }
+        : { success: false, reason: "NO_ELIGIBLE_RESPONSIBLE", selectedUserId: null, selectedUserName: null, evaluated };
+    },
+  },
+  {
+    test: (u) => u.pathname === "/api/distribution/settings",
+    handler: (_u, init) => {
+      if ((init?.method ?? "GET").toUpperCase() === "PUT") Object.assign(DIST_SETTINGS, parseMockBody(init));
+      return { ...DIST_SETTINGS };
+    },
+  },
+  {
+    test: (u, m) => m === "GET" && u.pathname === "/api/distribution/logs",
+    handler: () => ({
+      nextCursor: null,
+      items: DIST_LOGS.map((l) => ({
+        id: l.id, createdAt: distAgo(l.minutes), success: l.success, reason: l.reason, triggerSource: l.triggerSource,
+        selectedUserId: l.userId, selectedUserName: l.name, contactId: `ct-${l.id}`, contactName: l.contact, contactPhone: l.phone,
+        conversationId: `cv-${l.id}`, conversationNumber: l.number, departmentId: l.dept, departmentName: DIST_DEPTS.find((d) => d.id === l.dept)?.name ?? null,
+      })),
+    }),
+  },
+  {
+    test: (u, m) => m === "GET" && u.pathname === "/api/distribution/department-stats",
+    handler: () => ({
+      departments: DIST_DEPTS.map((d, i) => ({
+        departmentId: d.id, departmentName: d.name, distributed: [18, 9, 12, 4][i]!, distributedByAi: [5, 2, 6, 0][i]!,
+        pending: DIST_PENDING.filter((q) => q.departmentId === d.id).length,
+      })),
+    }),
+  },
+  {
+    test: (u, m) => m === "GET" && u.pathname === "/api/agents/schedules",
+    handler: () => ({
+      agents: DIST_PEOPLE.map((p) => ({
+        id: p.userId, name: p.name, email: p.email, role: p.role, avatarUrl: null, schedule: p.hasSchedule ? p.schedule : null,
+        participates: p.participates, visibleInCoverage: p.visibleInCoverage,
+        agentStatus: { status: p.status, updatedAt: distAgo(5) },
+        departments: p.deptIds.map((id) => { const d = DIST_DEPTS.find((x) => x.id === id)!; return { id, name: d.name, color: d.color }; }),
+      })),
+    }),
+  },
+  {
+    test: (u, m) => m === "PUT" && /^\/api\/agents\/[^/]+\/schedule$/.test(u.pathname),
+    handler: (u, init) => {
+      const p = DIST_PEOPLE.find((x) => x.userId === u.pathname.split("/")[3]);
+      const { participates, visibleInCoverage, ...sch } = distScheduleBody(init);
+      if (p) {
+        p.schedule = { ...p.schedule, ...(sch as Partial<DistPerson["schedule"]>) }; p.hasSchedule = true;
+        if (typeof participates === "boolean") p.participates = participates;
+        if (typeof visibleInCoverage === "boolean") p.visibleInCoverage = visibleInCoverage;
+      }
+      return { ...(p?.schedule ?? {}), participates: p?.participates, visibleInCoverage: p?.visibleInCoverage };
+    },
   },
 
   /* ── Demandas ── */
