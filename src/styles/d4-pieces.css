@@ -194,7 +194,7 @@
   .ui-d4 .d4-btn-primary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ui-d4 .d4-btn-primary:where(:has(> span)) { width: var(--control-h-md); padding: 0; }
   .ui-d4 .d4-seg-item > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .ui-d4 .d4-seg-item { width: 44px; padding: 0; justify-content: center; }
+  .ui-d4 .d4-seg-item:where(:has(> svg)) { width: 44px; padding: 0; justify-content: center; }
 }
 
 /* ═══ Menu "⋯ Mais ações" (K15) ═══ */
