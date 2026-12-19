@@ -7,6 +7,13 @@ import { anyLayerOpen } from "@/components/crm/d4/d4-layer";
 import { useDialogContext } from "@/components/ui/dialog-context";
 import { ModalPortalContext } from "@/components/ui/modal-portal-context";
 import { registerTopDialog } from "@/components/ui/top-dialog";
+import {
+  escapeKeyHandler,
+  useDialogLabels,
+  useNativeCloseAsRequest,
+  useOpenerFocusReturn,
+  useShowModal,
+} from "@/components/ui/dialog-d4-shared";
 import { useKeyboardInset } from "@/hooks/use-keyboard-inset";
 import { cn } from "@/lib/utils";
 
@@ -20,33 +27,6 @@ const SIZE_CLASS: Record<DialogSize, string> = {
   xl: "max-w-[920px]",
   "2xl": "max-w-[1140px]",
 };
-
-const FIELD =
-  'input:not([type="hidden"]):not(:disabled), textarea:not(:disabled), select:not(:disabled), [role="combobox"]:not(:disabled), [data-dropdown-trigger]:not(:disabled)';
-const CONTROL = 'button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])';
-
-/** 1º campo; sem campo, 1º botão do conteúdo. Nunca o X nem o cabeçalho. No toque, o painel (não abre o teclado). */
-function focusInitial(panel: HTMLElement) {
-  const marked = panel.querySelector<HTMLElement>("[data-autofocus]");
-  const usable = (sel: string) =>
-    [...panel.querySelectorAll<HTMLElement>(sel)].find(
-      (el) => !el.closest('[data-d4-part="dlg-close"], [data-d4-part="dlg-head"], [aria-hidden="true"]') &&
-        el.getAttribute("aria-label") !== "Fechar" &&
-        (el.checkVisibility?.() ?? true),
-    );
-  const touch = window.matchMedia?.("(pointer: coarse)").matches;
-  const target = touch ? panel : (marked ?? usable(FIELD) ?? usable(CONTROL) ?? panel);
-  target.focus({ preventScroll: true });
-}
-
-/** Quem abriu. Item de menu some ao abrir a janela: vale o botão que dá nome ao menu. */
-function resolveOpener(el: Element | null): HTMLElement | null {
-  if (!(el instanceof HTMLElement) || el === document.body) return null;
-  const menu = el.closest('[role="menu"]');
-  if (!menu) return el;
-  const trigger = document.getElementById(menu.getAttribute("aria-labelledby") ?? "");
-  return trigger ?? el;
-}
 
 /**
  * Janela da D4 (protótipo `dialog.dlg`). Mesma API do DialogContent.
@@ -98,82 +78,14 @@ export const DialogContentD4 = React.forwardRef<HTMLDialogElement, DialogContent
     useKeyboardInset(nodeRef, node !== null);
 
     // Devolve o foco a quem abriu, se ninguém o levou para outro lugar.
-    const opener = React.useRef<HTMLElement | null>(null);
-    React.useLayoutEffect(() => {
-      if (!open) return;
-      opener.current = resolveOpener(document.activeElement);
-      return () => {
-        const back = opener.current;
-        requestAnimationFrame(() => {
-          const at = document.activeElement;
-          if ((!at || at === document.body) && back?.isConnected) back.focus({ preventScroll: true });
-        });
-      };
-    }, [open]);
-
-    // rAF: showModal depois do evento atual, para o clique do gatilho não cair no fundo.
-    React.useEffect(() => {
-      if (!node) return;
-      const raf = requestAnimationFrame(() => {
-        if (!node.isConnected || node.open) return;
-        if (!opener.current?.isConnected) opener.current = resolveOpener(document.activeElement);
-        try {
-          node.showModal();
-        } catch {
-          return; // saiu do DOM neste quadro
-        }
-        if (panelRef.current) focusInitial(panelRef.current);
-      });
-      return () => cancelAnimationFrame(raf);
-    }, [node]);
-
-    // O Chrome pode fechar o <dialog> sozinho (2º Esc sem interação): volta a
-    // abrir e passa pelo mesmo pedido, para valer `busy` e `dirty`.
-    React.useEffect(() => {
-      if (!node) return;
-      const onClose = (e: Event) => {
-        // `close` chega numa tarefa posterior: se já saiu do DOM, o fechamento já foi tratado.
-        if (!node.isConnected || e.target !== node || leaving.current) return;
-        if (!node.open) node.showModal();
-        requestClose("esc");
-      };
-      node.addEventListener("close", onClose);
-      return () => node.removeEventListener("close", onClose);
-    }, [node, requestClose]);
+    const opener = useOpenerFocusReturn(open);
+    useShowModal(node, true, panelRef, opener, leaving);
+    useNativeCloseAsRequest(node, true, leaving, requestClose);
 
     // Entra no registro da janela de cima (avisos portam para dentro dela).
     React.useEffect(() => (node ? registerTopDialog(node) : undefined), [node]);
 
-    // Nome e descrição pelo título e texto do cabeçalho. O título pode chegar
-    // depois (estado de um filho): o observador religa quando a árvore muda.
-    React.useEffect(() => {
-      if (!node) return;
-      const linked: Record<string, string | undefined> = {};
-      const link = (attr: string, sel: string, id: string) => {
-        const el = node.querySelector<HTMLElement>(sel);
-        const current = node.getAttribute(attr);
-        // Valor que não é nosso (nem o último que pusemos) é da tela: não mexe.
-        const ours = !current || current === id || current === linked[attr];
-        if (!el) {
-          if (current && ours) node.removeAttribute(attr);
-          linked[attr] = undefined;
-          return;
-        }
-        if (!ours) return;
-        if (!el.id) el.id = id;
-        node.setAttribute(attr, el.id);
-        linked[attr] = el.id;
-      };
-      const run = () => {
-        if (!node.hasAttribute("aria-label")) link("aria-labelledby", '[data-d4-part="dlg-title"], h1, h2', titleId);
-        link("aria-describedby", '[data-d4-part="dlg-desc"]', descId);
-      };
-      run();
-      if (typeof MutationObserver === "undefined") return;
-      const mo = new MutationObserver(run);
-      mo.observe(node, { childList: true, subtree: true });
-      return () => mo.disconnect();
-    }, [node, titleId, descId]);
+    useDialogLabels(node, titleId, descId);
 
     // Só fecha pelo fundo se o clique também começou nele (arrastar seleção de
     // texto para fora não conta) e se não havia menu aberto por cima.
@@ -200,15 +112,7 @@ export const DialogContentD4 = React.forwardRef<HTMLDialogElement, DialogContent
           if (e.defaultPrevented || !dismissOnOutside) return;
           if (e.target === nodeRef.current && pressedOutside.current) requestClose("outside");
         }}
-        onKeyDown={(e) => {
-          onKeyDown?.(e);
-          if (e.key !== "Escape" || e.defaultPrevented || e.nativeEvent.isComposing) return;
-          // Eventos de janelas filhas sobem pela árvore do React: não são desta.
-          if (!nodeRef.current?.contains(e.target as Node)) return;
-          e.preventDefault();
-          e.stopPropagation();
-          requestClose("esc");
-        }}
+        onKeyDown={escapeKeyHandler(() => nodeRef.current, requestClose, onKeyDown)}
         onCancel={(e) => {
           // `cancel` de <input type="file"> borbulha até aqui.
           if (e.target !== nodeRef.current) return;

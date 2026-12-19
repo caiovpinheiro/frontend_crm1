@@ -1459,6 +1459,11 @@ html.ui-d4 .v2-root {
   from { transform: translateY(24px); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
+/* Entrada do painel lateral (gaveta e coluna); `--d4-side-from` inverte o lado (painel à esquerda). */
+@keyframes d4-side-in {
+  from { transform: translateX(var(--d4-side-from, 24px)); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
 /* Entrada do painel do simulador de fluxo D4 (protótipo fx-in-r). */
 @keyframes d4-fx-sim-in {
   from { transform: translateX(16px); opacity: 0; }

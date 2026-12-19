@@ -3,6 +3,8 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { D4Panel, type D4PanelSize } from "@/components/crm/d4/d4-panel";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import {
   Sheet,
   SheetContent,
@@ -51,6 +53,9 @@ const SIZE_TO_WIDTH: Record<FormSheetSize, string> = {
   xl: "w-[min(100vw,960px)]",
 };
 
+/** D4: 380 / 420 / 540 px (o protótipo não tem 720 nem 960). */
+const SIZE_TO_PANEL: Record<FormSheetSize, D4PanelSize> = { sm: "sm", md: "md", lg: "lg", xl: "lg" };
+
 export interface FormSheetProps {
   /** Estado do drawer (controlled). */
   open: boolean;
@@ -74,6 +79,8 @@ export interface FormSheetProps {
    * andamento). Backdrop click, ESC e SheetClose sao ignorados.
    */
   busy?: boolean;
+  /** Só D4: há alteração não salva; fechar pergunta "Descartar alterações?". */
+  dirty?: boolean;
   /** Classes adicionais aplicadas ao corpo rolavel. */
   bodyClassName?: string;
   /** Classes adicionais aplicadas ao container do painel. */
@@ -90,10 +97,12 @@ export function FormSheet({
   size = "md",
   footer,
   busy = false,
+  dirty = false,
   bodyClassName,
   className,
   children,
 }: FormSheetProps) {
+  const d4 = useUiD4Active();
   const handleOpenChange = React.useCallback(
     (next: boolean) => {
       if (busy && !next) return;
@@ -101,6 +110,27 @@ export function FormSheet({
     },
     [busy, onOpenChange],
   );
+
+  if (d4) {
+    return (
+      <D4Panel
+        open={open}
+        onOpenChange={handleOpenChange}
+        size={SIZE_TO_PANEL[size]}
+        title={title}
+        description={description}
+        icon={icon}
+        footer={footer}
+        busy={busy}
+        dirty={dirty}
+        keepMounted
+        bodyClassName={bodyClassName}
+        className={className}
+      >
+        {children}
+      </D4Panel>
+    );
+  }
 
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
