@@ -18,6 +18,7 @@ import {
   type Icon as TablerIcon,
 } from "@tabler/icons-react"
 import type { TabItem } from "./tabs-glass"
+import { d4Scale } from "@/lib/ui-variant"
 
 /** Tom D4 de cada fila (protótipo d4-q1.js `QUEUES[].tone`). */
 const QUEUE_TONE: Record<string, string> = {
@@ -111,7 +112,7 @@ export function InboxQueuePopoverD4({
     const el = anchorRef.current
     if (!el) return
     const r = el.getBoundingClientRect()
-    const w = Math.max(r.width, 360)
+    const w = Math.max(r.width, 360 * d4Scale())
     setPos({ x: Math.max(8, Math.min(r.left, window.innerWidth - w - 8)), y: r.bottom + 6, w })
   }, [anchorRef])
 

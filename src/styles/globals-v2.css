@@ -1416,12 +1416,11 @@ dialog *  { scrollbar-width: thin; scrollbar-color: rgba(15,23,42,0.18) transpar
 @import "./ds-tokens.css";
 
 /* ── Nova interface (D4) ─────────────────────────────────────────────
-   O protótipo D4 é desenhado em escala 1: com a classe `ui-d4` (só na
-   imagem do DEV) a escala global 0.93 sai, para as medidas baterem com
-   o protótipo. A interface atual segue em 0.93. */
+   A escala da D4 é o token `--d-scale` (d4-tokens.css): 1 no toque e no
+   celular, reduzida no computador. A interface atual segue em 0.93. */
 html.ui-d4 .v2-root {
-  --v2-scale: 1;
-  zoom: 1;
+  --v2-scale: var(--d-scale, 1);
+  zoom: var(--v2-scale);
 }
 /* Celular D4: barra do topo fixa (52px) e barra de baixo flutuante
    (64px + 12px da borda) — o miolo das telas fica entre as duas. */

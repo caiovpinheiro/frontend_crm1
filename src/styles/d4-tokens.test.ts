@@ -55,4 +55,18 @@ describe("d4-tokens.css", () => {
       expect.arrayContaining([`:root.${UI_D4_CLASS}.dark`, `:root.${UI_D4_CLASS}.v2-dark`]),
     );
   });
+
+  it("a escala geral sai de um único token (--d-scale)", () => {
+    const ler = (f: string) =>
+      readFileSync(new URL(f, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(declarations().filter((d) => d.startsWith("--d-scale"))).toEqual([
+      "--d-scale: 1",
+      "--d-scale: 0.88",
+    ]);
+    const pieces = [...ler("./d4-pieces.css").matchAll(/[{;]\s*zoom:\s*([^;}]+)/g)];
+    expect(pieces.map((m) => m[1].trim()).filter((v) => !/^var\(--d-scale|^1$/.test(v))).toEqual([]);
+    expect(ler("./globals-v2.css")).toMatch(
+      /html\.ui-d4 \.v2-root \{\s*--v2-scale: var\(--d-scale, 1\);/,
+    );
+  });
 });

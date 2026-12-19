@@ -55,3 +55,13 @@ export function uiVariantBootScript(
   // certa. Mesmas chaves e mesmo corte de 1100px do NavRailV2 (use-nav-rail-mode).
   return `if (localStorage.getItem(${JSON.stringify(UI_VARIANT_STORAGE_KEY)}) === "d4") { el.classList.add(${JSON.stringify(UI_D4_CLASS)}); el.dataset.navMode = localStorage.getItem("crm:sidebar-expanded") === "1" && window.innerWidth >= 1100 ? "expanded" : localStorage.getItem("crm:sidebar-compact") === "1" ? "compact" : "hybrid"; }`;
 }
+
+/** Escala geral da D4 (`--d-scale`, d4-tokens.css); 1 na interface atual.
+ *  Converte px da janela (cursor, `innerWidth`) em px de layout do `.v2-root`. */
+export function d4Scale(): number {
+  if (typeof window === "undefined") return 1;
+  const v = parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue("--d-scale"),
+  );
+  return v > 0 ? v : 1;
+}

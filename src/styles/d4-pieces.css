@@ -315,6 +315,17 @@
 .ui-d4 .d4-list-owner { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font: var(--d-type-label); color: var(--foreground); }
 .ui-d4 .d4-list-owner > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* ═══ Escala do computador (--d-scale, d4-tokens.css) ═══
+   O .v2-root aplica a escala à página. Menus e diálogos são portados para o body, fora dela: o
+   diálogo é centralizado pelo <dialog> e encolhe inteiro; o menu tem posição em px da janela, então
+   só fica mais denso. No toque a escala é 1 e os alvos de 44px continuam. */
+.ui-d4 [data-d4-part="dlg-panel"] { zoom: var(--d-scale, 1); }
+@media (min-width: 768px) and (pointer: fine) {
+  .ui-d4 .d4-menu-item { gap: 10px; min-height: 36px; padding: 5px 10px; font-size: var(--text-label); line-height: var(--text-label-lh); }
+  .ui-d4 .d4-menu-item > svg { width: 18px; height: 18px; }
+  .ui-d4 .d4-menu-d { font-size: var(--text-micro); }
+}
+
 /* ═══ Kanban do protótipo: card compacto, colunas que dividem a largura, cabeçalho de uma linha ═══
    Fonte: bwipo-d4-prototipo site/proto/d4-b.css ("card compacto com altura padrão", "Kanban denso",
    "Kanban de altura cheia", "Cabeçalho do Pipeline em uma linha", "Resumo do funil em pílula").
@@ -331,7 +342,7 @@
 .ui-d4 .d4-deal > * { flex: none; min-width: 0; }
 .ui-d4 .d4-deal > .d4-deal-top { height: var(--d4-kc-top); padding: 0; gap: 10px; align-items: center; }
 .ui-d4 .d4-deal .d4-deal-id { gap: 0; }
-.ui-d4 .d4-deal .d4-deal-title { font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-deal .d4-deal-title { font: var(--d-type-body); font-weight: 500; }
 .ui-d4 .d4-deal-num { display: grid; justify-items: end; gap: 2px; flex: none; padding-top: 2px; font-size: 0.75rem; line-height: 1rem; font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-deal-num > .d4-deal-n { font-weight: 600; color: var(--muted-foreground); }
 .ui-d4 .d4-deal-num > .d4-meta { font-size: inherit; line-height: inherit; }
@@ -344,7 +355,7 @@
 .ui-d4 .d4-deal > .d4-prev .d4-prev-t { -webkit-line-clamp: 1; line-clamp: 1; }
 .ui-d4 .d4-deal > .d4-prev .d4-prev-m { display: flex; align-items: center; gap: 6px; }
 .ui-d4 .d4-deal > .d4-deal-row { height: var(--d4-kc-val); align-items: center; }
-.ui-d4 .d4-deal .d4-deal-prod { font: 500 0.8125rem/1.125rem var(--font-sans); color: var(--foreground); }
+.ui-d4 .d4-deal .d4-deal-prod { font: var(--d-type-body); font-weight: 500; color: var(--foreground); }
 .ui-d4 .d4-deal .d4-deal-value { font-size: 1rem; line-height: var(--d4-kc-val); }
 .ui-d4 .d4-deal > .d4-tags { flex-wrap: nowrap; height: var(--d4-kc-tags); align-items: center; }
 .ui-d4 .d4-deal > .d4-tags .d4-tag { max-width: 120px; white-space: nowrap; }
@@ -364,49 +375,44 @@
 .ui-d4 .d4-col-add:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 .ui-d4 .d4-col-add > svg { width: 16px; height: 16px; flex: none; }
 
-/* Kanban denso (desktop com mouse): as colunas dividem a largura do quadro (192–340 px); a rolagem
-   lateral só volta quando nem no mínimo cabem todas. Toque e celular seguem com o card confortável. */
+/* Kanban denso (desktop com mouse): as colunas dividem a largura do quadro (296–384 px); a rolagem
+   lateral só volta quando nem no mínimo cabem todas. Toque e celular seguem com o card confortável.
+   Aqui só muda o espaço: os textos usam os mesmos tamanhos da Inbox e das listas (--text-*), e quem
+   reduz tudo por igual no computador é o --d-scale (d4-tokens.css). */
 @media (min-width: 761px) and (pointer: fine) {
-  .ui-d4 .d4-deal { --d4-kc-pad: 8px; --d4-kc-pad-x: 10px; --d4-kc-gap: 4px; --d4-kc-top: 32px; --d4-kc-st: 20px; --d4-kc-prev: 24px; --d4-kc-val: 20px; --d4-kc-tags: 24px; --d4-kc-foot: 29px; }
+  .ui-d4 .d4-deal { --d4-kc-pad: 9px; --d4-kc-pad-x: 12px; --d4-kc-gap: 5px; --d4-kc-top: 36px; --d4-kc-st: 22px; --d4-kc-prev: 28px; --d4-kc-val: 22px; --d4-kc-tags: 26px; --d4-kc-foot: 33px; }
   /* o respiro de 6px da lista (sombra/foco) fica dentro do quadro: sem rolagem lateral de sobra */
-  .ui-d4 .d4-board { gap: 12px; margin-inline: -6px; padding-inline: 6px; scroll-padding-inline: 6px; }
-  /* Largura fixa mínima: com muitas etapas (ex.: Ganho e Perdido à vista) o quadro rola para o lado em vez de espremer os cards; com poucas, as colunas ainda preenchem até 340px. */
-  .ui-d4 .d4-col { flex: 1 0 260px; width: auto; min-width: 260px; max-width: 340px; gap: 8px; container: kcol / inline-size; }
-  .ui-d4 .d4-col-list { gap: 8px; }
-  .ui-d4 .d4-col-head { gap: 6px; padding: 10px 12px; }
+  .ui-d4 .d4-board { gap: 14px; margin-inline: -6px; padding-inline: 6px; scroll-padding-inline: 6px; }
+  /* Largura fixa mínima: com muitas etapas (ex.: Ganho e Perdido à vista) o quadro rola para o lado em vez de espremer os cards; com poucas, as colunas ainda preenchem até 384px. */
+  .ui-d4 .d4-col { flex: 1 0 296px; width: auto; min-width: 296px; max-width: 384px; gap: 9px; container: kcol / inline-size; }
+  .ui-d4 .d4-col-list { gap: 9px; }
+  .ui-d4 .d4-col-head { gap: 7px; padding: 11px 14px; }
   .ui-d4 .d4-col-top { gap: 8px; }
-  .ui-d4 .d4-col-ic { width: 24px; height: 24px; }
-  .ui-d4 .d4-col-name { font-size: 0.875rem; line-height: 1.25rem; }
-  .ui-d4 .d4-col-sum { font-size: 0.8125rem; line-height: 1.125rem; }
-  .ui-d4 .d4-share { height: 4px; }
-  .ui-d4 .d4-col-add { min-height: 32px; padding: 4px 10px; }
+  .ui-d4 .d4-share { height: 5px; }
+  .ui-d4 .d4-col-add { min-height: 36px; padding: 5px 12px; }
 
-  .ui-d4 .d4-deal { font-size: 0.8125rem; }
   .ui-d4 .d4-deal > .d4-deal-top { gap: 8px; }
-  .ui-d4 .d4-deal .d4-avatar[data-size="sm"] { width: 28px; height: 28px; font-size: 0.6875rem; }
-  .ui-d4 .d4-deal .d4-avc:has(> .d4-avatar[data-size="sm"]) > .d4-channel { width: 13px; min-width: 13px; height: 13px; right: -3px; bottom: -3px; }
-  .ui-d4 .d4-deal .d4-avc:has(> .d4-avatar[data-size="sm"]) > .d4-channel > svg { width: 8px; height: 8px; }
-  .ui-d4 .d4-deal .d4-deal-cname { font-size: 0.8125rem; line-height: 1rem; }
-  .ui-d4 .d4-deal .d4-deal-title { font-size: 0.75rem; line-height: 1rem; }
-  .ui-d4 .d4-deal .d4-deal-num { padding-top: 0; gap: 0; }
-  .ui-d4 .d4-deal .d4-deal-more .d4-btn[data-variant="icon"] { width: 28px; height: 28px; min-height: 0; }
-  .ui-d4 .d4-deal > .d4-kc-st .d4-badge { height: 20px; font-size: 0.6875rem; }
-  .ui-d4 .d4-deal > .d4-prev { padding: 0 8px; gap: 6px; border-radius: 8px; font-size: 0.75rem; }
-  .ui-d4 .d4-deal > .d4-prev > .d4-channel { width: 18px; min-width: 18px; height: 18px; }
-  .ui-d4 .d4-deal > .d4-prev > .d4-channel > svg { width: 12px; height: 12px; }
-  .ui-d4 .d4-deal > .d4-prev .d4-count { min-width: 18px; height: 18px; font-size: 0.6875rem; }
-  .ui-d4 .d4-deal > .d4-prev .d4-prev-m, .ui-d4 .d4-deal > .d4-prev .d4-prev-m .d4-meta { font-size: 0.6875rem; }
-  .ui-d4 .d4-deal .d4-deal-prod { font-size: 0.75rem; }
-  .ui-d4 .d4-deal .d4-deal-value { font-size: 0.875rem; }
-  .ui-d4 .d4-deal > .d4-tags { gap: 4px; }
-  .ui-d4 .d4-deal > .d4-tags .d4-tag { height: 24px; padding: 0 6px; font-size: 0.6875rem; }
-  .ui-d4 .d4-deal > .d4-tags .d4-btn[data-variant="icon"] { width: 24px; height: 24px; }
-  .ui-d4 .d4-deal > .d4-deal-foot { padding-top: 4px; font-size: 0.75rem; }
-  .ui-d4 .d4-deal .d4-owner { min-height: 24px; height: 24px; padding: 0 8px 0 2px; gap: 6px; font-size: 0.75rem; }
-  .ui-d4 .d4-deal .d4-owner .d4-avatar[data-size="xs"] { width: 20px; height: 20px; font-size: 0.625rem; }
+  .ui-d4 .d4-deal .d4-avatar[data-size="sm"] { width: 32px; height: 32px; font-size: var(--text-caption); }
+  .ui-d4 .d4-deal .d4-avc:has(> .d4-avatar[data-size="sm"]) > .d4-channel { width: 15px; min-width: 15px; height: 15px; right: -3px; bottom: -3px; }
+  .ui-d4 .d4-deal .d4-avc:has(> .d4-avatar[data-size="sm"]) > .d4-channel > svg { width: 9px; height: 9px; }
+  .ui-d4 .d4-deal .d4-deal-cname, .ui-d4 .d4-deal .d4-deal-title { line-height: 1.125rem; }
+  .ui-d4 .d4-deal .d4-deal-num { padding-top: 0; gap: 0; font-size: var(--text-label); line-height: var(--text-label-lh); }
+  .ui-d4 .d4-deal .d4-deal-more .d4-btn[data-variant="icon"] { width: 32px; height: 32px; min-height: 0; }
+  .ui-d4 .d4-deal > .d4-kc-st .d4-badge { height: 22px; font-size: var(--text-caption); }
+  .ui-d4 .d4-deal > .d4-prev { padding: 0 9px; gap: 7px; border-radius: 9px; font-size: var(--text-body); }
+  .ui-d4 .d4-deal > .d4-prev > .d4-channel { width: 20px; min-width: 20px; height: 20px; }
+  .ui-d4 .d4-deal > .d4-prev > .d4-channel > svg { width: 13px; height: 13px; }
+  .ui-d4 .d4-deal > .d4-prev .d4-count { min-width: 20px; height: 20px; font-size: var(--text-caption); }
+  .ui-d4 .d4-deal > .d4-prev .d4-prev-m, .ui-d4 .d4-deal > .d4-prev .d4-prev-m .d4-meta { font-size: var(--text-caption); }
+  .ui-d4 .d4-deal > .d4-tags { gap: 5px; }
+  .ui-d4 .d4-deal > .d4-tags .d4-tag { height: 26px; padding: 0 7px; font-size: var(--text-caption); }
+  .ui-d4 .d4-deal > .d4-tags .d4-btn[data-variant="icon"] { width: 27px; height: 27px; }
+  .ui-d4 .d4-deal > .d4-deal-foot { padding-top: 5px; font-size: var(--text-label); }
+  .ui-d4 .d4-deal .d4-owner { min-height: 27px; height: 27px; padding: 0 9px 0 2px; gap: 7px; font-size: var(--text-label); }
+  .ui-d4 .d4-deal .d4-owner .d4-avatar[data-size="xs"] { width: 23px; height: 23px; font-size: var(--text-micro); }
 
   /* coluna estreita: some o secundário (nº e data, legenda da participação, produto), não para o leitor de tela */
-  @container kcol (max-width: 250px) {
+  @container kcol (max-width: 284px) {
     .ui-d4 .d4-col-sum-x, .ui-d4 .d4-deal-num, .ui-d4 .d4-deal-prod { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .ui-d4 .d4-deal-row { justify-content: flex-end; }
   }
@@ -602,11 +608,9 @@
   .ui-d4 .d4-psum-x { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
-/* Kanban denso: entrelinha do protótipo (coluna 14/20, card 13/20, produto 12/20) */
+/* Kanban denso: entrelinha do protótipo (14/20, a do corpo de texto) */
 @media (min-width: 761px) and (pointer: fine) {
-  .ui-d4 .d4-col { font-size: 0.875rem; line-height: 1.25rem; }
-  .ui-d4 .d4-deal { line-height: 1.25rem; }
-  .ui-d4 .d4-deal .d4-deal-prod { line-height: 1.25rem; }
+  .ui-d4 .d4-col, .ui-d4 .d4-deal { font-size: var(--text-body); line-height: var(--text-body-lh); }
 }
 
 /* Detalhes do protótipo no computador: respiro do quadro (6px em cima, 4px embaixo) e "Novo negócio" com ícone 20px */
@@ -807,7 +811,8 @@
 }
 /* seletor de filas (protótipo d4-q1.css .q1-qdlg): popover ancorado no gatilho; folha de baixo no celular */
 .ui-d4 .d4-ix-qscrim { display: none; }
-.ui-d4 .d4-ix-qpop { position: fixed; inset: var(--d4-qy, 96px) auto auto var(--d4-qx, 24px); z-index: var(--z-above, 60); display: flex; flex-direction: column; width: var(--d4-qw, 360px); max-width: calc(100vw - 16px); max-height: min(640px, calc(100dvh - var(--d4-qy, 96px) - 16px)); overflow: hidden; border-radius: var(--radius-popover); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); animation: d4-ix-qin var(--d-motion-panel, 240ms) var(--d-ease-spring, ease-out); }
+/* Portada para o body: recebe a escala aqui; posição e largura chegam em px da janela, por isso dividem. */
+.ui-d4 .d4-ix-qpop { zoom: var(--d-scale, 1); position: fixed; inset: calc(var(--d4-qy, 96px) / var(--d-scale, 1)) auto auto calc(var(--d4-qx, 24px) / var(--d-scale, 1)); z-index: var(--z-above, 60); display: flex; flex-direction: column; width: calc(var(--d4-qw, 360px) / var(--d-scale, 1)); max-width: calc((100vw - 16px) / var(--d-scale, 1)); max-height: min(640px, calc((100dvh - var(--d4-qy, 96px) - 16px) / var(--d-scale, 1))); overflow: hidden; border-radius: var(--radius-popover); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); animation: d4-ix-qin var(--d-motion-panel, 240ms) var(--d-ease-spring, ease-out); }
 .ui-d4 .d4-ix-qhead { display: flex; align-items: flex-start; gap: 12px; padding: 16px 16px 4px; flex: none; }
 .ui-d4 .d4-ix-qtitle { flex: 1; min-width: 0; margin: 0; font: var(--d-type-section); color: var(--foreground); }
 .ui-d4 .d4-ix-qclose { display: inline-grid; place-items: center; width: 40px; height: 40px; margin: -8px -8px 0 auto; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); cursor: pointer; flex: none; }
@@ -1339,7 +1344,7 @@
 }
 @media (min-width: 1024px) {
   .ui-d4 .d4-fl-main { grid-template-columns: clamp(380px, 29vw, 440px) minmax(0, 1fr) minmax(0px, 0px); column-gap: var(--d-gap); }
-  .ui-d4 .d4-fl-main[data-panel] { grid-template-columns: clamp(300px, calc(100vw - 932px), 420px) minmax(0, 1fr) minmax(360px, 360px); }
+  .ui-d4 .d4-fl-main[data-panel] { grid-template-columns: clamp(300px, calc(100vw / var(--v2-scale, 1) - 932px), 420px) minmax(0, 1fr) minmax(360px, 360px); }
 }
 
 .ui-d4 .d4-flq-col { gap: 12px; }
@@ -2331,7 +2336,7 @@
 .ui-d4 .d4-cal-dh-n { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--foreground); font: 600 1rem/1 var(--font-sans); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-cal-dh[aria-current] { color: var(--primary-text); font-weight: 600; }
 .ui-d4 .d4-cal-dh[aria-current] .d4-cal-dh-n { background: var(--primary); color: var(--primary-foreground); }
-.ui-d4 .d4-cal-tg-body { max-height: min(66dvh, 680px); overflow: auto; border-top: 1px solid var(--d-divider); scrollbar-width: thin; }
+.ui-d4 .d4-cal-tg-body { max-height: min(calc(66dvh / var(--v2-scale, 1)), 680px); overflow: auto; border-top: 1px solid var(--d-divider); scrollbar-width: thin; }
 .ui-d4 .d4-cal-tg-body:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
 .ui-d4 .d4-cal-tg-in { position: relative; display: grid; grid-template-columns: var(--d4-cal-gut) repeat(var(--d4-days), minmax(0, 1fr)); }
 .ui-d4 .d4-cal-gut { position: relative; }
@@ -2781,7 +2786,7 @@
 .ui-d4 .d4-ag-select:hover { background-color: var(--d-field-hover); }
 .ui-d4 .d4-ag-select:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
 /* Conversa de teste */
-.ui-d4 .d4-ag-side { position: sticky; top: 0; max-height: calc(100dvh - 32px); padding: 16px; overflow: hidden; }
+.ui-d4 .d4-ag-side { position: sticky; top: 0; max-height: calc(100dvh / var(--v2-scale, 1) - 32px); padding: 16px; overflow: hidden; }
 .ui-d4 .d4-ag-chat { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; }
 .ui-d4 .d4-ag-chatcard .d4-ag-chat { min-height: 520px; }
 .ui-d4 .d4-ag-x { flex: none; }

@@ -55,7 +55,7 @@ import {
   resolveInboxTabletListWidth,
 } from "@/features/inbox-v2/inbox-panel-widths";
 import { useMediaQuery, useViewportLayout } from "@/hooks/use-media-query";
-import { useNavRailWidth, useViewportWidth } from "@/hooks/use-viewport-width";
+import { useLayoutViewportWidth, useNavRailWidth } from "@/hooks/use-viewport-width";
 import { useStableCallback } from "@/hooks/use-stable-callback";
 import { useViewerScopeSync } from "@/hooks/use-viewer-scope-sync";
 
@@ -195,7 +195,7 @@ export default function InboxV2ClientPage({
   // resizer (guardado em localStorage). Ver `resolveInboxPanelWidths`.
   const [storedConvWidth, setConvWidth] = useStoredWidth("inbox-v2:conv-width");
   const [storedAsideWidth, setAsideWidth] = useStoredWidth("inbox-v2:aside-width");
-  const viewportWidth = useViewportWidth();
+  const viewportWidth = useLayoutViewportWidth();
   const navRailWidth = useNavRailWidth();
 
   // ── Estado de UI local ─────────────────────────────────────────
