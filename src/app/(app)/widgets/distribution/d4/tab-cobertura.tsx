@@ -124,10 +124,15 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
     () => filterCoverageAgents(agents, { search, deptId, presence, showHidden }),
     [agents, search, deptId, presence, showHidden],
   );
+  // As horas sem ninguém contam o departamento inteiro: busca, presença e departamento só filtram as linhas.
+  const everyone = useMemo(
+    () => filterCoverageAgents(agents, { search: "", deptId: "", presence: "", showHidden }),
+    [agents, showHidden],
+  );
   const hiddenCount = agents.filter((a) => a.visibleInCoverage === false).length;
   const { dayStart, dayEnd, hours } = useMemo(
-    () => axisRange(filtered, weekday, nowMinutes, isToday),
-    [filtered, weekday, nowMinutes, isToday],
+    () => axisRange(everyone, weekday, nowMinutes, isToday),
+    [everyone, weekday, nowMinutes, isToday],
   );
   const pre = useMemo(() => new Map(ctx.responsibles.map((r) => [r.userId, r.preLunchStopMinutes ?? 30])), [ctx.responsibles]);
 
@@ -143,12 +148,14 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
         byDept.set(d.id, g);
       }
     }
+    const members = (key: string) =>
+      everyone.filter((a) => (key === "none" ? a.departments.length === 0 : a.departments.some((d) => d.id === key)));
     const list = [...byDept.values()]
       .sort((x, y) => x.name.localeCompare(y.name, "pt-BR"))
-      .map((g) => ({ ...g, hours: ctx.departments.find((d) => d.id === g.key)?.operatingHours }));
-    if (orphans.length) list.push({ key: "none", name: "Sem departamento", color: "", people: orphans, hours: undefined });
+      .map((g) => ({ ...g, all: members(g.key), hours: ctx.departments.find((d) => d.id === g.key)?.operatingHours }));
+    if (orphans.length) list.push({ key: "none", name: "Sem departamento", color: "", people: orphans, all: members("none"), hours: undefined });
     return list;
-  }, [ctx.departments, filtered]);
+  }, [ctx.departments, filtered, everyone]);
 
   const allSelected = filtered.length > 0 && filtered.every((a) => selected.has(a.id));
   const toggleOne = (id: string) =>
@@ -288,7 +295,7 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
       ) : (
         groups.map((g) => {
           const win = deptWindow(g.hours, weekday);
-          const cells = hourCells(g.people, weekday, hours, win);
+          const cells = hourCells(g.all, weekday, hours, win);
           const gaps = cells.filter((c) => c.gap);
           const labelId = `d4-dist-cv-${g.key}`;
           return (

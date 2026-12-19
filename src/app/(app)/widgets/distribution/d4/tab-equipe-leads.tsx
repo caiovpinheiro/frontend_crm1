@@ -7,7 +7,7 @@
  * observação são os da clássica (`leads-view.tsx`, `leads-eligibility.tsx`).
  */
 import { useMemo, useState } from "react";
-import { IconCircleCheck, IconClockPause, IconNotes, IconUserPlus, IconUsers } from "@tabler/icons-react";
+import { IconCircleCheck, IconClockPause, IconNotes, IconSearch, IconUserPlus, IconUsers } from "@tabler/icons-react";
 
 import { D4Avatar, D4Badge, D4State, type D4Tone } from "@/components/crm/d4";
 import { describeEligibilityBadge, EligibilityOverrideDialog } from "@/features/distribution/leads-eligibility";
@@ -179,12 +179,24 @@ export function TabEquipeLeads({ ctx }: { ctx: DistTabContext }) {
   const [noteTarget, setNoteTarget] = useState<LeadsParticipantDto | null>(null);
   const [eligTarget, setEligTarget] = useState<LeadsParticipantDto | null>(null);
   const [adding, setAdding] = useState(false);
-  const participants = useMemo(() => participantsQ.data?.participants ?? [], [participantsQ.data]);
+  const [search, setSearch] = useState("");
+  const allParticipants = useMemo(() => participantsQ.data?.participants ?? [], [participantsQ.data]);
+  // Mesma busca da clássica: nome, e-mail ou departamento do consultor.
+  const needle = search.trim().toLocaleLowerCase("pt-BR");
+  const participants = useMemo(
+    () =>
+      needle
+        ? allParticipants.filter((p) =>
+            [p.name, p.email, departmentLabel(p.departments)].filter(Boolean).join(" ").toLocaleLowerCase("pt-BR").includes(needle),
+          )
+        : allParticipants,
+    [allParticipants, needle],
+  );
   const received = useMemo(() => new Map((stats?.byUser ?? []).map((r) => [r.userId, r.count])), [stats?.byUser]);
   const availableToAdd = useMemo(() => {
-    const configured = new Set(participants.map((p) => p.userId));
+    const configured = new Set(allParticipants.map((p) => p.userId));
     return ctx.responsibles.filter((r) => r.role === "MEMBER" && !configured.has(r.userId));
-  }, [participants, ctx.responsibles]);
+  }, [allParticipants, ctx.responsibles]);
 
   if (participantsQ.isLoading) {
     return (
@@ -217,6 +229,17 @@ export function TabEquipeLeads({ ctx }: { ctx: DistTabContext }) {
     <div className="d4-ag-body d4-dist-body">
       <LeadsKpis period={ctx.period} />
       <div className="d4-ag-tools d4-dist-tools">
+        <label className="d4-search d4-ag-search">
+          <IconSearch aria-hidden />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Buscar consultor"
+            aria-label="Buscar consultor por nome, e-mail ou departamento"
+            autoComplete="off"
+          />
+        </label>
         <p className="d4-meta d4-dist-leadnote">
           Status e peso valem só para novos recebimentos. Peso 0–5 = quantas das 5 posições entram no rodízio. Peso 0 não recebe: o lead espera e é
           distribuído quando algum ativo ficar com peso maior que zero.
@@ -230,14 +253,15 @@ export function TabEquipeLeads({ ctx }: { ctx: DistTabContext }) {
         ) : null}
         <span className="d4-meta" role="status">
           {num(participants.length)} {participants.length === 1 ? "consultor" : "consultores"}
+          {needle ? ` de ${num(allParticipants.length)}` : ""}
         </span>
       </div>
 
       {participants.length === 0 ? (
         <D4State
           icon={IconUsers}
-          title="Nenhum consultor configurado"
-          text="Adicione consultores e defina o peso (0–5) de cada um para montar o rodízio."
+          title={needle ? "Ninguém com essa busca" : "Nenhum consultor configurado"}
+          text={needle ? "Mude o texto da busca para ver os consultores do rodízio." : "Adicione consultores e defina o peso (0–5) de cada um para montar o rodízio."}
         />
       ) : (
         <div className="d4-stbl-wrap d4-dist-wrap">
