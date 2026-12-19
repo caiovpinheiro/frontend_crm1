@@ -151,10 +151,15 @@ export function NavRailD4Group({
     noun: alerts.find((a) => a.count > 0)?.noun ?? ["não lida", "não lidas"],
   };
   const active = group.links.some((l) => l.key === activeKey);
+  /** Com o submenu aberto não há dica, nem guardada para depois de fechar. */
+  const toggle = (next: boolean) => {
+    setOpen(next);
+    setTip(false);
+  };
 
   return (
-    <DropdownPrimitive.Root open={open} onOpenChange={setOpen} modal={false}>
-      <Tooltip open={tip && !open} onOpenChange={setTip}>
+    <DropdownPrimitive.Root open={open} onOpenChange={toggle} modal={false}>
+      <Tooltip open={tip && !open} onOpenChange={(next) => setTip(next && !open)}>
         <TooltipTrigger>
           <DropdownPrimitive.Trigger asChild>
             <button
@@ -165,7 +170,7 @@ export function NavRailD4Group({
               onKeyDown={(e) => {
                 if (e.key !== "ArrowRight") return;
                 e.preventDefault();
-                setOpen(true);
+                toggle(true);
               }}
             >
               <Face icon={group.icon} title={group.title} alert={alert} />
@@ -193,7 +198,7 @@ export function NavRailD4Group({
             byPointer.current = false;
             if (e.key !== "ArrowLeft") return;
             e.preventDefault();
-            setOpen(false);
+            toggle(false);
           }}
           onCloseAutoFocus={(e) => {
             if (byPointer.current) e.preventDefault();

@@ -5,7 +5,7 @@ import * as React from "react";
 import { NavRailD4Group, NavRailD4Item, type RailAlert } from "@/components/crm/nav-rail-d4-item";
 import type { NavRailMode } from "@/hooks/use-nav-rail-mode";
 import { inboxPrefetchIntentProps } from "@/lib/inbox-prefetch-intent";
-import { activeRailKey, type RailLink, type RailStructure } from "@/lib/nav-rail-structure";
+import { activeRailKey, allRailLinks, type RailLink, type RailStructure } from "@/lib/nav-rail-structure";
 
 /**
  * Miolo da barra lateral na nova interface (D4): operação diária em cima e, após
@@ -24,7 +24,7 @@ export function NavRailD4List({
   alertOf: (link: RailLink) => RailAlert;
 }) {
   const { primary, groups } = structure;
-  const activeKey = activeRailKey(pathname, [...primary, ...groups.flatMap((g) => g.links)]);
+  const activeKey = activeRailKey(pathname, allRailLinks(structure));
 
   const item = (link: RailLink, layout: "label" | "icon" | "row") => (
     <NavRailD4Item

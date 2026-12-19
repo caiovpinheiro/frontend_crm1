@@ -74,7 +74,14 @@ import { NavRailD4List } from "@/components/crm/nav-rail-d4-list";
 import { NavRailModeMenu } from "@/components/crm/nav-rail-mode-menu";
 import { useActiveWidgetSlugs } from "@/features/widgets/hooks";
 import { useNavRailMode } from "@/hooks/use-nav-rail-mode";
-import { buildRailStructure, RAIL_EXTRAS, visibleRailExtras } from "@/lib/nav-rail-structure";
+import {
+  activeRailKey,
+  allRailLinks,
+  buildRailStructure,
+  hasOwnSidebarOrder,
+  RAIL_EXTRAS,
+  visibleRailExtras,
+} from "@/lib/nav-rail-structure";
 import {
   navAlertForKey,
   useNavMessageAlerts,
@@ -88,6 +95,8 @@ import {
  * assim que o componente monta (sincrono), antes da resposta da API.
  */
 const SIDEBAR_PREFS_CACHE = "crm:sidebar-prefs-items";
+/** Ordem padrão do backend: diz se a lista salva foi mexida (só na D4). */
+const SIDEBAR_KEYS_CACHE = "crm:sidebar-available-keys";
 
 /** Menus Conta/Perfil — branco sólido (não glass cinza do `bg-popover`). */
 const ACCOUNT_MENU_CONTENT =
@@ -95,13 +104,13 @@ const ACCOUNT_MENU_CONTENT =
 const ACCOUNT_MENU_ITEM =
   "gap-2 px-2 py-1.5 text-[13px] text-[var(--color-popover-foreground)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--brand-primary)] focus:bg-[var(--color-primary-soft)] focus:text-[var(--brand-primary)]";
 
-function readCachedSidebarItems(): SidebarItemPreference[] | undefined {
+function readCachedList<T>(key: string): T[] | undefined {
   if (typeof window === "undefined") return undefined;
   try {
-    const raw = window.localStorage.getItem(SIDEBAR_PREFS_CACHE);
+    const raw = window.localStorage.getItem(key);
     if (!raw) return undefined;
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as SidebarItemPreference[]) : undefined;
+    return Array.isArray(parsed) ? (parsed as T[]) : undefined;
   } catch {
     return undefined;
   }
@@ -242,9 +251,8 @@ export function NavRailV2({ className }: { className?: string }) {
   // Cache lido uma unica vez (lazy). So e USADO apos o mount, entao o 1o
   // render (SSR e client) continua usando a ordem padrao do catalogo —
   // preservando a hidratacao sem mismatch.
-  const [cachedItems] = useState<SidebarItemPreference[] | undefined>(
-    readCachedSidebarItems,
-  );
+  const [cachedItems] = useState(() => readCachedList<SidebarItemPreference>(SIDEBAR_PREFS_CACHE));
+  const [cachedKeys] = useState(() => readCachedList<string>(SIDEBAR_KEYS_CACHE));
 
   // Iniciais resolvidas apenas no client para evitar hydration mismatch —
   // isPreviewMode() depende de NEXT_PUBLIC_PREVIEW_MODE que pode diferir entre SSR e client.
@@ -291,6 +299,8 @@ export function NavRailV2({ className }: { className?: string }) {
     };
   }, [expanded, d4, mode]);
 
+  // Quantos destinos a barra mostra (D4): muda quando permissões e widgets chegam.
+  const [railLinkCount, setRailLinkCount] = useState(0);
   // Scroll indicator: quando ha itens abaixo/acima do miolo rolavel, mostramos
   // um chevron piscante como pista visual de que existe mais conteudo.
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -315,7 +325,7 @@ export function NavRailV2({ className }: { className?: string }) {
       el.removeEventListener("scroll", update);
       ro.disconnect();
     };
-  }, [mounted, mode, d4]);
+  }, [mounted, mode, d4, railLinkCount]);
 
   // Persiste a preferencia assim que a API responde, para o proximo F5 ja
   // abrir com a ordem certa sem esperar a rede.
@@ -324,10 +334,11 @@ export function NavRailV2({ className }: { className?: string }) {
     if (!items) return;
     try {
       window.localStorage.setItem(SIDEBAR_PREFS_CACHE, JSON.stringify(items));
+      if (d4 && prefs?.availableKeys) window.localStorage.setItem(SIDEBAR_KEYS_CACHE, JSON.stringify(prefs.availableKeys));
     } catch {
       /* localStorage indisponivel — ignora */
     }
-  }, [prefs]);
+  }, [prefs, d4]);
 
   // Fonte dos itens: 1o render usa o padrao (mounted=false). Apos montar,
   // aplica a preferencia da API; se ainda nao chegou, usa o cache local —
@@ -373,20 +384,24 @@ export function NavRailV2({ className }: { className?: string }) {
     RAIL_EXTRAS.some(
       (e) => e.requiredWidgetSlug && (isSuperAdmin || grantsNavPermission(myPerms?.permissions, e.requiredPermission)),
     );
-  const { data: widgetSlugs } = useActiveWidgetSlugs(mayNeedWidgets);
+  const { data: widgetSlugs } = useActiveWidgetSlugs(mayNeedWidgets, 5 * 60_000);
   const railStructure = d4
     ? buildRailStructure(
         navItems,
         mounted
           ? visibleRailExtras({ ...extrasViewer, activeWidgetSlugs: widgetSlugs?.activeSlugs, prefs: effectiveItems })
           : [],
+        hasOwnSidebarOrder(effectiveItems, prefs?.availableKeys ?? (mounted ? cachedKeys : undefined)),
       )
     : null;
+  const railLinks = railStructure ? allRailLinks(railStructure) : [];
+  const railActiveKey = activeRailKey(pathname, railLinks);
+  useEffect(() => setRailLinkCount(railLinks.length), [railLinks.length]);
   // Só na D4: o item aceso fica sempre à vista quando a lista rola.
   useEffect(() => {
     if (!d4) return;
     scrollRef.current?.querySelector("[data-active]")?.scrollIntoView({ block: "nearest" });
-  }, [d4, mode, pathname, navItems.length]);
+  }, [d4, mode, railActiveKey, railLinks.length]);
   useEffect(() => {
     const preview = isPreviewMode();
     const sessUser = session?.user;

@@ -102,37 +102,69 @@ export function visibleRailExtras(viewer: {
   });
 }
 
-const catalogIndex = new Map(SIDEBAR_CATALOG.map((item, i) => [item.key, i] as const));
+const CATALOG_ORDER = SIDEBAR_CATALOG.map((i) => i.key);
+const catalogKeys = new Set(CATALOG_ORDER);
 
 /**
- * Ordem dentro de uma zona: a que a pessoa salvou; quem nunca mexeu (mesma
- * ordem relativa do catálogo) recebe a ordem da estrutura. Os extras não estão
- * na preferência e ficam no lugar da estrutura.
+ * A pessoa (ou o papel dela) escolheu uma ordem? O backend sempre devolve a
+ * lista inteira, então "nunca mexeu" aparece como a ordem de um dos catálogos:
+ * o dele (`availableKeys`) ou o daqui.
  */
-function orderZone(links: RailLink[], keys: readonly string[]): RailLink[] {
+export function hasOwnSidebarOrder(
+  prefs: readonly SidebarItemPreference[] | null | undefined,
+  availableKeys?: readonly string[] | null,
+): boolean {
+  const saved = [...(prefs ?? [])]
+    .filter((p) => catalogKeys.has(p.key))
+    .sort((a, b) => a.order - b.order)
+    .map((p) => p.key);
+  const follows = (reference: readonly string[]) => {
+    const at = saved.map((k) => reference.indexOf(k)).filter((i) => i >= 0);
+    return at.every((v, i) => i === 0 || at[i - 1] < v);
+  };
+  return !follows(CATALOG_ORDER) && !(availableKeys?.length && follows(availableKeys));
+}
+
+/** A lista do menu na ordem em que a barra a mostra para quem nunca mexeu. */
+export function sortByRailOrder<T extends { key: string }>(items: readonly T[]): T[] {
+  const order = [...RAIL_PRIMARY_KEYS, ...RAIL_GROUPS.flatMap((g) => g.keys)];
+  const rank = (key: string) => {
+    const at = order.indexOf(key);
+    return at < 0 ? order.length : at;
+  };
+  return [...items].sort((a, b) => rank(a.key) - rank(b.key));
+}
+
+/**
+ * Ordem dentro de uma zona: a da estrutura, ou a salva quando a pessoa escolheu
+ * uma. Os extras não estão na preferência e ficam no lugar da estrutura.
+ */
+function orderZone(links: RailLink[], keys: readonly string[], ownOrder: boolean): RailLink[] {
   const rank = (l: RailLink) => {
     const at = keys.indexOf(l.key);
     return at < 0 ? keys.length : at;
   };
   const structural = [...links].sort((a, b) => rank(a) - rank(b));
-  const own = links.filter((l) => catalogIndex.has(l.key));
-  const customized = own.some((l, i) => i > 0 && catalogIndex.get(own[i - 1].key)! > catalogIndex.get(l.key)!);
-  if (!customized) return structural;
-  const queue = [...own];
-  return structural.map((l) => (catalogIndex.has(l.key) ? queue.shift()! : l));
+  if (!ownOrder) return structural;
+  const queue = links.filter((l) => catalogKeys.has(l.key));
+  return structural.map((l) => (catalogKeys.has(l.key) ? queue.shift()! : l));
 }
 
 /** Distribui os itens já filtrados (preferência + permissão) pelas zonas da barra. */
-export function buildRailStructure(items: readonly ResolvedSidebarItem[], extras: readonly RailLink[] = []): RailStructure {
+export function buildRailStructure(
+  items: readonly ResolvedSidebarItem[],
+  extras: readonly RailLink[] = [],
+  ownOrder = false,
+): RailStructure {
   const groupOf = (key: string) =>
     RAIL_GROUPS.find((g) => g.keys.includes(key))?.id ?? FALLBACK_GROUP_ID;
   const all: RailLink[] = [...items, ...extras];
   const secondary = all.filter((l) => !RAIL_PRIMARY_KEYS.includes(l.key));
   return {
-    primary: orderZone(all.filter((l) => RAIL_PRIMARY_KEYS.includes(l.key)), RAIL_PRIMARY_KEYS),
+    primary: orderZone(all.filter((l) => RAIL_PRIMARY_KEYS.includes(l.key)), RAIL_PRIMARY_KEYS, ownOrder),
     groups: RAIL_GROUPS.map(({ keys, ...group }) => ({
       ...group,
-      links: orderZone(secondary.filter((l) => groupOf(l.key) === group.id), keys),
+      links: orderZone(secondary.filter((l) => groupOf(l.key) === group.id), keys, ownOrder),
     })).filter((g) => g.links.length > 0),
   };
 }
@@ -144,6 +176,11 @@ export function buildRailStructure(items: readonly ResolvedSidebarItem[], extras
 const ROUTE_OWNERS: readonly { prefix: string; keys: readonly string[] }[] = [
   { prefix: "/campaigns", keys: ["campaigns", "automations"] },
   { prefix: "/ai-agents-v2", keys: ["ai-agents", "widgets"] },
+];
+
+export const allRailLinks = ({ primary, groups }: RailStructure): RailLink[] => [
+  ...primary,
+  ...groups.flatMap((g) => g.links),
 ];
 
 const under = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(`${prefix}/`);

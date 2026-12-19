@@ -3,7 +3,7 @@
  * Lista da barra lateral na nova interface (D4): modos híbrido, compacto e
  * expandido; grupo com submenu (teclado, Esc, contador, item ativo).
  */
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -278,10 +278,10 @@ describe("abrir e fechar pelo teclado", () => {
     fireEvent.keyDown(g, { key: "Enter" });
     const menu = screen.getByRole("menu");
     fireEvent.keyDown(menu, { key: "Escape" });
-    await act(async () => {});
     expect(g.getAttribute("aria-expanded")).toBe("false");
     expect(screen.queryByRole("menu")).toBeNull();
-    expect(document.activeElement).toBe(g);
+    // O Radix devolve o foco num timer, não na mesma volta.
+    await waitFor(() => expect(document.activeElement).toBe(g));
   });
 
   it("ArrowLeft fecha o submenu e devolve o foco", async () => {
@@ -290,14 +290,32 @@ describe("abrir e fechar pelo teclado", () => {
     g.focus();
     fireEvent.keyDown(g, { key: "Enter" });
     fireEvent.keyDown(screen.getByRole("menu"), { key: "ArrowLeft" });
-    await act(async () => {});
     expect(g.getAttribute("aria-expanded")).toBe("false");
-    expect(document.activeElement).toBe(g);
+    await waitFor(() => expect(document.activeElement).toBe(g));
   });
 
   it("abrir um grupo não navega: nenhum link é ativado", () => {
     setup("hybrid");
     fireEvent.keyDown(groupButton(/^Aplicativos/), { key: "Enter" });
     expect(screen.getAllByRole("menuitem").every((i) => i.getAttribute("aria-current") === null)).toBe(true);
+  });
+});
+
+describe("dica do grupo", () => {
+  it("aparece no foco e não volta depois que o submenu fecha sem devolver o foco", async () => {
+    setup("hybrid");
+    const g = groupButton(/^Aplicativos/);
+    fireEvent.focus(g);
+    await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeNull());
+    fireEvent.keyDown(g, { key: "ArrowRight" });
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.blur(g);
+    const item = screen.getByRole("menuitem", { name: /^Bwipo Keeps/ });
+    item.addEventListener("click", (e) => e.preventDefault());
+    fireEvent.pointerDown(item);
+    fireEvent.click(item);
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByRole("tooltip")).toBeNull();
   });
 });

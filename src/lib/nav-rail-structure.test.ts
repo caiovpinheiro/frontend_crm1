@@ -8,9 +8,11 @@ import { describe, expect, it } from "vitest";
 import {
   activeRailKey,
   buildRailStructure,
+  hasOwnSidebarOrder,
   RAIL_EXTRAS,
   RAIL_GROUPS,
   RAIL_PRIMARY_KEYS,
+  sortByRailOrder,
   visibleRailExtras,
   type RailLink,
   type RailStructure,
@@ -107,7 +109,7 @@ describe("buildRailStructure", () => {
     // Contatos antes de Pipeline; Integrações antes de E-mail; Logs antes de Empresas.
     const order = ["contacts", "dashboard", "pipeline", "inbox", "activities", "widgets", "bwipo-keeps", "email", "logs", "demands", "companies"];
     const pref = order.map((key, i) => ({ key, enabled: true, order: i + 1 }));
-    const s = buildRailStructure(visible(pref, { role: "ADMIN", permissions: ["*"] }), [CAMPAIGNS]);
+    const s = buildRailStructure(visible(pref, { role: "ADMIN", permissions: ["*"] }), [CAMPAIGNS], true);
     expect(s.primary.map((l) => l.key)).toEqual(["contacts", "dashboard", "pipeline", "inbox", "activities"]);
     expect(groupKeys(s, "apps")?.filter((k) => ["widgets", "bwipo-keeps", "email"].includes(k))).toEqual(["widgets", "bwipo-keeps", "email"]);
     expect(groupKeys(s, "organization")).toEqual(["logs", "demands", "companies"]);
@@ -116,8 +118,38 @@ describe("buildRailStructure", () => {
   it("os extras ficam no lugar da estrutura mesmo com ordem salva", () => {
     const order = ["distribution", "automations"]; // inverte o grupo Automação
     const pref = order.map((key, i) => ({ key, enabled: true, order: i + 1 }));
-    const s = buildRailStructure(visible(pref, { role: "ADMIN", permissions: ["*"] }), [CAMPAIGNS]);
+    const s = buildRailStructure(visible(pref, { role: "ADMIN", permissions: ["*"] }), [CAMPAIGNS], true);
     expect(groupKeys(s, "automation")).toEqual(["distribution", "campaigns", "automations"]);
+  });
+});
+
+describe("hasOwnSidebarOrder", () => {
+  // O que o backend devolve a quem nunca mexeu: a lista inteira, na ordem dele.
+  const BACKEND = ["dashboard", "pipeline", "contacts", "companies", "inbox", "activities", "automations", "campaigns", "distribution", "logs", "widgets", "job-openings", "demands", "team-chat", "bwipo-keeps", "whatsapp-groups"];
+  const prefs = (keys: string[]) => keys.map((key, i) => ({ key, enabled: true, order: i + 1 }));
+
+  it("lista do backend sem personalização = ordem da estrutura", () => {
+    const p = prefs(BACKEND);
+    expect(hasOwnSidebarOrder(p, BACKEND)).toBe(false);
+    const s = buildRailStructure(visible(p, { role: "ADMIN", permissions: ["*"] }), [], hasOwnSidebarOrder(p, BACKEND));
+    expect(s.primary.map((l) => l.key)).toEqual([...RAIL_PRIMARY_KEYS]);
+    expect(groupKeys(s, "apps")).toEqual(["team-chat", "email", "bwipo-keeps", "whatsapp-groups", "widgets"]);
+    expect(groupKeys(s, "organization")).toEqual(["companies", "demands", "logs"]);
+  });
+
+  it("sem preferência, ou na ordem do catálogo daqui, também não é escolha", () => {
+    expect(hasOwnSidebarOrder(undefined)).toBe(false);
+    expect(hasOwnSidebarOrder(prefs(SIDEBAR_CATALOG.map((i) => i.key)), BACKEND)).toBe(false);
+  });
+
+  it("subir Contatos acima de Inbox no Perfil vale, e o resto não sai do lugar", () => {
+    const shown = sortByRailOrder(prefs(BACKEND)).map((i) => i.key).filter((k) => k !== "contacts");
+    shown.splice(shown.indexOf("inbox"), 0, "contacts");
+    const p = prefs(shown);
+    expect(hasOwnSidebarOrder(p, BACKEND)).toBe(true);
+    const s = buildRailStructure(visible(p, { role: "ADMIN", permissions: ["*"] }), [], true);
+    expect(s.primary.map((l) => l.key)).toEqual(["dashboard", "pipeline", "contacts", "inbox", "activities"]);
+    expect(groupKeys(s, "organization")).toEqual(["companies", "demands", "logs"]);
   });
 });
 
