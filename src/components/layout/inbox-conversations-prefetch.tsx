@@ -6,10 +6,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 
 import { readInboxViewForPrefetch } from "@/features/inbox-v2/hooks/use-inbox-filters-url-sync";
-import {
-  inboxListServerFilters,
-  prefetchInboxWarmCache,
-} from "@/features/inbox-v2/hooks/use-conversations";
+import { inboxListServerFilters } from "@/features/inbox-v2/api/types";
+import { prefetchInboxWarmCache } from "@/features/inbox-v2/hooks/use-conversations";
 import { useMyPermissions } from "@/hooks/use-my-permissions";
 import { useUserRole } from "@/hooks/use-user-role";
 import { INBOX_PREFETCH_INTENT_EVENT } from "@/lib/inbox-prefetch-intent";

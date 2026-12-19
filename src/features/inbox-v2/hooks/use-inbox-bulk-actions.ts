@@ -4,11 +4,10 @@ import { useRef, useState, type SetStateAction } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import type { ConversationListRow, InboxTab } from "../api";
+import type { ConversationListRow, InboxFilters, InboxTab } from "../api";
 import { showBulkOperationToast } from "../extras/bulk-operation-toast";
 import { pickBulkCloseDepartment } from "../extras/tabulation-dialog";
 import type { useBulkConversationAction } from "./use-conversation-actions";
-import type { useInboxConversationList } from "./use-inbox-conversation-list";
 import { serializeInboxTabs } from "./use-inbox-filters-url-sync";
 
 /**
@@ -24,7 +23,8 @@ export function useInboxBulkActions(params: {
   filterTotal: number | undefined;
   tab: InboxTab[];
   setTab: (next: SetStateAction<InboxTab[]>) => void;
-  serverFilters: ReturnType<typeof useInboxConversationList>["serverFilters"];
+  /** Filtros completos da tela (a trava do envio precisa de todos). */
+  filters: InboxFilters;
   displayRows: ConversationListRow[];
   sessionUserId: string | null;
   canSkipAutomations: boolean;
@@ -38,7 +38,7 @@ export function useInboxBulkActions(params: {
     filterTotal,
     tab,
     setTab,
-    serverFilters,
+    filters,
     displayRows,
     sessionUserId,
     canSkipAutomations,
@@ -77,7 +77,7 @@ export function useInboxBulkActions(params: {
             allInFilter: true,
             tab: serializeInboxTabs(tab),
             search: "",
-            filters: serverFilters as Record<string, unknown>,
+            filters,
             tabulationId: extra?.tabulationId,
             skipAutomations: extra?.skipAutomations,
           }

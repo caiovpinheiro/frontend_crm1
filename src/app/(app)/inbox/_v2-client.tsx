@@ -106,7 +106,10 @@ import {
   isSessionClosedError,
   SESSION_CLOSED_TOAST,
 } from "@/features/inbox-v2/extras/channel-switch-confirm";
-import type { ConversationListRow } from "@/features/inbox-v2/api";
+import {
+  INBOX_SELECT_ALL_BLOCKED_MESSAGE,
+  type ConversationListRow,
+} from "@/features/inbox-v2/api";
 import type { ProductSendMark } from "@/features/inbox-v2/extras/composer/types";
 import { inboxQueueTabFor, pickVisibleInboxTab, rowBelongsToAnyInboxTab } from "@/features/inbox-v2/inbox-queue-tab";
 import { toInboxListCards } from "@/features/inbox-v2/inbox-list-order";
@@ -261,16 +264,16 @@ export default function InboxV2ClientPage({
     selectedIds,
     setSelectedIds,
     selectAllFilter,
+    selectAllBlocked,
     setSelectAllFilter,
     exitSelectionMode,
     toggleSelectOne,
-  } = useInboxSelection(tab);
+  } = useInboxSelection(tab, filters);
 
   const [mobilePaneTab, setMobilePaneTab] = useInboxMobilePane(activeId);
 
   // ── Dados ───────────────────────────────────────────────────────
   const {
-    serverFilters,
     listData,
     hasNextPage,
     isFetchingNextPage,
@@ -455,7 +458,7 @@ export default function InboxV2ClientPage({
     filterTotal,
     tab,
     setTab,
-    serverFilters,
+    filters,
     displayRows,
     sessionUserId: session?.user?.id ?? null,
     canSkipAutomations,
@@ -812,7 +815,9 @@ export default function InboxV2ClientPage({
         setSelectAllFilter(false);
         setSelectedIds(new Set(ids));
       }}
-      totalCount={filterTotal}
+      // O total do servidor não conhece estes filtros: conta só as carregadas.
+      totalCount={selectAllBlocked ? undefined : filterTotal}
+      selectAllNotice={selectAllBlocked ? INBOX_SELECT_ALL_BLOCKED_MESSAGE : undefined}
       selectAllFilter={selectAllFilter}
       onSelectAllFilterChange={(v) => {
         setSelectAllFilter(v);
@@ -827,7 +832,7 @@ export default function InboxV2ClientPage({
           canBulkAssign={canBulkAssign}
           filterTotal={filterTotal}
           tab={serializeInboxTabs(tab)}
-          filters={serverFilters as Record<string, unknown>}
+          filters={filters}
           onBulkAction={handleBulkAction}
           onReassignQueued={handleBulkReassignQueued}
           onReassignPersisted={handleBulkReassignPersisted}
