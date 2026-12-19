@@ -34,6 +34,8 @@ test("Distribuição (D4): abre, troca as 5 abas, abre e fecha Simular e Editar"
 
   // Editar (na Equipe): abre o diálogo, o foco vai para dentro, Cancelar fecha e o foco volta ao botão.
   await page.getByRole("tab", { name: "Equipe" }).click();
+  await expect(page.getByRole("tab", { name: "Equipe" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("table", { name: "Consultores na distribuição" })).toBeVisible();
   const editar = page.getByRole("button", { name: "Editar Ana Souza" });
   await editar.click();
   const dialogo = page.getByRole("dialog", { name: /Editar/ });
