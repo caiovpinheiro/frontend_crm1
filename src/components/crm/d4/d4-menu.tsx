@@ -465,7 +465,7 @@ function MenuPopupInner({
       ) : null}
       {groups.map((g) =>
         g.title ? (
-          <div key={g.id} role="group" aria-labelledby={g.id}>
+          <div key={g.id} role="group" className="d4-menu-group" aria-labelledby={g.id}>
             <div id={g.id} className="d4-menu-label">
               {g.title}
             </div>

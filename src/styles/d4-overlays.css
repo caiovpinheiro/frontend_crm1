@@ -263,7 +263,7 @@
 .ui-d4 .d4-menu-kb { margin-left: auto; padding-left: 12px; color: var(--muted-foreground); font: 500 0.75rem/1rem var(--font-sans); white-space: nowrap; }
 .ui-d4 .d4-menu-chev { width: 16px; height: 16px; flex: none; margin-left: auto; color: var(--muted-foreground); }
 .ui-d4 .d4-menu-label { padding: 8px 10px 4px; color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); }
-.ui-d4 [role="group"]:not(:first-child) > .d4-menu-label { margin-top: 4px; }
+.ui-d4 .d4-menu-group:not(:first-child) > .d4-menu-label { margin-top: 4px; }
 .ui-d4 .d4-menu-item[aria-checked="true"] { background: var(--d-selected); }
 .ui-d4 .d4-menu-item[aria-expanded="true"] { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-menu-item[aria-disabled="true"] { cursor: default; }
