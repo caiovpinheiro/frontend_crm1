@@ -258,6 +258,53 @@ function campaignId(u: URL) {
   return u.pathname.split("/")[3] ?? "";
 }
 
+/* ── Campanhas: assistente "Nova campanha" (/campaigns/new) ── */
+// Formato que a tela lê em `GET /api/channels` (chave `channels`); `items` segue
+// em CHANNELS para os outros leitores.
+const CAMPAIGN_API_CHANNELS = [
+  { id: "ch-1", name: "WhatsApp Vendas",    type: "WHATSAPP", provider: "META_CLOUD_API", status: "CONNECTED",    phoneNumber: "+5511999990017" },
+  { id: "ch-2", name: "WhatsApp Suporte",   type: "WHATSAPP", provider: "META_CLOUD_API", status: "CONNECTED",    phoneNumber: "+5511999990018" },
+  { id: "ch-3", name: "Instagram DMs",      type: "INSTAGRAM", provider: "INSTAGRAM",     status: "CONNECTED",    phoneNumber: null },
+  { id: "ch-4", name: "Chat do Site",       type: "WEBCHAT",   provider: "WEBCHAT",       status: "DISCONNECTED", phoneNumber: null },
+  { id: "ch-5", name: "WhatsApp Promoções", type: "WHATSAPP", provider: "BAILEYS_MD",     status: "CONNECTED",    phoneNumber: "+5511999990019" },
+  { id: "ch-6", name: "WhatsApp Antigo",    type: "WHATSAPP", provider: "META_CLOUD_API", status: "DISCONNECTED", phoneNumber: "+5511999990020" },
+];
+const CAMPAIGN_SEGMENTS = [
+  { id: "seg-1", name: "Clientes ativos",   filters: { lifecycleStage: "CUSTOMER", hasPhone: true } },
+  { id: "seg-2", name: "Inativos 90 dias",  filters: { tagIds: ["tag-4"], hasPhone: true } },
+  { id: "seg-3", name: "Leads do mês",      filters: { lifecycleStage: "LEAD", createdAfter: "2026-12-01", hasPhone: true } },
+];
+const CAMPAIGN_SAMPLE = [
+  { id: "ct-1",  name: "Marina Alves",     phone: "+5511987650001" },
+  { id: "ct-2",  name: "Carlos Mendes",    phone: "+5511987650002" },
+  { id: "ct-3",  name: "Beatriz Nogueira", phone: "+5521987650003" },
+  { id: "ct-4",  name: "Rafael Tavares",   phone: "+5531987650004" },
+  { id: "ct-5",  name: "Juliana Prado",    phone: "+5541987650005" },
+  { id: "ct-6",  name: "Thiago Rocha",     phone: "+5551987650006" },
+  { id: "ct-7",  name: "Fernanda Lima",    phone: "+5561987650007" },
+  { id: "ct-8",  name: "Gustavo Pires",    phone: "+5571987650008" },
+  { id: "ct-9",  name: "Larissa Cunha",    phone: "+5581987650009" },
+  { id: "ct-10", name: "Diego Ferraz",     phone: "+5591987650010" },
+];
+const CAMPAIGN_LIFECYCLE_FACTOR: Record<string, number> = {
+  SUBSCRIBER: 0.2, LEAD: 0.33, MQL: 0.15, SQL: 0.1, OPPORTUNITY: 0.07, CUSTOMER: 0.18, EVANGELIST: 0,
+};
+/** Contagem determinística: cada filtro encolhe a audiência; Evangelist e data futura dão 0. */
+function campaignAudienceCount(f: Record<string, unknown>): number {
+  let n = f.hasPhone === false ? 2140 : 1860;
+  const stage = typeof f.lifecycleStage === "string" ? f.lifecycleStage.toUpperCase() : "";
+  if (stage) n *= CAMPAIGN_LIFECYCLE_FACTOR[stage] ?? 0.25;
+  if (Array.isArray(f.tagIds)) for (let i = 0; i < f.tagIds.length; i++) n *= 0.6;
+  if (typeof f.dealOwnerId === "string" && f.dealOwnerId) n *= 0.4;
+  if (typeof f.pipelineId === "string" && f.pipelineId) n *= 0.5;
+  if (Array.isArray(f.stageIds) && f.stageIds.length > 0) n *= 0.5;
+  if (typeof f.createdAfter === "string" && f.createdAfter) {
+    if (f.createdAfter.slice(0, 10) > "2026-12-18") return 0;
+    n *= 0.7;
+  }
+  return n < 1 ? 0 : Math.max(1, Math.floor(n));
+}
+
 /* ── Stages / Pipelines ── */
 const STAGES = [
   { id: "st-1", name: "Novo lead",   color: "#3b82f6", order: 1 },
@@ -825,6 +872,46 @@ const WA_TEMPLATES = [
   { id: "tpl-3", name: "followup_48h",   category: "UTILITY",    language: "pt_BR", body: "Oi {{1}}, passando para saber se teve chance de avaliar nossa proposta. 😊" },
   { id: "tpl-4", name: "reativacao",     category: "MARKETING",  language: "pt_BR", body: "Olá {{1}}, faz um tempo que não conversamos. Temos novidades que podem te interessar!" },
   { id: "tpl-5", name: "confirma_reuniao", category: "UTILITY",  language: "pt_BR", body: "Confirmado! Reunião marcada para {{1}} às {{2}}. Até lá 🗓️" },
+];
+
+/* Aprovados (`/api/whatsapp-template-configs/approved`): os de WA_TEMPLATES + os campos reais. */
+const WA_APPROVED_TEMPLATES = [
+  ...WA_TEMPLATES.map((t) => {
+    const keys = Array.from(new Set(Array.from(t.body.matchAll(/\{\{(\w+)\}\}/g), (m) => m[1])));
+    return {
+      ...t,
+      metaTemplateName: t.name,
+      metaTemplateId: `meta-${t.id}`,
+      label: t.name,
+      status: "APPROVED",
+      bodyPreview: t.body,
+      headerPreview: null,
+      headerFormat: "NONE",
+      buttons: [] as { type: string; text: string; url: string | null }[],
+      operatorVariables: keys.map((key, i) => ({
+        key, component: "body", label: i === 0 ? "Nome do cliente" : "Valor", example: i === 0 ? "Marina" : "sexta",
+        ...(key === "1" && t.name !== "confirma_reuniao" ? { crmField: "{{contact.name|first_name}}" } : {}),
+      })),
+    };
+  }),
+  { id: "tpl-6", name: "aviso_sem_variavel", category: "UTILITY", language: "pt_BR", body: "Nosso atendimento funciona de segunda a sexta, das 9h às 18h.",
+    metaTemplateName: "aviso_sem_variavel", metaTemplateId: "meta-tpl-6", label: "aviso_sem_variavel", status: "APPROVED",
+    bodyPreview: "Nosso atendimento funciona de segunda a sexta, das 9h às 18h.", headerPreview: null, headerFormat: "NONE",
+    buttons: [{ type: "QUICK_REPLY", text: "Falar com atendente", url: null }], operatorVariables: [] },
+  { id: "tpl-7", name: "lancamento_verao", category: "MARKETING", language: "pt_BR", body: "Olá {{1}}, a coleção Verão 2027 chegou! Confira as novidades.",
+    metaTemplateName: "lancamento_verao", metaTemplateId: "meta-tpl-7", label: "lancamento_verao", status: "APPROVED",
+    bodyPreview: "Olá {{1}}, a coleção Verão 2027 chegou! Confira as novidades.", headerPreview: null, headerFormat: "IMAGE",
+    headerExampleUrl: "/image.png", buttons: [],
+    operatorVariables: [{ key: "1", component: "body", label: "Nome do cliente", example: "Marina", crmField: "{{contact.name|first_name}}" }] },
+  { id: "tpl-8", name: "rastreio_pedido", category: "UTILITY", language: "pt_BR", body: "Oi {{1}}, seu pedido saiu para entrega. Acompanhe pelo botão abaixo.",
+    metaTemplateName: "rastreio_pedido", metaTemplateId: "meta-tpl-8", label: "rastreio_pedido", status: "APPROVED",
+    bodyPreview: "Oi {{1}}, seu pedido saiu para entrega. Acompanhe pelo botão abaixo.", headerPreview: null, headerFormat: "NONE",
+    buttons: [{ type: "URL", text: "Acompanhar pedido", url: "https://example.com/pedido/{{1}}" }],
+    operatorVariables: [{ key: "1", component: "body", label: "Nome do cliente", example: "Marina", crmField: "{{contact.name|first_name}}" }] },
+  { id: "tpl-9", name: "boas_vindas", category: "MARKETING", language: "en_US", body: "Hi {{1}}, welcome to Bwipo!",
+    metaTemplateName: "boas_vindas", metaTemplateId: "meta-tpl-9", label: "boas_vindas", status: "APPROVED",
+    bodyPreview: "Hi {{1}}, welcome to Bwipo!", headerPreview: null, headerFormat: "NONE", buttons: [],
+    operatorVariables: [{ key: "1", component: "body", label: "Customer name", example: "Marina", crmField: "{{contact.name|first_name}}" }] },
 ];
 
 /* ── Analytics: Dashboard ── */
@@ -2157,6 +2244,63 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
     },
   },
   {
+    test: (u, m) => m === "GET" && u.pathname === "/api/segments",
+    handler: () => ({ segments: CAMPAIGN_SEGMENTS }),
+  },
+  {
+    // Mesmos dados que o Kanban já montava pelos endpoints de fallback (tags, usuários,
+    // pipelines); campos personalizados e motivos de perda seguem vindo pelos fallbacks.
+    test: (u, m) => m === "GET" && u.pathname === "/api/kanban/filter-options",
+    handler: () => ({
+      tags: TAGS,
+      users: AGENTS.map((a) => ({ id: a.id, name: a.name, avatarUrl: a.avatarUrl, role: a.role, type: "USER" })),
+      pipelines: PIPELINES.map((p) => ({
+        id: p.id, name: p.name, number: p.number,
+        stages: p.stages.map((st, i) => ({ id: st.id, name: st.name, color: st.color, position: i })),
+      })),
+      dealCustomFields: [], contactCustomFields: [], sources: [], utmSources: [], lossReasons: [],
+    }),
+  },
+  {
+    test: (u, m) => m === "POST" && u.pathname === "/api/campaigns/preview",
+    handler: (_u, init) => {
+      const body = parseMockBody(init);
+      const filters = body.filters && typeof body.filters === "object" ? (body.filters as Record<string, unknown>) : {};
+      const count = campaignAudienceCount(filters);
+      return { count, sample: CAMPAIGN_SAMPLE.slice(0, Math.min(count, 10)) };
+    },
+  },
+  {
+    test: (u, m) => m === "POST" && u.pathname === "/api/campaigns",
+    handler: (_u, init) => {
+      const body = parseMockBody(init);
+      const name = typeof body.name === "string" ? body.name.trim() : "";
+      if (!name) return campaignErr(400, "Nome é obrigatório.");
+      const type = body.type;
+      if (type !== "TEMPLATE" && type !== "TEXT" && type !== "AUTOMATION") return campaignErr(400, "Tipo de campanha inválido.");
+      const lastChannel = body.useLastConversationChannel === true;
+      const channelId = typeof body.channelId === "string" ? body.channelId : "";
+      if (!lastChannel && !channelId) return campaignErr(400, "Canal é obrigatório.");
+      const ch = CAMPAIGN_API_CHANNELS.find((c) => c.id === channelId);
+      const number = MOCK_CAMPAIGN_LIST.reduce((max, c) => Math.max(max, c.number), 0) + 1;
+      const seg = typeof body.segmentId === "string" ? CAMPAIGN_SEGMENTS.find((s) => s.id === body.segmentId) : undefined;
+      const rate = Number(body.sendRate);
+      const created = mkCampaign({
+        id: `camp-${number}`, number, name, status: "DRAFT", type, createdAt: "2026-12-18T12:00:00.000Z",
+        channel: ch ? { id: ch.id, name: ch.name, provider: ch.provider } : CAMP_CH,
+        segment: seg ? { id: seg.id, name: seg.name } : null,
+        templateName: typeof body.templateName === "string" ? body.templateName : null,
+        templateLanguage: typeof body.templateLanguage === "string" ? body.templateLanguage : null,
+        textContent: typeof body.textContent === "string" ? body.textContent : null,
+        automationId: typeof body.automationId === "string" ? body.automationId : null,
+        scheduledAt: typeof body.scheduledAt === "string" ? body.scheduledAt : null,
+        sendRate: Number.isFinite(rate) ? Math.min(30, Math.max(1, Math.round(rate))) : 20,
+      });
+      MOCK_CAMPAIGN_LIST = [created, ...MOCK_CAMPAIGN_LIST];
+      return { __mockStatus: 201, body: { campaign: { id: created.id, number: created.number } } };
+    },
+  },
+  {
     test: (u, m) => m === "POST" && /^\/api\/campaigns\/[^/]+\/pause$/.test(u.pathname),
     handler: (u) => {
       const c = MOCK_CAMPAIGN_LIST.find((x) => x.id === campaignId(u));
@@ -2190,7 +2334,8 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
   /* ── Misc ── */
   {
     test: (u) => u.pathname === "/api/channels",
-    handler: () => ({ items: CHANNELS, total: CHANNELS.length }),
+    // `channels` é o que a tela de campanha lê; `items`/`total` seguem para os outros leitores.
+    handler: () => ({ items: CHANNELS, total: CHANNELS.length, channels: CAMPAIGN_API_CHANNELS }),
   },
   {
     test: (u) => u.pathname === "/api/quick-replies",
@@ -2207,7 +2352,7 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
   {
     // Automação usa os aprovados (shape de array, igual ao endpoint real).
     test: (u) => u.pathname === "/api/whatsapp-template-configs/approved",
-    handler: () => WA_TEMPLATES,
+    handler: () => WA_APPROVED_TEMPLATES,
   },
   {
     test: (u) => u.pathname === "/api/health",

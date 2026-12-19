@@ -35,6 +35,7 @@ import {
   usePortalPopover,
 } from "@/features/pipeline-v2/extras/use-portal-popover";
 
+import { AssigneeDepartmentsD4 } from "./assignee-departments-d4";
 import {
   DealOwnerScopeChoice,
   useCachedConversationDepartmentId,
@@ -73,6 +74,9 @@ export function AssigneePopover({
   const { open, rect, triggerRef, popoverRef, toggle, close } =
     usePortalPopover();
   const [filter, setFilter] = useState("");
+  // D4: o mesmo menu atribui a uma pessoa ou transfere para um departamento.
+  const [target, setTarget] = useState<"people" | "departments">("people");
+  const toDepartment = d4 && target === "departments";
   // "Transferir também o dono do negócio?" — null = padrão do departamento.
   const [keepOwner, setKeepOwner] = useState<boolean | null>(null);
   const departmentId = useCachedConversationDepartmentId(open ? conversationId : null);
@@ -105,6 +109,17 @@ export function AssigneePopover({
   }
 
   const pos = computePopoverPosition(rect, 336, 256);
+  // D4: o painel muda de altura entre as abas; abre preso ao gatilho no lado
+  // com espaço e a lista rola no que couber. Janela baixa: encosta no rodapé.
+  const spaceBelow = rect ? window.innerHeight - rect.bottom - 12 : 0;
+  const spaceAbove = rect ? rect.top - 12 : 0;
+  const d4Vertical = !rect
+    ? {}
+    : spaceBelow >= 380
+      ? { top: rect.bottom + 4, maxHeight: spaceBelow }
+      : spaceAbove >= 380
+        ? { bottom: window.innerHeight - rect.top + 4, maxHeight: spaceAbove }
+        : { bottom: 8, maxHeight: window.innerHeight - 16 };
   // "Fulano (IA)" vem do adapter; no D4 o nome aparece sem o sufixo.
   const cleanName = (currentAssigneeName ?? "").replace(/ \(IA\)$/, "");
   const isAiAssignee = (currentAssigneeType ?? "").toUpperCase() === "AI";
@@ -118,6 +133,10 @@ export function AssigneePopover({
           disabled={disabled || !conversationId}
           onClick={(e) => {
             e.stopPropagation();
+            if (!open) {
+              setTarget("people");
+              setFilter("");
+            }
             toggle();
           }}
           onMouseDown={(e) => e.stopPropagation()}
@@ -189,7 +208,7 @@ export function AssigneePopover({
                 className="d4-menu d4-own"
                 style={{
                   position: "fixed",
-                  top: pos.top,
+                  ...d4Vertical,
                   left: pos.left,
                   width: 256,
                   zIndex: "var(--z-popover)",
@@ -205,6 +224,30 @@ export function AssigneePopover({
                 }}
               >
                 <p className="d4-pop-h">Responsável</p>
+                <div role="group" aria-label="Atribuir a" className="d4-seg d4-scope-seg d4-own-seg">
+                  <button
+                    type="button"
+                    className="d4-seg-item"
+                    aria-pressed={!toDepartment}
+                    onClick={() => {
+                      setTarget("people");
+                      setFilter("");
+                    }}
+                  >
+                    Pessoas
+                  </button>
+                  <button
+                    type="button"
+                    className="d4-seg-item"
+                    aria-pressed={toDepartment}
+                    onClick={() => {
+                      setTarget("departments");
+                      setFilter("");
+                    }}
+                  >
+                    Departamentos
+                  </button>
+                </div>
                 <label className="d4-search d4-own-q">
                   <IconSearch aria-hidden />
                   <input
@@ -212,10 +255,22 @@ export function AssigneePopover({
                     type="search"
                     value={filter}
                     onChange={(e) => setFilter(e.target.value)}
-                    placeholder="Buscar pessoa…"
-                    aria-label="Buscar pessoa"
+                    placeholder={toDepartment ? "Buscar departamento…" : "Buscar pessoa…"}
+                    aria-label={toDepartment ? "Buscar departamento" : "Buscar pessoa"}
                   />
                 </label>
+                {toDepartment && conversationId ? (
+                  <AssigneeDepartmentsD4
+                    conversationId={conversationId}
+                    currentDepartmentId={departmentId}
+                    filter={filter}
+                    onDone={() => {
+                      close();
+                      setFilter("");
+                    }}
+                  />
+                ) : (
+                <>
                 <DealOwnerScopeChoice
                   keepDealOwner={keepDealOwner}
                   onChange={setKeepOwner}
@@ -284,6 +339,8 @@ export function AssigneePopover({
                   </>
                 ) : null}
                 </div>
+                </>
+                )}
               </div>,
               document.body,
             )

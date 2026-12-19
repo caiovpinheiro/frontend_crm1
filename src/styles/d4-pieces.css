@@ -643,7 +643,8 @@
 
 /* Responsável (protótipo ownerMenu): avatar 28, nome e linha de apoio, ✓ na pessoa atual */
 .ui-d4 .d4-own { display: flex; flex-direction: column; }
-.ui-d4 .d4-own-list { max-height: min(336px, 50vh); overflow-y: auto; }
+.ui-d4 .d4-own-list { min-height: 0; max-height: min(336px, 50vh); overflow-y: auto; }
+.ui-d4 .d4-own > :not(.d4-own-menu):not(.d4-own-list) { flex: none; }
 .ui-d4 .d4-own-q { width: 100%; height: 36px; margin: 0 0 6px; padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: var(--d-field); color: var(--foreground); font: 400 0.875rem/1.25rem var(--font-sans); outline: none; }
 .ui-d4 .d4-own-q:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
 .ui-d4 .d4-own-item .d4-avatar[data-size="sm"] { width: 28px; height: 28px; font-size: 0.6875rem; }
@@ -1081,7 +1082,7 @@
 .ui-d4 .d4-scope { display: grid; gap: 6px; padding: 4px 2px 8px; }
 .ui-d4 .d4-scope-l { margin: 0; padding: 0 8px; color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-scope-seg { display: flex; width: 100%; height: 32px; }
-.ui-d4 .d4-scope-seg > .d4-seg-item { flex: 1; justify-content: center; padding: 0 8px; }
+.ui-d4 .d4-scope-seg > .d4-seg-item { flex: 1 1 auto; width: auto; justify-content: center; padding: 0 6px; white-space: nowrap; }
 .ui-d4 .d4-scope-seg > .d4-seg-item[aria-checked="true"] { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
 .ui-d4 .d4-scope-seg > .d4-seg-item:disabled { opacity: 0.5; cursor: default; }
 .ui-d4 .d4-xfer { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; display: flex; flex-direction: column; width: 320px; max-width: calc(100vw - 24px); }
@@ -1138,6 +1139,10 @@
 .ui-d4 [data-d4-part="cas"] [data-d4-part="blk"] { margin: 0 0 14px; padding: 14px; }
 .ui-d4 [data-d4-part="cas"] [data-d4-part="blk-title"] { font: 600 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 [data-d4-part="cas"] [data-d4-part="row-label"] { color: var(--muted-foreground); }
+.ui-d4 .d4-own-seg { width: 100%; margin: 0 0 6px; }
+.ui-d4 .d4-own-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.ui-d4 .d4-own-go { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--d-divider); }
+.ui-d4 .d4-own-go > .d4-btn { width: 100%; justify-content: center; }
 .ui-d4 .d4-own-menu { display: flex; flex-direction: column; min-height: 0; }
 
 /* ── Inbox — pílula de data fixa ─────────────────────────────────────────
@@ -2478,6 +2483,8 @@
 .ui-d4 [data-d4-rail-brand] .rounded-xl { border-radius: 12px; }
 .ui-d4 .d4-rail-open > [data-d4-rail-brand] { gap: 20px; margin-inline: 20px 12px; }
 .ui-d4 .d4-rail-org { min-width: 0; overflow: hidden; color: var(--nav-text-hover); font: 600 0.875rem/1.25rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+/* Logo enviado: em círculo, um fio para dentro. Emblema redondo sobre fundo branco não deixa canto à mostra. */
+.ui-d4 .d4-rail-logo { clip-path: circle(47%); }
 .ui-d4 .d4-rail-mark { display: grid; width: 100%; height: 100%; place-items: center; border-radius: 12px; background: var(--primary); color: var(--primary-foreground); font: 700 1rem/1 var(--font-sans); }
 .ui-d4 .d4-rail [data-d4-rail-toggle] { right: -12px; bottom: -8px; width: 24px; height: 24px; box-shadow: 0 0 0 2px var(--color-sidebar); }
 .ui-d4 .d4-rail-open [data-d4-rail-toggle] { right: auto; left: 24px; }
