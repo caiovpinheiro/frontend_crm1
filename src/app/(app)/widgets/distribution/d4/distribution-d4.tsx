@@ -39,6 +39,7 @@ import {
 import { useWidgets } from "@/features/widgets/hooks";
 import { isPageMockMode } from "@/lib/page-mock-mode";
 
+import { SimulateDialog } from "./simulate-dialog";
 import { DIST_TAB_PANELS } from "./tab-registry";
 import { DIST_TAB_ORDER, parseDistTab, type DistTab, type DistTabContext } from "./tabs";
 import { num } from "./dist-parts";
@@ -333,6 +334,7 @@ export function DistributionD4() {
 
         {body}
       </main>
+      <SimulateDialog open={simOpen} onOpenChange={setSimOpen} />
     </div>
   );
 }

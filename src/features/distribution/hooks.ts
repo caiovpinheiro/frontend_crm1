@@ -104,8 +104,12 @@ export function useDistributionSseActive(): boolean {
   return useSyncExternalStore(subscribeSseActive, getSseActive, getSseActiveServer);
 }
 
-export function useDistributionLogs(enabled = true) {
+export function useDistributionLogs(
+  enabled = true,
+  opts?: { pollMs?: number | false },
+) {
   return useInfiniteQuery<DistributionLogsPage>({
+    refetchInterval: opts?.pollMs ?? false,
     queryKey: DISTRIBUTION_LOGS_KEY,
     queryFn: ({ pageParam }) =>
       fetchDistributionLogs((pageParam as string | null) ?? null),
