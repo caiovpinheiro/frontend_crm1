@@ -1,17 +1,12 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useSession } from "next-auth/react";
 import {
   IconAlertTriangle,
   IconArrowsShuffle,
-  IconBuilding,
-  IconCheck,
-  IconChevronDown,
   IconCircleCheck,
   IconClockExclamation,
   IconEye,
@@ -33,7 +28,6 @@ import { Shuffle } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppLoading } from "@/components/crm/app-loading";
-import { DropdownGlass } from "@/components/crm/dropdown-glass";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { UserAvatar } from "@/components/crm/user-avatar";
 import { AgentStatusDot } from "@/components/crm/agent-status-dot";
@@ -44,9 +38,6 @@ import {
 } from "@/components/crm/system-presence-indicator";
 import { DistributionIcon } from "@/components/icons/distribution-icon";
 import { RestrictedScreen } from "@/components/crm/restricted-screen";
-import { useMyPermissions } from "@/hooks/use-my-permissions";
-import { useUserRole } from "@/hooks/use-user-role";
-import { grantsNavPermission } from "@/lib/sidebar-catalog";
 import { DataView, DataRow } from "@/components/automations/data-view";
 import { ViewToggle, useCardsTableView, type CardsTableView } from "@/components/automations/view-toggle";
 import { PageChrome } from "@/components/crm/page-header";
@@ -83,11 +74,9 @@ import {
   useDistributionResponsibles,
   PENDING_PAGE_SIZE,
   usePendingDistributions,
-  useRedistributeResponsible,
   useRetryPending,
   useSetAgentStatus,
   useSimulateDistribution,
-  useUpdateResponsible,
 } from "@/features/distribution/hooks";
 import {
   DepartmentsDistributionPanel,
@@ -99,12 +88,9 @@ import {
   type DistributionResponsibleDto,
   type DistributionResult,
   type PendingDistributionDto,
-  type RedistributeMode,
-  type RedistributeQueueScope,
 } from "@/features/distribution/types";
 import { useDepartments } from "@/features/conversations-settings/hooks/use-departments";
 import {
-  buildDepartmentWeights,
   formatResponsibleDepartments,
 } from "@/features/distribution/department-weights";
 import {
@@ -113,14 +99,10 @@ import {
 } from "@/features/distribution/mock";
 import { CoverageSearchFilterBar } from "@/features/settings/coverage/search-filter-bar";
 import { isPageMockMode, shouldAutoDemoEmpty } from "@/lib/page-mock-mode";
-import { inboxConversationDeepLink } from "@/features/inbox-v2/hooks/use-inbox-url-sync";
 import {
-  DIST_BASE_PATH,
-  classifyPresence,
   computeDistributionStats,
   filterResponsibles,
   distributionHref,
-  hhmm,
   parseLeadsPane,
   parseViewParam,
   resolveSchedulePresenceAlert,
