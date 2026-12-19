@@ -17,6 +17,7 @@ import {
 import { useKeyboardInset } from "@/hooks/use-keyboard-inset";
 import { cn } from "@/lib/utils";
 
+import { useScrollRegionProps } from "./use-scroll-region";
 import type { DialogContentProps, DialogSize } from "./dialog";
 
 /** Larguras do protótipo (440/560/780/920/1140), antes da escala `--d-scale`. */
@@ -55,6 +56,8 @@ export const DialogContentD4 = React.forwardRef<HTMLDialogElement, DialogContent
     const descId = React.useId();
     const nodeRef = React.useRef<HTMLDialogElement | null>(null);
     const panelRef = React.useRef<HTMLDivElement>(null);
+    const [bodyEl, setBodyEl] = React.useState<HTMLDivElement | null>(null);
+    const scrollProps = useScrollRegionProps(bodyEl, open);
     const [node, setNode] = React.useState<HTMLDialogElement | null>(null);
     const [mounted, setMounted] = React.useState(false);
     React.useEffect(() => setMounted(true), []);
@@ -136,6 +139,8 @@ export const DialogContentD4 = React.forwardRef<HTMLDialogElement, DialogContent
         >
           <ModalPortalContext.Provider value={node}>
             <div
+              ref={setBodyEl}
+              {...scrollProps}
               data-d4-part={bodyClassName ? undefined : "dlg-flow"}
               className={
                 bodyClassName

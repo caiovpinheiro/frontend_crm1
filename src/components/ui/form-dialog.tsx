@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
+import { useScrollRegionProps } from "@/components/ui/use-scroll-region";
 import {
   Dialog,
   DialogClose,
@@ -142,6 +143,8 @@ export function FormDialog({
   children,
 }: FormDialogProps) {
   const d4 = useUiD4Active();
+  const [d4Body, setD4Body] = React.useState<HTMLDivElement | null>(null);
+  const scrollProps = useScrollRegionProps(d4Body, d4 && open);
   const handleOpenChange = React.useCallback(
     (next: boolean) => {
       if (busy && !next) return;
@@ -170,6 +173,8 @@ export function FormDialog({
           {headerAccessory ? <div className="absolute end-16 top-5 z-10">{headerAccessory}</div> : null}
           <DialogClose />
           <div
+            ref={setD4Body}
+            {...scrollProps}
             data-d4-part="dlg-body"
             className={cn("min-h-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden px-6 py-4", bodyClassName)}
           >

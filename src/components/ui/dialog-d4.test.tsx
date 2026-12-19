@@ -309,3 +309,42 @@ describe("janela D4 — base (revisão)", () => {
     expect(dialogs()[0].hasAttribute("aria-labelledby")).toBe(false);
   });
 });
+
+describe("corpo que rola (axe: região rolável focável)", () => {
+  const tickMs = () => act(async () => { await new Promise((r) => setTimeout(r, 40)); });
+  let sh: PropertyDescriptor | undefined;
+  let ch: PropertyDescriptor | undefined;
+  beforeEach(() => {
+    sh = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollHeight");
+    ch = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight");
+    Object.defineProperty(HTMLElement.prototype, "scrollHeight", { configurable: true, get: () => 500 });
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", { configurable: true, get: () => 100 });
+  });
+  afterEach(() => {
+    if (sh) Object.defineProperty(HTMLElement.prototype, "scrollHeight", sh); else delete (HTMLElement.prototype as unknown as Record<string, unknown>).scrollHeight;
+    if (ch) Object.defineProperty(HTMLElement.prototype, "clientHeight", ch); else delete (HTMLElement.prototype as unknown as Record<string, unknown>).clientHeight;
+  });
+
+  it("FormDialog: rola e sem focável dentro → tabIndex 0 com nome; com botão dentro → nada", async () => {
+    const { rerender } = render(<FormDialog open onOpenChange={() => {}} title="T"><p>texto longo</p></FormDialog>);
+    await tickMs();
+    const body = () => document.querySelector<HTMLElement>('[data-d4-part="dlg-body"]')!;
+    expect(body().getAttribute("tabindex")).toBe("0");
+    expect(body().getAttribute("role")).toBe("region");
+    expect(body().getAttribute("aria-label")).toBeTruthy();
+    rerender(<FormDialog open onOpenChange={() => {}} title="T"><input aria-label="x" /></FormDialog>);
+    await tickMs();
+    expect(body().hasAttribute("tabindex")).toBe(false);
+  });
+
+  it("Dialog com corpo próprio: mesma regra; interface clássica não ganha nada", async () => {
+    render(<Dialog open><DialogContent bodyClassName="p-6"><p>texto</p></DialogContent></Dialog>);
+    await tickMs();
+    expect(document.querySelector('[tabindex="0"][role="region"]')).not.toBeNull();
+    cleanup();
+    h.d4 = false;
+    render(<Dialog open><DialogContent bodyClassName="p-6"><p>texto</p></DialogContent></Dialog>);
+    await tickMs();
+    expect(document.querySelector('[role="region"]')).toBeNull();
+  });
+});
