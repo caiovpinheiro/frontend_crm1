@@ -24,8 +24,8 @@ function makeProps(overrides: Partial<ReportsD4Props> = {}): ReportsD4Props {
   return {
     from: "2026-12-01",
     to: "2026-12-03",
-    onFromChange: vi.fn(),
-    onToChange: vi.fn(),
+    onPeriodChange: vi.fn(),
+    initialPeriod: { from: "2026-12-01", to: "2026-12-03" },
     loading: false,
     error: null,
     onRetry,

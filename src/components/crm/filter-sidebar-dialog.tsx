@@ -8,6 +8,8 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { D4FilterCard, D4FilterPanel } from "@/components/crm/d4/d4-filter-panel";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 export type FilterSidebarGroup = {
@@ -17,27 +19,53 @@ export type FilterSidebarGroup = {
   icon: ComponentType<{ className?: string }>;
   count: number;
   body: ReactNode;
+  /** Só D4: "Limpar" deste grupo. */
+  onClear?: () => void;
 };
 
-/**
- * Modal de filtros com os tópicos na lateral e o conteúdo do tópico ativo
- * à direita. O mesmo desenho do dashboard.
- */
-export function FilterSidebarDialog({
-  open,
-  onClose,
-  onClear,
-  clearDisabled,
-  groups,
-  ariaLabel = "Filtros",
-}: {
+interface FilterSidebarDialogProps {
   open: boolean;
   onClose: () => void;
   onClear: () => void;
   clearDisabled: boolean;
   groups: FilterSidebarGroup[];
   ariaLabel?: string;
-}) {
+}
+
+/** Filtros por tópico. Na D4 os tópicos viram cartões lado a lado (sem lateral). */
+export function FilterSidebarDialog(props: FilterSidebarDialogProps) {
+  const d4 = useUiD4Active();
+  if (!d4) return <FilterSidebarDialogClassic {...props} />;
+  const { groups, ariaLabel = "Filtros", ...rest } = props;
+  if (groups.length === 0) return null;
+  return (
+    <D4FilterPanel
+      {...rest}
+      label={ariaLabel}
+      description="Cada escolha já vale na tela."
+      count={groups.reduce((sum, group) => sum + group.count, 0)}
+    >
+      {groups.map(({ id, label, hint, icon: Icon, count, body, onClear }) => (
+        <D4FilterCard key={id} title={label} hint={hint} icon={<Icon />} count={count} onClear={onClear}>
+          {body}
+        </D4FilterCard>
+      ))}
+    </D4FilterPanel>
+  );
+}
+
+/**
+ * Modal de filtros com os tópicos na lateral e o conteúdo do tópico ativo
+ * à direita. O mesmo desenho do dashboard.
+ */
+function FilterSidebarDialogClassic({
+  open,
+  onClose,
+  onClear,
+  clearDisabled,
+  groups,
+  ariaLabel = "Filtros",
+}: FilterSidebarDialogProps) {
   const [groupId, setGroupId] = useState(groups[0]?.id ?? "");
   const active = groups.find((group) => group.id === groupId) ?? groups[0];
 

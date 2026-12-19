@@ -19,7 +19,7 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
-import { D4Menu, D4State } from "@/components/crm/d4";
+import { D4Menu, D4Select, D4State } from "@/components/crm/d4";
 import { sortByPresence } from "@/components/crm/system-presence-indicator";
 import {
   filterResponsibles,
@@ -272,29 +272,33 @@ export function TabEquipe({ ctx }: { ctx: DistTabContext }) {
           ))}
         </div>
         {ctx.departments.length > 1 ? (
-          <select className="d4-lp-select" aria-label="Departamento" value={deptId} onChange={(e) => setDeptId(e.target.value)}>
-            <option value="">Todos os departamentos</option>
-            {ctx.departments.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
+          <D4Select
+            className="d4-sel-sm"
+            aria-label="Departamento"
+            value={deptId}
+            onValueChange={setDeptId}
+            options={[{ value: "", label: "Todos os departamentos" }, ...ctx.departments.map((d) => ({ value: d.id, label: d.name }))]}
+          />
         ) : null}
-        <select className="d4-lp-select" aria-label="Elegibilidade" value={eligibility} onChange={(e) => setEligibility(e.target.value as typeof eligibility)}>
-          <option value="">Elegíveis e indisponíveis</option>
-          <option value="eligible">Elegível</option>
-          <option value="blocked">Indisponível</option>
-        </select>
+        <D4Select
+          className="d4-sel-sm"
+          aria-label="Elegibilidade"
+          value={eligibility}
+          onValueChange={(v) => setEligibility(v as typeof eligibility)}
+          options={[
+            { value: "", label: "Elegíveis e indisponíveis" },
+            { value: "eligible", label: "Elegível" },
+            { value: "blocked", label: "Indisponível" },
+          ]}
+        />
         {types.length > 0 ? (
-          <select className="d4-lp-select" aria-label="Perfil" value={type} onChange={(e) => setType(e.target.value)}>
-            <option value="">Todos os perfis</option>
-            {types.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
-          </select>
+          <D4Select
+            className="d4-sel-sm"
+            aria-label="Perfil"
+            value={type}
+            onValueChange={setType}
+            options={[{ value: "", label: "Todos os perfis" }, ...types.map((t) => ({ value: t, label: t }))]}
+          />
         ) : null}
         <span className="d4-tk-spacer" />
         {adminCount > 0 ? (

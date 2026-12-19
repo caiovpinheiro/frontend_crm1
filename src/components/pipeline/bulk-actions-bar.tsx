@@ -18,6 +18,8 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 import { useCan } from "@/hooks/use-my-permissions";
@@ -179,6 +181,7 @@ export function BulkActionsBar({
   // `dark:` desta barra só disparam sob `.dark`. Espelhamos a classe `dark`
   // na raiz do componente quando o tema v2 está escuro, ativando de uma vez
   // todos os overrides `dark:` e os tokens shadcn (--card, --popover, etc.).
+  const d4 = useUiD4Active();
   const { theme } = useThemeV2();
   const isDark = theme === "dark";
   const canChangeStage = useCan("deal:change_stage");
@@ -350,7 +353,88 @@ export function BulkActionsBar({
 
   return (
     <>
-      {showBar && (
+      {showBar && d4 && (
+        <D4SelectionBar
+          count={selectedCount}
+          onClear={onClear}
+          label="Ações em massa nos negócios"
+          noun={{ one: "selecionado", other: "selecionados" }}
+          actions={[
+            ...(canChangeStage
+              ? [
+                  {
+                    key: "move",
+                    label: "Mover",
+                    icon: ArrowRightLeft,
+                    disabled: mutation.isPending,
+                    panel: (close: () => void) => (
+                      <MoveToStageMenu
+                        stages={stages}
+                        currentStageId={null}
+                        currentPipelineId={pipelineId}
+                        isPending={mutation.isPending}
+                        onSelect={(stageId, toPipelineId) => {
+                          enqueueMove(stageId, undefined, toPipelineId);
+                          close();
+                        }}
+                      />
+                    ),
+                  },
+                ]
+              : []),
+            ...(canTransferOwner
+              ? [
+                  {
+                    key: "owner",
+                    label: "Responsável",
+                    icon: UserCog,
+                    disabled: mutation.isPending,
+                    items: [
+                      {
+                        label: "Sem responsável",
+                        onSelect: () => mutation.mutate({ dealIds, action: "change_owner", ownerId: null }),
+                      },
+                      ...users.map((u) => ({
+                        label: u.name,
+                        onSelect: () => mutation.mutate({ dealIds, action: "change_owner", ownerId: u.id }),
+                      })),
+                    ],
+                  },
+                ]
+              : []),
+            { key: "tags", label: "Tags", icon: Tag, disabled: mutation.isPending, onSelect: () => setEditFieldsOpen(true) },
+            { key: "fields", label: "Editar campos", icon: Pencil, disabled: mutation.isPending, onSelect: () => setEditFieldsOpen(true) },
+            {
+              key: "won",
+              label: "Ganho",
+              icon: Trophy,
+              tone: "success" as const,
+              disabled: mutation.isPending,
+              onSelect: () => mutation.mutate({ dealIds, action: "mark_won" }),
+            },
+            {
+              key: "lost",
+              label: "Perdido",
+              icon: XCircle,
+              tone: "danger" as const,
+              disabled: mutation.isPending || lossMetaLoading,
+              onSelect: () => {
+                if (lossReasonsActive) setLostOpen(true);
+                else mutation.mutate({ dealIds, action: "mark_lost" });
+              },
+            },
+            {
+              key: "delete",
+              label: "Excluir",
+              icon: Trash2,
+              tone: "danger" as const,
+              disabled: mutation.isPending,
+              onSelect: () => setDeleteOpen(true),
+            },
+          ]}
+        />
+      )}
+      {showBar && !d4 && (
       <div className={cn("pointer-events-none fixed inset-x-0 bottom-20 z-40 flex items-center justify-center px-4 transition-all animate-in slide-in-from-bottom-4 fade-in", isDark && "dark")}>
         {/* Em dark, `bg-card/95` resolve a `rgba(255,255,255,0.05)*0.95` ≈ invisível.
             Forçamos um fundo sólido navy + borda visível em dark para a barra

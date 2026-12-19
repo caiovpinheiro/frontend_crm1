@@ -10,6 +10,7 @@ import { useTeamUsersQuery } from "@/features/shared/queries/team-users";
 import { useCan } from "@/hooks/use-my-permissions";
 import { useDemandItem, useDemandMutations, kindOptions, priorityOptions } from "./hooks";
 import { EVENT_LABEL, KIND_LABEL, PRIORITY_LABEL, type DemandItem } from "./types";
+import { SelectSwitch } from "@/components/crm/d4/d4-select-switch";
 
 type TabId = "detalhes" | "comentarios" | "atividade";
 
@@ -172,63 +173,53 @@ export function DemandItemDrawer({
               {canEdit ? (
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Tipo">
-                    <select
+                    <SelectSwitch
                       className={FIELD}
+                      d4Label="Tipo"
+                      d4ClassName="w-full"
                       value={item.kind}
-                      onChange={(e) =>
+                      onValueChange={(v) =>
                         patchItem.mutate({
                           id: item.id,
                           boardId,
-                          patch: { kind: e.target.value as typeof item.kind },
+                          patch: { kind: v as typeof item.kind },
                         })
                       }
-                    >
-                      {kindOptions().map((o) => (
-                        <option key={o.value} value={o.value}>
-                          {o.label}
-                        </option>
-                      ))}
-                    </select>
+                      options={kindOptions().map((o) => ({ value: o.value, label: o.label }))}
+                    />
                   </Field>
                   <Field label="Prioridade">
-                    <select
+                    <SelectSwitch
                       className={FIELD}
+                      d4Label="Prioridade"
+                      d4ClassName="w-full"
                       value={item.priority}
-                      onChange={(e) =>
+                      onValueChange={(v) =>
                         patchItem.mutate({
                           id: item.id,
                           boardId,
-                          patch: { priority: e.target.value as typeof item.priority },
+                          patch: { priority: v as typeof item.priority },
                         })
                       }
-                    >
-                      {priorityOptions().map((o) => (
-                        <option key={o.value} value={o.value}>
-                          {o.label}
-                        </option>
-                      ))}
-                    </select>
+                      options={priorityOptions().map((o) => ({ value: o.value, label: o.label }))}
+                    />
                   </Field>
                   <div className="sm:col-span-2">
                     <Field label="Responsável">
-                      <select
+                      <SelectSwitch
                         className={FIELD}
+                        d4Label="Responsável"
+                        d4ClassName="w-full"
                         value={item.assigneeId ?? ""}
-                        onChange={(e) =>
+                        onValueChange={(v) =>
                           patchItem.mutate({
                             id: item.id,
                             boardId,
-                            patch: { assigneeId: e.target.value || null },
+                            patch: { assigneeId: v || null },
                           })
                         }
-                      >
-                        <option value="">Sem responsável</option>
-                        {users.map((u) => (
-                          <option key={u.id} value={u.id}>
-                            {u.name}
-                          </option>
-                        ))}
-                      </select>
+                        options={[{ value: "", label: "Sem responsável" }, ...users.map((u) => ({ value: u.id, label: u.name }))]}
+                      />
                     </Field>
                   </div>
                 </div>

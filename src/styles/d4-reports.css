@@ -16,30 +16,8 @@
   --d4-rp-s7: var(--d-stage-2);
 }
 
-/* Cabeçalho: campos De/Até em pílula */
+/* Cabeçalho */
 .ui-d4 .d4-rp-acts { align-items: center; }
-.ui-d4 .d4-rp-pick {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: var(--d-control, 40px);
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--d-field);
-}
-.ui-d4 .d4-rp-pick > span { color: var(--muted-foreground); font: var(--d-type-label); }
-.ui-d4 .d4-rp-pick > input {
-  border: 0;
-  background: none;
-  color: var(--foreground);
-  font: var(--d-type-label);
-}
-.ui-d4 .d4-rp-pick > input:focus-visible { outline: none; }
-.ui-d4 .d4-rp-pick:focus-within {
-  border-color: var(--d-selected-rule, var(--primary));
-  background: var(--d-selected);
-}
 .ui-d4 .d4-rp-page .d4-tk-new[data-d4-cta] { padding-inline: 16px; font-weight: 600; text-decoration: none; }
 .ui-d4 .d4-rp-acts .d4-btn[aria-disabled="true"] { opacity: 0.55; cursor: default; }
 
@@ -206,12 +184,9 @@
 
 /* Responsivo */
 @media (max-width: 1100px) {
-  /* Quatro controles ao lado do título o espremem: descem para a linha de baixo */
-  .ui-d4 .d4-rp-pick { gap: 4px; padding-inline: 8px; }
   .ui-d4 .d4-rp-types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .ui-d4 .d4-rp-pick { flex: 1 1 140px; }
   .ui-d4 .d4-rp-acts .d4-btn { flex: 1 1 auto; justify-content: center; }
   /* Indicadores 2×2 compactos, como nas outras telas D4 no celular */
   .ui-d4 .d4-rp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -228,7 +203,6 @@
   .ui-d4 .d4-rp-tbl td::before { content: attr(data-label); color: var(--muted-foreground); font: var(--d-type-label); text-align: left; }
 }
 @media (pointer: coarse), (max-width: 760px) {
-  .ui-d4 .d4-rp-pick { min-height: 44px; }
   .ui-d4 .d4-rp-acts .d4-btn { min-height: 44px; }
   .ui-d4 .d4-rp-data > summary { min-height: 44px; }
 }

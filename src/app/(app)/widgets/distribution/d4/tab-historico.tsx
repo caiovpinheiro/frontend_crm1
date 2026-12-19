@@ -19,7 +19,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-import { D4Avatar, D4Badge, D4State } from "@/components/crm/d4";
+import { D4Avatar, D4Badge, D4Select, D4State } from "@/components/crm/d4";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
 import { inboxConversationHref } from "@/features/distribution/access";
 import { useDistributionDepartmentStats, useDistributionLogs } from "@/features/distribution/hooks";
@@ -174,27 +174,31 @@ function SmartHistorico({ ctx }: { ctx: DistTabContext }) {
             autoComplete="off"
           />
         </label>
-        <select className="d4-lp-select" aria-label="Resultado" value={result} onChange={(e) => setResult(e.target.value as LogResultFilter)}>
-          <option value="all">Todos os resultados</option>
-          <option value="success">Distribuídas</option>
-          <option value="failure">Sem responsável</option>
-        </select>
-        <select className="d4-lp-select" aria-label="Departamento" value={department} onChange={(e) => setDepartment(e.target.value)}>
-          <option value="all">Todos os departamentos</option>
-          {deptOptions.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-        <select className="d4-lp-select" aria-label="Origem" value={origin} onChange={(e) => setOrigin(e.target.value)}>
-          <option value="all">Todas as origens</option>
-          {origins.map((o) => (
-            <option key={o} value={o}>
-              {originLabel(o)}
-            </option>
-          ))}
-        </select>
+        <D4Select
+          className="d4-sel-sm"
+          aria-label="Resultado"
+          value={result}
+          onValueChange={(v) => setResult(v as LogResultFilter)}
+          options={[
+            { value: "all", label: "Todos os resultados" },
+            { value: "success", label: "Distribuídas" },
+            { value: "failure", label: "Sem responsável" },
+          ]}
+        />
+        <D4Select
+          className="d4-sel-sm"
+          aria-label="Departamento"
+          value={department}
+          onValueChange={setDepartment}
+          options={[{ value: "all", label: "Todos os departamentos" }, ...deptOptions.map((o) => ({ value: o.value, label: o.label }))]}
+        />
+        <D4Select
+          className="d4-sel-sm"
+          aria-label="Origem"
+          value={origin}
+          onValueChange={setOrigin}
+          options={[{ value: "all", label: "Todas as origens" }, ...origins.map((o) => ({ value: o, label: originLabel(o) }))]}
+        />
         <PeriodFields period={ctx.period} onChange={ctx.setPeriod} />
         {hasFilters ? (
           <button type="button" className="d4-btn" onClick={clear}>

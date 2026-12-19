@@ -6,6 +6,10 @@ import { IconCheck, IconChevronDown } from "@tabler/icons-react"
 import { cn } from "@/lib/utils"
 import { useModalPortalContainer } from "@/components/ui/modal-portal-context"
 import { DelayedHoverLegend } from "@/components/crm/delayed-hover-legend"
+import { D4MenuLayer } from "@/components/crm/d4/d4-menu"
+import { D4OptionList, optionText } from "@/components/crm/d4/d4-option-list"
+import { D4ChoiceLayer, D4SelectTrigger, useD4Choice } from "@/components/crm/d4/d4-select"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 
 export interface DropdownOption {
   value: string
@@ -108,7 +112,12 @@ interface DropdownGlassProps {
  * Uso com gatilho customizado:
  *   <DropdownGlass options={opts} value={v} onValueChange={setV} trigger={<button>...</button>} />
  */
-export function DropdownGlass({
+export function DropdownGlass(props: DropdownGlassProps) {
+  const d4 = useUiD4Active()
+  return d4 ? <DropdownGlassD4 {...props} /> : <DropdownGlassClassic {...props} />
+}
+
+function DropdownGlassClassic({
   options,
   value,
   onValueChange,
@@ -322,4 +331,207 @@ export function DropdownGlass({
       </DropdownPrimitive.Portal>
     </DropdownPrimitive.Root>
   )
+}
+
+/* ───────────── nova interface (D4) ───────────── */
+
+type TriggerProps = React.HTMLAttributes<HTMLElement> & { disabled?: boolean; ref?: React.Ref<HTMLElement> }
+
+function assignRef(ref: React.Ref<HTMLElement> | undefined, node: HTMLElement | null) {
+  if (typeof ref === "function") ref(node)
+  else if (ref) ref.current = node
+}
+
+/** Mesma API e mesmos efeitos; a peça é a `D4OptionList` (escolha) ou o menu da D4 (ações). */
+function DropdownGlassD4(props: DropdownGlassProps) {
+  const {
+    options,
+    value,
+    onValueChange,
+    trigger,
+    placeholder = "Selecione",
+    align = "start",
+    side = "bottom",
+    sideOffset = 6,
+    matchTriggerWidth = true,
+    menuLabel,
+    className,
+    triggerClassName,
+    itemClassName,
+    disabled,
+    searchable,
+    searchPlaceholder,
+    wrapLabels,
+  } = props
+  const anchorRef = React.useRef<HTMLElement>(null)
+  const choice = useD4Choice(anchorRef)
+  const selected = options.find((o) => o.value === value)
+  // Gatilho próprio sem `value`: é um menu de ações, não a escolha de um valor.
+  const isMenu = trigger !== undefined && !("value" in props) && !searchable
+  const label = menuLabel ?? (trigger as React.ReactElement<TriggerProps> | undefined)?.props["aria-label"] ?? placeholder
+
+  function pick(v: string) {
+    onValueChange?.(v)
+    choice.close()
+  }
+
+  // A busca de hoje também acha pelo `value`.
+  const listOptions = React.useMemo(
+    () => (searchable ? options.map((o) => ({ ...o, searchText: `${optionText(o)} ${o.value}` })) : options),
+    [options, searchable],
+  )
+
+  return (
+    <>
+      {trigger ? (
+        <CustomTrigger
+          trigger={trigger as React.ReactElement<TriggerProps>}
+          anchorRef={anchorRef}
+          open={choice.open}
+          popup={isMenu ? "menu" : "listbox"}
+          layerId={choice.layer.id}
+          disabled={disabled}
+          onToggle={choice.toggle}
+          onShow={choice.show}
+        />
+      ) : (
+        <D4SelectTrigger
+          ref={anchorRef as React.RefObject<HTMLButtonElement | null>}
+          data-dropdown-trigger=""
+          open={choice.open}
+          empty={!selected}
+          icon={selected?.icon}
+          wrap={wrapLabels}
+          disabled={disabled}
+          aria-controls={choice.open ? choice.layer.id : undefined}
+          className={triggerClassName}
+          onClick={choice.toggle}
+          onArrow={choice.show}
+        >
+          {selected?.label ?? placeholder}
+        </D4SelectTrigger>
+      )}
+      {isMenu ? (
+        choice.open ? (
+          <D4MenuLayer
+            id={choice.layer.id}
+            anchor={anchorRef}
+            side={side}
+            align={align}
+            offset={sideOffset}
+            aria-label={label}
+            className={className}
+            style={matchTriggerWidth ? { minWidth: choice.layer.width } : undefined}
+            onClose={(refocus) => {
+              choice.close()
+              if (refocus) anchorRef.current?.focus({ preventScroll: true })
+            }}
+          >
+            {menuLabel ? <div className="d4-menu-label">{menuLabel}</div> : null}
+            {options.map((o) => (
+              <button
+                key={o.value}
+                type="button"
+                role="menuitem"
+                data-d4-label={optionText(o)}
+                data-tone={o.danger ? "danger" : undefined}
+                disabled={o.disabled}
+                className={cn("d4-menu-item", itemClassName)}
+                onClick={() => {
+                  anchorRef.current?.focus({ preventScroll: true })
+                  pick(o.value)
+                }}
+              >
+                {o.icon ? (
+                  <span className="d4-menu-ic" aria-hidden>
+                    {o.icon}
+                  </span>
+                ) : null}
+                <span className="d4-menu-t">
+                  <span className="d4-menu-l">{o.label}</span>
+                  {o.description ? <span className="d4-menu-d">{o.description}</span> : null}
+                </span>
+                {o.trailing}
+              </button>
+            ))}
+          </D4MenuLayer>
+        ) : null
+      ) : (
+        <D4ChoiceLayer
+          {...choice.layer}
+          anchor={anchorRef}
+          width={matchTriggerWidth ? choice.layer.width : undefined}
+          label={label}
+          title={menuLabel}
+          side={side}
+          align={align}
+          offset={sideOffset}
+          className={className}
+        >
+          <D4OptionList
+            options={listOptions}
+            label={label}
+            value={value}
+            onValueChange={pick}
+            searchable={searchable}
+            searchPlaceholder={searchPlaceholder}
+            emptyText="Nenhum resultado"
+            wrapLabels={wrapLabels}
+            itemClassName={itemClassName}
+          />
+        </D4ChoiceLayer>
+      )}
+    </>
+  )
+}
+
+/** O botão de quem usa, com ref, ARIA e cliques somados aos dele. */
+function CustomTrigger({
+  trigger,
+  anchorRef,
+  open,
+  popup,
+  layerId,
+  disabled,
+  onToggle,
+  onShow,
+}: {
+  trigger: React.ReactElement<TriggerProps>
+  anchorRef: React.RefObject<HTMLElement | null>
+  open: boolean
+  popup: "menu" | "listbox"
+  layerId: string
+  disabled?: boolean
+  onToggle: () => void
+  onShow: () => void
+}) {
+  const own = trigger.props
+  const ownRef = own.ref
+  const setRef = React.useCallback(
+    (node: HTMLElement | null) => {
+      anchorRef.current = node
+      assignRef(ownRef, node)
+    },
+    [anchorRef, ownRef],
+  )
+  const off = Boolean(own.disabled || disabled)
+  return React.cloneElement(trigger, {
+    ref: setRef,
+    disabled: off || undefined,
+    "aria-haspopup": popup,
+    "aria-expanded": open,
+    "aria-controls": open ? layerId : undefined,
+    "data-state": open ? "open" : "closed",
+    "data-disabled": off ? "" : undefined,
+    onClick: (e: React.MouseEvent<HTMLElement>) => {
+      own.onClick?.(e)
+      if (!e.defaultPrevented && !off) onToggle()
+    },
+    onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => {
+      own.onKeyDown?.(e)
+      if (e.defaultPrevented || off || open || e.key !== "ArrowDown") return
+      e.preventDefault()
+      onShow()
+    },
+  } as TriggerProps)
 }

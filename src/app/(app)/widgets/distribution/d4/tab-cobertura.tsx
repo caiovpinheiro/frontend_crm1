@@ -7,6 +7,7 @@
  * horário do departamento, ocultos e dia da semana. Os dados e os PUTs são os da grade
  * clássica (`useCoverageAgents`, `useCoverageScheduleEditing`, `DepartmentHoursControl`).
  */
+import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { useMemo, useState } from "react";
 import {
   IconAlertTriangle,
@@ -16,10 +17,9 @@ import {
   IconEyeOff,
   IconPencil,
   IconSearch,
-  IconX,
 } from "@tabler/icons-react";
 
-import { D4Avatar, D4Menu, D4State } from "@/components/crm/d4";
+import { D4Avatar, D4Menu, D4Select, D4State } from "@/components/crm/d4";
 import {
   DepartmentHoursControl,
   useCoverageAgents,
@@ -212,21 +212,26 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
           ))}
         </div>
         {ctx.departments.length > 1 ? (
-          <select className="d4-lp-select" aria-label="Departamento" value={deptId} onChange={(e) => setDeptId(e.target.value)}>
-            <option value="">Todos os departamentos</option>
-            {ctx.departments.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
+          <D4Select
+            className="d4-sel-sm"
+            aria-label="Departamento"
+            value={deptId}
+            onValueChange={setDeptId}
+            options={[{ value: "", label: "Todos os departamentos" }, ...ctx.departments.map((d) => ({ value: d.id, label: d.name }))]}
+          />
         ) : null}
-        <select className="d4-lp-select" aria-label="Presença" value={presence} onChange={(e) => setPresence(e.target.value as PresenceFilter)}>
-          <option value="">Qualquer presença</option>
-          <option value="ONLINE">Online</option>
-          <option value="AWAY">Ausente</option>
-          <option value="OFFLINE">Offline</option>
-        </select>
+        <D4Select
+          className="d4-sel-sm"
+          aria-label="Presença"
+          value={presence}
+          onValueChange={(v) => setPresence(v as PresenceFilter)}
+          options={[
+            { value: "", label: "Qualquer presença" },
+            { value: "ONLINE", label: "Online" },
+            { value: "AWAY", label: "Ausente" },
+            { value: "OFFLINE", label: "Offline" },
+          ]}
+        />
         <DepartmentHoursControl
           renderTrigger={({ open, summary, disabled }) => (
             <button type="button" className="d4-btn d4-dist-dhours" aria-haspopup="dialog" disabled={disabled} title={`Horário dos departamentos: ${summary}`} onClick={open}>
@@ -382,21 +387,15 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
         })
       )}
 
-      {selected.size > 0 ? (
-        <div className="d4-dist-cv-bulk" role="region" aria-label="Seleção">
-          <span className="d4-dist-num">
-            <strong>{selected.size}</strong> {selected.size === 1 ? "agente selecionado" : "agentes selecionados"}
-          </span>
-          <button type="button" className="d4-btn" onClick={() => setSelected(new Set())}>
-            <IconX aria-hidden />
-            <span>Limpar</span>
-          </button>
-          <button type="button" className="d4-btn" data-d4-cta aria-haspopup="dialog" onClick={() => editing.openBulk([...selected])}>
-            <IconClock aria-hidden />
-            <span>Aplicar expediente</span>
-          </button>
-        </div>
-      ) : null}
+      <D4SelectionBar
+        count={selected.size}
+        onClear={() => setSelected(new Set())}
+        label="Seleção de agentes"
+        noun={{ one: "agente selecionado", other: "agentes selecionados" }}
+        actions={[
+          { key: "hours", label: "Aplicar expediente", icon: IconClock, onSelect: () => editing.openBulk([...selected]) },
+        ]}
+      />
       {editing.dialogs}
     </div>
   );

@@ -30,6 +30,7 @@ import type {
   CampaignTemplateComponentsPayload,
   TemplateRow,
 } from "@/features/campaigns/types";
+import { SelectSwitch } from "@/components/crm/d4/d4-select-switch";
 
 type CustomFieldRow = { name: string; label?: string | null };
 
@@ -247,21 +248,18 @@ export function CampaignTemplateVariableMapper({
             ) : null}
             {headerMediaSource === "field" ? (
               <>
-                <select
+                <SelectSwitch
                   className="d4-ag-select d4-cn-sel"
+                  d4ClassName="w-full"
                   aria-label={`Campo com a URL da ${mediaLabel}`}
-                  aria-invalid={hasErr && missingHeader ? true : undefined}
-                  aria-describedby={hasErr && missingHeader ? errId : undefined}
+                  classicProps={{
+                    "aria-invalid": hasErr && missingHeader ? true : undefined,
+                    "aria-describedby": hasErr && missingHeader ? errId : undefined,
+                  }}
                   value={headerMediaToken}
-                  onChange={(e) => setHeaderMediaToken(e.target.value)}
-                >
-                  <option value="">Campo com a URL da mídia…</option>
-                  {fieldOptions.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
+                  onValueChange={setHeaderMediaToken}
+                  options={[{ value: "", label: "Campo com a URL da mídia…" }, ...fieldOptions.map((o) => ({ value: o.value, label: o.label }))]}
+                />
                 <p className="d4-ag-hint">
                   Use um campo personalizado do negócio com a URL https da {mediaLabel} de cada contato.
                 </p>
@@ -278,24 +276,22 @@ export function CampaignTemplateVariableMapper({
               <label className="d4-flabel" htmlFor={id}>
                 {templateVariableLabel(slot)}
               </label>
-              <select
+              <SelectSwitch
                 id={id}
                 className="d4-ag-select d4-cn-sel"
-                aria-invalid={hasErr && !value.trim() ? true : undefined}
-                aria-describedby={hasErr && !value.trim() ? errId : undefined}
+                d4ClassName="w-full"
+                classicProps={{
+                  "aria-invalid": hasErr && !value.trim() ? true : undefined,
+                  "aria-describedby": hasErr && !value.trim() ? errId : undefined,
+                }}
                 value={value}
-                onChange={(e) => setVars((prev) => setTemplateVariableValue(prev, slot, e.target.value))}
-              >
-                <option value="">Selecione o campo do CRM…</option>
-                {value && !fieldOptions.some((o) => o.value === value) ? (
-                  <option value={value}>{value}</option>
-                ) : null}
-                {fieldOptions.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+                onValueChange={(v) => setVars((prev) => setTemplateVariableValue(prev, slot, v))}
+                options={[
+                  { value: "", label: "Selecione o campo do CRM…" },
+                  ...(value && !fieldOptions.some((o) => o.value === value) ? [{ value, label: value }] : []),
+                  ...fieldOptions.map((o) => ({ value: o.value, label: o.label })),
+                ]}
+              />
               {slot.component === "button" && slot.buttonUrl ? (
                 <p className="d4-ag-hint">
                   Link enviado:{" "}

@@ -2,7 +2,9 @@
 
 import * as React from "react";
 
+import { D4TagList } from "@/components/crm/d4/d4-tag-select";
 import { TagChip } from "@/components/crm/tag-chip";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 export type TagChipOption = {
@@ -35,10 +37,57 @@ function toSelectedSet(
 }
 
 /**
- * Lista de opções de tag no visual canônico (`TagChip`), usada pelos
- * popovers/compositores de Inbox, Deal Detail e Kanban.
+ * Lista de opções de tag, usada pelos popovers/compositores de Inbox, Deal
+ * Detail e Kanban. Na interface atual: chips (`TagChip`); na nova: lista
+ * `D4TagList` com bolinha de cor. Mesmas props, mesmas chamadas.
  */
-export function TagChipOptionsList({
+export function TagChipOptionsList(props: TagChipOptionsListProps) {
+  const d4 = useUiD4Active();
+  return d4 ? <TagChipOptionsListD4 {...props} /> : <TagChipOptionsListClassic {...props} />;
+}
+
+function TagChipOptionsListD4({
+  tags,
+  selectedIds,
+  onToggle,
+  disabled = false,
+  pendingIds,
+  isLoading = false,
+  emptyLabel = "Nenhuma tag.",
+  createLabel = null,
+  onCreate,
+  createDisabled = false,
+  className,
+}: TagChipOptionsListProps) {
+  const value = React.useMemo(() => [...toSelectedSet(selectedIds)], [selectedIds]);
+  const pending = React.useMemo(() => (pendingIds ? toSelectedSet(pendingIds) : null), [pendingIds]);
+  const choices = React.useMemo(
+    () => tags.map((t) => ({ id: t.id, name: t.name, color: t.color, disabled: disabled || pending?.has(t.id) })),
+    [tags, disabled, pending],
+  );
+  return (
+    <div className={cn("flex flex-col gap-1.5", className)}>
+      <D4TagList
+        tags={choices}
+        value={value}
+        loading={isLoading}
+        emptyText={emptyLabel}
+        onValueChange={(next) => {
+          // Uma escolha por clique; "Limpar" desmarca várias de uma vez.
+          for (const id of next) if (!value.includes(id)) onToggle(id);
+          for (const id of value) if (!next.includes(id)) onToggle(id);
+        }}
+      />
+      {createLabel && onCreate && !isLoading ? (
+        <button type="button" className="d4-btn" disabled={createDisabled || disabled} onClick={onCreate}>
+          {createLabel}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+function TagChipOptionsListClassic({
   tags,
   selectedIds,
   onToggle,

@@ -51,6 +51,20 @@
   .ui-d4 .d4-ph .d4-ph-tabs > * { flex-wrap: nowrap; margin-bottom: 0; border-bottom: 0; }
   .ui-d4 .d4-ph-do { margin-left: auto; }
   .ui-d4 .d4-ph-search { flex: 1 1 360px; }
+  /* com seletor de período: a área da busca fica com o espaço que sobra (o título não é espremido por ela)
+     e, quando ele é pouco, o período vira só o ícone (o intervalo segue no nome do botão) */
+  .ui-d4 .d4-ph-find:has(.d4-per-trigger):has(.d4-ph-search) { position: relative; z-index: 30; min-width: 320px; container: d4-find / inline-size; }
+}
+@container d4-find (max-width: 560px) {
+  .ui-d4 .d4-ph-find .d4-per-trigger { width: 40px; padding: 0; position: relative; }
+  .ui-d4 .d4-ph-find .d4-per-trigger > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* telas com mais controles ao lado da busca: filtros salvos e olho (Pipeline), relógio (Dashboard) */
+@container d4-find (max-width: 720px) {
+  .ui-d4 .d4-pipe-head .d4-ph-find .d4-per-trigger { width: 40px; padding: 0; position: relative; }
+  .ui-d4 .d4-pipe-head .d4-ph-find .d4-per-trigger > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;  }
+  .ui-d4 .d4-ph-find:has([aria-label="Relógio dos tempos"]) .d4-per-trigger { width: 40px; padding: 0; position: relative; }
+  .ui-d4 .d4-ph-find:has([aria-label="Relógio dos tempos"]) .d4-per-trigger > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 /* largura média: a busca encolhe e os botões secundários viram ícone antes de quebrar linha */
 @media (min-width: 761px) and (max-width: 1279px) {
@@ -95,3 +109,36 @@
   .ui-d4 .d4-ph-back { width: 44px; height: 44px; }
 }
 
+/* ═══ Barra de seleção em massa (protótipo .bulkbar) ═══ */
+.ui-d4 .d4-selbar { display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: calc(100vw - 24px); padding: 8px 8px 8px 20px; border-radius: var(--radius-pill); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); }
+.ui-d4 .d4-selbar[data-placement="fixed"] { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 40; }
+.ui-d4 .d4-selbar[data-placement="sticky"] { position: sticky; bottom: 12px; z-index: 5; width: max-content; margin: 0 auto; }
+.ui-d4 .d4-selbar[data-placement="inline"] { width: max-content; }
+.ui-d4 .d4-selbar-gap { height: 88px; flex: none; }
+.ui-d4 .d4-selbar-count { flex: none; margin-right: 4px; font: 600 0.875rem/1.25rem var(--font-sans); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-selbar-acts { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-selbar-btn { flex: none; height: var(--control-h-md); padding: 0 14px; }
+.ui-d4 .d4-selbar-btn[data-variant="icon"] { width: var(--control-h-md); padding: 0; }
+.ui-d4 .d4-selbar-btn[data-tone="danger"] { color: var(--status-danger-fg); }
+.ui-d4 .d4-selbar-btn[data-tone="success"] { color: var(--status-success-fg); }
+.ui-d4 .d4-selbar-btn:disabled { opacity: 0.5; cursor: default; }
+.ui-d4 .d4-selbar-all { flex: none; height: var(--control-h-md); padding: 0 14px; background: transparent; box-shadow: none; }
+.ui-d4 .d4-selbar-all:hover { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-selbar-x { flex: none; width: var(--control-h-md); height: var(--control-h-md); }
+.ui-d4 .d4-selbar-panel { min-width: 220px; padding: 4px; }
+
+@media (max-width: 760px) {
+  /* acima da barra de baixo do celular */
+  .ui-d4 .d4-selbar[data-placement="fixed"] { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+  .ui-d4 .d4-selbar { padding-left: 16px; gap: 4px; }
+  .ui-d4 .d4-selbar-count { margin-right: 0; }
+  .ui-d4 .d4-selbar-acts { gap: 4px; }
+  .ui-d4 .d4-selbar-btn { width: 44px; min-height: 44px; padding: 0; }
+  .ui-d4 .d4-selbar-btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-selbar-all { min-height: 44px; padding: 0 10px; }
+  .ui-d4 .d4-selbar-x { min-width: 44px; min-height: 44px; }
+  .ui-d4 .d4-selbar-gap { height: 160px; }
+}
+/* dentro da barra, os botões ficam chapados */
+.ui-d4 .d4-selbar .d4-btn { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-selbar .d4-btn:hover { background: var(--d-field-hover); }

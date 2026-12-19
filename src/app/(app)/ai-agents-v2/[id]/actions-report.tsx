@@ -41,6 +41,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import type { D4PeriodPresetKey } from "@/components/crm/d4/d4-period";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MultiSelectPopover } from "@/features/dashboard-v2/components/multi-select-popover";
@@ -160,6 +161,12 @@ const PERIODS: Array<{ value: Period; label: string }> = [
   { value: "90", label: "90 dias" },
   { value: "custom", label: "Escolher" },
 ];
+const PERIOD_OF_PRESET: Partial<Record<D4PeriodPresetKey, Period>> = {
+  today: "today",
+  last_7: "7",
+  last_30: "30",
+  last_90: "90",
+};
 const SOURCES = [
   { value: "production", label: "Conversas reais" },
   { value: "test", label: "Números de teste" },
@@ -290,12 +297,14 @@ export function ActionsReport({ agentId }: { agentId: string }) {
   if (useAgentFormD4()) {
     const count = (n: number | undefined) => (n ? ` (${n.toLocaleString("pt-BR")})` : "");
     return (
-      <ActionsReportD4<Period>
-        period={period}
-        periods={PERIODS}
-        onPeriod={setPeriod}
-        custom={period === "custom" ? custom : null}
-        onCustom={setCustom}
+      <ActionsReportD4
+        range={range}
+        onRange={(v, preset) => {
+          // Os atalhos que a tela já tinha continuam guardados como atalho (andam com o dia).
+          const known = preset ? PERIOD_OF_PRESET[preset] : undefined;
+          if (!known) setCustom(v);
+          setPeriod(known ?? "custom");
+        }}
         search={search}
         onSearch={setSearch}
         filters={[

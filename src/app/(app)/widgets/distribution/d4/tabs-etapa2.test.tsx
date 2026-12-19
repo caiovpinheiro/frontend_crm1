@@ -3,7 +3,7 @@
  * Etapa 2 da D4: aba Histórico (Inteligente e Por Leads) e Equipe no modo Por Leads.
  * Hooks de dados trocados por dublês; o que se confere é o que a tela faz com eles.
  */
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -105,41 +105,53 @@ beforeEach(() => {
 });
 afterEach(() => cleanup());
 
+/** Abre a escolha pelo nome do gatilho e devolve as opções da lista. */
+async function openChoice(name: string) {
+  fireEvent.click(screen.getByRole("combobox", { name }));
+  await act(async () => void (await new Promise((r) => setTimeout(r, 25))));
+  return within(screen.getByRole("listbox", { name })).getAllByRole("option");
+}
+
+/** As linhas do histórico (o gatilho de período também tem `aria-expanded`). */
+const rows = () => screen.getAllByRole("button", { expanded: false }).filter((b) => !b.hasAttribute("aria-haspopup"));
+
 describe("Histórico (Inteligente)", () => {
   it("lista os registros e abre os detalhes com o link da conversa", () => {
     render(<TabHistorico ctx={ctx()} />);
     expect(screen.getByText("Marina Duarte")).toBeTruthy();
     expect(screen.getByText("Sérgio Paiva")).toBeTruthy();
-    const row = screen.getAllByRole("button", { expanded: false })[0]!;
+    const row = rows()[0]!;
     fireEvent.click(row);
     expect(row.getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByText("ASSIGNED")).toBeTruthy();
     expect(screen.getByRole("link", { name: /Abrir conversa/ })).toBeTruthy();
   });
 
-  it("volta 2 (B): a origem aparece em português nas linhas, nos detalhes e no filtro, sem código cru", () => {
+  it("volta 2 (B): a origem aparece em português nas linhas, nos detalhes e no filtro, sem código cru", async () => {
     m.logs = { ...m.logs, data: { pages: [{ items: [log("1", { triggerSource: "AUTOMATION+SYSTEM" }), log("2", { triggerSource: "AI_AGENT" }), log("3", { triggerSource: "RETRY" })] }] } };
     render(<TabHistorico ctx={ctx()} />);
     expect(screen.getByText("· Automação + Sistema")).toBeTruthy();
     expect(screen.getByText("· Agente de IA")).toBeTruthy();
     expect(screen.getByText("· Reprocessar")).toBeTruthy();
-    const opts = within(screen.getByLabelText("Origem")).getAllByRole("option").map((o) => o.textContent);
+    const opts = (await openChoice("Origem")).map((o) => o.textContent);
     expect(opts).toEqual(["Todas as origens", "Agente de IA", "Automação", "Reprocessar", "Sistema"]);
-    fireEvent.change(screen.getByLabelText("Origem"), { target: { value: "AI_AGENT" } });
+    fireEvent.click(screen.getByRole("option", { name: "Agente de IA" }));
+    expect(screen.getByRole("combobox", { name: "Origem" }).textContent).toContain("Agente de IA");
     expect(screen.queryByText("· Reprocessar")).toBeNull();
-    fireEvent.click(screen.getAllByRole("button", { expanded: false })[0]!);
+    fireEvent.click(rows()[0]!);
     expect(screen.queryByText("AI_AGENT")).toBeNull();
   });
 
   it("registro sem conversa avisa que não há vínculo", () => {
     render(<TabHistorico ctx={ctx()} />);
-    fireEvent.click(screen.getAllByRole("button", { expanded: false })[1]!);
+    fireEvent.click(rows()[1]!);
     expect(screen.getByText("Conversa não vinculada.")).toBeTruthy();
   });
 
-  it("filtra por resultado e limpa os filtros", () => {
+  it("filtra por resultado e limpa os filtros", async () => {
     render(<TabHistorico ctx={ctx()} />);
-    fireEvent.change(screen.getByLabelText("Resultado"), { target: { value: "failure" } });
+    await openChoice("Resultado");
+    fireEvent.click(screen.getByRole("option", { name: "Sem responsável" }));
     expect(screen.queryByText("Marina Duarte")).toBeNull();
     expect(screen.getByText("Sérgio Paiva")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Limpar filtros/ }));

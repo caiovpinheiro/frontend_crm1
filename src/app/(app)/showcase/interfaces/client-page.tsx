@@ -13,6 +13,10 @@ import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { SecCamada } from "./sec-camada"
 import { SecCampos } from "./sec-campos"
 import { SecConfirmacao } from "./sec-confirmacao"
+import { SecEscolhas } from "./sec-escolhas"
+import { SecPeriodo } from "./sec-periodo"
+import { SecFiltros } from "./sec-filtros"
+import { SecPagina } from "./sec-pagina"
 import { SecEstados } from "./sec-estados"
 import { SecJanela } from "./sec-janela"
 import { SecMenu } from "./sec-menu"
@@ -28,6 +32,10 @@ const INDICE = [
   ["campos", "Campos"],
   ["estados", "Estados e avisos"],
   ["passos", "Passos"],
+  ["escolhas", "Escolhas"],
+  ["periodo", "Período"],
+  ["filtros", "Filtros"],
+  ["pagina", "Cabeçalho e seleção"],
 ] as const
 
 export default function InterfacesShowcasePage() {
@@ -41,7 +49,7 @@ export default function InterfacesShowcasePage() {
         <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Showcase local</p>
         <h1 className="font-display text-[22px] font-bold tracking-tight">Interfaces secundárias</h1>
         <p className="text-sm text-muted-foreground">
-          As 8 peças novas da nova interface. Cada botão abre uma variante; os dados são só de exemplo.
+          As 12 peças novas da nova interface. Cada botão abre uma variante; os dados são só de exemplo.
         </p>
       </div>
       {d4 ? (
@@ -61,6 +69,10 @@ export default function InterfacesShowcasePage() {
           <SecCampos />
           <SecEstados />
           <SecPassos />
+          <SecEscolhas />
+          <SecPeriodo />
+          <SecFiltros />
+          <SecPagina />
         </>
       ) : (
         <p role="status" data-classica className="rounded-xl border border-border bg-card p-4 text-sm">

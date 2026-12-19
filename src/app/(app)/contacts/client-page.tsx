@@ -43,6 +43,7 @@ import { DataView, DataRow } from "@/components/automations/data-view";
 import { ViewToggle, useCardsTableView, type CardsTableView } from "@/components/automations/view-toggle";
 import { PageChrome } from "@/components/crm/page-header";
 import { SectionHeader } from "@/components/crm/section-header";
+import { D4Period, D4_PERIOD_PRESET_KEYS_90 } from "@/components/crm/d4/d4-period";
 import {
   PeriodCalendarButton,
   PeriodIsoRangePanel,
@@ -121,7 +122,9 @@ import {
   type TagWithCountDto,
 } from "@/features/directory-v2/api";
 import { usePipelines, useCreateDeal } from "@/features/pipeline-v2/hooks";
+import { useLiveFilter } from "@/hooks/use-live-filter";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4Avatar, D4Tag, firstNameD4, formatCalendarDateD4, splitTagsD4 } from "@/components/crm/d4";
 
 const DEFAULT_PER_PAGE = 25;
@@ -318,6 +321,7 @@ function tagChipStyle(color: string | null | undefined, selected: boolean): CSSP
 }
 
 export default function V2ContactsClientPage() {
+  const d4 = useUiD4Active();
   const { status } = useSession();
   const canFetch = status !== "unauthenticated";
   const router = useRouter();
@@ -447,6 +451,11 @@ export default function V2ContactsClientPage() {
   useEffect(() => {
     setPage(1);
   }, [segment, tagIds, sortBy, sortOrder, createdFrom, createdTo, updatedFrom, updatedTo]);
+
+  // Nova interface: o filtro vale no clique, então a seleção cai junto; ação em massa nunca pega linha escondida.
+  useEffect(() => {
+    if (d4) setSelected(new Set());
+  }, [d4, segment, tagIds, createdFrom, createdTo, updatedFrom, updatedTo]);
 
   const stageFilter = segment === "clientes" ? "CUSTOMER" : segment === "leads" ? "LEAD" : undefined;
   const unassignedFilter = segment === "sem-resp";
@@ -634,6 +643,25 @@ export default function V2ContactsClientPage() {
           }
           actions={<ViewToggle value={view} onChange={setView} />}
           d4Slots={{
+            period: (
+              <D4Period
+                className="d4-fbtn"
+                presets={D4_PERIOD_PRESET_KEYS_90}
+                fields={[
+                  { id: "created", label: "Criação", value: { from: createdFrom, to: createdTo } },
+                  { id: "updated", label: "Modificação", value: { from: updatedFrom, to: updatedTo } },
+                ]}
+                onChange={({ from, to }, field) => {
+                  if (field === "updated") {
+                    setUpdatedFrom(from);
+                    setUpdatedTo(to);
+                    return;
+                  }
+                  setCreatedFrom(from);
+                  setCreatedTo(to);
+                }}
+              />
+            ),
             tools: <ViewToggle value={view} onChange={setView} />,
             primary: canCreateContact ? (
               <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={() => setCreateOpen(true)}>
@@ -792,7 +820,7 @@ export default function V2ContactsClientPage() {
         </section>
 
         {/* Barra de seleção em massa */}
-        {selected.size > 0 && (
+        {selected.size > 0 && !d4 && (
           <div className="flex items-center justify-between rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] px-4 py-2.5 backdrop-blur-md">
             <span className="font-display text-[13px] font-bold text-[var(--text-primary)]">
               {selected.size} selecionado{selected.size > 1 ? "s" : ""}
@@ -879,6 +907,31 @@ export default function V2ContactsClientPage() {
           onPerPageChange={(value) => { setPerPage(value); setPage(1); }}
         />
         </div>
+        {selected.size > 0 && d4 && (
+          <D4SelectionBar
+            count={selected.size}
+            onClear={() => setSelected(new Set())}
+            label="Ações em massa nos contatos"
+            onSelectAll={toggleAll}
+            allSelected={allChecked}
+            actions={[
+              {
+                key: "delete",
+                label: "Excluir",
+                icon: IconTrash,
+                tone: "danger",
+                disabled: !canDeleteContact,
+                onSelect: () => {
+                  if (!canDeleteContact) {
+                    toast.error("Sem permissão para excluir contato.");
+                    return;
+                  }
+                  setConfirmOpen(true);
+                },
+              },
+            ]}
+          />
+        )}
         </>
         )}
       </PageChrome>
@@ -916,7 +969,8 @@ export default function V2ContactsClientPage() {
 
 // ── Busca + painel de filtros segmentado (DS v2) ─────────────────────────────
 
-function ContactsSearchFilterBar({
+/** Exportada só para o teste do filtro. */
+export function ContactsSearchFilterBar({
   search, onSearch, tags, tagIds,
   sortBy, sortOrder, activeCount, onClear, onApply, onPick,
 }: {
@@ -936,6 +990,8 @@ function ContactsSearchFilterBar({
   const [draft, setDraft] = useState<ContactFilterDraft>({
     sortBy, sortOrder, tagIds,
   });
+  // Na D4 cada clique já aplica; na clássica `change` é o `setDraft` e o botão aplica.
+  const { live, change, cancel } = useLiveFilter({ draft, setDraft, onApply });
   const ref = useRef<HTMLDivElement>(null);
   const hits = useContactsOmnisearch(search, search.trim().length >= 3);
   const menu = useOmnisearchMenu(search, hits.items.length);
@@ -948,8 +1004,9 @@ function ContactsSearchFilterBar({
   useEffect(() => {
     if (!open) return;
     setDraft({ sortBy, sortOrder, tagIds });
-    setTagQuery("");
-  }, [open, sortBy, sortOrder, tagIds]);
+    // Na D4 o filtro muda com o painel aberto: a busca de tags fica.
+    if (!live) setTagQuery("");
+  }, [open, sortBy, sortOrder, tagIds, live]);
 
   const visibleTags = (tags ?? [])
     .filter((t) => t.contactCount > 0)
@@ -961,7 +1018,7 @@ function ContactsSearchFilterBar({
   const draftActiveCount = tagsCount;
 
   function toggleDraftTag(id: string) {
-    setDraft((prev) => ({
+    change((prev) => ({
       ...prev,
       tagIds: prev.tagIds.includes(id)
         ? prev.tagIds.filter((t) => t !== id)
@@ -970,6 +1027,7 @@ function ContactsSearchFilterBar({
   }
 
   function handleClear() {
+    cancel();
     setDraft((prev) => ({
       ...prev,
       tagIds: [],
@@ -978,7 +1036,7 @@ function ContactsSearchFilterBar({
   }
 
   function handleApply() {
-    onApply(draft);
+    if (!live) onApply(draft);
     setOpen(false);
   }
 
@@ -994,6 +1052,7 @@ function ContactsSearchFilterBar({
         activeCount={activeCount}
         onFilterClick={() => {
           menu.close();
+          if (live) setTagQuery("");
           setOpen((o) => !o);
         }}
         onFocus={() => menu.setFocused(true)}
@@ -1068,7 +1127,12 @@ function ContactsSearchFilterBar({
         title="Filtros"
         labelledBy="Filtros de contatos"
       >
-        <FilterCategoryColumn title="Tags" hint="Incluir contatos com estas tags">
+        <FilterCategoryColumn
+          title="Tags"
+          hint="Incluir contatos com estas tags"
+          count={tagsCount}
+          onClear={handleClear}
+        >
           <div className="relative w-full">
             <IconSearch size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -1083,6 +1147,19 @@ function ContactsSearchFilterBar({
           ) : visibleTags.map((t) => {
             const on = tagSet.has(t.id);
             const colored = Boolean(t.color);
+            if (live) {
+              return (
+                <FilterChip
+                  key={t.id}
+                  selected={on}
+                  onClick={() => toggleDraftTag(t.id)}
+                  count={t.contactCount}
+                  dotColor={t.color ?? undefined}
+                >
+                  {t.name}
+                </FilterChip>
+              );
+            }
             return (
               <button
                 key={t.id}
@@ -1112,7 +1189,7 @@ function ContactsSearchFilterBar({
               selected={sortKey === opt.value}
               onClick={() => {
                 const [f, o] = opt.value.split(":");
-                setDraft((prev) => ({
+                change((prev) => ({
                   ...prev,
                   sortBy: f as SortField,
                   sortOrder: o as "asc" | "desc",

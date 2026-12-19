@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { SelectSwitch } from "@/components/crm/d4/d4-select-switch";
 
 interface PaginationGlassProps {
   /** Texto legado à esquerda (quando não há `total` estruturado). */
@@ -106,17 +107,13 @@ export function PaginationGlass({
           {showPerPage ? (
             <label className="d4-lp-per">
               <span>Itens por página</span>
-              <select
+              <SelectSwitch
                 className="d4-lp-select"
-                value={perPage}
-                onChange={(e) => onPerPageChange?.(Number(e.target.value))}
-              >
-                {perPageOptions.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </select>
+                d4Label="Itens por página"
+                options={perPageOptions.map((opt) => ({ value: String(opt), label: String(opt) }))}
+                value={String(perPage)}
+                onValueChange={(v) => onPerPageChange?.(Number(v))}
+              />
             </label>
           ) : null}
           {showNav ? (

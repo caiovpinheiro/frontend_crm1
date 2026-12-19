@@ -1,0 +1,91 @@
+/* Nova interface (D4): seletor de período (gatilho, painel, calendário de intervalo). Tudo sob .ui-d4.
+   Protótipo §6, §11 e §13: painel de 560px; no celular vira folha e os atalhos viram pílulas. */
+
+/* ═══ Gatilho ═══ */
+.ui-d4 .d4-per-trigger { max-width: 100%; }
+.ui-d4 .d4-per-trigger[aria-expanded="true"], .ui-d4 .d4-per-trigger[data-on="true"] { background: var(--d-selected); color: var(--primary-text); }
+.ui-d4 .d4-per-trigger[data-variant="icon"][data-on="true"] { outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
+/* no cabeçalho da página: intervalo por extenso ou só o ícone (d4-page.css decide pelo espaço) */
+.ui-d4 .d4-per-slot { display: flex; flex: none; min-width: 0; }
+.ui-d4 .d4-per-trigger.d4-fbtn { flex: none; max-width: 300px; }
+/* ocupa a largura do campo (filtros da tela e painel de filtros) */
+.ui-d4 .d4-per-trigger.d4-per-fill { width: 100%; height: var(--d-control); justify-content: flex-start; }
+
+/* ═══ Painel ═══ */
+.ui-d4 .d4-period-panel { width: 560px; padding: 16px; }
+.ui-d4 .d4-per { display: grid; gap: 16px; min-width: 0; }
+.ui-d4 .d4-per-fields { justify-self: start; max-width: 100%; background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-per-fields > .d4-seg-item { width: auto; padding: 0 14px; white-space: nowrap; }
+.ui-d4 .d4-per-fields > .d4-seg-item > span:not(.d4-sr) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+.ui-d4 .d4-per-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.ui-d4 .d4-per-body { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 16px; min-width: 0; }
+.ui-d4 .d4-per-main { display: grid; align-content: start; gap: 16px; min-width: 0; }
+.ui-d4 .d4-per-inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+
+/* Atalhos */
+.ui-d4 .d4-per-presets { display: flex; flex-direction: column; gap: 2px; align-content: start; min-width: 0; }
+.ui-d4 .d4-per-preset { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: var(--foreground); font: var(--d-type-label); text-align: left; cursor: pointer; }
+.ui-d4 .d4-per-preset:hover:not(:disabled) { background: var(--d-chrome-hover); }
+.ui-d4 .d4-per-preset:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-per-preset:disabled { color: var(--muted-foreground); opacity: 0.6; cursor: default; }
+.ui-d4 .d4-per-preset > svg { flex: none; width: 16px; height: 16px; visibility: hidden; }
+.ui-d4 .d4-per-preset[aria-checked="true"] { background: var(--d-selected); color: var(--primary-text); font-weight: 600; outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
+.ui-d4 .d4-per-preset[aria-checked="true"] > svg { visibility: visible; }
+
+/* Rodapé */
+.ui-d4 .d4-per-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--d-divider); }
+.ui-d4 .d4-per-sum { display: grid; gap: 2px; min-width: 0; color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-per-extra { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-per-foot > .d4-btn { flex: none; }
+
+/* ═══ Calendário ═══ */
+.ui-d4 .d4-per-cal { display: grid; gap: 8px; min-width: 0; }
+.ui-d4 .d4-per-cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ui-d4 .d4-per-cal-title { flex: 1; text-align: center; color: var(--foreground); font: var(--d-type-section); }
+.ui-d4 .d4-per-nav { flex: none; }
+.ui-d4 .d4-per-nav:disabled { opacity: 0.4; }
+.ui-d4 .d4-per-grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ui-d4 .d4-per-wd { padding: 0 0 4px; color: var(--muted-foreground); font: var(--d-type-meta); font-weight: 500; text-align: center; }
+.ui-d4 .d4-per-cell, .ui-d4 .d4-per-blank { position: relative; height: 40px; padding: 0; text-align: center; }
+.ui-d4 .d4-per-cell[data-band="true"]::before { content: ""; position: absolute; top: 50%; right: 0; left: 0; height: 36px; margin-top: -18px; background: var(--d-selected); }
+.ui-d4 .d4-per-cell[data-band="true"][data-preview="true"]::before { background: var(--d-field); }
+.ui-d4 .d4-per-cell[data-edge="start"]::before { left: 50%; }
+.ui-d4 .d4-per-cell[data-edge="end"]::before { right: 50%; }
+.ui-d4 .d4-per-cell[data-edge="single"]::before { display: none; }
+.ui-d4 .d4-per-cell[data-band="true"][data-col="0"]::before, .ui-d4 .d4-per-cell[data-band="true"][data-cap="start"]::before { border-top-left-radius: 18px; border-bottom-left-radius: 18px; }
+.ui-d4 .d4-per-cell[data-band="true"][data-col="6"]::before, .ui-d4 .d4-per-cell[data-band="true"][data-cap="end"]::before { border-top-right-radius: 18px; border-bottom-right-radius: 18px; }
+.ui-d4 .d4-per-cell[data-band="true"][data-cap="both"]::before { border-radius: 18px; }
+.ui-d4 .d4-per-day { position: relative; z-index: 1; display: grid; place-items: center; width: 36px; height: 36px; margin: 0 auto; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--foreground); font: var(--d-type-body); font-variant-numeric: tabular-nums; cursor: pointer; }
+.ui-d4 .d4-per-day:hover:not(:disabled) { background: var(--d-chrome-hover); }
+.ui-d4 .d4-per-day:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 1px; }
+.ui-d4 .d4-per-day[data-today="true"] { box-shadow: inset 0 0 0 1.5px var(--primary); font-weight: 600; }
+.ui-d4 .d4-per-day:disabled { color: var(--muted-foreground); opacity: 0.45; cursor: default; }
+.ui-d4 .d4-per-day[data-edge] { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+.ui-d4 .d4-per-day[data-edge]:hover:not(:disabled) { background: var(--primary); }
+.ui-d4 .d4-per-cell[data-preview="true"] .d4-per-day[data-edge]:not([data-anchor]) { background: var(--d-selected); color: var(--primary-text); box-shadow: inset 0 0 0 2px var(--primary); }
+
+/* ═══ Celular: folha de baixo, atalhos em pílulas, dias de 44px ═══ */
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-per-trigger { min-height: 44px; }
+  .ui-d4 .d4-per-trigger[data-variant="icon"] { min-width: 44px; }
+  .ui-d4 .d4-per-nav { min-width: 44px; min-height: 44px; }
+  .ui-d4 .d4-per-cell, .ui-d4 .d4-per-blank { height: 44px; }
+  .ui-d4 .d4-per-day { width: 44px; height: 44px; }
+  .ui-d4 .d4-per-cell[data-band="true"]::before { height: 44px; margin-top: -22px; border-radius: 0; }
+  .ui-d4 .d4-per-cell[data-band="true"][data-col="0"]::before, .ui-d4 .d4-per-cell[data-band="true"][data-cap="start"]::before { border-top-left-radius: 22px; border-bottom-left-radius: 22px; }
+  .ui-d4 .d4-per-cell[data-band="true"][data-col="6"]::before, .ui-d4 .d4-per-cell[data-band="true"][data-cap="end"]::before { border-top-right-radius: 22px; border-bottom-right-radius: 22px; }
+  .ui-d4 .d4-per-cell[data-band="true"][data-cap="both"]::before { border-radius: 22px; }
+  .ui-d4 .d4-per-fields > .d4-seg-item, .ui-d4 .d4-per-preset { min-height: 44px; }
+  .ui-d4 .d4-per-foot > .d4-btn { min-height: 44px; }
+}
+@media (max-width: 760px) {
+  .ui-d4 .d4-period-panel { width: 100%; }
+  .ui-d4 .d4-per-body { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .ui-d4 .d4-per-presets { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+  .ui-d4 .d4-per-preset { padding: 0 14px; border-radius: var(--radius-pill); background: var(--d-field); }
+  .ui-d4 .d4-per-preset > svg { display: none; }
+  .ui-d4 .d4-per-preset[aria-checked="true"] > svg { display: block; }
+  .ui-d4 .d4-per-preset[aria-checked="true"] { background: var(--d-selected); }
+  .ui-d4 .d4-per-fields { width: 100%; }
+  .ui-d4 .d4-per-fields > .d4-seg-item { flex: 1; justify-content: center; }
+}

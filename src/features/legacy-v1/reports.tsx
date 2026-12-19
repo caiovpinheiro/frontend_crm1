@@ -190,8 +190,11 @@ export default function ReportsClientPage() {
       <ReportsD4
         from={from}
         to={to}
-        onFromChange={setFrom}
-        onToChange={setTo}
+        onPeriodChange={(p) => {
+          setFrom(p.from);
+          setTo(p.to);
+        }}
+        initialPeriod={{ from: firstOfMonthISO(), to: todayISO() }}
         loading={isLoading}
         error={isError ? (error instanceof Error ? error.message : "Erro ao carregar relatório.") : null}
         onRetry={() => {

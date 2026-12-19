@@ -187,10 +187,6 @@
 .ui-d4 .d4-dist-cv-bulk .d4-btn[data-d4-cta] { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
 
 /* Histórico */
-.ui-d4 .d4-dist-date { height: var(--control-h-sm); padding: 0 10px; border: 0; border-radius: 14px; background: var(--d-field); color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); }
-.ui-d4 .d4-dist-date:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
-.ui-d4 .d4-dist-period { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.ui-d4 .d4-dist-period > label { display: inline-flex; align-items: center; gap: 8px; }
 .ui-d4 .d4-dist-chips { display: flex; flex: none; gap: 8px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .ui-d4 .d4-dist-chip { display: flex; flex: none; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 168px; padding: 8px 14px; border: 0; border-radius: 14px; background: var(--d-card-bg); box-shadow: var(--d-card-shadow); color: var(--foreground); text-align: left; cursor: pointer; }
 .ui-d4 .d4-dist-chip > strong { font: var(--d-type-label); }
@@ -294,7 +290,6 @@
   .ui-d4 .d4-dist-wt { height: 44px; }
   .ui-d4 .d4-dist-link { min-height: 44px; }
   .ui-d4 .d4-dist-chip { min-height: 44px; }
-  .ui-d4 .d4-dist-period .d4-dist-date, .ui-d4 .d4-dist-tools .d4-dist-date { height: 44px; }
   .ui-d4 .d4-dist-rank > li { grid-template-columns: 28px auto minmax(0, 1fr); }
   .ui-d4 .d4-dist-rank > li > .d4-dist-fnum { grid-column: 3; }
   .ui-d4 .d4-dist-kpis[data-cols="3"] { grid-template-columns: minmax(0, 1fr); }

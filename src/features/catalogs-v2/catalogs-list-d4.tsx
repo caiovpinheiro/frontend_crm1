@@ -1,5 +1,6 @@
 "use client";
 
+import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import {
   IconBookmark,
   IconBoxMultiple,
@@ -88,26 +89,14 @@ export function CatalogsListD4({
 
   return (
     <D4SettingsCard icon={IconBoxMultiple} title="Catálogos" meta={meta} actions={createBtn}>
-      {selected.size > 0 ? (
-        <div className="d4-sbulk" role="status">
-          <span>
-            {selected.size} selecionado{selected.size > 1 ? "s" : ""}
-          </span>
-          <button type="button" className="d4-btn" data-variant="ghost" onClick={onClearSelection}>
-            Limpar
-          </button>
-          <button
-            type="button"
-            className="d4-btn"
-            data-tone="danger"
-            disabled={bulkableCount === 0}
-            onClick={onBulkDelete}
-          >
-            <IconTrash aria-hidden />
-            Excluir
-          </button>
-        </div>
-      ) : null}
+      <D4SelectionBar
+        count={selected.size}
+        onClear={onClearSelection}
+        label="Ações em massa nos catálogos"
+        actions={[
+          { key: "delete", label: "Excluir", icon: IconTrash, tone: "danger", disabled: bulkableCount === 0, onSelect: onBulkDelete },
+        ]}
+      />
 
       {loading ? (
         <D4State kind="loading" icon={IconBoxMultiple} title="Carregando catálogos" headingLevel={3} />

@@ -30,6 +30,7 @@ import {
   type QuickReply,
   type QuickReplyGroup,
 } from "../hooks/use-quick-replies";
+import { SelectSwitch } from "@/components/crm/d4/d4-select-switch";
 
 // ─── Collapsible group section ───────────────────────────────────────────────
 // TODO: componente Accordion não existe no DS V2
@@ -263,10 +264,11 @@ export function CreateQuickReplyModal({
             <label className="mb-1.5 block font-display text-[12px] font-semibold text-[var(--text-secondary)]">
               Grupo
             </label>
-            <select
+            <SelectSwitch
+              d4Label="Grupo"
+              d4ClassName="w-full"
               value={isNewGroup ? "__new__" : groupId}
-              onChange={(e) => {
-                const value = e.target.value;
+              onValueChange={(value) => {
                 if (value === "__new__") {
                   setIsNewGroup(true);
                   setGroupId("");
@@ -282,15 +284,12 @@ export function CreateQuickReplyModal({
                 "font-body text-[13px] text-[var(--text-primary)]",
                 "focus:outline-none focus:ring-1 focus:ring-[var(--brand-primary)]",
               )}
-            >
-              <option value="">Sem grupo</option>
-              {groups.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
-              <option value="__new__">+ Novo grupo</option>
-            </select>
+              options={[
+                { value: "", label: "Sem grupo" },
+                ...groups.map((g) => ({ value: g.id, label: g.name })),
+                { value: "__new__", label: "+ Novo grupo" },
+              ]}
+            />
             {isNewGroup && (
               <input
                 type="text"

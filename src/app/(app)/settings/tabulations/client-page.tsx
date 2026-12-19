@@ -52,6 +52,7 @@ import {
   SettingsV2Shell,
   useSettingsHeaderSlots,
 } from "../_v2-shell";
+import { SelectSwitch } from "@/components/crm/d4/d4-select-switch";
 
 type TabulationNode = {
   id: string;
@@ -706,20 +707,15 @@ function TabulationsBody() {
               o modal do agente. Sem definir, esses encerramentos ficam sem
               tabulação e fora do dashboard.
             </div>
-            <select
+            <SelectSwitch
               value={autoCloseTabulationId}
-              onChange={(e) => setAutoClose.mutate(e.target.value || null)}
+              onValueChange={(v) => setAutoClose.mutate(v || null)}
               disabled={setAutoClose.isPending || leaves.length === 0}
               aria-label="Tabulação no encerramento automático"
               className="mt-2.5 h-9 w-full max-w-[420px] rounded-[var(--radius-sm)] border border-[var(--glass-border)] bg-[var(--glass-bg)] px-2.5 text-[12.5px] text-[var(--text-primary)] disabled:opacity-50"
-            >
-              <option value="">Não tabular</option>
-              {leaves.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.path}
-                </option>
-              ))}
-            </select>
+              d4ClassName="mt-2.5 w-full max-w-[420px]"
+              options={[{ value: "", label: "Não tabular" }, ...leaves.map((l) => ({ value: l.id, label: l.path }))]}
+            />
             {leaves.length === 0 ? (
               <p className="mt-1.5 font-body text-[11.5px] text-[var(--text-muted)]">
                 Crie ao menos um nível final na árvore abaixo para poder

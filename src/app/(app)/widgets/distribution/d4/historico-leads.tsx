@@ -8,7 +8,7 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { IconSearch, IconTrophy, IconUserCheck } from "@tabler/icons-react";
 
-import { D4Avatar, D4State } from "@/components/crm/d4";
+import { D4Avatar, D4Select, D4State } from "@/components/crm/d4";
 import { useLeadsHistory, useLeadsParticipants, useLeadsStats } from "@/features/distribution/leads-hooks";
 
 import { departmentLabel, formatDateTime } from "../leads-view";
@@ -71,14 +71,18 @@ export function HistoricoLeads({ ctx }: { ctx: DistTabContext }) {
             autoComplete="off"
           />
         </label>
-        <select className="d4-lp-select" aria-label="Consultor" value={userId} onChange={(e) => setUserId(e.target.value)}>
-          <option value="">Todos os consultores</option>
-          {people.map((p) => (
-            <option key={p.userId} value={p.userId}>
-              {p.name ?? p.email ?? p.userId}
-            </option>
-          ))}
-        </select>
+        <D4Select
+          className="d4-sel-sm"
+          aria-label="Consultor"
+          value={userId}
+          onValueChange={setUserId}
+          searchable={people.length > 6}
+          searchPlaceholder="Buscar consultor…"
+          options={[
+            { value: "", label: "Todos os consultores" },
+            ...people.map((p) => ({ value: p.userId, label: p.name ?? p.email ?? p.userId })),
+          ]}
+        />
         <PeriodFields period={ctx.period} onChange={ctx.setPeriod} />
         <span className="d4-tk-spacer" />
         <span className="d4-meta">{pane === "ranking" ? "Quem mais recebeu leads no período selecionado." : "Atribuições do rodízio no período selecionado."}</span>
