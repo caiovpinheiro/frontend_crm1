@@ -85,6 +85,25 @@ export function isBulkOperationFinished(
   return !!status && TERMINAL_STATUSES.has(status);
 }
 
+/**
+ * Cancela a operação (o worker para entre um bloco e outro). O servidor
+ * responde 200 mesmo quando não conseguiu cancelar: nesse caso o `status`
+ * volta ativo e isto lança erro. Já finalizada não é erro — a próxima
+ * consulta traz o resultado.
+ */
+export async function cancelBulkOperation(operationId: string): Promise<void> {
+  const res = await fetch(apiUrl(`/api/bulk-operations/${operationId}`), {
+    method: "POST",
+  });
+  const body = (await res.json().catch(() => ({}))) as {
+    message?: string;
+    status?: BulkOperationStatus;
+  };
+  if (!res.ok || (body.status && ACTIVE_STATUSES.has(body.status))) {
+    throw new Error(body.message ?? "Não foi possível cancelar.");
+  }
+}
+
 type UseBulkOperationOptions = {
   /** Intervalo em ms entre polls enquanto ativa. Default 2000ms. */
   pollIntervalMs?: number;
