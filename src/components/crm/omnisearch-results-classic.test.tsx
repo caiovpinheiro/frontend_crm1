@@ -34,7 +34,9 @@ const props = (over: Partial<React.ComponentProps<typeof OmnisearchResultsPanel>
   query: "ana",
   empty: false,
   total: 3,
-  children: <button role="option" aria-selected="false">hit</button>,
+  // fixture: o HTML esperado é o da main, sem aria-selected
+  // eslint-disable-next-line jsx-a11y/role-has-required-aria-props
+  children: <button role="option">hit</button>,
   ...over,
 });
 

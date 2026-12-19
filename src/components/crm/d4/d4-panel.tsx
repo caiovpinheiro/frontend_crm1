@@ -454,7 +454,7 @@ function D4PanelColumn({
   const setRef = React.useCallback((el: HTMLElement | null) => {
     nodeRef.current = el;
     setNode(el);
-    setNested(Boolean(el?.parentElement?.closest('main, [role="main"], nav, [role="navigation"], aside, [role="complementary"]')));
+    setNested(Boolean(el?.parentElement?.closest('main, [role="main"], nav, [role="navigation"], aside, [role="complementary"], [role="region"], section[aria-label], section[aria-labelledby], header, footer')));
   }, []);
   useOpenerFocusReturn(open);
   useDialogLabels(node, titleId, descId);
