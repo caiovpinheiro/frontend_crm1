@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { useUpdateResponsible } from "@/features/distribution/hooks";
 
@@ -17,9 +17,13 @@ export function InlineQueueLimit({
   const [draft, setDraft] = useState(String(value));
   const [focused, setFocused] = useState(false);
 
-  useEffect(() => {
+  // Fora de foco, o campo acompanha o valor real (mesma regra de antes, sem efeito): quando `value` ou
+  // `focused` muda, guarda o par visto e, se não estiver em foco, refaz o rascunho.
+  const [seen, setSeen] = useState({ value, focused: false });
+  if (seen.value !== value || seen.focused !== focused) {
+    setSeen({ value, focused });
     if (!focused) setDraft(String(value));
-  }, [value, focused]);
+  }
 
   const commit = () => {
     setFocused(false);
