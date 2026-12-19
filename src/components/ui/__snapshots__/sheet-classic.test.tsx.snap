@@ -1,0 +1,29 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Sheet (clássica) — HTML e classes > side bottom: classes do wrapper flex e do painel 1`] = `
+[
+  "flex h-full w-full bg-transparent p-0 flex-col items-stretch justify-end",
+  "relative z-50 grid gap-4 border border-[var(--glass-border)] bg-[var(--glass-bg-modal)] text-[var(--text-primary)] shadow-[var(--glass-shadow-lg)] backdrop-blur-xl transition-[transform,opacity] duration-300 ease-out w-full max-h-[85vh] rounded-t-[var(--radius-2xl)] overflow-hidden p-6 meu-painel",
+]
+`;
+
+exports[`Sheet (clássica) — HTML e classes > side left: classes do wrapper flex e do painel 1`] = `
+[
+  "flex h-full w-full bg-transparent p-0 flex-row items-stretch justify-start",
+  "relative z-50 grid gap-4 border border-[var(--glass-border)] bg-[var(--glass-bg-modal)] text-[var(--text-primary)] shadow-[var(--glass-shadow-lg)] backdrop-blur-xl transition-[transform,opacity] duration-300 ease-out h-full max-w-sm rounded-r-[var(--radius-2xl)] overflow-hidden p-6 meu-painel",
+]
+`;
+
+exports[`Sheet (clássica) — HTML e classes > side right: classes do wrapper flex e do painel 1`] = `
+[
+  "flex h-full w-full bg-transparent p-0 flex-row items-stretch justify-end",
+  "relative z-50 grid gap-4 border border-[var(--glass-border)] bg-[var(--glass-bg-modal)] text-[var(--text-primary)] shadow-[var(--glass-shadow-lg)] backdrop-blur-xl transition-[transform,opacity] duration-300 ease-out h-full max-w-sm rounded-l-[var(--radius-2xl)] overflow-hidden p-6 meu-painel",
+]
+`;
+
+exports[`Sheet (clássica) — HTML e classes > side top: classes do wrapper flex e do painel 1`] = `
+[
+  "flex h-full w-full bg-transparent p-0 flex-col items-stretch justify-start",
+  "relative z-50 grid gap-4 border border-[var(--glass-border)] bg-[var(--glass-bg-modal)] text-[var(--text-primary)] shadow-[var(--glass-shadow-lg)] backdrop-blur-xl transition-[transform,opacity] duration-300 ease-out w-full max-h-[85vh] rounded-b-[var(--radius-2xl)] overflow-hidden p-6 meu-painel",
+]
+`;
