@@ -1,0 +1,45 @@
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from "vitest";
+import { useState } from "react";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { D4Sheet } from "./d4-sheet";
+
+function Host({ onClose }: { onClose?: () => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Mais
+      </button>
+      {open ? (
+        <D4Sheet
+          title="Mais"
+          onClose={() => {
+            onClose?.();
+            setOpen(false);
+          }}
+        >
+          <a className="d4-tile-link" href="#x">
+            Item
+          </a>
+        </D4Sheet>
+      ) : null}
+    </>
+  );
+}
+
+describe("D4Sheet", () => {
+  it("leva o foco para dentro ao abrir e devolve a quem abriu ao fechar com Esc", () => {
+    const onClose = vi.fn();
+    render(<Host onClose={onClose} />);
+    const opener = screen.getByRole("button", { name: "Mais" });
+    opener.focus();
+    fireEvent.click(opener);
+    expect(screen.getByRole("dialog", { name: "Mais" })).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Item" }));
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onClose).toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+});

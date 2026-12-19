@@ -12,6 +12,13 @@ import { IconX } from "@tabler/icons-react";
 export function D4Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = `d4-sheet-${title.toLowerCase()}`;
+  // Devolve o foco a quem abriu a folha (Esc, fechar ou toque no fundo), como o <dialog> nativo faz.
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    return () => {
+      if (opener?.isConnected) opener.focus();
+    };
+  }, []);
   useEffect(() => {
     ref.current?.querySelector<HTMLElement>(".d4-tile-link")?.focus();
     const onKey = (e: KeyboardEvent) => {
