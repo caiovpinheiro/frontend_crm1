@@ -3670,7 +3670,9 @@
   .ui-d4 .d4-cpn-page .d4-tk-idt { flex: 1 1 120px; }
   .ui-d4 .d4-cpn-page .d4-tk-new[data-d4-cta] { padding: 0 14px; }
   .ui-d4 .d4-cpn-sort { flex: 1 1 100%; }
-  .ui-d4 .d4-cpn-tools > .d4-ag-search { flex: 1 1 100%; }
+  .ui-d4 .d4-cpn-tools > .d4-ag-search { flex: 1 1 100%; max-width: none; }
+  .ui-d4 .d4-cpn-sort > select { flex: 1; min-width: 0; }
+  .ui-d4 .d4-cpn-page .d4-ag-card .d4-tk-spacer { display: block; }
   .ui-d4 .d4-cpn-chips { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px 0 -2px -2px; }
   .ui-d4 .d4-cpn-chips > * { flex: none; }
   .ui-d4 .d4-cpn-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
