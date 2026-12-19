@@ -275,3 +275,28 @@
   .ui-d4 .d4-dist-table td.d4-stbl-act { width: auto; justify-content: flex-end; padding-bottom: 12px; }
   .ui-d4 .d4-dist-fila { min-width: 0; }
 }
+
+/* Diálogos da Distribuição no celular: folha presa embaixo (o `<dialog>` vai para o body, por isso a marca fica no body). */
+@media (max-width: 760px) {
+  .ui-d4 .d4-dist-on [data-d4-part="dlg"] { z-index: 70; align-items: flex-end; padding: 0; }
+  .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"] { width: 100%; max-width: none; max-height: calc(100dvh - 40px); margin: 0; border-radius: 28px 28px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"]::before { content: ""; position: absolute; top: 8px; left: 50%; z-index: 1; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--d-divider); }
+  .ui-d4 .d4-dist-on [data-d4-part="dlg-head"] { padding-top: 28px; }
+  .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] { flex-direction: column-reverse; align-items: stretch; }
+  .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > * { width: 100%; min-height: 48px; margin-right: 0; }
+  .ui-d4 .d4-dist-on [data-d4-part="dlg-close"] { width: 44px; height: 44px; }
+  .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"] [role="radio"] { min-height: 44px; }
+}
+
+/* Editar e Redistribuir (painéis próprios, não o <dialog> nativo): a mesma pele dos demais diálogos da D4. */
+.ui-d4 .d4-dist-on [data-d4-part="dlg"]:not(dialog) { background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
+.ui-d4 .d4-dist-on [data-d4-part="dlg-panel"]:is(form) { position: relative; max-width: 30rem; padding: 24px; }
+.ui-d4 .d4-dist-on [data-d4-part="dlg-panel"]:is(form) [data-d4-part="dlg-head"] { padding-top: 0; }
+.ui-d4 .d4-dist-on [data-d4-part="dlg-panel"]:is(form):focus-visible { outline: none; }
+.ui-d4 .d4-dist-on [data-d4-part="dlg-panel"]:is(form) [data-d4-part="dlg-close"] { display: inline-grid; flex: none; width: 40px; height: 40px; margin: -8px -8px 0 0; padding: 0; place-items: center; border-radius: 50%; color: var(--muted-foreground); }
+.ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--d-control); padding: 0 20px; border: 0; border-radius: var(--radius-pill); background: var(--d-field); color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button:hover { background: var(--d-field-hover); }
+.ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button[type="submit"] { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button[disabled] { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-dist-on [data-d4-part="dlg-panel"] [role="switch"] { min-width: 44px; }

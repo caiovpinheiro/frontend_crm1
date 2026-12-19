@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { createPortal } from "react-dom";
 import { IconArrowsShuffle, IconLoader2, IconSearch, IconX } from "@tabler/icons-react";
 import { toast } from "sonner";
+import { useModalA11y } from "@/features/distribution/use-modal-a11y";
 import { UserAvatar } from "@/components/crm/user-avatar";
 import { cn } from "@/lib/utils";
 import { useRedistributeResponsible } from "@/features/distribution/hooks";
@@ -59,6 +60,8 @@ export function RedistributeDialog({
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
+  const panelRef = useRef<HTMLFormElement>(null);
+  useModalA11y(panelRef);
 
   if (typeof document === "undefined") return null;
 
@@ -142,17 +145,24 @@ export function RedistributeDialog({
 
   return createPortal(
     <div
+      data-d4-part="dlg"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <form
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="d4-redist-title"
+        tabIndex={-1}
+        data-d4-part="dlg-panel"
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
         className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] p-6 shadow-[var(--glass-shadow)]"
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h2 className="font-display text-[17px] font-bold text-[var(--text-primary)]">
+            <h2 id="d4-redist-title" data-d4-part="dlg-title" className="font-display text-[17px] font-bold text-[var(--text-primary)]">
               Redistribuir fila
             </h2>
             <p className="font-body text-[13px] text-[var(--text-muted)]">
@@ -165,6 +175,7 @@ export function RedistributeDialog({
             onClick={onClose}
             className="cursor-pointer rounded-full p-1 text-[var(--text-muted)] hover:bg-[var(--glass-bg-overlay)]"
             aria-label="Fechar"
+            data-d4-part="dlg-close"
           >
             <IconX size={18} />
           </button>
@@ -362,7 +373,7 @@ export function RedistributeDialog({
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-1">
+          <div data-d4-part="dlg-foot" className="flex justify-end gap-2 pt-1">
             <button
               type="button"
               onClick={onClose}

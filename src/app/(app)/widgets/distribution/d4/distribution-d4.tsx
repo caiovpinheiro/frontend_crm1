@@ -79,6 +79,11 @@ function PanelSkeleton() {
 }
 
 export function DistributionD4() {
+  // Os diálogos vão para o <body>: a marca ali deixa o CSS da D4 prendê-los embaixo no celular.
+  useEffect(() => {
+    document.body.classList.add("d4-dist-on");
+    return () => document.body.classList.remove("d4-dist-on");
+  }, []);
   const access = useDistributionAccess();
   const { canOpen, accessReady, canFetch, canManage, currentUserId, currentUserImage } = access;
   const router = useRouter();

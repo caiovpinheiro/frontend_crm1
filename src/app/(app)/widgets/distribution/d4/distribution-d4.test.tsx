@@ -78,7 +78,7 @@ vi.mock("@/features/distribution/hooks", () => ({
   useRedistributeResponsible: () => ({ mutate: vi.fn(), isPending: false }),
   useDistributionLogs: () => ({ data: { pages: [{ items: [] }] }, isLoading: false, error: null, refetch: vi.fn() }),
 }));
-vi.mock("../leads-view", () => ({ LeadsDistributionView: () => <div>visão por leads</div> }));
+vi.mock("./tab-equipe-leads", () => ({ TabEquipeLeads: () => <div>visão por leads</div> }));
 vi.mock("../client-page", () => ({ default: () => <div>tela clássica</div> }));
 vi.mock("@/features/distribution/edit-responsible-dialog", () => ({
   EditResponsibleDialog: ({ responsible }: { responsible: { name: string } }) => <div role="dialog">editar {responsible.name}</div>,
@@ -200,10 +200,10 @@ describe("Distribuição D4 — cabeçalho e abas", () => {
     expect(screen.getByRole("dialog").textContent).toBe("simular");
   });
 
-  it("abas só com painel; contador some sem total e aparece com ele", () => {
+  it("todas as abas com painel; contador some sem total e aparece com ele", () => {
     render(<DistributionEntry />);
     const tabs = screen.getAllByRole("tab");
-    expect(tabs.map((t) => t.textContent)).toEqual(["Ao vivo1", "Equipe"]);
+    expect(tabs.map((t) => t.textContent)).toEqual(["Ao vivo1", "Departamentos", "Equipe", "Cobertura", "Histórico"]);
     cleanup();
     window.sessionStorage.clear();
     m.pend = { data: undefined, isLoading: true };
