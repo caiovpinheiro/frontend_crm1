@@ -7,6 +7,8 @@ import type { useConfirm } from "@/components/ui/confirm-dialog";
 import type { ContactAsideView } from "@/features/inbox-v2/adapters";
 import type { ContactDetail } from "@/features/inbox-v2/api";
 import type { useInboxFirstDeal } from "@/features/inbox-v2/hooks/use-inbox-first-deal";
+import { useViewportLayout } from "@/hooks/use-media-query";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import { InboxDealOwnerSlot, InboxDealStageSlot } from "./inbox-deal-slots";
 import { ContactTagsTray, ConversationTagsTray, DealTagsTray } from "./inbox-tags";
@@ -23,6 +25,16 @@ const WebchatSitePanel = dynamic(
     import("@/features/inbox-v2/webchat-site-panel").then((m) => ({
       default: m.WebchatSitePanel,
     })),
+  { ssr: false },
+);
+const InboxDealStageD4 = dynamic(() => import("./inbox-ficha-d4").then((m) => ({ default: m.InboxDealStageD4 })), {
+  ssr: false,
+});
+const WebchatSitePanelD4 = dynamic(() => import("./inbox-ficha-d4").then((m) => ({ default: m.WebchatSitePanelD4 })), {
+  ssr: false,
+});
+const DealTagsD4 = dynamic(
+  () => import("@/features/pipeline-v2/extras/deal-tags-d4").then((m) => ({ default: m.DealTagsD4 })),
   { ssr: false },
 );
 const FieldConfigPanel = dynamic(
@@ -71,6 +83,12 @@ export function InboxContactAside({
     firstDealStageName,
   } = firstDeal;
 
+  const d4 = useUiD4Active();
+  // D4 no celular: a ficha é a aba inteira e sai pelo "Chat"; fechá-la deixaria a tela vazia.
+  const fullPane = useViewportLayout() === "mobile" && d4;
+  const StageSlot = d4 ? InboxDealStageD4 : InboxDealStageSlot;
+  const DealTags = d4 ? DealTagsD4 : DealTagsTray;
+
   // Injeta funnelSegments + stageDropdownSlot + assigneeSlot apenas no primeiro deal.
   const dealsWithSlots = (contactAsideView.deals ?? []).map((d, idx) => {
     if (idx !== 0) return d;
@@ -95,7 +113,7 @@ export function InboxContactAside({
             funnelSegments: firstDealFunnelSegments,
             stageDropdownSlot:
               firstDealId && firstDealStageId ? (
-                <InboxDealStageSlot
+                <StageSlot
                   dealId={firstDealId}
                   stageId={firstDealStageId}
                   pipelineId={firstDealPipelineId}
@@ -106,7 +124,7 @@ export function InboxContactAside({
         : {}),
       assigneeSlot: dealOwnerSlot,
       dealTagsNode: (
-        <DealTagsTray
+        <DealTags
           dealId={d.id}
           currentTags={(firstDealDetail as { tags?: { id: string; name: string; color: string | null }[] } | undefined)?.tags ?? []}
         />
@@ -143,11 +161,16 @@ export function InboxContactAside({
           />
         ) : null
       }
-      collapsed={collapsed}
-      onToggleCollapse={onToggleCollapse}
+      collapsed={fullPane ? false : collapsed}
+      onToggleCollapse={fullPane ? undefined : onToggleCollapse}
+      channel={conversationChannel}
       siteContextNode={
         conversationChannel === "webchat" && conversationId ? (
-          <WebchatSitePanel conversationId={conversationId} />
+          d4 ? (
+            <WebchatSitePanelD4 conversationId={conversationId} />
+          ) : (
+            <WebchatSitePanel conversationId={conversationId} />
+          )
         ) : undefined
       }
       contactFieldConfigSlot={

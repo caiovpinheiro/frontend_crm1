@@ -9,7 +9,23 @@ import {
 } from "@hello-pangea/dnd"
 import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
-import { D4DealBadges, formatBrlD4, formatDealHeaderCaptionD4 } from "@/components/crm/d4"
+import { D4Avatar, D4DealBadges, D4State, formatDealHeaderCaptionD4 } from "@/components/crm/d4"
+import {
+  D4DealHero,
+  D4DealHeroBody,
+  D4DealLostNote,
+  D4FichaBlock,
+  D4FichaButton,
+  D4FichaHead,
+  D4FichaHighlight,
+  D4FichaList,
+  D4FichaRow,
+  D4FichaTabs,
+  d4DealTone,
+  d4FichaWide,
+  type D4DealHeroFact,
+  type D4FichaBlockProps,
+} from "@/components/crm/d4/d4-ficha"
 import { Row } from "@/components/crm/aside-row"
 import { CopyValueButton } from "@/components/crm/copy-value-button"
 import { TooltipGlass } from "@/components/crm/tooltip-glass"
@@ -23,7 +39,6 @@ import {
   IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
-  IconCircleX,
   IconGripVertical,
   IconId,
   IconLayoutList,
@@ -182,6 +197,8 @@ interface ContactAsideProps {
   fieldConfigSlot?: React.ReactNode
   /** Painel "No site agora" (webchat v2): fixo abaixo do hero, fora das abas. */
   siteContextNode?: React.ReactNode
+  /** Canal da conversa (`whatsapp`, `webchat`…): selo do avatar na nova interface. */
+  channel?: string | null
 }
 
 // ─────────────────────────────────────────────────────────────────
@@ -238,6 +255,11 @@ const ASIDE_TAB_ITEMS = [
     ),
   },
 ] as const
+
+const D4_TAB_ITEMS = [
+  { value: "perfil", label: "Perfil", icon: <IconUser aria-hidden /> },
+  { value: "produto", label: "Produto", icon: <IconPackage aria-hidden /> },
+] as const satisfies readonly { value: AsideTab; label: string; icon: React.ReactNode }[]
 
 // ─────────────────────────────────────────────────────────────────
 // Constants / helpers
@@ -688,10 +710,8 @@ function DealInline({
 }
 
 /**
- * Nova interface (D4): o negócio da conversa no cabeçalho escuro do protótipo
- * (`.b-dhero` da Inbox) — título, "#N · Funil · Etapa x de y", etapa com o
- * menu de mover, responsável em pílula clara, valor, progresso e
- * Origem/Canal/Tags. Mesmos slots e dados do `DealInline`.
+ * Nova interface (D4): o negócio da conversa no cartão azul do protótipo
+ * (`.b-dhero` da Inbox). Mesmos slots e dados do `DealInline`.
  */
 function DealHeroAsideD4({
   deal,
@@ -702,6 +722,7 @@ function DealHeroAsideD4({
 }: {
   deal: NonNullable<ContactDetails["deals"]>[number]
   contact: ContactDetails
+  /** Com 2+ negócios: linha compacta até o atendente expandir. */
   collapsed?: boolean
   onToggle?: () => void
   onClose?: () => void
@@ -711,17 +732,10 @@ function DealHeroAsideD4({
     : []
   const idx = sorted.findIndex((s) => s.id === deal.stageId)
   const status = (deal.status ?? "OPEN").toUpperCase()
-  const tone =
-    status === "WON" ? "won" : status === "LOST" ? "lost" : String((Math.max(0, idx) % 4) + 1)
+  const tone = d4DealTone(status, idx)
   const stageLabel = deal.stageName ?? sorted[idx]?.name ?? "Sem etapa"
   const number = deal.number ?? null
   const pipeline = deal.pipelineName ?? "Funil de vendas"
-  const caption =
-    sorted.length > 0 && idx >= 0
-      ? formatDealHeaderCaptionD4(number ?? "—", pipeline, idx + 1, sorted.length)
-      : `${number != null ? `#${number} · ` : ""}${pipeline}`
-  const lostReason = status === "LOST" ? (deal.lostReason ?? "").trim() : ""
-  const fields = deal.customFields ?? []
 
   if (collapsed) {
     return (
@@ -731,150 +745,71 @@ function DealHeroAsideD4({
           {number != null ? <span>#{number}</span> : null}
           {stageLabel}
           <span> · {pipeline}</span>
+          {status === "WON" ? <span> · Ganho</span> : status === "LOST" ? <span> · Perdido</span> : null}
         </span>
         <IconChevronDown aria-hidden />
       </button>
     )
   }
 
+  const facts: D4DealHeroFact[] = []
+  if (deal.origin) facts.push({ label: "Origem", value: deal.origin })
+  if (contact.connection)
+    facts.push({
+      label: "Canal",
+      title: `Conversando por ${formatConnectionLabel(contact.connection)}`,
+      value: (
+        <>
+          <IconAffiliate aria-hidden size={12} /> {formatConnectionShort(contact.connection)}
+        </>
+      ),
+    })
+  if (deal.departmentName) facts.push({ label: "Departamento", value: deal.departmentName })
+  if (deal.dealTagsNode !== undefined)
+    facts.push({ label: "Tags", value: deal.dealTagsNode, wide: true, tags: true })
+
   return (
     <>
-      <header className="d4-hero d4-cas-hero" data-si={tone}>
-        <div className="d4-hero-bar">
-          <span className="d4-pipe-spacer" />
-          <div className="d4-hero-acts">
-            {onToggle ? (
-              <button
-                type="button"
-                className="d4-btn"
-                data-variant="icon"
-                onClick={onToggle}
-                aria-expanded
-                aria-label="Recolher negócio"
-                title="Recolher"
-              >
-                <IconChevronDown aria-hidden className="rotate-180" />
-              </button>
-            ) : null}
-            {onClose ? (
-              <button
-                type="button"
-                className="d4-btn"
-                data-variant="icon"
-                onClick={onClose}
-                aria-label="Fechar painel do negócio"
-                title="Fechar"
-              >
-                <IconX aria-hidden />
-              </button>
-            ) : null}
-          </div>
-        </div>
-        <div className="d4-hero-id">
-          <h2 className="d4-hero-title">{deal.title}</h2>
-          <p className="d4-hero-cap">{caption}</p>
-        </div>
-        <D4DealBadges
-          status={{
-            won: status === "WON",
-            lostReason: status === "LOST" ? (deal.lostReason ?? null) : undefined,
-          }}
+      <D4DealHero
+        tone={tone}
+        title={deal.title}
+        caption={
+          sorted.length > 0 && idx >= 0
+            ? formatDealHeaderCaptionD4(number ?? "—", pipeline, idx + 1, sorted.length)
+            : `${number != null ? `#${number} · ` : ""}${pipeline}`
+        }
+        onToggleCollapsed={onToggle}
+        collapseLabel="Recolher negócio"
+        onClose={onClose}
+      >
+        {/* O motivo da perda fica no aviso logo abaixo do cartão. */}
+        <D4DealBadges status={{ won: status === "WON", lostReason: status === "LOST" ? null : undefined }} />
+        <D4DealHeroBody
+          stage={deal.stageDropdownSlot}
+          stageLabel={stageLabel}
+          owner={deal.assigneeSlot}
+          value={deal.value}
+          segments={sorted}
+          stageIndex={idx}
+          status={status}
+          pipelineName={pipeline}
+          facts={facts}
         />
-        <div className="d4-hero-line">
-          <div className="d4-hero-stage">
-            {deal.stageDropdownSlot ?? (
-              <span className="d4-hero-stage-static">
-                <span className="d4-sdot" aria-hidden="true" />
-                <span>{stageLabel}</span>
-              </span>
-            )}
-          </div>
-          {deal.assigneeSlot ? <div className="d4-hero-own">{deal.assigneeSlot}</div> : null}
-        </div>
-        <p className="d4-hero-val">
-          <strong>{deal.value && deal.value > 0 ? formatBrlD4(deal.value) : "Sem valor definido"}</strong>
-        </p>
-        {sorted.length > 0 ? (
-          <ol className="d4-hero-progress" aria-label={`Progresso no funil ${pipeline}`}>
-            {sorted.map((seg, i) => {
-              const state =
-                status === "LOST"
-                  ? i === idx ? "current" : "todo"
-                  : i < idx ? "done" : i === idx ? "current" : "todo"
-              return (
-                <li key={seg.id} data-state={state} aria-current={state === "current" ? "step" : undefined} title={seg.name}>
-                  <span className="d4-sr">
-                    {seg.name}
-                    {state === "done" ? " (concluída)" : ""}
-                  </span>
-                </li>
-              )
-            })}
-          </ol>
-        ) : null}
-        {deal.origin || contact.connection || deal.dealTagsNode !== undefined || deal.departmentName ? (
-          <dl className="d4-hero-kv">
-            {deal.origin ? (
-              <div>
-                <dt>Origem</dt>
-                <dd>{deal.origin}</dd>
-              </div>
-            ) : null}
-            {contact.connection ? (
-              <div>
-                <dt>Canal</dt>
-                <dd>
-                  <IconAffiliate aria-hidden size={12} /> {formatConnectionShort(contact.connection)}
-                </dd>
-              </div>
-            ) : null}
-            {deal.departmentName ? (
-              <div>
-                <dt>Departamento</dt>
-                <dd>{deal.departmentName}</dd>
-              </div>
-            ) : null}
-            {deal.dealTagsNode !== undefined ? (
-              <div data-wide="">
-                <dt>Tags</dt>
-                <dd className="d4-hero-tags">{deal.dealTagsNode}</dd>
-              </div>
-            ) : null}
-          </dl>
-        ) : null}
-      </header>
-
-      {lostReason ? (
-        <div className="d4-callout" data-d4-tone="danger" role="note">
-          <IconCircleX aria-hidden />
-          <div>
-            <p className="d4-callout-title">Motivo da perda</p>
-            <p className="d4-callout-text">{lostReason}</p>
-          </div>
-        </div>
-      ) : null}
-
-      {fields.length > 0 ? (
-        <section className="d4-cas-fields" aria-label={`Campos do negócio${number != null ? ` #${number}` : ""}`}>
-          <h3>
-            <IconBriefcase aria-hidden />
-            <span>Negócio</span>
-          </h3>
-          <dl>
-            {fields.map((f) => {
-              const empty = !f.value || f.value === PLACEHOLDER
-              const wide = !empty && (f.value!.length > 18 || f.value!.includes("@"))
-              return (
-                <div key={f.fieldId} data-wide={wide ? "" : undefined}>
-                  <dt>{f.label}</dt>
-                  <dd data-empty={empty ? "" : undefined}>{empty ? "Não informado" : f.value}</dd>
-                </div>
-              )
-            })}
-          </dl>
-        </section>
-      ) : null}
+      </D4DealHero>
+      <D4DealLostNote reason={status === "LOST" ? deal.lostReason : null} />
     </>
+  )
+}
+
+/** Linha só leitura da ficha D4: valor com o botão de copiar. */
+function FichaTextRowD4({ label, value, wide }: { label: string; value: string; wide?: boolean }) {
+  return (
+    <D4FichaRow label={label} wide={wide ?? d4FichaWide(value)}>
+      <span className="d4-ficha-text group">
+        <span title={value}>{value}</span>
+        <CopyValueButton text={value} />
+      </span>
+    </D4FichaRow>
   )
 }
 
@@ -895,6 +830,7 @@ export function ContactAside({
   headerActionsNode,
   contactTagsNode,
   siteContextNode,
+  channel,
 }: ContactAsideProps) {
   const d4 = useUiD4Active()
   const course = contact.course ?? contact.product
@@ -1115,6 +1051,391 @@ export function ContactAside({
     )
   }
 
+  if (d4) {
+    const dealsHidden = !!sectionHiddenMap["negocios"]
+    const showDeals = deals.length > 0 && !dealsHidden
+    // Com 1 negócio o cartão azul é o cabeçalho; nos outros casos, o contato.
+    const showHead = !showDeals || multiDeal
+    const openDeal = showDeals && (!multiDeal || expandedDealId === activeDeal?.id) ? activeDeal : undefined
+    const openDealFields = openDeal?.customFields ?? []
+
+    const editorValue = (
+      f: ResolvedContactField,
+      editMode: boolean,
+      invalidateKeys: unknown[][],
+    ) => {
+      const canEdit = !!f.entityType && !!f.entityId
+      const hl = f.highlight ?? resolveHighlight(f.value, f.highlightRules)
+      const colors = hl ? SEVERITY_COLORS[hl.severity as HighlightSeverity] : null
+      if (!(editMode && canEdit) && hl && colors)
+        return <D4FichaHighlight label={hl.label} bg={colors.bg} fg={colors.text} border={colors.border} />
+      if (!canEdit) return f.value || PLACEHOLDER
+      return (
+        <InlineFieldEditor
+          fieldId={f.fieldId}
+          label={f.label}
+          fieldType={f.type}
+          fieldOptions={f.options ?? []}
+          value={f.value || null}
+          entityType={f.entityType!}
+          entityId={f.entityId!}
+          editMode={editMode}
+          invalidateKeys={invalidateKeys}
+          onSaved={(v) => setFieldValues((prev) => ({ ...prev, [f.fieldId]: v }))}
+          textClassName="d4-ficha-val"
+          placeholder="+ Adicionar"
+        />
+      )
+    }
+    const fieldGroups = (
+      groups: typeof contactFieldGroups,
+      editMode: boolean,
+      invalidateKeysOf: (f: ResolvedContactField) => unknown[][],
+    ) =>
+      groups.map((g) => {
+        const list = (
+          <D4FichaList view={viewMode}>
+            {g.fields.map((f) => (
+              <D4FichaRow key={f.fieldId} label={f.label} wide={d4FichaWide(f.value)}>
+                {editorValue(f, editMode, invalidateKeysOf(f))}
+              </D4FichaRow>
+            ))}
+          </D4FichaList>
+        )
+        if (!g.title) return <div key={g.id}>{list}</div>
+        return (
+          <CustomFieldGroupBlock
+            key={g.id}
+            storageKey={`aside_grupos:inbox_lead_v2:${g.id}`}
+            title={g.title}
+            collapsedInitial={g.collapsedDefault}
+          >
+            {list}
+          </CustomFieldGroupBlock>
+        )
+      })
+    const nativeRow = (
+      fieldKey: string,
+      label: string,
+      value: string | undefined,
+      placeholder: string | undefined,
+      extra: Partial<React.ComponentProps<typeof InlineNativeEditor>> & { wide?: boolean } = {},
+    ) => {
+      const { wide = false, ...editor } = extra
+      return (
+        <D4FichaRow label={label} wide={wide}>
+          <InlineNativeEditor
+            value={native(fieldKey, isFilled(value) ? value : "")}
+            entityType="contact"
+            entityId={contact.contactId}
+            fieldKey={fieldKey}
+            label={label}
+            placeholder={placeholder}
+            editMode={contactEditMode}
+            invalidateKeys={contactInvalidateKeys}
+            onSaved={(v) => setNativeValues((p) => ({ ...p, [fieldKey]: v }))}
+            textClassName="d4-ficha-val"
+            emptyClassName="d4-ficha-val d4-ficha-empty"
+            {...editor}
+          />
+        </D4FichaRow>
+      )
+    }
+    const connectionText = contact.connection
+      ? `${channelTypeLabel(contact.connection.type)} · ${formatConnectionShort(contact.connection)}`
+      : null
+
+    const contactSection = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) => (
+      <>
+        <D4FichaBlock
+          title="Contato"
+          icon={<IconUser />}
+          meta={contact.contactNumber != null ? <span>#{contact.contactNumber}</span> : undefined}
+          open={contactSectionOpen}
+          onToggle={() => setContactSectionOpen((v) => !v)}
+          dragHandleProps={dragHandleProps}
+          actions={
+            <>
+              <RequirePermission permission="contact:edit">
+                <D4FichaButton
+                  label={contactEditMode ? "Sair do modo edição" : "Editar dados de contato"}
+                  data-active={contactEditMode || undefined}
+                  onClick={() => setContactEditMode((v) => !v)}
+                >
+                  {contactEditMode ? <IconX aria-hidden /> : <IconPencil aria-hidden />}
+                </D4FichaButton>
+              </RequirePermission>
+              {resolvedContactConfig && (
+                <D4FichaButton
+                  label={contactConfigOpen ? "Fechar configurações" : "Configurar campos de contato"}
+                  data-active={contactConfigOpen || undefined}
+                  onClick={() => setContactConfigOpen((v) => !v)}
+                >
+                  {contactConfigOpen ? <IconX aria-hidden /> : <IconSettings aria-hidden />}
+                </D4FichaButton>
+              )}
+            </>
+          }
+        >
+          {contactConfigOpen && resolvedContactConfig ? (
+            <div className="d4-ficha-config">{resolvedContactConfig}</div>
+          ) : null}
+          <D4FichaList view={viewMode}>
+            {nativeRow("name", "Nome", contact.name, undefined, { wide: true })}
+            {nativeRow("phone", "Telefone", contact.phone, "Adicionar telefone", {
+              wide: true,
+              inputType: "tel",
+              formatDisplay: (v) => formatPhoneDisplay(v),
+            })}
+            {nativeRow("email", "E-mail", contact.email, "Adicionar e-mail", { wide: true, inputType: "email" })}
+            {/* Origem (Contact.source): não usar contact.origin (fallback "—"). */}
+            {nativeRow("source", "Origem", contact.source?.trim() || "", "Adicionar origem", {
+              suggestionsFrom: "contact-sources",
+            })}
+            {isFilled(contact.whatsappUsername) && (
+              <FichaTextRowD4
+                label="@ WhatsApp"
+                value={`@${contact.whatsappUsername.replace(/^@/, "")}`}
+                wide={contact.whatsappUsername.length > 18}
+              />
+            )}
+            {contact.connection && connectionText && (
+              <D4FichaRow label="Canal" wide>
+                <span className="d4-ficha-text group">
+                  <ChannelTypeIcon type={contact.connection.type} size={14} />
+                  <span title={`Conversando por ${formatConnectionLabel(contact.connection)}`}>{connectionText}</span>
+                  <CopyValueButton text={connectionText} />
+                </span>
+              </D4FichaRow>
+            )}
+            {isFilled(contact.cpf) && <FichaTextRowD4 label="CPF" value={contact.cpf} />}
+            {isFilled(contact.rg) && <FichaTextRowD4 label="RG" value={contact.rg} />}
+            {isFilled(contact.cep) && <FichaTextRowD4 label="CEP" value={contact.cep} />}
+            {isFilled(contact.addressNumber) && <FichaTextRowD4 label="Nº da residência" value={contact.addressNumber} />}
+            {isFilled(contact.birthDate) && <FichaTextRowD4 label="Data de nascimento" value={contact.birthDate} />}
+          </D4FichaList>
+          {resolvedContactPanelFields.length > 0 ? (
+            <div className="d4-ficha-more">
+              {fieldGroups(contactFieldGroups, contactEditMode, () => contactInvalidateKeys)}
+            </div>
+          ) : null}
+        </D4FichaBlock>
+        {/* Bloco próprio no desenho; abre e fecha sozinho e segue o Contato ao arrastar. */}
+        {contactSectionOpen ? (
+          <div className="d4-ficha-blk d4-ficha-track">
+            <TrackedInfoSection
+              values={{ ...(contact.tracked ?? {}), ...trackedOverrides }}
+              contactId={contact.contactId}
+              editMode={contactEditMode}
+              invalidateKeys={contactInvalidateKeys}
+              compact={viewMode === "compact"}
+              onSaved={(key, v) => setTrackedOverrides((p) => ({ ...p, [key]: v }))}
+            />
+          </div>
+        ) : null}
+      </>
+    )
+
+    const productsSection = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) =>
+      activeDeal ? (
+        <D4FichaBlock
+          title="Produtos"
+          icon={<IconPackage />}
+          meta={multiDeal && activeDeal.number != null ? <span>#{activeDeal.number}</span> : undefined}
+          open={productsSectionOpen}
+          onToggle={() => setProductsSectionOpen((v) => !v)}
+          dragHandleProps={dragHandleProps}
+        >
+          <DealProductsSection dealId={activeDeal.id} compact hideTitle />
+          <DealCompaniesSection dealId={activeDeal.id} compact />
+        </D4FichaBlock>
+      ) : null
+
+    const dealFieldsSection = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) => (
+      <D4FichaBlock
+        title="Negócio"
+        icon={<IconBriefcase />}
+        open={dealFieldsSectionOpen}
+        onToggle={() => setDealFieldsSectionOpen((v) => !v)}
+        dragHandleProps={dragHandleProps}
+        meta={deals
+          .filter((d) => d.number != null)
+          .map((d) =>
+            multiDeal ? (
+              <button
+                key={d.id}
+                type="button"
+                aria-pressed={activeDeal?.id === d.id}
+                title={`Ver campos do negócio #${d.number}`}
+                onClick={() => {
+                  setExpandedDealId(d.id)
+                  setDealFieldsSectionOpen(true)
+                }}
+              >
+                #{d.number}
+              </button>
+            ) : (
+              <span key={d.id}>#{d.number}</span>
+            ),
+          )}
+        actions={
+          <>
+            <RequirePermission permission="deal:edit">
+              <D4FichaButton
+                label={dealFieldsEditMode ? "Sair do modo edição" : "Editar campos de negócio"}
+                data-active={dealFieldsEditMode || undefined}
+                onClick={() => setDealFieldsEditMode((v) => !v)}
+              >
+                {dealFieldsEditMode ? <IconX aria-hidden /> : <IconPencil aria-hidden />}
+              </D4FichaButton>
+            </RequirePermission>
+            {resolvedDealConfig && (
+              <D4FichaButton
+                label={dealConfigOpen ? "Fechar configurações" : "Configurar campos de negócio"}
+                data-active={dealConfigOpen || undefined}
+                onClick={() => setDealConfigOpen((v) => !v)}
+              >
+                {dealConfigOpen ? <IconX aria-hidden /> : <IconSettings aria-hidden />}
+              </D4FichaButton>
+            )}
+          </>
+        }
+      >
+        {dealConfigOpen && resolvedDealConfig ? (
+          <div className="d4-ficha-config">{resolvedDealConfig}</div>
+        ) : null}
+        {resolvedDealPanelFields.length > 0 ? (
+          fieldGroups(dealFieldGroups, dealFieldsEditMode, (f) => [["deal-detail-v2", f.entityId!]])
+        ) : (
+          <p className="d4-ficha-none">
+            {deals.length === 0 ? "Nenhum negócio vinculado a esta conversa." : "Nenhum campo do negócio para mostrar aqui."}
+          </p>
+        )}
+      </D4FichaBlock>
+    )
+
+    return (
+      <aside
+        aria-label="Detalhes do contato"
+        data-d4-part="cas"
+        className={cn("relative flex h-full min-h-0 flex-col overflow-hidden", className)}
+      >
+        <div data-d4-part="cas-in" className="d4-ficha relative flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div className="d4-cas-top">
+            {showHead ? (
+              <D4FichaHead
+                avatar={
+                  <D4Avatar name={contact.name} seed={contact.contactId} size="lg" channel={channel ?? contact.connection?.type?.toLowerCase()} srLabel={false} />
+                }
+                title={contact.name}
+                meta={
+                  showDeals
+                    ? `${deals.length} negócios — toque para expandir`
+                    : [contact.contactNumber != null ? `Contato #${contact.contactNumber}` : "Contato", connectionText ?? (channel ? channelTypeLabel(channel) : null)]
+                        .filter(Boolean)
+                        .join(" · ")
+                }
+                actions={headerActionsNode}
+                onClose={onToggleCollapse}
+              />
+            ) : headerActionsNode ? (
+              <div className="d4-ficha-quick">{headerActionsNode}</div>
+            ) : null}
+            {showDeals
+              ? deals.map((deal) => (
+                  <DealHeroAsideD4
+                    key={deal.id}
+                    deal={deal}
+                    contact={contact}
+                    collapsed={multiDeal && expandedDealId !== deal.id}
+                    onToggle={
+                      multiDeal
+                        ? () => setExpandedDealId((cur) => (cur === deal.id ? null : deal.id))
+                        : undefined
+                    }
+                    onClose={multiDeal ? undefined : onToggleCollapse}
+                  />
+                ))
+              : null}
+          </div>
+
+          <D4FichaTabs
+            label="Alternar entre Perfil e Produto"
+            items={D4_TAB_ITEMS}
+            value={activeTab}
+            onChange={setActiveTab}
+            view={viewMode}
+            onViewChange={setViewMode}
+          />
+
+          <div data-d4-part="aside" className="d4-ficha-pane aside-scrollbar">
+            {siteContextNode}
+            {openDeal && openDealFields.length > 0 ? (
+              <D4FichaBlock
+                title={`Campos do negócio${openDeal.number != null ? ` #${openDeal.number}` : ""}`}
+                icon={<IconBriefcase />}
+              >
+                <D4FichaList view={viewMode}>
+                  {openDealFields.map((f) => {
+                    const empty = !f.value || f.value === PLACEHOLDER
+                    return (
+                      <D4FichaRow key={f.fieldId} label={f.label} empty={empty} wide={!empty && d4FichaWide(f.value)}>
+                        {empty ? "Não informado" : f.value}
+                      </D4FichaRow>
+                    )
+                  })}
+                </D4FichaList>
+              </D4FichaBlock>
+            ) : null}
+            <DragDropContext onDragEnd={handleDragEnd}>
+              <Droppable droppableId="aside-sections">
+                {(droppableProvided) => (
+                  <div
+                    ref={droppableProvided.innerRef}
+                    {...droppableProvided.droppableProps}
+                    className="d4-ficha-stack"
+                  >
+                    {tabbedSections.map((sectionId, index) => (
+                      <Draggable key={sectionId} draggableId={sectionId} index={index}>
+                        {(provided, snapshot) => (
+                          <div
+                            ref={provided.innerRef}
+                            {...provided.draggableProps}
+                            className="d4-ficha-item"
+                            data-dragging={snapshot.isDragging || undefined}
+                          >
+                            {sectionId === "contato"
+                              ? contactSection(provided.dragHandleProps)
+                              : sectionId === "produtos"
+                                ? productsSection(provided.dragHandleProps)
+                                : dealFieldsSection(provided.dragHandleProps)}
+                          </div>
+                        )}
+                      </Draggable>
+                    ))}
+                    {droppableProvided.placeholder}
+                  </div>
+                )}
+              </Droppable>
+            </DragDropContext>
+            {tabbedSections.length === 0 ? (
+              <D4State
+                headingLevel={3}
+                icon={activeTab === "produto" ? IconPackage : IconUser}
+                title={activeTab === "produto" ? "Nenhum produto" : "Nada para mostrar"}
+                text={
+                  activeTab === "produto"
+                    ? "Vincule um negócio para adicionar."
+                    : "Nenhum dado de perfil disponível."
+                }
+              />
+            ) : null}
+          </div>
+        </div>
+      </aside>
+    )
+  }
+
   return (
     <aside
       aria-label="Detalhes do contato"
@@ -1124,7 +1445,7 @@ export function ContactAside({
       {/* Botao recolher — MESMA abinha do botao de abrir (estado recolhido),
           apenas espelhada: colada na borda esquerda do painel (border-l-0),
           chevron apontando para a direita (fecha empurrando pro lado). */}
-      {onToggleCollapse && !d4 && (
+      {onToggleCollapse && (
         <TooltipGlass label="Recolher painel de contato" side="left">
           <button
             type="button"
@@ -1156,44 +1477,7 @@ export function ContactAside({
         {/* ── Hero do negócio (FIXO no topo, fora das abas) ──
             Com 2+ negócios: lista retraída (# + etapa); atendente expande
             só o que for atender. Com 1 negócio: sempre expandido. */}
-        {d4 && (deals.length === 0 || sectionHiddenMap["negocios"]) && onToggleCollapse ? (
-          <div className="d4-cas-bar">
-            <h2>Contato</h2>
-            <button
-              type="button"
-              className="d4-btn"
-              data-variant="icon"
-              onClick={onToggleCollapse}
-              aria-label="Fechar painel do contato"
-              title="Fechar"
-            >
-              <IconX aria-hidden />
-            </button>
-          </div>
-        ) : null}
-        {d4 && deals.length > 0 && !sectionHiddenMap["negocios"] ? (
-          <div className="d4-cas-top">
-            {multiDeal ? <p className="d4-cas-multi">{deals.length} negócios — toque para expandir</p> : null}
-            {deals.map((deal, i) => {
-              const isExpanded = !multiDeal || expandedDealId === deal.id
-              return (
-                <DealHeroAsideD4
-                  key={deal.id}
-                  deal={deal}
-                  contact={contact}
-                  collapsed={multiDeal && !isExpanded}
-                  onToggle={
-                    multiDeal
-                      ? () => setExpandedDealId((cur) => (cur === deal.id ? null : deal.id))
-                      : undefined
-                  }
-                  onClose={i === 0 ? onToggleCollapse : undefined}
-                />
-              )
-            })}
-          </div>
-        ) : null}
-        {!d4 && deals.length > 0 && !sectionHiddenMap["negocios"] && (
+        {deals.length > 0 && !sectionHiddenMap["negocios"] && (
           <div className="shrink-0 space-y-0.5 border-b border-[var(--glass-border-subtle)] pb-2">
             {multiDeal && (
               <p className="px-2 pt-2 font-display text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--text-muted)]">
@@ -1234,7 +1518,7 @@ export function ContactAside({
                 onClick={() => setActiveTab(item.value as AsideTab)}
                 aria-pressed={active}
                 data-d4-part="side-tab"
-                className={d4 ? "flex flex-1 items-center justify-center gap-2" : cn(
+                className={cn(
                   "flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2 text-[13px] font-semibold transition-colors",
                   active
                     ? "border border-slate-200 bg-white text-indigo-600 shadow-sm"

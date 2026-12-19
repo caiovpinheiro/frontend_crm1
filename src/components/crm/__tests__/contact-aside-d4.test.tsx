@@ -73,7 +73,7 @@ describe("ContactAside (D4)", () => {
   it("cabeçalho escuro do negócio: título, legenda, valor, progresso e responsável", () => {
     const onToggle = vi.fn();
     render(wrap(<ContactAside contact={contact} onToggleCollapse={onToggle} />));
-    const hero = document.querySelector(".d4-cas-hero")!;
+    const hero = document.querySelector(".d4-hero")!;
     expect(hero.getAttribute("data-si")).toBe("2");
     expect(screen.getByRole("heading", { level: 2, name: "Implantação CRM Acme" })).toBeTruthy();
     expect(hero.querySelector(".d4-hero-cap")?.textContent).toBe("#101 · Vendas B2B · Etapa 2 de 3");
@@ -96,10 +96,70 @@ describe("ContactAside (D4)", () => {
 
   it("Perfil/Produto no segmentado e blocos marcados para o visual D4", () => {
     const { container } = render(wrap(<ContactAside contact={contact} />));
-    const tabs = container.querySelector('[data-d4-part="cas-tabs"]')!;
+    const tabs = container.querySelector(".d4-ficha-bar")!;
     const perfil = tabs.querySelector('[data-d4-part="side-tab"][aria-pressed="true"]');
     expect(perfil?.textContent).toContain("Perfil");
-    expect(container.querySelector('[data-d4-part="cas"] [data-d4-part="blk"]')).toBeTruthy();
+    expect(container.querySelector('[data-d4-part="cas"] .d4-ficha-blk')).toBeTruthy();
+    expect(container.querySelectorAll('[data-d4-part="side-tab"]')).toHaveLength(2);
+  });
+
+  it("título e botões do cartão azul ficam na mesma linha", () => {
+    render(wrap(<ContactAside contact={contact} onToggleCollapse={() => {}} />));
+    const head = document.querySelector(".d4-hero-head")!;
+    expect(head.querySelector(":scope > h2")?.textContent).toBe("Implantação CRM Acme");
+    expect(head.querySelector(':scope > .d4-hero-acts > button[aria-label="Fechar painel do negócio"]')).toBeTruthy();
+    expect(document.querySelector(".d4-hero-bar")).toBeNull();
+  });
+
+  it("nenhum campo ou ação da ficha sumiu", () => {
+    const cheio = {
+      ...contact,
+      contactNumber: 7,
+      source: "Site",
+      cpf: "123.456.789-00",
+      rg: "12.345.678-9",
+      cep: "01310-100",
+      houseNumber: "1000",
+      birthDate: "1991-03-14",
+      whatsappUsername: "ana.costa",
+    } as unknown as Contact;
+    const { container } = render(wrap(<ContactAside contact={cheio} onToggleCollapse={() => {}} siteContextNode={<p>No site agora</p>} contactFieldConfigSlot={<p>cfg</p>} dealFieldConfigSlot={<p>cfg</p>} />));
+    const rotulos = Array.from(container.querySelectorAll("dt")).map((e) => e.textContent);
+    for (const r of ["Origem", "Segmento", "Nome", "Telefone", "E-mail", "@ WhatsApp"]) expect(rotulos).toContain(r);
+    expect(screen.getByText("No site agora")).toBeTruthy();
+    const nomes = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent ?? "");
+    for (const n of ["Fechar painel do negócio", "Visão foco", "Visão compacta", "Editar dados de contato", "Configurar campos de contato", "Editar campos de negócio", "Configurar campos de negócio"]) expect(nomes).toContain(n);
+    expect(nomes).toEqual(expect.arrayContaining([expect.stringMatching(/Perfil/), expect.stringMatching(/Produto/)]));
+    expect(screen.getByRole("region", { name: "Contato" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Negócio" })).toBeTruthy();
+  });
+
+  it("recolher um bloco esconde só o conteúdo dele", () => {
+    render(wrap(<ContactAside contact={contact} />));
+    const bloco = screen.getByRole("region", { name: "Contato" });
+    const botao = bloco.querySelector("h3 button")!;
+    expect(botao.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(botao);
+    expect(botao.getAttribute("aria-expanded")).toBe("false");
+    expect(bloco.querySelector(".d4-ficha-c")).toBeNull();
+  });
+
+  it("perdido: selo no cartão e o motivo só no aviso abaixo", () => {
+    const perdido = { ...contact, deals: [{ ...contact.deals![0], status: "LOST", lostReason: "Preço alto" }] } as Contact;
+    render(wrap(<ContactAside contact={perdido} />));
+    expect(document.querySelector(".d4-hero")!.getAttribute("data-si")).toBe("lost");
+    expect(document.querySelector(".d4-hero .d4-badge")?.textContent).toBe("Perdido");
+    expect(screen.getByRole("note").textContent).toContain("Preço alto");
+    expect(screen.getAllByText(/Preço alto/)).toHaveLength(1);
+  });
+
+  it("vários negócios: cabeçalho do contato com Fechar, mesmo com todos recolhidos", () => {
+    const onToggle = vi.fn();
+    const dois = { ...contact, deals: [contact.deals![0], { ...contact.deals![0], id: "d2", number: 202, title: "Renovação" }] } as Contact;
+    render(wrap(<ContactAside contact={dois} onToggleCollapse={onToggle} />));
+    expect(screen.getByRole("heading", { level: 2, name: "Ana Beatriz Costa" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Fechar painel do contato" }));
+    expect(onToggle).toHaveBeenCalled();
   });
 
   it("recolhido não deixa nada na tela", () => {
@@ -107,10 +167,12 @@ describe("ContactAside (D4)", () => {
     expect(container.innerHTML).toBe("");
   });
 
-  it("sem negócio: barra 'Contato' com Fechar", () => {
+  it("sem negócio: cabeçalho do contato com Fechar na mesma linha", () => {
     const onToggle = vi.fn();
     render(wrap(<ContactAside contact={{ ...contact, deals: [] }} onToggleCollapse={onToggle} />));
-    expect(screen.getByRole("heading", { level: 2, name: "Contato" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 2, name: "Ana Beatriz Costa" })).toBeTruthy();
+    expect(document.querySelector(".d4-hero")).toBeNull();
+    expect(document.querySelector(".d4-ficha-head .d4-ficha-acts button")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Fechar painel do contato" }));
     expect(onToggle).toHaveBeenCalled();
   });
@@ -120,7 +182,7 @@ describe("ContactAside fora da D4", () => {
   it("mantém o hero e a abinha atuais", () => {
     document.documentElement.classList.remove("ui-d4");
     render(wrap(<ContactAside contact={contact} onToggleCollapse={() => {}} />));
-    expect(document.querySelector(".d4-cas-hero")).toBeNull();
+    expect(document.querySelector(".d4-hero, .d4-ficha")).toBeNull();
     expect(screen.getByRole("button", { name: "Recolher painel de contato" })).toBeTruthy();
   });
 });

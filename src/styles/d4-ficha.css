@@ -1,0 +1,149 @@
+/* Ficha lateral da nova interface (D4): contato na Inbox e negócio no Pipeline.
+   Peças em src/components/crm/d4/d4-ficha.tsx. Protótipo: `.aside-head`, `.blk`, `.kv`,
+   `.seg.b-ix-pseg`. O cartão azul (`.d4-hero*`) e a moldura (`cas-in`) ficam em d4-pieces.css. */
+
+/* ── Botões ── */
+.ui-d4 .d4-ficha-btn { flex: none; color: var(--muted-foreground); }
+.ui-d4 .d4-ficha-btn > svg { width: 18px; height: 18px; }
+.ui-d4 .d4-ficha-btn:hover { color: var(--foreground); }
+.ui-d4 .d4-hero-acts .d4-ficha-btn:hover, .ui-d4 .d4-hero-head .d4-hero-back:hover { color: var(--d4-hero-fg); }
+.ui-d4 .d4-ficha-btn[data-active], .ui-d4 .d4-ficha-btn[data-active]:hover { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 .d4-ficha-acts { display: flex; flex: none; align-items: center; gap: 2px; margin-left: auto; }
+.ui-d4 .d4-ficha-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* ── Cabeçalho do contato (`.aside-head`) ── */
+.ui-d4 .d4-ficha-head { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.ui-d4 .d4-ficha-id { flex: 1; min-width: 0; }
+.ui-d4 .d4-ficha-id > h2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0; padding-top: 4px; color: var(--foreground); font: 600 1.125rem/1.5rem var(--font-sans); overflow-wrap: anywhere; }
+.ui-d4 .d4-ficha-id > p { margin: 2px 0 0; color: var(--muted-foreground); font: var(--d-type-meta); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ui-d4 .d4-ficha-head > .d4-ficha-acts { margin-right: -6px; }
+
+.ui-d4 .d4-ficha .d4-hero { margin: 0; padding: 14px 16px 16px; }
+
+/* ── Perfil/Produto e visão ── */
+.ui-d4 .d4-ficha-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-ficha-seg { display: flex; flex: none; gap: 2px; height: 40px; padding: 4px; border-radius: var(--radius-pill); background: var(--d-field); }
+.ui-d4 .d4-ficha-seg[data-grow] { flex: 1; min-width: 0; }
+.ui-d4 .d4-ficha-bar .d4-ficha-seg > button { display: inline-flex; min-width: 32px; min-height: 0; height: 100%; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; border: 0; border-radius: var(--radius-pill); background: transparent; box-shadow: none; color: var(--muted-foreground); font: 500 0.8125rem/1.125rem var(--font-sans); cursor: pointer; }
+.ui-d4 .d4-ficha-bar .d4-ficha-seg[data-grow] > button { flex: 1; min-width: 0; }
+.ui-d4 .d4-ficha-bar .d4-ficha-seg > button:hover { color: var(--foreground); }
+.ui-d4 .d4-ficha-bar .d4-ficha-seg > button[aria-pressed="true"] { background: var(--card); color: var(--foreground); box-shadow: var(--elev-1); }
+.ui-d4 .d4-ficha-bar .d4-ficha-seg[data-grow] > button[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); box-shadow: none; font-weight: 600; }
+.ui-d4 .d4-ficha-bar .d4-ficha-seg > button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-ficha-bar .d4-ficha-seg > button > svg { flex: none; width: 16px; height: 16px; }
+.ui-d4 .d4-ficha-seg > button > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── Área que rola ── */
+.ui-d4 .d4-ficha-pane { display: flex; flex-direction: column; gap: 14px; overflow-x: hidden; overflow-y: auto; }
+.ui-d4 .d4-ficha-pane > * { flex: none; }
+.ui-d4 .d4-ficha-stack { display: flex; flex-direction: column; }
+.ui-d4 .d4-ficha-item { display: flex; flex-direction: column; gap: 14px; padding-bottom: 14px; }
+.ui-d4 .d4-ficha-item[data-dragging] > .d4-ficha-blk { box-shadow: var(--elev-4); }
+
+/* ── Bloco (`.blk`): branco do cartão com o fio do divisor, como já era (pedido do dono) ── */
+.ui-d4 .d4-ficha-blk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; padding: 14px; border: 0; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--d-divider); }
+.ui-d4 .d4-ficha-blk-head { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 24px; }
+.ui-d4 .d4-ficha-blk-head > h3 { display: flex; flex: 0 1 auto; align-items: center; gap: 8px; min-width: 0; margin: 0; color: var(--muted-foreground); font: 600 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-ficha-blk-head > h3 > button { display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 24px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ui-d4 .d4-ficha-blk-head > h3 > button:hover { color: var(--foreground); }
+.ui-d4 .d4-ficha-blk-head > h3 > button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-ficha-ic { display: inline-flex; flex: none; }
+.ui-d4 .d4-ficha-ic > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-ficha-chev { flex: none; width: 14px; height: 14px; transform: rotate(-90deg); transition: transform var(--d-motion, 200ms); }
+.ui-d4 .d4-ficha-chev[data-open] { transform: none; }
+.ui-d4 .d4-ficha-blk-head > .d4-ficha-acts { margin-block: -4px; margin-right: -6px; }
+.ui-d4 .d4-ficha-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
+.ui-d4 .d4-ficha-meta > span, .ui-d4 .d4-ficha-meta > button { min-height: 20px; padding: 2px 6px; border: 0; border-radius: var(--radius-pill); background: var(--d-field); color: var(--muted-foreground); font: 500 0.75rem/1rem var(--font-sans); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-ficha-meta > button { cursor: pointer; }
+.ui-d4 .d4-ficha-meta > button[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 .d4-ficha-meta > button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-ficha-grip { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 14px; height: 24px; margin-left: -12px; margin-right: -8px; border-radius: 6px; color: var(--muted-foreground); cursor: grab; opacity: 0; transition: opacity var(--d-motion, 200ms); }
+.ui-d4 .d4-ficha-grip > svg { width: 14px; height: 14px; }
+.ui-d4 .d4-ficha-blk:hover .d4-ficha-grip, .ui-d4 .d4-ficha-grip:focus-visible { opacity: 1; }
+.ui-d4 .d4-ficha-grip:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 1px; }
+.ui-d4 .d4-ficha-c { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.ui-d4 .d4-ficha-more { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; padding-top: 12px; border-top: 1px solid var(--d-divider); }
+.ui-d4 .d4-ficha-config { min-width: 0; padding: 12px; border-radius: 12px; background: var(--d-work); }
+.ui-d4 .d4-ficha-none { margin: 0; color: var(--muted-foreground); font: var(--d-type-body); }
+.ui-d4 .d4-ficha-when { padding-right: 6px; color: var(--muted-foreground); font: var(--d-type-meta); }
+
+/* ── Linhas rótulo/valor (`.kv`) ── */
+.ui-d4 .d4-ficha-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.ui-d4 .d4-ficha-kv > div { min-width: 0; }
+.ui-d4 .d4-ficha-kv > [data-wide] { grid-column: 1 / -1; }
+.ui-d4 .d4-ficha-kv dt { color: var(--muted-foreground); font: var(--d-type-meta); overflow-wrap: anywhere; }
+.ui-d4 .d4-ficha-kv dd { min-width: 0; margin: 2px 0 0; color: var(--foreground); font: 500 0.875rem/1.25rem var(--font-sans); overflow-wrap: anywhere; }
+.ui-d4 .d4-ficha-kv dd[data-empty] { color: var(--muted-foreground); font-weight: 400; }
+.ui-d4 .d4-ficha-kv[data-view="compact"] { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.ui-d4 .d4-ficha-kv[data-view="compact"] > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: baseline; gap: 8px; }
+.ui-d4 .d4-ficha-kv[data-view="compact"] dd { margin: 0; font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-ficha-val { color: var(--foreground); font: inherit; }
+.ui-d4 .d4-ficha-val.d4-ficha-empty { color: var(--muted-foreground); font-weight: 400; }
+/* Valor editável (InlineFieldEditor/InlineNativeEditor): à esquerda e sem corte. */
+.ui-d4 .d4-ficha-kv dd .group { justify-content: flex-start; overflow: visible; text-align: left; }
+.ui-d4 .d4-ficha-kv dd .group.italic { color: var(--muted-foreground); font: inherit; font-weight: 400; opacity: 1; }
+.ui-d4 .d4-ficha-kv dd .group > button[aria-label^="Editar"], .ui-d4 .d4-ficha-kv dd .group > [data-legend-measure] { flex: 0 1 auto; min-height: 20px; padding: 0; border-radius: 4px; overflow: visible; color: inherit; font: inherit; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.ui-d4 .d4-ficha-kv dd .group > button[aria-label^="Editar"]:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ui-d4 .d4-ficha-kv dd .group > button[aria-label^="Editar"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-ficha-text { display: inline-flex; max-width: 100%; align-items: center; gap: 6px; }
+.ui-d4 .d4-ficha-text > span { min-width: 0; overflow-wrap: anywhere; }
+.ui-d4 .d4-ficha-kv button[aria-label="Copiar"]:focus-visible { opacity: 1; }
+.ui-d4 .d4-ficha-hl { display: inline-flex; max-width: 100%; align-items: center; padding: 2px 8px; border-radius: var(--radius-pill); font: 600 0.75rem/1rem var(--font-sans); }
+
+/* ── Informação rastreada (tracked-info-section.tsx, mesma peça das duas interfaces) ── */
+.ui-d4 .d4-ficha-track > div { margin: 0; padding: 0; border: 0; }
+.ui-d4 .d4-ficha-track > div > button { align-items: center; margin: 0; padding: 0; border-radius: 6px; }
+.ui-d4 .d4-ficha-track > div > button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-ficha-track > div > button p { margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-ficha-track > div > button p:first-child { font: 600 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-ficha-track > div > button > span { color: var(--primary); font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-ficha-track > div > button + div { padding-top: 8px; }
+.ui-d4 .d4-ficha-track > div > button + div > div { border-color: var(--d-divider); }
+.ui-d4 .d4-ficha-track > div > button + div > div > span { color: var(--muted-foreground); font: var(--d-type-meta); overflow-wrap: anywhere; }
+.ui-d4 .d4-ficha-track > div > button + div > div > span + span { color: var(--foreground); font-weight: 500; }
+.ui-d4 .d4-ficha-track > div > button + div > p { color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); letter-spacing: 0; text-transform: none; }
+
+/* ── No site agora ── */
+.ui-d4 .d4-ficha-evs { display: grid; gap: 8px; min-width: 0; }
+.ui-d4 .d4-ficha-evs > p { margin: 0; color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-ficha-evs > ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-ficha-evs li { min-width: 0; color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); overflow-wrap: anywhere; }
+.ui-d4 .d4-ficha-evs li > div { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-ficha-evs li > div > span:first-child { min-width: 0; }
+.ui-d4 .d4-ficha-evs time { flex: none; margin-left: auto; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-ficha-evs li > p { margin: 2px 0 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+
+/* ── Etiquetas no cartão azul ── */
+.ui-d4 .d4-ficha-tags { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.ui-d4 .d4-ficha-tag-more { color: inherit; font: 600 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-ficha-tag-add { display: inline-grid; flex: none; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-pill); background: color-mix(in oklab, currentColor 16%, transparent); color: inherit; cursor: pointer; }
+.ui-d4 .d4-ficha-tag-add:hover { background: color-mix(in oklab, currentColor 26%, transparent); }
+.ui-d4 .d4-ficha-tag-add:focus-visible { outline: var(--focus-ring-width) solid currentColor; outline-offset: 2px; }
+.ui-d4 .d4-ficha-tag-add > svg { width: 14px; height: 14px; }
+
+/* Celular e janela baixa: a ficha inteira rola, e a barra Perfil/Produto fica presa no topo. */
+@media (max-width: 767px), (max-height: 699px) {
+  .ui-d4 .d4-ficha[data-d4-part="cas-in"] { overflow-x: hidden; overflow-y: auto; }
+  .ui-d4 .d4-ficha > .d4-ficha-pane[data-d4-part="aside"] { flex: none; overflow: visible; }
+  .ui-d4 .d4-ficha > .d4-ficha-bar { position: sticky; top: -20px; z-index: 2; margin: -6px 0; padding: 6px 0; background: var(--card); }
+}
+@media (max-width: 767px) {
+  .ui-d4 .d4-ficha[data-d4-part="cas-in"] { padding: 14px; border-radius: 20px; }
+  .ui-d4 .d4-ficha > .d4-ficha-bar { top: -14px; }
+}
+@media (max-width: 767px), (pointer: coarse) {
+  .ui-d4 .d4-ficha-seg { height: 52px; }
+  .ui-d4 .d4-ficha-bar .d4-ficha-seg > button { min-width: 44px; }
+  .ui-d4 .d4-ficha-btn[data-variant="icon"] { min-width: 44px; min-height: 44px; }
+  .ui-d4 .d4-ficha-blk-head { min-height: 44px; margin-block: -10px; }
+  .ui-d4 .d4-ficha-blk-head > h3 > button { min-height: 44px; }
+  .ui-d4 .d4-ficha-meta > button { min-width: 44px; min-height: 44px; }
+  .ui-d4 .d4-ficha-grip { width: 24px; height: 44px; margin-left: -12px; opacity: 1; }
+  .ui-d4 .d4-ficha-track > div > button { min-height: 44px; }
+  .ui-d4 .d4-ficha-track button[aria-label^="Editar"] { min-width: 44px; min-height: 44px; }
+  .ui-d4 .d4-ficha-kv button[aria-label="Copiar"] { width: 44px; height: 44px; margin: -12px -8px -12px -14px; opacity: 1; }
+  .ui-d4 .d4-ficha-kv { row-gap: 8px; }
+  .ui-d4 .d4-ficha-kv dd { margin: 0; }
+  .ui-d4 .d4-ficha-kv dd .group > button[aria-label^="Editar"] { min-width: 44px; min-height: 44px; margin-block: -6px; }
+  .ui-d4 .d4-ficha-tag-add { width: 44px; height: 44px; }
+}

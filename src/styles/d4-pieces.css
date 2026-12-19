@@ -227,13 +227,19 @@
 .ui-d4 .d4-hero-acts .d4-btn { background: transparent; box-shadow: none; color: var(--d4-hero-fg); }
 .ui-d4 .d4-hero-acts .d4-btn:hover, .ui-d4 .d4-hero-acts [aria-expanded="true"] .d4-btn { background: var(--d4-hero-line); }
 .ui-d4 .d4-hero-id { display: grid; gap: 2px; min-width: 0; }
-.ui-d4 .d4-hero-title { margin: 0; font: 600 1.125rem/1.5rem var(--font-sans); color: var(--d4-hero-fg); overflow-wrap: anywhere; }
+/* Título e botões na mesma linha (pedido do dono): o título quebra em até 2 linhas; os botões ficam na 1ª e nunca somem. */
+.ui-d4 .d4-hero-top { display: grid; gap: 2px; min-width: 0; }
+.ui-d4 .d4-hero-head { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.ui-d4 .d4-hero-head > .d4-hero-title { flex: 1; min-width: 0; }
+.ui-d4 .d4-hero-head > .d4-hero-acts { flex: none; margin: -4px -6px -4px 0; }
+.ui-d4 .d4-hero-head > .d4-hero-back { width: 32px; margin: -4px 0; padding: 0; }
+.ui-d4 .d4-hero-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0; font: 600 1.125rem/1.5rem var(--font-sans); color: var(--d4-hero-fg); overflow-wrap: anywhere; }
 .ui-d4 .d4-hero-cap { margin: 0; font: var(--d-type-meta); color: var(--d4-hero-muted); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-hero-line { display: flex; flex-wrap: wrap; align-items: center; row-gap: 6px; gap: 8px; min-width: 0; }
-/* A etapa não é cortada ("Propo…"): o rótulo quebra em duas linhas se for longo,
-   e o responsável desce de linha quando os dois não cabem (protótipo, RODADA L).
+/* A etapa não é cortada ("Propo…"): o rótulo quebra em duas linhas se for longo, ao lado
+   do responsável, que só desce quando sobram menos de 130 px para ela (coluna bem estreita).
    A margem negativa fica no wrapper: no botão, ela encolhia a largura calculada. */
-.ui-d4 .d4-hero-stage { flex: 0 1 auto; min-width: 0; max-width: 100%; margin-left: -8px; }
+.ui-d4 .d4-hero-stage { flex: 1 1 130px; min-width: 0; max-width: 100%; margin-left: -8px; }
 .ui-d4 .d4-hero-stage button > span:not(:first-child) { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; text-align: left; }
 .ui-d4 .d4-hero-stage button, .ui-d4 .d4-hero-stage-static { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; max-width: 100%; padding: 2px 8px; border: 0; border-radius: var(--radius-pill); background: transparent; box-shadow: none; color: var(--d4-hero-fg); font: 700 1.0625rem/1.375rem var(--font-sans); letter-spacing: var(--d-tracking-display); text-transform: none; }
 .ui-d4 .d4-hero-stage button:hover, .ui-d4 .d4-hero-stage button[aria-expanded="true"] { background: var(--d4-hero-line); color: var(--d4-hero-fg); }
@@ -260,6 +266,10 @@
 .ui-d4 .d4-hero-collapse { position: absolute; bottom: -12px; left: 50%; display: grid; place-items: center; width: 24px; height: 24px; transform: translateX(-50%); border: 0; border-radius: 50%; background: var(--card); color: var(--d4-hero); box-shadow: var(--elev-2, var(--d-card-shadow)); cursor: pointer; }
 .ui-d4 .d4-hero-collapse > svg { width: 14px; height: 14px; }
 .ui-d4 .d4-hero .d4-badge { background: color-mix(in oklab, var(--d4-hero-fg) 14%, transparent); color: var(--d4-hero-fg); }
+@media (max-width: 767px), (pointer: coarse) {
+  .ui-d4 .d4-hero-head > .d4-hero-acts, .ui-d4 .d4-hero-head > .d4-hero-back { margin-block: -10px; }
+  .ui-d4 .d4-hero-stage button, .ui-d4 .d4-hero-own button { min-height: 44px; }
+}
 
 /* ═══ Aviso (d4.html .callout) ═══ */
 .ui-d4 .d4-callout { display: flex; align-items: flex-start; gap: 12px; min-width: 0; margin-bottom: 12px; padding: 14px 16px; border-radius: var(--radius-card); background: var(--d4-t-soft, var(--status-info-soft)); color: var(--foreground); }
