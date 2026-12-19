@@ -311,7 +311,6 @@ describe("dica do grupo", () => {
     expect(screen.queryByRole("tooltip")).toBeNull();
     fireEvent.blur(g);
     const item = screen.getByRole("menuitem", { name: /^Bwipo Keeps/ });
-    item.addEventListener("click", (e) => e.preventDefault());
     fireEvent.pointerDown(item);
     fireEvent.click(item);
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
