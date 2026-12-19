@@ -43,6 +43,32 @@ const openIt = () => {
 };
 
 describe("DropdownMenu (D4)", () => {
+  it("painel de campos (role=dialog): foco no 1º campo e Tab anda por dentro sem fechar", () => {
+    render(
+      <DropdownMenu>
+        <DropdownMenuTrigger>Filtro</DropdownMenuTrigger>
+        <DropdownMenuContent role="dialog" aria-label="Filtro">
+          <input aria-label="Buscar" />
+          <button type="button">Pronto</button>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Filtro" }));
+    const busca = screen.getByRole("textbox", { name: "Buscar" });
+    const pronto = screen.getByRole("button", { name: "Pronto" });
+    expect(document.activeElement).toBe(busca);
+    // No meio do caminho, o Tab é do navegador.
+    expect(fireEvent.keyDown(busca, { key: "Tab" })).toBe(true);
+    expect(screen.getByRole("dialog", { name: "Filtro" })).toBeTruthy();
+    pronto.focus();
+    fireEvent.keyDown(pronto, { key: "Tab" });
+    expect(document.activeElement).toBe(busca);
+    fireEvent.keyDown(busca, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(pronto);
+    fireEvent.keyDown(pronto, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Filtro" })).toBeNull();
+  });
+
   it("foco no 1º item; setas pulam o desabilitado; Home e End", () => {
     openIt();
     const menu = screen.getByRole("menu");

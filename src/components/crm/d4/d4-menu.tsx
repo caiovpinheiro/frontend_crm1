@@ -22,6 +22,7 @@ import {
   type D4LayerAlign,
   type D4LayerAnchor,
   type D4LayerSide,
+  FOCUSABLE,
 } from "./d4-layer";
 
 export interface D4MenuItem {
@@ -153,7 +154,12 @@ export const D4MenuLayer = React.forwardRef<HTMLDivElement, D4MenuLayerProps>(fu
 
   // Foco no 1º item assim que o menu aparece (invisível não recebe foco).
   React.useEffect(() => {
-    if (ready && focusOnOpen) menuItems(menuRef.current)[0]?.focus({ preventScroll: true });
+    const menu = menuRef.current;
+    if (!ready || !focusOnOpen || !menu) return;
+    const items = menuItems(menu);
+    if (items.length) return items[0].focus({ preventScroll: true });
+    // Painel de campos (busca, caixas de marcar) no lugar de itens: o `autoFocus` do campo se perde enquanto está invisível.
+    if (!menu.contains(document.activeElement)) menu.querySelector<HTMLElement>(FOCUSABLE)?.focus({ preventScroll: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, focusKey]);
 
@@ -162,7 +168,15 @@ export const D4MenuLayer = React.forwardRef<HTMLDivElement, D4MenuLayerProps>(fu
   function navigate(e: React.KeyboardEvent<HTMLDivElement>) {
     const menu = e.currentTarget;
     if (e.key === "Tab") {
-      if (onTab) onTab();
+      const fields = menuItems(menu).length ? [] : [...menu.querySelectorAll<HTMLElement>(FOCUSABLE)];
+      if (fields.length) {
+        // Painel de campos: o Tab anda por dentro e dá a volta, sem fechar.
+        const edge = e.shiftKey ? fields[0] : fields[fields.length - 1];
+        if (document.activeElement === edge || document.activeElement === menu) {
+          e.preventDefault();
+          (e.shiftKey ? fields[fields.length - 1] : fields[0]).focus({ preventScroll: true });
+        }
+      } else if (onTab) onTab();
       else {
         if (!("x" in anchor)) anchor.current?.focus({ preventScroll: true });
         onClose(false);
