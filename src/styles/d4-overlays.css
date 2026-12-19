@@ -164,10 +164,13 @@
 .ui-d4 .d4-fld-rowtxt > label { cursor: pointer; }
 .ui-d4 .d4-fld-rowdesc { color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-fld-row[data-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+/* Só leitura (interruptor, caixa, cartão): mesmo desenho do campo de texto readonly (sem fundo, filete), contraste normal, sem hover. */
+.ui-d4 .d4-fld-row[data-readonly="true"], .ui-d4 .d4-opt[data-readonly="true"] { background: transparent; box-shadow: inset 0 0 0 1px var(--d-divider); cursor: default; }
+.ui-d4 .d4-fld-row[data-readonly="true"] label, .ui-d4 .d4-fld-row[data-readonly="true"] > input, .ui-d4 .d4-fld-check[data-readonly="true"] > input, .ui-d4 .d4-opt[data-readonly="true"] > input, .ui-d4 .d4-sw[data-readonly="true"] { cursor: default; }
 .ui-d4 .d4-fld-check { justify-content: flex-start; cursor: pointer; }
 .ui-d4 .d4-fld-check > input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--primary); cursor: pointer; }
 .ui-d4 .d4-fld-check > input:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
-@media (hover: hover) { .ui-d4 .d4-fld-check:hover:not([data-disabled="true"]) { background: var(--d-field-hover); } }
+@media (hover: hover) { .ui-d4 .d4-fld-check:hover:not([data-disabled="true"]):not([data-readonly="true"]) { background: var(--d-field-hover); } }
 
 /* Cartão de opção (protótipo .c1-opt): o <input> cobre o cartão, invisível mas com foco. */
 .ui-d4 .d4-opt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -188,7 +191,7 @@
 .ui-d4 .d4-opt:has(> input:checked) .d4-opt-mark > svg, .ui-d4 .d4-opt:has(> input:checked) .d4-opt-mark[data-kind="radio"]::after { opacity: 1; }
 .ui-d4 .d4-opt:has(> input:focus-visible) { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-opt:has(> input:disabled) { opacity: 0.55; cursor: not-allowed; }
-@media (hover: hover) { .ui-d4 .d4-opt:hover:not(:has(> input:checked)):not(:has(> input:disabled)) { background: var(--d-field-hover); } }
+@media (hover: hover) { .ui-d4 .d4-opt:hover:not(:has(> input:checked)):not(:has(> input:disabled)):not([data-readonly="true"]) { background: var(--d-field-hover); } }
 
 /* Arquivo */
 .ui-d4 .d4-file { display: grid; gap: 8px; min-width: 0; }
@@ -196,7 +199,10 @@
 .ui-d4 .d4-file-zone > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-file-zone[data-dragging="true"] { border-color: var(--primary); background: var(--d-selected); }
 .ui-d4 .d4-file-zone[data-invalid="true"] { border-color: var(--status-danger); }
-.ui-d4 .d4-file-zone[data-disabled="true"] { opacity: 0.55; }
+/* Desabilitado sem opacity: ela rebaixava o contraste do "ou arraste" (axe). O texto fica no muted-foreground
+   (o mesmo do estado normal); só borda e botão indicam que está parado. */
+.ui-d4 .d4-file-zone[data-disabled="true"] { border-color: var(--border-control); background: transparent; }
+.ui-d4 .d4-file-pick:disabled { background: var(--d-field); color: var(--muted-foreground); }
 .ui-d4 .d4-file-pick { min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: var(--primary); color: var(--primary-foreground); font: 500 0.875rem/1.25rem var(--font-sans); cursor: pointer; }
 .ui-d4 .d4-file-pick:focus-visible, .ui-d4 .d4-file-rm:focus-visible, .ui-d4 .d4-sec-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-file-pick:disabled { cursor: not-allowed; }

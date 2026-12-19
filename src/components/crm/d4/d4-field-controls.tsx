@@ -21,6 +21,21 @@ import { useD4FieldContext } from "./d4-field";
  * gravar. CSS em `d4-overlays.css` (seção "Campos").
  */
 
+/**
+ * Só leitura em caixa/rádio nativos: `preventDefault` no clique desalinha o DOM de um campo
+ * controlado no React, então deixa-se o navegador marcar e volta-se ao valor de origem (o atributo
+ * `checked`, que o React mantém em dia) logo depois do clique. Rádio: o grupo todo volta.
+ */
+function holdChecked(el: HTMLInputElement) {
+  queueMicrotask(() => {
+    const group =
+      el.type === "radio" && el.name
+        ? [...(el.form ?? el.getRootNode() as ParentNode).querySelectorAll<HTMLInputElement>('input[type="radio"]')].filter((r) => r.name === el.name)
+        : [el];
+    for (const r of group) r.checked = r.defaultChecked;
+  });
+}
+
 /* ───────── Interruptor ───────── */
 
 export type D4SwitchProps = Omit<ComponentPropsWithRef<"button">, "onChange" | "role" | "children"> & {
@@ -30,10 +45,12 @@ export type D4SwitchProps = Omit<ComponentPropsWithRef<"button">, "onChange" | "
   label?: ReactNode;
   /** Explicação curta abaixo do texto. */
   description?: ReactNode;
+  /** Só leitura: mostra o valor com contraste normal, não muda e continua focável (`aria-readonly`). Diferente de `disabled`. */
+  readOnly?: boolean;
 };
 
 /** Interruptor (`role="switch"`, pele `.d4-sw` de 46 × 28). A linha inteira clica e tem 44 px. */
-export function D4Switch({ checked, onCheckedChange, label, description, className, id: idProp, onClick, ...props }: D4SwitchProps) {
+export function D4Switch({ checked, onCheckedChange, label, description, className, id: idProp, onClick, readOnly = false, ...props }: D4SwitchProps) {
   const auto = useId();
   const ctx = useD4FieldContext();
   const id = idProp ?? ctx?.id ?? `d4s-${auto}`;
@@ -44,6 +61,8 @@ export function D4Switch({ checked, onCheckedChange, label, description, classNa
       id={id}
       role="switch"
       aria-checked={checked}
+      aria-readonly={readOnly || undefined}
+      data-readonly={readOnly ? "true" : undefined}
       aria-labelledby={label ? `${id}-l` : props["aria-labelledby"]}
       aria-describedby={[props["aria-describedby"], description ? `${id}-d` : undefined, ctx?.describedBy].filter(Boolean).join(" ") || undefined}
       disabled={props.disabled ?? ctx?.disabled}
@@ -51,13 +70,13 @@ export function D4Switch({ checked, onCheckedChange, label, description, classNa
       data-size="lg"
       onClick={(e) => {
         onClick?.(e);
-        if (!e.defaultPrevented) onCheckedChange(!checked);
+        if (!e.defaultPrevented && !readOnly) onCheckedChange(!checked);
       }}
     />
   );
   if (!label) return button;
   return (
-    <div className={cn("d4-fld-row", className)} data-disabled={props.disabled ? "true" : undefined}>
+    <div className={cn("d4-fld-row", className)} data-disabled={props.disabled ? "true" : undefined} data-readonly={readOnly ? "true" : undefined}>
       <span className="d4-fld-rowtxt">
         <label id={`${id}-l`} htmlFor={id}>
           {label}
@@ -80,9 +99,11 @@ export type D4CheckboxProps = Omit<ComponentPropsWithRef<"input">, "type" | "chi
   description?: ReactNode;
   /** Traço no meio (marcação parcial), como "marcar todos". */
   indeterminate?: boolean;
+  /** Só leitura: mostra o valor, não muda e continua focável (`aria-readonly`; o `readonly` nativo não vale em caixa). */
+  readOnly?: boolean;
 };
 
-export function D4Checkbox({ label, description, indeterminate = false, className, id: idProp, ref, ...props }: D4CheckboxProps) {
+export function D4Checkbox({ label, description, indeterminate = false, readOnly = false, className, id: idProp, ref, onClick, onChange, ...props }: D4CheckboxProps) {
   const auto = useId();
   const id = idProp ?? `d4c-${auto}`;
   const inner = useRef<HTMLInputElement | null>(null);
@@ -90,11 +111,17 @@ export function D4Checkbox({ label, description, indeterminate = false, classNam
     if (inner.current) inner.current.indeterminate = indeterminate;
   }, [indeterminate]);
   return (
-    <label className={cn("d4-fld-row d4-fld-check", className)} htmlFor={id} data-disabled={props.disabled ? "true" : undefined}>
+    <label className={cn("d4-fld-row d4-fld-check", className)} htmlFor={id} data-disabled={props.disabled ? "true" : undefined} data-readonly={readOnly ? "true" : undefined}>
       <input
         {...props}
         id={id}
         type="checkbox"
+        aria-readonly={readOnly || undefined}
+        onClick={(e) => {
+          if (readOnly) holdChecked(e.currentTarget);
+          onClick?.(e);
+        }}
+        onChange={readOnly ? () => {} : onChange}
         aria-describedby={[props["aria-describedby"], description ? `${id}-d` : undefined].filter(Boolean).join(" ") || undefined}
         ref={(node) => {
           inner.current = node;
@@ -122,18 +149,30 @@ export type D4OptionCardProps = Omit<ComponentPropsWithRef<"input">, "type" | "t
   title: ReactNode;
   description?: ReactNode;
   icon?: ReactNode;
+  /**
+   * Só leitura: mostra a escolha com contraste normal e não deixa mudar. Caixa (`checkbox`) usa `aria-readonly`;
+   * o papel de rádio não aceita esse atributo, então ali vale `aria-disabled="true"` (sem `disabled`, que apagaria o valor).
+   */
+  readOnly?: boolean;
 };
 
 /** Opção em cartão. O marcador (bolinha ou visto) mostra a escolha além da cor. */
-export function D4OptionCard({ type = "radio", title, description, icon, className, id: idProp, ...props }: D4OptionCardProps) {
+export function D4OptionCard({ type = "radio", title, description, icon, readOnly = false, className, id: idProp, onClick, onChange, ...props }: D4OptionCardProps) {
   const auto = useId();
   const id = idProp ?? `d4o-${auto}`;
   return (
-    <label className={cn("d4-opt", className)} htmlFor={id}>
+    <label className={cn("d4-opt", className)} htmlFor={id} data-readonly={readOnly ? "true" : undefined}>
       <input
         {...props}
         id={id}
         type={type}
+        aria-readonly={readOnly && type === "checkbox" ? true : undefined}
+        aria-disabled={readOnly && type === "radio" ? true : undefined}
+        onClick={(e) => {
+          if (readOnly) holdChecked(e.currentTarget);
+          onClick?.(e);
+        }}
+        onChange={readOnly ? () => {} : onChange}
         aria-describedby={[props["aria-describedby"], description ? `${id}-d` : undefined].filter(Boolean).join(" ") || undefined}
       />
       {icon ? (

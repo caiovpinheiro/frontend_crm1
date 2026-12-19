@@ -447,9 +447,12 @@ function D4PanelColumn({
   const descId = React.useId();
   const [node, setNode] = React.useState<HTMLElement | null>(null);
   const nodeRef = React.useRef<HTMLElement | null>(null);
+  // `<aside>` dentro de outro marco (main, nav...) não pode ser "complementary" (axe): vira região com nome.
+  const [nested, setNested] = React.useState(false);
   const setRef = React.useCallback((el: HTMLElement | null) => {
     nodeRef.current = el;
     setNode(el);
+    setNested(Boolean(el?.parentElement?.closest('main, [role="main"], nav, [role="navigation"], aside, [role="complementary"]')));
   }, []);
   useOpenerFocusReturn(open);
   useDialogLabels(node, titleId, descId);
@@ -480,6 +483,7 @@ function D4PanelColumn({
           id={id}
           data-d4-part="dlg-panel"
           data-d4-panel="column"
+          role={nested ? "region" : undefined}
           className="relative flex h-full flex-col overflow-hidden"
           onKeyDown={escapeKeyHandler(() => nodeRef.current, requestClose)}
         >

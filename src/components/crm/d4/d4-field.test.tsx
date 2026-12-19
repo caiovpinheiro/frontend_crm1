@@ -288,3 +288,52 @@ describe("D4Section", () => {
     expect(screen.getByRole("button", { name: /Dados/ }).getAttribute("aria-expanded")).toBe("false");
   });
 });
+
+describe("só leitura: interruptor, caixa e cartão de opção", () => {
+  it("interruptor: aria-readonly, mantém o valor, não chama onCheckedChange, segue focável", () => {
+    const on = vi.fn();
+    render(<D4Switch checked label="Ativo" readOnly onCheckedChange={on} />);
+    const sw = screen.getByRole("switch", { name: "Ativo" });
+    expect(sw.getAttribute("aria-readonly")).toBe("true");
+    expect(sw.getAttribute("aria-checked")).toBe("true");
+    expect((sw as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(sw);
+    expect(on).not.toHaveBeenCalled();
+  });
+
+  it("caixa: aria-readonly, clique não muda nem chama onChange", async () => {
+    const on = vi.fn();
+    render(<D4Checkbox label="Aceito" readOnly checked onChange={on} />);
+    const cb = screen.getByLabelText("Aceito") as HTMLInputElement;
+    expect(cb.getAttribute("aria-readonly")).toBe("true");
+    fireEvent.click(cb);
+    await Promise.resolve();
+    expect(cb.checked).toBe(true);
+    expect(on).not.toHaveBeenCalled();
+  });
+
+  it("cartão: caixa usa aria-readonly, rádio usa aria-disabled (sem disabled) e não muda", async () => {
+    const on = vi.fn();
+    render(
+      <>
+        <D4OptionCard type="checkbox" title="A" readOnly checked onChange={on} />
+        <D4OptionCard type="radio" name="r" title="B" readOnly defaultChecked onChange={on} />
+        <D4OptionCard type="radio" name="r" title="C" readOnly onChange={on} />
+      </>,
+    );
+    const a = screen.getByLabelText("A") as HTMLInputElement;
+    const b = screen.getByLabelText("B") as HTMLInputElement;
+    const c = screen.getByLabelText("C") as HTMLInputElement;
+    expect(a.getAttribute("aria-readonly")).toBe("true");
+    expect(b.getAttribute("aria-readonly")).toBeNull();
+    expect(b.getAttribute("aria-disabled")).toBe("true");
+    expect(b.disabled).toBe(false);
+    fireEvent.click(c);
+    fireEvent.click(a);
+    await Promise.resolve();
+    expect(c.checked).toBe(false);
+    expect(b.checked).toBe(true);
+    expect(a.checked).toBe(true);
+    expect(on).not.toHaveBeenCalled();
+  });
+});

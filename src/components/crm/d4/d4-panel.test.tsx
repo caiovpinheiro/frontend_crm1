@@ -155,6 +155,19 @@ describe("D4Panel — coluna", () => {
     expect(sep.getAttribute("aria-valuemax")).toBe("480");
   });
 
+  it("dentro de main vira região com nome (axe: aside em outro marco); solta fica aside", async () => {
+    h.wide = true;
+    const { container, unmount } = render(col());
+    await tick();
+    expect(container.querySelector("aside")!.hasAttribute("role")).toBe(false);
+    unmount();
+    const r = render(<main>{col()}</main>);
+    await tick();
+    const aside = r.container.querySelector("aside")!;
+    expect(aside.getAttribute("role")).toBe("region");
+    expect(screen.getByRole("region", { name: "Contato" })).toBe(aside);
+  });
+
   it("setas, Shift, Home/End e Enter; lembra a largura só com chave", async () => {
     h.wide = true;
     const { unmount } = render(col({ resizeKey: "teste" }));
