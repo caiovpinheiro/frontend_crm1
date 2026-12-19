@@ -36,10 +36,16 @@ export interface CampaignListItem {
   failedCount: number;
   readCount: number;
   repliedCount?: number;
+  templateName?: string | null;
+  templateLanguage?: string | null;
+  textContent?: string | null;
+  sendRate?: number | null;
+  automationId?: string | null;
   scheduledAt?: string | null;
   startedAt?: string | null;
   completedAt?: string | null;
   createdAt: string;
+  updatedAt?: string | null;
   useLastConversationChannel?: boolean;
   channel?: { id: string; name: string; provider: string } | null;
   segment?: { id: string; name: string } | null;

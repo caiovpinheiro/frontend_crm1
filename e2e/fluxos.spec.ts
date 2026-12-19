@@ -950,3 +950,21 @@ test("Automações: editor de fluxo (moldura)", async ({ page, ui, pageErrors })
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Campanhas: cartões, chip Com erro e filtro", async ({ page, ui, pageErrors }) => {
+  await page.goto("/campaigns");
+  if (ui === "d4") {
+    const cartoes = page.locator(".d4-cpn-cards > li");
+    await expect(cartoes).toHaveCount(8);
+    const chip = page.getByRole("button", { name: /^Com erro/ });
+    await expect(chip).toBeVisible();
+    await chip.click();
+    await expect(cartoes).toHaveCount(1);
+    await expect(cartoes.first().getByText("Com erro")).toBeVisible();
+  } else {
+    await expect(page.getByRole("heading", { name: "Campanhas" }).first()).toBeVisible();
+    await expect(page.locator(".d4-cpn-cards")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});

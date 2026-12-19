@@ -185,6 +185,78 @@ const CHANNELS = [
   { id: "ch-4", name: "Chat do Site",       provider: "WEBCHAT",       kind: "webchat",   isActive: false, phone: null             },
 ];
 
+/* ── Campanhas (lista /campaigns) — datas fixas, estado mutável em memória ── */
+type MockCampaign = {
+  id: string; number: number; name: string; status: string; type: "TEMPLATE" | "TEXT" | "AUTOMATION";
+  channelId: string; segmentId: string | null; templateName: string | null; templateLanguage: string | null;
+  textContent: string | null; sendRate: number; automationId: string | null;
+  scheduledAt: string | null; startedAt: string | null; completedAt: string | null;
+  totalRecipients: number; sentCount: number; deliveredCount: number; failedCount: number;
+  readCount: number; repliedCount: number; createdAt: string; updatedAt: string;
+  channel: { id: string; name: string; provider: string };
+  segment: { id: string; name: string } | null;
+  createdBy: { id: string; name: string };
+};
+const CAMP_CH = { id: "ch-1", name: "WhatsApp Vendas", provider: "WHATSAPP_META" };
+const CAMP_CH2 = { id: "ch-2", name: "WhatsApp Suporte", provider: "WHATSAPP_META" };
+const CAMP_BY = { id: "u-1", name: "Ana Souza" };
+const CAMP_SEG = {
+  clientes: { id: "seg-1", name: "Clientes ativos" },
+  inativos: { id: "seg-2", name: "Inativos 90 dias" },
+  leads: { id: "seg-3", name: "Leads do mês" },
+};
+function mkCampaign(o: Partial<MockCampaign> & Pick<MockCampaign, "id" | "number" | "name" | "status" | "type" | "createdAt">): MockCampaign {
+  const channel = o.channel ?? CAMP_CH;
+  return {
+    channelId: channel.id, segmentId: o.segment?.id ?? null,
+    templateName: null, templateLanguage: null, textContent: null, sendRate: 30, automationId: null,
+    scheduledAt: null, startedAt: null, completedAt: null,
+    totalRecipients: 0, sentCount: 0, deliveredCount: 0, failedCount: 0, readCount: 0, repliedCount: 0,
+    updatedAt: o.createdAt, channel, segment: null, createdBy: CAMP_BY, ...o,
+  };
+}
+let MOCK_CAMPAIGN_LIST: MockCampaign[] = [
+  mkCampaign({ id: "camp-1", number: 1, name: "Rascunho — Oferta de aniversário", status: "DRAFT", type: "TEXT",
+    textContent: "Olá {{nome}}, temos uma oferta especial de aniversário para você!", segment: CAMP_SEG.clientes,
+    totalRecipients: 480, createdAt: "2026-12-14T13:20:00.000Z" }),
+  mkCampaign({ id: "camp-2", number: 2, name: "Lançamento Verão 2027", status: "SCHEDULED", type: "TEMPLATE",
+    templateName: "lancamento_verao", templateLanguage: "pt_BR", segment: CAMP_SEG.leads, sendRate: 40,
+    scheduledAt: "2026-12-22T12:00:00.000Z", totalRecipients: 1320, createdAt: "2026-12-12T15:05:00.000Z", updatedAt: "2026-12-13T09:10:00.000Z" }),
+  mkCampaign({ id: "camp-3", number: 3, name: "Reativação de inativos", status: "PROCESSING", type: "TEMPLATE",
+    templateName: "reativacao_90d", templateLanguage: "pt_BR", segment: CAMP_SEG.inativos,
+    startedAt: "2026-12-18T11:58:00.000Z", totalRecipients: 860, sentCount: 0, createdAt: "2026-12-18T11:50:00.000Z", updatedAt: "2026-12-18T11:58:00.000Z" }),
+  mkCampaign({ id: "camp-4", number: 4, name: "Black Friday — últimas horas", status: "SENDING", type: "TEMPLATE",
+    templateName: "black_friday_ultimas", templateLanguage: "pt_BR", segment: CAMP_SEG.clientes, sendRate: 60,
+    startedAt: "2026-12-18T10:30:00.000Z", totalRecipients: 2400, sentCount: 1510, deliveredCount: 1432, failedCount: 38, readCount: 902, repliedCount: 117,
+    createdAt: "2026-12-18T10:15:00.000Z", updatedAt: "2026-12-18T11:55:00.000Z" }),
+  mkCampaign({ id: "camp-5", number: 5, name: "Pesquisa de satisfação", status: "PAUSED", type: "AUTOMATION",
+    automationId: "auto-1", segment: CAMP_SEG.clientes, channel: CAMP_CH2,
+    startedAt: "2026-12-17T14:00:00.000Z", totalRecipients: 700, sentCount: 310, deliveredCount: 296, failedCount: 9, readCount: 188, repliedCount: 64,
+    createdAt: "2026-12-17T13:40:00.000Z", updatedAt: "2026-12-17T16:20:00.000Z" }),
+  mkCampaign({ id: "camp-6", number: 6, name: "Aviso de manutenção", status: "COMPLETED", type: "TEXT",
+    textContent: "Nosso sistema ficará indisponível amanhã das 2h às 4h para manutenção.", sendRate: 50,
+    startedAt: "2026-12-10T09:00:00.000Z", completedAt: "2026-12-10T09:22:00.000Z", segment: CAMP_SEG.clientes, channel: CAMP_CH2,
+    totalRecipients: 1100, sentCount: 1100, deliveredCount: 1071, failedCount: 29, readCount: 868, repliedCount: 52,
+    createdAt: "2026-12-10T08:40:00.000Z", updatedAt: "2026-12-10T09:22:00.000Z" }),
+  mkCampaign({ id: "camp-7", number: 7, name: "Convite webinar de dezembro", status: "CANCELLED", type: "TEMPLATE",
+    templateName: "convite_webinar", templateLanguage: "pt_BR", segment: CAMP_SEG.leads,
+    startedAt: "2026-12-05T13:00:00.000Z", completedAt: "2026-12-05T13:06:00.000Z",
+    totalRecipients: 950, sentCount: 120, deliveredCount: 113, failedCount: 2, readCount: 61, repliedCount: 4,
+    createdAt: "2026-12-05T12:30:00.000Z", updatedAt: "2026-12-05T13:06:00.000Z" }),
+  mkCampaign({ id: "camp-8", number: 8, name: "Cobrança — faturas em aberto", status: "FAILED", type: "TEMPLATE",
+    templateName: "fatura_em_aberto", templateLanguage: "pt_BR", segment: null, sendRate: 20,
+    startedAt: "2026-12-03T15:00:00.000Z", completedAt: "2026-12-03T15:40:00.000Z",
+    totalRecipients: 640, sentCount: 640, deliveredCount: 214, failedCount: 398, readCount: 140, repliedCount: 11,
+    createdAt: "2026-12-03T14:30:00.000Z", updatedAt: "2026-12-03T15:40:00.000Z" }),
+];
+const CAMPAIGN_DELETABLE = ["DRAFT", "COMPLETED", "CANCELLED", "FAILED"];
+function campaignErr(status: number, error: string) {
+  return { __mockStatus: status, body: { error, message: error } };
+}
+function campaignId(u: URL) {
+  return u.pathname.split("/")[3] ?? "";
+}
+
 /* ── Stages / Pipelines ── */
 const STAGES = [
   { id: "st-1", name: "Novo lead",   color: "#3b82f6", order: 1 },
@@ -1716,6 +1788,53 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
     handler: () => DEALS_OVERVIEW,
   },
 
+  /* ── Campanhas ── */
+  {
+    test: (u, m) => m === "GET" && u.pathname === "/api/campaigns",
+    handler: (u) => {
+      const status = u.searchParams.get("status");
+      const q = (u.searchParams.get("search") ?? "").trim().toLowerCase();
+      const page = Math.max(1, Number(u.searchParams.get("page")) || 1);
+      const perPage = Math.min(100, Math.max(1, Number(u.searchParams.get("perPage")) || 20));
+      let items = [...MOCK_CAMPAIGN_LIST];
+      if (status) items = items.filter((c) => c.status === status);
+      if (q) items = items.filter((c) => c.name.toLowerCase().includes(q) || (c.segment?.name ?? "").toLowerCase().includes(q));
+      items.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+      const total = items.length;
+      return { items: items.slice((page - 1) * perPage, page * perPage), total, page, perPage, totalPages: Math.max(1, Math.ceil(total / perPage)) };
+    },
+  },
+  {
+    test: (u, m) => m === "POST" && /^\/api\/campaigns\/[^/]+\/pause$/.test(u.pathname),
+    handler: (u) => {
+      const c = MOCK_CAMPAIGN_LIST.find((x) => x.id === campaignId(u));
+      if (!c) return campaignErr(404, "Campanha não encontrada.");
+      if (c.status !== "SENDING" && c.status !== "PROCESSING") return campaignErr(409, "Apenas campanhas em envio podem ser pausadas.");
+      c.status = "PAUSED";
+      return { message: "Campanha pausada.", status: "PAUSED" };
+    },
+  },
+  {
+    test: (u, m) => m === "POST" && /^\/api\/campaigns\/[^/]+\/resume$/.test(u.pathname),
+    handler: (u) => {
+      const c = MOCK_CAMPAIGN_LIST.find((x) => x.id === campaignId(u));
+      if (!c) return campaignErr(404, "Campanha não encontrada.");
+      if (c.status !== "PAUSED") return campaignErr(409, "Apenas campanhas pausadas podem ser retomadas.");
+      c.status = "SENDING";
+      return { message: "Campanha retomada." };
+    },
+  },
+  {
+    test: (u, m) => m === "DELETE" && /^\/api\/campaigns\/[^/]+$/.test(u.pathname),
+    handler: (u) => {
+      const c = MOCK_CAMPAIGN_LIST.find((x) => x.id === campaignId(u));
+      if (!c) return campaignErr(404, "Campanha não encontrada.");
+      if (!CAMPAIGN_DELETABLE.includes(c.status)) return campaignErr(409, "Campanhas ativas não podem ser excluídas.");
+      MOCK_CAMPAIGN_LIST = MOCK_CAMPAIGN_LIST.filter((x) => x.id !== c.id);
+      return { ok: true };
+    },
+  },
+
   /* ── Misc ── */
   {
     test: (u) => u.pathname === "/api/channels",
@@ -1809,8 +1928,12 @@ export function findMockResponse(url: URL, init?: RequestInit): Response | null 
   for (const route of ROUTES) {
     if (route.test(url, method)) {
       const payload = route.handler(url, init);
-      return new Response(JSON.stringify(payload), {
-        status: 200,
+      // Handler pode pedir um status HTTP diferente de 200 (ex.: 409 de campanha).
+      const forced = payload && typeof payload === "object" && "__mockStatus" in payload
+        ? (payload as { __mockStatus: number; body: unknown })
+        : null;
+      return new Response(JSON.stringify(forced ? forced.body : payload), {
+        status: forced ? forced.__mockStatus : 200,
         headers: { "Content-Type": "application/json", "X-Preview-Mock": "1" },
       });
     }

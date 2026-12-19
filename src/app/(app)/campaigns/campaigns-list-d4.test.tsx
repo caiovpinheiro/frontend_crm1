@@ -1,0 +1,220 @@
+/** @vitest-environment jsdom */
+/**
+ * Campanhas na nova interface (D4): estados vazios, selos, ações por status,
+ * chips, indicadores, progresso, aviso de canal e tabela.
+ */
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { CampaignListItem, CampaignStatus } from "@/features/campaigns/types";
+
+vi.mock("next/link", () => ({
+  default: ({ children, href, ...rest }: { children?: ReactNode; href: string }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+vi.mock("@/components/crm/nav-rail-spacer", () => ({ NavRailSpacer: () => null }));
+
+import { CampaignsListD4, type CampaignsListD4Props } from "./campaigns-list-d4";
+
+let seq = 0;
+function camp(status: CampaignStatus, over: Partial<CampaignListItem> = {}): CampaignListItem {
+  seq += 1;
+  return {
+    id: `c${seq}`,
+    number: seq,
+    name: `Campanha ${status} ${seq}`,
+    type: "TEXT",
+    status,
+    totalRecipients: 100,
+    sentCount: 0,
+    deliveredCount: 0,
+    failedCount: 0,
+    readCount: 0,
+    repliedCount: 0,
+    createdAt: "2026-05-01T12:00:00Z",
+    ...over,
+  };
+}
+
+function props(over: Partial<CampaignsListD4Props> = {}): CampaignsListD4Props {
+  const rows = over.rows ?? [];
+  return {
+    rows,
+    kpiItems: rows,
+    loading: false,
+    error: null,
+    onRetry: vi.fn(),
+    query: "",
+    onQueryChange: vi.fn(),
+    filter: "",
+    onFilterChange: vi.fn(),
+    filtered: false,
+    sortKey: "date",
+    onSortChange: vi.fn(),
+    view: "cards",
+    onViewChange: vi.fn(),
+    total: rows.length,
+    page: 1,
+    lastPage: 1,
+    onPageChange: vi.fn(),
+    perPage: 12,
+    onPerPageChange: vi.fn(),
+    pendingId: null,
+    onPause: vi.fn(),
+    onResume: vi.fn(),
+    onDelete: vi.fn(),
+    updatedAt: 0,
+    onRefresh: vi.fn(),
+    refreshing: false,
+    channelDown: null,
+    ...over,
+  };
+}
+
+function setup(over: Partial<CampaignsListD4Props> = {}) {
+  const p = props(over);
+  render(<CampaignsListD4 {...p} />);
+  return p;
+}
+
+const cardOf = (c: CampaignListItem) => within(screen.getByRole("link", { name: `Abrir ${c.name}` }).closest("li") as HTMLElement);
+
+beforeEach(() => {
+  seq = 0;
+  document.documentElement.classList.add("ui-d4");
+});
+afterEach(() => {
+  cleanup();
+  document.documentElement.classList.remove("ui-d4");
+  vi.clearAllMocks();
+});
+
+describe("Campanhas (D4)", () => {
+  it("vazio da base: convite e Nova campanha", () => {
+    setup({ rows: [], total: 0, filtered: false });
+    expect(screen.getByText("Nenhuma campanha por aqui")).toBeTruthy();
+    expect(screen.getAllByRole("link", { name: /Nova campanha/ }).length).toBeGreaterThan(0);
+  });
+
+  it("vazio de filtro: título com a busca e Limpar filtros", () => {
+    const p = setup({ rows: [], kpiItems: [camp("DRAFT")], total: 0, filtered: true, query: "x" });
+    expect(screen.getByText("Nenhuma campanha para “x”")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
+    expect(p.onQueryChange).toHaveBeenCalledWith("");
+    expect(p.onFilterChange).toHaveBeenCalledWith("");
+  });
+
+  it("selos por status", () => {
+    setup({ rows: [camp("FAILED"), camp("PROCESSING"), camp("CANCELLED")] });
+    const cards = within(screen.getByRole("list", { name: "Campanhas" }));
+    expect(cards.getByText("Com erro")).toBeTruthy();
+    expect(cards.getByText("Processando")).toBeTruthy();
+    expect(cards.getByText("Cancelada")).toBeTruthy();
+  });
+
+  it("ações por status", () => {
+    const sending = camp("SENDING", { sentCount: 10 });
+    const paused = camp("PAUSED", { sentCount: 10 });
+    const draft = camp("DRAFT");
+    const done = camp("COMPLETED", { sentCount: 50 });
+    const failed = camp("FAILED", { failedCount: 3 });
+    const p = setup({ rows: [sending, paused, draft, done, failed] });
+
+    const s = cardOf(sending);
+    expect(s.getByRole("link", { name: "Acompanhar envio" })).toBeTruthy();
+    fireEvent.click(s.getByRole("button", { name: /^Pausar / }));
+    expect(p.onPause).toHaveBeenCalledWith(sending);
+
+    const pa = cardOf(paused);
+    fireEvent.click(pa.getByRole("button", { name: /^Retomar envio/ }));
+    expect(p.onResume).toHaveBeenCalledWith(paused);
+    expect(pa.getByRole("link", { name: "Ver detalhes" })).toBeTruthy();
+
+    expect(cardOf(draft).getByRole("link", { name: "Abrir" })).toBeTruthy();
+    expect(cardOf(done).getByRole("link", { name: "Ver resultados" })).toBeTruthy();
+    expect(cardOf(failed).getByRole("link", { name: "Ver o que falhou" })).toBeTruthy();
+  });
+
+  it("menu ⋯: Excluir desabilitado enviando e habilitado em rascunho", () => {
+    const sending = camp("SENDING");
+    const draft = camp("DRAFT");
+    const p = setup({ rows: [sending, draft] });
+
+    fireEvent.click(screen.getByRole("button", { name: `Mais ações de ${sending.name}` }));
+    const item = screen.getByRole("menuitem", { name: "Excluir campanha" }) as HTMLButtonElement;
+    expect(item.disabled || item.getAttribute("aria-disabled") === "true").toBe(true);
+    cleanup();
+    render(<CampaignsListD4 {...p} />);
+    fireEvent.click(screen.getByRole("button", { name: `Mais ações de ${draft.name}` }));
+    const ok = screen.getByRole("menuitem", { name: "Excluir campanha" }) as HTMLButtonElement;
+    expect(ok.disabled || ok.getAttribute("aria-disabled") === "true").toBe(false);
+    fireEvent.click(ok);
+    expect(p.onDelete).toHaveBeenCalledWith(draft);
+  });
+
+  it("chips com contagem; clicar Pausada filtra", () => {
+    const p = setup({ rows: [camp("PAUSED"), camp("PAUSED"), camp("DRAFT")], filter: "" });
+    const group = within(screen.getByRole("group", { name: "Filtrar por status" }));
+    expect(group.getAllByRole("button")).toHaveLength(7);
+    expect(group.getByRole("button", { name: /^Todas/ }).textContent).toContain("3");
+    expect(group.getByRole("button", { name: /^Pausada/ }).textContent).toContain("2");
+    expect(group.getByRole("button", { name: /^Com erro/ })).toBeTruthy();
+    fireEvent.click(group.getByRole("button", { name: /^Pausada/ }));
+    expect(p.onFilterChange).toHaveBeenCalledWith("PAUSED");
+  });
+
+  it("indicadores somam as campanhas; sem dados mostram —", () => {
+    const items = [
+      camp("COMPLETED", { sentCount: 100, deliveredCount: 90, readCount: 50, repliedCount: 10 }),
+      camp("COMPLETED", { sentCount: 100, deliveredCount: 80, readCount: 30, repliedCount: 5 }),
+    ];
+    const { unmount } = render(<CampaignsListD4 {...props({ rows: items })} />);
+    const kpis = within(screen.getByRole("region", { name: "Resumo das campanhas" }));
+    expect(kpis.getByText("200")).toBeTruthy(); // enviadas
+    expect(kpis.getByText("85%")).toBeTruthy(); // entrega 170/200
+    expect(kpis.getByText("40%")).toBeTruthy(); // leitura 80/200
+    expect(kpis.getByText("15")).toBeTruthy(); // respostas
+    unmount();
+
+    setup({ rows: items, kpiItems: undefined });
+    const dash = within(screen.getByRole("region", { name: "Resumo das campanhas" }));
+    expect(dash.getAllByText("—")).toHaveLength(4);
+  });
+
+  it("progresso: enviando e pausado", () => {
+    const sending = camp("SENDING", { totalRecipients: 100, sentCount: 30, failedCount: 10 });
+    const paused = camp("PAUSED", { totalRecipients: 100, sentCount: 20 });
+    setup({ rows: [sending, paused] });
+    expect(cardOf(sending).getByText("40 de 100 processados · faltam 60")).toBeTruthy();
+    expect(cardOf(paused).getByText("20 de 100 processados · envio pausado")).toBeTruthy();
+  });
+
+  it("aviso de canal desconectado", () => {
+    const { unmount } = render(<CampaignsListD4 {...props({ rows: [camp("DRAFT")], channelDown: { name: "WhatsApp Vendas" } })} />);
+    expect(screen.getByText("WhatsApp Vendas desconectado")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Reconectar" }).getAttribute("href")).toBe("/settings/channels");
+    unmount();
+    setup({ rows: [camp("DRAFT")], channelDown: null });
+    expect(screen.queryByText(/desconectado/)).toBeNull();
+  });
+
+  it("data do cartão: Começou… para campanha em envio", () => {
+    const c = camp("SENDING", { startedAt: "2026-05-02T12:00:00Z", sentCount: 1 });
+    setup({ rows: [c] });
+    expect(cardOf(c).getByText(/Começou/)).toBeTruthy();
+  });
+
+  it("tabela: cabeçalhos e linhas", () => {
+    const c = camp("COMPLETED", { sentCount: 50 });
+    setup({ rows: [c], view: "tabela" });
+    const table = screen.getByRole("table");
+    for (const h of ["Campanha", "Enviados", "Entregues", "Lidos", "Respostas", "Falhas", "Quando"]) {
+      expect(within(table).getByRole("columnheader", { name: h })).toBeTruthy();
+    }
+    expect(within(table).getByRole("link", { name: c.name }).getAttribute("href")).toBe(`/campaigns/${c.number}`);
+  });
+});
