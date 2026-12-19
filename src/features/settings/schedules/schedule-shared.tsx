@@ -9,6 +9,7 @@ import {
   Dialog,
   DialogContent,
 } from "@/components/ui/dialog";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 /**
@@ -58,6 +59,8 @@ export function ScheduleFields({
   schedule: Schedule;
   onChange: (next: Schedule) => void;
 }) {
+  // Nome dos campos de hora só na interface nova (a clássica mantém o HTML).
+  const d4 = useUiD4Active();
   const toggleWeekday = (day: number) => {
     onChange({
       ...schedule,
@@ -74,6 +77,7 @@ export function ScheduleFields({
           <Label>Início expediente</Label>
           <InputGlass
             type="time"
+            aria-label={d4 ? "Início do expediente" : undefined}
             value={schedule.startTime}
             onChange={(e) => onChange({ ...schedule, startTime: e.target.value })}
             className="w-full"
@@ -83,6 +87,7 @@ export function ScheduleFields({
           <Label>Fim expediente</Label>
           <InputGlass
             type="time"
+            aria-label={d4 ? "Fim do expediente" : undefined}
             value={schedule.endTime}
             onChange={(e) => onChange({ ...schedule, endTime: e.target.value })}
             className="w-full"
@@ -92,6 +97,7 @@ export function ScheduleFields({
           <Label>Início almoço</Label>
           <InputGlass
             type="time"
+            aria-label={d4 ? "Início do almoço" : undefined}
             value={schedule.lunchStart}
             onChange={(e) => onChange({ ...schedule, lunchStart: e.target.value })}
             className="w-full"
@@ -101,6 +107,7 @@ export function ScheduleFields({
           <Label>Fim almoço</Label>
           <InputGlass
             type="time"
+            aria-label={d4 ? "Fim do almoço" : undefined}
             value={schedule.lunchEnd}
             onChange={(e) => onChange({ ...schedule, lunchEnd: e.target.value })}
             className="w-full"

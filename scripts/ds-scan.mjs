@@ -40,6 +40,8 @@ const SKIP_DIRS = new Set([
 const SKIP_REL = [
   join("features", "legacy-v1"),
   join("lib", "preview-mocks.ts"),
+  // Dados de exemplo da Distribuição por Leads (só modo de exemplo; as cores dos departamentos precisam ser hex).
+  join("features", "distribution", "leads-mock.ts"),
   // showcase/ é rota de preview do DS (similar a Storybook) — não é código de produção.
   join("app", "(app)", "showcase"),
 ];

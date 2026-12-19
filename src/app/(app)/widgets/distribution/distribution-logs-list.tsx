@@ -33,6 +33,14 @@ import {
   useDistributionLogs,
 } from "@/features/distribution/hooks";
 import { inboxConversationDeepLink } from "@/features/inbox-v2/hooks/use-inbox-url-sync";
+import {
+  DIST_REASON_LABELS,
+  filterDistributionLogs,
+  fmtDateTime,
+  logDepartmentOptions,
+  logOrigins,
+  type LogResultFilter,
+} from "@/features/distribution/logs-filter";
 import { cn } from "@/lib/utils";
 
 function inboxConversationHref(
@@ -44,43 +52,6 @@ function inboxConversationHref(
 }
 
 // ── Logs de distribuição ────────────────────────────────────────────────
-
-const DIST_REASON_LABELS: Record<string, string> = {
-  ASSIGNED: "Distribuído",
-  SMART_DISTRIBUTION_NOT_ENABLED: "Módulo desabilitado",
-  DISTRIBUTION_DISABLED: "Distribuição desligada",
-  NO_ELIGIBLE_RESPONSIBLE: "Sem responsável",
-  NO_DEPARTMENT: "Sem departamento habilitado",
-  RETIRED_WHATSAPP_CHANNEL: "Canal WhatsApp encerrado",
-  QUEUED: "Na fila de espera",
-};
-
-function fmtDateTime(iso: string): string {
-  const d = new Date(iso);
-  return d.toLocaleString("pt-BR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-type LogResultFilter = "all" | "success" | "failure";
-
-function logInIsoRange(createdAt: string, from: string, to: string): boolean {
-  const t = new Date(createdAt).getTime();
-  if (Number.isNaN(t)) return true;
-  if (from) {
-    const start = new Date(`${from}T00:00:00`).getTime();
-    if (!Number.isNaN(start) && t < start) return false;
-  }
-  if (to) {
-    const end = new Date(`${to}T23:59:59.999`).getTime();
-    if (!Number.isNaN(end) && t > end) return false;
-  }
-  return true;
-}
 
 export function DistributionLogsList({
   view,
@@ -109,67 +80,25 @@ export function DistributionLogsList({
   const [logPage, setLogPage] = useState(1);
   const [logPerPage, setLogPerPage] = useState(25);
 
-  const origins = useMemo(() => {
-    const set = new Set<string>();
-    for (const log of items) {
-      const raw = log.triggerSource?.trim();
-      if (!raw) continue;
-      // Logs juntados ("AUTOMATION+SYSTEM") entram nos filtros base.
-      for (const part of raw.split("+")) {
-        const p = part.trim();
-        if (p) set.add(p);
-      }
-    }
-    return Array.from(set).sort((a, b) => a.localeCompare(b, "pt-BR"));
-  }, [items]);
+  const origins = useMemo(() => logOrigins(items), [items]);
 
-  const departmentOptions = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const row of deptStats) {
-      map.set(row.departmentId ?? "__none__", row.departmentName);
-    }
-    for (const log of items) {
-      const key = log.departmentId ?? "__none__";
-      if (!map.has(key)) {
-        map.set(key, log.departmentName ?? "Sem departamento");
-      }
-    }
-    return Array.from(map.entries())
-      .map(([value, label]) => ({ value, label }))
-      .sort((a, b) => a.label.localeCompare(b.label, "pt-BR"));
-  }, [deptStats, items]);
+  const departmentOptions = useMemo(
+    () => logDepartmentOptions(deptStats, items),
+    [deptStats, items],
+  );
 
-  const filteredItems = useMemo(() => {
-    const query = logSearch.trim().toLocaleLowerCase("pt-BR");
-
-    return items.filter((log) => {
-      const searchable = [
-        log.contactPhone,
-        log.contactName,
-        log.selectedUserName,
-        log.departmentName,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLocaleLowerCase("pt-BR");
-      if (query && !searchable.includes(query)) return false;
-      if (result === "success" && !log.success) return false;
-      if (result === "failure" && log.success) return false;
-      if (department !== "all") {
-        const key = log.departmentId ?? "__none__";
-        if (key !== department) return false;
-      }
-      if (origin !== "all") {
-        const parts = (log.triggerSource || "")
-          .split("+")
-          .map((s) => s.trim())
-          .filter(Boolean);
-        if (!parts.includes(origin) && log.triggerSource !== origin) return false;
-      }
-      if (!logInIsoRange(log.createdAt, dateFrom, dateTo)) return false;
-      return true;
-    });
-  }, [dateFrom, dateTo, department, items, logSearch, origin, result]);
+  const filteredItems = useMemo(
+    () =>
+      filterDistributionLogs(items, {
+        search: logSearch,
+        result,
+        origin,
+        department,
+        dateFrom,
+        dateTo,
+      }),
+    [dateFrom, dateTo, department, items, logSearch, origin, result],
+  );
 
   useEffect(() => {
     setLogPage(1);

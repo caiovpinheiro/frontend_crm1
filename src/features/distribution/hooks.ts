@@ -104,13 +104,34 @@ export function useDistributionSseActive(): boolean {
   return useSyncExternalStore(subscribeSseActive, getSseActive, getSseActiveServer);
 }
 
-export function useDistributionLogs(enabled = true) {
+export function useDistributionLogs(
+  enabled = true,
+  opts?: { pollMs?: number | false },
+) {
   return useInfiniteQuery<DistributionLogsPage>({
+    refetchInterval: opts?.pollMs ?? false,
     queryKey: DISTRIBUTION_LOGS_KEY,
     queryFn: ({ pageParam }) =>
       fetchDistributionLogs((pageParam as string | null) ?? null),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.nextCursor,
+    enabled,
+    staleTime: 10_000,
+  });
+}
+
+/**
+ * Só a primeira página do log (feed "Agora mesmo" da D4). Chave própria: a
+ * atualização periódica não refaz as páginas já carregadas do Histórico.
+ */
+export function useDistributionLogsFeed(
+  enabled = true,
+  opts?: { pollMs?: number | false },
+) {
+  return useQuery<DistributionLogsPage>({
+    queryKey: [...DISTRIBUTION_LOGS_KEY, "feed"] as const,
+    queryFn: () => fetchDistributionLogs(null),
+    refetchInterval: opts?.pollMs ?? false,
     enabled,
     staleTime: 10_000,
   });

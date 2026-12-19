@@ -1,5 +1,7 @@
 import type { Schedule } from "@/features/settings/schedules/schedule-shared";
 import { isPageMockMode } from "@/lib/page-mock-mode";
+import { isPreviewMode } from "@/lib/preview-mode";
+import { isUiD4Now } from "@/lib/ui-variant";
 
 import type { AgentPresence, CoverageAgent, CoverageDepartment } from "./schedule-data";
 
@@ -114,7 +116,8 @@ export function shouldUseCoverageMock(opts: {
 }): boolean {
   if (opts.isLoading) return false;
   // ?mock=1 força mocks independente de dados reais
-  if (isPageMockMode()) return true;
+  // Só na D4 e no preview o `fetch` é atendido por `preview-mocks` (mesmo padrão de `features/distribution/api.ts`).
+  if (isPageMockMode() && !(isPreviewMode() && isUiD4Now())) return true;
   // Sem forçar, dados reais vencem
   if (opts.realCount > 0) return false;
   if (typeof window === "undefined") return false;

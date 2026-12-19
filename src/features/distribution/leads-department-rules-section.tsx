@@ -12,7 +12,7 @@
  * minuto, sem recarregar a página. Só o modo Por Leads lê estas regras.
  */
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   IconBuilding,
   IconClockHour4,
@@ -27,6 +27,7 @@ import { DropdownGlass } from "@/components/crm/dropdown-glass";
 import { EmptyState } from "@/components/crm/empty-state";
 import { CARD_SURFACE_CLASS, LIST_CARD_ROW_CLASS } from "@/components/crm/sortable-header";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import {
   FormDialog,
   FormDialogIcon,
@@ -81,14 +82,14 @@ function clockToMinute(clock: string): number | null {
   return h * 60 + min;
 }
 
-function weekdaysLabel(days: number[]): string {
+export function weekdaysLabel(days: number[]): string {
   const sorted = [...days].sort((a, b) => a - b);
   if (sorted.length === 7) return "Todos os dias";
   if (sorted.join(",") === WORKDAYS.join(",")) return "Seg a Sex";
   return sorted.map((d) => WEEKDAYS[d]?.short ?? d).join(", ");
 }
 
-function ruleLabel(rule: LeadsDepartmentRuleDto): string {
+export function ruleLabel(rule: LeadsDepartmentRuleDto): string {
   const crosses = rule.startMinute > rule.endMinute;
   return `${minuteToClock(rule.startMinute)} às ${minuteToClock(rule.endMinute)}${
     crosses ? " (dia seguinte)" : ""
@@ -96,7 +97,7 @@ function ruleLabel(rule: LeadsDepartmentRuleDto): string {
 }
 
 /** "hoje 18:00", "amanhã 09:00" ou "seg 09:00", no fuso de São Paulo. */
-function formatNextChange(iso: string, nowIso: string): string {
+export function formatNextChange(iso: string, nowIso: string): string {
   const at = new Date(iso);
   const now = new Date(nowIso);
   const dayKey = (d: Date) =>
@@ -237,7 +238,7 @@ function formFromRule(rule: LeadsDepartmentRuleDto): FormState {
   };
 }
 
-function RulesDialog({
+export function RulesDialog({
   open,
   onClose,
   departments,
@@ -252,7 +253,22 @@ function RulesDialog({
   const toggleMut = useToggleLeadsDepartmentRule();
   const deleteMut = useDeleteLeadsDepartmentRule();
   const { confirm, dialog: confirmDialog } = useConfirm();
+  const d4 = useUiD4Active();
   const [editing, setEditing] = useState<{ id?: string; form: FormState } | null>(null);
+  // Só na D4: ao trocar a lista pelo formulário (ou voltar), o botão clicado some e o foco se perderia; vai para o "Fechar" do diálogo.
+  const formOpen = editing !== null;
+  const prevFormOpen = useRef(formOpen);
+  useEffect(() => {
+    if (prevFormOpen.current === formOpen) return;
+    prevFormOpen.current = formOpen;
+    if (!d4 || !open) return;
+    const id = requestAnimationFrame(() => {
+      const active = document.activeElement;
+      if (active && active !== document.body) return;
+      document.querySelector<HTMLElement>('dialog[open] [data-d4-part="dlg-close"]')?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [formOpen, d4, open]);
   const close = () => {
     setEditing(null);
     onClose();
@@ -412,6 +428,7 @@ function RulesDialog({
                 <span className={formLabelClass}>Hora inicial</span>
                 <Input
                   type="time"
+                  aria-label={d4 ? "Hora inicial" : undefined}
                   className={formControlClass}
                   value={form.start}
                   onChange={(e) =>
@@ -424,6 +441,7 @@ function RulesDialog({
                 <span className={formLabelClass}>Hora final</span>
                 <Input
                   type="time"
+                  aria-label={d4 ? "Hora final" : undefined}
                   className={formControlClass}
                   value={form.end}
                   onChange={(e) =>

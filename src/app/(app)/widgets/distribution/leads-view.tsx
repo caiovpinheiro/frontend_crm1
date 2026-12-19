@@ -67,7 +67,7 @@ import { useDistributionResponsibles } from "@/features/distribution/hooks";
 import { cn } from "@/lib/utils";
 
 const WEIGHT_OPTIONS = [0, 1, 2, 3, 4, 5] as const;
-const NOTE_MAX = 500;
+export const NOTE_MAX = 500;
 
 export type LeadsPane = "consultants" | "ranking" | "history";
 
@@ -78,7 +78,7 @@ const RANKING_GRID =
 const HISTORY_GRID =
   "grid-cols-[minmax(128px,0.8fr)_minmax(180px,1.4fr)_minmax(160px,1fr)_minmax(72px,0.5fr)]";
 
-function formatDateTime(iso: string): string {
+export function formatDateTime(iso: string): string {
   const d = new Date(iso);
   return d.toLocaleString("pt-BR", {
     day: "2-digit",
@@ -184,11 +184,11 @@ function StatusControl({
   );
 }
 
-function participantNote(p: LeadsParticipantDto): string {
+export function participantNote(p: LeadsParticipantDto): string {
   return (p.note ?? "").trim();
 }
 
-function departmentLabel(
+export function departmentLabel(
   departments?: { id: string; name: string }[] | null,
 ): string {
   if (departments && departments.length > 0) {
@@ -237,7 +237,7 @@ function ConsultantIdentity({
   );
 }
 
-function useParticipantSave() {
+export function useParticipantSave() {
   const updateMut = useUpdateLeadsParticipant();
   const save = (
     userId: string,
@@ -416,7 +416,7 @@ function ConsultantMobileCard({
   );
 }
 
-function ObservationNoteDialog({
+export function ObservationNoteDialog({
   participant,
   onClose,
 }: {
