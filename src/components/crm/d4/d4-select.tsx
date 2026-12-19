@@ -182,6 +182,8 @@ interface SelectBaseProps extends ListProps {
   title?: string;
   /** Obrigatório fora de um `D4Field`. */
   "aria-label"?: string;
+  "aria-invalid"?: React.AriaAttributes["aria-invalid"];
+  "aria-describedby"?: string;
   id?: string;
   disabled?: boolean;
   side?: D4LayerSide;
@@ -205,6 +207,8 @@ export function D4Select({
   placeholder = "Selecione",
   title,
   "aria-label": ariaLabel,
+  "aria-invalid": ariaInvalid,
+  "aria-describedby": ariaDescribedby,
   id,
   disabled,
   side,
@@ -224,6 +228,8 @@ export function D4Select({
         role="combobox"
         id={id}
         aria-label={ariaLabel}
+        aria-invalid={ariaInvalid}
+        aria-describedby={ariaDescribedby}
         aria-controls={choice.open ? choice.layer.id : undefined}
         disabled={disabled}
         open={choice.open}
@@ -273,6 +279,8 @@ export function D4MultiSelect({
   placeholder = "Selecione",
   title,
   "aria-label": ariaLabel,
+  "aria-invalid": ariaInvalid,
+  "aria-describedby": ariaDescribedby,
   id,
   disabled,
   side,
@@ -295,6 +303,8 @@ export function D4MultiSelect({
         role="combobox"
         id={id}
         aria-label={ariaLabel}
+        aria-invalid={ariaInvalid}
+        aria-describedby={ariaDescribedby}
         aria-controls={choice.open ? choice.layer.id : undefined}
         disabled={disabled}
         open={choice.open}

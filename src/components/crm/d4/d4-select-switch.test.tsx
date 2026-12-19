@@ -60,4 +60,14 @@ describe("SelectSwitch", () => {
     fireEvent.click(screen.getByRole("option", { name: "Selecione" }));
     expect(onValueChange).toHaveBeenCalledWith("");
   });
+
+  it("D4: erro e descrição continuam chegando ao leitor de tela", () => {
+    document.documentElement.classList.add(UI_D4_CLASS);
+    render(
+      <SelectSwitch d4Label="Campo" classicProps={{ "aria-invalid": true, "aria-describedby": "erro-1" }} options={options} value="a" onValueChange={vi.fn()} />,
+    );
+    const trigger = screen.getByRole("combobox", { name: "Campo" });
+    expect(trigger.getAttribute("aria-invalid")).toBe("true");
+    expect(trigger.getAttribute("aria-describedby")).toContain("erro-1");
+  });
 });

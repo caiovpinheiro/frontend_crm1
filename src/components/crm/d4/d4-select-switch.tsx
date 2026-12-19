@@ -29,7 +29,7 @@ export interface SelectSwitchProps {
   className?: string;
   /** Classes do gatilho na D4 (largura, margem). */
   d4ClassName?: string;
-  /** Atributos extras só do `<select>` clássico. */
+  /** Atributos extras do `<select>` clássico; erro e descrição também valem na D4. */
   classicProps?: Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "value" | "onChange" | "className" | "children" | "id" | "disabled">;
 }
 
@@ -57,6 +57,8 @@ export function SelectSwitch({
       <D4Select
         id={id}
         aria-label={d4Label ?? ariaLabel}
+        aria-invalid={classicProps?.["aria-invalid"]}
+        aria-describedby={classicProps?.["aria-describedby"]}
         disabled={disabled}
         className={d4ClassName}
         placeholder={placeholder}
