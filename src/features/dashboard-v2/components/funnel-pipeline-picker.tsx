@@ -2,6 +2,7 @@
 
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
+import { SelectSwitch } from "@/components/crm/d4/d4-select-switch";
 
 const CREATED_TITLE = "Negócios criados no período, em qualquer etapa.";
 
@@ -87,21 +88,20 @@ export function FunnelPipelinePicker({
       </p>
       {/* Celular: a lista vira um select (a lista de 196 px espremia o funil). */}
       <div className="px-3 pb-1 md:hidden">
-        <select
+        <SelectSwitch
           aria-label="Funil de vendas"
           value={selectedId ?? ""}
-          onChange={(e) => onSelect(e.target.value)}
+          onValueChange={onSelect}
           disabled={pipelines.length === 0}
           className="h-9 w-full rounded-xl border border-border bg-card px-3 text-[13px] font-semibold text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        >
-          {pipelines.length === 0 ? <option value="">Nenhum funil</option> : null}
-          {selectedId ? null : <option value="">Selecione um funil</option>}
-          {pipelines.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
+          d4ClassName="w-full"
+          placeholder="Selecione um funil"
+          options={[
+            ...(pipelines.length === 0 ? [{ value: "", label: "Nenhum funil" }] : []),
+            ...(selectedId ? [] : [{ value: "", label: "Selecione um funil" }]),
+            ...pipelines.map((p) => ({ value: p.id, label: p.name })),
+          ]}
+        />
       </div>
       <ul className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-1.5 pb-2 max-md:hidden">
         {pipelines.length === 0 ? (

@@ -1,5 +1,6 @@
 "use client";
 
+import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { IconPencil, IconPlus, IconSearch, IconTag, IconTrash } from "@tabler/icons-react";
 
 import { D4Badge, D4SettingsCard, D4SortTh, D4State, D4Tag, D4Usage } from "@/components/crm/d4";
@@ -89,20 +90,13 @@ export function TagsListD4({
         </button>
       }
     >
-      {selected.size > 0 ? (
-        <div className="d4-sbulk" role="status">
-          <span>
-            {selected.size} selecionada{selected.size > 1 ? "s" : ""}
-          </span>
-          <button type="button" className="d4-btn" data-variant="ghost" onClick={onClearSelection}>
-            Limpar
-          </button>
-          <button type="button" className="d4-btn" data-tone="danger" onClick={onBulkDelete}>
-            <IconTrash aria-hidden />
-            Excluir
-          </button>
-        </div>
-      ) : null}
+      <D4SelectionBar
+        count={selected.size}
+        onClear={onClearSelection}
+        label="Ações em massa nas tags"
+        noun={{ one: "selecionada", other: "selecionadas" }}
+        actions={[{ key: "delete", label: "Excluir", icon: IconTrash, tone: "danger", onSelect: onBulkDelete }]}
+      />
 
       {all === 0 ? (
         <D4State

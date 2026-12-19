@@ -26,6 +26,7 @@ import {
 } from "@/features/dashboard-v2/use-negocios-grid";
 import { LOSS_REASONS_EVENT } from "@/features/dashboard-v2/painel-api";
 import { cn } from "@/lib/utils";
+import { SelectSwitch } from "@/components/crm/d4/d4-select-switch";
 
 export const PRESET_EVENT_TYPES = [
   { id: "messages_in", label: "Mensagens recebidas" },
@@ -311,29 +312,28 @@ export function AddDashboardCardDialog({
           {kind === "customField" ? (
             <>
               <span className={formLabelClass}>Campo do negócio</span>
-              <select
+              <SelectSwitch
                 className={formControlClass}
+                d4Label="Campo do negócio"
+                d4ClassName="w-full"
                 value={fieldId}
-                onChange={(e) => setFieldId(e.target.value)}
-              >
-                <option value="">Selecione</option>
-                {fields.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.label}
-                  </option>
-                ))}
-              </select>
+                onValueChange={setFieldId}
+                options={[{ value: "", label: "Selecione" }, ...fields.map((f) => ({ value: f.id, label: f.label }))]}
+              />
               {canSum ? (
                 <>
                   <span className={`${formLabelClass} mt-4`}>Agregação</span>
-                  <select
+                  <SelectSwitch
                     className={formControlClass}
+                    d4Label="Agregação"
+                    d4ClassName="w-full"
                     value={agg}
-                    onChange={(e) => setAgg(e.target.value as "count" | "sum")}
-                  >
-                    <option value="count">Contagem</option>
-                    <option value="sum">Soma</option>
-                  </select>
+                    onValueChange={(v) => setAgg(v as "count" | "sum")}
+                    options={[
+                      { value: "count", label: "Contagem" },
+                      { value: "sum", label: "Soma" },
+                    ]}
+                  />
                 </>
               ) : null}
             </>
@@ -345,19 +345,20 @@ export function AddDashboardCardDialog({
                   Deals abertos nesta fase com mensagem do cliente ainda sem resposta do consultor, da campanha ou da automação.
                 </p>
               ) : null}
-              <select
+              <SelectSwitch
                 className={formControlClass}
+                d4Label="Etapa"
+                d4ClassName="w-full"
                 value={stageId}
-                onChange={(e) => setStageId(e.target.value)}
-              >
-                <option value="">Selecione</option>
-                {stages.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name}
-                    {kind === "stage" && present.has(stageWidgetId(s.id)) ? " (já no painel)" : ""}
-                  </option>
-                ))}
-              </select>
+                onValueChange={setStageId}
+                options={[
+                  { value: "", label: "Selecione" },
+                  ...stages.map((s) => ({
+                    value: s.id,
+                    label: `${s.name}${kind === "stage" && present.has(stageWidgetId(s.id)) ? " (já no painel)" : ""}`,
+                  })),
+                ]}
+              />
             </>
           ) : kind === "tasks" ? (
             <>
@@ -395,20 +396,17 @@ export function AddDashboardCardDialog({
                   O gráfico é distribuído por usuário.
                 </p>
               ) : null}
-              <select
+              <SelectSwitch
                 className={formControlClass}
+                d4Label="Tipo de evento"
+                d4ClassName="w-full"
                 value={eventType}
-                onChange={(e) => setEventType(e.target.value)}
-              >
-                {eventOptions
+                onValueChange={setEventType}
+                options={eventOptions
                   // Motivo de perda é por motivo, não por usuário.
                   .filter((o) => kind !== "users" || o.id !== LOSS_REASONS_EVENT)
-                  .map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.label}
-                    </option>
-                  ))}
-              </select>
+                  .map((o) => ({ value: o.id, label: o.label }))}
+              />
             </>
           )}
         </>

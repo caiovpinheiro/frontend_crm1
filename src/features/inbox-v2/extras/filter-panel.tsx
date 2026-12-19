@@ -63,6 +63,9 @@ import { useContactSources } from "@/hooks/use-contact-sources";
 import { useMyPermissions } from "@/hooks/use-my-permissions";
 import { useIsDesktop } from "@/hooks/use-media-query";
 import { useLiveFilter } from "@/hooks/use-live-filter";
+import { D4MultiSelect, D4Select } from "@/components/crm/d4/d4-select";
+import { D4_NO_PERSON, D4PersonSelect, type D4Person } from "@/components/crm/d4/d4-person-select";
+import { D4StageSelect, type D4PipelineChoice } from "@/components/crm/d4/d4-stage-select";
 import {
   D4FilterCard,
   D4FilterPanel,
@@ -1258,6 +1261,99 @@ export function InboxFilterButton({
     </div>
   );
 
+  // Nova interface: os mesmos valores e as mesmas mudanças, com os seletores D4.
+  const d4People: D4Person[] = users.map((u) => ({
+    id: u.id,
+    name: u.name || u.email,
+    imageUrl: u.avatarUrl ?? null,
+    presence: u.systemOnline === undefined ? null : u.systemOnline ? "online" : "offline",
+  }));
+  const d4Pipelines: D4PipelineChoice[] = (() => {
+    const seen = new Set<string>();
+    return pipelines.map((pipeline) => ({
+      id: pipeline.id,
+      name: pipeline.name,
+      stages: (pipeline.stages ?? []).filter((st) => {
+        if (seen.has(st.id)) return false;
+        seen.add(st.id);
+        return true;
+      }),
+    }));
+  })();
+  const d4OwnerSelect = (
+    <D4PersonSelect
+      multiple
+      aria-label="Responsável"
+      people={d4People}
+      noneLabel="Sem responsável"
+      placeholder="Selecionar responsáveis…"
+      value={draft.withoutOwner ? [D4_NO_PERSON, ...selectedOwnerIds] : selectedOwnerIds}
+      onValueChange={(next) =>
+        change((d) => {
+          if (next.includes(D4_NO_PERSON) && !d.withoutOwner) {
+            return { ...d, withoutOwner: true, ownerId: undefined, ownerIds: undefined };
+          }
+          const ids = next.filter((id) => id !== D4_NO_PERSON);
+          return { ...d, withoutOwner: undefined, ownerId: undefined, ownerIds: ids.length ? ids : undefined };
+        })
+      }
+    />
+  );
+  const d4ChannelSelect = (
+    <D4Select
+      aria-label="Canal"
+      placeholder="Selecionar canal…"
+      searchable={channelOptions.length > 6}
+      searchPlaceholder="Buscar canal…"
+      options={channelOptions.map((ch) => {
+        const badge = channelStatusBadge(ch);
+        const phone = formatConnectionPhone(ch.phoneNumber);
+        return {
+          value: ch.id,
+          label: ch.name,
+          searchText: [ch.name, phone, ch.type, badge].filter(Boolean).join(" "),
+          description: phone ?? undefined,
+          trailing: badge ?? undefined,
+        };
+      })}
+      value={selectedChannelIds(draft)[0]}
+      onValueChange={(v) =>
+        change((d) => {
+          const current = selectedChannelIds(d)[0];
+          if (current === v) return { ...d, channel: undefined, channelIds: undefined };
+          return { ...d, channel: undefined, channelIds: [v] };
+        })
+      }
+    />
+  );
+  const d4StageSelect = (
+    <D4StageSelect
+      multiple
+      aria-label="Negócio na etapa"
+      pipelines={d4Pipelines}
+      placeholder="Selecionar etapas…"
+      value={selectedStageIds}
+      onValueChange={(next) =>
+        change((d) => ({ ...d, stageId: undefined, stageIds: next.length ? next : undefined }))
+      }
+    />
+  );
+  const d4SourceSelect = (
+    <D4MultiSelect
+      aria-label="Origem"
+      placeholder="Selecionar origem…"
+      searchable={contactSources.length > 6}
+      searchPlaceholder="Buscar origem…"
+      emptyText="Nenhuma origem cadastrada."
+      options={[
+        { value: SOURCE_NONE, label: "Sem origem", searchText: "Sem origem" },
+        ...contactSources.map((source) => ({ value: source, label: source, searchText: source })),
+      ]}
+      value={selectedSources}
+      onValueChange={(next) => change((d) => ({ ...d, sources: next.length ? next : undefined }))}
+    />
+  );
+
   // Nova interface: painel D4 em cartões, cada clique já aplica (ordenar não conta).
   const d4Count = draftCount - (sortIdFromFilters(draft) !== DEFAULT_SORT_ID ? 1 : 0);
   const sessionCount = (draft.windowState ? 1 : 0) + (draft.sessionExpiresWithinHours != null ? 1 : 0);
@@ -1368,28 +1464,28 @@ export function InboxFilterButton({
           change((d) => ({ ...d, ownerId: undefined, ownerIds: undefined, withoutOwner: undefined }))
         }
       >
-        {ownerSelect}
+        {d4OwnerSelect}
       </D4FilterCard>
       <D4FilterCard
         title="Canal"
         count={hasChannelFilter(draft) ? 1 : 0}
         onClear={() => change((d) => ({ ...d, channel: undefined, channelIds: undefined }))}
       >
-        {channelSelect}
+        {d4ChannelSelect}
       </D4FilterCard>
       <D4FilterCard
         title="Negócio na etapa"
         count={selectedStageIds.length > 0 ? 1 : 0}
         onClear={() => change((d) => ({ ...d, stageId: undefined, stageIds: undefined }))}
       >
-        {stageSelect}
+        {d4StageSelect}
       </D4FilterCard>
       <D4FilterCard
         title="Origem"
         count={selectedSources.length > 0 ? 1 : 0}
         onClear={() => change((d) => ({ ...d, sources: undefined }))}
       >
-        {sourceSelect}
+        {d4SourceSelect}
       </D4FilterCard>
       <D4FilterCard
         title="Tags"

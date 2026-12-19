@@ -102,6 +102,7 @@ import {
 import { EditCompanyDialog, FieldInput } from "@/components/companies/edit-company-dialog";
 import { useLiveFilter } from "@/hooks/use-live-filter";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4Avatar, formatCalendarDateD4 } from "@/components/crm/d4";
 import type {
   CompanyFacetsDto,
@@ -249,6 +250,7 @@ function fmtDateBR(iso: string | null | undefined): string {
 }
 
 export default function V2CompaniesClientPage() {
+  const d4 = useUiD4Active();
   const { status, data: sessionData } = useSession();
   const canFetch = status !== "unauthenticated";
   // Import/export no backend exigem ADMIN/MANAGER + a permissão da ação.
@@ -548,7 +550,7 @@ export default function V2CompaniesClientPage() {
           </div>
         </section>
 
-        {selected.size > 0 && (
+        {selected.size > 0 && !d4 && (
           <div className="flex items-center justify-between rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] px-4 py-2.5 backdrop-blur-md">
             <span className="font-display text-[13px] font-bold text-[var(--text-primary)]">
               {selected.size} selecionada{selected.size > 1 ? "s" : ""}
@@ -619,6 +621,19 @@ export default function V2CompaniesClientPage() {
           onPerPageChange={(value) => { setPerPage(value); setPage(1); }}
         />
         </div>
+        {selected.size > 0 && d4 && (
+          <D4SelectionBar
+            count={selected.size}
+            onClear={() => setSelected(new Set())}
+            label="Ações em massa nas empresas"
+            noun={{ one: "selecionada", other: "selecionadas" }}
+            onSelectAll={toggleAll}
+            allSelected={allChecked}
+            actions={[
+              { key: "delete", label: "Excluir", icon: IconTrash, tone: "danger", onSelect: () => setConfirmOpen(true) },
+            ]}
+          />
+        )}
         </>
         )}
       </PageChrome>

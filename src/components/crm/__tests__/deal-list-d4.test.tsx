@@ -73,7 +73,9 @@ describe("PaginationGlass variant d4", () => {
     expect(html).toContain('class="d4-lp-foot');
     expect(html).toContain("<strong>1–9</strong> de 9 negócios");
     expect(html).toContain("Itens por página");
-    expect(html).toContain('<option value="1000">1000</option>');
+    // Itens por página: a Escolha da D4 (mostra o valor atual; as opções abrem na camada).
+    expect(html).toContain('role="combobox" aria-label="Itens por página"');
+    expect(html).toContain('<span class="d4-sel-t">25</span>');
     expect(html).toContain('aria-label="Páginas"');
     expect(html).toContain("Página 1 de 1");
     expect((html.match(/disabled=""/g) ?? []).length).toBe(2);

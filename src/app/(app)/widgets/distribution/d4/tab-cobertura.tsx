@@ -7,6 +7,7 @@
  * horário do departamento, ocultos e dia da semana. Os dados e os PUTs são os da grade
  * clássica (`useCoverageAgents`, `useCoverageScheduleEditing`, `DepartmentHoursControl`).
  */
+import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { useMemo, useState } from "react";
 import {
   IconAlertTriangle,
@@ -387,21 +388,15 @@ export function TabCobertura({ ctx }: { ctx: DistTabContext }) {
         })
       )}
 
-      {selected.size > 0 ? (
-        <div className="d4-dist-cv-bulk" role="region" aria-label="Seleção">
-          <span className="d4-dist-num">
-            <strong>{selected.size}</strong> {selected.size === 1 ? "agente selecionado" : "agentes selecionados"}
-          </span>
-          <button type="button" className="d4-btn" onClick={() => setSelected(new Set())}>
-            <IconX aria-hidden />
-            <span>Limpar</span>
-          </button>
-          <button type="button" className="d4-btn" data-d4-cta aria-haspopup="dialog" onClick={() => editing.openBulk([...selected])}>
-            <IconClock aria-hidden />
-            <span>Aplicar expediente</span>
-          </button>
-        </div>
-      ) : null}
+      <D4SelectionBar
+        count={selected.size}
+        onClear={() => setSelected(new Set())}
+        label="Seleção de agentes"
+        noun={{ one: "agente selecionado", other: "agentes selecionados" }}
+        actions={[
+          { key: "hours", label: "Aplicar expediente", icon: IconClock, onSelect: () => editing.openBulk([...selected]) },
+        ]}
+      />
       {editing.dialogs}
     </div>
   );

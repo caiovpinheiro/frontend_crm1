@@ -123,6 +123,7 @@ import {
 import { usePipelines, useCreateDeal } from "@/features/pipeline-v2/hooks";
 import { useLiveFilter } from "@/hooks/use-live-filter";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4Avatar, D4Tag, firstNameD4, formatCalendarDateD4, splitTagsD4 } from "@/components/crm/d4";
 
 const DEFAULT_PER_PAGE = 25;
@@ -319,6 +320,7 @@ function tagChipStyle(color: string | null | undefined, selected: boolean): CSSP
 }
 
 export default function V2ContactsClientPage() {
+  const d4 = useUiD4Active();
   const { status } = useSession();
   const canFetch = status !== "unauthenticated";
   const router = useRouter();
@@ -793,7 +795,7 @@ export default function V2ContactsClientPage() {
         </section>
 
         {/* Barra de seleção em massa */}
-        {selected.size > 0 && (
+        {selected.size > 0 && !d4 && (
           <div className="flex items-center justify-between rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] px-4 py-2.5 backdrop-blur-md">
             <span className="font-display text-[13px] font-bold text-[var(--text-primary)]">
               {selected.size} selecionado{selected.size > 1 ? "s" : ""}
@@ -880,6 +882,31 @@ export default function V2ContactsClientPage() {
           onPerPageChange={(value) => { setPerPage(value); setPage(1); }}
         />
         </div>
+        {selected.size > 0 && d4 && (
+          <D4SelectionBar
+            count={selected.size}
+            onClear={() => setSelected(new Set())}
+            label="Ações em massa nos contatos"
+            onSelectAll={toggleAll}
+            allSelected={allChecked}
+            actions={[
+              {
+                key: "delete",
+                label: "Excluir",
+                icon: IconTrash,
+                tone: "danger",
+                disabled: !canDeleteContact,
+                onSelect: () => {
+                  if (!canDeleteContact) {
+                    toast.error("Sem permissão para excluir contato.");
+                    return;
+                  }
+                  setConfirmOpen(true);
+                },
+              },
+            ]}
+          />
+        )}
         </>
         )}
       </PageChrome>
