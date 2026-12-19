@@ -1,0 +1,187 @@
+/** @vitest-environment jsdom */
+/** Painel de filtros da D4: base, ramos D4 das peças antigas e `useLiveFilter`. */
+import { act, cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react"
+import { useState } from "react"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+const h = vi.hoisted(() => ({ d4: true }))
+vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => h.d4 }))
+
+import { FilterCategoryColumn, FilterColumnsModal } from "@/components/crm/filter-columns-modal"
+import { FilterCheckRow, FilterChip, FilterModalShell, FilterRadioRow } from "@/components/crm/filter-popover"
+import { FilterSidebarDialog } from "@/components/crm/filter-sidebar-dialog"
+import { useLiveFilter } from "@/hooks/use-live-filter"
+
+beforeEach(() => {
+  h.d4 = true
+  HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", "") }
+  HTMLDialogElement.prototype.close = function () { this.removeAttribute("open") }
+})
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
+const tick = () => act(async () => { await new Promise((r) => setTimeout(r, 40)) })
+const fns = () => ({ onClose: vi.fn(), onClear: vi.fn(), onApply: vi.fn() })
+
+describe("painel de filtros (D4)", () => {
+  it("janela com nome, contador, grupos, rodapé; Esc fecha e o foco volta", async () => {
+    function Host() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button onClick={() => setOpen(true)}>Filtrar</button>
+          <FilterColumnsModal open={open} onClose={() => setOpen(false)} onApply={() => setOpen(false)} onClear={() => {}} count={2} labelledBy="Filtros de teste">
+            <FilterCategoryColumn title="Status" hint="Dica" count={1}>
+              <FilterChip selected onClick={() => {}}>Ativo</FilterChip>
+            </FilterCategoryColumn>
+          </FilterColumnsModal>
+        </>
+      )
+    }
+    render(<Host />)
+    const gatilho = screen.getByText("Filtrar")
+    gatilho.focus()
+    fireEvent.click(gatilho)
+    await tick()
+    const dlg = screen.getByRole("dialog", { name: "Filtros de teste" })
+    expect(within(dlg).getByRole("status").textContent).toBe("2 filtros ativos")
+    expect(within(dlg).getByRole("group", { name: "Status" }).dataset.on).toBe("true")
+    expect(document.activeElement).toBe(within(dlg).getByRole("button", { name: "Ativo" }))
+    expect(within(dlg).queryByRole("button", { name: /Cancelar|Aplicar/ })).toBeNull()
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" })
+    await tick()
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(document.activeElement).toBe(gatilho)
+  })
+
+  it("Limpar tudo desligado sem filtro; Concluir chama onApply; Limpar do grupo segura o foco no cartão", async () => {
+    const f = fns()
+    const limpaGrupo = vi.fn()
+    const ui = (count: number) => (
+      <FilterColumnsModal open {...f} count={count} clearDisabled={count === 0}>
+        <FilterCategoryColumn title="Tags" count={count} onClear={limpaGrupo}><p>x</p></FilterCategoryColumn>
+      </FilterColumnsModal>
+    )
+    const { rerender } = render(ui(0))
+    await tick()
+    const tudo = screen.getByRole("button", { name: "Limpar tudo" })
+    expect(tudo.getAttribute("aria-disabled")).toBe("true")
+    expect(screen.getByRole("status").textContent).toBe("Nenhum filtro ativo")
+    expect(screen.queryByRole("button", { name: "Limpar Tags" })).toBeNull()
+    fireEvent.click(tudo)
+    expect(f.onClear).not.toHaveBeenCalled()
+    rerender(ui(1))
+    expect(screen.getByRole("status").textContent).toBe("1 filtro ativo")
+    fireEvent.click(screen.getByRole("button", { name: "Limpar Tags" }))
+    expect(limpaGrupo).toHaveBeenCalledTimes(1)
+    expect(document.activeElement).toBe(screen.getByRole("group", { name: "Tags" }))
+    fireEvent.click(tudo)
+    expect(f.onClear).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByRole("button", { name: "Concluir" }))
+    expect(f.onApply).toHaveBeenCalledTimes(1)
+    expect(f.onClose).not.toHaveBeenCalled()
+  })
+
+  it("tópicos viram cartões, todos à vista", async () => {
+    const onClose = vi.fn()
+    const g = (id: string, count: number) => ({ id, label: id, hint: "dica", icon: () => <i />, count, body: <p>corpo {id}</p> })
+    render(<FilterSidebarDialog open onClose={onClose} onClear={vi.fn()} clearDisabled={false} groups={[g("A", 2), g("B", 0)]} ariaLabel="Filtros do painel" />)
+    await tick()
+    expect(screen.getByText("corpo A")).toBeTruthy()
+    expect(screen.getByText("corpo B")).toBeTruthy()
+    expect(screen.getByRole("status").textContent).toBe("2 filtros ativos")
+    fireEvent.click(screen.getByRole("button", { name: "Concluir" }))
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
+  it("marcado nunca é só cor: papel certo e ✓", () => {
+    render(
+      <>
+        <FilterChip selected onClick={() => {}} count={3} tone="fill">Um</FilterChip>
+        <FilterChip selected={false} onClick={() => {}}>Dois</FilterChip>
+        <FilterCheckRow checked onClick={() => {}}>Três</FilterCheckRow>
+        <FilterRadioRow selected onClick={() => {}}>Quatro</FilterRadioRow>
+      </>,
+    )
+    const um = screen.getByRole("button", { name: /Um/ })
+    expect(um.getAttribute("aria-pressed")).toBe("true")
+    expect(um.querySelector("svg")).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Dois" }).querySelector("svg")).toBeNull()
+    expect(screen.getByRole("checkbox", { name: "Três" }).getAttribute("aria-checked")).toBe("true")
+    expect(screen.getByRole("radio", { name: "Quatro" }).getAttribute("aria-checked")).toBe("true")
+  })
+
+  it("FilterModalShell mantém miolo, botão extra e portalRef", async () => {
+    const f = fns()
+    const portalRef = vi.fn()
+    render(<FilterModalShell {...f} wide count={1} labelledBy="Filtros do funil" portalRef={portalRef} extraFooter={<button>Salvar filtro</button>}><p>miolo</p></FilterModalShell>)
+    await tick()
+    expect(portalRef).toHaveBeenCalledWith(screen.getByRole("dialog", { name: "Filtros do funil" }))
+    expect(screen.getByText("miolo")).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Salvar filtro" })).toBeTruthy()
+    fireEvent.click(screen.getByRole("button", { name: "Concluir" }))
+    expect(f.onApply).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("useLiveFilter", () => {
+  type F = { ids: string[]; min: string; max: string }
+  const inicial: F = { ids: [], min: "", max: "" }
+  const isValid = (f: F) => !f.min || !f.max || Number(f.min) <= Number(f.max)
+  const usa = (onApply: (f: F) => void) =>
+    renderHook(() => {
+      const [draft, setDraft] = useState(inicial)
+      return { draft, ...useLiveFilter({ draft, setDraft, onApply, isValid }) }
+    })
+  const liga = (id: string) => (p: F) => ({ ...p, ids: [...p.ids, id] })
+
+  it("clássica: só muda o rascunho", () => {
+    h.d4 = false
+    const onApply = vi.fn()
+    const { result } = usa(onApply)
+    act(() => { result.current.change(liga("a")); result.current.change(liga("b")) })
+    expect(result.current.draft.ids).toEqual(["a", "b"])
+    expect(onApply).not.toHaveBeenCalled()
+  })
+
+  it("D4: uma chamada por clique, somando cliques do mesmo quadro", () => {
+    const onApply = vi.fn()
+    const { result } = usa(onApply)
+    act(() => { result.current.change(liga("a")); result.current.change(liga("b")) })
+    expect(onApply.mock.calls.map(([f]) => f.ids)).toEqual([["a"], ["a", "b"]])
+    expect(result.current.draft.ids).toEqual(["a", "b"])
+  })
+
+  it("D4: digitação espera 300 ms; clique no meio leva o texto junto e não repete", () => {
+    vi.useFakeTimers()
+    const onApply = vi.fn()
+    const { result } = usa(onApply)
+    act(() => result.current.change((p) => ({ ...p, min: "1" }), { typing: true }))
+    act(() => result.current.change((p) => ({ ...p, min: "12" }), { typing: true }))
+    expect(onApply).not.toHaveBeenCalled()
+    act(() => { vi.advanceTimersByTime(300) })
+    expect(onApply).toHaveBeenCalledExactlyOnceWith({ ids: [], min: "12", max: "" })
+    act(() => result.current.change((p) => ({ ...p, min: "15" }), { typing: true }))
+    act(() => result.current.change(liga("a")))
+    act(() => { vi.advanceTimersByTime(1000) })
+    expect(onApply).toHaveBeenCalledTimes(2)
+    expect(onApply).toHaveBeenLastCalledWith({ ids: ["a"], min: "15", max: "" })
+  })
+
+  it("D4: mínimo maior que máximo fica no rascunho; cancelar e sair derrubam a espera", () => {
+    vi.useFakeTimers()
+    const onApply = vi.fn()
+    const { result, unmount } = usa(onApply)
+    act(() => result.current.change((p) => ({ ...p, min: "9", max: "5" }), { typing: true }))
+    expect(result.current.draft.min).toBe("9")
+    act(() => { vi.advanceTimersByTime(1000) })
+    act(() => result.current.change((p) => ({ ...p, max: "10" }), { typing: true }))
+    act(() => result.current.cancel())
+    act(() => { vi.advanceTimersByTime(1000) })
+    act(() => result.current.change((p) => ({ ...p, max: "11" }), { typing: true }))
+    unmount()
+    vi.advanceTimersByTime(1000)
+    expect(onApply).not.toHaveBeenCalled()
+  })
+})
