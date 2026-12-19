@@ -3,8 +3,8 @@
 /* Nova interface (D4): só vale com a classe `ui-d4` no <html>. */
 @import "../styles/d4-tokens.css";
 @import "../styles/d4-pieces.css";
-@import "../styles/d4-reports.css";
 @import "../styles/d4-campanha-nova.css";
+@import "../styles/d4-reports.css";
 /* Classes usadas só em strings em `design-tokens.ts` — precisam entrar no scan (v4: @source). */
 @source "../lib/design-tokens.ts";
 /* Cópias de backup no root: não participam do scan (evita utilitários "fantasma" / cache inválido). */
