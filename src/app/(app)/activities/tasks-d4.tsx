@@ -12,7 +12,6 @@ import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4Hint } from "@/components/crm/d4/d4-hint";
 import { D4FilterCard, D4FilterPanel, D4FilterPill } from "@/components/crm/d4/d4-filter-panel";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
   IconAdjustmentsHorizontal,

@@ -17,7 +17,6 @@ import {
   IconEyeOff,
   IconPencil,
   IconSearch,
-  IconX,
 } from "@tabler/icons-react";
 
 import { D4Avatar, D4Menu, D4Select, D4State } from "@/components/crm/d4";
