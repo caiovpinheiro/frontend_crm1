@@ -339,12 +339,13 @@ function DailyChart({ daily, maxDaily }: { daily: ReportsD4Daily[]; maxDaily: nu
   const plotRef = React.useRef<HTMLDivElement>(null);
   const [tip, setTip] = React.useState<{ date: string; x: number; flip: boolean } | null>(null);
   const tipDay = tip ? daily.find((d) => d.date === tip.date) : undefined;
-  const showTip = (date: string, el: HTMLElement) => {
-    const plot = plotRef.current?.getBoundingClientRect();
+  // offsetLeft/clientWidth (e não getBoundingClientRect): valem em qualquer escala da página.
+  const showTip = (date: string, day: HTMLElement) => {
+    const plot = plotRef.current;
     if (!plot) return;
-    const day = el.getBoundingClientRect();
-    const flip = day.left - plot.left > plot.width / 2;
-    setTip({ date, x: flip ? plot.right - day.left + 8 : day.right - plot.left + 8, flip });
+    const left = day.offsetLeft - (plot.firstElementChild?.scrollLeft ?? 0);
+    const flip = left > plot.clientWidth / 2;
+    setTip({ date, x: flip ? plot.clientWidth - left + 8 : left + day.offsetWidth + 8, flip });
   };
   return (
     <section className="d4-rp-card" aria-labelledby="d4-rp-chart-t">
