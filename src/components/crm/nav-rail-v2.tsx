@@ -71,6 +71,7 @@ import { SoftphoneNavIcon } from "@/features/softphone/components/softphone-nav-
 import { NavUnreadBadge } from "@/components/crm/nav-unread-badge";
 import { NavRailD4Button, NavRailD4Item } from "@/components/crm/nav-rail-d4-item";
 import { NavRailD4List } from "@/components/crm/nav-rail-d4-list";
+import { railMenuKeys } from "@/components/crm/nav-rail-menu-keys";
 import { NavRailModeMenu } from "@/components/crm/nav-rail-mode-menu";
 import { useActiveWidgetSlugs } from "@/features/widgets/hooks";
 import { useNavRailMode } from "@/hooks/use-nav-rail-mode";
@@ -508,7 +509,7 @@ export function NavRailV2({ className }: { className?: string }) {
             {brandMark}
           </DropdownMenuTrigger>
 
-          <DropdownMenuContent align="start" className={ACCOUNT_MENU_CONTENT}>
+          <DropdownMenuContent align="start" className={ACCOUNT_MENU_CONTENT} {...(d4 ? railMenuKeys : undefined)}>
             <div className="flex items-center gap-3 px-2 py-2">
               <div
                 className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl"
@@ -876,7 +877,7 @@ export function NavRailV2({ className }: { className?: string }) {
           )}
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent align="start" className={ACCOUNT_MENU_CONTENT}>
+        <DropdownMenuContent align="start" className={ACCOUNT_MENU_CONTENT} {...(d4 ? railMenuKeys : undefined)}>
           <div className="flex items-center gap-3 px-2 py-2">
             <UserAvatar name={displayName} imageUrl={userImage} size={36} />
             <div className="min-w-0">

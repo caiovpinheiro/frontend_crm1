@@ -4,6 +4,7 @@ import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { NavRailMode } from "@/hooks/use-nav-rail-mode";
+import { railMenuKeys } from "../nav-rail-menu-keys";
 import { NavRailModeMenu } from "../nav-rail-mode-menu";
 
 afterEach(cleanup);
@@ -30,5 +31,32 @@ describe("NavRailModeMenu", () => {
     checked()!.focus();
     fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
     expect(checked()!.textContent).toBe("Compacta");
+  });
+});
+
+describe("railMenuKeys", () => {
+  it("setas andam pelos itens e entram no modo escolhido; Esc fecha e devolve o foco", () => {
+    let closed = 0;
+    render(
+      <>
+        <button type="button" id="conta" onClick={() => closed++}>conta</button>
+        <div role="menu" aria-labelledby="conta" onKeyDown={railMenuKeys.onKeyDown}>
+          <button type="button" role="menuitem">Meu perfil</button>
+          <Host />
+          <button type="button" role="menuitem">Sair</button>
+        </div>
+      </>,
+    );
+    screen.getByText("Meu perfil").focus();
+    const down = () => fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    down();
+    expect(document.activeElement?.textContent).toBe("Híbrida");
+    down();
+    expect(document.activeElement?.textContent).toBe("Sair");
+    down();
+    expect(document.activeElement?.textContent).toBe("Meu perfil");
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    expect(closed).toBe(1);
+    expect(document.activeElement?.id).toBe("conta");
   });
 });

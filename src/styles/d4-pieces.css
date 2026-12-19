@@ -2474,10 +2474,11 @@
 .ui-d4 .d4-rail-open > [data-d4-rail-brand] { gap: 20px; margin-inline: 20px 12px; }
 .ui-d4 .d4-rail-org { min-width: 0; overflow: hidden; color: var(--nav-text-hover); font: 600 0.875rem/1.25rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-rail-mark { display: grid; width: 100%; height: 100%; place-items: center; border-radius: 12px; background: var(--primary); color: var(--primary-foreground); font: 700 1rem/1 var(--font-sans); }
-.ui-d4 .d4-rail [data-d4-rail-toggle] { right: -10px; bottom: -7px; width: 24px; height: 24px; box-shadow: 0 0 0 2px var(--color-sidebar); }
+.ui-d4 .d4-rail [data-d4-rail-toggle] { right: -12px; bottom: -8px; width: 24px; height: 24px; box-shadow: 0 0 0 2px var(--color-sidebar); }
 .ui-d4 .d4-rail-open [data-d4-rail-toggle] { right: auto; left: 24px; }
 .ui-d4 .d4-rail [data-d4-rail-toggle] > svg { width: 12px; height: 12px; }
-.ui-d4 [data-d4-rail-toggle]::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+/* Área de clique maior para fora; por dentro fica o logo, que abre outro menu. */
+.ui-d4 [data-d4-rail-toggle]::after { content: ""; position: absolute; inset: 0 -8px -8px 0; }
 /* Miolo: rola sozinho e esmaece na borda que tem mais itens. */
 .ui-d4 .d4-rail [data-d4-rail-list] { --d4-fade-t: 0px; --d4-fade-b: 0px; align-items: stretch; gap: 0; padding-block: 4px; scrollbar-gutter: auto; scroll-padding-block: 28px; }
 .ui-d4 [data-d4-rail-list][data-more-top] { --d4-fade-t: 24px; }
@@ -2550,7 +2551,7 @@
   .ui-d4 .d4-rail-zone + .d4-rail-zone::before, .ui-d4 [data-d4-rail-foot]::before { margin-block: 5px; }
 }
 @media (pointer: coarse) {
-  .ui-d4 [data-d4-rail-toggle]::after { inset: -12px; }
+  .ui-d4 [data-d4-rail-toggle]::after { inset: -6px -14px -14px -6px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ui-d4 .d4-rail-menu, .ui-d4 .d4-rail-item { transition: none; }
