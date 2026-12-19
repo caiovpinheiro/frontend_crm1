@@ -1,0 +1,822 @@
+"use client";
+
+/**
+ * Corpo de cada etapa da "Nova campanha" na nova interface (D4). Só
+ * apresentação: o estado e o POST ficam em `client-page.tsx`; a navegação e os
+ * erros, em `new-campaign-d4.tsx`.
+ */
+import * as React from "react";
+import Link from "next/link";
+import {
+  IconAlertCircle,
+  IconAlertTriangle,
+  IconFilter,
+  IconInfoCircle,
+  IconLoader2,
+  IconSearch,
+  IconUsersGroup,
+} from "@tabler/icons-react";
+
+import { formatWhatsapp } from "@/components/crm/message-bubble/media-helpers";
+import {
+  templateVariablesFromConfig,
+  templateVariablesOf,
+  templateVariableSlots,
+  type TemplateVariableInput,
+} from "@/components/automations/template-variables";
+import { renderTemplatePreview } from "@/lib/meta-whatsapp/build-template-components";
+import { MultiSelectPopover } from "@/features/dashboard-v2/components/multi-select-popover";
+import { describeFilters, LIFECYCLE_LABELS } from "@/features/campaigns/describe-filters";
+import { templateNeedsVariableMapping, useCampaignFieldOptions } from "@/features/campaigns/template-variable-mapper";
+import type { CampaignType, TemplateRow } from "@/features/campaigns/types";
+
+import type { NewCampaignD4Props } from "./new-campaign-d4";
+
+export type StepErrors = Partial<Record<string, string>>;
+
+export const TYPE_OPTIONS: { type: CampaignType; title: string; desc: string; label: string }[] = [
+  { type: "TEMPLATE", title: "Template Meta", desc: "Template aprovado via API oficial", label: "Template Meta" },
+  { type: "TEXT", title: "Texto livre", desc: "Mensagem de texto (janela 24h)", label: "Texto livre" },
+  { type: "AUTOMATION", title: "Automação", desc: "Fluxo com botões, tags e etapas", label: "Automação" },
+];
+
+export function providerPill(provider: string): string {
+  if (provider === "META_CLOUD_API") return "Meta Cloud API";
+  if (provider === "BAILEYS_MD") return "Baileys";
+  return provider;
+}
+
+export const tplKey = (t: { name: string; language: string }) => `${t.name}|${t.language}`;
+
+/** "2026-12-10T09:30" → "10/12 às 09:30" (sem passar por fuso). */
+export function shortWhen(scheduledAt: string): string {
+  const m = /^\d{4}-(\d{2})-(\d{2})T(\d{2}:\d{2})/.exec(scheduledAt);
+  return m ? `${m[2]}/${m[1]} às ${m[3]}` : "";
+}
+
+/** Busca nas listas longas (mais de 6 itens). */
+const SEARCH_FROM = 7;
+
+export function Callout({
+  tone,
+  icon: Icon,
+  title,
+  children,
+  role,
+}: {
+  tone: "info" | "warning" | "danger";
+  icon: React.ComponentType<{ "aria-hidden"?: boolean }>;
+  title?: string;
+  children: React.ReactNode;
+  role?: "alert" | "status";
+}) {
+  return (
+    <div className="d4-callout d4-cn-callout" data-d4-tone={tone} role={role}>
+      <Icon aria-hidden />
+      <div className="d4-callout-text">
+        {title ? <p className="d4-callout-title">{title}</p> : null}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function FieldError({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <p id={id} className="d4-ag-err d4-cn-err">
+      <IconAlertCircle aria-hidden />
+      <span>{children}</span>
+    </p>
+  );
+}
+
+function Opt({
+  name,
+  checked,
+  onChange,
+  title,
+  desc,
+  extra,
+  inputId,
+  describedBy,
+}: {
+  name: string;
+  checked: boolean;
+  onChange: () => void;
+  title: string;
+  desc?: React.ReactNode;
+  extra?: React.ReactNode;
+  inputId?: string;
+  describedBy?: string;
+}) {
+  return (
+    <label className="d4-cn-opt">
+      <input
+        type="radio"
+        id={inputId}
+        className="d4-cn-radio"
+        name={name}
+        checked={checked}
+        onChange={onChange}
+        aria-describedby={describedBy}
+      />
+      <span className="d4-cn-opt-b">
+        <span className="d4-cn-opt-t">{title}</span>
+        {desc ? <span className="d4-cn-opt-d">{desc}</span> : null}
+      </span>
+      {extra ? <span className="d4-cn-pill">{extra}</span> : null}
+    </label>
+  );
+}
+
+function SearchBox({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
+  return (
+    <div className="d4-cn-search">
+      <IconSearch aria-hidden />
+      <input
+        type="search"
+        className="d4-cn-input"
+        aria-label={label}
+        placeholder={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </div>
+  );
+}
+
+/* ───────────────────────── Etapa 1 · Público ───────────────────────── */
+
+function AudienceBox({ p }: { p: NewCampaignD4Props }) {
+  const a = p.audience;
+  if (a.status === "idle") return null;
+  if (a.status === "error") {
+    return (
+      <div className="d4-cn-count" role="status" data-d4-tone="danger">
+        <p className="d4-cn-count-t">Não foi possível contar os contatos.</p>
+        <button type="button" className="d4-btn" onClick={p.onAudienceRetry}>
+          Tentar de novo
+        </button>
+      </div>
+    );
+  }
+  if (a.status === "loading") {
+    return (
+      <div className="d4-cn-count" role="status">
+        <p className="d4-cn-count-t">
+          <IconLoader2 aria-hidden className="d4-cn-spin animate-spin" /> Contando contatos…
+        </p>
+      </div>
+    );
+  }
+  const sample = a.sample.slice(0, 5);
+  return (
+    <div className="d4-cn-count" role="status" data-d4-tone={a.count === 0 ? "warning" : undefined}>
+      <p className="d4-cn-count-n">
+        <strong>{a.count.toLocaleString("pt-BR")}</strong>
+        <span>{a.count === 1 ? "contato na audiência" : "contatos na audiência"}</span>
+      </p>
+      {sample.length > 0 ? (
+        <p className="d4-cn-sample">
+          Por exemplo:{" "}
+          {sample.map((c, i) => (
+            <React.Fragment key={c.id}>
+              {i > 0 ? ", " : ""}
+              <span className="d4-cn-ex">
+                {c.name}
+                {c.phone ? <small> {c.phone}</small> : null}
+              </span>
+            </React.Fragment>
+          ))}
+        </p>
+      ) : null}
+      <p className="d4-meta">A lista é refeita na hora do envio.</p>
+    </div>
+  );
+}
+
+export function StepAudience({ p, errors }: { p: NewCampaignD4Props; errors: StepErrors }) {
+  const { filters, options } = p;
+  const stages = options.pipelines.find((x) => x.id === filters.pipelineId)?.stages ?? [];
+  const nameErr = errors.name;
+  const segErr = errors.segment;
+  return (
+    <>
+      <div className="d4-ag-field" data-tour="campaign-create-name">
+        <label htmlFor="d4cn-name" className="d4-flabel">
+          Nome da campanha
+        </label>
+        <input
+          id="d4cn-name"
+          className="d4-cn-input"
+          value={p.name}
+          onChange={(e) => p.onNameChange(e.target.value)}
+          placeholder="Ex.: Black Friday 2026"
+          autoComplete="off"
+          aria-invalid={nameErr ? true : undefined}
+          aria-describedby={nameErr ? "d4cn-name-err" : "d4cn-name-hint"}
+        />
+        {nameErr ? (
+          <FieldError id="d4cn-name-err">{nameErr}</FieldError>
+        ) : (
+          <p id="d4cn-name-hint" className="d4-ag-hint">
+            Só o seu time vê este nome.
+          </p>
+        )}
+      </div>
+
+      <div className="d4-ag-field">
+        <span id="d4cn-aud-l" className="d4-flabel">
+          Quem vai receber
+        </span>
+        <div className="d4-seg d4-cn-seg" role="group" aria-labelledby="d4cn-aud-l">
+          <button
+            type="button"
+            className="d4-seg-item"
+            aria-pressed={p.audienceMode === "segment"}
+            onClick={() => p.onAudienceModeChange("segment")}
+          >
+            <IconUsersGroup aria-hidden />
+            <span>Segmento salvo</span>
+          </button>
+          <button
+            type="button"
+            className="d4-seg-item"
+            aria-pressed={p.audienceMode === "filters"}
+            onClick={() => p.onAudienceModeChange("filters")}
+          >
+            <IconFilter aria-hidden />
+            <span>Filtros</span>
+          </button>
+        </div>
+      </div>
+
+      {p.audienceMode === "segment" ? (
+        <fieldset className="d4-cn-opts" id="d4cn-segment" aria-describedby={segErr ? "d4cn-seg-err" : undefined}>
+          <legend className="d4-flabel">Segmento</legend>
+          {p.segments.loading ? (
+            <p className="d4-ag-hint" role="status">
+              Carregando segmentos…
+            </p>
+          ) : p.segments.items.length === 0 ? (
+            <p className="d4-ag-hint">
+              Nenhum segmento salvo ainda. <Link href="/campaigns/segments">Gerenciar segmentos</Link>
+            </p>
+          ) : (
+            <>
+              {p.segments.items.map((s, i) => (
+                <Opt
+                  key={s.id}
+                  name="d4cn-segment"
+                  inputId={i === 0 ? "d4cn-segment-first" : undefined}
+                  checked={p.segmentId === s.id}
+                  onChange={() => p.onSegmentChange(s.id)}
+                  title={s.name}
+                  desc={describeFilters(s.filters, options)}
+                  describedBy={segErr ? "d4cn-seg-err" : undefined}
+                />
+              ))}
+              <p className="d4-ag-hint">
+                <Link href="/campaigns/segments">Gerenciar segmentos</Link>
+              </p>
+            </>
+          )}
+          {segErr ? <FieldError id="d4cn-seg-err">{segErr}</FieldError> : null}
+        </fieldset>
+      ) : (
+        <div className="d4-cn-filters">
+          <div className="d4-cn-pops">
+            <MultiSelectPopover
+              triggerClassName="d4-cn-pop"
+              label="Tags"
+              options={options.tags.map((t) => ({ value: t.id, label: t.name, color: t.color }))}
+              selected={filters.tagIds ?? []}
+              onChange={(next) => p.onFiltersChange((f) => ({ ...f, tagIds: next.length ? next : undefined }))}
+            />
+            <MultiSelectPopover
+              triggerClassName="d4-cn-pop"
+              label="Responsável"
+              options={options.users.map((u) => ({ value: u.id, label: u.name }))}
+              selected={filters.dealOwnerId ? [filters.dealOwnerId] : []}
+              onChange={(next) => p.onFiltersChange((f) => ({ ...f, dealOwnerId: next[next.length - 1] }))}
+            />
+            <MultiSelectPopover
+              triggerClassName="d4-cn-pop"
+              label="Pipeline"
+              options={options.pipelines.map((x) => ({ value: x.id, label: x.name }))}
+              selected={filters.pipelineId ? [filters.pipelineId] : []}
+              onChange={(next) =>
+                p.onFiltersChange((f) => ({ ...f, pipelineId: next[next.length - 1], stageIds: undefined }))
+              }
+            />
+            {filters.pipelineId ? (
+              <MultiSelectPopover
+                triggerClassName="d4-cn-pop"
+                label="Etapas"
+                options={stages.map((s) => ({ value: s.id, label: s.name }))}
+                selected={filters.stageIds ?? []}
+                onChange={(next) => p.onFiltersChange((f) => ({ ...f, stageIds: next.length ? next : undefined }))}
+              />
+            ) : null}
+          </div>
+          <div className="d4-cn-row2">
+            <div className="d4-ag-field">
+              <label htmlFor="d4cn-life" className="d4-flabel">
+                Estágio de vida
+              </label>
+              <select
+                id="d4cn-life"
+                className="d4-ag-select d4-cn-sel"
+                value={filters.lifecycleStage ?? ""}
+                onChange={(e) => p.onFiltersChange((f) => ({ ...f, lifecycleStage: e.target.value || undefined }))}
+              >
+                <option value="">Todos</option>
+                {Object.entries(LIFECYCLE_LABELS).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="d4-ag-field">
+              <label htmlFor="d4cn-since" className="d4-flabel">
+                Criado desde
+              </label>
+              <input
+                id="d4cn-since"
+                type="date"
+                className="d4-cn-input"
+                value={filters.createdAfter ?? ""}
+                onChange={(e) => p.onFiltersChange((f) => ({ ...f, createdAfter: e.target.value || undefined }))}
+              />
+            </div>
+          </div>
+          <label className="d4-cn-check">
+            <input
+              type="checkbox"
+              className="d4-check"
+              checked={!!filters.hasPhone}
+              onChange={(e) => p.onFiltersChange((f) => ({ ...f, hasPhone: e.target.checked || undefined }))}
+            />
+            <span>Apenas contatos com telefone (obrigatório p/ WhatsApp)</span>
+          </label>
+        </div>
+      )}
+
+      <AudienceBox p={p} />
+    </>
+  );
+}
+
+/* ───────────────────────── Prévia da mensagem ───────────────────────── */
+
+type FieldOptions = { value: string; label: string }[];
+
+/** Rótulo do campo do CRM escolhido para a variável (o que aparece no balão). */
+export function fieldTokenLabel(token: string, fields: FieldOptions): string {
+  const t = token.trim();
+  const known = fields.find((f) => f.value === t);
+  if (known) return known.label;
+  const cf = /^\{\{dealCustomFields\.([^}]+)\}\}$/.exec(t);
+  return cf ? `Negócio: ${cf[1]}` : t;
+}
+
+/** Texto do template com `{{n}}` mapeado vira `{Rótulo}`; sem mapa, fica `{{n}}`. */
+export function previewParts(
+  tpl: TemplateRow,
+  components: unknown,
+  fields: FieldOptions,
+): { header: string; body: string } {
+  const slots = templateVariableSlots(tpl.bodyPreview, tpl.headerPreview, tpl.buttons);
+  const vars: TemplateVariableInput[] = templateVariablesFromConfig(slots, components)
+    .filter((v) => (v.value ?? "").trim() !== "")
+    .map((v) => ({ ...v, value: `{${fieldTokenLabel(v.value, fields)}}` }));
+  return {
+    header: renderTemplatePreview(tpl.headerPreview, templateVariablesOf(vars, "header")),
+    body: renderTemplatePreview(tpl.bodyPreview, templateVariablesOf(vars, "body")),
+  };
+}
+
+export function MessagePreview({ p }: { p: NewCampaignD4Props }) {
+  const tpl = p.selectedTemplate;
+  const { fieldOptions } = useCampaignFieldOptions(templateNeedsVariableMapping(tpl));
+  let inner: React.ReactNode;
+  if (p.type === "AUTOMATION") {
+    inner = <p className="d4-meta">O conteúdo vem da automação escolhida.</p>;
+  } else if (p.type === "TEXT") {
+    inner = p.textContent.trim() ? (
+      <div className="d4-bub-row" data-dir="out">
+        <div className="d4-bub d4-cn-bub" data-dir="out">
+          {formatWhatsapp(p.textContent)}
+        </div>
+      </div>
+    ) : (
+      <p className="d4-meta">Digite a mensagem para ver a prévia.</p>
+    );
+  } else if (!tpl) {
+    inner = <p className="d4-meta">Escolha um template para ver a prévia da mensagem.</p>;
+  } else {
+    const { header, body } = previewParts(tpl, p.templateComponents?.components, fieldOptions);
+    const hf = String(tpl.headerFormat ?? "").toUpperCase();
+    const media = hf === "IMAGE" ? "imagem" : hf === "VIDEO" ? "vídeo" : hf === "DOCUMENT" ? "documento" : "";
+    const buttons = (tpl.buttons ?? []).filter((b) => b?.text);
+    inner = (
+      <div className="d4-bub-row" data-dir="out">
+        <div className="d4-bub d4-cn-bub" data-dir="out">
+          <p className="d4-bub-tplh">
+            <span className="d4-bub-pill" data-kind="tpl">
+              Template · {tpl.name}
+            </span>
+          </p>
+          {media ? <p className="d4-cn-bub-media">Cabeçalho com {media}</p> : null}
+          {header ? <p className="d4-cn-bub-h">{formatWhatsapp(header)}</p> : null}
+          {body ? <p className="d4-cn-bub-b">{formatWhatsapp(body)}</p> : null}
+          {buttons.length > 0 ? (
+            <ul className="d4-cn-bub-btns">
+              {buttons.map((b, i) => (
+                <li key={`${b.text}-${i}`}>{b.text}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <section className="d4-cn-preview" aria-label="Prévia da mensagem">
+      <h3 className="d4-flabel">Prévia da mensagem</h3>
+      {inner}
+    </section>
+  );
+}
+
+/* ───────────────────────── Etapa 2 · Mensagem ───────────────────────── */
+
+const CATEGORY_LABELS: Record<string, string> = {
+  MARKETING: "Marketing",
+  UTILITY: "Utilidade",
+  AUTHENTICATION: "Autenticação",
+};
+
+function TemplateList({ p, errors }: { p: NewCampaignD4Props; errors: StepErrors }) {
+  const [q, setQ] = React.useState("");
+  const err = errors.template;
+  const approved = p.templates.items.filter((t) => t.status === "APPROVED");
+  const needle = q.trim().toLowerCase();
+  const shown = needle
+    ? approved.filter((t) => `${t.name} ${t.bodyPreview ?? ""}`.toLowerCase().includes(needle))
+    : approved;
+
+  if (!p.channelChosen) return <p className="d4-ag-hint">Escolha o canal para ver os templates.</p>;
+  if (p.templates.loading)
+    return (
+      <p className="d4-ag-hint" role="status">
+        Carregando templates…
+      </p>
+    );
+  if (p.templates.error)
+    return (
+      <div className="d4-cn-inline">
+        <p className="d4-ag-err">Não foi possível carregar os templates.</p>
+        <button type="button" className="d4-btn" onClick={p.templates.onRetry}>
+          Tentar de novo
+        </button>
+      </div>
+    );
+  if (approved.length === 0)
+    return <p className="d4-ag-hint">Nenhum template aprovado neste canal. Crie e aprove um na Meta.</p>;
+  return (
+    <>
+      {approved.length >= SEARCH_FROM ? <SearchBox value={q} onChange={setQ} label="Buscar template" /> : null}
+      <div className="d4-cn-scroll">
+        {shown.map((t, i) => (
+          <Opt
+            key={tplKey(t)}
+            name="d4cn-tpl"
+            inputId={i === 0 ? "d4cn-template-first" : undefined}
+            checked={p.selectedTemplateKey === tplKey(t)}
+            onChange={() => p.onTemplatePick(t)}
+            title={t.name}
+            desc={
+              <>
+                <span className="d4-meta">
+                  {t.language}
+                  {t.category ? ` · ${CATEGORY_LABELS[t.category.toUpperCase()] ?? t.category}` : ""}
+                </span>
+                {t.bodyPreview ? <span className="d4-cn-clamp">{t.bodyPreview}</span> : null}
+              </>
+            }
+            describedBy={err ? "d4cn-tpl-err" : undefined}
+          />
+        ))}
+        {shown.length === 0 ? <p className="d4-ag-hint">Nenhum template com esse nome.</p> : null}
+      </div>
+    </>
+  );
+}
+
+function AutomationList({ p, errors }: { p: NewCampaignD4Props; errors: StepErrors }) {
+  const [q, setQ] = React.useState("");
+  const err = errors.automation;
+  const active = p.automations.items.filter((a) => a.active);
+  const needle = q.trim().toLowerCase();
+  const shown = needle ? active.filter((a) => a.name.toLowerCase().includes(needle)) : active;
+  if (p.automations.loading)
+    return (
+      <p className="d4-ag-hint" role="status">
+        Carregando automações…
+      </p>
+    );
+  return (
+    <>
+      {active.length === 0 ? (
+        <p className="d4-ag-hint">Nenhuma automação ativa.</p>
+      ) : (
+        <>
+          {active.length >= SEARCH_FROM ? <SearchBox value={q} onChange={setQ} label="Buscar automação" /> : null}
+          <div className="d4-cn-scroll">
+            {shown.map((a, i) => (
+              <Opt
+                key={a.id}
+                name="d4cn-aut"
+                inputId={i === 0 ? "d4cn-automation-first" : undefined}
+                checked={p.automationId === a.id}
+                onChange={() => p.onAutomationChange(a.id)}
+                title={a.name}
+                describedBy={err ? "d4cn-aut-err" : undefined}
+              />
+            ))}
+          </div>
+        </>
+      )}
+      <p className="d4-ag-hint">
+        {p.useLastConversationChannel
+          ? "Cada contato entra no fluxo pelo canal da última conversa."
+          : "Cada contato da audiência entra no fluxo ao receber o disparo. O envio sai pelo canal escolhido."}
+      </p>
+    </>
+  );
+}
+
+export function StepMessage({ p, errors, attempted }: { p: NewCampaignD4Props; errors: StepErrors; attempted: boolean }) {
+  const chErr = errors.channel;
+  return (
+    <div className="d4-cn-msg">
+      <div className="d4-cn-col">
+        <fieldset className="d4-cn-opts">
+          <legend className="d4-flabel">Tipo</legend>
+          {TYPE_OPTIONS.map((o) => (
+            <Opt
+              key={o.type}
+              name="d4cn-type"
+              checked={p.type === o.type}
+              onChange={() => p.onTypeChange(o.type)}
+              title={o.title}
+              desc={o.desc}
+            />
+          ))}
+        </fieldset>
+
+        <fieldset className="d4-cn-opts" id="d4cn-channel" aria-describedby={chErr ? "d4cn-ch-err" : undefined}>
+          <legend className="d4-flabel">Canal de envio</legend>
+          {p.channels.loading ? (
+            <p className="d4-ag-hint" role="status">
+              Carregando canais…
+            </p>
+          ) : (
+            <>
+              <Opt
+                name="d4cn-channel"
+                inputId="d4cn-channel-first"
+                checked={p.useLastConversationChannel}
+                onChange={() => p.onChannelChange({ useLast: true, channelId: "" })}
+                title="Último canal conversado"
+                desc="Usa o canal da última conversa de cada contato."
+                extra="Por contato"
+                describedBy={chErr ? "d4cn-ch-err" : undefined}
+              />
+              {p.channels.items.length === 0 ? (
+                <p className="d4-ag-hint">
+                  Nenhum canal compatível conectado. Conecte um canal WhatsApp em Configurações → Canais.
+                </p>
+              ) : (
+                p.channels.items.map((ch) => (
+                  <Opt
+                    key={ch.id}
+                    name="d4cn-channel"
+                    checked={!p.useLastConversationChannel && p.channelId === ch.id}
+                    onChange={() => p.onChannelChange({ useLast: false, channelId: ch.id })}
+                    title={ch.name}
+                    extra={providerPill(ch.provider)}
+                    describedBy={chErr ? "d4cn-ch-err" : undefined}
+                  />
+                ))
+              )}
+            </>
+          )}
+          {chErr ? <FieldError id="d4cn-ch-err">{chErr}</FieldError> : null}
+        </fieldset>
+
+        {p.type === "TEMPLATE" ? (
+          <>
+            <fieldset className="d4-cn-opts" id="d4cn-template" aria-describedby={errors.template ? "d4cn-tpl-err" : undefined}>
+              <legend className="d4-flabel">Template aprovado (Meta)</legend>
+              <TemplateList p={p} errors={errors} />
+              {errors.template ? <FieldError id="d4cn-tpl-err">{errors.template}</FieldError> : null}
+            </fieldset>
+            <div className="d4-ag-field">
+              <label htmlFor="d4cn-lang" className="d4-flabel">
+                Idioma
+              </label>
+              <input
+                id="d4cn-lang"
+                className="d4-cn-input"
+                value={p.templateLanguage}
+                onChange={(e) => p.onTemplateLanguageChange(e.target.value)}
+                placeholder="pt_BR"
+                autoComplete="off"
+              />
+            </div>
+            <div id="d4cn-mapping">{p.mapper(attempted)}</div>
+          </>
+        ) : p.type === "AUTOMATION" ? (
+          <fieldset className="d4-cn-opts" id="d4cn-automation" aria-describedby={errors.automation ? "d4cn-aut-err" : undefined}>
+            <legend className="d4-flabel">Automação</legend>
+            <AutomationList p={p} errors={errors} />
+            {errors.automation ? <FieldError id="d4cn-aut-err">{errors.automation}</FieldError> : null}
+          </fieldset>
+        ) : (
+          <div className="d4-ag-field">
+            <label htmlFor="d4cn-text" className="d4-flabel">
+              Mensagem
+            </label>
+            <textarea
+              id="d4cn-text"
+              className="d4-cn-input d4-cn-textarea"
+              value={p.textContent}
+              onChange={(e) => p.onTextChange(e.target.value)}
+              placeholder="Digite a mensagem que será enviada..."
+              aria-invalid={errors.text ? true : undefined}
+              aria-describedby={errors.text ? "d4cn-text-err" : undefined}
+            />
+            {errors.text ? <FieldError id="d4cn-text-err">{errors.text}</FieldError> : null}
+          </div>
+        )}
+      </div>
+      <MessagePreview p={p} />
+    </div>
+  );
+}
+
+/* ───────────────────────── Etapa 3 · Agendamento ───────────────────────── */
+
+export function StepSchedule({
+  p,
+  errors,
+  when,
+  onWhenChange,
+  nowMs,
+  onTouch,
+}: {
+  p: NewCampaignD4Props;
+  errors: StepErrors;
+  when: "now" | "date";
+  onWhenChange: (w: "now" | "date") => void;
+  nowMs: number;
+  onTouch: () => void;
+}) {
+  const max = p.type === "TEXT" ? 20 : 80;
+  const dateErr = errors.date;
+  const picked = when === "date" && p.scheduledAt ? p.scheduledAt : "";
+  const ms = picked ? new Date(picked).getTime() : NaN;
+  const past = !Number.isNaN(ms) && ms < nowMs;
+  const hh = picked ? Number(picked.slice(11, 13)) : NaN;
+  const offHours = !past && !Number.isNaN(hh) && (hh >= 20 || hh < 8);
+  return (
+    <>
+      <fieldset className="d4-cn-opts">
+        <legend className="d4-flabel">Quando enviar</legend>
+        <Opt
+          name="d4cn-when"
+          checked={when === "now"}
+          onChange={() => onWhenChange("now")}
+          title="Ao lançar a campanha"
+          desc="Começa quando você abrir a campanha e tocar em Lançar."
+        />
+        <Opt
+          name="d4cn-when"
+          checked={when === "date"}
+          onChange={() => onWhenChange("date")}
+          title="Agendar"
+          desc="Depois de lançada, espera até o dia e a hora escolhidos."
+        />
+      </fieldset>
+
+      {when === "date" ? (
+        <div className="d4-ag-field">
+          <label htmlFor="d4cn-date" className="d4-flabel">
+            Dia e hora
+          </label>
+          <input
+            id="d4cn-date"
+            type="datetime-local"
+            className="d4-cn-input"
+            value={p.scheduledAt}
+            onChange={(e) => {
+              onTouch();
+              p.onScheduledAtChange(e.target.value);
+            }}
+            aria-invalid={dateErr ? true : undefined}
+            aria-describedby={dateErr ? "d4cn-date-err" : "d4cn-date-hint"}
+          />
+          {dateErr ? (
+            <FieldError id="d4cn-date-err">{dateErr}</FieldError>
+          ) : (
+            <p id="d4cn-date-hint" className="d4-ag-hint">
+              No horário deste computador.
+            </p>
+          )}
+        </div>
+      ) : null}
+
+      {past ? (
+        <Callout tone="warning" icon={IconAlertTriangle} role="status">
+          <p>Esta data já passou. A campanha vai sair assim que for lançada.</p>
+        </Callout>
+      ) : null}
+      {offHours ? (
+        <Callout tone="info" icon={IconInfoCircle} role="status">
+          <p>Fora do horário comercial. Este envio começa às {picked.slice(11, 16)}. Você pode manter se quiser.</p>
+        </Callout>
+      ) : null}
+
+      <div className="d4-ag-field">
+        <label htmlFor="d4cn-rate" className="d4-flabel">
+          Velocidade de envio: <output htmlFor="d4cn-rate">{p.sendRate} msgs/s</output>
+        </label>
+        <input
+          id="d4cn-rate"
+          type="range"
+          className="d4-cn-range"
+          min={1}
+          max={max}
+          value={p.sendRate}
+          onChange={(e) => p.onSendRateChange(Number(e.target.value))}
+          aria-describedby="d4cn-rate-hint"
+        />
+        <p id="d4cn-rate-hint" className="d4-ag-hint">
+          De 1 a {max} mensagens por segundo{p.type === "TEXT" ? " (texto livre vai até 20)" : ""}.
+        </p>
+      </div>
+    </>
+  );
+}
+
+/* ───────────────────────── Etapa 4 · Revisão ───────────────────────── */
+
+export function StepReview({
+  p,
+  facts,
+}: {
+  p: NewCampaignD4Props;
+  facts: { label: string; value: string }[];
+}) {
+  const a = p.audience;
+  return (
+    <>
+      <dl className="d4-cn-facts">
+        {facts.map((f) => (
+          <div key={f.label}>
+            <dt>{f.label}</dt>
+            <dd>{f.value || "—"}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <section className="d4-cn-review-box" aria-labelledby="d4cn-who">
+        <h3 id="d4cn-who" className="d4-flabel">
+          Quem recebe
+        </h3>
+        <AudienceBox p={p} />
+        {a.status === "ready" && a.count === 0 ? (
+          <Callout tone="warning" icon={IconAlertTriangle}>
+            <p>Nenhum contato atende a este público agora. Você ainda pode criar a campanha.</p>
+          </Callout>
+        ) : null}
+        <p className="d4-meta">{describeFilters(p.effectiveFilters, p.options)}</p>
+      </section>
+
+      <MessagePreview p={p} />
+
+      <Callout tone="info" icon={IconInfoCircle}>
+        <p>A campanha é criada como rascunho. Nada é enviado agora: para enviar, abra a campanha e toque em Lançar.</p>
+      </Callout>
+
+      {p.error ? (
+        <Callout tone="danger" icon={IconAlertCircle} role="alert">
+          <p>{p.error}</p>
+        </Callout>
+      ) : null}
+    </>
+  );
+}

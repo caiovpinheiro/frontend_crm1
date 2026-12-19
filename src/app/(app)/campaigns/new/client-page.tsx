@@ -28,6 +28,7 @@ import {
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { PageTourButton } from "@/features/product-tour";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import {
   useAudienceOptions,
@@ -52,7 +53,9 @@ import type {
   CampaignTemplateComponentsPayload,
   CampaignType,
   CreateCampaignBody,
+  TemplateRow,
 } from "@/features/campaigns/types";
+import { NewCampaignD4, type D4Audience } from "./new-campaign-d4";
 
 type StepId = 1 | 2 | 3;
 
@@ -106,6 +109,7 @@ function providerPill(provider: string): string {
 
 export default function NewCampaignClientPage() {
   const router = useRouter();
+  const d4 = useUiD4Active();
   const { status: authStatus } = useSession();
   const isAuth = authStatus === "authenticated";
 
@@ -131,6 +135,8 @@ export default function NewCampaignClientPage() {
     useState<CampaignTemplateComponentsPayload | null>(null);
   const [textContent, setTextContent] = useState("");
   const [automationId, setAutomationId] = useState("");
+  // Só na D4: o template escolhido é `nome|idioma` (o mesmo nome pode existir em mais de um idioma).
+  const [d4TplKey, setD4TplKey] = useState("");
 
   const onTemplateComponentsChange = useCallback(
     (payload: CampaignTemplateComponentsPayload | null) => {
@@ -190,18 +196,22 @@ export default function NewCampaignClientPage() {
   }, [audienceMode, segmentId, segmentsQuery.data, filters]);
 
   useEffect(() => {
-    if (step !== 2 || !effectiveFilters) return;
+    // Clássica: só no passo 2. D4: em qualquer etapa, para a revisão nunca mostrar número velho.
+    if ((!d4 && step !== 2) || !effectiveFilters) return;
     const t = setTimeout(() => {
       preview.mutate(effectiveFilters);
     }, 400);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, JSON.stringify(effectiveFilters)]);
+  }, [step, d4, JSON.stringify(effectiveFilters)]);
 
-  const selectedTemplate = useMemo(
-    () => (templatesQuery.data ?? []).find((t) => t.name === templateName) ?? null,
-    [templatesQuery.data, templateName],
-  );
+  const selectedTemplate = useMemo(() => {
+    const list = templatesQuery.data ?? [];
+    if (d4 && d4TplKey) {
+      return list.find((t) => `${t.name}|${t.language}` === d4TplKey) ?? null;
+    }
+    return list.find((t) => t.name === templateName) ?? null;
+  }, [templatesQuery.data, templateName, d4, d4TplKey]);
 
   const templateMappingIncomplete = useMemo(() => {
     if (type !== "TEMPLATE" || !selectedTemplate) return false;
@@ -300,6 +310,102 @@ export default function NewCampaignClientPage() {
   }
 
   const stepMeta = STEPS[step - 1];
+
+  if (d4) {
+    const sig = JSON.stringify(effectiveFilters);
+    const sameQuery = preview.variables !== undefined && JSON.stringify(preview.variables) === sig;
+    const audience: D4Audience = !effectiveFilters
+      ? { status: "idle" }
+      : sameQuery && preview.isError
+        ? { status: "error" }
+        : sameQuery && preview.isSuccess && preview.data
+          ? { status: "ready", count: preview.data.count, sample: preview.data.sample ?? [] }
+          : { status: "loading" };
+    const clearTemplate = () => {
+      setTemplateName("");
+      setTemplateComponents(null);
+      setD4TplKey("");
+    };
+    return (
+      <NewCampaignD4
+        name={name}
+        onNameChange={setName}
+        type={type}
+        onTypeChange={(t) => {
+          if (t === type) return;
+          setType(t);
+          setChannelId("");
+          clearTemplate();
+          if (t === "TEXT") setSendRate((r) => Math.min(r, 20));
+        }}
+        channels={{ loading: channelsQuery.isLoading, items: availableChannels }}
+        useLastConversationChannel={useLastConversationChannel}
+        channelId={channelId}
+        channelChosen={useLastConversationChannel || Boolean(channelId)}
+        onChannelChange={({ useLast, channelId: id }) => {
+          if (useLast === useLastConversationChannel && id === channelId) return;
+          setUseLastConversationChannel(useLast);
+          setChannelId(id);
+          clearTemplate();
+        }}
+        audienceMode={audienceMode}
+        onAudienceModeChange={setAudienceMode}
+        segments={{ loading: segmentsQuery.isLoading, items: segmentsQuery.data ?? [] }}
+        segmentId={segmentId}
+        onSegmentChange={setSegmentId}
+        filters={filters}
+        onFiltersChange={setFilters}
+        options={{ tags, pipelines, users }}
+        effectiveFilters={effectiveFilters}
+        audience={audience}
+        onAudienceRetry={() => {
+          if (effectiveFilters) preview.mutate(effectiveFilters);
+        }}
+        templates={{
+          loading: templatesQuery.isLoading,
+          error: templatesQuery.isError,
+          items: templatesQuery.data ?? [],
+          onRetry: () => void templatesQuery.refetch(),
+        }}
+        selectedTemplate={selectedTemplate}
+        selectedTemplateKey={d4TplKey}
+        templateName={templateName}
+        templateLanguage={templateLanguage}
+        templateComponents={templateComponents}
+        mappingIncomplete={templateMappingIncomplete}
+        onTemplatePick={(t: TemplateRow) => {
+          setTemplateName(t.name);
+          setTemplateComponents(null);
+          if (t.language) setTemplateLanguage(t.language);
+          setD4TplKey(`${t.name}|${t.language}`);
+        }}
+        onTemplateLanguageChange={setTemplateLanguage}
+        mapper={(showErrors) =>
+          selectedTemplate && templateNeedsVariableMapping(selectedTemplate) ? (
+            <CampaignTemplateVariableMapper
+              template={selectedTemplate}
+              onChange={onTemplateComponentsChange}
+              variant="d4"
+              showErrors={showErrors}
+            />
+          ) : null
+        }
+        automations={{ loading: automationsQuery.isLoading, items: automationsQuery.data ?? [] }}
+        automationId={automationId}
+        onAutomationChange={setAutomationId}
+        textContent={textContent}
+        onTextChange={setTextContent}
+        sendRate={sendRate}
+        onSendRateChange={setSendRate}
+        scheduledAt={scheduledAt}
+        onScheduledAtChange={setScheduledAt}
+        // Até a troca de página, criar de novo duplicaria a campanha.
+        pending={createMutation.isPending || createMutation.isSuccess}
+        error={error}
+        onCreate={handleCreate}
+      />
+    );
+  }
 
   return (
     <FormDialog
