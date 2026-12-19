@@ -58,11 +58,11 @@ function Campos({ estado }: { estado: Estado }) {
       <D4Field label="Telefone" error={e("Telefone incompleto.")} disabled={off}>
         <D4PhoneInput defaultValue={erro ? "(11) 9999" : "(11) 98888-7766"} readOnly={ro} />
       </D4Field>
-      <D4Switch checked={liga} onCheckedChange={setLiga} disabled={off || ro} label="Receber avisos" description="Enviamos um e-mail por dia." />
-      <D4Checkbox disabled={off || ro} defaultChecked label="Aceito os termos" description={e("É preciso aceitar para continuar.")} />
+      <D4Switch checked={liga} onCheckedChange={setLiga} disabled={off} readOnly={ro} label="Receber avisos" description="Enviamos um e-mail por dia." />
+      <D4Checkbox disabled={off} readOnly={ro} defaultChecked label="Aceito os termos" description={e("É preciso aceitar para continuar.")} />
       <D4OptionGroup legend="Canal preferido" columns={2} required error={e("Escolha um canal.")}>
-        <D4OptionCard name={`canal-${estado}`} title="E-mail" description="Respostas em até 1 dia" icon={<IconMail aria-hidden />} defaultChecked={!erro} disabled={off || ro} />
-        <D4OptionCard name={`canal-${estado}`} title="Telefone" description="Ligação rápida" icon={<IconPhone aria-hidden />} disabled={off || ro} />
+        <D4OptionCard name={`canal-${estado}`} title="E-mail" description="Respostas em até 1 dia" icon={<IconMail aria-hidden />} defaultChecked={!erro} disabled={off} readOnly={ro} />
+        <D4OptionCard name={`canal-${estado}`} title="Telefone" description="Ligação rápida" icon={<IconPhone aria-hidden />} disabled={off} readOnly={ro} />
       </D4OptionGroup>
       <D4Field label="Anexos" optional disabled={off}>
         <D4FileField
@@ -83,7 +83,7 @@ function Campos({ estado }: { estado: Estado }) {
 
 export function SecCampos() {
   return (
-    <Sec id="campos" title="Campos" hint="Todos os campos nos estados normal, com erro, desabilitado e só leitura (interruptor, caixa e cartão não têm “só leitura”: ficam como no normal).">
+    <Sec id="campos" title="Campos" hint="Todos os campos nos estados normal, com erro, desabilitado e só leitura.">
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 2xl:grid-cols-4">
         {ESTADOS.map(([estado, nome]) => (
           <div key={estado} className="flex flex-col gap-2">

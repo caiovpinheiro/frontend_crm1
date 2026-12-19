@@ -65,6 +65,8 @@ export function SecJanela() {
     setTam(t)
     setCaso(c)
     setBusy(c === "busy")
+    // "Duas empilhadas" abre as duas de uma vez (a segunda fica na frente).
+    setSegunda(c === "empilhada")
   }
 
   useEffect(() => {
@@ -117,15 +119,7 @@ export function SecJanela() {
             </p>
           ))
         ) : (
-          <Formulario
-            extra={
-              caso === "empilhada" ? (
-                <button type="button" className="d4-btn" onClick={() => setSegunda(true)}>
-                  Abrir a segunda janela
-                </button>
-              ) : null
-            }
-          />
+          <Formulario />
         )}
       </FormDialog>
       <FormDialog
