@@ -260,6 +260,11 @@ const DropdownMenuContentClassic = React.forwardRef<
 });
 DropdownMenuContentClassic.displayName = "DropdownMenuContentClassic";
 
+function assignRef<T>(ref: React.Ref<T> | undefined, node: T | null) {
+  if (typeof ref === "function") ref(node);
+  else if (ref) ref.current = node;
+}
+
 /** D4: posição, Esc e clique fora pela camada única, e portal dentro da janela aberta. */
 const DropdownMenuContentD4 = React.forwardRef<
   HTMLDivElement,
@@ -273,9 +278,8 @@ const DropdownMenuContentD4 = React.forwardRef<
 
   const mergedRef = React.useCallback(
     (node: HTMLDivElement | null) => {
-      (contentRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
-      if (typeof ref === "function") ref(node);
-      else if (ref != null) ref.current = node;
+      assignRef(contentRef, node);
+      assignRef(ref, node);
     },
     [ref, contentRef]
   );
