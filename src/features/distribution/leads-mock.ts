@@ -4,6 +4,7 @@
  */
 
 import type {
+  LeadsDepartmentSummaryDto,
   LeadsHistoryResponse,
   LeadsParticipantsResponse,
   LeadsSettingsResponse,
@@ -40,6 +41,7 @@ export const MOCK_LEADS_PARTICIPANTS: LeadsParticipantsResponse = {
       note: "Fecha bem no período da manhã.",
       slots: slotsFor(3, ago(8)),
       totalReceived: 42,
+      eligibility: { eligibleNow: true, reason: "RULES_OFF", override: null },
       departments: [{ id: "d-com", name: "Comercial" }],
       createdAt: ago(60 * 24 * 7),
       updatedAt: ago(60),
@@ -54,7 +56,8 @@ export const MOCK_LEADS_PARTICIPANTS: LeadsParticipantsResponse = {
       note: "",
       slots: slotsFor(1, ago(32)),
       totalReceived: 14,
-      departments: [{ id: "d-fin", name: "Financeiro" }],
+      eligibility: { eligibleNow: false, reason: "OVERRIDE_INELIGIBLE", override: { eligible: false, startsAt: ago(20), endsAt: new Date(Date.now() + 100 * 60_000).toISOString() } },
+      departments: [{ id: "d-pre", name: "Pré-vendas" }],
       createdAt: ago(60 * 24 * 7),
       updatedAt: ago(90),
     },
@@ -68,15 +71,53 @@ export const MOCK_LEADS_PARTICIPANTS: LeadsParticipantsResponse = {
       note: "Afastada até o fim do mês.",
       slots: slotsFor(0, null),
       totalReceived: 27,
+      eligibility: { eligibleNow: false, reason: "INACTIVE", override: null },
       departments: [],
       createdAt: ago(60 * 24 * 6),
       updatedAt: ago(200),
     },
+    {
+      userId: "u-mock-12",
+      name: "Tiago Moreira",
+      email: "tiago@example.com",
+      avatarUrl: null,
+      status: "ACTIVE",
+      weight: 5,
+      note: "",
+      slots: slotsFor(5, ago(15)),
+      totalReceived: 19,
+      eligibility: { eligibleNow: true, reason: "RULES_OFF", override: null },
+      departments: [{ id: "d-pre", name: "Pré-vendas" }, { id: "d-com", name: "Comercial" }],
+      createdAt: ago(60 * 24 * 5),
+      updatedAt: ago(30),
+    },
+    {
+      userId: "u-mock-4",
+      name: "Diego Rocha",
+      email: "diego@example.com",
+      avatarUrl: null,
+      status: "ACTIVE",
+      weight: 0,
+      note: "",
+      slots: slotsFor(0, null),
+      totalReceived: 3,
+      eligibility: { eligibleNow: false, reason: "WEIGHT_ZERO", override: null },
+      departments: [{ id: "d-sup", name: "Suporte" }],
+      createdAt: ago(60 * 24 * 4),
+      updatedAt: ago(500),
+    },
   ],
 };
 
+/** Resumo por departamento das regras de horário (preview: mesmos departamentos da Distribuição). */
+export const MOCK_LEADS_DEPARTMENT_SUMMARY: LeadsDepartmentSummaryDto[] = [
+  { departmentId: "d-com", name: "Comercial", color: "#2563EB", icon: "briefcase", totalMembers: 5, activeMembers: 4, inactiveMembers: 1, eligibleMembers: 3, hasEnabledRule: true, availableNow: true, nextChangeAt: new Date(Date.now() + 3 * 3_600_000).toISOString(), nextChangeKind: "deactivates", rules: [{ id: "r-1", departmentId: "d-com", departmentName: "Comercial", startMinute: 480, endMinute: 1200, weekdays: [1, 2, 3, 4, 5], enabled: true, createdAt: ago(9000), updatedAt: ago(9000) }] },
+  { departmentId: "d-pre", name: "Pré-vendas", color: "#C026D3", icon: "phone", totalMembers: 4, activeMembers: 3, inactiveMembers: 1, eligibleMembers: 2, hasEnabledRule: true, availableNow: false, nextChangeAt: new Date(Date.now() + 14 * 3_600_000).toISOString(), nextChangeKind: "activates", rules: [{ id: "r-2", departmentId: "d-pre", departmentName: "Pré-vendas", startMinute: 480, endMinute: 1080, weekdays: [1, 2, 3, 4, 5], enabled: true, createdAt: ago(9000), updatedAt: ago(9000) }] },
+  { departmentId: "d-sup", name: "Suporte", color: "#0EA5E9", icon: "headset", totalMembers: 3, activeMembers: 3, inactiveMembers: 0, eligibleMembers: 0, hasEnabledRule: false, availableNow: false, nextChangeAt: null, nextChangeKind: null, rules: [] },
+];
+
 export const MOCK_LEADS_STATS: LeadsStatsResponse = {
-  total: 83,
+  total: 105,
   byUser: [
     { userId: "u-mock-1", name: "Ana Souza", count: 42 },
     { userId: "u-mock-2", name: "Bruno Lima", count: 14 },

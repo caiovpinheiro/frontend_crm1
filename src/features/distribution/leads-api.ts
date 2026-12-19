@@ -9,6 +9,7 @@ import { isPageMockMode } from "@/lib/page-mock-mode";
 
 import {
   MOCK_LEADS_HISTORY,
+  MOCK_LEADS_DEPARTMENT_SUMMARY,
   MOCK_LEADS_PARTICIPANTS,
   MOCK_LEADS_SETTINGS,
   MOCK_LEADS_STATS,
@@ -112,7 +113,7 @@ export function fetchLeadsDepartmentRulesSummary(): Promise<LeadsDepartmentRules
     return Promise.resolve({
       rulesEnabled: MOCK_LEADS_SETTINGS.departmentRulesEnabled,
       serverNow: new Date().toISOString(),
-      departments: [],
+      departments: MOCK_LEADS_DEPARTMENT_SUMMARY,
     });
   }
   return getJson<LeadsDepartmentRulesSummary>(

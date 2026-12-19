@@ -4,8 +4,8 @@
  * Aba "Equipe" (modo Inteligente): quem participa, situação de agora, fila e
  * limite, expediente, pausa e as ações Editar / Redistribuir. Filtros e
  * contas são os da clássica (`filterResponsibles`); Editar, Redistribuir e o
- * limite inline são os mesmos componentes dela. No modo Por Leads (etapa 2)
- * entra a lista de consultores desse modo: até lá aparece a visão atual.
+ * limite inline são os mesmos componentes dela. No modo Por Leads a aba
+ * mostra os consultores do rodízio (`tab-equipe-leads.tsx`).
  */
 import { useMemo, useState } from "react";
 import {
@@ -32,8 +32,8 @@ import { InlineQueueLimit } from "@/features/distribution/inline-queue-limit";
 import { RedistributeDialog } from "@/features/distribution/redistribute-dialog";
 import { useSetAgentStatus, useUpdateResponsible } from "@/features/distribution/hooks";
 import type { DistributionResponsibleDto } from "@/features/distribution/types";
-import { LeadsDistributionView } from "../leads-view";
 
+import { TabEquipeLeads } from "./tab-equipe-leads";
 import { CrmBadge, DeptTag, PersonAvatar, QueueBar, StatusBadge, displayName, firstName, num } from "./dist-parts";
 import type { DistTabContext } from "./tabs";
 import { useNow } from "./use-now";
@@ -246,13 +246,7 @@ export function TabEquipe({ ctx }: { ctx: DistTabContext }) {
   };
   const teamCount = showAdmins ? rs.length : rs.length - adminCount;
 
-  if (ctx.mode === "leads") {
-    return (
-      <div className="d4-ag-body d4-dist-body">
-        <LeadsDistributionView canManage={ctx.canManage} view="tabela" pane="consultants" from="" to="" search="" />
-      </div>
-    );
-  }
+  if (ctx.mode === "leads") return <TabEquipeLeads ctx={ctx} />;
 
   return (
     <div className="d4-ag-body d4-dist-body">
