@@ -6,7 +6,7 @@
  * TEXT. Cada slot mapeia para um custom field do negócio (ou campo nativo).
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
@@ -71,13 +71,35 @@ export function templateNeedsVariableMapping(tpl: TemplateRow | null | undefined
   return slots.length > 0;
 }
 
+/** Campos do CRM oferecidos para as variáveis (mesma consulta no mapeador e na prévia). */
+export function useCampaignFieldOptions(enabled: boolean) {
+  const fieldsQuery = useQuery({
+    queryKey: ["campaign-deal-custom-fields"],
+    queryFn: fetchDealCustomFields,
+    enabled,
+    staleTime: 2 * 60_000,
+  });
+  const fieldOptions = useMemo(
+    () => buildFieldOptions(fieldsQuery.data ?? []),
+    [fieldsQuery.data],
+  );
+  return { fieldsQuery, fieldOptions };
+}
+
 export function CampaignTemplateVariableMapper({
   template,
   onChange,
+  variant,
+  showErrors,
 }: {
   template: TemplateRow | null;
   onChange: (payload: CampaignTemplateComponentsPayload | null) => void;
+  /** Só apresentação: `d4` troca o visual; estado e payload são os mesmos. */
+  variant?: "d4";
+  /** Só na D4: mostra o aviso de variável sem campo (a clássica mostra sempre). */
+  showErrors?: boolean;
 }) {
+  const uid = useId();
   const needsMapping = templateNeedsVariableMapping(template);
   const varSlots = useMemo(
     () =>
@@ -88,17 +110,7 @@ export function CampaignTemplateVariableMapper({
   );
   const needsHeaderMedia = isHeaderMedia(template?.headerFormat);
 
-  const fieldsQuery = useQuery({
-    queryKey: ["campaign-deal-custom-fields"],
-    queryFn: fetchDealCustomFields,
-    enabled: needsMapping,
-    staleTime: 2 * 60_000,
-  });
-
-  const fieldOptions = useMemo(
-    () => buildFieldOptions(fieldsQuery.data ?? []),
-    [fieldsQuery.data],
-  );
+  const { fieldsQuery, fieldOptions } = useCampaignFieldOptions(needsMapping);
 
   const [vars, setVars] = useState<TemplateVariableInput[]>([]);
   const [headerMediaToken, setHeaderMediaToken] = useState("");
@@ -177,6 +189,132 @@ export function CampaignTemplateVariableMapper({
       : String(template.headerFormat ?? "").toUpperCase() === "DOCUMENT"
         ? "documento"
         : "imagem";
+
+  if (variant === "d4") {
+    const origin = (v: "template" | "field") => ({
+      checked: headerMediaSource === v,
+      onChange: () => setHeaderMediaSource(v),
+    });
+    const err = [
+      missingHeader ? `Selecione o campo com a URL da ${mediaLabel}.` : "",
+      missingText === 1
+        ? "1 variável sem campo. A Meta rejeita o envio."
+        : missingText > 1
+          ? `${missingText} variáveis sem campo. A Meta rejeita o envio.`
+          : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const errId = `${uid}-err`;
+    const hasErr = showErrors && (missingText > 0 || missingHeader);
+    return (
+      <fieldset className="d4-cn-vars" data-testid="d4-cn-vars">
+        <legend className="d4-flabel">Variáveis do template</legend>
+        <p className="d4-ag-hint">
+          Este template tem {needsHeaderMedia ? `cabeçalho de ${mediaLabel}` : ""}
+          {needsHeaderMedia && varSlots.length > 0 ? " e " : ""}
+          {varSlots.length > 0 ? "variáveis no texto ou no link do botão" : ""}.{" "}
+          {varSlots.length > 0
+            ? "Escolha o campo do CRM de cada variável. O valor de cada contato é preenchido no envio."
+            : ""}
+        </p>
+
+        {needsHeaderMedia ? (
+          <div className="d4-ag-field">
+            <span className="d4-flabel">
+              {mediaLabel.charAt(0).toUpperCase() + mediaLabel.slice(1)} do cabeçalho
+            </span>
+            <div className="d4-cn-opts" role="radiogroup" aria-label={`Origem da ${mediaLabel} do cabeçalho`}>
+              <label className="d4-cn-opt">
+                <input type="radio" className="d4-cn-radio" name={`${uid}-media`} {...origin("template")} />
+                <span className="d4-cn-opt-b">
+                  <span className="d4-cn-opt-t">Mídia original do template</span>
+                  <span className="d4-cn-opt-d">A {mediaLabel} cadastrada na Meta, a mesma para todos.</span>
+                </span>
+              </label>
+              <label className="d4-cn-opt">
+                <input type="radio" className="d4-cn-radio" name={`${uid}-media`} {...origin("field")} />
+                <span className="d4-cn-opt-b">
+                  <span className="d4-cn-opt-t">Campo do negócio</span>
+                  <span className="d4-cn-opt-d">Uma {mediaLabel} por contato, vinda de um campo personalizado.</span>
+                </span>
+              </label>
+            </div>
+            {headerMediaSource === "template" && template.headerExampleUrl ? (
+              <a href={template.headerExampleUrl} target="_blank" rel="noreferrer" className="d4-cn-link">
+                Ver a {mediaLabel} original do template
+              </a>
+            ) : null}
+            {headerMediaSource === "field" ? (
+              <>
+                <select
+                  className="d4-ag-select d4-cn-sel"
+                  aria-label={`Campo com a URL da ${mediaLabel}`}
+                  aria-invalid={hasErr && missingHeader ? true : undefined}
+                  aria-describedby={hasErr && missingHeader ? errId : undefined}
+                  value={headerMediaToken}
+                  onChange={(e) => setHeaderMediaToken(e.target.value)}
+                >
+                  <option value="">Campo com a URL da mídia…</option>
+                  {fieldOptions.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+                <p className="d4-ag-hint">
+                  Use um campo personalizado do negócio com a URL https da {mediaLabel} de cada contato.
+                </p>
+              </>
+            ) : null}
+          </div>
+        ) : null}
+
+        {varSlots.map((slot) => {
+          const id = `${uid}-${templateSlotId(slot).replace(/[^a-zA-Z0-9_-]/g, "_")}`;
+          const value = templateVariableValue(vars, slot);
+          return (
+            <div key={templateSlotId(slot)} className="d4-ag-field">
+              <label className="d4-flabel" htmlFor={id}>
+                {templateVariableLabel(slot)}
+              </label>
+              <select
+                id={id}
+                className="d4-ag-select d4-cn-sel"
+                aria-invalid={hasErr && !value.trim() ? true : undefined}
+                aria-describedby={hasErr && !value.trim() ? errId : undefined}
+                value={value}
+                onChange={(e) => setVars((prev) => setTemplateVariableValue(prev, slot, e.target.value))}
+              >
+                <option value="">Selecione o campo do CRM…</option>
+                {value && !fieldOptions.some((o) => o.value === value) ? (
+                  <option value={value}>{value}</option>
+                ) : null}
+                {fieldOptions.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+              {slot.component === "button" && slot.buttonUrl ? (
+                <p className="d4-ag-hint">
+                  Link enviado:{" "}
+                  {renderTemplateButtonUrl({ index: slot.buttonIndex ?? 0, url: slot.buttonUrl }, vars)}
+                </p>
+              ) : null}
+            </div>
+          );
+        })}
+
+        {fieldsQuery.isLoading ? <p className="d4-ag-hint">Carregando campos do negócio…</p> : null}
+        {hasErr ? (
+          <p id={errId} className="d4-ag-err" role="alert" data-d4-cn-err>
+            {err}
+          </p>
+        ) : null}
+      </fieldset>
+    );
+  }
 
   return (
     <div className="space-y-3 rounded-xl border border-border bg-card p-4">

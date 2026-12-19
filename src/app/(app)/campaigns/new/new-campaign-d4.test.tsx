@@ -1,0 +1,481 @@
+/** @vitest-environment jsdom */
+/**
+ * Nova campanha na nova interface (D4): as 4 etapas sobre o MESMO estado e o
+ * MESMO POST da janela clássica. Aqui os hooks de dados são trocados por
+ * dados fixos e o que se confere é o corpo enviado, a navegação e os erros.
+ */
+import * as React from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({
+  d4: true,
+  push: vi.fn(),
+  createMutate: vi.fn(),
+  previewCalls: [] as unknown[],
+  previewCount: 3,
+  created: false,
+  pending: false,
+  refetchSegments: vi.fn(),
+}));
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: h.push }) }));
+vi.mock("next-auth/react", () => ({ useSession: () => ({ status: "authenticated" }) }));
+vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => h.d4 }));
+vi.mock("@/components/crm/nav-rail-spacer", () => ({ NavRailSpacer: () => null }));
+vi.mock("@/features/product-tour", () => ({ PageTourButton: () => null }));
+vi.mock("@/features/dashboard-v2/components/multi-select-popover", () => ({
+  MultiSelectPopover: ({ label }: { label: string }) => <button type="button">{label}</button>,
+}));
+
+const CHANNELS = [
+  { id: "ch1", name: "WhatsApp Oficial", type: "WHATSAPP", provider: "META_CLOUD_API", status: "CONNECTED" },
+  { id: "ch2", name: "WhatsApp Celular", type: "WHATSAPP", provider: "BAILEYS_MD", status: "CONNECTED" },
+];
+const TEMPLATES = [
+  { name: "boas_vindas", language: "pt_BR", status: "APPROVED", category: "MARKETING", bodyPreview: "Olá, seja bem-vindo!" },
+  { name: "boas_vindas", language: "en_US", status: "APPROVED", bodyPreview: "Welcome!" },
+  { name: "com_variavel", language: "pt_BR", status: "APPROVED", bodyPreview: "Oi {{1}}, tudo bem?" },
+  { name: "reprovado", language: "pt_BR", status: "REJECTED", bodyPreview: "Não vale" },
+];
+const SEGMENTS = [{ id: "sg1", name: "Clientes VIP", filters: { tagIds: ["t1"], hasPhone: true } }];
+const AUTOMATIONS = [
+  { id: "a1", name: "Fluxo de boas-vindas", active: true },
+  { id: "a2", name: "Fluxo parado", active: false },
+];
+const OPTIONS = {
+  tags: [{ id: "t1", name: "VIP", color: "#fff" }],
+  pipelines: [],
+  users: [],
+};
+
+vi.mock("@/features/campaigns/hooks", async () => {
+  const React = await import("react");
+  const q = <T,>(data: T) => ({ data, isLoading: false, isError: false, refetch: vi.fn() });
+  return {
+    useChannels: () => q(CHANNELS),
+    useSegments: () => ({ ...q(SEGMENTS), refetch: h.refetchSegments }),
+    useAudienceOptions: () => q(OPTIONS),
+    useTemplates: () => q(TEMPLATES),
+    useAutomations: () => q(AUTOMATIONS),
+    useCreateCampaign: () => ({ mutate: h.createMutate, isPending: h.pending, isSuccess: h.created }),
+    usePreviewAudience: () => {
+      const [vars, setVars] = React.useState<unknown>(undefined);
+      return {
+        mutate: (f: unknown) => {
+          h.previewCalls.push(f);
+          setVars(f);
+        },
+        variables: vars,
+        isPending: false,
+        isError: false,
+        isSuccess: vars !== undefined,
+        data: vars === undefined ? undefined : { count: h.previewCount, sample: [{ id: "c1", name: "Ana Souza", phone: "+5511999990000" }] },
+      };
+    },
+  };
+});
+
+import NewCampaignClientPage from "./client-page";
+
+const fetchMock = vi.fn(async () => ({ ok: true, json: async () => [] }));
+
+function Page() {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  return (
+    <QueryClientProvider client={qc}>
+      <NewCampaignClientPage />
+    </QueryClientProvider>
+  );
+}
+
+const radio = (name: RegExp | string) => screen.getByRole("radio", { name });
+const next = () => fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
+const stepTitle = () => screen.getByRole("heading", { level: 2, name: /Quem vai receber|O que será enviado|Quando enviar|Revise antes de criar/ });
+const create = () => fireEvent.click(screen.getByRole("button", { name: "Criar campanha" }));
+
+function typeName(v = "Black Friday") {
+  fireEvent.change(screen.getByLabelText("Nome da campanha"), { target: { value: v } });
+}
+
+beforeEach(() => {
+  h.d4 = true;
+  h.push.mockReset();
+  h.createMutate.mockReset();
+  h.previewCalls.length = 0;
+  h.previewCount = 3;
+  h.created = false;
+  h.pending = false;
+  h.refetchSegments.mockReset();
+  fetchMock.mockClear();
+  vi.stubGlobal("fetch", fetchMock);
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe("Nova campanha D4 · corpo do POST", () => {
+  it("template: campos de hoje, sem scheduledAt, e vai para a campanha criada", () => {
+    h.createMutate.mockImplementation((_b, o) => o.onSuccess({ campaign: { id: "x", number: 7 } }));
+    render(<Page />);
+    typeName();
+    next();
+    fireEvent.click(radio(/Último canal conversado/));
+    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    next();
+    expect(stepTitle().textContent).toBe("Quando enviar");
+    next();
+    expect(stepTitle().textContent).toBe("Revise antes de criar");
+    create();
+    expect(h.createMutate).toHaveBeenCalledTimes(1);
+    expect(h.createMutate.mock.calls[0][0]).toEqual({
+      name: "Black Friday",
+      type: "TEMPLATE",
+      useLastConversationChannel: true,
+      sendRate: 80,
+      filters: { hasPhone: true },
+      templateName: "boas_vindas",
+      templateLanguage: "pt_BR",
+    });
+    expect(h.push).toHaveBeenCalledWith("/campaigns/7");
+  });
+
+  it("texto livre: canal escolhido, velocidade limitada a 20 e agendamento em ISO", () => {
+    render(<Page />);
+    typeName("  Aviso  ");
+    next();
+    fireEvent.click(radio(/Texto livre/));
+    fireEvent.click(radio(/WhatsApp Celular/));
+    fireEvent.change(screen.getByLabelText("Mensagem"), { target: { value: "Olá a todos" } });
+    next();
+    fireEvent.click(radio(/Agendar/));
+    fireEvent.change(screen.getByLabelText("Dia e hora"), { target: { value: "2099-12-20T10:00" } });
+    next();
+    create();
+    expect(h.createMutate.mock.calls[0][0]).toEqual({
+      name: "Aviso",
+      type: "TEXT",
+      useLastConversationChannel: false,
+      sendRate: 20,
+      channelId: "ch2",
+      filters: { hasPhone: true },
+      textContent: "Olá a todos",
+      scheduledAt: new Date("2099-12-20T10:00").toISOString(),
+    });
+  });
+
+  it("automação com segmento: segmentId no lugar dos filtros", () => {
+    render(<Page />);
+    typeName("Fluxo");
+    fireEvent.click(screen.getByRole("button", { name: "Segmento salvo" }));
+    fireEvent.click(radio(/Clientes VIP/));
+    next();
+    fireEvent.click(radio(/Automação/));
+    fireEvent.click(radio(/Último canal conversado/));
+    fireEvent.click(radio(/Fluxo de boas-vindas/));
+    expect(screen.queryByRole("radio", { name: /Fluxo parado/ })).toBeNull();
+    next();
+    next();
+    create();
+    expect(h.createMutate.mock.calls[0][0]).toEqual({
+      name: "Fluxo",
+      type: "AUTOMATION",
+      useLastConversationChannel: true,
+      sendRate: 80,
+      segmentId: "sg1",
+      automationId: "a1",
+    });
+  });
+
+  it("cria uma vez só, sem fetch de envio, e a revisão diz que é rascunho (o e2e confere a rede)", () => {
+    render(<Page />);
+    typeName();
+    next();
+    fireEvent.click(radio(/Último canal conversado/));
+    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    next();
+    next();
+    create();
+    const urls = fetchMock.mock.calls.map((c) => String((c as unknown[])[0]));
+    expect(urls.filter((u) => /launch|schedule/.test(u))).toEqual([]);
+    expect(h.createMutate).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(/Nada é enviado agora/)).toBeTruthy();
+  });
+});
+
+describe("Nova campanha D4 · navegação e erros", () => {
+  it("depois de criada, outro clique antes de trocar de página não cria de novo", () => {
+    const view = render(<Page />);
+    typeName();
+    next();
+    fireEvent.click(radio(/Último canal conversado/));
+    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    next();
+    next();
+    create();
+    h.created = true;
+    view.rerender(<Page />);
+    fireEvent.click(screen.getByRole("button", { name: "Criando…" }));
+    expect(h.createMutate).toHaveBeenCalledTimes(1);
+  });
+
+  it("com o envio em andamento, o botão não cria de novo", () => {
+    const view = render(<Page />);
+    typeName();
+    next();
+    fireEvent.click(radio(/Último canal conversado/));
+    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    next();
+    next();
+    h.pending = true;
+    view.rerender(<Page />);
+    fireEvent.click(screen.getByRole("button", { name: "Criando…" }));
+    expect(h.createMutate).not.toHaveBeenCalled();
+  });
+
+  it("idioma: a revisão mostra o mesmo idioma que vai no POST", () => {
+    render(<Page />);
+    typeName();
+    next();
+    fireEvent.click(radio(/Último canal conversado/));
+    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    const lang = screen.getByLabelText("Idioma");
+
+    fireEvent.change(lang, { target: { value: " " } });
+    next();
+    expect(screen.getByText("Informe o idioma do template.")).toBeTruthy();
+    expect(stepTitle().textContent).toBe("O que será enviado");
+
+    fireEvent.change(lang, { target: { value: "es" } });
+    expect(screen.getByText(/Não há versão aprovada de “boas_vindas” em es/)).toBeTruthy();
+    // há versão nesse idioma: ela passa a ser a escolhida
+    fireEvent.change(lang, { target: { value: "en_US" } });
+    expect((radio(/boas_vindas.*en_US/) as HTMLInputElement).checked).toBe(true);
+    expect(screen.queryByText(/Não há versão aprovada/)).toBeNull();
+
+    next();
+    next();
+    expect(screen.getAllByText("Template boas_vindas (en_US)").length).toBe(2);
+    expect(screen.queryByText(/boas_vindas \(pt_BR\)/)).toBeNull();
+    create();
+    expect(h.createMutate.mock.calls[0][0]).toMatchObject({ templateName: "boas_vindas", templateLanguage: "en_US" });
+  });
+
+  it("velocidade: passar por Texto livre não muda a de quem volta para Template", () => {
+    render(<Page />);
+    typeName();
+    next();
+    fireEvent.click(radio(/Texto livre/));
+    fireEvent.click(radio(/Template Meta/));
+    fireEvent.click(radio(/Último canal conversado/));
+    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    next();
+    next();
+    expect(screen.getByText("80 msgs/s")).toBeTruthy();
+    create();
+    expect(h.createMutate.mock.calls[0][0].sendRate).toBe(80);
+  });
+
+  it("segmentos: relê ao abrir e ao voltar para a janela", () => {
+    render(<Page />);
+    expect(h.refetchSegments).toHaveBeenCalledTimes(1);
+    fireEvent.focus(window);
+    expect(h.refetchSegments).toHaveBeenCalledTimes(2);
+  });
+
+  it("trocar o público tira o número antigo na hora, antes de a contagem nova chegar", async () => {
+    render(<Page />);
+    await screen.findByText("contatos na audiência", undefined, { timeout: 2000 });
+    fireEvent.click(screen.getByRole("button", { name: "Segmento salvo" }));
+    fireEvent.click(radio(/Clientes VIP/));
+    expect(screen.queryByText("contatos na audiência")).toBeNull();
+    expect(screen.getByText(/Contando contatos/)).toBeTruthy();
+    await screen.findByText("contatos na audiência", undefined, { timeout: 2000 });
+    expect(h.previewCalls.at(-1)).toEqual({ tagIds: ["t1"], hasPhone: true });
+  });
+
+  it("o stepper não deixa pular etapa que ainda não foi alcançada", () => {
+    render(<Page />);
+    const steps = screen.getByRole("list", { name: "Etapas da campanha" });
+    const s3 = within(steps).getByRole("button", { name: /Agendamento/ });
+    expect(s3.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(s3);
+    expect(stepTitle().textContent).toBe("Quem vai receber");
+    expect(within(steps).getByRole("button", { name: /Público/ }).getAttribute("aria-current")).toBe("step");
+  });
+
+  it("nome vazio: erro inline, foco no campo e sem avançar", () => {
+    render(<Page />);
+    next();
+    const input = screen.getByLabelText("Nome da campanha") as HTMLInputElement;
+    expect(stepTitle().textContent).toBe("Quem vai receber");
+    expect(screen.getByText("Informe o nome da campanha para continuar.")).toBeTruthy();
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.getAttribute("aria-describedby")).toBe("d4cn-name-err");
+    expect(document.activeElement).toBe(input);
+    fireEvent.change(input, { target: { value: "Ok" } });
+    expect(screen.queryByText("Informe o nome da campanha para continuar.")).toBeNull();
+  });
+
+  it("voltar e apagar o nome: o stepper volta a validar a etapa atual", () => {
+    render(<Page />);
+    typeName();
+    next();
+    expect(stepTitle().textContent).toBe("O que será enviado");
+    fireEvent.click(within(screen.getByRole("list", { name: "Etapas da campanha" })).getByRole("button", { name: /Público/ }));
+    typeName("");
+    fireEvent.click(within(screen.getByRole("list", { name: "Etapas da campanha" })).getByRole("button", { name: /Mensagem/ }));
+    expect(stepTitle().textContent).toBe("Quem vai receber");
+    expect(screen.getByText("Informe o nome da campanha para continuar.")).toBeTruthy();
+  });
+
+  it("etapa 2 pede canal e template; ao trocar o canal o template escolhido é limpo", () => {
+    render(<Page />);
+    typeName();
+    next();
+    next();
+    expect(screen.getByText("Selecione um canal de envio.")).toBeTruthy();
+    expect(screen.getByText("Escolha um template aprovado.")).toBeTruthy();
+    expect(document.activeElement).toBe(radio(/Último canal conversado/));
+
+    fireEvent.click(radio(/Último canal conversado/));
+    fireEvent.click(radio(/boas_vindas.*en_US/));
+    expect((radio(/boas_vindas.*en_US/) as HTMLInputElement).checked).toBe(true);
+    // mesmo nome, outro idioma: a escolha é por nome + idioma
+    expect((radio(/boas_vindas.*pt_BR/) as HTMLInputElement).checked).toBe(false);
+
+    fireEvent.click(radio(/WhatsApp Oficial/));
+    expect((radio(/boas_vindas.*en_US/) as HTMLInputElement).checked).toBe(false);
+    next();
+    expect(screen.getByText("Escolha um template aprovado.")).toBeTruthy();
+    expect(stepTitle().textContent).toBe("O que será enviado");
+  });
+
+  it("trocar o tipo também limpa o template, mas clicar no tipo já marcado não", () => {
+    render(<Page />);
+    typeName();
+    next();
+    fireEvent.click(radio(/Último canal conversado/));
+    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    fireEvent.click(radio(/Template Meta/));
+    expect((radio(/boas_vindas.*pt_BR/) as HTMLInputElement).checked).toBe(true);
+    fireEvent.click(radio(/Automação/));
+    fireEvent.click(radio(/Template Meta/));
+    expect((radio(/boas_vindas.*pt_BR/) as HTMLInputElement).checked).toBe(false);
+  });
+
+  it("agendar sem data bloqueia; voltar para 'Ao lançar' libera e limpa a data", () => {
+    render(<Page />);
+    typeName();
+    next();
+    fireEvent.click(radio(/Último canal conversado/));
+    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    next();
+    fireEvent.click(radio(/Agendar/));
+    next();
+    expect(stepTitle().textContent).toBe("Quando enviar");
+    expect(screen.getByText("Escolha o dia e a hora do envio.")).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByLabelText("Dia e hora"));
+    fireEvent.click(radio(/Ao lançar a campanha/));
+    next();
+    expect(stepTitle().textContent).toBe("Revise antes de criar");
+    create();
+    expect(h.createMutate.mock.calls[0][0]).not.toHaveProperty("scheduledAt");
+  });
+
+  it("data passada só avisa; fora do horário comercial só informa", () => {
+    render(<Page />);
+    typeName();
+    next();
+    fireEvent.click(radio(/Último canal conversado/));
+    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    next();
+    fireEvent.click(radio(/Agendar/));
+    fireEvent.change(screen.getByLabelText("Dia e hora"), { target: { value: "2020-01-01T10:00" } });
+    expect(screen.getByText("Esta data já passou. A campanha vai sair assim que for lançada.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Dia e hora"), { target: { value: "2099-01-01T22:30" } });
+    expect(screen.queryByText(/já passou/)).toBeNull();
+    expect(screen.getByText(/Fora do horário comercial. Este envio começa às 22:30/)).toBeTruthy();
+    next();
+    expect(stepTitle().textContent).toBe("Revise antes de criar");
+    expect(screen.getAllByText("01/01/2099 às 22:30").length).toBeGreaterThan(1);
+    expect(screen.queryByText(/já passou/)).toBeNull();
+
+    // com data passada, a revisão repete o aviso e mostra o ano
+    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+    fireEvent.change(screen.getByLabelText("Dia e hora"), { target: { value: "2020-01-01T10:00" } });
+    next();
+    expect(screen.getAllByText("01/01/2020 às 10:00").length).toBeGreaterThan(1);
+    expect(screen.getByText(/já passou/)).toBeTruthy();
+  });
+
+  it("o erro do servidor aparece na revisão como alerta", () => {
+    h.createMutate.mockImplementation((_b, o) => o.onError(new Error("Canal sem permissão.")));
+    render(<Page />);
+    typeName();
+    next();
+    fireEvent.click(radio(/Último canal conversado/));
+    fireEvent.click(radio(/boas_vindas.*pt_BR/));
+    next();
+    next();
+    create();
+    expect(screen.getByRole("alert").textContent).toContain("Canal sem permissão.");
+  });
+
+  it("público: conta em qualquer etapa e mostra amostra; 0 contatos só avisa", async () => {
+    h.previewCount = 0;
+    render(<Page />);
+    await waitFor(() => expect(h.previewCalls.length).toBeGreaterThan(0), { timeout: 2000 });
+    const box = await screen.findByText("contatos na audiência");
+    expect(box.closest("[role=status]")?.getAttribute("data-d4-tone")).toBe("warning");
+    typeName();
+    next();
+    expect(stepTitle().textContent).toBe("O que será enviado");
+  });
+});
+
+describe("Nova campanha D4 · mapeamento de variáveis", () => {
+  it("o que foi mapeado sobrevive a ir e voltar, aparece na prévia e vai no POST", async () => {
+    render(<Page />);
+    typeName();
+    next();
+    fireEvent.click(radio(/Último canal conversado/));
+    fireEvent.click(radio(/com_variavel/));
+    expect(screen.getAllByText("Oi {{1}}, tudo bem?").length).toBeGreaterThan(1); // opção da lista + prévia sem mapa
+
+    // sem mapear: o aviso só aparece depois de tentar avançar
+    next();
+    expect(stepTitle().textContent).toBe("O que será enviado");
+    expect(screen.getByText("1 variável sem campo. A Meta rejeita o envio.")).toBeTruthy();
+
+    const select = screen.getByLabelText("Variável {{1}}") as HTMLSelectElement;
+    fireEvent.change(select, { target: { value: "{{contact.name|first_name}}" } });
+    await waitFor(() => expect(screen.getAllByText(/Oi \{Primeiro nome do contato\}, tudo bem\?/).length).toBeGreaterThan(0));
+
+    next();
+    expect(stepTitle().textContent).toBe("Quando enviar");
+    fireEvent.click(within(screen.getByRole("list", { name: "Etapas da campanha" })).getByRole("button", { name: /Mensagem/ }));
+    expect(stepTitle().textContent).toBe("O que será enviado");
+    expect((screen.getByLabelText("Variável {{1}}") as HTMLSelectElement).value).toBe("{{contact.name|first_name}}");
+
+    next();
+    next();
+    create();
+    const body = h.createMutate.mock.calls[0][0];
+    expect(body.templateName).toBe("com_variavel");
+    expect(JSON.stringify(body.templateComponents)).toContain("{{contact.name|first_name}}");
+  });
+});
+
+describe("Nova campanha · interface clássica", () => {
+  it("continua sendo o diálogo de 3 passos", () => {
+    h.d4 = false;
+    render(<Page />);
+    expect(screen.getByText("Passo 1 de 3 · Defina o básico do disparo")).toBeTruthy();
+    expect(screen.queryByRole("list", { name: "Etapas da campanha" })).toBeNull();
+    act(() => undefined);
+  });
+});
