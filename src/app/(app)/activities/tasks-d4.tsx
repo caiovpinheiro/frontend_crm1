@@ -39,7 +39,7 @@ import {
 } from "@tabler/icons-react";
 
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
-import { D4Avatar, D4Badge, D4State } from "@/components/crm/d4";
+import { D4Avatar, D4Badge, D4Period, D4State } from "@/components/crm/d4";
 import {
   SCOPE_FILTERS,
   dateAtHour,
@@ -1038,16 +1038,7 @@ function FiltersButton({
           ))}
         </D4FilterCard>
         <D4FilterCard title="Período" count={from || to ? 1 : 0} onClear={() => onRange("", "")}>
-          <div className="d4-tk-frange">
-            <label>
-              <span>De</span>
-              <input type="date" value={from} max={to || undefined} onChange={(e) => onRange(e.target.value, to)} />
-            </label>
-            <label>
-              <span>Até</span>
-              <input type="date" value={to} min={from || undefined} onChange={(e) => onRange(from, e.target.value)} />
-            </label>
-          </div>
+          <D4Period className="d4-per-fill" value={{ from, to }} onChange={(p) => onRange(p.from, p.to)} />
         </D4FilterCard>
       </D4FilterPanel>
     </>

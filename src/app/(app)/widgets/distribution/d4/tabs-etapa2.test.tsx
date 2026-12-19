@@ -112,12 +112,15 @@ async function openChoice(name: string) {
   return within(screen.getByRole("listbox", { name })).getAllByRole("option");
 }
 
+/** As linhas do histórico (o gatilho de período também tem `aria-expanded`). */
+const rows = () => screen.getAllByRole("button", { expanded: false }).filter((b) => !b.hasAttribute("aria-haspopup"));
+
 describe("Histórico (Inteligente)", () => {
   it("lista os registros e abre os detalhes com o link da conversa", () => {
     render(<TabHistorico ctx={ctx()} />);
     expect(screen.getByText("Marina Duarte")).toBeTruthy();
     expect(screen.getByText("Sérgio Paiva")).toBeTruthy();
-    const row = screen.getAllByRole("button", { expanded: false })[0]!;
+    const row = rows()[0]!;
     fireEvent.click(row);
     expect(row.getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByText("ASSIGNED")).toBeTruthy();
@@ -135,13 +138,13 @@ describe("Histórico (Inteligente)", () => {
     fireEvent.click(screen.getByRole("option", { name: "Agente de IA" }));
     expect(screen.getByRole("combobox", { name: "Origem" }).textContent).toContain("Agente de IA");
     expect(screen.queryByText("· Reprocessar")).toBeNull();
-    fireEvent.click(screen.getAllByRole("button", { expanded: false })[0]!);
+    fireEvent.click(rows()[0]!);
     expect(screen.queryByText("AI_AGENT")).toBeNull();
   });
 
   it("registro sem conversa avisa que não há vínculo", () => {
     render(<TabHistorico ctx={ctx()} />);
-    fireEvent.click(screen.getAllByRole("button", { expanded: false })[1]!);
+    fireEvent.click(rows()[1]!);
     expect(screen.getByText("Conversa não vinculada.")).toBeTruthy();
   });
 

@@ -43,6 +43,7 @@ import { DataView, DataRow } from "@/components/automations/data-view";
 import { ViewToggle, useCardsTableView, type CardsTableView } from "@/components/automations/view-toggle";
 import { PageChrome } from "@/components/crm/page-header";
 import { SectionHeader } from "@/components/crm/section-header";
+import { D4Period, D4_PERIOD_PRESET_KEYS_90 } from "@/components/crm/d4/d4-period";
 import {
   PeriodCalendarButton,
   PeriodIsoRangePanel,
@@ -637,6 +638,25 @@ export default function V2ContactsClientPage() {
           }
           actions={<ViewToggle value={view} onChange={setView} />}
           d4Slots={{
+            period: (
+              <D4Period
+                className="d4-fbtn"
+                presets={D4_PERIOD_PRESET_KEYS_90}
+                fields={[
+                  { id: "created", label: "Criação", value: { from: createdFrom, to: createdTo } },
+                  { id: "updated", label: "Modificação", value: { from: updatedFrom, to: updatedTo } },
+                ]}
+                onChange={({ from, to }, field) => {
+                  if (field === "updated") {
+                    setUpdatedFrom(from);
+                    setUpdatedTo(to);
+                    return;
+                  }
+                  setCreatedFrom(from);
+                  setCreatedTo(to);
+                }}
+              />
+            ),
             tools: <ViewToggle value={view} onChange={setView} />,
             primary: canCreateContact ? (
               <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={() => setCreateOpen(true)}>

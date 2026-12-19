@@ -12,7 +12,7 @@ export type D4PeriodValue = { from: string; to: string };
 export const EMPTY_PERIOD: D4PeriodValue = { from: "", to: "" };
 
 /** Chaves iguais às do painel do dashboard (`PeriodKey`) e do período do sistema. */
-export type D4PeriodPresetKey = "today" | "yesterday" | "last_7" | "last_30" | "this_month" | "last_month";
+export type D4PeriodPresetKey = "today" | "yesterday" | "last_7" | "last_30" | "last_90" | "this_month" | "last_month";
 
 export const D4_PERIOD_PRESET_KEYS: readonly D4PeriodPresetKey[] = [
   "today",
@@ -23,11 +23,23 @@ export const D4_PERIOD_PRESET_KEYS: readonly D4PeriodPresetKey[] = [
   "last_month",
 ];
 
+/** Telas que já tinham o atalho de 90 dias (Funil, Inbox, Contatos, Empresas, Logs, Distribuição, agente). */
+export const D4_PERIOD_PRESET_KEYS_90: readonly D4PeriodPresetKey[] = [
+  "today",
+  "yesterday",
+  "last_7",
+  "last_30",
+  "last_90",
+  "this_month",
+  "last_month",
+];
+
 export const D4_PERIOD_PRESET_LABEL: Record<D4PeriodPresetKey, string> = {
   today: "Hoje",
   yesterday: "Ontem",
   last_7: "Últimos 7 dias",
   last_30: "Últimos 30 dias",
+  last_90: "Últimos 90 dias",
   this_month: "Este mês",
   last_month: "Mês passado",
 };
@@ -112,9 +124,20 @@ export function countDays(from: string, to: string): number {
   return dayNumber(to) - dayNumber(from) + 1;
 }
 
+/** Dia local de um `Date` ("" sem data): ponte para telas que guardam `Date`. */
+export function dateToIso(date: Date | null | undefined): string {
+  return date ? toIso(date.getFullYear(), date.getMonth() + 1, date.getDate()) : "";
+}
+
+/** Meia-noite local do dia civil (`null` sem data). */
+export function isoToDate(iso: string): Date | null {
+  const p = parseIso(iso);
+  return p ? new Date(p.y, p.m - 1, p.d) : null;
+}
+
 /** O dia que o usuário vê agora (relógio local). */
 export function todayIso(now: Date = new Date()): string {
-  return toIso(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  return dateToIso(now);
 }
 
 export const monthOf = (iso: string): { y: number; m: number } => {
@@ -137,6 +160,8 @@ export function presetRange(key: D4PeriodPresetKey, today: string): D4PeriodValu
       return { from: addDays(today, -6), to: today };
     case "last_30":
       return { from: addDays(today, -29), to: today };
+    case "last_90":
+      return { from: addDays(today, -89), to: today };
     case "this_month": {
       const { y, m } = monthOf(today);
       return { from: firstOfMonth(y, m), to: today };

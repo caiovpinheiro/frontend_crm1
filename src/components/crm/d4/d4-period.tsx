@@ -28,6 +28,7 @@ import {
   type D4PeriodValue,
 } from "./d4-period-presets";
 
+export { D4_PERIOD_PRESET_KEYS_90 } from "./d4-period-presets";
 export type { D4PeriodPresetKey, D4PeriodValue } from "./d4-period-presets";
 
 /** Uma das datas que a tela filtra (ex.: Criação e Fechamento no Funil). */
@@ -40,8 +41,25 @@ export interface D4PeriodField {
 export interface D4PeriodProps {
   /** Intervalo "aaaa-mm-dd"; lado vazio = sem limite. Ignorado quando há `fields`. */
   value?: D4PeriodValue;
-  /** Aplica na hora. `fieldId` só vem quando há `fields`. */
-  onChange: (value: D4PeriodValue, fieldId?: string) => void;
+  /**
+   * Aplica na hora. `fieldId` só vem quando há `fields`; `preset` só vem quando a
+   * escolha foi um atalho (tela que guarda a chave do atalho, não as datas).
+   */
+  onChange: (value: D4PeriodValue, fieldId?: string, preset?: D4PeriodPresetKey) => void;
+  /**
+   * Tela que guarda a chave do atalho: qual está marcada (`null` = intervalo
+   * escolhido à mão, mesmo que coincida com um atalho). Sem a prop, é deduzido das datas.
+   */
+  preset?: D4PeriodPresetKey | null;
+  /** Valor inicial da tela: "Limpar período" vira "Voltar ao padrão" e o gatilho só acende fora dele. */
+  reset?: D4PeriodPresetKey | D4PeriodValue;
+  /** O período não pode ficar vazio: apagar um campo devolve a data que estava lá. */
+  required?: boolean;
+  /** Abrir por fora (ex.: item "Período" de um menu ⋯). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  /** Sem botão: o gatilho vira só uma âncora invisível (use com `open`). */
+  anchorOnly?: boolean;
   /** Mais de uma data na tela: um segmentado no topo troca qual está sendo escolhida. */
   fields?: readonly D4PeriodField[];
   /** Atalhos, na ordem. Padrão: Hoje, Ontem, Últimos 7 dias, Últimos 30 dias, Este mês, Mês passado. */
@@ -79,25 +97,48 @@ export function D4Period({
   disabled = false,
   className,
   today: todayProp,
+  preset,
+  reset,
+  required = false,
+  open: openProp,
+  onOpenChange,
+  anchorOnly = false,
 }: D4PeriodProps) {
-  const [open, setOpen] = React.useState(false);
+  const [innerOpen, setInnerOpen] = React.useState(false);
+  const open = openProp ?? innerOpen;
+  const setOpen = (next: boolean) => {
+    setInnerOpen(next);
+    onOpenChange?.(next);
+  };
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const panelId = React.useId();
-  const today = todayProp && isIso(todayProp) ? todayProp : todayIso();
+  // Relido a cada atalho: a tela pode ter ficado aberta na virada do dia.
+  const getToday = () => (todayProp && isIso(todayProp) ? todayProp : todayIso());
+  const today = getToday();
 
   const text = (() => {
-    if (!fields?.length) return triggerLabel(value ?? EMPTY_PERIOD, today, presets, label);
+    if (!fields?.length) {
+      const keys = preset === undefined ? presets : preset ? [preset] : [];
+      return triggerLabel(value ?? EMPTY_PERIOD, today, keys, label);
+    }
     const active = fields.filter((f) => f.value.from || f.value.to);
     if (active.length === 0) return label;
     if (active.length === 1) return `${active[0].label}: ${triggerLabel(active[0].value, today, presets, label)}`;
     return active.length === 2 ? `${active[0].label} e ${active[1].label}` : `${active.length} datas`;
   })();
   const isEmpty = text === label;
-  const on = fields?.length ? fields.some((f) => f.value.from || f.value.to) : Boolean(value?.from || value?.to);
+  const on = fields?.length
+    ? fields.some((f) => f.value.from || f.value.to)
+    : reset
+      ? !isAtReset(value ?? EMPTY_PERIOD, reset, preset, today)
+      : Boolean(value?.from || value?.to);
   const name = isEmpty ? label : `${label}: ${text}`;
 
   return (
     <>
+      {anchorOnly ? (
+        <button ref={triggerRef} type="button" tabIndex={-1} aria-hidden="true" className="d4-period-anchor" />
+      ) : (
       <button
         ref={triggerRef}
         type="button"
@@ -109,16 +150,19 @@ export function D4Period({
         aria-controls={open ? panelId : undefined}
         aria-label={name}
         disabled={disabled}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setOpen(!open)}
       >
         <IconCalendar aria-hidden="true" />
         {iconOnly ? null : <span>{text}</span>}
       </button>
+      )}
       <D4Layer
         open={open}
         onClose={() => setOpen(false)}
         anchor={triggerRef}
         align="start"
+        // A âncora é invisível: quem abriu recebe o foco por `onOpenChange`.
+        restoreFocus={!anchorOnly}
         role="dialog"
         aria-label={label}
         id={panelId}
@@ -133,11 +177,27 @@ export function D4Period({
           max={max}
           summary={summary}
           today={today}
+          getToday={getToday}
+          preset={preset}
+          reset={reset}
+          required={required}
           close={() => setOpen(false)}
         />
       </D4Layer>
     </>
   );
+}
+
+/** Está no valor inicial da tela? Com `preset`, vale a chave guardada; sem ela, as datas. */
+function isAtReset(
+  value: D4PeriodValue,
+  reset: D4PeriodPresetKey | D4PeriodValue,
+  preset: D4PeriodPresetKey | null | undefined,
+  today: string,
+): boolean {
+  if (typeof reset === "string" && preset !== undefined) return preset === reset;
+  const r = typeof reset === "string" ? presetRange(reset, today) : reset;
+  return value.from === r.from && value.to === r.to;
 }
 
 function PeriodPanel({
@@ -149,10 +209,18 @@ function PeriodPanel({
   max,
   summary,
   today,
+  getToday,
+  preset,
+  reset,
+  required,
   close,
-}: Pick<D4PeriodProps, "fields" | "value" | "onChange" | "min" | "max" | "summary"> & {
+}: Pick<
+  D4PeriodProps,
+  "fields" | "value" | "onChange" | "min" | "max" | "summary" | "preset" | "reset" | "required"
+> & {
   presets: readonly D4PeriodPresetKey[];
   today: string;
+  getToday: () => string;
   close: () => void;
 }) {
   const [activeId, setActiveId] = React.useState(fields?.[0]?.id ?? "");
@@ -194,7 +262,11 @@ function PeriodPanel({
         max={max}
         summary={summary}
         today={today}
-        apply={(v) => onChange(v, field?.id)}
+        getToday={getToday}
+        preset={preset}
+        reset={reset}
+        required={required}
+        apply={(v, key) => onChange(v, field?.id, key)}
         close={close}
       />
     </div>
@@ -211,9 +283,13 @@ function PeriodBody({
   max,
   summary,
   today,
+  getToday,
+  preset,
+  reset,
+  required,
   apply,
   close,
-}: {
+}: Pick<D4PeriodProps, "preset" | "reset" | "required"> & {
   current: D4PeriodValue;
   fieldLabel?: string;
   presets: readonly D4PeriodPresetKey[];
@@ -221,7 +297,8 @@ function PeriodBody({
   max?: string;
   summary?: React.ReactNode;
   today: string;
-  apply: (value: D4PeriodValue) => void;
+  getToday: () => string;
+  apply: (value: D4PeriodValue, preset?: D4PeriodPresetKey) => void;
   close: () => void;
 }) {
   const [anchor, setAnchor] = React.useState<string | null>(null);
@@ -230,7 +307,7 @@ function PeriodBody({
   const [calendarKey, setCalendarKey] = React.useState(0);
   // O dia que o calendário mostra ao abrir (e ao reabrir após digitar uma data).
   const initialDay = current.from || current.to || today;
-  const checked = detectPreset(current, today, presets);
+  const checked = preset === undefined ? detectPreset(current, today, presets) : preset;
   const empty = !current.from && !current.to;
 
   const shown = (side: Side): string => {
@@ -255,7 +332,7 @@ function PeriodBody({
       setDraft((d) => ({ ...d, [side]: null }));
       setErrors((e) => ({ ...e, [side]: null }));
       setAnchor(null);
-      apply(side === "from" ? { from: "", to: current.to } : { from: current.from, to: "" });
+      if (!required && current[side]) apply(side === "from" ? { from: "", to: current.to } : { from: current.from, to: "" });
       return;
     }
     const iso = parseBr(raw);
@@ -272,6 +349,7 @@ function PeriodBody({
     setErrors((e) => ({ ...e, [side]: null }));
     setAnchor(null);
     setCalendarKey((k) => k + 1);
+    if (iso === current[side]) return;
     apply(side === "from" ? { from: iso, to: current.to } : { from: current.from, to: iso });
   };
 
@@ -306,7 +384,7 @@ function PeriodBody({
           label={fieldLabel ? `Atalhos de ${fieldLabel.toLowerCase()}` : "Atalhos de período"}
           fits={(k) => presetFits(k, today, min, max)}
           onSelect={(k) => {
-            apply(presetRange(k, today));
+            apply(presetRange(k, getToday()), k);
             close();
           }}
         />
@@ -343,14 +421,15 @@ function PeriodBody({
           type="button"
           className="d4-btn"
           data-variant="ghost"
-          disabled={empty && !anchor}
+          disabled={!anchor && (reset ? isAtReset(current, reset, preset, today) : empty)}
           onClick={() => {
             setAnchor(null);
-            apply(EMPTY_PERIOD);
+            if (typeof reset === "string") apply(presetRange(reset, getToday()), reset);
+            else apply(reset ?? EMPTY_PERIOD);
             close();
           }}
         >
-          Limpar período
+          {reset ? "Voltar ao padrão" : "Limpar período"}
         </button>
       </div>
     </>

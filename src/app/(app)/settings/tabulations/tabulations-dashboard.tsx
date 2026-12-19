@@ -20,7 +20,10 @@ import { GlassCard } from "@/components/crm/glass-card";
 import { STUCK_TIMEOUT_MS } from "@/hooks/use-stuck-timeout";
 import { useLiveFilter } from "@/hooks/use-live-filter";
 import { KpiCard } from "@/components/crm/kpi-card";
+import { D4Period } from "@/components/crm/d4/d4-period";
+import { dateToIso, isoToDate } from "@/components/crm/d4/d4-period-presets";
 import { DateRangePicker, type DateRange } from "@/components/crm/date-range-picker";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
 import { FilterCategoryColumn, FilterColumnsModal } from "@/components/crm/filter-columns-modal";
 import { FilterChip } from "@/components/crm/filter-popover";
@@ -493,6 +496,7 @@ export function TabulationsDashboard({
   departmentId?: string;
   onDepartmentIdChange?: (id: string) => void;
 } = {}) {
+  const d4 = useUiD4Active();
   const [range, setRange] = useState<DateRange>(defaultRange);
   const [actorUserIdLocal, setActorUserIdLocal] = useState<string>("");
   const [departmentIdLocal, setDepartmentIdLocal] = useState<string>("");
@@ -723,6 +727,16 @@ export function TabulationsDashboard({
         <GlassCard className="relative z-30 flex min-w-0 flex-col gap-3 overflow-visible p-3.5 sm:flex-row sm:flex-wrap sm:items-end">
           <div className="flex w-full min-w-0 flex-col gap-1 sm:min-w-[220px] sm:flex-1">
             <span className="text-[11px] font-medium text-muted-foreground">Período</span>
+            {d4 ? (
+              <D4Period
+                className="d4-per-fill"
+                value={{ from: dateToIso(range.from), to: dateToIso(range.to) }}
+                onChange={({ from, to }) => {
+                  setRange({ from: isoToDate(from), to: isoToDate(to) });
+                  setPage(1);
+                }}
+              />
+            ) : (
             <DateRangePicker
               className="w-full"
               value={range}
@@ -731,6 +745,7 @@ export function TabulationsDashboard({
                 setPage(1);
               }}
             />
+            )}
           </div>
           <div className="flex w-full min-w-0 flex-col gap-1 sm:min-w-[180px] sm:flex-1">
             <span className="text-[11px] font-medium text-muted-foreground">Usuário</span>

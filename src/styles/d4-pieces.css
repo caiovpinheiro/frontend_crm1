@@ -446,12 +446,6 @@
 .ui-d4 .d4-fbtn { flex: none; height: var(--d-control); padding: 0 18px; gap: 8px; color: var(--foreground); font: 500 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-fbtn .d4-count { min-width: 20px; height: 20px; }
 .ui-d4 .d4-fbtn[aria-expanded="true"], .ui-d4 .d4-fbtn[data-on="true"] { background: var(--d-selected); color: var(--primary-text); }
-/* Período: botão secundário de ícone (o ativo fica tingido) */
-.ui-d4 .d4-pipe-head [data-tour="pipeline-period"] button[aria-haspopup="dialog"] { width: var(--control-h-md); height: var(--control-h-md); border: 0; background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--foreground); }
-.ui-d4 .d4-pipe-head [data-tour="pipeline-period"] button[aria-haspopup="dialog"]:hover { background: var(--ctl-bg-hover); }
-.ui-d4 .d4-pipe-head [data-tour="pipeline-period"] button[aria-haspopup="dialog"][aria-pressed="true"],
-.ui-d4 .d4-pipe-head [data-tour="pipeline-period"] button[aria-haspopup="dialog"][aria-expanded="true"] { background: var(--d-selected); color: var(--primary-text); outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
-.ui-d4 .d4-pipe-head [data-tour="pipeline-period"] button[aria-haspopup="dialog"] > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-seg { height: var(--d-control); padding: 4px; }
 .ui-d4 .d4-seg-item { font: 500 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 .d4-pipe-more { width: 40px; height: 40px; padding: 0; color: var(--foreground); }
@@ -510,7 +504,6 @@
   .ui-d4 .d4-fbtn { position: relative; width: 44px; height: 44px; padding: 0; justify-content: center; }
   .ui-d4 .d4-fbtn > span:not(.d4-count) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ui-d4 .d4-fbtn > .d4-count { position: absolute; top: -4px; right: -4px; }
-  .ui-d4 .d4-pipe-head [data-tour="pipeline-period"] button[aria-haspopup="dialog"] { width: 44px; height: 44px; }
 }
 
 /* ═══ Celular: barra do topo e barra de baixo fixa (protótipo d4.html .mtop, .tabbar, #dlg-criar) ═══ */
@@ -2333,10 +2326,6 @@
 .ui-d4 .d4-tk-fopts { display: flex; flex-wrap: wrap; gap: 6px; }
 .ui-d4 .d4-tk-fopts > .d4-tchip { height: 32px; padding: 0 12px; }
 .ui-d4 .d4-tk-fset > .d4-seg { align-self: flex-start; }
-.ui-d4 .d4-tk-frange { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.ui-d4 .d4-tk-frange > label { display: flex; flex-direction: column; gap: 4px; color: var(--muted-foreground); font: var(--d-type-meta); }
-.ui-d4 .d4-tk-frange input { height: 40px; padding: 0 10px; border: 0; border-radius: 12px; background: var(--d-field); color: var(--foreground); font: 400 0.875rem/1.25rem var(--font-sans); }
-.ui-d4 .d4-tk-frange input:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
 .ui-d4 .d4-tk-ffoot { display: flex; justify-content: flex-end; }
 
 /* Computador: Dia/Semana/Mês ocupam a altura da tela (protótipo .page[data-fill]) */
@@ -2383,7 +2372,6 @@
   .ui-d4 .d4-tk-step > .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
   .ui-d4 .d4-tk-today { height: 44px; }
   .ui-d4 .d4-tk-fopts > .d4-tchip { height: 44px; }
-  .ui-d4 .d4-tk-frange input { height: 44px; }
   .ui-d4 .d4-tk-fsearch { height: 44px; }
 }
 /* Tarefas: alvos de 44px no toque sem mudar o desenho (mesmo recurso da ficha do contato) */

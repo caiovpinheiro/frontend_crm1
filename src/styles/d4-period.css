@@ -5,6 +5,11 @@
 .ui-d4 .d4-per-trigger { max-width: 100%; }
 .ui-d4 .d4-per-trigger[aria-expanded="true"], .ui-d4 .d4-per-trigger[data-on="true"] { background: var(--d-selected); color: var(--primary-text); }
 .ui-d4 .d4-per-trigger[data-variant="icon"][data-on="true"] { outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
+/* no cabeçalho da página: intervalo por extenso ou só o ícone (d4-page.css decide pelo espaço) */
+.ui-d4 .d4-per-slot { display: flex; flex: none; min-width: 0; }
+.ui-d4 .d4-per-trigger.d4-fbtn { flex: none; max-width: 300px; }
+/* ocupa a largura do campo (filtros da tela e painel de filtros) */
+.ui-d4 .d4-per-trigger.d4-per-fill { width: 100%; height: var(--d-control); justify-content: flex-start; }
 
 /* ═══ Painel ═══ */
 .ui-d4 .d4-period-panel { width: 560px; padding: 16px; }
