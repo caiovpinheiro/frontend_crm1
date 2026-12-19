@@ -6,7 +6,7 @@
  * o que todas as abas usam e entrega em `DistTabContext`; o conteúdo de cada
  * aba vem de `tab-registry.tsx`.
  */
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -42,7 +42,7 @@ import { isPageMockMode } from "@/lib/page-mock-mode";
 import { SimulateDialog } from "./simulate-dialog";
 import { DIST_TAB_PANELS } from "./tab-registry";
 import { DIST_TAB_ORDER, parseDistTab, type DistPeriod, type DistTab, type DistTabContext } from "./tabs";
-import { num } from "./dist-parts";
+import { ViewModeBar, num } from "./dist-parts";
 
 const noopSubscribe = () => () => {};
 const sessionSnapshot = (key: string) => () => {
@@ -122,6 +122,13 @@ export function DistributionD4() {
     [router, pathname, searchParams],
   );
 
+  // "Ver: Inteligente | Por Leads" é só visualização (como na clássica): não troca o motor da organização.
+  // Semente: `?mode=`; sem ele, o modo da organização.
+  const [viewOverride, setViewOverride] = useState<"smart" | "leads" | null>(() => {
+    const m = searchParams.get("mode");
+    return m === "leads" || m === "smart" ? m : null;
+  });
+
   const [paused, setPausedState] = useState(false);
   const setPaused = useCallback(
     (next: boolean) => {
@@ -133,11 +140,24 @@ export function DistributionD4() {
     },
     [qc],
   );
-  const live = !paused;
+  // A pausa vale só enquanto a aba Ao vivo está aberta; nas outras abas tudo segue normal.
+  const onAoVivo = tab === "aovivo";
+  const live = !(paused && onAoVivo);
 
-  const respQuery = useDistributionResponsibles(queueLive, { poll: live });
-  const pendingQuery = usePendingDistributions(queueLive, null, { poll: live });
-  useDistributionQueueRealtime(queueLive && live, { pending: true });
+  // Só a Ao vivo e a Equipe atualizam sozinhas; a fila só na Ao vivo (nas outras abas basta a carga inicial).
+  const respQuery = useDistributionResponsibles(queueLive, { poll: live && (onAoVivo || tab === "equipe") });
+  const pendingQuery = usePendingDistributions(queueLive, null, { poll: live && onAoVivo });
+  useDistributionQueueRealtime(queueLive && live && (onAoVivo || tab === "equipe"), { pending: onAoVivo });
+  // Ao voltar para a Ao vivo, a fila é recarregada (nas outras abas ela não atualiza).
+  const prevTab = useRef(tab);
+  useEffect(() => {
+    if (tab === "aovivo" && prevTab.current !== "aovivo") void qc.invalidateQueries({ queryKey: DISTRIBUTION_PENDING_KEY });
+    prevTab.current = tab;
+  }, [tab, qc]);
+  // A aba ativa fica à vista na lista rolável do celular.
+  useEffect(() => {
+    document.getElementById(`d4-dist-t-${tab}`)?.scrollIntoView?.({ inline: "nearest", block: "nearest" });
+  }, [tab]);
   const settingsQuery = useDistributionSettings(queueLive);
   const deptsQuery = useDepartments(canFetch);
   const updateSettings = useUpdateDistributionSettings();
@@ -155,9 +175,11 @@ export function DistributionD4() {
   const settings = settingsQuery.data;
   const enabled = updateSettings.isPending ? (updateSettings.variables?.enabled ?? settings?.enabled ?? true) : (settings?.enabled ?? true);
   const mode = settings?.mode ?? "smart";
+  const viewMode = viewOverride ?? mode;
 
   const toggleEnabled = () => {
-    if (updateSettings.isPending) return;
+    // Sem as configurações carregadas não se sabe o valor real: grava só depois delas.
+    if (updateSettings.isPending || !settings) return;
     updateSettings.mutate(
       { enabled: !enabled },
       {
@@ -177,10 +199,14 @@ export function DistributionD4() {
     pendingTotal,
     pendingNextCursor: pendingData?.nextCursor ?? null,
     pendingLoading: pendingQuery.isLoading,
+    pendingError: pendingQuery.error ?? null,
+    refetchPending: () => void pendingQuery.refetch(),
     departments: deptsQuery.data ?? [],
     settings,
     enabled,
     mode,
+    viewMode,
+    setViewMode: setViewOverride,
     paused,
     setPaused,
     period,
@@ -189,7 +215,9 @@ export function DistributionD4() {
     goTab,
   };
 
-  const widgetsBlocking = widgetsQuery.isLoading && cachedInstalled !== true && !respQuery.data;
+  // A Cobertura é independente do módulo Inteligente (como na clássica): não espera nem exige o módulo.
+  const coverageOnly = tab === "cobertura" && accessReady && canOpen;
+  const widgetsBlocking = widgetsQuery.isLoading && cachedInstalled !== true && !respQuery.data && !coverageOnly;
   const Panel = DIST_TAB_PANELS[tab];
 
   let body: React.ReactNode;
@@ -211,7 +239,7 @@ export function DistributionD4() {
         <PanelSkeleton />
       </>
     );
-  } else if (!smartInstalled) {
+  } else if (!smartInstalled && !coverageOnly) {
     body = (
       <D4State
         icon={IconPlugConnected}
@@ -224,7 +252,7 @@ export function DistributionD4() {
         }
       />
     );
-  } else if (respQuery.isLoading) {
+  } else if (!coverageOnly && respQuery.isLoading) {
     body = (
       <>
         <span className="d4-sr" role="status">
@@ -233,7 +261,7 @@ export function DistributionD4() {
         <PanelSkeleton />
       </>
     );
-  } else if (respQuery.error) {
+  } else if (!coverageOnly && respQuery.error) {
     body = (
       <D4State
         kind="error"
@@ -272,6 +300,9 @@ export function DistributionD4() {
             ) : null}
           </section>
         ) : null}
+        {smartInstalled && (tab === "equipe" || tab === "historico" || tab === "departamentos") ? (
+          <ViewModeBar view={viewMode} onChange={setViewOverride} />
+        ) : null}
         {Panel ? <Panel ctx={ctx} /> : null}
       </div>
     );
@@ -288,7 +319,8 @@ export function DistributionD4() {
     document.getElementById(`d4-dist-t-${target.id}`)?.focus();
   };
 
-  const interactive = smartInstalled && accessReady && canOpen;
+  const interactive = (smartInstalled || coverageOnly) && accessReady && canOpen;
+  const showActions = smartInstalled && accessReady && canOpen;
   return (
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />
@@ -298,7 +330,7 @@ export function DistributionD4() {
             <h1 className="d4-page-title">Distribuição</h1>
             <p className="d4-tk-sub">Quem recebe cada conversa, por departamento e por pessoa, ao vivo</p>
           </div>
-          {interactive ? (
+          {showActions ? (
             <div className="d4-tk-acts d4-dist-acts">
               <span className="d4-swl d4-dist-onoff">
                 <span id="d4-dist-onoff-l">Distribuição {enabled ? "ligada" : "desligada"}</span>

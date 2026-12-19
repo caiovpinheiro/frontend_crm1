@@ -284,7 +284,7 @@ export function TabDepartamentos({ ctx }: { ctx: DistTabContext }) {
   return (
     <div className="d4-ag-body d4-dist-body">
       <DeptOrgCard ctx={ctx} />
-      {ctx.mode === "leads" ? <LeadsDepartments ctx={ctx} /> : <SmartDepartments ctx={ctx} />}
+      {ctx.viewMode === "leads" ? <LeadsDepartments ctx={ctx} /> : <SmartDepartments ctx={ctx} />}
     </div>
   );
 }

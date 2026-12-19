@@ -18,7 +18,10 @@ const m = vi.hoisted(() => ({
   access: { canOpen: true, accessReady: true, canFetch: true, canManage: true, currentUserId: "u2", currentUserImage: null as string | null },
   widgets: { isLoading: false, data: { items: [{ slug: "smart_distribution", installed: true }] } as unknown },
   resp: { data: undefined as unknown, isLoading: false, error: null as Error | null, dataUpdatedAt: 1_700_000_000_000, refetch: vi.fn() },
-  pend: { data: undefined as unknown, isLoading: false },
+  pend: { data: undefined as unknown, isLoading: false, error: null as Error | null, refetch: vi.fn() },
+  pendPage2: { data: undefined as unknown, isLoading: false, error: null as Error | null, refetch: vi.fn() },
+  pendOpts: [] as unknown[][],
+  feed: { data: { items: [] } as unknown, isLoading: false, error: null as Error | null, refetch: vi.fn() },
   settings: { data: { enabled: true, mode: "smart", respectDepartment: true, autoOnInbound: true, fallbackDepartmentId: null } as unknown, isLoading: false },
   updateSettings: vi.fn(),
   updateResp: vi.fn(),
@@ -67,7 +70,10 @@ vi.mock("@/features/distribution/hooks", () => ({
     m.respOpts.push(a);
     return m.resp;
   },
-  usePendingDistributions: () => m.pend,
+  usePendingDistributions: (...a: unknown[]) => {
+    m.pendOpts.push(a);
+    return a[1] ? m.pendPage2 : m.pend;
+  },
   useDistributionQueueRealtime: (...a: unknown[]) => m.realtime(...a),
   useDistributionSettings: () => m.settings,
   useUpdateDistributionSettings: () => ({ mutate: m.updateSettings, isPending: false, variables: undefined }),
@@ -76,8 +82,11 @@ vi.mock("@/features/distribution/hooks", () => ({
   useSimulateDistribution: () => ({ mutate: m.simulate, isPending: false, data: undefined, error: null }),
   useSetAgentStatus: () => ({ mutate: m.setStatus }),
   useRedistributeResponsible: () => ({ mutate: vi.fn(), isPending: false }),
-  useDistributionLogs: () => ({ data: { pages: [{ items: [] }] }, isLoading: false, error: null, refetch: vi.fn() }),
+  useDistributionLogsFeed: () => m.feed,
+  useDistributionLogs: () => ({ data: { pages: [{ items: [] }] }, isLoading: false, error: null, refetch: vi.fn(), hasNextPage: false, isFetchingNextPage: false, fetchNextPage: vi.fn() }),
+  useDistributionDepartmentStats: () => ({ data: { departments: [] } }),
 }));
+vi.mock("./tab-cobertura", () => ({ TabCobertura: () => <div>painel da cobertura</div> }));
 vi.mock("./historico-leads", () => ({ HistoricoLeads: () => <div>histórico por leads</div> }));
 vi.mock("./tab-equipe-leads", () => ({ TabEquipeLeads: () => <div>visão por leads</div> }));
 vi.mock("../client-page", () => ({ default: () => <div>tela clássica</div> }));
@@ -133,11 +142,14 @@ beforeEach(() => {
   m.search = "";
   m.access = { canOpen: true, accessReady: true, canFetch: true, canManage: true, currentUserId: "u2", currentUserImage: null };
   m.resp = { data: { responsibles: team }, isLoading: false, error: null, dataUpdatedAt: 1_700_000_000_000, refetch: vi.fn() };
-  m.pend = { data: { pending, total: 1, nextCursor: null }, isLoading: false };
+  m.pend = { data: { pending, total: 1, nextCursor: null }, isLoading: false, error: null, refetch: vi.fn() };
+  m.pendPage2 = { data: undefined, isLoading: false, error: null, refetch: vi.fn() };
+  m.feed = { data: { items: [] }, isLoading: false, error: null, refetch: vi.fn() };
   m.settings = { data: { enabled: true, mode: "smart", respectDepartment: true, autoOnInbound: true, fallbackDepartmentId: null }, isLoading: false };
   m.widgets = { isLoading: false, data: { items: [{ slug: "smart_distribution", installed: true }] } };
   for (const f of [m.replace, m.updateSettings, m.updateResp, m.retry, m.simulate, m.setStatus, m.realtime, m.toast.success, m.toast.error, m.toast.warning, m.toast.info]) f.mockReset();
   m.respOpts.length = 0;
+  m.pendOpts.length = 0;
 });
 afterEach(() => cleanup());
 
@@ -207,7 +219,7 @@ describe("Distribuição D4 — cabeçalho e abas", () => {
     expect(tabs.map((t) => t.textContent)).toEqual(["Ao vivo1", "Departamentos", "Equipe", "Cobertura", "Histórico"]);
     cleanup();
     window.sessionStorage.clear();
-    m.pend = { data: undefined, isLoading: true };
+    m.pend = { ...m.pend, data: undefined, isLoading: true };
     render(<DistributionEntry />);
     expect(screen.getAllByRole("tab")[0]!.textContent).toBe("Ao vivo");
   });
@@ -279,7 +291,7 @@ describe("Distribuição D4 — Ao vivo", () => {
   });
 
   it("fila vazia mostra 'Fila zerada'", () => {
-    m.pend = { data: { pending: [], total: 0, nextCursor: null }, isLoading: false };
+    m.pend = { ...m.pend, data: { pending: [], total: 0, nextCursor: null } };
     render(<DistributionEntry />);
     expect(screen.getByText("Fila zerada")).toBeTruthy();
   });
@@ -330,5 +342,193 @@ describe("Distribuição D4 — Equipe", () => {
     m.access = { ...m.access, canManage: false };
     render(<DistributionEntry />);
     expect(screen.queryByLabelText("Limite de fila")).toBeNull();
+  });
+});
+
+describe("Distribuição D4 — revisão (visão, módulo, fila, polling)", () => {
+  const ago = (min: number) => new Date(Date.now() - min * 60_000).toISOString();
+  const pend = (id: string, label: string, min: number, over: Partial<PendingDistributionDto> = {}): PendingDistributionDto => ({
+    id,
+    number: Number(id.replace(/\D/g, "")) + 5000,
+    dealId: null,
+    contactId: null,
+    label,
+    channel: "WHATSAPP",
+    departmentId: "d2",
+    departmentName: "Suporte",
+    distributionType: null,
+    triggerSource: "INBOUND",
+    attempts: 1,
+    lastAttemptAt: ago(1),
+    createdAt: ago(min),
+    ...over,
+  });
+
+  it("achado 1: 'Ver: Por Leads' só muda a visualização, não grava o motor", () => {
+    m.search = "tab=equipe";
+    render(<DistributionEntry />);
+    expect(screen.getByRole("table", { name: "Consultores na distribuição" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Por Leads" }));
+    expect(screen.getByText("visão por leads")).toBeTruthy();
+    expect(m.updateSettings).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Inteligente" }));
+    expect(screen.getByRole("table", { name: "Consultores na distribuição" })).toBeTruthy();
+  });
+
+  it("achado 1: com o motor em Por Leads dá para ver o rodízio Inteligente (Editar, Redistribuir, limite)", () => {
+    m.search = "tab=equipe";
+    m.settings = { ...m.settings, data: { ...(m.settings.data as object), mode: "leads" } };
+    render(<DistributionEntry />);
+    expect(screen.getByText("visão por leads")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Inteligente" }));
+    expect(screen.getByRole("button", { name: "Editar Ana Souza" })).toBeTruthy();
+    expect(m.updateSettings).not.toHaveBeenCalled();
+  });
+
+  it("achado 1: ?mode=leads é só a semente da visualização (motor Inteligente)", () => {
+    m.search = "mode=leads";
+    render(<DistributionEntry />);
+    expect(screen.getByText("visão por leads")).toBeTruthy();
+  });
+
+  it("achado 1: no Histórico a visualização também é independente do motor", () => {
+    m.search = "tab=historico";
+    render(<DistributionEntry />);
+    fireEvent.click(screen.getByRole("button", { name: "Por Leads" }));
+    expect(screen.getByText("histórico por leads")).toBeTruthy();
+  });
+
+  it("achado 2: a Cobertura abre sem o módulo instalado; as outras abas seguem bloqueadas", () => {
+    m.widgets = { isLoading: false, data: { items: [{ slug: "smart_distribution", installed: false }] } };
+    m.resp = { ...m.resp, data: undefined };
+    m.search = "tab=cobertura";
+    render(<DistributionEntry />);
+    expect(screen.getByRole("tablist")).toBeTruthy();
+    expect(screen.getByText("painel da cobertura")).toBeTruthy();
+    expect(screen.queryByRole("switch")).toBeNull();
+    cleanup();
+    m.search = "tab=equipe";
+    render(<DistributionEntry />);
+    expect(screen.getByText("Distribuição Inteligente não habilitada")).toBeTruthy();
+  });
+
+  it("achado 2: a Cobertura não espera o carregamento do módulo", () => {
+    m.widgets = { isLoading: true, data: undefined };
+    m.resp = { ...m.resp, data: undefined };
+    m.search = "tab=cobertura";
+    render(<DistributionEntry />);
+    expect(screen.getByText("painel da cobertura")).toBeTruthy();
+  });
+
+  it("achado 3: fila ordenada pela espera (maior primeiro) e paginada por cursor", () => {
+    m.pend = { ...m.pend, data: { pending: [pend("p1", "Curto", 5), pend("p2", "Longo", 50)], total: 3, nextCursor: "c2" } };
+    m.pendPage2 = { ...m.pendPage2, data: { pending: [pend("p3", "Terceiro", 20)], total: 3, nextCursor: null } };
+    render(<DistributionEntry />);
+    const names = () => within(screen.getByRole("list", { name: "Fila de espera" })).getAllByRole("link").map((a) => a.textContent);
+    expect(names()).toEqual(["Longo", "Curto"]);
+    fireEvent.click(screen.getByRole("button", { name: /Próxima/ }));
+    expect(names()).toEqual(["Terceiro"]);
+    expect(m.pendOpts.some((a) => a[1] === "c2")).toBe(true);
+    expect(screen.getByRole("button", { name: /Próxima/ }).getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: /Anterior/ }));
+    expect(names()).toEqual(["Longo", "Curto"]);
+  });
+
+  it("achado 4: erro ao carregar a fila não vira 'Fila zerada'", () => {
+    m.pend = { ...m.pend, data: undefined, error: new Error("fila caiu") };
+    render(<DistributionEntry />);
+    expect(screen.queryByText("Fila zerada")).toBeNull();
+    expect(screen.getByText("Não foi possível carregar a fila")).toBeTruthy();
+    expect(screen.getByText("fila caiu")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    expect(m.pend.refetch).toHaveBeenCalled();
+  });
+
+  it("achado 4: filtro de departamento sem resultado na página não diz 'Fila zerada'", () => {
+    render(<DistributionEntry />);
+    fireEvent.click(within(screen.getByRole("group", { name: "Departamento" })).getByRole("button", { name: "Comercial" }));
+    expect(screen.queryByText("Fila zerada")).toBeNull();
+    expect(screen.getByText("Nenhuma conversa deste departamento nesta página")).toBeTruthy();
+  });
+
+  it("achado 5: o interruptor não grava enquanto as configurações não carregaram", () => {
+    m.settings = { data: undefined, isLoading: true };
+    render(<DistributionEntry />);
+    fireEvent.click(screen.getByRole("switch", { name: /Distribuição ligada/ }));
+    expect(m.updateSettings).not.toHaveBeenCalled();
+  });
+
+  it("achado 7: só a Ao vivo e a Equipe atualizam sozinhas; a fila só na Ao vivo", () => {
+    render(<DistributionEntry />);
+    expect(m.respOpts.at(-1)).toEqual([true, { poll: true }]);
+    expect(m.pendOpts.filter((a) => a.length === 3).at(-1)).toEqual([true, null, { poll: true }]);
+    expect(m.realtime).toHaveBeenLastCalledWith(true, { pending: true });
+    cleanup();
+    m.search = "tab=equipe";
+    render(<DistributionEntry />);
+    expect(m.respOpts.at(-1)).toEqual([true, { poll: true }]);
+    expect(m.pendOpts.filter((a) => a.length === 3).at(-1)).toEqual([true, null, { poll: false }]);
+    expect(m.realtime).toHaveBeenLastCalledWith(true, { pending: false });
+    cleanup();
+    m.search = "tab=departamentos";
+    render(<DistributionEntry />);
+    expect(m.respOpts.at(-1)).toEqual([true, { poll: false }]);
+    expect(m.realtime).toHaveBeenLastCalledWith(false, { pending: false });
+  });
+
+  it("achado 8: a pausa vale só na aba Ao vivo", () => {
+    const qc = new QueryClient();
+    const ui = () => (
+      <QueryClientProvider client={qc}>
+        <DistributionEntry />
+      </QueryClientProvider>
+    );
+    const r = rtlRender(ui());
+    fireEvent.click(screen.getByRole("button", { name: /Pausar atualização/ }));
+    expect(m.respOpts.at(-1)).toEqual([true, { poll: false }]);
+    m.search = "tab=equipe";
+    r.rerender(ui());
+    expect(m.respOpts.at(-1)).toEqual([true, { poll: true }]);
+    m.search = "";
+    r.rerender(ui());
+    expect(m.respOpts.at(-1)).toEqual([true, { poll: false }]);
+    expect(screen.getByText("Atualização pausada")).toBeTruthy();
+  });
+
+  it("achado 9: motivo de bloqueio novo da API não derruba a Ao vivo", () => {
+    m.resp = {
+      ...m.resp,
+      data: { responsibles: [person({ userId: "u1", name: "Ana Souza", eligible: false, blockedReasons: ["MOTIVO_NOVO" as never] })] },
+    };
+    render(<DistributionEntry />);
+    expect(screen.getByText(/1 motivo_novo/)).toBeTruthy();
+  });
+
+  it("achado 10: falha no feed mostra o rótulo do log (como o Histórico), não texto redigido aqui", () => {
+    m.feed = {
+      ...m.feed,
+      data: {
+        items: [
+          { id: "l1", createdAt: ago(3), success: false, reason: "MOTIVO_NOVO", contactName: "Fulano", contactPhone: null, selectedUserName: null },
+          { id: "l2", createdAt: ago(4), success: false, reason: "QUEUED", contactName: "Beltrana", contactPhone: null, selectedUserName: null },
+        ],
+      },
+    };
+    render(<DistributionEntry />);
+    expect(screen.getByText(/— MOTIVO_NOVO/)).toBeTruthy();
+    expect(screen.getByText(/— Na fila de espera/)).toBeTruthy();
+  });
+
+  it("achado 11: as tentativas aparecem uma vez só na fila", () => {
+    m.pend = { ...m.pend, data: { pending: [pend("p1", "Sérgio Paiva", 40, { attempts: 7 })], total: 1, nextCursor: null } };
+    render(<DistributionEntry />);
+    expect(screen.getByText("Sem responsável elegível · 7x")).toBeTruthy();
+    expect(screen.queryByText(/tentativas/)).toBeNull();
+  });
+
+  it("achado 15: o cabeçalho da Equipe diz 'Fila · peso', como o rótulo do cartão", () => {
+    m.search = "tab=equipe";
+    render(<DistributionEntry />);
+    expect(screen.getByRole("columnheader", { name: "Fila · peso" })).toBeTruthy();
   });
 });

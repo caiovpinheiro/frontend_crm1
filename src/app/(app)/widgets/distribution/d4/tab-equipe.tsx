@@ -248,7 +248,7 @@ export function TabEquipe({ ctx }: { ctx: DistTabContext }) {
   };
   const teamCount = showAdmins ? rs.length : rs.length - adminCount;
 
-  if (ctx.mode === "leads") return <TabEquipeLeads ctx={ctx} />;
+  if (ctx.viewMode === "leads") return <TabEquipeLeads ctx={ctx} />;
 
   return (
     <div className="d4-ag-body d4-dist-body">
@@ -338,8 +338,8 @@ export function TabEquipe({ ctx }: { ctx: DistTabContext }) {
                 <th scope="col">Consultor</th>
                 <th scope="col">Departamentos</th>
                 <th scope="col">Situação · CRM</th>
-                <th scope="col" title="Fila de agora e limite. Limite 0 = a pessoa não recebe.">
-                  Fila · limite
+                <th scope="col" title="Fila de agora, limite (editável) e peso. Limite 0 = a pessoa não recebe.">
+                  Fila · peso
                 </th>
                 <th scope="col">Perfil</th>
                 <th scope="col">Expediente</th>

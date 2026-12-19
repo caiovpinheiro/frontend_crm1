@@ -54,13 +54,19 @@ export interface DistTabContext {
   pendingTotal: number | undefined;
   pendingNextCursor: string | null;
   pendingLoading: boolean;
+  /** Erro ao carregar a fila (`null` = sem erro): nunca mostrar "Fila zerada" nesse caso. */
+  pendingError: Error | null;
+  refetchPending: () => void;
   departments: Department[];
   settings: DistributionSettings | undefined;
   /** Interruptor geral (`settings.enabled`, padrão ligado). */
   enabled: boolean;
   /** Modo da organização: Inteligente ou Por Leads. */
   mode: "smart" | "leads";
-  /** "Pausar atualização" da aba Ao vivo (para polling e SSE). */
+  /** Visualização de Equipe, Histórico e Departamentos: só olha, não muda o motor (`mode`). */
+  viewMode: "smart" | "leads";
+  setViewMode: (view: "smart" | "leads") => void;
+  /** "Pausar atualização" da aba Ao vivo (para polling e SSE; só vale com a aba Ao vivo aberta). */
   paused: boolean;
   setPaused: (paused: boolean) => void;
   /** Período (AAAA-MM-DD, vazio = todo o período): vale para o Histórico e para os números de Por Leads. */

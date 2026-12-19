@@ -70,6 +70,8 @@ const ctx = (over: Partial<DistTabContext> = {}): DistTabContext =>
     ],
     departments: [{ id: "d1", name: "Comercial", color: "#2563EB" }],
     mode: "smart",
+    viewMode: "smart",
+    setViewMode: vi.fn(),
     period: { from: "", to: "" },
     setPeriod: vi.fn(),
     ...over,
@@ -215,6 +217,26 @@ describe("Equipe (Por Leads)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Adicionar consultores/ }));
     expect(screen.queryByText("Chefe")).toBeNull();
     expect(screen.getByText("Novo Membro")).toBeTruthy();
+  });
+
+  it("achado 16: busca de consultor por nome, e-mail ou departamento", () => {
+    m.participants = {
+      ...m.participants,
+      data: { participants: [person("a"), person("b", { name: "Zélia Prado", departments: [{ id: "d2", name: "Suporte" }] })] },
+    };
+    render(<TabEquipeLeads ctx={ctx({ mode: "leads" })} />);
+    const box = screen.getByLabelText("Buscar consultor por nome, e-mail ou departamento");
+    fireEvent.change(box, { target: { value: "zélia" } });
+    const table = () => screen.getByRole("table", { name: "Consultores no rodízio" });
+    expect(within(table()).queryByText("Pessoa a")).toBeNull();
+    expect(within(table()).getByText("Zélia Prado")).toBeTruthy();
+    expect(screen.getByText("1 consultor de 2")).toBeTruthy();
+    fireEvent.change(box, { target: { value: "suporte" } });
+    expect(screen.getByText("Zélia Prado")).toBeTruthy();
+    fireEvent.change(box, { target: { value: "nada disso" } });
+    expect(screen.getByText("Ninguém com essa busca")).toBeTruthy();
+    fireEvent.change(box, { target: { value: "" } });
+    expect(screen.getByText("2 consultores")).toBeTruthy();
   });
 
   it("lista vazia explica o próximo passo", () => {

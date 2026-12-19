@@ -5,11 +5,13 @@
  * os últimos registros. Os números são os da clássica (`computeDistributionStats`);
  * a tela não explica quem foi escolhido, só mostra o `reason` da API.
  */
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   IconAlertTriangle,
   IconBolt,
+  IconChevronLeft,
+  IconChevronRight,
   IconCircleCheck,
   IconClock,
   IconClockExclamation,
@@ -26,13 +28,10 @@ import { toast } from "sonner";
 import { D4Avatar, D4Badge, D4ChannelChip, D4Kpi, D4State } from "@/components/crm/d4";
 import { inboxConversationHref } from "@/features/distribution/access";
 import { computeDistributionStats } from "@/features/distribution/derive";
+import { logResultLabel } from "@/features/distribution/logs-filter";
 import { EditResponsibleDialog } from "@/features/distribution/edit-responsible-dialog";
-import { useDistributionLogs, useRetryPending } from "@/features/distribution/hooks";
-import {
-  BLOCK_REASON_LABELS,
-  type DistributionReason,
-  type DistributionResponsibleDto,
-} from "@/features/distribution/types";
+import { useDistributionLogsFeed, usePendingDistributions, useRetryPending } from "@/features/distribution/hooks";
+import { BLOCK_REASON_LABELS, type DistributionResponsibleDto } from "@/features/distribution/types";
 import { colorForQueueDepartment, pendingToQueueItem } from "@/lib/distribution-data";
 
 import {
@@ -45,7 +44,6 @@ import {
   num,
   waitLabel,
 } from "./dist-parts";
-import { simulationReasonText } from "./simulate-dialog";
 import type { DistTabContext } from "./tabs";
 import { useNow } from "./use-now";
 
@@ -149,7 +147,7 @@ function Kpis({ ctx, now }: { ctx: DistTabContext; now: number }) {
           reasons.length
             ? reasons
                 .slice(0, 3)
-                .map(([k, n]) => `${n} ${BLOCK_REASON_LABELS[k as keyof typeof BLOCK_REASON_LABELS].toLowerCase()}`)
+                .map(([k, n]) => `${n} ${(BLOCK_REASON_LABELS[k as keyof typeof BLOCK_REASON_LABELS] ?? k).toLowerCase()}`)
                 .join(" · ")
             : "ninguém bloqueado"
         }
@@ -178,11 +176,36 @@ function Kpis({ ctx, now }: { ctx: DistTabContext; now: number }) {
 
 function QueueCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number; deptFilter: string | null }) {
   const retry = useRetryPending();
-  const items = ctx.pending
-    .filter((p) => deptFilter === null || p.departmentId === deptFilter)
-    .map((p) => ({ p, q: pendingToQueueItem(p, now) }));
+  // Paginação por cursor, como na clássica: a página 1 vem do casco; as seguintes são buscadas aqui.
+  const [cursors, setCursors] = useState<(string | null)[]>([null]);
+  const [page, setPage] = useState(1);
+  const pageCursor = cursors[page - 1] ?? null;
+  const extra = usePendingDistributions(!!pageCursor, pageCursor);
+  const pagePending = pageCursor ? (extra.data?.pending ?? []) : ctx.pending;
+  const nextCursor = pageCursor ? (extra.data?.nextCursor ?? null) : ctx.pendingNextCursor;
+  const loading = pageCursor ? extra.isLoading : ctx.pendingLoading;
+  const error = pageCursor ? extra.error : ctx.pendingError;
+  const retryLoad = () => (pageCursor ? void extra.refetch() : ctx.refetchPending());
+  // Mais esperando primeiro (padrão da clássica), dentro da página.
+  const items = useMemo(
+    () =>
+      pagePending
+        .filter((p) => deptFilter === null || p.departmentId === deptFilter)
+        .map((p) => ({ p, q: pendingToQueueItem(p, now) }))
+        .sort((a, b) => b.q.waitingMin - a.q.waitingMin),
+    [pagePending, deptFilter, now],
+  );
   const total = ctx.pendingTotal;
   const canRetry = (total ?? ctx.pending.length) > 0 && !retry.isPending;
+  const goNext = () => {
+    if (!nextCursor) return;
+    setCursors((prev) => {
+      const next = prev.slice();
+      next[page] = nextCursor;
+      return next;
+    });
+    setPage((n) => n + 1);
+  };
   const doRetry = () => {
     if (!canRetry) return;
     retry.mutate(undefined, {
@@ -211,10 +234,30 @@ function QueueCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number;
           </button>
         </div>
       </header>
-      {ctx.pendingLoading ? (
+      {loading ? (
         <p className="d4-meta" role="status">
           Carregando a fila…
         </p>
+      ) : error ? (
+        <D4State
+          kind="error"
+          icon={IconAlertTriangle}
+          headingLevel={3}
+          title="Não foi possível carregar a fila"
+          text={error.message}
+          actions={
+            <button type="button" className="d4-btn" onClick={retryLoad}>
+              Tentar de novo
+            </button>
+          }
+        />
+      ) : items.length === 0 && pagePending.length > 0 ? (
+        <D4State
+          icon={IconInbox}
+          headingLevel={3}
+          title="Nenhuma conversa deste departamento nesta página"
+          text="O total acima é o da fila inteira; veja as outras páginas ou escolha Todos."
+        />
       ) : items.length === 0 ? (
         <D4State
           kind="success"
@@ -247,7 +290,6 @@ function QueueCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number;
                     </div>
                     <p className="d4-meta">
                       {q.reason}
-                      {p.attempts > 0 ? ` · ${p.attempts} ${p.attempts === 1 ? "tentativa" : "tentativas"}` : ""}
                     </p>
                   </div>
                   <D4Badge tone={danger ? "danger" : "neutral"} icon={<IconClock aria-hidden />}>
@@ -257,7 +299,23 @@ function QueueCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number;
               );
             })}
           </ul>
-          {ctx.pendingNextCursor ? <p className="d4-meta">Há mais conversas na fila além destas.</p> : null}
+          {page > 1 || nextCursor ? (
+            <nav className="d4-dist-more" aria-label="Páginas da fila">
+              <span className="d4-meta" role="status">
+                Página {page}
+              </span>
+              <span className="d4-dist-pager">
+                <button type="button" className="d4-btn" aria-disabled={page <= 1} onClick={() => page > 1 && setPage((n) => n - 1)}>
+                  <IconChevronLeft aria-hidden />
+                  <span>Anterior</span>
+                </button>
+                <button type="button" className="d4-btn" aria-disabled={!nextCursor} onClick={goNext}>
+                  <span>Próxima</span>
+                  <IconChevronRight aria-hidden />
+                </button>
+              </span>
+            </nav>
+          ) : null}
         </>
       )}
     </section>
@@ -356,8 +414,8 @@ function LoadCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number; 
 }
 
 function FeedCard({ ctx }: { ctx: DistTabContext }) {
-  const logs = useDistributionLogs(true, { pollMs: ctx.paused ? false : 20_000 });
-  const items = (logs.data?.pages[0]?.items ?? []).slice(0, 10);
+  const logs = useDistributionLogsFeed(true, { pollMs: ctx.paused ? false : 20_000 });
+  const items = (logs.data?.items ?? []).slice(0, 10);
   return (
     <section className="d4-scard d4-dist-card" aria-labelledby="d4-dist-f">
       <header className="d4-scard-head">
@@ -404,7 +462,7 @@ function FeedCard({ ctx }: { ctx: DistTabContext }) {
                 <strong>{l.contactName ?? l.contactPhone ?? "Contato"}</strong>{" "}
                 {l.success
                   ? `foi para ${l.selectedUserName ?? "um responsável"}`
-                  : simulationReasonText(l.reason as DistributionReason).replace(/\.$/, "").toLowerCase()}
+                  : `— ${logResultLabel(l)}`}
               </span>
             </li>
           ))}

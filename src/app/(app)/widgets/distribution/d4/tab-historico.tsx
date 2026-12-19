@@ -292,5 +292,5 @@ function SmartHistorico({ ctx }: { ctx: DistTabContext }) {
 }
 
 export function TabHistorico({ ctx }: { ctx: DistTabContext }) {
-  return ctx.mode === "leads" ? <HistoricoLeads ctx={ctx} /> : <SmartHistorico ctx={ctx} />;
+return ctx.viewMode === "leads" ? <HistoricoLeads ctx={ctx} /> : <SmartHistorico ctx={ctx} />;
 }

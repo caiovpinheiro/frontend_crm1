@@ -20,6 +20,25 @@ import {
   type DistributionResponsibleDto,
 } from "@/features/distribution/types";
 
+/** "Ver: Inteligente | Por Leads": só muda o que a aba mostra, não o motor da organização. */
+export function ViewModeBar({ view, onChange }: { view: "smart" | "leads"; onChange: (v: "smart" | "leads") => void }) {
+  return (
+    <div className="d4-dist-viewbar">
+      <span className="d4-meta" id="d4-dist-view-l">
+        Ver
+      </span>
+      <div className="d4-seg" role="group" aria-labelledby="d4-dist-view-l">
+        <button type="button" className="d4-seg-item" aria-pressed={view === "smart"} onClick={() => onChange("smart")}>
+          Inteligente
+        </button>
+        <button type="button" className="d4-seg-item" aria-pressed={view === "leads"} onClick={() => onChange("leads")}>
+          Por Leads
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export const num = (n: number) => n.toLocaleString("pt-BR");
 
 export function DeptTag({ name, color }: { name: string; color?: string | null }) {

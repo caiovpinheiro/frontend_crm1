@@ -120,6 +120,23 @@ export function useDistributionLogs(
   });
 }
 
+/**
+ * Só a primeira página do log (feed "Agora mesmo" da D4). Chave própria: a
+ * atualização periódica não refaz as páginas já carregadas do Histórico.
+ */
+export function useDistributionLogsFeed(
+  enabled = true,
+  opts?: { pollMs?: number | false },
+) {
+  return useQuery<DistributionLogsPage>({
+    queryKey: [...DISTRIBUTION_LOGS_KEY, "feed"] as const,
+    queryFn: () => fetchDistributionLogs(null),
+    refetchInterval: opts?.pollMs ?? false,
+    enabled,
+    staleTime: 10_000,
+  });
+}
+
 export function useDistributionDepartmentStats(enabled = true) {
   return useQuery<DepartmentDistributionStatsResponse>({
     queryKey: DISTRIBUTION_DEPT_STATS_KEY,
