@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { IconArrowDownRight as ArrowDownRight, IconArrowUpRight as ArrowUpRight, IconCalendar as CalendarDays, IconCircleCheck as CheckCircle2, IconCurrencyDollar as DollarSign, IconDownload as Download, IconFileChart as FileBarChart, IconLoader2 as Loader2, IconSpeakerphone as Megaphone, IconMessageCircle as MessageCircle, IconRefresh as RefreshCw, IconShield as Shield, IconTool as Wrench, IconHierarchy as Workflow } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { ReportsD4 } from "./reports-d4";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import { cn } from "@/lib/utils";
@@ -100,12 +102,13 @@ function firstOfMonthISO(): string {
 }
 
 export default function ReportsClientPage() {
+  const d4 = useUiD4Active();
   const [from, setFrom] = React.useState(firstOfMonthISO);
   const [to, setTo] = React.useState(todayISO);
 
   const queryClient = useQueryClient();
 
-  const { data, isLoading, isError, error } = useQuery<ReportData>({
+  const { data, isLoading, isError, error, refetch } = useQuery<ReportData>({
     queryKey: ["report-messaging", from, to],
     queryFn: async () => {
       const params = new URLSearchParams();
@@ -181,6 +184,38 @@ export default function ReportsClientPage() {
     a.click();
     URL.revokeObjectURL(url);
   };
+
+  if (d4) {
+    return (
+      <ReportsD4
+        from={from}
+        to={to}
+        onFromChange={setFrom}
+        onToChange={setTo}
+        loading={isLoading}
+        error={isError ? (error instanceof Error ? error.message : "Erro ao carregar relatório.") : null}
+        onRetry={() => {
+          void refetch();
+        }}
+        summary={summary}
+        daily={daily}
+        meta={metaSection}
+        hasMetaData={hasMetaData}
+        usingMetaCost={usingMetaCost}
+        displayedCost={displayedCost}
+        estimatedCost={estimatedCost}
+        totalUtility={totalUtility}
+        maxDaily={maxDaily}
+        formatUSD={formatUSD}
+        freeServiceQuota={FREE_SERVICE_QUOTA}
+        costPerMsg={COST_PER_MSG}
+        onSync={() => syncMutation.mutate()}
+        syncing={syncMutation.isPending}
+        onExport={handleExport}
+        canExport={daily.length > 0}
+      />
+    );
+  }
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6">

@@ -3,6 +3,7 @@
 import { IconChartBar } from "@tabler/icons-react";
 
 import OldReportsPage from "@/features/legacy-v1/reports";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { AppV2PageShell } from "../_v2-page-shell";
 
 /**
@@ -15,6 +16,9 @@ import { AppV2PageShell } from "../_v2-page-shell";
  * direta e links pontuais até a próxima janela de mudança no backend.
  */
 export default function ReportsV2ClientPage() {
+  const d4 = useUiD4Active();
+  // Na nova interface a moldura (trilho + cabeçalho) vem do próprio ReportsD4.
+  if (d4) return <OldReportsPage />;
   return (
     <AppV2PageShell
       title="Relatórios"
