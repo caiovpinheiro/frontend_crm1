@@ -14,6 +14,7 @@ import {
   Loader2,
   MessageSquare,
   Radio,
+  X,
 } from "lucide-react"
 import { AttendanceLink } from "./attendance-link"
 import {
@@ -43,6 +44,7 @@ import {
   type LogTabKey,
 } from "@/lib/flow-node-stats"
 import { SessionInspectionModal } from "./session-inspection-modal"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 
 export type LogsTarget = {
   /** Id do passo; o gatilho usa `"trigger"`, convenção aceita pela API. */
@@ -77,6 +79,7 @@ export function LogsModal({
   /** Mesmo período do canvas — contagem das abas e lista batem com o card. */
   period?: StatsPeriod
 }) {
+  const d4 = useUiD4Active()
   const [tab, setTab] = useState<TabKey>(target?.initialTab ?? "success")
   const [queryText, setQueryText] = useState("")
   const [selected, setSelected] = useState<LogEntry | null>(null)
@@ -156,14 +159,38 @@ export function LogsModal({
         <DialogContent
           size="lg"
           showCloseButton={false}
-          panelClassName="max-w-3xl h-[min(85vh,720px)]"
+          className={d4 ? "d4-dlgroot" : undefined}
+          onKeyDown={
+            d4
+              ? (e) => {
+                  if (e.key === "Escape") {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    onOpenChange(false)
+                  }
+                }
+              : undefined
+          }
+          panelClassName={cn("max-w-3xl h-[min(85vh,720px)]", d4 && "d4-dlg d4-fxl")}
           bodyClassName="flex h-full min-h-0 flex-col gap-0 overflow-hidden p-0"
         >
-          <header className="shrink-0 px-6 pb-0 pt-6">
-            <DialogTitle className="text-xl font-semibold text-balance text-foreground">
+          <header className={cn("shrink-0 px-6 pb-0 pt-6", d4 && "d4-dlg-head")}>
+            {d4 && (
+              <button
+                type="button"
+                className="d4-dlg-x"
+                aria-label="Fechar"
+                onClick={() => onOpenChange(false)}
+              >
+                <X className="h-4 w-4" aria-hidden />
+              </button>
+            )}
+            <DialogTitle
+              className={cn("text-xl font-semibold text-balance text-foreground", d4 && "d4-dlg-title")}
+            >
               Logs — {target.title}
             </DialogTitle>
-            <DialogDescription className="mt-1 text-sm text-muted-foreground">
+            <DialogDescription className={cn("mt-1 text-sm text-muted-foreground", d4 && "d4-dlg-desc")}>
               {query.isPending
                 ? "Carregando registros…"
                 : query.isError
@@ -178,7 +205,10 @@ export function LogsModal({
             <div
               role="tablist"
               aria-label="Filtrar logs por status"
-              className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border pb-3"
+              className={cn(
+                "mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border pb-3",
+                d4 && "d4-fxl-tabs",
+              )}
             >
               {tabs.map((t) => {
                 const active = activeTab === t.key
@@ -194,6 +224,7 @@ export function LogsModal({
                       active
                         ? "font-semibold text-foreground"
                         : "text-muted-foreground hover:text-foreground",
+                      d4 && "d4-fxl-tab",
                     )}
                   >
                     <span>{t.label}</span>
@@ -203,12 +234,13 @@ export function LogsModal({
                         active
                           ? "bg-[var(--color-primary-soft)] text-[var(--brand-primary)]"
                           : "bg-muted text-muted-foreground",
+                        d4 && "d4-fxl-count",
                       )}
                     >
                       {t.count}
                     </span>
                     {active && (
-                      <span className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[var(--brand-primary)]" />
+                      <span className={cn("absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[var(--brand-primary)]", d4 && "d4-fxl-ul")} />
                     )}
                   </button>
                 )
@@ -276,11 +308,13 @@ export function LogsModal({
             )}
           </div>
 
-          <footer className="flex shrink-0 justify-end border-t border-border p-4">
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Fechar
-            </Button>
-          </footer>
+          {!d4 && (
+            <footer className="flex shrink-0 justify-end border-t border-border p-4">
+              <Button variant="outline" onClick={() => onOpenChange(false)}>
+                Fechar
+              </Button>
+            </footer>
+          )}
         </DialogContent>
       </Dialog>
 
@@ -300,6 +334,7 @@ function LogRow({
   entry: LogEntry
   onDetails: () => void
 }) {
+  const d4Row = useUiD4Active()
   const style = STATUS_STYLE[entry.status]
   const Icon = style.icon
   const reasonText = entry.reason?.trim() || ""
@@ -319,7 +354,12 @@ function LogRow({
   const quotedSnippet =
     entry.snippet && entry.snippet !== detail ? `“${entry.snippet}”` : null
   return (
-    <li className="flex items-center gap-4 rounded-xl border border-border bg-[var(--glass-bg-base)] p-4 transition-colors hover:border-[var(--brand-primary)]/30 hover:bg-[var(--color-primary-soft)]/40">
+    <li
+      className={cn(
+        "flex items-center gap-4 rounded-xl border border-border bg-[var(--glass-bg-base)] p-4 transition-colors hover:border-[var(--brand-primary)]/30 hover:bg-[var(--color-primary-soft)]/40",
+        d4Row && "d4-fxl-row",
+      )}
+    >
       <span
         className={cn(
           "flex size-8 shrink-0 items-center justify-center rounded-full",

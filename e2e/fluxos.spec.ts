@@ -927,6 +927,20 @@ test("Automações: editor de fluxo (moldura)", async ({ page, ui, pageErrors })
     await page.getByRole("menuitem", { name: "Ocultar erros" }).click();
     await expect(page.getByText("Conexões de erro ocultas")).toBeVisible();
     await expect(tracejadas).toHaveCount(0);
+    // Simulador: painel flutuante (não modal) com rodapé; Esc fecha.
+    await page.getByRole("button", { name: "Simular", exact: true }).click();
+    const sim = page.locator(".d4-fx-simp");
+    await expect(sim).toBeVisible();
+    await expect(sim.locator(".d4-fx-sim-redo")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(sim).toHaveCount(0);
+    // Histórico de execuções: diálogo D4 com 4 abas.
+    await page.locator(".d4-fxc").first().getByText("Sucessos").first().click();
+    const logs = page.locator(".d4-dlg").filter({ has: page.locator(".d4-fxl-tab") });
+    await expect(logs).toBeVisible();
+    await expect(logs.locator(".d4-fxl-tab")).toHaveCount(4);
+    await page.keyboard.press("Escape");
+    await expect(logs).toHaveCount(0);
   } else {
     await expect(page.locator(".d4-fx-page")).toHaveCount(0);
     await expect(page.locator(".react-flow").first()).toBeVisible();

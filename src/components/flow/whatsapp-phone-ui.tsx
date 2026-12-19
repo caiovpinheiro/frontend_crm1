@@ -1,6 +1,9 @@
 "use client"
 
 import { useMemo, type ReactNode } from "react"
+
+import { cn } from "@/lib/utils"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import {
   ArrowLeft,
   CheckCheck,
@@ -251,6 +254,7 @@ export function WhatsAppPhoneShell({
   overlay?: ReactNode
   children: ReactNode
 }) {
+  const d4Shell = useUiD4Active()
   return (
     <div className="flex h-[min(78dvh,600px)] w-full max-w-[292px] flex-col overflow-hidden rounded-[32px] border-[7px] border-[#1f1f1f] bg-[#0b141a] shadow-[0_18px_48px_rgba(0,0,0,0.4)]">
       <div className="flex shrink-0 items-center justify-between bg-[#1f1f1f] px-4 pb-0.5 pt-1.5 text-[9px] font-semibold text-white/80">
@@ -274,7 +278,7 @@ export function WhatsAppPhoneShell({
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13px] font-semibold leading-tight">{bizName}</p>
-            <p className="truncate text-[10px] text-white/75">{bizDetail || "online"}</p>
+            <p className={cn("truncate text-[10px] text-white/75", d4Shell && "d4-fx-waon")}>{bizDetail || "online"}</p>
           </div>
           <Video className="h-3.5 w-3.5 opacity-90" />
           <Phone className="h-3.5 w-3.5 opacity-90" />
@@ -294,7 +298,7 @@ export function WhatsAppPhoneShell({
           {composer ?? (
             <div className="flex shrink-0 items-center gap-1 bg-[#f0f2f5] px-1 py-1">
               <Smile className="h-3.5 w-3.5 text-[#54656f]" />
-              <div className="flex-1 rounded-full bg-white px-2 py-1 text-[10px] text-[#667781]">Mensagem</div>
+              <div className={cn("flex-1 rounded-full bg-white px-2 py-1 text-[10px] text-[#667781]", d4Shell && "d4-fx-wamut")}>Mensagem</div>
               <Paperclip className="h-3.5 w-3.5 text-[#54656f]" />
             </div>
           )}

@@ -9,6 +9,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { cn } from "@/lib/utils"
 import type { LogEntry, LogStatus } from "@/lib/logs-data"
 import { statusMeta } from "@/lib/logs-data"
@@ -42,6 +43,7 @@ export function SessionInspectionModal({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
+  const d4 = useUiD4Active()
   const sections = useMemo(() => {
     if (!entry) return []
     const next: { key: string; label: string; data: unknown }[] = [
@@ -93,7 +95,19 @@ export function SessionInspectionModal({
       <DialogContent
         size="lg"
         showCloseButton
-        panelClassName="max-w-3xl max-h-[min(85vh,640px)]"
+        className={d4 ? "d4-dlgroot" : undefined}
+        onKeyDown={
+          d4
+            ? (e) => {
+                if (e.key === "Escape") {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  onOpenChange(false)
+                }
+              }
+            : undefined
+        }
+        panelClassName={cn("max-w-3xl max-h-[min(85vh,640px)]", d4 && "d4-dlg")}
         bodyClassName="flex min-h-0 flex-col gap-0 overflow-hidden p-0"
       >
         <header className="flex shrink-0 items-start justify-between gap-4 px-6 pb-4 pt-6">
