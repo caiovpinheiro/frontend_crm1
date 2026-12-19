@@ -17,6 +17,7 @@ import { toast } from "sonner";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
+import { formatBrlText, parseBrlText } from "@/components/crm/d4/d4-field-format";
 import { InputGlass } from "@/components/crm/input-glass";
 import {
   FormDialog,
@@ -148,6 +149,12 @@ export function AddDealDialog({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!canSubmit || pending) return;
+    // Antes de criar contato ou negócio: valor ilegível não pode virar "sem valor".
+    const num = value.trim() ? parseBrlText(value) : undefined;
+    if (num === null || (num !== undefined && num < 0)) {
+      setError("Valor inválido. Use o formato 18.400,50.");
+      return;
+    }
     setError(null);
     setSaving(true);
     try {
@@ -167,12 +174,11 @@ export function AddDealDialog({
         contactId = created.id;
       }
 
-      const num = value.trim() ? Number(value.replace(",", ".")) : undefined;
       const { deal } = await createDeal.mutateAsync({
         // Sem título → não envia; backend gera "Negócio - #<number>".
         title: title.trim() || undefined,
         stageId,
-        value: Number.isFinite(num) ? (num as number) : undefined,
+        value: num,
         ownerId: ownerId || undefined,
         contactId,
         expectedClose: expectedClose
@@ -261,11 +267,15 @@ export function AddDealDialog({
           <label className="block">
             <span className={formLabelClass}>Valor (R$)</span>
             <InputGlass
-              type="number"
-              min="0"
-              step="0.01"
+              type="text"
+              inputMode="decimal"
               value={value}
               onChange={(e) => setValue(e.target.value)}
+              onBlur={() => {
+                // Mostra como o texto foi entendido ("18.400" → "18.400,00").
+                const n = parseBrlText(value);
+                if (n !== null && n >= 0) setValue(formatBrlText(n));
+              }}
               placeholder="0,00"
               className={formControlClass}
             />

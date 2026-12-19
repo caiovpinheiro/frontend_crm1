@@ -17,12 +17,15 @@ export function parseBrlText(raw: string): number | null {
   if (!s || !/^-?[\d.,]+$/.test(s)) return null;
   let canon: string;
   if (s.includes(",")) {
+    // Antes da vírgula só dígitos ou milhar certo: "18,400.50" não é 18,4.
+    if (!/^-?(\d*|\d{1,3}(\.\d{3})+),\d*$/.test(s)) return null;
     canon = s.replace(/\./g, "").replace(",", ".");
   } else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) {
     canon = s.replace(/\./g, "");
   } else {
     canon = s;
   }
+  if (!/\d/.test(canon)) return null;
   if ((canon.match(/\./g) ?? []).length > 1) return null;
   const n = Number(canon);
   return Number.isFinite(n) ? n : null;
