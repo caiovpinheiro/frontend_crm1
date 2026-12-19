@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { IconDots } from "@tabler/icons-react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { ArrowLeft, Menu, Plus, Search } from "lucide-react";
@@ -406,9 +407,10 @@ function PageActionsMenuD4({
       aria-label={ariaLabel}
       aria-haspopup="menu"
       aria-expanded={open}
-      className={cn(pageActionsMenuTriggerClass, open && "ring-2 ring-[var(--brand-primary)]/35 brightness-95")}
+      className="d4-btn"
+      data-variant="icon"
     >
-      <Menu size={18} strokeWidth={2} />
+      <IconDots aria-hidden />
     </button>
   );
   return (

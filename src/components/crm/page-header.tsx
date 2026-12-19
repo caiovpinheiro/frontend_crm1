@@ -8,6 +8,8 @@ import { useLayoutEffect, useRef, type RefObject } from "react"
 import Link from "next/link"
 import { ChevronLeft } from "lucide-react"
 
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { cn } from "@/lib/utils"
 
 /**
@@ -229,7 +231,28 @@ function Identity({
   )
 }
 
-export function PageHeader({
+/**
+ * Interface atual: corpo de sempre. Nova interface (D4): `D4PageHeader`, mesma API
+ * (o ícone decorativo e `shrinkActions` não existem no protótipo; as ações vão no fim).
+ */
+export function PageHeader(props: PageHeaderProps) {
+  const d4 = useUiD4Active()
+  if (!d4) return <PageHeaderClassic {...props} />
+  return (
+    <D4PageHeader
+      title={props.title}
+      back={props.back}
+      accessory={props.titleAccessory}
+      accessoryEnd={props.pinAccessoryEnd}
+      accessoryFills={props.titleAccessoryFills}
+      center={props.center}
+      primary={props.actions}
+      className={props.className}
+    />
+  )
+}
+
+function PageHeaderClassic({
   icon,
   title,
   back,
