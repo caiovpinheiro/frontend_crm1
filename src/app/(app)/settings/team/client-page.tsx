@@ -78,6 +78,8 @@ import {
   type TelephonyStatus,
 } from "@/features/telephony/telephony-toggle";
 import { EditUserDialog } from "./edit-user-dialog";
+import { TeamUsersD4 } from "./team-users-d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 type UserRole = "ADMIN" | "MANAGER" | "MEMBER";
 
@@ -187,6 +189,7 @@ function TeamContent() {
     session?.user?.role === "ADMIN" || session?.user?.role === "MANAGER";
   const isDesktop = useIsDesktop();
   const isMobile = useIsMobile();
+  const d4 = useUiD4Active();
   const searchParams = useSearchParams();
 
   // Funções disponíveis: Administrador + demais papéis (Gestor/Operador +
@@ -259,6 +262,7 @@ function TeamContent() {
   // vê a coluna (não-admin recebe a lista sem o campo e a rota por
   // usuário daria 403; a célula mostra "—" sem buscar).
   const listHasTelephony = React.useMemo(() => userListCarriesTelephony(users), [users]);
+  const usersById = React.useMemo(() => new Map(users.map((u) => [u.id, u])), [users]);
 
   // ─── Derivados: busca client-side ──────────────────────────────────────
   const term = search.trim().toLowerCase();
@@ -608,7 +612,7 @@ function TeamContent() {
   const actionsNode = React.useMemo(
     () => (
       <div className="flex shrink-0 items-center gap-2">
-        {activeTab === 0 ? <ViewToggle value={view} onChange={setView} /> : null}
+        {activeTab === 0 && !d4 ? <ViewToggle value={view} onChange={setView} /> : null}
         <PageActionsMenu
           aria-label="Ações da equipe"
           items={
@@ -633,7 +637,7 @@ function TeamContent() {
         />
       </div>
     ),
-    [activeTab, view],
+    [activeTab, view, d4],
   );
 
   return (
@@ -660,6 +664,102 @@ function TeamContent() {
       ) : (
       <>
       <div className={cn(LIST_PAGE_PANE_CLASS, "min-h-min")}>
+      {d4 ? (
+        <TeamUsersD4
+          rows={visibleUsers}
+          totalUsers={users.length}
+          adminCount={adminCount}
+          isAdmin={isAdmin}
+          hasFilters={!!term || roleFilter !== "all"}
+          onClearFilters={() => {
+            setSearch("");
+            setRoleFilter("all");
+          }}
+          onInvite={() => setInviteOpen(true)}
+          selected={selected}
+          allChecked={allChecked}
+          someChecked={someChecked}
+          onToggleAll={toggleAll}
+          onToggleOne={toggleOne}
+          onClearSelection={() => setSelected(new Set())}
+          onBulkDelete={() => setBulkDeleteOpen(true)}
+          dirFor={dirFor}
+          onSort={toggleSort}
+          roleLabel={(id) => {
+            const u = usersById.get(id);
+            return (u && userFunctionRole(u, adminRole?.id)?.name) ?? "Sem função";
+          }}
+          renderRole={(id) => {
+            const u = usersById.get(id);
+            if (!u) return null;
+            const fnRole = userFunctionRole(u, adminRole?.id);
+            const rowOptions =
+              fnRole && fnRole.id !== "__admin__" && !baseRoleOptions.some((o) => o.value === fnRole.id)
+                ? [{ value: fnRole.id, label: fnRole.name }, ...baseRoleOptions]
+                : baseRoleOptions;
+            return (
+              <DropdownGlass
+                options={rowOptions}
+                value={fnRole && fnRole.id !== "__admin__" ? fnRole.id : undefined}
+                placeholder="Definir função"
+                menuLabel={`Função de ${u.name}`}
+                onValueChange={(next) => {
+                  if (fnRole && next === fnRole.id) return;
+                  setPrimaryRole.mutate({ id: u.id, roleId: next });
+                }}
+                disabled={setPrimaryRole.isPending}
+                matchTriggerWidth={false}
+                triggerClassName="w-full min-w-0"
+              />
+            );
+          }}
+          renderTelephony={(id) => {
+            const u = usersById.get(id);
+            if (!u) return null;
+            return (
+              <TelephonyToggle
+                userId={u.id}
+                telephony={listHasTelephony ? (u.telephony ?? null) : undefined}
+              />
+            );
+          }}
+          onEdit={(id) => {
+            const u = usersById.get(id);
+            if (u) setEditTarget(u);
+          }}
+          onPassword={(id) => {
+            const u = usersById.get(id);
+            if (u) openPasswordDialog(u);
+          }}
+          onDelete={(id) => {
+            const u = usersById.get(id);
+            if (u) setDeleteTarget(u);
+          }}
+          error={isError && error instanceof Error ? error.message : null}
+          footer={
+            isDesktop && filtered.length > 0 ? (
+              <PaginationGlass
+                variant="d4"
+                total={total}
+                page={currentPage}
+                lastPage={lastPage}
+                entityLabel="usuários"
+                entitySingular="usuário"
+                canPrev={currentPage > 1}
+                canNext={currentPage < lastPage}
+                onPrev={() => setPage((p) => Math.max(1, p - 1))}
+                onNext={() => setPage((p) => Math.min(lastPage, p + 1))}
+                perPage={perPage}
+                onPerPageChange={(value) => {
+                  setPerPage(value);
+                  setPage(1);
+                }}
+              />
+            ) : null
+          }
+        />
+      ) : (
+      <>
       {/* STATS — shrink-0: toolbar-hscroll/overflow em flex-col colapsava a altura
           (~só o topo dos ícones visível). Mobile: 3 mini-cards; desktop: StatCards. */}
       <div className="grid shrink-0 grid-cols-3 gap-2 sm:hidden">
@@ -927,6 +1027,8 @@ function TeamContent() {
           }}
         />
       ) : null}
+      </>
+      )}
       </div>
       </>
       )}

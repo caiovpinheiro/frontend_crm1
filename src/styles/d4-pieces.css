@@ -1552,6 +1552,17 @@
 .ui-d4 [data-d4-part="acc-row-m"] { margin-top: 2px; color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 [data-d4-part="acc-base"] { height: 24px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: var(--radius-pill); background: var(--status-neutral-soft); color: var(--status-neutral-fg); font: 500 0.75rem/1rem var(--font-sans); letter-spacing: normal; text-transform: none; }
 
+/* Equipe › Usuários (protótipo d4-b.js usersHtml): usuário com avatar, nome
+   (abre a edição) e e-mail; função na escolha da D4; telefonia na chave. */
+.ui-d4 .d4-team-user { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ui-d4 .d4-team-who { display: grid; gap: 2px; min-width: 0; }
+.ui-d4 .d4-team-name { min-width: 0; padding: 0; border: 0; background: transparent; color: var(--foreground); font: var(--d-type-label); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 button.d4-team-name { cursor: pointer; }
+.ui-d4 .d4-team-name:is(button):hover { text-decoration: underline; text-underline-offset: 2px; }
+.ui-d4 .d4-team-name:is(button):focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; border-radius: 4px; }
+.ui-d4 .d4-team-mail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-team-role { width: 220px; min-width: 180px; }
+
 /* Notificações (protótipo d4-s1 MAIN.notificacoes): aviso do push no topo,
    cartões da D4 com linhas de opção; o "Como instalar" em linhas com ícone. */
 .ui-d4 .d4-snotif { display: grid; gap: 16px; min-width: 0; }

@@ -986,3 +986,17 @@ test("Configurações › Notificações: push e instalação", async ({ page, u
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Configurações › Equipe: lista de usuários", async ({ page, ui, pageErrors }) => {
+  await page.goto("/settings/team");
+  await expect(page.getByText("Agente Demo A").first()).toBeVisible();
+  if (ui === "d4") {
+    await expect(page.getByRole("heading", { name: "Usuários" })).toBeVisible();
+    await expect(page.locator("table.d4-team")).toBeVisible();
+    await expect(page.getByRole("switch", { name: "Telefonia" }).first()).toHaveClass(/d4-sw/);
+  } else {
+    await expect(page.locator("table.d4-team")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
