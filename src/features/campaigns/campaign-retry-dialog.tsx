@@ -134,7 +134,7 @@ function CampaignRetryDialog({
 
             <p className="text-xs text-muted-foreground">
               Tag que será aplicada: <span className="font-semibold text-[var(--text-primary)]">{data.tagName}</span>.
-              A tag é colocada sem disparar automações de "Tag adicionada".
+              A tag é colocada sem disparar automações de &ldquo;Tag adicionada&rdquo;.
             </p>
 
             {!data.canRetry ? (
