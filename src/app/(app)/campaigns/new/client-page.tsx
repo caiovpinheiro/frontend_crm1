@@ -143,6 +143,25 @@ export default function NewCampaignClientPage() {
   const [scheduledAt, setScheduledAt] = useState("");
   const nameInputRef = useRef<HTMLInputElement>(null);
 
+  // "Refazer erros" (detalhe da campanha) abre esta tela com a tag de erro
+  // como público: ?retryOf=<campanha>&retryTagId=<tag>&retryName=<nome>.
+  const [retryLink, setRetryLink] = useState<{
+    ofId: string;
+    tagId: string;
+    name: string;
+  } | null>(null);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const ofId = params.get("retryOf")?.trim() ?? "";
+    const tagId = params.get("retryTagId")?.trim() ?? "";
+    if (!ofId || !tagId) return;
+    const original = params.get("retryName")?.trim() ?? "";
+    setRetryLink({ ofId, tagId, name: original });
+    setAudienceMode("filters");
+    setFilters((prev) => ({ ...prev, tagIds: [tagId] }));
+    if (original) setName((prev) => prev || `Reenvio · ${original}`);
+  }, []);
+
   const channelsQuery = useChannels(isAuth);
   const segmentsQuery = useSegments(isAuth);
   const optionsQuery = useAudienceOptions(isAuth);
@@ -270,6 +289,10 @@ export default function NewCampaignClientPage() {
     if (type === "TEXT") body.textContent = textContent;
     if (type === "AUTOMATION") body.automationId = automationId;
     if (scheduledAt) body.scheduledAt = new Date(scheduledAt).toISOString();
+    if (retryLink) {
+      body.retryOfCampaignId = retryLink.ofId;
+      body.retryTagId = retryLink.tagId;
+    }
 
     createMutation.mutate(body, {
       onSuccess: (data) => {
@@ -377,6 +400,13 @@ export default function NewCampaignClientPage() {
           />
         ))}
       </div>
+
+      {retryLink ? (
+        <div className="mb-4 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] px-4 py-3 text-[13px] text-[var(--text-primary)]">
+          <span className="font-semibold">Reenvio dos erros{retryLink.name ? ` de "${retryLink.name}"` : ""}.</span>{" "}
+          O público já vem com a tag de erro. Quando a mensagem for entregue, a tag sai do contato.
+        </div>
+      ) : null}
 
       {step === 1 ? (
         <div className="space-y-5">

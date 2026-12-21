@@ -28,6 +28,8 @@ import type {
   CampaignRecipient,
   CampaignStats,
   CampaignsListResponse,
+  CampaignRetrySummary,
+  CampaignRetryTagResult,
   ChannelRow,
   CreateCampaignBody,
   PreviewResponse,
@@ -209,6 +211,22 @@ export async function fetchAllRecipients(
     items: first.items.concat(...rest.map((p) => p.items)),
     truncated: totalPages - 1 > extra,
   };
+}
+
+export function fetchCampaignRetrySummary(id: string): Promise<CampaignRetrySummary> {
+  return getJson<CampaignRetrySummary>(
+    `/api/campaigns/${encodeURIComponent(id)}/retry`,
+    "Erro ao carregar os erros da campanha.",
+  );
+}
+
+export function createCampaignRetryTag(id: string): Promise<CampaignRetryTagResult> {
+  return sendJson<CampaignRetryTagResult>(
+    `/api/campaigns/${encodeURIComponent(id)}/retry`,
+    "POST",
+    undefined,
+    "Erro ao preparar o reenvio.",
+  );
 }
 
 export function createCampaign(

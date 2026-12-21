@@ -202,6 +202,33 @@ export interface CreateCampaignBody {
   automationId?: string;
   sendRate?: number;
   scheduledAt?: string;
+  /** Reenvio dos erros de outra campanha ("Refazer"). */
+  retryOfCampaignId?: string;
+  retryTagId?: string;
+}
+
+/** GET /api/campaigns/:id/retry — erros agrupados para o "Refazer". */
+export interface CampaignRetrySummary {
+  campaign: { id: string; name: string; status: CampaignStatus };
+  canRetry: boolean;
+  tagName: string;
+  retryableCount: number;
+  blockedCount: number;
+  reasons: {
+    reason: string;
+    code: number | null;
+    action: string | null;
+    count: number;
+    retryable: boolean;
+  }[];
+}
+
+/** POST /api/campaigns/:id/retry */
+export interface CampaignRetryTagResult {
+  tagId: string;
+  tagName: string;
+  tagged: number;
+  blocked: number;
 }
 
 export type CampaignAction = "launch" | "pause" | "resume" | "cancel";
