@@ -1,9 +1,23 @@
 "use client";
 
-import { IconBell as Bell, IconBellOff as BellOff, IconCheck as Check, IconLoader2 as Loader2, IconDeviceMobile as Smartphone, IconX as X } from "@tabler/icons-react";
+import {
+  IconAlertTriangle,
+  IconBell as Bell,
+  IconBellOff as BellOff,
+  IconBrandAndroid,
+  IconBrandApple,
+  IconCheck as Check,
+  IconCircleCheck,
+  IconDeviceDesktop,
+  IconLoader2 as Loader2,
+  IconDeviceMobile as Smartphone,
+  IconX as X,
+} from "@tabler/icons-react";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
+import { D4SettingsCard } from "@/components/crm/d4";
 import { GlassCard } from "@/components/crm/glass-card";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { usePushSubscription } from "@/hooks/use-push-subscription";
 import { cn } from "@/lib/utils";
 
@@ -39,6 +53,126 @@ export default function NotificationsSettingsPage() {
       await subscribe();
     }
   };
+
+  const d4 = useUiD4Active();
+  if (d4) {
+    // Nova interface (protótipo d4-s1 Notificações): aviso do push no topo,
+    // a chave do dispositivo numa linha de opção e o "Como instalar" em linhas.
+    return (
+      <div className="d4-snotif">
+        {!isSupported ? (
+          <div className="d4-callout" data-d4-tone="warning" role="status">
+            <IconAlertTriangle aria-hidden />
+            <div>
+              <p className="d4-callout-title">Navegador sem suporte</p>
+              <p className="d4-callout-text">
+                Este navegador não tem Web Push. Use Chrome, Edge, Firefox, Brave ou Safari atualizado para receber notificações.
+              </p>
+            </div>
+          </div>
+        ) : isBlocked ? (
+          <div className="d4-callout" data-d4-tone="warning" role="status">
+            <IconAlertTriangle aria-hidden />
+            <div>
+              <p className="d4-callout-title">Permissão bloqueada</p>
+              <p className="d4-callout-text">
+                Você ou o sistema bloquearam notificações. Abra as configurações do navegador (cadeado na barra de endereço) e permita notificações para o Bwipo.
+              </p>
+            </div>
+          </div>
+        ) : isSubscribed ? (
+          <div className="d4-callout" data-d4-tone="success" role="status">
+            <IconCircleCheck aria-hidden />
+            <div>
+              <p className="d4-callout-title">Push ativo neste dispositivo</p>
+              <p className="d4-callout-text">
+                Você recebe um aviso aqui sempre que um cliente responder, mesmo com o app fechado.
+              </p>
+            </div>
+          </div>
+        ) : (
+          <div className="d4-callout" data-d4-tone="warning" role="status">
+            <Bell aria-hidden />
+            <div>
+              <p className="d4-callout-title">Push desligado neste dispositivo</p>
+              <p className="d4-callout-text">
+                Ative para receber novos contatos em tempo real, sem precisar abrir o Bwipo.
+              </p>
+            </div>
+          </div>
+        )}
+        {error ? (
+          <div className="d4-callout" data-d4-tone="danger" role="alert">
+            <IconAlertTriangle aria-hidden />
+            <div>
+              <p className="d4-callout-title">Algo deu errado</p>
+              <p className="d4-callout-text">Detalhe técnico: {error}. Tente recarregar a página.</p>
+            </div>
+          </div>
+        ) : null}
+
+        <D4SettingsCard icon={Bell} title="Notificações push" meta="Valem só para este dispositivo">
+          <div className="d4-sopt">
+            <div className="d4-sopt-t">
+              <span className="d4-sopt-title" id="d4-push-l">
+                Avisar neste dispositivo
+              </span>
+              <span className="d4-meta">
+                Um aviso do navegador quando um cliente responder, mesmo com o Bwipo fechado.
+              </span>
+            </div>
+            <div className="d4-sopt-c">
+              {isLoading ? <Loader2 className="d4-snotif-spin animate-spin" aria-hidden /> : null}
+              <button
+                type="button"
+                role="switch"
+                className="d4-sw"
+                aria-checked={isSubscribed}
+                aria-labelledby="d4-push-l"
+                aria-busy={isLoading || undefined}
+                disabled={!canToggle}
+                onClick={() => void handleToggle()}
+              />
+            </div>
+          </div>
+        </D4SettingsCard>
+
+        <D4SettingsCard
+          icon={Smartphone}
+          title="Instalar o aplicativo"
+          meta="Para receber notificações no celular como um app nativo"
+        >
+          <ul className="d4-snotif-steps" aria-label="Como instalar">
+            <li className="d4-sopt">
+              <IconBrandAndroid className="d4-snotif-ic" aria-hidden />
+              <div className="d4-sopt-t">
+                <span className="d4-sopt-title">Android (Chrome / Edge)</span>
+                <span className="d4-meta">
+                  Toque em ⋮ → &quot;Instalar app&quot; ou aceite o aviso de instalação que aparece no rodapé.
+                </span>
+              </div>
+            </li>
+            <li className="d4-sopt">
+              <IconBrandApple className="d4-snotif-ic" aria-hidden />
+              <div className="d4-sopt-t">
+                <span className="d4-sopt-title">iPhone (Safari)</span>
+                <span className="d4-meta">Toque em Compartilhar → &quot;Adicionar à Tela de Início&quot;.</span>
+              </div>
+            </li>
+            <li className="d4-sopt">
+              <IconDeviceDesktop className="d4-snotif-ic" aria-hidden />
+              <div className="d4-sopt-t">
+                <span className="d4-sopt-title">Computador</span>
+                <span className="d4-meta">
+                  Ícone de instalação (⊕) na barra de endereço, ao lado do cadeado.
+                </span>
+              </div>
+            </li>
+          </ul>
+        </D4SettingsCard>
+      </div>
+    );
+  }
 
   return (
     <div className="min-w-0 w-full max-w-full space-y-3 sm:space-y-4">

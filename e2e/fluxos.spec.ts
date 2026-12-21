@@ -972,3 +972,17 @@ test("Campanhas: cartões, chip Com erro e filtro", async ({ page, ui, pageError
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Configurações › Notificações: push e instalação", async ({ page, ui, pageErrors }) => {
+  await page.goto("/settings/notifications");
+  if (ui === "d4") {
+    await expect(page.getByRole("heading", { name: "Notificações push" })).toBeVisible();
+    await expect(page.getByRole("switch", { name: "Avisar neste dispositivo" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Instalar o aplicativo" })).toBeVisible();
+  } else {
+    await expect(page.getByRole("heading", { name: "Notificações push neste dispositivo" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sobre o aplicativo" })).toBeVisible();
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
