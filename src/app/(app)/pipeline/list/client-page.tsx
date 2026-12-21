@@ -222,14 +222,18 @@ export default function V2PipelineListClientPage() {
       ?.stages?.find((item) => item.id === id);
     return Boolean(stage?.isLost || stage?.isWon);
   });
+  // "Exibir todas as fases" (mesmo botão do Kanban): inclui Ganho/Perdido.
   const listStatusTab: DealListTab =
     statusTab === "abertos" &&
-    ((filters.lostReasons?.length ?? 0) > 0 || selectedTerminalStage)
+    ((filters.lostReasons?.length ?? 0) > 0 ||
+      selectedTerminalStage ||
+      !!filters.showAllStages)
       ? "todos"
       : statusTab;
 
   const advancedForList = useMemo(() => {
-    const { search: _ignore, ...rest } = filters;
+    // `showAllStages` é só UI (vira a aba de status acima) — não vai ao servidor.
+    const { search: _ignore, showAllStages: _all, ...rest } = filters;
     return rest;
   }, [filters]);
 
@@ -290,11 +294,11 @@ export default function V2PipelineListClientPage() {
     return {
       pipelineId,
       status,
-      filters: { ...filters, ...(listSearch ? { search: listSearch } : {}) },
+      filters: { ...advancedForList, ...(listSearch ? { search: listSearch } : {}) },
       pipelineTotal: total,
       stage,
     };
-  }, [pipelineId, listStatusTab, filters, listSearch, stages, total]);
+  }, [pipelineId, listStatusTab, filters, advancedForList, listSearch, stages, total]);
 
   const tabCounts = useMemo(
     () => ({
@@ -399,6 +403,7 @@ export default function V2PipelineListClientPage() {
               onSortKeyChange={setSortKey}
               placeholder="Buscar por título, contato, CPF, RGM…"
               pipelineId={pipelineId}
+              boardStages
               onFilterPanelOpenChange={setFilterPanelOpen}
               onPickDeal={(deal) => {
                 const dest = deal.stage?.pipelineId;
