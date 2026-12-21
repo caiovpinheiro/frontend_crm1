@@ -1563,6 +1563,15 @@
 .ui-d4 .d4-team-mail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-team-role { width: 220px; min-width: 180px; }
 
+/* Equipe › Expediente: status do agente como selo clicável (troca o status),
+   ligações WhatsApp na chave e o filtro por status em segmentos com a contagem. */
+.ui-d4 .d4-sched-status { display: inline-flex; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; cursor: pointer; }
+.ui-d4 .d4-sched-status:hover > .d4-badge { filter: brightness(0.96); }
+.ui-d4 .d4-sched-status:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-sched-status:disabled { cursor: default; opacity: 0.6; }
+.ui-d4 .d4-sched-n { min-width: 20px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--card); color: var(--muted-foreground); font: 600 0.6875rem/1.125rem var(--font-sans); text-align: center; }
+.ui-d4 .d4-seg-item[aria-pressed="true"] > .d4-sched-n { background: color-mix(in oklab, var(--primary-foreground) 25%, transparent); color: var(--primary-foreground); }
+
 /* Notificações (protótipo d4-s1 MAIN.notificacoes): aviso do push no topo,
    cartões da D4 com linhas de opção; o "Como instalar" em linhas com ícone. */
 .ui-d4 .d4-snotif { display: grid; gap: 16px; min-width: 0; }

@@ -1608,6 +1608,23 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
     handler: () => ({ organization: ORG, items: [ORG], total: 1 }),
   },
   {
+    // Aba Equipe › Expediente: status e expediente de cada agente.
+    test: (u, m) => m === "GET" && u.pathname === "/api/agents/status",
+    handler: () =>
+      AGENTS.map((a, i) => ({
+        id: a.id,
+        name: a.name,
+        email: a.email,
+        role: a.role,
+        avatarUrl: a.avatarUrl,
+        agentStatus: { status: a.status, availableForVoiceCalls: i === 0, updatedAt: "2026-06-01T12:00:00Z" },
+        schedule:
+          i === 2
+            ? null
+            : { startTime: "08:00", endTime: "18:00", lunchStart: "12:00", lunchEnd: "13:00", weekdays: [1, 2, 3, 4, 5], timezone: "America/Sao_Paulo" },
+      })),
+  },
+  {
     test: (u) => /^\/api\/agents\/[^/]+\/status$/.test(u.pathname),
     handler: (u) => {
       const id = u.pathname.split("/")[3];

@@ -27,6 +27,7 @@ import {
   IconGlobe,
   IconHome,
   IconPlus,
+  IconSearch,
   IconTrash,
   IconPencil,
   IconCheck,
@@ -34,6 +35,9 @@ import {
   IconUserMinus,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
+import { D4SettingsCard, D4SortTh, D4State } from "@/components/crm/d4";
+import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 import { InputGlass } from "@/components/crm/input-glass";
@@ -610,6 +614,7 @@ export function DepartmentsTab() {
   const deleteMut = useDeleteDepartment();
   const queryClient = useQueryClient();
   const headerSlots = useSettingsHeaderSlots();
+  const d4 = useUiD4Active();
 
   const [search, setSearch] = React.useState("");
   const [filter, setFilter] = React.useState<"all" | "with" | "without">("all");
@@ -799,6 +804,31 @@ export function DepartmentsTab() {
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3.5">
+      {d4 ? (
+        <DepartmentsListD4
+          rows={sorted}
+          stats={stats}
+          isLoading={isLoading}
+          hasFilters={!!search || filter !== "all"}
+          onClearFilters={() => {
+            setSearch("");
+            setFilter("all");
+          }}
+          onCreate={() => setShowCreate(true)}
+          selected={selected}
+          allChecked={allChecked}
+          someChecked={someChecked}
+          onToggleAll={toggleAll}
+          onToggleOne={toggleOne}
+          onClearSelection={() => setSelected(new Set())}
+          onBulkDelete={() => setConfirmBulk(true)}
+          dirFor={dirFor}
+          onSort={toggleSort}
+          onEdit={setEditTarget}
+          onDelete={setDeleting}
+        />
+      ) : (
+      <>
       {/* KPI mini-dash */}
       <KpiStrip aria-label="Indicadores de departamentos">
         <KpiCard
@@ -977,6 +1007,9 @@ export function DepartmentsTab() {
         </MobileTableScroll>
       )}
 
+      </>
+      )}
+
       <CreateDepartmentModal open={showCreate} onClose={() => setShowCreate(false)} />
       <EditDepartmentModal dept={editTarget} onClose={() => setEditTarget(null)} />
 
@@ -1072,5 +1105,181 @@ export function DepartmentsTab() {
         </DialogContent>
       </Dialog>
     </div>
+  );
+}
+
+// ─── Nova interface (D4) ──────────────────────────────────────────────────────
+
+/**
+ * Lista de departamentos na nova interface (protótipo d4-s2 `.card` + `.table`):
+ * cartão com a contagem, tabela com o departamento (ícone na cor cadastrada e
+ * nome que abre a edição), membros, conversas abertas, criado em e as ações.
+ * Os números que eram cartões vão para a linha de contexto; o filtro por
+ * membros continua no cabeçalho. Não busca nem grava nada.
+ */
+function DepartmentsListD4({
+  rows,
+  stats,
+  isLoading,
+  hasFilters,
+  onClearFilters,
+  onCreate,
+  selected,
+  allChecked,
+  someChecked,
+  onToggleAll,
+  onToggleOne,
+  onClearSelection,
+  onBulkDelete,
+  dirFor,
+  onSort,
+  onEdit,
+  onDelete,
+}: {
+  rows: Department[];
+  stats: { total: number; members: number; conversations: number };
+  isLoading: boolean;
+  hasFilters: boolean;
+  onClearFilters: () => void;
+  onCreate: () => void;
+  selected: Set<string>;
+  allChecked: boolean;
+  someChecked: boolean;
+  onToggleAll: () => void;
+  onToggleOne: (id: string) => void;
+  onClearSelection: () => void;
+  onBulkDelete: () => void;
+  dirFor: (f: SortField) => SortDir;
+  onSort: (f: SortField) => void;
+  onEdit: (d: Department) => void;
+  onDelete: (d: Department) => void;
+}) {
+  const fmt = (n: number) => n.toLocaleString("pt-BR");
+  const meta = `${fmt(stats.total)} ${stats.total === 1 ? "departamento" : "departamentos"} · ${fmt(stats.members)} ${stats.members === 1 ? "membro vinculado" : "membros vinculados"} · ${fmt(stats.conversations)} ${stats.conversations === 1 ? "conversa aberta" : "conversas abertas"}`;
+  const createBtn = (
+    <button type="button" className="d4-btn d4-btn-primary" onClick={onCreate}>
+      <IconPlus aria-hidden />
+      Criar departamento
+    </button>
+  );
+
+  return (
+    <D4SettingsCard icon={IconBuilding} title="Departamentos" meta={isLoading ? undefined : meta}>
+      <D4SelectionBar
+        count={selected.size}
+        onClear={onClearSelection}
+        label="Ações em massa nos departamentos"
+        actions={[{ key: "delete", label: "Excluir", icon: IconTrash, tone: "danger", onSelect: onBulkDelete }]}
+      />
+      {isLoading ? (
+        <D4State kind="loading" title="Carregando departamentos" headingLevel={3} />
+      ) : rows.length === 0 ? (
+        hasFilters ? (
+          <D4State
+            icon={IconSearch}
+            title="Nenhum departamento encontrado"
+            text="Confira a busca ou limpe o filtro para ver todos os departamentos."
+            headingLevel={3}
+            actions={
+              <button type="button" className="d4-btn" onClick={onClearFilters}>
+                Ver todos
+              </button>
+            }
+          />
+        ) : (
+          <D4State
+            icon={IconBuilding}
+            title="Nenhum departamento ainda"
+            text="Departamentos organizam a fila de atendimento e a distribuição das conversas."
+            headingLevel={3}
+            actions={createBtn}
+          />
+        )
+      ) : (
+        <div className="d4-stbl-wrap">
+          <table className="d4-stbl d4-depts" aria-label="Departamentos">
+            <thead>
+              <tr>
+                <th scope="col" className="d4-stbl-ck">
+                  <input
+                    type="checkbox"
+                    className="d4-check"
+                    checked={allChecked}
+                    ref={(el) => {
+                      if (el) el.indeterminate = !allChecked && someChecked;
+                    }}
+                    onChange={onToggleAll}
+                    aria-label="Selecionar todos"
+                  />
+                </th>
+                <D4SortTh label="Departamento" dir={dirFor("name")} onSort={() => onSort("name")} />
+                <D4SortTh label="Membros" dir={dirFor("members")} onSort={() => onSort("members")} align="right" />
+                <D4SortTh
+                  label="Conversas abertas"
+                  dir={dirFor("conversations")}
+                  onSort={() => onSort("conversations")}
+                  align="right"
+                />
+                <D4SortTh label="Criado em" dir={dirFor("createdAt")} onSort={() => onSort("createdAt")} />
+                <th scope="col">
+                  <span className="d4-sr">Ações</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((dept) => {
+                const isSel = selected.has(dept.id);
+                return (
+                  <tr key={dept.id} aria-selected={isSel}>
+                    <td className="d4-stbl-ck">
+                      <input
+                        type="checkbox"
+                        className="d4-check"
+                        checked={isSel}
+                        onChange={() => onToggleOne(dept.id)}
+                        aria-label={`Selecionar ${dept.name}`}
+                      />
+                    </td>
+                    <td className="d4-stbl-main">
+                      <div className="d4-team-user">
+                        <DeptIconBadge dept={dept} size={36} />
+                        <button type="button" className="d4-team-name" onClick={() => onEdit(dept)}>
+                          {dept.name}
+                        </button>
+                      </div>
+                    </td>
+                    <td data-d4-align="right" className="d4-num">
+                      {fmt(dept._count?.members ?? 0)}
+                    </td>
+                    <td data-d4-align="right" className="d4-num">
+                      {fmt(dept._count?.conversations ?? 0)}
+                    </td>
+                    <td>
+                      <span className="d4-meta">{formatDate(dept.createdAt)}</span>
+                    </td>
+                    <td className="d4-stbl-act">
+                      <button type="button" className="d4-btn" onClick={() => onEdit(dept)}>
+                        <IconPencil aria-hidden />
+                        Editar<span className="d4-sr"> {dept.name}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="d4-btn"
+                        data-variant="icon"
+                        aria-label={`Excluir ${dept.name}`}
+                        title="Excluir"
+                        onClick={() => onDelete(dept)}
+                      >
+                        <IconTrash aria-hidden />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </D4SettingsCard>
   );
 }

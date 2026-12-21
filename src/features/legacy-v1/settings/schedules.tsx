@@ -15,6 +15,8 @@ import {
   IconZzz,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
+import { D4Avatar, D4Badge, D4SettingsCard, D4SortTh, D4State } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import { UserAvatar } from "@/components/crm/user-avatar";
 import { CheckboxGlass } from "@/components/crm/checkbox-glass";
@@ -123,6 +125,7 @@ export function ExpedienteTab({
   onNewExpedienteOpenChange: (open: boolean) => void;
 }) {
   const qc = useQueryClient();
+  const d4 = useUiD4Active();
   const visible = useDocumentVisible();
   const { data: agents = [], isLoading, isError } = useQuery({
     queryKey: ["agents-schedules"],
@@ -317,8 +320,156 @@ export function ExpedienteTab({
 
   // ── Render ────────────────────────────────────────────────────────────────
 
+  const fmt = (n: number) => n.toLocaleString("pt-BR");
+  const d4Meta = `${fmt(agents.length)} ${agents.length === 1 ? "agente" : "agentes"} · ${fmt(kpiCounts.online)} online · ${fmt(kpiCounts.away)} ${kpiCounts.away === 1 ? "ausente" : "ausentes"} · ${fmt(kpiCounts.offline)} offline`;
+  const d4Segs: { id: StatusFilter; label: string; count: number }[] = [
+    { id: "", label: "Todos", count: agents.length },
+    { id: "ONLINE", label: "Online", count: kpiCounts.online },
+    { id: "AWAY", label: "Ausente", count: kpiCounts.away },
+    { id: "OFFLINE", label: "Offline", count: kpiCounts.offline },
+    { id: "WA", label: "WhatsApp voz", count: kpiCounts.wa },
+  ];
+
   return (
     <div className="flex w-full min-w-0 flex-col gap-3.5">
+      {d4 ? (
+        <D4SettingsCard
+          icon={IconClock}
+          title="Expediente"
+          meta={isLoading ? undefined : d4Meta}
+          actions={
+            <div className="d4-seg" role="group" aria-label="Filtrar por status">
+              {d4Segs.map((seg) => (
+                <button
+                  key={seg.id || "all"}
+                  type="button"
+                  className="d4-seg-item"
+                  aria-pressed={statusFilter === seg.id}
+                  onClick={() => setStatusFilter(seg.id)}
+                >
+                  {seg.label}
+                  <span className="d4-sched-n">{fmt(seg.count)}</span>
+                </button>
+              ))}
+            </div>
+          }
+        >
+          {isError ? (
+            <div className="d4-callout" data-d4-tone="danger" role="alert">
+              <p className="d4-callout-text">Erro ao carregar agentes.</p>
+            </div>
+          ) : null}
+          {isLoading ? (
+            <D4State kind="loading" title="Carregando agentes" headingLevel={3} />
+          ) : agents.length === 0 ? (
+            <D4State icon={IconClock} title="Nenhum agente encontrado" headingLevel={3} />
+          ) : sorted.length === 0 ? (
+            <D4State
+              kind="noresults"
+              title="Nenhum agente encontrado"
+              text={search ? `Nada para “${search}” com o status escolhido.` : "Nenhum agente com o status escolhido."}
+              headingLevel={3}
+              actions={
+                statusFilter ? (
+                  <button type="button" className="d4-btn" onClick={() => setStatusFilter("")}>
+                    Ver todos
+                  </button>
+                ) : undefined
+              }
+            />
+          ) : (
+            <div className="d4-stbl-wrap">
+              <table className="d4-stbl d4-sched" aria-label="Expediente dos agentes">
+                <thead>
+                  <tr>
+                    <D4SortTh label="Agente" dir={dirFor("name")} onSort={() => toggleSort("name")} />
+                    <D4SortTh label="Status" dir={dirFor("status")} onSort={() => toggleSort("status")} />
+                    <th scope="col">Ligações WhatsApp</th>
+                    <D4SortTh label="Expediente" dir={dirFor("schedule")} onSort={() => toggleSort("schedule")} />
+                    <th scope="col">Dias</th>
+                    <th scope="col">
+                      <span className="d4-sr">Ações</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sorted.map((agent) => {
+                    const status: AgentOnlineStatus = agent.agentStatus?.status ?? "OFFLINE";
+                    const voiceOn = agent.agentStatus?.availableForVoiceCalls ?? false;
+                    const sched = agent.schedule;
+                    const tone = status === "ONLINE" ? "success" : status === "AWAY" ? "warning" : "neutral";
+                    return (
+                      <tr key={agent.id}>
+                        <td className="d4-stbl-main">
+                          <div className="d4-team-user">
+                            <D4Avatar
+                              name={agent.name}
+                              seed={agent.id}
+                              imageUrl={agent.avatarUrl}
+                              size="md"
+                              srLabel={false}
+                              presence={status === "ONLINE" ? "online" : status === "AWAY" ? "away" : "offline"}
+                            />
+                            <div className="d4-team-who">
+                              <span className="d4-team-name">{agent.name}</span>
+                              <span className="d4-meta d4-team-mail">{agent.email}</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="d4-sched-status"
+                            onClick={() => cycleStatus(agent)}
+                            disabled={statusMutation.isPending}
+                            title="Trocar status"
+                            aria-label={`Status de ${agent.name}: ${STATUS_LABELS[status]}. Trocar status`}
+                          >
+                            <D4Badge tone={tone}>{STATUS_LABELS[status]}</D4Badge>
+                          </button>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            role="switch"
+                            className="d4-sw"
+                            aria-checked={voiceOn}
+                            aria-label={`Ligações WhatsApp de ${agent.name}`}
+                            title="Disponível para receber ligações WhatsApp (requer Online + horário)"
+                            disabled={voiceMutation.isPending}
+                            onClick={() =>
+                              voiceMutation.mutate({ userId: agent.id, availableForVoiceCalls: !voiceOn })
+                            }
+                          />
+                        </td>
+                        <td className="d4-num">
+                          {sched ? `${sched.startTime} – ${sched.endTime}` : <span className="d4-meta">—</span>}
+                        </td>
+                        <td>
+                          {sched && sched.weekdays.length > 0 ? (
+                            <span className="d4-meta">
+                              {sched.weekdays.length} {sched.weekdays.length === 1 ? "dia" : "dias"}
+                            </span>
+                          ) : (
+                            <span className="d4-meta">—</span>
+                          )}
+                        </td>
+                        <td className="d4-stbl-act">
+                          <button type="button" className="d4-btn" onClick={() => openEdit(agent)}>
+                            <IconPencil aria-hidden />
+                            Editar horário<span className="d4-sr"> de {agent.name}</span>
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </D4SettingsCard>
+      ) : (
+      <>
       {isError && (
         <p className="rounded-lg border border-[var(--color-danger)]/30 bg-[var(--color-danger)]/5 px-4 py-3 text-sm text-[var(--color-danger)]">
           Erro ao carregar agentes.
@@ -514,6 +665,9 @@ export function ExpedienteTab({
             })
           )}
         </MobileTableScroll>
+      )}
+
+      </>
       )}
 
       {/* Edit schedule dialog — padrão das modais de filtros (kanban/inbox) */}

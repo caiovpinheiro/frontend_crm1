@@ -1000,3 +1000,20 @@ test("Configurações › Equipe: lista de usuários", async ({ page, ui, pageEr
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Configurações › Equipe: Expediente e Departamentos", async ({ page, ui, pageErrors }) => {
+  await page.goto("/settings/team");
+  await page.getByRole("button", { name: "Expediente", exact: true }).click();
+  await expect(page.getByText("agente.b@example.com").first()).toBeVisible();
+  if (ui === "d4") {
+    await expect(page.locator("table.d4-sched")).toBeVisible();
+    await page.getByRole("group", { name: "Filtrar por status" }).getByRole("button", { name: /^Ausente/ }).click();
+    await expect(page.locator("table.d4-sched tbody tr")).toHaveCount(1);
+  }
+  await page.getByRole("button", { name: "Departamentos", exact: true }).click();
+  await expect(page.getByText("Vendas").first()).toBeVisible();
+  if (ui === "d4") await expect(page.locator("table.d4-depts")).toBeVisible();
+  else await expect(page.locator("table.d4-depts")).toHaveCount(0);
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
