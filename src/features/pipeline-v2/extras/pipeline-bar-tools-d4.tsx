@@ -11,7 +11,6 @@
  */
 
 import * as React from "react";
-import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import {
   IconCircleCheck,
@@ -26,6 +25,7 @@ import {
   IconUsers,
 } from "@tabler/icons-react";
 
+import { D4Layer } from "@/components/crm/d4/d4-layer";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   deleteSavedFilter,
@@ -39,46 +39,12 @@ import {
   type SavedFilter,
 } from "@/components/pipeline/kanban-filters/types";
 
-/* ─── popover ancorado no botão ─────────────────────────────────────── */
+/* ─── popover ancorado no botão (camada da D4: posição, Esc, clique fora e folha no celular) ─── */
 
 function usePopover() {
   const [open, setOpen] = React.useState(false);
-  const [pos, setPos] = React.useState<{ top: number; right: number } | null>(null);
   const btnRef = React.useRef<HTMLButtonElement>(null);
-  const popRef = React.useRef<HTMLDivElement>(null);
-
-  const place = React.useCallback(() => {
-    const r = btnRef.current?.getBoundingClientRect();
-    if (r) setPos({ top: r.bottom + 8, right: Math.max(12, window.innerWidth - r.right) });
-  }, []);
-
-  React.useEffect(() => {
-    if (!open) return;
-    place();
-    const onDown = (e: PointerEvent) => {
-      const t = e.target as Node;
-      if (popRef.current?.contains(t) || btnRef.current?.contains(t)) return;
-      // Diálogo de confirmação aberto por cima do popover: não fecha.
-      if ((t as Element).closest?.("[role='alertdialog'],[role='dialog']")) return;
-      setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        btnRef.current?.focus();
-      }
-    };
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    window.addEventListener("resize", place);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-      window.removeEventListener("resize", place);
-    };
-  }, [open, place]);
-
-  return { open, setOpen, pos, btnRef, popRef };
+  return { open, setOpen, btnRef };
 }
 
 /* ─── Campos do card ────────────────────────────────────────────────── */
@@ -144,7 +110,7 @@ export function useD4CardFields() {
 }
 
 export function CardFieldsButtonD4({ off, onChange }: { off: D4CardRow[]; onChange: (off: D4CardRow[]) => void }) {
-  const { open, setOpen, pos, btnRef, popRef } = usePopover();
+  const { open, setOpen, btnRef } = usePopover();
   const hidden = off.length;
   return (
     <>
@@ -167,15 +133,15 @@ export function CardFieldsButtonD4({ off, onChange }: { off: D4CardRow[]; onChan
           </span>
         ) : null}
       </button>
-      {open && pos
-        ? createPortal(
-            <div
-              ref={popRef}
-              className="d4-menu d4-pop"
-              role="dialog"
-              aria-label="Campos do card"
-              style={{ position: "fixed", top: pos.top, right: pos.right, zIndex: "var(--z-popover)" }}
-            >
+      <D4Layer
+        open={open}
+        onClose={() => setOpen(false)}
+        anchor={btnRef}
+        align="end"
+        role="dialog"
+        aria-label="Campos do card"
+        className="d4-menu d4-pop"
+      >
               <p className="d4-pop-h">Mostrar no card</p>
               {KC_ROWS.map(([id, label]) => {
                 const on = !off.includes(id);
@@ -195,10 +161,7 @@ export function CardFieldsButtonD4({ off, onChange }: { off: D4CardRow[]; onChan
                 <IconRestore aria-hidden="true" />
                 <span>Restaurar padrão</span>
               </button>
-            </div>,
-            document.body,
-          )
-        : null}
+      </D4Layer>
     </>
   );
 }
@@ -223,7 +186,8 @@ export function SavedFiltersButtonD4({
   onApply: (f: AdvancedDealFilters) => void;
   currentUserId?: string;
 }) {
-  const { open, setOpen, pos, btnRef, popRef } = usePopover();
+  const { open, setOpen, btnRef } = usePopover();
+  const confirming = React.useRef(false);
   const [list, setList] = React.useState<SavedFilter[] | null>(null);
   const { confirm, dialog } = useConfirm();
 
@@ -262,15 +226,19 @@ export function SavedFiltersButtonD4({
         <IconStar aria-hidden="true" />
         <span className="d4-pipe-tool-l" aria-hidden="true">Filtros salvos</span>
       </button>
-      {open && pos
-        ? createPortal(
-            <div
-              ref={popRef}
-              className="d4-menu d4-pop d4-pop-sv"
-              role="dialog"
-              aria-label="Filtros salvos"
-              style={{ position: "fixed", top: pos.top, right: pos.right, zIndex: "var(--z-popover)" }}
-            >
+      <D4Layer
+        open={open}
+        onClose={(reason) => {
+          // Confirmação aberta por cima: o clique nela não fecha a lista.
+          if (reason === "outside" && confirming.current) return;
+          setOpen(false);
+        }}
+        anchor={btnRef}
+        align="end"
+        role="dialog"
+        aria-label="Lista de filtros salvos"
+        className="d4-menu d4-pop d4-pop-sv"
+      >
               <p className="d4-pop-h">Filtros salvos</p>
               {list === null ? (
                 <p className="d4-pop-none d4-meta">Carregando…</p>
@@ -361,10 +329,13 @@ export function SavedFiltersButtonD4({
                               aria-label={`Excluir: ${sf.name}`}
                               title="Excluir"
                               onClick={async () => {
+                                confirming.current = true;
                                 const ok = await confirm({
                                   title: `Excluir filtro "${sf.name}"?`,
                                   confirmLabel: "Excluir",
                                   destructive: true,
+                                }).finally(() => {
+                                  confirming.current = false;
                                 });
                                 if (ok) void run(deleteSavedFilter(sf.id), `Filtro “${sf.name}” excluído`);
                               }}
@@ -378,10 +349,7 @@ export function SavedFiltersButtonD4({
                   })}
                 </ul>
               )}
-            </div>,
-            document.body,
-          )
-        : null}
+      </D4Layer>
       {dialog}
     </>
   );

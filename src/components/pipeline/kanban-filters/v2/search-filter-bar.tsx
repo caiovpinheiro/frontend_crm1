@@ -25,6 +25,7 @@ import { usePipelineOmnisearch } from "@/features/pipeline-v2/use-pipeline-omnis
 
 import { dealFilterChips } from "../filter-chips";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { SaveFilterNameDialogD4 } from "./save-filter-name-dialog";
 import { createSavedFilter } from "../api";
 import {
   countPanelFilters,
@@ -95,6 +96,7 @@ export function PipelineSearchFilterBar({
     [onFilterPanelOpenChange],
   );
   const [saving, setSaving] = React.useState(false);
+  const [pendingSave, setPendingSave] = React.useState<AdvancedDealFilters | null>(null);
   // Nova interface (D4): busca e "Filtrar" lado a lado (protótipo, pipeToolbar).
   const d4 = useUiD4Active();
 
@@ -121,24 +123,35 @@ export function PipelineSearchFilterBar({
     menu.close();
   }
 
-  async function handleSave(current: AdvancedDealFilters) {
-    if (saving) return;
-    const name = window.prompt("Nome do filtro salvo:");
-    if (!name?.trim()) return;
+  async function saveNamed(current: AdvancedDealFilters, name: string) {
     setSaving(true);
     try {
       await createSavedFilter({
-        name: name.trim(),
+        name,
         entityType: "kanban_deals",
         filterConfig: current,
         isShared: false,
       });
       toast.success("Filtro salvo.");
+      return true;
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Não foi possível salvar o filtro.");
+      return false;
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleSave(current: AdvancedDealFilters) {
+    if (saving) return;
+    if (d4) {
+      // Nova interface: janela pedindo o nome (em vez da pergunta do navegador).
+      setPendingSave(current);
+      return;
+    }
+    const name = window.prompt("Nome do filtro salvo:");
+    if (!name?.trim()) return;
+    await saveNamed(current, name.trim());
   }
 
   return (
@@ -251,6 +264,17 @@ export function PipelineSearchFilterBar({
         onSortKeyChange={onSortKeyChange}
         stageBoard={stageBoard}
       />
+      {d4 ? (
+        <SaveFilterNameDialogD4
+          open={pendingSave !== null}
+          saving={saving}
+          onCancel={() => setPendingSave(null)}
+          onSubmit={async (name) => {
+            if (!pendingSave) return;
+            if (await saveNamed(pendingSave, name)) setPendingSave(null);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

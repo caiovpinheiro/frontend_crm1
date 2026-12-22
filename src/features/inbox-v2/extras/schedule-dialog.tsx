@@ -25,6 +25,15 @@ import {
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  FormDialog,
+  formControlClass,
+  formDialogCancelClass,
+  formDialogPrimaryClass,
+  formLabelClass,
+} from "@/components/ui/form-dialog";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { cn } from "@/lib/utils";
+import {
   createScheduledMessage,
   uploadAutomationMedia,
   type WhatsappTemplate,
@@ -140,6 +149,7 @@ function ScheduleDialogBody({
   allowTemplateFallback = true,
 }: Omit<ScheduleDialogProps, "open">) {
   const qc = useQueryClient();
+  const d4 = useUiD4Active();
   const ids = useId();
   const [content, setContent] = useState(initialContent ?? "");
   const [scheduledAt, setScheduledAt] = useState("");
@@ -148,6 +158,8 @@ function ScheduleDialogBody({
   const [fallbackTemplate, setFallbackTemplate] =
     useState<ScheduleFallbackTemplate | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  /** Só D4: o motivo da recusa fica embaixo do campo além do aviso. */
+  const [formError, setFormError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fallbackOn = allowTemplateFallback && useFallback;
@@ -190,7 +202,10 @@ function ScheduleDialogBody({
       qc.invalidateQueries({ queryKey: scheduledMessagesKey(conversationId) });
       onClose();
     },
-    onError: (err) => toast.error(err.message || "Falha ao agendar"),
+    onError: (err) => {
+      setFormError(err.message || "Falha ao agendar");
+      toast.error(err.message || "Falha ao agendar");
+    },
   });
 
   const canSubmit =
@@ -202,6 +217,7 @@ function ScheduleDialogBody({
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!canSubmit) return;
+    setFormError(null);
     mutation.mutate();
   }
 
@@ -219,6 +235,196 @@ function ScheduleDialogBody({
   const contentId = `${ids}-content`;
   const whenId = `${ids}-when`;
   const fallbackId = `${ids}-fallback`;
+
+  if (d4) {
+    const formId = `${ids}-form`;
+    return (
+      <>
+        <FormDialog
+          open
+          onOpenChange={(next) => {
+            if (!next) onClose();
+          }}
+          title="Agendar mensagem"
+          description="Envia na data escolhida, nesta conversa."
+          icon={
+            <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <IconClock size={18} aria-hidden />
+            </span>
+          }
+          busy={mutation.isPending}
+          footer={
+            <>
+              <ButtonGlass type="button" variant="glass" className={formDialogCancelClass} onClick={onClose}>
+                Cancelar
+              </ButtonGlass>
+              <ButtonGlass
+                type="submit"
+                form={formId}
+                variant="primary"
+                className={formDialogPrimaryClass}
+                disabled={!canSubmit}
+              >
+                {mutation.isPending ? "Agendando..." : "Agendar"}
+              </ButtonGlass>
+            </>
+          }
+        >
+          <form id={formId} onSubmit={handleSubmit} noValidate aria-label="Agendar mensagem" className="space-y-4">
+            <div>
+              <label htmlFor={contentId} className={formLabelClass}>
+                Mensagem {file ? "" : "*"}
+              </label>
+              <Textarea
+                id={contentId}
+                autoFocus
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                rows={4}
+                placeholder={file ? "Legenda do anexo (opcional)..." : "Escreva a mensagem a ser enviada..."}
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+              <div>
+                <label htmlFor={whenId} className={formLabelClass}>
+                  Enviar em *
+                </label>
+                <input
+                  id={whenId}
+                  type="datetime-local"
+                  value={scheduledAt}
+                  min={toDateTimeLocalValue(new Date())}
+                  required
+                  aria-invalid={formError ? true : undefined}
+                  aria-describedby={formError ? `${ids}-error` : undefined}
+                  onChange={(e) => {
+                    setScheduledAt(e.target.value);
+                    setFormError(null);
+                  }}
+                  className={cn(inputClass, formControlClass)}
+                />
+              </div>
+              <div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  className="hidden"
+                  accept={SCHEDULE_ATTACHMENT_ACCEPT}
+                  aria-label="Arquivo do anexo"
+                  onChange={handleFileChange}
+                />
+                <ButtonGlass
+                  type="button"
+                  variant="glass"
+                  size="sm"
+                  className="h-11 w-full sm:w-auto"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={mutation.isPending}
+                >
+                  <IconPaperclip size={14} aria-hidden />
+                  {file ? "Trocar anexo" : "Anexo"}
+                </ButtonGlass>
+              </div>
+            </div>
+            {formError ? (
+              <p id={`${ids}-error`} role="alert" className="text-xs text-destructive">
+                {formError}
+              </p>
+            ) : null}
+
+            {file && (
+              <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs">
+                <IconPaperclip size={14} className="shrink-0 text-muted-foreground" aria-hidden />
+                <span className="min-w-0 truncate font-medium text-foreground">{file.name}</span>
+                <span className="shrink-0 text-muted-foreground">({formatSize(file.size)})</span>
+                <button
+                  type="button"
+                  onClick={() => setFile(null)}
+                  aria-label="Remover anexo"
+                  className="ml-auto inline-flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground sm:size-8"
+                >
+                  <IconX size={14} aria-hidden />
+                </button>
+              </div>
+            )}
+
+            {allowTemplateFallback && (
+              <div className="rounded-xl border border-border bg-card px-3 py-2.5 text-xs">
+                <label htmlFor={fallbackId} className="flex min-h-11 cursor-pointer items-start gap-2.5">
+                  <input
+                    id={fallbackId}
+                    type="checkbox"
+                    checked={useFallback}
+                    onChange={(e) => {
+                      const on = e.target.checked;
+                      setUseFallback(on);
+                      if (!on) setFallbackTemplate(null);
+                    }}
+                    className="mt-0.5 size-4 shrink-0 cursor-pointer accent-[var(--brand-primary)]"
+                  />
+                  <span className="flex-1">
+                    <span className="block font-semibold text-foreground">
+                      Usar template fallback se a sessão de 24h expirar
+                    </span>
+                    <span className="mt-0.5 block text-muted-foreground">
+                      {useFallback
+                        ? "Se a sessão de 24h estiver expirada no horário do envio, o template será usado em vez do texto livre."
+                        : "Se a sessão expirar antes do envio, a mensagem será cancelada e você será notificado."}
+                    </span>
+                  </span>
+                </label>
+                {useFallback && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2 pl-6">
+                    {fallbackTemplate ? (
+                      <>
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold text-foreground">
+                          <IconFileText size={12} aria-hidden />
+                          {fallbackTemplate.label || fallbackTemplate.name}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setPickerOpen(true)}
+                          className="min-h-11 text-xs font-medium text-primary underline underline-offset-2 sm:min-h-8"
+                        >
+                          Trocar
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setPickerOpen(true)}
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-semibold text-foreground hover:bg-secondary sm:min-h-8"
+                      >
+                        <IconFileText size={12} aria-hidden />
+                        Escolher template fallback
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <p className="text-xs leading-snug text-muted-foreground">
+              O agendamento será cancelado automaticamente se o cliente responder ou se algum agente enviar mensagem
+              antes do horário.
+            </p>
+          </form>
+        </FormDialog>
+
+        {allowTemplateFallback && (
+          <WhatsappTemplatePickerModal
+            open={pickerOpen}
+            onClose={() => setPickerOpen(false)}
+            conversationId={conversationId}
+            channelId={channelId}
+            contactName={contactName}
+            onPick={(tpl) => setFallbackTemplate(fallbackTemplateFromPicker(tpl))}
+          />
+        )}
+      </>
+    );
+  }
 
   return createPortal(
     <div

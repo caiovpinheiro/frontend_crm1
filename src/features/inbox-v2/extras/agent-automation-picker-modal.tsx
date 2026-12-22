@@ -22,6 +22,14 @@ import {
 
 import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import {
+  InboxPickerCardD4,
+  InboxPickerDialogD4,
+  InboxPickerSearchD4,
+  InboxPickerSectionD4,
+  InboxPickerStateD4,
+} from "./inbox-picker-d4";
 import {
   fetchAgentAutomations,
   type AgentAutomationItem,
@@ -91,6 +99,7 @@ export function AgentAutomationPickerModal({
   /** Negócio aberto na tela. Sem ele, vários cards abertos não escolhem destino. */
   dealId?: string | null;
 }) {
+  const d4 = useUiD4Active();
   const [query, setQuery] = React.useState("");
   const [runningId, setRunningId] = React.useState<string | null>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -118,7 +127,8 @@ export function AgentAutomationPickerModal({
   }, [open]);
 
   React.useEffect(() => {
-    if (!open) return;
+    // Na D4 a Janela da base já fecha no Esc.
+    if (!open || d4) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -127,7 +137,7 @@ export function AgentAutomationPickerModal({
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, d4, onClose]);
 
   const items = data?.items ?? [];
   const q = normalize(query.trim());
@@ -170,6 +180,67 @@ export function AgentAutomationPickerModal({
     } finally {
       setRunningId(null);
     }
+  }
+
+  if (d4) {
+    return (
+      <InboxPickerDialogD4
+        open={open}
+        onClose={onClose}
+        title="Executar automação"
+        description="Escolha uma automação para disparar nesta conversa."
+        search={
+          <InboxPickerSearchD4
+            ref={inputRef}
+            value={query}
+            onChange={setQuery}
+            label="Pesquisar automação"
+            placeholder="Pesquisar automação..."
+          />
+        }
+      >
+        {isLoading ? (
+          <InboxPickerStateD4 loading />
+        ) : isError ? (
+          <InboxPickerStateD4 error="Falha ao carregar automações." onRetry={() => void refetch()} />
+        ) : groups.length === 0 ? (
+          <InboxPickerStateD4>
+            {query
+              ? `Nenhuma automação encontrada para "${query}".`
+              : "Nenhuma automação habilitada para o agente."}
+            {!query && (
+              <span className="mt-1 block text-xs">
+                Crie uma com gatilho “Manual” ou marque “Habilitar para o agente enviar” na automação.
+              </span>
+            )}
+          </InboxPickerStateD4>
+        ) : (
+          groups.map((group) => {
+            const Icon = visualForCategory(group.category).Icon;
+            return (
+              <InboxPickerSectionD4 key={group.category} label={group.label}>
+                {group.items.map((a) => (
+                  <InboxPickerCardD4
+                    key={a.id}
+                    icon={<Icon className="size-[18px]" strokeWidth={2.2} aria-hidden />}
+                    title={a.name}
+                    meta={
+                      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                        {a.stepCount} passo{a.stepCount === 1 ? "" : "s"}
+                      </span>
+                    }
+                    preview={a.messagePreview || a.description || "Sem preview de mensagem."}
+                    pending={runningId === a.id}
+                    disabled={!!runningId}
+                    onClick={() => void handleRun(a)}
+                  />
+                ))}
+              </InboxPickerSectionD4>
+            );
+          })
+        )}
+      </InboxPickerDialogD4>
+    );
   }
 
   if (!portalTarget) return null;

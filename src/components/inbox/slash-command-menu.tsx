@@ -48,6 +48,14 @@ import {
 
 import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import {
+  InboxPickerCardD4,
+  InboxPickerDialogD4,
+  InboxPickerSearchD4,
+  InboxPickerSectionD4,
+  InboxPickerStateD4,
+} from "@/features/inbox-v2/extras/inbox-picker-d4";
 import {
   interpolateInternalTemplate,
   interpolateInternalTemplateAttachments,
@@ -1182,6 +1190,7 @@ export function SlashCommandMenu({
   onToggleFavorite?: (item: SlashItem) => void;
 }) {
   const isOpen = open ?? state.open;
+  const d4 = useUiD4Active();
   const [portalTarget, setPortalTarget] = React.useState<HTMLElement | null>(null);
 
   React.useEffect(() => {
@@ -1191,7 +1200,8 @@ export function SlashCommandMenu({
   // ESC fecha (paridade com a modal de automação). O composer também escuta
   // ESC/onKeyDown — chamadas duplicadas de onClose são idempotentes.
   React.useEffect(() => {
-    if (!isOpen) return;
+    // Na D4 a Janela da base já fecha no Esc.
+    if (!isOpen || d4) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -1200,7 +1210,13 @@ export function SlashCommandMenu({
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [isOpen, onClose]);
+  }, [isOpen, d4, onClose]);
+
+  // D4: o item ativo (↑/↓ no campo de busca) acompanha a rolagem da lista.
+  React.useEffect(() => {
+    if (!isOpen || !d4) return;
+    document.getElementById(`slash-opt-${state.activeIndex}`)?.scrollIntoView?.({ block: "nearest" });
+  }, [isOpen, d4, state.activeIndex]);
 
   // Agrupa os itens por tipo na ordem fixa KIND_ORDER, mantendo o
   // índice GLOBAL de cada item (essencial pra que ↑/↓ continuem
@@ -1241,6 +1257,174 @@ export function SlashCommandMenu({
     byKind["internal-template"].length > 0 ||
     byKind["quick-reply"].length > 0 ||
     byKind["meta-template"].length > 0;
+
+  if (d4) {
+    const renderCard = (item: SlashItem, globalIndex: number, keyPrefix: string) => {
+      const Icon = KIND_ICON[item.kind];
+      const title = item.kind === "meta-template" ? item.label || item.name : item.name;
+      const canFavorite = SHORTCUT_KINDS.has(item.kind) && !!onToggleFavorite;
+      const isFav = !!item.favorite;
+      const preview =
+        item.kind === "meta-template"
+          ? item.bodyPreview
+          : item.kind === "automation"
+            ? item.messagePreview || item.description || ""
+            : item.kind === "wa-flow"
+              ? "Envia o formulário agora (janela de 24h)"
+              : item.content;
+      const tag =
+        item.kind === "automation"
+          ? item.categoryLabel || null
+          : "category" in item
+            ? (item.category ?? null)
+            : null;
+      const hasMedia =
+        (item.kind === "internal-template" && !!item.mediaUrl) ||
+        (item.kind === "quick-reply" && !!item.attachmentUrl);
+      return (
+        <InboxPickerCardD4
+          key={`${keyPrefix}-${item.kind}-${item.id}`}
+          asOption
+          optionId={`slash-opt-${globalIndex}`}
+          icon={<Icon className="size-[18px]" strokeWidth={2.2} aria-hidden />}
+          title={title}
+          active={globalIndex === state.activeIndex}
+          preview={preview || "Sem preview."}
+          meta={
+            <>
+              {hasMedia ? (
+                <span className="shrink-0 text-xs" title="Inclui anexo">
+                  📎
+                </span>
+              ) : null}
+              {tag ? (
+                <span className="shrink-0 rounded-full bg-secondary px-2 py-px text-[11px] text-muted-foreground">
+                  {tag}
+                </span>
+              ) : null}
+            </>
+          }
+          trailing={
+            canFavorite ? (
+              <span
+                role="button"
+                tabIndex={-1}
+                aria-label={isFav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+                aria-pressed={isFav}
+                title={isFav ? "Remover dos favoritos" : "Favoritar"}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onToggleFavorite?.(item);
+                }}
+                className={cn(
+                  "-my-2 -me-1.5 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors sm:size-8",
+                  isFav ? "text-amber-500" : "text-muted-foreground hover:text-amber-500",
+                )}
+              >
+                {isFav ? <IconStarFilled className="size-4" /> : <IconStar className="size-4" strokeWidth={2.2} />}
+              </span>
+            ) : null
+          }
+          onMouseDown={(e) => e.preventDefault()}
+          onMouseEnter={() => onHover?.(globalIndex)}
+          onClick={() => onSelectItem(item)}
+        />
+      );
+    };
+    const count = state.items.length;
+    return (
+      <InboxPickerDialogD4
+        open={!!isOpen}
+        onClose={() => onClose?.()}
+        title="Mensagens prontas"
+        description="Escolha um modelo ou template para inserir na conversa."
+        search={
+          <InboxPickerSearchD4
+            value={state.search}
+            onChange={(v) => onSearchChange?.(v)}
+            label="Buscar mensagens prontas por título"
+            placeholder={state.query && !state.search ? state.query : "Buscar por título…"}
+            listId="slash-listbox"
+            activeId={count > 0 ? `slash-opt-${state.activeIndex}` : undefined}
+            onKeyDown={(e) => {
+              onSearchKeyDown?.(e);
+            }}
+            trailing={
+              <span className="shrink-0 text-xs tabular-nums text-muted-foreground" aria-live="polite">
+                {count} {count === 1 ? "resultado" : "resultados"}
+              </span>
+            }
+          />
+        }
+        footer={
+          <p className="text-xs text-muted-foreground">
+            <kbd className="font-mono">↑</kbd> <kbd className="font-mono">↓</kbd> navegar ·{" "}
+            <kbd className="font-mono">Enter</kbd> inserir · <kbd className="font-mono">Esc</kbd> fechar
+          </p>
+        }
+      >
+        <div id="slash-listbox" role="listbox" aria-label="Mensagens prontas">
+          {state.isLoading && !hasContent ? (
+            <InboxPickerStateD4 loading />
+          ) : !hasContent ? (
+            <InboxPickerStateD4>
+              {isKeepsQuery(state.query)
+                ? "Nenhum Keep favoritado. Marque a estrela na nota em Bwipo Keeps."
+                : state.query
+                  ? `Nenhuma mensagem pronta encontrada para "${state.query}".`
+                  : "Nenhuma mensagem pronta disponível."}
+            </InboxPickerStateD4>
+          ) : (
+            <>
+              {destaque.length > 0 ? (
+                <InboxPickerSectionD4
+                  label="Destaques"
+                  count={destaque.length}
+                  icon={<IconSparkles className="size-3.5 text-amber-500" aria-hidden />}
+                >
+                  {destaque.map(({ item, globalIndex }) => renderCard(item, globalIndex, "destaque"))}
+                </InboxPickerSectionD4>
+              ) : null}
+              {KIND_ORDER.map((kind) => {
+                const group = byKind[kind];
+                if (group.length === 0) return null;
+                const KindIcon = KIND_ICON[kind];
+                return (
+                  <InboxPickerSectionD4
+                    key={kind}
+                    label={KIND_GROUP_LABEL[kind]}
+                    count={group.length}
+                    icon={<KindIcon className="size-3.5" aria-hidden />}
+                  >
+                    {group.map(({ item, globalIndex }) => renderCard(item, globalIndex, "kind"))}
+                  </InboxPickerSectionD4>
+                );
+              })}
+              {autoStateOnly ? (
+                <InboxPickerSectionD4 label={KIND_GROUP_LABEL.automation}>
+                  {auto.isLoading ? (
+                    <p className="flex items-center gap-2 px-1 py-2 text-xs text-muted-foreground">
+                      <Loader2 className="size-4 animate-spin" aria-hidden />
+                      Carregando automações…
+                    </p>
+                  ) : (
+                    <p className="px-1 py-2 text-xs text-destructive" role="alert">
+                      Não foi possível carregar as automações.
+                    </p>
+                  )}
+                </InboxPickerSectionD4>
+              ) : null}
+            </>
+          )}
+        </div>
+      </InboxPickerDialogD4>
+    );
+  }
 
   if (!portalTarget) return null;
 

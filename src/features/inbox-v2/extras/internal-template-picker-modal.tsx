@@ -31,6 +31,14 @@ import {
 } from "@/lib/internal-template-variables";
 import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import {
+  InboxPickerCardD4,
+  InboxPickerDialogD4,
+  InboxPickerSearchD4,
+  InboxPickerSectionD4,
+  InboxPickerStateD4,
+} from "./inbox-picker-d4";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // InternalTemplatePickerModal — mesmo chrome da AgentAutomationPickerModal
@@ -176,6 +184,7 @@ export function InternalTemplatePickerModal({
     }> | null,
   ) => void;
 }) {
+  const d4 = useUiD4Active();
   const [query, setQuery] = React.useState("");
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [portalTarget, setPortalTarget] = React.useState<HTMLElement | null>(null);
@@ -202,7 +211,8 @@ export function InternalTemplatePickerModal({
   }, [open]);
 
   React.useEffect(() => {
-    if (!open) return;
+    // Na D4 a Janela da base já fecha no Esc.
+    if (!open || d4) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -211,7 +221,7 @@ export function InternalTemplatePickerModal({
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, d4, onClose]);
 
   const sendMutation = useMutation({
     mutationFn: async (tpl: InternalTemplate) => {
@@ -275,6 +285,66 @@ export function InternalTemplatePickerModal({
       return;
     }
     sendMutation.mutate(tpl);
+  }
+
+  if (d4) {
+    return (
+      <InboxPickerDialogD4
+        open={open}
+        onClose={onClose}
+        title="Modelos internos"
+        description="Escolha um modelo para inserir nesta conversa."
+        search={
+          <InboxPickerSearchD4
+            ref={inputRef}
+            value={query}
+            onChange={setQuery}
+            label="Pesquisar modelo"
+            placeholder="Pesquisar modelo..."
+          />
+        }
+      >
+        {isLoading ? (
+          <InboxPickerStateD4 loading />
+        ) : isError ? (
+          <InboxPickerStateD4 error="Falha ao carregar modelos." onRetry={() => void refetch()} />
+        ) : groups.length === 0 ? (
+          <InboxPickerStateD4>
+            {query ? `Nenhum modelo encontrado para "${query}".` : "Nenhum modelo interno cadastrado."}
+          </InboxPickerStateD4>
+        ) : (
+          groups.map((group) => {
+            const Icon = visualForCategory(group.label).Icon;
+            return (
+              <InboxPickerSectionD4 key={group.label} label={group.label}>
+                {group.items.map((tpl) => {
+                  const count = getTemplateAttachments(tpl).length;
+                  return (
+                    <InboxPickerCardD4
+                      key={tpl.id}
+                      icon={<Icon className="size-[18px]" strokeWidth={2.2} aria-hidden />}
+                      title={tpl.name}
+                      meta={
+                        count > 0 ? (
+                          <span className="inline-flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground">
+                            <IconPaperclip className="size-3" strokeWidth={2.2} aria-hidden />
+                            {count === 1 ? "com anexo" : `${count} anexos`}
+                          </span>
+                        ) : null
+                      }
+                      preview={tpl.content || "Sem preview."}
+                      pending={sendMutation.isPending && sendMutation.variables?.id === tpl.id}
+                      disabled={sendMutation.isPending}
+                      onClick={() => handlePick(tpl)}
+                    />
+                  );
+                })}
+              </InboxPickerSectionD4>
+            );
+          })
+        )}
+      </InboxPickerDialogD4>
+    );
   }
 
   if (!portalTarget) return null;

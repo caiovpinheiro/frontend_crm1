@@ -11,11 +11,9 @@
     "src/app/(app)/widgets/distribution/distribution-logs-list.tsx",
     "src/components/pipeline/kanban-filters/filter-dropdown.tsx",
     "src/components/pipeline/kanban-filters/v2/variant-drawer.tsx",
-    "src/components/pipeline/kanban-filters/v2/variant-modal-two-col.tsx",
-    "src/features/pipeline-v2/extras/pipeline-bar-tools-d4.tsx"
+    "src/components/pipeline/kanban-filters/v2/variant-modal-two-col.tsx"
   ],
   "portal-fixed": [
-    "src/app/(app)/pipeline/_v2-client.tsx",
     "src/components/automations/step-picker-modal.tsx",
     "src/components/crm/agent-status.tsx",
     "src/components/crm/app-loading.tsx",
@@ -31,7 +29,6 @@
     "src/features/distribution/edit-responsible-dialog.tsx",
     "src/features/distribution/redistribute-dialog.tsx",
     "src/features/inbox-v2/extras/agent-automation-picker-modal.tsx",
-    "src/features/inbox-v2/extras/filter-panel.tsx",
     "src/features/inbox-v2/extras/internal-template-picker-modal.tsx",
     "src/features/inbox-v2/extras/schedule-dialog.tsx",
     "src/features/keeps/keep-import-tutorial.tsx",
@@ -41,7 +38,7 @@
     "src/components/crm/activities/activity-composer.tsx",
     "src/components/crm/dashboard/operator-dashboard.tsx",
     "src/components/crm/tasks-view.tsx",
-    "src/components/pipeline/deal-detail/sidebar.tsx",
+    "src/components/pipeline/deal-detail/deal-org-unit-section.tsx",
     "src/features/email-v2/components/inbox-refatorado.tsx"
   ]
 }
