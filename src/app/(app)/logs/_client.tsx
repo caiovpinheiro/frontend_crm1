@@ -57,6 +57,7 @@ import type { ListCallsFilters } from "@/features/softphone/api/types";
 import { RestrictedScreen } from "@/components/crm/restricted-screen";
 import { useMyPermissions } from "@/hooks/use-my-permissions";
 import { useUserRole } from "@/hooks/use-user-role";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { grantsNavPermission } from "@/lib/sidebar-catalog";
 import { DataView, DataRow } from "@/components/automations/data-view";
 import { ViewToggle, useCardsTableView } from "@/components/automations/view-toggle";
@@ -264,6 +265,7 @@ function resolveOrigin(ev: FeedEvent): OriginInfo {
 
 export default function LogsClientPage() {
   const { ready, isManagerUp } = useUserRole();
+  const d4 = useUiD4Active();
   const permsQuery = useMyPermissions();
   const canOpen =
     isManagerUp || grantsNavPermission(permsQuery.data?.permissions, "nav:logs");
@@ -718,6 +720,7 @@ export default function LogsClientPage() {
         }
         bodyClassName="gap-2 sm:gap-2.5"
       >
+        <div data-d4-part={d4 ? "sbody" : undefined} className="contents">
 
         {isFeed ? (
           <>
@@ -843,6 +846,7 @@ export default function LogsClientPage() {
             )}
           </div>
         )}
+        </div>
       </PageChrome>
     </div>
   );
@@ -1015,7 +1019,8 @@ function EventCard({ event }: { event: FeedEvent }) {
       </div>
 
       {/* Coluna: Detalhe */}
-      <span className="min-w-0 truncate font-display text-[12.5px] text-[var(--text-secondary)]" title={detail || undefined}>
+      {/* O detalhe pode trazer horários formatados no fuso local (servidor ≠ navegador). */}
+      <span suppressHydrationWarning className="min-w-0 truncate font-display text-[12.5px] text-[var(--text-secondary)]" title={detail || undefined}>
         {detail || "—"}
       </span>
 
@@ -1417,7 +1422,9 @@ function FeedMiniDash({ items }: { items: FeedEvent[] }) {
 function EventDate({ iso }: { iso: string }) {
   const d = parseISO(iso);
   return (
-    <span className="font-display tabular-nums text-[12.5px] text-[var(--text-muted)]">
+    // O servidor formata no fuso dele e o navegador no do usuário: o texto pode
+    // diferir na hidratação; vale o do navegador.
+    <span suppressHydrationWarning className="font-display tabular-nums text-[12.5px] text-[var(--text-muted)]">
       {format(d, "dd/MM/yyyy HH:mm", { locale: ptBR })}
     </span>
   );

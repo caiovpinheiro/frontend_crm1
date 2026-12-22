@@ -1036,3 +1036,17 @@ test("Configurações: todas as seções abrem sem erro", async ({ page, ui, pag
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Telas restantes: Analytics, Logs, Chamadas, Demandas, Keeps e Bwipo Chat", async ({ page, ui, pageErrors }) => {
+  test.setTimeout(150_000);
+  for (const rota of ["/analytics", "/logs", "/widgets/calls", "/demands", "/bwipo-keeps", "/bwipo-chat?room=tc-1"]) {
+    await page.goto(rota);
+    await expect(page.getByText("Algo deu errado")).toHaveCount(0);
+    if (ui === "d4") await expect(page.locator('[data-d4-part="sbody"]')).toHaveCount(1);
+    else await expect(page.locator('[data-d4-part="sbody"]')).toHaveCount(0);
+  }
+  // Chat com a conversa de exemplo aberta.
+  await expect(page.getByText("Fechei a proposta da Acme, pode revisar?").last()).toBeVisible();
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});

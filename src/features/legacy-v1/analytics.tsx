@@ -46,6 +46,8 @@ import { StageRankingWidget } from "@/components/dashboard/widgets/stage-ranking
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { bentoCardLargeClass, bentoLabelClass } from "@/lib/dashboard-tokens";
 import { cn } from "@/lib/utils";
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 type PeriodPreset = "7d" | "30d" | "90d" | "month" | "year" | "custom";
 
@@ -134,6 +136,7 @@ const PRESETS: { id: PeriodPreset; label: string }[] = [
 ];
 
 export default function AnalyticsPage() {
+  const d4 = useUiD4Active();
   const [preset, setPreset] = useState<PeriodPreset>("30d");
   const [customFrom, setCustomFrom] = useState(() =>
     format(subDays(new Date(), 29), "yyyy-MM-dd")
@@ -170,6 +173,13 @@ export default function AnalyticsPage() {
 
   return (
     <div className="w-full space-y-8">
+      {d4 ? (
+        <D4PageHeader
+          title="Visão geral de performance"
+          subtitle="Métricas consolidadas de vendas e engajamento"
+          extras={<span className="d4-badge"><Calendar aria-hidden />{activePresetLabel}</span>}
+        />
+      ) : (
       <motion.div
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
@@ -196,12 +206,14 @@ export default function AnalyticsPage() {
           }
         />
       </motion.div>
+      )}
 
       {/* ─── Filtros: period presets + pipeline picker (bento) ─── */}
       <motion.section
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.05, type: "spring", stiffness: 340, damping: 28 }}
+        data-d4-part="gcard"
         className="rounded-3xl border border-[var(--color-border-soft)] bg-[var(--color-bg-card)] p-5 shadow-sm md:p-6"
       >
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -301,19 +313,19 @@ export default function AnalyticsPage() {
 
         <TabsContent value="overview" className="mt-6 space-y-6">
           <MetricCards data={dashboard} isLoading={dashboardLoading} />
-          <div className={cn(bentoCardLargeClass, "p-0 overflow-hidden")}>
+          <div data-d4-part="gcard" className={cn(bentoCardLargeClass, "p-0 overflow-hidden")}>
             <RevenueChart from={from} to={to} compact />
           </div>
         </TabsContent>
 
         <TabsContent value="revenue" className="mt-6">
-          <div className={cn(bentoCardLargeClass, "p-0 overflow-hidden")}>
+          <div data-d4-part="gcard" className={cn(bentoCardLargeClass, "p-0 overflow-hidden")}>
             <RevenueChart from={from} to={to} />
           </div>
         </TabsContent>
 
         <TabsContent value="funnel" className="mt-6">
-          <div className={cn(bentoCardLargeClass, "p-0 overflow-hidden")}>
+          <div data-d4-part="gcard" className={cn(bentoCardLargeClass, "p-0 overflow-hidden")}>
             <FunnelChart pipelineId={pipelineId} />
           </div>
         </TabsContent>

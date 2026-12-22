@@ -134,7 +134,7 @@ function TrendPill({ value }: { value: number }) {
 function MetricSkeleton({ accent }: { accent: BentoAccent }) {
   const tone = bentoAccentMap[accent];
   return (
-    <div className={bentoCardClass}>
+    <div data-d4-part="gcard" className={bentoCardClass}>
       <div className="mb-5 flex items-center justify-between">
         <span
           className={cn(
@@ -194,6 +194,7 @@ export function MetricCards({
               stiffness: 340,
               damping: 28,
             }}
+            data-d4-part="gcard"
             className={cn(bentoCardClass, "group")}
           >
             <div className="mb-5 flex items-center justify-between">

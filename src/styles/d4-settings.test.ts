@@ -34,11 +34,14 @@ describe("d4-settings.css", () => {
     expect(alvo.filter((s) => !/^(a|button)?\.d4-|^\[data-d4-/.test(s))).toEqual([]);
   });
 
-  it("não cria @keyframes nem define variáveis fora de --d4-* e --glass-*", () => {
+  it("não cria @keyframes nem define variáveis fora de --d4-*, --glass-* e --orbita-*", () => {
     expect(css).not.toMatch(/@keyframes/);
     const defs = [...css.matchAll(/(^|[;{\s])(--[a-z0-9-]+)\s*:/g)].map((m) => m[2]);
     // Exceção desta base: as variáveis de vidro (--glass-*), só no corpo das Configurações.
-    expect(defs.filter((d) => !d.startsWith("--d4-") && !d.startsWith("--glass-"))).toEqual([]);
+    // e as do Bwipo Chat (--orbita-*), na tela do chat.
+    expect(
+      defs.filter((d) => !d.startsWith("--d4-") && !d.startsWith("--glass-") && !d.startsWith("--orbita-")),
+    ).toEqual([]);
   });
 
   it("não usa :is() com vírgula", () => {

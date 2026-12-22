@@ -20,6 +20,7 @@ import { Label } from "@/components/ui/label";
 import { SelectNative } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useCan } from "@/hooks/use-my-permissions";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { DemandKanban } from "@/features/demands/board-kanban";
 import { DemandItemDrawer } from "@/features/demands/item-drawer";
 import { DemandSearchFilterBar } from "@/features/demands/search-filter-bar";
@@ -40,6 +41,7 @@ export default function DemandsClientPage({
 } = {}) {
   const { status } = useSession();
   const canCreate = useCan("demand:create");
+  const d4 = useUiD4Active();
   const canMove = useCan("demand:move");
   const canManage = useCan("demand:manage_board");
   const canVote = useCan("demand:vote");
@@ -319,6 +321,7 @@ export default function DemandsClientPage({
                 headerMenuItems.length > 0 ? <PageActionsMenu aria-label="Ações" items={headerMenuItems} /> : undefined,
             }}
           />
+          <div data-d4-part={d4 ? "sbody" : undefined} className="contents">
 
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             {!filteredBoard ? (
@@ -505,6 +508,7 @@ export default function DemandsClientPage({
         </form>
       </FormDialog>
       {confirmDialog}
+          </div>
       </main>
       )}
     </div>
