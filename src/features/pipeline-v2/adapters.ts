@@ -243,6 +243,7 @@ function buildDealCard(deal: BoardDealDto): Deal {
     isRotting: deal.isRotting,
     hasOverdueActivity: deal.hasOverdueActivity ?? false,
     createdAt: deal.createdAt,
+    pendingActivities: deal.pendingActivities,
   };
 }
 

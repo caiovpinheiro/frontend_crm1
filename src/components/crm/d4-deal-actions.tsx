@@ -1,0 +1,257 @@
+"use client";
+
+/**
+ * Nova interface (D4): ações rápidas (Ligar, E-mail, Nova tarefa) e o bloco "Próxima ação"
+ * da ficha do negócio — Inbox, página do negócio e Flow. Protótipo: `quickActs()` e `nextBlk()`.
+ *
+ * Só reaproveita o que o CRM já faz:
+ * - Ligar: o mesmo softphone do botão verde (`useDealDial`), com o mesmo filtro do widget
+ *   de Telefonia; sem widget ou sem telefone, o botão não aparece.
+ * - E-mail: link `mailto:` (como a lista de Contatos); sem e-mail, não aparece.
+ * - Nova tarefa / Agendar ação / Concluir: as mesmas chamadas da aba Tarefas
+ *   (`useCreateDealTask`, `useCompleteDealTask`) e a mesma lista (`useActivities({ dealId })`).
+ */
+import * as React from "react";
+import { useSession } from "next-auth/react";
+import { IconCalendarPlus, IconCheck, IconClock, IconMail, IconPhone, IconAlertTriangle } from "@tabler/icons-react";
+
+import { ActivityComposer } from "@/components/crm/activities/activity-composer";
+import { D4FichaBlock } from "@/components/crm/d4/d4-ficha";
+import { useDealCompanyList } from "@/components/pipeline/deal-detail/deal-companies-section";
+import { useCompleteDealTask, useCreateDealTask } from "@/components/pipeline/deal-workspace/panels/activities";
+import { useActivities } from "@/features/directory-v2/hooks";
+import type { ActivityListItemDto } from "@/features/directory-v2/api";
+import { useCallsWidget } from "@/features/softphone/hooks/use-calls-widget";
+import { useDealDial } from "@/features/softphone/hooks/use-deal-dial";
+
+interface DealTaskTarget {
+  dealId: string;
+  contactId?: string | null;
+  contactName?: string | null;
+  dealTitle?: string | null;
+}
+
+/** Composer da aba Tarefas, já preso ao negócio. */
+function DealTaskComposer({
+  open,
+  onOpenChange,
+  dealId,
+  contactId = null,
+  contactName = null,
+  dealTitle = null,
+}: DealTaskTarget & { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { handleCreate } = useCreateDealTask({ dealId, contactId });
+  return (
+    <ActivityComposer
+      open={open}
+      onOpenChange={onOpenChange}
+      defaultDate={new Date()}
+      onCreate={handleCreate}
+      presetContactId={contactId}
+      presetContactName={contactName}
+      presetDealId={dealId}
+      presetDealTitle={dealTitle}
+      availableDeals={[{ id: dealId, title: dealTitle || "Negócio atual" }]}
+      lockContact={Boolean(contactId)}
+    />
+  );
+}
+
+/** Ligar: mesmo filtro e mesma discagem do `DealCallButton`. */
+function CallAction({ dealId, phone, contactId }: { dealId: string | null; phone: string; contactId?: string | null }) {
+  const { status } = useSession();
+  const callsWidget = useCallsWidget(status !== "unauthenticated");
+  const { dial, canDial, loading } = useDealDial({ dealId, phone, contactId: contactId ?? undefined });
+  if (callsWidget.enabled !== true) return null;
+  return (
+    <button
+      type="button"
+      className="d4-btn"
+      disabled={!canDial || loading}
+      onClick={() => void dial()}
+      title={canDial ? `Ligar para ${phone}` : "Conecte o softphone"}
+      aria-label={`Ligar para ${phone}`}
+    >
+      <IconPhone aria-hidden />
+      <span>Ligar</span>
+    </button>
+  );
+}
+
+/** Linha de ações rápidas logo abaixo de Perfil | Produto. Sem nenhuma ação possível, não aparece. */
+export function D4DealQuickActions({
+  dealId,
+  contactId,
+  contactName,
+  dealTitle,
+  phone,
+  email,
+}: Omit<DealTaskTarget, "dealId"> & { dealId?: string | null; phone?: string | null; email?: string | null }) {
+  const [composerOpen, setComposerOpen] = React.useState(false);
+  const tel = phone?.trim() || null;
+  const mail = email?.trim() && email.includes("@") ? email.trim() : null;
+  if (!tel && !mail && !dealId) return null;
+  return (
+    <div className="d4-ficha-quick" role="group" aria-label="Ações rápidas">
+      {tel ? <CallAction dealId={dealId ?? null} phone={tel} contactId={contactId} /> : null}
+      {mail ? (
+        <a className="d4-btn" href={`mailto:${mail}`} title={`Enviar e-mail para ${mail}`}>
+          <IconMail aria-hidden />
+          <span>E-mail</span>
+        </a>
+      ) : null}
+      {dealId ? (
+        <>
+          <button type="button" className="d4-btn" onClick={() => setComposerOpen(true)}>
+            <IconCalendarPlus aria-hidden />
+            <span>Nova tarefa</span>
+          </button>
+          {composerOpen ? (
+            <DealTaskComposer
+              open={composerOpen}
+              onOpenChange={setComposerOpen}
+              dealId={dealId}
+              contactId={contactId}
+              contactName={contactName}
+              dealTitle={dealTitle}
+            />
+          ) : null}
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function pad2(n: number) {
+  return String(n).padStart(2, "0");
+}
+
+/** "hoje, 10:00", "amanhã, 10:00", "ontem, 10:00" ou "02/12, 10:00". */
+export function formatTaskWhenD4(iso: string, now: Date = new Date()): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const time = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(d) - day(now)) / 86_400_000);
+  const date =
+    diff === 0
+      ? "hoje"
+      : diff === 1
+        ? "amanhã"
+        : diff === -1
+          ? "ontem"
+          : `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}${d.getFullYear() === now.getFullYear() ? "" : `/${d.getFullYear()}`}`;
+  return `${date}, ${time}`;
+}
+
+/** A tarefa pendente mais próxima (com data primeiro; sem data, a mais antiga criada). */
+export function pickNextTask(items: readonly ActivityListItemDto[]): ActivityListItemDto | null {
+  const pending = items.filter((a) => !a.completed);
+  if (pending.length === 0) return null;
+  const at = (a: ActivityListItemDto) => (a.scheduledAt ? Date.parse(a.scheduledAt) : NaN);
+  return [...pending].sort((a, b) => {
+    const ta = at(a);
+    const tb = at(b);
+    if (Number.isFinite(ta) && Number.isFinite(tb)) return ta - tb;
+    if (Number.isFinite(ta)) return -1;
+    if (Number.isFinite(tb)) return 1;
+    return Date.parse(a.createdAt) - Date.parse(b.createdAt);
+  })[0];
+}
+
+/** Bloco "Próxima ação": a tarefa pendente do negócio que a aba Tarefas já busca. */
+export function D4DealNextAction({
+  dealId,
+  contactId,
+  contactName,
+  dealTitle,
+  closed = false,
+}: DealTaskTarget & { closed?: boolean }) {
+  // Mesma consulta da aba Tarefas (mesma chave de cache: uma busca só).
+  const query = useActivities({ dealId, perPage: 100, enabled: Boolean(dealId) });
+  const complete = useCompleteDealTask();
+  const [composerOpen, setComposerOpen] = React.useState(false);
+  // Hora de referência fixada na montagem (render puro), como o "agora" da aba Tarefas.
+  const [now] = React.useState(() => Date.now());
+  const next = closed ? null : pickNextTask(query.data?.items ?? []);
+  const due = next?.scheduledAt ? Date.parse(next.scheduledAt) : NaN;
+  const overdue = Number.isFinite(due) && due < now;
+
+  return (
+    <D4FichaBlock title="Próxima ação" icon={next ? <IconCheck /> : <IconCalendarPlus />} className="d4-ficha-nx">
+      {query.isLoading ? (
+        <p className="d4-ficha-none">Carregando…</p>
+      ) : query.isError && !query.data ? (
+        <p className="d4-ficha-none">Não foi possível carregar as tarefas.</p>
+      ) : next ? (
+        <>
+          <p className="d4-ficha-nx-t">{next.title}</p>
+          {next.scheduledAt ? (
+            <p className="d4-ficha-nx-w">
+              <IconClock aria-hidden />
+              <span>{formatTaskWhenD4(next.scheduledAt)}</span>
+              {overdue ? (
+                <span className="d4-badge" data-d4-tone="danger">
+                  <IconAlertTriangle aria-hidden />
+                  Atrasada
+                </span>
+              ) : null}
+            </p>
+          ) : null}
+          <div>
+            <button type="button" className="d4-btn" onClick={() => complete(next)}>
+              <IconCheck aria-hidden />
+              <span>Concluir</span>
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="d4-ficha-none">
+            {closed
+              ? "Negócio encerrado. Reabra o negócio para agendar uma ação."
+              : "Nada agendado. Negócio sem próxima ação tende a esfriar."}
+          </p>
+          {closed ? null : (
+            <div>
+              <button type="button" className="d4-btn" onClick={() => setComposerOpen(true)}>
+                <IconCalendarPlus aria-hidden />
+                <span>Agendar ação</span>
+              </button>
+            </div>
+          )}
+        </>
+      )}
+      {composerOpen ? (
+        <DealTaskComposer
+          open={composerOpen}
+          onOpenChange={setComposerOpen}
+          dealId={dealId}
+          contactId={contactId}
+          contactName={contactName}
+          dealTitle={dealTitle}
+        />
+      ) : null}
+    </D4FichaBlock>
+  );
+}
+
+/**
+ * Empresa do negócio (a principal, senão a primeira), da mesma lista do bloco Empresas
+ * (`GET /api/deals/:id/companies`, mesmo cache).
+ */
+export function D4DealCompanyName({ dealId }: { dealId: string }) {
+  const { data, isLoading } = useDealCompanyList(dealId);
+  if (isLoading) return <span className="d4-ficha-val d4-ficha-empty">…</span>;
+  // Só itens com empresa: resposta fora do formato não derruba a ficha.
+  const items = Array.isArray(data) ? data.filter((i) => !!i?.company?.name) : [];
+  const main = items.find((i) => i.isPrimary) ?? items[0];
+  if (!main) return <span className="d4-ficha-val d4-ficha-empty">Sem empresa</span>;
+  const more = items.length - 1;
+  return (
+    <span className="d4-ficha-val" title={items.map((i) => i.company.name).join(", ")}>
+      {main.company.name}
+      {more > 0 ? ` +${more}` : ""}
+    </span>
+  );
+}

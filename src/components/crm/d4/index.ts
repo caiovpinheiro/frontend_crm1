@@ -20,6 +20,7 @@ export {
   D4DealBadges,
   D4DealTags,
   D4MoreActionsButton,
+  D4OwnerEmptyPill,
   D4OwnerPill,
   D4ProductValue,
   D4StagePill,

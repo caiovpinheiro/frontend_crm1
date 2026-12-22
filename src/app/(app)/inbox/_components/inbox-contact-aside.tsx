@@ -1,8 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
+import { IconDots, IconExternalLink } from "@tabler/icons-react";
 
 import { RequirePermission } from "@/components/auth/require-permission";
+import { D4Menu } from "@/components/crm/d4";
 import type { useConfirm } from "@/components/ui/confirm-dialog";
 import type { ContactAsideView } from "@/features/inbox-v2/adapters";
 import type { ContactDetail } from "@/features/inbox-v2/api";
@@ -89,9 +92,28 @@ export function InboxContactAside({
   const StageSlot = d4 ? InboxDealStageD4 : InboxDealStageSlot;
   const DealTags = d4 ? DealTagsD4 : DealTagsTray;
 
+  const router = useRouter();
+  // Nova interface: ⋯ do cartão azul — abre a página do negócio (mesma rota do Pipeline).
+  const dealMenu = (d: { id: string; number: number | null; title: string }) =>
+    d4 ? (
+      <D4Menu
+        label={`Mais ações de ${d.title}`}
+        menuLabel="Ações do negócio"
+        icon={IconDots}
+        align="end"
+        items={[
+          {
+            label: "Abrir página do negócio",
+            icon: IconExternalLink,
+            onSelect: () => router.push(`/pipeline?deal=${encodeURIComponent(String(d.number ?? d.id))}`),
+          },
+        ]}
+      />
+    ) : undefined;
+
   // Injeta funnelSegments + stageDropdownSlot + assigneeSlot apenas no primeiro deal.
   const dealsWithSlots = (contactAsideView.deals ?? []).map((d, idx) => {
-    if (idx !== 0) return d;
+    if (idx !== 0) return { ...d, menuSlot: dealMenu(d) };
     const dealOwnerSlot = firstDealId ? (
         <InboxDealOwnerSlot
           dealId={firstDealId}
@@ -105,6 +127,10 @@ export function InboxContactAside({
 
     return {
       ...d,
+      menuSlot: dealMenu(d),
+      // Data de criação só vem no detalhe do 1º negócio (já carregado para etapa e responsável).
+      createdAt:
+        firstDealId === d.id ? ((firstDealDetail as { createdAt?: string | null } | undefined)?.createdAt ?? null) : null,
       ...(boardStages.length
         ? {
             stageId: firstDealStageId ?? d.stageId,

@@ -211,7 +211,7 @@ export function PipelineHeader({
 
   if (d4) {
     // Uma linha no computador: título, funil e resumo | busca, Filtrar, Período, botões |
-    // Kanban · Flow · Lista | ⋯ e "Novo negócio". No celular (CSS `.d4-pipe-head`): funil,
+    // Kanban · Flow · Lista | "Novo negócio" e ⋯. No celular (CSS `.d4-pipe-head`): funil,
     // visão em ícones e ⋯ na primeira linha; busca e botões na segunda.
     return (
       <D4PageHeader
@@ -243,13 +243,18 @@ export function PipelineHeader({
             ))}
           </div>
         }
-        menu={menuSlot}
+        // Protótipo (pipeHead): "Novo negócio" e, por último, o ⋯.
         primary={
-          onNewDeal ? (
-            <button type="button" className="d4-btn d4-btn-primary d4-pipe-new" title="Novo negócio" onClick={onNewDeal}>
-              <IconPlus aria-hidden />
-              <span>Novo negócio</span>
-            </button>
+          onNewDeal || menuSlot ? (
+            <>
+              {onNewDeal ? (
+                <button type="button" className="d4-btn d4-btn-primary d4-pipe-new" title="Novo negócio" onClick={onNewDeal}>
+                  <IconPlus aria-hidden />
+                  <span>Novo negócio</span>
+                </button>
+              ) : null}
+              {menuSlot}
+            </>
           ) : null
         }
         tabs={

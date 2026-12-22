@@ -7,6 +7,7 @@ import {
   IconHourglass,
   IconPlus,
   IconTrophy,
+  IconX,
 } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
@@ -237,6 +238,25 @@ export function D4OwnerPill({
         </>
       ) : null}
     </button>
+  );
+}
+
+/**
+ * K07 sem responsável: a mesma pílula, com o círculo cinza com X que o protótipo usa
+ * para "Sem responsável" (d4-b.js, filtro de responsável) no lugar do avatar. Só o
+ * visual, para ir dentro do botão do popover de responsável (a ação e a permissão
+ * são as dele).
+ */
+export function D4OwnerEmptyPill({ className }: { className?: string }) {
+  return (
+    <span className={cn("d4-btn d4-owner", className)} data-empty="">
+      <span className="d4-owner-none" aria-hidden="true">
+        <IconX />
+      </span>
+      <span>Sem responsável</span>
+      <span className="d4-sr">. Escolher</span>
+      <IconChevronDown aria-hidden="true" />
+    </span>
   );
 }
 

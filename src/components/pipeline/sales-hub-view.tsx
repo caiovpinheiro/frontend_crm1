@@ -1294,6 +1294,7 @@ export function SalesHubView({
                   name: s.name,
                   color: s.color || "var(--brand-primary)",
                   position: s.position,
+                  winProbability: s.winProbability,
                 }))}
                 stageDropdownSlot={
                   activeDeal.stageId ? (

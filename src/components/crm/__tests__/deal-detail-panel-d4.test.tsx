@@ -17,7 +17,31 @@ vi.mock("next-auth/react", () => ({
 }));
 vi.mock("@/hooks/use-my-permissions", () => ({ useCan: () => true }));
 vi.mock("@/components/pipeline/deal-detail/sidebar", () => ({ DealProductsSection: () => null }));
-vi.mock("@/components/pipeline/deal-detail/deal-companies-section", () => ({ DealCompaniesSection: () => null }));
+vi.mock("@/components/pipeline/deal-detail/deal-companies-section", () => ({
+  DealCompaniesSection: () => null,
+  useDealCompanyList: () => ({ data: d4Acts.companies, isLoading: false }),
+}));
+// Ações rápidas e Próxima ação (d4-deal-actions): tarefas, softphone e empresas sem rede.
+const d4Acts = vi.hoisted(() => ({
+  tasks: [] as { id: string; title: string; completed: boolean; scheduledAt: string | null; createdAt: string }[],
+  complete: vi.fn(),
+  companies: [] as { companyId: string; isPrimary: boolean; company: { name: string } }[],
+}));
+vi.mock("@/features/directory-v2/hooks", () => ({
+  useActivities: () => ({ data: { items: d4Acts.tasks }, isLoading: false, isError: false }),
+}));
+vi.mock("@/components/pipeline/deal-workspace/panels/activities", () => ({
+  useCreateDealTask: () => ({ handleCreate: vi.fn(), pending: false }),
+  useCompleteDealTask: () => d4Acts.complete,
+}));
+vi.mock("@/components/crm/activities/activity-composer", () => ({
+  ActivityComposer: ({ open }: { open: boolean }) => (open ? <div role="dialog" aria-label="Nova tarefa" /> : null),
+}));
+vi.mock("@/features/softphone/hooks/use-calls-widget", () => ({ useCallsWidget: () => ({ enabled: true }) }));
+vi.mock("@/features/softphone/hooks/use-deal-dial", () => ({
+  useDealDial: () => ({ dial: vi.fn(), canDial: true, loading: false, error: null }),
+}));
+
 vi.mock("@/components/crm/tracked-info-section", () => ({ TrackedInfoSection: () => null }));
 vi.mock("@/hooks/use-media-query", async (orig) => ({
   ...(await orig<typeof import("@/hooks/use-media-query")>()),

@@ -5,7 +5,7 @@
  * segmentado e blocos marcados com `data-d4-part`; recolhido some (reabre
  * pelo botão "Negócio" do cabeçalho da conversa).
  */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,7 +15,31 @@ vi.mock("next-auth/react", () => ({
 }));
 vi.mock("@/hooks/use-my-permissions", () => ({ useCan: () => true }));
 vi.mock("@/components/pipeline/deal-detail/sidebar", () => ({ DealProductsSection: () => null }));
-vi.mock("@/components/pipeline/deal-detail/deal-companies-section", () => ({ DealCompaniesSection: () => null }));
+vi.mock("@/components/pipeline/deal-detail/deal-companies-section", () => ({
+  DealCompaniesSection: () => null,
+  useDealCompanyList: () => ({ data: d4Acts.companies, isLoading: false }),
+}));
+// Ações rápidas e Próxima ação (d4-deal-actions): tarefas, softphone e empresas sem rede.
+const d4Acts = vi.hoisted(() => ({
+  tasks: [] as { id: string; title: string; completed: boolean; scheduledAt: string | null; createdAt: string }[],
+  complete: vi.fn(),
+  companies: [] as { companyId: string; isPrimary: boolean; company: { name: string } }[],
+}));
+vi.mock("@/features/directory-v2/hooks", () => ({
+  useActivities: () => ({ data: { items: d4Acts.tasks }, isLoading: false, isError: false }),
+}));
+vi.mock("@/components/pipeline/deal-workspace/panels/activities", () => ({
+  useCreateDealTask: () => ({ handleCreate: vi.fn(), pending: false }),
+  useCompleteDealTask: () => d4Acts.complete,
+}));
+vi.mock("@/components/crm/activities/activity-composer", () => ({
+  ActivityComposer: ({ open }: { open: boolean }) => (open ? <div role="dialog" aria-label="Nova tarefa" /> : null),
+}));
+vi.mock("@/features/softphone/hooks/use-calls-widget", () => ({ useCallsWidget: () => ({ enabled: true }) }));
+vi.mock("@/features/softphone/hooks/use-deal-dial", () => ({
+  useDealDial: () => ({ dial: vi.fn(), canDial: true, loading: false, error: null }),
+}));
+
 vi.mock("@/components/crm/tracked-info-section", () => ({ TrackedInfoSection: () => null }));
 vi.mock("@/features/conversations-settings/hooks/use-departments", () => ({
   useDepartments: () => ({ data: [] }),
@@ -87,11 +111,58 @@ describe("ContactAside (D4)", () => {
     expect(screen.queryByRole("button", { name: "Recolher painel de contato" })).toBeNull();
   });
 
-  it("campos do negócio em bloco próprio; vazio vira 'Não informado'", () => {
+  it("Campos do negócio: campos fora do painel ficam em 'Mais N campos', vazio vira 'Sem valor'", () => {
     render(wrap(<ContactAside contact={contact} />));
-    const fields = screen.getByRole("region", { name: "Campos do negócio #101" });
-    expect(fields.querySelector("dt")?.textContent).toBe("Segmento");
-    expect(fields.querySelector("dd")?.hasAttribute("data-empty")).toBe(true);
+    const fields = screen.getByRole("region", { name: "Campos do negócio" });
+    expect(fields.querySelector(".d4-ficha-fld")).toBeNull();
+    fireEvent.click(within(fields).getByRole("button", { name: "Mais 1 campo" }));
+    const row = fields.querySelector(".d4-ficha-fld")!;
+    expect(row.querySelector("dt")?.textContent).toBe("Segmento");
+    expect(row.querySelector("dd")?.textContent).toBe("Sem valor");
+    expect(row.hasAttribute("data-empty")).toBe(true);
+    expect(within(fields).getByRole("button", { name: "Mostrar menos" })).toBeTruthy();
+  });
+
+  it("Campos do negócio do painel: uma linha por campo, com lápis (e '+' sem valor)", () => {
+    const comCampos = {
+      ...contact,
+      panelFields: [
+        { fieldId: "f1", label: "Segmento", value: "Educação", type: "TEXT", entityType: "deal", entityId: "d1" },
+        { fieldId: "f2", label: "Usuários", value: "", type: "NUMBER", entityType: "deal", entityId: "d1" },
+      ],
+    } as unknown as Contact;
+    render(wrap(<ContactAside contact={comCampos} />));
+    const fields = screen.getByRole("region", { name: "Campos do negócio" });
+    const labels = Array.from(fields.querySelectorAll(".d4-ficha-fld > dt")).map((n) => n.textContent);
+    expect(labels).toEqual(["Segmento", "Usuários"]);
+    expect(within(fields).getByRole("button", { name: "Editar Segmento" })).toBeTruthy();
+    expect(within(fields).getByRole("button", { name: "Adicionar valor em Usuários" })).toBeTruthy();
+    // "Segmento" está no painel: não se repete em "Mais N campos"
+    expect(within(fields).queryByRole("button", { name: /^Mais/ })).toBeNull();
+  });
+
+  it("bloco Negócio: Valor, Empresa, Criado em, Origem e Canal, com o #id no canto", () => {
+    const comCanal = {
+      ...contact,
+      connection: { id: "c1", name: "Vendas", type: "WHATSAPP", phoneNumber: "5511988887777" },
+      deals: [{ ...contact.deals![0], createdAt: "2026-12-02T10:00:00Z" }],
+    } as unknown as Contact;
+    render(wrap(<ContactAside contact={comCanal} />));
+    const block = screen.getByRole("region", { name: "Negócio" });
+    const labels = Array.from(block.querySelectorAll("dt")).map((n) => n.textContent);
+    expect(labels).toEqual(["Valor", "Empresa", "Criado em", "Origem", "Canal"]);
+    expect(within(block).getByText("Sem empresa")).toBeTruthy();
+    expect(block.querySelector(".d4-ficha-acts .d4-ficha-num")?.textContent).toBe("#101");
+    expect(block.querySelector("dd")?.textContent).toMatch(/R\$\s?48\.000/);
+    expect(within(block).getByText("02/12")).toBeTruthy();
+    expect(document.querySelector(".d4-hero-kv")).toBeNull();
+  });
+
+  it("bloco Tags com as tags do contato e da conversa", () => {
+    render(wrap(<ContactAside contact={contact} contactTagsNode={<span>VIP</span>} tagsNode={<span>Suporte</span>} />));
+    const block = screen.getByRole("region", { name: "Tags" });
+    expect(within(block).getByText("VIP")).toBeTruthy();
+    expect(within(block).getByText("Suporte")).toBeTruthy();
   });
 
   it("Perfil/Produto no segmentado e blocos marcados para o visual D4", () => {
@@ -103,12 +174,17 @@ describe("ContactAside (D4)", () => {
     expect(container.querySelectorAll('[data-d4-part="side-tab"]')).toHaveLength(2);
   });
 
-  it("título e botões do cartão azul ficam na mesma linha", () => {
-    render(wrap(<ContactAside contact={contact} onToggleCollapse={() => {}} />));
-    const head = document.querySelector(".d4-hero-head")!;
-    expect(head.querySelector(":scope > h2")?.textContent).toBe("Implantação CRM Acme");
-    expect(head.querySelector(':scope > .d4-hero-acts > button[aria-label="Fechar painel do negócio"]')).toBeTruthy();
-    expect(document.querySelector(".d4-hero-bar")).toBeNull();
+  it("cartão azul vem direto: ⋯ e Fechar no topo dele, título embaixo, sem cabeçalho do contato", () => {
+    const comMenu = { ...contact, deals: [{ ...contact.deals![0], menuSlot: <button type="button">Mais ações</button> }] } as Contact;
+    render(wrap(<ContactAside contact={comMenu} onToggleCollapse={() => {}} />));
+    const tools = document.querySelector(".d4-hero-tools")!;
+    const ordem = Array.from(tools.querySelectorAll("button")).map((b) => b.getAttribute("aria-label") ?? b.textContent);
+    expect(ordem).toEqual(["Mais ações", "Fechar painel do negócio"]);
+    expect(document.querySelector(".d4-hero-top > h2")?.textContent).toBe("Implantação CRM Acme");
+    expect(document.querySelector(".d4-ficha-head")).toBeNull();
+    expect(screen.queryByText(/toque para expandir/)).toBeNull();
+    // sem a troca foco/compacta ao lado de Perfil | Produto
+    expect(screen.queryByRole("button", { name: "Visão compacta" })).toBeNull();
   });
 
   it("nenhum campo ou ação da ficha sumiu", () => {
@@ -125,18 +201,19 @@ describe("ContactAside (D4)", () => {
     } as unknown as Contact;
     const { container } = render(wrap(<ContactAside contact={cheio} onToggleCollapse={() => {}} siteContextNode={<p>No site agora</p>} contactFieldConfigSlot={<p>cfg</p>} dealFieldConfigSlot={<p>cfg</p>} />));
     const rotulos = Array.from(container.querySelectorAll("dt")).map((e) => e.textContent);
-    for (const r of ["Origem", "Segmento", "Nome", "Telefone", "E-mail", "@ WhatsApp"]) expect(rotulos).toContain(r);
+    for (const r of ["Origem", "Valor", "Nome", "Telefone", "E-mail", "@ WhatsApp"]) expect(rotulos).toContain(r);
     expect(screen.getByText("No site agora")).toBeTruthy();
     const nomes = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent ?? "");
-    for (const n of ["Fechar painel do negócio", "Visão foco", "Visão compacta", "Editar dados de contato", "Configurar campos de contato", "Editar campos de negócio", "Configurar campos de negócio"]) expect(nomes).toContain(n);
+    for (const n of ["Fechar painel do negócio", "Editar dados de contato", "Configurar campos de contato", "Configurar campos de negócio", "Mais 1 campo"]) expect(nomes).toContain(n);
     expect(nomes).toEqual(expect.arrayContaining([expect.stringMatching(/Perfil/), expect.stringMatching(/Produto/)]));
-    expect(screen.getByRole("region", { name: "Contato" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Dados" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Negócio" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Campos do negócio" })).toBeTruthy();
   });
 
   it("recolher um bloco esconde só o conteúdo dele", () => {
     render(wrap(<ContactAside contact={contact} />));
-    const bloco = screen.getByRole("region", { name: "Contato" });
+    const bloco = screen.getByRole("region", { name: "Dados" });
     const botao = bloco.querySelector("h2 button")!;
     expect(botao.getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(botao);
@@ -153,12 +230,18 @@ describe("ContactAside (D4)", () => {
     expect(screen.getAllByText(/Preço alto/)).toHaveLength(1);
   });
 
-  it("vários negócios: cabeçalho do contato com Fechar, mesmo com todos recolhidos", () => {
+  it("vários negócios: o 1º abre no cartão, os outros ficam em linhas; sem cabeçalho do contato", () => {
     const onToggle = vi.fn();
     const dois = { ...contact, deals: [contact.deals![0], { ...contact.deals![0], id: "d2", number: 202, title: "Renovação" }] } as Contact;
     render(wrap(<ContactAside contact={dois} onToggleCollapse={onToggle} />));
-    expect(screen.getByRole("heading", { level: 2, name: "Ana Beatriz Costa" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Fechar painel do contato" }));
+    expect(screen.queryByRole("heading", { level: 2, name: "Ana Beatriz Costa" })).toBeNull();
+    expect(document.querySelector(".d4-hero-top > h2")?.textContent).toBe("Implantação CRM Acme");
+    const linha = document.querySelector(".d4-cas-deal")!;
+    expect(linha.textContent).toContain("#202");
+    fireEvent.click(linha);
+    expect(document.querySelector(".d4-hero-top > h2")?.textContent).toBe("Renovação");
+    expect(document.querySelector(".d4-cas-deal")?.textContent).toContain("#101");
+    fireEvent.click(screen.getByRole("button", { name: "Fechar painel do negócio" }));
     expect(onToggle).toHaveBeenCalled();
   });
 
@@ -186,3 +269,66 @@ describe("ContactAside fora da D4", () => {
     expect(screen.getByRole("button", { name: "Recolher painel de contato" })).toBeTruthy();
   });
 });
+
+describe("ContactAside (D4) — ações rápidas, Dados e Próxima ação", () => {
+  beforeEach(() => {
+    window.localStorage.removeItem("crm:contact-aside:section-order-v4");
+    d4Acts.tasks = [];
+    d4Acts.companies = [];
+    d4Acts.complete.mockReset();
+  });
+
+  it("ordem do Perfil: ações rápidas → Dados → Próxima ação → Negócio → Campos do negócio", () => {
+    const { container } = render(wrap(<ContactAside contact={{ ...contact, assignee: "Marina" } as Contact} />));
+    const pane = container.querySelector('[data-d4-part="aside"]')!;
+    expect(pane.firstElementChild?.getAttribute("aria-label")).toBe("Ações rápidas");
+    const titulos = [...pane.querySelectorAll(".d4-ficha-blk-head > h2")].map((h) => h.textContent);
+    expect(titulos.slice(0, 4)).toEqual(["Dados", "Próxima ação", "Negócio", "Campos do negócio"]);
+    const dados = screen.getByRole("region", { name: "Dados" });
+    const rotulos = [...dados.querySelectorAll("dt")].map((n) => n.textContent);
+    expect(rotulos.slice(0, 4)).toEqual(["Telefone", "E-mail", "Responsável", "Etapa"]);
+  });
+
+  it("Ligar, E-mail (mailto) e Nova tarefa (abre o composer da aba Tarefas)", () => {
+    render(wrap(<ContactAside contact={contact} />));
+    const acts = screen.getByRole("group", { name: "Ações rápidas" });
+    expect(within(acts).getByRole("button", { name: /Ligar para/ })).toBeTruthy();
+    expect(within(acts).getByRole("link", { name: /E-mail/ }).getAttribute("href")).toBe("mailto:ana@example.com");
+    fireEvent.click(within(acts).getByRole("button", { name: "Nova tarefa" }));
+    expect(screen.getByRole("dialog", { name: "Nova tarefa" })).toBeTruthy();
+  });
+
+  it("Próxima ação: a tarefa pendente mais próxima, com Concluir", () => {
+    d4Acts.tasks = [
+      { id: "t2", title: "Depois", completed: false, scheduledAt: "2099-01-02T10:00:00Z", createdAt: "2026-01-01T00:00:00Z" },
+      { id: "t1", title: "Reunião de fechamento", completed: false, scheduledAt: "2099-01-01T10:00:00Z", createdAt: "2026-01-01T00:00:00Z" },
+      { id: "t0", title: "Feita", completed: true, scheduledAt: "2000-01-01T10:00:00Z", createdAt: "2026-01-01T00:00:00Z" },
+    ];
+    render(wrap(<ContactAside contact={contact} />));
+    const nx = screen.getByRole("region", { name: "Próxima ação" });
+    expect(within(nx).getByText("Reunião de fechamento")).toBeTruthy();
+    fireEvent.click(within(nx).getByRole("button", { name: "Concluir" }));
+    expect(d4Acts.complete).toHaveBeenCalledWith(expect.objectContaining({ id: "t1" }));
+  });
+
+  it("Próxima ação vazia: estado do protótipo e Agendar ação", () => {
+    render(wrap(<ContactAside contact={contact} />));
+    const nx = screen.getByRole("region", { name: "Próxima ação" });
+    expect(within(nx).getByText(/Nada agendado/)).toBeTruthy();
+    expect(within(nx).getByRole("button", { name: "Agendar ação" })).toBeTruthy();
+  });
+
+  it("Campos do negócio: resumo 'N de M preenchidos'", () => {
+    const comCampos = {
+      ...contact,
+      panelFields: [
+        { fieldId: "f1", label: "Segmento", value: "Educação", type: "TEXT", entityType: "deal", entityId: "d1" },
+        { fieldId: "f2", label: "Decisor", value: "", type: "TEXT", entityType: "deal", entityId: "d1" },
+      ],
+    } as unknown as Contact;
+    render(wrap(<ContactAside contact={comCampos} />));
+    const campos = screen.getByRole("region", { name: "Campos do negócio" });
+    expect(campos.querySelector(".d4-ficha-sum")?.textContent).toBe("1 de 2 preenchido");
+  });
+});
+
