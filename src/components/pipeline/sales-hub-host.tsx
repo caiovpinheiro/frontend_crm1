@@ -589,6 +589,7 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
         lostReason:
           (dealDetail as { lostReason?: string | null }).lostReason ?? null,
         tracked: pickTrackedAttribution(dealContact),
+        createdAt: dealDetail.createdAt ?? null,
       };
     }
 

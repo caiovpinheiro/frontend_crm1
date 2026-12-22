@@ -13,7 +13,7 @@ vi.mock("next-auth/react", () => ({
 }));
 
 import { TooltipProvider } from "../tooltip-glass";
-import { D4OwnerPill, D4StagePill } from "../d4";
+import { D4OwnerEmptyPill, D4OwnerPill, D4StagePill } from "../d4";
 import { DealCardD4, DealCardD4TagsTrigger } from "../deal-card-d4";
 import type { Deal } from "../deal-card";
 import { TagsPopover } from "@/features/pipeline-v2/extras/tags-popover";
@@ -295,5 +295,40 @@ describe("DealCardD4", () => {
     const out = render({ deal: { ...deal, message: undefined, timeAgo: "há 2 h" } });
     expect(out).not.toContain('class="d4-prev"');
     expect(text(out)).not.toContain("há 2 h");
+  });
+
+  it("sem responsável: a mesma pílula com o círculo cinza e 'Sem responsável' (protótipo), no popover de sempre", () => {
+    const out = render({
+      deal,
+      ownerSlot: (
+        <AssigneePopover
+          dealId="d1"
+          currentOwnerId={null}
+          currentOwnerName={null}
+          pipelineId="p1"
+          statusFilter="OPEN"
+          trigger={<D4OwnerEmptyPill />}
+        />
+      ),
+    });
+    expect(out).toContain("d4-owner-none");
+    expect(out).toContain('class="d4-btn d4-owner" data-empty=""');
+    expect(text(out)).toContain("Sem responsável. Escolher");
+    expect(text(out)).not.toContain("+ Responsável");
+  });
+
+  it("'Sem próxima ação' só com o board dizendo 0 tarefas pendentes, aberto e sem vencida", () => {
+    const none = { ...deal, pendingActivities: 0, hasOverdueActivity: false };
+    const out = render({ deal: none, tags });
+    expect(out).toContain('class="d4-kc-next"');
+    expect(text(out)).toContain("Sem próxima ação");
+    // entre produto · valor e as tags, como no protótipo
+    expect(out.indexOf("d4-kc-next")).toBeGreaterThan(out.indexOf("d4-deal-row"));
+    expect(out.indexOf("d4-kc-next")).toBeLessThan(out.indexOf('class="d4-tags"'));
+
+    expect(text(render({ deal: { ...none, pendingActivities: 2 } }))).not.toContain("Sem próxima ação");
+    expect(text(render({ deal: { ...none, pendingActivities: undefined } }))).not.toContain("Sem próxima ação");
+    expect(text(render({ deal: { ...none, status: "WON" } }))).not.toContain("Sem próxima ação");
+    expect(text(render({ deal: { ...none, status: "LOST" } }))).not.toContain("Sem próxima ação");
   });
 });

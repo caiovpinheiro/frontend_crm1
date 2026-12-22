@@ -1,7 +1,7 @@
 "use client"
 
 import { memo } from "react"
-import { IconPlus } from "@tabler/icons-react"
+import { IconCalendarPlus, IconPlus } from "@tabler/icons-react"
 
 import { cn } from "@/lib/utils"
 import { useJustArrived } from "@/lib/just-arrived"
@@ -103,6 +103,10 @@ export const DealCardD4 = memo(function DealCardD4({
   const { visible, hidden } = splitTagsD4(tags)
   const msg = deal.message
   const msgTime = msg ? (msg.at ? formatMessageTimeD4(msg.at) : msg.time) : ""
+  // Ganho/perdido não têm próxima ação (o selo fecha o card); sem o campo
+  // (backend antigo), nada é afirmado.
+  const noNextAction =
+    status === "OPEN" && deal.pendingActivities === 0 && !deal.hasOverdueActivity
 
   return (
     <a
@@ -199,6 +203,18 @@ export const DealCardD4 = memo(function DealCardD4({
 
       {/* K13: produto · valor, sempre ("Sem produto" / "Sem valor"). */}
       <D4ProductValue product={deal.productName} value={deal.value ?? null} />
+
+      {/* Próxima ação (protótipo, `nextChip`): o board só traz a contagem de
+          tarefas pendentes, então a linha aparece só quando não há nenhuma
+          ("Sem próxima ação"). Título e data da tarefa dependem do backend. */}
+      {noNextAction ? (
+        <div className="d4-kc-next" data-none="">
+          <span className="d4-kc-next-ic" aria-hidden="true">
+            <IconCalendarPlus />
+          </span>
+          <span className="d4-meta">Sem próxima ação</span>
+        </div>
+      ) : null}
 
       {/* K11: até 2 tags e "+N", com o "+" sempre na linha. */}
       <div className="d4-tags" {...(tagsAddSlot ? STOP : {})}>
