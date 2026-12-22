@@ -61,28 +61,20 @@ type ActivitiesPanelProps = {
   activities?: unknown;
 };
 
-export function ActivitiesPanel({
+/**
+ * Criar tarefa do negócio: a mesma chamada da aba Tarefas (composer → POST /api/activities).
+ * A ficha da nova interface (Nova tarefa / Agendar ação) usa este mesmo caminho.
+ */
+export function useCreateDealTask({
   dealId,
   contactId = null,
-  contactName = null,
-  dealTitle = null,
   onCreated,
-}: ActivitiesPanelProps) {
-  const [composerOpen, setComposerOpen] = React.useState(false);
-  const [detailActivity, setDetailActivity] = React.useState<Activity | null>(null);
-
-  const activitiesQuery = useActivities({
-    dealId,
-    perPage: 100,
-    enabled: Boolean(dealId),
-  });
-  const activities = activitiesQuery.data?.items ?? [];
-  const isLoading = activitiesQuery.isLoading;
-
+}: {
+  dealId: string;
+  contactId?: string | null;
+  onCreated?: () => void;
+}) {
   const createMutation = useCreateActivity();
-  const updateMutation = useUpdateActivity();
-  const deleteMutation = useDeleteActivity();
-
   const handleCreate = (a: Activity) => {
     createMutation.mutate(
       {
@@ -107,6 +99,48 @@ export function ActivitiesPanel({
       },
     );
   };
+  return { handleCreate, pending: createMutation.isPending };
+}
+
+/** Concluir tarefa: a mesma chamada do botão Concluir da aba Tarefas. */
+export function useCompleteDealTask(shared?: ReturnType<typeof useUpdateActivity>) {
+  const own = useUpdateActivity();
+  const updateMutation = shared ?? own;
+  return (dto: Pick<ActivityListItemDto, "id">) => {
+    updateMutation.mutate(
+      {
+        id: dto.id,
+        payload: { completed: true, completedAt: new Date().toISOString() },
+      },
+      {
+        onSuccess: () => toast.success("Tarefa concluída."),
+        onError: (err) => toast.error(err.message || "Não foi possível concluir a tarefa."),
+      },
+    );
+  };
+}
+
+export function ActivitiesPanel({
+  dealId,
+  contactId = null,
+  contactName = null,
+  dealTitle = null,
+  onCreated,
+}: ActivitiesPanelProps) {
+  const [composerOpen, setComposerOpen] = React.useState(false);
+  const [detailActivity, setDetailActivity] = React.useState<Activity | null>(null);
+
+  const activitiesQuery = useActivities({
+    dealId,
+    perPage: 100,
+    enabled: Boolean(dealId),
+  });
+  const activities = activitiesQuery.data?.items ?? [];
+  const isLoading = activitiesQuery.isLoading;
+
+  const { handleCreate } = useCreateDealTask({ dealId, contactId, onCreated });
+  const updateMutation = useUpdateActivity();
+  const deleteMutation = useDeleteActivity();
 
   const handleToggle = (dto: ActivityListItemDto) => {
     const next = !dto.completed;
@@ -132,18 +166,7 @@ export function ActivitiesPanel({
     );
   };
 
-  const handleComplete = (dto: ActivityListItemDto) => {
-    updateMutation.mutate(
-      {
-        id: dto.id,
-        payload: { completed: true, completedAt: new Date().toISOString() },
-      },
-      {
-        onSuccess: () => toast.success("Tarefa concluída."),
-        onError: (err) => toast.error(err.message || "Não foi possível concluir a tarefa."),
-      },
-    );
-  };
+  const handleComplete = useCompleteDealTask(updateMutation);
 
   const handleDelete = (id: string) => {
     deleteMutation.mutate(id, {

@@ -90,6 +90,7 @@ const KC_ROWS = [
   ["status", "Alertas e automação"],
   ["preview", "Última mensagem"],
   ["value", "Produto e valor"],
+  ["next", "Próxima ação"],
   ["tags", "Tags"],
   ["owner", "Responsável"],
 ] as const;

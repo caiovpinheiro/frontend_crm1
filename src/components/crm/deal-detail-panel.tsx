@@ -32,8 +32,10 @@ import {
   D4FichaTabs,
   d4DealTone,
   d4FichaWide,
+  d4FilledSummary,
   type D4FichaBlockProps,
 } from "@/components/crm/d4/d4-ficha"
+import { D4DealCompanyName, D4DealNextAction, D4DealQuickActions } from "@/components/crm/d4-deal-actions"
 import { Row } from "@/components/crm/aside-row"
 import { CopyValueButton } from "@/components/crm/copy-value-button"
 import { TooltipGlass } from "@/components/crm/tooltip-glass"
@@ -1042,24 +1044,51 @@ export function DealDetailPanel({
       </D4FichaField>
     )
   }
-  const showDealFieldsD4 = !sectionHiddenMap["campos"] && (customFieldsSlot?.length ?? 0) > 0
+  // Página do negócio: "Campos do negócio" sempre aparece (vazio, com o resumo e a engrenagem), salvo se escondido na configuração.
+  const showDealFieldsD4 = !sectionHiddenMap["campos"]
+  const dealFieldsTotalD4 = customFieldsSlot?.length ?? 0
+  const dealFieldsFilledD4 = (customFieldsSlot ?? []).filter((f) => {
+    const v = fieldValues[f.fieldId] ?? f.value
+    return !!v && v !== "—" && v.trim() !== ""
+  }).length
+  const dealOpenD4 = String(deal.status ?? "OPEN").toUpperCase() === "OPEN"
+  const stageProbabilityD4 = sortedFunnel?.[currentSegIdx]?.winProbability ?? null
   // Protótipo `dealPage`: bloco "Negócio" (valor, criado em) e, logo abaixo, "Campos do negócio".
   const dealFieldsBlockD4 = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) => {
     const valueNum = deal.value == null || deal.value === "" ? 0 : Number(deal.value)
     const created = deal.createdAt ? formatCalendarDateD4(deal.createdAt) : ""
     return (
       <>
+        {/* Protótipo: Próxima ação antes do Negócio (a mesma tarefa pendente da aba Tarefas). */}
+        <D4DealNextAction
+          dealId={deal.id}
+          contactId={deal.contactId ?? null}
+          contactName={deal.name}
+          closed={!dealOpenD4}
+        />
         <D4FichaBlock
           title="Negócio"
           icon={<IconBriefcase />}
-          meta={deal.number != null ? <span>#{deal.number}</span> : undefined}
+          actions={deal.number != null ? <span className="d4-ficha-num">#{deal.number}</span> : undefined}
           dragHandleProps={dragHandleProps}
         >
           <D4FichaList view={d4View}>
             <D4FichaRow label="Valor" empty={!(valueNum > 0)}>
               {valueNum > 0 ? formatBrlD4(valueNum) : "Sem valor definido"}
             </D4FichaRow>
-            {created ? <D4FichaRow label="Criado em">{created}</D4FichaRow> : null}
+            {dealOpenD4 ? (
+              <D4FichaRow label="Probabilidade" empty={stageProbabilityD4 == null}>
+                {stageProbabilityD4 != null ? `${stageProbabilityD4}%` : "Não definida"}
+              </D4FichaRow>
+            ) : null}
+            <D4FichaRow label="Empresa" wide>
+              <D4DealCompanyName dealId={deal.id} />
+            </D4FichaRow>
+            {created ? (
+              <D4FichaRow label="Criado em" wide>
+                {created}
+              </D4FichaRow>
+            ) : null}
           </D4FichaList>
           {/* Motivo da perda — sempre visível; só grava o texto (não muda o status). */}
           <DealLostReasonD4 key={deal.id} dealId={deal.id} value={deal.lostReason} view={d4View} />
@@ -1070,6 +1099,7 @@ export function DealDetailPanel({
           <D4FichaBlock
             title="Campos do negócio"
             icon={<IconForms />}
+            summary={dealFieldsTotalD4 > 0 ? d4FilledSummary(dealFieldsFilledD4, dealFieldsTotalD4) : undefined}
             open={dealFieldsSectionOpen}
             onToggle={() => setDealFieldsSectionOpen((v) => !v)}
             actions={
@@ -1099,6 +1129,7 @@ export function DealDetailPanel({
                 </CustomFieldGroupBlock>
               )
             })}
+            {dealFieldsTotalD4 === 0 ? <p className="d4-ficha-none">Nenhum campo do negócio para mostrar aqui.</p> : null}
           </D4FichaBlock>
         ) : null}
       </>
@@ -1578,6 +1609,15 @@ export function DealDetailPanel({
                   onChange={setActiveSidebarTab}
                 />
                 <div data-d4-part="aside" className="d4-ficha-pane aside-scrollbar min-h-0 flex-1">
+                  {activeSidebarTab === "perfil" ? (
+                    <D4DealQuickActions
+                      dealId={deal.id}
+                      contactId={deal.contactId ?? null}
+                      contactName={deal.name}
+                      phone={dealNative["phone"] ?? deal.phone}
+                      email={dealNative["email"] ?? deal.email}
+                    />
+                  ) : null}
                   <DragDropContext onDragEnd={handleSidebarDragEnd}>
                     <Droppable droppableId="sidebar-sections">
                       {(droppableProvided) => (

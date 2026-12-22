@@ -30,8 +30,10 @@ import {
   D4FichaTabs,
   d4DealTone,
   d4FichaWide,
+  d4FilledSummary,
   type D4FichaBlockProps,
 } from "@/components/crm/d4/d4-ficha"
+import { D4DealCompanyName, D4DealNextAction, D4DealQuickActions } from "@/components/crm/d4-deal-actions"
 import { Row } from "@/components/crm/aside-row"
 import { CopyValueButton } from "@/components/crm/copy-value-button"
 import { TooltipGlass } from "@/components/crm/tooltip-glass"
@@ -1140,8 +1142,8 @@ export function ContactAside({
     const contactSection = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) => (
       <>
         <D4FichaBlock
-          title="Contato"
-          icon={<IconUser />}
+          title="Dados"
+          icon={<IconId />}
           meta={contact.contactNumber != null ? <span>#{contact.contactNumber}</span> : undefined}
           open={contactSectionOpen}
           onToggle={() => setContactSectionOpen((v) => !v)}
@@ -1173,13 +1175,16 @@ export function ContactAside({
             <div className="d4-ficha-config">{resolvedContactConfig}</div>
           ) : null}
           <D4FichaList view={view}>
-            {nativeRow("name", "Nome", contact.name, undefined, { wide: true })}
+            {/* Protótipo "Dados": Telefone, E-mail, Responsável e Etapa primeiro; o resto do contato segue embaixo. */}
             {nativeRow("phone", "Telefone", contact.phone, "Adicionar telefone", {
               wide: true,
               inputType: "tel",
               formatDisplay: (v) => formatPhoneDisplay(v),
             })}
             {nativeRow("email", "E-mail", contact.email, "Adicionar e-mail", { wide: true, inputType: "email" })}
+            {contact.assignee?.trim() ? <D4FichaRow label="Responsável">{contact.assignee}</D4FichaRow> : null}
+            {activeDeal?.stageName ? <D4FichaRow label="Etapa">{activeDeal.stageName}</D4FichaRow> : null}
+            {nativeRow("name", "Nome", contact.name, undefined, { wide: true })}
             {/* Origem (Contact.source): não usar contact.origin (fallback "—"). */}
             {nativeRow("source", "Origem", contact.source?.trim() || "", "Adicionar origem", {
               suggestionsFrom: "contact-sources",
@@ -1274,6 +1279,11 @@ export function ContactAside({
       )
     }
     const dealMoreId = `d4-deal-more-${activeDeal?.id ?? "none"}`
+    const filledValue = (v: string | null | undefined) => !!v && v !== PLACEHOLDER && v.trim() !== ""
+    const dealFieldsTotal = resolvedDealPanelFields.length + extraDealFields.length
+    const dealFieldsFilled =
+      resolvedDealPanelFields.filter((f) => filledValue(f.value)).length +
+      extraDealFields.filter((f) => filledValue(f.value)).length
     const showDealInfo = showDeals && !!activeDeal
     const showDealFields =
       !sectionHiddenMap["campos-negocio"] &&
@@ -1285,12 +1295,15 @@ export function ContactAside({
         <D4FichaBlock
           title="Negócio"
           icon={<IconBriefcase />}
-          meta={activeDeal.number != null ? <span>#{activeDeal.number}</span> : undefined}
+          actions={activeDeal.number != null ? <span className="d4-ficha-num">#{activeDeal.number}</span> : undefined}
           dragHandleProps={dragHandleProps}
         >
           <D4FichaList view={view}>
             <D4FichaRow label="Valor" empty={!(activeDeal.value && activeDeal.value > 0)}>
               {activeDeal.value && activeDeal.value > 0 ? formatBrlD4(activeDeal.value) : "Sem valor definido"}
+            </D4FichaRow>
+            <D4FichaRow label="Empresa">
+              <D4DealCompanyName dealId={activeDeal.id} />
             </D4FichaRow>
             {activeDeal.createdAt && formatCalendarDateD4(activeDeal.createdAt) ? (
               <D4FichaRow label="Criado em">{formatCalendarDateD4(activeDeal.createdAt)}</D4FichaRow>
@@ -1314,6 +1327,7 @@ export function ContactAside({
         title="Campos do negócio"
         icon={<IconForms />}
         meta={showDealInfo || activeDeal?.number == null ? undefined : <span>#{activeDeal.number}</span>}
+        summary={dealFieldsTotal > 0 ? d4FilledSummary(dealFieldsFilled, dealFieldsTotal) : undefined}
         open={dealFieldsSectionOpen}
         onToggle={() => setDealFieldsSectionOpen((v) => !v)}
         dragHandleProps={dragHandleProps}
@@ -1379,6 +1393,16 @@ export function ContactAside({
     // Negócio e Campos do negócio andam juntos ao arrastar; a alça fica no primeiro que aparecer.
     const dealFieldsSection = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) => (
       <>
+        {/* Protótipo: Próxima ação logo antes do Negócio (a mesma tarefa pendente da aba Tarefas). */}
+        {showDealInfo && activeDeal ? (
+          <D4DealNextAction
+            dealId={activeDeal.id}
+            contactId={contact.contactId}
+            contactName={contact.name}
+            dealTitle={activeDeal.title}
+            closed={(activeDeal.status ?? "OPEN").toUpperCase() !== "OPEN"}
+          />
+        ) : null}
         {showDealInfo ? dealInfoBlock(dragHandleProps) : null}
         {showDealFields ? dealFieldsBlock(showDealInfo ? null : dragHandleProps) : null}
       </>
@@ -1447,6 +1471,16 @@ export function ContactAside({
           />
 
           <div data-d4-part="aside" className="d4-ficha-pane aside-scrollbar">
+            {activeTab === "perfil" ? (
+              <D4DealQuickActions
+                dealId={showDeals ? activeDeal?.id : null}
+                contactId={contact.contactId}
+                contactName={contact.name}
+                dealTitle={activeDeal?.title}
+                phone={native("phone", contact.phone)}
+                email={native("email", contact.email)}
+              />
+            ) : null}
             {siteContextNode}
             <DragDropContext onDragEnd={handleDragEnd}>
               <Droppable droppableId="aside-sections">

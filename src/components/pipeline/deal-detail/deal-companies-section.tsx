@@ -68,21 +68,29 @@ async function readError(res: Response, fallback: string): Promise<string> {
   return data.message || fallback;
 }
 
+const dealCompaniesKey = (dealId: string) => ["deal-companies", dealId] as const;
+
+/** Só a lista (GET /api/deals/:id/companies), no mesmo cache do bloco Empresas. */
+export function useDealCompanyList(dealId: string | null | undefined) {
+  return useQuery({
+    queryKey: dealCompaniesKey(dealId ?? ""),
+    queryFn: async (): Promise<DealCompanyItem[]> => {
+      const res = await fetch(apiUrl(`/api/deals/${dealId}/companies`));
+      if (!res.ok) return [];
+      return ((await res.json()) as { items?: DealCompanyItem[] }).items ?? [];
+    },
+    enabled: !!dealId,
+  });
+}
+
 /** Dados e ações das empresas do negócio; as duas interfaces usam as mesmas chamadas. */
 export function useDealCompanies(dealId: string) {
   const queryClient = useQueryClient();
   const [showAdd, setShowAdd] = React.useState(false);
   const [editingId, setEditingId] = React.useState<string | null>(null);
-  const key = ["deal-companies", dealId] as const;
+  const key = dealCompaniesKey(dealId);
 
-  const { data: items = [] } = useQuery({
-    queryKey: key,
-    queryFn: async (): Promise<DealCompanyItem[]> => {
-      const res = await fetch(apiUrl(`/api/deals/${dealId}/companies`));
-      if (!res.ok) return [];
-      return ((await res.json()) as { items: DealCompanyItem[] }).items;
-    },
-  });
+  const { data: items = [] } = useDealCompanyList(dealId);
 
   const setItems = (next: DealCompanyItem[]) => {
     queryClient.setQueryData(key, next);

@@ -14,7 +14,31 @@ vi.mock("next-auth/react", () => ({
 }));
 vi.mock("@/hooks/use-my-permissions", () => ({ useCan: () => true }));
 vi.mock("@/components/pipeline/deal-detail/sidebar", () => ({ DealProductsSection: () => null }));
-vi.mock("@/components/pipeline/deal-detail/deal-companies-section", () => ({ DealCompaniesSection: () => null }));
+vi.mock("@/components/pipeline/deal-detail/deal-companies-section", () => ({
+  DealCompaniesSection: () => null,
+  useDealCompanyList: () => ({ data: d4Acts.companies, isLoading: false }),
+}));
+// Ações rápidas e Próxima ação (d4-deal-actions): tarefas, softphone e empresas sem rede.
+const d4Acts = vi.hoisted(() => ({
+  tasks: [] as { id: string; title: string; completed: boolean; scheduledAt: string | null; createdAt: string }[],
+  complete: vi.fn(),
+  companies: [] as { companyId: string; isPrimary: boolean; company: { name: string } }[],
+}));
+vi.mock("@/features/directory-v2/hooks", () => ({
+  useActivities: () => ({ data: { items: d4Acts.tasks }, isLoading: false, isError: false }),
+}));
+vi.mock("@/components/pipeline/deal-workspace/panels/activities", () => ({
+  useCreateDealTask: () => ({ handleCreate: vi.fn(), pending: false }),
+  useCompleteDealTask: () => d4Acts.complete,
+}));
+vi.mock("@/components/crm/activities/activity-composer", () => ({
+  ActivityComposer: ({ open }: { open: boolean }) => (open ? <div role="dialog" aria-label="Nova tarefa" /> : null),
+}));
+vi.mock("@/features/softphone/hooks/use-calls-widget", () => ({ useCallsWidget: () => ({ enabled: true }) }));
+vi.mock("@/features/softphone/hooks/use-deal-dial", () => ({
+  useDealDial: () => ({ dial: vi.fn(), canDial: true, loading: false, error: null }),
+}));
+
 vi.mock("@/components/crm/tracked-info-section", () => ({
   TrackedInfoSection: () => <div>Informação rastreada</div>,
 }));
@@ -184,11 +208,11 @@ describe("DealDetailPanel (D4) — blocos da lateral", () => {
     expect(within(block).queryByText("Nome")).toBeNull();
   });
 
-  it("Negócio: valor, criado em e motivo da perda; Campos do negócio em linhas com lápis e configurar", () => {
+  it("Negócio: valor, probabilidade, empresa, criado em e motivo da perda; Campos do negócio em linhas com lápis e configurar", () => {
     renderPanel({ deal: { ...deal, createdAt: "2026-12-02T10:00:00Z" } });
     const block = screen.getByRole("region", { name: /^Negócio/ });
     const labels = [...block.querySelectorAll(".d4-ficha-kv dt")].map((n) => n.textContent);
-    expect(labels).toEqual(["Valor", "Criado em", "Motivo da perda"]);
+    expect(labels).toEqual(["Valor", "Probabilidade", "Empresa", "Criado em", "Motivo da perda"]);
     expect(within(block).getByText("02/12")).toBeTruthy();
     const campos = screen.getByRole("region", { name: "Campos do negócio" });
     expect([...campos.querySelectorAll(".d4-ficha-fld > dt")].map((n) => n.textContent)).toEqual(["Segmento", "Observação"]);
@@ -200,10 +224,11 @@ describe("DealDetailPanel (D4) — blocos da lateral", () => {
     expect(screen.getByText("config do negócio")).toBeTruthy();
   });
 
-  it("sem campos do negócio só fica o bloco Negócio; sem contato vinculado não há Origem", () => {
+  it("sem campos do negócio, o bloco Campos do negócio aparece vazio; sem contato vinculado não há Origem", () => {
     renderPanel({ customFieldsSlot: [], deal: { ...deal, contactId: null } });
     expect(screen.getByRole("region", { name: /^Negócio/ })).toBeTruthy();
-    expect(screen.queryByRole("region", { name: "Campos do negócio" })).toBeNull();
+    const campos = screen.getByRole("region", { name: "Campos do negócio" });
+    expect(within(campos).getByText("Nenhum campo do negócio para mostrar aqui.")).toBeTruthy();
     const labels = [...document.querySelectorAll(".d4-ficha-kv dt")].map((n) => n.textContent);
     expect(labels).not.toContain("Origem");
     expect(screen.queryByText("Informação rastreada")).toBeNull();
@@ -215,3 +240,39 @@ describe("DealDetailPanel (D4) — blocos da lateral", () => {
     expect(screen.getByText("Nenhum produto adicionado a este negócio.")).toBeTruthy();
   });
 });
+
+describe("DealDetailPanel (D4) — ações rápidas, Próxima ação e Negócio (rodada 2)", () => {
+  beforeEach(() => {
+    d4Acts.tasks = [];
+    d4Acts.companies = [];
+  });
+
+  it("ordem do Perfil: ações rápidas → Próxima ação → Negócio → Campos do negócio → Contato", () => {
+    renderPanel();
+    const pane = document.querySelector('.d4-ficha-pane[data-d4-part="aside"]')!;
+    expect(pane.firstElementChild?.getAttribute("aria-label")).toBe("Ações rápidas");
+    const titulos = [...pane.querySelectorAll(".d4-ficha-blk-head > h2")].map((h) => h.textContent);
+    expect(titulos).toEqual(["Próxima ação", "Negócio", "Campos do negócio", "Contato"]);
+  });
+
+  it("Negócio: empresa principal e #id no canto; Campos do negócio com 'N de M preenchidos'", () => {
+    d4Acts.companies = [
+      { companyId: "c2", isPrimary: false, company: { name: "Outra" } },
+      { companyId: "c1", isPrimary: true, company: { name: "Clínica Sorriso Ltda" } },
+    ];
+    renderPanel();
+    const block = screen.getByRole("region", { name: /^Negócio/ });
+    expect(within(block).getByText(/Clínica Sorriso Ltda/)).toBeTruthy();
+    expect(block.querySelector(".d4-ficha-acts .d4-ficha-num")).toBeTruthy();
+    const campos = screen.getByRole("region", { name: "Campos do negócio" });
+    expect(campos.querySelector(".d4-ficha-sum")?.textContent).toBe("1 de 2 preenchido");
+  });
+
+  it("negócio ganho: Próxima ação diz que está encerrado, sem Agendar", () => {
+    renderPanel({ deal: { ...deal, status: "WON" } });
+    const nx = screen.getByRole("region", { name: "Próxima ação" });
+    expect(within(nx).getByText(/Negócio encerrado/)).toBeTruthy();
+    expect(within(nx).queryByRole("button", { name: "Agendar ação" })).toBeNull();
+  });
+});
+

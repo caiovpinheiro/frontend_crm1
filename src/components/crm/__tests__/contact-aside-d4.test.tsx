@@ -15,7 +15,31 @@ vi.mock("next-auth/react", () => ({
 }));
 vi.mock("@/hooks/use-my-permissions", () => ({ useCan: () => true }));
 vi.mock("@/components/pipeline/deal-detail/sidebar", () => ({ DealProductsSection: () => null }));
-vi.mock("@/components/pipeline/deal-detail/deal-companies-section", () => ({ DealCompaniesSection: () => null }));
+vi.mock("@/components/pipeline/deal-detail/deal-companies-section", () => ({
+  DealCompaniesSection: () => null,
+  useDealCompanyList: () => ({ data: d4Acts.companies, isLoading: false }),
+}));
+// Ações rápidas e Próxima ação (d4-deal-actions): tarefas, softphone e empresas sem rede.
+const d4Acts = vi.hoisted(() => ({
+  tasks: [] as { id: string; title: string; completed: boolean; scheduledAt: string | null; createdAt: string }[],
+  complete: vi.fn(),
+  companies: [] as { companyId: string; isPrimary: boolean; company: { name: string } }[],
+}));
+vi.mock("@/features/directory-v2/hooks", () => ({
+  useActivities: () => ({ data: { items: d4Acts.tasks }, isLoading: false, isError: false }),
+}));
+vi.mock("@/components/pipeline/deal-workspace/panels/activities", () => ({
+  useCreateDealTask: () => ({ handleCreate: vi.fn(), pending: false }),
+  useCompleteDealTask: () => d4Acts.complete,
+}));
+vi.mock("@/components/crm/activities/activity-composer", () => ({
+  ActivityComposer: ({ open }: { open: boolean }) => (open ? <div role="dialog" aria-label="Nova tarefa" /> : null),
+}));
+vi.mock("@/features/softphone/hooks/use-calls-widget", () => ({ useCallsWidget: () => ({ enabled: true }) }));
+vi.mock("@/features/softphone/hooks/use-deal-dial", () => ({
+  useDealDial: () => ({ dial: vi.fn(), canDial: true, loading: false, error: null }),
+}));
+
 vi.mock("@/components/crm/tracked-info-section", () => ({ TrackedInfoSection: () => null }));
 vi.mock("@/features/conversations-settings/hooks/use-departments", () => ({
   useDepartments: () => ({ data: [] }),
@@ -117,7 +141,7 @@ describe("ContactAside (D4)", () => {
     expect(within(fields).queryByRole("button", { name: /^Mais/ })).toBeNull();
   });
 
-  it("bloco Negócio: Valor, Criado em, Origem e Canal (saíram do cartão)", () => {
+  it("bloco Negócio: Valor, Empresa, Criado em, Origem e Canal, com o #id no canto", () => {
     const comCanal = {
       ...contact,
       connection: { id: "c1", name: "Vendas", type: "WHATSAPP", phoneNumber: "5511988887777" },
@@ -126,7 +150,9 @@ describe("ContactAside (D4)", () => {
     render(wrap(<ContactAside contact={comCanal} />));
     const block = screen.getByRole("region", { name: "Negócio" });
     const labels = Array.from(block.querySelectorAll("dt")).map((n) => n.textContent);
-    expect(labels).toEqual(["Valor", "Criado em", "Origem", "Canal"]);
+    expect(labels).toEqual(["Valor", "Empresa", "Criado em", "Origem", "Canal"]);
+    expect(within(block).getByText("Sem empresa")).toBeTruthy();
+    expect(block.querySelector(".d4-ficha-acts .d4-ficha-num")?.textContent).toBe("#101");
     expect(block.querySelector("dd")?.textContent).toMatch(/R\$\s?48\.000/);
     expect(within(block).getByText("02/12")).toBeTruthy();
     expect(document.querySelector(".d4-hero-kv")).toBeNull();
@@ -180,14 +206,14 @@ describe("ContactAside (D4)", () => {
     const nomes = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent ?? "");
     for (const n of ["Fechar painel do negócio", "Editar dados de contato", "Configurar campos de contato", "Configurar campos de negócio", "Mais 1 campo"]) expect(nomes).toContain(n);
     expect(nomes).toEqual(expect.arrayContaining([expect.stringMatching(/Perfil/), expect.stringMatching(/Produto/)]));
-    expect(screen.getByRole("region", { name: "Contato" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Dados" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Negócio" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Campos do negócio" })).toBeTruthy();
   });
 
   it("recolher um bloco esconde só o conteúdo dele", () => {
     render(wrap(<ContactAside contact={contact} />));
-    const bloco = screen.getByRole("region", { name: "Contato" });
+    const bloco = screen.getByRole("region", { name: "Dados" });
     const botao = bloco.querySelector("h2 button")!;
     expect(botao.getAttribute("aria-expanded")).toBe("true");
     fireEvent.click(botao);
@@ -243,3 +269,66 @@ describe("ContactAside fora da D4", () => {
     expect(screen.getByRole("button", { name: "Recolher painel de contato" })).toBeTruthy();
   });
 });
+
+describe("ContactAside (D4) — ações rápidas, Dados e Próxima ação", () => {
+  beforeEach(() => {
+    window.localStorage.removeItem("crm:contact-aside:section-order-v4");
+    d4Acts.tasks = [];
+    d4Acts.companies = [];
+    d4Acts.complete.mockReset();
+  });
+
+  it("ordem do Perfil: ações rápidas → Dados → Próxima ação → Negócio → Campos do negócio", () => {
+    const { container } = render(wrap(<ContactAside contact={{ ...contact, assignee: "Marina" } as Contact} />));
+    const pane = container.querySelector('[data-d4-part="aside"]')!;
+    expect(pane.firstElementChild?.getAttribute("aria-label")).toBe("Ações rápidas");
+    const titulos = [...pane.querySelectorAll(".d4-ficha-blk-head > h2")].map((h) => h.textContent);
+    expect(titulos.slice(0, 4)).toEqual(["Dados", "Próxima ação", "Negócio", "Campos do negócio"]);
+    const dados = screen.getByRole("region", { name: "Dados" });
+    const rotulos = [...dados.querySelectorAll("dt")].map((n) => n.textContent);
+    expect(rotulos.slice(0, 4)).toEqual(["Telefone", "E-mail", "Responsável", "Etapa"]);
+  });
+
+  it("Ligar, E-mail (mailto) e Nova tarefa (abre o composer da aba Tarefas)", () => {
+    render(wrap(<ContactAside contact={contact} />));
+    const acts = screen.getByRole("group", { name: "Ações rápidas" });
+    expect(within(acts).getByRole("button", { name: /Ligar para/ })).toBeTruthy();
+    expect(within(acts).getByRole("link", { name: /E-mail/ }).getAttribute("href")).toBe("mailto:ana@example.com");
+    fireEvent.click(within(acts).getByRole("button", { name: "Nova tarefa" }));
+    expect(screen.getByRole("dialog", { name: "Nova tarefa" })).toBeTruthy();
+  });
+
+  it("Próxima ação: a tarefa pendente mais próxima, com Concluir", () => {
+    d4Acts.tasks = [
+      { id: "t2", title: "Depois", completed: false, scheduledAt: "2099-01-02T10:00:00Z", createdAt: "2026-01-01T00:00:00Z" },
+      { id: "t1", title: "Reunião de fechamento", completed: false, scheduledAt: "2099-01-01T10:00:00Z", createdAt: "2026-01-01T00:00:00Z" },
+      { id: "t0", title: "Feita", completed: true, scheduledAt: "2000-01-01T10:00:00Z", createdAt: "2026-01-01T00:00:00Z" },
+    ];
+    render(wrap(<ContactAside contact={contact} />));
+    const nx = screen.getByRole("region", { name: "Próxima ação" });
+    expect(within(nx).getByText("Reunião de fechamento")).toBeTruthy();
+    fireEvent.click(within(nx).getByRole("button", { name: "Concluir" }));
+    expect(d4Acts.complete).toHaveBeenCalledWith(expect.objectContaining({ id: "t1" }));
+  });
+
+  it("Próxima ação vazia: estado do protótipo e Agendar ação", () => {
+    render(wrap(<ContactAside contact={contact} />));
+    const nx = screen.getByRole("region", { name: "Próxima ação" });
+    expect(within(nx).getByText(/Nada agendado/)).toBeTruthy();
+    expect(within(nx).getByRole("button", { name: "Agendar ação" })).toBeTruthy();
+  });
+
+  it("Campos do negócio: resumo 'N de M preenchidos'", () => {
+    const comCampos = {
+      ...contact,
+      panelFields: [
+        { fieldId: "f1", label: "Segmento", value: "Educação", type: "TEXT", entityType: "deal", entityId: "d1" },
+        { fieldId: "f2", label: "Decisor", value: "", type: "TEXT", entityType: "deal", entityId: "d1" },
+      ],
+    } as unknown as Contact;
+    render(wrap(<ContactAside contact={comCampos} />));
+    const campos = screen.getByRole("region", { name: "Campos do negócio" });
+    expect(campos.querySelector(".d4-ficha-sum")?.textContent).toBe("1 de 2 preenchido");
+  });
+});
+

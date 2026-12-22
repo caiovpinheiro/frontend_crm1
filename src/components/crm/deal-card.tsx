@@ -88,6 +88,8 @@ export interface Deal {
   hasOverdueActivity?: boolean
   /** Criação do negócio, ISO (K05: "#N · 02/12"). */
   createdAt?: string
+  /** Tarefas pendentes (board `pendingActivities`); 0 = "Sem próxima ação". */
+  pendingActivities?: number
 }
 
 interface DealCardProps {

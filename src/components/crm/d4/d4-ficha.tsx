@@ -511,6 +511,8 @@ export interface D4FichaBlockProps {
   meta?: React.ReactNode;
   /** Botões à direita. */
   actions?: React.ReactNode;
+  /** Linha de resumo abaixo do título (ex.: "3 de 8 preenchidos"). */
+  summary?: React.ReactNode;
   /** Com `onToggle`, o título recolhe e abre o bloco. */
   open?: boolean;
   onToggle?: () => void;
@@ -526,6 +528,7 @@ export function D4FichaBlock({
   icon,
   meta,
   actions,
+  summary,
   open = true,
   onToggle,
   dragHandleProps,
@@ -564,6 +567,7 @@ export function D4FichaBlock({
         {meta ? <div className="d4-ficha-meta">{meta}</div> : null}
         {actions ? <div className="d4-ficha-acts">{actions}</div> : null}
       </div>
+      {summary ? <p className="d4-ficha-sum">{summary}</p> : null}
       {open ? (
         <div id={`${id}-c`} className="d4-ficha-c">
           {children}
@@ -571,6 +575,11 @@ export function D4FichaBlock({
       ) : null}
     </section>
   );
+}
+
+/** "3 de 8 preenchidos" (protótipo `.f1-count`). */
+export function d4FilledSummary(filled: number, total: number): string {
+  return `${filled} de ${total} ${filled === 1 ? "preenchido" : "preenchidos"}`;
 }
 
 /* ───────── Linhas rótulo/valor (`.kv`) ───────── */

@@ -316,4 +316,19 @@ describe("DealCardD4", () => {
     expect(text(out)).toContain("Sem responsável. Escolher");
     expect(text(out)).not.toContain("+ Responsável");
   });
+
+  it("'Sem próxima ação' só com o board dizendo 0 tarefas pendentes, aberto e sem vencida", () => {
+    const none = { ...deal, pendingActivities: 0, hasOverdueActivity: false };
+    const out = render({ deal: none, tags });
+    expect(out).toContain('class="d4-kc-next"');
+    expect(text(out)).toContain("Sem próxima ação");
+    // entre produto · valor e as tags, como no protótipo
+    expect(out.indexOf("d4-kc-next")).toBeGreaterThan(out.indexOf("d4-deal-row"));
+    expect(out.indexOf("d4-kc-next")).toBeLessThan(out.indexOf('class="d4-tags"'));
+
+    expect(text(render({ deal: { ...none, pendingActivities: 2 } }))).not.toContain("Sem próxima ação");
+    expect(text(render({ deal: { ...none, pendingActivities: undefined } }))).not.toContain("Sem próxima ação");
+    expect(text(render({ deal: { ...none, status: "WON" } }))).not.toContain("Sem próxima ação");
+    expect(text(render({ deal: { ...none, status: "LOST" } }))).not.toContain("Sem próxima ação");
+  });
 });

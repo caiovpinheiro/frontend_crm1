@@ -59,6 +59,15 @@ describe("d4-pieces.css", () => {
     expect(css).not.toMatch(/min-width: 296px/);
   });
 
+  it("coluna do Kanban: só a porcentagem à vista; ' do valor do funil' fica para o leitor de tela em qualquer largura", () => {
+    expect(css).toMatch(/\n\.ui-d4 \.d4-col-sum-x \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\);/);
+  });
+
+  it("card do Kanban: linha 'Próxima ação' com altura própria e desligável em Campos do card", () => {
+    expect(css).toMatch(/\.ui-d4 \.d4-deal > \.d4-kc-next \{[^}]*height: var\(--d4-kc-next\)/);
+    expect(css).toMatch(/\[data-d4-kc-off~="next"\] \.d4-kc-next/);
+  });
+
   it("cabeçalho do Pipeline: Período só com o ícone, o intervalo ativo por extenso", () => {
     expect(css).toMatch(/\.ui-d4 \.d4-pipe-head \.d4-ph-find \.d4-per-trigger:not\(\[data-on="true"\]\) > span \{ position: absolute;/);
   });
