@@ -46,7 +46,7 @@ import { KanbanColumn } from "@/components/crm/kanban-column";
 import { DealCard } from "@/components/crm/deal-card";
 import { DealCardD4, DealCardD4TagsTrigger } from "@/components/crm/deal-card-d4";
 import { D4OwnerEmptyPill, D4OwnerPill, type D4StageTone } from "@/components/crm/d4";
-import { formatBrlD4 } from "@/components/crm/d4/format";
+import { formatBrlD4, formatBrlWholeD4 } from "@/components/crm/d4/format";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { DealStageD4 } from "@/components/crm/deal-slots-d4";
 import { D4FichaButton } from "@/components/crm/d4/d4-ficha";
@@ -2588,6 +2588,7 @@ function DroppableColumnBody({
       d4Tone={d4Tone}
       d4Position={d4Position}
       d4Share={d4Share}
+      d4Total={formatBrlWholeD4(column.totalValue)}
     />
   );
 }

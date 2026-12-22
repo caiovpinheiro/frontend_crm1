@@ -23,6 +23,21 @@ export function formatBrlD4(value: number): string {
   return (hasCents ? BRL_CENTS : BRL_WHOLE).format(value);
 }
 
+/** Cabeçalho da coluna do Kanban: sempre sem centavos, como o protótipo (R$ 6.400). */
+export function formatBrlWholeD4(value: number): string {
+  return BRL_WHOLE.format(Math.round(value));
+}
+
+/** Títulos que o protótipo ignora ao montar as iniciais ("Dra. Helena Prado" → HP). */
+const NAME_TITLES = /^(dra?|sra?|srta|prof|profa)\.?$/i;
+
+/** Nome sem título de tratamento no começo; sobra o nome original se só houver o título. */
+export function stripNameTitleD4(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  while (parts.length > 1 && NAME_TITLES.test(parts[0])) parts.shift();
+  return parts.join(" ");
+}
+
 function toDate(value: Date | string): Date | null {
   const d = value instanceof Date ? value : new Date(value);
   return Number.isNaN(d.getTime()) ? null : d;

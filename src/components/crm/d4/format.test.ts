@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   closedLabelD4,
   daysSinceD4,
+  formatBrlWholeD4,
+  stripNameTitleD4,
   firstNameD4,
   formatBrlD4,
   formatCalendarDateD4,
@@ -155,5 +157,19 @@ describe("daysSinceD4", () => {
     expect(daysSinceD4(new Date(2026, 11, 16), NOW)).toBeNull();
     expect(daysSinceD4("x", NOW)).toBeNull();
     expect(daysSinceD4(null, NOW)).toBeNull();
+  });
+});
+
+describe("formatBrlWholeD4 e stripNameTitleD4", () => {
+  it("cabeçalho sem centavos", () => {
+    expect(formatBrlWholeD4(18400)).toMatch(/^R\$\s18\.400$/);
+    expect(formatBrlWholeD4(6400.5)).toMatch(/^R\$\s6\.401$/);
+  });
+  it("ignora títulos ao montar o nome das iniciais", () => {
+    expect(stripNameTitleD4("Dra. Helena Prado")).toBe("Helena Prado");
+    expect(stripNameTitleD4("Dr Paulo Lima")).toBe("Paulo Lima");
+    expect(stripNameTitleD4("Sra. Ana")).toBe("Ana");
+    expect(stripNameTitleD4("Dra.")).toBe("Dra.");
+    expect(stripNameTitleD4("Drausio Souza")).toBe("Drausio Souza");
   });
 });

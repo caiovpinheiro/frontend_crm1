@@ -12,6 +12,7 @@ import {
 } from "@tabler/icons-react";
 
 import { avatarInitials, hashSeed } from "@/lib/avatar";
+import { stripNameTitleD4 } from "./format";
 import { cn, resolveContactAvatarDisplayUrl } from "@/lib/utils";
 
 /**
@@ -138,7 +139,7 @@ export function D4Avatar({
       ) : bot ? (
         <IconSparkles stroke={2} />
       ) : name ? (
-        avatarInitials(name).slice(0, 2).toUpperCase()
+        avatarInitials(stripNameTitleD4(name)).slice(0, 2).toUpperCase()
       ) : (
         <IconUser stroke={2} />
       )}
