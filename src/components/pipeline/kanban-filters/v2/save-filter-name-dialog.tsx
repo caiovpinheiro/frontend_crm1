@@ -10,15 +10,20 @@ import { FormDialog, formControlClass, formLabelClass } from "@/components/ui/fo
 export function SaveFilterNameDialogD4({
   open,
   saving,
+  canShare,
   onCancel,
   onSubmit,
 }: {
   open: boolean;
   saving: boolean;
+  /** Compartilhar com a equipe: a API só aceita de administrador ou gestor. */
+  canShare: boolean;
   onCancel: () => void;
-  onSubmit: (name: string) => void;
+  onSubmit: (name: string, opts: { isShared: boolean; isDefault: boolean }) => void;
 }) {
   const [name, setName] = React.useState("");
+  const [isShared, setIsShared] = React.useState(false);
+  const [isDefault, setIsDefault] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const inputId = React.useId();
   const errorId = `${inputId}-err`;
@@ -30,6 +35,8 @@ export function SaveFilterNameDialogD4({
     if (open) {
       setName("");
       setError(null);
+      setIsShared(false);
+      setIsDefault(false);
     }
   }
 
@@ -39,7 +46,7 @@ export function SaveFilterNameDialogD4({
       setError("Informe o nome do filtro.");
       return;
     }
-    onSubmit(trimmed);
+    onSubmit(trimmed, { isShared: canShare && isShared, isDefault });
   };
 
   return (
@@ -91,6 +98,18 @@ export function SaveFilterNameDialogD4({
             {error}
           </p>
         ) : null}
+        <div className="mt-3 grid gap-1">
+          {canShare ? (
+            <label className="d4-pop-ck d4-save-ck">
+              <input type="checkbox" checked={isShared} onChange={(e) => setIsShared(e.target.checked)} />
+              <span>Compartilhar com a equipe</span>
+            </label>
+          ) : null}
+          <label className="d4-pop-ck d4-save-ck">
+            <input type="checkbox" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} />
+            <span>Definir como filtro padrão do Kanban</span>
+          </label>
+        </div>
       </form>
     </FormDialog>
   );

@@ -23,6 +23,7 @@ import {
   IconStar,
   IconTrash,
   IconUsers,
+  IconX,
 } from "@tabler/icons-react";
 
 import { D4Layer } from "@/components/crm/d4/d4-layer";
@@ -240,7 +241,19 @@ export function SavedFiltersButtonD4({
         aria-label="Lista de filtros salvos"
         className="d4-menu d4-pop d4-pop-sv"
       >
-              <p className="d4-pop-h">Filtros salvos</p>
+              <div className="d4-sv-h">
+                <h2 className="d4-sv-title">Filtros salvos</h2>
+                <button
+                  type="button"
+                  className="d4-btn"
+                  data-variant="icon"
+                  aria-label="Fechar"
+                  title="Fechar"
+                  onClick={() => setOpen(false)}
+                >
+                  <IconX aria-hidden="true" />
+                </button>
+              </div>
               {list === null ? (
                 <p className="d4-pop-none d4-meta">Carregando…</p>
               ) : list.length === 0 ? (
@@ -268,7 +281,7 @@ export function SavedFiltersButtonD4({
                         >
                           {on ? <IconCircleCheck aria-hidden="true" /> : <IconStar aria-hidden="true" />}
                           <span className="d4-sv-t">
-                            <span>{sf.name}</span>
+                            <span className="d4-sv-n">{sf.name}</span>
                             <span className="d4-meta">
                               {n} {n === 1 ? "critério" : "critérios"} ·{" "}
                               {sf.isShared ? "compartilhado com a equipe" : "só você vê"}

@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
+  IconBolt,
   IconClick,
   IconFileText,
   IconHeadset,
@@ -18,6 +19,7 @@ import {
   IconPhoto,
   IconSearch,
   IconShoppingBag,
+  IconTemplate,
   IconX,
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
@@ -31,7 +33,9 @@ import {
 } from "@/lib/internal-template-variables";
 import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import Link from "next/link";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { useUserRole } from "@/hooks/use-user-role";
 import {
   InboxPickerCardD4,
   InboxPickerDialogD4,
@@ -185,6 +189,8 @@ export function InternalTemplatePickerModal({
   ) => void;
 }) {
   const d4 = useUiD4Active();
+  // Telas de Modelos (Configurações) são de gestão: link só para quem as vê no menu.
+  const { isManagerUp } = useUserRole();
   const [query, setQuery] = React.useState("");
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [portalTarget, setPortalTarget] = React.useState<HTMLElement | null>(null);
@@ -294,6 +300,26 @@ export function InternalTemplatePickerModal({
         onClose={onClose}
         title="Modelos internos"
         description="Escolha um modelo para inserir nesta conversa."
+        maxHeight={666}
+        footer={
+          isManagerUp ? (
+            <div className="flex w-full flex-wrap items-center justify-between gap-2">
+              <Link
+                href="/settings/message-models?tab=whatsapp"
+                className="d4-btn d4-pick-link"
+                data-variant="ghost"
+                onClick={onClose}
+              >
+                <IconTemplate aria-hidden />
+                <span>Templates do WhatsApp</span>
+              </Link>
+              <Link href="/settings/message-models?tab=quick" className="d4-btn d4-pick-link" onClick={onClose}>
+                <IconBolt aria-hidden />
+                <span>Respostas rápidas</span>
+              </Link>
+            </div>
+          ) : undefined
+        }
         search={
           <InboxPickerSearchD4
             ref={inputRef}

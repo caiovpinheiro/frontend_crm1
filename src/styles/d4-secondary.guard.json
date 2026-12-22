@@ -38,7 +38,7 @@
     "src/components/crm/activities/activity-composer.tsx",
     "src/components/crm/dashboard/operator-dashboard.tsx",
     "src/components/crm/tasks-view.tsx",
-    "src/components/pipeline/deal-detail/deal-org-unit-section.tsx",
+    "src/components/pipeline/deal-detail/sidebar.tsx",
     "src/features/email-v2/components/inbox-refatorado.tsx"
   ]
 }

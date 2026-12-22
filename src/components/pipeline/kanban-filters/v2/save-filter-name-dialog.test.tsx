@@ -22,7 +22,7 @@ afterEach(cleanup);
 describe("SaveFilterNameDialogD4", () => {
   it("vazio mostra o erro embaixo do campo e não envia", () => {
     const onSubmit = vi.fn();
-    render(<SaveFilterNameDialogD4 open saving={false} onCancel={() => {}} onSubmit={onSubmit} />);
+    render(<SaveFilterNameDialogD4 open saving={false} canShare onCancel={() => {}} onSubmit={onSubmit} />);
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
     expect(screen.getByRole("alert").textContent).toBe("Informe o nome do filtro.");
     expect(screen.getByLabelText(/Nome do filtro/).getAttribute("aria-invalid")).toBe("true");
@@ -31,9 +31,25 @@ describe("SaveFilterNameDialogD4", () => {
 
   it("envia o nome sem espaços nas pontas", () => {
     const onSubmit = vi.fn();
-    render(<SaveFilterNameDialogD4 open saving={false} onCancel={() => {}} onSubmit={onSubmit} />);
+    render(<SaveFilterNameDialogD4 open saving={false} canShare onCancel={() => {}} onSubmit={onSubmit} />);
     fireEvent.change(screen.getByLabelText(/Nome do filtro/), { target: { value: "  Quentes  " } });
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
-    expect(onSubmit).toHaveBeenCalledWith("Quentes");
+    expect(onSubmit).toHaveBeenCalledWith("Quentes", { isShared: false, isDefault: false });
+  });
+
+  it("envia compartilhar e padrão marcados", () => {
+    const onSubmit = vi.fn();
+    render(<SaveFilterNameDialogD4 open saving={false} canShare onCancel={() => {}} onSubmit={onSubmit} />);
+    fireEvent.change(screen.getByLabelText(/Nome do filtro/), { target: { value: "Quentes" } });
+    fireEvent.click(screen.getByLabelText("Compartilhar com a equipe"));
+    fireEvent.click(screen.getByLabelText("Definir como filtro padrão do Kanban"));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+    expect(onSubmit).toHaveBeenCalledWith("Quentes", { isShared: true, isDefault: true });
+  });
+
+  it("sem permissão de compartilhar (membro), a caixa não aparece", () => {
+    render(<SaveFilterNameDialogD4 open saving={false} canShare={false} onCancel={() => {}} onSubmit={vi.fn()} />);
+    expect(screen.queryByLabelText("Compartilhar com a equipe")).toBeNull();
+    expect(screen.getByLabelText("Definir como filtro padrão do Kanban")).toBeTruthy();
   });
 });

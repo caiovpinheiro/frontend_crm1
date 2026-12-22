@@ -22,6 +22,7 @@ import {
 
 import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { ButtonGlass } from "@/components/crm/button-glass";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import {
   InboxPickerCardD4,
@@ -190,6 +191,12 @@ export function AgentAutomationPickerModal({
         onClose={onClose}
         title="Executar automação"
         description="Escolha uma automação para disparar nesta conversa."
+        maxHeight={692}
+        footer={
+          <ButtonGlass type="button" variant="primary" size="sm" className="ms-auto" onClick={onClose}>
+            Fechar
+          </ButtonGlass>
+        }
         search={
           <InboxPickerSearchD4
             ref={inputRef}

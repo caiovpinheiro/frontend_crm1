@@ -857,6 +857,7 @@ export function Composer({
         onSearchChange={slash.setSearch}
         onSearchKeyDown={slash.onKeyDown}
         onToggleFavorite={slash.toggleFavorite}
+        anchorRef={rootRef}
       />
 
       {d4 ? (

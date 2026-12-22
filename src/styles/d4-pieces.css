@@ -649,18 +649,43 @@
 @media (max-width: 760px) { .ui-d4 .d4-pipe-tool { width: 44px; height: 44px; } }
 .ui-d4 .d4-pipe-tool > .d4-pipe-tool-l { display: none; }
 .ui-d4 .d4-pop { width: min(320px, calc(100vw - 24px)); max-height: min(70dvh, 520px); overflow: auto; }
-.ui-d4 .d4-pop-sv { width: min(420px, calc(100vw - 24px)); }
+/* Filtros salvos: cartão do protótipo (b-f2-pop): 400 de largura, título com X, nomes em até 2 linhas */
+.ui-d4 .d4-pop-sv { display: grid; align-content: start; gap: 14px; width: 400px; min-width: 0; max-width: calc((100vw - 16px) / var(--d-scale, 1)); max-height: calc(var(--d4-layer-h, 70dvh) / var(--d-scale, 1)); padding: 16px; }
+.ui-d4 .d4-sv-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ui-d4 .d4-sv-title { margin: 0; color: var(--popover-foreground); font: var(--d-type-section); }
+.ui-d4 .d4-sv-h > .d4-btn { margin: -6px -6px -6px 0; }
 .ui-d4 .d4-pop-h { margin: 0; padding: 8px 10px 6px; color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); }
 .ui-d4 .d4-pop-none { margin: 0; padding: 4px 10px 10px; }
 .ui-d4 .d4-pop-ck { cursor: pointer; }
 .ui-d4 .d4-pop-ck > input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--primary); }
-.ui-d4 .d4-sv { margin: 0; padding: 0; list-style: none; }
-.ui-d4 .d4-sv-i { display: flex; align-items: center; gap: 2px; }
-.ui-d4 .d4-sv-a { flex: 1; min-width: 0; min-height: 48px; padding-block: 6px; }
+.ui-d4 .d4-sv { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-sv-i { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 2px; min-width: 0; padding: 4px; border-radius: 12px; }
+.ui-d4 .d4-sv-i:hover { background: var(--d-field); }
+.ui-d4 .d4-sv-i:focus-within { background: var(--d-field); }
+.ui-d4 .d4-sv-a { flex: 1 1 180px; align-items: flex-start; gap: 10px; min-width: 0; min-height: 44px; padding: 6px 8px; }
+.ui-d4 .d4-sv-a > svg { margin-top: 1px; }
 .ui-d4 .d4-sv-a[aria-current] > svg { color: var(--primary-text); }
-.ui-d4 .d4-sv-t { display: grid; min-width: 0; }
-.ui-d4 .d4-sv-t > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ui-d4 .d4-sv-b { display: flex; flex: none; }
+.ui-d4 .d4-sv-t { display: grid; gap: 2px; min-width: 0; }
+.ui-d4 .d4-sv-n { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-weight: 600; overflow-wrap: anywhere; }
+.ui-d4 .d4-sv-t > .d4-meta { overflow-wrap: anywhere; }
+.ui-d4 .d4-sv-b { display: flex; flex: none; gap: 2px; }
+@media (max-width: 760px) {
+  /* celular: cartão a 8 px das bordas, em vez da folha colada nelas (protótipo) */
+  .ui-d4 .d4-layer[data-sheet] > .d4-pop-sv { flex: 1 1 auto; width: auto; max-width: none; max-height: calc(100dvh - 72px - var(--d4-kb, 0px)); margin: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); padding: 16px; border-radius: 18px; }
+  .ui-d4 .d4-layer[data-sheet] > .d4-pop-sv::before { display: none; }
+  .ui-d4 .d4-sv-b > .d4-btn { min-width: 44px; min-height: 44px; }
+  .ui-d4 .d4-sv-h > .d4-btn { min-width: 44px; min-height: 44px; }
+}
+
+/* Menu "/" (Mensagens prontas) no computador: acima do campo de mensagem, na largura dele,
+   sem escurecer a conversa; a lista rola por dentro (protótipo .pop: até 520 de altura). */
+@media (min-width: 761px) {
+  .ui-d4 .d4-slash-dlg[data-d4-part="dlg"] { align-items: flex-end; justify-content: flex-start; padding: 16px var(--d4-slash-r, 12px) var(--d4-slash-b, 24px) var(--d4-slash-l, 12px); }
+  .ui-d4 .d4-slash-dlg[data-d4-part="dlg"]::backdrop { background: transparent; backdrop-filter: none; }
+  .ui-d4 .d4-slash[data-d4-part="dlg-panel"] { width: 560px; max-width: 100%; max-height: min(520px, 100%); margin: 0; }
+}
+/* Rodapé de Modelos internos: links para as telas de Configurações */
+@media (max-width: 760px) { .ui-d4 .d4-pick-link { min-height: 44px; } }
 .ui-d4 .d4-sv-b .d4-btn[aria-pressed="true"] { color: var(--primary-text); }
 
 /* Campos do card: linhas escondidas pelo usuário */
@@ -3736,3 +3761,7 @@
   .ui-d4 .d4-cpn-acts .d4-btn { min-height: 44px; }
   .ui-d4 .d4-cpn-sort { height: 44px; }
 }
+
+/* Salvar filtro: caixas "Compartilhar com a equipe" e "Definir como filtro padrão" (protótipo b-f2-ck) */
+.ui-d4 .d4-save-ck { display: flex; align-items: center; gap: 10px; min-height: 36px; }
+@media (max-width: 760px) { .ui-d4 .d4-save-ck { min-height: 44px; } }

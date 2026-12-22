@@ -25,6 +25,7 @@ import { usePipelineOmnisearch } from "@/features/pipeline-v2/use-pipeline-omnis
 
 import { dealFilterChips } from "../filter-chips";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { useUserRole } from "@/hooks/use-user-role";
 import { SaveFilterNameDialogD4 } from "./save-filter-name-dialog";
 import { createSavedFilter } from "../api";
 import {
@@ -99,6 +100,8 @@ export function PipelineSearchFilterBar({
   const [pendingSave, setPendingSave] = React.useState<AdvancedDealFilters | null>(null);
   // Nova interface (D4): busca e "Filtrar" lado a lado (protótipo, pipeToolbar).
   const d4 = useUiD4Active();
+  // A API só aceita filtro compartilhado de administrador ou gestor.
+  const { role } = useUserRole();
 
   const hits = usePipelineOmnisearch(search, search.trim().length >= 3);
   const { data: pipelines = [] } = usePipelines();
@@ -123,14 +126,19 @@ export function PipelineSearchFilterBar({
     menu.close();
   }
 
-  async function saveNamed(current: AdvancedDealFilters, name: string) {
+  async function saveNamed(
+    current: AdvancedDealFilters,
+    name: string,
+    opts: { isShared: boolean; isDefault?: boolean } = { isShared: false },
+  ) {
     setSaving(true);
     try {
       await createSavedFilter({
         name,
         entityType: "kanban_deals",
         filterConfig: current,
-        isShared: false,
+        isShared: opts.isShared,
+        ...(opts.isDefault ? { isDefault: true } : {}),
       });
       toast.success("Filtro salvo.");
       return true;
@@ -268,10 +276,11 @@ export function PipelineSearchFilterBar({
         <SaveFilterNameDialogD4
           open={pendingSave !== null}
           saving={saving}
+          canShare={role === "ADMIN" || role === "MANAGER"}
           onCancel={() => setPendingSave(null)}
-          onSubmit={async (name) => {
+          onSubmit={async (name, opts) => {
             if (!pendingSave) return;
-            if (await saveNamed(pendingSave, name)) setPendingSave(null);
+            if (await saveNamed(pendingSave, name, opts)) setPendingSave(null);
           }}
         />
       ) : null}

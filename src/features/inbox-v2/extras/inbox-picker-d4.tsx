@@ -29,6 +29,10 @@ export function InboxPickerDialogD4({
   search,
   footer,
   wide = false,
+  maxHeight,
+  dialogClassName,
+  dialogStyle,
+  panelClassName,
   children,
 }: {
   open: boolean;
@@ -40,6 +44,12 @@ export function InboxPickerDialogD4({
   footer?: React.ReactNode;
   /** Largura do protótipo: 560 px nas listas de modelos; 680 px em Automações. */
   wide?: boolean;
+  /** Altura máxima do protótipo em px CSS: 666 (Modelos internos) ou 692 (Automações); a lista rola por dentro. Sem ela, até a altura da tela. */
+  maxHeight?: 666 | 692;
+  /** Classe e estilo no `<dialog>` (ex.: menu "/" ancorado acima do campo de mensagem). */
+  dialogClassName?: string;
+  dialogStyle?: React.CSSProperties;
+  panelClassName?: string;
   children: React.ReactNode;
 }) {
   const [body, setBody] = React.useState<HTMLDivElement | null>(null);
@@ -51,7 +61,18 @@ export function InboxPickerDialogD4({
         if (!next) onClose();
       }}
     >
-      <DialogContent size="lg" panelClassName={wide ? "max-w-[680px]" : "max-w-[560px]"} bodyClassName="flex flex-col gap-0 overflow-hidden p-0">
+      <DialogContent
+        size="lg"
+        className={dialogClassName}
+        style={dialogStyle}
+        panelClassName={cn(
+          wide ? "max-w-[680px]" : "max-w-[560px]",
+          maxHeight === 666 && "max-h-[min(666px,calc((100dvh-48px)/var(--d-scale,1)))]",
+          maxHeight === 692 && "max-h-[min(692px,calc((100dvh-48px)/var(--d-scale,1)))]",
+          panelClassName,
+        )}
+        bodyClassName="flex flex-col gap-0 overflow-hidden p-0"
+      >
         <DialogHeader className="shrink-0 px-6 pb-2 pe-[72px] pt-6">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>

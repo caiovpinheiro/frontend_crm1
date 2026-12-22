@@ -1161,6 +1161,36 @@ const KIND_VISUAL: Record<SlashItemKind, { fg: string; bg: string }> = {
   },
 };
 
+/**
+ * D4: margens do menu "/" para ele ficar acima do campo de mensagem, na largura
+ * dele (px de tela, no <dialog>, que não tem zoom). Acompanha a tela ao redimensionar.
+ */
+function useAnchorBox(
+  active: boolean,
+  anchorRef: React.RefObject<HTMLElement | null> | undefined,
+): React.CSSProperties | null {
+  const [box, setBox] = React.useState<React.CSSProperties | null>(null);
+  React.useLayoutEffect(() => {
+    const el = anchorRef?.current;
+    if (!active || !el) {
+      setBox(null);
+      return;
+    }
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      setBox({
+        "--d4-slash-l": `${Math.max(8, Math.round(r.left))}px`,
+        "--d4-slash-r": `${Math.max(8, Math.round(window.innerWidth - r.right))}px`,
+        "--d4-slash-b": `${Math.max(8, Math.round(window.innerHeight - r.top + 8))}px`,
+      } as React.CSSProperties);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [active, anchorRef]);
+  return box;
+}
+
 export function SlashCommandMenu({
   open,
   state,
@@ -1170,6 +1200,7 @@ export function SlashCommandMenu({
   onSearchChange,
   onSearchKeyDown,
   onToggleFavorite,
+  anchorRef,
   className: _className,
 }: {
   /** Controla a exibição da modal (com animação de entrada/saída). */
@@ -1188,9 +1219,12 @@ export function SlashCommandMenu({
   onSearchKeyDown?: (e: React.KeyboardEvent<HTMLElement>) => boolean;
   /** Marca/desmarca favorito de um item (star toggle). */
   onToggleFavorite?: (item: SlashItem) => void;
+  /** Só D4: campo de mensagem; a janela abre acima dele, sem cobrir o texto digitado. */
+  anchorRef?: React.RefObject<HTMLElement | null>;
 }) {
   const isOpen = open ?? state.open;
   const d4 = useUiD4Active();
+  const anchorBox = useAnchorBox(!!isOpen && d4, anchorRef);
   const [portalTarget, setPortalTarget] = React.useState<HTMLElement | null>(null);
 
   React.useEffect(() => {
@@ -1343,6 +1377,9 @@ export function SlashCommandMenu({
         onClose={() => onClose?.()}
         title="Mensagens prontas"
         description="Escolha um modelo ou template para inserir na conversa."
+        dialogClassName={anchorBox ? "d4-slash-dlg" : undefined}
+        dialogStyle={anchorBox ?? undefined}
+        panelClassName={anchorBox ? "d4-slash" : undefined}
         search={
           <InboxPickerSearchD4
             value={state.search}
