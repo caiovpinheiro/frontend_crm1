@@ -95,7 +95,17 @@ export function D4DealQuickActions({
     <div className="d4-ficha-quick" role="group" aria-label="Ações rápidas">
       {tel ? <CallAction dealId={dealId ?? null} phone={tel} contactId={contactId} /> : null}
       {mail ? (
-        <a className="d4-btn" href={`mailto:${mail}`} title={`Enviar e-mail para ${mail}`}>
+        <a
+          className="d4-btn"
+          href={`mailto:${mail}`}
+          title={`Enviar e-mail para ${mail}`}
+          // `mailto:` não sai da página: com clique de mouse o foco ficava no link e a próxima tecla
+          // (atalho de print, Cmd+Tab ao voltar do app de e-mail) acendia o anel de foco — parecia selecionado,
+          // inclusive ao trocar de conversa (a ficha é a mesma). Pelo teclado (Enter: `detail === 0`) o foco fica.
+          onClick={(e) => {
+            if (e.detail > 0) e.currentTarget.blur();
+          }}
+        >
           <IconMail aria-hidden />
           <span>E-mail</span>
         </a>

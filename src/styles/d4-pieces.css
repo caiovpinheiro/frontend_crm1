@@ -367,6 +367,23 @@
 .ui-d4 .d4-kc-next-ic { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 8px; background: var(--d-field-hover, var(--muted)); color: var(--muted-foreground); }
 .ui-d4 .d4-kc-next-ic > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-deal > .d4-kc-next > .d4-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Protótipo (d4-b.css, .b-tile): sem tarefa, tile neutro; com tarefa, tile azul (vencida: vermelho) e título · prazo */
+.ui-d4 .d4-kc-next[data-none] > .d4-kc-next-ic { background: var(--status-neutral-soft); color: var(--status-neutral-fg); }
+.ui-d4 .d4-kc-next:not([data-none]) > .d4-kc-next-ic { background: var(--d-selected); color: var(--primary-text); }
+.ui-d4 .d4-kc-next > .d4-kc-next-ic[data-d4-tone="danger"] { background: var(--status-danger-soft); color: var(--status-danger-fg); }
+.ui-d4 .d4-kc-next-t { display: flex; align-items: baseline; gap: 6px; min-width: 0; font: var(--d-type-label); }
+.ui-d4 .d4-kc-next-t > span:not(.d4-sr) { white-space: nowrap; }
+.ui-d4 .d4-kc-next-t > span:not(.d4-meta):not(.d4-sr) { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: var(--foreground); }
+.ui-d4 .d4-kc-next-t > .d4-meta { flex: none; }
+.ui-d4 .d4-kc-next-t > .d4-meta::before { content: "· "; }
+/* automação em andamento (protótipo .jb-chip): divide a linha com os alertas */
+.ui-d4 .d4-kc-auto { display: flex; flex: 1 1 0; align-items: center; gap: 6px; min-width: 0; height: 100%; margin: 0; padding: 0 8px; box-sizing: border-box; border-radius: 8px; background: var(--status-info-soft); color: var(--foreground); font: 400 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-kc-auto > svg { flex: none; width: 16px; height: 16px; color: var(--status-info-fg); }
+.ui-d4 .d4-kc-auto[data-paused] { background: var(--status-warning-soft); }
+.ui-d4 .d4-kc-auto[data-paused] > svg { color: var(--status-warning-fg); }
+.ui-d4 .d4-kc-auto-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-kc-auto > .d4-meta { flex: none; font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-deal-days { margin-left: auto; white-space: nowrap; }
 .ui-d4 .d4-deal > .d4-tags { flex-wrap: nowrap; height: var(--d4-kc-tags); align-items: center; }
 .ui-d4 .d4-deal > .d4-tags .d4-tag { max-width: 120px; white-space: nowrap; }
 .ui-d4 .d4-deal > .d4-tags .d4-btn[data-variant="icon"] { width: 28px; height: 28px; }
@@ -393,7 +410,9 @@
    Aqui só muda o espaço: os textos usam os mesmos tamanhos da Inbox e das listas (--text-*), e quem
    reduz tudo por igual no computador é o --d-scale (d4-tokens.css). */
 @media (min-width: 761px) and (pointer: fine) {
-  .ui-d4 .d4-deal { --d4-kc-pad: 9px; --d4-kc-pad-x: 12px; --d4-kc-gap: 5px; --d4-kc-top: 36px; --d4-kc-st: 22px; --d4-kc-prev: 28px; --d4-kc-val: 22px; --d4-kc-tags: 27px; --d4-kc-foot: 33px; --d4-kc-next: 27px; }
+  /* --d4-kc-meta: texto "meta" de 12px na tela, como no protótipo (÷ --d-scale, a mesma regra das fontes).
+     --d4-kc-next: linha da próxima ação com 28px na tela (o tile de 28px do protótipo). */
+  .ui-d4 .d4-deal { --d4-kc-pad: 9px; --d4-kc-pad-x: 12px; --d4-kc-gap: 5px; --d4-kc-top: 36px; --d4-kc-st: 22px; --d4-kc-prev: 28px; --d4-kc-val: 22px; --d4-kc-tags: 27px; --d4-kc-foot: 33px; --d4-kc-next: calc(28px / var(--d-scale, 1)); --d4-kc-meta: calc(12px / var(--d-scale, 1)); --d4-kc-meta-lh: calc(16px / var(--d-scale, 1)); }
   /* o respiro de 6px da lista (sombra/foco) fica dentro do quadro: sem rolagem lateral de sobra */
   .ui-d4 .d4-board { gap: 14px; margin-inline: -6px; padding-inline: 6px; scroll-padding-inline: 6px; }
   /* Protótipo (d4-b.css, Kanban denso): as colunas dividem a largura (flex 1 1 0) entre 192 e 340px, ÷ 0,88 do --d-scale
@@ -413,18 +432,26 @@
   .ui-d4 .d4-deal .d4-avc:has(> .d4-avatar[data-size="sm"]) > .d4-channel { width: 15px; min-width: 15px; height: 15px; right: -3px; bottom: -3px; }
   .ui-d4 .d4-deal .d4-avc:has(> .d4-avatar[data-size="sm"]) > .d4-channel > svg { width: 9px; height: 9px; }
   .ui-d4 .d4-deal .d4-deal-cname, .ui-d4 .d4-deal .d4-deal-title { line-height: 1.125rem; }
-  .ui-d4 .d4-deal .d4-deal-num { padding-top: 0; gap: 0; font-size: var(--text-label); line-height: var(--text-label-lh); }
-  .ui-d4 .d4-deal .d4-deal-more .d4-btn[data-variant="icon"] { width: 32px; height: 32px; min-height: 0; }
-  .ui-d4 .d4-deal > .d4-kc-st .d4-badge { height: 22px; font-size: var(--text-caption); }
+  .ui-d4 .d4-deal .d4-deal-num { padding-top: 0; gap: 0; font-size: calc(12px / var(--d-scale, 1)); line-height: var(--text-label-lh); }
+  .ui-d4 .d4-deal .d4-deal-more .d4-btn[data-variant="icon"] { width: 32px; height: 32px; min-height: 0; color: var(--foreground); }
+  /* ícones no tamanho do protótipo na tela (÷ --d-scale): ⋯ 20, "+" e seta do responsável 16, canal da prévia 22×18 com glifo 14 */
+  .ui-d4 .d4-deal .d4-deal-more svg { width: calc(20px / var(--d-scale, 1)); height: calc(20px / var(--d-scale, 1)); color: var(--foreground); }
+  .ui-d4 .d4-deal > .d4-tags .d4-btn[data-variant="icon"] > svg { width: calc(16px / var(--d-scale, 1)); height: calc(16px / var(--d-scale, 1)); }
+  .ui-d4 .d4-deal .d4-owner > svg { width: calc(16px / var(--d-scale, 1)); height: calc(16px / var(--d-scale, 1)); }
+  .ui-d4 .d4-deal > .d4-kc-st .d4-badge { height: calc(20px / var(--d-scale, 1)); padding-inline: calc(10px / var(--d-scale, 1)); font-size: calc(11px / var(--d-scale, 1)); }
   .ui-d4 .d4-deal > .d4-prev { padding: 0 9px; gap: 7px; border-radius: 9px; font-size: var(--text-body); }
-  .ui-d4 .d4-deal > .d4-prev > .d4-channel { width: 20px; min-width: 20px; height: 20px; }
-  .ui-d4 .d4-deal > .d4-prev > .d4-channel > svg { width: 13px; height: 13px; }
-  .ui-d4 .d4-deal > .d4-prev .d4-count { min-width: 20px; height: 20px; font-size: var(--text-caption); }
-  .ui-d4 .d4-deal > .d4-prev .d4-prev-m, .ui-d4 .d4-deal > .d4-prev .d4-prev-m .d4-meta { font-size: var(--text-caption); }
-  .ui-d4 .d4-deal > .d4-kc-next { padding: 0 9px 0 2px; gap: 7px; border-radius: 9px; }
-  .ui-d4 .d4-kc-next-ic { width: 23px; height: 23px; border-radius: 9px; }
-  .ui-d4 .d4-kc-next-ic > svg { width: 16px; height: 16px; }
-  .ui-d4 .d4-deal > .d4-kc-next > .d4-meta { font-size: var(--text-caption); line-height: var(--text-label-lh); }
+  .ui-d4 .d4-deal > .d4-prev > .d4-channel { width: calc(22px / var(--d-scale, 1)); min-width: calc(22px / var(--d-scale, 1)); height: calc(18px / var(--d-scale, 1)); }
+  .ui-d4 .d4-deal > .d4-prev > .d4-channel > svg { width: calc(14px / var(--d-scale, 1)); height: calc(14px / var(--d-scale, 1)); }
+  .ui-d4 .d4-deal > .d4-prev .d4-count { min-width: calc(18px / var(--d-scale, 1)); height: calc(18px / var(--d-scale, 1)); font-size: calc(11px / var(--d-scale, 1)); }
+  .ui-d4 .d4-deal > .d4-prev .d4-prev-m, .ui-d4 .d4-deal > .d4-prev .d4-prev-m .d4-meta { font-size: var(--d4-kc-meta); line-height: var(--d4-kc-meta-lh); }
+  .ui-d4 .d4-deal > .d4-deal-row .d4-meta { font-size: var(--d4-kc-meta); line-height: var(--d4-kc-meta-lh); }
+  .ui-d4 .d4-deal > .d4-kc-next { padding: 0 9px 0 0; gap: 7px; border-radius: 9px; }
+  .ui-d4 .d4-kc-next-ic { width: var(--d4-kc-next); height: var(--d4-kc-next); border-radius: 9px; }
+  .ui-d4 .d4-kc-next-ic > svg { width: calc(14px / var(--d-scale, 1)); height: calc(14px / var(--d-scale, 1)); }
+  .ui-d4 .d4-deal > .d4-kc-next > .d4-meta, .ui-d4 .d4-deal .d4-kc-next-t { font-size: var(--d4-kc-meta); line-height: var(--d4-kc-meta-lh); }
+  .ui-d4 .d4-deal .d4-kc-auto { padding: 0 9px; border-radius: 9px; font-size: var(--d4-kc-meta); line-height: var(--d4-kc-meta-lh); }
+  .ui-d4 .d4-deal .d4-kc-auto > svg { width: calc(16px / var(--d-scale, 1)); height: calc(16px / var(--d-scale, 1)); }
+  .ui-d4 .d4-deal .d4-deal-days, .ui-d4 .d4-deal .d4-kc-auto > .d4-meta, .ui-d4 .d4-deal .d4-kc-next-t > .d4-meta { font-size: var(--d4-kc-meta); line-height: var(--d4-kc-meta-lh); }
   .ui-d4 .d4-deal > .d4-tags { gap: 5px; }
   .ui-d4 .d4-deal > .d4-tags .d4-tag { height: 27px; padding: 0 7px; font-size: var(--text-caption); }
   .ui-d4 .d4-deal > .d4-tags .d4-btn[data-variant="icon"] { width: 27px; height: 27px; }

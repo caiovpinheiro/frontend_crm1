@@ -58,6 +58,35 @@ export interface BoardDealDto {
   pendingActivities?: number;
   hasOverdueActivity?: boolean;
   unreadCount?: number;
+  /*
+   * Campos do board para o card da nova interface (backend #449). Opcionais:
+   * backend antigo não manda, e o card não mostra a linha correspondente.
+   */
+  /** Entrada na etapa atual (ISO). `null` = histórico não fecha. */
+  stageEnteredAt?: string | null;
+  /** Próxima tarefa pendente do negócio. */
+  nextActivity?: BoardNextActivityDto | null;
+  /** Automação em andamento para o contato do negócio. */
+  automationRun?: BoardAutomationRunDto | null;
+  /** Data do ganho/perda (ISO). */
+  closedAt?: string | null;
+}
+
+export interface BoardNextActivityDto {
+  id: string;
+  type: "CALL" | "EMAIL" | "MEETING" | "TASK" | "NOTE" | "WHATSAPP" | "OTHER" | string;
+  title: string;
+  dueAt: string | null;
+  overdue: boolean;
+}
+
+export interface BoardAutomationRunDto {
+  automationId: string;
+  automationName: string;
+  /** 1…stepCount; `null` quando o passo não é conhecido. */
+  stepIndex: number | null;
+  stepCount: number;
+  status: "RUNNING" | "PAUSED" | string;
 }
 
 export interface BoardStageDto {

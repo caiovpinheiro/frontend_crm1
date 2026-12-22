@@ -70,6 +70,46 @@ export function formatMessageTimeD4(value: Date | string, now: Date = new Date()
   return formatCalendarDateD4(d, now);
 }
 
+/**
+ * Prazo da próxima ação no card (protótipo, `next.when`): "hoje, 16:00",
+ * "amanhã, 10:00", "sex., 11/12" nos próximos 6 dias e "11/12" depois.
+ * A hora some quando é meia-noite (tarefa sem horário). Vencida:
+ * "atrasada · 07/12". Sem prazo: "" (ou "atrasada" se vencida).
+ */
+export function formatDueD4(
+  value: Date | string | null | undefined,
+  overdue = false,
+  now: Date = new Date(),
+): string {
+  const d = value ? toDate(value) : null;
+  if (overdue) return d ? `atrasada · ${formatCalendarDateD4(d, now)}` : "atrasada";
+  if (!d) return "";
+  const hasTime = d.getHours() !== 0 || d.getMinutes() !== 0;
+  const time = hasTime ? `, ${pad2(d.getHours())}:${pad2(d.getMinutes())}` : "";
+  if (sameDay(d, now)) return `hoje${time}`;
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  if (sameDay(d, tomorrow)) return `amanhã${time}`;
+  const weekEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7);
+  if (d > now && d < weekEnd) {
+    const wd = d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(/\.$/, "");
+    return `${wd}., ${formatCalendarDateD4(d, now)}`;
+  }
+  return formatCalendarDateD4(d, now);
+}
+
+/**
+ * Dias inteiros desde uma data (ex.: entrada na etapa), por dia de
+ * calendário local. Data inválida, ausente ou no futuro → null.
+ */
+export function daysSinceD4(value: Date | string | null | undefined, now: Date = new Date()): number | null {
+  const d = value ? toDate(value) : null;
+  if (!d) return null;
+  const a = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  const b = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((b - a) / 86_400_000);
+  return days >= 0 ? days : null;
+}
+
 /** K05 — legenda do negócio em card, linha e fila: "#N · 02/12". */
 export function formatDealCaptionD4(
   number: number | string,

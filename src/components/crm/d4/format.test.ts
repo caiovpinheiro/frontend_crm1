@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 
 import {
   closedLabelD4,
+  daysSinceD4,
   firstNameD4,
   formatBrlD4,
   formatCalendarDateD4,
   formatDealCaptionD4,
   formatDealHeaderCaptionD4,
+  formatDueD4,
   formatMessageTimeD4,
   readableOnD4,
   splitTagsD4,
@@ -126,5 +128,32 @@ describe("readableOnD4 (texto sobre a cor cadastrada da tag)", () => {
     expect(readableOnD4("azul")).toBeNull();
     expect(readableOnD4(hex("12345"))).toBeNull();
     expect(readableOnD4("rgb(0,0,0)")).toBeNull();
+  });
+});
+
+describe("formatDueD4 (próxima ação no card)", () => {
+  it("hoje e amanhã com a hora; sem hora à meia-noite", () => {
+    expect(formatDueD4(new Date(2026, 11, 15, 16, 0), false, NOW)).toBe("hoje, 16:00");
+    expect(formatDueD4(new Date(2026, 11, 16, 10, 0), false, NOW)).toBe("amanhã, 10:00");
+    expect(formatDueD4(new Date(2026, 11, 15, 0, 0), false, NOW)).toBe("hoje");
+  });
+  it("dia da semana na próxima semana e a data depois", () => {
+    expect(formatDueD4(new Date(2026, 11, 18, 11, 0), false, NOW)).toBe("sex., 18/12");
+    expect(formatDueD4(new Date(2026, 11, 30, 11, 0), false, NOW)).toBe("30/12");
+  });
+  it("vencida e sem prazo", () => {
+    expect(formatDueD4(new Date(2026, 11, 7, 9, 0), true, NOW)).toBe("atrasada · 07/12");
+    expect(formatDueD4(null, true, NOW)).toBe("atrasada");
+    expect(formatDueD4(null, false, NOW)).toBe("");
+  });
+});
+
+describe("daysSinceD4", () => {
+  it("dias de calendário; futuro e inválido → null", () => {
+    expect(daysSinceD4(new Date(2026, 11, 3, 23, 0), NOW)).toBe(12);
+    expect(daysSinceD4(new Date(2026, 11, 15, 1, 0), NOW)).toBe(0);
+    expect(daysSinceD4(new Date(2026, 11, 16), NOW)).toBeNull();
+    expect(daysSinceD4("x", NOW)).toBeNull();
+    expect(daysSinceD4(null, NOW)).toBeNull();
   });
 });

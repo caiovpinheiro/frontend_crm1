@@ -90,6 +90,24 @@ export interface Deal {
   createdAt?: string
   /** Tarefas pendentes (board `pendingActivities`); 0 = "Sem próxima ação". */
   pendingActivities?: number
+  /** Entrada na etapa atual, ISO ("N d na etapa", "Parado há N d"). */
+  stageEnteredAt?: string | null
+  /** Próxima tarefa pendente (título, tipo e prazo). */
+  nextActivity?: {
+    type: string
+    title: string
+    dueAt: string | null
+    overdue: boolean
+  } | null
+  /** Automação em andamento para o contato ("nome · passo N/M"). */
+  automationRun?: {
+    automationName: string
+    stepIndex: number | null
+    stepCount: number
+    status: string
+  } | null
+  /** Data do ganho/perda, ISO ("Ganho · 08/12"). */
+  closedAt?: string | null
 }
 
 interface DealCardProps {

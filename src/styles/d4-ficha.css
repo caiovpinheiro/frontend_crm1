@@ -53,6 +53,8 @@
 .ui-d4 .d4-ficha-pane > * { flex: none; }
 .ui-d4 .d4-ficha-stack { display: flex; flex-direction: column; }
 .ui-d4 .d4-ficha-item { display: flex; flex-direction: column; gap: 14px; padding-bottom: 14px; }
+/* O último bloco arrastável não soma o próprio respiro ao `gap` do painel (Campos do contato, No site agora… vêm depois). */
+.ui-d4 .d4-ficha-item:last-child { padding-bottom: 0; }
 .ui-d4 .d4-ficha-item[data-dragging] > .d4-ficha-blk { box-shadow: var(--elev-4); }
 
 /* ── Bloco (`.blk`): branco do cartão com o fio do divisor, como já era (pedido do dono) ── */
@@ -116,6 +118,8 @@
 .ui-d4 .d4-ficha-flds { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; margin: 0; }
 .ui-d4 .d4-ficha-fld { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 2px; min-width: 0; min-height: 44px; padding: 6px 0; border-bottom: 1px solid var(--d-divider); }
 .ui-d4 .d4-ficha-fld:last-child { border-bottom: 0; }
+/* Campos do contato: nativos e personalizados em listas seguidas, com o mesmo divisor entre elas. */
+.ui-d4 .d4-ficha-c > .d4-ficha-flds + div { border-top: 1px solid var(--d-divider); }
 .ui-d4 .d4-ficha-fld > dt { display: flex; align-items: baseline; gap: 2px; min-width: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-ficha-fld > dt > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .ui-d4 .d4-ficha-req { color: var(--status-danger-fg); font-weight: 600; }
@@ -125,6 +129,10 @@
 .ui-d4 .d4-ficha-fld > dd .group > button[data-legend-measure]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-ficha-fld > dd .group.italic { color: var(--muted-foreground); font: inherit; font-weight: 400; font-style: normal; opacity: 1; }
 .ui-d4 .d4-ficha-fld > dd > .d4-ed { flex: 1; }
+/* Campos do contato: nativos (InlineNativeEditor) no mesmo desenho — valor à esquerda, sem corte. */
+.ui-d4 .d4-ficha-fld > dd > .group.justify-end { justify-content: flex-start; text-align: left; }
+.ui-d4 .d4-ficha-fld > dd > .group.justify-end > button:first-child { min-width: 0; min-height: 20px; padding: 0; border-radius: 4px; overflow: visible; color: inherit; font: inherit; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.ui-d4 .d4-ficha-fld > dd > .group.justify-end > button:first-child:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-ficha-fld-edit { display: inline-grid; flex: none; place-items: center; width: 32px; height: 32px; margin: -6px 0 -6px auto; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted-foreground); cursor: pointer; }
 .ui-d4 .d4-ficha-fld-edit:hover { background: var(--ctl-bg-hover); color: var(--foreground); }
 .ui-d4 .d4-ficha-fld-edit:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
