@@ -13,7 +13,7 @@ import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { invalidateQueryKey } from "@/features/inbox-v2/hooks/inbox-list-refresh";
 import { toast } from "sonner";
-import { IconPencil, IconCheck, IconX, IconLoader2 } from "@tabler/icons-react";
+import { IconPencil, IconPlus, IconCheck, IconX, IconLoader2 } from "@tabler/icons-react";
 import { CopyValueButton } from "@/components/crm/copy-value-button";
 import { cn } from "@/lib/utils";
 import { apiUrl } from "@/lib/api";
@@ -62,6 +62,8 @@ export interface InlineNativeEditorProps {
   suggestionsFrom?: "contact-sources";
   /** Nome do campo para leitor de tela na nova interface (D4). Sem ele vale "Valor do campo". */
   label?: string;
+  /** D4 (linhas de "Campos do contato"): lápis/+ sempre visível à direita, como `InlineFieldEditor`. */
+  d4Pencil?: boolean;
 }
 
 /** "18400.5" (como o servidor guarda) → "18.400,50" (como a pessoa edita). */
@@ -117,6 +119,7 @@ export function InlineNativeEditor({
   suggestions: suggestionsProp,
   suggestionsFrom,
   label,
+  d4Pencil = false,
 }: InlineNativeEditorProps) {
   const qc = useQueryClient();
   const d4 = useUiD4Active();
@@ -303,13 +306,25 @@ export function InlineNativeEditor({
           {display}
         </button>
         {!isEmpty && <CopyValueButton text={String(display)} />}
-        <IconPencil
-          size={12}
-          className={cn(
-            "mt-px shrink-0 transition-opacity group-hover:opacity-60",
-            editMode ? "opacity-40" : "opacity-0",
-          )}
-        />
+        {d4 && d4Pencil ? (
+          <button
+            type="button"
+            className="d4-ficha-fld-edit"
+            onClick={startEdit}
+            aria-label={isEmpty ? `Adicionar valor em ${label ?? fieldKey}` : `Editar ${label ?? fieldKey}`}
+            title={isEmpty ? "Adicionar valor" : "Editar"}
+          >
+            {isEmpty ? <IconPlus aria-hidden /> : <IconPencil aria-hidden />}
+          </button>
+        ) : (
+          <IconPencil
+            size={12}
+            className={cn(
+              "mt-px shrink-0 transition-opacity group-hover:opacity-60",
+              editMode ? "opacity-40" : "opacity-0",
+            )}
+          />
+        )}
       </div>
     );
   }

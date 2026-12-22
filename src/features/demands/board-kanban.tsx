@@ -43,6 +43,7 @@ function DemandCard({
           {...provided.draggableProps}
           {...provided.dragHandleProps}
           onClick={() => onOpen(item.id)}
+          data-d4-part="dcard"
           className={cn(
             "cursor-pointer rounded-lg border border-[var(--glass-border)] bg-[var(--glass-bg-base)] p-3.5 shadow-[var(--glass-shadow-sm)] transition-colors",
             snapshot.isDragging && "bg-[var(--glass-bg-strong)]",
@@ -147,12 +148,14 @@ export function DemandKanban({
             {(provided, snapshot) => (
               <section
                 aria-label={`Coluna ${stage.name}`}
+                data-d4-part="dcol"
+                style={{ "--d4-stage": stageColor } as React.CSSProperties}
                 className={cn(
                   "kanban-col flex w-[320px] shrink-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--glass-border-subtle)] bg-[var(--glass-bg)] shadow-[var(--glass-shadow-sm)] backdrop-blur-md",
                   snapshot.isDraggingOver && "border-primary/30",
                 )}
               >
-                <header className="relative shrink-0 border-b border-[var(--glass-border-subtle)] bg-[var(--glass-bg-strong)] px-3 py-2.5 backdrop-blur">
+                <header data-d4-part="dcol-head" className="relative shrink-0 border-b border-[var(--glass-border-subtle)] bg-[var(--glass-bg-strong)] px-3 py-2.5 backdrop-blur">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 flex-1 items-center gap-1.5">
                       <h3 className="min-w-0 truncate font-display text-[14px] font-bold tracking-tight text-[var(--text-primary)]">
@@ -186,6 +189,7 @@ export function DemandKanban({
                     </TooltipGlass>
                   </div>
                   <div
+                    data-d4-part="dcol-line"
                     className="mt-1.5 h-[2px] w-full rounded-full opacity-90"
                     style={{ backgroundColor: stageColor }}
                     aria-hidden
@@ -194,6 +198,7 @@ export function DemandKanban({
                 <div
                   ref={provided.innerRef}
                   {...provided.droppableProps}
+                  data-d4-part="dcol-list"
                   className="kanban-scroll flex min-h-[120px] flex-1 flex-col gap-1.5 overflow-x-clip overflow-y-auto px-2 pb-2 pt-3"
                 >
                   {stage.items.map((item, index) => (

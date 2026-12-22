@@ -46,6 +46,24 @@ const AGENTS = [
   { id: "u-demo-agente-c",   name: "Agente Demo C",    email: "agente.c@example.com",   avatarUrl: null, role: "AGENT",  status: "OFFLINE" },
 ];
 
+const TEAM_CHAT_PEOPLE = [
+  { id: "u-demo-agente-a", name: "Agente Demo A", avatarUrl: null, systemOnline: true, role: "AGENT" },
+  { id: "u-demo-agente-b", name: "Agente Demo B", avatarUrl: null, systemOnline: false, lastSeenAt: "2026-06-01T11:40:00Z", role: "AGENT" },
+  { id: "u-demo-agente-c", name: "Agente Demo C", avatarUrl: null, systemOnline: true, role: "AGENT" },
+];
+const TEAM_CHAT_ROOMS = [
+  { id: "tc-1", kind: "DM", name: "Agente Demo A", topic: null, avatarUrl: null, lastMessageAt: "2026-06-01T12:05:00Z", lastPreview: "Fechei a proposta da Acme, pode revisar?", createdAt: "2026-05-01T10:00:00Z", unread: 2, peer: TEAM_CHAT_PEOPLE[0], members: [TEAM_CHAT_PEOPLE[0]], memberCount: 2 },
+  { id: "tc-2", kind: "GROUP", name: "Time comercial", topic: "Metas e passagens de bastão", avatarUrl: null, lastMessageAt: "2026-06-01T11:30:00Z", lastPreview: "Reunião às 15h confirmada", createdAt: "2026-04-10T10:00:00Z", unread: 0, peer: null, members: TEAM_CHAT_PEOPLE, memberCount: 4 },
+  { id: "tc-3", kind: "DM", name: "Agente Demo B", topic: null, avatarUrl: null, lastMessageAt: "2026-05-31T18:20:00Z", lastPreview: "Obrigado!", createdAt: "2026-05-02T10:00:00Z", unread: 0, peer: TEAM_CHAT_PEOPLE[1], members: [TEAM_CHAT_PEOPLE[1]], memberCount: 2 },
+];
+const TEAM_CHAT_ME = { id: "preview-user", name: "Gestor Demo", avatarUrl: null, systemOnline: true, role: "OWNER" };
+const TEAM_CHAT_MESSAGES = [
+  { id: "tm-1", roomId: "tc-1", authorId: "u-demo-agente-a", kind: "TEXT", content: "Oi! Fechei a proposta da Acme com desconto anual.", pinned: false, reactions: [], createdAt: "2026-06-01T12:00:00Z", author: TEAM_CHAT_PEOPLE[0] },
+  { id: "tm-2", roomId: "tc-1", authorId: "preview-user", kind: "TEXT", content: "Boa! Me manda o link que eu reviso agora.", pinned: false, reactions: [{ emoji: "👍", count: 1, mine: false }], createdAt: "2026-06-01T12:02:00Z", author: TEAM_CHAT_ME },
+  { id: "tm-3", roomId: "tc-1", authorId: "u-demo-agente-a", kind: "TEXT", content: "Fechei a proposta da Acme, pode revisar?", pinned: false, reactions: [], createdAt: "2026-06-01T12:05:00Z", author: TEAM_CHAT_PEOPLE[0] },
+  { id: "tm-4", roomId: "tc-2", authorId: "u-demo-agente-c", kind: "TEXT", content: "Reunião às 15h confirmada", pinned: false, reactions: [], createdAt: "2026-06-01T11:30:00Z", author: TEAM_CHAT_PEOPLE[2] },
+];
+
 const ORG = {
   id: "preview-org",
   name: "Bwipo",
@@ -2396,6 +2414,30 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
     handler: () => ({ ok: true }),
   },
 
+  /* ── Bwipo Chat (chat interno): salas e mensagens de exemplo ── */
+  {
+    test: (u, m) => m === "GET" && u.pathname === "/api/team-chat/rooms",
+    handler: () => ({ rooms: TEAM_CHAT_ROOMS }),
+  },
+  {
+    test: (u, m) => m === "GET" && /^\/api\/team-chat\/rooms\/[^/]+\/messages$/.test(u.pathname),
+    handler: (u) => {
+      const roomId = u.pathname.split("/")[4];
+      return { messages: TEAM_CHAT_MESSAGES.filter((msg) => msg.roomId === roomId) };
+    },
+  },
+  {
+    test: (u, m) => m === "GET" && u.pathname === "/api/team-chat/colleagues",
+    handler: () => ({ colleagues: TEAM_CHAT_PEOPLE }),
+  },
+  {
+    test: (u, m) => m === "GET" && /^\/api\/team-chat\/rooms\/[^/]+\/notes$/.test(u.pathname),
+    handler: () => ({ notes: [] }),
+  },
+  {
+    test: (u, m) => m === "GET" && u.pathname.startsWith("/api/team-chat/work-items"),
+    handler: () => ({ items: [] }),
+  },
   /* ── Configurações: telas que esperam lista simples ou objeto próprio ── */
   {
     test: (u, m) => m === "GET" && u.pathname === "/api/settings/api-tokens",

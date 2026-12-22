@@ -51,6 +51,8 @@ interface KanbanColumnProps {
   stageColor?: string
   count: number
   total: string
+  /** Nova interface: valor da coluna já no formato do protótipo (sem centavos). */
+  d4Total?: string
   deals: Deal[]
   onDealClick?: (dealId: string) => void
   onAddDeal?: () => void
@@ -140,6 +142,7 @@ export const KanbanColumn = memo(function KanbanColumn({
   stageColor,
   count,
   total,
+  d4Total,
   deals,
   onDealClick,
   onAddDeal,
@@ -256,7 +259,7 @@ export const KanbanColumn = memo(function KanbanColumn({
             </span>
           </div>
           <div className="d4-col-sum">
-            <strong>{total}</strong>
+            <strong>{d4Total ?? total}</strong>
             <span className="d4-meta">
               {d4Share}%<span className="d4-col-sum-x"> do valor do funil</span>
             </span>

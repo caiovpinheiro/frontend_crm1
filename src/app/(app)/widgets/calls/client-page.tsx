@@ -15,7 +15,7 @@
  * telefonia, sem precisar mexer em mais nada.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -23,6 +23,7 @@ import { IconPhone, IconRefresh, IconSettings } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { AppLoading } from "@/components/crm/app-loading";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { PageHeader } from "@/components/crm/page-header";
 import { PageGhostButton, pageGhostButtonClass } from "@/components/crm/page-toolbar";
@@ -34,6 +35,8 @@ import {
 import { useCallsWidget } from "@/features/softphone/hooks/use-calls-widget";
 import { syncCalls } from "@/features/softphone/api/extensions";
 
+const noopSubscribe = () => () => {};
+
 interface CallsClientPageProps {
   navRail?: React.ReactNode;
 }
@@ -42,6 +45,11 @@ export default function CallsClientPage({ navRail }: CallsClientPageProps = {}) 
   const { status: sessionStatus } = useSession();
   const canFetch = sessionStatus !== "unauthenticated";
   const callsWidget = useCallsWidget(canFetch);
+  const d4 = useUiD4Active();
+  // O widget pode vir do cache salvo do React Query já no 1º render do
+  // navegador; o servidor não tem esse cache e mostra o esqueleto. Segura o
+  // esqueleto até hidratar para os dois baterem (React #418).
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -129,13 +137,15 @@ export default function CallsClientPage({ navRail }: CallsClientPageProps = {}) 
           }
         />
 
-        {callsWidget.isLoading ? (
+        <div data-d4-part={d4 ? "sbody" : undefined} className="contents">
+        {!hydrated || callsWidget.isLoading ? (
           <SkeletonState />
         ) : callsWidget.enabled !== true ? (
           <NotEnabledState />
         ) : (
           <CallHistoryTimeline search={debouncedSearch} filters={filters} />
         )}
+        </div>
       </main>
     </div>
   );

@@ -29,7 +29,6 @@ import {
   D4FichaRow,
   D4FichaTabs,
   d4DealTone,
-  d4FichaWide,
   d4FilledSummary,
   type D4FichaBlockProps,
 } from "@/components/crm/d4/d4-ficha"
@@ -788,15 +787,15 @@ function DealHeroAsideD4({
   )
 }
 
-/** Linha só leitura da ficha D4: valor com o botão de copiar. */
-function FichaTextRowD4({ label, value, wide }: { label: string; value: string; wide?: boolean }) {
+/** Linha só leitura de "Campos do contato" (D4): valor com o botão de copiar. */
+function FichaTextFieldD4({ label, value }: { label: string; value: string }) {
   return (
-    <D4FichaRow label={label} wide={wide ?? d4FichaWide(value)}>
+    <D4FichaField label={label}>
       <span className="d4-ficha-text group">
         <span title={value}>{value}</span>
         <CopyValueButton text={value} />
       </span>
-    </D4FichaRow>
+    </D4FichaField>
   )
 }
 
@@ -866,6 +865,8 @@ export function ContactAside({
 
   // Estados de colapso de seção (variante Vívida)
   const [contactSectionOpen, setContactSectionOpen] = useState(true)
+  // D4: "Campos do contato" (tudo do contato além de Telefone, E-mail, Responsável e Etapa) começa recolhido.
+  const [contactFieldsOpen, setContactFieldsOpen] = useState(false)
   // Com 2+ negócios: seção de campos começa recolhida; atendente abre ao atender.
   const [dealFieldsSectionOpen, setDealFieldsSectionOpen] = useState(() => deals.length < 2)
   const [productsSectionOpen, setProductsSectionOpen] = useState(true)
@@ -883,6 +884,7 @@ export function ContactAside({
     setExpandedDealId(deals.length === 1 ? deals[0]?.id ?? null : null)
     setDealFieldsSectionOpen(deals.length < 2)
     setDealFieldsMoreOpen(false)
+    setContactFieldsOpen(false)
     setNativeValues({})
     setTrackedOverrides({})
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset só quando muda o conjunto de deals
@@ -1053,61 +1055,6 @@ export function ContactAside({
     const panelFieldIds = new Set(resolvedDealPanelFields.map((f) => f.fieldId))
     const extraDealFields = (activeDeal?.customFields ?? []).filter((f) => !panelFieldIds.has(f.fieldId))
 
-    const editorValue = (
-      f: ResolvedContactField,
-      editMode: boolean,
-      invalidateKeys: unknown[][],
-    ) => {
-      const canEdit = !!f.entityType && !!f.entityId
-      const hl = f.highlight ?? resolveHighlight(f.value, f.highlightRules)
-      const colors = hl ? SEVERITY_COLORS[hl.severity as HighlightSeverity] : null
-      if (!(editMode && canEdit) && hl && colors)
-        return <D4FichaHighlight label={hl.label} bg={colors.bg} fg={colors.text} border={colors.border} />
-      if (!canEdit) return f.value || PLACEHOLDER
-      return (
-        <InlineFieldEditor
-          fieldId={f.fieldId}
-          label={f.label}
-          fieldType={f.type}
-          fieldOptions={f.options ?? []}
-          value={f.value || null}
-          entityType={f.entityType!}
-          entityId={f.entityId!}
-          editMode={editMode}
-          invalidateKeys={invalidateKeys}
-          onSaved={(v) => setFieldValues((prev) => ({ ...prev, [f.fieldId]: v }))}
-          textClassName="d4-ficha-val"
-          placeholder="+ Adicionar"
-        />
-      )
-    }
-    const fieldGroups = (
-      groups: typeof contactFieldGroups,
-      editMode: boolean,
-      invalidateKeysOf: (f: ResolvedContactField) => unknown[][],
-    ) =>
-      groups.map((g) => {
-        const list = (
-          <D4FichaList view={view}>
-            {g.fields.map((f) => (
-              <D4FichaRow key={f.fieldId} label={f.label} wide={d4FichaWide(f.value)}>
-                {editorValue(f, editMode, invalidateKeysOf(f))}
-              </D4FichaRow>
-            ))}
-          </D4FichaList>
-        )
-        if (!g.title) return <div key={g.id}>{list}</div>
-        return (
-          <CustomFieldGroupBlock
-            key={g.id}
-            storageKey={`aside_grupos:inbox_lead_v2:${g.id}`}
-            title={g.title}
-            collapsedInitial={g.collapsedDefault}
-          >
-            {list}
-          </CustomFieldGroupBlock>
-        )
-      })
     const nativeRow = (
       fieldKey: string,
       label: string,
@@ -1139,99 +1086,170 @@ export function ContactAside({
       ? `${channelTypeLabel(contact.connection.type)} · ${formatConnectionShort(contact.connection)}`
       : null
 
+    // Protótipo "Dados": só Telefone, E-mail, Responsável e Etapa; o resto do contato vai para "Campos do contato".
     const contactSection = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) => (
-      <>
-        <D4FichaBlock
-          title="Dados"
-          icon={<IconId />}
-          meta={contact.contactNumber != null ? <span>#{contact.contactNumber}</span> : undefined}
-          open={contactSectionOpen}
-          onToggle={() => setContactSectionOpen((v) => !v)}
-          dragHandleProps={dragHandleProps}
-          actions={
-            <>
-              <RequirePermission permission="contact:edit">
-                <D4FichaButton
-                  label={contactEditMode ? "Sair do modo edição" : "Editar dados de contato"}
-                  data-active={contactEditMode || undefined}
-                  onClick={() => setContactEditMode((v) => !v)}
-                >
-                  {contactEditMode ? <IconX aria-hidden /> : <IconPencil aria-hidden />}
-                </D4FichaButton>
-              </RequirePermission>
-              {resolvedContactConfig && (
-                <D4FichaButton
-                  label={contactConfigOpen ? "Fechar configurações" : "Configurar campos de contato"}
-                  data-active={contactConfigOpen || undefined}
-                  onClick={() => setContactConfigOpen((v) => !v)}
-                >
-                  {contactConfigOpen ? <IconX aria-hidden /> : <IconSettings aria-hidden />}
-                </D4FichaButton>
-              )}
-            </>
-          }
-        >
-          {contactConfigOpen && resolvedContactConfig ? (
-            <div className="d4-ficha-config">{resolvedContactConfig}</div>
-          ) : null}
-          <D4FichaList view={view}>
-            {/* Protótipo "Dados": Telefone, E-mail, Responsável e Etapa primeiro; o resto do contato segue embaixo. */}
-            {nativeRow("phone", "Telefone", contact.phone, "Adicionar telefone", {
-              wide: true,
-              inputType: "tel",
-              formatDisplay: (v) => formatPhoneDisplay(v),
-            })}
-            {nativeRow("email", "E-mail", contact.email, "Adicionar e-mail", { wide: true, inputType: "email" })}
-            {contact.assignee?.trim() ? <D4FichaRow label="Responsável">{contact.assignee}</D4FichaRow> : null}
-            {activeDeal?.stageName ? <D4FichaRow label="Etapa">{activeDeal.stageName}</D4FichaRow> : null}
-            {nativeRow("name", "Nome", contact.name, undefined, { wide: true })}
-            {/* Origem (Contact.source): não usar contact.origin (fallback "—"). */}
-            {nativeRow("source", "Origem", contact.source?.trim() || "", "Adicionar origem", {
-              suggestionsFrom: "contact-sources",
-            })}
-            {isFilled(contact.whatsappUsername) && (
-              <FichaTextRowD4
-                label="@ WhatsApp"
-                value={`@${contact.whatsappUsername.replace(/^@/, "")}`}
-                wide={contact.whatsappUsername.length > 18}
-              />
-            )}
-            {contact.connection && connectionText && (
-              <D4FichaRow label="Canal" wide>
-                <span className="d4-ficha-text group">
-                  <ChannelTypeIcon type={contact.connection.type} size={14} />
-                  <span title={`Conversando por ${formatConnectionLabel(contact.connection)}`}>{connectionText}</span>
-                  <CopyValueButton text={connectionText} />
-                </span>
-              </D4FichaRow>
-            )}
-            {isFilled(contact.cpf) && <FichaTextRowD4 label="CPF" value={contact.cpf} />}
-            {isFilled(contact.rg) && <FichaTextRowD4 label="RG" value={contact.rg} />}
-            {isFilled(contact.cep) && <FichaTextRowD4 label="CEP" value={contact.cep} />}
-            {isFilled(contact.addressNumber) && <FichaTextRowD4 label="Nº da residência" value={contact.addressNumber} />}
-            {isFilled(contact.birthDate) && <FichaTextRowD4 label="Data de nascimento" value={contact.birthDate} />}
-          </D4FichaList>
-          {resolvedContactPanelFields.length > 0 ? (
-            <div className="d4-ficha-more">
-              {fieldGroups(contactFieldGroups, contactEditMode, () => contactInvalidateKeys)}
-            </div>
-          ) : null}
-        </D4FichaBlock>
-        {/* Bloco próprio no desenho; abre e fecha sozinho e segue o Contato ao arrastar. */}
-        {contactSectionOpen ? (
-          <div className="d4-ficha-blk d4-ficha-track">
-            <TrackedInfoSection
-              values={{ ...(contact.tracked ?? {}), ...trackedOverrides }}
-              contactId={contact.contactId}
-              editMode={contactEditMode}
-              invalidateKeys={contactInvalidateKeys}
-              compact={false}
-              onSaved={(key, v) => setTrackedOverrides((p) => ({ ...p, [key]: v }))}
-            />
-          </div>
-        ) : null}
-      </>
+      <D4FichaBlock
+        title="Dados"
+        icon={<IconId />}
+        meta={contact.contactNumber != null ? <span>#{contact.contactNumber}</span> : undefined}
+        open={contactSectionOpen}
+        onToggle={() => setContactSectionOpen((v) => !v)}
+        dragHandleProps={dragHandleProps}
+        actions={
+          <RequirePermission permission="contact:edit">
+            <D4FichaButton
+              label={contactEditMode ? "Sair do modo edição" : "Editar dados de contato"}
+              data-active={contactEditMode || undefined}
+              onClick={() => setContactEditMode((v) => !v)}
+            >
+              {contactEditMode ? <IconX aria-hidden /> : <IconPencil aria-hidden />}
+            </D4FichaButton>
+          </RequirePermission>
+        }
+      >
+        <D4FichaList view={view}>
+          {nativeRow("phone", "Telefone", contact.phone, "Adicionar telefone", {
+            wide: true,
+            inputType: "tel",
+            formatDisplay: (v) => formatPhoneDisplay(v),
+          })}
+          {nativeRow("email", "E-mail", contact.email, "Adicionar e-mail", { wide: true, inputType: "email" })}
+          {contact.assignee?.trim() ? <D4FichaRow label="Responsável">{contact.assignee}</D4FichaRow> : null}
+          {activeDeal?.stageName ? <D4FichaRow label="Etapa">{activeDeal.stageName}</D4FichaRow> : null}
+        </D4FichaList>
+      </D4FichaBlock>
     )
+
+    // "Campos do contato": mesmo desenho de "Campos do negócio" (uma linha por campo, lápis à direita).
+    const contactNativeField = (
+      fieldKey: string,
+      label: string,
+      value: string,
+      extra: Partial<React.ComponentProps<typeof InlineNativeEditor>> = {},
+    ) => (
+      <D4FichaField key={fieldKey} label={label} empty={!isFilled(native(fieldKey, value))}>
+        <InlineNativeEditor
+          value={native(fieldKey, value)}
+          entityType="contact"
+          entityId={contact.contactId}
+          fieldKey={fieldKey}
+          label={label}
+          placeholder="Sem valor"
+          invalidateKeys={contactInvalidateKeys}
+          onSaved={(v) => setNativeValues((p) => ({ ...p, [fieldKey]: v }))}
+          textClassName="d4-ficha-val"
+          emptyClassName="d4-ficha-val d4-ficha-empty"
+          d4Pencil
+          {...extra}
+        />
+      </D4FichaField>
+    )
+    const contactFieldRow = (f: ResolvedContactField) => {
+      const canEdit = !!f.entityType && !!f.entityId
+      const empty = !f.value || f.value === PLACEHOLDER
+      const hl = f.highlight ?? resolveHighlight(f.value, f.highlightRules)
+      const colors = hl ? SEVERITY_COLORS[hl.severity as HighlightSeverity] : null
+      const badge = hl && colors ? <D4FichaHighlight label={hl.label} bg={colors.bg} fg={colors.text} border={colors.border} /> : undefined
+      return (
+        <D4FichaField key={f.fieldId} label={f.label} empty={empty}>
+          {canEdit ? (
+            <InlineFieldEditor
+              fieldId={f.fieldId}
+              label={f.label}
+              fieldType={f.type}
+              fieldOptions={f.options ?? []}
+              value={f.value || null}
+              entityType={f.entityType!}
+              entityId={f.entityId!}
+              invalidateKeys={contactInvalidateKeys}
+              onSaved={(v) => setFieldValues((prev) => ({ ...prev, [f.fieldId]: v }))}
+              textClassName="d4-ficha-val"
+              placeholder="Sem valor"
+              d4Pencil
+              displayNode={badge}
+            />
+          ) : (
+            badge ?? <span className={cn("d4-ficha-val", empty && "d4-ficha-empty")}>{empty ? "Sem valor" : f.value}</span>
+          )}
+        </D4FichaField>
+      )
+    }
+    // Documentos e afins: só leitura e só quando preenchidos (como antes no bloco Dados).
+    const contactReadOnly: { key: string; label: string; value: string }[] = [
+      ...(isFilled(contact.whatsappUsername)
+        ? [{ key: "wa", label: "@ WhatsApp", value: `@${contact.whatsappUsername.replace(/^@/, "")}` }]
+        : []),
+      ...(isFilled(contact.cpf) ? [{ key: "cpf", label: "CPF", value: contact.cpf }] : []),
+      ...(isFilled(contact.rg) ? [{ key: "rg", label: "RG", value: contact.rg }] : []),
+      ...(isFilled(contact.cep) ? [{ key: "cep", label: "CEP", value: contact.cep }] : []),
+      ...(isFilled(contact.addressNumber) ? [{ key: "num", label: "Nº da residência", value: contact.addressNumber }] : []),
+      ...(isFilled(contact.birthDate) ? [{ key: "nasc", label: "Data de nascimento", value: contact.birthDate }] : []),
+    ]
+    const contactNameValue = isFilled(contact.name) ? contact.name : ""
+    const contactSourceValue = contact.source?.trim() || ""
+    const contactFieldsTotal = 2 + contactReadOnly.length + (contact.connection && connectionText ? 1 : 0) + resolvedContactPanelFields.length
+    const contactFieldsFilled =
+      (isFilled(native("name", contactNameValue)) ? 1 : 0) +
+      (isFilled(native("source", contactSourceValue)) ? 1 : 0) +
+      contactReadOnly.length +
+      (contact.connection && connectionText ? 1 : 0) +
+      resolvedContactPanelFields.filter((f) => !!f.value && f.value !== PLACEHOLDER && f.value.trim() !== "").length
+    const contactFieldsBlock = (
+      <D4FichaBlock
+        title="Campos do contato"
+        icon={<IconUser />}
+        summary={d4FilledSummary(contactFieldsFilled, contactFieldsTotal)}
+        open={contactFieldsOpen}
+        onToggle={() => setContactFieldsOpen((v) => !v)}
+        actions={
+          resolvedContactConfig ? (
+            <D4FichaButton
+              label={contactConfigOpen ? "Fechar configurações" : "Configurar campos de contato"}
+              data-active={contactConfigOpen || undefined}
+              onClick={() => setContactConfigOpen((v) => !v)}
+            >
+              {contactConfigOpen ? <IconX aria-hidden /> : <IconSettings aria-hidden />}
+            </D4FichaButton>
+          ) : undefined
+        }
+      >
+        {contactConfigOpen && resolvedContactConfig ? (
+          <div className="d4-ficha-config">{resolvedContactConfig}</div>
+        ) : null}
+        <D4FichaFields label="Campos do contato">
+          {contactNativeField("name", "Nome", contactNameValue)}
+          {/* Origem (Contact.source): não usar contact.origin (fallback "—"). */}
+          {contactNativeField("source", "Origem", contactSourceValue, { suggestionsFrom: "contact-sources" })}
+          {contact.connection && connectionText ? (
+            <D4FichaField label="Canal">
+              <span className="d4-ficha-text group">
+                <ChannelTypeIcon type={contact.connection.type} size={14} />
+                <span title={`Conversando por ${formatConnectionLabel(contact.connection)}`}>{connectionText}</span>
+                <CopyValueButton text={connectionText} />
+              </span>
+            </D4FichaField>
+          ) : null}
+          {contactReadOnly.map((r) => (
+            <FichaTextFieldD4 key={r.key} label={r.label} value={r.value} />
+          ))}
+        </D4FichaFields>
+        {contactFieldGroups.map((g) => {
+          const list = <D4FichaFields>{g.fields.map(contactFieldRow)}</D4FichaFields>
+          if (!g.title) return <div key={g.id}>{list}</div>
+          return (
+            <CustomFieldGroupBlock
+              key={g.id}
+              storageKey={`aside_grupos:inbox_lead_v2:${g.id}`}
+              title={g.title}
+              collapsedInitial={g.collapsedDefault}
+            >
+              {list}
+            </CustomFieldGroupBlock>
+          )
+        })}
+      </D4FichaBlock>
+    )
+    const showContactExtras = activeTab === "perfil" && !sectionHiddenMap["contato"]
 
     const productsSection = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) =>
       activeDeal ? (
@@ -1481,7 +1499,6 @@ export function ContactAside({
                 email={native("email", contact.email)}
               />
             ) : null}
-            {siteContextNode}
             <DragDropContext onDragEnd={handleDragEnd}>
               <Droppable droppableId="aside-sections">
                 {(droppableProvided) => (
@@ -1513,6 +1530,21 @@ export function ContactAside({
                 )}
               </Droppable>
             </DragDropContext>
+            {/* Depois dos blocos do negócio: Campos do contato, No site agora e Informação rastreada. */}
+            {showContactExtras ? contactFieldsBlock : null}
+            {siteContextNode}
+            {showContactExtras ? (
+              <div className="d4-ficha-blk d4-ficha-track">
+                <TrackedInfoSection
+                  values={{ ...(contact.tracked ?? {}), ...trackedOverrides }}
+                  contactId={contact.contactId}
+                  editMode={contactEditMode}
+                  invalidateKeys={contactInvalidateKeys}
+                  compact={false}
+                  onSaved={(key, v) => setTrackedOverrides((p) => ({ ...p, [key]: v }))}
+                />
+              </div>
+            ) : null}
             {tagsBlock}
             {tabbedSections.length === 0 && !tagsBlock ? (
               <D4State

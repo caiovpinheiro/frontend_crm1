@@ -12,6 +12,7 @@ import {
 } from "@tabler/icons-react";
 
 import { avatarInitials, hashSeed } from "@/lib/avatar";
+import { stripNameTitleD4 } from "./format";
 import { cn, resolveContactAvatarDisplayUrl } from "@/lib/utils";
 
 /**
@@ -44,6 +45,14 @@ export function d4AvatarColor(seed: string): number {
   return (hashSeed(seed) % 8) + 1;
 }
 
+/**
+ * Canal em minúsculo ("WHATSAPP" do board → "whatsapp"): o CSS e os ícones só
+ * conhecem as chaves minúsculas.
+ */
+export function normalizeD4Channel(channel: string): string {
+  return channel.trim().toLowerCase();
+}
+
 /** K01 — selo do canal: ícone branco sobre a cor da marca. */
 export function D4ChannelIcon({
   channel,
@@ -55,10 +64,11 @@ export function D4ChannelIcon({
   /** Rótulo para leitor de tela. Desligue quando o texto ao lado já diz o canal. */
   label?: boolean;
 }) {
-  const Icon = CHANNEL_ICON[channel as D4Channel] ?? IconMessage;
-  const text = D4_CHANNEL_LABEL[channel as D4Channel] ?? channel;
+  const key = normalizeD4Channel(channel);
+  const Icon = CHANNEL_ICON[key as D4Channel] ?? IconMessage;
+  const text = D4_CHANNEL_LABEL[key as D4Channel] ?? channel;
   return (
-    <span className={cn("d4-channel", className)} data-d4-channel={channel}>
+    <span className={cn("d4-channel", className)} data-d4-channel={key}>
       <Icon aria-hidden="true" stroke={2} />
       {label ? <span className="d4-sr">{text}</span> : null}
     </span>
@@ -67,10 +77,11 @@ export function D4ChannelIcon({
 
 /** Selo do canal com o nome (protótipo `chan(c, true)`: pílula clara com o ícone na cor da marca). */
 export function D4ChannelChip({ channel, className }: { channel: D4Channel | string; className?: string }) {
-  const Icon = CHANNEL_ICON[channel as D4Channel] ?? IconMessage;
-  const text = D4_CHANNEL_LABEL[channel as D4Channel] ?? channel;
+  const key = normalizeD4Channel(channel);
+  const Icon = CHANNEL_ICON[key as D4Channel] ?? IconMessage;
+  const text = D4_CHANNEL_LABEL[key as D4Channel] ?? channel;
   return (
-    <span className={cn("d4-channel-chip", className)} data-d4-channel={channel}>
+    <span className={cn("d4-channel-chip", className)} data-d4-channel={key}>
       <Icon aria-hidden="true" stroke={2} />
       <span>{text}</span>
     </span>
@@ -128,7 +139,7 @@ export function D4Avatar({
       ) : bot ? (
         <IconSparkles stroke={2} />
       ) : name ? (
-        avatarInitials(name).slice(0, 2).toUpperCase()
+        avatarInitials(stripNameTitleD4(name)).slice(0, 2).toUpperCase()
       ) : (
         <IconUser stroke={2} />
       )}
@@ -142,7 +153,7 @@ export function D4Avatar({
       <D4ChannelIcon channel={channel} label={false} />
       {label ? (
         <span className="d4-sr">
-          {label} · {D4_CHANNEL_LABEL[channel as D4Channel] ?? channel}
+          {label} · {D4_CHANNEL_LABEL[normalizeD4Channel(channel) as D4Channel] ?? channel}
         </span>
       ) : null}
     </span>

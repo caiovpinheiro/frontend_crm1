@@ -13,6 +13,7 @@ import { HeaderPillToggle, SectionHeader } from "@/components/crm/section-header
 import { SearchFilterBar } from "@/components/crm/search-filter-bar";
 import { AppLoading } from "@/components/crm/app-loading";
 import { useIsMobile } from "@/hooks/use-media-query";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import { KeepCard } from "@/features/keeps/keep-card";
 import { KeepBoard, type KeepBoardSection } from "@/features/keeps/keep-board";
@@ -148,6 +149,7 @@ function CategorySectionHeader({
 
 export default function BwipoKeepsClientPage() {
   const isMobile = useIsMobile();
+  const d4 = useUiD4Active();
   const [folder, setFolder] = useState<KeepFolder>("notes");
   const [viewMode, setViewMode] = useState<KeepViewMode>("normal");
   const [q, setQ] = useState("");
@@ -507,6 +509,7 @@ export default function BwipoKeepsClientPage() {
         }
         bodyClassName="gap-4"
       >
+        <div data-d4-part={d4 ? "sbody" : undefined} className="contents">
         {folder === "notes" ? (
           <KeepComposer
             pending={mut.create.isPending}
@@ -615,6 +618,7 @@ export default function BwipoKeepsClientPage() {
             </section>
           </div>
         )}
+        </div>
       </PageChrome>
 
       <KeepCategoryDialog

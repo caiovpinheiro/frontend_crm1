@@ -411,7 +411,9 @@ const DEFS: MockDef[] = [
 ];
 
 function buildMockFeed(): FeedEvent[] {
-  const now = Date.now();
+  // Hora cheia: o servidor e o navegador montam o mesmo texto (sem React #418
+  // quando o minuto vira entre a renderização e a hidratação).
+  const now = Math.floor(Date.now() / 3_600_000) * 3_600_000;
   // Distribui ao longo dos últimos dias para exercitar o agrupamento por dia.
   const STEP_MIN = 23; // intervalo entre eventos
   return DEFS.map((d, i) => {
