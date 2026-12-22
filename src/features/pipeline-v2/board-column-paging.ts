@@ -84,6 +84,7 @@ export function appendBoardColumnPages(
       ...stage,
       deals,
       totalCount,
+      totalValue: typeof page.totalValue === "number" ? page.totalValue : stage.totalValue,
       loadedCount: deals.length,
       hasMore,
       nextCursor: hasMore ? page.nextCursor : null,

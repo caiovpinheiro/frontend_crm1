@@ -34,9 +34,14 @@ const D4_CHAT_MIN_PX = 400;
 export function inboxD4ListDefault(viewport: number): number {
   return viewport <= 1100 ? 300 : clamp(Math.round(viewport * 0.22), 300, 360);
 }
-/** Contato: `clamp(300px, 22vw, 380px)`. */
-export function inboxD4AsideDefault(viewport: number): number {
-  return clamp(Math.round(viewport * 0.22), 300, 380);
+/**
+ * Contato: `clamp(300px, 22vw, 380px)` do protótipo, medido na TELA. `viewport` já vem em px de
+ * layout (janela ÷ `--d-scale`), então os 22% caem certos; os limites de 300 e 380 px são de tela e
+ * também vão ÷ `scale` (0,88 no computador), senão a 2000 px a ficha parava em 380 × 0,88 = 334 px.
+ */
+export function inboxD4AsideDefault(viewport: number, scale: number = 1): number {
+  const s = scale > 0 ? scale : 1;
+  return clamp(Math.round(viewport * 0.22), Math.round(300 / s), Math.round(380 / s));
 }
 
 function resolveD4(
@@ -46,11 +51,12 @@ function resolveD4(
     storedAside: number | null;
     asideCollapsed: boolean;
     navRail?: number;
+    scale?: number;
   },
 ): { list: number; aside: number; chat: number } {
   const aside = input.asideCollapsed
     ? 0
-    : clamp(input.storedAside ?? inboxD4AsideDefault(input.viewport), INBOX_ASIDE_DRAG.min, INBOX_ASIDE_DRAG.max);
+    : clamp(input.storedAside ?? inboxD4AsideDefault(input.viewport, input.scale), INBOX_ASIDE_DRAG.min, INBOX_ASIDE_DRAG.max);
   const gaps = aside > 0 ? 2 * D4_GAP_PX : D4_GAP_PX;
   const available = Math.max(0, input.viewport - (input.navRail ?? NAV_RAIL_PX) - D4_PAGE_PX - gaps);
   const wanted = input.storedList ?? inboxD4ListDefault(input.viewport);
@@ -83,6 +89,8 @@ export function resolveInboxPanelWidths(input: {
    * contato a 22% da tela, conversa com pelo menos 400 px).
    */
   d4?: boolean;
+  /** D4: `--d-scale` (0,88 no computador), para o padrão do contato medir na tela o mesmo que o protótipo. */
+  scale?: number;
 }): { list: number; aside: number; chat: number } {
   if (input.d4) return resolveD4(input);
   const available = Math.max(

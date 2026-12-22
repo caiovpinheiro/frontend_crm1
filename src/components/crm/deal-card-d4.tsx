@@ -4,7 +4,6 @@ import { memo } from "react"
 import {
   IconBrandWhatsapp,
   IconCalendarEvent,
-  IconCalendarPlus,
   IconCheckbox,
   IconMail,
   IconPhone,
@@ -125,14 +124,12 @@ export const DealCardD4 = memo(function DealCardD4({
   const msg = deal.message
   const msgTime = msg ? (msg.at ? formatMessageTimeD4(msg.at) : msg.time) : ""
   const open = status === "OPEN"
-  // Próxima ação (backend #449): com a tarefa, título e prazo; `null` = nenhuma
-  // pendente. Sem o campo (backend antigo), vale a contagem do board. Ganho e
-  // perdido não têm próxima ação (o selo fecha o card).
+  // Próxima ação (backend #449): com a tarefa, título e prazo. Sem tarefa
+  // (`null`, ou backend antigo sem o campo) a linha não aparece — no DEV quase
+  // todo negócio está sem tarefa e a faixa "Sem próxima ação" em cada card
+  // virava ruído (pedido do dono, 22/12/2026). Ganho e perdido não têm
+  // próxima ação (o selo fecha o card).
   const next = open ? deal.nextActivity : undefined
-  const noNextAction =
-    open &&
-    (deal.nextActivity === null ||
-      (deal.nextActivity === undefined && deal.pendingActivities === 0 && !deal.hasOverdueActivity))
   const overdue = open && (!!deal.hasOverdueActivity || !!next?.overdue)
   const NextIcon = next ? (NEXT_ICON[next.type?.toUpperCase()] ?? IconCheckbox) : IconCheckbox
   const nextWhen = next ? formatDueD4(next.dueAt, next.overdue) : ""
@@ -255,8 +252,8 @@ export const DealCardD4 = memo(function DealCardD4({
       {/* K13: produto · valor, sempre ("Sem produto" / "Sem valor"). */}
       <D4ProductValue product={deal.productName} value={deal.value ?? null} />
 
-      {/* Próxima ação (protótipo, `nextChip`): título e prazo da tarefa; sem
-          tarefa, "Sem próxima ação". */}
+      {/* Próxima ação (protótipo, `nextChip`): título e prazo da tarefa. Só
+          com tarefa; o "Sem próxima ação" do protótipo não entra (ver acima). */}
       {next ? (
         <div className="d4-kc-next">
           <span className="d4-kc-next-ic" data-d4-tone={next.overdue ? "danger" : undefined} aria-hidden="true">
@@ -267,13 +264,6 @@ export const DealCardD4 = memo(function DealCardD4({
             <span title={next.title}>{next.title}</span>
             {nextWhen ? <span className="d4-meta">{nextWhen}</span> : null}
           </span>
-        </div>
-      ) : noNextAction ? (
-        <div className="d4-kc-next" data-none="">
-          <span className="d4-kc-next-ic" aria-hidden="true">
-            <IconCalendarPlus />
-          </span>
-          <span className="d4-meta">Sem próxima ação</span>
         </div>
       ) : null}
 

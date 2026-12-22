@@ -333,9 +333,9 @@
    Fonte: bwipo-d4-prototipo site/proto/d4-b.css ("card compacto com altura padrão", "Kanban denso",
    "Kanban de altura cheia", "Cabeçalho do Pipeline em uma linha", "Resumo do funil em pílula").
    Cada linha do card tem altura fixa e cabe numa linha só; o card tem a mesma altura em todas as colunas
-   e o que sobra fica acima do rodapé. "Próxima ação" só aparece como "Sem próxima ação" (o board traz
-   só a contagem de tarefas) e "Campos do card" não existe (o board não traz os campos); nenhuma das
-   duas entra na conta da altura. */
+   e o que sobra fica acima do rodapé. "Próxima ação" só aparece quando o negócio tem tarefa (o "Sem
+   próxima ação" do protótipo virava ruído no DEV, com quase todo negócio sem tarefa) e "Campos do card"
+   não existe (o board não traz os campos); nenhuma das duas entra na conta da altura. */
 .ui-d4 .d4-deal { --d4-kc-pad: 12px; --d4-kc-pad-x: 12px; --d4-kc-gap: 8px; --d4-kc-top: 40px; --d4-kc-st: 22px; --d4-kc-prev: 32px; --d4-kc-val: 22px; --d4-kc-tags: 24px; --d4-kc-foot: 37px; --d4-kc-next: 32px; }
 @media (max-width: 760px), (pointer: coarse) { .ui-d4 .d4-deal { --d4-kc-tags: 32px; } }
 
@@ -362,14 +362,12 @@
 .ui-d4 .d4-deal .d4-deal-prod { font: var(--d-type-body); font-weight: 500; color: var(--foreground); }
 .ui-d4 .d4-deal .d4-deal-value { font-size: 1rem; line-height: var(--d4-kc-val); }
 /* Próxima ação (protótipo .b-next: faixa com fundo de campo, ícone em quadradinho e texto de uma linha).
-   Só o estado "Sem próxima ação" existe hoje; fora da conta da altura mínima, como a linha de selos. */
+   Só com tarefa (nextActivity); fora da conta da altura mínima, como a linha de selos. */
 .ui-d4 .d4-deal > .d4-kc-next { display: flex; align-items: center; gap: 8px; min-width: 0; height: var(--d4-kc-next); padding: 0 8px 0 4px; box-sizing: border-box; border-radius: 12px; background: var(--d-field, var(--muted)); }
 .ui-d4 .d4-kc-next-ic { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 8px; background: var(--d-field-hover, var(--muted)); color: var(--muted-foreground); }
 .ui-d4 .d4-kc-next-ic > svg { width: 16px; height: 16px; }
-.ui-d4 .d4-deal > .d4-kc-next > .d4-meta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Protótipo (d4-b.css, .b-tile): sem tarefa, tile neutro; com tarefa, tile azul (vencida: vermelho) e título · prazo */
-.ui-d4 .d4-kc-next[data-none] > .d4-kc-next-ic { background: var(--status-neutral-soft); color: var(--status-neutral-fg); }
-.ui-d4 .d4-kc-next:not([data-none]) > .d4-kc-next-ic { background: var(--d-selected); color: var(--primary-text); }
+/* Protótipo (d4-b.css, .b-tile): tile azul (vencida: vermelho) e título · prazo */
+.ui-d4 .d4-kc-next > .d4-kc-next-ic { background: var(--d-selected); color: var(--primary-text); }
 .ui-d4 .d4-kc-next > .d4-kc-next-ic[data-d4-tone="danger"] { background: var(--status-danger-soft); color: var(--status-danger-fg); }
 .ui-d4 .d4-kc-next-t { display: flex; align-items: baseline; gap: 6px; min-width: 0; font: var(--d-type-label); }
 .ui-d4 .d4-kc-next-t > span:not(.d4-sr) { white-space: nowrap; }
@@ -392,11 +390,10 @@
 .ui-d4 .d4-deal > .d4-deal-move { position: absolute; top: calc(var(--d4-kc-pad) + 4px); right: var(--d4-kc-pad-x); width: 0; height: 0; margin: 0; }
 .ui-d4 .d4-deal-move-anchor { position: absolute; inset: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 
-/* coluna: participação no funil e "Adicionar negócio" no pé. Só "3%" à vista (decisão do dono, rodada 2);
-   " do valor do funil" fica para o leitor de tela. */
+/* coluna: participação no funil e "Adicionar negócio" no pé. Como no protótipo, "22% do valor do funil"
+   inteiro; só a coluna estreita (Kanban denso, abaixo) fica com "22%" e deixa o resto para o leitor de tela. */
 .ui-d4 .d4-col-sum .d4-meta { white-space: nowrap; }
 .ui-d4 .d4-col-sum > .d4-meta { position: relative; }
-.ui-d4 .d4-col-sum-x { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ui-d4 .d4-share { height: 6px; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--d4-stage) 26%, var(--card)); overflow: hidden; }
 .ui-d4 .d4-share > span { display: block; height: 100%; border-radius: inherit; background: var(--d4-stage); }
 .ui-d4 .d4-col-list:has(.d4-deal) .d4-col-empty { display: none; }
@@ -424,6 +421,8 @@
   /* nome 14px e soma 13px no protótipo ÷ 0,88 */
   .ui-d4 .d4-col-name { font-size: var(--text-title-sm); line-height: var(--text-title-sm-lh); }
   .ui-d4 .d4-col-sum { font-size: var(--text-body-lg); line-height: var(--text-body-lh); }
+  /* "22% do valor do funil": meta de 12px na tela, como no protótipo (÷ --d-scale) */
+  .ui-d4 .d4-col-sum > .d4-meta { font-size: calc(12px / var(--d-scale, 1)); line-height: calc(16px / var(--d-scale, 1)); }
   .ui-d4 .d4-share { height: 5px; }
   .ui-d4 .d4-col-add { min-height: 36px; padding: 5px 12px; }
 
@@ -448,7 +447,7 @@
   .ui-d4 .d4-deal > .d4-kc-next { padding: 0 9px 0 0; gap: 7px; border-radius: 9px; }
   .ui-d4 .d4-kc-next-ic { width: var(--d4-kc-next); height: var(--d4-kc-next); border-radius: 9px; }
   .ui-d4 .d4-kc-next-ic > svg { width: calc(14px / var(--d-scale, 1)); height: calc(14px / var(--d-scale, 1)); }
-  .ui-d4 .d4-deal > .d4-kc-next > .d4-meta, .ui-d4 .d4-deal .d4-kc-next-t { font-size: var(--d4-kc-meta); line-height: var(--d4-kc-meta-lh); }
+  .ui-d4 .d4-deal .d4-kc-next-t { font-size: var(--d4-kc-meta); line-height: var(--d4-kc-meta-lh); }
   .ui-d4 .d4-deal .d4-kc-auto { padding: 0 9px; border-radius: 9px; font-size: var(--d4-kc-meta); line-height: var(--d4-kc-meta-lh); }
   .ui-d4 .d4-deal .d4-kc-auto > svg { width: calc(16px / var(--d-scale, 1)); height: calc(16px / var(--d-scale, 1)); }
   .ui-d4 .d4-deal .d4-deal-days, .ui-d4 .d4-deal .d4-kc-auto > .d4-meta, .ui-d4 .d4-deal .d4-kc-next-t > .d4-meta { font-size: var(--d4-kc-meta); line-height: var(--d4-kc-meta-lh); }
@@ -460,9 +459,10 @@
   .ui-d4 .d4-deal .d4-owner .d4-avatar[data-size="xs"] { width: 23px; height: 23px; font-size: var(--text-micro); }
   .ui-d4 .d4-deal .d4-owner .d4-owner-none { width: 23px; height: 23px; }
 
-  /* coluna estreita: some o secundário (nº e data, legenda da participação, produto), não para o leitor de tela */
+  /* coluna estreita (protótipo: até 250px na tela ÷ 0,88 = 284px): some o secundário (nº e data, legenda da
+     participação, produto), não para o leitor de tela */
   @container kcol (max-width: 284px) {
-    .ui-d4 .d4-deal-num, .ui-d4 .d4-deal-prod { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .ui-d4 .d4-col-sum-x, .ui-d4 .d4-deal-num, .ui-d4 .d4-deal-prod { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .ui-d4 .d4-deal-row { justify-content: flex-end; }
   }
 }

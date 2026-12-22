@@ -59,8 +59,9 @@ describe("d4-pieces.css", () => {
     expect(css).not.toMatch(/min-width: 296px/);
   });
 
-  it("coluna do Kanban: só a porcentagem à vista; ' do valor do funil' fica para o leitor de tela em qualquer largura", () => {
-    expect(css).toMatch(/\n\.ui-d4 \.d4-col-sum-x \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\);/);
+  it("coluna do Kanban: '22% do valor do funil' inteiro; só a coluna estreita (até 284px) fica com '22%' (protótipo)", () => {
+    expect(css).not.toMatch(/\n\.ui-d4 \.d4-col-sum-x \{/);
+    expect(css).toMatch(/@container kcol \(max-width: 284px\) \{\s*\.ui-d4 \.d4-col-sum-x, \.ui-d4 \.d4-deal-num, \.ui-d4 \.d4-deal-prod \{ position: absolute;/);
   });
 
   it("card do Kanban: linha 'Próxima ação' com altura própria e desligável em Campos do card", () => {
