@@ -284,7 +284,7 @@ interface DealDetailPanelProps {
    * Cada item: { id, name, color, position } — renderizados em ordem de position.
    * Se ausente, cai nos STAGES/FUNNEL_PALETTE hardcoded.
    */
-  funnelSegments?: { id: string; name: string; color: string; position: number }[]
+  funnelSegments?: { id: string; name: string; color: string; position: number; /** Probabilidade de ganho da etapa (board). */ winProbability?: number | null }[]
   /**
    * Conexão (Channel) por onde o contato está conversando (qual WhatsApp).
    * Exibida como chip no header do contato — distingue quando a pessoa fala
@@ -1367,6 +1367,11 @@ export function DealDetailPanel({
                   stageLabel={deal.stage ?? "Em processo"}
                   owner={ownerSlot}
                   value={deal.value == null || deal.value === "" ? 0 : Number(deal.value)}
+                  probability={
+                    String(deal.status ?? "OPEN").toUpperCase() === "OPEN"
+                      ? (sortedFunnel?.[currentSegIdx]?.winProbability ?? null)
+                      : null
+                  }
                   segments={sortedFunnel ?? []}
                   pipelineName={deal.pipelineName}
                   tags={tagsSlot}

@@ -1618,6 +1618,7 @@ export default function KanbanV2ClientPage({
           name: s.name,
           color: s.color ?? "var(--brand-primary)",
           position: s.position,
+          winProbability: s.winProbability,
         }))}
         winButtonSlot={
           activeDealId ? (

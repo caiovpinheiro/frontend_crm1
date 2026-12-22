@@ -217,3 +217,7 @@
   .ui-d4 .d4-ficha-fld > dd .group > button[data-legend-measure] { min-height: 44px; margin-block: -12px; }
   .ui-d4 .d4-ficha-morebtn { min-height: 44px; }
 }
+
+/* Responsável no cartão azul: pílula branca de 40 px, como no protótipo (d4-b.css .b-dhero .b-own: 40 px, nome 13 px). */
+.ui-d4 .d4-hero-own button > span { min-height: 40px; padding: 0 14px 0 8px; gap: 6px; }
+.ui-d4 .d4-hero-own button > span > span:last-child { font: 500 0.8125rem/1.125rem var(--font-sans); }
