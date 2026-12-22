@@ -3,7 +3,7 @@
 import { IconDownload, IconUpload, IconX } from "@tabler/icons-react";
 
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   ExportPanel,
   ImportPanel,
@@ -36,6 +36,7 @@ function ImportExportModalD4({ activeTab, onClose, bump, exportScope }: ImportEx
           <DialogTitle>{activeTab === "import" ? "Importar negócios" : "Exportar dados"}</DialogTitle>
           <DialogDescription>{activeTab === "import" ? IMPORT_DESC : "Baixar base em CSV"}</DialogDescription>
         </DialogHeader>
+        <DialogClose />
         {activeTab === "import"
           ? <ImportPanel fixedEntity="deals" onDone={() => { bump(); onClose(); }} />
           : <ExportPanel scope={exportScope} />}

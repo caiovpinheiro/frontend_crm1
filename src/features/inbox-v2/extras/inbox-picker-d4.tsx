@@ -87,7 +87,7 @@ export const InboxPickerSearchD4 = React.forwardRef<
   ref,
 ) {
   return (
-    <label className="flex h-11 items-center gap-2 rounded-xl border border-border bg-card px-3.5 focus-within:border-primary">
+    <label className="d4-search w-full">
       <IconSearch className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       <input
         ref={ref}
@@ -103,7 +103,7 @@ export const InboxPickerSearchD4 = React.forwardRef<
         aria-activedescendant={activeId}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKeyDown}
-        className="h-full min-w-0 flex-1 border-0 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+        className="h-full min-w-0 flex-1 border-0 bg-transparent! p-0 text-sm text-foreground outline-none placeholder:text-muted-foreground"
       />
       {trailing}
     </label>
