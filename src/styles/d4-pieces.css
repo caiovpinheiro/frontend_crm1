@@ -219,21 +219,25 @@
 .ui-d4 .d4-hero[data-si="won"] { --d4-stage: var(--status-success); }
 .ui-d4 .d4-hero[data-si="lost"] { --d4-stage: var(--status-neutral); }
 .ui-d4 .d4-hero :focus-visible { outline-color: var(--d4-hero-fg); }
-.ui-d4 .d4-hero-bar { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .ui-d4 .d4-hero-back { height: 32px; padding: 0 12px; border: 1px solid color-mix(in oklab, var(--d4-hero-fg) 24%, transparent); background: color-mix(in oklab, var(--d4-hero-fg) 10%, transparent); box-shadow: none; color: var(--d4-hero-fg); }
 .ui-d4 .d4-hero-back:hover { background: var(--d4-hero-line); }
 .ui-d4 .d4-hero-acts { display: flex; align-items: center; gap: 2px; color: var(--d4-hero-fg); }
-.ui-d4 .d4-hero-acts button { color: var(--d4-hero-fg); }
+.ui-d4 .d4-hero-acts button { display: inline-flex; align-items: center; justify-content: center; color: var(--d4-hero-fg); }
 .ui-d4 .d4-hero-acts .d4-btn { background: transparent; box-shadow: none; color: var(--d4-hero-fg); }
 .ui-d4 .d4-hero-acts .d4-btn:hover, .ui-d4 .d4-hero-acts [aria-expanded="true"] .d4-btn { background: var(--d4-hero-line); }
-.ui-d4 .d4-hero-id { display: grid; gap: 2px; min-width: 0; }
-.ui-d4 .d4-hero-title { margin: 0; font: 600 1.125rem/1.5rem var(--font-sans); color: var(--d4-hero-fg); overflow-wrap: anywhere; }
+/* Título e botões na mesma linha (pedido do dono): o título quebra em até 2 linhas; os botões ficam na 1ª e nunca somem. */
+.ui-d4 .d4-hero-top { display: grid; gap: 2px; min-width: 0; }
+.ui-d4 .d4-hero-head { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.ui-d4 .d4-hero-head > .d4-hero-title { flex: 1; min-width: 0; }
+.ui-d4 .d4-hero-head > .d4-hero-acts { flex: none; margin: -4px -6px -4px 0; }
+.ui-d4 .d4-hero-head > .d4-hero-back { width: 32px; margin: -4px 0; padding: 0; }
+.ui-d4 .d4-hero-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 0; font: 600 1.125rem/1.5rem var(--font-sans); color: var(--d4-hero-fg); overflow-wrap: anywhere; }
 .ui-d4 .d4-hero-cap { margin: 0; font: var(--d-type-meta); color: var(--d4-hero-muted); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-hero-line { display: flex; flex-wrap: wrap; align-items: center; row-gap: 6px; gap: 8px; min-width: 0; }
-/* A etapa não é cortada ("Propo…"): o rótulo quebra em duas linhas se for longo,
-   e o responsável desce de linha quando os dois não cabem (protótipo, RODADA L).
+/* A etapa não é cortada ("Propo…"): o rótulo quebra em duas linhas se for longo, ao lado
+   do responsável, que só desce quando sobram menos de 130 px para ela (coluna bem estreita).
    A margem negativa fica no wrapper: no botão, ela encolhia a largura calculada. */
-.ui-d4 .d4-hero-stage { flex: 0 1 auto; min-width: 0; max-width: 100%; margin-left: -8px; }
+.ui-d4 .d4-hero-stage { flex: 1 1 130px; min-width: 0; max-width: 100%; margin-left: -8px; }
 .ui-d4 .d4-hero-stage button > span:not(:first-child) { overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; text-align: left; }
 .ui-d4 .d4-hero-stage button, .ui-d4 .d4-hero-stage-static { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; max-width: 100%; padding: 2px 8px; border: 0; border-radius: var(--radius-pill); background: transparent; box-shadow: none; color: var(--d4-hero-fg); font: 700 1.0625rem/1.375rem var(--font-sans); letter-spacing: var(--d-tracking-display); text-transform: none; }
 .ui-d4 .d4-hero-stage button:hover, .ui-d4 .d4-hero-stage button[aria-expanded="true"] { background: var(--d4-hero-line); color: var(--d4-hero-fg); }
@@ -241,6 +245,7 @@
 .ui-d4 .d4-hero-stage .d4-sdot { width: 10px; height: 10px; background: var(--d4-stage); }
 .ui-d4 .d4-hero-own { flex: none; margin-left: auto; }
 .ui-d4 .d4-hero-own button, .ui-d4 .d4-hero-own button > span { border-color: transparent; border-radius: var(--radius-pill); background: var(--d4-hero-fg); color: var(--d4-hero); box-shadow: var(--elev-1); }
+.ui-d4 .d4-hero-own button .truncate { color: var(--d4-hero); }
 .ui-d4 .d4-hero-own button:hover { background: color-mix(in oklab, var(--d4-hero) 8%, var(--d4-hero-fg)); }
 .ui-d4 .d4-hero-val { margin: 0; font: var(--d-type-body); }
 .ui-d4 .d4-hero-val strong { color: var(--d4-hero-fg); font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -257,9 +262,12 @@
 .ui-d4 .d4-hero-kv-empty { color: var(--d4-hero-muted); font-style: italic; }
 .ui-d4 .d4-hero-kv input { border-radius: 6px; background: var(--card); color: var(--foreground); }
 .ui-d4 .d4-hero-tags { flex-wrap: nowrap; overflow: hidden; }
-.ui-d4 .d4-hero-collapse { position: absolute; bottom: -12px; left: 50%; display: grid; place-items: center; width: 24px; height: 24px; transform: translateX(-50%); border: 0; border-radius: 50%; background: var(--card); color: var(--d4-hero); box-shadow: var(--elev-2, var(--d-card-shadow)); cursor: pointer; }
-.ui-d4 .d4-hero-collapse > svg { width: 14px; height: 14px; }
 .ui-d4 .d4-hero .d4-badge { background: color-mix(in oklab, var(--d4-hero-fg) 14%, transparent); color: var(--d4-hero-fg); }
+@media (max-width: 767px), (pointer: coarse) {
+  .ui-d4 .d4-hero-head > .d4-hero-acts, .ui-d4 .d4-hero-head > .d4-hero-back { margin-block: -10px; }
+  .ui-d4 .d4-hero-stage button, .ui-d4 .d4-hero-own button { min-height: 44px; }
+  .ui-d4 .d4-hero-head .d4-hero-acts button { min-width: 44px; min-height: 44px; }
+}
 
 /* ═══ Aviso (d4.html .callout) ═══ */
 .ui-d4 .d4-callout { display: flex; align-items: flex-start; gap: 12px; min-width: 0; margin-bottom: 12px; padding: 14px 16px; border-radius: var(--radius-card); background: var(--d4-t-soft, var(--status-info-soft)); color: var(--foreground); }
@@ -1090,9 +1098,6 @@
 .ui-d4 [data-d4-part="cas-in"] > * { flex: none; }
 .ui-d4 [data-d4-part="cas-in"] > [data-d4-part="aside"] { flex: 1 1 auto; min-height: 0; margin: 0 -8px; padding: 0 8px 4px; }
 .ui-d4 .d4-cas-top { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.ui-d4 .d4-cas-hero { margin: 0; padding: 14px 16px 16px; }
-.ui-d4 .d4-cas-hero .d4-hero-title { overflow-wrap: normal; word-break: normal; hyphens: auto; }
-.ui-d4 .d4-cas-hero .d4-hero-acts .d4-btn > svg { width: 18px; height: 18px; }
 .ui-d4 .d4-cas-top > .d4-callout { margin: 0; }
 .ui-d4 .d4-cas-multi { margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-cas-deal { --d4-stage: var(--d-stage-1); display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 14px; border: 0; border-radius: 16px; background: oklch(0.368 0.089 271); color: oklch(0.98 0.004 262); font: 600 0.8125rem/1.125rem var(--font-sans); text-align: left; cursor: pointer; }
@@ -1107,17 +1112,6 @@
 .ui-d4 .d4-cas-deal-t > span:first-child { margin-right: 6px; font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-cas-deal > svg { width: 16px; height: 16px; flex: none; }
 .ui-d4 .d4-cas-deal:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
-.ui-d4 .d4-cas-bar { display: flex; align-items: center; gap: 8px; }
-.ui-d4 .d4-cas-bar > h2 { flex: 1; margin: 0; font: 600 1.125rem/1.5rem var(--font-sans); color: var(--foreground); }
-.ui-d4 .d4-cas-fields { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--d-divider); }
-.ui-d4 .d4-cas-fields > h3 { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--muted-foreground); font: 600 0.8125rem/1.125rem var(--font-sans); }
-.ui-d4 .d4-cas-fields > h3 > svg { width: 16px; height: 16px; }
-.ui-d4 .d4-cas-fields > dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
-.ui-d4 .d4-cas-fields > dl > div { min-width: 0; }
-.ui-d4 .d4-cas-fields > dl > [data-wide] { grid-column: 1 / -1; }
-.ui-d4 .d4-cas-fields dt { color: var(--muted-foreground); font: var(--d-type-meta); }
-.ui-d4 .d4-cas-fields dd { margin: 2px 0 0; color: var(--foreground); font: 500 0.875rem/1.25rem var(--font-sans); overflow-wrap: anywhere; }
-.ui-d4 .d4-cas-fields dd[data-empty] { color: var(--muted-foreground); font-weight: 400; font-style: italic; }
 /* Perfil / Produto: o segmentado do protótipo (.seg.b-ix-pseg, 40 px) */
 .ui-d4 [data-d4-part="cas-tabs"] { gap: 2px; height: 40px; padding: 4px; border-radius: var(--radius-pill); background: var(--d-field); box-shadow: none; }
 .ui-d4 [data-d4-part="cas-tabs"] > [data-d4-part="side-tab"] { min-height: 0; height: 100%; padding: 0 12px; border-radius: var(--radius-pill); background: transparent; box-shadow: none; }

@@ -41,6 +41,8 @@ import { cn } from "@/lib/utils";
 import { useFieldLayout, type FieldLayoutContext } from "@/hooks/use-field-layout";
 import { type SectionConfig } from "@/lib/field-layout";
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { FieldConfigPanelD4 } from "@/components/crm/fields/field-config-panel-d4";
 import {
   type HighlightRule,
   type HighlightOp,
@@ -68,12 +70,12 @@ export type CustomFieldItem = {
   highlightRules?: unknown[] | null;
 };
 
-const ENTITY_LABEL: Record<FieldConfigEntity, string> = {
+export const ENTITY_LABEL: Record<FieldConfigEntity, string> = {
   deal: "Negócio",
   contact: "Contato",
 };
 
-const TYPES = [
+export const TYPES = [
   { value: "TEXT", label: "Texto" },
   { value: "SELECT", label: "Seleção" },
   { value: "MULTI_SELECT", label: "Multi-seleção" },
@@ -86,7 +88,7 @@ const TYPES = [
   { value: "DOCUMENT", label: "Documento" },
 ] as const;
 
-const TYPE_LABEL: Record<string, string> = Object.fromEntries(
+export const TYPE_LABEL: Record<string, string> = Object.fromEntries(
   TYPES.map((t) => [t.value, t.label]),
 );
 
@@ -99,7 +101,7 @@ const TYPE_LABEL: Record<string, string> = Object.fromEntries(
  */
 export type PanelConfigContext = "inbox" | "deal";
 
-function contextFromLayout(
+export function contextFromLayout(
   context: FieldLayoutContext,
   entity: FieldConfigEntity,
 ): PanelConfigContext {
@@ -115,14 +117,14 @@ function contextFromLayout(
 
 /* ─────────── helpers de API ─────────── */
 
-async function fetchFields(entity: string): Promise<CustomFieldItem[]> {
+export async function fetchFields(entity: string): Promise<CustomFieldItem[]> {
   const res = await fetch(apiUrl(`/api/custom-fields?entity=${entity}`));
   if (!res.ok) throw new Error("Erro ao carregar campos");
   const data: unknown = await res.json();
   return Array.isArray(data) ? (data as CustomFieldItem[]) : [];
 }
 
-async function createField(data: {
+export async function createField(data: {
   label: string;
   type: string;
   options: string[];
@@ -141,7 +143,7 @@ async function createField(data: {
   return res.json();
 }
 
-async function updateField(
+export async function updateField(
   id: string,
   data: {
     label?: string;
@@ -163,13 +165,13 @@ async function updateField(
   return res.json();
 }
 
-async function deleteField(id: string) {
+export async function deleteField(id: string) {
   const res = await fetch(apiUrl(`/api/custom-fields/${id}`), { method: "DELETE" });
   if (!res.ok) throw new Error("Erro ao excluir campo");
 }
 
 /** Ordena campos: visíveis primeiro (por order), ocultos ao final (por label). */
-function sortedFields(fields: CustomFieldItem[], panelCtx: PanelConfigContext = "inbox"): CustomFieldItem[] {
+export function sortedFields(fields: CustomFieldItem[], panelCtx: PanelConfigContext = "inbox"): CustomFieldItem[] {
   return [...fields].sort((a, b) => {
     const aVis = panelCtx === "deal" ? a.showInDealPanel === true : a.showInInboxLeadPanel === true;
     const bVis = panelCtx === "deal" ? b.showInDealPanel === true : b.showInInboxLeadPanel === true;
@@ -196,7 +198,13 @@ export interface FieldConfigPanelProps {
   onClose?: () => void;
 }
 
-export function FieldConfigPanel({ entities, context, onClose }: FieldConfigPanelProps) {
+/** Nova interface (D4): outra apresentação, mesmas chamadas e mesmas regras. */
+export function FieldConfigPanel(props: FieldConfigPanelProps) {
+  const d4 = useUiD4Active();
+  return d4 ? <FieldConfigPanelD4 {...props} /> : <FieldConfigPanelClassic {...props} />;
+}
+
+function FieldConfigPanelClassic({ entities, context, onClose }: FieldConfigPanelProps) {
   const { sections, isAdmin, saveAdmin, saveAdminPending } = useFieldLayout(context);
   const [localSections, setLocalSections] = React.useState<SectionConfig[] | null>(null);
   const effectiveSections = localSections ?? sections;
@@ -1195,14 +1203,14 @@ function FieldForm({
 
 /* ─────────── editor de regras de destaque ─────────── */
 
-const SEVERITY_OPTIONS: { value: HighlightSeverity; icon: string }[] = [
+export const SEVERITY_OPTIONS: { value: HighlightSeverity; icon: string }[] = [
   { value: "danger", icon: "🔴" },
   { value: "warning", icon: "🟡" },
   { value: "success", icon: "🟢" },
   { value: "info", icon: "🔵" },
 ];
 
-const OP_OPTIONS: HighlightOp[] = [
+export const OP_OPTIONS: HighlightOp[] = [
   "equals",
   "notEquals",
   "contains",

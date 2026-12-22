@@ -122,13 +122,13 @@ describe("DealDetailPanel (D4) — página do negócio", () => {
   it("lateral de 360 px por padrão; o tamanho salvo pelo operador continua valendo", () => {
     renderPanel();
     const grid = document.querySelector<HTMLElement>(".d4-dws-grid")!;
-    expect(grid.style.gridTemplateColumns).toBe("var(--d4-dws-side-w, 360px) 8px minmax(0, 1fr)");
+    expect(grid.style.gridTemplateColumns).toBe("var(--rs-side, var(--d4-dws-side-w, 360px)) 8px minmax(0, 1fr)");
     expect(screen.getByRole("separator").getAttribute("aria-valuenow")).toBe("360");
     cleanup();
     window.localStorage.setItem("crm:deal-detail.sidebarWidth", "420");
     renderPanel();
     expect(document.querySelector<HTMLElement>(".d4-dws-grid")!.style.gridTemplateColumns).toBe(
-      "420px 8px minmax(0, 1fr)",
+      "var(--rs-side, 420px) 8px minmax(0, 1fr)",
     );
   });
 
@@ -156,7 +156,7 @@ describe("DealDetailPanel (D4) — página do negócio", () => {
       expect(sep.getAttribute("aria-valuenow")).toBe("340");
       expect(window.localStorage.getItem("crm:deal-detail.sidebarWidth")).toBeNull();
       expect(document.querySelector<HTMLElement>(".d4-dws-grid")!.style.gridTemplateColumns).toBe(
-        "var(--d4-dws-side-w, 360px) 8px minmax(0, 1fr)",
+        "var(--rs-side, var(--d4-dws-side-w, 360px)) 8px minmax(0, 1fr)",
       );
     } finally {
       Object.defineProperty(window, "innerWidth", { configurable: true, value: original });

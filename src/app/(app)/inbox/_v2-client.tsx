@@ -45,6 +45,7 @@ import { ConversationResolveButton } from "@/features/inbox-v2/extras/conversati
 import { SignatureMenuRow } from "@/features/inbox-v2/extras/composer/signature-menu-row";
 import {
   ColumnResizer,
+  setGridVar,
   useStoredWidth,
 } from "@/components/crm/column-resizer";
 import {
@@ -347,6 +348,27 @@ export default function InboxV2ClientPage({
     navRail: navRailWidth,
     d4: d4Ui,
   }).aside;
+
+  // Arrasto: a mesma conta das larguras acima, escrita direto na grade. As duas
+  // colunas mudam juntas porque uma cede à outra quando a conversa fica no mínimo.
+  const dragWidths = (drag: { list?: number; aside?: number } | null, handle: HTMLElement) => {
+    const w = drag
+      ? resolveInboxPanelWidths({
+          viewport: viewportWidth,
+          storedList: drag.list ?? storedConvWidth,
+          storedAside: drag.aside ?? storedAsideWidth,
+          asideCollapsed: effectiveAsideCollapsed,
+          navRail: navRailWidth,
+          d4: d4Ui,
+        })
+      : null;
+    if (!isTablet) setGridVar(handle, "--rs-list", w?.list ?? null);
+    setGridVar(handle, "--rs-aside", w?.aside ?? null);
+  };
+  const onListLive = (px: number | null, handle: HTMLElement) =>
+    dragWidths(px === null ? null : { list: px }, handle);
+  const onAsideLive = (px: number | null, handle: HTMLElement) =>
+    dragWidths(px === null ? null : { aside: px }, handle);
 
   const {
     data: messagesData,
@@ -878,6 +900,7 @@ export default function InboxV2ClientPage({
           <ColumnResizer
             value={convWidth}
             onChange={setConvWidth}
+            onLive={onListLive}
             min={INBOX_LIST_DRAG.min}
             max={INBOX_LIST_DRAG.max}
           />
@@ -1355,6 +1378,7 @@ export default function InboxV2ClientPage({
       convWidth={convWidth}
       asideWidth={asideWidth}
       setAsideWidth={setAsideWidth}
+      onAsideLive={onAsideLive}
       asideMinWidth={INBOX_ASIDE_DRAG.min}
       asideMaxWidth={INBOX_ASIDE_DRAG.max}
       tabletDrawerOpen={tabletDrawerOpen}

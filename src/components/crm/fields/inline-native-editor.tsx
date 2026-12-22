@@ -20,6 +20,12 @@ import { apiUrl } from "@/lib/api";
 import { useCan } from "@/hooks/use-my-permissions";
 import { useContactSources } from "@/hooks/use-contact-sources";
 import { FILTER_OPTIONS_QUERY_KEY } from "@/components/pipeline/kanban-filters/use-filter-options";
+import { D4Input, D4MoneyInput } from "@/components/crm/d4/d4-field";
+import { formatBrlText, parseBrlText } from "@/components/crm/d4/d4-field-format";
+import { D4OptionList } from "@/components/crm/d4/d4-option-list";
+import { DatePicker } from "@/components/ui/date-picker";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4EditActions, D4EditError, escapeCancelsEdit, useCommitOnLeave, useRestoreFocus } from "@/components/crm/fields/inline-editor-d4";
 
 export interface InlineNativeEditorProps {
   value: string | undefined | null;
@@ -54,6 +60,14 @@ export interface InlineNativeEditorProps {
    * quem montava o campo buscava a lista ao abrir a conversa/negócio.
    */
   suggestionsFrom?: "contact-sources";
+  /** Nome do campo para leitor de tela na nova interface (D4). Sem ele vale "Valor do campo". */
+  label?: string;
+}
+
+/** "18400.5" (como o servidor guarda) → "18.400,50" (como a pessoa edita). */
+function moneyDraft(raw: string | null | undefined): string {
+  const n = Number(raw);
+  return raw && Number.isFinite(n) ? formatBrlText(n) : (raw ?? "");
 }
 
 async function putNativeField(
@@ -102,8 +116,14 @@ export function InlineNativeEditor({
   customSave,
   suggestions: suggestionsProp,
   suggestionsFrom,
+  label,
 }: InlineNativeEditorProps) {
   const qc = useQueryClient();
+  const d4 = useUiD4Active();
+  const money = d4 && fieldKey === "value";
+  const [error, setError] = React.useState<string | null>(null);
+  const errId = React.useId();
+  const wrapRef = React.useRef<HTMLDivElement | null>(null);
   // Sem a permission do recurso, o valor é só leitura — o backend também
   // rejeita o PUT, mas esconder o lápis evita o falso "deu pra editar".
   const canEditEntity = useCan(
@@ -114,6 +134,9 @@ export function InlineNativeEditor({
   const [saving, setSaving] = React.useState(false);
   const [pickingSuggestion, setPickingSuggestion] = React.useState(false);
   const inputRef = React.useRef<HTMLInputElement | null>(null);
+  /** D4: cancelou — a saída do campo que vem junto não grava. */
+  const cancelledRef = React.useRef(false);
+  const { triggerRef, mark: markFocus, clear: clearFocus } = useRestoreFocus(editing);
   const contactSources = useContactSources(
     suggestionsFrom === "contact-sources" && editing,
   );
@@ -128,23 +151,50 @@ export function InlineNativeEditor({
     if (editing && inputRef.current) {
       inputRef.current.focus();
       inputRef.current.select?.();
+    } else if (editing && d4) {
+      wrapRef.current?.querySelector<HTMLElement>("button, input")?.focus();
     }
-  }, [editing]);
+  }, [editing, d4]);
 
   const startEdit = () => {
     if (!canEditEntity) return;
-    setDraft(value ?? "");
+    setDraft(money ? moneyDraft(value) : (value ?? ""));
+    setError(null);
+    clearFocus();
+    cancelledRef.current = false;
     setEditing(true);
   };
 
   const cancel = () => {
+    cancelledRef.current = true;
+    if (d4) markFocus();
     setDraft(value ?? "");
+    setError(null);
     setEditing(false);
   };
 
+  /** Enter e o botão Salvar: na D4 o foco volta ao valor depois. */
+  const saveByUser = () => {
+    if (d4) markFocus();
+    void save();
+  };
+
   const save = async () => {
-    const trimmed = draft.trim();
-    if (trimmed === (value ?? "").trim()) {
+    let trimmed = draft.trim();
+    if (money) {
+      // Valor em reais: a pessoa digita "18.400,50"; o servidor recebe o número ("18400.5"), como sempre.
+      const n = parseBrlText(trimmed);
+      if (trimmed && n === null) {
+        setError("Digite um valor em reais, como 1.250,00.");
+        return;
+      }
+      trimmed = n === null ? "" : String(n);
+      const before = value?.trim() ? Number(value) : null;
+      if ((n ?? null) === before) {
+        setEditing(false);
+        return;
+      }
+    } else if (trimmed === (value ?? "").trim()) {
       setEditing(false);
       return;
     }
@@ -168,7 +218,10 @@ export function InlineNativeEditor({
       }
       setEditing(false);
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Erro ao salvar");
+      const message = e instanceof Error ? e.message : "Erro ao salvar";
+      clearFocus();
+      if (d4) setError(message);
+      else toast.error(message);
     } finally {
       setSaving(false);
     }
@@ -177,10 +230,15 @@ export function InlineNativeEditor({
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      void save();
+      if (d4) saveByUser();
+      else void save();
     }
-    if (e.key === "Escape") cancel();
+    if (e.key === "Escape" && !d4) cancel();
   };
+
+  useCommitOnLeave(wrapRef, d4 && editing && inputType === "date", () => {
+    if (!saving && !cancelledRef.current) void save();
+  });
 
   const filteredSuggestions = React.useMemo(() => {
     if (!suggestions?.length) return [];
@@ -236,6 +294,7 @@ export function InlineNativeEditor({
       >
         <button
           type="button"
+          ref={triggerRef}
           onClick={startEdit}
           className="min-w-0 truncate text-right"
           aria-label={`Editar ${fieldKey}`}
@@ -256,6 +315,80 @@ export function InlineNativeEditor({
   }
 
   /* ── Modo edição ── */
+  if (d4) {
+    const aria = label ? `Editar ${label}` : "Valor do campo";
+    const bad = error ? { "aria-invalid": true, "aria-describedby": errId } : {};
+    const onBlur = () => {
+      // Mesmo momento de gravar de hoje: ao sair do campo. Ir para as sugestões ou para os botões não é sair.
+      setTimeout(() => {
+        if (wrapRef.current?.contains(document.activeElement)) return;
+        if (editing && !saving && !cancelledRef.current) void save();
+      }, 150);
+    };
+    const common = {
+      "aria-label": aria,
+      value: draft,
+      onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+        setDraft(e.target.value);
+        setError(null);
+      },
+      onKeyDown: (e: React.KeyboardEvent) => {
+        if (e.key === "ArrowDown" && filteredSuggestions.length > 0) {
+          e.preventDefault();
+          wrapRef.current?.querySelector<HTMLElement>('[role="listbox"]')?.focus();
+          return;
+        }
+        onKeyDown(e);
+      },
+      className: "d4-ed-ctl",
+      ...bad,
+    };
+    return (
+      <div
+        ref={wrapRef}
+        className="d4-ed"
+        data-d4-part="editor"
+        onBlur={inputType === "date" ? undefined : onBlur}
+        onKeyDown={(e) => escapeCancelsEdit(e, cancel)}
+      >
+        <div className="d4-ed-row">
+          {inputType === "date" ? (
+            <DatePicker className="d4-ed-ctl" value={draft || null} onChange={setDraft} aria-label={draft ? `${aria}: ${draft.split("-").reverse().join("/")}` : aria} {...bad} />
+          ) : money ? (
+            <D4MoneyInput
+              ref={inputRef}
+              {...common}
+              onValueChange={setDraft}
+              placeholder={placeholder}
+            />
+          ) : (
+            <D4Input ref={inputRef} type={inputType} {...common} placeholder={placeholder} />
+          )}
+          <D4EditActions onSave={saveByUser} onCancel={cancel} pending={saving} />
+        </div>
+        {error ? <D4EditError id={errId} message={error} /> : null}
+        {filteredSuggestions.length > 0 ? (
+          <div
+            className="d4-ed-sug"
+            // O clique na sugestão não tira o foco do campo (não grava antes da hora).
+            onMouseDown={(e) => e.preventDefault()}
+          >
+            <D4OptionList
+              label="Sugestões"
+              filter={false}
+              options={filteredSuggestions.map((s) => ({ value: s, label: s }))}
+              value={draft}
+              onValueChange={(v) => {
+                setDraft(v);
+                inputRef.current?.focus();
+              }}
+            />
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
   const inputBase =
     "h-7 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-[var(--brand-primary)] bg-[var(--glass-bg-strong)] px-2 font-display text-[12px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]";
 

@@ -11,6 +11,9 @@
 @import "../styles/d4-distribution.css";
 @import "../styles/d4-campanha-nova.css";
 @import "../styles/d4-reports.css";
+@import "../styles/d4-ficha.css";
+@import "../styles/d4-ficha-produtos.css";
+@import "../styles/d4-campos.css";
 @import "../styles/d4-settings.css";
 /* Classes usadas só em strings em `design-tokens.ts` — precisam entrar no scan (v4: @source). */
 @source "../lib/design-tokens.ts";

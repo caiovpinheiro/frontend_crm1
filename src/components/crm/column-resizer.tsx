@@ -12,9 +12,12 @@
  *  - Pointer events (touch + mouse + pen).
  *  - Aplica cursor SVG (`.v2-col-resize-cursor`) e `user-select: none` durante o arrasto.
  *  - Respeita `min` / `max`.
+ *  - Um ajuste por quadro. Com `onLive`, o arrasto só mexe no CSS (sem redesenhar
+ *    a tela) e `onChange` grava uma vez, ao soltar.
  */
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { d4Scale } from "@/lib/ui-variant";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +31,11 @@ interface ColumnResizerProps {
   value: number;
   /** Callback chamado a cada movimento (frame-throttled pelo browser). */
   onChange: (px: number) => void;
+  /**
+   * Largura durante o arrasto, aplicada direto no DOM (ver `liveGridVar`).
+   * Recebe `null` no fim, depois de `onChange` gravar o valor final.
+   */
+  onLive?: (px: number | null, handle: HTMLElement) => void;
   /** Largura mínima permitida. Default 240. */
   min?: number;
   /** Largura máxima permitida. Default 520. */
@@ -40,9 +48,24 @@ interface ColumnResizerProps {
   className?: string;
 }
 
+/**
+ * `onLive` para uma grade que lê a largura de uma variável:
+ * `gridTemplateColumns: \`var(--x, ${largura}px) 1fr\`` e `data-resize-grid` no elemento.
+ */
+export function liveGridVar(name: `--${string}`) {
+  return (px: number | null, handle: HTMLElement) => setGridVar(handle, name, px);
+}
+
+export function setGridVar(handle: HTMLElement, name: `--${string}`, px: number | null) {
+  const grid = handle.closest<HTMLElement>("[data-resize-grid]");
+  if (px === null) grid?.style.removeProperty(name);
+  else grid?.style.setProperty(name, `${px}px`);
+}
+
 export function ColumnResizer({
   value,
   onChange,
+  onLive,
   min = 240,
   max = 520,
   direction = "right",
@@ -51,6 +74,12 @@ export function ColumnResizer({
   const [dragging, setDragging] = useState(false);
   const startXRef = useRef(0);
   const startValueRef = useRef(0);
+  const handleRef = useRef<HTMLButtonElement>(null);
+  // O pai pode redesenhar no meio do arrasto: os ouvintes usam sempre a versão atual.
+  const cbRef = useRef({ onChange, onLive });
+  useEffect(() => {
+    cbRef.current = { onChange, onLive };
+  });
 
   const onPointerDown = useCallback(
     (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -65,14 +94,41 @@ export function ColumnResizer({
 
   useEffect(() => {
     if (!dragging) return;
+    let frame = 0;
+    let next: number | null = null;
+    const apply = () => {
+      frame = 0;
+      if (next === null) return;
+      const { onChange, onLive } = cbRef.current;
+      if (onLive && handleRef.current) onLive(next, handleRef.current);
+      else onChange(next);
+    };
     const onMove = (e: PointerEvent) => {
       const raw = (e.clientX - startXRef.current) / d4Scale();
       // Para coluna direita: arrastar para a ESQUERDA (delta negativo) aumenta a largura.
       const delta = direction === "left" ? -raw : raw;
-      const next = Math.min(max, Math.max(min, startValueRef.current + delta));
-      onChange(next);
+      next = Math.min(max, Math.max(min, startValueRef.current + delta));
+      if (!frame) frame = requestAnimationFrame(apply);
     };
-    const onUp = () => setDragging(false);
+    const finish = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      if (next === null) return;
+      const { onChange, onLive } = cbRef.current;
+      onChange(next);
+      next = null;
+      return onLive;
+    };
+    const onUp = () => {
+      const handle = handleRef.current;
+      let live: ColumnResizerProps["onLive"];
+      // A largura gravada entra na tela antes de sair a do arrasto: sem piscar.
+      flushSync(() => {
+        live = finish();
+      });
+      if (handle) live?.(null, handle);
+      setDragging(false);
+    };
     document.addEventListener("pointermove", onMove);
     document.addEventListener("pointerup", onUp);
     document.addEventListener("pointercancel", onUp);
@@ -85,11 +141,13 @@ export function ColumnResizer({
       document.removeEventListener("pointercancel", onUp);
       document.body.classList.remove("v2-col-resize-cursor");
       document.body.style.userSelect = prevSelect;
+      if (frame) cancelAnimationFrame(frame);
     };
-  }, [dragging, direction, min, max, onChange]);
+  }, [dragging, direction, min, max]);
 
   return (
     <button
+      ref={handleRef}
       type="button"
       aria-label="Redimensionar coluna"
       title="Arrastar para tornar mais estreito ou mais largo"

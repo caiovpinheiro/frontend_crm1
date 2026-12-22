@@ -26,6 +26,11 @@ import { DelayedHoverLegend } from "@/components/crm/delayed-hover-legend";
 import { CustomFieldValueView, resolveStoredFieldFile } from "@/components/crm/fields/custom-field-row";
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
+import { D4Input } from "@/components/crm/d4/d4-field";
+import { D4Select } from "@/components/crm/d4/d4-select";
+import { DatePicker } from "@/components/ui/date-picker";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4EditActions, D4EditError, escapeCancelsEdit, useCommitOnLeave, useRestoreFocus } from "@/components/crm/fields/inline-editor-d4";
 
 export type FieldEntityType = "contact" | "deal";
 
@@ -48,6 +53,8 @@ export interface InlineFieldEditorProps {
   editMode?: boolean;
   /** Grava neste caminho em vez do valor do card de cima. O corpo continua `{ values }`. */
   savePath?: string;
+  /** Nome do campo para leitor de tela na nova interface (D4). Sem ele vale "Valor do campo". */
+  label?: string;
 }
 
 async function saveFieldValue(
@@ -90,14 +97,22 @@ export function InlineFieldEditor({
   placeholder = "Adicionar",
   editMode: _editMode = false,
   savePath,
+  label,
 }: InlineFieldEditorProps) {
   const qc = useQueryClient();
+  const d4 = useUiD4Active();
+  const [error, setError] = React.useState<string | null>(null);
+  const errId = React.useId();
+  const wrapRef = React.useRef<HTMLDivElement | null>(null);
   const canEditEntity = useCan(
     entityType === "contact" ? "contact:edit" : "deal:edit",
   );
   const [editing, setEditing] = React.useState(false);
   const [draft, setDraft] = React.useState(value ?? "");
   const inputRef = React.useRef<HTMLInputElement | null>(null);
+  /** D4: cancelou — a saída do campo que vem junto não grava. */
+  const cancelledRef = React.useRef(false);
+  const { triggerRef, mark: markFocus, clear: clearFocus } = useRestoreFocus(editing);
 
   React.useEffect(() => {
     setDraft(value ?? "");
@@ -107,8 +122,17 @@ export function InlineFieldEditor({
     if (editing && inputRef.current) {
       inputRef.current.focus();
       inputRef.current.select?.();
+    } else if (editing && d4) {
+      // Escolha, sim/não e data: o foco vai para o primeiro controle da edição.
+      wrapRef.current?.querySelector<HTMLElement>("button, input")?.focus();
     }
-  }, [editing]);
+  }, [editing, d4]);
+
+  const fail = (message: string) => {
+    clearFocus();
+    if (d4) setError(message);
+    else toast.error(message);
+  };
 
   const mutation = useMutation({
     mutationFn: () => saveFieldValue(entityType, entityId, fieldId, draft, savePath),
@@ -122,18 +146,24 @@ export function InlineFieldEditor({
       setEditing(false);
     },
     onError: (e: Error) => {
-      toast.error(e.message);
+      fail(e.message);
     },
   });
 
   const startEdit = () => {
     if (!canEditEntity) return;
     setDraft(value ?? "");
+    setError(null);
+    clearFocus();
+    cancelledRef.current = false;
     setEditing(true);
   };
 
   const cancel = () => {
+    cancelledRef.current = true;
+    if (d4) markFocus();
     setDraft(value ?? "");
+    setError(null);
     setEditing(false);
   };
 
@@ -145,12 +175,41 @@ export function InlineFieldEditor({
     mutation.mutate();
   };
 
+  /** Enter e o botão Salvar: na D4 o foco volta ao valor depois. */
+  const saveByUser = () => {
+    if (d4) markFocus();
+    save();
+  };
+
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      save();
+      if (d4) saveByUser();
+      else save();
     }
-    if (e.key === "Escape") cancel();
+    if (e.key === "Escape" && !d4) cancel();
+  };
+
+  useCommitOnLeave(wrapRef, d4 && editing && fieldType === "DATE", () => {
+    if (!mutation.isPending && !cancelledRef.current) save();
+  });
+
+  /** D4: grava a escolha na hora (lista e sim/não), com a mesma chamada de sempre. */
+  const saveChoice = (v: string) => {
+    setDraft(v);
+    setError(null);
+    markFocus();
+    void saveFieldValue(entityType, entityId, fieldId, v, savePath)
+      .then(() => {
+        onSaved?.(v);
+        if (invalidateKeys) {
+          for (const key of invalidateKeys) {
+            invalidateQueryKey(qc, key);
+          }
+        }
+        setEditing(false);
+      })
+      .catch((e: Error) => fail(e.message));
   };
 
   /* ── Modo de exibição ── */
@@ -192,6 +251,7 @@ export function InlineFieldEditor({
         {canEditEntity ? (
           <button
             type="button"
+            ref={triggerRef}
             onClick={startEdit}
             aria-label={`Editar ${fieldId}`}
             data-legend-measure
@@ -221,6 +281,87 @@ export function InlineFieldEditor({
   }
 
   /* ── Modo de edição ── */
+  if (d4) {
+    const aria = label ? `Editar ${label}` : "Valor do campo";
+    const bad = error ? { "aria-invalid": true, "aria-describedby": errId } : {};
+    let control: React.ReactNode;
+    let showSave = true;
+    if (fieldType === "SELECT" && fieldOptions.length > 0) {
+      showSave = false;
+      control = (
+        <D4Select
+          className="d4-ed-ctl"
+          aria-label={aria}
+          options={[{ value: "", label: "— Limpar —" }, ...fieldOptions.map((o) => ({ value: o, label: o }))]}
+          value={draft}
+          onValueChange={saveChoice}
+          {...bad}
+        />
+      );
+    } else if (fieldType === "BOOLEAN") {
+      showSave = false;
+      control = (
+        <D4Select
+          className="d4-ed-ctl"
+          aria-label={aria}
+          options={[
+            { value: "Sim", label: "Sim" },
+            { value: "Não", label: "Não" },
+          ]}
+          value={draft}
+          onValueChange={saveChoice}
+          {...bad}
+        />
+      );
+    } else if (fieldType === "DATE") {
+      control = (
+        <DatePicker
+          className="d4-ed-ctl"
+          value={toDateInputValue(draft) || null}
+          onChange={(iso) => setDraft(fromDateInputValue(iso))}
+          aria-label={draft ? `${aria}: ${formatDisplayValue(draft, "DATE")}` : aria}
+          {...bad}
+        />
+      );
+    } else {
+      control = (
+        <D4Input
+          ref={inputRef}
+          className="d4-ed-ctl"
+          type={fieldType === "NUMBER" ? "number" : "text"}
+          aria-label={aria}
+          value={draft}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            setError(null);
+          }}
+          onKeyDown={onKeyDown}
+          onBlur={() => {
+            // Mesmo momento de gravar de hoje: ao sair do campo, depois que o clique nos botões passou.
+            setTimeout(() => {
+              if (editing && !mutation.isPending && !cancelledRef.current) save();
+            }, 150);
+          }}
+          {...bad}
+        />
+      );
+    }
+    return (
+      <div
+        ref={wrapRef}
+        className="d4-ed"
+        data-d4-part="editor"
+        onKeyDown={(e) => escapeCancelsEdit(e, cancel)}
+      >
+        <div className="d4-ed-row">
+          {control}
+          <D4EditActions onSave={saveByUser} onCancel={cancel} pending={mutation.isPending} showSave={showSave} />
+        </div>
+        {error ? <D4EditError id={errId} message={error} /> : null}
+      </div>
+    );
+  }
+
   const inputBase =
     "h-7 rounded-[var(--radius-sm)] border border-[var(--brand-primary)] bg-[var(--glass-bg-strong)] px-2 font-display text-[12px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]";
 

@@ -27,6 +27,9 @@ type DatePickerProps = {
    */
   shape?: "default" | "soft";
   disabled?: boolean;
+  "aria-label"?: string;
+  "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
 };
 
 function parseValue(value?: string | null) {
@@ -43,6 +46,7 @@ export function DatePicker({
   triggerClassName,
   shape = "default",
   disabled,
+  ...aria
 }: DatePickerProps) {
   const soft = shape === "soft";
   const [open, setOpen] = React.useState(false);
@@ -148,6 +152,7 @@ export function DatePicker({
         disabled={disabled}
         aria-expanded={open}
         aria-haspopup="dialog"
+        {...aria}
         onClick={() => setOpen((current) => !current)}
         className={cn(
           FILTER_FIELD_TRIGGER_CLASS,

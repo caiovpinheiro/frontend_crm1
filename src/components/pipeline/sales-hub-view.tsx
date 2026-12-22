@@ -46,6 +46,8 @@ import { StageRibbon } from "@/components/sales-hub/stage-ribbon";
 import { flowStageToneD4 } from "@/components/sales-hub/deal-queue-item-d4";
 import { D4State } from "@/components/crm/d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { HubDealStageD4 } from "@/components/crm/deal-slots-d4";
+import { DealTagsD4 } from "@/features/pipeline-v2/extras/deal-tags-d4";
 import {
   DealQueue,
   DealQueueSortMenu,
@@ -1295,6 +1297,15 @@ export function SalesHubView({
                 }))}
                 stageDropdownSlot={
                   activeDeal.stageId ? (
+                    d4 ? (
+                    <HubDealStageD4
+                      dealId={activeDeal.id}
+                      currentStageId={activeDeal.stageId}
+                      stages={stages}
+                      pipelineId={pipelineId}
+                      statusFilter={statusFilter}
+                    />
+                    ) : (
                     <HubStageDropdown
                       dealId={activeDeal.id}
                       currentStageId={activeDeal.stageId}
@@ -1302,10 +1313,11 @@ export function SalesHubView({
                       pipelineId={pipelineId}
                       statusFilter={statusFilter}
                     />
+                    )
                   ) : undefined
                 }
                 productsSlot={
-                  <div className="flex flex-col gap-3">
+                  <div className={cn("flex flex-col", d4 ? "gap-3.5" : "gap-3")}>
                     <DealProductsSection dealId={activeDeal.id} compact />
                     <DealQuotasSection dealId={activeDeal.id} />
                     <DealCompaniesSection dealId={activeDeal.id} />
@@ -1315,6 +1327,8 @@ export function SalesHubView({
                 // direito, para gerenciar tags sem sair do Flow.
                 tagsSlot={(() => {
                   const allTags = activeDeal.tags ?? [];
+                  // D4: mesma peça da ficha do contato (até 2 etiquetas, "+N" e o botão que abre a lista).
+                  if (d4) return <DealTagsD4 board dealId={activeDeal.id} currentTags={allTags} />;
                   return (
                     <div className="flex w-full min-w-0 flex-wrap items-center gap-1.5">
                       {allTags.slice(0, 2).map((t) => (
