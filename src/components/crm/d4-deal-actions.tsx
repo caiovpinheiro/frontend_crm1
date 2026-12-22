@@ -171,9 +171,11 @@ export function D4DealNextAction({
   const query = useActivities({ dealId, perPage: 100, enabled: Boolean(dealId) });
   const complete = useCompleteDealTask();
   const [composerOpen, setComposerOpen] = React.useState(false);
+  // Hora de referência fixada na montagem (render puro), como o "agora" da aba Tarefas.
+  const [now] = React.useState(() => Date.now());
   const next = closed ? null : pickNextTask(query.data?.items ?? []);
   const due = next?.scheduledAt ? Date.parse(next.scheduledAt) : NaN;
-  const overdue = Number.isFinite(due) && due < Date.now();
+  const overdue = Number.isFinite(due) && due < now;
 
   return (
     <D4FichaBlock title="Próxima ação" icon={next ? <IconCheck /> : <IconCalendarPlus />} className="d4-ficha-nx">
