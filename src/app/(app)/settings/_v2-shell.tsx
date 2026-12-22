@@ -125,7 +125,15 @@ export function SettingsV2Shell({
         }
         bodyClassName="gap-3 pr-1 sm:gap-3.5 [-webkit-overflow-scrolling:touch]"
       >
-        {children}
+        {d4 ? (
+          // Escopo da base D4 das Configurações (d4-settings.css): peças comuns
+          // (GlassCard, KpiCard, InputGlass…) ganham o visual da D4 só aqui.
+          <div data-d4-part="sbody" className="contents">
+            {children}
+          </div>
+        ) : (
+          children
+        )}
       </PageChrome>
     </SettingsHeaderSlotsContext.Provider>
   );

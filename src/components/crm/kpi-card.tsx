@@ -1,5 +1,6 @@
 "use client";
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 export const KPI_TONES = {
@@ -13,6 +14,17 @@ export const KPI_TONES = {
 } as const;
 
 export type KpiTone = keyof typeof KPI_TONES;
+
+/** Tom equivalente da nova interface (data-d4-tone). */
+const KPI_D4_TONE: Record<KpiTone, string> = {
+  brand: "info",
+  violet: "ai",
+  success: "success",
+  warning: "warning",
+  orange: "warning",
+  red: "danger",
+  neutral: "neutral",
+};
 
 /** Texto do valor para o `title` (só quando é texto/número). */
 function textOf(value: React.ReactNode): string | undefined {
@@ -62,6 +74,7 @@ export function KpiCard({
   compact = false,
   wrapValue = false,
 }: KpiCardProps) {
+  const d4 = useUiD4Active();
   const classNames = cn(
     "flex items-center gap-3.5 rounded-xl border p-4 text-left transition-all",
     "max-sm:gap-2.5 max-sm:p-3",
@@ -78,6 +91,8 @@ export function KpiCard({
   const body = (
     <>
       <span
+        data-d4-part={d4 ? "kpi-ic" : undefined}
+        data-d4-tone={d4 ? KPI_D4_TONE[tone] : undefined}
         className={cn(
           "flex size-11 shrink-0 items-center justify-center rounded-xl",
           "max-sm:size-9",
@@ -94,6 +109,7 @@ export function KpiCard({
          * para baixo do título em vez de espremê-lo nos cards 2×2.
          */}
         <p
+          data-d4-part={d4 ? "kpi-l" : undefined}
           className={cn(
             "flex min-w-0 items-baseline gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground",
             badge && "max-md:flex-col max-md:items-start max-md:gap-0",
@@ -125,6 +141,7 @@ export function KpiCard({
           </p>
         ) : (
           <p
+            data-d4-part={d4 ? "kpi-v" : undefined}
             className={cn(
               "mt-0.5 flex min-w-0 items-baseline gap-1.5 text-2xl font-bold tracking-tight",
               "max-sm:text-xl",
@@ -151,6 +168,7 @@ export function KpiCard({
         type="button"
         onClick={onClick}
         aria-pressed={active}
+        data-d4-part={d4 ? "kpi" : undefined}
         className={classNames}
       >
         {body}
@@ -158,7 +176,7 @@ export function KpiCard({
     );
   }
 
-  return <div className={classNames}>{body}</div>;
+  return <div data-d4-part={d4 ? "kpi" : undefined} className={classNames}>{body}</div>;
 }
 
 export type KpiSquareItem = {

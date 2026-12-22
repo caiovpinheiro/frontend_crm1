@@ -1017,3 +1017,22 @@ test("Configurações › Equipe: Expediente e Departamentos", async ({ page, ui
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Configurações: todas as seções abrem sem erro", async ({ page, ui, pageErrors }) => {
+  test.setTimeout(180_000);
+  for (const rota of [
+    "ai", "api-tokens", "catalogs", "channels", "conversations", "cotas", "custom-fields",
+    "email-accounts", "mcp", "message-models", "mobile-layout", "notifications", "permissions",
+    "pipeline", "products", "profile", "proactive-sends", "security", "support", "tabulations",
+    "tags", "team", "unidades",
+  ]) {
+    await page.goto(`/settings/${rota}`);
+    await expect(page.getByText("Algo deu errado")).toHaveCount(0);
+    // Pipeline tem layout próprio (fora do SettingsV2Shell): só confere que abre.
+    if (rota === "pipeline") continue;
+    if (ui === "d4") await expect(page.locator('[data-d4-part="sbody"]')).toHaveCount(1);
+    else await expect(page.locator('[data-d4-part="sbody"]')).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
