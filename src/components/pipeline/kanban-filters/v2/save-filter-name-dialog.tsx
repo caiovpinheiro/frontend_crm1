@@ -23,12 +23,15 @@ export function SaveFilterNameDialogD4({
   const inputId = React.useId();
   const errorId = `${inputId}-err`;
 
-  React.useEffect(() => {
+  // Ao abrir, começa vazio (ajuste durante o render, sem efeito em cascata).
+  const [wasOpen, setWasOpen] = React.useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (open) {
       setName("");
       setError(null);
     }
-  }, [open]);
+  }
 
   const submit = () => {
     const trimmed = name.trim();
