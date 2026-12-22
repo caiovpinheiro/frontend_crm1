@@ -103,6 +103,10 @@
 
 /* responsável (K07): avatar de 24 px e primeiro nome */
 .ui-d4 .d4-owner { min-height: 28px; max-width: 100%; padding: 0 8px 0 2px; gap: 6px; }
+/* sem responsável: o círculo cinza com X do protótipo ("Sem responsável", .b-f2-noav) no lugar do avatar; mesma pílula e mesma ação */
+.ui-d4 .d4-owner[data-empty] { color: var(--muted-foreground); }
+.ui-d4 .d4-owner-none { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--d-field); color: var(--muted-foreground); }
+.ui-d4 .d4-owner-none > svg { width: 14px; height: 14px; }
 
 /* ═══ Prévia da última mensagem (K10) ═══ */
 .ui-d4 .d4-prev { display: flex; align-items: flex-start; gap: 8px; min-width: 0; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 12px; background: var(--d-field, var(--muted)); color: var(--foreground); font: var(--d-type-label); font-weight: 400; text-align: left; text-decoration: none; }
@@ -379,14 +383,18 @@
    Aqui só muda o espaço: os textos usam os mesmos tamanhos da Inbox e das listas (--text-*), e quem
    reduz tudo por igual no computador é o --d-scale (d4-tokens.css). */
 @media (min-width: 761px) and (pointer: fine) {
-  .ui-d4 .d4-deal { --d4-kc-pad: 9px; --d4-kc-pad-x: 12px; --d4-kc-gap: 5px; --d4-kc-top: 36px; --d4-kc-st: 22px; --d4-kc-prev: 28px; --d4-kc-val: 22px; --d4-kc-tags: 26px; --d4-kc-foot: 33px; }
+  .ui-d4 .d4-deal { --d4-kc-pad: 9px; --d4-kc-pad-x: 12px; --d4-kc-gap: 5px; --d4-kc-top: 36px; --d4-kc-st: 22px; --d4-kc-prev: 28px; --d4-kc-val: 22px; --d4-kc-tags: 27px; --d4-kc-foot: 33px; }
   /* o respiro de 6px da lista (sombra/foco) fica dentro do quadro: sem rolagem lateral de sobra */
   .ui-d4 .d4-board { gap: 14px; margin-inline: -6px; padding-inline: 6px; scroll-padding-inline: 6px; }
-  /* Largura fixa mínima: com muitas etapas (ex.: Ganho e Perdido à vista) o quadro rola para o lado em vez de espremer os cards; com poucas, as colunas ainda preenchem até 384px. */
-  .ui-d4 .d4-col { flex: 1 0 296px; width: auto; min-width: 296px; max-width: 384px; gap: 9px; container: kcol / inline-size; }
+  /* Protótipo (d4-b.css, Kanban denso): as colunas dividem a largura (flex 1 1 0) entre 192 e 340px, ÷ 0,88 do --d-scale
+     = 218–386px aqui; com muitas etapas (ex.: Ganho e Perdido à vista) o quadro rola para o lado no mínimo. */
+  .ui-d4 .d4-col { flex: 1 1 0; width: auto; min-width: 218px; max-width: 386px; gap: 9px; container: kcol / inline-size; }
   .ui-d4 .d4-col-list { gap: 9px; }
   .ui-d4 .d4-col-head { gap: 7px; padding: 11px 14px; }
   .ui-d4 .d4-col-top { gap: 8px; }
+  /* nome 14px e soma 13px no protótipo ÷ 0,88 */
+  .ui-d4 .d4-col-name { font-size: var(--text-title-sm); line-height: var(--text-title-sm-lh); }
+  .ui-d4 .d4-col-sum { font-size: var(--text-body-lg); line-height: var(--text-body-lh); }
   .ui-d4 .d4-share { height: 5px; }
   .ui-d4 .d4-col-add { min-height: 36px; padding: 5px 12px; }
 
@@ -404,11 +412,12 @@
   .ui-d4 .d4-deal > .d4-prev .d4-count { min-width: 20px; height: 20px; font-size: var(--text-caption); }
   .ui-d4 .d4-deal > .d4-prev .d4-prev-m, .ui-d4 .d4-deal > .d4-prev .d4-prev-m .d4-meta { font-size: var(--text-caption); }
   .ui-d4 .d4-deal > .d4-tags { gap: 5px; }
-  .ui-d4 .d4-deal > .d4-tags .d4-tag { height: 26px; padding: 0 7px; font-size: var(--text-caption); }
+  .ui-d4 .d4-deal > .d4-tags .d4-tag { height: 27px; padding: 0 7px; font-size: var(--text-caption); }
   .ui-d4 .d4-deal > .d4-tags .d4-btn[data-variant="icon"] { width: 27px; height: 27px; }
   .ui-d4 .d4-deal > .d4-deal-foot { padding-top: 5px; font-size: var(--text-label); }
   .ui-d4 .d4-deal .d4-owner { min-height: 27px; height: 27px; padding: 0 9px 0 2px; gap: 7px; font-size: var(--text-label); }
   .ui-d4 .d4-deal .d4-owner .d4-avatar[data-size="xs"] { width: 23px; height: 23px; font-size: var(--text-micro); }
+  .ui-d4 .d4-deal .d4-owner .d4-owner-none { width: 23px; height: 23px; }
 
   /* coluna estreita: some o secundário (nº e data, legenda da participação, produto), não para o leitor de tela */
   @container kcol (max-width: 284px) {
@@ -473,6 +482,9 @@
 .ui-d4 .d4-pipe-head .d4-ph-do .d4-btn[data-variant="icon"] > svg { width: 20px; height: 20px; }
 @media (min-width: 1280px) {
   .ui-d4 .d4-pipe-head .d4-ph-search { min-width: 220px; }
+  /* Período só com o ícone (protótipo .b-f2-tb no cabeçalho de uma linha); com período ativo, o intervalo volta por extenso */
+  .ui-d4 .d4-pipe-head .d4-ph-find .d4-per-trigger:not([data-on="true"]) { position: relative; width: 40px; padding: 0; }
+  .ui-d4 .d4-pipe-head .d4-ph-find .d4-per-trigger:not([data-on="true"]) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (min-width: 761px) and (max-width: 1279px) {
   .ui-d4 .d4-pipe-head .d4-ph-id { flex: 0 1 auto; flex-wrap: nowrap; }

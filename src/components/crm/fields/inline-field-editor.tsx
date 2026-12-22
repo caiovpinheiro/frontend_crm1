@@ -17,6 +17,8 @@ import {
   IconCheck,
   IconX,
   IconLoader2,
+  IconPencil,
+  IconPlus,
 } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { apiUrl } from "@/lib/api";
@@ -55,6 +57,13 @@ export interface InlineFieldEditorProps {
   savePath?: string;
   /** Nome do campo para leitor de tela na nova interface (D4). Sem ele vale "Valor do campo". */
   label?: string;
+  /**
+   * Nova interface (D4), linhas de "Campos do negócio": lápis (ou "+" sem valor) à direita
+   * do valor, que abre a mesma edição. Sem permissão de editar, não aparece.
+   */
+  d4Pencil?: boolean;
+  /** Mostra isto no lugar do texto do valor (ex.: selo de destaque). Só com valor preenchido. */
+  displayNode?: React.ReactNode;
 }
 
 async function saveFieldValue(
@@ -98,6 +107,8 @@ export function InlineFieldEditor({
   editMode: _editMode = false,
   savePath,
   label,
+  d4Pencil = false,
+  displayNode,
 }: InlineFieldEditorProps) {
   const qc = useQueryClient();
   const d4 = useUiD4Active();
@@ -236,7 +247,8 @@ export function InlineFieldEditor({
     const isEmpty = !value?.trim();
     const displayValue = isEmpty
       ? placeholder
-      : formatDisplayValue(value!, fieldType);
+      : (displayNode ?? formatDisplayValue(value!, fieldType));
+    const name = label ?? fieldId;
 
     const row = (
       <div
@@ -268,6 +280,17 @@ export function InlineFieldEditor({
           </span>
         )}
         {!isEmpty && <CopyValueButton text={value!} />}
+        {d4 && d4Pencil && canEditEntity ? (
+          <button
+            type="button"
+            className="d4-ficha-fld-edit"
+            onClick={startEdit}
+            aria-label={isEmpty ? `Adicionar valor em ${name}` : `Editar ${name}`}
+            title={isEmpty ? "Adicionar valor" : "Editar"}
+          >
+            {isEmpty ? <IconPlus aria-hidden /> : <IconPencil aria-hidden />}
+          </button>
+        ) : null}
       </div>
     );
 

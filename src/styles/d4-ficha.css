@@ -20,6 +20,17 @@
 
 .ui-d4 .d4-ficha .d4-hero { margin: 0; padding: 14px 16px 16px; }
 
+/* ── Cartão azul (`.b-dhero`): botões no topo (Voltar à esquerda; ⋯, fixar e Fechar à direita), título embaixo ── */
+.ui-d4 .d4-hero-tools { display: flex; align-items: center; gap: 2px; min-width: 0; margin: -6px -8px -6px 0; }
+.ui-d4 .d4-hero-tools > .d4-hero-back { width: 32px; margin-left: -6px; padding: 0; }
+.ui-d4 .d4-hero-tools > .d4-hero-back:hover { color: var(--d4-hero-fg); }
+.ui-d4 .d4-hero-tools > .d4-hero-acts { margin-left: auto; }
+.ui-d4 .d4-hero .d4-hero-val { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-top: -4px; }
+.ui-d4 .d4-hero .d4-hero-val strong { font: 700 1.125rem/1.5rem var(--font-sans); }
+.ui-d4 .d4-hero-prob { color: var(--d4-hero-muted); font: var(--d-type-meta); }
+.ui-d4 .d4-hero-tagrow { display: flex; min-width: 0; }
+.ui-d4 .d4-hero-tagrow > .d4-ficha-tags { flex-wrap: wrap; }
+
 /* ── Perfil/Produto e visão ── */
 .ui-d4 .d4-ficha-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ui-d4 .d4-ficha-seg { display: flex; flex: none; gap: 2px; height: 40px; padding: 4px; border-radius: var(--radius-pill); background: var(--d-field); }
@@ -89,6 +100,28 @@
 .ui-d4 .d4-ficha-text > span { min-width: 0; overflow-wrap: anywhere; }
 .ui-d4 .d4-ficha-kv button[aria-label="Copiar"]:focus-visible { opacity: 1; }
 .ui-d4 .d4-ficha-hl { display: inline-flex; max-width: 100%; align-items: center; padding: 2px 8px; border-radius: var(--radius-pill); font: 600 0.75rem/1rem var(--font-sans); }
+
+/* ── Campos do negócio (protótipo `.f1-rows`): uma linha por campo, rótulo em cima, lápis à direita ── */
+.ui-d4 .d4-ficha-flds { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; margin: 0; }
+.ui-d4 .d4-ficha-fld { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 2px; min-width: 0; min-height: 44px; padding: 6px 0; border-bottom: 1px solid var(--d-divider); }
+.ui-d4 .d4-ficha-fld:last-child { border-bottom: 0; }
+.ui-d4 .d4-ficha-fld > dt { display: flex; align-items: baseline; gap: 2px; min-width: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-ficha-fld > dt > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.ui-d4 .d4-ficha-req { color: var(--status-danger-fg); font-weight: 600; }
+.ui-d4 .d4-ficha-fld > dd { display: flex; align-items: center; gap: 4px; min-width: 0; margin: 0; color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); overflow-wrap: anywhere; }
+.ui-d4 .d4-ficha-fld > dd > .group { flex: 1; min-width: 0; overflow: visible; }
+.ui-d4 .d4-ficha-fld > dd .group > button[data-legend-measure] { min-width: 0; min-height: 20px; padding: 0; border-radius: 4px; overflow: visible; color: inherit; font: inherit; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.ui-d4 .d4-ficha-fld > dd .group > button[data-legend-measure]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-ficha-fld > dd .group.italic { color: var(--muted-foreground); font: inherit; font-weight: 400; font-style: normal; opacity: 1; }
+.ui-d4 .d4-ficha-fld > dd > .d4-ed { flex: 1; }
+.ui-d4 .d4-ficha-fld-edit { display: inline-grid; flex: none; place-items: center; width: 32px; height: 32px; margin: -6px 0 -6px auto; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted-foreground); cursor: pointer; }
+.ui-d4 .d4-ficha-fld-edit:hover { background: var(--ctl-bg-hover); color: var(--foreground); }
+.ui-d4 .d4-ficha-fld-edit:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-ficha-fld-edit > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-ficha-morebtn { display: inline-flex; justify-self: start; align-items: center; gap: 6px; min-height: 32px; margin-left: -8px; padding: 0 8px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--primary-text); font: 600 0.8125rem/1.125rem var(--font-sans); cursor: pointer; }
+.ui-d4 .d4-ficha-morebtn:hover { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-ficha-morebtn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-ficha-morebtn > svg { flex: none; width: 16px; height: 16px; }
 
 /* ── Informação rastreada (tracked-info-section.tsx, mesma peça das duas interfaces) ── */
 .ui-d4 .d4-ficha-track > div { margin: 0; padding: 0; border: 0; }
@@ -178,4 +211,9 @@
   .ui-d4 .d4-co-acts > .d4-btn { min-height: 44px; }
   .ui-d4 .d4-ficha-lost > button:first-child, .ui-d4 .d4-ficha-back { min-height: 44px; }
   .ui-d4 .d4-ficha-group > .d4-ficha-grip { top: 6px; left: -6px; height: 44px; opacity: 1; }
+  .ui-d4 .d4-hero-tools { margin-block: -10px; }
+  .ui-d4 .d4-hero-tools button { min-width: 44px; min-height: 44px; }
+  .ui-d4 .d4-ficha-fld-edit { width: 44px; height: 44px; margin-block: -12px; }
+  .ui-d4 .d4-ficha-fld > dd .group > button[data-legend-measure] { min-height: 44px; margin-block: -12px; }
+  .ui-d4 .d4-ficha-morebtn { min-height: 44px; }
 }

@@ -99,42 +99,48 @@ describe("DealDetailPanel (D4) — cartão azul no desenho da ficha", () => {
   it("na página do negócio o título fica no cabeçalho da página, sem repetir no cartão", () => {
     renderPanel();
     expect(screen.getByRole("heading", { level: 1, name: deal.name })).toBeTruthy();
-    expect(document.querySelector(".d4-hero-title, .d4-hero-head")).toBeNull();
+    expect(document.querySelector(".d4-dws-side .d4-hero-title, .d4-dws-side .d4-hero-tools")).toBeNull();
   });
 
-  it("título, Voltar, mais ações, fixar e recolher na MESMA linha (painel/Flow)", () => {
+  it("painel/Flow: Voltar, mais ações e fixar no topo do cartão; título embaixo; sem recolher", () => {
     const onClose = renderPanel({ crmOnly: true }, vi.fn());
-    const head = document.querySelector(".d4-hero-head")!;
-    expect(head.querySelector(".d4-hero-title")?.textContent).toBe(deal.name);
-    for (const name of ["Voltar", "Mais ações", "Fixar painel", "Recolher cabeçalho"]) {
-      expect(within(head as HTMLElement).getByRole("button", { name })).toBeTruthy();
+    const tools = document.querySelector(".d4-hero-tools") as HTMLElement;
+    for (const name of ["Voltar", "Mais ações", "Fixar painel"]) {
+      expect(within(tools).getByRole("button", { name })).toBeTruthy();
     }
-    fireEvent.click(within(head as HTMLElement).getByRole("button", { name: "Voltar" }));
+    expect(document.querySelector(".d4-hero-top .d4-hero-title")?.textContent).toBe(deal.name);
+    expect(screen.queryByRole("button", { name: "Recolher cabeçalho" })).toBeNull();
+    fireEvent.click(within(tools).getByRole("button", { name: "Voltar" }));
     expect(onClose).toHaveBeenCalled();
-    // sem faixa só de botões e sem o recolher solto embaixo do cartão
-    expect(document.querySelector(".d4-hero-bar, .d4-hero-collapse")).toBeNull();
   });
 
-  it("recolher esconde o miolo e mantém o título; expandir volta", () => {
-    renderPanel({ crmOnly: true });
-    fireEvent.click(screen.getByRole("button", { name: "Recolher cabeçalho" }));
-    expect(document.querySelector(".d4-hero-val")).toBeNull();
-    expect(document.querySelector(".d4-hero-title")).toBeTruthy();
-    expect(window.localStorage.getItem("deal-aside-hero-collapsed")).toBe("1");
-    fireEvent.click(screen.getByRole("button", { name: "Expandir cabeçalho" }));
-    expect(document.querySelector(".d4-hero-val")).toBeTruthy();
-  });
-
-  it("miolo: etapa, responsável, valor, funil, Origem, Canal e Tags", () => {
+  it("miolo: etapa, responsável, valor, funil e etiquetas no cartão; Origem e Canal fora dele", () => {
     renderPanel();
     const hero = document.querySelector(".d4-dws-side .d4-hero") as HTMLElement;
     expect(within(hero).getByText("Proposta ▾")).toBeTruthy();
     expect(within(hero).getByText("Gestor Demo")).toBeTruthy();
     expect(hero.querySelector(".d4-hero-val")?.textContent).toMatch(/R\$\s?48\.000/);
+    expect(hero.querySelector(".d4-hero-prob")).toBeNull();
     expect(hero.querySelectorAll(".d4-hero-progress li")).toHaveLength(3);
-    const labels = [...hero.querySelectorAll(".d4-hero-kv dt")].map((n) => n.textContent);
-    expect(labels).toEqual(["Origem", "Canal", "Tags"]);
-    expect(within(hero).getByText("Quente")).toBeTruthy();
+    expect(hero.querySelector(".d4-hero-kv")).toBeNull();
+    expect(hero.querySelector(".d4-hero-tagrow")?.textContent).toBe("Quente");
+  });
+
+  it("vários negócios: linhas dos outros acima do cartão, sem o texto 'N negócios'", () => {
+    const onSelectDeal = vi.fn();
+    renderPanel({
+      crmOnly: true,
+      onSelectDeal,
+      siblingDeals: [
+        { id: "d1", number: 101, stageName: "Proposta" },
+        { id: "d2", number: 202, stageName: "Contato", pipelineName: "Vendas B2B" },
+      ],
+    });
+    expect(screen.queryByText(/toque para expandir/)).toBeNull();
+    const linhas = document.querySelectorAll(".d4-cas-deal");
+    expect(linhas).toHaveLength(1);
+    fireEvent.click(linhas[0]);
+    expect(onSelectDeal).toHaveBeenCalledWith("d2", 202);
   });
 
   it("perdido: aviso com o motivo e selo", () => {
@@ -153,12 +159,12 @@ describe("DealDetailPanel (D4) — cartão azul no desenho da ficha", () => {
 });
 
 describe("DealDetailPanel (D4) — blocos da lateral", () => {
-  it("Perfil/Produto e visão foco/compacta", () => {
+  it("Perfil/Produto sem a troca foco/compacta", () => {
     renderPanel();
     const bar = screen.getByRole("navigation", { name: "Alternar entre Perfil e Produto" });
     expect(within(bar).getByRole("button", { name: "Perfil" }).getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(within(bar).getByRole("button", { name: "Visão compacta" }));
-    expect(document.querySelector(".d4-ficha-kv")?.getAttribute("data-view")).toBe("compact");
+    expect(within(bar).queryByRole("button", { name: "Visão compacta" })).toBeNull();
+    expect(document.querySelector(".d4-ficha-kv")?.getAttribute("data-view")).toBe("focus");
     fireEvent.click(within(bar).getByRole("button", { name: "Produto" }));
     expect(screen.getByLabelText("Produtos do negócio")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Arrastar bloco Produtos" })).toBeTruthy();
@@ -178,22 +184,26 @@ describe("DealDetailPanel (D4) — blocos da lateral", () => {
     expect(within(block).queryByText("Nome")).toBeNull();
   });
 
-  it("Negócio: campos, motivo da perda, editar campos e configurar", () => {
-    renderPanel();
+  it("Negócio: valor, criado em e motivo da perda; Campos do negócio em linhas com lápis e configurar", () => {
+    renderPanel({ deal: { ...deal, createdAt: "2026-12-02T10:00:00Z" } });
     const block = screen.getByRole("region", { name: /^Negócio/ });
     const labels = [...block.querySelectorAll(".d4-ficha-kv dt")].map((n) => n.textContent);
-    expect(labels).toEqual(["Motivo da perda", "Segmento", "Observação"]);
-    expect(within(block).getByText("Motivo da perda")).toBeTruthy();
-    const edit = within(block).getByRole("button", { name: "Editar campos" });
-    fireEvent.click(edit);
-    expect(within(block).getByRole("button", { name: "Sair do modo edição" })).toBeTruthy();
-    fireEvent.click(within(block).getByRole("button", { name: "Configurar campos de negócio" }));
+    expect(labels).toEqual(["Valor", "Criado em", "Motivo da perda"]);
+    expect(within(block).getByText("02/12")).toBeTruthy();
+    const campos = screen.getByRole("region", { name: "Campos do negócio" });
+    expect([...campos.querySelectorAll(".d4-ficha-fld > dt")].map((n) => n.textContent)).toEqual(["Segmento", "Observação"]);
+    expect(campos.querySelector(".d4-ficha-kv")).toBeNull();
+    expect(within(campos).getByRole("button", { name: "Editar Segmento" })).toBeTruthy();
+    expect(within(campos).getByRole("button", { name: "Adicionar valor em Observação" })).toBeTruthy();
+    expect(within(campos).queryByText("+ Adicionar")).toBeNull();
+    fireEvent.click(within(campos).getByRole("button", { name: "Configurar campos de negócio" }));
     expect(screen.getByText("config do negócio")).toBeTruthy();
   });
 
-  it("sem campos do negócio o bloco Negócio não aparece; sem contato vinculado não há Origem", () => {
+  it("sem campos do negócio só fica o bloco Negócio; sem contato vinculado não há Origem", () => {
     renderPanel({ customFieldsSlot: [], deal: { ...deal, contactId: null } });
-    expect(screen.queryByRole("region", { name: /^Negócio/ })).toBeNull();
+    expect(screen.getByRole("region", { name: /^Negócio/ })).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Campos do negócio" })).toBeNull();
     const labels = [...document.querySelectorAll(".d4-ficha-kv dt")].map((n) => n.textContent);
     expect(labels).not.toContain("Origem");
     expect(screen.queryByText("Informação rastreada")).toBeNull();

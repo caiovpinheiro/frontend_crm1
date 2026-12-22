@@ -9,21 +9,27 @@ import {
 } from "@hello-pangea/dnd"
 import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
-import { D4Avatar, D4DealBadges, D4State, formatDealHeaderCaptionD4 } from "@/components/crm/d4"
 import {
-  D4DealHero,
-  D4DealHeroBody,
-  D4DealLostNote,
+  D4Avatar,
+  D4State,
+  formatBrlD4,
+  formatCalendarDateD4,
+  formatDealHeaderCaptionD4,
+} from "@/components/crm/d4"
+import {
+  D4DealCard,
   D4FichaBlock,
   D4FichaButton,
+  D4FichaField,
+  D4FichaFields,
   D4FichaHead,
   D4FichaHighlight,
   D4FichaList,
+  D4FichaMore,
   D4FichaRow,
   D4FichaTabs,
   d4DealTone,
   d4FichaWide,
-  type D4DealHeroFact,
   type D4FichaBlockProps,
 } from "@/components/crm/d4/d4-ficha"
 import { Row } from "@/components/crm/aside-row"
@@ -53,6 +59,8 @@ import {
   IconUser,
   IconX,
   IconAffiliate,
+  IconForms,
+  IconTags,
   IconWorld,
 } from "@tabler/icons-react"
 import { useAsideViewMode, type AsideViewMode } from "@/hooks/use-aside-view-mode"
@@ -142,6 +150,10 @@ export interface ContactDetails {
     departmentColor?: string | null
     /** Slot para renderizar as tags do negócio (add/remove). */
     dealTagsNode?: React.ReactNode
+    /** Data de criação do negócio (ISO), quando a API devolve. Nova interface: bloco "Negócio". */
+    createdAt?: string | null
+    /** Nova interface: menu ⋯ do cartão azul do negócio. */
+    menuSlot?: React.ReactNode
     customFields?: { fieldId: string; label: string; value: string | null }[]
   }[]
   financialStatus?: "success" | "lead" | "enterprise"
@@ -711,20 +723,19 @@ function DealInline({
 
 /**
  * Nova interface (D4): o negócio da conversa no cartão azul do protótipo
- * (`.b-dhero` da Inbox). Mesmos slots e dados do `DealInline`.
+ * (`.b-dhero` da Inbox) — a mesma peça da página do negócio e do Flow (`D4DealCard`).
+ * Recolhido (outros negócios do contato): uma linha que abre o cartão daquele negócio.
  */
 function DealHeroAsideD4({
   deal,
-  contact,
   collapsed = false,
-  onToggle,
+  onExpand,
   onClose,
 }: {
   deal: NonNullable<ContactDetails["deals"]>[number]
-  contact: ContactDetails
-  /** Com 2+ negócios: linha compacta até o atendente expandir. */
+  /** Com 2+ negócios: os que não estão abertos ficam numa linha. */
   collapsed?: boolean
-  onToggle?: () => void
+  onExpand?: () => void
   onClose?: () => void
 }) {
   const sorted = deal.funnelSegments
@@ -732,14 +743,13 @@ function DealHeroAsideD4({
     : []
   const idx = sorted.findIndex((s) => s.id === deal.stageId)
   const status = (deal.status ?? "OPEN").toUpperCase()
-  const tone = d4DealTone(status, idx)
   const stageLabel = deal.stageName ?? sorted[idx]?.name ?? "Sem etapa"
   const number = deal.number ?? null
   const pipeline = deal.pipelineName ?? "Funil de vendas"
 
   if (collapsed) {
     return (
-      <button type="button" className="d4-cas-deal" data-si={tone} onClick={onToggle} aria-expanded={false}>
+      <button type="button" className="d4-cas-deal" data-si={d4DealTone(status, idx)} onClick={onExpand} aria-expanded={false}>
         <span className="d4-sdot" aria-hidden="true" />
         <span className="d4-cas-deal-t">
           {number != null ? <span>#{number}</span> : null}
@@ -752,52 +762,27 @@ function DealHeroAsideD4({
     )
   }
 
-  const facts: D4DealHeroFact[] = []
-  if (deal.origin) facts.push({ label: "Origem", value: deal.origin })
-  if (contact.connection)
-    facts.push({
-      label: "Canal",
-      title: `Conversando por ${formatConnectionLabel(contact.connection)}`,
-      value: (
-        <>
-          <IconAffiliate aria-hidden size={12} /> {formatConnectionShort(contact.connection)}
-        </>
-      ),
-    })
-  if (deal.departmentName) facts.push({ label: "Departamento", value: deal.departmentName })
-  if (deal.dealTagsNode !== undefined)
-    facts.push({ label: "Tags", value: deal.dealTagsNode, wide: true, tags: true })
-
   return (
-    <>
-      <D4DealHero
-        tone={tone}
-        title={deal.title}
-        caption={
-          sorted.length > 0 && idx >= 0
-            ? formatDealHeaderCaptionD4(number ?? "—", pipeline, idx + 1, sorted.length)
-            : `${number != null ? `#${number} · ` : ""}${pipeline}`
-        }
-        onToggleCollapsed={onToggle}
-        collapseLabel="Recolher negócio"
-        onClose={onClose}
-      >
-        {/* O motivo da perda fica no aviso logo abaixo do cartão. */}
-        <D4DealBadges status={{ won: status === "WON", lostReason: status === "LOST" ? null : undefined }} />
-        <D4DealHeroBody
-          stage={deal.stageDropdownSlot}
-          stageLabel={stageLabel}
-          owner={deal.assigneeSlot}
-          value={deal.value}
-          segments={sorted}
-          stageIndex={idx}
-          status={status}
-          pipelineName={pipeline}
-          facts={facts}
-        />
-      </D4DealHero>
-      <D4DealLostNote reason={status === "LOST" ? deal.lostReason : null} />
-    </>
+    <D4DealCard
+      status={status}
+      stageIndex={idx}
+      title={deal.title}
+      caption={
+        sorted.length > 0 && idx >= 0
+          ? formatDealHeaderCaptionD4(number ?? "—", pipeline, idx + 1, sorted.length)
+          : `${number != null ? `#${number} · ` : ""}${pipeline}`
+      }
+      actions={deal.menuSlot}
+      onClose={onClose}
+      stage={deal.stageDropdownSlot}
+      stageLabel={stageLabel}
+      owner={deal.assigneeSlot}
+      value={deal.value}
+      segments={sorted}
+      pipelineName={pipeline}
+      tags={deal.dealTagsNode}
+      lostReason={deal.lostReason}
+    />
   )
 }
 
@@ -882,6 +867,8 @@ export function ContactAside({
   // Com 2+ negócios: seção de campos começa recolhida; atendente abre ao atender.
   const [dealFieldsSectionOpen, setDealFieldsSectionOpen] = useState(() => deals.length < 2)
   const [productsSectionOpen, setProductsSectionOpen] = useState(true)
+  // D4: "Mais N campos" do bloco Campos do negócio (campos fora do painel da Inbox).
+  const [dealFieldsMoreOpen, setDealFieldsMoreOpen] = useState(false)
 
   // Qual negócio está expandido no hero. Com 1 deal: sempre aberto.
   // Com 2+: começa recolhido; clique expande um de cada vez.
@@ -893,6 +880,7 @@ export function ContactAside({
   useEffect(() => {
     setExpandedDealId(deals.length === 1 ? deals[0]?.id ?? null : null)
     setDealFieldsSectionOpen(deals.length < 2)
+    setDealFieldsMoreOpen(false)
     setNativeValues({})
     setTrackedOverrides({})
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset só quando muda o conjunto de deals
@@ -1000,6 +988,8 @@ export function ContactAside({
       sectionOrder.filter((s) => {
         if (s === "negocios") return false
         if (SECTION_TAB[s] !== activeTab) return false
+        // D4: o bloco "Negócio" (valor, criado em, origem, canal) vive nesta seção; os campos decidem lá dentro.
+        if (d4 && s === "campos-negocio" && deals.length > 0 && !sectionHiddenMap["negocios"]) return true
         if (sectionHiddenMap[s]) return false
         if (s === "produtos" && deals.length === 0) return false
         if (
@@ -1017,6 +1007,7 @@ export function ContactAside({
       deals.length,
       resolvedDealPanelFields.length,
       resolvedDealConfig,
+      d4,
     ],
   )
 
@@ -1054,10 +1045,11 @@ export function ContactAside({
   if (d4) {
     const dealsHidden = !!sectionHiddenMap["negocios"]
     const showDeals = deals.length > 0 && !dealsHidden
-    // Com 1 negócio o cartão azul é o cabeçalho; nos outros casos, o contato.
-    const showHead = !showDeals || multiDeal
-    const openDeal = showDeals && (!multiDeal || expandedDealId === activeDeal?.id) ? activeDeal : undefined
-    const openDealFields = openDeal?.customFields ?? []
+    // O protótipo tem uma visão só (rótulo em cima, duas colunas); a compacta fica na interface atual.
+    const view: AsideViewMode = "focus"
+    // Campos do negócio aberto que não estão marcados para o painel da Inbox: ficam em "Mais N campos".
+    const panelFieldIds = new Set(resolvedDealPanelFields.map((f) => f.fieldId))
+    const extraDealFields = (activeDeal?.customFields ?? []).filter((f) => !panelFieldIds.has(f.fieldId))
 
     const editorValue = (
       f: ResolvedContactField,
@@ -1094,7 +1086,7 @@ export function ContactAside({
     ) =>
       groups.map((g) => {
         const list = (
-          <D4FichaList view={viewMode}>
+          <D4FichaList view={view}>
             {g.fields.map((f) => (
               <D4FichaRow key={f.fieldId} label={f.label} wide={d4FichaWide(f.value)}>
                 {editorValue(f, editMode, invalidateKeysOf(f))}
@@ -1180,7 +1172,7 @@ export function ContactAside({
           {contactConfigOpen && resolvedContactConfig ? (
             <div className="d4-ficha-config">{resolvedContactConfig}</div>
           ) : null}
-          <D4FichaList view={viewMode}>
+          <D4FichaList view={view}>
             {nativeRow("name", "Nome", contact.name, undefined, { wide: true })}
             {nativeRow("phone", "Telefone", contact.phone, "Adicionar telefone", {
               wide: true,
@@ -1228,7 +1220,7 @@ export function ContactAside({
               contactId={contact.contactId}
               editMode={contactEditMode}
               invalidateKeys={contactInvalidateKeys}
-              compact={viewMode === "compact"}
+              compact={false}
               onSaved={(key, v) => setTrackedOverrides((p) => ({ ...p, [key]: v }))}
             />
           </div>
@@ -1251,68 +1243,164 @@ export function ContactAside({
         </D4FichaBlock>
       ) : null
 
-    const dealFieldsSection = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) => (
+    const dealFieldRow = (f: ResolvedDealField) => {
+      const canEdit = !!f.entityType && !!f.entityId
+      const empty = !f.value || f.value === PLACEHOLDER
+      const hl = f.highlight ?? resolveHighlight(f.value, f.highlightRules)
+      const colors = hl ? SEVERITY_COLORS[hl.severity as HighlightSeverity] : null
+      const badge = hl && colors ? <D4FichaHighlight label={hl.label} bg={colors.bg} fg={colors.text} border={colors.border} /> : undefined
+      return (
+        <D4FichaField key={f.fieldId} label={f.label} empty={empty}>
+          {canEdit ? (
+            <InlineFieldEditor
+              fieldId={f.fieldId}
+              label={f.label}
+              fieldType={f.type}
+              fieldOptions={f.options ?? []}
+              value={f.value || null}
+              entityType={f.entityType!}
+              entityId={f.entityId!}
+              invalidateKeys={[["deal-detail-v2", f.entityId!]]}
+              onSaved={(v) => setFieldValues((prev) => ({ ...prev, [f.fieldId]: v }))}
+              textClassName="d4-ficha-val"
+              placeholder="Sem valor"
+              d4Pencil
+              displayNode={badge}
+            />
+          ) : (
+            badge ?? <span className={cn("d4-ficha-val", empty && "d4-ficha-empty")}>{empty ? "Sem valor" : f.value}</span>
+          )}
+        </D4FichaField>
+      )
+    }
+    const dealMoreId = `d4-deal-more-${activeDeal?.id ?? "none"}`
+    const showDealInfo = showDeals && !!activeDeal
+    const showDealFields =
+      !sectionHiddenMap["campos-negocio"] &&
+      (resolvedDealPanelFields.length > 0 || extraDealFields.length > 0 || !!resolvedDealConfig)
+
+    // Protótipo `ixDealAside`: bloco "Negócio" com Valor, Criado em, Origem e Canal em duas colunas.
+    const dealInfoBlock = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) =>
+      activeDeal ? (
+        <D4FichaBlock
+          title="Negócio"
+          icon={<IconBriefcase />}
+          meta={activeDeal.number != null ? <span>#{activeDeal.number}</span> : undefined}
+          dragHandleProps={dragHandleProps}
+        >
+          <D4FichaList view={view}>
+            <D4FichaRow label="Valor" empty={!(activeDeal.value && activeDeal.value > 0)}>
+              {activeDeal.value && activeDeal.value > 0 ? formatBrlD4(activeDeal.value) : "Sem valor definido"}
+            </D4FichaRow>
+            {activeDeal.createdAt && formatCalendarDateD4(activeDeal.createdAt) ? (
+              <D4FichaRow label="Criado em">{formatCalendarDateD4(activeDeal.createdAt)}</D4FichaRow>
+            ) : null}
+            {activeDeal.origin ? <D4FichaRow label="Origem">{activeDeal.origin}</D4FichaRow> : null}
+            {contact.connection ? (
+              <D4FichaRow label="Canal">
+                <span className="d4-ficha-text" title={`Conversando por ${formatConnectionLabel(contact.connection)}`}>
+                  <ChannelTypeIcon type={contact.connection.type} size={14} />
+                  <span>{formatConnectionShort(contact.connection)}</span>
+                </span>
+              </D4FichaRow>
+            ) : null}
+            {activeDeal.departmentName ? <D4FichaRow label="Departamento">{activeDeal.departmentName}</D4FichaRow> : null}
+          </D4FichaList>
+        </D4FichaBlock>
+      ) : null
+
+    const dealFieldsBlock = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) => (
       <D4FichaBlock
-        title="Negócio"
-        icon={<IconBriefcase />}
+        title="Campos do negócio"
+        icon={<IconForms />}
+        meta={showDealInfo || activeDeal?.number == null ? undefined : <span>#{activeDeal.number}</span>}
         open={dealFieldsSectionOpen}
         onToggle={() => setDealFieldsSectionOpen((v) => !v)}
         dragHandleProps={dragHandleProps}
-        meta={deals
-          .filter((d) => d.number != null)
-          .map((d) =>
-            multiDeal ? (
-              <button
-                key={d.id}
-                type="button"
-                aria-pressed={activeDeal?.id === d.id}
-                title={`Ver campos do negócio #${d.number}`}
-                onClick={() => {
-                  setExpandedDealId(d.id)
-                  setDealFieldsSectionOpen(true)
-                }}
-              >
-                #{d.number}
-              </button>
-            ) : (
-              <span key={d.id}>#{d.number}</span>
-            ),
-          )}
         actions={
-          <>
-            <RequirePermission permission="deal:edit">
-              <D4FichaButton
-                label={dealFieldsEditMode ? "Sair do modo edição" : "Editar campos de negócio"}
-                data-active={dealFieldsEditMode || undefined}
-                onClick={() => setDealFieldsEditMode((v) => !v)}
-              >
-                {dealFieldsEditMode ? <IconX aria-hidden /> : <IconPencil aria-hidden />}
-              </D4FichaButton>
-            </RequirePermission>
-            {resolvedDealConfig && (
-              <D4FichaButton
-                label={dealConfigOpen ? "Fechar configurações" : "Configurar campos de negócio"}
-                data-active={dealConfigOpen || undefined}
-                onClick={() => setDealConfigOpen((v) => !v)}
-              >
-                {dealConfigOpen ? <IconX aria-hidden /> : <IconSettings aria-hidden />}
-              </D4FichaButton>
-            )}
-          </>
+          resolvedDealConfig ? (
+            <D4FichaButton
+              label={dealConfigOpen ? "Fechar configurações" : "Configurar campos de negócio"}
+              data-active={dealConfigOpen || undefined}
+              onClick={() => setDealConfigOpen((v) => !v)}
+            >
+              {dealConfigOpen ? <IconX aria-hidden /> : <IconSettings aria-hidden />}
+            </D4FichaButton>
+          ) : undefined
         }
       >
         {dealConfigOpen && resolvedDealConfig ? (
           <div className="d4-ficha-config">{resolvedDealConfig}</div>
         ) : null}
-        {resolvedDealPanelFields.length > 0 ? (
-          fieldGroups(dealFieldGroups, dealFieldsEditMode, (f) => [["deal-detail-v2", f.entityId!]])
-        ) : (
+        {dealFieldGroups.map((g) => {
+          const list = <D4FichaFields>{g.fields.map(dealFieldRow)}</D4FichaFields>
+          if (!g.title) return <div key={g.id}>{list}</div>
+          return (
+            <CustomFieldGroupBlock
+              key={g.id}
+              storageKey={`aside_grupos:inbox_lead_v2:${g.id}`}
+              title={g.title}
+              collapsedInitial={g.collapsedDefault}
+            >
+              {list}
+            </CustomFieldGroupBlock>
+          )
+        })}
+        {extraDealFields.length > 0 ? (
+          <>
+            {dealFieldsMoreOpen ? (
+              <D4FichaFields id={dealMoreId} label="Outros campos do negócio">
+                {extraDealFields.map((f) => {
+                  const empty = !f.value || f.value === PLACEHOLDER
+                  return (
+                    <D4FichaField key={f.fieldId} label={f.label} empty={empty}>
+                      <span className={cn("d4-ficha-val", empty && "d4-ficha-empty")}>{empty ? "Sem valor" : f.value}</span>
+                    </D4FichaField>
+                  )
+                })}
+              </D4FichaFields>
+            ) : null}
+            <D4FichaMore
+              hidden={extraDealFields.length}
+              open={dealFieldsMoreOpen}
+              onToggle={() => setDealFieldsMoreOpen((v) => !v)}
+              controls={dealMoreId}
+            />
+          </>
+        ) : null}
+        {resolvedDealPanelFields.length === 0 && extraDealFields.length === 0 ? (
           <p className="d4-ficha-none">
             {deals.length === 0 ? "Nenhum negócio vinculado a esta conversa." : "Nenhum campo do negócio para mostrar aqui."}
           </p>
-        )}
+        ) : null}
       </D4FichaBlock>
     )
+
+    // Negócio e Campos do negócio andam juntos ao arrastar; a alça fica no primeiro que aparecer.
+    const dealFieldsSection = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) => (
+      <>
+        {showDealInfo ? dealInfoBlock(dragHandleProps) : null}
+        {showDealFields ? dealFieldsBlock(showDealInfo ? null : dragHandleProps) : null}
+      </>
+    )
+
+    const tagsBlock =
+      activeTab === "perfil" && (contactTagsNode || tagsNode) ? (
+        <D4FichaBlock title="Tags" icon={<IconTags />}>
+          <D4FichaList view={view}>
+            {contactTagsNode ? (
+              <D4FichaRow label="Do contato" wide>
+                {contactTagsNode}
+              </D4FichaRow>
+            ) : null}
+            {tagsNode ? (
+              <D4FichaRow label="Da conversa" wide>
+                {tagsNode}
+              </D4FichaRow>
+            ) : null}
+          </D4FichaList>
+        </D4FichaBlock>
+      ) : null
 
     return (
       <aside
@@ -1322,41 +1410,33 @@ export function ContactAside({
       >
         <div data-d4-part="cas-in" className="d4-ficha relative flex min-h-0 flex-1 flex-col overflow-hidden">
           <div className="d4-cas-top">
-            {showHead ? (
+            {/* Com negócio, o cartão azul vem direto (com Fechar no topo dele); sem negócio, o cabeçalho do contato. */}
+            {!showDeals ? (
               <D4FichaHead
                 avatar={
                   <D4Avatar name={contact.name} seed={contact.contactId} size="lg" channel={channel ?? contact.connection?.type?.toLowerCase()} srLabel={false} />
                 }
                 title={contact.name}
-                meta={
-                  showDeals
-                    ? `${deals.length} negócios — toque para expandir`
-                    : [contact.contactNumber != null ? `Contato #${contact.contactNumber}` : "Contato", connectionText ?? (channel ? channelTypeLabel(channel) : null)]
-                        .filter(Boolean)
-                        .join(" · ")
-                }
+                meta={[contact.contactNumber != null ? `Contato #${contact.contactNumber}` : "Contato", connectionText ?? (channel ? channelTypeLabel(channel) : null)]
+                  .filter(Boolean)
+                  .join(" · ")}
                 actions={headerActionsNode}
                 onClose={onToggleCollapse}
               />
             ) : headerActionsNode ? (
               <div className="d4-ficha-quick">{headerActionsNode}</div>
             ) : null}
-            {showDeals
-              ? deals.map((deal) => (
-                  <DealHeroAsideD4
-                    key={deal.id}
-                    deal={deal}
-                    contact={contact}
-                    collapsed={multiDeal && expandedDealId !== deal.id}
-                    onToggle={
-                      multiDeal
-                        ? () => setExpandedDealId((cur) => (cur === deal.id ? null : deal.id))
-                        : undefined
-                    }
-                    onClose={multiDeal ? undefined : onToggleCollapse}
-                  />
-                ))
-              : null}
+            {showDeals && activeDeal ? (
+              <>
+                {/* Outros negócios do contato: linha recolhida; tocar abre o cartão dele. */}
+                {deals
+                  .filter((deal) => deal.id !== activeDeal.id)
+                  .map((deal) => (
+                    <DealHeroAsideD4 key={deal.id} deal={deal} collapsed onExpand={() => setExpandedDealId(deal.id)} />
+                  ))}
+                <DealHeroAsideD4 key={activeDeal.id} deal={activeDeal} onClose={onToggleCollapse} />
+              </>
+            ) : null}
           </div>
 
           <D4FichaTabs
@@ -1364,29 +1444,10 @@ export function ContactAside({
             items={D4_TAB_ITEMS}
             value={activeTab}
             onChange={setActiveTab}
-            view={viewMode}
-            onViewChange={setViewMode}
           />
 
           <div data-d4-part="aside" className="d4-ficha-pane aside-scrollbar">
             {siteContextNode}
-            {openDeal && openDealFields.length > 0 ? (
-              <D4FichaBlock
-                title={`Campos do negócio${openDeal.number != null ? ` #${openDeal.number}` : ""}`}
-                icon={<IconBriefcase />}
-              >
-                <D4FichaList view={viewMode}>
-                  {openDealFields.map((f) => {
-                    const empty = !f.value || f.value === PLACEHOLDER
-                    return (
-                      <D4FichaRow key={f.fieldId} label={f.label} empty={empty} wide={!empty && d4FichaWide(f.value)}>
-                        {empty ? "Não informado" : f.value}
-                      </D4FichaRow>
-                    )
-                  })}
-                </D4FichaList>
-              </D4FichaBlock>
-            ) : null}
             <DragDropContext onDragEnd={handleDragEnd}>
               <Droppable droppableId="aside-sections">
                 {(droppableProvided) => (
@@ -1418,7 +1479,8 @@ export function ContactAside({
                 )}
               </Droppable>
             </DragDropContext>
-            {tabbedSections.length === 0 ? (
+            {tagsBlock}
+            {tabbedSections.length === 0 && !tagsBlock ? (
               <D4State
                 headingLevel={3}
                 icon={activeTab === "produto" ? IconPackage : IconUser}

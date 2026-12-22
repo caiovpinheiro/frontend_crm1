@@ -31,7 +31,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("PipelineHeader D4", () => {
-  it("ordem da linha: funil, busca, período, salvos, visões, mais ações e Novo negócio", () => {
+  it("ordem da linha: funil, busca, período, salvos, visões, Novo negócio e mais ações (protótipo)", () => {
     const onView = vi.fn();
     const onNew = vi.fn();
     const { container } = render(<PipelineHeader {...props} activeView="flow" onViewChange={onView} onNewDeal={onNew} />);
@@ -45,8 +45,8 @@ describe("PipelineHeader D4", () => {
       "Kanban",
       "Flow",
       "Lista",
-      "Mais ações",
       "Novo negócio",
+      "Mais ações",
     ]);
     const views = within(main).getByRole("group", { name: "Visão do funil" });
     expect(within(views).getByRole("button", { name: "Flow" }).getAttribute("aria-pressed")).toBe("true");

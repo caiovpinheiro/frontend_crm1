@@ -21,6 +21,7 @@ import {
 
 import { cn } from "@/lib/utils";
 
+import { D4DealBadges } from "./d4-deal-pieces";
 import { formatBrlD4 } from "./format";
 
 /* ───────── Botões da ficha ───────── */
@@ -83,8 +84,9 @@ export interface D4DealHeroProps {
 }
 
 /**
- * Cartão azul do negócio. Título e botões ficam na MESMA linha: o título quebra
- * em até 2 linhas (inteiro no `title`) e os botões, presos à 1ª linha, nunca somem.
+ * Cartão azul do negócio (protótipo `.b-dhero`): no topo, a linha de botões (Voltar à
+ * esquerda; ⋯, fixar, recolher e Fechar à direita); embaixo, o título em até 2 linhas
+ * (inteiro no `title`) e a legenda.
  */
 export function D4DealHero({
   tone,
@@ -103,35 +105,38 @@ export function D4DealHero({
   children,
 }: D4DealHeroProps) {
   const toggleLabel = collapsed ? expandLabel : collapseLabel;
+  const tools = !!(onBack || actions || onToggleCollapsed || onClose);
   return (
     <header className={cn("d4-hero", className)} data-si={tone} data-d4-in-page={title ? undefined : ""}>
+      {tools ? (
+        <div className="d4-hero-tools">
+          {onBack ? (
+            <D4FichaButton label="Voltar" className="d4-hero-back" onClick={onBack}>
+              <IconArrowLeft aria-hidden />
+            </D4FichaButton>
+          ) : null}
+          {actions || onToggleCollapsed || onClose ? (
+            <div className="d4-hero-acts">
+              {actions}
+              {onToggleCollapsed ? (
+                <D4FichaButton label={toggleLabel} aria-expanded={!collapsed} onClick={onToggleCollapsed}>
+                  {collapsed ? <IconChevronDown aria-hidden /> : <IconChevronUp aria-hidden />}
+                </D4FichaButton>
+              ) : null}
+              {onClose ? (
+                <D4FichaButton label={closeLabel} title="Fechar" onClick={onClose}>
+                  <IconX aria-hidden />
+                </D4FichaButton>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       {title ? (
         <div className="d4-hero-top">
-          <div className="d4-hero-head">
-            {onBack ? (
-              <D4FichaButton label="Voltar" className="d4-hero-back" onClick={onBack}>
-                <IconArrowLeft aria-hidden />
-              </D4FichaButton>
-            ) : null}
-            <h2 id={titleId} className="d4-hero-title" title={title}>
-              {title}
-            </h2>
-            {actions || onToggleCollapsed || onClose ? (
-              <div className="d4-hero-acts">
-                {actions}
-                {onToggleCollapsed ? (
-                  <D4FichaButton label={toggleLabel} aria-expanded={!collapsed} onClick={onToggleCollapsed}>
-                    {collapsed ? <IconChevronDown aria-hidden /> : <IconChevronUp aria-hidden />}
-                  </D4FichaButton>
-                ) : null}
-                {onClose ? (
-                  <D4FichaButton label={closeLabel} title="Fechar" onClick={onClose}>
-                    <IconX aria-hidden />
-                  </D4FichaButton>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
+          <h2 id={titleId} className="d4-hero-title" title={title}>
+            {title}
+          </h2>
           {caption ? <p className="d4-hero-cap">{caption}</p> : null}
         </div>
       ) : null}
@@ -160,6 +165,8 @@ export function D4DealHeroBody({
   stageIndex,
   status,
   pipelineName,
+  probability,
+  tags,
   facts = [],
 }: {
   /** Botão que troca a etapa; sem ele aparece só o nome (`stageLabel`). */
@@ -172,6 +179,10 @@ export function D4DealHeroBody({
   stageIndex: number;
   status?: string | null;
   pipelineName?: string | null;
+  /** "% de probabilidade" ao lado do valor. Só quando a API devolver; sem ela, só o valor. */
+  probability?: number | null;
+  /** Faixa de etiquetas do negócio (chips e "+"), no fim do cartão. */
+  tags?: React.ReactNode;
   facts?: readonly D4DealHeroFact[];
 }) {
   const lost = (status ?? "").toUpperCase() === "LOST";
@@ -190,6 +201,7 @@ export function D4DealHeroBody({
       </div>
       <p className="d4-hero-val">
         <strong>{value && value > 0 ? formatBrlD4(value) : "Sem valor definido"}</strong>
+        {probability != null ? <span className="d4-hero-prob">{probability}% de probabilidade</span> : null}
       </p>
       {segments.length > 0 ? (
         <ol className="d4-hero-progress" aria-label={`Progresso no funil ${pipelineName ?? ""}`.trim()}>
@@ -218,6 +230,7 @@ export function D4DealHeroBody({
           ))}
         </dl>
       ) : null}
+      {tags ? <div className="d4-hero-tagrow">{tags}</div> : null}
     </>
   );
 }
@@ -234,6 +247,165 @@ export function D4DealLostNote({ reason }: { reason?: string | null }) {
         <p className="d4-callout-text">{text}</p>
       </div>
     </div>
+  );
+}
+
+/* ───────── Cartão do negócio: a mesma peça na Inbox, na página do negócio e no Flow ───────── */
+
+export interface D4DealCardProps {
+  /** OPEN, WON ou LOST: cor da etapa, selos e aviso da perda. */
+  status?: string | null;
+  /** Posição da etapa atual em `segments` (-1 sem funil carregado). */
+  stageIndex: number;
+  /** Sem título, o cartão mostra só o miolo (página do negócio: título no cabeçalho da página). */
+  title?: string;
+  titleId?: string;
+  caption?: React.ReactNode;
+  onBack?: () => void;
+  /** ⋯ e fixar, antes do Fechar. */
+  actions?: React.ReactNode;
+  onClose?: () => void;
+  closeLabel?: string;
+  /** Selos de ganho/perda dentro do cartão. Na página do negócio eles ficam no cabeçalho da página. */
+  badges?: boolean;
+  /** Botão que troca a etapa; sem ele aparece só o nome. */
+  stage?: React.ReactNode;
+  stageLabel: string;
+  owner?: React.ReactNode;
+  value?: number | null;
+  /** Só quando a API devolver a probabilidade da etapa. */
+  probability?: number | null;
+  segments?: readonly { id: string; name: string }[];
+  pipelineName?: string | null;
+  /** Etiquetas do negócio (chips e "+"). */
+  tags?: React.ReactNode;
+  /** Motivo da perda: aviso logo abaixo do cartão. */
+  lostReason?: string | null;
+}
+
+/**
+ * Cartão azul do negócio (protótipo `heroBody`): botões no topo, título e legenda, etapa
+ * com o responsável, valor, faixa do funil e etiquetas. Só desenho: etapa, responsável e
+ * etiquetas chegam prontos de quem usa, com as mesmas chamadas e permissões de antes.
+ */
+export function D4DealCard({
+  status,
+  stageIndex,
+  title,
+  titleId,
+  caption,
+  onBack,
+  actions,
+  onClose,
+  closeLabel,
+  badges = true,
+  stage,
+  stageLabel,
+  owner,
+  value,
+  probability,
+  segments = [],
+  pipelineName,
+  tags,
+  lostReason,
+}: D4DealCardProps) {
+  const st = (status ?? "OPEN").toUpperCase();
+  return (
+    <>
+      <D4DealHero
+        tone={d4DealTone(st, stageIndex)}
+        title={title}
+        titleId={titleId}
+        caption={caption}
+        onBack={onBack}
+        actions={actions}
+        onClose={onClose}
+        closeLabel={closeLabel}
+      >
+        {/* O motivo da perda fica no aviso logo abaixo do cartão. */}
+        {badges ? <D4DealBadges status={{ won: st === "WON", lostReason: st === "LOST" ? null : undefined }} /> : null}
+        <D4DealHeroBody
+          stage={stage}
+          stageLabel={stageLabel}
+          owner={owner}
+          value={value}
+          probability={probability}
+          segments={segments}
+          stageIndex={stageIndex}
+          status={st}
+          pipelineName={pipelineName}
+          tags={tags}
+        />
+      </D4DealHero>
+      <D4DealLostNote reason={st === "LOST" ? lostReason : null} />
+    </>
+  );
+}
+
+/* ───────── Campos do negócio (protótipo `.f1-rows`) ───────── */
+
+/** Lista de campos: uma linha por campo, rótulo em cima e valor embaixo, com o lápis à direita. */
+export function D4FichaFields({ id, label, children }: { id?: string; label?: string; children: React.ReactNode }) {
+  return (
+    <dl id={id} className="d4-ficha-flds" aria-label={label}>
+      {children}
+    </dl>
+  );
+}
+
+export function D4FichaField({
+  label,
+  required = false,
+  empty = false,
+  children,
+}: {
+  label: string;
+  /** Asterisco no rótulo. Só quando a API disser que o campo é obrigatório. */
+  required?: boolean;
+  empty?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="d4-ficha-fld" data-empty={empty ? "" : undefined}>
+      <dt>
+        <span>{label}</span>
+        {required ? (
+          <>
+            <span className="d4-ficha-req" aria-hidden="true">
+              *
+            </span>
+            <span className="d4-sr"> (obrigatório)</span>
+          </>
+        ) : null}
+      </dt>
+      <dd>{children}</dd>
+    </div>
+  );
+}
+
+/** "Mais N campos" / "Mostrar menos": abre e fecha os campos que ficam fora do painel. */
+export function D4FichaMore({
+  hidden,
+  open,
+  onToggle,
+  controls,
+}: {
+  hidden: number;
+  open: boolean;
+  onToggle: () => void;
+  controls?: string;
+}) {
+  return (
+    <button
+      type="button"
+      className="d4-ficha-morebtn"
+      aria-expanded={open}
+      aria-controls={open ? controls : undefined}
+      onClick={onToggle}
+    >
+      {open ? <IconChevronUp aria-hidden /> : <IconChevronDown aria-hidden />}
+      <span>{open ? "Mostrar menos" : hidden === 1 ? "Mais 1 campo" : `Mais ${hidden} campos`}</span>
+    </button>
   );
 }
 

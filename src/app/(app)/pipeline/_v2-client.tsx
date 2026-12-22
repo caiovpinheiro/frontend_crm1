@@ -45,7 +45,7 @@ import { PageTourButton, startPageTour } from "@/features/product-tour";
 import { KanbanColumn } from "@/components/crm/kanban-column";
 import { DealCard } from "@/components/crm/deal-card";
 import { DealCardD4, DealCardD4TagsTrigger } from "@/components/crm/deal-card-d4";
-import { D4OwnerPill, type D4StageTone } from "@/components/crm/d4";
+import { D4OwnerEmptyPill, D4OwnerPill, type D4StageTone } from "@/components/crm/d4";
 import { formatBrlD4 } from "@/components/crm/d4/format";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { DealStageD4 } from "@/components/crm/deal-slots-d4";
@@ -941,6 +941,7 @@ export default function KanbanV2ClientPage({
         lostReason:
           (dealDetail as { lostReason?: string | null }).lostReason ?? null,
         tracked: pickTrackedAttribution(dealContact),
+        createdAt: dealDetail.createdAt ?? null,
       };
     }
 
@@ -2732,7 +2733,7 @@ const BoardDealCard = memo(function BoardDealCard({
                   imageUrl={raw.owner.avatarUrl ?? null}
                 />
               ) : (
-                <span className="d4-btn" data-variant="ghost">+ Responsável</span>
+                <D4OwnerEmptyPill />
               )
             }
           />
