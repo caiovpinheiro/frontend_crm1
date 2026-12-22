@@ -166,7 +166,7 @@ describe("DealCardD4", () => {
   it("selos de negócio aberto: ação vencida; 'Parado' só com os dias (K08)", () => {
     const t = text(render({ deal }));
     expect(t).toContain("Ação vencida");
-    // O board só manda `isRotting`, sem os dias: o selo ficava em quase todo
+    // Sem `stageEnteredAt` (backend antigo), só `isRotting`: o selo ficava em quase todo
     // card. Sem a contagem, ele não aparece.
     expect(deal.isRotting).toBe(true);
     expect(t).not.toContain("Parado");
@@ -330,5 +330,66 @@ describe("DealCardD4", () => {
     expect(text(render({ deal: { ...none, pendingActivities: undefined } }))).not.toContain("Sem próxima ação");
     expect(text(render({ deal: { ...none, status: "WON" } }))).not.toContain("Sem próxima ação");
     expect(text(render({ deal: { ...none, status: "LOST" } }))).not.toContain("Sem próxima ação");
+  });
+  describe("campos do board #449 (opcionais)", () => {
+    const DAY = 86_400_000;
+    const ago = (n: number) => new Date(Date.now() - n * DAY).toISOString();
+
+    it("sem os campos, nada novo aparece", () => {
+      const out = render({ deal });
+      expect(out).not.toContain("d4-kc-auto");
+      expect(out).not.toContain("d4-deal-days");
+      expect(text(out)).not.toContain("na etapa");
+    });
+
+    it("automação: nome · passo N/M; pausada", () => {
+      const run = { automationName: "Boas-vindas", stepIndex: 3, stepCount: 5, status: "RUNNING" };
+      const t = text(render({ deal: { ...deal, automationRun: run } }));
+      expect(t).toContain("Boas-vindas");
+      expect(t).toContain("passo 3/5");
+      const paused = render({ deal: { ...deal, automationRun: { ...run, status: "PAUSED" } } });
+      expect(paused).toContain('class="d4-kc-auto" data-paused=""');
+      expect(text(paused)).toContain("pausada");
+      const noStep = text(render({ deal: { ...deal, automationRun: { ...run, stepIndex: null } } }));
+      expect(noStep).not.toContain("passo");
+    });
+
+    it("próxima ação com título e prazo; vencida em vermelho; null = Sem próxima ação", () => {
+      const base = { ...deal, hasOverdueActivity: false, pendingActivities: 1 };
+      const next = { type: "MEETING", title: "Reunião de fechamento", dueAt: null, overdue: false };
+      const out = render({ deal: { ...base, nextActivity: next } });
+      expect(text(out)).toContain("Reunião de fechamento");
+      expect(text(out)).not.toContain("Sem próxima ação");
+      const late = render({
+        deal: { ...base, nextActivity: { ...next, dueAt: `${YEAR}-12-07T15:00:00`, overdue: true } },
+      });
+      expect(late).toContain('data-d4-tone="danger"');
+      expect(text(late)).toContain("atrasada · 07/12");
+      expect(text(late)).toContain("Ação vencida");
+      expect(text(render({ deal: { ...base, nextActivity: null } }))).toContain("Sem próxima ação");
+      expect(text(render({ deal: { ...base, status: "WON", nextActivity: next } }))).not.toContain("Reunião");
+    });
+
+    it("N d na etapa e 'Parado há N d' (isRotting + dias na etapa)", () => {
+      const calm = text(render({ deal: { ...deal, isRotting: false, stageEnteredAt: ago(4) } }));
+      expect(calm).toContain("4 d na etapa");
+      expect(calm).not.toContain("Parado");
+      const stale = text(render({ deal: { ...deal, isRotting: true, stageEnteredAt: ago(12) } }));
+      expect(stale).toContain("Parado há 12 d");
+      expect(text(render({ deal: { ...deal, isRotting: true, stageEnteredAt: null } }))).not.toContain("Parado");
+      expect(text(render({ deal: { ...deal, stageEnteredAt: ago(0) } }))).not.toContain("na etapa");
+      expect(text(render({ deal: { ...deal, status: "WON", stageEnteredAt: ago(4) } }))).not.toContain("na etapa");
+    });
+
+    it("ganho com a data (closedAt)", () => {
+      const t = text(render({ deal: { ...deal, status: "WON", closedAt: `${YEAR}-12-08T15:00:00` } }));
+      expect(t).toContain("Ganho · 08/12");
+    });
+
+    it("canal em maiúsculo vira a chave minúscula (WhatsApp verde)", () => {
+      const out = render({ deal: { ...deal, channel: "WHATSAPP" } });
+      expect(out).toContain('data-d4-channel="whatsapp"');
+      expect(out).not.toContain('data-d4-channel="WHATSAPP"');
+    });
   });
 });

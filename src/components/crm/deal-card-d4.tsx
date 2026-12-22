@@ -1,7 +1,17 @@
 "use client"
 
 import { memo } from "react"
-import { IconCalendarPlus, IconPlus } from "@tabler/icons-react"
+import {
+  IconBrandWhatsapp,
+  IconCalendarEvent,
+  IconCalendarPlus,
+  IconCheckbox,
+  IconMail,
+  IconPhone,
+  IconPlayerPause,
+  IconPlus,
+  IconSettingsAutomation,
+} from "@tabler/icons-react"
 
 import { cn } from "@/lib/utils"
 import { useJustArrived } from "@/lib/just-arrived"
@@ -15,7 +25,9 @@ import {
   D4ProductValue,
   D4Tag,
   D4UnreadCount,
+  daysSinceD4,
   formatCalendarDateD4,
+  formatDueD4,
   formatMessageTimeD4,
   splitTagsD4,
   type D4TagItem,
@@ -48,6 +60,15 @@ interface DealCardD4Props {
   isSelected?: boolean
   onToggleSelect?: () => void
   selectionMode?: boolean
+}
+
+/** Ícone da próxima ação por tipo (protótipo, `TYPE_IC` em d4-b.js). */
+const NEXT_ICON: Record<string, typeof IconCheckbox> = {
+  MEETING: IconCalendarEvent,
+  CALL: IconPhone,
+  EMAIL: IconMail,
+  WHATSAPP: IconBrandWhatsapp,
+  TASK: IconCheckbox,
 }
 
 function dealOpenHref(deal: Deal): string {
@@ -103,10 +124,30 @@ export const DealCardD4 = memo(function DealCardD4({
   const { visible, hidden } = splitTagsD4(tags)
   const msg = deal.message
   const msgTime = msg ? (msg.at ? formatMessageTimeD4(msg.at) : msg.time) : ""
-  // Ganho/perdido não têm próxima ação (o selo fecha o card); sem o campo
-  // (backend antigo), nada é afirmado.
+  const open = status === "OPEN"
+  // Próxima ação (backend #449): com a tarefa, título e prazo; `null` = nenhuma
+  // pendente. Sem o campo (backend antigo), vale a contagem do board. Ganho e
+  // perdido não têm próxima ação (o selo fecha o card).
+  const next = open ? deal.nextActivity : undefined
   const noNextAction =
-    status === "OPEN" && deal.pendingActivities === 0 && !deal.hasOverdueActivity
+    open &&
+    (deal.nextActivity === null ||
+      (deal.nextActivity === undefined && deal.pendingActivities === 0 && !deal.hasOverdueActivity))
+  const overdue = open && (!!deal.hasOverdueActivity || !!next?.overdue)
+  const NextIcon = next ? (NEXT_ICON[next.type?.toUpperCase()] ?? IconCheckbox) : IconCheckbox
+  const nextWhen = next ? formatDueD4(next.dueAt, next.overdue) : ""
+  // Dias na etapa (backend #449, `stageEnteredAt`). Sem a data, nada aparece.
+  const stageDays = open ? daysSinceD4(deal.stageEnteredAt) : null
+  // "Parado há N d" (K08): como no protótipo, o selo é um sinal do dado
+  // (`isRotting`, regra de dias parados da etapa no backend) e a contagem é a
+  // dos dias na etapa. Sem a data de entrada, não aparece (só "Parado" virava
+  // ruído em quase todo card).
+  const staleDays = open && deal.isRotting && stageDays ? stageDays : null
+  const auto = deal.automationRun ?? null
+  const autoPaused = auto?.status?.toUpperCase() === "PAUSED"
+  const autoStep =
+    auto && auto.stepIndex != null && auto.stepCount > 0 ? `passo ${auto.stepIndex}/${auto.stepCount}` : ""
+  const badges = staleDays != null || overdue || status === "WON" || status === "LOST"
 
   return (
     <a
@@ -152,20 +193,30 @@ export const DealCardD4 = memo(function DealCardD4({
         {moreSlot ? <div className="d4-deal-more" {...STOP_MORE}>{moreSlot}</div> : null}
       </div>
 
-      {status !== "OPEN" || deal.hasOverdueActivity ? (
+      {/* Protótipo (`kcStatus`): alertas e automação dividem uma linha. */}
+      {badges || auto ? (
         <div className="d4-kc-st">
-          <D4DealBadges
-            status={{
-              // "Parado" só com a contagem de dias (K08: "Parado há 12 d"). O board
-              // manda só `isRotting`, ligado na maioria dos negócios: sem os dias,
-              // o selo virava ruído em todo card. Volta quando o backend mandar a
-              // data de entrada na etapa.
-              stale: false,
-              overdue: status === "OPEN" && !!deal.hasOverdueActivity,
-              won: status === "WON",
-              lostReason: status === "LOST" ? (deal.lostReason ?? null) : undefined,
-            }}
-          />
+          {badges ? (
+            <D4DealBadges
+              status={{
+                staleDays,
+                overdue,
+                won: status === "WON",
+                wonAt: status === "WON" ? (deal.closedAt ?? null) : undefined,
+                lostReason: status === "LOST" ? (deal.lostReason ?? null) : undefined,
+              }}
+            />
+          ) : null}
+          {auto ? (
+            <p className="d4-kc-auto" data-paused={autoPaused ? "" : undefined}>
+              {autoPaused ? <IconPlayerPause aria-hidden="true" /> : <IconSettingsAutomation aria-hidden="true" />}
+              <span className="d4-sr">Automação: </span>
+              <span className="d4-kc-auto-t" title={auto.automationName}>{auto.automationName}</span>
+              {autoPaused || autoStep ? (
+                <span className="d4-meta">{autoPaused ? "pausada" : autoStep}</span>
+              ) : null}
+            </p>
+          ) : null}
         </div>
       ) : null}
 
@@ -204,10 +255,20 @@ export const DealCardD4 = memo(function DealCardD4({
       {/* K13: produto · valor, sempre ("Sem produto" / "Sem valor"). */}
       <D4ProductValue product={deal.productName} value={deal.value ?? null} />
 
-      {/* Próxima ação (protótipo, `nextChip`): o board só traz a contagem de
-          tarefas pendentes, então a linha aparece só quando não há nenhuma
-          ("Sem próxima ação"). Título e data da tarefa dependem do backend. */}
-      {noNextAction ? (
+      {/* Próxima ação (protótipo, `nextChip`): título e prazo da tarefa; sem
+          tarefa, "Sem próxima ação". */}
+      {next ? (
+        <div className="d4-kc-next">
+          <span className="d4-kc-next-ic" data-d4-tone={next.overdue ? "danger" : undefined} aria-hidden="true">
+            <NextIcon />
+          </span>
+          <span className="d4-kc-next-t">
+            <span className="d4-sr">Próxima ação: </span>
+            <span title={next.title}>{next.title}</span>
+            {nextWhen ? <span className="d4-meta">{nextWhen}</span> : null}
+          </span>
+        </div>
+      ) : noNextAction ? (
         <div className="d4-kc-next" data-none="">
           <span className="d4-kc-next-ic" aria-hidden="true">
             <IconCalendarPlus />
@@ -236,6 +297,7 @@ export const DealCardD4 = memo(function DealCardD4({
             {ownerSlot}
           </div>
         ) : null}
+        {stageDays ? <span className="d4-meta d4-deal-days">{stageDays} d na etapa</span> : null}
       </div>
 
       {/* "Mover de etapa" abre pelo menu "⋯" (protótipo): o menu de etapas

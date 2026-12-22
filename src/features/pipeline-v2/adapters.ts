@@ -244,6 +244,11 @@ function buildDealCard(deal: BoardDealDto): Deal {
     hasOverdueActivity: deal.hasOverdueActivity ?? false,
     createdAt: deal.createdAt,
     pendingActivities: deal.pendingActivities,
+    // Backend #449: repassados como vieram (ausente = undefined, nada aparece).
+    stageEnteredAt: deal.stageEnteredAt,
+    nextActivity: deal.nextActivity,
+    automationRun: deal.automationRun,
+    closedAt: deal.closedAt,
   };
 }
 

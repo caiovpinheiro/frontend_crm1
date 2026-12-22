@@ -200,8 +200,10 @@ describe("ContactAside (D4)", () => {
       whatsappUsername: "ana.costa",
     } as unknown as Contact;
     const { container } = render(wrap(<ContactAside contact={cheio} onToggleCollapse={() => {}} siteContextNode={<p>No site agora</p>} contactFieldConfigSlot={<p>cfg</p>} dealFieldConfigSlot={<p>cfg</p>} />));
+    // "Campos do contato" começa recolhido; aberto, mostra o resto do contato.
+    fireEvent.click(within(screen.getByRole("region", { name: "Campos do contato" })).getByRole("button", { name: /Campos do contato/ }));
     const rotulos = Array.from(container.querySelectorAll("dt")).map((e) => e.textContent);
-    for (const r of ["Origem", "Valor", "Nome", "Telefone", "E-mail", "@ WhatsApp"]) expect(rotulos).toContain(r);
+    for (const r of ["Origem", "Valor", "Nome", "Telefone", "E-mail", "@ WhatsApp", "CPF", "RG", "CEP", "Data de nascimento"]) expect(rotulos).toContain(r);
     expect(screen.getByText("No site agora")).toBeTruthy();
     const nomes = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent ?? "");
     for (const n of ["Fechar painel do negócio", "Editar dados de contato", "Configurar campos de contato", "Configurar campos de negócio", "Mais 1 campo"]) expect(nomes).toContain(n);
@@ -283,10 +285,61 @@ describe("ContactAside (D4) — ações rápidas, Dados e Próxima ação", () =
     const pane = container.querySelector('[data-d4-part="aside"]')!;
     expect(pane.firstElementChild?.getAttribute("aria-label")).toBe("Ações rápidas");
     const titulos = [...pane.querySelectorAll(".d4-ficha-blk-head > h2")].map((h) => h.textContent);
-    expect(titulos.slice(0, 4)).toEqual(["Dados", "Próxima ação", "Negócio", "Campos do negócio"]);
+    expect(titulos.slice(0, 5)).toEqual(["Dados", "Próxima ação", "Negócio", "Campos do negócio", "Campos do contato"]);
     const dados = screen.getByRole("region", { name: "Dados" });
     const rotulos = [...dados.querySelectorAll("dt")].map((n) => n.textContent);
-    expect(rotulos.slice(0, 4)).toEqual(["Telefone", "E-mail", "Responsável", "Etapa"]);
+    expect(rotulos).toEqual(["Telefone", "E-mail", "Responsável", "Etapa"]);
+  });
+
+  it("ordem com o Chat do site: … → Campos do contato → No site agora", () => {
+    const { container } = render(
+      wrap(<ContactAside contact={contact} siteContextNode={<section className="d4-ficha-blk" data-testid="site" />} />),
+    );
+    const pane = container.querySelector('[data-d4-part="aside"]')!;
+    const filhos = [...pane.children];
+    const contato = filhos.findIndex((n) => n.querySelector("h2")?.textContent === "Campos do contato");
+    const site = filhos.findIndex((n) => n.getAttribute("data-testid") === "site");
+    const pilha = filhos.findIndex((n) => n.classList.contains("d4-ficha-stack"));
+    expect(pilha).toBeGreaterThan(0);
+    expect(contato).toBe(pilha + 1);
+    expect(site).toBe(contato + 1);
+  });
+
+  it("Campos do contato: recolhido com 'N de M preenchidos', engrenagem e lápis por linha", () => {
+    const cheio = {
+      ...contact,
+      source: "Site",
+      cpf: "123.456.789-00",
+      panelFields: [
+        { fieldId: "c1", label: "Curso", value: "Administração", type: "TEXT", entityType: "contact", entityId: "ct1" },
+        { fieldId: "c2", label: "Turno", value: "", type: "TEXT", entityType: "contact", entityId: "ct1" },
+      ],
+    } as unknown as Contact;
+    render(wrap(<ContactAside contact={cheio} contactFieldConfigSlot={<p>cfg</p>} />));
+    const bloco = screen.getByRole("region", { name: "Campos do contato" });
+    // Nome, Origem, CPF e Curso preenchidos; Turno vazio.
+    expect(bloco.querySelector(".d4-ficha-sum")?.textContent).toBe("4 de 5 preenchidos");
+    expect(bloco.querySelector(".d4-ficha-c")).toBeNull();
+    expect(within(bloco).getByRole("button", { name: "Configurar campos de contato" })).toBeTruthy();
+    // A engrenagem saiu do bloco Dados.
+    expect(within(screen.getByRole("region", { name: "Dados" })).queryByRole("button", { name: "Configurar campos de contato" })).toBeNull();
+    fireEvent.click(within(bloco).getByRole("button", { name: /Campos do contato/ }));
+    expect(within(bloco).getByRole("button", { name: "Editar Nome" })).toBeTruthy();
+    expect(within(bloco).getByRole("button", { name: "Editar Origem" })).toBeTruthy();
+    expect(within(bloco).getByRole("button", { name: "Editar Curso" })).toBeTruthy();
+    expect(within(bloco).getByRole("button", { name: "Adicionar valor em Turno" })).toBeTruthy();
+    expect(within(bloco).getByText("123.456.789-00")).toBeTruthy();
+  });
+
+  it("E-mail: clique de mouse solta o foco (sem anel aceso depois); pelo teclado o foco fica", () => {
+    render(wrap(<ContactAside contact={contact} />));
+    const link = within(screen.getByRole("group", { name: "Ações rápidas" })).getByRole("link", { name: /E-mail/ });
+    link.addEventListener("click", (e) => e.preventDefault());
+    link.focus();
+    fireEvent.click(link, { detail: 0 });
+    expect(document.activeElement).toBe(link);
+    fireEvent.click(link, { detail: 1 });
+    expect(document.activeElement).not.toBe(link);
   });
 
   it("Ligar, E-mail (mailto) e Nova tarefa (abre o composer da aba Tarefas)", () => {

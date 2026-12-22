@@ -81,21 +81,37 @@ export function InboxDealStageD4({
   );
 }
 
-/** "No site agora" no desenho da ficha. `null` quando o site não mandou nada. */
+/** Quantos eventos a ficha D4 mostra ao abrir "No site agora". */
+export const D4_SITE_EVENTS = 3;
+
+/** Chaves do estado do site que costumam dizer a tela atual (o site escolhe os nomes; sem nenhuma, vale a primeira). */
+const SITE_SCREEN_KEYS = ["tela", "pagina", "página", "page", "screen", "titulo", "título", "title", "caminho", "path", "url"];
+
+/** Resumo do cabeçalho recolhido: tela atual + quando ("Meu Semestre · há 2 dias"). */
+export function siteSummaryD4(data: WebchatSitePanelData, now: number): string {
+  const entries = Object.entries(data.context?.state ?? {});
+  const screen =
+    entries.find(([k]) => SITE_SCREEN_KEYS.includes(k.toLowerCase())) ?? entries[0] ?? null;
+  const at = data.context?.updatedAt ?? data.events[0]?.occurredAt ?? null;
+  const when = at ? formatSiteRelativeTime(at, now) : "";
+  const what = screen ? formatSiteValue(screen[1]) : (data.events[0]?.name ?? "");
+  return [what, when].filter(Boolean).join(" · ");
+}
+
+/** "No site agora" no desenho da ficha: recolhido, só o resumo; aberto, o estado e os 3 últimos eventos. `null` quando o site não mandou nada. */
 export function WebchatSitePanelViewD4({ data, now }: { data: WebchatSitePanelData | undefined; now: number }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   if (!data?.available) return null;
   const entries = Object.entries(data.context?.state ?? {});
   if (entries.length === 0 && data.events.length === 0) return null;
+  const events = data.events.slice(0, D4_SITE_EVENTS);
   return (
     <D4FichaBlock
       title="No site agora"
       icon={<IconWorld />}
       open={open}
       onToggle={() => setOpen((v) => !v)}
-      actions={
-        data.context ? <span className="d4-ficha-when">{formatSiteRelativeTime(data.context.updatedAt, now)}</span> : undefined
-      }
+      summary={siteSummaryD4(data, now) || undefined}
     >
       {entries.length > 0 ? (
         <D4FichaList>
@@ -109,11 +125,11 @@ export function WebchatSitePanelViewD4({ data, now }: { data: WebchatSitePanelDa
           })}
         </D4FichaList>
       ) : null}
-      {data.events.length > 0 ? (
+      {events.length > 0 ? (
         <div className="d4-ficha-evs">
           <p>Últimos eventos</p>
           <ol aria-label="Últimos eventos no site">
-            {data.events.map((ev) => {
+            {events.map((ev) => {
               const details = Object.entries(ev.data ?? {});
               return (
                 <li key={ev.id}>
