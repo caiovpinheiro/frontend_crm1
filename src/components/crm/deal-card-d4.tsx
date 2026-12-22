@@ -45,6 +45,12 @@ import { AwaitingMessagesTooltip, type Deal } from "./deal-card"
  */
 interface DealCardD4Props {
   deal: Deal
+  /**
+   * Prazo da etapa para "parado", em dias (board `stages[].rottingDays`). Com
+   * ele, o selo "Parado há N d" só aparece quando o negócio está há N dias ou
+   * mais na etapa, N ≥ o prazo.
+   */
+  stageRottingDays?: number
   /** Tags com a cor cadastrada (até 2 à vista e "+N", K11). */
   tags?: readonly D4TagItem[]
   onClick?: () => void
@@ -103,6 +109,7 @@ const STOP = {
 
 export const DealCardD4 = memo(function DealCardD4({
   deal,
+  stageRottingDays,
   tags = [],
   onClick,
   tagsAddSlot,
@@ -135,11 +142,20 @@ export const DealCardD4 = memo(function DealCardD4({
   const nextWhen = next ? formatDueD4(next.dueAt, next.overdue) : ""
   // Dias na etapa (backend #449, `stageEnteredAt`). Sem a data, nada aparece.
   const stageDays = open ? daysSinceD4(deal.stageEnteredAt) : null
-  // "Parado há N d" (K08): como no protótipo, o selo é um sinal do dado
-  // (`isRotting`, regra de dias parados da etapa no backend) e a contagem é a
-  // dos dias na etapa. Sem a data de entrada, não aparece (só "Parado" virava
-  // ruído em quase todo card).
-  const staleDays = open && deal.isRotting && stageDays ? stageDays : null
+  // "Parado há N d" (K08). Protótipo: "Parado há N dias nesta etapa" (`stale`,
+  // N = dias na etapa). Com o dado real: o backend marca `isRotting` quando o
+  // negócio não é atualizado há `rottingDays` da etapa (pelo `updatedAt`), e
+  // a contagem é a dos dias na etapa — então o selo só aparece com os dias na
+  // etapa também no prazo (senão saía "Parado há 1 d"). Etapa sem prazo
+  // (`rottingDays` 0) não marca parado. Sem a data de entrada, não aparece.
+  const rotLimit = stageRottingDays
+  const staleDays =
+    open &&
+    deal.isRotting &&
+    stageDays &&
+    (rotLimit === undefined || (rotLimit > 0 && stageDays >= rotLimit))
+      ? stageDays
+      : null
   const auto = deal.automationRun ?? null
   const autoPaused = auto?.status?.toUpperCase() === "PAUSED"
   const autoStep =

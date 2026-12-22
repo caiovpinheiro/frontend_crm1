@@ -343,6 +343,23 @@
   display: flex; flex-direction: column; gap: var(--d4-kc-gap); padding: var(--d4-kc-pad) var(--d4-kc-pad-x); box-sizing: border-box;
   min-height: calc(2 * var(--d4-kc-pad) + var(--d4-kc-top) + var(--d4-kc-prev) + var(--d4-kc-val) + var(--d4-kc-tags) + var(--d4-kc-foot) + 4 * var(--d4-kc-gap));
 }
+/* No quadro, a altura do protótipo (d4-b.css, `.b-board .b-deal`): a soma das linhas LIGADAS em "Campos do card"
+   (selos, prévia, valor, próxima ação, tags, rodapé), cada uma com a sua altura e um espaço, mesmo quando o
+   negócio não tem aquela linha. Assim os cards de uma mesma altura na coluna se alinham, com o vazio no meio e o
+   rodapé embaixo (margin-top: auto). Aqui é altura mínima (o protótipo fixa `height`): o card mais rico cresce
+   em vez de cortar. "Campos personalizados" não entra (o board não traz os campos). */
+.ui-d4 [data-d4-kc-off~="status"] { --d4-kc-on-st: 0; }
+.ui-d4 [data-d4-kc-off~="preview"] { --d4-kc-on-prev: 0; }
+.ui-d4 [data-d4-kc-off~="value"] { --d4-kc-on-val: 0; }
+.ui-d4 [data-d4-kc-off~="next"] { --d4-kc-on-next: 0; }
+.ui-d4 [data-d4-kc-off~="tags"] { --d4-kc-on-tags: 0; }
+.ui-d4 [data-d4-kc-off~="owner"] { --d4-kc-on-foot: 0; }
+.ui-d4 .d4-board .d4-deal {
+  min-height: calc(2 * var(--d4-kc-pad) + var(--d4-kc-top)
+    + var(--d4-kc-on-st, 1) * (var(--d4-kc-st) + var(--d4-kc-gap)) + var(--d4-kc-on-prev, 1) * (var(--d4-kc-prev) + var(--d4-kc-gap))
+    + var(--d4-kc-on-val, 1) * (var(--d4-kc-val) + var(--d4-kc-gap)) + var(--d4-kc-on-next, 1) * (var(--d4-kc-next) + var(--d4-kc-gap))
+    + var(--d4-kc-on-tags, 1) * (var(--d4-kc-tags) + var(--d4-kc-gap)) + var(--d4-kc-on-foot, 1) * (var(--d4-kc-foot) + var(--d4-kc-gap)));
+}
 .ui-d4 .d4-deal > * { flex: none; min-width: 0; }
 .ui-d4 .d4-deal > .d4-deal-top { height: var(--d4-kc-top); padding: 0; gap: 10px; align-items: center; }
 .ui-d4 .d4-deal .d4-deal-id { gap: 0; }
@@ -647,7 +664,6 @@
 .ui-d4 .d4-sv-b .d4-btn[aria-pressed="true"] { color: var(--primary-text); }
 
 /* Campos do card: linhas escondidas pelo usuário */
-.ui-d4 [data-d4-kc-off] .d4-deal { min-height: 0; }
 .ui-d4 [data-d4-kc-off~="status"] .d4-kc-st,
 .ui-d4 [data-d4-kc-off~="preview"] .d4-prev,
 .ui-d4 [data-d4-kc-off~="value"] .d4-deal-row,

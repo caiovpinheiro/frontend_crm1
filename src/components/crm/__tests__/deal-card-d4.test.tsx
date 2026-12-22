@@ -378,6 +378,15 @@ describe("DealCardD4", () => {
       expect(text(render({ deal: { ...deal, status: "WON", stageEnteredAt: ago(4) } }))).not.toContain("na etapa");
     });
 
+    it("'Parado' com o prazo da etapa: só com os dias na etapa no prazo; prazo 0 não marca", () => {
+      const rot = { ...deal, isRotting: true };
+      expect(text(render({ deal: { ...rot, stageEnteredAt: ago(1) }, stageRottingDays: 7 }))).not.toContain("Parado");
+      expect(text(render({ deal: { ...rot, stageEnteredAt: ago(12) }, stageRottingDays: 7 }))).toContain("Parado há 12 d");
+      expect(text(render({ deal: { ...rot, stageEnteredAt: ago(7) }, stageRottingDays: 7 }))).toContain("Parado há 7 d");
+      expect(text(render({ deal: { ...rot, stageEnteredAt: ago(30) }, stageRottingDays: 0 }))).not.toContain("Parado");
+      expect(text(render({ deal: { ...deal, isRotting: false, stageEnteredAt: ago(30) }, stageRottingDays: 7 }))).not.toContain("Parado");
+    });
+
     it("ganho com a data (closedAt)", () => {
       const t = text(render({ deal: { ...deal, status: "WON", closedAt: `${YEAR}-12-08T15:00:00` } }));
       expect(t).toContain("Ganho · 08/12");

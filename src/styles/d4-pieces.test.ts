@@ -69,6 +69,13 @@ describe("d4-pieces.css", () => {
     expect(css).toMatch(/\[data-d4-kc-off~="next"\] \.d4-kc-next/);
   });
 
+  it("card no quadro: altura mínima = soma das linhas ligadas em Campos do card (protótipo), sem zerar ao desligar uma", () => {
+    expect(css).toMatch(/\.ui-d4 \.d4-board \.d4-deal \{\s*min-height: calc\(2 \* var\(--d4-kc-pad\) \+ var\(--d4-kc-top\)/);
+    expect(css).toMatch(/var\(--d4-kc-on-next, 1\) \* \(var\(--d4-kc-next\) \+ var\(--d4-kc-gap\)\)/);
+    expect(css).toMatch(/\.ui-d4 \[data-d4-kc-off~="next"\] \{ --d4-kc-on-next: 0; \}/);
+    expect(css).not.toMatch(/\[data-d4-kc-off\] \.d4-deal \{ min-height: 0; \}/);
+  });
+
   it("cabeçalho do Pipeline: Período só com o ícone, o intervalo ativo por extenso", () => {
     expect(css).toMatch(/\.ui-d4 \.d4-pipe-head \.d4-ph-find \.d4-per-trigger:not\(\[data-on="true"\]\) > span \{ position: absolute;/);
   });

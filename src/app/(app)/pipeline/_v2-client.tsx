@@ -2703,9 +2703,12 @@ const BoardDealCard = memo(function BoardDealCard({
   const canChangeOwner = canTransferOwner || (canEditDeal && !raw?.owner?.id);
   if (d4) {
     const ownerName = ownerLabel(raw?.owner?.name, raw?.owner?.type);
+    // Prazo "parado" da etapa (rottingDays do board), para o selo "Parado há N d".
+    const stageRottingDays = stages.find((st) => st.id === stageId)?.rottingDays;
     return (
       <DealCardD4
         deal={deal}
+        stageRottingDays={stageRottingDays}
         tags={allTags}
         onClick={handleClick}
         isSelected={isSelected}
