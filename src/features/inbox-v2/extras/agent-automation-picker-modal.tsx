@@ -185,6 +185,7 @@ export function AgentAutomationPickerModal({
   if (d4) {
     return (
       <InboxPickerDialogD4
+        wide
         open={open}
         onClose={onClose}
         title="Executar automação"

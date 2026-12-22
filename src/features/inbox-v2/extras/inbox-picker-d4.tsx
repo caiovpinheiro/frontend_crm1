@@ -28,6 +28,7 @@ export function InboxPickerDialogD4({
   description,
   search,
   footer,
+  wide = false,
   children,
 }: {
   open: boolean;
@@ -37,6 +38,8 @@ export function InboxPickerDialogD4({
   /** Campo de busca (fixo acima da lista). */
   search?: React.ReactNode;
   footer?: React.ReactNode;
+  /** Largura do protótipo: 560 px nas listas de modelos; 680 px em Automações. */
+  wide?: boolean;
   children: React.ReactNode;
 }) {
   const [body, setBody] = React.useState<HTMLDivElement | null>(null);
@@ -48,7 +51,7 @@ export function InboxPickerDialogD4({
         if (!next) onClose();
       }}
     >
-      <DialogContent size="lg" bodyClassName="flex flex-col gap-0 overflow-hidden p-0">
+      <DialogContent size="lg" panelClassName={wide ? "max-w-[680px]" : "max-w-[560px]"} bodyClassName="flex flex-col gap-0 overflow-hidden p-0">
         <DialogHeader className="shrink-0 px-6 pb-2 pe-[72px] pt-6">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
@@ -87,7 +90,7 @@ export const InboxPickerSearchD4 = React.forwardRef<
   ref,
 ) {
   return (
-    <label className="d4-search w-full">
+    <label className="d4-search w-full!">
       <IconSearch className="size-4 shrink-0 text-muted-foreground" aria-hidden />
       <input
         ref={ref}

@@ -31,7 +31,7 @@ export function ImportExportModal(props: ImportExportModalProps) {
 function ImportExportModalD4({ activeTab, onClose, bump, exportScope }: ImportExportModalProps) {
   return (
     <Dialog open onOpenChange={(next) => { if (!next) onClose(); }}>
-      <DialogContent size="2xl">
+      <DialogContent size="lg" panelClassName="max-w-[680px]">
         <DialogHeader>
           <DialogTitle>{activeTab === "import" ? "Importar negócios" : "Exportar dados"}</DialogTitle>
           <DialogDescription>{activeTab === "import" ? IMPORT_DESC : "Baixar base em CSV"}</DialogDescription>
