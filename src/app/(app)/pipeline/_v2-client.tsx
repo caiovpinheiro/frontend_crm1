@@ -75,7 +75,7 @@ import { TagChip } from "@/components/crm/tag-chip";
 import { UserAvatar } from "@/components/crm/user-avatar";
 
 import {
-  stageValueSum,
+  stageTotalValue,
   toKanbanColumns,
   type KanbanColumnView,
 } from "@/features/pipeline-v2/adapters";
@@ -565,7 +565,8 @@ export default function KanbanV2ClientPage({
           if (vMax !== null && val > vMax) return false;
           return true;
         });
-        return { ...stage, deals, totalCount: deals.length };
+        // O filtro de valor aqui é no cliente: o valor da etapa vira o dos cards.
+        return { ...stage, deals, totalCount: deals.length, totalValue: undefined };
       });
     }
 
@@ -716,14 +717,15 @@ export default function KanbanV2ClientPage({
   );
 
   // D4 (resumo do protótipo): abertos e valor em aberto das colunas visíveis.
-  // O valor só aparece quando todas as etapas abertas estão carregadas por
-  // inteiro — o board não manda o valor total da etapa, e uma soma parcial
-  // enganaria.
+  // Com o `totalValue` de cada etapa aberta (backend #449), o valor é a soma
+  // deles. Sem o campo, só aparece quando todas as etapas abertas estão
+  // carregadas por inteiro — uma soma parcial dos cards enganaria.
   const d4OpenSummary = useMemo(() => {
     const open = visibleStages.filter((s) => !s.isWon && !s.isLost);
     const count = open.reduce((acc, s) => acc + (s.totalCount ?? s.deals.length), 0);
+    const fromServer = open.every((s) => typeof s.totalValue === "number");
     const complete = open.every((s) => s.deals.length >= (s.totalCount ?? s.deals.length));
-    const value = complete ? open.reduce((acc, s) => acc + stageValueSum(s), 0) : null;
+    const value = fromServer || complete ? open.reduce((acc, s) => acc + stageTotalValue(s), 0) : null;
     return { count, value };
   }, [visibleStages]);
 
@@ -2435,7 +2437,7 @@ function DroppableColumnBody({
   }, [stages, column.stageId]);
   // Participação da etapa no valor do funil (protótipo: "22% do valor do funil").
   const d4Share = useMemo(() => {
-    const all = stages.reduce((acc, st) => acc + stageValueSum(st), 0);
+    const all = stages.reduce((acc, st) => acc + stageTotalValue(st), 0);
     return all > 0 ? Math.round((column.totalValue / all) * 100) : 0;
   }, [stages, column.totalValue]);
 
@@ -2698,9 +2700,12 @@ const BoardDealCard = memo(function BoardDealCard({
   const canChangeOwner = canTransferOwner || (canEditDeal && !raw?.owner?.id);
   if (d4) {
     const ownerName = ownerLabel(raw?.owner?.name, raw?.owner?.type);
+    // Prazo "parado" da etapa (rottingDays do board), para o selo "Parado há N d".
+    const stageRottingDays = stages.find((st) => st.id === stageId)?.rottingDays;
     return (
       <DealCardD4
         deal={deal}
+        stageRottingDays={stageRottingDays}
         tags={allTags}
         onClick={handleClick}
         isSelected={isSelected}

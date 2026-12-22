@@ -175,6 +175,10 @@ export function useMoveDeal(pipelineId: string | null, status: StatusFilter = "O
     next[toIdx].deals.splice(Math.min(insertAt, next[toIdx].deals.length), 0, moved);
     next[fromIdx].totalCount = (next[fromIdx].totalCount ?? next[fromIdx].deals.length + 1) - 1;
     next[toIdx].totalCount = (next[toIdx].totalCount ?? next[toIdx].deals.length - 1) + 1;
+    // Valor da etapa inteira (backend #449): acompanha o card até o refetch.
+    const v = Number(moved.value) || 0;
+    if (typeof next[fromIdx].totalValue === "number") next[fromIdx].totalValue = next[fromIdx].totalValue - v;
+    if (typeof next[toIdx].totalValue === "number") next[toIdx].totalValue = next[toIdx].totalValue + v;
     return { next, matched: true };
   }
 

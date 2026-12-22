@@ -140,7 +140,8 @@ export interface ContactDetails {
     status?: string | null
     lostReason?: string | null
     origin?: string | null
-    funnelSegments?: { id: string; name: string; color: string; position: number }[]
+    /** `winProbability`: probabilidade de ganho da etapa (GET /api/pipelines → stages[]). */
+    funnelSegments?: { id: string; name: string; color: string; position: number; winProbability?: number | null }[]
     stageDropdownSlot?: React.ReactNode
     /** Slot para renderizar o seletor de responsável abaixo das info do deal. */
     assigneeSlot?: React.ReactNode
@@ -779,6 +780,8 @@ function DealHeroAsideD4({
       stageLabel={stageLabel}
       owner={deal.assigneeSlot}
       value={deal.value}
+      // Como na página do negócio: a probabilidade da etapa atual, só com o negócio em aberto.
+      probability={status === "OPEN" && idx >= 0 ? (sorted[idx]?.winProbability ?? null) : null}
       segments={sorted}
       pipelineName={pipeline}
       tags={deal.dealTagsNode}
@@ -868,8 +871,11 @@ export function ContactAside({
   // D4: "Campos do contato" (tudo do contato além de Telefone, E-mail, Responsável e Etapa) começa recolhido.
   const [contactFieldsOpen, setContactFieldsOpen] = useState(false)
   // Com 2+ negócios: seção de campos começa recolhida; atendente abre ao atender.
-  const [dealFieldsSectionOpen, setDealFieldsSectionOpen] = useState(() => deals.length < 2)
+  // D4: um negócio fica sempre aberto no cartão azul, então os campos dele já vêm abertos (protótipo).
+  const [dealFieldsSectionOpen, setDealFieldsSectionOpen] = useState(() => d4 || deals.length < 2)
   const [productsSectionOpen, setProductsSectionOpen] = useState(true)
+  // D4: Tags (do contato e da conversa) ficam no fim da ficha, recolhidas.
+  const [tagsSectionOpen, setTagsSectionOpen] = useState(false)
   // D4: "Mais N campos" do bloco Campos do negócio (campos fora do painel da Inbox).
   const [dealFieldsMoreOpen, setDealFieldsMoreOpen] = useState(false)
 
@@ -882,9 +888,10 @@ export function ContactAside({
 
   useEffect(() => {
     setExpandedDealId(deals.length === 1 ? deals[0]?.id ?? null : null)
-    setDealFieldsSectionOpen(deals.length < 2)
+    setDealFieldsSectionOpen(d4 || deals.length < 2)
     setDealFieldsMoreOpen(false)
     setContactFieldsOpen(false)
+    setTagsSectionOpen(false)
     setNativeValues({})
     setTrackedOverrides({})
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset só quando muda o conjunto de deals
@@ -1091,21 +1098,11 @@ export function ContactAside({
       <D4FichaBlock
         title="Dados"
         icon={<IconId />}
-        meta={contact.contactNumber != null ? <span>#{contact.contactNumber}</span> : undefined}
         open={contactSectionOpen}
         onToggle={() => setContactSectionOpen((v) => !v)}
         dragHandleProps={dragHandleProps}
-        actions={
-          <RequirePermission permission="contact:edit">
-            <D4FichaButton
-              label={contactEditMode ? "Sair do modo edição" : "Editar dados de contato"}
-              data-active={contactEditMode || undefined}
-              onClick={() => setContactEditMode((v) => !v)}
-            >
-              {contactEditMode ? <IconX aria-hidden /> : <IconPencil aria-hidden />}
-            </D4FichaButton>
-          </RequirePermission>
-        }
+        // Protótipo: sem #número e sem lápis no título. O número do contato foi para "Campos do contato";
+        // Telefone e E-mail seguem editáveis ao clicar no valor (o lápis só deixava o ícone sempre à mostra).
       >
         <D4FichaList view={view}>
           {nativeRow("phone", "Telefone", contact.phone, "Adicionar telefone", {
@@ -1176,6 +1173,7 @@ export function ContactAside({
     }
     // Documentos e afins: só leitura e só quando preenchidos (como antes no bloco Dados).
     const contactReadOnly: { key: string; label: string; value: string }[] = [
+      ...(contact.contactNumber != null ? [{ key: "numero", label: "Número do contato", value: `#${contact.contactNumber}` }] : []),
       ...(isFilled(contact.whatsappUsername)
         ? [{ key: "wa", label: "@ WhatsApp", value: `@${contact.whatsappUsername.replace(/^@/, "")}` }]
         : []),
@@ -1345,7 +1343,7 @@ export function ContactAside({
         title="Campos do negócio"
         icon={<IconForms />}
         meta={showDealInfo || activeDeal?.number == null ? undefined : <span>#{activeDeal.number}</span>}
-        summary={dealFieldsTotal > 0 ? d4FilledSummary(dealFieldsFilled, dealFieldsTotal) : undefined}
+        summary={!dealFieldsSectionOpen && dealFieldsTotal > 0 ? d4FilledSummary(dealFieldsFilled, dealFieldsTotal) : undefined}
         open={dealFieldsSectionOpen}
         onToggle={() => setDealFieldsSectionOpen((v) => !v)}
         dragHandleProps={dragHandleProps}
@@ -1428,7 +1426,7 @@ export function ContactAside({
 
     const tagsBlock =
       activeTab === "perfil" && (contactTagsNode || tagsNode) ? (
-        <D4FichaBlock title="Tags" icon={<IconTags />}>
+        <D4FichaBlock title="Tags" icon={<IconTags />} open={tagsSectionOpen} onToggle={() => setTagsSectionOpen((v) => !v)}>
           <D4FichaList view={view}>
             {contactTagsNode ? (
               <D4FichaRow label="Do contato" wide>
@@ -1530,9 +1528,10 @@ export function ContactAside({
                 )}
               </Droppable>
             </DragDropContext>
-            {/* Depois dos blocos do negócio: Campos do contato, No site agora e Informação rastreada. */}
+            {/* Depois dos blocos do negócio, recolhidos: Campos do contato, No site agora, Tags e Informação rastreada. */}
             {showContactExtras ? contactFieldsBlock : null}
             {siteContextNode}
+            {tagsBlock}
             {showContactExtras ? (
               <div className="d4-ficha-blk d4-ficha-track">
                 <TrackedInfoSection
@@ -1545,7 +1544,6 @@ export function ContactAside({
                 />
               </div>
             ) : null}
-            {tagsBlock}
             {tabbedSections.length === 0 && !tagsBlock ? (
               <D4State
                 headingLevel={3}

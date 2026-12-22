@@ -158,9 +158,13 @@ describe("ContactAside (D4)", () => {
     expect(document.querySelector(".d4-hero-kv")).toBeNull();
   });
 
-  it("bloco Tags com as tags do contato e da conversa", () => {
+  it("bloco Tags com as tags do contato e da conversa: no fim da ficha, recolhido", () => {
     render(wrap(<ContactAside contact={contact} contactTagsNode={<span>VIP</span>} tagsNode={<span>Suporte</span>} />));
     const block = screen.getByRole("region", { name: "Tags" });
+    expect(within(block).queryByText("VIP")).toBeNull();
+    // Depois dele, só a Informação rastreada.
+    expect(block.nextElementSibling?.classList.contains("d4-ficha-track")).toBe(true);
+    fireEvent.click(within(block).getByRole("button", { name: /Tags/ }));
     expect(within(block).getByText("VIP")).toBeTruthy();
     expect(within(block).getByText("Suporte")).toBeTruthy();
   });
@@ -203,14 +207,41 @@ describe("ContactAside (D4)", () => {
     // "Campos do contato" começa recolhido; aberto, mostra o resto do contato.
     fireEvent.click(within(screen.getByRole("region", { name: "Campos do contato" })).getByRole("button", { name: /Campos do contato/ }));
     const rotulos = Array.from(container.querySelectorAll("dt")).map((e) => e.textContent);
-    for (const r of ["Origem", "Valor", "Nome", "Telefone", "E-mail", "@ WhatsApp", "CPF", "RG", "CEP", "Data de nascimento"]) expect(rotulos).toContain(r);
+    for (const r of ["Origem", "Valor", "Nome", "Telefone", "E-mail", "Número do contato", "@ WhatsApp", "CPF", "RG", "CEP", "Data de nascimento"]) expect(rotulos).toContain(r);
     expect(screen.getByText("No site agora")).toBeTruthy();
     const nomes = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label") ?? b.textContent ?? "");
-    for (const n of ["Fechar painel do negócio", "Editar dados de contato", "Configurar campos de contato", "Configurar campos de negócio", "Mais 1 campo"]) expect(nomes).toContain(n);
+    for (const n of ["Fechar painel do negócio", "Configurar campos de contato", "Configurar campos de negócio", "Mais 1 campo"]) expect(nomes).toContain(n);
+    // Protótipo: o título de Dados não tem #número nem lápis (o número foi para Campos do contato).
+    const dados = screen.getByRole("region", { name: "Dados" });
+    expect(dados.querySelector(".d4-ficha-meta")).toBeNull();
+    expect(within(dados).queryByRole("button", { name: "Editar dados de contato" })).toBeNull();
     expect(nomes).toEqual(expect.arrayContaining([expect.stringMatching(/Perfil/), expect.stringMatching(/Produto/)]));
     expect(screen.getByRole("region", { name: "Dados" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Negócio" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Campos do negócio" })).toBeTruthy();
+  });
+
+  it("cartão azul: probabilidade da etapa atual (winProbability de GET /api/pipelines), só em aberto", () => {
+    const comProb = {
+      ...contact,
+      deals: [{ ...contact.deals![0], funnelSegments: contact.deals![0].funnelSegments!.map((f, i) => ({ ...f, winProbability: [10, 35, 80][i] })) }],
+    } as Contact;
+    const { unmount } = render(wrap(<ContactAside contact={comProb} />));
+    expect(document.querySelector(".d4-hero-prob")?.textContent).toBe("35% de probabilidade");
+    unmount();
+    render(wrap(<ContactAside contact={{ ...comProb, deals: [{ ...comProb.deals![0], status: "WON" }] } as Contact} />));
+    expect(document.querySelector(".d4-hero-prob")).toBeNull();
+  });
+
+  it("com 2 negócios, Campos do negócio do negócio aberto no cartão já vem aberto", () => {
+    const dois = {
+      ...contact,
+      deals: [contact.deals![0], { ...contact.deals![0], id: "d2", number: 102, title: "Renovação" }],
+      panelFields: [{ fieldId: "f9", label: "Segmento", value: "Educação", type: "TEXT", entityType: "deal", entityId: "d1" }],
+    } as unknown as Contact;
+    render(wrap(<ContactAside contact={dois} />));
+    const campos = screen.getByRole("region", { name: "Campos do negócio" });
+    expect(within(campos).getByRole("button", { name: /Campos do negócio/ }).getAttribute("aria-expanded")).toBe("true");
   });
 
   it("recolher um bloco esconde só o conteúdo dele", () => {
@@ -381,6 +412,10 @@ describe("ContactAside (D4) — ações rápidas, Dados e Próxima ação", () =
     } as unknown as Contact;
     render(wrap(<ContactAside contact={comCampos} />));
     const campos = screen.getByRole("region", { name: "Campos do negócio" });
+    // Aberto por padrão (protótipo): as linhas aparecem e o resumo não.
+    expect(within(campos).getByText("Segmento")).toBeTruthy();
+    expect(campos.querySelector(".d4-ficha-sum")).toBeNull();
+    fireEvent.click(within(campos).getByRole("button", { name: /Campos do negócio/ }));
     expect(campos.querySelector(".d4-ficha-sum")?.textContent).toBe("1 de 2 preenchido");
   });
 });

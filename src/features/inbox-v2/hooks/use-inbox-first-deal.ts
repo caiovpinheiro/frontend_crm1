@@ -52,6 +52,8 @@ export function useInboxFirstDeal(params: {
     name: s.name,
     color: s.color ?? "var(--brand-primary)",
     position: s.position,
+    // Probabilidade de ganho da etapa: já vem em stages[] de GET /api/pipelines.
+    winProbability: (s as PipelineListStageDto & { winProbability?: number | null }).winProbability ?? null,
   }));
   const firstDealStageId = firstDeal?.stageId ?? dealStage?.id ?? null;
   const firstDealStageName =
