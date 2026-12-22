@@ -7,7 +7,7 @@ import {
   IconHourglass,
   IconPlus,
   IconTrophy,
-  IconX,
+  IconUser,
 } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
@@ -242,16 +242,17 @@ export function D4OwnerPill({
 }
 
 /**
- * K07 sem responsável: a mesma pílula, com o círculo cinza com X que o protótipo usa
- * para "Sem responsável" (d4-b.js, filtro de responsável) no lugar do avatar. Só o
- * visual, para ir dentro do botão do popover de responsável (a ação e a permissão
- * são as dele).
+ * K07 sem responsável: a mesma pílula, com o avatar vazio (círculo cinza com o ícone
+ * de pessoa) que o protótipo usa para "Sem responsável" (d4-q1.js, `avatar(null)`) no
+ * lugar do avatar. O card do Kanban do protótipo não tem estado vazio (todo negócio
+ * tem dono); o X de antes lia como "remover". Só o visual, para ir dentro do botão do
+ * popover de responsável (a ação e a permissão são as dele).
  */
 export function D4OwnerEmptyPill({ className }: { className?: string }) {
   return (
     <span className={cn("d4-btn d4-owner", className)} data-empty="">
       <span className="d4-owner-none" aria-hidden="true">
-        <IconX />
+        <IconUser />
       </span>
       <span>Sem responsável</span>
       <span className="d4-sr">. Escolher</span>

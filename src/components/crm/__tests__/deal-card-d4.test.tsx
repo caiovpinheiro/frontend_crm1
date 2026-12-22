@@ -317,19 +317,13 @@ describe("DealCardD4", () => {
     expect(text(out)).not.toContain("+ Responsável");
   });
 
-  it("'Sem próxima ação' só com o board dizendo 0 tarefas pendentes, aberto e sem vencida", () => {
+  it("sem tarefa não há linha de próxima ação (nada de 'Sem próxima ação' em cada card)", () => {
     const none = { ...deal, pendingActivities: 0, hasOverdueActivity: false };
-    const out = render({ deal: none, tags });
-    expect(out).toContain('class="d4-kc-next"');
-    expect(text(out)).toContain("Sem próxima ação");
-    // entre produto · valor e as tags, como no protótipo
-    expect(out.indexOf("d4-kc-next")).toBeGreaterThan(out.indexOf("d4-deal-row"));
-    expect(out.indexOf("d4-kc-next")).toBeLessThan(out.indexOf('class="d4-tags"'));
-
-    expect(text(render({ deal: { ...none, pendingActivities: 2 } }))).not.toContain("Sem próxima ação");
-    expect(text(render({ deal: { ...none, pendingActivities: undefined } }))).not.toContain("Sem próxima ação");
-    expect(text(render({ deal: { ...none, status: "WON" } }))).not.toContain("Sem próxima ação");
-    expect(text(render({ deal: { ...none, status: "LOST" } }))).not.toContain("Sem próxima ação");
+    for (const d of [none, { ...none, nextActivity: null }, { ...none, pendingActivities: undefined }]) {
+      const out = render({ deal: d, tags });
+      expect(out).not.toContain("d4-kc-next");
+      expect(text(out)).not.toContain("Sem próxima ação");
+    }
   });
   describe("campos do board #449 (opcionais)", () => {
     const DAY = 86_400_000;
@@ -354,7 +348,7 @@ describe("DealCardD4", () => {
       expect(noStep).not.toContain("passo");
     });
 
-    it("próxima ação com título e prazo; vencida em vermelho; null = Sem próxima ação", () => {
+    it("próxima ação com título e prazo; vencida em vermelho; null = sem linha", () => {
       const base = { ...deal, hasOverdueActivity: false, pendingActivities: 1 };
       const next = { type: "MEETING", title: "Reunião de fechamento", dueAt: null, overdue: false };
       const out = render({ deal: { ...base, nextActivity: next } });
@@ -366,7 +360,10 @@ describe("DealCardD4", () => {
       expect(late).toContain('data-d4-tone="danger"');
       expect(text(late)).toContain("atrasada · 07/12");
       expect(text(late)).toContain("Ação vencida");
-      expect(text(render({ deal: { ...base, nextActivity: null } }))).toContain("Sem próxima ação");
+      expect(render({ deal: { ...base, nextActivity: null } })).not.toContain("d4-kc-next");
+      // entre produto · valor e as tags, como no protótipo
+      expect(out.indexOf("d4-kc-next")).toBeGreaterThan(out.indexOf("d4-deal-row"));
+      expect(out.indexOf("d4-kc-next")).toBeLessThan(out.indexOf('class="d4-tags"'));
       expect(text(render({ deal: { ...base, status: "WON", nextActivity: next } }))).not.toContain("Reunião");
     });
 
@@ -379,6 +376,15 @@ describe("DealCardD4", () => {
       expect(text(render({ deal: { ...deal, isRotting: true, stageEnteredAt: null } }))).not.toContain("Parado");
       expect(text(render({ deal: { ...deal, stageEnteredAt: ago(0) } }))).not.toContain("na etapa");
       expect(text(render({ deal: { ...deal, status: "WON", stageEnteredAt: ago(4) } }))).not.toContain("na etapa");
+    });
+
+    it("'Parado' com o prazo da etapa: só com os dias na etapa no prazo; prazo 0 não marca", () => {
+      const rot = { ...deal, isRotting: true };
+      expect(text(render({ deal: { ...rot, stageEnteredAt: ago(1) }, stageRottingDays: 7 }))).not.toContain("Parado");
+      expect(text(render({ deal: { ...rot, stageEnteredAt: ago(12) }, stageRottingDays: 7 }))).toContain("Parado há 12 d");
+      expect(text(render({ deal: { ...rot, stageEnteredAt: ago(7) }, stageRottingDays: 7 }))).toContain("Parado há 7 d");
+      expect(text(render({ deal: { ...rot, stageEnteredAt: ago(30) }, stageRottingDays: 0 }))).not.toContain("Parado");
+      expect(text(render({ deal: { ...deal, isRotting: false, stageEnteredAt: ago(30) }, stageRottingDays: 7 }))).not.toContain("Parado");
     });
 
     it("ganho com a data (closedAt)", () => {

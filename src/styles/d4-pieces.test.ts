@@ -59,13 +59,21 @@ describe("d4-pieces.css", () => {
     expect(css).not.toMatch(/min-width: 296px/);
   });
 
-  it("coluna do Kanban: só a porcentagem à vista; ' do valor do funil' fica para o leitor de tela em qualquer largura", () => {
-    expect(css).toMatch(/\n\.ui-d4 \.d4-col-sum-x \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\);/);
+  it("coluna do Kanban: '22% do valor do funil' inteiro; só a coluna estreita (até 284px) fica com '22%' (protótipo)", () => {
+    expect(css).not.toMatch(/\n\.ui-d4 \.d4-col-sum-x \{/);
+    expect(css).toMatch(/@container kcol \(max-width: 284px\) \{\s*\.ui-d4 \.d4-col-sum-x, \.ui-d4 \.d4-deal-num, \.ui-d4 \.d4-deal-prod \{ position: absolute;/);
   });
 
   it("card do Kanban: linha 'Próxima ação' com altura própria e desligável em Campos do card", () => {
     expect(css).toMatch(/\.ui-d4 \.d4-deal > \.d4-kc-next \{[^}]*height: var\(--d4-kc-next\)/);
     expect(css).toMatch(/\[data-d4-kc-off~="next"\] \.d4-kc-next/);
+  });
+
+  it("card no quadro: altura mínima = soma das linhas ligadas em Campos do card (protótipo), sem zerar ao desligar uma", () => {
+    expect(css).toMatch(/\.ui-d4 \.d4-board \.d4-deal \{\s*min-height: calc\(2 \* var\(--d4-kc-pad\) \+ var\(--d4-kc-top\)/);
+    expect(css).toMatch(/var\(--d4-kc-on-next, 1\) \* \(var\(--d4-kc-next\) \+ var\(--d4-kc-gap\)\)/);
+    expect(css).toMatch(/\.ui-d4 \[data-d4-kc-off~="next"\] \{ --d4-kc-on-next: 0; \}/);
+    expect(css).not.toMatch(/\[data-d4-kc-off\] \.d4-deal \{ min-height: 0; \}/);
   });
 
   it("cabeçalho do Pipeline: Período só com o ícone, o intervalo ativo por extenso", () => {

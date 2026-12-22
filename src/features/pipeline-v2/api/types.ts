@@ -110,6 +110,11 @@ export interface BoardStageDto {
   conversionRate?: number;
   avgDaysInStage?: number;
   totalCount?: number;
+  /**
+   * Valor (reais) de TODOS os negócios da etapa com os filtros do board, não
+   * só dos cards carregados (backend #449). Ausente = backend antigo.
+   */
+  totalValue?: number;
   loadedCount?: number;
   hasMore?: boolean;
   offset?: number;
@@ -128,6 +133,8 @@ export interface BoardColumnPageDto {
   deals: BoardDealDto[];
   /** Total atual da etapa com os mesmos filtros do board. */
   totalCount?: number;
+  /** Valor de todos os negócios da etapa, com os mesmos filtros (backend #449). */
+  totalValue?: number;
   hasMore: boolean;
   nextCursor: string | null;
 }
