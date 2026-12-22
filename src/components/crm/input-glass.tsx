@@ -9,6 +9,7 @@ export const InputGlass = forwardRef<HTMLInputElement, InputGlassProps>(
   ({ className, withSearch = false, ...props }, ref) => {
     return (
       <input
+        data-d4-part="ginput"
         ref={ref}
         className={cn(
           "w-full rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] px-3.5 py-2.5 font-body text-[13px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none backdrop-blur-sm transition-all duration-150",

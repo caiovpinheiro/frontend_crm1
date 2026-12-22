@@ -18,6 +18,8 @@ const variantClasses = {
 export function GlassCard({ children, className, variant = 'strong' }: GlassCardProps) {
   return (
     <div
+      data-d4-part="gcard"
+      data-d4-v={variant}
       className={cn(
         "rounded-[var(--radius-xl)] border border-[var(--glass-border)] backdrop-blur-md shadow-[var(--glass-shadow)]",
         variantClasses[variant],

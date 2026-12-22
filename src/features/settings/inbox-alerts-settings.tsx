@@ -38,6 +38,7 @@ import {
   parseInboxTabAudience,
   withInboxAlertDefaults,
 } from "@/features/inbox-v2/inbox-alert-audience";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
@@ -154,10 +155,10 @@ function TabAudienceSetting({ value }: { value: InboxTabAudience | null }) {
   const option = TAB_AUDIENCE_OPTIONS.find((o) => o.value === current);
 
   return (
-    <div className="mt-5 flex flex-col gap-2 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
+    <div data-d4-part="ia-opt" className="mt-5 flex flex-col gap-2 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
       <div className="min-w-0 flex-1">
-        <div className="text-sm font-semibold text-[var(--text-primary)]">Aviso na aba do navegador</div>
-        <p className="text-pretty text-xs text-[var(--text-muted)]">
+        <div data-d4-part="ia-opt-t" className="text-sm font-semibold text-[var(--text-primary)]">Aviso na aba do navegador</div>
+        <p data-d4-part="ia-meta" className="text-pretty text-xs text-[var(--text-muted)]">
           Quem vê o balão na aba quando chega mensagem. {option?.hint}
         </p>
       </div>
@@ -227,12 +228,12 @@ export function InboxAlertsSettings() {
 
   return (
     // Âncora do atalho "Alertas do inbox" em Configurações > Comunicação.
-    <div id="alertas-do-inbox" className="min-w-0 scroll-mt-4">
+    <div id="alertas-do-inbox" data-d4-part="ia" className="min-w-0 scroll-mt-4">
       <GlassCard variant="overlay" className="min-w-0 overflow-hidden p-3.5 sm:p-6">
-        <h2 className="text-pretty font-display text-base font-extrabold tracking-tight text-[var(--text-primary)] sm:text-lg">
+        <h2 data-d4-part="ia-title" className="text-pretty font-display text-base font-extrabold tracking-tight text-[var(--text-primary)] sm:text-lg">
           Alertas do inbox
         </h2>
-        <p className="mt-1 text-pretty break-words text-sm text-[var(--text-muted)]">
+        <p data-d4-part="ia-desc" className="mt-1 text-pretty break-words text-sm text-[var(--text-muted)]">
           Como cada pessoa é avisada de mensagem recebida. A configuração do usuário vale
           inteira; sem ela, vale a soma dos departamentos configurados dele; sem nenhuma,
           o padrão. &quot;Windows&quot; inclui o push com o navegador fechado. &quot;Aba&quot; é o
@@ -252,9 +253,9 @@ export function InboxAlertsSettings() {
           <>
             <TabAudienceSetting value={data.tabAudience} />
             <Tabs defaultValue="departments" className="mt-5">
-              <TabsList>
-                <TabsTrigger value="departments">Departamentos</TabsTrigger>
-                <TabsTrigger value="users">Usuários</TabsTrigger>
+              <TabsList data-d4-part="ia-tabs">
+                <TabsTrigger value="departments" data-d4-part="ia-tab">Departamentos</TabsTrigger>
+                <TabsTrigger value="users" data-d4-part="ia-tab">Usuários</TabsTrigger>
               </TabsList>
               <TabsContent value="departments" className="mt-3 flex flex-col gap-2">
                 {data.departments.length === 0 ? (
@@ -300,6 +301,8 @@ function UsersList({ data }: { data: SettingsData }) {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Buscar usuário…"
+        aria-label="Buscar usuário"
+        data-d4-part="ia-search"
         className="h-9 w-full rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
       />
       {users.map((u) => (
@@ -337,6 +340,7 @@ function ConfigRow({
   tabLocked?: boolean;
 }) {
   const qc = useQueryClient();
+  const d4 = useUiD4Active();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<InboxAlertConfig>(config ?? inherited.config);
 
@@ -359,17 +363,20 @@ function ConfigRow({
     setDraft((prev) => ({ ...prev, [kind]: { ...prev[kind], [ch]: value } }));
 
   return (
-    <div className="rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)]">
+    <div data-d4-part="ia-row" className="rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)]">
       <button
         type="button"
         onClick={toggle}
         aria-expanded={open}
+        data-d4-part="ia-row-h"
         className="flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left"
       >
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-sm font-semibold text-[var(--text-primary)]">{name}</span>
+            <span data-d4-part="ia-name" className="truncate text-sm font-semibold text-[var(--text-primary)]">{name}</span>
             <span
+              data-d4-part="ia-badge"
+              data-d4-on={config ? "" : undefined}
               className={cn(
                 "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium",
                 config
@@ -381,9 +388,9 @@ function ConfigRow({
             </span>
           </div>
           {subtitle ? (
-            <p className="truncate text-xs text-[var(--text-muted)]">{subtitle}</p>
+            <p data-d4-part="ia-meta" className="truncate text-xs text-[var(--text-muted)]">{subtitle}</p>
           ) : null}
-          <p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">{summary(effective)}</p>
+          <p data-d4-part="ia-meta" className="mt-0.5 truncate text-xs text-[var(--text-muted)]">{summary(effective)}</p>
         </div>
         <ChevronDown
           className={cn("size-4 shrink-0 text-[var(--text-muted)] transition-transform", open && "rotate-180")}
@@ -391,9 +398,9 @@ function ConfigRow({
       </button>
 
       {open ? (
-        <div className="border-t border-[var(--glass-border)] px-4 py-3">
+        <div data-d4-part="ia-body" className="border-t border-[var(--glass-border)] px-4 py-3">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[420px] text-sm">
+            <table data-d4-part="ia-tbl" className="w-full min-w-[420px] text-sm">
               <thead>
                 <tr className="text-left text-xs text-[var(--text-muted)]">
                   <th className="py-1.5 pr-3 font-medium">Conversa</th>
@@ -406,12 +413,12 @@ function ConfigRow({
               </thead>
               <tbody>
                 {INBOX_ALERT_KINDS.map((kind) => (
-                  <tr key={kind} className="border-t border-[var(--glass-border)]/60">
+                  <tr key={kind} data-d4-part="ia-tr" className="border-t border-[var(--glass-border)]/60">
                     <td className="py-2 pr-3">
                       <div className="font-medium text-[var(--text-primary)]">
                         {KIND_LABEL[kind].title}
                       </div>
-                      <div className="text-xs text-[var(--text-muted)]">{KIND_LABEL[kind].hint}</div>
+                      <div data-d4-part="ia-meta" className="text-xs text-[var(--text-muted)]">{KIND_LABEL[kind].hint}</div>
                     </td>
                     {INBOX_ALERT_CHANNELS.map((ch) => {
                       const locked = tabLocked && ch === "tab";
@@ -421,12 +428,24 @@ function ConfigRow({
                           className="px-2 py-2 text-center"
                           title={locked ? "Definido em \"Aviso na aba do navegador\"" : undefined}
                         >
-                          <Switch
-                            checked={draft[kind][ch]}
-                            disabled={locked}
-                            onCheckedChange={(v) => setChannel(kind, ch, v)}
-                            aria-label={`${KIND_LABEL[kind].title}: ${CHANNEL_LABEL[ch]}`}
-                          />
+                          {d4 ? (
+                            <button
+                              type="button"
+                              role="switch"
+                              className="d4-sw"
+                              aria-checked={draft[kind][ch]}
+                              disabled={locked}
+                              onClick={() => setChannel(kind, ch, !draft[kind][ch])}
+                              aria-label={`${KIND_LABEL[kind].title}: ${CHANNEL_LABEL[ch]}`}
+                            />
+                          ) : (
+                            <Switch
+                              checked={draft[kind][ch]}
+                              disabled={locked}
+                              onCheckedChange={(v) => setChannel(kind, ch, v)}
+                              aria-label={`${KIND_LABEL[kind].title}: ${CHANNEL_LABEL[ch]}`}
+                            />
+                          )}
                         </td>
                       );
                     })}
@@ -435,7 +454,7 @@ function ConfigRow({
               </tbody>
             </table>
           </div>
-          <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+          <div data-d4-part="ia-acts" className="mt-3 flex flex-wrap items-center justify-end gap-2">
             {config ? (
               <ButtonGlass
                 size="sm"

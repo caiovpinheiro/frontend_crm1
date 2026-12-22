@@ -1608,6 +1608,23 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
     handler: () => ({ organization: ORG, items: [ORG], total: 1 }),
   },
   {
+    // Aba Equipe › Expediente: status e expediente de cada agente.
+    test: (u, m) => m === "GET" && u.pathname === "/api/agents/status",
+    handler: () =>
+      AGENTS.map((a, i) => ({
+        id: a.id,
+        name: a.name,
+        email: a.email,
+        role: a.role,
+        avatarUrl: a.avatarUrl,
+        agentStatus: { status: a.status, availableForVoiceCalls: i === 0, updatedAt: "2026-06-01T12:00:00Z" },
+        schedule:
+          i === 2
+            ? null
+            : { startTime: "08:00", endTime: "18:00", lunchStart: "12:00", lunchEnd: "13:00", weekdays: [1, 2, 3, 4, 5], timezone: "America/Sao_Paulo" },
+      })),
+  },
+  {
     test: (u) => /^\/api\/agents\/[^/]+\/status$/.test(u.pathname),
     handler: (u) => {
       const id = u.pathname.split("/")[3];
@@ -2379,6 +2396,42 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
     handler: () => ({ ok: true }),
   },
 
+  /* ── Configurações: telas que esperam lista simples ou objeto próprio ── */
+  {
+    test: (u, m) => m === "GET" && u.pathname === "/api/settings/api-tokens",
+    handler: () => [
+      { id: "tk-1", name: "Integração n8n", tokenPrefix: "bwp_4f2a", lastUsedAt: "2026-06-01T10:00:00Z", expiresAt: null, createdAt: "2026-03-10T12:00:00Z" },
+      { id: "tk-2", name: "Relatórios BI", tokenPrefix: "bwp_9c1e", lastUsedAt: null, expiresAt: "2026-12-31T00:00:00Z", createdAt: "2026-05-02T12:00:00Z" },
+    ],
+  },
+  {
+    test: (u, m) => m === "GET" && u.pathname === "/api/settings/mcp",
+    handler: () => ({
+      config: { enabled: false, allowedScopes: ["contacts:read"], allowAllUsers: false, exposeContactPii: false, customFieldIds: [] },
+      customFields: [],
+      canManage: true,
+      canConnect: false,
+      cannotConnectReason: "mcp_disabled",
+      connectionUrl: null,
+      configError: null,
+      scopes: [
+        { id: "contacts:read", label: "Ler contatos", description: "Buscar e ler contatos e empresas." },
+        { id: "deals:read", label: "Ler negócios", description: "Buscar negócios e etapas do funil." },
+      ],
+      status: null,
+    }),
+  },
+  {
+    test: (u, m) => m === "GET" && u.pathname === "/api/settings/quick-replies",
+    handler: () => [
+      { id: "qr-1", title: "Saudação", content: "Olá! Como posso ajudar?", groupId: null, group: null },
+      { id: "qr-2", title: "Horário", content: "Atendemos de segunda a sexta, das 8h às 18h.", groupId: null, group: null },
+    ],
+  },
+  {
+    test: (u, m) => m === "GET" && u.pathname === "/api/whatsapp-flow-definitions",
+    handler: () => [],
+  },
   /* ── RBAC v2: Roles ── */
   {
     test: (u) => u.pathname === "/api/roles",
@@ -2404,7 +2457,17 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
   /* ── RBAC v2: Permissions catalog ── */
   {
     test: (u) => u.pathname === "/api/permissions/catalog",
-    handler: () => ({ resources: PERMISSION_CATALOG_MOCK }),
+    // O editor de papéis (RBAC v2) lê `actions`; `permissions` fica para quem usa o formato antigo.
+    handler: () => ({
+      resources: PERMISSION_CATALOG_MOCK.map((r) => ({
+        ...r,
+        actions: r.permissions.map((p) => ({
+          action: p.key.split(":").slice(1).join(":"),
+          label: p.label,
+          ...("destructive" in p && p.destructive ? { destructive: true } : {}),
+        })),
+      })),
+    }),
   },
 
   /* ── RBAC v2: Effective permissions ── */

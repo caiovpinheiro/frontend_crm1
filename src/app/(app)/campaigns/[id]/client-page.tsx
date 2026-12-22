@@ -28,6 +28,7 @@ import { cn } from "@/lib/utils";
 import { rewriteNumericPath } from "@/lib/public-path";
 
 import { CampaignRecipientsReport } from "@/features/campaigns/campaign-recipients-report";
+import { CampaignRetryButton } from "@/features/campaigns/campaign-retry-dialog";
 import {
   useAudienceOptions,
   useCampaign,
@@ -350,6 +351,8 @@ export default function CampaignDetailClientPage() {
               ))}
             </div>
           ) : null}
+
+          {failed > 0 ? <CampaignRetryButton campaignId={campaignId} /> : null}
         </section>
 
         <CampaignRecipientsReport

@@ -5,6 +5,7 @@ import { IconLoader2 } from "@tabler/icons-react";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { TEAM_USERS_QUERY_PREFIX } from "@/features/shared/queries/team-users";
 import { cn } from "@/lib/utils";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 /** Formato de `GET /api/users/:id/telephony` (e do `telephony` em `GET /api/users`). */
 export interface TelephonyStatus {
@@ -63,6 +64,7 @@ async function patchTelephony(userId: string, enabled: boolean) {
 }
 
 export function TelephonyToggle({ userId, compact = false, telephony }: TelephonyToggleProps) {
+  const d4 = useUiD4Active() && !compact;
   const queryClient = useQueryClient();
   const { confirm, dialog } = useConfirm();
   const fromList = telephony !== undefined;
@@ -119,6 +121,17 @@ export function TelephonyToggle({ userId, compact = false, telephony }: Telephon
 
   return (
     <div className="flex items-center gap-2">
+      {d4 ? (
+        <button
+          type="button"
+          role="switch"
+          className="d4-sw"
+          aria-checked={enabled}
+          aria-label="Telefonia"
+          disabled={mutation.isPending}
+          onClick={() => void handleToggle()}
+        />
+      ) : (
       <button
         type="button"
         role="switch"
@@ -150,6 +163,7 @@ export function TelephonyToggle({ userId, compact = false, telephony }: Telephon
           )}
         />
       </button>
+      )}
 
       {isProvisioning && (
         <span className="flex items-center gap-1 text-xs text-[var(--color-warning)]/80">

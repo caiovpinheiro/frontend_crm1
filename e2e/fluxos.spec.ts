@@ -972,3 +972,67 @@ test("Campanhas: cartões, chip Com erro e filtro", async ({ page, ui, pageError
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Configurações › Notificações: push e instalação", async ({ page, ui, pageErrors }) => {
+  await page.goto("/settings/notifications");
+  if (ui === "d4") {
+    await expect(page.getByRole("heading", { name: "Notificações push" })).toBeVisible();
+    await expect(page.getByRole("switch", { name: "Avisar neste dispositivo" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Instalar o aplicativo" })).toBeVisible();
+  } else {
+    await expect(page.getByRole("heading", { name: "Notificações push neste dispositivo" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sobre o aplicativo" })).toBeVisible();
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações › Equipe: lista de usuários", async ({ page, ui, pageErrors }) => {
+  await page.goto("/settings/team");
+  await expect(page.getByText("Agente Demo A").first()).toBeVisible();
+  if (ui === "d4") {
+    await expect(page.getByRole("heading", { name: "Usuários" })).toBeVisible();
+    await expect(page.locator("table.d4-team")).toBeVisible();
+    await expect(page.getByRole("switch", { name: "Telefonia" }).first()).toHaveClass(/d4-sw/);
+  } else {
+    await expect(page.locator("table.d4-team")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações › Equipe: Expediente e Departamentos", async ({ page, ui, pageErrors }) => {
+  await page.goto("/settings/team");
+  await page.getByRole("button", { name: "Expediente", exact: true }).click();
+  await expect(page.getByText("agente.b@example.com").first()).toBeVisible();
+  if (ui === "d4") {
+    await expect(page.locator("table.d4-sched")).toBeVisible();
+    await page.getByRole("group", { name: "Filtrar por status" }).getByRole("button", { name: /^Ausente/ }).click();
+    await expect(page.locator("table.d4-sched tbody tr")).toHaveCount(1);
+  }
+  await page.getByRole("button", { name: "Departamentos", exact: true }).click();
+  await expect(page.getByText("Vendas").first()).toBeVisible();
+  if (ui === "d4") await expect(page.locator("table.d4-depts")).toBeVisible();
+  else await expect(page.locator("table.d4-depts")).toHaveCount(0);
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações: todas as seções abrem sem erro", async ({ page, ui, pageErrors }) => {
+  test.setTimeout(180_000);
+  for (const rota of [
+    "ai", "api-tokens", "catalogs", "channels", "conversations", "cotas", "custom-fields",
+    "email-accounts", "mcp", "message-models", "mobile-layout", "notifications", "permissions",
+    "pipeline", "products", "profile", "proactive-sends", "security", "support", "tabulations",
+    "tags", "team", "unidades",
+  ]) {
+    await page.goto(`/settings/${rota}`);
+    await expect(page.getByText("Algo deu errado")).toHaveCount(0);
+    // Pipeline tem layout próprio (fora do SettingsV2Shell): só confere que abre.
+    if (rota === "pipeline") continue;
+    if (ui === "d4") await expect(page.locator('[data-d4-part="sbody"]')).toHaveCount(1);
+    else await expect(page.locator('[data-d4-part="sbody"]')).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});

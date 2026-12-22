@@ -30,6 +30,7 @@ export function SwitchGlass({
     <button
       type="button"
       role="switch"
+      data-d4-part="gsw"
       aria-checked={checked}
       aria-label={rest["aria-label"]}
       disabled={disabled}
