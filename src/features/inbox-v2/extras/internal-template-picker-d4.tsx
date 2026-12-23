@@ -208,7 +208,7 @@ export function RespostasRapidasD4<T extends Item>({
           >
             <span className="d4-qr-top">
               <span className="d4-qr-short">{shortcut}</span>
-              <strong>{t.name}</strong>
+              <strong title={t.name}>{t.name}</strong>
             </span>
             <span className="d4-qr-body">{preview(t) || "Sem preview."}</span>
           </button>
