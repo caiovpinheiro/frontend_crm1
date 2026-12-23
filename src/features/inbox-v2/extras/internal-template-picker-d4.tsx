@@ -37,6 +37,72 @@ export function firstName(name: string): string {
   return name.trim().replace(/^(Dra?\.|Sra?\.)\s+/, "").split(/\s+/)[0] ?? "";
 }
 
+/**
+ * Linha de Respostas rápidas do protótipo (d4-c2.js `qrView`): chip "/atalho" e título na mesma
+ * linha (título com "…"), texto em até 2 linhas e lápis à direita. Usada também pelo menu "/",
+ * para as duas listas não divergirem.
+ */
+export function D4QrItem({
+  id,
+  selected,
+  shortcut,
+  title,
+  body,
+  onPick,
+  onMouseEnter,
+  keepFocus,
+  disabled,
+  busy,
+  editHref,
+  editHint,
+  onEditNavigate,
+}: {
+  id: string;
+  selected: boolean;
+  shortcut: string;
+  title: string;
+  body: string;
+  onPick: () => void;
+  onMouseEnter?: () => void;
+  /** O menu "/" mantém o foco no campo de mensagem ao clicar. */
+  keepFocus?: boolean;
+  disabled?: boolean;
+  busy?: boolean;
+  /** Sem endereço, o lápis fica desligado com `editHint`. */
+  editHref?: string;
+  editHint?: string;
+  onEditNavigate?: () => void;
+}) {
+  return (
+    <li id={id} className="d4-qr-item" role="option" aria-selected={selected} onMouseEnter={onMouseEnter}>
+      <button
+        type="button"
+        className="d4-qr-main"
+        tabIndex={-1}
+        disabled={disabled}
+        aria-busy={busy || undefined}
+        onMouseDown={keepFocus ? (e) => e.preventDefault() : undefined}
+        onClick={onPick}
+      >
+        <span className="d4-qr-top">
+          <span className="d4-qr-short">{shortcut}</span>
+          <strong title={title}>{title}</strong>
+        </span>
+        <span className="d4-qr-body">{body}</span>
+      </button>
+      {editHref ? (
+        <Link href={editHref} className="d4-qr-edit" aria-label={`Editar ${shortcut}`} onClick={onEditNavigate}>
+          <IconPencil aria-hidden />
+        </Link>
+      ) : (
+        <button type="button" className="d4-qr-edit" aria-label={`Editar ${shortcut}`} aria-disabled="true" title={editHint}>
+          <IconPencil aria-hidden />
+        </button>
+      )}
+    </li>
+  );
+}
+
 export function RespostasRapidasD4<T extends Item>({
   open,
   onClose,
@@ -191,43 +257,20 @@ export function RespostasRapidasD4<T extends Item>({
       const shortcut = templateShortcut(t.name);
       const busy = pendingId === t.id;
       return (
-        <li
+        <D4QrItem
           key={t.id}
           id={optionId(t)}
-          className="d4-qr-item"
-          role="option"
-          aria-selected={t === active}
-        >
-          <button
-            type="button"
-            className="d4-qr-main"
-            tabIndex={-1}
-            disabled={Boolean(pendingId)}
-            aria-busy={busy || undefined}
-            onClick={() => onPick(t)}
-          >
-            <span className="d4-qr-top">
-              <span className="d4-qr-short">{shortcut}</span>
-              <strong title={t.name}>{t.name}</strong>
-            </span>
-            <span className="d4-qr-body">{preview(t) || "Sem preview."}</span>
-          </button>
-          {canManage ? (
-            <Link href={editHref(t.id)} className="d4-qr-edit" aria-label={`Editar ${shortcut}`} onClick={onClose}>
-              <IconPencil aria-hidden />
-            </Link>
-          ) : (
-            <button
-              type="button"
-              className="d4-qr-edit"
-              aria-label={`Editar ${shortcut}`}
-              aria-disabled="true"
-              title="Só gestores editam modelos"
-            >
-              <IconPencil aria-hidden />
-            </button>
-          )}
-        </li>
+          selected={t === active}
+          shortcut={shortcut}
+          title={t.name}
+          body={preview(t) || "Sem preview."}
+          disabled={Boolean(pendingId)}
+          busy={busy}
+          onPick={() => onPick(t)}
+          editHref={canManage ? editHref(t.id) : undefined}
+          editHint="Só gestores editam modelos"
+          onEditNavigate={onClose}
+        />
       );
     });
   }

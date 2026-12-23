@@ -40,7 +40,6 @@ import {
           IconMessage2,
   IconClipboardList as ClipboardList,
   IconNote,
-  IconPencil,
   IconPlus,
   IconSearch,
   IconTemplate,
@@ -55,7 +54,7 @@ import { cn } from "@/lib/utils";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useUserRole } from "@/hooks/use-user-role";
 import { D4State } from "@/components/crm/d4/d4-state";
-import { firstName, templateShortcut } from "@/features/inbox-v2/extras/internal-template-picker-d4";
+import { D4QrItem, firstName, templateShortcut } from "@/features/inbox-v2/extras/internal-template-picker-d4";
 import {
   InboxPickerDialogD4,
   InboxPickerSearchD4,
@@ -1381,48 +1380,20 @@ export function SlashCommandMenu({
             const shortcut = templateShortcut(title);
             const editable = item.kind === "internal-template" && isManagerUp;
             return (
-              <li
+              <D4QrItem
                 key={`${item.kind}-${item.id}`}
                 id={`slash-opt-${i}`}
-                className="d4-qr-item"
-                role="option"
-                aria-selected={i === state.activeIndex}
+                selected={i === state.activeIndex}
                 onMouseEnter={() => onHover?.(i)}
-              >
-                <button
-                  type="button"
-                  className="d4-qr-main"
-                  tabIndex={-1}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => onSelectItem(item)}
-                >
-                  <span className="d4-qr-top">
-                    <span className="d4-qr-short">{shortcut}</span>
-                    <strong>{title}</strong>
-                  </span>
-                  <span className="d4-qr-body">{preview(item) || "Sem preview."}</span>
-                </button>
-                {editable ? (
-                  <Link
-                    href={`/settings/message-models?tab=internal&edit=${encodeURIComponent(item.id)}`}
-                    className="d4-qr-edit"
-                    aria-label={`Editar ${shortcut}`}
-                    onClick={() => onClose?.()}
-                  >
-                    <IconPencil aria-hidden />
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    className="d4-qr-edit"
-                    aria-label={`Editar ${shortcut}`}
-                    aria-disabled="true"
-                    title={isManagerUp ? "Só modelos internos são editados por aqui (em breve os demais)" : "Só gestores editam modelos"}
-                  >
-                    <IconPencil aria-hidden />
-                  </button>
-                )}
-              </li>
+                keepFocus
+                shortcut={shortcut}
+                title={title}
+                body={preview(item) || "Sem preview."}
+                onPick={() => onSelectItem(item)}
+                editHref={editable ? `/settings/message-models?tab=internal&edit=${encodeURIComponent(item.id)}` : undefined}
+                editHint={isManagerUp ? "Só modelos internos são editados por aqui (em breve os demais)" : "Só gestores editam modelos"}
+                onEditNavigate={() => onClose?.()}
+              />
             );
           })}
           {autoStateOnly ? (
