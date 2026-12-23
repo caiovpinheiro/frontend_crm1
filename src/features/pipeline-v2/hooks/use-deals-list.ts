@@ -40,6 +40,19 @@ export function dealsListKey(params: {
   ] as const;
 }
 
+/** O backend grava a nota no histórico logo depois de responder ao envio. */
+const NOTE_LIST_REFRESH_DELAY_MS = 1_000;
+
+/**
+ * Nota interna conta como última interação: depois de salvar uma, a aba
+ * Lista recarrega para o negócio subir. Só refaz a consulta da lista aberta.
+ */
+export function refreshDealsListAfterNote(qc: QueryClient): void {
+  setTimeout(() => {
+    void qc.invalidateQueries({ queryKey: ["deals-list"] });
+  }, NOTE_LIST_REFRESH_DELAY_MS);
+}
+
 type DealsListParams = {
   pipelineId?: string;
   status?: DealListStatusDto;

@@ -20,6 +20,7 @@ import { toast } from "sonner";
 
 import { apiUrl } from "@/lib/api";
 import { Textarea } from "@/components/ui/textarea";
+import { refreshDealsListAfterNote } from "@/features/pipeline-v2/hooks/use-deals-list";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 interface PinnedNote {
@@ -101,6 +102,7 @@ export function DealNotesTab({ dealId, pinnedNote }: DealNotesTabProps) {
       queryClient.invalidateQueries({ queryKey: dealNotesKey(dealId) });
       // Invalida timeline também (o backend dispara NOTE_ADDED).
       queryClient.invalidateQueries({ queryKey: ["deal-timeline", dealId] });
+      refreshDealsListAfterNote(queryClient);
     },
     onError: (err: Error) => {
       toast.error(err.message || "Falha ao salvar nota");

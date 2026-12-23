@@ -2,6 +2,8 @@ import type { Dispatch, RefObject, SetStateAction } from "react";
 import type { QueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { refreshDealsListAfterNote } from "@/features/pipeline-v2/hooks/use-deals-list";
+
 import {
   sendAttachment,
   sendAttachmentReuse,
@@ -88,6 +90,7 @@ export function useOutboundFlush({
       if (f.previewUrl) URL.revokeObjectURL(f.previewUrl);
     });
     qc.invalidateQueries({ queryKey: messagesKey(conversationId) });
+    if (failed < files.length) refreshDealsListAfterNote(qc);
     if (failed > 0) {
       toast.error(
         failed === 1 ? "Falha ao anexar 1 arquivo na nota" : `Falha ao anexar ${failed} arquivos na nota`,

@@ -31,6 +31,7 @@ import {
   type ReactionDto,
 } from "../api";
 
+import { refreshDealsListAfterNote } from "@/features/pipeline-v2/hooks/use-deals-list";
 import { patchBoardLastMessage } from "@/features/pipeline-v2/hooks/use-pipeline-realtime";
 import { useDocumentVisible } from "@/hooks/use-document-visible";
 import { useSSEConnected } from "@/hooks/use-sse";
@@ -442,6 +443,7 @@ export function useSendMessage(
     mutationFn: (vars) =>
       sendMessage(conversationId as string, vars),
     onSuccess: (data, vars) => {
+      if (vars.asNote) refreshDealsListAfterNote(qc);
       // A resposta do POST já é a bolha completa (mesmo id do GET): grava
       // no cache e dispensa o GET. Antes cada envio custava 2 GETs (este
       // invalidate + o refetch do eco `new_message` no SSE). Nota interna
@@ -641,6 +643,7 @@ export function useAddNoteToLog(dealId: string | null) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["deal-timeline"] });
       qc.invalidateQueries({ queryKey: ["deal-notes", dealId] });
+      refreshDealsListAfterNote(qc);
     },
   });
 }
