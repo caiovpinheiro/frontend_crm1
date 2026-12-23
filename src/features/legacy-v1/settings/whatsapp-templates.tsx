@@ -47,6 +47,7 @@ import {
   HubSubHeader,
   HubToolbar,
 } from "./message-models/hub-ui";
+import { categoryChangedByMeta, categoryChangeWarning } from "./template-category-change";
 
 const TPL_GRID_COLS =
   "minmax(240px,1.6fr) 160px 84px 150px 150px 100px 84px 120px";
@@ -186,6 +187,8 @@ type MetaTemplateRow = {
   name: string;
   status: string;
   category?: string;
+  /** Categoria pedida, quando a Meta reclassificou o template. */
+  previous_category?: string;
   sub_category?: string;
   language?: string;
   parameter_format?: string;
@@ -717,10 +720,17 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
       // `parseApiResponse` preserva a mensagem de validação da Meta (exemplo
       // faltando, formato de parâmetro trocado) em vez de trocá-la por um
       // texto fixo quando o proxy devolve HTML.
-      return parseApiResponse<{ id?: string }>(res, "Erro ao criar template na Meta.");
+      return parseApiResponse<{ id?: string; category?: string }>(res, "Erro ao criar template na Meta.");
     },
-    onSuccess: () => {
-      toast.success("Template enviado à Meta para análise.");
+    onSuccess: (created, vars) => {
+      // Assistido: `category`. JSON avançado: `payload.category`.
+      const sent = (vars.raw === true ? vars.payload : vars) as Record<string, unknown>;
+      const warning = categoryChangeWarning(
+        typeof sent.category === "string" ? sent.category : null,
+        created.category,
+      );
+      if (warning) toast.warning(warning, { duration: 15_000 });
+      else toast.success("Template enviado à Meta para análise.");
       queryClient.invalidateQueries({ queryKey: ["meta-whatsapp-templates"] });
       setCreateOpen(false);
       resetForm();
@@ -1393,6 +1403,14 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
                           <span className="text-[var(--text-muted)]"> · {row.sub_category}</span>
                         ) : null}
                       </span>
+                      {categoryChangedByMeta(row.previous_category, row.category) ? (
+                        <span
+                          className="mt-0.5 block truncate text-[11px] font-semibold text-[var(--color-warn)]"
+                          title={categoryChangeWarning(row.previous_category, row.category) ?? undefined}
+                        >
+                          Pedido: {row.previous_category}
+                        </span>
+                      ) : null}
                     </div>
                     <div className="min-w-0">
                       <span
