@@ -501,11 +501,8 @@
 }
 
 /* ── Escala (CRM) ──
-   O protótipo é desenhado em escala 1. No computador com mouse isso deixava a
-   D4 maior que a interface atual (0.93) e que o WhatsApp Web; 0.88 leva a
-   mensagem a ~13px e o card do Kanban fica do tamanho que já tinha. É o único
-   lugar que define o tamanho geral: não reduza fonte por tela. */
+   Fidelidade absoluta ao protótipo (decisão do dono, 22/12/2026): a D4 fica
+   em escala 1 em todas as telas, 1:1 com o protótipo. É o único lugar que
+   define o tamanho geral: não reduza fonte por tela. As regras "÷ --d-scale"
+   continuam válidas e viram o próprio valor do protótipo. */
 :root.ui-d4 { --d-scale: 1; }
-@media (min-width: 768px) and (pointer: fine) {
-  :root.ui-d4 { --d-scale: 0.88; }
-}

@@ -858,6 +858,7 @@ export function Composer({
         onSearchKeyDown={slash.onKeyDown}
         onToggleFavorite={slash.toggleFavorite}
         anchorRef={rootRef}
+        contactName={templateContext?.contact?.name ?? contactName ?? null}
       />
 
       {d4 ? (
@@ -1047,6 +1048,7 @@ export function Composer({
               <ActiveBotsButton
                 inline
                 contactId={contactId}
+                contactName={contactName}
                 conversationId={conversationId}
                 dealId={dealId}
               />
@@ -1181,6 +1183,7 @@ export function Composer({
           <ActiveBotsButton
             inline
             contactId={contactId}
+            contactName={contactName}
             conversationId={conversationId}
             dealId={dealId}
           />

@@ -6,7 +6,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  IconBolt,
   IconClick,
   IconFileText,
   IconHeadset,
@@ -19,7 +18,6 @@ import {
   IconPhoto,
   IconSearch,
   IconShoppingBag,
-  IconTemplate,
   IconX,
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
@@ -33,16 +31,9 @@ import {
 } from "@/lib/internal-template-variables";
 import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import Link from "next/link";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useUserRole } from "@/hooks/use-user-role";
-import {
-  InboxPickerCardD4,
-  InboxPickerDialogD4,
-  InboxPickerSearchD4,
-  InboxPickerSectionD4,
-  InboxPickerStateD4,
-} from "./inbox-picker-d4";
+import { RespostasRapidasD4 } from "./internal-template-picker-d4";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // InternalTemplatePickerModal — mesmo chrome da AgentAutomationPickerModal
@@ -172,12 +163,18 @@ export function InternalTemplatePickerModal({
   onClose,
   conversationId,
   templateContext,
+  contactName,
   onPick,
+  onOpenWhatsappTemplates,
 }: {
   open: boolean;
   onClose: () => void;
   conversationId: string;
   templateContext?: InternalTemplateContext;
+  /** Nome do contato no subtítulo da D4 quando `templateContext` não traz. */
+  contactName?: string | null;
+  /** D4: "Templates do WhatsApp" no rodapé abre a janela de templates da conversa. */
+  onOpenWhatsappTemplates?: () => void;
   onPick?: (
     text: string,
     media?: Array<{
@@ -295,81 +292,23 @@ export function InternalTemplatePickerModal({
 
   if (d4) {
     return (
-      <InboxPickerDialogD4
+      <RespostasRapidasD4
         open={open}
         onClose={onClose}
-        title="Modelos internos"
-        description="Escolha um modelo para inserir nesta conversa."
-        maxHeight={666}
-        footer={
-          isManagerUp ? (
-            <div className="flex w-full flex-wrap items-center justify-between gap-2">
-              <Link
-                href="/settings/message-models?tab=whatsapp"
-                className="d4-btn d4-pick-link"
-                data-variant="ghost"
-                onClick={onClose}
-              >
-                <IconTemplate aria-hidden />
-                <span>Templates do WhatsApp</span>
-              </Link>
-              <Link href="/settings/message-models?tab=quick" className="d4-btn d4-pick-link" onClick={onClose}>
-                <IconBolt aria-hidden />
-                <span>Respostas rápidas</span>
-              </Link>
-            </div>
-          ) : undefined
-        }
-        search={
-          <InboxPickerSearchD4
-            ref={inputRef}
-            value={query}
-            onChange={setQuery}
-            label="Pesquisar modelo"
-            placeholder="Pesquisar modelo..."
-          />
-        }
-      >
-        {isLoading ? (
-          <InboxPickerStateD4 loading />
-        ) : isError ? (
-          <InboxPickerStateD4 error="Falha ao carregar modelos." onRetry={() => void refetch()} />
-        ) : groups.length === 0 ? (
-          <InboxPickerStateD4>
-            {query ? `Nenhum modelo encontrado para "${query}".` : "Nenhum modelo interno cadastrado."}
-          </InboxPickerStateD4>
-        ) : (
-          groups.map((group) => {
-            const Icon = visualForCategory(group.label).Icon;
-            return (
-              <InboxPickerSectionD4 key={group.label} label={group.label}>
-                {group.items.map((tpl) => {
-                  const count = getTemplateAttachments(tpl).length;
-                  return (
-                    <InboxPickerCardD4
-                      key={tpl.id}
-                      icon={<Icon className="size-[18px]" strokeWidth={2.2} aria-hidden />}
-                      title={tpl.name}
-                      meta={
-                        count > 0 ? (
-                          <span className="inline-flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground">
-                            <IconPaperclip className="size-3" strokeWidth={2.2} aria-hidden />
-                            {count === 1 ? "com anexo" : `${count} anexos`}
-                          </span>
-                        ) : null
-                      }
-                      preview={tpl.content || "Sem preview."}
-                      pending={sendMutation.isPending && sendMutation.variables?.id === tpl.id}
-                      disabled={sendMutation.isPending}
-                      onClick={() => handlePick(tpl)}
-                    />
-                  );
-                })}
-              </InboxPickerSectionD4>
-            );
-          })
-        )}
-      </InboxPickerDialogD4>
+        query={query}
+        setQuery={setQuery}
+        inputRef={inputRef}
+        items={items}
+        isLoading={isLoading}
+        isError={isError}
+        onRetry={() => void refetch()}
+        contactName={templateContext?.contact?.name ?? contactName ?? null}
+        preview={(tpl) => interpolateInternalTemplate(tpl.content ?? "", templateContext ?? {})}
+        pendingId={sendMutation.isPending ? (sendMutation.variables?.id ?? null) : null}
+        canManage={isManagerUp}
+        onPick={handlePick}
+        onOpenWhatsappTemplates={onOpenWhatsappTemplates}
+      />
     );
   }
 

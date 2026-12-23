@@ -16,23 +16,21 @@ import { createPortal } from "react-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
+  IconAlertCircle,
   IconClock,
   IconFileText,
+  IconInfoCircle,
   IconPaperclip,
   IconX,
 } from "@tabler/icons-react";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
+import { D4Callout } from "@/components/crm/d4/d4-callout";
+import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
+import { D4Switch } from "@/components/crm/d4/d4-field-controls";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  FormDialog,
-  formControlClass,
-  formDialogCancelClass,
-  formDialogPrimaryClass,
-  formLabelClass,
-} from "@/components/ui/form-dialog";
+import { FormDialog } from "@/components/ui/form-dialog";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
-import { cn } from "@/lib/utils";
 import {
   createScheduledMessage,
   uploadAutomationMedia,
@@ -152,7 +150,14 @@ function ScheduleDialogBody({
   const d4 = useUiD4Active();
   const ids = useId();
   const [content, setContent] = useState(initialContent ?? "");
-  const [scheduledAt, setScheduledAt] = useState("");
+  // D4: começa em amanhã, 09:00 (o horário do "Agendar mensagem" do protótipo).
+  const [scheduledAt, setScheduledAt] = useState(() => {
+    if (!d4) return "";
+    const t = new Date();
+    t.setDate(t.getDate() + 1);
+    t.setHours(9, 0, 0, 0);
+    return toDateTimeLocalValue(t);
+  });
   const [file, setFile] = useState<File | null>(null);
   const [useFallback, setUseFallback] = useState(false);
   const [fallbackTemplate, setFallbackTemplate] =
@@ -237,7 +242,16 @@ function ScheduleDialogBody({
   const fallbackId = `${ids}-fallback`;
 
   if (d4) {
+    // Protótipo: "Agendar mensagem" só existe como item de menu (agenda para amanhã, 09:00). A
+    // janela segue a irmã "Agendar reunião" (d4-c1.js `openMeeting`): cabeçalho com título e
+    // "Com <contato>", aviso no topo, campos com rótulo, Data e Hora lado a lado, linha com
+    // interruptor (c1-switch), dica e rodapé Cancelar + primário com ícone.
     const formId = `${ids}-form`;
+    const [datePart = "", timePart = ""] = scheduledAt.split("T");
+    const setWhen = (date: string, time: string) => {
+      setScheduledAt(date || time ? `${date}T${time}` : "");
+      setFormError(null);
+    };
     return (
       <>
         <FormDialog
@@ -246,168 +260,136 @@ function ScheduleDialogBody({
             if (!next) onClose();
           }}
           title="Agendar mensagem"
-          description="Envia na data escolhida, nesta conversa."
-          icon={
-            <span className="flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <IconClock size={18} aria-hidden />
-            </span>
-          }
+          description={contactName ? `Com ${contactName}` : "Envia na data escolhida, nesta conversa."}
           busy={mutation.isPending}
           footer={
             <>
-              <ButtonGlass type="button" variant="glass" className={formDialogCancelClass} onClick={onClose}>
+              <ButtonGlass className="d4-btn-p" type="button" variant="glass" size="sm" onClick={onClose}>
                 Cancelar
               </ButtonGlass>
-              <ButtonGlass
-                type="submit"
-                form={formId}
-                variant="primary"
-                className={formDialogPrimaryClass}
-                disabled={!canSubmit}
-              >
-                {mutation.isPending ? "Agendando..." : "Agendar"}
+              <ButtonGlass className="d4-btn-p" type="submit" form={formId} variant="primary" size="sm" disabled={!canSubmit}>
+                <IconClock aria-hidden />
+                <span>{mutation.isPending ? "Agendando…" : "Agendar mensagem"}</span>
               </ButtonGlass>
             </>
           }
         >
-          <form id={formId} onSubmit={handleSubmit} noValidate aria-label="Agendar mensagem" className="space-y-4">
-            <div>
-              <label htmlFor={contentId} className={formLabelClass}>
-                Mensagem {file ? "" : "*"}
-              </label>
-              <Textarea
-                id={contentId}
+          <form id={formId} onSubmit={handleSubmit} noValidate aria-label="Agendar mensagem" className="d4-sch">
+            <div aria-live="polite">
+              {formError ? (
+                <D4Callout tone="danger" icon={IconAlertCircle} title="Não deu para agendar" id={`${ids}-error`}>
+                  {formError}
+                </D4Callout>
+              ) : null}
+            </div>
+            <D4Field label="Mensagem" required={!file} id={contentId}>
+              <D4Textarea
                 autoFocus
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 rows={4}
                 placeholder={file ? "Legenda do anexo (opcional)..." : "Escreva a mensagem a ser enviada..."}
               />
-            </div>
-
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-              <div>
-                <label htmlFor={whenId} className={formLabelClass}>
-                  Enviar em *
-                </label>
-                <input
-                  id={whenId}
-                  type="datetime-local"
-                  value={scheduledAt}
-                  min={toDateTimeLocalValue(new Date())}
-                  required
+            </D4Field>
+            <div className="d4-sch-2">
+              <D4Field label="Data" required id={whenId}>
+                <D4Input
+                  type="date"
+                  value={datePart}
+                  min={toDateTimeLocalValue(new Date()).slice(0, 10)}
                   aria-invalid={formError ? true : undefined}
-                  aria-describedby={formError ? `${ids}-error` : undefined}
-                  onChange={(e) => {
-                    setScheduledAt(e.target.value);
-                    setFormError(null);
-                  }}
-                  className={cn(inputClass, formControlClass)}
+                  onChange={(e) => setWhen(e.target.value, timePart || "09:00")}
                 />
-              </div>
-              <div>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  className="hidden"
-                  accept={SCHEDULE_ATTACHMENT_ACCEPT}
-                  aria-label="Arquivo do anexo"
-                  onChange={handleFileChange}
+              </D4Field>
+              <D4Field label="Hora" required>
+                <D4Input
+                  type="time"
+                  className="d4-sch-num"
+                  value={timePart}
+                  aria-invalid={formError ? true : undefined}
+                  onChange={(e) => setWhen(datePart, e.target.value)}
                 />
-                <ButtonGlass
-                  type="button"
-                  variant="glass"
-                  size="sm"
-                  className="h-11 w-full sm:w-auto"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={mutation.isPending}
-                >
-                  <IconPaperclip size={14} aria-hidden />
-                  {file ? "Trocar anexo" : "Anexo"}
-                </ButtonGlass>
-              </div>
+              </D4Field>
             </div>
-            {formError ? (
-              <p id={`${ids}-error`} role="alert" className="text-xs text-destructive">
-                {formError}
-              </p>
-            ) : null}
-
-            {file && (
-              <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs">
-                <IconPaperclip size={14} className="shrink-0 text-muted-foreground" aria-hidden />
-                <span className="min-w-0 truncate font-medium text-foreground">{file.name}</span>
-                <span className="shrink-0 text-muted-foreground">({formatSize(file.size)})</span>
-                <button
-                  type="button"
-                  onClick={() => setFile(null)}
-                  aria-label="Remover anexo"
-                  className="ml-auto inline-flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground sm:size-8"
-                >
-                  <IconX size={14} aria-hidden />
-                </button>
-              </div>
-            )}
-
-            {allowTemplateFallback && (
-              <div className="rounded-xl border border-border bg-card px-3 py-2.5 text-xs">
-                <label htmlFor={fallbackId} className="flex min-h-11 cursor-pointer items-start gap-2.5">
-                  <input
-                    id={fallbackId}
-                    type="checkbox"
-                    checked={useFallback}
-                    onChange={(e) => {
-                      const on = e.target.checked;
-                      setUseFallback(on);
-                      if (!on) setFallbackTemplate(null);
-                    }}
-                    className="mt-0.5 size-4 shrink-0 cursor-pointer accent-[var(--brand-primary)]"
-                  />
-                  <span className="flex-1">
-                    <span className="block font-semibold text-foreground">
-                      Usar template fallback se a sessão de 24h expirar
-                    </span>
-                    <span className="mt-0.5 block text-muted-foreground">
-                      {useFallback
-                        ? "Se a sessão de 24h estiver expirada no horário do envio, o template será usado em vez do texto livre."
-                        : "Se a sessão expirar antes do envio, a mensagem será cancelada e você será notificado."}
-                    </span>
+            <fieldset className="d4-sch-set">
+              <legend className="d4-ie-label">Anexo</legend>
+              <input
+                ref={fileInputRef}
+                type="file"
+                className="d4-sr"
+                tabIndex={-1}
+                accept={SCHEDULE_ATTACHMENT_ACCEPT}
+                aria-label="Arquivo do anexo"
+                onChange={handleFileChange}
+              />
+              {file ? (
+                <div className="d4-ie-file">
+                  <span className="d4-ie-tile" data-size="40" aria-hidden>
+                    <IconPaperclip />
                   </span>
-                </label>
-                {useFallback && (
-                  <div className="mt-2 flex flex-wrap items-center gap-2 pl-6">
-                    {fallbackTemplate ? (
-                      <>
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold text-foreground">
-                          <IconFileText size={12} aria-hidden />
-                          {fallbackTemplate.label || fallbackTemplate.name}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => setPickerOpen(true)}
-                          className="min-h-11 text-xs font-medium text-primary underline underline-offset-2 sm:min-h-8"
-                        >
-                          Trocar
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setPickerOpen(true)}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-semibold text-foreground hover:bg-secondary sm:min-h-8"
-                      >
-                        <IconFileText size={12} aria-hidden />
-                        Escolher template fallback
-                      </button>
-                    )}
+                  <div className="d4-ie-rowmain">
+                    <span className="d4-ie-rowtitle">{file.name}</span>
+                    <span className="d4-meta">{formatSize(file.size)}</span>
                   </div>
-                )}
-              </div>
-            )}
-
-            <p className="text-xs leading-snug text-muted-foreground">
-              O agendamento será cancelado automaticamente se o cliente responder ou se algum agente enviar mensagem
-              antes do horário.
+                  <ButtonGlass type="button" variant="glass" size="sm" className="d4-ie-ghost" onClick={() => setFile(null)} aria-label="Remover anexo">
+                    <IconX aria-hidden />
+                    <span>Remover</span>
+                  </ButtonGlass>
+                </div>
+              ) : (
+                <div>
+                  <ButtonGlass
+                    type="button"
+                    variant="glass"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={mutation.isPending}
+                  >
+                    <IconPaperclip aria-hidden />
+                    <span>Anexar arquivo</span>
+                  </ButtonGlass>
+                </div>
+              )}
+            </fieldset>
+            {allowTemplateFallback ? (
+              <>
+                <D4Switch
+                  id={fallbackId}
+                  className="d4-sch-switch"
+                  checked={useFallback}
+                  onCheckedChange={(on) => {
+                    setUseFallback(on);
+                    if (!on) setFallbackTemplate(null);
+                  }}
+                  label={<strong>Usar template fallback se a sessão de 24h expirar</strong>}
+                  description={
+                    useFallback
+                      ? "Se a sessão de 24h estiver expirada no horário do envio, o template será usado em vez do texto livre."
+                      : "Se a sessão expirar antes do envio, a mensagem será cancelada e você será notificado."
+                  }
+                />
+                {useFallback ? (
+                  <div className="d4-sch-tpl">
+                    {fallbackTemplate ? (
+                      <span className="d4-badge" data-d4-tone="info">
+                        <IconFileText aria-hidden />
+                        {fallbackTemplate.label || fallbackTemplate.name}
+                      </span>
+                    ) : null}
+                    <ButtonGlass type="button" variant="glass" size="sm" onClick={() => setPickerOpen(true)}>
+                      <IconFileText aria-hidden />
+                      <span>{fallbackTemplate ? "Trocar template" : "Escolher template fallback"}</span>
+                    </ButtonGlass>
+                  </div>
+                ) : null}
+              </>
+            ) : null}
+            <p className="d4-ie-total d4-meta">
+              <IconInfoCircle aria-hidden />
+              <span>
+                O agendamento será cancelado automaticamente se o cliente responder ou se algum agente enviar mensagem
+                antes do horário.
+              </span>
             </p>
           </form>
         </FormDialog>

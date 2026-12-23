@@ -20,11 +20,6 @@ export function useLayoutViewportWidth(): number {
   return useSyncExternalStore(subscribe, getLayoutSnapshot, getServerSnapshot);
 }
 
-/** Escala da D4 (`--d-scale`) reativa ao resize; 1 no servidor e na interface atual. */
-export function useD4Scale(): number {
-  return useSyncExternalStore(subscribe, d4Scale, () => 1);
-}
-
 /** NavRail recolhida / expandida (`--nav-rail-w`, publicado pelo `NavRailV2`). */
 export const NAV_RAIL_COLLAPSED_PX = 72;
 export const NAV_RAIL_EXPANDED_PX = 220;

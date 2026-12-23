@@ -1,0 +1,280 @@
+"use client";
+
+/**
+ * Janela "Respostas rápidas" da nova interface (D4) — protótipo d4-c2.js
+ * `qrView()` (#/inbox, item "Modelos internos" do + / raio do composer).
+ * Mostra os modelos internos (`GET /api/templates`): o CRM não tem campo de
+ * atalho, então o chip "/atalho" é a 1ª palavra do nome — o que se digita
+ * depois de "/" no campo de mensagem para achar o modelo no menu "/".
+ * Setas movem o item ativo (e rolam a lista), Enter insere.
+ */
+import * as React from "react";
+import Link from "next/link";
+import { IconBolt, IconPencil, IconPlus, IconSearch, IconTemplate } from "@tabler/icons-react";
+
+import { D4State } from "@/components/crm/d4/d4-state";
+import { InboxPickerDialogD4, InboxPickerSearchD4, InboxPickerStateD4 } from "./inbox-picker-d4";
+
+const NEW_HREF = "/settings/message-models?tab=internal&new=1";
+const editHref = (id: string) => `/settings/message-models?tab=internal&edit=${encodeURIComponent(id)}`;
+const WA_HREF = "/settings/message-models?tab=whatsapp";
+const LIST_ID = "d4-qr-list";
+
+type Item = { id: string; name: string; content: string | null };
+
+function norm(s: string) {
+  return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
+/** "/" + 1ª palavra do nome, sem acento — casa com o filtro do menu "/". */
+export function templateShortcut(name: string): string {
+  const first = norm(name).trim().split(/\s+/)[0] ?? "";
+  return `/${first.replace(/[^a-z0-9_-]/g, "")}`;
+}
+
+/** Primeiro nome, sem "Dr./Dra./Sr./Sra." (protótipo `first()`). */
+export function firstName(name: string): string {
+  return name.trim().replace(/^(Dra?\.|Sra?\.)\s+/, "").split(/\s+/)[0] ?? "";
+}
+
+export function RespostasRapidasD4<T extends Item>({
+  open,
+  onClose,
+  query,
+  setQuery,
+  inputRef,
+  items,
+  isLoading,
+  isError,
+  onRetry,
+  contactName,
+  preview,
+  pendingId,
+  canManage,
+  onPick,
+  onOpenWhatsappTemplates,
+}: {
+  open: boolean;
+  onClose: () => void;
+  query: string;
+  setQuery: (q: string) => void;
+  inputRef: React.RefObject<HTMLInputElement | null>;
+  items: T[];
+  isLoading: boolean;
+  isError: boolean;
+  onRetry: () => void;
+  contactName: string | null;
+  preview: (item: T) => string;
+  pendingId: string | null;
+  canManage: boolean;
+  onPick: (item: T) => void;
+  onOpenWhatsappTemplates?: () => void;
+}) {
+  const [idx, setIdx] = React.useState(0);
+  const listRef = React.useRef<HTMLUListElement>(null);
+
+  const list = React.useMemo(() => {
+    const k = norm(query.trim()).replace(/^\//, "");
+    if (!k) return items;
+    return items.filter((t) =>
+      norm(`${templateShortcut(t.name)} ${t.name} ${t.content ?? ""}`).includes(k),
+    );
+  }, [items, query]);
+
+  // Ao reabrir, o ativo volta ao 1º (ajuste no render, sem efeito).
+  const [wasOpen, setWasOpen] = React.useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setIdx(0);
+  }
+
+  const active = list[Math.min(idx, list.length - 1)] ?? null;
+  const optionId = (t: T) => `d4-qr-${t.id}`;
+
+  function move(step: 1 | -1) {
+    if (!list.length) return;
+    const next = (Math.min(idx, list.length - 1) + step + list.length) % list.length;
+    setIdx(next);
+    const el = listRef.current?.querySelector<HTMLElement>(`#${CSS.escape(optionId(list[next]))}`);
+    el?.scrollIntoView?.({ block: "nearest" });
+  }
+
+  function onKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      move(e.key === "ArrowDown" ? 1 : -1);
+    } else if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+      e.preventDefault();
+      if (active && !pendingId) onPick(active);
+    }
+  }
+
+  const nome = contactName ? firstName(contactName) : "";
+  const description = nome
+    ? `Insira no campo de mensagem para ${nome}. Você ainda pode editar antes de enviar.`
+    : "Insira no campo de mensagem. Você ainda pode editar antes de enviar.";
+
+  const novaHint = "Só gestores criam modelos";
+  const newButton = (label: string, small = false) =>
+    canManage ? (
+      <Link href={NEW_HREF} className="d4-qr-btn" data-d4-qr={small ? "sm" : "secondary"} onClick={onClose}>
+        <IconPlus aria-hidden />
+        {label}
+      </Link>
+    ) : (
+      <button type="button" className="d4-qr-btn" data-d4-qr={small ? "sm" : "secondary"} aria-disabled="true" title={novaHint}>
+        <IconPlus aria-hidden />
+        {label}
+      </button>
+    );
+
+  const waButton = onOpenWhatsappTemplates ? (
+    <button type="button" className="d4-qr-btn d4-qr-start" data-d4-qr="ghost" onClick={onOpenWhatsappTemplates}>
+      <IconTemplate aria-hidden />
+      Templates do WhatsApp
+    </button>
+  ) : canManage ? (
+    <Link href={WA_HREF} className="d4-qr-btn d4-qr-start" data-d4-qr="ghost" onClick={onClose}>
+      <IconTemplate aria-hidden />
+      Templates do WhatsApp
+    </Link>
+  ) : (
+    <button
+      type="button"
+      className="d4-qr-btn d4-qr-start"
+      data-d4-qr="ghost"
+      aria-disabled="true"
+      title="Templates do WhatsApp só em conversas do WhatsApp"
+    >
+      <IconTemplate aria-hidden />
+      Templates do WhatsApp
+    </button>
+  );
+
+  let body: React.ReactNode;
+  if (isLoading) {
+    body = (
+      <li>
+        <InboxPickerStateD4 loading />
+      </li>
+    );
+  } else if (isError) {
+    body = (
+      <li>
+        <InboxPickerStateD4 error="Falha ao carregar modelos." onRetry={onRetry} />
+      </li>
+    );
+  } else if (!items.length) {
+    body = (
+      <li>
+        <D4State
+          kind="empty"
+          icon={IconBolt}
+          title="Nenhuma resposta rápida ainda"
+          text="Salve as frases que você mais repete e insira com um atalho."
+          actions={newButton("Criar a primeira", true)}
+        />
+      </li>
+    );
+  } else if (!list.length) {
+    body = (
+      <li className="d4-qr-none-li">
+        <p className="d4-qr-none">
+          <IconSearch aria-hidden />
+          Nenhuma resposta para “{query}”.
+        </p>
+        {newButton("Criar resposta com este atalho", true)}
+      </li>
+    );
+  } else {
+    body = list.map((t) => {
+      const shortcut = templateShortcut(t.name);
+      const busy = pendingId === t.id;
+      return (
+        <li
+          key={t.id}
+          id={optionId(t)}
+          className="d4-qr-item"
+          role="option"
+          aria-selected={t === active}
+        >
+          <button
+            type="button"
+            className="d4-qr-main"
+            tabIndex={-1}
+            disabled={Boolean(pendingId)}
+            aria-busy={busy || undefined}
+            onClick={() => onPick(t)}
+          >
+            <span className="d4-qr-top">
+              <span className="d4-qr-short">{shortcut}</span>
+              <strong>{t.name}</strong>
+            </span>
+            <span className="d4-qr-body">{preview(t) || "Sem preview."}</span>
+          </button>
+          {canManage ? (
+            <Link href={editHref(t.id)} className="d4-qr-edit" aria-label={`Editar ${shortcut}`} onClick={onClose}>
+              <IconPencil aria-hidden />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              className="d4-qr-edit"
+              aria-label={`Editar ${shortcut}`}
+              aria-disabled="true"
+              title="Só gestores editam modelos"
+            >
+              <IconPencil aria-hidden />
+            </button>
+          )}
+        </li>
+      );
+    });
+  }
+
+  return (
+    <InboxPickerDialogD4
+      open={open}
+      onClose={onClose}
+      title="Respostas rápidas"
+      description={description}
+      maxHeight={666}
+      footer={
+        <>
+          {waButton}
+          {newButton("Nova resposta")}
+        </>
+      }
+    >
+      <div className="d4-qr">
+        <InboxPickerSearchD4
+          ref={inputRef}
+          value={query}
+          onChange={(v) => {
+            setQuery(v);
+            setIdx(0);
+          }}
+          label="Buscar resposta rápida"
+          placeholder="Buscar por atalho ou texto"
+          listId={LIST_ID}
+          activeId={active ? optionId(active) : undefined}
+          onKeyDown={onKeyDown}
+        />
+        <ul ref={listRef} className="d4-qr-list" id={LIST_ID} role="listbox" aria-label="Respostas rápidas">
+          {body}
+        </ul>
+        <p className="d4-qr-hint">
+          <span>
+            <kbd className="d4-qr-kbd">↑</kbd> <kbd className="d4-qr-kbd">↓</kbd> escolher
+          </span>
+          <span>
+            <kbd className="d4-qr-kbd">Enter</kbd> inserir
+          </span>
+          <span>
+            Digite <kbd className="d4-qr-kbd">/</kbd> no campo de mensagem para abrir aqui
+          </span>
+        </p>
+      </div>
+    </InboxPickerDialogD4>
+  );
+}

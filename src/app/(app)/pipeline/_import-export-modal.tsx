@@ -3,12 +3,12 @@
 import { IconDownload, IconUpload, IconX } from "@tabler/icons-react";
 
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   ExportPanel,
   ImportPanel,
   type ExportScope,
 } from "@/features/pipeline-v2/import-export";
+import { ExportDealsDialogD4, ImportDealsDialogD4 } from "@/features/pipeline-v2/deals-import-export-d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 interface ImportExportModalProps {
@@ -19,29 +19,17 @@ interface ImportExportModalProps {
   exportScope?: ExportScope;
 }
 
-const IMPORT_DESC =
-  "CSV de negócios — contatos são criados automaticamente quando nome + email/telefone são informados";
-
 export function ImportExportModal(props: ImportExportModalProps) {
   const d4 = useUiD4Active();
   return d4 ? <ImportExportModalD4 {...props} /> : <ImportExportModalClassic {...props} />;
 }
 
-/** D4: janela da base (Dialog), com o mesmo conteúdo. */
+/** D4: janelas do protótipo (d4-jobs.js): Importar em 3 passos e Exportar CSV. */
 function ImportExportModalD4({ activeTab, onClose, bump, exportScope }: ImportExportModalProps) {
-  return (
-    <Dialog open onOpenChange={(next) => { if (!next) onClose(); }}>
-      <DialogContent size="lg" panelClassName="max-w-[680px]">
-        <DialogHeader>
-          <DialogTitle>{activeTab === "import" ? "Importar negócios" : "Exportar dados"}</DialogTitle>
-          <DialogDescription>{activeTab === "import" ? IMPORT_DESC : "Baixar base em CSV"}</DialogDescription>
-        </DialogHeader>
-        <DialogClose />
-        {activeTab === "import"
-          ? <ImportPanel fixedEntity="deals" onDone={() => { bump(); onClose(); }} />
-          : <ExportPanel scope={exportScope} />}
-      </DialogContent>
-    </Dialog>
+  return activeTab === "import" ? (
+    <ImportDealsDialogD4 pipelineId={exportScope?.pipelineId} onClose={onClose} onDone={bump} />
+  ) : (
+    <ExportDealsDialogD4 scope={exportScope} onClose={onClose} />
   );
 }
 

@@ -1,0 +1,63 @@
+/* Janela "Automações de {contato}" da nova interface (D4). Protótipo d4-jobs.css
+   (.jb-runs/.jb-run/.jb-steps/.jb-add/.jb-hist) + d4.html (.label/.btn/.select/.tile). Medidas 1:1. Só tokens. */
+
+/* seções e textos */
+.ui-d4 .d4-cau-sec { display: flex; flex-direction: column; min-width: 0; }
+.ui-d4 .d4-cau-label { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--popover-foreground); font: var(--d-type-label); }
+.ui-d4 .d4-cau-meta { margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-cau-hint { margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-cau-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ui-d4 .d4-cau-sec .d4-state { padding: 48px 24px; }
+
+/* Rodando agora */
+.ui-d4 .d4-cau-runs { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
+.ui-d4 .d4-cau-run { padding: 12px; border-radius: var(--radius-card); background: var(--d-field); }
+.ui-d4 .d4-cau-run-h { display: flex; align-items: flex-start; gap: 10px; }
+.ui-d4 .d4-cau-tile { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--d4-t-soft, var(--d-tile)); color: var(--d4-t-fg, var(--d-tile-fg)); flex: none; }
+.ui-d4 .d4-cau-tile > svg { width: var(--d-icon, 20px); height: var(--d-icon, 20px); stroke-width: var(--d-icon-stroke, 1.75); }
+.ui-d4 .d4-cau-run-m { flex: 1; min-width: 0; }
+.ui-d4 .d4-cau-run-t { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; color: var(--popover-foreground); font: var(--d-type-body); }
+.ui-d4 .d4-cau-run-t > strong { font-weight: 700; min-width: 0; overflow-wrap: anywhere; }
+.ui-d4 .d4-cau-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; counter-reset: d4cau; }
+.ui-d4 .d4-cau-steps > li { counter-increment: d4cau; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--popover); color: var(--muted-foreground); font: 400 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-cau-steps > li::before { content: counter(d4cau); font-variant-numeric: tabular-nums; font-weight: 600; }
+.ui-d4 .d4-cau-steps > li[data-state="done"] { border-color: transparent; background: var(--status-success-soft); color: var(--foreground); }
+.ui-d4 .d4-cau-steps > li[data-state="current"] { border-color: var(--status-info); background: var(--status-info-soft); color: var(--foreground); font-weight: 600; }
+.ui-d4 .d4-cau-run-a { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; margin-top: 10px; }
+
+/* botões (d4.html .btn / .btn-sm / variantes) */
+.ui-d4 .d4-cau-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--d-control); padding: 0 18px; border: 0; border-radius: var(--d-radius-button, var(--radius-pill)); background: var(--d-field); color: var(--foreground); font: 500 0.875rem/1.25rem var(--font-sans); white-space: nowrap; text-decoration: none; cursor: pointer; flex: none; }
+.ui-d4 .d4-cau-btn > svg { width: 16px; height: 16px; flex: none; stroke-width: var(--d-icon-stroke, 1.75); }
+.ui-d4 .d4-cau-btn:hover { background: var(--d-field-hover); }
+.ui-d4 .d4-cau-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-cau-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-cau-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-cau-btn[data-size="sm"] { height: var(--control-h-sm); padding: 0 12px; gap: 6px; font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-cau-btn[data-variant="ghost"] { background: transparent; }
+.ui-d4 .d4-cau-btn[data-variant="ghost"]:hover { background: color-mix(in oklab, var(--foreground) 7%, transparent); }
+.ui-d4 .d4-cau-btn[data-variant="danger"] { background: var(--status-danger-solid); color: var(--status-danger-solid-fg); box-shadow: var(--elev-1); }
+.ui-d4 .d4-cau-btn[data-variant="danger"]:hover { background: color-mix(in oklab, var(--status-danger-solid) 88%, var(--foreground)); }
+.ui-d4 .d4-cau-btn[data-variant="primary"] { background: var(--primary); color: var(--primary-foreground); box-shadow: var(--elev-1); }
+.ui-d4 .d4-cau-btn[data-variant="primary"]:hover { background: var(--primary-dark, var(--primary)); }
+.ui-d4 .d4-cau-danger { color: var(--status-danger-fg); }
+
+/* Iniciar uma automação */
+.ui-d4 .d4-cau-field { display: grid; align-content: start; gap: 6px; min-width: 0; }
+.ui-d4 .d4-cau-add-row { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-cau-add-row > .d4-cau-pick { flex: 1; width: auto; min-width: 0; }
+
+/* Histórico */
+.ui-d4 .d4-cau-hist { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; }
+.ui-d4 .d4-cau-hist > li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding: 8px 10px; border-radius: 8px; background: var(--d-field); color: var(--popover-foreground); font: var(--d-type-body); }
+.ui-d4 .d4-cau-hist > li > .d4-cau-meta { grid-column: 1 / -1; }
+
+@media (max-width: 760px) {
+  .ui-d4 .d4-cau-btn { min-height: 44px; }
+  .ui-d4 .d4-cau-btn[data-size="sm"] { min-height: 44px; }
+}
+@media (max-width: 480px) {
+  .ui-d4 .d4-cau-add-row { flex-wrap: wrap; }
+}
+@media (forced-colors: active) {
+  .ui-d4 .d4-cau-steps > li[data-state="current"] { outline: 2px solid Highlight; }
+}

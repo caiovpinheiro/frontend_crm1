@@ -103,6 +103,8 @@ type PanelRow = {
 
 interface ActiveBotsButtonProps {
   contactId: string | null;
+  /** Nome do contato: título "Automações de {nome}" da janela na D4. */
+  contactName?: string | null;
   conversationId?: string | null;
   /** Negócio aberto na tela, para o disparo manual não ficar sem card. */
   dealId?: string | null;
@@ -207,6 +209,7 @@ async function runAutomation(
 
 export function ActiveBotsButton({
   contactId,
+  contactName = null,
   conversationId = null,
   dealId = null,
   inline,
@@ -433,6 +436,7 @@ export function ActiveBotsButton({
         conversationId={conversationId}
         contactId={contactId}
         dealId={dealId}
+        contactName={contactName}
       />
     </div>
   );

@@ -3,7 +3,7 @@
  * Janelas do campo de mensagem: na nova interface (D4) abrem na Janela da base
  * (`<dialog>`); na clássica seguem no portal antigo (sem `<dialog>`).
  */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -24,9 +24,18 @@ vi.mock("@/features/inbox-v2/api", () => ({
 vi.mock("@/features/inbox-v2/hooks", () => ({
   applyOutboundPreviewToInboxCaches: vi.fn(),
   messagesKey: () => ["messages"],
+  useCancelAutomation: () => ({ mutate: vi.fn(), isPending: false }),
+  contactActiveAutomationsKey: (id: string) => ["active-automations-contact", id],
+  contactAutomationHistoryKey: (id: string) => ["automation-history-contact", id],
 }));
+vi.mock("@/features/inbox-v2/api/conversations", () => ({
+  getContactActiveAutomations: vi.fn(async () => ({ items: [] })),
+  getContactAutomationHistory: vi.fn(async () => ({ items: [] })),
+}));
+vi.mock("@/features/automations-v2/hooks", () => ({ useAutomation: () => ({ data: undefined }) }));
 vi.mock("@/features/inbox-v2/hooks/use-scheduled-messages", () => ({ scheduledMessagesKey: () => ["sched"] }));
 vi.mock("../template-picker-popover", () => ({ WhatsappTemplatePickerModal: () => null }));
+vi.mock("@/hooks/use-user-role", () => ({ useUserRole: () => ({ isManagerUp: false }) }));
 
 import { AgentAutomationPickerModal } from "../agent-automation-picker-modal";
 import { ScheduleDialog } from "../schedule-dialog";
@@ -63,26 +72,29 @@ const slashState = {
 } as unknown as SlashMenuState;
 
 describe("janelas do campo de mensagem — D4", () => {
-  it("Executar automação abre na Janela da base com busca e cartão", async () => {
+  it("Executar automação abre a janela Automações do contato (protótipo) na Janela da base", async () => {
     setD4(true);
-    render(wrap(<AgentAutomationPickerModal open onClose={vi.fn()} conversationId="c1" contactId="p1" />));
-    expect(await screen.findByText("Boas-vindas")).toBeTruthy();
+    render(wrap(<AgentAutomationPickerModal open onClose={vi.fn()} conversationId="c1" contactId="p1" contactName="Dra. Helena Prado" />));
     expect(document.querySelector("dialog")).toBeTruthy();
-    expect(screen.getByRole("searchbox", { name: "Pesquisar automação", hidden: true })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Automações de Dra. Helena Prado", hidden: true })).toBeTruthy();
+    const pick = await screen.findByRole("combobox", { name: "Iniciar uma automação para este contato", hidden: true });
+    await waitFor(() => expect(pick.textContent).toContain("Boas-vindas"));
   });
 
-  it("Mensagens prontas: lista como combobox e escolhe pelo cartão", () => {
+  it("Menu \"/\" = janela Respostas rápidas do protótipo: lista como combobox e escolhe pela linha", () => {
     setD4(true);
     const onSelectItem = vi.fn();
     const onSearchKeyDown = vi.fn();
     render(<SlashCommandMenu open state={slashState} onSelectItem={onSelectItem} onSearchKeyDown={onSearchKeyDown} onClose={vi.fn()} />);
     expect(document.querySelector("dialog")).toBeTruthy();
-    const box = screen.getByRole("combobox", { name: "Buscar mensagens prontas por título", hidden: true });
+    const box = screen.getByRole("combobox", { name: "Buscar resposta rápida", hidden: true });
+    expect(screen.getByText(/Digite/, { selector: "span" })).toBeTruthy();
     expect(box.getAttribute("aria-controls")).toBe("slash-listbox");
     expect(box.getAttribute("aria-activedescendant")).toBe("slash-opt-0");
     fireEvent.keyDown(box, { key: "ArrowDown" });
     expect(onSearchKeyDown).toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("option", { name: /Saudação/, hidden: true }));
+    const opt = screen.getByRole("option", { name: /Saudação/, hidden: true });
+    fireEvent.click(opt.querySelector(".d4-qr-main")!);
     expect(onSelectItem).toHaveBeenCalledWith(slashState.items[0]);
   });
 
@@ -90,8 +102,10 @@ describe("janelas do campo de mensagem — D4", () => {
     setD4(true);
     render(wrap(<ScheduleDialog open onClose={vi.fn()} conversationId="c1" />));
     expect(document.querySelector("dialog")).toBeTruthy();
-    expect(screen.getByText("Enviar em *")).toBeTruthy();
-    expect((screen.getByRole("button", { name: "Agendar", hidden: true }) as HTMLButtonElement).disabled).toBe(true);
+    // Modelo "Agendar reunião": Data e Hora separadas, já em amanhã 09:00; sem texto nem anexo, desligado.
+    expect(screen.getByLabelText(/^Data/)).toBeTruthy();
+    expect((screen.getByLabelText(/^Hora/) as HTMLInputElement).value).toBe("09:00");
+    expect((screen.getByRole("button", { name: "Agendar mensagem", hidden: true }) as HTMLButtonElement).disabled).toBe(true);
   });
 });
 

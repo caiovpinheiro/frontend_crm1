@@ -1418,8 +1418,8 @@ dialog *  { scrollbar-width: thin; scrollbar-color: rgba(15,23,42,0.18) transpar
 @import "./ds-tokens.css";
 
 /* ── Nova interface (D4) ─────────────────────────────────────────────
-   A escala da D4 é o token `--d-scale` (d4-tokens.css): 1 no toque e no
-   celular, reduzida no computador. A interface atual segue em 0.93. */
+   A escala da D4 é o token `--d-scale` (d4-tokens.css): 1 em todas as
+   telas, 1:1 com o protótipo. A interface atual segue em 0.93. */
 html.ui-d4 .v2-root {
   --v2-scale: var(--d-scale, 1);
   zoom: var(--v2-scale);

@@ -27,7 +27,7 @@ import { dealFilterChips } from "../filter-chips";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useUserRole } from "@/hooks/use-user-role";
 import { SaveFilterNameDialogD4 } from "./save-filter-name-dialog";
-import { createSavedFilter } from "../api";
+import { createSavedFilter, fetchSavedFilters } from "../api";
 import {
   countPanelFilters,
   type AdvancedDealFilters,
@@ -98,6 +98,7 @@ export function PipelineSearchFilterBar({
   );
   const [saving, setSaving] = React.useState(false);
   const [pendingSave, setPendingSave] = React.useState<AdvancedDealFilters | null>(null);
+  const [savedNames, setSavedNames] = React.useState<string[]>([]);
   // Nova interface (D4): busca e "Filtrar" lado a lado (protótipo, pipeToolbar).
   const d4 = useUiD4Active();
   // A API só aceita filtro compartilhado de administrador ou gestor.
@@ -155,6 +156,10 @@ export function PipelineSearchFilterBar({
     if (d4) {
       // Nova interface: janela pedindo o nome (em vez da pergunta do navegador).
       setPendingSave(current);
+      // Nomes já salvos: a janela avisa do nome repetido (protótipo).
+      fetchSavedFilters()
+        .then((list) => setSavedNames(list.map((f) => f.name)))
+        .catch(() => setSavedNames([]));
       return;
     }
     const name = window.prompt("Nome do filtro salvo:");
@@ -277,6 +282,8 @@ export function PipelineSearchFilterBar({
           open={pendingSave !== null}
           saving={saving}
           canShare={role === "ADMIN" || role === "MANAGER"}
+          criteria={countPanelFilters(pendingSave)}
+          existingNames={savedNames}
           onCancel={() => setPendingSave(null)}
           onSubmit={async (name, opts) => {
             if (!pendingSave) return;

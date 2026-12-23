@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { UI_D4_CLASS } from "@/lib/ui-variant";
 
 /** Peças da D4: o arquivo principal e os blocos por tela (mesmas regras). */
-const PIECE_FILES = ["d4-overlays.css", "d4-pieces.css", "d4-choices.css", "d4-filters.css", "d4-period.css", "d4-page.css", "d4-reports.css", "d4-campanha-nova.css", "d4-distribution.css", "d4-ficha.css", "d4-ficha-produtos.css", "d4-campos.css"];
+const PIECE_FILES = ["d4-overlays.css", "d4-pieces.css", "d4-choices.css", "d4-filters.css", "d4-period.css", "d4-page.css", "d4-reports.css", "d4-campanha-nova.css", "d4-distribution.css", "d4-ficha.css", "d4-ficha-produtos.css", "d4-campos.css", "d4-filtros-salvos.css", "d4-respostas.css", "d4-automacoes.css", "d4-escala-janelas.css"];
 const css = PIECE_FILES.map((f) =>
   readFileSync(join(__dirname, f), "utf8"),
 ).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -54,14 +54,14 @@ describe("d4-pieces.css", () => {
     expect(decl.filter((d) => !d.startsWith("--d4-"))).toEqual([]);
   });
 
-  it("Kanban denso: colunas dividem a largura como o protótipo (192–340px ÷ 0,88 do --d-scale)", () => {
-    expect(css).toMatch(/\.ui-d4 \.d4-col \{ flex: 1 1 0; width: auto; min-width: 218px; max-width: 386px;/);
+  it("Kanban denso: colunas dividem a largura como o protótipo (192–340px, escala 1)", () => {
+    expect(css).toMatch(/\.ui-d4 \.d4-col \{ flex: 1 1 0; width: auto; min-width: 192px; max-width: 340px;/);
     expect(css).not.toMatch(/min-width: 296px/);
   });
 
-  it("coluna do Kanban: '22% do valor do funil' inteiro; só a coluna estreita (até 284px) fica com '22%' (protótipo)", () => {
+  it("coluna do Kanban: '22% do valor do funil' inteiro; só a coluna estreita (até 250px) fica com '22%' (protótipo)", () => {
     expect(css).not.toMatch(/\n\.ui-d4 \.d4-col-sum-x \{/);
-    expect(css).toMatch(/@container kcol \(max-width: 284px\) \{\s*\.ui-d4 \.d4-col-sum-x, \.ui-d4 \.d4-deal-num, \.ui-d4 \.d4-deal-prod \{ position: absolute;/);
+    expect(css).toMatch(/@container kcol \(max-width: 250px\) \{\s*\.ui-d4 \.d4-col-sum-x, \.ui-d4 \.d4-deal-num, \.ui-d4 \.d4-deal-prod \{ position: absolute;/);
   });
 
   it("card do Kanban: linha 'Próxima ação' com altura própria e desligável em Campos do card", () => {

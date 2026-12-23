@@ -7,7 +7,7 @@ import { ptBR } from "date-fns/locale";
 import { IconArrowLeft as ArrowLeft, IconCopy as Copy, IconFileText as FileText, IconStack as Layers, IconLoader2 as Loader2, IconMessage as MessageSquare, IconPaperclip as Paperclip, IconPencil as Pencil, IconPlus as Plus, IconTrash as Trash2, IconVariable as Variable, IconX as XIcon } from "@tabler/icons-react";
 import { toast } from "sonner";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import * as React from "react";
 
 import {
@@ -75,6 +75,7 @@ async function fetchTemplates(): Promise<TemplateRow[]> {
 export default function TemplatesSettingsPage({ embedded = false }: { embedded?: boolean } = {}) {
   const queryClient = useQueryClient();
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const [formOpen, setFormOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<TemplateRow | null>(null);
@@ -95,6 +96,26 @@ export default function TemplatesSettingsPage({ embedded = false }: { embedded?:
     queryKey: ["templates"],
     queryFn: fetchTemplates,
   });
+
+  // `?edit=<id>` (lápis de "Respostas rápidas" na Inbox): abre o mesmo editor
+  // do lápis da lista, quando o modelo carregar; depois tira o parâmetro.
+  const editParam = searchParams.get("edit");
+  React.useEffect(() => {
+    if (!editParam || isLoading) return;
+    const row = templates.find((t) => t.id === editParam);
+    queueMicrotask(() => {
+      if (row) {
+        setEditing(row);
+        setFormOpen(true);
+      } else if (!isError) {
+        toast.error("Modelo não encontrado.");
+      }
+      const sp = new URLSearchParams(searchParams.toString());
+      sp.delete("edit");
+      const qs = sp.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname);
+    });
+  }, [editParam, isLoading, isError, templates, router, pathname, searchParams]);
 
   const createMutation = useMutation({
     mutationFn: async (body: { name: string; content: string; category?: string; language?: string; channelType?: string; mediaUrl?: string | null; mediaType?: string | null; mediaName?: string | null; attachments?: TemplateAttachment[] }) => {

@@ -457,6 +457,7 @@ export function ComposerMenu({
         conversationId={conversationId}
         contactId={contactId}
         dealId={dealId}
+        contactName={contactName}
       />
       {conversationId ? (
         <InternalTemplatePickerModal
@@ -464,7 +465,16 @@ export function ComposerMenu({
           onClose={() => setInternalOpen(false)}
           conversationId={conversationId}
           templateContext={templateContext}
+          contactName={contactName}
           onPick={onPickInternal}
+          onOpenWhatsappTemplates={
+            showWhatsappTemplates
+              ? () => {
+                  setInternalOpen(false);
+                  setTemplateModalOpen(true);
+                }
+              : undefined
+          }
         />
       ) : null}
       <WhatsappTemplatePickerModal

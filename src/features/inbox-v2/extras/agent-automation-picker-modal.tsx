@@ -22,15 +22,8 @@ import {
 
 import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { ButtonGlass } from "@/components/crm/button-glass";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
-import {
-  InboxPickerCardD4,
-  InboxPickerDialogD4,
-  InboxPickerSearchD4,
-  InboxPickerSectionD4,
-  InboxPickerStateD4,
-} from "./inbox-picker-d4";
+import { ContactAutomationsDialogD4 } from "./contact-automations-d4";
 import {
   fetchAgentAutomations,
   type AgentAutomationItem,
@@ -92,11 +85,14 @@ export function AgentAutomationPickerModal({
   conversationId,
   contactId,
   dealId,
+  contactName,
 }: {
   open: boolean;
   onClose: () => void;
   conversationId: string | null;
   contactId?: string | null;
+  /** Nome do contato: título "Automações de {nome}" da nova interface (D4). */
+  contactName?: string | null;
   /** Negócio aberto na tela. Sem ele, vários cards abertos não escolhem destino. */
   dealId?: string | null;
 }) {
@@ -113,7 +109,8 @@ export function AgentAutomationPickerModal({
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["agent-automations"],
     queryFn: fetchAgentAutomations,
-    enabled: open,
+    // Na D4 a janela "Automações de {contato}" faz a própria consulta (mesma chave).
+    enabled: open && !d4,
     staleTime: 0,
     refetchOnMount: "always",
   });
@@ -184,70 +181,17 @@ export function AgentAutomationPickerModal({
   }
 
   if (d4) {
+    // Protótipo d4-jobs.js: "Automações de {contato}" (rodando agora, iniciar e histórico).
     return (
-      <InboxPickerDialogD4
-        wide
+      <ContactAutomationsDialogD4
         open={open}
         onClose={onClose}
-        title="Executar automação"
-        description="Escolha uma automação para disparar nesta conversa."
-        maxHeight={692}
-        footer={
-          <ButtonGlass type="button" variant="primary" size="sm" className="ms-auto" onClick={onClose}>
-            Fechar
-          </ButtonGlass>
-        }
-        search={
-          <InboxPickerSearchD4
-            ref={inputRef}
-            value={query}
-            onChange={setQuery}
-            label="Pesquisar automação"
-            placeholder="Pesquisar automação..."
-          />
-        }
-      >
-        {isLoading ? (
-          <InboxPickerStateD4 loading />
-        ) : isError ? (
-          <InboxPickerStateD4 error="Falha ao carregar automações." onRetry={() => void refetch()} />
-        ) : groups.length === 0 ? (
-          <InboxPickerStateD4>
-            {query
-              ? `Nenhuma automação encontrada para "${query}".`
-              : "Nenhuma automação habilitada para o agente."}
-            {!query && (
-              <span className="mt-1 block text-xs">
-                Crie uma com gatilho “Manual” ou marque “Habilitar para o agente enviar” na automação.
-              </span>
-            )}
-          </InboxPickerStateD4>
-        ) : (
-          groups.map((group) => {
-            const Icon = visualForCategory(group.category).Icon;
-            return (
-              <InboxPickerSectionD4 key={group.category} label={group.label}>
-                {group.items.map((a) => (
-                  <InboxPickerCardD4
-                    key={a.id}
-                    icon={<Icon className="size-[18px]" strokeWidth={2.2} aria-hidden />}
-                    title={a.name}
-                    meta={
-                      <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                        {a.stepCount} passo{a.stepCount === 1 ? "" : "s"}
-                      </span>
-                    }
-                    preview={a.messagePreview || a.description || "Sem preview de mensagem."}
-                    pending={runningId === a.id}
-                    disabled={!!runningId}
-                    onClick={() => void handleRun(a)}
-                  />
-                ))}
-              </InboxPickerSectionD4>
-            );
-          })
-        )}
-      </InboxPickerDialogD4>
+        contactId={contactId ?? null}
+        contactName={contactName}
+        conversationId={conversationId}
+        dealId={dealId}
+        runRequest={runAutomation}
+      />
     );
   }
 

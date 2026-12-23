@@ -5,7 +5,8 @@
  * (d4-b.js: "Filtros salvos" ★ e "Campos do card" 👁).
  *
  * - Filtros salvos: os mesmos filtros da API (`/api/saved-filters`) que o
- *   painel de filtros já lista — aplicar, padrão, compartilhar, duplicar, excluir.
+ *   painel de filtros já lista — aplicar, padrão, compartilhar, duplicar, excluir
+ *   e "Salvar filtro atual" (abre o mesmo Salvar filtro do painel).
  * - Campos do card: preferência deste aparelho (localStorage `d4.kanbanCard`,
  *   mesma chave do protótipo). Só as linhas que o card do CRM já mostra.
  */
@@ -19,6 +20,7 @@ import {
   IconLock,
   IconPin,
   IconPinned,
+  IconPlus,
   IconRestore,
   IconStar,
   IconTrash,
@@ -29,6 +31,7 @@ import {
 import { D4Layer } from "@/components/crm/d4/d4-layer";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
+  createSavedFilter,
   deleteSavedFilter,
   duplicateSavedFilter,
   fetchSavedFilters,
@@ -39,6 +42,8 @@ import {
   type AdvancedDealFilters,
   type SavedFilter,
 } from "@/components/pipeline/kanban-filters/types";
+import { SaveFilterNameDialogD4 } from "@/components/pipeline/kanban-filters/v2/save-filter-name-dialog";
+import { useUserRole } from "@/hooks/use-user-role";
 
 /* ─── popover ancorado no botão (camada da D4: posição, Esc, clique fora e folha no celular) ─── */
 
@@ -168,15 +173,120 @@ export function CardFieldsButtonD4({ off, onChange }: { off: D4CardRow[]; onChan
   );
 }
 
+
 /* ─── Filtros salvos ────────────────────────────────────────────────── */
 
+/** Critérios do filtro sem a busca de texto (a busca não vai para o filtro salvo, como no protótipo). */
+function withoutSearch(f: AdvancedDealFilters): AdvancedDealFilters {
+  const { search: _search, ...rest } = f as AdvancedDealFilters & { search?: unknown };
+  void _search;
+  return rest;
+}
+
 function sameFilters(a: AdvancedDealFilters, b: AdvancedDealFilters): boolean {
-  const strip = (f: AdvancedDealFilters) => {
-    const { search: _search, ...rest } = f as AdvancedDealFilters & { search?: unknown };
-    void _search;
-    return JSON.stringify(rest);
+  return JSON.stringify(withoutSearch(a)) === JSON.stringify(withoutSearch(b));
+}
+
+/**
+ * O que o usuário pode fazer num filtro — espelho da regra do backend
+ * (services/saved-filters.ts), só para não oferecer um clique que a API recusa:
+ * editar/excluir = quem criou, ou administrador/gestor se o filtro for compartilhado;
+ * ligar o compartilhamento = só administrador/gestor (desligar, quem pode editar).
+ */
+export function savedFilterRights(sf: Pick<SavedFilter, "userId" | "isShared">, userId: string | undefined, isManager: boolean) {
+  const mine = !sf.userId || sf.userId === userId;
+  const edit = mine || (sf.isShared && isManager);
+  return {
+    mine,
+    pin: edit,
+    share: edit && (sf.isShared || isManager),
+    del: edit,
+    pinWhy: "Só quem criou este filtro pode mudar o padrão",
+    shareWhy: !edit ? "Só quem criou este filtro pode mudar o compartilhamento" : "Só administrador ou gestor pode compartilhar filtros",
+    delWhy: "Só quem criou este filtro pode excluí-lo",
   };
-  return strip(a) === strip(b);
+}
+
+/** Um filtro da lista: bloco com estrela, nome, meta e os quatro ícones do protótipo. */
+function SavedFilterRow({
+  sf,
+  on,
+  can,
+  onApply,
+  onPin,
+  onShare,
+  onDuplicate,
+  onDelete,
+}: {
+  sf: SavedFilter;
+  on: boolean;
+  can: ReturnType<typeof savedFilterRights>;
+  onApply: () => void;
+  onPin: () => void;
+  onShare: () => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+}) {
+  const n = countActiveFilters(sf.filterConfig);
+  const who = !can.mine && sf.user?.name ? ` · de ${sf.user.name.split(" ")[0]}` : "";
+  const tool = (
+    label: string,
+    icon: React.ReactNode,
+    onClick: () => void,
+    opts: { pressed?: boolean; allowed?: boolean; why?: string } = {},
+  ) => {
+    const allowed = opts.allowed !== false;
+    return (
+      <button
+        type="button"
+        className="d4-btn"
+        aria-pressed={opts.pressed}
+        aria-disabled={allowed ? undefined : true}
+        aria-label={`${label}: ${sf.name}${allowed ? "" : ` (${opts.why})`}`}
+        title={allowed ? label : opts.why}
+        onClick={allowed ? onClick : undefined}
+      >
+        {icon}
+      </button>
+    );
+  };
+  return (
+    <li className="d4-sv-i">
+      <button type="button" className="d4-sv-a" aria-current={on ? "true" : undefined} onClick={onApply}>
+        {on ? <IconCircleCheck aria-hidden="true" /> : <IconStar aria-hidden="true" />}
+        <span className="d4-sv-t">
+          <span className="d4-sv-n">{sf.name}</span>
+          <span className="d4-meta">
+            {n} {n === 1 ? "critério" : "critérios"} · {sf.isShared ? "compartilhado com a equipe" : "só você vê"}
+            {who}
+            {on ? " · aplicado" : ""}
+          </span>
+          {sf.isDefault ? (
+            <span className="d4-badge" data-d4-tone="info">
+              <IconPinned aria-hidden="true" />
+              <span>Padrão do funil</span>
+            </span>
+          ) : null}
+        </span>
+      </button>
+      <span className="d4-sv-b">
+        {tool(
+          sf.isDefault ? "Remover padrão" : "Marcar como padrão",
+          sf.isDefault ? <IconPinned aria-hidden="true" /> : <IconPin aria-hidden="true" />,
+          onPin,
+          { pressed: sf.isDefault, allowed: can.pin, why: can.pinWhy },
+        )}
+        {tool(
+          sf.isShared ? "Deixar de compartilhar" : "Compartilhar com a equipe",
+          sf.isShared ? <IconUsers aria-hidden="true" /> : <IconLock aria-hidden="true" />,
+          onShare,
+          { pressed: sf.isShared, allowed: can.share, why: can.shareWhy },
+        )}
+        {tool("Duplicar", <IconCopy aria-hidden="true" />, onDuplicate)}
+        {tool("Excluir", <IconTrash aria-hidden="true" />, onDelete, { allowed: can.del, why: can.delWhy })}
+      </span>
+    </li>
+  );
 }
 
 export function SavedFiltersButtonD4({
@@ -190,8 +300,17 @@ export function SavedFiltersButtonD4({
 }) {
   const { open, setOpen, btnRef } = usePopover();
   const confirming = React.useRef(false);
+  const headRef = React.useRef<HTMLDivElement>(null);
   const [list, setList] = React.useState<SavedFilter[] | null>(null);
+  const [saveOpen, setSaveOpen] = React.useState(false);
+  // Nomes já usados, guardados ao abrir "Salvar filtro atual" (a lista é esquecida quando o cartão fecha).
+  const [savedNames, setSavedNames] = React.useState<string[]>([]);
+  const [saving, setSaving] = React.useState(false);
   const { confirm, dialog } = useConfirm();
+  const { role } = useUserRole();
+  const isManager = role === "ADMIN" || role === "MANAGER";
+  const current = withoutSearch(filters);
+  const canSave = countActiveFilters(current) > 0;
 
   const reload = React.useCallback(() => {
     fetchSavedFilters()
@@ -202,6 +321,23 @@ export function SavedFiltersButtonD4({
   React.useEffect(() => {
     if (open) reload();
   }, [open, reload]);
+  // Ao fechar, esquece a lista: a próxima abertura mostra "Carregando…" e não um retrato velho.
+  const [wasOpen, setWasOpen] = React.useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (!open) setList(null);
+  }
+
+  // Foco ao abrir, como o protótipo: o primeiro filtro (ou o rodapé); no toque, o próprio cartão.
+  const loaded = list !== null;
+  React.useEffect(() => {
+    if (!open || !loaded) return;
+    const panel = headRef.current?.closest<HTMLElement>(".d4-layer-panel");
+    if (!panel || panel.contains(document.activeElement)) return;
+    const touch = window.matchMedia?.("(pointer: coarse)").matches;
+    const first = panel.querySelector<HTMLElement>(".d4-sv-a, .d4-sv-f > .d4-btn:not(:disabled)");
+    (touch ? panel : (first ?? panel)).focus({ preventScroll: true });
+  }, [open, loaded]);
 
   const run = async (p: Promise<unknown>, ok: string) => {
     try {
@@ -211,6 +347,38 @@ export function SavedFiltersButtonD4({
       toast.error(e instanceof Error ? e.message : "Não deu para salvar.");
     }
     reload();
+  };
+
+  const askDelete = async (sf: SavedFilter) => {
+    confirming.current = true;
+    const ok = await confirm({
+      title: `Excluir filtro "${sf.name}"?`,
+      confirmLabel: "Excluir",
+      destructive: true,
+    }).finally(() => {
+      confirming.current = false;
+    });
+    if (ok) void run(deleteSavedFilter(sf.id), `Filtro “${sf.name}” excluído`);
+  };
+
+  const saveNamed = async (name: string, opts: { isShared: boolean; isDefault: boolean }) => {
+    setSaving(true);
+    try {
+      await createSavedFilter({
+        name,
+        entityType: "kanban_deals",
+        filterConfig: current,
+        isShared: opts.isShared,
+        ...(opts.isDefault ? { isDefault: true } : {}),
+      });
+      toast.success("Filtro salvo.");
+      setSaveOpen(false);
+      btnRef.current?.focus();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível salvar o filtro.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -237,133 +405,89 @@ export function SavedFiltersButtonD4({
         }}
         anchor={btnRef}
         align="end"
+        autoFocus={false}
         role="dialog"
         aria-label="Lista de filtros salvos"
-        className="d4-menu d4-pop d4-pop-sv"
+        className="d4-pop-sv"
       >
-              <div className="d4-sv-h">
-                <h2 className="d4-sv-title">Filtros salvos</h2>
-                <button
-                  type="button"
-                  className="d4-btn"
-                  data-variant="icon"
-                  aria-label="Fechar"
-                  title="Fechar"
-                  onClick={() => setOpen(false)}
-                >
-                  <IconX aria-hidden="true" />
-                </button>
-              </div>
-              {list === null ? (
-                <p className="d4-pop-none d4-meta">Carregando…</p>
-              ) : list.length === 0 ? (
-                <p className="d4-pop-none d4-meta">
-                  Nenhum filtro salvo ainda. Abra o painel de filtros, configure e clique em “Salvar filtro”.
-                </p>
-              ) : (
-                <ul className="d4-sv" aria-label="Filtros salvos">
-                  {list.map((sf) => {
-                    const on = sameFilters(filters, sf.filterConfig);
-                    const n = countActiveFilters(sf.filterConfig);
-                    const mine = !sf.userId || sf.userId === currentUserId;
-                    const who = !mine && sf.user?.name ? ` · de ${sf.user.name.split(" ")[0]}` : "";
-                    return (
-                      <li key={sf.id} className="d4-sv-i">
-                        <button
-                          type="button"
-                          className="d4-menu-item d4-sv-a"
-                          aria-current={on ? "true" : undefined}
-                          onClick={() => {
-                            onApply(sf.filterConfig);
-                            setOpen(false);
-                            toast.success(`Filtro “${sf.name}” aplicado`);
-                          }}
-                        >
-                          {on ? <IconCircleCheck aria-hidden="true" /> : <IconStar aria-hidden="true" />}
-                          <span className="d4-sv-t">
-                            <span className="d4-sv-n">{sf.name}</span>
-                            <span className="d4-meta">
-                              {n} {n === 1 ? "critério" : "critérios"} ·{" "}
-                              {sf.isShared ? "compartilhado com a equipe" : "só você vê"}
-                              {who}
-                              {on ? " · aplicado" : ""}
-                            </span>
-                          </span>
-                        </button>
-                        <span className="d4-sv-b">
-                          <button
-                            type="button"
-                            className="d4-btn"
-                            data-variant="icon"
-                            aria-pressed={sf.isDefault}
-                            aria-label={`${sf.isDefault ? "Remover padrão" : "Marcar como padrão"}: ${sf.name}`}
-                            title={sf.isDefault ? "Remover padrão" : "Marcar como padrão"}
-                            onClick={() =>
-                              void run(
-                                updateSavedFilter(sf.id, { isDefault: !sf.isDefault }),
-                                sf.isDefault ? "O funil volta a abrir sem filtro padrão" : `“${sf.name}” passa a abrir junto com o funil`,
-                              )
-                            }
-                          >
-                            {sf.isDefault ? <IconPinned aria-hidden="true" /> : <IconPin aria-hidden="true" />}
-                          </button>
-                          {mine ? (
-                            <button
-                              type="button"
-                              className="d4-btn"
-                              data-variant="icon"
-                              aria-pressed={sf.isShared}
-                              aria-label={`${sf.isShared ? "Deixar de compartilhar" : "Compartilhar com a equipe"}: ${sf.name}`}
-                              title={sf.isShared ? "Deixar de compartilhar" : "Compartilhar com a equipe"}
-                              onClick={() =>
-                                void run(
-                                  updateSavedFilter(sf.id, { isShared: !sf.isShared }),
-                                  sf.isShared ? `“${sf.name}” voltou a ser só seu` : `“${sf.name}” agora aparece para a equipe`,
-                                )
-                              }
-                            >
-                              {sf.isShared ? <IconUsers aria-hidden="true" /> : <IconLock aria-hidden="true" />}
-                            </button>
-                          ) : null}
-                          <button
-                            type="button"
-                            className="d4-btn"
-                            data-variant="icon"
-                            aria-label={`Duplicar: ${sf.name}`}
-                            title="Duplicar"
-                            onClick={() => void run(duplicateSavedFilter(sf.id), "Filtro duplicado")}
-                          >
-                            <IconCopy aria-hidden="true" />
-                          </button>
-                          {mine ? (
-                            <button
-                              type="button"
-                              className="d4-btn"
-                              data-variant="icon"
-                              aria-label={`Excluir: ${sf.name}`}
-                              title="Excluir"
-                              onClick={async () => {
-                                confirming.current = true;
-                                const ok = await confirm({
-                                  title: `Excluir filtro "${sf.name}"?`,
-                                  confirmLabel: "Excluir",
-                                  destructive: true,
-                                }).finally(() => {
-                                  confirming.current = false;
-                                });
-                                if (ok) void run(deleteSavedFilter(sf.id), `Filtro “${sf.name}” excluído`);
-                              }}
-                            >
-                              <IconTrash aria-hidden="true" />
-                            </button>
-                          ) : null}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
+        <div ref={headRef} className="d4-sv-h">
+          <h2 className="d4-sv-title">Filtros salvos</h2>
+          <button
+            type="button"
+            className="d4-btn d4-sv-x"
+            data-variant="icon"
+            aria-label="Fechar"
+            title="Fechar"
+            onClick={() => setOpen(false)}
+          >
+            <IconX aria-hidden="true" />
+          </button>
+        </div>
+        {list === null ? (
+          <p className="d4-sv-none d4-meta" role="status">
+            Carregando…
+          </p>
+        ) : list.length === 0 ? (
+          <p className="d4-sv-none d4-meta">
+            Nenhum filtro salvo ainda. Abra o painel, configure e clique em “Salvar filtro”.
+          </p>
+        ) : (
+          <ul className="d4-sv" aria-label="Filtros salvos">
+            {list.map((sf) => (
+              <SavedFilterRow
+                key={sf.id}
+                sf={sf}
+                on={sameFilters(filters, sf.filterConfig)}
+                can={savedFilterRights(sf, currentUserId, isManager)}
+                onApply={() => {
+                  onApply(sf.filterConfig);
+                  setOpen(false);
+                  toast.success(`Filtro “${sf.name}” aplicado`);
+                }}
+                onPin={() =>
+                  void run(
+                    updateSavedFilter(sf.id, { isDefault: !sf.isDefault }),
+                    sf.isDefault ? "O funil volta a abrir sem filtro padrão" : `“${sf.name}” passa a abrir junto com o funil`,
+                  )
+                }
+                onShare={() =>
+                  void run(
+                    updateSavedFilter(sf.id, { isShared: !sf.isShared }),
+                    sf.isShared ? `“${sf.name}” voltou a ser só seu` : `“${sf.name}” agora aparece para a equipe`,
+                  )
+                }
+                onDuplicate={() => void run(duplicateSavedFilter(sf.id), "Filtro duplicado")}
+                onDelete={() => void askDelete(sf)}
+              />
+            ))}
+          </ul>
+        )}
+        <div className="d4-sv-f">
+          <button
+            type="button"
+            className="d4-btn"
+            disabled={!canSave}
+            onClick={() => {
+              setOpen(false);
+              setSavedNames((list ?? []).map((f) => f.name));
+              setSaveOpen(true);
+            }}
+          >
+            <IconPlus aria-hidden="true" />
+            <span>Salvar filtro atual</span>
+          </button>
+          {canSave ? null : <span className="d4-meta">Aplique um filtro para poder salvar.</span>}
+        </div>
       </D4Layer>
+      <SaveFilterNameDialogD4
+        open={saveOpen}
+        saving={saving}
+        canShare={isManager}
+        criteria={countActiveFilters(current)}
+        existingNames={savedNames}
+        onCancel={() => setSaveOpen(false)}
+        onSubmit={(name, opts) => void saveNamed(name, opts)}
+      />
       {dialog}
     </>
   );

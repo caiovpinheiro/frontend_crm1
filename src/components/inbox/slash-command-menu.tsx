@@ -27,6 +27,7 @@
  */
 
 import * as React from "react";
+import Link from "next/link";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -39,7 +40,10 @@ import {
           IconMessage2,
   IconClipboardList as ClipboardList,
   IconNote,
+  IconPencil,
+  IconPlus,
   IconSearch,
+  IconTemplate,
   IconSparkles,
   IconStar,
   IconStarFilled,
@@ -49,11 +53,12 @@ import {
 import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { useUserRole } from "@/hooks/use-user-role";
+import { D4State } from "@/components/crm/d4/d4-state";
+import { firstName, templateShortcut } from "@/features/inbox-v2/extras/internal-template-picker-d4";
 import {
-  InboxPickerCardD4,
   InboxPickerDialogD4,
   InboxPickerSearchD4,
-  InboxPickerSectionD4,
   InboxPickerStateD4,
 } from "@/features/inbox-v2/extras/inbox-picker-d4";
 import {
@@ -1201,6 +1206,7 @@ export function SlashCommandMenu({
   onSearchKeyDown,
   onToggleFavorite,
   anchorRef,
+  contactName,
   className: _className,
 }: {
   /** Controla a exibição da modal (com animação de entrada/saída). */
@@ -1221,9 +1227,12 @@ export function SlashCommandMenu({
   onToggleFavorite?: (item: SlashItem) => void;
   /** Só D4: campo de mensagem; a janela abre acima dele, sem cobrir o texto digitado. */
   anchorRef?: React.RefObject<HTMLElement | null>;
+  /** Só D4: nome do contato ("Insira no campo de mensagem para Ana."). */
+  contactName?: string | null;
 }) {
   const isOpen = open ?? state.open;
   const d4 = useUiD4Active();
+  const { isManagerUp } = useUserRole();
   const anchorBox = useAnchorBox(!!isOpen && d4, anchorRef);
   const [portalTarget, setPortalTarget] = React.useState<HTMLElement | null>(null);
 
@@ -1293,171 +1302,183 @@ export function SlashCommandMenu({
     byKind["meta-template"].length > 0;
 
   if (d4) {
-    const renderCard = (item: SlashItem, globalIndex: number, keyPrefix: string) => {
-      const Icon = KIND_ICON[item.kind];
-      const title = item.kind === "meta-template" ? item.label || item.name : item.name;
-      const canFavorite = SHORTCUT_KINDS.has(item.kind) && !!onToggleFavorite;
-      const isFav = !!item.favorite;
-      const preview =
-        item.kind === "meta-template"
-          ? item.bodyPreview
-          : item.kind === "automation"
-            ? item.messagePreview || item.description || ""
-            : item.kind === "wa-flow"
-              ? "Envia o formulário agora (janela de 24h)"
-              : item.content;
-      const tag =
-        item.kind === "automation"
-          ? item.categoryLabel || null
-          : "category" in item
-            ? (item.category ?? null)
-            : null;
-      const hasMedia =
-        (item.kind === "internal-template" && !!item.mediaUrl) ||
-        (item.kind === "quick-reply" && !!item.attachmentUrl);
-      return (
-        <InboxPickerCardD4
-          key={`${keyPrefix}-${item.kind}-${item.id}`}
-          asOption
-          optionId={`slash-opt-${globalIndex}`}
-          icon={<Icon className="size-[18px]" strokeWidth={2.2} aria-hidden />}
-          title={title}
-          active={globalIndex === state.activeIndex}
-          preview={preview || "Sem preview."}
-          meta={
-            <>
-              {hasMedia ? (
-                <span className="shrink-0 text-xs" title="Inclui anexo">
-                  📎
-                </span>
-              ) : null}
-              {tag ? (
-                <span className="shrink-0 rounded-full bg-secondary px-2 py-px text-[11px] text-muted-foreground">
-                  {tag}
-                </span>
-              ) : null}
-            </>
-          }
-          trailing={
-            canFavorite ? (
-              <span
-                role="button"
-                tabIndex={-1}
-                aria-label={isFav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
-                aria-pressed={isFav}
-                title={isFav ? "Remover dos favoritos" : "Favoritar"}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                }}
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  onToggleFavorite?.(item);
-                }}
-                className={cn(
-                  "-my-2 -me-1.5 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors sm:size-8",
-                  isFav ? "text-amber-500" : "text-muted-foreground hover:text-amber-500",
-                )}
-              >
-                {isFav ? <IconStarFilled className="size-4" /> : <IconStar className="size-4" strokeWidth={2.2} />}
-              </span>
-            ) : null
-          }
-          onMouseDown={(e) => e.preventDefault()}
-          onMouseEnter={() => onHover?.(globalIndex)}
-          onClick={() => onSelectItem(item)}
-        />
-      );
-    };
+    // Protótipo d4-c2.js `qrView()`: o "/" abre a janela "Respostas rápidas" ("Digite / no campo
+    // de mensagem para abrir aqui"). Mesma casca, busca, linhas (atalho + título + texto + lápis),
+    // dica de teclado e rodapé da janela irmã `RespostasRapidasD4` (Modelos internos).
     const count = state.items.length;
+    const nome = contactName ? firstName(contactName) : "";
+    const description = nome
+      ? `Insira no campo de mensagem para ${nome}. Você ainda pode editar antes de enviar.`
+      : "Insira no campo de mensagem. Você ainda pode editar antes de enviar.";
+    const NEW_HREF = "/settings/message-models?tab=internal&new=1";
+    const newButton = (label: string, small = false) =>
+      isManagerUp ? (
+        <Link href={NEW_HREF} className="d4-qr-btn" data-d4-qr={small ? "sm" : "secondary"} onClick={() => onClose?.()}>
+          <IconPlus aria-hidden />
+          {label}
+        </Link>
+      ) : (
+        <button type="button" className="d4-qr-btn" data-d4-qr={small ? "sm" : "secondary"} aria-disabled="true" title="Só gestores criam modelos">
+          <IconPlus aria-hidden />
+          {label}
+        </button>
+      );
+    const waButton = isManagerUp ? (
+      <Link href="/settings/message-models?tab=whatsapp" className="d4-qr-btn d4-qr-start" data-d4-qr="ghost" onClick={() => onClose?.()}>
+        <IconTemplate aria-hidden />
+        Templates do WhatsApp
+      </Link>
+    ) : (
+      <button type="button" className="d4-qr-btn d4-qr-start" data-d4-qr="ghost" aria-disabled="true" title="Só gestores abrem os templates do WhatsApp">
+        <IconTemplate aria-hidden />
+        Templates do WhatsApp
+      </button>
+    );
+    const preview = (item: SlashItem) =>
+      item.kind === "meta-template"
+        ? item.bodyPreview
+        : item.kind === "automation"
+          ? item.messagePreview || item.description || ""
+          : item.kind === "wa-flow"
+            ? "Envia o formulário agora (janela de 24h)"
+            : item.content;
+    let body: React.ReactNode;
+    if (state.isLoading && !hasContent) {
+      body = (
+        <li>
+          <InboxPickerStateD4 loading />
+        </li>
+      );
+    } else if (!hasContent && !state.query) {
+      body = (
+        <li>
+          <D4State
+            kind="empty"
+            icon={Bolt}
+            title="Nenhuma resposta rápida ainda"
+            text="Salve as frases que você mais repete e insira com um atalho."
+            actions={newButton("Criar a primeira", true)}
+          />
+        </li>
+      );
+    } else if (!hasContent) {
+      body = (
+        <li className="d4-qr-none-li">
+          <p className="d4-qr-none">
+            <IconSearch aria-hidden />
+            {isKeepsQuery(state.query)
+              ? "Nenhum Keep favoritado. Marque a estrela na nota em Bwipo Keeps."
+              : `Nenhuma resposta para “${state.query}”.`}
+          </p>
+          {isKeepsQuery(state.query) ? null : newButton("Criar resposta com este atalho", true)}
+        </li>
+      );
+    } else {
+      body = (
+        <>
+          {state.items.map((item, i) => {
+            const title = item.kind === "meta-template" ? item.label || item.name : item.name;
+            const shortcut = templateShortcut(title);
+            const editable = item.kind === "internal-template" && isManagerUp;
+            return (
+              <li
+                key={`${item.kind}-${item.id}`}
+                id={`slash-opt-${i}`}
+                className="d4-qr-item"
+                role="option"
+                aria-selected={i === state.activeIndex}
+                onMouseEnter={() => onHover?.(i)}
+              >
+                <button
+                  type="button"
+                  className="d4-qr-main"
+                  tabIndex={-1}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => onSelectItem(item)}
+                >
+                  <span className="d4-qr-top">
+                    <span className="d4-qr-short">{shortcut}</span>
+                    <strong>{title}</strong>
+                  </span>
+                  <span className="d4-qr-body">{preview(item) || "Sem preview."}</span>
+                </button>
+                {editable ? (
+                  <Link
+                    href={`/settings/message-models?tab=internal&edit=${encodeURIComponent(item.id)}`}
+                    className="d4-qr-edit"
+                    aria-label={`Editar ${shortcut}`}
+                    onClick={() => onClose?.()}
+                  >
+                    <IconPencil aria-hidden />
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    className="d4-qr-edit"
+                    aria-label={`Editar ${shortcut}`}
+                    aria-disabled="true"
+                    title={isManagerUp ? "Só modelos internos são editados por aqui (em breve os demais)" : "Só gestores editam modelos"}
+                  >
+                    <IconPencil aria-hidden />
+                  </button>
+                )}
+              </li>
+            );
+          })}
+          {autoStateOnly ? (
+            <li className="d4-qr-none-li" role={auto.isError ? "alert" : "status"}>
+              <p className="d4-qr-none">
+                {auto.isLoading ? <Loader2 className="animate-spin" aria-hidden /> : null}
+                {auto.isLoading ? "Carregando automações…" : "Não foi possível carregar as automações."}
+              </p>
+            </li>
+          ) : null}
+        </>
+      );
+    }
     return (
       <InboxPickerDialogD4
         open={!!isOpen}
         onClose={() => onClose?.()}
-        title="Mensagens prontas"
-        description="Escolha um modelo ou template para inserir na conversa."
+        title="Respostas rápidas"
+        description={description}
+        maxHeight={666}
         dialogClassName={anchorBox ? "d4-slash-dlg" : undefined}
         dialogStyle={anchorBox ?? undefined}
         panelClassName={anchorBox ? "d4-slash" : undefined}
-        search={
+        footer={
+          <>
+            {waButton}
+            {newButton("Nova resposta")}
+          </>
+        }
+      >
+        <div className="d4-qr">
           <InboxPickerSearchD4
             value={state.search}
             onChange={(v) => onSearchChange?.(v)}
-            label="Buscar mensagens prontas por título"
-            placeholder={state.query && !state.search ? state.query : "Buscar por título…"}
+            label="Buscar resposta rápida"
+            placeholder={state.query && !state.search ? state.query : "Buscar por atalho ou texto"}
             listId="slash-listbox"
             activeId={count > 0 ? `slash-opt-${state.activeIndex}` : undefined}
             onKeyDown={(e) => {
               onSearchKeyDown?.(e);
             }}
-            trailing={
-              <span className="shrink-0 text-xs tabular-nums text-muted-foreground" aria-live="polite">
-                {count} {count === 1 ? "resultado" : "resultados"}
-              </span>
-            }
           />
-        }
-        footer={
-          <p className="text-xs text-muted-foreground">
-            <kbd className="font-mono">↑</kbd> <kbd className="font-mono">↓</kbd> navegar ·{" "}
-            <kbd className="font-mono">Enter</kbd> inserir · <kbd className="font-mono">Esc</kbd> fechar
+          <ul className="d4-qr-list" id="slash-listbox" role="listbox" aria-label="Respostas rápidas">
+            {body}
+          </ul>
+          <p className="d4-qr-hint">
+            <span>
+              <kbd className="d4-qr-kbd">↑</kbd> <kbd className="d4-qr-kbd">↓</kbd> escolher
+            </span>
+            <span>
+              <kbd className="d4-qr-kbd">Enter</kbd> inserir
+            </span>
+            <span>
+              Digite <kbd className="d4-qr-kbd">/</kbd> no campo de mensagem para abrir aqui
+            </span>
           </p>
-        }
-      >
-        <div id="slash-listbox" role="listbox" aria-label="Mensagens prontas">
-          {state.isLoading && !hasContent ? (
-            <InboxPickerStateD4 loading />
-          ) : !hasContent ? (
-            <InboxPickerStateD4>
-              {isKeepsQuery(state.query)
-                ? "Nenhum Keep favoritado. Marque a estrela na nota em Bwipo Keeps."
-                : state.query
-                  ? `Nenhuma mensagem pronta encontrada para "${state.query}".`
-                  : "Nenhuma mensagem pronta disponível."}
-            </InboxPickerStateD4>
-          ) : (
-            <>
-              {destaque.length > 0 ? (
-                <InboxPickerSectionD4
-                  label="Destaques"
-                  count={destaque.length}
-                  icon={<IconSparkles className="size-3.5 text-amber-500" aria-hidden />}
-                >
-                  {destaque.map(({ item, globalIndex }) => renderCard(item, globalIndex, "destaque"))}
-                </InboxPickerSectionD4>
-              ) : null}
-              {KIND_ORDER.map((kind) => {
-                const group = byKind[kind];
-                if (group.length === 0) return null;
-                const KindIcon = KIND_ICON[kind];
-                return (
-                  <InboxPickerSectionD4
-                    key={kind}
-                    label={KIND_GROUP_LABEL[kind]}
-                    count={group.length}
-                    icon={<KindIcon className="size-3.5" aria-hidden />}
-                  >
-                    {group.map(({ item, globalIndex }) => renderCard(item, globalIndex, "kind"))}
-                  </InboxPickerSectionD4>
-                );
-              })}
-              {autoStateOnly ? (
-                <InboxPickerSectionD4 label={KIND_GROUP_LABEL.automation}>
-                  {auto.isLoading ? (
-                    <p className="flex items-center gap-2 px-1 py-2 text-xs text-muted-foreground">
-                      <Loader2 className="size-4 animate-spin" aria-hidden />
-                      Carregando automações…
-                    </p>
-                  ) : (
-                    <p className="px-1 py-2 text-xs text-destructive" role="alert">
-                      Não foi possível carregar as automações.
-                    </p>
-                  )}
-                </InboxPickerSectionD4>
-              ) : null}
-            </>
-          )}
         </div>
       </InboxPickerDialogD4>
     );
