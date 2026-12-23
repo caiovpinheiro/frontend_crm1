@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -45,7 +46,7 @@ import { PageTourButton, startPageTour } from "@/features/product-tour";
 import { KanbanColumn } from "@/components/crm/kanban-column";
 import { DealCard } from "@/components/crm/deal-card";
 import { DealCardD4, DealCardD4TagsTrigger } from "@/components/crm/deal-card-d4";
-import { D4OwnerEmptyPill, D4OwnerPill, type D4StageTone } from "@/components/crm/d4";
+import { D4OwnerEmptyPill, D4OwnerPill, D4State, type D4StageTone } from "@/components/crm/d4";
 import { formatBrlD4, formatBrlWholeD4 } from "@/components/crm/d4/format";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { DealStageD4 } from "@/components/crm/deal-slots-d4";
@@ -1420,7 +1421,19 @@ export default function KanbanV2ClientPage({
               );
             })}
             {columns.length === 0 ? (
-              <EmptyBoard canFetch={canFetch} loading={totalsPending} />
+              d4Ui ? (
+                <BoardStateD4
+                  loading={!canFetch || totalsPending || pipelinesPending || boardPending}
+                  pipelinesFailed={pipelinesQuery.isError}
+                  boardFailed={boardQuery.isError && !boardQuery.data}
+                  onRetry={() => {
+                    if (pipelinesQuery.isError) void pipelinesQuery.refetch();
+                    else void boardQuery.refetch();
+                  }}
+                />
+              ) : (
+                <EmptyBoard canFetch={canFetch} loading={totalsPending} />
+              )
             ) : null}
           </div>
           {/* ScrollMap horizontal: só desktop — no mobile a barra inferior atrapalha.
@@ -2432,6 +2445,7 @@ function DroppableColumnBody({
   const allSelected = fullySelected && totalInColumn > 0;
   const someSelected = allSelected || selectedInColumnCount > 0;
   const selectedCount = allSelected ? totalInColumn : selectedInColumnCount;
+  const d4Ui = useUiD4Active();
   // Nova interface (D4): cor e número da etapa no cabeçalho da coluna.
   const d4Tone = useMemo(() => d4StageTone(stages, column.stageId), [stages, column.stageId]);
   const d4Position = useMemo(() => {
@@ -2522,6 +2536,9 @@ function DroppableColumnBody({
               ref={dragProvided.innerRef}
               {...dragProvided.draggableProps}
               {...dragProvided.dragHandleProps}
+              // Nova interface: a alça de arrastar (role="button" da lib) com
+              // nome curto; sem ele o leitor de tela lê o card inteiro duas vezes.
+              aria-label={d4Ui ? `Arrastar negócio ${deal.dealNumber} — ${deal.name}` : undefined}
               style={{
                 ...dragProvided.draggableProps.style,
                 opacity: dragSnapshot.isDragging ? 0.9 : 1,
@@ -2557,6 +2574,7 @@ function DroppableColumnBody({
       </Draggable>
     ),
     [
+      d4Ui,
       canChangeStage,
       dealById,
       stageId,
@@ -2885,6 +2903,57 @@ function EmptyBoard({ canFetch, loading = false }: { canFetch: boolean; loading?
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * Corpo do Kanban sem colunas na nova interface: carregando, falha (funis ou
+ * board, com "Tentar de novo") ou funil sem etapas. A interface atual segue
+ * com o `EmptyBoard`, que não separa falha de funil vazio.
+ */
+function BoardStateD4({
+  loading,
+  pipelinesFailed,
+  boardFailed,
+  onRetry,
+}: {
+  loading: boolean;
+  pipelinesFailed: boolean;
+  boardFailed: boolean;
+  onRetry: () => void;
+}) {
+  if (pipelinesFailed || boardFailed) {
+    return (
+      <D4State
+        kind="error"
+        title={pipelinesFailed ? "Não foi possível carregar os funis" : "Não foi possível carregar o funil"}
+        text="Verifique a conexão e tente de novo."
+        actions={
+          <button type="button" className="d4-btn d4-btn-primary" onClick={onRetry}>
+            Tentar de novo
+          </button>
+        }
+      />
+    );
+  }
+  if (loading) {
+    return (
+      <div role="status" className="contents">
+        <D4State kind="loading" title="Carregando o funil…" />
+      </div>
+    );
+  }
+  return (
+    <D4State
+      kind="empty"
+      title="Este funil ainda não tem etapas"
+      text="Crie as etapas em Configurações › Pipeline."
+      actions={
+        <Link href="/settings/pipeline" className="d4-btn">
+          Abrir configurações do funil
+        </Link>
+      }
+    />
   );
 }
 

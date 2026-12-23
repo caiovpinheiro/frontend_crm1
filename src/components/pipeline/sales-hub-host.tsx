@@ -788,6 +788,7 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
             queueLoadingMore={loadingMoreQueue}
             onQueueLoadMore={handleQueueLoadMore}
             queueBoardPending={boardPending}
+            queueLoadError={boardError}
             activeDealId={resolvedDealId}
             onActiveDealChange={setActiveDeal}
             detailDeal={detailDeal}

@@ -355,6 +355,9 @@ type DealQueueProps = {
   loadingMore?: boolean;
   /** Board sem dados ainda — skeleton em vez de "Nenhum deal encontrado". */
   isLoading?: boolean;
+  /** Falha ao carregar o board (nova interface: erro com "Tentar de novo"). */
+  loadError?: boolean;
+  onRetry?: () => void;
   onLoadMore?: () => void;
   /**
    * Etapa filtrada (`null` = Todos). Quando muda, a fila volta ao topo
@@ -522,6 +525,8 @@ export function DealQueue({
   remainingCount = 0,
   loadingMore = false,
   isLoading = false,
+  loadError = false,
+  onRetry,
   onLoadMore,
   selectedStageId,
   stageSwitchToken = 0,
@@ -829,6 +834,20 @@ export function DealQueue({
           {!isStageSwitching && visibleDeals.length === 0 && (
             isLoading ? (
               <AppLoading variant="inline" />
+            ) : d4 && loadError ? (
+              <D4State
+                kind="error"
+                title="Não foi possível carregar a fila"
+                text="Verifique a conexão e tente de novo."
+                headingLevel={3}
+                actions={
+                  onRetry ? (
+                    <button type="button" className="d4-btn d4-btn-primary" onClick={onRetry}>
+                      Tentar de novo
+                    </button>
+                  ) : undefined
+                }
+              />
             ) : d4 ? (
               <D4State
                 icon={IconInbox}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -70,6 +71,7 @@ import {
 import { FormDialog } from "@/components/ui/form-dialog";
 import { useCan } from "@/hooks/use-my-permissions";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4State } from "@/components/crm/d4";
 import { ListStatusTabsD4 } from "./list-status-tabs-d4";
 import { useDealListRowActionsD4 } from "./list-row-actions-d4";
 import { useStuckTimeout } from "@/hooks/use-stuck-timeout";
@@ -514,6 +516,21 @@ export default function V2PipelineListClientPage() {
         ) : null}
         {waitingForPipeline || waitingForDeals ? (
           <AppLoading variant="inline" className="min-h-0 flex-1" />
+        ) : d4 && (pipelinesQuery.isError || dealsQuery.error || dealsStuck || !pipelineId || rows.length === 0) ? (
+          <ListStateD4
+            pipelinesFailed={pipelinesQuery.isError && !pipelineId}
+            dealsFailed={!!dealsQuery.error || dealsStuck}
+            noPipeline={!pipelineId}
+            filtered={hasActiveFilters}
+            onRetry={() => {
+              if (pipelinesQuery.isError && !pipelineId) void pipelinesQuery.refetch();
+              else void dealsQuery.refetch();
+            }}
+            onClear={() => {
+              clearFilters();
+              setSearch("");
+            }}
+          />
         ) : dealsQuery.error || dealsStuck ? (
           <div className="flex-1 rounded-[var(--radius-xl)] border border-[var(--color-danger)]/20 bg-[color-mix(in_srgb,var(--color-danger)_8%,transparent)] p-6 text-center font-body text-[13px] text-[var(--color-danger-text)]">
             {dealsQuery.error instanceof Error
@@ -988,5 +1005,72 @@ function ImportExportModal({
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * Estados da Lista na nova interface: falha (funis ou negócios, com "Tentar
+ * de novo"), funil sem etapas, sem resultado com filtro (limpar) e vazio.
+ * A interface atual segue com os blocos de antes.
+ */
+function ListStateD4({
+  pipelinesFailed,
+  dealsFailed,
+  noPipeline,
+  filtered,
+  onRetry,
+  onClear,
+}: {
+  pipelinesFailed: boolean;
+  dealsFailed: boolean;
+  noPipeline: boolean;
+  filtered: boolean;
+  onRetry: () => void;
+  onClear: () => void;
+}) {
+  if (pipelinesFailed || dealsFailed) {
+    return (
+      <D4State
+        kind="error"
+        title={pipelinesFailed ? "Não foi possível carregar os funis" : "Não foi possível carregar os negócios"}
+        text="Verifique a conexão e tente de novo."
+        actions={
+          <button type="button" className="d4-btn d4-btn-primary" onClick={onRetry}>
+            Tentar de novo
+          </button>
+        }
+      />
+    );
+  }
+  if (noPipeline) {
+    return (
+      <D4State
+        kind="empty"
+        title="Este funil ainda não tem etapas"
+        text="Crie as etapas em Configurações › Pipeline."
+        actions={
+          <Link href="/settings/pipeline" className="d4-btn">
+            Abrir configurações do funil
+          </Link>
+        }
+      />
+    );
+  }
+  if (filtered) {
+    return (
+      <D4State
+        kind="noresults"
+        title="Nenhum negócio encontrado"
+        text="Nenhum negócio corresponde à busca ou aos filtros."
+        onClear={onClear}
+      />
+    );
+  }
+  return (
+    <D4State
+      kind="empty"
+      title="Nenhum negócio neste funil"
+      text="Use “Novo negócio” para criar o primeiro."
+    />
   );
 }

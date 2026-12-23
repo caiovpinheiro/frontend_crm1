@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, expectUi, test } from "./fixtures";
 
 /**
@@ -310,6 +311,98 @@ test("Pipeline: Flow com fila por etapa e conversa", async ({ page, ui, pageErro
     await expect(page.locator(".d4-flr, .d4-flq")).toHaveCount(0);
   }
   await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+/**
+ * Faz `/api/*` cujo caminho casa com `re` responder 500 enquanto
+ * `window.__falhar` for verdadeiro. Envolve o fetch dos mocks do preview
+ * (instalado depois deste script) sem recursão.
+ */
+async function falharApi(page: Page, re: string) {
+  await page.addInitScript((re) => {
+    const rx = new RegExp(re);
+    const w = window as unknown as { __falhar: boolean };
+    w.__falhar = true;
+    const envolve = (base: typeof fetch): typeof fetch => (i, init) => {
+      const u = new URL(typeof i === "string" ? i : i instanceof URL ? i.href : i.url, location.origin);
+      if (w.__falhar && rx.test(u.pathname)) {
+        return Promise.resolve(new Response(JSON.stringify({ message: "falhou" }), { status: 500, headers: { "content-type": "application/json" } }));
+      }
+      return base(i, init);
+    };
+    let atual: typeof fetch = envolve(window.fetch);
+    Object.defineProperty(window, "fetch", { configurable: true, get: () => atual, set: (v) => { atual = envolve(v); } });
+  }, re);
+}
+
+const voltarApi = (page: Page) => page.evaluate(() => { (window as unknown as { __falhar: boolean }).__falhar = false; });
+
+test("Pipeline: falha no Kanban, na Lista e no Flow mostra erro com Tentar de novo (D4)", async ({ page, ui, pageErrors }) => {
+  await falharApi(page, "^/api/(pipelines/[^/]+/board|deals)$");
+  // Kanban: falha do board não pode virar "funil sem etapas".
+  await page.goto("/pipeline");
+  if (ui === "d4") {
+    const erro = page.getByRole("alert").filter({ hasText: "Não foi possível carregar o funil" });
+    await expect(erro).toBeVisible();
+    await expect(page.getByText("não retornou etapas")).toHaveCount(0);
+    await voltarApi(page);
+    await erro.getByRole("button", { name: "Tentar de novo" }).click();
+    await expect(page.locator("a.d4-deal").first()).toBeVisible();
+  } else {
+    // Interface atual: comportamento de antes, nenhuma peça D4.
+    await expect(page.getByText("Selecione um pipeline")).toBeVisible();
+    await expect(page.locator(".d4-state")).toHaveCount(0);
+    await voltarApi(page);
+  }
+  // Lista: falha em /api/deals, sem o texto cru do servidor.
+  await page.evaluate(() => { (window as unknown as { __falhar: boolean }).__falhar = true; });
+  await page.getByRole("button", { name: "Lista", exact: true }).click();
+  if (ui === "d4") {
+    const erro = page.getByRole("alert").filter({ hasText: "Não foi possível carregar os negócios" });
+    await expect(erro).toBeVisible();
+    await expect(page.getByText("falhou", { exact: true })).toHaveCount(0);
+    await voltarApi(page);
+    await erro.getByRole("button", { name: "Tentar de novo" }).click();
+    await expect(page.getByRole("link", { name: "Abrir negócio Implantação CRM Acme" })).toBeVisible();
+  } else {
+    await expect(page.getByText("falhou", { exact: true })).toBeVisible();
+    await expect(page.locator(".d4-state")).toHaveCount(0);
+  }
+  // Flow: falha do board não pode virar "Nenhum negócio encontrado".
+  await page.goto("/pipeline/flow");
+  if (ui === "d4") {
+    const erro = page.getByRole("alert").filter({ hasText: "Não foi possível carregar a fila" });
+    await expect(erro).toBeVisible();
+    await expect(page.getByText("Nenhum negócio encontrado")).toHaveCount(0);
+    await voltarApi(page);
+    await erro.getByRole("button", { name: "Tentar de novo" }).click();
+    await expect(page.locator(".d4-flq").first()).toBeVisible();
+  } else {
+    await expect(page.getByText("Nenhum deal encontrado")).toBeVisible();
+    await expect(page.locator(".d4-state")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Pipeline (D4): no celular de 412px não há rolagem horizontal", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "Layout de celular da nova interface.");
+  await page.setViewportSize({ width: 412, height: 915 });
+  const semRolagem = () =>
+    page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+  await page.goto("/pipeline");
+  await expect(page.locator("a.d4-deal").first()).toBeVisible();
+  expect(await semRolagem()).toBe(true);
+  await page.getByRole("button", { name: "Lista", exact: true }).click();
+  await expect(page.locator('[data-d4-part="list-row"]').first()).toBeVisible();
+  expect(await semRolagem()).toBe(true);
+  await page.goto("/pipeline/flow");
+  await expect(page.locator(".d4-flq").first()).toBeVisible();
+  expect(await semRolagem()).toBe(true);
+  await page.goto("/pipeline?deal=2001");
+  await expect(page.getByRole("button", { name: "Voltar" }).first()).toBeVisible();
+  expect(await semRolagem()).toBe(true);
   expect(pageErrors).toEqual([]);
 });
 

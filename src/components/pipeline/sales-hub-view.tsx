@@ -283,6 +283,8 @@ export type SalesHubViewProps = {
   onQueueLoadMore?: (stageId?: string | null) => void;
   /** Board ainda sem dados — fila mostra skeleton, não "Nenhum deal". */
   queueBoardPending?: boolean;
+  /** Falha ao carregar o board da fila (nova interface mostra o erro). */
+  queueLoadError?: boolean;
   /** Seleção controlada pelo host (`useDealDeepLink` em `/saleshub`). */
   activeDealId: string | null;
   onActiveDealChange: (dealId: string | null, dealNumber?: number | null) => void;
@@ -318,6 +320,7 @@ export function SalesHubView({
   queueHasMore,
   queueLoadingMore,
   queueBoardPending = false,
+  queueLoadError = false,
   onQueueLoadMore,
   activeDealId,
   onActiveDealChange,
@@ -1029,6 +1032,8 @@ export function SalesHubView({
             remainingCount={queueRemaining}
             loadingMore={queueLoadingMore}
             isLoading={chromePending}
+            loadError={queueLoadError}
+            onRetry={onRefreshQueue}
             onLoadMore={() => onQueueLoadMore?.(selectedStageId)}
             selectedStageId={selectedStageId}
             stageSwitchToken={stageSwitchToken}
