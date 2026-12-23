@@ -80,6 +80,7 @@ import { useInboxConversationReopen } from "@/features/inbox-v2/hooks/use-inbox-
 import { useInboxFirstDeal } from "@/features/inbox-v2/hooks/use-inbox-first-deal";
 import { useInboxHeaderCollapse } from "@/features/inbox-v2/hooks/use-inbox-header-collapse";
 import { useInboxMessageActions } from "@/features/inbox-v2/hooks/use-inbox-message-actions";
+import { useInboxNoteActions } from "@/features/inbox-v2/hooks/use-inbox-note-actions";
 import { useInboxMessageBubbles } from "@/features/inbox-v2/hooks/use-inbox-message-bubbles";
 import { useInboxMobilePane } from "@/features/inbox-v2/hooks/use-inbox-mobile-pane";
 import { useInboxOutboundChannel } from "@/features/inbox-v2/hooks/use-inbox-outbound-channel";
@@ -149,6 +150,8 @@ import { InboxShell } from "./_components/inbox-shell";
  */
 /** Lista vazia estável (sem conversa carregada): não refaz as bolhas a cada render. */
 const NO_MESSAGES: never[] = [];
+/** D4: painel do negócio fixado ("1") ou não ("0") ao trocar de conversa. */
+const D4_ASIDE_PIN_KEY = "crm-d4-inbox-aside-pin";
 
 interface InboxV2ClientPageProps {
   /** Override do trilho de navegação (1ª coluna). */
@@ -243,6 +246,26 @@ export default function InboxV2ClientPage({
   // exibir). Assim que o operador seleciona uma conversa, respeita a
   // preferência do usuário (`asideCollapsed`).
   const [asideCollapsed, setAsideCollapsed] = useState(false);
+  // D4 (protótipo `ix-pin`): painel do negócio fixado continua aberto ao trocar de
+  // conversa (o comportamento de sempre); desafixado, fecha na troca. Só no aparelho.
+  // O botão só aparece no painel (montado no cliente), então ler a preferência já no início não diverge do SSR.
+  const [d4AsidePinned, setD4AsidePinned] = useState(() => {
+    try {
+      return typeof window === "undefined" || window.localStorage.getItem(D4_ASIDE_PIN_KEY) !== "0";
+    } catch {
+      return true; // armazenamento indisponível: fica fixado
+    }
+  });
+  const toggleD4AsidePin = useCallback(() => {
+    setD4AsidePinned((v) => {
+      try {
+        window.localStorage.setItem(D4_ASIDE_PIN_KEY, v ? "0" : "1");
+      } catch {
+        /* armazenamento indisponível */
+      }
+      return !v;
+    });
+  }, []);
 
   const { headerCollapsed, setHeaderCollapsed, headerHydrated } =
     useInboxHeaderCollapse();
@@ -326,6 +349,13 @@ export default function InboxV2ClientPage({
   useEffect(() => {
     setTabletDrawerOpen(false);
   }, [activeId]);
+  // D4 desafixado: o painel do negócio fecha ao trocar de conversa (não ao abrir a primeira).
+  const d4PinPrevId = useRef<string | null>(null);
+  useEffect(() => {
+    const prev = d4PinPrevId.current;
+    d4PinPrevId.current = activeId;
+    if (d4Ui && !d4AsidePinned && prev && activeId && prev !== activeId) setAsideCollapsed(true);
+  }, [activeId, d4Ui, d4AsidePinned]);
   const panelWidths = resolveInboxPanelWidths({
     viewport: viewportWidth,
     storedList: storedConvWidth,
@@ -382,6 +412,8 @@ export default function InboxV2ClientPage({
   } = useMessages(conversationApiId);
   const messages = messagesData?.messages ?? NO_MESSAGES;
   const sessionInfo = messagesData?.session;
+  // Nota interna (fixar/editar/excluir): só a nova interface recebe — a clássica segue sem.
+  const noteActions = useInboxNoteActions(conversationApiId, messagesData);
 
   const { data: contactDetail } = useContactSidebar(activeContactId);
 
@@ -745,7 +777,8 @@ export default function InboxV2ClientPage({
 
   const conversationColumnNode = (
     <ConversationColumn
-      d4Title={d4Header}
+      // D4: no computador e no tablet o título mora na faixa da página (InboxPageHeadD4).
+      d4Title={layout === "mobile" ? d4Header : undefined}
       conversations={conversationCards}
       activeConversationId={
         foundActiveRow?.id ?? stickyRow?.id ?? activeId ?? undefined
@@ -996,11 +1029,19 @@ export default function InboxV2ClientPage({
   // D4: linha abaixo do nome (protótipo `ix-who`): canal, Nº da conversa,
   // departamento como selo neutro e "Encerrada" (decisão do dono, item d).
   const d4ClosedAt = activeRow?.closedAt ? new Date(activeRow.closedAt) : null;
+  // Protótipo: depois do canal, a empresa do contato em cinza (GET /api/contacts/:id → company).
+  const d4CompanyName =
+    (contactDetail as { company?: { name?: string | null } | null } | undefined)?.company?.name?.trim() || null;
   const d4ConversationSub =
     d4Ui && activeRow ? (
       <>
         {chatContact?.channel ?? activeRow.channel ? (
           <D4ChannelChip channel={String(chatContact?.channel ?? activeRow.channel)} />
+        ) : null}
+        {d4CompanyName ? (
+          <span className="d4-ix-co" title={d4CompanyName}>
+            {d4CompanyName}
+          </span>
         ) : null}
         {activeRow.number != null ? (
           <span className="d4-ix-num" title={`Conversa Nº ${activeRow.number}`}>
@@ -1057,6 +1098,10 @@ export default function InboxV2ClientPage({
         pinnedMessages={pinnedMessagesPreview}
         onUnpinMessage={handleUnpinMessage}
         onReplyMessage={handleReplyMessage}
+        onPinNote={d4Ui ? noteActions.onPinNote : undefined}
+        onEditNote={d4Ui ? noteActions.onEditNote : undefined}
+        onDeleteNote={d4Ui ? noteActions.onDeleteNote : undefined}
+        pinnedNote={d4Ui ? noteActions.pinnedNote : undefined}
         searchControlRef={searchControlRef}
         d4={
           d4Ui
@@ -1308,6 +1353,7 @@ export default function InboxV2ClientPage({
           isTablet ? setTabletDrawerOpen(false) : setAsideCollapsed((v) => !v)
         }
         conversationChannel={activeRow.channel}
+        d4Pin={d4Ui && layout !== "mobile" ? { pinned: d4AsidePinned, onToggle: toggleD4AsidePin } : undefined}
       />
     ) : (
       <EmptyAside />
@@ -1333,6 +1379,7 @@ export default function InboxV2ClientPage({
   const extraDialogsNode = (
     <>
       {pinDurationDialog}
+      {noteActions.dialog}
       <FavoritesPanel
         open={favoritesOpen}
         onOpenChange={setFavoritesOpen}

@@ -11,10 +11,13 @@ import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import {
   D4Avatar,
+  D4ChannelChip,
   D4State,
+  firstNameD4,
   formatBrlD4,
   formatCalendarDateD4,
   formatDealHeaderCaptionD4,
+  type D4MenuItem,
 } from "@/components/crm/d4"
 import {
   D4DealCard,
@@ -156,6 +159,11 @@ export interface ContactDetails {
     createdAt?: string | null
     /** Nova interface: menu ⋯ do cartão azul do negócio. */
     menuSlot?: React.ReactNode
+    /**
+     * Nova interface (Inbox): ⋯ do cartão azul montado com "Trocar de negócio" (os outros
+     * negócios do contato). Com ele, os outros negócios saem da faixa escura acima do cartão.
+     */
+    menuFor?: (switchTo: D4MenuItem[]) => React.ReactNode
     customFields?: { fieldId: string; label: string; value: string | null }[]
   }[]
   financialStatus?: "success" | "lead" | "enterprise"
@@ -733,12 +741,15 @@ function DealHeroAsideD4({
   collapsed = false,
   onExpand,
   onClose,
+  switchTo = [],
 }: {
   deal: NonNullable<ContactDetails["deals"]>[number]
   /** Com 2+ negócios: os que não estão abertos ficam numa linha. */
   collapsed?: boolean
   onExpand?: () => void
   onClose?: () => void
+  /** Outros negócios do contato, para o "Trocar de negócio" do ⋯ (com `deal.menuFor`). */
+  switchTo?: D4MenuItem[]
 }) {
   const sorted = deal.funnelSegments
     ? [...deal.funnelSegments].sort((a, b) => a.position - b.position)
@@ -774,7 +785,7 @@ function DealHeroAsideD4({
           ? formatDealHeaderCaptionD4(number ?? "—", pipeline, idx + 1, sorted.length)
           : `${number != null ? `#${number} · ` : ""}${pipeline}`
       }
-      actions={deal.menuSlot}
+      actions={deal.menuFor ? deal.menuFor(switchTo) : deal.menuSlot}
       onClose={onClose}
       stage={deal.stageDropdownSlot}
       stageLabel={stageLabel}
@@ -1111,8 +1122,18 @@ export function ContactAside({
             formatDisplay: (v) => formatPhoneDisplay(v),
           })}
           {nativeRow("email", "E-mail", contact.email, "Adicionar e-mail", { wide: true, inputType: "email" })}
-          {contact.assignee?.trim() ? <D4FichaRow label="Responsável">{contact.assignee}</D4FichaRow> : null}
+          {contact.assignee?.trim() ? (
+            <D4FichaRow label="Responsável">
+              {/* Protótipo: o nome curto; o completo fica na dica. */}
+              <span title={contact.assignee}>{firstNameD4(contact.assignee.replace(/ \(IA\)$/, "")) || contact.assignee}</span>
+            </D4FichaRow>
+          ) : null}
           {activeDeal?.stageName ? <D4FichaRow label="Etapa">{activeDeal.stageName}</D4FichaRow> : null}
+          {/* Protótipo: "Score de engajamento N de 100" com barra. A API não devolve essa nota
+              (leadScore é outra conta e passa de 100): fica a linha com "dado pendente". */}
+          <D4FichaRow label="Score de engajamento" wide empty>
+            dado pendente
+          </D4FichaRow>
         </D4FichaList>
       </D4FichaBlock>
     )
@@ -1327,9 +1348,12 @@ export function ContactAside({
             {activeDeal.origin ? <D4FichaRow label="Origem">{activeDeal.origin}</D4FichaRow> : null}
             {contact.connection ? (
               <D4FichaRow label="Canal">
-                <span className="d4-ficha-text" title={`Conversando por ${formatConnectionLabel(contact.connection)}`}>
-                  <ChannelTypeIcon type={contact.connection.type} size={14} />
-                  <span>{formatConnectionShort(contact.connection)}</span>
+                {/* Protótipo `b-chan`: selo redondo do canal + nome do canal; a conta conectada embaixo, em cinza. */}
+                <span className="d4-ficha-chan" title={`Conversando por ${formatConnectionLabel(contact.connection)}`}>
+                  {contact.connection.type || channel ? (
+                    <D4ChannelChip channel={(contact.connection.type || channel) as string} variant="logo" />
+                  ) : null}
+                  <span className="d4-ficha-chan-acc">{formatConnectionShort(contact.connection)}</span>
                 </span>
               </D4FichaRow>
             ) : null}
@@ -1468,13 +1492,27 @@ export function ContactAside({
             ) : null}
             {showDeals && activeDeal ? (
               <>
-                {/* Outros negócios do contato: linha recolhida; tocar abre o cartão dele. */}
-                {deals
-                  .filter((deal) => deal.id !== activeDeal.id)
-                  .map((deal) => (
-                    <DealHeroAsideD4 key={deal.id} deal={deal} collapsed onExpand={() => setExpandedDealId(deal.id)} />
-                  ))}
-                <DealHeroAsideD4 key={activeDeal.id} deal={activeDeal} onClose={onToggleCollapse} />
+                {/* Outros negócios do contato: no ⋯ do cartão ("Trocar de negócio") quando a tela
+                    monta o menu (Inbox, protótipo sem faixa acima do cartão); senão, linha recolhida. */}
+                {activeDeal.menuFor
+                  ? null
+                  : deals
+                      .filter((deal) => deal.id !== activeDeal.id)
+                      .map((deal) => (
+                        <DealHeroAsideD4 key={deal.id} deal={deal} collapsed onExpand={() => setExpandedDealId(deal.id)} />
+                      ))}
+                <DealHeroAsideD4
+                  key={activeDeal.id}
+                  deal={activeDeal}
+                  onClose={onToggleCollapse}
+                  switchTo={deals
+                    .filter((deal) => deal.id !== activeDeal.id)
+                    .map((deal) => ({
+                      label: `${deal.number != null ? `#${deal.number} ` : ""}${deal.title}`,
+                      description: [deal.stageName, deal.pipelineName].filter(Boolean).join(" · ") || undefined,
+                      onSelect: () => setExpandedDealId(deal.id),
+                    }))}
+                />
               </>
             ) : null}
           </div>

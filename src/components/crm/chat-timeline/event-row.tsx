@@ -4,6 +4,19 @@ import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useMemo } from "react";
 import type { LucideIcon } from "lucide-react";
 import {
+  IconArrowRight,
+  IconArrowsShuffle,
+  IconArrowsSplit,
+  IconCircleCheck,
+  IconFileText,
+  IconListCheck,
+  IconLogout,
+  IconSparkles,
+  IconTag,
+  IconUserPlus,
+  type Icon as TablerIcon,
+} from "@tabler/icons-react";
+import {
   ArrowRightLeft,
   CircleCheck,
   ListChecks,
@@ -55,6 +68,26 @@ const ACTION_ICON_CLASS: Record<ConversationEventAction, string> = {
   template: "text-[var(--color-info)]",
 };
 
+/** Ícones do protótipo (`THREAD_START`: arrow-right, arrows-split, user-plus…). */
+const D4_ACTION_ICON: Record<ConversationEventAction, TablerIcon> = {
+  distribuicao: IconArrowsSplit,
+  atribuicao: IconUserPlus,
+  transferencia: IconArrowsShuffle,
+  status: IconCircleCheck,
+  tabulacao: IconListCheck,
+  tag: IconTag,
+  entrada: IconArrowRight,
+  saida: IconLogout,
+  ia: IconSparkles,
+  template: IconFileText,
+};
+
+/** D4: o ator some quando o próprio texto já o nomeia ("… por Larissa") ou é o "Sistema". */
+function d4ActorIsRedundant(text: string, actor: string): boolean {
+  const a = actor.trim().toLowerCase();
+  return a === "sistema" || text.toLowerCase().includes(a);
+}
+
 export type EventRowProps = {
   action?: ConversationEventAction;
   /** Override do ícone (ex.: ligação atendida / não atendida). */
@@ -105,22 +138,28 @@ export function EventRow({
 
   if (d4) {
     // Nova interface (D4): `.th-sys` do protótipo — pílula neutra centrada,
-    // ícone na cor do tipo de evento.
+    // ícone Tabler na cor do tipo (`data-ev` no CSS) e uma linha só:
+    // "texto · ator · hora" (ator com "por" quando é quem fez).
+    const D4Icon = action && !icon ? D4_ACTION_ICON[action] : null;
+    const d4Actor = showActor && !d4ActorIsRedundant(displayText, displayActor);
+    const label = `${displayText}${d4Actor ? `${actorSep === "por" ? " por " : " · "}${displayActor}` : ""}`;
     return (
       <div className={cn("d4-th-row", className)}>
-        <p
-          className="d4-th-sys"
-          data-ev={action ?? undefined}
-          aria-label={showActor ? `${displayText} ${actorSep} ${displayActor}` : displayText}
-        >
-          <Icon className={cn("d4-th-ic", iconTone)} strokeWidth={2} aria-hidden />
-          <span>{displayText}</span>
-          {showActor ? (
-            <span>
-              {actorSep} {displayActor}
-            </span>
-          ) : null}
-          {time ? <time>{time}</time> : null}
+        <p className="d4-th-sys" data-ev={action ?? undefined}>
+          {D4Icon ? (
+            <D4Icon className="d4-th-ic" aria-hidden />
+          ) : (
+            <Icon className={cn("d4-th-ic", iconClassName)} strokeWidth={2} aria-hidden />
+          )}
+          <span>
+            {label}
+            {time ? (
+              <>
+                {" · "}
+                <time>{time}</time>
+              </>
+            ) : null}
+          </span>
         </p>
       </div>
     );

@@ -970,7 +970,8 @@ export function Composer({
                   ? "Nota interna…"
                   : inputDisabled
                     ? "Sessão encerrada — use um template"
-                    : placeholder ?? "Escreva uma mensagem ou / para modelos..."
+                    : // Protótipo (d4.html, composer): "Mensagem"; a dica do "/" está na janela de Respostas.
+                    placeholder ?? "Mensagem"
               }
               disabled={inputDisabled}
               readOnly={busy}

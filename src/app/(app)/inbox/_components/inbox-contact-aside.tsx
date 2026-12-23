@@ -2,10 +2,11 @@
 
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { IconDots, IconExternalLink } from "@tabler/icons-react";
+import { IconArrowsExchange, IconDots, IconExternalLink, IconPin, IconPinned } from "@tabler/icons-react";
 
 import { RequirePermission } from "@/components/auth/require-permission";
-import { D4Menu } from "@/components/crm/d4";
+import { D4Menu, type D4MenuItem } from "@/components/crm/d4";
+import { D4FichaButton } from "@/components/crm/d4/d4-ficha";
 import type { useConfirm } from "@/components/ui/confirm-dialog";
 import type { ContactAsideView } from "@/features/inbox-v2/adapters";
 import type { ContactDetail } from "@/features/inbox-v2/api";
@@ -61,6 +62,7 @@ export function InboxContactAside({
   collapsed,
   onToggleCollapse,
   conversationChannel,
+  d4Pin,
 }: {
   contactAsideView: ContactAsideView;
   firstDeal: ReturnType<typeof useInboxFirstDeal>;
@@ -74,6 +76,8 @@ export function InboxContactAside({
   onToggleCollapse: () => void;
   /** Canal da conversa (`webchat` mostra o painel "No site agora"). */
   conversationChannel?: string | null;
+  /** D4 (protótipo `ix-pin`): fixar o painel ao trocar de conversa. Só no computador e no tablet. */
+  d4Pin?: { pinned: boolean; onToggle: () => void };
 }) {
   const {
     firstDealId,
@@ -93,27 +97,49 @@ export function InboxContactAside({
   const DealTags = d4 ? DealTagsD4 : DealTagsTray;
 
   const router = useRouter();
-  // Nova interface: ⋯ do cartão azul — abre a página do negócio (mesma rota do Pipeline).
-  const dealMenu = (d: { id: string; number: number | null; title: string }) =>
+  // Nova interface: ⋯ do cartão azul — abre a página do negócio (mesma rota do Pipeline) e
+  // troca entre os negócios do contato (antes, uma faixa escura acima do cartão; o protótipo
+  // não tem essa faixa). Ao lado, o "Fixar painel" do protótipo.
+  const dealMenu = (d: { id: string; number: number | null; title: string }, switchTo: D4MenuItem[] = []) =>
     d4 ? (
-      <D4Menu
-        label={`Mais ações de ${d.title}`}
-        menuLabel="Ações do negócio"
-        icon={IconDots}
-        align="end"
-        items={[
-          {
-            label: "Abrir página do negócio",
-            icon: IconExternalLink,
-            onSelect: () => router.push(`/pipeline?deal=${encodeURIComponent(String(d.number ?? d.id))}`),
-          },
-        ]}
-      />
+      <>
+        <D4Menu
+          label={`Mais ações de ${d.title}`}
+          menuLabel="Ações do negócio"
+          icon={IconDots}
+          align="end"
+          items={[
+            {
+              label: "Abrir página do negócio",
+              icon: IconExternalLink,
+              onSelect: () => router.push(`/pipeline?deal=${encodeURIComponent(String(d.number ?? d.id))}`),
+            },
+            ...(switchTo.length > 0
+              ? [{ label: "Trocar de negócio", icon: IconArrowsExchange, separated: true, children: switchTo }]
+              : []),
+          ]}
+        />
+        {d4Pin ? (
+          <D4FichaButton
+            label={
+              d4Pin.pinned
+                ? "Desafixar painel (fecha ao trocar de conversa)"
+                : "Fixar painel (continua aberto ao trocar de conversa)"
+            }
+            className="d4-ix-pin"
+            aria-pressed={d4Pin.pinned}
+            onClick={d4Pin.onToggle}
+          >
+            {d4Pin.pinned ? <IconPinned aria-hidden /> : <IconPin aria-hidden />}
+          </D4FichaButton>
+        ) : null}
+      </>
     ) : undefined;
 
   // Injeta funnelSegments + stageDropdownSlot + assigneeSlot apenas no primeiro deal.
   const dealsWithSlots = (contactAsideView.deals ?? []).map((d, idx) => {
-    if (idx !== 0) return { ...d, menuSlot: dealMenu(d) };
+    const menuFor = d4 ? (switchTo: D4MenuItem[]) => dealMenu(d, switchTo) : undefined;
+    if (idx !== 0) return { ...d, menuSlot: dealMenu(d), menuFor };
     const dealOwnerSlot = firstDealId ? (
         <InboxDealOwnerSlot
           dealId={firstDealId}
@@ -122,12 +148,14 @@ export function InboxContactAside({
           conversationId={conversationId}
           conversationAssigneeId={conversationAssigneeId}
           confirmDialog={confirmDialog}
+          variant={d4 ? "d4" : undefined}
         />
       ) : undefined;
 
     return {
       ...d,
       menuSlot: dealMenu(d),
+      menuFor,
       // Data de criação só vem no detalhe do 1º negócio (já carregado para etapa e responsável).
       createdAt:
         firstDealId === d.id ? ((firstDealDetail as { createdAt?: string | null } | undefined)?.createdAt ?? null) : null,

@@ -239,6 +239,10 @@ vi.mock("@/features/inbox-v2/hooks/use-inbox-first-deal", () => {
   };
   return { useInboxFirstDeal: () => state };
 });
+vi.mock("@/features/inbox-v2/hooks/use-inbox-note-actions", () => {
+  const state = { pinnedNote: null, onPinNote: () => {}, onEditNote: async () => {}, onDeleteNote: () => {}, dialog: null };
+  return { useInboxNoteActions: () => state };
+});
 vi.mock("@/features/inbox-v2/hooks/use-inbox-message-actions", () => {
   const state = {
     sendMessage: {

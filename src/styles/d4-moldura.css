@@ -1,0 +1,57 @@
+/* ═══ Inbox D4 — moldura fiel ao protótipo (d4.html .page-head/.cmdk, d4-b.js b-chan/ix-pin) ═══
+   Tudo fora da área de mensagens: faixa de título da página, selo de canal da ficha,
+   empresa no cabeçalho da conversa e o "Fixar painel" do cartão azul. Escala 1: px do protótipo. */
+
+/* faixa de título (protótipo .page-head: 40px de altura, 12px até as colunas) */
+.ui-d4 .d4-ix-page > .d4-ix-ph { flex: none; padding-bottom: 0; margin-bottom: 12px; }
+.ui-d4 .d4-ix-ph .d4-ph-title { font: 700 22px / 30px var(--font-sans); }
+.ui-d4 .d4-ix-ph .d4-ph-sub { font: 400 14px / 20px var(--font-sans); }
+.ui-d4 .d4-ix-ph .d4-ph-find { flex: none; margin-left: auto; }
+.ui-d4 .d4-ix-ph .d4-ph-global { display: flex; flex: none; }
+/* busca global (protótipo .search.cmdk: 320 × 40, ícone 20, ⌘K em tecla de 26 × 22) */
+.ui-d4 .d4-ix-cmdk { flex: none; width: 320px; height: 40px; padding: 0 16px; gap: 10px; border: 0; text-align: left; cursor: default; }
+.ui-d4 .d4-ix-cmdk > svg { width: 20px; height: 20px; flex: none; }
+.ui-d4 .d4-ix-cmdk > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); font: 400 14px / 20px var(--font-sans); }
+.ui-d4 .d4-ix-kbd { display: inline-grid; place-items: center; flex: none; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 7px; background: var(--d-field); color: var(--muted-foreground); font: 500 12px / 12px var(--font-sans); }
+/* Nova conversa (protótipo .btn-primary.btn-lg: 40px, 0 16px, ícone 20, texto 14/600) */
+.ui-d4 .d4-ix-new { height: 40px; padding: 0 16px; gap: 8px; font: 600 14px / 20px var(--font-sans); }
+.ui-d4 .d4-ix-new > svg { width: 20px; height: 20px; }
+@media (max-width: 1279px) {
+  .ui-d4 .d4-ix-ph .d4-ph-global { flex: none; }
+  .ui-d4 .d4-ix-cmdk { width: 40px; padding: 0; justify-content: center; }
+  .ui-d4 .d4-ix-cmdk > span, .ui-d4 .d4-ix-cmdk > .d4-ix-kbd { display: none; }
+}
+
+/* cabeçalho da conversa: empresa do contato em cinza depois do canal (protótipo .ix-who > div > span) */
+.ui-d4 .d4-ix-co { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* selo de canal com nome, versão da ficha (protótipo .b-chan: selo redondo 22 + nome 13/500) */
+.ui-d4 .d4-channel-chip[data-variant="logo"] { height: 22px; padding: 0; gap: 6px; background: none; font: 500 13px / 18px var(--font-sans); }
+.ui-d4 .d4-channel-chip[data-variant="logo"] > svg { width: 22px; height: 22px; margin: 0; padding: 4px; }
+.ui-d4 .d4-channel-chip[data-variant="logo"] > span { color: var(--foreground); }
+.ui-d4 .d4-ficha-chan { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.ui-d4 .d4-ficha-chan-acc { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); font: 400 12px / 16px var(--font-sans); }
+
+/* "Fixar painel" no cartão azul (protótipo ix-pin: 32 × 32; fixado = fundo claro de 18%) */
+.ui-d4 .d4-hero-acts .d4-ix-pin[aria-pressed="true"] { background: color-mix(in oklab, var(--d4-hero-fg) 18%, transparent); }
+
+/* cartão azul da Inbox: etapa e responsável sempre na mesma linha. A pílula do responsável nunca
+   corta (largura natural: avatar + nome inteiro, ou avatar vazio + "Sem responsável", como no Kanban);
+   quem cede espaço é o nome da etapa, que encolhe com reticências (nome completo na dica). */
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-line { flex-wrap: nowrap; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-stage { flex: 1 1 0; min-width: 0; max-width: none; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-stage button { max-width: 100%; min-width: 0; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-stage button > span:not(.d4-sdot) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-stage button > svg { flex: none; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-stage-static { display: flex; align-items: center; max-width: 100%; min-width: 0; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-stage-static > span:not(.d4-sdot) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-stage-static > .d4-sdot { flex: none; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-own { flex: none; margin-left: auto; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-own .d4-owner { white-space: nowrap; }
+
+/* margem esquerda da página da Inbox: o protótipo põe o conteúdo a 96px da borda (trilho 72 + 24);
+   aqui o trilho ocupa 84 + 20 de vão. Os 8px a mais iam para fora da conversa e escondiam o nome do
+   responsável no cabeçalho a 1440 (conversa 638 × 646; o nome some abaixo de 640, como no protótipo). */
+@media (min-width: 768px) {
+  .ui-d4 .d4-ix-page { margin-left: -8px; }
+}

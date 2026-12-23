@@ -11,8 +11,10 @@
  */
 
 import { useState } from "react"
-import { IconCheck, IconLoader2, IconPencil, IconRobot, IconX } from "@tabler/icons-react"
+import { IconCheck, IconLoader2, IconPencil, IconRobot, IconSparkles, IconX } from "@tabler/icons-react"
 
+import { formatWhatsapp } from "@/components/crm/message-bubble/media-helpers"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { useApproveAiDraft, useDiscardAiDraft } from "@/features/inbox-v2/hooks/use-messages"
 import { cn } from "@/lib/utils"
 
@@ -32,6 +34,7 @@ export function AIDraftCard({
   conversationId: string | null
   className?: string
 }) {
+  const d4 = useUiD4Active()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(content)
   const [error, setError] = useState<string | null>(null)
@@ -53,6 +56,56 @@ export function AIDraftCard({
     discard.mutate(
       { messageId },
       { onError: (e) => setError(e instanceof Error ? e.message : "Falha ao descartar.") },
+    )
+  }
+
+  if (d4) {
+    // Nova interface (D4). O protótipo não tem rascunho no fio; segue a
+    // bolha enviada (`.bub[data-dir=out]`: lado, largura, raio, fonte), o
+    // rótulo de origem `.bub-by` e o tom da IA (`.cp-ai`/`.th-sum`), com
+    // botões `btn-sm` do protótipo. Mesmas chamadas de aprovar/descartar.
+    const agent = senderName && !/^agente ia\b/i.test(senderName.trim()) ? senderName.trim() : null
+    return (
+      <div data-ai-draft-card={messageId} className={cn("d4-draft-row", className)}>
+        <article className="d4-draft" aria-label="Rascunho do agente IA">
+          <header className="d4-draft-h">
+            <IconSparkles aria-hidden />
+            <span>Rascunho do agente IA{agent ? ` · ${agent}` : ""}</span>
+            {time ? <time>{time}</time> : null}
+          </header>
+          {editing ? (
+            <textarea
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              rows={Math.min(8, Math.max(3, draft.split("\n").length))}
+              disabled={busy}
+              aria-label="Editar rascunho"
+              className="d4-draft-ed"
+            />
+          ) : (
+            <p className="d4-draft-b">{formatWhatsapp(draft)}</p>
+          )}
+          {error ? (
+            <p role="alert" className="d4-draft-err">
+              {error}
+            </p>
+          ) : null}
+          <div className="d4-draft-acts">
+            <button type="button" className="d4-draft-btn" data-kind="discard" onClick={handleDiscard} disabled={busy}>
+              {discard.isPending ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconX aria-hidden />}
+              Descartar
+            </button>
+            <button type="button" className="d4-draft-btn" data-kind="edit" onClick={() => setEditing((v) => !v)} disabled={busy}>
+              <IconPencil aria-hidden />
+              {editing ? "Cancelar edição" : "Editar"}
+            </button>
+            <button type="button" className="d4-draft-btn" data-kind="approve" onClick={handleApprove} disabled={!canApprove}>
+              {approve.isPending ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconCheck aria-hidden />}
+              Aprovar e enviar
+            </button>
+          </div>
+        </article>
+      </div>
     )
   }
 

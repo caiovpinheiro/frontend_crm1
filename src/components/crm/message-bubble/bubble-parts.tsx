@@ -1,4 +1,4 @@
-import { IconArrowBackUp } from "@tabler/icons-react"
+import { IconArrowBackUp, IconExternalLink } from "@tabler/icons-react"
 import { cn } from "@/lib/utils"
 import { AUTOMATION_ACCENT } from "./constants"
 import type { Message } from "./types"
@@ -12,7 +12,28 @@ import type { Message } from "./types"
  * `onLightBg` = bolha clara (automação): botão branco com acento violeta;
  * caso contrário (bolha azul do agente): translúcido sobre o fundo.
  */
-export function MessageButtons({ buttons, onLightBg }: { buttons: string[]; onLightBg: boolean }) {
+export function MessageButtons({
+  buttons,
+  onLightBg,
+  d4 = false,
+}: {
+  buttons: string[]
+  onLightBg: boolean
+  /** Nova interface (D4): `.bub-btns` / `.bub-btn` do protótipo, cores no CSS da D4. */
+  d4?: boolean
+}) {
+  if (d4) {
+    return (
+      <div className="d4-bub-btns">
+        {buttons.map((b, i) => (
+          <span key={`${b}-${i}`} className="d4-bub-btn" title={b}>
+            <IconExternalLink aria-hidden />
+            <span>{b}</span>
+          </span>
+        ))}
+      </div>
+    )
+  }
   const accent = onLightBg ? AUTOMATION_ACCENT : "#ffffff"
   const dividerStyle = onLightBg
     ? { background: `${AUTOMATION_ACCENT}24` }
@@ -63,11 +84,14 @@ export function QuotedPreview({
   onLightBg,
   messageId,
   onJump,
+  d4 = false,
 }: {
   snippet: string
   direction: "in" | "out"
   senderName: string | null
   onLightBg: boolean
+  /** Nova interface (D4): `.bub-quote` do protótipo, cores no CSS da D4. */
+  d4?: boolean
   messageId?: string | null
   onJump?: (messageId: string) => void
 }) {
@@ -102,12 +126,18 @@ export function QuotedPreview({
             }
           : undefined
       }
-      className={cn(
+      className={d4 ? "d4-bub-quote" : cn(
         "mb-1.5 overflow-hidden rounded-md pl-2",
         canJump && "cursor-pointer transition-opacity hover:opacity-90",
       )}
-      style={{ background: bg, borderLeft: `3px solid ${border}` }}
+      style={d4 ? undefined : { background: bg, borderLeft: `3px solid ${border}` }}
     >
+      {d4 ? (
+        <>
+          <strong>{label}</strong>
+          <span>{snippet}</span>
+        </>
+      ) : (
       <div className="px-2 py-1">
         <div
           className="font-display text-[10.5px] font-bold leading-none"
@@ -122,6 +152,7 @@ export function QuotedPreview({
           {snippet}
         </div>
       </div>
+      )}
     </div>
   )
 }

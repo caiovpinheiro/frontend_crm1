@@ -75,13 +75,29 @@ export function D4ChannelIcon({
   );
 }
 
-/** Selo do canal com o nome (protótipo `chan(c, true)`: pílula clara com o ícone na cor da marca). */
-export function D4ChannelChip({ channel, className }: { channel: D4Channel | string; className?: string }) {
+/**
+ * Selo do canal com o nome. `pill` (padrão, protótipo `chan(c, true)` do cabeçalho da
+ * conversa): pílula clara com o ícone na cor da marca. `logo` (protótipo `b-chan` da
+ * ficha e da lista de negócios): selo redondo de 22 px na cor da marca + o nome.
+ */
+export function D4ChannelChip({
+  channel,
+  className,
+  variant = "pill",
+}: {
+  channel: D4Channel | string;
+  className?: string;
+  variant?: "pill" | "logo";
+}) {
   const key = normalizeD4Channel(channel);
   const Icon = CHANNEL_ICON[key as D4Channel] ?? IconMessage;
   const text = D4_CHANNEL_LABEL[key as D4Channel] ?? channel;
   return (
-    <span className={cn("d4-channel-chip", className)} data-d4-channel={key}>
+    <span
+      className={cn("d4-channel-chip", className)}
+      data-d4-channel={key}
+      data-variant={variant === "logo" ? "logo" : undefined}
+    >
       <Icon aria-hidden="true" stroke={2} />
       <span>{text}</span>
     </span>
