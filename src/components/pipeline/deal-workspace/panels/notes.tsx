@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconFileText as FileText, IconLoader2 as Loader2, IconSend as Send } from "@tabler/icons-react";
 
 import { Textarea } from "@/components/ui/textarea";
+import { refreshDealsListAfterNote } from "@/features/pipeline-v2/hooks/use-deals-list";
 import { cn, formatDateTime } from "@/lib/utils";
 
 import type { DealDetailNote } from "../shared";
@@ -58,6 +59,7 @@ export function NotesPanel({ dealId, contactId, onCreated }: NotesPanelProps) {
     onSuccess: () => {
       setDraft("");
       invalidate();
+      refreshDealsListAfterNote(queryClient);
     },
   });
 
