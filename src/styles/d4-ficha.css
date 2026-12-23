@@ -246,31 +246,30 @@
 .ui-d4 .d4-hero-own button > span { min-height: 40px; padding: 0 14px 0 8px; gap: 6px; }
 .ui-d4 .d4-hero-own button > span > span:last-child { font: 500 0.8125rem/1.125rem var(--font-sans); }
 
-/* ── Inbox: textos da ficha 1:1 com o protótipo na tela ──
-   O protótipo é desenhado em escala 1 e a D4 encolhe tudo por --d-scale (0,88) no computador; aqui cada
-   texto usa o valor do protótipo ÷ --d-scale (a mesma regra do cartão do Kanban), para medir na tela o
-   mesmo que o protótipo. No toque --d-scale é 1 e o valor é o do protótipo. Só a ficha da Inbox (cas-in);
-   o painel do negócio no Pipeline segue como está. Medidas do protótipo (d4-b.css / d4-ui.css / d4-f1.css):
-   título 18/24, legenda 12/16, etapa 17/22, valor 18/24, probabilidade 12/16, responsável 13/18, abas 13/18,
-   ações 13/18, título de bloco 13/18, rótulo 12/16, valor 14/20, campo 13/18, próxima ação 15/22. */
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] { --d4-fx-meta: calc(12px / var(--d-scale, 1)) / calc(16px / var(--d-scale, 1)) var(--font-sans); }
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero .d4-hero-title { font: 600 calc(18px / var(--d-scale, 1)) / calc(24px / var(--d-scale, 1)) var(--font-sans); }
+/* ── Inbox: textos da ficha 1:1 com o protótipo ──
+   Escala 1 (d4-tokens.css): px CSS = px na tela, então cada texto usa o valor do protótipo direto.
+   Só a ficha da Inbox (cas-in); o painel do negócio no Pipeline segue como está. Medidas do protótipo
+   (d4-b.css / d4-ui.css / d4-f1.css): título 18/24, legenda 12/16, etapa 17/22, valor 18/24,
+   probabilidade 12/16, responsável 13/18, abas 13/18, ações 13/18, título de bloco 13/18, rótulo 12/16,
+   valor 14/20, campo 13/18, próxima ação 15/22. */
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] { --d4-fx-meta: 12px / 16px var(--font-sans); }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero .d4-hero-title { font: 600 18px / 24px var(--font-sans); }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero .d4-hero-cap,
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero .d4-hero-prob { font: 400 var(--d4-fx-meta); }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-stage button,
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-stage-static { font-size: calc(17px / var(--d-scale, 1)); line-height: calc(22px / var(--d-scale, 1)); }
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero .d4-hero-val strong { font: 700 calc(18px / var(--d-scale, 1)) / calc(24px / var(--d-scale, 1)) var(--font-sans); }
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-own button > span > span:last-child { font: 500 calc(13px / var(--d-scale, 1)) / calc(18px / var(--d-scale, 1)) var(--font-sans); }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-stage-static { font-size: 17px; line-height: 22px; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero .d4-hero-val strong { font: 700 18px / 24px var(--font-sans); }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-own button > span > span:last-child { font: 500 13px / 18px var(--font-sans); }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero .d4-tag,
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero .d4-ficha-tag-more { font-size: calc(12px / var(--d-scale, 1)); line-height: calc(16px / var(--d-scale, 1)); }
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-id > h2 { font: 600 calc(18px / var(--d-scale, 1)) / calc(24px / var(--d-scale, 1)) var(--font-sans); }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero .d4-ficha-tag-more { font-size: 12px; line-height: 16px; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-id > h2 { font: 600 18px / 24px var(--font-sans); }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-id > p { font: 400 var(--d4-fx-meta); }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-bar .d4-ficha-seg > button,
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-quick > .d4-btn,
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-nx .d4-btn,
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-morebtn,
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-blk-head > h2 { font-size: calc(13px / var(--d-scale, 1)); line-height: calc(18px / var(--d-scale, 1)); }
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-num { font-size: calc(13px / var(--d-scale, 1)); line-height: calc(18px / var(--d-scale, 1)); }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-blk-head > h2 { font-size: 13px; line-height: 18px; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-num { font-size: 13px; line-height: 18px; }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-kv dt,
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-fld > dt,
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-sum,
@@ -279,12 +278,12 @@
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-evs time,
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-evs li > p,
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-track > div > button + div > div > span,
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-track > div > button p { font-size: calc(12px / var(--d-scale, 1)); line-height: calc(16px / var(--d-scale, 1)); }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-track > div > button p { font-size: 12px; line-height: 16px; }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-kv dd,
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-none { font-size: calc(14px / var(--d-scale, 1)); line-height: calc(20px / var(--d-scale, 1)); }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-none { font-size: 14px; line-height: 20px; }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-fld > dd,
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-evs li,
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-track > div > button p:first-child,
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-track > div > button > span,
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-evs > p { font-size: calc(13px / var(--d-scale, 1)); line-height: calc(18px / var(--d-scale, 1)); }
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-nx-t { font-size: calc(15px / var(--d-scale, 1)); line-height: calc(22px / var(--d-scale, 1)); }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-evs > p { font-size: 13px; line-height: 18px; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-nx-t { font-size: 15px; line-height: 22px; }

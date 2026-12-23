@@ -174,7 +174,7 @@ export async function downloadCompanyTemplateXlsx(filename = "empresas-modelo.xl
   URL.revokeObjectURL(url);
 }
 
-const TEMPLATES: Record<ImportEntity, { file: string; content: string }> = {
+export const TEMPLATES: Record<ImportEntity, { file: string; content: string }> = {
   contacts: { file: "contatos-modelo.csv", content: CONTACT_TEMPLATE },
   deals: { file: "negocios-modelo.csv", content: DEAL_TEMPLATE },
   companies: { file: "empresas-modelo.csv", content: COMPANY_TEMPLATE },
@@ -194,10 +194,10 @@ const IMPORT_TITLES: Record<ImportEntity, string> = {
 
 // ─── Campos do sistema (mapeamento) ──────────────────────────────────────────
 
-type SystemField = { key: string; label: string };
+export type SystemField = { key: string; label: string };
 
 /** Campo personalizado (entity contact/deal) usado no mapeamento de import. */
-type CustomFieldLite = { id: string; name: string; label: string };
+export type CustomFieldLite = { id: string; name: string; label: string };
 
 /**
  * Mapeia a entidade do import para a entidade dos campos personalizados.
@@ -209,7 +209,7 @@ const CUSTOM_FIELD_ENTITY: Record<ImportEntity, string | null> = {
   companies: null,
 };
 
-const SYSTEM_FIELDS: Record<ImportEntity, SystemField[]> = {
+export const SYSTEM_FIELDS: Record<ImportEntity, SystemField[]> = {
   contacts: [
     { key: "name", label: "Nome" },
     { key: "email", label: "E-mail (chave de identificação)" },
@@ -402,7 +402,7 @@ const ALIAS_OVERRIDES_BY_ENTITY: Record<ImportEntity, Record<string, string>> = 
   },
 };
 
-function autoMapColumns(headers: string[], entity: ImportEntity): Record<string, string> {
+export function autoMapColumns(headers: string[], entity: ImportEntity): Record<string, string> {
   const mapping: Record<string, string> = {};
   const fields = SYSTEM_FIELDS[entity];
   const overrides = ALIAS_OVERRIDES_BY_ENTITY[entity];
@@ -577,7 +577,7 @@ export async function downloadFromApi(
  * Suporta também valores extras injetados por linha (`extraValues`), úteis
  * para campos que vêm de UI (ex: pipeline alvo selecionado no dropdown).
  */
-function buildRemappedCsv(
+export function buildRemappedCsv(
   headers: string[],
   rows: Record<string, string>[],
   columnMapping: Record<string, string>,
@@ -631,7 +631,7 @@ function buildRemappedCsv(
   return lines.join("\n");
 }
 
-function todayYmd(): string {
+export function todayYmd(): string {
   const d = new Date();
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -643,7 +643,7 @@ function todayYmd(): string {
 
 type ImportStep = "upload" | "mapping" | "result";
 
-interface ImportResult {
+export interface ImportResult {
   created: number;
   updated: number;
   skipped?: number;
@@ -1844,7 +1844,7 @@ export type ExportScope = {
   pipelineTotal?: number | null;
 };
 
-function scopeHasFilters(scope?: ExportScope): boolean {
+export function scopeHasFilters(scope?: ExportScope): boolean {
   if (!scope) return false;
   if (scope.status && scope.status !== "ALL") return true;
   return !isEmptyFilters(scope.filters);

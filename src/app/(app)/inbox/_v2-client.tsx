@@ -56,7 +56,7 @@ import {
   resolveInboxTabletListWidth,
 } from "@/features/inbox-v2/inbox-panel-widths";
 import { useMediaQuery, useViewportLayout } from "@/hooks/use-media-query";
-import { useD4Scale, useLayoutViewportWidth, useNavRailWidth } from "@/hooks/use-viewport-width";
+import { useLayoutViewportWidth, useNavRailWidth } from "@/hooks/use-viewport-width";
 import { useStableCallback } from "@/hooks/use-stable-callback";
 import { useViewerScopeSync } from "@/hooks/use-viewer-scope-sync";
 
@@ -201,7 +201,6 @@ export default function InboxV2ClientPage({
   const [storedAsideWidth, setAsideWidth] = useStoredWidth("inbox-v2:aside-width");
   const viewportWidth = useLayoutViewportWidth();
   const navRailWidth = useNavRailWidth();
-  const d4Scale = useD4Scale();
 
   // ── Estado de UI local ─────────────────────────────────────────
   // Aba, busca e filtros vivem na URL (`?tab=&q=&owner=…`) — o link da barra
@@ -334,7 +333,6 @@ export default function InboxV2ClientPage({
     asideCollapsed: effectiveAsideCollapsed,
     navRail: navRailWidth,
     d4: d4Ui,
-    scale: d4Scale,
   });
   const convWidth = isTablet
     ? d4Ui
@@ -349,7 +347,6 @@ export default function InboxV2ClientPage({
     asideCollapsed: false,
     navRail: navRailWidth,
     d4: d4Ui,
-    scale: d4Scale,
   }).aside;
 
   // Arrasto: a mesma conta das larguras acima, escrita direto na grade. As duas
@@ -363,7 +360,6 @@ export default function InboxV2ClientPage({
           asideCollapsed: effectiveAsideCollapsed,
           navRail: navRailWidth,
           d4: d4Ui,
-          scale: d4Scale,
         })
       : null;
     if (!isTablet) setGridVar(handle, "--rs-list", w?.list ?? null);

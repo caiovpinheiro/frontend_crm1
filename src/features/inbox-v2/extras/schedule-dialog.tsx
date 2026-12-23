@@ -16,14 +16,21 @@ import { createPortal } from "react-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
+  IconAlertCircle,
   IconClock,
   IconFileText,
+  IconInfoCircle,
   IconPaperclip,
   IconX,
 } from "@tabler/icons-react";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
+import { D4Callout } from "@/components/crm/d4/d4-callout";
+import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
+import { D4Switch } from "@/components/crm/d4/d4-field-controls";
 import { Textarea } from "@/components/ui/textarea";
+import { FormDialog } from "@/components/ui/form-dialog";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import {
   createScheduledMessage,
   uploadAutomationMedia,
@@ -140,14 +147,24 @@ function ScheduleDialogBody({
   allowTemplateFallback = true,
 }: Omit<ScheduleDialogProps, "open">) {
   const qc = useQueryClient();
+  const d4 = useUiD4Active();
   const ids = useId();
   const [content, setContent] = useState(initialContent ?? "");
-  const [scheduledAt, setScheduledAt] = useState("");
+  // D4: começa em amanhã, 09:00 (o horário do "Agendar mensagem" do protótipo).
+  const [scheduledAt, setScheduledAt] = useState(() => {
+    if (!d4) return "";
+    const t = new Date();
+    t.setDate(t.getDate() + 1);
+    t.setHours(9, 0, 0, 0);
+    return toDateTimeLocalValue(t);
+  });
   const [file, setFile] = useState<File | null>(null);
   const [useFallback, setUseFallback] = useState(false);
   const [fallbackTemplate, setFallbackTemplate] =
     useState<ScheduleFallbackTemplate | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  /** Só D4: o motivo da recusa fica embaixo do campo além do aviso. */
+  const [formError, setFormError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fallbackOn = allowTemplateFallback && useFallback;
@@ -190,7 +207,10 @@ function ScheduleDialogBody({
       qc.invalidateQueries({ queryKey: scheduledMessagesKey(conversationId) });
       onClose();
     },
-    onError: (err) => toast.error(err.message || "Falha ao agendar"),
+    onError: (err) => {
+      setFormError(err.message || "Falha ao agendar");
+      toast.error(err.message || "Falha ao agendar");
+    },
   });
 
   const canSubmit =
@@ -202,6 +222,7 @@ function ScheduleDialogBody({
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!canSubmit) return;
+    setFormError(null);
     mutation.mutate();
   }
 
@@ -219,6 +240,173 @@ function ScheduleDialogBody({
   const contentId = `${ids}-content`;
   const whenId = `${ids}-when`;
   const fallbackId = `${ids}-fallback`;
+
+  if (d4) {
+    // Protótipo: "Agendar mensagem" só existe como item de menu (agenda para amanhã, 09:00). A
+    // janela segue a irmã "Agendar reunião" (d4-c1.js `openMeeting`): cabeçalho com título e
+    // "Com <contato>", aviso no topo, campos com rótulo, Data e Hora lado a lado, linha com
+    // interruptor (c1-switch), dica e rodapé Cancelar + primário com ícone.
+    const formId = `${ids}-form`;
+    const [datePart = "", timePart = ""] = scheduledAt.split("T");
+    const setWhen = (date: string, time: string) => {
+      setScheduledAt(date || time ? `${date}T${time}` : "");
+      setFormError(null);
+    };
+    return (
+      <>
+        <FormDialog
+          open
+          onOpenChange={(next) => {
+            if (!next) onClose();
+          }}
+          title="Agendar mensagem"
+          description={contactName ? `Com ${contactName}` : "Envia na data escolhida, nesta conversa."}
+          busy={mutation.isPending}
+          footer={
+            <>
+              <ButtonGlass className="d4-btn-p" type="button" variant="glass" size="sm" onClick={onClose}>
+                Cancelar
+              </ButtonGlass>
+              <ButtonGlass className="d4-btn-p" type="submit" form={formId} variant="primary" size="sm" disabled={!canSubmit}>
+                <IconClock aria-hidden />
+                <span>{mutation.isPending ? "Agendando…" : "Agendar mensagem"}</span>
+              </ButtonGlass>
+            </>
+          }
+        >
+          <form id={formId} onSubmit={handleSubmit} noValidate aria-label="Agendar mensagem" className="d4-sch">
+            <div aria-live="polite">
+              {formError ? (
+                <D4Callout tone="danger" icon={IconAlertCircle} title="Não deu para agendar" id={`${ids}-error`}>
+                  {formError}
+                </D4Callout>
+              ) : null}
+            </div>
+            <D4Field label="Mensagem" required={!file} id={contentId}>
+              <D4Textarea
+                autoFocus
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                rows={4}
+                placeholder={file ? "Legenda do anexo (opcional)..." : "Escreva a mensagem a ser enviada..."}
+              />
+            </D4Field>
+            <div className="d4-sch-2">
+              <D4Field label="Data" required id={whenId}>
+                <D4Input
+                  type="date"
+                  value={datePart}
+                  min={toDateTimeLocalValue(new Date()).slice(0, 10)}
+                  aria-invalid={formError ? true : undefined}
+                  onChange={(e) => setWhen(e.target.value, timePart || "09:00")}
+                />
+              </D4Field>
+              <D4Field label="Hora" required>
+                <D4Input
+                  type="time"
+                  className="d4-sch-num"
+                  value={timePart}
+                  aria-invalid={formError ? true : undefined}
+                  onChange={(e) => setWhen(datePart, e.target.value)}
+                />
+              </D4Field>
+            </div>
+            <fieldset className="d4-sch-set">
+              <legend className="d4-ie-label">Anexo</legend>
+              <input
+                ref={fileInputRef}
+                type="file"
+                className="d4-sr"
+                tabIndex={-1}
+                accept={SCHEDULE_ATTACHMENT_ACCEPT}
+                aria-label="Arquivo do anexo"
+                onChange={handleFileChange}
+              />
+              {file ? (
+                <div className="d4-ie-file">
+                  <span className="d4-ie-tile" data-size="40" aria-hidden>
+                    <IconPaperclip />
+                  </span>
+                  <div className="d4-ie-rowmain">
+                    <span className="d4-ie-rowtitle">{file.name}</span>
+                    <span className="d4-meta">{formatSize(file.size)}</span>
+                  </div>
+                  <ButtonGlass type="button" variant="glass" size="sm" className="d4-ie-ghost" onClick={() => setFile(null)} aria-label="Remover anexo">
+                    <IconX aria-hidden />
+                    <span>Remover</span>
+                  </ButtonGlass>
+                </div>
+              ) : (
+                <div>
+                  <ButtonGlass
+                    type="button"
+                    variant="glass"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={mutation.isPending}
+                  >
+                    <IconPaperclip aria-hidden />
+                    <span>Anexar arquivo</span>
+                  </ButtonGlass>
+                </div>
+              )}
+            </fieldset>
+            {allowTemplateFallback ? (
+              <>
+                <D4Switch
+                  id={fallbackId}
+                  className="d4-sch-switch"
+                  checked={useFallback}
+                  onCheckedChange={(on) => {
+                    setUseFallback(on);
+                    if (!on) setFallbackTemplate(null);
+                  }}
+                  label={<strong>Usar template fallback se a sessão de 24h expirar</strong>}
+                  description={
+                    useFallback
+                      ? "Se a sessão de 24h estiver expirada no horário do envio, o template será usado em vez do texto livre."
+                      : "Se a sessão expirar antes do envio, a mensagem será cancelada e você será notificado."
+                  }
+                />
+                {useFallback ? (
+                  <div className="d4-sch-tpl">
+                    {fallbackTemplate ? (
+                      <span className="d4-badge" data-d4-tone="info">
+                        <IconFileText aria-hidden />
+                        {fallbackTemplate.label || fallbackTemplate.name}
+                      </span>
+                    ) : null}
+                    <ButtonGlass type="button" variant="glass" size="sm" onClick={() => setPickerOpen(true)}>
+                      <IconFileText aria-hidden />
+                      <span>{fallbackTemplate ? "Trocar template" : "Escolher template fallback"}</span>
+                    </ButtonGlass>
+                  </div>
+                ) : null}
+              </>
+            ) : null}
+            <p className="d4-ie-total d4-meta">
+              <IconInfoCircle aria-hidden />
+              <span>
+                O agendamento será cancelado automaticamente se o cliente responder ou se algum agente enviar mensagem
+                antes do horário.
+              </span>
+            </p>
+          </form>
+        </FormDialog>
+
+        {allowTemplateFallback && (
+          <WhatsappTemplatePickerModal
+            open={pickerOpen}
+            onClose={() => setPickerOpen(false)}
+            conversationId={conversationId}
+            channelId={channelId}
+            contactName={contactName}
+            onPick={(tpl) => setFallbackTemplate(fallbackTemplateFromPicker(tpl))}
+          />
+        )}
+      </>
+    );
+  }
 
   return createPortal(
     <div

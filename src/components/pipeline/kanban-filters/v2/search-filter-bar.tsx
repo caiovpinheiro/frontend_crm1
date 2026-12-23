@@ -25,7 +25,9 @@ import { usePipelineOmnisearch } from "@/features/pipeline-v2/use-pipeline-omnis
 
 import { dealFilterChips } from "../filter-chips";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
-import { createSavedFilter } from "../api";
+import { useUserRole } from "@/hooks/use-user-role";
+import { SaveFilterNameDialogD4 } from "./save-filter-name-dialog";
+import { createSavedFilter, fetchSavedFilters } from "../api";
 import {
   countPanelFilters,
   type AdvancedDealFilters,
@@ -95,8 +97,12 @@ export function PipelineSearchFilterBar({
     [onFilterPanelOpenChange],
   );
   const [saving, setSaving] = React.useState(false);
+  const [pendingSave, setPendingSave] = React.useState<AdvancedDealFilters | null>(null);
+  const [savedNames, setSavedNames] = React.useState<string[]>([]);
   // Nova interface (D4): busca e "Filtrar" lado a lado (protótipo, pipeToolbar).
   const d4 = useUiD4Active();
+  // A API só aceita filtro compartilhado de administrador ou gestor.
+  const { role } = useUserRole();
 
   const hits = usePipelineOmnisearch(search, search.trim().length >= 3);
   const { data: pipelines = [] } = usePipelines();
@@ -121,24 +127,44 @@ export function PipelineSearchFilterBar({
     menu.close();
   }
 
-  async function handleSave(current: AdvancedDealFilters) {
-    if (saving) return;
-    const name = window.prompt("Nome do filtro salvo:");
-    if (!name?.trim()) return;
+  async function saveNamed(
+    current: AdvancedDealFilters,
+    name: string,
+    opts: { isShared: boolean; isDefault?: boolean } = { isShared: false },
+  ) {
     setSaving(true);
     try {
       await createSavedFilter({
-        name: name.trim(),
+        name,
         entityType: "kanban_deals",
         filterConfig: current,
-        isShared: false,
+        isShared: opts.isShared,
+        ...(opts.isDefault ? { isDefault: true } : {}),
       });
       toast.success("Filtro salvo.");
+      return true;
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Não foi possível salvar o filtro.");
+      return false;
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleSave(current: AdvancedDealFilters) {
+    if (saving) return;
+    if (d4) {
+      // Nova interface: janela pedindo o nome (em vez da pergunta do navegador).
+      setPendingSave(current);
+      // Nomes já salvos: a janela avisa do nome repetido (protótipo).
+      fetchSavedFilters()
+        .then((list) => setSavedNames(list.map((f) => f.name)))
+        .catch(() => setSavedNames([]));
+      return;
+    }
+    const name = window.prompt("Nome do filtro salvo:");
+    if (!name?.trim()) return;
+    await saveNamed(current, name.trim());
   }
 
   return (
@@ -251,6 +277,20 @@ export function PipelineSearchFilterBar({
         onSortKeyChange={onSortKeyChange}
         stageBoard={stageBoard}
       />
+      {d4 ? (
+        <SaveFilterNameDialogD4
+          open={pendingSave !== null}
+          saving={saving}
+          canShare={role === "ADMIN" || role === "MANAGER"}
+          criteria={countPanelFilters(pendingSave)}
+          existingNames={savedNames}
+          onCancel={() => setPendingSave(null)}
+          onSubmit={async (name, opts) => {
+            if (!pendingSave) return;
+            if (await saveNamed(pendingSave, name, opts)) setPendingSave(null);
+          }}
+        />
+      ) : null}
     </div>
   );
 }

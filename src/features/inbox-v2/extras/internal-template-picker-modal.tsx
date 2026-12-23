@@ -31,6 +31,9 @@ import {
 } from "@/lib/internal-template-variables";
 import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { useUserRole } from "@/hooks/use-user-role";
+import { RespostasRapidasD4 } from "./internal-template-picker-d4";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // InternalTemplatePickerModal — mesmo chrome da AgentAutomationPickerModal
@@ -160,12 +163,18 @@ export function InternalTemplatePickerModal({
   onClose,
   conversationId,
   templateContext,
+  contactName,
   onPick,
+  onOpenWhatsappTemplates,
 }: {
   open: boolean;
   onClose: () => void;
   conversationId: string;
   templateContext?: InternalTemplateContext;
+  /** Nome do contato no subtítulo da D4 quando `templateContext` não traz. */
+  contactName?: string | null;
+  /** D4: "Templates do WhatsApp" no rodapé abre a janela de templates da conversa. */
+  onOpenWhatsappTemplates?: () => void;
   onPick?: (
     text: string,
     media?: Array<{
@@ -176,6 +185,9 @@ export function InternalTemplatePickerModal({
     }> | null,
   ) => void;
 }) {
+  const d4 = useUiD4Active();
+  // Telas de Modelos (Configurações) são de gestão: link só para quem as vê no menu.
+  const { isManagerUp } = useUserRole();
   const [query, setQuery] = React.useState("");
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [portalTarget, setPortalTarget] = React.useState<HTMLElement | null>(null);
@@ -202,7 +214,8 @@ export function InternalTemplatePickerModal({
   }, [open]);
 
   React.useEffect(() => {
-    if (!open) return;
+    // Na D4 a Janela da base já fecha no Esc.
+    if (!open || d4) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -211,7 +224,7 @@ export function InternalTemplatePickerModal({
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, d4, onClose]);
 
   const sendMutation = useMutation({
     mutationFn: async (tpl: InternalTemplate) => {
@@ -235,7 +248,7 @@ export function InternalTemplatePickerModal({
     },
   });
 
-  const items = data ?? [];
+  const items = React.useMemo(() => data ?? [], [data]);
   const q = normalize(query.trim());
 
   const groups = React.useMemo<GroupedTemplates[]>(() => {
@@ -275,6 +288,28 @@ export function InternalTemplatePickerModal({
       return;
     }
     sendMutation.mutate(tpl);
+  }
+
+  if (d4) {
+    return (
+      <RespostasRapidasD4
+        open={open}
+        onClose={onClose}
+        query={query}
+        setQuery={setQuery}
+        inputRef={inputRef}
+        items={items}
+        isLoading={isLoading}
+        isError={isError}
+        onRetry={() => void refetch()}
+        contactName={templateContext?.contact?.name ?? contactName ?? null}
+        preview={(tpl) => interpolateInternalTemplate(tpl.content ?? "", templateContext ?? {})}
+        pendingId={sendMutation.isPending ? (sendMutation.variables?.id ?? null) : null}
+        canManage={isManagerUp}
+        onPick={handlePick}
+        onOpenWhatsappTemplates={onOpenWhatsappTemplates}
+      />
+    );
   }
 
   if (!portalTarget) return null;

@@ -111,15 +111,12 @@ describe("D4 — larguras do protótipo (.ix: lista e contato a 22% da tela)", (
     expect(w.aside).toBe(380);
   });
 
-  it("contato com --d-scale 0,88: o padrão mede na tela o mesmo que o protótipo (317 a 1.440, 380 a 2.000)", () => {
-    const tela = (janela: number) => Math.round(janela / 0.88);
-    const a1440 = resolveInboxPanelWidths({ viewport: tela(1440), ...d4, scale: 0.88 }).aside;
-    const a2000 = resolveInboxPanelWidths({ viewport: tela(2000), ...d4, scale: 0.88 }).aside;
-    expect(Math.round(a1440 * 0.88)).toBe(317);
-    expect(Math.round(a2000 * 0.88)).toBe(380);
+  it("contato em escala 1: o padrão mede o mesmo que o protótipo (317 a 1.440, 380 a 2.000)", () => {
+    expect(resolveInboxPanelWidths({ viewport: 1440, ...d4 }).aside).toBe(317);
+    expect(resolveInboxPanelWidths({ viewport: 2000, ...d4 }).aside).toBe(380);
     // Quem arrastou mantém a largura; limites do arrasto continuam 240–480.
-    expect(resolveInboxPanelWidths({ viewport: tela(2000), ...d4, scale: 0.88, storedAside: 300 }).aside).toBe(300);
-    expect(resolveInboxPanelWidths({ viewport: tela(2000), ...d4, scale: 0.88, storedAside: 900 }).aside).toBe(480);
+    expect(resolveInboxPanelWidths({ viewport: 2000, ...d4, storedAside: 300 }).aside).toBe(300);
+    expect(resolveInboxPanelWidths({ viewport: 2000, ...d4, storedAside: 900 }).aside).toBe(480);
   });
 
   it("até 1.100 px a lista fica em 300; contato recolhido tira um vão", () => {

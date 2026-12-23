@@ -22,6 +22,8 @@ import {
 
 import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { ContactAutomationsDialogD4 } from "./contact-automations-d4";
 import {
   fetchAgentAutomations,
   type AgentAutomationItem,
@@ -83,14 +85,18 @@ export function AgentAutomationPickerModal({
   conversationId,
   contactId,
   dealId,
+  contactName,
 }: {
   open: boolean;
   onClose: () => void;
   conversationId: string | null;
   contactId?: string | null;
+  /** Nome do contato: título "Automações de {nome}" da nova interface (D4). */
+  contactName?: string | null;
   /** Negócio aberto na tela. Sem ele, vários cards abertos não escolhem destino. */
   dealId?: string | null;
 }) {
+  const d4 = useUiD4Active();
   const [query, setQuery] = React.useState("");
   const [runningId, setRunningId] = React.useState<string | null>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -103,7 +109,8 @@ export function AgentAutomationPickerModal({
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["agent-automations"],
     queryFn: fetchAgentAutomations,
-    enabled: open,
+    // Na D4 a janela "Automações de {contato}" faz a própria consulta (mesma chave).
+    enabled: open && !d4,
     staleTime: 0,
     refetchOnMount: "always",
   });
@@ -118,7 +125,8 @@ export function AgentAutomationPickerModal({
   }, [open]);
 
   React.useEffect(() => {
-    if (!open) return;
+    // Na D4 a Janela da base já fecha no Esc.
+    if (!open || d4) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -127,7 +135,7 @@ export function AgentAutomationPickerModal({
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open, d4, onClose]);
 
   const items = data?.items ?? [];
   const q = normalize(query.trim());
@@ -170,6 +178,21 @@ export function AgentAutomationPickerModal({
     } finally {
       setRunningId(null);
     }
+  }
+
+  if (d4) {
+    // Protótipo d4-jobs.js: "Automações de {contato}" (rodando agora, iniciar e histórico).
+    return (
+      <ContactAutomationsDialogD4
+        open={open}
+        onClose={onClose}
+        contactId={contactId ?? null}
+        contactName={contactName}
+        conversationId={conversationId}
+        dealId={dealId}
+        runRequest={runAutomation}
+      />
+    );
   }
 
   if (!portalTarget) return null;

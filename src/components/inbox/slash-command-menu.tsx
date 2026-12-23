@@ -27,6 +27,7 @@
  */
 
 import * as React from "react";
+import Link from "next/link";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -39,7 +40,9 @@ import {
           IconMessage2,
   IconClipboardList as ClipboardList,
   IconNote,
+  IconPlus,
   IconSearch,
+  IconTemplate,
   IconSparkles,
   IconStar,
   IconStarFilled,
@@ -48,6 +51,15 @@ import {
 
 import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { useUserRole } from "@/hooks/use-user-role";
+import { D4State } from "@/components/crm/d4/d4-state";
+import { D4QrItem, firstName, templateShortcut } from "@/features/inbox-v2/extras/internal-template-picker-d4";
+import {
+  InboxPickerDialogD4,
+  InboxPickerSearchD4,
+  InboxPickerStateD4,
+} from "@/features/inbox-v2/extras/inbox-picker-d4";
 import {
   interpolateInternalTemplate,
   interpolateInternalTemplateAttachments,
@@ -1153,6 +1165,36 @@ const KIND_VISUAL: Record<SlashItemKind, { fg: string; bg: string }> = {
   },
 };
 
+/**
+ * D4: margens do menu "/" para ele ficar acima do campo de mensagem, na largura
+ * dele (px de tela, no <dialog>, que não tem zoom). Acompanha a tela ao redimensionar.
+ */
+function useAnchorBox(
+  active: boolean,
+  anchorRef: React.RefObject<HTMLElement | null> | undefined,
+): React.CSSProperties | null {
+  const [box, setBox] = React.useState<React.CSSProperties | null>(null);
+  React.useLayoutEffect(() => {
+    const el = anchorRef?.current;
+    if (!active || !el) {
+      setBox(null);
+      return;
+    }
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      setBox({
+        "--d4-slash-l": `${Math.max(8, Math.round(r.left))}px`,
+        "--d4-slash-r": `${Math.max(8, Math.round(window.innerWidth - r.right))}px`,
+        "--d4-slash-b": `${Math.max(8, Math.round(window.innerHeight - r.top + 8))}px`,
+      } as React.CSSProperties);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [active, anchorRef]);
+  return box;
+}
+
 export function SlashCommandMenu({
   open,
   state,
@@ -1162,6 +1204,8 @@ export function SlashCommandMenu({
   onSearchChange,
   onSearchKeyDown,
   onToggleFavorite,
+  anchorRef,
+  contactName,
   className: _className,
 }: {
   /** Controla a exibição da modal (com animação de entrada/saída). */
@@ -1180,8 +1224,15 @@ export function SlashCommandMenu({
   onSearchKeyDown?: (e: React.KeyboardEvent<HTMLElement>) => boolean;
   /** Marca/desmarca favorito de um item (star toggle). */
   onToggleFavorite?: (item: SlashItem) => void;
+  /** Só D4: campo de mensagem; a janela abre acima dele, sem cobrir o texto digitado. */
+  anchorRef?: React.RefObject<HTMLElement | null>;
+  /** Só D4: nome do contato ("Insira no campo de mensagem para Ana."). */
+  contactName?: string | null;
 }) {
   const isOpen = open ?? state.open;
+  const d4 = useUiD4Active();
+  const { isManagerUp } = useUserRole();
+  const anchorBox = useAnchorBox(!!isOpen && d4, anchorRef);
   const [portalTarget, setPortalTarget] = React.useState<HTMLElement | null>(null);
 
   React.useEffect(() => {
@@ -1191,7 +1242,8 @@ export function SlashCommandMenu({
   // ESC fecha (paridade com a modal de automação). O composer também escuta
   // ESC/onKeyDown — chamadas duplicadas de onClose são idempotentes.
   React.useEffect(() => {
-    if (!isOpen) return;
+    // Na D4 a Janela da base já fecha no Esc.
+    if (!isOpen || d4) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -1200,7 +1252,13 @@ export function SlashCommandMenu({
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [isOpen, onClose]);
+  }, [isOpen, d4, onClose]);
+
+  // D4: o item ativo (↑/↓ no campo de busca) acompanha a rolagem da lista.
+  React.useEffect(() => {
+    if (!isOpen || !d4) return;
+    document.getElementById(`slash-opt-${state.activeIndex}`)?.scrollIntoView?.({ block: "nearest" });
+  }, [isOpen, d4, state.activeIndex]);
 
   // Agrupa os itens por tipo na ordem fixa KIND_ORDER, mantendo o
   // índice GLOBAL de cada item (essencial pra que ↑/↓ continuem
@@ -1241,6 +1299,161 @@ export function SlashCommandMenu({
     byKind["internal-template"].length > 0 ||
     byKind["quick-reply"].length > 0 ||
     byKind["meta-template"].length > 0;
+
+  if (d4) {
+    // Protótipo d4-c2.js `qrView()`: o "/" abre a janela "Respostas rápidas" ("Digite / no campo
+    // de mensagem para abrir aqui"). Mesma casca, busca, linhas (atalho + título + texto + lápis),
+    // dica de teclado e rodapé da janela irmã `RespostasRapidasD4` (Modelos internos).
+    const count = state.items.length;
+    const nome = contactName ? firstName(contactName) : "";
+    const description = nome
+      ? `Insira no campo de mensagem para ${nome}. Você ainda pode editar antes de enviar.`
+      : "Insira no campo de mensagem. Você ainda pode editar antes de enviar.";
+    const NEW_HREF = "/settings/message-models?tab=internal&new=1";
+    const newButton = (label: string, small = false) =>
+      isManagerUp ? (
+        <Link href={NEW_HREF} className="d4-qr-btn" data-d4-qr={small ? "sm" : "secondary"} onClick={() => onClose?.()}>
+          <IconPlus aria-hidden />
+          {label}
+        </Link>
+      ) : (
+        <button type="button" className="d4-qr-btn" data-d4-qr={small ? "sm" : "secondary"} aria-disabled="true" title="Só gestores criam modelos">
+          <IconPlus aria-hidden />
+          {label}
+        </button>
+      );
+    const waButton = isManagerUp ? (
+      <Link href="/settings/message-models?tab=whatsapp" className="d4-qr-btn d4-qr-start" data-d4-qr="ghost" onClick={() => onClose?.()}>
+        <IconTemplate aria-hidden />
+        Templates do WhatsApp
+      </Link>
+    ) : (
+      <button type="button" className="d4-qr-btn d4-qr-start" data-d4-qr="ghost" aria-disabled="true" title="Só gestores abrem os templates do WhatsApp">
+        <IconTemplate aria-hidden />
+        Templates do WhatsApp
+      </button>
+    );
+    const preview = (item: SlashItem) =>
+      item.kind === "meta-template"
+        ? item.bodyPreview
+        : item.kind === "automation"
+          ? item.messagePreview || item.description || ""
+          : item.kind === "wa-flow"
+            ? "Envia o formulário agora (janela de 24h)"
+            : item.content;
+    let body: React.ReactNode;
+    if (state.isLoading && !hasContent) {
+      body = (
+        <li>
+          <InboxPickerStateD4 loading />
+        </li>
+      );
+    } else if (!hasContent && !state.query) {
+      body = (
+        <li>
+          <D4State
+            kind="empty"
+            icon={Bolt}
+            title="Nenhuma resposta rápida ainda"
+            text="Salve as frases que você mais repete e insira com um atalho."
+            actions={newButton("Criar a primeira", true)}
+          />
+        </li>
+      );
+    } else if (!hasContent) {
+      body = (
+        <li className="d4-qr-none-li">
+          <p className="d4-qr-none">
+            <IconSearch aria-hidden />
+            {isKeepsQuery(state.query)
+              ? "Nenhum Keep favoritado. Marque a estrela na nota em Bwipo Keeps."
+              : `Nenhuma resposta para “${state.query}”.`}
+          </p>
+          {isKeepsQuery(state.query) ? null : newButton("Criar resposta com este atalho", true)}
+        </li>
+      );
+    } else {
+      body = (
+        <>
+          {state.items.map((item, i) => {
+            const title = item.kind === "meta-template" ? item.label || item.name : item.name;
+            const shortcut = templateShortcut(title);
+            const editable = item.kind === "internal-template" && isManagerUp;
+            return (
+              <D4QrItem
+                key={`${item.kind}-${item.id}`}
+                id={`slash-opt-${i}`}
+                selected={i === state.activeIndex}
+                onMouseEnter={() => onHover?.(i)}
+                keepFocus
+                shortcut={shortcut}
+                title={title}
+                body={preview(item) || "Sem preview."}
+                onPick={() => onSelectItem(item)}
+                editHref={editable ? `/settings/message-models?tab=internal&edit=${encodeURIComponent(item.id)}` : undefined}
+                editHint={isManagerUp ? "Só modelos internos são editados por aqui (em breve os demais)" : "Só gestores editam modelos"}
+                onEditNavigate={() => onClose?.()}
+              />
+            );
+          })}
+          {autoStateOnly ? (
+            <li className="d4-qr-none-li" role={auto.isError ? "alert" : "status"}>
+              <p className="d4-qr-none">
+                {auto.isLoading ? <Loader2 className="animate-spin" aria-hidden /> : null}
+                {auto.isLoading ? "Carregando automações…" : "Não foi possível carregar as automações."}
+              </p>
+            </li>
+          ) : null}
+        </>
+      );
+    }
+    return (
+      <InboxPickerDialogD4
+        open={!!isOpen}
+        onClose={() => onClose?.()}
+        title="Respostas rápidas"
+        description={description}
+        maxHeight={666}
+        dialogClassName={anchorBox ? "d4-slash-dlg" : undefined}
+        dialogStyle={anchorBox ?? undefined}
+        panelClassName={anchorBox ? "d4-slash" : undefined}
+        footer={
+          <>
+            {waButton}
+            {newButton("Nova resposta")}
+          </>
+        }
+      >
+        <div className="d4-qr">
+          <InboxPickerSearchD4
+            value={state.search}
+            onChange={(v) => onSearchChange?.(v)}
+            label="Buscar resposta rápida"
+            placeholder={state.query && !state.search ? state.query : "Buscar por atalho ou texto"}
+            listId="slash-listbox"
+            activeId={count > 0 ? `slash-opt-${state.activeIndex}` : undefined}
+            onKeyDown={(e) => {
+              onSearchKeyDown?.(e);
+            }}
+          />
+          <ul className="d4-qr-list" id="slash-listbox" role="listbox" aria-label="Respostas rápidas">
+            {body}
+          </ul>
+          <p className="d4-qr-hint">
+            <span>
+              <kbd className="d4-qr-kbd">↑</kbd> <kbd className="d4-qr-kbd">↓</kbd> escolher
+            </span>
+            <span>
+              <kbd className="d4-qr-kbd">Enter</kbd> inserir
+            </span>
+            <span>
+              Digite <kbd className="d4-qr-kbd">/</kbd> no campo de mensagem para abrir aqui
+            </span>
+          </p>
+        </div>
+      </InboxPickerDialogD4>
+    );
+  }
 
   if (!portalTarget) return null;
 
