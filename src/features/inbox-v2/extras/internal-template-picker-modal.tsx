@@ -248,7 +248,7 @@ export function InternalTemplatePickerModal({
     },
   });
 
-  const items = data ?? [];
+  const items = React.useMemo(() => data ?? [], [data]);
   const q = normalize(query.trim());
 
   const groups = React.useMemo<GroupedTemplates[]>(() => {
