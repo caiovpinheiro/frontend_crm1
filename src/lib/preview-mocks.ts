@@ -64,6 +64,32 @@ const TEAM_CHAT_MESSAGES = [
   { id: "tm-4", roomId: "tc-2", authorId: "u-demo-agente-c", kind: "TEXT", content: "Reunião às 15h confirmada", pinned: false, reactions: [], createdAt: "2026-06-01T11:30:00Z", author: TEAM_CHAT_PEOPLE[2] },
 ];
 
+const EMAIL_ACCOUNT = {
+  id: "ea-1", email: "vendas@example.com", imapHost: "imap.example.com", imapPort: 993, imapEncryption: "SSL_TLS",
+  smtpHost: "smtp.example.com", smtpPort: 465, smtpEncryption: "SSL_TLS", visibility: "SHARED", groupInThreads: true,
+  createContactsForReplies: true, ownerUserId: null, unreadCount: 2, folderUnread: { inbox: 2, sent: 0, trash: 0 },
+  createdAt: "2026-04-01T10:00:00Z", lastSyncedAt: "2026-06-01T12:00:00Z",
+};
+const EMAIL_ITEMS = [
+  { id: "em-1", accountId: "ea-1", folder: "INBOX", customFolderId: null, threadId: "th-1", fromAddress: "ana@example.com", fromName: "Ana Souza", toAddress: "vendas@example.com", subject: "Proposta do plano anual", bodyText: "Olá! Recebi a proposta e queria tirar duas dúvidas sobre o desconto anual.", isRead: false, receivedAt: "2026-06-01T11:40:00Z", contact: { id: "ct-1", name: "Ana Souza", avatarUrl: null } },
+  { id: "em-2", accountId: "ea-1", folder: "INBOX", customFolderId: null, threadId: "th-2", fromAddress: "bruno@example.com", fromName: "Bruno Lima", toAddress: "vendas@example.com", subject: "Reunião de terça", bodyText: "Confirmado para terça às 10h com o time de TI.", isRead: false, receivedAt: "2026-06-01T09:15:00Z", contact: { id: "ct-2", name: "Bruno Lima", avatarUrl: null } },
+  { id: "em-3", accountId: "ea-1", folder: "INBOX", customFolderId: null, threadId: "th-3", fromAddress: "financeiro@example.com", fromName: "Financeiro Acme", toAddress: "vendas@example.com", subject: "Nota fiscal de maio", bodyText: "Segue a nota fiscal referente a maio.", isRead: true, receivedAt: "2026-05-31T16:20:00Z", contact: null },
+  { id: "em-4", accountId: "ea-1", folder: "SENT", customFolderId: null, threadId: "th-1", fromAddress: "vendas@example.com", fromName: "Vendas", toAddress: "ana@example.com", subject: "Proposta do plano anual", bodyText: "Oi, Ana! Segue a proposta com o desconto anual.", isRead: true, receivedAt: "2026-05-30T14:00:00Z", contact: { id: "ct-1", name: "Ana Souza", avatarUrl: null } },
+];
+const WA_GROUPS = [
+  { id: "wg-1", jid: "120363000001@g.us", name: "Clientes VIP", customName: null, description: "Avisos e novidades para clientes VIP", ownerJid: null, participantCount: 18, syncedAt: "2026-06-01T12:00:00Z", lastMessageAt: "2026-06-01T11:55:00Z", lastMessagePreview: "Obrigado pelo retorno rápido!", lastMessageAuthor: "Carla Mendes", lastMessageFromMe: false, unreadCount: 3 },
+  { id: "wg-2", jid: "120363000002@g.us", name: "Parceiros Sul", customName: "Parceiros — Região Sul", description: null, ownerJid: null, participantCount: 7, syncedAt: "2026-06-01T12:00:00Z", lastMessageAt: "2026-05-31T17:10:00Z", lastMessagePreview: "Reunião confirmada", lastMessageAuthor: null, lastMessageFromMe: true, unreadCount: 0 },
+];
+const WA_GROUP_MEMBERS = [
+  { id: "gm-1", jid: "5511988880001@s.whatsapp.net", phone: "+5511988880001", name: "Carla Mendes", isAdmin: true, isSuperAdmin: false },
+  { id: "gm-2", jid: "5511988880002@s.whatsapp.net", phone: "+5511988880002", name: "Diego Rocha", isAdmin: false, isSuperAdmin: false },
+];
+const WA_GROUP_MESSAGES = [
+  { groupId: "wg-1", id: "gmsg-1", fromJid: "5511988880002@s.whatsapp.net", fromName: "Diego Rocha", fromPhone: "+5511988880002", fromMe: false, text: "Bom dia! A condição especial ainda vale essa semana?", messageType: "text", mediaUrl: null, mimeType: null, fileName: null, reactions: [], replyTo: null, canReact: true, createdAt: "2026-06-01T11:40:00Z" },
+  { groupId: "wg-1", id: "gmsg-2", fromJid: "me", fromName: null, fromPhone: null, fromMe: true, text: "Vale sim, Diego! Até sexta.", messageType: "text", mediaUrl: null, mimeType: null, fileName: null, reactions: [{ emoji: "👍", from: "5511988880002@s.whatsapp.net", name: "Diego Rocha" }], replyTo: null, canReact: true, createdAt: "2026-06-01T11:50:00Z" },
+  { groupId: "wg-1", id: "gmsg-3", fromJid: "5511988880001@s.whatsapp.net", fromName: "Carla Mendes", fromPhone: "+5511988880001", fromMe: false, text: "Obrigado pelo retorno rápido!", messageType: "text", mediaUrl: null, mimeType: null, fileName: null, reactions: [], replyTo: null, canReact: true, createdAt: "2026-06-01T11:55:00Z" },
+];
+
 const ORG = {
   id: "preview-org",
   name: "Bwipo",
@@ -2414,6 +2440,62 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
     handler: () => ({ ok: true }),
   },
 
+  /* ── E-mail: conta, lista e leitura de exemplo ── */
+  {
+    test: (u, m) => m === "GET" && u.pathname === "/api/email-accounts",
+    handler: () => ({ accounts: [EMAIL_ACCOUNT] }),
+  },
+  {
+    test: (u, m) => m === "GET" && u.pathname === "/api/email-custom-folders",
+    handler: () => ({ folders: [] }),
+  },
+  {
+    test: (u, m) => m === "GET" && u.pathname === "/api/emails",
+    handler: (u) => {
+      const folder = u.searchParams.get("folder") ?? "INBOX";
+      const emails = EMAIL_ITEMS.filter((e) => e.folder === folder);
+      return { emails, pagination: { page: 1, perPage: 50, total: emails.length, pages: 1 } };
+    },
+  },
+  {
+    test: (u, m) => m === "GET" && /^\/api\/emails\/[^/]+$/.test(u.pathname),
+    handler: (u) => {
+      const id = u.pathname.split("/")[3];
+      const e = EMAIL_ITEMS.find((x) => x.id === id) ?? EMAIL_ITEMS[0];
+      return {
+        email: {
+          ...e,
+          bodyHtml: `<p>${e.bodyText}</p><p>Abraços,<br/>${e.fromName ?? e.fromAddress}</p>`,
+          messageId: `<${e.id}@example.com>`,
+          account: { id: EMAIL_ACCOUNT.id, email: EMAIL_ACCOUNT.email, visibility: EMAIL_ACCOUNT.visibility },
+        },
+      };
+    },
+  },
+  /* ── Grupos de WhatsApp: número conectado, grupos e mensagens de exemplo ── */
+  {
+    test: (u, m) => m === "GET" && u.pathname === "/api/whatsapp-groups",
+    handler: () => ({
+      connected: true,
+      channel: { id: "ch-qr", name: "WhatsApp Vendas", phoneNumber: "+5511999990017" },
+      groups: WA_GROUPS,
+    }),
+  },
+  {
+    test: (u, m) => m === "GET" && /^\/api\/whatsapp-groups\/[^/]+$/.test(u.pathname),
+    handler: (u) => {
+      const id = decodeURIComponent(u.pathname.split("/")[3]);
+      const g = WA_GROUPS.find((x) => x.id === id) ?? WA_GROUPS[0];
+      return { group: { ...g, members: WA_GROUP_MEMBERS, company: null } };
+    },
+  },
+  {
+    test: (u, m) => m === "GET" && /^\/api\/whatsapp-groups\/[^/]+\/messages$/.test(u.pathname),
+    handler: (u) => {
+      const id = decodeURIComponent(u.pathname.split("/")[3]);
+      return { messages: WA_GROUP_MESSAGES.filter((msg) => msg.groupId === id).map(({ groupId: _g, ...msg }) => msg) };
+    },
+  },
   /* ── Bwipo Chat (chat interno): salas e mensagens de exemplo ── */
   {
     test: (u, m) => m === "GET" && u.pathname === "/api/team-chat/rooms",

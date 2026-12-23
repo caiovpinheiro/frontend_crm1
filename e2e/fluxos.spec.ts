@@ -1050,3 +1050,23 @@ test("Telas restantes: Analytics, Logs, Chamadas, Demandas, Keeps e Bwipo Chat",
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("E-mail, Grupos de WhatsApp e Developers", async ({ page, ui, pageErrors }) => {
+  test.setTimeout(120_000);
+  for (const rota of ["/email", "/grupos-whatsapp", "/developers"]) {
+    await page.goto(rota);
+    await expect(page.getByText("Algo deu errado")).toHaveCount(0);
+    if (ui === "d4") await expect(page.locator('[data-d4-part="sbody"]')).toHaveCount(1);
+    else await expect(page.locator('[data-d4-part="sbody"]')).toHaveCount(0);
+  }
+  // Menu da documentação sem o começo cortado (a primeira seção aparece inteira).
+  await expect(page.getByRole("button", { name: "Introdução", exact: true })).toBeVisible();
+  const box = await page.getByRole("button", { name: "Introdução", exact: true }).boundingBox();
+  expect(box!.x).toBeGreaterThan(60);
+  await page.goto("/email");
+  await expect(page.getByText("Proposta do plano anual").first()).toBeVisible();
+  await page.goto("/grupos-whatsapp");
+  await expect(page.getByText("Obrigado pelo retorno rápido!").last()).toBeVisible();
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});

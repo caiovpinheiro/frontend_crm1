@@ -847,7 +847,9 @@ export default function DevelopersPage() {
   }, []);
 
   return (
-    <div className="-m-6 flex h-[calc(100dvh-0px)] overflow-hidden md:-m-8">
+    // Sem a margem negativa do layout antigo (cortava o começo do menu sob a
+    // barra lateral): ocupa a área da página; na D4 vira um cartão (gcard).
+    <div data-d4-part="gcard" className="flex min-h-0 flex-1 overflow-hidden rounded-[var(--radius-xl)] border border-border">
       {/* Sidebar */}
       <aside className="w-64 shrink-0 overflow-y-auto border-r border-border bg-[var(--color-bg-card)] p-4">
         <div className="mb-6 flex items-center gap-2.5">

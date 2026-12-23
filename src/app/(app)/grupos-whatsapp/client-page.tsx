@@ -60,6 +60,7 @@ import type { AudioRecordState } from "@/features/inbox-v2/extras/audio-recorder
 import type { WhatsAppGroupDetail, WhatsAppGroupMember } from "@/features/whatsapp-groups/types";
 import { useMobileChatChrome } from "@/hooks/use-mobile-chat-chrome";
 import { cn } from "@/lib/utils";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 const ICON_BTN =
   "grid h-9 w-9 shrink-0 place-items-center rounded-[var(--orbita-radius-inner)] text-[var(--orbita-text-secondary)] transition-colors hover:bg-[var(--orbita-field)] hover:text-[var(--orbita-text)] disabled:opacity-50";
@@ -70,6 +71,7 @@ function errorText(err: unknown, fallback: string) {
 
 export default function GruposWhatsAppClientPage() {
   const list = useWhatsAppGroups();
+  const d4 = useUiD4Active();
   const mut = useWhatsAppGroupMutations();
   const [q, setQ] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -119,7 +121,10 @@ export default function GruposWhatsAppClientPage() {
   return (
     <div className="v2-screen grid h-full min-h-0 min-w-0 grid-cols-[var(--nav-rail-w,72px)_minmax(0,1fr)] grid-rows-[minmax(0,1fr)] overflow-hidden bg-[var(--bg-base)]">
       <NavRailSpacer />
-      <main className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+      <main
+        data-d4-part={d4 ? "sbody" : undefined}
+        className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
+      >
         {list.isLoading ? (
           <AppLoading variant="inline" className="min-h-0 flex-1" />
         ) : !connected ? (
