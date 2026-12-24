@@ -355,8 +355,10 @@ export default function V2PipelineListClientPage() {
     router.push("/pipeline");
   }
 
+  // D4: a tela inteira é o único <main> (cabeçalho e abas dentro dele).
+  const Root = d4 ? "main" : "div";
   return (
-    <div
+    <Root
       className={cn(
         "v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4",
       )}
@@ -660,7 +662,7 @@ export default function V2PipelineListClientPage() {
         enabled={canFetch && !!pipelineId}
         onOpenDeal={openDeal}
       />
-    </div>
+    </Root>
   );
 }
 

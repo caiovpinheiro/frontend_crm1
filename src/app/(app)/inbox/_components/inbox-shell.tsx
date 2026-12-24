@@ -185,6 +185,9 @@ export function InboxShell({
 }) {
   const isDesktop = layout === "desktop";
   const isTablet = layout === "tablet";
+  // D4: a coluna de conteúdo é o único <main> da página (a conversa vira
+  // região rotulada). A interface atual segue com <div>.
+  const Main = d4Header ? "main" : "div";
   // Gate em `headerHydrated`: o default é `headerCollapsed=false`, então
   // sem gate o pill nunca aparecia indevidamente — MAS, se por qualquer
   // razão o default virasse `true` ou o SSR divergisse do client, o pill
@@ -216,7 +219,7 @@ export function InboxShell({
           }}
         >
           {navRail}
-          <div
+          <Main
             className={cn(
               "relative flex min-h-0 min-w-0 flex-col overflow-hidden",
               d4Header && "d4-ix-page",
@@ -248,7 +251,7 @@ export function InboxShell({
               drawerOpen={tabletDrawerOpen}
               onDrawerChange={onTabletDrawerChange}
             />
-          </div>
+          </Main>
           {expandHeaderBtn}
           {templateModal}
           {extraDialogs}
@@ -265,9 +268,9 @@ export function InboxShell({
       return (
         <div className="v2-screen relative grid grid-cols-[var(--nav-rail-w,72px)_minmax(0,1fr)] overflow-hidden">
           {navRail}
-          <div className="d4-ix-mconv relative flex min-h-0 min-w-0 flex-col overflow-hidden">
+          <main className="d4-ix-mconv relative flex min-h-0 min-w-0 flex-col overflow-hidden">
             {chat}
-          </div>
+          </main>
           {templateModal}
           {extraDialogs}
         </div>
@@ -277,7 +280,7 @@ export function InboxShell({
       return (
         <div className="v2-screen relative grid grid-cols-[var(--nav-rail-w,72px)_minmax(0,1fr)] overflow-hidden">
           {navRail}
-          <div
+          <Main
             className={cn(
               "relative flex min-h-0 min-w-0 flex-col overflow-hidden",
               d4Header && !hasActiveConversation && "d4-ix-page",
@@ -322,7 +325,7 @@ export function InboxShell({
                 </div>
               </div>
             )}
-          </div>
+          </Main>
           {expandHeaderBtn}
           {templateModal}
           {extraDialogs}
@@ -340,7 +343,7 @@ export function InboxShell({
         }}
       >
         {navRail}
-        <div
+        <Main
           className={cn(
             "relative flex min-h-0 min-w-0 flex-col overflow-hidden",
             d4Header && "d4-ix-page",
@@ -397,7 +400,7 @@ export function InboxShell({
               {aside}
             </div>
           </div>
-        </div>
+        </Main>
         {expandHeaderBtn}
         {templateModal}
         {extraDialogs}

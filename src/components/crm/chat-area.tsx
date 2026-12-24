@@ -832,8 +832,12 @@ export function ChatArea({
   // Mobile: esconde bottom nav global; composer fica fixo na base do chat.
   useMobileChatChrome(true)
 
+  // D4: a página (Inbox, Pipeline) já tem o único <main>; a conversa é uma
+  // região rotulada dentro dele. A interface atual segue com <main>.
+  const Root = d4 ? "section" : "main"
+
   return (
-    <main
+    <Root
       aria-label={`Conversa com ${contact.name}`}
       // Focável (sem entrar no tab order): clicar na lista dá foco ao chat
       // e o Ctrl/Cmd+F passa a ser capturado por `handleChatKeyDown`.
@@ -1560,7 +1564,7 @@ export function ChatArea({
           sourceConversationId={conversationId}
         />
       ) : null}
-    </main>
+    </Root>
   )
 }
 

@@ -1131,8 +1131,11 @@ export default function KanbanV2ClientPage({
     Boolean(firstColumn),
   );
 
+  // D4: a tela é o único <main> — o quadro e a página do negócio (que abre
+  // por cima) ficam dentro dele. A interface atual segue com <div>.
+  const KanbanRoot = d4Ui ? "main" : "div";
   return (
-    <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 p-4" style={{ gridTemplateRows: "1fr" }}>
+    <KanbanRoot className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 p-4" style={{ gridTemplateRows: "1fr" }}>
       {navRail ?? <NavRailSpacer />}
       <div
         ref={boardWrapperRef}
@@ -1971,7 +1974,7 @@ export default function KanbanV2ClientPage({
           scopeContext={scopeContext}
         />
       ) : null}
-    </div>
+    </KanbanRoot>
   );
 }
 
