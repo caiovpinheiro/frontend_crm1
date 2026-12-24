@@ -269,6 +269,8 @@ export function InboxShell({
         <div className="v2-screen relative grid grid-cols-[var(--nav-rail-w,72px)_minmax(0,1fr)] overflow-hidden">
           {navRail}
           <main className="d4-ix-mconv relative flex min-h-0 min-w-0 flex-col overflow-hidden">
+            {/* Protótipo: com a conversa aberta o título "Inbox" some da tela, mas fica para o leitor de tela. */}
+            <h1 className="d4-sr">{d4Header.title}</h1>
             {chat}
           </main>
           {templateModal}
