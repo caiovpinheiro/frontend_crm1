@@ -19,6 +19,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   IconArrowLeft,
   IconBriefcase as Briefcase,
+  IconDots,
   IconEye,
   IconEyeOff,
   IconLayoutSidebarRight,
@@ -46,6 +47,7 @@ import { StageRibbon } from "@/components/sales-hub/stage-ribbon";
 import { flowStageToneD4 } from "@/components/sales-hub/deal-queue-item-d4";
 import { D4State } from "@/components/crm/d4";
 import { D4GridResizer } from "@/components/crm/d4/d4-grid-resizer";
+import { DealActionsMenu } from "@/features/pipeline-v2/extras/actions-menu";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { HubDealStageD4 } from "@/components/crm/deal-slots-d4";
 import { DealTagsD4 } from "@/features/pipeline-v2/extras/deal-tags-d4";
@@ -1379,6 +1381,22 @@ export function SalesHubView({
                 headerActionsSlot={
                   d4 ? (
                     <>
+                      {/* Protótipo `[data-b=deal-menu]`: o menu do negócio no painel do Flow, com
+                          "Marcar como ganho/perdido" (o Flow não tem botões Ganho/Perdido soltos). */}
+                      <DealActionsMenu
+                        variant="d4"
+                        dealId={activeDeal.id}
+                        currentStatus={activeDeal.status ?? "OPEN"}
+                        pipelineId={pipelineId}
+                        statusFilter={statusFilter}
+                        onOpen={onOpenFullDeal ? () => onOpenFullDeal(activeDeal.id) : undefined}
+                        ariaLabel={`Mais ações do negócio ${activeDeal.title ?? ""}`.trim()}
+                        trigger={
+                          <span className="d4-btn" data-variant="icon" title="Mais ações">
+                            <IconDots aria-hidden />
+                          </span>
+                        }
+                      />
                       <button
                         type="button"
                         className="d4-btn"

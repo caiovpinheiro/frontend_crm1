@@ -37,6 +37,7 @@ import {
 } from "@/components/crm/d4/d4-ficha"
 import { D4FieldMissing, D4FieldValue } from "@/components/crm/d4/d4-field-value"
 import { D4DealCompanyName, D4DealNextAction, D4DealQuickActions } from "@/components/crm/d4-deal-actions"
+import { D4FormSkeleton, D4ListSkeleton, D4Skeleton } from "@/components/crm/d4/d4-skeleton"
 import { Row } from "@/components/crm/aside-row"
 import { CopyValueButton } from "@/components/crm/copy-value-button"
 import { TooltipGlass } from "@/components/crm/tooltip-glass"
@@ -686,7 +687,27 @@ export function DealDetailPanel({
   // "layout legado" a cada clique.
   if (!deal) {
     if (!isOpen) return null;
-    const skeletonAside = (
+    // D4: esqueleto no padrão da Lista (peças `d4-skel`): cartão azul, Perfil | Produto, ações rápidas e campos.
+    const skeletonAside = d4 ? (
+      <aside
+        aria-label="Carregando detalhes do negócio"
+        aria-busy="true"
+        className={cn("flex h-full min-h-0 flex-col overflow-hidden", crmOnly ? "w-full" : "d4-dws-side")}
+      >
+        <div className="d4-dws-skel">
+          <div className="d4-dws-skel-top" aria-hidden>
+            <D4Skeleton height={166} radius={20} />
+            <D4Skeleton height={40} radius={9999} />
+            <div className="d4-dws-skel-row">
+              <D4Skeleton width={77} height={32} radius={9999} />
+              <D4Skeleton width={85} height={32} radius={9999} />
+              <D4Skeleton width={117} height={32} radius={9999} />
+            </div>
+          </div>
+          <D4FormSkeleton fields={4} label="Carregando o negócio…" />
+        </div>
+      </aside>
+    ) : (
       <aside
         aria-label="Carregando detalhes do negócio"
         aria-busy="true"
@@ -809,7 +830,13 @@ export function DealDetailPanel({
               )}
             >
               <TabsBar activeTab="conversa" onChange={() => undefined} d4={d4} />
-              {d4 && loadError ? null : <ConversationThreadSkeleton />}
+              {d4 && loadError ? null : d4 ? (
+                <div className="d4-dws-skel-chat">
+                  <D4ListSkeleton rows={6} label="Carregando a conversa…" />
+                </div>
+              ) : (
+                <ConversationThreadSkeleton />
+              )}
             </main>
           </div>
         </div>

@@ -27,3 +27,9 @@
 
 /* Página do negócio: a alça é a coluna de 16 px da grade (vão total de 20 px), não fica por cima. */
 .ui-d4 .d4-dws-grid > .d4-dws-rs { position: relative; height: auto; align-self: stretch; }
+
+/* Página do negócio carregando: esqueleto no padrão da Lista (d4-skel), na lateral e na conversa. */
+.ui-d4 .d4-dws-skel { display: flex; flex-direction: column; gap: 14px; min-height: 0; padding: 0; overflow: hidden; }
+.ui-d4 .d4-dws-skel-top { display: flex; flex-direction: column; gap: 14px; }
+.ui-d4 .d4-dws-skel-row { display: flex; gap: 8px; }
+.ui-d4 .d4-dws-skel-chat { padding: 16px; }

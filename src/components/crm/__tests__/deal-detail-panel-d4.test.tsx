@@ -163,6 +163,15 @@ describe("DealDetailPanel (D4) — página do negócio", () => {
     expect(window.localStorage.getItem("crm:deal-detail.sidebarWidth")).toBe("376");
   });
 
+  it("carregando: esqueleto da D4 (padrão da Lista) na lateral e na conversa, sem o esqueleto clássico", () => {
+    renderPanel(vi.fn(), { deal: undefined });
+    const side = screen.getByRole("complementary", { name: "Carregando detalhes do negócio" });
+    expect(side.querySelector(".d4-skel-form")).not.toBeNull();
+    expect(side.querySelector(".bg-\\[\\#2e3b6e\\]")).toBeNull();
+    expect(screen.getByText("Carregando o negócio…")).toBeTruthy();
+    expect(screen.getByText("Carregando a conversa…")).toBeTruthy();
+  });
+
   it("divisor da D4 (protótipo d4-rs.js): Home vai a 320, End a 560, Enter restaura", () => {
     renderPanel();
     const sep = screen.getByRole("separator");
