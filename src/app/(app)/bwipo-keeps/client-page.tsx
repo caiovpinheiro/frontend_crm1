@@ -317,7 +317,7 @@ export default function BwipoKeepsClientPage() {
     });
 
     return sections;
-  }, [categories, items, mut]);
+  }, [categories, items, mut, d4, confirmD4]);
 
   function handleNormalReorder(secs: Array<{ key: string; notes: KeepNote[] }>) {
     const pinnedIds = secs.find((s) => s.key === "pinned")?.notes.map((n) => n.id) ?? [];
