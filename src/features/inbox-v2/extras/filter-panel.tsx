@@ -20,6 +20,7 @@ import {
   IconCheck,
   IconFilter,
   IconUserOff,
+  IconSearch,
 } from "@tabler/icons-react";
 
 import { toast } from "sonner";
@@ -62,6 +63,7 @@ import { useMyPermissions } from "@/hooks/use-my-permissions";
 import { useIsDesktop } from "@/hooks/use-media-query";
 import { useLiveFilter } from "@/hooks/use-live-filter";
 import { D4MultiSelect, D4Select } from "@/components/crm/d4/d4-select";
+import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { D4_NO_PERSON, D4PersonSelect, type D4Person } from "@/components/crm/d4/d4-person-select";
 import { D4StageSelect, type D4PipelineChoice } from "@/components/crm/d4/d4-stage-select";
 import {
@@ -1239,6 +1241,341 @@ export function InboxFilterButton({
     />
   );
 
+  // Nova interface, computador: miolo do protótipo #dlg-q1-filtros em 3 colunas (.b-f2-cols):
+  // Ordenar e Segmentar | abas Conversa e Negócio | Tags. Mesmos critérios e mesmas mudanças.
+  const exceptions = [
+    { id: "no_reply", label: "Sem resposta" },
+    { id: "open_24h", label: "Abertas > 24h" },
+    { id: "unassigned", label: "Sem atendente" },
+    { id: "send_failure", label: "Falha de envio" },
+  ] as const;
+  const segCount =
+    (draft.windowState ? 1 : 0) +
+    (draft.lastMessageDirection ? 1 : 0) +
+    (draft.sessionExpiresWithinHours != null ? 1 : 0);
+  const d4Opt = (on: boolean, onClick: () => void, inner: React.ReactNode, role: "checkbox" | "radio" = "checkbox", key?: string) => (
+    <button key={key} type="button" role={role} aria-checked={on} className="d4-f2-li" onClick={onClick}>
+      {inner}
+      {on ? <IconCheck size={16} aria-hidden="true" /> : null}
+    </button>
+  );
+  const d4Chip = (on: boolean, onClick: () => void, label: string, key?: string) => (
+    <button key={key ?? label} type="button" className="d4-f2-chip" aria-pressed={on} onClick={onClick}>
+      {label}
+    </button>
+  );
+  const d4Card = (label: string, on: boolean, body: React.ReactNode, onClear?: () => void) => (
+    <section className="d4-f2-card" data-on={on ? "true" : undefined}>
+      <div className="d4-f2-card-h">
+        <h4 className="d4-f2-label">{label}</h4>
+        {on && onClear ? (
+          <button type="button" className="d4-f2-clear" aria-label={`Limpar ${label}`} onClick={onClear}>
+            Limpar
+          </button>
+        ) : null}
+      </div>
+      <div className="d4-f2-list" role="group" aria-label={label}>{body}</div>
+    </section>
+  );
+  const curTab = MIDDLE_TABS.find((t) => t.id === middleTab) ?? MIDDLE_TABS[0];
+  const multiPipe = d4Pipelines.length > 1;
+  const d4Cols = (
+    <div className="d4-f2-cols">
+      <aside className="d4-f2-c1" aria-label="Ordenação e segmentação de conversas">
+        <section className="d4-f2-sec">
+          <h3 className="d4-f2-h" id="d4-q1-l-sort">Ordenar</h3>
+          <div className="d4-f2-list" role="radiogroup" aria-labelledby="d4-q1-l-sort">
+            {SORT_OPTIONS.map((opt) =>
+              d4Opt(
+                sortIdFromFilters(draft) === opt.id,
+                () => change((d) => ({ ...d, sortBy: opt.sortBy, sortOrder: opt.sortOrder })),
+                <span>{opt.label}</span>,
+                "radio",
+                opt.id,
+              ),
+            )}
+          </div>
+        </section>
+        <section className="d4-f2-sec d4-f2-seg">
+          <div className="d4-f2-sec-h">
+            <h3 className="d4-f2-h">Segmentar conversas</h3>
+            {segCount > 0 ? (
+              <button
+                type="button"
+                className="d4-f2-ghost"
+                aria-label="Limpar segmentação de conversas"
+                onClick={() =>
+                  change((d) => ({ ...d, windowState: undefined, lastMessageDirection: undefined, sessionExpiresWithinHours: undefined }))
+                }
+              >
+                Limpar
+              </button>
+            ) : null}
+          </div>
+          <div className="d4-f2-grp" role="group" aria-label="Sessão da Meta">
+            <span className="d4-f2-meta">Sessão da Meta</span>
+            <div className="d4-f2-pills">
+              {(["open", "closed"] as const).map((st) =>
+                d4Chip(
+                  draft.windowState === st,
+                  () => change((d) => ({ ...d, windowState: d.windowState === st ? undefined : st })),
+                  st === "open" ? "Aberta" : "Fechada",
+                ),
+              )}
+            </div>
+          </div>
+          <div className="d4-f2-grp" role="group" aria-label="Sessão do WhatsApp expira em até">
+            <span className="d4-f2-meta">Sessão do WhatsApp expira em até</span>
+            <div className="d4-f2-pills">
+              {[1, 2, 4, 6, 12].map((h) =>
+                d4Chip(
+                  draft.sessionExpiresWithinHours === h,
+                  () => change((d) => ({ ...d, sessionExpiresWithinHours: d.sessionExpiresWithinHours === h ? undefined : h })),
+                  `${h}h`,
+                ),
+              )}
+            </div>
+            <input
+              type="number"
+              min={0.1}
+              max={23.9}
+              step={0.5}
+              inputMode="decimal"
+              className="d4-f2-num"
+              aria-label="Outro valor, de 0 a 24 horas"
+              placeholder="Outro valor (0–24h)"
+              value={draft.sessionExpiresWithinHours ?? ""}
+              onChange={(event) => {
+                const hours = Number(event.target.value);
+                change(
+                  (d) => ({ ...d, sessionExpiresWithinHours: Number.isFinite(hours) && hours > 0 && hours < 24 ? hours : undefined }),
+                  { typing: true },
+                );
+              }}
+            />
+            <p className="d4-f2-meta">Apenas sessões Meta ainda abertas.</p>
+          </div>
+          <div className="d4-f2-grp" role="group" aria-label="Direção da última mensagem">
+            <span className="d4-f2-meta">Direção da última mensagem</span>
+            <div className="d4-f2-pills">
+              {(["out", "in"] as const).map((dir) =>
+                d4Chip(
+                  draft.lastMessageDirection === dir,
+                  () => change((d) => ({ ...d, lastMessageDirection: d.lastMessageDirection === dir ? undefined : dir })),
+                  dir === "out" ? "Agente" : "Cliente",
+                ),
+              )}
+            </div>
+          </div>
+        </section>
+        <section className="d4-f2-sec d4-f2-seg">
+          <h3 className="d4-f2-h">Exceções do Painel</h3>
+          <div className="d4-f2-grp" role="group" aria-label="Exceções do Painel">
+            <div className="d4-f2-pills">
+              {exceptions.map((e) =>
+                d4Chip(
+                  draft.painelException === e.id,
+                  () => change((d) => ({ ...d, painelException: d.painelException === e.id ? undefined : e.id })),
+                  e.label,
+                ),
+              )}
+            </div>
+            <p className="d4-f2-meta">Os mesmos recortes dos alertas do Painel. Só um por vez.</p>
+          </div>
+        </section>
+      </aside>
+
+      <div className="d4-f2-c2">
+        <div className="d4-f2-tabbar">
+          <div className="d4-f2-tabs" role="tablist" aria-label="Categorias de filtros">
+            {MIDDLE_TABS.map((tab) => {
+              const n = middleTabCount(tab.id, draft);
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  id={`d4-q1-tab-${tab.id}`}
+                  aria-selected={middleTab === tab.id}
+                  aria-controls="d4-q1-panel"
+                  className="d4-f2-tab"
+                  onClick={() => setMiddleTab(tab.id)}
+                >
+                  <span>{tab.label}</span>
+                  {n > 0 ? (
+                    <span className="d4-count" aria-label={`${n} ${n === 1 ? "critério" : "critérios"}`}>{n}</span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div className="d4-f2-panel" id="d4-q1-panel" role="tabpanel" aria-labelledby={`d4-q1-tab-${curTab.id}`}>
+          <div className="d4-f2-panel-h">
+            <h3 className="d4-f2-pt">{curTab.label}</h3>
+            <p className="d4-f2-meta">{curTab.hint}</p>
+          </div>
+          {middleTab === "conversa" ? (
+            <>
+              {d4Card(
+                "Responsável",
+                ownerActive,
+                <>
+                  {d4Opt(
+                    !!draft.withoutOwner,
+                    () => change((d) => ({ ...d, withoutOwner: d.withoutOwner ? undefined : true, ownerId: undefined, ownerIds: undefined })),
+                    <>
+                      <span className="d4-f2-noav" aria-hidden="true"><IconUserOff size={14} /></span>
+                      <span>Sem responsável</span>
+                    </>,
+                    "checkbox",
+                    "__none__",
+                  )}
+                  {d4People.map((u) =>
+                    d4Opt(
+                      selectedOwnerIds.includes(u.id),
+                      () =>
+                        change((d) => {
+                          const cur = d.ownerIds ?? [];
+                          const next = cur.includes(u.id) ? cur.filter((x) => x !== u.id) : [...cur, u.id];
+                          return { ...d, withoutOwner: undefined, ownerId: undefined, ownerIds: next.length ? next : undefined };
+                        }),
+                      <>
+                        <D4Avatar name={u.name} imageUrl={u.imageUrl} size="xs" presence={u.presence} srLabel={false} />
+                        <span>{u.name}</span>
+                      </>,
+                      "checkbox",
+                      u.id,
+                    ),
+                  )}
+                </>,
+                () => change((d) => ({ ...d, ownerId: undefined, ownerIds: undefined, withoutOwner: undefined })),
+              )}
+              {d4Card(
+                "Canal",
+                hasChannelFilter(draft),
+                channelOptions.length ? (
+                  channelOptions.map((ch) => {
+                    const badge = channelStatusBadge(ch);
+                    const phone = formatConnectionPhone(ch.phoneNumber);
+                    return d4Opt(
+                      selectedChannelIds(draft)[0] === ch.id,
+                      () =>
+                        change((d) =>
+                          selectedChannelIds(d)[0] === ch.id
+                            ? { ...d, channel: undefined, channelIds: undefined }
+                            : { ...d, channel: undefined, channelIds: [ch.id] },
+                        ),
+                      <>
+                        <span className="d4-f2-sub">
+                          <span>{ch.name}</span>
+                          {phone ? <span className="d4-f2-meta">{phone}</span> : null}
+                        </span>
+                        {badge ? <span className="d4-f2-n">{badge}</span> : null}
+                      </>,
+                      "radio",
+                      ch.id,
+                    );
+                  })
+                ) : (
+                  <p className="d4-f2-meta d4-f2-none">Nenhum canal.</p>
+                ),
+                () => change((d) => ({ ...d, channel: undefined, channelIds: undefined })),
+              )}
+            </>
+          ) : (
+            <>
+              {d4Card(
+                "Negócio na etapa",
+                selectedStageIds.length > 0,
+                d4Pipelines.some((pl) => pl.stages.length) ? (
+                  d4Pipelines.map((pl) => (
+                    <React.Fragment key={pl.id}>
+                      {multiPipe && pl.stages.length ? <span className="d4-f2-meta d4-f2-pl">{pl.name}</span> : null}
+                      {pl.stages.map((st) =>
+                        d4Opt(
+                          selectedStageIds.includes(st.id),
+                          () =>
+                            change((d) => {
+                              const cur = d.stageIds ?? [];
+                              const next = cur.includes(st.id) ? cur.filter((x) => x !== st.id) : [...cur, st.id];
+                              return { ...d, stageId: undefined, stageIds: next.length ? next : undefined };
+                            }),
+                          <>
+                            <span className="d4-f2-dot" style={{ background: st.color || "var(--muted-foreground)" }} aria-hidden="true" />
+                            <span>{st.name}</span>
+                          </>,
+                          "checkbox",
+                          st.id,
+                        ),
+                      )}
+                    </React.Fragment>
+                  ))
+                ) : (
+                  <p className="d4-f2-meta d4-f2-none">Nenhuma etapa.</p>
+                ),
+                () => change((d) => ({ ...d, stageId: undefined, stageIds: undefined })),
+              )}
+              {d4Card(
+                "Origem",
+                selectedSources.length > 0,
+                <>
+                  {d4Opt(selectedSources.includes(SOURCE_NONE), () => toggleSource(SOURCE_NONE), <span>Sem origem</span>, "checkbox", SOURCE_NONE)}
+                  {contactSources.map((src) =>
+                    d4Opt(selectedSources.includes(src), () => toggleSource(src), <span>{src}</span>, "checkbox", src),
+                  )}
+                </>,
+                () => change((d) => ({ ...d, sources: undefined })),
+              )}
+            </>
+          )}
+        </div>
+      </div>
+
+      <aside className="d4-f2-c3" aria-label="Tags">
+        <div className="d4-f2-tags-h">
+          <h3 className="d4-f2-h" id="d4-q1-l-tags">Tags</h3>
+          <span className="d4-f2-tagn" role="status">
+            {selectedTagIds.length} {selectedTagIds.length === 1 ? "selecionada" : "selecionadas"}
+          </span>
+        </div>
+        <label className="d4-f2-in">
+          <IconSearch size={20} aria-hidden="true" />
+          <input
+            type="search"
+            value={tagQuery}
+            onChange={(e) => setTagQuery(e.target.value)}
+            placeholder="Localizar tags…"
+            aria-label="Localizar tags"
+            autoComplete="off"
+          />
+        </label>
+        {selectedTagIds.length > 0 ? (
+          <button type="button" className="d4-f2-ghost d4-f2-start" onClick={() => change((d) => ({ ...d, tagIds: undefined }))}>
+            Limpar tags
+          </button>
+        ) : null}
+        <div className="d4-f2-taglist" role="group" aria-labelledby="d4-q1-l-tags">
+          {filteredTags.map((tag) => (
+            <button
+              key={tag.id}
+              type="button"
+              className="d4-f2-chip d4-f2-tag"
+              aria-pressed={selectedTagIds.includes(tag.id)}
+              onClick={() => toggleTag(tag.id)}
+            >
+              <span className="d4-f2-dot" style={{ background: tag.color || "var(--muted-foreground)" }} aria-hidden="true" />
+              <span>{tag.name}</span>
+            </button>
+          ))}
+          {filteredTags.length === 0 ? (
+            <p className="d4-f2-meta d4-f2-none">{tagQuery.trim() ? "Nenhuma tag encontrada." : "Nenhuma tag cadastrada."}</p>
+          ) : null}
+        </div>
+      </aside>
+    </div>
+  );
+
   // Nova interface: painel D4 em cartões, cada clique já aplica (ordenar não conta).
   const d4Count = draftCount - (sortIdFromFilters(draft) !== DEFAULT_SORT_ID ? 1 : 0);
   const sessionCount = (draft.windowState ? 1 : 0) + (draft.sessionExpiresWithinHours != null ? 1 : 0);
@@ -1252,7 +1589,10 @@ export function InboxFilterButton({
       label="Filtros de conversas"
       description="Cada escolha já vale na lista."
       windowed
+      layout={isDesktop ? "free" : "cards"}
+      wide={isDesktop}
     >
+      {isDesktop ? d4Cols : <>
       <D4FilterCard title="Ordenar">
         {SORT_OPTIONS.map((opt) => (
           <D4FilterRow
@@ -1400,6 +1740,7 @@ export function InboxFilterButton({
           <p>{tagQuery.trim() ? "Nenhuma tag encontrada." : "Nenhuma tag cadastrada."}</p>
         ) : null}
       </D4FilterCard>
+      </>}
     </D4FilterPanel>
   );
 
