@@ -1297,7 +1297,7 @@ function CardsView({
             )}
 
             {columns.map((col) => (
-              <div key={col.key} data-col={col.key} className="min-w-0">
+              <div key={col.key} data-col={d4 ? col.key : undefined} className="min-w-0">
                 {(d4 ? companyCellD4(col.key, c) : undefined) ?? col.cell(c)}
               </div>
             ))}

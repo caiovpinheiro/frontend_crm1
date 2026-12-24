@@ -1932,7 +1932,7 @@ function CardsView({
         {columns.map((col) => {
           const w = getWidth(col.key, parseWidthClass(col.width));
           return (
-            <div key={col.key} data-col={col.key} className="relative min-w-0 overflow-x-hidden overflow-y-visible pr-1">
+            <div key={col.key} data-col={d4 ? col.key : undefined} className="relative min-w-0 overflow-x-hidden overflow-y-visible pr-1">
               {col.sortField ? (
                 <SortableHeader
                   label={col.label}
@@ -1979,7 +1979,7 @@ function CardsView({
             </span>
             <ContactRowIdentity contact={c} onEdit={onEdit} d4={d4} />
             {columns.map((col) => (
-              <div key={col.key} data-col={col.key} className="min-w-0">
+              <div key={col.key} data-col={d4 ? col.key : undefined} className="min-w-0">
                 {(d4 ? contactCellD4(col.key, c) : undefined) ?? col.cell(c)}
               </div>
             ))}
@@ -2049,7 +2049,7 @@ function CardsView({
                   </span>
                   <ContactRowIdentity contact={c} onEdit={onEdit} d4={d4} />
                   {columns.map((col) => (
-                    <div key={col.key} data-col={col.key} className="min-w-0">
+                    <div key={col.key} data-col={d4 ? col.key : undefined} className="min-w-0">
                       {(d4 ? contactCellD4(col.key, c) : undefined) ?? col.cell(c)}
                     </div>
                   ))}
