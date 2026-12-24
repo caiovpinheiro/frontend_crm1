@@ -33,6 +33,7 @@ import { AgentStatusPopup, useAgentStatusAutoPrompt } from "@/components/crm/age
 import { useSharedAgentStatus } from "@/components/crm/agent-status-context";
 import { D4Avatar } from "@/components/crm/d4";
 import { D4Sheet } from "@/components/crm/d4/d4-sheet";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import {
   NavAccountBody,
   NavAccountCard,
@@ -145,15 +146,16 @@ export function MobileShellD4() {
             <strong>{companyName || "Bwipo"}</strong>
           </span>
         </Link>
-        <button
-          type="button"
-          className="d4-mtop-btn"
-          disabled
-          aria-label="Buscar ou ir para"
-          title="Busca global: ainda não disponível na nova interface"
-        >
-          <IconSearch aria-hidden="true" />
-        </button>
+        <D4Tip label="Busca global: ainda não disponível na nova interface" side="bottom" hold>
+          <button
+            type="button"
+            className="d4-mtop-btn"
+            disabled
+            aria-label="Buscar ou ir para"
+          >
+            <IconSearch aria-hidden="true" />
+          </button>
+        </D4Tip>
         <button
           type="button"
           className="d4-mtop-btn"

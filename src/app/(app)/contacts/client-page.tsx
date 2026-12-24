@@ -135,6 +135,7 @@ import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4_NO_PERSON, D4PersonSelect } from "@/components/crm/d4/d4-person-select";
 import { D4Select } from "@/components/crm/d4/d4-select";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useTeamUsers } from "@/features/inbox-v2/hooks";
 import { createTag } from "@/features/inbox-v2/api";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -2133,17 +2134,21 @@ export function ConfirmDeleteDialog({ open, count, pending, name, onCancel, onCo
           ) : (
             <p className="d4-del-csv">
               <span>Quer guardar uma cópia?</span>{" "}
-              <button type="button" className="d4-link" disabled title="Dado pendente: a exportação ainda não aceita só os selecionados.">
-                Exportar os {n} contatos em CSV
-              </button>
+              <D4Tip label="Dado pendente: a exportação ainda não aceita só os selecionados." hold>
+                <button type="button" className="d4-link" disabled>
+                  Exportar os {n} contatos em CSV
+                </button>
+              </D4Tip>
             </p>
           )
         }
         footerExtra={
           one ? (
-            <ButtonGlass type="button" variant="glass" aria-disabled title="Dado pendente: a API ainda não arquiva contatos.">
-              <IconArchive size={16} /> Arquivar
-            </ButtonGlass>
+            <D4Tip label="Dado pendente: a API ainda não arquiva contatos.">
+              <ButtonGlass type="button" variant="glass" aria-disabled>
+                <IconArchive size={16} /> Arquivar
+              </ButtonGlass>
+            </D4Tip>
           ) : undefined
         }
         typeToConfirm={one ? undefined : String(count)}

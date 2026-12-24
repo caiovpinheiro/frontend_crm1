@@ -1,10 +1,17 @@
 "use client";
 
 import type { ReactNode } from "react";
+import type * as React from "react";
 import { IconLayoutGrid, IconList, IconSearch } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
+
+/** Chip sem filtro no backend: dica D4 "Dado pendente" (o chip segue focável, com aria-disabled). */
+function PendingTip({ pending, children }: { pending?: boolean; children: React.ReactElement<{ title?: string }> }) {
+  return pending ? <D4Tip label="Dado pendente: o backend ainda não devolve este filtro.">{children}</D4Tip> : children;
+}
 
 export type D4SegmentChip = {
   id: string;
@@ -25,13 +32,12 @@ export function D4SegmentChips({ chips, label, className, trailing }: { chips: D
   return (
     <div className={cn("d4-chips", className)} role="group" aria-label={label}>
       {chips.map((c) => (
+        <PendingTip key={c.id} pending={c.pending}>
         <button
-          key={c.id}
           type="button"
           className="d4-chip"
           aria-pressed={c.active}
           aria-disabled={c.pending || undefined}
-          title={c.pending ? "Dado pendente: o backend ainda não devolve este filtro." : undefined}
           onClick={() => {
             if (c.pending) toast.info(`“${c.label}”: dado pendente, o backend ainda não devolve este filtro.`);
             else c.onSelect();
@@ -40,6 +46,7 @@ export function D4SegmentChips({ chips, label, className, trailing }: { chips: D
           <span>{c.label}</span>
           {c.count !== undefined ? <span className="d4-count">{typeof c.count === "number" ? c.count.toLocaleString("pt-BR") : c.count}</span> : null}
         </button>
+        </PendingTip>
       ))}
       {trailing}
     </div>
@@ -67,16 +74,11 @@ export function D4ViewSeg({ value, onChange }: { value: "cards" | "tabela"; onCh
 /** Lupa "Buscar ou ir para…" do cabeçalho do protótipo. A busca global ainda não existe na D4: fica desligada. */
 export function D4GlobalSearchButton() {
   return (
-    <button
-      type="button"
-      className="d4-btn"
-      data-variant="icon"
-      disabled
-      aria-label="Buscar ou ir para"
-      title="Busca global: ainda não disponível na nova interface"
-    >
-      <IconSearch aria-hidden />
-    </button>
+    <D4Tip label="Busca global: ainda não disponível na nova interface" side="bottom" hold>
+      <button type="button" className="d4-btn" data-variant="icon" disabled aria-label="Buscar ou ir para">
+        <IconSearch aria-hidden />
+      </button>
+    </D4Tip>
   );
 }
 
@@ -86,12 +88,12 @@ export function D4GlobalSearchButton() {
  */
 export function D4GlobalSearch() {
   return (
+    <D4Tip label="Busca global: ainda não disponível na nova interface" side="bottom" hold>
     <button
       type="button"
       className="d4-search d4-cmdk"
       disabled
       aria-keyshortcuts="Meta+K Control+K"
-      title="Busca global: ainda não disponível na nova interface"
     >
       <IconSearch aria-hidden />
       <span>Buscar ou ir para…</span>
@@ -99,5 +101,6 @@ export function D4GlobalSearch() {
         ⌘K
       </kbd>
     </button>
+    </D4Tip>
   );
 }

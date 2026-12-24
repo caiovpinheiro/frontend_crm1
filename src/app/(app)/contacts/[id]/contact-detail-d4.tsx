@@ -55,6 +55,7 @@ import {
   type D4Channel,
   type D4StageTone,
 } from "@/components/crm/d4";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import {
   useAddContactNote,
   useContact,
@@ -409,19 +410,15 @@ function ContactMoreMenu({
                   <span className="d4-meta">Comparar campo a campo com um registro repetido</span>
                 </span>
               </button>
-              <button
-                type="button"
-                role="menuitem"
-                className="d4-menu-item"
-                aria-disabled="true"
-                title="Dado pendente: a API ainda não arquiva contatos."
-              >
-                <IconArchive aria-hidden />
-                <span className="d4-menu-txt">
-                  <span>Arquivar</span>
-                  <span className="d4-meta">Dado pendente: sai da lista; dá para desfazer</span>
-                </span>
-              </button>
+              <D4Tip label="Dado pendente: a API ainda não arquiva contatos." side="left">
+                <button type="button" role="menuitem" className="d4-menu-item" aria-disabled="true">
+                  <IconArchive aria-hidden />
+                  <span className="d4-menu-txt">
+                    <span>Arquivar</span>
+                    <span className="d4-meta">Dado pendente: sai da lista; dá para desfazer</span>
+                  </span>
+                </button>
+              </D4Tip>
               {canDelete ? (
                 <>
                   <div className="d4-menu-sep" role="separator" />

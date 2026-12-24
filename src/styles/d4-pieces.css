@@ -1759,6 +1759,7 @@
   .ui-d4 .d4-dz-head .d4-ph-id { min-height: 0; }
   .ui-d4 .d4-dz-head .d4-ph-do { order: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 8px; }
   .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn[data-variant="icon"] { display: none; } /* a lupa global fica no topo do celular */
+  .ui-d4 .d4-dz-head .d4-ph-do > .d4-tip-hold:has(> .d4-btn[data-variant="icon"]) { display: none; }
   .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org, .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-add { position: static; width: auto; height: 48px; padding: 0 16px; }
   .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org > span, .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-add > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org { background: var(--ctl-bg); box-shadow: var(--ctl-shadow); }
@@ -2545,6 +2546,10 @@
 /* ═══ Dica (tooltip) D4: uma peça só para ui/tooltip e tooltip-glass (protótipo d4.html l.417 [data-tip]) ═══
    Fundo escuro da marca (--foreground), raio 10, 500 12/16, sombra suave, sem seta, sem atraso e sem animação. */
 .ui-d4 [data-d4-tip] { max-width: 320px; padding: 6px 10px; border: 0; border-radius: var(--radius-tooltip); background: var(--foreground); color: var(--background); font: 500 0.75rem/1rem var(--font-sans); letter-spacing: normal; box-shadow: var(--elev-2); backdrop-filter: none; animation: none; }
+/* Dica em controle desligado: o span em volta recebe ponteiro e foco (o botão desligado não recebe). */
+.ui-d4 .d4-tip-hold { display: inline-flex; min-width: 0; border-radius: var(--radius-md); }
+.ui-d4 .d4-tip-hold:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-tip-hold > :disabled { pointer-events: none; }
 
 /* ═══ Busca global do cabeçalho (protótipo d4.html .search.cmdk l.232, l.878, l.902) ═══
    320 × 40, ícone 20, texto 14/20, ⌘K em tecla de 26 × 22; encolhe até 200 abaixo de 1101px e some no celular. */
