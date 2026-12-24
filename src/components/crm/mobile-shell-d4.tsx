@@ -141,8 +141,8 @@ export function MobileShellD4() {
             )}
           </span>
           <span className="d4-mtop-name">
+            {/* linha do plano escondida até o backend mandar (o cartão do avatar segue com "dado pendente") */}
             <strong>{companyName || "Bwipo"}</strong>
-            <span>Plano: dado pendente</span>
           </span>
         </Link>
         <button
