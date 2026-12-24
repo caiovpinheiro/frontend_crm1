@@ -233,7 +233,7 @@ export function ReportsD4(props: ReportsD4Props) {
           actions={
             <button
               type="button"
-              className="d4-btn"
+              className="d4-btn d4-rp-ask"
               onClick={() => toast.info("Peça acesso a um gerente ou administrador da sua organização.")}
             >
               <IconSend aria-hidden />
@@ -374,19 +374,21 @@ export function ReportsD4(props: ReportsD4Props) {
           </div>
           <span className="d4-tk-spacer" />
           <D4Period
-            className="d4-fbtn"
+            className="d4-fbtn d4-rp-per"
             required
             reset={props.initialPeriod}
             value={{ from: props.from, to: props.to }}
             onChange={(p) => props.onPeriodChange(p)}
           />
-          <D4Select
-            aria-label="Escopo dos dados (dado pendente: a API só entrega a organização inteira)"
-            value="org"
-            disabled
-            className="d4-rp-scope"
-            options={[{ value: "org", label: scopeLabel }]}
-          />
+          <span title="Dado pendente: a API só entrega a organização inteira" className="d4-rp-scope-tip">
+            <D4Select
+              aria-label="Escopo dos dados (dado pendente: a API só entrega a organização inteira)"
+              value="org"
+              disabled
+              className="d4-rp-scope"
+              options={[{ value: "org", label: scopeLabel }]}
+            />
+          </span>
         </div>
         {tab === "financeiro" && !props.denied ? (
           <div className="d4-rp-syncrow">

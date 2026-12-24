@@ -211,7 +211,17 @@
 .ui-d4 .d4-rp-bar { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
 .ui-d4 .d4-rp-bar > .d4-rp-tabs { flex: 1 1 auto; min-width: 0; margin-bottom: 0; border-bottom: 0; }
 .ui-d4 .d4-rp-tabs > [data-d4-part="tab"] > svg { width: 16px; height: 16px; flex: none; }
-.ui-d4 .d4-rp-scope { flex: none; width: 220px; }
+/* Seletores do cabeçalho (protótipo: caixas brancas de 190×40, raio 14, seta ▾, sem ícone) e botão secundário do estado sem acesso (fundo de campo) */
+@media (min-width: 761px) {
+  .ui-d4 .d4-rp-scope { flex: none; width: 190px; }
+  .ui-d4 .d4-rp-per, .ui-d4 .d4-rp-scope { height: 40px; border-radius: 14px; background: var(--card); box-shadow: none; justify-content: space-between; padding: 0 12px; }
+  .ui-d4 .d4-rp-per > svg, .ui-d4 .d4-rp-scope > svg { display: none; }
+  .ui-d4 .d4-rp-per { width: 190px; flex: none; }
+  .ui-d4 .d4-rp-per::after, .ui-d4 .d4-rp-scope::after { content: ""; flex: none; width: 0; height: 0; margin-left: 8px; border: 4px solid transparent; border-top: 5px solid currentColor; border-bottom: 0; }
+  .ui-d4 .d4-rp-scope { opacity: 1; color: var(--muted-foreground); }
+}
+.ui-d4 .d4-rp-ask { height: 40px; padding: 0 20px; background: var(--d-field); box-shadow: none; font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-rp-ask:hover { background: var(--d-field-hover); }
 .ui-d4 .d4-rp-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--d-gap); }
 .ui-d4 .d4-rp-bento > * { grid-column: span 12; min-width: 0; }
 .ui-d4 .d4-rp-bento > [data-span="c6"] { grid-column: span 6; }
@@ -274,3 +284,4 @@
 
 /* Sincronizar Meta fica na aba Financeiro (o protótipo não tem a ação no cabeçalho) */
 .ui-d4 .d4-rp-syncrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ui-d4 .d4-rp-scope-tip { display: inline-flex; flex: none; }

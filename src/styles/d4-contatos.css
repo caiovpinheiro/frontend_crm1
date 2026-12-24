@@ -184,6 +184,7 @@
 
 /* ═══ Cabeçalho no celular (protótipo): título + resumo, Importar/Novo contato lado a lado (48px), busca ═══ */
 @media (min-width: 761px) { .ui-d4 .d4-ph-sub:has(.d4-ct-sub) { display: none; } }
+@media (min-width: 761px) { .ui-d4 .d4-ph-sub > .d4-co-sub { margin: 4px 0 0; } }
 @media (max-width: 760px) {
   .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-id { flex: 1 1 100%; }
   .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-sub { display: block; margin: 2px 0 0; }

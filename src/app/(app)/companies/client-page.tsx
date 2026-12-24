@@ -576,7 +576,7 @@ export default function V2CompaniesClientPage() {
           d4Slots={{
             // O período mora no painel Filtros; "" evita o gatilho clássico no cabeçalho.
             period: "",
-            subtitle: statsQuery.data?.withContacts != null ? <span className="d4-ct-sub">{`${statsQuery.data.withContacts.toLocaleString("pt-BR")} ${statsQuery.data.withContacts === 1 ? "empresa vinculada" : "empresas vinculadas"} aos contatos`}</span> : undefined,
+            subtitle: statsQuery.data?.withContacts != null ? <span className="d4-co-sub">{`${statsQuery.data.withContacts.toLocaleString("pt-BR")} ${statsQuery.data.withContacts === 1 ? "empresa vinculada" : "empresas vinculadas"} aos contatos`}</span> : undefined,
             tools: (
               <>
                 <D4GlobalSearchButton />
