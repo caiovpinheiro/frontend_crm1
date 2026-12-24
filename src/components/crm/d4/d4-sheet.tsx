@@ -4,6 +4,44 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { IconX } from "@tabler/icons-react";
 
 /**
+ * Voltar do Android (e do navegador) fecha a folha antes de navegar, só no lado web: ao abrir, a folha
+ * empilha uma entrada no histórico com o MESMO estado do Next (`__NA`/árvore) e uma marca; o voltar
+ * tira essa entrada (o Next restaura a mesma página, sem recarregar) e a folha fecha. Fechou de outro
+ * jeito: a folha tira a própria entrada com `history.back()`. A casca nativa não muda (o Capacitor já
+ * chama `history.back()` no botão voltar).
+ */
+export function useBackCloses(onClose: () => void) {
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+  useEffect(() => {
+    const marker = `d4-sheet-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    const base = (window.history.state ?? {}) as Record<string, unknown>;
+    // Já estamos numa entrada de folha (outra folha acabou de fechar, ou a remontagem do StrictMode):
+    // reaproveita a entrada em vez de empilhar outra, para o voltar não precisar de dois toques.
+    if (typeof base.d4Sheet === "string") window.history.replaceState({ ...base, d4Sheet: marker }, "");
+    else window.history.pushState({ ...base, d4Sheet: marker }, "");
+    let poppedHere = false;
+    const onPop = () => {
+      poppedHere = true;
+      onCloseRef.current();
+    };
+    window.addEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      if (poppedHere) return;
+      // Depois do tick: se outra entrada já entrou por cima (link que navegou, ou a remontagem do
+      // StrictMode em dev), a entrada da folha fica e nada volta.
+      window.setTimeout(() => {
+        const state = window.history.state as { d4Sheet?: string } | null;
+        if (state?.d4Sheet === marker) window.history.back();
+      }, 0);
+    };
+  }, []);
+}
+
+/**
  * Folha de baixo do protótipo (diálogo no celular): alça, título e fechar.
  * Usada pelas folhas "Criar" e "Mais" da barra do celular (`mobile-shell-d4`).
  * Marcação e comportamento são os de sempre; o painel lateral (`d4-panel`) usa a mesma
@@ -23,6 +61,7 @@ export function D4Sheet({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = `d4-sheet-${title.toLowerCase()}`;
+  useBackCloses(onClose);
   // Devolve o foco a quem abriu a folha (Esc, fechar ou toque no fundo), como o <dialog> nativo faz.
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
