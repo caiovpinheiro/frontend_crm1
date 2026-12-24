@@ -15,6 +15,7 @@ import {
   IconGridDots,
   IconPlus,
 } from "@tabler/icons-react"
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 
 type TabId = "abertos" | "ganhos" | "perdidos" | "todos"
 type ViewType = "kanban" | "flow" | "list"
@@ -229,17 +230,17 @@ export function PipelineHeader({
         modes={
           <div className="d4-seg d4-pipe-views" role="group" aria-label="Visão do funil" data-tour="pipeline-views">
             {VIEW_OPTIONS.map(({ key, label, icon: Icon }) => (
-              <button
-                key={key}
-                type="button"
-                className="d4-seg-item"
-                aria-pressed={view === key}
-                title={label}
-                onClick={() => handleViewChange(key)}
-              >
-                <Icon aria-hidden="true" />
-                <span>{label}</span>
-              </button>
+              <D4Tip key={key} label={label}>
+                <button
+                  type="button"
+                  className="d4-seg-item"
+                  aria-pressed={view === key}
+                  onClick={() => handleViewChange(key)}
+                >
+                  <Icon aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              </D4Tip>
             ))}
           </div>
         }
@@ -248,10 +249,12 @@ export function PipelineHeader({
           onNewDeal || menuSlot ? (
             <>
               {onNewDeal ? (
-                <button type="button" className="d4-btn d4-btn-primary d4-pipe-new" title="Novo negócio" onClick={onNewDeal}>
-                  <IconPlus aria-hidden />
-                  <span>Novo negócio</span>
-                </button>
+                <D4Tip label="Novo negócio">
+                  <button type="button" className="d4-btn d4-btn-primary d4-pipe-new" onClick={onNewDeal}>
+                    <IconPlus aria-hidden />
+                    <span>Novo negócio</span>
+                  </button>
+                </D4Tip>
               ) : null}
               {menuSlot}
             </>
