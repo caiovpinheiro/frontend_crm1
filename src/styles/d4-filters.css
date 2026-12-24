@@ -7,6 +7,13 @@
 .ui-d4 .d4-fp[data-d4-part="dlg-panel"]:has(.d4-fp-grid > :nth-child(2)) { max-width: 780px; }
 .ui-d4 .d4-fp[data-d4-part="dlg-panel"]:has(.d4-fp-grid > :nth-child(3)) { max-width: 1080px; }
 .ui-d4 .d4-fp[data-d4-part="dlg-panel"]:has(.d4-fp-grid > :nth-child(4):last-child) { max-width: 780px; }
+/* Computador: folha lateral de 420 px à direita (protótipo dialog.sheet: 420 × 100dvh−24, margem 12, raio da moldura),
+   cartões em uma coluna (todos os critérios seguem lá, só empilhados). O miolo livre do Funil (layout free) fica na janela larga. */
+@media (min-width: 761px) {
+  .ui-d4 .d4-fp[data-d4-part="dlg-panel"]:not(.d4-fp-tall) { position: fixed; top: 12px; right: 12px; bottom: 12px; width: min(420px, calc(100vw - 24px)); max-width: none; height: auto; max-height: none; margin: 0; border-radius: var(--radius-shell); }
+  .ui-d4 .d4-fp[data-d4-part="dlg-panel"]:not(.d4-fp-tall) .d4-fp-grid { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-fp[data-d4-part="dlg-panel"]:not(.d4-fp-tall) .d4-fp-card { --d4-fp-max: none; }
+}
 .ui-d4 .d4-fp-title { display: flex; align-items: center; gap: 8px; }
 .ui-d4 .d4-fp-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .ui-d4 .d4-fp-grid:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
