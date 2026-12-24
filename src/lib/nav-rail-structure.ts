@@ -33,8 +33,8 @@ interface RailExtra extends RailLink {
   requiredPermission: string;
   /** Widget que precisa estar ativo na empresa. */
   requiredWidgetSlug?: string;
-  /** Tela sem permissão própria no app: só administradores (decisão do coordenador, 24/12). */
-  adminOnly?: boolean;
+  /** Rota aberta a todo usuário logado (sem guard nem permissão própria, como /reports hoje). */
+  openToAll?: boolean;
 }
 
 export const RAIL_EXTRAS: readonly RailExtra[] = [
@@ -52,8 +52,8 @@ export const RAIL_EXTRAS: readonly RailExtra[] = [
     href: "/reports",
     icon: BarChart3,
     description: "Vendas, atendimento e custos de mensagens.",
-    requiredPermission: "*",
-    adminOnly: true,
+    requiredPermission: "",
+    openToAll: true,
   },
   {
     key: "calls",
@@ -141,7 +141,7 @@ export function visibleRailExtras(viewer: {
     if (extra.requiredWidgetSlug && !viewer.activeWidgetSlugs?.includes(extra.requiredWidgetSlug)) return false;
     // O backend conhece "campaigns" no menu do papel: se lá estiver desligado, vale.
     if (viewer.prefs?.some((p) => p.key === extra.key && p.enabled === false)) return false;
-    if (extra.adminOnly) return Boolean(viewer.isSuperAdmin) || viewer.role === "ADMIN";
+    if (extra.openToAll) return true;
     return Boolean(viewer.isSuperAdmin) || grantsNavPermission(viewer.permissions, extra.requiredPermission);
   });
 }

@@ -194,7 +194,9 @@ describe("filtros de verdade (preferência e permissão)", () => {
 });
 
 describe("visibleRailExtras", () => {
-  const keys = (v: Parameters<typeof visibleRailExtras>[0]) => visibleRailExtras(v).map((l) => l.title);
+  const all = (v: Parameters<typeof visibleRailExtras>[0]) => visibleRailExtras(v).map((l) => l.title);
+  // Relatórios vale para todo logado (teste próprio abaixo); os outros testes olham só os extras com permissão.
+  const keys = (v: Parameters<typeof visibleRailExtras>[0]) => all(v).filter((t) => t !== "Relatórios");
 
   it("sem permissões carregadas, nada", () => {
     expect(keys({})).toEqual([]);
@@ -214,15 +216,15 @@ describe("visibleRailExtras", () => {
   });
 
   it("super-admin ainda exige o widget", () => {
-    expect(keys({ isSuperAdmin: true })).toEqual(["Campanhas", "Relatórios"]);
-    expect(keys({ isSuperAdmin: true, activeWidgetSlugs: ["ai_agents"] })).toEqual(["Campanhas", "Relatórios", "Agentes de IA"]);
+    expect(all({ isSuperAdmin: true })).toEqual(["Campanhas", "Relatórios"]);
+    expect(all({ isSuperAdmin: true, activeWidgetSlugs: ["ai_agents"] })).toEqual(["Campanhas", "Relatórios", "Agentes de IA"]);
   });
 
-  it("Relatórios: só administradores (o app não tem permissão própria); Ligações: widget calls_history + nav:widgets", () => {
-    expect(keys({ permissions: ["*"] })).toEqual(["Campanhas"]);
-    expect(keys({ role: "ADMIN", permissions: [] })).toEqual(["Relatórios"]);
-    expect(keys({ role: "MANAGER", permissions: ["nav:widgets"], activeWidgetSlugs: ["calls_history"] })).toEqual(["Ligações"]);
-    expect(keys({ role: "MEMBER", permissions: [], activeWidgetSlugs: ["calls_history"] })).toEqual([]);
+  it("Relatórios: aberto a todo logado (como a rota /reports); Ligações: widget calls_history + nav:widgets", () => {
+    expect(all({ permissions: ["*"] })).toEqual(["Campanhas", "Relatórios"]);
+    expect(all({ role: "MEMBER", permissions: [] })).toEqual(["Relatórios"]);
+    expect(all({ role: "MANAGER", permissions: ["nav:widgets"], activeWidgetSlugs: ["calls_history"] })).toEqual(["Relatórios", "Ligações"]);
+    expect(all({ role: "MEMBER", permissions: [], activeWidgetSlugs: ["calls_history"] })).toEqual(["Relatórios"]);
   });
 
   it("\"*\" libera os dois (com o widget)", () => {
@@ -232,7 +234,7 @@ describe("visibleRailExtras", () => {
   it("preferência campaigns enabled:false esconde; enabled:true não atrapalha", () => {
     expect(keys({ permissions: ["campaign:view"], prefs: [{ key: "campaigns", enabled: false, order: 1 }] })).toEqual([]);
     expect(keys({ permissions: ["campaign:view"], prefs: [{ key: "campaigns", enabled: true, order: 1 }] })).toEqual(["Campanhas"]);
-    expect(keys({ isSuperAdmin: true, prefs: [{ key: "campaigns", enabled: false, order: 1 }] })).toEqual(["Relatórios"]);
+    expect(all({ isSuperAdmin: true, prefs: [{ key: "campaigns", enabled: false, order: 1 }] })).toEqual(["Relatórios"]);
   });
 });
 
