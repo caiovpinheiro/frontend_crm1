@@ -1,4 +1,4 @@
-import { IconSpeakerphone } from "@tabler/icons-react"
+import { IconSend, IconSettings, IconSpeakerphone } from "@tabler/icons-react"
 import { cn } from "@/lib/utils"
 import { AutomationBotIcon } from "@/components/icons/automation-bot-icon"
 import { templateBadgeInfo } from "./template-badge"
@@ -12,7 +12,10 @@ export function BubbleBadges({
   isCampaign,
   senderName,
   d4 = false,
+  d4Head = true,
 }: {
+  /** D4: rótulo de origem só no primeiro balão da sequência (protótipo `BUBPREV`). */
+  d4Head?: boolean
   /** Nova interface (D4): selos `bub-pill` do protótipo, cores no CSS da D4. */
   d4?: boolean
   message: Message
@@ -23,26 +26,30 @@ export function BubbleBadges({
 }) {
   if (d4) {
     const tpl = message.messageType === "template" ? templateBadgeInfo(message.templateMeta) : null
-    const TplIcon = tpl?.icon
+    // Ícones do protótipo (`TPL_INFO`): Marketing = send, Utility = settings.
+    const TplIcon =
+      tpl?.category === "marketing" ? IconSend : tpl?.category === "utility" ? IconSettings : tpl?.icon
     return (
       <>
         {isCampaign ? (
           <div className="d4-bub-camp">
             <span className="d4-bub-pill" data-kind="camp" title={senderName || "Campanha"}>
-              <IconSpeakerphone aria-hidden />
+              <IconSend aria-hidden />
               Campanha
             </span>
             {message.campaignName ? <strong>{message.campaignName}</strong> : null}
           </div>
-        ) : isBot ? (
+        ) : isBot && d4Head ? (
           <div
             className="d4-bub-by"
-            title={message.isAutomationRun ? "Automação disparada manualmente" : senderName || "Automação"}
+            title={message.isAutomationRun ? senderName || "Automação disparada manualmente" : senderName || "Automação"}
           >
             <AutomationBotIcon size={14} />
             <span>
               {message.isAutomationRun
-                ? "Automação · disparada manualmente"
+                ? message.automationAgentName
+                  ? `Automação · disparada por ${message.automationAgentName}`
+                  : "Automação · disparada manualmente"
                 : senderName
                   ? `Automação · ${senderName}`
                   : "Automação"}
@@ -60,6 +67,9 @@ export function BubbleBadges({
               <TplIcon aria-hidden />
               {tpl.label}
             </span>
+            {message.templateMeta?.name ? (
+              <span className="d4-bub-tpln">{message.templateMeta.name}</span>
+            ) : null}
           </div>
         ) : null}
       </>

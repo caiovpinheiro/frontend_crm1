@@ -15,7 +15,7 @@ test("Inbox: abre a conversa e prepara uma resposta", async ({ page, ui, pageErr
   else await page.getByText("Ana Beatriz Costa").first().click();
   await expect(page.getByText("Selecione uma conversa")).toHaveCount(0);
   await expect(page.getByText("Top! Manda a proposta por favor").first()).toBeVisible();
-  const composer = page.getByPlaceholder(/Escreva uma mensagem/i);
+  const composer = page.getByPlaceholder(ui === "d4" ? /^Mensagem$/ : /Escreva uma mensagem/i);
   await expect(composer).toBeVisible();
   await composer.fill("Mensagem de teste, não enviar");
   await expect(composer).toHaveValue("Mensagem de teste, não enviar");
@@ -103,7 +103,7 @@ test("Inbox: na D4 abre a primeira sem marcar como lida; na clássica espera a e
     // Começar a escrever também conta.
     await page.goto("/inbox?tab=entrada");
     await expect(conversa).toBeVisible();
-    const composer = page.getByPlaceholder(/Escreva uma mensagem/i);
+    const composer = page.getByPlaceholder(ui === "d4" ? /^Mensagem$/ : /Escreva uma mensagem/i);
     await composer.focus();
     expect(await lidas()).toEqual([]);
     await composer.pressSequentially("Oi");

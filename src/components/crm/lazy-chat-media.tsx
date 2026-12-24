@@ -5,6 +5,7 @@ import {
   IconDownload,
   IconFile,
   IconPhoto,
+  IconPhotoOff,
   IconPlayerPlay,
 } from "@tabler/icons-react";
 
@@ -159,6 +160,29 @@ export function LazyChatImage({
     () => isImmediateMediaSrc(url) || !!isUploading,
   );
   const [open, setOpen] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  // D4 (protótipo `.bub-img`): a prévia aparece direto, 4:3 com raio 12; clique
+  // amplia. Carga preguiçosa do navegador no lugar do cartão "Imagem · Ver".
+  if (d4) {
+    return (
+      <>
+        {failed ? (
+          <div className="d4-bub-img" data-err="" role="img" aria-label={`${fileName}: não foi possível carregar`}>
+            <IconPhotoOff aria-hidden />
+            <span>Imagem indisponível</span>
+          </div>
+        ) : (
+          <button type="button" className="d4-bub-img" onClick={() => setOpen(true)} aria-label="Ampliar imagem">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={url} alt={fileName} loading="lazy" decoding="async" onError={() => setFailed(true)} />
+          </button>
+        )}
+        {caption}
+        {failed ? null : <ImageLightbox src={url} alt={fileName} open={open} onOpenChange={setOpen} />}
+      </>
+    );
+  }
 
   if (!loaded) {
     return (

@@ -194,6 +194,7 @@ export function D4OwnerPill({
   expanded,
   trigger = false,
   className,
+  bot = false,
 }: {
   name: string;
   imageUrl?: string | null;
@@ -203,12 +204,14 @@ export function D4OwnerPill({
   /** Só o visual (com a seta), para ir dentro do botão de um popover existente. */
   trigger?: boolean;
   className?: string;
+  /** Responsável é agente de IA: o avatar de IA (o mesmo do cabeçalho da conversa). */
+  bot?: boolean;
 }) {
   const first = firstNameD4(name) || name;
   if (trigger) {
     return (
       <span className={cn("d4-btn d4-owner", className)} title={name}>
-        <D4Avatar size="xs" name={name} seed={seed ?? name} imageUrl={imageUrl} srLabel={false} />
+        <D4Avatar size="xs" name={name} seed={seed ?? name} imageUrl={imageUrl} bot={bot} srLabel={false} />
         <span className="d4-sr">Responsável: </span>
         <span>{first}</span>
         {first !== name ? <span className="d4-sr"> ({name})</span> : null}
@@ -227,7 +230,7 @@ export function D4OwnerPill({
       aria-expanded={onChange ? (expanded ?? false) : undefined}
       title={name}
     >
-      <D4Avatar size="xs" name={name} seed={seed ?? name} imageUrl={imageUrl} srLabel={false} />
+      <D4Avatar size="xs" name={name} seed={seed ?? name} imageUrl={imageUrl} bot={bot} srLabel={false} />
       <span className="d4-sr">Responsável: </span>
       <span>{first}</span>
       {first !== name ? <span className="d4-sr"> ({name})</span> : null}
@@ -250,7 +253,7 @@ export function D4OwnerPill({
  */
 export function D4OwnerEmptyPill({ className }: { className?: string }) {
   return (
-    <span className={cn("d4-btn d4-owner", className)} data-empty="">
+    <span className={cn("d4-btn d4-owner", className)} data-empty="" title="Sem responsável">
       <span className="d4-owner-none" aria-hidden="true">
         <IconUser />
       </span>

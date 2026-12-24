@@ -197,6 +197,13 @@ export interface MessageBubbleProps {
    * (protótipo `bub-by`) — só na primeira de uma sequência do mesmo autor.
    */
   d4ShowSender?: boolean
+  /**
+   * D4: rótulo de origem da automação/IA só no primeiro balão da sequência
+   * (protótipo `BUBPREV`). Sem o valor, o rótulo aparece sempre.
+   */
+  d4Head?: boolean
+  /** D4: última enviada da conversa — o status sai por extenso ("Lida"). */
+  d4LastOut?: boolean
   /** @deprecated Não usar para avatar — a bolha identifica o REMETENTE
    *  (`senderName` / `senderImageUrl`), nunca o usuário da sessão. */
   agentInitials?: string

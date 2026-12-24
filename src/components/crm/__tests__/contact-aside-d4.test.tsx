@@ -319,7 +319,7 @@ describe("ContactAside (D4) — ações rápidas, Dados e Próxima ação", () =
     expect(titulos.slice(0, 5)).toEqual(["Dados", "Próxima ação", "Negócio", "Campos do negócio", "Campos do contato"]);
     const dados = screen.getByRole("region", { name: "Dados" });
     const rotulos = [...dados.querySelectorAll("dt")].map((n) => n.textContent);
-    expect(rotulos).toEqual(["Telefone", "E-mail", "Responsável", "Etapa"]);
+    expect(rotulos).toEqual(["Telefone", "E-mail", "Responsável", "Etapa", "Score de engajamento"]);
   });
 
   it("ordem com o Chat do site: … → Campos do contato → No site agora", () => {

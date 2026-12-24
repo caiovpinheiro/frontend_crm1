@@ -5,6 +5,7 @@ import {
   IconPlus,
   IconPaperclip,
   IconCamera,
+  IconMicrophone,
   IconFileText,
   IconClock,
   IconCheckbox,
@@ -13,6 +14,8 @@ import {
   IconMessageCode,
   IconBolt,
   IconPhone,
+  IconSettingsAutomation,
+  IconTemplate,
 } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { refreshInboxLists } from "@/features/inbox-v2/hooks/inbox-list-refresh";
@@ -27,6 +30,7 @@ import {
 } from "@/lib/wa-call-permission-send";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useResolveConversationFlow } from "./use-resolve-conversation-flow";
 import type { InternalTemplateContext } from "@/lib/internal-template-variables";
 import type { WhatsappTemplate } from "@/features/inbox-v2/api";
@@ -75,6 +79,7 @@ export function ComposerMenu({
   scheduleTemplateFallback = true,
   showWhatsappTemplates = true,
   showAttachments = true,
+  onRecordAudio,
 }: {
   conversationId: string | null;
   /** Canal de envio atual — filtra templates WhatsApp da WABA correta. */
@@ -128,7 +133,10 @@ export function ComposerMenu({
   showWhatsappTemplates?: boolean;
   /** Itens "Anexar arquivo" / "Tirar foto". `false` em conversas Webchat. */
   showAttachments?: boolean;
+  /** Nova interface: "Gravar áudio" fica neste menu (no protótipo não há microfone na barra). */
+  onRecordAudio?: () => void;
 }) {
+  const d4 = useUiD4Active();
   const [open, setOpen] = useState(false);
   const [templateModalOpen, setTemplateModalOpen] = useState(false);
   const [scheduleOpen, setScheduleOpen] = useState(false);
@@ -255,8 +263,20 @@ export function ComposerMenu({
     resolveFlow();
   }
 
-  const itemClass =
-    "flex w-full items-center gap-2.5 rounded-[var(--radius-sm)] px-3 py-2 text-left text-[12.5px] text-[var(--text-primary)] hover:bg-primary/8 hover:text-primary transition-colors [&>svg]:transition-colors hover:[&>svg]:text-primary";
+  // Nova interface: o menu do protótipo (d4.html "cp-more") com as peças D4 (.d4-menu/.d4-menu-item),
+  // descrições e ícones dele. Mesmos itens e mesmas ações.
+  const itemClass = d4
+    ? "d4-menu-item"
+    : "flex w-full items-center gap-2.5 rounded-[var(--radius-sm)] px-3 py-2 text-left text-[12.5px] text-[var(--text-primary)] hover:bg-primary/8 hover:text-primary transition-colors [&>svg]:transition-colors hover:[&>svg]:text-primary";
+  const label = (text: string, desc: string) =>
+    d4 ? (
+      <span className="d4-menu-t">
+        <span className="d4-menu-l">{text}</span>
+        <span className="d4-menu-d">{desc}</span>
+      </span>
+    ) : (
+      text
+    );
 
   return (
     <div className="relative">
@@ -309,8 +329,12 @@ export function ComposerMenu({
           onMouseDown={(e) => e.stopPropagation()}
         >
           <div
-            style={{ backgroundColor: "var(--dropdown-solid-bg)" }}
-            className="flex w-56 flex-col gap-px rounded-[var(--radius-lg)] border border-border p-1.5 shadow-2xl ring-1 ring-black/10 dark:ring-white/10"
+            style={d4 ? undefined : { backgroundColor: "var(--dropdown-solid-bg)" }}
+            className={
+              d4
+                ? "d4-menu d4-cp-menu"
+                : "flex w-56 flex-col gap-px rounded-[var(--radius-lg)] border border-border p-1.5 shadow-2xl ring-1 ring-black/10 dark:ring-white/10"
+            }
           >
               {showAttachments ? (
                 <>
@@ -329,6 +353,19 @@ export function ComposerMenu({
                   >
                     <IconCamera size={15} /> Tirar foto
                   </button>
+
+                  {onRecordAudio ? (
+                    <button
+                      type="button"
+                      className={itemClass}
+                      onClick={() => {
+                        closeMenu();
+                        onRecordAudio();
+                      }}
+                    >
+                      <IconMicrophone size={15} /> Gravar áudio
+                    </button>
+                  ) : null}
                 </>
               ) : null}
 
@@ -340,7 +377,8 @@ export function ComposerMenu({
                 }}
                 className={itemClass}
               >
-                <IconMessageCode size={15} /> Modelos internos
+                {d4 ? <IconTemplate size={15} /> : <IconMessageCode size={15} />}{" "}
+                {label("Modelos internos", "Respostas prontas da equipe")}
               </button>
 
               {showWhatsappTemplates ? (
@@ -352,7 +390,7 @@ export function ComposerMenu({
                   }}
                   className={itemClass}
                 >
-                  <IconFileText size={15} /> Templates WhatsApp
+                  <IconFileText size={15} /> {label("Templates WhatsApp", "Aprovados pela Meta")}
                 </button>
               ) : null}
 
@@ -365,7 +403,8 @@ export function ComposerMenu({
                   }}
                   className={itemClass}
                 >
-                  <IconPhone size={15} /> Pedir permissão de ligação
+                  <IconPhone size={15} />{" "}
+                  {label("Pedir permissão de ligação", "O cliente autoriza a ligar pelo WhatsApp")}
                 </button>
               ) : null}
 
@@ -377,7 +416,7 @@ export function ComposerMenu({
                 }}
                 className={itemClass}
               >
-                <IconBolt size={15} /> Executar automação
+                {d4 ? <IconSettingsAutomation size={15} /> : <IconBolt size={15} />} Executar automação
               </button>
 
               {/* Nota interna removida do menu: agora é tab no composer */}
@@ -410,7 +449,7 @@ export function ComposerMenu({
 
               {isResolved !== undefined ? (
                 <>
-                  <div className="my-1 h-px bg-border/60" />
+                  <div className={d4 ? "d4-menu-sep" : "my-1 h-px bg-border/60"} />
                   <button
                     type="button"
                     disabled={toggleResolve.isPending}
@@ -423,7 +462,7 @@ export function ComposerMenu({
                       </>
                     ) : (
                       <>
-                        <IconCircleCheck size={15} /> Finalizar conversa
+                        <IconCircleCheck size={15} /> {d4 ? "Encerrar conversa" : "Finalizar conversa"}
                       </>
                     )}
                   </button>

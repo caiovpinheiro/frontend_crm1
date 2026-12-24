@@ -1,5 +1,6 @@
 "use client";
 
+import { D4OwnerEmptyPill, D4OwnerPill } from "@/components/crm/d4";
 import { UserAvatar } from "@/components/crm/user-avatar";
 import type { useConfirm } from "@/components/ui/confirm-dialog";
 import { postConversationAction } from "@/features/inbox-v2/api";
@@ -19,7 +20,10 @@ export function InboxDealOwnerSlot({
   conversationId,
   conversationAssigneeId,
   confirmDialog,
+  variant,
 }: {
+  /** Nova interface: a pílula branca do protótipo (`b-own`: avatar 24 + nome + seta) e o vazio "Sem responsável". */
+  variant?: "d4";
   dealId: string;
   dealDetail: ReturnType<typeof useDealDetail>["data"];
   pipelineId: string | null;
@@ -66,7 +70,23 @@ export function InboxDealOwnerSlot({
         });
       }}
       trigger={
-        firstDealDetail?.owner?.name ? (
+        variant === "d4" ? (
+          firstDealDetail?.owner?.name ? (
+            <D4OwnerPill
+              trigger
+              name={ownerLabel(
+                firstDealDetail.owner.name,
+                (firstDealDetail.owner as { type?: string | null }).type,
+              )}
+              seed={firstDealDetail.owner.id}
+              imageUrl={firstDealDetail.owner.avatarUrl ?? null}
+              // Dono do negócio que é agente de IA: avatar de IA, como no cabeçalho da conversa.
+              bot={(firstDealDetail.owner as { type?: string | null }).type === "AI"}
+            />
+          ) : (
+            <D4OwnerEmptyPill />
+          )
+        ) : firstDealDetail?.owner?.name ? (
           <span
             className="inline-flex max-w-full cursor-pointer items-center gap-1.5 rounded-full bg-white py-px pl-px pr-2 text-[#2e3b6e] shadow-sm transition-colors hover:bg-white/90"
             title={ownerLabel(

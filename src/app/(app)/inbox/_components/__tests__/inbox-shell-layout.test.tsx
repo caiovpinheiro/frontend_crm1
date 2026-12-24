@@ -9,6 +9,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/crm/page-header", () => ({
   PageHeader: ({ center }: { center?: ReactNode }) => <header>{center}</header>,
+  PAGE_HEADER_STICKY_ATTR: "data-sticky-page-header",
+  usePublishStickyChromeHeight: () => {},
 }));
 vi.mock("../inbox-header-controls", () => ({
   InboxCollapseHeaderButton: () => null,
@@ -117,13 +119,15 @@ describe("InboxShell por faixa de largura", () => {
 });
 
 describe("InboxShell na nova interface (D4)", () => {
-  it("desktop: sem faixa de título (o título mora na lista); grade .d4-ix no topo", () => {
+  it("desktop: faixa de título do protótipo (.page-head) e a grade .d4-ix logo abaixo", () => {
     const { container } = renderShell("desktop", { d4: true });
     expect(container.querySelector("header")).toBeNull();
     const page = container.querySelector(".d4-ix-page");
     expect(page).toBeTruthy();
     const grid = container.querySelector<HTMLElement>(".d4-ix");
-    expect(page?.firstElementChild).toBe(grid);
+    expect(page?.firstElementChild?.classList.contains("d4-ix-ph")).toBe(true);
+    expect(page?.firstElementChild?.querySelector("h1")?.textContent).toBe("Inbox");
+    expect(page?.children[1]).toBe(grid);
     expect(grid?.getAttribute("data-aside")).toBe("true");
   });
 
@@ -134,12 +138,14 @@ describe("InboxShell na nova interface (D4)", () => {
     expect(grid?.style.gridTemplateColumns).toBe("var(--rs-list, 300px) minmax(0, 1fr)");
   });
 
-  it("tablet: sem faixa de título; corpo .d4-ix no topo", () => {
+  it("tablet: faixa de título do protótipo e o corpo .d4-ix logo abaixo", () => {
     const { container } = renderShell("tablet", { d4: true });
     expect(container.querySelector("header")).toBeNull();
     const body = container.querySelector("[data-testid='inbox-tablet-body'].d4-ix");
     expect(body).toBeTruthy();
-    expect(container.querySelector(".d4-ix-page")?.firstElementChild).toBe(body);
+    const page = container.querySelector(".d4-ix-page");
+    expect(page?.firstElementChild?.classList.contains("d4-ix-ph")).toBe(true);
+    expect(page?.children[1]).toBe(body);
   });
 
   it("tablet D4 (e D4 abaixo de 1280 px): sem abinha lateral nem segundo Fechar na gaveta", () => {

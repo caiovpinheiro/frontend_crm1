@@ -131,11 +131,14 @@ export function MetaReserve({
   isOutgoing,
   status,
   isFavorited,
+  label,
 }: {
   time: string
   isOutgoing: boolean
   status?: Message["status"]
   isFavorited?: boolean
+  /** D4: status por extenso da última enviada ("Lida") — reserva o espaço. */
+  label?: string
 }) {
   return (
     <span
@@ -146,6 +149,7 @@ export function MetaReserve({
       {isFavorited && <IconStarFilled size={10} />}
       {time}
       {isOutgoing && status ? <StatusTicks status={status} onLightBg={false} /> : null}
+      {label ? <span>{label}</span> : null}
     </span>
   )
 }
@@ -308,10 +312,12 @@ function CaptionText({
   isOutgoing: boolean
   metaReserve?: ReactNode
 }) {
+  const d4 = useUiD4Active()
   return (
     <TextWithMeta
       metaReserve={metaReserve}
       className={cn(
+        d4 && "d4-bub-cap",
         "text-[13px]",
         !isOutgoing && "text-[var(--chat-bubble-received-text)]",
       )}

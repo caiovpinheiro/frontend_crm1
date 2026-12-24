@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import {
   IconMicrophone,
   IconPlayerPause,
@@ -27,6 +27,9 @@ import {
 // ─────────────────────────────────────────────────────────────────
 
 export type AudioRecordState = "idle" | "recording" | "preview";
+
+/** Começa a gravar de fora (ex.: item "Gravar áudio" do menu "+" da nova interface). */
+export type AudioRecorderHandle = { start: () => void };
 
 // ─────────────────────────────────────────────────────────────────
 // Helpers
@@ -64,6 +67,8 @@ export function AudioRecorderButton({
   beforeSend,
   onBlocked,
   sendFile,
+  ref,
+  hideIdle = false,
 }: {
   conversationId: string | null;
   /** Canal escolhido em "Enviar por" (mesmo override de texto e anexos). */
@@ -81,6 +86,10 @@ export function AudioRecorderButton({
    * conversa do inbox; sem ele, nada muda.
    */
   sendFile?: (file: Blob, fileName: string) => Promise<unknown>;
+  /** Permite começar a gravação por outro controle (`ref.current.start()`). */
+  ref?: Ref<AudioRecorderHandle>;
+  /** Nova interface: sem o microfone na barra (a gravação começa pelo menu "+"). */
+  hideIdle?: boolean;
 }) {
   const sendAttachment = useSendAttachment(conversationId);
   const [customPending, setCustomPending] = useState(false);
@@ -170,6 +179,7 @@ export function AudioRecorderButton({
   }, [stopTimer, setRecState]);
 
   // ── Start recording ───────────────────────────────────────────────
+  useImperativeHandle(ref, () => ({ start: () => void start() }));
   async function start() {
     if (disabled) {
       onBlocked?.();
@@ -454,6 +464,7 @@ export function AudioRecorderButton({
   }
 
   // ── Idle: apenas o botão de microfone ─────────────────────────────
+  if (hideIdle) return null;
   return (
     <ButtonGlass
       type="button"

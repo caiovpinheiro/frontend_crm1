@@ -15,6 +15,7 @@ import { AppLoading } from "@/components/crm/app-loading"
 import { ConversationHistoryLoadRing, ConversationThreadSkeleton } from "@/components/crm/conversation-skeleton"
 import { ChatAvatar } from "@/components/inbox/chat-avatar"
 import { D4Avatar } from "@/components/crm/d4"
+import { useD4HeadOwnFit } from "@/components/crm/d4/use-d4-head-own-fit"
 import { AVATAR_SIZE, avatarInitials } from "@/lib/avatar"
 import { MessageBubble, ConnectionDivider, MessageChannelSeal, ConversationClosedMarker, TicketDivider, DaySeparator, formatChatDayLabel, StickyDayPill, useStickyDayLabel, type Message } from "./message-bubble"
 import {
@@ -47,6 +48,7 @@ import {
   IconNote,
   IconClock,
   IconPinFilled,
+  IconPinned,
   IconX,
   IconLock,
   IconChevronDown,
@@ -207,7 +209,7 @@ interface ChatAreaProps {
    * host). Banner "Nota fixada" acima da lista: clicar rola até a nota;
    * o X chama `onPinNote(null)`. A nota continua no lugar original.
    */
-  pinnedNote?: { id: string; content: string; senderName?: string | null } | null
+  pinnedNote?: { id: string; content: string; senderName?: string | null; time?: string | null } | null
 
   /**
    * Mensagens fixadas no topo da conversa (banner estilo WhatsApp). Podem
@@ -377,6 +379,9 @@ export function ChatArea({
     enabled: searchActive,
   })
   const searchInputRef = useRef<HTMLInputElement>(null)
+  // D4: nome do contato inteiro; sem espaço para os dois nomes, a pílula do responsável fica só avatar.
+  const d4HeadRef = useRef<HTMLElement>(null)
+  useD4HeadOwnFit(d4HeadRef, !!d4)
   const openSearch = useCallback(() => {
     setActiveTab("conversa")
     setSearchOpen(true)
@@ -846,7 +851,7 @@ export function ChatArea({
     >
       {d4 ? (
         <>
-          <header className="d4-ix-head">
+          <header ref={d4HeadRef} className="d4-ix-head">
             {d4.onBack ? (
               <button
                 type="button"
@@ -1088,7 +1093,41 @@ export function ChatArea({
       })()}
       {/* NOTA FIXADA — banner permanente enquanto a nota estiver fixada
           (portado do deal-chat-binding). Clicar rola até a nota. */}
-      {pinnedNote && (
+      {pinnedNote && d4 ? (
+        /* D4 (protótipo `.ix-pin`): faixa da nota fixada acima do chat —
+           "Ver na conversa" rola até a nota e o X desafixa. */
+        <section className="d4-ix-npin" aria-label="Nota fixada">
+          <IconPinned aria-hidden />
+          <div className="d4-ix-npin-m">
+            <p className="d4-ix-npin-h">
+              <strong>Nota fixada</strong>
+              {pinnedNote.senderName || pinnedNote.time ? (
+                <span className="d4-ix-npin-meta">
+                  {pinnedNote.senderName ?? ""}
+                  {pinnedNote.senderName && pinnedNote.time ? " · " : ""}
+                  {pinnedNote.time ? <span className="tabular-nums">{pinnedNote.time}</span> : null}
+                </span>
+              ) : null}
+            </p>
+            <p className="d4-ix-npin-t">{pinnedNote.content}</p>
+          </div>
+          <button type="button" className="d4-btn" data-variant="ghost" onClick={() => scrollToMessage(pinnedNote.id)}>
+            Ver na conversa
+          </button>
+          {onPinNote ? (
+            <button
+              type="button"
+              className="d4-btn"
+              data-variant="icon"
+              aria-label="Desafixar nota"
+              title="Desafixar"
+              onClick={() => onPinNote(null)}
+            >
+              <IconX aria-hidden />
+            </button>
+          ) : null}
+        </section>
+      ) : pinnedNote && (
         <div className="mx-4 mt-3 flex shrink-0 items-center gap-2 rounded-lg border border-[var(--brand-primary)]/25 bg-[var(--brand-primary)]/[0.08] px-3 py-2">
           <IconLock size={14} className="shrink-0 text-[var(--brand-primary)]" />
           <button
@@ -1212,6 +1251,15 @@ export function ChatArea({
             }
             return false
           }
+          // D4: status por extenso ("Lida") só na última enviada (protótipo `LASTOUT`).
+          let d4LastOutId: string | null = null
+          for (let i = messages.length - 1; i >= 0; i--) {
+            const m = messages[i]
+            if (m.type === "outgoing" && (m.kind ?? "message") === "message" && !m.isNote) {
+              d4LastOutId = m.id
+              break
+            }
+          }
           return messages.map((message, index) => {
             // Separador de ticket — item sintético injetado pelo backend
             // quando `?history=1`. Não é uma bolha; renderiza diretamente.
@@ -1309,9 +1357,10 @@ export function ChatArea({
                 ) : null}
                 <div
                   data-message-id={message.id}
+                  data-d4-flash={d4 && highlightId === message.id ? "" : undefined}
                   className={cn(
                     "flex flex-col overflow-visible scroll-mt-24 rounded-[var(--radius-lg)] transition-[background-color,box-shadow] duration-500",
-                    highlightId === message.id &&
+                    highlightId === message.id && !d4 &&
                       "bg-[var(--brand-primary)]/10 shadow-[0_0_0_2px_var(--brand-primary)]",
                   )}
                 >
@@ -1348,6 +1397,8 @@ export function ChatArea({
                     <MessageBubble
                       message={message}
                       d4ShowSender={d4ShowSender}
+                      d4Head={d4ShowSender}
+                      d4LastOut={message.id === d4LastOutId}
                       agentInitials={agentInitials}
                       agentName={agentName}
                       senderPhotoByName={senderPhotoByName}

@@ -8,12 +8,17 @@ import {
   IconPencil,
   IconPin,
   IconPinFilled,
+  IconPinned,
   IconTrash,
   IconX,
 } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4Avatar } from "@/components/crm/d4/d4-avatar";
+import { D4Badge } from "@/components/crm/d4/d4-deal-pieces";
+import { formatWhatsapp } from "@/components/crm/message-bubble/media-helpers";
+import { useTeamUsersQuery } from "@/features/shared/queries/team-users";
 import {
   Tooltip,
   TooltipContent,
@@ -77,6 +82,29 @@ function NoteAction({
  * Nota interna manual (humano). Card com cadeado + rótulo azul "NOTA".
  * Visual preservado do MessageBubble — distinto da linha de EVENT.
  */
+/** D4 (protótipo `mention()`): "@Nome" de alguém da equipe vira o selo `.mention`. */
+function d4NoteBody(text: string, names: string[]): ReactNode | null {
+  const list = names
+    .map((n) => n.trim())
+    .filter((n) => n && text.includes(`@${n}`))
+    .sort((a, b) => b.length - a.length);
+  if (!list.length) return null;
+  const re = new RegExp(`(${list.map((n) => `@${n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).join("|")})`, "g");
+  return (
+    <span className="whitespace-pre-wrap">
+      {text.split(re).map((part, i) =>
+        i % 2 === 1 ? (
+          <span key={i} className="d4-mention">
+            {part}
+          </span>
+        ) : (
+          <span key={i}>{formatWhatsapp(part)}</span>
+        ),
+      )}
+    </span>
+  );
+}
+
 export function NoteRow({
   content,
   senderName,
@@ -91,6 +119,7 @@ export function NoteRow({
   logContent,
 }: NoteRowProps) {
   const d4 = useUiD4Active();
+  const { data: d4Team } = useTeamUsersQuery<{ name?: string | null }>(d4 && Boolean(logContent?.includes("@")));
   const canEdit = !!(onEditNote && noteId);
   const canDelete = !!(onDeleteNote && noteId);
   const hasNoteActions = !!(onPinNote || onAddToLog || canEdit || canDelete);
@@ -211,24 +240,120 @@ export function NoteRow({
   );
 
   if (d4) {
-    // Nova interface (D4): `.th-note.note` do protótipo — cartão amarelo
-    // com cabeçalho (cadeado, "Nota interna", autor, hora, ações) e corpo.
+    // Nova interface (D4): `.th-note.note` do protótipo — cartão amarelo com
+    // cabeçalho (avatar, autor, cadeado, "Nota interna", Fixada, hora) e corpo.
+    // Fixar fica sempre à vista (protótipo `th-note-pin`); editar, registrar no
+    // negócio e excluir não existem no protótipo: aparecem ao passar o mouse ou
+    // focar a nota (sempre à vista no toque).
+    const d4Act = (label: string, onClick: () => void, icon: ReactNode, kind?: string) => (
+      <button
+        type="button"
+        className="d4-btn"
+        data-variant="icon"
+        data-kind={kind}
+        aria-label={label}
+        title={label.replace(/ nota$/, "")}
+        onClick={onClick}
+      >
+        {icon}
+      </button>
+    );
     return (
-      <div className={cn("d4-note", className)} data-pinned={isPinned ? "" : undefined}>
+      <div
+        className={cn("d4-note", className)}
+        data-pinned={isPinned ? "" : undefined}
+        data-editing={editing ? "" : undefined}
+      >
         <div className="d4-note-head">
+          {senderName ? (
+            <>
+              <D4Avatar name={senderName} size="xs" srLabel={false} />
+              <strong className="d4-note-by">{senderName}</strong>
+            </>
+          ) : null}
           <IconLock aria-hidden />
           <span className="d4-note-l">Nota interna</span>
-          {senderName ? <span className="d4-note-by">{senderName}</span> : null}
-          <time className="d4-note-t">{time}</time>
           {isPinned ? (
-            <span className="d4-note-pin">
-              <IconPinFilled aria-hidden />
+            <D4Badge tone="warning" icon={<IconPinned aria-hidden />}>
               Fixada
+            </D4Badge>
+          ) : null}
+          <time className="d4-note-t">{time}</time>
+          {hasNoteActions && !editing ? (
+            <span className="d4-note-acts">
+              {canEdit || onAddToLog || canDelete ? (
+                <span className="d4-note-more">
+                  {canEdit ? d4Act("Editar nota", startEdit, <IconPencil aria-hidden />) : null}
+                  {onAddToLog
+                    ? d4Act("Registrar no negócio", () => onAddToLog(logContent ?? ""), <IconListCheck aria-hidden />)
+                    : null}
+                  {canDelete
+                    ? d4Act("Excluir nota", () => onDeleteNote?.(noteId as string), <IconTrash aria-hidden />, "danger")
+                    : null}
+                </span>
+              ) : null}
+              {onPinNote ? (
+                <button
+                  type="button"
+                  className="d4-btn"
+                  data-variant="icon"
+                  aria-pressed={!!isPinned}
+                  aria-label={isPinned ? "Desafixar nota" : "Fixar nota"}
+                  title={isPinned ? "Desafixar" : "Fixar"}
+                  onClick={() => onPinNote(isPinned ? null : (noteId ?? null))}
+                >
+                  {isPinned ? <IconPinned aria-hidden /> : <IconPin aria-hidden />}
+                </button>
+              ) : null}
             </span>
           ) : null}
-          {hasNoteActions && !editing ? <span className="d4-note-acts">{actionButtons}</span> : null}
         </div>
-        <div className="d4-note-body">{editing ? editorNode : content}</div>
+        {editing ? (
+          <div className="d4-note-edit">
+            <textarea
+              ref={textareaRef}
+              className="d4-note-ed"
+              value={draft}
+              rows={2}
+              disabled={saving}
+              aria-label="Editar nota"
+              onChange={(e) => {
+                setDraft(e.target.value);
+                e.target.style.height = "auto";
+                e.target.style.height = `${e.target.scrollHeight}px`;
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  e.preventDefault();
+                  cancelEdit();
+                } else if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  void saveEdit();
+                }
+              }}
+            />
+            <div className="d4-note-edacts">
+              <span className="d4-note-edhint">Enter salva · Esc cancela</span>
+              <button type="button" className="d4-btn" data-variant="ghost" disabled={saving} onClick={cancelEdit}>
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="d4-btn"
+                data-variant="primary"
+                disabled={saving || !draft.trim()}
+                onClick={() => void saveEdit()}
+              >
+                <IconCheck aria-hidden />
+                {saving ? "Salvando…" : "Salvar"}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="d4-note-body">
+            {(logContent && d4NoteBody(logContent, (d4Team ?? []).map((u) => u.name ?? ""))) || content}
+          </div>
+        )}
       </div>
     );
   }

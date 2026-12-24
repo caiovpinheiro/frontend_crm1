@@ -44,7 +44,8 @@ import {
 } from "@/lib/clipboard-image-caption";
 
 import { ActiveBotsButton } from "./active-bots-button";
-import { AudioRecorderButton, type AudioRecordState } from "./audio-recorder-button";
+import { AudioRecorderButton, type AudioRecordState, type AudioRecorderHandle } from "./audio-recorder-button";
+import { ComposerAutomationsButtonD4 } from "./composer-automations-d4";
 import {
   SESSION_CLOSED_TOAST,
   channelSwitchConfirmOptions,
@@ -307,6 +308,7 @@ export function Composer({
 
   // Ref para o textarea — exigido pelo useSlashMenu para movimentar o cursor
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const d4AudioRef = useRef<AudioRecorderHandle>(null);
   // Container do composer — usado para detectar clique-fora do slash menu.
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -970,7 +972,8 @@ export function Composer({
                   ? "Nota interna…"
                   : inputDisabled
                     ? "Sessão encerrada — use um template"
-                    : placeholder ?? "Escreva uma mensagem ou / para modelos..."
+                    : // Protótipo (d4.html, composer): "Mensagem"; a dica do "/" está na janela de Respostas.
+                    placeholder ?? "Mensagem"
               }
               disabled={inputDisabled}
               readOnly={busy}
@@ -1030,11 +1033,15 @@ export function Composer({
               enableCallPermission={enableCallPermission}
               showWhatsappTemplates={whatsappFeatures}
               showAttachments={attachmentsEnabled}
+              // Protótipo: sem microfone na barra; "Gravar áudio" fica no "+" (mesma gravação e envio).
+              onRecordAudio={!noteMode && attachmentsEnabled ? () => d4AudioRef.current?.start() : undefined}
             />
               </>
             )}
             {!noteMode && attachmentsEnabled && (
               <AudioRecorderButton
+                ref={d4AudioRef}
+                hideIdle
                 conversationId={conversationId}
                 channelId={selectedChannelId}
                 className="h-9 w-9 shrink-0"
@@ -1044,9 +1051,9 @@ export function Composer({
                 onBlocked={warnOutboundBlocked}
               />
             )}
+            {/* Protótipo (d4-jobs.js): engrenagem "Automações do contato" no lugar do robô. */}
             {!isAudioActive && contactId && (
-              <ActiveBotsButton
-                inline
+              <ComposerAutomationsButtonD4
                 contactId={contactId}
                 contactName={contactName}
                 conversationId={conversationId}

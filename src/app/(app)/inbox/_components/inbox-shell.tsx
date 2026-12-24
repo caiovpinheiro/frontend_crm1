@@ -16,6 +16,7 @@ import {
   InboxMobileCompactBar,
   InboxMobilePaneToggle,
 } from "./inbox-header-controls";
+import { InboxPageHeadD4 } from "./inbox-page-head-d4";
 
 /**
  * Tablet (768–1023 px): lista + conversa lado a lado; o contato abre numa
@@ -143,8 +144,9 @@ export function InboxShell({
   d4Header,
 }: {
   /**
-   * Nova interface (D4): sem faixa de título; o título e o resumo ficam na lista
-   * (`ConversationColumn.d4Title`), e a conversa e o contato começam no topo.
+   * Nova interface (D4): no computador e no tablet, faixa de título do protótipo
+   * (`.page-head`: "Inbox" + resumo das filas). No celular o título fica na lista
+   * (`ConversationColumn.d4Title`).
    */
   d4Header?: { title: string; subtitle?: string };
   pageHeader?: { icon: React.ReactNode; title: string };
@@ -221,7 +223,9 @@ export function InboxShell({
               headerCollapsed ? "gap-0" : d4Header ? undefined : "gap-4",
             )}
           >
-            {d4Header ? null : (
+            {d4Header ? (
+              <InboxPageHeadD4 title={d4Header.title} subtitle={d4Header.subtitle} />
+            ) : (
             <InboxCollapsiblePageHeader
               headerHydrated={headerHydrated}
               headerCollapsed={headerCollapsed}
@@ -343,7 +347,9 @@ export function InboxShell({
             headerCollapsed ? "gap-0" : d4Header ? undefined : "gap-4",
           )}
         >
-          {d4Header ? null : (
+          {d4Header ? (
+            <InboxPageHeadD4 title={d4Header.title} subtitle={d4Header.subtitle} />
+          ) : (
           <InboxCollapsiblePageHeader
             headerHydrated={headerHydrated}
             headerCollapsed={headerCollapsed}

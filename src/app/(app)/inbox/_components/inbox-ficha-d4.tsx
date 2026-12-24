@@ -44,7 +44,7 @@ export function InboxDealStageD4({
             ref={anchor}
             type="button"
             disabled={isPending || !canMove}
-            title={canMove ? undefined : "Sem permissão para mover entre etapas"}
+            title={canMove ? (current?.name ?? undefined) : "Sem permissão para mover entre etapas"}
             aria-haspopup="dialog"
             aria-expanded={open}
             aria-busy={isPending || undefined}

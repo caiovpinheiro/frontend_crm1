@@ -1,5 +1,5 @@
 import { memo, useState, useRef, useEffect, useCallback, type TouchEvent } from "react"
-import { IconPinFilled, IconRefresh } from "@tabler/icons-react"
+import { IconAlertCircle, IconBan, IconPinFilled, IconRefresh } from "@tabler/icons-react"
 import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { NoteRow } from "@/components/crm/chat-timeline"
@@ -58,6 +58,8 @@ export const MessageBubble = memo(function MessageBubble({
   onJumpToQuotedMessage,
   onResendMessage,
   d4ShowSender = false,
+  d4Head,
+  d4LastOut = false,
 }: MessageBubbleProps) {
   const d4 = useUiD4Active()
   const isOutgoing = message.type === "outgoing"
@@ -161,13 +163,24 @@ export const MessageBubble = memo(function MessageBubble({
     )
   }
 
+  // D4 (protótipo `.bub-del`): mensagem apagada pelo contato. O backend
+  // ainda não grava esse tipo — o ramo fica pronto para `messageType: "deleted"`.
+  const isDeleted = d4 && String(message.messageType ?? "").toLowerCase() === "deleted"
+  // D4: com botões, o horário continua no canto da última linha do texto
+  // (protótipo: `.bub-txt` com a meta, depois `.bub-btns`).
+  const d4BodyWithButtons = d4 && hasButtons && !timeOverMedia && !metaBelow
   const metaReserve =
-    !hasButtons && !timeOverMedia && !metaBelow ? (
+    (!hasButtons || d4BodyWithButtons) && !timeOverMedia && !metaBelow ? (
       <MetaReserve
         time={message.time}
         isOutgoing={isOutgoing}
-        status={isOutgoing ? message.status : undefined}
+        status={isOutgoing && !(d4 && message.status === "failed") ? message.status : undefined}
         isFavorited={message.isFavorited}
+        label={
+          d4 && d4LastOut && isOutgoing && message.status
+            ? ({ read: "Lida", delivered: "Entregue", sent: "Enviada" } as Record<string, string>)[message.status]
+            : undefined
+        }
       />
     ) : null
   const hasReactions = !!(message.reactions && message.reactions.length > 0)
@@ -315,6 +328,7 @@ export const MessageBubble = memo(function MessageBubble({
           ) : null}
           <BubbleBadges
             d4={d4}
+            d4Head={d4Head ?? true}
             message={message}
             isOutgoing={isOutgoing}
             isBot={isBot}
@@ -329,6 +343,7 @@ export const MessageBubble = memo(function MessageBubble({
               direction={message.replyTo.direction ?? "out"}
               senderName={message.replyTo.senderName ?? null}
               onLightBg={!isOutgoing}
+              d4={d4}
               messageId={message.replyTo.messageId ?? null}
               onJump={onJumpToQuotedMessage}
             />
@@ -336,12 +351,42 @@ export const MessageBubble = memo(function MessageBubble({
           {!isOutgoing && message.referral && isAdReferral(message.referral) ? (
             <AdReferralCard referral={message.referral} />
           ) : null}
+          {d4BodyWithButtons ? (
+            <>
+              <div className="d4-bub-body">
+                <MessageContent message={message} isOutgoing={isOutgoing} metaReserve={metaReserve} />
+                <BubbleMeta
+                  d4
+                  d4LastOut={d4LastOut}
+                  message={message}
+                  isOutgoing={isOutgoing}
+                  isBot={isBot}
+                  isCampaign={isCampaign}
+                  hasButtons={false}
+                  timeOverMedia={false}
+                  deliveryStale={deliveryStale}
+                />
+              </div>
+              <MessageButtons d4 buttons={message.buttons ?? []} onLightBg={!isOutgoing} />
+            </>
+          ) : (
+          <>
           {/* Conteúdo: mídia (áudio/imagem/vídeo/documento) ou texto */}
-          <MessageContent message={message} isOutgoing={isOutgoing} metaReserve={metaReserve} />
+          {isDeleted ? (
+            <span className="d4-bub-txt">
+              <span className="d4-bub-del">
+                <IconBan aria-hidden />
+                Mensagem apagada
+              </span>
+              {metaReserve}
+            </span>
+          ) : (
+            <MessageContent message={message} isOutgoing={isOutgoing} metaReserve={metaReserve} />
+          )}
           {/* Botões de resposta rápida (interactive/template) — cards
               empilhados abaixo do corpo, estilo WhatsApp/V0. */}
           {message.buttons && message.buttons.length > 0 && (
-            <MessageButtons buttons={message.buttons} onLightBg={!isOutgoing} />
+            <MessageButtons d4={d4} buttons={message.buttons} onLightBg={!isOutgoing} />
           )}
           {/* Horário + ticks. Sem botões, overlay no spacer do texto
               (canto inferior direito — padrão WhatsApp Web).
@@ -349,6 +394,7 @@ export const MessageBubble = memo(function MessageBubble({
               COM botões, entra em fluxo abaixo deles. */}
           <BubbleMeta
             d4={d4}
+            d4LastOut={d4LastOut}
             message={message}
             isOutgoing={isOutgoing}
             isBot={isBot}
@@ -358,6 +404,8 @@ export const MessageBubble = memo(function MessageBubble({
             below={metaBelow}
             deliveryStale={deliveryStale}
           />
+          </>
+          )}
           {/* Badge de reação: sobrepõe a borda inferior (não o horário, que
               fica à direita). z-index acima do card seguinte; o parent tem
               overflow visible + margem pra não clipar. */}
@@ -389,7 +437,28 @@ export const MessageBubble = memo(function MessageBubble({
 
       {/* Falha de envio: "Reenviar" cria uma NOVA mensagem com o mesmo
           conteúdo (texto ou reuse da mídia) — paridade com o ChatWindow. */}
-      {isOutgoing && message.status === "failed" && onResendMessage ? (
+      {d4 && isOutgoing && message.status === "failed" ? (
+        <div className="d4-bub-fail" role="group" aria-label="Falha de envio">
+          <span title={message.sendError || undefined}>
+            <IconAlertCircle aria-hidden />
+            Não enviada
+            {message.sendError ? <span className="d4-sr">: {message.sendError}</span> : null}
+          </span>
+          {onResendMessage ? (
+            <button
+              type="button"
+              className="d4-bub-retry"
+              onClick={(e) => {
+                e.stopPropagation()
+                onResendMessage(message)
+              }}
+            >
+              <IconRefresh aria-hidden />
+              Tentar de novo
+            </button>
+          ) : null}
+        </div>
+      ) : isOutgoing && message.status === "failed" && onResendMessage ? (
         <button
           type="button"
           onClick={(e) => {
