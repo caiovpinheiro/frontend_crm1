@@ -197,3 +197,5 @@
 .ui-d4 .d4-ix-msheet > * { flex: 1 1 auto; min-height: 0; }
 /* dentro da folha, a ficha tem os 20 px e o raio 28 do protótipo (o celular comum usa 14/20) */
 .ui-d4 .d4-ix-msheet .d4-ficha[data-d4-part="cas-in"] { padding: 20px; border-radius: 28px; box-shadow: none; }
+/* "Criado em" na linha: 14/400 na cor do texto (protótipo `td:nth-child(8)`), não o cinza de legenda. */
+.ui-d4 .d4-dl [data-d4-col="createdAt"] > .d4-meta { color: var(--foreground); font: 400 0.875rem/1.25rem var(--font-sans); }
