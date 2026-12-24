@@ -29,8 +29,10 @@ export function ContactMobileCards({
   onEdit,
   onOpenLead,
   openingLeadId,
+  jobTitleFieldId,
   headerMenu,
 }: {
+  jobTitleFieldId?: string;
   headerMenu?: React.ReactNode;
   items: ContactListItemDto[];
   selected: Set<string>;
@@ -74,7 +76,7 @@ export function ContactMobileCards({
                   <D4Avatar size="md" name={c.name} seed={c.id} imageUrl={c.avatarUrl ?? undefined} srLabel={false} />
                   <span className="d4-mct-t">
                     <span className="d4-mct-name">{c.name}</span>
-                    <span className="d4-meta">{c.email ?? "Sem e-mail"}</span>
+                    <span className="d4-meta">{(jobTitleFieldId ? c.customFields?.[jobTitleFieldId]?.trim() : "") || c.email || "Sem e-mail"}</span>
                   </span>
                 </button>
                 <span className="d4-meta d4-mct-r" title="Dado pendente: a API da lista ainda não devolve a última interação.">—</span>

@@ -146,6 +146,8 @@ import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4Avatar, D4Tag, firstNameD4, formatCalendarDateD4, splitTagsD4 } from "@/components/crm/d4";
 
 const DEFAULT_PER_PAGE = 25;
+/** Protótipo: 50 por página na nova interface. */
+const DEFAULT_PER_PAGE_D4 = 50;
 type ViewMode = CardsTableView;
 type Segment = "todos" | "clientes" | "leads" | "sem-resp";
 
@@ -409,7 +411,12 @@ export default function V2ContactsClientPage() {
   const [sortBy, setSortBy] = useState<SortField>("createdAt");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useState(DEFAULT_PER_PAGE);
+  const [perPage, setPerPage] = useState(d4 ? DEFAULT_PER_PAGE_D4 : DEFAULT_PER_PAGE);
+  // A nova interface é ativada depois da 1ª renderização: o padrão (50) vale enquanto a pessoa não escolheu outro.
+  const perPageChosen = useRef(false);
+  useEffect(() => {
+    if (!perPageChosen.current) setPerPage(d4 ? DEFAULT_PER_PAGE_D4 : DEFAULT_PER_PAGE);
+  }, [d4]);
   const [createOpen, setCreateOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [columnsOpen, setColumnsOpen] = useState(false);
@@ -577,6 +584,10 @@ export default function V2ContactsClientPage() {
 
   const customColumns = useMemo(
     () => buildCustomColumns(fieldDefsQuery.data ?? []),
+    [fieldDefsQuery.data],
+  );
+  const jobTitleFieldId = useMemo(
+    () => (fieldDefsQuery.data ?? []).find((f) => /^(cargo|job.?title|fun[cç][aã]o)$/i.test(f.name.trim()) || /^(cargo|fun[cç][aã]o)$/i.test(f.label.trim()))?.id,
     [fieldDefsQuery.data],
   );
   const nativeColumnsForUi = useMemo(() => (d4 ? NATIVE_COLUMNS : NATIVE_COLUMNS.filter((c) => !c.d4Only)), [d4]);
@@ -1010,6 +1021,7 @@ export default function V2ContactsClientPage() {
             onEdit={requestEdit}
             onOpenLead={openLead}
             openingLeadId={openingLeadId}
+            jobTitleFieldId={jobTitleFieldId}
             headerMenu={d4 ? actionsMenu : undefined}
           />
         )}
@@ -1027,7 +1039,7 @@ export default function V2ContactsClientPage() {
           onPrev={() => setPage((p) => Math.max(1, p - 1))}
           onNext={() => setPage((p) => Math.min(lastPage, p + 1))}
           perPage={perPage}
-          onPerPageChange={(value) => { setPerPage(value); setPage(1); }}
+          onPerPageChange={(value) => { perPageChosen.current = true; setPerPage(value); setPage(1); }}
         />
         </div>
         {selected.size > 0 && d4 && (
@@ -1826,10 +1838,13 @@ function ContactRowIdentity({
   contact: c,
   onEdit,
   d4 = false,
+  jobTitleFieldId,
 }: {
   contact: ContactListItemDto;
   onEdit: (c: ContactListItemDto) => void;
   d4?: boolean;
+  /** Campo personalizado "Cargo" (a API não tem campo nativo de cargo). */
+  jobTitleFieldId?: string;
 }) {
   if (d4) {
     // Nova interface: avatar de 36 px com o canal no canto (K01/K02).
@@ -1852,7 +1867,11 @@ function ContactRowIdentity({
           >
             {c.name}
           </button>
-          <span className="d4-caption" title={c.email ?? undefined}>{c.email ?? "Sem e-mail"}</span>
+          {(() => {
+            const job = jobTitleFieldId ? c.customFields?.[jobTitleFieldId]?.trim() : "";
+            const sub = job || c.email;
+            return <span className="d4-caption" title={sub ?? undefined}>{sub ?? "Sem e-mail"}</span>;
+          })()}
         </div>
       </div>
     );
@@ -1882,9 +1901,11 @@ function ContactRowIdentity({
 
 function CardsView({
   view = "cards",
-  items, selected, allChecked, someChecked, onToggleAll, onToggleOne, columns: allColumns, getWidth, setWidth, sortBy, sortOrder, onSort, onEdit, onOpenLead, openingLeadId, headerMenu,
+  items, selected, allChecked, someChecked, onToggleAll, onToggleOne, columns: allColumns, getWidth, setWidth, sortBy, sortOrder, onSort, onEdit, onOpenLead, openingLeadId, jobTitleFieldId, headerMenu,
 }: {
+  /** Só D4: o ⋯ da página fica no canto do cabeçalho da tabela (no cabeçalho da página não cabe a 1440 com busca de 299px e chips inteiros). */
   headerMenu?: React.ReactNode;
+  jobTitleFieldId?: string;
   view?: CardsTableView;
   items: ContactListItemDto[];
   selected: Set<string>;
@@ -1977,7 +1998,7 @@ function CardsView({
             <span className={d4 ? "d4-ct-check" : undefined} onClick={(e) => e.stopPropagation()}>
               <CheckboxGlass checked={isSelected} onChange={() => onToggleOne(c.id)} aria-label={`Selecionar ${c.name}`} touchTarget />
             </span>
-            <ContactRowIdentity contact={c} onEdit={onEdit} d4={d4} />
+            <ContactRowIdentity contact={c} onEdit={onEdit} d4={d4} jobTitleFieldId={jobTitleFieldId} />
             {columns.map((col) => (
               <div key={col.key} data-col={d4 ? col.key : undefined} className="min-w-0">
                 {(d4 ? contactCellD4(col.key, c) : undefined) ?? col.cell(c)}
@@ -2000,6 +2021,7 @@ function CardsView({
     <>
       <ContactMobileCards
         headerMenu={headerMenu}
+        jobTitleFieldId={jobTitleFieldId}
         items={items}
         selected={selected}
         allChecked={allChecked}
@@ -2047,7 +2069,7 @@ function CardsView({
                   <span className={d4 ? "d4-ct-check" : undefined} onClick={(e) => e.stopPropagation()}>
                     <CheckboxGlass checked={isSelected} onChange={() => onToggleOne(c.id)} aria-label={`Selecionar ${c.name}`} touchTarget />
                   </span>
-                  <ContactRowIdentity contact={c} onEdit={onEdit} d4={d4} />
+                  <ContactRowIdentity contact={c} onEdit={onEdit} d4={d4} jobTitleFieldId={jobTitleFieldId} />
                   {columns.map((col) => (
                     <div key={col.key} data-col={d4 ? col.key : undefined} className="min-w-0">
                       {(d4 ? contactCellD4(col.key, c) : undefined) ?? col.cell(c)}

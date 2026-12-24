@@ -319,9 +319,15 @@ function StageFlow({ stage, d4 = false }: { stage: PipelineProgressStage; d4?: b
             <span className="d4-fn-in" data-zero={entered > 0 ? undefined : ""} title={ENTERED_TITLE}>
               {`${entered > 0 ? `+${formatCount(entered)}` : "0"} ${entered === 1 ? "entrou" : "entraram"}`}
             </span>
-            <span className="d4-fn-out">
-              {`${exited > 0 ? `−${formatCount(exited)}` : "0"} ${exited === 1 ? "saiu" : "saíram"}`}
-            </span>
+            {stage.exited == null ? (
+              <span className="d4-fn-out" data-pending title="A API não devolveu as saídas da etapa">
+                saíram: pendente
+              </span>
+            ) : (
+              <span className="d4-fn-out">
+                {`${exited > 0 ? `−${formatCount(exited)}` : "0"} ${exited === 1 ? "saiu" : "saíram"}`}
+              </span>
+            )}
             <span className="d4-fn-lost" data-funnel-lost data-zero={lost > 0 ? undefined : ""} title={LOST_FROM_STAGE_TITLE}>
               {`${formatCount(lost)} ${lost === 1 ? "perda" : "perdas"}`}
             </span>
@@ -529,6 +535,9 @@ function D4StageColumn({ stage }: { stage: PipelineProgressStage }) {
                 ? `${stage.passThrough.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% passagem`
                 : "0 entraram"}
           </span>
+          <span className="d4-fn-out" data-pending title="A API não devolveu as saídas da etapa">
+            saíram: pendente
+          </span>
           <MetricLink href={stage.href} className="d4-fn-lost" >
             <span data-zero={lost > 0 ? undefined : ""}>{`${formatCount(lost)} ${lost === 1 ? "perda" : "perdas"}`}</span>
           </MetricLink>
@@ -560,9 +569,11 @@ function D4SummaryColumn({ summary }: { summary: PipelineProgressSummary }) {
           {summary.lostIsStock ? (
             <>
               <span className="d4-meta">na etapa hoje</span>
-              {sent > 0 ? (
+              {summary.lostSentInPeriod == null ? (
+                <span className="d4-meta" data-pending title="A API não devolveu os enviados no período">enviados: dado pendente</span>
+              ) : (
                 <span className="d4-meta">{`+${formatCount(sent)} ${sent === 1 ? "enviado" : "enviados"} no período`}</span>
-              ) : null}
+              )}
             </>
           ) : null}
         </span>
@@ -850,7 +861,7 @@ export function PipelineProgress({
 
   const subtitle = (
     <>
-      {hasFlow
+      {hasFlow || d4
         ? "Estoque aberto, entradas e saídas por etapa"
         : "Estoque aberto, entradas e perdas por etapa"}
       {period?.label ? (
@@ -1027,7 +1038,7 @@ export function PipelineProgress({
             Funil e progresso
           </h2>
           <p className="mt-0.5 font-body text-[11px] text-[var(--pipeline-text-muted)]">
-            {hasFlow
+            {hasFlow || d4
               ? "Estoque aberto, entradas e saídas por etapa"
               : "Estoque aberto, entradas e perdas por etapa"}
             {period?.label ? (

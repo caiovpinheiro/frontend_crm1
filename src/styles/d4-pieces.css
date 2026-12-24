@@ -3742,9 +3742,11 @@
 .ui-d4 .d4-save-ck > input:disabled { cursor: default; }
 
 /* Dashboard · Organizar (protótipo .dz-org-help e .dz-org, d4-dash.css 35-52) */
-.ui-d4 .d4-dz-orghelp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; background: var(--d-tile); color: var(--d-tile-fg); font: var(--d-type-label); }
+.ui-d4 .d4-dz-orghelp { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; background: var(--d-tile); color: var(--d-tile-fg); font: var(--d-type-label); }
 .ui-d4 .d4-dz-orghelp > svg { width: 16px; height: 16px; flex: none; }
-.ui-d4 .d4-dz-orghelp > p { margin: 0; flex: 1 1 auto; min-width: 0; }
+.ui-d4 .d4-dz-orghelp > p { margin: 0; flex: 1 1 0; min-width: 0; }
+.ui-d4 .d4-dz-orghelp > .d4-btn { flex: none; white-space: nowrap; }
+@media (max-width: 1100px) { .ui-d4 .d4-dz-orghelp { flex-wrap: wrap; } .ui-d4 .d4-dz-orghelp > p { flex: 1 1 100%; } }
 .ui-d4 .d4-dz-orghelp > .d4-btn-primary { margin-left: 0; }
 .ui-d4 .d4-dz-orgbar { position: absolute; top: 6px; left: 6px; z-index: 20; display: flex; align-items: center; gap: 4px; max-width: calc(100% - 12px); padding: 4px 4px 4px 10px; border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--elev-1); }
 .ui-d4 .d4-dz-orglabel { min-width: 0; margin-right: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--d-type-label); }
@@ -3766,3 +3768,12 @@
 .ui-d4 .d4-dz-hm-scale > .d4-dz-hm-c { width: 22px; height: 14px; }
 .ui-d4 .d4-dz-hm-scale > span:first-child { margin-right: 4px; }
 .ui-d4 .d4-dz-hm-scale > span:last-child { margin-left: 4px; }
+
+/* Funil: dado que a API ainda não devolveu (saíram, enviados no período) */
+.ui-d4 .d4-fn-out[data-pending], .ui-d4 .d4-meta[data-pending] { color: var(--muted-foreground); font-style: italic; }
+
+/* Funil: as colunas ocupam a altura do card (sem faixa vazia embaixo quando a célula é mais alta que o conteúdo) */
+.ui-d4 .d4-fn { flex: 1 1 auto; min-height: 0; }
+.ui-d4 .d4-fn-main { grid-template-rows: auto minmax(0, 1fr); }
+.ui-d4 .d4-fn-scroll { display: flex; flex-direction: column; min-height: 0; }
+.ui-d4 .d4-fn-cols { flex: 1 1 auto; }

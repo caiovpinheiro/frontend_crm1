@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { IconLayoutGrid, IconList, IconSearch } from "@tabler/icons-react";
+import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
 
@@ -32,7 +33,8 @@ export function D4SegmentChips({ chips, label, className, trailing }: { chips: D
           aria-disabled={c.pending || undefined}
           title={c.pending ? "Dado pendente: o backend ainda não devolve este filtro." : undefined}
           onClick={() => {
-            if (!c.pending) c.onSelect();
+            if (c.pending) toast.info(`“${c.label}”: dado pendente, o backend ainda não devolve este filtro.`);
+            else c.onSelect();
           }}
         >
           <span>{c.label}</span>

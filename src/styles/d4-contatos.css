@@ -5,7 +5,7 @@
 .ui-d4 .d4-chip { display: inline-flex; align-items: center; gap: 6px; height: var(--d-control); padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); white-space: nowrap; cursor: pointer; }
 .ui-d4 .d4-chip:hover { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-chip[aria-pressed="true"] { background: var(--d-selected); color: var(--primary-text); font-weight: 600; outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
-.ui-d4 .d4-chip[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-chip[aria-disabled="true"] { cursor: help; }
 .ui-d4 .d4-chip:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-chip .d4-count { min-width: 20px; height: 20px; }
 .ui-d4 .d4-chip:not([aria-pressed="true"]) .d4-count { background: var(--d-tile); color: var(--d-tile-fg); }
@@ -118,14 +118,14 @@
 .ui-d4 .d4-ct-list [data-d4-part="list-row"] > * { padding: 0 var(--d4-ct-pad); min-width: 0; }
 .ui-d4 .d4-ct-list [data-d4-part="list-row"] > .d4-ct-check { padding: 0; }
 .ui-d4 .d4-ct-list [data-d4-part="list-row"] > [data-col] { font: 400 0.875rem/1.25rem var(--font-sans); color: var(--foreground); overflow: hidden; }
-.ui-d4 .d4-ct-list [data-d4-part="list-row"] > [data-col] > span.block { white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font: inherit; color: inherit; overflow-wrap: anywhere; }
+.ui-d4 .d4-ct-list [data-d4-part="list-row"] > [data-col] > span.block { white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; font: inherit; color: inherit; overflow-wrap: anywhere; }
 .ui-d4 .d4-ct-list [data-col="lastInteraction"], .ui-d4 .d4-ct-list [data-col="contacts"], .ui-d4 .d4-ct-list [data-col="deals"] { text-align: right; }
 /* texto de célula: sempre 14/20; "Sem …" no mesmo tamanho, em cinza */
-.ui-d4 .d4-cell-txt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font: inherit; }
+.ui-d4 .d4-cell-txt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; overflow-wrap: anywhere; font: inherit; }
 .ui-d4 .d4-cell-muted { font: inherit; color: var(--muted-foreground); }
 .ui-d4 .d4-ct-list [data-col] > .d4-meta:not(.d4-ct-time) { font: inherit; }
 /* nome: no máximo 2 linhas, nome inteiro na dica; subtítulo (e-mail) 1 linha cinza */
-.ui-d4 .d4-ct-list .d4-list-name-btn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+.ui-d4 .d4-ct-list .d4-list-name-btn { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; white-space: normal; overflow-wrap: anywhere; text-align: left; }
 .ui-d4 .d4-ct-list .d4-list-deal { gap: 0; }
 /* seleção: caixa só no hover/foco ou com seleção; sem coluna dedicada */
 .ui-d4 .d4-ct-check { display: block; width: 100%; min-width: 0; padding: 0; }
@@ -194,6 +194,10 @@
   .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-find .d4-fbtn { min-width: 48px; }
 }
 @media (min-width: 768px) { .ui-d4 .d4-mct { display: none; } }
+/* seta de ordenação: só ao passar o mouse/foco ou com ordenação ativa */
+.ui-d4 .d4-ct-list > :first-child button[aria-sort="none"] > svg { opacity: 0; transition: opacity 120ms; }
+.ui-d4 .d4-ct-list > :first-child button[aria-sort="none"]:hover > svg, .ui-d4 .d4-ct-list > :first-child button[aria-sort="none"]:focus-visible > svg { opacity: 1; }
+@media (hover: none) { .ui-d4 .d4-ct-list > :first-child button[aria-sort="none"] > svg { opacity: 0.6; } }
 .ui-d4 .d4-ct-hmenu { display: flex; justify-content: flex-end; align-items: center; min-width: 0; }
 .ui-d4 .d4-ct-hmenu .d4-btn { width: 32px; height: 32px; min-height: 0; padding: 0; }
 .ui-d4 .d4-ct-menurow { display: flex; justify-content: flex-end; padding: 0 0 8px; }

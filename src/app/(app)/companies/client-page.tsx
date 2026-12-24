@@ -125,6 +125,7 @@ import type {
 } from "@/features/directory-v2/api";
 
 const DEFAULT_PER_PAGE = 25;
+const DEFAULT_PER_PAGE_D4 = 50;
 type ViewMode = CardsTableView;
 
 const SEGMENTS: {
@@ -299,7 +300,12 @@ export default function V2CompaniesClientPage() {
   const [filterCity, setFilterCity] = useState("");
   const [filterIndustry, setFilterIndustry] = useState("");
   const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useState(DEFAULT_PER_PAGE);
+  const [perPage, setPerPage] = useState(d4 ? DEFAULT_PER_PAGE_D4 : DEFAULT_PER_PAGE);
+  // A nova interface é ativada depois da 1ª renderização: o padrão (50) vale enquanto a pessoa não escolheu outro.
+  const perPageChosen = useRef(false);
+  useEffect(() => {
+    if (!perPageChosen.current) setPerPage(d4 ? DEFAULT_PER_PAGE_D4 : DEFAULT_PER_PAGE);
+  }, [d4]);
   const [createOpen, setCreateOpen] = useState(false);
   const [columnsOpen, setColumnsOpen] = useState(false);
   const [editing, setEditing] = useState<CompanyListItemDto | null>(null);
@@ -580,7 +586,6 @@ export default function V2CompaniesClientPage() {
               </button>
             ),
           }}
-          menu={!d4}
           menuSlot={actionsMenu}
         />
         }
@@ -658,7 +663,6 @@ export default function V2CompaniesClientPage() {
         )}
 
         <div className={LIST_PAGE_PANE_CLASS}>
-        {d4 && (query.error || displayItems.length === 0 || view === "cards") ? <div className="d4-ct-menurow">{actionsMenu}</div> : null}
         {query.error && d4 ? (
           <D4State
             kind="error"
@@ -719,7 +723,6 @@ export default function V2CompaniesClientPage() {
             sortOrder={sortOrder}
             onSort={toggleSort}
             onEdit={requestEdit}
-            headerMenu={d4 ? actionsMenu : undefined}
           />
         )}
 
@@ -735,7 +738,7 @@ export default function V2CompaniesClientPage() {
           onPrev={() => setPage((p) => Math.max(1, p - 1))}
           onNext={() => setPage((p) => Math.min(lastPage, p + 1))}
           perPage={perPage}
-          onPerPageChange={(value) => { setPerPage(value); setPage(1); }}
+          onPerPageChange={(value) => { perPageChosen.current = true; setPerPage(value); setPage(1); }}
         />
         </div>
         {selected.size > 0 && d4 && (
@@ -1166,9 +1169,8 @@ function ColumnsDialog({
 
 function CardsView({
   view = "cards",
-  items, selected, allChecked, someChecked, onToggleAll, onToggleOne, columns, getWidth, setWidth, sortBy, sortOrder, onSort, onEdit, headerMenu,
+  items, selected, allChecked, someChecked, onToggleAll, onToggleOne, columns, getWidth, setWidth, sortBy, sortOrder, onSort, onEdit,
 }: {
-  headerMenu?: React.ReactNode;
   view?: CardsTableView;
   items: CompanyListItemDto[];
   selected: Set<string>;
@@ -1222,7 +1224,7 @@ function CardsView({
             </div>
           );
         })}
-        {d4 ? <span className="d4-ct-hmenu"><span className="d4-sr">Ações</span>{headerMenu}</span> : <ListColumnLabel align="right">Ações</ListColumnLabel>}
+        {d4 ? <span className="d4-sr">Ações</span> : <ListColumnLabel align="right">Ações</ListColumnLabel>}
     </>
   );
 

@@ -70,6 +70,8 @@ const GRID_CONFIG = {
  * conteúdo soma essa diferença ao virar linhas.
  */
 const D4_GRID_GAP = 20;
+/** Altura salva só vale (D4, pilha) se passar do conteúdo por mais que um degrau de linha da grade. */
+const FLOW_KEEP_SLACK_PX = 24;
 export const D4_GRID_EXTRA_PX = D4_GRID_GAP - DASHBOARD_GRID_MARGIN[1];
 export const D4_GRID_CONFIG = {
   ...GRID_CONFIG,
@@ -239,18 +241,28 @@ export function SortableWidgetGrid({
   // Só na exibição (o salvo não muda; ao organizar, voltam as larguras e
   // alturas reais): cards crescem para as colunas vazias da linha e a altura
   // segue o conteúdo, sem passar do `h` salvo (ver displayLayoutForContent).
-  const shownLayout = useMemo(
-    () =>
-      organizing
-        ? visibleLayout
-        : displayLayoutForContent(
-            fillRowGaps(visibleLayout, DASHBOARD_GRID_COLS),
-            contentRows,
-            DASHBOARD_GRID_COLS,
-          ),
-    [organizing, visibleLayout, contentRows],
-  );
+  /** D4 (>= desktop) fora do Organizar: pilha pela altura do conteúdo (ver o ramo `flow` abaixo). */
+  const flow = d4 && isDesktop && !disabled && !organizing;
+  /** Só exibição: alturas (em linhas) que o Organizar precisa para o conteúdo não ficar cortado sob a barra do card. */
+  const [orgGrow, setOrgGrow] = useState<ReadonlyMap<string, number>>(() => new Map());
+  const shownLayout = useMemo(() => {
+    if (organizing) {
+      return visibleLayout.map((item) => {
+        const grow = orgGrow.get(item.i);
+        return grow && grow > item.h ? { ...item, h: grow } : item;
+      });
+    }
+    return displayLayoutForContent(
+      fillRowGaps(visibleLayout, DASHBOARD_GRID_COLS),
+      flow ? new Map<string, number>() : contentRows,
+      DASHBOARD_GRID_COLS,
+    );
+  }, [organizing, visibleLayout, contentRows, orgGrow, flow]);
+  /** Altura natural (px) de cada card, medida no modo leitura. */
+  const [naturalPx, setNaturalPx] = useState<ReadonlyMap<string, number>>(() => new Map());
   const layoutRef = useRef(layout);
+  const flowRef = useRef(flow);
+  flowRef.current = flow;
   const gridRootRef = useRef<HTMLDivElement | null>(null);
   const interactingRef = useRef(false);
   const applyingRef = useRef(false);
@@ -302,7 +314,9 @@ export function SortableWidgetGrid({
       }
     });
     setContentRows((prev) => (sameRows(prev, rows) ? prev : rows));
-    if (grew) commit(grown, "auto");
+    setNaturalPx((prev) => (sameRows(prev, natural) ? prev : natural));
+    // D4 em pilha: a altura vem do conteúdo; nada é gravado (nem local).
+    if (grew && !flowRef.current) commit(grown, "auto");
   }, [commit, extraPx]);
 
   const hasWidth = width > 0;
@@ -328,6 +342,28 @@ export function SortableWidgetGrid({
       heightTimer.current = null;
     };
   }, [disabled, organizing, isDesktop, mounted, hasWidth, ids, measureContent]);
+
+  // D4: ao entrar em Organizar a barra do card ocupa o topo da célula; a exibição cresce o `h` (nada é
+  // gravado) para o conteúdo não ficar cortado. Não encolhe nada; ao sair, a grade volta ao conteúdo.
+  useEffect(() => {
+    if (!organizing || !d4 || disabled || !isDesktop || !mounted || !hasWidth) {
+      setOrgGrow((prev) => (prev.size === 0 ? prev : new Map()));
+      return undefined;
+    }
+    const t = setTimeout(() => {
+      const natural = measureNaturalHeights(gridRootRef.current);
+      const grow = new Map<string, number>();
+      natural.forEach((measured, id) => {
+        if (!(measured > 0)) return;
+        const item = layoutRef.current.find((entry) => entry.i === id);
+        if (!item) return;
+        const px = measured + extraPx;
+        if (px > gridCellHeightPx(item.h) + 8) grow.set(id, contentRowsForPx(px, item.minH ?? 2));
+      });
+      setOrgGrow(grow);
+    }, 400);
+    return () => clearTimeout(t);
+  }, [organizing, d4, disabled, isDesktop, mounted, hasWidth, extraPx]);
 
   async function requestRemove(id: string) {
     if (!onRemove) return;
@@ -478,6 +514,17 @@ export function SortableWidgetGrid({
   if (disabled || !isDesktop) {
     return (
       <>
+        {organizing && d4 ? (
+          <div className="d4-dz-orghelp" role="note">
+            <p>Use as setas do card para reordenar.</p>
+            {d4Actions}
+            {onDoneOrganizing ? (
+              <button type="button" className="d4-btn d4-btn-primary" onClick={onDoneOrganizing}>
+                Concluir organização
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         <div
           className={cn("negocios-grid-fluid min-w-0", FLUID_GRID_CLASS, d4 && "d4-dz-fluid")}
           data-fluid-grid={`<${FLUID_GRID_BREAKPOINT}`}
@@ -500,6 +547,51 @@ export function SortableWidgetGrid({
         </div>
         {confirmDialog}
       </>
+    );
+  }
+
+  if (flow) {
+    // D4 fora do Organizar (protótipo): cada card tem a altura do conteúdo, empilhados com 20 px; ordem,
+    // colunas e larguras são as do layout salvo. Altura salva bem maior que o conteúdo (gráfico
+    // redimensionado) é respeitada. A grade de 24 px só existe no Organizar.
+    const bounds = Array.from(new Set(shownLayout.flatMap((item) => [item.y, item.y + item.h]))).sort((x, y) => x - y);
+    const line = (y: number) => bounds.indexOf(y) + 1;
+    const savedById = new Map(visibleLayout.map((item) => [item.i, item]));
+    return (
+      <div
+        ref={(node) => {
+          gridRootRef.current = node;
+          (containerRef as { current: HTMLDivElement | null }).current = node;
+        }}
+        className="d4-dz-flow min-w-0"
+        data-d4-flow=""
+        style={{
+          display: "grid",
+          gridTemplateColumns: `repeat(${DASHBOARD_GRID_COLS}, minmax(0, 1fr))`,
+          gap: D4_GRID_GAP,
+        }}
+      >
+        {shownLayout.map((item) => {
+          const saved = savedById.get(item.i);
+          const savedPx = saved ? saved.h * (D4_GRID_CONFIG.rowHeight + D4_GRID_GAP) - D4_GRID_GAP : 0;
+          const natural = naturalPx.get(item.i) ?? 0;
+          const keep = natural > 0 && savedPx > natural + FLOW_KEEP_SLACK_PX;
+          return (
+            <div
+              key={item.i}
+              className="min-h-0 min-w-0"
+              style={{
+                gridColumn: `${item.x + 1} / span ${item.w}`,
+                gridRow: `${line(item.y)} / ${line(item.y + item.h)}`,
+                minHeight: keep ? savedPx : undefined,
+              }}
+            >
+              {gridCell(item.i)}
+            </div>
+          );
+        })}
+        {confirmDialog}
+      </div>
     );
   }
 

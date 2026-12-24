@@ -155,3 +155,10 @@
 .ui-d4 .d4-dz-range-row { display: flex; align-items: flex-end; gap: 8px; color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-dz-range-row > label { display: grid; flex: 1; gap: 2px; min-width: 0; }
 .ui-d4 .d4-dz-range-row .d4-fld-ctl { height: 36px; min-width: 0; }
+
+/* Dashboard (protótipo .dz-head): busca estreita; o espaço que sobra fica entre o período e as abas */
+@media (min-width: 1280px) {
+  .ui-d4 .d4-dz-head .d4-ph-find:has(.d4-per-trigger):has(.d4-ph-search) { justify-content: flex-start; min-width: 0; }
+  .ui-d4 .d4-dz-head .d4-ph-search { flex: 0 0 auto; }
+  .ui-d4 .d4-dz-head .d4-ph .d4-ph-search .d4-search { flex: 0 0 215px; width: 215px; }
+}

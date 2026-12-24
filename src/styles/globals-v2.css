@@ -399,6 +399,12 @@
     --nav-rail-inset: 1rem; /* p-4 / top-4 */
   }
 }
+/* Nova interface: o cabeçalho das telas começa a 12px da borda (protótipo); a rail mantém o inset. */
+@media (min-width: 761px) {
+  :root.ui-d4 {
+    --d4-page-top-inset: 0.75rem;
+  }
+}
 html[data-nav-expanded="true"] {
   --nav-rail-w: 220px;
 }
@@ -501,7 +507,8 @@ html[data-nav-expanded="true"] {
    igual. Mobile (sem rail) usa o mesmo gutter dos dois lados.
    Especificidade `.v2-root .v2-screen` vence `p-*` / `gap-*` do Tailwind. */
 .v2-root .v2-screen {
-  padding-top: var(--nav-rail-inset, 0.75rem);
+  /* `--d4-page-top-inset` só existe na nova interface (definido abaixo); na clássica vale o inset de sempre. */
+  padding-top: var(--d4-page-top-inset, var(--nav-rail-inset, 0.75rem));
   padding-bottom: var(--nav-rail-inset, 0.75rem);
   padding-right: var(--page-gutter);
   padding-left: var(--page-gutter);
