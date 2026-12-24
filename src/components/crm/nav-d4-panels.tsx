@@ -9,6 +9,18 @@
 import Link from "next/link";
 import { useRef, useState, type ComponentType, type ReactNode } from "react";
 import {
+  IconApps,
+  IconArrowsShuffle,
+  IconBuilding,
+  IconBulb,
+  IconChartBar,
+  IconClipboardList,
+  IconFolders,
+  IconMail,
+  IconPhone,
+  IconRobot,
+  IconSend,
+  IconUsersGroup,
   IconBellOff,
   IconChecks,
   IconLogout,
@@ -38,6 +50,26 @@ export interface NavTile {
   count?: number;
 }
 
+/**
+ * Glifos do protótipo (kit/data.js e EXTRA_NAV de d4.html) por destino. O
+ * catálogo do menu guarda os ícones da interface atual; na D4 vale este mapa e,
+ * para destino sem par aqui, o ícone do catálogo.
+ */
+const PROTO_TILE_ICON: Record<string, NavTile["icon"]> = {
+  companies: IconBuilding,
+  email: IconMail,
+  "bwipo-keeps": IconBulb,
+  campaigns: IconSend,
+  reports: IconChartBar,
+  calls: IconPhone,
+  "ai-agents": IconRobot,
+  demands: IconFolders,
+  distribution: IconArrowsShuffle,
+  logs: IconClipboardList,
+  "whatsapp-groups": IconUsersGroup,
+  widgets: IconApps,
+};
+
 const isOn = (pathname: string, href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
 /** Grade de blocos do "Mais" (3 colunas). Configurações fecha a lista, como no protótipo. */
@@ -53,7 +85,9 @@ export function NavMoreTiles({
   const all: NavTile[] = [...tiles, { key: "settings", title: "Configurações", href: "/settings", icon: IconSettings }];
   return (
     <nav className="d4-tiles" aria-label="Outras seções">
-      {all.map(({ key, title, href, icon: Icon, count = 0 }) => (
+      {all.map(({ key, title, href, icon, count = 0 }) => {
+        const Icon = PROTO_TILE_ICON[key] ?? icon;
+        return (
         <Link
           key={key}
           href={href}
@@ -78,7 +112,8 @@ export function NavMoreTiles({
             ) : null}
           </span>
         </Link>
-      ))}
+        );
+      })}
     </nav>
   );
 }
