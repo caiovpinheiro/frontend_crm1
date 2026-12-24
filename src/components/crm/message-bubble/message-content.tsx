@@ -312,11 +312,13 @@ function CaptionText({
   isOutgoing: boolean
   metaReserve?: ReactNode
 }) {
+  const d4 = useUiD4Active()
   return (
     <TextWithMeta
       metaReserve={metaReserve}
       className={cn(
-        "d4-bub-cap text-[13px]",
+        d4 && "d4-bub-cap",
+        "text-[13px]",
         !isOutgoing && "text-[var(--chat-bubble-received-text)]",
       )}
     >
