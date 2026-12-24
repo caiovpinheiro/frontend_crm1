@@ -28,13 +28,14 @@ import {
   D4FichaFields,
   D4FichaHighlight,
   D4FichaList,
+  D4FichaMissingAlert,
   D4FichaRow,
   D4FichaTabs,
   d4DealTone,
   d4FichaWide,
-  d4FilledSummary,
   type D4FichaBlockProps,
 } from "@/components/crm/d4/d4-ficha"
+import { D4FieldMissing, D4FieldValue } from "@/components/crm/d4/d4-field-value"
 import { D4DealCompanyName, D4DealNextAction, D4DealQuickActions } from "@/components/crm/d4-deal-actions"
 import { Row } from "@/components/crm/aside-row"
 import { CopyValueButton } from "@/components/crm/copy-value-button"
@@ -253,6 +254,8 @@ interface DealDetailPanelProps {
     highlightRules?: unknown[] | null;
     /** Highlight já resolvido pelo backend — preferir sobre re-resolver. */
     highlight?: { severity: string; label: string } | null;
+    /** Campo obrigatório. Só quando a API devolver (ponto de backend: os campos do painel ainda não trazem). */
+    required?: boolean;
   }[]
   /**
    * Seção de produtos do negócio (line items). Renderizada no fim da
@@ -420,7 +423,6 @@ export function DealDetailPanel({
   const [activeSidebarTab, setActiveSidebarTab] = useState<SidebarTab>("perfil")
   // D4: blocos recolhíveis da lateral (como na ficha do contato; começam abertos).
   const [contactSectionOpen, setContactSectionOpen] = useState(true)
-  const [dealFieldsSectionOpen, setDealFieldsSectionOpen] = useState(true)
 
   // Toggle foco ↔ compacto (compartilhado com contact-aside via localStorage).
   const [viewMode, setViewMode] = useAsideViewMode()
@@ -1019,9 +1021,11 @@ export function DealDetailPanel({
     const canEdit = !!field.entityType && !!field.entityId
     const colors = hl ? SEVERITY_COLORS[hl.severity as HighlightSeverity] : null
     const badge = hl && colors ? <D4FichaHighlight label={hl.label} bg={colors.bg} fg={colors.text} border={colors.border} /> : undefined
-    const empty = !currentValue || currentValue === "—"
+    const empty = !currentValue || !currentValue.trim() || currentValue === "—"
+    const required = !!field.required
+    const shown = badge ?? <D4FieldValue type={field.type} value={currentValue} />
     return (
-      <D4FichaField key={field.fieldId} label={field.label} empty={empty}>
+      <D4FichaField key={field.fieldId} label={field.label} empty={empty} required={required}>
         {canEdit ? (
           <InlineFieldEditor
             fieldId={field.fieldId}
@@ -1036,10 +1040,13 @@ export function DealDetailPanel({
             textClassName="d4-ficha-val"
             placeholder="Sem valor"
             d4Pencil
-            displayNode={badge}
+            displayNode={shown}
+            d4EmptyNode={required ? <D4FieldMissing /> : undefined}
           />
+        ) : empty ? (
+          required ? <D4FieldMissing /> : <span className="d4-ficha-val d4-ficha-empty">Sem valor</span>
         ) : (
-          badge ?? <span className={cn("d4-ficha-val", empty && "d4-ficha-empty")}>{empty ? "Sem valor" : currentValue}</span>
+          <span className="d4-ficha-val">{shown}</span>
         )}
       </D4FichaField>
     )
@@ -1047,10 +1054,13 @@ export function DealDetailPanel({
   // Página do negócio: "Campos do negócio" sempre aparece (vazio, com o resumo e a engrenagem), salvo se escondido na configuração.
   const showDealFieldsD4 = !sectionHiddenMap["campos"]
   const dealFieldsTotalD4 = customFieldsSlot?.length ?? 0
-  const dealFieldsFilledD4 = (customFieldsSlot ?? []).filter((f) => {
-    const v = fieldValues[f.fieldId] ?? f.value
-    return !!v && v !== "—" && v.trim() !== ""
-  }).length
+  // Protótipo: sem o contador "N de N preenchidos"; o aviso lista os obrigatórios sem valor.
+  const dealFieldsMissingD4 = (customFieldsSlot ?? [])
+    .filter((f) => {
+      const v = fieldValues[f.fieldId] ?? f.value
+      return !!f.required && (!v || v === "—" || v.trim() === "")
+    })
+    .map((f) => f.label)
   const dealOpenD4 = String(deal.status ?? "OPEN").toUpperCase() === "OPEN"
   const stageProbabilityD4 = sortedFunnel?.[currentSegIdx]?.winProbability ?? null
   // Protótipo `dealPage`: bloco "Negócio" (valor, criado em) e, logo abaixo, "Campos do negócio".
@@ -1099,9 +1109,7 @@ export function DealDetailPanel({
           <D4FichaBlock
             title="Campos do negócio"
             icon={<IconForms />}
-            summary={dealFieldsTotalD4 > 0 ? d4FilledSummary(dealFieldsFilledD4, dealFieldsTotalD4) : undefined}
-            open={dealFieldsSectionOpen}
-            onToggle={() => setDealFieldsSectionOpen((v) => !v)}
+            className="d4-ficha-cf"
             actions={
               resolvedDealConfig ? (
                 <D4FichaButton
@@ -1115,6 +1123,7 @@ export function DealDetailPanel({
             }
           >
             {dealConfigOpen && resolvedDealConfig ? <div className="d4-ficha-config">{resolvedDealConfig}</div> : null}
+            <D4FichaMissingAlert labels={dealFieldsMissingD4} />
             {customFieldGroups.map((g) => {
               const list = <D4FichaFields>{g.fields.map(dealFieldRowD4)}</D4FichaFields>
               if (!g.title) return <div key={g.id}>{list}</div>

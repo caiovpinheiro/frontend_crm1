@@ -537,6 +537,8 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
         entityId: f._eid,
         highlightRules: f.highlightRules ?? null,
         highlight: f.highlight ?? null,
+        // Obrigatório: só quando a API devolver (ponto de backend).
+        required: (f as { required?: boolean }).required === true,
       }));
   }, [dealContact, dealDetail?.dealPanelFields, dealContactId, resolvedDealId]);
 

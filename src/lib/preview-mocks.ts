@@ -1344,6 +1344,31 @@ function parseMockBody(init?: RequestInit): Record<string, unknown> {
    ROUTER
 ══════════════════════════════════════════════════════════════════ */
 
+/** Campos do negócio do painel na prévia: o mesmo conjunto do protótipo; nos negócios ímpares, "Origem do lead" (obrigatório) fica vazio. */
+function dealPanelFieldsMock(index: number) {
+  const f = (fieldId: string, label: string, type: string, value: string | null, extra: { options?: string[]; required?: boolean } = {}) => ({
+    fieldId,
+    name: fieldId,
+    label,
+    type,
+    options: extra.options ?? [],
+    required: extra.required ?? false,
+    value,
+    highlightRules: [],
+    highlight: null,
+  });
+  return [
+    f("cf-origem", "Origem do lead", "SELECT", index % 2 ? null : "Site", { options: ["Site", "Indicação", "Instagram"], required: true }),
+    f("cf-data", "Data prevista de implantação", "DATE", "2027-01-18"),
+    f("cf-usuarios", "Número de usuários", "NUMBER", "12"),
+    f("cf-link", "Link da proposta", "URL", index % 2 ? "https://propostas.bwipo.com.br/clinica-sorriso-v3" : null),
+    f("cf-decisor", "Decisor envolvido", "BOOLEAN", "false", { required: true }),
+    f("cf-modulos", "Módulos de interesse", "MULTI_SELECT", index % 2 ? '["Inbox","Pipeline"]' : '["Inbox"]', { options: ["Inbox", "Pipeline", "Automações"] }),
+    f("cf-valor", "Valor da implantação", "TEXT", null),
+    f("cf-concorrente", "Concorrente na disputa", "TEXT", null),
+  ];
+}
+
 function enrichDeal(d: typeof DEALS[number]) {
   const stage   = STAGES.find((s) => s.id === d.stageId)  ?? STAGES[0];
   const contact = CONTACTS.find((c) => c.id === d.contactId) ?? null;
@@ -2213,7 +2238,14 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
   {
     test: (u) => /^\/api\/deals\/[^/]+$/.test(u.pathname),
     handler: (u) => {
-      const deal = DEALS.find((d) => d.id === u.pathname.split("/")[3]) ?? DEALS[0];
+      const id = u.pathname.split("/")[3];
+      // Negócio do board (Flow/Kanban): devolve o próprio card, para o painel casar com o negócio ativo.
+      const boardDeals = BOARD_STAGES.flatMap((s) => s.deals.map((d) => ({ ...d, stageId: s.id, pipelineId: "pl-1" })));
+      const boardIndex = boardDeals.findIndex((d) => d.id === id || String(d.number) === id);
+      if (boardIndex >= 0) {
+        return { ...boardDeals[boardIndex], customFields: {}, lostReason: null, dealPanelFields: dealPanelFieldsMock(boardIndex) };
+      }
+      const deal = DEALS.find((d) => d.id === id) ?? DEALS[0];
       const contact = CONTACTS.find((c) => c.id === deal.contactId) ?? CONTACTS[0];
       return {
         ...enrichDeal(deal),
@@ -2225,6 +2257,9 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
         },
         customFields: {},
         lostReason: deal.lostReason,
+        // Campos do negócio do painel (Flow e página do negócio), como no protótipo (`d4-f1.js`).
+        // `required` ainda não vem da API real: aqui serve para conferir o asterisco e o "Falta preencher".
+        dealPanelFields: dealPanelFieldsMock(DEALS.indexOf(deal)),
       };
     },
   },

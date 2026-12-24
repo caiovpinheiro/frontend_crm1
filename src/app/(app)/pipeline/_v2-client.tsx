@@ -1775,6 +1775,8 @@ export default function KanbanV2ClientPage({
               entityId: f._eid,
               highlightRules: f.highlightRules ?? null,
               highlight: f.highlight ?? null,
+              // Obrigatório: só quando a API devolver (ponto de backend).
+              required: (f as { required?: boolean }).required === true,
             }));
         })()}
         connection={dealConnection}

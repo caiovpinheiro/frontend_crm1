@@ -241,7 +241,9 @@ describe("ContactAside (D4)", () => {
     } as unknown as Contact;
     render(wrap(<ContactAside contact={dois} />));
     const campos = screen.getByRole("region", { name: "Campos do negócio" });
-    expect(within(campos).getByRole("button", { name: /Campos do negócio/ }).getAttribute("aria-expanded")).toBe("true");
+    // Protótipo: sem a seta de recolher; as linhas já aparecem.
+    expect(within(campos).queryByRole("button", { name: /Campos do negócio/ })).toBeNull();
+    expect(within(campos).getByText("Educação")).toBeTruthy();
   });
 
   it("recolher um bloco esconde só o conteúdo dele", () => {
@@ -402,21 +404,34 @@ describe("ContactAside (D4) — ações rápidas, Dados e Próxima ação", () =
     expect(within(nx).getByRole("button", { name: "Agendar ação" })).toBeTruthy();
   });
 
-  it("Campos do negócio: resumo 'N de M preenchidos'", () => {
+  it("Campos do negócio: caixa interna, obrigatório, Sim/Não, pílulas, link e data por extenso, sem contador", () => {
     const comCampos = {
       ...contact,
       panelFields: [
-        { fieldId: "f1", label: "Segmento", value: "Educação", type: "TEXT", entityType: "deal", entityId: "d1" },
-        { fieldId: "f2", label: "Decisor", value: "", type: "TEXT", entityType: "deal", entityId: "d1" },
+        { fieldId: "f1", label: "Segmento", value: "", type: "TEXT", required: true, entityType: "deal", entityId: "d1" },
+        { fieldId: "f2", label: "Decisor", value: "false", type: "BOOLEAN", entityType: "deal", entityId: "d1" },
+        { fieldId: "f3", label: "Módulos", value: '["Inbox","Pipeline"]', type: "MULTI_SELECT", entityType: "deal", entityId: "d1" },
+        { fieldId: "f4", label: "Proposta", value: "https://exemplo.com/p-103", type: "URL", entityType: "deal", entityId: "d1" },
+        { fieldId: "f5", label: "Implantação", value: "2027-01-18", type: "DATE", entityType: "deal", entityId: "d1" },
+        { fieldId: "f6", label: "Concorrente", value: "", type: "TEXT", entityType: "deal", entityId: "d1" },
       ],
     } as unknown as Contact;
     render(wrap(<ContactAside contact={comCampos} />));
     const campos = screen.getByRole("region", { name: "Campos do negócio" });
-    // Aberto por padrão (protótipo): as linhas aparecem e o resumo não.
-    expect(within(campos).getByText("Segmento")).toBeTruthy();
+    expect(campos.classList.contains("d4-ficha-cf")).toBe(true);
     expect(campos.querySelector(".d4-ficha-sum")).toBeNull();
-    fireEvent.click(within(campos).getByRole("button", { name: /Campos do negócio/ }));
-    expect(campos.querySelector(".d4-ficha-sum")?.textContent).toBe("1 de 2 preenchido");
+    expect(campos.textContent).not.toMatch(/preenchid/);
+    expect(within(campos).getByRole("status").textContent).toBe("Falta preencher: Segmento");
+    expect(campos.querySelector(".d4-ficha-fld[data-missing] .d4-ficha-req")).toBeTruthy();
+    expect(within(campos).getByText("Obrigatório")).toBeTruthy();
+    expect(within(campos).getByText("Não")).toBeTruthy();
+    expect(campos.textContent).not.toMatch(/false/);
+    expect([...campos.querySelectorAll(".d4-fv-opt")].map((o) => o.textContent)).toEqual(["Inbox", "Pipeline"]);
+    const link = within(campos).getByRole("link", { name: /exemplo\.com\/p-103/ });
+    expect(link.getAttribute("href")).toBe("https://exemplo.com/p-103");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+    expect(within(campos).getByText("18 de janeiro de 2027")).toBeTruthy();
+    expect(within(campos).getByText("Sem valor")).toBeTruthy();
   });
 });
 

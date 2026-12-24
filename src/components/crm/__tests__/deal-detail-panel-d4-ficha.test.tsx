@@ -255,7 +255,7 @@ describe("DealDetailPanel (D4) — ações rápidas, Próxima ação e Negócio 
     expect(titulos).toEqual(["Próxima ação", "Negócio", "Campos do negócio", "Contato"]);
   });
 
-  it("Negócio: empresa principal e #id no canto; Campos do negócio com 'N de M preenchidos'", () => {
+  it("Negócio: empresa principal e #id no canto; Campos do negócio sem o contador 'N de M preenchidos'", () => {
     d4Acts.companies = [
       { companyId: "c2", isPrimary: false, company: { name: "Outra" } },
       { companyId: "c1", isPrimary: true, company: { name: "Clínica Sorriso Ltda" } },
@@ -265,7 +265,9 @@ describe("DealDetailPanel (D4) — ações rápidas, Próxima ação e Negócio 
     expect(within(block).getByText(/Clínica Sorriso Ltda/)).toBeTruthy();
     expect(block.querySelector(".d4-ficha-acts .d4-ficha-num")).toBeTruthy();
     const campos = screen.getByRole("region", { name: "Campos do negócio" });
-    expect(campos.querySelector(".d4-ficha-sum")?.textContent).toBe("1 de 2 preenchido");
+    expect(campos.querySelector(".d4-ficha-sum")).toBeNull();
+    expect(campos.textContent).not.toMatch(/preenchid/);
+    expect(within(campos).queryByRole("button", { name: /^Campos do negócio/ })).toBeNull();
   });
 
   it("negócio ganho: Próxima ação diz que está encerrado, sem Agendar", () => {

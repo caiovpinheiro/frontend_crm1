@@ -142,6 +142,45 @@
 .ui-d4 .d4-ficha-morebtn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-ficha-morebtn > svg { flex: none; width: 16px; height: 16px; }
 
+/* ── Painel "Campos do negócio" (protótipo `.f1-sec.f1-sec-ix`, o mesmo na Inbox, no Flow e na página do negócio) ──
+   Bloco tingido (--d-canvas, raio 16, 14 de padding); dentro, a caixa branca com as linhas de 61 px
+   (6 + rótulo 16 + valor 32 + 6 + divisor 1). Cabeçalho sem seta: ícone, título e engrenagem. */
+.ui-d4 .d4-ficha-blk.d4-ficha-cf { background: var(--d-canvas); box-shadow: none; }
+.ui-d4 .d4-ficha-cf .d4-ficha-blk-head { min-height: 32px; gap: 8px; }
+.ui-d4 .d4-ficha-cf .d4-ficha-blk-head > h2 { flex: 1 1 auto; }
+/* Protótipo (`.blk h3 > :last-child { margin-left: auto }`): o título fica junto da engrenagem, o ícone à esquerda. */
+.ui-d4 .d4-ficha-cf .d4-ficha-blk-head > h2 > span:last-child { margin-left: auto; }
+.ui-d4 .d4-ficha-cf .d4-ficha-blk-head > .d4-ficha-acts { margin: 0; }
+.ui-d4 .d4-ficha-cf .d4-ficha-c { display: grid; gap: 10px; min-width: 0; }
+.ui-d4 .d4-ficha-cf .d4-ficha-flds { border-radius: 16px; background: var(--card); overflow: hidden; }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld { gap: 0; padding: 6px 4px 6px 12px; }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld[data-missing] { background: var(--status-warning-soft); }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld > dt { align-items: center; }
+.ui-d4 .d4-ficha-cf .d4-ficha-req { margin-left: 2px; }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld > dd { min-height: 32px; flex-wrap: nowrap; }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld-edit { margin: 0 0 0 auto; }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld-edit[data-d4-add] { color: var(--primary-text); }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld > dd .group > span[data-legend-measure] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; font: inherit; text-align: left; }
+.ui-d4 .d4-ficha-cf .d4-ficha-morebtn { margin-left: 0; }
+.ui-d4 .d4-ficha-alert { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--status-warning-soft); color: var(--foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-ficha-alert > svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--status-warning-fg); }
+.ui-d4 .d4-ficha-alert > span { min-width: 0; overflow-wrap: anywhere; }
+/* Valor por tipo (d4-field-value.tsx; protótipo `.f1-bool`, `.f1-opt`, `.f1-link`, `.badge[data-tone=warning]`). */
+.ui-d4 .d4-fv-bool { display: inline-flex; align-items: center; gap: 6px; }
+.ui-d4 .d4-fv-bool > svg { flex: none; width: 16px; height: 16px; color: var(--muted-foreground); }
+.ui-d4 .d4-fv-bool[data-on="true"] > svg { color: var(--status-success-fg); }
+.ui-d4 .d4-fv-opts { display: inline-flex; flex-wrap: nowrap; gap: 4px; min-width: 0; }
+.ui-d4 .d4-fv-opt { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--d-work); color: var(--foreground); font: 500 0.75rem/1rem var(--font-sans); white-space: nowrap; }
+.ui-d4 a.d4-fv-link { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; border-radius: 8px; color: var(--primary-text); text-decoration: underline; text-underline-offset: 3px; }
+.ui-d4 a.d4-fv-link > svg { flex: none; width: 16px; height: 16px; }
+.ui-d4 a.d4-fv-link > span:not(.d4-sr) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 a.d4-fv-link:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-fv-missing { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 10px; border-radius: var(--radius-pill); background: var(--status-warning-soft); color: var(--status-warning-fg); font: 500 0.75rem/1rem var(--font-sans); font-style: normal; }
+.ui-d4 .d4-fv-missing > svg { flex: none; width: 14px; height: 14px; }
+@media (max-width: 767px), (pointer: coarse) {
+  .ui-d4 .d4-ficha-cf .d4-ficha-fld-edit { margin: 0 0 0 auto; }
+}
+
 /* ── Informação rastreada (tracked-info-section.tsx, mesma peça das duas interfaces) ── */
 .ui-d4 .d4-ficha-track > div { margin: 0; padding: 0; border: 0; }
 .ui-d4 .d4-ficha-track > div > button { align-items: center; margin: 0; padding: 0; border-radius: 6px; }
