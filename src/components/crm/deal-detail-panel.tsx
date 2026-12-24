@@ -424,6 +424,8 @@ export function DealDetailPanel({
   const [activeSidebarTab, setActiveSidebarTab] = useState<SidebarTab>("perfil")
   // D4: blocos recolhíveis da lateral (como na ficha do contato; começam abertos).
   const [contactSectionOpen, setContactSectionOpen] = useState(true)
+  // D4: ≡ do protótipo (Organizar seções) deixa as alças de arrastar à vista.
+  const [organizeD4, setOrganizeD4] = useState(false)
 
   // Toggle foco ↔ compacto (compartilhado com contact-aside via localStorage).
   const [viewMode, setViewMode] = useAsideViewMode()
@@ -1681,12 +1683,13 @@ export function DealDetailPanel({
                       contactName={deal.name}
                       phone={dealNative["phone"] ?? deal.phone}
                       email={dealNative["email"] ?? deal.email}
+                      organize={{ on: organizeD4, onToggle: () => setOrganizeD4((v) => !v) }}
                     />
                   ) : null}
                   <DragDropContext onDragEnd={handleSidebarDragEnd}>
                     <Droppable droppableId="sidebar-sections">
                       {(droppableProvided) => (
-                        <div ref={droppableProvided.innerRef} {...droppableProvided.droppableProps} className="d4-ficha-stack">
+                        <div ref={droppableProvided.innerRef} {...droppableProvided.droppableProps} className="d4-ficha-stack" data-d4-organize={organizeD4 || undefined}>
                           {tabbedSections.map((sectionId, index) => (
                             <Draggable key={sectionId} draggableId={sectionId} index={index}>
                               {(provided, snapshot) => (

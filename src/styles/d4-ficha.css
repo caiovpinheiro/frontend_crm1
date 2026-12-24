@@ -14,6 +14,12 @@
 .ui-d4 .d4-ficha-quick > .d4-btn { height: 32px; background: var(--secondary); box-shadow: none; text-decoration: none; }
 .ui-d4 .d4-ficha-quick > .d4-btn:hover { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-ficha-quick > .d4-btn:disabled { opacity: 0.5; }
+/* ≡ do protótipo (`.so-open`, btn-ghost btn-icon btn-sm): 32×32 sem fundo, empurrado para a direita da linha. */
+.ui-d4 .d4-ficha-quick > .d4-btn.d4-ficha-so { width: 32px; margin-left: auto; padding: 0; background: transparent; }
+.ui-d4 .d4-ficha-quick > .d4-btn.d4-ficha-so:hover { background: var(--d-chrome-hover); }
+.ui-d4 .d4-ficha-quick > .d4-btn.d4-ficha-so[aria-pressed="true"] { background: var(--d-selected); color: var(--primary-text); }
+/* Organizando: as alças de arrastar ficam à vista (sem precisar do hover). */
+.ui-d4 .d4-ficha-stack[data-d4-organize] .d4-ficha-grip { opacity: 1; }
 
 /* ── Cabeçalho do contato (`.aside-head`) ── */
 .ui-d4 .d4-ficha-head { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
@@ -296,6 +302,7 @@
   .ui-d4 .d4-ficha-fld > dd .group > button[data-legend-measure] { min-height: 44px; margin-block: -12px; }
   .ui-d4 .d4-ficha-morebtn { min-height: 44px; }
   .ui-d4 .d4-ficha-quick > .d4-btn { min-height: 44px; }
+  .ui-d4 .d4-ficha-quick > .d4-btn.d4-ficha-so { width: 44px; }
   .ui-d4 .d4-ficha-nx .d4-btn { min-height: 44px; }
 }
 

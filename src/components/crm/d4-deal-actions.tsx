@@ -13,7 +13,7 @@
  */
 import * as React from "react";
 import { useSession } from "next-auth/react";
-import { IconCalendarEvent, IconCalendarPlus, IconCheck, IconClock, IconMail, IconPhone, IconAlertTriangle } from "@tabler/icons-react";
+import { IconCalendarEvent, IconCalendarPlus, IconCheck, IconClock, IconLayoutList, IconMail, IconPhone, IconAlertTriangle } from "@tabler/icons-react";
 
 import { ActivityComposer } from "@/components/crm/activities/activity-composer";
 import { D4FichaBlock } from "@/components/crm/d4/d4-ficha";
@@ -91,11 +91,18 @@ export function D4DealQuickActions({
   dealTitle,
   phone,
   email,
-}: Omit<DealTaskTarget, "dealId"> & { dealId?: string | null; phone?: string | null; email?: string | null }) {
+  organize,
+}: Omit<DealTaskTarget, "dealId"> & {
+  dealId?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  /** Protótipo `.so-open` (≡, d4-so.js): organizar as seções da lateral. Aqui liga o arrastar que a ficha já tem. */
+  organize?: { on: boolean; onToggle: () => void };
+}) {
   const [composerOpen, setComposerOpen] = React.useState(false);
   const tel = phone?.trim() || null;
   const mail = email?.trim() && email.includes("@") ? email.trim() : null;
-  if (!tel && !mail && !dealId) return null;
+  if (!tel && !mail && !dealId && !organize) return null;
   return (
     <div className="d4-ficha-quick" role="group" aria-label="Ações rápidas">
       <CallAction dealId={dealId ?? null} phone={tel} contactId={contactId} />
@@ -132,6 +139,19 @@ export function D4DealQuickActions({
             />
           ) : null}
         </>
+      ) : null}
+      {organize ? (
+        <button
+          type="button"
+          className="d4-btn d4-ficha-btn d4-ficha-so"
+          data-variant="icon"
+          aria-label={organize.on ? "Concluir organização das seções" : "Organizar seções desta lateral"}
+          aria-pressed={organize.on}
+          title={organize.on ? "Concluir" : "Organizar seções"}
+          onClick={organize.onToggle}
+        >
+          <IconLayoutList aria-hidden />
+        </button>
       ) : null}
     </div>
   );

@@ -932,6 +932,8 @@ export function ContactAside({
 
   // Aba ativa (Perfil por padrão — é o conteúdo primário do operador).
   const [activeTab, setActiveTab] = useState<AsideTab>("perfil")
+  // D4: ≡ do protótipo (Organizar seções) deixa as alças de arrastar à vista.
+  const [organizeD4, setOrganizeD4] = useState(false)
 
   // Toggle foco ↔ compacto (persiste em localStorage, compartilhado com deal-detail).
   const [viewMode, setViewMode] = useAsideViewMode()
@@ -1549,6 +1551,7 @@ export function ContactAside({
                 dealTitle={activeDeal?.title}
                 phone={native("phone", contact.phone)}
                 email={native("email", contact.email)}
+                organize={{ on: organizeD4, onToggle: () => setOrganizeD4((v) => !v) }}
               />
             ) : null}
             <DragDropContext onDragEnd={handleDragEnd}>
@@ -1558,6 +1561,7 @@ export function ContactAside({
                     ref={droppableProvided.innerRef}
                     {...droppableProvided.droppableProps}
                     className="d4-ficha-stack"
+                    data-d4-organize={organizeD4 || undefined}
                   >
                     {tabbedSections.map((sectionId, index) => (
                       <Draggable key={sectionId} draggableId={sectionId} index={index}>
