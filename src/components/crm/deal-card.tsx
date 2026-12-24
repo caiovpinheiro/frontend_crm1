@@ -108,6 +108,8 @@ export interface Deal {
   } | null
   /** Data do ganho/perda, ISO ("Ganho · 08/12"). */
   closedAt?: string | null
+  /** Campos marcados para o card (board `cardFields`, marcação `customFields.kanbanCard`). Só a nova interface mostra. */
+  cardFields?: { fieldId: string; label: string; type?: string | null; value: string | null }[]
 }
 
 interface DealCardProps {

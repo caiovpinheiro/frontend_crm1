@@ -155,6 +155,29 @@ export function D4FieldValue({ type, value }: { type?: string | null; value: str
   return <>{raw}</>;
 }
 
+/**
+ * Valor em uma linha de texto, para o chip do card do Kanban (protótipo `d4-f1.js`, `plain`):
+ * Sim/Não, data por extenso, opções separadas por vírgula, número no formato brasileiro e link sem o protocolo.
+ * Vazio: `null` (o chip não aparece).
+ */
+export function d4FieldPlainText(type: string | null | undefined, value: string | null | undefined): string | null {
+  const raw = (value ?? "").trim();
+  if (!raw) return null;
+  const t = (type ?? "TEXT").toUpperCase();
+  if (t === "BOOLEAN") {
+    const on = d4ParseBool(raw);
+    return on === null ? raw : on ? "Sim" : "Não";
+  }
+  if (t === "DATE") return d4DateLong(raw);
+  if (t === "MULTI_SELECT") return d4MultiOptions(raw).join(", ") || null;
+  if (t === "NUMBER" || t === "DECIMAL") {
+    const n = Number(raw);
+    return Number.isFinite(n) ? n.toLocaleString("pt-BR") : raw;
+  }
+  if (t === "URL") return raw.replace(/^https?:\/\//i, "").replace(/\/$/, "");
+  return raw;
+}
+
 /** Selo "Obrigatório" do campo obrigatório sem valor (protótipo `.badge[data-tone=warning]`). */
 export function D4FieldMissing() {
   return (

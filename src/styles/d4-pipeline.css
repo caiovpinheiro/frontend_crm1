@@ -113,3 +113,15 @@
   .ui-d4 .d4-fl-aside .d4-hero-tools { height: 38px; align-items: flex-start; }
   .ui-d4 .d4-fl-aside .d4-hero-top { gap: 0; }
 }
+
+/* Card do Kanban · campos do card (protótipo `.f1-chips`/`.f1-chip`, d4-f1.css l.71–75 e d4-b.css l.1060, 1111, 1123–1125):
+   linha de 22 px sem quebra; chip com fundo de campo, ícone cinza, "Nome:" cinza que encurta e o valor sempre à vista.
+   Só aparece com `cardFields` do board (ponto de backend); fora da conta da altura mínima do card. */
+.ui-d4 .d4-deal > .d4-kc-flds { display: flex; flex-wrap: nowrap; gap: 4px 6px; min-width: 0; height: 22px; overflow: hidden; }
+.ui-d4 .d4-kc-fld { display: inline-flex; flex: 0 1 auto; align-items: center; gap: 4px; min-width: 0; max-width: 100%; height: 22px; padding: 0 8px; box-sizing: border-box; overflow: hidden; border-radius: var(--radius-tag, 8px); background: var(--d-field); color: var(--foreground); font: 500 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-kc-fld > svg { flex: none; width: 16px; height: 16px; color: var(--muted-foreground); }
+.ui-d4 .d4-kc-fld-k { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); font-weight: 400; }
+.ui-d4 .d4-kc-fld-v { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (min-width: 761px) and (pointer: fine) {
+  .ui-d4 .d4-kc-fld { padding: 0 6px; font-size: 0.6875rem; }
+}

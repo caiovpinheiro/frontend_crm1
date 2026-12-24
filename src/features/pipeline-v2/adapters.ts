@@ -249,6 +249,7 @@ function buildDealCard(deal: BoardDealDto): Deal {
     nextActivity: deal.nextActivity,
     automationRun: deal.automationRun,
     closedAt: deal.closedAt,
+    cardFields: deal.cardFields,
   };
 }
 
