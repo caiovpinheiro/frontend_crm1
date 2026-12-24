@@ -881,7 +881,7 @@ export function SalesHubView({
       tabIndex={-1}
     >
       {d4 ? (
-        // Uma linha só: etapas (rolam) | total da seleção, ordenação e atualizar.
+        // Protótipo `.b-fl-rib`: só as etapas; total, ordenação e atualizar ficam no topo da fila.
         <div className="d4-fl-bar">
           <StageRibbon
             stages={funnelStages}
@@ -892,25 +892,6 @@ export function SalesHubView({
             d4
             selectedValue={formatCurrency(queueStageHeader.totalValue)}
           />
-          <div className={cn("d4-fl-tools", activeDeal && "max-md:hidden")}>
-            <p className="d4-flq-sum" title={`Valor total em ${queueStageHeader.name}`}>
-              <span className="d4-flq-sum-l">Total<span className="d4-sr"> em {queueStageHeader.name}:</span></span>{" "}
-              {formatCurrency(queueStageHeader.totalValue)}
-            </p>
-            <DealQueueSortMenu sortMode={sortMode} onSortModeChange={onSortModeChange} compact />
-            {onRefreshQueue ? (
-              <button
-                type="button"
-                className="d4-btn d4-ix-tool"
-                aria-label={queueRefreshing ? "Sincronizando fila…" : "Atualizar fila"}
-                title={queueRefreshing ? "Sincronizando fila…" : "Atualizar fila"}
-                onClick={onRefreshQueue}
-                disabled={queueRefreshing}
-              >
-                <IconRefresh aria-hidden className={queueRefreshing ? "animate-spin" : undefined} />
-              </button>
-            ) : null}
-          </div>
         </div>
       ) : (
         <StageRibbon
@@ -966,8 +947,33 @@ export function SalesHubView({
           aria-busy={d4 && queueRefreshing ? true : undefined}
         >
           {d4 ? (
-            // Nome e contagem já estão na etapa marcada: aqui só o título para o leitor de tela.
-            <h2 className="d4-sr d4-flq-title">{queueStageHeader.name}</h2>
+            // Protótipo `.b-fl-qhead` + `.b-fl-qtools`: "Todos 12" e o total; embaixo, ordenação e atualizar.
+            <>
+              <header className="d4-flq-head">
+                <h2 className="d4-flq-title">{queueStageHeader.name}</h2>
+                <span className="d4-count">{queueStageHeader.count}</span>
+                <p className="d4-flq-sum" title={`Valor total em ${queueStageHeader.name}`}>
+                  <span className="d4-sr">Total em {queueStageHeader.name}: </span>
+                  {formatCurrency(queueStageHeader.totalValue)}
+                </p>
+              </header>
+              <div className="d4-flq-tools">
+                <DealQueueSortMenu sortMode={sortMode} onSortModeChange={onSortModeChange} fullWidth />
+                {onRefreshQueue ? (
+                  <button
+                    type="button"
+                    className="d4-btn d4-flq-ref"
+                    data-variant="ghost"
+                    aria-label={queueRefreshing ? "Sincronizando fila…" : "Atualizar fila"}
+                    title={queueRefreshing ? "Sincronizando fila…" : "Atualizar fila"}
+                    onClick={onRefreshQueue}
+                    disabled={queueRefreshing}
+                  >
+                    <IconRefresh aria-hidden className={queueRefreshing ? "animate-spin" : undefined} />
+                  </button>
+                ) : null}
+              </div>
+            </>
           ) : (
           <header className="relative shrink-0 border-b border-[var(--glass-border-subtle)] bg-[var(--glass-bg-strong)] px-3 py-2.5 backdrop-blur">
             <div className="flex items-center justify-between gap-2">
