@@ -443,6 +443,9 @@ export function DealDetailPanel({
   })
   // Nova interface (D4): cabeçalho do negócio do protótipo (heroBody).
   const d4 = useUiD4Active()
+  // D4: o shell já tem o único <main> da página; a coluna da conversa vira <section> com nome
+  // (sem `main` dentro de `main`, axe). A clássica segue com <main>.
+  const PaneTag = d4 ? "section" : "main"
   const toggleHeroCollapsed = useCallback(() => {
     setHeroCollapsed((v) => {
       try {
@@ -824,7 +827,7 @@ export function DealDetailPanel({
           >
             {loadingAside}
             {!isMobile && <div aria-hidden className="w-2" />}
-            <main
+            <PaneTag
               aria-label={d4 && loadError ? "Conversa" : "Carregando conversa"}
               aria-busy={d4 && loadError ? undefined : "true"}
               className={cn(
@@ -841,7 +844,7 @@ export function DealDetailPanel({
               ) : (
                 <ConversationThreadSkeleton />
               )}
-            </main>
+            </PaneTag>
           </div>
         </div>
       </div>
@@ -2314,7 +2317,7 @@ export function DealDetailPanel({
               crmOnly (gaveta SalesHub): só a coluna CRM. */}
           {!crmOnly && (!isMobile || mobilePaneTab === "chat") && (
           tabContentOverride?.[activeTab] ? (
-            <main
+            <PaneTag
               aria-label={activeTab}
               className={cn(
                 "flex h-full min-h-0 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] backdrop-blur-md shadow-[var(--glass-shadow)]",
@@ -2326,12 +2329,12 @@ export function DealDetailPanel({
               <div className="min-h-0 flex-1 overflow-hidden">
                 {tabContentOverride[activeTab]}
               </div>
-            </main>
+            </PaneTag>
           ) : chatSlot ? (
             // Chat real: o host canônico (ChatArea + Composer) cuida de
             // header, faixa "resolvida", banners de fixadas, scroll/
             // paginação, alerta de 24h e composer. Aqui só as abas do deal.
-            <main
+            <PaneTag
               aria-label="Conversa"
               className={cn(
                 "relative flex h-full min-h-0 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] backdrop-blur-md shadow-[var(--glass-shadow)]",
@@ -2343,10 +2346,10 @@ export function DealDetailPanel({
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
                 {chatSlot}
               </div>
-            </main>
+            </PaneTag>
           ) : (
             // Default: container com header de tabs + ChatArea mock.
-            <main
+            <PaneTag
               aria-label="Conversa"
               className={cn(
                 "flex h-full min-h-0 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] backdrop-blur-md shadow-[var(--glass-shadow)]",
@@ -2363,7 +2366,7 @@ export function DealDetailPanel({
                   showSessionAlert
                 />
               </div>
-            </main>
+            </PaneTag>
           )
           )}
         </div>
