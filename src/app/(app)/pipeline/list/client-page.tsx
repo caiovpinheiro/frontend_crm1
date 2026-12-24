@@ -681,9 +681,11 @@ function ListActionsMenu({
 }) {
   const canImport = useCan("deal:import");
   const canExport = useCan("deal:export");
+  // D4: menu do protótipo (`[data-b=pipe-actions]` na Lista): 5 itens iguais, sem destaque nem separador.
+  const d4 = useUiD4Active();
 
   const items: PageActionsMenuItem[] = [
-    { icon: <IconPlus size={14} stroke={2.6} />, label: "Adicionar negócio", onClick: onAdd, primary: true },
+    { icon: <IconPlus size={14} stroke={2.6} />, label: "Adicionar negócio", onClick: onAdd, primary: d4 ? false : true },
     ...(canImport
       ? [{ icon: <IconFileImport size={13} />, label: "Importar", onClick: onImport }]
       : []),
@@ -695,7 +697,7 @@ function ListActionsMenu({
       icon: <IconSettings size={13} />,
       label: "Configuração da lista",
       onClick: onColumns,
-      divider: true,
+      divider: !d4,
     },
   ];
 

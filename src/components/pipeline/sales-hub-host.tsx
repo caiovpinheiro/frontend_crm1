@@ -744,6 +744,7 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
                 onExport: () => setImportExportOpen("export"),
                 onChannels: () => setChannelsOpen(true),
                 onSettings: () => router.push("/settings/pipeline"),
+                d4,
               })}
             />
           }
@@ -881,20 +882,22 @@ function flowMenuItems(opts: {
   onExport: () => void;
   onChannels: () => void;
   onSettings: () => void;
+  /** D4: como o ⋯ do protótipo no Flow — sem destaque no 1º item e "Importar planilha". */
+  d4?: boolean;
 }): PageActionsMenuItem[] {
   return [
     {
       icon: <IconPlus size={14} stroke={2.6} />,
       label: "Adicionar negócio",
       onClick: opts.onAdd,
-      primary: true,
+      primary: opts.d4 ? false : true,
       disabled: !opts.canAdd,
     },
     ...(opts.canImport
       ? [
           {
             icon: <IconUpload size={13} />,
-            label: "Importar CSV",
+            label: opts.d4 ? "Importar planilha" : "Importar CSV",
             onClick: opts.onImport,
           },
         ]

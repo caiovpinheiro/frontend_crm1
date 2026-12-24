@@ -364,7 +364,7 @@ export function BulkActionsBar({
               ? [
                   {
                     key: "move",
-                    label: "Mover",
+                    label: "Mover de etapa",
                     icon: ArrowRightLeft,
                     disabled: mutation.isPending,
                     panel: (close: () => void) => (
