@@ -327,6 +327,17 @@ export default function V2PipelineListClientPage() {
     [rows],
   );
 
+  // "N abertos" do resumo D4, só quando a tela sabe o número inteiro: na aba Abertos é o total
+  // do servidor; em Todos, a contagem da aba quando a lista inteira cabe numa página.
+  const openCount =
+    listStatusTab === "abertos"
+      ? listCounting
+        ? null
+        : total
+      : listStatusTab === "todos" && totalKnown && lastPage <= 1
+        ? tabCounts.abertos
+        : null;
+
   const hasActiveFilters = !isEmptyFilters(filters) || !!search.trim();
   const pipelinesEmpty =
     pipelinesQuery.isFetched && pipelines.length === 0;
@@ -397,6 +408,12 @@ export default function V2PipelineListClientPage() {
                       </>
                     )}
                   </span>
+                  {/* Protótipo: "N abertos" (o "R$ em aberto" precisa de total do backend; não somamos só a página). */}
+                  {openCount != null ? (
+                    <span className="d4-psum-i">
+                      <strong>{openCount.toLocaleString("pt-BR")}</strong> {openCount === 1 ? "aberto" : "abertos"}
+                    </span>
+                  ) : null}
                 </p>
               </>
             ) : (
