@@ -56,12 +56,31 @@
 .ui-d4 .d4-cd-fdata .d4-stbl td { height: 44px; padding-block: 8px; }
 .ui-d4 .d4-cd-fdata .d4-stbl tbody th { height: 44px; padding: 8px 16px; border-top: 1px solid var(--d-divider); color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-cd-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ui-d4 .d4-cd-chips > .d4-tchip:not([aria-pressed="true"]), .ui-d4 .d4-cd-chips > .d4-btn { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-cd-chips > .d4-tchip:not([aria-pressed="true"]):not(:disabled):hover, .ui-d4 .d4-cd-chips > .d4-btn:not(:disabled):hover { background: var(--d-field-hover); }
 .ui-d4 .d4-cd-chips > .d4-tchip:disabled { opacity: 0.55; cursor: not-allowed; }
+/* paginação com sticky={false} (peça PaginationGlass): fica no fim da tabela, no fluxo. Mora aqui para não tocar d4-pieces.css, que a Entrega E também altera. */
+.ui-d4 .d4-lp-foot[data-d4-sticky="off"] { position: static; margin-top: 0; background: transparent; }
 .ui-d4 .d4-cd-st { display: grid; justify-items: start; gap: 2px; min-width: 0; }
 .ui-d4 .d4-cd-st > .d4-meta { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-cd-people .d4-scell-t { display: grid; gap: 0; min-width: 0; }
 .ui-d4 .d4-cd-people .d4-cd-when { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ui-d4 .d4-cd-people .d4-cd-act { text-align: left; white-space: nowrap; }
+/* celular: cada linha da tabela de Contatos vira um cartão com rótulo por célula (protótipo .m2-tbl, corte de 760 px) */
+@media (max-width: 760px) {
+  .ui-d4 .d4-cd-people { display: block; }
+  .ui-d4 .d4-cd-people thead { display: none; }
+  .ui-d4 .d4-cd-people tbody { display: grid; gap: 0; }
+  .ui-d4 .d4-cd-people tr { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--d-divider); }
+  .ui-d4 .d4-cd-people tr:first-child { border-top: 0; }
+  .ui-d4 .d4-cd-people td { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: auto; min-height: 28px; padding: 0; border: 0; text-align: right; }
+  .ui-d4 .d4-cd-people td::before { content: attr(data-label); flex: none; color: var(--muted-foreground); font: var(--d-type-meta); text-align: left; }
+  .ui-d4 .d4-cd-people td[data-main] { justify-content: flex-start; text-align: left; }
+  .ui-d4 .d4-cd-people td[data-main]::before { display: none; }
+  .ui-d4 .d4-cd-people tbody tr:hover > td { background: transparent; }
+  .ui-d4 .d4-cd-people .d4-cd-st { justify-items: end; }
+  .ui-d4 .d4-cd-people .d4-cd-st > .d4-meta { max-width: 200px; }
+}
 @media (max-width: 1100px) {
   .ui-d4 .d4-cd-sum > dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ui-d4 .d4-cd-two { grid-template-columns: minmax(0, 1fr); }

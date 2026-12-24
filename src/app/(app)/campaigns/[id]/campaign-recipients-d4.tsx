@@ -8,7 +8,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
-import { IconDownload, IconMessage2, IconUsers } from "@tabler/icons-react";
+import { IconAlertCircle, IconCheck, IconChecks, IconDownload, IconHourglass, IconMessage2, IconSend, IconUsers, type Icon } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { D4Badge, D4State } from "@/components/crm/d4";
@@ -33,14 +33,25 @@ export function shortWhen(iso: string | null | undefined, now = new Date()): str
   const day = `${p(d.getDate())}/${p(d.getMonth() + 1)}${d.getFullYear() === now.getFullYear() ? "" : `/${d.getFullYear()}`}`;
   return `${day} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
-const TONE: Record<RecipientStatus, "info" | "success" | "danger" | undefined> = {
-  PENDING: undefined,
-  SENDING: "info",
-  SENT: "success",
-  DELIVERED: "success",
-  READ: "info",
-  FAILED: "danger",
+/** Selo de status com ícone, como o protótipo (RST): ✓✓ lido, ✓ entregue, envio, falha e na fila. */
+const STATUS_UI: Record<RecipientStatus, { tone: "info" | "success" | "danger" | undefined; icon: Icon }> = {
+  PENDING: { tone: undefined, icon: IconHourglass },
+  SENDING: { tone: "info", icon: IconSend },
+  SENT: { tone: undefined, icon: IconSend },
+  DELIVERED: { tone: undefined, icon: IconCheck },
+  READ: { tone: "info", icon: IconChecks },
+  FAILED: { tone: "danger", icon: IconAlertCircle },
 };
+
+function StatusChip({ status }: { status: RecipientStatus }) {
+  const ui = STATUS_UI[status] ?? STATUS_UI.PENDING;
+  const Ic = ui.icon;
+  return (
+    <D4Badge tone={ui.tone} icon={<Ic aria-hidden />}>
+      {(RECIPIENT_META[status] ?? RECIPIENT_META.PENDING).label}
+    </D4Badge>
+  );
+}
 
 export interface CampaignRecipientsD4Props {
   campaignId: string;
@@ -141,7 +152,7 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td>
+                  <td data-main data-label="Contato">
                     <div className="d4-scell">
                       <D4Avatar name={r.contact.name} size="md" srLabel={false} />
                       <div className="d4-scell-t">
@@ -152,14 +163,14 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
                       </div>
                     </div>
                   </td>
-                  <td>
+                  <td data-label="Status">
                     <div className="d4-cd-st">
                       {r.repliedAt ? (
                         <D4Badge tone="success" icon={<IconMessage2 aria-hidden />}>
                           Respondeu
                         </D4Badge>
                       ) : (
-                        <D4Badge tone={TONE[r.status]}>{(RECIPIENT_META[r.status] ?? RECIPIENT_META.PENDING).label}</D4Badge>
+                        <StatusChip status={r.status} />
                       )}
                       {r.errorMessage ? (
                         <span className="d4-meta" title={r.errorMessage}>
@@ -168,8 +179,8 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
                       ) : null}
                     </div>
                   </td>
-                  <td className="d4-cd-when">{shortWhen(r.repliedAt ?? r.readAt ?? r.deliveredAt ?? r.sentAt)}</td>
-                  <td className="d4-cd-act">
+                  <td className="d4-cd-when" data-label="Atualizado">{shortWhen(r.repliedAt ?? r.readAt ?? r.deliveredAt ?? r.sentAt)}</td>
+                  <td className="d4-cd-act" data-label="Ação">
                     {r.repliedAt ? (
                       <button type="button" className="d4-btn" data-variant="ghost" disabled title="Ver conversa: dado pendente (a API não devolve a conversa da resposta)">
                         Ver conversa
@@ -198,6 +209,7 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
           onPrev={() => onPageChange(Math.max(1, page - 1))}
           onNext={() => onPageChange(Math.min(pages, page + 1))}
           perPage={PER_PAGE}
+          sticky={false}
         />
       ) : null}
     </section>

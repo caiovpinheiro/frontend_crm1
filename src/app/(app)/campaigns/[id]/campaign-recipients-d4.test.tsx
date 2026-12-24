@@ -44,6 +44,8 @@ describe("Destinatários da campanha (D4)", () => {
     view(onFilter);
     expect(screen.getByRole("link", { name: "Marina Alves" }).getAttribute("href")).toBe("/contacts/k1");
     expect(screen.getByText("Respondeu")).toBeTruthy();
+    // selo de status com ícone (sem o ponto)
+    expect(screen.getByText("Pendente").closest(".d4-badge")?.querySelector("svg")).toBeTruthy();
     expect(screen.getByText("+5511987650001")).toBeTruthy();
     expect(screen.getByText("Mostrando 2 de 2")).toBeTruthy();
     // quem respondeu: "Ver conversa" desligado (a API não devolve a conversa); os outros abrem o contato
