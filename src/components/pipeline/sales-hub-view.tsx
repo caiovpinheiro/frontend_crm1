@@ -45,7 +45,9 @@ import { DealViewersStack } from "@/components/crm/deal-viewers-stack";
 import { dealDetailKey } from "@/features/pipeline-v2/hooks/use-deal-detail";
 import { StageRibbon } from "@/components/sales-hub/stage-ribbon";
 import { flowStageToneD4 } from "@/components/sales-hub/deal-queue-item-d4";
-import { D4State } from "@/components/crm/d4";
+import { D4OwnerEmptyPill, D4OwnerPill, D4State } from "@/components/crm/d4";
+import { useCan } from "@/hooks/use-my-permissions";
+import { AssigneePopover } from "@/features/pipeline-v2/extras/assignee-popover";
 import { D4GridResizer } from "@/components/crm/d4/d4-grid-resizer";
 import { DealActionsMenu } from "@/features/pipeline-v2/extras/actions-menu";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
@@ -373,6 +375,11 @@ export function SalesHubView({
     null,
   );
   const [detailsOpen, setDetailsOpen] = useState(false);
+  // D4: "Mover de etapa" e "Trocar responsável" do menu do negócio abrem os seletores do cartão azul.
+  const [stageMenuRequest, setStageMenuRequest] = useState(0);
+  const [ownerMenuRequest, setOwnerMenuRequest] = useState(0);
+  const canTransferOwner = useCan("deal:transfer_owner");
+  const canEditDeal = useCan("deal:edit");
   const [asidePinned, setAsidePinned] = useState(false);
 
   const [pickedConversationId, setPickedConversationId] = useState<
@@ -1322,6 +1329,7 @@ export function SalesHubView({
                       stages={stages}
                       pipelineId={pipelineId}
                       statusFilter={statusFilter}
+                      openRequest={stageMenuRequest}
                     />
                     ) : (
                     <HubStageDropdown
@@ -1376,6 +1384,31 @@ export function SalesHubView({
                   );
                 })()}
                 customFieldsSlot={customFieldsSlot}
+                // D4 (protótipo `[data-b=deal-owner]`): responsável no cartão azul do painel, como na página do negócio.
+                ownerSlot={
+                  d4 ? (
+                    <AssigneePopover
+                      dealId={activeDeal.id}
+                      currentOwnerId={activeDeal.owner?.id ?? null}
+                      currentOwnerName={activeDeal.owner?.name ?? null}
+                      pipelineId={pipelineId}
+                      statusFilter={statusFilter}
+                      openRequest={ownerMenuRequest}
+                      trigger={
+                        activeDeal.owner?.name ? (
+                          <D4OwnerPill
+                            trigger
+                            name={activeDeal.owner.name}
+                            seed={activeDeal.owner.id}
+                            imageUrl={activeDeal.owner.avatarUrl ?? null}
+                          />
+                        ) : (
+                          <D4OwnerEmptyPill />
+                        )
+                      }
+                    />
+                  ) : undefined
+                }
                 contactFieldConfigSlot={contactFieldConfigSlot}
                 dealFieldConfigSlot={dealFieldConfigSlot}
                 headerActionsSlot={
@@ -1390,6 +1423,8 @@ export function SalesHubView({
                         pipelineId={pipelineId}
                         statusFilter={statusFilter}
                         onOpen={onOpenFullDeal ? () => onOpenFullDeal(activeDeal.id) : undefined}
+                        onMoveStage={activeDeal.stageId ? () => setStageMenuRequest((n) => n + 1) : undefined}
+                        onChangeOwner={canTransferOwner || (canEditDeal && !activeDeal.owner?.id) ? () => setOwnerMenuRequest((n) => n + 1) : undefined}
                         ariaLabel={`Mais ações do negócio ${activeDeal.title ?? ""}`.trim()}
                         trigger={
                           <span className="d4-btn" data-variant="icon" title="Mais ações">
