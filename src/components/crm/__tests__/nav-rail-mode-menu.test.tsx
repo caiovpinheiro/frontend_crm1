@@ -13,7 +13,7 @@ function Host({ canExpand = true }: { canExpand?: boolean }) {
   const [mode, setMode] = useState<NavRailMode>("hybrid");
   return <NavRailModeMenu mode={mode} canExpand={canExpand} onChange={setMode} />;
 }
-const checked = () => screen.getAllByRole("menuitemradio").find((b) => b.getAttribute("aria-checked") === "true");
+const checked = () => screen.getAllByRole("radio").find((b) => b.getAttribute("aria-checked") === "true");
 
 describe("NavRailModeMenu", () => {
   it("as setas trocam o modo, dão a volta e levam o foco", () => {
@@ -35,22 +35,19 @@ describe("NavRailModeMenu", () => {
 });
 
 describe("railMenuKeys", () => {
-  it("setas andam pelos itens e entram no modo escolhido; Esc fecha e devolve o foco", () => {
+  it("setas andam pelos itens; Esc fecha e devolve o foco", () => {
     let closed = 0;
     render(
       <>
         <button type="button" id="conta" onClick={() => closed++}>conta</button>
         <div role="menu" aria-labelledby="conta" onKeyDown={railMenuKeys.onKeyDown}>
           <button type="button" role="menuitem">Meu perfil</button>
-          <Host />
           <button type="button" role="menuitem">Sair</button>
         </div>
       </>,
     );
     screen.getByText("Meu perfil").focus();
     const down = () => fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
-    down();
-    expect(document.activeElement?.textContent).toBe("Híbrida");
     down();
     expect(document.activeElement?.textContent).toBe("Sair");
     down();

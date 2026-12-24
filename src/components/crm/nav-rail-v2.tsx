@@ -69,7 +69,10 @@ import {
 } from "@/hooks/use-organization";
 import { SoftphoneNavIcon } from "@/features/softphone/components/softphone-nav-icon";
 import { NavUnreadBadge } from "@/components/crm/nav-unread-badge";
-import { NavRailD4Button, NavRailD4Item } from "@/components/crm/nav-rail-d4-item";
+import { D4Avatar } from "@/components/crm/d4";
+import { D4NavPop } from "@/components/crm/d4/d4-nav-pop";
+import { NavAccountBody, NavAccountCard } from "@/components/crm/nav-d4-panels";
+import { NavRailBellD4 } from "@/components/crm/nav-rail-bell-d4";
 import { NavRailD4List } from "@/components/crm/nav-rail-d4-list";
 import { railMenuKeys } from "@/components/crm/nav-rail-menu-keys";
 import { NavRailModeMenu } from "@/components/crm/nav-rail-mode-menu";
@@ -98,6 +101,7 @@ import {
 const SIDEBAR_PREFS_CACHE = "crm:sidebar-prefs-items";
 /** Ordem padrão do backend: diz se a lista salva foi mexida (só na D4). */
 const SIDEBAR_KEYS_CACHE = "crm:sidebar-available-keys";
+const D4_PRESENCE = { ONLINE: "online", AWAY: "away", OFFLINE: "offline" } as const;
 
 /** Menus Conta/Perfil — branco sólido (não glass cinza do `bg-popover`). */
 const ACCOUNT_MENU_CONTENT =
@@ -245,6 +249,7 @@ export function NavRailV2({ className }: { className?: string }) {
 
   const agentStatus = useSharedAgentStatus();
   const [statusPopupOpen, setStatusPopupOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   useAgentStatusAutoPrompt(agentStatus, () => setStatusPopupOpen(true));
   const statusMeta = AGENT_STATUS_META[agentStatus.status];
   const StatusIcon = statusMeta.icon;
@@ -731,16 +736,14 @@ export function NavRailV2({ className }: { className?: string }) {
       >
       {/* Status do agente + telefonia (wifi | phone sólido) — sem badge de status */}
       {d4 ? (
-        <div className="d4-rail-status">
-          <NavRailD4Button
-            title={`Status: ${statusMeta.label}`}
-            icon={StatusIcon}
-            iconColor={statusMeta.color}
-            layout={expanded ? "row" : "icon"}
-            onClick={() => setStatusPopupOpen(true)}
-          />
-          <SoftphoneNavIcon expanded={expanded} />
-        </div>
+        // Protótipo: só sino e avatar. O status vai para o cartão do avatar; a
+        // telefonia fica aqui porque é ela que conecta o ramal (some sem softphone).
+        <>
+          <div className="d4-rail-status">
+            <SoftphoneNavIcon expanded={expanded} />
+          </div>
+          <NavRailBellD4 expanded={expanded} />
+        </>
       ) : expanded ? (
         <div className={cn(expandedItemBase, expandedItemIdle, "cursor-default hover:bg-transparent")}>
           <button
@@ -770,17 +773,7 @@ export function NavRailV2({ className }: { className?: string }) {
       )}
 
       {/* Configurações — em /settings, hover abre a gaveta do menu. */}
-      {d4 ? (
-        <NavRailD4Item
-          href="/settings/profile"
-          title="Configurações"
-          icon={Settings}
-          active={onSettingsRoute}
-          alert={{ count: 0, pulse: false, noun: ["", ""] }}
-          layout={expanded ? "row" : "icon"}
-          {...settingsHoverProps}
-        />
-      ) : expanded ? (
+      {d4 ? null : expanded ? (
         <Link
           href="/settings/profile"
           prefetch={false}
@@ -810,7 +803,66 @@ export function NavRailV2({ className }: { className?: string }) {
       {/* Avatar — abre menu da conta (Meu perfil / Sair).
           No SSR/primeiro render renderizamos um botão estático equivalente
           para evitar hydration mismatch (ver comentário em `mounted` acima). */}
-      {!mounted ? (
+      {d4 ? (
+        <>
+          <button
+            type="button"
+            aria-label={`Conta de ${displayName}`}
+            aria-haspopup="dialog"
+            aria-expanded={accountOpen}
+            data-d4-rail-me=""
+            onClick={() => setAccountOpen((v) => !v)}
+          >
+            <D4Avatar
+              name={displayName}
+              imageUrl={userImage}
+              size="sm"
+              srLabel={false}
+              presence={D4_PRESENCE[agentStatus.status]}
+            />
+            {expanded ? (
+              <span className="d4-rail-me-txt">
+                <strong>{displayName}</strong>
+                <span>{statusMeta.label}</span>
+              </span>
+            ) : null}
+          </button>
+          {accountOpen ? (
+            <D4NavPop
+              kind="me"
+              title={displayName}
+              onClose={() => setAccountOpen(false)}
+              head={({ titleId }) => (
+                <NavAccountCard
+                  titleId={titleId}
+                  displayName={displayName}
+                  imageUrl={userImage}
+                  role={role}
+                  status={agentStatus.status}
+                  onStatus={(st) => agentStatus.setStatus(st)}
+                />
+              )}
+            >
+              <NavAccountBody
+                orgName={companyName}
+                canSwitchOrg={!isSuperAdmin}
+                onSwitchOrg={() => {
+                  setAccountOpen(false);
+                  setOrgSwitcherOpen(true);
+                }}
+                theme={theme === "light" ? "light" : "dark"}
+                onToggleTheme={toggle}
+                modeRow={<NavRailModeMenu mode={mode} canExpand={!railLocked} onChange={setMode} />}
+                onNavigate={(href) => {
+                  setAccountOpen(false);
+                  router.push(href);
+                }}
+                onLogout={() => void signOutToLogin()}
+              />
+            </D4NavPop>
+          ) : null}
+        </>
+      ) : !mounted ? (
         <button
           type="button"
           title="Minha conta"
