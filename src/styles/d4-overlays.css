@@ -366,6 +366,8 @@
 .ui-d4 .d4-toaster { font-family: var(--font-sans); }
 /* largura pelo texto (centrado na lista do sonner; translate não briga com o transform dele) e clique fecha */
 .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] { left: 50%; right: auto; width: max-content; max-width: min(560px, calc(100vw - 24px)); translate: -50% 0; cursor: pointer; }
+/* celular: o sonner põe width:100% junto com left/right de 12px e a lista passa da tela; sem isso o aviso não fica no centro */
+@media (max-width: 600px) { .ui-d4 .d4-toaster[data-sonner-toaster] { width: auto; } }
 .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] { --d4-toast-ic-bg: var(--d-tile); --d4-toast-ic-fg: var(--d-tile-fg); align-items: center; gap: 12px; min-height: 48px; padding: 6px 20px; border: 0; border-radius: 24px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-3); font: 500 0.875rem/1.25rem var(--font-sans); pointer-events: auto; }
 .ui-d4 .d4-toaster [data-sonner-toast][data-type="success"] { --d4-toast-ic-bg: var(--status-success-soft); --d4-toast-ic-fg: var(--status-success-fg); }
 .ui-d4 .d4-toaster [data-sonner-toast][data-type="error"] { --d4-toast-ic-bg: var(--status-danger-soft); --d4-toast-ic-fg: var(--status-danger-fg); }
