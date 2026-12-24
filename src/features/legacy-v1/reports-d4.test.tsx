@@ -288,3 +288,26 @@ describe("ReportsD4 — abas do protótipo", () => {
     expect(scope.textContent).toContain("Toda a organização");
   });
 });
+
+describe("ReportsD4 — estados do protótipo (Atendimento com erro, Financeiro sem acesso)", () => {
+  it("Atendimento: a consulta falha e cada gráfico mostra o aviso com 'Tentar de novo' (protótipo: Não foi possível carregar este gráfico)", () => {
+    const refetch = vi.fn();
+    render(<Page initialTab="atendimento" service={{ inbox: { data: undefined, loading: false, error: true, refetch } }} />);
+    const avisos = screen.getAllByText("Não foi possível carregar este gráfico");
+    expect(avisos.length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Os outros indicadores estão atualizados. Tente carregar de novo.").length).toBe(avisos.length);
+    const botoes = screen.getAllByRole("button", { name: "Tentar de novo" });
+    expect(botoes.length).toBe(avisos.length);
+    fireEvent.click(botoes[0]);
+    expect(refetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("Financeiro: a API responde 403 e aparece o estado 'sem acesso' no lugar dos custos (protótipo: cadeado, título, texto e Pedir acesso)", () => {
+    render(<Page initialTab="financeiro" denied summary={undefined} />);
+    expect(screen.getByText("Você não tem acesso ao relatório financeiro")).toBeTruthy();
+    expect(screen.getByText(/ficam visíveis só para gerentes e administradores/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Pedir acesso" })).toBeTruthy();
+    expect(screen.queryByText("Total de mensagens")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Tentar de novo" })).toBeNull();
+  });
+});

@@ -281,7 +281,7 @@ export function TasksD4({
   return (
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />
-      <main className="d4-tk-page min-w-0 overflow-auto" data-view={view} aria-busy={loading}>
+      <main className="d4-tk-page d4-tk-tasks min-w-0 overflow-auto" data-view={view} aria-busy={loading}>
         <D4PageHeader
           as="header"
           title="Tarefas"

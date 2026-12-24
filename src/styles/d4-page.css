@@ -161,4 +161,7 @@
   .ui-d4 .d4-dz-head .d4-ph-find:has(.d4-per-trigger):has(.d4-ph-search) { justify-content: flex-start; min-width: 0; }
   .ui-d4 .d4-dz-head .d4-ph-search { flex: 0 0 auto; }
   .ui-d4 .d4-dz-head .d4-ph .d4-ph-search .d4-search { flex: 0 0 215px; width: 215px; }
+  /* Topo (SPEC-GLOBAL §6): o conteúdo começa a 12px abaixo da linha de 40px (64 em 1440; Dashboard: 64 também). O título do Dashboard fica em y=12 (sem controles na linha de 30px), não centrado na linha de 40px. */
+  .ui-d4 .d4-dz-head.d4-ph-tight, .ui-d4 .d4-tk-tasks > .d4-ph, .ui-d4 .d4-rp-page > .d4-ph { padding-bottom: 0; }
+  .ui-d4 .d4-dz-head .d4-ph-id { align-items: flex-start; }
 }

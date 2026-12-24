@@ -517,6 +517,32 @@ export default function V2CompaniesClientPage() {
     setEditing(c);
   }
 
+  const searchBar = (
+      <CompaniesSearchFilterBar
+        search={search}
+        onSearch={setSearch}
+        facets={facetsQuery.data}
+        sortBy={sortBy}
+        sortOrder={sortOrder}
+        stateFilter={filterState}
+        cityFilter={filterCity}
+        industryFilter={filterIndustry}
+        activeCount={activeFilterCount}
+        onClear={clearPanelFilters}
+        onPick={handlePickSearchCompany}
+        segmentChips={segChips}
+        periodNode={periodNode}
+        periodActive={!!(createdFrom || createdTo)}
+        onApply={(next) => {
+          setSortBy(next.sortBy);
+          setSortOrder(next.sortOrder);
+          setFilterState(next.state);
+          setFilterCity(next.city);
+          setFilterIndustry(next.industry);
+        }}
+      />
+  );
+
   return (
     <div
       className={cn(
@@ -530,31 +556,8 @@ export default function V2CompaniesClientPage() {
         <SectionHeader
           icon={Building2}
           title="Empresas"
-          searchSlot={
-            <CompaniesSearchFilterBar
-              search={search}
-              onSearch={setSearch}
-              facets={facetsQuery.data}
-              sortBy={sortBy}
-              sortOrder={sortOrder}
-              stateFilter={filterState}
-              cityFilter={filterCity}
-              industryFilter={filterIndustry}
-              activeCount={activeFilterCount}
-              onClear={clearPanelFilters}
-              onPick={handlePickSearchCompany}
-              segmentChips={segChips}
-              periodNode={periodNode}
-              periodActive={!!(createdFrom || createdTo)}
-              onApply={(next) => {
-                setSortBy(next.sortBy);
-                setSortOrder(next.sortOrder);
-                setFilterState(next.state);
-                setFilterCity(next.city);
-                setFilterIndustry(next.industry);
-              }}
-            />
-          }
+          search={!d4}
+          searchSlot={searchBar}
           period={
             <PeriodCalendarButton active={periodActive}>
               <PeriodIsoRangePanel
@@ -587,7 +590,23 @@ export default function V2CompaniesClientPage() {
             ),
           }}
           menuSlot={actionsMenu}
-        />
+        >
+          {d4 ? (
+            <div className="d4-co-bar">
+              {searchBar}
+              <div className="d4-seg" role="group" aria-label="Modo de visualização">
+                <button type="button" className="d4-seg-item" aria-pressed={view === "cards"} onClick={() => setView("cards")}>
+                  <IconLayoutGrid aria-hidden />
+                  <span>Cartões</span>
+                </button>
+                <button type="button" className="d4-seg-item" aria-pressed={view === "tabela"} onClick={() => setView("tabela")}>
+                  <IconList aria-hidden />
+                  <span>Lista</span>
+                </button>
+              </div>
+            </div>
+          ) : null}
+        </SectionHeader>
         }
         bodyClassName="gap-4"
       >
@@ -596,11 +615,6 @@ export default function V2CompaniesClientPage() {
           d4 ? <D4ListSkeleton rows={6} label="Carregando empresas…" /> : <AppLoading variant="inline" className="min-h-0 flex-1" />
         ) : (
         <>
-        {d4 ? (
-          <div className="d4-segbar" data-testid="companies-segment-chips">
-            {segChips}
-          </div>
-        ) : null}
         <section className={cn("w-full shrink-0", d4 && "hidden")} aria-label="Indicadores de empresas">
           <KpiSquareScroll
             items={SEGMENTS.map((seg) => {
@@ -855,7 +869,7 @@ export function CompaniesSearchFilterBar({
       <SearchFilterBar
         value={search}
         onChange={onSearch}
-        afterSearch={d4 && segmentChips ? <div className="d4-seg-in">{segmentChips}</div> : undefined}
+        afterSearch={d4 && segmentChips ? <div className="d4-co-chips" data-testid="companies-segment-chips">{segmentChips}</div> : undefined}
         placeholder={d4 ? "Buscar por nome, segmento ou cidade" : "Pesquisar e filtrar..."}
         filterLabel={d4 ? "Filtros" : undefined}
         ariaLabel="Buscar e filtrar empresas"

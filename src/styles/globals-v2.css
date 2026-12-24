@@ -423,6 +423,14 @@ html[data-nav-expanded="true"] {
   }
 }
 
+/* Nova interface: o conteúdo começa em x=96 (rail 84 + 12) e termina a 24px da borda direita (protótipo: 72 + 24, 24). */
+@media (min-width: 768px) {
+  html.ui-d4 .v2-root .v2-screen:not(.v2-screen-fill):not(.v2-page-scroll) {
+    column-gap: 12px;
+    padding-right: 24px;
+  }
+}
+
 /* Mobile (< md / 768px): rail lateral some; bottom nav global assume a navegação.
    Com NavRail em `display:none`, forçamos 1 coluna pra o main ocupar 100%
    (senão o item restante cairia na faixa de 72px do grid antigo).

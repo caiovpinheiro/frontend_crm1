@@ -229,7 +229,7 @@ export function ReportsD4(props: ReportsD4Props) {
           kind="denied"
           icon={IconLock}
           title="Você não tem acesso ao relatório financeiro"
-          text="Custos, comissões e margem ficam visíveis só para gerentes e administradores. Peça acesso a um gerente ou administrador da sua organização."
+          text="Custos, comissões e margem ficam visíveis só para gerentes e administradores. Peça acesso a um deles."
           actions={
             <button
               type="button"

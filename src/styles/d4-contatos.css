@@ -15,7 +15,7 @@
 }
 
 /* ═══ Cartões de empresa (protótipo d4-b.css 172-184 e 299/317) ═══ */
-.ui-d4 .d4-cos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--d-gap); margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-cos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--d-gap); margin: 2px 0 0; padding: 0; list-style: none; }
 .ui-d4 .d4-co { position: relative; display: grid; grid-template-rows: auto auto 1fr auto; gap: 14px; min-width: 0; padding: 20px; border-radius: var(--radius-card); background: var(--d-card-bg); color: var(--foreground); box-shadow: var(--d-card-shadow); }
 .ui-d4 .d4-co[data-selected] { outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
 .ui-d4 .d4-co-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -108,12 +108,16 @@
 .ui-d4 .d4-rv-act { display: flex; justify-content: flex-end; gap: 8px; }
 
 /* ═══ Lista (Contatos e Empresas): cartão por linha como a tabela do protótipo (.table / .b-tbl) ═══ */
-.ui-d4 .d4-ct-list { --d4-ct-pad: 16px; gap: 8px; }
-.ui-d4 .d4-ct-list > :first-child { position: relative; gap: 0; padding: 4px 0; min-height: 26px; border: 0; background: transparent; box-shadow: none; }
-.ui-d4 .d4-ct-list > :first-child > * { padding: 0 var(--d4-ct-pad); }
+/* Protótipo: cabeçalho de 42px a 16px da barra (68 em 1440), 1ª linha colada nele (110), 8px entre linhas. */
+.ui-d4 .d4-ct-list { --d4-ct-pad: 16px; gap: 0; margin-top: 2px; }
+.ui-d4 .d4-ct-list > * + * { margin-top: 8px; }
+.ui-d4 .d4-ct-list > :first-child + * { margin-top: 0; }
+.ui-d4 .d4-ct-list > :first-child { position: relative; gap: 0; padding: 0; min-height: 42px; border: 0; background: transparent; box-shadow: none; }
+.ui-d4 .d4-ct-list > :first-child > :not(.d4-ct-hmenu):not(.d4-ct-check) { display: grid; align-content: center; padding: 0 var(--d4-ct-pad); }
+.ui-d4 .d4-ct-list > :first-child > .d4-ct-hmenu { padding: 0 var(--d4-ct-pad); }
 .ui-d4 .d4-ct-list > :first-child * { font: 500 0.8125rem/1.125rem var(--font-sans); letter-spacing: normal; text-transform: none; color: var(--muted-foreground); }
 .ui-d4 .d4-ct-list > :first-child > .d4-ct-check { padding: 0; }
-.ui-d4 .d4-ct-list > :first-child > :nth-child(2) { padding-left: 52px; }
+.ui-d4 .d4-ct-list > :first-child > :nth-child(2):not(.d4-ct-hmenu):not(.d4-ct-check) { padding-left: 52px; }
 .ui-d4 .d4-ct-list [data-d4-part="list-row"] { position: relative; gap: 0; min-height: 64px; padding: 8px 0; border-radius: 16px; }
 .ui-d4 .d4-ct-list [data-d4-part="list-row"] > * { padding: 0 var(--d4-ct-pad); min-width: 0; }
 .ui-d4 .d4-ct-list [data-d4-part="list-row"] > .d4-ct-check { padding: 0; }
@@ -204,3 +208,22 @@
 .ui-d4 .d4-ct-menurow .d4-btn { width: 32px; height: 32px; min-height: 0; padding: 0; }
 @media (max-width: 760px) { .ui-d4 .d4-ct-hmenu .d4-btn, .ui-d4 .d4-ct-menurow .d4-btn { width: 44px; height: 44px; } }
 /* fim */
+
+/* ═══ Empresas · linha própria de busca e visão (protótipo .toolbar: busca 380px à esquerda, Cartões/Lista à direita) ═══ */
+.ui-d4 .d4-sh:has(> .d4-co-bar) > .d4-ph { padding-bottom: 0; }
+.ui-d4 .d4-co-bar { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 0 10px; }
+.ui-d4 .d4-co-bar > .d4-sfb { flex: 1 1 auto; min-width: 0; }
+.ui-d4 .d4-co-bar .d4-search { flex: 0 1 380px; width: 380px; min-width: 140px; height: 40px; }
+.ui-d4 .d4-co-bar .d4-fbtn { height: 40px; }
+.ui-d4 .d4-co-bar > .d4-seg { flex: none; margin-left: auto; }
+.ui-d4 .d4-co-chips { display: flex; flex: none; min-width: 0; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-co-bar { flex-wrap: wrap; }
+  .ui-d4 .d4-co-bar > .d4-sfb { flex: 1 1 100%; flex-wrap: wrap; }
+  .ui-d4 .d4-co-bar .d4-search { flex: 1 1 100%; width: auto; height: 44px; }
+  .ui-d4 .d4-co-bar .d4-fbtn { height: 44px; }
+  .ui-d4 .d4-co-chips { flex: 1 1 100%; overflow-x: auto; }
+}
+
+/* Cartão de empresa: avatar de 48px (protótipo .avatar-lg), não os 56px do avatar grande genérico. */
+.ui-d4 .d4-co-top .d4-avatar { width: 48px; height: 48px; font-size: 1.125rem; }
