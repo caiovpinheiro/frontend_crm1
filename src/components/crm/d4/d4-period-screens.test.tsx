@@ -95,7 +95,7 @@ describe.each(CASES)("atalho antigo = atalho novo · $name", (c) => {
     expect(pick(ui, true, /^Período/, label, "radio")).toEqual(pick(ui, false, /^Período/, label));
   });
 
-  it.each([["Hoje", "Hoje"], ["Últimos 7 dias", "Últimos 7 dias"], ["Últimos 30 dias", "Últimos 30 dias"], ["Mês atual", "Mês atual"]])("Dashboard guarda a chave: %s", (old, next) => {
+  it.each(["Hoje", "Últimos 7 dias", "Últimos 30 dias", "Mês atual"])("Dashboard guarda a chave: %s", (old) => {
     freeze(c);
     const filters = { ...DEFAULT_DASHBOARD_FILTERS, period: "custom", startDate: "2026-05-01", endDate: "2026-05-02" } as DashboardFiltersState;
     const a = pick<Partial<DashboardFiltersState>>((on) => <DashboardPeriodPanel filters={filters} onPatch={on} />, false, null, old, "option");

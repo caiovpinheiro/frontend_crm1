@@ -113,7 +113,7 @@ import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4Menu } from "@/components/crm/d4/d4-menu";
 import { D4State } from "@/components/crm/d4/d4-state";
 import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
-import { D4GlobalSearchButton, D4SegmentChips, D4ViewSeg } from "@/components/crm/d4/d4-segment-chips";
+import { D4GlobalSearchButton, D4SegmentChips } from "@/components/crm/d4/d4-segment-chips";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4Avatar, formatCalendarDateD4 } from "@/components/crm/d4";
 import type {
