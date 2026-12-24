@@ -252,7 +252,7 @@ export const KanbanColumn = memo(function KanbanColumn({
             <span className="d4-col-ic" aria-hidden="true">
               {tone === "won" ? <IconTrophy /> : tone === "lost" ? <IconCircleX /> : (d4Position ?? tone)}
             </span>
-            <h3 className="d4-col-name" title={title}>{title}</h3>
+            <h2 className="d4-col-name" title={title}>{title}</h2>
             <span className="d4-count">
               {count}
               <span className="d4-sr"> {count === 1 ? "negócio" : "negócios"}</span>
