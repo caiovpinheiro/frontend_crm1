@@ -1357,6 +1357,10 @@
 .ui-d4 .d4-lp-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 .ui-d4 .d4-lp-per { display: inline-flex; align-items: center; gap: 8px; color: var(--muted-foreground); font: 400 0.875rem/1.25rem var(--font-sans); white-space: nowrap; }
 .ui-d4 .d4-lp-select { height: var(--control-h-sm); padding: 0 34px 0 12px; border: 0; border-radius: 14px; appearance: none; background-color: var(--d-field); background-image: linear-gradient(45deg, transparent 50%, var(--foreground) 50%), linear-gradient(135deg, var(--foreground) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); cursor: pointer; }
+/* Na D4 o SelectSwitch desenha o botão .d4-sel (40 px): no rodapé ele fica no tamanho pequeno do protótipo (.lp-per .select, 32 px), e o rodapé mede 12 + 32 + 16 = 60 px. */
+@media (min-width: 768px) and (pointer: fine) {
+  .ui-d4 .d4-lp-per .d4-sel { width: auto; height: var(--control-h-sm); min-height: var(--control-h-sm); padding-block: 0; font: 500 0.8125rem/1.125rem var(--font-sans); }
+}
 .ui-d4 .d4-lp-select:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 .ui-d4 .d4-lp-nav { display: inline-flex; align-items: center; gap: 8px; }
 .ui-d4 .d4-lp-nav > .d4-btn { font: 500 0.8125rem/1.125rem var(--font-sans); color: var(--foreground); }
