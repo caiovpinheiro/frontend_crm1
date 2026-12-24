@@ -60,6 +60,11 @@ interface PipelineHeaderProps {
    */
   searchSlot?: React.ReactNode
   /**
+   * Só D4: busca global "Buscar ou ir para… ⌘K" (`<D4GlobalSearch />`) na linha do cabeçalho,
+   * antes da busca da tela (protótipo da Lista, #/pipeline/list). A clássica ignora.
+   */
+  globalSearch?: React.ReactNode
+  /**
    * Calendário de período — depois da busca+Filtrar, antes de Kanban/Flow/Lista.
    * Criação e fechamento vivem aqui, não no modal Filtros do funil.
    */
@@ -108,6 +113,7 @@ export function PipelineHeader({
   onSearchChange,
   searchPlaceholder = "Buscar por título, contato, CPF, RGM…",
   searchSlot,
+  globalSearch,
   period,
   tools,
   menuSlot,
@@ -220,6 +226,7 @@ export function PipelineHeader({
         className="d4-pipe-head"
         title="Pipeline"
         accessory={titleAccessory}
+        globalSearch={globalSearch}
         center={center}
         period={
           <>
