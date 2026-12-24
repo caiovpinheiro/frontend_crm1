@@ -16,7 +16,7 @@ vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock("@/features/campaigns/hooks", () => ({ useCampaignRecipients: () => h.state }));
 vi.mock("@/features/campaigns/api", () => ({ fetchAllRecipients: vi.fn() }));
 
-import { CampaignRecipientsD4 } from "./campaign-recipients-d4";
+import { CampaignRecipientsD4, shortWhen } from "./campaign-recipients-d4";
 
 const counts = { total: 2, delivered: 1, pending: 1, failed: 0, sent: 0, read: 0 };
 function view(onFilterChange = vi.fn()) {
@@ -55,6 +55,13 @@ describe("Destinatários da campanha (D4)", () => {
     expect(onFilter).toHaveBeenCalledWith("PENDING");
     fireEvent.click(screen.getByRole("button", { name: /Falhas/ }));
     expect(onFilter).toHaveBeenCalledWith("FAILED");
+  });
+
+  it("Atualizado no formato curto; ano só se não for o atual", () => {
+    const now = new Date(2026, 11, 24);
+    expect(shortWhen(new Date(2026, 11, 5, 10, 2).toISOString(), now)).toBe("05/12 10:02");
+    expect(shortWhen(new Date(2025, 11, 5, 9, 7).toISOString(), now)).toBe("05/12/2025 09:07");
+    expect(shortWhen(null, now)).toBe("—");
   });
 
   it("vazio e erro têm texto próprio", () => {

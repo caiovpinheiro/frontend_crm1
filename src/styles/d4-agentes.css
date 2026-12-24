@@ -60,6 +60,8 @@
 .ui-d4 .d4-cd-st { display: grid; justify-items: start; gap: 2px; min-width: 0; }
 .ui-d4 .d4-cd-st > .d4-meta { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-cd-people .d4-scell-t { display: grid; gap: 0; min-width: 0; }
+.ui-d4 .d4-cd-people .d4-cd-when { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ui-d4 .d4-cd-people .d4-cd-act { text-align: left; white-space: nowrap; }
 @media (max-width: 1100px) {
   .ui-d4 .d4-cd-sum > dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ui-d4 .d4-cd-two { grid-template-columns: minmax(0, 1fr); }

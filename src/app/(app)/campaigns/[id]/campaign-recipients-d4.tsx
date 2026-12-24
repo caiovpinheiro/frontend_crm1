@@ -19,10 +19,20 @@ import { RECIPIENT_META } from "@/features/campaigns/constants";
 import { useCampaignRecipients } from "@/features/campaigns/hooks";
 import { recipientReportFilename, recipientsToCsv } from "@/features/campaigns/recipients-report-csv";
 import type { RecipientStatus } from "@/features/campaigns/types";
-import { fmtDateTimeBR, nf } from "@/features/campaigns/viz";
+import { nf } from "@/features/campaigns/viz";
 import { downloadTextCsv } from "@/features/data-io/download-csv";
 
 const PER_PAGE = 25;
+
+/** "05/12 10:02" como no protótipo; ano só quando não é o atual ("05/12/2025 10:02"). */
+export function shortWhen(iso: string | null | undefined, now = new Date()): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  const p = (n: number) => String(n).padStart(2, "0");
+  const day = `${p(d.getDate())}/${p(d.getMonth() + 1)}${d.getFullYear() === now.getFullYear() ? "" : `/${d.getFullYear()}`}`;
+  return `${day} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
 const TONE: Record<RecipientStatus, "info" | "success" | "danger" | undefined> = {
   PENDING: undefined,
   SENDING: "info",
@@ -158,8 +168,8 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
                       ) : null}
                     </div>
                   </td>
-                  <td>{fmtDateTimeBR(r.repliedAt ?? r.readAt ?? r.deliveredAt ?? r.sentAt)}</td>
-                  <td className="d4-stbl-act">
+                  <td className="d4-cd-when">{shortWhen(r.repliedAt ?? r.readAt ?? r.deliveredAt ?? r.sentAt)}</td>
+                  <td className="d4-cd-act">
                     {r.repliedAt ? (
                       <button type="button" className="d4-btn" data-variant="ghost" disabled title="Ver conversa: dado pendente (a API não devolve a conversa da resposta)">
                         Ver conversa
