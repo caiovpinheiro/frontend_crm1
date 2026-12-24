@@ -1220,12 +1220,15 @@ export default function AIAgentV2EditPage() {
     setFromTestLink(new URLSearchParams(window.location.search).get("tab") === "test");
   }, []);
 
-  const goTo = React.useCallback((next: SectionId) => {
+  /** `extra`: parâmetros só desta ida (ex.: `periodo=7d` do "ver relatório"); o `periodo` anterior sai. */
+  const goTo = React.useCallback((next: SectionId, extra?: Record<string, string>) => {
     setSection(next);
     try {
       const url = new URL(window.location.href);
       url.searchParams.delete("tab");
+      url.searchParams.delete("periodo");
       url.searchParams.set("section", next);
+      for (const [k, v] of Object.entries(extra ?? {})) url.searchParams.set(k, v);
       window.history.replaceState(null, "", url.toString());
     } catch {
       /* URL é conveniência */
@@ -1973,8 +1976,8 @@ export default function AIAgentV2EditPage() {
 
   // ── Nova interface (D4): cabeçalho, 9 abas e o teste fechado até pedir ──
   if (d4) {
-    const goFocus = (next: SectionId) => {
-      goTo(next);
+    const goFocus = (next: SectionId, extra?: Record<string, string>) => {
+      goTo(next, extra);
       setFocusTitle((n) => n + 1);
     };
     const showSide = testOpen && isWideD4 && section !== "testes";
@@ -2040,7 +2043,7 @@ export default function AIAgentV2EditPage() {
         >
           {section === "inicio" && (
             <div className="d4-ag-body">
-              <AgentKpisD4 agentId={id} onReport={() => goFocus("relatorio")} onCompare={() => openTests("compare")} />
+              <AgentKpisD4 agentId={id} onReport={() => goFocus("relatorio", { periodo: "7d" })} onCompare={() => openTests("compare")} />
               <AgentHomeD4
                 agentId={id}
                 active={active}

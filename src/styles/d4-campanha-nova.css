@@ -184,3 +184,34 @@
 /* opção só com ícone (enviar/agendar): sem círculo, como o protótipo */
 .ui-d4 .d4-cn-pill:has(> svg:only-child) { padding: 0; background: none; }
 .ui-d4 .d4-cn-pill > svg { width: 20px; height: 20px; }
+/* passo 4 (protótipo .m2-facts): 5 colunas numa linha; Tipo e Velocidade viram subtexto */
+.ui-d4 .d4-cn-facts { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ui-d4 .d4-cn-facts dd { display: grid; gap: 4px; justify-items: start; }
+.ui-d4 .d4-cn-fact-sub { overflow-wrap: anywhere; }
+.ui-d4 .d4-cn-fact-badge { display: inline-flex; }
+@media (max-width: 1100px) { .ui-d4 .d4-cn-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .ui-d4 .d4-cn-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* prévia: balão de saída à direita, linha do template e hora com ✓ (protótipo .m2-preview) */
+.ui-d4 .d4-cn-preview .d4-bub-row { max-width: 100%; margin-left: auto; align-items: flex-end; }
+.ui-d4 .d4-cn-bub { max-width: min(560px, 100%); }
+.ui-d4 .d4-cn-bub > .d4-cn-bub-tpl { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font: var(--d-type-meta); opacity: 0.9; }
+.ui-d4 .d4-cn-bub > .d4-cn-bub-tpl > svg { width: 14px; height: 14px; flex: none; }
+.ui-d4 .d4-cn-bub > .d4-cn-bub-time { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 4px; font: var(--d-type-meta); opacity: 0.85; }
+.ui-d4 .d4-cn-bub > .d4-cn-bub-time > svg { width: 14px; height: 14px; }
+/* custo: "—" no tamanho do valor */
+.ui-d4 .d4-cn-review-box > .d4-cn-cost { margin: 0; }
+/* opt-in: caixa normal, duas linhas */
+.ui-d4 .d4-cn-optin { align-items: flex-start; color: var(--foreground); font: var(--d-type-body); }
+.ui-d4 .d4-cn-optin > input { margin-top: 2px; flex: none; }
+.ui-d4 .d4-cn-optin > span { display: grid; gap: 2px; }
+.ui-d4 .d4-cn-optin > span > .d4-meta { color: var(--muted-foreground); }
+/* texto ao lado do botão do rodapé */
+.ui-d4 .d4-cn-foot > .d4-cn-why { margin-left: auto; text-align: right; }
+.ui-d4 .d4-cn-review-box > h3 { font: 600 var(--text-body-lg)/var(--text-body-lg-lh) var(--font-sans); color: var(--foreground); }
+/* 412: Reconectar abaixo do texto, alinhado a ele (protótipo) */
+@media (max-width: 640px) {
+  .ui-d4 .d4-cn-page .d4-callout:has(> .d4-au-cacts) { flex-wrap: wrap; }
+  .ui-d4 .d4-cn-page .d4-callout > .d4-au-cacts { flex: 1 1 100%; margin-left: 0; }
+  .ui-d4 .d4-cn-page .d4-callout > :not(svg):not(.d4-au-cacts) { flex: 1 1 0; min-width: 0; }
+  .ui-d4 .d4-cn-page .d4-callout > .d4-au-cacts { justify-content: flex-end; display: flex; }
+}

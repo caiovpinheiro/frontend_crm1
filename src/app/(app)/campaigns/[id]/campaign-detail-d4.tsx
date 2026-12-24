@@ -2,11 +2,12 @@
 
 /**
  * Detalhe da campanha na nova interface (D4) — protótipo d4-m2.js `vCampaign`:
- * cabeçalho com Duplicar, resumo (Status, Canal, Mensagem, Público, Criada por),
- * "Funil de entrega", "Falhas por motivo" e "Respostas". A tabela de destinatários
- * e o quadro de datas já existiam no CRM e ficam no fim. O que a API não devolve
- * (quem criou com avatar, tempo até responder, viraram conversa/negócio, lista de
- * respostas, duplicar) aparece como "Dado pendente".
+ * cabeçalho com as ações do status, resumo (Status, Canal, Mensagem, Público, Criada por),
+ * "Funil de entrega", "Falhas por motivo" e "Respostas". A tabela de destinatários abre
+ * pelo "Ver dados em tabela" do funil, num painel D4 (com a tabela do funil). O quadro
+ * de datas já existia no CRM e fica no fim. O que a API não devolve (tempo até
+ * responder, viraram conversa/negócio, lista de quem respondeu, duplicar) aparece
+ * como "Dado pendente".
  */
 import * as React from "react";
 import Link from "next/link";
@@ -14,26 +15,30 @@ import {
   IconAlertTriangle,
   IconArrowRight,
   IconBrandWhatsapp,
+  IconCalendarX,
+  IconChartFunnel,
+  IconCircleCheck,
+  IconCircleX,
   IconCopy,
-  IconFilter,
   IconMessage2,
   IconPlayerPause,
   IconPlayerPlay,
   IconTable,
   IconRocket,
   IconWorld,
-  IconX,
 } from "@tabler/icons-react";
 
-import { D4Menu } from "@/components/crm/d4";
+import { D4Badge } from "@/components/crm/d4";
 import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4Panel } from "@/components/crm/d4/d4-panel";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import type { CampaignAction, CampaignDetail, CampaignStats } from "@/features/campaigns/types";
 import { nf, rate } from "@/features/campaigns/viz";
 
 import { StatusBadge } from "../campaigns-list-d4";
+import { failureReasonInfo } from "./campaign-failure-reasons-d4";
 
 const PENDING = "Dado pendente";
 
@@ -57,9 +62,11 @@ export interface CampaignDetailD4Props {
   failed: number;
   busy: boolean;
   onAction: (a: CampaignAction) => void;
-  /** Botão "Refazer erros" e a tabela de destinatários (já existiam). */
+  /** Botão de reenvio ("Reenviar para falhas (N)") e a tabela de destinatários (já existiam). */
   retry: React.ReactNode;
   recipients: React.ReactNode;
+  /** Template achado entre os aprovados do canal (`/api/whatsapp-template-configs/approved`). */
+  templateApproved?: boolean;
   tagLabel: string;
   meta: { label: string; value: string }[];
 }
@@ -94,17 +101,21 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
     c.type === "TEMPLATE" ? `Template ${c.templateName ?? "—"}` : c.type === "AUTOMATION" ? `Automação ${c.automation?.name ?? ""}`.trim() : "Texto livre";
   const audience = c.segment?.name ?? (p.tagLabel !== "—" ? `Tag ${p.tagLabel}` : "Filtros");
   const reasons = p.stats?.failureReasons ?? [];
-  const maxReason = Math.max(1, ...reasons.map((r) => r.count));
+  const failBase = Math.max(1, failed, ...reasons.map((r) => r.count));
+  const [tableOpen, setTableOpen] = React.useState(false);
+  const steps = [
+    { label: "Público", count: total, prev: null as number | null },
+    { label: "Enviados", count: sent, prev: total },
+    { label: "Entregues", count: delivered, prev: sent },
+    { label: "Lidos", count: read, prev: delivered },
+    { label: "Respostas", count: replied, prev: read },
+  ];
+  const cancelLabel = c.status === "SCHEDULED" ? "Cancelar agendamento" : c.status === "DRAFT" ? "Cancelar campanha" : "Encerrar envio";
 
   const primary = canLaunch ? (
     <button type="button" className="d4-btn d4-tk-new" data-d4-cta disabled={p.busy} onClick={() => p.onAction("launch")}>
       <IconRocket aria-hidden />
       <span>Lançar</span>
-    </button>
-  ) : canPause ? (
-    <button type="button" className="d4-btn" disabled={p.busy} onClick={() => p.onAction("pause")}>
-      <IconPlayerPause aria-hidden />
-      <span>Pausar</span>
     </button>
   ) : canResume ? (
     <button type="button" className="d4-btn" disabled={p.busy} onClick={() => p.onAction("resume")}>
@@ -124,20 +135,25 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
           subtitle={[channel, when(c)].filter(Boolean).join(" · ")}
           globalSearch={<D4Cmdk />}
           tools={
-            <button type="button" className="d4-btn" disabled title="Duplicar: dado pendente (precisa de rota no backend)">
-              <IconCopy aria-hidden />
-              <span>Duplicar</span>
-            </button>
-          }
-          menu={
-            canCancel ? (
-              <D4Menu
-                label="Mais ações da campanha"
-                menuLabel="Ações da campanha"
-                align="end"
-                items={[{ label: "Encerrar campanha", icon: IconX, tone: "danger", disabled: p.busy, onSelect: () => p.onAction("cancel") }]}
-              />
+            canPause ? (
+              <button type="button" className="d4-btn" disabled={p.busy} onClick={() => p.onAction("pause")}>
+                <IconPlayerPause aria-hidden />
+                <span>Pausar</span>
+              </button>
             ) : undefined
+          }
+          secondaryAction={
+            canCancel ? (
+              <button type="button" className="d4-btn" disabled={p.busy} onClick={() => p.onAction("cancel")}>
+                {c.status === "SCHEDULED" ? <IconCalendarX aria-hidden /> : <IconCircleX aria-hidden />}
+                <span>{cancelLabel}</span>
+              </button>
+            ) : (
+              <button type="button" className="d4-btn" disabled title="Duplicar: dado pendente (precisa de rota no backend)">
+                <IconCopy aria-hidden />
+                <span>Duplicar</span>
+              </button>
+            )
           }
           primary={primary ?? undefined}
         />
@@ -162,12 +178,26 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
               </div>
               <div>
                 <dt>Mensagem</dt>
-                <dd>{message}</dd>
+                <dd className="d4-cd-msg">
+                  <span>{message}</span>
+                  {c.type === "TEMPLATE" && p.templateApproved ? (
+                    <D4Badge tone="success" icon={<IconCircleCheck aria-hidden />}>
+                      Aprovado
+                    </D4Badge>
+                  ) : null}
+                </dd>
               </div>
               <div>
                 <dt>Público</dt>
                 <dd>
-                  {audience} · {nf(total)} {total === 1 ? "contato" : "contatos"}
+                  {c.segment?.name ? (
+                    <Link href="/campaigns/segments" className="d4-cd-seg">
+                      {c.segment.name}
+                    </Link>
+                  ) : (
+                    audience
+                  )}{" "}
+                  · {nf(total)} {total === 1 ? "contato" : "contatos"}
                 </dd>
               </div>
               <div>
@@ -175,7 +205,7 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                 <dd>
                   {c.createdBy?.name ? (
                     <span className="d4-cd-by">
-                      <D4Avatar name={c.createdBy.name} seed={c.createdBy.id} size="sm" srLabel={false} />
+                      <D4Avatar name={c.createdBy.name} seed={c.createdBy.id} size="xs" srLabel={false} />
                       <span>{c.createdBy.name}</span>
                     </span>
                   ) : (
@@ -190,7 +220,7 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
             <section className="d4-scard" aria-label="Funil de entrega">
               <div className="d4-scard-head">
                 <span className="d4-scard-ic" aria-hidden>
-                  <IconFilter />
+                  <IconChartFunnel />
                 </span>
                 <h2 className="d4-cd-h">Funil de entrega</h2>
                 <span className="d4-meta d4-cd-hr">Cada etapa em relação à anterior</span>
@@ -202,10 +232,10 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                 <FunnelRow label="Lidos" sub={`${rate(read, delivered)}% de entregues`} count={read} pct={`${rate(read, total)}% do público`} ratio={rate(read, total)} tone="d" />
                 <FunnelRow label="Respostas" sub={`${rate(replied, read)}% de lidos`} count={replied} pct={`${rate(replied, total)}% do público`} ratio={rate(replied, total)} tone="e" />
               </ul>
-              <a href="#d4-cd-recipients" className="d4-btn d4-cd-tbl" data-variant="ghost">
+              <button type="button" className="d4-btn d4-cd-tbl" data-variant="ghost" aria-haspopup="dialog" onClick={() => setTableOpen(true)}>
                 <IconTable aria-hidden />
                 <span>Ver dados em tabela</span>
-              </a>
+              </button>
             </section>
 
             <section className="d4-scard" aria-label="Falhas por motivo">
@@ -224,20 +254,26 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                 <p className="d4-ag-hint">{PENDING}: a API ainda não devolveu o motivo de cada falha.</p>
               ) : (
                 <ul className="d4-cd-reasons">
-                  {reasons.map((r) => (
-                    <li key={r.reason}>
-                      <div className="d4-cd-rr">
-                        <strong>{r.reason}</strong>
-                        <span>{nf(r.count)}</span>
-                      </div>
-                      <div className="d4-cd-ft" aria-hidden>
-                        <span className="d4-cd-fb" data-tone="danger" style={{ width: `${Math.max(4, (r.count / maxReason) * 100)}%` }} />
-                      </div>
-                    </li>
-                  ))}
+                  {reasons.map((r) => {
+                    const info = failureReasonInfo(r.code, r.reason, r.action);
+                    const Icon = info.icon;
+                    return (
+                      <li key={`${r.code ?? ""}-${r.reason}`}>
+                        <div className="d4-cd-rr">
+                          <Icon aria-hidden />
+                          <strong title={info.label === r.reason ? undefined : r.reason}>{info.label}</strong>
+                          <span>{nf(r.count)}</span>
+                        </div>
+                        <div className="d4-cd-ft" aria-hidden>
+                          <span className="d4-cd-fb" data-tone={info.temporary ? "warning" : "danger"} style={{ width: `${Math.max(4, (r.count / failBase) * 100)}%` }} />
+                        </div>
+                        <p className="d4-meta">{info.text}</p>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
-              {failed > 0 ? p.retry : null}
+              {failed > 0 ? <div className="d4-cd-foot">{p.retry}</div> : null}
             </section>
           </div>
 
@@ -274,9 +310,48 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                 <dd className="d4-meta">{PENDING}</dd>
               </div>
             </dl>
+            <ul className="d4-cd-replies" aria-label="Quem respondeu">
+              <li className="d4-cd-none">
+                <IconMessage2 aria-hidden />
+                <span>{PENDING}: a API ainda não devolve quem respondeu nem o texto da resposta. Veja as respostas na Inbox.</span>
+              </li>
+            </ul>
           </section>
 
-          {p.recipients}
+          <D4Panel
+            open={tableOpen}
+            onOpenChange={setTableOpen}
+            size="lg"
+            className="d4-cd-panel"
+            title="Dados da campanha"
+            description={c.name}
+            icon={<IconTable className="size-5" aria-hidden />}
+          >
+            <div className="d4-stbl-wrap" tabIndex={0} role="group" aria-label="Funil de entrega em tabela">
+              <table className="d4-stbl">
+                <caption className="d4-sr">Funil de entrega de {c.name}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Etapa</th>
+                    <th scope="col">Contatos</th>
+                    <th scope="col">Do público</th>
+                    <th scope="col">Da etapa anterior</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {steps.map((s) => (
+                    <tr key={s.label}>
+                      <th scope="row">{s.label}</th>
+                      <td>{nf(s.count)}</td>
+                      <td>{rate(s.count, total)}%</td>
+                      <td>{s.prev === null ? "—" : `${rate(s.count, s.prev)}%`}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="d4-cd-data">{p.recipients}</div>
+          </D4Panel>
 
           <section className="d4-scard" aria-label="Dados da campanha">
             <dl className="d4-cd-meta">

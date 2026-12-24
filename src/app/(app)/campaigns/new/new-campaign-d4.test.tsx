@@ -155,7 +155,7 @@ describe("Nova campanha D4 · corpo do POST", () => {
     expect(h.push).toHaveBeenCalledWith("/campaigns/7");
   });
 
-  it("revisão: canal desconectado conhecido mostra o aviso com Reconectar; opt-in fica desligado", () => {
+  it("revisão: canal desconectado conhecido mostra o aviso com Reconectar; opt-in é caixa normal que não trava", () => {
     mount();
     typeName();
     next();
@@ -166,7 +166,13 @@ describe("Nova campanha D4 · corpo do POST", () => {
     next();
     expect(screen.getByRole("alert", { name: "WhatsApp desconectado" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Reconectar" }).getAttribute("href")).toBe("/settings/channels");
-    expect(screen.getByRole("checkbox", { name: /opt-in/ }).hasAttribute("disabled")).toBe(true);
+    const optin = screen.getByRole("checkbox", { name: /opt-in/ });
+    expect(optin.hasAttribute("disabled")).toBe(false);
+    fireEvent.click(optin);
+    expect((optin as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByText("Reconecte o WhatsApp para continuar.")).toBeTruthy();
+    expect(screen.queryByText(/criada como rascunho/)).toBeNull();
+    expect(screen.getAllByText("dado pendente").length).toBeGreaterThan(0);
   });
 
   it("texto livre: canal escolhido, velocidade limitada a 20 e agendamento em ISO", () => {

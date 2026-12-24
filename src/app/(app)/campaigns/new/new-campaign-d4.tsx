@@ -45,6 +45,7 @@ import {
   StepReview,
   StepSchedule,
   TYPE_OPTIONS,
+  type ReviewFact,
   type StepErrors,
 } from "./new-campaign-d4-steps";
 
@@ -274,15 +275,27 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
     "Conferir e criar",
   ];
 
-  const facts = [
+  const facts: ReviewFact[] = [
     { label: "Nome", value: p.name.trim() },
-    { label: "Tipo", value: typeLabel },
-    { label: "Canal", value: channelName || "Dado pendente" },
-    { label: "Público", value: [audienceLabel, countText].filter(Boolean).join(" · ") },
-    { label: p.type === "AUTOMATION" ? "Automação" : "Mensagem", value: messageText, approved: p.type === "TEMPLATE" && !!p.selectedTemplate },
-    { label: "Quando", value: whenText },
-    { label: "Velocidade", value: `${p.sendRate} msgs/s` },
+    { label: "Canal", value: channelName || "Dado pendente", chip: true },
+    {
+      label: "Público",
+      value: [audienceLabel, countText].filter(Boolean).join(" · "),
+      sub: describeFilters(p.effectiveFilters, p.options) || undefined,
+    },
+    {
+      label: p.type === "AUTOMATION" ? "Automação" : "Mensagem",
+      value: messageText,
+      approved: p.type === "TEMPLATE" && !!p.selectedTemplate,
+      sub: typeLabel ? `Tipo: ${typeLabel}` : undefined,
+    },
+    { label: "Quando", value: whenText, sub: `${p.sendRate} msgs/s` },
   ];
+  const previewTime =
+    when === "date" && p.scheduledAt
+      ? (/T(\d{2}:\d{2})/.exec(p.scheduledAt)?.[1] ?? "")
+      : new Date(nowMs).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  const downNow = (p.downChannels ?? []).length > 0;
 
   return (
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
@@ -354,7 +367,7 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
                 }}
               />
             ) : null}
-            {step === 4 ? <StepReview p={p} facts={facts} past={when === "date" && isPast(p.scheduledAt, nowMs)} /> : null}
+            {step === 4 ? <StepReview p={p} facts={facts} time={previewTime} past={when === "date" && isPast(p.scheduledAt, nowMs)} /> : null}
 
             <div className="d4-cn-foot">
               <div className="d4-cn-foot-l">
@@ -383,6 +396,10 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
                   <IconArrowRight aria-hidden />
                 </button>
               ) : (
+                <>
+                <span className="d4-meta d4-cn-why">
+                  {downNow ? "Reconecte o WhatsApp para continuar." : "Nada é enviado agora: a campanha é criada como rascunho."}
+                </span>
                 <button
                   type="button"
                   className="d4-btn d4-btn-primary d4-cn-next"
@@ -392,6 +409,7 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
                   {p.pending ? <IconLoader2 aria-hidden className="d4-cn-spin animate-spin" /> : null}
                   <span>{p.pending ? "Criando…" : "Criar campanha"}</span>
                 </button>
+                </>
               )}
             </div>
           </section>

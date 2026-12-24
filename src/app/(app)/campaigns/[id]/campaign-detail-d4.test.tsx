@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -64,9 +64,46 @@ describe("Detalhe da campanha (D4)", () => {
     expect(screen.getByText("Funil de entrega")).toBeTruthy();
     expect(screen.getByText("Falhas por motivo")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Respostas" })).toBeTruthy();
-    expect(screen.getByText("Leads qualificados · 304 contatos")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Leads qualificados" }).getAttribute("href")).toBe("/campaigns/segments");
     expect(screen.getByText("Template proposta_enviada")).toBeTruthy();
+    expect(screen.queryByText("Aprovado")).toBeNull();
     expect(screen.getByRole("button", { name: /Duplicar/ }).hasAttribute("disabled")).toBe(true);
+    expect(screen.queryByRole("button", { name: /Mais ações/ })).toBeNull();
     expect(screen.getAllByText("Dado pendente").length).toBeGreaterThanOrEqual(3);
+    expect(screen.getByText(/a API ainda não devolve quem respondeu/)).toBeTruthy();
+  });
+
+  it("explica cada motivo de falha, mostra o selo Aprovado e abre a tabela pelo funil", () => {
+    render(
+      <CampaignDetailD4
+        campaign={{ ...campaign, status: "SENDING" } as CampaignDetail}
+        stats={{ failureReasons: [{ reason: "Mensagem não pôde ser entregue ao destinatário.", code: 131026, count: 6 }, { reason: "Erro X", code: 999999, count: 1 }] } as never}
+        total={304}
+        sent={291}
+        delivered={284}
+        read={226}
+        replied={47}
+        failed={7}
+        busy={false}
+        onAction={vi.fn()}
+        retry={<button type="button">Reenviar para falhas (7)</button>}
+        recipients={<p>tabela de destinatários</p>}
+        templateApproved
+        tagLabel="—"
+        meta={[]}
+      />,
+    );
+    expect(screen.getByText("Número inválido")).toBeTruthy();
+    expect(screen.getByText("Erro X")).toBeTruthy();
+    expect(screen.getByText(/O número não existe ou não tem WhatsApp/)).toBeTruthy();
+    const order = screen.getAllByRole("button").map((b) => b.textContent);
+    expect(order.indexOf("Pausar")).toBeLessThan(order.indexOf("Encerrar envio"));
+    expect(screen.getByText(/Motivo sem explicação conhecida/)).toBeTruthy();
+    expect(screen.getByText("Aprovado")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Encerrar envio" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Reenviar para falhas (7)" })).toBeTruthy();
+    expect(screen.queryByText("tabela de destinatários")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Ver dados em tabela" }));
+    expect(screen.getByText("tabela de destinatários")).toBeTruthy();
   });
 });

@@ -497,7 +497,8 @@ function ChannelCallout({ notice }: { notice: ChannelDownNotice }) {
       </div>
       <div className="d4-au-cacts">
         <Link className="d4-btn" href="/settings/channels">
-          Reconectar
+          <IconRefresh aria-hidden />
+          <span>Reconectar</span>
         </Link>
       </div>
     </section>

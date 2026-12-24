@@ -35,6 +35,7 @@ import {
   useCampaign,
   useCampaignActions,
   useCampaignStats,
+  useTemplates,
 } from "@/features/campaigns/hooks";
 import {
   STATUS_CHIP_CLASS,
@@ -109,6 +110,21 @@ export default function CampaignDetailClientPage() {
   const stats = statsQuery.data;
 
   const action = useCampaignActions();
+
+  // Só na D4: selo "Aprovado" da Mensagem = template entre os aprovados do canal (a clássica não chama).
+  const templateChannelId = campaign?.channel?.id ?? null;
+  const templatesQuery = useTemplates(
+    d4 && isAuth && campaign?.type === "TEMPLATE" && !!campaign?.templateName && !!templateChannelId,
+    templateChannelId,
+  );
+  const templateApproved =
+    !!campaign?.templateName &&
+    (templatesQuery.data ?? []).some(
+      (t) =>
+        t.status === "APPROVED" &&
+        t.name === campaign.templateName &&
+        (!campaign.templateLanguage || t.language === campaign.templateLanguage),
+    );
 
   if (campaignQuery.isLoading) {
     return (
@@ -206,7 +222,8 @@ export default function CampaignDetailClientPage() {
           busy={action.isPending}
           onAction={onD4Action}
           tagLabel={tagLabel}
-          retry={<CampaignRetryButton campaignId={campaignId} />}
+          templateApproved={templateApproved}
+          retry={<CampaignRetryButton campaignId={campaignId} d4Label={`Reenviar para falhas (${nf(failed)})`} />}
           recipients={
             <CampaignRecipientsD4
               campaignId={campaignId}

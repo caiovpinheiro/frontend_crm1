@@ -8,10 +8,14 @@
 import * as React from "react";
 import Link from "next/link";
 import {
+  IconBrandWhatsapp,
   IconCalendarTime,
+  IconCheck,
   IconCircleCheck,
   IconClock,
   IconPlugConnectedX,
+  IconRefresh,
+  IconTemplate,
   IconHourglass,
   IconSend,
   IconAlertCircle,
@@ -35,6 +39,8 @@ import { MultiSelectPopover } from "@/features/dashboard-v2/components/multi-sel
 import { describeFilters, LIFECYCLE_LABELS } from "@/features/campaigns/describe-filters";
 import { templateNeedsVariableMapping, useCampaignFieldOptions } from "@/features/campaigns/template-variable-mapper";
 import type { CampaignType, TemplateRow } from "@/features/campaigns/types";
+
+import { useOrganization } from "@/hooks/use-organization";
 
 import type { NewCampaignD4Props } from "./new-campaign-d4";
 import { D4Badge, D4Select } from "@/components/crm/d4";
@@ -415,20 +421,102 @@ export function fieldTokenLabel(token: string, fields: FieldOptions): string {
 /** O balão formata `_itálico_`, `*negrito*` etc.: num nome técnico de campo isso não vale. */
 const plain = (label: string) => label.replace(/[_*~`]+/g, " ");
 
-/** Texto do template com `{{n}}` mapeado vira `{Rótulo}`; sem mapa, fica `{{n}}`. */
+/** Valor de uma variável para o contato de exemplo (só os campos do contato que o CRM já tem na amostra). */
+function contactValue(token: string, contactName: string | undefined): string | null {
+  const t = token.trim();
+  if (!contactName) return null;
+  if (t === "{{contact.name}}") return contactName;
+  if (t === "{{contact.name|first_name}}") return contactName.split(/\s+/)[0] ?? contactName;
+  return null;
+}
+
+/**
+ * Texto do template com `{{n}}` mapeado. Sem contato de exemplo, vira `{Rótulo}`; com contato, o nome do
+ * contato entra preenchido e o campo que não dá para resolver aparece com o nome do campo, em negrito.
+ */
 export function previewParts(
   tpl: TemplateRow,
   components: unknown,
   fields: FieldOptions,
+  contactName?: string,
 ): { header: string; body: string } {
   const slots = templateVariableSlots(tpl.bodyPreview, tpl.headerPreview, tpl.buttons);
   const vars: TemplateVariableInput[] = templateVariablesFromConfig(slots, components)
     .filter((v) => (v.value ?? "").trim() !== "")
-    .map((v) => ({ ...v, value: `{${plain(fieldTokenLabel(v.value, fields))}}` }));
+    .map((v) => {
+      if (contactName === undefined) return { ...v, value: `{${plain(fieldTokenLabel(v.value, fields))}}` };
+      const filled = contactValue(v.value, contactName);
+      return { ...v, value: filled !== null ? `*${plain(filled)}*` : `*{${plain(fieldTokenLabel(v.value, fields))}}*` };
+    });
   return {
     header: renderTemplatePreview(tpl.headerPreview, templateVariablesOf(vars, "header")),
     body: renderTemplatePreview(tpl.bodyPreview, templateVariablesOf(vars, "body")),
   };
+}
+
+/** Prévia da etapa 4 (protótipo `wzPreview`): "Prévia para <contato>" e o balão de saída com linha do template e hora. */
+export function ReviewPreview({ p, time }: { p: NewCampaignD4Props; time: string }) {
+  const tpl = p.selectedTemplate;
+  const { fieldOptions } = useCampaignFieldOptions(templateNeedsVariableMapping(tpl));
+  const contact = p.audience.status === "ready" ? p.audience.sample[0] : undefined;
+  const label = contact ? `Prévia para ${contact.name}` : "Prévia da mensagem";
+  let bubble: React.ReactNode = null;
+  if (p.type === "AUTOMATION") {
+    bubble = <p className="d4-meta">O conteúdo vem da automação escolhida.</p>;
+  } else if (p.type === "TEXT") {
+    bubble = p.textContent.trim() ? (
+      <Bubble time={time}>
+        <p className="d4-cn-bub-b">{formatWhatsapp(p.textContent)}</p>
+      </Bubble>
+    ) : (
+      <p className="d4-meta">Digite a mensagem para ver a prévia.</p>
+    );
+  } else if (!tpl) {
+    bubble = <p className="d4-meta">Escolha um template para ver a prévia da mensagem.</p>;
+  } else {
+    const { header, body } = previewParts(tpl, p.templateComponents?.components, fieldOptions, contact?.name);
+    const buttons = (tpl.buttons ?? []).filter((b) => b?.text);
+    bubble = (
+      <Bubble
+        time={time}
+        line={
+          <>
+            <IconTemplate aria-hidden /> Template · {tpl.name}
+          </>
+        }
+      >
+        {header ? <p className="d4-cn-bub-h">{formatWhatsapp(header)}</p> : null}
+        {body ? <p className="d4-cn-bub-b">{formatWhatsapp(body)}</p> : null}
+        {buttons.length > 0 ? (
+          <ul className="d4-cn-bub-btns">
+            {buttons.map((b, i) => (
+              <li key={`${b.text}-${i}`}>{b.text}</li>
+            ))}
+          </ul>
+        ) : null}
+      </Bubble>
+    );
+  }
+  return (
+    <section className="d4-cn-preview" aria-label="Prévia da mensagem">
+      <p className="d4-meta">{label}</p>
+      {bubble}
+    </section>
+  );
+}
+
+function Bubble({ line, time, children }: { line?: React.ReactNode; time: string; children: React.ReactNode }) {
+  return (
+    <div className="d4-bub-row" data-dir="out">
+      <div className="d4-bub d4-cn-bub" data-dir="out">
+        {line ? <p className="d4-cn-bub-tpl">{line}</p> : null}
+        {children}
+        <p className="d4-cn-bub-time">
+          {time} <IconCheck aria-hidden />
+        </p>
+      </div>
+    </div>
+  );
 }
 
 export function MessagePreview({ p }: { p: NewCampaignD4Props }) {
@@ -833,16 +921,23 @@ export function StepSchedule({
 
 /* ───────────────────────── Etapa 4 · Revisão ───────────────────────── */
 
+export type ReviewFact = { label: string; value: string; sub?: string; approved?: boolean; chip?: boolean };
+
 export function StepReview({
   p,
   facts,
   past,
+  time,
 }: {
   p: NewCampaignD4Props;
   past: boolean;
-  facts: { label: string; value: string; approved?: boolean }[];
+  facts: ReviewFact[];
+  /** Hora mostrada no balão da prévia (agora, ou a do agendamento). */
+  time: string;
 }) {
   const a = p.audience;
+  const orgName = useOrganization().data?.name?.trim();
+  const [optin, setOptin] = React.useState(false);
   const downList = p.downChannels ?? [];
   const down = downList.length > 0 ? { name: downList.map((c) => c.name).join(", ") } : null;
   return (
@@ -852,15 +947,22 @@ export function StepReview({
           <div key={f.label}>
             <dt>{f.label}</dt>
             <dd>
-              {f.value || "—"}
+              {f.chip ? (
+                <span className="d4-channel-chip" data-d4-channel="whatsapp">
+                  <IconBrandWhatsapp aria-hidden stroke={2} />
+                  <span>{f.value || "—"}</span>
+                </span>
+              ) : (
+                (f.value || "—")
+              )}
               {f.approved ? (
-                <>
-                  {" "}
+                <span className="d4-cn-fact-badge">
                   <D4Badge tone="success" icon={<IconCircleCheck aria-hidden />}>
                     Aprovado
                   </D4Badge>
-                </>
+                </span>
               ) : null}
+              {f.sub ? <span className="d4-meta d4-cn-fact-sub">{f.sub}</span> : null}
             </dd>
           </div>
         ))}
@@ -871,13 +973,12 @@ export function StepReview({
           <h3 id="d4cn-who" className="d4-flabel">
             Quem recebe
           </h3>
-          <AudienceBox p={p} />
+          {a.status === "error" || a.status === "loading" ? <AudienceBox p={p} /> : null}
           {a.status === "ready" && a.count === 0 ? (
             <Callout tone="warning" icon={IconAlertTriangle}>
               <p>Nenhum contato atende a este público agora. Você ainda pode criar a campanha.</p>
             </Callout>
           ) : null}
-          <p className="d4-meta">{describeFilters(p.effectiveFilters, p.options)}</p>
           {/* Dado pendente: a API não separa contatos sem opt-in nem números inválidos antes do envio. */}
           <ul className="d4-cn-tally" aria-label="Contagem de quem recebe">
             <li>
@@ -907,12 +1008,13 @@ export function StepReview({
           <h3 id="d4cn-cost" className="d4-flabel">
             Custo estimado
           </h3>
-          <p className="d4-cn-cost">Dado pendente</p>
-          <p className="d4-meta">Estimativa pela tabela da Meta. A API ainda não devolve o valor; a cobrança real aparece na fatura do WhatsApp.</p>
+          <p className="d4-cn-cost">—</p>
+          <p className="d4-meta">dado pendente</p>
+          <p className="d4-meta">Estimativa pela tabela da Meta. A cobrança real aparece na fatura do WhatsApp.</p>
         </section>
       </div>
 
-      <MessagePreview p={p} />
+      <ReviewPreview p={p} time={time} />
 
       {past ? <PastDate /> : null}
 
@@ -925,27 +1027,21 @@ export function StepReview({
         </Callout>
       ) : null}
 
-      <Callout tone="info" icon={IconInfoCircle}>
-        <p>A campanha é criada como rascunho. Nada é enviado agora: para enviar, abra a campanha e toque em Lançar.</p>
-      </Callout>
-
       {down ? (
         <section className="d4-callout" data-d4-tone="danger" role="alert" aria-label="WhatsApp desconectado">
           <IconPlugConnectedX aria-hidden />
           <div>
             <p className="d4-callout-title">WhatsApp desconectado</p>
-            <p className="d4-callout-text">Reconecte {down.name} para o envio não ficar parado.</p>
+            <p className="d4-callout-text">Reconecte o canal {down.name} para enviar ou agendar.</p>
           </div>
           <div className="d4-au-cacts">
             <Link className="d4-btn" href="/settings/channels">
-              Reconectar
+              <IconRefresh aria-hidden />
+              <span>Reconectar</span>
             </Link>
           </div>
         </section>
-      ) : (
-        /* Dado pendente: status da conexão só existe quando um canal fixo foi escolhido (ChannelRow.status). */
-        <p className="d4-ag-hint">Canais conectados: nenhum aviso de desconexão agora.</p>
-      )}
+      ) : null}
 
       {p.error ? (
         <Callout tone="danger" icon={IconAlertCircle} role="alert">
@@ -953,11 +1049,12 @@ export function StepReview({
         </Callout>
       ) : null}
 
-      {/* Dado pendente: o backend ainda não guarda o aceite de opt-in da lista. */}
+      {/* O CRM ainda não guarda o aceite de opt-in da lista: a caixa não trava o botão (decisão do dono). */}
       <label className="d4-cn-optin">
-        <input type="checkbox" disabled />
+        <input type="checkbox" className="d4-check" checked={optin} onChange={(e) => setOptin(e.target.checked)} />
         <span>
-          Confirmo que estes contatos aceitaram receber mensagens (opt-in) <span className="d4-meta">· dado pendente</span>
+          Confirmo que estes contatos aceitaram receber mensagens da {orgName || "sua empresa"} (opt-in).
+          <span className="d4-meta">Enviar sem consentimento pode bloquear o número da empresa.</span>
         </span>
       </label>
     </>

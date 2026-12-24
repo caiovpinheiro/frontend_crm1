@@ -68,6 +68,12 @@ const PERIODS: Array<{ value: Period; label: string }> = [
   { value: "30", label: "30 dias" },
 ];
 
+/** Período inicial pela URL (`?periodo=7d`, `30d`, `hoje`). Só o valor inicial; depois o seletor manda. Desconhecido ou ausente: "today". */
+const URL_PERIOD: Record<string, Period> = { hoje: "today", today: "today", "7d": "7", "30d": "30" };
+export function initialAuditPeriod(search: string): Period {
+  return URL_PERIOD[new URLSearchParams(search).get("periodo") ?? ""] ?? "today";
+}
+
 function isoDay(d: Date): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
@@ -100,7 +106,8 @@ function auditQuery(agentId: string, key: string) {
 }
 
 export function EngineAudit({ agentId }: { agentId: string }) {
-  const [period, setPeriod] = React.useState<Period>("today");
+  // A seção só monta no cliente (o editor lê `section` da URL num efeito), então `window` existe aqui.
+  const [period, setPeriod] = React.useState<Period>(() => (typeof window === "undefined" ? "today" : initialAuditPeriod(window.location.search)));
   const [only, setOnly] = React.useState<Flag | "all">("all");
   const r = range(period);
   const key = `from=${r.from}&to=${r.to}`;
