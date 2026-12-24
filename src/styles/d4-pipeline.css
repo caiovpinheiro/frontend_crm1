@@ -33,3 +33,7 @@
 .ui-d4 .d4-dws-skel-top { display: flex; flex-direction: column; gap: 14px; }
 .ui-d4 .d4-dws-skel-row { display: flex; gap: 8px; }
 .ui-d4 .d4-dws-skel-chat { padding: 16px; }
+
+/* Painel do negócio no Flow (protótipo `.b-fl-panel > .aside`): recuo de 20 px; a rolagem leva o recuo de baixo. */
+.ui-d4 .d4-fl-pnl { padding: 20px 20px 0; }
+.ui-d4 .d4-fl-pnl .d4-ficha-pane { padding: 14px 0 20px; }

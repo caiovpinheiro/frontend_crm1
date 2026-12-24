@@ -1332,12 +1332,14 @@ export function DealDetailPanel({
                 : "rounded-[var(--radius-xl)] border border-[var(--glass-border)] shadow-[var(--glass-shadow)]",
               !crmOnly && isMobile && "flex-1",
               d4 && !crmOnly && "d4-dws-side",
+              // Flow (protótipo `.b-fl-panel > .aside`): recuo de 20 px, blocos com 320 px no painel de 360.
+              d4 && crmOnly && "d4-fl-pnl",
             )}
           >
             {/* Cabeçalho fixo: hero do negócio — paridade visual com o
                 contact-aside do inbox (fundo brand + anel de progresso).
                 Pill "Negócio" removida (redundante, pedido do operador). */}
-            <div className={cn("shrink-0 px-3", crmOnly ? "pt-1.5" : "pt-2")}>
+            <div className={cn("shrink-0", d4 && crmOnly ? undefined : "px-3", d4 && crmOnly ? undefined : crmOnly ? "pt-1.5" : "pt-2")}>
               {(siblingDeals?.length ?? 0) >= 2 && d4 && (
                 <>
                   {/* Outros negócios do contato: linha recolhida acima do cartão (sem o texto "N negócios"). */}
