@@ -1,5 +1,6 @@
 "use client";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import {
   useCallback,
   useEffect,
@@ -933,16 +934,17 @@ export function Composer({
         <form onSubmit={handleSubmit} className="d4-cp-row" data-mode={noteMode ? "note" : "message"}>
           <div className="d4-cp-field">
             {!isAudioActive && onSendNote ? (
+              <D4Tip label={noteMode ? "Voltar para mensagem" : "Escrever nota interna"}>
               <button
                 type="button"
                 className="d4-cp-mode"
                 aria-pressed={noteMode}
                 aria-label="Nota interna"
-                title={noteMode ? "Voltar para mensagem" : "Escrever nota interna"}
                 onClick={() => setNoteMode((v) => !v)}
               >
                 <IconLock aria-hidden />
               </button>
+              </D4Tip>
             ) : null}
             {!isAudioActive && (
               <>
@@ -1062,11 +1064,11 @@ export function Composer({
             )}
           </div>
           {!isAudioActive && (
+            <D4Tip label={noteMode ? "Salvar nota" : "Enviar"}>
             <button
               type="submit"
               className="d4-cp-send"
               aria-label={noteMode ? "Salvar nota" : "Enviar mensagem"}
-              title={noteMode ? "Salvar nota" : "Enviar"}
               disabled={
                 (!value.trim() && pendingFiles.length === 0 && pendingMediaList.length === 0) ||
                 busy ||
@@ -1075,6 +1077,7 @@ export function Composer({
             >
               {noteMode ? <IconCheck aria-hidden /> : <IconSend aria-hidden />}
             </button>
+            </D4Tip>
           )}
         </form>
       ) : (

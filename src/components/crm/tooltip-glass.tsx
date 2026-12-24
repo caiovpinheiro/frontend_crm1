@@ -3,6 +3,7 @@
 import * as React from "react";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 type Side = "top" | "right" | "bottom" | "left";
@@ -80,16 +81,19 @@ export function TooltipGlass({
   className,
   plain = false,
 }: TooltipGlassProps) {
+  // D4: dica sem atraso (protótipo data-tip); o visual vem de d4-pieces.css ([data-d4-tip]).
+  const d4 = useUiD4Active();
   if (!label) return children;
 
   return (
-    <TooltipPrimitive.Root delayDuration={delay}>
+    <TooltipPrimitive.Root delayDuration={d4 && !plain ? 0 : delay}>
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content
           side={side}
           align={align}
           sideOffset={sideOffset}
+          data-d4-tip={d4 && !plain ? "" : undefined}
           className={cn(
             "z-50",
             plain
@@ -99,7 +103,7 @@ export function TooltipGlass({
           )}
         >
           {label}
-          {!plain ? (
+          {!plain && !d4 ? (
             <TooltipPrimitive.Arrow
               width={11}
               height={6}

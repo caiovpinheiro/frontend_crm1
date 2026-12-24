@@ -2512,6 +2512,10 @@
   .ui-d4 .d4-tk-pop-a > .d4-btn { min-height: 44px; }
 }
 
+/* ═══ Dica (tooltip) D4: uma peça só para ui/tooltip e tooltip-glass (protótipo d4.html l.417 [data-tip]) ═══
+   Fundo escuro da marca (--foreground), raio 10, 500 12/16, sombra suave, sem seta, sem atraso e sem animação. */
+.ui-d4 [data-d4-tip] { max-width: 320px; padding: 6px 10px; border: 0; border-radius: var(--radius-tooltip); background: var(--foreground); color: var(--background); font: 500 0.75rem/1rem var(--font-sans); letter-spacing: normal; box-shadow: var(--elev-2); backdrop-filter: none; animation: none; }
+
 /* ═══ Busca global do cabeçalho (protótipo d4.html .search.cmdk l.232, l.878, l.902) ═══
    320 × 40, ícone 20, texto 14/20, ⌘K em tecla de 26 × 22; encolhe até 200 abaixo de 1101px e some no celular. */
 .ui-d4 .d4-ph-global { display: flex; flex: none; }

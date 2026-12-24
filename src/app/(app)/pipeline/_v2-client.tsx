@@ -1,5 +1,6 @@
 "use client";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
@@ -1288,6 +1289,7 @@ export default function KanbanV2ClientPage({
           }
           menuSlot={
             d4Ui ? (
+              <D4Tip label="Mais ações do pipeline">
               <button
                 ref={kebabBtnRef}
                 type="button"
@@ -1297,11 +1299,11 @@ export default function KanbanV2ClientPage({
                 aria-label="Mais ações do pipeline"
                 aria-haspopup="menu"
                 aria-expanded={kebabOpen}
-                title="Mais ações do pipeline"
                 className="d4-btn d4-pipe-more"
               >
                 <IconDots aria-hidden />
               </button>
+              </D4Tip>
             ) : (
             <div className="flex items-center gap-2">
               <PageTourButton tourId="pipeline" />
