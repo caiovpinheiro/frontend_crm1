@@ -369,5 +369,6 @@ export function toDealListRow(deal: DealListItemDto): DealListRow {
     contactAvatarUrl: deal.contact?.avatarUrl ?? null,
     ownerId: deal.owner?.id ?? null,
     ownerAvatarUrl: deal.owner?.avatarUrl ?? null,
+    tags: (deal.tags ?? []).map((t) => t.tag).filter((t) => !!t?.id),
   };
 }

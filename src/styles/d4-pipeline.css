@@ -130,3 +130,63 @@
   .ui-d4 .d4-kc-fld { height: 20px; padding: 0 6px; font-size: 0.6875rem; }
   .ui-d4 .d4-kc-fld > svg { width: 14px; height: 14px; }
 }
+
+/* ── Lista (protótipo `#/pipeline/list`, SPEC-PIPELINE §2.1): sempre em 2 linhas fora do celular ──
+   Linha 1: título, funil e resumo | "Novo negócio" e ⋯. Linha 2: busca, Filtrar, Período, Filtros salvos,
+   Cards | Tabela | (à direita) Kanban · Flow · Lista. Os controles da linha 2 levam texto (≥ 1280). */
+@media (min-width: 761px) {
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-bar { display: contents; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-id { grid-column: 1; grid-row: 1; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-do { grid-column: 2; grid-row: 1; justify-self: end; margin-left: 0; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-find { grid-column: 1; grid-row: 2; justify-content: flex-start; min-width: 0; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-modes { grid-column: 2; grid-row: 2; }
+  /* a área da busca leva também o Filtrar (103 + 8): a busca fica com 375 a 1440 e 420 a partir de ~1620 */
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-search { flex: 0 1 auto; width: calc(min(420px, 26vw) + 111px); min-width: 200px; max-width: none; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-psum { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: nowrap; }
+}
+@media (min-width: 1280px) {
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-find .d4-per-trigger.d4-btn { position: static; width: auto; padding: 0 18px; gap: 8px; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-find .d4-per-trigger.d4-btn > span,
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-pipe-views.d4-seg > .d4-seg-item > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-find .d4-pipe-tool.d4-btn > .d4-pipe-tool-l { display: inline; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-find .d4-pipe-tool.d4-btn { width: auto; gap: 8px; padding: 0 18px; font: 500 0.875rem/1.25rem var(--font-sans); }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-pipe-views.d4-seg > .d4-seg-item { width: auto; padding: 0 14px; }
+}
+/* Cards | Tabela (protótipo `.b-lview`): seg com texto; no celular some (a lista é sempre de cartões). */
+.ui-d4 .d4-lview.d4-seg { flex: none; height: 40px; }
+.ui-d4 .d4-lview.d4-seg > .d4-seg-item { gap: 6px; padding: 0 14px; }
+.ui-d4 .d4-lview.d4-seg > .d4-seg-item > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-pipe-head.d4-pipe-list .d4-lst-sv { display: inline-flex; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-lview { display: none; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-lst-sv .d4-pipe-tool { width: 44px; height: 44px; }
+}
+
+/* Linha-cartão da Lista: tags embaixo do título (protótipo `.b-deal-tags`, 28 px com o "+" de 28). */
+.ui-d4 .d4-dl .d4-dl-tags { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; min-width: 0; height: 28px; margin-top: 6px; }
+.ui-d4 .d4-dl .d4-dl-tags .d4-btn[data-variant="icon"] { width: 28px; height: 28px; }
+/* "⋯" da linha só no hover, no foco ou com o menu aberto (protótipo `.b-rowact`, só com mouse). */
+@media (hover: hover) and (pointer: fine) {
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] [data-d4-col="actions"] > * { opacity: 0; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"]:hover [data-d4-col="actions"] > *,
+  .ui-d4 .d4-dl > [data-d4-part="list-row"]:focus-within [data-d4-col="actions"] > *,
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] [data-d4-col="actions"] > [aria-expanded="true"],
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] [data-d4-col="actions"] > :has([aria-expanded="true"]) { opacity: 1; }
+}
+
+/* Lista: abas 12 px abaixo da barra e o cabeçalho da tabela 33 px abaixo das abas (protótipo: abas y 120, th y 197 a 1440). */
+@media (min-width: 761px) {
+  .ui-d4 .d4-lst-tabs { margin-top: 12px; }
+  .ui-d4 .d4-dl { padding-top: 28px; }
+}
+/* Contato na linha: nome 14/400 (protótipo `td:nth-child(3) .b-cell-t > span`). */
+.ui-d4 .d4-dl .d4-list-contact .d4-list-title { font-weight: 400; }
+/* Celular (protótipo d4-dl.css): sem a coluna Status (aba Abertos) o "⋯" sobe para a linha da etapa;
+   o "+" das tags ganha 44×36 de toque; as abas ficam 12 px abaixo da busca. */
+@media (max-width: 760px) {
+  .ui-d4 .d4-lst-tabs { margin-top: 12px; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"]:not(:has(> [data-d4-col="status"])) > [data-d4-col="actions"] { grid-row: 2; }
+  .ui-d4 .d4-dl .d4-dl-tags { height: 36px; }
+  .ui-d4 .d4-dl .d4-dl-tags .d4-btn[data-variant="icon"] { width: 44px; height: 36px; }
+}

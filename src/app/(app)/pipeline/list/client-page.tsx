@@ -15,7 +15,9 @@ import {
   IconDownload,
   IconFileImport,
   IconGridDots,
+  IconLayoutGrid,
   IconList,
+  IconTable,
   IconLoader2,
   IconPlus,
   IconRotateClockwise,
@@ -469,7 +471,17 @@ export default function V2PipelineListClientPage() {
                   currentUserId={(session?.user as { id?: string } | undefined)?.id}
                 />
               </span>
-              <ViewToggle value={view} onChange={setView} />
+              {/* Protótipo `.b-lview`: Cards | Tabela com texto (some no celular, onde a lista é sempre de cartões). */}
+              <div className="d4-seg d4-lview" role="group" aria-label="Modo de visualização">
+                <button type="button" className="d4-seg-item" aria-pressed={view === "cards"} onClick={() => setView("cards")}>
+                  <IconLayoutGrid aria-hidden="true" />
+                  <span>Cards</span>
+                </button>
+                <button type="button" className="d4-seg-item" aria-pressed={view === "tabela"} onClick={() => setView("tabela")}>
+                  <IconTable aria-hidden="true" />
+                  <span>Tabela</span>
+                </button>
+              </div>
             </>
           }
           tabsOverride={
