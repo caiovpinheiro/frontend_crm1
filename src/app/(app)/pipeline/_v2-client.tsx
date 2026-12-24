@@ -1269,6 +1269,7 @@ export default function KanbanV2ClientPage({
               onSortKeyChange={(k) => setSortKey(k)}
               pipelineId={pipelineId}
               boardStages
+              matchCount={totalsPending ? null : filteredTotal}
               onFilterPanelOpenChange={setFilterPanelOpen}
               onPickDeal={(deal) => {
                 const dest = deal.stage?.pipelineId;

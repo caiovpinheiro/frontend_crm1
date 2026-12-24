@@ -46,6 +46,12 @@ export interface D4FilterPanelProps {
    */
   layout?: "cards" | "free"
   /**
+   * Rodapé do Funil (protótipo `#dlg-b-filtros`): "N critérios · M negócios neste
+   * funil" à esquerda e os botões Limpar tudo · Salvar filtro · Aplicar.
+   * `matchCount` ausente: só "N critérios".
+   */
+  funnelFoot?: { matchCount?: number | null }
+  /**
    * Variante do Dashboard (protótipo `dlg` do d4-dash.js): uma coluna só, grupos sem cartão
    * (título e dica na mesma linha, etiquetas embaixo), busca no alto e "Limpar" + "Aplicar" no rodapé.
    */
@@ -75,6 +81,7 @@ export function D4FilterPanel({
   extraFooter,
   layout = "cards",
   stacked = false,
+  funnelFoot,
   search,
   dialogRef,
   children,
@@ -105,8 +112,23 @@ export function D4FilterPanel({
       ) : null}
       {free ? <div className="d4-fp-free">{children}</div> : <div className="d4-fp-grid">{children}</div>}
       <DialogFooter className="d4-fp-foot">
-        <p role="status" className="d4-fp-status">{filterCountLabel(count)}</p>
-        {extraFooter}
+        {funnelFoot ? (
+          <p role="status" className="d4-fp-status d4-fp-n">
+            <strong>{count}</strong> {count === 1 ? "critério" : "critérios"}
+            {funnelFoot.matchCount != null ? (
+              <span className="d4-meta">
+                {" · "}
+                {funnelFoot.matchCount === 0
+                  ? "nenhum negócio"
+                  : `${funnelFoot.matchCount.toLocaleString("pt-BR")} ${funnelFoot.matchCount === 1 ? "negócio" : "negócios"}`}{" "}
+                neste funil
+              </span>
+            ) : null}
+          </p>
+        ) : (
+          <p role="status" className="d4-fp-status">{filterCountLabel(count)}</p>
+        )}
+        {funnelFoot ? null : extraFooter}
         <ButtonGlass
           type="button"
           variant="glass"
@@ -117,8 +139,9 @@ export function D4FilterPanel({
         >
           {stacked ? "Limpar" : "Limpar tudo"}
         </ButtonGlass>
+        {funnelFoot ? extraFooter : null}
         <ButtonGlass type="button" variant="primary" onClick={onDone}>
-          {stacked ? "Aplicar" : "Concluir"}
+          {stacked || funnelFoot ? "Aplicar" : "Concluir"}
         </ButtonGlass>
       </DialogFooter>
     </>

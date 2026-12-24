@@ -358,6 +358,10 @@ interface FilterModalShellProps {
   onApply: () => void
   extraFooter?: ReactNode
   wide?: boolean
+  /** Só D4: linha embaixo do título. A clássica ignora. */
+  description?: string
+  /** Só D4: rodapé do Funil (ver `D4FilterPanel`). A clássica ignora. */
+  funnelFoot?: { matchCount?: number | null }
   labelledBy?: string
   portalRef?: (node: HTMLDivElement | null) => void
   children: ReactNode

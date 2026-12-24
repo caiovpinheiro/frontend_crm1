@@ -14,6 +14,8 @@ import { IconCheck, IconChevronDown } from "@tabler/icons-react";
 import { IDLE_MINUTE_OPTIONS, idleMinutesLabel } from "@/lib/idle-leads";
 import { cn } from "@/lib/utils";
 import { useIsDesktop } from "@/hooks/use-media-query";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { ButtonGlass } from "@/components/crm/button-glass";
 import { TagChip } from "@/components/crm/tag-chip";
 import {
   FilterModalShell,
@@ -99,6 +101,8 @@ type ModalProps = VariantProps & {
   sortKey?: PipelineSortKey;
   onSortKeyChange?: (key: PipelineSortKey) => void;
   stageBoard?: SectionProps["stageBoard"];
+  /** D4: negócios do funil que passam no filtro (rodapé do protótipo). */
+  matchCount?: number | null;
 };
 
 /** Chips de tags — coluna dedicada (multi-seleção com busca). */
@@ -514,6 +518,7 @@ function PipelineFilterShell({
   onRequestSave,
   children,
   wide,
+  matchCount,
 }: {
   onClose: () => void;
   draft: AdvancedDealFilters;
@@ -523,9 +528,13 @@ function PipelineFilterShell({
   onRequestSave?: (f: AdvancedDealFilters) => void;
   children: React.ReactNode;
   wide?: boolean;
+  matchCount?: number | null;
 }) {
+  const d4 = useUiD4Active();
   return (
     <FilterModalShell
+      funnelFoot={{ matchCount }}
+      description={d4 ? "Ordenação, conversas, negócio, pessoas, campos e tags" : undefined}
       title="Filtros"
       labelledBy="Filtros do funil"
       count={draftCount}
@@ -535,7 +544,11 @@ function PipelineFilterShell({
       onApply={onApply}
       wide={wide}
       extraFooter={
-        onRequestSave ? (
+        onRequestSave && d4 ? (
+          <ButtonGlass type="button" variant="glass" onClick={() => onRequestSave(draft)} disabled={isEmptyFilters(draft)}>
+            Salvar filtro
+          </ButtonGlass>
+        ) : onRequestSave ? (
           <button
             type="button"
             onClick={() => onRequestSave(draft)}
@@ -565,6 +578,7 @@ export function FilterModalThreeCol({
   sortKey = "default",
   onSortKeyChange,
   stageBoard,
+  matchCount,
 }: ModalProps) {
   const { draft, setDraftField, applyWhole, toggleArray, reset } = useFilterDraft(
     value,
@@ -638,6 +652,7 @@ export function FilterModalThreeCol({
         onClear={handleClear}
         onApply={handleApply}
         onRequestSave={onRequestSave}
+        matchCount={matchCount}
       >
         <div className="h-full space-y-3 overflow-y-auto p-4">
           {sortBlock}
@@ -678,6 +693,7 @@ export function FilterModalThreeCol({
       onClear={handleClear}
       onApply={handleApply}
       onRequestSave={onRequestSave}
+      matchCount={matchCount}
     >
       <div
         className="grid h-full min-h-0"
