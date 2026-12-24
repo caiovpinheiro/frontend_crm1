@@ -107,4 +107,9 @@
   .ui-d4 .d4-fl-aside .d4-hero-tools > .d4-hero-back { width: 44px; height: 44px; margin-left: 0; }
   .ui-d4 .d4-fl-aside .d4-hero-acts .d4-btn[data-variant="icon"] { width: 44px; height: 36px; }
   .ui-d4 .d4-fl-aside .d4-hero-acts > button.d4-btn:last-child { width: 40px; height: 40px; background: transparent; }
+  /* Protótipo a 412 (`.aside-head` com quebra, row-gap 6): título 6 px abaixo dos botões de 44, sem espaço entre
+     título e legenda, 16 px embaixo. A linha dos botões ocupa 38 px e o botão de 44 desce no vão (sem margem negativa). */
+  .ui-d4 .d4-fl-aside .d4-hero { padding-bottom: 16px; }
+  .ui-d4 .d4-fl-aside .d4-hero-tools { height: 38px; align-items: flex-start; }
+  .ui-d4 .d4-fl-aside .d4-hero-top { gap: 0; }
 }
