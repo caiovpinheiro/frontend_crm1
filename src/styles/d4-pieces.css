@@ -1751,6 +1751,22 @@
      busca inteira; Filtrar e período lado a lado; abas inteiras, com rótulo. */
   .ui-d4 .d4-dz-tabs { height: 44px; }
   .ui-d4 .d4-dz-tabs > .d4-seg-item > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  /* cabeçalho em linhas (protótipo 412): título · Organizar | Adicionar card · busca · Filtrar | período · abas */
+  .ui-d4 .d4-dz-head .d4-ph-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ui-d4 .d4-dz-head .d4-ph-main::after { display: none; }
+  .ui-d4 .d4-dz-head .d4-ph-do { order: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 8px; }
+  .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn[data-variant="icon"] { display: none; } /* a lupa global fica no topo do celular */
+  .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org, .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-add { position: static; width: auto; height: 48px; padding: 0 16px; }
+  .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org > span, .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-add > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org { background: var(--ctl-bg); box-shadow: var(--ctl-shadow); }
+  .ui-d4 .d4-dz-head .d4-ph-find { order: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ui-d4 .d4-dz-head .d4-ph-search, .ui-d4 .d4-dz-head .d4-ph-search > div, .ui-d4 .d4-dz-head .d4-sfb { display: contents; }
+  .ui-d4 .d4-dz-head .d4-ph-find .d4-search { grid-column: 1 / -1; }
+  .ui-d4 .d4-dz-head .d4-ph-find .d4-fbtn { position: relative; width: auto; padding: 0 16px; }
+  .ui-d4 .d4-dz-head .d4-ph-find .d4-fbtn > span:not(.d4-count) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .ui-d4 .d4-dz-head .d4-ph-modes { order: 4; overflow: visible; }
+  .ui-d4 .d4-dz-head .d4-ph-modes > .d4-dz-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .ui-d4 .d4-dz-head .d4-ph-modes > .d4-dz-tabs > .d4-seg-item { width: auto; }
   .ui-d4 .d4-kpi { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-start; gap: 8px; padding: 20px; }
   .ui-d4 .d4-kpi-label { flex: none; min-height: 48px; gap: 6px 12px; }
   .ui-d4 .d4-kpi-tile { position: static; margin: 0; }
@@ -2627,6 +2643,9 @@
    Presos em (trilho + 4px, 60px do chão); sem fundo escurecido. Expandida: globals-v2.css. */
 .ui-d4 .d4-navpop { --d4-navpop-x: 72px; position: fixed; left: calc(var(--d4-navpop-x) + 4px); bottom: 60px; z-index: 90; display: flex; flex-direction: column; width: min(388px, calc(100vw - 24px)); max-height: calc(100dvh - 84px); overflow: auto; border-radius: 18px; background: var(--card); color: var(--card-foreground); box-shadow: 0 24px 56px -12px color-mix(in oklab, black 24%, transparent); }
 .ui-d4 .d4-navpop[data-kind="notifications"] { width: min(400px, calc(100vw - 24px)); }
+/* Mais e Notificações: colados no topo e crescem para baixo com o conteúdo (coordenador, 24/12) */
+.ui-d4 .d4-navpop[data-kind="more"], .ui-d4 .d4-navpop[data-kind="notifications"] { top: 24px; bottom: auto; }
+.ui-d4 .d4-navpop:focus { outline: none; }
 .ui-d4 .d4-navpop[data-kind="me"] { width: min(320px, calc(100vw - 24px)); }
 .ui-d4 .d4-navpop-head { display: flex; flex: none; align-items: center; gap: 8px; padding: 24px 24px 8px; }
 .ui-d4 .d4-navpop-title { flex: 1; min-width: 0; margin: 0; font: 600 1.125rem/1.5rem var(--font-sans); }
@@ -2643,19 +2662,21 @@
 .ui-d4 .d4-navpop .d4-tile-link > span:last-child { max-width: 100%; overflow-wrap: anywhere; }
 .ui-d4 .d4-navpop .d4-tile-link .d4-count { display: inline-grid; vertical-align: middle; }
 .ui-d4 .d4-tile { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 13px; background: var(--d-tile); color: var(--d-tile-fg); }
-/* Mais e Notificações: colados no topo e crescem para baixo com o conteúdo (coordenador, 24/12) */
-.ui-d4 .d4-navpop[data-kind="more"], .ui-d4 .d4-navpop[data-kind="notifications"] { top: 24px; bottom: auto; }
-.ui-d4 .d4-navpop:focus { outline: none; }
-/* Mais e Notificações: colados no topo e crescem para baixo com o conteúdo (coordenador, 24/12) */
-.ui-d4 .d4-navpop[data-kind="more"], .ui-d4 .d4-navpop[data-kind="notifications"] { top: 24px; bottom: auto; }
-.ui-d4 .d4-navpop:focus { outline: none; }
 .ui-d4 .d4-tile > svg { width: 20px; height: 20px; }
 /* Notificações (#dlg-notificacoes .nt-*) */
 .ui-d4 .d4-nt-head { display: flex; flex: none; align-items: flex-start; gap: 8px; padding: 18px 12px 8px 20px; }
 .ui-d4 .d4-nt-hl { flex: 1; min-width: 0; }
 .ui-d4 .d4-nt-sub { margin: 0; color: var(--muted-foreground); font: 400 0.75rem/1rem var(--font-sans); }
-.ui-d4 .d4-nt-all { flex: none; height: 32px; gap: 6px; padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); }
-.ui-d4 .d4-nt-all:hover:not(:disabled) { background: var(--d-chrome-hover); }
+/* link de texto (protótipo btn-link): sem pílula nem borda */
+.ui-d4 .d4-nt-all { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 32px; margin-top: 4px; padding: 0 4px; border: 0; border-radius: 6px; background: transparent; color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); cursor: pointer; }
+.ui-d4 .d4-nt-all:hover:not(:disabled) { text-decoration: underline; }
+.ui-d4 .d4-nt-all:disabled { color: var(--muted-foreground); cursor: default; }
+.ui-d4 .d4-nt-all:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-nt-all-short { display: none; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-nt-all-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-nt-all-short { display: inline; }
+}
 .ui-d4 .d4-nt-all > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-nt-head > .d4-navpop-x { margin: -4px 0 0; }
 .ui-d4 .d4-nt-list { display: grid; gap: 2px; margin: 0; padding: 0 8px 12px; list-style: none; }
