@@ -1,0 +1,158 @@
+/* ═══ Grupos WhatsApp D4 — cópia do protótipo (d4-wg.css sobre a anatomia da Inbox: .ix, .ix-list, .ix-conv,
+   .ix-head, .thread, .bub, .composer, .ch-row). Escala 1: px do protótipo. A moldura da página é a da Inbox (.d4-ix-page). */
+
+.ui-d4 .d4-wg-page { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; height: 100%; }
+.ui-d4 .d4-wg-ph .d4-wg-sync { height: 40px; padding: 0 16px; gap: 8px; font: 600 14px / 20px var(--font-sans); }
+.ui-d4 .d4-wg-sync > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-wg-sync[aria-busy="true"] { cursor: progress; }
+.ui-d4 .d4-wg-sync > svg[data-spin] { animation: d4-spin 1s linear infinite; }
+
+/* ═══ Lista + grupo aberto (protótipo .ix.wg: minmax(260px, 320px) + 1fr, vão 20) ═══ */
+.ui-d4 .d4-wg { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: var(--d-gap); flex: 1; min-width: 0; min-height: 0; }
+.ui-d4 .d4-wg-list { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; font: var(--d-type-body); }
+.ui-d4 .d4-wg-find { display: flex; flex-direction: column; gap: 6px; flex: none; min-width: 0; }
+.ui-d4 .d4-wg-find .d4-search { flex: none; width: 100%; height: 40px; }
+.ui-d4 .d4-wg-find .d4-search > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-wg-acct { margin: 0; padding-left: 16px; font: var(--d-type-meta); color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-wg-items { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; margin: 0 -2px; padding: 2px 2px 56px; overflow-y: auto; list-style: none; }
+.ui-d4 .d4-wg-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 12px; border: 0; border-radius: 16px; background: var(--d-card-bg); box-shadow: var(--elev-1); color: var(--foreground); font: var(--d-type-body); text-align: left; cursor: pointer; }
+.ui-d4 .d4-wg-row:hover { background: var(--d-chrome-hover); }
+.ui-d4 .d4-wg-row[aria-current="true"] { background: var(--d-selected); outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
+.ui-d4 .d4-wg-row:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-wg-row > .d4-tile, .ui-d4 .d4-wg-head > .d4-tile { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 13px; background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 .d4-wg-row > .d4-tile > svg, .ui-d4 .d4-wg-head > .d4-tile > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-wg-row-t { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.ui-d4 .d4-wg-row-t > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 0.9375rem / 1.25rem var(--font-sans); }
+.ui-d4 .d4-wg-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--d-type-meta); color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-wg-meta-by { color: var(--foreground); font-weight: 500; }
+.ui-d4 .d4-wg-none { padding: 32px 12px; text-align: center; font: var(--d-type-dense); color: var(--muted-foreground); }
+
+/* ═══ Sem WhatsApp QR Code conectado / estados do painel ═══ */
+.ui-d4 .d4-wg-off { display: flex; flex-direction: column; justify-content: center; flex: none; font: var(--d-type-body); padding: 24px 20px; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); }
+.ui-d4 .d4-wg-off .d4-wg-go { height: 48px; padding: 0 24px; gap: 8px; font: 600 15px / 20px var(--font-sans); text-decoration: none; }
+.ui-d4 .d4-wg-off .d4-wg-go > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-wg-pane-state { display: flex; flex-direction: column; justify-content: center; flex: 1; min-height: 0; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); }
+.ui-d4 .d4-wg-pane-top { display: none; }
+
+/* ═══ Grupo aberto ═══ */
+.ui-d4 .d4-wg-conv { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; container: d4wgconv / inline-size; font: var(--d-type-body); color: var(--foreground); }
+/* conversa estreita (tablet): Participantes só com ícone e número, como no celular */
+@container d4wgconv (max-width: 520px) {
+  .ui-d4 .d4-wg-mems-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-wg-head > .d4-tile { display: none; }
+}
+.ui-d4 .d4-wg-head { align-items: flex-start; }
+.ui-d4 .d4-wg-head > .d4-tile { margin-top: 2px; }
+.ui-d4 .d4-wg-head .d4-wg-back { display: none; flex: none; width: 44px; height: 44px; }
+.ui-d4 .d4-wg-back > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-wg-desc { margin: 2px 0 0; font: var(--d-type-dense); color: var(--muted-foreground); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+/* Participantes: ação do cabeçalho (protótipo .wg-head > .wg-mems-t, btn-sm 40px de altura) */
+.ui-d4 .d4-wg-head .d4-wg-mems-t { flex: none; align-self: center; margin-left: auto; height: var(--d-control); padding: 0 12px; gap: 8px; background: transparent; color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-wg-head .d4-wg-mems-t:hover { background: var(--d-chrome-hover); }
+.ui-d4 .d4-wg-mems-t > svg { width: 16px; height: 16px; flex: none; }
+.ui-d4 .d4-wg-chev { transition: transform var(--d-motion-panel) var(--d-ease); }
+.ui-d4 .d4-wg-mems-t[aria-expanded="true"] > .d4-wg-chev { transform: rotate(180deg); }
+.ui-d4 .d4-wg-head .d4-wg-info { flex: none; align-self: center; width: 40px; height: 40px; color: var(--muted-foreground); }
+.ui-d4 .d4-wg-head .d4-wg-info[aria-pressed="true"] { background: var(--d-field-hover); color: var(--foreground); }
+.ui-d4 .d4-wg-info > svg { width: 20px; height: 20px; }
+
+/* lista de participantes (recolhível, logo abaixo do cabeçalho) */
+.ui-d4 .d4-wg-mems { display: flex; flex-direction: column; flex: none; min-width: 0; padding: 4px 8px; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); }
+.ui-d4 .d4-wg-mems[hidden] { display: none; }
+.ui-d4 .d4-wg-mems-list { display: flex; flex-direction: column; gap: 2px; max-height: 14rem; margin: 0; padding: 4px 0; overflow-y: auto; list-style: none; }
+.ui-d4 .d4-wg-mem { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 8px; border: 0; border-radius: 12px; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.ui-d4 .d4-wg-mem:hover { background: var(--d-chrome-hover); }
+.ui-d4 .d4-wg-mem[aria-expanded="true"] { background: var(--d-selected); }
+.ui-d4 .d4-wg-mem:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-wg-mem > .d4-avatar { flex: none; }
+.ui-d4 .d4-wg-mem > .d4-wg-mem-anon { display: grid; place-items: center; background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 .d4-wg-mem-anon > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-wg-mem > .d4-badge { flex: none; margin-left: auto; }
+.ui-d4 .d4-wg-mem-t { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+.ui-d4 .d4-wg-mem-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--d-type-dense); color: var(--foreground); }
+.ui-d4 .d4-wg-mem-acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 8px 10px 54px; }
+.ui-d4 .d4-wg-mem-acts[hidden] { display: none; }
+.ui-d4 .d4-wg-mem-acts > .d4-btn { gap: 8px; }
+.ui-d4 .d4-wg-mem-acts > .d4-btn > svg { width: 18px; height: 18px; }
+
+/* ═══ Mensagens (protótipo .thread.wg-thread + .bub) ═══ */
+.ui-d4 .d4-wg-thread { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; padding: 4px 6px 8px; overflow-y: auto; border-radius: 12px; }
+.ui-d4 .d4-wg-thread:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-wg-bub-row { position: relative; flex: none; }
+.ui-d4 .d4-wg-bub-row > .d4-wg-bub { box-sizing: border-box; }
+.ui-d4 .d4-wg-bub[data-pending] { opacity: 0.8; }
+.ui-d4 .d4-wg-from { margin: 0 0 2px; font: 600 0.75rem / 1rem var(--font-sans); color: var(--muted-foreground); overflow-wrap: anywhere; }
+.ui-d4 .d4-wg-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ui-d4 .d4-wg-meta-row { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 4px; font: var(--d-type-meta); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-wg-bub[data-dir="in"] .d4-wg-meta-row { color: var(--muted-foreground); }
+.ui-d4 .d4-wg-meta-row > svg { width: 14px; height: 14px; flex: none; }
+.ui-d4 .d4-wg-th-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: auto; padding: 40px 16px; text-align: center; font: var(--d-type-dense); color: var(--muted-foreground); }
+.ui-d4 .d4-wg-th-empty > p { margin: 0; }
+
+/* ═══ Composer (protótipo .composer.wg-composer: cartão r24, pd 12, gap 8; Enviar à direita) ═══ */
+.ui-d4 .d4-wg-composer { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 8px; flex: none; min-width: 0; padding: 12px; border-radius: 24px; background: var(--d-card-bg); box-shadow: var(--d-card-shadow); }
+.ui-d4 .d4-wg-composer:focus-within { outline: var(--focus-ring-width) solid color-mix(in oklab, var(--focus-ring-color) 55%, transparent); outline-offset: 0; }
+.ui-d4 .d4-wg-composer > textarea { width: 100%; min-height: 44px; max-height: 160px; padding: 8px 8px 0; border: 0; background: transparent; color: var(--foreground); resize: none; font: var(--d-type-message); outline: 0; }
+.ui-d4 .d4-wg-composer > textarea::placeholder { color: var(--muted-foreground); opacity: 1; }
+.ui-d4 .d4-wg-composer > textarea[hidden] { display: none; }
+.ui-d4 .d4-wg-cp-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
+.ui-d4 .d4-wg-cp-bar button.d4-wg-cp-tool, .ui-d4 .d4-wg-cp-bar > div > span > button { display: inline-grid; place-items: center; width: 40px; height: 40px; min-width: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: none; color: var(--muted-foreground); }
+.ui-d4 .d4-wg-cp-bar button.d4-wg-cp-tool:hover, .ui-d4 .d4-wg-cp-bar > div > span > button:hover { background: var(--d-field-hover); color: var(--foreground); }
+.ui-d4 .d4-wg-cp-bar button.d4-wg-cp-tool > svg, .ui-d4 .d4-wg-cp-bar > div > span > button > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-wg-cp-bar .d4-wg-cp-rec { flex: 1; height: 40px; }
+.ui-d4 .d4-wg-cp-sig { display: flex; align-items: center; min-width: 0; }
+.ui-d4 .d4-wg-cp-bar > .d4-wg-send { position: relative; width: auto; margin-left: auto; height: var(--d-control); padding: 0 18px; gap: 8px; font: 500 14px / 20px var(--font-sans); }
+.ui-d4 .d4-wg-cp-bar > .d4-wg-send > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+.ui-d4 .d4-wg-send > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-wg-send:disabled { opacity: 0.45; cursor: default; }
+
+/* ═══ Esqueleto ═══ */
+.ui-d4 .d4-wg-sk-list { display: flex; flex-direction: column; gap: 8px; }
+.ui-d4 .d4-wg-sk-conv { display: flex; flex-direction: column; gap: 12px; flex: 1; min-width: 0; min-height: 0; }
+.ui-d4 .d4-wg-sk-thread { display: flex; flex-direction: column; gap: 12px; flex: 1; padding: 8px 6px; }
+.ui-d4 .d4-wg-sk-out { margin-left: auto; }
+
+/* ═══ Celular: um painel por vez ═══ */
+@media (max-width: 760px) {
+  /* cabeçalho: título 24/30, sem ⌘K (a busca mora no topo do celular), Atualizar com o texto */
+  .ui-d4 .d4-wg-ph .d4-ph-title { font: 700 24px / 30px var(--font-sans); }
+  .ui-d4 .d4-wg-ph .d4-ph-find { display: none; }
+  .ui-d4 .d4-wg-ph .d4-ph-do > .d4-wg-sync { width: auto; height: 44px; padding: 0 14px; }
+  .ui-d4 .d4-wg-ph .d4-ph-do > .d4-wg-sync > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .ui-d4 .d4-ix-page > .d4-wg-ph { margin-bottom: 6px; }
+  .ui-d4 .d4-wg-off .d4-wg-go { width: auto; padding: 0 24px; }
+  .ui-d4 .d4-wg-off .d4-wg-go > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  /* como o composer da Inbox no celular: o emoji sai para sobrar espaço */
+  .ui-d4 .d4-wg-cp-bar > div:has(> span > button[aria-label="Emoji"]) { display: none; }
+  .ui-d4 .d4-wg-mem-acts > .d4-btn { min-height: 36px; }
+  /* assinatura (do CRM, sem lugar no protótipo): linha própria acima das ferramentas */
+  .ui-d4 .d4-wg-cp-sig { order: -1; flex: 1 1 100%; padding: 0 8px; }
+  .ui-d4 .d4-wg-cp-bar > .d4-wg-send { height: 44px; }
+  .ui-d4 .d4-wg { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-wg:not([data-open]) > .d4-wg-conv, .ui-d4 .d4-wg[data-open] > .d4-wg-list { display: none; }
+  .ui-d4 .d4-wg-pane-top { display: flex; }
+  .ui-d4 .d4-wg-head .d4-wg-back { display: inline-flex; }
+  .ui-d4 .d4-wg-items { padding-bottom: 8px; }
+  .ui-d4 .d4-wg-acct { padding-left: 4px; }
+  .ui-d4 .d4-wg-mem-acts { padding-left: 8px; }
+  .ui-d4 .d4-wg-mems-list { max-height: 40vh; }
+  .ui-d4 .d4-wg-head { align-items: center; padding: 10px 10px 10px 6px; gap: 8px; }
+  .ui-d4 .d4-wg-head > .d4-tile { display: none; }
+  .ui-d4 .d4-wg-head .d4-wg-mems-t { padding: 0 12px; }
+  .ui-d4 .d4-wg-mems-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-wg-head .d4-wg-info { width: 44px; height: 44px; }
+  .ui-d4 .d4-wg-find .d4-search { height: 44px; }
+}
+
+/* ═══ Toque: alvos de 44px ═══ */
+@media (pointer: coarse) {
+  .ui-d4 .d4-wg-mem-acts > .d4-btn { min-height: 44px; padding-inline: 16px; }
+  .ui-d4 .d4-wg-mem { min-height: 52px; }
+  .ui-d4 .d4-wg-cp-bar button.d4-wg-cp-tool, .ui-d4 .d4-wg-cp-bar > div > span > button { width: 44px; height: 44px; min-width: 44px; }
+  .ui-d4 .d4-wg-cp-bar > .d4-wg-send { height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-d4 .d4-wg-sync > svg[data-spin] { animation: none; }
+  .ui-d4 .d4-wg-chev { transition: none; }
+}

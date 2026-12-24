@@ -1,8 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useEffect, useMemo, useState } from "react";
 import {
   IconArrowLeft as ArrowLeft,
   IconCheck as Check,
@@ -22,12 +20,10 @@ import { AppLoading } from "@/components/crm/app-loading";
 import { MessageContent } from "@/components/crm/message-bubble/message-content";
 import { QuotedPreview, ReactionBadge } from "@/components/crm/message-bubble/bubble-parts";
 import { MessageActionsMenu } from "@/components/crm/message-bubble/message-actions-menu";
-import { EmojiButton, useEmojiPanel } from "@/features/inbox-v2/extras/composer/emoji-button";
+import { EmojiButton } from "@/features/inbox-v2/extras/composer/emoji-button";
 import { ReplyPreviewBar } from "@/features/inbox-v2/extras/composer/reply-preview-bar";
 import { formatWhatsapp } from "@/components/crm/message-bubble/media-helpers";
 import { SignatureControl } from "@/features/inbox-v2/extras/composer/signature-control";
-import { useComposerSignature } from "@/features/inbox-v2/extras/composer/use-composer-signature";
-import { useConversationFeatures } from "@/features/inbox-v2/hooks/use-conversation-features";
 import { EmptyState } from "@/components/crm/empty-state";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { PagePrimaryButton } from "@/components/crm/page-toolbar";
@@ -41,12 +37,11 @@ import {
 } from "@/features/team-chat/helpers";
 import {
   useWhatsAppGroup,
-  useWhatsAppGroupMessages,
   useWhatsAppGroupMutations,
   useWhatsAppGroups,
 } from "@/features/whatsapp-groups/hooks";
+import { useGroupThread, useOpenGroupMember } from "@/features/whatsapp-groups/use-group-thread";
 import {
-  groupMessagesByDay,
   isFirstOfRun,
   isGroupMediaMessage,
   toBubbleMessage,
@@ -56,11 +51,12 @@ import { groupListPreview, unreadBadgeLabel } from "@/features/whatsapp-groups/l
 import { GroupInfoPanel } from "@/features/whatsapp-groups/group-info-panel";
 import { groupDisplayName, groupMatchesSearch } from "@/features/whatsapp-groups/group-name";
 import { AudioRecorderButton, FilePickerButton } from "@/features/inbox-v2/extras";
-import type { AudioRecordState } from "@/features/inbox-v2/extras/audio-recorder-button";
 import type { WhatsAppGroupDetail, WhatsAppGroupMember } from "@/features/whatsapp-groups/types";
 import { useMobileChatChrome } from "@/hooks/use-mobile-chat-chrome";
 import { cn } from "@/lib/utils";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+
+import { GruposWhatsAppD4 } from "./grupos-whatsapp-d4";
 
 const ICON_BTN =
   "grid h-9 w-9 shrink-0 place-items-center rounded-[var(--orbita-radius-inner)] text-[var(--orbita-text-secondary)] transition-colors hover:bg-[var(--orbita-field)] hover:text-[var(--orbita-text)] disabled:opacity-50";
@@ -110,7 +106,8 @@ export default function GruposWhatsAppClientPage() {
   const detail = useWhatsAppGroup(connected ? selectedId : null);
   const group = detail.data?.group;
   // Celular com a conversa aberta: some a barra inferior e o campo fica na base.
-  useMobileChatChrome(connected && mobileThread);
+  // Na nova interface o protótipo mantém o topo e a barra de baixo (d4-wg).
+  useMobileChatChrome(connected && mobileThread && !d4);
 
   const syncNow = () =>
     mut.sync.mutate(undefined, {
@@ -125,7 +122,33 @@ export default function GruposWhatsAppClientPage() {
         data-d4-part={d4 ? "sbody" : undefined}
         className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden"
       >
-        {list.isLoading ? (
+        {d4 ? (
+          <GruposWhatsAppD4
+            loading={list.isLoading}
+            connected={connected}
+            accountPhone={channel?.phoneNumber ?? null}
+            groups={filtered}
+            q={q}
+            onQ={setQ}
+            selectedId={selectedId}
+            openedId={openedId}
+            onSelect={(id) => {
+              if (id !== selectedId) setMembersOpen(false);
+              setSelectedId(id);
+              setOpenedId(id);
+              setMobileThread(true);
+            }}
+            mobileThread={mobileThread}
+            onBack={() => setMobileThread(false)}
+            syncing={mut.sync.isPending}
+            onSync={syncNow}
+            group={group}
+            detailLoading={detail.isLoading}
+            detailError={detail.isError ? detail.error : null}
+            membersOpen={membersOpen}
+            onToggleMembers={() => setMembersOpen((v) => !v)}
+          />
+        ) : list.isLoading ? (
           <AppLoading variant="inline" className="min-h-0 flex-1" />
         ) : !connected ? (
           <div className="flex min-h-0 flex-1 items-center justify-center p-6">
@@ -347,96 +370,31 @@ function GroupThread({
   onBack: () => void;
   onToggleMembers: () => void;
 }) {
-  const thread = useWhatsAppGroupMessages(group.id);
-  const mut = useWhatsAppGroupMutations();
-  const [draft, setDraft] = useState("");
-  const [recState, setRecState] = useState<AudioRecordState>("idle");
-  // Responder: a mensagem citada fica na barra acima do campo até enviar.
-  const [replyTo, setReplyTo] = useState<GroupThreadMessage | null>(null);
-  const { emojiOpen, setEmojiOpen, emojiWrapRef } = useEmojiPanel();
-  // Assinatura: mesma chave e nome do inbox; respeita Configurações → Conversas.
-  const { data: session } = useSession();
-  const agentName = (session?.user?.name ?? "").trim();
-  const { features: convFeatures } = useConversationFeatures();
-  const signature = useComposerSignature({
+  const {
+    thread,
+    messages,
+    days,
+    memberCount,
+    draft,
+    setDraft,
+    setRecState,
+    recording,
+    replyTo,
+    setReplyTo,
+    emojiOpen,
+    setEmojiOpen,
+    emojiWrapRef,
     agentName,
-    signatureAllowed: convFeatures.agentSignatureEnabled,
-  });
-  const recording = recState !== "idle";
-  const scrollRef = useRef<HTMLDivElement | null>(null);
-  const inputRef = useRef<HTMLTextAreaElement | null>(null);
-
-  const messages = useMemo(() => thread.data?.messages ?? [], [thread.data?.messages]);
-  const days = useMemo(() => groupMessagesByDay(messages), [messages]);
-  const memberCount = Math.max(group.members.length, group.participantCount);
-
-  // "Visto" compartilhado no número: ao abrir e a cada mensagem recebida
-  // com o grupo aberto (aba visível), o contador zera para todos.
-  const markRead = mut.markRead.mutate;
-  const lastIncomingId = useMemo(() => {
-    for (let i = messages.length - 1; i >= 0; i--) {
-      if (!messages[i].fromMe) return messages[i].id;
-    }
-    return null;
-  }, [messages]);
-  useEffect(() => {
-    if (!markReadOnView) return;
-    if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
-    markRead(group.id);
-  }, [markReadOnView, group.id, lastIncomingId, markRead]);
-
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [messages.length]);
-
-  useEffect(() => {
-    const el = inputRef.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
-  }, [draft]);
-
-  const send = () => {
-    const typed = draft.trim();
-    if (!typed) return;
-    // Mesma assinatura do inbox: "*William*: texto" (cada um no seu login).
-    const text = signature.applySignature(typed);
-    const quoting = replyTo;
-    setDraft("");
-    setReplyTo(null);
-    mut.send.mutate(
-      { id: group.id, text, replyTo: quoting },
-      {
-        onError: (err) => {
-          // Devolve o texto para o operador não perder o que escreveu.
-          setDraft((cur) => cur || typed);
-          setReplyTo((cur) => cur ?? quoting);
-          toast.error(errorText(err, "Falha no envio"));
-        },
-      },
-    );
-    inputRef.current?.focus();
-  };
-
-  // Emoji no cursor (mesmo seletor do inbox).
-  const insertEmoji = (emoji: string) => {
-    const el = inputRef.current;
-    const start = el?.selectionStart ?? draft.length;
-    const end = el?.selectionEnd ?? draft.length;
-    setDraft(draft.slice(0, start) + emoji + draft.slice(end));
-    requestAnimationFrame(() => {
-      const node = inputRef.current;
-      if (!node) return;
-      node.focus();
-      const pos = start + emoji.length;
-      node.setSelectionRange(pos, pos);
-    });
-  };
-
-  // Áudio e anexo: mesmos botões do inbox, enviando para o grupo.
-  const sendFile = (file: Blob, fileName: string) =>
-    mut.sendAttachment.mutateAsync({ id: group.id, file, fileName });
+    convFeatures,
+    signature,
+    scrollRef,
+    inputRef,
+    send,
+    insertEmoji,
+    sendFile,
+    startReply,
+    react,
+  } = useGroupThread(group, markReadOnView);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -514,16 +472,8 @@ function GroupThread({
                     key={msg.id}
                     msg={msg}
                     first={isFirstOfRun(day.items, i)}
-                    onReply={(m) => {
-                      setReplyTo(m);
-                      inputRef.current?.focus();
-                    }}
-                    onReact={(m, emoji) =>
-                      mut.react.mutate(
-                        { groupId: group.id, messageId: m.id, emoji, myName: agentName || null },
-                        { onError: (err) => toast.error(errorText(err, "Não foi possível reagir")) },
-                      )
-                    }
+                    onReply={startReply}
+                    onReact={react}
                   />
                 ))}
               </ul>
@@ -720,33 +670,9 @@ function MessageBubble({
 }
 
 function MemberRow({ groupId, member }: { groupId: string; member: WhatsAppGroupMember }) {
-  const router = useRouter();
-  const mut = useWhatsAppGroupMutations();
   const [open, setOpen] = useState(false);
   const label = member.name || member.phone || member.jid;
-
-  const openIn = (target: "inbox" | "pipeline") =>
-    mut.openMember.mutate(
-      { groupId, memberId: member.id },
-      {
-        onSuccess: (data) => {
-          if (target === "inbox") {
-            router.push(`/inbox?c=${encodeURIComponent(data.conversationId)}`);
-            return;
-          }
-          if (data.dealId) {
-            router.push(`/pipeline?deal=${encodeURIComponent(data.dealId)}`);
-            return;
-          }
-          router.push(`/contacts/${encodeURIComponent(data.contactId)}`);
-          toast.message("Contato sem negócio aberto — abrindo a ficha.");
-        },
-        onError: (err) =>
-          toast.error(
-            errorText(err, target === "inbox" ? "Não foi possível abrir no inbox" : "Não foi possível abrir no pipeline"),
-          ),
-      },
-    );
+  const { openIn, pending } = useOpenGroupMember(groupId, member);
 
   return (
     <li>
@@ -779,7 +705,7 @@ function MemberRow({ groupId, member }: { groupId: string; member: WhatsAppGroup
         <div className="flex gap-2 px-4 pb-3 pl-[60px]">
           <button
             type="button"
-            disabled={mut.openMember.isPending}
+            disabled={pending}
             onClick={() => openIn("inbox")}
             className="inline-flex items-center gap-1.5 rounded-full border border-border bg-[var(--orbita-block)] px-3 py-1.5 text-[13px] font-medium text-[var(--orbita-text)] hover:bg-[var(--orbita-field)] disabled:opacity-60"
           >
@@ -788,7 +714,7 @@ function MemberRow({ groupId, member }: { groupId: string; member: WhatsAppGroup
           </button>
           <button
             type="button"
-            disabled={mut.openMember.isPending}
+            disabled={pending}
             onClick={() => openIn("pipeline")}
             className="inline-flex items-center gap-1.5 rounded-full border border-border bg-[var(--orbita-block)] px-3 py-1.5 text-[13px] font-medium text-[var(--orbita-text)] hover:bg-[var(--orbita-field)] disabled:opacity-60"
           >

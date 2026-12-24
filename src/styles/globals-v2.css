@@ -1477,6 +1477,10 @@ html.ui-d4 .v2-root {
   from { opacity: 1; }
   to { opacity: 0.45; }
 }
+/* Ícone que gira enquanto trabalha (protótipo d4-spin: Atualizar dos Grupos WhatsApp). */
+@keyframes d4-spin {
+  to { transform: rotate(360deg); }
+}
 @keyframes d4-sheet-up {
   from { transform: translateY(24px); opacity: 0; }
   to { transform: none; opacity: 1; }
@@ -1565,6 +1569,8 @@ html.ui-d4.v2-dark .d4-bub[data-src="camp"] { --d4-camp-bg: oklch(0.386 0.063 18
   }
   /* mesma folga de cima das outras telas da D4 (16px) */
   html.ui-d4 .v2-root .v2-screen:has(.d4-ix-page) { padding-top: 16px; }
+  /* Grupos WhatsApp: 12px em cima, como o .page[data-fill] do protótipo (título em y=17) */
+  html.ui-d4 .v2-root .v2-screen:has(.d4-wg-page) { padding-top: 12px; }
 }
 
 /* Kanban da nova interface (D4) no computador: margens da página do
