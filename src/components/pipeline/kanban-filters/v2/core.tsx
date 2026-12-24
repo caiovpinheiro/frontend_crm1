@@ -29,6 +29,7 @@ import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
 import { IDLE_MINUTE_OPTIONS, idleMinutesLabel } from "@/lib/idle-leads";
 import { cn } from "@/lib/utils";
 import { ds } from "@/lib/design-system";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import {
   DropdownGlass,
   FILTER_FIELD_ITEM_CLASS,
@@ -184,6 +185,23 @@ export function FieldCard({
   children: React.ReactNode;
   className?: string;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    // Nova interface (protótipo .b-f2-card): bloco cinza de raio 16, rótulo sem caixa alta, ativo em --d-selected.
+    return (
+      <section className={cn("d4-f2-card", className)} data-on={active ? "true" : undefined}>
+        <div className="d4-f2-card-h">
+          <h3 className="d4-f2-label">{label}</h3>
+          {active && onClear ? (
+            <button type="button" className="d4-f2-clear" aria-label={`Limpar ${label}`} onClick={onClear}>
+              Limpar
+            </button>
+          ) : null}
+        </div>
+        {children}
+      </section>
+    );
+  }
   return (
     <div
       className={cn(
@@ -220,6 +238,14 @@ export function ChipToggle({
   onClick: () => void;
   children: React.ReactNode;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    return (
+      <button type="button" className="d4-f2-chip" aria-pressed={active} onClick={onClick}>
+        {children}
+      </button>
+    );
+  }
   return (
     <button
       type="button"
@@ -267,6 +293,7 @@ export function MultiSelectDropdown({
   leading?: React.ReactNode;
 }) {
   const [search, setSearch] = React.useState("");
+  const d4 = useUiD4Active();
   const portalContainer = useModalPortalContainer();
   const selectedSet = React.useMemo(() => new Set(selected), [selected]);
 
@@ -297,6 +324,13 @@ export function MultiSelectDropdown({
   return (
     <DropdownPrimitive.Root modal={false} onOpenChange={(open) => !open && setSearch("")}>
       <DropdownPrimitive.Trigger asChild>
+        {d4 ? (
+          // Protótipo .b-f2-dd: campo de 40 px, raio do controle, fundo do controle dentro do bloco.
+          <button type="button" className="d4-f2-dd" data-on={selected.length ? "true" : undefined}>
+            <span>{summary}</span>
+            <ChevronDown size={16} aria-hidden="true" />
+          </button>
+        ) : (
         <button
           type="button"
           className={cn(
@@ -310,6 +344,7 @@ export function MultiSelectDropdown({
             className="shrink-0 text-current opacity-60 transition-transform duration-200 group-data-[state=open]:rotate-180"
           />
         </button>
+        )}
       </DropdownPrimitive.Trigger>
       <DropdownPrimitive.Portal container={portalContainer ?? undefined}>
         <DropdownPrimitive.Content
@@ -386,6 +421,23 @@ export function TextField({
   icon?: React.ReactNode;
   type?: string;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    // Protótipo .search.b-f2-in: pílula de 40 px, ícone e campo sem moldura.
+    return (
+      <label className="d4-f2-in">
+        {icon ? <span aria-hidden="true">{icon}</span> : null}
+        <input
+          type={type}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          autoComplete="off"
+        />
+      </label>
+    );
+  }
   return (
     <div className="relative">
       {icon && (
@@ -621,6 +673,7 @@ export function StagesSection({
     boardPipeline?.stages ?? options?.pipelines.flatMap((p) => p.stages) ?? [];
   const selected = draft.stageIds ?? [];
   const showAll = !!draft.showAllStages;
+  const d4 = useUiD4Active();
   return (
     <FieldCard
       label="Etapas"
@@ -631,7 +684,7 @@ export function StagesSection({
       }}
     >
       {stageBoard && (
-        <div className="mb-2 flex flex-wrap items-center gap-1.5">
+        <div className={d4 ? "d4-f2-pills" : "mb-2 flex flex-wrap items-center gap-1.5"}>
           {/* Exclusivo com a multi-seleção: todas as colunas ou só as escolhidas. */}
           <ChipToggle
             active={showAll}
@@ -673,7 +726,7 @@ export function StagesSection({
         />
       )}
       {stageBoard && !showAll && !selected.length && (
-        <p className="mt-1.5 text-[11px] leading-snug text-[var(--text-muted)]">
+        <p className={d4 ? "d4-f2-meta" : "mt-1.5 text-[11px] leading-snug text-[var(--text-muted)]"}>
           Ganho e Perdido ficam ocultos até serem selecionados.
         </p>
       )}
@@ -1464,6 +1517,7 @@ export function QuickFiltersList({
   orientation?: "vertical" | "horizontal";
 }) {
   const [savedFilters, setSavedFilters] = React.useState<SavedFilter[]>([]);
+  const d4 = useUiD4Active();
 
   React.useEffect(() => {
     fetchSavedFilters()
@@ -1474,6 +1528,49 @@ export function QuickFiltersList({
   function isActiveQuick(qf: (typeof QUICK_FILTERS)[number]) {
     const keys = Object.keys(qf.filters) as (keyof AdvancedDealFilters)[];
     return keys.every((k) => JSON.stringify(draft[k]) === JSON.stringify(qf.filters[k]));
+  }
+
+  if (d4 && orientation === "vertical") {
+    // Protótipo (coluna 1, "Visualizações"): linhas .b-f2-li com ✓, "Salvos" e "Salvar filtro atual" na cor da marca.
+    return (
+      <>
+        <div className="d4-f2-list">
+          {QUICK_FILTERS.map((qf) => {
+            const active = isActiveQuick(qf);
+            return (
+              <button key={qf.label} type="button" className="d4-f2-li" aria-pressed={active} onClick={() => onApply(qf.filters)}>
+                {qf.dot ? <span className="d4-f2-dot" style={{ background: qf.dot }} aria-hidden="true" /> : null}
+                <span>{qf.label}</span>
+                {active ? <Check size={16} aria-hidden="true" /> : null}
+              </button>
+            );
+          })}
+        </div>
+        {savedFilters.length > 0 ? (
+          <>
+            <h3 className="d4-f2-h">Salvos</h3>
+            <div className="d4-f2-list">
+              {savedFilters.map((sf) => {
+                const active = JSON.stringify(draft) === JSON.stringify(sf.filterConfig);
+                return (
+                  <button key={sf.id} type="button" className="d4-f2-li" aria-pressed={active} onClick={() => onApply(sf.filterConfig as AdvancedDealFilters)}>
+                    <Bookmark size={16} aria-hidden="true" />
+                    <span>{sf.name}</span>
+                    {sf.isShared ? <UsersIcon size={16} aria-label="Compartilhado com a equipe" /> : <Lock size={16} aria-label="Só você vê" />}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        ) : null}
+        {onRequestSave && !isEmptyFilters(draft) ? (
+          <button type="button" className="d4-f2-li d4-f2-savecur" onClick={() => onRequestSave(draft)}>
+            <Save size={16} aria-hidden="true" />
+            <span>Salvar filtro atual</span>
+          </button>
+        ) : null}
+      </>
+    );
   }
 
   if (orientation === "horizontal") {
