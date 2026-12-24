@@ -21,6 +21,7 @@ vi.mock("next/link", () => ({
     </a>
   ),
 }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/crm/nav-rail-spacer", () => ({ NavRailSpacer: () => null }));
 
 import { CampaignsListD4, type CampaignsListD4Props } from "./campaigns-list-d4";
@@ -99,13 +100,20 @@ afterEach(() => {
 });
 
 describe("Campanhas (D4)", () => {
-  it("atualizar fica no cabeçalho, com a hora na dica", () => {
+  it("atualizar fica na linha de filtros, com a hora na dica", () => {
     const p = props({ updatedAt: new Date(2026, 4, 1, 9, 5).getTime() });
     render(<CampaignsListD4 {...p} />);
     const b = screen.getByRole("button", { name: "Atualizar campanhas" });
     expect(b.getAttribute("title")).toContain("09:05");
     fireEvent.click(b);
     expect(p.onRefresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("erro: título, motivo e Tentar de novo", () => {
+    const p = setup({ rows: [], total: 0, error: "Falha de rede" });
+    expect(screen.getByText("Não foi possível carregar as campanhas")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
+    expect(p.onRetry).toHaveBeenCalledTimes(1);
   });
 
   it("vazio da base: convite e Nova campanha", () => {

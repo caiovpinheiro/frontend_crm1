@@ -14,6 +14,7 @@ import {
   IconCircleCheck,
   IconLoader2,
   IconMessageChatbot,
+  IconPlayerPause,
   IconRobot,
   IconRocket,
 } from "@tabler/icons-react";
@@ -154,6 +155,11 @@ export function AgentEditorD4(props: AgentEditorD4Props) {
         title={<span title={props.name}>{props.name || "Novo agente de IA"}</span>}
         tabs={
           <div className="d4-ag-hsub">
+            {active ? (
+              <D4Badge tone="success" icon={<IconCircleCheck aria-hidden />}>Ligado</D4Badge>
+            ) : (
+              <D4Badge icon={<IconPlayerPause aria-hidden />}>Desligado</D4Badge>
+            )}
             {lastVersion === 0 ? (
               <D4Badge>Nunca publicado</D4Badge>
             ) : changed ? (

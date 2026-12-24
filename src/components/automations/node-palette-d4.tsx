@@ -6,6 +6,7 @@ import { IconPin, IconPinFilled, IconPlus, IconSearch, IconX } from "@tabler/ico
 import { stepTypeLabel, type ActionStepType } from "@/lib/automation-workflow";
 import { nodeFamily } from "@/lib/flow-step-adapter";
 import { stepIcon } from "./add-step-node";
+import { D4_STEP_ICONS } from "./step-icon-d4";
 import type { PaletteGroup, PaletteItem } from "./node-palette";
 
 export type NodePaletteD4Props = {
@@ -78,7 +79,7 @@ export function NodePaletteD4({ groups, query, onQuery, pinned, onTogglePin, onC
             <h3>{g.title}</h3>
             <ul>
               {g.items.map((item) => {
-                const Icon = stepIcon[item.type] ?? IconPlus;
+                const Icon = D4_STEP_ICONS[item.type] ?? stepIcon[item.type] ?? IconPlus;
                 const label = item.label ?? stepTypeLabel(item.type);
                 return (
                   <li key={label}>

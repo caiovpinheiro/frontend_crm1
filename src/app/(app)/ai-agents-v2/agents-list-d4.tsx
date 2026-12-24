@@ -6,7 +6,7 @@
  * da lista. A tabela, o modelo e o gasto do dia já existiam no CRM e ficam.
  */
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
-import { D4Hint } from "@/components/crm/d4/d4-hint";
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -156,59 +156,8 @@ export function AgentsListD4(props: AgentsListD4Props) {
         <D4PageHeader
           as="header"
           title="Agentes de IA"
-          subtitle={<D4Hint text="Agentes que atendem, qualificam e chamam a equipe na hora certa" />}
-          center={
-            <label className="d4-search d4-ag-search">
-            <IconSearch aria-hidden />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => props.onQueryChange(e.target.value)}
-              placeholder="Pesquisar agente…"
-              aria-label="Pesquisar agente"
-              autoComplete="off"
-            />
-          </label>
-          }
-          tabs={
-            <div className="d4-ag-filters" role="group" aria-label="Filtrar agentes">
-              {FILTERS.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  className="d4-tchip"
-                  aria-pressed={filter === f.id}
-                  onClick={() => props.onFilterChange(f.id)}
-                >
-                  {f.label} <span className="d4-ag-n">{counts[f.id].toLocaleString("pt-BR")}</span>
-                </button>
-              ))}
-            </div>
-          }
-          modes={
-            <div className="d4-seg d4-ag-view" role="group" aria-label="Modo de visualização">
-              <button
-                type="button"
-                className="d4-seg-item"
-                aria-label="Cartões"
-                title="Cartões"
-                aria-pressed={view === "cards"}
-                onClick={() => props.onViewChange("cards")}
-              >
-                <IconLayoutGrid aria-hidden />
-              </button>
-              <button
-                type="button"
-                className="d4-seg-item"
-                aria-label="Tabela"
-                title="Tabela"
-                aria-pressed={view === "tabela"}
-                onClick={() => props.onViewChange("tabela")}
-              >
-                <IconLayoutList aria-hidden />
-              </button>
-            </div>
-          }
+          subtitle="Agentes que atendem, qualificam e chamam a equipe na hora certa"
+          globalSearch={<D4Cmdk />}
           primary={newButton}
         />
 
@@ -271,6 +220,44 @@ export function AgentsListD4(props: AgentsListD4Props) {
                   hint="conversas vão para a distribuição normal"
                 />
               </section>
+
+              <div className="d4-ag-tools">
+                <label className="d4-search d4-ag-search">
+                  <IconSearch aria-hidden />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => props.onQueryChange(e.target.value)}
+                    placeholder="Pesquisar agente…"
+                    aria-label="Pesquisar agente"
+                    autoComplete="off"
+                  />
+                </label>
+                <div className="d4-ag-filters" role="group" aria-label="Filtrar agentes">
+                  {FILTERS.map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      className="d4-tchip"
+                      aria-pressed={filter === f.id}
+                      onClick={() => props.onFilterChange(f.id)}
+                    >
+                      {f.label} <span className="d4-ag-n">{counts[f.id].toLocaleString("pt-BR")}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="d4-ag-end">
+                  <D4Menu
+                    label="Visualização"
+                    menuLabel="Visualização da lista"
+                    align="end"
+                    items={[
+                      { label: "Cartões", icon: IconLayoutGrid, checked: view === "cards", radio: true, onSelect: () => props.onViewChange("cards") },
+                      { label: "Tabela", icon: IconLayoutList, checked: view === "tabela", radio: true, onSelect: () => props.onViewChange("tabela") },
+                    ]}
+                  />
+                </div>
+              </div>
 
               {body}
             </div>
@@ -380,7 +367,11 @@ function AgentCard({
         <span className="d4-scard-ic d4-ag-ic" data-d4-tone={a.active ? "ai" : undefined} aria-hidden>
           <IconRobot />
         </span>
-        {/* Sem selo "Ligado/Desligado": a chave já diz, e o selo quebrava a linha. */}
+        {a.active ? (
+          <D4Badge tone="success" icon={<IconCircleCheck aria-hidden />}>Ligado</D4Badge>
+        ) : (
+          <D4Badge icon={<IconPlayerPause aria-hidden />}>Desligado</D4Badge>
+        )}
         <VersionBadge agent={a} />
         <span className="d4-tk-spacer" />
         <PowerSwitch agent={a} pending={toggling} onToggle={onToggle} />

@@ -9,7 +9,20 @@
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import * as React from "react";
 import Link from "next/link";
-import { IconArrowLeft, IconArrowRight, IconCheck, IconLoader2 } from "@tabler/icons-react";
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconBrandWhatsapp,
+  IconCalendarTime,
+  IconCheck,
+  IconCoin,
+  IconLayoutList,
+  IconLoader2,
+  IconUsers,
+  IconWorld,
+} from "@tabler/icons-react";
+
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { describeFilters } from "@/features/campaigns/describe-filters";
@@ -49,6 +62,8 @@ export interface NewCampaignD4Props {
   type: CampaignType;
   onTypeChange: (t: CampaignType) => void;
   channels: Loadable<ChannelRow>;
+  /** Canais do tipo exigido que o CRM já sabe estarem desconectados (mesmo dado da lista de Campanhas). */
+  downChannels?: ChannelRow[];
   useLastConversationChannel: boolean;
   channelId: string;
   /** Há canal escolhido (ou "último canal"): libera a lista de templates. */
@@ -262,9 +277,9 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
   const facts = [
     { label: "Nome", value: p.name.trim() },
     { label: "Tipo", value: typeLabel },
-    { label: "Canal", value: channelName },
+    { label: "Canal", value: channelName || "Dado pendente" },
     { label: "Público", value: [audienceLabel, countText].filter(Boolean).join(" · ") },
-    { label: p.type === "AUTOMATION" ? "Automação" : "Mensagem", value: messageText },
+    { label: p.type === "AUTOMATION" ? "Automação" : "Mensagem", value: messageText, approved: p.type === "TEMPLATE" && !!p.selectedTemplate },
     { label: "Quando", value: whenText },
     { label: "Velocidade", value: `${p.sendRate} msgs/s` },
   ];
@@ -278,6 +293,7 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
           back={{ href: "/campaigns", label: "Campanhas" }}
           title="Nova campanha"
           subtitle={`Etapa ${step} de 4 · ${STEP_NAMES[step - 1]}`}
+          globalSearch={<D4Cmdk />}
           tools={<PageTourButton tourId="campaigns-create" size="sm" />}
         />
 
@@ -341,6 +357,7 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
             {step === 4 ? <StepReview p={p} facts={facts} past={when === "date" && isPast(p.scheduledAt, nowMs)} /> : null}
 
             <div className="d4-cn-foot">
+              <div className="d4-cn-foot-l">
               {step === 1 ? (
                 <Link href="/campaigns" className="d4-btn">
                   <span>Cancelar</span>
@@ -351,6 +368,10 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
                   <span>Voltar</span>
                 </button>
               )}
+              <button type="button" className="d4-btn" data-variant="ghost" disabled title="Salvar rascunho: dado pendente (a API só cria o rascunho no último passo)">
+                <span>Salvar rascunho</span>
+              </button>
+              </div>
               {step < 4 ? (
                 <button
                   type="button"
@@ -379,25 +400,50 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
             <h2 className="d4-cn-sum-t">{p.name.trim() || "Campanha sem nome"}</h2>
             <dl>
               <div>
-                <dt>Público</dt>
+                <dt>
+                  <IconUsers aria-hidden /> Público
+                </dt>
                 <dd>{[audienceLabel, countText].filter(Boolean).join(" · ")}</dd>
               </div>
               <div>
-                <dt>Mensagem</dt>
+                <dt>
+                  <IconLayoutList aria-hidden /> Mensagem
+                </dt>
                 <dd>{messageText || "Ainda não escolhida"}</dd>
               </div>
               <div>
-                <dt>Canal</dt>
+                <dt>
+                  <IconWorld aria-hidden /> Canal
+                </dt>
                 <dd>{channelName || "Ainda não escolhido"}</dd>
               </div>
               <div>
-                <dt>Quando</dt>
+                <dt>
+                  <IconCalendarTime aria-hidden /> Quando
+                </dt>
                 <dd>{whenText}</dd>
+              </div>
+              <div>
+                <dt>
+                  <IconCoin aria-hidden /> Custo estimado
+                </dt>
+                {/* Dado pendente: o backend ainda não devolve estimativa de custo da Meta. */}
+                <dd>{messageText ? "Dado pendente" : "Depende do template"}</dd>
               </div>
             </dl>
             {p.audienceMode === "filters" && p.effectiveFilters ? (
               <p className="d4-meta">{describeFilters(p.effectiveFilters, p.options)}</p>
             ) : null}
+            <p className="d4-cn-chip">
+              <IconBrandWhatsapp aria-hidden />
+              <span>
+                {p.useLastConversationChannel
+                  ? "WhatsApp · canal de cada contato"
+                  : channelName
+                    ? `WhatsApp · ${channelName}`
+                    : "WhatsApp · número: dado pendente"}
+              </span>
+            </p>
           </aside>
         </div>
       </main>

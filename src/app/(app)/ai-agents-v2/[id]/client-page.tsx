@@ -1187,8 +1187,8 @@ export default function AIAgentV2EditPage() {
   const [focusTheme, setFocusTheme] = React.useState<{ id: string; at: number } | null>(null);
   const [testsTabState, setTestsTab] = React.useState<string | null>(null);
   /** Veio do "Testar" da lista (`?tab=test`): na D4 abre direto na conversa. */
-  const [fromTestLink, setFromTestLink] = React.useState(false);
-  const testsTab = testsTabState ?? (d4 && fromTestLink ? "try" : "whatsapp");
+  const [, setFromTestLink] = React.useState(false);
+  const testsTab = testsTabState ?? (d4 ? "try" : "whatsapp");
   // Na D4 o teste começa fechado e abre no botão Testar.
   const [testOpenState, setTestOpen] = React.useState<boolean | null>(null);
   const testOpen = testOpenState ?? !d4;
@@ -4394,9 +4394,11 @@ function StepMaterials({
 
   async function handleDelete(doc: KnowledgeDoc) {
     const ok = await confirmDelete({
-      title: "Remover material",
-      description: `Remover "${doc.title}"? O agente não poderá mais consultar este documento.`,
-      confirmLabel: "Remover",
+      title: d4 ? "Remover material?" : "Remover material",
+      description: d4
+        ? `“${doc.title}” sai da base e de todos os agentes e assuntos que o usam. Esta ação não pode ser desfeita.`
+        : `Remover "${doc.title}"? O agente não poderá mais consultar este documento.`,
+      confirmLabel: d4 ? "Remover material" : "Remover",
       destructive: true,
     });
     if (ok) deleteMutation.mutate(doc.id);

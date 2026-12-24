@@ -267,22 +267,23 @@ export function FlowSimulator({
           composer={
             sim.wait === "reply" ? (
               <form
-                className="flex shrink-0 items-center gap-1 bg-[#f0f2f5] px-1 py-1"
+                className={d4 ? "d4-fxph-in" : "flex shrink-0 items-center gap-1 bg-[#f0f2f5] px-1 py-1"}
                 onSubmit={(e) => {
                   e.preventDefault()
                   sendReply(draft)
                 }}
               >
-                <Smile className="h-3.5 w-3.5 text-[#54656f]" />
+                {d4 ? null : <Smile className="h-3.5 w-3.5 text-[#54656f]" />}
                 <input
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder="Mensagem"
-                  className="min-w-0 flex-1 rounded-full bg-white px-2 py-1 text-[11px] text-[#111b21] outline-none placeholder:text-[#667781]"
+                  aria-label="Resposta do cliente"
+                  className={d4 ? "d4-fxph-field" : "min-w-0 flex-1 rounded-full bg-white px-2 py-1 text-[11px] text-[#111b21] outline-none placeholder:text-[#667781]"}
                 />
                 <button
                   type="submit"
-                  className="rounded-full p-1 text-[#008069] disabled:opacity-40"
+                  className={d4 ? "d4-fxph-send" : "rounded-full p-1 text-[#008069] disabled:opacity-40"}
                   disabled={!draft.trim()}
                   aria-label="Enviar"
                 >
@@ -294,9 +295,11 @@ export function FlowSimulator({
         >
           <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto">
             <div className="flex flex-col gap-1.5 px-2 py-2">
-              <p className="mx-auto w-fit rounded-md bg-white/80 px-1.5 py-0.5 text-[9px] text-[#54656f] shadow-sm">
-                Simulação
-              </p>
+              {d4 ? null : (
+                <p className="mx-auto w-fit rounded-md bg-white/80 px-1.5 py-0.5 text-[9px] text-[#54656f] shadow-sm">
+                  Simulação
+                </p>
+              )}
               {sim.events.map((ev) => {
                 if (ev.kind === "system") return <SystemChip key={ev.id}>{ev.text}</SystemChip>
                 if (ev.kind === "user") {
@@ -323,7 +326,7 @@ export function FlowSimulator({
                   />
                 )
               })}
-              {sim.wait === "branch" && current && (
+              {!d4 && sim.wait === "branch" && current && (
                 <div className="flex flex-col gap-1">
                   {current.data.outputs.map((o) => (
                     <button
@@ -349,6 +352,15 @@ export function FlowSimulator({
               )}
             </div>
           </div>
+          {d4 && sim.wait === "branch" && current ? (
+            <div className="d4-fxph-pills" role="group" aria-label="Caminhos da condição">
+              {current.data.outputs.map((o) => (
+                <button key={o.key} type="button" className="d4-fxph-pill" onClick={() => pickBranch(o.key, o.label)}>
+                  {o.label || o.key}
+                </button>
+              ))}
+            </div>
+          ) : null}
     </WhatsAppPhoneShell>
   )
 

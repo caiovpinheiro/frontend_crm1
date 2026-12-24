@@ -16,6 +16,7 @@ const m = vi.hoisted(() => ({
   calls: [] as { path: string; method: string; body?: unknown }[],
   agents: [] as Record<string, unknown>[],
   fail: null as string | null,
+  failList: false,
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
 }));
 
@@ -61,6 +62,7 @@ vi.mock("@/lib/api", () => ({
         ],
       };
     if (method === "POST") return { id: "novo" };
+    if (m.failList && method === "GET") throw new Error("Servidor fora do ar.");
     if (method === "GET") return { agents: m.agents };
     return { ok: true };
   },
@@ -108,7 +110,7 @@ describe("Agentes de IA (D4)", () => {
     const ana = within(await waitFor(() => card("Ana · Recepção")));
     expect(ana.getByText("v7 publicada")).toBeTruthy();
     // Ligado ou desligado quem diz é a chave: o selo repetido quebrava a linha.
-    expect(ana.queryByText("Ligado")).toBeNull();
+    expect(ana.getByText("Ligado")).toBeTruthy();
     expect(ana.getByRole("switch", { name: "Desligar Ana · Recepção" }).getAttribute("aria-checked")).toBe("true");
     expect(ana.getByText("Responde sozinho · 3 assuntos")).toBeTruthy();
     expect(ana.getByText("1 número de WhatsApp")).toBeTruthy();
@@ -146,7 +148,8 @@ describe("Agentes de IA (D4)", () => {
   it("tabela continua disponível e a escolha é guardada", async () => {
     await setup();
     await waitFor(() => card("Suporte"));
-    fireEvent.click(screen.getByRole("button", { name: "Tabela" }));
+    fireEvent.click(screen.getByRole("button", { name: "Visualização" }));
+    fireEvent.click(await screen.findByRole("menuitemradio", { name: "Tabela" }));
     const row = within(screen.getByRole("link", { name: "Ana · Recepção" }).closest("tr") as HTMLElement);
     expect(row.getByText("128 conversas")).toBeTruthy();
     expect(row.getByText("≈ US$ 1,84")).toBeTruthy();
@@ -204,6 +207,15 @@ describe("Agentes de IA (D4)", () => {
     m.fail = "Sem permissão.";
     fireEvent.click(screen.getByRole("switch", { name: /Suporte/ }));
     await waitFor(() => expect(m.toast.error).toHaveBeenCalledWith("Sem permissão."));
+  });
+
+  it("erro ao carregar a lista: título, motivo e Tentar de novo", async () => {
+    m.failList = true;
+    await setup();
+    await screen.findByText("Não foi possível carregar os agentes");
+    expect(screen.getByText("Servidor fora do ar.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeTruthy();
+    m.failList = false;
   });
 
   it("Novo agente: exige nome e modelo, cria e abre o agente", async () => {

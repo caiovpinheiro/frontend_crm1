@@ -124,7 +124,7 @@ export default function NewCampaignClientPage() {
     useState(false);
 
   const [audienceMode, setAudienceMode] = useState<"filters" | "segment">(
-    "filters",
+    "segment",
   );
   const [segmentId, setSegmentId] = useState("");
   const [filters, setFilters] = useState<CampaignFilters>({ hasPhone: true });
@@ -378,6 +378,9 @@ export default function NewCampaignClientPage() {
           onRetry: () => void channelsQuery.refetch(),
           items: availableChannels,
         }}
+        downChannels={(channelsQuery.data ?? []).filter(
+          (ch) => ch.status !== "CONNECTED" && (!providerRequired || ch.provider === providerRequired),
+        )}
         useLastConversationChannel={useLastConversationChannel}
         channelId={channelId}
         channelChosen={useLastConversationChannel || Boolean(channelId)}

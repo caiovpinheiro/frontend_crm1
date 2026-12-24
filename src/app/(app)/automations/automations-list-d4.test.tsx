@@ -272,9 +272,9 @@ describe("Automações (D4)", () => {
     setup();
     await card("Boas-vindas");
     expect(screen.getByRole("link", { name: "Nova automação" }).getAttribute("href")).toBe("/automations/new");
-    expect(screen.getByRole("link", { name: "Campanhas" }).getAttribute("href")).toBe("/campaigns");
     const click = vi.spyOn(HTMLInputElement.prototype, "click").mockImplementation(() => {});
     fireEvent.click(screen.getByRole("button", { name: "Mais ações de automações" }));
+    expect(screen.getByRole("menuitem", { name: "Ir para Campanhas" })).toBeTruthy();
     fireEvent.click(screen.getByRole("menuitem", { name: "Importar .json" }));
     expect(click).toHaveBeenCalledTimes(1);
     click.mockRestore();

@@ -158,3 +158,29 @@
   .ui-d4 .d4-cn-foot > .d4-btn { min-height: 44px; }
   .ui-d4 .d4-cn-check, .ui-d4 .d4-cn-opt { min-height: 52px; }
 }
+/* resumo: ícone antes do rótulo (protótipo .m2-sum dt) */
+.ui-d4 .d4-cn-sum dt { display: flex; align-items: center; gap: 6px; }
+.ui-d4 .d4-cn-sum dt > svg { width: 16px; height: 16px; flex: none; }
+/* rodapé: Voltar/Cancelar e Salvar rascunho juntos à esquerda (protótipo .m2-wz-foot) */
+.ui-d4 .d4-cn-foot-l { display: flex; align-items: center; gap: 8px; min-width: 0; }
+/* nota de ritmo do envio (protótipo .m2-none) */
+.ui-d4 .d4-cn-note { display: flex; align-items: center; gap: 8px; margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-cn-note > svg { width: 16px; height: 16px; flex: none; }
+/* revisão: "Quem recebe" e "Custo estimado" lado a lado (protótipo .m2-review) */
+.ui-d4 .d4-cn-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.ui-d4 .d4-cn-tally { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-cn-tally > li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.ui-d4 .d4-cn-tally > li:last-child { border-bottom: 0; }
+.ui-d4 .d4-cn-tally > li[data-total] { font-weight: 600; }
+.ui-d4 .d4-cn-cost { margin: 0; font: 700 28px / 34px var(--font-sans); }
+@media (max-width: 900px) { .ui-d4 .d4-cn-two { grid-template-columns: minmax(0, 1fr); } }
+/* chip do canal no resumo e opt-in (protótipo .m2-chip / .m2-optin) */
+.ui-d4 .d4-cn-chip { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-cn-chip > svg { width: 16px; height: 16px; flex: none; }
+.ui-d4 .d4-cn-optin { display: flex; align-items: center; gap: 10px; font: var(--d-type-meta); color: var(--muted-foreground); }
+.ui-d4 .d4-cn-optin > input { width: 18px; height: 18px; }
+/* aviso de canal desconectado: Reconectar na ponta direita */
+.ui-d4 .d4-cn-page .d4-callout > .d4-au-cacts { margin-left: auto; flex: none; }
+/* opção só com ícone (enviar/agendar): sem círculo, como o protótipo */
+.ui-d4 .d4-cn-pill:has(> svg:only-child) { padding: 0; background: none; }
+.ui-d4 .d4-cn-pill > svg { width: 20px; height: 20px; }

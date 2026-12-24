@@ -1,0 +1,60 @@
+/* ═══ Entrega F — Agentes de IA e Campanhas (protótipo d4-ag.js, d4-m2.js) ═══
+   Só o que é exclusivo destas telas. Peças compartilhadas não são copiadas aqui. */
+/* fim da linha de filtros: Atualizar + ⋯ (visualização, ordem, seção) */
+.ui-d4 .d4-cpn-end, .ui-d4 .d4-ag-end { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
+
+/* ═══ Detalhe da campanha (protótipo d4-m2.js vCampaign) — exclusivo desta tela ═══ */
+.ui-d4 .d4-cd-sum > dl { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin: 0; }
+.ui-d4 .d4-cd-sum dt { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-cd-sum dd { margin: 4px 0 0; font: 500 14px / 20px var(--font-sans); overflow-wrap: anywhere; }
+.ui-d4 .d4-cd-two { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; }
+.ui-d4 .d4-cd-h { margin: 0; font: 600 1.125rem / 1.5rem var(--font-sans); }
+.ui-d4 .d4-cd-hr { margin-left: auto; }
+.ui-d4 .d4-cd-funnel, .ui-d4 .d4-cd-reasons { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-cd-fr { display: grid; grid-template-columns: minmax(96px, 150px) minmax(0, 1fr) minmax(72px, auto); align-items: center; gap: 16px; }
+.ui-d4 .d4-cd-fl { display: grid; gap: 2px; min-width: 0; }
+.ui-d4 .d4-cd-fl > strong { font: 500 14px / 20px var(--font-sans); }
+.ui-d4 .d4-cd-fv { display: grid; justify-items: end; gap: 2px; text-align: right; }
+.ui-d4 .d4-cd-fv > strong { font: 600 16px / 22px var(--font-sans); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-cd-ft { height: 12px; border-radius: 999px; background: var(--d-field); overflow: hidden; }
+.ui-d4 .d4-cd-fr .d4-cd-ft { height: 32px; border-radius: 10px; background: transparent; display: flex; justify-content: center; }
+.ui-d4 .d4-cd-fb { display: block; height: 100%; border-radius: 10px; background: var(--primary); }
+.ui-d4 .d4-cd-ft .d4-cd-fb { border-radius: 999px; }
+.ui-d4 .d4-cd-fb[data-tone="a"] { background: var(--status-info-solid); }
+.ui-d4 .d4-cd-fb[data-tone="b"] { background: var(--status-success-solid); }
+.ui-d4 .d4-cd-fb[data-tone="c"] { background: var(--primary); }
+.ui-d4 .d4-cd-fb[data-tone="d"] { background: var(--status-ai-solid, var(--primary)); }
+.ui-d4 .d4-cd-fb[data-tone="e"] { background: var(--status-success-solid); }
+.ui-d4 .d4-cd-fb[data-tone="danger"] { background: var(--status-danger-solid); }
+.ui-d4 .d4-cd-rr { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font: 400 14px / 20px var(--font-sans); }
+.ui-d4 .d4-cd-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ui-d4 .d4-cd-meta { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px 20px; margin: 0; }
+.ui-d4 .d4-cd-meta dt { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-cd-meta dd { margin: 2px 0 0; font: 500 14px / 20px var(--font-sans); }
+@media (max-width: 1100px) {
+  .ui-d4 .d4-cd-sum > dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ui-d4 .d4-cd-two { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-cd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .ui-d4 .d4-cd-fr { grid-template-columns: minmax(0, 1fr) auto; }
+  .ui-d4 .d4-cd-fr .d4-cd-ft { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* celular: a busca global fica na barra do app (protótipo); título do detalhe quebra em vez de cortar */
+@media (max-width: 760px) {
+  .ui-d4 .d4-ag-page .d4-ph-global { display: none; }
+  .ui-d4 .d4-cd-page .d4-ph-id { flex-wrap: wrap; }
+  .ui-d4 .d4-cd-page .d4-ph-title { flex: 1 1 calc(100% - 60px); white-space: normal; overflow: visible; }
+  .ui-d4 .d4-cd-page .d4-ph-sub { flex: 1 1 100%; }
+}
+.ui-d4 .d4-cd-by { display: inline-flex; align-items: center; gap: 8px; }
+.ui-d4 .d4-cd-rh { display: grid; gap: 2px; min-width: 0; }
+.ui-d4 .d4-cd-rh > p { margin: 0; }
+.ui-d4 .d4-cd-tbl { align-self: flex-start; }
+/* publicar: aviso numa linha só (protótipo dlg-ag-pub) */
+.ui-d4 .d4-ag-realwarn { display: flex; align-items: center; gap: 8px; margin: 0; }
+.ui-d4 .d4-ag-realwarn > svg { width: 16px; height: 16px; flex: none; }
+/* cartão de agente estreito: o selo não é cortado, o interruptor e o ⋯ descem para a linha de baixo (protótipo) */
+.ui-d4 .d4-ag-card .d4-ag-top { flex-wrap: wrap; row-gap: 8px; }
+.ui-d4 .d4-ag-card .d4-ag-top > .d4-badge { overflow: visible; text-overflow: clip; white-space: nowrap; }

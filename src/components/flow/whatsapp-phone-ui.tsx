@@ -2,6 +2,9 @@
 
 import { useMemo, type ReactNode } from "react"
 
+import { IconBrandWhatsapp } from "@tabler/icons-react"
+
+import { D4Badge } from "@/components/crm/d4"
 import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import {
@@ -18,6 +21,7 @@ import {
   Phone,
   Play,
   Reply,
+  SendHorizontal,
   Smile,
   Video,
   Workflow,
@@ -255,6 +259,37 @@ export function WhatsAppPhoneShell({
   children: ReactNode
 }) {
   const d4Shell = useUiD4Active()
+  if (d4Shell) {
+    // Nova interface (protótipo .fx-phone): moldura fina, barra com o nome e "Simulação", sem barra de status nem ícones.
+    return (
+      <div className="d4-fxph">
+        <div className="d4-fxph-bar">
+          <span className="d4-fxph-av" aria-hidden>
+            <IconBrandWhatsapp />
+          </span>
+          <span className="d4-fxph-id">
+            <strong>{bizName}</strong>
+            <span>WhatsApp</span>
+          </span>
+          <D4Badge tone="info">Simulação</D4Badge>
+        </div>
+        <div className="d4-fxph-body">
+          {children}
+          {composer ?? (
+            <div className="d4-fxph-in" aria-hidden>
+              <span className="d4-fxph-field" data-idle>
+                Mensagem
+              </span>
+              <span className="d4-fxph-send" data-idle>
+                <SendHorizontal aria-hidden />
+              </span>
+            </div>
+          )}
+        </div>
+        {overlay}
+      </div>
+    )
+  }
   return (
     <div className="flex h-[min(78dvh,600px)] w-full max-w-[292px] flex-col overflow-hidden rounded-[32px] border-[7px] border-[#1f1f1f] bg-[#0b141a] shadow-[0_18px_48px_rgba(0,0,0,0.4)]">
       <div className="flex shrink-0 items-center justify-between bg-[#1f1f1f] px-4 pb-0.5 pt-1.5 text-[9px] font-semibold text-white/80">
