@@ -24,6 +24,7 @@ import {
   IconChecks,
   IconCircleCheck,
   IconClock,
+  IconCopy,
   IconEye,
   IconLayoutGrid,
   IconLayoutList,
@@ -51,6 +52,7 @@ import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { useOrganization } from "@/hooks/use-organization";
 import type { CampaignListItem, CampaignStatus } from "@/features/campaigns/types";
 import {
   anomalies,
@@ -66,7 +68,9 @@ import {
 } from "@/features/campaigns/viz";
 import { CAMPAIGN_STATUS_FILTERS } from "@/features/campaigns/constants";
 
-export const CAMPAIGNS_D4_PER_PAGE = [12, 24, 48] as const;
+/** Na D4 a página é maior: 25/50/100, padrão 50 (como a lista de Agentes). */
+export const CAMPAIGNS_D4_PER_PAGE = [25, 50, 100] as const;
+export const CAMPAIGNS_D4_DEFAULT_PER_PAGE = 50;
 
 /** Canal WhatsApp fora do ar com campanha ativa ou agendada nele (aviso D5). */
 export type ChannelDownNotice = { name: string; detail?: string | null };
@@ -218,6 +222,8 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
   const router = useRouter();
   const phone = useMediaQuery("(max-width: 760px)");
   const view = phone ? "cards" : props.view;
+  // Nome da organização: o mesmo que o CRM já usa no menu lateral (GET /api/organization).
+  const orgName = useOrganization().data?.name;
 
   const counts = React.useMemo(() => {
     const map: Partial<Record<CampaignStatus, number>> = {};
@@ -314,7 +320,7 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
         <D4PageHeader
           as="header"
           title="Campanhas"
-          subtitle="Disparos em massa por WhatsApp"
+          subtitle={orgName ? `Disparos em massa por WhatsApp · ${orgName}` : "Disparos em massa por WhatsApp"}
           globalSearch={<D4Cmdk />}
           tools={
             <Link href="/campaigns/segments" className="d4-btn d4-cpn-seg">
@@ -429,7 +435,7 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
   );
 }
 
-/** 4 indicadores do protótipo; taxas sobre os enviados, como no CRM (D2/D3). */
+/** 4 indicadores do protótipo; entrega sobre os enviados; leitura e respostas sobre os entregues, como no protótipo. */
 function Kpis({ items }: { items?: CampaignListItem[] }) {
   const s = React.useMemo(() => {
     let sent = 0;
@@ -464,14 +470,14 @@ function Kpis({ items }: { items?: CampaignListItem[] }) {
       <D4Kpi
         icon={<IconEye />}
         label="Taxa de leitura"
-        value={dash ? "—" : `${rate(s.read, s.sent)}%`}
-        hint={dash ? null : `${nf(s.read)} lidas dos enviados`}
+        value={dash ? "—" : `${rate(s.read, s.delivered)}%`}
+        hint={dash ? null : `${nf(s.read)} lidas`}
       />
       <D4Kpi
         icon={<IconMessage2 />}
         label="Respostas"
         value={dash ? "—" : nf(s.replied)}
-        hint={dash ? null : `${rate(s.replied, s.sent)}% dos enviados`}
+        hint={dash ? null : `${rate(s.replied, s.delivered)}% dos entregues`}
       />
     </section>
   );
@@ -520,6 +526,35 @@ function CampaignMenu({
         },
       ]}
     />
+  );
+}
+
+/** Ícones do rodapé do cartão (protótipo): Duplicar (sem API: desligado) e Excluir (desligado onde o CRM não permite; a confirmação vem da tela). */
+function CardIconActions({ campaign: c, onDelete }: { campaign: CampaignListItem; onDelete: (c: CampaignListItem) => void }) {
+  return (
+    <>
+      <button
+        type="button"
+        className="d4-btn"
+        data-variant="icon"
+        disabled
+        aria-label={`Duplicar ${c.name}`}
+        title="Duplicar: dado pendente (precisa de rota no backend)"
+      >
+        <IconCopy aria-hidden />
+      </button>
+      <button
+        type="button"
+        className="d4-btn"
+        data-variant="icon"
+        disabled={!isDeletable(c)}
+        aria-label={`Excluir ${c.name}`}
+        title={isDeletable(c) ? "Excluir campanha" : "Campanha em andamento não pode ser excluída"}
+        onClick={() => onDelete(c)}
+      >
+        <IconTrash aria-hidden />
+      </button>
+    </>
   );
 }
 
@@ -634,12 +669,12 @@ function Stats({ campaign: c }: { campaign: CampaignListItem }) {
       <div>
         <dt>Lidos</dt>
         <dd>{nf(c.readCount || 0)}</dd>
-        <dd className="d4-meta">{rate(c.readCount || 0, sent)}% dos enviados</dd>
+        <dd className="d4-meta">{rate(c.readCount || 0, c.deliveredCount || 0)}% dos entregues</dd>
       </div>
       <div>
         <dt>Respostas</dt>
         <dd>{nf(c.repliedCount || 0)}</dd>
-        <dd className="d4-meta">{rate(c.repliedCount || 0, sent)}% dos enviados</dd>
+        <dd className="d4-meta">{rate(c.repliedCount || 0, c.deliveredCount || 0)}% dos entregues</dd>
       </div>
     </dl>
   );
@@ -667,8 +702,6 @@ function CampaignCardD4({
           {React.createElement(channelIcon(c))}
         </span>
         <StatusBadge status={c.status} />
-        <span className="d4-tk-spacer" />
-        <CampaignMenu campaign={c} onDelete={onDelete} />
       </div>
       <h2 className="d4-ag-name" data-muted={muted ? "" : undefined}>
         <Link href={hrefOf(c)} aria-label={`Abrir ${c.name}`}>
@@ -703,6 +736,7 @@ function CampaignCardD4({
         <span className="d4-tk-spacer" />
         <div className="d4-cpn-acts">
           <MainActions campaign={c} pending={pending} onPause={onPause} onResume={onResume} />
+          <CardIconActions campaign={c} onDelete={onDelete} />
         </div>
       </div>
     </li>

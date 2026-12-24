@@ -66,6 +66,8 @@ export const D4_STEP_DESC: Record<string, string> = {
   set_variable: "Cria ou atualiza uma variável do fluxo.",
   transfer_automation: "Transfere o contato para outra automação.",
   create_deal: "Cria um novo negócio para o contato.",
+  transfer_to_ai_agent: "Transfere para um agente IA. O classificador de tabulação só age se houve atendimento.",
+  ask_ai_agent: "Consulta um agente de IA e salva a resposta em variável.",
   tabulate_conversation: "Grava o motivo de encerramento da conversa e, por padrão, já encerra.",
   business_hours: "Decide com base no horário de atendimento.",
   check_agent_status: "Verifica se o responsável da conversa está online.",

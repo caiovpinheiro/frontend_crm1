@@ -122,7 +122,7 @@ describe("AgentKpisD4", () => {
     });
     render(<AgentKpisD4 agentId="a" onReport={vi.fn()} onCompare={vi.fn()} />, { wrapper: Wrapper });
     await waitFor(() => expect(screen.getAllByText("não foi possível carregar")).toHaveLength(2));
-    expect(screen.getByRole("button", { name: /nenhuma conversa hoje/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /nenhuma conversa em 7 dias/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: "comparar agora" })).toBeTruthy();
     expect(screen.queryByText("100%")).toBeNull();
   });

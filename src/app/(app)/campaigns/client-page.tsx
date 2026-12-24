@@ -41,6 +41,7 @@ import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import {
   CampaignsListD4,
+  CAMPAIGNS_D4_DEFAULT_PER_PAGE,
   CAMPAIGNS_D4_PER_PAGE,
   type ChannelDownNotice,
 } from "./campaigns-list-d4";
@@ -91,11 +92,11 @@ export default function CampaignsClientPage() {
   const deleteMutation = useDeleteCampaign();
   const campaignActions = useCampaignActions();
   const { confirm, dialog: confirmDialog } = useConfirm();
-  // Na D4 a página é maior (12/24/48, padrão 12 — D11); o clássico segue 6/12/24.
+  // Na D4 a página é maior (25/50/100, padrão 50); o clássico segue 6/12/24.
   const perPage = d4
     ? (CAMPAIGNS_D4_PER_PAGE as readonly number[]).includes(perPageChoice)
       ? perPageChoice
-      : CAMPAIGNS_D4_PER_PAGE[0]
+      : CAMPAIGNS_D4_DEFAULT_PER_PAGE
     : (LIST_PER_PAGE as readonly number[]).includes(perPageChoice)
       ? perPageChoice
       : DEFAULT_PER_PAGE;

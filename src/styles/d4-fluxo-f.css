@@ -26,3 +26,15 @@
 
 /* Configuração dentro do cartão: rótulo 13px/500 como o protótipo (.fx-cfg .label). */
 .ui-d4 .d4-fxc-cfg .cfg-label { font: 500 0.8125rem/1.125rem var(--font-sans); color: var(--foreground); }
+
+/* Picker: cores iguais às do protótipo (d4-fx.css: --fx-acc e --fx-eb) */
+.ui-d4 .d4-fxp .d4-fxp-c { --d4-fxp-acc: var(--status-warning); }
+.ui-d4 .d4-fxp .d4-fxp-c[data-d4-fam="brand"] { --d4-fxp-acc: var(--primary); }
+.ui-d4 .d4-fxp .d4-fxp-c[data-d4-fam="message"] { --d4-fxp-acc: var(--status-success); }
+.ui-d4 .d4-fxp .d4-fxp-c[data-d4-fam="condition"] { --d4-fxp-acc: var(--d4-fx-cyan); }
+.ui-d4 .d4-fxp .d4-fxp-c[data-d4-fam="finish"] { --d4-fxp-acc: var(--status-danger); }
+.ui-d4 .d4-fxp .d4-fxp-c[data-d4-fam="webhook"] { --d4-fxp-acc: var(--muted-foreground); }
+.ui-d4 .d4-fxp section[data-d4-s="msg"] { --d4-fxp-sc: var(--status-info); }
+.ui-d4 .d4-fxp section[data-d4-s="bot"] { --d4-fxp-sc: var(--status-ai); }
+.ui-d4 .d4-fxp section[data-d4-s="act"] { --d4-fxp-sc: var(--status-warning); }
+.ui-d4 .d4-fxp section[data-d4-s="int"] { --d4-fxp-sc: var(--status-neutral); }

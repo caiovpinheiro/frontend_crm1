@@ -23,6 +23,7 @@ vi.mock("next/link", () => ({
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/crm/nav-rail-spacer", () => ({ NavRailSpacer: () => null }));
+vi.mock("@/hooks/use-organization", () => ({ useOrganization: () => ({ data: { name: "Atlas Soluções" } }) }));
 
 import { CampaignsListD4, type CampaignsListD4Props } from "./campaigns-list-d4";
 
@@ -67,7 +68,7 @@ function props(over: Partial<CampaignsListD4Props> = {}): CampaignsListD4Props {
     page: 1,
     lastPage: 1,
     onPageChange: vi.fn(),
-    perPage: 12,
+    perPage: 50,
     onPerPageChange: vi.fn(),
     pendingId: null,
     onPause: vi.fn(),
@@ -161,21 +162,31 @@ describe("Campanhas (D4)", () => {
     expect(cardOf(failed).getByRole("link", { name: "Ver o que falhou" })).toBeTruthy();
   });
 
-  it("menu ⋯: Excluir desabilitado enviando e habilitado em rascunho", () => {
+  it("rodapé: Duplicar desligado e Excluir só onde o CRM permite", () => {
     const sending = camp("SENDING");
     const draft = camp("DRAFT");
     const p = setup({ rows: [sending, draft] });
 
-    fireEvent.click(screen.getByRole("button", { name: `Mais ações de ${sending.name}` }));
-    const item = screen.getByRole("menuitem", { name: "Excluir campanha" }) as HTMLButtonElement;
-    expect(item.disabled || item.getAttribute("aria-disabled") === "true").toBe(true);
-    cleanup();
-    render(<CampaignsListD4 {...p} />);
-    fireEvent.click(screen.getByRole("button", { name: `Mais ações de ${draft.name}` }));
-    const ok = screen.getByRole("menuitem", { name: "Excluir campanha" }) as HTMLButtonElement;
-    expect(ok.disabled || ok.getAttribute("aria-disabled") === "true").toBe(false);
-    fireEvent.click(ok);
+    const s = cardOf(sending);
+    expect((s.getByRole("button", { name: `Duplicar ${sending.name}` }) as HTMLButtonElement).disabled).toBe(true);
+    expect((s.getByRole("button", { name: `Excluir ${sending.name}` }) as HTMLButtonElement).disabled).toBe(true);
+    const d = cardOf(draft);
+    const del = d.getByRole("button", { name: `Excluir ${draft.name}` }) as HTMLButtonElement;
+    expect(del.disabled).toBe(false);
+    fireEvent.click(del);
     expect(p.onDelete).toHaveBeenCalledWith(draft);
+    // O cartão não tem ⋯ no canto.
+    expect(screen.queryByRole("button", { name: /^Mais ações de / })).toBeNull();
+  });
+
+  it("subtítulo traz o nome da organização; entregues, lidos e respostas têm a base do protótipo", () => {
+    const rows = [camp("COMPLETED", { sentCount: 100, deliveredCount: 80, readCount: 40, repliedCount: 8 })];
+    setup({ rows });
+    expect(screen.getByText("Disparos em massa por WhatsApp · Atlas Soluções")).toBeTruthy();
+    const card = cardOf(rows[0]);
+    expect(card.getByText("80% dos enviados")).toBeTruthy();
+    expect(card.getByText("50% dos entregues")).toBeTruthy();
+    expect(card.getByText("10% dos entregues")).toBeTruthy();
   });
 
   it("chips com contagem; clicar Pausada filtra", () => {
@@ -198,7 +209,7 @@ describe("Campanhas (D4)", () => {
     const kpis = within(screen.getByRole("region", { name: "Resumo das campanhas" }));
     expect(kpis.getByText("200")).toBeTruthy(); // enviadas
     expect(kpis.getByText("85%")).toBeTruthy(); // entrega 170/200
-    expect(kpis.getByText("40%")).toBeTruthy(); // leitura 80/200
+    expect(kpis.getByText("47%")).toBeTruthy(); // leitura 80/170 entregues
     expect(kpis.getByText("15")).toBeTruthy(); // respostas
     unmount();
 

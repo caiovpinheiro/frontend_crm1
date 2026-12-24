@@ -3,7 +3,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { IconRobot as Bot, IconGitBranch as GitBranch, IconGlobe as Globe, IconMessage as MessageSquare, IconSearch as Search, IconSparkles as Sparkles, IconX as X, IconBolt as Zap } from "@tabler/icons-react"
+import { IconRobot as Bot, IconGitBranch as GitBranch, IconGlobe as Globe, IconMessage as MessageSquare, IconSearch as Search, IconSparkles as Sparkles, IconPlugConnected as Plug, IconX as X, IconBolt as Zap } from "@tabler/icons-react"
 import type { Icon as LucideIcon } from "@tabler/icons-react";
 
 import type { ActionStepType } from "@/lib/automation-workflow";
@@ -281,7 +281,7 @@ export function StepPickerModal({
               ) : (
                 filteredGroups.map((group, idx) => {
                   const visual = visualForGroup(group.title);
-                  const Icon = visual.Icon;
+                  const Icon = d4 && group.title.startsWith("Integra") ? Plug : visual.Icon;
                   return (
                     <section
                       key={group.title}

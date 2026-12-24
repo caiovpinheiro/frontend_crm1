@@ -16,7 +16,7 @@ import { fetchAgents, fetchModelNames } from "../agents-api";
 import { formatUsdToday, handoffShare } from "../agents-list-meta";
 import { lastComparison, replayRunsQuery } from "./compare-model";
 import type { SectionId } from "./editor-tabs";
-import { engineAuditTodayQuery } from "./engine-audit";
+import { engineAuditWeekQuery } from "./engine-audit";
 
 /** Abrir a aba lê uma vez; voltar a ela em até 1 minuto reaproveita o que já veio. */
 const ONCE = { staleTime: 60_000, refetchInterval: false, refetchOnWindowFocus: false, refetchOnReconnect: false, retry: 1 } as const;
@@ -32,7 +32,7 @@ function kpiState(q: { isPending: boolean; isError: boolean }): { value: string;
 
 export function AgentKpisD4({ agentId, onReport, onCompare }: { agentId: string; onReport: () => void; onCompare: () => void }) {
   const list = useQuery({ queryKey: ["ai-agents-v2"], queryFn: fetchAgents, ...ONCE });
-  const audit = useQuery({ ...engineAuditTodayQuery(agentId), ...ONCE });
+  const audit = useQuery({ ...engineAuditWeekQuery(agentId), ...ONCE });
   const runs = useQuery({ ...replayRunsQuery(agentId), ...ONCE });
 
   const row = list.data?.find((a) => a.id === agentId);
@@ -68,12 +68,12 @@ export function AgentKpisD4({ agentId, onReport, onCompare }: { agentId: string;
       <D4Kpi
         icon={<IconSettings />}
         tone="success"
-        label="Índice do motor hoje"
+        label="Índice do motor"
         value={
           auditState?.value ??
           (index === null ? "—" : `${index.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`)
         }
-        hint={auditState?.hint ?? link(index === null ? "nenhuma conversa hoje · ver relatório" : "sem defeito · ver relatório", onReport)}
+        hint={auditState?.hint ?? link(index === null ? "nenhuma conversa em 7 dias · ver relatório" : "últimos 7 dias · ver relatório", onReport)}
       />
       <D4Kpi
         icon={<IconUsers />}

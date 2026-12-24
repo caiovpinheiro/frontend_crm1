@@ -151,6 +151,41 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
     </Link>
   ) : null;
 
+  const moreMenu = (
+  <D4Menu
+    align="end"
+    label="Mais ações de automações"
+    menuLabel="Ações de automações"
+    items={[
+      ...(phone
+        ? []
+        : [
+            {
+              label: view === "cards" ? "Ver em lista" : "Ver em cartões",
+              icon: view === "cards" ? IconLayoutList : IconLayoutGrid,
+              onSelect: () =>
+                props.onViewChange(view === "cards" ? "tabela" : "cards"),
+            },
+          ]),
+      {
+        label: "Ir para Campanhas",
+        icon: IconSpeakerphone,
+        onSelect: () => router.push("/campaigns"),
+      },
+      ...(props.can.create
+        ? [
+            {
+              label: props.importing ? "Importando…" : "Importar .json",
+              icon: IconUpload,
+              disabled: props.importing,
+              onSelect: props.onImport,
+            },
+          ]
+        : []),
+    ]}
+  />
+  );
+
   const toolbar = (
     <div className="d4-ag-tools d4-au-bar">
       <label className="d4-search d4-ag-search d4-au-search">
@@ -199,39 +234,6 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
           </button>
         ))}
       </div>
-      <span className="d4-tk-spacer" />
-      <D4Menu
-        className="d4-ag-more d4-au-more"
-        label="Mais ações de automações"
-        menuLabel="Ações de automações"
-        items={[
-          ...(phone
-            ? []
-            : [
-                {
-                  label: view === "cards" ? "Ver em lista" : "Ver em cartões",
-                  icon: view === "cards" ? IconLayoutList : IconLayoutGrid,
-                  onSelect: () =>
-                    props.onViewChange(view === "cards" ? "tabela" : "cards"),
-                },
-              ]),
-          {
-            label: "Ir para Campanhas",
-            icon: IconSpeakerphone,
-            onSelect: () => router.push("/campaigns"),
-          },
-          ...(props.can.create
-            ? [
-                {
-                  label: props.importing ? "Importando…" : "Importar .json",
-                  icon: IconUpload,
-                  disabled: props.importing,
-                  onSelect: props.onImport,
-                },
-              ]
-            : []),
-        ]}
-      />
     </div>
   );
 
@@ -301,6 +303,7 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
           title="Automações"
           subtitle="Fluxos automáticos e gatilhos"
           globalSearch={<D4Cmdk />}
+          menu={moreMenu}
           primary={newButton}
         />
 

@@ -58,3 +58,4 @@
 /* cartão de agente estreito: o selo não é cortado, o interruptor e o ⋯ descem para a linha de baixo (protótipo) */
 .ui-d4 .d4-ag-card .d4-ag-top { flex-wrap: wrap; row-gap: 8px; }
 .ui-d4 .d4-ag-card .d4-ag-top > .d4-badge { overflow: visible; text-overflow: clip; white-space: nowrap; }
+.ui-d4 .d4-cpn-callout > .d4-au-cacts { margin-left: auto; flex: none; }

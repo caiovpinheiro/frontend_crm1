@@ -83,9 +83,9 @@ function hhmm(iso: string): string {
   return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
-/** Mesma consulta (e mesmo cache) do Relatório com "Hoje" escolhido. */
-export function engineAuditTodayQuery(agentId: string) {
-  const r = range("today");
+/** Mesma consulta (e mesmo cache) do Relatório com "7 dias" escolhido; o Início mostra o índice dos últimos 7 dias. */
+export function engineAuditWeekQuery(agentId: string) {
+  const r = range("7");
   return auditQuery(agentId, `from=${r.from}&to=${r.to}`);
 }
 
