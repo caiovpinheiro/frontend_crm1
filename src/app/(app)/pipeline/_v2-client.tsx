@@ -942,6 +942,7 @@ export default function KanbanV2ClientPage({
           (dealDetail as { lostReason?: string | null }).lostReason ?? null,
         tracked: pickTrackedAttribution(dealContact),
         createdAt: dealDetail.createdAt ?? null,
+        stageEnteredAt: (dealDetail as { stageEnteredAt?: string | null }).stageEnteredAt ?? null,
       };
     }
 

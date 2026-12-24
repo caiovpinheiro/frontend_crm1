@@ -208,12 +208,14 @@ describe("DealDetailPanel (D4) — blocos da lateral", () => {
     expect(within(block).queryByText("Nome")).toBeNull();
   });
 
-  it("Negócio: valor, probabilidade, empresa, criado em e motivo da perda; Campos do negócio em linhas com lápis e configurar", () => {
+  it("Negócio (página): valor, probabilidade, tempo na etapa, empresa e criado em; Campos do negócio em linhas com lápis e configurar", () => {
     renderPanel({ deal: { ...deal, createdAt: "2026-12-02T10:00:00Z" } });
     const block = screen.getByRole("region", { name: /^Negócio/ });
     const labels = [...block.querySelectorAll(".d4-ficha-kv dt")].map((n) => n.textContent);
-    expect(labels).toEqual(["Valor", "Probabilidade", "Empresa", "Criado em", "Motivo da perda"]);
+    expect(labels).toEqual(["Valor", "Probabilidade", "Tempo na etapa", "Empresa", "Criado em"]);
     expect(within(block).getByText("02/12")).toBeTruthy();
+    // Sem a data de entrada na etapa (API), o tempo fica como dado pendente.
+    expect(within(block).getByText("dado pendente")).toBeTruthy();
     const campos = screen.getByRole("region", { name: "Campos do negócio" });
     expect([...campos.querySelectorAll(".d4-ficha-fld > dt")].map((n) => n.textContent)).toEqual(["Segmento", "Observação"]);
     expect(campos.querySelector(".d4-ficha-kv")).toBeNull();
@@ -222,6 +224,23 @@ describe("DealDetailPanel (D4) — blocos da lateral", () => {
     expect(within(campos).queryByText("+ Adicionar")).toBeNull();
     fireEvent.click(within(campos).getByRole("button", { name: "Configurar campos de negócio" }));
     expect(screen.getByText("config do negócio")).toBeTruthy();
+  });
+
+  it("Negócio (Flow): só valor e criado em; motivo da perda só com o negócio perdido", () => {
+    renderPanel({ crmOnly: true, deal: { ...deal, createdAt: "2026-12-02T10:00:00Z" } });
+    const block = screen.getByRole("region", { name: /^Negócio/ });
+    expect([...block.querySelectorAll(".d4-ficha-kv dt")].map((n) => n.textContent)).toEqual(["Valor", "Criado em"]);
+  });
+
+  it("Negócio: tempo na etapa vem de stageEnteredAt", () => {
+    renderPanel({ deal: { ...deal, stageEnteredAt: new Date().toISOString() } });
+    expect(within(screen.getByRole("region", { name: /^Negócio/ })).getByText("Entrou hoje")).toBeTruthy();
+  });
+
+  it("Negócio: com o negócio perdido aparece o motivo da perda", () => {
+    renderPanel({ deal: { ...deal, status: "LOST", lostReason: "Preço", createdAt: "2026-12-02T10:00:00Z" } });
+    const block = screen.getByRole("region", { name: /^Negócio/ });
+    expect([...block.querySelectorAll(".d4-ficha-kv dt")].map((n) => n.textContent)).toContain("Motivo da perda");
   });
 
   it("sem campos do negócio, o bloco Campos do negócio aparece vazio; sem contato vinculado não há Origem", () => {

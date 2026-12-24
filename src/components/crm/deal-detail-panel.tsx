@@ -17,6 +17,7 @@ import {
   D4DealBadges,
   D4State,
   formatBrlD4,
+  daysSinceD4,
   formatCalendarDateD4,
   formatDealHeaderCaptionD4,
 } from "@/components/crm/d4"
@@ -188,7 +189,8 @@ export interface DealDetail {
   /** Informação rastreada do contato (UTM / click IDs / Meta) — seção Contato. */
   tracked?: TrackedAttribution | null
   /** Data de criação do negócio (ISO). Nova interface: bloco "Negócio". */
-  createdAt?: string | null
+  createdAt?: string | null  /** Entrada na etapa atual (ISO, `GET /api/deals/:id`). Nova interface: "Tempo na etapa" na página do negócio. */
+  stageEnteredAt?: string | null
 }
 
 type TabId = "conversa" | "atividades" | "notas" | "timeline" | "chamadas" | "keeps"
@@ -1110,6 +1112,7 @@ export function DealDetailPanel({
     .map((f) => f.label)
   const dealOpenD4 = String(deal.status ?? "OPEN").toUpperCase() === "OPEN"
   const stageProbabilityD4 = sortedFunnel?.[currentSegIdx]?.winProbability ?? null
+  const stageDaysD4 = daysSinceD4(deal.stageEnteredAt)
   // Protótipo `dealPage`: bloco "Negócio" (valor, criado em) e, logo abaixo, "Campos do negócio".
   const dealFieldsBlockD4 = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) => {
     const valueNum = deal.value == null || deal.value === "" ? 0 : Number(deal.value)
@@ -1133,22 +1136,37 @@ export function DealDetailPanel({
             <D4FichaRow label="Valor" empty={!(valueNum > 0)}>
               {valueNum > 0 ? formatBrlD4(valueNum) : "Sem valor definido"}
             </D4FichaRow>
-            {dealOpenD4 ? (
+            {/* Protótipo: no Flow (`flPanel`) o bloco tem só Valor e Criado em; na página (`dealPage`), também
+                Probabilidade, Tempo na etapa e Empresa. */}
+            {!crmOnly && dealOpenD4 ? (
               <D4FichaRow label="Probabilidade" empty={stageProbabilityD4 == null}>
                 {stageProbabilityD4 != null ? `${stageProbabilityD4}%` : "Não definida"}
               </D4FichaRow>
             ) : null}
-            <D4FichaRow label="Empresa" wide>
-              <D4DealCompanyName dealId={deal.id} />
-            </D4FichaRow>
+            {!crmOnly && dealOpenD4 ? (
+              <D4FichaRow label="Tempo na etapa" empty={stageDaysD4 == null}>
+                {stageDaysD4 == null
+                  ? "dado pendente"
+                  : stageDaysD4 === 0
+                    ? "Entrou hoje"
+                    : `${stageDaysD4} ${stageDaysD4 === 1 ? "dia" : "dias"}`}
+              </D4FichaRow>
+            ) : null}
+            {!crmOnly ? (
+              <D4FichaRow label="Empresa" wide>
+                <D4DealCompanyName dealId={deal.id} />
+              </D4FichaRow>
+            ) : null}
             {created ? (
-              <D4FichaRow label="Criado em" wide>
+              <D4FichaRow label="Criado em" wide={!crmOnly}>
                 {created}
               </D4FichaRow>
             ) : null}
           </D4FichaList>
-          {/* Motivo da perda — sempre visível; só grava o texto (não muda o status). */}
-          <DealLostReasonD4 key={deal.id} dealId={deal.id} value={deal.lostReason} view={d4View} />
+          {/* Motivo da perda — só com o negócio perdido; só grava o texto (não muda o status). */}
+          {String(deal.status ?? "").toUpperCase() === "LOST" ? (
+            <DealLostReasonD4 key={deal.id} dealId={deal.id} value={deal.lostReason} view={d4View} />
+          ) : null}
           <ExtensionOpenButtonD4 open={extensionOpen} onToggle={() => setExtensionOpen((open) => !open)} />
         </D4FichaBlock>
         {extensionOpen && <CardExtensionBlockD4 key={deal.id} dealId={deal.id} view={d4View} />}
