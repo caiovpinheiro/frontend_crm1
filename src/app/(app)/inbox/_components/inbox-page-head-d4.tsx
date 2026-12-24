@@ -1,8 +1,9 @@
 "use client";
 
-import { IconPlus, IconSearch } from "@tabler/icons-react";
+import { IconPlus } from "@tabler/icons-react";
 
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4GlobalSearch } from "@/components/crm/d4/d4-segment-chips";
 
 /**
  * Nova interface (D4): faixa de título da Inbox no computador e no tablet
@@ -20,20 +21,7 @@ export function InboxPageHeadD4({ title, subtitle }: { title: string; subtitle?:
       sticky={false}
       title={title}
       subtitle={subtitle}
-      globalSearch={
-        <button
-          type="button"
-          className="d4-search d4-ix-cmdk"
-          disabled
-          title="Busca global: ainda não disponível na nova interface"
-        >
-          <IconSearch aria-hidden />
-          <span>Buscar ou ir para…</span>
-          <kbd className="d4-ix-kbd" aria-hidden="true">
-            ⌘K
-          </kbd>
-        </button>
-      }
+      globalSearch={<D4GlobalSearch />}
       primary={
         <button
           type="button"

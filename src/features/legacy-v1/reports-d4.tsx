@@ -1,6 +1,7 @@
 "use client";
 
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4GlobalSearch } from "@/components/crm/d4/d4-segment-chips";
 import * as React from "react";
 import { toast } from "sonner";
 import {
@@ -331,6 +332,7 @@ export function ReportsD4(props: ReportsD4Props) {
           title="Relatórios"
           hint="Vendas, atendimento e custos de mensagens. Mensagens e custos: apenas canal Meta Cloud API (mensagens via Baileys QR não aparecem aqui)."
           subtitle={`Dados de ${scopeLabel.toLowerCase()} · ${periodLong(props.from, props.to)}`}
+          tools={<D4GlobalSearch />}
           primary={
             <button
               type="button"

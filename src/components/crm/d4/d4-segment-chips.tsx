@@ -79,3 +79,25 @@ export function D4GlobalSearchButton() {
     </button>
   );
 }
+
+/**
+ * Busca global do cabeçalho (protótipo `.search.cmdk`: 320 × 40, "Buscar ou ir para…" e ⌘K).
+ * A paleta ainda não existe na D4: fica no lugar do protótipo, desligada (precisa da busca global).
+ */
+export function D4GlobalSearch() {
+  return (
+    <button
+      type="button"
+      className="d4-search d4-cmdk"
+      disabled
+      aria-keyshortcuts="Meta+K Control+K"
+      title="Busca global: ainda não disponível na nova interface"
+    >
+      <IconSearch aria-hidden />
+      <span>Buscar ou ir para…</span>
+      <kbd className="d4-cmdk-kbd" aria-hidden="true">
+        ⌘K
+      </kbd>
+    </button>
+  );
+}
