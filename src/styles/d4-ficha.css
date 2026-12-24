@@ -165,6 +165,24 @@
 .ui-d4 .d4-ficha-alert { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--status-warning-soft); color: var(--foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-ficha-alert > svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--status-warning-fg); }
 .ui-d4 .d4-ficha-alert > span { min-width: 0; overflow-wrap: anywhere; }
+/* Página do negócio (protótipo `.f1-sec.f1-sec-side`): cartão branco (raio 20, padding 20, 16 entre as partes);
+   cabeçalho em grade (ícone 20 · título 16/600 · engrenagem 32) com "N de N preenchidos" embaixo; caixa cinza
+   (--d-field, raio 16) e linhas de 65 px (8/8/8/14, ícone do tipo 16 antes do rótulo 12/16, valor 15/22 500). */
+.ui-d4 .d4-ficha-blk.d4-ficha-cf-page { gap: 16px; padding: 20px; border-radius: 20px; background: var(--card); box-shadow: var(--d-card-shadow); }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-blk-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-blk-head > h2 { grid-column: 1; grid-row: 1; gap: 8px; color: var(--foreground); font: 600 1rem/1.375rem var(--font-sans); }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-blk-head > h2 > span:last-child { margin-left: 0; }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-blk-head .d4-ficha-ic > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-blk-head > .d4-ficha-acts { grid-column: 2; grid-row: 1; }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-blk-head > .d4-ficha-meta { grid-column: 1 / -1; grid-row: 2; }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-meta > .d4-ficha-cf-count { min-height: 0; padding: 0; background: transparent; color: var(--muted-foreground); font: 400 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-flds { background: var(--d-field); }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-fld { padding: 8px 8px 8px 14px; }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-fld > dt { gap: 0; font: 400 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-fld > dd { font: 500 0.9375rem/1.375rem var(--font-sans); }
+.ui-d4 .d4-ficha-cf-page .d4-fv-opt { background: var(--card); }
+.ui-d4 .d4-ficha-fld-ic { display: inline-flex; flex: none; margin-right: 8px; }
+.ui-d4 .d4-ficha-fld-ic > svg { width: 16px; height: 16px; }
 /* Valor por tipo (d4-field-value.tsx; protótipo `.f1-bool`, `.f1-opt`, `.f1-link`, `.badge[data-tone=warning]`). */
 .ui-d4 .d4-fv-bool { display: inline-flex; align-items: center; gap: 6px; }
 .ui-d4 .d4-fv-bool > svg { flex: none; width: 16px; height: 16px; color: var(--muted-foreground); }

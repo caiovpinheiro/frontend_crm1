@@ -6,7 +6,22 @@
  * chega como a API devolve (texto) e nada é gravado aqui. CSS: `d4-ficha.css` (`.d4-fv-*`).
  */
 import * as React from "react";
-import { IconAlertCircle, IconCircleCheck, IconCircleX, IconExternalLink } from "@tabler/icons-react";
+import {
+  IconAlertCircle,
+  IconAt,
+  IconCalendar,
+  IconCircleCheck,
+  IconCircleX,
+  IconCurrencyReal,
+  IconExternalLink,
+  IconForms,
+  IconHash,
+  IconLink,
+  IconList,
+  IconListCheck,
+  IconPhone,
+  IconSquareCheck,
+} from "@tabler/icons-react";
 
 const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
@@ -63,6 +78,36 @@ export function d4SafeUrl(raw: string): string | null {
     return u.href;
   } catch {
     return null;
+  }
+}
+
+/** Ícone do tipo antes do rótulo (protótipo `d4-f1.js`, página do negócio: lista, calendário, #, link,
+ *  caixa de seleção, opções, R$). Moeda só quando a API mandar o tipo; o resto cai no ícone de texto. */
+export function d4FieldTypeIcon(type?: string | null): React.ReactNode {
+  switch ((type ?? "TEXT").toUpperCase()) {
+    case "SELECT":
+      return <IconList aria-hidden />;
+    case "MULTI_SELECT":
+      return <IconListCheck aria-hidden />;
+    case "DATE":
+    case "DATETIME":
+      return <IconCalendar aria-hidden />;
+    case "NUMBER":
+    case "DECIMAL":
+      return <IconHash aria-hidden />;
+    case "URL":
+      return <IconLink aria-hidden />;
+    case "BOOLEAN":
+      return <IconSquareCheck aria-hidden />;
+    case "CURRENCY":
+    case "MONEY":
+      return <IconCurrencyReal aria-hidden />;
+    case "EMAIL":
+      return <IconAt aria-hidden />;
+    case "PHONE":
+      return <IconPhone aria-hidden />;
+    default:
+      return <IconForms aria-hidden />;
   }
 }
 

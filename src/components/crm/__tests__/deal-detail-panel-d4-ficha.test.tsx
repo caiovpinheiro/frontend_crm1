@@ -255,7 +255,7 @@ describe("DealDetailPanel (D4) — ações rápidas, Próxima ação e Negócio 
     expect(titulos).toEqual(["Próxima ação", "Negócio", "Campos do negócio", "Contato"]);
   });
 
-  it("Negócio: empresa principal e #id no canto; Campos do negócio sem o contador 'N de M preenchidos'", () => {
+  it("Negócio: empresa principal e #id no canto; página do negócio: Campos com 'N de M preenchidos' e ícone do tipo", () => {
     d4Acts.companies = [
       { companyId: "c2", isPrimary: false, company: { name: "Outra" } },
       { companyId: "c1", isPrimary: true, company: { name: "Clínica Sorriso Ltda" } },
@@ -266,8 +266,18 @@ describe("DealDetailPanel (D4) — ações rápidas, Próxima ação e Negócio 
     expect(block.querySelector(".d4-ficha-acts .d4-ficha-num")).toBeTruthy();
     const campos = screen.getByRole("region", { name: "Campos do negócio" });
     expect(campos.querySelector(".d4-ficha-sum")).toBeNull();
-    expect(campos.textContent).not.toMatch(/preenchid/);
+    expect(campos.classList.contains("d4-ficha-cf-page")).toBe(true);
+    expect(campos.querySelector(".d4-ficha-cf-count")?.textContent).toBe("1 de 2 preenchidos");
+    expect(campos.querySelector(".d4-ficha-fld dt .d4-ficha-fld-ic svg")).toBeTruthy();
     expect(within(campos).queryByRole("button", { name: /^Campos do negócio/ })).toBeNull();
+  });
+
+  it("Flow (crmOnly): Campos do negócio sem contador e sem ícone do tipo", () => {
+    renderPanel({ crmOnly: true });
+    const campos = screen.getByRole("region", { name: "Campos do negócio" });
+    expect(campos.classList.contains("d4-ficha-cf-page")).toBe(false);
+    expect(campos.textContent).not.toMatch(/preenchid/);
+    expect(campos.querySelector(".d4-ficha-fld-ic")).toBeNull();
   });
 
   it("negócio ganho: Próxima ação diz que está encerrado, sem Agendar", () => {

@@ -358,9 +358,12 @@ export function D4FichaField({
   label,
   required = false,
   empty = false,
+  icon,
   children,
 }: {
   label: string;
+  /** Ícone do tipo antes do rótulo (só a página do negócio, protótipo `.f1-sec-side .f1-k`). */
+  icon?: React.ReactNode;
   /** Asterisco no rótulo. Só quando a API disser que o campo é obrigatório. */
   required?: boolean;
   empty?: boolean;
@@ -370,6 +373,11 @@ export function D4FichaField({
   return (
     <div className="d4-ficha-fld" data-empty={empty ? "" : undefined} data-missing={required && empty ? "" : undefined}>
       <dt>
+        {icon ? (
+          <span className="d4-ficha-fld-ic" aria-hidden>
+            {icon}
+          </span>
+        ) : null}
         <span>{label}</span>
         {required ? (
           <>

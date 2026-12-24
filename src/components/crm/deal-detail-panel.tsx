@@ -35,7 +35,7 @@ import {
   d4FichaWide,
   type D4FichaBlockProps,
 } from "@/components/crm/d4/d4-ficha"
-import { D4FieldMissing, D4FieldValue } from "@/components/crm/d4/d4-field-value"
+import { D4FieldMissing, D4FieldValue, d4FieldTypeIcon } from "@/components/crm/d4/d4-field-value"
 import { D4DealCompanyName, D4DealNextAction, D4DealQuickActions } from "@/components/crm/d4-deal-actions"
 import { D4FormSkeleton, D4ListSkeleton, D4Skeleton } from "@/components/crm/d4/d4-skeleton"
 import { Row } from "@/components/crm/aside-row"
@@ -1059,7 +1059,13 @@ export function DealDetailPanel({
     const required = !!field.required
     const shown = badge ?? <D4FieldValue type={field.type} value={currentValue} />
     return (
-      <D4FichaField key={field.fieldId} label={field.label} empty={empty} required={required}>
+      <D4FichaField
+        key={field.fieldId}
+        label={field.label}
+        empty={empty}
+        required={required}
+        icon={crmOnly ? undefined : d4FieldTypeIcon((field as { type?: string }).type)}
+      >
         {canEdit ? (
           <InlineFieldEditor
             fieldId={field.fieldId}
@@ -1088,7 +1094,12 @@ export function DealDetailPanel({
   // Página do negócio: "Campos do negócio" sempre aparece (vazio, com o resumo e a engrenagem), salvo se escondido na configuração.
   const showDealFieldsD4 = !sectionHiddenMap["campos"]
   const dealFieldsTotalD4 = customFieldsSlot?.length ?? 0
-  // Protótipo: sem o contador "N de N preenchidos"; o aviso lista os obrigatórios sem valor.
+  // Página do negócio (protótipo `.f1-sec-side`): "N de N preenchidos" embaixo do título. No Flow (crmOnly), sem contador.
+  const dealFieldsFilledD4 = (customFieldsSlot ?? []).filter((f) => {
+    const v = fieldValues[f.fieldId] ?? f.value
+    return !!v && v !== "—" && v.trim() !== ""
+  }).length
+  // Protótipo: o aviso lista os obrigatórios sem valor.
   const dealFieldsMissingD4 = (customFieldsSlot ?? [])
     .filter((f) => {
       const v = fieldValues[f.fieldId] ?? f.value
@@ -1143,7 +1154,14 @@ export function DealDetailPanel({
           <D4FichaBlock
             title="Campos do negócio"
             icon={<IconForms />}
-            className="d4-ficha-cf"
+            className={crmOnly ? "d4-ficha-cf" : "d4-ficha-cf d4-ficha-cf-page"}
+            meta={
+              crmOnly || dealFieldsTotalD4 === 0 ? undefined : (
+                <span className="d4-ficha-cf-count">
+                  {dealFieldsFilledD4} de {dealFieldsTotalD4} preenchidos
+                </span>
+              )
+            }
             actions={
               resolvedDealConfig ? (
                 <D4FichaButton
