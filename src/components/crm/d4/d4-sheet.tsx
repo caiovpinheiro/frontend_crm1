@@ -9,6 +9,10 @@ import { IconX } from "@tabler/icons-react";
  * tira essa entrada (o Next restaura a mesma página, sem recarregar) e a folha fecha. Fechou de outro
  * jeito: a folha tira a própria entrada com `history.back()`. A casca nativa não muda (o Capacitor já
  * chama `history.back()` no botão voltar).
+ *
+ * Serve para qualquer folha que MONTA ao abrir e desmonta ao fechar (D4Sheet, folha do negócio da Inbox
+ * a 412 px...): uma linha no componente da folha, `useBackCloses(onClose)`. A URL não muda, então a
+ * conversa aberta (`?c=`) fica onde está e só a folha fecha.
  */
 export function useBackCloses(onClose: () => void) {
   const onCloseRef = useRef(onClose);

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { D4Sheet } from "./d4-sheet";
+import { D4Sheet, useBackCloses } from "./d4-sheet";
 
 function Host({ onClose }: { onClose?: () => void }) {
   const [open, setOpen] = useState(false);
@@ -66,5 +66,26 @@ describe("D4Sheet", () => {
     });
     expect(back).toHaveBeenCalledTimes(1);
     back.mockRestore();
+  });
+
+  it("useBackCloses numa folha qualquer (ex.: negócio da Inbox a 412): Voltar fecha a folha e a URL (?c=) fica", async () => {
+    window.history.replaceState({}, "", "/inbox?c=42");
+    function Folha({ onClose }: { onClose: () => void }) {
+      useBackCloses(onClose);
+      return <div className="d4-ix-msheet">ficha</div>;
+    }
+    function Tela() {
+      const [aberta, setAberta] = useState(true);
+      return aberta ? <Folha onClose={() => setAberta(false)} /> : <p>conversa</p>;
+    }
+    render(<Tela />);
+    expect(screen.getByText("ficha")).toBeTruthy();
+    await act(async () => {
+      window.history.back();
+      await new Promise((r) => setTimeout(r, 30));
+    });
+    expect(screen.queryByText("ficha")).toBeNull();
+    expect(screen.getByText("conversa")).toBeTruthy();
+    expect(window.location.search).toBe("?c=42");
   });
 });

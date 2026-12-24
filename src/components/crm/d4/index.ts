@@ -138,3 +138,4 @@ export {
   type D4PeriodProps,
   type D4PeriodValue,
 } from "./d4-period";
+export { D4Sheet, useBackCloses } from "./d4-sheet";
