@@ -1123,6 +1123,8 @@ export function ContactAside({
           })}
           {nativeRow("email", "E-mail", contact.email, "Adicionar e-mail", { wide: true, inputType: "email" })}
           {contact.assignee?.trim() ? (
+            // Este é o responsável pela CONVERSA (o da pílula do cabeçalho). O "Responsável" do cartão
+            // azul é outro campo: o dono do negócio. Rótulo igual ao protótipo ("Responsável").
             <D4FichaRow label="Responsável">
               {/* Protótipo: o nome curto; o completo fica na dica. */}
               <span title={contact.assignee}>{firstNameD4(contact.assignee.replace(/ \(IA\)$/, "")) || contact.assignee}</span>
