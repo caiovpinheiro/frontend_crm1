@@ -3908,3 +3908,5 @@
 .ui-d4 .d4-st-txt > span:first-child { font: 600 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-st-txt > span:last-child { color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-st-ck { flex: none; width: 20px; height: 20px; }
+/* Erro genérico da tela (app/(app)/error.tsx) na D4: estado no meio da área de conteúdo */
+.ui-d4 .d4-err-page { display: grid; flex: 1; place-items: center; min-height: 0; padding: 24px; }
