@@ -1754,6 +1754,9 @@
   /* cabeçalho em linhas (protótipo 412): título · Organizar | Adicionar card · busca · Filtrar | período · abas */
   .ui-d4 .d4-dz-head .d4-ph-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .ui-d4 .d4-dz-head .d4-ph-main::after { display: none; }
+  /* subtítulo "Org · período · funil" visível embaixo do título (protótipo 412); no computador segue só para leitor de tela */
+  .ui-d4 .d4-dz-head .d4-ph-id > .d4-sr { position: static; width: auto; height: auto; margin: 2px 0 0; overflow: hidden; clip: auto; clip-path: none; color: var(--muted-foreground); font: var(--d-type-body); text-overflow: ellipsis; white-space: nowrap; }
+  .ui-d4 .d4-dz-head .d4-ph-id { min-height: 0; }
   .ui-d4 .d4-dz-head .d4-ph-do { order: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 8px; }
   .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn[data-variant="icon"] { display: none; } /* a lupa global fica no topo do celular */
   .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org, .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-add { position: static; width: auto; height: 48px; padding: 0 16px; }
