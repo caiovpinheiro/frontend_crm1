@@ -45,8 +45,16 @@ describe("Destinatários da campanha (D4)", () => {
     expect(screen.getByRole("link", { name: "Marina Alves" }).getAttribute("href")).toBe("/contacts/k1");
     expect(screen.getByText("Respondeu")).toBeTruthy();
     expect(screen.getByText("+5511987650001")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /Pendente/ }));
-    expect(onFilter).toHaveBeenCalled();
+    expect(screen.getByText("Mostrando 2 de 2")).toBeTruthy();
+    // quem respondeu: "Ver conversa" desligado (a API não devolve a conversa); os outros abrem o contato
+    expect(screen.getByRole("button", { name: "Ver conversa" }).hasAttribute("disabled")).toBe(true);
+    expect(screen.getByRole("link", { name: "Abrir contato" }).getAttribute("href")).toBe("/contacts/k2");
+    // "Responderam" não tem filtro na API
+    expect(screen.getByRole("button", { name: /Responderam/ }).hasAttribute("disabled")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: /Na fila/ }));
+    expect(onFilter).toHaveBeenCalledWith("PENDING");
+    fireEvent.click(screen.getByRole("button", { name: /Falhas/ }));
+    expect(onFilter).toHaveBeenCalledWith("FAILED");
   });
 
   it("vazio e erro têm texto próprio", () => {

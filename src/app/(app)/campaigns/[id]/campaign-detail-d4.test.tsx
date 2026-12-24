@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -58,7 +58,6 @@ describe("Detalhe da campanha (D4)", () => {
         retry={null}
         recipients={null}
         tagLabel="—"
-        meta={[]}
       />,
     );
     expect(screen.getByText("Funil de entrega")).toBeTruthy();
@@ -90,7 +89,6 @@ describe("Detalhe da campanha (D4)", () => {
         recipients={<p>tabela de destinatários</p>}
         templateApproved
         tagLabel="—"
-        meta={[]}
       />,
     );
     expect(screen.getByText("Número inválido")).toBeTruthy();
@@ -102,8 +100,10 @@ describe("Detalhe da campanha (D4)", () => {
     expect(screen.getByText("Aprovado")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Encerrar envio" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Reenviar para falhas (7)" })).toBeTruthy();
-    expect(screen.queryByText("tabela de destinatários")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Ver dados em tabela" }));
+    // Contatos ficam na página; "Ver dados em tabela" é a tabela do funil.
     expect(screen.getByText("tabela de destinatários")).toBeTruthy();
+    expect(screen.getByText("Ver dados em tabela").closest("summary")).toBeTruthy();
+    expect(screen.getByRole("table", { name: /Funil de entrega/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Duplicar/ }).hasAttribute("disabled")).toBe(true);
   });
 });

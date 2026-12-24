@@ -1,20 +1,21 @@
 "use client";
 
 /**
- * Relatório de destinatários da campanha na nova interface (D4): mesma consulta,
- * filtros, exportação e paginação do relatório clássico, com as peças D4
- * (chips, tabela, selo, avatar, paginação e estado vazio).
+ * Seção "Contatos" do detalhe da campanha na nova interface (D4) — protótipo d4-m2.js
+ * `vCampaign` (people): mesma consulta, exportação e paginação do relatório clássico.
+ * Chips Todos, Responderam, Lidos, Falhas (e Na fila, quando há). "Responderam" e
+ * "Ver conversa" ficam desligados: a API não filtra por resposta nem devolve a conversa.
  */
 import * as React from "react";
 import Link from "next/link";
-import { IconDownload, IconExternalLink, IconUsers } from "@tabler/icons-react";
+import { IconDownload, IconMessage2, IconUsers } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { D4Badge, D4State } from "@/components/crm/d4";
 import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
 import { fetchAllRecipients } from "@/features/campaigns/api";
-import { RECIPIENT_META, RECIPIENT_REPORT_FILTERS } from "@/features/campaigns/constants";
+import { RECIPIENT_META } from "@/features/campaigns/constants";
 import { useCampaignRecipients } from "@/features/campaigns/hooks";
 import { recipientReportFilename, recipientsToCsv } from "@/features/campaigns/recipients-report-csv";
 import type { RecipientStatus } from "@/features/campaigns/types";
@@ -39,7 +40,7 @@ export interface CampaignRecipientsD4Props {
   page: number;
   onPageChange: (page: number) => void;
   enabled: boolean;
-  counts: { total: number; delivered: number; pending: number; failed: number; sent: number; read: number };
+  counts: { total: number; delivered: number; pending: number; failed: number; sent: number; read: number; replied?: number };
 }
 
 export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilterChange, page, onPageChange, enabled, counts }: CampaignRecipientsD4Props) {
@@ -48,8 +49,13 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
   const rows = q.data?.items ?? [];
   const total = q.data?.total ?? 0;
   const pages = Math.max(1, q.data?.totalPages ?? 1);
-  const countFor = (v: string): number | undefined =>
-    v === "" ? counts.total : v === "DELIVERED" ? counts.delivered : v === "PENDING" ? counts.pending : v === "FAILED" ? counts.failed : v === "SENT" ? counts.sent : v === "READ" ? counts.read : undefined;
+  const chips: { value: string; label: string; n: number; off?: boolean }[] = [
+    { value: "", label: "Todos", n: counts.total },
+    { value: "replied", label: "Responderam", n: counts.replied ?? 0, off: true },
+    { value: "READ", label: "Lidos", n: counts.read },
+    { value: "FAILED", label: "Falhas", n: counts.failed },
+    ...(counts.pending > 0 ? [{ value: "PENDING", label: "Na fila", n: counts.pending }] : []),
+  ];
 
   const exportReport = async () => {
     setExporting(true);
@@ -69,50 +75,56 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
   };
 
   return (
-    <section className="d4-scard" id="d4-cd-recipients" aria-label="Relatório de destinatários">
+    <section className="d4-scard" id="d4-cd-recipients" aria-labelledby="d4-cd-people-t">
       <div className="d4-scard-head">
         <span className="d4-scard-ic" aria-hidden>
           <IconUsers />
         </span>
-        <div className="d4-cd-rh">
-          <h2 className="d4-cd-h">Relatório de destinatários</h2>
-          <p className="d4-meta">Filtre por sucesso, pendentes, erros e demais status.</p>
-        </div>
+        <h2 className="d4-cd-h" id="d4-cd-people-t">
+          Contatos
+        </h2>
+        <span className="d4-meta d4-cd-hr">
+          Mostrando {nf(rows.length)} de {nf(counts.total)}
+        </span>
+      </div>
+      <div className="d4-ag-filters d4-cd-chips" role="group" aria-label="Filtrar contatos por status">
+        {chips.map((f) => (
+          <button
+            key={f.value || "all"}
+            type="button"
+            className="d4-tchip"
+            aria-pressed={!f.off && filter === f.value}
+            disabled={f.off}
+            title={f.off ? "Dado pendente: a API ainda não filtra quem respondeu" : undefined}
+            onClick={() => onFilterChange(f.value)}
+          >
+            {f.label} <span className="d4-ag-n">{nf(f.n)}</span>
+          </button>
+        ))}
         <button type="button" className="d4-btn d4-cd-hr" disabled={exporting || total === 0} onClick={() => void exportReport()}>
           <IconDownload aria-hidden />
           <span>{exporting ? "Exportando…" : "Exportar CSV"}</span>
         </button>
       </div>
-      <div className="d4-ag-filters" role="group" aria-label="Filtrar destinatários por status">
-        {RECIPIENT_REPORT_FILTERS.map((f) => {
-          const n = countFor(f.value);
-          return (
-            <button key={f.value || "all"} type="button" className="d4-tchip" aria-pressed={filter === f.value} onClick={() => onFilterChange(f.value)}>
-              {f.label} {typeof n === "number" ? <span className="d4-ag-n">{nf(n)}</span> : null}
-            </button>
-          );
-        })}
-      </div>
       {q.isLoading ? (
         <p className="d4-ag-hint" role="status">
-          Carregando destinatários…
+          Carregando contatos…
         </p>
       ) : q.isError ? (
-        <D4State kind="error" icon={IconUsers} title="Não foi possível carregar os destinatários" text="Tente de novo em instantes." actions={<button type="button" className="d4-btn" onClick={() => void q.refetch()}>Tentar de novo</button>} />
+        <D4State kind="error" icon={IconUsers} title="Não foi possível carregar os contatos" text="Tente de novo em instantes." actions={<button type="button" className="d4-btn" onClick={() => void q.refetch()}>Tentar de novo</button>} />
       ) : rows.length === 0 ? (
-        <D4State icon={IconUsers} title="Nenhum destinatário" text={counts.total > 0 ? "Nenhum contato com esse status." : "Esta campanha ainda não tem destinatários."} />
+        <D4State icon={IconUsers} title="Nenhum contato neste filtro" text={counts.total > 0 ? "Nenhum contato com esse status." : "Esta campanha ainda não tem destinatários."} />
       ) : (
-        <div className="d4-stbl-wrap" tabIndex={0} role="group" aria-label="Tabela de destinatários">
-          <table className="d4-stbl">
+        <div className="d4-stbl-wrap" tabIndex={0} role="group" aria-label="Contatos da campanha">
+          <table className="d4-stbl d4-cd-people">
+            <caption className="d4-sr">Contatos da campanha e status de entrega</caption>
             <thead>
               <tr>
                 <th scope="col">Contato</th>
-                <th scope="col">Telefone</th>
                 <th scope="col">Status</th>
-                <th scope="col">Erro</th>
-                <th scope="col">Enviado em</th>
+                <th scope="col">Atualizado</th>
                 <th scope="col">
-                  <span className="d4-sr">Abrir lead</span>
+                  <span className="d4-sr">Ações</span>
                 </th>
               </tr>
             </thead>
@@ -121,25 +133,42 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
                 <tr key={r.id}>
                   <td>
                     <div className="d4-scell">
-                      <D4Avatar name={r.contact.name} size="sm" srLabel={false} />
+                      <D4Avatar name={r.contact.name} size="md" srLabel={false} />
                       <div className="d4-scell-t">
                         <Link href={`/contacts/${r.contact.id}`} className="d4-ag-link">
-                          {r.contact.name}
+                          <strong>{r.contact.name}</strong>
                         </Link>
-                        {r.repliedAt ? <D4Badge tone="ai">Respondeu</D4Badge> : null}
+                        <span className="d4-meta">{r.contact.phone ?? "—"}</span>
                       </div>
                     </div>
                   </td>
-                  <td>{r.contact.phone ?? "—"}</td>
                   <td>
-                    <D4Badge tone={TONE[r.status]}>{(RECIPIENT_META[r.status] ?? RECIPIENT_META.PENDING).label}</D4Badge>
+                    <div className="d4-cd-st">
+                      {r.repliedAt ? (
+                        <D4Badge tone="success" icon={<IconMessage2 aria-hidden />}>
+                          Respondeu
+                        </D4Badge>
+                      ) : (
+                        <D4Badge tone={TONE[r.status]}>{(RECIPIENT_META[r.status] ?? RECIPIENT_META.PENDING).label}</D4Badge>
+                      )}
+                      {r.errorMessage ? (
+                        <span className="d4-meta" title={r.errorMessage}>
+                          {r.errorMessage}
+                        </span>
+                      ) : null}
+                    </div>
                   </td>
-                  <td title={r.errorMessage ?? undefined}>{r.errorMessage ?? "—"}</td>
-                  <td>{fmtDateTimeBR(r.sentAt)}</td>
+                  <td>{fmtDateTimeBR(r.repliedAt ?? r.readAt ?? r.deliveredAt ?? r.sentAt)}</td>
                   <td className="d4-stbl-act">
-                    <Link href={`/contacts/${r.contact.id}`} className="d4-btn" data-variant="icon" aria-label={`Abrir lead ${r.contact.name}`} title="Abrir lead">
-                      <IconExternalLink aria-hidden />
-                    </Link>
+                    {r.repliedAt ? (
+                      <button type="button" className="d4-btn" data-variant="ghost" disabled title="Ver conversa: dado pendente (a API não devolve a conversa da resposta)">
+                        Ver conversa
+                      </button>
+                    ) : (
+                      <Link href={`/contacts/${r.contact.id}`} className="d4-btn" data-variant="ghost">
+                        Abrir contato
+                      </Link>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -151,7 +180,7 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
         <PaginationGlass
           variant="d4"
           total={total}
-          entityLabel="destinatários"
+          entityLabel="contatos"
           page={page}
           lastPage={pages}
           canPrev={page > 1}

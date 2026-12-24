@@ -1019,10 +1019,10 @@ export function StepReview({
       {past ? <PastDate /> : null}
 
       {p.type === "TEMPLATE" ? (
-        <Callout tone="info" icon={IconClock}>
+        <Callout tone="info" icon={IconClock} title="Janela de 24 horas">
           <p>
-            <strong>Janela de 24 horas.</strong> Fora da janela de 24h só é possível enviar template aprovado, como este. Quando o contato responder, a
-            conversa abre na Inbox e você pode escrever livremente por 24 horas.
+            Fora da janela de 24h só é possível enviar template aprovado, como este. Quando o contato responder, a conversa abre na Inbox e você pode
+            escrever livremente por 24 horas.
           </p>
         </Callout>
       ) : null}

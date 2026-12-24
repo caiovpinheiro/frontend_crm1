@@ -233,17 +233,15 @@ export default function CampaignDetailClientPage() {
               page={page}
               onPageChange={setPage}
               enabled={!!campaign}
-              counts={{ total, delivered, pending, failed, sent, read }}
+              counts={{ total, delivered, pending, failed, sent, read, replied }}
             />
           }
-          meta={[
-            { label: "Criado em", value: fmtDateTime(campaign.createdAt) },
-            ...(campaign.startedAt ? [{ label: "Iniciado em", value: fmtDateTime(campaign.startedAt) }] : []),
-            ...(campaign.completedAt ? [{ label: "Concluído em", value: fmtDateTime(campaign.completedAt) }] : []),
-            ...(campaign.scheduledAt ? [{ label: "Agendado para", value: fmtDateTime(campaign.scheduledAt) }] : []),
-            { label: "Velocidade", value: `${campaign.sendRate} msgs/s` },
-            { label: "Tag", value: tagLabel },
-          ]}
+          dates={[
+            `Criada em ${fmtDateTime(campaign.createdAt)}`,
+            ...(campaign.startedAt ? [`Iniciada em ${fmtDateTime(campaign.startedAt)}`] : []),
+            ...(campaign.completedAt ? [`Concluída em ${fmtDateTime(campaign.completedAt)}`] : []),
+            ...(campaign.scheduledAt ? [`Agendada para ${fmtDateTime(campaign.scheduledAt)}`] : []),
+          ].join(" · ")}
         />
       </>
     );
