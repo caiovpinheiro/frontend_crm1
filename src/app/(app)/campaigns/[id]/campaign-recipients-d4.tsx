@@ -21,6 +21,7 @@ import { recipientReportFilename, recipientsToCsv } from "@/features/campaigns/r
 import type { RecipientStatus } from "@/features/campaigns/types";
 import { nf } from "@/features/campaigns/viz";
 import { downloadTextCsv } from "@/features/data-io/download-csv";
+import { formatPhoneDisplay } from "@/lib/phone";
 
 const PER_PAGE = 25;
 
@@ -159,7 +160,7 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
                         <Link href={`/contacts/${r.contact.id}`} className="d4-ag-link">
                           <strong>{r.contact.name}</strong>
                         </Link>
-                        <span className="d4-meta">{r.contact.phone ?? "—"}</span>
+                        <span className="d4-meta">{formatPhoneDisplay(r.contact.phone) || "—"}</span>
                       </div>
                     </div>
                   </td>

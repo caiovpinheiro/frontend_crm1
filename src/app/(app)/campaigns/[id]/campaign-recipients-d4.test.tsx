@@ -46,7 +46,7 @@ describe("Destinatários da campanha (D4)", () => {
     expect(screen.getByText("Respondeu")).toBeTruthy();
     // selo de status com ícone (sem o ponto)
     expect(screen.getByText("Pendente").closest(".d4-badge")?.querySelector("svg")).toBeTruthy();
-    expect(screen.getByText("+5511987650001")).toBeTruthy();
+    expect(screen.getByText("+55 (11) 98765-0001")).toBeTruthy();
     expect(screen.getByText("Mostrando 2 de 2")).toBeTruthy();
     // quem respondeu: "Ver conversa" desligado (a API não devolve a conversa); os outros abrem o contato
     expect(screen.getByRole("button", { name: "Ver conversa" }).hasAttribute("disabled")).toBe(true);

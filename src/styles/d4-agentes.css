@@ -71,7 +71,7 @@
   .ui-d4 .d4-cd-people { display: block; }
   .ui-d4 .d4-cd-people thead { display: none; }
   .ui-d4 .d4-cd-people tbody { display: grid; gap: 0; }
-  .ui-d4 .d4-cd-people tr { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--d-divider); }
+  .ui-d4 .d4-cd-people tr { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--d-divider); border-radius: 16px; }
   .ui-d4 .d4-cd-people tr:first-child { border-top: 0; }
   .ui-d4 .d4-cd-people td { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: auto; min-height: 28px; padding: 0; border: 0; text-align: right; }
   .ui-d4 .d4-cd-people td::before { content: attr(data-label); flex: none; color: var(--muted-foreground); font: var(--d-type-meta); text-align: left; }
