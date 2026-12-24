@@ -926,8 +926,15 @@ describe("ConversationChatHost — nova interface (D4) na página do negócio", 
     expect(lastComposer().variant).toBe("d4");
   });
 
+  it("d4 + ui-d4: sem o botão flutuante de ligar (Ligar fica nas ações rápidas da ficha)", () => {
+    document.documentElement.classList.add("ui-d4");
+    renderHost({ d4: true });
+    expect(screen.queryByTestId("call-fab")).toBeNull();
+  });
+
   it("d4 sem a classe ui-d4 (interface atual): nada muda", () => {
     renderHost({ d4: true });
+    expect(screen.queryByTestId("call-fab")).toBeTruthy();
     expect(lastChatArea().d4).toBeNull();
     expect(lastComposer().variant).toBeUndefined();
     expect(lastKebab().variant).toBeUndefined();

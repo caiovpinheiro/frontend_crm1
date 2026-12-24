@@ -5,8 +5,8 @@
  * da ficha do negócio — Inbox, página do negócio e Flow. Protótipo: `quickActs()` e `nextBlk()`.
  *
  * Só reaproveita o que o CRM já faz:
- * - Ligar: o mesmo softphone do botão verde (`useDealDial`), com o mesmo filtro do widget
- *   de Telefonia; sem widget ou sem telefone, o botão não aparece.
+ * - Ligar: o mesmo softphone do botão verde (`useDealDial`); é o 1º botão e substitui o botão
+ *   flutuante na D4. Sem telefonia ativa ou sem telefone, fica desligado com o motivo.
  * - E-mail: link `mailto:` (como a lista de Contatos); sem e-mail, não aparece.
  * - Nova tarefa / Agendar ação / Concluir: as mesmas chamadas da aba Tarefas
  *   (`useCreateDealTask`, `useCompleteDealTask`) e a mesma lista (`useActivities({ dealId })`).
@@ -57,20 +57,25 @@ function DealTaskComposer({
   );
 }
 
-/** Ligar: mesmo filtro e mesma discagem do `DealCallButton`. */
-function CallAction({ dealId, phone, contactId }: { dealId: string | null; phone: string; contactId?: string | null }) {
+/**
+ * Ligar: mesma discagem do `DealCallButton` (o softphone abre a chamada na janela de telefonia).
+ * Protótipo: é sempre o 1º botão de `.b-qacts`; sem telefonia ativa ou sem telefone, fica desligado
+ * com o motivo no título, em vez de sumir.
+ */
+function CallAction({ dealId, phone, contactId }: { dealId: string | null; phone: string | null; contactId?: string | null }) {
   const { status } = useSession();
   const callsWidget = useCallsWidget(status !== "unauthenticated");
-  const { dial, canDial, loading } = useDealDial({ dealId, phone, contactId: contactId ?? undefined });
-  if (callsWidget.enabled !== true) return null;
+  const { dial, canDial, loading } = useDealDial({ dealId, phone: phone ?? "", contactId: contactId ?? undefined });
+  const off = callsWidget.enabled !== true;
+  const reason = off ? "Telefonia não está ativa nesta conta" : !phone ? "O contato não tem telefone" : canDial ? `Ligar para ${phone}` : "Conecte o softphone";
   return (
     <button
       type="button"
       className="d4-btn"
-      disabled={!canDial || loading}
+      disabled={off || !phone || !canDial || loading}
       onClick={() => void dial()}
-      title={canDial ? `Ligar para ${phone}` : "Conecte o softphone"}
-      aria-label={`Ligar para ${phone}`}
+      title={reason}
+      aria-label={phone && !off ? `Ligar para ${phone}` : `Ligar (${reason.toLowerCase()})`}
     >
       <IconPhone aria-hidden />
       <span>Ligar</span>
@@ -93,7 +98,7 @@ export function D4DealQuickActions({
   if (!tel && !mail && !dealId) return null;
   return (
     <div className="d4-ficha-quick" role="group" aria-label="Ações rápidas">
-      {tel ? <CallAction dealId={dealId ?? null} phone={tel} contactId={contactId} /> : null}
+      <CallAction dealId={dealId ?? null} phone={tel} contactId={contactId} />
       {mail ? (
         <a
           className="d4-btn"

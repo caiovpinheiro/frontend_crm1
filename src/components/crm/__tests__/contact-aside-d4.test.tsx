@@ -378,10 +378,20 @@ describe("ContactAside (D4) — ações rápidas, Dados e Próxima ação", () =
   it("Ligar, E-mail (mailto) e Nova tarefa (abre o composer da aba Tarefas)", () => {
     render(wrap(<ContactAside contact={contact} />));
     const acts = screen.getByRole("group", { name: "Ações rápidas" });
-    expect(within(acts).getByRole("button", { name: /Ligar para/ })).toBeTruthy();
+    // Protótipo `.b-qacts`: Ligar é o 1º botão.
+    expect(within(acts).getAllByRole("button")[0].getAttribute("aria-label")).toMatch(/^Ligar para/);
     expect(within(acts).getByRole("link", { name: /E-mail/ }).getAttribute("href")).toBe("mailto:ana@example.com");
     fireEvent.click(within(acts).getByRole("button", { name: "Nova tarefa" }));
     expect(screen.getByRole("dialog", { name: "Nova tarefa" })).toBeTruthy();
+  });
+
+  it("Ligar sem telefone: continua no lugar, desligado e com o motivo", () => {
+    const semTel = { ...contact, phone: null } as unknown as Contact;
+    render(wrap(<ContactAside contact={semTel} />));
+    const acts = screen.getByRole("group", { name: "Ações rápidas" });
+    const ligar = within(acts).getByRole("button", { name: /^Ligar/ });
+    expect((ligar as HTMLButtonElement).disabled).toBe(true);
+    expect(ligar.getAttribute("title")).toBe("O contato não tem telefone");
   });
 
   it("Próxima ação: a tarefa pendente mais próxima, com Concluir", () => {

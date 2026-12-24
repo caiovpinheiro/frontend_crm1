@@ -741,10 +741,12 @@ export function ConversationChatHost({
       </>
     ) : undefined;
 
+  // D4 (Pipeline: Flow e página do negócio): sem botão flutuante de ligar; "Ligar" é o 1º botão das
+  // ações rápidas da ficha (protótipo `.b-qacts`). Quem passa `floatingCallSlot` (Inbox) decide sozinho.
   const callFab =
     floatingCallSlot !== undefined ? (
       floatingCallSlot
-    ) : dealId ? (
+    ) : d4Ui ? null : dealId ? (
       <DealCallButton fab dealId={dealId} phone={contactPhone} contactId={contactId} />
     ) : null;
 
