@@ -13,7 +13,7 @@
  */
 import * as React from "react";
 import { useSession } from "next-auth/react";
-import { IconCalendarPlus, IconCheck, IconClock, IconMail, IconPhone, IconAlertTriangle } from "@tabler/icons-react";
+import { IconCalendarEvent, IconCalendarPlus, IconCheck, IconClock, IconMail, IconPhone, IconAlertTriangle } from "@tabler/icons-react";
 
 import { ActivityComposer } from "@/components/crm/activities/activity-composer";
 import { D4FichaBlock } from "@/components/crm/d4/d4-ficha";
@@ -193,7 +193,7 @@ export function D4DealNextAction({
   const overdue = Number.isFinite(due) && due < now;
 
   return (
-    <D4FichaBlock title="Próxima ação" icon={next ? <IconCheck /> : <IconCalendarPlus />} className="d4-ficha-nx">
+    <D4FichaBlock title="Próxima ação" icon={next ? <IconCalendarEvent /> : <IconCalendarPlus />} className="d4-ficha-nx">
       {query.isLoading ? (
         <p className="d4-ficha-none">Carregando…</p>
       ) : query.isError && !query.data ? (
