@@ -12,6 +12,7 @@
  */
 
 import * as React from "react";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { IconAlertCircle as AlertCircle, IconArrowLeft as ArrowLeft, IconCircleCheck as CheckCircle2, IconDownload as Download, IconFileSpreadsheet as FileSpreadsheet, IconLoader2 as Loader2, IconDeviceFloppy as Save, IconUpload as Upload, IconCircleX as XCircle } from "@tabler/icons-react";
 import {
@@ -666,6 +667,9 @@ export function ImportPanel({
    */
   fixedEntity?: ImportEntity;
 }) {
+  const d4 = useUiD4Active();
+  // Só a nova interface, só importação de contatos: etapa real "Revisar" antes de enviar.
+  const [reviewing, setReviewing] = React.useState(false);
   const [entity, setEntity] = React.useState<ImportEntity>(fixedEntity ?? "contacts");
 
   // Estado do fluxo (independente por aba)
@@ -786,6 +790,7 @@ export function ImportPanel({
   }, [headers, customFields]);
 
   const reset = React.useCallback(() => {
+    setReviewing(false);
     setStep("upload");
     setFile(null);
     setHeaders([]);
@@ -911,6 +916,14 @@ export function ImportPanel({
     deleteImportModel(id);
     setSavedModels(getImportModels(entity));
     if (selectedModel === id) setSelectedModel("");
+  };
+
+  const goReview = () => {
+    if (!headers.some((h) => columnMapping[h])) {
+      toast.error("Mapeie ao menos uma coluna.");
+      return;
+    }
+    setReviewing(true);
   };
 
   const submit = async () => {
@@ -1041,13 +1054,26 @@ export function ImportPanel({
     onDeleteModel: removeModel,
     onBackToUpload: reset,
     onCancel: reset,
-    onSubmit: submit,
+    onSubmit: d4 && fixedEntity === "contacts" ? goReview : submit,
     onCloseResult: reset,
   };
 
   // ── Render ──
   return (
     <div className="flex w-full flex-col gap-4">
+      {d4 && fixedEntity === "contacts" ? (
+        <ol className="d4-steps" aria-label="Etapas da importação">
+          {["Arquivo", "Colunas", "Revisar", "Importar"].map((label, i) => {
+            const cur = step === "upload" ? 0 : step === "mapping" ? (reviewing ? 2 : 1) : 3;
+            return (
+              <li key={label} className="d4-step" data-state={i < cur ? "done" : i === cur ? "current" : "todo"} aria-current={i === cur ? "step" : undefined}>
+                <span className="d4-step-n" aria-hidden="true">{i + 1}</span>
+                <span className="d4-step-t">{label}</span>
+              </li>
+            );
+          })}
+        </ol>
+      ) : null}
       {!fixedEntity && (
         <TabsGlass
           tabs={["Contatos", "Negócios (leads)"]}
@@ -1104,11 +1130,24 @@ export function ImportPanel({
         </div>
       )}
 
+      {d4 && fixedEntity === "contacts" && step === "mapping" && reviewing ? (
+        <ReviewStepD4
+          headers={headers}
+          rows={allRows}
+          mapping={columnMapping}
+          tag={tag}
+          updateExisting={updateExisting}
+          busy={busy}
+          onBack={() => setReviewing(false)}
+          onImport={() => void submit()}
+        />
+      ) : (
       <ImportFlow
         entity={entity}
         template={TEMPLATES[entity].content}
         {...sharedFlowProps}
       />
+      )}
 
       {/* Progresso da importação assíncrona (ETL worker) — contatos, negócios e empresas. */}
       <BulkOperationProgressDialog
@@ -1169,6 +1208,69 @@ interface ImportFlowProps {
   onCancel: () => void;
   onSubmit: () => void;
   onCloseResult: () => void;
+}
+
+/** Etapa "Revisar" da nova interface (protótipo): contagens, prévia e avisos com o que já foi lido e mapeado. */
+function ReviewStepD4({
+  headers, rows, mapping, tag, updateExisting, busy, onBack, onImport,
+}: {
+  headers: string[];
+  rows: Record<string, string>[];
+  mapping: Record<string, string>;
+  tag: string;
+  updateExisting: boolean;
+  busy: boolean;
+  onBack: () => void;
+  onImport: () => void;
+}) {
+  const used = headers.filter((h) => mapping[h]);
+  const ignored = headers.filter((h) => !mapping[h]);
+  const label = (k: string) => SYSTEM_FIELDS.contacts.find((f) => f.key === k)?.label ?? k;
+  const hOf = (k: string) => used.find((h) => mapping[h] === k);
+  const idCols = ["name", "email", "phone"].map(hOf).filter(Boolean) as string[];
+  const noId = idCols.length ? rows.filter((r) => idCols.every((h) => !(r[h] ?? "").trim())).length : rows.length;
+  const nameCol = hOf("name");
+  const noName = nameCol ? rows.filter((r) => !(r[nameCol] ?? "").trim()).length : rows.length;
+  const preview = rows.slice(0, 5);
+  const warns: string[] = [];
+  if (noId > 0) warns.push(`${noId} linha(s) sem nome, e-mail nem telefone: o servidor deve recusar.`);
+  if (!nameCol) warns.push("Nenhuma coluna mapeada como Nome.");
+  else if (noName > 0) warns.push(`${noName} linha(s) sem nome.`);
+  if (ignored.length) warns.push(`${ignored.length} coluna(s) não mapeada(s) serão ignoradas: ${ignored.slice(0, 5).join(", ")}${ignored.length > 5 ? "…" : ""}.`);
+  return (
+    <div className="d4-rv">
+      <dl className="d4-rv-stats">
+        <div><dt>Linhas lidas</dt><dd>{rows.length.toLocaleString("pt-BR")}</dd></div>
+        <div><dt>Colunas usadas</dt><dd>{used.length} de {headers.length}</dd></div>
+        <div><dt>Duplicados</dt><dd title="Dado pendente: o servidor ainda não tem prévia de duplicados.">—</dd></div>
+      </dl>
+      <p className="d4-meta">
+        {updateExisting ? "Quem já existe (mesmo e-mail ou telefone) será atualizado." : "Quem já existe será ignorado."}
+        {tag.trim() ? ` Todos recebem a tag “${tag.trim()}”.` : ""} Contagem de duplicados: dado pendente (precisa de prévia no servidor).
+      </p>
+      <div className="d4-rv-prev" role="table" aria-label="Prévia das primeiras linhas">
+        <div role="row" className="d4-rv-row d4-rv-h" style={{ gridTemplateColumns: `repeat(${used.length || 1}, minmax(0, 1fr))` }}>
+          {used.map((h) => <span role="columnheader" key={h}>{label(mapping[h])}</span>)}
+        </div>
+        {preview.map((r, i) => (
+          <div role="row" key={i} className="d4-rv-row" style={{ gridTemplateColumns: `repeat(${used.length || 1}, minmax(0, 1fr))` }}>
+            {used.map((h) => <span role="cell" key={h} title={r[h]}>{(r[h] ?? "").trim() || "—"}</span>)}
+          </div>
+        ))}
+      </div>
+      {warns.length ? (
+        <ul className="d4-rv-warn" role="status">
+          {warns.map((w) => <li key={w}>{w}</li>)}
+        </ul>
+      ) : null}
+      <div className="d4-rv-act">
+        <button type="button" className="d4-btn" onClick={onBack} disabled={busy}>Voltar</button>
+        <button type="button" className="d4-btn d4-btn-primary" onClick={onImport} disabled={busy}>
+          {busy ? "Importando…" : `Importar ${rows.length.toLocaleString("pt-BR")} contatos`}
+        </button>
+      </div>
+    </div>
+  );
 }
 
 function ImportFlow(props: ImportFlowProps) {

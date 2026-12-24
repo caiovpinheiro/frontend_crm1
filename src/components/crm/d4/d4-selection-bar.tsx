@@ -20,6 +20,8 @@ export interface D4SelectionAction {
   /** Abre um painel livre (ex.: escolher etapa) numa camada; `close` fecha e devolve o foco. */
   panel?: (close: () => void) => React.ReactNode;
   disabled?: boolean;
+  /** Dica do botão (ex.: "Dado pendente" quando está desligado). */
+  hint?: string;
   /** `danger` vai sempre para o fim da lista. */
   tone?: "danger" | "success";
 }
@@ -118,6 +120,7 @@ export function D4SelectionBar({
     icon: a.icon,
     iconNode: a.iconNode,
     disabled: a.disabled,
+    description: a.hint,
     tone: a.tone === "danger" ? ("danger" as const) : undefined,
     separated: a.tone === "danger" ? true : undefined,
     ...(a.items ? { children: a.items } : { onSelect: a.onSelect }),
@@ -149,6 +152,7 @@ export function D4SelectionBar({
                 className="d4-btn d4-selbar-btn"
                 data-tone={a.tone}
                 disabled={a.disabled}
+                title={a.hint}
                 aria-haspopup={hasPop ? (a.panel ? "dialog" : "menu") : undefined}
                 aria-expanded={hasPop ? open === a.key : undefined}
                 aria-label={phone ? a.label : undefined}

@@ -16,6 +16,8 @@ import {
   formDialogPrimaryClass,
   formLabelClass,
 } from "@/components/ui/form-dialog"
+import { D4Field, D4Input, D4Select } from "@/components/crm/d4"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { useTeamUsers } from "@/features/pipeline-v2/hooks/use-deal-mutations"
 import { useDepartments } from "@/features/conversations-settings/hooks/use-departments"
 import { useCompanies, useContact, useContacts } from "@/features/directory-v2/hooks"
@@ -85,6 +87,8 @@ export function ActivityComposer({
   lockCompany = false,
   presetKind = "tarefa",
 }: ActivityComposerProps) {
+  const d4 = useUiD4Active()
+  const [titleError, setTitleError] = useState(false)
   const [kind, setKind] = useState<ActivityKind>("tarefa")
   const [title, setTitle] = useState("")
   const [date, setDate] = useState(dateKey(defaultDate))
@@ -168,6 +172,7 @@ export function ActivityComposer({
     const seedDate = seed.defaultDate
     setDate(dateKey(seedDate))
     setTitle("")
+    setTitleError(false)
     setKind(seed.presetKind)
     const hh = String(seedDate.getHours()).padStart(2, "0")
     const mm = String(seedDate.getMinutes()).padStart(2, "0")
@@ -247,6 +252,12 @@ export function ActivityComposer({
   }
 
   const submit = () => {
+    if (d4 && !title.trim()) {
+      // D4: o botão fica ativo e o erro aparece abaixo do campo (protótipo).
+      setTitleError(true)
+      document.getElementById("ac-title")?.focus()
+      return
+    }
     if (!canSubmit) return
     const isDept = assignKind === "department"
     const isAll = assignKind === "all"
@@ -277,8 +288,11 @@ export function ActivityComposer({
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
+      dirty={title.trim().length > 0 || notes.trim().length > 0 || location.trim().length > 0}
       title="Nova tarefa"
-      description="Agende uma tarefa, reunião, ligação ou evento."
+      description={
+        d4 ? "Entra na sua agenda." : "Agende uma tarefa, reunião, ligação ou evento."
+      }
       icon={
         <FormDialogIcon>
           <CheckSquare className="size-4" />
@@ -299,14 +313,87 @@ export function ActivityComposer({
             type="button"
             variant="primary"
             className={formDialogPrimaryClass}
-            disabled={!canSubmit}
+            disabled={d4 ? false : !canSubmit}
             onClick={submit}
           >
-            Salvar
+            {d4 ? "Criar tarefa" : "Salvar"}
           </ButtonGlass>
         </>
       }
     >
+      {d4 ? (
+        <>
+          <div>
+          <D4Field
+            label="O que precisa ser feito?"
+            required
+            id="ac-title"
+            error={titleError ? "Descreva a tarefa para salvar." : undefined}
+          >
+            <D4Input
+              autoFocus
+              placeholder="Ex.: Enviar contrato"
+              autoComplete="off"
+              value={title}
+              onChange={(e) => {
+                setTitle(e.target.value)
+                if (e.target.value.trim()) setTitleError(false)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") submit()
+              }}
+            />
+          </D4Field>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+            <D4Field label="Tipo" id="ac-kind">
+              <D4Select
+                id="ac-kind"
+                value={kind}
+                onValueChange={(v) => setKind(v as ActivityKind)}
+                options={ACTIVITY_KIND_ORDER.map((k) => ({
+                  value: k,
+                  label: ACTIVITY_KINDS[k].label,
+                }))}
+              />
+            </D4Field>
+            </div>
+            <div>
+            <D4Field label="Horário" id="ac-time">
+              <D4Input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+            </D4Field>
+            </div>
+          </div>
+          <div className={cn("grid gap-3", usesDuration ? "grid-cols-2" : "grid-cols-1")}>
+            <div>
+              <span className={formLabelClass}>Data</span>
+              <DatePicker
+                value={date}
+                onChange={setDate}
+                shape="soft"
+                placeholder="Escolher data"
+                triggerClassName={cn(formControlClass, "h-11 justify-between")}
+              />
+            </div>
+            {usesDuration && (
+              <div>
+              <D4Field label="Duração (min)" id="ac-dur">
+                <D4Input
+                  type="number"
+                  min={5}
+                  step={5}
+                  value={duration}
+                  onChange={(e) => setDuration(e.target.value)}
+                  placeholder="Min"
+                />
+              </D4Field>
+              </div>
+            )}
+          </div>
+        </>
+      ) : (
+        <>
       <div>
         <label htmlFor="ac-title" className={formLabelClass}>
           Título *
@@ -384,6 +471,9 @@ export function ActivityComposer({
           )}
         </div>
       </div>
+
+        </>
+      )}
 
       <div className={cn("grid gap-3", usesLocation ? "grid-cols-2" : "grid-cols-1")}>
         <div className="relative">
@@ -488,7 +578,39 @@ export function ActivityComposer({
         )}
       </div>
 
-      {showDealPicker && (
+      {d4 && !showDealPicker && (
+        <div><D4Field
+          label="Negócio relacionado"
+          id="ac-deal"
+          hint={
+            contactId
+              ? "Este contato não tem negócios."
+              : "Escolha um contato para ver os negócios dele."
+          }
+        >
+          <D4Select
+            id="ac-deal"
+            disabled
+            value=""
+            placeholder="Nenhum"
+            options={[{ value: "", label: "Nenhum" }]}
+          />
+        </D4Field></div>
+      )}
+      {showDealPicker && d4 && (
+        <div>        <D4Field label="Negócio relacionado" id="ac-deal">
+          <D4Select
+            id="ac-deal"
+            value={dealId ?? ""}
+            onValueChange={selectDeal}
+            options={[
+              { value: "", label: "Nenhum" },
+              ...dealOptions.map((d) => ({ value: d.id, label: d.title })),
+            ]}
+          />
+        </D4Field></div>
+      )}
+      {showDealPicker && !d4 && (
         <div>
           <label htmlFor="ac-deal" className={formLabelClass}>
             Negócio <span className="normal-case tracking-normal">(opcional)</span>
@@ -623,7 +745,24 @@ export function ActivityComposer({
             Todos
           </button>
         </div>
-        {assignKind === "all" ? null : assignKind === "user" ? (
+        {assignKind === "all" ? null : d4 ? (
+          <D4Select
+            aria-label={assignKind === "user" ? "Responsável" : "Departamento"}
+            value={assignKind === "user" ? assigneeUserId : departmentId}
+            onValueChange={assignKind === "user" ? setAssigneeUserId : setDepartmentId}
+            options={
+              assignKind === "user"
+                ? [
+                    { value: "", label: "Eu (padrão)" },
+                    ...users.map((u) => ({ value: u.id, label: u.name })),
+                  ]
+                : [
+                    { value: "", label: "Selecione um departamento…" },
+                    ...departments.map((x) => ({ value: x.id, label: x.name })),
+                  ]
+            }
+          />
+        ) : assignKind === "user" ? (
           <select
             className={cn(formControlClass, "text-sm text-foreground")}
             value={assigneeUserId}

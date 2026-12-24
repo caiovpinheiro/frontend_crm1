@@ -1,6 +1,6 @@
 "use client";
 
-import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
+import { cloneElement, isValidElement, useState, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -551,8 +551,9 @@ function DealEvolution({
     incomplete: p.incomplete,
     ...p.byStage,
   }));
-  // Área com 1–2 pontos quase não aparece: poucos dias gravados = barras.
-  const useBars = evo.useBars || evo.points.length < EVOLUTION_FORMING_MIN_DAYS;
+  // D4 (protótipo wEvolution): até 7 dias = barras empilhadas; acima, área empilhada.
+  // Clássico: área com 1–2 pontos quase não aparece, então poucos dias gravados = barras.
+  const useBars = d4 ? evo.points.length <= 7 : evo.useBars || evo.points.length < EVOLUTION_FORMING_MIN_DAYS;
   const forming = evolutionFormingText(evo.points.length, period);
   const chart = (
     <div className="h-[280px] w-full">
@@ -746,13 +747,33 @@ function DealAgents({
   onRetry: () => void;
 }) {
   const d4 = useUiD4Active();
+  const [agentSort, setAgentSort] = useState<{ col: number; dir: "asc" | "desc" } | null>(null);
   if (!block.ok) return <PainelBlockError message={block.error} onRetry={onRetry} />;
   const scoped = block.data.filter((r) => {
     if (userIds?.length && !userIds.includes(r.id)) return false;
     return textMatchesQuery(r.name, search);
   });
   const inactiveCount = scoped.filter(isInactiveAgent).length;
-  const rows = visibleAgents(scoped, hideInactive);
+  const visible = visibleAgents(scoped, hideInactive);
+  // D4 (protótipo `table(..., {sortable})`): ordem escolhida pelo cabeçalho; sem escolha, a da API.
+  const keyOf = (r: PainelAgentRow, col: number) =>
+    [r.name, r.wonValue, r.wonCount, r.conversion, r.ticket, r.openToday][col];
+  const rows =
+    d4 && agentSort
+      ? [...visible].sort((a, b) => {
+          const x = keyOf(a, agentSort.col);
+          const y = keyOf(b, agentSort.col);
+          const c = typeof x === "string" ? x.localeCompare(String(y), "pt-BR") : Number(x) - Number(y);
+          return agentSort.dir === "asc" ? c : -c;
+        })
+      : visible;
+  const sortOf = (col: number) => ({
+    dir: agentSort?.col === col ? agentSort.dir : null,
+    onSort: () =>
+      setAgentSort((cur) =>
+        cur?.col === col ? { col, dir: cur.dir === "asc" ? "desc" : "asc" } : { col, dir: col === 0 ? "asc" : "desc" },
+      ),
+  });
   if (scoped.length === 0) {
     return (
       <PainelEmptyCard
@@ -810,11 +831,11 @@ function DealAgents({
         <D4DashTable
           label="Ganhos por agente"
           columns={[
-            { label: "Agente" },
-            { label: "Receita ganha", num: true },
-            { label: "Ganhos", num: true },
-            { label: "Conversão", num: true },
-            { label: "Ticket médio", num: true },
+            { label: "Agente", sort: sortOf(0) },
+            { label: "Receita ganha", num: true, sort: sortOf(1) },
+            { label: "Ganhos", num: true, sort: sortOf(2) },
+            { label: "Conversão", num: true, sort: sortOf(3) },
+            { label: "Ticket médio", num: true, sort: sortOf(4) },
             {
               label: (
                 <span className="d4-dz-th-help">
@@ -823,6 +844,7 @@ function DealAgents({
                 </span>
               ),
               num: true,
+              sort: sortOf(5),
             },
           ]}
           rows={rows.map((row) => ({
@@ -833,10 +855,10 @@ function DealAgents({
                 <D4Avatar name={row.name} seed={row.id} size="sm" srLabel={false} />
                 <span>{row.name}</span>
               </span>,
-              formatBRL(row.wonValue),
+              row.wonValue ? formatBRL(row.wonValue) : "—",
               formatNumber(row.wonCount),
-              formatPct(row.conversion),
-              formatBRL(row.ticket),
+              row.wonCount ? formatPct(row.conversion) : "—",
+              row.ticket ? formatBRL(row.ticket) : "—",
               formatNumber(row.openToday),
             ],
           }))}

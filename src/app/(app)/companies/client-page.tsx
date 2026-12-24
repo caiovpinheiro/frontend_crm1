@@ -10,6 +10,9 @@ import {
   IconTrash,
   IconAlertTriangle,
   IconPencil,
+  IconList,
+  IconLayoutGrid,
+  IconUsers,
   IconPhone,
   IconMail,
   IconSettings,
@@ -103,6 +106,14 @@ import {
 import { EditCompanyDialog, FieldInput } from "@/components/companies/edit-company-dialog";
 import { useLiveFilter } from "@/hooks/use-live-filter";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
+import { CompanyCardsD4 } from "./_components/company-cards-d4";
+import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
+import { D4Select } from "@/components/crm/d4/d4-select";
+import { D4Menu } from "@/components/crm/d4/d4-menu";
+import { D4State } from "@/components/crm/d4/d4-state";
+import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
+import { D4GlobalSearchButton, D4SegmentChips, D4ViewSeg } from "@/components/crm/d4/d4-segment-chips";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4Avatar, formatCalendarDateD4 } from "@/components/crm/d4";
 import type {
@@ -159,6 +170,8 @@ interface ColumnDef {
   width: string;
   /** Campo de ordenação server-side, quando aplicável. */
   sortField?: CompanySortField;
+  /** Colunas do protótipo ainda sem dado na API (só na nova interface). */
+  d4Only?: boolean;
   cell: (c: CompanyListItemDto) => React.ReactNode;
 }
 
@@ -188,6 +201,9 @@ const NATIVE_COLUMNS: ColumnDef[] = [
     width: "w-[100px]",
     cell: (c) => <BadgeGlass variant="enterprise">{c._count.contacts}</BadgeGlass>,
   },
+  { key: "porte", label: "Porte", width: "w-[110px]", d4Only: true, cell: () => txtCell("—") },
+  { key: "deals", label: "Negócios", width: "w-[110px]", d4Only: true, cell: () => txtCell("—") },
+  { key: "owner", label: "Responsável", width: "w-[150px]", d4Only: true, cell: () => txtCell("—") },
   { key: "createdAt", label: "Criado em", width: "w-[130px]", sortField: "createdAt", cell: (c) => txtCell(fmtDateBR(c.createdAt)) },
 ];
 
@@ -204,6 +220,10 @@ function companyCellD4(key: string, c: CompanyListItemDto): React.ReactNode | un
           <span className="d4-sr"> {c._count.contacts === 1 ? "contato" : "contatos"}</span>
         </span>
       );
+    case "porte":
+    case "deals":
+    case "owner":
+      return <span className="d4-meta" title="Dado pendente: a API de empresas ainda não devolve este campo.">—</span>;
     case "createdAt":
       return <span className="d4-meta">{c.createdAt ? formatCalendarDateD4(c.createdAt) || "—" : "—"}</span>;
     default:
@@ -213,6 +233,9 @@ function companyCellD4(key: string, c: CompanyListItemDto): React.ReactNode | un
 
 const DEFAULT_COLUMN_KEYS = ["number", "phone", "domain", "city", "state", "contacts", "createdAt"];
 const COLUMNS_STORAGE_KEY = "v2:companies:columns:v1";
+/** Protótipo (#/companies, Lista): Empresa, Cidade, Porte, Contatos, Negócios, Responsável. */
+const DEFAULT_COLUMN_KEYS_D4 = ["city", "porte", "contacts", "deals", "owner"];
+const COLUMNS_STORAGE_KEY_D4 = "v2:companies:columns:d4:v1";
 const WIDTHS_STORAGE_KEY = "v2:companies:col-widths:v1";
 const NAME_COL_KEY = "__name__";
 
@@ -285,27 +308,39 @@ export default function V2CompaniesClientPage() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const deleteMut = useDeleteCompany();
 
-  const [activeColumnKeys, setActiveColumnKeys] = useState<string[]>(DEFAULT_COLUMN_KEYS);
+  const columnsStorageKey = d4 ? COLUMNS_STORAGE_KEY_D4 : COLUMNS_STORAGE_KEY;
+  const defaultColumnKeys = d4 ? DEFAULT_COLUMN_KEYS_D4 : DEFAULT_COLUMN_KEYS;
+  const [activeColumnKeys, setActiveColumnKeys] = useState<string[]>(defaultColumnKeys);
+  const savedKeyFor = useRef<string | null>(null);
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(COLUMNS_STORAGE_KEY);
+      const raw = localStorage.getItem(columnsStorageKey);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.every((k) => typeof k === "string")) {
           setActiveColumnKeys(parsed);
+          return;
         }
       }
+      setActiveColumnKeys(defaultColumnKeys);
     } catch {
       /* localStorage indisponível */
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [columnsStorageKey]);
   useEffect(() => {
+    // A primeira passada de cada chave só carrega; gravar aqui sobrescreveria a escolha salva.
+    if (savedKeyFor.current !== columnsStorageKey) {
+      savedKeyFor.current = columnsStorageKey;
+      return;
+    }
     try {
-      localStorage.setItem(COLUMNS_STORAGE_KEY, JSON.stringify(activeColumnKeys));
+      localStorage.setItem(columnsStorageKey, JSON.stringify(activeColumnKeys));
     } catch {
       /* ignore */
     }
-  }, [activeColumnKeys]);
+  }, [activeColumnKeys, columnsStorageKey]);
+  const nativeColumnsForUi = useMemo(() => (d4 ? NATIVE_COLUMNS : NATIVE_COLUMNS.filter((c) => !c.d4Only)), [d4]);
 
   useEffect(() => {
     const t = setTimeout(() => { setDebounced(search.trim()); setPage(1); }, 300);
@@ -331,6 +366,10 @@ export default function V2CompaniesClientPage() {
     setFilterState("");
     setFilterCity("");
     setFilterIndustry("");
+    if (d4) {
+      setCreatedFrom("");
+      setCreatedTo("");
+    }
   }
 
   const activeColumns = useMemo(
@@ -416,6 +455,49 @@ export default function V2CompaniesClientPage() {
     else toast.error(`${ok} excluída(s), ${fail} falharam.`);
   }
 
+  const actionsMenu = (
+            <ActionsMenu
+              view={view}
+              onView={setView}
+              onAdd={() => setCreateOpen(true)}
+              onColumns={() => setColumnsOpen(true)}
+              canImport={canImportCompany}
+              canExport={canExportCompany}
+              onImport={() => setImportOpen(true)}
+              onExport={() => {
+                if (exporting) return;
+                setExporting(true);
+                void downloadFromApi(apiUrl("/api/companies/export"), "empresas.csv")
+                  .then(() => toast.success("Exportação concluída. Verifique seus downloads."))
+                  .catch((e) => toast.error(e instanceof Error ? e.message : "Erro ao exportar."))
+                  .finally(() => setExporting(false));
+              }}
+            />
+  );
+  const periodNode = d4 ? (
+    <D4Period
+      className="d4-fbtn"
+      label="Criação"
+      presets={D4_PERIOD_PRESET_KEYS_90}
+      value={{ from: createdFrom, to: createdTo }}
+      onChange={({ from, to }) => {
+        setCreatedFrom(from);
+        setCreatedTo(to);
+      }}
+    />
+  ) : null;
+  const segChips = d4 ? (
+    <D4SegmentChips
+      label="Segmentos"
+      chips={SEGMENTS.map((seg) => ({
+        id: seg.id,
+        label: seg.label,
+        count: seg.id === "todos" ? statsQuery.data?.total : undefined,
+        active: seg.id === "todos" ? segment == null || segment === "todos" : segment === seg.id,
+        onSelect: () => setSegment(seg.id === "todos" ? null : seg.id),
+      }))}
+    />
+  ) : null;
   const isLoading = query.isLoading && items.length === 0;
 
   function requestEdit(c: CompanyListItemDto) {
@@ -455,6 +537,9 @@ export default function V2CompaniesClientPage() {
               activeCount={activeFilterCount}
               onClear={clearPanelFilters}
               onPick={handlePickSearchCompany}
+              segmentChips={segChips}
+              periodNode={periodNode}
+              periodActive={!!(createdFrom || createdTo)}
               onApply={(next) => {
                 setSortBy(next.sortBy);
                 setSortOrder(next.sortOrder);
@@ -480,19 +565,14 @@ export default function V2CompaniesClientPage() {
           }
           actions={<ViewToggle value={view} onChange={setView} />}
           d4Slots={{
-            period: (
-              <D4Period
-                className="d4-fbtn"
-                label="Criação"
-                presets={D4_PERIOD_PRESET_KEYS_90}
-                value={{ from: createdFrom, to: createdTo }}
-                onChange={({ from, to }) => {
-                  setCreatedFrom(from);
-                  setCreatedTo(to);
-                }}
-              />
+            // O período mora no painel Filtros; "" evita o gatilho clássico no cabeçalho.
+            period: "",
+            subtitle: statsQuery.data?.withContacts != null ? <span className="d4-ct-sub">{`${statsQuery.data.withContacts.toLocaleString("pt-BR")} ${statsQuery.data.withContacts === 1 ? "empresa vinculada" : "empresas vinculadas"} aos contatos`}</span> : undefined,
+            tools: (
+              <>
+                <D4GlobalSearchButton />
+              </>
             ),
-            tools: <ViewToggle value={view} onChange={setView} />,
             primary: (
               <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={() => setCreateOpen(true)}>
                 <IconPlus aria-hidden />
@@ -500,33 +580,23 @@ export default function V2CompaniesClientPage() {
               </button>
             ),
           }}
-          menuSlot={
-            <ActionsMenu
-              onAdd={() => setCreateOpen(true)}
-              onColumns={() => setColumnsOpen(true)}
-              canImport={canImportCompany}
-              canExport={canExportCompany}
-              onImport={() => setImportOpen(true)}
-              onExport={() => {
-                if (exporting) return;
-                setExporting(true);
-                void downloadFromApi(apiUrl("/api/companies/export"), "empresas.csv")
-                  .then(() => toast.success("Exportação concluída. Verifique seus downloads."))
-                  .catch((e) => toast.error(e instanceof Error ? e.message : "Erro ao exportar."))
-                  .finally(() => setExporting(false));
-              }}
-            />
-          }
+          menu={!d4}
+          menuSlot={actionsMenu}
         />
         }
         bodyClassName="gap-4"
       >
 
         {isLoading ? (
-          <AppLoading variant="inline" className="min-h-0 flex-1" />
+          d4 ? <D4ListSkeleton rows={6} label="Carregando empresas…" /> : <AppLoading variant="inline" className="min-h-0 flex-1" />
         ) : (
         <>
-        <section className="w-full shrink-0" aria-label="Indicadores de empresas">
+        {d4 ? (
+          <div className="d4-segbar" data-testid="companies-segment-chips">
+            {segChips}
+          </div>
+        ) : null}
+        <section className={cn("w-full shrink-0", d4 && "hidden")} aria-label="Indicadores de empresas">
           <KpiSquareScroll
             items={SEGMENTS.map((seg) => {
               const val = seg.value(statsQuery.data);
@@ -588,7 +658,27 @@ export default function V2CompaniesClientPage() {
         )}
 
         <div className={LIST_PAGE_PANE_CLASS}>
-        {query.error ? (
+        {d4 && (query.error || displayItems.length === 0 || view === "cards") ? <div className="d4-ct-menurow">{actionsMenu}</div> : null}
+        {query.error && d4 ? (
+          <D4State
+            kind="error"
+            title="Não foi possível carregar as empresas"
+            text={query.error instanceof Error ? query.error.message : "Erro ao carregar."}
+            actions={<button type="button" className="d4-btn" onClick={() => void query.refetch()}>Tentar de novo</button>}
+          />
+        ) : displayItems.length === 0 && d4 ? (
+          <D4State
+            kind={debounced || (segment != null && segment !== "todos") ? "noresults" : "empty"}
+            icon={IconBuilding}
+            title={debounced ? `Nenhuma empresa para “${debounced}”` : segment != null && segment !== "todos" ? "Nenhuma empresa neste segmento" : "Nenhuma empresa ainda"}
+            text={debounced || (segment != null && segment !== "todos") ? "Confira a grafia ou limpe a busca." : "Use o botão Nova empresa para cadastrar a primeira."}
+            clearLabel="Limpar busca"
+            onClear={() => {
+              setSearch("");
+              setSegment(null);
+            }}
+          />
+        ) : query.error ? (
           <div className="flex-1 rounded-[var(--radius-xl)] border border-[var(--color-danger)]/20 bg-[color-mix(in_srgb,var(--color-danger)_8%,transparent)] p-6 text-center font-body text-[13px] text-[var(--color-danger-text)]">
             {query.error instanceof Error ? query.error.message : "Erro ao carregar."}
           </div>
@@ -606,6 +696,13 @@ export default function V2CompaniesClientPage() {
               }
             />
           </div>
+        ) : d4 && view === "cards" ? (
+          <CompanyCardsD4
+            items={displayItems}
+            selected={selected}
+            onToggleOne={toggleOne}
+            onEdit={requestEdit}
+          />
         ) : (
           <CardsView
             view={view}
@@ -622,12 +719,15 @@ export default function V2CompaniesClientPage() {
             sortOrder={sortOrder}
             onSort={toggleSort}
             onEdit={requestEdit}
+            headerMenu={d4 ? actionsMenu : undefined}
           />
         )}
 
         <PaginationGlass
           total={total}
           entityLabel="empresas"
+          variant={d4 ? "d4" : undefined}
+          entitySingular="empresa"
           page={page}
           lastPage={lastPage}
           canPrev={page > 1}
@@ -661,15 +761,16 @@ export default function V2CompaniesClientPage() {
       <ColumnsDialog
         open={columnsOpen}
         onOpenChange={setColumnsOpen}
-        nativeColumns={NATIVE_COLUMNS}
+        nativeColumns={nativeColumnsForUi}
         activeKeys={activeColumnKeys}
         onToggle={toggleColumn}
-        onReset={() => setActiveColumnKeys(DEFAULT_COLUMN_KEYS)}
+        onReset={() => setActiveColumnKeys(defaultColumnKeys)}
       />
       <ConfirmDeleteDialog
         open={confirmOpen}
         count={selected.size}
         pending={deleteMut.isPending}
+        name={selected.size === 1 ? displayItems.find((c) => selected.has(c.id))?.name : null}
         onCancel={() => setConfirmOpen(false)}
         onConfirm={handleConfirmDelete}
       />
@@ -684,8 +785,11 @@ export function CompaniesSearchFilterBar({
   search, onSearch, facets,
   sortBy, sortOrder,
   stateFilter, cityFilter, industryFilter,
-  activeCount, onClear, onApply, onPick,
+  activeCount, onClear, onApply, onPick, segmentChips, periodNode, periodActive,
 }: {
+  segmentChips?: React.ReactNode;
+  periodNode?: React.ReactNode;
+  periodActive?: boolean;
   search: string;
   onSearch: (v: string) => void;
   facets: CompanyFacetsDto | undefined;
@@ -699,6 +803,7 @@ export function CompaniesSearchFilterBar({
   onApply: (next: CompanyFilterDraft) => void;
   onPick?: (c: CompanyListItemDto) => void;
 }) {
+  const d4 = useUiD4Active();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<CompanyFilterDraft>({
     sortBy, sortOrder,
@@ -747,7 +852,9 @@ export function CompaniesSearchFilterBar({
       <SearchFilterBar
         value={search}
         onChange={onSearch}
-        placeholder="Pesquisar e filtrar..."
+        afterSearch={d4 && segmentChips ? <div className="d4-seg-in">{segmentChips}</div> : undefined}
+        placeholder={d4 ? "Buscar por nome, segmento ou cidade" : "Pesquisar e filtrar..."}
+        filterLabel={d4 ? "Filtros" : undefined}
         ariaLabel="Buscar e filtrar empresas"
         filterOpen={open}
         activeCount={activeCount}
@@ -846,6 +953,11 @@ export function CompaniesSearchFilterBar({
         title="Filtros"
         labelledBy="Filtros de empresas"
       >
+        {d4 && periodNode ? (
+          <FilterCategoryColumn title="Período" hint="Data de criação" count={periodActive ? 1 : 0}>
+            {periodNode}
+          </FilterCategoryColumn>
+        ) : null}
         <FilterCategoryColumn title="Estado" count={draft.state ? 1 : 0} onClear={() => change((p) => ({ ...p, state: "" }))}>
           <FilterChip tone="fill" selected={!draft.state} onClick={() => change((p) => ({ ...p, state: "" }))}>
             Todos
@@ -920,7 +1032,10 @@ export function CompaniesSearchFilterBar({
 function ActionsMenu({
   onAdd, onColumns, onImport, onExport,
   canImport = false, canExport = false,
+  view, onView,
 }: {
+  view?: CardsTableView;
+  onView?: (v: CardsTableView) => void;
   onAdd: () => void;
   onColumns: () => void;
   onImport: () => void;
@@ -931,6 +1046,9 @@ function ActionsMenu({
   // Nova interface: criar é o botão principal do cabeçalho, fora do menu.
   const d4 = useUiD4Active();
   const items = [
+    d4 && view && onView
+      ? { icon: view === "cards" ? <IconList size={13} /> : <IconLayoutGrid size={13} />, label: view === "cards" ? "Ver em lista" : "Ver em cartões", onClick: () => onView(view === "cards" ? "tabela" : "cards") }
+      : null,
     d4
       ? null
       : { icon: <IconPlus size={14} stroke={2.6} />, label: "Adicionar empresa", onClick: onAdd, primary: true as const },
@@ -1048,8 +1166,9 @@ function ColumnsDialog({
 
 function CardsView({
   view = "cards",
-  items, selected, allChecked, someChecked, onToggleAll, onToggleOne, columns, getWidth, setWidth, sortBy, sortOrder, onSort, onEdit,
+  items, selected, allChecked, someChecked, onToggleAll, onToggleOne, columns, getWidth, setWidth, sortBy, sortOrder, onSort, onEdit, headerMenu,
 }: {
+  headerMenu?: React.ReactNode;
   view?: CardsTableView;
   items: CompanyListItemDto[];
   selected: Set<string>;
@@ -1068,16 +1187,18 @@ function CardsView({
   const dirFor = (f: CompanySortField): SortDir => (sortBy === f ? sortOrder : null);
   const d4 = useUiD4Active();
   const nameW = getWidth(NAME_COL_KEY, 240);
-  const gridTemplate = [
-    "32px",
-    `minmax(${nameW}px, 1fr)`,
-    ...columns.map((c) => `${getWidth(c.key, parseWidthClass(c.width))}px`),
-    LIST_ACTIONS_TRACK,
-  ].join(" ");
+  const gridTemplate = d4
+    ? ["var(--d4-ct-check, 0px)", "minmax(220px, 2.1fr)", ...columns.map(() => "minmax(0, 1fr)"), "48px"].join(" ")
+    : [
+        "32px",
+        `minmax(${nameW}px, 1fr)`,
+        ...columns.map((c) => `${getWidth(c.key, parseWidthClass(c.width))}px`),
+        LIST_ACTIONS_TRACK,
+      ].join(" ");
 
   const header = (
     <>
-        <span>
+        <span className={d4 ? "d4-ct-check" : undefined}>
           <CheckboxGlass checked={allChecked} indeterminate={!allChecked && someChecked} onChange={onToggleAll} aria-label="Selecionar todas" />
         </span>
         <div className="relative min-w-0 overflow-x-hidden overflow-y-visible pr-1">
@@ -1095,23 +1216,23 @@ function CardsView({
                   onSort={() => onSort(col.sortField!)}
                 />
               ) : (
-                <ListColumnLabel>{col.label}</ListColumnLabel>
+                <ListColumnLabel align={d4 && (col.key === "contacts" || col.key === "deals") ? "right" : "left"}>{col.label}</ListColumnLabel>
               )}
               <ColumnResizer value={w} onChange={(px) => setWidth(col.key, px)} min={72} max={480} />
             </div>
           );
         })}
-        <ListColumnLabel align="right">Ações</ListColumnLabel>
+        {d4 ? <span className="d4-ct-hmenu"><span className="d4-sr">Ações</span>{headerMenu}</span> : <ListColumnLabel align="right">Ações</ListColumnLabel>}
     </>
   );
 
   return (
     <ListHScroll scrollerClassName="pb-1">
     <DataView
-      view={view}
+      view={d4 ? "cards" : view}
       columnClass="grid w-full items-center justify-start gap-4"
       header={header}
-      className={LIST_PAGE_STACK_CLASS}
+      className={d4 ? cn("w-full min-w-0 d4-ct-list", (allChecked || someChecked) && "d4-ct-sel") : LIST_PAGE_STACK_CLASS}
       style={{ gridTemplateColumns: gridTemplate }}
     >
       {items.map((c) => {
@@ -1121,7 +1242,7 @@ function CardsView({
             key={c.id}
             role="button"
             tabIndex={0}
-            data-d4-part={view === "cards" ? "list-row" : undefined}
+            data-d4-part={d4 || view === "cards" ? "list-row" : undefined}
             data-selected={isSelected ? "" : undefined}
             onClick={() => onEdit(c)}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onEdit(c); } }}
@@ -1130,7 +1251,7 @@ function CardsView({
               isSelected && "border-primary bg-primary/10",
             )}
           >
-            <span onClick={(e) => e.stopPropagation()}>
+            <span className={d4 ? "d4-ct-check" : undefined} onClick={(e) => e.stopPropagation()}>
               <CheckboxGlass checked={isSelected} onChange={() => onToggleOne(c.id)} aria-label={`Selecionar ${c.name}`} />
             </span>
 
@@ -1176,11 +1297,26 @@ function CardsView({
             )}
 
             {columns.map((col) => (
-              <div key={col.key} className="min-w-0">
+              <div key={col.key} data-col={col.key} className="min-w-0">
                 {(d4 ? companyCellD4(col.key, c) : undefined) ?? col.cell(c)}
               </div>
             ))}
 
+            {d4 ? (
+              <div className="d4-row-more" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                <D4Menu
+                  label={`Mais ações de ${c.name}`}
+                  menuLabel={`Ações de ${c.name}`}
+                  align="end"
+                  items={[
+                    { label: "Ver contatos", icon: IconUsers, onSelect: () => { window.location.href = `/companies/${c.id}`; } },
+                    { label: "Ligar", icon: IconPhone, disabled: !c.phone, onSelect: () => { if (c.phone) window.location.href = `tel:${normalizePhone(c.phone) ?? c.phone}`; } },
+                    { label: "Enviar e-mail", icon: IconMail, disabled: !c.domain, onSelect: () => { if (c.domain) window.location.href = `mailto:${c.domain}`; } },
+                    { label: "Editar empresa", icon: IconPencil, separated: true, onSelect: () => onEdit(c) },
+                  ]}
+                />
+              </div>
+            ) : (
             <div className={LIST_ACTIONS_CELL_CLASS} onClick={(e) => e.stopPropagation()}>
               <a href={c.phone ? `tel:${normalizePhone(c.phone) ?? c.phone}` : undefined} aria-label="Ligar" aria-disabled={!c.phone} className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] text-[var(--text-muted)] transition-colors hover:bg-[var(--glass-bg-overlay)] hover:text-[var(--text-primary)]">
                 <IconPhone size={16} />
@@ -1197,6 +1333,7 @@ function CardsView({
                 <IconPencil size={16} />
               </button>
             </div>
+            )}
           </DataRow>
         );
       })}
@@ -1215,9 +1352,38 @@ export function parseManualCompanyNumber(raw: string): number | null {
   return Number.isSafeInteger(n) && n >= 1 && n <= 2_147_483_647 ? n : null;
 }
 
-export function ConfirmDeleteDialog({ open, count, pending, onCancel, onConfirm }: {
-  open: boolean; count: number; pending: boolean; onCancel: () => void; onConfirm: () => void;
+export function ConfirmDeleteDialog({ open, count, pending, name, onCancel, onConfirm }: {
+  open: boolean; count: number; pending: boolean; name?: string | null; onCancel: () => void; onConfirm: () => void;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    const one = count === 1;
+    const n = count.toLocaleString("pt-BR");
+    return (
+      <ConfirmDialogD4
+        open={open}
+        title={one ? "Excluir empresa?" : `Excluir ${n} empresas?`}
+        description={
+          one
+            ? name
+              ? <>Você está prestes a excluir <strong>{name}</strong>. Não dá para desfazer.</>
+              : "Você está prestes a excluir a empresa. Não dá para desfazer."
+            : "Esta exclusão é definitiva e vale para todas as empresas selecionadas."
+        }
+        destructive
+        consequences={[
+          "Os contatos vinculados são preservados e ficam sem empresa.",
+          one ? "Os dados da empresa são removidos da base." : `Os dados das ${n} empresas são removidos da base.`,
+        ]}
+        typeToConfirm={one ? undefined : String(count)}
+        confirmLabel={one ? "Excluir empresa" : `Excluir ${n} empresas`}
+        pendingLabel="Excluindo…"
+        pending={pending}
+        onCancel={onCancel}
+        onConfirm={onConfirm}
+      />
+    );
+  }
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onCancel()}>
       <DialogContent size="sm">
@@ -1244,6 +1410,9 @@ export function ConfirmDeleteDialog({ open, count, pending, onCancel, onConfirm 
 }
 
 export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const d4 = useUiD4Active();
+  const [industry, setIndustry] = useState("");
+  const [tried, setTried] = useState(false);
   const [name, setName] = useState("");
   const [cnpj, setCnpj] = useState("");
   const [phone, setPhone] = useState("");
@@ -1259,7 +1428,7 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
   useEffect(() => {
     if (!open) {
       setName(""); setCnpj(""); setPhone(""); setEmail(""); setCep(""); setCity(""); setUf(""); setAddress("");
-      setNumberMode("auto"); setManualNumber("");
+      setNumberMode("auto"); setManualNumber(""); setIndustry(""); setTried(false);
       createMut.reset();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1275,8 +1444,10 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const n = name.trim();
+    if (d4) setTried(true);
     if (!n || !numberReady) return;
     createMut.mutate({
+      ...(d4 && industry.trim() ? { industry: industry.trim() } : {}),
       // Manual: o número vai exatamente como digitado; conflito volta 409
       // e a mensagem aparece abaixo (nada é trocado por outro número).
       ...(numberMode === "manual" && manualNumberValue != null ? { number: manualNumberValue } : {}),
@@ -1298,7 +1469,8 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
       open={open}
       onOpenChange={onOpenChange}
       title="Nova empresa"
-      description="Cadastre uma empresa no CRM."
+      dirty={d4 && open && !!(name || cnpj || phone || email || cep || city || uf || address || industry)}
+      description={d4 ? "Digite o CNPJ para preencher os dados ou cadastre à mão." : "Cadastre uma empresa no CRM."}
       icon={
         <FormDialogIcon>
           <FormDialogGlyphPlus>
@@ -1310,10 +1482,84 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
       footer={
         <>
           <ButtonGlass variant="glass" size="sm" type="button" onClick={() => onOpenChange(false)} className={formDialogCancelClass}>Cancelar</ButtonGlass>
-          <ButtonGlass variant="primary" size="sm" type="submit" form="new-company-form" disabled={!name.trim() || !numberReady || createMut.isPending} className={formDialogPrimaryClass}>{createMut.isPending ? "Criando..." : "Criar"}</ButtonGlass>
+          <ButtonGlass variant="primary" size="sm" type="submit" form="new-company-form" disabled={(!d4 && !name.trim()) || !numberReady || createMut.isPending} className={formDialogPrimaryClass}>{createMut.isPending ? "Criando..." : d4 ? "Criar empresa" : "Criar"}</ButtonGlass>
         </>
       }
     >
+      {d4 ? (
+        <form id="new-company-form" onSubmit={handleSubmit} noValidate className="d4-cf">
+          <D4Field label="CNPJ" hint="A busca na Receita Federal ainda não existe na API (dado pendente).">
+            <div className="d4-cf-newtag">
+              <D4Input value={cnpj} onChange={(e) => setCnpj(e.target.value)} placeholder="00.000.000/0000-00" inputMode="numeric" autoComplete="off" />
+              <button type="button" className="d4-btn" disabled title="Dado pendente: consulta à Receita Federal">
+                <IconSearch aria-hidden />
+                <span>Buscar dados</span>
+              </button>
+            </div>
+          </D4Field>
+          <D4Field label="Nome da empresa" required error={tried && !name.trim() ? "Informe o nome da empresa." : ""}>
+            <D4Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Razão social ou nome fantasia" autoComplete="off" />
+          </D4Field>
+          <D4Field label="Nome fantasia" optional hint="Dado pendente">
+            <D4Input disabled placeholder="Como a empresa é conhecida" />
+          </D4Field>
+          <div className="d4-cf-2">
+            <D4Field label="Segmento" optional>
+              <D4Input value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder="Ex.: Varejo alimentar" autoComplete="off" />
+            </D4Field>
+            <D4Field label="Telefone" optional>
+              <D4Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 3333-4444" autoComplete="off" />
+            </D4Field>
+          </div>
+          <div className="d4-cf-2">
+            <D4Field label="Porte (funcionários)" hint="Dado pendente">
+              <D4Select aria-label="Porte (funcionários)" disabled options={[{ value: "", label: "Não informado" }]} value="" />
+            </D4Field>
+            <D4Field label="Responsável" hint="Dado pendente">
+              <D4Select aria-label="Responsável" disabled options={[{ value: "", label: "Sem responsável" }]} value="" />
+            </D4Field>
+          </div>
+          <D4Field label="Site" optional hint="Dado pendente">
+            <D4Input disabled placeholder="empresa.com.br" />
+          </D4Field>
+          <D4Field label="E-mail" optional>
+            <D4Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="contato@empresa.com" autoComplete="off" />
+          </D4Field>
+          <div className="d4-cf-3">
+            <D4Field label="CEP" optional>
+              <D4Input value={cep} onChange={(e) => setCep(e.target.value)} placeholder="00000-000" autoComplete="off" />
+            </D4Field>
+            <D4Field label="Cidade" optional>
+              <D4Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="São Paulo" autoComplete="off" />
+            </D4Field>
+            <D4Field label="Estado" optional>
+              <D4Input value={uf} onChange={(e) => setUf(e.target.value)} placeholder="UF" autoComplete="off" />
+            </D4Field>
+          </div>
+          <D4Field label="Endereço da empresa" optional>
+            <D4Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Rua, número, complemento" autoComplete="off" />
+          </D4Field>
+          <div className="d4-fld">
+            <span className="d4-fld-label">Número da empresa</span>
+            <div className="d4-cf-newtag" role="radiogroup" aria-label="Como definir o número da empresa">
+              <div className="d4-chips">
+                <button type="button" className="d4-chip" aria-pressed={numberMode === "auto"} onClick={() => setNumberMode("auto")}><span>Gerar automaticamente</span></button>
+                <button type="button" className="d4-chip" aria-pressed={numberMode === "manual"} onClick={() => setNumberMode("manual")}><span>Definir manualmente</span></button>
+              </div>
+            </div>
+            {numberMode === "manual" ? (
+              <D4Field label="Número" error={manualNumberError ?? ""}>
+                <D4Input inputMode="numeric" value={manualNumber} onChange={(e) => setManualNumber(e.target.value)} placeholder="Ex.: 1001" autoComplete="off" />
+              </D4Field>
+            ) : (
+              <p className="d4-fld-hint">O próximo número disponível é atribuído ao salvar.</p>
+            )}
+          </div>
+          {createMut.isError ? (
+            <p className="d4-fld-err" role="alert">{createMut.error instanceof Error ? createMut.error.message : "Erro ao criar empresa."}</p>
+          ) : null}
+        </form>
+      ) : (
       <form id="new-company-form" onSubmit={handleSubmit} className="flex flex-col">
         <FieldInput label="Nome da empresa *" type="text" required autoFocus value={name} onChange={setName} placeholder="Razão social ou nome fantasia" />
         <div className="mb-3">
@@ -1363,6 +1609,7 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
           <p className="text-[12px] text-[var(--color-danger-text)]">{createMut.error instanceof Error ? createMut.error.message : "Erro ao criar empresa."}</p>
         )}
       </form>
+      )}
     </FormDialog>
   );
 }

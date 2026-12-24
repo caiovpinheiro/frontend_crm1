@@ -8,6 +8,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   IconUsers,
   IconPlus,
+  IconUpload,
+  IconArchive,
+  IconList,
+  IconLayoutGrid,
+  IconUser,
+  IconTags,
+  IconForms,
   IconTrash,
   IconAlertTriangle,
   IconPencil,
@@ -124,6 +131,17 @@ import {
 import { usePipelines, useCreateDeal } from "@/features/pipeline-v2/hooks";
 import { useLiveFilter } from "@/hooks/use-live-filter";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
+import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
+import { D4_NO_PERSON, D4PersonSelect } from "@/components/crm/d4/d4-person-select";
+import { D4Select } from "@/components/crm/d4/d4-select";
+import { useTeamUsers } from "@/features/inbox-v2/hooks";
+import { createTag } from "@/features/inbox-v2/api";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { D4Menu } from "@/components/crm/d4/d4-menu";
+import { D4State } from "@/components/crm/d4/d4-state";
+import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
+import { D4GlobalSearchButton, D4SegmentChips } from "@/components/crm/d4/d4-segment-chips";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4Avatar, D4Tag, firstNameD4, formatCalendarDateD4, splitTagsD4 } from "@/components/crm/d4";
 
@@ -200,6 +218,8 @@ interface ColumnDef {
   key: string;
   label: string;
   width: string;
+  /** Só existe na nova interface (colunas do protótipo que a API ainda não alimenta). */
+  d4Only?: boolean;
   sortField?: SortField;
   cell: (c: ContactListItemDto) => React.ReactNode;
 }
@@ -226,7 +246,7 @@ function contactCellD4(key: string, c: ContactListItemDto): React.ReactNode | un
   switch (key) {
     case "tags": {
       const { visible, hidden } = splitTagsD4(c.tags ?? []);
-      if (!visible.length) return <span className="d4-meta">Sem tags</span>;
+      if (!visible.length) return <span className="d4-cell-muted">Sem tags</span>;
       return (
         <div className="d4-tags">
           {visible.map((t) => (
@@ -243,8 +263,18 @@ function contactCellD4(key: string, c: ContactListItemDto): React.ReactNode | un
           <span>{firstNameD4(c.assignedTo.name) || c.assignedTo.name}</span>
         </span>
       ) : (
-        <span className="d4-meta">Sem responsável</span>
+        <span className="d4-cell-muted">Sem responsável</span>
       );
+    case "company":
+      return c.company ? (
+        <span className="d4-cell-txt" title={c.company.name}>{c.company.name}</span>
+      ) : (
+        <span className="d4-cell-muted">Sem empresa</span>
+      );
+    case "channel":
+    case "lastInteraction":
+      // A lista de contatos da API não traz canal nem última interação (dado pendente).
+      return <span className="d4-meta d4-ct-time" title="Dado pendente: a API da lista ainda não devolve este dado.">—</span>;
     case "createdAt":
     case "updatedAt": {
       const iso = key === "createdAt" ? c.createdAt : c.updatedAt;
@@ -275,11 +305,16 @@ const NATIVE_COLUMNS: ColumnDef[] = [
     ),
   },
   { key: "assignedTo", label: "Responsável", width: "w-[170px]", cell: (c) => txtCell(c.assignedTo?.name ?? "—") },
+  { key: "channel", label: "Canal", width: "w-[140px]", d4Only: true, cell: () => txtCell("—") },
+  { key: "lastInteraction", label: "Última interação", width: "w-[150px]", d4Only: true, cell: () => txtCell("—") },
   { key: "createdAt", label: "Criado em", width: "w-[130px]", sortField: "createdAt", cell: (c) => txtCell(fmtDateBR(c.createdAt)) },
   { key: "updatedAt", label: "Modificado em", width: "w-[130px]", sortField: "updatedAt", cell: (c) => txtCell(fmtDateBR(c.updatedAt)) },
 ];
 
 const DEFAULT_COLUMN_KEYS = ["phone", "company", "tags", "createdAt"];
+/** Nova interface: colunas do protótipo (Contato, Empresa, Canal, Tags, Responsável, Última interação). */
+const DEFAULT_COLUMN_KEYS_D4 = ["company", "channel", "tags", "assignedTo", "lastInteraction"];
+const COLUMNS_STORAGE_KEY_D4 = "v2:contacts:columns:d4:v1";
 /** Bump v2: garante Tags no header da lista Cards/Tabela. */
 const COLUMNS_STORAGE_KEY = "v2:contacts:columns:v2";
 const WIDTHS_STORAGE_KEY = "v2:contacts:col-widths:v1";
@@ -411,30 +446,41 @@ export default function V2ContactsClientPage() {
     setEditing(c);
   }
 
-  // Colunas visíveis da Tabela (persistidas no navegador).
-  const [activeColumnKeys, setActiveColumnKeys] = useState<string[]>(DEFAULT_COLUMN_KEYS);
+  // Colunas visíveis da Tabela (persistidas no navegador; a nova interface tem padrão e chave próprios).
+  const columnsStorageKey = d4 ? COLUMNS_STORAGE_KEY_D4 : COLUMNS_STORAGE_KEY;
+  const defaultColumnKeys = d4 ? DEFAULT_COLUMN_KEYS_D4 : DEFAULT_COLUMN_KEYS;
+  const [activeColumnKeys, setActiveColumnKeys] = useState<string[]>(defaultColumnKeys);
+  const savedKeyFor = useRef<string | null>(null);
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(COLUMNS_STORAGE_KEY);
+      const raw = localStorage.getItem(columnsStorageKey);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed) && parsed.every((k) => typeof k === "string")) {
           // Tags sempre presentes no header (pedido de produto).
           const keys = parsed.includes("tags") ? parsed : [...parsed, "tags"];
           setActiveColumnKeys(keys);
+          return;
         }
       }
+      setActiveColumnKeys(defaultColumnKeys);
     } catch {
       /* localStorage indisponível — mantém o padrão */
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [columnsStorageKey]);
   useEffect(() => {
+    // A primeira passada de cada chave só carrega; gravar aqui sobrescreveria a escolha salva.
+    if (savedKeyFor.current !== columnsStorageKey) {
+      savedKeyFor.current = columnsStorageKey;
+      return;
+    }
     try {
-      localStorage.setItem(COLUMNS_STORAGE_KEY, JSON.stringify(activeColumnKeys));
+      localStorage.setItem(columnsStorageKey, JSON.stringify(activeColumnKeys));
     } catch {
       /* ignore */
     }
-  }, [activeColumnKeys]);
+  }, [activeColumnKeys, columnsStorageKey]);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -461,6 +507,71 @@ export default function V2ContactsClientPage() {
   const unassignedFilter = segment === "sem-resp";
 
   const statsQuery = useContactStats(canFetch);
+  const actionsMenu = (
+            <ActionsMenu
+              view={view}
+              onView={setView}
+              canCreate={canCreateContact}
+              canImport={canImportContact}
+              canExport={canExportContact}
+              onAdd={() => {
+                if (!canCreateContact) {
+                  toast.error("Sem permissão para criar contato.");
+                  return;
+                }
+                setCreateOpen(true);
+              }}
+              onExport={() => {
+                if (!canExportContact) {
+                  toast.error("Sem permissão para exportar contatos.");
+                  return;
+                }
+                void downloadFromApi(apiUrl("/api/contacts/export"), "contatos.csv")
+                  .then(() => toast.success("Exportação concluída. Verifique seus downloads."))
+                  .catch((e) => toast.error(e instanceof Error ? e.message : "Erro ao exportar."));
+              }}
+              onImport={() => {
+                if (!canImportContact) {
+                  toast.error("Sem permissão para importar contatos.");
+                  return;
+                }
+                setImportOpen(true);
+              }}
+              onColumns={() => setColumnsOpen(true)}
+              onDupes={() => setDupesOpen(true)}
+            />
+  );
+  const periodNode = d4 ? (
+    <D4Period
+      className="d4-fbtn"
+      presets={D4_PERIOD_PRESET_KEYS_90}
+      fields={[
+        { id: "created", label: "Criação", value: { from: createdFrom, to: createdTo } },
+        { id: "updated", label: "Modificação", value: { from: updatedFrom, to: updatedTo } },
+      ]}
+      onChange={({ from, to }, field) => {
+        if (field === "updated") {
+          setUpdatedFrom(from);
+          setUpdatedTo(to);
+          return;
+        }
+        setCreatedFrom(from);
+        setCreatedTo(to);
+      }}
+    />
+  ) : null;
+  const segChips = d4 ? (
+    <D4SegmentChips
+              label="Segmentos"
+              chips={[
+                { id: "todos", label: "Todos", count: statsQuery.data?.total, active: segment == null || segment === "todos", onSelect: () => setSegment(null) },
+                { id: "meus", label: "Meus contatos", active: false, pending: true, onSelect: () => undefined },
+                { id: "leads", label: "Leads", active: segment === "leads", onSelect: () => setSegment("leads") },
+                { id: "clientes", label: "Clientes", active: segment === "clientes", onSelect: () => setSegment("clientes") },
+                { id: "vip", label: "VIP", active: false, pending: true, onSelect: () => undefined },
+              ]}
+            />
+  ) : null;
   const tagsQuery = useContactTags(canFetch);
   const fieldDefsQuery = useContactFieldDefs(canFetch);
 
@@ -468,10 +579,11 @@ export default function V2ContactsClientPage() {
     () => buildCustomColumns(fieldDefsQuery.data ?? []),
     [fieldDefsQuery.data],
   );
+  const nativeColumnsForUi = useMemo(() => (d4 ? NATIVE_COLUMNS : NATIVE_COLUMNS.filter((c) => !c.d4Only)), [d4]);
   // Todas as colunas opcionais disponíveis (nativas + customizadas).
   const allOptionalColumns = useMemo(
-    () => [...NATIVE_COLUMNS, ...customColumns],
-    [customColumns],
+    () => [...nativeColumnsForUi, ...customColumns],
+    [customColumns, nativeColumnsForUi],
   );
   // Colunas ativas, na ordem escolhida, ignorando chaves que não existem mais.
   const activeColumns = useMemo(
@@ -510,8 +622,18 @@ export default function V2ContactsClientPage() {
   const activeFilterCount = tagIds.length;
   const periodActive = !!(createdFrom || createdTo || updatedFrom || updatedTo);
 
+  /** Nova interface: o painel Filtros também reúne período e "sem responsável". */
+  const filtrosCount = activeFilterCount + (d4 ? (periodActive ? 1 : 0) + (segment === "sem-resp" ? 1 : 0) : 0);
+
   function clearPanelFilters() {
     setTagIds([]);
+    if (d4) {
+      setCreatedFrom("");
+      setCreatedTo("");
+      setUpdatedFrom("");
+      setUpdatedTo("");
+      if (segment === "sem-resp") setSegment(null);
+    }
   }
 
   /** Alterna a ordenação por uma coluna (usado pelos cabeçalhos da Tabela). */
@@ -602,9 +724,14 @@ export default function V2ContactsClientPage() {
               tagIds={tagIds}
               sortBy={sortBy}
               sortOrder={sortOrder}
-              activeCount={activeFilterCount}
+              activeCount={filtrosCount}
               onClear={clearPanelFilters}
               onPick={handlePickSearchContact}
+              segment={segment}
+              onSegment={setSegment}
+              segmentChips={segChips}
+              periodNode={periodNode}
+              periodActive={periodActive}
               onApply={(next) => {
                 setSortBy(next.sortBy);
                 setSortOrder(next.sortOrder);
@@ -643,26 +770,20 @@ export default function V2ContactsClientPage() {
           }
           actions={<ViewToggle value={view} onChange={setView} />}
           d4Slots={{
-            period: (
-              <D4Period
-                className="d4-fbtn"
-                presets={D4_PERIOD_PRESET_KEYS_90}
-                fields={[
-                  { id: "created", label: "Criação", value: { from: createdFrom, to: createdTo } },
-                  { id: "updated", label: "Modificação", value: { from: updatedFrom, to: updatedTo } },
-                ]}
-                onChange={({ from, to }, field) => {
-                  if (field === "updated") {
-                    setUpdatedFrom(from);
-                    setUpdatedTo(to);
-                    return;
-                  }
-                  setCreatedFrom(from);
-                  setCreatedTo(to);
-                }}
-              />
+            // O período mora no painel Filtros; "" evita o gatilho clássico no cabeçalho.
+            period: "",
+            subtitle: statsQuery.data?.total != null ? <span className="d4-ct-sub">{statsQuery.data.total.toLocaleString("pt-BR")} contatos na base</span> : undefined,
+            tools: (
+              <>
+                <D4GlobalSearchButton />
+                {canImportContact ? (
+                  <button type="button" className="d4-btn" data-d4-import onClick={() => setImportOpen(true)}>
+                    <IconUpload aria-hidden />
+                    <span>Importar</span>
+                  </button>
+                ) : null}
+              </>
             ),
-            tools: <ViewToggle value={view} onChange={setView} />,
             primary: canCreateContact ? (
               <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={() => setCreateOpen(true)}>
                 <IconPlus aria-hidden />
@@ -670,49 +791,24 @@ export default function V2ContactsClientPage() {
               </button>
             ) : undefined,
           }}
-          menuSlot={
-            <ActionsMenu
-              canCreate={canCreateContact}
-              canImport={canImportContact}
-              canExport={canExportContact}
-              onAdd={() => {
-                if (!canCreateContact) {
-                  toast.error("Sem permissão para criar contato.");
-                  return;
-                }
-                setCreateOpen(true);
-              }}
-              onExport={() => {
-                if (!canExportContact) {
-                  toast.error("Sem permissão para exportar contatos.");
-                  return;
-                }
-                void downloadFromApi(apiUrl("/api/contacts/export"), "contatos.csv")
-                  .then(() => toast.success("Exportação concluída. Verifique seus downloads."))
-                  .catch((e) => toast.error(e instanceof Error ? e.message : "Erro ao exportar."));
-              }}
-              onImport={() => {
-                if (!canImportContact) {
-                  toast.error("Sem permissão para importar contatos.");
-                  return;
-                }
-                setImportOpen(true);
-              }}
-              onColumns={() => setColumnsOpen(true)}
-              onDupes={() => setDupesOpen(true)}
-            />
-          }
+          menu={!d4}
+          menuSlot={actionsMenu}
         />
         }
         bodyClassName="gap-4 max-lg:!overflow-x-hidden"
       >
 
         {isLoading ? (
-          <AppLoading variant="inline" className="min-h-0 flex-1" />
+          d4 ? <D4ListSkeleton rows={8} label="Carregando contatos…" /> : <AppLoading variant="inline" className="min-h-0 flex-1" />
         ) : (
         <>
         {/* KPI cards — celular: grade 2×2; tablet: 4 quadrados em h-scroll; desktop: grid */}
-        <section data-tour="contacts-kpis" className="w-full min-w-0 shrink-0" aria-label="Indicadores de contatos">
+        {d4 ? (
+          <div className="d4-segbar" data-testid="contacts-segment-chips">
+            {segChips}
+          </div>
+        ) : null}
+        <section data-tour="contacts-kpis" className={cn("w-full min-w-0 shrink-0", d4 && "hidden")} aria-label="Indicadores de contatos">
           <div
             data-testid="contacts-kpi-grid-mobile"
             className="grid w-full grid-cols-2 gap-2 md:hidden"
@@ -854,7 +950,31 @@ export default function V2ContactsClientPage() {
 
         {/* Estados: erro / vazio / lista */}
         <div className={LIST_PAGE_PANE_CLASS}>
-        {hasError ? (
+        {d4 && (hasError || displayItems.length === 0) ? <div className="d4-ct-menurow">{actionsMenu}</div> : null}
+        {hasError && d4 ? (
+          <D4State
+            kind="error"
+            title="Não foi possível carregar os contatos"
+            text={query.error instanceof Error ? query.error.message : "Erro ao carregar."}
+            actions={<button type="button" className="d4-btn" onClick={() => void query.refetch()}>Tentar de novo</button>}
+          />
+        ) : displayItems.length === 0 && d4 ? (
+          <D4State
+            kind={debounced || segment != null || activeFilterCount > 0 || periodActive ? "noresults" : "empty"}
+            icon={IconUsers}
+            title={debounced ? `Nenhum contato para “${debounced}”` : segment != null || activeFilterCount > 0 || periodActive ? "Nenhum contato neste segmento" : "Nenhum contato ainda"}
+            text={debounced || segment != null || activeFilterCount > 0 || periodActive ? "Confira a grafia ou limpe os filtros para ver todos os contatos." : "Crie contatos no Inbox, pelo botão Novo contato ou importando uma planilha."}
+            onClear={() => {
+              setSearch("");
+              setSegment(null);
+              setTagIds([]);
+              setCreatedFrom("");
+              setCreatedTo("");
+              setUpdatedFrom("");
+              setUpdatedTo("");
+            }}
+          />
+        ) : hasError ? (
           <div className="flex-1 rounded-[var(--radius-xl)] border border-[var(--color-danger)]/20 bg-[color-mix(in_srgb,var(--color-danger)_8%,transparent)] p-6 text-center font-body text-[13px] text-[var(--color-danger-text)]">
             {query.error instanceof Error ? query.error.message : "Erro ao carregar."}
           </div>
@@ -890,6 +1010,7 @@ export default function V2ContactsClientPage() {
             onEdit={requestEdit}
             onOpenLead={openLead}
             openingLeadId={openingLeadId}
+            headerMenu={d4 ? actionsMenu : undefined}
           />
         )}
 
@@ -897,6 +1018,8 @@ export default function V2ContactsClientPage() {
           total={total}
           totalCapped={query.data?.hasMore === true}
           entityLabel="contatos"
+          variant={d4 ? "d4" : undefined}
+          entitySingular="contato"
           page={page}
           lastPage={lastPage}
           canPrev={page > 1}
@@ -915,6 +1038,10 @@ export default function V2ContactsClientPage() {
             onSelectAll={toggleAll}
             allSelected={allChecked}
             actions={[
+              // Ações do protótipo sem rota ainda (dado pendente): ficam à vista, desligadas.
+              { key: "owner", label: "Responsável", icon: IconUser, disabled: true, hint: "Dado pendente" },
+              { key: "tags", label: "Tags", icon: IconTags, disabled: true, hint: "Dado pendente" },
+              { key: "fields", label: "Editar campos", icon: IconForms, disabled: true, hint: "Dado pendente" },
               {
                 key: "delete",
                 label: "Excluir",
@@ -952,14 +1079,15 @@ export default function V2ContactsClientPage() {
       <ColumnsDialog
         open={columnsOpen}
         onOpenChange={setColumnsOpen}
-        nativeColumns={NATIVE_COLUMNS}
+        nativeColumns={nativeColumnsForUi}
         customColumns={customColumns}
         activeKeys={activeColumnKeys}
         onToggle={toggleColumn}
-        onReset={() => setActiveColumnKeys(DEFAULT_COLUMN_KEYS)}
+        onReset={() => setActiveColumnKeys(defaultColumnKeys)}
       />
       <ConfirmDeleteDialog
         open={confirmOpen} count={selected.size} pending={deleteMut.isPending}
+        name={selected.size === 1 ? displayItems.find((c) => selected.has(c.id))?.name : null}
         onCancel={() => setConfirmOpen(false)}
         onConfirm={handleConfirmDelete}
       />
@@ -972,7 +1100,7 @@ export default function V2ContactsClientPage() {
 /** Exportada só para o teste do filtro. */
 export function ContactsSearchFilterBar({
   search, onSearch, tags, tagIds,
-  sortBy, sortOrder, activeCount, onClear, onApply, onPick,
+  sortBy, sortOrder, activeCount, onClear, onApply, onPick, segment, onSegment, segmentChips, periodNode, periodActive,
 }: {
   search: string;
   onSearch: (v: string) => void;
@@ -984,7 +1112,16 @@ export function ContactsSearchFilterBar({
   onClear: () => void;
   onApply: (next: ContactFilterDraft) => void;
   onPick?: (c: ContactListItemDto) => void;
+  /** Só D4: etapa (Lead/Cliente) do painel, a mesma dos chips da lista. */
+  segment?: Segment | null;
+  onSegment?: (s: Segment | null) => void;
+  /** Só D4: chips de segmento na mesma linha da busca (telas largas). */
+  segmentChips?: React.ReactNode;
+  /** Só D4: seletor de período (Criação/Modificação), que saiu da linha do cabeçalho. */
+  periodNode?: React.ReactNode;
+  periodActive?: boolean;
 }) {
+  const d4 = useUiD4Active();
   const [open, setOpen] = useState(false);
   const [tagQuery, setTagQuery] = useState("");
   const [draft, setDraft] = useState<ContactFilterDraft>({
@@ -1046,7 +1183,9 @@ export function ContactsSearchFilterBar({
       <SearchFilterBar
         value={search}
         onChange={onSearch}
-        placeholder="Pesquisar e filtrar..."
+        afterSearch={d4 && segmentChips ? <div className="d4-seg-in">{segmentChips}</div> : undefined}
+        placeholder={d4 ? "Buscar por nome, empresa, e-mail ou tag" : "Pesquisar e filtrar..."}
+        filterLabel={d4 ? "Filtros" : undefined}
         ariaLabel="Buscar e filtrar contatos"
         filterOpen={open}
         activeCount={activeCount}
@@ -1127,6 +1266,27 @@ export function ContactsSearchFilterBar({
         title="Filtros"
         labelledBy="Filtros de contatos"
       >
+        {d4 ? (
+          <FilterCategoryColumn title="Responsável" hint="Só “sem responsável” filtra hoje; os demais: dado pendente." count={segment === "sem-resp" ? 1 : 0} onClear={() => onSegment?.(null)}>
+            <FilterChip selected={segment === "sem-resp"} onClick={() => onSegment?.(segment === "sem-resp" ? null : "sem-resp")}>Sem responsável</FilterChip>
+            <D4Select aria-label="Responsável" disabled options={[{ value: "", label: "Qualquer responsável (dado pendente)" }]} value="" />
+          </FilterCategoryColumn>
+        ) : null}
+        {d4 ? (
+          <FilterCategoryColumn title="Canal de origem" hint="Dado pendente: a API ainda não filtra por canal.">
+            <div className="d4-pending" aria-disabled="true" title="Dado pendente">
+              {["WhatsApp", "Instagram", "E-mail", "Webchat"].map((n) => (
+                <FilterChip key={n} selected={false} onClick={() => undefined}>{n}</FilterChip>
+              ))}
+            </div>
+          </FilterCategoryColumn>
+        ) : null}
+        {d4 ? (
+          <FilterCategoryColumn title="Etapa" hint="Lead ou cliente" count={segment === "leads" || segment === "clientes" ? 1 : 0} onClear={() => onSegment?.(null)}>
+            <FilterChip selected={segment === "leads"} onClick={() => onSegment?.(segment === "leads" ? null : "leads")}>Lead</FilterChip>
+            <FilterChip selected={segment === "clientes"} onClick={() => onSegment?.(segment === "clientes" ? null : "clientes")}>Cliente</FilterChip>
+          </FilterCategoryColumn>
+        ) : null}
         <FilterCategoryColumn
           title="Tags"
           hint="Incluir contatos com estas tags"
@@ -1181,6 +1341,23 @@ export function ContactsSearchFilterBar({
             );
           })}
         </FilterCategoryColumn>
+        {d4 && periodNode ? (
+          <FilterCategoryColumn title="Período" hint="Criação e modificação" count={periodActive ? 1 : 0}>
+            {periodNode}
+          </FilterCategoryColumn>
+        ) : null}
+        {d4 ? (
+          <FilterCategoryColumn title="Valor mínimo (R$)" hint="Dado pendente: valor de negócios não filtra contatos.">
+            <input className="d4-fld-ctl" disabled placeholder="Qualquer valor" aria-label="Valor mínimo em reais" title="Dado pendente" inputMode="decimal" />
+          </FilterCategoryColumn>
+        ) : null}
+        {d4 ? (
+          <FilterCategoryColumn title="Só atrasados" hint="Dado pendente: negócios com próxima ação vencida.">
+            <div className="d4-pending" aria-disabled="true" title="Dado pendente">
+              <FilterChip selected={false} onClick={() => undefined}>Só atrasados</FilterChip>
+            </div>
+          </FilterCategoryColumn>
+        ) : null}
         <FilterCategoryColumn title="Ordenar">
           {SORT_OPTIONS.map((opt) => (
             <FilterChip
@@ -1210,7 +1387,10 @@ export function ContactsSearchFilterBar({
 function ActionsMenu({
   onAdd, onExport, onImport, onColumns, onDupes,
   canCreate = true, canImport = true, canExport = true,
+  view, onView,
 }: {
+  view?: CardsTableView;
+  onView?: (v: CardsTableView) => void;
   onAdd: () => void;
   onExport: () => void;
   onImport: () => void;
@@ -1231,6 +1411,9 @@ function ActionsMenu({
       : null,
     canImport
       ? { icon: <IconFileImport size={13} />, label: "Importar", onClick: onImport }
+      : null,
+    d4 && view && onView
+      ? { icon: view === "cards" ? <IconList size={13} /> : <IconLayoutGrid size={13} />, label: view === "cards" ? "Ver em lista" : "Ver em cartões", onClick: () => onView(view === "cards" ? "tabela" : "cards") }
       : null,
     { icon: <IconSettings size={13} />, label: "Configurações da lista", onClick: onColumns, divider: true as const },
     { icon: <IconUsersGroup size={13} />, label: "Localizar duplicadas", onClick: onDupes },
@@ -1253,6 +1436,8 @@ export function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenC
   }, [open]);
 
   const groups = (data?.groups ?? []).filter((g) => !done.has(`${g.field}:${g.key}`));
+  const d4 = useUiD4Active();
+  const [keepPick, setKeepPick] = useState<Record<string, string>>({});
 
   async function handleMerge(group: DuplicateGroup, keepId: string) {
     const sig = `${group.field}:${group.key}`;
@@ -1281,8 +1466,8 @@ export function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenC
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Localizar duplicadas"
-      size="lg"
+      title={d4 ? "Mesclar contatos" : "Localizar duplicadas"}
+      size={d4 ? "xl" : "lg"}
     >
       <div className="flex flex-col gap-4">
         {/* Summary */}
@@ -1312,7 +1497,67 @@ export function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenC
               <span className="font-body text-[12px] text-[var(--text-muted)]">Clique em "Manter" para preservar o contato</span>
             </div>
             <div className="flex flex-col gap-3 overflow-y-auto">
-              {groups.map((group) => {
+              {d4 ? groups.map((group) => {
+                const sig = `${group.field}:${group.key}`;
+                const isMerging = merging === sig;
+                const keepId = keepPick[sig] ?? group.contacts[0]?.id;
+                const keep = group.contacts.find((c) => c.id === keepId) ?? group.contacts[0];
+                const rows: { label: string; get: (c: DuplicateContactSnap) => string }[] = [
+                  { label: "Nome", get: (c) => c.name },
+                  { label: "Telefone", get: (c) => (c.phone ? formatPhoneDisplay(c.phone) : "") },
+                  { label: "E-mail", get: (c) => c.email ?? "" },
+                  { label: "Empresa", get: (c) => c.company?.name ?? "" },
+                  { label: "Responsável", get: (c) => c.assignedTo?.name ?? "" },
+                ];
+                return (
+                  <section key={sig} className="d4-mg" aria-label={`Duplicata por ${group.field === "phone" ? "telefone" : "e-mail"} ${group.key}`}>
+                    <p className="d4-mg-h">
+                      <span className="d4-chip" aria-pressed="true">{group.field === "phone" ? "Telefone" : "E-mail"}</span>
+                      <span className="d4-mg-key">{group.key}</span>
+                      <span className="d4-meta">· {group.contacts.length} contatos</span>
+                    </p>
+                    <div className="d4-mg-grid" style={{ gridTemplateColumns: `120px repeat(${group.contacts.length}, minmax(0, 1fr))` }} role="table">
+                      <div role="row" className="d4-mg-row d4-mg-head">
+                        <span role="columnheader" />
+                        {group.contacts.map((c) => (
+                          <label key={c.id} role="columnheader" className="d4-mg-pick" data-on={c.id === keepId ? "true" : undefined}>
+                            <input type="radio" name={`mg-${sig}`} checked={c.id === keepId} disabled={isMerging} onChange={() => setKeepPick((p) => ({ ...p, [sig]: c.id }))} />
+                            <span>Usar tudo deste</span>
+                            <span className="d4-meta">Criado {fmtDateBR(c.createdAt)}</span>
+                          </label>
+                        ))}
+                      </div>
+                      {rows.map((r) => {
+                        const vals = group.contacts.map(r.get);
+                        const same = vals.every((v) => v === vals[0]);
+                        return (
+                          <div role="row" key={r.label} className="d4-mg-row" data-same={same ? "true" : undefined}>
+                            <span role="rowheader" className="d4-mg-lab">{r.label}</span>
+                            {same ? (
+                              <span role="cell" className="d4-mg-same" style={{ gridColumn: `2 / span ${group.contacts.length}` }}>{vals[0] || "—"} <span className="d4-meta">igual nos dois</span></span>
+                            ) : (
+                              vals.map((v, i) => (
+                                <span role="cell" key={group.contacts[i].id} className="d4-mg-cell" data-on={group.contacts[i].id === keepId ? "true" : undefined}>{v || "—"}</span>
+                              ))
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <p className="d4-meta">Escolher campo a campo: dado pendente, a API mescla mantendo todos os dados do contato escolhido.</p>
+                    <div className="d4-mg-sum">
+                      <strong>Como fica o contato final</strong>
+                      <span>{keep?.name}{keep?.phone ? ` · ${formatPhoneDisplay(keep.phone)}` : ""}{keep?.email ? ` · ${keep.email}` : ""}</span>
+                      <span className="d4-meta">Conversas, negócios e notas dos outros contatos passam para ele.</span>
+                    </div>
+                    <div className="d4-mg-act">
+                      <button type="button" className="d4-btn d4-btn-primary" disabled={isMerging || !keep} onClick={() => keep && void handleMerge(group, keep.id)}>
+                        {isMerging ? "Mesclando…" : "Mesclar contatos"}
+                      </button>
+                    </div>
+                  </section>
+                );
+              }) : groups.map((group) => {
                 const sig = `${group.field}:${group.key}`;
                 const isMerging = merging === sig;
                 return (
@@ -1526,6 +1771,24 @@ function ContactRowActions({
   onOpenLead: (c: ContactListItemDto) => void;
   onEdit: (c: ContactListItemDto) => void;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    return (
+      <div className="d4-row-more" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} {...(tour ? { "data-tour": "contacts-row-actions" } : {})}>
+        <D4Menu
+          label={`Mais ações de ${c.name}`}
+          menuLabel={`Ações de ${c.name}`}
+          align="end"
+          items={[
+            { label: "Abrir lead", icon: IconMessageCircle, loading: openingLeadId === c.id, onSelect: () => onOpenLead(c) },
+            { label: "Ligar", icon: IconPhone, disabled: !c.phone, onSelect: () => { if (c.phone) window.location.href = `tel:${c.phone}`; } },
+            { label: "Enviar e-mail", icon: IconMail, disabled: !c.email, onSelect: () => { if (c.email) window.location.href = `mailto:${c.email}`; } },
+            { label: "Editar contato", icon: IconPencil, separated: true, onSelect: () => onEdit(c) },
+          ]}
+        />
+      </div>
+    );
+  }
   return (
     <div
       className={LIST_ACTIONS_CELL_CLASS}
@@ -1619,8 +1882,9 @@ function ContactRowIdentity({
 
 function CardsView({
   view = "cards",
-  items, selected, allChecked, someChecked, onToggleAll, onToggleOne, columns, getWidth, setWidth, sortBy, sortOrder, onSort, onEdit, onOpenLead, openingLeadId,
+  items, selected, allChecked, someChecked, onToggleAll, onToggleOne, columns: allColumns, getWidth, setWidth, sortBy, sortOrder, onSort, onEdit, onOpenLead, openingLeadId, headerMenu,
 }: {
+  headerMenu?: React.ReactNode;
   view?: CardsTableView;
   items: ContactListItemDto[];
   selected: Set<string>;
@@ -1640,17 +1904,25 @@ function CardsView({
 }) {
   const dirFor = (f: SortField): SortDir => (sortBy === f ? sortOrder : null);
   const d4 = useUiD4Active();
+  // Protótipo (.b-hide-md): até 1100px somem Canal e Tags; Empresa e Responsável só somem no celular (lista de cartões à parte).
+  const narrow = useMediaQuery("(max-width: 1100px)");
+  const columns = d4 && narrow ? allColumns.filter((c) => c.key !== "channel" && c.key !== "tags") : allColumns;
   const nameW = getWidth(NAME_COL_KEY, 240);
-  const gridTemplate = [
-    "32px",
-    `minmax(${nameW}px, 1fr)`,
-    ...columns.map((c) => `${getWidth(c.key, parseWidthClass(c.width))}px`),
-    LIST_ACTIONS_TRACK,
-  ].join(" ");
+  // Nova interface: a tabela ocupa a largura da página (colunas elásticas, nome quebra linha), sem rolagem horizontal.
+  const COL_FR: Record<string, number> = { company: 1.45, channel: 1, tags: 1.35, assignedTo: 1, lastInteraction: 1.1 };
+  const gridTemplate = d4
+    ? ["var(--d4-ct-check, 0px)", "minmax(220px, 2.1fr)", ...columns.map((c) => `minmax(0, ${COL_FR[c.key] ?? 1}fr)`), "48px"].join(" ")
+    : [
+        "32px",
+        `minmax(${nameW}px, 1fr)`,
+        ...columns.map((c) => `${getWidth(c.key, parseWidthClass(c.width))}px`),
+        LIST_ACTIONS_TRACK,
+      ].join(" ");
+  const listClass = d4 ? cn("w-full min-w-0 d4-ct-list", (allChecked || someChecked) && "d4-ct-sel") : LIST_PAGE_STACK_CLASS;
 
   const header = (
     <>
-        <span>
+        <span className={d4 ? "d4-ct-check" : undefined}>
           <CheckboxGlass checked={allChecked} indeterminate={!allChecked && someChecked} onChange={onToggleAll} aria-label="Selecionar todos" touchTarget />
         </span>
         <div className="relative min-w-0 overflow-x-hidden overflow-y-visible pr-1">
@@ -1660,7 +1932,7 @@ function CardsView({
         {columns.map((col) => {
           const w = getWidth(col.key, parseWidthClass(col.width));
           return (
-            <div key={col.key} className="relative min-w-0 overflow-x-hidden overflow-y-visible pr-1">
+            <div key={col.key} data-col={col.key} className="relative min-w-0 overflow-x-hidden overflow-y-visible pr-1">
               {col.sortField ? (
                 <SortableHeader
                   label={col.label}
@@ -1668,22 +1940,22 @@ function CardsView({
                   onSort={() => onSort(col.sortField as SortField)}
                 />
               ) : (
-                <ListColumnLabel>{col.label}</ListColumnLabel>
+                <ListColumnLabel align={d4 && col.key === "lastInteraction" ? "right" : "left"}>{col.label}</ListColumnLabel>
               )}
               <ColumnResizer value={w} onChange={(px) => setWidth(col.key, px)} min={72} max={480} />
             </div>
           );
         })}
-        <ListColumnLabel align="right">Ações</ListColumnLabel>
+        {d4 ? <span className="d4-ct-hmenu"><span className="d4-sr">Ações</span>{headerMenu}</span> : <ListColumnLabel align="right">Ações</ListColumnLabel>}
     </>
   );
 
   const listTable = (
     <DataView
-      view={view}
+      view={d4 ? "cards" : view}
       columnClass="grid w-full items-center justify-start gap-4"
       header={header}
-      className={LIST_PAGE_STACK_CLASS}
+      className={listClass}
       style={{ gridTemplateColumns: gridTemplate }}
     >
       {items.map((c, i) => {
@@ -1693,7 +1965,7 @@ function CardsView({
             key={c.id}
             role="button"
             tabIndex={0}
-            data-d4-part={view === "cards" ? "list-row" : undefined}
+            data-d4-part={d4 || view === "cards" ? "list-row" : undefined}
             data-selected={isSelected ? "" : undefined}
             onClick={() => onEdit(c)}
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onEdit(c); } }}
@@ -1702,12 +1974,12 @@ function CardsView({
               isSelected && "border-primary bg-primary/10",
             )}
           >
-            <span onClick={(e) => e.stopPropagation()}>
+            <span className={d4 ? "d4-ct-check" : undefined} onClick={(e) => e.stopPropagation()}>
               <CheckboxGlass checked={isSelected} onChange={() => onToggleOne(c.id)} aria-label={`Selecionar ${c.name}`} touchTarget />
             </span>
             <ContactRowIdentity contact={c} onEdit={onEdit} d4={d4} />
             {columns.map((col) => (
-              <div key={col.key} className="min-w-0">
+              <div key={col.key} data-col={col.key} className="min-w-0">
                 {(d4 ? contactCellD4(col.key, c) : undefined) ?? col.cell(c)}
               </div>
             ))}
@@ -1727,6 +1999,7 @@ function CardsView({
   return (
     <>
       <ContactMobileCards
+        headerMenu={headerMenu}
         items={items}
         selected={selected}
         allChecked={allChecked}
@@ -1749,10 +2022,10 @@ function CardsView({
       <div className="hidden min-w-0 lg:block">
         <ListHScroll scrollerClassName="pb-1">
           <DataView
-            view={view}
+            view={d4 ? "cards" : view}
             columnClass="grid w-full items-center justify-start gap-4"
             header={header}
-            className={LIST_PAGE_STACK_CLASS}
+            className={listClass}
             style={{ gridTemplateColumns: gridTemplate }}
           >
             {items.map((c, i) => {
@@ -1762,7 +2035,7 @@ function CardsView({
                   key={`${c.id}-lg`}
                   role="button"
                   tabIndex={0}
-                  data-d4-part={view === "cards" ? "list-row" : undefined}
+                  data-d4-part={d4 || view === "cards" ? "list-row" : undefined}
                   data-selected={isSelected ? "" : undefined}
                   onClick={() => onEdit(c)}
                   onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onEdit(c); } }}
@@ -1771,12 +2044,12 @@ function CardsView({
                     isSelected && "border-primary bg-primary/10",
                   )}
                 >
-                  <span onClick={(e) => e.stopPropagation()}>
+                  <span className={d4 ? "d4-ct-check" : undefined} onClick={(e) => e.stopPropagation()}>
                     <CheckboxGlass checked={isSelected} onChange={() => onToggleOne(c.id)} aria-label={`Selecionar ${c.name}`} touchTarget />
                   </span>
                   <ContactRowIdentity contact={c} onEdit={onEdit} d4={d4} />
                   {columns.map((col) => (
-                    <div key={col.key} className="min-w-0">
+                    <div key={col.key} data-col={col.key} className="min-w-0">
                       {(d4 ? contactCellD4(col.key, c) : undefined) ?? col.cell(c)}
                     </div>
                   ))}
@@ -1799,9 +2072,67 @@ function CardsView({
 
 // ── Dialogs (inalterados) ────────────────────────────────────────────────────
 
-export function ConfirmDeleteDialog({ open, count, pending, onCancel, onConfirm }: {
-  open: boolean; count: number; pending: boolean; onCancel: () => void; onConfirm: () => void;
+export function ConfirmDeleteDialog({ open, count, pending, name, onCancel, onConfirm }: {
+  open: boolean; count: number; pending: boolean; name?: string | null; onCancel: () => void; onConfirm: () => void;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    // Protótipo (dlg-c1-excluir-contato / dlg-c1-excluir-massa): lista do que será afetado;
+    // em massa, digitar a quantidade. Texto segue o backend: negócios e conversas só perdem o vínculo.
+    const one = count === 1;
+    const n = count.toLocaleString("pt-BR");
+    return (
+      <ConfirmDialogD4
+        open={open}
+        title={one ? "Excluir contato?" : `Excluir ${n} contatos?`}
+        description={
+          one
+            ? name
+              ? <>Você está prestes a excluir <strong>{name}</strong>. Não dá para desfazer.</>
+              : "Você está prestes a excluir o contato. Não dá para desfazer."
+            : "Esta exclusão é definitiva e vale para todos os contatos selecionados."
+        }
+        destructive
+        consequences={[
+          one
+            ? "Negócios e conversas deste contato perdem o vínculo e ficam só com o número."
+            : "Negócios e conversas desses contatos perdem o vínculo e ficam só com o número.",
+          one ? "Os dados do contato são removidos da base." : `Os dados dos ${n} contatos são removidos da base.`,
+        ]}
+        icon={<IconTrash size={24} stroke={2} />}
+        extra={
+          one ? (
+            <fieldset className="d4-del-deals" disabled aria-describedby="d4-del-pend">
+              <legend>O que fazer com os negócios?</legend>
+              <label><input type="radio" name="d4-del-deals" defaultChecked /> <span>Manter no funil, sem contato</span></label>
+              <label><input type="radio" name="d4-del-deals" /> <span>Excluir junto com o contato</span></label>
+              <p id="d4-del-pend" className="d4-meta">Dado pendente: a API ainda não deixa escolher. Hoje os negócios ficam no funil, sem contato.</p>
+            </fieldset>
+          ) : (
+            <p className="d4-del-csv">
+              <span>Quer guardar uma cópia?</span>{" "}
+              <button type="button" className="d4-link" disabled title="Dado pendente: a exportação ainda não aceita só os selecionados.">
+                Exportar os {n} contatos em CSV
+              </button>
+            </p>
+          )
+        }
+        footerExtra={
+          one ? (
+            <ButtonGlass type="button" variant="glass" aria-disabled title="Dado pendente: a API ainda não arquiva contatos.">
+              <IconArchive size={16} /> Arquivar
+            </ButtonGlass>
+          ) : undefined
+        }
+        typeToConfirm={one ? undefined : String(count)}
+        confirmLabel={one ? "Excluir contato" : `Excluir ${n} contatos`}
+        pendingLabel="Excluindo…"
+        pending={pending}
+        onCancel={onCancel}
+        onConfirm={onConfirm}
+      />
+    );
+  }
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onCancel()}>
       <DialogContent size="sm">
@@ -1846,6 +2177,12 @@ export function ContactFormDialog({
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
   const [tagQuery, setTagQuery] = useState("");
   const [saving, setSaving] = useState(false);
+  const d4 = useUiD4Active();
+  const [ownerId, setOwnerId] = useState<string | null>(null);
+  const [newTag, setNewTag] = useState("");
+  const [creatingTag, setCreatingTag] = useState(false);
+  const [tried, setTried] = useState(false);
+  const { data: teamUsers = [] } = useTeamUsers(open && d4);
   const createMut = useCreateContact();
   const updateMut = useUpdateContact();
   const qc = useQueryClient();
@@ -1859,6 +2196,7 @@ export function ContactFormDialog({
       setCompanyId(contact.company?.id ?? null);
       setCompanyName(contact.company?.name ?? null);
       setSelectedTagIds((contact.tags ?? []).map((t) => t.id));
+      setOwnerId(contact.assignedTo?.id ?? null);
     } else {
       setName("");
       setEmail("");
@@ -1866,8 +2204,11 @@ export function ContactFormDialog({
       setCompanyId(null);
       setCompanyName(null);
       setSelectedTagIds([]);
+      setOwnerId(null);
     }
     setTagQuery("");
+    setNewTag("");
+    setTried(false);
     createMut.reset();
     updateMut.reset();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1878,6 +2219,53 @@ export function ContactFormDialog({
     .slice(0, 40);
   const tagSet = new Set(selectedTagIds);
   const pending = saving || createMut.isPending || updateMut.isPending;
+
+  // Nova interface: erro embaixo do campo, só depois de tentar salvar (ou de sair do campo).
+  const nameErr = !name.trim() ? "Informe o nome do contato." : name.trim().length < 2 ? "Nome muito curto. Escreva o nome completo." : "";
+  const emailErr = email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) ? "E-mail incompleto. Exemplo: nome@empresa.com.br" : "";
+  const phoneErr = phone.trim() && phone.replace(/\D/g, "").length < 10 ? "Telefone incompleto. Inclua o DDD." : "";
+  const initial = useMemo(
+    () => ({
+      name: contact?.name ?? "",
+      email: contact?.email ?? "",
+      phone: contact?.phone ?? "",
+      company: contact?.company?.id ?? null,
+      owner: contact?.assignedTo?.id ?? null,
+      tags: (contact?.tags ?? []).map((t) => t.id).sort().join(","),
+    }),
+    [contact],
+  );
+  const dirty =
+    d4 &&
+    open &&
+    (name !== initial.name ||
+      email !== initial.email ||
+      phone !== initial.phone ||
+      companyId !== initial.company ||
+      ownerId !== initial.owner ||
+      [...selectedTagIds].sort().join(",") !== initial.tags);
+
+  async function handleCreateTag() {
+    const t = newTag.trim();
+    if (!t || creatingTag) return;
+    const hit = availableTags.find((x) => x.name.toLowerCase() === t.toLowerCase());
+    if (hit) {
+      setSelectedTagIds((prev) => (prev.includes(hit.id) ? prev : [...prev, hit.id]));
+      setNewTag("");
+      return;
+    }
+    setCreatingTag(true);
+    try {
+      const created = await createTag({ name: t });
+      await qc.invalidateQueries({ queryKey: ["v2-contact-tags"] });
+      setSelectedTagIds((prev) => [...prev, created.id]);
+      setNewTag("");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Não foi possível criar a tag.");
+    } finally {
+      setCreatingTag(false);
+    }
+  }
 
   function toggleTag(id: string) {
     setSelectedTagIds((prev) =>
@@ -1897,6 +2285,10 @@ export function ContactFormDialog({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const n = name.trim();
+    if (d4) {
+      setTried(true);
+      if (pending || nameErr || emailErr || phoneErr) return;
+    }
     if (!n || pending) return;
     setSaving(true);
     const body = {
@@ -1904,6 +2296,7 @@ export function ContactFormDialog({
       email: email.trim() || null,
       phone: phone.trim() || null,
       companyId,
+      ...(d4 ? { assignedToId: ownerId } : {}),
     };
     try {
       if (isEdit && contact) {
@@ -1933,7 +2326,7 @@ export function ContactFormDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={isEdit ? "Editar contato" : "Novo contato"}
-      description={isEdit ? name || contact?.name : "Cadastre um contato e vincule empresa e tags."}
+      description={isEdit ? name || contact?.name : d4 ? "Só o nome é obrigatório." : "Cadastre um contato e vincule empresa e tags."}
       icon={
         <FormDialogIcon>
           {isEdit ? <Pencil className="size-4" /> : <UserPlus className="size-4" />}
@@ -1941,15 +2334,86 @@ export function ContactFormDialog({
       }
       size="md"
       busy={pending}
+      dirty={dirty}
       footer={
         <>
           <ButtonGlass variant="glass" size="sm" type="button" onClick={() => onOpenChange(false)} disabled={pending} className={formDialogCancelClass}>Cancelar</ButtonGlass>
-          <ButtonGlass variant="primary" size="sm" type="submit" form="contact-form-sheet" disabled={!name.trim() || pending} className={formDialogPrimaryClass}>
-            {pending ? "Salvando..." : isEdit ? "Salvar" : "Criar"}
+          <ButtonGlass variant="primary" size="sm" type="submit" form="contact-form-sheet" disabled={(!d4 && !name.trim()) || pending} className={formDialogPrimaryClass}>
+            {pending ? "Salvando..." : isEdit ? "Salvar" : d4 ? "Criar contato" : "Criar"}
           </ButtonGlass>
         </>
       }
     >
+      {d4 ? (
+        <form id="contact-form-sheet" onSubmit={handleSubmit} noValidate className="d4-cf">
+          <D4Field label="Nome completo" required error={tried ? nameErr : ""}>
+            <D4Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Paula Vasconcelos" autoComplete="off" />
+          </D4Field>
+          <div className="d4-cf-2">
+            <D4Field label="Telefone" hint="Telefone ou e-mail: um dos dois basta." error={tried || phone ? phoneErr : ""}>
+              <D4Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+55 31 99999-0000" autoComplete="off" />
+            </D4Field>
+            <D4Field label="E-mail" error={tried || email ? emailErr : ""}>
+              <D4Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nome@empresa.com.br" autoComplete="off" />
+            </D4Field>
+          </div>
+          <div className="d4-cf-2">
+            <div className="d4-fld">
+              <span className="d4-fld-label">Empresa</span>
+              <CompanyPicker valueId={companyId} valueName={companyName} onChange={(id, nm) => { setCompanyId(id); setCompanyName(nm); }} />
+            </div>
+            <D4Field label="Cargo" optional hint="Dado pendente">
+              <D4Input disabled placeholder="Ex.: Gerente de compras" />
+            </D4Field>
+          </div>
+          <div className="d4-cf-2">
+            <D4Field label="Responsável">
+              <D4PersonSelect
+                aria-label="Responsável"
+                people={teamUsers.map((u) => ({ id: u.id, name: u.name || u.email, imageUrl: u.avatarUrl ?? null }))}
+                noneLabel="Sem responsável"
+                placeholder="Sem responsável"
+                value={ownerId ?? D4_NO_PERSON}
+                onValueChange={(v) => setOwnerId(v === D4_NO_PERSON ? null : v)}
+              />
+            </D4Field>
+            <D4Field label="Canal preferido" hint="Dado pendente">
+              <D4Select aria-label="Canal preferido" disabled options={[{ value: "", label: "Não informado" }]} value="" />
+            </D4Field>
+          </div>
+          <fieldset className="d4-cf-tags">
+            <legend className="d4-fld-label">Tags{selectedTagIds.length > 0 ? ` (${selectedTagIds.length})` : ""}</legend>
+            <div className="d4-cf-chips">
+              {availableTags.length === 0 ? <span className="d4-meta">Nenhuma tag ainda. Crie a primeira abaixo.</span> : null}
+              {availableTags.slice(0, 40).map((t) => (
+                <button key={t.id} type="button" className="d4-chip" aria-pressed={tagSet.has(t.id)} onClick={() => toggleTag(t.id)}>
+                  <i className="d4-cf-dot" style={{ background: t.color ?? "var(--primary)" }} aria-hidden />
+                  <span>{t.name}</span>
+                </button>
+              ))}
+            </div>
+            <div className="d4-cf-newtag">
+              <D4Input
+                aria-label="Nova tag"
+                value={newTag}
+                onChange={(e) => setNewTag(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    void handleCreateTag();
+                  }
+                }}
+                placeholder="Nova tag"
+                autoComplete="off"
+              />
+              <button type="button" className="d4-btn" disabled={!newTag.trim() || creatingTag} onClick={() => void handleCreateTag()}>
+                <IconPlus aria-hidden />
+                <span>Adicionar</span>
+              </button>
+            </div>
+          </fieldset>
+        </form>
+      ) : (
       <form id="contact-form-sheet" onSubmit={handleSubmit} className="flex flex-col gap-4">
         <label className="block">
           <span className={formLabelClass}>Nome *</span>
@@ -2008,6 +2472,7 @@ export function ContactFormDialog({
           </div>
         </div>
       </form>
+      )}
     </FormDialog>
   );
 }

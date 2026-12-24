@@ -95,11 +95,11 @@ describe.each(CASES)("atalho antigo = atalho novo · $name", (c) => {
     expect(pick(ui, true, /^Período/, label, "radio")).toEqual(pick(ui, false, /^Período/, label));
   });
 
-  it.each([["Hoje", "Hoje"], ["Últimos 7 dias", "Últimos 7 dias"], ["Últimos 30 dias", "Últimos 30 dias"], ["Mês atual", "Este mês"]])("Dashboard guarda a chave: %s", (old, next) => {
+  it.each([["Hoje", "Hoje"], ["Últimos 7 dias", "Últimos 7 dias"], ["Últimos 30 dias", "Últimos 30 dias"], ["Mês atual", "Mês atual"]])("Dashboard guarda a chave: %s", (old, next) => {
     freeze(c);
     const filters = { ...DEFAULT_DASHBOARD_FILTERS, period: "custom", startDate: "2026-05-01", endDate: "2026-05-02" } as DashboardFiltersState;
     const a = pick<Partial<DashboardFiltersState>>((on) => <DashboardPeriodPanel filters={filters} onPatch={on} />, false, null, old, "option");
-    const b = pick<Partial<DashboardFiltersState>>((on) => <DashboardPeriodD4 filters={filters} onPatch={on} />, true, /^Período/, next, "radio");
+    const b = pick<Partial<DashboardFiltersState>>((on) => <DashboardPeriodD4 filters={filters} onPatch={on} />, true, /^Filtrar por período/, old, "menuitemradio");
     expect(b).toEqual(a);
   });
 
@@ -114,25 +114,25 @@ describe.each(CASES)("atalho antigo = atalho novo · $name", (c) => {
 });
 
 describe("regras de cada tela", () => {
-  it("Dashboard: dias escolhidos à mão viram custom, mesmo quando coincidem com um atalho", () => {
+  it("Dashboard: Personalizado abre De/Até; Aplicar grava custom, mesmo quando coincide com um atalho", () => {
     const onPatch = vi.fn();
     setD4(true);
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 11, 19, 12));
     render(<DashboardPeriodD4 filters={DEFAULT_DASHBOARD_FILTERS} onPatch={onPatch} />);
-    const trigger = screen.getByRole("button", { name: "Período: Hoje" });
+    const trigger = screen.getByRole("button", { name: "Filtrar por período: Hoje" });
     expect(trigger.hasAttribute("data-on")).toBe(false);
     fireEvent.click(trigger);
-    fireEvent.click(document.querySelector('[data-iso="2026-12-13"]')!);
+    expect(screen.getAllByRole("menuitemradio").map((r) => r.textContent)).toEqual(["Hoje", "Últimos 7 dias", "Últimos 30 dias", "Mês atual", "Personalizado"]);
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Personalizado" }));
     expect(onPatch).not.toHaveBeenCalled();
-    fireEvent.click(document.querySelector('[data-iso="2026-12-19"]')!);
+    fireEvent.change(screen.getByLabelText("De"), { target: { value: "2026-12-13" } });
+    fireEvent.change(screen.getByLabelText("Até"), { target: { value: "2026-12-19" } });
+    fireEvent.click(screen.getByRole("button", { name: "Aplicar" }));
     expect(onPatch.mock.calls).toEqual([[{ period: "custom", startDate: "2026-12-13", endDate: "2026-12-19" }]]);
     cleanup();
     render(<DashboardPeriodD4 filters={{ ...DEFAULT_DASHBOARD_FILTERS, period: "custom", startDate: "2026-12-13", endDate: "2026-12-19" }} onPatch={onPatch} />);
-    expect(screen.getByRole("button", { name: "Período: 13 a 19 dez" }).getAttribute("data-on")).toBe("true");
-    fireEvent.click(screen.getByRole("button", { name: /^Período/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Voltar ao padrão" }));
-    expect(onPatch).toHaveBeenLastCalledWith({ period: "today", startDate: undefined, endDate: undefined });
+    expect(screen.getByRole("button", { name: "Filtrar por período: 13 a 19 dez" }).getAttribute("data-on")).toBe("true");
   });
 
   it("Funil: cada data grava no seu campo; limpar tira o filtro e uma data só vale", () => {
@@ -186,7 +186,7 @@ describe("Relatórios: endereço da chamada", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 11, 19, h, 30));
     const urls: string[] = [];
-    vi.stubGlobal("fetch", vi.fn(async (u: string) => { urls.push(String(u)); return new Response("{}", { status: 500 }); }));
+    vi.stubGlobal("fetch", vi.fn(async (u: string) => { if (/\/api\/reports\/messaging/.test(String(u))) urls.push(String(u)); return new Response("{}", { status: 500 }); }));
     const load = async (d4: boolean) => {
       setD4(d4);
       urls.length = 0;

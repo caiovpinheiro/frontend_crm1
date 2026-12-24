@@ -640,7 +640,7 @@ function ServiceTimeRanking({
             className="d4-dz-dp"
             role="list"
             aria-label="Tempo médio de atendimento por atendente"
-            style={{ "--d4-dz-c": color } as React.CSSProperties}
+            style={{ "--d4-dz-c": "var(--primary)" } as React.CSSProperties}
           >
             {visible.map((r) => {
               const mean = r.serviceMeanMs ?? 0;

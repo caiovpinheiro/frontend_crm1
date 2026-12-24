@@ -1,7 +1,7 @@
 "use client";
 
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
-import { D4Hint } from "@/components/crm/d4/d4-hint";
+import { D4State } from "@/components/crm/d4/d4-state";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { Check, LayoutDashboard, Move, Plus } from "lucide-react";
@@ -9,7 +9,9 @@ import {
   IconBriefcase,
   IconCheck,
   IconHeadset,
+  IconLayoutDashboard,
   IconLayoutGrid,
+  IconSearch,
   IconPlus,
 } from "@tabler/icons-react";
 
@@ -734,9 +736,9 @@ function ManagerHome({
   const d4Head = d4 ? (
     <D4PageHeader
       as="header"
-      className="d4-ph-tight"
+      className="d4-ph-tight d4-dz-head"
       title="Dashboard"
-      subtitle={d4Sub ? <D4Hint text={d4Sub} /> : undefined}
+      hint={d4Sub || undefined}
       center={filterBar}
       period={
         <>
@@ -783,6 +785,18 @@ function ManagerHome({
     </div>
       }
       tools={
+      <>
+      {/* Lupa do protótipo (busca global): ainda não existe na nova interface; desligada, sem inventar ação. */}
+      <button
+        type="button"
+        className="d4-btn"
+        data-variant="icon"
+        disabled
+        aria-label="Busca global"
+        title="Busca global: ainda não disponível na nova interface"
+      >
+        <IconSearch aria-hidden="true" />
+      </button>
       <button
         type="button"
         className="d4-btn d4-dz-org"
@@ -792,15 +806,7 @@ function ManagerHome({
         {organizing ? <IconCheck aria-hidden="true" /> : <IconLayoutGrid aria-hidden="true" />}
         <span>{organizing ? "Concluir organização" : "Organizar"}</span>
       </button>
-      }
-      menu={
-      transfer.items.length ? (
-        <PageActionsMenu
-          aria-label="Mais ações do dashboard"
-          className="d4-dz-more"
-          items={transfer.items}
-        />
-      ) : undefined
+      </>
       }
       primary={
       <button
@@ -868,6 +874,10 @@ function ManagerHome({
         <AppLoading variant="inline" className="min-h-0 flex-1" />
       ) : isDeals ? (
         <>
+          {d4 && grid.hydrated && grid.layout.length === 0 ? (
+            // Protótipo `d4-dash.js` view(): sem cards no painel.
+            <DashboardEmptyD4 onAdd={() => setAddCardOpen(true)} />
+          ) : null}
           <SortableWidgetGrid
             layout={grid.layout}
             onLayoutChange={grid.setLayout}
@@ -875,6 +885,13 @@ function ManagerHome({
             organizing={organizing}
             labels={cardLabels}
             onRemove={grid.removeWidget}
+            onDoneOrganizing={() => setOrganizing(false)}
+            d4Actions={transfer.items.map((it) => (
+              <button key={it.label} type="button" className="d4-btn" onClick={it.onClick}>
+                {it.icon}
+                <span>{it.label}</span>
+              </button>
+            ))}
             render={(id) => {
               if (id === "usage") {
                 // Sem resposta ainda: esqueleto, não "Sem uso hoje".
@@ -1094,6 +1111,24 @@ function ManagerHome({
         </>
       )}
     </Shell>
+  );
+}
+
+/** Protótipo `d4-dash.js` view(): "Nenhum card no painel" quando o painel fica sem cards. */
+export function DashboardEmptyD4({ onAdd }: { onAdd: () => void }) {
+  return (
+    <D4State
+      kind="empty"
+      icon={IconLayoutDashboard}
+      title="Nenhum card no painel"
+      text="Use Adicionar card para inserir gráficos prontos."
+      actions={
+        <button type="button" className="d4-btn d4-btn-primary" onClick={onAdd}>
+          <IconPlus aria-hidden="true" />
+          <span>Adicionar card</span>
+        </button>
+      }
+    />
   );
 }
 

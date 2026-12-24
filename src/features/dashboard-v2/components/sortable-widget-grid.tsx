@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import GridLayout, { useContainerWidth, verticalCompactor } from "react-grid-layout";
-import { FoldVertical, GripVertical, MoreVertical, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, FoldVertical, GripVertical, MoreVertical, Trash2 } from "lucide-react";
 
 import {
   DropdownMenu,
@@ -197,6 +197,8 @@ export function SortableWidgetGrid({
   persistEnabled = true,
   organizing = false,
   onRemove,
+  onDoneOrganizing,
+  d4Actions,
 }: {
   layout: Layout;
   /**
@@ -210,6 +212,10 @@ export function SortableWidgetGrid({
   persistEnabled?: boolean;
   organizing?: boolean;
   onRemove?: (id: string) => void;
+  /** Só D4: "Concluir organização" da faixa azul (protótipo `dz-org-help`). */
+  onDoneOrganizing?: () => void;
+  /** D4: ações extras (importar/exportar layout) na faixa do modo Organizar. */
+  d4Actions?: React.ReactNode;
 }) {
   const { confirm, dialog: confirmDialog } = useConfirm();
   // Abaixo do desktop não há grid em pixels: grade CSS fluida (ver fluid-grid.ts).
@@ -346,6 +352,64 @@ export function SortableWidgetGrid({
     commit(fitLayoutToContent(layoutRef.current, heights), "user");
   }
 
+  /**
+   * Setas da barra do card (D4): troca o card com o vizinho na ordem de leitura (linha, coluna) e
+   * reempacota as linhas de 12 colunas. Grava como mudança da pessoa (`user`), igual ao arrastar.
+   */
+  function moveCard(id: string, dir: -1 | 1) {
+    const order = [...layoutRef.current]
+      .filter((item) => item.i !== "stages")
+      .sort((a, b) => a.y - b.y || a.x - b.x);
+    const at = order.findIndex((item) => item.i === id);
+    const to = at + dir;
+    if (at < 0 || to < 0 || to >= order.length) return;
+    [order[at], order[to]] = [order[to], order[at]];
+    let x = 0;
+    let y = 0;
+    let rowH = 0;
+    const placed = new Map<string, { x: number; y: number }>();
+    for (const item of order) {
+      if (x + item.w > DASHBOARD_GRID_COLS) {
+        y += rowH;
+        x = 0;
+        rowH = 0;
+      }
+      placed.set(item.i, { x, y });
+      x += item.w;
+      rowH = Math.max(rowH, item.h);
+    }
+    commit(
+      layoutRef.current.map((item) => (placed.has(item.i) ? { ...item, ...placed.get(item.i)! } : item)),
+      "user",
+    );
+  }
+
+  /** Barra por card da D4: alça, nome, ▲ ▼ e ⋮ (protótipo `.dz-org`). */
+  function d4Bar(id: string) {
+    const label = labels[id] ?? id;
+    const first = ids[0] === id;
+    const last = ids[ids.length - 1] === id;
+    return (
+      <div data-grid-toolbar="" className="d4-dz-orgbar" data-dashboard-no-drag>
+        <button
+          type="button"
+          className={cn(DASHBOARD_GRID_GRIP_CLASS, DASHBOARD_GRID_DRAG_SURFACE, "d4-dz-orgbtn cursor-grab active:cursor-grabbing")}
+          aria-label={`Mover ${label}`}
+        >
+          <GripVertical aria-hidden="true" />
+        </button>
+        <span className="d4-dz-orglabel">{label}</span>
+        <button type="button" className="d4-dz-orgbtn" aria-label={`Mover ${label} para cima`} disabled={first} onClick={() => moveCard(id, -1)}>
+          <ChevronUp aria-hidden="true" />
+        </button>
+        <button type="button" className="d4-dz-orgbtn" aria-label={`Mover ${label} para baixo`} disabled={last} onClick={() => moveCard(id, 1)}>
+          <ChevronDown aria-hidden="true" />
+        </button>
+        {menuFor(id, "d4-dz-orgbtn")}
+      </div>
+    );
+  }
+
   function menuFor(id: string, triggerClassName?: string) {
     if (!onRemove) return undefined;
     return (
@@ -388,7 +452,7 @@ export function SortableWidgetGrid({
               data-grid-edit-outline=""
               className="pointer-events-none absolute inset-0 z-10 rounded-xl ring-1 ring-inset ring-primary/40"
             />
-            <WidgetEditToolbar
+            {d4 ? d4Bar(id) : <WidgetEditToolbar
               grip={
                 <button
                   type="button"
@@ -404,7 +468,7 @@ export function SortableWidgetGrid({
                 </button>
               }
               menu={menuFor(id, TOOLBAR_ACTION_CLASS)}
-            />
+            />}
           </>
         ) : null}
       </div>
@@ -428,7 +492,7 @@ export function SortableWidgetGrid({
               >
                 {render(id)}
                 {organizing ? (
-                  <WidgetEditToolbar menu={menuFor(id, TOOLBAR_ACTION_CLASS)} />
+                  d4 ? d4Bar(id) : <WidgetEditToolbar menu={menuFor(id, TOOLBAR_ACTION_CLASS)} />
                 ) : null}
               </div>
             );
@@ -454,9 +518,24 @@ export function SortableWidgetGrid({
   return (
     <div
       ref={containerRef}
-      className={cn("negocios-grid relative min-w-0", organizing && "is-organizing")}
+      className={cn("negocios-grid relative min-w-0", organizing && "is-organizing", organizing && d4 && "d4-dz-orgmode")}
     >
-      {organizing ? (
+      {organizing && d4 ? (
+        <div className="d4-dz-orghelp" role="note">
+          <GripVertical aria-hidden="true" />
+          <p>Arraste os cards ou use as setas para reordenar. Puxe o canto inferior direito para redimensionar.</p>
+          <button type="button" className="d4-btn d4-dz-fit" onClick={fitHeightsToContent}>
+            <FoldVertical aria-hidden="true" />
+            <span>Ajustar alturas ao conteúdo</span>
+          </button>
+          {d4Actions}
+          {onDoneOrganizing ? (
+            <button type="button" className="d4-btn d4-btn-primary" onClick={onDoneOrganizing}>
+              Concluir organização
+            </button>
+          ) : null}
+        </div>
+      ) : organizing ? (
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
           <p>
             Arraste o card (ou a alça ⋮⋮) para mover; puxe o canto inferior direito para
