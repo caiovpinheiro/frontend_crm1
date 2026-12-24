@@ -574,6 +574,8 @@ export function DealDetailPanel({
       return false
     }
   })
+  // D4 (protótipo d4-rs.js): lateral de 320 a 560 px; a conversa nunca fica abaixo de 400 px.
+  const sideMin = d4 ? 320 : SIDEBAR_WIDTH_MIN
   const d4Fluid = d4 && !widthTouched
   const asideWidth = d4Fluid ? d4DefaultSideWidth() : sidebarWidth
   const asideCol = d4Fluid ? "var(--d4-dws-side-w, 360px)" : `${sidebarWidth}px`
@@ -590,7 +592,7 @@ export function DealDetailPanel({
       let frame = 0
       const onMove = (ev: MouseEvent) => {
         const delta = (ev.clientX - startX) / d4Scale()
-        next = Math.min(SIDEBAR_WIDTH_MAX, Math.max(SIDEBAR_WIDTH_MIN, asideWidth + delta))
+        next = Math.min(SIDEBAR_WIDTH_MAX, Math.max(sideMin, asideWidth + delta))
         if (frame) return
         frame = requestAnimationFrame(() => {
           frame = 0
@@ -628,7 +630,7 @@ export function DealDetailPanel({
       window.addEventListener("mousemove", onMove)
       window.addEventListener("mouseup", onUp)
     },
-    [asideWidth],
+    [asideWidth, sideMin],
   )
 
   // Seções visíveis na aba ativa (Origem/Tags são fixos, fora daqui).
@@ -787,7 +789,9 @@ export function DealDetailPanel({
             style={
               !isMobile
                 ? {
-                    gridTemplateColumns: `var(--rs-side, ${asideCol}) 8px minmax(0, 1fr)`,
+                    gridTemplateColumns: d4
+                    ? `max(${sideMin}px, min(var(--rs-side, ${asideCol}), calc(100% - 420px))) 16px minmax(0, 1fr)`
+                    : `var(--rs-side, ${asideCol}) 8px minmax(0, 1fr)`,
                     gridTemplateRows: "minmax(0, 1fr)",
                   }
                 : undefined
@@ -1283,7 +1287,9 @@ export function DealDetailPanel({
           style={
             !crmOnly && !isMobile
               ? {
-                  gridTemplateColumns: `var(--rs-side, ${asideCol}) 8px minmax(0, 1fr)`,
+                  gridTemplateColumns: d4
+                    ? `max(${sideMin}px, min(var(--rs-side, ${asideCol}), calc(100% - 420px))) 16px minmax(0, 1fr)`
+                    : `var(--rs-side, ${asideCol}) 8px minmax(0, 1fr)`,
                   gridTemplateRows: "minmax(0, 1fr)",
                 }
               : undefined
@@ -2148,7 +2154,7 @@ export function DealDetailPanel({
             aria-label="Redimensionar painel de detalhes"
             aria-orientation="vertical"
             aria-valuenow={asideWidth}
-            aria-valuemin={SIDEBAR_WIDTH_MIN}
+            aria-valuemin={sideMin}
             aria-valuemax={SIDEBAR_WIDTH_MAX}
             tabIndex={0}
             onMouseDown={onResizeStart}
@@ -2176,16 +2182,32 @@ export function DealDetailPanel({
               }
             }}
             onKeyDown={(e) => {
-              if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return
+              // D4 (protótipo): Enter restaura; Home/End vão aos limites.
+              if (d4 && e.key === "Enter") {
+                e.preventDefault()
+                setWidthTouched(false)
+                try {
+                  window.localStorage.removeItem(SIDEBAR_WIDTH_STORAGE_KEY)
+                } catch {
+                  /* fail-silent */
+                }
+                return
+              }
+              const edge = d4 && (e.key === "Home" || e.key === "End")
+              if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && !edge) return
               e.preventDefault()
               const step = e.shiftKey ? 32 : 16
               const base = asideWidth
               setWidthTouched(true)
               setSidebarWidth(() => {
-                const next = Math.min(
+                const next = edge
+                  ? e.key === "Home"
+                    ? sideMin
+                    : SIDEBAR_WIDTH_MAX
+                  : Math.min(
                   SIDEBAR_WIDTH_MAX,
                   Math.max(
-                    SIDEBAR_WIDTH_MIN,
+                    sideMin,
                     base + (e.key === "ArrowRight" ? step : -step),
                   ),
                 )
@@ -2200,12 +2222,19 @@ export function DealDetailPanel({
                 return next
               })
             }}
-            className="group/handle relative flex cursor-col-resize items-center justify-center self-stretch rounded-full transition-colors hover:bg-[var(--brand-primary)]/15 focus-visible:bg-[var(--brand-primary)]/25 focus-visible:outline-none"
+            title={d4 ? "Arraste para ajustar a largura. Duplo clique restaura o padrão." : undefined}
+            className={
+              d4
+                ? "d4-grid-rs d4-dws-rs"
+                : "group/handle relative flex cursor-col-resize items-center justify-center self-stretch rounded-full transition-colors hover:bg-[var(--brand-primary)]/15 focus-visible:bg-[var(--brand-primary)]/25 focus-visible:outline-none"
+            }
           >
-            <span
-              aria-hidden
-              className="h-10 w-[3px] rounded-full bg-[var(--glass-border)] transition-colors group-hover/handle:bg-[var(--brand-primary)] group-focus-visible/handle:bg-[var(--brand-primary)]"
-            />
+            {d4 ? null : (
+              <span
+                aria-hidden
+                className="h-10 w-[3px] rounded-full bg-[var(--glass-border)] transition-colors group-hover/handle:bg-[var(--brand-primary)] group-focus-visible/handle:bg-[var(--brand-primary)]"
+              />
+            )}
           </div>
           )}
 

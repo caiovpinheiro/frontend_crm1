@@ -45,6 +45,7 @@ import { dealDetailKey } from "@/features/pipeline-v2/hooks/use-deal-detail";
 import { StageRibbon } from "@/components/sales-hub/stage-ribbon";
 import { flowStageToneD4 } from "@/components/sales-hub/deal-queue-item-d4";
 import { D4State } from "@/components/crm/d4";
+import { D4GridResizer } from "@/components/crm/d4/d4-grid-resizer";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { HubDealStageD4 } from "@/components/crm/deal-slots-d4";
 import { DealTagsD4 } from "@/features/pipeline-v2/extras/deal-tags-d4";
@@ -1044,6 +1045,11 @@ export function SalesHubView({
           />
         </div>
 
+        {/* D4: alça entre a fila e a conversa (protótipo `d4-rs.js`, 280–560; a conversa fica com 400 px ou mais). */}
+        {d4 ? (
+          <D4GridResizer k="flq" side="end" min={280} max={560} col=".d4-flq-col" chat=".d4-fl-chat" label="Redimensionar fila de negócios" />
+        ) : null}
+
         {/* Coluna 2 — Chat. Sem deal: empty state (fila continua ~300px).
             Com deal: conversa; com CRM: [fila | chat | aside].
             No mobile, detalhes abertos escondem o chat p/ a aside ocupar a tela. */}
@@ -1259,6 +1265,10 @@ export function SalesHubView({
             sem Sheet/scrim. Abre via briefcase ou mouse leave na borda direita.
             Mantida montada com deal ativo p/ slide-out (track 0 + transform)
             antes do colapso; no mobile some do fluxo quando fechada. */}
+        {/* D4: alça entre a conversa e os detalhes (320–560), só com o painel aberto. */}
+        {d4 && activeDeal && detailsOpen ? (
+          <D4GridResizer k="flp" side="start" min={320} max={560} col=".d4-fl-aside" chat=".d4-fl-chat" label="Redimensionar detalhes do negócio" onMouseEnter={handleAsideMouseEnter} onMouseLeave={handleAsideMouseLeave} />
+        ) : null}
         {activeDeal ? (
           <aside
             className={cn(

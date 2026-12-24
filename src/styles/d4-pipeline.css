@@ -1,0 +1,29 @@
+/* Nova interface (D4) · Pipeline (lote P): peças só do Pipeline.
+   Protótipo: d4-rs.css (alças de redimensionar). */
+
+/* ── Alça de redimensionar coluna (d4-grid-resizer.tsx; protótipo `.rs-h`) ──
+   Área de 16 px no meio do vão; pílula 4×40 que cresce a 64 e fica na cor primária no hover, foco e arrasto. */
+.ui-d4 .d4-fl-main { position: relative; }
+.ui-d4 .d4-grid-rs { position: absolute; z-index: 6; top: 0; left: 0; display: grid; place-items: center; width: 16px; height: 100%; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; cursor: col-resize; touch-action: none; -webkit-tap-highlight-color: transparent; transition: background-color var(--d-motion, 200ms) ease; }
+.ui-d4 .d4-grid-rs::before { content: ""; width: 4px; height: 40px; border-radius: 2px; background: color-mix(in oklab, var(--foreground) 16%, transparent); transition: height var(--d-motion, 200ms) ease, background-color var(--d-motion, 200ms) ease; }
+.ui-d4 .d4-grid-rs:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-grid-rs:focus-visible::before, .ui-d4 .d4-grid-rs[data-drag]::before { height: 64px; background: var(--primary); }
+.ui-d4 .d4-grid-rs[data-drag] { background: color-mix(in oklab, var(--primary) 12%, transparent); }
+@media (hover: hover) {
+  .ui-d4 .d4-grid-rs:hover { background: color-mix(in oklab, var(--primary) 12%, transparent); }
+  .ui-d4 .d4-grid-rs:hover::before { height: 64px; background: var(--primary); }
+}
+@media (pointer: coarse) {
+  .ui-d4 .d4-grid-rs { width: 24px; }
+  .ui-d4 .d4-grid-rs::before { height: 48px; }
+}
+/* Fila: a partir de 768 px. Detalhes: a partir de 1024 px (abaixo disso o painel é gaveta). */
+@media (max-width: 767px) {
+  .ui-d4 .d4-grid-rs { display: none; }
+}
+@media (max-width: 1023px) {
+  .ui-d4 .d4-grid-rs[data-rs="flp"] { display: none; }
+}
+
+/* Página do negócio: a alça é a coluna de 16 px da grade (vão total de 20 px), não fica por cima. */
+.ui-d4 .d4-dws-grid > .d4-dws-rs { position: relative; height: auto; align-self: stretch; }
