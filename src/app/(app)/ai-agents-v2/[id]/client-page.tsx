@@ -2042,6 +2042,7 @@ export default function AIAgentV2EditPage() {
             <div className="d4-ag-body">
               <AgentKpisD4 agentId={id} onReport={() => goFocus("relatorio")} onCompare={() => openTests("compare")} />
               <AgentHomeD4
+                agentId={id}
                 active={active}
                 lastVersion={lastVersion ?? 0}
                 changed={changedSincePublish}

@@ -134,7 +134,8 @@ describe("Automações (D4)", () => {
     expect(ok.getByText("Mensagem recebida")).toBeTruthy();
     expect(ok.getByText("98%")).toBeTruthy();
     expect(ok.getByText("1.284")).toBeTruthy();
-    expect(ok.getByRole("img", { name: "Fluxo com 4 passos" })).toBeTruthy();
+    expect(ok.queryByRole("img", { name: "Fluxo com 4 passos" })).toBeNull();
+    expect(ok.getByText("dado pendente")).toBeTruthy();
     expect(ok.getByRole("link", { name: "Editar fluxo Boas-vindas" }).getAttribute("href")).toBe("/automations/a1");
     await waitFor(() => expect(kpi("Ativas").textContent).toContain("2 de 4"));
     expect(kpi("Pausadas").textContent).toContain("2");
@@ -176,7 +177,10 @@ describe("Automações (D4)", () => {
     setup();
     const ok = await card("Boas-vindas");
     expect(screen.queryByRole("link", { name: /Nova automação/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Mais ações de automações" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Mais ações de automações" }));
+    expect(screen.getByRole("menuitem", { name: "Ver em lista" })).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: "Importar .json" })).toBeNull();
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
     expect(screen.queryByRole("switch")).toBeNull();
     // O aviso continua visível para quem só vê, mas sem Corrigir e Pausar.
     const callout = within(await screen.findByRole("region", { name: "Automações para corrigir" }));
@@ -283,7 +287,8 @@ describe("Automações (D4)", () => {
   it("tabela mantém as mesmas informações", async () => {
     setup();
     await card("Boas-vindas");
-    fireEvent.click(screen.getByRole("button", { name: "Tabela" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mais ações de automações" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Ver em lista" }));
     const row = within(screen.getByRole("link", { name: "Cobrança" }).closest("tr") as HTMLElement);
     expect(await row.findByText("Para corrigir")).toBeTruthy();
     expect(row.getByRole("switch", { name: "Pausar Cobrança" })).toBeTruthy();

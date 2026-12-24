@@ -105,7 +105,7 @@ afterEach(() => {
 });
 
 describe("Agentes de IA (D4)", () => {
-  it("cartão traz versão, números, uso do dia, modelo e gasto", async () => {
+  it("cartão traz versão, números e uso do dia, sem modelo nem gasto", async () => {
     await setup();
     const ana = within(await waitFor(() => card("Ana · Recepção")));
     expect(ana.getByText("v7 publicada")).toBeTruthy();
@@ -113,15 +113,15 @@ describe("Agentes de IA (D4)", () => {
     expect(ana.getByText("Ligado")).toBeTruthy();
     expect(ana.getByRole("switch", { name: "Desligar Ana · Recepção" }).getAttribute("aria-checked")).toBe("true");
     expect(ana.getByText("Responde sozinho · 3 assuntos")).toBeTruthy();
-    expect(ana.getByText("1 número de WhatsApp")).toBeTruthy();
-    expect(ana.getByText("32%")).toBeTruthy();
-    expect(await ana.findByText(/GPT-4\.1 mini · ≈ US\$ 1,84 hoje/)).toBeTruthy();
+    // A lista só traz a quantidade de números: o nome fica "dado pendente".
+    expect(ana.getByText("WhatsApp · dado pendente")).toBeTruthy();
+    expect(ana.queryByText("32%")).toBeNull();
+    expect(ana.queryByText(/US\$/)).toBeNull();
     expect(ana.getByRole("link", { name: "Abrir Ana · Recepção" }).getAttribute("href")).toBe("/ai-agents-v2/a1");
 
     const sup = within(card("Suporte"));
     expect(sup.getByText("v12 · com alterações")).toBeTruthy();
     expect(sup.getByText("Fase de teste · 2")).toBeTruthy();
-    expect(sup.getByText(/até US\$ 0,21 hoje/)).toBeTruthy();
 
     const pos = within(card("Pós-venda"));
     expect(pos.getByText("Nunca publicado")).toBeTruthy();
@@ -148,7 +148,7 @@ describe("Agentes de IA (D4)", () => {
   it("tabela continua disponível e a escolha é guardada", async () => {
     await setup();
     await waitFor(() => card("Suporte"));
-    fireEvent.click(screen.getByRole("button", { name: "Visualização" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mais ações" }));
     fireEvent.click(await screen.findByRole("menuitemradio", { name: "Tabela" }));
     const row = within(screen.getByRole("link", { name: "Ana · Recepção" }).closest("tr") as HTMLElement);
     expect(row.getByText("128 conversas")).toBeTruthy();

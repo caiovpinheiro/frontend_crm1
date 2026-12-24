@@ -139,7 +139,6 @@ export function AgentsListD4(props: AgentsListD4Props) {
           <AgentCard
             key={a.id}
             agent={a}
-            modelName={modelNameOf(a, props.modelNames)}
             toggling={props.togglingId === a.id}
             onToggle={props.onToggle}
             onDelete={props.onDelete}
@@ -158,6 +157,17 @@ export function AgentsListD4(props: AgentsListD4Props) {
           title="Agentes de IA"
           subtitle="Agentes que atendem, qualificam e chamam a equipe na hora certa"
           globalSearch={<D4Cmdk />}
+          menu={
+            <D4Menu
+              label="Mais ações"
+              menuLabel="Visualização da lista"
+              align="end"
+              items={[
+                { group: "Visualização", label: "Cartões", icon: IconLayoutGrid, checked: view === "cards", radio: true, onSelect: () => props.onViewChange("cards") },
+                { group: "Visualização", label: "Tabela", icon: IconLayoutList, checked: view === "tabela", radio: true, onSelect: () => props.onViewChange("tabela") },
+              ]}
+            />
+          }
           primary={newButton}
         />
 
@@ -246,17 +256,6 @@ export function AgentsListD4(props: AgentsListD4Props) {
                     </button>
                   ))}
                 </div>
-                <div className="d4-ag-end">
-                  <D4Menu
-                    label="Visualização"
-                    menuLabel="Visualização da lista"
-                    align="end"
-                    items={[
-                      { label: "Cartões", icon: IconLayoutGrid, checked: view === "cards", radio: true, onSelect: () => props.onViewChange("cards") },
-                      { label: "Tabela", icon: IconLayoutList, checked: view === "tabela", radio: true, onSelect: () => props.onViewChange("tabela") },
-                    ]}
-                  />
-                </div>
               </div>
 
               {body}
@@ -310,7 +309,7 @@ function VersionBadge({ agent }: { agent: V2AgentRow }) {
   );
 }
 
-/** A lista só traz a quantidade de números; o nome e o telefone dependem da API. */
+/** A lista só traz a quantidade de números: o nome e o telefone ficam como "dado pendente" até a API devolvê-los. */
 function Channels({ agent }: { agent: V2AgentRow }) {
   const channels = agent.channelCount ?? 0;
   const testPhones = agent.testPhoneCount ?? 0;
@@ -319,7 +318,7 @@ function Channels({ agent }: { agent: V2AgentRow }) {
       {channels > 0 ? (
         <span className="d4-channel-chip" data-d4-channel="whatsapp">
           <IconBrandWhatsapp aria-hidden stroke={2} />
-          <span>{plural(channels, "número de WhatsApp", "números de WhatsApp")}</span>
+          <span>{channels === 1 ? "WhatsApp" : plural(channels, "números de WhatsApp", "números de WhatsApp")} · dado pendente</span>
         </span>
       ) : (
         <span className="d4-meta">Nenhum número de WhatsApp</span>
@@ -346,20 +345,17 @@ function PowerSwitch({ agent, pending, onToggle }: { agent: V2AgentRow; pending:
 
 function AgentCard({
   agent: a,
-  modelName,
   toggling,
   onToggle,
   onDelete,
 }: {
   agent: V2AgentRow;
-  modelName?: string;
   toggling: boolean;
   onToggle: (a: V2AgentRow) => void;
   onDelete: (a: V2AgentRow) => void;
 }) {
   const version = a.lastVersionNumber ?? 0;
   const themes = a.themeCount ?? 0;
-  const share = handoffShare(a);
   const href = `/ai-agents-v2/${a.id}`;
   return (
     <li className="d4-scard d4-ag-card" data-off={a.active ? undefined : ""}>
@@ -394,7 +390,6 @@ function AgentCard({
           <dt>Para a equipe hoje</dt>
           <dd>
             {version === 0 ? "—" : (a.handoffsToday ?? 0).toLocaleString("pt-BR")}
-            {version > 0 && share !== null ? <span className="d4-meta"> {share}%</span> : null}
           </dd>
         </div>
         <div>
@@ -402,10 +397,6 @@ function AgentCard({
           <dd>{version === 0 ? "—" : `v${version}`}</dd>
         </div>
       </dl>
-      <p className="d4-meta d4-ag-model" title={costTitle(a)}>
-        {modelName ? `${modelName} · ` : ""}
-        {costText(a)} hoje
-      </p>
       <div className="d4-scard-foot">
         <span>Alterado {relativeTime(a.updatedAt)}</span>
         <span className="d4-tk-spacer" />

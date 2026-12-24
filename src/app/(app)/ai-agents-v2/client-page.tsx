@@ -43,7 +43,7 @@ import { cn } from "@/lib/utils";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
-import { fetchAgents } from "./agents-api";
+import { fetchAgents, fetchModelNames } from "./agents-api";
 import { AgentsListD4 } from "./agents-list-d4";
 import {
   formatUsdToday,
@@ -66,13 +66,6 @@ const PRESET_HINTS: Record<string, string> = {
 };
 // "Primeiros dias" cria etapas de acompanhamento que a tela ainda não edita.
 const HIDDEN_PRESETS = new Set(["onboarding"]);
-
-/** Nome dos modelos (catálogo da organização) para a coluna "Modelo". */
-async function fetchModelNames(): Promise<Map<string, string>> {
-  const res = await apiFetch("/api/ai-agents-v2/models");
-  const data = await parseApiResponse<{ models: Array<{ id: string; name: string }> }>(res, "Erro ao carregar os modelos.");
-  return new Map(data.models.map((m) => [m.id, m.name]));
-}
 
 async function fetchPresets(): Promise<V2Preset[]> {
   const res = await apiFetch("/api/ai-agents-v2/presets");

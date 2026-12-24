@@ -200,57 +200,38 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
         ))}
       </div>
       <span className="d4-tk-spacer" />
-      <div
-        className="d4-seg d4-ag-view"
-        role="group"
-        aria-label="Formato da lista"
-        data-tour="automations-view"
-      >
-        <button
-          type="button"
-          className="d4-seg-item"
-          aria-label="Cartões"
-          title="Cartões"
-          aria-pressed={view === "cards"}
-          onClick={() => props.onViewChange("cards")}
-        >
-          <IconLayoutGrid aria-hidden />
-        </button>
-        <button
-          type="button"
-          className="d4-seg-item"
-          aria-label="Tabela"
-          title="Tabela"
-          aria-pressed={view === "tabela"}
-          onClick={() => props.onViewChange("tabela")}
-        >
-          <IconLayoutList aria-hidden />
-        </button>
-      </div>
-      {props.can.create ? (
-        <D4Menu
-          className="d4-ag-more d4-au-more"
-          label="Mais ações de automações"
-          menuLabel="Ações de automações"
-          items={[
-            {
-              label: "Ir para Campanhas",
-              icon: IconSpeakerphone,
-              onSelect: () => router.push("/campaigns"),
-            },
-            ...(props.can.create
-              ? [
-                  {
-                    label: props.importing ? "Importando…" : "Importar .json",
-                    icon: IconUpload,
-                    disabled: props.importing,
-                    onSelect: props.onImport,
-                  },
-                ]
-              : []),
-          ]}
-        />
-      ) : null}
+      <D4Menu
+        className="d4-ag-more d4-au-more"
+        label="Mais ações de automações"
+        menuLabel="Ações de automações"
+        items={[
+          ...(phone
+            ? []
+            : [
+                {
+                  label: view === "cards" ? "Ver em lista" : "Ver em cartões",
+                  icon: view === "cards" ? IconLayoutList : IconLayoutGrid,
+                  onSelect: () =>
+                    props.onViewChange(view === "cards" ? "tabela" : "cards"),
+                },
+              ]),
+          {
+            label: "Ir para Campanhas",
+            icon: IconSpeakerphone,
+            onSelect: () => router.push("/campaigns"),
+          },
+          ...(props.can.create
+            ? [
+                {
+                  label: props.importing ? "Importando…" : "Importar .json",
+                  icon: IconUpload,
+                  disabled: props.importing,
+                  onSelect: props.onImport,
+                },
+              ]
+            : []),
+        ]}
+      />
     </div>
   );
 
@@ -701,7 +682,6 @@ function AutomationCardD4({
           <span>{problem}</span>
         </p>
       ) : null}
-      <Flow automation={a} max={5} />
       <dl className="d4-ag-stats">
         <div>
           <dt>Sucesso hoje</dt>
@@ -722,9 +702,7 @@ function AutomationCardD4({
           title="Dado pendente: a API de automações ainda não devolve o responsável"
         >
           <span className="d4-au-own-av" aria-hidden />
-          <span>
-            {plural(a.steps, "passo", "passos")}
-          </span>
+          <span className="d4-au-own-name">dado pendente</span>
         </span>
         <span className="d4-tk-spacer" />
         <Link

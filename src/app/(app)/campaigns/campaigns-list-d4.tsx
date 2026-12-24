@@ -322,6 +322,26 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
               <span>Segmentos</span>
             </Link>
           }
+          menu={
+            <D4Menu
+              label="Visualização e ordem"
+              menuLabel="Visualização, ordem e seção"
+              align="end"
+              items={[
+                { group: "Visualização", label: "Cartões", icon: IconLayoutGrid, checked: view === "cards", radio: true, onSelect: () => props.onViewChange("cards") },
+                { group: "Visualização", label: "Tabela", icon: IconLayoutList, checked: view === "tabela", radio: true, onSelect: () => props.onViewChange("tabela") },
+                ...SORT_KEYS.map((k) => ({
+                  group: "Ordenar por",
+                  label: SORT_LABEL[k],
+                  icon: IconArrowsSort,
+                  checked: props.sortKey === k,
+                  radio: true,
+                  onSelect: () => props.onSortChange(k),
+                })),
+                { group: "Seção", label: "Automações", icon: IconSpeakerphone, onSelect: () => router.push("/automations") },
+              ]}
+            />
+          }
           primary={newButton}
         />
 
@@ -383,24 +403,6 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
                     <IconRefresh aria-hidden />
                     <span>Atualizar</span>
                   </button>
-                  <D4Menu
-                    label="Visualização e ordem"
-                    menuLabel="Visualização, ordem e seção"
-                    align="end"
-                    items={[
-                      { group: "Visualização", label: "Cartões", icon: IconLayoutGrid, checked: view === "cards", radio: true, onSelect: () => props.onViewChange("cards") },
-                      { group: "Visualização", label: "Tabela", icon: IconLayoutList, checked: view === "tabela", radio: true, onSelect: () => props.onViewChange("tabela") },
-                      ...SORT_KEYS.map((k) => ({
-                        group: "Ordenar por",
-                        label: SORT_LABEL[k],
-                        icon: IconArrowsSort,
-                        checked: props.sortKey === k,
-                        radio: true,
-                        onSelect: () => props.onSortChange(k),
-                      })),
-                      { group: "Seção", label: "Automações", icon: IconSpeakerphone, onSelect: () => router.push("/automations") },
-                    ]}
-                  />
                 </div>
               </div>
 
