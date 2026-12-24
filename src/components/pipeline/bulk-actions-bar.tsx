@@ -402,13 +402,13 @@ export function BulkActionsBar({
                   },
                 ]
               : []),
+            // Protótipo (`bb` em d4-b.js): todos os botões da barra são secundários, sem cor em Ganho, Perdido e Excluir.
             { key: "tags", label: "Tags", icon: Tag, disabled: mutation.isPending, onSelect: () => setEditFieldsOpen(true) },
             { key: "fields", label: "Editar campos", icon: Pencil, disabled: mutation.isPending, onSelect: () => setEditFieldsOpen(true) },
             {
               key: "won",
               label: "Ganho",
               icon: Trophy,
-              tone: "success" as const,
               disabled: mutation.isPending,
               onSelect: () => mutation.mutate({ dealIds, action: "mark_won" }),
             },
@@ -416,7 +416,6 @@ export function BulkActionsBar({
               key: "lost",
               label: "Perdido",
               icon: XCircle,
-              tone: "danger" as const,
               disabled: mutation.isPending || lossMetaLoading,
               onSelect: () => {
                 if (lossReasonsActive) setLostOpen(true);
@@ -427,7 +426,6 @@ export function BulkActionsBar({
               key: "delete",
               label: "Excluir",
               icon: Trash2,
-              tone: "danger" as const,
               disabled: mutation.isPending,
               onSelect: () => setDeleteOpen(true),
             },
