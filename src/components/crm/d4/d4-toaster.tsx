@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { Toaster } from "sonner";
+import { toast, Toaster } from "sonner";
 import {
   IconAlertCircle,
   IconAlertTriangle,
@@ -79,6 +79,40 @@ function usePauseOnFocus(host: HTMLElement | null) {
   }, [host]);
 }
 
+/**
+ * Sem X (decisão do coordenador, 24/12): o aviso fecha com o dedo (swipe, do sonner), com clique
+ * nele ou com Esc quando o foco está nele. O botão de ação continua fazendo só a ação dele.
+ */
+function useDismissByClickOrEsc(host: HTMLElement | null) {
+  React.useEffect(() => {
+    if (!host) return;
+    const dismiss = (li: HTMLElement) => {
+      const title = li.querySelector("[data-title]")?.textContent ?? "";
+      const hit = toast.getToasts().find((t) => "title" in t && typeof t.title === "string" && t.title === title);
+      toast.dismiss(hit?.id);
+    };
+    const onClick = (e: MouseEvent) => {
+      const t = e.target as Element | null;
+      if (!t || t.closest("[data-button], [data-cancel], a, button")) return;
+      const li = t.closest<HTMLElement>("[data-sonner-toast]");
+      if (li) dismiss(li);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      const li = (e.target as Element | null)?.closest?.<HTMLElement>("[data-sonner-toast]");
+      if (!li) return;
+      e.stopPropagation();
+      dismiss(li);
+    };
+    host.addEventListener("click", onClick);
+    host.addEventListener("keydown", onKey);
+    return () => {
+      host.removeEventListener("click", onClick);
+      host.removeEventListener("keydown", onKey);
+    };
+  }, [host]);
+}
+
 export function D4Toaster() {
   const host = React.useSyncExternalStore(noopSubscribe, getHost, () => null);
   const top = useTopDialogNode();
@@ -99,6 +133,7 @@ export function D4Toaster() {
   }, [host]);
 
   usePauseOnFocus(host);
+  useDismissByClickOrEsc(host);
 
   if (!host) return null;
   return createPortal(
@@ -107,11 +142,10 @@ export function D4Toaster() {
       position={atTop ? "top-center" : "bottom-center"}
       theme="light"
       richColors={false}
-      closeButton
+      closeButton={false}
       offset={24}
-      mobileOffset={atTop ? { top: "calc(env(safe-area-inset-top, 0px) + 12px)", left: 12, right: 12 } : { bottom: 96, left: 12, right: 12 }}
+      mobileOffset={atTop ? { top: "calc(env(safe-area-inset-top, 0px) + 12px)", left: 12, right: 12 } : { bottom: 88, left: 12, right: 12 }}
       icons={ICONS}
-      toastOptions={{ closeButtonAriaLabel: "Fechar aviso" }}
     />,
     host,
   );

@@ -1,7 +1,7 @@
 import { toast } from "sonner";
 
 /** Quanto o "Desfazer" fica na tela (ms). Mais que um aviso comum: dá tempo de ler e decidir. */
-export const D4_UNDO_MS = 8000;
+export const D4_UNDO_MS = 7000;
 
 /**
  * Aviso com "Desfazer" por 8 s (ações leves usam isto no lugar de confirmação).

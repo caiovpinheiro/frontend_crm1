@@ -364,7 +364,9 @@
    da janela e o tom vai só no ícone, par `status-*-fg` sobre `status-*-soft` (conferido ≥ 4,5:1, claro e escuro). */
 .ui-d4 .d4-toast-host { display: contents; }
 .ui-d4 .d4-toaster { font-family: var(--font-sans); }
-.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] { --d4-toast-ic-bg: var(--d-tile); --d4-toast-ic-fg: var(--d-tile-fg); align-items: center; gap: 12px; min-height: 48px; padding: 6px 52px 6px 20px; border: 0; border-radius: 24px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-3); font: 500 0.875rem/1.25rem var(--font-sans); pointer-events: auto; }
+/* largura pelo texto (centrado na lista do sonner; translate não briga com o transform dele) e clique fecha */
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] { left: 50%; right: auto; width: max-content; max-width: min(560px, calc(100vw - 24px)); translate: -50% 0; cursor: pointer; }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] { --d4-toast-ic-bg: var(--d-tile); --d4-toast-ic-fg: var(--d-tile-fg); align-items: center; gap: 12px; min-height: 48px; padding: 6px 20px; border: 0; border-radius: 24px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-3); font: 500 0.875rem/1.25rem var(--font-sans); pointer-events: auto; }
 .ui-d4 .d4-toaster [data-sonner-toast][data-type="success"] { --d4-toast-ic-bg: var(--status-success-soft); --d4-toast-ic-fg: var(--status-success-fg); }
 .ui-d4 .d4-toaster [data-sonner-toast][data-type="error"] { --d4-toast-ic-bg: var(--status-danger-soft); --d4-toast-ic-fg: var(--status-danger-fg); }
 .ui-d4 .d4-toaster [data-sonner-toast][data-type="warning"] { --d4-toast-ic-bg: var(--status-warning-soft); --d4-toast-ic-fg: var(--status-warning-fg); }
