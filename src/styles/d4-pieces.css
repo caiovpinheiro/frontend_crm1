@@ -1307,10 +1307,10 @@
 .ui-d4 .d4-dl > :first-child > * { padding: 0 16px; }
 .ui-d4 .d4-dl > :first-child > ::after { display: none; }
 /* títulos como no protótipo: texto 500 na cor do texto; a seta só na coluna ordenada (e no hover/foco) */
-.ui-d4 .d4-dl > :first-child button[aria-sort] { padding: 0; color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); }
-.ui-d4 .d4-dl > :first-child button[aria-sort="none"] > svg { opacity: 0; }
-.ui-d4 .d4-dl > :first-child button[aria-sort="none"]:hover > svg,
-.ui-d4 .d4-dl > :first-child button[aria-sort="none"]:focus-visible > svg { opacity: 1; }
+.ui-d4 .d4-dl > :first-child button[data-sort] { padding: 0; color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-dl > :first-child button[data-sort="none"] > svg { opacity: 0; }
+.ui-d4 .d4-dl > :first-child button[data-sort="none"]:hover > svg,
+.ui-d4 .d4-dl > :first-child button[data-sort="none"]:focus-visible > svg { opacity: 1; }
 .ui-d4 .d4-dl > [data-d4-part="list-row"] { position: relative; padding: 8px 0; column-gap: 0; border-radius: 16px; }
 .ui-d4 .d4-dl > :first-child,
 .ui-d4 .d4-dl > [data-d4-part="list-row"] { grid-template-columns: var(--d4-dl-now, var(--d4-dl-cols)); }
@@ -1331,7 +1331,7 @@
 /* Valor alinhado à direita (protótipo `td.num`), título incluído */
 @media (min-width: 761px) {
   .ui-d4 .d4-dl [data-d4-col="value"] { text-align: right; }
-  .ui-d4 .d4-dl > :first-child > [data-d4-col="value"] button[aria-sort] { flex-direction: row; justify-content: flex-end; }
+  .ui-d4 .d4-dl > :first-child > [data-d4-col="value"] button[data-sort] { flex-direction: row; justify-content: flex-end; }
 }
 @media (min-width: 1101px) and (max-width: 1520px) {
   .ui-d4 .d4-dl > * { --d4-dl-now: var(--d4-dl-cols-lg); }
