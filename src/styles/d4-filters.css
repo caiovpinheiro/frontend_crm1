@@ -13,6 +13,9 @@
   .ui-d4 .d4-fp[data-d4-part="dlg-panel"]:not(.d4-fp-tall) { position: fixed; top: 12px; right: 12px; bottom: 12px; width: min(420px, calc(100vw - 24px)); max-width: none; height: auto; max-height: none; margin: 0; border-radius: var(--radius-shell); }
   .ui-d4 .d4-fp[data-d4-part="dlg-panel"]:not(.d4-fp-tall) .d4-fp-grid { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-fp[data-d4-part="dlg-panel"]:not(.d4-fp-tall) .d4-fp-card { --d4-fp-max: none; }
+  /* Funil na folha (d4-fp-sheet): três botões no rodapé; a contagem sobe para a linha de cima */
+  .ui-d4 .d4-fp-sheet .d4-fp-foot.d4-fp-foot.d4-fp-foot { flex-wrap: wrap; justify-content: flex-end; row-gap: 8px; }
+  .ui-d4 .d4-fp-sheet .d4-fp-foot.d4-fp-foot.d4-fp-foot > .d4-fp-status { flex: 1 1 100%; }
 }
 .ui-d4 .d4-fp-title { display: flex; align-items: center; gap: 8px; }
 .ui-d4 .d4-fp-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }

@@ -46,6 +46,11 @@ export interface D4FilterPanelProps {
    */
   layout?: "cards" | "free"
   /**
+   * Só `free`: no computador vira a folha lateral de 420 px (como os outros
+   * filtros D4), com o miolo rolando dentro dela; no celular nada muda.
+   */
+  sheet?: boolean
+  /**
    * Variante do Dashboard (protótipo `dlg` do d4-dash.js): uma coluna só, grupos sem cartão
    * (título e dica na mesma linha, etiquetas embaixo), busca no alto e "Limpar" + "Aplicar" no rodapé.
    */
@@ -75,6 +80,7 @@ export function D4FilterPanel({
   extraFooter,
   layout = "cards",
   stacked = false,
+  sheet = false,
   search,
   dialogRef,
   children,
@@ -129,7 +135,7 @@ export function D4FilterPanel({
         ref={dialogRef}
         aria-label={label}
         size={free && wide ? "2xl" : "md"}
-        panelClassName={cn("d4-fp", free && "d4-fp-tall d4-dlg-tall", !free && wide && "d4-fp-wide", stacked && "d4-fp-stack")}
+        panelClassName={cn("d4-fp", free && (sheet ? "d4-fp-sheet" : "d4-fp-tall d4-dlg-tall"), !free && wide && "d4-fp-wide", stacked && "d4-fp-stack")}
         bodyClassName={free ? "d4-fp-full" : undefined}
       >
         {body}

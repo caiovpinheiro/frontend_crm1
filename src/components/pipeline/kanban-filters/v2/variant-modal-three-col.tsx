@@ -14,6 +14,7 @@ import { IconCheck, IconChevronDown } from "@tabler/icons-react";
 import { IDLE_MINUTE_OPTIONS, idleMinutesLabel } from "@/lib/idle-leads";
 import { cn } from "@/lib/utils";
 import { useIsDesktop } from "@/hooks/use-media-query";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { TagChip } from "@/components/crm/tag-chip";
 import {
   FilterModalShell,
@@ -514,6 +515,7 @@ function PipelineFilterShell({
   onRequestSave,
   children,
   wide,
+  sheet,
 }: {
   onClose: () => void;
   draft: AdvancedDealFilters;
@@ -523,9 +525,11 @@ function PipelineFilterShell({
   onRequestSave?: (f: AdvancedDealFilters) => void;
   children: React.ReactNode;
   wide?: boolean;
+  sheet?: boolean;
 }) {
   return (
     <FilterModalShell
+      sheet={sheet}
       title="Filtros"
       labelledBy="Filtros do funil"
       count={draftCount}
@@ -571,6 +575,7 @@ export function FilterModalThreeCol({
     onApply,
   );
   const isDesktop = useIsDesktop();
+  const d4 = useUiD4Active();
   const draftCount = countPanelFilters(draft);
   const [middleTab, setMiddleTab] = React.useState<MiddleTab>("negocio");
   const middleScrollRef = React.useRef<HTMLElement>(null);
@@ -629,9 +634,13 @@ export function FilterModalThreeCol({
     </div>
   ) : null;
 
-  if (!isDesktop) {
+  // D4 no computador: a mesma lista empilhada do celular (todos os critérios)
+  // numa folha lateral de 420 px que rola por dentro. A clássica segue com as
+  // três colunas.
+  if (!isDesktop || d4) {
     return createPortal(
       <PipelineFilterShell
+        sheet={d4 && isDesktop}
         onClose={() => onOpenChange(false)}
         draft={draft}
         draftCount={draftCount}

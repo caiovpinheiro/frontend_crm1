@@ -358,6 +358,8 @@ interface FilterModalShellProps {
   onApply: () => void
   extraFooter?: ReactNode
   wide?: boolean
+  /** Só D4: folha lateral de 420 px no computador (ver `D4FilterPanel`). A clássica ignora. */
+  sheet?: boolean
   labelledBy?: string
   portalRef?: (node: HTMLDivElement | null) => void
   children: ReactNode
