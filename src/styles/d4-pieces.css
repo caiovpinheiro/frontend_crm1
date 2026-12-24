@@ -2643,8 +2643,6 @@
    Presos em (trilho + 4px, 60px do chão); sem fundo escurecido. Expandida: globals-v2.css. */
 .ui-d4 .d4-navpop { --d4-navpop-x: 72px; position: fixed; left: calc(var(--d4-navpop-x) + 4px); bottom: 60px; z-index: 90; display: flex; flex-direction: column; width: min(388px, calc(100vw - 24px)); max-height: calc(100dvh - 84px); overflow: auto; border-radius: 18px; background: var(--card); color: var(--card-foreground); box-shadow: 0 24px 56px -12px color-mix(in oklab, black 24%, transparent); }
 .ui-d4 .d4-navpop[data-kind="notifications"] { width: min(400px, calc(100vw - 24px)); }
-/* Mais e Notificações: colados no topo e crescem para baixo com o conteúdo (coordenador, 24/12) */
-.ui-d4 .d4-navpop[data-kind="more"], .ui-d4 .d4-navpop[data-kind="notifications"] { top: 24px; bottom: auto; }
 .ui-d4 .d4-navpop:focus { outline: none; }
 .ui-d4 .d4-navpop[data-kind="me"] { width: min(320px, calc(100vw - 24px)); }
 .ui-d4 .d4-navpop-head { display: flex; flex: none; align-items: center; gap: 8px; padding: 24px 24px 8px; }
