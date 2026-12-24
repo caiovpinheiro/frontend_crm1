@@ -855,6 +855,9 @@ export function DealDetailPanel({
     ? sortedFunnel.findIndex((s) => s.name === deal.stage)
     : -1
   const funnelTotal = sortedFunnel?.length ?? 0
+  // D4 no Flow: o painel já está dentro de `<aside aria-label="Detalhes do negócio">` (sales-hub-view);
+  // um segundo landmark igual, aninhado, confunde o leitor de tela (axe). Na página do negócio segue `<aside>`.
+  const PanelAside = d4 && crmOnly ? "div" : "aside"
   const funnelCurrent = currentSegIdx >= 0 ? currentSegIdx + 1 : 0
 
   // Mensagens default (mock alinhado ao DS) — usadas quando nao ha chatSlot.
@@ -1323,8 +1326,8 @@ export function DealDetailPanel({
           }
         >
           {(crmOnly || !isMobile || mobilePaneTab === "negocio") && (
-          <aside
-            aria-label="Detalhes do negócio"
+          <PanelAside
+            aria-label={d4 && crmOnly ? undefined : "Detalhes do negócio"}
             className={cn(
               "flex h-full min-h-0 flex-col overflow-hidden bg-[var(--glass-bg-overlay)] backdrop-blur-md",
               crmOnly
@@ -2173,7 +2176,7 @@ export function DealDetailPanel({
                   ContactAside do inbox, que ja tinha produtos arrastaveis. */}
             </div>
             )}
-          </aside>
+          </PanelAside>
           )}
 
           {/* Handle de resize — desktop/tablet only (oculto em crmOnly / gaveta) */}
