@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { IconX } from "@tabler/icons-react";
 
-import { anyLayerOpen, FOCUSABLE } from "@/components/crm/d4/d4-layer";
+import { anyLayerOpen } from "@/components/crm/d4/d4-layer";
 
 /**
  * Painel da barra lateral (protótipo d4.html `.dlg.nav-pop`): "Mais",
@@ -37,8 +37,9 @@ export function D4NavPop({
 
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const first = ref.current?.querySelector<HTMLElement>("[data-d4-autofocus]") ?? ref.current?.querySelector<HTMLElement>(FOCUSABLE);
-    first?.focus();
+    // Foco inicial no próprio painel (sem anel): quem abre com o mouse não vê anel num controle,
+    // e quem usa teclado chega ao primeiro controle com Tab. O leitor de tela lê o título.
+    ref.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || anyLayerOpen()) return;
       e.preventDefault();
@@ -68,7 +69,7 @@ export function D4NavPop({
   );
 
   return createPortal(
-    <div ref={ref} className="d4-navpop" data-kind={kind} role="dialog" aria-labelledby={titleId}>
+    <div ref={ref} className="d4-navpop" data-kind={kind} role="dialog" aria-labelledby={titleId} tabIndex={-1}>
       {head ? (
         head({ titleId, close })
       ) : (

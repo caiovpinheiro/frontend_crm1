@@ -627,6 +627,7 @@
   .ui-d4 .d4-tile > svg { width: 20px; height: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .ui-d4 .d4-sheet { animation: none; } }
+.ui-d4 .d4-sheet:focus { outline: none; }
 
 /* mapa de rolagem do quadro (protótipo .smap): colado à direita; no celular, logo acima da barra de baixo */
 .ui-d4 .d4-smap { right: 0; }
@@ -2642,6 +2643,9 @@
 .ui-d4 .d4-navpop .d4-tile-link > span:last-child { max-width: 100%; overflow-wrap: anywhere; }
 .ui-d4 .d4-navpop .d4-tile-link .d4-count { display: inline-grid; vertical-align: middle; }
 .ui-d4 .d4-tile { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 13px; background: var(--d-tile); color: var(--d-tile-fg); }
+/* Mais e Notificações: colados no topo e crescem para baixo com o conteúdo (coordenador, 24/12) */
+.ui-d4 .d4-navpop[data-kind="more"], .ui-d4 .d4-navpop[data-kind="notifications"] { top: 24px; bottom: auto; }
+.ui-d4 .d4-navpop:focus { outline: none; }
 .ui-d4 .d4-tile > svg { width: 20px; height: 20px; }
 /* Notificações (#dlg-notificacoes .nt-*) */
 .ui-d4 .d4-nt-head { display: flex; flex: none; align-items: flex-start; gap: 8px; padding: 18px 12px 8px 20px; }

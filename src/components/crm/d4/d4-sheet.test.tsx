@@ -36,7 +36,7 @@ describe("D4Sheet", () => {
     opener.focus();
     fireEvent.click(opener);
     expect(screen.getByRole("dialog", { name: "Mais" })).toBeTruthy();
-    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Item" }));
+    expect(document.activeElement).toBe(screen.getByRole("dialog", { name: "Mais" })); // foco na própria folha, sem anel
     fireEvent.keyDown(document, { key: "Escape" });
     expect(onClose).toHaveBeenCalled();
     expect(screen.queryByRole("dialog")).toBeNull();

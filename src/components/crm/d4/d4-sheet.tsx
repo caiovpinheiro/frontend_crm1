@@ -26,12 +26,13 @@ export function D4Sheet({
   // Devolve o foco a quem abriu a folha (Esc, fechar ou toque no fundo), como o <dialog> nativo faz.
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // Foco inicial na própria folha (sem anel); Tab leva ao primeiro controle.
+    ref.current?.focus();
     return () => {
       if (opener?.isConnected) opener.focus();
     };
   }, []);
   useEffect(() => {
-    ref.current?.querySelector<HTMLElement>(".d4-tile-link")?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
@@ -53,7 +54,7 @@ export function D4Sheet({
   return (
     <div className="d4-sheet-wrap">
       <button type="button" className="d4-sheet-backdrop" aria-label="Fechar" tabIndex={-1} onClick={onClose} />
-      <div ref={ref} className="d4-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId}>
+      <div ref={ref} className="d4-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         {head ? (
           head({ titleId, close })
         ) : (
