@@ -38,6 +38,16 @@ describe("AudioPlayer (D4)", () => {
     expect(screen.getByRole("button", { name: /Transcrever/ }).className).toBe("d4-aud-tr");
   });
 
+  it("linha do protótipo só com play, onda e duração; velocidade/baixar ficam na linha pequena embaixo", () => {
+    render(<AudioPlayer url="blob:audio-1" isOutgoing={false} />);
+    const row = document.querySelector(".d4-aud-row")!;
+    expect([...row.children].map((c) => ["d4-aud-play", "d4-aud-wave", "d4-aud-t"].find((k) => c.classList.contains(k)))).toEqual(["d4-aud-play", "d4-aud-wave", "d4-aud-t"]);
+    const more = document.querySelector(".d4-aud-x > .d4-aud-more")!;
+    expect(more.hasAttribute("data-on")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Velocidade de reprodução: 1x" }));
+    expect(more.hasAttribute("data-on")).toBe(true);
+  });
+
   it("erro da transcrição aparece como alerta com a mensagem da API", async () => {
     vi.stubGlobal(
       "fetch",
@@ -127,11 +137,20 @@ describe("Horário, legenda e mídia indisponível na bolha (D4)", () => {
     expect(document.querySelector("[data-bub-reserve]")).toBeTruthy();
   });
 
-  it("imagem com legenda não repete a legenda no título do cartão", () => {
-    const { title, sub } = show({ messageType: "image", mediaUrl: "https://cdn.example/a.jpg", content: "olha isso" });
-    expect(title).toBe("Imagem");
-    expect(sub).toBeUndefined();
+  it("imagem: prévia direta (protótipo .bub-img), sem cartão 'Imagem · Ver', legenda uma vez", () => {
+    show({ messageType: "image", mediaUrl: "https://cdn.example/a.jpg", content: "olha isso" });
+    const img = document.querySelector(".d4-bub-img > img") as HTMLImageElement;
+    expect(img.getAttribute("src")).toBe("https://cdn.example/a.jpg");
+    expect(img.getAttribute("loading")).toBe("lazy");
+    expect(screen.getByRole("button", { name: "Ampliar imagem" })).toBeTruthy();
+    expect(screen.queryByText("Ver")).toBeNull();
     expect(screen.getAllByText("olha isso")).toHaveLength(1);
+  });
+
+  it("imagem que não carrega vira estado discreto no mesmo quadro", () => {
+    show({ messageType: "image", mediaUrl: "https://cdn.example/a.jpg", content: "" });
+    fireEvent.error(document.querySelector(".d4-bub-img > img") as HTMLImageElement);
+    expect(document.querySelector(".d4-bub-img[data-err]")?.textContent).toContain("Imagem indisponível");
   });
 
   it("mídia indisponível: diz que não abriu e mantém a legenda ou o nome", () => {

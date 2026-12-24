@@ -316,7 +316,7 @@ function CaptionText({
     <TextWithMeta
       metaReserve={metaReserve}
       className={cn(
-        "text-[13px]",
+        "d4-bub-cap text-[13px]",
         !isOutgoing && "text-[var(--chat-bubble-received-text)]",
       )}
     >

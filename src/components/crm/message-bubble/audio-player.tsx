@@ -327,38 +327,44 @@ export function AudioPlayer({
           <span className="d4-aud-t">
             {playing || current > 0 ? fmtTime(current) : duration > 0 ? fmtTime(duration) : "--:--"}
           </span>
-          <button
-            type="button"
-            onClick={cycleSpeed}
-            disabled={!url}
-            className="d4-aud-rate"
-            aria-label={`Velocidade de reprodução: ${rate}x`}
-          >
-            {rate}x
-          </button>
-          {url ? (
-            <button
-              type="button"
-              onClick={downloadAudio}
-              disabled={downloading}
-              className="d4-aud-dl"
-              aria-label="Baixar áudio"
-              title="Baixar áudio"
-            >
-              {downloading ? <IconLoader2 aria-hidden className="animate-spin" /> : <IconDownload aria-hidden />}
-            </button>
-          ) : null}
         </div>
-        {url && !isCall && transcript.status !== "done" ? (
-          <button
-            type="button"
-            className="d4-aud-tr"
-            disabled={transcript.status === "loading"}
-            onClick={handleTranscribe}
-          >
-            {transcript.status === "loading" ? <IconLoader2 aria-hidden className="animate-spin" /> : <IconTextCaption aria-hidden />}
-            {transcript.status === "loading" ? "Transcrevendo…" : "Transcrever"}
-          </button>
+        {/* Recursos do CRM sem par no protótipo: linha pequena sob a onda, no
+            lugar do "Transcrição" do protótipo. Transcrever fica à vista;
+            velocidade e baixar aparecem com o mouse/foco (no toque, sempre). */}
+        {url ? (
+          <div className="d4-aud-x">
+            {!isCall && transcript.status !== "done" ? (
+              <button
+                type="button"
+                className="d4-aud-tr"
+                disabled={transcript.status === "loading"}
+                onClick={handleTranscribe}
+              >
+                {transcript.status === "loading" ? <IconLoader2 aria-hidden className="animate-spin" /> : <IconTextCaption aria-hidden />}
+                {transcript.status === "loading" ? "Transcrevendo…" : "Transcrever"}
+              </button>
+            ) : null}
+            <span className="d4-aud-more" data-on={rate !== 1 ? "" : undefined}>
+              <button
+                type="button"
+                onClick={cycleSpeed}
+                className="d4-aud-rate"
+                aria-label={`Velocidade de reprodução: ${rate}x`}
+              >
+                {rate}x
+              </button>
+              <button
+                type="button"
+                onClick={downloadAudio}
+                disabled={downloading}
+                className="d4-aud-dl"
+                aria-label="Baixar áudio"
+                title="Baixar áudio"
+              >
+                {downloading ? <IconLoader2 aria-hidden className="animate-spin" /> : <IconDownload aria-hidden />}
+              </button>
+            </span>
+          </div>
         ) : null}
         {transcript.status === "done" && transcript.text ? (
           <div className="d4-aud-txt">

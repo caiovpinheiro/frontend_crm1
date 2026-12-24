@@ -42,6 +42,7 @@ import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { IconBuilding, IconCircleCheck, IconLayoutSidebarRight } from "@tabler/icons-react";
 import { D4Badge, D4ChannelChip } from "@/components/crm/d4";
 import { ConversationResolveButton } from "@/features/inbox-v2/extras/conversation-resolve-button";
+import { ComposerAutomationsButtonD4 } from "@/features/inbox-v2/extras/composer-automations-d4";
 import { SignatureMenuRow } from "@/features/inbox-v2/extras/composer/signature-menu-row";
 import {
   ColumnResizer,
@@ -1153,6 +1154,16 @@ export default function InboxV2ClientPage({
                   dealId={firstDealId}
                   disabled={sendMessage.isPending}
                 />
+                {/* Protótipo (d4-jobs.js, "hd"): no celular a engrenagem das automações fica no cabeçalho. */}
+                {layout === "mobile" && activeContactId ? (
+                  <ComposerAutomationsButtonD4
+                    head
+                    contactId={activeContactId}
+                    contactName={contactAsideView?.name ?? activeRow.contact?.name ?? null}
+                    conversationId={conversationApiId}
+                    dealId={firstDealId}
+                  />
+                ) : null}
               </>
             ) : null}
             <WhatsappCallChip

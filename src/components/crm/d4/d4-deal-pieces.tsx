@@ -250,7 +250,7 @@ export function D4OwnerPill({
  */
 export function D4OwnerEmptyPill({ className }: { className?: string }) {
   return (
-    <span className={cn("d4-btn d4-owner", className)} data-empty="">
+    <span className={cn("d4-btn d4-owner", className)} data-empty="" title="Sem responsável">
       <span className="d4-owner-none" aria-hidden="true">
         <IconUser />
       </span>

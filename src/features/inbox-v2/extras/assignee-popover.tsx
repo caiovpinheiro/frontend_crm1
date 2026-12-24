@@ -146,7 +146,10 @@ export function AssigneePopover({
           aria-label={head ? `Responsável: ${cleanName || "ninguém"}` : undefined}
           title={
             head
-              ? "Responsável pela conversa"
+              ? // nova interface: o nome fica na dica quando a pílula aperta e mostra só o avatar
+                cleanName
+                ? `Responsável: ${cleanName}`
+                : "Responsável pela conversa"
               : cleanName
                 ? `Responsável: ${cleanName}`
                 : "Sem responsável"

@@ -35,19 +35,43 @@
 /* "Fixar painel" no cartão azul (protótipo ix-pin: 32 × 32; fixado = fundo claro de 18%) */
 .ui-d4 .d4-hero-acts .d4-ix-pin[aria-pressed="true"] { background: color-mix(in oklab, var(--d4-hero-fg) 18%, transparent); }
 
-/* cartão azul da Inbox: etapa e responsável sempre na mesma linha. A pílula do responsável nunca
-   corta (largura natural: avatar + nome inteiro, ou avatar vazio + "Sem responsável", como no Kanban);
-   quem cede espaço é o nome da etapa, que encolhe com reticências (nome completo na dica). */
+/* cartão azul da Inbox: cópia do protótipo (d4-b.css, .b-dhero). Etapa e responsável na mesma linha;
+   a etapa vai até 62% e encurta com reticências; o responsável até 50%. Cartão estreito (miolo ≤ 262px,
+   a lateral a 1440): o responsável vira só avatar + seta; o nome segue na dica e no nome acessível. */
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero { container: d4hero / inline-size; }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-line { flex-wrap: nowrap; }
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-stage { flex: 1 1 0; min-width: 0; max-width: none; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-stage { flex: 0 1 auto; min-width: 0; max-width: 62%; }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-stage button { max-width: 100%; min-width: 0; }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-stage button > span:not(.d4-sdot) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-stage button > svg { flex: none; }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-stage-static { display: flex; align-items: center; max-width: 100%; min-width: 0; }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-stage-static > span:not(.d4-sdot) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-stage-static > .d4-sdot { flex: none; }
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-own { flex: none; margin-left: auto; }
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-own .d4-owner { white-space: nowrap; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-own { display: flex; flex: 0 1 auto; min-width: 0; max-width: 50%; margin-left: auto; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-own button { display: flex; min-width: 0; max-width: 100%; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-own .d4-owner { min-width: 0; max-width: 100%; padding: 0 14px; gap: 8px; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-own .d4-owner > span:not(.d4-sr):not(.d4-avatar):not(.d4-owner-none) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-own .d4-owner > svg { flex: none; }
+@container d4hero (max-width: 262px) {
+  .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-own .d4-owner > span:not(.d4-sr):not(.d4-avatar):not(.d4-owner-none) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* cabeçalho da conversa: o nome do contato aparece inteiro; quem cede é a linha de baixo (empresa e Nº
+   encurtam primeiro; o chip do canal não encolhe) e, por último, o nome do responsável na pílula. */
+.ui-d4 .d4-ix-head .d4-ix-who { flex: 1 1 auto; }
+.ui-d4 .d4-ix-head .d4-ix-who > div { contain: inline-size; }
+.ui-d4 .d4-ix-head .d4-ix-who > div > .d4-ix-num { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* celular: os botões não cabem com o nome inteiro; como no protótipo, o nome encurta e os botões ficam */
+@media (min-width: 761px) {
+  .ui-d4 .d4-ix-head .d4-ix-acts { flex: 0 1000 auto; min-width: 0; }
+  .ui-d4 .d4-ix-head .d4-ix-own { flex: 0 1 auto; }
+  .ui-d4 .d4-ix-head .d4-ix-own > .d4-ix-own-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* engrenagem "Automações do contato" do campo de mensagem (protótipo d4-jobs.css .jb-auto-n) */
+.ui-d4 .d4-cp-field > .d4-cp-auto { position: relative; }
+.ui-d4 .d4-cp-auto-n { position: absolute; inset-block-start: 2px; inset-inline-end: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--radius-pill); background: var(--status-info); color: var(--primary-foreground, #fff); font: 600 0.6875rem/16px var(--font-sans); text-align: center; pointer-events: none; }
+.ui-d4 .d4-cp-auto-n[data-paused] { background: var(--status-warning); color: var(--foreground); }
 
 /* margem esquerda da página da Inbox: o protótipo põe o conteúdo a 96px da borda (trilho 72 + 24);
    aqui o trilho ocupa 84 + 20 de vão. Os 8px a mais iam para fora da conversa e escondiam o nome do
@@ -55,3 +79,14 @@
 @media (min-width: 768px) {
   .ui-d4 .d4-ix-page { margin-left: -8px; }
 }
+
+/* menu "+" do campo de mensagem com as peças D4 (protótipo: 283px, abre para cima a partir do "+") */
+.ui-d4 .d4-cp-menu { display: flex; flex-direction: column; width: max-content; }
+/* protótipo (d4-jobs.css): no celular a engrenagem sai do campo de mensagem (apertava o texto) */
+@media (max-width: 760px) { .ui-d4 .d4-cp-field > .d4-cp-auto { display: none; } }
+/* cabeçalho sem espaço para o nome do contato e o do responsável juntos (use-d4-head-own-fit):
+   a pílula fica só avatar + seta, como o protótipo faz quando aperta; o nome segue na dica e no aria-label */
+.ui-d4 .d4-ix-head[data-own-compact] .d4-ix-own .d4-ix-own-n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* engrenagem das automações no cabeçalho: só no celular (protótipo .jb-auto-hd) */
+.ui-d4 .d4-ix-acts > .d4-ix-auto { position: relative; }
+@media (min-width: 761px) { .ui-d4 .d4-ix-acts > .d4-ix-auto { display: none; } }
