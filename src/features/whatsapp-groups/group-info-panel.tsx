@@ -17,7 +17,10 @@ import {
   IconX as X,
 } from "@tabler/icons-react";
 
+import { D4Sheet } from "@/components/crm/d4/d4-sheet";
 import { ImageLightbox } from "@/components/crm/image-lightbox";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { resolveMediaUrl } from "@/components/crm/message-bubble/media-helpers";
 import { GroupGlyph } from "@/features/team-chat/avatar";
 import { cn } from "@/lib/utils";
@@ -50,6 +53,39 @@ export function GroupInfoPanel({
   onClose: () => void;
 }) {
   const [view, setView] = useState<"info" | GroupMediaTab>("info");
+  const d4 = useUiD4Active();
+  const phone = useMediaQuery("(max-width: 760px)");
+
+  const content =
+    view === "info" ? (
+      <InfoView
+        group={group}
+        memberCount={memberCount}
+        members={members}
+        onClose={onClose}
+        onOpenMedia={() => setView("media")}
+      />
+    ) : (
+      <MediaView group={group} tab={view} onTab={setView} onBack={() => setView("info")} onClose={onClose} />
+    );
+
+  // Nova interface no celular: folha de baixo D4 (fundo, Esc, foco de volta). O cabeçalho próprio
+  // do painel (voltar e fechar) fica; o título da folha é o do painel, para o leitor de tela.
+  if (d4 && phone) {
+    return (
+      <D4Sheet
+        title="Dados do grupo"
+        onClose={onClose}
+        head={({ titleId }) => (
+          <h2 id={titleId} className="d4-sr">
+            {view === "info" ? "Dados do grupo" : "Mídia, links e docs"}
+          </h2>
+        )}
+      >
+        <div className="orbita-block flex min-h-0 flex-col">{content}</div>
+      </D4Sheet>
+    );
+  }
 
   return (
     <>
@@ -60,17 +96,7 @@ export function GroupInfoPanel({
         className="fixed inset-0 z-30 bg-black/30 md:hidden"
       />
       <aside className="orbita-block fixed inset-y-0 right-0 z-40 flex w-[min(100%,360px)] flex-col border-l border-[var(--orbita-divider)] md:static md:z-auto md:h-full md:w-[360px] md:shrink-0">
-        {view === "info" ? (
-          <InfoView
-            group={group}
-            memberCount={memberCount}
-            members={members}
-            onClose={onClose}
-            onOpenMedia={() => setView("media")}
-          />
-        ) : (
-          <MediaView group={group} tab={view} onTab={setView} onBack={() => setView("info")} onClose={onClose} />
-        )}
+        {content}
       </aside>
     </>
   );

@@ -14,6 +14,8 @@ import {
 
 import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { FormDialog } from "@/components/ui/form-dialog";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { subscribeSSE } from "@/hooks/use-sse";
 import { fromShellBootstrap } from "@/lib/shell-bootstrap";
 
@@ -277,6 +279,7 @@ export function AgentStatusPopup({
   onSelect: (s: AgentOnlineStatus) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const d4 = useUiD4Active();
   // O modal precisa escapar do `NavRailV2` (DockProvider tem backdrop-blur,
   // que cria containing block pro `position: fixed` — sem o portal, o modal
   // ancora na rail de 72px e fica cortado na lateral). Renderizamos no body.
@@ -284,7 +287,8 @@ export function AgentStatusPopup({
   useEffect(() => setMounted(true), []);
 
   useEffect(() => {
-    if (!open) return;
+    // Nova interface: a janela D4 (<dialog>) já fecha com Esc e clique fora.
+    if (!open || d4) return;
     const onDown = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) onClose();
     };
@@ -297,9 +301,52 @@ export function AgentStatusPopup({
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keydown", onEsc);
     };
-  }, [open, onClose]);
+  }, [open, onClose, d4]);
 
   if (!open || !mounted) return null;
+
+  if (d4) {
+    return (
+      <FormDialog
+        open
+        onOpenChange={(next) => {
+          if (!next) onClose();
+        }}
+        title="Definir status"
+        description="Selecione sua disponibilidade para atendimento"
+        size="sm"
+      >
+        <div className="d4-st-list" role="radiogroup" aria-label="Status">
+          {STATUS_ORDER.map((value) => {
+            const meta = AGENT_STATUS_META[value];
+            const Icon = meta.icon;
+            const on = current === value;
+            return (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                className="d4-st-opt"
+                onClick={() => {
+                  onSelect(value);
+                  onClose();
+                }}
+              >
+                <span className="d4-st-dot" style={{ background: meta.color }} aria-hidden="true" />
+                <Icon className="d4-st-ic" aria-hidden="true" />
+                <span className="d4-st-txt">
+                  <span>{meta.label}</span>
+                  <span>{meta.description}</span>
+                </span>
+                {on ? <CircleCheck className="d4-st-ck" aria-hidden="true" /> : null}
+              </button>
+            );
+          })}
+        </div>
+      </FormDialog>
+    );
+  }
 
   return createPortal(
     <div

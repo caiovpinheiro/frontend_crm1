@@ -3887,3 +3887,24 @@
 .ui-d4 .d4-fn-main { grid-template-rows: auto minmax(0, 1fr); }
 .ui-d4 .d4-fn-scroll { display: flex; flex-direction: column; min-height: 0; }
 .ui-d4 .d4-fn-cols { flex: 1 1 auto; }
+
+/* Telefonia IP na janela D4 (softphone): abas em segmento, conteúdo embaixo */
+.ui-d4 .d4-tel-tabs { align-self: flex-start; width: max-content; max-width: 100%; height: var(--d-control); padding: 4px; }
+.ui-d4 .d4-tel-tabs > .d4-seg-item[aria-selected="true"] { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+.ui-d4 .d4-tel-tabs > .d4-seg-item > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-tel-body { min-width: 0; margin-top: 16px; }
+.ui-d4 .d4-tel-tabs > .d4-seg-item { width: auto; min-width: 0; gap: 6px; padding: 0 14px; }
+.ui-d4 .d4-tel-tabs > .d4-seg-item > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; } /* rótulo visível também no celular */
+/* Definir status do agente na janela D4 (opções como o menu de status do cartão do avatar) */
+.ui-d4 .d4-st-list { display: grid; gap: 6px; }
+.ui-d4 .d4-st-opt { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 14px; border: 0; border-radius: 14px; background: var(--d-work); color: var(--foreground); text-align: left; cursor: pointer; }
+.ui-d4 .d4-st-opt:hover { background: var(--d-chrome-hover); }
+.ui-d4 .d4-st-opt[aria-checked="true"] { background: var(--d-selected); outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
+.ui-d4 .d4-st-opt:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-st-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.ui-d4 .d4-st-ic { flex: none; width: 20px; height: 20px; color: var(--muted-foreground); }
+.ui-d4 .d4-st-opt[aria-checked="true"] .d4-st-ic, .ui-d4 .d4-st-ck { color: var(--primary-text); }
+.ui-d4 .d4-st-txt { display: grid; flex: 1; min-width: 0; }
+.ui-d4 .d4-st-txt > span:first-child { font: 600 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-st-txt > span:last-child { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-st-ck { flex: none; width: 20px; height: 20px; }
