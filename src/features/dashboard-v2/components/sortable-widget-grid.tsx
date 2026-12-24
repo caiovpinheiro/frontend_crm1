@@ -262,7 +262,9 @@ export function SortableWidgetGrid({
   const [naturalPx, setNaturalPx] = useState<ReadonlyMap<string, number>>(() => new Map());
   const layoutRef = useRef(layout);
   const flowRef = useRef(flow);
-  flowRef.current = flow;
+  useEffect(() => {
+    flowRef.current = flow;
+  }, [flow]);
   const gridRootRef = useRef<HTMLDivElement | null>(null);
   const interactingRef = useRef(false);
   const applyingRef = useRef(false);
@@ -346,10 +348,7 @@ export function SortableWidgetGrid({
   // D4: ao entrar em Organizar a barra do card ocupa o topo da célula; a exibição cresce o `h` (nada é
   // gravado) para o conteúdo não ficar cortado. Não encolhe nada; ao sair, a grade volta ao conteúdo.
   useEffect(() => {
-    if (!organizing || !d4 || disabled || !isDesktop || !mounted || !hasWidth) {
-      setOrgGrow((prev) => (prev.size === 0 ? prev : new Map()));
-      return undefined;
-    }
+    if (!organizing || !d4 || disabled || !isDesktop || !mounted || !hasWidth) return undefined;
     const t = setTimeout(() => {
       const natural = measureNaturalHeights(gridRootRef.current);
       const grow = new Map<string, number>();
@@ -362,7 +361,10 @@ export function SortableWidgetGrid({
       });
       setOrgGrow(grow);
     }, 400);
-    return () => clearTimeout(t);
+    return () => {
+      clearTimeout(t);
+      setOrgGrow((prev) => (prev.size === 0 ? prev : new Map()));
+    };
   }, [organizing, d4, disabled, isDesktop, mounted, hasWidth, extraPx]);
 
   async function requestRemove(id: string) {
