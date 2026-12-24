@@ -1251,6 +1251,7 @@ export function InboxFilterButton({
       clearDisabled={d4Count === 0 && sortIdFromFilters(draft) === DEFAULT_SORT_ID}
       label="Filtros de conversas"
       description="Cada escolha já vale na lista."
+      windowed
     >
       <D4FilterCard title="Ordenar">
         {SORT_OPTIONS.map((opt) => (

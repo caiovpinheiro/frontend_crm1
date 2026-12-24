@@ -51,6 +51,8 @@ export interface D4FilterPanelProps {
    * `matchCount` ausente: só "N critérios".
    */
   funnelFoot?: { matchCount?: number | null }
+  /** Computador: janela larga (protótipo da Inbox, #dlg-q1-filtros) em vez da folha de 420 px. */
+  windowed?: boolean
   /**
    * Variante do Dashboard (protótipo `dlg` do d4-dash.js): uma coluna só, grupos sem cartão
    * (título e dica na mesma linha, etiquetas embaixo), busca no alto e "Limpar" + "Aplicar" no rodapé.
@@ -82,6 +84,7 @@ export function D4FilterPanel({
   layout = "cards",
   stacked = false,
   funnelFoot,
+  windowed = false,
   search,
   dialogRef,
   children,
@@ -152,7 +155,7 @@ export function D4FilterPanel({
         ref={dialogRef}
         aria-label={label}
         size={free && wide ? "2xl" : "md"}
-        panelClassName={cn("d4-fp", free && "d4-fp-tall d4-dlg-tall", !free && wide && "d4-fp-wide", stacked && "d4-fp-stack")}
+        panelClassName={cn("d4-fp", free && "d4-fp-tall d4-dlg-tall", !free && wide && "d4-fp-wide", stacked && "d4-fp-stack", windowed && "d4-fp-win")}
         bodyClassName={free ? "d4-fp-full" : undefined}
       >
         {body}
