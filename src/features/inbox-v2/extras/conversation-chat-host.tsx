@@ -138,6 +138,12 @@ export interface ConversationChatHostProps {
   requireTabulationOnClose?: boolean;
   /** Ações à direita do header, ANTES do kebab (chips, toggles, gaveta…). */
   headerActionsSlot?: ReactNode;
+  /** D4: ações DEPOIS do kebab (Flow: botão "Negócio", como o protótipo `.b-fl-chead`). */
+  d4HeaderTrailingSlot?: ReactNode;
+  /** D4: itens no topo do ⋯ da conversa (recebe a função que fecha o menu). */
+  d4MenuLead?: (close: () => void) => ReactNode;
+  /** D4: texto ao lado do canal, no lugar do Nº (Flow: título do negócio, protótipo `.ix-who`). */
+  d4HeadContext?: string | null;
   /** FAB de ligação. `undefined` = `DealCallButton` quando há `dealId`;
    *  `null` = sem FAB. */
   floatingCallSlot?: ReactNode;
@@ -204,6 +210,9 @@ export function ConversationChatHost({
   departmentId,
   requireTabulationOnClose,
   headerActionsSlot,
+  d4HeaderTrailingSlot,
+  d4MenuLead,
+  d4HeadContext,
   floatingCallSlot,
   viewersSlot,
   transferSlot,
@@ -655,10 +664,14 @@ export function ConversationChatHost({
   const d4Head = d4Ui
     ? {
         sub:
-          contactChannel || conversationNumber != null ? (
+          contactChannel || conversationNumber != null || d4HeadContext ? (
             <>
               {contactChannel ? <D4ChannelChip channel={contactChannel} /> : null}
-              {conversationNumber != null ? (
+              {d4HeadContext ? (
+                <span className="d4-ix-ctx" title={d4HeadContext}>
+                  {d4HeadContext}
+                </span>
+              ) : conversationNumber != null ? (
                 <span className="d4-ix-num" title={`Conversa Nº ${conversationNumber}`}>
                   Nº {conversationNumber}
                 </span>
@@ -713,7 +726,7 @@ export function ConversationChatHost({
   ) : null;
 
   const headerActions =
-    headerActionsSlot || showActionsMenu || d4HeadActions ? (
+    headerActionsSlot || showActionsMenu || d4HeadActions || (d4Ui && d4HeaderTrailingSlot) ? (
       <>
         {headerActionsSlot}
         {d4HeadActions}
@@ -727,6 +740,7 @@ export function ConversationChatHost({
             onSearchInConversation={openSearch}
             onOpenFavorites={openFavorites}
             variant={d4Ui ? "d4" : undefined}
+            d4Lead={d4Ui ? d4MenuLead : undefined}
             d4Footer={
               d4Ui ? (
                 <SignatureMenuRow
@@ -738,6 +752,7 @@ export function ConversationChatHost({
             }
           />
         ) : null}
+        {d4Ui ? d4HeaderTrailingSlot : null}
       </>
     ) : undefined;
 

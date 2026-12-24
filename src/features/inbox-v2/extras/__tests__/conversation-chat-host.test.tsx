@@ -926,6 +926,23 @@ describe("ConversationChatHost — nova interface (D4) na página do negócio", 
     expect(lastComposer().variant).toBe("d4");
   });
 
+  it("d4 + ui-d4 (Flow): título do negócio no lugar do Nº, botão depois do ⋯ e itens no topo do ⋯", () => {
+    document.documentElement.classList.add("ui-d4");
+    const lead = () => <span>Conversas do contato</span>;
+    renderHost({
+      d4: true,
+      d4HeadContext: "Plano Anual — Stellar",
+      d4HeaderTrailingSlot: <span data-testid="trailing">Negócio</span>,
+      d4MenuLead: lead,
+    });
+    render(<div data-testid="sub2">{lastChatArea().d4.sub}</div>);
+    expect(screen.getByTestId("sub2").textContent).toContain("Plano Anual — Stellar");
+    expect(screen.getByTestId("sub2").textContent).not.toContain("Nº 42");
+    expect(lastKebab().d4Lead).toBe(lead);
+    const acts = screen.getByTestId("header-actions");
+    expect(acts.lastElementChild?.getAttribute("data-testid")).toBe("trailing");
+  });
+
   it("d4 + ui-d4: sem o botão flutuante de ligar (Ligar fica nas ações rápidas da ficha)", () => {
     document.documentElement.classList.add("ui-d4");
     renderHost({ d4: true });

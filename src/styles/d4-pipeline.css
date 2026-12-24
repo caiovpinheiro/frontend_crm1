@@ -52,3 +52,26 @@
   .ui-d4 .d4-flq-tools .d4-flq-sort, .ui-d4 .d4-flq-ref { position: relative; }
   .ui-d4 .d4-flq-tools .d4-flq-sort::after, .ui-d4 .d4-flq-ref::after { content: ""; position: absolute; inset: -6px 0; }
 }
+
+/* Cabeçalho da conversa no Flow: título do negócio ao lado do canal (protótipo `.ix-who > div > span`). */
+.ui-d4 .d4-ix-who > div > .d4-ix-ctx { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Canal sem pílula: ícone e "WhatsApp" 13/500 em cinza (protótipo `.b-chan`). */
+.ui-d4 .d4-fl-chat .d4-ix-who > div > .d4-channel-chip { height: 22px; padding: 0; background: transparent; font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-fl-chat .d4-ix-who > div > .d4-channel-chip > svg { margin-left: 0; }
+.ui-d4 .d4-fl-chat .d4-ix-who > div > .d4-channel-chip > span { color: var(--muted-foreground); }
+/* Com o painel aberto (conversa ~500 px) o protótipo mantém o avatar, o nome do canal e "Negócio" com texto
+   (no celular, abaixo de 460 px, ficam só os ícones). */
+@container d4conv (min-width: 460px) and (max-width: 500px) {
+  .ui-d4 .d4-fl-chat .d4-ix-head > .d4-avc, .ui-d4 .d4-fl-chat .d4-ix-head > .d4-avatar { display: inline-flex; }
+  .ui-d4 .d4-fl-chat .d4-ix-who > div > .d4-channel-chip { width: auto; justify-content: flex-start; }
+  .ui-d4 .d4-fl-chat .d4-ix-who > div > .d4-channel-chip > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .ui-d4 .d4-fl-chat .d4-ix-side-x { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}
+/* Sem o painel, a conversa vai até a borda (o 3º trilho fechado não deixa o vão de 20 px). */
+@media (min-width: 1024px) {
+  .ui-d4 .d4-fl-main > .d4-fl-aside { grid-row: 1; grid-column: 3; }
+  .ui-d4 .d4-fl-main > .d4-fl-chat { grid-row: 1; grid-column: 2; }
+  .ui-d4 .d4-fl-main:not([data-panel]) > .d4-fl-chat { grid-column: 2 / 4; }
+}
+/* As ações têm largura fixa (como no protótipo); quem encolhe é o nome, com reticências. */
+.ui-d4 .d4-fl-chat .d4-ix-head .d4-ix-acts { flex: none; }

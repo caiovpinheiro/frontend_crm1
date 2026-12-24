@@ -1072,7 +1072,7 @@ export function SalesHubView({
           onMouseLeave={handleChatPaneMouseLeave}
           className={cn(
             d4
-              ? "d4-dws-c d4-fl-chat flex min-h-0 min-w-0 flex-col overflow-hidden"
+              ? "d4-fl-chat flex min-h-0 min-w-0 flex-col overflow-hidden"
               : "flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--glass-border-subtle)] bg-[var(--glass-bg)] shadow-[var(--glass-shadow-sm)] backdrop-blur-md",
             // Mobile: sem deal a fila ocupa a tela; com deal o chat entra.
             !activeDeal && "hidden md:flex",
@@ -1162,21 +1162,46 @@ export function SalesHubView({
               onConversationReopened={handleConversationReopened}
               onResolved={handleConversationResolved}
               searchControlRef={chatSearchRef}
+              d4HeadContext={d4 ? (activeDeal?.title ?? detailDeal?.name ?? null) : null}
+              d4MenuLead={
+                // D4: "Ocultar eventos" já está no ⋯ (mesmo hook); aqui só "Conversas do contato".
+                d4 && contactConversations.length > 1
+                  ? (close) => (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        aria-haspopup="dialog"
+                        className="d4-menu-item"
+                        onClick={() => {
+                          close();
+                          setConvListOpen(true);
+                        }}
+                      >
+                        <MessagesIcon aria-hidden />
+                        <span>Conversas do contato</span>
+                      </button>
+                    )
+                  : undefined
+              }
+              d4HeaderTrailingSlot={
+                d4 ? (
+                  <button
+                    type="button"
+                    className="d4-btn d4-ix-side"
+                    aria-pressed={detailsOpen}
+                    title="Detalhes do negócio"
+                    onClick={() => setDetailsOpen((v) => !v)}
+                  >
+                    <IconLayoutSidebarRight aria-hidden />
+                    <span className="d4-ix-side-x">Negócio</span>
+                    <span className="d4-sr"> (detalhes do negócio)</span>
+                  </button>
+                ) : null
+              }
               headerActionsSlot={
                 <>
-                  {d4 ? (
-                    <button
-                      type="button"
-                      className="d4-btn d4-ix-tool"
-                      data-variant="ghost"
-                      aria-label={hideEvents ? "Mostrar eventos" : "Ocultar eventos"}
-                      title={hideEvents ? "Mostrar eventos" : "Ocultar eventos"}
-                      aria-pressed={hideEvents}
-                      onClick={toggleHideEvents}
-                    >
-                      {hideEvents ? <IconEyeOff aria-hidden /> : <IconEye aria-hidden />}
-                    </button>
-                  ) : (
+                  {/* D4: "Ocultar eventos" fica só no ⋯ da conversa (protótipo `cv-menu`). */}
+                  {d4 ? null : (
                   <TooltipHost
                     label={hideEvents ? "Mostrar eventos" : "Ocultar eventos"}
                     side="bottom"
@@ -1216,19 +1241,8 @@ export function SalesHubView({
                       ""
                     }
                   />
-                  {contactConversations.length > 1 && d4 ? (
-                    <button
-                      type="button"
-                      className="d4-btn d4-ix-tool"
-                      data-variant="ghost"
-                      aria-label="Conversas do contato"
-                      title="Conversas do contato"
-                      aria-haspopup="dialog"
-                      onClick={() => setConvListOpen(true)}
-                    >
-                      <MessagesIcon aria-hidden />
-                    </button>
-                  ) : contactConversations.length > 1 ? (
+                  {/* D4: "Conversas do contato" vai para o ⋯ da conversa. */}
+                  {d4 ? null : contactConversations.length > 1 ? (
                     <TooltipHost label="Conversas do contato" side="bottom">
                       <button
                         type="button"
@@ -1240,19 +1254,7 @@ export function SalesHubView({
                       </button>
                     </TooltipHost>
                   ) : null}
-                  {d4 ? (
-                    <button
-                      type="button"
-                      className="d4-btn d4-ix-side"
-                      aria-pressed={detailsOpen}
-                      title="Detalhes do negócio"
-                      onClick={() => setDetailsOpen((v) => !v)}
-                    >
-                      <IconLayoutSidebarRight aria-hidden />
-                      <span className="d4-ix-side-x">Negócio</span>
-                      <span className="d4-sr"> (detalhes do negócio)</span>
-                    </button>
-                  ) : (
+                  {d4 ? null : (
                   <TooltipHost label="Detalhes do negócio" side="bottom">
                     <button
                       type="button"
