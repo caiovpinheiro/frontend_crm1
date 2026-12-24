@@ -7,8 +7,9 @@
  *
  * Decisão do dono (16/12/2026): na nova interface a barra de baixo é fixa como
  * no protótipo; o Layout Builder segue valendo na interface atual. Os demais
- * módulos ficam no "Mais". A lupa e o sininho do protótipo ficam de fora até
- * existirem a busca global e a central de notificações.
+ * módulos ficam no "Mais". Lote G (24/12): lupa e sino no topo; notificações,
+ * perfil e Mais abrem como folhas de baixo, com os mesmos painéis do computador
+ * (`nav-d4-panels`). A busca global ainda não existe: a lupa fica desligada.
  */
 
 import Link from "next/link";
@@ -17,13 +18,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import {
   IconApps,
+  IconBell,
   IconBriefcase,
   IconHome,
   IconLayoutKanban,
   IconListCheck,
   IconMessageCircle,
   IconPlus,
-  IconSettings,
+  IconSearch,
   IconUserPlus,
 } from "@tabler/icons-react";
 
@@ -31,7 +33,16 @@ import { AgentStatusPopup, useAgentStatusAutoPrompt } from "@/components/crm/age
 import { useSharedAgentStatus } from "@/components/crm/agent-status-context";
 import { D4Avatar } from "@/components/crm/d4";
 import { D4Sheet } from "@/components/crm/d4/d4-sheet";
-import { MobileMoreSheet } from "@/components/crm/mobile-more-sheet";
+import {
+  NavAccountBody,
+  NavAccountCard,
+  NavMoreTiles,
+  NavNotificationsHead,
+  NavNotificationsList,
+  useD4Notifications,
+} from "@/components/crm/nav-d4-panels";
+import { useThemeV2 } from "@/hooks/use-theme-v2";
+import { signOutToLogin } from "@/lib/sign-out-to-login";
 import { OrgSwitcherDialog } from "@/components/crm/org-switcher-dialog";
 import { navAlertForHref, useNavMessageAlerts } from "@/components/layout/nav-message-alerts";
 import { requestCreate, type CreateIntent } from "@/hooks/use-create-intent";
@@ -41,7 +52,9 @@ import { useUserRole } from "@/hooks/use-user-role";
 import { useSidebarPreferences } from "@/features/sidebar/hooks";
 import { inboxPrefetchIntentProps } from "@/lib/inbox-prefetch-intent";
 import { isPreviewMode, PREVIEW_USER } from "@/lib/preview-mode";
-import { filterVisibleNavItems, toNavItems } from "@/lib/sidebar-catalog";
+import { filterVisibleNavItems, grantsNavPermission, toNavItems } from "@/lib/sidebar-catalog";
+import { RAIL_EXTRAS, sortByRailOrder, visibleRailExtras } from "@/lib/nav-rail-structure";
+import { useActiveWidgetSlugs } from "@/features/widgets/hooks";
 
 /** Itens da barra de baixo (o "Mais" lista as demais seções do menu lateral). */
 const PINNED = ["/dashboard", "/pipeline", "/inbox"];
@@ -61,17 +74,6 @@ function isOn(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function initialsOf(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-}
-
 const PRESENCE = { ONLINE: "online", AWAY: "away", OFFLINE: "offline" } as const;
 
 export function MobileShellD4() {
@@ -86,6 +88,10 @@ export function MobileShellD4() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [statusPopupOpen, setStatusPopupOpen] = useState(false);
+  const [bellOpen, setBellOpen] = useState(false);
+  const notices = useD4Notifications();
+  const { theme, toggle: toggleTheme } = useThemeV2();
+  const { role, isSuperAdmin } = useUserRole();
   const [orgSwitcherOpen, setOrgSwitcherOpen] = useState(false);
   const [immersive, setImmersive] = useState(false);
   const plusRef = useRef<HTMLButtonElement>(null);
@@ -103,7 +109,7 @@ export function MobileShellD4() {
 
   const preview = isPreviewMode();
   const displayName = session?.user?.name?.trim() || (preview ? PREVIEW_USER.name : "") || "Usuário";
-  const email = session?.user?.email ?? (preview ? (PREVIEW_USER.email ?? null) : null);
+  const userImage = (session?.user as { image?: string | null } | undefined)?.image ?? null;
   const companyName = organization?.name?.trim() ?? "";
   const companyLogo = organization?.logoUrl ?? null;
   const inboxCount = navAlertForHref("/inbox", navAlerts).count;
@@ -136,8 +142,33 @@ export function MobileShellD4() {
           </span>
           <span className="d4-mtop-name">
             <strong>{companyName || "Bwipo"}</strong>
+            <span>Plano: dado pendente</span>
           </span>
         </Link>
+        <button
+          type="button"
+          className="d4-mtop-btn"
+          disabled
+          aria-label="Buscar ou ir para"
+          title="Busca global: ainda não disponível na nova interface"
+        >
+          <IconSearch aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="d4-mtop-btn"
+          aria-haspopup="dialog"
+          aria-expanded={bellOpen}
+          aria-label={notices.unread > 0 ? `Notificações, ${notices.unread} não ${notices.unread === 1 ? "lida" : "lidas"}` : "Notificações"}
+          onClick={() => setBellOpen(true)}
+        >
+          <IconBell aria-hidden="true" />
+          {notices.unread > 0 ? (
+            <span className="d4-count" aria-hidden="true">
+              {notices.unread > 99 ? "99+" : notices.unread}
+            </span>
+          ) : null}
+        </button>
         <button
           type="button"
           className="d4-mtop-me"
@@ -213,17 +244,48 @@ export function MobileShellD4() {
       {createOpen ? <CreateSheet onClose={closeCreate} onPick={create} /> : null}
       {moreOpen ? <MoreSheet pathname={pathname} onClose={() => setMoreOpen(false)} /> : null}
 
-      <MobileMoreSheet
-        open={profileOpen}
-        onClose={() => setProfileOpen(false)}
-        onStatusClick={() => setStatusPopupOpen(true)}
-        onSwitchOrgClick={() => setOrgSwitcherOpen(true)}
-        agentStatus={agentStatus.status}
-        displayName={displayName}
-        email={email}
-        initials={initialsOf(displayName)}
-        accountOnly
-      />
+      {bellOpen ? (
+        <D4Sheet
+          title="Notificações"
+          onClose={() => setBellOpen(false)}
+          head={({ titleId, close }) => <NavNotificationsHead state={notices} titleId={titleId} close={close} />}
+        >
+          <NavNotificationsList state={notices} onClose={() => setBellOpen(false)} />
+        </D4Sheet>
+      ) : null}
+
+      {profileOpen ? (
+        <D4Sheet
+          title="Perfil"
+          onClose={() => setProfileOpen(false)}
+          head={({ titleId }) => (
+            <NavAccountCard
+              titleId={titleId}
+              displayName={displayName}
+              imageUrl={userImage}
+              role={role}
+              status={agentStatus.status}
+              onStatus={(st) => agentStatus.setStatus(st)}
+            />
+          )}
+        >
+          <NavAccountBody
+            orgName={companyName}
+            canSwitchOrg={!isSuperAdmin}
+            onSwitchOrg={() => {
+              setProfileOpen(false);
+              setOrgSwitcherOpen(true);
+            }}
+            theme={theme === "light" ? "light" : "dark"}
+            onToggleTheme={toggleTheme}
+            onNavigate={(href) => {
+              setProfileOpen(false);
+              router.push(href);
+            }}
+            onLogout={() => void signOutToLogin()}
+          />
+        </D4Sheet>
+      ) : null}
 
       <AgentStatusPopup
         open={statusPopupOpen}
@@ -267,58 +329,34 @@ function MoreSheet({ pathname, onClose }: { pathname: string; onClose: () => voi
   const { data: prefs } = useSidebarPreferences();
   const { data: myPerms } = useMyPermissions();
   const navAlerts = useNavMessageAlerts();
-  const items = filterVisibleNavItems(toNavItems(prefs?.sidebar?.items), {
-    role,
-    isSuperAdmin,
-    permissions: myPerms?.permissions,
-  }).filter((item) => !PINNED.includes(item.href));
+  // Mesmos destinos do trilho do computador (catálogo + Campanhas e Agentes de IA), na ordem do protótipo.
+  const mayNeedWidgets = Boolean(myPerms) && RAIL_EXTRAS.some((e) => e.requiredWidgetSlug && (isSuperAdmin || grantsNavPermission(myPerms?.permissions, e.requiredPermission)));
+  const { data: widgetSlugs } = useActiveWidgetSlugs(mayNeedWidgets, 5 * 60_000);
+  const extras = myPerms || isSuperAdmin
+    ? visibleRailExtras({ isSuperAdmin, permissions: myPerms?.permissions, activeWidgetSlugs: widgetSlugs?.activeSlugs, prefs: prefs?.sidebar?.items })
+    : [];
+  const items = sortByRailOrder([
+    ...filterVisibleNavItems(toNavItems(prefs?.sidebar?.items), {
+      role,
+      isSuperAdmin,
+      permissions: myPerms?.permissions,
+    }),
+    ...extras,
+  ]).filter((item) => !PINNED.includes(item.href));
 
   return (
     <D4Sheet title="Mais" onClose={onClose}>
-      <nav className="d4-tiles" aria-label="Outras seções">
-        {items.map((item) => {
-          const Icon = item.icon;
-          const count = navAlertForHref(item.href, navAlerts).count;
-          return (
-            <Link
-              key={item.key}
-              href={item.href}
-              prefetch={false}
-              className="d4-tile-link"
-              aria-current={isOn(pathname, item.href) ? "page" : undefined}
-              onClick={onClose}
-              {...inboxPrefetchIntentProps(item.href)}
-            >
-              <span className="d4-tile" aria-hidden="true">
-                <Icon />
-              </span>
-              <span>
-                {item.title}
-                {count > 0 ? (
-                  <>
-                    {" "}
-                    <span className="d4-count" aria-label={`${count} pendentes`}>
-                      {count > 99 ? "99+" : count}
-                    </span>
-                  </>
-                ) : null}
-              </span>
-            </Link>
-          );
-        })}
-        <Link
-          href="/settings"
-          prefetch={false}
-          className="d4-tile-link"
-          aria-current={isOn(pathname, "/settings") ? "page" : undefined}
-          onClick={onClose}
-        >
-          <span className="d4-tile" aria-hidden="true">
-            <IconSettings />
-          </span>
-          <span>Configurações</span>
-        </Link>
-      </nav>
+      <NavMoreTiles
+        pathname={pathname}
+        onNavigate={onClose}
+        tiles={items.map((item) => ({
+          key: item.key,
+          title: item.title,
+          href: item.href,
+          icon: item.icon,
+          count: navAlertForHref(item.href, navAlerts).count,
+        }))}
+      />
     </D4Sheet>
   );
 }

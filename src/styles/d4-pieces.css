@@ -581,6 +581,16 @@
   .ui-d4 .d4-mtop-logo > img { width: 100%; height: 100%; object-fit: cover; }
   .ui-d4 .d4-mtop-name { display: grid; min-width: 0; }
   .ui-d4 .d4-mtop-name > strong { overflow: hidden; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+  .ui-d4 .d4-mtop-name > span { overflow: hidden; color: var(--muted-foreground); font: 400 0.75rem/1rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+  /* lupa e sino: 44 × 44 (protótipo btn-icon btn-ghost), selo 20 × 20 no canto */
+  .ui-d4 .d4-mtop-btn { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--foreground); cursor: pointer; }
+  .ui-d4 .d4-mtop-btn > svg { width: 20px; height: 20px; }
+  .ui-d4 .d4-mtop-btn:disabled { color: var(--muted-foreground); cursor: default; }
+  .ui-d4 .d4-mtop-btn > .d4-count { position: absolute; top: 2px; right: 0; min-width: 20px; height: 20px; padding: 0 6px; }
+  .ui-d4 .d4-mtop-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+  .ui-d4 .d4-sheet .d4-nt-head { padding-top: 16px; }
+  .ui-d4 .d4-sheet .d4-nt-head > .d4-sheet-close { margin: -6px 0 0; }
+  .ui-d4 .d4-sheet .d4-nt-item, .ui-d4 .d4-sheet .d4-me-item { min-height: 44px; }
   .ui-d4 .d4-mtop-me { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
   .ui-d4 .d4-mtop-me .d4-avatar[data-size="sm"] { width: 32px; height: 32px; font-size: 0.75rem; }
   .ui-d4 .d4-mtop-org:focus-visible, .ui-d4 .d4-mtop-me:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); border-radius: 12px; }

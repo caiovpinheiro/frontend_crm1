@@ -9,7 +9,18 @@ import { IconX } from "@tabler/icons-react";
  * Marcação e comportamento são os de sempre; o painel lateral (`d4-panel`) usa a mesma
  * linguagem visual, mas por baixo de um `<dialog>` com trava de fechamento.
  */
-export function D4Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function D4Sheet({
+  title,
+  onClose,
+  head,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  /** Cabeçalho próprio no lugar de título + fechar (ex.: notificações, perfil). Use `titleId` no título. */
+  head?: (ids: { titleId: string; close: ReactNode }) => ReactNode;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const titleId = `d4-sheet-${title.toLowerCase()}`;
   // Devolve o foco a quem abriu a folha (Esc, fechar ou toque no fundo), como o <dialog> nativo faz.
@@ -33,18 +44,26 @@ export function D4Sheet({ title, onClose, children }: { title: string; onClose: 
     };
   }, [onClose]);
 
+  const close = (
+    <button type="button" className="d4-sheet-close" aria-label="Fechar" onClick={onClose}>
+      <IconX aria-hidden="true" />
+    </button>
+  );
+
   return (
     <div className="d4-sheet-wrap">
       <button type="button" className="d4-sheet-backdrop" aria-label="Fechar" tabIndex={-1} onClick={onClose} />
       <div ref={ref} className="d4-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId}>
-        <div className="d4-sheet-head">
-          <h2 className="d4-sheet-title" id={titleId}>
-            {title}
-          </h2>
-          <button type="button" className="d4-sheet-close" aria-label="Fechar" onClick={onClose}>
-            <IconX aria-hidden="true" />
-          </button>
-        </div>
+        {head ? (
+          head({ titleId, close })
+        ) : (
+          <div className="d4-sheet-head">
+            <h2 className="d4-sheet-title" id={titleId}>
+              {title}
+            </h2>
+            {close}
+          </div>
+        )}
         {children}
       </div>
     </div>
