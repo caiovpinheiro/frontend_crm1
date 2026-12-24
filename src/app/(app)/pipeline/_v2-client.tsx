@@ -1528,6 +1528,7 @@ export default function KanbanV2ClientPage({
               requireTabulationOnClose={dealConversationRequiresTabulation}
               showTabs={false}
               d4={d4Ui}
+              d4HeadInline
               headerActionsSlot={
                 <>
                   {/* Quem mais está neste negócio — ao lado do botão de ligação. */}

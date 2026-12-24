@@ -59,6 +59,13 @@
 .ui-d4 .d4-fl-chat .d4-ix-who > div > .d4-channel-chip { height: 22px; padding: 0; background: transparent; font: 500 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 .d4-fl-chat .d4-ix-who > div > .d4-channel-chip > svg { margin-left: 0; }
 .ui-d4 .d4-fl-chat .d4-ix-who > div > .d4-channel-chip > span { color: var(--muted-foreground); }
+/* Página do negócio: nome 15/22 e canal na mesma linha (protótipo `.b-dconv-who`, gap 2px 8px; `.b-chan` 13/500). */
+.ui-d4 .d4-ix-who[data-inline] { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.ui-d4 .d4-ix-who[data-inline] > h2 { min-width: 0; font: 600 0.9375rem/1.375rem var(--font-sans); }
+.ui-d4 .d4-ix-head .d4-ix-who[data-inline] > div { flex: none; overflow: visible; contain: none; }
+.ui-d4 .d4-ix-who[data-inline] > div > .d4-channel-chip { height: 22px; padding: 0; background: transparent; color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-ix-who[data-inline] > div > .d4-channel-chip > svg { width: 22px; height: 22px; margin-left: 0; padding: 4px; }
+.ui-d4 .d4-ix-who[data-inline] > div > .d4-channel-chip > span { color: var(--foreground); }
 /* Com o painel aberto (conversa ~500 px) o protótipo mantém o avatar, o nome do canal e "Negócio" com texto
    (no celular, abaixo de 460 px, ficam só os ícones). */
 @container d4conv (min-width: 460px) and (max-width: 500px) {

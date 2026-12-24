@@ -144,6 +144,8 @@ export interface ConversationChatHostProps {
   d4MenuLead?: (close: () => void) => ReactNode;
   /** D4: texto ao lado do canal, no lugar do Nº (Flow: título do negócio, protótipo `.ix-who`). */
   d4HeadContext?: string | null;
+  /** D4: canal ao lado do nome, na mesma linha e sem o Nº (página do negócio, protótipo `.b-dconv-who`). */
+  d4HeadInline?: boolean;
   /** D4: botão Voltar no cabeçalho (Flow no celular, protótipo `.b-fl-back`). */
   d4OnBack?: () => void;
   /** FAB de ligação. `undefined` = `DealCallButton` quando há `dealId`;
@@ -215,6 +217,7 @@ export function ConversationChatHost({
   d4HeaderTrailingSlot,
   d4MenuLead,
   d4HeadContext,
+  d4HeadInline = false,
   d4OnBack,
   floatingCallSlot,
   viewersSlot,
@@ -667,8 +670,10 @@ export function ConversationChatHost({
   const d4Head = d4Ui
     ? {
         onBack: d4OnBack,
-        sub:
-          contactChannel || conversationNumber != null || d4HeadContext ? (
+        inline: d4HeadInline,
+        sub: d4HeadInline ? (
+          contactChannel ? <D4ChannelChip channel={contactChannel} /> : undefined
+        ) : contactChannel || conversationNumber != null || d4HeadContext ? (
             <>
               {contactChannel ? <D4ChannelChip channel={contactChannel} /> : null}
               {d4HeadContext ? (

@@ -943,6 +943,16 @@ describe("ConversationChatHost — nova interface (D4) na página do negócio", 
     expect(acts.lastElementChild?.getAttribute("data-testid")).toBe("trailing");
   });
 
+  it("d4 + ui-d4 (página do negócio): canal ao lado do nome, sem o Nº", () => {
+    document.documentElement.classList.add("ui-d4");
+    renderHost({ d4: true, d4HeadInline: true });
+    const area = lastChatArea();
+    expect(area.d4.inline).toBe(true);
+    render(<div data-testid="sub3">{area.d4.sub}</div>);
+    expect(screen.getByTestId("sub3").querySelector(".d4-channel-chip")).toBeTruthy();
+    expect(screen.getByTestId("sub3").textContent).not.toContain("Nº 42");
+  });
+
   it("d4 + ui-d4: sem o botão flutuante de ligar (Ligar fica nas ações rápidas da ficha)", () => {
     document.documentElement.classList.add("ui-d4");
     renderHost({ d4: true });
