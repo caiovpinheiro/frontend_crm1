@@ -2538,9 +2538,15 @@ function DroppableColumnBody({
               ref={dragProvided.innerRef}
               {...dragProvided.draggableProps}
               {...dragProvided.dragHandleProps}
-              // Nova interface: a alça de arrastar (role="button" da lib) com
-              // nome curto; sem ele o leitor de tela lê o card inteiro duas vezes.
+              // Nova interface: a alça de arrastar com nome curto; sem ele o
+              // leitor de tela lê o card inteiro duas vezes. O card tem botões
+              // dentro, então não pode ser role="button" (controle dentro de
+              // controle): vira grupo "cartão arrastável". tabIndex, a
+              // descrição de teclado da lib e o arrastar (mouse e espaço/setas)
+              // ficam como estão.
               aria-label={d4Ui ? `Arrastar negócio ${deal.dealNumber} — ${deal.name}` : undefined}
+              role={d4Ui && dragProvided.dragHandleProps ? "group" : dragProvided.dragHandleProps?.role}
+              aria-roledescription={d4Ui && dragProvided.dragHandleProps ? "cartão arrastável" : undefined}
               style={{
                 ...dragProvided.draggableProps.style,
                 opacity: dragSnapshot.isDragging ? 0.9 : 1,
