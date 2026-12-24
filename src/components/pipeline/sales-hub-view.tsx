@@ -1079,14 +1079,8 @@ export function SalesHubView({
             detailsOpen && activeDeal && "max-md:hidden",
           )}
         >
-          {activeDeal && d4 ? (
-            <div className="d4-fl-mback md:hidden">
-              <button type="button" className="d4-btn" data-variant="ghost" onClick={handleDeselectDeal}>
-                <IconArrowLeft aria-hidden />
-                Voltar para a fila
-              </button>
-            </div>
-          ) : activeDeal ? (
+          {/* D4: no celular o Voltar fica no cabeçalho da conversa (protótipo `.b-fl-back`). */}
+          {activeDeal && d4 ? null : activeDeal ? (
             <div className="flex shrink-0 items-center gap-1 border-b border-[var(--glass-border-subtle)] bg-[var(--glass-bg)] px-2 py-1.5 md:hidden">
               <button
                 type="button"
@@ -1162,6 +1156,7 @@ export function SalesHubView({
               onConversationReopened={handleConversationReopened}
               onResolved={handleConversationResolved}
               searchControlRef={chatSearchRef}
+              d4OnBack={d4 ? handleDeselectDeal : undefined}
               d4HeadContext={d4 ? (activeDeal?.title ?? detailDeal?.name ?? null) : null}
               d4MenuLead={
                 // D4: "Ocultar eventos" já está no ⋯ (mesmo hook); aqui só "Conversas do contato".

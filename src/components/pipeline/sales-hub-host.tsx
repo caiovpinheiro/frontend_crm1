@@ -662,7 +662,11 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
     >
       <NavRailSpacer />
 
-      <main className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden">
+      {/* D4 no celular: com um negócio aberto, a conversa e o painel ocupam a tela (protótipo `data-immersive`). */}
+      <main
+        className={d4 ? "d4-fl-host flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden" : "flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden"}
+        data-fl-deal={d4 && activeDealId ? "" : undefined}
+      >
         <PipelineHeader
           tabsOverride={<></>}
           activeView="flow"
