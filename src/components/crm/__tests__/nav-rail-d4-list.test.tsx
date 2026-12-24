@@ -121,9 +121,10 @@ describe("NavRailD4List", () => {
     expect(inbox.textContent).toContain("120 não lidas");
   });
 
-  it("pendência num bloco do Mais aparece como ponto no botão e contador no bloco", async () => {
+  it("pendência num bloco do Mais aparece só no bloco (sem ponto no botão)", async () => {
     setup("hybrid", { alertOf: (l) => (l.key === "email" ? { count: 1, pulse: false, noun: NAO_LIDAS } : SEM_AVISO) });
-    expect(mais().textContent).toContain("há pendências");
+    expect(mais().textContent).toBe("Mais");
+    expect(mais().querySelector(".d4-rail-dot")).toBeNull();
     fireEvent.click(mais());
     const dlg = await screen.findByRole("dialog");
     expect(within(dlg).getByLabelText("1 pendentes")).toBeTruthy();

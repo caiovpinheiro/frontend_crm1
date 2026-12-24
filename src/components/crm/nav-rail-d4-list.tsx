@@ -17,7 +17,7 @@ import { D4NavPop } from "@/components/crm/d4/d4-nav-pop";
 import { NavMoreTiles } from "@/components/crm/nav-d4-panels";
 import type { NavRailMode } from "@/hooks/use-nav-rail-mode";
 import { inboxPrefetchIntentProps } from "@/lib/inbox-prefetch-intent";
-import { activeRailKey, allRailLinks, type RailLink, type RailStructure } from "@/lib/nav-rail-structure";
+import { activeRailKey, allRailLinks, sortByRailOrder, type RailLink, type RailStructure } from "@/lib/nav-rail-structure";
 
 /** Ícones do protótipo (kit/icons.js) para os sete destinos; o resto usa o do catálogo. */
 const PROTO_ICON: Record<string, RailLink["icon"] | typeof IconApps> = {
@@ -47,16 +47,13 @@ export function NavRailD4List({
   alertOf: (link: RailLink) => RailAlert;
 }) {
   const { primary, groups } = structure;
-  const more = groups.flatMap((g) => g.links);
+  // Ordem fixa do protótipo no painel (as pendências aparecem nos blocos, não no botão).
+  const more = sortByRailOrder(groups.flatMap((g) => g.links));
   const activeKey = activeRailKey(pathname, allRailLinks(structure));
   const [moreOpen, setMoreOpen] = React.useState(false);
   const layout = mode === "expanded" ? "row" : mode === "compact" ? "icon" : "label";
-  // "Mais" acende fora dos sete destinos (protótipo markNav) e avisa se algum bloco tem pendência.
+  // "Mais" acende fora dos sete destinos (protótipo markNav).
   const moreActive = !primary.some((l) => l.key === activeKey);
-  const morePending = more.some((l) => {
-    const a = alertOf(l);
-    return a.count > 0 || a.pulse;
-  });
 
   return (
     <>
@@ -85,12 +82,8 @@ export function NavRailD4List({
         >
           <span className="d4-rail-ic">
             <IconApps size={20} strokeWidth={2} aria-hidden />
-            {morePending ? <span className="d4-rail-dot" aria-hidden="true" /> : null}
           </span>
-          <span className="d4-rail-label">
-            Mais
-            {morePending ? <span className="d4-sr">, há pendências</span> : null}
-          </span>
+          <span className="d4-rail-label">Mais</span>
         </button>
       </div>
       {moreOpen ? (

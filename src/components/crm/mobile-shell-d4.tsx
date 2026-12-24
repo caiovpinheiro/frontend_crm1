@@ -333,7 +333,7 @@ function MoreSheet({ pathname, onClose }: { pathname: string; onClose: () => voi
   const mayNeedWidgets = Boolean(myPerms) && RAIL_EXTRAS.some((e) => e.requiredWidgetSlug && (isSuperAdmin || grantsNavPermission(myPerms?.permissions, e.requiredPermission)));
   const { data: widgetSlugs } = useActiveWidgetSlugs(mayNeedWidgets, 5 * 60_000);
   const extras = myPerms || isSuperAdmin
-    ? visibleRailExtras({ isSuperAdmin, permissions: myPerms?.permissions, activeWidgetSlugs: widgetSlugs?.activeSlugs, prefs: prefs?.sidebar?.items })
+    ? visibleRailExtras({ isSuperAdmin, role, permissions: myPerms?.permissions, activeWidgetSlugs: widgetSlugs?.activeSlugs, prefs: prefs?.sidebar?.items })
     : [];
   const items = sortByRailOrder([
     ...filterVisibleNavItems(toNavItems(prefs?.sidebar?.items), {

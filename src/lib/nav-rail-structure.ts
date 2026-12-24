@@ -1,4 +1,4 @@
-import { BrainCircuit, Grip, Megaphone, type LucideIcon } from "lucide-react";
+import { BarChart3, BrainCircuit, Grip, Megaphone, Phone, type LucideIcon } from "lucide-react";
 
 import {
   grantsNavPermission,
@@ -33,6 +33,8 @@ interface RailExtra extends RailLink {
   requiredPermission: string;
   /** Widget que precisa estar ativo na empresa. */
   requiredWidgetSlug?: string;
+  /** Tela sem permissão própria no app: só administradores (decisão do coordenador, 24/12). */
+  adminOnly?: boolean;
 }
 
 export const RAIL_EXTRAS: readonly RailExtra[] = [
@@ -43,6 +45,24 @@ export const RAIL_EXTRAS: readonly RailExtra[] = [
     icon: Megaphone,
     description: "Disparos em massa e segmentos.",
     requiredPermission: "campaign:view",
+  },
+  {
+    key: "reports",
+    title: "Relatórios",
+    href: "/reports",
+    icon: BarChart3,
+    description: "Vendas, atendimento e custos de mensagens.",
+    requiredPermission: "*",
+    adminOnly: true,
+  },
+  {
+    key: "calls",
+    title: "Ligações",
+    href: "/widgets/calls",
+    icon: Phone,
+    description: "Histórico de ligações.",
+    requiredPermission: "nav:widgets",
+    requiredWidgetSlug: "calls_history",
   },
   {
     key: "ai-agents",
@@ -87,6 +107,8 @@ export const RAIL_GROUPS: readonly RailGroupDef[] = [
       "email",
       "bwipo-keeps",
       "campaigns",
+      "reports",
+      "calls",
       "ai-agents",
       "demands",
       "distribution",
@@ -110,6 +132,7 @@ export interface RailStructure {
 /** Destinos extras que esta pessoa pode abrir. Sem as permissões carregadas, nenhum. */
 export function visibleRailExtras(viewer: {
   isSuperAdmin?: boolean;
+  role?: string | null;
   permissions?: readonly string[];
   activeWidgetSlugs?: readonly string[];
   prefs?: readonly SidebarItemPreference[] | null;
@@ -118,6 +141,7 @@ export function visibleRailExtras(viewer: {
     if (extra.requiredWidgetSlug && !viewer.activeWidgetSlugs?.includes(extra.requiredWidgetSlug)) return false;
     // O backend conhece "campaigns" no menu do papel: se lá estiver desligado, vale.
     if (viewer.prefs?.some((p) => p.key === extra.key && p.enabled === false)) return false;
+    if (extra.adminOnly) return Boolean(viewer.isSuperAdmin) || viewer.role === "ADMIN";
     return Boolean(viewer.isSuperAdmin) || grantsNavPermission(viewer.permissions, extra.requiredPermission);
   });
 }

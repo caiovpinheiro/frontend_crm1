@@ -384,7 +384,7 @@ export function NavRailV2({ className }: { className?: string }) {
   );
   // D4: zonas da barra (operação diária + grupos). Os destinos fora do catálogo
   // esperam as permissões; widgets só são consultados por quem pode ver a IA.
-  const extrasViewer = { isSuperAdmin, permissions: myPerms?.permissions };
+  const extrasViewer = { isSuperAdmin, role, permissions: myPerms?.permissions };
   const mayNeedWidgets =
     canCount &&
     RAIL_EXTRAS.some(
