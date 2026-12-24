@@ -190,3 +190,10 @@
   .ui-d4 .d4-dl .d4-dl-tags { height: 36px; }
   .ui-d4 .d4-dl .d4-dl-tags .d4-btn[data-variant="icon"] { width: 44px; height: 36px; }
 }
+
+/* Inbox no celular: folha do negócio sobre a conversa (protótipo `aside.b-ix-aside` a 412: fixa em x 100, 12 px
+   do topo e da base, 300 de largura, raio 28, sombra de sobreposição, sem fundo escuro). */
+.ui-d4 .d4-ix-msheet { position: fixed; top: 12px; bottom: 12px; left: max(12px, calc(100vw - 312px)); right: 12px; z-index: 45; display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-radius: 28px; background: var(--card); box-shadow: var(--elev-4); }
+.ui-d4 .d4-ix-msheet > * { flex: 1 1 auto; min-height: 0; }
+/* dentro da folha, a ficha tem os 20 px e o raio 28 do protótipo (o celular comum usa 14/20) */
+.ui-d4 .d4-ix-msheet .d4-ficha[data-d4-part="cas-in"] { padding: 20px; border-radius: 28px; box-shadow: none; }
