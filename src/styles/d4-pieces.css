@@ -2646,6 +2646,9 @@
 /* Mais e Notificações: colados no topo e crescem para baixo com o conteúdo (coordenador, 24/12) */
 .ui-d4 .d4-navpop[data-kind="more"], .ui-d4 .d4-navpop[data-kind="notifications"] { top: 24px; bottom: auto; }
 .ui-d4 .d4-navpop:focus { outline: none; }
+/* Mais e Notificações: colados no topo e crescem para baixo com o conteúdo (coordenador, 24/12) */
+.ui-d4 .d4-navpop[data-kind="more"], .ui-d4 .d4-navpop[data-kind="notifications"] { top: 24px; bottom: auto; }
+.ui-d4 .d4-navpop:focus { outline: none; }
 .ui-d4 .d4-tile > svg { width: 20px; height: 20px; }
 /* Notificações (#dlg-notificacoes .nt-*) */
 .ui-d4 .d4-nt-head { display: flex; flex: none; align-items: flex-start; gap: 8px; padding: 18px 12px 8px 20px; }

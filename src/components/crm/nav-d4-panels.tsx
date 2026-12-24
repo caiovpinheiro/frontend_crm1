@@ -169,9 +169,13 @@ export function NavNotificationsHead({
           </p>
         ) : null}
       </div>
-      <button type="button" className="d4-btn d4-nt-all" data-size="sm" disabled={state.unread === 0} onClick={state.markAll}>
+      <button type="button" className="d4-nt-all" disabled={state.unread === 0} onClick={state.markAll}>
         <IconChecks aria-hidden />
-        <span>Marcar todas como lidas</span>
+        {/* celular: rótulo curto na linha do título (protótipo); o nome acessível é o mesmo */}
+        <span className="d4-nt-all-long">Marcar todas como lidas</span>
+        <span className="d4-nt-all-short" aria-hidden="true">
+          Marcar todas
+        </span>
       </button>
       {close}
     </div>
