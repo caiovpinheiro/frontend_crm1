@@ -91,3 +91,6 @@
   .ui-d4 .d4-j2-vis-b { min-height: 36px; }
   .ui-d4 .d4-j2-item-act > .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
 }
+
+/* ── Funis e etapas: cor da fase na opção "Copiar para outra fase" ── */
+.ui-d4 .d4-j2-stagedot { display: block; width: 6px; height: 24px; border-radius: var(--radius-pill); }

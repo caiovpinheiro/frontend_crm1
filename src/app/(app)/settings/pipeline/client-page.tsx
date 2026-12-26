@@ -41,6 +41,13 @@ import { AddAutomationDrawer } from "./add-automation-drawer";
 import { DuplicateDealsSetting } from "./duplicate-deals-setting";
 import { LostStageReasonsPanel } from "./lost-stage-reasons";
 import {
+  ArchivePipelineDialogD4,
+  CopyToStageDialogD4,
+  DeleteStageDialogD4,
+  NameDialogD4,
+} from "./pipeline-dialogs-d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import {
   conditionsEqual,
   parseConditions,
   sanitizeConditions,
@@ -234,11 +241,26 @@ function CopyToStageModal({
   onClose,
   onConfirm,
 }: CopyToStageModalProps) {
+  const d4 = useUiD4Active();
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) setSelectedId(null);
   }, [open]);
+
+  if (d4) {
+    return (
+      <CopyToStageDialogD4
+        open={open}
+        automationName={automation.name}
+        targets={stages
+          .filter((s) => s.id !== currentStageId)
+          .map((s) => ({ id: s.id, name: s.name, color: s.color, automations: s.automations.length }))}
+        onClose={onClose}
+        onConfirm={onConfirm}
+      />
+    );
+  }
 
   if (!open) return null;
 
@@ -665,18 +687,34 @@ function RenameStageModal({
   onClose: () => void;
   onConfirm: (name: string) => void;
 }) {
+  const d4 = useUiD4Active();
   const [value, setValue] = useState(initialName);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (open) {
+    if (open && !d4) {
       setValue(initialName);
       setTimeout(() => {
         inputRef.current?.focus();
         inputRef.current?.select();
       }, 50);
     }
-  }, [open, initialName]);
+  }, [open, initialName, d4]);
+
+  if (d4) {
+    return (
+      <NameDialogD4
+        open={open}
+        title="Renomear etapa"
+        label="Nome da etapa"
+        initial={initialName}
+        confirmLabel="Salvar"
+        requireChange
+        onClose={onClose}
+        onConfirm={onConfirm}
+      />
+    );
+  }
 
   if (!open) return null;
 
@@ -751,6 +789,10 @@ function DeleteStageModal({
   onClose: () => void;
   onConfirm: () => void;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    return <DeleteStageDialogD4 open={open} stageName={stageName} busy={busy} onClose={onClose} onConfirm={onConfirm} />;
+  }
   if (!open) return null;
 
   return (
@@ -810,15 +852,31 @@ function AddStageModal({
   onClose: () => void;
   onConfirm: (name: string) => void;
 }) {
+  const d4 = useUiD4Active();
   const [value, setValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (open) {
+    if (open && !d4) {
       setValue("");
       setTimeout(() => inputRef.current?.focus(), 50);
     }
-  }, [open]);
+  }, [open, d4]);
+
+  if (d4) {
+    return (
+      <NameDialogD4
+        open={open}
+        title="Nova etapa"
+        description="A etapa entra no fim do funil. Depois é só arrastar para a posição certa."
+        label="Nome da etapa"
+        placeholder="Ex.: Proposta enviada"
+        confirmLabel="Criar etapa"
+        onClose={onClose}
+        onConfirm={onConfirm}
+      />
+    );
+  }
 
   if (!open) return null;
 
@@ -1201,15 +1259,31 @@ function NewPipelineModal({
   onClose: () => void;
   onConfirm: (name: string) => void;
 }) {
+  const d4 = useUiD4Active();
   const [value, setValue] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (open) {
+    if (open && !d4) {
       setValue("");
       setTimeout(() => inputRef.current?.focus(), 50);
     }
-  }, [open]);
+  }, [open, d4]);
+
+  if (d4) {
+    return (
+      <NameDialogD4
+        open={open}
+        title="Novo pipeline"
+        description="Crie um novo funil de vendas para sua equipe."
+        label="Nome do pipeline"
+        placeholder="Ex.: Vendas B2B"
+        confirmLabel="Criar pipeline"
+        onClose={onClose}
+        onConfirm={onConfirm}
+      />
+    );
+  }
 
   if (!open) return null;
 
@@ -1278,15 +1352,30 @@ function ArchivePipelineModal({
   onClose: () => void;
   onConfirm: (password: string) => void;
 }) {
+  const d4 = useUiD4Active();
   const [password, setPassword] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (open) {
+    if (open && !d4) {
       setPassword("");
       setTimeout(() => inputRef.current?.focus(), 50);
     }
-  }, [open]);
+  }, [open, d4]);
+
+  if (d4) {
+    // Chave pelo "aberto": a senha digitada não fica para a próxima vez.
+    return (
+      <ArchivePipelineDialogD4
+        key={open ? "aberta" : "fechada"}
+        open={open}
+        pipelineName={pipelineName}
+        busy={busy}
+        onClose={onClose}
+        onConfirm={onConfirm}
+      />
+    );
+  }
 
   if (!open) return null;
 
