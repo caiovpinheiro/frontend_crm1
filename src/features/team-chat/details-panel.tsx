@@ -3,13 +3,30 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Bell, BellOff, CheckSquare, LogOut, Plus, Star, StickyNote, Trash2, Users, X } from "lucide-react";
 import { toast } from "sonner";
+import {
+  IconBell,
+  IconBellOff,
+  IconCheck,
+  IconChecklist,
+  IconHash,
+  IconLogout,
+  IconNote,
+  IconPlus,
+  IconStar,
+  IconStarFilled,
+  IconTrash,
+  IconUsers,
+  IconX,
+} from "@tabler/icons-react";
+
+import { D4Avatar } from "@/components/crm/d4";
 
 import { cn } from "@/lib/utils";
 
 import { addWorkItemEntry, createTeamChatWorkItem, deleteWorkItemEntry, updateWorkItemEntry } from "./api";
 import { Avatar, GroupGlyph } from "./avatar";
-import { isGroupRoom, toPerson } from "./helpers";
-import { NotesPanel } from "./notes-panel";
+import { isGroupRoom, presenceOf, toPerson } from "./helpers";
+import { NotesPanel, NotesPanelD4 } from "./notes-panel";
 import { TopicAssigneePicker } from "./topic-assignee";
 import type { TeamChatNote, TeamChatRoom, WorkItem, WorkItemEntry } from "./types";
 import {
@@ -35,19 +52,8 @@ function isMine(row: FlatEntry, meId: string) {
   return Boolean(meId) && row.entry.assigneeId === meId;
 }
 
-function ActivitiesPane({
-  roomId,
-  meId,
-  items,
-  onChange,
-  onDeleted,
-}: {
-  roomId: string;
-  meId: string;
-  items: WorkItem[];
-  onChange: (item: WorkItem) => void;
-  onDeleted?: (id: string) => void;
-}) {
+/** Estado e chamadas da aba Atividades (os mesmos na clássica e na D4). */
+function useActivityActions(roomId: string, items: WorkItem[], onChange: (item: WorkItem) => void) {
   const [draft, setDraft] = useState("");
   const [draftDueAt, setDraftDueAt] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -137,6 +143,39 @@ function ActivitiesPane({
     }
   }
 
+  return { draft, setDraft, draftDueAt, setDraftDueAt, busy, pending, done, total, finished, pct, assign, toggle, setDueAt, removeEntry, addTopic };
+}
+
+function ActivitiesPane({
+  roomId,
+  meId,
+  items,
+  onChange,
+  onDeleted,
+}: {
+  roomId: string;
+  meId: string;
+  items: WorkItem[];
+  onChange: (item: WorkItem) => void;
+  onDeleted?: (id: string) => void;
+}) {
+  const {
+    draft,
+    setDraft,
+    draftDueAt,
+    setDraftDueAt,
+    busy,
+    pending,
+    done,
+    total,
+    finished,
+    pct,
+    assign,
+    toggle,
+    setDueAt,
+    removeEntry,
+    addTopic,
+  } = useActivityActions(roomId, items, onChange);
   const agendas = items.filter(isAgendaWorkItem);
   const checklists = items.filter((item) => !isAgendaWorkItem(item));
 
@@ -419,7 +458,10 @@ export function DetailsPanel({
   onDeleteGroup,
   onAddMembers,
   onClose,
+  variant,
 }: {
+  /** Nova interface: painel D4 (sem <aside> próprio; quem envolve é o ChatAsideD4). */
+  variant?: "d4";
   roomId: string;
   meId: string;
   room?: TeamChatRoom | null;
@@ -440,7 +482,13 @@ export function DetailsPanel({
 }) {
   const [tab, setTab] = useState<DetailsTab>("activities");
   const group = room ? isGroupRoom(room) : false;
-
+  if (variant === "d4") {
+    return (
+      <DetailsPanelD4
+        {...{ roomId, meId, room, notes, workItems, favorited, onAddNote, onToggleNotePin, onDeleteNote, onWorkItemChange, onWorkItemDeleted, onToggleFavorite, onToggleMute, onLeave, onDeleteGroup, onAddMembers, onClose }}
+      />
+    );
+  }
   return (
     <aside className="flex h-full flex-col border-l border-border bg-card">
       <header className="flex items-center justify-between border-b border-border px-4 py-3">
@@ -612,5 +660,254 @@ function TabButton({
       {icon}
       {children}
     </button>
+  );
+}
+
+/* ═══ Nova interface (D4): Detalhes no painel lateral (.aside do protótipo), mesmas chamadas ═══ */
+
+function ActivitiesPaneD4({
+  roomId,
+  meId,
+  items,
+  onChange,
+  onDeleted,
+}: {
+  roomId: string;
+  meId: string;
+  items: WorkItem[];
+  onChange: (item: WorkItem) => void;
+  onDeleted?: (id: string) => void;
+}) {
+  const a = useActivityActions(roomId, items, onChange);
+  const agendas = items.filter(isAgendaWorkItem);
+  const checklists = items.filter((item) => !isAgendaWorkItem(item));
+  const groupRows = (rows: FlatEntry[], title: string, empty: string) => {
+    const mine = rows.filter((row) => isMine(row, meId));
+    const rest = rows.filter((row) => !isMine(row, meId));
+    return (
+      <section className="d4-dp-blk">
+        <h3 className="d4-dp-h">
+          {title} <span className="d4-dp-n">({rows.length})</span>
+        </h3>
+        {rows.length === 0 ? (
+          <p className="d4-dp-none">{empty}</p>
+        ) : (
+          <>
+            {mine.length > 0 ? <ActivityListD4 label={`Sua responsabilidade (${mine.length})`} rows={mine} mine a={a} /> : null}
+            {rest.length > 0 ? <ActivityListD4 label={mine.length > 0 ? `Demais tópicos (${rest.length})` : undefined} rows={rest} a={a} /> : null}
+          </>
+        )}
+      </section>
+    );
+  };
+  return (
+    <div className="d4-dp-pane">
+      {agendas.length > 0 ? (
+        <section className="d4-dp-blk">
+          <h3 className="d4-dp-h">Agendas e atas</h3>
+          <ul className="d4-dp-items">
+            {agendas.map((item) => (
+              <li key={item.id} className="d4-dp-item">
+                <span className="d4-dp-item-tx">
+                  <span>{agendaKindLabel(item)}</span>
+                  <strong>{item.title}</strong>
+                </span>
+                <WorkItemManageButtons item={item} onUpdated={onChange} onDeleted={onDeleted} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {checklists.length > 0 ? (
+        <section className="d4-dp-blk">
+          <h3 className="d4-dp-h">Checklists</h3>
+          <ul className="d4-dp-items">
+            {checklists.map((item) => (
+              <li key={item.id} className="d4-dp-item">
+                <span className="d4-dp-item-tx">
+                  <strong>{item.title}</strong>
+                  <span>
+                    {item.done} de {item.total} concluídos
+                  </span>
+                </span>
+                <WorkItemManageButtons item={item} onUpdated={onChange} onDeleted={onDeleted} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      <section className="d4-dp-blk">
+        <div className="d4-dp-prog">
+          <span>
+            {a.finished} de {a.total} feitos
+          </span>
+          <span>{a.pct}%</span>
+        </div>
+        <div className="d4-wi-bar" role="progressbar" aria-label="Atividades feitas" aria-valuemin={0} aria-valuemax={100} aria-valuenow={a.pct}>
+          <span style={{ width: `${a.pct}%` }} />
+        </div>
+        <div className="d4-wi-add">
+          <label className="d4-sr" htmlFor={`dp-add-${roomId}`}>
+            Novo tópico
+          </label>
+          <input
+            id={`dp-add-${roomId}`}
+            className="d4-wi-input"
+            value={a.draft}
+            onChange={(e) => a.setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void a.addTopic();
+              }
+            }}
+            placeholder="Novo tópico"
+          />
+          <WorkItemDeadlineField compact value={a.draftDueAt} onChange={a.setDraftDueAt} />
+          <button type="button" className="d4-btn d4-dp-addbtn" data-variant="icon" onClick={() => void a.addTopic()} disabled={!a.draft.trim() || a.busy} aria-label="Adicionar tópico">
+            <IconPlus aria-hidden />
+          </button>
+        </div>
+      </section>
+      {groupRows(a.pending, "Pendente", "Nada pendente.")}
+      {groupRows(a.done, "Feito", "Nada concluído ainda.")}
+    </div>
+  );
+}
+
+function ActivityListD4({ label, rows, mine, a }: { label?: string; rows: FlatEntry[]; mine?: boolean; a: ReturnType<typeof useActivityActions> }) {
+  return (
+    <div className="d4-dp-group">
+      {label ? <p className="d4-dp-sub">{label}</p> : null}
+      <ul className="d4-wi-list">
+        {rows.map((row) => {
+          const done = row.entry.status === "done";
+          return (
+            <li key={row.entry.id} className="d4-wi-row" data-mine={mine ? "" : undefined} data-done={done ? "" : undefined}>
+              <button type="button" className="d4-wi-check" aria-label={done ? `Reabrir: ${row.entry.text}` : `Concluir: ${row.entry.text}`} aria-pressed={done} onClick={() => void a.toggle(row)}>
+                {done ? <IconCheck aria-hidden /> : null}
+              </button>
+              <div className="d4-wi-tx">
+                <p>{row.entry.text}</p>
+                {row.workItemTitle ? <span className="d4-dp-of">{row.workItemTitle}</span> : null}
+                <div className="d4-wi-due">
+                  <WorkItemDeadlineField compact value={row.entry.dueAt} onChange={(next) => void a.setDueAt(row, next)} />
+                </div>
+              </div>
+              <TopicAssigneePicker assigneeId={row.entry.assigneeId} assigneeName={row.entry.assigneeName} onChange={(next) => void a.assign(row, next.id)} />
+              <button type="button" className="d4-btn d4-wi-del" data-variant="icon" aria-label="Excluir atividade" onClick={() => void a.removeEntry(row)}>
+                <IconTrash aria-hidden />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function DetailsPanelD4(props: Parameters<typeof DetailsPanel>[0]) {
+  const { roomId, meId, room, notes, workItems, favorited, onAddNote, onToggleNotePin, onDeleteNote, onWorkItemChange, onWorkItemDeleted, onToggleFavorite, onToggleMute, onLeave, onDeleteGroup, onAddMembers, onClose } = props;
+  const [tab, setTab] = useState<DetailsTab>("activities");
+  const group = room ? isGroupRoom(room) : false;
+  const presence = room?.peer ? presenceOf(room.peer) : undefined;
+  return (
+    <div className="d4-dp">
+      <div className="d4-dp-head">
+        <div>
+          <h2>Detalhes</h2>
+          <p>Atividades da conversa e notas privadas</p>
+        </div>
+        <button type="button" className="d4-btn d4-dp-x" data-variant="icon" onClick={onClose} aria-label="Fechar detalhes">
+          <IconX aria-hidden />
+        </button>
+      </div>
+      <div className="d4-dp-scroll">
+        {room ? (
+          <section className="d4-dp-blk d4-dp-id">
+            {group ? (
+              <span className="d4-tile" data-size="56" aria-hidden="true">
+                <IconHash />
+              </span>
+            ) : room.peer ? (
+              <D4Avatar name={room.peer.name} seed={room.peer.id} imageUrl={room.peer.avatarUrl ?? undefined} size="lg" presence={presence} srLabel={false} />
+            ) : null}
+            <h3>{group ? `#${room.name}` : room.name}</h3>
+            {room.topic ? <p>{room.topic}</p> : null}
+            <p>{group ? `${room.memberCount} membros` : "Conversa direta"}</p>
+            <div className="d4-dp-acts">
+              {onToggleFavorite ? (
+                <button type="button" className="d4-btn d4-dp-chip" aria-pressed={Boolean(favorited)} onClick={onToggleFavorite}>
+                  {favorited ? <IconStarFilled aria-hidden /> : <IconStar aria-hidden />}
+                  Favoritar
+                </button>
+              ) : null}
+              {onToggleMute ? (
+                <button type="button" className="d4-btn d4-dp-chip" onClick={onToggleMute}>
+                  {room.muted ? <IconBell aria-hidden /> : <IconBellOff aria-hidden />}
+                  {room.muted ? "Ativar som" : "Silenciar"}
+                </button>
+              ) : null}
+              {group && onAddMembers ? (
+                <button type="button" className="d4-btn d4-dp-chip" onClick={onAddMembers}>
+                  <IconUsers aria-hidden />
+                  Membros
+                </button>
+              ) : null}
+            </div>
+          </section>
+        ) : null}
+        {room && group ? (
+          <section className="d4-dp-blk">
+            <h3 className="d4-dp-h">
+              Membros <span className="d4-dp-n">({room.members.length})</span>
+            </h3>
+            <ul className="d4-dp-mems">
+              {room.members.map((member) => (
+                <li key={member.id}>
+                  <D4Avatar name={member.name} seed={member.id} imageUrl={member.avatarUrl ?? undefined} size="sm" presence={presenceOf(member)} srLabel={false} />
+                  <span>{member.name}</span>
+                  <span className="d4-dp-role">{member.role === "admin" ? "Admin" : member.id === meId ? "Você" : "Membro"}</span>
+                </li>
+              ))}
+            </ul>
+            {onLeave || onDeleteGroup ? (
+              <div className="d4-dp-danger">
+                {onLeave ? (
+                  <button type="button" className="d4-btn d4-dp-del" onClick={onLeave}>
+                    <IconLogout aria-hidden />
+                    Sair do grupo
+                  </button>
+                ) : null}
+                {onDeleteGroup ? (
+                  <button type="button" className="d4-btn d4-dp-del" onClick={onDeleteGroup}>
+                    <IconTrash aria-hidden />
+                    Apagar grupo
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+          </section>
+        ) : null}
+        <div role="tablist" aria-label="Painel da conversa" className="d4-dp-tabs">
+          <button type="button" role="tab" id="d4-dp-tab-a" aria-controls="d4-dp-panel" aria-selected={tab === "activities"} className="d4-dp-tab" onClick={() => setTab("activities")}>
+            <IconChecklist aria-hidden />
+            Atividades
+          </button>
+          <button type="button" role="tab" id="d4-dp-tab-n" aria-controls="d4-dp-panel" aria-selected={tab === "notes"} className="d4-dp-tab" onClick={() => setTab("notes")}>
+            <IconNote aria-hidden />
+            Notas
+          </button>
+        </div>
+        <div role="tabpanel" id="d4-dp-panel" aria-labelledby={tab === "activities" ? "d4-dp-tab-a" : "d4-dp-tab-n"}>
+          {tab === "activities" ? (
+            <ActivitiesPaneD4 roomId={roomId} meId={meId} items={workItems} onChange={onWorkItemChange} onDeleted={onWorkItemDeleted} />
+          ) : (
+            <NotesPanelD4 notes={notes} onAdd={onAddNote} onTogglePin={onToggleNotePin} onDelete={onDeleteNote} />
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

@@ -235,6 +235,7 @@ export function TeamChatApp() {
             selected && detailsOpen ? (
               <ChatAsideD4 onClose={() => setDetailsOpen(false)}>
                 <DetailsHost
+                  variant="d4"
                   room={selected}
                   roomId={selected.id}
                   meId={meId}
@@ -518,7 +519,9 @@ function DetailsHost({
   onDeleteGroup,
   onAddMembers,
   onClose,
+  variant,
 }: {
+  variant?: "d4";
   room: TeamChatRoom;
   roomId: string;
   meId: string;
@@ -536,6 +539,7 @@ function DetailsHost({
   const { addNote, toggleNotePin, removeNote } = useTeamChatMutations();
   return (
     <DetailsPanel
+      variant={variant}
       room={room}
       roomId={roomId}
       meId={meId}

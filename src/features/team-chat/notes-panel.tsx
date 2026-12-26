@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Pin, PinOff, StickyNote, Trash2, X } from "lucide-react";
+import { IconPin, IconPinFilled, IconPinnedOff, IconTrash } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
 
@@ -142,5 +143,87 @@ export function NotesPanel({
       </header>
       {body}
     </aside>
+  );
+}
+
+/** Nova interface: notas privadas da conversa em peças D4. Mesmas chamadas (onAdd, onTogglePin, onDelete). */
+export function NotesPanelD4({
+  notes,
+  onAdd,
+  onTogglePin,
+  onDelete,
+}: {
+  notes: TeamChatNote[];
+  onAdd: (text: string) => void;
+  onTogglePin: (id: string) => void;
+  onDelete: (id: string) => void;
+}) {
+  const [draft, setDraft] = useState("");
+  const ordered = [...notes].sort((a, b) => {
+    if (!!a.pinned !== !!b.pinned) return a.pinned ? -1 : 1;
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
+  function submit() {
+    const text = draft.trim();
+    if (!text) return;
+    onAdd(text);
+    setDraft("");
+  }
+  return (
+    <div className="d4-dp-pane">
+      <section className="d4-dp-blk">
+        <label className="d4-sr" htmlFor="d4-dp-note">
+          Nova nota
+        </label>
+        <textarea
+          id="d4-dp-note"
+          className="d4-dp-ta"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+              e.preventDefault();
+              submit();
+            }
+          }}
+          rows={3}
+          placeholder="Escreva uma nota rápida…"
+        />
+        <div className="d4-dp-note-bar">
+          <span>
+            <kbd className="d4-ix-kbd">⌘/Ctrl + Enter</kbd> salva · só você vê
+          </span>
+          <button type="button" className="d4-btn d4-dp-save" data-variant="primary" onClick={submit} disabled={!draft.trim()}>
+            Adicionar
+          </button>
+        </div>
+      </section>
+      {ordered.length === 0 ? (
+        <p className="d4-dp-none">Nenhuma nota ainda.</p>
+      ) : (
+        <ul className="d4-dp-notes">
+          {ordered.map((note) => (
+            <li key={note.id} className="d4-dp-note" data-pinned={note.pinned ? "" : undefined}>
+              <p>{note.text}</p>
+              <div className="d4-dp-note-meta">
+                <span>
+                  {note.pinned ? <IconPinFilled aria-label="Fixada" role="img" /> : null}
+                  {formatDate(note.createdAt)}
+                </span>
+                <span className="d4-dp-note-acts">
+                  <button type="button" className="d4-btn" data-variant="icon" onClick={() => onTogglePin(note.id)} aria-label={note.pinned ? "Desafixar nota" : "Fixar nota"}>
+                    {note.pinned ? <IconPinnedOff aria-hidden /> : <IconPin aria-hidden />}
+                  </button>
+                  <button type="button" className="d4-btn" data-variant="icon" onClick={() => onDelete(note.id)} aria-label="Excluir nota">
+                    <IconTrash aria-hidden />
+                  </button>
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
