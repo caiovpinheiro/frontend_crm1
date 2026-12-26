@@ -260,7 +260,7 @@ function ChatListD4(p: TeamChatD4Props) {
   const section = (title: string, list: Row[]) =>
     list.length === 0 ? null : (
       <>
-        <li className="d4-chat-label" role="presentation">
+        <li className="d4-chat-label">
           {title}
         </li>
         {list.map((r) => (
@@ -303,7 +303,7 @@ function ChatListD4(p: TeamChatD4Props) {
           {section("Mensagens diretas", dms)}
           {archivedRows.length > 0 ? (
             <>
-              <li className="d4-chat-label" role="presentation">
+              <li className="d4-chat-label">
                 <button type="button" className="d4-chat-arch" aria-expanded={archivedOpen} onClick={() => setArchivedOpen((v) => !v)}>
                   <IconArchive aria-hidden />
                   <span>Arquivadas</span>

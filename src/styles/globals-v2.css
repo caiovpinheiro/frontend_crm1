@@ -1551,6 +1551,8 @@ html.ui-d4.v2-dark .v2-root .v2-screen .d4-hero-own .bg-white { background-color
    primário (o `bg-white` escurecido acima apagava o azul e o texto sumia). */
 html.ui-d4.v2-dark .v2-root .v2-screen .d4-dws-side [data-d4-part="side-tab"][aria-pressed="true"] { background-color: var(--primary); }
 /* bolha de campanha no escuro (protótipo d4-dl.css .dark) */
+/* Bwipo Chat D4: na bolha azul do escuro o texto é escuro; a menção e o realce clareiam o fundo em vez de escurecer (contraste AA) */
+html.ui-d4.v2-dark .d4-cm[data-me] .d4-mention, html.ui-d4.v2-dark .d4-cm[data-me] .d4-cm-mark { background: oklch(1 0 0 / 0.3); }
 html.ui-d4.v2-dark .d4-bub[data-src="camp"] { --d4-camp-bg: oklch(0.386 0.063 188.416); --d4-camp-fg: oklch(0.979 0.021 166.113); --d4-camp-border: oklch(0.777 0.152 181.912 / 35%); --d4-camp-badge-bg: oklch(0.979 0.021 166.113 / 14%); --d4-camp-badge-fg: oklch(0.91 0.093 180.426); }
 /* Popover de filas da Inbox D4 (protótipo d4-pop). */
 @keyframes d4-ix-qin {
