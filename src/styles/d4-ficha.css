@@ -396,3 +396,7 @@
   .ui-d4 .d4-ficha-frow > .d4-btn { width: 44px; height: 44px; }
   .ui-d4 a.d4-btn.d4-ficha-full { height: 44px; }
 }
+/* Toque (protótipo `.cp-btn` em `hover: none`): o Copiar da linha de campo fica sempre à mostra. */
+@media (hover: none) {
+  .ui-d4 .d4-ficha-cf .d4-ficha-fld > dd .group button[aria-label="Copiar"] { opacity: 1; }
+}
