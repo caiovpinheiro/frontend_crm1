@@ -388,7 +388,12 @@
 .ui-d4 .d4-kc-auto[data-paused] > svg { color: var(--status-warning-fg); }
 .ui-d4 .d4-kc-auto-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-kc-auto > .d4-meta { flex: none; font-variant-numeric: tabular-nums; }
-.ui-d4 .d4-deal-days { margin-left: auto; white-space: nowrap; }
+.ui-d4 .d4-deal-days { margin-left: auto; white-space: nowrap; flex: none; }
+/* rodapé do card: o responsável encolhe com reticências e os dias ficam inteiros à direita (sem sobrepor) */
+.ui-d4 .d4-deal-foot > .d4-deal-own { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.ui-d4 .d4-deal-own > * { min-width: 0; max-width: 100%; }
+.ui-d4 .d4-deal-own .d4-owner { min-width: 0; overflow: hidden; }
+.ui-d4 .d4-deal-own .d4-owner > span:not(.d4-owner-none):not(.d4-sr) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-deal > .d4-tags { flex-wrap: nowrap; height: var(--d4-kc-tags); align-items: center; }
 .ui-d4 .d4-deal > .d4-tags .d4-tag { max-width: 120px; white-space: nowrap; }
 .ui-d4 .d4-deal > .d4-tags .d4-btn[data-variant="icon"] { width: 28px; height: 28px; }
