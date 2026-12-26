@@ -44,6 +44,7 @@ import { D4Menu, type D4MenuItem } from "@/components/crm/d4";
 import { D4Layer } from "@/components/crm/d4/d4-layer";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { EmojiPicker } from "@/components/inbox/emoji-picker";
+import { EmojiPickerD4 } from "./emoji-picker-d4";
 import { cn } from "@/lib/utils";
 
 import { uploadTeamChatAttachment } from "./api";
@@ -739,7 +740,7 @@ export function Composer({
           data-orbita-picker=""
         >
           {picker === "all" ? (
-            <EmojiPicker open compact onPick={(emoji) => insertEmoji(emoji)} className="border-0 bg-transparent shadow-none" />
+            <EmojiPickerD4 onPick={(emoji) => insertEmoji(emoji)} />
           ) : picker === "sticker" ? (
             <div className="d4-chat-emo-grid" data-kind="sticker">
               {STICKERS.map((emoji) => (

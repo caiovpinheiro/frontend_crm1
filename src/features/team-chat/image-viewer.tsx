@@ -19,6 +19,25 @@ import {
   ZoomOut,
 } from "lucide-react";
 
+import {
+  IconArrowsMinimize,
+  IconChevronLeft,
+  IconChevronRight,
+  IconDownload,
+  IconExternalLink,
+  IconMoodSmile,
+  IconPin,
+  IconPinnedOff,
+  IconRotate,
+  IconRotateClockwise,
+  IconShare3,
+  IconTrash,
+  IconX,
+  IconZoomIn,
+  IconZoomOut,
+} from "@tabler/icons-react";
+
+import { D4Avatar } from "@/components/crm/d4";
 import { imageDownloadName } from "@/lib/image-download-name";
 import { cn } from "@/lib/utils";
 
@@ -49,7 +68,10 @@ export function TeamChatImageViewer({
   onToggleReaction,
   onForward,
   onDelete,
+  variant,
 }: {
+  /** Nova interface: janela D4 (como o visualizador do protótipo, .c2-lb), mesmas ações. */
+  variant?: "d4";
   open: boolean;
   onOpenChange: (open: boolean) => void;
   images: TeamChatImageViewerItem[];
@@ -69,6 +91,16 @@ export function TeamChatImageViewer({
   const [rotation, setRotation] = React.useState(0);
   const [reactOpen, setReactOpen] = React.useState(false);
   const reactRef = React.useRef<HTMLDivElement>(null);
+  // D4: foco na janela ao abrir; ao fechar, volta para quem abriu (a miniatura da mensagem).
+  const openerRef = React.useRef<Element | null>(null);
+  const focusPanel = React.useCallback((el: HTMLDivElement | null) => {
+    if (el) {
+      openerRef.current = document.activeElement;
+      el.focus();
+    } else if (openerRef.current instanceof HTMLElement) {
+      openerRef.current.focus();
+    }
+  }, []);
 
   const count = images.length;
   const safeIndex = count > 0 ? Math.min(Math.max(index, 0), count - 1) : 0;
@@ -149,6 +181,111 @@ export function TeamChatImageViewer({
     setScale(1);
     setRotation(0);
   };
+
+  if (variant === "d4") {
+    const tool = (label: string, icon: React.ReactNode, onClick: (e: React.MouseEvent) => void, extra?: { pressed?: boolean }) => (
+      <button type="button" className="d4-btn d4-lb-tool" data-variant="icon" aria-label={label} title={label} aria-pressed={extra?.pressed} onClick={onClick}>
+        {icon}
+      </button>
+    );
+    return createPortal(
+      <div className="d4-lb-back" onClick={() => onOpenChange(false)}>
+        <div ref={focusPanel} tabIndex={-1} className="d4-lb" role="dialog" aria-modal="true" aria-label={current.name || "Visualizador de imagem"} onClick={(e) => e.stopPropagation()}>
+          <header className="d4-lb-head">
+            <div className="d4-lb-who">
+              <D4Avatar name={author?.name ?? authorName} seed={author?.id ?? authorName} imageUrl={author?.avatarUrl ?? undefined} size="md" srLabel={false} />
+              <div>
+                <h2>{current.name || authorName}</h2>
+                <p>
+                  {authorName} · {whenLabel}
+                </p>
+              </div>
+            </div>
+            <div className="d4-lb-acts">
+              {tool("Aumentar zoom", <IconZoomIn aria-hidden />, zoomIn)}
+              {tool("Diminuir zoom", <IconZoomOut aria-hidden />, zoomOut)}
+              {tool("Girar à esquerda", <IconRotate aria-hidden />, () => setRotation((r) => r - 90))}
+              {tool("Girar à direita", <IconRotateClockwise aria-hidden />, () => setRotation((r) => r + 90))}
+              {scale !== 1 || rotation !== 0 ? tool("Ajustar à tela", <IconArrowsMinimize aria-hidden />, fit) : null}
+              {onTogglePin ? tool(pinned ? "Remover destaque" : "Destacar", pinned ? <IconPinnedOff aria-hidden /> : <IconPin aria-hidden />, onTogglePin) : null}
+              {onToggleReaction ? (
+                <div className="d4-lb-reactw" ref={reactRef}>
+                  {tool("Reagir", <IconMoodSmile aria-hidden />, () => setReactOpen((v) => !v), { pressed: reactOpen })}
+                  {reactOpen ? (
+                    <div className="d4-lb-react" role="group" aria-label="Reações">
+                      {REACTION_EMOJIS.map((emoji) => (
+                        <button
+                          key={emoji}
+                          type="button"
+                          className="d4-chat-emo"
+                          aria-label={`Reagir com ${emoji}`}
+                          onClick={() => {
+                            onToggleReaction(emoji);
+                            setReactOpen(false);
+                          }}
+                        >
+                          {emoji}
+                        </button>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+              {onDelete
+                ? tool("Apagar", <IconTrash aria-hidden />, () => {
+                    onDelete();
+                    onOpenChange(false);
+                  })
+                : null}
+              {onForward
+                ? tool("Encaminhar", <IconShare3 aria-hidden />, () => {
+                    onForward();
+                    onOpenChange(false);
+                  })
+                : null}
+              {tool("Baixar", <IconDownload aria-hidden />, (e) => void handleDownload(e))}
+              <a className="d4-btn d4-lb-tool" data-variant="icon" href={current.url} target="_blank" rel="noopener noreferrer" aria-label="Abrir em nova aba" title="Abrir em nova aba">
+                <IconExternalLink aria-hidden />
+              </a>
+              {tool("Fechar", <IconX aria-hidden />, () => onOpenChange(false))}
+            </div>
+          </header>
+          <div className="d4-lb-body">
+            {multi ? (
+              <button type="button" className="d4-btn d4-lb-nav" data-variant="icon" aria-label="Imagem anterior" onClick={() => onIndexChange((safeIndex - 1 + count) % count)}>
+                <IconChevronLeft aria-hidden />
+              </button>
+            ) : null}
+            <div className="d4-lb-stage">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={current.url} alt={current.name || "Imagem"} style={{ transform: `scale(${scale}) rotate(${rotation}deg)` }} draggable={false} />
+              {multi ? (
+                <p className="d4-lb-count">
+                  {safeIndex + 1} de {count}
+                </p>
+              ) : null}
+            </div>
+            {multi ? (
+              <button type="button" className="d4-btn d4-lb-nav" data-variant="icon" aria-label="Próxima imagem" onClick={() => onIndexChange((safeIndex + 1) % count)}>
+                <IconChevronRight aria-hidden />
+              </button>
+            ) : null}
+          </div>
+          {multi ? (
+            <div className="d4-lb-thumbs">
+              {images.map((img, i) => (
+                <button key={`${img.url}-${i}`} type="button" className="d4-lb-thumb" aria-label={`Ir para imagem ${i + 1}`} aria-current={i === safeIndex ? "true" : undefined} onClick={() => onIndexChange(i)}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={img.url} alt="" draggable={false} />
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </div>,
+      document.body,
+    );
+  }
 
   const toolBtn =
     "inline-flex size-9 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/15 disabled:pointer-events-none disabled:opacity-35";

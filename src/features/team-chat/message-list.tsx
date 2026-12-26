@@ -1653,6 +1653,7 @@ function MessageBody({
         ))}
       {images.length > 0 ? (
         <TeamChatImageViewer
+          variant={d4 ? "d4" : undefined}
           open={viewerOpen}
           onOpenChange={setViewerOpen}
           images={images.map((a) => ({ url: a.url, name: a.name }))}
