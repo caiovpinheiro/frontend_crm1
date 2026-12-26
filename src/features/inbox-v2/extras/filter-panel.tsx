@@ -1260,8 +1260,8 @@ export function InboxFilterButton({
     (draft.windowState ? 1 : 0) +
     (draft.lastMessageDirection ? 1 : 0) +
     (draft.sessionExpiresWithinHours != null ? 1 : 0);
-  const d4Opt = (on: boolean, onClick: () => void, inner: React.ReactNode, role: "checkbox" | "radio" = "checkbox", key?: string) => (
-    <button key={key} type="button" role={role} aria-checked={on} className="d4-f2-li" onClick={onClick}>
+  const d4Opt = (on: boolean, onClick: () => void, inner: React.ReactNode, role: "checkbox" | "radio" = "checkbox", key?: string, autoFocusRow?: boolean) => (
+    <button key={key} type="button" role={role} aria-checked={on} className="d4-f2-li" onClick={onClick} data-autofocus={autoFocusRow || undefined}>
       {inner}
       {on ? <IconCheck size={16} aria-hidden="true" /> : null}
     </button>
@@ -1292,13 +1292,15 @@ export function InboxFilterButton({
         <section className="d4-f2-sec">
           <h3 className="d4-f2-h" id="d4-q1-l-sort">Ordenar</h3>
           <div className="d4-f2-list" role="radiogroup" aria-labelledby="d4-q1-l-sort">
-            {SORT_OPTIONS.map((opt) =>
+            {/* Protótipo: o foco inicial cai na 1ª linha de Ordenar (sem anel para quem usa o mouse). */}
+            {SORT_OPTIONS.map((opt, i) =>
               d4Opt(
                 sortIdFromFilters(draft) === opt.id,
                 () => change((d) => ({ ...d, sortBy: opt.sortBy, sortOrder: opt.sortOrder })),
                 <span>{opt.label}</span>,
                 "radio",
                 opt.id,
+                i === 0,
               ),
             )}
           </div>

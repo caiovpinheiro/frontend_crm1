@@ -839,10 +839,11 @@ export function FilterModalThreeCol({
     <section className="d4-f2-sec">
       <h3 className="d4-f2-h" id="d4-f2-l-sort">Ordenar</h3>
       <div className="d4-f2-list" role="radiogroup" aria-labelledby="d4-f2-l-sort">
-        {SORT_OPTIONS.map((opt) => {
+        {SORT_OPTIONS.map((opt, i) => {
           const on = sortKey === opt.key;
           return (
-            <button key={opt.key} type="button" role="radio" aria-checked={on} className="d4-f2-li" onClick={() => onSortKeyChange(opt.key)}>
+            // Protótipo: o foco inicial cai na 1ª linha de Ordenar (sem anel para quem usa o mouse).
+            <button key={opt.key} type="button" role="radio" aria-checked={on} className="d4-f2-li" onClick={() => onSortKeyChange(opt.key)} data-autofocus={i === 0 || undefined}>
               <span>{opt.label}</span>
               {on ? <IconCheck size={16} aria-hidden="true" /> : null}
             </button>
