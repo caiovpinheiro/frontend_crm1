@@ -2644,6 +2644,14 @@ export default function PipelineSettingsClientPage() {
         }
         onClose={() => setEditingAutomation(null)}
         onConfirm={handleEditDrawerConfirm}
+        onRemove={
+          editingAutomation
+            ? () => {
+                handleDeleteAutomation(editingAutomation.automation.id, editingAutomation.stageId);
+                setEditingAutomation(null);
+              }
+            : undefined
+        }
       />
     </>
   );

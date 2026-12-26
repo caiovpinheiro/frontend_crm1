@@ -265,3 +265,46 @@
 .ui-d4 .d4-selbar.d4-j2-savebar .d4-btn.d4-btn-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 88%, black); }
 /* Tags: aviso do modo "Selecionar vários" antes de marcar a primeira */
 .ui-d4 .d4-j2-selhint { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 8px 12px; border-radius: 12px; background: var(--d-field); color: var(--muted-foreground); font-size: 13px; }
+
+/* ── Janela do gatilho da etapa (protótipo d4-dp.css .dp-cat / .dp-sum / .dp-fs) ── */
+.ui-d4 .d4-j2-tri[data-size="lg"] { width: 36px; height: 36px; border-radius: 10px; }
+.ui-d4 .d4-j2-tri[data-size="lg"] > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-j2-dpcat { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.ui-d4 .d4-j2-dpcati { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--foreground); text-align: left; cursor: pointer; font: inherit; }
+.ui-d4 .d4-j2-dpcati:hover { background: var(--d-chrome-hover); }
+.ui-d4 .d4-j2-dpcati:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.ui-d4 .d4-j2-dpcati[aria-disabled="true"] { cursor: not-allowed; opacity: 0.55; }
+.ui-d4 .d4-j2-dpcati[aria-disabled="true"]:hover { background: var(--card); }
+.ui-d4 .d4-j2-dpcati > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ui-d4 .d4-j2-dpcati strong { font-weight: 600; font-size: 0.875rem; }
+.ui-d4 .d4-j2-dpform { display: flex; flex-direction: column; gap: 16px; }
+.ui-d4 .d4-j2-dpsum { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--d-field); }
+.ui-d4 .d4-j2-dpsum > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ui-d4 .d4-j2-dpsum .d4-btn { background: var(--d-card-bg); box-shadow: none; }
+.ui-d4 .d4-j2-dpfs { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ui-d4 .d4-j2-dpfs > legend { padding: 0; margin-bottom: 8px; }
+.ui-d4 .d4-j2-dprow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.ui-d4 .d4-j2-dpgrow { flex: 1; min-width: 180px; }
+.ui-d4 .d4-j2-dpnum { width: 88px; }
+.ui-d4 .d4-j2-dprads { display: flex; flex-wrap: wrap; gap: 6px; }
+.ui-d4 .d4-j2-dprad { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-pill); cursor: pointer; font-size: 0.8125rem; }
+.ui-d4 .d4-j2-dprad:has(input:checked) { border-color: var(--primary); background: color-mix(in oklab, var(--primary) 10%, transparent); }
+.ui-d4 .d4-j2-dprad:has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
+.ui-d4 .d4-j2-dprad[data-disabled] { cursor: not-allowed; color: var(--muted-foreground); }
+.ui-d4 .d4-j2-dprad input { accent-color: var(--primary); margin: 0; }
+.ui-d4 .d4-j2-dpconds { display: flex; flex-direction: column; gap: 8px; }
+.ui-d4 .d4-j2-dpcondl { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-j2-dpcond { display: grid; grid-template-columns: 160px minmax(0, 1fr) auto; align-items: start; gap: 8px; padding: 8px; border-radius: 12px; background: var(--d-field); }
+.ui-d4 .d4-j2-dpcond .d4-fld-ctl, .ui-d4 .d4-j2-dpcond .d4-sel { background: var(--d-card-bg); }
+.ui-d4 .d4-j2-dpcval { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ui-d4 .d4-j2-dpaddc { align-self: flex-start; background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-j2-dponrow { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+.ui-d4 .d4-j2-dponrow > span { display: flex; flex-direction: column; gap: 2px; }
+.ui-d4 .d4-j2-dpfoot { display: flex; align-items: center; gap: 8px; width: 100%; }
+.ui-d4 .d4-j2-dpdel { color: var(--status-danger-fg); background: transparent; box-shadow: none; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-j2-dpcat { grid-template-columns: 1fr; }
+  .ui-d4 .d4-j2-dpcond { grid-template-columns: minmax(0, 1fr) auto; }
+  .ui-d4 .d4-j2-dpcond > .d4-j2-dpcval { grid-column: 1 / -1; grid-row: 2; }
+  .ui-d4 .d4-j2-dprad { min-height: 44px; }
+}

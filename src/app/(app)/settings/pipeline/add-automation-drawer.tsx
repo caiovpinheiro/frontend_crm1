@@ -24,6 +24,8 @@ import {
   sanitizeConditions,
   type TriggerCondition,
 } from "./trigger-conditions";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { AddTriggerDialogD4 } from "./add-trigger-dialog-d4";
 
 // ─── Gatilhos de estágio disponíveis ─────────────────────────────
 
@@ -646,7 +648,14 @@ export interface AddAutomationDrawerProps {
   }) => void;
 }
 
-export function AddAutomationDrawer({
+/** Na nova interface abre a janela do protótipo (AddTriggerDialogD4); na clássica, a de sempre. */
+export function AddAutomationDrawer(props: AddAutomationDrawerProps & { onRemove?: () => void }) {
+  const d4 = useUiD4Active();
+  if (d4) return <AddTriggerDialogD4 {...props} />;
+  return <AddAutomationDrawerClassic {...props} />;
+}
+
+function AddAutomationDrawerClassic({
   open,
   stageName,
   stages = [],
