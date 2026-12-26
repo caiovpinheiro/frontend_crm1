@@ -237,7 +237,7 @@
   .ui-d4 .d4-f2-chip:not([aria-pressed="true"]):not(:disabled):hover { background: var(--d-field-hover); }
   .ui-d4 .d4-f2-tab:not([aria-selected="true"]):hover { color: var(--foreground); }
   .ui-d4 .d4-f2-ghost:hover, .ui-d4 .d4-f2-clear:hover { background: var(--d-chrome-hover); }
-  .ui-d4 .d4-f2-dd:hover { background: var(--d-field-hover); }
+  .ui-d4 .d4-f2-dd:hover { background: var(--d-field-hover); color: var(--foreground); }
 }
 @media (max-width: 760px), (pointer: coarse) {
   .ui-d4 .d4-f2-dd, .ui-d4 .d4-f2-chip { min-height: 44px; }
