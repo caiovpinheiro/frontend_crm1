@@ -72,9 +72,9 @@ describe("filtro da Inbox", () => {
     expect(screen.getByRole("dialog")).toBeTruthy()
   })
 
-  // O rodapé conta os filtros; a coluna de tags tem o próprio status ("N selecionadas").
+  // O rodapé conta os critérios (sem total de conversas aqui: não se inventa); a coluna de tags tem o próprio status ("N selecionadas").
   const rodape = (dialog: HTMLElement) =>
-    within(dialog).getAllByRole("status").find((el) => /filtro/.test(el.textContent ?? ""))?.textContent
+    within(dialog).getAllByRole("status").find((el) => /critério/.test(el.textContent ?? ""))?.textContent
 
   it("D4: a busca de tags fica depois de aplicar; Limpar tudo aplica o vazio; ordenar não conta", async () => {
     const d = monta(true)
@@ -86,14 +86,14 @@ describe("filtro da Inbox", () => {
     expect(d).toHaveBeenCalledTimes(1)
     expect((screen.getByPlaceholderText("Localizar tags…") as HTMLInputElement).value).toBe("vi")
     const dialog = screen.getByRole("dialog")
-    expect(rodape(dialog)).toBe("1 filtro ativo")
+    expect(rodape(dialog)).toBe("1 critério")
     fireEvent.click(screen.getByRole("radio", { name: /^Mais antigas/ }))
     await tick()
-    expect(rodape(dialog)).toBe("1 filtro ativo")
+    expect(rodape(dialog)).toBe("1 critério")
     fireEvent.click(screen.getByRole("button", { name: /^Limpar tudo/ }))
     await tick()
     expect(d).toHaveBeenCalledTimes(3)
     expect(d.mock.calls[2][0]).toEqual({})
-    expect(rodape(dialog)).toBe("Nenhum filtro ativo")
+    expect(rodape(dialog)).toBe("0 critérios")
   })
 })

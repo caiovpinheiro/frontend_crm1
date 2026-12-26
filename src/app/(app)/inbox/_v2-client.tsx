@@ -814,6 +814,7 @@ export default function InboxV2ClientPage({
           <InboxSearchFilterBar
             variant="d4"
             placeholder="Buscar conversas"
+            matchTotal={isPlaceholderData ? undefined : filterTotal}
             search={searchInput}
             onSearch={setSearchInput}
             filters={filters}

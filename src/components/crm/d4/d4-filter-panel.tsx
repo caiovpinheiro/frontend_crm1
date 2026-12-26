@@ -51,6 +51,11 @@ export interface D4FilterPanelProps {
    * `matchCount` ausente: só "N critérios".
    */
   funnelFoot?: { matchCount?: number | null }
+  /**
+   * Rodapé "N critérios · M <unidade>" sem mudar os botões (Inbox, protótipo `#dlg-q1-filtros`).
+   * `total` ausente: só "N critérios" — nunca inventar o total.
+   */
+  criteriaFoot?: { total?: number | null; one: string; many: string; none: string }
   /** Computador: janela larga (protótipo da Inbox, #dlg-q1-filtros) em vez da folha de 420 px. */
   windowed?: boolean
   /**
@@ -84,6 +89,7 @@ export function D4FilterPanel({
   layout = "cards",
   stacked = false,
   funnelFoot,
+  criteriaFoot,
   windowed = false,
   search,
   dialogRef,
@@ -125,6 +131,18 @@ export function D4FilterPanel({
                   ? "nenhum negócio"
                   : `${funnelFoot.matchCount.toLocaleString("pt-BR")} ${funnelFoot.matchCount === 1 ? "negócio" : "negócios"}`}{" "}
                 neste funil
+              </span>
+            ) : null}
+          </p>
+        ) : criteriaFoot ? (
+          <p role="status" className="d4-fp-status d4-fp-n">
+            <strong>{count}</strong> {count === 1 ? "critério" : "critérios"}
+            {criteriaFoot.total != null ? (
+              <span className="d4-meta">
+                {" · "}
+                {criteriaFoot.total === 0
+                  ? criteriaFoot.none
+                  : `${criteriaFoot.total.toLocaleString("pt-BR")} ${criteriaFoot.total === 1 ? criteriaFoot.one : criteriaFoot.many}`}
               </span>
             ) : null}
           </p>

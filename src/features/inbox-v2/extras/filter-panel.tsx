@@ -83,6 +83,8 @@ interface InboxFilterButtonProps {
   onOpenChange?: (open: boolean) => void;
   /** Só o portal do modal — o trigger fica no `FilterSearchTrigger`. */
   hideTrigger?: boolean;
+  /** Nova interface: total de conversas da lista com os filtros atuais (rodapé). Ausente: não mostra. */
+  matchTotal?: number;
 }
 
 interface InboxSearchFilterBarProps {
@@ -102,6 +104,8 @@ interface InboxSearchFilterBarProps {
    * botão de ícone ao lado e os filtros ativos numa linha abaixo.
    */
   variant?: "d4";
+  /** Ver `InboxFilterButtonProps.matchTotal`. */
+  matchTotal?: number;
 }
 
 /** Tira só os filtros que viram chip (período e ordenação ficam). */
@@ -515,6 +519,7 @@ export function InboxSearchFilterBar({
   period,
   trailing,
   variant,
+  matchTotal,
 }: InboxSearchFilterBarProps) {
   const d4 = variant === "d4";
   const [open, setOpen] = React.useState(false);
@@ -627,6 +632,7 @@ export function InboxSearchFilterBar({
         open={open}
         onOpenChange={setOpen}
         hideTrigger
+        matchTotal={matchTotal}
       />
     </div>
   );
@@ -639,6 +645,7 @@ export function InboxFilterButton({
   open: openProp,
   onOpenChange,
   hideTrigger = false,
+  matchTotal,
 }: InboxFilterButtonProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
   const controlled = openProp !== undefined;
@@ -1586,8 +1593,9 @@ export function InboxFilterButton({
       onClear={clear}
       count={d4Count}
       clearDisabled={d4Count === 0 && sortIdFromFilters(draft) === DEFAULT_SORT_ID}
-      label="Filtros de conversas"
-      description="Cada escolha já vale na lista."
+      title="Filtros de conversas"
+      description="Ordenação, responsável, canal, etapa, origem e tags"
+      criteriaFoot={{ total: matchTotal, one: "conversa", many: "conversas", none: "nenhuma conversa" }}
       windowed
       layout={isDesktop ? "free" : "cards"}
       wide={isDesktop}
