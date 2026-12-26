@@ -114,7 +114,8 @@ export function GruposWhatsAppD4(p: GruposWhatsAppD4Props) {
               if (!p.syncing) p.onSync();
             }}
           >
-            <IconRefresh aria-hidden data-spin={p.syncing ? "" : undefined} />
+            {/* Gira com a animação `spin` do Tailwind (a D4 não cria @keyframes). */}
+            <IconRefresh aria-hidden className={p.syncing ? "animate-spin" : undefined} />
             <span>Atualizar</span>
           </button>
         ) : null

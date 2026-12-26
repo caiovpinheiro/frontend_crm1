@@ -1479,10 +1479,6 @@ html.ui-d4.v2-dark .d4-kp-card, html.ui-d4 .v2-dark .d4-kp-card { --d4-kp-mix: 2
   from { opacity: 1; }
   to { opacity: 0.45; }
 }
-/* Ícone que gira enquanto trabalha (protótipo d4-spin: Atualizar dos Grupos WhatsApp). */
-@keyframes d4-spin {
-  to { transform: rotate(360deg); }
-}
 @keyframes d4-sheet-up {
   from { transform: translateY(24px); opacity: 0; }
   to { transform: none; opacity: 1; }

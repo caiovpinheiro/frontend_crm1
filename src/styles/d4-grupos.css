@@ -5,7 +5,6 @@
 .ui-d4 .d4-wg-ph .d4-wg-sync { height: 40px; padding: 0 16px; gap: 8px; font: 600 14px / 20px var(--font-sans); }
 .ui-d4 .d4-wg-sync > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-wg-sync[aria-busy="true"] { cursor: progress; }
-.ui-d4 .d4-wg-sync > svg[data-spin] { animation: d4-spin 1s linear infinite; }
 
 /* ═══ Lista + grupo aberto (protótipo .ix.wg: minmax(260px, 320px) + 1fr, vão 20) ═══ */
 .ui-d4 .d4-wg { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: var(--d-gap); flex: 1; min-width: 0; min-height: 0; }
@@ -153,6 +152,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ui-d4 .d4-wg-sync > svg[data-spin] { animation: none; }
+  .ui-d4 .d4-wg-sync > svg { animation: none; }
   .ui-d4 .d4-wg-chev { transition: none; }
 }
