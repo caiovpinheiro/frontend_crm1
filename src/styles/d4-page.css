@@ -208,3 +208,6 @@
   .ui-d4 .d4-dz-head.d4-ph-tight, .ui-d4 .d4-tk-tasks > .d4-ph, .ui-d4 .d4-rp-page > .d4-ph { padding-bottom: 0; }
   .ui-d4 .d4-dz-head .d4-ph-id { align-items: flex-start; }
 }
+
+/* Fundo da página (protótipo d4.html l.94): o body também, para o overscroll e as rotas sem .v2-screen. */
+.ui-d4 body { background: var(--d-canvas); }
