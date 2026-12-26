@@ -257,7 +257,7 @@ function StagesTab(p: PipelineSettingsD4Props) {
           </ol>
         )}
         <div>
-          <button type="button" className="d4-btn" onClick={p.onAddStage} disabled={!p.pipelineId}>
+          <button type="button" className="d4-btn d4-j2-addstage" onClick={p.onAddStage} disabled={!p.pipelineId}>
             <IconPlus aria-hidden />
             Adicionar etapa
           </button>
@@ -526,6 +526,7 @@ async function fetchChannels(): Promise<ChannelRow[]> {
   return Array.isArray(body.channels) ? body.channels : [];
 }
 
+const ENTRY_HINT = "Hoje todos os canais criam na etapa de entrada";
 const CHANNEL_PENDING = pendingTitle("a API ainda não escolhe a etapa por canal: todo negócio novo entra na etapa de entrada");
 
 function AutomationsTab(p: PipelineSettingsD4Props) {
@@ -594,7 +595,8 @@ function ChannelsCard({ p, channels, loading, failed }: { p: PipelineSettingsD4P
                     </Link>
                   ) : null}
                 </span>
-                <D4Switch checked={!off} onCheckedChange={() => {}} disabled aria-label={`${c.name} cria negócios neste funil`} title={CHANNEL_PENDING} />
+                {/* Neutra: a API não liga nem desliga canal por funil (dado pendente), então não mostra estado. */}
+                <D4Switch checked={false} onCheckedChange={() => {}} disabled aria-label={`${c.name} cria negócios neste funil (indisponível)`} title={CHANNEL_PENDING} />
                 <span className="d4-j2-chs">
                   <span className="d4-meta">cria em</span>
                   <D4Select
@@ -602,7 +604,7 @@ function ChannelsCard({ p, channels, loading, failed }: { p: PipelineSettingsD4P
                     value={entry?.id ?? null}
                     options={open.map((s) => ({ value: s.id, label: s.name }))}
                     disabled
-                    title={CHANNEL_PENDING}
+                    title={ENTRY_HINT}
                   />
                 </span>
               </li>
@@ -660,11 +662,9 @@ function TriggersCard(p: PipelineSettingsD4Props) {
                 <header className="d4-j2-dpcolh">
                   <span className="d4-j2-dpcoln">{s.isWon ? <IconTrophy aria-hidden /> : s.isLost ? <IconCircleX aria-hidden /> : i + 1}</span>
                   <h3 id={`d4-dpc-${s.id}`}>{s.name}</h3>
-                  {s.dealCount != null ? (
-                    <span className="d4-meta" aria-label={plural(s.dealCount, "negócio", "negócios")}>
-                      {s.dealCount}
-                    </span>
-                  ) : null}
+                  <span className="d4-meta" aria-label={plural(s.automations.length, "gatilho", "gatilhos")}>
+                    {s.automations.length}
+                  </span>
                 </header>
                 {s.automations.length ? (
                   <ul className="d4-j2-trl">

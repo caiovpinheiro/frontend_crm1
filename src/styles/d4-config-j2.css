@@ -147,7 +147,8 @@
 .ui-d4 .d4-j2-stage { display: grid; grid-template-columns: auto auto minmax(0, 1.2fr) minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px; border-radius: 16px; background: var(--d-field); outline: 2px dashed transparent; outline-offset: 2px; }
 .ui-d4 .d4-j2-stage[data-over] { outline-color: var(--d4-j2-stage, var(--primary)); }
 .ui-d4 .d4-j2-stage[data-locked] { background: var(--d-work); }
-.ui-d4 .d4-j2-stage .d4-fld-input { background: var(--d-card-bg); }
+.ui-d4 .d4-j2-stage .d4-fld-ctl { background: var(--d-card-bg); }
+.ui-d4 .d4-j2-stage .d4-fld-ctl:hover { background: var(--d-chrome-hover); }
 .ui-d4 .d4-j2-grip { display: inline-grid; place-items: center; width: 28px; height: 44px; color: var(--muted-foreground); border-radius: var(--radius-tag); }
 .ui-d4 .d4-j2-grip[draggable="true"] { cursor: grab; }
 .ui-d4 .d4-j2-grip > svg { width: 18px; height: 18px; }
@@ -164,6 +165,13 @@
 .ui-d4 .d4-j2-range { width: 100%; min-height: 28px; margin: 0; accent-color: var(--primary); border-radius: var(--radius-pill); }
 .ui-d4 .d4-j2-range:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .ui-d4 .d4-j2-stage-act { display: inline-flex; align-items: center; gap: 2px; }
+/* subir, descer, excluir e ⋯: 32 px com ícone de 20 px, como em Campos (.btn-icon.btn-sm do protótipo) */
+.ui-d4 .d4-j2-stage-act .d4-btn[data-variant="icon"] { width: 32px; height: 32px; }
+.ui-d4 .d4-j2-stage-act .d4-btn > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-j2-stage-act > .d4-btn:disabled { opacity: 0.4; }
+/* "Adicionar etapa" em cinza, como o botão do protótipo */
+.ui-d4 .d4-j2-addstage { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-j2-addstage:hover:not(:disabled) { background: var(--d-field-hover); }
 .ui-d4 .d4-j2-colordot { display: inline-block; width: 14px; height: 14px; border-radius: var(--radius-pill); }
 
 /* barra "Alterações não salvas" (.bulkbar .b-savebar) */
@@ -229,13 +237,15 @@
   .ui-d4 .d4-j2-stage-act { grid-row: 1; grid-column: 4; }
 }
 @media (max-width: 760px) {
-  .ui-d4 .d4-j2-stage { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; padding: 12px; }
-  .ui-d4 .d4-j2-grip { display: none; }
-  .ui-d4 .d4-j2-stage-name { grid-column: 2; grid-row: 1; }
+  /* alça de arrastar volta no celular; o nome fica inteiro (decisão: o protótipo corta) */
+  .ui-d4 .d4-j2-stage { grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 12px; padding: 12px; }
+  .ui-d4 .d4-j2-grip { width: 24px; }
+  .ui-d4 .d4-j2-stage-name { grid-column: 3 / -1; grid-row: 1; }
+  .ui-d4 .d4-j2-stage[data-locked] .d4-j2-stage-name { grid-column: 3; }
   .ui-d4 .d4-j2-stage-prob { grid-column: 1 / -1; grid-row: 2; }
   .ui-d4 .d4-j2-stage-act { grid-column: 1 / -1; grid-row: 3; justify-content: flex-end; }
-  .ui-d4 .d4-j2-stage-act > .d4-btn { min-width: 44px; min-height: 44px; }
-  .ui-d4 .d4-j2-stage[data-locked] .d4-j2-stage-act { grid-column: 3; grid-row: 1; }
+  .ui-d4 .d4-j2-stage-act .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
+  .ui-d4 .d4-j2-stage[data-locked] .d4-j2-stage-act { grid-column: 4; grid-row: 1; }
   .ui-d4 .d4-j2-stage[data-locked] .d4-j2-stage-prob { grid-row: 2; }
   .ui-d4 .d4-j2-tab { min-height: 44px; }
   .ui-d4 .d4-j2-chl { grid-template-columns: minmax(0, 1fr); }
