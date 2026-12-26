@@ -420,12 +420,11 @@ test("Configurações: menu das seções e cabeçalho", async ({ page, ui, pageE
     await expect(menu).toBeVisible();
     await expect(menu.getByRole("group", { name: "Conta" })).toBeVisible();
     await expect(menu.getByRole("link", { name: "Tags" })).toHaveAttribute("aria-current", "page");
-    // O caminho da seção é a dica ao lado do título.
-    await page.getByRole("button", { name: "Sobre esta tela" }).click();
-    await expect(page.locator(".d4-hint-pop")).toHaveText("Configurações › CRM & Dados");
-    await page.keyboard.press("Escape");
-    await expect(page.locator(".d4-hint-pop")).toHaveCount(0);
-    // Conteúdo de Tags (protótipo): cartão com "Nova tag", busca, e a tabela com cor, uso e ações.
+    // Cabeçalho do protótipo: título "Configurações", o caminho "Org · Grupo › Seção" e a busca ⌘K.
+    await expect(page.getByRole("heading", { name: "Configurações", level: 1 })).toBeVisible();
+    await expect(page.locator(".d4-set-ph .d4-ph-sub")).toHaveText(/Vendas › Tags$/);
+    await expect(page.locator(".d4-set-ph").getByRole("button", { name: /Buscar ou ir para/ })).toBeVisible();
+    // Conteúdo de Tags: cartão com "Nova tag" e a tabela com uso e ações.
     const tabela = page.getByRole("table", { name: "Tags" });
     await expect(page.getByRole("button", { name: "Nova tag" })).toBeVisible();
     await expect(tabela.locator("tbody tr").first()).toBeVisible();
@@ -472,7 +471,11 @@ test("Configurações › Produtos: abas Catálogo, Cotas e Mensagens", async ({
   ];
   for (const { tab, cartao } of abas) {
     await page.goto(`/settings/products?tab=${tab}`);
-    await expect(page.getByRole("heading", { name: "Produtos", exact: true }).first()).toBeVisible();
+    if (ui === "d4") {
+      await expect(page.locator(".d4-set-ph .d4-ph-sub")).toHaveText(/Vendas › Produtos$/);
+    } else {
+      await expect(page.getByRole("heading", { name: "Produtos", exact: true }).first()).toBeVisible();
+    }
     if (ui === "d4") {
       await expect(page.locator(".d4-scard-title", { hasText: cartao })).toBeVisible();
     } else {

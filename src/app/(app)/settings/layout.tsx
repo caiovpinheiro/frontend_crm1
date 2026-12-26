@@ -8,7 +8,8 @@ import { useIsMobile } from "@/hooks/use-media-query";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
-import { SettingsNavD4 } from "./_components/settings-nav-d4";
+import { SettingsIndexD4, SettingsNavD4 } from "./_components/settings-nav-d4";
+import { SettingsTopD4 } from "./_v2-shell";
 import { SettingsSidebar } from "./_components/settings-sidebar";
 
 /**
@@ -31,6 +32,28 @@ export default function SettingsLayout({
 
   // Mobile: lista→detalhe. No hub mostra só o menu (sem NavRail, sem
   // painel direito); numa sub-rota mostra só a página, full-width.
+  if (isMobile && isHub && d4) {
+    // Nova interface no celular: o índice é o menu D4 em lista, sob o título
+    // "Configurações" (o protótipo não tem índice próprio; mesmas seções do menu).
+    return (
+      <main className="v2-screen flex min-w-0 flex-col overflow-hidden p-3 sm:p-4">
+        <SettingsIndexD4 />
+      </main>
+    );
+  }
+
+  // Nova interface no celular: a seção é a região principal da página (o
+  // cabeçalho dela fica dentro, sem virar um segundo "banner").
+  if (isMobile && !isHub && d4) {
+    return (
+      <main className="v2-screen flex min-w-0 flex-col overflow-hidden p-3 sm:p-4">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-clip">
+          {children}
+        </div>
+      </main>
+    );
+  }
+
   if (isMobile && isHub) {
     return (
       <div className="v2-screen flex min-w-0 flex-col overflow-hidden p-3 sm:p-4">
@@ -51,16 +74,23 @@ export default function SettingsLayout({
 
   if (d4) {
     // Nova interface (protótipo `.b-set`): menu sempre visível ao lado do
-    // conteúdo, sem a gaveta da engrenagem; cada coluna rola sozinha.
+    // conteúdo, sem a gaveta da engrenagem; cada coluna rola sozinha. A seção
+    // é a região principal; no hub (/settings, que redireciona ao Perfil) o
+    // carregamento já traz o próprio <main>.
+    const BodyTag: "div" | "main" = isHub ? "div" : "main";
     return (
-      <div className="v2-screen d4-set grid min-w-0 grid-rows-[minmax(0,1fr)] overflow-hidden p-3 sm:p-4">
+      <div className="v2-screen d4-set d4-set-top grid min-w-0 overflow-hidden p-3 sm:p-4">
         <NavRailSpacer />
+        {/* Protótipo: o cabeçalho "Configurações" fica por cima do menu e da seção. */}
+        <div className="d4-set-head">
+          <SettingsTopD4 />
+        </div>
         <SettingsNavD4 />
-        <div className="relative flex min-w-0 flex-col overflow-hidden">
+        <BodyTag className="relative flex min-w-0 flex-col overflow-hidden">
           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-clip">
             {children}
           </div>
-        </div>
+        </BodyTag>
       </div>
     );
   }
