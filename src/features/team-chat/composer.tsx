@@ -731,6 +731,7 @@ export function Composer({
           anchor={emojiRef}
           side="top"
           align="start"
+          sheet={false}
           onClose={() => setPicker(null)}
           className="d4-chat-emo-pop"
           role="dialog"

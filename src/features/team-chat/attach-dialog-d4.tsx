@@ -20,6 +20,7 @@ import {
 
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -83,6 +84,7 @@ export function AttachDialogD4({
           <DialogTitle>Anexar arquivo</DialogTitle>
           <DialogDescription>Imagem, PDF, áudio, vídeo ou documento de até 16 MB.</DialogDescription>
         </DialogHeader>
+        <DialogClose />
         <button
           type="button"
           className="d4-chat-ax-drop"
@@ -137,8 +139,8 @@ export function AttachDialogD4({
                   </span>
                   <span className="d4-chat-ax-acts">
                     <a className="d4-btn" href={f.url} target="_blank" rel="noopener noreferrer" aria-label={`Ver ${f.name || "arquivo"}`}>
-                      <span>Ver</span>
                       <IconEye aria-hidden />
+                      <span>Ver</span>
                     </a>
                     <button
                       type="button"
