@@ -47,7 +47,7 @@ function nameInitials(name?: string | null): string {
   return parts.map((p) => p[0]?.toUpperCase() ?? "").join("") || "?";
 }
 
-function formatChatText(text: string, mine: boolean, d4 = false): ReactNode {
+function formatChatText(text: string, mine: boolean, d4 = false, names: string[] = []): ReactNode {
   if (!text) return text;
   const tokenRe =
     /(https?:\/\/[^\s]+|@all\b|@[^\s@]{1,40}|==[^=\n]+==|\*[^*\n]+\*|_[^_\n]+_|~[^~\n]+~|`[^`\n]+`)/gi;
@@ -57,7 +57,16 @@ function formatChatText(text: string, mine: boolean, d4 = false): ReactNode {
   let m: RegExpExecArray | null;
   while ((m = tokenRe.exec(text)) !== null) {
     if (m.index > last) parts.push(text.slice(last, m.index));
-    const tok = m[0];
+    let tok = m[0];
+    // D4: menção com nome completo de quem está na sala ("@Rafael Costa"), como no protótipo.
+    if (d4 && tok.startsWith("@") && names.length) {
+      const rest = text.slice(m.index + 1);
+      const full = names.find((n) => n.includes(" ") && rest.toLowerCase().startsWith(n.toLowerCase()));
+      if (full) {
+        tok = `@${rest.slice(0, full.length)}`;
+        tokenRe.lastIndex = m.index + tok.length;
+      }
+    }
     if (tok.startsWith("http")) {
       parts.push(
         <a
@@ -333,6 +342,7 @@ export function MessageList({
     });
   }, [scrollToMessageId, messages.length]);
 
+  const mentionNames = [...room.members.map((p) => p.name)].sort((a, b) => b.length - a.length);
   if (variant === "d4") {
     const noMatch = Boolean(q) && !visible.some((m) => m.kind !== "SYSTEM");
     return (
@@ -427,6 +437,7 @@ export function MessageList({
                   <Fragment key={msg.id}>
                     {day}
                     <MessageRowD4
+                      mentionNames={mentionNames}
                       id={`msg-${msg.id}`}
                       message={msg}
                       meId={meId}
@@ -930,6 +941,7 @@ function messageMenuItems({
 function MessageRowD4({
   id,
   message,
+  mentionNames,
   meId,
   authorName,
   author,
@@ -948,6 +960,7 @@ function MessageRowD4({
 }: {
   id?: string;
   message: TeamChatMessage;
+  mentionNames?: string[];
   meId: string;
   authorName: string;
   author: ReturnType<typeof toPerson> | null;
@@ -1036,6 +1049,7 @@ function MessageRowD4({
             <>
               <MessageBody
                 variant="d4"
+                mentionNames={mentionNames}
                 message={message}
                 mine={mine}
                 first
@@ -1414,6 +1428,7 @@ function MessageBody({
   onForward,
   onDelete,
   variant,
+  mentionNames,
 }: {
   message: TeamChatMessage;
   mine: boolean;
@@ -1430,6 +1445,8 @@ function MessageBody({
   onDelete?: (message: TeamChatMessage) => void;
   /** Nova interface: bolha `.bub` do protótipo; a hora fica no cabeçalho da mensagem. */
   variant?: "d4";
+  /** D4: nomes da sala, do mais longo ao mais curto, para marcar a menção inteira. */
+  mentionNames?: string[];
 }) {
   const d4 = variant === "d4";
   const bubAttrs = d4 ? { "data-dir": mine ? "out" : "in" } : {};
@@ -1571,7 +1588,7 @@ function MessageBody({
               </div>
             ) : null}
             {hasText && d4 ? (
-              <p className="d4-cm-txt">{bodyText ? formatChatText(bodyText, mine, true) : null}</p>
+              <p className="d4-cm-txt">{bodyText ? formatChatText(bodyText, mine, true, mentionNames) : null}</p>
             ) : hasText ? (
               <p className="select-text whitespace-pre-wrap break-words text-[16px] leading-[22px]">
                 {bodyText ? formatChatText(bodyText, mine) : null}

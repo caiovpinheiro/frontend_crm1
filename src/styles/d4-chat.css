@@ -119,8 +119,6 @@
 .ui-d4 .d4-cm-stack { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; max-width: min(100%, 620px); }
 .ui-d4 .d4-cm[data-me] .d4-cm-stack { align-items: flex-end; }
 .ui-d4 .d4-cm-bub { width: fit-content; max-width: 100%; }
-.ui-d4 .d4-cm-bub[data-dir="in"] { border-bottom-left-radius: var(--d-radius-bubble); }
-.ui-d4 .d4-cm-bub[data-dir="out"] { border-bottom-right-radius: var(--d-radius-bubble); }
 .ui-d4 .d4-cm-txt { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 .ui-d4 .d4-cm-fwd { margin: 0 0 4px; font: 600 0.6875rem / 1rem var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; }
 .ui-d4 .d4-cm-card { margin-top: 6px; }
