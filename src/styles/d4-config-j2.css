@@ -90,9 +90,10 @@
   .ui-d4 .d4-j2-tbl .d4-stbl-act > .d4-btn { height: 44px; }
   .ui-d4 .d4-j2-tbl .d4-stbl-act > .d4-btn[data-variant="icon"] { width: 44px; }
   /* Campo personalizado (protótipo .s2-item no celular): texto, Obrigatório e ações em linhas. */
-  .ui-d4 .d4-j2-field { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px 12px; padding: 12px; }
-  .ui-d4 .d4-j2-field > .d4-j2-req { grid-column: 2; min-height: 44px; }
-  .ui-d4 .d4-j2-field > .d4-j2-item-act { grid-column: 1 / -1; justify-content: flex-end; }
+  .ui-d4 .d4-j2-field { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 12px 12px 12px 6px; }
+  .ui-d4 .d4-j2-field > .d4-sfield-grip { display: grid; grid-row: 1; width: 36px; }
+  .ui-d4 .d4-j2-field > .d4-j2-req { grid-column: 2 / -1; grid-row: 2; min-height: 44px; }
+  .ui-d4 .d4-j2-field > .d4-j2-item-act { grid-column: 2 / -1; grid-row: 3; justify-content: flex-end; }
   /* d4-pieces esconde o texto dos segmentos no celular; aqui o texto é o filtro. */
   .ui-d4 .d4-j2-seg > .d4-seg-item { width: auto; min-height: 44px; padding: 0 12px; }
   .ui-d4 .d4-j2-seg > .d4-seg-item > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
@@ -107,5 +108,12 @@
 .ui-d4 .d4-j2-stagedot { display: block; width: 6px; height: 24px; border-radius: var(--radius-pill); }
 
 /* Janela do campo: caixas soltas, como .s2-check do protótipo (sem o fundo de linha do D4Checkbox). */
+.ui-d4 .d4-j2-checks .d4-fld-rowtxt > span:first-child { font: var(--d-type-label); }
+/* Tipo: seta do protótipo (.select: dois triângulos em gradiente), sem o chevron da peça. */
+.ui-d4 button.d4-sel.d4-j2-typesel { padding-right: 38px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+.ui-d4 .d4-j2-typesel > .d4-sel-chev { display: none; }
+/* Lista: ícones de 20px e alça de 28×44 (protótipo .s2-item-act / .s2-grip). */
+.ui-d4 .d4-j2-item-act > .d4-btn > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-j2-field > .d4-sfield-grip { width: 28px; height: 44px; }
 .ui-d4 .d4-j2-checks > .d4-fld-check { justify-content: flex-start; align-items: flex-start; min-height: 0; padding: 0; background: transparent; }
 @media (max-width: 767px) { .ui-d4 .d4-j2-checks > .d4-fld-check { align-items: center; min-height: 44px; } }
