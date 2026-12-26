@@ -34,6 +34,10 @@ import {
 } from "@/features/softphone/components/calls-search-filter-bar";
 import { useCallsWidget } from "@/features/softphone/hooks/use-calls-widget";
 import { syncCalls } from "@/features/softphone/api/extensions";
+import { useRouter } from "next/navigation";
+import { D4CardSkeleton, D4Menu, D4State } from "@/components/crm/d4";
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { CallsSubtitleD4, CallsToolbarD4, segmentOf } from "@/features/softphone/components/calls-d4";
 
 const noopSubscribe = () => () => {};
 
@@ -55,6 +59,7 @@ export default function CallsClientPage({ navRail }: CallsClientPageProps = {}) 
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [filters, setFilters] = useState<CallsFilterState>({});
   const queryClient = useQueryClient();
+  const router = useRouter();
   const autoSyncedRef = useRef(false);
 
   // Debounce search → query
@@ -90,6 +95,85 @@ export default function CallsClientPage({ navRail }: CallsClientPageProps = {}) 
       syncMutation.mutate();
     }
   }, [callsWidget.enabled, syncMutation]);
+
+  if (d4) {
+    const ready = hydrated && !callsWidget.isLoading;
+    const enabled = ready && callsWidget.enabled === true;
+    return (
+      <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
+        {navRail ?? <NavRailSpacer />}
+        <main className="d4-tk-page d4-cl-page min-w-0 overflow-auto">
+          <D4PageHeader
+            as="header"
+            title="Ligações"
+            subtitle={<CallsSubtitleD4 enabled={enabled} />}
+            menu={
+              <D4Menu
+                label="Mais ações de ligações"
+                menuLabel="Ações de ligações"
+                align="end"
+                items={[
+                  {
+                    label: syncMutation.isPending ? "Sincronizando…" : "Sincronizar com a Api4com",
+                    icon: IconRefresh,
+                    loading: syncMutation.isPending,
+                    disabled: !enabled,
+                    onSelect: () => syncMutation.mutate(),
+                  },
+                  { label: "Configurações do softphone", icon: IconSettings, onSelect: () => router.push("/widgets?configure=calls_history") },
+                ]}
+              />
+            }
+            primary={
+              <button type="button" className="d4-btn d4-tk-new" data-d4-cta disabled title="Discador: ainda não existe na nova interface">
+                <IconPhone aria-hidden />
+                <span>Discar</span>
+              </button>
+            }
+          />
+          {!ready ? (
+            <D4CardSkeleton cards={4} label="Carregando o histórico…" />
+          ) : !enabled ? (
+            <D4State
+              icon={IconPhone}
+              title="Módulo de Telefonia não habilitado"
+              text="O histórico de ligações, o softphone e o botão de ligar nos cards fazem parte do widget de Telefonia. Ative-o na Central de Widgets."
+              actions={
+                <Link href="/widgets" className="d4-btn d4-cl-primary">
+                  Ir para a Central de Widgets
+                </Link>
+              }
+            />
+          ) : (
+            <CallHistoryTimeline
+              search={debouncedSearch}
+              filters={filters}
+              onClearFilters={() => {
+                setSearch("");
+                setFilters({});
+              }}
+              d4Toolbar={
+                <CallsToolbarD4
+                  search={search}
+                  onSearch={setSearch}
+                  segment={segmentOf(filters.direction, filters.status)}
+                  onSegment={(sg) =>
+                    setFilters((f) => ({
+                      ...f,
+                      direction: sg === "in" ? "INBOUND" : sg === "out" ? "OUTBOUND" : undefined,
+                      status: sg === "missed" ? "MISSED" : f.status === "MISSED" ? undefined : f.status,
+                    }))
+                  }
+                  status={filters.status ?? ""}
+                  onStatus={(v) => setFilters((f) => ({ ...f, status: (v || undefined) as CallsFilterState["status"] }))}
+                />
+              }
+            />
+          )}
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="v2-screen grid min-w-0 grid-cols-[var(--nav-rail-w,72px)_minmax(0,1fr)] gap-3 overflow-hidden p-3 sm:gap-4 sm:p-4">

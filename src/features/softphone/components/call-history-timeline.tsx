@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -25,12 +25,17 @@ import { listCalls } from "../api/extensions";
 import type { CallRecord, ListCallsFilters } from "../api/types";
 import type { CallsFilterState } from "./calls-search-filter-bar";
 import { AudioPlayer } from "./call-history-list";
+import { CallsListD4 } from "./calls-d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 interface CallHistoryTimelineProps {
   /** Busca vinda do PageHeader (já com debounce). */
   search?: string;
   /** Filtros aplicados pelo painel da barra de busca. */
   filters?: CallsFilterState;
+  /** Nova interface: barra de filtros (vai entre os indicadores e a lista) e limpar filtros. */
+  d4Toolbar?: ReactNode;
+  onClearFilters?: () => void;
 }
 
 function formatDuration(sec: number | null) {
@@ -111,7 +116,10 @@ function dayLabel(iso: string) {
 export function CallHistoryTimeline({
   search,
   filters: externalFilters = {},
+  d4Toolbar,
+  onClearFilters,
 }: CallHistoryTimelineProps) {
+  const d4 = useUiD4Active();
   const [page, setPage] = useState(1);
   const perPage = 50;
   const [playingId, setPlayingId] = useState<string | null>(null);
@@ -140,7 +148,7 @@ export function CallHistoryTimeline({
     [page, search, externalFilters],
   );
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["calls", filters],
     queryFn: () => listCalls(filters),
   });
@@ -182,6 +190,26 @@ export function CallHistoryTimeline({
     }
     return Array.from(map.entries());
   }, [calls]);
+
+  if (d4) {
+    return (
+      <CallsListD4
+        calls={calls}
+        total={total}
+        loading={isLoading}
+        error={!data && error ? (error instanceof Error ? error.message : "Erro ao carregar.") : null}
+        onRetry={() => void refetch()}
+        stats={stats}
+        toolbar={d4Toolbar}
+        filtering={Boolean(search?.trim() || externalFilters.direction || externalFilters.status)}
+        onClearFilters={() => onClearFilters?.()}
+        page={page}
+        lastPage={lastPage}
+        perPage={perPage}
+        onPage={setPage}
+      />
+    );
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">

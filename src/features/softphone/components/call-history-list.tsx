@@ -956,7 +956,7 @@ function CompactAudioPlayer({
 //     e inicia no mesmo ponto da coluna "Contato/Telefone"
 //   • padding-right = px-3 (mesmo das linhas da tabela)
 
-export function AudioPlayer({ src, onEnded }: { src: string; onEnded: () => void }) {
+export function AudioPlayer({ src, onEnded, d4 = false }: { src: string; onEnded: () => void; /** Nova interface: nomeia o botão tocar/pausar. */ d4?: boolean }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [progress, setProgress] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
@@ -1020,6 +1020,7 @@ export function AudioPlayer({ src, onEnded }: { src: string; onEnded: () => void
       <button
         type="button"
         onClick={togglePlay}
+        aria-label={d4 ? (playing ? "Pausar gravação" : "Tocar gravação") : undefined}
         className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--brand-primary)] text-white shadow-[0_2px_6px_rgba(91,111,245,0.3)] transition-transform hover:scale-105"
       >
         {playing ? <IconPlayerPauseFilled size={11} /> : <IconPlayerPlayFilled size={11} />}
