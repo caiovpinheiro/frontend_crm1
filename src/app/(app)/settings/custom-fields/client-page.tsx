@@ -1995,7 +1995,8 @@ function fieldDraft(initial: CustomFieldItem | undefined, entity: string): Field
     required: initial?.required ?? false,
     optionsText: (initial?.options ?? []).join("\n"),
     inbox: initial?.showInInboxLeadPanel ?? false,
-    panel: initial?.showInDealPanel ?? false,
+    // Campo novo: no painel do negócio por padrão (protótipo); a API grava na criação.
+    panel: initial ? (initial.showInDealPanel ?? false) : true,
     card: null,
   };
 }
@@ -2116,7 +2117,8 @@ function FieldFormDialogD4({ open, onOpenChange, mode, initial, defaultEntity = 
         </D4Field>
         <D4Field label="Tipo">
           <D4Select
-            options={TYPES.map((t) => ({ value: t.value, label: D4_TYPE_LABEL[t.value] ?? t.label, icon: D4_TYPE_ICONS[t.value] }))}
+            className="d4-j2-typesel"
+            options={TYPES.map((t) => ({ value: t.value, label: D4_TYPE_LABEL[t.value] ?? t.label }))}
             value={d.type}
             onValueChange={(v) => set("type", v)}
           />
