@@ -16,7 +16,7 @@ import { useIsMobile } from "@/hooks/use-media-query";
 import { useOrganization } from "@/hooks/use-organization";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
-import { settingsSectionFor } from "./_components/settings-nav-d4";
+import { SettingsNavD4, settingsSectionFor } from "./_components/settings-nav-d4";
 
 /**
  * Voltar ao hub `/settings`. No desktop o hub redireciona para Perfil;
@@ -132,6 +132,7 @@ export function SettingsV2Shell({
           // Escopo da base D4 das Configurações (d4-settings.css): peças comuns
           // (GlassCard, KpiCard, InputGlass…) ganham o visual da D4 só aqui.
           <div data-d4-part="sbody" className="contents">
+            <SettingsPillsD4 />
             <SettingsBarD4
               back={back}
               tabs={tabs ?? slotTitleAccessory}
@@ -188,6 +189,12 @@ function SettingsHeaderD4({
 /** Cabeçalho do layout de Configurações no computador (D4), por cima do menu e da seção. */
 export function SettingsTopD4() {
   return <SettingsHeaderD4 />;
+}
+
+/** Celular (D4): a fileira de pílulas das seções embaixo do título (protótipo, 412). */
+function SettingsPillsD4() {
+  const isMobile = useIsMobile();
+  return isMobile ? <SettingsNavD4 variant="pills" /> : null;
 }
 
 /**

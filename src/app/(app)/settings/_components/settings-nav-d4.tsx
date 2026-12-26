@@ -195,7 +195,7 @@ function normalize(s: string): string {
  * Do menu atual ficam a busca e o filtro por papel e permissão. A ordem é a
  * dos grupos (sem reordenar arrastando), decisão do dono em 17/12/2026.
  */
-export function SettingsNavD4({ variant = "rail" }: { variant?: "rail" | "index" } = {}) {
+export function SettingsNavD4({ variant = "rail" }: { variant?: "rail" | "index" | "pills" } = {}) {
   const pathname = usePathname() ?? "";
   const { role, isSuperAdmin } = useUserRole();
   const { data: myPerms } = useMyPermissions();
@@ -219,21 +219,27 @@ export function SettingsNavD4({ variant = "rail" }: { variant?: "rail" | "index"
       .filter((g) => g.items.length > 0);
   }, [groups, q]);
 
-  // Seção aberta à vista no menu (no tablet o menu é uma faixa que rola de lado).
+  // Só na faixa de pílulas (celular e tablet) a seção aberta é rolada para a
+  // vista, de lado. O menu em coluna começa sempre do topo, como no protótipo.
   const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    navRef.current
-      ?.querySelector<HTMLElement>('[aria-current="page"]')
-      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const nav = navRef.current;
+    if (!nav || getComputedStyle(nav).flexDirection !== "row") return;
+    const cur = nav.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!cur) return;
+    const a = nav.getBoundingClientRect();
+    const b = cur.getBoundingClientRect();
+    nav.scrollLeft += b.left - a.left - (a.width - b.width) / 2;
   }, [pathname]);
 
   return (
     <nav
       ref={navRef}
       className="d4-setnav"
-      data-d4-variant={variant === "index" ? "index" : undefined}
+      data-d4-variant={variant === "rail" ? undefined : variant}
       aria-label="Seções de configurações"
     >
+      {variant === "pills" ? null : (
       <label className="d4-search d4-setnav-search">
         <IconSearch aria-hidden />
         <span className="d4-sr">Buscar em configurações</span>
@@ -255,6 +261,7 @@ export function SettingsNavD4({ variant = "rail" }: { variant?: "rail" | "index"
           </button>
         ) : null}
       </label>
+      )}
       {shown.length === 0 ? (
         <p className="d4-setnav-none" role="status">
           Nenhuma configuração encontrada.
