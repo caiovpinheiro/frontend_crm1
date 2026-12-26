@@ -52,3 +52,7 @@
 
 /* O texto só para leitor de tela (item pendente) fica preso ao item, sem vazar da faixa que rola. */
 .ui-d4 .d4-setnav .d4-setnav-a { position: relative; }
+
+/* Medidas do protótipo: cabeçalho de 40px e 12px até o menu e a seção. */
+.ui-d4 .d4-set.d4-set-top { row-gap: 12px; }
+.ui-d4 .d4-set.d4-set-top > .d4-set-head .d4-ph { min-height: 40px; margin: 0; padding-top: 0; padding-bottom: 0; }

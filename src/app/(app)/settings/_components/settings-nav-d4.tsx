@@ -13,7 +13,10 @@ import {
   IconPalette,
   IconPlug,
   IconReceipt,
+  IconMessageCircle,
   IconSearch,
+  IconShieldCheck,
+  IconUserCircle,
   IconWebhook,
   IconX,
 } from "@tabler/icons-react";
@@ -106,6 +109,13 @@ const D4_EXTRA: Record<string, SettingsNavItemD4Data> = {
 /** Nomes do protótipo para itens que são a mesma coisa no CRM. */
 const D4_LABEL: Record<string, string> = { profile: "Perfil", team: "Usuários e equipes" };
 
+/** Ícones do protótipo (d4-s1.js `SET_IC`) onde o do CRM difere. */
+const D4_ICON: Record<string, SettingsNavItem["icon"]> = {
+  profile: IconUserCircle,
+  security: IconShieldCheck,
+  channels: IconMessageCircle,
+};
+
 /**
  * Grupos e ordem do protótipo (kit/data.js `settingsNav`). Itens que só o CRM
  * tem entram no grupo mais próximo; item novo do CRM que não esteja aqui cai no
@@ -141,7 +151,8 @@ function allCrmItems(): SettingsNavItemD4Data[] {
 /** Menu D4 completo, sem filtro de acesso (para o cabeçalho achar o grupo da seção). */
 function d4Groups(): SettingsNavGroupD4[] {
   const byId = new Map<string, SettingsNavItemD4Data>();
-  for (const it of allCrmItems()) byId.set(it.id, D4_LABEL[it.id] ? { ...it, label: D4_LABEL[it.id] } : it);
+  for (const it of allCrmItems())
+    byId.set(it.id, { ...it, label: D4_LABEL[it.id] ?? it.label, icon: D4_ICON[it.id] ?? it.icon });
   for (const [id, it] of Object.entries(D4_EXTRA)) if (!byId.has(id)) byId.set(id, it);
   const placed = new Set(D4_GROUPS.flatMap((g) => g.ids));
   const rest = [...byId.values()].filter((it) => !placed.has(it.id));

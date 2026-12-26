@@ -13,7 +13,7 @@ import {
   type PageHeaderBack,
 } from "@/components/crm/page-header";
 import { useIsMobile } from "@/hooks/use-media-query";
-import { useOrganization } from "@/hooks/use-organization";
+import { readCachedOrgBrand, useOrganization } from "@/hooks/use-organization";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import { SettingsNavD4, settingsSectionFor } from "./_components/settings-nav-d4";
@@ -170,15 +170,19 @@ function SettingsHeaderD4({
   const { data: org } = useOrganization();
   const isMobile = useIsMobile();
   if (mobileOnly && !isMobile) return null;
+  // O mesmo nome que a NavRail mostra: o da organização ou, enquanto ela carrega, o guardado.
+  const orgName = org?.name?.trim() || readCachedOrgBrand(org?.id)?.name?.trim() || "";
   const where = section ? `${section.group} › ${section.label}` : (title ?? "");
-  const trail = [org?.name, where].filter(Boolean).join(" · ");
+  const trail = [orgName, where].filter(Boolean).join(" · ");
   return (
     <D4PageHeader
       as="header"
       className="d4-ph-roomy d4-set-ph"
       // Celular: a linha "Org · Grupo › Seção" embaixo do título, como no protótipo.
       detail={isMobile}
-      back={isMobile ? (back ?? SETTINGS_HUB_BACK) : undefined}
+      // Celular: sem a seta para o índice (as pílulas trocam de seção e o voltar do
+      // Android/navegador volta no histórico). Só fica a seta para a seção pai.
+      back={isMobile && back && back.href !== SETTINGS_HUB_BACK.href ? back : undefined}
       title="Configurações"
       subtitle={trail || undefined}
       primary={isMobile ? undefined : <D4Cmdk />}
