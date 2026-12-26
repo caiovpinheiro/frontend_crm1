@@ -83,6 +83,27 @@ const PRIO_ORDER: Exclude<DemandPriority, "NONE">[] = ["URGENT", "HIGH", "MEDIUM
 
 const STAGE_ICONS: TablerIcon[] = [IconBulb, IconCalendarEvent, IconRocket, IconEye];
 
+/**
+ * Subtítulo da coluna (protótipo `COLS[].hint`). A API não devolve descrição da coluna:
+ * o texto sai da chave das colunas padrão do servidor; coluna criada pelo usuário fica sem subtítulo.
+ */
+export const STAGE_HINT: Record<string, string> = {
+  ideas: "Sugestões aguardando triagem",
+  triage: "Aguardando triagem",
+  analysis: "Em análise pela equipe",
+  planned: "Aprovado, com data prevista",
+  in_progress: "Alguém está trabalhando nisso",
+  doing: "Alguém está trabalhando nisso",
+  review: "Pronto para validar",
+  test: "Pronto para validar",
+  open: "Aberto, aguardando confirmação",
+  confirmed: "Confirmado pela equipe",
+  fixing: "Alguém está trabalhando nisso",
+  qa: "Pronto para validar",
+  waiting: "Aguardando retorno",
+  done: "Entregue",
+};
+
 /** Cor e ícone da coluna como no protótipo: quatro tons por posição e verde na coluna final. */
 export function stageLook(stage: Pick<DemandStage, "isTerminal">, index: number): { n: number; icon: TablerIcon } {
   if (stage.isTerminal) return { n: 5, icon: IconCircleCheck };
@@ -573,6 +594,7 @@ function Board(props: BoardProps) {
                   <h2 id={headId}>
                     {s.name} <span className="d4-count d4-dm-count">{s.items.length}</span>
                   </h2>
+                  {STAGE_HINT[s.key?.toLowerCase()] ? <p className="d4-dm-colhint">{STAGE_HINT[s.key.toLowerCase()]}</p> : null}
                 </div>
                 {can.create ? (
                   <button type="button" className="d4-btn d4-dm-ib" data-variant="icon" aria-label={`Nova demanda em ${s.name}`} onClick={() => props.onNew(s.id)}>
