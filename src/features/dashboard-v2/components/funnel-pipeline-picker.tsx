@@ -98,7 +98,7 @@ export function FunnelPipelinePicker({
           placeholder="Selecione um funil"
           options={[
             ...(pipelines.length === 0 ? [{ value: "", label: "Nenhum funil" }] : []),
-            ...(selectedId ? [] : [{ value: "", label: "Selecione um funil" }]),
+            ...(selectedId || pipelines.length === 0 ? [] : [{ value: "", label: "Selecione um funil" }]),
             ...pipelines.map((p) => ({ value: p.id, label: p.name })),
           ]}
         />
