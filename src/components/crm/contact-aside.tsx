@@ -28,6 +28,7 @@ import {
   D4FichaHead,
   D4FichaHighlight,
   D4FichaList,
+  D4FichaMissingAlert,
   D4FichaMore,
   D4FichaRow,
   D4FichaTabs,
@@ -35,6 +36,7 @@ import {
   d4FilledSummary,
   type D4FichaBlockProps,
 } from "@/components/crm/d4/d4-ficha"
+import { D4FieldMissing, D4FieldValue } from "@/components/crm/d4/d4-field-value"
 import { D4DealCompanyName, D4DealNextAction, D4DealQuickActions } from "@/components/crm/d4-deal-actions"
 import { Row } from "@/components/crm/aside-row"
 import { CopyValueButton } from "@/components/crm/copy-value-button"
@@ -930,6 +932,8 @@ export function ContactAside({
 
   // Aba ativa (Perfil por padrão — é o conteúdo primário do operador).
   const [activeTab, setActiveTab] = useState<AsideTab>("perfil")
+  // D4: ≡ do protótipo (Organizar seções) deixa as alças de arrastar à vista.
+  const [organizeD4, setOrganizeD4] = useState(false)
 
   // Toggle foco ↔ compacto (persiste em localStorage, compartilhado com deal-detail).
   const [viewMode, setViewMode] = useAsideViewMode()
@@ -1293,8 +1297,10 @@ export function ContactAside({
       const hl = f.highlight ?? resolveHighlight(f.value, f.highlightRules)
       const colors = hl ? SEVERITY_COLORS[hl.severity as HighlightSeverity] : null
       const badge = hl && colors ? <D4FichaHighlight label={hl.label} bg={colors.bg} fg={colors.text} border={colors.border} /> : undefined
+      const required = fieldRequired(f)
+      const shown = badge ?? <D4FieldValue type={f.type} value={f.value} />
       return (
-        <D4FichaField key={f.fieldId} label={f.label} empty={empty}>
+        <D4FichaField key={f.fieldId} label={f.label} empty={empty} required={required}>
           {canEdit ? (
             <InlineFieldEditor
               fieldId={f.fieldId}
@@ -1309,20 +1315,25 @@ export function ContactAside({
               textClassName="d4-ficha-val"
               placeholder="Sem valor"
               d4Pencil
-              displayNode={badge}
+              displayNode={shown}
+              d4EmptyNode={required ? <D4FieldMissing /> : undefined}
             />
+          ) : empty ? (
+            required ? <D4FieldMissing /> : <span className="d4-ficha-val d4-ficha-empty">Sem valor</span>
           ) : (
-            badge ?? <span className={cn("d4-ficha-val", empty && "d4-ficha-empty")}>{empty ? "Sem valor" : f.value}</span>
+            <span className="d4-ficha-val">{shown}</span>
           )}
         </D4FichaField>
       )
     }
+    // Obrigatório: só quando a API devolver (ponto de backend: os campos do painel ainda não trazem).
+    function fieldRequired(f: object): boolean {
+      return (f as { required?: boolean }).required === true
+    }
     const dealMoreId = `d4-deal-more-${activeDeal?.id ?? "none"}`
     const filledValue = (v: string | null | undefined) => !!v && v !== PLACEHOLDER && v.trim() !== ""
-    const dealFieldsTotal = resolvedDealPanelFields.length + extraDealFields.length
-    const dealFieldsFilled =
-      resolvedDealPanelFields.filter((f) => filledValue(f.value)).length +
-      extraDealFields.filter((f) => filledValue(f.value)).length
+    // Protótipo: sem o contador "N de N preenchidos"; o aviso lista os obrigatórios do painel sem valor.
+    const dealFieldsMissing = resolvedDealPanelFields.filter((f) => fieldRequired(f) && !filledValue(f.value)).map((f) => f.label)
     const showDealInfo = showDeals && !!activeDeal
     const showDealFields =
       !sectionHiddenMap["campos-negocio"] &&
@@ -1368,10 +1379,8 @@ export function ContactAside({
       <D4FichaBlock
         title="Campos do negócio"
         icon={<IconForms />}
+        className="d4-ficha-cf"
         meta={showDealInfo || activeDeal?.number == null ? undefined : <span>#{activeDeal.number}</span>}
-        summary={!dealFieldsSectionOpen && dealFieldsTotal > 0 ? d4FilledSummary(dealFieldsFilled, dealFieldsTotal) : undefined}
-        open={dealFieldsSectionOpen}
-        onToggle={() => setDealFieldsSectionOpen((v) => !v)}
         dragHandleProps={dragHandleProps}
         actions={
           resolvedDealConfig ? (
@@ -1388,6 +1397,7 @@ export function ContactAside({
         {dealConfigOpen && resolvedDealConfig ? (
           <div className="d4-ficha-config">{resolvedDealConfig}</div>
         ) : null}
+        <D4FichaMissingAlert labels={dealFieldsMissing} />
         {dealFieldGroups.map((g) => {
           const list = <D4FichaFields>{g.fields.map(dealFieldRow)}</D4FichaFields>
           if (!g.title) return <div key={g.id}>{list}</div>
@@ -1409,8 +1419,14 @@ export function ContactAside({
                 {extraDealFields.map((f) => {
                   const empty = !f.value || f.value === PLACEHOLDER
                   return (
-                    <D4FichaField key={f.fieldId} label={f.label} empty={empty}>
-                      <span className={cn("d4-ficha-val", empty && "d4-ficha-empty")}>{empty ? "Sem valor" : f.value}</span>
+                    <D4FichaField key={f.fieldId} label={f.label} empty={empty} required={fieldRequired(f)}>
+                      {empty ? (
+                        fieldRequired(f) ? <D4FieldMissing /> : <span className="d4-ficha-val d4-ficha-empty">Sem valor</span>
+                      ) : (
+                        <span className="d4-ficha-val">
+                          <D4FieldValue type={(f as { type?: string }).type} value={f.value} />
+                        </span>
+                      )}
                     </D4FichaField>
                   )
                 })}
@@ -1535,6 +1551,7 @@ export function ContactAside({
                 dealTitle={activeDeal?.title}
                 phone={native("phone", contact.phone)}
                 email={native("email", contact.email)}
+                organize={{ on: organizeD4, onToggle: () => setOrganizeD4((v) => !v) }}
               />
             ) : null}
             <DragDropContext onDragEnd={handleDragEnd}>
@@ -1544,6 +1561,7 @@ export function ContactAside({
                     ref={droppableProvided.innerRef}
                     {...droppableProvided.droppableProps}
                     className="d4-ficha-stack"
+                    data-d4-organize={organizeD4 || undefined}
                   >
                     {tabbedSections.map((sectionId, index) => (
                       <Draggable key={sectionId} draggableId={sectionId} index={index}>

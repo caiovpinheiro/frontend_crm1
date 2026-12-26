@@ -52,9 +52,11 @@ export function Tooltip({
   defaultOpen,
   onOpenChange,
 }: TooltipProps) {
+  // D4: dica sem atraso (protótipo data-tip).
+  const d4 = useUiD4Active();
   const root = (
     <RadixTooltip.Root
-      delayDuration={delayDuration ?? 300}
+      delayDuration={d4 ? 0 : (delayDuration ?? 300)}
       open={open}
       defaultOpen={defaultOpen}
       onOpenChange={onOpenChange}
@@ -114,10 +116,12 @@ export const TooltipContent = React.forwardRef<
           tooltipMotionClass,
           className,
         )}
+        data-d4-tip={d4 ? "" : undefined}
         {...props}
       >
         {children}
-        {arrow && (
+        {/* D4: sem seta (protótipo data-tip). */}
+        {arrow && !d4 && (
           <RadixTooltip.Arrow
             className="fill-(--tooltip-bg)"
             width={11}

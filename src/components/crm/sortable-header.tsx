@@ -2,6 +2,7 @@
 
 import { IconChevronDown, IconChevronUp, IconSelector } from "@tabler/icons-react";
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 export type SortDir = "asc" | "desc" | null;
@@ -133,6 +134,10 @@ export function SortableHeader({
   align = "left",
   className,
 }: SortableHeaderProps) {
+  // D4: aria-sort não vale em <button> (axe aria-allowed-attr; é do columnheader).
+  // O estado vai no nome do botão. A interface atual segue igual.
+  const d4 = useUiD4Active();
+  const sortText = sort === "asc" ? ", crescente" : sort === "desc" ? ", decrescente" : "";
   return (
     <button
       type="button"
@@ -145,8 +150,10 @@ export function SortableHeader({
         align === "right" && "flex-row-reverse justify-end text-right",
         className,
       )}
-      aria-label={`Ordenar por ${label}`}
-      aria-sort={sort === "asc" ? "ascending" : sort === "desc" ? "descending" : "none"}
+      aria-label={d4 ? `Ordenar por ${label}${sortText}` : `Ordenar por ${label}`}
+      aria-sort={d4 ? undefined : sort === "asc" ? "ascending" : sort === "desc" ? "descending" : "none"}
+      // Gancho de estilo da D4 (d4-pieces/d4-contatos), no lugar do aria-sort.
+      data-sort={d4 ? (sort === "asc" ? "ascending" : sort === "desc" ? "descending" : "none") : undefined}
     >
       {label}
       {sort === "asc" ? (

@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { Phone, Cloud, Users, Server, X } from "lucide-react";
 
+import { FormDialog } from "@/components/ui/form-dialog";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+
 import { TabIntegracao } from "./tab-integracao";
 import { TabUsuarios } from "./tab-usuarios";
 import { TabPbx } from "./tab-pbx";
@@ -17,8 +20,11 @@ const TABS: { id: TabId; label: string; icon: typeof Cloud }[] = [
 
 export function TelephonyModal({ onClose }: { onClose?: () => void }) {
   const [tab, setTab] = useState<TabId>("usuarios");
+  const d4 = useUiD4Active();
 
   useEffect(() => {
+    // Nova interface: a janela D4 (<dialog>) já cuida de Esc, foco e rolagem.
+    if (d4) return;
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") onClose?.();
     }
@@ -29,7 +35,51 @@ export function TelephonyModal({ onClose }: { onClose?: () => void }) {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [onClose]);
+  }, [onClose, d4]);
+
+  const body = (
+    <>
+      {tab === "integracao" ? <TabIntegracao /> : null}
+      {tab === "usuarios" ? <TabUsuarios /> : null}
+      {tab === "pbx" ? <TabPbx /> : null}
+    </>
+  );
+
+  if (d4) {
+    return (
+      <FormDialog
+        open
+        onOpenChange={(next) => {
+          if (!next) onClose?.();
+        }}
+        title="Telefonia IP"
+        description="Token, webhook e ramais da equipe"
+        size="lg"
+      >
+        <div className="d4-seg d4-tel-tabs" role="tablist" aria-label="Seções">
+          {TABS.map((t) => {
+            const Icon = t.icon;
+            const active = tab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                className="d4-seg-item"
+                aria-selected={active}
+                tabIndex={active ? 0 : -1}
+                onClick={() => setTab(t.id)}
+              >
+                <Icon aria-hidden="true" />
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="d4-tel-body">{body}</div>
+      </FormDialog>
+    );
+  }
 
   return (
     <div className="telefonia-ip-theme fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -97,9 +147,7 @@ export function TelephonyModal({ onClose }: { onClose?: () => void }) {
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-6">
-          {tab === "integracao" ? <TabIntegracao /> : null}
-          {tab === "usuarios" ? <TabUsuarios /> : null}
-          {tab === "pbx" ? <TabPbx /> : null}
+          {body}
         </div>
       </div>
     </div>

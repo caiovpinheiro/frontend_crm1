@@ -64,6 +64,8 @@ interface PipelineSearchFilterBarProps {
   onFilterPanelOpenChange?: (open: boolean) => void;
   /** Kanban/Flow: "Exibir todas as fases" + etapas só do funil aberto. */
   boardStages?: boolean;
+  /** D4: negócios do funil que passam no filtro (rodapé "· M negócios neste funil"). */
+  matchCount?: number | null;
 }
 
 export function PipelineSearchFilterBar({
@@ -83,6 +85,7 @@ export function PipelineSearchFilterBar({
   onPickDeal,
   onFilterPanelOpenChange,
   boardStages,
+  matchCount,
 }: PipelineSearchFilterBarProps) {
   const stageBoard = React.useMemo(
     () => (boardStages ? { pipelineId: pipelineId ?? null } : undefined),
@@ -276,6 +279,7 @@ export function PipelineSearchFilterBar({
         sortKey={sortKey}
         onSortKeyChange={onSortKeyChange}
         stageBoard={stageBoard}
+        matchCount={matchCount}
       />
       {d4 ? (
         <SaveFilterNameDialogD4

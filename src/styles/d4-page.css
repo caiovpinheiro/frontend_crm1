@@ -36,6 +36,9 @@
 .ui-d4 .d4-ph .d4-ph-do .d4-btn[data-variant="icon"]:hover { background: var(--ctl-bg-hover); }
 /* controles do cabeçalho: mesma altura (as telas ainda passam botões de tamanhos diferentes) */
 .ui-d4 .d4-ph-do > button, .ui-d4 .d4-ph-do > a, .ui-d4 .d4-ph-find > button { height: 40px; min-height: 40px; }
+/* botão desligado com dica D4 (span .d4-tip-hold em volta): as mesmas medidas do filho direto */
+.ui-d4 .d4-ph-do > .d4-tip-hold > button { height: 40px; min-height: 40px; }
+.ui-d4 .d4-ph-do > .d4-tip-hold:has(> .d4-btn-primary) { flex: none; }
 .ui-d4 .d4-ph-do .d4-btn[data-variant="icon"], .ui-d4 .d4-ph-find .d4-btn[data-variant="icon"] { width: 40px; height: 40px; border-radius: 9999px; }
 .ui-d4 .d4-ph .d4-ph-find .d4-search, .ui-d4 .d4-ph .d4-ph-find .d4-fbtn, .ui-d4 .d4-ph .d4-ph-modes .d4-seg { height: 40px; }
 .ui-d4 .d4-ph > .d4-factive-row { min-width: 0; }
@@ -76,6 +79,8 @@
   .ui-d4 .d4-ph-search { flex: 1 1 200px; }
   .ui-d4 .d4-ph-find .d4-fbtn, .ui-d4 .d4-ph-do > .d4-btn:not(.d4-btn-primary) { width: 40px; padding: 0; position: relative; }
   .ui-d4 .d4-ph-find .d4-fbtn > span:not(.d4-count), .ui-d4 .d4-ph-do > .d4-btn:not(.d4-btn-primary) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-ph-do > .d4-tip-hold > .d4-btn:not(.d4-btn-primary) { width: 40px; padding: 0; position: relative; }
+  .ui-d4 .d4-ph-do > .d4-tip-hold > .d4-btn:not(.d4-btn-primary) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ui-d4 .d4-ph-find .d4-fbtn > .d4-count { position: absolute; top: -4px; right: -4px; }
 }
 
@@ -97,6 +102,8 @@
   /* botões com ícone e rótulo na linha do título: só o ícone (o rótulo fica para o leitor de tela) */
   .ui-d4 .d4-ph-do > .d4-btn:has(> svg):has(> span) { width: 44px; padding: 0; position: relative; }
   .ui-d4 .d4-ph-do > .d4-btn:has(> svg):has(> span) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-ph-do > .d4-tip-hold > .d4-btn:has(> svg):has(> span) { width: 44px; padding: 0; position: relative; }
+  .ui-d4 .d4-ph-do > .d4-tip-hold > .d4-btn:has(> svg):has(> span) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ui-d4 .d4-ph-do .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
   .ui-d4 .d4-ph-title { font: 700 1.5rem/1.875rem var(--font-sans); }
   .ui-d4 .d4-ph-sub { margin-top: 2px; }
@@ -111,6 +118,7 @@
   .ui-d4 .d4-ph-id:not([data-fills]) > .d4-ph-acc { margin-top: 0; flex: 0 1 auto; min-width: 0; overflow: hidden; }
   .ui-d4 .d4-ph-id:not([data-fills]) > .d4-ph-acc .d4-btn { max-width: 100%; }
   .ui-d4 .d4-ph-do > .d4-btn, .ui-d4 .d4-ph-find .d4-btn { min-height: 44px; }
+  .ui-d4 .d4-ph-do > .d4-tip-hold > .d4-btn { min-height: 44px; }
   .ui-d4 .d4-ph-back { width: 44px; height: 44px; }
 }
 

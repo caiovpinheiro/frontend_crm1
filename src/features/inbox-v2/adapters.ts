@@ -1041,6 +1041,8 @@ export function toContactAside(
       entityId: f._entityId,
       highlightRules: f.highlightRules ?? null,
       highlight: f.highlight ?? null,
+      // Obrigatório: só quando a API devolver (ponto de backend); a ficha D4 mostra o asterisco e "Falta preencher".
+      ...((f as { required?: boolean }).required === true ? { required: true } : {}),
     }));
 
   return {

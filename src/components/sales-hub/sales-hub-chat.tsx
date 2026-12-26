@@ -41,6 +41,12 @@ export type SalesHubChatProps = {
   pipelineId?: string | null;
   /** Ações à direita do header (Ganho/Perdido, gaveta CRM…), antes do kebab. */
   headerActionsSlot?: React.ReactNode;
+  /** D4: depois do kebab (botão "Negócio"), itens no topo do ⋯ e texto ao lado do canal. */
+  d4HeaderTrailingSlot?: React.ReactNode;
+  d4MenuLead?: (close: () => void) => React.ReactNode;
+  d4HeadContext?: string | null;
+  /** D4: Voltar no cabeçalho da conversa (só aparece no celular). */
+  d4OnBack?: () => void;
   /** Abre a busca inline do ChatArea a partir de fora (ver ChatArea). */
   searchControlRef?: React.MutableRefObject<{ open: () => void } | null>;
   /**
@@ -71,6 +77,10 @@ export function SalesHubChat({
   dealId,
   pipelineId,
   headerActionsSlot,
+  d4HeaderTrailingSlot,
+  d4MenuLead,
+  d4HeadContext,
+  d4OnBack,
   searchControlRef,
   onConversationReopened,
   onResolved,
@@ -106,6 +116,10 @@ export function SalesHubChat({
       departmentId={departmentId}
       requireTabulationOnClose={requireTabulationOnClose}
       headerActionsSlot={headerActionsSlot}
+      d4HeaderTrailingSlot={d4HeaderTrailingSlot}
+      d4MenuLead={d4MenuLead}
+      d4HeadContext={d4HeadContext}
+      d4OnBack={d4OnBack}
       d4={d4}
       searchControlRef={searchControlRef}
       onConversationReopened={onConversationReopened}

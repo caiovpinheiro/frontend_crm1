@@ -4,6 +4,7 @@ import { IconPlus } from "@tabler/icons-react";
 
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 
 /**
  * Nova interface (D4): faixa de título da Inbox no computador e no tablet
@@ -23,15 +24,12 @@ export function InboxPageHeadD4({ title, subtitle }: { title: string; subtitle?:
       subtitle={subtitle}
       globalSearch={<D4Cmdk />}
       primary={
-        <button
-          type="button"
-          className="d4-btn d4-btn-primary d4-ix-new"
-          disabled
-          title="Nova conversa: ainda não disponível na nova interface"
-        >
-          <IconPlus aria-hidden />
-          <span>Nova conversa</span>
-        </button>
+        <D4Tip label="Nova conversa: ainda não disponível na nova interface" side="bottom" hold>
+          <button type="button" className="d4-btn d4-btn-primary d4-ix-new" disabled>
+            <IconPlus aria-hidden />
+            <span>Nova conversa</span>
+          </button>
+        </D4Tip>
       }
     />
   );

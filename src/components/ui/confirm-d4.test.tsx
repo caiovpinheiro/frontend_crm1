@@ -12,6 +12,8 @@ vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => true }));
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogTitle } from "./alert-dialog";
 import { useConfirm, type ConfirmOptions } from "./confirm-dialog";
 import { ConfirmProvider, useConfirm as useConfirmCtx } from "@/hooks/use-confirm";
+import { IconLogout } from "@tabler/icons-react";
+import { ConfirmDialogD4 } from "./confirm-d4";
 
 beforeEach(() => {
   document.body.innerHTML = "";
@@ -42,29 +44,73 @@ async function ask(opts: ConfirmOptions) {
 }
 
 describe("useConfirm (D4)", () => {
-  it("simples: sem alertdialog, Cancelar sem fundo, Confirmar primário, clique fora fecha", async () => {
+  it("modelo 1 simples: sem alertdialog, sem ícone, com X, Cancelar sem fundo, Confirmar primário", async () => {
     const { settled } = await ask({ title: "Arquivar?", description: "Dá para desfazer." });
     const d = dlg()!;
     expect(d.getAttribute("role")).toBeNull();
     expect(d.getAttribute("aria-labelledby")).toBeTruthy();
     expect(btn("Cancelar").dataset.d4Role).toBe("cancel");
     expect(btn("Confirmar").dataset.d4Variant).toBe("primary");
-    expect(d.querySelector('[data-d4-part="dlg-close"]')).toBeNull();
+    expect(d.querySelector('[data-d4-part="dlg-close"]')?.getAttribute("aria-label")).toBe("Fechar");
+    expect(d.querySelector('[data-d4-part="confirm-ic"]')).toBeNull();
     fireEvent.click(btn("Confirmar"));
     await flush();
     expect(settled).toHaveBeenCalledWith(true);
     expect(dlg()).toBeNull();
   });
 
-  it("destrutivo: alertdialog, ícone, lista, foco marcado em Cancelar, fora não fecha, Esc cancela", async () => {
+  it("modelo 1 destrutivo (sem lista): sem ícone, com X que fecha como Cancelar, botão vermelho, fora não fecha", async () => {
+    const { settled } = await ask({ title: "Excluir agente?", description: "Não dá para desfazer.", destructive: true, confirmLabel: "Excluir" });
+    const d = dlg()!;
+    expect(d.getAttribute("role")).toBe("alertdialog");
+    expect(d.dataset.d4Confirm).toBe("simple");
+    expect(d.querySelector('[data-d4-part="confirm-ic"]')).toBeNull();
+    expect(d.querySelector('[data-d4-part="confirm-list"]')).toBeNull();
+    expect(d.querySelector(".tabler-icon-alert-triangle")).toBeNull();
+    expect(btn("Cancelar").hasAttribute("data-autofocus")).toBe(true);
+    expect(btn("Cancelar").dataset.d4Role).toBeUndefined();
+    expect(btn("Excluir").dataset.d4Variant).toBe("danger");
+    act(() => { fireEvent.pointerDown(d); fireEvent.click(d); });
+    await flush();
+    expect(settled).not.toHaveBeenCalled();
+    const x = d.querySelector('[data-d4-part="dlg-close"]') as HTMLButtonElement;
+    expect(x.getAttribute("aria-label")).toBe("Fechar");
+    fireEvent.click(x);
+    await flush();
+    expect(settled).toHaveBeenCalledWith(false);
+    expect(dlg()).toBeNull();
+  });
+
+  it("modelo 1: o X fica travado enquanto a ação roda", async () => {
+    let done!: () => void;
+    const action = vi.fn(() => new Promise<void>((r) => { done = r; }));
+    const { settled } = await ask({ title: "Excluir?", destructive: true, confirmLabel: "Excluir", pendingLabel: "Excluindo…", action });
+    fireEvent.click(btn("Excluir"));
+    await flush();
+    const x = dlg()!.querySelector('[data-d4-part="dlg-close"]') as HTMLButtonElement;
+    expect(x.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(x);
+    await flush();
+    expect(dlg()).not.toBeNull();
+    expect(settled).not.toHaveBeenCalled();
+    await act(async () => { done(); });
+    expect(settled).toHaveBeenCalledWith(true);
+  });
+
+  it("modelo 2 (com lista): alertdialog, lixeira, sem X, lista, foco marcado em Cancelar, fora não fecha, Esc cancela", async () => {
     const { settled } = await ask({
       title: "Excluir agente?", description: "Tem certeza.", destructive: true, confirmLabel: "Excluir",
       consequences: ["Apaga as conversas.", "Não dá para desfazer."],
     });
     const d = dlg()!;
     expect(d.getAttribute("role")).toBe("alertdialog");
+    expect(d.dataset.d4Confirm).toBe("list");
     expect(d.querySelectorAll('[data-d4-part="confirm-list"] li')).toHaveLength(2);
-    expect(d.querySelector('[data-d4-part="confirm-ic"]')).not.toBeNull();
+    const ic = d.querySelector('[data-d4-part="confirm-ic"]')!;
+    expect(ic.querySelector(".tabler-icon-trash")).not.toBeNull();
+    // Nenhum triângulo no cabeçalho (só nos itens da lista, como no protótipo).
+    expect(d.querySelector('[data-d4-part="dlg-head"] .tabler-icon-alert-triangle')).toBeNull();
+    expect(d.querySelector('[data-d4-part="dlg-close"]')).toBeNull();
     expect(btn("Cancelar").hasAttribute("data-autofocus")).toBe(true);
     expect(btn("Cancelar").dataset.d4Role).toBeUndefined();
     expect(btn("Excluir").dataset.d4Variant).toBe("danger");
@@ -76,8 +122,10 @@ describe("useConfirm (D4)", () => {
     expect(settled).toHaveBeenCalledWith(false);
   });
 
-  it("typeToConfirm: só libera ao digitar o texto, e Enter confirma", async () => {
+  it("typeToConfirm: modelo 2; só libera ao digitar o texto, e Enter confirma", async () => {
     const { settled } = await ask({ title: "Excluir 12?", destructive: true, typeToConfirm: "12", confirmLabel: "Excluir" });
+    expect(dlg()!.querySelector('[data-d4-part="confirm-ic"] .tabler-icon-trash')).not.toBeNull();
+    expect(dlg()!.querySelector('[data-d4-part="dlg-close"]')).toBeNull();
     expect(btn("Excluir").getAttribute("aria-disabled")).toBe("true");
     fireEvent.click(btn("Excluir"));
     await flush();
@@ -179,6 +227,27 @@ describe("ConfirmProvider (D4)", () => {
     fireEvent.click(btn("Apagar"));
     await flush();
     expect(second).toHaveBeenCalledWith(true);
+  });
+});
+
+describe("ConfirmDialogD4 direto", () => {
+  it("modelo 2 aceita outro ícone de contexto no lugar da lixeira", async () => {
+    render(
+      <ConfirmDialogD4
+        open
+        title="Sair de todas as outras sessões?"
+        destructive
+        consequences={["Celular · São Paulo"]}
+        icon={<IconLogout size={24} stroke={2} />}
+        confirmLabel="Sair"
+        onCancel={() => {}}
+        onConfirm={() => {}}
+      />,
+    );
+    await flush();
+    const ic = dlg()!.querySelector('[data-d4-part="confirm-ic"]')!;
+    expect(ic.querySelector(".tabler-icon-logout")).not.toBeNull();
+    expect(ic.querySelector(".tabler-icon-trash")).toBeNull();
   });
 });
 

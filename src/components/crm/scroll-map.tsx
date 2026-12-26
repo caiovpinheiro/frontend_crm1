@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 interface ScrollMapProps {
@@ -17,6 +18,7 @@ interface ScrollMapProps {
  * scroll proporcional.
  */
 export function ScrollMap({ boardRef, columnCount, className }: ScrollMapProps) {
+  const d4 = useUiD4Active();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
   const dragStart = useRef({ x: 0, scrollLeft: 0 });
@@ -130,6 +132,8 @@ export function ScrollMap({ boardRef, columnCount, className }: ScrollMapProps) 
             key={i}
             type="button"
             aria-label={`Ir para coluna ${i + 1}`}
+            // D4: o mapa é aria-hidden (atalho de mouse; o quadro rola pelo teclado), então fora do Tab.
+            tabIndex={d4 ? -1 : undefined}
             onClick={() => onSegmentClick(i)}
             className="h-full flex-1 cursor-pointer rounded-md transition-colors duration-150 hover:opacity-80"
             style={{ background: "rgba(91,111,245,0.12)" }}

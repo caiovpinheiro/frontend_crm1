@@ -24,7 +24,7 @@ export function useLayoutViewportWidth(): number {
 export const NAV_RAIL_COLLAPSED_PX = 72;
 export const NAV_RAIL_EXPANDED_PX = 220;
 /** Nova interface (D4), por modo (`html.ui-d4[data-nav-mode]` em globals-v2.css). */
-const NAV_RAIL_D4_PX: Record<string, number> = { hybrid: 84, compact: 64, expanded: 232 };
+const NAV_RAIL_D4_PX: Record<string, number> = { hybrid: 84, compact: 84, expanded: 232 };
 
 function subscribeNavRail(onChange: () => void) {
   const observer = new MutationObserver(onChange);

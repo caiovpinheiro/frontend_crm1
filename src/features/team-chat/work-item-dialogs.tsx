@@ -641,7 +641,6 @@ export function WorkItemManageButtons({
       confirmLabel: "Excluir",
       pendingLabel: "Excluindo…",
       destructive: true,
-      plain: variant === "d4",
       action: async () => {
         try {
           await deleteTeamChatWorkItem(item.id);

@@ -146,13 +146,13 @@ describe("DealDetailPanel (D4) — página do negócio", () => {
   it("lateral de 360 px por padrão; o tamanho salvo pelo operador continua valendo", () => {
     renderPanel();
     const grid = document.querySelector<HTMLElement>(".d4-dws-grid")!;
-    expect(grid.style.gridTemplateColumns).toBe("var(--rs-side, var(--d4-dws-side-w, 360px)) 8px minmax(0, 1fr)");
+    expect(grid.style.gridTemplateColumns).toBe("max(320px, min(var(--rs-side, var(--d4-dws-side-w, 360px)), calc(100% - 420px))) 16px minmax(0, 1fr)");
     expect(screen.getByRole("separator").getAttribute("aria-valuenow")).toBe("360");
     cleanup();
     window.localStorage.setItem("crm:deal-detail.sidebarWidth", "420");
     renderPanel();
     expect(document.querySelector<HTMLElement>(".d4-dws-grid")!.style.gridTemplateColumns).toBe(
-      "var(--rs-side, 420px) 8px minmax(0, 1fr)",
+      "max(320px, min(var(--rs-side, 420px), calc(100% - 420px))) 16px minmax(0, 1fr)",
     );
   });
 
@@ -161,6 +161,28 @@ describe("DealDetailPanel (D4) — página do negócio", () => {
     fireEvent.keyDown(screen.getByRole("separator"), { key: "ArrowRight" });
     expect(screen.getByRole("separator").getAttribute("aria-valuenow")).toBe("376");
     expect(window.localStorage.getItem("crm:deal-detail.sidebarWidth")).toBe("376");
+  });
+
+  it("carregando: esqueleto da D4 (padrão da Lista) na lateral e na conversa, sem o esqueleto clássico", () => {
+    renderPanel(vi.fn(), { deal: undefined });
+    const side = screen.getByRole("complementary", { name: "Carregando detalhes do negócio" });
+    expect(side.querySelector(".d4-skel-form")).not.toBeNull();
+    expect(side.querySelector(".bg-\\[\\#2e3b6e\\]")).toBeNull();
+    expect(screen.getByText("Carregando o negócio…")).toBeTruthy();
+    expect(screen.getByText("Carregando a conversa…")).toBeTruthy();
+  });
+
+  it("divisor da D4 (protótipo d4-rs.js): Home vai a 320, End a 560, Enter restaura", () => {
+    renderPanel();
+    const sep = screen.getByRole("separator");
+    expect(sep.getAttribute("aria-valuemin")).toBe("320");
+    fireEvent.keyDown(sep, { key: "Home" });
+    expect(sep.getAttribute("aria-valuenow")).toBe("320");
+    fireEvent.keyDown(sep, { key: "End" });
+    expect(sep.getAttribute("aria-valuenow")).toBe("560");
+    fireEvent.keyDown(sep, { key: "Enter" });
+    expect(sep.getAttribute("aria-valuenow")).toBe("360");
+    expect(window.localStorage.getItem("crm:deal-detail.sidebarWidth")).toBeNull();
   });
 
   it("largura segue a tela como no protótipo (1740 → 440; 800 → 340); duplo-clique volta ao fluido", () => {
@@ -180,7 +202,7 @@ describe("DealDetailPanel (D4) — página do negócio", () => {
       expect(sep.getAttribute("aria-valuenow")).toBe("340");
       expect(window.localStorage.getItem("crm:deal-detail.sidebarWidth")).toBeNull();
       expect(document.querySelector<HTMLElement>(".d4-dws-grid")!.style.gridTemplateColumns).toBe(
-        "var(--rs-side, var(--d4-dws-side-w, 360px)) 8px minmax(0, 1fr)",
+        "max(320px, min(var(--rs-side, var(--d4-dws-side-w, 360px)), calc(100% - 420px))) 16px minmax(0, 1fr)",
       );
     } finally {
       Object.defineProperty(window, "innerWidth", { configurable: true, value: original });

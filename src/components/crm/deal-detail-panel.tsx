@@ -17,6 +17,7 @@ import {
   D4DealBadges,
   D4State,
   formatBrlD4,
+  daysSinceD4,
   formatCalendarDateD4,
   formatDealHeaderCaptionD4,
 } from "@/components/crm/d4"
@@ -28,14 +29,16 @@ import {
   D4FichaFields,
   D4FichaHighlight,
   D4FichaList,
+  D4FichaMissingAlert,
   D4FichaRow,
   D4FichaTabs,
   d4DealTone,
   d4FichaWide,
-  d4FilledSummary,
   type D4FichaBlockProps,
 } from "@/components/crm/d4/d4-ficha"
+import { D4FieldMissing, D4FieldValue, d4FieldTypeIcon } from "@/components/crm/d4/d4-field-value"
 import { D4DealCompanyName, D4DealNextAction, D4DealQuickActions } from "@/components/crm/d4-deal-actions"
+import { D4FormSkeleton, D4ListSkeleton, D4Skeleton } from "@/components/crm/d4/d4-skeleton"
 import { Row } from "@/components/crm/aside-row"
 import { CopyValueButton } from "@/components/crm/copy-value-button"
 import { TooltipGlass } from "@/components/crm/tooltip-glass"
@@ -186,7 +189,8 @@ export interface DealDetail {
   /** Informação rastreada do contato (UTM / click IDs / Meta) — seção Contato. */
   tracked?: TrackedAttribution | null
   /** Data de criação do negócio (ISO). Nova interface: bloco "Negócio". */
-  createdAt?: string | null
+  createdAt?: string | null  /** Entrada na etapa atual (ISO, `GET /api/deals/:id`). Nova interface: "Tempo na etapa" na página do negócio. */
+  stageEnteredAt?: string | null
 }
 
 type TabId = "conversa" | "atividades" | "notas" | "timeline" | "chamadas" | "keeps"
@@ -253,6 +257,8 @@ interface DealDetailPanelProps {
     highlightRules?: unknown[] | null;
     /** Highlight já resolvido pelo backend — preferir sobre re-resolver. */
     highlight?: { severity: string; label: string } | null;
+    /** Campo obrigatório. Só quando a API devolver (ponto de backend: os campos do painel ainda não trazem). */
+    required?: boolean;
   }[]
   /**
    * Seção de produtos do negócio (line items). Renderizada no fim da
@@ -420,7 +426,8 @@ export function DealDetailPanel({
   const [activeSidebarTab, setActiveSidebarTab] = useState<SidebarTab>("perfil")
   // D4: blocos recolhíveis da lateral (como na ficha do contato; começam abertos).
   const [contactSectionOpen, setContactSectionOpen] = useState(true)
-  const [dealFieldsSectionOpen, setDealFieldsSectionOpen] = useState(true)
+  // D4: ≡ do protótipo (Organizar seções) deixa as alças de arrastar à vista.
+  const [organizeD4, setOrganizeD4] = useState(false)
 
   // Toggle foco ↔ compacto (compartilhado com contact-aside via localStorage).
   const [viewMode, setViewMode] = useAsideViewMode()
@@ -436,6 +443,9 @@ export function DealDetailPanel({
   })
   // Nova interface (D4): cabeçalho do negócio do protótipo (heroBody).
   const d4 = useUiD4Active()
+  // D4: o shell já tem o único <main> da página; a coluna da conversa vira <section> com nome
+  // (sem `main` dentro de `main`, axe). A clássica segue com <main>.
+  const PaneTag = d4 ? "section" : "main"
   const toggleHeroCollapsed = useCallback(() => {
     setHeroCollapsed((v) => {
       try {
@@ -572,6 +582,8 @@ export function DealDetailPanel({
       return false
     }
   })
+  // D4 (protótipo d4-rs.js): lateral de 320 a 560 px; a conversa nunca fica abaixo de 400 px.
+  const sideMin = d4 ? 320 : SIDEBAR_WIDTH_MIN
   const d4Fluid = d4 && !widthTouched
   const asideWidth = d4Fluid ? d4DefaultSideWidth() : sidebarWidth
   const asideCol = d4Fluid ? "var(--d4-dws-side-w, 360px)" : `${sidebarWidth}px`
@@ -588,7 +600,7 @@ export function DealDetailPanel({
       let frame = 0
       const onMove = (ev: MouseEvent) => {
         const delta = (ev.clientX - startX) / d4Scale()
-        next = Math.min(SIDEBAR_WIDTH_MAX, Math.max(SIDEBAR_WIDTH_MIN, asideWidth + delta))
+        next = Math.min(SIDEBAR_WIDTH_MAX, Math.max(sideMin, asideWidth + delta))
         if (frame) return
         frame = requestAnimationFrame(() => {
           frame = 0
@@ -626,7 +638,7 @@ export function DealDetailPanel({
       window.addEventListener("mousemove", onMove)
       window.addEventListener("mouseup", onUp)
     },
-    [asideWidth],
+    [asideWidth, sideMin],
   )
 
   // Seções visíveis na aba ativa (Origem/Tags são fixos, fora daqui).
@@ -682,7 +694,27 @@ export function DealDetailPanel({
   // "layout legado" a cada clique.
   if (!deal) {
     if (!isOpen) return null;
-    const skeletonAside = (
+    // D4: esqueleto no padrão da Lista (peças `d4-skel`): cartão azul, Perfil | Produto, ações rápidas e campos.
+    const skeletonAside = d4 ? (
+      <aside
+        aria-label="Carregando detalhes do negócio"
+        aria-busy="true"
+        className={cn("flex h-full min-h-0 flex-col overflow-hidden", crmOnly ? "w-full" : "d4-dws-side")}
+      >
+        <div className="d4-dws-skel">
+          <div className="d4-dws-skel-top" aria-hidden>
+            <D4Skeleton height={166} radius={20} />
+            <D4Skeleton height={40} radius={9999} />
+            <div className="d4-dws-skel-row">
+              <D4Skeleton width={77} height={32} radius={9999} />
+              <D4Skeleton width={85} height={32} radius={9999} />
+              <D4Skeleton width={117} height={32} radius={9999} />
+            </div>
+          </div>
+          <D4FormSkeleton fields={4} label="Carregando o negócio…" />
+        </div>
+      </aside>
+    ) : (
       <aside
         aria-label="Carregando detalhes do negócio"
         aria-busy="true"
@@ -785,7 +817,9 @@ export function DealDetailPanel({
             style={
               !isMobile
                 ? {
-                    gridTemplateColumns: `var(--rs-side, ${asideCol}) 8px minmax(0, 1fr)`,
+                    gridTemplateColumns: d4
+                    ? `max(${sideMin}px, min(var(--rs-side, ${asideCol}), calc(100% - 420px))) 16px minmax(0, 1fr)`
+                    : `var(--rs-side, ${asideCol}) 8px minmax(0, 1fr)`,
                     gridTemplateRows: "minmax(0, 1fr)",
                   }
                 : undefined
@@ -793,7 +827,7 @@ export function DealDetailPanel({
           >
             {loadingAside}
             {!isMobile && <div aria-hidden className="w-2" />}
-            <main
+            <PaneTag
               aria-label={d4 && loadError ? "Conversa" : "Carregando conversa"}
               aria-busy={d4 && loadError ? undefined : "true"}
               className={cn(
@@ -803,8 +837,14 @@ export function DealDetailPanel({
               )}
             >
               <TabsBar activeTab="conversa" onChange={() => undefined} d4={d4} />
-              {d4 && loadError ? null : <ConversationThreadSkeleton />}
-            </main>
+              {d4 && loadError ? null : d4 ? (
+                <div className="d4-dws-skel-chat">
+                  <D4ListSkeleton rows={6} label="Carregando a conversa…" />
+                </div>
+              ) : (
+                <ConversationThreadSkeleton />
+              )}
+            </PaneTag>
           </div>
         </div>
       </div>
@@ -822,6 +862,9 @@ export function DealDetailPanel({
     ? sortedFunnel.findIndex((s) => s.name === deal.stage)
     : -1
   const funnelTotal = sortedFunnel?.length ?? 0
+  // D4 no Flow: o painel já está dentro de `<aside aria-label="Detalhes do negócio">` (sales-hub-view);
+  // um segundo landmark igual, aninhado, confunde o leitor de tela (axe). Na página do negócio segue `<aside>`.
+  const PanelAside = d4 && crmOnly ? "div" : "aside"
   const funnelCurrent = currentSegIdx >= 0 ? currentSegIdx + 1 : 0
 
   // Mensagens default (mock alinhado ao DS) — usadas quando nao ha chatSlot.
@@ -1019,9 +1062,17 @@ export function DealDetailPanel({
     const canEdit = !!field.entityType && !!field.entityId
     const colors = hl ? SEVERITY_COLORS[hl.severity as HighlightSeverity] : null
     const badge = hl && colors ? <D4FichaHighlight label={hl.label} bg={colors.bg} fg={colors.text} border={colors.border} /> : undefined
-    const empty = !currentValue || currentValue === "—"
+    const empty = !currentValue || !currentValue.trim() || currentValue === "—"
+    const required = !!field.required
+    const shown = badge ?? <D4FieldValue type={field.type} value={currentValue} />
     return (
-      <D4FichaField key={field.fieldId} label={field.label} empty={empty}>
+      <D4FichaField
+        key={field.fieldId}
+        label={field.label}
+        empty={empty}
+        required={required}
+        icon={crmOnly ? undefined : d4FieldTypeIcon((field as { type?: string }).type)}
+      >
         {canEdit ? (
           <InlineFieldEditor
             fieldId={field.fieldId}
@@ -1036,10 +1087,13 @@ export function DealDetailPanel({
             textClassName="d4-ficha-val"
             placeholder="Sem valor"
             d4Pencil
-            displayNode={badge}
+            displayNode={shown}
+            d4EmptyNode={required ? <D4FieldMissing /> : undefined}
           />
+        ) : empty ? (
+          required ? <D4FieldMissing /> : <span className="d4-ficha-val d4-ficha-empty">Sem valor</span>
         ) : (
-          badge ?? <span className={cn("d4-ficha-val", empty && "d4-ficha-empty")}>{empty ? "Sem valor" : currentValue}</span>
+          <span className="d4-ficha-val">{shown}</span>
         )}
       </D4FichaField>
     )
@@ -1047,12 +1101,21 @@ export function DealDetailPanel({
   // Página do negócio: "Campos do negócio" sempre aparece (vazio, com o resumo e a engrenagem), salvo se escondido na configuração.
   const showDealFieldsD4 = !sectionHiddenMap["campos"]
   const dealFieldsTotalD4 = customFieldsSlot?.length ?? 0
+  // Página do negócio (protótipo `.f1-sec-side`): "N de N preenchidos" embaixo do título. No Flow (crmOnly), sem contador.
   const dealFieldsFilledD4 = (customFieldsSlot ?? []).filter((f) => {
     const v = fieldValues[f.fieldId] ?? f.value
     return !!v && v !== "—" && v.trim() !== ""
   }).length
+  // Protótipo: o aviso lista os obrigatórios sem valor.
+  const dealFieldsMissingD4 = (customFieldsSlot ?? [])
+    .filter((f) => {
+      const v = fieldValues[f.fieldId] ?? f.value
+      return !!f.required && (!v || v === "—" || v.trim() === "")
+    })
+    .map((f) => f.label)
   const dealOpenD4 = String(deal.status ?? "OPEN").toUpperCase() === "OPEN"
   const stageProbabilityD4 = sortedFunnel?.[currentSegIdx]?.winProbability ?? null
+  const stageDaysD4 = daysSinceD4(deal.stageEnteredAt)
   // Protótipo `dealPage`: bloco "Negócio" (valor, criado em) e, logo abaixo, "Campos do negócio".
   const dealFieldsBlockD4 = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) => {
     const valueNum = deal.value == null || deal.value === "" ? 0 : Number(deal.value)
@@ -1076,22 +1139,37 @@ export function DealDetailPanel({
             <D4FichaRow label="Valor" empty={!(valueNum > 0)}>
               {valueNum > 0 ? formatBrlD4(valueNum) : "Sem valor definido"}
             </D4FichaRow>
-            {dealOpenD4 ? (
+            {/* Protótipo: no Flow (`flPanel`) o bloco tem só Valor e Criado em; na página (`dealPage`), também
+                Probabilidade, Tempo na etapa e Empresa. */}
+            {!crmOnly && dealOpenD4 ? (
               <D4FichaRow label="Probabilidade" empty={stageProbabilityD4 == null}>
                 {stageProbabilityD4 != null ? `${stageProbabilityD4}%` : "Não definida"}
               </D4FichaRow>
             ) : null}
-            <D4FichaRow label="Empresa" wide>
-              <D4DealCompanyName dealId={deal.id} />
-            </D4FichaRow>
+            {!crmOnly && dealOpenD4 ? (
+              <D4FichaRow label="Tempo na etapa" empty={stageDaysD4 == null}>
+                {stageDaysD4 == null
+                  ? "dado pendente"
+                  : stageDaysD4 === 0
+                    ? "Entrou hoje"
+                    : `${stageDaysD4} ${stageDaysD4 === 1 ? "dia" : "dias"}`}
+              </D4FichaRow>
+            ) : null}
+            {!crmOnly ? (
+              <D4FichaRow label="Empresa" wide>
+                <D4DealCompanyName dealId={deal.id} />
+              </D4FichaRow>
+            ) : null}
             {created ? (
-              <D4FichaRow label="Criado em" wide>
+              <D4FichaRow label="Criado em" wide={!crmOnly}>
                 {created}
               </D4FichaRow>
             ) : null}
           </D4FichaList>
-          {/* Motivo da perda — sempre visível; só grava o texto (não muda o status). */}
-          <DealLostReasonD4 key={deal.id} dealId={deal.id} value={deal.lostReason} view={d4View} />
+          {/* Motivo da perda — só com o negócio perdido; só grava o texto (não muda o status). */}
+          {String(deal.status ?? "").toUpperCase() === "LOST" ? (
+            <DealLostReasonD4 key={deal.id} dealId={deal.id} value={deal.lostReason} view={d4View} />
+          ) : null}
           <ExtensionOpenButtonD4 open={extensionOpen} onToggle={() => setExtensionOpen((open) => !open)} />
         </D4FichaBlock>
         {extensionOpen && <CardExtensionBlockD4 key={deal.id} dealId={deal.id} view={d4View} />}
@@ -1099,9 +1177,14 @@ export function DealDetailPanel({
           <D4FichaBlock
             title="Campos do negócio"
             icon={<IconForms />}
-            summary={dealFieldsTotalD4 > 0 ? d4FilledSummary(dealFieldsFilledD4, dealFieldsTotalD4) : undefined}
-            open={dealFieldsSectionOpen}
-            onToggle={() => setDealFieldsSectionOpen((v) => !v)}
+            className={crmOnly ? "d4-ficha-cf" : "d4-ficha-cf d4-ficha-cf-page"}
+            meta={
+              crmOnly || dealFieldsTotalD4 === 0 ? undefined : (
+                <span className="d4-ficha-cf-count">
+                  {dealFieldsFilledD4} de {dealFieldsTotalD4} preenchidos
+                </span>
+              )
+            }
             actions={
               resolvedDealConfig ? (
                 <D4FichaButton
@@ -1115,6 +1198,7 @@ export function DealDetailPanel({
             }
           >
             {dealConfigOpen && resolvedDealConfig ? <div className="d4-ficha-config">{resolvedDealConfig}</div> : null}
+            <D4FichaMissingAlert labels={dealFieldsMissingD4} />
             {customFieldGroups.map((g) => {
               const list = <D4FichaFields>{g.fields.map(dealFieldRowD4)}</D4FichaFields>
               if (!g.title) return <div key={g.id}>{list}</div>
@@ -1274,15 +1358,17 @@ export function DealDetailPanel({
           style={
             !crmOnly && !isMobile
               ? {
-                  gridTemplateColumns: `var(--rs-side, ${asideCol}) 8px minmax(0, 1fr)`,
+                  gridTemplateColumns: d4
+                    ? `max(${sideMin}px, min(var(--rs-side, ${asideCol}), calc(100% - 420px))) 16px minmax(0, 1fr)`
+                    : `var(--rs-side, ${asideCol}) 8px minmax(0, 1fr)`,
                   gridTemplateRows: "minmax(0, 1fr)",
                 }
               : undefined
           }
         >
           {(crmOnly || !isMobile || mobilePaneTab === "negocio") && (
-          <aside
-            aria-label="Detalhes do negócio"
+          <PanelAside
+            aria-label={d4 && crmOnly ? undefined : "Detalhes do negócio"}
             className={cn(
               "flex h-full min-h-0 flex-col overflow-hidden bg-[var(--glass-bg-overlay)] backdrop-blur-md",
               crmOnly
@@ -1290,12 +1376,14 @@ export function DealDetailPanel({
                 : "rounded-[var(--radius-xl)] border border-[var(--glass-border)] shadow-[var(--glass-shadow)]",
               !crmOnly && isMobile && "flex-1",
               d4 && !crmOnly && "d4-dws-side",
+              // Flow (protótipo `.b-fl-panel > .aside`): recuo de 20 px, blocos com 320 px no painel de 360.
+              d4 && crmOnly && "d4-fl-pnl",
             )}
           >
             {/* Cabeçalho fixo: hero do negócio — paridade visual com o
                 contact-aside do inbox (fundo brand + anel de progresso).
                 Pill "Negócio" removida (redundante, pedido do operador). */}
-            <div className={cn("shrink-0 px-3", crmOnly ? "pt-1.5" : "pt-2")}>
+            <div className={cn("shrink-0", d4 && crmOnly ? undefined : "px-3", d4 && crmOnly ? undefined : crmOnly ? "pt-1.5" : "pt-2")}>
               {(siblingDeals?.length ?? 0) >= 2 && d4 && (
                 <>
                   {/* Outros negócios do contato: linha recolhida acima do cartão (sem o texto "N negócios"). */}
@@ -1616,12 +1704,13 @@ export function DealDetailPanel({
                       contactName={deal.name}
                       phone={dealNative["phone"] ?? deal.phone}
                       email={dealNative["email"] ?? deal.email}
+                      organize={{ on: organizeD4, onToggle: () => setOrganizeD4((v) => !v) }}
                     />
                   ) : null}
                   <DragDropContext onDragEnd={handleSidebarDragEnd}>
                     <Droppable droppableId="sidebar-sections">
                       {(droppableProvided) => (
-                        <div ref={droppableProvided.innerRef} {...droppableProvided.droppableProps} className="d4-ficha-stack">
+                        <div ref={droppableProvided.innerRef} {...droppableProvided.droppableProps} className="d4-ficha-stack" data-d4-organize={organizeD4 || undefined}>
                           {tabbedSections.map((sectionId, index) => (
                             <Draggable key={sectionId} draggableId={sectionId} index={index}>
                               {(provided, snapshot) => (
@@ -2129,7 +2218,7 @@ export function DealDetailPanel({
                   ContactAside do inbox, que ja tinha produtos arrastaveis. */}
             </div>
             )}
-          </aside>
+          </PanelAside>
           )}
 
           {/* Handle de resize — desktop/tablet only (oculto em crmOnly / gaveta) */}
@@ -2139,7 +2228,7 @@ export function DealDetailPanel({
             aria-label="Redimensionar painel de detalhes"
             aria-orientation="vertical"
             aria-valuenow={asideWidth}
-            aria-valuemin={SIDEBAR_WIDTH_MIN}
+            aria-valuemin={sideMin}
             aria-valuemax={SIDEBAR_WIDTH_MAX}
             tabIndex={0}
             onMouseDown={onResizeStart}
@@ -2167,16 +2256,32 @@ export function DealDetailPanel({
               }
             }}
             onKeyDown={(e) => {
-              if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return
+              // D4 (protótipo): Enter restaura; Home/End vão aos limites.
+              if (d4 && e.key === "Enter") {
+                e.preventDefault()
+                setWidthTouched(false)
+                try {
+                  window.localStorage.removeItem(SIDEBAR_WIDTH_STORAGE_KEY)
+                } catch {
+                  /* fail-silent */
+                }
+                return
+              }
+              const edge = d4 && (e.key === "Home" || e.key === "End")
+              if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && !edge) return
               e.preventDefault()
               const step = e.shiftKey ? 32 : 16
               const base = asideWidth
               setWidthTouched(true)
               setSidebarWidth(() => {
-                const next = Math.min(
+                const next = edge
+                  ? e.key === "Home"
+                    ? sideMin
+                    : SIDEBAR_WIDTH_MAX
+                  : Math.min(
                   SIDEBAR_WIDTH_MAX,
                   Math.max(
-                    SIDEBAR_WIDTH_MIN,
+                    sideMin,
                     base + (e.key === "ArrowRight" ? step : -step),
                   ),
                 )
@@ -2191,12 +2296,19 @@ export function DealDetailPanel({
                 return next
               })
             }}
-            className="group/handle relative flex cursor-col-resize items-center justify-center self-stretch rounded-full transition-colors hover:bg-[var(--brand-primary)]/15 focus-visible:bg-[var(--brand-primary)]/25 focus-visible:outline-none"
+            title={d4 ? "Arraste para ajustar a largura. Duplo clique restaura o padrão." : undefined}
+            className={
+              d4
+                ? "d4-grid-rs d4-dws-rs"
+                : "group/handle relative flex cursor-col-resize items-center justify-center self-stretch rounded-full transition-colors hover:bg-[var(--brand-primary)]/15 focus-visible:bg-[var(--brand-primary)]/25 focus-visible:outline-none"
+            }
           >
-            <span
-              aria-hidden
-              className="h-10 w-[3px] rounded-full bg-[var(--glass-border)] transition-colors group-hover/handle:bg-[var(--brand-primary)] group-focus-visible/handle:bg-[var(--brand-primary)]"
-            />
+            {d4 ? null : (
+              <span
+                aria-hidden
+                className="h-10 w-[3px] rounded-full bg-[var(--glass-border)] transition-colors group-hover/handle:bg-[var(--brand-primary)] group-focus-visible/handle:bg-[var(--brand-primary)]"
+              />
+            )}
           </div>
           )}
 
@@ -2205,7 +2317,7 @@ export function DealDetailPanel({
               crmOnly (gaveta SalesHub): só a coluna CRM. */}
           {!crmOnly && (!isMobile || mobilePaneTab === "chat") && (
           tabContentOverride?.[activeTab] ? (
-            <main
+            <PaneTag
               aria-label={activeTab}
               className={cn(
                 "flex h-full min-h-0 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] backdrop-blur-md shadow-[var(--glass-shadow)]",
@@ -2217,12 +2329,12 @@ export function DealDetailPanel({
               <div className="min-h-0 flex-1 overflow-hidden">
                 {tabContentOverride[activeTab]}
               </div>
-            </main>
+            </PaneTag>
           ) : chatSlot ? (
             // Chat real: o host canônico (ChatArea + Composer) cuida de
             // header, faixa "resolvida", banners de fixadas, scroll/
             // paginação, alerta de 24h e composer. Aqui só as abas do deal.
-            <main
+            <PaneTag
               aria-label="Conversa"
               className={cn(
                 "relative flex h-full min-h-0 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] backdrop-blur-md shadow-[var(--glass-shadow)]",
@@ -2234,10 +2346,10 @@ export function DealDetailPanel({
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
                 {chatSlot}
               </div>
-            </main>
+            </PaneTag>
           ) : (
             // Default: container com header de tabs + ChatArea mock.
-            <main
+            <PaneTag
               aria-label="Conversa"
               className={cn(
                 "flex h-full min-h-0 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] backdrop-blur-md shadow-[var(--glass-shadow)]",
@@ -2254,7 +2366,7 @@ export function DealDetailPanel({
                   showSessionAlert
                 />
               </div>
-            </main>
+            </PaneTag>
           )
           )}
         </div>

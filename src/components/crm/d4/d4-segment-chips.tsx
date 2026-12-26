@@ -1,11 +1,17 @@
 "use client";
 
 import type { ReactNode } from "react";
+import type * as React from "react";
 import { IconLayoutGrid, IconList } from "@tabler/icons-react";
 import { toast } from "sonner";
 
-import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { cn } from "@/lib/utils";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
+
+/** Chip sem filtro no backend: dica D4 "Dado pendente" (o chip segue focável, com aria-disabled). */
+function PendingTip({ pending, children }: { pending?: boolean; children: React.ReactElement<{ title?: string }> }) {
+  return pending ? <D4Tip label="Dado pendente: o backend ainda não devolve este filtro.">{children}</D4Tip> : children;
+}
 
 export type D4SegmentChip = {
   id: string;
@@ -26,13 +32,12 @@ export function D4SegmentChips({ chips, label, className, trailing }: { chips: D
   return (
     <div className={cn("d4-chips", className)} role="group" aria-label={label}>
       {chips.map((c) => (
+        <PendingTip key={c.id} pending={c.pending}>
         <button
-          key={c.id}
           type="button"
           className="d4-chip"
           aria-pressed={c.active}
           aria-disabled={c.pending || undefined}
-          title={c.pending ? "Dado pendente: o backend ainda não devolve este filtro." : undefined}
           onClick={() => {
             if (c.pending) toast.info(`“${c.label}”: dado pendente, o backend ainda não devolve este filtro.`);
             else c.onSelect();
@@ -41,6 +46,7 @@ export function D4SegmentChips({ chips, label, className, trailing }: { chips: D
           <span>{c.label}</span>
           {c.count !== undefined ? <span className="d4-count">{typeof c.count === "number" ? c.count.toLocaleString("pt-BR") : c.count}</span> : null}
         </button>
+        </PendingTip>
       ))}
       {trailing}
     </div>
@@ -65,7 +71,4 @@ export function D4ViewSeg({ value, onChange }: { value: "cards" | "tabela"; onCh
   );
 }
 
-/** Lupa "Buscar ou ir para…" do cabeçalho do protótipo: a mesma peça da caixa (`D4Cmdk`), só com o ícone. */
-export function D4GlobalSearchButton() {
-  return <D4Cmdk variant="icon" />;
-}
+/* Busca global do cabeçalho: peça única `D4Cmdk` (`@/components/crm/d4/d4-cmdk`), caixa ou `variant="icon"`. */
