@@ -89,9 +89,8 @@
   .ui-d4 .d4-cd-fr .d4-cd-ft { grid-column: 1 / -1; grid-row: 2; }
 }
 
-/* celular: a busca global fica na barra do app (protótipo); título do detalhe quebra em vez de cortar */
+/* celular: título do detalhe da campanha quebra em vez de cortar */
 @media (max-width: 760px) {
-  .ui-d4 .d4-ag-page .d4-ph-global { display: none; }
   .ui-d4 .d4-cd-page .d4-ph-id { flex-wrap: wrap; }
   .ui-d4 .d4-cd-page .d4-ph-title { flex: 1 1 calc(100% - 60px); white-space: normal; overflow: visible; }
   .ui-d4 .d4-cd-page .d4-ph-sub { flex: 1 1 100%; }

@@ -126,7 +126,8 @@
   .ui-d4 .d4-ph-do .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
   .ui-d4 .d4-ph-title { font: 700 1.5rem/1.875rem var(--font-sans); }
   .ui-d4 .d4-ph-sub { margin-top: 2px; }
-  .ui-d4 .d4-ph-global { flex: 1 1 100%; }
+  /* a busca global fica na barra do app no celular (protótipo); a Inbox mantém a dela (d4-moldura.css) */
+  .ui-d4 .d4-ph-global { display: none; }
   .ui-d4 .d4-ph-search { flex: 1 1 0; max-width: none; }
   .ui-d4 .d4-ph-acc { max-width: 100%; margin-top: 4px; overflow-x: auto; scrollbar-width: none; }
   .ui-d4 .d4-ph-acc[data-fills] { flex: 1 1 0; }
