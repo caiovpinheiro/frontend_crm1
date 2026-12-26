@@ -38,6 +38,7 @@ import {
 
 import { D4Avatar, D4ContextMenu, D4Menu, D4Skeleton, D4State, type D4MenuItem } from "@/components/crm/d4";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 
 import {
@@ -513,10 +514,18 @@ export function ChatHeadD4({
     onSearchChange("");
     searchBtn.current?.focus();
   };
+  const phone = useMediaQuery("(max-width: 760px)");
   const items: D4MenuItem[] = [
     { label: favorited ? "Remover dos favoritos" : "Favoritar", icon: favorited ? IconStarOff : IconStar, onSelect: onToggleFavorite },
   ];
   if (isGroupRoom(room)) items.push({ label: "Editar grupo", icon: IconUsersGroup, onSelect: onAddMembers });
+  // No celular o cabeçalho não comporta tudo: Ligar e Vídeo (desligados, dado pendente) vão para o ⋯.
+  if (phone) {
+    items.push(
+      { label: "Ligar · dado pendente", icon: IconPhone, disabled: true, separated: true, onSelect: () => {} },
+      { label: "Chamada de vídeo · dado pendente", icon: IconVideo, disabled: true, onSelect: () => {} },
+    );
+  }
   const where = isDirect ? "Buscar na conversa" : "Buscar no canal";
 
   return (
@@ -540,12 +549,16 @@ export function ChatHeadD4({
         </div>
         <div className="d4-ix-acts">
           {/* Chamadas internas: o CRM ainda não tem; ficam à vista, desligadas (sem toast). */}
-          <button type="button" className="d4-btn d4-ix-tool" data-variant="icon" disabled aria-label="Ligar" title="Ligar: dado pendente">
-            <IconPhone aria-hidden />
-          </button>
-          <button type="button" className="d4-btn d4-ix-tool" data-variant="icon" disabled aria-label="Chamada de vídeo" title="Chamada de vídeo: dado pendente">
-            <IconVideo aria-hidden />
-          </button>
+          {phone ? null : (
+            <>
+              <button type="button" className="d4-btn d4-ix-tool" data-variant="icon" disabled aria-label="Ligar" title="Ligar: dado pendente">
+                <IconPhone aria-hidden />
+              </button>
+              <button type="button" className="d4-btn d4-ix-tool" data-variant="icon" disabled aria-label="Chamada de vídeo" title="Chamada de vídeo: dado pendente">
+                <IconVideo aria-hidden />
+              </button>
+            </>
+          )}
           <button
             ref={searchBtn}
             type="button"

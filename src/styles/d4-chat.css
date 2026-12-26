@@ -350,7 +350,8 @@
 .ui-d4 .d4-wi-input { flex: 1 1 140px; min-width: 0; height: 36px; padding: 0 12px; border: 0; border-radius: 12px; background: var(--d-field); color: var(--foreground); font: var(--d-type-dense); outline: 0; }
 .ui-d4 .d4-wi-input:focus-visible { box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color); }
 .ui-d4 .d4-wi-input::placeholder { color: var(--muted-foreground); opacity: 1; }
-.ui-d4 .d4-wi-addbtn { height: 36px; padding: 0 14px; font: 600 0.8125rem / 1 var(--font-sans); }
+.ui-d4 .d4-wi-addbtn { height: 36px; padding: 0 14px; background: var(--d-field); box-shadow: none; font: 600 0.8125rem / 1 var(--font-sans); }
+.ui-d4 .d4-wi-addbtn:hover { background: var(--d-field-hover); }
 .ui-d4 .d4-wi-link { align-self: flex-start; gap: 6px; height: 32px; padding: 0 10px; background: transparent; box-shadow: none; color: var(--muted-foreground); font: 500 0.8125rem / 1 var(--font-sans); }
 .ui-d4 .d4-wi-link:hover { background: var(--d-field-hover); color: var(--foreground); }
 .ui-d4 .d4-wi-foot { display: flex; padding-top: 10px; border-top: 1px solid var(--d-divider); }
