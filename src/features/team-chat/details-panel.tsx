@@ -712,7 +712,7 @@ function ActivitiesPaneD4({
                   <span>{agendaKindLabel(item)}</span>
                   <strong>{item.title}</strong>
                 </span>
-                <WorkItemManageButtons item={item} onUpdated={onChange} onDeleted={onDeleted} />
+                <WorkItemManageButtons variant="d4" item={item} onUpdated={onChange} onDeleted={onDeleted} />
               </li>
             ))}
           </ul>
@@ -730,7 +730,7 @@ function ActivitiesPaneD4({
                     {item.done} de {item.total} concluídos
                   </span>
                 </span>
-                <WorkItemManageButtons item={item} onUpdated={onChange} onDeleted={onDeleted} />
+                <WorkItemManageButtons variant="d4" item={item} onUpdated={onChange} onDeleted={onDeleted} />
               </li>
             ))}
           </ul>
@@ -764,7 +764,7 @@ function ActivitiesPaneD4({
             }}
             placeholder="Novo tópico"
           />
-          <WorkItemDeadlineField compact value={a.draftDueAt} onChange={a.setDraftDueAt} />
+          <WorkItemDeadlineField variant="d4" compact value={a.draftDueAt} onChange={a.setDraftDueAt} />
           <button type="button" className="d4-btn d4-dp-addbtn" data-variant="icon" onClick={() => void a.addTopic()} disabled={!a.draft.trim() || a.busy} aria-label="Adicionar tópico">
             <IconPlus aria-hidden />
           </button>
@@ -792,10 +792,10 @@ function ActivityListD4({ label, rows, mine, a }: { label?: string; rows: FlatEn
                 <p>{row.entry.text}</p>
                 {row.workItemTitle ? <span className="d4-dp-of">{row.workItemTitle}</span> : null}
                 <div className="d4-wi-due">
-                  <WorkItemDeadlineField compact value={row.entry.dueAt} onChange={(next) => void a.setDueAt(row, next)} />
+                  <WorkItemDeadlineField variant="d4" compact value={row.entry.dueAt} onChange={(next) => void a.setDueAt(row, next)} />
                 </div>
               </div>
-              <TopicAssigneePicker assigneeId={row.entry.assigneeId} assigneeName={row.entry.assigneeName} onChange={(next) => void a.assign(row, next.id)} />
+              <TopicAssigneePicker variant="d4" assigneeId={row.entry.assigneeId} assigneeName={row.entry.assigneeName} onChange={(next) => void a.assign(row, next.id)} />
               <button type="button" className="d4-btn d4-wi-del" data-variant="icon" aria-label="Excluir atividade" onClick={() => void a.removeEntry(row)}>
                 <IconTrash aria-hidden />
               </button>

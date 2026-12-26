@@ -6,6 +6,7 @@ import { IconAlertTriangle } from "@tabler/icons-react";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -23,7 +24,8 @@ import {
  * - destrutivo (`destructive`): `role="alertdialog"`, sem X, ícone de perigo,
  *   lista `consequences`, foco inicial em Cancelar, clique fora não fecha;
  * - em massa (`typeToConfirm`): como o destrutivo, e o botão só libera quando o
- *   texto digitado é igual ao pedido.
+ *   texto digitado é igual ao pedido;
+ * - `plain`: como o protótipo, sem ícone e com X no canto (o resto do modo fica igual).
  *
  * Atenção ao ciclo de import (dialog → dialog-discard → confirm-dialog → este →
  * dialog): nada daqui usa `Dialog*` na carga do módulo, só dentro de função.
@@ -45,6 +47,8 @@ export type ConfirmDialogD4Props = {
   pending?: boolean;
   /** Erro da ação (texto). Fica dentro da janela; confirmar de novo tenta outra vez. */
   error?: string | null;
+  /** Como a confirmação do protótipo (`confirmDlg`): sem ícone de perigo e com X no canto. */
+  plain?: boolean;
   /** Ícone do destaque no modo destrutivo (padrão: triângulo de perigo). */
   icon?: React.ReactNode;
   /** Conteúdo extra entre a lista de consequências e o texto a digitar. */
@@ -87,6 +91,7 @@ function ConfirmBody({
   pending = false,
   error,
   strict,
+  plain,
   icon,
   extra,
   footerExtra,
@@ -113,7 +118,7 @@ function ConfirmBody({
   return (
     <>
       <DialogHeader>
-        {strict ? (
+        {strict && !plain ? (
           <div data-d4-part="confirm-stack">
             <span data-d4-part="confirm-ic" aria-hidden="true">
               {icon ?? <IconAlertTriangle size={24} stroke={2} />}
@@ -124,6 +129,7 @@ function ConfirmBody({
           heading
         )}
       </DialogHeader>
+      {plain ? <DialogClose /> : null}
 
       {items.length > 0 ? (
         <ul data-d4-part="confirm-list" aria-label="O que acontece ao confirmar">

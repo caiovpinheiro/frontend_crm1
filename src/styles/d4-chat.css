@@ -338,7 +338,6 @@
 .ui-d4 .d4-wi-tx > p { margin: 0; font: 400 0.875rem / 1.25rem var(--font-sans); overflow-wrap: anywhere; }
 .ui-d4 .d4-wi-row[data-done] .d4-wi-tx > p { color: var(--muted-foreground); text-decoration: line-through; }
 .ui-d4 .d4-wi-due { margin-top: 2px; }
-.ui-d4 .d4-wi-due[data-late] button { color: var(--status-danger-fg); }
 .ui-d4 .d4-wi-del { flex: none; width: 32px; height: 32px; color: var(--muted-foreground); }
 .ui-d4 .d4-wi-del:hover { color: var(--status-danger-fg); }
 .ui-d4 .d4-wi-del > svg { width: 16px; height: 16px; }
@@ -351,8 +350,27 @@
 .ui-d4 .d4-wi-link { align-self: flex-start; gap: 6px; height: 32px; padding: 0 10px; background: transparent; box-shadow: none; color: var(--muted-foreground); font: 500 0.8125rem / 1 var(--font-sans); }
 .ui-d4 .d4-wi-link:hover { background: var(--d-field-hover); color: var(--foreground); }
 .ui-d4 .d4-wi-foot { display: flex; padding-top: 10px; border-top: 1px solid var(--d-divider); }
+/* prazo, responsável e ⋯ do cartão (work-item-controls-d4.tsx, WorkItemManageButtons d4) */
+.ui-d4 .d4-wi-date, .ui-d4 .d4-wi-who { flex: none; gap: 6px; height: 28px; max-width: 152px; padding: 0 10px; background: var(--d-field); box-shadow: none; color: var(--foreground); font: 500 0.75rem / 1rem var(--font-sans); }
+.ui-d4 .d4-wi-date:hover, .ui-d4 .d4-wi-who:hover { background: var(--d-field-hover); }
+.ui-d4 .d4-wi-date[data-empty], .ui-d4 .d4-wi-who[data-empty] { color: var(--muted-foreground); }
+.ui-d4 .d4-wi-date[data-empty]:hover, .ui-d4 .d4-wi-who[data-empty]:hover { color: var(--foreground); }
+.ui-d4 .d4-wi-date > svg, .ui-d4 .d4-wi-who > svg { width: 14px; height: 14px; }
+.ui-d4 .d4-wi-who { padding-left: 4px; }
+.ui-d4 .d4-wi-who[data-empty] { padding-left: 10px; }
+.ui-d4 .d4-wi-date:disabled, .ui-d4 .d4-wi-who:disabled { opacity: 0.55; cursor: not-allowed; }
+.ui-d4 .d4-wi-add > .d4-wi-date, .ui-d4 .d4-wi-add > .d4-wi-who { height: 36px; border-radius: 12px; }
+.ui-d4 .d4-wi-due[data-late] .d4-wi-date { color: var(--status-danger-fg); }
+.ui-d4 .d4-wi-cal { width: 300px; padding: 12px; }
+.ui-d4 .d4-wi-cal-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--d-divider); }
+.ui-d4 .d4-wi-acts { display: inline-flex; flex: none; }
+.ui-d4 .d4-wi-acts > .d4-btn { color: var(--muted-foreground); }
+.ui-d4 .d4-wi-acts > .d4-btn:hover { color: var(--foreground); }
+.ui-d4 .d4-wi-addtopic { align-self: flex-start; gap: 6px; padding: 0 10px; color: var(--primary-text, var(--primary)); font-weight: 600; }
 @media (pointer: coarse) {
   .ui-d4 .d4-wi-del, .ui-d4 .d4-wi-check { min-width: 44px; min-height: 44px; }
+  .ui-d4 .d4-wi-date, .ui-d4 .d4-wi-who, .ui-d4 .d4-wi-addtopic { min-height: 44px; }
+  .ui-d4 .d4-wi-acts > .d4-btn { min-width: 44px; min-height: 44px; }
   .ui-d4 .d4-wi-input, .ui-d4 .d4-wi-addbtn, .ui-d4 .d4-cm-fb-go { min-height: 44px; }
 }
 

@@ -17,6 +17,7 @@ import { Avatar } from "./avatar";
 import { getOrbitaAvatarTone, initialsOf, toPerson } from "./helpers";
 import { useTeamChatColleagues } from "./hooks";
 import type { TeamChatPerson } from "./types";
+import { AssigneePickerD4 } from "./work-item-controls-d4";
 
 export type TopicAssigneeValue = {
   id: string | null;
@@ -46,12 +47,15 @@ export function TopicAssigneePicker({
   onChange,
   disabled,
   className,
+  variant,
 }: {
   assigneeId: string | null;
   assigneeName: string | null;
   onChange: (next: TopicAssigneeValue) => void;
   disabled?: boolean;
   className?: string;
+  /** Nova interface: mesma lista e mesmas chamadas, em peças D4. */
+  variant?: "d4";
 }) {
   const { data, isLoading } = useTeamChatColleagues(true);
   const [q, setQ] = useState("");
@@ -71,6 +75,10 @@ export function TopicAssigneePicker({
     if (!needle) return people;
     return people.filter((person) => person.name.toLowerCase().includes(needle));
   }, [people, q]);
+
+  if (variant === "d4") {
+    return <AssigneePickerD4 people={people} loading={isLoading} selected={selected} onPick={onChange} disabled={disabled} />;
+  }
 
   return (
     <DropdownMenu onOpenChange={(open) => !open && setQ("")}>

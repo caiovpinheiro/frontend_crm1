@@ -53,6 +53,8 @@ export type ConfirmOptions = {
   consequences?: React.ReactNode[];
   /** Só D4: texto exato a digitar para liberar o botão (ação em massa). */
   typeToConfirm?: string;
+  /** Só D4: como o protótipo, sem ícone e com X no canto. */
+  plain?: boolean;
 };
 
 type ConfirmState = ConfirmOptions & {
@@ -135,6 +137,7 @@ export function useConfirm() {
       destructive={state?.destructive}
       consequences={state?.consequences}
       typeToConfirm={state?.typeToConfirm}
+      plain={state?.plain}
       turn={state?.turn}
       pending={pending}
       error={error}

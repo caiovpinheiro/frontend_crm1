@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { CheckSquare, Pencil, Trash2 } from "lucide-react";
+import { IconPencil, IconPlus, IconTrash } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
+import { D4Menu } from "@/components/crm/d4";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -32,6 +34,7 @@ import {
 import { extractEntriesFromText } from "./helpers";
 import { TopicAssigneePicker } from "./topic-assignee";
 import type { RecordSearchHit, WorkItem, WorkItemType } from "./types";
+import { DeadlineFieldD4 } from "./work-item-controls-d4";
 
 export function isAgendaWorkItem(item: WorkItem) {
   return (
@@ -87,12 +90,18 @@ export function WorkItemDeadlineField({
   onChange,
   disabled,
   compact,
+  variant,
 }: {
   value?: string | null;
   onChange: (iso: string | null) => void;
   disabled?: boolean;
   compact?: boolean;
+  /** Nova interface: botão de prazo e calendário D4, mesmo valor gravado. */
+  variant?: "d4";
 }) {
+  if (variant === "d4") {
+    return <DeadlineFieldD4 day={dueAtToDateKey(value)} onPick={(day) => onChange(dateKeyToDueAt(day))} disabled={disabled} />;
+  }
   return (
     <DatePicker
       value={dueAtToDateKey(value)}
@@ -393,12 +402,16 @@ export function EditWorkItemDialog({
   onOpenChange,
   item,
   onUpdated,
+  variant,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   item: WorkItem;
   onUpdated?: (item: WorkItem) => void;
+  /** Nova interface: janela sem ícone (como o protótipo), prazo e responsável em D4. */
+  variant?: "d4";
 }) {
+  const d4 = variant === "d4";
   const [title, setTitle] = useState(item.title);
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
@@ -478,9 +491,11 @@ export function EditWorkItemDialog({
       title={agendaEditTitle(item)}
       description="Título, prazo, tópicos e responsável de cada linha."
       icon={
-        <FormDialogIcon>
-          <Pencil className="size-4" />
-        </FormDialogIcon>
+        d4 ? undefined : (
+          <FormDialogIcon>
+            <Pencil className="size-4" />
+          </FormDialogIcon>
+        )
       }
       footer={
         <>
@@ -500,7 +515,7 @@ export function EditWorkItemDialog({
       }
     >
       <span className={formLabelClass}>Título *</span>
-      <input value={title} onChange={(e) => setTitle(e.target.value)} className={formControlClass} />
+      <input value={title} onChange={(e) => setTitle(e.target.value)} className={formControlClass} aria-label={d4 ? "Título" : undefined} />
       {item.type === "meeting" && (
         <>
           <span className={cn(formLabelClass, "mt-3")}>Início</span>
@@ -509,6 +524,7 @@ export function EditWorkItemDialog({
             value={startsAt}
             onChange={(e) => setStartsAt(e.target.value)}
             className={formControlClass}
+            aria-label={d4 ? "Início" : undefined}
           />
           <span className={cn(formLabelClass, "mt-3")}>Fim</span>
           <input
@@ -516,14 +532,15 @@ export function EditWorkItemDialog({
             value={endsAt}
             onChange={(e) => setEndsAt(e.target.value)}
             className={formControlClass}
+            aria-label={d4 ? "Fim" : undefined}
           />
           <span className={cn(formLabelClass, "mt-3")}>Link da chamada</span>
-          <input value={callUrl} onChange={(e) => setCallUrl(e.target.value)} className={formControlClass} />
+          <input value={callUrl} onChange={(e) => setCallUrl(e.target.value)} className={formControlClass} aria-label={d4 ? "Link da chamada" : undefined} />
         </>
       )}
       <span className={cn(formLabelClass, "mt-3")}>Tópicos</span>
       <div className="mt-1 flex flex-col gap-1.5">
-        {lines.map((line) => (
+        {lines.map((line, index) => (
           <div key={line.key} className="flex flex-wrap items-center gap-1.5">
             <input
               value={line.text}
@@ -533,9 +550,11 @@ export function EditWorkItemDialog({
                 )
               }
               className={cn(formControlClass, "min-w-[10rem] flex-1")}
+              aria-label={d4 ? `Tópico ${index + 1}` : undefined}
             />
             <WorkItemDeadlineField
               compact
+              variant={variant}
               value={line.dueAt}
               onChange={(next) =>
                 setLines((prev) =>
@@ -544,6 +563,7 @@ export function EditWorkItemDialog({
               }
             />
             <TopicAssigneePicker
+              variant={variant}
               assigneeId={line.assigneeId}
               assigneeName={line.assigneeName}
               onChange={(next) =>
@@ -556,14 +576,26 @@ export function EditWorkItemDialog({
                 )
               }
             />
-            <button
-              type="button"
-              aria-label="Remover tópico"
-              onClick={() => setLines((prev) => prev.filter((row) => row.key !== line.key))}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-destructive"
-            >
-              <Trash2 className="size-3.5" />
-            </button>
+            {d4 ? (
+              <button
+                type="button"
+                aria-label="Remover tópico"
+                onClick={() => setLines((prev) => prev.filter((row) => row.key !== line.key))}
+                className="d4-btn d4-wi-del"
+                data-variant="icon"
+              >
+                <IconTrash aria-hidden />
+              </button>
+            ) : (
+              <button
+                type="button"
+                aria-label="Remover tópico"
+                onClick={() => setLines((prev) => prev.filter((row) => row.key !== line.key))}
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-destructive"
+              >
+                <Trash2 className="size-3.5" />
+              </button>
+            )}
           </div>
         ))}
         <button
@@ -574,8 +606,10 @@ export function EditWorkItemDialog({
               { key: draftKey(), text: "", assigneeId: null, assigneeName: null, dueAt: null },
             ])
           }
-          className="self-start text-[12px] font-semibold text-primary hover:underline"
+          className={d4 ? "d4-btn d4-wi-addtopic" : "self-start text-[12px] font-semibold text-primary hover:underline"}
+          data-variant={d4 ? "ghost" : undefined}
         >
+          {d4 ? <IconPlus aria-hidden /> : null}
           Adicionar tópico
         </button>
       </div>
@@ -588,15 +622,55 @@ export function WorkItemManageButtons({
   onUpdated,
   onDeleted,
   className,
+  variant,
 }: {
   item: WorkItem;
   onUpdated?: (item: WorkItem) => void;
   onDeleted?: (id: string) => void;
   className?: string;
+  /** Nova interface: "⋯" com Editar e Excluir (D4Menu); confirmação como o protótipo. */
+  variant?: "d4";
 }) {
   const { confirm, dialog } = useConfirm();
   const [editing, setEditing] = useState(false);
   const noun = workItemNoun(item);
+  const askDelete = () =>
+    void confirm({
+      title: `Excluir ${noun}?`,
+      description: `“${item.title}” sai desta conversa. Esta ação não pode ser desfeita.`,
+      confirmLabel: "Excluir",
+      pendingLabel: "Excluindo…",
+      destructive: true,
+      plain: variant === "d4",
+      action: async () => {
+        try {
+          await deleteTeamChatWorkItem(item.id);
+          onDeleted?.(item.id);
+          toast.success("Excluído.");
+        } catch (err) {
+          toast.error(err instanceof Error ? err.message : "Não foi possível excluir.");
+          throw err;
+        }
+      },
+    });
+
+  if (variant === "d4") {
+    return (
+      <span className={cn("d4-wi-acts", className)}>
+        <D4Menu
+          label={`Mais ações: ${item.title}`}
+          menuLabel={item.title}
+          align="end"
+          items={[
+            { label: `Editar ${noun}`, icon: IconPencil, onSelect: () => setEditing(true) },
+            { label: `Excluir ${noun}`, icon: IconTrash, tone: "danger", onSelect: askDelete },
+          ]}
+        />
+        <EditWorkItemDialog open={editing} onOpenChange={setEditing} item={item} onUpdated={onUpdated} variant="d4" />
+        {dialog}
+      </span>
+    );
+  }
 
   return (
     <div className={cn("flex shrink-0 items-center gap-0.5", className)}>
@@ -614,25 +688,7 @@ export function WorkItemManageButtons({
         <button
           type="button"
           aria-label={`Excluir ${noun}`}
-          onClick={() =>
-            void confirm({
-              title: `Excluir ${noun}?`,
-              description: `“${item.title}” sai desta conversa. Esta ação não pode ser desfeita.`,
-              confirmLabel: "Excluir",
-              pendingLabel: "Excluindo…",
-              destructive: true,
-              action: async () => {
-                try {
-                  await deleteTeamChatWorkItem(item.id);
-                  onDeleted?.(item.id);
-                  toast.success("Excluído.");
-                } catch (err) {
-                  toast.error(err instanceof Error ? err.message : "Não foi possível excluir.");
-                  throw err;
-                }
-              },
-            })
-          }
+          onClick={askDelete}
           className="grid size-7 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-destructive"
         >
           <Trash2 className="size-3.5" />

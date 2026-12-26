@@ -185,7 +185,7 @@ export function WorkItemCard({
               ) : null}
             </span>
           </div>
-          <WorkItemManageButtons item={item} onUpdated={onChange} onDeleted={onDeleted} />
+          <WorkItemManageButtons variant="d4" item={item} onUpdated={onChange} onDeleted={onDeleted} />
         </div>
         {item.callUrl ? (
           <a className="d4-btn d4-wi-call" href={item.callUrl} target="_blank" rel="noreferrer">
@@ -214,10 +214,11 @@ export function WorkItemCard({
                 <div className="d4-wi-tx">
                   <p>{entry.text}</p>
                   <div className="d4-wi-due" data-late={entry.status !== "done" && isDueSoon(entry.dueAt) ? "" : undefined}>
-                    <WorkItemDeadlineField compact value={entry.dueAt} onChange={(next) => void setDueAt(entry.id, next)} />
+                    <WorkItemDeadlineField variant="d4" compact value={entry.dueAt} onChange={(next) => void setDueAt(entry.id, next)} />
                   </div>
                 </div>
                 <TopicAssigneePicker
+                  variant="d4"
                   assigneeId={entry.assigneeId}
                   assigneeName={entry.assigneeName}
                   onChange={(next) => void setAssignee(entry.id, next.id)}
@@ -246,8 +247,8 @@ export function WorkItemCard({
             }}
             placeholder="Novo item"
           />
-          <WorkItemDeadlineField compact value={addingDueAt} onChange={setAddingDueAt} />
-          <TopicAssigneePicker assigneeId={addingAssignee.id} assigneeName={addingAssignee.name} onChange={setAddingAssignee} />
+          <WorkItemDeadlineField variant="d4" compact value={addingDueAt} onChange={setAddingDueAt} />
+          <TopicAssigneePicker variant="d4" assigneeId={addingAssignee.id} assigneeName={addingAssignee.name} onChange={setAddingAssignee} />
           <button type="button" className="d4-btn d4-wi-addbtn" disabled={busy} onClick={() => void addLine()}>
             Adicionar
           </button>
