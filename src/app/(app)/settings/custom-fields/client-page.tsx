@@ -118,6 +118,10 @@ const CF_COLS =
 
 // ─── API ──────────────────────────────────────────────────────────────────────
 
+// Vazio estável: um `[]` novo a cada render (quando a consulta falha ou ainda
+// carrega) disparava o efeito de `localOrder` de novo e travava a tela em laço.
+const NO_FIELDS: CustomFieldItem[] = [];
+
 async function fetchFields(entity: string): Promise<CustomFieldItem[]> {
   const res = await fetch(apiUrl(`/api/custom-fields?entity=${entity}`));
   const data = res.ok ? await res.json() : [];
@@ -199,7 +203,7 @@ function CustomFieldsPage() {
     [activeEntity],
   );
 
-  const { data: fields = [], isLoading } = useQuery({
+  const { data: fields = NO_FIELDS, isLoading } = useQuery({
     queryKey,
     queryFn: () => fetchFields(activeEntity),
   });
