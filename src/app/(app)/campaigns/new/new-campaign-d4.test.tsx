@@ -37,6 +37,7 @@ vi.mock("@/features/dashboard-v2/components/multi-select-popover", () => ({
 const CHANNELS = [
   { id: "ch1", name: "WhatsApp Oficial", type: "WHATSAPP", provider: "META_CLOUD_API", status: "CONNECTED" },
   { id: "ch2", name: "WhatsApp Celular", type: "WHATSAPP", provider: "BAILEYS_MD", status: "CONNECTED" },
+  { id: "ch3", name: "WhatsApp Caído", type: "WHATSAPP", provider: "BAILEYS_MD", status: "DISCONNECTED" },
 ];
 const TEMPLATES = [
   { name: "boas_vindas", language: "pt_BR", status: "APPROVED", category: "MARKETING", bodyPreview: "Olá, seja bem-vindo!" },
@@ -95,6 +96,12 @@ function Page() {
   );
 }
 
+/** O passo 1 abre em "Segmento salvo" (como o protótipo); estes testes seguem o caminho por condições. */
+function mount() {
+  const view = render(<Page />);
+  fireEvent.click(screen.getByRole("button", { name: "Condições" }));
+  return view;
+}
 const radio = (name: RegExp | string) => screen.getByRole("radio", { name });
 const next = () => fireEvent.click(screen.getByRole("button", { name: "Continuar" }));
 const stepTitle = () => screen.getByRole("heading", { level: 2, name: /Quem vai receber|O que será enviado|Quando enviar|Revise antes de criar/ });
@@ -125,7 +132,7 @@ afterEach(() => {
 describe("Nova campanha D4 · corpo do POST", () => {
   it("template: campos de hoje, sem scheduledAt, e vai para a campanha criada", () => {
     h.createMutate.mockImplementation((_b, o) => o.onSuccess({ campaign: { id: "x", number: 7 } }));
-    render(<Page />);
+    mount();
     typeName();
     next();
     fireEvent.click(radio(/Último canal conversado/));
@@ -148,8 +155,29 @@ describe("Nova campanha D4 · corpo do POST", () => {
     expect(h.push).toHaveBeenCalledWith("/campaigns/7");
   });
 
+  it("revisão: canal desconectado conhecido mostra o aviso com Reconectar; opt-in é caixa normal que não trava", () => {
+    mount();
+    typeName();
+    next();
+    fireEvent.click(radio(/Texto livre/));
+    fireEvent.click(radio(/WhatsApp Celular/));
+    fireEvent.change(screen.getByLabelText("Mensagem"), { target: { value: "Oi" } });
+    next();
+    next();
+    expect(screen.getByRole("alert", { name: "WhatsApp desconectado" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Reconectar" }).getAttribute("href")).toBe("/settings/channels");
+    const optin = screen.getByRole("checkbox", { name: /opt-in/ });
+    expect(optin.hasAttribute("disabled")).toBe(false);
+    fireEvent.click(optin);
+    expect((optin as HTMLInputElement).checked).toBe(true);
+    // O canal escolhido está conectado: o aviso geral aparece, mas a nota segue a de rascunho.
+    expect(screen.queryByText("Reconecte o WhatsApp para continuar.")).toBeNull();
+    expect(screen.getByText(/criada como rascunho/)).toBeTruthy();
+    expect(screen.getAllByText("dado pendente").length).toBeGreaterThan(0);
+  });
+
   it("texto livre: canal escolhido, velocidade limitada a 20 e agendamento em ISO", () => {
-    render(<Page />);
+    mount();
     typeName("  Aviso  ");
     next();
     fireEvent.click(radio(/Texto livre/));
@@ -173,7 +201,7 @@ describe("Nova campanha D4 · corpo do POST", () => {
   });
 
   it("automação com segmento: segmentId no lugar dos filtros", () => {
-    render(<Page />);
+    mount();
     typeName("Fluxo");
     fireEvent.click(screen.getByRole("button", { name: "Segmento salvo" }));
     fireEvent.click(radio(/Clientes VIP/));
@@ -196,7 +224,7 @@ describe("Nova campanha D4 · corpo do POST", () => {
   });
 
   it("cria uma vez só, sem fetch de envio, e a revisão diz que é rascunho (o e2e confere a rede)", () => {
-    render(<Page />);
+    mount();
     typeName();
     next();
     fireEvent.click(radio(/Último canal conversado/));
@@ -213,7 +241,7 @@ describe("Nova campanha D4 · corpo do POST", () => {
 
 describe("Nova campanha D4 · navegação e erros", () => {
   it("depois de criada, outro clique antes de trocar de página não cria de novo", () => {
-    const view = render(<Page />);
+    const view = mount();
     typeName();
     next();
     fireEvent.click(radio(/Último canal conversado/));
@@ -228,7 +256,7 @@ describe("Nova campanha D4 · navegação e erros", () => {
   });
 
   it("com o envio em andamento, o botão não cria de novo", () => {
-    const view = render(<Page />);
+    const view = mount();
     typeName();
     next();
     fireEvent.click(radio(/Último canal conversado/));
@@ -242,7 +270,7 @@ describe("Nova campanha D4 · navegação e erros", () => {
   });
 
   it("idioma: a revisão mostra o mesmo idioma que vai no POST", () => {
-    render(<Page />);
+    mount();
     typeName();
     next();
     fireEvent.click(radio(/Último canal conversado/));
@@ -270,7 +298,7 @@ describe("Nova campanha D4 · navegação e erros", () => {
   });
 
   it("velocidade: passar por Texto livre não muda a de quem volta para Template", () => {
-    render(<Page />);
+    mount();
     typeName();
     next();
     fireEvent.click(radio(/Texto livre/));
@@ -285,14 +313,14 @@ describe("Nova campanha D4 · navegação e erros", () => {
   });
 
   it("segmentos: relê ao abrir e ao voltar para a janela", () => {
-    render(<Page />);
+    mount();
     expect(h.refetchSegments).toHaveBeenCalledTimes(1);
     fireEvent.focus(window);
     expect(h.refetchSegments).toHaveBeenCalledTimes(2);
   });
 
   it("trocar o público tira o número antigo na hora, antes de a contagem nova chegar", async () => {
-    render(<Page />);
+    mount();
     await screen.findByText("contatos na audiência", undefined, { timeout: 2000 });
     fireEvent.click(screen.getByRole("button", { name: "Segmento salvo" }));
     fireEvent.click(radio(/Clientes VIP/));
@@ -303,7 +331,7 @@ describe("Nova campanha D4 · navegação e erros", () => {
   });
 
   it("o stepper não deixa pular etapa que ainda não foi alcançada", () => {
-    render(<Page />);
+    mount();
     const steps = screen.getByRole("list", { name: "Etapas da campanha" });
     const s3 = within(steps).getByRole("button", { name: /Agendamento/ });
     expect(s3.getAttribute("aria-disabled")).toBe("true");
@@ -313,7 +341,7 @@ describe("Nova campanha D4 · navegação e erros", () => {
   });
 
   it("nome vazio: erro inline, foco no campo e sem avançar", () => {
-    render(<Page />);
+    mount();
     next();
     const input = screen.getByLabelText("Nome da campanha") as HTMLInputElement;
     expect(stepTitle().textContent).toBe("Quem vai receber");
@@ -326,7 +354,7 @@ describe("Nova campanha D4 · navegação e erros", () => {
   });
 
   it("voltar e apagar o nome: o stepper volta a validar a etapa atual", () => {
-    render(<Page />);
+    mount();
     typeName();
     next();
     expect(stepTitle().textContent).toBe("O que será enviado");
@@ -338,7 +366,7 @@ describe("Nova campanha D4 · navegação e erros", () => {
   });
 
   it("etapa 2 pede canal e template; ao trocar o canal o template escolhido é limpo", () => {
-    render(<Page />);
+    mount();
     typeName();
     next();
     next();
@@ -360,7 +388,7 @@ describe("Nova campanha D4 · navegação e erros", () => {
   });
 
   it("trocar o tipo também limpa o template, mas clicar no tipo já marcado não", () => {
-    render(<Page />);
+    mount();
     typeName();
     next();
     fireEvent.click(radio(/Último canal conversado/));
@@ -373,7 +401,7 @@ describe("Nova campanha D4 · navegação e erros", () => {
   });
 
   it("agendar sem data bloqueia; voltar para 'Ao lançar' libera e limpa a data", () => {
-    render(<Page />);
+    mount();
     typeName();
     next();
     fireEvent.click(radio(/Último canal conversado/));
@@ -392,7 +420,7 @@ describe("Nova campanha D4 · navegação e erros", () => {
   });
 
   it("data passada só avisa; fora do horário comercial só informa", () => {
-    render(<Page />);
+    mount();
     typeName();
     next();
     fireEvent.click(radio(/Último canal conversado/));
@@ -419,7 +447,7 @@ describe("Nova campanha D4 · navegação e erros", () => {
 
   it("o erro do servidor aparece na revisão como alerta", () => {
     h.createMutate.mockImplementation((_b, o) => o.onError(new Error("Canal sem permissão.")));
-    render(<Page />);
+    mount();
     typeName();
     next();
     fireEvent.click(radio(/Último canal conversado/));
@@ -432,7 +460,7 @@ describe("Nova campanha D4 · navegação e erros", () => {
 
   it("público: conta em qualquer etapa e mostra amostra; 0 contatos só avisa", async () => {
     h.previewCount = 0;
-    render(<Page />);
+    mount();
     await waitFor(() => expect(h.previewCalls.length).toBeGreaterThan(0), { timeout: 2000 });
     const box = await screen.findByText("contatos na audiência");
     expect(box.closest("[role=status]")?.getAttribute("data-d4-tone")).toBe("warning");
@@ -444,7 +472,7 @@ describe("Nova campanha D4 · navegação e erros", () => {
 
 describe("Nova campanha D4 · mapeamento de variáveis", () => {
   it("o que foi mapeado sobrevive a ir e voltar, aparece na prévia e vai no POST", async () => {
-    render(<Page />);
+    mount();
     typeName();
     next();
     fireEvent.click(radio(/Último canal conversado/));

@@ -6,7 +6,7 @@
  * da lista. A tabela, o modelo e o gasto do dia já existiam no CRM e ficam.
  */
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
-import { D4Hint } from "@/components/crm/d4/d4-hint";
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -139,7 +139,6 @@ export function AgentsListD4(props: AgentsListD4Props) {
           <AgentCard
             key={a.id}
             agent={a}
-            modelName={modelNameOf(a, props.modelNames)}
             toggling={props.togglingId === a.id}
             onToggle={props.onToggle}
             onDelete={props.onDelete}
@@ -156,58 +155,18 @@ export function AgentsListD4(props: AgentsListD4Props) {
         <D4PageHeader
           as="header"
           title="Agentes de IA"
-          subtitle={<D4Hint text="Agentes que atendem, qualificam e chamam a equipe na hora certa" />}
-          center={
-            <label className="d4-search d4-ag-search">
-            <IconSearch aria-hidden />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => props.onQueryChange(e.target.value)}
-              placeholder="Pesquisar agente…"
-              aria-label="Pesquisar agente"
-              autoComplete="off"
+          subtitle="Agentes que atendem, qualificam e chamam a equipe na hora certa"
+          globalSearch={<D4Cmdk />}
+          menu={
+            <D4Menu
+              label="Mais ações"
+              menuLabel="Visualização da lista"
+              align="end"
+              items={[
+                { group: "Visualização", label: "Cartões", icon: IconLayoutGrid, checked: view === "cards", radio: true, onSelect: () => props.onViewChange("cards") },
+                { group: "Visualização", label: "Tabela", icon: IconLayoutList, checked: view === "tabela", radio: true, onSelect: () => props.onViewChange("tabela") },
+              ]}
             />
-          </label>
-          }
-          tabs={
-            <div className="d4-ag-filters" role="group" aria-label="Filtrar agentes">
-              {FILTERS.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  className="d4-tchip"
-                  aria-pressed={filter === f.id}
-                  onClick={() => props.onFilterChange(f.id)}
-                >
-                  {f.label} <span className="d4-ag-n">{counts[f.id].toLocaleString("pt-BR")}</span>
-                </button>
-              ))}
-            </div>
-          }
-          modes={
-            <div className="d4-seg d4-ag-view" role="group" aria-label="Modo de visualização">
-              <button
-                type="button"
-                className="d4-seg-item"
-                aria-label="Cartões"
-                title="Cartões"
-                aria-pressed={view === "cards"}
-                onClick={() => props.onViewChange("cards")}
-              >
-                <IconLayoutGrid aria-hidden />
-              </button>
-              <button
-                type="button"
-                className="d4-seg-item"
-                aria-label="Tabela"
-                title="Tabela"
-                aria-pressed={view === "tabela"}
-                onClick={() => props.onViewChange("tabela")}
-              >
-                <IconLayoutList aria-hidden />
-              </button>
-            </div>
           }
           primary={newButton}
         />
@@ -272,6 +231,33 @@ export function AgentsListD4(props: AgentsListD4Props) {
                 />
               </section>
 
+              <div className="d4-ag-tools">
+                <label className="d4-search d4-ag-search">
+                  <IconSearch aria-hidden />
+                  <input
+                    type="search"
+                    value={query}
+                    onChange={(e) => props.onQueryChange(e.target.value)}
+                    placeholder="Pesquisar agente…"
+                    aria-label="Pesquisar agente"
+                    autoComplete="off"
+                  />
+                </label>
+                <div className="d4-ag-filters" role="group" aria-label="Filtrar agentes">
+                  {FILTERS.map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      className="d4-tchip"
+                      aria-pressed={filter === f.id}
+                      onClick={() => props.onFilterChange(f.id)}
+                    >
+                      {f.label} <span className="d4-ag-n">{counts[f.id].toLocaleString("pt-BR")}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               {body}
             </div>
             <PaginationGlass
@@ -323,7 +309,7 @@ function VersionBadge({ agent }: { agent: V2AgentRow }) {
   );
 }
 
-/** A lista só traz a quantidade de números; o nome e o telefone dependem da API. */
+/** A lista só traz a quantidade de números: o nome e o telefone ficam como "dado pendente" até a API devolvê-los. */
 function Channels({ agent }: { agent: V2AgentRow }) {
   const channels = agent.channelCount ?? 0;
   const testPhones = agent.testPhoneCount ?? 0;
@@ -332,7 +318,7 @@ function Channels({ agent }: { agent: V2AgentRow }) {
       {channels > 0 ? (
         <span className="d4-channel-chip" data-d4-channel="whatsapp">
           <IconBrandWhatsapp aria-hidden stroke={2} />
-          <span>{plural(channels, "número de WhatsApp", "números de WhatsApp")}</span>
+          <span>{channels === 1 ? "WhatsApp" : plural(channels, "números de WhatsApp", "números de WhatsApp")} · dado pendente</span>
         </span>
       ) : (
         <span className="d4-meta">Nenhum número de WhatsApp</span>
@@ -359,20 +345,17 @@ function PowerSwitch({ agent, pending, onToggle }: { agent: V2AgentRow; pending:
 
 function AgentCard({
   agent: a,
-  modelName,
   toggling,
   onToggle,
   onDelete,
 }: {
   agent: V2AgentRow;
-  modelName?: string;
   toggling: boolean;
   onToggle: (a: V2AgentRow) => void;
   onDelete: (a: V2AgentRow) => void;
 }) {
   const version = a.lastVersionNumber ?? 0;
   const themes = a.themeCount ?? 0;
-  const share = handoffShare(a);
   const href = `/ai-agents-v2/${a.id}`;
   return (
     <li className="d4-scard d4-ag-card" data-off={a.active ? undefined : ""}>
@@ -380,7 +363,11 @@ function AgentCard({
         <span className="d4-scard-ic d4-ag-ic" data-d4-tone={a.active ? "ai" : undefined} aria-hidden>
           <IconRobot />
         </span>
-        {/* Sem selo "Ligado/Desligado": a chave já diz, e o selo quebrava a linha. */}
+        {a.active ? (
+          <D4Badge tone="success" icon={<IconCircleCheck aria-hidden />}>Ligado</D4Badge>
+        ) : (
+          <D4Badge icon={<IconPlayerPause aria-hidden />}>Desligado</D4Badge>
+        )}
         <VersionBadge agent={a} />
         <span className="d4-tk-spacer" />
         <PowerSwitch agent={a} pending={toggling} onToggle={onToggle} />
@@ -403,7 +390,6 @@ function AgentCard({
           <dt>Para a equipe hoje</dt>
           <dd>
             {version === 0 ? "—" : (a.handoffsToday ?? 0).toLocaleString("pt-BR")}
-            {version > 0 && share !== null ? <span className="d4-meta"> {share}%</span> : null}
           </dd>
         </div>
         <div>
@@ -411,10 +397,6 @@ function AgentCard({
           <dd>{version === 0 ? "—" : `v${version}`}</dd>
         </div>
       </dl>
-      <p className="d4-meta d4-ag-model" title={costTitle(a)}>
-        {modelName ? `${modelName} · ` : ""}
-        {costText(a)} hoje
-      </p>
       <div className="d4-scard-foot">
         <span>Alterado {relativeTime(a.updatedAt)}</span>
         <span className="d4-tk-spacer" />

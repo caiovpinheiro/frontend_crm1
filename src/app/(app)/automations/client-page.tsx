@@ -75,7 +75,10 @@ export default function V2AutomationsClientPage() {
   const [debounced, setDebounced] = useState("")
   const [filter, setFilter] = useState<StatusFilter>(0)
   const [page, setPage] = useState(1)
-  const [perPage, setPerPage] = useState(DEFAULT_PER_PAGE)
+  const d4 = useUiD4Active()
+  // Nova interface: 50 por página como o protótipo; a clássica segue em 25.
+  const [perPageChosen, setPerPage] = useState<number | null>(null)
+  const perPage = perPageChosen ?? (d4 ? 50 : DEFAULT_PER_PAGE)
   const [isImporting, setIsImporting] = useState(false)
   const [view, setView] = useCardsTableView()
   const importInputRef = useRef<HTMLInputElement>(null)
@@ -102,7 +105,6 @@ export default function V2AutomationsClientPage() {
 
   // KPIs / popover — COUNT + logs de hoje. Não bloqueia a galeria.
   const summaryQuery = useAutomationsSummary()
-  const d4 = useUiD4Active()
   const auditQuery = useAutomationsAudit(d4)
 
   const toggleMutation = useToggleAutomation()

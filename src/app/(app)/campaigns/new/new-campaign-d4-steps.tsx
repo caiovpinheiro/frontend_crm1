@@ -8,6 +8,16 @@
 import * as React from "react";
 import Link from "next/link";
 import {
+  IconBrandWhatsapp,
+  IconCalendarTime,
+  IconCheck,
+  IconCircleCheck,
+  IconClock,
+  IconPlugConnectedX,
+  IconRefresh,
+  IconTemplate,
+  IconHourglass,
+  IconSend,
   IconAlertCircle,
   IconAlertTriangle,
   IconFilter,
@@ -30,8 +40,10 @@ import { describeFilters, LIFECYCLE_LABELS } from "@/features/campaigns/describe
 import { templateNeedsVariableMapping, useCampaignFieldOptions } from "@/features/campaigns/template-variable-mapper";
 import type { CampaignType, TemplateRow } from "@/features/campaigns/types";
 
+import { useOrganization } from "@/hooks/use-organization";
+
 import type { NewCampaignD4Props } from "./new-campaign-d4";
-import { D4Select } from "@/components/crm/d4";
+import { D4Badge, D4Select } from "@/components/crm/d4";
 
 export type StepErrors = Partial<Record<string, string>>;
 
@@ -274,7 +286,7 @@ export function StepAudience({ p, errors }: { p: NewCampaignD4Props; errors: Ste
             onClick={() => p.onAudienceModeChange("filters")}
           >
             <IconFilter aria-hidden />
-            <span>Filtros</span>
+            <span>Condições</span>
           </button>
         </div>
       </div>
@@ -303,6 +315,7 @@ export function StepAudience({ p, errors }: { p: NewCampaignD4Props; errors: Ste
                   onChange={() => p.onSegmentChange(s.id)}
                   title={s.name}
                   desc={describeFilters(s.filters, options)}
+                  extra="dado pendente"
                   describedBy={segErr ? "d4cn-seg-err" : undefined}
                 />
               ))}
@@ -408,20 +421,102 @@ export function fieldTokenLabel(token: string, fields: FieldOptions): string {
 /** O balão formata `_itálico_`, `*negrito*` etc.: num nome técnico de campo isso não vale. */
 const plain = (label: string) => label.replace(/[_*~`]+/g, " ");
 
-/** Texto do template com `{{n}}` mapeado vira `{Rótulo}`; sem mapa, fica `{{n}}`. */
+/** Valor de uma variável para o contato de exemplo (só os campos do contato que o CRM já tem na amostra). */
+function contactValue(token: string, contactName: string | undefined): string | null {
+  const t = token.trim();
+  if (!contactName) return null;
+  if (t === "{{contact.name}}") return contactName;
+  if (t === "{{contact.name|first_name}}") return contactName.split(/\s+/)[0] ?? contactName;
+  return null;
+}
+
+/**
+ * Texto do template com `{{n}}` mapeado. Sem contato de exemplo, vira `{Rótulo}`; com contato, o nome do
+ * contato entra preenchido e o campo que não dá para resolver aparece com o nome do campo, em negrito.
+ */
 export function previewParts(
   tpl: TemplateRow,
   components: unknown,
   fields: FieldOptions,
+  contactName?: string,
 ): { header: string; body: string } {
   const slots = templateVariableSlots(tpl.bodyPreview, tpl.headerPreview, tpl.buttons);
   const vars: TemplateVariableInput[] = templateVariablesFromConfig(slots, components)
     .filter((v) => (v.value ?? "").trim() !== "")
-    .map((v) => ({ ...v, value: `{${plain(fieldTokenLabel(v.value, fields))}}` }));
+    .map((v) => {
+      if (contactName === undefined) return { ...v, value: `{${plain(fieldTokenLabel(v.value, fields))}}` };
+      const filled = contactValue(v.value, contactName);
+      return { ...v, value: filled !== null ? `*${plain(filled)}*` : `*{${plain(fieldTokenLabel(v.value, fields))}}*` };
+    });
   return {
     header: renderTemplatePreview(tpl.headerPreview, templateVariablesOf(vars, "header")),
     body: renderTemplatePreview(tpl.bodyPreview, templateVariablesOf(vars, "body")),
   };
+}
+
+/** Prévia da etapa 4 (protótipo `wzPreview`): "Prévia para <contato>" e o balão de saída com linha do template e hora. */
+export function ReviewPreview({ p, time }: { p: NewCampaignD4Props; time: string }) {
+  const tpl = p.selectedTemplate;
+  const { fieldOptions } = useCampaignFieldOptions(templateNeedsVariableMapping(tpl));
+  const contact = p.audience.status === "ready" ? p.audience.sample[0] : undefined;
+  const label = contact ? `Prévia para ${contact.name}` : "Prévia da mensagem";
+  let bubble: React.ReactNode = null;
+  if (p.type === "AUTOMATION") {
+    bubble = <p className="d4-meta">O conteúdo vem da automação escolhida.</p>;
+  } else if (p.type === "TEXT") {
+    bubble = p.textContent.trim() ? (
+      <Bubble time={time}>
+        <p className="d4-cn-bub-b">{formatWhatsapp(p.textContent)}</p>
+      </Bubble>
+    ) : (
+      <p className="d4-meta">Digite a mensagem para ver a prévia.</p>
+    );
+  } else if (!tpl) {
+    bubble = <p className="d4-meta">Escolha um template para ver a prévia da mensagem.</p>;
+  } else {
+    const { header, body } = previewParts(tpl, p.templateComponents?.components, fieldOptions, contact?.name);
+    const buttons = (tpl.buttons ?? []).filter((b) => b?.text);
+    bubble = (
+      <Bubble
+        time={time}
+        line={
+          <>
+            <IconTemplate aria-hidden /> Template · {tpl.name}
+          </>
+        }
+      >
+        {header ? <p className="d4-cn-bub-h">{formatWhatsapp(header)}</p> : null}
+        {body ? <p className="d4-cn-bub-b">{formatWhatsapp(body)}</p> : null}
+        {buttons.length > 0 ? (
+          <ul className="d4-cn-bub-btns">
+            {buttons.map((b, i) => (
+              <li key={`${b.text}-${i}`}>{b.text}</li>
+            ))}
+          </ul>
+        ) : null}
+      </Bubble>
+    );
+  }
+  return (
+    <section className="d4-cn-preview" aria-label="Prévia da mensagem">
+      <p className="d4-meta">{label}</p>
+      {bubble}
+    </section>
+  );
+}
+
+function Bubble({ line, time, children }: { line?: React.ReactNode; time: string; children: React.ReactNode }) {
+  return (
+    <div className="d4-bub-row" data-dir="out">
+      <div className="d4-bub d4-cn-bub" data-dir="out">
+        {line ? <p className="d4-cn-bub-tpl">{line}</p> : null}
+        {children}
+        <p className="d4-cn-bub-time">
+          {time} <IconCheck aria-hidden />
+        </p>
+      </div>
+    </div>
+  );
 }
 
 export function MessagePreview({ p }: { p: NewCampaignD4Props }) {
@@ -494,7 +589,7 @@ function TemplateList({ p, errors }: { p: NewCampaignD4Props; errors: StepErrors
     ? approved.filter((t) => `${t.name} ${t.bodyPreview ?? ""}`.toLowerCase().includes(needle))
     : approved;
 
-  if (!p.channelChosen) return <p className="d4-ag-hint">Escolha o canal para ver os templates.</p>;
+  if (!p.channelChosen) return <p className="d4-ag-hint">Escolha o canal de envio, logo abaixo, para ver os templates.</p>;
   if (p.templates.loading)
     return (
       <p className="d4-ag-hint" role="status">
@@ -519,6 +614,11 @@ function TemplateList({ p, errors }: { p: NewCampaignD4Props; errors: StepErrors
             checked={p.selectedTemplateKey === tplKey(t)}
             onChange={() => p.onTemplatePick(t)}
             title={t.name}
+            extra={
+              <D4Badge tone="success" icon={<IconCircleCheck aria-hidden />}>
+                Aprovado
+              </D4Badge>
+            }
             desc={
               <>
                 <span className="d4-meta">
@@ -533,6 +633,8 @@ function TemplateList({ p, errors }: { p: NewCampaignD4Props; errors: StepErrors
         ))}
         {shown.length === 0 ? <p className="d4-ag-hint">Nenhum template com esse nome.</p> : null}
       </div>
+      {/* Dado pendente: a rota só devolve templates aprovados; reprovados e em análise (selos do protótipo) não chegam. */}
+      <p className="d4-ag-hint">Campanhas só podem usar templates aprovados pela Meta. Reprovados e em análise: dado pendente.</p>
     </>
   );
 }
@@ -588,6 +690,61 @@ export function StepMessage({ p, errors, attempted }: { p: NewCampaignD4Props; e
   return (
     <div className="d4-cn-msg">
       <div className="d4-cn-col">
+        {p.type === "TEMPLATE" ? (
+          <>
+            <fieldset className="d4-cn-opts" id="d4cn-template" aria-describedby={errors.template ? "d4cn-tpl-err" : undefined}>
+              <legend className="d4-flabel">Template do WhatsApp</legend>
+              <TemplateList p={p} errors={errors} />
+              {errors.template ? <FieldError id="d4cn-tpl-err">{errors.template}</FieldError> : null}
+            </fieldset>
+            <div className="d4-ag-field">
+              <label htmlFor="d4cn-lang" className="d4-flabel">
+                Idioma
+              </label>
+              <input
+                id="d4cn-lang"
+                className="d4-cn-input"
+                value={p.templateLanguage}
+                onChange={(e) => p.onTemplateLanguageChange(e.target.value)}
+                placeholder="pt_BR"
+                autoComplete="off"
+                aria-invalid={errors.language ? true : undefined}
+                aria-describedby={errors.language ? "d4cn-lang-err" : otherLang ? "d4cn-lang-warn" : undefined}
+              />
+              {errors.language ? (
+                <FieldError id="d4cn-lang-err">{errors.language}</FieldError>
+              ) : otherLang ? (
+                <p id="d4cn-lang-warn" className="d4-ag-hint" role="status">
+                  Não há versão aprovada de “{p.templateName}” em {p.templateLanguage}. A Meta pode recusar o envio.
+                </p>
+              ) : null}
+            </div>
+            <div id="d4cn-mapping">{p.mapper(attempted)}</div>
+          </>
+        ) : p.type === "AUTOMATION" ? (
+          <fieldset className="d4-cn-opts" id="d4cn-automation" aria-describedby={errors.automation ? "d4cn-aut-err" : undefined}>
+            <legend className="d4-flabel">Automação</legend>
+            <AutomationList p={p} errors={errors} />
+            {errors.automation ? <FieldError id="d4cn-aut-err">{errors.automation}</FieldError> : null}
+          </fieldset>
+        ) : (
+          <div className="d4-ag-field">
+            <label htmlFor="d4cn-text" className="d4-flabel">
+              Mensagem
+            </label>
+            <textarea
+              id="d4cn-text"
+              className="d4-cn-input d4-cn-textarea"
+              value={p.textContent}
+              onChange={(e) => p.onTextChange(e.target.value)}
+              placeholder="Digite a mensagem que será enviada..."
+              aria-invalid={errors.text ? true : undefined}
+              aria-describedby={errors.text ? "d4cn-text-err" : undefined}
+            />
+            {errors.text ? <FieldError id="d4cn-text-err">{errors.text}</FieldError> : null}
+          </div>
+        )}
+
         <fieldset className="d4-cn-opts">
           <legend className="d4-flabel">Tipo</legend>
           {TYPE_OPTIONS.map((o) => (
@@ -644,60 +801,6 @@ export function StepMessage({ p, errors, attempted }: { p: NewCampaignD4Props; e
           {chErr ? <FieldError id="d4cn-ch-err">{chErr}</FieldError> : null}
         </fieldset>
 
-        {p.type === "TEMPLATE" ? (
-          <>
-            <fieldset className="d4-cn-opts" id="d4cn-template" aria-describedby={errors.template ? "d4cn-tpl-err" : undefined}>
-              <legend className="d4-flabel">Template aprovado (Meta)</legend>
-              <TemplateList p={p} errors={errors} />
-              {errors.template ? <FieldError id="d4cn-tpl-err">{errors.template}</FieldError> : null}
-            </fieldset>
-            <div className="d4-ag-field">
-              <label htmlFor="d4cn-lang" className="d4-flabel">
-                Idioma
-              </label>
-              <input
-                id="d4cn-lang"
-                className="d4-cn-input"
-                value={p.templateLanguage}
-                onChange={(e) => p.onTemplateLanguageChange(e.target.value)}
-                placeholder="pt_BR"
-                autoComplete="off"
-                aria-invalid={errors.language ? true : undefined}
-                aria-describedby={errors.language ? "d4cn-lang-err" : otherLang ? "d4cn-lang-warn" : undefined}
-              />
-              {errors.language ? (
-                <FieldError id="d4cn-lang-err">{errors.language}</FieldError>
-              ) : otherLang ? (
-                <p id="d4cn-lang-warn" className="d4-ag-hint" role="status">
-                  Não há versão aprovada de “{p.templateName}” em {p.templateLanguage}. A Meta pode recusar o envio.
-                </p>
-              ) : null}
-            </div>
-            <div id="d4cn-mapping">{p.mapper(attempted)}</div>
-          </>
-        ) : p.type === "AUTOMATION" ? (
-          <fieldset className="d4-cn-opts" id="d4cn-automation" aria-describedby={errors.automation ? "d4cn-aut-err" : undefined}>
-            <legend className="d4-flabel">Automação</legend>
-            <AutomationList p={p} errors={errors} />
-            {errors.automation ? <FieldError id="d4cn-aut-err">{errors.automation}</FieldError> : null}
-          </fieldset>
-        ) : (
-          <div className="d4-ag-field">
-            <label htmlFor="d4cn-text" className="d4-flabel">
-              Mensagem
-            </label>
-            <textarea
-              id="d4cn-text"
-              className="d4-cn-input d4-cn-textarea"
-              value={p.textContent}
-              onChange={(e) => p.onTextChange(e.target.value)}
-              placeholder="Digite a mensagem que será enviada..."
-              aria-invalid={errors.text ? true : undefined}
-              aria-describedby={errors.text ? "d4cn-text-err" : undefined}
-            />
-            {errors.text ? <FieldError id="d4cn-text-err">{errors.text}</FieldError> : null}
-          </div>
-        )}
       </div>
       <MessagePreview p={p} />
     </div>
@@ -737,6 +840,7 @@ export function StepSchedule({
           onChange={() => onWhenChange("now")}
           title="Ao lançar a campanha"
           desc="Começa quando você abrir a campanha e tocar em Lançar."
+          extra={<IconSend aria-label="Envio imediato" />}
         />
         <Opt
           name="d4cn-when"
@@ -744,6 +848,7 @@ export function StepSchedule({
           onChange={() => onWhenChange("date")}
           title="Agendar"
           desc="Depois de lançada, espera até o dia e a hora escolhidos."
+          extra={<IconCalendarTime aria-label="Envio agendado" />}
         />
       </fieldset>
 
@@ -800,59 +905,158 @@ export function StepSchedule({
           De 1 a {max} mensagens por segundo{p.type === "TEXT" ? " (texto livre vai até 20)" : ""}.
         </p>
       </div>
+      {p.audience.status === "ready" ? (
+        <p className="d4-cn-note" role="status">
+          <IconHourglass aria-hidden />
+          <span>
+            O envio sai em lotes de {(p.sendRate * 60).toLocaleString("pt-BR")} mensagens por minuto. Para{" "}
+            {p.audience.count.toLocaleString("pt-BR")} {p.audience.count === 1 ? "contato" : "contatos"}, leva cerca de{" "}
+            {Math.max(1, Math.ceil(p.audience.count / (p.sendRate * 60)))} min.
+          </span>
+        </p>
+      ) : null}
     </>
   );
 }
 
 /* ───────────────────────── Etapa 4 · Revisão ───────────────────────── */
 
+export type ReviewFact = { label: string; value: string; sub?: string; approved?: boolean; chip?: boolean };
+
 export function StepReview({
   p,
   facts,
   past,
+  time,
 }: {
   p: NewCampaignD4Props;
   past: boolean;
-  facts: { label: string; value: string }[];
+  facts: ReviewFact[];
+  /** Hora mostrada no balão da prévia (agora, ou a do agendamento). */
+  time: string;
 }) {
   const a = p.audience;
+  const orgName = useOrganization().data?.name?.trim();
+  const [optin, setOptin] = React.useState(false);
+  const downList = p.downChannels ?? [];
+  const down = downList.length > 0 ? { name: downList.map((c) => c.name).join(", ") } : null;
   return (
     <>
       <dl className="d4-cn-facts">
         {facts.map((f) => (
           <div key={f.label}>
             <dt>{f.label}</dt>
-            <dd>{f.value || "—"}</dd>
+            <dd>
+              {f.chip ? (
+                <span className="d4-channel-chip" data-d4-channel="whatsapp">
+                  <IconBrandWhatsapp aria-hidden stroke={2} />
+                  <span>{f.value || "—"}</span>
+                </span>
+              ) : (
+                (f.value || "—")
+              )}
+              {f.approved ? (
+                <span className="d4-cn-fact-badge">
+                  <D4Badge tone="success" icon={<IconCircleCheck aria-hidden />}>
+                    Aprovado
+                  </D4Badge>
+                </span>
+              ) : null}
+              {f.sub ? <span className="d4-meta d4-cn-fact-sub">{f.sub}</span> : null}
+            </dd>
           </div>
         ))}
       </dl>
 
-      <section className="d4-cn-review-box" aria-labelledby="d4cn-who">
-        <h3 id="d4cn-who" className="d4-flabel">
-          Quem recebe
-        </h3>
-        <AudienceBox p={p} />
-        {a.status === "ready" && a.count === 0 ? (
-          <Callout tone="warning" icon={IconAlertTriangle}>
-            <p>Nenhum contato atende a este público agora. Você ainda pode criar a campanha.</p>
-          </Callout>
-        ) : null}
-        <p className="d4-meta">{describeFilters(p.effectiveFilters, p.options)}</p>
-      </section>
+      <div className="d4-cn-two">
+        <section className="d4-cn-review-box" aria-labelledby="d4cn-who">
+          <h3 id="d4cn-who" className="d4-flabel">
+            Quem recebe
+          </h3>
+          {a.status === "error" || a.status === "loading" ? <AudienceBox p={p} /> : null}
+          {a.status === "ready" && a.count === 0 ? (
+            <Callout tone="warning" icon={IconAlertTriangle}>
+              <p>Nenhum contato atende a este público agora. Você ainda pode criar a campanha.</p>
+            </Callout>
+          ) : null}
+          {/* Dado pendente: a API não separa contatos sem opt-in nem números inválidos antes do envio. */}
+          <ul className="d4-cn-tally" aria-label="Contagem de quem recebe">
+            <li>
+              <span>Público selecionado</span>
+              <strong>{a.status === "ready" ? a.count.toLocaleString("pt-BR") : "—"}</strong>
+            </li>
+            <li>
+              <span>
+                Sem opt-in registrado <span className="d4-meta">· ficam de fora</span>
+              </span>
+              <strong className="d4-meta">dado pendente</strong>
+            </li>
+            <li>
+              <span>
+                Número inválido ou sem WhatsApp <span className="d4-meta">· ficam de fora</span>
+              </span>
+              <strong className="d4-meta">dado pendente</strong>
+            </li>
+            <li data-total>
+              <span>Vão receber</span>
+              <strong className="d4-meta">dado pendente</strong>
+            </li>
+          </ul>
+        </section>
 
-      <MessagePreview p={p} />
+        <section className="d4-cn-review-box" aria-labelledby="d4cn-cost">
+          <h3 id="d4cn-cost" className="d4-flabel">
+            Custo estimado
+          </h3>
+          <p className="d4-cn-cost">—</p>
+          <p className="d4-meta">dado pendente</p>
+          <p className="d4-meta">Estimativa pela tabela da Meta. A cobrança real aparece na fatura do WhatsApp.</p>
+        </section>
+      </div>
+
+      <ReviewPreview p={p} time={time} />
 
       {past ? <PastDate /> : null}
 
-      <Callout tone="info" icon={IconInfoCircle}>
-        <p>A campanha é criada como rascunho. Nada é enviado agora: para enviar, abra a campanha e toque em Lançar.</p>
-      </Callout>
+      {p.type === "TEMPLATE" ? (
+        <Callout tone="info" icon={IconClock} title="Janela de 24 horas">
+          <p>
+            Fora da janela de 24h só é possível enviar template aprovado, como este. Quando o contato responder, a conversa abre na Inbox e você pode
+            escrever livremente por 24 horas.
+          </p>
+        </Callout>
+      ) : null}
+
+      {down ? (
+        <section className="d4-callout" data-d4-tone="danger" role="alert" aria-label="WhatsApp desconectado">
+          <IconPlugConnectedX aria-hidden />
+          <div>
+            <p className="d4-callout-title">WhatsApp desconectado</p>
+            <p className="d4-callout-text">Reconecte o canal {down.name} para enviar ou agendar.</p>
+          </div>
+          <div className="d4-au-cacts">
+            <Link className="d4-btn" href="/settings/channels">
+              <IconRefresh aria-hidden />
+              <span>Reconectar</span>
+            </Link>
+          </div>
+        </section>
+      ) : null}
 
       {p.error ? (
         <Callout tone="danger" icon={IconAlertCircle} role="alert">
           <p>{p.error}</p>
         </Callout>
       ) : null}
+
+      {/* O CRM ainda não guarda o aceite de opt-in da lista: a caixa não trava o botão (decisão do dono). */}
+      <label className="d4-cn-optin">
+        <input type="checkbox" className="d4-check" checked={optin} onChange={(e) => setOptin(e.target.checked)} />
+        <span>
+          Confirmo que estes contatos aceitaram receber mensagens da {orgName || "sua empresa"} (opt-in).
+          <span className="d4-meta">Enviar sem consentimento pode bloquear o número da empresa.</span>
+        </span>
+      </label>
     </>
   );
 }

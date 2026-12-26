@@ -3,7 +3,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { IconRobot as Bot, IconGitBranch as GitBranch, IconGlobe as Globe, IconMessage as MessageSquare, IconSearch as Search, IconSparkles as Sparkles, IconX as X, IconBolt as Zap } from "@tabler/icons-react"
+import { IconRobot as Bot, IconGitBranch as GitBranch, IconGlobe as Globe, IconMessage as MessageSquare, IconSearch as Search, IconSparkles as Sparkles, IconPlugConnected as Plug, IconX as X, IconBolt as Zap } from "@tabler/icons-react"
 import type { Icon as LucideIcon } from "@tabler/icons-react";
 
 import type { ActionStepType } from "@/lib/automation-workflow";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { nodeFamily } from "@/lib/flow-step-adapter";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
+import { D4_PICK_GROUPS, D4_STEP_DESC, D4_STEP_ICONS } from "./step-icon-d4";
 import { DISTRIBUTION_LEADS_ENTRY, STEP_GROUPS, stepColor, stepDescription, stepIcon } from "./add-step-node";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -76,10 +77,10 @@ type PickerEntry = {
   presetConfig?: Record<string, unknown>;
 };
 
-function pickerGroups(): { title: string; items: PickerEntry[] }[] {
-  return STEP_GROUPS.map((g) => ({
+function pickerGroups(d4: boolean): { title: string; items: PickerEntry[] }[] {
+  return (d4 ? D4_PICK_GROUPS : STEP_GROUPS).map((g) => ({
     title: g.title,
-    items: g.items.flatMap((type): PickerEntry[] =>
+    items: (g.items as ActionStepType[]).flatMap((type): PickerEntry[] =>
       type === "execute_distribution"
         ? [{ type }, { ...DISTRIBUTION_LEADS_ENTRY }]
         : [{ type }],
@@ -104,7 +105,7 @@ export function StepPickerModal({
   onClose,
   onSelect,
   title = "O que deseja automatizar?",
-  subtitle = "Selecione um ponto de partida ou uma acao para o seu fluxo.",
+  subtitle,
 }: StepPickerModalProps) {
   const d4 = useUiD4Active();
   const [query, setQuery] = React.useState("");
@@ -145,7 +146,7 @@ export function StepPickerModal({
 
   const q = normalize(query.trim());
   const filteredGroups = React.useMemo(() => {
-    const groups = pickerGroups();
+    const groups = pickerGroups(d4);
     if (!q) return groups;
     return groups.map((g) => ({
       ...g,
@@ -155,7 +156,7 @@ export function StepPickerModal({
         return label.includes(q) || desc.includes(q);
       }),
     })).filter((g) => g.items.length > 0);
-  }, [q]);
+  }, [q, d4]);
 
   // Intercepta wheel/touchmove ainda no ReactSyntheticEvent — é redundância
   // defensiva: o portal (via createPortal abaixo) já remove o modal da
@@ -241,7 +242,7 @@ export function StepPickerModal({
                       d4 && "d4-dlg-desc",
                     )}
                   >
-                    {subtitle}
+                    {subtitle ?? (d4 ? "Selecione um ponto de partida ou uma ação para o seu fluxo." : "Selecione um ponto de partida ou uma acao para o seu fluxo.")}
                   </p>
                 </div>
 
@@ -280,7 +281,7 @@ export function StepPickerModal({
               ) : (
                 filteredGroups.map((group, idx) => {
                   const visual = visualForGroup(group.title);
-                  const Icon = visual.Icon;
+                  const Icon = d4 && group.title.startsWith("Integra") ? Plug : visual.Icon;
                   return (
                     <section
                       key={group.title}
@@ -356,7 +357,7 @@ function SearchInput({
         d4 && "d4-fxp-search",
       )}
     >
-      <Search className="size-3.5 shrink-0 text-[var(--text-muted)]" strokeWidth={2.2} />
+      <Search className={cn("shrink-0 text-[var(--text-muted)]", d4 ? "size-[18px]" : "size-3.5")} strokeWidth={2.2} />
       <input
         ref={inputRef}
         type="text"
@@ -407,7 +408,7 @@ function StepCard({
   onClick: () => void;
   d4?: boolean;
 }) {
-  const Icon = stepIcon[type] ?? Sparkles;
+  const Icon = (d4 ? D4_STEP_ICONS[type] : undefined) ?? stepIcon[type] ?? Sparkles;
   const color = stepColor[type] ?? "text-[var(--text-muted)]";
   // Mesmo mapa de famílias dos cards do passo (protótipo agrupa gatilho,
   // distribuição e transferir automação na família "brand").
@@ -455,7 +456,7 @@ function StepCard({
             d4 && "d4-fxp-cd",
           )}
         >
-          {description ?? stepDescription[type] ?? ""}
+          {description ?? (d4 ? D4_STEP_DESC[type] : undefined) ?? stepDescription[type] ?? ""}
         </p>
       </div>
     </motion.button>

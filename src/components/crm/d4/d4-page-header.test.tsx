@@ -40,4 +40,22 @@ describe("D4PageHeader", () => {
     expect(ids).toEqual(["ab", "c", "p", "m", "t", "e", "x", "a"]);
     expect(container.querySelector("[data-sticky-page-header]")).toBeTruthy();
   });
+  it("detalhe: título em cima, resumo numa linha própria embaixo; ação primária antes do ⋯", () => {
+    const { container } = render(
+      <D4PageHeader
+        detail
+        title="Fluxo"
+        back={{ href: "/automations", label: "Automações" }}
+        subtitle={<span id="s">Ativa</span>}
+        tools={<i id="t" />}
+        menu={<i id="x" />}
+        primary={<i id="a" />}
+      />,
+    );
+    const hm = container.querySelector(".d4-ph-id > .d4-ph-hm")!;
+    expect([...hm.children].map((n) => n.tagName + "." + n.className)).toEqual(["H1.d4-page-title d4-ph-title", "DIV.d4-ph-sub"]);
+    expect(hm.querySelector(".d4-ph-sub > #s")).toBeTruthy();
+    expect(container.querySelector(".d4-ph")?.hasAttribute("data-d4-detail")).toBe(true);
+    expect([...container.querySelectorAll(".d4-ph-do > i")].map((n) => n.id)).toEqual(["t", "a", "x"]);
+  });
 });

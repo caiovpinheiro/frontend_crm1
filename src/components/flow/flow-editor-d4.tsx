@@ -19,7 +19,7 @@ import {
 
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header"
 import { D4Badge, D4Menu, D4State, type D4MenuItem } from "@/components/crm/d4"
-import { STATS_PERIOD_OPTIONS, type StatsPeriod } from "@/lib/automation-stats-types"
+import { type StatsPeriod } from "@/lib/automation-stats-types"
 import { ROUTE_META, TOPIC_META, type FlowNodeData, type RouteType } from "@/lib/flow-data"
 
 /* Moldura do editor de fluxo na nova interface (D4, protótipo d4-fx.js). */
@@ -132,6 +132,7 @@ function HeaderD4(p: FlowHeaderD4Props) {
   return (
     <D4PageHeader
       as="header"
+      detail
       back={automationsBack}
       title={
         <>
@@ -161,8 +162,8 @@ function HeaderD4(p: FlowHeaderD4Props) {
           )}
         </>
       }
-      tabs={
-        <div className="d4-fx-sub">
+      subtitle={
+        <span className="d4-fx-sub">
           {p.active ? (
             <D4Badge tone="success" icon={<IconPlayerPlay aria-hidden />}>
               Ativa
@@ -182,16 +183,13 @@ function HeaderD4(p: FlowHeaderD4Props) {
             <span>{p.trigger}</span>
           </span>
           {p.runs ? <span className="d4-fx-meta">{p.runs}</span> : null}
-        </div>
+        </span>
       }
       tools={
-    <button type="button" className="d4-btn d4-ag-hb d4-fx-sim" data-variant="ghost" aria-label="Simular" disabled={!p.canSimulate} title={p.canSimulate ? undefined : "Adicione um passo para simular"} onClick={p.onSimulate}>
-      <IconDeviceMobile aria-hidden />
-      <span>Simular</span>
-    </button>
-      }
-      menu={
-    <D4Menu className="d4-ag-more d4-au-more" icon={IconDots} label="Mais ações" menuLabel="Mais ações da automação" items={p.menu} />
+        <button type="button" className="d4-btn d4-ag-hb d4-fx-sim" data-variant="ghost" aria-label="Simular" disabled={!p.canSimulate} title={p.canSimulate ? undefined : "Adicione um passo para simular"} onClick={p.onSimulate}>
+          <IconDeviceMobile aria-hidden />
+          <span>Simular</span>
+        </button>
       }
       primary={
         p.canEdit ? (
@@ -199,7 +197,10 @@ function HeaderD4(p: FlowHeaderD4Props) {
             {p.saving ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconCheck aria-hidden />}
             <span>{p.saving ? "Salvando…" : p.dirty ? "Salvar" : "Salvo"}</span>
           </button>
-        ) : undefined
+        ) : null
+      }
+      menu={
+    <D4Menu className="d4-ag-more d4-au-more" icon={IconDots} label="Mais ações" menuLabel="Mais ações da automação" items={p.menu} />
       }
     />
   )
@@ -231,28 +232,17 @@ export function FlowFrameD4({
 
 const ROUTES = Object.keys(ROUTE_META) as RouteType[]
 
-/** Período dos números, legenda das conexões, zoom e minimapa. */
+/** Legenda das conexões, zoom e minimapa. */
 export function FlowOverlaysD4({
-  period,
-  onPeriod,
   empty,
   onFit,
 }: {
-  period: StatsPeriod
-  onPeriod: (p: StatsPeriod) => void
   empty: boolean
   onFit: () => void
 }) {
   const { zoomIn, zoomOut } = useReactFlow()
   return (
     <>
-      <div className="d4-seg d4-fx-period" role="group" aria-label="Período dos números">
-        {STATS_PERIOD_OPTIONS.map((o) => (
-          <button key={o.value} type="button" className="d4-seg-item" aria-pressed={o.value === period} onClick={() => onPeriod(o.value)}>
-            {o.label}
-          </button>
-        ))}
-      </div>
       <div className="d4-fx-legend" role="note" aria-label="Legenda das conexões">
         {ROUTES.map((k) => (
           <span key={k} data-dashed={ROUTE_META[k].dashed || undefined}>
@@ -277,7 +267,7 @@ export function FlowOverlaysD4({
           <D4State
             icon={IconBolt}
             title="Esta automação ainda não tem passos"
-            text="Escolha um bloco em Blocos, à esquerda, ou puxe uma conexão do gatilho para criar o primeiro passo."
+            text="Arraste um bloco da paleta à esquerda, ou puxe uma conexão do gatilho, para criar o primeiro passo do fluxo."
           />
         </div>
       ) : null}

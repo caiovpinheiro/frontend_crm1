@@ -695,15 +695,20 @@ test("Agentes de IA: filtros, tabela, menu, desligar com confirmação e Novo ag
   if (ui === "d4") {
     const lista = page.getByRole("list", { name: "Agentes de IA" });
     await expect(lista.getByRole("listitem")).toHaveCount(4);
-    await expect(lista.getByText("GPT-4.1 mini · ≈ US$ 1,84 hoje")).toBeVisible();
     const filtros = page.getByRole("group", { name: "Filtrar agentes" });
     await filtros.getByRole("button", { name: "Desligados" }).click();
     await expect(lista.getByRole("listitem")).toHaveCount(2);
     await filtros.getByRole("button", { name: "Todos" }).click();
     // Tabela e volta.
-    await page.getByRole("button", { name: "Tabela" }).click();
+    // Cartões|Tabela fica no ⋯ do cabeçalho, como no protótipo.
+    await page.getByRole("button", { name: "Mais ações", exact: true }).click();
+    await page.getByRole("menuitemradio", { name: "Tabela" }).click();
     await expect(page.getByRole("table")).toContainText("128 conversas");
-    await page.getByRole("button", { name: "Cartões" }).click();
+    // Modelo e gasto de hoje saíram do cartão (fora do protótipo) e ficam na tabela.
+    await expect(page.getByRole("table")).toContainText("GPT-4.1 mini");
+    await expect(page.getByRole("table")).toContainText("≈ US$ 1,84");
+    await page.getByRole("button", { name: "Mais ações", exact: true }).click();
+    await page.getByRole("menuitemradio", { name: "Cartões" }).click();
     // "⋯" abre, Esc fecha e devolve o foco.
     const mais = page.getByRole("button", { name: "Mais ações de Suporte técnico" });
     await mais.click();
@@ -885,7 +890,10 @@ test("Editor do agente: Testar, Relatório e Publicação", async ({ page, ui, p
     const parte = (nome: string) => page.locator(".d4-ag-parts").getByRole("button", { name: nome, exact: true });
     const cartao = (titulo: string | RegExp) => page.locator(".d4-ag-c").filter({ has: page.getByRole("heading", { name: titulo, level: 3 }) });
     const aba = (nome: string) => page.getByRole("navigation", { name: "Seções do agente" }).getByRole("button", { name: nome }).click();
+    // Testar abre em "Conversa de teste", como no protótipo.
+    await expect(parte("Conversa de teste")).toHaveAttribute("aria-pressed", "true");
     // Pelo WhatsApp: marcar erro abre o campo, e cancelar devolve o foco.
+    await parte("Pelo WhatsApp").click();
     await expect(cartao("Conversas pelo WhatsApp")).toContainText("11999990001");
     await page.getByRole("button", { name: "Marcar erro" }).click();
     await expect(page.getByLabel("Onde o agente errou e o que você esperava?")).toBeFocused();
@@ -948,7 +956,9 @@ test("Automações: filtros, erro, menu, tabela e Nova automação", async ({ pa
     await expect(page.getByRole("menuitem", { name: "Editar fluxo" })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(mais).toBeFocused();
-    await page.getByRole("button", { name: "Tabela" }).click();
+    // Cartões|lista fica no ⋯ do cabeçalho, como no protótipo.
+    await page.getByRole("button", { name: "Mais ações de automações" }).click();
+    await page.getByRole("menuitem", { name: "Ver em lista" }).click();
     await expect(page.getByRole("row")).toHaveCount(11);
     await page.getByRole("link", { name: "Nova automação" }).click();
     await expect(page.getByLabel("Nome")).toBeFocused();

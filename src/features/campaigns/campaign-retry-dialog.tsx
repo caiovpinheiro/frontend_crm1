@@ -26,14 +26,22 @@ import { cn } from "@/lib/utils";
 import { createCampaignRetryTag, fetchCampaignRetrySummary } from "./api";
 import { nf } from "./viz";
 
-export function CampaignRetryButton({ campaignId }: { campaignId: string }) {
+/** `d4Label`: na nova interface (D4) vira o botão compacto do protótipo ("Reenviar para falhas (N)"); a ação é a mesma. */
+export function CampaignRetryButton({ campaignId, d4Label }: { campaignId: string; d4Label?: string }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <ButtonGlass type="button" variant="glass" onClick={() => setOpen(true)} className="mt-4 w-full">
-        <IconRefresh size={15} aria-hidden="true" />
-        Refazer erros
-      </ButtonGlass>
+      {d4Label ? (
+        <button type="button" className="d4-btn d4-cd-retry" onClick={() => setOpen(true)}>
+          <IconRefresh aria-hidden="true" />
+          <span>{d4Label}</span>
+        </button>
+      ) : (
+        <ButtonGlass type="button" variant="glass" onClick={() => setOpen(true)} className="mt-4 w-full">
+          <IconRefresh size={15} aria-hidden="true" />
+          Refazer erros
+        </ButtonGlass>
+      )}
       {open ? <CampaignRetryDialog campaignId={campaignId} open={open} onOpenChange={setOpen} /> : null}
     </>
   );

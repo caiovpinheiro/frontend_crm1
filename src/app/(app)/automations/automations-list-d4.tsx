@@ -8,8 +8,8 @@
  * miniatura do fluxo, Importar e Excluir já existiam no CRM e ficam, mas as
  * ações de escrita somem sem a permissão que o servidor confere em cada rota.
  */
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
-import { D4Hint } from "@/components/crm/d4/d4-hint";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -25,6 +25,7 @@ import {
   IconPlayerPlay,
   IconPlus,
   IconSearch,
+  IconSpeakerphone,
   IconTrash,
   IconUpload,
 } from "@tabler/icons-react";
@@ -37,7 +38,10 @@ import { MiniFlow } from "@/components/crm/mini-flow";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { AutomationListSummary, AutomationsAudit } from "@/features/automations-v2/api";
+import type {
+  AutomationListSummary,
+  AutomationsAudit,
+} from "@/features/automations-v2/api";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import type { Automation } from "@/lib/automations-data";
 
@@ -53,17 +57,22 @@ type AuditState = { data?: AutomationsAudit; failed: boolean };
 type BrokenAutomation = { id: string; name: string; message: string };
 
 const num = (n: number) => n.toLocaleString("pt-BR");
-const plural = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? one : many}`;
+const plural = (n: number, one: string, many: string) =>
+  `${num(n)} ${n === 1 ? one : many}`;
 const hrefOf = (id: string) => `/automations/${id}`;
 
 /** Automações ativas com erro de configuração e o primeiro problema de cada uma. */
-export function brokenAutomations(audit?: AutomationsAudit): BrokenAutomation[] {
+export function brokenAutomations(
+  audit?: AutomationsAudit,
+): BrokenAutomation[] {
   return (audit?.reports ?? [])
     .filter((r) => r.errorCount > 0)
     .map((r) => ({
       id: r.automationId,
       name: r.automationName,
-      message: r.issues.find((i) => i.severity === "error")?.message ?? "Configuração incompleta.",
+      message:
+        r.issues.find((i) => i.severity === "error")?.message ??
+        "Configuração incompleta.",
     }));
 }
 
@@ -99,15 +108,37 @@ export interface AutomationsListD4Props {
 }
 
 export function AutomationsListD4(props: AutomationsListD4Props) {
-  const { rows, summary, audit, loading, error, query, filter, total, page, lastPage } = props;
+  const {
+    rows,
+    summary,
+    audit,
+    loading,
+    error,
+    query,
+    filter,
+    total,
+    page,
+    lastPage,
+  } = props;
   // No celular a lista é sempre em cartões: a tabela não cabe e a escolha salva fica para a tela grande.
   const phone = useMediaQuery("(max-width: 760px)");
   const view = phone ? "cards" : props.view;
+  const router = useRouter();
 
-  const broken = React.useMemo(() => brokenAutomations(audit.data), [audit.data]);
-  const problems = React.useMemo(() => new Map(broken.map((b) => [b.id, b.message])), [broken]);
+  const broken = React.useMemo(
+    () => brokenAutomations(audit.data),
+    [audit.data],
+  );
+  const problems = React.useMemo(
+    () => new Map(broken.map((b) => [b.id, b.message])),
+    [broken],
+  );
 
-  const filters: { id: AutomationsStatusFilter; label: string; count?: number }[] = [
+  const filters: {
+    id: AutomationsStatusFilter;
+    label: string;
+    count?: number;
+  }[] = [
     { id: 0, label: "Todas", count: summary?.total },
     { id: 1, label: "Ativas", count: summary?.active },
     { id: 2, label: "Pausadas", count: summary?.paused },
@@ -119,6 +150,92 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
       <span>Nova automação</span>
     </Link>
   ) : null;
+
+  const moreMenu = (
+  <D4Menu
+    align="end"
+    label="Mais ações de automações"
+    menuLabel="Ações de automações"
+    items={[
+      ...(phone
+        ? []
+        : [
+            {
+              label: view === "cards" ? "Ver em lista" : "Ver em cartões",
+              icon: view === "cards" ? IconLayoutList : IconLayoutGrid,
+              onSelect: () =>
+                props.onViewChange(view === "cards" ? "tabela" : "cards"),
+            },
+          ]),
+      {
+        label: "Ir para Campanhas",
+        icon: IconSpeakerphone,
+        onSelect: () => router.push("/campaigns"),
+      },
+      ...(props.can.create
+        ? [
+            {
+              label: props.importing ? "Importando…" : "Importar .json",
+              icon: IconUpload,
+              disabled: props.importing,
+              onSelect: props.onImport,
+            },
+          ]
+        : []),
+    ]}
+  />
+  );
+
+  const toolbar = (
+    <div className="d4-ag-tools d4-au-bar">
+      <label className="d4-search d4-ag-search d4-au-search">
+        <IconSearch aria-hidden />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => props.onQueryChange(e.target.value)}
+          placeholder="Buscar automação ou gatilho"
+          aria-label="Buscar automação por nome ou descrição"
+          autoComplete="off"
+        />
+      </label>
+      <div
+        className="d4-ag-filters"
+        role="group"
+        aria-label="Filtrar automações"
+      >
+        {filters.map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            className="d4-tchip"
+            aria-pressed={filter === f.id}
+            onClick={() => props.onFilterChange(f.id)}
+          >
+            {f.label}{" "}
+            {f.count === undefined ? null : (
+              <span className="d4-ag-n">{num(f.count)}</span>
+            )}
+          </button>
+        ))}
+        {[
+          { label: "Com erro", count: audit.data ? num(broken.length) : "—" },
+          { label: "Rascunhos", count: "—" },
+        ].map((c) => (
+          <button
+            key={c.label}
+            type="button"
+            className="d4-tchip"
+            aria-pressed={false}
+            disabled
+            title="Dado pendente: o servidor ainda não filtra a lista por este estado"
+          >
+            {c.label} <span className="d4-ag-n">{c.count}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 
   let body: React.ReactNode;
   if (total === 0 && !props.filtered) {
@@ -134,7 +251,11 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
     body = (
       <D4State
         icon={IconSearch}
-        title={query.trim() ? `Nenhuma automação para “${query.trim()}”` : "Nenhuma automação neste filtro"}
+        title={
+          query.trim()
+            ? `Nenhuma automação para “${query.trim()}”`
+            : "Nenhuma automação neste filtro"
+        }
         text="Confira a grafia ou mostre todas."
         actions={
           <button
@@ -173,90 +294,16 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
   return (
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />
-      <main className="d4-tk-page d4-ag-page d4-au-page min-w-0 overflow-auto" aria-busy={loading}>
+      <main
+        className="d4-tk-page d4-ag-page d4-au-page min-w-0 overflow-auto"
+        aria-busy={loading}
+      >
         <D4PageHeader
           as="header"
           title="Automações"
-          subtitle={<D4Hint text="Fluxos automáticos e gatilhos" />}
-          center={
-            <label className="d4-search d4-ag-search d4-au-search">
-              <IconSearch aria-hidden />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => props.onQueryChange(e.target.value)}
-                placeholder="Buscar por nome ou descrição"
-                aria-label="Buscar automação por nome ou descrição"
-                autoComplete="off"
-              />
-            </label>
-          }
-          tabs={
-            <div className="d4-ag-filters" role="group" aria-label="Filtrar automações">
-              {filters.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  className="d4-tchip"
-                  aria-pressed={filter === f.id}
-                  onClick={() => props.onFilterChange(f.id)}
-                >
-                  {f.label} {f.count === undefined ? null : <span className="d4-ag-n">{num(f.count)}</span>}
-                </button>
-              ))}
-            </div>
-          }
-          modes={
-            <div className="d4-au-modes">
-            <nav className="d4-seg d4-au-sec" aria-label="Automações e campanhas" data-tour="automations-section-switcher">
-              <Link href="/automations" className="d4-seg-item" aria-current="page">
-                Automações
-              </Link>
-              <Link href="/campaigns" className="d4-seg-item">
-                Campanhas
-              </Link>
-            </nav>
-            <div className="d4-seg d4-ag-view" role="group" aria-label="Modo de visualização" data-tour="automations-view">
-              <button
-                type="button"
-                className="d4-seg-item"
-                aria-label="Cartões"
-                title="Cartões"
-                aria-pressed={view === "cards"}
-                onClick={() => props.onViewChange("cards")}
-              >
-                <IconLayoutGrid aria-hidden />
-              </button>
-              <button
-                type="button"
-                className="d4-seg-item"
-                aria-label="Tabela"
-                title="Tabela"
-                aria-pressed={view === "tabela"}
-                onClick={() => props.onViewChange("tabela")}
-              >
-                <IconLayoutList aria-hidden />
-              </button>
-            </div>
-            </div>
-          }
-          menu={
-            props.can.create ? (
-              <D4Menu
-                className="d4-ag-more d4-au-more"
-                label="Mais ações de automações"
-                menuLabel="Ações de automações"
-                items={[
-                  {
-                    label: props.importing ? "Importando…" : "Importar .json",
-                    icon: IconUpload,
-                    disabled: props.importing,
-                    onSelect: props.onImport,
-                  },
-                ]}
-              />
-            ) : undefined
-          }
+          subtitle="Fluxos automáticos e gatilhos"
+          globalSearch={<D4Cmdk />}
+          menu={moreMenu}
           primary={newButton}
         />
 
@@ -293,9 +340,15 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
             <div className="d4-ag-body">
               <Kpis summary={summary} audit={audit} broken={broken.length} />
               {broken.length > 0 ? (
-                <BrokenCallout broken={broken} togglingId={props.togglingId} onPause={props.onToggle} canEdit={props.can.edit} />
+                <BrokenCallout
+                  broken={broken}
+                  togglingId={props.togglingId}
+                  onPause={props.onToggle}
+                  canEdit={props.can.edit}
+                />
               ) : null}
 
+              {toolbar}
               {body}
             </div>
             <PaginationGlass
@@ -320,7 +373,15 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
   );
 }
 
-function Kpis({ summary, audit, broken }: { summary?: AutomationListSummary; audit: AuditState; broken: number }) {
+function Kpis({
+  summary,
+  audit,
+  broken,
+}: {
+  summary?: AutomationListSummary;
+  audit: AuditState;
+  broken: number;
+}) {
   const auditHint = audit.failed
     ? "não foi possível conferir"
     : !audit.data
@@ -338,7 +399,8 @@ function Kpis({ summary, audit, broken }: { summary?: AutomationListSummary; aud
         value={
           summary ? (
             <>
-              {num(summary.active)} <span className="d4-au-of">de {num(summary.total)}</span>
+              {num(summary.active)}{" "}
+              <span className="d4-au-of">de {num(summary.total)}</span>
             </>
           ) : (
             "—"
@@ -364,7 +426,11 @@ function Kpis({ summary, audit, broken }: { summary?: AutomationListSummary; aud
         icon={<IconHistory />}
         label="Execuções hoje"
         value={summary ? num(summary.runsToday) : "—"}
-        hint={!summary || summary.runsToday === 0 ? "nenhuma até agora" : `${num(summary.avgSuccess)}% de sucesso`}
+        hint={
+          !summary || summary.runsToday === 0
+            ? "nenhuma até agora"
+            : `${num(summary.avgSuccess)}% de sucesso`
+        }
       />
     </section>
   );
@@ -386,17 +452,27 @@ function BrokenCallout({
   const shown = broken.slice(0, 3);
   const rest = broken.length - shown.length;
   return (
-    <section className="d4-callout d4-au-callout" data-d4-tone="danger" aria-label="Automações para corrigir">
+    <section
+      className="d4-callout d4-au-callout"
+      data-d4-tone="danger"
+      aria-label="Automações para corrigir"
+    >
       <IconAlertTriangle aria-hidden />
       {broken.length === 1 ? (
         <>
           <div>
-            <p className="d4-callout-title">1 automação para corrigir: {first.name}</p>
+            <p className="d4-callout-title">
+              1 automação para corrigir: {first.name}
+            </p>
             <p className="d4-callout-text">{first.message}</p>
           </div>
           {canEdit ? (
             <div className="d4-au-cacts">
-              <Link className="d4-btn" href={hrefOf(first.id)} aria-label={`Corrigir ${first.name}`}>
+              <Link
+                className="d4-btn"
+                href={hrefOf(first.id)}
+                aria-label={`Corrigir ${first.name}`}
+              >
                 Corrigir
               </Link>
               <button
@@ -413,7 +489,9 @@ function BrokenCallout({
         </>
       ) : (
         <div>
-          <p className="d4-callout-title">{num(broken.length)} automações para corrigir</p>
+          <p className="d4-callout-title">
+            {num(broken.length)} automações para corrigir
+          </p>
           <ul className="d4-au-clist">
             {shown.map((b) => (
               <li key={b.id}>
@@ -432,7 +510,13 @@ function BrokenCallout({
 }
 
 /** Um selo por automação; sem passos, a chave ao lado já diz se está ligada. */
-function StatusBadge({ automation: a, problem }: { automation: AutomationRowD4; problem?: string }) {
+function StatusBadge({
+  automation: a,
+  problem,
+}: {
+  automation: AutomationRowD4;
+  problem?: string;
+}) {
   if (problem)
     return (
       <D4Badge tone="danger" icon={<IconAlertTriangle aria-hidden />}>
@@ -493,9 +577,20 @@ function AutomationMenu({
       label={`Mais ações de ${a.name}`}
       menuLabel={`Ações de ${a.name}`}
       items={[
-        { label: "Editar fluxo", icon: IconPencil, onSelect: () => router.push(hrefOf(a.id)) },
+        {
+          label: "Editar fluxo",
+          icon: IconPencil,
+          onSelect: () => router.push(hrefOf(a.id)),
+        },
         ...(canDelete
-          ? [{ label: "Excluir automação", icon: IconTrash, separated: true, onSelect: () => onDelete(a.id) }]
+          ? [
+              {
+                label: "Excluir automação",
+                icon: IconTrash,
+                separated: true,
+                onSelect: () => onDelete(a.id),
+              },
+            ]
           : []),
       ]}
     />
@@ -503,12 +598,27 @@ function AutomationMenu({
 }
 
 /** Miniatura do fluxo: o gatilho e os primeiros passos. */
-function Flow({ automation: a, max }: { automation: AutomationRowD4; max: number }) {
-  const types = a.stepTypes?.length ? a.stepTypes : Array.from({ length: a.steps }, () => "action");
+function Flow({
+  automation: a,
+  max,
+}: {
+  automation: AutomationRowD4;
+  max: number;
+}) {
+  const types = a.stepTypes?.length
+    ? a.stepTypes
+    : Array.from({ length: a.steps }, () => "action");
   return (
-    <div className="d4-au-flow" role="img" aria-label={`Fluxo com ${plural(a.steps, "passo", "passos")}`}>
+    <div
+      className="d4-au-flow"
+      role="img"
+      aria-label={`Fluxo com ${plural(a.steps, "passo", "passos")}`}
+    >
       <MiniFlow
-        steps={[{ blockType: "trigger" }, ...types.map((t) => ({ blockType: blockKeyForStepType(t) }))]}
+        steps={[
+          { blockType: "trigger" },
+          ...types.map((t) => ({ blockType: blockKeyForStepType(t) })),
+        ]}
         max={max}
         size="sm"
         connected={false}
@@ -518,7 +628,8 @@ function Flow({ automation: a, max }: { automation: AutomationRowD4; max: number
 }
 
 /** Sem execução hoje não há taxa: a API devolve 0, que pareceria falha total. */
-const successText = (a: AutomationRowD4) => (a.runs > 0 ? `${num(a.successRate)}%` : "—");
+const successText = (a: AutomationRowD4) =>
+  a.runs > 0 ? `${num(a.successRate)}%` : "—";
 
 function AutomationCardD4({
   automation: a,
@@ -535,17 +646,31 @@ function AutomationCardD4({
   onDelete: (id: string) => void;
   can: AutomationActions;
 }) {
-  const action = problem ? "Corrigir" : a.steps === 0 ? "Continuar" : "Editar fluxo";
+  const action = problem
+    ? "Corrigir"
+    : a.steps === 0
+      ? "Continuar"
+      : "Editar fluxo";
   return (
     <li className="d4-scard d4-ag-card" data-off={a.active ? undefined : ""}>
       <div className="d4-ag-top">
-        <span className="d4-scard-ic d4-ag-ic" data-d4-tone={problem ? "danger" : undefined} aria-hidden>
+        <span
+          className="d4-scard-ic d4-ag-ic"
+          data-d4-tone={problem ? "danger" : undefined}
+          aria-hidden
+        >
           <IconBolt />
         </span>
         <StatusBadge automation={a} problem={problem} />
         <span className="d4-tk-spacer" />
-        {can.edit ? <ActiveSwitch automation={a} pending={toggling} onToggle={onToggle} /> : null}
-        <AutomationMenu automation={a} onDelete={onDelete} canDelete={can.delete} />
+        {can.edit ? (
+          <ActiveSwitch automation={a} pending={toggling} onToggle={onToggle} />
+        ) : null}
+        <AutomationMenu
+          automation={a}
+          onDelete={onDelete}
+          canDelete={can.delete}
+        />
       </div>
       <h2 className="d4-ag-name">
         <Link href={hrefOf(a.id)}>{a.name}</Link>
@@ -560,7 +685,6 @@ function AutomationCardD4({
           <span>{problem}</span>
         </p>
       ) : null}
-      <Flow automation={a} max={5} />
       <dl className="d4-ag-stats">
         <div>
           <dt>Sucesso hoje</dt>
@@ -576,7 +700,13 @@ function AutomationCardD4({
         </div>
       </dl>
       <div className="d4-scard-foot">
-        <span>{plural(a.steps, "passo", "passos")}</span>
+        <span
+          className="d4-au-own"
+          title="Dado pendente: a API de automações ainda não devolve o responsável"
+        >
+          <span className="d4-au-own-av" aria-hidden />
+          <span className="d4-au-own-name">dado pendente</span>
+        </span>
         <span className="d4-tk-spacer" />
         <Link
           href={hrefOf(a.id)}
@@ -602,7 +732,12 @@ function AutomationsTable({
 }: AutomationsListD4Props & { problems: Map<string, string> }) {
   return (
     <section className="d4-scard" aria-label="Automações">
-      <div className="d4-stbl-wrap" tabIndex={0} role="group" aria-label="Tabela de automações">
+      <div
+        className="d4-stbl-wrap"
+        tabIndex={0}
+        role="group"
+        aria-label="Tabela de automações"
+      >
         <table className="d4-stbl">
           <thead>
             <tr>
@@ -625,13 +760,18 @@ function AutomationsTable({
                   <td className="d4-stbl-main">
                     <div className="d4-scell-t">
                       <span className="d4-stag">
-                        <Link className="d4-scell-name d4-ag-link" href={hrefOf(a.id)}>
+                        <Link
+                          className="d4-scell-name d4-ag-link"
+                          href={hrefOf(a.id)}
+                        >
                           {a.name}
                         </Link>
                         <StatusBadge automation={a} problem={problem} />
                       </span>
                       <span className="d4-meta">{a.trigger}</span>
-                      {problem ? <span className="d4-meta d4-au-err">{problem}</span> : null}
+                      {problem ? (
+                        <span className="d4-meta d4-au-err">{problem}</span>
+                      ) : null}
                     </div>
                   </td>
                   <td>
@@ -641,10 +781,20 @@ function AutomationsTable({
                   <td className="d4-num">{num(a.runs)}</td>
                   <td>{a.lastRun}</td>
                   <td>
-                    {can.edit ? <ActiveSwitch automation={a} pending={togglingId === a.id} onToggle={onToggle} /> : null}
+                    {can.edit ? (
+                      <ActiveSwitch
+                        automation={a}
+                        pending={togglingId === a.id}
+                        onToggle={onToggle}
+                      />
+                    ) : null}
                   </td>
                   <td className="d4-stbl-act">
-                    <AutomationMenu automation={a} onDelete={onDelete} canDelete={can.delete} />
+                    <AutomationMenu
+                      automation={a}
+                      onDelete={onDelete}
+                      canDelete={can.delete}
+                    />
                   </td>
                 </tr>
               );

@@ -42,6 +42,7 @@ import {
 import { useTriggerNameLookup } from "@/components/automations/trigger-config-fields"
 import { summarizeTriggerConfig } from "@/lib/automation-workflow"
 import { useLogs } from "./logs-context"
+import { D4_STEP_ICONS } from "@/components/automations/step-icon-d4"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { NodeConfigPanel } from "./node-config-panel"
 import { useVariableTrigger, VariablePickerMenu } from "./flow-variable-picker"
@@ -225,7 +226,7 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
   // O protótipo agrupa gatilho, distribuição e transferência de automação na família "brand".
   const d4Fam =
     stepType === "transfer_automation" || family === "trigger" || family === "distribution" ? "brand" : family
-  const Icon = stepIcon[stepType] ?? MessageSquare
+  const Icon = (d4 ? D4_STEP_ICONS[stepType] : undefined) ?? stepIcon[stepType] ?? MessageSquare
   const iconClass = stepColor[stepType] ?? "text-[var(--text-muted)]"
   const triggerLookup = useTriggerNameLookup()
   const conditionLookup = useConditionNameLookup()

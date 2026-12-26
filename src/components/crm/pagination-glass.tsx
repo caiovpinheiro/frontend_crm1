@@ -34,6 +34,8 @@ interface PaginationGlassProps {
   variant?: "d4";
   /** Singular da entidade no D4 ("negócio") quando o total é 1. */
   entitySingular?: string;
+  /** D4: `false` deixa o rodapé no fluxo, no fim da tabela (sem grudar no pé da tela). Padrão: gruda, como hoje. */
+  sticky?: boolean;
 }
 
 const DEFAULT_PER_PAGE_OPTIONS = [25, 50, 100] as const;
@@ -70,6 +72,7 @@ export function PaginationGlass({
   totalCapped = false,
   variant,
   entitySingular,
+  sticky = true,
 }: PaginationGlassProps) {
   const showPerPage = perPage !== undefined && onPerPageChange !== undefined;
   const hasTotal = typeof total === "number";
@@ -83,7 +86,7 @@ export function PaginationGlass({
     const from = hasTotal && total > 0 && perPage ? (pg - 1) * perPage + 1 : 0;
     const to = hasTotal && perPage ? Math.min(pg * perPage, total) : 0;
     return (
-      <div data-pagination-glass className={cn("d4-lp-foot", className)}>
+      <div data-pagination-glass data-d4-sticky={sticky ? undefined : "off"} className={cn("d4-lp-foot", className)}>
         <p className="d4-lp-count" aria-live="polite">
           {hasTotal ? (
             from > 0 ? (
