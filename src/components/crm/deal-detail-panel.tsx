@@ -144,6 +144,7 @@ import { InlineFieldEditor } from "@/components/crm/fields/inline-field-editor"
 import { InlineNativeEditor } from "@/components/crm/fields/inline-native-editor"
 import { DealLostReasonD4 } from "@/components/crm/deal-lost-reason-field-d4"
 import { DealLostReasonField } from "@/components/crm/deal-lost-reason-field"
+import { D4TrackedBlock } from "@/components/crm/d4/d4-tracked-block"
 import {
   TrackedInfoSection,
   type TrackedAttribution,
@@ -1043,15 +1044,12 @@ export function DealDetailPanel({
         </D4FichaBlock>
         {/* Bloco próprio no desenho; abre e fecha com o Contato e segue ele ao arrastar. */}
         {contactSectionOpen && deal.contactId ? (
-          <div className="d4-ficha-blk d4-ficha-track">
-            <TrackedInfoSection
-              values={{ ...(deal.tracked ?? {}), ...trackedOverrides }}
-              contactId={deal.contactId}
-              invalidateKeys={contactInvalidateKeys}
-              compact={false}
-              onSaved={(key, v) => setTrackedOverrides((p) => ({ ...p, [key]: v }))}
-            />
-          </div>
+          <D4TrackedBlock
+            values={{ ...(deal.tracked ?? {}), ...trackedOverrides }}
+            contactId={deal.contactId}
+            invalidateKeys={contactInvalidateKeys}
+            onSaved={(key, v) => setTrackedOverrides((p) => ({ ...p, [key]: v }))}
+          />
         ) : null}
       </>
     )

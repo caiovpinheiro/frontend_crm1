@@ -99,6 +99,15 @@ export function pickTrackedAttribution(
   };
 }
 
+/** Contagem do cabeçalho ("Preenchida N de 13 · Meta M"). */
+export function trackedFilledCount(values: TrackedAttribution): { filled: number; total: number; meta: number } {
+  return {
+    filled: TRACKED_EDITABLE_FIELDS.filter((f) => isFilled(values[f.key])).length,
+    total: TRACKED_EDITABLE_FIELDS.length,
+    meta: META_READONLY_FIELDS.filter((f) => isFilled(values[f.key])).length,
+  };
+}
+
 type Props = {
   values: TrackedAttribution;
   contactId: string;
@@ -106,6 +115,8 @@ type Props = {
   invalidateKeys?: unknown[][];
   compact?: boolean;
   onSaved?: (key: keyof TrackedAttribution, value: string) => void;
+  /** Nova interface: o cartão da ficha cuida do cabeçalho e do abrir; aqui só a lista, quando `true`. */
+  d4Open?: boolean;
 };
 
 export function TrackedInfoSection({
@@ -115,6 +126,7 @@ export function TrackedInfoSection({
   invalidateKeys,
   compact = false,
   onSaved,
+  d4Open,
 }: Props) {
   // Sempre inicia fechada — só abre ao clicar (pedido produto / paridade Kommo).
   const [open, setOpen] = React.useState(false);
@@ -128,29 +140,7 @@ export function TrackedInfoSection({
   const total = TRACKED_EDITABLE_FIELDS.length;
   const anyMeta = META_READONLY_FIELDS.some((f) => isFilled(values[f.key]));
 
-  return (
-    <div className="mt-2 border-t border-slate-100 pt-2">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        className="mb-1.5 flex w-full items-baseline justify-between gap-2 px-0.5 text-left"
-      >
-        <div className="min-w-0">
-          <p className="font-display text-[12px] font-bold text-[var(--text-primary)]">
-            Informação rastreada:
-          </p>
-          <p className="text-[11px] text-slate-400">
-            Preenchida {editableFilled} de {total}
-            {metaFilled > 0 ? ` · Meta ${metaFilled}` : ""}
-          </p>
-        </div>
-        <span className="shrink-0 text-[11px] font-medium text-slate-400 hover:text-[var(--brand-primary)]">
-          {open ? "ocultar" : "mostrar"}
-        </span>
-      </button>
-
-      {open && (
+  const body = (
         <div className="space-y-0">
           {TRACKED_EDITABLE_FIELDS.map((f, i) => (
             <div
@@ -227,7 +217,32 @@ export function TrackedInfoSection({
             </>
           )}
         </div>
-      )}
+  );
+  if (d4Open !== undefined) return d4Open ? body : null;
+
+  return (
+    <div className="mt-2 border-t border-slate-100 pt-2">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="mb-1.5 flex w-full items-baseline justify-between gap-2 px-0.5 text-left"
+      >
+        <div className="min-w-0">
+          <p className="font-display text-[12px] font-bold text-[var(--text-primary)]">
+            Informação rastreada:
+          </p>
+          <p className="text-[11px] text-slate-400">
+            Preenchida {editableFilled} de {total}
+            {metaFilled > 0 ? ` · Meta ${metaFilled}` : ""}
+          </p>
+        </div>
+        <span className="shrink-0 text-[11px] font-medium text-slate-400 hover:text-[var(--brand-primary)]">
+          {open ? "ocultar" : "mostrar"}
+        </span>
+      </button>
+
+      {open && body}
     </div>
   );
 }

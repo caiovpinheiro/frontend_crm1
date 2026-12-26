@@ -41,6 +41,7 @@ vi.mock("@/features/softphone/hooks/use-deal-dial", () => ({
 
 vi.mock("@/components/crm/tracked-info-section", () => ({
   TrackedInfoSection: () => <div>Informação rastreada</div>,
+  trackedFilledCount: () => ({ filled: 0, total: 13, meta: 0 }),
 }));
 vi.mock("@/hooks/use-media-query", async (orig) => ({
   ...(await orig<typeof import("@/hooks/use-media-query")>()),
@@ -266,12 +267,12 @@ describe("DealDetailPanel (D4) — ações rápidas, Próxima ação e Negócio 
     d4Acts.companies = [];
   });
 
-  it("ordem do Perfil: ações rápidas → Próxima ação → Negócio → Campos do negócio → Contato", () => {
+  it("ordem do Perfil: ações rápidas → Próxima ação → Negócio → Campos do negócio → Contato → Informação rastreada", () => {
     renderPanel();
     const pane = document.querySelector('.d4-ficha-pane[data-d4-part="aside"]')!;
     expect(pane.firstElementChild?.getAttribute("aria-label")).toBe("Ações rápidas");
     const titulos = [...pane.querySelectorAll(".d4-ficha-blk-head > h2")].map((h) => h.textContent);
-    expect(titulos).toEqual(["Próxima ação", "Negócio", "Campos do negócio", "Contato"]);
+    expect(titulos).toEqual(["Próxima ação", "Negócio", "Campos do negócio", "Contato", "Informação rastreada"]);
   });
 
   it("Negócio: empresa principal e #id no canto; página do negócio: Campos com 'N de M preenchidos' e ícone do tipo", () => {

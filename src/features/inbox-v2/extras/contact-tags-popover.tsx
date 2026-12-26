@@ -140,7 +140,7 @@ export function ContactTagsPopover({
         aria-label="Editar tags do contato"
       >
         {triggerVariant === "d4" ? (
-          <span className="d4-btn" data-variant="icon" title="Editar tags">
+          <span className="d4-btn" data-variant="icon" title="Editar tags do contato">
             <IconPlus aria-hidden="true" />
           </span>
         ) : triggerVariant === "icon" ? (

@@ -20,11 +20,14 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Badge } from "@/components/crm/d4";
+import { D4Tag } from "@/components/crm/d4/d4-deal-pieces";
 import { D4FichaBlock, D4FichaList, D4FichaRow, d4FichaWide } from "@/components/crm/d4/d4-ficha";
 import { D4Layer } from "@/components/crm/d4/d4-layer";
 import { formatCalendarDateD4 } from "@/components/crm/d4/format";
 import { detectMediaKind, resolveMediaUrl } from "@/components/crm/message-bubble/media-helpers";
 import type { InboxMessageDto } from "@/features/inbox-v2/api/types";
+import { TagsPopover } from "@/features/inbox-v2/extras";
+import { ContactTagsPopover } from "@/features/inbox-v2/extras/contact-tags-popover";
 import { useMessages } from "@/features/inbox-v2/hooks/use-messages";
 import {
   formatSiteRelativeTime,
@@ -125,6 +128,7 @@ export function WebchatSitePanelViewD4({ data, now }: { data: WebchatSitePanelDa
     <D4FichaBlock
       title="No site agora"
       icon={<IconWorld />}
+      className="d4-ficha-fold"
       open={open}
       onToggle={() => setOpen((v) => !v)}
       summary={siteSummaryD4(data, now) || undefined}
@@ -292,4 +296,49 @@ export function InboxFilesD4({ conversationId }: { conversationId: string }) {
   const files = useMemo(() => d4ConversationFiles(data?.messages), [data?.messages]);
   const [now] = useState(() => new Date());
   return <InboxFilesViewD4 files={files} now={now} />;
+}
+
+/* ───────── Tags (protótipo `.blk` "Tags": chips numa linha + "+") ───────── */
+
+type D4TagRef = { id: string; name: string; color: string | null };
+
+/** Tags do contato e da conversa juntas, sem repetir; a origem vai na dica de cada chip. */
+export function d4MergedTags(
+  contactTags: readonly D4TagRef[],
+  conversationTags: readonly D4TagRef[],
+): Array<D4TagRef & { title: string }> {
+  const out = new Map<string, D4TagRef & { title: string }>();
+  for (const t of contactTags) out.set(t.id, { ...t, title: `${t.name} · tag do contato` });
+  for (const t of conversationTags) {
+    const prev = out.get(t.id);
+    out.set(t.id, prev ? { ...prev, title: `${t.name} · tag do contato e da conversa` } : { ...t, title: `${t.name} · tag da conversa` });
+  }
+  return [...out.values()];
+}
+
+/** Linha de chips da ficha. Adicionar/remover: os mesmos popovers de hoje (contato e conversa), cada um no seu "+". */
+export function InboxTagsD4({
+  contactId,
+  contactTags,
+  conversationId,
+  conversationTags,
+}: {
+  contactId: string | null;
+  contactTags: readonly D4TagRef[];
+  conversationId: string | null;
+  conversationTags: readonly D4TagRef[];
+}) {
+  const tags = d4MergedTags(contactTags, conversationTags);
+  return (
+    <div className="d4-ficha-tags">
+      {tags.length === 0 ? <span className="d4-ficha-tags-empty">Sem tags</span> : null}
+      {tags.map((t) => (
+        <D4Tag key={t.id} tag={t} title={t.title} />
+      ))}
+      <span className="d4-ficha-tags-add">
+        {contactId ? <ContactTagsPopover contactId={contactId} currentTags={[...contactTags]} triggerVariant="d4" /> : null}
+        {conversationId ? <TagsPopover conversationId={conversationId} currentTags={[...conversationTags]} triggerVariant="d4" /> : null}
+      </span>
+    </div>
+  );
 }

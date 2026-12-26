@@ -40,6 +40,9 @@ const WebchatSitePanelD4 = dynamic(() => import("./inbox-ficha-d4").then((m) => 
 const InboxFilesD4 = dynamic(() => import("./inbox-ficha-d4").then((m) => ({ default: m.InboxFilesD4 })), {
   ssr: false,
 });
+const InboxTagsD4 = dynamic(() => import("./inbox-ficha-d4").then((m) => ({ default: m.InboxTagsD4 })), {
+  ssr: false,
+});
 const DealTagsD4 = dynamic(
   () => import("@/features/pipeline-v2/extras/deal-tags-d4").then((m) => ({ default: m.DealTagsD4 })),
   { ssr: false },
@@ -192,12 +195,30 @@ export function InboxContactAside({
 
   const contactAsideViewWithSlots = { ...contactAsideView, deals: dealsWithSlots };
 
+  /* Backend (getContactById) devolve tags como TagOnContact[] = { contactId, tagId, tag: { id, name, color } }[];
+     a rota de lista achata para { id, name, color }[]. Os popovers esperam o formato achatado. */
+  const contactTagItems = (contactTags ?? []).map(
+    (t) =>
+      (t as unknown as { tag?: { id: string; name: string; color: string | null } }).tag ??
+      (t as unknown as { id: string; name: string; color: string | null }),
+  );
+
   return (
     <ContactAside
       contact={contactAsideViewWithSlots}
       headerActionsNode={undefined}
       tagsNode={
         <ConversationTagsTray conversationId={conversationId} tags={conversationTags} />
+      }
+      d4TagsNode={
+        d4 ? (
+          <InboxTagsD4
+            contactId={contactId ?? null}
+            contactTags={contactTagItems}
+            conversationId={conversationId}
+            conversationTags={conversationTags}
+          />
+        ) : undefined
       }
       contactTagsNode={
         // IB7: tags do CONTATO (mesmo padrao das tags de negocio) —
@@ -212,10 +233,7 @@ export function InboxContactAside({
                Como ContactTagsTray/Popover esperam o shape achatado,
                normalizamos aqui — assim as pills ganham cor e label
                corretos (antes ficavam vazias). */
-            currentTags={(contactTags ?? []).map((t) =>
-              (t as unknown as { tag?: { id: string; name: string; color: string | null } }).tag
-                ?? (t as unknown as { id: string; name: string; color: string | null })
-            )}
+            currentTags={contactTagItems}
           />
         ) : null
       }

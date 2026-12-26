@@ -42,7 +42,10 @@ vi.mock("@/features/softphone/hooks/use-deal-dial", () => ({
   useDealDial: () => ({ dial: vi.fn(), canDial: true, loading: false, error: null }),
 }));
 
-vi.mock("@/components/crm/tracked-info-section", () => ({ TrackedInfoSection: () => null }));
+vi.mock("@/components/crm/tracked-info-section", () => ({
+  TrackedInfoSection: () => null,
+  trackedFilledCount: () => ({ filled: 0, total: 13, meta: 0 }),
+}));
 vi.mock("@/hooks/use-media-query", async (orig) => ({
   ...(await orig<typeof import("@/hooks/use-media-query")>()),
   useIsMobile: () => mobile.value,

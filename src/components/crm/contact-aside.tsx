@@ -80,6 +80,7 @@ import { resolveHighlight, SEVERITY_COLORS, type HighlightSeverity } from "@/lib
 import { InlineFieldEditor } from "@/components/crm/fields/inline-field-editor"
 import { InlineNativeEditor } from "@/components/crm/fields/inline-native-editor"
 import { TrackedInfoSection } from "@/components/crm/tracked-info-section"
+import { D4TrackedBlock } from "@/components/crm/d4/d4-tracked-block"
 import { formatPhoneDisplay } from "@/lib/phone"
 import { DealProductsSection } from "@/components/pipeline/deal-detail/sidebar"
 import { DealCompaniesSection } from "@/components/pipeline/deal-detail/deal-companies-section"
@@ -204,6 +205,8 @@ interface ContactAsideProps {
    *  separado abaixo de tagsNode, com label "Tags do contato". Quando
    *  ausente, o bloco nao aparece (compat com clientes legados). */
   contactTagsNode?: React.ReactNode
+  /** Nova interface: linha única de chips (contato + conversa) com o "+"; substitui as duas bandejas. */
+  d4TagsNode?: React.ReactNode
   collapsed?: boolean
   onToggleCollapse?: () => void
   /** Slot legado — mantido por compatibilidade. Preferir os dois abaixo. */
@@ -834,6 +837,7 @@ export function ContactAside({
   fieldConfigSlot, // legado
   headerActionsNode,
   contactTagsNode,
+  d4TagsNode,
   siteContextNode,
   filesNode,
   channel,
@@ -891,7 +895,6 @@ export function ContactAside({
   // D4: um negócio fica sempre aberto no cartão azul, então os campos dele já vêm abertos (protótipo).
   const [dealFieldsSectionOpen, setDealFieldsSectionOpen] = useState(() => d4 || deals.length < 2)
   const [productsSectionOpen, setProductsSectionOpen] = useState(true)
-  // D4: Tags (do contato e da conversa) ficam no fim da ficha, recolhidas.
   // D4: "Mais N campos" do bloco Campos do negócio (campos fora do painel da Inbox).
   const [dealFieldsMoreOpen, setDealFieldsMoreOpen] = useState(false)
 
@@ -1231,6 +1234,7 @@ export function ContactAside({
       <D4FichaBlock
         title="Campos do contato"
         icon={<IconUser />}
+        className="d4-ficha-fold"
         summary={d4FilledSummary(contactFieldsFilled, contactFieldsTotal)}
         open={contactFieldsOpen}
         onToggle={() => setContactFieldsOpen((v) => !v)}
@@ -1478,23 +1482,35 @@ export function ContactAside({
     )
 
     const tagsBlock =
-      activeTab === "perfil" && (contactTagsNode || tagsNode) ? (
-        // Protótipo `.blk` "Tags": ícone + título e os chips à mostra, sem recolher.
+      activeTab === "perfil" && (d4TagsNode || contactTagsNode || tagsNode) ? (
+        // Protótipo `.blk` "Tags": ícone + título e os chips numa linha, com o "+".
         <D4FichaBlock title="Tags" icon={<IconTags />}>
-          <D4FichaList view={view}>
-            {contactTagsNode ? (
-              <D4FichaRow label="Do contato" wide>
-                {contactTagsNode}
-              </D4FichaRow>
-            ) : null}
-            {tagsNode ? (
-              <D4FichaRow label="Da conversa" wide>
-                {tagsNode}
-              </D4FichaRow>
-            ) : null}
-          </D4FichaList>
+          {d4TagsNode ?? (
+            <D4FichaList view={view}>
+              {contactTagsNode ? (
+                <D4FichaRow label="Do contato" wide>
+                  {contactTagsNode}
+                </D4FichaRow>
+              ) : null}
+              {tagsNode ? (
+                <D4FichaRow label="Da conversa" wide>
+                  {tagsNode}
+                </D4FichaRow>
+              ) : null}
+            </D4FichaList>
+          )}
         </D4FichaBlock>
       ) : null
+
+    const trackedBlock = (
+      <D4TrackedBlock
+        values={{ ...(contact.tracked ?? {}), ...trackedOverrides }}
+        contactId={contact.contactId}
+        editMode={contactEditMode}
+        invalidateKeys={contactInvalidateKeys}
+        onSaved={(key, v) => setTrackedOverrides((p) => ({ ...p, [key]: v }))}
+      />
+    )
 
     return (
       <aside
@@ -1605,18 +1621,7 @@ export function ContactAside({
             {tagsBlock}
             {showContactExtras ? contactFieldsBlock : null}
             {siteContextNode}
-            {showContactExtras ? (
-              <div className="d4-ficha-blk d4-ficha-track">
-                <TrackedInfoSection
-                  values={{ ...(contact.tracked ?? {}), ...trackedOverrides }}
-                  contactId={contact.contactId}
-                  editMode={contactEditMode}
-                  invalidateKeys={contactInvalidateKeys}
-                  compact={false}
-                  onSaved={(key, v) => setTrackedOverrides((p) => ({ ...p, [key]: v }))}
-                />
-              </div>
-            ) : null}
+            {showContactExtras ? trackedBlock : null}
             {activeTab === "perfil" && contact.contactId ? (
               <Link className="d4-btn d4-ficha-full" href={`/contacts/${encodeURIComponent(contact.contactId)}`}>
                 <span>Abrir ficha completa</span>
