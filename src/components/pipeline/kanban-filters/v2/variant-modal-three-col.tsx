@@ -1006,11 +1006,16 @@ export function FilterModalThreeCol({
                   <OwnersSection {...section} />
                   <ContactSection {...section} />
                 </div>
-              ) : (
+              ) : section.options?.dealCustomFields?.length ||
+                section.options?.contactCustomFields?.length ||
+                section.draft.dealCustomFields?.length ||
+                section.draft.contactCustomFields?.length ? (
                 <>
                   <DealCustomFieldsSection {...section} />
                   <ContactCustomFieldsSection {...section} />
                 </>
+              ) : (
+                <p className="d4-f2-meta">Nenhum campo personalizado cadastrado.</p>
               )}
             </div>
           </div>

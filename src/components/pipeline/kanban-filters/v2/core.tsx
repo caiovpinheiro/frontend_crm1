@@ -37,6 +37,7 @@ import {
   FILTER_FIELD_TRIGGER_CLASS,
 } from "@/components/crm/dropdown-glass";
 import { UserAvatar } from "@/components/crm/user-avatar";
+import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { useModalPortalContainer } from "@/components/ui/modal-portal-context";
 import { DatePicker } from "@/components/ui/date-picker";
 import { MoneyInput, moneyToFilter } from "@/components/ui/money-input";
@@ -242,6 +243,7 @@ export function ChipToggle({
   if (d4) {
     return (
       <button type="button" className="d4-f2-chip" aria-pressed={active} onClick={onClick}>
+        {active ? <Check size={16} aria-hidden="true" /> : null}
         {children}
       </button>
     );
@@ -267,6 +269,8 @@ type MultiSelectOption = {
   value: string;
   label: React.ReactNode;
   searchText?: string;
+  /** Nova interface: peça antes do nome na lista do cartão (avatar, ícone). */
+  pre?: React.ReactNode;
 };
 
 /**
@@ -372,6 +376,7 @@ export function MultiSelectDropdown({
                       aria-pressed={isOn}
                       onClick={() => onToggle(opt.value)}
                     >
+                      {opt.pre}
                       <span>{opt.label}</span>
                       {isOn ? <Check size={16} aria-hidden="true" /> : null}
                     </button>
@@ -944,6 +949,7 @@ export function OwnersSection({ draft, options, setDraftField }: SectionProps) {
   const users = options?.users ?? [];
   const selected = (draft.ownerIds ?? []).filter((id): id is string => !!id);
   const selectedKeys = draft.withoutOwner ? ["__none__", ...selected] : selected;
+  const d4 = useUiD4Active();
 
   return (
     <FieldCard
@@ -959,7 +965,21 @@ export function OwnersSection({ draft, options, setDraftField }: SectionProps) {
         searchable={users.length > 6}
         searchPlaceholder="Buscar usuário…"
         selected={selectedKeys}
-        options={[
+        options={d4 ? [
+          // Protótipo: "Sem responsável" com o círculo do X e cada usuário com avatar xs.
+          {
+            value: "__none__",
+            label: "Sem responsável",
+            searchText: "Sem responsável",
+            pre: <span className="d4-f2-noav" aria-hidden="true"><X size={14} /></span>,
+          },
+          ...users.map((u) => ({
+            value: u.id,
+            searchText: u.name,
+            label: u.name,
+            pre: <D4Avatar name={u.name} imageUrl={u.avatarUrl ?? null} size="xs" srLabel={false} />,
+          })),
+        ] : [
           {
             value: "__none__",
             label: (
@@ -1034,6 +1054,7 @@ export function ContactSection({ draft, setDraftField }: SectionProps) {
     draft.withoutContact
   );
   const showResults = debounced.length >= 2;
+  const d4 = useUiD4Active();
 
   return (
     <FieldCard
@@ -1046,14 +1067,48 @@ export function ContactSection({ draft, setDraftField }: SectionProps) {
         setDraftField("withoutContact", undefined);
       }}
     >
-      <div className="space-y-2">
+      <div className={d4 ? "d4-f2-stack" : "space-y-2"}>
         <TextField
           value={search}
           onChange={(v) => setDraftField("contactSearch", v || undefined)}
           placeholder="Nome, telefone, e-mail…"
           icon={<Search className="size-3.5" />}
         />
-        {showResults && (
+        {showResults && d4 ? (
+          // Protótipo .b-f2-ddo de contatos: linhas com avatar, nome, telefone · e-mail e ✓.
+          <div className="d4-f2-ddo">
+            {loading ? (
+              <p className="d4-f2-meta d4-f2-none">Buscando…</p>
+            ) : hits.length === 0 ? (
+              <p className="d4-f2-meta d4-f2-none">Nenhum contato encontrado.</p>
+            ) : (
+              hits.map((c) => {
+                const on = search.trim().toLowerCase() === c.name.trim().toLowerCase();
+                const sub = [c.phone, c.email].filter(Boolean).join(" · ");
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className="d4-f2-li"
+                    aria-pressed={on}
+                    onClick={() => {
+                      setDraftField("contactSearch", c.name);
+                      setDraftField("withoutContact", undefined);
+                    }}
+                  >
+                    <D4Avatar name={c.name} size="xs" srLabel={false} />
+                    <span className="d4-f2-two">
+                      <span>{c.name}</span>
+                      {sub ? <span className="d4-f2-meta">{sub}</span> : null}
+                    </span>
+                    {on ? <Check size={16} aria-hidden="true" /> : null}
+                  </button>
+                );
+              })
+            )}
+          </div>
+        ) : null}
+        {showResults && !d4 && (
           <div className="max-h-40 space-y-0.5 overflow-y-auto rounded-lg border border-[var(--glass-border)] bg-[var(--glass-bg-modal,#fff)] p-1">
             {loading ? (
               <p className="px-2 py-1.5 text-[12px] text-ink-subtle">Buscando…</p>
@@ -1097,7 +1152,7 @@ export function ContactSection({ draft, setDraftField }: SectionProps) {
             )}
           </div>
         )}
-        <div className="flex flex-wrap gap-1.5">
+        <div className={d4 ? "d4-f2-cluster" : "flex flex-wrap gap-1.5"}>
           {[
             { label: "Tem telefone", field: "contactHasPhone" as const },
             { label: "Tem e-mail", field: "contactHasEmail" as const },
@@ -1286,6 +1341,8 @@ function CustomFieldRow({
   onChange: (next: CustomFieldFilter) => void;
   onRemove: () => void;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) return <D4CustomFieldRow field={field} filter={filter} onChange={onChange} onRemove={onRemove} />;
   const allowedOps = operatorsForType(field.type);
   const currentOp = filter.operator && allowedOps.includes(filter.operator) ? filter.operator : allowedOps[0];
   const opDef = CUSTOM_OPERATORS.find((o) => o.value === currentOp);
@@ -1390,6 +1447,122 @@ function CustomFieldRow({
   );
 }
 
+/** Nova interface: linha de campo personalizado do protótipo (.b-f2-cf): nome + remover, operador de 168 px e valor. */
+function D4CustomFieldRow({
+  field,
+  filter,
+  onChange,
+  onRemove,
+}: {
+  field: CustomField;
+  filter: CustomFieldFilter;
+  onChange: (next: CustomFieldFilter) => void;
+  onRemove: () => void;
+}) {
+  const allowedOps = operatorsForType(field.type);
+  const currentOp = filter.operator && allowedOps.includes(filter.operator) ? filter.operator : allowedOps[0];
+  const opDef = CUSTOM_OPERATORS.find((o) => o.value === currentOp);
+  const opts = field.options ?? [];
+  const isMulti = currentOp === "in" || field.type === "MULTI_SELECT";
+  const t = (field.type || "").toUpperCase();
+  const inputType = t === "DATE" ? "date" : t === "NUMBER" ? "number" : "text";
+  const dateVal =
+    filter.value && typeof filter.value === "object" && !Array.isArray(filter.value)
+      ? (filter.value as DateRangeValue)
+      : {};
+  const multi = Array.isArray(filter.value) ? filter.value : [];
+
+  let value: React.ReactNode;
+  if (!opDef?.needsValue) value = <span className="d4-f2-meta d4-f2-cf-nov">sem valor</span>;
+  else if (currentOp === "between")
+    value = (
+      <div className="d4-f2-cf-range">
+        <input
+          type="date"
+          className="d4-f2-cf-in"
+          aria-label={`${field.label}: de`}
+          value={dateVal.from ?? ""}
+          onChange={(e) => onChange({ ...filter, value: { ...dateVal, from: e.target.value || null } })}
+        />
+        <span className="d4-f2-meta">até</span>
+        <input
+          type="date"
+          className="d4-f2-cf-in"
+          aria-label={`${field.label}: até`}
+          value={dateVal.to ?? ""}
+          onChange={(e) => onChange({ ...filter, value: { ...dateVal, to: e.target.value || null } })}
+        />
+      </div>
+    );
+  else if (opts.length && isMulti)
+    value = (
+      <div className="d4-f2-pills" role="group" aria-label={`Valores de ${field.label}`}>
+        {opts.map((o) => {
+          const on = multi.includes(o);
+          return (
+            <button
+              key={o}
+              type="button"
+              className="d4-f2-chip"
+              aria-pressed={on}
+              onClick={() => onChange({ ...filter, value: on ? multi.filter((x) => x !== o) : [...multi, o] })}
+            >
+              {on ? <Check size={16} aria-hidden="true" /> : null}
+              <span>{o}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  else if (opts.length)
+    value = (
+      <DropdownGlass
+        options={opts.map((o) => ({ value: o, label: o }))}
+        value={typeof filter.value === "string" ? filter.value || undefined : undefined}
+        onValueChange={(v) => onChange({ ...filter, value: v })}
+        placeholder="— valor —"
+        menuLabel={`Valor de ${field.label}`}
+      />
+    );
+  else
+    value = (
+      <input
+        type={inputType}
+        className="d4-f2-cf-in"
+        inputMode={t === "NUMBER" ? "decimal" : undefined}
+        aria-label={`Valor de ${field.label}`}
+        placeholder="Valor"
+        autoComplete="off"
+        value={typeof filter.value === "string" ? filter.value : ""}
+        onChange={(e) => onChange({ ...filter, value: e.target.value })}
+      />
+    );
+
+  return (
+    <div className="d4-f2-cf" role="group" aria-label={field.label}>
+      <div className="d4-f2-cf-h">
+        <strong title={field.label}>{field.label}</strong>
+        <button type="button" className="d4-f2-cf-rm" aria-label={`Remover ${field.label}`} onClick={onRemove}>
+          <X size={20} aria-hidden="true" />
+        </button>
+      </div>
+      <div className="d4-f2-cf-b">
+        <DropdownGlass
+          options={allowedOps.map((op) => ({
+            value: op,
+            label: CUSTOM_OPERATORS.find((o) => o.value === op)?.label ?? op,
+          }))}
+          value={currentOp}
+          onValueChange={(v) => onChange({ ...filter, operator: v as CustomFieldOperator, value: undefined })}
+          menuLabel={`Operador de ${field.label}`}
+          triggerClassName="d4-f2-cf-op"
+        />
+        {value}
+      </div>
+    </div>
+  );
+}
+
 function CustomFieldsSection({
   label,
   entityKey,
@@ -1408,6 +1581,7 @@ function CustomFieldsSection({
   if (available.length === 0 && selected.length === 0) return null;
 
   const unused = available.filter((cf) => !selected.some((x) => x.name === cf.name));
+  const d4 = useUiD4Active();
 
   function addFieldById(id: string) {
     const cf = available.find((d) => d.id === id);
@@ -1421,7 +1595,7 @@ function CustomFieldsSection({
 
   return (
     <FieldCard label={label} active={!!selected.length} onClear={() => setDraftField(fieldsKey, undefined)}>
-      <div className="space-y-2">
+      <div className={d4 ? "d4-f2-cfs" : "space-y-2"}>
         {optionsLoading ? (
           <p className="text-[12px] text-ink-subtle">Carregando…</p>
         ) : unused.length > 0 ? (
@@ -1432,7 +1606,7 @@ function CustomFieldsSection({
             placeholder="+ Escolher campo…"
           />
         ) : (
-          <p className="text-[12px] text-[var(--text-muted)]">Todos os campos já foram adicionados.</p>
+          <p className={d4 ? "d4-f2-meta" : "text-[12px] text-[var(--text-muted)]"}>Todos os campos já foram adicionados.</p>
         )}
         {selected.map((cf) => {
           const def = available.find((d) => d.name === cf.name);
@@ -1448,8 +1622,10 @@ function CustomFieldsSection({
           );
         })}
         {selected.length > 0 && (
-          <p className="text-[11px] text-[var(--text-muted)]">
-            Defina operador e valor em cada linha — o filtro fica ativo na hora.
+          <p className={d4 ? "d4-f2-meta" : "text-[11px] text-[var(--text-muted)]"}>
+            {d4
+              ? "Defina operador e valor em cada linha. O filtro vale ao aplicar."
+              : "Defina operador e valor em cada linha — o filtro fica ativo na hora."}
           </p>
         )}
       </div>

@@ -204,6 +204,33 @@
 .ui-d4 .d4-f2-tagn { color: var(--primary-text); font: var(--d-type-meta); font-weight: 600; }
 .ui-d4 .d4-f2-taglist { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; min-width: 0; }
 
+/* Pessoas e Personalizados (protótipo .b-f2-cf, .cluster, hits de contato) */
+.ui-d4 .d4-f2-stack, .ui-d4 .d4-f2-cfs { display: grid; gap: 10px; min-width: 0; }
+.ui-d4 .d4-f2-cluster { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.ui-d4 .d4-f2-two { display: grid; min-width: 0; }
+.ui-d4 .d4-f2-card .d4-sel { width: 100%; background: var(--popover); }
+.ui-d4 .d4-f2-cf { display: grid; gap: 8px; min-width: 0; padding: 10px; border-radius: 12px; background: var(--popover); }
+.ui-d4 .d4-f2-cf-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.ui-d4 .d4-f2-cf-h > strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--d-type-label); }
+.ui-d4 .d4-f2-cf-rm { display: inline-grid; flex: none; place-items: center; width: var(--control-h-sm, 32px); height: var(--control-h-sm, 32px); padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); cursor: pointer; }
+.ui-d4 .d4-f2-cf-rm > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-f2-cf-b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-f2-cf-b > .d4-sel { flex: 1 1 180px; min-width: 0; background: var(--d-field); }
+.ui-d4 .d4-f2-cf-b > .d4-sel.d4-f2-cf-op { flex: 0 0 168px; width: 168px; }
+.ui-d4 .d4-f2-cf-b > :not(.d4-sel) { flex: 1 1 180px; min-width: 0; }
+.ui-d4 .d4-f2-cf-nov { font-style: italic; }
+.ui-d4 .d4-f2-cf-range { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-f2-cf-in { box-sizing: border-box; width: 100%; min-width: 0; height: var(--d-control, 40px); padding: 0 14px; border: 0; border-radius: var(--radius-control); background: var(--d-field); color: var(--foreground); font: var(--d-type-body); }
+.ui-d4 .d4-f2-cf .d4-f2-chip:not([aria-pressed="true"]) { background: var(--d-field); }
+.ui-d4 .d4-f2-cf-rm:focus-visible, .ui-d4 .d4-f2-cf-in:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+@media (hover: hover) {
+  .ui-d4 .d4-f2-cf-rm:hover { background: var(--d-chrome-hover); color: var(--foreground); }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-f2-cf-rm { width: 44px; height: 44px; }
+  .ui-d4 .d4-f2-cf-b > .d4-sel.d4-f2-cf-op { flex: 1 1 100%; width: 100%; }
+}
+
 .ui-d4 .d4-f2-li:focus-visible, .ui-d4 .d4-f2-chip:focus-visible, .ui-d4 .d4-f2-tab:focus-visible, .ui-d4 .d4-f2-ghost:focus-visible, .ui-d4 .d4-f2-clear:focus-visible, .ui-d4 .d4-f2-dd:focus-visible, .ui-d4 .d4-f2-num:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 @media (hover: hover) {
   .ui-d4 .d4-f2-li:not([aria-checked="true"]):not([aria-pressed="true"]):not(:disabled):hover { background: var(--d-chrome-hover); }
