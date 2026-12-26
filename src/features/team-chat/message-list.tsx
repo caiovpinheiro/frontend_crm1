@@ -15,6 +15,7 @@ import {
   IconFile,
   IconHash,
   IconMessage,
+  IconMessage2,
   IconMoodSmile,
   IconPin,
   IconPinned,
@@ -437,6 +438,11 @@ export function MessageList({
                   <Fragment key={msg.id}>
                     {day}
                     <MessageRowD4
+                      peerOnline={
+                        isDirect
+                          ? Boolean(room.peer?.systemOnline)
+                          : room.members.some((m) => m.id !== meId && m.systemOnline)
+                      }
                       mentionNames={mentionNames}
                       id={`msg-${msg.id}`}
                       message={msg}
@@ -650,6 +656,14 @@ export function MessageList({
 function bubbleRadius(_first: boolean, mine: boolean) {
   return mine ? "rounded-2xl rounded-br-sm" : "rounded-2xl rounded-bl-sm";
 }
+
+const TICK_LABEL: Record<DeliveryTickStatus, string> = {
+  pending: "Enviando",
+  sent: "Enviada",
+  delivered: "Entregue",
+  read: "Lida",
+  failed: "Falha no envio",
+};
 
 function tickStatus(mine: boolean, peerOnline: boolean, createdAt: string): DeliveryTickStatus | undefined {
   if (!mine) return undefined;
@@ -940,6 +954,7 @@ function messageMenuItems({
  */
 function MessageRowD4({
   id,
+  peerOnline,
   message,
   mentionNames,
   meId,
@@ -959,6 +974,7 @@ function MessageRowD4({
   onOpenRecord,
 }: {
   id?: string;
+  peerOnline: boolean;
   message: TeamChatMessage;
   mentionNames?: string[];
   meId: string;
@@ -980,6 +996,15 @@ function MessageRowD4({
   const [ctx, setCtx] = useState<{ x: number; y: number } | null>(null);
   const longPressRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rowRef = useRef<HTMLElement>(null);
+  const [, bumpTick] = useState(0);
+  const tick = tickStatus(mine, peerOnline, message.createdAt);
+  useEffect(() => {
+    if (!mine) return;
+    const age = Date.now() - new Date(message.createdAt).getTime();
+    if (!Number.isFinite(age) || age >= 1800) return;
+    const t = window.setTimeout(() => bumpTick((n) => n + 1), 1800 - age);
+    return () => window.clearTimeout(t);
+  }, [mine, message.createdAt]);
   const reactions = message.reactions ?? [];
   const items = messageMenuItems({
     message,
@@ -1031,6 +1056,12 @@ function MessageRowD4({
           <time className="d4-cm-t" dateTime={message.createdAt}>
             {formatClock(message.createdAt)}
           </time>
+          {tick ? (
+            <span className="d4-cm-tick" data-status={tick}>
+              <StatusTicks status={tick} onLightBg />
+              <span className="d4-sr">{TICK_LABEL[tick]}</span>
+            </span>
+          ) : null}
           {message.pinned ? <IconPinned className="d4-cm-pin" aria-label="Destacada" role="img" /> : null}
         </div>
         <div className="d4-cm-bw">
@@ -1069,7 +1100,7 @@ function MessageRowD4({
             </>
           )}
         </div>
-        {reactions.length > 0 ? (
+        {!workItem ? (
           <div className="d4-cm-foot">
             {reactions.map((r) => {
               const on = reactionMine(r, meId);
@@ -1089,6 +1120,11 @@ function MessageRowD4({
                 </button>
               );
             })}
+            {/* Respostas em thread (protótipo "N respostas"): a API não tem esse dado; fica à vista, desligado. */}
+            <button type="button" className="d4-btn d4-cm-replies" disabled title="Respostas em thread: dado pendente">
+              <IconMessage2 aria-hidden />
+              <span>Respostas</span>
+            </button>
           </div>
         ) : null}
       </div>

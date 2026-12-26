@@ -23,6 +23,8 @@ import {
   IconHash,
   IconLayoutSidebarRight,
   IconMessage,
+  IconPhone,
+  IconVideo,
   IconMessagePlus,
   IconPin,
   IconPinnedOff,
@@ -537,6 +539,13 @@ export function ChatHeadD4({
           </div>
         </div>
         <div className="d4-ix-acts">
+          {/* Chamadas internas: o CRM ainda não tem; ficam à vista, desligadas (sem toast). */}
+          <button type="button" className="d4-btn d4-ix-tool" data-variant="icon" disabled aria-label="Ligar" title="Ligar: dado pendente">
+            <IconPhone aria-hidden />
+          </button>
+          <button type="button" className="d4-btn d4-ix-tool" data-variant="icon" disabled aria-label="Chamada de vídeo" title="Chamada de vídeo: dado pendente">
+            <IconVideo aria-hidden />
+          </button>
           <button
             ref={searchBtn}
             type="button"
