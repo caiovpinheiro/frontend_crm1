@@ -15,7 +15,6 @@ import {
   IconFile,
   IconHash,
   IconMessage,
-  IconMessage2,
   IconMoodSmile,
   IconPin,
   IconPinned,
@@ -1103,7 +1102,8 @@ function MessageRowD4({
             </>
           )}
         </div>
-        {!workItem ? (
+        {/* "N respostas" do protótipo só aparece em mensagem com thread; a API não tem thread, então não aparece. */}
+        {reactions.length > 0 ? (
           <div className="d4-cm-foot">
             {reactions.map((r) => {
               const on = reactionMine(r, meId);
@@ -1123,11 +1123,6 @@ function MessageRowD4({
                 </button>
               );
             })}
-            {/* Respostas em thread (protótipo "N respostas"): a API não tem esse dado; fica à vista, desligado. */}
-            <button type="button" className="d4-btn d4-cm-replies" disabled title="Respostas em thread: dado pendente">
-              <IconMessage2 aria-hidden />
-              <span>Respostas</span>
-            </button>
           </div>
         ) : null}
       </div>

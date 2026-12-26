@@ -147,10 +147,6 @@
 .ui-d4 .d4-cm-tick { display: inline-flex; align-self: center; color: var(--muted-foreground); }
 .ui-d4 .d4-cm-tick[data-status="read"] { color: var(--primary-text, var(--primary)); }
 .ui-d4 .d4-cm-tick svg { color: inherit; }
-/* "N respostas" do protótipo (btn-sm btn-ghost): sem dado da API, desligado */
-.ui-d4 .d4-cm-replies { gap: 6px; height: 32px; padding: 0 12px; background: transparent; box-shadow: none; font: 500 0.8125rem / 1 var(--font-sans); color: var(--foreground); }
-.ui-d4 .d4-cm-replies > svg { width: 16px; height: 16px; }
-.ui-d4 .d4-cm-replies:disabled { opacity: 0.55; cursor: not-allowed; }
 .ui-d4 .d4-cm-foot { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .ui-d4 .d4-cm[data-me] .d4-cm-foot { justify-content: flex-end; }
 .ui-d4 .d4-react { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 0; border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--elev-1); color: var(--foreground); font: 500 0.8125rem / 1 var(--font-sans); cursor: pointer; }
@@ -357,7 +353,7 @@
 .ui-d4 .d4-wi-foot { display: flex; padding-top: 10px; border-top: 1px solid var(--d-divider); }
 @media (pointer: coarse) {
   .ui-d4 .d4-wi-del, .ui-d4 .d4-wi-check { min-width: 44px; min-height: 44px; }
-  .ui-d4 .d4-wi-input, .ui-d4 .d4-wi-addbtn, .ui-d4 .d4-cm-fb-go, .ui-d4 .d4-cm-replies { min-height: 44px; }
+  .ui-d4 .d4-wi-input, .ui-d4 .d4-wi-addbtn, .ui-d4 .d4-cm-fb-go { min-height: 44px; }
 }
 
 /* "Mais emojis" (EmojiPicker completo): busca, abas de categoria e a grade de 44px */

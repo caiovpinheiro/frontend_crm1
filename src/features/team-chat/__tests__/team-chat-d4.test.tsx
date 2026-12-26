@@ -208,6 +208,11 @@ describe("Bwipo Chat D4 — conversa", () => {
     expect(react.getAttribute("aria-pressed")).toBe("false");
     fireEvent.click(react);
     expect(onToggleReaction).toHaveBeenCalledWith("m1", "🎉");
+    // "N respostas" só em mensagem com thread; a API não tem thread: nenhuma mostra
+    expect(screen.queryByText(/respostas/i)).toBeNull();
+    // mensagem sem reação não ganha rodapé vazio
+    const mine = container.querySelector("article.d4-cm[data-me]");
+    expect(mine?.querySelector(".d4-cm-foot")).toBeNull();
   });
 
   it("sem mensagens: estado vazio do protótipo", () => {
