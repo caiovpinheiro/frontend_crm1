@@ -10,6 +10,7 @@ import {
   IconPlayerPause,
   IconPlus,
   IconSettingsAutomation,
+  IconCalendarPlus,
 } from "@tabler/icons-react"
 
 import { cn } from "@/lib/utils"
@@ -268,8 +269,8 @@ export const DealCardD4 = memo(function DealCardD4({
       {/* K13: produto · valor, sempre ("Sem produto" / "Sem valor"). */}
       <D4ProductValue product={deal.productName} value={deal.value ?? null} />
 
-      {/* Próxima ação (protótipo, `nextChip`): título e prazo da tarefa. Só
-          com tarefa; o "Sem próxima ação" do protótipo não entra (ver acima). */}
+      {/* Próxima ação (protótipo, `nextChip`): título e prazo da tarefa; sem
+          tarefa, "Sem próxima ação" como no protótipo (`.b-next-none`). */}
       {next ? (
         <div className="d4-kc-next">
           <span className="d4-kc-next-ic" data-d4-tone={next.overdue ? "danger" : undefined} aria-hidden="true">
@@ -279,6 +280,15 @@ export const DealCardD4 = memo(function DealCardD4({
             <span className="d4-sr">Próxima ação: </span>
             <span title={next.title}>{next.title}</span>
             {nextWhen ? <span className="d4-meta">{nextWhen}</span> : null}
+          </span>
+        </div>
+      ) : open ? (
+        <div className="d4-kc-next" data-none="">
+          <span className="d4-kc-next-ic" aria-hidden="true">
+            <IconCalendarPlus />
+          </span>
+          <span className="d4-kc-next-t">
+            <span className="d4-meta">Sem próxima ação</span>
           </span>
         </div>
       ) : null}

@@ -375,6 +375,8 @@
 .ui-d4 .d4-kc-next-ic > svg { width: 16px; height: 16px; }
 /* Protótipo (d4-b.css, .b-tile): tile azul (vencida: vermelho) e título · prazo */
 .ui-d4 .d4-kc-next > .d4-kc-next-ic { background: var(--d-selected); color: var(--primary-text); }
+/* "Sem próxima ação" (protótipo .b-next-none): fundo neutro e ícone cinza */
+.ui-d4 .d4-kc-next[data-none] > .d4-kc-next-ic { background: var(--d-field-hover, var(--muted)); color: var(--muted-foreground); }
 .ui-d4 .d4-kc-next > .d4-kc-next-ic[data-d4-tone="danger"] { background: var(--status-danger-soft); color: var(--status-danger-fg); }
 .ui-d4 .d4-kc-next-t { display: flex; align-items: baseline; gap: 6px; min-width: 0; font: var(--d-type-label); }
 .ui-d4 .d4-kc-next-t > span:not(.d4-sr) { white-space: nowrap; }
