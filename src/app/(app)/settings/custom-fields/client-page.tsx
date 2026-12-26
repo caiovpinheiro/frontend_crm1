@@ -411,6 +411,11 @@ function CustomFieldsPage() {
 
   React.useEffect(() => {
     if (!slots) return;
+    // D4: entidade e ⋯ ficam dentro do cartão de cada tela (lista, grupos).
+    if (d4) {
+      slots.setActions(null);
+      return;
+    }
     slots.setActions(
       <div className="flex items-center gap-2">
         {d4 ? null : (
@@ -468,37 +473,6 @@ function CustomFieldsPage() {
   // D4 (regra "parte do protótipo"): Grupos e Extensão do cartão são só do CRM,
   // então saem de cima do cartão de Campos e entram pelo ⋯ dele. Cada um abre
   // a sua tela, com "Campos" para voltar.
-  const backToFields = d4 ? (
-    <D4CfgToolbar>
-      <button type="button" className="d4-btn d4-j2-back" onClick={() => setMode("fields")}>
-        <IconArrowLeft aria-hidden />
-        Campos
-      </button>
-    </D4CfgToolbar>
-  ) : null;
-
-  if (mode === "groups") {
-    return d4 ? (
-      <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3.5">
-        {backToFields}
-        <CustomFieldGroupsManager entity={activeEntity} />
-      </div>
-    ) : (
-      <CustomFieldGroupsManager entity={activeEntity} />
-    );
-  }
-
-  if (mode === "extension") {
-    return d4 ? (
-      <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3.5">
-        {backToFields}
-        <CardExtensionManager />
-      </div>
-    ) : (
-      <CardExtensionManager />
-    );
-  }
-
   const fieldDialogs = (
     <>
       <FieldFormDialog
@@ -527,6 +501,77 @@ function CustomFieldsPage() {
       )}
     </>
   );
+
+  // D4: o mesmo segmentado de entidade da lista, usado também em Grupos.
+  const entitySeg = (
+    <D4CfgSeg
+      label="Entidade"
+      value={activeEntity as EntityTab | "company"}
+      onChange={(v) => {
+        if (v === "company") return;
+        setActiveEntity(v);
+        resetFilters();
+      }}
+      items={[
+        { value: "deal", label: "Negócios", icon: <IconBriefcase aria-hidden />, count: entityCount("deal") },
+        { value: "contact", label: "Contatos", icon: <IconUsers aria-hidden />, count: entityCount("contact") },
+        {
+          value: "company",
+          label: "Empresas",
+          icon: <IconBuilding aria-hidden />,
+          disabled: true,
+          title: pendingTitle("a API ainda não tem campos personalizados de empresa"),
+        },
+      ]}
+    />
+  );
+
+  // D4 (regra "parte do protótipo"): Grupos e Extensão do cartão são só do CRM
+  // e entram pelo ⋯ do cartão de Campos; dentro do cartão, "Campos" volta.
+  const backBtn = (
+    <button type="button" className="d4-btn d4-j2-back" onClick={() => setMode("fields")}>
+      <IconArrowLeft aria-hidden />
+      Campos
+    </button>
+  );
+
+  if (mode === "groups") {
+    return d4 ? (
+      <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3.5">
+        <CustomFieldGroupsManager
+          entity={activeEntity}
+          toolbar={
+            <D4CfgToolbar>
+              {backBtn}
+              {entitySeg}
+            </D4CfgToolbar>
+          }
+          actions={
+            <D4Menu
+              label="Mais ações de grupos"
+              menuLabel="Ações de grupos"
+              icon={IconDots}
+              align="end"
+              items={[{ label: "Novo campo", icon: IconPlus, onSelect: () => setCreateOpen(true) }]}
+            />
+          }
+        />
+        {fieldDialogs}
+      </div>
+    ) : (
+      <CustomFieldGroupsManager entity={activeEntity} />
+    );
+  }
+
+  if (mode === "extension") {
+    return d4 ? (
+      <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3.5">
+        <CardExtensionManager toolbar={<D4CfgToolbar>{backBtn}</D4CfgToolbar>} />
+      </div>
+    ) : (
+      <CardExtensionManager />
+    );
+  }
 
   const askDelete = async (field: CustomFieldItem) => {
     const ok = await confirm({
@@ -586,28 +631,7 @@ function CustomFieldsPage() {
             </>
           }
         >
-          <D4CfgToolbar>
-            <D4CfgSeg
-              label="Entidade"
-              value={activeEntity as EntityTab | "company"}
-              onChange={(v) => {
-                if (v === "company") return;
-                setActiveEntity(v);
-                resetFilters();
-              }}
-              items={[
-                { value: "deal", label: "Negócios", icon: <IconBriefcase aria-hidden />, count: entityCount("deal") },
-                { value: "contact", label: "Contatos", icon: <IconUsers aria-hidden />, count: entityCount("contact") },
-                {
-                  value: "company",
-                  label: "Empresas",
-                  icon: <IconBuilding aria-hidden />,
-                  disabled: true,
-                  title: pendingTitle("a API ainda não tem campos personalizados de empresa"),
-                },
-              ]}
-            />
-          </D4CfgToolbar>
+          <D4CfgToolbar>{entitySeg}</D4CfgToolbar>
           {isLoading ? (
             <D4State kind="loading" icon={IconForms} title="Carregando campos" headingLevel={3} />
           ) : filtered.length === 0 ? (
@@ -1110,7 +1134,7 @@ async function saveExtension(fieldIds: string[]): Promise<ExtensionField[]> {
   return Array.isArray(data) ? data : [];
 }
 
-function CardExtensionManager() {
+function CardExtensionManager({ toolbar }: { toolbar?: React.ReactNode } = {}) {
   const d4 = useUiD4Active();
   const queryClient = useQueryClient();
   const { data: selected = [], isLoading: loadingSelected } = useQuery({
@@ -1180,8 +1204,8 @@ function CardExtensionManager() {
           {on ? <IconCheck aria-hidden /> : null}
         </button>
         <span className="d4-sfield-t">
-          <span className="d4-scell-name">{field.label}</span>
-          <span className="d4-meta">{TYPE_LABEL[field.type] ?? field.type}</span>
+          <span className="d4-j2-fname">{field.label}</span>
+          <span className="d4-meta">{D4_TYPE_LABEL[field.type] ?? TYPE_LABEL[field.type] ?? field.type}</span>
         </span>
         <D4Badge tone={field.entity === "deal" ? "info" : "neutral"}>
           {field.entity === "deal" ? "Negócio" : "Contato"}
@@ -1195,6 +1219,7 @@ function CardExtensionManager() {
           title="Extensão do cartão"
           meta="Marque campos que já existem. Eles aparecem num segundo card na conversa do negócio, nesta ordem. O que for preenchido ali fica só nesse card, separado do card de cima."
         >
+          {toolbar}
           {loading ? (
             <D4State kind="loading" icon={IconStack2} title="Carregando campos" headingLevel={3} />
           ) : catalog.length === 0 ? (
@@ -1374,7 +1399,15 @@ const genGroupId = (entity: string) =>
  * grupos e o resultado vale para os dois painéis laterais (Inbox e Negócio).
  * Persiste no escopo "admin" (padrão para os agentes) em ambos os contextos.
  */
-function CustomFieldGroupsManager({ entity }: { entity: FieldConfigEntity }) {
+function CustomFieldGroupsManager({
+  entity,
+  toolbar,
+  actions,
+}: {
+  entity: FieldConfigEntity;
+  toolbar?: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
   const d4 = useUiD4Active();
   const deal = useFieldLayout("deal_panel_v2");
   const inbox = useFieldLayout("inbox_lead_v2");
@@ -1481,7 +1514,9 @@ function CustomFieldGroupsManager({ entity }: { entity: FieldConfigEntity }) {
           icon={IconStack2}
           title={`Grupos de campos de ${entityLabel.toLowerCase()}`}
           meta={`${working.length} ${working.length === 1 ? "grupo" : "grupos"} · ${assigned.size} ${assigned.size === 1 ? "campo agrupado" : "campos agrupados"} · ${orphans.length} sem grupo. Os grupos aparecem nos painéis laterais da Inbox e do Negócio para todos os agentes; cada campo fica em um grupo só.`}
+          actions={actions}
         >
+          {toolbar}
           <div className="d4-sgroups">
             {working.map((g) => (
               <GroupCardRow
