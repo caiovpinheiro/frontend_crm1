@@ -123,9 +123,12 @@ export default function NewCampaignClientPage() {
   const [useLastConversationChannel, setUseLastConversationChannel] =
     useState(false);
 
-  const [audienceMode, setAudienceMode] = useState<"filters" | "segment">(
-    "segment",
-  );
+  // Sem escolha do usuário: a D4 abre em "Segmento salvo" (como o protótipo);
+  // a clássica segue abrindo em "Filtros".
+  const [audienceModeChoice, setAudienceMode] = useState<
+    "filters" | "segment" | null
+  >(null);
+  const audienceMode = audienceModeChoice ?? (d4 ? "segment" : "filters");
   const [segmentId, setSegmentId] = useState("");
   const [filters, setFilters] = useState<CampaignFilters>({ hasPhone: true });
 
