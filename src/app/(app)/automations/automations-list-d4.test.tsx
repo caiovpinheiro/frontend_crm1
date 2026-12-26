@@ -51,6 +51,8 @@ vi.mock("@/components/crm/page-header", () => ({
   PageChrome: ({ children }: { children: ReactNode }) => <div data-testid="classica">{children}</div>,
 }));
 vi.mock("@/lib/page-mock-mode", () => ({ isPageMockMode: () => false }));
+// A paleta ⌘K (main #355) puxa o bootstrap do shell; aqui não é o que se testa.
+vi.mock("@/components/crm/d4/d4-command-palette", () => ({ D4CommandPalette: () => null }));
 vi.mock("@/lib/api", () => ({ apiUrl: (p: string) => p }));
 
 import V2AutomationsClientPage from "./client-page";
@@ -134,7 +136,8 @@ describe("Automações (D4)", () => {
     expect(ok.getByText("Mensagem recebida")).toBeTruthy();
     expect(ok.getByText("98%")).toBeTruthy();
     expect(ok.getByText("1.284")).toBeTruthy();
-    expect(ok.getByRole("img", { name: "Fluxo com 4 passos" })).toBeTruthy();
+    expect(ok.queryByRole("img", { name: "Fluxo com 4 passos" })).toBeNull();
+    expect(ok.getByText("dado pendente")).toBeTruthy();
     expect(ok.getByRole("link", { name: "Editar fluxo Boas-vindas" }).getAttribute("href")).toBe("/automations/a1");
     await waitFor(() => expect(kpi("Ativas").textContent).toContain("2 de 4"));
     expect(kpi("Pausadas").textContent).toContain("2");
@@ -176,7 +179,10 @@ describe("Automações (D4)", () => {
     setup();
     const ok = await card("Boas-vindas");
     expect(screen.queryByRole("link", { name: /Nova automação/ })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Mais ações de automações" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Mais ações de automações" }));
+    expect(screen.getByRole("menuitem", { name: "Ver em lista" })).toBeTruthy();
+    expect(screen.queryByRole("menuitem", { name: "Importar .json" })).toBeNull();
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
     expect(screen.queryByRole("switch")).toBeNull();
     // O aviso continua visível para quem só vê, mas sem Corrigir e Pausar.
     const callout = within(await screen.findByRole("region", { name: "Automações para corrigir" }));
@@ -272,9 +278,9 @@ describe("Automações (D4)", () => {
     setup();
     await card("Boas-vindas");
     expect(screen.getByRole("link", { name: "Nova automação" }).getAttribute("href")).toBe("/automations/new");
-    expect(screen.getByRole("link", { name: "Campanhas" }).getAttribute("href")).toBe("/campaigns");
     const click = vi.spyOn(HTMLInputElement.prototype, "click").mockImplementation(() => {});
     fireEvent.click(screen.getByRole("button", { name: "Mais ações de automações" }));
+    expect(screen.getByRole("menuitem", { name: "Ir para Campanhas" })).toBeTruthy();
     fireEvent.click(screen.getByRole("menuitem", { name: "Importar .json" }));
     expect(click).toHaveBeenCalledTimes(1);
     click.mockRestore();
@@ -283,7 +289,8 @@ describe("Automações (D4)", () => {
   it("tabela mantém as mesmas informações", async () => {
     setup();
     await card("Boas-vindas");
-    fireEvent.click(screen.getByRole("button", { name: "Tabela" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mais ações de automações" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Ver em lista" }));
     const row = within(screen.getByRole("link", { name: "Cobrança" }).closest("tr") as HTMLElement);
     expect(await row.findByText("Para corrigir")).toBeTruthy();
     expect(row.getByRole("switch", { name: "Pausar Cobrança" })).toBeTruthy();

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { AppLoading } from "@/components/crm/app-loading";
 import { KpiCard } from "@/components/crm/kpi-card";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
@@ -34,6 +35,7 @@ import {
   useCampaign,
   useCampaignActions,
   useCampaignStats,
+  useTemplates,
 } from "@/features/campaigns/hooks";
 import {
   STATUS_CHIP_CLASS,
@@ -41,6 +43,10 @@ import {
 } from "@/features/campaigns/constants";
 import type { CampaignAction, CampaignDetail } from "@/features/campaigns/types";
 import { nf, rate } from "@/features/campaigns/viz";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+
+import { CampaignDetailD4 } from "./campaign-detail-d4";
+import { CampaignRecipientsD4 } from "./campaign-recipients-d4";
 
 const ACTIVE = ["SCHEDULED", "PROCESSING", "SENDING"];
 
@@ -70,6 +76,8 @@ function formatCampaignTag(
 export default function CampaignDetailClientPage() {
   const { id } = useParams<{ id: string }>();
   const { status: authStatus } = useSession();
+  const d4 = useUiD4Active();
+  const { confirm, dialog: confirmDialog } = useConfirm();
   const isAuth = authStatus === "authenticated";
 
   const [recipientFilter, setRecipientFilter] = useState("");
@@ -102,6 +110,21 @@ export default function CampaignDetailClientPage() {
   const stats = statsQuery.data;
 
   const action = useCampaignActions();
+
+  // Só na D4: selo "Aprovado" da Mensagem = template entre os aprovados do canal (a clássica não chama).
+  const templateChannelId = campaign?.channel?.id ?? null;
+  const templatesQuery = useTemplates(
+    d4 && isAuth && campaign?.type === "TEMPLATE" && !!campaign?.templateName && !!templateChannelId,
+    templateChannelId,
+  );
+  const templateApproved =
+    !!campaign?.templateName &&
+    (templatesQuery.data ?? []).some(
+      (t) =>
+        t.status === "APPROVED" &&
+        t.name === campaign.templateName &&
+        (!campaign.templateLanguage || t.language === campaign.templateLanguage),
+    );
 
   if (campaignQuery.isLoading) {
     return (
@@ -165,6 +188,64 @@ export default function CampaignDetailClientPage() {
       },
     );
   };
+
+  if (d4) {
+    const onD4Action = async (a: CampaignAction) => {
+      if (a === "cancel") {
+        const ok = await confirm({
+          title: "Encerrar campanha?",
+          description: (
+            <>
+              Encerrar <strong>{campaign.name}</strong>? Quem ainda não recebeu deixa de receber. Não dá para desfazer.
+            </>
+          ),
+          confirmLabel: "Encerrar",
+          cancelLabel: "Voltar",
+          destructive: true,
+        });
+        if (!ok) return;
+      }
+      run(a);
+    };
+    return (
+      <>
+        {confirmDialog}
+        <CampaignDetailD4
+          campaign={campaign}
+          stats={stats}
+          total={total}
+          sent={sent}
+          delivered={delivered}
+          read={read}
+          replied={replied}
+          failed={failed}
+          busy={action.isPending}
+          onAction={onD4Action}
+          tagLabel={tagLabel}
+          templateApproved={templateApproved}
+          retry={<CampaignRetryButton campaignId={campaignId} d4Label={`Reenviar para falhas (${nf(failed)})`} />}
+          recipients={
+            <CampaignRecipientsD4
+              campaignId={campaignId}
+              campaignName={campaign.name}
+              filter={recipientFilter}
+              onFilterChange={applyRecipientFilter}
+              page={page}
+              onPageChange={setPage}
+              enabled={!!campaign}
+              counts={{ total, delivered, pending, failed, sent, read, replied }}
+            />
+          }
+          dates={[
+            `Criada em ${fmtDateTime(campaign.createdAt)}`,
+            ...(campaign.startedAt ? [`Iniciada em ${fmtDateTime(campaign.startedAt)}`] : []),
+            ...(campaign.completedAt ? [`Concluída em ${fmtDateTime(campaign.completedAt)}`] : []),
+            ...(campaign.scheduledAt ? [`Agendada para ${fmtDateTime(campaign.scheduledAt)}`] : []),
+          ].join(" · ")}
+        />
+      </>
+    );
+  }
 
   return (
     <Shell>

@@ -359,7 +359,7 @@ export function PublishDialogD4({
       open={open}
       onOpenChange={(o) => !o && onCancel()}
       busy={publishing}
-      size="xl"
+      size="md"
       className="d4-ag-dlg"
       title={`Publicar a versão ${nextVersion}?`}
       description={
@@ -389,13 +389,13 @@ export function PublishDialogD4({
             </div>
           )}
           {realClients ? (
-            <div className="d4-callout d4-ag-callout" data-d4-tone="warning">
+            <p
+              className="d4-ag-warn d4-ag-realwarn"
+              title="Não há números na fase de teste. Para testar só com alguns números, preencha antes a fase de teste em Canais e horários."
+            >
               <IconAlertTriangle aria-hidden />
-              <div className="d4-callout-text">
-                <p className="d4-callout-title">Ele vai responder clientes reais.</p>
-                <p>Não há números na fase de teste. Para testar só com alguns números, preencha antes a fase de teste em Canais e horários.</p>
-              </div>
-            </div>
+              <span>Ele vai responder clientes reais.</span>
+            </p>
           ) : null}
           <FieldD4 label="O que mudou (opcional)" hint="Aparece no histórico de versões.">
             <Input value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Ex.: novo assunto de agendamento" />
