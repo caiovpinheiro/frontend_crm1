@@ -1785,9 +1785,11 @@ export default function PipelineSettingsClientPage() {
       if (id.startsWith("local-stage-")) continue;
       if (base.colors[id] !== undefined && base.colors[id] !== color) return true;
     }
+    // Probabilidade: compara com o board (estado), não com a ref.
+    const savedProb = new Map(board.map((st) => [st.id, st.winProbability ?? 0]));
     for (const [id, prob] of Object.entries(stageProbOverrides)) {
       if (id.startsWith("local-stage-")) continue;
-      if (base.probs[id] !== undefined && base.probs[id] !== prob) return true;
+      if (savedProb.has(id) && savedProb.get(id) !== prob) return true;
     }
     // ─── Automações ─────────────────────────────────────────────────
     // (a) Qualquer card sintético (Adicionar/Copiar) é mudança.
@@ -1811,7 +1813,7 @@ export default function PipelineSettingsClientPage() {
       if (!seenRealIds.has(id)) return true;
     }
     return false;
-  }, [stageOrder, stageNameOverrides, stageColorOverrides, stageProbOverrides, stageAutomationsMap]);
+  }, [board, stageOrder, stageNameOverrides, stageColorOverrides, stageProbOverrides, stageAutomationsMap]);
 
   const handleSaveAll = useCallback(async () => {
     if (!pipelineId || saving) return;
