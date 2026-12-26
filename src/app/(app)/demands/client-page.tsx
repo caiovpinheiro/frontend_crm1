@@ -31,7 +31,7 @@ import {
   useDemandBoards,
   useDemandMutations,
 } from "@/features/demands/hooks";
-import { KIND_LABEL, type DemandItem, type DemandItemKind, type DemandPriority } from "@/features/demands/types";
+import { KIND_LABEL, type DemandItem, type DemandItemDetail, type DemandItemKind, type DemandPriority } from "@/features/demands/types";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { DemandsD4 } from "./demands-d4";
@@ -121,6 +121,14 @@ export default function DemandsClientPage({
     toast.success("Board excluído.");
   }
 
+  /** Protótipo (d4-m3.js): conta os comentários quando a gaveta já trouxe o detalhe; da lista, não se sabe quantos são. */
+  function commentsLine(item: DemandItem | DemandItemDetail): string {
+    if (!("comments" in item)) return "Os comentários e o histórico deixam de existir.";
+    const n = item.comments.length;
+    if (n === 0) return "O histórico deixa de existir.";
+    return `${n} ${n === 1 ? "comentário" : "comentários"} e o histórico deixam de existir.`;
+  }
+
   async function handleDeleteItem(item: DemandItem) {
     const ok = await confirm({
       ...(d4
@@ -133,7 +141,7 @@ export default function DemandsClientPage({
             ),
             consequences: [
               `${item.votesCount} ${item.votesCount === 1 ? "voto da equipe é apagado" : "votos da equipe são apagados"}.`,
-              "Os comentários e o histórico deixam de existir.",
+              commentsLine(item),
               "Não dá para desfazer.",
             ],
             confirmLabel: "Excluir demanda",
