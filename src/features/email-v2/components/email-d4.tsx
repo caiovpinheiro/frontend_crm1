@@ -136,17 +136,22 @@ export function EmailD4(p: EmailD4Props) {
     return (
       <div className="d4-em-page" aria-busy="true">
         {header}
-        <div className="d4-em-sk" role="status" aria-label="Carregando e-mails…">
-          <div className="d4-em-skbar">
+        {/* busy "split" do protótipo (d4.html skBody): busca + 5 cartões; conversa com cabeçalho, bolhas e resposta */}
+        <div className="d4-em-sk d4-em-split" role="status" aria-label="Carregando e-mails…">
+          <div className="d4-em-sklist">
             <Skeleton className="d4-em-sk-chip" />
+            {[0, 1, 2, 3, 4].map((i) => (
+              <Skeleton key={i} className="d4-em-sk-card" />
+            ))}
           </div>
-          <div className="d4-em-split">
-            <div className="d4-em-list">
-              {[0, 1, 2].map((i) => (
-                <Skeleton key={i} className="d4-em-sk-card" />
-              ))}
-            </div>
+          <div className="d4-em-skconv">
             <Skeleton className="d4-em-sk-panel" />
+            <div className="d4-em-skbubbles">
+              <Skeleton className="d4-em-sk-bubble" />
+              <Skeleton className="d4-em-sk-bubble" />
+              <Skeleton className="d4-em-sk-bubble" />
+            </div>
+            <Skeleton className="d4-em-sk-reply" />
           </div>
         </div>
       </div>
