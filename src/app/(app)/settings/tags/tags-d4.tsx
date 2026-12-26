@@ -223,14 +223,6 @@ export function TagsListD4({
         </div>
       ) : null}
 
-      <D4SelectionBar
-        count={showBoxes ? selected.size : 0}
-        onClear={stopSelecting}
-        label="Ações em massa nas tags"
-        noun={{ one: "selecionada", other: "selecionadas" }}
-        actions={[{ key: "delete", label: "Excluir", icon: IconTrash, tone: "danger", onSelect: onBulkDelete }]}
-      />
-
       {all === 0 ? (
         <D4State
           icon={IconTag}
@@ -354,6 +346,14 @@ export function TagsListD4({
           </table>
         </div>
       )}
+
+      <D4SelectionBar
+        count={showBoxes ? selected.size : 0}
+        onClear={stopSelecting}
+        label="Ações em massa nas tags"
+        noun={{ one: "selecionada", other: "selecionadas" }}
+        actions={[{ key: "delete", label: "Excluir", icon: IconTrash, tone: "danger", onSelect: onBulkDelete }]}
+      />
     </D4SettingsCard>
   );
 }
