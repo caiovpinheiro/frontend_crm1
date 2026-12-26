@@ -156,6 +156,13 @@
 .ui-d4 .d4-dz-range-row > label { display: grid; flex: 1; gap: 2px; min-width: 0; }
 .ui-d4 .d4-dz-range-row .d4-fld-ctl { height: 36px; min-width: 0; }
 
+/* Dashboard: lupa da busca global (protótipo .dz-page > .page-head .cmdk recolhida): cor apagada e ícone de 20px; no celular some, como no protótipo (a lupa do topo atende). */
+.ui-d4 .d4-dz-head .d4-ph-do > button.d4-btn[data-variant="icon"][aria-haspopup="dialog"] { color: var(--muted-foreground); }
+.ui-d4 .d4-dz-head .d4-ph-do > button.d4-btn[data-variant="icon"][aria-haspopup="dialog"] > svg { width: 20px; height: 20px; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-dz-head .d4-ph-do > button.d4-btn[data-variant="icon"][aria-haspopup="dialog"] { display: none; }
+}
+
 /* Dashboard (protótipo .dz-head): busca estreita; o espaço que sobra fica entre o período e as abas */
 @media (min-width: 1280px) {
   .ui-d4 .d4-dz-head .d4-ph-find:has(.d4-per-trigger):has(.d4-ph-search) { justify-content: flex-start; min-width: 0; }
