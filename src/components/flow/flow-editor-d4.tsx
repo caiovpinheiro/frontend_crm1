@@ -132,6 +132,7 @@ function HeaderD4(p: FlowHeaderD4Props) {
   return (
     <D4PageHeader
       as="header"
+      detail
       back={automationsBack}
       title={
         <>
@@ -161,8 +162,8 @@ function HeaderD4(p: FlowHeaderD4Props) {
           )}
         </>
       }
-      tabs={
-        <div className="d4-fx-sub">
+      subtitle={
+        <span className="d4-fx-sub">
           {p.active ? (
             <D4Badge tone="success" icon={<IconPlayerPlay aria-hidden />}>
               Ativa
@@ -182,21 +183,21 @@ function HeaderD4(p: FlowHeaderD4Props) {
             <span>{p.trigger}</span>
           </span>
           {p.runs ? <span className="d4-fx-meta">{p.runs}</span> : null}
-        </div>
+        </span>
       }
       tools={
-        <>
-          <button type="button" className="d4-btn d4-ag-hb d4-fx-sim" data-variant="ghost" aria-label="Simular" disabled={!p.canSimulate} title={p.canSimulate ? undefined : "Adicione um passo para simular"} onClick={p.onSimulate}>
-            <IconDeviceMobile aria-hidden />
-            <span>Simular</span>
+        <button type="button" className="d4-btn d4-ag-hb d4-fx-sim" data-variant="ghost" aria-label="Simular" disabled={!p.canSimulate} title={p.canSimulate ? undefined : "Adicione um passo para simular"} onClick={p.onSimulate}>
+          <IconDeviceMobile aria-hidden />
+          <span>Simular</span>
+        </button>
+      }
+      primary={
+        p.canEdit ? (
+          <button type="button" className="d4-btn d4-ag-hb d4-ag-pub d4-fx-save" aria-disabled={idle || undefined} onClick={idle ? undefined : p.onSave}>
+            {p.saving ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconCheck aria-hidden />}
+            <span>{p.saving ? "Salvando…" : p.dirty ? "Salvar" : "Salvo"}</span>
           </button>
-          {p.canEdit ? (
-            <button type="button" className="d4-btn d4-ag-hb d4-ag-pub d4-fx-save" aria-disabled={idle || undefined} onClick={idle ? undefined : p.onSave}>
-              {p.saving ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconCheck aria-hidden />}
-              <span>{p.saving ? "Salvando…" : p.dirty ? "Salvar" : "Salvo"}</span>
-            </button>
-          ) : null}
-        </>
+        ) : null
       }
       menu={
     <D4Menu className="d4-ag-more d4-au-more" icon={IconDots} label="Mais ações" menuLabel="Mais ações da automação" items={p.menu} />

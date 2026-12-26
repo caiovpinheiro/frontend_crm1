@@ -40,6 +40,13 @@
 .ui-d4 .d4-ph .d4-ph-find .d4-search, .ui-d4 .d4-ph .d4-ph-find .d4-fbtn, .ui-d4 .d4-ph .d4-ph-modes .d4-seg { height: 40px; }
 .ui-d4 .d4-ph > .d4-factive-row { min-width: 0; }
 
+/* cabeçalho de detalhe (protótipo .m1-a-head + .m1-head-main: editor de fluxo e do agente): título em cima e
+   resumo (selos, gatilho, números) numa linha própria, 8px abaixo; voltar e botões no meio da altura */
+.ui-d4 .d4-ph[data-d4-detail] .d4-ph-id { flex-wrap: nowrap; }
+.ui-d4 .d4-ph[data-d4-detail] .d4-ph-back { width: var(--control-h-md); margin-right: 0; }
+.ui-d4 .d4-ph-hm { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.ui-d4 .d4-ph-hm > .d4-ph-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; }
+
 /* desktop (>= 1280): tudo numa linha só; o título cede (reticências) antes de quebrar */
 @media (min-width: 1280px) {
   .ui-d4 .d4-ph-main { flex-wrap: nowrap; }
@@ -51,6 +58,9 @@
   .ui-d4 .d4-ph .d4-ph-tabs > * { flex-wrap: nowrap; margin-bottom: 0; border-bottom: 0; }
   .ui-d4 .d4-ph-do { margin-left: auto; }
   .ui-d4 .d4-ph-search { flex: 1 1 360px; }
+  /* detalhe: o título usa o espaço todo; os botões não cedem */
+  .ui-d4 .d4-ph[data-d4-detail] .d4-ph-id { flex: 1 1 auto; }
+  .ui-d4 .d4-ph[data-d4-detail] .d4-ph-bar { flex: none; }
   /* com seletor de período: a área da busca fica com o espaço que sobra (o título não é espremido por ela)
      e, quando ele é pouco, o período vira só o ícone (o intervalo segue no nome do botão) */
   .ui-d4 .d4-ph-find:has(.d4-per-trigger):has(.d4-ph-search) { position: relative; z-index: 30; min-width: 320px; container: d4-find / inline-size; }
