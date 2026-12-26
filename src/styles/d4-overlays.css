@@ -100,13 +100,30 @@
 }
 
 /* ═══ Confirmação (ui/confirm-d4.tsx; AlertDialog direto ganha só a pele de botão e o foco) ═══
-   Protótipo: .confirm-list d4.html:565-567, dialog alertdialog d4.html:1055-1074. */
-.ui-d4 [data-d4-part="confirm-stack"] { display: flex; align-items: flex-start; gap: 16px; }
-.ui-d4 [data-d4-part="confirm-text"] { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
+   Modelo 1 (sem lista): X do .dlg-close, sem ícone (d4-ag.js confirmDlg). Modelo 2 (com lista): .stack com
+   .tile 48 danger em cima do título, sem X (d4.html:1055-1074); .confirm-list d4.html:565-567. */
+/* Modelo 1: o texto vai até 68px da borda (24 + X de 40 com -8 de margem + 12 de vão). */
+.ui-d4 [data-d4-confirm] [data-d4-part="dlg-flow"]:has(> [data-d4-part="dlg-close"]) [data-d4-part="dlg-head"] { padding-right: 68px; }
+/* Modelo 1, sem nada entre o texto e os botões: 8 + 16 = 24px, como .dlg-head + .dlg-foot (o vão de 16 do dlg-flow sai). */
+.ui-d4 [data-d4-confirm] [data-d4-part="dlg-head"] + [data-d4-part="dlg-close"] + [data-d4-part="dlg-foot"] { margin-top: -16px; }
+/* Botões do .btn do protótipo (14px/500, 0 18px, gap 8; d4-btn-p), sem borda. */
+.ui-d4 [data-d4-confirm] [data-d4-part="dlg-foot"] > .d4-btn-p[data-d4-variant] { border-width: 0; }
+/* Botão extra de quem chama (footerExtra, ex.: Arquivar) no mesmo .btn. */
+.ui-d4 [data-d4-confirm] [data-d4-part="dlg-foot"] > [data-d4-variant]:not(.d4-btn-p) { gap: 8px; padding: 0 18px; border-width: 0; font: 500 0.875rem/1.25rem var(--font-sans); }
+/* Celular: a alça da folha do protótipo (.dlg::before, 8 + 4px) empurra o cabeçalho 12px; X de 44px centrado no de 40 do protótipo. */
+@media (max-width: 760px) {
+  .ui-d4 [data-d4-confirm] [data-d4-part="dlg-flow"] [data-d4-part="dlg-head"] { padding-top: 36px; }
+  .ui-d4 [data-d4-confirm] [data-d4-part="dlg-close"] { top: 26px; }
+}
+.ui-d4 [data-d4-part="confirm-stack"] { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
+/* Título e texto como .dlg-title + .dlg-desc (margin-top 4 do texto, sem vão extra). */
+.ui-d4 [data-d4-part="confirm-text"] { display: flex; flex-direction: column; min-width: 0; }
 .ui-d4 [data-d4-part="confirm-ic"] { display: grid; flex: none; width: 48px; height: 48px; place-items: center; border-radius: 16px; background: var(--status-danger-soft); color: var(--status-danger-fg); }
 .ui-d4 [data-d4-part="confirm-list"] { display: grid; gap: 8px; margin: 0; padding: 14px 16px; border-radius: 16px; background: var(--status-danger-soft); list-style: none; font: var(--d-type-body); }
 .ui-d4 [data-d4-part="confirm-list"] > li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
-.ui-d4 [data-d4-part="confirm-list"] > li > svg { flex: none; margin-top: 2px; color: var(--status-danger-fg); }
+.ui-d4 [data-d4-part="confirm-list"] > li > svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--status-danger-fg); }
+.ui-d4 [data-d4-part="confirm-go-ic"] { display: inline-grid; flex: none; place-items: center; }
+.ui-d4 [data-d4-part="confirm-go-ic"] > svg { width: 20px; height: 20px; }
 .ui-d4 [data-d4-part="confirm-type"] { display: grid; gap: 8px; }
 .ui-d4 [data-d4-part="confirm-type"] input { width: 100%; min-height: var(--d-control); padding: 0 14px; }
 .ui-d4 [data-d4-part="confirm-error"] { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--status-danger-fg); font: var(--d-type-label); }
