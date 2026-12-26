@@ -315,3 +315,5 @@
   .ui-d4 .d4-j2-cftools > .d4-j2-spacer { display: none; }
   .ui-d4 .d4-j2-cfsearch { width: 100%; }
 }
+.ui-d4 .d4-j2-cfsearch .d4-search, .ui-d4 .d4-j2-cfsearch .d4-fbtn { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-j2-cfsearch .d4-fbtn:hover { background: var(--d-field-hover); }
