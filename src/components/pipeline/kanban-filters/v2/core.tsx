@@ -117,29 +117,42 @@ export type SetDraftField = <K extends keyof AdvancedDealFilters>(
 ) => void;
 
 export function useFilterDraft(value: AdvancedDealFilters, onApply: (f: AdvancedDealFilters) => void) {
-  const [draft, setDraft] = React.useState<AdvancedDealFilters>(value);
+  const [draft, setDraftState] = React.useState<AdvancedDealFilters>(value);
+  // Último rascunho, lido de forma síncrona: aplicar o filtro fica no handler, não dentro do
+  // atualizador do setState (o React avisava "Cannot update a component while rendering").
+  // O resultado para o usuário é o mesmo: cada mudança é aplicada sobre a anterior.
+  const draftRef = React.useRef<AdvancedDealFilters>(value);
+  const commit = React.useCallback((next: AdvancedDealFilters) => {
+    draftRef.current = next;
+    setDraftState(next);
+  }, []);
 
   React.useEffect(() => {
-    setDraft(value);
-  }, [value]);
+    commit(value);
+  }, [value, commit]);
+
+  const setDraft = React.useCallback(
+    (action: React.SetStateAction<AdvancedDealFilters>) => {
+      commit(typeof action === "function" ? action(draftRef.current) : action);
+    },
+    [commit],
+  );
 
   const setDraftField: SetDraftField = React.useCallback(
     (key, next) => {
-      setDraft((prev) => {
-        const updated = { ...prev, [key]: next };
-        onApply(updated);
-        return updated;
-      });
+      const updated = { ...draftRef.current, [key]: next };
+      commit(updated);
+      onApply(updated);
     },
-    [onApply],
+    [onApply, commit],
   );
 
   const applyWhole = React.useCallback(
     (next: AdvancedDealFilters) => {
-      setDraft(next);
+      commit(next);
       onApply(next);
     },
-    [onApply],
+    [onApply, commit],
   );
 
   const toggleArray = React.useCallback((prev: string[] | undefined, id: string): string[] | undefined => {
@@ -149,9 +162,9 @@ export function useFilterDraft(value: AdvancedDealFilters, onApply: (f: Advanced
   }, []);
 
   const reset = React.useCallback(() => {
-    setDraft({});
+    commit({});
     onApply({});
-  }, [onApply]);
+  }, [onApply, commit]);
 
   return { draft, setDraft, setDraftField, applyWhole, toggleArray, reset };
 }
@@ -277,6 +290,28 @@ type MultiSelectOption = {
  * Dropdown multi-select para listas nos filtros.
  * Clique no item faz toggle sem fechar o menu.
  */
+/* Protótipo (.b-f2-ddl): só uma lista aberta por vez no filtro; abrir uma fecha a outra. */
+let openInlineList: string | null = null;
+const inlineListSubs = new Set<() => void>();
+function setOpenInlineList(id: string | null) {
+  openInlineList = id;
+  inlineListSubs.forEach((fn) => fn());
+}
+function subscribeInlineList(fn: () => void) {
+  inlineListSubs.add(fn);
+  return () => {
+    inlineListSubs.delete(fn);
+  };
+}
+function useInlineListOpen(id: string): [boolean, (open: boolean) => void] {
+  const current = React.useSyncExternalStore(subscribeInlineList, () => openInlineList, () => null);
+  React.useEffect(() => () => {
+    if (openInlineList === id) setOpenInlineList(null);
+  }, [id]);
+  const setOpen = React.useCallback((open: boolean) => setOpenInlineList(open ? id : openInlineList === id ? null : openInlineList), [id]);
+  return [current === id, setOpen];
+}
+
 export function MultiSelectDropdown({
   options,
   selected,
@@ -298,8 +333,8 @@ export function MultiSelectDropdown({
 }) {
   const [search, setSearch] = React.useState("");
   const d4 = useUiD4Active();
-  const [inlineOpen, setInlineOpen] = React.useState(false);
   const listId = React.useId();
+  const [inlineOpen, setInlineOpen] = useInlineListOpen(listId);
   const portalContainer = useModalPortalContainer();
   const selectedSet = React.useMemo(() => new Set(selected), [selected]);
 
@@ -339,7 +374,7 @@ export function MultiSelectDropdown({
           aria-expanded={inlineOpen}
           aria-controls={listId}
           onClick={() => {
-            setInlineOpen((o) => !o);
+            setInlineOpen(!inlineOpen);
             setSearch("");
           }}
         >
