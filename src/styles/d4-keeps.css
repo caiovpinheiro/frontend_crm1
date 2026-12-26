@@ -154,7 +154,8 @@
 .ui-d4 .d4-kn-title { width: 100%; min-width: 0; height: 36px; padding: 4px 0; border: 0; border-radius: 8px; background: transparent; color: var(--foreground); font: 700 1.375rem/1.75rem var(--font-sans); letter-spacing: var(--d-tracking-display, normal); }
 .ui-d4 .d4-kn .d4-kn-title { background: transparent; }
 .ui-d4 .d4-kn-title::placeholder { color: var(--muted-foreground); opacity: 1; }
-.ui-d4 .d4-kn-title:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+/* Título é texto solto (protótipo .c2-n-title, sem caixa nem anel; o cursor marca o foco); a caixa com anel é a do texto. */
+.ui-d4 .d4-kn-title:focus-visible { outline: none; }
 .ui-d4 .d4-kn-tb { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; align-self: flex-start; max-width: 100%; padding: 4px; border-radius: var(--radius-control); background: color-mix(in oklab, var(--foreground) 7%, transparent); }
 .ui-d4 .d4-kn-tb-btn { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--foreground); font: 600 0.9375rem/1 var(--font-sans); cursor: pointer; }
 .ui-d4 .d4-kn-tb-btn:hover:not(:disabled) { background: color-mix(in oklab, var(--foreground) 9%, transparent); }
@@ -170,7 +171,7 @@
 .ui-d4 .d4-kn-linkrow > .d4-kn-linkin { flex: 1 1 240px; min-width: 0; height: 40px; padding: 0 14px; border-radius: var(--radius-control); font: var(--d-type-body); }
 .ui-d4 .d4-kn-ed { min-width: 0; margin-top: -4px; }
 .ui-d4 .d4-kn-rich { min-height: 120px; padding: 6px 2px; border-radius: 8px; background: transparent; color: var(--foreground); font: var(--d-type-message); overflow-wrap: anywhere; }
-.ui-d4 .d4-kn-rich:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 4px; }
+.ui-d4 .d4-kn-rich:focus { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 4px; }
 .ui-d4 .d4-kn-rich p { margin: 0 0 8px; }
 .ui-d4 .d4-kn-rich > :last-child { margin-bottom: 0; }
 .ui-d4 .d4-kn-rich a { color: var(--primary-text); text-decoration: underline; }

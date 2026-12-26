@@ -190,6 +190,8 @@ function EditorBody(p: KeepEditorDialogD4Props & { isNew: boolean; dirty: boolea
   const editor = useEditor({
     immediatelyRender: false,
     extensions,
+    // Como no protótipo: nota que já existe abre com o cursor no fim do texto; nota nova, no título.
+    autofocus: isNew ? false : "end",
     content: initialDoc?.type === "doc" ? initialDoc : EMPTY_KEEP_DOC,
     onUpdate: ({ editor: ed }) => {
       setContent(ed.getJSON() as KeepDoc);
@@ -201,6 +203,7 @@ function EditorBody(p: KeepEditorDialogD4Props & { isNew: boolean; dirty: boolea
         role: "textbox",
         "aria-multiline": "true",
         "aria-label": "Texto da nota",
+        ...(isNew ? {} : { "data-autofocus": "" }),
       },
     },
   });
