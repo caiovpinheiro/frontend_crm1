@@ -40,13 +40,16 @@ const styleOf = (html: string) => html.match(/class="[^"]*d4-dl[^"]*"[\s\S]*?sty
 describe("DealListTable D4", () => {
   it("colunas fluidas em variáveis, com as grades sem as colunas que o protótipo esconde", () => {
     ui.d4 = true;
-    const html = renderStatic(<DealListTable deals={[deal]} />);
+    // Aba Todos: com a coluna Status (na aba Abertos ela não existe, como no protótipo).
+    const html = renderStatic(<DealListTable deals={[deal]} statusTab="todos" />);
     expect(html).toMatch(/class="[^"]*\bd4-dl\b/);
     const style = styleOf(html);
     expect(style).toMatch(/--d4-dl-cols:52px minmax\(200px, \d+fr\)/);
     const tracks = (name: string) =>
       (style.match(new RegExp(`${name}:([^;]*)`))?.[1].match(/minmax/g) ?? []).length;
     expect(tracks("--d4-dl-cols")).toBe(8);
+    const abertos = styleOf(renderStatic(<DealListTable deals={[deal]} statusTab="abertos" />));
+    expect((abertos.match(/--d4-dl-cols:([^;]*)/)?.[1].match(/minmax/g) ?? []).length).toBe(7);
     expect(tracks("--d4-dl-cols-lg")).toBe(7);
     expect(tracks("--d4-dl-cols-md")).toBe(5);
     expect(tracks("--d4-dl-cols-sm")).toBe(4);

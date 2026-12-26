@@ -388,7 +388,12 @@
 .ui-d4 .d4-kc-auto[data-paused] > svg { color: var(--status-warning-fg); }
 .ui-d4 .d4-kc-auto-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-kc-auto > .d4-meta { flex: none; font-variant-numeric: tabular-nums; }
-.ui-d4 .d4-deal-days { margin-left: auto; white-space: nowrap; }
+.ui-d4 .d4-deal-days { margin-left: auto; white-space: nowrap; flex: none; }
+/* rodapé do card: o responsável encolhe com reticências e os dias ficam inteiros à direita (sem sobrepor) */
+.ui-d4 .d4-deal-foot > .d4-deal-own { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.ui-d4 .d4-deal-own > * { min-width: 0; max-width: 100%; }
+.ui-d4 .d4-deal-own .d4-owner { min-width: 0; overflow: hidden; }
+.ui-d4 .d4-deal-own .d4-owner > span:not(.d4-owner-none):not(.d4-sr) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-deal > .d4-tags { flex-wrap: nowrap; height: var(--d4-kc-tags); align-items: center; }
 .ui-d4 .d4-deal > .d4-tags .d4-tag { max-width: 120px; white-space: nowrap; }
 .ui-d4 .d4-deal > .d4-tags .d4-btn[data-variant="icon"] { width: 28px; height: 28px; }
@@ -1230,7 +1235,7 @@
 .ui-d4 .d4-dws-acts { display: flex; flex: none; align-items: center; gap: 8px; margin-top: 8px; }
 .ui-d4 .d4-dws-more button { width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--ctl-shadow); color: var(--foreground); }
 .ui-d4 .d4-dws-more button:hover { background: var(--ctl-bg-hover); }
-.ui-d4 .d4-dws-grid { column-gap: 6px; }
+.ui-d4 .d4-dws-grid { column-gap: 2px; } /* + alça de 16 px = vão de 20 px (protótipo .b-dws-grid) */
 .ui-d4 .d4-dws-side { gap: 14px; padding: 20px; border: 0; border-radius: 28px; background: var(--card); box-shadow: var(--d-card-shadow); backdrop-filter: none; }
 .ui-d4 .d4-dws-side > div { padding: 0; }
 .ui-d4 .d4-dws-side > div:first-child { display: flex; flex-direction: column; gap: 14px; }
@@ -1392,15 +1397,8 @@
    Faixa de etapas em chips, fila com o item de conversa da Inbox (.d4-cvi) e
    os dados do negócio, conversa no cartão da página do negócio (.d4-dws-c). */
 .ui-d4 .d4-fl-bar { display: flex; flex: none; align-items: center; gap: 4px 16px; min-width: 0; margin-bottom: 12px; }
-.ui-d4 .d4-fl-tools { display: flex; flex: none; align-items: center; gap: 8px; margin-left: auto; }
 @media (max-width: 767px) {
-  /* uma linha: etapas rolam (o total vai na pílula marcada); ordenar e atualizar ficam em ícone à direita */
   .ui-d4 .d4-fl-bar { gap: 8px; }
-  .ui-d4 .d4-fl-tools > .d4-flq-sum { display: none; }
-  .ui-d4 .d4-fl-tools .d4-flq-sortw > .d4-flq-sort { flex: none; justify-content: center; width: 44px; height: 44px; padding: 0; }
-  .ui-d4 .d4-fl-tools .d4-flq-sort > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .ui-d4 .d4-fl-tools .d4-flq-sort > svg { width: 20px; height: 20px; }
-  .ui-d4 .d4-fl-tools .d4-flq-sort > svg:last-child { display: none; }
 }
 @media (min-width: 768px) { .ui-d4 .d4-flr-v { display: none; } }
 .ui-d4 .d4-flr-v { font-variant-numeric: tabular-nums; }
@@ -1415,18 +1413,18 @@
 .ui-d4 .d4-flr-all { width: 18px; height: 18px; margin: 0 3px; flex: none; }
 .ui-d4 .d4-flr-n { white-space: nowrap; }
 
+/* Larguras com as alças de redimensionar (protótipo d4-rs.css): --rs-flq (fila, 280–560) e --rs-flp (detalhes, 320–560);
+   a conversa nunca fica abaixo de 400 px (360 px no tablet). Sem largura escolhida, valem as do protótipo. */
 @media (min-width: 768px) and (max-width: 1023px) {
-  .ui-d4 .d4-fl-main { grid-template-columns: minmax(320px, 38%) minmax(0, 1fr); }
+  .ui-d4 .d4-fl-main { grid-template-columns: max(280px, min(var(--rs-flq, max(320px, 38%)), calc(100% - 360px - var(--d-gap)))) minmax(0, 1fr); }
 }
 @media (min-width: 1024px) {
-  .ui-d4 .d4-fl-main { grid-template-columns: clamp(380px, 29vw, 440px) minmax(0, 1fr) minmax(0px, 0px); column-gap: var(--d-gap); }
-  .ui-d4 .d4-fl-main[data-panel] { grid-template-columns: clamp(300px, calc(100vw / var(--v2-scale, 1) - 932px), 420px) minmax(0, 1fr) minmax(360px, 360px); }
+  .ui-d4 .d4-fl-main { --d4-flp-w: max(320px, min(var(--rs-flp, 360px), 560px)); grid-template-columns: max(280px, min(var(--rs-flq, clamp(380px, 29vw, 440px)), calc(100% - 400px - 2 * var(--d-gap)))) minmax(0, 1fr) minmax(0px, 0px); column-gap: var(--d-gap); }
+  .ui-d4 .d4-fl-main[data-panel] { grid-template-columns: max(280px, min(var(--rs-flq, clamp(300px, calc(100vw / var(--v2-scale, 1) - 932px), 420px)), calc(100% - 400px - 2 * var(--d-gap) - var(--d4-flp-w)))) minmax(0, 1fr) var(--d4-flp-w); }
+  .ui-d4 .d4-fl-main > .d4-fl-aside { width: auto; }
 }
 
 .ui-d4 .d4-flq-col { gap: 12px; }
-/* 15px: com a escala da página (0,875) chega a ~13px na tela */
-.ui-d4 .d4-flq-sum { flex: none; margin: 0; color: var(--foreground); font: 600 0.9375rem/1.375rem var(--font-sans); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.ui-d4 .d4-flq-sum-l { font-weight: 400; }
 .ui-d4 .d4-flq-sortw { display: flex; flex: 1; min-width: 0; }
 .ui-d4 .d4-flq-sort { flex: 1; justify-content: flex-start; min-width: 0; }
 .ui-d4 .d4-flq-sort > span { flex: 1; min-width: 0; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
@@ -1453,24 +1451,13 @@
 .ui-d4 .d4-flq-move:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-flq-move:disabled { cursor: default; opacity: 0.6; }
 
-.ui-d4 .d4-fl-chat { padding-top: 4px; }
 .ui-d4 .d4-fl-empty { display: grid; flex: 1; place-items: center; padding: 24px; }
-/* Barra "Voltar para a fila" só no celular (o display venceria o md:hidden). */
-@media (max-width: 767px) {
-  .ui-d4 .d4-fl-mback { display: flex; flex: none; padding: 4px 0 8px; }
-}
-.ui-d4 .d4-fl-aside { border-radius: 20px; }
-/* Flow: a conversa leva mais botões que a Inbox (ocultar eventos, conversas
-   do contato). Sem espaço, o nome fica legível e os botões descem de linha. */
-.ui-d4 .d4-fl-chat .d4-ix-head { flex-wrap: wrap; row-gap: 8px; }
-.ui-d4 .d4-fl-chat .d4-ix-who { flex: 1 1 140px; }
-.ui-d4 .d4-fl-chat .d4-ix-acts { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+.ui-d4 .d4-fl-aside { border-radius: 28px; }
+/* Flow (protótipo `.b-fl-chead`): cabeçalho da Inbox numa linha; o ⋯ leva ocultar eventos e conversas do contato. */
 @container d4conv (max-width: 720px) {
   .ui-d4 .d4-fl-chat .d4-ix-resolve { width: 36px; padding: 0; }
-  .ui-d4 .d4-fl-chat .d4-ix-resolve-x, .ui-d4 .d4-fl-chat .d4-ix-side-x { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-fl-chat .d4-ix-resolve-x { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-/* "Negócio" no Flow é um alternador (aria-pressed); na Inbox, aria-expanded. */
-.ui-d4 .d4-fl-chat .d4-ix-side[aria-pressed="true"] { background: var(--d-selected); color: var(--primary-text); }
 
 /* ===== Configurações: moldura (protótipo d4-b.js settingsPage / d4-b.css ".b-set") =====
    Menu sempre visível ao lado do conteúdo, em grupos; cada coluna rola sozinha. */

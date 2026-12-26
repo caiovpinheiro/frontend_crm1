@@ -142,7 +142,7 @@ interface ChatAreaProps {
    * linha de canal/Nº/departamento e ações) e as abas numa linha embaixo
    * (`ix-tabs`). Só a Inbox liga; sem isto o cabeçalho clássico fica igual.
    */
-  d4?: { sub?: React.ReactNode; onBack?: () => void } | null
+  d4?: { sub?: React.ReactNode; onBack?: () => void; inline?: boolean } | null
   /**
    * "Fulano está digitando…" ao lado do avatar no header (evento SSE
    * `typing`, ver `useConversationTyping`). `null`/vazio esconde.
@@ -875,7 +875,7 @@ export function ChatArea({
               size="md"
               srLabel={false}
             />
-            <div className="d4-ix-who">
+            <div className="d4-ix-who" data-inline={d4.inline || undefined}>
               <h2>{contact.name}</h2>
               {d4.sub ? <div>{d4.sub}</div> : null}
             </div>

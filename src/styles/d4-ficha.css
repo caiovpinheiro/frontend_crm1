@@ -14,6 +14,12 @@
 .ui-d4 .d4-ficha-quick > .d4-btn { height: 32px; background: var(--secondary); box-shadow: none; text-decoration: none; }
 .ui-d4 .d4-ficha-quick > .d4-btn:hover { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-ficha-quick > .d4-btn:disabled { opacity: 0.5; }
+/* ≡ do protótipo (`.so-open`, btn-ghost btn-icon btn-sm): 32×32 sem fundo, empurrado para a direita da linha. */
+.ui-d4 .d4-ficha-quick > .d4-btn.d4-ficha-so { width: 32px; margin-left: auto; padding: 0; background: transparent; }
+.ui-d4 .d4-ficha-quick > .d4-btn.d4-ficha-so:hover { background: var(--d-chrome-hover); }
+.ui-d4 .d4-ficha-quick > .d4-btn.d4-ficha-so[aria-pressed="true"] { background: var(--d-selected); color: var(--primary-text); }
+/* Organizando: as alças de arrastar ficam à vista (sem precisar do hover). */
+.ui-d4 .d4-ficha-stack[data-d4-organize] .d4-ficha-grip { opacity: 1; }
 
 /* ── Cabeçalho do contato (`.aside-head`) ── */
 .ui-d4 .d4-ficha-head { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
@@ -57,7 +63,10 @@
 .ui-d4 .d4-ficha-item:last-child { padding-bottom: 0; }
 .ui-d4 .d4-ficha-item[data-dragging] > .d4-ficha-blk { box-shadow: var(--elev-4); }
 
-/* ── Bloco (`.blk`): branco do cartão com o fio do divisor, como já era (pedido do dono) ── */
+/* ── Bloco (`.blk`): branco do cartão com o fio do divisor, como já era (pedido do dono) ──
+   A cor dos blocos (Próxima ação, Negócio…) está só nesta regra: o protótipo `.blk` (d4.html l.814) usa
+   cinza-claro preenchido sem borda; se o dono escolher o cinza, troque aqui por
+   `background: var(--d-work); box-shadow: none;`. Inbox, Flow e página do negócio. */
 .ui-d4 .d4-ficha-blk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; padding: 14px; border: 0; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--d-divider); }
 .ui-d4 .d4-ficha-blk-head { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 24px; }
 .ui-d4 .d4-ficha-blk-head > h2 { display: flex; flex: 0 1 auto; align-items: center; gap: 8px; min-width: 0; margin: 0; color: var(--muted-foreground); font: 600 0.8125rem/1.125rem var(--font-sans); }
@@ -141,6 +150,63 @@
 .ui-d4 .d4-ficha-morebtn:hover { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-ficha-morebtn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-ficha-morebtn > svg { flex: none; width: 16px; height: 16px; }
+
+/* ── Painel "Campos do negócio" (protótipo `.f1-sec.f1-sec-ix`, o mesmo na Inbox, no Flow e na página do negócio) ──
+   Bloco tingido (--d-canvas, raio 16, 14 de padding); dentro, a caixa branca com as linhas de 61 px
+   (6 + rótulo 16 + valor 32 + 6 + divisor 1). Cabeçalho sem seta: ícone, título e engrenagem. */
+.ui-d4 .d4-ficha-blk.d4-ficha-cf { background: var(--d-canvas); box-shadow: none; }
+.ui-d4 .d4-ficha-cf .d4-ficha-blk-head { min-height: 32px; gap: 8px; }
+.ui-d4 .d4-ficha-cf .d4-ficha-blk-head > h2 { flex: 1 1 auto; }
+/* Protótipo (`.blk h3 > :last-child { margin-left: auto }`): o título fica junto da engrenagem, o ícone à esquerda. */
+.ui-d4 .d4-ficha-cf .d4-ficha-blk-head > h2 > span:last-child { margin-left: auto; }
+.ui-d4 .d4-ficha-cf .d4-ficha-blk-head > .d4-ficha-acts { margin: 0; }
+.ui-d4 .d4-ficha-cf .d4-ficha-c { display: grid; gap: 10px; min-width: 0; }
+.ui-d4 .d4-ficha-cf .d4-ficha-flds { border-radius: 16px; background: var(--card); overflow: hidden; }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld { gap: 0; padding: 6px 4px 6px 12px; }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld[data-missing] { background: var(--status-warning-soft); }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld > dt { align-items: center; }
+.ui-d4 .d4-ficha-cf .d4-ficha-req { margin-left: 2px; }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld > dd { min-height: 32px; flex-wrap: nowrap; }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld-edit { margin: 0 0 0 auto; }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld-edit[data-d4-add] { color: var(--primary-text); }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld > dd .group > span[data-legend-measure] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; font: inherit; text-align: left; }
+.ui-d4 .d4-ficha-cf .d4-ficha-morebtn { margin-left: 0; }
+.ui-d4 .d4-ficha-alert { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--status-warning-soft); color: var(--foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-ficha-alert > svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--status-warning-fg); }
+.ui-d4 .d4-ficha-alert > span { min-width: 0; overflow-wrap: anywhere; }
+/* Página do negócio (protótipo `.f1-sec.f1-sec-side`): cartão branco (raio 20, padding 20, 16 entre as partes);
+   cabeçalho em grade (ícone 20 · título 16/600 · engrenagem 32) com "N de N preenchidos" embaixo; caixa cinza
+   (--d-field, raio 16) e linhas de 65 px (8/8/8/14, ícone do tipo 16 antes do rótulo 12/16, valor 15/22 500). */
+.ui-d4 .d4-ficha-blk.d4-ficha-cf-page { gap: 16px; padding: 20px; border-radius: 20px; background: var(--card); box-shadow: var(--d-card-shadow); }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-blk-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-blk-head > h2 { grid-column: 1; grid-row: 1; gap: 8px; color: var(--foreground); font: 600 1rem/1.375rem var(--font-sans); }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-blk-head > h2 > span:last-child { margin-left: 0; }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-blk-head .d4-ficha-ic > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-blk-head > .d4-ficha-acts { grid-column: 2; grid-row: 1; }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-blk-head > .d4-ficha-meta { grid-column: 1 / -1; grid-row: 2; }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-meta > .d4-ficha-cf-count { min-height: 0; padding: 0; background: transparent; color: var(--muted-foreground); font: 400 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-flds { background: var(--d-field); }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-fld { padding: 8px 8px 8px 14px; }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-fld > dt { gap: 0; font: 400 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-ficha-cf-page .d4-ficha-fld > dd { font: 500 0.9375rem/1.375rem var(--font-sans); }
+.ui-d4 .d4-ficha-cf-page .d4-fv-opt { background: var(--card); }
+.ui-d4 .d4-ficha-fld-ic { display: inline-flex; flex: none; margin-right: 8px; }
+.ui-d4 .d4-ficha-fld-ic > svg { width: 16px; height: 16px; }
+/* Valor por tipo (d4-field-value.tsx; protótipo `.f1-bool`, `.f1-opt`, `.f1-link`, `.badge[data-tone=warning]`). */
+.ui-d4 .d4-fv-bool { display: inline-flex; align-items: center; gap: 6px; }
+.ui-d4 .d4-fv-bool > svg { flex: none; width: 16px; height: 16px; color: var(--muted-foreground); }
+.ui-d4 .d4-fv-bool[data-on="true"] > svg { color: var(--status-success-fg); }
+.ui-d4 .d4-fv-opts { display: inline-flex; flex-wrap: nowrap; gap: 4px; min-width: 0; }
+.ui-d4 .d4-fv-opt { display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--d-work); color: var(--foreground); font: 500 0.75rem/1rem var(--font-sans); white-space: nowrap; }
+.ui-d4 a.d4-fv-link { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; border-radius: 8px; color: var(--primary-text); text-decoration: underline; text-underline-offset: 3px; }
+.ui-d4 a.d4-fv-link > svg { flex: none; width: 16px; height: 16px; }
+.ui-d4 a.d4-fv-link > span:not(.d4-sr) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 a.d4-fv-link:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-fv-missing { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0 10px; border-radius: var(--radius-pill); background: var(--status-warning-soft); color: var(--status-warning-fg); font: 500 0.75rem/1rem var(--font-sans); font-style: normal; }
+.ui-d4 .d4-fv-missing > svg { flex: none; width: 14px; height: 14px; }
+@media (max-width: 767px), (pointer: coarse) {
+  .ui-d4 .d4-ficha-cf .d4-ficha-fld-edit { margin: 0 0 0 auto; }
+}
 
 /* ── Informação rastreada (tracked-info-section.tsx, mesma peça das duas interfaces) ── */
 .ui-d4 .d4-ficha-track > div { margin: 0; padding: 0; border: 0; }
@@ -239,6 +305,7 @@
   .ui-d4 .d4-ficha-fld > dd .group > button[data-legend-measure] { min-height: 44px; margin-block: -12px; }
   .ui-d4 .d4-ficha-morebtn { min-height: 44px; }
   .ui-d4 .d4-ficha-quick > .d4-btn { min-height: 44px; }
+  .ui-d4 .d4-ficha-quick > .d4-btn.d4-ficha-so { width: 44px; }
   .ui-d4 .d4-ficha-nx .d4-btn { min-height: 44px; }
 }
 

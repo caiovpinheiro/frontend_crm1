@@ -15,7 +15,9 @@ import {
   IconDownload,
   IconFileImport,
   IconGridDots,
+  IconLayoutGrid,
   IconList,
+  IconTable,
   IconLoader2,
   IconPlus,
   IconRotateClockwise,
@@ -50,6 +52,7 @@ import {
   type DealListTab,
 } from "@/components/crm/deal-list-table";
 import { PipelineSearchFilterBar } from "@/components/pipeline/kanban-filters/v2/search-filter-bar";
+import { D4GlobalSearch } from "@/components/crm/d4/d4-segment-chips";
 import { PipelinePeriodCalendar } from "@/components/pipeline/kanban-filters/pipeline-period-calendar";
 import {
   filtersNeedOptions,
@@ -325,6 +328,17 @@ export default function V2PipelineListClientPage() {
     [rows],
   );
 
+  // "N abertos" do resumo D4, só quando a tela sabe o número inteiro: na aba Abertos é o total
+  // do servidor; em Todos, a contagem da aba quando a lista inteira cabe numa página.
+  const openCount =
+    listStatusTab === "abertos"
+      ? listCounting
+        ? null
+        : total
+      : listStatusTab === "todos" && totalKnown && lastPage <= 1
+        ? tabCounts.abertos
+        : null;
+
   const hasActiveFilters = !isEmptyFilters(filters) || !!search.trim();
   const pipelinesEmpty =
     pipelinesQuery.isFetched && pipelines.length === 0;
@@ -369,6 +383,7 @@ export default function V2PipelineListClientPage() {
         header={
         <PipelineHeader
           activeView="list"
+          globalSearch={d4 ? <D4GlobalSearch /> : undefined}
           // Só a nova interface mostra o botão; na atual, "Adicionar negócio" segue no menu.
           onNewDeal={() => setAddOpen(true)}
           onViewChange={(view) => {
@@ -397,6 +412,12 @@ export default function V2PipelineListClientPage() {
                       </>
                     )}
                   </span>
+                  {/* Protótipo: "N abertos" (o "R$ em aberto" precisa de total do backend; não somamos só a página). */}
+                  {openCount != null ? (
+                    <span className="d4-psum-i">
+                      <strong>{openCount.toLocaleString("pt-BR")}</strong> {openCount === 1 ? "aberto" : "abertos"}
+                    </span>
+                  ) : null}
                 </p>
               </>
             ) : (
@@ -446,6 +467,7 @@ export default function V2PipelineListClientPage() {
               onSortKeyChange={setSortKey}
               placeholder="Buscar por título, contato, CPF, RGM…"
               pipelineId={pipelineId}
+              matchCount={listCounting ? null : total}
               boardStages
               onFilterPanelOpenChange={setFilterPanelOpen}
               onPickDeal={(deal) => {
@@ -471,7 +493,17 @@ export default function V2PipelineListClientPage() {
                   currentUserId={(session?.user as { id?: string } | undefined)?.id}
                 />
               </span>
-              <ViewToggle value={view} onChange={setView} />
+              {/* Protótipo `.b-lview`: Cards | Tabela com texto (some no celular, onde a lista é sempre de cartões). */}
+              <div className="d4-seg d4-lview" role="group" aria-label="Modo de visualização">
+                <button type="button" className="d4-seg-item" aria-pressed={view === "cards"} onClick={() => setView("cards")}>
+                  <IconLayoutGrid aria-hidden="true" />
+                  <span>Cards</span>
+                </button>
+                <button type="button" className="d4-seg-item" aria-pressed={view === "tabela"} onClick={() => setView("tabela")}>
+                  <IconTable aria-hidden="true" />
+                  <span>Tabela</span>
+                </button>
+              </div>
             </>
           }
           tabsOverride={
@@ -683,9 +715,11 @@ function ListActionsMenu({
 }) {
   const canImport = useCan("deal:import");
   const canExport = useCan("deal:export");
+  // D4: menu do protótipo (`[data-b=pipe-actions]` na Lista): 5 itens iguais, sem destaque nem separador.
+  const d4 = useUiD4Active();
 
   const items: PageActionsMenuItem[] = [
-    { icon: <IconPlus size={14} stroke={2.6} />, label: "Adicionar negócio", onClick: onAdd, primary: true },
+    { icon: <IconPlus size={14} stroke={2.6} />, label: "Adicionar negócio", onClick: onAdd, primary: d4 ? false : true },
     ...(canImport
       ? [{ icon: <IconFileImport size={13} />, label: "Importar", onClick: onImport }]
       : []),
@@ -697,7 +731,7 @@ function ListActionsMenu({
       icon: <IconSettings size={13} />,
       label: "Configuração da lista",
       onClick: onColumns,
-      divider: true,
+      divider: !d4,
     },
   ];
 

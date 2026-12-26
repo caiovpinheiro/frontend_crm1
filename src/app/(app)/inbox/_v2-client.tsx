@@ -1110,7 +1110,11 @@ export default function InboxV2ClientPage({
           d4Ui
             ? {
                 sub: d4ConversationSub,
-                onBack: layout === "mobile" ? closeActiveConversation : undefined,
+                // Celular com a folha do negócio aberta: Voltar fecha a folha primeiro (protótipo).
+                onBack:
+                  layout === "mobile"
+                    ? () => (mobilePaneTab === "negocio" ? setMobilePaneTab("chat") : closeActiveConversation())
+                    : undefined,
               }
             : null
         }
@@ -1364,7 +1368,12 @@ export default function InboxV2ClientPage({
         contactTags={contactDetail?.tags}
         collapsed={isTablet ? false : effectiveAsideCollapsed}
         onToggleCollapse={() =>
-          isTablet ? setTabletDrawerOpen(false) : setAsideCollapsed((v) => !v)
+          // D4 no celular: o Fechar do painel fecha a folha do negócio (volta à conversa).
+          d4Ui && layout === "mobile"
+            ? setMobilePaneTab("chat")
+            : isTablet
+              ? setTabletDrawerOpen(false)
+              : setAsideCollapsed((v) => !v)
         }
         conversationChannel={activeRow.channel}
         d4Pin={d4Ui && layout !== "mobile" ? { pinned: d4AsidePinned, onToggle: toggleD4AsidePin } : undefined}

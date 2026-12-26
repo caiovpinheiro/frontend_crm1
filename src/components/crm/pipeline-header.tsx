@@ -223,7 +223,8 @@ export function PipelineHeader({
     return (
       <D4PageHeader
         as="header"
-        className="d4-pipe-head"
+        // Lista (protótipo): sempre em 2 linhas — título, funil, resumo, Novo e ⋯; embaixo busca, filtros e visões.
+        className={cn("d4-pipe-head", activeView === "list" && "d4-pipe-list")}
         title="Pipeline"
         accessory={titleAccessory}
         globalSearch={globalSearch}

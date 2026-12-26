@@ -46,7 +46,7 @@ import { PageTourButton, startPageTour } from "@/features/product-tour";
 import { KanbanColumn } from "@/components/crm/kanban-column";
 import { DealCard } from "@/components/crm/deal-card";
 import { DealCardD4, DealCardD4TagsTrigger } from "@/components/crm/deal-card-d4";
-import { D4OwnerEmptyPill, D4OwnerPill, D4State, type D4StageTone } from "@/components/crm/d4";
+import { D4MenuPopup, D4OwnerEmptyPill, D4OwnerPill, D4State, type D4MenuItem, type D4StageTone } from "@/components/crm/d4";
 import { formatBrlD4, formatBrlWholeD4 } from "@/components/crm/d4/format";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { DealStageD4 } from "@/components/crm/deal-slots-d4";
@@ -943,6 +943,7 @@ export default function KanbanV2ClientPage({
           (dealDetail as { lostReason?: string | null }).lostReason ?? null,
         tracked: pickTrackedAttribution(dealContact),
         createdAt: dealDetail.createdAt ?? null,
+        stageEnteredAt: (dealDetail as { stageEnteredAt?: string | null }).stageEnteredAt ?? null,
       };
     }
 
@@ -1533,6 +1534,7 @@ export default function KanbanV2ClientPage({
               requireTabulationOnClose={dealConversationRequiresTabulation}
               showTabs={false}
               d4={d4Ui}
+              d4HeadInline
               headerActionsSlot={
                 <>
                   {/* Quem mais está neste negócio — ao lado do botão de ligação. */}
@@ -1781,6 +1783,8 @@ export default function KanbanV2ClientPage({
               entityId: f._eid,
               highlightRules: f.highlightRules ?? null,
               highlight: f.highlight ?? null,
+              // Obrigatório: só quando a API devolver (ponto de backend).
+              required: (f as { required?: boolean }).required === true,
             }));
         })()}
         connection={dealConnection}
@@ -3009,7 +3013,73 @@ interface PipelineKebabMenuProps {
   onTour?: () => void;
 }
 
-function PipelineKebabMenu({
+function PipelineKebabMenu(props: PipelineKebabMenuProps) {
+  const d4 = useUiD4Active();
+  return d4 ? <PipelineKebabMenuD4 {...props} /> : <PipelineKebabMenuClassic {...props} />;
+}
+
+/** Âncora visível do kebab (`data-pipeline-kebab-trigger`): um só botão à vista no cabeçalho. */
+function visibleKebabTrigger(fallback: React.RefObject<HTMLButtonElement | null>): HTMLElement | null {
+  const nodes = document.querySelectorAll<HTMLElement>("[data-pipeline-kebab-trigger]");
+  for (const el of Array.from(nodes)) {
+    if (el.offsetParent !== null) return el;
+  }
+  return fallback.current;
+}
+
+/**
+ * Nova interface (D4): o ⋯ do Kanban no menu do protótipo (`[data-b=pipe-actions]`, 248 px, itens de 44):
+ * Adicionar negócio · Selecionar… · Dados (Importar planilha, Exportar CSV) · Canais do funil · Configurar pipeline.
+ * Mesmas ações e permissões do menu da interface atual; o tour fica por último.
+ */
+function PipelineKebabMenuD4({
+  open,
+  anchorRef,
+  onNewDeal,
+  onImport,
+  onExport,
+  onChannels,
+  onSettings,
+  selectionMode,
+  onToggleSelectionMode,
+  onClose,
+  onTour,
+}: PipelineKebabMenuProps) {
+  const canImport = useCan("deal:import");
+  const canExport = useCan("deal:export");
+  const anchor = useMemo<React.RefObject<HTMLElement | null>>(
+    () => ({
+      get current() {
+        return typeof document === "undefined" ? null : visibleKebabTrigger(anchorRef);
+      },
+    }),
+    [anchorRef],
+  );
+  if (!open) return null;
+  const items: D4MenuItem[] = [
+    ...(onNewDeal ? [{ label: "Adicionar negócio", icon: IconPlus, onSelect: onNewDeal }] : []),
+    { label: selectionMode ? "Sair da seleção" : "Selecionar…", icon: IconCheckbox, onSelect: onToggleSelectionMode },
+    ...(canImport ? [{ label: "Importar planilha", icon: IconUpload, onSelect: onImport, group: "Dados" }] : []),
+    ...(canExport ? [{ label: "Exportar CSV", icon: IconDownload, onSelect: onExport, group: "Dados" }] : []),
+    { label: "Canais do funil", icon: IconAntenna, onSelect: onChannels, separated: true },
+    { label: "Configurar pipeline", icon: IconSettings, onSelect: onSettings },
+    ...(onTour ? [{ label: "Fazer tour desta página", icon: IconHelpCircle, onSelect: onTour, separated: true }] : []),
+  ];
+  return (
+    <D4MenuPopup
+      anchor={anchor}
+      align="end"
+      label="Mais ações do funil"
+      items={items}
+      onClose={(refocus) => {
+        onClose();
+        if (refocus) anchor.current?.focus();
+      }}
+    />
+  );
+}
+
+function PipelineKebabMenuClassic({
   open,
   anchorRef,
   onNewDeal,

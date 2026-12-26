@@ -91,7 +91,8 @@ export function InboxContactAside({
   } = firstDeal;
 
   const d4 = useUiD4Active();
-  // D4 no celular: a ficha é a aba inteira e sai pelo "Chat"; fechá-la deixaria a tela vazia.
+  // D4 no celular: a ficha abre como folha sobre a conversa (protótipo), com o Fechar no cartão
+  // azul (volta à conversa). Sem recolher: a folha é a ficha inteira.
   const fullPane = useViewportLayout() === "mobile" && d4;
   const StageSlot = d4 ? InboxDealStageD4 : InboxDealStageSlot;
   const DealTags = d4 ? DealTagsD4 : DealTagsTray;
@@ -216,7 +217,7 @@ export function InboxContactAside({
         ) : null
       }
       collapsed={fullPane ? false : collapsed}
-      onToggleCollapse={fullPane ? undefined : onToggleCollapse}
+      onToggleCollapse={onToggleCollapse}
       channel={conversationChannel}
       siteContextNode={
         conversationChannel === "webchat" && conversationId ? (

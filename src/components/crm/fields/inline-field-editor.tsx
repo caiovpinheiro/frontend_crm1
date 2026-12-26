@@ -64,6 +64,8 @@ export interface InlineFieldEditorProps {
   d4Pencil?: boolean;
   /** Mostra isto no lugar do texto do valor (ex.: selo de destaque). Só com valor preenchido. */
   displayNode?: React.ReactNode;
+  /** D4 com `d4Pencil`: mostra isto no lugar do `placeholder` quando não há valor (ex.: selo "Obrigatório"). */
+  d4EmptyNode?: React.ReactNode;
 }
 
 async function saveFieldValue(
@@ -109,6 +111,7 @@ export function InlineFieldEditor({
   label,
   d4Pencil = false,
   displayNode,
+  d4EmptyNode,
 }: InlineFieldEditorProps) {
   const qc = useQueryClient();
   const d4 = useUiD4Active();
@@ -245,8 +248,11 @@ export function InlineFieldEditor({
       );
     }
     const isEmpty = !value?.trim();
+    // D4 com lápis: o lápis (ou "+") é o botão de editar e o valor é só texto, como no protótipo
+    // (o valor pode ser um link, que não cabe dentro de outro botão).
+    const d4Row = d4 && d4Pencil && canEditEntity;
     const displayValue = isEmpty
-      ? placeholder
+      ? (d4Row && d4EmptyNode) || placeholder
       : (displayNode ?? formatDisplayValue(value!, fieldType));
     const name = label ?? fieldId;
 
@@ -260,7 +266,7 @@ export function InlineFieldEditor({
                 "font-display text-[13px] font-bold text-[var(--text-primary)]",
         )}
       >
-        {canEditEntity ? (
+        {canEditEntity && !d4Row ? (
           <button
             type="button"
             ref={triggerRef}
@@ -280,10 +286,12 @@ export function InlineFieldEditor({
           </span>
         )}
         {!isEmpty && <CopyValueButton text={value!} />}
-        {d4 && d4Pencil && canEditEntity ? (
+        {d4Row ? (
           <button
             type="button"
+            ref={triggerRef}
             className="d4-ficha-fld-edit"
+            data-d4-add={isEmpty ? "" : undefined}
             onClick={startEdit}
             aria-label={isEmpty ? `Adicionar valor em ${name}` : `Editar ${name}`}
             title={isEmpty ? "Adicionar valor" : "Editar"}

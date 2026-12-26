@@ -10,12 +10,15 @@ import {
   IconPlayerPause,
   IconPlus,
   IconSettingsAutomation,
+  IconCircleCheck,
+  IconCircleX,
 } from "@tabler/icons-react"
 
 import { cn } from "@/lib/utils"
 import { useJustArrived } from "@/lib/just-arrived"
 import { summarizeSendError } from "@/lib/meta-error-catalog"
 import { StatusTicks } from "@/components/crm/status-ticks"
+import { d4FieldPlainText, d4FieldTypeIcon, d4ParseBool } from "@/components/crm/d4/d4-field-value"
 import { TooltipGlass } from "@/components/crm/tooltip-glass"
 import {
   D4Avatar,
@@ -137,6 +140,17 @@ export const DealCardD4 = memo(function DealCardD4({
   // virava ruído (pedido do dono, 22/12/2026). Ganho e perdido não têm
   // próxima ação (o selo fecha o card).
   const next = open ? deal.nextActivity : undefined
+  // Campos do card: até 2, na ordem que o board mandar, só os que têm valor.
+  const cardChips = (deal.cardFields ?? [])
+    .map((f) => {
+      const text = d4FieldPlainText(f.type, f.value)
+      if (!text) return null
+      const bool = (f.type ?? "").toUpperCase() === "BOOLEAN" ? d4ParseBool(f.value) : null
+      const icon = bool === true ? <IconCircleCheck aria-hidden="true" /> : bool === false ? <IconCircleX aria-hidden="true" /> : d4FieldTypeIcon(f.type)
+      return { fieldId: f.fieldId, label: f.label, text, icon }
+    })
+    .filter((c): c is NonNullable<typeof c> => c !== null)
+    .slice(0, 2)
   const overdue = open && (!!deal.hasOverdueActivity || !!next?.overdue)
   const NextIcon = next ? (NEXT_ICON[next.type?.toUpperCase()] ?? IconCheckbox) : IconCheckbox
   const nextWhen = next ? formatDueD4(next.dueAt, next.overdue) : ""
@@ -280,6 +294,20 @@ export const DealCardD4 = memo(function DealCardD4({
             <span title={next.title}>{next.title}</span>
             {nextWhen ? <span className="d4-meta">{nextWhen}</span> : null}
           </span>
+        </div>
+      ) : null}
+
+      {/* Campos do card (protótipo `D4F.cardFields`, `.f1-chips`): os 2 primeiros campos marcados com valor.
+          Ponto de backend: o board ainda não manda `cardFields`; sem eles a linha não aparece. */}
+      {cardChips.length > 0 ? (
+        <div className="d4-kc-flds">
+          {cardChips.map((c) => (
+            <span key={c.fieldId} className="d4-kc-fld" title={`${c.label}: ${c.text}`}>
+              {c.icon}
+              <span className="d4-kc-fld-k">{c.label}:</span>
+              <span className="d4-kc-fld-v">{c.text}</span>
+            </span>
+          ))}
         </div>
       ) : null}
 
