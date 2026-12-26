@@ -6,6 +6,7 @@ import { Archive, CirclePlay, FolderPlus, Lightbulb, Palette, Pencil, Plus, Tras
 import { toast } from "sonner";
 
 import { EmptyState } from "@/components/crm/empty-state";
+import { PaginationGlass } from "@/components/crm/pagination-glass";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { PageActionsMenu } from "@/components/crm/page-toolbar";
 import { PageChrome } from "@/components/crm/page-header";
@@ -215,23 +216,65 @@ export default function BwipoKeepsClientPage() {
 
   const d4Chip: KeepsChipD4 = folder === "archive" ? "archive" : folder === "trash" ? "trash" : chip === "archive" || chip === "trash" ? "all" : chip;
   const d4Items = useMemo(() => (folder === "notes" ? keepChipFilter(items, d4Chip) : items), [folder, items, d4Chip]);
+  // Rodapé do protótipo (1–N de N keeps, Itens por página, Anterior/Próxima): a API devolve tudo de uma vez,
+  // então só a exibição é paginada aqui.
+  const [d4Per, setD4Per] = useState(50);
+  const [d4PageWanted, setD4Page] = useState(1);
+  const d4Last = Math.max(1, Math.ceil(d4Items.length / d4Per));
+  const d4Page = Math.min(d4PageWanted, d4Last);
+  const d4Start = (d4Page - 1) * d4Per;
+  const d4Shown = useMemo(() => d4Items.slice(d4Start, d4Start + d4Per), [d4Items, d4Start, d4Per]);
   const d4Sections = useMemo<KeepBoardSection[]>(() => {
-    const pin = d4Items.filter((n) => n.pinned);
-    const others = d4Items.filter((n) => !n.pinned);
-    if (d4Chip === "all" && pin.length && others.length) {
+    const pinAll = d4Items.filter((n) => n.pinned).length;
+    const othersAll = d4Items.length - pinAll;
+    const pin = d4Shown.filter((n) => n.pinned);
+    const others = d4Shown.filter((n) => !n.pinned);
+    if (d4Chip === "all" && pinAll && othersAll && (pin.length || others.length)) {
       return [
-        { key: "pinned", label: "Fixadas", notes: pin, header: <KeepsSectionHeadD4 label="Fixadas" count={pin.length} pinned /> },
-        { key: "others", label: "Outras", notes: others, header: <KeepsSectionHeadD4 label="Outras" count={others.length} /> },
+        { key: "pinned", label: "Fixadas", notes: pin, showLabel: pin.length > 0, header: <KeepsSectionHeadD4 label="Fixadas" count={pinAll} pinned /> },
+        { key: "others", label: "Outras", notes: others, showLabel: others.length > 0, header: <KeepsSectionHeadD4 label="Outras" count={othersAll} /> },
       ];
     }
-    return [{ key: d4Chip === "all" ? "others" : d4Chip, label: "", notes: d4Items, showLabel: false }];
-  }, [d4Items, d4Chip]);
+    return [{ key: d4Chip === "all" ? "others" : d4Chip, label: "", notes: d4Shown, showLabel: false }];
+  }, [d4Items, d4Shown, d4Chip]);
+  /** Arrastar numa página: devolve a ordem da página para a lista inteira antes de numerar (mesma chamada da clássica). */
+  const d4Reorder = (secs: Array<{ key: string; notes: KeepNote[] }>) => {
+    const before = d4Items.slice(0, d4Start);
+    const after = d4Items.slice(d4Start + d4Per);
+    const pagePin = secs.find((x) => x.key === "pinned")?.notes ?? [];
+    const pageRest = secs.filter((x) => x.key !== "pinned").flatMap((x) => x.notes);
+    handleNormalReorder([
+      { key: "pinned", notes: [...before.filter((n) => n.pinned), ...pagePin, ...after.filter((n) => n.pinned)] },
+      { key: "others", notes: [...before.filter((n) => !n.pinned), ...pageRest, ...after.filter((n) => !n.pinned)] },
+    ]);
+  };
+  const d4Foot =
+    d4 && !categoriesMode && d4Items.length > 0 ? (
+      <PaginationGlass
+        variant="d4"
+        total={d4Items.length}
+        entityLabel="keeps"
+        entitySingular="keep"
+        page={d4Page}
+        lastPage={d4Last}
+        canPrev={d4Page > 1}
+        canNext={d4Page < d4Last}
+        onPrev={() => setD4Page(d4Page - 1)}
+        onNext={() => setD4Page(d4Page + 1)}
+        perPage={d4Per}
+        onPerPageChange={(v) => {
+          setD4Per(v);
+          setD4Page(1);
+        }}
+      />
+    ) : null;
   const d4Counts: Partial<Record<KeepsChipD4, number>> =
     folder === "notes" && !notesQuery.isLoading && !q && colorFilter.length === 0
       ? { all: items.length, pinned: items.filter((n) => n.pinned).length, lists: items.filter(keepIsList).length }
       : {};
   const chooseChip = (c: KeepsChipD4) => {
     setChip(c);
+    setD4Page(1);
     setFolder(c === "archive" ? "archive" : c === "trash" ? "trash" : "notes");
   };
   const d4Card = (note: KeepNote, ctx: { ghost?: boolean; floating?: boolean; onOpen: () => void; onMovePointerDown?: (e: React.PointerEvent) => void }) => (
@@ -665,7 +708,10 @@ export default function BwipoKeepsClientPage() {
         {d4 ? (
           <KeepsToolbarD4
             q={q}
-            onQ={setQ}
+            onQ={(v) => {
+              setQ(v);
+              setD4Page(1);
+            }}
             chip={d4Chip}
             onChip={chooseChip}
             counts={d4Counts}
@@ -760,14 +806,14 @@ export default function BwipoKeepsClientPage() {
                 if (note.categoryId) return;
                 mut.patch.mutate({ id: note.id, patch: { color } });
               }}
-            onReorder={handleNormalReorder}
+            onReorder={d4 ? d4Reorder : handleNormalReorder}
           />
           </div>
         ) : (
           <div className="space-y-6">
             <section>
               {d4 ? (
-                <div className="d4-kp-grid">{items.map((note) => <div key={note.id} className="contents">{d4Card(note, { onOpen: () => setActive(note) })}</div>)}</div>
+                <div className="d4-kp-grid">{d4Shown.map((note) => <div key={note.id} className="contents">{d4Card(note, { onOpen: () => setActive(note) })}</div>)}</div>
               ) : (
               <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {items.map((note) => (
@@ -802,6 +848,7 @@ export default function BwipoKeepsClientPage() {
             </section>
           </div>
         )}
+        {notesQuery.isLoading ? null : d4Foot}
         </div>
       </PageChrome>
 

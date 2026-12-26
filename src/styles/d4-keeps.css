@@ -19,6 +19,9 @@
 .ui-d4 .d4-kp-hmenu { display: inline-flex; align-items: center; gap: 4px; }
 .ui-d4 .d4-kp-ph .d4-ph-find + .d4-ph-do { margin-left: 0; }
 
+/* Rodapé de paginação no fim da grade, sem grudar (equivale ao sticky={false} da F, que ainda não está neste branch). */
+.ui-d4 .d4-kp-page .d4-lp-foot { position: static; z-index: auto; background: transparent; }
+
 /* Busca + chips (faixa fixa ao rolar) */
 .ui-d4 .d4-kp-tools { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; min-height: 52px; margin: -10px 0; padding: 6px 0; background: var(--background); }
 .ui-d4 .d4-kp-tools .d4-kp-search { flex: 1 1 240px; width: auto; max-width: 420px; height: 40px; }
