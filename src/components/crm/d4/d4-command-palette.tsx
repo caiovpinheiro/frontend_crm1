@@ -26,7 +26,7 @@ import { requestCreate, type CreateIntent } from "@/hooks/use-create-intent";
 import { useMyPermissions } from "@/hooks/use-my-permissions";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 import { useUserRole } from "@/hooks/use-user-role";
-import { RAIL_EXTRAS, RAIL_PRIMARY_KEYS, sortByRailOrder, visibleRailExtras, type RailLink } from "@/lib/nav-rail-structure";
+import { RAIL_EXTRAS, sortByRailOrder, visibleRailExtras, type RailLink } from "@/lib/nav-rail-structure";
 import { SEARCH_MIN_CHARS } from "@/lib/search-query";
 import { filterVisibleNavItems, grantsNavPermission, toNavItems } from "@/lib/sidebar-catalog";
 
@@ -41,6 +41,8 @@ import { filterVisibleNavItems, grantsNavPermission, toNavItems } from "@/lib/si
  */
 
 const PER_GROUP = 5;
+/** Sugestões sem busca, na ordem do protótipo (Contatos antes de Inbox). */
+const SUGGESTED_KEYS = ["dashboard", "pipeline", "contacts", "inbox", "activities"];
 
 type Group = "Contatos" | "Negócios" | "Ações" | "Ir para";
 
@@ -150,7 +152,8 @@ export function D4CommandPalette({
 
   let list: PaletteItem[];
   if (!q) {
-    list = [...actions, ...navItems.filter((n) => RAIL_PRIMARY_KEYS.includes(n.key.slice(4)))];
+    const suggested = SUGGESTED_KEYS.flatMap((k) => navItems.filter((n) => n.key === `nav-${k}`));
+    list = [...actions, ...suggested];
   } else {
     const needle = foldText(q);
     const local = (items: PaletteItem[]) => items.filter((x) => foldText(`${x.title} ${x.sub}`).includes(needle)).slice(0, PER_GROUP);

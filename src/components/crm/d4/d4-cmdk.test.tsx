@@ -89,6 +89,14 @@ describe("D4Cmdk", () => {
     expect(opts.map((o) => o.textContent)).toEqual(
       expect.arrayContaining([expect.stringContaining("Ir para Dashboard"), expect.stringContaining("Ir para Inbox")]),
     );
+    // Ordem do protótipo: Dashboard, Pipeline, Contatos, Inbox, Tarefas.
+    expect(opts.slice(1).map((o) => o.querySelector("span")?.textContent)).toEqual([
+      "Ir para Dashboard",
+      "Ir para Pipeline",
+      "Ir para Contatos",
+      "Ir para Inbox",
+      "Ir para Tarefas",
+    ]);
     expect(opts[0].getAttribute("aria-selected")).toBe("true");
     expect(campo().getAttribute("aria-activedescendant")).toBe(opts[0].id);
     fireEvent.keyDown(campo(), { key: "ArrowDown" });
