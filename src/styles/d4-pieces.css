@@ -589,6 +589,8 @@
   .ui-d4 .d4-mtop-logo > img { width: 100%; height: 100%; object-fit: cover; }
   .ui-d4 .d4-mtop-name { display: grid; min-width: 0; }
   .ui-d4 .d4-mtop-name > strong { overflow: hidden; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+  .ui-d4 .d4-mtop > .d4-btn[data-variant="icon"] { flex: none; width: 44px; height: 44px; min-width: 44px; border-radius: var(--radius-pill); color: var(--foreground); }
+  .ui-d4 .d4-mtop > .d4-btn[data-variant="icon"] > svg { width: 20px; height: 20px; }
   .ui-d4 .d4-mtop-me { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
   .ui-d4 .d4-mtop-me .d4-avatar[data-size="sm"] { width: 32px; height: 32px; font-size: 0.75rem; }
   .ui-d4 .d4-mtop-org:focus-visible, .ui-d4 .d4-mtop-me:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); border-radius: 12px; }
