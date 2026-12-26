@@ -542,7 +542,7 @@ test("Configurações › Funis e etapas: abas Etapas e Canais e automações", 
     // Segunda aba: canais de entrada, opção de negócio repetido e gatilhos por etapa.
     await abas.getByRole("tab", { name: "Canais e automações" }).click();
     await expect(page.locator(".d4-scard-title", { hasText: "Canais de entrada" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Se o contato já tem negócio aberto" })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Se o contato já tem negócio aberto" })).toBeVisible();
     await expect(page.locator(".d4-scard-title", { hasText: "Gatilhos por etapa" })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Gatilho em / }).first()).toBeVisible();
   } else {
