@@ -261,8 +261,11 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
     // "#N · 02/12" ou só "#N" se a data faltar — nunca um "·" pendurado.
     await expect(row.locator(".d4-list-deal .d4-caption")).toHaveText(/^#\d+( · \d{2}\/\d{2}(\/\d{4})?)?$/);
     await expect(row.locator(".d4-stage")).toBeVisible();
-    await expect(row.locator(".d4-badge")).toBeVisible();
     await expect(row.locator(".d4-avatar").first()).toBeVisible();
+    // Como no protótipo, a coluna Status não existe na aba Abertos; em Todos, o selo aparece.
+    await expect(row.locator(".d4-badge")).toHaveCount(0);
+    await page.getByRole("tablist", { name: "Filtrar negócios por status" }).getByRole("tab", { name: /^Todos/ }).click();
+    await expect(row.locator(".d4-badge")).toBeVisible();
   } else {
     await expect(page.locator(".d4-list-deal")).toHaveCount(0);
   }
