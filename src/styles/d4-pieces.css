@@ -203,7 +203,7 @@
 
 /* ═══ Menu "⋯ Mais ações" (K15) ═══ */
 .ui-d4 .d4-deal-more { display: flex; flex: none; margin: -4px -6px 0 0; }
-.ui-d4 .d4-menu { min-width: 248px; max-width: 340px; padding: 6px; border-radius: 18px; background: var(--popover, var(--card)); color: var(--popover-foreground, var(--foreground)); box-shadow: var(--elev-4, var(--elev-3)); }
+.ui-d4 .d4-menu { min-width: 240px; max-width: min(340px, calc(100vw - 24px)); padding: 6px; border-radius: 18px; background: var(--popover, var(--card)); color: var(--popover-foreground, var(--foreground)); box-shadow: var(--elev-4, var(--elev-3)); }
 .ui-d4 .d4-menu-item { display: flex; width: 100%; align-items: center; gap: 12px; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--foreground); font: 500 0.875rem/1.25rem var(--font-sans); text-align: left; cursor: pointer; }
 .ui-d4 .d4-menu-item > svg { width: 20px; height: 20px; flex: none; color: var(--muted-foreground); }
 /* item com descrição (protótipo: "Mover de etapa / Escolher outra etapa do funil") */
