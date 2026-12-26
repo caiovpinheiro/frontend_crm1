@@ -150,6 +150,7 @@ export function SearchFilterBar({
   onClearChips,
   children,
   variant,
+  afterSearch,
 }: {
   /**
    * `d4`: nova interface (protótipo, `pipeToolbar`): campo de busca próprio e
@@ -178,6 +179,8 @@ export function SearchFilterBar({
   /** D4: "Limpar tudo" na linha de filtros ativos. */
   onClearChips?: () => void
   children?: ReactNode
+  /** Só D4: entre a busca e o botão de filtros (ex.: chips de segmento do protótipo). */
+  afterSearch?: ReactNode
 }) {
   const d4Active = useUiD4Active()
   const effectiveVariant = variant ?? (d4Active ? "d4" : "glass")
@@ -242,6 +245,7 @@ export function SearchFilterBar({
           ) : null}
         </div>
         {hasChips ? <D4ActiveFilters chips={chips!} onClear={onClearChips} /> : null}
+        {afterSearch}
         {showFilter
           ? (filterSlot ?? (
               <button

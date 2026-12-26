@@ -9,13 +9,13 @@
  * horários de Dia/Semana, Agenda do dia e a janelinha do evento.
  */
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
-import { D4Hint } from "@/components/crm/d4/d4-hint";
 import { D4FilterCard, D4FilterPanel, D4FilterPill } from "@/components/crm/d4/d4-filter-panel";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   IconAdjustmentsHorizontal,
   IconAlarm,
+  IconBrandWhatsapp,
   IconCalendar,
   IconCalendarEvent,
   IconCalendarTime,
@@ -81,17 +81,19 @@ import { EventPop, TimeGridD4 } from "./tasks-d4-cal";
 type OpenFn = (a: Activity, anchor: HTMLElement) => void;
 
 export type TasksD4View = "lista" | "dia" | "semana" | "mes";
-type TypeFilter = "all" | ActivityKind;
+/** "whatsapp" existe no protótipo; o CRM ainda não tem esse tipo de tarefa (ponto de backend): o chip filtra e dá vazio. */
+type TypeFilter = "all" | ActivityKind | "whatsapp";
 
 const VIEW_KEY = "crm-d4-tarefas-vista";
 
-/** Ordem e ícones do protótipo (sem WhatsApp: a CRM não tem esse tipo). */
+/** Ordem e ícones do protótipo. */
 const TYPES: { id: TypeFilter; label: string; icon: TablerIcon }[] = [
   { id: "all", label: "Todas", icon: IconListDetails },
   { id: "ligacao", label: "Ligações", icon: IconPhone },
   { id: "reuniao", label: "Reuniões", icon: IconCalendarEvent },
   { id: "email", label: "E-mails", icon: IconMail },
   { id: "tarefa", label: "Tarefas", icon: IconListCheck },
+  { id: "whatsapp", label: "WhatsApp", icon: IconBrandWhatsapp },
   { id: "evento", label: "Eventos", icon: IconFlag },
 ];
 
@@ -279,52 +281,11 @@ export function TasksD4({
   return (
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />
-      <main className="d4-tk-page min-w-0 overflow-auto" data-view={view} aria-busy={loading}>
+      <main className="d4-tk-page d4-tk-tasks min-w-0 overflow-auto" data-view={view} aria-busy={loading}>
         <D4PageHeader
           as="header"
           title="Tarefas"
-          subtitle={
-            <D4Hint text={`${longDay(now)} · ${plural(pendingToday, "pendente hoje", "pendentes hoje")}`} />
-          }
-          period={
-            <FiltersButton
-              count={activeFilters}
-              search={search}
-              onSearch={setSearch}
-              situation={situation}
-              onSituation={setSituation}
-              from={from}
-              to={to}
-              onRange={(f, t) => {
-                setFrom(f);
-                setTo(t);
-              }}
-              scope={scope}
-              onScope={onScopeChange}
-              onClear={clearFilters}
-            />
-          }
-          modes={
-            <div className="d4-seg d4-tk-views" role="group" aria-label="Visualização">
-              {VIEWS.map((v) => (
-                <button
-                  key={v.id}
-                  type="button"
-                  className="d4-seg-item"
-                  aria-pressed={view === v.id}
-                  onClick={() => setView(v.id)}
-                >
-                  <v.icon aria-hidden />
-                  {v.label}
-                </button>
-              ))}
-            </div>
-          }
-          tools={
-            view !== "lista" ? (
-              <RangeNav part="step" view={view} cursor={cursor} tasks={filtered.map((i) => i.task)} now={now} onCursor={setCursor} />
-            ) : null
-          }
+          subtitle={`${longDay(now)} · ${plural(pendingToday, "pendente hoje", "pendentes hoje")}`}
           primary={
             <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={onCreate}>
               <IconPlus aria-hidden />
@@ -348,9 +309,6 @@ export function TasksD4({
             </button>
           ))}
           <span className="d4-tk-spacer" />
-          {view !== "lista" ? (
-            <RangeNav part="title" view={view} cursor={cursor} tasks={filtered.map((i) => i.task)} now={now} onCursor={setCursor} />
-          ) : null}
           <span className="d4-tk-prog">
             <span
               className="d4-progress"
@@ -363,6 +321,46 @@ export function TasksD4({
               {doneToday} de {todays.length} concluídas hoje
             </span>
           </span>
+        </div>
+
+        <div className="d4-tk-nav">
+          <div className="d4-seg d4-tk-views" role="group" aria-label="Visualização">
+            {VIEWS.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                className="d4-seg-item"
+                aria-pressed={view === v.id}
+                onClick={() => setView(v.id)}
+              >
+                <v.icon aria-hidden />
+                {v.label}
+              </button>
+            ))}
+          </div>
+          <span className="d4-tk-spacer" />
+          {view !== "lista" ? (
+            <>
+              <RangeNav part="step" view={view} cursor={cursor} tasks={filtered.map((i) => i.task)} now={now} onCursor={setCursor} />
+              <RangeNav part="title" view={view} cursor={cursor} tasks={filtered.map((i) => i.task)} now={now} onCursor={setCursor} />
+            </>
+          ) : null}
+          <FiltersButton
+            count={activeFilters}
+            search={search}
+            onSearch={setSearch}
+            situation={situation}
+            onSituation={setSituation}
+            from={from}
+            to={to}
+            onRange={(f, t) => {
+              setFrom(f);
+              setTo(t);
+            }}
+            scope={scope}
+            onScope={onScopeChange}
+            onClear={clearFilters}
+          />
         </div>
 
         {body}
@@ -798,6 +796,9 @@ function CalendarBody({
 const WEEK_ABBR = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const WEEK_LONG = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
 const MONTH_FIT = 3;
+/** Protótipo fitMonth(): altura de um evento e da cabeça da célula. */
+const EV_H = 26;
+const CELL_HEAD = 40;
 
 /** Mês do protótipo (vMes): tabela com dia, até 3 eventos e "+N mais"; no celular, pontos por dia. */
 function MonthTable({
@@ -817,6 +818,8 @@ function MonthTable({
   onOpen: OpenFn;
   onCreateAt: (d: Date) => void;
 }) {
+  const tableRef = useRef<HTMLTableElement>(null);
+  const [fit, setFit] = useState(MONTH_FIT);
   const month = cursor.getMonth();
   const first = new Date(cursor.getFullYear(), month, 1);
   const last = new Date(cursor.getFullYear(), month + 1, 0);
@@ -837,8 +840,25 @@ function MonthTable({
     rows.push(row);
     if (addDays(start, (w + 1) * 7) > last) break;
   }
+  const rowCount = rows.length;
+  // Altura toda: as linhas dividem o cartão e cada célula mostra os eventos que couberem (o resto vira "+N mais").
+  useEffect(() => {
+    const table = tableRef.current;
+    const card = table?.parentElement;
+    if (!table || !card) return;
+    const measure = () => {
+      if (!card.clientHeight || window.matchMedia("(max-width: 720px)").matches) return setFit(MONTH_FIT);
+      const head = table.tHead?.offsetHeight ?? 0;
+      const rowH = (card.clientHeight - head) / rowCount;
+      setFit(Math.max(1, Math.floor((rowH - CELL_HEAD) / EV_H)));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(card);
+    return () => ro.disconnect();
+  }, [rowCount]);
   return (
-    <table className="d4-cal-m">
+    <table className="d4-cal-m" ref={tableRef}>
       <caption className="d4-sr">{cap(monthPeriodTitle(cursor))}</caption>
       <thead>
         <tr>
@@ -862,7 +882,7 @@ function MonthTable({
                 (ev.length
                   ? plural(ev.length, "tarefa", "tarefas") + (lateN ? `, ${plural(lateN, "atrasada", "atrasadas")}` : "")
                   : "sem tarefas");
-              const shown = ev.length <= MONTH_FIT ? ev : ev.slice(0, MONTH_FIT - 1);
+              const shown = ev.length <= fit ? ev : ev.slice(0, Math.max(1, fit - 1));
               const more = ev.length - shown.length;
               return (
                 <td

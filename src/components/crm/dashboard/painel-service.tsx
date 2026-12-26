@@ -1276,6 +1276,7 @@ function ServiceDeptAndHour({
             // A rolagem lateral fica no invólucro, alcançável pelo teclado.
             <div className="d4-dz-heat" tabIndex={0} role="region" aria-label="Mapa de calor por hora">
               <HeatmapGrid
+                d4
                 data={activeCells ?? []}
                 xLabels={h.xLabels}
                 yLabels={h.yLabels}

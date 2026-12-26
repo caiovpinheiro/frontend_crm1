@@ -2271,6 +2271,8 @@
 
 /* Visões e período (protótipo .cal-nav, .cal-step, .cal-range) */
 .ui-d4 .d4-tk-views { flex: none; }
+.ui-d4 .d4-tk-nav { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 12px; min-width: 0; }
+.ui-d4 .d4-tchip[data-tc="whatsapp"] > svg { color: var(--tag-verde); }
 .ui-d4 .d4-tk-filters { gap: 8px; height: var(--d-control); padding: 0 16px; font: 500 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-tk-filters > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-tk-filters[data-on] { background: var(--d-selected); color: var(--primary-text); outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
@@ -2332,6 +2334,10 @@
 .ui-d4 .d4-cal-m { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .ui-d4 .d4-cal-m th { padding: 10px 8px 8px; color: var(--muted-foreground); font: var(--d-type-meta); font-weight: 600; text-align: left; }
 .ui-d4 .d4-cal-m abbr { text-decoration: none; }
+@media (min-width: 721px) {
+  .ui-d4 .d4-tk-cal[data-month] .d4-cal-m { height: 100%; }
+  .ui-d4 .d4-tk-cal[data-month] .d4-cal-mc { height: auto; min-height: 72px; }
+}
 .ui-d4 .d4-cal-mc { height: 124px; padding: 0; border-top: 1px solid var(--d-divider); vertical-align: top; }
 .ui-d4 .d4-cal-mc + .d4-cal-mc { border-left: 1px solid var(--d-divider); }
 .ui-d4 .d4-cal-mc[data-out] { background: color-mix(in oklab, var(--muted) 55%, transparent); }
@@ -3734,3 +3740,40 @@
 .ui-d4 .d4-save-ck > input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--primary); cursor: pointer; }
 .ui-d4 .d4-save-ck:has(> input:disabled) { cursor: default; color: var(--muted-foreground); }
 .ui-d4 .d4-save-ck > input:disabled { cursor: default; }
+
+/* Dashboard · Organizar (protótipo .dz-org-help e .dz-org, d4-dash.css 35-52) */
+.ui-d4 .d4-dz-orghelp { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; background: var(--d-tile); color: var(--d-tile-fg); font: var(--d-type-label); }
+.ui-d4 .d4-dz-orghelp > svg { width: 16px; height: 16px; flex: none; }
+.ui-d4 .d4-dz-orghelp > p { margin: 0; flex: 1 1 0; min-width: 0; }
+.ui-d4 .d4-dz-orghelp > .d4-btn { flex: none; white-space: nowrap; }
+@media (max-width: 1100px) { .ui-d4 .d4-dz-orghelp { flex-wrap: wrap; } .ui-d4 .d4-dz-orghelp > p { flex: 1 1 100%; } }
+.ui-d4 .d4-dz-orghelp > .d4-btn-primary { margin-left: 0; }
+.ui-d4 .d4-dz-orgbar { position: absolute; top: 6px; left: 6px; z-index: 20; display: flex; align-items: center; gap: 4px; max-width: calc(100% - 12px); padding: 4px 4px 4px 10px; border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--elev-1); }
+.ui-d4 .d4-dz-orglabel { min-width: 0; margin-right: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--d-type-label); }
+.ui-d4 .d4-dz-orgbtn { display: inline-grid; flex: none; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); cursor: pointer; }
+.ui-d4 .d4-dz-orgbtn:hover:not(:disabled) { background: var(--ctl-bg-hover); color: var(--foreground); }
+.ui-d4 .d4-dz-orgbtn:disabled { opacity: 0.4; cursor: default; }
+.ui-d4 .d4-dz-orgbtn > svg { width: 16px; height: 16px; }
+@media (pointer: coarse) { .ui-d4 .d4-dz-orgbtn { width: 44px; height: 44px; } }
+.ui-d4 .d4-dz-orgmode [data-grid-measure] { padding-top: 46px; }
+
+/* Atendimentos · mapa de calor por hora (protótipo .dz-heat / .dz-scale, d4-dash.css 188-205) */
+.ui-d4 .d4-dz-hm-grid { display: grid; gap: 3px; min-width: 520px; align-items: center; }
+.ui-d4 .d4-dz-hm-row { display: contents; }
+.ui-d4 .d4-dz-hm-x { color: var(--muted-foreground); font: 400 0.75rem/1rem var(--font-sans); text-align: left; }
+.ui-d4 .d4-dz-hm-y { padding-right: 8px; color: var(--foreground); font: var(--d-type-label); font-weight: 600; white-space: nowrap; }
+.ui-d4 .d4-dz-hm-c { display: block; height: 22px; border-radius: 4px; background: var(--muted); }
+.ui-d4 .d4-dz-hm-c:hover { box-shadow: 0 0 0 2px var(--foreground); }
+.ui-d4 .d4-dz-hm-scale { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; margin-top: 8px; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-dz-hm-scale > .d4-dz-hm-c { width: 22px; height: 14px; }
+.ui-d4 .d4-dz-hm-scale > span:first-child { margin-right: 4px; }
+.ui-d4 .d4-dz-hm-scale > span:last-child { margin-left: 4px; }
+
+/* Funil: dado que a API ainda não devolveu (saíram, enviados no período) */
+.ui-d4 .d4-fn-out[data-pending], .ui-d4 .d4-meta[data-pending] { color: var(--muted-foreground); font-style: italic; }
+
+/* Funil: as colunas ocupam a altura do card (sem faixa vazia embaixo quando a célula é mais alta que o conteúdo) */
+.ui-d4 .d4-fn { flex: 1 1 auto; min-height: 0; }
+.ui-d4 .d4-fn-main { grid-template-rows: auto minmax(0, 1fr); }
+.ui-d4 .d4-fn-scroll { display: flex; flex-direction: column; min-height: 0; }
+.ui-d4 .d4-fn-cols { flex: 1 1 auto; }

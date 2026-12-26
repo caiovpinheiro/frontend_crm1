@@ -2,6 +2,10 @@
 
 import { IconLoader2, IconMessageCircle, IconPencil } from "@tabler/icons-react";
 
+import { D4Menu } from "@/components/crm/d4/d4-menu";
+import { D4Avatar } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+
 import { CheckboxGlass } from "@/components/crm/checkbox-glass";
 import { ChatAvatar } from "@/components/inbox/chat-avatar";
 import { AVATAR_SIZE } from "@/lib/avatar";
@@ -25,7 +29,11 @@ export function ContactMobileCards({
   onEdit,
   onOpenLead,
   openingLeadId,
+  jobTitleFieldId,
+  headerMenu,
 }: {
+  jobTitleFieldId?: string;
+  headerMenu?: React.ReactNode;
   items: ContactListItemDto[];
   selected: Set<string>;
   allChecked: boolean;
@@ -36,6 +44,58 @@ export function ContactMobileCards({
   onOpenLead: (c: ContactListItemDto) => void;
   openingLeadId: string | null;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    // Nova interface (protótipo no celular): linhas de 64px com avatar, nome, e-mail e "Última interação" à direita.
+    return (
+      <div className="d4-mct md:hidden" data-testid="contacts-mobile-list">
+        <div className="d4-mct-head">
+          <CheckboxGlass
+            checked={allChecked}
+            indeterminate={!allChecked && someChecked}
+            onChange={onToggleAll}
+            aria-label="Selecionar todos"
+            touchTarget
+          />
+          <span>Contato</span>
+          <span className="d4-mct-r">Última interação</span>
+          <span className="d4-ct-hmenu">{headerMenu}</span>
+        </div>
+        <ul className="d4-mct-list">
+          {items.map((c) => {
+            const isSelected = selected.has(c.id);
+            return (
+              <li key={c.id} data-testid="contact-mobile-card" data-selected={isSelected ? "" : undefined} className="d4-mct-row">
+                <CheckboxGlass
+                  checked={isSelected}
+                  onChange={() => onToggleOne(c.id)}
+                  aria-label={`Selecionar ${c.name}`}
+                  touchTarget
+                />
+                <button type="button" className="d4-mct-main" onClick={() => onEdit(c)} title={c.name}>
+                  <D4Avatar size="md" name={c.name} seed={c.id} imageUrl={c.avatarUrl ?? undefined} srLabel={false} />
+                  <span className="d4-mct-t">
+                    <span className="d4-mct-name">{c.name}</span>
+                    <span className="d4-meta">{(jobTitleFieldId ? c.customFields?.[jobTitleFieldId]?.trim() : "") || c.email || "Sem e-mail"}</span>
+                  </span>
+                </button>
+                <span className="d4-meta d4-mct-r" title="Dado pendente: a API da lista ainda não devolve a última interação.">—</span>
+                <D4Menu
+                  label={`Mais ações de ${c.name}`}
+                  menuLabel={`Ações de ${c.name}`}
+                  align="end"
+                  items={[
+                    { label: "Abrir lead", icon: IconMessageCircle, loading: openingLeadId === c.id, onSelect: () => onOpenLead(c) },
+                    { label: "Editar contato", icon: IconPencil, onSelect: () => onEdit(c) },
+                  ]}
+                />
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    );
+  }
   return (
     <div className="flex min-w-0 flex-col gap-2 md:hidden" data-testid="contacts-mobile-list">
       <div className="flex items-center gap-1 px-1 font-display text-[12px] font-semibold text-[var(--text-secondary)]">

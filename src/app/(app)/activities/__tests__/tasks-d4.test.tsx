@@ -302,6 +302,14 @@ describe("Tarefas D4", () => {
     expect(pos.get("z")).toEqual({ col: 0, n: 1 });
   });
 
+  it("vazio do dia igual ao protótipo (d4-cal.js: \"Nada agendado\" / \"Nenhuma tarefa neste dia.\")", () => {
+    window.localStorage.setItem("crm-tasks-view", "dia");
+    setup({ activities: [] });
+    fireEvent.click(screen.getByRole("button", { name: /Dia/ }));
+    expect(screen.getByText("Nada agendado")).toBeTruthy();
+    expect(screen.getByText("Nenhuma tarefa neste dia.")).toBeTruthy();
+  });
+
   it("mostra erro e carregando", () => {
     setup({ error: "Falhou" });
     expect(screen.getByText("Não foi possível carregar as tarefas")).toBeTruthy();

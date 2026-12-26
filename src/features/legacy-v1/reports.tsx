@@ -8,7 +8,9 @@ import { IconArrowDownRight as ArrowDownRight, IconArrowUpRight as ArrowUpRight,
 
 import { Button } from "@/components/ui/button";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
-import { ReportsD4 } from "./reports-d4";
+import { ReportsD4, type ReportsD4Tab } from "./reports-d4";
+import { useReportsSalesData, useReportsServiceData } from "./reports-d4-data";
+import { winRate } from "./reports-d4-tabs";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import { cn } from "@/lib/utils";
@@ -107,6 +109,9 @@ export default function ReportsClientPage() {
   const [to, setTo] = React.useState(todayISO);
 
   const queryClient = useQueryClient();
+  // Abas Vendas e Atendimento (só na nova interface; a clássica não faz estas chamadas).
+  const salesData = useReportsSalesData(from, to, d4);
+  const serviceData = useReportsServiceData(from, to, d4);
 
   const { data, isLoading, isError, error, refetch } = useQuery<ReportData>({
     queryKey: ["report-messaging", from, to],
@@ -115,7 +120,11 @@ export default function ReportsClientPage() {
       if (from) params.set("from", from);
       if (to) params.set("to", to);
       const res = await fetch(apiUrl(`/api/reports/messaging?${params}`));
-      if (!res.ok) throw new Error("Erro ao carregar relatório");
+      if (!res.ok) {
+        const err = new Error("Erro ao carregar relatório") as Error & { status?: number };
+        err.status = res.status;
+        throw err;
+      }
       return res.json();
     },
   });
@@ -185,6 +194,44 @@ export default function ReportsClientPage() {
     URL.revokeObjectURL(url);
   };
 
+  const downloadCsv = (name: string, lines: (string | number)[][]) => {
+    const csv = lines.map((l) => l.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${name}-${from}-${to}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+  // CSV da aba aberta: só o que a tela mostra (as rotas de /analytics).
+  const canExportTab = (tab: ReportsD4Tab) =>
+    tab === "vendas"
+      ? Boolean(salesData.funnel.data?.length || salesData.team.data?.length || salesData.revenue.data?.length)
+      : tab === "atendimento"
+        ? Boolean(serviceData.inbox.data?.byAgent.length || serviceData.inbox.data?.byChannel.length)
+        : daily.length > 0;
+  const exportTab = (tab: ReportsD4Tab) => {
+    if (tab === "vendas") {
+      downloadCsv("relatorio-vendas", [
+        ["Funil", "Etapa", "Negócios", "Valor"],
+        ...(salesData.funnel.data ?? []).map((r) => ["Funil", r.stageName, r.dealCount, r.totalValue]),
+        ["Receita", "Mês", "Receita"],
+        ...(salesData.revenue.data ?? []).map((r) => ["Receita", r.date, r.revenue]),
+        ["Equipe", "Pessoa", "Negócios ganhos", "Receita", "Conversão (%)"],
+        ...(salesData.team.data ?? []).map((r) => ["Equipe", r.userName, r.dealsWon, r.revenue, winRate(r.dealsWon, r.dealsLost)]),
+      ]);
+    } else if (tab === "atendimento") {
+      const d = serviceData.inbox.data;
+      downloadCsv("relatorio-atendimento", [
+        ["Canal", "Conversas"],
+        ...(d?.byChannel ?? []).map((c) => [c.channel, c.count]),
+        ["Pessoa", "Conversas", "Primeira resposta (min)"],
+        ...(d?.byAgent ?? []).map((a) => [a.userName, a.conversations, Math.round(a.avgResponseMinutes)]),
+      ]);
+    } else handleExport();
+  };
+
   if (d4) {
     return (
       <ReportsD4
@@ -197,6 +244,7 @@ export default function ReportsClientPage() {
         initialPeriod={{ from: firstOfMonthISO(), to: todayISO() }}
         loading={isLoading}
         error={isError ? (error instanceof Error ? error.message : "Erro ao carregar relatório.") : null}
+        denied={isError && (error as { status?: number } | null)?.status === 403}
         onRetry={() => {
           void refetch();
         }}
@@ -216,6 +264,10 @@ export default function ReportsClientPage() {
         syncing={syncMutation.isPending}
         onExport={handleExport}
         canExport={daily.length > 0}
+        sales={salesData}
+        service={serviceData}
+        onExportTab={exportTab}
+        canExportTab={canExportTab}
       />
     );
   }

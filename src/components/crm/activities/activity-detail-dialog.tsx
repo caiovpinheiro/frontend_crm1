@@ -1,5 +1,6 @@
 "use client"
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { useMemo, useState } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import Link from "next/link"
@@ -113,6 +114,7 @@ export function ActivityDetailDialog({
   const currentUserId = session?.user?.id ?? null
   const { isManagerUp } = useUserRole()
   const { confirm, dialog: confirmDialog } = useConfirm()
+  const d4 = useUiD4Active()
 
   const detailQuery = useActivity(activityId, open && Boolean(activityId))
   const activity: Activity | null = useMemo(() => {
@@ -337,7 +339,9 @@ export function ActivityDetailDialog({
                       </span>
                     )}
                     <span className="font-body text-[12px] text-[var(--text-muted)]">
-                      {activity.start ? `${activity.start.slice(0, 10)} · ${activityTime(activity)}` : "—"}
+                      {activity.start
+                        ? `${d4 ? activity.start.slice(0, 10).split("-").reverse().join("/") : activity.start.slice(0, 10)} · ${activityTime(activity)}`
+                        : "—"}
                       {activity.status === "concluida" ? " · Concluída" : ""}
                     </span>
                   </div>

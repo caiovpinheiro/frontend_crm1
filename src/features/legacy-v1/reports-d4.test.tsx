@@ -97,14 +97,14 @@ afterEach(() => {
 
 describe("ReportsD4", () => {
   it("mostra o estado de carregamento acessível", () => {
-    const { container } = render(<Page loading summary={undefined} />);
+    const { container } = render(<Page initialTab="financeiro" loading summary={undefined} />);
     expect(screen.getByRole("status").textContent).toBe("Carregando o relatório…");
     expect(container.querySelector("main")?.getAttribute("aria-busy")).toBe("true");
     expect(screen.queryByText("Total de mensagens")).toBeNull();
   });
 
   it("mostra o erro e deixa tentar de novo", () => {
-    render(<Page error="Falha de rede" summary={undefined} />);
+    render(<Page initialTab="financeiro" error="Falha de rede" summary={undefined} />);
     expect(screen.getByText("Não foi possível carregar o relatório")).toBeTruthy();
     expect(screen.getByText("Falha de rede")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
@@ -112,7 +112,7 @@ describe("ReportsD4", () => {
   });
 
   it("sem sincronização: selo de aviso e custo estimado", () => {
-    render(<Page />);
+    render(<Page initialTab="financeiro" />);
     expect(screen.getByText("Meta não sincronizado")).toBeTruthy();
     expect(screen.getByTitle(/Custo Meta não sincronizado/)).toBeTruthy();
     expect(screen.queryByText(/Sincronizado em/)).toBeNull();
@@ -123,10 +123,10 @@ describe("ReportsD4", () => {
   });
 
   it("com sincronização: selo, KPI oficial e tabela de custos Meta", () => {
-    render(<Page hasMetaData usingMetaCost meta={META} displayedCost={1.5} />);
+    render(<Page initialTab="financeiro" hasMetaData usingMetaCost meta={META} displayedCost={1.5} />);
     expect(screen.getByText(/Sincronizado em/)).toBeTruthy();
     expect(screen.getByText("Custo Meta (oficial)")).toBeTruthy();
-    expect(within(screen.getByRole("region", { name: "Indicadores de mensageria" })).getByText("US$1.50")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Indicadores de custo" })).getByText("US$1.50")).toBeTruthy();
     const section = screen.getByRole("heading", { name: "Custos oficiais Meta (pricing_analytics)" }).closest("section")!;
     const sec = within(section);
     expect(sec.getByText("Total cobrado pela Meta")).toBeTruthy();
@@ -142,10 +142,9 @@ describe("ReportsD4", () => {
   });
 
   it("indicadores formatados em pt-BR", () => {
-    render(<Page />);
-    const kpis = within(screen.getByRole("region", { name: "Indicadores de mensageria" }));
+    render(<Page initialTab="atendimento" />);
+    const kpis = within(screen.getByRole("region", { name: "Indicadores de mensagens" }));
     expect(kpis.getByText("1.091")).toBeTruthy();
-    expect(kpis.getByText("US$0.60")).toBeTruthy();
     expect(kpis.getByText("1.035")).toBeTruthy();
     expect(kpis.getByText("20")).toBeTruthy();
     expect(kpis.getByText("Total de mensagens")).toBeTruthy();
@@ -155,7 +154,7 @@ describe("ReportsD4", () => {
   });
 
   it("cartões por tipo: contagens, preço, subtotal e extra de utility grátis", () => {
-    const { container, rerender } = render(<Page />);
+    const { container, rerender } = render(<Page initialTab="financeiro" />);
     const cards = () => Array.from(container.querySelectorAll("li.d4-rp-type")) as HTMLElement[];
     expect(cards().map((c) => c.querySelector(".d4-rp-type-l")?.textContent)).toEqual([
       "Marketing",
@@ -187,7 +186,7 @@ describe("ReportsD4", () => {
   });
 
   it("gráfico diário: aparece com dados, tem legenda e some sem dias; exportar respeita canExport", () => {
-    const { container, rerender } = render(<Page />);
+    const { container, rerender } = render(<Page initialTab="atendimento" />);
     const chart = screen.getByRole("img");
     expect(chart.getAttribute("aria-label")).toContain("01/12/2026");
     expect(chart.getAttribute("aria-label")).toContain("03/12/2026");
@@ -210,7 +209,7 @@ describe("ReportsD4", () => {
   });
 
   it("a dica do dia traz o total e fica fora da área com rolagem", () => {
-    const { container } = render(<Page />);
+    const { container } = render(<Page initialTab="atendimento" />);
     const days = Array.from(container.querySelectorAll(".d4-rp-day"));
     expect(days).toHaveLength(3);
     // Uma parada de teclado só (a área com rolagem), não uma por dia.
@@ -230,7 +229,7 @@ describe("ReportsD4", () => {
   });
 
   it("Ver dados em tabela: uma linha por dia e cabeçalhos das séries", () => {
-    const { container } = render(<Page />);
+    const { container } = render(<Page initialTab="atendimento" />);
     const details = container.querySelector("details.d4-rp-data") as HTMLElement;
     expect(within(details).getByText("Ver dados em tabela")).toBeTruthy();
     const headers = within(details)
@@ -243,7 +242,7 @@ describe("ReportsD4", () => {
   });
 
   it("Sincronizar Meta chama onSync; sincronizando bloqueia o clique", () => {
-    const { rerender } = render(<Page />);
+    const { rerender } = render(<Page initialTab="financeiro" />);
     fireEvent.click(screen.getByRole("button", { name: /Sincronizar Meta/ }));
     expect(onSync).toHaveBeenCalledTimes(1);
 
@@ -255,7 +254,7 @@ describe("ReportsD4", () => {
   });
 
   it("tabela de estimativa: total e título com aviso quando há dados Meta", () => {
-    const { rerender } = render(<Page estimatedCost={0.6} />);
+    const { rerender } = render(<Page initialTab="financeiro" estimatedCost={0.6} />);
     const heading = screen.getByRole("heading", { name: /Detalhamento de custos estimados/ });
     expect(heading.textContent).not.toContain("estimativa local");
     const section = heading.closest("section")!;
@@ -266,5 +265,49 @@ describe("ReportsD4", () => {
     expect(
       screen.getByRole("heading", { name: /Detalhamento de custos estimados/ }).textContent,
     ).toContain("(estimativa local — para comparação)");
+  });
+});
+
+describe("ReportsD4 — abas do protótipo", () => {
+  it("abre em Vendas e troca de aba com as setas; Financeiro guarda o 'dado pendente'", () => {
+    render(<Page />);
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.map((t) => t.textContent)).toEqual(["Vendas", "Atendimento", "Financeiro"]);
+    expect(tabs[0].getAttribute("aria-selected")).toBe("true");
+    fireEvent.keyDown(tabs[0].parentElement!, { key: "ArrowRight" });
+    expect(screen.getByRole("tab", { name: "Atendimento" }).getAttribute("aria-selected")).toBe("true");
+    fireEvent.click(screen.getByRole("tab", { name: "Financeiro" }));
+    expect(screen.getByText("Comissões e margem")).toBeTruthy();
+    expect(screen.getAllByText("Dado pendente").length).toBeGreaterThan(0);
+  });
+
+  it("o escopo fica visível e desligado (a API só entrega a organização inteira)", () => {
+    render(<Page />);
+    const scope = screen.getByRole("combobox", { name: /Escopo dos dados/ });
+    expect((scope as HTMLButtonElement).disabled).toBe(true);
+    expect(scope.textContent).toContain("Toda a organização");
+  });
+});
+
+describe("ReportsD4 — estados do protótipo (Atendimento com erro, Financeiro sem acesso)", () => {
+  it("Atendimento: a consulta falha e cada gráfico mostra o aviso com 'Tentar de novo' (protótipo: Não foi possível carregar este gráfico)", () => {
+    const refetch = vi.fn();
+    render(<Page initialTab="atendimento" service={{ inbox: { data: undefined, loading: false, error: true, refetch } }} />);
+    const avisos = screen.getAllByText("Não foi possível carregar este gráfico");
+    expect(avisos.length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Os outros indicadores estão atualizados. Tente carregar de novo.").length).toBe(avisos.length);
+    const botoes = screen.getAllByRole("button", { name: "Tentar de novo" });
+    expect(botoes.length).toBe(avisos.length);
+    fireEvent.click(botoes[0]);
+    expect(refetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("Financeiro: a API responde 403 e aparece o estado 'sem acesso' no lugar dos custos (protótipo: cadeado, título, texto e Pedir acesso)", () => {
+    render(<Page initialTab="financeiro" denied summary={undefined} />);
+    expect(screen.getByText("Você não tem acesso ao relatório financeiro")).toBeTruthy();
+    expect(screen.getByText(/ficam visíveis só para gerentes e administradores/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Pedir acesso" })).toBeTruthy();
+    expect(screen.queryByText("Total de mensagens")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Tentar de novo" })).toBeNull();
   });
 });

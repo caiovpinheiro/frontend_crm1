@@ -30,19 +30,23 @@ interface FilterSidebarDialogProps {
   clearDisabled: boolean;
   groups: FilterSidebarGroup[];
   ariaLabel?: string;
+  /** Só D4, variante do Dashboard: coluna única com busca e subtítulo (ver `D4FilterPanel`). */
+  stacked?: { subtitle: string; search: { value: string; onChange: (v: string) => void } };
 }
 
 /** Filtros por tópico. Na D4 os tópicos viram cartões lado a lado (sem lateral). */
 export function FilterSidebarDialog(props: FilterSidebarDialogProps) {
   const d4 = useUiD4Active();
   if (!d4) return <FilterSidebarDialogClassic {...props} />;
-  const { groups, ariaLabel = "Filtros", ...rest } = props;
+  const { groups, ariaLabel = "Filtros", stacked, ...rest } = props;
   if (groups.length === 0) return null;
   return (
     <D4FilterPanel
       {...rest}
       label={ariaLabel}
-      description="Cada escolha já vale na tela."
+      description={stacked ? stacked.subtitle : "Cada escolha já vale na tela."}
+      stacked={Boolean(stacked)}
+      search={stacked?.search}
       count={groups.reduce((sum, group) => sum + group.count, 0)}
     >
       {groups.map(({ id, label, hint, icon: Icon, count, body, onClear }) => (

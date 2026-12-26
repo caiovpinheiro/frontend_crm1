@@ -245,7 +245,10 @@ describe("Ficha do contato D4", () => {
     st.perms = new Set();
     render(<ContactDetailD4 id="ct-1" />);
     fireEvent.click(screen.getByRole("button", { name: "Mais ações do contato" }));
-    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual(["Mesclar com duplicata…"]);
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual([
+      "Mesclar com duplicata…Comparar campo a campo com um registro repetido",
+      "ArquivarDado pendente: sai da lista; dá para desfazer",
+    ]);
   });
 
   it("estados de carregando e erro", () => {
