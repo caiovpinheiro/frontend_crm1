@@ -425,13 +425,18 @@ test("Configurações: menu das seções e cabeçalho", async ({ page, ui, pageE
     await expect(page.locator(".d4-hint-pop")).toHaveText("Configurações › CRM & Dados");
     await page.keyboard.press("Escape");
     await expect(page.locator(".d4-hint-pop")).toHaveCount(0);
-    // Conteúdo de Tags: cartão com "Nova tag" e a tabela com uso e ações.
+    // Conteúdo de Tags (protótipo): cartão com "Nova tag", busca, e a tabela com cor, uso e ações.
     const tabela = page.getByRole("table", { name: "Tags" });
     await expect(page.getByRole("button", { name: "Nova tag" })).toBeVisible();
     await expect(tabela.locator("tbody tr").first()).toBeVisible();
-    await expect(tabela.getByRole("button", { name: /^Editar / }).first()).toBeVisible();
-    await tabela.getByRole("button", { name: "Negócios" }).click();
-    await expect(tabela.locator("th[aria-sort]")).toHaveText("Negócios");
+    await expect(tabela.getByRole("button", { name: /^Renomear / }).first()).toBeVisible();
+    // Mesclar aparece desligado, com "Dado pendente".
+    await expect(tabela.getByRole("button", { name: /^Mesclar / }).first()).toHaveAttribute("title", /^Dado pendente: /);
+    await tabela.getByRole("button", { name: "Uso" }).click();
+    await expect(tabela.locator("th[aria-sort]")).toHaveText("Uso");
+    await page.getByRole("searchbox", { name: "Buscar tag" }).fill("vip");
+    await expect(tabela.locator("tbody tr")).toHaveCount(1);
+    await page.getByRole("searchbox", { name: "Buscar tag" }).fill("");
     // Busca no menu.
     await menu.getByRole("searchbox").fill("produt");
     await expect(menu.getByRole("link")).toHaveCount(1);
@@ -480,8 +485,15 @@ test("Diálogos: visual da D4 e fechar por Cancelar", async ({ page, ui, pageErr
   const raio = () => painel.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
   // Confirmação de excluir tag (existe nas duas interfaces). Só abre e cancela.
   await page.goto("/settings/tags");
-  await page.getByRole("button", { name: /^Excluir Novo lead/ }).click();
-  await expect(painel.getByRole("heading", { name: "Excluir tag?" })).toBeVisible();
+  if (ui === "d4") {
+    // D4 (protótipo): Excluir fica no ⋯ da linha.
+    await page.getByRole("button", { name: "Mais ações de Novo lead" }).click();
+    await page.getByRole("menuitem", { name: /^Excluir/ }).click();
+    await expect(painel.getByRole("heading", { name: "Excluir a tag Novo lead?" })).toBeVisible();
+  } else {
+    await page.getByRole("button", { name: /^Excluir Novo lead/ }).click();
+    await expect(painel.getByRole("heading", { name: "Excluir tag?" })).toBeVisible();
+  }
   if (ui === "d4") expect(await raio()).toBe("28px");
   else expect(await raio()).not.toBe("28px");
   await painel.getByRole("button", { name: "Cancelar" }).click();

@@ -5,6 +5,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   IconAlertCircle,
+  IconBriefcase,
+  IconBuilding,
+  IconChevronDown,
+  IconChevronUp,
+  IconUsers,
   IconAsterisk,
   IconCalendar,
   IconCheck,
@@ -61,6 +66,8 @@ import { listTableHeadRowClass } from "@/components/crm/sortable-header";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { D4Badge, D4SettingsCard, D4State } from "@/components/crm/d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4Switch } from "@/components/crm/d4/d4-field-controls";
+import { D4CfgRefresh, D4CfgSeg, D4CfgToolbar, pendingTitle } from "@/components/crm/d4/d4-config-j2";
 
 import {
   SETTINGS_HUB_BACK,
@@ -199,7 +206,7 @@ function CustomFieldsPage() {
     [activeEntity],
   );
 
-  const { data: fields = [], isLoading } = useQuery({
+  const { data: fields = [], isLoading, isFetching, refetch } = useQuery({
     queryKey,
     queryFn: () => fetchFields(activeEntity),
   });
@@ -313,6 +320,31 @@ function CustomFieldsPage() {
     );
   }
 
+  // D4 (protótipo): ↑ ↓ na linha, a mesma gravação do arraste.
+  function moveField(index: number, delta: -1 | 1) {
+    onDragEnd({
+      source: { index, droppableId: "custom-fields-list-d4" },
+      destination: { index: index + delta, droppableId: "custom-fields-list-d4" },
+    } as DropResult);
+  }
+
+  // D4 (protótipo): Obrigatório e "onde aparece" mudam na própria linha (mesmo PUT do editar).
+  const toggleMutation = useMutation({
+    mutationFn: ({ id, data }: { id: string; data: Record<string, unknown> }) => updateField(id, data),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Não foi possível salvar o campo."),
+  });
+
+  // D4: contagem de cada entidade no filtro do cartão (protótipo "Negócios 43 · Contatos 3").
+  const otherEntity: EntityTab = activeEntity === "deal" ? "contact" : "deal";
+  const { data: otherFields } = useQuery({
+    queryKey: ["custom-fields", otherEntity] as const,
+    queryFn: () => fetchFields(otherEntity),
+    enabled: d4,
+  });
+  const entityCount = (e: EntityTab) =>
+    e === activeEntity ? fields.length : otherFields?.length;
+
   // Header slots — busca com filtros (center) + pills + hamburger (actions).
   React.useEffect(() => {
     if (!slots) return;
@@ -350,7 +382,7 @@ function CustomFieldsPage() {
           size="compact"
           aria-label="Modo de exibição"
         />
-        {mode !== "extension" ? (
+        {mode !== "extension" && !(d4 && mode === "fields") ? (
           <PageSegmentedControl
             items={[
               { value: "deal", label: "Negócio" },
@@ -365,6 +397,7 @@ function CustomFieldsPage() {
             aria-label="Entidade dos campos"
           />
         ) : null}
+        {d4 && mode === "fields" ? null : (
         <PageActionsMenu
           aria-label="Ações de campos personalizados"
           items={[
@@ -382,10 +415,11 @@ function CustomFieldsPage() {
             },
           ]}
         />
+        )}
       </div>,
     );
     return () => slots.setActions(null);
-  }, [slots, activeEntity, mode, resetFilters]);
+  }, [slots, activeEntity, mode, resetFilters, d4]);
 
   if (mode === "groups") {
     return <CustomFieldGroupsManager entity={activeEntity} />;
@@ -426,8 +460,10 @@ function CustomFieldsPage() {
 
   const askDelete = async (field: CustomFieldItem) => {
     const ok = await confirm({
-      title: "Excluir campo",
-      description: `Excluir o campo "${field.label}"? Todos os valores serão perdidos.`,
+      title: d4 ? `Excluir o campo ${field.label}?` : "Excluir campo",
+      description: d4
+        ? "Todos os valores preenchidos neste campo serão perdidos. Esta ação não pode ser desfeita."
+        : `Excluir o campo "${field.label}"? Todos os valores serão perdidos.`,
       confirmLabel: "Excluir",
       variant: "destructive",
     });
@@ -459,7 +495,41 @@ function CustomFieldsPage() {
     const filtering = filtered.length !== fields.length;
     return (
       <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3.5">
-        <D4SettingsCard icon={IconForms} title="Campos personalizados" meta={meta} actions={newBtn}>
+        <D4SettingsCard
+          icon={IconForms}
+          title="Campos personalizados"
+          meta="Aparecem na ficha, nos filtros e na importação, nesta ordem"
+          actions={
+            <>
+              <D4CfgRefresh label="Campos personalizados" onClick={() => void refetch()} busy={isFetching} />
+              {newBtn}
+            </>
+          }
+        >
+          <D4CfgToolbar>
+            <D4CfgSeg
+              label="Entidade"
+              value={activeEntity as EntityTab | "company"}
+              onChange={(v) => {
+                if (v === "company") return;
+                setActiveEntity(v);
+                resetFilters();
+              }}
+              items={[
+                { value: "deal", label: "Negócios", icon: <IconBriefcase aria-hidden />, count: entityCount("deal") },
+                { value: "contact", label: "Contatos", icon: <IconUsers aria-hidden />, count: entityCount("contact") },
+                {
+                  value: "company",
+                  label: "Empresas",
+                  icon: <IconBuilding aria-hidden />,
+                  disabled: true,
+                  title: pendingTitle("a API ainda não tem campos personalizados de empresa"),
+                },
+              ]}
+            />
+            <span className="d4-j2-spacer" />
+            <span className="d4-meta">{meta}</span>
+          </D4CfgToolbar>
           {isLoading ? (
             <D4State kind="loading" icon={IconForms} title="Carregando campos" headingLevel={3} />
           ) : filtered.length === 0 ? (
@@ -506,7 +576,7 @@ function CustomFieldsPage() {
                               <li
                                 ref={drag.innerRef}
                                 {...drag.draggableProps}
-                                className="d4-sfield"
+                                className="d4-sfield d4-j2-field"
                                 data-d4-dragging={snapshot.isDragging ? "" : undefined}
                               >
                                 <span
@@ -525,7 +595,6 @@ function CustomFieldsPage() {
                                     <button type="button" className="d4-list-name-btn d4-scell-name" onClick={() => setEditItem(field)}>
                                       {field.label}
                                     </button>
-                                    {field.required ? <D4Badge tone="warning">Obrigatório</D4Badge> : null}
                                   </span>
                                   <span className="d4-meta">
                                     {typeLabel}
@@ -533,31 +602,78 @@ function CustomFieldsPage() {
                                   </span>
                                   {showVis ? (
                                     <span className="d4-sfield-vis" role="group" aria-label={`Onde ${field.label} aparece`}>
-                                      <span className="d4-sfield-v" data-d4-on={field.showInInboxLeadPanel ? "" : undefined}>
-                                        {field.showInInboxLeadPanel ? <IconEye aria-hidden /> : <IconEyeOff aria-hidden />}
-                                        Inbox
-                                        <span className="d4-sr">: {field.showInInboxLeadPanel ? "visível" : "oculto"}</span>
-                                      </span>
-                                      {field.entity === "deal" ? (
-                                        <span className="d4-sfield-v" data-d4-on={field.showInDealPanel ? "" : undefined}>
-                                          {field.showInDealPanel ? <IconEye aria-hidden /> : <IconEyeOff aria-hidden />}
-                                          Negócio
-                                          <span className="d4-sr">: {field.showInDealPanel ? "visível" : "oculto"}</span>
-                                        </span>
-                                      ) : null}
+                                      {(
+                                        [
+                                          ["showInInboxLeadPanel", "Inbox", "painel lateral da Inbox", !!field.showInInboxLeadPanel],
+                                          ...(field.entity === "deal"
+                                            ? ([["showInDealPanel", "Negócio", "painel e página do negócio", !!field.showInDealPanel]] as const)
+                                            : []),
+                                        ] as const
+                                      ).map(([key, name, where, on]) => (
+                                        <button
+                                          key={key}
+                                          type="button"
+                                          className="d4-j2-vis-b"
+                                          aria-pressed={on}
+                                          aria-label={`Mostrar ${field.label} no ${where}`}
+                                          title={`${where.charAt(0).toUpperCase()}${where.slice(1)}: ${on ? "visível" : "oculto"}`}
+                                          disabled={toggleMutation.isPending}
+                                          onClick={() => toggleMutation.mutate({ id: field.id, data: { [key]: !on } })}
+                                        >
+                                          {on ? <IconEye aria-hidden /> : <IconEyeOff aria-hidden />}
+                                          <span>{name}</span>
+                                        </button>
+                                      ))}
                                     </span>
                                   ) : null}
                                 </span>
-                                <span className="d4-stbl-act">
-                                  <button type="button" className="d4-btn" onClick={() => setEditItem(field)}>
-                                    <IconPencil aria-hidden />
-                                    Editar<span className="d4-sr"> {field.label}</span>
+                                <label className="d4-j2-req">
+                                  <D4Switch
+                                    checked={field.required}
+                                    aria-label={`${field.label}: obrigatório`}
+                                    disabled={toggleMutation.isPending}
+                                    onCheckedChange={(v) => toggleMutation.mutate({ id: field.id, data: { required: v } })}
+                                  />
+                                  <span aria-hidden>Obrigatório</span>
+                                </label>
+                                <span className="d4-stbl-act d4-j2-item-act">
+                                  <button
+                                    type="button"
+                                    className="d4-btn"
+                                    data-variant="icon"
+                                    aria-label={`Mover ${field.label} para cima`}
+                                    title={filtering ? "Limpe a busca e os filtros para reordenar" : "Mover para cima"}
+                                    disabled={filtering || index === 0}
+                                    onClick={() => moveField(index, -1)}
+                                  >
+                                    <IconChevronUp aria-hidden />
                                   </button>
                                   <button
                                     type="button"
                                     className="d4-btn"
                                     data-variant="icon"
-                                    aria-label={`Excluir ${field.label}`}
+                                    aria-label={`Mover ${field.label} para baixo`}
+                                    title={filtering ? "Limpe a busca e os filtros para reordenar" : "Mover para baixo"}
+                                    disabled={filtering || index === filtered.length - 1}
+                                    onClick={() => moveField(index, 1)}
+                                  >
+                                    <IconChevronDown aria-hidden />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="d4-btn"
+                                    data-variant="icon"
+                                    aria-label={`Editar campo ${field.label}`}
+                                    title="Editar"
+                                    onClick={() => setEditItem(field)}
+                                  >
+                                    <IconPencil aria-hidden />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="d4-btn"
+                                    data-variant="icon"
+                                    aria-label={`Excluir campo ${field.label}`}
                                     title="Excluir"
                                     onClick={() => void askDelete(field)}
                                   >
@@ -1653,6 +1769,8 @@ function FieldLabel({
   htmlFor?: string;
   hint?: string;
 }) {
+  // D4: a dica no tom "muted" cheio (com /70 não passa no contraste).
+  const d4 = useUiD4Active();
   return (
     <label
       htmlFor={htmlFor}
@@ -1660,7 +1778,7 @@ function FieldLabel({
     >
       {children}
       {hint && (
-        <span className="ml-1 font-normal normal-case text-[var(--text-muted)]/70">
+        <span className={d4 ? "ml-1 font-normal normal-case text-[var(--text-muted)]" : "ml-1 font-normal normal-case text-[var(--text-muted)]/70"}>
           {hint}
         </span>
       )}
