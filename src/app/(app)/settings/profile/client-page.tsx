@@ -22,7 +22,10 @@ export default function ProfileV2ClientPage() {
         <div className="d4-sprof">
           <OldProfilePage />
           <ProfileSidebarCard />
-          <UiVariantCard />
+          {/* Destino do item "Aparência" do menu D4 (protótipo #/settings/aparencia). */}
+          <div id="aparencia" className="d4-cj-anchor">
+            <UiVariantCard />
+          </div>
         </div>
       ) : (
         <>

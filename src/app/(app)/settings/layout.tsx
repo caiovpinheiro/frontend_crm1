@@ -9,6 +9,7 @@ import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 import { SettingsIndexD4, SettingsNavD4 } from "./_components/settings-nav-d4";
+import { SettingsTopD4 } from "./_v2-shell";
 import { SettingsSidebar } from "./_components/settings-sidebar";
 
 /**
@@ -63,8 +64,12 @@ export default function SettingsLayout({
     // Nova interface (protótipo `.b-set`): menu sempre visível ao lado do
     // conteúdo, sem a gaveta da engrenagem; cada coluna rola sozinha.
     return (
-      <div className="v2-screen d4-set grid min-w-0 grid-rows-[minmax(0,1fr)] overflow-hidden p-3 sm:p-4">
+      <div className="v2-screen d4-set d4-set-top grid min-w-0 overflow-hidden p-3 sm:p-4">
         <NavRailSpacer />
+        {/* Protótipo: o cabeçalho "Configurações" fica por cima do menu e da seção. */}
+        <div className="d4-set-head">
+          <SettingsTopD4 />
+        </div>
         <SettingsNavD4 />
         <div className="relative flex min-w-0 flex-col overflow-hidden">
           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-clip">

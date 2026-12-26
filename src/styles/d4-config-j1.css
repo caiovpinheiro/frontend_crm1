@@ -21,3 +21,26 @@
 /* ── Controle "Dado pendente" (decisão 1): visível no lugar do protótipo, desligado ── */
 .ui-d4 .d4-btn[data-d4-pending] { opacity: 0.5; cursor: not-allowed; }
 .ui-d4 .d4-btn[data-d4-pending]:hover { filter: none; }
+/* Âncora de "Aparência" no Perfil (o salto do menu para no cartão). */
+.ui-d4 .d4-cj-anchor { min-width: 0; scroll-margin-top: 96px; }
+
+/* ── Barra da tela de Configurações (abas · busca · ações), no começo do conteúdo ── */
+.ui-d4 .d4-set-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-width: 0; }
+.ui-d4 .d4-set-bar-tabs { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.ui-d4 .d4-set-bar-end { display: flex; flex: 1 1 320px; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
+.ui-d4 .d4-set-bar-search { flex: 1 1 auto; min-width: 0; max-width: 420px; }
+.ui-d4 .d4-set-bar-do { display: flex; flex: none; align-items: center; gap: 8px; }
+.ui-d4 .d4-set-ph .d4-ph-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 767px) {
+  .ui-d4 .d4-set-bar-end { flex-basis: 100%; }
+  .ui-d4 .d4-set-bar-search { max-width: none; }
+}
+
+/* ── Moldura com o cabeçalho por cima do menu e da seção (protótipo .b-settings) ── */
+.ui-d4 .d4-set.d4-set-top { grid-template-rows: auto minmax(0, 1fr); row-gap: 16px; }
+.ui-d4 .d4-set.d4-set-top > :first-child { grid-row: 1 / span 2; }
+.ui-d4 .d4-set.d4-set-top > .d4-set-head { grid-column: 2 / -1; min-width: 0; }
+@media (max-width: 1023px) {
+  .ui-d4 .d4-set.d4-set-top { grid-template-rows: auto auto minmax(0, 1fr); }
+  .ui-d4 .d4-set.d4-set-top > :first-child { grid-row: 1 / span 3; }
+}

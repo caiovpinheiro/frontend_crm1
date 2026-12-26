@@ -3,13 +3,27 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { IconBuilding, IconSearch, IconX } from "@tabler/icons-react";
+import {
+  IconArrowsShuffle,
+  IconBuilding,
+  IconClipboardList,
+  IconClock,
+  IconKey,
+  IconLayoutKanban,
+  IconPalette,
+  IconPlug,
+  IconReceipt,
+  IconSearch,
+  IconWebhook,
+  IconX,
+} from "@tabler/icons-react";
 
 import { D4Badge } from "@/components/crm/d4";
 
 import { useMyPermissions } from "@/hooks/use-my-permissions";
 import { useUserRole } from "@/hooks/use-user-role";
 import { filterSettingsNav, type Viewer } from "@/lib/nav-visibility";
+import { UserRole } from "@/lib/prisma-enum-types";
 import {
   SETTINGS_NAV,
   SETTINGS_PERSONAL,
@@ -20,40 +34,153 @@ import {
 export type SettingsNavItemD4Data = SettingsNavItem & { pending?: string };
 export type SettingsNavGroupD4 = { id: string; label: string; items: SettingsNavItemD4Data[] };
 
+const GESTAO: UserRole[] = [UserRole.ADMIN, UserRole.MANAGER];
+const SO_ADMIN: UserRole[] = [UserRole.ADMIN];
+
 /**
- * "Dados da empresa" do protótipo (#/settings/dados-da-empresa): o CRM só edita
- * esses dados no onboarding. Aparece no lugar, desligado (decisão 1 do coordenador).
+ * Seções do protótipo que o CRM já tem numa rota própria, mas fora do menu de
+ * hoje (chegava-se por aba de outra tela). Na D4 entram no menu, com o mesmo
+ * acesso da tela de onde vinham. A clássica não muda.
  */
-const COMPANY_DATA_PENDING: SettingsNavItemD4Data = {
-  id: "company-data",
-  label: "Dados da empresa",
-  icon: IconBuilding,
-  href: null,
-  pending: "Dado pendente: o backend ainda não tem a edição dos dados da empresa fora do onboarding.",
+const D4_EXTRA: Record<string, SettingsNavItemD4Data> = {
+  appearance: { id: "appearance", label: "Aparência", icon: IconPalette, href: "/settings/profile#aparencia" },
+  permissions: {
+    id: "permissions",
+    label: "Permissões",
+    icon: IconKey,
+    href: "/settings/permissions",
+    allowedRoles: SO_ADMIN,
+    requiredPermission: "settings:security",
+  },
+  schedules: {
+    id: "schedules",
+    label: "Horário de atendimento",
+    icon: IconClock,
+    href: "/settings/schedules",
+    allowedRoles: GESTAO,
+    requiredPermission: "settings:team",
+  },
+  distribution: {
+    id: "distribution",
+    label: "Distribuição",
+    icon: IconArrowsShuffle,
+    href: "/widgets/distribution",
+    allowedRoles: GESTAO,
+    requiredPermission: "nav:distribution",
+  },
+  pipeline: { id: "pipeline", label: "Funis e etapas", icon: IconLayoutKanban, href: "/settings/pipeline", allowedRoles: GESTAO },
+  integrations: { id: "integrations", label: "Integrações", icon: IconPlug, href: "/widgets", requiredPermission: "nav:widgets" },
+  api: {
+    id: "api",
+    label: "API e webhooks",
+    icon: IconWebhook,
+    href: "/settings/api-tokens",
+    allowedRoles: SO_ADMIN,
+    requiredPermission: "settings:security",
+  },
+  logs: {
+    id: "logs",
+    label: "Logs de auditoria",
+    icon: IconClipboardList,
+    href: "/logs",
+    allowedRoles: GESTAO,
+    requiredPermission: "nav:logs",
+  },
+  /** "Dados da empresa": o CRM só edita esses dados no onboarding (decisão 1 do coordenador). */
+  "company-data": {
+    id: "company-data",
+    label: "Dados da empresa",
+    icon: IconBuilding,
+    href: null,
+    pending: "Dado pendente: o backend ainda não tem a edição dos dados da empresa fora do onboarding.",
+  },
+  billing: {
+    id: "billing",
+    label: "Faturamento",
+    icon: IconReceipt,
+    href: null,
+    pending: "Dado pendente: o CRM ainda não tem plano, cobrança nem faturas.",
+  },
 };
 
-/** "Conta" primeiro (perfil, notificações, suporte), depois os grupos do workspace. */
-export function buildSettingsNavD4(viewer: Viewer): SettingsNavGroupD4[] {
-  const workspace = filterSettingsNav(SETTINGS_NAV, viewer).map((g) => ({
+/** Nomes do protótipo para itens que são a mesma coisa no CRM. */
+const D4_LABEL: Record<string, string> = { profile: "Perfil", team: "Usuários e equipes" };
+
+/**
+ * Grupos e ordem do protótipo (kit/data.js `settingsNav`). Itens que só o CRM
+ * tem entram no grupo mais próximo; item novo do CRM que não esteja aqui cai no
+ * último grupo, para nada sumir.
+ */
+const D4_GROUPS: { id: string; label: string; ids: string[] }[] = [
+  { id: "conta", label: "Conta", ids: ["profile", "notifications", "appearance", "security", "help"] },
+  { id: "organizacao", label: "Organização", ids: ["company-data", "team", "permissions", "billing", "mobile-layout"] },
+  {
+    id: "atendimento",
+    label: "Atendimento",
+    ids: [
+      "channels",
+      "message-models",
+      "schedules",
+      "distribution",
+      "coverage",
+      "conversations",
+      "inbox-alerts",
+      "tabulations",
+      "email-accounts",
+      "proactive-sends",
+    ],
+  },
+  { id: "vendas", label: "Vendas", ids: ["pipeline", "custom-fields", "tags", "products"] },
+  { id: "plataforma", label: "Plataforma", ids: ["ai-config", "mcp", "integrations", "api", "logs"] },
+];
+
+function allCrmItems(): SettingsNavItemD4Data[] {
+  return [...SETTINGS_PERSONAL, ...SETTINGS_NAV.flatMap((g) => g.items)];
+}
+
+/** Menu D4 completo, sem filtro de acesso (para o cabeçalho achar o grupo da seção). */
+function d4Groups(): SettingsNavGroupD4[] {
+  const byId = new Map<string, SettingsNavItemD4Data>();
+  for (const it of allCrmItems()) byId.set(it.id, D4_LABEL[it.id] ? { ...it, label: D4_LABEL[it.id] } : it);
+  for (const [id, it] of Object.entries(D4_EXTRA)) if (!byId.has(id)) byId.set(id, it);
+  const placed = new Set(D4_GROUPS.flatMap((g) => g.ids));
+  const rest = [...byId.values()].filter((it) => !placed.has(it.id));
+  return D4_GROUPS.map((g, i) => ({
     id: g.id,
     label: g.label,
-    items: g.id === "equipe-operacao" ? [COMPANY_DATA_PENDING, ...g.items] : g.items,
+    items: [
+      ...g.ids.map((id) => byId.get(id)).filter((it): it is SettingsNavItemD4Data => Boolean(it)),
+      ...(i === D4_GROUPS.length - 1 ? rest : []),
+    ],
   }));
-  return [{ id: "conta", label: "Conta", items: SETTINGS_PERSONAL }, ...workspace];
+}
+
+/** Menu D4 com o filtro por papel e permissão de hoje. */
+export function buildSettingsNavD4(viewer: Viewer): SettingsNavGroupD4[] {
+  return filterSettingsNav(
+    d4Groups().map((g) => ({ ...g, icon: IconBuilding })),
+    viewer,
+  ).map(({ id, label, items }) => ({ id, label, items }));
 }
 
 export function isSettingsRouteActive(pathname: string, href: string | null): boolean {
-  if (!href) return false;
-  return pathname === href || pathname.startsWith(`${href}/`);
+  if (!href || href.includes("#")) return false;
+  const path = href.split("?")[0];
+  return pathname === path || pathname.startsWith(`${path}/`);
 }
 
-/** Grupo da seção aberta (para a linha "Configurações › Grupo" do cabeçalho). */
-export function settingsGroupLabelFor(pathname: string): string | null {
-  const all = [{ label: "Conta", items: SETTINGS_PERSONAL }, ...SETTINGS_NAV];
-  for (const g of all) {
-    if (g.items.some((it) => isSettingsRouteActive(pathname, it.href))) return g.label;
+/** Grupo e nome da seção aberta (linha "Org · Grupo › Seção" do cabeçalho). */
+export function settingsSectionFor(pathname: string): { group: string; label: string } | null {
+  for (const g of d4Groups()) {
+    const it = g.items.find((x) => isSettingsRouteActive(pathname, x.href));
+    if (it) return { group: g.label, label: it.label };
   }
   return null;
+}
+
+/** Grupo da seção aberta. */
+export function settingsGroupLabelFor(pathname: string): string | null {
+  return settingsSectionFor(pathname)?.group ?? null;
 }
 
 function normalize(s: string): string {

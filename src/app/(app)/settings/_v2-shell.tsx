@@ -1,10 +1,11 @@
 "use client";
 
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
-import { D4Hint } from "@/components/crm/d4/d4-hint";
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import * as React from "react";
 import { usePathname } from "next/navigation";
-import { IconSettings } from "@tabler/icons-react";
+import Link from "next/link";
+import { IconChevronLeft, IconSettings } from "@tabler/icons-react";
 
 import {
   PageChrome,
@@ -12,9 +13,10 @@ import {
   type PageHeaderBack,
 } from "@/components/crm/page-header";
 import { useIsMobile } from "@/hooks/use-media-query";
+import { useOrganization } from "@/hooks/use-organization";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
-import { settingsGroupLabelFor } from "./_components/settings-nav-d4";
+import { settingsSectionFor } from "./_components/settings-nav-d4";
 
 /**
  * Voltar ao hub `/settings`. No desktop o hub redireciona para Perfil;
@@ -68,6 +70,7 @@ export function SettingsV2Shell({
   center,
   actions,
   shrinkActions = false,
+  tabs,
 }: {
   title: string;
   description?: string;
@@ -82,6 +85,11 @@ export function SettingsV2Shell({
   actions?: React.ReactNode;
   /** Ações no tamanho do conteúdo; a busca ocupa o resto da linha. */
   shrinkActions?: boolean;
+  /**
+   * Abas da tela (com o próprio `role="tablist"`). Na D4 vão no começo da barra
+   * da tela; na clássica, ao lado do título (o mesmo lugar do `setTitleAccessory`).
+   */
+  tabs?: React.ReactNode;
 }) {
   const [slotCenter, setSlotCenter] = React.useState<React.ReactNode>(null);
   const [slotActions, setSlotActions] = React.useState<React.ReactNode>(null);
@@ -103,13 +111,7 @@ export function SettingsV2Shell({
       <PageChrome
         header={
           d4 ? (
-            <SettingsHeaderD4
-              title={title}
-              back={back}
-              center={center ?? slotCenter}
-              actions={actions ?? slotActions}
-              titleAccessory={slotTitleAccessory}
-            />
+            <SettingsHeaderD4 title={title} back={back} mobileOnly />
           ) : (
           <PageHeader
             back={back}
@@ -119,8 +121,8 @@ export function SettingsV2Shell({
             center={center ?? slotCenter}
             actions={actions ?? slotActions}
             shrinkActions={shrinkActions}
-            titleAccessory={slotTitleAccessory}
-            titleAccessoryFills={Boolean(slotTitleAccessory)}
+            titleAccessory={tabs ?? slotTitleAccessory}
+            titleAccessoryFills={Boolean(tabs ?? slotTitleAccessory)}
           />
           )
         }
@@ -130,6 +132,12 @@ export function SettingsV2Shell({
           // Escopo da base D4 das Configurações (d4-settings.css): peças comuns
           // (GlassCard, KpiCard, InputGlass…) ganham o visual da D4 só aqui.
           <div data-d4-part="sbody" className="contents">
+            <SettingsBarD4
+              back={back}
+              tabs={tabs ?? slotTitleAccessory}
+              search={center ?? slotCenter}
+              actions={actions ?? slotActions}
+            />
             {children}
           </div>
         ) : (
@@ -141,42 +149,81 @@ export function SettingsV2Shell({
 }
 
 /**
- * Cabeçalho da seção na nova interface (protótipo `.page-head` de
- * Configurações): título, a trilha "Configurações › Grupo" e, à direita,
- * a busca e as ações que a seção publica. "Voltar" quando a seção é filha.
+ * Cabeçalho de Configurações na nova interface (protótipo d4-s1.js `shell`):
+ * título "Configurações", a linha "Org · Grupo › Seção" e, à direita, a busca
+ * ⌘K. No computador fica no layout, por cima do menu e da seção (`SettingsTopD4`);
+ * no celular, na seção, com "Voltar" para o índice. As abas, a busca e as ações
+ * da tela vão na barra da tela (`SettingsBarD4`).
  */
 function SettingsHeaderD4({
   title,
   back,
-  center,
-  actions,
-  titleAccessory,
+  mobileOnly = false,
 }: {
-  title: string;
+  title?: string;
   back?: PageHeaderBack;
-  center?: React.ReactNode;
-  actions?: React.ReactNode;
-  titleAccessory?: React.ReactNode;
+  mobileOnly?: boolean;
 }) {
   const pathname = usePathname() ?? "";
-  const group = settingsGroupLabelFor(pathname);
+  const section = settingsSectionFor(pathname);
+  const { data: org } = useOrganization();
   const isMobile = useIsMobile();
-  // No computador o menu está sempre à vista: "Voltar" só para a seção pai. No
-  // celular o menu é o índice (/settings), então toda seção volta para ele.
-  const shownBack = isMobile
-    ? (back ?? SETTINGS_HUB_BACK)
-    : back && back.href !== SETTINGS_HUB_BACK.href
-      ? back
-      : undefined;
+  if (mobileOnly && !isMobile) return null;
+  const where = section ? `${section.group} › ${section.label}` : (title ?? "");
+  const trail = [org?.name, where].filter(Boolean).join(" · ");
   return (
     <D4PageHeader
-      className="d4-ph-roomy"
-      back={shownBack}
-      title={title}
-      subtitle={<D4Hint text={`Configurações${group ? ` › ${group}` : ""}`} />}
-      tabs={titleAccessory}
-      center={center}
-      primary={actions}
+      as="header"
+      className="d4-ph-roomy d4-set-ph"
+      back={isMobile ? (back ?? SETTINGS_HUB_BACK) : undefined}
+      title="Configurações"
+      subtitle={trail || undefined}
+      primary={isMobile ? undefined : <D4Cmdk />}
     />
+  );
+}
+
+/** Cabeçalho do layout de Configurações no computador (D4), por cima do menu e da seção. */
+export function SettingsTopD4() {
+  return <SettingsHeaderD4 />;
+}
+
+/**
+ * Barra da tela de Configurações (D4): abas no começo; busca e ações no fim.
+ * Só existe com conteúdo. As telas usam as props `tabs`, `center` e `actions`
+ * do `SettingsV2Shell`, ou os slots de `useSettingsHeaderSlots()`
+ * (`setTitleAccessory` = abas, `setCenter` = busca, `setActions` = ações).
+ */
+function SettingsBarD4({
+  back,
+  tabs,
+  search,
+  actions,
+}: {
+  back?: PageHeaderBack;
+  tabs?: React.ReactNode;
+  search?: React.ReactNode;
+  actions?: React.ReactNode;
+}) {
+  const isMobile = useIsMobile();
+  const has = (n: React.ReactNode) => n !== null && n !== undefined && n !== false;
+  // No computador o menu está à vista: "Voltar" só quando a seção é filha de outra.
+  const parent = !isMobile && back && back.href !== SETTINGS_HUB_BACK.href ? back : null;
+  if (!parent && !has(tabs) && !has(search) && !has(actions)) return null;
+  return (
+    <div className="d4-set-bar">
+      {parent ? (
+        <Link href={parent.href} className="d4-btn" data-variant="icon" aria-label={`Voltar para ${parent.label}`}>
+          <IconChevronLeft aria-hidden />
+        </Link>
+      ) : null}
+      {has(tabs) ? <div className="d4-set-bar-tabs">{tabs}</div> : null}
+      {has(search) || has(actions) ? (
+        <div className="d4-set-bar-end">
+          {has(search) ? <div className="d4-set-bar-search">{search}</div> : null}
+          {has(actions) ? <div className="d4-set-bar-do">{actions}</div> : null}
+        </div>
+      ) : null}
+    </div>
   );
 }
