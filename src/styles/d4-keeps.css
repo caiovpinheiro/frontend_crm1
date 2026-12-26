@@ -216,6 +216,8 @@
 .ui-d4 .d4-kn-seg .d4-seg-item[aria-pressed="false"]:disabled { opacity: 0.6; }
 .ui-d4 .d4-kn-sws { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .ui-d4 .d4-kn-sw { --d4-k: var(--card); display: grid; place-items: center; width: 28px; height: 28px; padding: 0; flex: none; border: 0; border-radius: 50%; background: color-mix(in oklab, var(--d4-k) 80%, var(--card)); box-shadow: var(--elev-1); color: var(--foreground); cursor: pointer; }
+/* Bolinha com cor: o tom forte da faixa do cartão (mesmo matiz, mais croma); "Padrão" segue com o fundo do cartão. */
+.ui-d4 .d4-kn-sw[data-kp-color] { background: oklch(from var(--d4-k) var(--d4-kp-stripe-l, 0.66) calc(c * var(--d4-kp-stripe-c, 4) + 0.05) h); }
 .ui-d4 .d4-kn-sw > svg { width: 16px; height: 16px; opacity: 0; }
 .ui-d4 .d4-kn-sw[aria-checked="true"] { outline: 2px solid var(--d-selected-rule); outline-offset: 2px; }
 .ui-d4 .d4-kn-sw[aria-checked="true"] > svg { opacity: 1; }
