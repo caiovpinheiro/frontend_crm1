@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import {
   IconAdjustmentsHorizontal,
@@ -184,6 +185,7 @@ export function TagsListD4({
     ? `${plural(all, "tag", "tags")}${unusedCount ? ` · ${unusedCount.toLocaleString("pt-BR")} sem uso` : ""}`
     : "Nenhuma tag ainda";
 
+  const router = useRouter();
   // Seleção em massa como em Usuários: as caixas só aparecem depois de "Selecionar vários" no ⋯.
   const [selecting, setSelecting] = React.useState(false);
   const allRef = React.useRef<HTMLInputElement>(null);
@@ -370,9 +372,9 @@ export function TagsListD4({
                         items={[
                           {
                             label: "Ver contatos com esta tag",
-                            description: pendingTitle("a lista de contatos ainda não abre filtrada por tag"),
+                            description: t.contactCount ? plural(t.contactCount, "contato", "contatos") : "Nenhum contato ainda",
                             icon: IconAdjustmentsHorizontal,
-                            disabled: true,
+                            onSelect: () => router.push(`/contacts?tag=${encodeURIComponent(t.id)}`),
                           },
                           {
                             label: "Excluir",

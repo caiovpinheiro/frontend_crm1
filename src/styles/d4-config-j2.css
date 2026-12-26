@@ -130,3 +130,10 @@
 
 /* Tags: aviso do modo "Selecionar vários" antes de marcar a primeira */
 .ui-d4 .d4-j2-selhint { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 8px 12px; border-radius: 12px; background: var(--d-field); color: var(--muted-foreground); font-size: 13px; }
+/* Campos: busca e filtro dentro do cartão, à direita do segmentado (decisão: o protótipo não tem busca) */
+.ui-d4 .d4-j2-cftools { flex-wrap: wrap; }
+.ui-d4 .d4-j2-cfsearch { width: min(340px, 100%); }
+@media (max-width: 760px) {
+  .ui-d4 .d4-j2-cftools > .d4-j2-spacer { display: none; }
+  .ui-d4 .d4-j2-cfsearch { width: 100%; }
+}
