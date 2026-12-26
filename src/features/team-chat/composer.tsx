@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent } from "react";
+import { useEffect, useId, useRef, useState, type ClipboardEvent, type DragEvent } from "react";
 import {
   Bold,
   Calendar,
@@ -19,14 +19,39 @@ import {
   Reply,
   X,
 } from "lucide-react";
+import {
+  IconBold,
+  IconCalendarEvent,
+  IconChecklist,
+  IconCornerUpLeft,
+  IconFile,
+  IconHighlight,
+  IconItalic,
+  IconMicrophone,
+  IconMoodSmile,
+  IconPaperclip,
+  IconPhoto,
+  IconPlayerStopFilled,
+  IconPlus,
+  IconSend,
+  IconSticker,
+  IconTrash,
+  IconX,
+} from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { D4Menu, type D4MenuItem } from "@/components/crm/d4";
+import { D4Layer } from "@/components/crm/d4/d4-layer";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { EmojiPicker } from "@/components/inbox/emoji-picker";
 import { cn } from "@/lib/utils";
 
 import { uploadTeamChatAttachment } from "./api";
+import { AttachDialogD4, type ConversationFile } from "./attach-dialog-d4";
 import type { TeamChatAttachment, TeamChatPerson } from "./types";
+
+/** Emojis rápidos do protótipo (d4.html `emoji`: grade 4 × 2). */
+const QUICK_EMOJIS = ["🙂", "👍", "🙏", "🎉", "❤️", "😅", "👋", "✅"] as const;
 
 const MAX_FILES = 8;
 const MAX_BYTES = 16 * 1024 * 1024;
@@ -98,6 +123,10 @@ function bestAudioMime() {
   return "audio/webm";
 }
 
+function audioFileName(ext: string) {
+  return `audio-${Date.now()}.${ext}`;
+}
+
 function formatClock(s: number) {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
@@ -111,6 +140,9 @@ export function Composer({
   onClearQuote,
   onCreateWorkItem,
   mentionPeople = [],
+  variant,
+  label,
+  conversationFiles = [],
 }: {
   roomId: string;
   placeholder: string;
@@ -120,12 +152,22 @@ export function Composer({
   onClearQuote?: () => void;
   onCreateWorkItem?: (type: "checklist" | "meeting") => void;
   mentionPeople?: TeamChatPerson[];
+  /** Nova interface: composer do protótipo (d4.html `.composer` do #/chat). Mesma lógica. */
+  variant?: "d4";
+  /** D4: nome acessível do campo ("Mensagem para #canal"). */
+  label?: string;
+  /** D4: arquivos já enviados nesta conversa (janela "Anexar arquivo"). */
+  conversationFiles?: ConversationFile[];
 }) {
+  const d4 = variant === "d4";
+  const fieldId = useId();
+  const emojiRef = useRef<HTMLButtonElement>(null);
+  const [attachOpen, setAttachOpen] = useState(false);
   const [value, setValue] = useState("");
   const [pending, setPending] = useState<Staged[]>([]);
   const [busy, setBusy] = useState(false);
   const [plusOpen, setPlusOpen] = useState(false);
-  const [picker, setPicker] = useState<"emoji" | "sticker" | null>(null);
+  const [picker, setPicker] = useState<"emoji" | "sticker" | "all" | null>(null);
   const [hasSelection, setHasSelection] = useState(false);
   const [rec, setRec] = useState<RecState>("idle");
   const [seconds, setSeconds] = useState(0);
@@ -192,7 +234,7 @@ export function Composer({
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(Math.max(el.scrollHeight, 48), 160)}px`;
+    el.style.height = `${Math.min(Math.max(el.scrollHeight, d4 ? 44 : 48), 160)}px`;
   }
 
   function stageFiles(files: File[], asSticker = false) {
@@ -416,7 +458,7 @@ export function Composer({
     setBusy(true);
     try {
       const ext = extFromMime(blob.type.split(";")[0], "webm");
-      const fileName = `audio-${Date.now()}.${ext}`;
+      const fileName = audioFileName(ext);
       const attachment = await uploadTeamChatAttachment(roomId, blob, { fileName });
       await onSend({ content: "", attachments: [attachment] });
       requestAnimationFrame(() => textareaRef.current?.focus());
@@ -487,6 +529,317 @@ export function Composer({
       resize();
       syncSelection();
     });
+  }
+
+  if (d4) {
+    const moreItems: D4MenuItem[] = [
+      { label: "Enviar imagem", icon: IconPhoto, onSelect: () => imageRef.current?.click() },
+      { label: "Figurinha", icon: IconSticker, onSelect: () => setPicker("sticker") },
+      { label: "Gravar áudio", icon: IconMicrophone, onSelect: () => void startRecording() },
+      { label: "Negrito", icon: IconBold, separated: true, shortcut: "⌘B", onSelect: () => wrapSelection("*") },
+      { label: "Itálico", icon: IconItalic, shortcut: "⌘I", onSelect: () => wrapSelection("_") },
+      { label: "Destacar texto", icon: IconHighlight, onSelect: () => wrapSelection("==") },
+      ...(onCreateWorkItem
+        ? [
+            { label: "Checklist", icon: IconChecklist, separated: true, onSelect: () => onCreateWorkItem("checklist") },
+            { label: "Reunião", icon: IconCalendarEvent, onSelect: () => onCreateWorkItem("meeting") },
+          ]
+        : []),
+    ];
+    const pickerOpen = picker !== null;
+    return (
+      <div
+        ref={rootRef}
+        className="d4-chat-cp"
+        data-drag={dragging ? "" : undefined}
+        onPaste={handlePaste}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={handleDrop}
+      >
+        {pending.length > 0 ? (
+          <ul className="d4-chat-cp-files" aria-label="Anexos desta mensagem">
+            {pending.map((item) => (
+              <li key={item.id}>
+                {item.previewUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={item.previewUrl} alt="" />
+                ) : (
+                  <span className="d4-chat-cp-fic" aria-hidden="true">
+                    <IconFile />
+                  </span>
+                )}
+                <span className="d4-chat-cp-fn">
+                  <strong>{item.file.name || "Arquivo"}</strong>
+                  {item.asSticker ? <span>Figurinha</span> : null}
+                </span>
+                <button
+                  type="button"
+                  className="d4-btn"
+                  data-variant="icon"
+                  onClick={() => removeStaged(item.id)}
+                  aria-label={`Remover ${item.file.name || "anexo"}`}
+                >
+                  <IconX aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        {rec === "recording" ? (
+          <div className="d4-chat-rec" role="status">
+            <button type="button" className="d4-btn" data-variant="icon" data-kind="danger" onClick={discardAudio} aria-label="Descartar gravação">
+              <IconTrash aria-hidden />
+            </button>
+            <span className="d4-chat-rec-dot" aria-hidden="true" />
+            <span className="d4-chat-rec-t">{formatClock(seconds)}</span>
+            <span className="d4-chat-rec-l">Gravando…</span>
+            <button type="button" className="d4-btn" data-variant="icon" onClick={stopRecording} aria-label="Parar gravação">
+              <IconPlayerStopFilled aria-hidden />
+            </button>
+          </div>
+        ) : null}
+
+        {rec === "preview" ? (
+          <div className="d4-chat-rec">
+            <button type="button" className="d4-btn" data-variant="icon" data-kind="danger" onClick={discardAudio} aria-label="Descartar áudio">
+              <IconTrash aria-hidden />
+            </button>
+            {audioUrl ? <audio src={audioUrl} controls aria-label="Áudio gravado" /> : null}
+            <button type="button" className="d4-chat-send" onClick={() => void sendAudio()} disabled={busy} aria-label="Enviar áudio">
+              <IconSend aria-hidden />
+            </button>
+          </div>
+        ) : null}
+
+        {!recording ? (
+          <>
+            {quote ? (
+              <div className="d4-chat-cp-quote">
+                <IconCornerUpLeft aria-hidden />
+                <div>
+                  <strong>Respondendo a {quote.author}</strong>
+                  <span>{quote.text}</span>
+                </div>
+                <button type="button" className="d4-btn" data-variant="icon" onClick={() => onClearQuote?.()} aria-label="Cancelar resposta">
+                  <IconX aria-hidden />
+                </button>
+              </div>
+            ) : null}
+            <div className="d4-chat-cp-field">
+              {hasSelection ? (
+                <div className="d4-chat-fmt" role="toolbar" aria-label="Formatar texto">
+                  <button type="button" className="d4-btn" data-variant="icon" onMouseDown={(e) => { e.preventDefault(); wrapSelection("*"); }} aria-label="Negrito" title="Negrito (*texto*)">
+                    <IconBold aria-hidden />
+                  </button>
+                  <button type="button" className="d4-btn" data-variant="icon" onMouseDown={(e) => { e.preventDefault(); wrapSelection("_"); }} aria-label="Itálico" title="Itálico (_texto_)">
+                    <IconItalic aria-hidden />
+                  </button>
+                  <button type="button" className="d4-btn" data-variant="icon" onMouseDown={(e) => { e.preventDefault(); wrapSelection("=="); }} aria-label="Destacar texto" title="Destacar (==texto==)">
+                    <IconHighlight aria-hidden />
+                  </button>
+                </div>
+              ) : null}
+              {mentionHits.length > 0 ? (
+                <div className="d4-chat-mention" role="listbox" aria-label="Menções">
+                  {mentionHits.map((person) => (
+                    <button
+                      key={person.id}
+                      type="button"
+                      role="option"
+                      aria-selected={false}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => insertMention(person.name)}
+                    >
+                      @{person.name}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+              <label className="d4-sr" htmlFor={fieldId}>
+                {label ?? placeholder}
+              </label>
+              <textarea
+                id={fieldId}
+                ref={textareaRef}
+                value={value}
+                rows={1}
+                onChange={(e) => {
+                  setValue(e.target.value);
+                  resize();
+                  syncSelection();
+                  if (e.target.value.trim()) onTyping?.();
+                }}
+                onKeyDown={handleKeyDown}
+                onKeyUp={syncSelection}
+                onMouseUp={syncSelection}
+                onSelect={syncSelection}
+                placeholder={placeholder}
+                disabled={busy}
+              />
+            </div>
+            <div className="d4-chat-cp-bar">
+              <button
+                type="button"
+                className="d4-btn"
+                data-variant="icon"
+                onClick={() => setAttachOpen(true)}
+                aria-label="Anexar arquivo"
+                title="Anexar arquivo"
+                aria-haspopup="dialog"
+              >
+                <IconPaperclip aria-hidden />
+              </button>
+              <button
+                ref={emojiRef}
+                type="button"
+                className="d4-btn"
+                data-variant="icon"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => setPicker((v) => (v ? null : "emoji"))}
+                aria-label="Inserir emoji"
+                title="Emoji"
+                aria-haspopup="dialog"
+                aria-expanded={pickerOpen}
+              >
+                <IconMoodSmile aria-hidden />
+              </button>
+              <span className="d4-chat-cp-more">
+                <D4Menu label="Mais opções do composer" menuLabel="Mais opções" icon={IconPlus} items={moreItems} />
+              </span>
+              <button
+                type="button"
+                className="d4-chat-send"
+                onClick={() => void submitText()}
+                disabled={busy}
+                aria-disabled={!canSend || undefined}
+                aria-label="Enviar mensagem"
+                title="Enviar"
+              >
+                <IconSend aria-hidden />
+              </button>
+            </div>
+          </>
+        ) : null}
+
+        <D4Layer
+          open={pickerOpen}
+          anchor={emojiRef}
+          side="top"
+          align="start"
+          onClose={() => setPicker(null)}
+          className="d4-chat-emo-pop"
+          role="dialog"
+          aria-label={picker === "sticker" ? "Figurinhas" : "Emojis"}
+          data-orbita-picker=""
+        >
+          {picker === "all" ? (
+            <EmojiPicker open compact onPick={(emoji) => insertEmoji(emoji)} className="border-0 bg-transparent shadow-none" />
+          ) : picker === "sticker" ? (
+            <div className="d4-chat-emo-grid" data-kind="sticker">
+              {STICKERS.map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  className="d4-chat-emo"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => void sendSticker(emoji)}
+                  disabled={busy}
+                  aria-label={`Enviar figurinha ${emoji}`}
+                >
+                  {emoji}
+                </button>
+              ))}
+              <button type="button" className="d4-chat-emo" data-own="" onClick={() => stickerFileRef.current?.click()} aria-label="Enviar figurinha própria">
+                <IconPlus aria-hidden />
+              </button>
+            </div>
+          ) : (
+            <div className="d4-chat-emo-grid">
+              {QUICK_EMOJIS.map((emoji) => (
+                <button
+                  key={emoji}
+                  type="button"
+                  className="d4-chat-emo"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    insertEmoji(emoji);
+                    setPicker(null);
+                  }}
+                  aria-label={`Inserir ${emoji}`}
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+          )}
+          {picker !== "all" ? (
+            <div className="d4-chat-emo-tabs">
+              <button type="button" className="d4-btn" onClick={() => setPicker("all")}>
+                Mais emojis
+              </button>
+              <button type="button" className="d4-btn" aria-pressed={picker === "sticker"} onClick={() => setPicker(picker === "sticker" ? "emoji" : "sticker")}>
+                Figurinhas
+              </button>
+            </div>
+          ) : null}
+        </D4Layer>
+
+        <AttachDialogD4
+          open={attachOpen}
+          onOpenChange={setAttachOpen}
+          files={conversationFiles}
+          onFiles={(files) => {
+            stageFiles(files);
+            setAttachOpen(false);
+            requestAnimationFrame(() => textareaRef.current?.focus());
+          }}
+        />
+        <input
+          ref={imageRef}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          aria-hidden="true"
+          tabIndex={-1}
+          onChange={(e) => {
+            stageFiles(Array.from(e.target.files ?? []));
+            e.target.value = "";
+          }}
+        />
+        <input
+          ref={stickerFileRef}
+          type="file"
+          accept="image/png,image/webp,image/gif,image/jpeg"
+          hidden
+          aria-hidden="true"
+          tabIndex={-1}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            setPicker(null);
+            if (!file) return;
+            void (async () => {
+              setBusy(true);
+              try {
+                const attachment = await uploadTeamChatAttachment(roomId, file, { fileName: file.name, asSticker: true });
+                await onSend({ content: "", attachments: [attachment] });
+                requestAnimationFrame(() => textareaRef.current?.focus());
+              } catch (err) {
+                toast.error(err instanceof Error ? err.message : "Não foi possível enviar a figurinha.");
+              } finally {
+                setBusy(false);
+              }
+            })();
+          }}
+        />
+      </div>
+    );
   }
 
   const iconBtn =

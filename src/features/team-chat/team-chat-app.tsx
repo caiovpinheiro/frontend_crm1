@@ -11,6 +11,7 @@ import { AppLoading } from "@/components/crm/app-loading";
 import { CARD_SURFACE_CLASS } from "@/components/crm/sortable-header";
 import { useNavMessageAlerts } from "@/components/layout/nav-message-alerts";
 import { useMobileChatChrome } from "@/hooks/use-mobile-chat-chrome";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 import { ChatHeader } from "./chat-header";
@@ -20,6 +21,8 @@ import { DetailsPanel } from "./details-panel";
 import { ForwardDialog } from "./forward-dialog";
 import { MessageList } from "./message-list";
 import { Sidebar } from "./sidebar";
+import type { ConversationFile } from "./attach-dialog-d4";
+import { ChatAsideD4, ChatHeadD4, TeamChatD4 } from "./team-chat-d4";
 import {
   markRoomReadInCache,
   patchRoomWorkItem,
@@ -46,6 +49,7 @@ import {
 } from "./work-item-dialogs";
 
 export function TeamChatApp() {
+  const d4 = useUiD4Active();
   const { data: session, status } = useSession();
   const meId = (session?.user as { id?: string } | undefined)?.id ?? "";
   const searchParams = useSearchParams();
@@ -119,7 +123,8 @@ export function TeamChatApp() {
 
   const groups = rooms.filter((r) => isGroupRoom(r));
   const selected = rooms.find((r) => r.id === selectedId) ?? null;
-  useMobileChatChrome(!!selected);
+  // Na nova interface o protótipo mantém o topo e a barra de baixo com a conversa aberta.
+  useMobileChatChrome(!!selected && !d4);
   const notesQuery = useTeamChatNotes(selectedId, detailsOpen || !!selectedId);
   const notes = notesQuery.data?.notes ?? [];
   const roomWorkItemsQuery = useRoomWorkItems(selectedId, !!selectedId);
@@ -164,6 +169,139 @@ export function TeamChatApp() {
     void peopleQuery.refetch();
   };
   const showBootGate = !selected && (listBootstrapping || !!loadError);
+
+  if (d4) {
+    const favSel = selected
+      ? favorites.includes(favoriteKey({ roomId: selected.id, personId: selected.peer?.id }))
+      : false;
+    const toggleFavSel = () => {
+      if (selected) toggleFavorite(favoriteKey({ roomId: selected.id, personId: selected.peer?.id }));
+    };
+    return (
+      <>
+        <TeamChatD4
+          meId={meId}
+          loading={listBootstrapping}
+          error={loadError}
+          onRetry={retryBoot}
+          directs={directs}
+          groups={groups}
+          activeId={selectedId}
+          favorites={favorites}
+          archived={archived}
+          typing={typing}
+          onToggleFavorite={toggleFavorite}
+          onToggleArchived={toggleArchived}
+          onToggleMute={(roomId, muted) =>
+            setRoomMuted.mutate({ roomId, muted: !muted }, { onError: (e: Error) => toast.error(e.message) })
+          }
+          onSelectRoom={(id) => {
+            setSelectedId(id);
+            markRoomReadInCache(qc, id);
+            setDetailsOpen(false);
+          }}
+          onSelectPerson={(id) => {
+            setDetailsOpen(false);
+            openPerson(id);
+          }}
+          onNew={() => {
+            setComposeIntent("dm");
+            setComposeOpen(true);
+          }}
+          onNewGroup={() => {
+            setComposeIntent("group");
+            setComposeOpen(true);
+          }}
+          open={!!selected}
+          conv={
+            selected ? (
+              <Thread
+                d4
+                room={selected}
+                meId={meId}
+                detailsOpen={detailsOpen}
+                detailsBadge={detailsBadge}
+                typing={typing[selected.id] ?? null}
+                scrollToMessageId={messageFromUrl ?? undefined}
+                favorited={favSel}
+                onBack={() => setSelectedId(null)}
+                onToggleDetails={() => setDetailsOpen((v) => !v)}
+                onToggleFavorite={toggleFavSel}
+                onAddMembers={() => setAddOpen(true)}
+              />
+            ) : null
+          }
+          aside={
+            selected && detailsOpen ? (
+              <ChatAsideD4 onClose={() => setDetailsOpen(false)}>
+                <DetailsHost
+                  room={selected}
+                  roomId={selected.id}
+                  meId={meId}
+                  notes={notes}
+                  workItems={roomWorkItems}
+                  favorited={favSel}
+                  onToggleFavorite={toggleFavSel}
+                  onToggleMute={() =>
+                    setRoomMuted.mutate(
+                      { roomId: selected.id, muted: !selected.muted },
+                      { onError: (e: Error) => toast.error(e.message) },
+                    )
+                  }
+                  onLeave={() =>
+                    leaveRoom.mutate(selected.id, {
+                      onSuccess: () => {
+                        setSelectedId(null);
+                        setDetailsOpen(false);
+                        toast.success("Você saiu do grupo.");
+                      },
+                      onError: (e: Error) => toast.error(e.message),
+                    })
+                  }
+                  onDeleteGroup={() =>
+                    removeRoom.mutate(selected.id, {
+                      onSuccess: () => {
+                        setSelectedId(null);
+                        setDetailsOpen(false);
+                        toast.success("Grupo excluído.");
+                      },
+                      onError: (e: Error) => toast.error(e.message),
+                    })
+                  }
+                  onAddMembers={() => setAddOpen(true)}
+                  onClose={() => setDetailsOpen(false)}
+                />
+              </ChatAsideD4>
+            ) : null
+          }
+        />
+        <ComposeDialog
+          open={composeOpen}
+          onOpenChange={setComposeOpen}
+          meId={meId}
+          intent={composeIntent}
+          onCreated={(id) => {
+            setSelectedId(id);
+            setComposeOpen(false);
+            if (composeIntent === "group") setAddOpen(true);
+          }}
+        />
+        {selected && isGroupRoom(selected) && (
+          <AddMembersDialog
+            open={addOpen}
+            onOpenChange={setAddOpen}
+            room={selected}
+            meId={meId}
+            onDeleted={(id) => {
+              setAddOpen(false);
+              setSelectedId((cur) => (cur === id ? null : cur));
+              setDetailsOpen(false);
+            }}
+          />
+        )}
+      </>
+    );
+  }
 
   return (
     <div className="team-chat-shell flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden">
@@ -426,6 +564,7 @@ function DetailsHost({
 }
 
 function Thread({
+  d4 = false,
   room,
   meId,
   detailsOpen,
@@ -438,6 +577,8 @@ function Thread({
   onToggleFavorite,
   onAddMembers,
 }: {
+  /** Nova interface: cabeçalho, mensagens e composer do protótipo (mesma lógica e janelas). */
+  d4?: boolean;
   room: TeamChatRoom;
   meId: string;
   detailsOpen: boolean;
@@ -457,6 +598,15 @@ function Thread({
   const { send, react, pin, removeMessage } = useTeamChatMutations();
   const messages = data?.messages ?? [];
   const older = useLoadOlderTeamChatMessages(room.id, messages.length);
+  // D4 ("Anexar arquivo"): anexos já enviados nesta sala, do mais novo para o mais antigo.
+  const loaded = data?.messages;
+  const conversationFiles = useMemo<ConversationFile[]>(
+    () =>
+      (loaded ?? [])
+        .flatMap((m) => (m.attachments ?? []).map((a, i) => ({ ...a, createdAt: m.createdAt, key: `${m.id}-${i}` })))
+        .reverse(),
+    [loaded],
+  );
   const workItems = workItemsQuery.data?.items ?? [];
   const messagesError =
     error instanceof Error ? error.message : isError ? "Não foi possível carregar as mensagens." : null;
@@ -487,6 +637,141 @@ function Thread({
     router.push(card.href);
   }
 
+  const messageList = (variant?: "d4") => (
+    <MessageList
+      variant={variant}
+      room={room}
+      messages={messages}
+      meId={meId}
+      error={messagesError}
+      scrollToMessageId={scrollToMessageId}
+      hasOlder={older.hasMore}
+      loadingOlder={older.loading}
+      onLoadOlder={older.loadOlder}
+      onRetry={() => {
+        void refetch();
+      }}
+      query={chatQuery}
+      workItems={workItems}
+      onToggleReaction={(id, emoji) =>
+        react.mutate({ roomId: room.id, messageId: id, emoji }, { onError: (e: Error) => toast.error(e.message) })
+      }
+      onTogglePin={(id) =>
+        pin.mutate({ roomId: room.id, messageId: id }, { onError: (e: Error) => toast.error(e.message) })
+      }
+      onReply={(msg) => {
+        const parsed = parseQuotedContent(msg.content);
+        setQuote({
+          author: msg.author?.name ?? "Colega",
+          text:
+            parsed.body.trim() ||
+            parsed.quote?.excerpt ||
+            msg.attachments?.[0]?.name ||
+            "Anexo",
+        });
+      }}
+      onWorkItemChange={onWorkItemReady}
+      onWorkItemDeleted={(id) => removeRoomWorkItem(qc, room.id, id)}
+      onLinkRecord={(item) => setLinkItemId(item.id)}
+      onToChecklist={(msg) => setToChecklist(msg)}
+      onForward={(msg) => setForwardMsg(msg)}
+      onDelete={(msg) =>
+        removeMessage.mutate(
+          { roomId: room.id, messageId: msg.id },
+          { onError: (e: Error) => toast.error(e.message) },
+        )
+      }
+      onOpenRecord={openCrmRecord}
+    />
+  );
+  const composer = (variant?: "d4") => (
+    <Composer
+      variant={variant}
+      label={variant ? `Mensagem para ${room.kind === "DM" ? room.name : `#${room.name}`}` : undefined}
+      conversationFiles={variant ? conversationFiles : undefined}
+      roomId={room.id}
+      mentionPeople={room.members}
+      placeholder={
+        variant
+          ? `Mensagem para ${room.kind === "DM" ? (room.name.trim().split(/\s+/)[0] ?? room.name) : `#${room.name}`}`
+          : "Digite uma mensagem"
+      }
+      quote={quote}
+      onTyping={pingTyping}
+      onClearQuote={() => setQuote(null)}
+      onCreateWorkItem={(type) => setCreateType(type)}
+      onSend={async (payload) => {
+        await send.mutateAsync({
+          roomId: room.id,
+          content: payload.content,
+          attachments: payload.attachments,
+        });
+      }}
+    />
+  );
+  const dialogs = (
+    <>
+        <CreateWorkItemDialog
+          open={createType !== null}
+          onOpenChange={(v) => {
+            if (!v) setCreateType(null);
+          }}
+          roomId={room.id}
+          type={createType ?? "checklist"}
+          onCreated={onWorkItemReady}
+        />
+        <MessageToChecklistDialog
+          open={toChecklist !== null}
+          onOpenChange={(v) => {
+            if (!v) setToChecklist(null);
+          }}
+          roomId={room.id}
+          messageId={toChecklist?.id ?? ""}
+          seedText={toChecklist?.content ?? ""}
+          onCreated={onWorkItemReady}
+        />
+        <LinkRecordDialog
+          open={linkItemId !== null}
+          onOpenChange={(v) => {
+            if (!v) setLinkItemId(null);
+          }}
+          workItemId={linkItemId}
+          onLinked={onWorkItemReady}
+        />
+        <ForwardDialog
+          open={forwardMsg !== null}
+          onOpenChange={(v) => {
+            if (!v) setForwardMsg(null);
+          }}
+          roomId={room.id}
+          message={forwardMsg}
+        />
+    </>
+  );
+
+  if (d4) {
+    return (
+      <section className="d4-chat-conv" aria-label={room.kind === "DM" ? room.name : `#${room.name}`}>
+        <ChatHeadD4
+          room={room}
+          detailsOpen={detailsOpen}
+          detailsBadge={detailsBadge}
+          favorited={favorited}
+          typing={typing}
+          searchQuery={chatQuery}
+          onSearchChange={setChatQuery}
+          onBack={onBack}
+          onToggleDetails={onToggleDetails}
+          onToggleFavorite={onToggleFavorite}
+          onAddMembers={onAddMembers}
+        />
+        {messageList("d4")}
+        {composer("d4")}
+        {dialogs}
+      </section>
+    );
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <div data-tour="bwipo-chat-header">
@@ -505,106 +790,14 @@ function Thread({
         />
       </div>
       <div className="chat-thread-texture relative flex min-h-0 flex-1 flex-col overflow-x-hidden" data-wa-thread data-tour="bwipo-chat-messages">
-        <MessageList
-          room={room}
-          messages={messages}
-          meId={meId}
-          error={messagesError}
-          scrollToMessageId={scrollToMessageId}
-          hasOlder={older.hasMore}
-          loadingOlder={older.loading}
-          onLoadOlder={older.loadOlder}
-          onRetry={() => {
-            void refetch();
-          }}
-          query={chatQuery}
-          workItems={workItems}
-          onToggleReaction={(id, emoji) =>
-            react.mutate({ roomId: room.id, messageId: id, emoji }, { onError: (e: Error) => toast.error(e.message) })
-          }
-          onTogglePin={(id) =>
-            pin.mutate({ roomId: room.id, messageId: id }, { onError: (e: Error) => toast.error(e.message) })
-          }
-          onReply={(msg) => {
-            const parsed = parseQuotedContent(msg.content);
-            setQuote({
-              author: msg.author?.name ?? "Colega",
-              text:
-                parsed.body.trim() ||
-                parsed.quote?.excerpt ||
-                msg.attachments?.[0]?.name ||
-                "Anexo",
-            });
-          }}
-          onWorkItemChange={onWorkItemReady}
-          onWorkItemDeleted={(id) => removeRoomWorkItem(qc, room.id, id)}
-          onLinkRecord={(item) => setLinkItemId(item.id)}
-          onToChecklist={(msg) => setToChecklist(msg)}
-          onForward={(msg) => setForwardMsg(msg)}
-          onDelete={(msg) =>
-            removeMessage.mutate(
-              { roomId: room.id, messageId: msg.id },
-              { onError: (e: Error) => toast.error(e.message) },
-            )
-          }
-          onOpenRecord={openCrmRecord}
-        />
+        {messageList()}
         <div className="relative z-20 shrink-0 overflow-visible border-t border-border bg-[var(--orbita-block)] px-3 pb-3 pt-2 md:px-4" data-tour="bwipo-chat-composer">
           <div className="w-full overflow-visible rounded-[16px] border border-border bg-[var(--orbita-block)] shadow-[0_8px_24px_rgba(91,111,245,0.08)]">
-            <Composer
-              roomId={room.id}
-              mentionPeople={room.members}
-              placeholder="Digite uma mensagem"
-              quote={quote}
-              onTyping={pingTyping}
-              onClearQuote={() => setQuote(null)}
-              onCreateWorkItem={(type) => setCreateType(type)}
-              onSend={async (payload) => {
-                await send.mutateAsync({
-                  roomId: room.id,
-                  content: payload.content,
-                  attachments: payload.attachments,
-                });
-              }}
-            />
+            {composer()}
           </div>
         </div>
       </div>
-      <CreateWorkItemDialog
-        open={createType !== null}
-        onOpenChange={(v) => {
-          if (!v) setCreateType(null);
-        }}
-        roomId={room.id}
-        type={createType ?? "checklist"}
-        onCreated={onWorkItemReady}
-      />
-      <MessageToChecklistDialog
-        open={toChecklist !== null}
-        onOpenChange={(v) => {
-          if (!v) setToChecklist(null);
-        }}
-        roomId={room.id}
-        messageId={toChecklist?.id ?? ""}
-        seedText={toChecklist?.content ?? ""}
-        onCreated={onWorkItemReady}
-      />
-      <LinkRecordDialog
-        open={linkItemId !== null}
-        onOpenChange={(v) => {
-          if (!v) setLinkItemId(null);
-        }}
-        workItemId={linkItemId}
-        onLinked={onWorkItemReady}
-      />
-      <ForwardDialog
-        open={forwardMsg !== null}
-        onOpenChange={(v) => {
-          if (!v) setForwardMsg(null);
-        }}
-        roomId={room.id}
-        message={forwardMsg}
-      />
+      {dialogs}
     </div>
   );
 }

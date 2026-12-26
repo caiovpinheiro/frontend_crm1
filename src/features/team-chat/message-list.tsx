@@ -5,7 +5,26 @@ import { createPortal } from "react-dom";
 import { CheckSquare, ChevronDown, ChevronRight, Copy, Download, FileText, Forward, Pin, PinOff, Reply, Ticket, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 
+import {
+  IconArrowForwardUp,
+  IconChecklist,
+  IconChevronDown,
+  IconCopy,
+  IconCornerUpLeft,
+  IconDownload,
+  IconFile,
+  IconHash,
+  IconMessage,
+  IconMoodSmile,
+  IconPin,
+  IconPinned,
+  IconPinnedOff,
+  IconTrash,
+  IconX,
+} from "@tabler/icons-react";
+
 import { AppLoading } from "@/components/crm/app-loading";
+import { D4Avatar, D4ContextMenu, D4Menu, D4State, type D4MenuItem } from "@/components/crm/d4";
 import { StatusTicks, type DeliveryTickStatus } from "@/components/crm/status-ticks";
 
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
@@ -28,7 +47,7 @@ function nameInitials(name?: string | null): string {
   return parts.map((p) => p[0]?.toUpperCase() ?? "").join("") || "?";
 }
 
-function formatChatText(text: string, mine: boolean): ReactNode {
+function formatChatText(text: string, mine: boolean, d4 = false): ReactNode {
   if (!text) return text;
   const tokenRe =
     /(https?:\/\/[^\s]+|@all\b|@[^\s@]{1,40}|==[^=\n]+==|\*[^*\n]+\*|_[^_\n]+_|~[^~\n]+~|`[^`\n]+`)/gi;
@@ -46,10 +65,11 @@ function formatChatText(text: string, mine: boolean): ReactNode {
           href={tok}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn(
-            "underline underline-offset-2 hover:opacity-80",
-            mine ? "text-inherit" : "text-primary",
-          )}
+          className={
+            d4
+              ? "d4-cm-link"
+              : cn("underline underline-offset-2 hover:opacity-80", mine ? "text-inherit" : "text-primary")
+          }
           onClick={(e) => e.stopPropagation()}
         >
           {tok}
@@ -59,10 +79,11 @@ function formatChatText(text: string, mine: boolean): ReactNode {
       parts.push(
         <span
           key={key++}
-          className={cn(
-            "rounded-sm px-0.5 font-semibold",
-            mine ? "bg-white/20 text-inherit" : "bg-primary/10 text-primary",
-          )}
+          className={
+            d4
+              ? "d4-mention"
+              : cn("rounded-sm px-0.5 font-semibold", mine ? "bg-white/20 text-inherit" : "bg-primary/10 text-primary")
+          }
         >
           {tok}
         </span>,
@@ -71,7 +92,11 @@ function formatChatText(text: string, mine: boolean): ReactNode {
       parts.push(
         <mark
           key={key++}
-          className={cn("rounded-sm px-0.5", mine ? "bg-white/20 text-inherit" : "bg-amber-200/80 text-[var(--orbita-text)]")}
+          className={
+            d4
+              ? "d4-cm-mark"
+              : cn("rounded-sm px-0.5", mine ? "bg-white/20 text-inherit" : "bg-amber-200/80 text-[var(--orbita-text)]")
+          }
         >
           {tok.slice(2, -2)}
         </mark>,
@@ -94,7 +119,7 @@ function formatChatText(text: string, mine: boolean): ReactNode {
           break;
         default:
           parts.push(
-            <code key={key++} className="rounded px-1 font-mono text-[0.92em] bg-black/10">
+            <code key={key++} className={d4 ? "d4-cm-code" : "rounded px-1 font-mono text-[0.92em] bg-black/10"}>
               {inner}
             </code>,
           );
@@ -152,6 +177,7 @@ export function MessageList({
   hasOlder = false,
   loadingOlder = false,
   onLoadOlder,
+  variant,
 }: {
   room: TeamChatRoom;
   messages: TeamChatMessage[];
@@ -175,6 +201,8 @@ export function MessageList({
   hasOlder?: boolean;
   loadingOlder?: boolean;
   onLoadOlder?: () => Promise<void> | void;
+  /** Nova interface: lista do protótipo (d4.html `.thread` + `.cm`). Mesma lógica de rolagem. */
+  variant?: "d4";
 }) {
   const endRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -304,6 +332,144 @@ export function MessageList({
       el.scrollIntoView({ behavior: "smooth", block: "center" });
     });
   }, [scrollToMessageId, messages.length]);
+
+  if (variant === "d4") {
+    const noMatch = Boolean(q) && !visible.some((m) => m.kind !== "SYSTEM");
+    return (
+      <div className="d4-chat-body">
+        {pinned.length > 0 ? (
+          <section className="d4-chat-pins" aria-label="Mensagens destacadas">
+            <IconPinned aria-hidden />
+            <div className="d4-chat-pins-m">
+              <p className="d4-chat-pins-h">Destacadas</p>
+              <ul>
+                {pinned.map((m) => (
+                  <li key={m.id}>
+                    <span className="d4-chat-pins-t">
+                      <strong>{m.author?.name ?? "Colega"}</strong>
+                      {" · "}
+                      {m.content || "Anexo"}
+                    </span>
+                    <button
+                      type="button"
+                      className="d4-btn"
+                      data-variant="icon"
+                      aria-label="Remover destaque"
+                      title="Remover destaque"
+                      onClick={() => onTogglePin(m.id)}
+                    >
+                      <IconX aria-hidden />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        ) : null}
+        {error ? (
+          <div className="d4-chat-th-state">
+            <D4State
+              kind="error"
+              title="Não foi possível carregar as mensagens"
+              text={error}
+              actions={
+                onRetry ? (
+                  <button type="button" className="d4-btn" onClick={onRetry}>
+                    Tentar de novo
+                  </button>
+                ) : null
+              }
+            />
+          </div>
+        ) : (
+          <div ref={scrollRef} className="d4-chat-thread" role="log" aria-label="Mensagens" tabIndex={0}>
+            {hasOlder ? (
+              <button type="button" className="d4-btn d4-chat-older" onClick={requestOlder} disabled={loadingOlder}>
+                {loadingOlder ? "Carregando mensagens anteriores…" : "Carregar mensagens anteriores"}
+              </button>
+            ) : null}
+            {messages.length === 0 ? (
+              <div className="d4-chat-th-state">
+                <D4State
+                  icon={isDirect ? IconMessage : IconHash}
+                  title={isDirect ? `Comece a conversa com ${room.name}` : `Nada novo em #${room.name}`}
+                  text={
+                    isDirect
+                      ? "Este é o início da sua conversa. Escreva abaixo para mandar a primeira mensagem."
+                      : room.topic || `Este é o início do canal #${room.name}. Escreva abaixo para mandar a primeira mensagem.`
+                  }
+                />
+              </div>
+            ) : noMatch ? (
+              <div className="d4-chat-th-state">
+                <D4State kind="noresults" title="Nenhuma mensagem com essa busca" text="Tente outra palavra ou o nome de quem escreveu." />
+              </div>
+            ) : (
+              visible.map((msg, i) => {
+                const prev = visible[i - 1];
+                const showDay = i === 0 || dayKey(msg.createdAt) !== dayKey(prev.createdAt);
+                const day = showDay ? (
+                  <div className="d4-chat-day" role="separator">
+                    {formatDayLabel(msg.createdAt)}
+                  </div>
+                ) : null;
+                if (msg.kind === "SYSTEM") {
+                  return (
+                    <Fragment key={msg.id}>
+                      {day}
+                      <p className="d4-chat-sys">{msg.content}</p>
+                    </Fragment>
+                  );
+                }
+                const mine = msg.authorId === meId;
+                const author = msg.author ? toPerson(msg.author) : null;
+                return (
+                  <Fragment key={msg.id}>
+                    {day}
+                    <MessageRowD4
+                      id={`msg-${msg.id}`}
+                      message={msg}
+                      meId={meId}
+                      authorName={mine ? "Você" : (author?.name ?? "Colega")}
+                      author={author}
+                      mine={mine}
+                      workItem={msg.workItemId ? workItems.find((w) => w.id === msg.workItemId) : undefined}
+                      onToggleReaction={onToggleReaction}
+                      onTogglePin={onTogglePin}
+                      onReply={onReply}
+                      onWorkItemChange={onWorkItemChange}
+                      onWorkItemDeleted={onWorkItemDeleted}
+                      onLinkRecord={onLinkRecord}
+                      onToChecklist={onToChecklist}
+                      onForward={onForward}
+                      onDelete={onDelete}
+                      onOpenRecord={onOpenRecord}
+                    />
+                  </Fragment>
+                );
+              })
+            )}
+            <div ref={endRef} className="d4-chat-end" />
+          </div>
+        )}
+        {showScrollDown ? (
+          <button
+            type="button"
+            className="d4-chat-down"
+            onClick={() => scrollToBottom("smooth")}
+            aria-label={unseen > 0 ? `${unseen} mensagens novas — ir para o fim` : "Ir para a última mensagem"}
+          >
+            <IconChevronDown aria-hidden />
+            {unseen > 0 ? (
+              <span className="d4-count" aria-hidden="true">
+                {unseen > 99 ? "99+" : unseen}
+              </span>
+            ) : null}
+          </button>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -687,6 +853,247 @@ function MessageRow({
   );
 }
 
+/** Copiar a mensagem (texto, ou o 1º anexo se não houver texto) — mesmo comportamento do menu clássico. */
+function copyMessage(message: TeamChatMessage) {
+  const parsed = parseQuotedContent(message.content);
+  const text = parsed.body.trim() || parsed.quote?.excerpt || message.content;
+  const firstAtt = message.attachments?.[0];
+  if (!text.trim() && firstAtt) {
+    void copyAttachment(firstAtt).catch(() => toast.error("Não foi possível copiar."));
+    return;
+  }
+  void navigator.clipboard.writeText(text).then(
+    () => toast.success("Copiado."),
+    () => toast.error("Não foi possível copiar."),
+  );
+}
+
+function downloadMessage(message: TeamChatMessage) {
+  const att = message.attachments?.find((a) => a.url);
+  if (!att?.url) return;
+  const a = document.createElement("a");
+  a.href = att.url;
+  a.download = att.name || "arquivo";
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.click();
+}
+
+/** Itens do ⋯ da mensagem na D4: os mesmos do menu clássico, na mesma ordem. */
+function messageMenuItems({
+  message,
+  mine,
+  onToggleReaction,
+  onTogglePin,
+  onReply,
+  onToChecklist,
+  onForward,
+  onDelete,
+}: {
+  message: TeamChatMessage;
+  mine: boolean;
+  onToggleReaction: (id: string, emoji: string) => void;
+  onTogglePin: (id: string) => void;
+  onReply?: (message: TeamChatMessage) => void;
+  onToChecklist?: (message: TeamChatMessage) => void;
+  onForward?: (message: TeamChatMessage) => void;
+  onDelete?: (message: TeamChatMessage) => void;
+}): D4MenuItem[] {
+  const items: D4MenuItem[] = [
+    {
+      label: "Reagir",
+      icon: IconMoodSmile,
+      children: REACTION_EMOJIS.map((emoji) => ({ label: emoji, onSelect: () => onToggleReaction(message.id, emoji) })),
+    },
+  ];
+  if (onReply) items.push({ label: "Responder", icon: IconCornerUpLeft, onSelect: () => onReply(message) });
+  items.push({ label: "Copiar", icon: IconCopy, onSelect: () => copyMessage(message) });
+  if ((message.attachments ?? []).some((a) => a.url)) {
+    items.push({ label: "Baixar", icon: IconDownload, onSelect: () => downloadMessage(message) });
+  }
+  if (onForward) items.push({ label: "Encaminhar", icon: IconArrowForwardUp, onSelect: () => onForward(message) });
+  items.push({
+    label: message.pinned ? "Remover destaque" : "Destacar",
+    icon: message.pinned ? IconPinnedOff : IconPin,
+    onSelect: () => onTogglePin(message.id),
+  });
+  if (onToChecklist) items.push({ label: "Transformar em checklist", icon: IconChecklist, onSelect: () => onToChecklist(message) });
+  if (mine && onDelete) items.push({ label: "Apagar", icon: IconTrash, tone: "danger", onSelect: () => onDelete(message) });
+  return items;
+}
+
+/**
+ * Mensagem na D4 (protótipo `article.cm`): avatar 36 + nome e hora em cima, bolha `.bub`,
+ * reações `.react` embaixo. Ações (as mesmas do menu clássico) no ⋯ ao lado da bolha,
+ * no botão direito e no toque longo.
+ */
+function MessageRowD4({
+  id,
+  message,
+  meId,
+  authorName,
+  author,
+  mine,
+  workItem,
+  onToggleReaction,
+  onTogglePin,
+  onReply,
+  onWorkItemChange,
+  onWorkItemDeleted,
+  onLinkRecord,
+  onToChecklist,
+  onForward,
+  onDelete,
+  onOpenRecord,
+}: {
+  id?: string;
+  message: TeamChatMessage;
+  meId: string;
+  authorName: string;
+  author: ReturnType<typeof toPerson> | null;
+  mine: boolean;
+  workItem?: WorkItem;
+  onToggleReaction: (id: string, emoji: string) => void;
+  onTogglePin: (id: string) => void;
+  onReply?: (message: TeamChatMessage) => void;
+  onWorkItemChange?: (item: WorkItem) => void;
+  onWorkItemDeleted?: (id: string) => void;
+  onLinkRecord?: (item: WorkItem) => void;
+  onToChecklist?: (message: TeamChatMessage) => void;
+  onForward?: (message: TeamChatMessage) => void;
+  onDelete?: (message: TeamChatMessage) => void;
+  onOpenRecord?: (card: OpenCrmCard) => void;
+}) {
+  const [ctx, setCtx] = useState<{ x: number; y: number } | null>(null);
+  const longPressRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rowRef = useRef<HTMLElement>(null);
+  const reactions = message.reactions ?? [];
+  const items = messageMenuItems({
+    message,
+    mine,
+    onToggleReaction,
+    onTogglePin,
+    onReply,
+    onToChecklist,
+    onForward,
+    onDelete,
+  });
+  const clearLongPress = () => {
+    if (longPressRef.current) {
+      clearTimeout(longPressRef.current);
+      longPressRef.current = null;
+    }
+  };
+  useEffect(() => () => clearLongPress(), []);
+
+  return (
+    <article
+      ref={rowRef}
+      id={id}
+      className="d4-cm"
+      data-me={mine ? "" : undefined}
+      onContextMenu={(e) => {
+        if (workItem) return;
+        e.preventDefault();
+        setCtx({ x: e.clientX, y: e.clientY });
+      }}
+      onTouchStart={(e) => {
+        if (workItem) return;
+        clearLongPress();
+        const t = e.touches[0];
+        const at = t ? { x: t.clientX, y: t.clientY } : null;
+        longPressRef.current = setTimeout(() => {
+          longPressRef.current = null;
+          if (at) setCtx(at);
+        }, 480);
+      }}
+      onTouchEnd={clearLongPress}
+      onTouchMove={clearLongPress}
+      onTouchCancel={clearLongPress}
+    >
+      <D4Avatar name={author?.name ?? authorName} seed={author?.id ?? message.authorId ?? authorName} imageUrl={author?.avatarUrl} size="sm" srLabel={false} />
+      <div className="d4-cm-main">
+        <div className="d4-cm-head">
+          <span>{authorName}</span>
+          <time className="d4-cm-t" dateTime={message.createdAt}>
+            {formatClock(message.createdAt)}
+          </time>
+          {message.pinned ? <IconPinned className="d4-cm-pin" aria-label="Destacada" role="img" /> : null}
+        </div>
+        <div className="d4-cm-bw">
+          {workItem ? (
+            <div className="d4-cm-work">
+              <WorkItemCard
+                item={workItem}
+                meId={meId}
+                onChange={onWorkItemChange}
+                onDeleted={onWorkItemDeleted}
+                onLinkRecord={onLinkRecord}
+                onOpenRecord={onOpenRecord}
+              />
+            </div>
+          ) : (
+            <>
+              <MessageBody
+                variant="d4"
+                message={message}
+                mine={mine}
+                first
+                pinned={message.pinned}
+                time={formatClock(message.createdAt)}
+                authorName={authorName}
+                author={author}
+                onOpenRecord={onOpenRecord}
+                onToggleReaction={onToggleReaction}
+                onTogglePin={onTogglePin}
+                onForward={onForward}
+                onDelete={mine ? onDelete : undefined}
+              />
+              <span className="d4-cm-more">
+                <D4Menu label="Ações da mensagem" menuLabel="Ações da mensagem" items={items} align={mine ? "end" : "start"} />
+              </span>
+            </>
+          )}
+        </div>
+        {reactions.length > 0 ? (
+          <div className="d4-cm-foot">
+            {reactions.map((r) => {
+              const on = reactionMine(r, meId);
+              return (
+                <button
+                  key={r.emoji}
+                  type="button"
+                  className="d4-react"
+                  aria-pressed={on}
+                  aria-label={`Reagir com ${r.emoji}, ${r.count} ${r.count === 1 ? "reação" : "reações"}`}
+                  onClick={() => onToggleReaction(message.id, r.emoji)}
+                >
+                  <span aria-hidden="true">{r.emoji}</span>
+                  <span className="d4-react-n" aria-hidden="true">
+                    {r.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
+      {ctx ? (
+        <D4ContextMenu
+          x={ctx.x}
+          y={ctx.y}
+          label="Ações da mensagem"
+          items={items}
+          onClose={(refocus) => {
+            setCtx(null);
+            if (refocus) rowRef.current?.querySelector<HTMLElement>(".d4-cm-more button")?.focus();
+          }}
+        />
+      ) : null}
+    </article>
+  );
+}
+
 function BubbleHoverActions({
   message,
   mine,
@@ -1006,6 +1413,7 @@ function MessageBody({
   onTogglePin,
   onForward,
   onDelete,
+  variant,
 }: {
   message: TeamChatMessage;
   mine: boolean;
@@ -1020,7 +1428,11 @@ function MessageBody({
   onTogglePin: (id: string) => void;
   onForward?: (message: TeamChatMessage) => void;
   onDelete?: (message: TeamChatMessage) => void;
+  /** Nova interface: bolha `.bub` do protótipo; a hora fica no cabeçalho da mensagem. */
+  variant?: "d4";
 }) {
+  const d4 = variant === "d4";
+  const bubAttrs = d4 ? { "data-dir": mine ? "out" : "in" } : {};
   const attachments = message.attachments ?? [];
   const stickers = attachments.filter((a) => a.kind === "sticker");
   const media = attachments.filter((a) => a.kind !== "sticker");
@@ -1048,7 +1460,7 @@ function MessageBody({
     "select-none text-[12px] leading-none tabular-nums",
     mine ? "text-[var(--orbita-bubble-sent-meta)]" : "text-[var(--orbita-text-tertiary)]",
   );
-  const meta = (
+  const meta = d4 ? null : (
     <span className="inline-flex items-center gap-0.5">
       <span className={timeCls}>{time}</span>
       {tick && <StatusTicks status={tick} />}
@@ -1062,7 +1474,7 @@ function MessageBody({
   }
 
   return (
-    <div className={cn("flex flex-col gap-1", mine ? "items-end" : "items-start")}>
+    <div className={d4 ? "d4-cm-stack" : cn("flex flex-col gap-1", mine ? "items-end" : "items-start")}>
       {stickers.map((att, i) => (
         <button
           key={`${att.url}-${att.emoji ?? att.name}-${i}`}
@@ -1075,9 +1487,9 @@ function MessageBody({
             }
           }}
           onClick={() => void copyAttachment(att).catch(() => toast.error("Não foi possível copiar."))}
-          className="relative w-fit text-[56px] leading-none"
+          className={d4 ? "d4-cm-sticker" : "relative w-fit text-[56px] leading-none"}
         >
-          {pinned && !hasText && i === 0 && (
+          {pinned && !d4 && !hasText && i === 0 && (
             <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-[var(--orbita-selected)] text-white">
               <Pin className="h-2.5 w-2.5" />
             </span>
@@ -1090,7 +1502,7 @@ function MessageBody({
           ) : (
             "✨"
           )}
-          {!hasText && i === stickers.length - 1 && media.length === 0 && (
+          {!d4 && !hasText && i === stickers.length - 1 && media.length === 0 && (
             <span className="absolute -bottom-4 right-0">{meta}</span>
           )}
         </button>
@@ -1099,8 +1511,13 @@ function MessageBody({
         const layout = mediaBubbleLayout(att.kind);
         const showMeta = !hasText && i === media.length - 1;
         return (
-          <div key={`${att.url}-${i}`} className={cn(bubbleCls, layout.bubbleClass)}>
-            <MediaChip att={att} onOpenImage={att.kind === "image" ? () => openImage(att) : undefined} />
+          <div
+            key={`${att.url}-${i}`}
+            className={d4 ? "d4-bub d4-cm-bub" : cn(bubbleCls, layout.bubbleClass)}
+            data-media={d4 ? att.kind : undefined}
+            {...bubAttrs}
+          >
+            <MediaChip d4={d4} att={att} onOpenImage={att.kind === "image" ? () => openImage(att) : undefined} />
             {showMeta && layout.metaInline ? (
               <span className={layout.metaClass}>{meta}</span>
             ) : showMeta ? (
@@ -1123,8 +1540,8 @@ function MessageBody({
             onOpenRecord={onOpenRecord}
           />
         ) : (
-          <div className={cn(bubbleCls, "px-3.5 pb-2.5 pt-2.5")}>
-            {pinned && (
+          <div className={d4 ? "d4-bub d4-cm-bub" : cn(bubbleCls, "px-3.5 pb-2.5 pt-2.5")} {...bubAttrs}>
+            {pinned && !d4 && (
               <span
                 className={cn(
                   "absolute -top-1.5 grid h-4 w-4 place-items-center rounded-full bg-[var(--orbita-selected)] text-white",
@@ -1135,9 +1552,14 @@ function MessageBody({
               </span>
             )}
             {message.forward ? (
-              <p className="mb-1 text-[12px] font-semibold uppercase tracking-wide opacity-70">Encaminhada</p>
+              <p className={d4 ? "d4-cm-fwd" : "mb-1 text-[12px] font-semibold uppercase tracking-wide opacity-70"}>Encaminhada</p>
             ) : null}
-            {parsed.quote ? (
+            {parsed.quote && d4 ? (
+              <div className="d4-bub-quote">
+                <strong>{parsed.quote.author}</strong>
+                <span>{parsed.quote.excerpt}</span>
+              </div>
+            ) : parsed.quote ? (
               <div
                 className={cn(
                   "mb-1.5 border-l-2 px-2.5 py-1.5",
@@ -1148,14 +1570,16 @@ function MessageBody({
                 <p className="truncate text-[13px] opacity-80">{parsed.quote.excerpt}</p>
               </div>
             ) : null}
-            {hasText ? (
+            {hasText && d4 ? (
+              <p className="d4-cm-txt">{bodyText ? formatChatText(bodyText, mine, true) : null}</p>
+            ) : hasText ? (
               <p className="select-text whitespace-pre-wrap break-words text-[16px] leading-[22px]">
                 {bodyText ? formatChatText(bodyText, mine) : null}
                 <span className={cn("inline-block", mine ? "w-[78px]" : "w-[52px]")} aria-hidden />
               </p>
             ) : null}
             {showCard ? (
-              <div className={cn(hasText && "mt-2")}>
+              <div className={d4 ? "d4-cm-card" : cn(hasText && "mt-2")}>
                 <LinkedRecordCard
                   card={message.card}
                   anchorRef={message.anchorRef}
@@ -1164,7 +1588,7 @@ function MessageBody({
                 />
               </div>
             ) : null}
-            <span className="absolute bottom-[6px] right-[10px]">{meta}</span>
+            {d4 ? null : <span className="absolute bottom-[6px] right-[10px]">{meta}</span>}
           </div>
         ))}
       {images.length > 0 ? (
@@ -1324,17 +1748,71 @@ function ServiceFeedbackBubble({
   );
 }
 
+function formatBytes(size: number) {
+  if (!size) return "";
+  if (size < 1024 * 1024) return `${Math.max(1, Math.round(size / 1024))} KB`;
+  return `${(size / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
+}
+
 function MediaChip({
   att,
   onOpenImage,
+  d4 = false,
 }: {
   att: TeamChatAttachment;
   onOpenImage?: () => void;
+  d4?: boolean;
 }) {
   const copy = () =>
     void copyAttachment(att).catch(() =>
       toast.error("Não foi possível copiar. Tente de novo ou baixe o arquivo."),
     );
+
+  if (d4) {
+    if (att.kind === "image") {
+      return (
+        <button
+          type="button"
+          className="d4-bub-img"
+          onClick={() => onOpenImage?.()}
+          onKeyDown={(e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c") {
+              e.preventDefault();
+              copy();
+            }
+          }}
+          aria-label={`Ampliar ${att.name || "imagem"}`}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={att.url} alt="" />
+        </button>
+      );
+    }
+    if (att.kind === "video") {
+      return <video src={att.url} controls className="d4-cm-video" aria-label={att.name || "Vídeo"} />;
+    }
+    if (att.kind === "audio") {
+      return <audio src={att.url} controls className="d4-cm-audio" aria-label={att.name || "Áudio"} />;
+    }
+    const size = formatBytes(att.size);
+    return (
+      <div className="d4-bub-file d4-cm-file">
+        <span className="d4-bub-tile" aria-hidden="true">
+          <IconFile />
+        </span>
+        <span className="d4-bub-file-tx">
+          <strong>{att.name || "Arquivo"}</strong>
+          {size ? <span>{size}</span> : null}
+        </span>
+        <button type="button" className="d4-btn" data-variant="icon" onClick={copy} aria-label={`Copiar ${att.name || "arquivo"}`} title="Copiar">
+          <IconCopy aria-hidden />
+        </button>
+        <a className="d4-btn" data-variant="icon" href={att.url} download={att.name} aria-label={`Baixar ${att.name || "arquivo"}`} title="Baixar">
+          <IconDownload aria-hidden />
+        </a>
+      </div>
+    );
+  }
 
   if (att.kind === "image") {
     return (
