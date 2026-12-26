@@ -388,9 +388,22 @@ function CustomFieldsPage() {
     e === activeEntity ? fields.length : otherFields?.length;
 
   // Header slots — busca com filtros (center) + pills + hamburger (actions).
+  const filterBar = (
+    <SettingsListFilterBar
+      search={search}
+      onSearch={setSearch}
+      placeholder="Buscar campo…"
+      ariaLabel="Buscar campo personalizado"
+      icon={<IconForms size={15} />}
+      groups={filterGroups}
+      popoverTitle="Filtrar campos"
+      onClearAll={resetFilters}
+    />
+  );
   React.useEffect(() => {
     if (!slots) return;
-    if (mode !== "fields") {
+    // Na nova interface a busca fica dentro do cartão, na linha do segmentado (decisão: o protótipo não tem busca).
+    if (mode !== "fields" || d4) {
       slots.setCenter(null);
       return () => slots.setCenter(null);
     }
@@ -407,7 +420,7 @@ function CustomFieldsPage() {
       />,
     );
     return () => slots.setCenter(null);
-  }, [slots, search, mode, filterGroups, resetFilters]);
+  }, [slots, search, mode, filterGroups, resetFilters, d4]);
 
   React.useEffect(() => {
     if (!slots) return;
@@ -631,7 +644,11 @@ function CustomFieldsPage() {
             </>
           }
         >
-          <D4CfgToolbar>{entitySeg}</D4CfgToolbar>
+          <D4CfgToolbar className="d4-j2-cftools">
+            {entitySeg}
+            <span className="d4-j2-spacer" />
+            <div className="d4-j2-cfsearch">{filterBar}</div>
+          </D4CfgToolbar>
           {isLoading ? (
             <D4State kind="loading" icon={IconForms} title="Carregando campos" headingLevel={3} />
           ) : filtered.length === 0 ? (

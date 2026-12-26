@@ -40,7 +40,7 @@ import {
 } from "@tabler/icons-react";
 import { Building2, Check, Pencil, Search, UserPlus, Users, X } from "lucide-react";
 import { toast } from "sonner";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { useCan } from "@/hooks/use-my-permissions";
 import { useCreateIntent } from "@/hooks/use-create-intent";
@@ -405,7 +405,12 @@ export default function V2ContactsClientPage() {
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
   const [segment, setSegment] = useState<Segment | null>(null);
-  const [tagIds, setTagIds] = useState<string[]>([]);
+  // `/contacts?tag=<id>` (ex.: "Ver contatos com esta tag" em Configurações › Tags) abre já filtrado.
+  const searchParams = useSearchParams();
+  const [tagIds, setTagIds] = useState<string[]>(() => {
+    const t = searchParams?.get("tag");
+    return t ? [t] : [];
+  });
   const [createdFrom, setCreatedFrom] = useState("");
   const [createdTo, setCreatedTo] = useState("");
   const [updatedFrom, setUpdatedFrom] = useState("");
