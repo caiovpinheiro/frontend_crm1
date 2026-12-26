@@ -42,7 +42,8 @@
 
 /* Cartão da nota */
 .ui-d4 .d4-kp-card { --d4-k: var(--card); position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 20px 18px 12px; border-radius: var(--radius-card); background: color-mix(in oklab, var(--d4-k) var(--d4-kp-mix, 55%), var(--card)); box-shadow: var(--d-card-shadow); color: var(--foreground); font: var(--d-type-body); }
-.ui-d4 .d4-kp-card::before { content: ""; position: absolute; left: 18px; top: 0; width: 40px; height: 5px; border-radius: 0 0 var(--radius-pill) var(--radius-pill); background: color-mix(in oklab, var(--d4-k) 70%, var(--foreground)); }
+.ui-d4 .d4-kp-card::before { content: ""; position: absolute; left: 18px; top: 0; width: 40px; height: 5px; border-radius: 0 0 var(--radius-pill) var(--radius-pill); background: color-mix(in oklab, var(--d4-k) 70%, var(--foreground)); background: oklch(from var(--d4-k) var(--d4-kp-stripe-l, 0.66) calc(c * var(--d4-kp-stripe-c, 4) + 0.05) h); }
+/* A faixa tem a cor da nota (protótipo .c2-k::before = a cor cheia): o tom pastel do CRM ganha croma no mesmo matiz. */
 .ui-d4 .d4-kp-card:not([data-kp-color])::before { background: var(--d-divider); }
 .ui-d4 .d4-kp-card[data-ghost] { opacity: 0.4; }
 .ui-d4 .d4-kp-card[data-floating] { transform: rotate(1deg); box-shadow: var(--elev-3, var(--d-card-shadow)); }
