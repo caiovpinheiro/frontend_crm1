@@ -345,6 +345,11 @@ function ContactMoreMenu({
       description: "Esta ação não pode ser desfeita.",
       confirmLabel: "Excluir",
       variant: "destructive",
+      // Mesmas frases da exclusão na lista de Contatos: leva ao modelo com lista do protótipo.
+      consequences: [
+        "Negócios e conversas deste contato perdem o vínculo e ficam só com o número.",
+        "Os dados do contato são removidos da base.",
+      ],
     });
     if (!ok) return;
     try {
