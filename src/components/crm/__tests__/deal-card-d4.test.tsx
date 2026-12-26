@@ -317,13 +317,14 @@ describe("DealCardD4", () => {
     expect(text(out)).not.toContain("+ Responsável");
   });
 
-  it("sem tarefa não há linha de próxima ação (nada de 'Sem próxima ação' em cada card)", () => {
+  it("sem tarefa mostra 'Sem próxima ação' (protótipo .b-next-none); negócio encerrado não mostra", () => {
     const none = { ...deal, pendingActivities: 0, hasOverdueActivity: false };
     for (const d of [none, { ...none, nextActivity: null }, { ...none, pendingActivities: undefined }]) {
       const out = render({ deal: d, tags });
-      expect(out).not.toContain("d4-kc-next");
-      expect(text(out)).not.toContain("Sem próxima ação");
+      expect(out).toContain("d4-kc-next");
+      expect(text(out)).toContain("Sem próxima ação");
     }
+    expect(text(render({ deal: { ...none, status: "WON" }, tags }))).not.toContain("Sem próxima ação");
   });
   describe("campos do board #449 (opcionais)", () => {
     const DAY = 86_400_000;
@@ -348,7 +349,7 @@ describe("DealCardD4", () => {
       expect(noStep).not.toContain("passo");
     });
 
-    it("próxima ação com título e prazo; vencida em vermelho; null = sem linha", () => {
+    it("próxima ação com título e prazo; vencida em vermelho; null = 'Sem próxima ação'", () => {
       const base = { ...deal, hasOverdueActivity: false, pendingActivities: 1 };
       const next = { type: "MEETING", title: "Reunião de fechamento", dueAt: null, overdue: false };
       const out = render({ deal: { ...base, nextActivity: next } });
@@ -360,7 +361,7 @@ describe("DealCardD4", () => {
       expect(late).toContain('data-d4-tone="danger"');
       expect(text(late)).toContain("atrasada · 07/12");
       expect(text(late)).toContain("Ação vencida");
-      expect(render({ deal: { ...base, nextActivity: null } })).not.toContain("d4-kc-next");
+      expect(text(render({ deal: { ...base, nextActivity: null } }))).toContain("Sem próxima ação");
       // entre produto · valor e as tags, como no protótipo
       expect(out.indexOf("d4-kc-next")).toBeGreaterThan(out.indexOf("d4-deal-row"));
       expect(out.indexOf("d4-kc-next")).toBeLessThan(out.indexOf('class="d4-tags"'));
