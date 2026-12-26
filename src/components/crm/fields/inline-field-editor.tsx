@@ -66,6 +66,13 @@ export interface InlineFieldEditorProps {
   displayNode?: React.ReactNode;
   /** D4 com `d4Pencil`: mostra isto no lugar do `placeholder` quando não há valor (ex.: selo "Obrigatório"). */
   d4EmptyNode?: React.ReactNode;
+  /**
+   * D4 com `d4Pencil`: texto do botão Copiar (protótipo `D4C.btn(plain(f, v))`). `null` tira o Copiar
+   * (Sim/Não não tem o que copiar). Sem a prop, copia o valor cru, como antes.
+   */
+  d4CopyText?: string | null;
+  /** D4 com `d4Pencil`, sem valor: o botão vira "+ Adicionar valor" com texto (página do negócio, protótipo `.f1-add`). */
+  d4AddText?: boolean;
 }
 
 async function saveFieldValue(
@@ -112,6 +119,8 @@ export function InlineFieldEditor({
   d4Pencil = false,
   displayNode,
   d4EmptyNode,
+  d4CopyText,
+  d4AddText = false,
 }: InlineFieldEditorProps) {
   const qc = useQueryClient();
   const d4 = useUiD4Active();
@@ -285,18 +294,20 @@ export function InlineFieldEditor({
             {displayValue}
           </span>
         )}
-        {!isEmpty && <CopyValueButton text={value!} />}
+        {!isEmpty && !(d4Row && d4CopyText === null) && <CopyValueButton text={d4Row && d4CopyText ? d4CopyText : value!} />}
         {d4Row ? (
           <button
             type="button"
             ref={triggerRef}
             className="d4-ficha-fld-edit"
             data-d4-add={isEmpty ? "" : undefined}
+            data-d4-add-text={isEmpty && d4AddText ? "" : undefined}
             onClick={startEdit}
             aria-label={isEmpty ? `Adicionar valor em ${name}` : `Editar ${name}`}
-            title={isEmpty ? "Adicionar valor" : "Editar"}
+            title={isEmpty ? (d4AddText ? undefined : "Adicionar valor") : "Editar"}
           >
             {isEmpty ? <IconPlus aria-hidden /> : <IconPencil aria-hidden />}
+            {isEmpty && d4AddText ? <span>Adicionar valor</span> : null}
           </button>
         ) : null}
       </div>

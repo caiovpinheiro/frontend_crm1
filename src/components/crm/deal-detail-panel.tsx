@@ -36,7 +36,7 @@ import {
   d4FichaWide,
   type D4FichaBlockProps,
 } from "@/components/crm/d4/d4-ficha"
-import { D4FieldMissing, D4FieldValue, d4FieldTypeIcon } from "@/components/crm/d4/d4-field-value"
+import { D4FieldMissing, D4FieldValue, d4FieldCopyText, d4FieldTypeIcon } from "@/components/crm/d4/d4-field-value"
 import { D4DealCompanyName, D4DealNextAction, D4DealQuickActions } from "@/components/crm/d4-deal-actions"
 import { D4FormSkeleton, D4ListSkeleton, D4Skeleton } from "@/components/crm/d4/d4-skeleton"
 import { Row } from "@/components/crm/aside-row"
@@ -1089,6 +1089,8 @@ export function DealDetailPanel({
             d4Pencil
             displayNode={shown}
             d4EmptyNode={required ? <D4FieldMissing /> : undefined}
+            d4CopyText={badge ? undefined : d4FieldCopyText((field as { type?: string }).type, currentValue)}
+            d4AddText={!crmOnly}
           />
         ) : empty ? (
           required ? <D4FieldMissing /> : <span className="d4-ficha-val d4-ficha-empty">Sem valor</span>
@@ -1198,7 +1200,7 @@ export function DealDetailPanel({
             }
           >
             {dealConfigOpen && resolvedDealConfig ? <div className="d4-ficha-config">{resolvedDealConfig}</div> : null}
-            <D4FichaMissingAlert labels={dealFieldsMissingD4} />
+            <D4FichaMissingAlert labels={dealFieldsMissingD4} variant={crmOnly ? "ix" : "side"} />
             {customFieldGroups.map((g) => {
               const list = <D4FichaFields>{g.fields.map(dealFieldRowD4)}</D4FichaFields>
               if (!g.title) return <div key={g.id}>{list}</div>

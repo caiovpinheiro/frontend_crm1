@@ -1022,6 +1022,7 @@
 .ui-d4 .d4-bub[data-src="agent"] .d4-bub-pill[data-kind="tpl"] { background: color-mix(in oklab, white 22%, transparent); color: var(--d-bubble-out-fg); box-shadow: inset 0 0 0 1px color-mix(in oklab, white 25%, transparent); }
 .ui-d4 .d4-ix-thread { padding: 4px 6px 8px; border-radius: 12px; }
 .ui-d4 .d4-ix-thread:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-ix-thread[data-d4-ptr]:focus-visible { outline: none; }
 
 /* ═══ Inbox — composer (d4.html .composer.cp-wa, .cp-row, .cp-field, .cp-send, .cp-hint) ═══ */
 .ui-d4 .d4-ix-foot { display: flex; flex-direction: column; gap: 6px; }

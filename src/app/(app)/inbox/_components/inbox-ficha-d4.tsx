@@ -4,12 +4,28 @@
  * Partes da ficha do contato na nova interface (D4) que dependem da conversa:
  * etapa do negócio e "No site agora". Mesmos dados e chamadas da interface atual.
  */
-import { useEffect, useRef, useState } from "react";
-import { IconChevronDown, IconWorld } from "@tabler/icons-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  IconChevronDown,
+  IconDownload,
+  IconFile,
+  IconFileTypePdf,
+  IconMicrophone,
+  IconMovie,
+  IconPaperclip,
+  IconPhoto,
+  IconPlayerPauseFilled,
+  IconPlayerPlayFilled,
+  IconWorld,
+} from "@tabler/icons-react";
 
 import { D4Badge } from "@/components/crm/d4";
 import { D4FichaBlock, D4FichaList, D4FichaRow, d4FichaWide } from "@/components/crm/d4/d4-ficha";
 import { D4Layer } from "@/components/crm/d4/d4-layer";
+import { formatCalendarDateD4 } from "@/components/crm/d4/format";
+import { detectMediaKind, resolveMediaUrl } from "@/components/crm/message-bubble/media-helpers";
+import type { InboxMessageDto } from "@/features/inbox-v2/api/types";
+import { useMessages } from "@/features/inbox-v2/hooks/use-messages";
 import {
   formatSiteRelativeTime,
   formatSiteValue,
@@ -160,4 +176,120 @@ export function WebchatSitePanelD4({ conversationId }: { conversationId: string 
     return () => clearInterval(id);
   }, []);
   return <WebchatSitePanelViewD4 data={data} now={now} />;
+}
+
+/* ───────── Arquivos da conversa (protótipo `D4C2.filesBlk`, d4-c2.js) ───────── */
+
+type D4FileItem = { id: string; url: string; name: string; kind: "pdf" | "audio" | "image" | "video" | "file"; at: string };
+const D4_FILE_LABEL: Record<D4FileItem["kind"], string> = { pdf: "PDF", audio: "Áudio", image: "Imagem", video: "Vídeo", file: "Arquivo" };
+
+/** Anexos das mensagens já carregadas da conversa (a mesma lista do chat), do mais novo para o mais antigo. */
+export function d4ConversationFiles(messages: readonly InboxMessageDto[] | undefined): D4FileItem[] {
+  const out: D4FileItem[] = [];
+  for (const m of messages ?? []) {
+    const raw = (m.media?.url ?? m.mediaUrl ?? "").trim();
+    if (!raw) continue;
+    const url = resolveMediaUrl(raw);
+    if (!url) continue;
+    const media = detectMediaKind(m.messageType, raw);
+    let fromUrl = raw.split("?")[0]?.split("/").pop() ?? "";
+    try {
+      fromUrl = decodeURIComponent(fromUrl);
+    } catch {
+      /* nome com % solto: fica como veio */
+    }
+    const name = m.media?.fileName?.trim() || fromUrl || "Arquivo";
+    const pdf = /pdf/i.test(m.media?.mimeType ?? "") || /\.pdf$/i.test(name);
+    const kind: D4FileItem["kind"] =
+      media === "audio" ? "audio" : media === "image" ? "image" : media === "video" ? "video" : pdf ? "pdf" : "file";
+    out.push({ id: m.id, url, name, kind, at: m.createdAt });
+  }
+  return out.reverse();
+}
+
+function d4FileWhen(iso: string, now: Date): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const hm = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  const day = (x: Date) => `${x.getFullYear()}-${x.getMonth()}-${x.getDate()}`;
+  const y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  if (day(d) === day(now)) return `hoje, ${hm}`;
+  if (day(d) === day(y)) return `ontem, ${hm}`;
+  return formatCalendarDateD4(d, now);
+}
+
+function D4FileIcon({ kind }: { kind: D4FileItem["kind"] }) {
+  if (kind === "pdf") return <IconFileTypePdf aria-hidden />;
+  if (kind === "image") return <IconPhoto aria-hidden />;
+  if (kind === "video") return <IconMovie aria-hidden />;
+  if (kind === "audio") return <IconMicrophone aria-hidden />;
+  return <IconFile aria-hidden />;
+}
+
+/** Bloco "Arquivos (N)": ícone do tipo (áudio com play), nome, tipo · data e Baixar. O tamanho não vem na API (ponto de backend). */
+export function InboxFilesViewD4({ files, now }: { files: readonly D4FileItem[]; now: Date }) {
+  const [playing, setPlaying] = useState<string | null>(null);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => () => audio.current?.pause(), []);
+  if (files.length === 0) return null;
+  const toggle = (f: D4FileItem) => {
+    if (playing === f.id) {
+      audio.current?.pause();
+      setPlaying(null);
+      return;
+    }
+    audio.current?.pause();
+    const a = new Audio(f.url);
+    audio.current = a;
+    a.onended = () => setPlaying(null);
+    void a.play().then(
+      () => setPlaying(f.id),
+      () => setPlaying(null),
+    );
+  };
+  return (
+    <D4FichaBlock
+      title="Arquivos"
+      icon={<IconPaperclip />}
+      className="d4-ficha-files"
+      actions={<span className="d4-ficha-num">{files.length}</span>}
+    >
+      <ul className="d4-ficha-flist">
+        {files.map((f) => (
+          <li key={f.id} className="d4-ficha-frow">
+            {f.kind === "audio" ? (
+              <button
+                type="button"
+                className="d4-ficha-fplay"
+                aria-label={playing === f.id ? "Pausar áudio" : `Reproduzir ${f.name}`}
+                onClick={() => toggle(f)}
+              >
+                {playing === f.id ? <IconPlayerPauseFilled aria-hidden /> : <IconPlayerPlayFilled aria-hidden />}
+              </button>
+            ) : (
+              <span className="d4-ficha-ftile" aria-hidden>
+                <D4FileIcon kind={f.kind} />
+              </span>
+            )}
+            <a className="d4-ficha-fmain" href={f.url} target="_blank" rel="noopener noreferrer" title={f.name}>
+              <strong>{f.name}</strong>
+              <span>{[D4_FILE_LABEL[f.kind], d4FileWhen(f.at, now)].filter(Boolean).join(" · ")}</span>
+              <span className="d4-sr"> (abre em nova aba)</span>
+            </a>
+            <a className="d4-btn d4-ficha-btn" data-variant="icon" href={f.url} download={f.name} aria-label={`Baixar ${f.name}`} title="Baixar">
+              <IconDownload aria-hidden />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </D4FichaBlock>
+  );
+}
+
+/** Conversa aberta: os anexos das mensagens já carregadas (mesma consulta do chat). */
+export function InboxFilesD4({ conversationId }: { conversationId: string }) {
+  const { data } = useMessages(conversationId);
+  const files = useMemo(() => d4ConversationFiles(data?.messages), [data?.messages]);
+  const [now] = useState(() => new Date());
+  return <InboxFilesViewD4 files={files} now={now} />;
 }

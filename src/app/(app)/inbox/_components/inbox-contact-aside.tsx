@@ -37,6 +37,9 @@ const InboxDealStageD4 = dynamic(() => import("./inbox-ficha-d4").then((m) => ({
 const WebchatSitePanelD4 = dynamic(() => import("./inbox-ficha-d4").then((m) => ({ default: m.WebchatSitePanelD4 })), {
   ssr: false,
 });
+const InboxFilesD4 = dynamic(() => import("./inbox-ficha-d4").then((m) => ({ default: m.InboxFilesD4 })), {
+  ssr: false,
+});
 const DealTagsD4 = dynamic(
   () => import("@/features/pipeline-v2/extras/deal-tags-d4").then((m) => ({ default: m.DealTagsD4 })),
   { ssr: false },
@@ -219,6 +222,7 @@ export function InboxContactAside({
       collapsed={fullPane ? false : collapsed}
       onToggleCollapse={onToggleCollapse}
       channel={conversationChannel}
+      filesNode={d4 && conversationId ? <InboxFilesD4 conversationId={conversationId} /> : undefined}
       siteContextNode={
         conversationChannel === "webchat" && conversationId ? (
           d4 ? (

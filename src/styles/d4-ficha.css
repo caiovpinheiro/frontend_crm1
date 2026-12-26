@@ -170,7 +170,14 @@
 .ui-d4 .d4-ficha-cf .d4-ficha-fld-edit { margin: 0 0 0 auto; }
 .ui-d4 .d4-ficha-cf .d4-ficha-fld-edit[data-d4-add] { color: var(--primary-text); }
 .ui-d4 .d4-ficha-cf .d4-ficha-fld > dd .group > span[data-legend-measure] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; font: inherit; text-align: left; }
-.ui-d4 .d4-ficha-cf .d4-ficha-morebtn { margin-left: 0; }
+.ui-d4 .d4-ficha-cf .d4-ficha-morebtn { margin-left: 0; padding: 0 12px; font-weight: 500; }
+/* Protótipo `.f1-sec-ix .f1-add`: só o "+", 36px + 12px de cada lado; `.cp-btn`: Copiar redondo de 24px, à mostra com o mouse ou o foco na linha. */
+.ui-d4 .d4-ficha-cf .d4-ficha-fld-edit[data-d4-add] { width: 40px; }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld > dd .group button[aria-label="Copiar"] { width: 24px; height: 24px; margin: -2px 0; border-radius: var(--radius-pill); color: var(--muted-foreground); }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld > dd .group button[aria-label="Copiar"]:hover { background: color-mix(in oklab, var(--primary) 12%, transparent); color: var(--primary-text); }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld > dd .group button[aria-label="Copiar"]:focus-visible { opacity: 1; outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 1px; }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld:focus-within .group button[aria-label="Copiar"] { opacity: 1; }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld > dd .group button[aria-label="Copiar"] > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-ficha-alert { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--status-warning-soft); color: var(--foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-ficha-alert > svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--status-warning-fg); }
 .ui-d4 .d4-ficha-alert > span { min-width: 0; overflow-wrap: anywhere; }
@@ -190,6 +197,10 @@
 .ui-d4 .d4-ficha-cf-page .d4-ficha-fld > dt { gap: 0; font: 400 0.75rem/1rem var(--font-sans); }
 .ui-d4 .d4-ficha-cf-page .d4-ficha-fld > dd { font: 500 0.9375rem/1.375rem var(--font-sans); }
 .ui-d4 .d4-ficha-cf-page .d4-fv-opt { background: var(--card); }
+/* Página do negócio (protótipo `.f1-v` gap 8 e `.f1-add` com texto): "+ Adicionar valor" à direita de "Sem valor" ou do selo. */
+.ui-d4 .d4-ficha-cf-page .d4-ficha-fld > dd, .ui-d4 .d4-ficha-cf-page .d4-ficha-fld > dd > .group { gap: 8px; }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld-edit[data-d4-add-text] { display: inline-flex; align-items: center; width: auto; gap: 6px; padding: 0 12px; font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld-edit[data-d4-add-text] > svg { flex: none; }
 .ui-d4 .d4-ficha-fld-ic { display: inline-flex; flex: none; margin-right: 8px; }
 .ui-d4 .d4-ficha-fld-ic > svg { width: 16px; height: 16px; }
 /* Valor por tipo (d4-field-value.tsx; protótipo `.f1-bool`, `.f1-opt`, `.f1-link`, `.badge[data-tone=warning]`). */
@@ -354,3 +365,34 @@
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-track > div > button > span,
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-evs > p { font-size: 13px; line-height: 18px; }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-nx-t { font-size: 15px; line-height: 22px; }
+
+/* ── Lateral da Inbox como o protótipo (`ixDealAside`) ── */
+/* "Negócio": o título vai para a direita do ícone (`.blk h3 > :last-child { margin-left: auto }`). */
+.ui-d4 .d4-ficha-titend .d4-ficha-blk-head > h2 { flex: 1 1 auto; }
+.ui-d4 .d4-ficha-titend .d4-ficha-blk-head > h2 > span:last-child { margin-left: auto; }
+/* "Score de engajamento" sem a nota na API: texto "Dado pendente" e a barra (`.meter`) vazia e desligada. */
+.ui-d4 .d4-ficha-score { display: grid; gap: 6px; min-width: 0; }
+.ui-d4 .d4-ficha-meter { display: block; min-width: 40px; height: 6px; border-radius: var(--radius-pill); background: var(--d-chart-fill); overflow: hidden; opacity: 0.6; }
+.ui-d4 .d4-ficha-meter > span { display: block; width: 0; height: 100%; }
+/* "Arquivos" (protótipo `.c2-alist`/`.c2-arow`, d4-dl.css). */
+.ui-d4 .d4-ficha-flist { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-ficha-frow { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 2px 6px 6px; border-radius: 12px; }
+.ui-d4 .d4-ficha-frow:hover { background: color-mix(in oklab, var(--foreground) 5%, transparent); }
+.ui-d4 .d4-ficha-ftile { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 .d4-ficha-ftile > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-ficha-fplay { display: grid; flex: none; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--primary); color: var(--primary-foreground); cursor: pointer; }
+.ui-d4 .d4-ficha-fplay > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-ficha-fmain { display: grid; flex: 1; gap: 2px; min-width: 0; border-radius: 8px; color: var(--foreground); text-decoration: none; }
+.ui-d4 .d4-ficha-fmain > strong { overflow: hidden; font: 600 0.8125rem/1.25rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-ficha-fmain > span:not(.d4-sr) { overflow: hidden; color: var(--muted-foreground); font: var(--d-type-meta); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-ficha-fplay:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-ficha-fmain:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-ficha-frow > .d4-btn { flex: none; width: 32px; height: 32px; padding: 0; background: transparent; box-shadow: none; color: var(--muted-foreground); }
+/* "Abrir ficha completa ›": botão fantasma no fim da lateral (protótipo `.btn.btn-ghost`). */
+.ui-d4 a.d4-btn.d4-ficha-full { align-self: center; gap: 6px; height: 40px; padding: 0 16px; background: transparent; box-shadow: none; color: var(--foreground); text-decoration: none; }
+.ui-d4 a.d4-btn.d4-ficha-full:hover { background: var(--d-chrome-hover); }
+.ui-d4 a.d4-btn.d4-ficha-full > svg { width: 16px; height: 16px; }
+@media (pointer: coarse), (max-width: 760px) {
+  .ui-d4 .d4-ficha-frow > .d4-btn { width: 44px; height: 44px; }
+  .ui-d4 a.d4-btn.d4-ficha-full { height: 44px; }
+}

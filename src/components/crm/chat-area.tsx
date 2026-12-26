@@ -1166,7 +1166,24 @@ export function ChatArea({
           o footer (composer) sempre visível na base. */}
       <div
         ref={messagesRef}
-        {...(d4 ? { role: "log", "aria-label": "Mensagens", tabIndex: 0 } : {})}
+        {...(d4
+          ? {
+              role: "log",
+              "aria-label": "Mensagens",
+              tabIndex: 0,
+              // D4: clicar na conversa dá foco à lista (rolagem pelo teclado); a tecla seguinte (um atalho,
+              // o painel de emojis do sistema) acendia o anel em volta da área inteira. Foco que veio do
+              // mouse não mostra o anel; chegando pelo Tab, o anel aparece.
+              onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => {
+                e.currentTarget.setAttribute("data-d4-ptr", "")
+              },
+              onBlur: (e: React.FocusEvent<HTMLDivElement>) => {
+                // Saindo da lista (não para uma bolha dela): o próximo foco decide de novo.
+                const to = e.relatedTarget as Node | null
+                if (!to || !e.currentTarget.contains(to)) e.currentTarget.removeAttribute("data-d4-ptr")
+              },
+            }
+          : {})}
         className={cn(
           "flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-y-contain [overflow-anchor:none]",
           d4 ? "d4-ix-thread" : "px-3 pt-3 pb-8 max-md:px-2",
