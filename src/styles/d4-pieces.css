@@ -375,12 +375,15 @@
 .ui-d4 .d4-kc-next-ic > svg { width: 16px; height: 16px; }
 /* Protótipo (d4-b.css, .b-tile): tile azul (vencida: vermelho) e título · prazo */
 .ui-d4 .d4-kc-next > .d4-kc-next-ic { background: var(--d-selected); color: var(--primary-text); }
+/* "Sem próxima ação" (protótipo .b-next-none): fundo neutro e ícone cinza */
+.ui-d4 .d4-kc-next[data-none] > .d4-kc-next-ic { background: var(--d-field-hover, var(--muted)); color: var(--muted-foreground); }
 .ui-d4 .d4-kc-next > .d4-kc-next-ic[data-d4-tone="danger"] { background: var(--status-danger-soft); color: var(--status-danger-fg); }
 .ui-d4 .d4-kc-next-t { display: flex; align-items: baseline; gap: 6px; min-width: 0; font: var(--d-type-label); }
 .ui-d4 .d4-kc-next-t > span:not(.d4-sr) { white-space: nowrap; }
 .ui-d4 .d4-kc-next-t > span:not(.d4-meta):not(.d4-sr) { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: var(--foreground); }
 .ui-d4 .d4-kc-next-t > .d4-meta { flex: none; }
 .ui-d4 .d4-kc-next-t > .d4-meta::before { content: "· "; }
+.ui-d4 .d4-deal .d4-kc-next-t > span.d4-kc-next-none { font-weight: 400; color: var(--muted-foreground); }
 /* automação em andamento (protótipo .jb-chip): divide a linha com os alertas */
 .ui-d4 .d4-kc-auto { display: flex; flex: 1 1 0; align-items: center; gap: 6px; min-width: 0; height: 100%; margin: 0; padding: 0 8px; box-sizing: border-box; border-radius: 8px; background: var(--status-info-soft); color: var(--foreground); font: 400 0.75rem/1rem var(--font-sans); }
 .ui-d4 .d4-kc-auto > svg { flex: none; width: 16px; height: 16px; color: var(--status-info-fg); }
@@ -388,7 +391,12 @@
 .ui-d4 .d4-kc-auto[data-paused] > svg { color: var(--status-warning-fg); }
 .ui-d4 .d4-kc-auto-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-kc-auto > .d4-meta { flex: none; font-variant-numeric: tabular-nums; }
-.ui-d4 .d4-deal-days { margin-left: auto; white-space: nowrap; }
+.ui-d4 .d4-deal-days { margin-left: auto; white-space: nowrap; flex: none; }
+/* rodapé do card: o responsável encolhe com reticências e os dias ficam inteiros à direita (sem sobrepor) */
+.ui-d4 .d4-deal-foot > .d4-deal-own { flex: 0 1 auto; min-width: 0; overflow: hidden; }
+.ui-d4 .d4-deal-own > * { min-width: 0; max-width: 100%; }
+.ui-d4 .d4-deal-own .d4-owner { min-width: 0; overflow: hidden; }
+.ui-d4 .d4-deal-own .d4-owner > span:not(.d4-owner-none):not(.d4-sr) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-deal > .d4-tags { flex-wrap: nowrap; height: var(--d4-kc-tags); align-items: center; }
 .ui-d4 .d4-deal > .d4-tags .d4-tag { max-width: 120px; white-space: nowrap; }
 .ui-d4 .d4-deal > .d4-tags .d4-btn[data-variant="icon"] { width: 28px; height: 28px; }
