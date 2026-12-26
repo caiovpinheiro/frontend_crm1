@@ -33,6 +33,13 @@ interface Props {
   className?: string;
   /** Controles extras no fim da barra de formatação (ex.: anexar arquivo). */
   toolbarEnd?: React.ReactNode;
+  /**
+   * Nova interface (D4, protótipo `.c2-tb` + `.c2-rich-mail`): barra N, I, S, lista, link e
+   * `toolbarEnd`, e a área de texto como campo. Mesmo editor, mesmas regras de link.
+   */
+  variant?: "d4";
+  /** D4: nome acessível da área de texto. */
+  ariaLabel?: string;
 }
 
 export type EmailRichEditorHandle = {
@@ -71,7 +78,7 @@ function Divider() {
 }
 
 export const EmailRichEditor = React.forwardRef<EmailRichEditorHandle, Props>(function EmailRichEditor(
-  { content, onChange, placeholder, minHeight = "200px", className, toolbarEnd },
+  { content, onChange, placeholder, minHeight = "200px", className, toolbarEnd, variant, ariaLabel },
   ref,
 ) {
   const editor = useEditor({
@@ -107,6 +114,7 @@ export const EmailRichEditor = React.forwardRef<EmailRichEditorHandle, Props>(fu
       attributes: {
         class: "email-editor-content outline-none",
         style: `min-height: ${minHeight}`,
+        ...(variant === "d4" ? { role: "textbox", "aria-multiline": "true", "aria-label": ariaLabel ?? "Mensagem" } : {}),
       },
     },
     onUpdate({ editor }) {
@@ -135,6 +143,44 @@ export const EmailRichEditor = React.forwardRef<EmailRichEditorHandle, Props>(fu
   }, [editor]);
 
   if (!editor) return null;
+
+  if (variant === "d4") {
+    const tb = (label: string, on: boolean | undefined, run: () => void, body: React.ReactNode) => (
+      <button
+        type="button"
+        className="d4-em-tb-btn"
+        aria-label={label}
+        title={label}
+        aria-pressed={on === undefined ? undefined : on}
+        onMouseDown={(e) => {
+          e.preventDefault();
+          run();
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            run();
+          }
+        }}
+      >
+        {body}
+      </button>
+    );
+    return (
+      <div className={cn("d4-em-editor", className)}>
+        <div className="d4-em-tb" role="toolbar" aria-label="Formatação">
+          {tb("Negrito", editor.isActive("bold"), () => editor.chain().focus().toggleBold().run(), <b aria-hidden>N</b>)}
+          {tb("Itálico", editor.isActive("italic"), () => editor.chain().focus().toggleItalic().run(), <i aria-hidden>I</i>)}
+          {tb("Sublinhado", editor.isActive("underline"), () => editor.chain().focus().toggleUnderline().run(), <u aria-hidden>S</u>)}
+          <span className="d4-em-tb-sep" aria-hidden />
+          {tb("Lista com marcadores", editor.isActive("bulletList"), () => editor.chain().focus().toggleBulletList().run(), <IconList aria-hidden />)}
+          {tb("Inserir link", undefined, addLink, <IconLink aria-hidden />)}
+          {toolbarEnd}
+        </div>
+        <EditorContent editor={editor} className="d4-em-rich" />
+      </div>
+    );
+  }
 
   return (
     <div className={cn("flex flex-col rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-modal)] overflow-hidden", className)}>
