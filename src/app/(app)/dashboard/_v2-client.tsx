@@ -1,5 +1,6 @@
 "use client";
 
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4State } from "@/components/crm/d4/d4-state";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -11,7 +12,6 @@ import {
   IconHeadset,
   IconLayoutDashboard,
   IconLayoutGrid,
-  IconSearch,
   IconPlus,
 } from "@tabler/icons-react";
 
@@ -786,17 +786,7 @@ function ManagerHome({
       }
       tools={
       <>
-      {/* Lupa do protótipo (busca global): ainda não existe na nova interface; desligada, sem inventar ação. */}
-      <button
-        type="button"
-        className="d4-btn"
-        data-variant="icon"
-        disabled
-        aria-label="Busca global"
-        title="Busca global: ainda não disponível na nova interface"
-      >
-        <IconSearch aria-hidden="true" />
-      </button>
+      <D4Cmdk variant="icon" />
       <button
         type="button"
         className="d4-btn d4-dz-org"
