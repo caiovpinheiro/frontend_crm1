@@ -234,7 +234,7 @@ export function LogsModal({
                         active
                           ? "bg-[var(--color-primary-soft)] text-[var(--brand-primary)]"
                           : "bg-muted text-muted-foreground",
-                        d4 && "d4-fxl-count",
+                        d4 && "d4-count",
                       )}
                     >
                       {t.count}

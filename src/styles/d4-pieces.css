@@ -3579,7 +3579,6 @@
 .ui-d4 .d4-fxl .d4-fxl-tabs { margin-top: 12px; gap: 4px; padding-bottom: 0; border-bottom-color: var(--d-divider); overflow-x: auto; flex-wrap: nowrap; }
 .ui-d4 .d4-fxl .d4-fxl-tab { position: relative; height: 44px; padding: 0 14px; border-radius: 10px 10px 0 0; font-size: 0.875rem; line-height: 1.25rem; white-space: nowrap; }
 .ui-d4 .d4-fxl .d4-fxl-ul { left: 12px; right: 12px; height: 3px; border-radius: 3px 3px 0 0; }
-.ui-d4 .d4-fxl .d4-fxl-count { background: var(--d-field); color: var(--foreground); }
 .ui-d4 .d4-fxl .d4-fxl-row { border: 0; border-radius: 12px; background: none; padding: 10px 8px; transition: background-color var(--d-motion, 160ms) ease; }
 .ui-d4 .d4-fxl .d4-fxl-row:hover { border: 0; background: color-mix(in oklab, var(--foreground) 4%, transparent); }
 
