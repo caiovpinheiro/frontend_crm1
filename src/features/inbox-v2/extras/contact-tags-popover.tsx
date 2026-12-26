@@ -13,7 +13,7 @@
  * "Expor tags de Contact nos dois lugares, separado de Deal.tags".
  */
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useImperativeHandle } from "react";
 import { createPortal } from "react-dom";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -35,7 +35,9 @@ interface ContactTagsPopoverProps {
   currentTags: Tag[];
   disabled?: boolean;
   /** `d4`: botão "+" da nova interface (ficha do contato). */
-  triggerVariant?: "chip" | "icon" | "d4";
+  triggerVariant?: "chip" | "icon" | "d4" | "anchor";
+  /** Com `anchor`: o botão fica invisível no lugar e quem usa abre por aqui (ex.: item de um menu). */
+  openRef?: React.Ref<{ open: () => void }>;
 }
 
 export function ContactTagsPopover({
@@ -43,11 +45,13 @@ export function ContactTagsPopover({
   currentTags,
   disabled,
   triggerVariant = "chip",
+  openRef,
 }: ContactTagsPopoverProps) {
   const qc = useQueryClient();
   const { open, rect, triggerRef, popoverRef, toggle, close } =
     usePortalPopover();
   const [filter, setFilter] = useState("");
+  useImperativeHandle(openRef, () => ({ open: () => { if (!open) toggle(); } }), [open, toggle]);
 
   const tagsQuery = useQuery<Tag[]>({
     queryKey: ["inbox-v2-tags"],
@@ -128,7 +132,10 @@ export function ContactTagsPopover({
       <button
         ref={triggerRef}
         type="button"
-        disabled={disabled || !contactId}
+        disabled={disabled || !contactId || triggerVariant === "anchor"}
+        tabIndex={triggerVariant === "anchor" ? -1 : undefined}
+        aria-hidden={triggerVariant === "anchor" ? true : undefined}
+        data-d4-anchor={triggerVariant === "anchor" ? "" : undefined}
         onClick={(e) => {
           e.stopPropagation();
           toggle();
@@ -139,7 +146,7 @@ export function ContactTagsPopover({
         aria-expanded={open}
         aria-label="Editar tags do contato"
       >
-        {triggerVariant === "d4" ? (
+        {triggerVariant === "anchor" ? null : triggerVariant === "d4" ? (
           <span className="d4-btn" data-variant="icon" title="Editar tags do contato">
             <IconPlus aria-hidden="true" />
           </span>

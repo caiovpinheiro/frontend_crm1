@@ -350,13 +350,14 @@ function campaignAudienceCount(f: Record<string, unknown>): number {
 }
 
 /* ── Stages / Pipelines ── */
+// position e winProbability como no GET /api/pipelines real (stageSelect do backend); iguais às etapas do board abaixo.
 const STAGES = [
-  { id: "st-1", name: "Novo lead",   color: "#3b82f6", order: 1 },
-  { id: "st-2", name: "Qualificado", color: "#8b5cf6", order: 2 },
-  { id: "st-3", name: "Proposta",    color: "#f59e0b", order: 3 },
-  { id: "st-4", name: "Negociação",  color: "#10b981", order: 4 },
-  { id: "st-5", name: "Ganho",       color: "#22c55e", order: 5 },
-  { id: "st-6", name: "Perdido",     color: "#ef4444", order: 6 },
+  { id: "st-1", name: "Novo lead",   color: "#3b82f6", order: 1, position: 0, winProbability: 10 },
+  { id: "st-2", name: "Qualificado", color: "#8b5cf6", order: 2, position: 1, winProbability: 35 },
+  { id: "st-3", name: "Proposta",    color: "#f59e0b", order: 3, position: 2, winProbability: 60 },
+  { id: "st-4", name: "Negociação",  color: "#10b981", order: 4, position: 3, winProbability: 85 },
+  { id: "st-5", name: "Ganho",       color: "#22c55e", order: 5, position: 4, winProbability: 100 },
+  { id: "st-6", name: "Perdido",     color: "#ef4444", order: 6, position: 5, winProbability: 0 },
 ];
 
 // `number` é o que vai na URL (`?pipeline=1`), como na API. Sem ele o

@@ -286,10 +286,11 @@ const ASIDE_TAB_ITEMS = [
   },
 ] as const
 
+// Protótipo (`.seg.b-ix-pseg`): Perfil | Produto só com texto.
 const D4_TAB_ITEMS = [
-  { value: "perfil", label: "Perfil", icon: <IconUser aria-hidden /> },
-  { value: "produto", label: "Produto", icon: <IconPackage aria-hidden /> },
-] as const satisfies readonly { value: AsideTab; label: string; icon: React.ReactNode }[]
+  { value: "perfil", label: "Perfil" },
+  { value: "produto", label: "Produto" },
+] as const satisfies readonly { value: AsideTab; label: string }[]
 
 // ─────────────────────────────────────────────────────────────────
 // Constants / helpers

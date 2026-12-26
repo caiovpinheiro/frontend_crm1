@@ -10,16 +10,19 @@ import {
   IconDownload,
   IconFile,
   IconFileTypePdf,
+  IconMessageCircle,
   IconMicrophone,
   IconMovie,
   IconPaperclip,
   IconPhoto,
   IconPlayerPauseFilled,
   IconPlayerPlayFilled,
+  IconPlus,
+  IconUser,
   IconWorld,
 } from "@tabler/icons-react";
 
-import { D4Badge } from "@/components/crm/d4";
+import { D4Badge, D4Menu } from "@/components/crm/d4";
 import { D4Tag } from "@/components/crm/d4/d4-deal-pieces";
 import { D4FichaBlock, D4FichaList, D4FichaRow, d4FichaWide } from "@/components/crm/d4/d4-ficha";
 import { D4Layer } from "@/components/crm/d4/d4-layer";
@@ -316,7 +319,8 @@ export function d4MergedTags(
   return [...out.values()];
 }
 
-/** Linha de chips da ficha. Adicionar/remover: os mesmos popovers de hoje (contato e conversa), cada um no seu "+". */
+/** Linha de chips da ficha. Um "+" só (como o protótipo) abre um menu curto: Tags do contato ou Tags da conversa;
+ *  cada item abre o popover de hoje (mesmas chamadas de adicionar/remover), ancorado no "+". */
 export function InboxTagsD4({
   contactId,
   contactTags,
@@ -329,6 +333,8 @@ export function InboxTagsD4({
   conversationTags: readonly D4TagRef[];
 }) {
   const tags = d4MergedTags(contactTags, conversationTags);
+  const contactPop = useRef<{ open: () => void }>(null);
+  const convPop = useRef<{ open: () => void }>(null);
   return (
     <div className="d4-ficha-tags">
       {tags.length === 0 ? <span className="d4-ficha-tags-empty">Sem tags</span> : null}
@@ -336,8 +342,23 @@ export function InboxTagsD4({
         <D4Tag key={t.id} tag={t} title={t.title} />
       ))}
       <span className="d4-ficha-tags-add">
-        {contactId ? <ContactTagsPopover contactId={contactId} currentTags={[...contactTags]} triggerVariant="d4" /> : null}
-        {conversationId ? <TagsPopover conversationId={conversationId} currentTags={[...conversationTags]} triggerVariant="d4" /> : null}
+        <D4Menu
+          label="Adicionar tag"
+          menuLabel="Adicionar tag"
+          icon={IconPlus}
+          align="end"
+          className="d4-ficha-tags-plus"
+          items={[
+            { label: "Tags do contato", icon: IconUser, disabled: !contactId, onSelect: () => contactPop.current?.open() },
+            { label: "Tags da conversa", icon: IconMessageCircle, disabled: !conversationId, onSelect: () => convPop.current?.open() },
+          ]}
+        />
+        {contactId ? (
+          <ContactTagsPopover contactId={contactId} currentTags={[...contactTags]} triggerVariant="anchor" openRef={contactPop} />
+        ) : null}
+        {conversationId ? (
+          <TagsPopover conversationId={conversationId} currentTags={[...conversationTags]} triggerVariant="anchor" openRef={convPop} />
+        ) : null}
       </span>
     </div>
   );

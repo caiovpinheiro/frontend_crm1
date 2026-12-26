@@ -1,16 +1,26 @@
 /** @vitest-environment jsdom */
 /**
  * Tags na ficha D4: chips do contato e da conversa numa linha só (sem repetir),
- * a origem na dica de cada chip, e um "+" por destino (os mesmos popovers de hoje).
+ * a origem na dica de cada chip, e um "+" só com o menu "Tags do contato" / "Tags da conversa",
+ * que abre o popover de hoje de cada um.
  */
-import { cleanup, render, screen } from "@testing-library/react";
+import * as React from "react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+const abriu = vi.hoisted(() => ({ contato: 0, conversa: 0 }));
+type Pop = { openRef?: React.Ref<{ open: () => void }> };
 vi.mock("@/features/inbox-v2/extras", () => ({
-  TagsPopover: () => <button type="button" aria-label="Editar tags da conversa" />,
+  TagsPopover: ({ openRef }: Pop) => {
+    React.useImperativeHandle(openRef, () => ({ open: () => void abriu.conversa++ }), []);
+    return null;
+  },
 }));
 vi.mock("@/features/inbox-v2/extras/contact-tags-popover", () => ({
-  ContactTagsPopover: () => <button type="button" aria-label="Editar tags do contato" />,
+  ContactTagsPopover: ({ openRef }: Pop) => {
+    React.useImperativeHandle(openRef, () => ({ open: () => void abriu.contato++ }), []);
+    return null;
+  },
 }));
 
 import { d4MergedTags, InboxTagsD4 } from "../inbox-ficha-d4";
@@ -30,22 +40,26 @@ describe("InboxTagsD4", () => {
     ]);
   });
 
-  it("uma linha de chips e os dois '+' no fim, sem as linhas 'Do contato' / 'Da conversa'", () => {
+  it("uma linha de chips e um '+' só; o menu abre o popover de cada destino", async () => {
     const { container } = render(
       <InboxTagsD4 contactId="ct1" contactTags={[vip]} conversationId="cv1" conversationTags={[quente]} />,
     );
     const row = container.querySelector(".d4-ficha-tags")!;
     expect([...row.querySelectorAll(".d4-tag")].map((c) => c.textContent)).toEqual(["VIP", "Quente"]);
     expect(row.querySelector(".d4-tag")?.getAttribute("title")).toBe("VIP · tag do contato");
-    expect(screen.getByRole("button", { name: "Editar tags do contato" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Editar tags da conversa" })).toBeTruthy();
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar tag" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Tags da conversa" }));
+    await vi.waitFor(() => expect(abriu.conversa).toBe(1));
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar tag" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Tags do contato" }));
+    await vi.waitFor(() => expect(abriu.contato).toBe(1));
     expect(screen.queryByText("Do contato")).toBeNull();
-    expect(screen.queryByText("Da conversa")).toBeNull();
   });
 
   it("sem tags: 'Sem tags' e o '+'", () => {
     render(<InboxTagsD4 contactId="ct1" contactTags={[]} conversationId={null} conversationTags={[]} />);
     expect(screen.getByText("Sem tags")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Editar tags da conversa" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Adicionar tag" })).toBeTruthy();
   });
 });
