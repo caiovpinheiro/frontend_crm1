@@ -175,6 +175,8 @@ function SettingsHeaderD4({
     <D4PageHeader
       as="header"
       className="d4-ph-roomy d4-set-ph"
+      // Celular: a linha "Org · Grupo › Seção" embaixo do título, como no protótipo.
+      detail={isMobile}
       back={isMobile ? (back ?? SETTINGS_HUB_BACK) : undefined}
       title="Configurações"
       subtitle={trail || undefined}
