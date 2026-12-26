@@ -700,12 +700,15 @@ test("Agentes de IA: filtros, tabela, menu, desligar com confirmação e Novo ag
     await expect(lista.getByRole("listitem")).toHaveCount(2);
     await filtros.getByRole("button", { name: "Todos" }).click();
     // Tabela e volta.
-    await page.getByRole("button", { name: "Tabela" }).click();
+    // Cartões|Tabela fica no ⋯ do cabeçalho, como no protótipo.
+    await page.getByRole("button", { name: "Mais ações", exact: true }).click();
+    await page.getByRole("menuitemradio", { name: "Tabela" }).click();
     await expect(page.getByRole("table")).toContainText("128 conversas");
     // Modelo e gasto de hoje saíram do cartão (fora do protótipo) e ficam na tabela.
     await expect(page.getByRole("table")).toContainText("GPT-4.1 mini");
     await expect(page.getByRole("table")).toContainText("≈ US$ 1,84");
-    await page.getByRole("button", { name: "Cartões" }).click();
+    await page.getByRole("button", { name: "Mais ações", exact: true }).click();
+    await page.getByRole("menuitemradio", { name: "Cartões" }).click();
     // "⋯" abre, Esc fecha e devolve o foco.
     const mais = page.getByRole("button", { name: "Mais ações de Suporte técnico" });
     await mais.click();
