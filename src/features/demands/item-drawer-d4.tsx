@@ -28,7 +28,7 @@ import {
 
 import { D4Avatar, D4Field, D4Input, D4Select, D4State, D4Textarea } from "@/components/crm/d4";
 import { D4Panel } from "@/components/crm/d4/d4-panel";
-import { DEMAND_PENDING, DemandTypeBadge, DemandVoteChip } from "@/app/(app)/demands/demands-d4";
+import { DEMAND_PENDING, DemandTypeBadge, DemandVoteChip, demandRef } from "@/app/(app)/demands/demands-d4";
 import { EVENT_LABEL, KIND_LABEL, PRIORITY_LABEL, type DemandItemDetail, type DemandItemKind, type DemandPriority } from "./types";
 
 const EVENT_ICON: Record<string, TablerIcon> = {
@@ -99,7 +99,7 @@ export function DemandDrawerD4(p: DemandDrawerD4Props) {
   const title = item ? (
     <>
       <span className="d4-dm-kicker">
-        <span className="d4-dm-meta d4-dm-num">#{item.number}</span>
+        <span className="d4-dm-meta d4-dm-num">{demandRef(item.number)}</span>
         <DemandTypeBadge kind={item.kind} />
       </span>
       {item.title}

@@ -65,6 +65,7 @@ describe("DemandsD4", () => {
     expect(screen.getByText(/2 demandas abertas/)).toBeTruthy();
     const col = screen.getByRole("region", { name: /Ideias/ });
     expect(within(col).getByText("Demanda 1")).toBeTruthy();
+    expect(within(col).getByText("DM-001")).toBeTruthy();
     expect(within(col).getByText("Sem responsável")).toBeTruthy();
     expect(within(col).getByText("Sugestões aguardando triagem")).toBeTruthy();
     expect(screen.getByText(/Arraste um cartão/)).toBeTruthy();

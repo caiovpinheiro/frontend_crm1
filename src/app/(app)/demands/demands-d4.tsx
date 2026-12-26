@@ -110,6 +110,8 @@ export function stageLook(stage: Pick<DemandStage, "isTerminal">, index: number)
   return { n: (index % 4) + 1, icon: STAGE_ICONS[index % 4] };
 }
 
+/** Número da demanda na D4, como no protótipo ("DM-121", "DM-099"). A clássica segue com "#121". */
+export const demandRef = (n: number) => `DM-${String(n).padStart(3, "0")}`;
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString("pt-BR")} ${n === 1 ? one : many}`;
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 
@@ -487,7 +489,7 @@ function Board(props: BoardProps) {
         .onMove(item.id, to.id, null, last)
         .then(() => {
           toastWithUndo({
-            message: `#${item.number} movida para ${to.name}`,
+            message: `${demandRef(item.number)} movida para ${to.name}`,
             onUndo: () => {
               props.onActiveCol(from.id);
               void props.onMove(item.id, from.id, backBefore, backAfter).catch(() => undefined);
@@ -650,7 +652,7 @@ function Board(props: BoardProps) {
       {moveMenu && movingItem ? (
         <D4MenuPopup
           anchor={anchorRef as React.RefObject<HTMLElement>}
-          label={`Mover #${movingItem.number} para`}
+          label={`Mover ${demandRef(movingItem.number)} para`}
           items={moveItems(movingItem)}
           onClose={(refocus) => {
             const el = moveMenu.anchor;
@@ -695,7 +697,7 @@ function DemandCard({
       onDragEnd={onDragEnd}
     >
       <div className="d4-dm-ctop">
-        <span className="d4-dm-meta d4-dm-num">#{item.number}</span>
+        <span className="d4-dm-meta d4-dm-num">{demandRef(item.number)}</span>
         <DemandTypeBadge kind={item.kind} />
         <D4Menu className="d4-dm-ib d4-dm-cmenu" icon={IconDots} label={`Ações de ${item.title}`} menuLabel={`Ações de ${item.title}`} items={menu} />
       </div>
@@ -773,7 +775,7 @@ function DemandListD4({
         <tbody>
           {rows.map(({ it, stage }) => (
             <tr key={it.id}>
-              <td className="d4-dm-num d4-dm-meta">#{it.number}</td>
+              <td className="d4-dm-num d4-dm-meta">{demandRef(it.number)}</td>
               <td>
                 <button type="button" className="d4-dm-rowlink" onClick={() => onOpenItem(it.id)}>
                   {it.title}
@@ -787,7 +789,7 @@ function DemandListD4({
               <td>{it.assignee?.name ?? "—"}</td>
               {can.edit ? (
                 <td>
-                  <button type="button" className="d4-btn d4-dm-ib" data-variant="icon" aria-label={`Excluir #${it.number}`} onClick={() => onDelete(it)}>
+                  <button type="button" className="d4-btn d4-dm-ib" data-variant="icon" aria-label={`Excluir ${demandRef(it.number)}`} onClick={() => onDelete(it)}>
                     <IconTrash aria-hidden />
                   </button>
                 </td>

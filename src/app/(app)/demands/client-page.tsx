@@ -34,7 +34,7 @@ import {
 import { KIND_LABEL, type DemandItem, type DemandItemDetail, type DemandItemKind, type DemandPriority } from "@/features/demands/types";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
-import { DemandsD4 } from "./demands-d4";
+import { DemandsD4, demandRef } from "./demands-d4";
 import { NewDemandDialogD4 } from "./new-demand-dialog-d4";
 
 export default function DemandsClientPage({
@@ -84,6 +84,7 @@ export default function DemandsClientPage({
       return (
         it.title.toLowerCase().includes(q) ||
         `#${it.number}`.includes(q) ||
+        (d4 && demandRef(it.number).toLowerCase().includes(q)) ||
         (it.assignee?.name ?? "").toLowerCase().includes(q)
       );
     };
@@ -91,7 +92,7 @@ export default function DemandsClientPage({
       ...board,
       stages: board.stages.map((s) => ({ ...s, items: s.items.filter(filterItem) })),
     };
-  }, [board, search, kindFilter, priorityFilter, mine, session?.user?.id]);
+  }, [board, search, kindFilter, priorityFilter, mine, session?.user?.id, d4]);
 
   const allItems = filteredBoard?.stages.flatMap((s) =>
     s.items.map((it) => ({ ...it, stageName: s.name })),
@@ -136,7 +137,7 @@ export default function DemandsClientPage({
             title: "Excluir demanda?",
             description: (
               <>
-                Você está prestes a excluir <strong>{`#${item.number} · ${item.title}`}</strong>.
+                Você está prestes a excluir <strong>{`${demandRef(item.number)} · ${item.title}`}</strong>.
               </>
             ),
             consequences: [
@@ -164,7 +165,7 @@ export default function DemandsClientPage({
     });
     if (!ok) return;
     if (openItemId === item.id) setOpenItemId(null);
-    toast.success(d4 ? `Demanda #${item.number} excluída.` : "Solicitação excluída.");
+    toast.success(d4 ? `Demanda ${demandRef(item.number)} excluída.` : "Solicitação excluída.");
   }
 
   const headerMenuItems = [
@@ -370,7 +371,7 @@ export default function DemandsClientPage({
             patchItem.mutate(
               { id: item.id, boardId: item.boardId, patch: { assigneeId } },
               {
-                onSuccess: () => toast.success(assigneeId ? `Você assumiu #${item.number}.` : `Você saiu de #${item.number}.`),
+                onSuccess: () => toast.success(assigneeId ? `Você assumiu ${demandRef(item.number)}.` : `Você saiu de ${demandRef(item.number)}.`),
                 onError: (err) => toast.error(err.message),
               },
             )
