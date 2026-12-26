@@ -7,8 +7,8 @@
  *
  * Decisão do dono (16/12/2026): na nova interface a barra de baixo é fixa como
  * no protótipo; o Layout Builder segue valendo na interface atual. Os demais
- * módulos ficam no "Mais". A lupa e o sininho do protótipo ficam de fora até
- * existirem a busca global e a central de notificações.
+ * módulos ficam no "Mais". A lupa abre a paleta "Buscar ou ir para" (`D4Cmdk`);
+ * o sininho do protótipo fica de fora até existir a central de notificações.
  */
 
 import Link from "next/link";
@@ -30,6 +30,7 @@ import {
 import { AgentStatusPopup, useAgentStatusAutoPrompt } from "@/components/crm/agent-status";
 import { useSharedAgentStatus } from "@/components/crm/agent-status-context";
 import { D4Avatar } from "@/components/crm/d4";
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4Sheet } from "@/components/crm/d4/d4-sheet";
 import { MobileMoreSheet } from "@/components/crm/mobile-more-sheet";
 import { OrgSwitcherDialog } from "@/components/crm/org-switcher-dialog";
@@ -138,6 +139,7 @@ export function MobileShellD4() {
             <strong>{companyName || "Bwipo"}</strong>
           </span>
         </Link>
+        <D4Cmdk variant="icon" />
         <button
           type="button"
           className="d4-mtop-me"
