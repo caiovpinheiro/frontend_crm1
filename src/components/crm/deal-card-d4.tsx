@@ -288,7 +288,7 @@ export const DealCardD4 = memo(function DealCardD4({
             <IconCalendarPlus />
           </span>
           <span className="d4-kc-next-t">
-            <span className="d4-meta">Sem próxima ação</span>
+            <span className="d4-kc-next-none">Sem próxima ação</span>
           </span>
         </div>
       ) : null}
