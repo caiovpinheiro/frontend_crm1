@@ -1,7 +1,7 @@
 "use client"
 
 import { useId, type ReactNode, type Ref } from "react"
-import { IconCheck } from "@tabler/icons-react"
+import { IconCheck, IconSearch } from "@tabler/icons-react"
 
 import { ButtonGlass } from "@/components/crm/button-glass"
 import {
@@ -45,6 +45,13 @@ export interface D4FilterPanelProps {
    * `free`: a tela desenha o miolo inteiro, que ocupa a altura (Funil).
    */
   layout?: "cards" | "free"
+  /**
+   * Variante do Dashboard (protótipo `dlg` do d4-dash.js): uma coluna só, grupos sem cartão
+   * (título e dica na mesma linha, etiquetas embaixo), busca no alto e "Limpar" + "Aplicar" no rodapé.
+   */
+  stacked?: boolean
+  /** Só `stacked`: campo de busca do alto. */
+  search?: { value: string; onChange: (value: string) => void; placeholder?: string; label?: string }
   dialogRef?: Ref<HTMLDialogElement>
   children: ReactNode
 }
@@ -67,6 +74,8 @@ export function D4FilterPanel({
   wide = false,
   extraFooter,
   layout = "cards",
+  stacked = false,
+  search,
   dialogRef,
   children,
 }: D4FilterPanelProps) {
@@ -82,6 +91,18 @@ export function D4FilterPanel({
         {description ? <DialogDescription>{description}</DialogDescription> : null}
       </DialogHeader>
       <DialogClose />
+      {stacked && search ? (
+        <label className="d4-fp-search">
+          <IconSearch aria-hidden="true" />
+          <span className="d4-sr">{search.label ?? "Pesquisar e filtrar"}</span>
+          <input
+            type="search"
+            value={search.value}
+            placeholder={search.placeholder ?? "Pesquisar e filtrar…"}
+            onChange={(e) => search.onChange(e.target.value)}
+          />
+        </label>
+      ) : null}
       {free ? <div className="d4-fp-free">{children}</div> : <div className="d4-fp-grid">{children}</div>}
       <DialogFooter className="d4-fp-foot">
         <p role="status" className="d4-fp-status">{filterCountLabel(count)}</p>
@@ -94,10 +115,10 @@ export function D4FilterPanel({
           aria-disabled={clearOff || undefined}
           onClick={() => { if (!clearOff) onClear() }}
         >
-          Limpar tudo
+          {stacked ? "Limpar" : "Limpar tudo"}
         </ButtonGlass>
         <ButtonGlass type="button" variant="primary" onClick={onDone}>
-          Concluir
+          {stacked ? "Aplicar" : "Concluir"}
         </ButtonGlass>
       </DialogFooter>
     </>
@@ -108,7 +129,7 @@ export function D4FilterPanel({
         ref={dialogRef}
         aria-label={label}
         size={free && wide ? "2xl" : "md"}
-        panelClassName={cn("d4-fp", free && "d4-fp-tall d4-dlg-tall", !free && wide && "d4-fp-wide")}
+        panelClassName={cn("d4-fp", free && "d4-fp-tall d4-dlg-tall", !free && wide && "d4-fp-wide", stacked && "d4-fp-stack")}
         bodyClassName={free ? "d4-fp-full" : undefined}
       >
         {body}

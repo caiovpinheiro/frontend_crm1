@@ -206,3 +206,82 @@
   .ui-d4 .d4-rp-acts .d4-btn { min-height: 44px; }
   .ui-d4 .d4-rp-data > summary { min-height: 44px; }
 }
+
+/* ───────── Abas Vendas · Atendimento · Financeiro (protótipo #/reports) ───────── */
+.ui-d4 .d4-rp-bar { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+.ui-d4 .d4-rp-bar > .d4-rp-tabs { flex: 1 1 auto; min-width: 0; margin-bottom: 0; border-bottom: 0; }
+.ui-d4 .d4-rp-tabs > [data-d4-part="tab"] > svg { width: 16px; height: 16px; flex: none; }
+/* Seletores do cabeçalho (protótipo: caixas brancas de 190×40, raio 14, seta ▾, sem ícone) e botão secundário do estado sem acesso (fundo de campo) */
+@media (min-width: 761px) {
+  .ui-d4 .d4-rp-scope { flex: none; width: 190px; }
+  .ui-d4 .d4-rp-per, .ui-d4 .d4-rp-scope { height: 40px; border-radius: 14px; background: var(--card); box-shadow: none; justify-content: space-between; padding: 0 12px; }
+  .ui-d4 .d4-rp-per > svg, .ui-d4 .d4-rp-scope > svg { display: none; }
+  .ui-d4 .d4-rp-per { width: 190px; flex: none; }
+  .ui-d4 .d4-rp-per::after, .ui-d4 .d4-rp-scope::after { content: ""; flex: none; width: 0; height: 0; margin-left: 8px; border: 4px solid transparent; border-top: 5px solid currentColor; border-bottom: 0; }
+  .ui-d4 .d4-rp-scope { opacity: 1; color: var(--muted-foreground); }
+}
+.ui-d4 .d4-rp-ask { height: 40px; padding: 0 20px; background: var(--d-field); box-shadow: none; font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-rp-ask:hover { background: var(--d-field-hover); }
+.ui-d4 .d4-rp-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--d-gap); }
+.ui-d4 .d4-rp-bento > * { grid-column: span 12; min-width: 0; }
+.ui-d4 .d4-rp-bento > [data-span="c6"] { grid-column: span 6; }
+.ui-d4 .d4-rp-bento > [data-span="c8"] { grid-column: span 8; }
+.ui-d4 .d4-rp-bento > [data-span="c4"] { grid-column: span 4; }
+.ui-d4 .d4-rp-ld { display: grid; gap: 8px; }
+.ui-d4 .d4-rp-pend { align-self: start; display: grid; gap: 4px; padding: 16px; border-radius: 16px; background: var(--d-field); }
+.ui-d4 .d4-rp-pend > p { margin: 0; }
+.ui-d4 .d4-num { font-variant-numeric: tabular-nums; }
+
+/* Funil de conversão (protótipo .funnel) */
+.ui-d4 .d4-rp-funnel { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-rp-funnel > li { display: grid; grid-template-columns: 124px minmax(0, 1fr) 128px; gap: 12px; align-items: center; min-height: 44px; }
+.ui-d4 .d4-rp-fn-name { display: flex; flex-direction: column; font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-rp-fn-track { display: flex; justify-content: center; min-width: 0; }
+.ui-d4 .d4-rp-fn-bar { width: max(var(--w), 14px); height: 34px; border-radius: 10px; background: var(--c); }
+.ui-d4 .d4-rp-fn-val { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
+.ui-d4 .d4-rp-fn-val > strong { font: 600 0.9375rem/1.25rem var(--font-sans); }
+
+/* Receita por mês (protótipo .bars) */
+.ui-d4 .d4-rp-mbars { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; height: 232px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-rp-mbars > li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; font: var(--d-type-meta); }
+.ui-d4 .d4-rp-mbar-v { font-weight: 600; color: var(--foreground); }
+.ui-d4 .d4-rp-mbar-col { width: 100%; max-width: 44px; height: calc(var(--v) * 0.78); border-radius: 8px; background: var(--d-chart-1); }
+.ui-d4 .d4-rp-mbar-l { color: var(--d-chart-axis); }
+
+/* Ranking (protótipo .rank) */
+.ui-d4 .d4-rp-rank { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-rp-rank > li { display: grid; grid-template-columns: 28px 44px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 60px; }
+.ui-d4 .d4-rp-rank-pos { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--d-tile); color: var(--d-tile-fg); font: 600 0.8125rem/1 var(--font-sans); }
+.ui-d4 .d4-rp-rank > li:first-child .d4-rp-rank-pos { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 .d4-rp-rank-main { display: grid; gap: 4px; min-width: 0; }
+.ui-d4 .d4-rp-meter { display: block; height: 6px; border-radius: var(--radius-pill); background: var(--d-chart-fill); overflow: hidden; }
+.ui-d4 .d4-rp-meter > span { display: block; height: 100%; border-radius: inherit; background: var(--d-chart-1); }
+
+/* Volume por canal (protótipo .m2-hbars) */
+.ui-d4 .d4-rp-hbars { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-rp-hbars > li { display: grid; gap: 6px; }
+.ui-d4 .d4-rp-hb-top { display: flex; align-items: center; gap: 8px; }
+.ui-d4 .d4-rp-hb-top > strong { margin-left: auto; }
+.ui-d4 .d4-rp-hb-track { display: block; height: 10px; border-radius: var(--radius-pill); background: var(--d-chart-fill); overflow: hidden; }
+.ui-d4 .d4-rp-hb-bar { display: block; height: 100%; border-radius: inherit; background: var(--d-chart-1); }
+
+@media (max-width: 1100px) {
+  .ui-d4 .d4-rp-bento > [data-span="c8"], .ui-d4 .d4-rp-bento > [data-span="c4"], .ui-d4 .d4-rp-bento > [data-span="c6"] { grid-column: span 12; }
+}
+@media (max-width: 760px) {
+  .ui-d4 .d4-rp-bar > .d4-rp-tabs { flex: 1 1 100%; }
+  .ui-d4 .d4-rp-tabs > [data-d4-part="tab"] { min-height: 44px; }
+  .ui-d4 .d4-rp-funnel > li { grid-template-columns: minmax(0, 1fr) auto; }
+  .ui-d4 .d4-rp-fn-track { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
+  .ui-d4 .d4-rp-mbars { height: auto; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .ui-d4 .d4-rp-mbars > li { flex-direction: row; justify-content: flex-start; }
+  .ui-d4 .d4-rp-mbar-col { width: calc(var(--v) * 0.6); height: 20px; max-width: none; }
+  .ui-d4 .d4-rp-rank > li { grid-template-columns: 28px 44px minmax(0, 1fr); }
+  .ui-d4 .d4-rp-rank > li > strong:last-child { grid-column: 3; }
+  .ui-d4 .d4-rp-scope { width: auto; flex: 1 1 100%; }
+}
+.ui-d4 .d4-rp-page > .d4-rp-sync { align-self: start; width: fit-content; }
+
+/* Sincronizar Meta fica na aba Financeiro (o protótipo não tem a ação no cabeçalho) */
+.ui-d4 .d4-rp-syncrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ui-d4 .d4-rp-scope-tip { display: inline-flex; flex: none; }

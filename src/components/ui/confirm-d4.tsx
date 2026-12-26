@@ -45,6 +45,12 @@ export type ConfirmDialogD4Props = {
   pending?: boolean;
   /** Erro da ação (texto). Fica dentro da janela; confirmar de novo tenta outra vez. */
   error?: string | null;
+  /** Ícone do destaque no modo destrutivo (padrão: triângulo de perigo). */
+  icon?: React.ReactNode;
+  /** Conteúdo extra entre a lista de consequências e o texto a digitar. */
+  extra?: React.ReactNode;
+  /** Botão extra no rodapé, entre Cancelar e Confirmar (ex.: "Arquivar"). */
+  footerExtra?: React.ReactNode;
   /** Muda a cada confirm() novo: zera o texto digitado quando um segundo confirm() troca o conteúdo. */
   turn?: number;
   onCancel: () => void;
@@ -81,6 +87,9 @@ function ConfirmBody({
   pending = false,
   error,
   strict,
+  icon,
+  extra,
+  footerExtra,
   onCancel,
   onConfirm,
 }: ConfirmDialogD4Props & { strict: boolean }) {
@@ -107,7 +116,7 @@ function ConfirmBody({
         {strict ? (
           <div data-d4-part="confirm-stack">
             <span data-d4-part="confirm-ic" aria-hidden="true">
-              <IconAlertTriangle size={24} stroke={2} />
+              {icon ?? <IconAlertTriangle size={24} stroke={2} />}
             </span>
             <div data-d4-part="confirm-text">{heading}</div>
           </div>
@@ -126,6 +135,8 @@ function ConfirmBody({
           ))}
         </ul>
       ) : null}
+
+      {extra}
 
       {typeToConfirm ? (
         <div data-d4-part="confirm-type">
@@ -172,6 +183,7 @@ function ConfirmBody({
         >
           {cancelLabel}
         </ButtonGlass>
+        {footerExtra}
         <ButtonGlass
           type="button"
           variant={destructive ? "danger" : "primary"}

@@ -73,13 +73,6 @@
 .ui-d4 .d4-cp-auto-n { position: absolute; inset-block-start: 2px; inset-inline-end: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--radius-pill); background: var(--status-info); color: var(--primary-foreground, #fff); font: 600 0.6875rem/16px var(--font-sans); text-align: center; pointer-events: none; }
 .ui-d4 .d4-cp-auto-n[data-paused] { background: var(--status-warning); color: var(--foreground); }
 
-/* margem esquerda da página da Inbox: o protótipo põe o conteúdo a 96px da borda (trilho 72 + 24);
-   aqui o trilho ocupa 84 + 20 de vão. Os 8px a mais iam para fora da conversa e escondiam o nome do
-   responsável no cabeçalho a 1440 (conversa 638 × 646; o nome some abaixo de 640, como no protótipo). */
-@media (min-width: 768px) {
-  .ui-d4 .d4-ix-page { margin-left: -8px; }
-}
-
 /* menu "+" do campo de mensagem com as peças D4 (protótipo: 283px, abre para cima a partir do "+") */
 .ui-d4 .d4-cp-menu { display: flex; flex-direction: column; width: max-content; }
 /* protótipo (d4-jobs.css): no celular a engrenagem sai do campo de mensagem (apertava o texto) */

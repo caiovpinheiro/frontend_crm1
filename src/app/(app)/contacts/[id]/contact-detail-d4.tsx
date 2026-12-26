@@ -10,6 +10,7 @@ import {
   IconArrowLeft,
   IconBrandWhatsapp,
   IconBriefcase,
+  IconArchive,
   IconBuilding,
   IconCalendar,
   IconCalendarEvent,
@@ -403,7 +404,23 @@ function ContactMoreMenu({
                 }}
               >
                 <IconUsersGroup aria-hidden />
-                <span>Mesclar com duplicata…</span>
+                <span className="d4-menu-txt">
+                  <span>Mesclar com duplicata…</span>
+                  <span className="d4-meta">Comparar campo a campo com um registro repetido</span>
+                </span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                className="d4-menu-item"
+                aria-disabled="true"
+                title="Dado pendente: a API ainda não arquiva contatos."
+              >
+                <IconArchive aria-hidden />
+                <span className="d4-menu-txt">
+                  <span>Arquivar</span>
+                  <span className="d4-meta">Dado pendente: sai da lista; dá para desfazer</span>
+                </span>
               </button>
               {canDelete ? (
                 <>
@@ -500,6 +517,8 @@ function Missing({ children = "Não informado" }: { children?: ReactNode }) {
 }
 
 function DataCard({ contact: c, stage }: { contact: ContactDetailDto; stage: string | null }) {
+  // A API não manda "última interação": usa a conversa mais recente, quando existe.
+  const lastTouch = (c.conversations ?? []).map((v) => v.updatedAt).filter((x): x is string => !!x).sort().pop() ?? null;
   return (
     <Card icon={IconId} title="Dados">
       <div className="d4-ct-fields">
@@ -526,6 +545,9 @@ function DataCard({ contact: c, stage }: { contact: ContactDetailDto; stage: str
         <Field icon={IconBuilding} label="Empresa">
           {c.company ? c.company.name : <Missing>Sem empresa</Missing>}
         </Field>
+        <Field icon={IconBriefcase} label="Cargo">
+          <Missing>Dado pendente</Missing>
+        </Field>
         <Field icon={IconUser} label="Responsável">
           {c.assignedTo ? c.assignedTo.name : <Missing>Sem responsável</Missing>}
         </Field>
@@ -543,6 +565,9 @@ function DataCard({ contact: c, stage }: { contact: ContactDetailDto; stage: str
         </Field>
         <Field icon={IconWorld} label="Origem">
           {c.source ? c.source : <Missing />}
+        </Field>
+        <Field icon={IconClock} label="Última interação">
+          {lastTouch ? <span className="d4-ct-num">{formatCalendarDateD4(lastTouch)}</span> : <Missing>Sem interação</Missing>}
         </Field>
         <Field icon={IconCalendar} label="Criado em">
           <span className="d4-ct-num">{formatCalendarDateD4(c.createdAt)}</span>

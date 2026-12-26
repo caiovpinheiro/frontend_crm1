@@ -23,7 +23,11 @@ interface HeatmapGridProps {
   /** Formata o valor exibido no tooltip. */
   formatValue?: (value: number) => string
   className?: string
+  /** Nova interface (protótipo `heat()`): rótulos em negrito, uma hora a cada três e legenda "Menos … Mais". */
+  d4?: boolean
 }
+
+const D4_BIN_PCT = [0, 22, 40, 60, 80, 100]
 
 export function HeatmapGrid({
   data,
@@ -32,6 +36,7 @@ export function HeatmapGrid({
   baseColor = "var(--brand-primary)",
   formatValue = (v) => String(v),
   className,
+  d4 = false,
 }: HeatmapGridProps) {
   const [hover, setHover] = useState<{ x: number; y: number } | null>(null)
 
@@ -44,6 +49,54 @@ export function HeatmapGrid({
     }
     return { max: max || 1, lookup }
   }, [data])
+
+  if (d4) {
+    const bin = (v: number) => (v <= max * 0.04 ? 0 : Math.min(5, Math.ceil((v / max) * 5)))
+    const fill = (b: number) =>
+      b === 0 ? undefined : `color-mix(in srgb, ${baseColor} ${D4_BIN_PCT[b]}%, var(--card))`
+    return (
+      <div className={cn("d4-dz-hm", className)}>
+        <div
+          className="d4-dz-hm-grid"
+          role="img"
+          aria-label="Mapa de calor por hora"
+          style={{ gridTemplateColumns: `max-content repeat(${xLabels.length}, minmax(14px, 1fr))` }}
+        >
+          <span />
+          {xLabels.map((label, i) => (
+            <span key={i} className="d4-dz-hm-x">
+              {i % 3 === 0 ? label.replace(/\D/g, "").padStart(2, "0").slice(0, 2) : ""}
+            </span>
+          ))}
+          {yLabels.map((yLabel, y) => (
+            <div key={yLabel} className="d4-dz-hm-row">
+              <span className="d4-dz-hm-y">{yLabel}</span>
+              {xLabels.map((xl, x) => {
+                const value = lookup.get(`${x}-${y}`) ?? 0
+                const b = bin(value)
+                return (
+                  <span
+                    key={x}
+                    className="d4-dz-hm-c"
+                    data-b={b}
+                    style={{ background: fill(b) }}
+                    title={`${yLabel} · ${xl} · ${formatValue(value)}`}
+                  />
+                )
+              })}
+            </div>
+          ))}
+        </div>
+        <div className="d4-dz-hm-scale" aria-hidden="true">
+          <span>Menos</span>
+          {[1, 2, 3, 4, 5].map((b) => (
+            <span key={b} className="d4-dz-hm-c" data-b={b} style={{ background: fill(b) }} />
+          ))}
+          <span>Mais</span>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className={cn("w-full overflow-x-auto", className)}>

@@ -36,7 +36,7 @@ describe("PipelineProgress", () => {
     const html = renderFunnel();
     expect(html).toContain('class="d4-scard d4-dz-card"');
     expect(html).toMatch(/<h2 [^>]*class="d4-scard-title">Funil e progresso/);
-    expect(html).toContain("Estoque aberto, entradas e perdas por etapa · Hoje");
+    expect(html).toContain("Estoque aberto, entradas e saídas por etapa · Hoje");
     expect(html).toContain('class="d4-fn"');
     expect(html).toContain('role="img" aria-label="Estoque aberto por etapa: Novo 4, Proposta 2"');
     expect(html).toContain('role="group" aria-label="Etapas do funil"');

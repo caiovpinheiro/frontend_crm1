@@ -56,8 +56,13 @@
   .ui-d4 .d4-ph-find:has(.d4-per-trigger):has(.d4-ph-search) { position: relative; z-index: 30; min-width: 320px; container: d4-find / inline-size; }
 }
 @container d4-find (max-width: 560px) {
-  .ui-d4 .d4-ph-find .d4-per-trigger { width: 40px; padding: 0; position: relative; }
-  .ui-d4 .d4-ph-find .d4-per-trigger > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-ph:not(.d4-dz-head) .d4-ph-find .d4-per-trigger { width: 40px; padding: 0; position: relative; }
+  .ui-d4 .d4-ph:not(.d4-dz-head) .d4-ph-find .d4-per-trigger > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* Dashboard: o protótipo mantém o nome do período ao lado da busca (que cede espaço); só vira ícone abaixo disto */
+@container d4-find (max-width: 420px) {
+  .ui-d4 .d4-dz-head .d4-ph-find .d4-per-trigger { width: 40px; padding: 0; position: relative; }
+  .ui-d4 .d4-dz-head .d4-ph-find .d4-per-trigger > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 /* telas com mais controles ao lado da busca: filtros salvos e olho (Pipeline), relógio (Dashboard) */
 @container d4-find (max-width: 720px) {
@@ -142,3 +147,21 @@
 /* dentro da barra, os botões ficam chapados */
 .ui-d4 .d4-selbar .d4-btn { background: var(--d-field); box-shadow: none; }
 .ui-d4 .d4-selbar .d4-btn:hover { background: var(--d-field-hover); }
+
+/* Dashboard · Período (protótipo `periodPop`/.dz-range, d4-dash.css 296-299) */
+.ui-d4 .d4-dz-pop { min-width: 260px; padding: 6px; }
+.ui-d4 .d4-dz-range { display: grid; gap: 8px; margin-top: 6px; padding: 10px 12px 6px; border-top: 1px solid var(--border); }
+.ui-d4 .d4-dz-range-t { margin: 0; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-dz-range-row { display: flex; align-items: flex-end; gap: 8px; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-dz-range-row > label { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.ui-d4 .d4-dz-range-row .d4-fld-ctl { height: 36px; min-width: 0; }
+
+/* Dashboard (protótipo .dz-head): busca estreita; o espaço que sobra fica entre o período e as abas */
+@media (min-width: 1280px) {
+  .ui-d4 .d4-dz-head .d4-ph-find:has(.d4-per-trigger):has(.d4-ph-search) { justify-content: flex-start; min-width: 0; }
+  .ui-d4 .d4-dz-head .d4-ph-search { flex: 0 0 auto; }
+  .ui-d4 .d4-dz-head .d4-ph .d4-ph-search .d4-search { flex: 0 0 215px; width: 215px; }
+  /* Topo (SPEC-GLOBAL §6): o conteúdo começa a 12px abaixo da linha de 40px (64 em 1440; Dashboard: 64 também). O título do Dashboard fica em y=12 (sem controles na linha de 30px), não centrado na linha de 40px. */
+  .ui-d4 .d4-dz-head.d4-ph-tight, .ui-d4 .d4-tk-tasks > .d4-ph, .ui-d4 .d4-rp-page > .d4-ph { padding-bottom: 0; }
+  .ui-d4 .d4-dz-head .d4-ph-id { align-items: flex-start; }
+}

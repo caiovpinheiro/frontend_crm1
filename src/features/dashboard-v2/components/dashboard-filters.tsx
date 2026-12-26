@@ -242,6 +242,10 @@ export function DashboardSearchFilterBar({
         onClear={handleClear}
         clearDisabled={activeCount === 0}
         ariaLabel="Filtros do dashboard"
+        stacked={{
+          subtitle: variant === "service" ? "Atendimentos" : "Negócios",
+          search: { value: search, onChange: onSearch },
+        }}
         groups={
           variant === "service"
             ? [

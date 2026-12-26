@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import GridLayout, { useContainerWidth, verticalCompactor } from "react-grid-layout";
-import { FoldVertical, GripVertical, MoreVertical, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, FoldVertical, GripVertical, MoreVertical, Trash2 } from "lucide-react";
 
 import {
   DropdownMenu,
@@ -70,6 +70,8 @@ const GRID_CONFIG = {
  * conteúdo soma essa diferença ao virar linhas.
  */
 const D4_GRID_GAP = 20;
+/** Altura salva só vale (D4, pilha) se passar do conteúdo por mais que um degrau de linha da grade. */
+const FLOW_KEEP_SLACK_PX = 24;
 export const D4_GRID_EXTRA_PX = D4_GRID_GAP - DASHBOARD_GRID_MARGIN[1];
 export const D4_GRID_CONFIG = {
   ...GRID_CONFIG,
@@ -197,6 +199,8 @@ export function SortableWidgetGrid({
   persistEnabled = true,
   organizing = false,
   onRemove,
+  onDoneOrganizing,
+  d4Actions,
 }: {
   layout: Layout;
   /**
@@ -210,6 +214,10 @@ export function SortableWidgetGrid({
   persistEnabled?: boolean;
   organizing?: boolean;
   onRemove?: (id: string) => void;
+  /** Só D4: "Concluir organização" da faixa azul (protótipo `dz-org-help`). */
+  onDoneOrganizing?: () => void;
+  /** D4: ações extras (importar/exportar layout) na faixa do modo Organizar. */
+  d4Actions?: React.ReactNode;
 }) {
   const { confirm, dialog: confirmDialog } = useConfirm();
   // Abaixo do desktop não há grid em pixels: grade CSS fluida (ver fluid-grid.ts).
@@ -233,18 +241,30 @@ export function SortableWidgetGrid({
   // Só na exibição (o salvo não muda; ao organizar, voltam as larguras e
   // alturas reais): cards crescem para as colunas vazias da linha e a altura
   // segue o conteúdo, sem passar do `h` salvo (ver displayLayoutForContent).
-  const shownLayout = useMemo(
-    () =>
-      organizing
-        ? visibleLayout
-        : displayLayoutForContent(
-            fillRowGaps(visibleLayout, DASHBOARD_GRID_COLS),
-            contentRows,
-            DASHBOARD_GRID_COLS,
-          ),
-    [organizing, visibleLayout, contentRows],
-  );
+  /** D4 (>= desktop) fora do Organizar: pilha pela altura do conteúdo (ver o ramo `flow` abaixo). */
+  const flow = d4 && isDesktop && !disabled && !organizing;
+  /** Só exibição: alturas (em linhas) que o Organizar precisa para o conteúdo não ficar cortado sob a barra do card. */
+  const [orgGrow, setOrgGrow] = useState<ReadonlyMap<string, number>>(() => new Map());
+  const shownLayout = useMemo(() => {
+    if (organizing) {
+      return visibleLayout.map((item) => {
+        const grow = orgGrow.get(item.i);
+        return grow && grow > item.h ? { ...item, h: grow } : item;
+      });
+    }
+    return displayLayoutForContent(
+      fillRowGaps(visibleLayout, DASHBOARD_GRID_COLS),
+      flow ? new Map<string, number>() : contentRows,
+      DASHBOARD_GRID_COLS,
+    );
+  }, [organizing, visibleLayout, contentRows, orgGrow, flow]);
+  /** Altura natural (px) de cada card, medida no modo leitura. */
+  const [naturalPx, setNaturalPx] = useState<ReadonlyMap<string, number>>(() => new Map());
   const layoutRef = useRef(layout);
+  const flowRef = useRef(flow);
+  useEffect(() => {
+    flowRef.current = flow;
+  }, [flow]);
   const gridRootRef = useRef<HTMLDivElement | null>(null);
   const interactingRef = useRef(false);
   const applyingRef = useRef(false);
@@ -296,7 +316,9 @@ export function SortableWidgetGrid({
       }
     });
     setContentRows((prev) => (sameRows(prev, rows) ? prev : rows));
-    if (grew) commit(grown, "auto");
+    setNaturalPx((prev) => (sameRows(prev, natural) ? prev : natural));
+    // D4 em pilha: a altura vem do conteúdo; nada é gravado (nem local).
+    if (grew && !flowRef.current) commit(grown, "auto");
   }, [commit, extraPx]);
 
   const hasWidth = width > 0;
@@ -323,6 +345,28 @@ export function SortableWidgetGrid({
     };
   }, [disabled, organizing, isDesktop, mounted, hasWidth, ids, measureContent]);
 
+  // D4: ao entrar em Organizar a barra do card ocupa o topo da célula; a exibição cresce o `h` (nada é
+  // gravado) para o conteúdo não ficar cortado. Não encolhe nada; ao sair, a grade volta ao conteúdo.
+  useEffect(() => {
+    if (!organizing || !d4 || disabled || !isDesktop || !mounted || !hasWidth) return undefined;
+    const t = setTimeout(() => {
+      const natural = measureNaturalHeights(gridRootRef.current);
+      const grow = new Map<string, number>();
+      natural.forEach((measured, id) => {
+        if (!(measured > 0)) return;
+        const item = layoutRef.current.find((entry) => entry.i === id);
+        if (!item) return;
+        const px = measured + extraPx;
+        if (px > gridCellHeightPx(item.h) + 8) grow.set(id, contentRowsForPx(px, item.minH ?? 2));
+      });
+      setOrgGrow(grow);
+    }, 400);
+    return () => {
+      clearTimeout(t);
+      setOrgGrow((prev) => (prev.size === 0 ? prev : new Map()));
+    };
+  }, [organizing, d4, disabled, isDesktop, mounted, hasWidth, extraPx]);
+
   async function requestRemove(id: string) {
     if (!onRemove) return;
     const label = labels[id] ?? "este gráfico";
@@ -344,6 +388,64 @@ export function SortableWidgetGrid({
     if (measured.size === 0) return;
     const heights = new Map([...measured].map(([id, px]) => [id, px > 0 ? px + extraPx : px]));
     commit(fitLayoutToContent(layoutRef.current, heights), "user");
+  }
+
+  /**
+   * Setas da barra do card (D4): troca o card com o vizinho na ordem de leitura (linha, coluna) e
+   * reempacota as linhas de 12 colunas. Grava como mudança da pessoa (`user`), igual ao arrastar.
+   */
+  function moveCard(id: string, dir: -1 | 1) {
+    const order = [...layoutRef.current]
+      .filter((item) => item.i !== "stages")
+      .sort((a, b) => a.y - b.y || a.x - b.x);
+    const at = order.findIndex((item) => item.i === id);
+    const to = at + dir;
+    if (at < 0 || to < 0 || to >= order.length) return;
+    [order[at], order[to]] = [order[to], order[at]];
+    let x = 0;
+    let y = 0;
+    let rowH = 0;
+    const placed = new Map<string, { x: number; y: number }>();
+    for (const item of order) {
+      if (x + item.w > DASHBOARD_GRID_COLS) {
+        y += rowH;
+        x = 0;
+        rowH = 0;
+      }
+      placed.set(item.i, { x, y });
+      x += item.w;
+      rowH = Math.max(rowH, item.h);
+    }
+    commit(
+      layoutRef.current.map((item) => (placed.has(item.i) ? { ...item, ...placed.get(item.i)! } : item)),
+      "user",
+    );
+  }
+
+  /** Barra por card da D4: alça, nome, ▲ ▼ e ⋮ (protótipo `.dz-org`). */
+  function d4Bar(id: string) {
+    const label = labels[id] ?? id;
+    const first = ids[0] === id;
+    const last = ids[ids.length - 1] === id;
+    return (
+      <div data-grid-toolbar="" className="d4-dz-orgbar" data-dashboard-no-drag>
+        <button
+          type="button"
+          className={cn(DASHBOARD_GRID_GRIP_CLASS, DASHBOARD_GRID_DRAG_SURFACE, "d4-dz-orgbtn cursor-grab active:cursor-grabbing")}
+          aria-label={`Mover ${label}`}
+        >
+          <GripVertical aria-hidden="true" />
+        </button>
+        <span className="d4-dz-orglabel">{label}</span>
+        <button type="button" className="d4-dz-orgbtn" aria-label={`Mover ${label} para cima`} disabled={first} onClick={() => moveCard(id, -1)}>
+          <ChevronUp aria-hidden="true" />
+        </button>
+        <button type="button" className="d4-dz-orgbtn" aria-label={`Mover ${label} para baixo`} disabled={last} onClick={() => moveCard(id, 1)}>
+          <ChevronDown aria-hidden="true" />
+        </button>
+        {menuFor(id, "d4-dz-orgbtn")}
+      </div>
+    );
   }
 
   function menuFor(id: string, triggerClassName?: string) {
@@ -388,7 +490,7 @@ export function SortableWidgetGrid({
               data-grid-edit-outline=""
               className="pointer-events-none absolute inset-0 z-10 rounded-xl ring-1 ring-inset ring-primary/40"
             />
-            <WidgetEditToolbar
+            {d4 ? d4Bar(id) : <WidgetEditToolbar
               grip={
                 <button
                   type="button"
@@ -404,7 +506,7 @@ export function SortableWidgetGrid({
                 </button>
               }
               menu={menuFor(id, TOOLBAR_ACTION_CLASS)}
-            />
+            />}
           </>
         ) : null}
       </div>
@@ -414,6 +516,17 @@ export function SortableWidgetGrid({
   if (disabled || !isDesktop) {
     return (
       <>
+        {organizing && d4 ? (
+          <div className="d4-dz-orghelp" role="note">
+            <p>Use as setas do card para reordenar.</p>
+            {d4Actions}
+            {onDoneOrganizing ? (
+              <button type="button" className="d4-btn d4-btn-primary" onClick={onDoneOrganizing}>
+                Concluir organização
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         <div
           className={cn("negocios-grid-fluid min-w-0", FLUID_GRID_CLASS, d4 && "d4-dz-fluid")}
           data-fluid-grid={`<${FLUID_GRID_BREAKPOINT}`}
@@ -428,7 +541,7 @@ export function SortableWidgetGrid({
               >
                 {render(id)}
                 {organizing ? (
-                  <WidgetEditToolbar menu={menuFor(id, TOOLBAR_ACTION_CLASS)} />
+                  d4 ? d4Bar(id) : <WidgetEditToolbar menu={menuFor(id, TOOLBAR_ACTION_CLASS)} />
                 ) : null}
               </div>
             );
@@ -436,6 +549,51 @@ export function SortableWidgetGrid({
         </div>
         {confirmDialog}
       </>
+    );
+  }
+
+  if (flow) {
+    // D4 fora do Organizar (protótipo): cada card tem a altura do conteúdo, empilhados com 20 px; ordem,
+    // colunas e larguras são as do layout salvo. Altura salva bem maior que o conteúdo (gráfico
+    // redimensionado) é respeitada. A grade de 24 px só existe no Organizar.
+    const bounds = Array.from(new Set(shownLayout.flatMap((item) => [item.y, item.y + item.h]))).sort((x, y) => x - y);
+    const line = (y: number) => bounds.indexOf(y) + 1;
+    const savedById = new Map(visibleLayout.map((item) => [item.i, item]));
+    return (
+      <div
+        ref={(node) => {
+          gridRootRef.current = node;
+          (containerRef as { current: HTMLDivElement | null }).current = node;
+        }}
+        className="d4-dz-flow min-w-0"
+        data-d4-flow=""
+        style={{
+          display: "grid",
+          gridTemplateColumns: `repeat(${DASHBOARD_GRID_COLS}, minmax(0, 1fr))`,
+          gap: D4_GRID_GAP,
+        }}
+      >
+        {shownLayout.map((item) => {
+          const saved = savedById.get(item.i);
+          const savedPx = saved ? saved.h * (D4_GRID_CONFIG.rowHeight + D4_GRID_GAP) - D4_GRID_GAP : 0;
+          const natural = naturalPx.get(item.i) ?? 0;
+          const keep = natural > 0 && savedPx > natural + FLOW_KEEP_SLACK_PX;
+          return (
+            <div
+              key={item.i}
+              className="min-h-0 min-w-0"
+              style={{
+                gridColumn: `${item.x + 1} / span ${item.w}`,
+                gridRow: `${line(item.y)} / ${line(item.y + item.h)}`,
+                minHeight: keep ? savedPx : undefined,
+              }}
+            >
+              {gridCell(item.i)}
+            </div>
+          );
+        })}
+        {confirmDialog}
+      </div>
     );
   }
 
@@ -454,9 +612,24 @@ export function SortableWidgetGrid({
   return (
     <div
       ref={containerRef}
-      className={cn("negocios-grid relative min-w-0", organizing && "is-organizing")}
+      className={cn("negocios-grid relative min-w-0", organizing && "is-organizing", organizing && d4 && "d4-dz-orgmode")}
     >
-      {organizing ? (
+      {organizing && d4 ? (
+        <div className="d4-dz-orghelp" role="note">
+          <GripVertical aria-hidden="true" />
+          <p>Arraste os cards ou use as setas para reordenar. Puxe o canto inferior direito para redimensionar.</p>
+          <button type="button" className="d4-btn d4-dz-fit" onClick={fitHeightsToContent}>
+            <FoldVertical aria-hidden="true" />
+            <span>Ajustar alturas ao conteúdo</span>
+          </button>
+          {d4Actions}
+          {onDoneOrganizing ? (
+            <button type="button" className="d4-btn d4-btn-primary" onClick={onDoneOrganizing}>
+              Concluir organização
+            </button>
+          ) : null}
+        </div>
+      ) : organizing ? (
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
           <p>
             Arraste o card (ou a alça ⋮⋮) para mover; puxe o canto inferior direito para

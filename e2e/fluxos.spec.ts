@@ -583,6 +583,9 @@ test("Empresas: abre a ficha de uma empresa", async ({ page, ui, pageErrors }) =
   // Nova interface: avatar quadrado só em Empresas (K14); na atual, nenhum.
   const acme = page.locator('[data-d4-part="list-row"]').filter({ hasText: "Acme Tech" });
   if (ui === "d4") {
+    // Protótipo: Empresas abre em Cartões; a lista (linhas com avatar quadrado) vem do ⋯ › "Ver em lista".
+    await page.locator(".d4-ph-do .d4-btn[data-variant=\"icon\"]").last().click();
+    await page.getByRole("menuitem", { name: "Ver em lista" }).click();
     await expect(acme.locator('.d4-avatar[data-shape="square"]')).toBeVisible();
     await expect(acme.locator(".d4-list-deal .d4-caption")).toContainText("acme.com");
   } else {
