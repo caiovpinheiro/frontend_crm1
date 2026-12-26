@@ -25,8 +25,10 @@ import { IdentityAvatar } from "@/components/crm/identity-avatar";
 import { PageActionsMenu } from "@/components/crm/page-toolbar";
 import { SearchFilterBar } from "@/components/crm/search-filter-bar";
 import { SectionHeader } from "@/components/crm/section-header";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { useMobileChatChrome } from "@/hooks/use-mobile-chat-chrome";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import {
   useEmailAccounts,
@@ -47,8 +49,11 @@ import type {
   EmailListItem,
 } from "../api/types";
 import { ComposeView } from "./compose-view";
+import { ComposeDialogD4 } from "./compose-d4";
+import { EmailD4 } from "./email-d4";
 import { EmailRulesModal } from "./email-rules-modal";
 import { HtmlEmailFrame, decodeIfQuotedPrintable } from "./html-email-frame";
+import { fullDate, groupLabel, initials, shortTime, stripHtml } from "../utils/email-format";
 import {
   buildComposeDraft,
   newComposeDraft,
@@ -73,58 +78,6 @@ type IconComponent = React.ComponentType<{ size?: number; stroke?: number; class
 /* ------------------------------------------------------------------ */
 /* Utilidades                                                          */
 /* ------------------------------------------------------------------ */
-const stripHtml = (s: string | null): string =>
-  decodeIfQuotedPrintable(s ?? "")
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-
-const sameDay = (a: Date, b: Date): boolean =>
-  a.getDate() === b.getDate() &&
-  a.getMonth() === b.getMonth() &&
-  a.getFullYear() === b.getFullYear();
-
-const shortTime = (iso: string | null): string => {
-  if (!iso) return "";
-  const d = new Date(iso);
-  const now = new Date();
-  if (sameDay(d, now)) return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-  if (sameDay(d, yesterday)) return "Ontem";
-  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
-};
-
-const groupLabel = (iso: string | null): string => {
-  if (!iso) return "Sem data";
-  const d = new Date(iso);
-  const now = new Date();
-  if (sameDay(d, now)) return "Hoje";
-  const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-  if (sameDay(d, yesterday)) return "Ontem";
-  return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "long" });
-};
-
-const fullDate = (iso: string | null): string => {
-  if (!iso) return "—";
-  const d = new Date(iso);
-  return (
-    d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }) +
-    " às " +
-    d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
-  );
-};
-
-const initials = (name: string | null): string =>
-  (name ?? "")
-    .replace(/[@].*/, "")
-    .split(/[\s._]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
-
 /* ------------------------------------------------------------------ */
 /* Pastas                                                              */
 /* ------------------------------------------------------------------ */
@@ -883,7 +836,8 @@ function Reader({
 /* App                                                                 */
 /* ------------------------------------------------------------------ */
 export default function InboxRefatorado() {
-  const { accounts, loading: accountsLoading, reload: reloadAccounts, sync } = useEmailAccounts();
+  const d4 = useUiD4Active();
+  const { accounts, loading: accountsLoading, error: accountsError, reload: reloadAccounts, sync } = useEmailAccounts();
   const [selectedAccountId, setSelectedAccountId] = useState<string | undefined>(undefined);
   const [selectedFolder, setSelectedFolder] = useState<EmailFolder>("INBOX");
   const [selectedCustomFolderId, setSelectedCustomFolderId] = useState<string | null>(null);
@@ -912,6 +866,7 @@ export default function InboxRefatorado() {
     emails,
     pagination,
     loading: emailsLoading,
+    error: emailsError,
     hasMore,
     loadMore,
     refresh: refreshEmails,
@@ -1033,6 +988,17 @@ export default function InboxRefatorado() {
     }
   }, [selected, selectedEmailId, selectedFolder, runBulk]);
 
+  // Só na D4: excluir em "Excluídos" apaga para sempre, então pede confirmação (modelo 1, botão vermelho).
+  // A clássica continua apagando direto.
+  const { confirm: confirmD4, dialog: confirmD4Dialog } = useConfirm();
+  const handleTrashD4 = useCallback(async () => {
+    if (selectedFolder === "TRASH") {
+      const ok = await confirmD4({ title: "Excluir para sempre?", description: "Não dá para desfazer.", confirmLabel: "Excluir", destructive: true });
+      if (!ok) return;
+    }
+    await handleTrash();
+  }, [selectedFolder, confirmD4, handleTrash]);
+
   const handleArchive = useCallback(async () => {
     const ids = selected.length > 0 ? selected : selectedEmailId ? [selectedEmailId] : [];
     await runBulk(
@@ -1119,6 +1085,79 @@ export default function InboxRefatorado() {
   const composeAccounts = selectedAccountId
     ? accounts.filter((a) => a.id === selectedAccountId)
     : accounts;
+
+  const rulesModal = (
+    <EmailRulesModal
+      open={rulesOpen}
+      onOpenChange={setRulesOpen}
+      accounts={accounts}
+      customFolders={customFolders}
+      defaultAccountId={selectedAccountId}
+      onAccountsChange={() => {
+        reloadAccounts();
+        reloadCustomFolders();
+      }}
+    />
+  );
+
+  // Nova interface: apresentação em email-d4.tsx; compose numa janela (compose-d4.tsx).
+  if (d4) {
+    return (
+      <>
+        <EmailD4
+          accounts={accounts}
+          accountsLoading={accountsLoading}
+          accountsError={accountsError}
+          selectedAccountId={selectedAccountId}
+          onSelectAccount={handleSelectAccount}
+          customFolders={customFolders}
+          selectedFolder={selectedFolder}
+          selectedCustomFolderId={selectedCustomFolderId}
+          counts={folderCounts}
+          folderUnread={folderUnread}
+          onSelectFolder={handleSelectFolder}
+          onSelectCustomFolder={handleSelectCustomFolder}
+          search={search}
+          onSearch={setSearch}
+          unreadOnly={unreadOnly}
+          onUnreadOnly={setUnreadOnly}
+          emails={emails}
+          loading={emailsLoading}
+          error={emailsError}
+          hasMore={hasMore}
+          onLoadMore={loadMore}
+          activeId={selectedEmailId}
+          onOpen={setSelectedEmailId}
+          onBack={() => setSelectedEmailId(null)}
+          detail={emailDetail}
+          detailLoading={detailLoading}
+          selected={selected}
+          setSelected={setSelected}
+          onArchive={() => void handleArchive()}
+          onSpam={() => void handleSpam()}
+          onTrash={() => void handleTrashD4()}
+          onReply={handleReply}
+          onForward={handleForward}
+          onNew={handleNew}
+          onRefresh={() => {
+            if (accounts.length) void refreshAll();
+            else reloadAccounts();
+          }}
+          refreshing={refreshing}
+          onOpenRules={() => setRulesOpen(true)}
+        />
+        <ComposeDialogD4
+          open={composing}
+          accounts={composeAccounts.length > 0 ? composeAccounts : accounts}
+          draft={composeDraft}
+          onClose={() => setComposing(false)}
+          onSent={handleSent}
+        />
+        {rulesModal}
+        {confirmD4Dialog}
+      </>
+    );
+  }
 
   if (accountsLoading && accounts.length === 0) {
     return (
@@ -1263,17 +1302,7 @@ export default function InboxRefatorado() {
         </button>
       ) : null}
 
-      <EmailRulesModal
-        open={rulesOpen}
-        onOpenChange={setRulesOpen}
-        accounts={accounts}
-        customFolders={customFolders}
-        defaultAccountId={selectedAccountId}
-        onAccountsChange={() => {
-          reloadAccounts();
-          reloadCustomFolders();
-        }}
-      />
+      {rulesModal}
 
       <FormDialog
         open={expandedReplyId !== null}

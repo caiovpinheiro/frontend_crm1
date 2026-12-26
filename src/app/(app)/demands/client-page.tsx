@@ -31,15 +31,18 @@ import {
   useDemandBoards,
   useDemandMutations,
 } from "@/features/demands/hooks";
-import { KIND_LABEL, type DemandItem, type DemandItemKind, type DemandPriority } from "@/features/demands/types";
+import { KIND_LABEL, type DemandItem, type DemandItemDetail, type DemandItemKind, type DemandPriority } from "@/features/demands/types";
 import { Badge } from "@/components/ui/badge";
+import { format } from "date-fns";
+import { DemandsD4, demandRef } from "./demands-d4";
+import { NewDemandDialogD4 } from "./new-demand-dialog-d4";
 
 export default function DemandsClientPage({
   navRail,
 }: {
   navRail?: React.ReactNode;
 } = {}) {
-  const { status } = useSession();
+  const { status, data: session } = useSession();
   const canCreate = useCan("demand:create");
   const d4 = useUiD4Active();
   const canMove = useCan("demand:move");
@@ -64,8 +67,10 @@ export default function DemandsClientPage({
   const [createStageId, setCreateStageId] = React.useState<string | undefined>();
   const [boardOpen, setBoardOpen] = React.useState(false);
   const [stageOpen, setStageOpen] = React.useState(false);
+  const [mine, setMine] = React.useState(false);
+  const [refreshing, setRefreshing] = React.useState(false);
 
-  const { createItem, createBoard, addStage, moveItem, vote, deleteBoard, deleteItem } =
+  const { createItem, createBoard, addStage, moveItem, vote, deleteBoard, deleteItem, patchItem } =
     useDemandMutations();
 
   const filteredBoard = React.useMemo(() => {
@@ -74,10 +79,12 @@ export default function DemandsClientPage({
     const filterItem = (it: DemandItem) => {
       if (kindFilter !== "ALL" && it.kind !== kindFilter) return false;
       if (priorityFilter !== "ALL" && it.priority !== priorityFilter) return false;
+      if (mine && it.assigneeId !== session?.user?.id) return false;
       if (!q) return true;
       return (
         it.title.toLowerCase().includes(q) ||
         `#${it.number}`.includes(q) ||
+        (d4 && demandRef(it.number).toLowerCase().includes(q)) ||
         (it.assignee?.name ?? "").toLowerCase().includes(q)
       );
     };
@@ -85,7 +92,7 @@ export default function DemandsClientPage({
       ...board,
       stages: board.stages.map((s) => ({ ...s, items: s.items.filter(filterItem) })),
     };
-  }, [board, search, kindFilter, priorityFilter]);
+  }, [board, search, kindFilter, priorityFilter, mine, session?.user?.id, d4]);
 
   const allItems = filteredBoard?.stages.flatMap((s) =>
     s.items.map((it) => ({ ...it, stageName: s.name })),
@@ -115,11 +122,36 @@ export default function DemandsClientPage({
     toast.success("Board excluído.");
   }
 
+  /** Protótipo (d4-m3.js): conta os comentários quando a gaveta já trouxe o detalhe; da lista, não se sabe quantos são. */
+  function commentsLine(item: DemandItem | DemandItemDetail): string {
+    if (!("comments" in item)) return "Os comentários e o histórico deixam de existir.";
+    const n = item.comments.length;
+    if (n === 0) return "O histórico deixa de existir.";
+    return `${n} ${n === 1 ? "comentário" : "comentários"} e o histórico deixam de existir.`;
+  }
+
   async function handleDeleteItem(item: DemandItem) {
     const ok = await confirm({
-      title: `Excluir #${item.number}?`,
-      description: `A solicitação “${item.title}” será removida. Esta ação não pode ser desfeita.`,
-      confirmLabel: "Excluir",
+      ...(d4
+        ? {
+            title: "Excluir demanda?",
+            description: (
+              <>
+                Você está prestes a excluir <strong>{`${demandRef(item.number)} · ${item.title}`}</strong>.
+              </>
+            ),
+            consequences: [
+              `${item.votesCount} ${item.votesCount === 1 ? "voto da equipe é apagado" : "votos da equipe são apagados"}.`,
+              commentsLine(item),
+              "Não dá para desfazer.",
+            ],
+            confirmLabel: "Excluir demanda",
+          }
+        : {
+            title: `Excluir #${item.number}?`,
+            description: `A solicitação “${item.title}” será removida. Esta ação não pode ser desfeita.`,
+            confirmLabel: "Excluir",
+          }),
       pendingLabel: "Excluindo…",
       destructive: true,
       action: async () => {
@@ -133,7 +165,7 @@ export default function DemandsClientPage({
     });
     if (!ok) return;
     if (openItemId === item.id) setOpenItemId(null);
-    toast.success("Solicitação excluída.");
+    toast.success(d4 ? `Demanda ${demandRef(item.number)} excluída.` : "Solicitação excluída.");
   }
 
   const headerMenuItems = [
@@ -188,6 +220,210 @@ export default function DemandsClientPage({
       ? loadError.message
       : "Não foi possível carregar os boards.";
 
+  const boardDialog = (
+    <FormDialog
+      open={boardOpen}
+      onOpenChange={setBoardOpen}
+      title="Novo Board"
+      footer={
+        <Button
+          form="new-board-form"
+          type="submit"
+          disabled={createBoard.isPending}
+        >
+          Criar
+        </Button>
+      }
+    >
+      <form
+        id="new-board-form"
+        className="grid gap-3"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const fd = new FormData(e.currentTarget);
+          const name = String(fd.get("name") ?? "").trim();
+          if (!name) return;
+          try {
+            const b = await createBoard.mutateAsync({
+              name,
+              description: String(fd.get("description") ?? "").trim() || undefined,
+            });
+            setBoardOpen(false);
+            setBoardId(b.id);
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Erro ao criar board.");
+          }
+        }}
+      >
+        <div className="grid gap-1">
+          <Label htmlFor="board-name">Nome</Label>
+          <Input id="board-name" name="name" required placeholder="Ex.: Financeiro" />
+        </div>
+        <div className="grid gap-1">
+          <Label htmlFor="board-desc">Descrição</Label>
+          <Textarea id="board-desc" name="description" rows={2} />
+        </div>
+      </form>
+    </FormDialog>
+  );
+
+  const stageDialog = (
+    <FormDialog
+      open={stageOpen}
+      onOpenChange={setStageOpen}
+      title="Nova Fase"
+      footer={
+        <Button form="new-stage-form" type="submit" disabled={addStage.isPending}>
+          Adicionar
+        </Button>
+      }
+    >
+      <form
+        id="new-stage-form"
+        className="grid gap-3"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!activeId) return;
+          const fd = new FormData(e.currentTarget);
+          const name = String(fd.get("name") ?? "").trim();
+          if (!name) return;
+          try {
+            await addStage.mutateAsync({ boardId: activeId, name });
+            setStageOpen(false);
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Erro ao criar fase.");
+          }
+        }}
+      >
+        <div className="grid gap-1">
+          <Label htmlFor="stage-name">Nome da fase</Label>
+          <Input id="stage-name" name="name" required placeholder="Ex.: Bloqueado" />
+        </div>
+      </form>
+    </FormDialog>
+  );
+
+  const meId = session?.user?.id ?? null;
+  const allBoardItems = board?.stages.flatMap((st) => st.items) ?? [];
+
+  if (d4) {
+    return (
+      <>
+        <DemandsD4
+          board={filteredBoard}
+          openCount={board?.stages.filter((st) => !st.isTerminal).reduce((n, st) => n + st.items.length, 0) ?? 0}
+          totalCount={allBoardItems.length}
+          kindsInBoard={[...new Set(allBoardItems.map((it) => it.kind))]}
+          boards={boards.map((b) => ({ id: b.id, name: b.name, itemCount: b.itemCount }))}
+          activeBoardId={activeId}
+          onBoardChange={setBoardId}
+          loading={booting}
+          error={!filteredBoard && loadError ? loadErrorMessage : null}
+          onRetry={() => {
+            void boardsQuery.refetch();
+            void boardQuery.refetch();
+          }}
+          refreshFailed={Boolean(filteredBoard) && (boardsQuery.isError || boardQuery.isError)}
+          dataTime={boardQuery.dataUpdatedAt ? format(boardQuery.dataUpdatedAt, "HH:mm") : null}
+          refreshing={refreshing}
+          onRefresh={() => {
+            setRefreshing(true);
+            void Promise.all([boardsQuery.refetch(), boardQuery.refetch()]).finally(() => setRefreshing(false));
+          }}
+          search={search}
+          onSearch={setSearch}
+          kind={kindFilter}
+          onKindChange={setKindFilter}
+          priority={priorityFilter}
+          onPriorityChange={setPriorityFilter}
+          mine={mine}
+          onMineChange={setMine}
+          meId={meId}
+          onClearFilters={() => {
+            setSearch("");
+            setKindFilter("ALL");
+            setPriorityFilter("ALL");
+            setMine(false);
+          }}
+          view={view}
+          onViewChange={setView}
+          can={{ create: canCreate, move: canMove, vote: canVote, edit: canEdit, manage: canManage }}
+          onOpenItem={setOpenItemId}
+          onVote={(id) => {
+            if (!canVote || !filteredBoard) return;
+            vote.mutate({ id, boardId: filteredBoard.id });
+          }}
+          onMove={async (id, stageId, beforeId, afterId) => {
+            if (!activeId) return;
+            try {
+              await moveItem.mutateAsync({ id, boardId: activeId, stageId, beforeId, afterId });
+            } catch (err) {
+              toast.error(err instanceof Error ? err.message : "Não foi possível mover a demanda.");
+              throw err;
+            }
+          }}
+          onNew={(stageId) => {
+            setCreateStageId(stageId);
+            setCreateOpen(true);
+          }}
+          onDelete={(item) => void handleDeleteItem(item)}
+          onAssign={(item, assigneeId) =>
+            patchItem.mutate(
+              { id: item.id, boardId: item.boardId, patch: { assigneeId } },
+              {
+                onSuccess: () => toast.success(assigneeId ? `Você assumiu ${demandRef(item.number)}.` : `Você saiu de ${demandRef(item.number)}.`),
+                onError: (err) => toast.error(err.message),
+              },
+            )
+          }
+          onNewStage={() => setStageOpen(true)}
+          onNewBoard={() => setBoardOpen(true)}
+          onDeleteBoard={() => void handleDeleteBoard()}
+        />
+        <DemandItemDrawer
+          itemId={openItemId}
+          boardId={activeId ?? ""}
+          canDelete={canEdit}
+          onClose={() => setOpenItemId(null)}
+          onDelete={(item) => void handleDeleteItem(item)}
+          stages={canMove ? (board?.stages ?? []).map((st) => ({ id: st.id, name: st.name })) : undefined}
+          onMove={
+            canMove
+              ? (item, stageId) => {
+                  const target = board?.stages.find((st) => st.id === stageId);
+                  const last = target?.items[target.items.length - 1]?.id ?? null;
+                  moveItem.mutate(
+                    { id: item.id, boardId: item.boardId, stageId, beforeId: null, afterId: last },
+                    { onError: (err) => toast.error(err.message) },
+                  );
+                }
+              : undefined
+          }
+        />
+        <CreateItemDialog
+          open={createOpen}
+          onOpenChange={setCreateOpen}
+          boardId={activeId}
+          stageId={createStageId}
+          stages={board?.stages ?? []}
+          defaultKind={board?.kind === "BUGS" ? "BUG" : "REQUEST"}
+          pending={createItem.isPending}
+          onSubmit={async (input) => {
+            try {
+              const item = await createItem.mutateAsync(input);
+              setCreateOpen(false);
+              setOpenItemId(item.id);
+            } catch (err) {
+              toast.error(err instanceof Error ? err.message : "Erro ao criar.");
+            }
+          }}
+        />
+        {boardDialog}
+        {stageDialog}
+        {confirmDialog}
+      </>
+    );
+  }
   return (
     <div
       className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4"
@@ -429,84 +665,8 @@ export default function DemandsClientPage({
         }}
       />
 
-      <FormDialog
-        open={boardOpen}
-        onOpenChange={setBoardOpen}
-        title="Novo Board"
-        footer={
-          <Button
-            form="new-board-form"
-            type="submit"
-            disabled={createBoard.isPending}
-          >
-            Criar
-          </Button>
-        }
-      >
-        <form
-          id="new-board-form"
-          className="grid gap-3"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const fd = new FormData(e.currentTarget);
-            const name = String(fd.get("name") ?? "").trim();
-            if (!name) return;
-            try {
-              const b = await createBoard.mutateAsync({
-                name,
-                description: String(fd.get("description") ?? "").trim() || undefined,
-              });
-              setBoardOpen(false);
-              setBoardId(b.id);
-            } catch (err) {
-              toast.error(err instanceof Error ? err.message : "Erro ao criar board.");
-            }
-          }}
-        >
-          <div className="grid gap-1">
-            <Label htmlFor="board-name">Nome</Label>
-            <Input id="board-name" name="name" required placeholder="Ex.: Financeiro" />
-          </div>
-          <div className="grid gap-1">
-            <Label htmlFor="board-desc">Descrição</Label>
-            <Textarea id="board-desc" name="description" rows={2} />
-          </div>
-        </form>
-      </FormDialog>
-
-      <FormDialog
-        open={stageOpen}
-        onOpenChange={setStageOpen}
-        title="Nova Fase"
-        footer={
-          <Button form="new-stage-form" type="submit" disabled={addStage.isPending}>
-            Adicionar
-          </Button>
-        }
-      >
-        <form
-          id="new-stage-form"
-          className="grid gap-3"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (!activeId) return;
-            const fd = new FormData(e.currentTarget);
-            const name = String(fd.get("name") ?? "").trim();
-            if (!name) return;
-            try {
-              await addStage.mutateAsync({ boardId: activeId, name });
-              setStageOpen(false);
-            } catch (err) {
-              toast.error(err instanceof Error ? err.message : "Erro ao criar fase.");
-            }
-          }}
-        >
-          <div className="grid gap-1">
-            <Label htmlFor="stage-name">Nome da fase</Label>
-            <Input id="stage-name" name="name" required placeholder="Ex.: Bloqueado" />
-          </div>
-        </form>
-      </FormDialog>
+      {boardDialog}
+      {stageDialog}
       {confirmDialog}
           </div>
       </main>
@@ -539,8 +699,24 @@ export function CreateItemDialog({
     kind: DemandItemKind;
     priority: DemandPriority;
     stageId?: string;
+    assigneeId?: string | null;
   }) => Promise<void>;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    return (
+      <NewDemandDialogD4
+        open={open}
+        onOpenChange={onOpenChange}
+        boardId={boardId}
+        stageId={stageId}
+        stages={stages}
+        defaultKind={defaultKind}
+        pending={pending}
+        onSubmit={onSubmit}
+      />
+    );
+  }
   return (
     <FormDialog
       open={open}

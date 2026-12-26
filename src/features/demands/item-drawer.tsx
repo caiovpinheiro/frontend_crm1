@@ -11,6 +11,8 @@ import { useCan } from "@/hooks/use-my-permissions";
 import { useDemandItem, useDemandMutations, kindOptions, priorityOptions } from "./hooks";
 import { EVENT_LABEL, KIND_LABEL, PRIORITY_LABEL, type DemandItem } from "./types";
 import { SelectSwitch } from "@/components/crm/d4/d4-select-switch";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { DemandDrawerD4 } from "./item-drawer-d4";
 
 type TabId = "detalhes" | "comentarios" | "atividade";
 
@@ -29,14 +31,20 @@ export function DemandItemDrawer({
   onClose,
   canDelete,
   onDelete,
+  stages,
+  onMove,
 }: {
   itemId: string | null;
   boardId: string;
   onClose: () => void;
   canDelete?: boolean;
   onDelete?: (item: DemandItem) => void;
+  /** Só na nova interface: colunas do quadro e mover pela gaveta (campo "Coluna"). */
+  stages?: { id: string; name: string }[];
+  onMove?: (item: DemandItem, stageId: string) => void;
 }) {
-  const { data: item, isLoading } = useDemandItem(itemId);
+  const d4 = useUiD4Active();
+  const { data: item, isLoading, isError } = useDemandItem(itemId);
   const { patchItem, comment, vote } = useDemandMutations();
   const { data: users = [] } = useTeamUsersQuery();
   const canEdit = useCan("demand:edit");
@@ -51,7 +59,8 @@ export function DemandItemDrawer({
   }, [itemId]);
 
   React.useEffect(() => {
-    if (!itemId) return;
+    // Na nova interface a gaveta é um <dialog> (D4Panel): ele cuida de Esc e da rolagem.
+    if (!itemId || d4) return;
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
     }
@@ -62,7 +71,35 @@ export function DemandItemDrawer({
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [itemId, onClose]);
+  }, [itemId, onClose, d4]);
+
+  if (d4) {
+    return (
+      <DemandDrawerD4
+        open={!!itemId}
+        onClose={onClose}
+        item={itemId ? item : undefined}
+        loading={isLoading}
+        missing={isError}
+        stageId={item?.stageId ?? null}
+        stages={stages ?? []}
+        users={users}
+        can={{ edit: canEdit, comment: canComment, vote: canVote, delete: Boolean(canDelete && onDelete), move: Boolean(onMove) }}
+        draft={draft}
+        onDraft={setDraft}
+        commenting={comment.isPending}
+        onComment={() => {
+          const text = draft.trim();
+          if (!item || !text) return;
+          comment.mutate({ id: item.id, content: text }, { onSuccess: () => setDraft("") });
+        }}
+        onVote={() => item && vote.mutate({ id: item.id, boardId })}
+        onMove={(stageId) => item && onMove?.(item, stageId)}
+        onPatch={(patch) => item && patchItem.mutate({ id: item.id, boardId, patch })}
+        onDelete={() => item && onDelete?.(item)}
+      />
+    );
+  }
 
   if (!itemId) return null;
 

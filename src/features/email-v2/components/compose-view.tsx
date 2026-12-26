@@ -28,7 +28,11 @@ interface Props {
   onBack?: () => void;
 }
 
-export function ComposeView({ accounts, draft, onCancel, onSent, onBack }: Props) {
+/**
+ * Estado e envio do compose (conta, destinatários, assunto, corpo, anexos). Usado pela
+ * tela clássica (`ComposeView`) e pela janela da nova interface (`ComposeDialogD4`).
+ */
+export function useComposeState({ accounts, draft, onSent }: Pick<Props, "accounts" | "draft" | "onSent">) {
   const [accountId, setAccountId] = React.useState("");
   const [to, setTo] = React.useState("");
   const [subject, setSubject] = React.useState("");
@@ -45,6 +49,7 @@ export function ComposeView({ accounts, draft, onCancel, onSent, onBack }: Props
     remove: removeAttachment,
     reset: resetAttachments,
     input: attachmentsInput,
+    add: addAttachments,
   } = useComposeAttachments();
   const draftKey = `${draft.mode}|${draft.accountId ?? ""}|${draft.to ?? ""}|${draft.subject ?? ""}|${draft.inReplyTo ?? ""}|${draft.bodyHtml ?? ""}`;
 
@@ -101,6 +106,20 @@ export function ComposeView({ accounts, draft, onCancel, onSent, onBack }: Props
       setLoading(false);
     }
   }
+
+  return {
+    accountId, setAccountId, to, setTo, subject, setSubject, bodyHtml, setBodyHtml, setBodyText,
+    loading, errors, setErrors, editorKey, editorRef, fromAccount, title, handleSend,
+    attachmentFiles, attachmentsError, openAttachments, removeAttachment, attachmentsInput, addAttachments,
+  };
+}
+
+export function ComposeView({ accounts, draft, onCancel, onSent, onBack }: Props) {
+  const {
+    accountId, setAccountId, to, setTo, subject, setSubject, bodyHtml, setBodyHtml, setBodyText,
+    loading, errors, setErrors, editorKey, editorRef, fromAccount, title, handleSend,
+    attachmentFiles, attachmentsError, openAttachments, removeAttachment, attachmentsInput,
+  } = useComposeState({ accounts, draft, onSent });
 
   return (
     <div className="flex h-full min-h-0 flex-col">
