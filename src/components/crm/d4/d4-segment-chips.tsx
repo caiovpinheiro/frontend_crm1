@@ -1,9 +1,10 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { IconLayoutGrid, IconList, IconSearch } from "@tabler/icons-react";
+import { IconLayoutGrid, IconList } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { cn } from "@/lib/utils";
 
 export type D4SegmentChip = {
@@ -64,18 +65,7 @@ export function D4ViewSeg({ value, onChange }: { value: "cards" | "tabela"; onCh
   );
 }
 
-/** Lupa "Buscar ou ir para…" do cabeçalho do protótipo. A busca global ainda não existe na D4: fica desligada. */
+/** Lupa "Buscar ou ir para…" do cabeçalho do protótipo: a mesma peça da caixa (`D4Cmdk`), só com o ícone. */
 export function D4GlobalSearchButton() {
-  return (
-    <button
-      type="button"
-      className="d4-btn"
-      data-variant="icon"
-      disabled
-      aria-label="Buscar ou ir para"
-      title="Busca global: ainda não disponível na nova interface"
-    >
-      <IconSearch aria-hidden />
-    </button>
-  );
+  return <D4Cmdk variant="icon" />;
 }
