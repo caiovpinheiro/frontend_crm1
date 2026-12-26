@@ -1578,10 +1578,10 @@ function CustomFieldsSection({
 }) {
   const available = options?.[entityKey] ?? [];
   const selected = draft[fieldsKey] ?? [];
+  const d4 = useUiD4Active();
   if (available.length === 0 && selected.length === 0) return null;
 
   const unused = available.filter((cf) => !selected.some((x) => x.name === cf.name));
-  const d4 = useUiD4Active();
 
   function addFieldById(id: string) {
     const cf = available.find((d) => d.id === id);
