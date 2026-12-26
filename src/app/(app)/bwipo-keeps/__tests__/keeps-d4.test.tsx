@@ -1,0 +1,82 @@
+/** @vitest-environment jsdom */
+import { describe, expect, it, vi, beforeEach } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach } from "vitest";
+
+import { KeepCardD4, KeepsToolbarD4, keepChipFilter, keepWhen } from "../keeps-d4";
+import type { KeepNote } from "@/features/keeps/types";
+
+const note = (over: Partial<KeepNote> = {}): KeepNote => ({
+  id: "n1",
+  title: "Pendências",
+  content: {
+    type: "doc",
+    content: [
+      {
+        type: "taskList",
+        content: [
+          { type: "taskItem", attrs: { checked: true }, content: [{ type: "paragraph", content: [{ type: "text", text: "Enviar proposta" }] }] },
+          { type: "taskItem", attrs: { checked: false }, content: [{ type: "paragraph", content: [{ type: "text", text: "Ligar" }] }] },
+        ],
+      },
+    ],
+  },
+  plainText: "",
+  pinned: false,
+  favorite: false,
+  archived: false,
+  trashed: false,
+  trashedAt: null,
+  source: "crm",
+  color: "mint",
+  categoryId: null,
+  importBatchId: null,
+  position: 0,
+  createdAt: "2026-01-01T10:00:00Z",
+  updatedAt: "2026-01-01T10:00:00Z",
+  attachments: [],
+  ...over,
+});
+
+const onPin = vi.fn();
+const onContent = vi.fn();
+const onChip = vi.fn();
+
+describe("Keeps D4", () => {
+  beforeEach(() => {
+    onPin.mockReset();
+    onContent.mockReset();
+    onChip.mockReset();
+  });
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("cartão: título, lista com progresso, fixar e marcar item", () => {
+    render(<KeepCardD4 note={note()} meName="Ana" onOpen={() => undefined} onPin={onPin} onContent={onContent} />);
+    expect(screen.getByRole("heading", { name: "Pendências" })).toBeTruthy();
+    expect(screen.getByText(/1 de 2/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Fixar nota no topo" }));
+    expect(onPin).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Ligar" }));
+    expect(onContent).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Só eu")).toBeTruthy();
+  });
+
+  it("chips: Compartilhadas desligada, demais trocam o filtro", () => {
+    render(<KeepsToolbarD4 q="" onQ={() => undefined} chip="all" onChip={onChip} counts={{ all: 3 }} />);
+    expect((screen.getByRole("button", { name: "Compartilhadas" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole("button", { name: /Todas/ }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Lixeira" }));
+    expect(onChip).toHaveBeenCalledWith("trash");
+  });
+
+  it("filtro de chips e tempo relativo", () => {
+    const items = [note({ id: "a", pinned: true }), note({ id: "b", content: { type: "doc", content: [] } })];
+    expect(keepChipFilter(items, "pinned").map((n) => n.id)).toEqual(["a"]);
+    expect(keepChipFilter(items, "lists").map((n) => n.id)).toEqual(["a"]);
+    const now = Date.parse("2026-01-01T12:00:00Z");
+    expect(keepWhen("2026-01-01T11:55:00Z", now)).toBe("há 5 min");
+    expect(keepWhen("2026-01-01T09:00:00Z", now)).toBe("há 3 h");
+  });
+});

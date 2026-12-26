@@ -1467,6 +1467,8 @@ html.ui-d4 .v2-root {
   /* conversa aberta no celular (modo imersivo): sem a folga da barra do topo, que some */
   html.ui-d4 .v2-root .v2-screen:has(.d4-ix-mconv) { padding: 0; }
 }
+/* Keeps D4 no escuro: a cor da nota só tinge o cartão (protótipo .c2-k, 11% da cor). */
+html.ui-d4.v2-dark .d4-kp-card, html.ui-d4 .v2-dark .d4-kp-card { --d4-kp-mix: 22%; }
 /* Entrada de janelas e popovers da D4 (protótipo d4-pop). */
 @keyframes d4-pop-in {
   from { transform: translateY(8px) scale(0.97); opacity: 0; }

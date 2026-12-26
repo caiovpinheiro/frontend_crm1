@@ -8,6 +8,21 @@ import type { KeepNote } from "./types";
 
 const GRID = "grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 
+export type KeepBoardCardCtx = {
+  ghost?: boolean;
+  floating?: boolean;
+  onOpen: () => void;
+  onMovePointerDown?: (event: ReactPointerEvent) => void;
+};
+
+function CardSlot({
+  render,
+  note,
+  ...ctx
+}: KeepBoardCardCtx & { render: (note: KeepNote, ctx: KeepBoardCardCtx) => ReactNode; note: KeepNote }) {
+  return <>{render(note, ctx)}</>;
+}
+
 export type KeepBoardSection = {
   key: string;
   label: string;
@@ -94,8 +109,13 @@ export function KeepBoard({
   onTrash,
   onColor,
   onReorder,
+  renderCard,
+  gridClassName = GRID,
 }: {
   sections: KeepBoardSection[];
+  /** Nova interface (D4): desenha o cartão; o arrastar e as ações continuam aqui. */
+  renderCard?: (note: KeepNote, ctx: KeepBoardCardCtx) => ReactNode;
+  gridClassName?: string;
   onOpen: (note: KeepNote) => void;
   onPin?: (note: KeepNote) => void;
   onFavorite?: (note: KeepNote) => void;
@@ -237,9 +257,19 @@ export function KeepBoard({
               ref={(el) => {
                 zoneRefs.current.set(section.key, el);
               }}
-              className={section.notes.length === 0 ? "min-h-10" : GRID}
+              className={section.notes.length === 0 ? "min-h-10" : gridClassName}
             >
-              {section.notes.map((note) => (
+              {section.notes.map((note) =>
+                renderCard ? (
+                  <CardSlot
+                    key={note.id}
+                    render={renderCard}
+                    note={note}
+                    ghost={drag?.id === note.id}
+                    onOpen={() => handleOpen(note)}
+                    onMovePointerDown={(e) => onCardPointerDown(note, e)}
+                  />
+                ) : (
                 <KeepCard
                   key={note.id}
                   note={note}
@@ -252,7 +282,8 @@ export function KeepBoard({
                   onColor={note.categoryId ? undefined : (color) => onColor(note, color)}
                   onMovePointerDown={(e) => onCardPointerDown(note, e)}
                 />
-              ))}
+                ),
+              )}
             </div>
             {section.footer}
           </section>
@@ -265,7 +296,11 @@ export function KeepBoard({
               className="pointer-events-none fixed z-[80]"
               style={{ left: drag.x, top: drag.y, width: drag.w }}
             >
-              <KeepCard note={drag.note} onOpen={() => undefined} floating />
+              {renderCard ? (
+                <CardSlot render={renderCard} note={drag.note} floating onOpen={() => undefined} />
+              ) : (
+                <KeepCard note={drag.note} onOpen={() => undefined} floating />
+              )}
             </div>,
             document.body,
           )

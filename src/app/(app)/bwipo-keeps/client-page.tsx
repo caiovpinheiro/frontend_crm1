@@ -14,6 +14,22 @@ import { SearchFilterBar } from "@/components/crm/search-filter-bar";
 import { AppLoading } from "@/components/crm/app-loading";
 import { useIsMobile } from "@/hooks/use-media-query";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4Menu, D4State } from "@/components/crm/d4";
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { useSession } from "next-auth/react";
+import { IconArchive, IconBulb, IconDotsVertical, IconPalette, IconSearch, IconTrash } from "@tabler/icons-react";
+
+import {
+  KeepCardD4,
+  KeepsCmdkD4,
+  KeepsNewButtonD4,
+  KeepsSectionHeadD4,
+  KeepsSubtitleD4,
+  KeepsToolbarD4,
+  keepChipFilter,
+  keepIsList,
+  type KeepsChipD4,
+} from "./keeps-d4";
 import { cn } from "@/lib/utils";
 import { KeepCard } from "@/features/keeps/keep-card";
 import { KeepBoard, type KeepBoardSection } from "@/features/keeps/keep-board";
@@ -29,6 +45,7 @@ import {
 import { KeepsTourDemo, type KeepsTourScene } from "@/features/product-tour/keeps-tour-demo";
 import { KeepColorSwatches } from "@/features/keeps/keep-color-swatches";
 import {
+  KEEP_COLOR_LABELS,
   KEEP_CATEGORY_COLOR_LABELS,
   KEEP_CATEGORY_COLORS,
   KEEP_NOTE_COLORS,
@@ -159,6 +176,12 @@ export default function BwipoKeepsClientPage() {
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [tourScene, setTourScene] = useState<KeepsTourScene | null>(null);
   const importRef = useRef<HTMLInputElement>(null);
+  // Nova interface: chips do protótipo (Todas/Fixadas/Listas/Arquivadas + Lixeira do CRM) sobre as pastas.
+  const [chip, setChip] = useState<KeepsChipD4>("all");
+  // nova interface: a página é o conteúdo principal (marco <main>); a clássica segue com <div>
+  const Root = d4 ? "main" : "div";
+  const { data: session } = useSession();
+  const meName = (session?.user?.name ?? "").trim();
   const notesQuery = useKeepNotes(folder, q, colorFilter);
   const categoriesQuery = useKeepCategories();
   const mut = useKeepMutations(folder, q, colorFilter);
@@ -175,7 +198,7 @@ export default function BwipoKeepsClientPage() {
     };
   }, []);
 
-  const items = notesQuery.data?.items ?? [];
+  const items = useMemo(() => notesQuery.data?.items ?? [], [notesQuery.data?.items]);
   const categories = categoriesQuery.data?.items ?? [];
   const usedColors = (notesQuery.data?.usedColors ?? []).filter((c): c is KeepNoteColorId =>
     KEEP_NOTE_COLORS.includes(c as KeepNoteColorId),
@@ -186,6 +209,62 @@ export default function BwipoKeepsClientPage() {
   const rest = useMemo(() => items.filter((n) => !n.pinned), [items]);
 
   const categoriesMode = folder === "notes" && viewMode === "categories";
+
+  const d4Chip: KeepsChipD4 = folder === "archive" ? "archive" : folder === "trash" ? "trash" : chip === "archive" || chip === "trash" ? "all" : chip;
+  const d4Items = useMemo(() => (folder === "notes" ? keepChipFilter(items, d4Chip) : items), [folder, items, d4Chip]);
+  const d4Sections = useMemo<KeepBoardSection[]>(() => {
+    const pin = d4Items.filter((n) => n.pinned);
+    const others = d4Items.filter((n) => !n.pinned);
+    if (d4Chip === "all" && pin.length && others.length) {
+      return [
+        { key: "pinned", label: "Fixadas", notes: pin, header: <KeepsSectionHeadD4 label="Fixadas" count={pin.length} pinned /> },
+        { key: "others", label: "Outras", notes: others, header: <KeepsSectionHeadD4 label="Outras" count={others.length} /> },
+      ];
+    }
+    return [{ key: d4Chip === "all" ? "others" : d4Chip, label: "", notes: d4Items, showLabel: false }];
+  }, [d4Items, d4Chip]);
+  const d4Counts: Partial<Record<KeepsChipD4, number>> =
+    folder === "notes" && !notesQuery.isLoading && !q && colorFilter.length === 0
+      ? { all: items.length, pinned: items.filter((n) => n.pinned).length, lists: items.filter(keepIsList).length }
+      : {};
+  const chooseChip = (c: KeepsChipD4) => {
+    setChip(c);
+    setFolder(c === "archive" ? "archive" : c === "trash" ? "trash" : "notes");
+  };
+  const d4Card = (note: KeepNote, ctx: { ghost?: boolean; floating?: boolean; onOpen: () => void; onMovePointerDown?: (e: React.PointerEvent) => void }) => (
+    <KeepCardD4
+      note={note}
+      meName={meName}
+      ghost={ctx.ghost}
+      floating={ctx.floating}
+      onOpen={ctx.onOpen}
+      onMovePointerDown={
+        ctx.onMovePointerDown
+          ? (e) => {
+              // como a clássica: no celular só arrasta pela alça (a D4 não tem alça; a ordem fica no computador)
+              if (window.matchMedia("(max-width: 767px)").matches) return;
+              ctx.onMovePointerDown?.(e);
+            }
+          : undefined
+      }
+      onPin={folder === "notes" ? () => mut.patch.mutate({ id: note.id, patch: { pinned: !note.pinned } }) : undefined}
+      onFavorite={folder === "notes" ? () => mut.patch.mutate({ id: note.id, patch: { favorite: !note.favorite } }) : undefined}
+      onArchive={folder === "notes" ? () => mut.patch.mutate({ id: note.id, patch: { archived: true } }) : undefined}
+      onRestore={
+        folder === "archive"
+          ? () => mut.patch.mutate({ id: note.id, patch: { archived: false } })
+          : folder === "trash"
+            ? () => mut.patch.mutate({ id: note.id, patch: { trashed: false } })
+            : undefined
+      }
+      onTrash={
+        folder === "trash" ? () => mut.remove.mutate({ id: note.id, forever: true }) : () => mut.remove.mutate({ id: note.id })
+      }
+      trashLabel={folder === "trash" ? "Excluir para sempre" : "Mover para a lixeira"}
+      onColor={note.categoryId || folder === "trash" ? undefined : (color) => mut.patch.mutate({ id: note.id, patch: { color } })}
+      onContent={folder === "notes" ? (content) => mut.patch.mutate({ id: note.id, patch: { content } }) : undefined}
+    />
+  );
 
   const normalSections = useMemo<KeepBoardSection[]>(
     () => [
@@ -341,10 +420,10 @@ export default function BwipoKeepsClientPage() {
   }
 
   return (
-    <div className={cn("v2-screen v2-screen-fill grid grid-cols-[var(--nav-rail-w,76px)_1fr] overflow-hidden bg-background")}>
+    <Root className={cn("v2-screen v2-screen-fill grid grid-cols-[var(--nav-rail-w,76px)_1fr] overflow-hidden bg-background")}>
       <NavRailSpacer />
       <PageChrome
-        className="px-4 py-5"
+        className={cn("px-4 py-5", d4 && "d4-kp-page")}
         header={
           <>
             <input
@@ -362,97 +441,61 @@ export default function BwipoKeepsClientPage() {
                 });
               }}
             />
-            <SectionHeader
-              icon={Lightbulb}
-              title="Bwipo Keeps"
-              stackSearchOnMobile
-              searchBelowClassName="-mt-2 mb-3"
-              pinAccessoryEnd={isMobile && folder === "notes"}
-              titleAccessory={
-                isMobile && folder === "notes" ? (
-                  <div data-tour="keeps-view-mode">
-                    <HeaderPillToggle
-                      value={viewMode}
-                      onChange={setViewMode}
-                      options={[
-                        { key: "normal", label: "Keeps" },
-                        { key: "categories", label: "Categorias" },
+            {d4 ? (
+              <D4PageHeader
+                className="d4-ix-ph d4-kp-ph"
+                sticky={false}
+                title="Bwipo Keeps"
+                subtitle={folder === "notes" && !notesQuery.isLoading && !q && colorFilter.length === 0 ? <KeepsSubtitleD4 items={items} /> : undefined}
+                globalSearch={<KeepsCmdkD4 />}
+                menu={
+                  <span className="d4-kp-hmenu" data-tour="keeps-actions">
+                    <PageTourButton tourId="bwipo-keeps" />
+                    <D4Menu
+                      label="Mais ações de Keeps"
+                      menuLabel="Keeps"
+                      icon={IconDotsVertical}
+                      align="end"
+                      items={[
+                        ...(folder === "notes"
+                          ? (["normal", "categories"] as const).map((m) => ({
+                              label: m === "normal" ? "Keeps" : "Categorias",
+                              group: "Ver como",
+                              radio: true,
+                              checked: viewMode === m,
+                              tourId: m === "normal" ? "keeps-view-mode" : undefined,
+                              onSelect: () => setViewMode(m),
+                            }))
+                          : []),
+                        { label: "Importar Keeps", separated: folder === "notes", iconNode: <Upload size={16} />, tourId: "keeps-import", onSelect: () => importRef.current?.click() },
+                        {
+                          label: "Como importar Keeps",
+                          iconNode: <CirclePlay size={16} />,
+                          tourId: "keeps-import-help",
+                          onSelect: () => window.open(GOOGLE_KEEP_TUTORIAL_PLAYER, "_blank", "noopener,noreferrer"),
+                        },
                       ]}
                     />
-                  </div>
-                ) : null
-              }
-              searchSlot={
-                <div data-tour="keeps-search" className="w-full">
-                <SearchFilterBar
-                  value={q}
-                  onChange={setQ}
-                  placeholder="Pesquisar notas..."
-                  withFilter={showColorFilter}
-                  filterOpen={filterOpen}
-                  activeCount={colorFilter.length}
-                  onFilterClick={() => setFilterOpen((v) => !v)}
-                  className="w-full"
-                >
-                  {filterOpen && showColorFilter ? (
-                    <div className="absolute right-0 top-12 z-30 w-[min(100%,20rem)] rounded-2xl border border-border bg-card p-3 shadow-lg">
-                      <p className="mb-2 text-xs font-semibold text-muted-foreground">Cor</p>
-                      <KeepColorSwatches
-                        selected={colorFilter}
-                        showDefault={hasUncolored}
-                        colors={usedColors}
-                        onChange={(color) => {
-                          const key = color ?? "none";
-                          setColorFilter((prev) =>
-                            prev.includes(key) ? prev.filter((c) => c !== key) : [...prev, key],
-                          );
-                        }}
-                      />
-                      {colorFilter.length > 0 ? (
-                        <button
-                          type="button"
-                          className="mt-2 text-xs font-semibold text-primary"
-                          onClick={() => setColorFilter([])}
-                        >
-                          Limpar cores
-                        </button>
-                      ) : null}
-                    </div>
-                  ) : null}
-                </SearchFilterBar>
-                </div>
-              }
-              actions={
-                <div className="flex min-w-0 flex-nowrap items-center gap-2 md:flex-wrap md:justify-end">
-                  {folder === "notes" && !isMobile ? (
-                    <div data-tour="keeps-view-mode">
-                    <HeaderPillToggle
-                      value={viewMode}
-                      onChange={setViewMode}
-                      options={[
-                        { key: "normal", label: "Keeps" },
-                        { key: "categories", label: "Categorias" },
-                      ]}
-                    />
-                    </div>
-                  ) : null}
-                  <div data-tour="keeps-folders" className="min-w-0">
-                  <HeaderPillToggle
-                    value={folder}
-                    onChange={setFolder}
-                    options={[
-                      { key: "notes", label: "Notas", icon: Lightbulb },
-                      { key: "archive", label: "Arquivo", icon: Archive },
-                      { key: "trash", label: "Lixeira", icon: Trash2 },
-                    ]}
-                    />
-                  </div>
-                </div>
-              }
-              d4Slots={{
-                accessory: null,
-                modes:
-                  folder === "notes" ? (
+                  </span>
+                }
+                primary={
+                  <KeepsNewButtonD4
+                    onClick={() => {
+                      if (folder !== "notes") chooseChip("all");
+                      requestAnimationFrame(() => document.querySelector<HTMLButtonElement>("[data-d4-kp-new]")?.click());
+                    }}
+                  />
+                }
+              />
+            ) : (
+              <SectionHeader
+                icon={Lightbulb}
+                title="Bwipo Keeps"
+                stackSearchOnMobile
+                searchBelowClassName="-mt-2 mb-3"
+                pinAccessoryEnd={isMobile && folder === "notes"}
+                titleAccessory={
+                  isMobile && folder === "notes" ? (
                     <div data-tour="keeps-view-mode">
                       <HeaderPillToggle
                         value={viewMode}
@@ -463,9 +506,63 @@ export default function BwipoKeepsClientPage() {
                         ]}
                       />
                     </div>
-                  ) : undefined,
-                tabs: (
-                  <div data-tour="keeps-folders" className="min-w-0">
+                  ) : null
+                }
+                searchSlot={
+                  <div data-tour="keeps-search" className="w-full">
+                  <SearchFilterBar
+                    value={q}
+                    onChange={setQ}
+                    placeholder="Pesquisar notas..."
+                    withFilter={showColorFilter}
+                    filterOpen={filterOpen}
+                    activeCount={colorFilter.length}
+                    onFilterClick={() => setFilterOpen((v) => !v)}
+                    className="w-full"
+                  >
+                    {filterOpen && showColorFilter ? (
+                      <div className="absolute right-0 top-12 z-30 w-[min(100%,20rem)] rounded-2xl border border-border bg-card p-3 shadow-lg">
+                        <p className="mb-2 text-xs font-semibold text-muted-foreground">Cor</p>
+                        <KeepColorSwatches
+                          selected={colorFilter}
+                          showDefault={hasUncolored}
+                          colors={usedColors}
+                          onChange={(color) => {
+                            const key = color ?? "none";
+                            setColorFilter((prev) =>
+                              prev.includes(key) ? prev.filter((c) => c !== key) : [...prev, key],
+                            );
+                          }}
+                        />
+                        {colorFilter.length > 0 ? (
+                          <button
+                            type="button"
+                            className="mt-2 text-xs font-semibold text-primary"
+                            onClick={() => setColorFilter([])}
+                          >
+                            Limpar cores
+                          </button>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </SearchFilterBar>
+                  </div>
+                }
+                actions={
+                  <div className="flex min-w-0 flex-nowrap items-center gap-2 md:flex-wrap md:justify-end">
+                    {folder === "notes" && !isMobile ? (
+                      <div data-tour="keeps-view-mode">
+                      <HeaderPillToggle
+                        value={viewMode}
+                        onChange={setViewMode}
+                        options={[
+                          { key: "normal", label: "Keeps" },
+                          { key: "categories", label: "Categorias" },
+                        ]}
+                      />
+                      </div>
+                    ) : null}
+                    <div data-tour="keeps-folders" className="min-w-0">
                     <HeaderPillToggle
                       value={folder}
                       onChange={setFolder}
@@ -474,37 +571,67 @@ export default function BwipoKeepsClientPage() {
                         { key: "archive", label: "Arquivo", icon: Archive },
                         { key: "trash", label: "Lixeira", icon: Trash2 },
                       ]}
-                    />
+                      />
+                    </div>
                   </div>
-                ),
-              }}
-              menuSlot={
-                <div className={cn("flex shrink-0 items-center gap-1", isMobile && "ml-auto")}>
-                <PageTourButton tourId="bwipo-keeps" />
-                <div data-tour="keeps-actions">
-                <PageActionsMenu
-                  tooltip="Keeps"
-                  items={[
-                    {
-                      icon: <Upload size={14} />,
-                      label: "Importar Keeps",
-                      tourId: "keeps-import",
-                      onClick: () => importRef.current?.click(),
-                    },
-                    {
-                      icon: <CirclePlay size={14} />,
-                      label: "Como importar Keeps",
-                      tourId: "keeps-import-help",
-                      onClick: () => {
-                        window.open(GOOGLE_KEEP_TUTORIAL_PLAYER, "_blank", "noopener,noreferrer");
+                }
+                d4Slots={{
+                  accessory: null,
+                  modes:
+                    folder === "notes" ? (
+                      <div data-tour="keeps-view-mode">
+                        <HeaderPillToggle
+                          value={viewMode}
+                          onChange={setViewMode}
+                          options={[
+                            { key: "normal", label: "Keeps" },
+                            { key: "categories", label: "Categorias" },
+                          ]}
+                        />
+                      </div>
+                    ) : undefined,
+                  tabs: (
+                    <div data-tour="keeps-folders" className="min-w-0">
+                      <HeaderPillToggle
+                        value={folder}
+                        onChange={setFolder}
+                        options={[
+                          { key: "notes", label: "Notas", icon: Lightbulb },
+                          { key: "archive", label: "Arquivo", icon: Archive },
+                          { key: "trash", label: "Lixeira", icon: Trash2 },
+                        ]}
+                      />
+                    </div>
+                  ),
+                }}
+                menuSlot={
+                  <div className={cn("flex shrink-0 items-center gap-1", isMobile && "ml-auto")}>
+                  <PageTourButton tourId="bwipo-keeps" />
+                  <div data-tour="keeps-actions">
+                  <PageActionsMenu
+                    tooltip="Keeps"
+                    items={[
+                      {
+                        icon: <Upload size={14} />,
+                        label: "Importar Keeps",
+                        tourId: "keeps-import",
+                        onClick: () => importRef.current?.click(),
                       },
-                    },
-                  ]}
-                />
-                </div>
-                </div>
-              }
-            />
+                      {
+                        icon: <CirclePlay size={14} />,
+                        label: "Como importar Keeps",
+                        tourId: "keeps-import-help",
+                        onClick: () => {
+                          window.open(GOOGLE_KEEP_TUTORIAL_PLAYER, "_blank", "noopener,noreferrer");
+                        },
+                      },
+                    ]}
+                  />
+                  </div>
+                  </div>
+                }
+              />
+            )}
           </>
         }
         bodyClassName="gap-4"
@@ -512,6 +639,7 @@ export default function BwipoKeepsClientPage() {
         <div data-d4-part={d4 ? "sbody" : undefined} className="contents">
         {folder === "notes" ? (
           <KeepComposer
+            variant={d4 ? "d4" : undefined}
             pending={mut.create.isPending}
             categories={categoriesMode ? categories : undefined}
             onCreate={async ({ title, content, file, categoryId }) => {
@@ -530,15 +658,59 @@ export default function BwipoKeepsClientPage() {
           />
         ) : null}
 
+        {d4 ? (
+          <KeepsToolbarD4
+            q={q}
+            onQ={setQ}
+            chip={d4Chip}
+            onChip={chooseChip}
+            counts={d4Counts}
+            extra={
+              showColorFilter ? (
+                <span className="d4-kp-colors">
+                  <D4Menu
+                    label={colorFilter.length ? `Filtrar por cor (${colorFilter.length})` : "Filtrar por cor"}
+                    menuLabel="Cor"
+                    icon={IconPalette}
+                    align="end"
+                    items={[
+                      ...(hasUncolored ? [{ key: "none", label: "Padrão" }] : []),
+                      ...usedColors.map((c) => ({ key: c, label: c })),
+                    ].map((c) => ({
+                      label: c.key === "none" ? "Padrão" : (KEEP_COLOR_LABELS[c.key as KeepNoteColorId] ?? c.label),
+                      checked: colorFilter.includes(c.key),
+                      iconNode: <i className="d4-kp-dot" data-kp-color={c.key === "none" ? undefined : c.key} aria-hidden />,
+                      onSelect: () =>
+                        setColorFilter((prev) => (prev.includes(c.key) ? prev.filter((x) => x !== c.key) : [...prev, c.key])),
+                    }))}
+                  />
+                </span>
+              ) : null
+            }
+          />
+        ) : null}
         {notesQuery.isLoading || (categoriesMode && categoriesQuery.isLoading) ? (
           <AppLoading variant="inline" className="min-h-0 flex-1" />
-        ) : items.length === 0 && !categoriesMode ? (
+        ) : (d4 ? d4Items.length === 0 : items.length === 0) && !categoriesMode ? (
           <div data-tour="keeps-board">
+          {d4 ? (
+            <div className="d4-kp-empty">
+              <D4State
+                kind={q || colorFilter.length ? "noresults" : "empty"}
+                icon={q || colorFilter.length ? IconSearch : folder === "trash" ? IconTrash : folder === "archive" ? IconArchive : IconBulb}
+                title={q ? `Nenhuma nota para “${q}”` : colorFilter.length ? "Nenhuma nota encontrada" : folder === "trash" ? "Lixeira vazia" : folder === "archive" ? "Nada arquivado" : d4Chip === "pinned" ? "Nenhuma nota fixada" : d4Chip === "lists" ? "Nenhuma lista por aqui" : "Nenhuma nota ainda"}
+                text={q || colorFilter.length ? "Confira a grafia ou limpe o filtro de cor." : folder === "archive" ? "Notas arquivadas saem da grade principal e ficam guardadas aqui." : "Crie uma nota ou importe o ZIP do Google Keep."}
+                onClear={q || colorFilter.length ? () => { setQ(""); setColorFilter([]); } : undefined}
+                clearLabel="Limpar busca"
+              />
+            </div>
+          ) : (
           <EmptyState
             icon={<Lightbulb className="size-7" />}
             title={q || colorFilter.length ? "Nenhuma nota encontrada" : folder === "trash" ? "Lixeira vazia" : folder === "archive" ? "Nada no arquivo" : "Nenhuma nota ainda"}
             description={q || colorFilter.length ? "Tente outro termo ou limpe o filtro de cor." : "Crie uma nota ou importe o ZIP do Google Keep."}
           />
+          )}
           </div>
         ) : folder === "notes" && categoriesMode ? (
           <div className="space-y-4">
@@ -554,6 +726,8 @@ export default function BwipoKeepsClientPage() {
           <div data-tour="keeps-board">
             <KeepBoard
               sections={categorySections}
+              renderCard={d4 ? d4Card : undefined}
+              gridClassName={d4 ? "d4-kp-grid" : undefined}
               onOpen={setActive}
               onPin={(note) => mut.patch.mutate({ id: note.id, patch: { pinned: !note.pinned } })}
               onFavorite={(note) => mut.patch.mutate({ id: note.id, patch: { favorite: !note.favorite } })}
@@ -570,7 +744,9 @@ export default function BwipoKeepsClientPage() {
         ) : folder === "notes" ? (
           <div data-tour="keeps-board">
           <KeepBoard
-            sections={normalSections}
+            sections={d4 ? d4Sections : normalSections}
+            renderCard={d4 ? d4Card : undefined}
+            gridClassName={d4 ? "d4-kp-grid" : undefined}
             onOpen={setActive}
             onPin={(note) => mut.patch.mutate({ id: note.id, patch: { pinned: !note.pinned } })}
             onFavorite={(note) => mut.patch.mutate({ id: note.id, patch: { favorite: !note.favorite } })}
@@ -586,6 +762,9 @@ export default function BwipoKeepsClientPage() {
         ) : (
           <div className="space-y-6">
             <section>
+              {d4 ? (
+                <div className="d4-kp-grid">{items.map((note) => <div key={note.id} className="contents">{d4Card(note, { onOpen: () => setActive(note) })}</div>)}</div>
+              ) : (
               <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {items.map((note) => (
                   <KeepCard
@@ -615,6 +794,7 @@ export default function BwipoKeepsClientPage() {
                   />
                 ))}
               </div>
+              )}
             </section>
           </div>
         )}
@@ -670,6 +850,6 @@ export default function BwipoKeepsClientPage() {
           <KeepsTourDemo scene={tourScene} />
         </div>
       ) : null}
-    </div>
+    </Root>
   );
 }
