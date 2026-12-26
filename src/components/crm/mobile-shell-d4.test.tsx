@@ -30,12 +30,15 @@ afterEach(() => {
 });
 
 describe("MobileShellD4", () => {
-  it("lupa no topo, antes do perfil, abre a paleta; Esc fecha e devolve o foco à lupa", async () => {
+  it("lupa no topo, antes do sino e do perfil, abre a paleta; Esc fecha e devolve o foco à lupa", async () => {
     render(<QueryClientProvider client={new QueryClient()}><MobileShellD4 /></QueryClientProvider>);
     const top = document.querySelector("header.d4-mtop")!;
     const lupa = screen.getByRole("button", { name: "Buscar ou ir para" });
     expect(top.contains(lupa)).toBe(true);
-    expect(lupa.nextElementSibling?.className).toContain("d4-mtop-me");
+    // Lote G: lupa, sino (notificações) e perfil, nesta ordem.
+    const sino = lupa.nextElementSibling as HTMLElement | null;
+    expect(sino?.getAttribute("aria-label")).toMatch(/^Notificações/);
+    expect(sino?.nextElementSibling?.className).toContain("d4-mtop-me");
     lupa.focus();
     fireEvent.click(lupa);
     expect(screen.getByRole("dialog", { name: "Buscar ou ir para" })).toBeTruthy();

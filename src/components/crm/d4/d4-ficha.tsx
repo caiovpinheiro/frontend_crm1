@@ -9,6 +9,7 @@
  */
 import * as React from "react";
 import {
+  IconAlertTriangle,
   IconArrowLeft,
   IconChevronDown,
   IconChevronUp,
@@ -357,17 +358,26 @@ export function D4FichaField({
   label,
   required = false,
   empty = false,
+  icon,
   children,
 }: {
   label: string;
+  /** Ícone do tipo antes do rótulo (só a página do negócio, protótipo `.f1-sec-side .f1-k`). */
+  icon?: React.ReactNode;
   /** Asterisco no rótulo. Só quando a API disser que o campo é obrigatório. */
   required?: boolean;
   empty?: boolean;
   children: React.ReactNode;
 }) {
+  // Obrigatório sem valor: a linha fica com o fundo de aviso (protótipo `.f1-row[data-missing]`).
   return (
-    <div className="d4-ficha-fld" data-empty={empty ? "" : undefined}>
+    <div className="d4-ficha-fld" data-empty={empty ? "" : undefined} data-missing={required && empty ? "" : undefined}>
       <dt>
+        {icon ? (
+          <span className="d4-ficha-fld-ic" aria-hidden>
+            {icon}
+          </span>
+        ) : null}
         <span>{label}</span>
         {required ? (
           <>
@@ -380,6 +390,21 @@ export function D4FichaField({
       </dt>
       <dd>{children}</dd>
     </div>
+  );
+}
+
+/** Aviso acima das linhas: "Falta preencher: X" ou "Faltam 2: X, Y" (protótipo `.f1-alert`). Sem pendência, não aparece. */
+export function D4FichaMissingAlert({ labels }: { labels: readonly string[] }) {
+  if (labels.length === 0) return null;
+  const lead = labels.length === 1 ? "Falta preencher: " : `Faltam ${labels.length}: `;
+  return (
+    <p className="d4-ficha-alert" role="status">
+      <IconAlertTriangle aria-hidden />
+      <span>
+        {lead}
+        {labels.join(", ")}
+      </span>
+    </p>
   );
 }
 

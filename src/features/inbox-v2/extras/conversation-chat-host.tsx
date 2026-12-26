@@ -138,6 +138,16 @@ export interface ConversationChatHostProps {
   requireTabulationOnClose?: boolean;
   /** Ações à direita do header, ANTES do kebab (chips, toggles, gaveta…). */
   headerActionsSlot?: ReactNode;
+  /** D4: ações DEPOIS do kebab (Flow: botão "Negócio", como o protótipo `.b-fl-chead`). */
+  d4HeaderTrailingSlot?: ReactNode;
+  /** D4: itens no topo do ⋯ da conversa (recebe a função que fecha o menu). */
+  d4MenuLead?: (close: () => void) => ReactNode;
+  /** D4: texto ao lado do canal, no lugar do Nº (Flow: título do negócio, protótipo `.ix-who`). */
+  d4HeadContext?: string | null;
+  /** D4: canal ao lado do nome, na mesma linha e sem o Nº (página do negócio, protótipo `.b-dconv-who`). */
+  d4HeadInline?: boolean;
+  /** D4: botão Voltar no cabeçalho (Flow no celular, protótipo `.b-fl-back`). */
+  d4OnBack?: () => void;
   /** FAB de ligação. `undefined` = `DealCallButton` quando há `dealId`;
    *  `null` = sem FAB. */
   floatingCallSlot?: ReactNode;
@@ -204,6 +214,11 @@ export function ConversationChatHost({
   departmentId,
   requireTabulationOnClose,
   headerActionsSlot,
+  d4HeaderTrailingSlot,
+  d4MenuLead,
+  d4HeadContext,
+  d4HeadInline = false,
+  d4OnBack,
   floatingCallSlot,
   viewersSlot,
   transferSlot,
@@ -654,11 +669,18 @@ export function ConversationChatHost({
   // D4: linha abaixo do nome no cabeçalho (protótipo `.ix-head`): canal e Nº.
   const d4Head = d4Ui
     ? {
-        sub:
-          contactChannel || conversationNumber != null ? (
+        onBack: d4OnBack,
+        inline: d4HeadInline,
+        sub: d4HeadInline ? (
+          contactChannel ? <D4ChannelChip channel={contactChannel} /> : undefined
+        ) : contactChannel || conversationNumber != null || d4HeadContext ? (
             <>
               {contactChannel ? <D4ChannelChip channel={contactChannel} /> : null}
-              {conversationNumber != null ? (
+              {d4HeadContext ? (
+                <span className="d4-ix-ctx" title={d4HeadContext}>
+                  {d4HeadContext}
+                </span>
+              ) : conversationNumber != null ? (
                 <span className="d4-ix-num" title={`Conversa Nº ${conversationNumber}`}>
                   Nº {conversationNumber}
                 </span>
@@ -713,7 +735,7 @@ export function ConversationChatHost({
   ) : null;
 
   const headerActions =
-    headerActionsSlot || showActionsMenu || d4HeadActions ? (
+    headerActionsSlot || showActionsMenu || d4HeadActions || (d4Ui && d4HeaderTrailingSlot) ? (
       <>
         {headerActionsSlot}
         {d4HeadActions}
@@ -727,6 +749,7 @@ export function ConversationChatHost({
             onSearchInConversation={openSearch}
             onOpenFavorites={openFavorites}
             variant={d4Ui ? "d4" : undefined}
+            d4Lead={d4Ui ? d4MenuLead : undefined}
             d4Footer={
               d4Ui ? (
                 <SignatureMenuRow
@@ -738,13 +761,16 @@ export function ConversationChatHost({
             }
           />
         ) : null}
+        {d4Ui ? d4HeaderTrailingSlot : null}
       </>
     ) : undefined;
 
+  // D4 (Pipeline: Flow e página do negócio): sem botão flutuante de ligar; "Ligar" é o 1º botão das
+  // ações rápidas da ficha (protótipo `.b-qacts`). Quem passa `floatingCallSlot` (Inbox) decide sozinho.
   const callFab =
     floatingCallSlot !== undefined ? (
       floatingCallSlot
-    ) : dealId ? (
+    ) : d4Ui ? null : dealId ? (
       <DealCallButton fab dealId={dealId} phone={contactPhone} contactId={contactId} />
     ) : null;
 

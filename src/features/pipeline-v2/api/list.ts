@@ -25,6 +25,8 @@ export interface DealListItemDto {
   updatedAt: string;
   /** ISO. Mais recente entre alteração do deal e última atividade da conversa. */
   lastInteractionAt?: string | null;
+  /** Tags do negócio (a lista do backend já inclui `tags.tag`). */
+  tags?: { tag: { id: string; name: string; color: string | null } }[];
   contact: {
     id: string;
     name: string;

@@ -1,0 +1,201 @@
+/* Nova interface (D4) · Pipeline (lote P): peças só do Pipeline.
+   Protótipo: d4-rs.css (alças de redimensionar). */
+
+/* ── Alça de redimensionar coluna (d4-grid-resizer.tsx; protótipo `.rs-h`) ──
+   Área de 16 px no meio do vão; pílula 4×40 que cresce a 64 e fica na cor primária no hover, foco e arrasto. */
+.ui-d4 .d4-fl-main { position: relative; }
+.ui-d4 .d4-grid-rs { position: absolute; z-index: 6; top: 0; left: 0; display: grid; place-items: center; width: 16px; height: 100%; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; cursor: col-resize; touch-action: none; -webkit-tap-highlight-color: transparent; transition: background-color var(--d-motion, 200ms) ease; }
+.ui-d4 .d4-grid-rs::before { content: ""; width: 4px; height: 40px; border-radius: 2px; background: color-mix(in oklab, var(--foreground) 16%, transparent); transition: height var(--d-motion, 200ms) ease, background-color var(--d-motion, 200ms) ease; }
+.ui-d4 .d4-grid-rs:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-grid-rs:focus-visible::before, .ui-d4 .d4-grid-rs[data-drag]::before { height: 64px; background: var(--primary); }
+.ui-d4 .d4-grid-rs[data-drag] { background: color-mix(in oklab, var(--primary) 12%, transparent); }
+@media (hover: hover) {
+  .ui-d4 .d4-grid-rs:hover { background: color-mix(in oklab, var(--primary) 12%, transparent); }
+  .ui-d4 .d4-grid-rs:hover::before { height: 64px; background: var(--primary); }
+}
+@media (pointer: coarse) {
+  .ui-d4 .d4-grid-rs { width: 24px; }
+  .ui-d4 .d4-grid-rs::before { height: 48px; }
+}
+/* Fila: a partir de 768 px. Detalhes: a partir de 1024 px (abaixo disso o painel é gaveta). */
+@media (max-width: 767px) {
+  .ui-d4 .d4-grid-rs { display: none; }
+}
+@media (max-width: 1023px) {
+  .ui-d4 .d4-grid-rs[data-rs="flp"] { display: none; }
+}
+
+/* Página do negócio: a alça é a coluna de 16 px da grade (vão total de 20 px), não fica por cima. */
+.ui-d4 .d4-dws-grid > .d4-dws-rs { position: relative; height: auto; align-self: stretch; }
+
+/* Página do negócio carregando: esqueleto no padrão da Lista (d4-skel), na lateral e na conversa. */
+.ui-d4 .d4-dws-skel { display: flex; flex-direction: column; gap: 14px; min-height: 0; padding: 0; overflow: hidden; }
+.ui-d4 .d4-dws-skel-top { display: flex; flex-direction: column; gap: 14px; }
+.ui-d4 .d4-dws-skel-row { display: flex; gap: 8px; }
+.ui-d4 .d4-dws-skel-chat { padding: 16px; }
+
+/* Painel do negócio no Flow (protótipo `.b-fl-panel > .aside`): recuo de 20 px; a rolagem leva o recuo de baixo. */
+.ui-d4 .d4-fl-pnl { padding: 20px 20px 0; }
+.ui-d4 .d4-fl-pnl .d4-ficha-pane { padding: 14px 0 20px; }
+
+/* Topo da fila do Flow (protótipo `.b-fl-qhead` e `.b-fl-qtools`): "Todos 12" e o total à direita (24 px);
+   embaixo, a ordenação na largura da fila e o atualizar de 32×32. */
+.ui-d4 .d4-flq-head { display: flex; flex: none; align-items: center; gap: 8px; min-width: 0; height: 24px; padding: 2px 4px 0; }
+.ui-d4 .d4-flq-title { margin: 0; min-width: 0; overflow: hidden; color: var(--foreground); font: 600 1rem/1.375rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-flq-sum { flex: none; margin: 0 0 0 auto; color: var(--muted-foreground); font: 400 0.75rem/1rem var(--font-sans); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-flq-tools { display: flex; flex: none; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-flq-tools .d4-flq-sort { height: 32px; padding: 0 12px; }
+.ui-d4 .d4-flq-ref { flex: none; width: 32px; height: 32px; padding: 0; }
+.ui-d4 .d4-flq-ref > svg { width: 16px; height: 16px; }
+@media (max-width: 767px) {
+  /* alvo de toque de 44 px sem mudar o desenho */
+  .ui-d4 .d4-flq-tools .d4-flq-sort, .ui-d4 .d4-flq-ref { position: relative; }
+  .ui-d4 .d4-flq-tools .d4-flq-sort::after, .ui-d4 .d4-flq-ref::after { content: ""; position: absolute; inset: -6px 0; }
+}
+
+/* Cabeçalho da conversa no Flow: título do negócio ao lado do canal (protótipo `.ix-who > div > span`). */
+.ui-d4 .d4-ix-who > div > .d4-ix-ctx { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Canal sem pílula: ícone e "WhatsApp" 13/500 em cinza (protótipo `.b-chan`). */
+.ui-d4 .d4-fl-chat .d4-ix-who > div > .d4-channel-chip { height: 22px; padding: 0; background: transparent; font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-fl-chat .d4-ix-who > div > .d4-channel-chip > svg { margin-left: 0; }
+.ui-d4 .d4-fl-chat .d4-ix-who > div > .d4-channel-chip > span { color: var(--muted-foreground); }
+/* Página do negócio: nome 15/22 e canal na mesma linha (protótipo `.b-dconv-who`, gap 2px 8px; `.b-chan` 13/500). */
+.ui-d4 .d4-ix-who[data-inline] { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.ui-d4 .d4-ix-who[data-inline] > h2 { min-width: 0; font: 600 0.9375rem/1.375rem var(--font-sans); }
+.ui-d4 .d4-ix-head .d4-ix-who[data-inline] > div { flex: none; overflow: visible; contain: none; }
+.ui-d4 .d4-ix-who[data-inline] > div > .d4-channel-chip { height: 22px; padding: 0; background: transparent; color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-ix-who[data-inline] > div > .d4-channel-chip > svg { width: 22px; height: 22px; margin-left: 0; padding: 4px; }
+.ui-d4 .d4-ix-who[data-inline] > div > .d4-channel-chip > span { color: var(--foreground); }
+/* Com o painel aberto (conversa ~500 px) o protótipo mantém o avatar, o nome do canal e "Negócio" com texto
+   (no celular, abaixo de 460 px, ficam só os ícones). */
+@container d4conv (min-width: 460px) and (max-width: 500px) {
+  .ui-d4 .d4-fl-chat .d4-ix-head > .d4-avc, .ui-d4 .d4-fl-chat .d4-ix-head > .d4-avatar { display: inline-flex; }
+  .ui-d4 .d4-fl-chat .d4-ix-who > div > .d4-channel-chip { width: auto; justify-content: flex-start; }
+  .ui-d4 .d4-fl-chat .d4-ix-who > div > .d4-channel-chip > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .ui-d4 .d4-fl-chat .d4-ix-side-x { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}
+/* Sem o painel, a conversa vai até a borda (o 3º trilho fechado não deixa o vão de 20 px). */
+@media (min-width: 1024px) {
+  .ui-d4 .d4-fl-main > .d4-fl-aside { grid-row: 1; grid-column: 3; }
+  .ui-d4 .d4-fl-main > .d4-fl-chat { grid-row: 1; grid-column: 2; }
+  .ui-d4 .d4-fl-main:not([data-panel]) > .d4-fl-chat { grid-column: 2 / 4; }
+}
+/* As ações têm largura fixa (como no protótipo); quem encolhe é o nome, com reticências. */
+.ui-d4 .d4-fl-chat .d4-ix-head .d4-ix-acts { flex: none; }
+
+/* Celular com um negócio aberto (protótipo `html[data-immersive]`): sem o cabeçalho do Pipeline e sem a faixa
+   de etapas; a conversa e o painel ocupam a tela (a margem de 8 px fica em globals-v2.css). O Voltar fica no cabeçalho da conversa
+   e no cartão azul do painel (que volta para a conversa). */
+@media (max-width: 767px) {
+  .ui-d4 .d4-fl-host[data-fl-deal] > :first-child { display: none; }
+  .ui-d4 .d4-fl-host[data-fl-deal] .d4-fl-bar { display: none; }
+}
+/* No computador o protótipo não tem Voltar na conversa nem no cartão azul (o painel fecha no ✕). */
+@media (min-width: 768px) {
+  .ui-d4 .d4-fl-chat .d4-ix-head .d4-ix-back, .ui-d4 .d4-fl-aside .d4-hero-back { display: none; }
+}
+
+/* Cartão azul do painel do Flow (protótipo `.b-dhero` no `.b-fl-panel`): botões do topo sem recuo negativo,
+   12 px entre eles; ⋯ e fixar 32×32, Fechar 40×40 tingido, ícones 20. No celular: Voltar 44×44, ⋯ e fixar 44×36. */
+.ui-d4 .d4-fl-aside .d4-hero-tools { margin: 0; }
+.ui-d4 .d4-fl-aside .d4-hero-acts { gap: 12px; }
+.ui-d4 .d4-fl-aside .d4-hero-acts .d4-btn[data-variant="icon"] { width: 32px; height: 32px; }
+.ui-d4 .d4-fl-aside .d4-hero-acts .d4-btn[aria-pressed="true"] { background: color-mix(in oklab, var(--d4-hero-fg) 18%, transparent); }
+.ui-d4 .d4-fl-aside .d4-hero-acts > button.d4-btn:last-child { width: 40px; height: 40px; background: color-mix(in oklab, var(--d4-hero-fg) 14%, transparent); }
+.ui-d4 .d4-fl-aside .d4-hero-tools svg { width: 20px; height: 20px; }
+@media (max-width: 767px) {
+  .ui-d4 .d4-fl-aside .d4-hero-tools > .d4-hero-back { width: 44px; height: 44px; margin-left: 0; }
+  .ui-d4 .d4-fl-aside .d4-hero-acts .d4-btn[data-variant="icon"] { width: 44px; height: 36px; }
+  .ui-d4 .d4-fl-aside .d4-hero-acts > button.d4-btn:last-child { width: 40px; height: 40px; background: transparent; }
+  /* Protótipo a 412 (`.aside-head` com quebra, row-gap 6): título 6 px abaixo dos botões de 44, sem espaço entre
+     título e legenda, 16 px embaixo. A linha dos botões ocupa 38 px e o botão de 44 desce no vão (sem margem negativa). */
+  .ui-d4 .d4-fl-aside .d4-hero { padding-bottom: 16px; }
+  .ui-d4 .d4-fl-aside .d4-hero-tools { height: 38px; align-items: flex-start; }
+  .ui-d4 .d4-fl-aside .d4-hero-top { gap: 0; }
+}
+
+/* Card do Kanban · campos do card (protótipo `.f1-chips`/`.f1-chip`, d4-f1.css l.71–75 e d4-b.css l.1060, 1111, 1123–1125):
+   linha de 22 px sem quebra; chip com fundo de campo, ícone cinza, "Nome:" cinza que encurta e o valor sempre à vista.
+   Só aparece com `cardFields` do board (ponto de backend); fora da conta da altura mínima do card.
+   Os 2 chips dividem a linha (no máximo metade cada, como no protótipo a 1440): o rótulo corta com reticências
+   ("Númer… 60", "Decis… Sim") e o 2º chip fica colado no 1º. */
+.ui-d4 .d4-deal > .d4-kc-flds { display: flex; flex-wrap: nowrap; gap: 4px 6px; min-width: 0; height: 22px; overflow: hidden; }
+.ui-d4 .d4-kc-fld { display: inline-flex; flex: 0 1 auto; align-items: center; gap: 4px; min-width: 0; max-width: calc(50% - 3px); height: 22px; padding: 0 8px; box-sizing: border-box; overflow: hidden; border-radius: var(--radius-tag, 8px); background: var(--d-field); color: var(--foreground); font: 500 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-kc-fld:only-child { max-width: 100%; }
+.ui-d4 .d4-kc-fld > svg { flex: none; width: 16px; height: 16px; color: var(--muted-foreground); }
+.ui-d4 .d4-kc-fld-k { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); font-weight: 400; }
+.ui-d4 .d4-kc-fld-v { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (min-width: 761px) and (pointer: fine) {
+  .ui-d4 .d4-deal > .d4-kc-flds { height: 20px; }
+  .ui-d4 .d4-kc-fld { height: 20px; padding: 0 6px; font-size: 0.6875rem; }
+  .ui-d4 .d4-kc-fld > svg { width: 14px; height: 14px; }
+}
+
+/* ── Lista (protótipo `#/pipeline/list`, SPEC-PIPELINE §2.1): sempre em 2 linhas fora do celular ──
+   Linha 1: título, funil e resumo | "Novo negócio" e ⋯. Linha 2: busca, Filtrar, Período, Filtros salvos,
+   Cards | Tabela | (à direita) Kanban · Flow · Lista. Os controles da linha 2 levam texto (≥ 1280). */
+@media (min-width: 761px) {
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-bar { display: contents; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-id { grid-column: 1; grid-row: 1; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-do { grid-column: 2; grid-row: 1; justify-self: end; margin-left: 0; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-find { grid-column: 1; grid-row: 2; justify-content: flex-start; min-width: 0; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-modes { grid-column: 2; grid-row: 2; }
+  /* a área da busca leva também o Filtrar (103 + 8): a busca fica com 375 a 1440 e 420 a partir de ~1620 */
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-search { flex: 0 1 auto; width: calc(min(420px, 26vw) + 111px); min-width: 200px; max-width: none; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-psum { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: nowrap; }
+}
+@media (min-width: 1280px) {
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-find .d4-per-trigger.d4-btn { position: static; width: auto; padding: 0 18px; gap: 8px; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-find .d4-per-trigger.d4-btn > span,
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-pipe-views.d4-seg > .d4-seg-item > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-find .d4-pipe-tool.d4-btn > .d4-pipe-tool-l { display: inline; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-find .d4-pipe-tool.d4-btn { width: auto; gap: 8px; padding: 0 18px; font: 500 0.875rem/1.25rem var(--font-sans); }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-pipe-views.d4-seg > .d4-seg-item { width: auto; padding: 0 14px; }
+}
+/* Cards | Tabela (protótipo `.b-lview`): seg com texto; no celular some (a lista é sempre de cartões). */
+.ui-d4 .d4-lview.d4-seg { flex: none; height: 40px; }
+.ui-d4 .d4-lview.d4-seg > .d4-seg-item { gap: 6px; padding: 0 14px; }
+.ui-d4 .d4-lview.d4-seg > .d4-seg-item > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-pipe-head.d4-pipe-list .d4-lst-sv { display: inline-flex; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-lview { display: none; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-lst-sv .d4-pipe-tool { width: 44px; height: 44px; }
+}
+
+/* Linha-cartão da Lista: tags embaixo do título (protótipo `.b-deal-tags`, 28 px com o "+" de 28). */
+.ui-d4 .d4-dl .d4-dl-tags { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; min-width: 0; height: 28px; margin-top: 6px; }
+.ui-d4 .d4-dl .d4-dl-tags .d4-btn[data-variant="icon"] { width: 28px; height: 28px; }
+/* "⋯" da linha só no hover, no foco ou com o menu aberto (protótipo `.b-rowact`, só com mouse). */
+@media (hover: hover) and (pointer: fine) {
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] [data-d4-col="actions"] > * { opacity: 0; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"]:hover [data-d4-col="actions"] > *,
+  .ui-d4 .d4-dl > [data-d4-part="list-row"]:focus-within [data-d4-col="actions"] > *,
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] [data-d4-col="actions"] > [aria-expanded="true"],
+  .ui-d4 .d4-dl > [data-d4-part="list-row"] [data-d4-col="actions"] > :has([aria-expanded="true"]) { opacity: 1; }
+}
+
+/* Lista: abas 12 px abaixo da barra e o cabeçalho da tabela 33 px abaixo das abas (protótipo: abas y 120, th y 197 a 1440). */
+@media (min-width: 761px) {
+  .ui-d4 .d4-lst-tabs { margin-top: 12px; }
+  .ui-d4 .d4-dl { padding-top: 28px; }
+}
+/* Contato na linha: nome 14/400 (protótipo `td:nth-child(3) .b-cell-t > span`). */
+.ui-d4 .d4-dl .d4-list-contact .d4-list-title { font-weight: 400; }
+/* Celular (protótipo d4-dl.css): sem a coluna Status (aba Abertos) o "⋯" sobe para a linha da etapa;
+   o "+" das tags ganha 44×36 de toque; as abas ficam 12 px abaixo da busca. */
+@media (max-width: 760px) {
+  .ui-d4 .d4-lst-tabs { margin-top: 12px; }
+  .ui-d4 .d4-dl > [data-d4-part="list-row"]:not(:has(> [data-d4-col="status"])) > [data-d4-col="actions"] { grid-row: 2; }
+  .ui-d4 .d4-dl .d4-dl-tags { height: 36px; }
+  .ui-d4 .d4-dl .d4-dl-tags .d4-btn[data-variant="icon"] { width: 44px; height: 36px; }
+}
+
+/* Inbox no celular: folha do negócio sobre a conversa (protótipo `aside.b-ix-aside` a 412: fixa em x 100, 12 px
+   do topo e da base, 300 de largura, raio 28, sombra de sobreposição, sem fundo escuro). */
+.ui-d4 .d4-ix-msheet { position: fixed; top: 12px; bottom: 12px; left: max(12px, calc(100vw - 312px)); right: 12px; z-index: 45; display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-radius: 28px; background: var(--card); box-shadow: var(--elev-4); }
+.ui-d4 .d4-ix-msheet > * { flex: 1 1 auto; min-height: 0; }
+/* dentro da folha, a ficha tem os 20 px e o raio 28 do protótipo (o celular comum usa 14/20) */
+.ui-d4 .d4-ix-msheet .d4-ficha[data-d4-part="cas-in"] { padding: 20px; border-radius: 28px; box-shadow: none; }
+/* "Criado em" na linha: 14/400 na cor do texto (protótipo `td:nth-child(8)`), não o cinza de legenda. */
+.ui-d4 .d4-dl [data-d4-col="createdAt"] > .d4-meta { color: var(--foreground); font: 400 0.875rem/1.25rem var(--font-sans); }

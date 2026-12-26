@@ -1,6 +1,8 @@
 "use client";
 
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import * as React from "react";
 import { toast } from "sonner";
 import {
@@ -331,6 +333,7 @@ export function ReportsD4(props: ReportsD4Props) {
           title="Relatórios"
           hint="Vendas, atendimento e custos de mensagens. Mensagens e custos: apenas canal Meta Cloud API (mensagens via Baileys QR não aparecem aqui)."
           subtitle={`Dados de ${scopeLabel.toLowerCase()} · ${periodLong(props.from, props.to)}`}
+          tools={<D4Cmdk />}
           primary={
             <button
               type="button"
@@ -380,7 +383,7 @@ export function ReportsD4(props: ReportsD4Props) {
             value={{ from: props.from, to: props.to }}
             onChange={(p) => props.onPeriodChange(p)}
           />
-          <span title="Dado pendente: a API só entrega a organização inteira" className="d4-rp-scope-tip">
+          <D4Tip label="Dado pendente: a API só entrega a organização inteira" side="bottom" hold holdClassName="d4-rp-scope-tip">
             <D4Select
               aria-label="Escopo dos dados (dado pendente: a API só entrega a organização inteira)"
               value="org"
@@ -388,7 +391,7 @@ export function ReportsD4(props: ReportsD4Props) {
               className="d4-rp-scope"
               options={[{ value: "org", label: scopeLabel }]}
             />
-          </span>
+          </D4Tip>
         </div>
         {tab === "financeiro" && !props.denied ? (
           <div className="d4-rp-syncrow">

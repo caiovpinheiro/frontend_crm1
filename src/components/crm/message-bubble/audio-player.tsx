@@ -13,6 +13,7 @@ import { apiUrl } from "@/lib/api"
 import { isImmediateMediaSrc } from "@/components/crm/lazy-chat-media"
 import { AudioWaveform } from "@/components/inbox/audio-waveform"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 
 /**
  * MP3 convertido pelo backend (`GET /api/media/audio-mp3?url=&name=`) —
@@ -353,16 +354,17 @@ export function AudioPlayer({
               >
                 {rate}x
               </button>
-              <button
-                type="button"
-                onClick={downloadAudio}
-                disabled={downloading}
-                className="d4-aud-dl"
-                aria-label="Baixar áudio"
-                title="Baixar áudio"
-              >
-                {downloading ? <IconLoader2 aria-hidden className="animate-spin" /> : <IconDownload aria-hidden />}
-              </button>
+              <D4Tip label="Baixar áudio">
+                <button
+                  type="button"
+                  onClick={downloadAudio}
+                  disabled={downloading}
+                  className="d4-aud-dl"
+                  aria-label="Baixar áudio"
+                >
+                  {downloading ? <IconLoader2 aria-hidden className="animate-spin" /> : <IconDownload aria-hidden />}
+                </button>
+              </D4Tip>
             </span>
           </div>
         ) : null}

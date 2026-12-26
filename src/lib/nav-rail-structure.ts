@@ -1,4 +1,4 @@
-import { BrainCircuit, Grip, Megaphone, Network, Zap, type LucideIcon } from "lucide-react";
+import { BarChart3, BrainCircuit, Grip, Megaphone, Phone, type LucideIcon } from "lucide-react";
 
 import {
   grantsNavPermission,
@@ -12,7 +12,7 @@ import {
  * rótulo, quem entra em qual grupo e que item acende em cada rota.
  *
  * Nome, rota, ícone e permissão continuam em `sidebar-catalog.ts`; aqui só há
- * posição. Item do catálogo sem lugar definido cai em "Aplicativos" — nunca some.
+ * posição. Item do catálogo sem lugar definido cai no fim do "Mais" — nunca some.
  */
 
 /** O mínimo para desenhar um destino da barra. */
@@ -33,6 +33,8 @@ interface RailExtra extends RailLink {
   requiredPermission: string;
   /** Widget que precisa estar ativo na empresa. */
   requiredWidgetSlug?: string;
+  /** Rota aberta a todo usuário logado (sem guard nem permissão própria, como /reports hoje). */
+  openToAll?: boolean;
 }
 
 export const RAIL_EXTRAS: readonly RailExtra[] = [
@@ -45,6 +47,24 @@ export const RAIL_EXTRAS: readonly RailExtra[] = [
     requiredPermission: "campaign:view",
   },
   {
+    key: "reports",
+    title: "Relatórios",
+    href: "/reports",
+    icon: BarChart3,
+    description: "Vendas, atendimento e custos de mensagens.",
+    requiredPermission: "",
+    openToAll: true,
+  },
+  {
+    key: "calls",
+    title: "Ligações",
+    href: "/widgets/calls",
+    icon: Phone,
+    description: "Histórico de ligações.",
+    requiredPermission: "nav:widgets",
+    requiredWidgetSlug: "calls_history",
+  },
+  {
     key: "ai-agents",
     title: "Agentes de IA",
     href: "/ai-agents-v2",
@@ -55,8 +75,19 @@ export const RAIL_EXTRAS: readonly RailExtra[] = [
   },
 ];
 
-/** Operação diária: sempre à vista, com rótulo. */
-export const RAIL_PRIMARY_KEYS: readonly string[] = ["dashboard", "pipeline", "inbox", "contacts", "activities"];
+/**
+ * Trilho do protótipo (variação A, decisão do coordenador de 24/12): os sete
+ * destinos do dia a dia sempre à vista, com rótulo; o resto vai para "Mais".
+ */
+export const RAIL_PRIMARY_KEYS: readonly string[] = [
+  "dashboard",
+  "pipeline",
+  "inbox",
+  "contacts",
+  "activities",
+  "team-chat",
+  "automations",
+];
 
 export interface RailGroupDef {
   id: string;
@@ -65,18 +96,29 @@ export interface RailGroupDef {
   keys: readonly string[];
 }
 
+/** "Mais": blocos na ordem do protótipo (#dlg-mais). Item sem lugar vai para o fim, nunca some. */
 export const RAIL_GROUPS: readonly RailGroupDef[] = [
-  { id: "automation", title: "Automação", icon: Zap, keys: ["automations", "campaigns", "distribution"] },
-  { id: "ai", title: "Inteligência Artificial", icon: BrainCircuit, keys: ["ai-agents"] },
-  { id: "organization", title: "Organização", icon: Network, keys: ["companies", "demands", "logs"] },
   {
-    id: "apps",
-    title: "Aplicativos",
+    id: "more",
+    title: "Mais",
     icon: Grip,
-    keys: ["team-chat", "email", "bwipo-keeps", "whatsapp-groups", "widgets"],
+    keys: [
+      "companies",
+      "email",
+      "bwipo-keeps",
+      "campaigns",
+      "reports",
+      "calls",
+      "ai-agents",
+      "demands",
+      "distribution",
+      "logs",
+      "whatsapp-groups",
+      "widgets",
+    ],
   },
 ];
-const FALLBACK_GROUP_ID = "apps";
+const FALLBACK_GROUP_ID = "more";
 
 export interface RailGroup extends Omit<RailGroupDef, "keys"> {
   links: RailLink[];
@@ -90,6 +132,7 @@ export interface RailStructure {
 /** Destinos extras que esta pessoa pode abrir. Sem as permissões carregadas, nenhum. */
 export function visibleRailExtras(viewer: {
   isSuperAdmin?: boolean;
+  role?: string | null;
   permissions?: readonly string[];
   activeWidgetSlugs?: readonly string[];
   prefs?: readonly SidebarItemPreference[] | null;
@@ -98,6 +141,7 @@ export function visibleRailExtras(viewer: {
     if (extra.requiredWidgetSlug && !viewer.activeWidgetSlugs?.includes(extra.requiredWidgetSlug)) return false;
     // O backend conhece "campaigns" no menu do papel: se lá estiver desligado, vale.
     if (viewer.prefs?.some((p) => p.key === extra.key && p.enabled === false)) return false;
+    if (extra.openToAll) return true;
     return Boolean(viewer.isSuperAdmin) || grantsNavPermission(viewer.permissions, extra.requiredPermission);
   });
 }

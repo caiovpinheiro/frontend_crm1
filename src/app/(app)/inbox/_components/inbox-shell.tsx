@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { IconChevronLeft, IconX } from "@tabler/icons-react";
 
 import { ColumnResizer } from "@/components/crm/column-resizer";
@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/crm/page-header";
 import type { InboxMobilePaneTab } from "@/features/inbox-v2/hooks/use-inbox-mobile-pane";
 import type { ViewportLayout } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
+import { useBackCloses } from "@/components/crm/d4/d4-sheet";
 
 import {
   InboxCollapseHeaderButton,
@@ -17,6 +18,32 @@ import {
   InboxMobilePaneToggle,
 } from "./inbox-header-controls";
 import { InboxPageHeadD4 } from "./inbox-page-head-d4";
+
+/** D4 no celular: folha do negócio sobre a conversa (protótipo `aside.b-ix-aside`). Esc fecha e devolve o foco. */
+function InboxMobileDealSheetD4({ onClose, children }: { onClose: () => void; children: React.ReactNode }) {
+  // Voltar do Android/navegador fecha a folha (mesma peça das outras janelas D4).
+  useBackCloses(onClose);
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  }, [onClose]);
+  // Uma vez por abertura: Esc fecha; ao fechar, o foco volta a quem abriu (o botão Negócio).
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeRef.current();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      if (opener?.isConnected) opener.focus();
+    };
+  }, []);
+  return (
+    // Sem landmark próprio: a ficha de dentro já é o <aside> "Detalhes do contato".
+    <div className="d4-ix-msheet">{children}</div>
+  );
+}
 
 /**
  * Tablet (768–1023 px): lista + conversa lado a lado; o contato abre numa
@@ -185,6 +212,9 @@ export function InboxShell({
 }) {
   const isDesktop = layout === "desktop";
   const isTablet = layout === "tablet";
+  // D4: a coluna de conteúdo é o único <main> da página (a conversa vira
+  // região rotulada). A interface atual segue com <div>.
+  const Main = d4Header ? "main" : "div";
   // Gate em `headerHydrated`: o default é `headerCollapsed=false`, então
   // sem gate o pill nunca aparecia indevidamente — MAS, se por qualquer
   // razão o default virasse `true` ou o SSR divergisse do client, o pill
@@ -216,7 +246,7 @@ export function InboxShell({
           }}
         >
           {navRail}
-          <div
+          <Main
             className={cn(
               "relative flex min-h-0 min-w-0 flex-col overflow-hidden",
               d4Header && "d4-ix-page",
@@ -248,7 +278,7 @@ export function InboxShell({
               drawerOpen={tabletDrawerOpen}
               onDrawerChange={onTabletDrawerChange}
             />
-          </div>
+          </Main>
           {expandHeaderBtn}
           {templateModal}
           {extraDialogs}
@@ -261,13 +291,20 @@ export function InboxShell({
     // da conversa (com Voltar) e o fio; a barra do topo e a de baixo já
     // somem pelo `useMobileChatChrome` do chat. O painel do negócio segue
     // o layout atual (com o seletor Chat/Negócio para voltar).
-    if (!isDesktop && d4Header && hasActiveConversation && mobilePaneTab === "chat") {
+    // O negócio abre como folha sobre a conversa (protótipo `#ix-aside`: fixa, 300 px, a 100 px da
+    // esquerda), sem fundo escuro; Fechar, Esc e o Voltar da conversa fecham a folha.
+    if (!isDesktop && d4Header && hasActiveConversation) {
       return (
         <div className="v2-screen relative grid grid-cols-[var(--nav-rail-w,72px)_minmax(0,1fr)] overflow-hidden">
           {navRail}
-          <div className="d4-ix-mconv relative flex min-h-0 min-w-0 flex-col overflow-hidden">
+          <main className="d4-ix-mconv relative flex min-h-0 min-w-0 flex-col overflow-hidden">
+            {/* Protótipo: com a conversa aberta o título "Inbox" some da tela, mas fica para o leitor de tela. */}
+            <h1 className="d4-sr">{d4Header.title}</h1>
             {chat}
-          </div>
+          </main>
+          {mobilePaneTab === "negocio" ? (
+            <InboxMobileDealSheetD4 onClose={() => setMobilePaneTab("chat")}>{aside}</InboxMobileDealSheetD4>
+          ) : null}
           {templateModal}
           {extraDialogs}
         </div>
@@ -277,7 +314,7 @@ export function InboxShell({
       return (
         <div className="v2-screen relative grid grid-cols-[var(--nav-rail-w,72px)_minmax(0,1fr)] overflow-hidden">
           {navRail}
-          <div
+          <Main
             className={cn(
               "relative flex min-h-0 min-w-0 flex-col overflow-hidden",
               d4Header && !hasActiveConversation && "d4-ix-page",
@@ -322,7 +359,7 @@ export function InboxShell({
                 </div>
               </div>
             )}
-          </div>
+          </Main>
           {expandHeaderBtn}
           {templateModal}
           {extraDialogs}
@@ -340,7 +377,7 @@ export function InboxShell({
         }}
       >
         {navRail}
-        <div
+        <Main
           className={cn(
             "relative flex min-h-0 min-w-0 flex-col overflow-hidden",
             d4Header && "d4-ix-page",
@@ -397,7 +434,7 @@ export function InboxShell({
               {aside}
             </div>
           </div>
-        </div>
+        </Main>
         {expandHeaderBtn}
         {templateModal}
         {extraDialogs}

@@ -19,6 +19,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   IconArrowLeft,
   IconBriefcase as Briefcase,
+  IconDots,
   IconEye,
   IconEyeOff,
   IconLayoutSidebarRight,
@@ -44,7 +45,11 @@ import { DealViewersStack } from "@/components/crm/deal-viewers-stack";
 import { dealDetailKey } from "@/features/pipeline-v2/hooks/use-deal-detail";
 import { StageRibbon } from "@/components/sales-hub/stage-ribbon";
 import { flowStageToneD4 } from "@/components/sales-hub/deal-queue-item-d4";
-import { D4State } from "@/components/crm/d4";
+import { D4OwnerEmptyPill, D4OwnerPill, D4State } from "@/components/crm/d4";
+import { useCan } from "@/hooks/use-my-permissions";
+import { AssigneePopover } from "@/features/pipeline-v2/extras/assignee-popover";
+import { D4GridResizer } from "@/components/crm/d4/d4-grid-resizer";
+import { DealActionsMenu } from "@/features/pipeline-v2/extras/actions-menu";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { HubDealStageD4 } from "@/components/crm/deal-slots-d4";
 import { DealTagsD4 } from "@/features/pipeline-v2/extras/deal-tags-d4";
@@ -370,6 +375,11 @@ export function SalesHubView({
     null,
   );
   const [detailsOpen, setDetailsOpen] = useState(false);
+  // D4: "Mover de etapa" e "Trocar responsável" do menu do negócio abrem os seletores do cartão azul.
+  const [stageMenuRequest, setStageMenuRequest] = useState(0);
+  const [ownerMenuRequest, setOwnerMenuRequest] = useState(0);
+  const canTransferOwner = useCan("deal:transfer_owner");
+  const canEditDeal = useCan("deal:edit");
   const [asidePinned, setAsidePinned] = useState(false);
 
   const [pickedConversationId, setPickedConversationId] = useState<
@@ -871,7 +881,7 @@ export function SalesHubView({
       tabIndex={-1}
     >
       {d4 ? (
-        // Uma linha só: etapas (rolam) | total da seleção, ordenação e atualizar.
+        // Protótipo `.b-fl-rib`: só as etapas; total, ordenação e atualizar ficam no topo da fila.
         <div className="d4-fl-bar">
           <StageRibbon
             stages={funnelStages}
@@ -882,25 +892,6 @@ export function SalesHubView({
             d4
             selectedValue={formatCurrency(queueStageHeader.totalValue)}
           />
-          <div className={cn("d4-fl-tools", activeDeal && "max-md:hidden")}>
-            <p className="d4-flq-sum" title={`Valor total em ${queueStageHeader.name}`}>
-              <span className="d4-flq-sum-l">Total<span className="d4-sr"> em {queueStageHeader.name}:</span></span>{" "}
-              {formatCurrency(queueStageHeader.totalValue)}
-            </p>
-            <DealQueueSortMenu sortMode={sortMode} onSortModeChange={onSortModeChange} compact />
-            {onRefreshQueue ? (
-              <button
-                type="button"
-                className="d4-btn d4-ix-tool"
-                aria-label={queueRefreshing ? "Sincronizando fila…" : "Atualizar fila"}
-                title={queueRefreshing ? "Sincronizando fila…" : "Atualizar fila"}
-                onClick={onRefreshQueue}
-                disabled={queueRefreshing}
-              >
-                <IconRefresh aria-hidden className={queueRefreshing ? "animate-spin" : undefined} />
-              </button>
-            ) : null}
-          </div>
         </div>
       ) : (
         <StageRibbon
@@ -956,8 +947,33 @@ export function SalesHubView({
           aria-busy={d4 && queueRefreshing ? true : undefined}
         >
           {d4 ? (
-            // Nome e contagem já estão na etapa marcada: aqui só o título para o leitor de tela.
-            <h2 className="d4-sr d4-flq-title">{queueStageHeader.name}</h2>
+            // Protótipo `.b-fl-qhead` + `.b-fl-qtools`: "Todos 12" e o total; embaixo, ordenação e atualizar.
+            <>
+              <header className="d4-flq-head">
+                <h2 className="d4-flq-title">{queueStageHeader.name}</h2>
+                <span className="d4-count">{queueStageHeader.count}</span>
+                <p className="d4-flq-sum" title={`Valor total em ${queueStageHeader.name}`}>
+                  <span className="d4-sr">Total em {queueStageHeader.name}: </span>
+                  {formatCurrency(queueStageHeader.totalValue)}
+                </p>
+              </header>
+              <div className="d4-flq-tools">
+                <DealQueueSortMenu sortMode={sortMode} onSortModeChange={onSortModeChange} fullWidth />
+                {onRefreshQueue ? (
+                  <button
+                    type="button"
+                    className="d4-btn d4-flq-ref"
+                    data-variant="ghost"
+                    aria-label={queueRefreshing ? "Sincronizando fila…" : "Atualizar fila"}
+                    title={queueRefreshing ? "Sincronizando fila…" : "Atualizar fila"}
+                    onClick={onRefreshQueue}
+                    disabled={queueRefreshing}
+                  >
+                    <IconRefresh aria-hidden className={queueRefreshing ? "animate-spin" : undefined} />
+                  </button>
+                ) : null}
+              </div>
+            </>
           ) : (
           <header className="relative shrink-0 border-b border-[var(--glass-border-subtle)] bg-[var(--glass-bg-strong)] px-3 py-2.5 backdrop-blur">
             <div className="flex items-center justify-between gap-2">
@@ -1044,6 +1060,11 @@ export function SalesHubView({
           />
         </div>
 
+        {/* D4: alça entre a fila e a conversa (protótipo `d4-rs.js`, 280–560; a conversa fica com 400 px ou mais). */}
+        {d4 ? (
+          <D4GridResizer k="flq" side="end" min={280} max={560} col=".d4-flq-col" chat=".d4-fl-chat" label="Redimensionar fila de negócios" />
+        ) : null}
+
         {/* Coluna 2 — Chat. Sem deal: empty state (fila continua ~300px).
             Com deal: conversa; com CRM: [fila | chat | aside].
             No mobile, detalhes abertos escondem o chat p/ a aside ocupar a tela. */}
@@ -1051,21 +1072,15 @@ export function SalesHubView({
           onMouseLeave={handleChatPaneMouseLeave}
           className={cn(
             d4
-              ? "d4-dws-c d4-fl-chat flex min-h-0 min-w-0 flex-col overflow-hidden"
+              ? "d4-fl-chat flex min-h-0 min-w-0 flex-col overflow-hidden"
               : "flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--glass-border-subtle)] bg-[var(--glass-bg)] shadow-[var(--glass-shadow-sm)] backdrop-blur-md",
             // Mobile: sem deal a fila ocupa a tela; com deal o chat entra.
             !activeDeal && "hidden md:flex",
             detailsOpen && activeDeal && "max-md:hidden",
           )}
         >
-          {activeDeal && d4 ? (
-            <div className="d4-fl-mback md:hidden">
-              <button type="button" className="d4-btn" data-variant="ghost" onClick={handleDeselectDeal}>
-                <IconArrowLeft aria-hidden />
-                Voltar para a fila
-              </button>
-            </div>
-          ) : activeDeal ? (
+          {/* D4: no celular o Voltar fica no cabeçalho da conversa (protótipo `.b-fl-back`). */}
+          {activeDeal && d4 ? null : activeDeal ? (
             <div className="flex shrink-0 items-center gap-1 border-b border-[var(--glass-border-subtle)] bg-[var(--glass-bg)] px-2 py-1.5 md:hidden">
               <button
                 type="button"
@@ -1141,21 +1156,47 @@ export function SalesHubView({
               onConversationReopened={handleConversationReopened}
               onResolved={handleConversationResolved}
               searchControlRef={chatSearchRef}
+              d4OnBack={d4 ? handleDeselectDeal : undefined}
+              d4HeadContext={d4 ? (activeDeal?.title ?? detailDeal?.name ?? null) : null}
+              d4MenuLead={
+                // D4: "Ocultar eventos" já está no ⋯ (mesmo hook); aqui só "Conversas do contato".
+                d4 && contactConversations.length > 1
+                  ? (close) => (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        aria-haspopup="dialog"
+                        className="d4-menu-item"
+                        onClick={() => {
+                          close();
+                          setConvListOpen(true);
+                        }}
+                      >
+                        <MessagesIcon aria-hidden />
+                        <span>Conversas do contato</span>
+                      </button>
+                    )
+                  : undefined
+              }
+              d4HeaderTrailingSlot={
+                d4 ? (
+                  <button
+                    type="button"
+                    className="d4-btn d4-ix-side"
+                    aria-pressed={detailsOpen}
+                    title="Detalhes do negócio"
+                    onClick={() => setDetailsOpen((v) => !v)}
+                  >
+                    <IconLayoutSidebarRight aria-hidden />
+                    <span className="d4-ix-side-x">Negócio</span>
+                    <span className="d4-sr"> (detalhes do negócio)</span>
+                  </button>
+                ) : null
+              }
               headerActionsSlot={
                 <>
-                  {d4 ? (
-                    <button
-                      type="button"
-                      className="d4-btn d4-ix-tool"
-                      data-variant="ghost"
-                      aria-label={hideEvents ? "Mostrar eventos" : "Ocultar eventos"}
-                      title={hideEvents ? "Mostrar eventos" : "Ocultar eventos"}
-                      aria-pressed={hideEvents}
-                      onClick={toggleHideEvents}
-                    >
-                      {hideEvents ? <IconEyeOff aria-hidden /> : <IconEye aria-hidden />}
-                    </button>
-                  ) : (
+                  {/* D4: "Ocultar eventos" fica só no ⋯ da conversa (protótipo `cv-menu`). */}
+                  {d4 ? null : (
                   <TooltipHost
                     label={hideEvents ? "Mostrar eventos" : "Ocultar eventos"}
                     side="bottom"
@@ -1195,19 +1236,8 @@ export function SalesHubView({
                       ""
                     }
                   />
-                  {contactConversations.length > 1 && d4 ? (
-                    <button
-                      type="button"
-                      className="d4-btn d4-ix-tool"
-                      data-variant="ghost"
-                      aria-label="Conversas do contato"
-                      title="Conversas do contato"
-                      aria-haspopup="dialog"
-                      onClick={() => setConvListOpen(true)}
-                    >
-                      <MessagesIcon aria-hidden />
-                    </button>
-                  ) : contactConversations.length > 1 ? (
+                  {/* D4: "Conversas do contato" vai para o ⋯ da conversa. */}
+                  {d4 ? null : contactConversations.length > 1 ? (
                     <TooltipHost label="Conversas do contato" side="bottom">
                       <button
                         type="button"
@@ -1219,19 +1249,7 @@ export function SalesHubView({
                       </button>
                     </TooltipHost>
                   ) : null}
-                  {d4 ? (
-                    <button
-                      type="button"
-                      className="d4-btn d4-ix-side"
-                      aria-pressed={detailsOpen}
-                      title="Detalhes do negócio"
-                      onClick={() => setDetailsOpen((v) => !v)}
-                    >
-                      <IconLayoutSidebarRight aria-hidden />
-                      <span className="d4-ix-side-x">Negócio</span>
-                      <span className="d4-sr"> (detalhes do negócio)</span>
-                    </button>
-                  ) : (
+                  {d4 ? null : (
                   <TooltipHost label="Detalhes do negócio" side="bottom">
                     <button
                       type="button"
@@ -1259,6 +1277,10 @@ export function SalesHubView({
             sem Sheet/scrim. Abre via briefcase ou mouse leave na borda direita.
             Mantida montada com deal ativo p/ slide-out (track 0 + transform)
             antes do colapso; no mobile some do fluxo quando fechada. */}
+        {/* D4: alça entre a conversa e os detalhes (320–560), só com o painel aberto. */}
+        {d4 && activeDeal && detailsOpen ? (
+          <D4GridResizer k="flp" side="start" min={320} max={560} col=".d4-fl-aside" chat=".d4-fl-chat" label="Redimensionar detalhes do negócio" onMouseEnter={handleAsideMouseEnter} onMouseLeave={handleAsideMouseLeave} />
+        ) : null}
         {activeDeal ? (
           <aside
             className={cn(
@@ -1310,6 +1332,7 @@ export function SalesHubView({
                       stages={stages}
                       pipelineId={pipelineId}
                       statusFilter={statusFilter}
+                      openRequest={stageMenuRequest}
                     />
                     ) : (
                     <HubStageDropdown
@@ -1364,11 +1387,54 @@ export function SalesHubView({
                   );
                 })()}
                 customFieldsSlot={customFieldsSlot}
+                // D4 (protótipo `[data-b=deal-owner]`): responsável no cartão azul do painel, como na página do negócio.
+                ownerSlot={
+                  d4 ? (
+                    <AssigneePopover
+                      dealId={activeDeal.id}
+                      currentOwnerId={activeDeal.owner?.id ?? null}
+                      currentOwnerName={activeDeal.owner?.name ?? null}
+                      pipelineId={pipelineId}
+                      statusFilter={statusFilter}
+                      openRequest={ownerMenuRequest}
+                      trigger={
+                        activeDeal.owner?.name ? (
+                          <D4OwnerPill
+                            trigger
+                            name={activeDeal.owner.name}
+                            seed={activeDeal.owner.id}
+                            imageUrl={activeDeal.owner.avatarUrl ?? null}
+                          />
+                        ) : (
+                          <D4OwnerEmptyPill />
+                        )
+                      }
+                    />
+                  ) : undefined
+                }
                 contactFieldConfigSlot={contactFieldConfigSlot}
                 dealFieldConfigSlot={dealFieldConfigSlot}
                 headerActionsSlot={
                   d4 ? (
                     <>
+                      {/* Protótipo `[data-b=deal-menu]`: o menu do negócio no painel do Flow, com
+                          "Marcar como ganho/perdido" (o Flow não tem botões Ganho/Perdido soltos). */}
+                      <DealActionsMenu
+                        variant="d4"
+                        dealId={activeDeal.id}
+                        currentStatus={activeDeal.status ?? "OPEN"}
+                        pipelineId={pipelineId}
+                        statusFilter={statusFilter}
+                        onOpen={onOpenFullDeal ? () => onOpenFullDeal(activeDeal.id) : undefined}
+                        onMoveStage={activeDeal.stageId ? () => setStageMenuRequest((n) => n + 1) : undefined}
+                        onChangeOwner={canTransferOwner || (canEditDeal && !activeDeal.owner?.id) ? () => setOwnerMenuRequest((n) => n + 1) : undefined}
+                        ariaLabel={`Mais ações do negócio ${activeDeal.title ?? ""}`.trim()}
+                        trigger={
+                          <span className="d4-btn" data-variant="icon" title="Mais ações">
+                            <IconDots aria-hidden />
+                          </span>
+                        }
+                      />
                       <button
                         type="button"
                         className="d4-btn"

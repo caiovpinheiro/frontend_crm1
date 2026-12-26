@@ -102,6 +102,11 @@ export default function CompanyDetailClientPage({ id }: { id: string }) {
       description: "Esta ação não pode ser desfeita.",
       confirmLabel: "Excluir",
       variant: "destructive",
+      // Só a D4 mostra a lista (mesmas frases da lista de Empresas); a clássica ignora.
+      consequences: [
+        "Os contatos vinculados são preservados e ficam sem empresa.",
+        "Os dados da empresa são removidos da base.",
+      ],
     });
     if (!ok) return;
     try {

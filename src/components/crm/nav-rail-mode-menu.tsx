@@ -10,7 +10,7 @@ const OPTIONS: readonly { mode: NavRailMode; label: string }[] = [
   { mode: "expanded", label: "Expandida" },
 ];
 
-/** Modo da barra lateral, no menu da conta (nova interface). O menu segue aberto ao trocar. */
+/** Modo da barra lateral, no painel da conta (nova interface). O painel segue aberto ao trocar. */
 export function NavRailModeMenu({
   mode,
   canExpand,
@@ -33,16 +33,16 @@ export function NavRailModeMenu({
     next?.click();
   };
   return (
-    <div className="d4-rail-mode" role="group" aria-label="Barra lateral">
+    <div className="d4-rail-mode">
       <span className="d4-rail-mode-h" aria-hidden="true">
         Barra lateral
       </span>
-      <div className="d4-rail-mode-opts" onKeyDown={onKeyDown}>
+      <div className="d4-rail-mode-opts" role="radiogroup" aria-label="Barra lateral" onKeyDown={onKeyDown}>
         {OPTIONS.map((o) => (
           <button
             key={o.mode}
             type="button"
-            role="menuitemradio"
+            role="radio"
             aria-checked={mode === o.mode}
             tabIndex={mode === o.mode ? 0 : -1}
             disabled={o.mode === "expanded" && !canExpand}

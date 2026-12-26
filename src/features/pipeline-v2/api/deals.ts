@@ -153,7 +153,7 @@ export async function createDeal(
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(
-      typeof data?.message === "string" ? data.message : "Erro ao criar negocio",
+      typeof data?.message === "string" ? data.message : "Erro ao criar negócio",
     );
   }
   return data as { deal: BoardDealDto };

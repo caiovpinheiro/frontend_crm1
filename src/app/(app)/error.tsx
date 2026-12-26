@@ -3,7 +3,9 @@
 import { logger } from "@/lib/logger";
 import { useEffect } from "react";
 
+import { D4ErrorState } from "@/components/crm/d4/d4-error-state";
 import { CARD_SURFACE_CLASS } from "@/components/crm/sortable-header";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { isStaleChunkError, reloadOnceForStaleChunk } from "@/lib/stale-chunk-error";
 
 export default function AppError({
@@ -13,6 +15,7 @@ export default function AppError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const d4 = useUiD4Active();
   useEffect(() => {
     logger.error("app-error", error.message, { digest: error.digest ?? "" });
     if (reloadOnceForStaleChunk(error)) return;
@@ -35,6 +38,15 @@ export default function AppError({
   }, [error, reset]);
 
   const stale = isStaleChunkError(error);
+
+  // Nova interface: estado padrão D4 (500, sem conexão, sessão expirada). Atualização incompleta segue recarregando.
+  if (d4 && !stale) {
+    return (
+      <div className="d4-err-page">
+        <D4ErrorState error={error} onRetry={reset} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-0 flex-1 items-center justify-center p-6">

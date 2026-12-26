@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 /**
- * Lista da barra lateral na nova interface (D4): modos híbrido, compacto e
- * expandido; grupo com submenu (teclado, Esc, contador, item ativo).
+ * Lista da barra lateral na nova interface (D4, protótipo variação A): sete
+ * destinos com rótulo e "Mais", que abre os demais em blocos.
  */
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -61,260 +61,72 @@ function setup(
   );
 }
 
-const groupButton = (name: RegExp | string) => screen.getByRole("button", { name });
-const only = (ids: string[]) => ({
-  primary: FULL.primary,
-  groups: FULL.groups.filter((g) => ids.includes(g.id)),
-});
+const railLinks = () => screen.getAllByRole("link").map((a) => a.getAttribute("href"));
+const mais = () => screen.getByRole("button", { name: /^Mais/ });
 
-describe("modo híbrido", () => {
-  it("primários com rótulo à vista e grupos como botão com aria-expanded", () => {
-    const { container } = setup("hybrid");
-    const primarios = container.querySelectorAll('a[data-layout="label"]');
-    expect([...primarios].map((a) => a.querySelector(".d4-rail-label")?.textContent)).toEqual([
-      "Dashboard",
-      "Pipeline",
-      "Inbox",
-      "Contatos",
-      "Tarefas",
-    ]);
-    for (const nome of ["Automação", "Organização", "Aplicativos"]) {
-      const b = groupButton(new RegExp(`^${nome}`));
-      expect(b.getAttribute("aria-expanded")).toBe("false");
-      expect(b.getAttribute("aria-haspopup")).toBe("menu");
-    }
-    // IA tem um só destino (Agentes de IA): vira link direto, sem botão.
-    expect(screen.queryByRole("button", { name: /^Inteligência Artificial/ })).toBeNull();
-    expect(screen.getByRole("link", { name: "Agentes de IA" })).toBeTruthy();
-    // Itens dos grupos ficam fechados, não há link deles à vista.
-    expect(screen.queryByRole("link", { name: /Bwipo Keeps/ })).toBeNull();
-    expect(screen.queryByRole("link", { name: /Logs/ })).toBeNull();
+describe("NavRailD4List", () => {
+  it("sete destinos na ordem do protótipo e o botão Mais", () => {
+    setup("hybrid");
+    expect(railLinks()).toEqual(["/dashboard", "/pipeline", "/inbox", "/contacts", "/activities", "/bwipo-chat", "/automations"]);
+    expect(mais().getAttribute("aria-haspopup")).toBe("dialog");
+    expect(mais().getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("grupo com um só destino vira link direto, só ícone", () => {
-    setup("hybrid", { structure: only(["ai"]) });
-    const link = screen.getByRole("link", { name: "Agentes de IA" });
-    expect(link.getAttribute("href")).toBe("/ai-agents-v2");
-    expect(link.getAttribute("data-layout")).toBe("icon");
-    expect(screen.queryByRole("button", { name: /Inteligência Artificial/ })).toBeNull();
-  });
-
-  it("sem grupos não desenha a segunda zona", () => {
-    const { container } = setup("hybrid", { structure: { primary: FULL.primary, groups: [] } });
-    expect(container.querySelectorAll(".d4-rail-zone")).toHaveLength(1);
-  });
-});
-
-describe("modo compacto", () => {
-  it("tudo só ícone; nome acessível continua sendo o rótulo", () => {
-    const { container } = setup("compact");
-    const links = container.querySelectorAll("a.d4-rail-item");
-    expect(links).toHaveLength(6); // 5 primários + Agentes de IA (grupo de um destino)
-    for (const a of links) expect(a.getAttribute("data-layout")).toBe("icon");
-    expect(screen.getByRole("link", { name: "Tarefas" })).toBeTruthy();
-    expect(groupButton(/^Aplicativos/).getAttribute("data-layout")).toBe("icon");
-  });
-});
-
-describe("modo expandido", () => {
-  it("todos os links visíveis, em linha, sem botões de grupo", () => {
-    const { container } = setup("expanded");
-    expect(screen.queryAllByRole("button")).toHaveLength(1); // só o botão "fora" do teste
-    const todos = [...FULL.primary, ...FULL.groups.flatMap((g) => g.links)];
-    const links = container.querySelectorAll("a.d4-rail-item");
-    expect(links).toHaveLength(todos.length);
-    for (const a of links) expect(a.getAttribute("data-layout")).toBe("row");
-    for (const l of todos) expect(screen.getByRole("link", { name: l.title }).getAttribute("href")).toBe(l.href);
-  });
-
-  it("cada grupo vira uma região com o título", () => {
+  it("o modo escolhe o desenho do item", () => {
+    const { unmount } = setup("compact");
+    expect(screen.getAllByRole("link")[0].getAttribute("data-layout")).toBe("icon");
+    unmount();
     setup("expanded");
-    for (const nome of ["Automação", "Inteligência Artificial", "Organização", "Aplicativos"]) {
-      expect(screen.getByRole("group", { name: nome })).toBeTruthy();
-    }
-    const apps = screen.getByRole("group", { name: "Aplicativos" });
-    expect(within(apps).getAllByRole("link").map((a) => a.textContent)).toEqual([
-      "Bwipo Chat",
-      "E-mail",
-      "Bwipo Keeps",
-      "Grupos WhatsApp",
-      "Integrações",
-    ]);
+    expect(mais().getAttribute("data-layout")).toBe("row");
   });
 
-  it("grupo com um destino também aparece como link na linha", () => {
-    setup("expanded", { structure: only(["ai"]) });
-    expect(screen.getByRole("link", { name: "Agentes de IA" }).getAttribute("data-layout")).toBe("row");
-  });
-});
-
-describe("página atual", () => {
-  it("primário ativo recebe aria-current e só ele", () => {
-    const { container } = setup("hybrid", { pathname: "/pipeline/flow" });
-    expect(screen.getByRole("link", { name: "Pipeline" }).getAttribute("aria-current")).toBe("page");
-    expect(container.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
-  });
-
-  it("item ativo dentro do grupo marca o grupo com data-active e o diz no nome", () => {
-    setup("hybrid", { pathname: "/bwipo-keeps" });
-    const apps = groupButton(/^Aplicativos/);
-    expect(apps.hasAttribute("data-active")).toBe(true);
-    expect(apps.textContent).toContain("contém a página atual");
-    expect(groupButton(/^Automação/).hasAttribute("data-active")).toBe(false);
+  it("Mais abre os demais em blocos, com Configurações no fim; Esc fecha e devolve o foco", async () => {
+    setup("hybrid");
+    mais().focus();
+    fireEvent.click(mais());
+    const dlg = await screen.findByRole("dialog", { name: "Mais" });
+    const tiles = within(dlg).getAllByRole("link").map((a) => a.textContent);
+    expect(tiles[0]).toBe("Empresas");
+    expect(tiles).toContain("Campanhas");
+    expect(tiles.at(-1)).toBe("Configurações");
+    fireEvent.keyDown(document, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(document.activeElement).toBe(mais());
   });
 
-  it("/campaigns acende o grupo Automação e, aberto, o link Campanhas", () => {
-    setup("hybrid", { pathname: "/campaigns" });
-    const g = groupButton(/^Automação/);
-    expect(g.hasAttribute("data-active")).toBe(true);
-    fireEvent.keyDown(g, { key: "Enter" });
-    expect(screen.getByRole("menuitem", { name: /Campanhas/ }).getAttribute("aria-current")).toBe("page");
-    expect(screen.getByRole("menuitem", { name: /Automações/ }).getAttribute("aria-current")).toBeNull();
+  it("clique fora fecha; escolher um bloco também", async () => {
+    setup("hybrid");
+    fireEvent.click(mais());
+    await screen.findByRole("dialog");
+    fireEvent.pointerDown(screen.getByText("fora"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    fireEvent.click(mais());
+    fireEvent.click(within(await screen.findByRole("dialog")).getByText("Logs"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
-  it("nenhuma página ativa: nenhum grupo marcado", () => {
-    setup("hybrid", { pathname: "/settings/profile" });
-    for (const b of screen.getAllByRole("button", { name: /^(Automação|Aplicativos|Organização)/ })) {
-      expect(b.hasAttribute("data-active")).toBe(false);
-    }
-  });
-});
-
-describe("contador do grupo", () => {
-  const alertOf = (l: RailLink): RailAlert => {
-    if (l.key === "email") return { count: 2, pulse: true, noun: NAO_LIDAS };
-    if (l.key === "team-chat") return { count: 3, pulse: false, noun: NAO_LIDAS };
-    if (l.key === "whatsapp-groups") return { count: 0, pulse: true, noun: NAO_LIDAS };
-    return SEM_AVISO;
-  };
-
-  it("soma os filhos e o nome acessível diz quantas", () => {
-    setup("hybrid", { alertOf });
-    const apps = groupButton(/^Aplicativos/);
-    expect(apps.querySelector(".d4-rail-ic > .d4-count")?.textContent).toBe("5");
-    expect(apps.getAttribute("aria-label")).toBeNull();
-    expect(apps.textContent).toContain("5 não lidas");
-    // Grupo sem aviso não mostra contador.
-    expect(groupButton(/^Organização/).querySelector(".d4-count")).toBeNull();
+  it("rota fora dos sete acende o Mais e o bloco certo", async () => {
+    setup("hybrid", { pathname: "/companies/123" });
+    expect(mais().hasAttribute("data-active")).toBe(true);
+    expect(screen.getAllByRole("link").some((a) => a.hasAttribute("data-active"))).toBe(false);
+    fireEvent.click(mais());
+    const dlg = await screen.findByRole("dialog");
+    expect(within(dlg).getByText("Empresas").closest("a")?.getAttribute("aria-current")).toBe("page");
   });
 
-  it("uma só não lida usa o singular", () => {
+  it("contador do item: número na pílula e texto para leitor de tela", () => {
+    setup("hybrid", { alertOf: (l) => (l.key === "inbox" ? { count: 120, pulse: false, noun: NAO_LIDAS } : SEM_AVISO) });
+    const inbox = screen.getByRole("link", { name: /Inbox/ });
+    expect(inbox.textContent).toContain("99+");
+    expect(inbox.textContent).toContain("120 não lidas");
+  });
+
+  it("pendência num bloco do Mais aparece só no bloco (sem ponto no botão)", async () => {
     setup("hybrid", { alertOf: (l) => (l.key === "email" ? { count: 1, pulse: false, noun: NAO_LIDAS } : SEM_AVISO) });
-    expect(groupButton(/^Aplicativos/).textContent).toContain("1 não lida");
-    expect(groupButton(/^Aplicativos/).textContent).not.toContain("1 não lidas");
-  });
-
-  it("acima de 99 mostra 99+", () => {
-    setup("hybrid", { alertOf: (l) => (l.key === "email" ? { count: 120, pulse: false, noun: NAO_LIDAS } : SEM_AVISO) });
-    expect(groupButton(/^Aplicativos/).querySelector(".d4-count")?.textContent).toBe("99+");
-  });
-
-  it("só o ponto quando há aviso sem contagem", () => {
-    setup("hybrid", { alertOf: (l) => (l.key === "logs" ? { count: 0, pulse: true, noun: NAO_LIDAS } : SEM_AVISO) });
-    const org = groupButton(/^Organização/);
-    expect(org.querySelector(".d4-rail-dot")).toBeTruthy();
-    expect(org.querySelector(".d4-count")).toBeNull();
-  });
-
-  it("usa o substantivo do filho que tem contagem (tarefas atrasadas)", () => {
-    setup("hybrid", {
-      alertOf: (l) => (l.key === "demands" ? { count: 2, pulse: false, noun: ["atrasada", "atrasadas"] } : SEM_AVISO),
-    });
-    expect(groupButton(/^Organização/).textContent).toContain("2 atrasadas");
-  });
-
-  it("no submenu cada filho mostra o seu contador", () => {
-    setup("hybrid", { alertOf });
-    fireEvent.keyDown(groupButton(/^Aplicativos/), { key: "Enter" });
-    const email = screen.getByRole("menuitem", { name: /E-mail/ });
-    expect(email.querySelector(".d4-count")?.textContent).toBe("2");
-    expect(email.textContent).toContain("2 não lidas");
-    expect(screen.getByRole("menuitem", { name: /Bwipo Keeps/ }).querySelector(".d4-count")).toBeNull();
-  });
-});
-
-describe("abrir e fechar pelo teclado", () => {
-  it("Enter abre o submenu com os links do grupo", () => {
-    setup("hybrid");
-    const g = groupButton(/^Aplicativos/);
-    g.focus();
-    fireEvent.keyDown(g, { key: "Enter" });
-    expect(g.getAttribute("aria-expanded")).toBe("true");
-    const itens = screen.getAllByRole("menuitem");
-    expect(itens.map((i) => i.getAttribute("href"))).toEqual([
-      "/bwipo-chat",
-      "/email",
-      "/bwipo-keeps",
-      "/grupos-whatsapp",
-      "/widgets",
-    ]);
-    expect(screen.getByRole("menu")).toBeTruthy();
-  });
-
-  it("ArrowRight abre", () => {
-    setup("hybrid");
-    const g = groupButton(/^Organização/);
-    g.focus();
-    fireEvent.keyDown(g, { key: "ArrowRight" });
-    expect(g.getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getAllByRole("menuitem")).toHaveLength(3);
-  });
-
-  it("Espaço e ArrowDown também abrem", () => {
-    setup("hybrid");
-    const g = groupButton(/^Automação/);
-    fireEvent.keyDown(g, { key: " " });
-    expect(g.getAttribute("aria-expanded")).toBe("true");
-    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
-    expect(g.getAttribute("aria-expanded")).toBe("false");
-    fireEvent.keyDown(g, { key: "ArrowDown" });
-    expect(g.getAttribute("aria-expanded")).toBe("true");
-  });
-
-  it("Esc fecha e devolve o foco ao botão do grupo", async () => {
-    setup("hybrid");
-    const g = groupButton(/^Aplicativos/);
-    g.focus();
-    fireEvent.keyDown(g, { key: "Enter" });
-    const menu = screen.getByRole("menu");
-    fireEvent.keyDown(menu, { key: "Escape" });
-    expect(g.getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByRole("menu")).toBeNull();
-    // O Radix devolve o foco num timer, não na mesma volta.
-    await waitFor(() => expect(document.activeElement).toBe(g));
-  });
-
-  it("ArrowLeft fecha o submenu e devolve o foco", async () => {
-    setup("hybrid");
-    const g = groupButton(/^Aplicativos/);
-    g.focus();
-    fireEvent.keyDown(g, { key: "Enter" });
-    fireEvent.keyDown(screen.getByRole("menu"), { key: "ArrowLeft" });
-    expect(g.getAttribute("aria-expanded")).toBe("false");
-    await waitFor(() => expect(document.activeElement).toBe(g));
-  });
-
-  it("abrir um grupo não navega: nenhum link é ativado", () => {
-    setup("hybrid");
-    fireEvent.keyDown(groupButton(/^Aplicativos/), { key: "Enter" });
-    expect(screen.getAllByRole("menuitem").every((i) => i.getAttribute("aria-current") === null)).toBe(true);
-  });
-});
-
-describe("dica do grupo", () => {
-  it("aparece no foco e não volta depois que o submenu fecha sem devolver o foco", async () => {
-    setup("hybrid");
-    const g = groupButton(/^Aplicativos/);
-    fireEvent.focus(g);
-    await waitFor(() => expect(screen.queryByRole("tooltip")).not.toBeNull());
-    fireEvent.keyDown(g, { key: "ArrowRight" });
-    expect(screen.queryByRole("tooltip")).toBeNull();
-    fireEvent.blur(g);
-    const item = screen.getByRole("menuitem", { name: /^Bwipo Keeps/ });
-    fireEvent.pointerDown(item);
-    fireEvent.click(item);
-    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
-    await new Promise((r) => setTimeout(r, 50));
-    expect(screen.queryByRole("tooltip")).toBeNull();
+    expect(mais().textContent).toBe("Mais");
+    expect(mais().querySelector(".d4-rail-dot")).toBeNull();
+    fireEvent.click(mais());
+    const dlg = await screen.findByRole("dialog");
+    expect(within(dlg).getByLabelText("1 pendentes")).toBeTruthy();
   });
 });

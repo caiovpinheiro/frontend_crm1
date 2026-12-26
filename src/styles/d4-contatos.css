@@ -190,6 +190,7 @@
   .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-sub { display: block; margin: 2px 0 0; }
   .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-do { flex: 1 1 100%; margin-left: 0; align-self: stretch; display: flex; gap: 8px; }
   .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-do > [aria-label="Buscar ou ir para"] { display: none; }
+  .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-do > .d4-tip-hold:has(> [aria-label="Buscar ou ir para"]) { display: none; }
   .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-do > .d4-btn:has(> svg):has(> span) { flex: 1 1 0; width: auto; height: 48px; padding: 0 16px; position: static; }
   .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-do > .d4-btn:has(> svg):has(> span) > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-do .d4-btn[data-variant="icon"] { flex: none; order: 4; width: 48px; height: 48px; }
@@ -200,9 +201,9 @@
 }
 @media (min-width: 768px) { .ui-d4 .d4-mct { display: none; } }
 /* seta de ordenação: só ao passar o mouse/foco ou com ordenação ativa */
-.ui-d4 .d4-ct-list > :first-child button[aria-sort="none"] > svg { opacity: 0; transition: opacity 120ms; }
-.ui-d4 .d4-ct-list > :first-child button[aria-sort="none"]:hover > svg, .ui-d4 .d4-ct-list > :first-child button[aria-sort="none"]:focus-visible > svg { opacity: 1; }
-@media (hover: none) { .ui-d4 .d4-ct-list > :first-child button[aria-sort="none"] > svg { opacity: 0.6; } }
+.ui-d4 .d4-ct-list > :first-child button[data-sort="none"] > svg { opacity: 0; transition: opacity 120ms; }
+.ui-d4 .d4-ct-list > :first-child button[data-sort="none"]:hover > svg, .ui-d4 .d4-ct-list > :first-child button[data-sort="none"]:focus-visible > svg { opacity: 1; }
+@media (hover: none) { .ui-d4 .d4-ct-list > :first-child button[data-sort="none"] > svg { opacity: 0.6; } }
 .ui-d4 .d4-ct-hmenu { display: flex; justify-content: flex-end; align-items: center; min-width: 0; }
 .ui-d4 .d4-ct-hmenu .d4-btn { width: 32px; height: 32px; min-height: 0; padding: 0; }
 .ui-d4 .d4-ct-menurow { display: flex; justify-content: flex-end; padding: 0 0 8px; }

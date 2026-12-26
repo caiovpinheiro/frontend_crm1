@@ -537,6 +537,8 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
         entityId: f._eid,
         highlightRules: f.highlightRules ?? null,
         highlight: f.highlight ?? null,
+        // Obrigatório: só quando a API devolver (ponto de backend).
+        required: (f as { required?: boolean }).required === true,
       }));
   }, [dealContact, dealDetail?.dealPanelFields, dealContactId, resolvedDealId]);
 
@@ -590,6 +592,7 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
           (dealDetail as { lostReason?: string | null }).lostReason ?? null,
         tracked: pickTrackedAttribution(dealContact),
         createdAt: dealDetail.createdAt ?? null,
+        stageEnteredAt: (dealDetail as { stageEnteredAt?: string | null }).stageEnteredAt ?? null,
       };
     }
 
@@ -660,7 +663,11 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
     >
       <NavRailSpacer />
 
-      <main className="flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden">
+      {/* D4 no celular: com um negócio aberto, a conversa e o painel ocupam a tela (protótipo `data-immersive`). */}
+      <main
+        className={d4 ? "d4-fl-host flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden" : "flex min-h-0 min-w-0 flex-col gap-3 overflow-hidden"}
+        data-fl-deal={d4 && activeDealId ? "" : undefined}
+      >
         <PipelineHeader
           tabsOverride={<></>}
           activeView="flow"
@@ -697,6 +704,7 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
               onSortKeyChange={setSortKey}
               placeholder="Buscar no funil…"
               pipelineId={pipelineId}
+              matchCount={queueStages.reduce((n, s) => n + (s.totalCount ?? s.deals.length), 0)}
               boardStages
               onFilterPanelOpenChange={setFilterPanelOpen}
               onPickDeal={(deal) => {
@@ -737,6 +745,7 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
                 onExport: () => setImportExportOpen("export"),
                 onChannels: () => setChannelsOpen(true),
                 onSettings: () => router.push("/settings/pipeline"),
+                d4,
               })}
             />
           }
@@ -874,20 +883,22 @@ function flowMenuItems(opts: {
   onExport: () => void;
   onChannels: () => void;
   onSettings: () => void;
+  /** D4: como o ⋯ do protótipo no Flow — sem destaque no 1º item e "Importar planilha". */
+  d4?: boolean;
 }): PageActionsMenuItem[] {
   return [
     {
       icon: <IconPlus size={14} stroke={2.6} />,
       label: "Adicionar negócio",
       onClick: opts.onAdd,
-      primary: true,
+      primary: opts.d4 ? false : true,
       disabled: !opts.canAdd,
     },
     ...(opts.canImport
       ? [
           {
             icon: <IconUpload size={13} />,
-            label: "Importar CSV",
+            label: opts.d4 ? "Importar planilha" : "Importar CSV",
             onClick: opts.onImport,
           },
         ]

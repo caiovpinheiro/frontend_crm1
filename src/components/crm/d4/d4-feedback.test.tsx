@@ -111,7 +111,7 @@ describe("toastWithUndo", () => {
       const found = (t.getToasts() as { id: string | number; duration?: number; action?: { label: string; onClick: (e: unknown) => void } }[]).find(
         (x) => x.id === id,
       )!;
-      expect(found.duration).toBe(8000);
+      expect(found.duration).toBe(7000);
       expect(found.action!.label).toBe("Desfazer");
       found.action!.onClick({});
       expect(onUndo).toHaveBeenCalledTimes(1);
@@ -184,11 +184,11 @@ describe("D4Toaster na janela de cima", () => {
       await new Promise((r) => setTimeout(r, 20));
     });
     const li = () => document.querySelector<HTMLElement>("[data-sonner-toast]")!;
-    const close = document.querySelector<HTMLButtonElement>("[data-close-button]")!;
+    expect(document.querySelector("[data-close-button]")).toBeNull(); // sem X: fecha com swipe, clique ou Esc
     expect(li().getAttribute("data-expanded")).toBe("false");
-    await act(async () => close.focus());
+    await act(async () => li().focus());
     expect(li().getAttribute("data-expanded")).toBe("true");
-    await act(async () => close.blur());
+    await act(async () => li().blur());
     expect(li().getAttribute("data-expanded")).toBe("false");
     await act(async () => {
       toast.dismiss();

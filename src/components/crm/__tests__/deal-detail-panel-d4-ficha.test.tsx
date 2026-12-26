@@ -208,12 +208,14 @@ describe("DealDetailPanel (D4) — blocos da lateral", () => {
     expect(within(block).queryByText("Nome")).toBeNull();
   });
 
-  it("Negócio: valor, probabilidade, empresa, criado em e motivo da perda; Campos do negócio em linhas com lápis e configurar", () => {
+  it("Negócio (página): valor, probabilidade, tempo na etapa, empresa e criado em; Campos do negócio em linhas com lápis e configurar", () => {
     renderPanel({ deal: { ...deal, createdAt: "2026-12-02T10:00:00Z" } });
     const block = screen.getByRole("region", { name: /^Negócio/ });
     const labels = [...block.querySelectorAll(".d4-ficha-kv dt")].map((n) => n.textContent);
-    expect(labels).toEqual(["Valor", "Probabilidade", "Empresa", "Criado em", "Motivo da perda"]);
+    expect(labels).toEqual(["Valor", "Probabilidade", "Tempo na etapa", "Empresa", "Criado em"]);
     expect(within(block).getByText("02/12")).toBeTruthy();
+    // Sem a data de entrada na etapa (API), o tempo fica como dado pendente.
+    expect(within(block).getByText("dado pendente")).toBeTruthy();
     const campos = screen.getByRole("region", { name: "Campos do negócio" });
     expect([...campos.querySelectorAll(".d4-ficha-fld > dt")].map((n) => n.textContent)).toEqual(["Segmento", "Observação"]);
     expect(campos.querySelector(".d4-ficha-kv")).toBeNull();
@@ -222,6 +224,23 @@ describe("DealDetailPanel (D4) — blocos da lateral", () => {
     expect(within(campos).queryByText("+ Adicionar")).toBeNull();
     fireEvent.click(within(campos).getByRole("button", { name: "Configurar campos de negócio" }));
     expect(screen.getByText("config do negócio")).toBeTruthy();
+  });
+
+  it("Negócio (Flow): só valor e criado em; motivo da perda só com o negócio perdido", () => {
+    renderPanel({ crmOnly: true, deal: { ...deal, createdAt: "2026-12-02T10:00:00Z" } });
+    const block = screen.getByRole("region", { name: /^Negócio/ });
+    expect([...block.querySelectorAll(".d4-ficha-kv dt")].map((n) => n.textContent)).toEqual(["Valor", "Criado em"]);
+  });
+
+  it("Negócio: tempo na etapa vem de stageEnteredAt", () => {
+    renderPanel({ deal: { ...deal, stageEnteredAt: new Date().toISOString() } });
+    expect(within(screen.getByRole("region", { name: /^Negócio/ })).getByText("Entrou hoje")).toBeTruthy();
+  });
+
+  it("Negócio: com o negócio perdido aparece o motivo da perda", () => {
+    renderPanel({ deal: { ...deal, status: "LOST", lostReason: "Preço", createdAt: "2026-12-02T10:00:00Z" } });
+    const block = screen.getByRole("region", { name: /^Negócio/ });
+    expect([...block.querySelectorAll(".d4-ficha-kv dt")].map((n) => n.textContent)).toContain("Motivo da perda");
   });
 
   it("sem campos do negócio, o bloco Campos do negócio aparece vazio; sem contato vinculado não há Origem", () => {
@@ -255,7 +274,7 @@ describe("DealDetailPanel (D4) — ações rápidas, Próxima ação e Negócio 
     expect(titulos).toEqual(["Próxima ação", "Negócio", "Campos do negócio", "Contato"]);
   });
 
-  it("Negócio: empresa principal e #id no canto; Campos do negócio com 'N de M preenchidos'", () => {
+  it("Negócio: empresa principal e #id no canto; página do negócio: Campos com 'N de M preenchidos' e ícone do tipo", () => {
     d4Acts.companies = [
       { companyId: "c2", isPrimary: false, company: { name: "Outra" } },
       { companyId: "c1", isPrimary: true, company: { name: "Clínica Sorriso Ltda" } },
@@ -265,7 +284,19 @@ describe("DealDetailPanel (D4) — ações rápidas, Próxima ação e Negócio 
     expect(within(block).getByText(/Clínica Sorriso Ltda/)).toBeTruthy();
     expect(block.querySelector(".d4-ficha-acts .d4-ficha-num")).toBeTruthy();
     const campos = screen.getByRole("region", { name: "Campos do negócio" });
-    expect(campos.querySelector(".d4-ficha-sum")?.textContent).toBe("1 de 2 preenchido");
+    expect(campos.querySelector(".d4-ficha-sum")).toBeNull();
+    expect(campos.classList.contains("d4-ficha-cf-page")).toBe(true);
+    expect(campos.querySelector(".d4-ficha-cf-count")?.textContent).toBe("1 de 2 preenchidos");
+    expect(campos.querySelector(".d4-ficha-fld dt .d4-ficha-fld-ic svg")).toBeTruthy();
+    expect(within(campos).queryByRole("button", { name: /^Campos do negócio/ })).toBeNull();
+  });
+
+  it("Flow (crmOnly): Campos do negócio sem contador e sem ícone do tipo", () => {
+    renderPanel({ crmOnly: true });
+    const campos = screen.getByRole("region", { name: "Campos do negócio" });
+    expect(campos.classList.contains("d4-ficha-cf-page")).toBe(false);
+    expect(campos.textContent).not.toMatch(/preenchid/);
+    expect(campos.querySelector(".d4-ficha-fld-ic")).toBeNull();
   });
 
   it("negócio ganho: Próxima ação diz que está encerrado, sem Agendar", () => {

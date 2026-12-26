@@ -15,6 +15,7 @@ import {
 import { D4ActiveFilters } from "@/components/crm/d4-active-filters"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { cn } from "@/lib/utils"
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 
 /**
  * Pílula canônica de busca + Filtrar — referência `/settings`
@@ -248,14 +249,15 @@ export function SearchFilterBar({
         {afterSearch}
         {showFilter
           ? (filterSlot ?? (
-              <button
+              (() => {
+                const btn = (
+                <button
                 type="button"
                 className="d4-btn d4-fbtn"
                 onClick={onFilterClick}
                 aria-expanded={filterOpen}
                 data-on={activeCount > 0 ? "true" : undefined}
                 data-icon={iconFilter ? "" : undefined}
-                title={iconFilter ? "Filtrar" : undefined}
               >
                 <SlidersHorizontal aria-hidden="true" />
                 <span className={iconFilter ? "d4-sr" : undefined}>{filterLabel || "Filtrar"}</span>
@@ -266,6 +268,9 @@ export function SearchFilterBar({
                   </span>
                 ) : null}
               </button>
+                );
+                return iconFilter ? <D4Tip label="Filtrar">{btn}</D4Tip> : btn;
+              })()
             ))
           : null}
         {children}

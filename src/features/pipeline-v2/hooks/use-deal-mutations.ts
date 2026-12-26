@@ -622,9 +622,9 @@ export function useCreateDeal(pipelineId: string | null, _status: StatusFilter =
     mutationFn: (payload) => createDeal(payload),
     onSuccess: () => {
       qc.invalidateQueries({ predicate: boardsOfPipeline(pipelineId) });
-      toast.success("Negocio criado");
+      toast.success("Negócio criado");
     },
-    onError: (err) => toast.error(err.message || "Falha ao criar negocio"),
+    onError: (err) => toast.error(err.message || "Falha ao criar negócio"),
   });
 }
 

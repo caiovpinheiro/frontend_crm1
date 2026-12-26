@@ -41,7 +41,7 @@ function Face({ icon: Icon, title, alert }: { icon: RailIcon; title: string; ale
   return (
     <>
       <span className="d4-rail-ic">
-        <Icon size={22} strokeWidth={1.75} aria-hidden />
+        <Icon size={20} strokeWidth={2} aria-hidden />
         <Mark alert={alert} />
       </span>
       <span className="d4-rail-label">

@@ -86,10 +86,12 @@ test("Inbox: na D4 abre a primeira sem marcar como lida; na clássica espera a e
   await page.goto("/inbox?tab=entrada");
   // Primeira da fila Entrada nos dados da prévia.
   const primeira = page.getByRole("button", { name: /^Abrir conversa com Henrique Pereira/ });
-  const conversa = page.getByRole("main", { name: "Conversa com Henrique Pereira" });
+  // D4: a página tem um <main> só; a conversa é uma região rotulada dentro dele.
+  const conversa = page.getByRole("region", { name: "Conversa com Henrique Pereira" });
   if (ui === "d4") {
     // Computador: a primeira da fila abre sozinha e continua não lida.
     await expect(conversa).toBeVisible();
+    await expect(page.getByRole("main")).toHaveCount(1);
     await expect(page.getByText("Selecione uma conversa")).toHaveCount(0);
     await expect(primeira).toHaveAccessibleName(/1 não lida/);
     await chega("cv-8", "ct-8");
@@ -259,8 +261,11 @@ test("Pipeline: Kanban, abrir negócio e trocar para Lista", async ({ page, ui, 
     // "#N · 02/12" ou só "#N" se a data faltar — nunca um "·" pendurado.
     await expect(row.locator(".d4-list-deal .d4-caption")).toHaveText(/^#\d+( · \d{2}\/\d{2}(\/\d{4})?)?$/);
     await expect(row.locator(".d4-stage")).toBeVisible();
-    await expect(row.locator(".d4-badge")).toBeVisible();
     await expect(row.locator(".d4-avatar").first()).toBeVisible();
+    // Como no protótipo, a coluna Status não existe na aba Abertos; em Todos, o selo aparece.
+    await expect(row.locator(".d4-badge")).toHaveCount(0);
+    await page.getByRole("tablist", { name: "Filtrar negócios por status" }).getByRole("tab", { name: /^Todos/ }).click();
+    await expect(row.locator(".d4-badge")).toBeVisible();
   } else {
     await expect(page.locator(".d4-list-deal")).toHaveCount(0);
   }

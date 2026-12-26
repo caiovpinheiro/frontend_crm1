@@ -165,7 +165,9 @@ describe("InboxShell na nova interface (D4)", () => {
     expect(container.querySelector(".d4-ix-page")).toBeTruthy();
     cleanup();
     const r = renderShell("mobile", { d4: true, hasActiveConversation: true });
-    expect(screen.queryByRole("heading", { level: 1, name: "Inbox" })).toBeNull();
+    // Sem faixa de título na tela; o h1 fica só para leitor de tela (protótipo: .page-title com 1 px).
+    expect(r.container.querySelector("header")).toBeNull();
+    expect(screen.getByRole("heading", { level: 1, name: "Inbox" }).className).toBe("d4-sr");
     expect(r.container.querySelector(".d4-ix-page")).toBeNull();
   });
 });
