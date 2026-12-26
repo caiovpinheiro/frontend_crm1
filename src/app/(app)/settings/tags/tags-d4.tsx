@@ -1,8 +1,10 @@
 "use client";
 
+import * as React from "react";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import {
   IconAdjustmentsHorizontal,
+  IconChecks,
   IconDots,
   IconGitBranch,
   IconPencil,
@@ -137,6 +139,19 @@ export function TagsListD4({
     ? `${plural(all, "tag", "tags")}${unusedCount ? ` · ${unusedCount.toLocaleString("pt-BR")} sem uso` : ""}`
     : "Nenhuma tag ainda";
 
+  // Seleção em massa como em Usuários: as caixas só aparecem depois de "Selecionar vários" no ⋯.
+  const [selecting, setSelecting] = React.useState(false);
+  const allRef = React.useRef<HTMLInputElement>(null);
+  const startSelecting = () => {
+    setSelecting(true);
+    requestAnimationFrame(() => allRef.current?.focus());
+  };
+  const stopSelecting = () => {
+    setSelecting(false);
+    onClearSelection();
+  };
+  const showBoxes = selecting && rows.length > 0;
+
   return (
     <D4SettingsCard
       icon={IconTag}
@@ -151,8 +166,18 @@ export function TagsListD4({
             icon={IconDots}
             align="end"
             items={[
+              selecting
+                ? { label: "Parar de selecionar", icon: IconChecks, onSelect: stopSelecting }
+                : {
+                    label: "Selecionar vários",
+                    description: "Mostra as caixas para excluir várias tags de uma vez",
+                    icon: IconChecks,
+                    disabled: all === 0,
+                    onSelect: startSelecting,
+                  },
               {
                 label: "Limpar sem uso",
+                separated: true,
                 description: unusedCount
                   ? `Exclui ${plural(unusedCount, "tag sem uso", "tags sem uso")}`
                   : "Nenhuma tag sem uso",
@@ -189,9 +214,18 @@ export function TagsListD4({
         </D4CfgToolbar>
       ) : null}
 
+      {showBoxes && selected.size === 0 ? (
+        <div className="d4-j2-selhint" role="status">
+          <span>Marque as tags para agir em massa.</span>
+          <button type="button" className="d4-btn" onClick={stopSelecting}>
+            Cancelar
+          </button>
+        </div>
+      ) : null}
+
       <D4SelectionBar
-        count={selected.size}
-        onClear={onClearSelection}
+        count={showBoxes ? selected.size : 0}
+        onClear={stopSelecting}
         label="Ações em massa nas tags"
         noun={{ one: "selecionada", other: "selecionadas" }}
         actions={[{ key: "delete", label: "Excluir", icon: IconTrash, tone: "danger", onSelect: onBulkDelete }]}
@@ -229,18 +263,21 @@ export function TagsListD4({
           <table className="d4-stbl" aria-label="Tags">
             <thead>
               <tr>
+                {showBoxes ? (
                 <th scope="col" className="d4-stbl-ck">
                   <input
                     type="checkbox"
                     className="d4-check"
                     checked={allChecked}
                     ref={(el) => {
+                      allRef.current = el;
                       if (el) el.indeterminate = !allChecked && someChecked;
                     }}
                     onChange={onToggleAll}
                     aria-label="Selecionar todas"
                   />
                 </th>
+                ) : null}
                 <D4SortTh label="Tag" dir={dirFor("name")} onSort={() => onSort("name")} />
                 <th scope="col">Cor</th>
                 <D4SortTh label="Uso" dir={dirFor("total")} onSort={() => onSort("total")} />
@@ -254,7 +291,8 @@ export function TagsListD4({
                 const isSel = selected.has(t.id);
                 const total = t.dealCount + t.contactCount;
                 return (
-                  <tr key={t.id} aria-selected={isSel}>
+                  <tr key={t.id} aria-selected={showBoxes ? isSel : undefined}>
+                    {showBoxes ? (
                     <td className="d4-stbl-ck">
                       <input
                         type="checkbox"
@@ -264,6 +302,7 @@ export function TagsListD4({
                         aria-label={`Selecionar ${t.name}`}
                       />
                     </td>
+                    ) : null}
                     <td className="d4-stbl-main" data-d4-l="Tag">
                       <D4Tag tag={{ id: t.id, name: t.name, color: t.color }} />
                     </td>

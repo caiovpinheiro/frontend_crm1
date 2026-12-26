@@ -250,3 +250,5 @@
 /* "Salvar" da barra continua primário (a .d4-selbar pinta os botões de --d-field) */
 .ui-d4 .d4-selbar.d4-j2-savebar .d4-btn.d4-btn-primary { background: var(--primary); color: var(--primary-foreground); }
 .ui-d4 .d4-selbar.d4-j2-savebar .d4-btn.d4-btn-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 88%, black); }
+/* Tags: aviso do modo "Selecionar vários" antes de marcar a primeira */
+.ui-d4 .d4-j2-selhint { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 8px 12px; border-radius: 12px; background: var(--d-field); color: var(--muted-foreground); font-size: 13px; }
