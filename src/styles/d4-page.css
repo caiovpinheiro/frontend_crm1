@@ -71,6 +71,12 @@
   .ui-d4 .d4-ph-find:has([aria-label="Relógio dos tempos"]) .d4-per-trigger { width: 40px; padding: 0; position: relative; }
   .ui-d4 .d4-ph-find:has([aria-label="Relógio dos tempos"]) .d4-per-trigger > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+/* título e resumo na mesma linha: resumo na linha de base do título (protótipo .page-head > :first-child { align-items: baseline }),
+   com o título no meio da faixa de 40px (5px acima, como no protótipo) */
+@media (min-width: 761px) {
+  .ui-d4 .d4-ph-id:has(> .d4-ph-sub) > .d4-ph-title { align-self: baseline; margin-top: 5px; }
+  .ui-d4 .d4-ph-id:has(> .d4-ph-sub) > .d4-ph-sub { align-self: baseline; }
+}
 /* largura média: a busca encolhe e os botões secundários viram ícone antes de quebrar linha */
 @media (min-width: 761px) and (max-width: 1279px) {
   .ui-d4 .d4-ph-search { flex: 1 1 200px; }
