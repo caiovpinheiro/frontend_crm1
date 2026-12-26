@@ -25,7 +25,7 @@ const dial = vi.fn();
 vi.mock("../hooks/use-deal-dial", () => ({ useDealDial: () => ({ dial, canDial: true, loading: false, error: null }) }));
 vi.mock("../hooks/use-softphone", () => ({ useSoftphone: () => ({ status: "registered" }) }));
 
-import { CallsListD4, CallsToolbarD4, callDuration, segmentOf, type CallsListD4Props } from "./calls-d4";
+import { CallPlayerD4, CallSummaryD4, CallsListD4, CallsToolbarD4, callDuration, segmentOf, type CallsListD4Props } from "./calls-d4";
 
 const now = new Date().toISOString();
 function call(id: string, over: Partial<CallRecord> = {}): CallRecord {
@@ -91,5 +91,48 @@ describe("CallsToolbarD4", () => {
     expect(callDuration(368)).toBe("06:08");
     expect(segmentOf(undefined, "MISSED")).toBe("missed");
     expect(segmentOf("INBOUND")).toBe("in");
+  });
+});
+
+describe("CallPlayerD4 / CallSummaryD4", () => {
+  beforeEach(() => {
+    dial.mockReset();
+  });
+  afterEach(() => {
+    cleanup();
+  });
+
+  it("abre pausado com a duração da ligação, toca no áudio real e troca a velocidade", () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (this: HTMLMediaElement) {
+      this.dispatchEvent(new Event("play"));
+      return Promise.resolve();
+    });
+    render(<CallPlayerD4 src="https://gravacoes.example/a.mp3" seconds={724} who="Helena" />);
+    expect(screen.getByRole("group", { name: "Gravação da ligação com Helena" })).toBeTruthy();
+    expect(screen.getByText("00:00")).toBeTruthy();
+    expect(screen.getByText("12:04")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Reproduzir gravação" }));
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Pausar gravação" })).toBeTruthy();
+    const speed = screen.getByRole("button", { name: "Velocidade de reprodução: 1 vez" });
+    fireEvent.click(speed);
+    expect(speed.textContent).toBe("1,5×");
+    expect((document.querySelector("audio") as HTMLAudioElement).playbackRate).toBe(1.5);
+    expect(screen.getByRole("link", { name: "Baixar gravação" }).getAttribute("href")).toBe("https://gravacoes.example/a.mp3");
+    play.mockRestore();
+  });
+
+  it("não vira link de baixar com endereço que não é http(s)", () => {
+    render(<CallPlayerD4 src="javascript:alert(1)" seconds={null} who="Helena" />);
+    expect(screen.queryByRole("link", { name: "Baixar gravação" })).toBeNull();
+  });
+
+  it("resumo da IA fica desligado com dado pendente", () => {
+    const { container } = render(<CallSummaryD4 />);
+    const box = container.querySelector(".d4-cl-sum") as HTMLElement;
+    expect(box.getAttribute("aria-disabled")).toBe("true");
+    expect(box.getAttribute("title")).toMatch(/^Dado pendente: /);
+    expect(screen.getByText("Assuntos")).toBeTruthy();
+    expect(screen.getByText("Próximo passo")).toBeTruthy();
   });
 });

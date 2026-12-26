@@ -21,6 +21,7 @@ import {
   IconChevronDown,
   IconCircleX,
   IconClock,
+  IconDownload,
   IconInfoCircle,
   IconPhone,
   IconPhoneCall,
@@ -28,7 +29,10 @@ import {
   IconPhoneOff,
   IconPhoneOutgoing,
   IconPhoneX,
+  IconPlayerPause,
+  IconPlayerPlay,
   IconSearch,
+  IconSparkles,
   IconVolume,
   IconX,
 } from "@tabler/icons-react";
@@ -39,7 +43,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
 import { getMyCredentialsOrNull } from "../api/extensions";
 import { useDealDial } from "../hooks/use-deal-dial";
-import { AudioPlayer } from "./call-history-list";
 import { useSoftphone } from "../hooks/use-softphone";
 import type { CallDirection, CallRecord, CallStatus } from "../api/types";
 
@@ -355,9 +358,10 @@ function CallRowD4({ call, open, onToggle }: { call: CallRecord; open: boolean; 
       {open ? (
         <div className="d4-cl-detail" id={detailId}>
           {call.recordUrl ? (
-            <div className="d4-cl-player">
-              <AudioPlayer d4 src={call.recordUrl} onEnded={onToggle} />
-            </div>
+            <>
+              <CallPlayerD4 src={call.recordUrl} seconds={call.durationSeconds} who={name ?? phone} />
+              <CallSummaryD4 />
+            </>
           ) : missed ? (
             <D4Callout
               tone="warning"
@@ -380,6 +384,123 @@ function CallRowD4({ call, open, onToggle }: { call: CallRecord; open: boolean; 
         </div>
       ) : null}
     </li>
+  );
+}
+
+/* ───────────── Gravação: player e resumo (d4-m3.js .m3-player / .m3-sum) ───────────── */
+
+const SPEEDS = [1, 1.5, 2] as const;
+const mmss = (s: number) => {
+  const t = Math.max(0, Math.floor(s));
+  return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+};
+/** Só http(s) ou caminho do próprio site vira link de baixar. */
+const safeHref = (src: string) => (/^https?:\/\//i.test(src) || /^\/(?!\/)/.test(src) ? src : undefined);
+
+/**
+ * Player da gravação como o do protótipo: tocar/pausar, tempo, barra com bolinha, duração,
+ * velocidade e baixar, ligados ao mesmo `<audio src={recordUrl}>` de sempre. Abre pausado,
+ * com a duração da ligação até o áudio informar a dele.
+ */
+export function CallPlayerD4({ src, seconds, who }: { src: string; seconds: number | null; who: string }) {
+  const ref = React.useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = React.useState(false);
+  const [cur, setCur] = React.useState(0);
+  const [mediaDur, setMediaDur] = React.useState(0);
+  const [speed, setSpeed] = React.useState<(typeof SPEEDS)[number]>(1);
+  const dur = mediaDur || seconds || 0;
+  const speedText = String(speed).replace(".", ",");
+  const href = safeHref(src);
+
+  const sync = () => {
+    const a = ref.current;
+    if (!a) return;
+    setCur(a.currentTime);
+    if (Number.isFinite(a.duration) && a.duration > 0) setMediaDur(a.duration);
+  };
+  const toggle = () => {
+    const a = ref.current;
+    if (!a) return;
+    if (a.paused) a.play().catch(() => setPlaying(false));
+    else a.pause();
+  };
+  const seek = (v: number) => {
+    const a = ref.current;
+    if (!a) return;
+    a.currentTime = v;
+    setCur(v);
+  };
+  const nextSpeed = () => {
+    const n = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
+    if (ref.current) ref.current.playbackRate = n;
+    setSpeed(n);
+  };
+
+  return (
+    <div className="d4-cl-player" role="group" aria-label={`Gravação da ligação com ${who}`}>
+      <audio
+        ref={ref}
+        src={src}
+        preload="metadata"
+        onTimeUpdate={sync}
+        onLoadedMetadata={sync}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+        hidden
+      />
+      <button type="button" className="d4-btn d4-cl-play" aria-label={playing ? "Pausar gravação" : "Reproduzir gravação"} onClick={toggle}>
+        {playing ? <IconPlayerPause aria-hidden /> : <IconPlayerPlay aria-hidden />}
+      </button>
+      <span className="d4-cl-meta d4-cl-num">{mmss(cur)}</span>
+      <input
+        type="range"
+        className="d4-cl-seek"
+        min={0}
+        max={Math.max(1, Math.round(dur))}
+        step={1}
+        value={Math.min(Math.round(cur), Math.max(1, Math.round(dur)))}
+        aria-label="Posição da gravação"
+        aria-valuetext={`${mmss(cur)} de ${mmss(dur)}`}
+        onChange={(e) => seek(Number(e.target.value))}
+      />
+      <span className="d4-cl-meta d4-cl-num">{dur ? mmss(dur) : "—"}</span>
+      <button type="button" className="d4-btn d4-cl-speed d4-cl-num" aria-label={`Velocidade de reprodução: ${speedText} vez`} onClick={nextSpeed}>
+        {speedText}×
+      </button>
+      {href ? (
+        <a className="d4-btn d4-cl-dl" href={href} download target="_blank" rel="noopener noreferrer" aria-label="Baixar gravação">
+          <IconDownload aria-hidden />
+        </a>
+      ) : null}
+    </div>
+  );
+}
+
+const SUMMARY_PENDING = "Dado pendente: o servidor ainda não gera o resumo da gravação.";
+
+/** Resumo da Bwipo IA (bloco roxo do protótipo). A API não devolve transcrição nem resumo: fica desligado. */
+export function CallSummaryD4() {
+  return (
+    <div className="d4-cl-sum" aria-disabled="true" title={SUMMARY_PENDING}>
+      <p className="d4-cl-sumhead">
+        <D4Badge tone="ai" icon={<IconSparkles aria-hidden />}>
+          Resumo da Bwipo IA
+        </D4Badge>
+        <span className="d4-cl-meta">Gerado a partir da transcrição. Confira antes de usar.</span>
+      </p>
+      <p className="d4-cl-meta">{SUMMARY_PENDING}</p>
+      <div className="d4-cl-sumgrid">
+        <div>
+          <p className="d4-cl-sumlabel">Assuntos</p>
+          <p className="d4-cl-meta">—</p>
+        </div>
+        <div>
+          <p className="d4-cl-sumlabel">Próximo passo</p>
+          <p className="d4-cl-meta">—</p>
+        </div>
+      </div>
+    </div>
   );
 }
 
