@@ -218,7 +218,7 @@ export function AddTextDialogD4({
         <Input value={title} placeholder="Ex.: Perguntas frequentes sobre entrega" onChange={(e) => onTitle(e.target.value)} />
       </FieldD4>
       <FieldD4 label="Conteúdo" hint="Texto puro ou Markdown.">
-        <Textarea rows={7} value={content} placeholder="Cole o conteúdo do material…" onChange={(e) => onContent(e.target.value)} />
+        <Textarea rows={7} value={content} placeholder="Cole ou importe o conteúdo do material…" onChange={(e) => onContent(e.target.value)} />
       </FieldD4>
     </MaterialDialog>
   );

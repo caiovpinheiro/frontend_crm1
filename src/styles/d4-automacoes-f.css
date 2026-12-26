@@ -1,0 +1,4 @@
+/* Automações (lista) da nova interface (D4) — só o que é exclusivo desta tela. Protótipo d4-b.js (.b-auto, .b-cell-main). */
+.ui-d4 .d4-au-own { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-au-own-av { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--d-field); color: var(--muted-foreground); }
+.ui-d4 .d4-au-bar { align-items: center; }

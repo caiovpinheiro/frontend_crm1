@@ -16,6 +16,7 @@ const m = vi.hoisted(() => ({
   calls: [] as { path: string; method: string; body?: unknown }[],
   agents: [] as Record<string, unknown>[],
   fail: null as string | null,
+  failList: false,
   toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn() },
 }));
 
@@ -47,6 +48,8 @@ vi.mock("@/components/crm/page-header", () => ({
   ),
 }));
 vi.mock("@/components/crm/section-header", () => ({ SectionHeader: ({ actions }: { actions: ReactNode }) => <div>{actions}</div> }));
+// A paleta ⌘K (main #355) puxa o bootstrap do shell; aqui não é o que se testa.
+vi.mock("@/components/crm/d4/d4-command-palette", () => ({ D4CommandPalette: () => null }));
 vi.mock("@/lib/api", () => ({
   apiFetch: async (path: string, init?: RequestInit) => {
     const method = init?.method ?? "GET";
@@ -61,6 +64,7 @@ vi.mock("@/lib/api", () => ({
         ],
       };
     if (method === "POST") return { id: "novo" };
+    if (m.failList && method === "GET") throw new Error("Servidor fora do ar.");
     if (method === "GET") return { agents: m.agents };
     return { ok: true };
   },
@@ -103,23 +107,23 @@ afterEach(() => {
 });
 
 describe("Agentes de IA (D4)", () => {
-  it("cartão traz versão, números, uso do dia, modelo e gasto", async () => {
+  it("cartão traz versão, números e uso do dia, sem modelo nem gasto", async () => {
     await setup();
     const ana = within(await waitFor(() => card("Ana · Recepção")));
     expect(ana.getByText("v7 publicada")).toBeTruthy();
     // Ligado ou desligado quem diz é a chave: o selo repetido quebrava a linha.
-    expect(ana.queryByText("Ligado")).toBeNull();
+    expect(ana.getByText("Ligado")).toBeTruthy();
     expect(ana.getByRole("switch", { name: "Desligar Ana · Recepção" }).getAttribute("aria-checked")).toBe("true");
     expect(ana.getByText("Responde sozinho · 3 assuntos")).toBeTruthy();
-    expect(ana.getByText("1 número de WhatsApp")).toBeTruthy();
-    expect(ana.getByText("32%")).toBeTruthy();
-    expect(await ana.findByText(/GPT-4\.1 mini · ≈ US\$ 1,84 hoje/)).toBeTruthy();
+    // A lista só traz a quantidade de números: o nome fica "dado pendente".
+    expect(ana.getByText("WhatsApp · dado pendente")).toBeTruthy();
+    expect(ana.queryByText("32%")).toBeNull();
+    expect(ana.queryByText(/US\$/)).toBeNull();
     expect(ana.getByRole("link", { name: "Abrir Ana · Recepção" }).getAttribute("href")).toBe("/ai-agents-v2/a1");
 
     const sup = within(card("Suporte"));
     expect(sup.getByText("v12 · com alterações")).toBeTruthy();
     expect(sup.getByText("Fase de teste · 2")).toBeTruthy();
-    expect(sup.getByText(/até US\$ 0,21 hoje/)).toBeTruthy();
 
     const pos = within(card("Pós-venda"));
     expect(pos.getByText("Nunca publicado")).toBeTruthy();
@@ -146,7 +150,8 @@ describe("Agentes de IA (D4)", () => {
   it("tabela continua disponível e a escolha é guardada", async () => {
     await setup();
     await waitFor(() => card("Suporte"));
-    fireEvent.click(screen.getByRole("button", { name: "Tabela" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mais ações" }));
+    fireEvent.click(await screen.findByRole("menuitemradio", { name: "Tabela" }));
     const row = within(screen.getByRole("link", { name: "Ana · Recepção" }).closest("tr") as HTMLElement);
     expect(row.getByText("128 conversas")).toBeTruthy();
     expect(row.getByText("≈ US$ 1,84")).toBeTruthy();
@@ -204,6 +209,15 @@ describe("Agentes de IA (D4)", () => {
     m.fail = "Sem permissão.";
     fireEvent.click(screen.getByRole("switch", { name: /Suporte/ }));
     await waitFor(() => expect(m.toast.error).toHaveBeenCalledWith("Sem permissão."));
+  });
+
+  it("erro ao carregar a lista: título, motivo e Tentar de novo", async () => {
+    m.failList = true;
+    await setup();
+    await screen.findByText("Não foi possível carregar os agentes");
+    expect(screen.getByText("Servidor fora do ar.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeTruthy();
+    m.failList = false;
   });
 
   it("Novo agente: exige nome e modelo, cria e abre o agente", async () => {
