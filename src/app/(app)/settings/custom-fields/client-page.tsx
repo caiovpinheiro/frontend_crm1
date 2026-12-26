@@ -2088,7 +2088,7 @@ function FieldFormDialogD4({ open, onOpenChange, mode, initial, defaultEntity = 
             className={formDialogPrimaryClass}
             aria-disabled={mutation.isPending || undefined}
           >
-            {mutation.isPending ? "Salvando…" : mode === "create" ? "Adicionar campo" : "Salvar"}
+            {mutation.isPending ? "Salvando…" : mode === "create" ? "Adicionar campo" : "Aplicar"}
           </ButtonGlass>
         </>
       }
@@ -2122,7 +2122,7 @@ function FieldFormDialogD4({ open, onOpenChange, mode, initial, defaultEntity = 
           />
         </D4Field>
         {showOptions ? (
-          <D4Field label="Opções" required error={optsErr} hint="Uma por linha, na ordem em que devem aparecer.">
+          <D4Field label="Opções" error={optsErr} hint="Uma por linha, na ordem em que devem aparecer.">
             <D4Textarea
               rows={4}
               value={d.optionsText}

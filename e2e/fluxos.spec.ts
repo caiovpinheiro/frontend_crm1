@@ -524,17 +524,36 @@ test("Diálogos: visual da D4 e fechar por Cancelar", async ({ page, ui, pageErr
 
 test("Configurações › Campos personalizados: Campos, Grupos e Extensão", async ({ page, ui, pageErrors }) => {
   await page.goto("/settings/custom-fields");
-  const modos = page.getByRole("tablist", { name: "Modo de exibição" });
   const cartoes: [string, string][] = [
     ["Campos", "Campos personalizados"],
     ["Grupos", "Grupos de campos de negócio"],
     ["Extensão", "Extensão do cartão"],
   ];
-  for (const [modo, cartao] of cartoes) {
-    await modos.getByRole("tab", { name: modo, exact: true }).click();
-    await expect(modos.getByRole("tab", { name: modo, exact: true })).toHaveAttribute("aria-selected", "true");
-    if (ui === "d4") await expect(page.locator(".d4-scard-title", { hasText: cartao })).toBeVisible();
-    else await expect(page.locator(".d4-scard")).toHaveCount(0);
+  if (ui === "d4") {
+    // D4: o seletor da tela (seg "Visão") fica acima do conteúdo, fora do cabeçalho comum.
+    const visao = page.getByRole("group", { name: "Visão" });
+    for (const [modo, cartao] of cartoes) {
+      const b = visao.getByRole("button", { name: new RegExp(`^${modo}`) });
+      await b.click();
+      await expect(b).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator(".d4-scard-title", { hasText: cartao })).toBeVisible();
+    }
+    // Janela do campo como no protótipo: título com a entidade e "Mais opções" recolhido.
+    await visao.getByRole("button", { name: /^Campos/ }).click();
+    await page.getByRole("button", { name: "Novo campo" }).first().click();
+    const dlg = page.getByRole("dialog", { name: "Novo campo em Negócios" });
+    await expect(dlg).toBeVisible();
+    await expect(dlg.getByRole("button", { name: "Mais opções" })).toHaveAttribute("aria-expanded", "false");
+    await expect(dlg.getByRole("button", { name: "Adicionar campo" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dlg).toHaveCount(0);
+  } else {
+    const modos = page.getByRole("tablist", { name: "Modo de exibição" });
+    for (const [modo] of cartoes) {
+      await modos.getByRole("tab", { name: modo, exact: true }).click();
+      await expect(modos.getByRole("tab", { name: modo, exact: true })).toHaveAttribute("aria-selected", "true");
+      await expect(page.locator(".d4-scard")).toHaveCount(0);
+    }
   }
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
