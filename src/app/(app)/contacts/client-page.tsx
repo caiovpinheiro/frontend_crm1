@@ -142,7 +142,8 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { D4Menu } from "@/components/crm/d4/d4-menu";
 import { D4State } from "@/components/crm/d4/d4-state";
 import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
-import { D4GlobalSearchButton, D4SegmentChips } from "@/components/crm/d4/d4-segment-chips";
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
+import { D4SegmentChips } from "@/components/crm/d4/d4-segment-chips";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4Avatar, D4Tag, firstNameD4, formatCalendarDateD4, splitTagsD4 } from "@/components/crm/d4";
 
@@ -787,7 +788,7 @@ export default function V2ContactsClientPage() {
             subtitle: statsQuery.data?.total != null ? <span className="d4-ct-sub">{statsQuery.data.total.toLocaleString("pt-BR")} contatos na base</span> : undefined,
             tools: (
               <>
-                <D4GlobalSearchButton />
+                <D4Cmdk variant="icon" />
                 {canImportContact ? (
                   <button type="button" className="d4-btn" data-d4-import onClick={() => setImportOpen(true)}>
                     <IconUpload aria-hidden />

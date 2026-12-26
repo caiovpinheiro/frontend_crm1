@@ -8,15 +8,15 @@
 .ui-d4 .d4-ix-ph .d4-ph-sub { font: 400 14px / 20px var(--font-sans); }
 .ui-d4 .d4-ix-ph .d4-ph-find { flex: none; margin-left: auto; }
 .ui-d4 .d4-ix-ph .d4-ph-global { display: flex; flex: none; }
-/* busca global: peça .d4-cmdk em d4-pieces.css */
-.ui-d4 .d4-ix-ph .d4-cmdk { flex: none; width: 320px; }
+/* busca global: peça .d4-ix-cmdk (D4Cmdk) em d4-pieces.css; na Inbox não encolhe e vira só a lupa abaixo de 1280px */
+.ui-d4 .d4-ix-ph .d4-ix-cmdk { flex: none; width: 320px; }
 /* Nova conversa (protótipo .btn-primary.btn-lg: 40px, 0 16px, ícone 20, texto 14/600) */
 .ui-d4 .d4-ix-new { height: 40px; padding: 0 16px; gap: 8px; font: 600 14px / 20px var(--font-sans); }
 .ui-d4 .d4-ix-new > svg { width: 20px; height: 20px; }
 @media (max-width: 1279px) {
   .ui-d4 .d4-ix-ph .d4-ph-global { flex: none; }
-  .ui-d4 .d4-ix-ph .d4-cmdk { width: 40px; padding: 0; justify-content: center; }
-  .ui-d4 .d4-ix-ph .d4-cmdk > span, .ui-d4 .d4-ix-ph .d4-cmdk > .d4-cmdk-kbd { display: none; }
+  .ui-d4 .d4-ix-ph .d4-ix-cmdk { width: 40px; padding: 0; justify-content: center; }
+  .ui-d4 .d4-ix-ph .d4-ix-cmdk > span, .ui-d4 .d4-ix-ph .d4-ix-cmdk > .d4-ix-kbd { display: none; }
 }
 
 /* cabeçalho da conversa: empresa do contato em cinza depois do canal (protótipo .ix-who > div > span) */

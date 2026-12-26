@@ -60,7 +60,7 @@ interface PipelineHeaderProps {
    */
   searchSlot?: React.ReactNode
   /**
-   * Só D4: busca global "Buscar ou ir para… ⌘K" (`<D4GlobalSearch />`) na linha do cabeçalho,
+   * Só D4: busca global "Buscar ou ir para… ⌘K" (`<D4Cmdk />`) na linha do cabeçalho,
    * antes da busca da tela (protótipo da Lista, #/pipeline/list). A clássica ignora.
    */
   globalSearch?: React.ReactNode

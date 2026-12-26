@@ -52,7 +52,7 @@ import {
   type DealListTab,
 } from "@/components/crm/deal-list-table";
 import { PipelineSearchFilterBar } from "@/components/pipeline/kanban-filters/v2/search-filter-bar";
-import { D4GlobalSearch } from "@/components/crm/d4/d4-segment-chips";
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { PipelinePeriodCalendar } from "@/components/pipeline/kanban-filters/pipeline-period-calendar";
 import {
   filtersNeedOptions,
@@ -383,7 +383,7 @@ export default function V2PipelineListClientPage() {
         header={
         <PipelineHeader
           activeView="list"
-          globalSearch={d4 ? <D4GlobalSearch /> : undefined}
+          globalSearch={d4 ? <D4Cmdk /> : undefined}
           // Só a nova interface mostra o botão; na atual, "Adicionar negócio" segue no menu.
           onNewDeal={() => setAddOpen(true)}
           onViewChange={(view) => {

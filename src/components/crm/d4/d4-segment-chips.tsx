@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import type * as React from "react";
-import { IconLayoutGrid, IconList, IconSearch } from "@tabler/icons-react";
+import { IconLayoutGrid, IconList } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { cn } from "@/lib/utils";
@@ -71,36 +71,4 @@ export function D4ViewSeg({ value, onChange }: { value: "cards" | "tabela"; onCh
   );
 }
 
-/** Lupa "Buscar ou ir para…" do cabeçalho do protótipo. A busca global ainda não existe na D4: fica desligada. */
-export function D4GlobalSearchButton() {
-  return (
-    <D4Tip label="Busca global: ainda não disponível na nova interface" side="bottom" hold>
-      <button type="button" className="d4-btn" data-variant="icon" disabled aria-label="Buscar ou ir para">
-        <IconSearch aria-hidden />
-      </button>
-    </D4Tip>
-  );
-}
-
-/**
- * Busca global do cabeçalho (protótipo `.search.cmdk`: 320 × 40, "Buscar ou ir para…" e ⌘K).
- * A paleta ainda não existe na D4: fica no lugar do protótipo, desligada (precisa da busca global).
- */
-export function D4GlobalSearch() {
-  return (
-    <D4Tip label="Busca global: ainda não disponível na nova interface" side="bottom" hold>
-    <button
-      type="button"
-      className="d4-search d4-cmdk"
-      disabled
-      aria-keyshortcuts="Meta+K Control+K"
-    >
-      <IconSearch aria-hidden />
-      <span>Buscar ou ir para…</span>
-      <kbd className="d4-cmdk-kbd" aria-hidden="true">
-        ⌘K
-      </kbd>
-    </button>
-    </D4Tip>
-  );
-}
+/* Busca global do cabeçalho: peça única `D4Cmdk` (`@/components/crm/d4/d4-cmdk`), caixa ou `variant="icon"`. */

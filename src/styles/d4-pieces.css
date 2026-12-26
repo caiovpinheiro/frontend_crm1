@@ -375,12 +375,15 @@
 .ui-d4 .d4-kc-next-ic > svg { width: 16px; height: 16px; }
 /* Protótipo (d4-b.css, .b-tile): tile azul (vencida: vermelho) e título · prazo */
 .ui-d4 .d4-kc-next > .d4-kc-next-ic { background: var(--d-selected); color: var(--primary-text); }
+/* "Sem próxima ação" (protótipo .b-next-none): fundo neutro e ícone cinza */
+.ui-d4 .d4-kc-next[data-none] > .d4-kc-next-ic { background: var(--d-field-hover, var(--muted)); color: var(--muted-foreground); }
 .ui-d4 .d4-kc-next > .d4-kc-next-ic[data-d4-tone="danger"] { background: var(--status-danger-soft); color: var(--status-danger-fg); }
 .ui-d4 .d4-kc-next-t { display: flex; align-items: baseline; gap: 6px; min-width: 0; font: var(--d-type-label); }
 .ui-d4 .d4-kc-next-t > span:not(.d4-sr) { white-space: nowrap; }
 .ui-d4 .d4-kc-next-t > span:not(.d4-meta):not(.d4-sr) { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: var(--foreground); }
 .ui-d4 .d4-kc-next-t > .d4-meta { flex: none; }
 .ui-d4 .d4-kc-next-t > .d4-meta::before { content: "· "; }
+.ui-d4 .d4-deal .d4-kc-next-t > span.d4-kc-next-none { font-weight: 400; color: var(--muted-foreground); }
 /* automação em andamento (protótipo .jb-chip): divide a linha com os alertas */
 .ui-d4 .d4-kc-auto { display: flex; flex: 1 1 0; align-items: center; gap: 6px; min-width: 0; height: 100%; margin: 0; padding: 0 8px; box-sizing: border-box; border-radius: 8px; background: var(--status-info-soft); color: var(--foreground); font: 400 0.75rem/1rem var(--font-sans); }
 .ui-d4 .d4-kc-auto > svg { flex: none; width: 16px; height: 16px; color: var(--status-info-fg); }
@@ -586,8 +589,7 @@
   .ui-d4 .d4-mtop-logo > img { width: 100%; height: 100%; object-fit: cover; }
   .ui-d4 .d4-mtop-name { display: grid; min-width: 0; }
   .ui-d4 .d4-mtop-name > strong { overflow: hidden; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
-  .ui-d4 .d4-mtop-name > span { overflow: hidden; color: var(--muted-foreground); font: 400 0.75rem/1rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
-  /* lupa e sino: 44 × 44 (protótipo btn-icon btn-ghost), selo 20 × 20 no canto */
+  /* sino: 44 × 44 (protótipo btn-icon btn-ghost), selo 20 × 20 no canto; a lupa é a D4Cmdk (regra abaixo) */
   .ui-d4 .d4-mtop-btn { position: relative; display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--foreground); cursor: pointer; }
   .ui-d4 .d4-mtop-btn > svg { width: 20px; height: 20px; }
   .ui-d4 .d4-mtop-btn:disabled { color: var(--muted-foreground); cursor: default; }
@@ -596,6 +598,9 @@
   .ui-d4 .d4-sheet .d4-nt-head { padding-top: 16px; }
   .ui-d4 .d4-sheet .d4-nt-head > .d4-sheet-close { margin: -6px 0 0; }
   .ui-d4 .d4-sheet .d4-nt-item, .ui-d4 .d4-sheet .d4-me-item { min-height: 44px; }
+  /* lupa (D4Cmdk variant="icon"): 44 × 44 */
+  .ui-d4 .d4-mtop > .d4-btn[data-variant="icon"] { flex: none; width: 44px; height: 44px; min-width: 44px; border-radius: var(--radius-pill); color: var(--foreground); }
+  .ui-d4 .d4-mtop > .d4-btn[data-variant="icon"] > svg { width: 20px; height: 20px; }
   .ui-d4 .d4-mtop-me { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
   .ui-d4 .d4-mtop-me .d4-avatar[data-size="sm"] { width: 32px; height: 32px; font-size: 0.75rem; }
   .ui-d4 .d4-mtop-org:focus-visible, .ui-d4 .d4-mtop-me:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); border-radius: 12px; }
@@ -2545,12 +2550,14 @@
 /* ═══ Busca global do cabeçalho (protótipo d4.html .search.cmdk l.232, l.878, l.902) ═══
    320 × 40, ícone 20, texto 14/20, ⌘K em tecla de 26 × 22; encolhe até 200 abaixo de 1101px e some no celular. */
 .ui-d4 .d4-ph-global { display: flex; flex: none; }
-.ui-d4 .d4-cmdk { flex: 0 1 320px; width: 320px; min-width: 0; height: 40px; gap: 10px; padding: 0 16px; border: 0; text-align: left; cursor: default; }
-.ui-d4 .d4-cmdk > svg { flex: none; width: 20px; height: 20px; }
-.ui-d4 .d4-cmdk > span { flex: 1; min-width: 0; overflow: hidden; color: var(--muted-foreground); font: 400 0.875rem/1.25rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
-.ui-d4 .d4-cmdk-kbd { display: inline-grid; flex: none; place-items: center; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 7px; background: var(--d-field); color: var(--muted-foreground); font: 500 0.75rem/0.75rem var(--font-sans); }
-@media (max-width: 1100px) { .ui-d4 .d4-cmdk { flex-basis: 200px; width: auto; } }
-@media (max-width: 760px) { .ui-d4 .d4-cmdk { display: none; } }
+/* peça única: D4Cmdk (d4-cmdk.tsx), que abre a paleta "Buscar ou ir para" */
+.ui-d4 .d4-ix-cmdk { flex: 0 1 320px; width: 320px; min-width: 0; height: 40px; gap: 10px; padding: 0 16px; border: 0; text-align: left; cursor: pointer; }
+.ui-d4 button.d4-ix-cmdk:hover { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-ix-cmdk > svg { flex: none; width: 20px; height: 20px; }
+.ui-d4 .d4-ix-cmdk > span { flex: 1; min-width: 0; overflow: hidden; color: var(--muted-foreground); font: 400 0.875rem/1.25rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-ix-kbd { display: inline-grid; flex: none; place-items: center; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 7px; background: var(--d-field); color: var(--muted-foreground); font: 500 0.75rem/0.75rem var(--font-sans); }
+@media (max-width: 1100px) { .ui-d4 .d4-ix-cmdk { flex-basis: 200px; width: auto; } }
+@media (max-width: 760px) { .ui-d4 .d4-ix-cmdk { display: none; } }
 
 /* ═══ Barra lateral do computador (protótipo variação A: d4-dl.css l.157-233, d4.html l.492-528) ═══
    Trilho desenhado com 72px (220 expandido). A coluna reservada (--nav-rail-w, globals-v2.css)

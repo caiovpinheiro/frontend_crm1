@@ -9,7 +9,7 @@
  * no protótipo; o Layout Builder segue valendo na interface atual. Os demais
  * módulos ficam no "Mais". Lote G (24/12): lupa e sino no topo; notificações,
  * perfil e Mais abrem como folhas de baixo, com os mesmos painéis do computador
- * (`nav-d4-panels`). A busca global ainda não existe: a lupa fica desligada.
+ * (`nav-d4-panels`). A lupa abre a paleta "Buscar ou ir para" (`D4Cmdk`).
  */
 
 import Link from "next/link";
@@ -25,15 +25,14 @@ import {
   IconListCheck,
   IconMessageCircle,
   IconPlus,
-  IconSearch,
   IconUserPlus,
 } from "@tabler/icons-react";
 
 import { AgentStatusPopup, useAgentStatusAutoPrompt } from "@/components/crm/agent-status";
 import { useSharedAgentStatus } from "@/components/crm/agent-status-context";
 import { D4Avatar } from "@/components/crm/d4";
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4Sheet } from "@/components/crm/d4/d4-sheet";
-import { D4Tip } from "@/components/crm/d4/d4-tip";
 import {
   NavAccountBody,
   NavAccountCard,
@@ -146,16 +145,7 @@ export function MobileShellD4() {
             <strong>{companyName || "Bwipo"}</strong>
           </span>
         </Link>
-        <D4Tip label="Busca global: ainda não disponível na nova interface" side="bottom" hold>
-          <button
-            type="button"
-            className="d4-mtop-btn"
-            disabled
-            aria-label="Buscar ou ir para"
-          >
-            <IconSearch aria-hidden="true" />
-          </button>
-        </D4Tip>
+        <D4Cmdk variant="icon" />
         <button
           type="button"
           className="d4-mtop-btn"
