@@ -5,6 +5,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   IconAlertCircle,
+  IconArrowLeft,
+  IconDots,
   IconBriefcase,
   IconBuilding,
   IconChevronDown,
@@ -67,7 +69,7 @@ import {
 } from "@/components/crm/settings-filter-bar";
 import { listTableHeadRowClass } from "@/components/crm/sortable-header";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
-import { D4Badge, D4SettingsCard, D4State } from "@/components/crm/d4";
+import { D4Badge, D4Menu, D4SettingsCard, D4State } from "@/components/crm/d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { D4Checkbox, D4Section, D4Switch } from "@/components/crm/d4/d4-field-controls";
 import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
@@ -463,26 +465,22 @@ function CustomFieldsPage() {
     return () => slots.setActions(null);
   }, [slots, activeEntity, mode, resetFilters, d4]);
 
-  // D4: Campos, Grupos e Extensão viram o seletor da tela, acima do conteúdo (fora do cabeçalho comum).
-  const modeSeg = d4 ? (
+  // D4 (regra "parte do protótipo"): Grupos e Extensão do cartão são só do CRM,
+  // então saem de cima do cartão de Campos e entram pelo ⋯ dele. Cada um abre
+  // a sua tela, com "Campos" para voltar.
+  const backToFields = d4 ? (
     <D4CfgToolbar>
-      <D4CfgSeg
-        label="Visão"
-        value={mode}
-        onChange={(v) => setMode(v)}
-        items={[
-          { value: "fields", label: "Campos", icon: <IconForms aria-hidden /> },
-          { value: "groups", label: "Grupos", icon: <IconStack2 aria-hidden /> },
-          { value: "extension", label: "Extensão do cartão", icon: <IconLayoutList aria-hidden /> },
-        ]}
-      />
+      <button type="button" className="d4-btn d4-j2-back" onClick={() => setMode("fields")}>
+        <IconArrowLeft aria-hidden />
+        Campos
+      </button>
     </D4CfgToolbar>
   ) : null;
 
   if (mode === "groups") {
     return d4 ? (
       <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3.5">
-        {modeSeg}
+        {backToFields}
         <CustomFieldGroupsManager entity={activeEntity} />
       </div>
     ) : (
@@ -493,7 +491,7 @@ function CustomFieldsPage() {
   if (mode === "extension") {
     return d4 ? (
       <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3.5">
-        {modeSeg}
+        {backToFields}
         <CardExtensionManager />
       </div>
     ) : (
@@ -557,7 +555,6 @@ function CustomFieldsPage() {
     const filtering = filtered.length !== fields.length;
     return (
       <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3.5">
-        {modeSeg}
         <D4SettingsCard
           icon={IconForms}
           title="Campos personalizados"
@@ -565,6 +562,26 @@ function CustomFieldsPage() {
           actions={
             <>
               <D4CfgRefresh label="Campos personalizados" onClick={() => void refetch()} busy={isFetching} />
+              <D4Menu
+                label="Mais ações de campos"
+                menuLabel="Ações de campos"
+                icon={IconDots}
+                align="end"
+                items={[
+                  {
+                    label: "Organizar grupos",
+                    description: "Grupos de campos na ficha",
+                    icon: IconStack2,
+                    onSelect: () => setMode("groups"),
+                  },
+                  {
+                    label: "Extensão do cartão",
+                    description: "Campos que aparecem no cartão",
+                    icon: IconLayoutList,
+                    onSelect: () => setMode("extension"),
+                  },
+                ]}
+              />
               {newBtn}
             </>
           }

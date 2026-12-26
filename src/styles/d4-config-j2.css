@@ -114,3 +114,13 @@
 .ui-d4 .d4-j2-field > .d4-sfield-grip { width: 28px; height: 44px; }
 .ui-d4 .d4-j2-checks > .d4-fld-check { justify-content: flex-start; align-items: flex-start; min-height: 0; padding: 0; background: transparent; }
 @media (max-width: 767px) { .ui-d4 .d4-j2-checks > .d4-fld-check { align-items: center; min-height: 44px; } }
+
+/* Campos: "Campos" para voltar das telas Grupos e Extensão do cartão (entram pelo ⋯). */
+.ui-d4 .d4-btn.d4-j2-back {
+  gap: 6px;
+  padding-inline: 10px 14px;
+}
+.ui-d4 .d4-btn.d4-j2-back > svg {
+  width: 18px;
+  height: 18px;
+}

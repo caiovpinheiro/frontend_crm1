@@ -530,16 +530,17 @@ test("Configurações › Campos personalizados: Campos, Grupos e Extensão", as
     ["Extensão", "Extensão do cartão"],
   ];
   if (ui === "d4") {
-    // D4: o seletor da tela (seg "Visão") fica acima do conteúdo, fora do cabeçalho comum.
-    const visao = page.getByRole("group", { name: "Visão" });
-    for (const [modo, cartao] of cartoes) {
-      const b = visao.getByRole("button", { name: new RegExp(`^${modo}`) });
-      await b.click();
-      await expect(b).toHaveAttribute("aria-pressed", "true");
+    // D4: Grupos e Extensão do cartão entram pelo ⋯ do cartão de Campos; "Campos" volta.
+    await expect(page.locator(".d4-scard-title", { hasText: "Campos personalizados" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Visão" })).toHaveCount(0);
+    for (const [item, cartao] of [["Organizar grupos", "Grupos de campos de negócio"], ["Extensão do cartão", "Extensão do cartão"]]) {
+      await page.getByRole("button", { name: "Mais ações de campos" }).click();
+      await page.getByRole("menuitem", { name: new RegExp(`^${item}`) }).click();
       await expect(page.locator(".d4-scard-title", { hasText: cartao })).toBeVisible();
+      await page.getByRole("button", { name: "Campos", exact: true }).click();
+      await expect(page.locator(".d4-scard-title", { hasText: "Campos personalizados" })).toBeVisible();
     }
     // Janela do campo como no protótipo: título com a entidade e "Mais opções" recolhido.
-    await visao.getByRole("button", { name: /^Campos/ }).click();
     await page.getByRole("button", { name: "Novo campo" }).first().click();
     const dlg = page.getByRole("dialog", { name: "Novo campo em Negócios" });
     await expect(dlg).toBeVisible();
