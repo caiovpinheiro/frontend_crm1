@@ -124,3 +124,6 @@
   width: 18px;
   height: 18px;
 }
+
+/* Tags: aviso do modo "Selecionar vários" antes de marcar a primeira */
+.ui-d4 .d4-j2-selhint { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 8px 12px; border-radius: 12px; background: var(--d-field); color: var(--muted-foreground); font-size: 13px; }

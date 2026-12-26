@@ -437,6 +437,17 @@ test("Configurações: menu das seções e cabeçalho", async ({ page, ui, pageE
     await page.getByRole("searchbox", { name: "Buscar tag" }).fill("vip");
     await expect(tabela.locator("tbody tr")).toHaveCount(1);
     await page.getByRole("searchbox", { name: "Buscar tag" }).fill("");
+    // Seleção em massa como em Usuários: sem caixas até "Selecionar vários" no ⋯.
+    await expect(tabela.getByRole("checkbox")).toHaveCount(0);
+    await page.getByRole("button", { name: "Mais ações de tags" }).click();
+    await page.getByRole("menuitem", { name: /^Selecionar vários/ }).click();
+    await expect(tabela.getByRole("checkbox", { name: "Selecionar todas" })).toBeFocused();
+    await tabela.getByRole("checkbox", { name: /^Selecionar (?!todas)/ }).first().check();
+    const massa = page.getByRole("toolbar", { name: "Ações em massa nas tags" });
+    await expect(massa.getByRole("button", { name: /Excluir/ })).toBeVisible();
+    await massa.getByRole("button", { name: "Limpar seleção" }).click();
+    await expect(massa).toHaveCount(0);
+    await expect(tabela.getByRole("checkbox")).toHaveCount(0);
     // Busca no menu.
     await menu.getByRole("searchbox").fill("produt");
     await expect(menu.getByRole("link")).toHaveCount(1);
