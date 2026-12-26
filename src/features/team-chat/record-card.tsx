@@ -2,7 +2,9 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Briefcase, Lock, MessageSquare, User } from "lucide-react";
+import { IconBriefcase, IconChevronRight, IconLock, IconMessage, IconUser } from "@tabler/icons-react";
 
+import { D4Skeleton } from "@/components/crm/d4";
 import { cn } from "@/lib/utils";
 
 import { previewTeamChatRecord } from "./api";
@@ -17,15 +19,70 @@ function isCrmAnchor(type?: string | null): type is CrmAnchorType {
   return type === "deal" || type === "conversation" || type === "contact";
 }
 
+/** Nova interface: cartão de registro em peças D4 (tile, título, meta, "Abrir"). Mesmas regras da clássica. */
+function RecordCardD4({ card, onOpen }: { card: CrmCard; onOpen?: (card: OpenCrmCard) => void }) {
+  if (card.restricted) {
+    return (
+      <div className="d4-rec" data-restricted="">
+        <span className="d4-tile" aria-hidden="true">
+          <IconLock />
+        </span>
+        <span className="d4-rec-tx">
+          <strong>Registro restrito</strong>
+          <span>{card.typeLabel}</span>
+        </span>
+      </div>
+    );
+  }
+  const Icon = card.type === "deal" ? IconBriefcase : card.type === "conversation" ? IconMessage : IconUser;
+  const value = formatValue(card.value);
+  const meta = [
+    `${card.typeLabel}${card.number != null ? ` #${card.number}` : ""}`,
+    card.status,
+    card.ownerName,
+    value,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const body = (
+    <>
+      <span className="d4-tile" aria-hidden="true">
+        <Icon />
+      </span>
+      <span className="d4-rec-tx">
+        <strong>{card.title}</strong>
+        <span>{meta}</span>
+      </span>
+      {onOpen ? (
+        <span className="d4-rec-go">
+          {card.type === "conversation" ? "Abrir atendimento" : "Abrir"}
+          <IconChevronRight aria-hidden />
+        </span>
+      ) : null}
+    </>
+  );
+  if (onOpen) {
+    return (
+      <button type="button" className="d4-rec" onClick={() => onOpen(card)}>
+        {body}
+      </button>
+    );
+  }
+  return <div className="d4-rec">{body}</div>;
+}
+
 export function RecordCard({
   card,
   className,
   onOpen,
+  variant,
 }: {
   card: CrmCard;
   className?: string;
   onOpen?: (card: OpenCrmCard) => void;
+  variant?: "d4";
 }) {
+  if (variant === "d4") return <RecordCardD4 card={card} onOpen={onOpen} />;
   if (card.restricted) {
     return (
       <div
@@ -97,11 +154,13 @@ export function LinkedRecordCard({
   anchorRef,
   onOpen,
   className,
+  variant,
 }: {
   card?: CrmCard | null;
   anchorRef?: { type: string; id: string } | null;
   onOpen?: (card: OpenCrmCard) => void;
   className?: string;
+  variant?: "d4";
 }) {
   const type = card && !card.restricted ? card.type : isCrmAnchor(anchorRef?.type) ? anchorRef.type : null;
   const id = card && !card.restricted ? card.id : type && anchorRef ? anchorRef.id : null;
@@ -116,6 +175,7 @@ export function LinkedRecordCard({
   if (!resolved) {
     if (!type || !id) return null;
     if (preview.isError) return null;
+    if (variant === "d4") return <D4Skeleton height={56} radius={16} className="d4-rec-skel" />;
     return (
       <div
         className={cn("h-14 w-full max-w-[22rem] animate-pulse rounded-xl border border-border bg-muted", className)}
@@ -124,5 +184,5 @@ export function LinkedRecordCard({
     );
   }
 
-  return <RecordCard card={resolved} onOpen={onOpen} className={className} />;
+  return <RecordCard card={resolved} onOpen={onOpen} className={className} variant={variant} />;
 }

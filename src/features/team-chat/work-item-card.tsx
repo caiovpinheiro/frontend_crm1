@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { Calendar, CheckSquare, Link2, Trash2, Video } from "lucide-react";
 import { toast } from "sonner";
+import { IconCalendarEvent, IconCheck, IconChecklist, IconLink, IconTrash, IconVideo } from "@tabler/icons-react";
+
+import { D4Badge } from "@/components/crm/d4";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { cn } from "@/lib/utils";
@@ -53,6 +56,7 @@ export function WorkItemCard({
   onLinkRecord,
   onDeleted,
   onOpenRecord,
+  variant,
 }: {
   item: WorkItem;
   meId?: string;
@@ -60,6 +64,8 @@ export function WorkItemCard({
   onLinkRecord?: (item: WorkItem) => void;
   onDeleted?: (id: string) => void;
   onOpenRecord?: (card: OpenCrmCard) => void;
+  /** Nova interface: cartão D4 (tile, selo, progresso, linhas). Mesmas chamadas da clássica. */
+  variant?: "d4";
 }) {
   const [adding, setAdding] = useState("");
   const [addingAssignee, setAddingAssignee] = useState<{ id: string | null; name: string | null }>({
@@ -143,6 +149,126 @@ export function WorkItemCard({
     } finally {
       setBusy(false);
     }
+  }
+
+  const sortedEntries = [...item.entries].sort((a, b) => {
+    if (!meId) return 0;
+    return Number(b.assigneeId === meId) - Number(a.assigneeId === meId);
+  });
+
+  if (variant === "d4") {
+    const tone = item.total > 0 && item.done === item.total ? "success" : item.total === 0 ? "neutral" : "info";
+    return (
+      <section className="d4-wi" aria-label={`${TYPE_LABEL[item.type]}: ${item.title}`}>
+        <div className="d4-wi-h">
+          <span className="d4-tile" aria-hidden="true">
+            {item.type === "meeting" ? <IconCalendarEvent /> : <IconChecklist />}
+          </span>
+          <div className="d4-wi-id">
+            <span className="d4-wi-k">
+              {TYPE_LABEL[item.type]}
+              {item.total > 0 ? ` · ${item.done} de ${item.total} concluídos` : ""}
+            </span>
+            <strong className="d4-wi-t">{item.title}</strong>
+            <span className="d4-wi-meta">
+              <D4Badge tone={tone}>{statusLabel}</D4Badge>
+              {item.type === "meeting" ? (
+                <span>
+                  {formatWhen(item.startsAt) ?? "Sem horário"}
+                  {item.endsAt ? ` – ${formatWhen(item.endsAt)}` : ""}
+                </span>
+              ) : null}
+              {item.type === "meeting" && item.participantIds.length > 0 ? (
+                <span>
+                  {item.participantIds.length} participante{item.participantIds.length === 1 ? "" : "s"}
+                </span>
+              ) : null}
+            </span>
+          </div>
+          <WorkItemManageButtons item={item} onUpdated={onChange} onDeleted={onDeleted} />
+        </div>
+        {item.callUrl ? (
+          <a className="d4-btn d4-wi-call" href={item.callUrl} target="_blank" rel="noreferrer">
+            <IconVideo aria-hidden />
+            Entrar na chamada
+          </a>
+        ) : null}
+        {item.total > 0 ? (
+          <div className="d4-wi-bar" role="progressbar" aria-label="Progresso" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+            <span style={{ width: `${pct}%` }} />
+          </div>
+        ) : null}
+        {sortedEntries.length > 0 ? (
+          <ul className="d4-wi-list">
+            {sortedEntries.map((entry) => (
+              <li key={entry.id} className="d4-wi-row" data-mine={meId && entry.assigneeId === meId ? "" : undefined} data-done={entry.status === "done" ? "" : undefined}>
+                <button
+                  type="button"
+                  className="d4-wi-check"
+                  aria-label={entry.status === "done" ? "Reabrir item" : "Concluir item"}
+                  aria-pressed={entry.status === "done"}
+                  onClick={() => void toggle(entry.id, entry.status)}
+                >
+                  {entry.status === "done" ? <IconCheck aria-hidden /> : null}
+                </button>
+                <div className="d4-wi-tx">
+                  <p>{entry.text}</p>
+                  <div className="d4-wi-due" data-late={entry.status !== "done" && isDueSoon(entry.dueAt) ? "" : undefined}>
+                    <WorkItemDeadlineField compact value={entry.dueAt} onChange={(next) => void setDueAt(entry.id, next)} />
+                  </div>
+                </div>
+                <TopicAssigneePicker
+                  assigneeId={entry.assigneeId}
+                  assigneeName={entry.assigneeName}
+                  onChange={(next) => void setAssignee(entry.id, next.id)}
+                />
+                <button type="button" className="d4-btn d4-wi-del" data-variant="icon" aria-label="Excluir atividade" onClick={() => void removeEntry(entry.id)}>
+                  <IconTrash aria-hidden />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <div className="d4-wi-add">
+          <label className="d4-sr" htmlFor={`wi-add-${item.id}`}>
+            Novo item
+          </label>
+          <input
+            id={`wi-add-${item.id}`}
+            className="d4-wi-input"
+            value={adding}
+            onChange={(e) => setAdding(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void addLine();
+              }
+            }}
+            placeholder="Novo item"
+          />
+          <WorkItemDeadlineField compact value={addingDueAt} onChange={setAddingDueAt} />
+          <TopicAssigneePicker assigneeId={addingAssignee.id} assigneeName={addingAssignee.name} onChange={setAddingAssignee} />
+          <button type="button" className="d4-btn d4-wi-addbtn" disabled={busy} onClick={() => void addLine()}>
+            Adicionar
+          </button>
+        </div>
+        {item.type === "meeting" ? (
+          <button type="button" className="d4-btn d4-wi-link" disabled={busy} onClick={() => void fromMeeting()}>
+            Gerar checklist da ata
+          </button>
+        ) : null}
+        <div className="d4-wi-foot">
+          {item.crmCard ? (
+            <RecordCard card={item.crmCard} onOpen={onOpenRecord} variant="d4" />
+          ) : (
+            <button type="button" className="d4-btn d4-wi-link" onClick={() => onLinkRecord?.(item)}>
+              <IconLink aria-hidden />
+              {item.originLabel ?? "Vincular a um registro"}
+            </button>
+          )}
+        </div>
+      </section>
+    );
   }
 
   return (

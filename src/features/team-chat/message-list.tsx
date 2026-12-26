@@ -22,10 +22,12 @@ import {
   IconPinnedOff,
   IconTrash,
   IconX,
+  IconChevronRight,
+  IconTicket,
 } from "@tabler/icons-react";
 
 import { AppLoading } from "@/components/crm/app-loading";
-import { D4Avatar, D4ContextMenu, D4Menu, D4State, type D4MenuItem } from "@/components/crm/d4";
+import { D4Avatar, D4Badge, D4ContextMenu, D4Menu, D4State, type D4MenuItem, type D4Tone } from "@/components/crm/d4";
 import { StatusTicks, type DeliveryTickStatus } from "@/components/crm/status-ticks";
 
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
@@ -1068,6 +1070,7 @@ function MessageRowD4({
           {workItem ? (
             <div className="d4-cm-work">
               <WorkItemCard
+                variant="d4"
                 item={workItem}
                 meId={meId}
                 onChange={onWorkItemChange}
@@ -1591,6 +1594,9 @@ function MessageBody({
             hasText={hasText}
             time={time}
             onOpenRecord={onOpenRecord}
+            d4={d4}
+            mine={mine}
+            mentionNames={mentionNames}
           />
         ) : (
           <div className={d4 ? "d4-bub d4-cm-bub" : cn(bubbleCls, "px-3.5 pb-2.5 pt-2.5")} {...bubAttrs}>
@@ -1638,6 +1644,7 @@ function MessageBody({
                   anchorRef={message.anchorRef}
                   onOpen={onOpenRecord}
                   className="border-0 bg-transparent px-0 shadow-none hover:bg-transparent"
+                  variant={d4 ? "d4" : undefined}
                 />
               </div>
             ) : null}
@@ -1675,6 +1682,9 @@ function ServiceFeedbackBubble({
   hasText,
   time,
   onOpenRecord,
+  d4 = false,
+  mine = false,
+  mentionNames,
 }: {
   message: TeamChatMessage;
   author: ReturnType<typeof toPerson> | null;
@@ -1685,6 +1695,10 @@ function ServiceFeedbackBubble({
   hasText: boolean;
   time: string;
   onOpenRecord?: (card: OpenCrmCard) => void;
+  /** Nova interface: bolha `.bub` com o cartão de atendimento em peças D4 (selo D4Badge, botão d4-btn). */
+  d4?: boolean;
+  mine?: boolean;
+  mentionNames?: string[];
 }) {
   const openCard = useMemo<OpenCrmCard | null>(() => {
     if (message.card && !message.card.restricted) return message.card as OpenCrmCard;
@@ -1716,6 +1730,37 @@ function ServiceFeedbackBubble({
         },
       }[message.feedbackType]
     : null;
+
+  if (d4) {
+    const tone: D4Tone = message.feedbackType
+      ? ({ positive: "success", negative: "danger", warning: "warning" } as const)[message.feedbackType]
+      : isOpen
+        ? "success"
+        : "neutral";
+    const label = feedback?.label ?? status;
+    return (
+      <div className="d4-bub d4-cm-bub d4-cm-fb" data-dir={mine ? "out" : "in"}>
+        {hasText ? <p className="d4-cm-txt">{bodyText ? formatChatText(bodyText, mine, true, mentionNames) : null}</p> : null}
+        <div className="d4-cm-fb-card" data-tone={tone}>
+          <div className="d4-cm-fb-h">
+            <span className="d4-tile" aria-hidden="true">
+              <IconTicket />
+            </span>
+            <span className="d4-cm-fb-n">Atendimento {openCard?.number != null ? `#${openCard.number}` : ""}</span>
+            {label ? <D4Badge tone={tone}>{label}</D4Badge> : null}
+          </div>
+          {openCard?.title ? <strong className="d4-cm-fb-t">{openCard.title}</strong> : null}
+          {openCard?.ownerName ? <span className="d4-cm-fb-o">Responsável: {openCard.ownerName}</span> : null}
+          {openCard && onOpenRecord ? (
+            <button type="button" className="d4-btn d4-cm-fb-go" onClick={() => onOpenRecord(openCard)}>
+              Abrir atendimento
+              <IconChevronRight aria-hidden />
+            </button>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
