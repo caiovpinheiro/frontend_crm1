@@ -86,10 +86,12 @@ test("Inbox: na D4 abre a primeira sem marcar como lida; na clássica espera a e
   await page.goto("/inbox?tab=entrada");
   // Primeira da fila Entrada nos dados da prévia.
   const primeira = page.getByRole("button", { name: /^Abrir conversa com Henrique Pereira/ });
-  const conversa = page.getByRole("main", { name: "Conversa com Henrique Pereira" });
+  // D4: a página tem um <main> só; a conversa é uma região rotulada dentro dele.
+  const conversa = page.getByRole("region", { name: "Conversa com Henrique Pereira" });
   if (ui === "d4") {
     // Computador: a primeira da fila abre sozinha e continua não lida.
     await expect(conversa).toBeVisible();
+    await expect(page.getByRole("main")).toHaveCount(1);
     await expect(page.getByText("Selecione uma conversa")).toHaveCount(0);
     await expect(primeira).toHaveAccessibleName(/1 não lida/);
     await chega("cv-8", "ct-8");
