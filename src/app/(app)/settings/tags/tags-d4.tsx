@@ -55,6 +55,51 @@ export function tagColorName(color: string): string {
   return TAG_COLOR_NAMES[color.toLowerCase()] ?? "Personalizada";
 }
 
+function toOklab(hex: string): [number, number, number] | null {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return null;
+  const n = parseInt(m[1], 16);
+  const lin = (v: number) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const r = lin((n >> 16) & 255), g = lin((n >> 8) & 255), b = lin(n & 255);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const mm = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [
+    0.2104542553 * l + 0.793617785 * mm - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * mm + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * mm - 0.808675766 * s,
+  ];
+}
+
+/**
+ * Limite da coluna Cor: distância em OKLab com a luminosidade pesando metade (o matiz manda no nome).
+ * Até 0,08 a cor leva o nome da mais próxima da paleta (ex.: #ef4444 → Vermelho, #10b981 → Verde);
+ * acima disso (branco, preto, marrom, amarelo-limão) fica "Personalizada".
+ */
+export const TAG_COLOR_NEAR = 0.08;
+
+/** Nome para a coluna Cor: o da paleta, o da cor mais próxima, ou "Personalizada". */
+export function tagColorLabel(color: string): string {
+  const exact = TAG_COLOR_NAMES[color.toLowerCase()];
+  if (exact) return exact;
+  const c = toOklab(color);
+  if (!c) return "Personalizada";
+  let best = "Personalizada";
+  let min = TAG_COLOR_NEAR;
+  for (const [hex, name] of Object.entries(TAG_COLOR_NAMES)) {
+    const p = toOklab(hex)!;
+    const d = Math.hypot((c[0] - p[0]) * 0.5, c[1] - p[1], c[2] - p[2]);
+    if (d <= min) {
+      min = d;
+      best = name;
+    }
+  }
+  return best;
+}
+
 function plural(n: number, one: string, many: string) {
   return `${n.toLocaleString("pt-BR")} ${n === 1 ? one : many}`;
 }
@@ -214,7 +259,7 @@ export function TagsListD4({
         </D4CfgToolbar>
       ) : null}
 
-      {showBoxes && selected.size === 0 ? (
+      {showBoxes ? (
         <div className="d4-j2-selhint" role="status">
           <span>Marque as tags para agir em massa.</span>
           <button type="button" className="d4-btn" onClick={stopSelecting}>
@@ -298,7 +343,7 @@ export function TagsListD4({
                     <td className="d4-stbl-main" data-d4-l="Tag">
                       <D4Tag tag={{ id: t.id, name: t.name, color: t.color }} />
                     </td>
-                    <td className="d4-tg-color" data-d4-l="Cor">{tagColorName(t.color)}</td>
+                    <td className="d4-tg-color" data-d4-l="Cor">{tagColorLabel(t.color)}</td>
                     <td data-d4-l="Uso">
                       <D4Usage text={tagUsageText(t)} pct={(total / max) * 100} />
                     </td>

@@ -79,7 +79,10 @@
   /* Tabela vira cartões (protótipo .table td[data-l]). */
   .ui-d4 .d4-j2-tbl .d4-stbl > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .ui-d4 .d4-j2-tbl .d4-stbl > tbody { display: grid; gap: 8px; }
-  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; padding: 14px 16px; border-radius: 16px; background: var(--d-work); }
+  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; padding: 14px 16px; border-radius: 16px; background: var(--d-field); }
+  /* cartão cinza como o protótipo; os botões dele vão para o branco do cartão para não sumirem no cinza */
+  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr .d4-btn:not([data-variant]) { background: var(--d-card-bg); }
+  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr[aria-selected="true"] { background: var(--d-selected); }
   .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr > td { display: block; height: auto; padding: 0; border: 0; background: transparent; }
   .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr:hover > td { background: transparent; }
   .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr > td[data-d4-l]::before { content: attr(data-d4-l); display: block; margin-bottom: 2px; color: var(--muted-foreground); font: var(--d-type-meta); }
