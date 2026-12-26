@@ -110,10 +110,12 @@ import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 import { CompanyCardsD4 } from "./_components/company-cards-d4";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4Select } from "@/components/crm/d4/d4-select";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Menu } from "@/components/crm/d4/d4-menu";
 import { D4State } from "@/components/crm/d4/d4-state";
 import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
-import { D4GlobalSearchButton, D4SegmentChips } from "@/components/crm/d4/d4-segment-chips";
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
+import { D4SegmentChips } from "@/components/crm/d4/d4-segment-chips";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4Avatar, formatCalendarDateD4 } from "@/components/crm/d4";
 import type {
@@ -577,11 +579,7 @@ export default function V2CompaniesClientPage() {
             // O período mora no painel Filtros; "" evita o gatilho clássico no cabeçalho.
             period: "",
             subtitle: statsQuery.data?.withContacts != null ? <span className="d4-co-sub">{`${statsQuery.data.withContacts.toLocaleString("pt-BR")} ${statsQuery.data.withContacts === 1 ? "empresa vinculada" : "empresas vinculadas"} aos contatos`}</span> : undefined,
-            tools: (
-              <>
-                <D4GlobalSearchButton />
-              </>
-            ),
+            tools: <D4Cmdk />,
             primary: (
               <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={() => setCreateOpen(true)}>
                 <IconPlus aria-hidden />
@@ -1507,10 +1505,12 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
           <D4Field label="CNPJ" hint="A busca na Receita Federal ainda não existe na API (dado pendente).">
             <div className="d4-cf-newtag">
               <D4Input value={cnpj} onChange={(e) => setCnpj(e.target.value)} placeholder="00.000.000/0000-00" inputMode="numeric" autoComplete="off" />
-              <button type="button" className="d4-btn" disabled title="Dado pendente: consulta à Receita Federal">
-                <IconSearch aria-hidden />
-                <span>Buscar dados</span>
-              </button>
+              <D4Tip label="Dado pendente: consulta à Receita Federal" hold>
+                <button type="button" className="d4-btn" disabled>
+                  <IconSearch aria-hidden />
+                  <span>Buscar dados</span>
+                </button>
+              </D4Tip>
             </div>
           </D4Field>
           <D4Field label="Nome da empresa" required error={tried && !name.trim() ? "Informe o nome da empresa." : ""}>

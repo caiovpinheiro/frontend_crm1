@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
+
+import { useD4Prompt } from "@/components/crm/d4/d4-prompt";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useEditor, EditorContent, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
@@ -76,8 +79,11 @@ function ToolbarButton({
 }
 
 function KeepToolbar({ editor }: { editor: Editor }) {
+  const d4 = useUiD4Active();
+  const { prompt: promptD4, dialog: promptDialog } = useD4Prompt();
   return (
     <div className="flex flex-wrap items-center gap-0.5 border-b border-border pb-2">
+      {promptDialog}
       <ToolbarButton title="Negrito" active={editor.isActive("bold")} onClick={() => editor.chain().focus().toggleBold().run()}>
         <Bold className="size-3.5" />
       </ToolbarButton>
@@ -99,9 +105,17 @@ function KeepToolbar({ editor }: { editor: Editor }) {
       <ToolbarButton
         title="Link"
         active={editor.isActive("link")}
-        onClick={() => {
+        onClick={async () => {
           const prev = editor.getAttributes("link").href as string | undefined;
-          const href = window.prompt("URL", prev ?? "https://");
+          const href = d4 ? await promptD4({
+            title: "Link",
+            label: "Endereço do link",
+            defaultValue: prev ?? "https://",
+            inputType: "url",
+            confirmLabel: "Aplicar",
+            // vazio remove o link (como na clássica); fora de http(s)/mailto/tel avisa em vez de ignorar
+            validate: (v) => (v === "" || isSafeHref(v) ? null : "Use um endereço http, https, mailto ou tel."),
+          }) : window.prompt("URL", prev ?? "https://");
           if (href === null) return;
           if (!href) {
             editor.chain().focus().unsetLink().run();

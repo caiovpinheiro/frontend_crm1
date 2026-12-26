@@ -31,6 +31,7 @@ import { SwitchGlass } from "@/components/crm/switch-glass";
 import { cn } from "@/lib/utils";
 import { apiUrl } from "@/lib/api";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import {
   PageActionsMenu,
   PageSegmentedControl,
@@ -292,6 +293,8 @@ export default function TabulationsClientPage() {
 
 function TabulationsBody() {
   const slots = useSettingsHeaderSlots();
+  // Nova interface: avisos D4 no lugar das caixas do navegador (a clássica segue com alert).
+  const d4 = useUiD4Active();
   const qc = useQueryClient();
   const departmentsQuery = useDepartments();
   const departments = departmentsQuery.data ?? [];
@@ -434,12 +437,20 @@ function TabulationsBody() {
     },
     onSuccess: (r) => {
       qc.invalidateQueries({ queryKey: tabulationsQueryKey(effectiveDeptId) });
+      if (d4) {
+        toast.success("Importação concluída", {
+          description: `Criados: ${r.created} · Atualizados: ${r.updated} · Ignorados: ${r.skipped}`,
+        });
+        return;
+      }
       alert(
         `Importação concluída.\nCriados: ${r.created} · Atualizados: ${r.updated} · Ignorados: ${r.skipped}`,
       );
     },
     onError: (e) => {
-      alert(`Falha na importação: ${e instanceof Error ? e.message : "erro desconhecido"}`);
+      const msg = e instanceof Error ? e.message : "erro desconhecido";
+      if (d4) toast.error("Falha na importação", { description: msg });
+      else alert(`Falha na importação: ${msg}`);
     },
   });
 
@@ -485,7 +496,8 @@ function TabulationsBody() {
       })
       .filter((r): r is NonNullable<typeof r> => r !== null);
     if (rows.length === 0) {
-      alert("Nenhuma linha válida encontrada no CSV (coluna 'name' é obrigatória).");
+      if (d4) toast.error("Nenhuma linha válida no CSV", { description: "A coluna name é obrigatória." });
+      else alert("Nenhuma linha válida encontrada no CSV (coluna 'name' é obrigatória).");
       return;
     }
     importCsv.mutate(rows);

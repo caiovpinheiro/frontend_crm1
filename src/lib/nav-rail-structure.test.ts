@@ -76,50 +76,49 @@ describe("buildRailStructure", () => {
     }
   });
 
-  it("item desconhecido cai em Aplicativos", () => {
+  it("item desconhecido cai no fim do Mais", () => {
     const novo: ResolvedSidebarItem = { ...ALL_CATALOG[0], key: "novo-item", href: "/novo-item", title: "Novo" };
-    const s = buildRailStructure([novo]);
+    const s = buildRailStructure([novo, ...ALL_CATALOG.filter((i) => i.key === "logs")]);
     expect(s.primary).toEqual([]);
-    expect(s.groups.map((g) => g.id)).toEqual(["apps"]);
-    expect(groupKeys(s, "apps")).toEqual(["novo-item"]);
+    expect(s.groups.map((g) => g.id)).toEqual(["more"]);
+    expect(groupKeys(s, "more")).toEqual(["logs", "novo-item"]);
   });
 
   it("grupo sem item some", () => {
-    const s = buildRailStructure(ALL_CATALOG.filter((i) => !["companies", "demands", "logs"].includes(i.key)));
-    expect(s.groups.map((g) => g.id)).not.toContain("organization");
-    expect(s.groups.map((g) => g.id)).toEqual(["automation", "apps"]);
+    const s = buildRailStructure(ALL_CATALOG.filter((i) => RAIL_PRIMARY_KEYS.includes(i.key)));
+    expect(s.groups).toEqual([]);
     expect(buildRailStructure([]).groups).toEqual([]);
     expect(buildRailStructure([]).primary).toEqual([]);
   });
 
-  it("os grupos saem na ordem da definição", () => {
+  it("um grupo só: o Mais", () => {
     const s = buildRailStructure(ALL_CATALOG, [CAMPAIGNS, AI_AGENTS]);
-    expect(s.groups.map((g) => g.id)).toEqual(["automation", "ai", "organization", "apps"]);
+    expect(s.groups.map((g) => g.id)).toEqual(["more"]);
   });
 
   it("sem personalização usa a ordem da estrutura", () => {
     const s = buildRailStructure(ALL_CATALOG, [CAMPAIGNS, AI_AGENTS]);
-    expect(s.primary.map((l) => l.title)).toEqual(["Dashboard", "Pipeline", "Inbox", "Contatos", "Tarefas"]);
-    expect(groupKeys(s, "automation")).toEqual(["automations", "campaigns", "distribution"]);
-    expect(groupKeys(s, "organization")).toEqual(["companies", "demands", "logs"]);
-    expect(groupKeys(s, "apps")).toEqual(["team-chat", "email", "bwipo-keeps", "whatsapp-groups", "widgets"]);
+    expect(s.primary.map((l) => l.title)).toEqual(["Dashboard", "Pipeline", "Inbox", "Contatos", "Tarefas", "Bwipo Chat", "Automações"]);
+    expect(groupKeys(s, "more")).toEqual(["companies", "email", "bwipo-keeps", "campaigns", "ai-agents", "demands", "distribution", "logs", "whatsapp-groups", "widgets"]);
   });
 
   it("com ordem salva, respeita a da pessoa dentro da zona", () => {
     // Contatos antes de Pipeline; Integrações antes de E-mail; Logs antes de Empresas.
-    const order = ["contacts", "dashboard", "pipeline", "inbox", "activities", "widgets", "bwipo-keeps", "email", "logs", "demands", "companies"];
+    const order = ["contacts", "dashboard", "pipeline", "inbox", "activities", "team-chat", "automations", "widgets", "bwipo-keeps", "email", "logs", "demands", "companies"];
     const pref = order.map((key, i) => ({ key, enabled: true, order: i + 1 }));
     const s = buildRailStructure(visible(pref, { role: "ADMIN", permissions: ["*"] }), [CAMPAIGNS], true);
-    expect(s.primary.map((l) => l.key)).toEqual(["contacts", "dashboard", "pipeline", "inbox", "activities"]);
-    expect(groupKeys(s, "apps")?.filter((k) => ["widgets", "bwipo-keeps", "email"].includes(k))).toEqual(["widgets", "bwipo-keeps", "email"]);
-    expect(groupKeys(s, "organization")).toEqual(["logs", "demands", "companies"]);
+    expect(s.primary.map((l) => l.key)).toEqual(["contacts", "dashboard", "pipeline", "inbox", "activities", "team-chat", "automations"]);
+    expect(groupKeys(s, "more")?.filter((k) => ["widgets", "bwipo-keeps", "email"].includes(k))).toEqual(["widgets", "bwipo-keeps", "email"]);
+    expect(groupKeys(s, "more")?.filter((k) => ["logs", "demands", "companies"].includes(k))).toEqual(["logs", "demands", "companies"]);
   });
 
   it("os extras ficam no lugar da estrutura mesmo com ordem salva", () => {
-    const order = ["distribution", "automations"]; // inverte o grupo Automação
+    const order = ["logs", "email", "companies"]; // inverte a ordem dentro do Mais
     const pref = order.map((key, i) => ({ key, enabled: true, order: i + 1 }));
     const s = buildRailStructure(visible(pref, { role: "ADMIN", permissions: ["*"] }), [CAMPAIGNS], true);
-    expect(groupKeys(s, "automation")).toEqual(["distribution", "campaigns", "automations"]);
+    const more = groupKeys(s, "more")!;
+    expect(more.slice(0, 3)).toEqual(["logs", "email", "companies"]);
+    expect(more[3]).toBe("campaigns");
   });
 });
 
@@ -133,8 +132,7 @@ describe("hasOwnSidebarOrder", () => {
     expect(hasOwnSidebarOrder(p, BACKEND)).toBe(false);
     const s = buildRailStructure(visible(p, { role: "ADMIN", permissions: ["*"] }), [], hasOwnSidebarOrder(p, BACKEND));
     expect(s.primary.map((l) => l.key)).toEqual([...RAIL_PRIMARY_KEYS]);
-    expect(groupKeys(s, "apps")).toEqual(["team-chat", "email", "bwipo-keeps", "whatsapp-groups", "widgets"]);
-    expect(groupKeys(s, "organization")).toEqual(["companies", "demands", "logs"]);
+    expect(groupKeys(s, "more")).toEqual(["companies", "email", "bwipo-keeps", "demands", "distribution", "logs", "whatsapp-groups", "widgets"]);
   });
 
   it("sem preferência, ou na ordem do catálogo daqui, também não é escolha", () => {
@@ -148,8 +146,8 @@ describe("hasOwnSidebarOrder", () => {
     const p = prefs(shown);
     expect(hasOwnSidebarOrder(p, BACKEND)).toBe(true);
     const s = buildRailStructure(visible(p, { role: "ADMIN", permissions: ["*"] }), [], true);
-    expect(s.primary.map((l) => l.key)).toEqual(["dashboard", "pipeline", "contacts", "inbox", "activities"]);
-    expect(groupKeys(s, "organization")).toEqual(["companies", "demands", "logs"]);
+    expect(s.primary.map((l) => l.key)).toEqual(["dashboard", "pipeline", "contacts", "inbox", "activities", "team-chat", "automations"]);
+    expect(groupKeys(s, "more")?.slice(0, 2)).toEqual(["companies", "bwipo-keeps"]);
   });
 });
 
@@ -175,14 +173,12 @@ describe("filtros de verdade (preferência e permissão)", () => {
   it("gestor com vários nav:*: só os liberados", () => {
     const permissions = ["nav:dashboard", "nav:pipeline", "nav:inbox", "nav:contacts", "nav:activities", "nav:automations", "nav:companies", "nav:email"];
     const s = buildRailStructure(visible(null, { role: "MANAGER", permissions }));
-    expect(s.primary.map((l) => l.key)).toEqual(["dashboard", "pipeline", "inbox", "contacts", "activities"]);
-    expect(s.groups.map((g) => g.id)).toEqual(["automation", "organization", "apps"]);
-    expect(groupKeys(s, "automation")).toEqual(["automations"]);
-    expect(groupKeys(s, "organization")).toEqual(["companies"]);
-    expect(groupKeys(s, "apps")).toEqual(["email"]);
+    expect(s.primary.map((l) => l.key)).toEqual(["dashboard", "pipeline", "inbox", "contacts", "activities", "automations"]);
+    expect(s.groups.map((g) => g.id)).toEqual(["more"]);
+    expect(groupKeys(s, "more")).toEqual(["companies", "email"]);
   });
 
-  it("consultor só com as cinco telas da operação: sem grupos", () => {
+  it("consultor só com as cinco telas da operação: sem Mais de destinos", () => {
     const permissions = ["nav:dashboard", "nav:pipeline", "nav:inbox", "nav:contacts", "nav:activities"];
     const s = buildRailStructure(visible(null, { role: "MEMBER", permissions }));
     expect(s.primary.map((l) => l.key)).toEqual(["dashboard", "pipeline", "inbox", "contacts", "activities"]);
@@ -198,7 +194,9 @@ describe("filtros de verdade (preferência e permissão)", () => {
 });
 
 describe("visibleRailExtras", () => {
-  const keys = (v: Parameters<typeof visibleRailExtras>[0]) => visibleRailExtras(v).map((l) => l.title);
+  const all = (v: Parameters<typeof visibleRailExtras>[0]) => visibleRailExtras(v).map((l) => l.title);
+  // Relatórios vale para todo logado (teste próprio abaixo); os outros testes olham só os extras com permissão.
+  const keys = (v: Parameters<typeof visibleRailExtras>[0]) => all(v).filter((t) => t !== "Relatórios");
 
   it("sem permissões carregadas, nada", () => {
     expect(keys({})).toEqual([]);
@@ -218,8 +216,15 @@ describe("visibleRailExtras", () => {
   });
 
   it("super-admin ainda exige o widget", () => {
-    expect(keys({ isSuperAdmin: true })).toEqual(["Campanhas"]);
-    expect(keys({ isSuperAdmin: true, activeWidgetSlugs: ["ai_agents"] })).toEqual(["Campanhas", "Agentes de IA"]);
+    expect(all({ isSuperAdmin: true })).toEqual(["Campanhas", "Relatórios"]);
+    expect(all({ isSuperAdmin: true, activeWidgetSlugs: ["ai_agents"] })).toEqual(["Campanhas", "Relatórios", "Agentes de IA"]);
+  });
+
+  it("Relatórios: aberto a todo logado (como a rota /reports); Ligações: widget calls_history + nav:widgets", () => {
+    expect(all({ permissions: ["*"] })).toEqual(["Campanhas", "Relatórios"]);
+    expect(all({ role: "MEMBER", permissions: [] })).toEqual(["Relatórios"]);
+    expect(all({ role: "MANAGER", permissions: ["nav:widgets"], activeWidgetSlugs: ["calls_history"] })).toEqual(["Relatórios", "Ligações"]);
+    expect(all({ role: "MEMBER", permissions: [], activeWidgetSlugs: ["calls_history"] })).toEqual(["Relatórios"]);
   });
 
   it("\"*\" libera os dois (com o widget)", () => {
@@ -229,7 +234,7 @@ describe("visibleRailExtras", () => {
   it("preferência campaigns enabled:false esconde; enabled:true não atrapalha", () => {
     expect(keys({ permissions: ["campaign:view"], prefs: [{ key: "campaigns", enabled: false, order: 1 }] })).toEqual([]);
     expect(keys({ permissions: ["campaign:view"], prefs: [{ key: "campaigns", enabled: true, order: 1 }] })).toEqual(["Campanhas"]);
-    expect(keys({ isSuperAdmin: true, prefs: [{ key: "campaigns", enabled: false, order: 1 }] })).toEqual([]);
+    expect(all({ isSuperAdmin: true, prefs: [{ key: "campaigns", enabled: false, order: 1 }] })).toEqual(["Relatórios"]);
   });
 });
 

@@ -104,6 +104,9 @@ interface ConversationActionsMenuProps {
   onTransfer?: () => void;
   /** D4: rodapé do menu (assinatura do agente). */
   d4Footer?: ReactNode;
+  /** D4: itens no topo do menu, vindos da página (ex.: Flow — "Ocultar eventos", "Conversas do contato").
+   *  Recebe a função que fecha o menu. */
+  d4Lead?: (close: () => void) => ReactNode;
 }
 
 export function ConversationActionsMenu({
@@ -122,6 +125,7 @@ export function ConversationActionsMenu({
   variant,
   onTransfer,
   d4Footer,
+  d4Lead,
 }: ConversationActionsMenuProps) {
   const d4 = variant === "d4";
   const menuItemProps = d4 ? ({ role: "menuitem" } as const) : {};
@@ -405,6 +409,7 @@ export function ConversationActionsMenu({
               : "absolute right-0 top-full z-30 mt-2 w-56 overflow-visible rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-white p-1 shadow-[0_12px_32px_rgba(15,23,42,0.12)] v2-dark:bg-[#1a1f2e]"
           }
         >
+          {d4 && d4Lead ? d4Lead(() => setOpen(false)) : null}
           {!isResolved && (
             <DealOwnerScopeChoice
               keepDealOwner={keepDealOwner}

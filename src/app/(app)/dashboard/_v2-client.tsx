@@ -786,6 +786,7 @@ function ManagerHome({
       }
       tools={
       <>
+      {/* Lupa do protótipo: abre a paleta "Buscar ou ir para" (peça única D4Cmdk). */}
       <D4Cmdk variant="icon" />
       <button
         type="button"

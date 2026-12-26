@@ -115,6 +115,25 @@ function boardSlots(): Pick<Props, "tagsAddSlot" | "ownerSlot" | "moveMenuSlot">
 }
 
 describe("DealCardD4", () => {
+  it("campos do card: até 2 chips com valor (ordem do board); sem cardFields, nada muda", () => {
+    expect(render({ deal })).not.toContain("d4-kc-flds");
+    const html = render({
+      deal: {
+        ...deal,
+        cardFields: [
+          { fieldId: "f1", label: "Número de usuários", type: "NUMBER", value: "1200" },
+          { fieldId: "f2", label: "Sem valor", type: "TEXT", value: null },
+          { fieldId: "f3", label: "Decisor envolvido", type: "BOOLEAN", value: "true" },
+          { fieldId: "f4", label: "Terceiro", type: "TEXT", value: "não entra" },
+        ],
+      },
+    });
+    expect((html.match(/class="d4-kc-fld"/g) ?? []).length).toBe(2);
+    expect(text(html)).toContain("Número de usuários:1.200");
+    expect(text(html)).toContain("Decisor envolvido:Sim");
+    expect(text(html)).not.toContain("não entra");
+  });
+
   it("abre o negócio pelo link do card", () => {
     const out = render({ deal });
     expect(out).toMatch(/^<a /);

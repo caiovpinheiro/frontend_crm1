@@ -29,6 +29,7 @@ import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
 import { IDLE_MINUTE_OPTIONS, idleMinutesLabel } from "@/lib/idle-leads";
 import { cn } from "@/lib/utils";
 import { ds } from "@/lib/design-system";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import {
   DropdownGlass,
   FILTER_FIELD_ITEM_CLASS,
@@ -36,6 +37,7 @@ import {
   FILTER_FIELD_TRIGGER_CLASS,
 } from "@/components/crm/dropdown-glass";
 import { UserAvatar } from "@/components/crm/user-avatar";
+import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { useModalPortalContainer } from "@/components/ui/modal-portal-context";
 import { DatePicker } from "@/components/ui/date-picker";
 import { MoneyInput, moneyToFilter } from "@/components/ui/money-input";
@@ -115,29 +117,42 @@ export type SetDraftField = <K extends keyof AdvancedDealFilters>(
 ) => void;
 
 export function useFilterDraft(value: AdvancedDealFilters, onApply: (f: AdvancedDealFilters) => void) {
-  const [draft, setDraft] = React.useState<AdvancedDealFilters>(value);
+  const [draft, setDraftState] = React.useState<AdvancedDealFilters>(value);
+  // Último rascunho, lido de forma síncrona: aplicar o filtro fica no handler, não dentro do
+  // atualizador do setState (o React avisava "Cannot update a component while rendering").
+  // O resultado para o usuário é o mesmo: cada mudança é aplicada sobre a anterior.
+  const draftRef = React.useRef<AdvancedDealFilters>(value);
+  const commit = React.useCallback((next: AdvancedDealFilters) => {
+    draftRef.current = next;
+    setDraftState(next);
+  }, []);
 
   React.useEffect(() => {
-    setDraft(value);
-  }, [value]);
+    commit(value);
+  }, [value, commit]);
+
+  const setDraft = React.useCallback(
+    (action: React.SetStateAction<AdvancedDealFilters>) => {
+      commit(typeof action === "function" ? action(draftRef.current) : action);
+    },
+    [commit],
+  );
 
   const setDraftField: SetDraftField = React.useCallback(
     (key, next) => {
-      setDraft((prev) => {
-        const updated = { ...prev, [key]: next };
-        onApply(updated);
-        return updated;
-      });
+      const updated = { ...draftRef.current, [key]: next };
+      commit(updated);
+      onApply(updated);
     },
-    [onApply],
+    [onApply, commit],
   );
 
   const applyWhole = React.useCallback(
     (next: AdvancedDealFilters) => {
-      setDraft(next);
+      commit(next);
       onApply(next);
     },
-    [onApply],
+    [onApply, commit],
   );
 
   const toggleArray = React.useCallback((prev: string[] | undefined, id: string): string[] | undefined => {
@@ -147,9 +162,9 @@ export function useFilterDraft(value: AdvancedDealFilters, onApply: (f: Advanced
   }, []);
 
   const reset = React.useCallback(() => {
-    setDraft({});
+    commit({});
     onApply({});
-  }, [onApply]);
+  }, [onApply, commit]);
 
   return { draft, setDraft, setDraftField, applyWhole, toggleArray, reset };
 }
@@ -184,6 +199,23 @@ export function FieldCard({
   children: React.ReactNode;
   className?: string;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    // Nova interface (protótipo .b-f2-card): bloco cinza de raio 16, rótulo sem caixa alta, ativo em --d-selected.
+    return (
+      <section className={cn("d4-f2-card", className)} data-on={active ? "true" : undefined}>
+        <div className="d4-f2-card-h">
+          <h3 className="d4-f2-label">{label}</h3>
+          {active && onClear ? (
+            <button type="button" className="d4-f2-clear" aria-label={`Limpar ${label}`} onClick={onClear}>
+              Limpar
+            </button>
+          ) : null}
+        </div>
+        {children}
+      </section>
+    );
+  }
   return (
     <div
       className={cn(
@@ -220,6 +252,15 @@ export function ChipToggle({
   onClick: () => void;
   children: React.ReactNode;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    return (
+      <button type="button" className="d4-f2-chip" aria-pressed={active} onClick={onClick}>
+        {active ? <Check size={16} aria-hidden="true" /> : null}
+        {children}
+      </button>
+    );
+  }
   return (
     <button
       type="button"
@@ -241,12 +282,36 @@ type MultiSelectOption = {
   value: string;
   label: React.ReactNode;
   searchText?: string;
+  /** Nova interface: peça antes do nome na lista do cartão (avatar, ícone). */
+  pre?: React.ReactNode;
 };
 
 /**
  * Dropdown multi-select para listas nos filtros.
  * Clique no item faz toggle sem fechar o menu.
  */
+/* Protótipo (.b-f2-ddl): só uma lista aberta por vez no filtro; abrir uma fecha a outra. */
+let openInlineList: string | null = null;
+const inlineListSubs = new Set<() => void>();
+function setOpenInlineList(id: string | null) {
+  openInlineList = id;
+  inlineListSubs.forEach((fn) => fn());
+}
+function subscribeInlineList(fn: () => void) {
+  inlineListSubs.add(fn);
+  return () => {
+    inlineListSubs.delete(fn);
+  };
+}
+function useInlineListOpen(id: string): [boolean, (open: boolean) => void] {
+  const current = React.useSyncExternalStore(subscribeInlineList, () => openInlineList, () => null);
+  React.useEffect(() => () => {
+    if (openInlineList === id) setOpenInlineList(null);
+  }, [id]);
+  const setOpen = React.useCallback((open: boolean) => setOpenInlineList(open ? id : openInlineList === id ? null : openInlineList), [id]);
+  return [current === id, setOpen];
+}
+
 export function MultiSelectDropdown({
   options,
   selected,
@@ -267,6 +332,9 @@ export function MultiSelectDropdown({
   leading?: React.ReactNode;
 }) {
   const [search, setSearch] = React.useState("");
+  const d4 = useUiD4Active();
+  const listId = React.useId();
+  const [inlineOpen, setInlineOpen] = useInlineListOpen(listId);
   const portalContainer = useModalPortalContainer();
   const selectedSet = React.useMemo(() => new Set(selected), [selected]);
 
@@ -294,9 +362,79 @@ export function MultiSelectDropdown({
           })()
         : `${selected.length} selecionados`;
 
+  if (d4) {
+    // Protótipo .b-f2-dd + .b-f2-ddl: a lista abre dentro do próprio cartão (um menu flutuante
+    // ficaria atrás do dialog); busca só com mais de 6 opções.
+    return (
+      <>
+        <button
+          type="button"
+          className="d4-f2-dd"
+          data-on={selected.length ? "true" : undefined}
+          aria-expanded={inlineOpen}
+          aria-controls={listId}
+          onClick={() => {
+            setInlineOpen(!inlineOpen);
+            setSearch("");
+          }}
+        >
+          <span>{summary}</span>
+          <ChevronDown size={16} aria-hidden="true" />
+        </button>
+        {inlineOpen ? (
+          <div className="d4-f2-ddl" id={listId} role="group" aria-label={placeholder}>
+            {options.length > 6 ? (
+              <label className="d4-f2-in">
+                <Search size={20} aria-hidden="true" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={searchPlaceholder}
+                  aria-label={searchPlaceholder.replace(/…$/, "")}
+                  autoComplete="off"
+                />
+              </label>
+            ) : null}
+            {leading}
+            <div className="d4-f2-ddo">
+              {filtered.length === 0 ? (
+                <p className="d4-f2-meta d4-f2-none">{search.trim() ? "Nenhum resultado." : emptyLabel}</p>
+              ) : (
+                filtered.map((opt) => {
+                  const isOn = selectedSet.has(opt.value);
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      className="d4-f2-li"
+                      aria-pressed={isOn}
+                      onClick={() => onToggle(opt.value)}
+                    >
+                      {opt.pre}
+                      <span>{opt.label}</span>
+                      {isOn ? <Check size={16} aria-hidden="true" /> : null}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        ) : null}
+      </>
+    );
+  }
+
   return (
     <DropdownPrimitive.Root modal={false} onOpenChange={(open) => !open && setSearch("")}>
       <DropdownPrimitive.Trigger asChild>
+        {d4 ? (
+          // Protótipo .b-f2-dd: campo de 40 px, raio do controle, fundo do controle dentro do bloco.
+          <button type="button" className="d4-f2-dd" data-on={selected.length ? "true" : undefined}>
+            <span>{summary}</span>
+            <ChevronDown size={16} aria-hidden="true" />
+          </button>
+        ) : (
         <button
           type="button"
           className={cn(
@@ -310,6 +448,7 @@ export function MultiSelectDropdown({
             className="shrink-0 text-current opacity-60 transition-transform duration-200 group-data-[state=open]:rotate-180"
           />
         </button>
+        )}
       </DropdownPrimitive.Trigger>
       <DropdownPrimitive.Portal container={portalContainer ?? undefined}>
         <DropdownPrimitive.Content
@@ -386,6 +525,23 @@ export function TextField({
   icon?: React.ReactNode;
   type?: string;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    // Protótipo .search.b-f2-in: pílula de 40 px, ícone e campo sem moldura.
+    return (
+      <label className="d4-f2-in">
+        {icon ? <span aria-hidden="true">{icon}</span> : null}
+        <input
+          type={type}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          autoComplete="off"
+        />
+      </label>
+    );
+  }
   return (
     <div className="relative">
       {icon && (
@@ -621,6 +777,7 @@ export function StagesSection({
     boardPipeline?.stages ?? options?.pipelines.flatMap((p) => p.stages) ?? [];
   const selected = draft.stageIds ?? [];
   const showAll = !!draft.showAllStages;
+  const d4 = useUiD4Active();
   return (
     <FieldCard
       label="Etapas"
@@ -631,7 +788,7 @@ export function StagesSection({
       }}
     >
       {stageBoard && (
-        <div className="mb-2 flex flex-wrap items-center gap-1.5">
+        <div className={d4 ? "d4-f2-pills" : "mb-2 flex flex-wrap items-center gap-1.5"}>
           {/* Exclusivo com a multi-seleção: todas as colunas ou só as escolhidas. */}
           <ChipToggle
             active={showAll}
@@ -673,7 +830,7 @@ export function StagesSection({
         />
       )}
       {stageBoard && !showAll && !selected.length && (
-        <p className="mt-1.5 text-[11px] leading-snug text-[var(--text-muted)]">
+        <p className={d4 ? "d4-f2-meta" : "mt-1.5 text-[11px] leading-snug text-[var(--text-muted)]"}>
           Ganho e Perdido ficam ocultos até serem selecionados.
         </p>
       )}
@@ -800,7 +957,9 @@ export function IntentionalDuplicateSection({ draft, setDraftField }: SectionPro
 
 export function LossReasonsSection({ draft, options, setDraftField, toggleArray }: SectionProps) {
   const reasons = options?.lossReasons ?? [];
-  if (reasons.length === 0) return null;
+  const d4 = useUiD4Active();
+  // Nova interface: o bloco fica no lugar do protótipo mesmo sem motivos cadastrados (a lista diz que está vazia).
+  if (reasons.length === 0 && !d4) return null;
   const selected = draft.lostReasons ?? [];
   return (
     <FieldCard
@@ -810,6 +969,7 @@ export function LossReasonsSection({ draft, options, setDraftField, toggleArray 
     >
       <MultiSelectDropdown
         placeholder="Selecionar motivos…"
+        emptyLabel="Nenhum motivo de perda cadastrado."
         searchable={reasons.length > 6}
         searchPlaceholder="Buscar motivo…"
         selected={selected}
@@ -824,6 +984,7 @@ export function OwnersSection({ draft, options, setDraftField }: SectionProps) {
   const users = options?.users ?? [];
   const selected = (draft.ownerIds ?? []).filter((id): id is string => !!id);
   const selectedKeys = draft.withoutOwner ? ["__none__", ...selected] : selected;
+  const d4 = useUiD4Active();
 
   return (
     <FieldCard
@@ -839,7 +1000,21 @@ export function OwnersSection({ draft, options, setDraftField }: SectionProps) {
         searchable={users.length > 6}
         searchPlaceholder="Buscar usuário…"
         selected={selectedKeys}
-        options={[
+        options={d4 ? [
+          // Protótipo: "Sem responsável" com o círculo do X e cada usuário com avatar xs.
+          {
+            value: "__none__",
+            label: "Sem responsável",
+            searchText: "Sem responsável",
+            pre: <span className="d4-f2-noav" aria-hidden="true"><X size={14} /></span>,
+          },
+          ...users.map((u) => ({
+            value: u.id,
+            searchText: u.name,
+            label: u.name,
+            pre: <D4Avatar name={u.name} imageUrl={u.avatarUrl ?? null} size="xs" srLabel={false} />,
+          })),
+        ] : [
           {
             value: "__none__",
             label: (
@@ -914,6 +1089,7 @@ export function ContactSection({ draft, setDraftField }: SectionProps) {
     draft.withoutContact
   );
   const showResults = debounced.length >= 2;
+  const d4 = useUiD4Active();
 
   return (
     <FieldCard
@@ -926,14 +1102,48 @@ export function ContactSection({ draft, setDraftField }: SectionProps) {
         setDraftField("withoutContact", undefined);
       }}
     >
-      <div className="space-y-2">
+      <div className={d4 ? "d4-f2-stack" : "space-y-2"}>
         <TextField
           value={search}
           onChange={(v) => setDraftField("contactSearch", v || undefined)}
           placeholder="Nome, telefone, e-mail…"
           icon={<Search className="size-3.5" />}
         />
-        {showResults && (
+        {showResults && d4 ? (
+          // Protótipo .b-f2-ddo de contatos: linhas com avatar, nome, telefone · e-mail e ✓.
+          <div className="d4-f2-ddo">
+            {loading ? (
+              <p className="d4-f2-meta d4-f2-none">Buscando…</p>
+            ) : hits.length === 0 ? (
+              <p className="d4-f2-meta d4-f2-none">Nenhum contato encontrado.</p>
+            ) : (
+              hits.map((c) => {
+                const on = search.trim().toLowerCase() === c.name.trim().toLowerCase();
+                const sub = [c.phone, c.email].filter(Boolean).join(" · ");
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className="d4-f2-li"
+                    aria-pressed={on}
+                    onClick={() => {
+                      setDraftField("contactSearch", c.name);
+                      setDraftField("withoutContact", undefined);
+                    }}
+                  >
+                    <D4Avatar name={c.name} size="xs" srLabel={false} />
+                    <span className="d4-f2-two">
+                      <span>{c.name}</span>
+                      {sub ? <span className="d4-f2-meta">{sub}</span> : null}
+                    </span>
+                    {on ? <Check size={16} aria-hidden="true" /> : null}
+                  </button>
+                );
+              })
+            )}
+          </div>
+        ) : null}
+        {showResults && !d4 && (
           <div className="max-h-40 space-y-0.5 overflow-y-auto rounded-lg border border-[var(--glass-border)] bg-[var(--glass-bg-modal,#fff)] p-1">
             {loading ? (
               <p className="px-2 py-1.5 text-[12px] text-ink-subtle">Buscando…</p>
@@ -977,7 +1187,7 @@ export function ContactSection({ draft, setDraftField }: SectionProps) {
             )}
           </div>
         )}
-        <div className="flex flex-wrap gap-1.5">
+        <div className={d4 ? "d4-f2-cluster" : "flex flex-wrap gap-1.5"}>
           {[
             { label: "Tem telefone", field: "contactHasPhone" as const },
             { label: "Tem e-mail", field: "contactHasEmail" as const },
@@ -1166,6 +1376,8 @@ function CustomFieldRow({
   onChange: (next: CustomFieldFilter) => void;
   onRemove: () => void;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) return <D4CustomFieldRow field={field} filter={filter} onChange={onChange} onRemove={onRemove} />;
   const allowedOps = operatorsForType(field.type);
   const currentOp = filter.operator && allowedOps.includes(filter.operator) ? filter.operator : allowedOps[0];
   const opDef = CUSTOM_OPERATORS.find((o) => o.value === currentOp);
@@ -1270,6 +1482,122 @@ function CustomFieldRow({
   );
 }
 
+/** Nova interface: linha de campo personalizado do protótipo (.b-f2-cf): nome + remover, operador de 168 px e valor. */
+function D4CustomFieldRow({
+  field,
+  filter,
+  onChange,
+  onRemove,
+}: {
+  field: CustomField;
+  filter: CustomFieldFilter;
+  onChange: (next: CustomFieldFilter) => void;
+  onRemove: () => void;
+}) {
+  const allowedOps = operatorsForType(field.type);
+  const currentOp = filter.operator && allowedOps.includes(filter.operator) ? filter.operator : allowedOps[0];
+  const opDef = CUSTOM_OPERATORS.find((o) => o.value === currentOp);
+  const opts = field.options ?? [];
+  const isMulti = currentOp === "in" || field.type === "MULTI_SELECT";
+  const t = (field.type || "").toUpperCase();
+  const inputType = t === "DATE" ? "date" : t === "NUMBER" ? "number" : "text";
+  const dateVal =
+    filter.value && typeof filter.value === "object" && !Array.isArray(filter.value)
+      ? (filter.value as DateRangeValue)
+      : {};
+  const multi = Array.isArray(filter.value) ? filter.value : [];
+
+  let value: React.ReactNode;
+  if (!opDef?.needsValue) value = <span className="d4-f2-meta d4-f2-cf-nov">sem valor</span>;
+  else if (currentOp === "between")
+    value = (
+      <div className="d4-f2-cf-range">
+        <input
+          type="date"
+          className="d4-f2-cf-in"
+          aria-label={`${field.label}: de`}
+          value={dateVal.from ?? ""}
+          onChange={(e) => onChange({ ...filter, value: { ...dateVal, from: e.target.value || null } })}
+        />
+        <span className="d4-f2-meta">até</span>
+        <input
+          type="date"
+          className="d4-f2-cf-in"
+          aria-label={`${field.label}: até`}
+          value={dateVal.to ?? ""}
+          onChange={(e) => onChange({ ...filter, value: { ...dateVal, to: e.target.value || null } })}
+        />
+      </div>
+    );
+  else if (opts.length && isMulti)
+    value = (
+      <div className="d4-f2-pills" role="group" aria-label={`Valores de ${field.label}`}>
+        {opts.map((o) => {
+          const on = multi.includes(o);
+          return (
+            <button
+              key={o}
+              type="button"
+              className="d4-f2-chip"
+              aria-pressed={on}
+              onClick={() => onChange({ ...filter, value: on ? multi.filter((x) => x !== o) : [...multi, o] })}
+            >
+              {on ? <Check size={16} aria-hidden="true" /> : null}
+              <span>{o}</span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  else if (opts.length)
+    value = (
+      <DropdownGlass
+        options={opts.map((o) => ({ value: o, label: o }))}
+        value={typeof filter.value === "string" ? filter.value || undefined : undefined}
+        onValueChange={(v) => onChange({ ...filter, value: v })}
+        placeholder="— valor —"
+        menuLabel={`Valor de ${field.label}`}
+      />
+    );
+  else
+    value = (
+      <input
+        type={inputType}
+        className="d4-f2-cf-in"
+        inputMode={t === "NUMBER" ? "decimal" : undefined}
+        aria-label={`Valor de ${field.label}`}
+        placeholder="Valor"
+        autoComplete="off"
+        value={typeof filter.value === "string" ? filter.value : ""}
+        onChange={(e) => onChange({ ...filter, value: e.target.value })}
+      />
+    );
+
+  return (
+    <div className="d4-f2-cf" role="group" aria-label={field.label}>
+      <div className="d4-f2-cf-h">
+        <strong title={field.label}>{field.label}</strong>
+        <button type="button" className="d4-f2-cf-rm" aria-label={`Remover ${field.label}`} onClick={onRemove}>
+          <X size={20} aria-hidden="true" />
+        </button>
+      </div>
+      <div className="d4-f2-cf-b">
+        <DropdownGlass
+          options={allowedOps.map((op) => ({
+            value: op,
+            label: CUSTOM_OPERATORS.find((o) => o.value === op)?.label ?? op,
+          }))}
+          value={currentOp}
+          onValueChange={(v) => onChange({ ...filter, operator: v as CustomFieldOperator, value: undefined })}
+          menuLabel={`Operador de ${field.label}`}
+          triggerClassName="d4-f2-cf-op"
+        />
+        {value}
+      </div>
+    </div>
+  );
+}
+
 function CustomFieldsSection({
   label,
   entityKey,
@@ -1285,6 +1613,7 @@ function CustomFieldsSection({
 }) {
   const available = options?.[entityKey] ?? [];
   const selected = draft[fieldsKey] ?? [];
+  const d4 = useUiD4Active();
   if (available.length === 0 && selected.length === 0) return null;
 
   const unused = available.filter((cf) => !selected.some((x) => x.name === cf.name));
@@ -1301,7 +1630,7 @@ function CustomFieldsSection({
 
   return (
     <FieldCard label={label} active={!!selected.length} onClear={() => setDraftField(fieldsKey, undefined)}>
-      <div className="space-y-2">
+      <div className={d4 ? "d4-f2-cfs" : "space-y-2"}>
         {optionsLoading ? (
           <p className="text-[12px] text-ink-subtle">Carregando…</p>
         ) : unused.length > 0 ? (
@@ -1312,7 +1641,7 @@ function CustomFieldsSection({
             placeholder="+ Escolher campo…"
           />
         ) : (
-          <p className="text-[12px] text-[var(--text-muted)]">Todos os campos já foram adicionados.</p>
+          <p className={d4 ? "d4-f2-meta" : "text-[12px] text-[var(--text-muted)]"}>Todos os campos já foram adicionados.</p>
         )}
         {selected.map((cf) => {
           const def = available.find((d) => d.name === cf.name);
@@ -1328,8 +1657,10 @@ function CustomFieldsSection({
           );
         })}
         {selected.length > 0 && (
-          <p className="text-[11px] text-[var(--text-muted)]">
-            Defina operador e valor em cada linha — o filtro fica ativo na hora.
+          <p className={d4 ? "d4-f2-meta" : "text-[11px] text-[var(--text-muted)]"}>
+            {d4
+              ? "Defina operador e valor em cada linha. O filtro vale ao aplicar."
+              : "Defina operador e valor em cada linha — o filtro fica ativo na hora."}
           </p>
         )}
       </div>
@@ -1464,6 +1795,7 @@ export function QuickFiltersList({
   orientation?: "vertical" | "horizontal";
 }) {
   const [savedFilters, setSavedFilters] = React.useState<SavedFilter[]>([]);
+  const d4 = useUiD4Active();
 
   React.useEffect(() => {
     fetchSavedFilters()
@@ -1474,6 +1806,49 @@ export function QuickFiltersList({
   function isActiveQuick(qf: (typeof QUICK_FILTERS)[number]) {
     const keys = Object.keys(qf.filters) as (keyof AdvancedDealFilters)[];
     return keys.every((k) => JSON.stringify(draft[k]) === JSON.stringify(qf.filters[k]));
+  }
+
+  if (d4 && orientation === "vertical") {
+    // Protótipo (coluna 1, "Visualizações"): linhas .b-f2-li com ✓, "Salvos" e "Salvar filtro atual" na cor da marca.
+    return (
+      <>
+        <div className="d4-f2-list">
+          {QUICK_FILTERS.map((qf) => {
+            const active = isActiveQuick(qf);
+            return (
+              <button key={qf.label} type="button" className="d4-f2-li" aria-pressed={active} onClick={() => onApply(qf.filters)}>
+                {qf.dot ? <span className="d4-f2-dot" style={{ background: qf.dot }} aria-hidden="true" /> : null}
+                <span>{qf.label}</span>
+                {active ? <Check size={16} aria-hidden="true" /> : null}
+              </button>
+            );
+          })}
+        </div>
+        {savedFilters.length > 0 ? (
+          <>
+            <h3 className="d4-f2-h">Salvos</h3>
+            <div className="d4-f2-list">
+              {savedFilters.map((sf) => {
+                const active = JSON.stringify(draft) === JSON.stringify(sf.filterConfig);
+                return (
+                  <button key={sf.id} type="button" className="d4-f2-li" aria-pressed={active} onClick={() => onApply(sf.filterConfig as AdvancedDealFilters)}>
+                    <Bookmark size={16} aria-hidden="true" />
+                    <span>{sf.name}</span>
+                    {sf.isShared ? <UsersIcon size={16} aria-label="Compartilhado com a equipe" /> : <Lock size={16} aria-label="Só você vê" />}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        ) : null}
+        {onRequestSave && !isEmptyFilters(draft) ? (
+          <button type="button" className="d4-f2-li d4-f2-savecur" onClick={() => onRequestSave(draft)}>
+            <Save size={16} aria-hidden="true" />
+            <span>Salvar filtro atual</span>
+          </button>
+        ) : null}
+      </>
+    );
   }
 
   if (orientation === "horizontal") {

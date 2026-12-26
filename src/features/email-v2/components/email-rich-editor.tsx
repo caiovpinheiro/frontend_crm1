@@ -22,6 +22,8 @@ import {
   IconBlockquote,
   IconClearFormatting,
 } from "@tabler/icons-react";
+import { useD4Prompt } from "@/components/crm/d4/d4-prompt";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import { isSafeHref } from "@/lib/safe-href";
 
@@ -121,10 +123,20 @@ export const EmailRichEditor = React.forwardRef<EmailRichEditorHandle, Props>(fu
     }),
   }), [editor]);
 
-  const addLink = React.useCallback(() => {
+  const d4 = useUiD4Active();
+  const { prompt: promptD4, dialog: promptDialog } = useD4Prompt();
+  const addLink = React.useCallback(async () => {
     if (!editor) return;
     const prev = editor.getAttributes("link").href as string | undefined;
-    const url = window.prompt("URL do link:", prev ?? "https://");
+    const url = d4 ? await promptD4({
+        title: "Link",
+        label: "Endereço do link",
+        defaultValue: prev ?? "https://",
+        inputType: "url",
+        confirmLabel: "Aplicar",
+        // vazio remove o link (como na clássica); fora de http(s)/mailto/tel avisa em vez de ignorar
+        validate: (v) => (v === "" || isSafeHref(v) ? null : "Use um endereço http, https, mailto ou tel."),
+      }) : window.prompt("URL do link:", prev ?? "https://");
     if (url === null) return;
     if (url === "") {
       editor.chain().focus().extendMarkRange("link").unsetLink().run();
@@ -132,7 +144,7 @@ export const EmailRichEditor = React.forwardRef<EmailRichEditorHandle, Props>(fu
     }
     if (!isSafeHref(url)) return;
     editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
-  }, [editor]);
+  }, [editor, d4, promptD4]);
 
   if (!editor) return null;
 
@@ -224,6 +236,7 @@ export const EmailRichEditor = React.forwardRef<EmailRichEditorHandle, Props>(fu
         editor={editor}
         className="flex-1 overflow-y-auto px-4 py-3 font-body text-[13px] leading-relaxed text-[var(--text-primary)] [&_.email-editor-content_p]:my-1 [&_.email-editor-content_ul]:my-1 [&_.email-editor-content_ol]:my-1 [&_.email-editor-content_ul]:list-disc [&_.email-editor-content_ul]:pl-5 [&_.email-editor-content_ol]:list-decimal [&_.email-editor-content_ol]:pl-5 [&_.email-editor-content_blockquote]:border-l-4 [&_.email-editor-content_blockquote]:border-[var(--glass-border)] [&_.email-editor-content_blockquote]:pl-3 [&_.email-editor-content_blockquote]:text-[var(--text-muted)] [&_.email-editor-content_blockquote]:italic [&_.email-editor-content_.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.email-editor-content_.is-editor-empty:first-child::before]:text-[var(--text-muted)] [&_.email-editor-content_.is-editor-empty:first-child::before]:pointer-events-none [&_.email-editor-content_.is-editor-empty:first-child::before]:float-left [&_.email-editor-content_.is-editor-empty:first-child::before]:h-0"
       />
+      {promptDialog}
     </div>
   );
 });

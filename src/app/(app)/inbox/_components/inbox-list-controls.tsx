@@ -1,5 +1,6 @@
 "use client";
 
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { createPortal } from "react-dom";
 import {
   IconBell,
@@ -272,6 +273,7 @@ export function InboxListMenuD4({
   };
   return (
     <div data-tour="inbox-list-more" className="d4-ix-more">
+      <D4Tip label="Mais ações">
       <button
         ref={(el) => {
           triggerRef.current = el;
@@ -280,7 +282,6 @@ export function InboxListMenuD4({
         type="button"
         className="d4-btn d4-ix-tool"
         aria-label="Mais ações da lista"
-        title="Mais ações"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={toggle}
@@ -288,6 +289,7 @@ export function InboxListMenuD4({
         <IconDots aria-hidden />
         {isRefreshing ? <span className="d4-sr" role="status">Sincronizando conversas</span> : null}
       </button>
+      </D4Tip>
       {open && rect && typeof document !== "undefined"
         ? createPortal(
             <div

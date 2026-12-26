@@ -27,6 +27,7 @@ import { useSession } from "next-auth/react";
 import * as React from "react";
 
 import { clearWebCachesAndReload } from "@/lib/hard-reload";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import { useDocumentVisible } from "@/hooks/use-document-visible";
 import { CLIENT_REVISION, useAppRevision } from "@/hooks/use-app-revision";
@@ -135,7 +136,19 @@ function ReleaseCard({ release }: { release: Release }) {
   );
 }
 
-export function UpdateAvailableBanner() {
+const SEEN_EVENT = "crm:changelog-seen";
+const OPEN_EVENT = "crm:changelog-open";
+
+/** Nova interface: o sino pede para abrir as novidades (o painel continua aqui). */
+export function openChangelog() {
+  window.dispatchEvent(new Event(OPEN_EVENT));
+}
+
+/**
+ * Estado de versão do app: deploy à frente da aba (recarregar) e novidades não
+ * lidas. Usado pelo banner e, na nova interface, pelo sino.
+ */
+export function useAppUpdates() {
   const { status: sessionStatus } = useSession();
   const visible = useDocumentVisible();
   const pollingEnabled = sessionStatus !== "unauthenticated";
@@ -155,13 +168,14 @@ export function UpdateAvailableBanner() {
   const { data: remoteRevision } = useAppRevision(pollingEnabled);
 
   const [lastSeen, setLastSeen] = React.useState<string | null>(null);
-  const [expanded, setExpanded] = React.useState(false);
-  const [hidden, setHidden] = React.useState(false);
   const [reloading, setReloading] = React.useState(false);
 
   React.useEffect(() => {
     if (typeof window === "undefined") return;
-    setLastSeen(window.localStorage.getItem(STORAGE_KEY));
+    const read = () => setLastSeen(window.localStorage.getItem(STORAGE_KEY));
+    read();
+    window.addEventListener(SEEN_EVENT, read);
+    return () => window.removeEventListener(SEEN_EVENT, read);
   }, []);
 
   const serverVersion = data ? latestNamedVersion(data.releases) : null;
@@ -185,15 +199,79 @@ export function UpdateAvailableBanner() {
     if (!lastSeen) return true;
     return cmpVersion(r.version, lastSeen) > 0;
   });
+  /** A versão desta aba no changelog (o sino reabre mesmo depois de lida). */
+  const currentReleases = (data?.releases ?? []).filter((r) => APP_VERSION && r.version === APP_VERSION);
+  const newsUnread = Boolean(
+    APP_VERSION && newReleases.length > 0 && !(lastSeen && cmpVersion(APP_VERSION, lastSeen) <= 0),
+  );
+
+  const markSeen = React.useCallback(() => {
+    if (typeof window === "undefined" || !APP_VERSION) return;
+    window.localStorage.setItem(STORAGE_KEY, APP_VERSION);
+    setLastSeen(APP_VERSION);
+    window.dispatchEvent(new Event(SEEN_EVENT));
+  }, []);
+  const hardReload = React.useCallback(() => {
+    setReloading(true);
+    void clearWebCachesAndReload();
+  }, []);
+
+  return {
+    sessionStatus,
+    data,
+    lastSeen,
+    serverVersion,
+    staleFromChangelog,
+    needsHardReload,
+    newReleases,
+    currentReleases,
+    newsUnread,
+    reloading,
+    markSeen,
+    hardReload,
+    appVersion: APP_VERSION,
+  };
+}
+
+export function UpdateAvailableBanner() {
+  const {
+    sessionStatus,
+    data,
+    lastSeen,
+    serverVersion,
+    staleFromChangelog,
+    needsHardReload,
+    newReleases,
+    currentReleases,
+    reloading,
+    markSeen,
+    hardReload,
+  } = useAppUpdates();
+  // Nova interface: a pílula vira item do sino; aqui fica só o painel, aberto por ele.
+  const d4 = useUiD4Active();
+  const [expanded, setExpanded] = React.useState(false);
+  const [hidden, setHidden] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!d4) return;
+    const open = () => setExpanded(true);
+    window.addEventListener(OPEN_EVENT, open);
+    return () => window.removeEventListener(OPEN_EVENT, open);
+  }, [d4]);
 
   if (sessionStatus !== "authenticated") return null;
-  if (hidden) return null;
-  if (!needsHardReload) {
-    if (!APP_VERSION) return null;
-    if (!data || data.releases.length === 0) return null;
-    if (lastSeen && cmpVersion(APP_VERSION, lastSeen) <= 0) return null;
-    if (newReleases.length === 0) return null;
+  if (d4) {
+    if (!expanded) return null;
+  } else {
+    if (hidden) return null;
+    if (!needsHardReload) {
+      if (!APP_VERSION) return null;
+      if (!data || data.releases.length === 0) return null;
+      if (lastSeen && cmpVersion(APP_VERSION, lastSeen) <= 0) return null;
+      if (newReleases.length === 0) return null;
+    }
   }
+  const shownReleases = d4 && newReleases.length === 0 ? currentReleases : newReleases;
 
   const totalItems = newReleases.reduce(
     (acc, r) =>
@@ -204,19 +282,17 @@ export function UpdateAvailableBanner() {
   const handleDismiss = () => {
     if (needsHardReload) {
       setHidden(true);
+      if (d4) setExpanded(false);
       return;
     }
-    if (typeof window !== "undefined") {
-      window.localStorage.setItem(STORAGE_KEY, APP_VERSION);
-    }
-    setLastSeen(APP_VERSION);
+    markSeen();
     setHidden(true);
+    if (d4) setExpanded(false);
   };
 
   const handleHardReload = () => {
     if (reloading) return;
-    setReloading(true);
-    void clearWebCachesAndReload();
+    hardReload();
   };
 
   const handleChipClick = () => {
@@ -267,7 +343,7 @@ export function UpdateAvailableBanner() {
           </div>
 
           <div className="space-y-2">
-            {newReleases.map((r) => (
+            {shownReleases.map((r) => (
               <ReleaseCard key={r.version} release={r} />
             ))}
           </div>
@@ -295,6 +371,8 @@ export function UpdateAvailableBanner() {
         </div>
       )}
 
+      {d4 ? null : (
+      <>
       {/*
         O chip é um container `<div>` com DOIS botões reais lado a lado:
         toggle (expandir/recolher) e dismiss (X). Não dá pra aninhar
@@ -376,6 +454,8 @@ export function UpdateAvailableBanner() {
           <IconX size={14} strokeWidth={2.2} />
         </button>
       </div>
+      </>
+      )}
     </div>
   );
 }

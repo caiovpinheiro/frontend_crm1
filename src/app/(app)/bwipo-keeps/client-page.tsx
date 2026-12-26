@@ -14,6 +14,7 @@ import { SearchFilterBar } from "@/components/crm/search-filter-bar";
 import { AppLoading } from "@/components/crm/app-loading";
 import { useIsMobile } from "@/hooks/use-media-query";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { cn } from "@/lib/utils";
 import { KeepCard } from "@/features/keeps/keep-card";
 import { KeepBoard, type KeepBoardSection } from "@/features/keeps/keep-board";
@@ -150,6 +151,7 @@ function CategorySectionHeader({
 export default function BwipoKeepsClientPage() {
   const isMobile = useIsMobile();
   const d4 = useUiD4Active();
+  const { confirm: confirmD4, dialog: confirmDialog } = useConfirm();
   const [folder, setFolder] = useState<KeepFolder>("notes");
   const [viewMode, setViewMode] = useState<KeepViewMode>("normal");
   const [q, setQ] = useState("");
@@ -239,10 +241,16 @@ export default function BwipoKeepsClientPage() {
               },
             )
           }
-          onDelete={() => {
-            if (!window.confirm(`Excluir a categoria "${cat.name}"? As notas vão para Sem categoria.`)) {
-              return;
-            }
+          onDelete={async () => {
+            const ok = d4
+              ? await confirmD4({
+                  title: "Excluir categoria?",
+                  description: `"${cat.name}" sai da lista. As notas vão para Sem categoria.`,
+                  confirmLabel: "Excluir",
+                  destructive: true,
+                })
+              : window.confirm(`Excluir a categoria "${cat.name}"? As notas vão para Sem categoria.`);
+            if (!ok) return;
             mut.removeCategory.mutate(cat.id, {
               onError: (err) =>
                 toast.error(err instanceof Error ? err.message : "Não foi possível excluir."),
@@ -309,7 +317,7 @@ export default function BwipoKeepsClientPage() {
     });
 
     return sections;
-  }, [categories, items, mut]);
+  }, [categories, items, mut, d4, confirmD4]);
 
   function handleNormalReorder(secs: Array<{ key: string; notes: KeepNote[] }>) {
     const pinnedIds = secs.find((s) => s.key === "pinned")?.notes.map((n) => n.id) ?? [];
@@ -342,6 +350,7 @@ export default function BwipoKeepsClientPage() {
 
   return (
     <div className={cn("v2-screen v2-screen-fill grid grid-cols-[var(--nav-rail-w,76px)_1fr] overflow-hidden bg-background")}>
+      {confirmDialog}
       <NavRailSpacer />
       <PageChrome
         className="px-4 py-5"

@@ -26,6 +26,7 @@ export function DealStageD4({
   isPending,
   canMove = true,
   onSelect,
+  openRequest = 0,
 }: {
   stages: MenuStages;
   currentStageId: string | null;
@@ -33,8 +34,16 @@ export function DealStageD4({
   isPending: boolean;
   canMove?: boolean;
   onSelect: (stageId: string, toPipelineId?: string | null) => void;
+  /** D4: "Mover de etapa" do menu do negócio pede a abertura (cada incremento abre uma vez). */
+  openRequest?: number;
 }) {
   const [open, setOpen] = useState(false);
+  // Ajuste durante a renderização (sem efeito): um pedido novo abre o menu, se puder mover.
+  const [seenRequest, setSeenRequest] = useState(openRequest);
+  if (openRequest !== seenRequest) {
+    setSeenRequest(openRequest);
+    if (canMove && !isPending) setOpen(true);
+  }
   const anchor = useRef<HTMLButtonElement>(null);
   const current = stages.find((s) => s.id === currentStageId);
   return (
@@ -88,12 +97,14 @@ export function HubDealStageD4({
   stages,
   pipelineId,
   statusFilter,
+  openRequest,
 }: {
   dealId: string;
   currentStageId: string;
   stages: (MenuStages[number] & { id: string })[];
   pipelineId: string;
   statusFilter: Parameters<typeof useMoveDeal>[1];
+  openRequest?: number;
 }) {
   const [pendingLost, setPendingLost] = useState<MoveVars | null>(null);
   const canMove = useCan("deal:change_stage");
@@ -129,6 +140,7 @@ export function HubDealStageD4({
         isPending={move.isPending}
         canMove={canMove}
         onSelect={requestMove}
+        openRequest={openRequest}
       />
       <LossReasonDialog
         open={!!pendingLost && !!lossMeta.data?.lossReasonRequired}

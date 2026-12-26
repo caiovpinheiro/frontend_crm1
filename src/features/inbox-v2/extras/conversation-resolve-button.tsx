@@ -7,6 +7,7 @@ import { RequirePermission } from "@/components/auth/require-permission";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 
 import { useResolveConversationFlow } from "./use-resolve-conversation-flow";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 
 /**
  * Botão dedicado "Encerrar / Reabrir conversa" — usado na barra do composer.
@@ -64,12 +65,12 @@ export function ConversationResolveButton({
     return (
       <RequirePermission permission="conversation:resolve">
         <>
+          <D4Tip label={label}>
           <button
             type="button"
             className="d4-btn d4-ix-resolve"
             onClick={handleToggleResolve}
             disabled={disabled || !conversationId || toggleResolve.isPending}
-            title={label}
           >
             {isResolved ? (
               <IconCornerUpLeft aria-hidden="true" />
@@ -79,6 +80,7 @@ export function ConversationResolveButton({
             <span className="d4-ix-resolve-x">{isResolved ? "Reabrir" : "Encerrar"}</span>
             <span className="d4-sr"> conversa</span>
           </button>
+          </D4Tip>
           {dialogs}
         </>
       </RequirePermission>
