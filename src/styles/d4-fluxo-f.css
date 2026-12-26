@@ -1,0 +1,40 @@
+/* Editor de fluxo (simulador) da nova interface (D4). Protótipo d4-fx.css (.fx-phone, .fx-phone-bar, .fx-phone-in, .fx-pill). Só tokens. */
+.ui-d4 .d4-fxph { --d4-wa-bg: var(--muted); --d4-wa-bar: var(--status-success-solid); --d4-wa-on: var(--status-success-solid-fg); flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; overflow: hidden; border: 6px solid color-mix(in oklab, var(--foreground) 82%, var(--background)); border-radius: 28px; background: var(--d4-wa-bg); }
+.ui-d4 .d4-fxph-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--d4-wa-bar); color: var(--d4-wa-on); }
+.ui-d4 .d4-fxph-av { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: oklch(1 0 0 / 0.18); }
+.ui-d4 .d4-fxph-av > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-fxph-id { display: grid; flex: 1; min-width: 0; font: 600 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-fxph-id > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.ui-d4 .d4-fxph-id > span { font: 400 0.75rem/1rem var(--font-sans); opacity: 0.85; }
+.ui-d4 .d4-fxph-body { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.ui-d4 .d4-fxph-in { display: flex; gap: 6px; padding: 8px; background: color-mix(in oklab, var(--card) 70%, var(--d4-wa-bg)); }
+.ui-d4 .d4-fxph-field { flex: 1; min-width: 0; height: 40px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--d-field); color: var(--foreground); font: var(--d-type-body); display: flex; align-items: center; }
+.ui-d4 .d4-fxph-field::placeholder { color: var(--muted-foreground); }
+.ui-d4 .d4-fxph-field[data-idle] { color: var(--muted-foreground); }
+.ui-d4 .d4-fxph-send { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%; background: var(--primary); color: var(--primary-foreground); cursor: pointer; }
+.ui-d4 .d4-fxph-send:disabled { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-fxph-send > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-fxph-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0 12px 10px; }
+.ui-d4 .d4-fxph-pill { min-height: 36px; padding: 0 14px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--card); color: var(--foreground); font: 600 0.75rem/1rem var(--font-sans); cursor: pointer; }
+.ui-d4 .d4-fxph-pill:hover { background: color-mix(in oklab, var(--primary) 10%, var(--card)); }
+.ui-d4 .d4-fxph-pill:focus-visible, .ui-d4 .d4-fxph-send:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+@media (max-width: 760px) {
+  .ui-d4 .d4-fxph-pill { min-height: 44px; }
+  .ui-d4 .d4-fxph-send { width: 44px; height: 44px; }
+}
+.ui-d4 .d4-fxph-send[data-idle] { opacity: 0.5; }
+
+/* Configuração dentro do cartão: rótulo 13px/500 como o protótipo (.fx-cfg .label). */
+.ui-d4 .d4-fxc-cfg .cfg-label { font: 500 0.8125rem/1.125rem var(--font-sans); color: var(--foreground); }
+
+/* Picker: cores iguais às do protótipo (d4-fx.css: --fx-acc e --fx-eb) */
+.ui-d4 .d4-fxp .d4-fxp-c { --d4-fxp-acc: var(--status-warning); }
+.ui-d4 .d4-fxp .d4-fxp-c[data-d4-fam="brand"] { --d4-fxp-acc: var(--primary); }
+.ui-d4 .d4-fxp .d4-fxp-c[data-d4-fam="message"] { --d4-fxp-acc: var(--status-success); }
+.ui-d4 .d4-fxp .d4-fxp-c[data-d4-fam="condition"] { --d4-fxp-acc: var(--d4-fx-cyan); }
+.ui-d4 .d4-fxp .d4-fxp-c[data-d4-fam="finish"] { --d4-fxp-acc: var(--status-danger); }
+.ui-d4 .d4-fxp .d4-fxp-c[data-d4-fam="webhook"] { --d4-fxp-acc: var(--muted-foreground); }
+.ui-d4 .d4-fxp section[data-d4-s="msg"] { --d4-fxp-sc: var(--status-info); }
+.ui-d4 .d4-fxp section[data-d4-s="bot"] { --d4-fxp-sc: var(--status-ai); }
+.ui-d4 .d4-fxp section[data-d4-s="act"] { --d4-fxp-sc: var(--status-warning); }
+.ui-d4 .d4-fxp section[data-d4-s="int"] { --d4-fxp-sc: var(--status-neutral); }

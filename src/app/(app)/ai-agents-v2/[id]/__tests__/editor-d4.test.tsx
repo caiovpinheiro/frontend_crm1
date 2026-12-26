@@ -122,7 +122,7 @@ describe("AgentKpisD4", () => {
     });
     render(<AgentKpisD4 agentId="a" onReport={vi.fn()} onCompare={vi.fn()} />, { wrapper: Wrapper });
     await waitFor(() => expect(screen.getAllByText("não foi possível carregar")).toHaveLength(2));
-    expect(screen.getByRole("button", { name: /nenhuma conversa hoje/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /nenhuma conversa em 7 dias/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: "comparar agora" })).toBeTruthy();
     expect(screen.queryByText("100%")).toBeNull();
   });
@@ -156,12 +156,36 @@ describe("AgentHomeD4", () => {
           { title: "Assuntos ou materiais", done: false, required: false, go: "cuida" },
         ]}
       />,
+      { wrapper: Wrapper },
     );
     expect(screen.getByText("Ainda não publicado")).toBeTruthy();
     expect(screen.getByText("· falta 1")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Configurar Tom de voz" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Configurar Número de WhatsApp" }));
     expect(onGo).toHaveBeenCalledWith("canais");
+  });
+});
+
+describe("AgentHomeD4 · modelo e gasto", () => {
+  it("a conta do modelo mostra o modelo e o gasto de hoje, sem inventar", async () => {
+    apiFetch.mockImplementation(async (url: string) =>
+      url.includes("/models")
+        ? json({ models: [{ id: "gpt-4.1-mini", name: "GPT-4.1 mini" }] })
+        : json({ agents: [{ id: "a", model: "gpt-4.1-mini", costTodayUsd: 1.84, costPriceSource: "builtin" }] }),
+    );
+    render(
+      <AgentHomeD4
+        agentId="a"
+        active
+        lastVersion={7}
+        changed={false}
+        onGo={vi.fn()}
+        onTest={vi.fn()}
+        items={[{ title: "Conta do modelo de IA", detail: "OpenAI · demo", done: true, required: true, go: "publicacao" }]}
+      />,
+      { wrapper: Wrapper },
+    );
+    expect(await screen.findByText("OpenAI · demo · GPT-4.1 mini · ≈ US$ 1,84 hoje")).toBeTruthy();
   });
 });
 

@@ -929,7 +929,7 @@ function InnerEditor({ automationId }: { automationId: string }) {
       </ReactFlow>
 
       {d4 ? (
-        <FlowOverlaysD4 period={statsPeriod} onPeriod={setStatsPeriod} empty={isEmpty} onFit={fitToView} />
+        <FlowOverlaysD4 empty={isEmpty} onFit={fitToView} />
       ) : <>
       <Legend />
       <StatsPeriodPicker value={statsPeriod} onChange={setStatsPeriod} />
@@ -1116,6 +1116,14 @@ function InnerEditor({ automationId }: { automationId: string }) {
               },
               { icon: IconDeviceMobile, label: "Simular fluxo", disabled: isEmpty, onSelect: () => setSimOpen(true) },
               { icon: IconDownload, label: "Exportar JSON", onSelect: exportJson },
+              // Período dos números dos cartões: o protótipo não tem seletor no canvas.
+              ...STATS_PERIOD_OPTIONS.map((o, i) => ({
+                label: `Números: ${o.label}`,
+                radio: true,
+                checked: o.value === statsPeriod,
+                separated: i === 0,
+                onSelect: () => setStatsPeriod(o.value),
+              })),
             ],
           }}
         >

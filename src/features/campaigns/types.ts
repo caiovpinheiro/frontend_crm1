@@ -86,7 +86,14 @@ export interface CampaignStats {
   status: CampaignStatus;
   startedAt?: string | null;
   completedAt?: string | null;
-  failureReasons: { reason: string; count: number }[];
+  /** `code`/`action`/`kind` vêm do catálogo de erros da Meta no backend (null sem código). */
+  failureReasons: {
+    reason: string;
+    count: number;
+    code?: number | null;
+    action?: string | null;
+    kind?: "eligibility" | "operational";
+  }[];
 }
 
 export interface CampaignRecipient {
