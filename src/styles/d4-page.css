@@ -34,7 +34,17 @@
 .ui-d4 .d4-ix-cmdk > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); font: 400 14px / 20px var(--font-sans); }
 .ui-d4 .d4-ix-kbd { display: inline-grid; place-items: center; flex: none; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 7px; background: var(--d-field); color: var(--muted-foreground); font: 500 12px / 12px var(--font-sans); }
 @media (max-width: 1279px) {
-  .ui-d4 .d4-ix-cmdk { width: 40px; padding: 0; justify-content: center; }
+  .ui-d4 .d4-ix-cmdk { width: 40px; min-width: 0; padding: 0; justify-content: center; }
+  .ui-d4 .d4-ix-cmdk > span, .ui-d4 .d4-ix-cmdk > .d4-ix-kbd { display: none; }
+}
+/* >= 1280: a área da busca fica com o espaço que sobra depois do título e dos botões; se não couber 320px
+   (ex.: detalhe da campanha com Pausar · Encerrar · Duplicar), vira só o ícone em vez de cortar o texto ou espremer o título.
+   A Inbox tem área fixa (d4-moldura.css) e fica de fora. */
+@media (min-width: 1280px) {
+  .ui-d4 .d4-ph:not(.d4-ix-ph) .d4-ph-find:has(> .d4-ph-global):not(:has(.d4-ph-search)) { container: d4-glob / inline-size; }
+}
+@container d4-glob (max-width: 319px) {
+  .ui-d4 .d4-ix-cmdk { width: 40px; min-width: 0; padding: 0; justify-content: center; }
   .ui-d4 .d4-ix-cmdk > span, .ui-d4 .d4-ix-cmdk > .d4-ix-kbd { display: none; }
 }
 .ui-d4 .d4-ph-search { flex: 1 1 360px; min-width: 0; }
