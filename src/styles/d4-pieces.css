@@ -383,7 +383,7 @@
 .ui-d4 .d4-kc-next-t > span:not(.d4-meta):not(.d4-sr) { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; color: var(--foreground); }
 .ui-d4 .d4-kc-next-t > .d4-meta { flex: none; }
 .ui-d4 .d4-kc-next-t > .d4-meta::before { content: "· "; }
-.ui-d4 .d4-kc-next-t > .d4-kc-next-none { font-weight: 400; color: var(--muted-foreground); }
+.ui-d4 .d4-deal .d4-kc-next-t > span.d4-kc-next-none { font-weight: 400; color: var(--muted-foreground); }
 /* automação em andamento (protótipo .jb-chip): divide a linha com os alertas */
 .ui-d4 .d4-kc-auto { display: flex; flex: 1 1 0; align-items: center; gap: 6px; min-width: 0; height: 100%; margin: 0; padding: 0 8px; box-sizing: border-box; border-radius: 8px; background: var(--status-info-soft); color: var(--foreground); font: 400 0.75rem/1rem var(--font-sans); }
 .ui-d4 .d4-kc-auto > svg { flex: none; width: 16px; height: 16px; color: var(--status-info-fg); }
