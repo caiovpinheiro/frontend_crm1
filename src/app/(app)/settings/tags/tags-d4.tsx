@@ -1,9 +1,25 @@
 "use client";
 
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
-import { IconPencil, IconPlus, IconSearch, IconTag, IconTrash } from "@tabler/icons-react";
+import {
+  IconAdjustmentsHorizontal,
+  IconDots,
+  IconGitBranch,
+  IconPencil,
+  IconPlus,
+  IconSearch,
+  IconTag,
+  IconTrash,
+} from "@tabler/icons-react";
 
-import { D4Badge, D4SettingsCard, D4SortTh, D4State, D4Tag, D4Usage } from "@/components/crm/d4";
+import { D4Menu, D4SettingsCard, D4SortTh, D4State, D4Tag, D4Usage } from "@/components/crm/d4";
+import {
+  D4CfgRefresh,
+  D4CfgSearch,
+  D4CfgSeg,
+  D4CfgToolbar,
+  pendingTitle,
+} from "@/components/crm/d4/d4-config-j2";
 
 export type TagRowD4 = {
   id: string;
@@ -15,12 +31,33 @@ export type TagRowD4 = {
 
 type SortField = "name" | "deals" | "contatos" | "total";
 type SortDir = "asc" | "desc" | null;
+export type TagUseFilterD4 = "todos" | "deals" | "contatos" | "sem-uso";
+
+/** Nome das cores da paleta de tags (o protótipo sempre mostra o nome da cor). */
+export const TAG_COLOR_NAMES: Record<string, string> = {
+  "#2563eb": "Azul",
+  "#7c3aed": "Roxo",
+  "#db2777": "Rosa",
+  "#dc2626": "Vermelho",
+  "#ea580c": "Laranja",
+  "#ca8a04": "Âmbar",
+  "#16a34a": "Verde",
+  "#0d9488": "Verde-água",
+  "#0891b2": "Azul-claro",
+  "#4f46e5": "Anil",
+  "#6b7280": "Cinza",
+  "#334155": "Grafite",
+};
+
+export function tagColorName(color: string): string {
+  return TAG_COLOR_NAMES[color.toLowerCase()] ?? "Personalizada";
+}
 
 function plural(n: number, one: string, many: string) {
   return `${n.toLocaleString("pt-BR")} ${n === 1 ? one : many}`;
 }
 
-function usageText(t: TagRowD4): string {
+export function tagUsageText(t: TagRowD4): string {
   const parts = [
     t.contactCount ? plural(t.contactCount, "contato", "contatos") : "",
     t.dealCount ? plural(t.dealCount, "negócio", "negócios") : "",
@@ -28,18 +65,27 @@ function usageText(t: TagRowD4): string {
   return parts.length ? parts.join(" · ") : "Sem uso";
 }
 
+/** "Mesclar tags" do protótipo: a API não junta tags (ponto de backend). */
+export const TAG_MERGE_PENDING = pendingTitle("a API ainda não junta duas tags em uma");
+
 /**
- * Tags na nova interface (protótipo d4-s2.js `tagsHtml`): um cartão com
- * "N tags · N sem uso" e "Nova tag", e a tabela com a tag, o uso (contatos ·
- * negócios e a barra proporcional) e as ações. Da tela atual ficam a
- * ordenação, a seleção em massa, editar e excluir; os KPIs saem (o filtro do
- * cabeçalho já tem Negócios, Contatos e Sem uso).
+ * Tags na nova interface (protótipo d4-s2.js `tagsHtml`/`tagRows`): cartão com
+ * "N tags · N sem uso", Atualizar e "Nova tag"; busca no cartão; tabela com
+ * Tag, Cor, Uso (contatos · negócios e a barra proporcional) e as ações
+ * Renomear, Mesclar e ⋯. Da tela atual ficam a seleção em massa, a ordenação,
+ * o filtro por uso e "Limpar sem uso". Mesclar aparece desligado: a API não
+ * junta tags.
  */
 export function TagsListD4({
   all,
   rows,
   unusedCount,
+  counts,
   filtered,
+  search,
+  onSearch,
+  useFilter,
+  onUseFilter,
   selected,
   allChecked,
   someChecked,
@@ -50,6 +96,10 @@ export function TagsListD4({
   onCreate,
   onEdit,
   onDelete,
+  onRefresh,
+  refreshing,
+  onClearUnused,
+  clearingUnused,
   onClearSelection,
   onBulkDelete,
   onClearFilters,
@@ -57,8 +107,13 @@ export function TagsListD4({
   all: number;
   rows: TagRowD4[];
   unusedCount: number;
-  /** Busca ou filtro ativo (o vazio oferece "Ver todas"). */
+  counts: { deals: number; contatos: number };
+  /** Busca ou filtro ativo (o vazio oferece "Limpar busca"). */
   filtered: boolean;
+  search: string;
+  onSearch: (v: string) => void;
+  useFilter: TagUseFilterD4;
+  onUseFilter: (v: TagUseFilterD4) => void;
   selected: Set<string>;
   allChecked: boolean;
   someChecked: boolean;
@@ -69,6 +124,10 @@ export function TagsListD4({
   onCreate: () => void;
   onEdit: (t: TagRowD4) => void;
   onDelete: (t: TagRowD4) => void;
+  onRefresh: () => void;
+  refreshing: boolean;
+  onClearUnused: () => void;
+  clearingUnused: boolean;
   onClearSelection: () => void;
   onBulkDelete: () => void;
   onClearFilters: () => void;
@@ -84,12 +143,52 @@ export function TagsListD4({
       title="Tags"
       meta={meta}
       actions={
-        <button type="button" className="d4-btn d4-btn-primary" onClick={onCreate}>
-          <IconPlus aria-hidden />
-          Nova tag
-        </button>
+        <>
+          <D4CfgRefresh label="Tags" onClick={onRefresh} busy={refreshing} />
+          <D4Menu
+            label="Mais ações de tags"
+            menuLabel="Ações de tags"
+            icon={IconDots}
+            align="end"
+            items={[
+              {
+                label: "Limpar sem uso",
+                description: unusedCount
+                  ? `Exclui ${plural(unusedCount, "tag sem uso", "tags sem uso")}`
+                  : "Nenhuma tag sem uso",
+                icon: IconTrash,
+                tone: "danger",
+                disabled: unusedCount === 0 || clearingUnused,
+                loading: clearingUnused,
+                onSelect: onClearUnused,
+              },
+            ]}
+          />
+          <button type="button" className="d4-btn d4-btn-primary" onClick={onCreate}>
+            <IconPlus aria-hidden />
+            Nova tag
+          </button>
+        </>
       }
     >
+      {all > 0 ? (
+        <D4CfgToolbar>
+          <D4CfgSearch value={search} onChange={onSearch} placeholder="Buscar tag" />
+          <span className="d4-j2-spacer" />
+          <D4CfgSeg
+            label="Filtrar por uso"
+            value={useFilter}
+            onChange={onUseFilter}
+            items={[
+              { value: "todos", label: "Todas", count: all },
+              { value: "deals", label: "Em negócios", count: counts.deals },
+              { value: "contatos", label: "Em contatos", count: counts.contatos },
+              { value: "sem-uso", label: "Sem uso", count: unusedCount },
+            ]}
+          />
+        </D4CfgToolbar>
+      ) : null}
+
       <D4SelectionBar
         count={selected.size}
         onClear={onClearSelection}
@@ -114,19 +213,19 @@ export function TagsListD4({
       ) : rows.length === 0 ? (
         <D4State
           icon={IconSearch}
-          title="Nenhuma tag encontrada"
-          text={filtered ? "Confira a busca ou limpe os filtros para ver todas as tags." : undefined}
+          title={search.trim() ? `Nada encontrado para “${search.trim()}”` : "Nenhuma tag neste filtro"}
+          text={filtered ? "Confira a grafia ou limpe a busca para ver todas as tags." : undefined}
           headingLevel={3}
           actions={
             filtered ? (
               <button type="button" className="d4-btn" onClick={onClearFilters}>
-                Ver todas
+                Limpar busca
               </button>
             ) : undefined
           }
         />
       ) : (
-        <div className="d4-stbl-wrap">
+        <div className="d4-stbl-wrap d4-j2-tbl">
           <table className="d4-stbl" aria-label="Tags">
             <thead>
               <tr>
@@ -143,8 +242,7 @@ export function TagsListD4({
                   />
                 </th>
                 <D4SortTh label="Tag" dir={dirFor("name")} onSort={() => onSort("name")} />
-                <D4SortTh label="Negócios" dir={dirFor("deals")} onSort={() => onSort("deals")} align="right" />
-                <D4SortTh label="Contatos" dir={dirFor("contatos")} onSort={() => onSort("contatos")} align="right" />
+                <th scope="col">Cor</th>
                 <D4SortTh label="Uso" dir={dirFor("total")} onSort={() => onSort("total")} />
                 <th scope="col">
                   <span className="d4-sr">Ações</span>
@@ -166,36 +264,49 @@ export function TagsListD4({
                         aria-label={`Selecionar ${t.name}`}
                       />
                     </td>
-                    <td className="d4-stbl-main">
-                      <span className="d4-stag">
-                        <D4Tag tag={{ id: t.id, name: t.name, color: t.color }} />
-                        {total === 0 ? <D4Badge>Sem uso</D4Badge> : null}
-                      </span>
+                    <td className="d4-stbl-main" data-d4-l="Tag">
+                      <D4Tag tag={{ id: t.id, name: t.name, color: t.color }} />
                     </td>
-                    <td data-d4-align="right" className="d4-num">
-                      {t.dealCount.toLocaleString("pt-BR")}
-                    </td>
-                    <td data-d4-align="right" className="d4-num">
-                      {t.contactCount.toLocaleString("pt-BR")}
-                    </td>
-                    <td>
-                      <D4Usage text={usageText(t)} pct={(total / max) * 100} />
+                    <td className="d4-tg-color" data-d4-l="Cor">{tagColorName(t.color)}</td>
+                    <td data-d4-l="Uso">
+                      <D4Usage text={tagUsageText(t)} pct={(total / max) * 100} />
                     </td>
                     <td className="d4-stbl-act">
                       <button type="button" className="d4-btn" onClick={() => onEdit(t)}>
                         <IconPencil aria-hidden />
-                        Editar<span className="d4-sr"> {t.name}</span>
+                        Renomear<span className="d4-sr"> {t.name}</span>
                       </button>
                       <button
                         type="button"
                         className="d4-btn"
-                        data-variant="icon"
-                        aria-label={`Excluir ${t.name}`}
-                        title="Excluir"
-                        onClick={() => onDelete(t)}
+                        aria-disabled="true"
+                        title={TAG_MERGE_PENDING}
+                        onClick={(e) => e.preventDefault()}
                       >
-                        <IconTrash aria-hidden />
+                        <IconGitBranch aria-hidden />
+                        Mesclar<span className="d4-sr"> {t.name} (indisponível)</span>
                       </button>
+                      <D4Menu
+                        label={`Mais ações de ${t.name}`}
+                        menuLabel={`Ações de ${t.name}`}
+                        icon={IconDots}
+                        align="end"
+                        items={[
+                          {
+                            label: "Ver contatos com esta tag",
+                            description: pendingTitle("a lista de contatos ainda não abre filtrada por tag"),
+                            icon: IconAdjustmentsHorizontal,
+                            disabled: true,
+                          },
+                          {
+                            label: "Excluir",
+                            description: total ? `Tira a tag de ${plural(total, "registro", "registros")}` : "Sem uso",
+                            icon: IconTrash,
+                            tone: "danger",
+                            onSelect: () => onDelete(t),
+                          },
+                        ]}
+                      />
                     </td>
                   </tr>
                 );

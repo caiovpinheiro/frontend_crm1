@@ -1,0 +1,93 @@
+/*
+ * Configurações de Vendas e plataforma na nova interface (D4): Campos
+ * personalizados, Tags, Funil, Modelos, Produtos, IA, MCP, Envios, App e
+ * Unidades. Protótipo d4-s2.css (.s2-*) e d4.html (.toolbar, .search, .seg).
+ * Só tokens; mesmas regras da catraca de d4-pieces.css.
+ */
+
+/* ── Linha de ferramentas do cartão (protótipo .toolbar + .s2-search) ── */
+.ui-d4 .d4-j2-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+.ui-d4 .d4-j2-toolbar > .d4-j2-spacer { flex: 1 1 auto; }
+.ui-d4 .d4-j2-search { flex: 1 1 240px; width: auto; max-width: 360px; background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-j2-search:hover { background: var(--d-field-hover); }
+.ui-d4 .d4-j2-search > input::-webkit-search-cancel-button { display: none; }
+.ui-d4 .d4-j2-seg { flex-wrap: wrap; height: auto; min-height: var(--d-control); background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-j2-seg > .d4-seg-item { min-height: 32px; }
+.ui-d4 .d4-j2-seg > .d4-seg-item > .d4-num { opacity: 0.8; }
+.ui-d4 .d4-j2-seg > .d4-seg-item[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-j2-seg > .d4-seg-item[aria-disabled="true"]:hover { color: var(--muted-foreground); }
+
+/* ── Campos personalizados (protótipo .s2-item / .s2-vis-b / .s2-req) ── */
+.ui-d4 .d4-j2-vis-b { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border: 0; border-radius: var(--radius-pill); background: var(--card); color: var(--muted-foreground); font: var(--d-type-meta); cursor: pointer; }
+.ui-d4 .d4-j2-vis-b:hover { background: var(--d-selected); }
+.ui-d4 .d4-j2-vis-b[aria-pressed="true"] { background: var(--d-selected); color: var(--primary-text); }
+.ui-d4 .d4-j2-vis-b[aria-pressed="false"] > span { text-decoration: line-through; text-decoration-color: color-mix(in oklab, var(--muted-foreground) 60%, transparent); }
+.ui-d4 .d4-j2-vis-b:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-j2-vis-b:disabled { cursor: progress; }
+.ui-d4 .d4-j2-vis-b > svg { width: 14px; height: 14px; flex: none; }
+.ui-d4 .d4-j2-req { display: inline-flex; flex: none; align-items: center; gap: 10px; color: var(--muted-foreground); font: var(--d-type-meta); white-space: nowrap; cursor: pointer; }
+.ui-d4 .d4-j2-item-act.d4-stbl-act { gap: 2px; }
+.ui-d4 .d4-j2-item-act > .d4-btn[data-variant="icon"] { width: 32px; height: 32px; }
+.ui-d4 .d4-j2-item-act > .d4-btn:disabled { opacity: 0.4; }
+
+/* ── Cores com nome (protótipo .s2-colors / .s2-color) ── */
+.ui-d4 .d4-j2-fs { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ui-d4 .d4-j2-fs > legend { margin-bottom: 8px; padding: 0; }
+.ui-d4 .d4-j2-colors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ui-d4 .d4-j2-color { position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--d-field); color: var(--foreground); font: var(--d-type-label); cursor: pointer; outline: 2px solid transparent; outline-offset: -2px; }
+.ui-d4 .d4-j2-color:hover { background: var(--d-field-hover); }
+.ui-d4 .d4-j2-color:has(:checked) { background: color-mix(in oklab, var(--d4-c, var(--primary)) 16%, var(--card)); outline-color: var(--d-selected-rule); }
+.ui-d4 .d4-j2-color:has(:focus-visible) { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-j2-color-in { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.ui-d4 .d4-j2-dot { display: inline-block; flex: none; width: 24px; height: 24px; border-radius: var(--radius-tag, 6px); background: var(--d4-c, var(--primary)); }
+.ui-d4 .d4-j2-fs:disabled .d4-j2-color { cursor: default; opacity: 0.6; }
+
+/* ── "O que muda" (protótipo .s2-affected) e "de → para" (.s2-merge) ── */
+.ui-d4 .d4-j2-affected { display: grid; gap: 8px; margin: 0; padding: 14px 16px; border-radius: 16px; background: var(--d-field); list-style: none; }
+.ui-d4 .d4-j2-affected > li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.ui-d4 .d4-j2-affected > li > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--muted-foreground); }
+.ui-d4 .d4-j2-affected > li > span { min-width: 0; overflow-wrap: anywhere; }
+.ui-d4 .d4-j2-merge { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--muted-foreground); }
+.ui-d4 .d4-j2-merge > svg { width: 18px; height: 18px; }
+
+/* ── Tabela dentro do cartão (protótipo .card: controles no fundo de campo, sem sombra) ── */
+.ui-d4 .d4-j2-tbl .d4-btn:not([data-variant]) { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-j2-tbl .d4-btn:not([data-variant]):hover { background: var(--d-field-hover); }
+.ui-d4 .d4-j2-tbl .d4-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-j2-tbl .d4-btn[aria-disabled="true"]:hover { background: var(--d-field); }
+.ui-d4 .d4-j2-tbl td.d4-tg-color { white-space: nowrap; }
+.ui-d4 .d4-j2-tbl .d4-suse { min-width: 120px; }
+
+@media (max-width: 767px) {
+  /* Cabeçalho do cartão no celular (protótipo .s2-head-act: linha inteira, botão principal estica). */
+  .ui-d4 .d4-scard-acts:has(> .d4-j2-refresh) { width: 100%; margin-left: 0; flex-wrap: nowrap; }
+  .ui-d4 .d4-scard-acts:has(> .d4-j2-refresh) > .d4-btn-primary { flex: 1 1 auto; }
+  .ui-d4 .d4-scard-acts:has(> .d4-j2-refresh) > .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
+  .ui-d4 .d4-j2-seg { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .ui-d4 .d4-j2-seg > .d4-seg-item { flex: none; }
+  /* Tabela vira cartões (protótipo .table td[data-l]). */
+  .ui-d4 .d4-j2-tbl .d4-stbl > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ui-d4 .d4-j2-tbl .d4-stbl > tbody { display: grid; gap: 8px; }
+  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 12px; padding: 14px 16px; border-radius: 16px; background: var(--d-work); }
+  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr > td { display: block; height: auto; padding: 0; border: 0; background: transparent; }
+  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr:hover > td { background: transparent; }
+  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr > td[data-d4-l]::before { content: attr(data-d4-l); display: block; margin-bottom: 2px; color: var(--muted-foreground); font: var(--d-type-meta); }
+  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr > td.d4-stbl-main { grid-column: 1 / -1; padding-right: 44px; }
+  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr > td.d4-stbl-main::before { display: none; }
+  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr > td.d4-stbl-ck { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; }
+  .ui-d4 .d4-j2-tbl .d4-stbl > tbody > tr > td.d4-stbl-act { display: flex; grid-column: 1 / -1; width: auto; justify-content: flex-end; gap: 6px; }
+  .ui-d4 .d4-j2-tbl .d4-stbl-act > .d4-btn { height: 44px; }
+  .ui-d4 .d4-j2-tbl .d4-stbl-act > .d4-btn[data-variant="icon"] { width: 44px; }
+  /* Campo personalizado (protótipo .s2-item no celular): texto, Obrigatório e ações em linhas. */
+  .ui-d4 .d4-j2-field { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px 12px; padding: 12px; }
+  .ui-d4 .d4-j2-field > .d4-j2-req { grid-column: 2; min-height: 44px; }
+  .ui-d4 .d4-j2-field > .d4-j2-item-act { grid-column: 1 / -1; justify-content: flex-end; }
+  /* d4-pieces esconde o texto dos segmentos no celular; aqui o texto é o filtro. */
+  .ui-d4 .d4-j2-seg > .d4-seg-item { width: auto; min-height: 44px; padding: 0 12px; }
+  .ui-d4 .d4-j2-seg > .d4-seg-item > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .ui-d4 .d4-j2-search { flex: 1 1 100%; max-width: none; }
+  .ui-d4 .d4-j2-colors { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-j2-refresh { width: 44px; height: 44px; }
+  .ui-d4 .d4-j2-vis-b { min-height: 36px; }
+  .ui-d4 .d4-j2-item-act > .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
+}
