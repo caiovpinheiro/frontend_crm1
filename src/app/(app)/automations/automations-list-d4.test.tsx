@@ -51,6 +51,8 @@ vi.mock("@/components/crm/page-header", () => ({
   PageChrome: ({ children }: { children: ReactNode }) => <div data-testid="classica">{children}</div>,
 }));
 vi.mock("@/lib/page-mock-mode", () => ({ isPageMockMode: () => false }));
+// A paleta ⌘K (main #355) puxa o bootstrap do shell; aqui não é o que se testa.
+vi.mock("@/components/crm/d4/d4-command-palette", () => ({ D4CommandPalette: () => null }));
 vi.mock("@/lib/api", () => ({ apiUrl: (p: string) => p }));
 
 import V2AutomationsClientPage from "./client-page";
