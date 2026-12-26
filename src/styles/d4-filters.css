@@ -190,7 +190,9 @@
 .ui-d4 .d4-f2-dd:is([data-on="true"]) { color: var(--foreground); font-weight: 600; }
 .ui-d4 .d4-f2-dd > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-f2-dd > svg { flex: none; width: 16px; height: 16px; }
-.ui-d4 .d4-f2-dd:is([data-state="open"]) > svg { transform: rotate(180deg); }
+.ui-d4 .d4-f2-dd:is([aria-expanded="true"]) > svg { transform: rotate(180deg); }
+.ui-d4 .d4-f2-ddl { display: grid; gap: 6px; min-width: 0; }
+.ui-d4 .d4-f2-ddo { display: grid; gap: 2px; min-width: 0; max-height: 264px; overflow-y: auto; overscroll-behavior: contain; }
 .ui-d4 .d4-f2-num { width: 100%; margin-top: 2px; height: 40px; padding: 0 14px; border: 0; border-radius: var(--radius-control); background: var(--card); color: var(--foreground); font: var(--d-type-body); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-f2-num::placeholder { color: var(--muted-foreground); }
 .ui-d4 .d4-f2-num { appearance: textfield; }

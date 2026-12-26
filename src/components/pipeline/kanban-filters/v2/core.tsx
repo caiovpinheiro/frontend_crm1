@@ -294,6 +294,8 @@ export function MultiSelectDropdown({
 }) {
   const [search, setSearch] = React.useState("");
   const d4 = useUiD4Active();
+  const [inlineOpen, setInlineOpen] = React.useState(false);
+  const listId = React.useId();
   const portalContainer = useModalPortalContainer();
   const selectedSet = React.useMemo(() => new Set(selected), [selected]);
 
@@ -320,6 +322,68 @@ export function MultiSelectDropdown({
             );
           })()
         : `${selected.length} selecionados`;
+
+  if (d4) {
+    // Protótipo .b-f2-dd + .b-f2-ddl: a lista abre dentro do próprio cartão (um menu flutuante
+    // ficaria atrás do dialog); busca só com mais de 6 opções.
+    return (
+      <>
+        <button
+          type="button"
+          className="d4-f2-dd"
+          data-on={selected.length ? "true" : undefined}
+          aria-expanded={inlineOpen}
+          aria-controls={listId}
+          onClick={() => {
+            setInlineOpen((o) => !o);
+            setSearch("");
+          }}
+        >
+          <span>{summary}</span>
+          <ChevronDown size={16} aria-hidden="true" />
+        </button>
+        {inlineOpen ? (
+          <div className="d4-f2-ddl" id={listId} role="group" aria-label={placeholder}>
+            {options.length > 6 ? (
+              <label className="d4-f2-in">
+                <Search size={20} aria-hidden="true" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={searchPlaceholder}
+                  aria-label={searchPlaceholder.replace(/…$/, "")}
+                  autoComplete="off"
+                />
+              </label>
+            ) : null}
+            {leading}
+            <div className="d4-f2-ddo">
+              {filtered.length === 0 ? (
+                <p className="d4-f2-meta d4-f2-none">{search.trim() ? "Nenhum resultado." : emptyLabel}</p>
+              ) : (
+                filtered.map((opt) => {
+                  const isOn = selectedSet.has(opt.value);
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      className="d4-f2-li"
+                      aria-pressed={isOn}
+                      onClick={() => onToggle(opt.value)}
+                    >
+                      <span>{opt.label}</span>
+                      {isOn ? <Check size={16} aria-hidden="true" /> : null}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        ) : null}
+      </>
+    );
+  }
 
   return (
     <DropdownPrimitive.Root modal={false} onOpenChange={(open) => !open && setSearch("")}>
