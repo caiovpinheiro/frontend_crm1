@@ -59,8 +59,6 @@
 .ui-d4 .d4-cd-chips > .d4-tchip:not([aria-pressed="true"]), .ui-d4 .d4-cd-chips > .d4-btn { background: var(--d-field); box-shadow: none; }
 .ui-d4 .d4-cd-chips > .d4-tchip:not([aria-pressed="true"]):not(:disabled):hover, .ui-d4 .d4-cd-chips > .d4-btn:not(:disabled):hover { background: var(--d-field-hover); }
 .ui-d4 .d4-cd-chips > .d4-tchip:disabled { opacity: 0.55; cursor: not-allowed; }
-/* paginação com sticky={false} (peça PaginationGlass): fica no fim da tabela, no fluxo. Mora aqui para não tocar d4-pieces.css, que a Entrega E também altera. */
-.ui-d4 .d4-lp-foot[data-d4-sticky="off"] { position: static; margin-top: 0; background: transparent; }
 .ui-d4 .d4-cd-st { display: grid; justify-items: start; gap: 2px; min-width: 0; }
 .ui-d4 .d4-cd-st > .d4-meta { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-cd-people .d4-scell-t { display: grid; gap: 0; min-width: 0; }
