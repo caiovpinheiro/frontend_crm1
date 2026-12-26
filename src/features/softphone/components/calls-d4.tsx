@@ -299,7 +299,7 @@ function CallRowD4({ call, open, onToggle }: { call: CallRecord; open: boolean; 
           {dir.label}
         </span>
         <span className="d4-cl-who">
-          <D4Avatar size="md" name={name ?? phone} imageUrl={call.contact?.avatarUrl ?? null} srLabel={false} />
+          <D4Avatar size="md" name={name ?? phone} seed={call.contact?.id ?? call.contactId ?? phone} imageUrl={call.contact?.avatarUrl ?? null} srLabel={false} />
           <span className="d4-cl-whot">
             {call.contact ? (
               <Link href={`/contacts/${call.contact.id}`} className="d4-cl-link">
