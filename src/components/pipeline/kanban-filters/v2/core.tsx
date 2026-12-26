@@ -853,7 +853,9 @@ export function IntentionalDuplicateSection({ draft, setDraftField }: SectionPro
 
 export function LossReasonsSection({ draft, options, setDraftField, toggleArray }: SectionProps) {
   const reasons = options?.lossReasons ?? [];
-  if (reasons.length === 0) return null;
+  const d4 = useUiD4Active();
+  // Nova interface: o bloco fica no lugar do protótipo mesmo sem motivos cadastrados (a lista diz que está vazia).
+  if (reasons.length === 0 && !d4) return null;
   const selected = draft.lostReasons ?? [];
   return (
     <FieldCard
@@ -863,6 +865,7 @@ export function LossReasonsSection({ draft, options, setDraftField, toggleArray 
     >
       <MultiSelectDropdown
         placeholder="Selecionar motivos…"
+        emptyLabel="Nenhum motivo de perda cadastrado."
         searchable={reasons.length > 6}
         searchPlaceholder="Buscar motivo…"
         selected={selected}

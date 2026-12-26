@@ -978,9 +978,12 @@ export function FilterModalThreeCol({
                     <UtmSourcesSection {...section} />
                     <StatusSection {...section} />
                     <LossReasonsSection {...section} />
-                    <IntentionalDuplicateSection {...section} />
                   </div>
                   <ValueSection {...section} />
+                  {/* Função extra do CRM (o protótipo não tem): depois dos critérios do protótipo. */}
+                  <div className="d4-f2-grid">
+                    <IntentionalDuplicateSection {...section} />
+                  </div>
                 </>
               ) : middleTab === "pessoas" ? (
                 <div className="d4-f2-grid d4-f2-grid-2">
