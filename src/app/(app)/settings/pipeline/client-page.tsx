@@ -11,6 +11,7 @@ import {
   IconCopy,
   IconDots,
   IconExternalLink,
+  IconLayoutKanban,
   IconLock,
   IconPalette,
   IconPencil,
@@ -36,9 +37,10 @@ import { archivePipeline } from "@/features/pipeline-v2/api";
 import { useAutomations } from "@/features/automations-v2/hooks";
 import { useUserRole } from "@/hooks/use-user-role";
 import { apiUrl } from "@/lib/api";
-import { SETTINGS_HUB_BACK } from "../_v2-shell";
+import { SETTINGS_HUB_BACK, SettingsV2Shell } from "../_v2-shell";
 import { AddAutomationDrawer } from "./add-automation-drawer";
 import { DuplicateDealsSetting } from "./duplicate-deals-setting";
+import { PipelineSettingsD4 } from "./pipeline-settings-d4";
 import { LostStageReasonsPanel } from "./lost-stage-reasons";
 import {
   ArchivePipelineDialogD4,
@@ -215,6 +217,12 @@ interface StageConfig {
   isLost?: boolean;
   /** Campos do negócio exigidos para entrar nesta etapa. */
   requiredDealFieldIds?: string[];
+  /** Probabilidade de ganho (0–100), do board. */
+  winProbability?: number;
+  /** Etapa de entrada: onde os negócios novos chegam. */
+  isIncoming?: boolean;
+  /** Negócios abertos na etapa, quando o board informa. */
+  dealCount?: number;
 }
 
 /** Terminal fixo (Ganho/Perdido): travado na configuração. */
@@ -1528,6 +1536,7 @@ export default function PipelineSettingsClientPage() {
   const canFetch = sessionStatus !== "unauthenticated";
   const { role, isSuperAdmin } = useUserRole();
   const canDeletePipeline = role === "ADMIN" || isSuperAdmin;
+  const d4 = useUiD4Active();
 
   const { data: pipelines } = usePipelines(canFetch);
   const [pipelineId, setPipelineId] = useState<string | null>(null);
@@ -1550,6 +1559,10 @@ export default function PipelineSettingsClientPage() {
   const [stageOrder, setStageOrder] = useState<string[]>([]);
   const [stageNameOverrides, setStageNameOverrides] = useState<Record<string, string>>({});
   const [stageColorOverrides, setStageColorOverrides] = useState<Record<string, string>>({});
+  // Probabilidade de ganho por etapa (nova interface edita; entra no mesmo "Salvar").
+  const [stageProbOverrides, setStageProbOverrides] = useState<Record<string, number>>({});
+  // Releitura das automações por etapa (Descartar) sem novo fetch.
+  const [automationsNonce, setAutomationsNonce] = useState(0);
 
   // Drag-and-drop
   const dragSourceId = useRef<string | null>(null);
@@ -1631,7 +1644,7 @@ export default function PipelineSettingsClientPage() {
     }
   }, [pipelineId]);
 
-  const { data: board = [] } = useBoard({
+  const { data: board = [], isLoading: boardLoading } = useBoard({
     pipelineId,
     status: "OPEN",
     enabled: canFetch,
@@ -1644,7 +1657,8 @@ export default function PipelineSettingsClientPage() {
     order: string[];
     names: Record<string, string>;
     colors: Record<string, string>;
-  }>({ order: [], names: {}, colors: {} });
+    probs: Record<string, number>;
+  }>({ order: [], names: {}, colors: {}, probs: {} });
 
   // Snapshot das automações vinculadas a cada estágio — usado pelo diff em
   // `handleSaveAll` para decidir quais automações criar (clone), mover
@@ -1673,14 +1687,17 @@ export default function PipelineSettingsClientPage() {
       const order = board.map((s) => s.id);
       const names: Record<string, string> = {};
       const colors: Record<string, string> = {};
+      const probs: Record<string, number> = {};
       for (const s of board) {
         names[s.id] = s.name;
         colors[s.id] = s.color ?? "#5B6FF5";
+        probs[s.id] = s.winProbability ?? 0;
       }
-      baselineRef.current = { order, names, colors };
+      baselineRef.current = { order, names, colors, probs };
       setStageOrder(order);
       setStageNameOverrides({});
       setStageColorOverrides({});
+      setStageProbOverrides({});
     }
   }, [board]);
 
@@ -1742,7 +1759,8 @@ export default function PipelineSettingsClientPage() {
     }
     automationsBaselineRef.current = baselineNext;
     setStageAutomationsMap(map);
-  }, [pipelineId, automationsData?.items, board]);
+    // automationsNonce: "Descartar" relê o vínculo atual sem novo fetch.
+  }, [pipelineId, automationsData?.items, board, automationsNonce]);
 
   // Detecta se há mudanças não salvas comparando estado atual vs baseline.
   const hasChanges = useMemo(() => {
@@ -1767,6 +1785,10 @@ export default function PipelineSettingsClientPage() {
       if (id.startsWith("local-stage-")) continue;
       if (base.colors[id] !== undefined && base.colors[id] !== color) return true;
     }
+    for (const [id, prob] of Object.entries(stageProbOverrides)) {
+      if (id.startsWith("local-stage-")) continue;
+      if (base.probs[id] !== undefined && base.probs[id] !== prob) return true;
+    }
     // ─── Automações ─────────────────────────────────────────────────
     // (a) Qualquer card sintético (Adicionar/Copiar) é mudança.
     // (b) ID real do baseline ausente do mapa = unbind/excluir.
@@ -1789,7 +1811,7 @@ export default function PipelineSettingsClientPage() {
       if (!seenRealIds.has(id)) return true;
     }
     return false;
-  }, [stageOrder, stageNameOverrides, stageColorOverrides, stageAutomationsMap]);
+  }, [stageOrder, stageNameOverrides, stageColorOverrides, stageProbOverrides, stageAutomationsMap]);
 
   const handleSaveAll = useCallback(async () => {
     if (!pipelineId || saving) return;
@@ -1804,12 +1826,13 @@ export default function PipelineSettingsClientPage() {
       for (const localId of localIds) {
         const name = stageNameOverrides[localId];
         const color = stageColorOverrides[localId];
+        const prob = stageProbOverrides[localId];
         if (!name) continue;
         const res = await fetch(apiUrl(`/api/pipelines/${pipelineId}/stages`), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
-          body: JSON.stringify({ name, ...(color ? { color } : {}) }),
+          body: JSON.stringify({ name, ...(color ? { color } : {}), ...(prob !== undefined ? { winProbability: prob } : {}) }),
         });
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));
@@ -1820,15 +1843,17 @@ export default function PipelineSettingsClientPage() {
       }
 
       // 2) Atualizar nome/cor de stages persistidas (PATCH).
-      const persistedIds = Object.keys({ ...stageNameOverrides, ...stageColorOverrides }).filter(
+      const persistedIds = Object.keys({ ...stageNameOverrides, ...stageColorOverrides, ...stageProbOverrides }).filter(
         (id) => !id.startsWith("local-stage-"),
       );
       for (const id of persistedIds) {
-        const patch: { name?: string; color?: string } = {};
+        const patch: { name?: string; color?: string; winProbability?: number } = {};
         const newName = stageNameOverrides[id];
         const newColor = stageColorOverrides[id];
+        const newProb = stageProbOverrides[id];
         if (newName !== undefined && newName !== base.names[id]) patch.name = newName;
         if (newColor !== undefined && newColor !== base.colors[id]) patch.color = newColor;
+        if (newProb !== undefined && newProb !== base.probs[id]) patch.winProbability = newProb;
         if (Object.keys(patch).length === 0) continue;
         const res = await fetch(apiUrl(`/api/pipelines/${pipelineId}/stages/${id}`), {
           method: "PUT",
@@ -1976,7 +2001,7 @@ export default function PipelineSettingsClientPage() {
     } finally {
       setSaving(false);
     }
-  }, [pipelineId, saving, stageOrder, stageNameOverrides, stageColorOverrides, stageAutomationsMap, queryClient]);
+  }, [pipelineId, saving, stageOrder, stageNameOverrides, stageColorOverrides, stageProbOverrides, stageAutomationsMap, queryClient]);
 
   // Monta os estágios na ordem local, mesclando overrides.
   // IDs com prefixo "local-stage-" são etapas criadas localmente (ainda não
@@ -1997,6 +2022,9 @@ export default function PipelineSettingsClientPage() {
             isWon: s.isWon,
             isLost: s.isLost,
             requiredDealFieldIds: s.requiredDealFieldIds ?? [],
+            winProbability: stageProbOverrides[s.id] ?? s.winProbability,
+            isIncoming: s.isIncoming,
+            dealCount: s.totalCount,
           } satisfies StageConfig;
         }
         // Etapa criada localmente (não está no board do backend ainda)
@@ -2007,12 +2035,13 @@ export default function PipelineSettingsClientPage() {
             color: stageColorOverrides[id] ?? "#5B6FF5",
             position: idx,
             automations: stageAutomationsMap[id] ?? [],
+            winProbability: stageProbOverrides[id],
           } satisfies StageConfig;
         }
         return null;
       })
       .filter(Boolean) as StageConfig[];
-  }, [board, stageOrder, stageNameOverrides, stageColorOverrides, stageAutomationsMap]);
+  }, [board, stageOrder, stageNameOverrides, stageColorOverrides, stageProbOverrides, stageAutomationsMap]);
 
   const addAutomationStageName = useMemo(() => {
     if (!addAutomationStageId) return "";
@@ -2329,6 +2358,7 @@ export default function PipelineSettingsClientPage() {
         setStageOrder([]);
         setStageNameOverrides({});
         setStageColorOverrides({});
+        setStageProbOverrides({});
         setStageAutomationsMap({});
         toast.success(`Pipeline "${created.name}" criado.`);
       } catch (err) {
@@ -2376,6 +2406,7 @@ export default function PipelineSettingsClientPage() {
         setStageOrder([]);
         setStageNameOverrides({});
         setStageColorOverrides({});
+        setStageProbOverrides({});
         setStageAutomationsMap({});
         await queryClient.invalidateQueries({ queryKey: ["pipelines-v2"] });
         toast.success("Pipeline apagado.");
@@ -2388,6 +2419,24 @@ export default function PipelineSettingsClientPage() {
     [pipelineId, pipelines, queryClient],
   );
 
+  // Nova interface: "Descartar" da barra de alterações volta ao último estado salvo.
+  const handleDiscard = useCallback(() => {
+    setStageOrder(baselineRef.current.order);
+    setStageNameOverrides({});
+    setStageColorOverrides({});
+    setStageProbOverrides({});
+    setAutomationsNonce((n) => n + 1);
+  }, []);
+
+  const handleChangePipeline = useCallback((id: string) => {
+    setPipelineId(id);
+    setStageOrder([]);
+    setStageNameOverrides({});
+    setStageColorOverrides({});
+    setStageProbOverrides({});
+    setStageAutomationsMap({});
+  }, []);
+
   const currentPipelineName = useMemo(
     () => pipelines?.find((p) => p.id === pipelineId)?.name ?? "",
     [pipelines, pipelineId],
@@ -2395,6 +2444,49 @@ export default function PipelineSettingsClientPage() {
 
   return (
     <>
+      {d4 ? (
+        <SettingsV2Shell back={SETTINGS_HUB_BACK} title="Funis e etapas" icon={<IconLayoutKanban size={22} />}>
+        <PipelineSettingsD4
+          pipelines={pipelines ?? []}
+          pipelineId={pipelineId}
+          onPipelineChange={handleChangePipeline}
+          stages={stages}
+          loading={!canFetch || (!!pipelineId && boardLoading)}
+          colors={COLOR_PALETTE}
+          onRenameStage={(id, name) => setStageNameOverrides((prev) => ({ ...prev, [id]: name }))}
+          onProbStage={(id, prob) => setStageProbOverrides((prev) => ({ ...prev, [id]: prob }))}
+          onMoveUp={handleMoveForward}
+          onMoveDown={handleMoveBackward}
+          onDeleteStage={setDeletingStageId}
+          onColorStage={handleChangeColor}
+          onAddStage={() => setAddStageOpen(true)}
+          onDragStart={handleDragStart}
+          onDragOver={handleDragOver}
+          onDrop={handleDrop}
+          onDragEnd={handleDragEnd}
+          dragOverId={dragOverId}
+          hasChanges={hasChanges}
+          saving={saving}
+          onSave={handleSaveAll}
+          onDiscard={handleDiscard}
+          onNewPipeline={() => setNewPipelineOpen(true)}
+          onSetDefault={handleSetDefault}
+          canDelete={canDeletePipeline}
+          canArchive={!!pipelineId && canArchiveCurrentPipeline}
+          onArchive={() => setArchiveModalOpen(true)}
+          onAddTrigger={handleAddAutomation}
+          onEditTrigger={(auto, stageId) => {
+            const real = stages.find((s) => s.id === stageId)?.automations.find((a) => a.id === auto.id);
+            if (real) handleEditAutomation(real, stageId);
+          }}
+          onRemoveTrigger={handleDeleteAutomation}
+          onCopyTrigger={(auto, target, source) => {
+            const real = stages.find((s) => s.id === source)?.automations.find((a) => a.id === auto.id);
+            if (real) handleCopyAutomation(real, target, source);
+          }}
+        />
+        </SettingsV2Shell>
+      ) : (
       <div
         ref={boardWrapperRef}
         className="flex min-w-0 flex-1 flex-col gap-3 overflow-hidden"
@@ -2410,6 +2502,7 @@ export default function PipelineSettingsClientPage() {
                   setStageOrder([]);
                   setStageNameOverrides({});
                   setStageColorOverrides({});
+                  setStageProbOverrides({});
                   setStageAutomationsMap({});
                 }}
               />
@@ -2482,6 +2575,7 @@ export default function PipelineSettingsClientPage() {
           <ScrollMap boardRef={boardRef} columnCount={stages.length + 1} />
           </div>{/* fim relative wrapper */}
         </div>
+      )}
 
       <NewPipelineModal
         open={newPipelineOpen}

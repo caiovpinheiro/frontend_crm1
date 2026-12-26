@@ -14,7 +14,11 @@ import { apiUrl } from "@/lib/api";
  * Ligado: o mesmo contato pode ter vários negócios abertos neste funil.
  * Desligado: fica um negócio aberto por contato e os repetidos são unidos.
  */
-export function DuplicateDealsSetting({ pipelineId }: { pipelineId: string }) {
+/**
+ * Leitura e gravação da opção "negócios duplicados" do funil, com a mesma
+ * confirmação ao desligar. Usado pela linha clássica e pelo seletor da D4.
+ */
+export function useDuplicateDealsSetting(pipelineId: string) {
   const queryClient = useQueryClient();
   const d4 = useUiD4Active();
   const { confirm: confirmD4, dialog: confirmDialog } = useConfirm();
@@ -72,6 +76,37 @@ export function DuplicateDealsSetting({ pipelineId }: { pipelineId: string }) {
 
   const allowDuplicates = query.data ?? true;
 
+  async function change(next: boolean) {
+    if (next === allowDuplicates || !query.isSuccess) return;
+    if (!next) {
+      const ok = d4
+        ? await confirmD4({
+            title: "Unir negócios repetidos?",
+            description:
+              "Cada contato fica com um único negócio aberto neste funil. Os cards repetidos são unidos no que está mais à frente, e a conversa permanece nesse negócio.",
+            confirmLabel: "Unir e desligar",
+          })
+        : window.confirm(
+            "Cada contato fica com um único negócio aberto neste funil. Os cards repetidos são unidos no que está mais à frente, e a conversa permanece nesse negócio. Continuar?",
+          );
+      if (!ok) return;
+    }
+    save.mutate(next);
+  }
+
+  return {
+    allowDuplicates,
+    ready: query.isSuccess,
+    failed: query.isError,
+    saving: save.isPending,
+    change,
+    confirmDialog,
+  };
+}
+
+export function DuplicateDealsSetting({ pipelineId }: { pipelineId: string }) {
+  const { allowDuplicates, ready, failed, saving, change, confirmDialog } = useDuplicateDealsSetting(pipelineId);
+
   return (
     <div className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card px-3 py-2.5">
       {confirmDialog}
@@ -84,30 +119,14 @@ export function DuplicateDealsSetting({ pipelineId }: { pipelineId: string }) {
           Desligado, fica um negócio aberto por contato: os cards repetidos são
           unidos no que está mais à frente e a conversa fica nele.
         </p>
-        {query.isError ? (
+        {failed ? (
           <p className="mt-1 text-xs text-destructive">Não foi possível carregar esta opção.</p>
         ) : null}
       </div>
       <SwitchGlass
         checked={allowDuplicates}
-        disabled={!query.isSuccess || save.isPending}
-        onChange={async (next) => {
-          if (next === allowDuplicates || !query.isSuccess) return;
-          if (!next) {
-            const ok = d4
-              ? await confirmD4({
-                  title: "Unir negócios repetidos?",
-                  description:
-                    "Cada contato fica com um único negócio aberto neste funil. Os cards repetidos são unidos no que está mais à frente, e a conversa permanece nesse negócio.",
-                  confirmLabel: "Unir e desligar",
-                })
-              : window.confirm(
-                  "Cada contato fica com um único negócio aberto neste funil. Os cards repetidos são unidos no que está mais à frente, e a conversa permanece nesse negócio. Continuar?",
-                );
-            if (!ok) return;
-          }
-          save.mutate(next);
-        }}
+        disabled={!ready || saving}
+        onChange={(next) => void change(next)}
         aria-label="Permitir negócios duplicados do mesmo contato"
         size="sm"
       />

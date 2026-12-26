@@ -127,3 +127,126 @@
   width: 18px;
   height: 18px;
 }
+
+/* ───────── Funis e etapas (protótipo d4-b.css .b-stage* e d4-dp.css) ───────── */
+.ui-d4 .d4-j2-funnel { display: flex; flex-direction: column; gap: 14px; min-width: 0; width: 100%; }
+.ui-d4 .d4-j2-funnel-panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+/* abas Etapas | Canais e automações (.dp-tabs) */
+.ui-d4 .d4-j2-tabs { display: flex; gap: 4px; padding: 4px; border-radius: var(--radius-pill); background: var(--d-field); width: max-content; max-width: 100%; overflow-x: auto; }
+.ui-d4 .d4-j2-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted-foreground); font: 500 0.875rem/1.25rem var(--font-sans); white-space: nowrap; cursor: pointer; }
+.ui-d4 .d4-j2-tab > svg { width: 16px; height: 16px; flex: none; }
+.ui-d4 .d4-j2-tab:hover { color: var(--foreground); }
+.ui-d4 .d4-j2-tab[aria-selected="true"] { background: var(--card); color: var(--foreground); box-shadow: var(--elev-1); }
+.ui-d4 .d4-j2-tab:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+.ui-d4 button.d4-sel.d4-j2-pipesel { min-width: 200px; max-width: 260px; }
+
+/* lista de etapas (.b-stages / .b-stage) */
+.ui-d4 .d4-j2-stages { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-j2-stage { display: grid; grid-template-columns: auto auto minmax(0, 1.2fr) minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px; border-radius: 16px; background: var(--d-field); outline: 2px dashed transparent; outline-offset: 2px; }
+.ui-d4 .d4-j2-stage[data-over] { outline-color: var(--d4-j2-stage, var(--primary)); }
+.ui-d4 .d4-j2-stage[data-locked] { background: var(--d-work); }
+.ui-d4 .d4-j2-stage .d4-fld-input { background: var(--d-card-bg); }
+.ui-d4 .d4-j2-grip { display: inline-grid; place-items: center; width: 28px; height: 44px; color: var(--muted-foreground); border-radius: var(--radius-tag); }
+.ui-d4 .d4-j2-grip[draggable="true"] { cursor: grab; }
+.ui-d4 .d4-j2-grip > svg { width: 18px; height: 18px; }
+.ui-d4 .d4-j2-swatch { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius-control); background: linear-gradient(to top, var(--d4-j2-stage, var(--primary)) 6px, color-mix(in oklab, var(--d4-j2-stage, var(--primary)) 26%, var(--card)) 6px); color: var(--foreground); font: 600 0.9375rem/1 var(--font-sans); }
+.ui-d4 .d4-j2-stage[data-kind="won"] .d4-j2-swatch { background: linear-gradient(to top, var(--status-success) 6px, color-mix(in oklab, var(--status-success) 26%, var(--card)) 6px); }
+.ui-d4 .d4-j2-stage[data-kind="lost"] .d4-j2-swatch { background: linear-gradient(to top, var(--status-neutral) 6px, color-mix(in oklab, var(--status-neutral) 26%, var(--card)) 6px); }
+.ui-d4 .d4-j2-swatch > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-j2-stage-name { display: grid; gap: 4px; min-width: 0; }
+.ui-d4 .d4-j2-fixed-name { font: var(--d-type-label); }
+.ui-d4 .d4-j2-stage-prob { display: grid; gap: 6px; min-width: 0; }
+.ui-d4 .d4-j2-prob-l { display: flex; justify-content: space-between; gap: 8px; font: var(--d-type-label); }
+.ui-d4 .d4-j2-prob-l > output { font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-j2-fixed-prob { font: var(--d-type-label); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-j2-range { width: 100%; min-height: 28px; margin: 0; accent-color: var(--primary); border-radius: var(--radius-pill); }
+.ui-d4 .d4-j2-range:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.ui-d4 .d4-j2-stage-act { display: inline-flex; align-items: center; gap: 2px; }
+.ui-d4 .d4-j2-colordot { display: inline-block; width: 14px; height: 14px; border-radius: var(--radius-pill); }
+
+/* barra "Alterações não salvas" (.bulkbar .b-savebar) */
+.ui-d4 .d4-j2-savebar-ic { width: 18px; height: 18px; flex: none; color: var(--status-warning-fg); }
+.ui-d4 .d4-j2-savebar-t { font: var(--d-type-label); margin-right: 8px; white-space: nowrap; }
+
+/* campos obrigatórios da etapa */
+.ui-d4 .d4-j2-reqform { display: flex; flex-direction: column; gap: 16px; }
+.ui-d4 .d4-j2-dlgfoot { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Canais e automações: cabeçalho (.dp-head) */
+.ui-d4 .d4-j2-dphead { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+.ui-d4 .d4-j2-dphead > .d4-j2-spacer { flex: 1 1 auto; }
+
+/* canais de entrada (.dp-chl / .dp-chi) */
+.ui-d4 .d4-j2-chl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.ui-d4 .d4-j2-chi { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "ic n sw" "st st st"; align-items: center; gap: 10px 12px; padding: 12px 14px; border-radius: 14px; background: var(--d-field); }
+.ui-d4 .d4-j2-chic { grid-area: ic; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--card); color: var(--foreground); }
+.ui-d4 .d4-j2-chn { grid-area: n; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.ui-d4 .d4-j2-chn > strong { font-weight: 600; font-size: 0.875rem; overflow-wrap: anywhere; }
+.ui-d4 .d4-j2-chi > .d4-sw { grid-area: sw; }
+.ui-d4 .d4-j2-chs { grid-area: st; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-j2-chs > button.d4-sel { flex: 1; min-width: 0; }
+.ui-d4 .d4-j2-chwarn { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--status-warning-fg); font: 500 0.75rem/1rem var(--font-sans); text-decoration: none; }
+.ui-d4 .d4-j2-chwarn > svg { width: 14px; height: 14px; }
+.ui-d4 .d4-j2-chfoot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; width: 100%; }
+.ui-d4 .d4-j2-dup { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-right: auto; font-size: 0.8125rem; color: var(--muted-foreground); }
+.ui-d4 .d4-j2-dup > button.d4-sel { min-width: 260px; }
+
+/* gatilhos por etapa (.dp-cols / .dp-col / .dp-tr) */
+.ui-d4 .d4-j2-dpcols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(236px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.ui-d4 .d4-j2-dpcols:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 12px; }
+.ui-d4 .d4-j2-dpcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px; border-radius: 14px; background: var(--d-field); scroll-snap-align: start; border-top: 3px solid var(--d4-j2-stage, var(--primary)); }
+.ui-d4 .d4-j2-dpcol[data-kind="won"] { border-top-color: var(--status-success); }
+.ui-d4 .d4-j2-dpcol[data-kind="lost"] { border-top-color: var(--status-danger); }
+.ui-d4 .d4-j2-dpcolh { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+.ui-d4 .d4-j2-dpcolh > h3 { flex: 1; min-width: 0; margin: 0; font: 600 0.875rem/1.25rem var(--font-sans); overflow-wrap: anywhere; }
+.ui-d4 .d4-j2-dpcoln { flex: none; display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 7px; background: var(--card); font: 600 0.75rem/1 var(--font-sans); color: var(--muted-foreground); }
+.ui-d4 .d4-j2-dpcoln > svg { width: 14px; height: 14px; }
+.ui-d4 .d4-j2-dpcol[data-kind="won"] .d4-j2-dpcoln { color: var(--status-success-fg); }
+.ui-d4 .d4-j2-dpcol[data-kind="lost"] .d4-j2-dpcoln { color: var(--status-danger-fg); }
+.ui-d4 .d4-j2-trl { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ui-d4 .d4-j2-trb { display: flex; align-items: flex-start; gap: 4px; padding: 4px 4px 4px 0; border: 1px solid transparent; border-radius: 12px; background: var(--card); box-shadow: var(--d-card-shadow); }
+.ui-d4 .d4-j2-trb:hover { border-color: var(--border-control-hover); }
+.ui-d4 .d4-j2-tr[data-local] .d4-j2-trb { border-style: dashed; border-color: var(--border-control-hover); }
+.ui-d4 .d4-j2-trmain { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 8px; padding: 6px 4px 6px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--foreground); text-align: left; cursor: pointer; font: inherit; }
+.ui-d4 .d4-j2-trmain:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.ui-d4 .d4-j2-tracts { display: flex; flex-direction: column; align-items: center; }
+.ui-d4 .d4-j2-tre { display: flex; align-items: flex-start; gap: 6px; font: 500 0.75rem/1rem var(--font-sans); color: var(--muted-foreground); }
+.ui-d4 .d4-j2-tre > svg { flex: none; width: 14px; height: 14px; margin-top: 1px; }
+.ui-d4 .d4-j2-tra { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-j2-tri { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: color-mix(in oklab, var(--primary) 14%, var(--card)); color: var(--primary); }
+.ui-d4 .d4-j2-tri > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-j2-trt { min-width: 0; font: 500 0.8125rem/1.125rem var(--font-sans); overflow-wrap: anywhere; }
+.ui-d4 .d4-j2-trs { display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; }
+.ui-d4 .d4-j2-trs > svg { width: 14px; height: 14px; }
+.ui-d4 .d4-j2-none { padding: 6px 4px; }
+.ui-d4 .d4-btn.d4-j2-dpadd { align-self: flex-start; }
+
+@media (max-width: 1100px) {
+  .ui-d4 .d4-j2-stage { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+  .ui-d4 .d4-j2-stage-prob { grid-column: 3 / -1; }
+  .ui-d4 .d4-j2-stage-act { grid-row: 1; grid-column: 4; }
+}
+@media (max-width: 760px) {
+  .ui-d4 .d4-j2-stage { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; padding: 12px; }
+  .ui-d4 .d4-j2-grip { display: none; }
+  .ui-d4 .d4-j2-stage-name { grid-column: 2; grid-row: 1; }
+  .ui-d4 .d4-j2-stage-prob { grid-column: 1 / -1; grid-row: 2; }
+  .ui-d4 .d4-j2-stage-act { grid-column: 1 / -1; grid-row: 3; justify-content: flex-end; }
+  .ui-d4 .d4-j2-stage-act > .d4-btn { min-width: 44px; min-height: 44px; }
+  .ui-d4 .d4-j2-stage[data-locked] .d4-j2-stage-act { grid-column: 3; grid-row: 1; }
+  .ui-d4 .d4-j2-stage[data-locked] .d4-j2-stage-prob { grid-row: 2; }
+  .ui-d4 .d4-j2-tab { min-height: 44px; }
+  .ui-d4 .d4-j2-chl { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-j2-dup > button.d4-sel { min-width: 0; width: 100%; }
+  .ui-d4 .d4-j2-dpcols { grid-auto-columns: minmax(240px, 82%); }
+  .ui-d4 .d4-btn.d4-j2-dpadd { min-height: 44px; }
+}
+/* ⋯ do funil ao lado do seletor, sem quebrar (cabeçalho do cartão Funis e etapas) */
+.ui-d4 .d4-j2-funnel .d4-scard-acts { flex-wrap: nowrap; }
+/* canal desconectado: o aviso "Desconectado" já diz o estado; sem esmaecer o texto (contraste) */
+.ui-d4 .d4-j2-chi[data-off] .d4-j2-chic { opacity: 0.6; }
+/* "Salvar" da barra continua primário (a .d4-selbar pinta os botões de --d-field) */
+.ui-d4 .d4-selbar.d4-j2-savebar .d4-btn.d4-btn-primary { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 .d4-selbar.d4-j2-savebar .d4-btn.d4-btn-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 88%, black); }
