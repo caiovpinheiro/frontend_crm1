@@ -24,6 +24,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 
 export type NoteRowProps = {
   content: ReactNode;
@@ -246,17 +247,18 @@ export function NoteRow({
     // negócio e excluir não existem no protótipo: aparecem ao passar o mouse ou
     // focar a nota (sempre à vista no toque).
     const d4Act = (label: string, onClick: () => void, icon: ReactNode, kind?: string) => (
-      <button
-        type="button"
-        className="d4-btn"
-        data-variant="icon"
-        data-kind={kind}
-        aria-label={label}
-        title={label.replace(/ nota$/, "")}
-        onClick={onClick}
-      >
-        {icon}
-      </button>
+      <D4Tip label={label.replace(/ nota$/, "")}>
+        <button
+          type="button"
+          className="d4-btn"
+          data-variant="icon"
+          data-kind={kind}
+          aria-label={label}
+          onClick={onClick}
+        >
+          {icon}
+        </button>
+      </D4Tip>
     );
     return (
       <div
@@ -293,17 +295,18 @@ export function NoteRow({
                 </span>
               ) : null}
               {onPinNote ? (
-                <button
-                  type="button"
-                  className="d4-btn"
-                  data-variant="icon"
-                  aria-pressed={!!isPinned}
-                  aria-label={isPinned ? "Desafixar nota" : "Fixar nota"}
-                  title={isPinned ? "Desafixar" : "Fixar"}
-                  onClick={() => onPinNote(isPinned ? null : (noteId ?? null))}
-                >
-                  {isPinned ? <IconPinned aria-hidden /> : <IconPin aria-hidden />}
-                </button>
+                <D4Tip label={isPinned ? "Desafixar" : "Fixar"}>
+                  <button
+                    type="button"
+                    className="d4-btn"
+                    data-variant="icon"
+                    aria-pressed={!!isPinned}
+                    aria-label={isPinned ? "Desafixar nota" : "Fixar nota"}
+                    onClick={() => onPinNote(isPinned ? null : (noteId ?? null))}
+                  >
+                    {isPinned ? <IconPinned aria-hidden /> : <IconPin aria-hidden />}
+                  </button>
+                </D4Tip>
               ) : null}
             </span>
           ) : null}

@@ -142,6 +142,7 @@ import {
 } from "./_components/inbox-list-controls";
 import { EmptyAside, EmptyChatArea, NoDealTab } from "./_components/inbox-placeholders";
 import { InboxShell } from "./_components/inbox-shell";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 
 /**
  * Props opcionais — usadas para reaproveitar o chat dentro de um shell
@@ -813,6 +814,7 @@ export default function InboxV2ClientPage({
           <InboxSearchFilterBar
             variant="d4"
             placeholder="Buscar conversas"
+            matchTotal={isPlaceholderData ? undefined : filterTotal}
             search={searchInput}
             onSearch={setSearchInput}
             filters={filters}
@@ -1108,7 +1110,11 @@ export default function InboxV2ClientPage({
           d4Ui
             ? {
                 sub: d4ConversationSub,
-                onBack: layout === "mobile" ? closeActiveConversation : undefined,
+                // Celular com a folha do negócio aberta: Voltar fecha a folha primeiro (protótipo).
+                onBack:
+                  layout === "mobile"
+                    ? () => (mobilePaneTab === "negocio" ? setMobilePaneTab("chat") : closeActiveConversation())
+                    : undefined,
               }
             : null
         }
@@ -1235,6 +1241,7 @@ export default function InboxV2ClientPage({
               </RequirePermission>
             ) : null}
             {d4Ui ? (
+              <D4Tip label={firstDealId ? "Detalhes do negócio" : "Detalhes do contato"}>
               <button
                 type="button"
                 className="d4-btn d4-ix-side"
@@ -1245,7 +1252,6 @@ export default function InboxV2ClientPage({
                       ? tabletDrawerOpen
                       : !effectiveAsideCollapsed
                 }
-                title={firstDealId ? "Detalhes do negócio" : "Detalhes do contato"}
                 onClick={() =>
                   layout === "mobile"
                     ? setMobilePaneTab("negocio")
@@ -1258,6 +1264,7 @@ export default function InboxV2ClientPage({
                 <span className="d4-ix-side-x">{firstDealId ? "Negócio" : "Contato"}</span>
                 <span className="d4-sr"> (painel lateral)</span>
               </button>
+            </D4Tip>
             ) : null}
           </>
         }
@@ -1361,7 +1368,12 @@ export default function InboxV2ClientPage({
         contactTags={contactDetail?.tags}
         collapsed={isTablet ? false : effectiveAsideCollapsed}
         onToggleCollapse={() =>
-          isTablet ? setTabletDrawerOpen(false) : setAsideCollapsed((v) => !v)
+          // D4 no celular: o Fechar do painel fecha a folha do negócio (volta à conversa).
+          d4Ui && layout === "mobile"
+            ? setMobilePaneTab("chat")
+            : isTablet
+              ? setTabletDrawerOpen(false)
+              : setAsideCollapsed((v) => !v)
         }
         conversationChannel={activeRow.channel}
         d4Pin={d4Ui && layout !== "mobile" ? { pinned: d4AsidePinned, onToggle: toggleD4AsidePin } : undefined}

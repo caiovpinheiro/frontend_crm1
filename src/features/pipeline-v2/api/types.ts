@@ -70,6 +70,20 @@ export interface BoardDealDto {
   automationRun?: BoardAutomationRunDto | null;
   /** Data do ganho/perda (ISO). */
   closedAt?: string | null;
+  /**
+   * Campos personalizados marcados para o card (ponto de backend: marcação `customFields.kanbanCard` nas
+   * configurações da organização; o board manda os valores já filtrados, na ordem da marcação). Ausente
+   * (backend atual) = o card fica como hoje.
+   */
+  cardFields?: BoardCardFieldDto[];
+}
+
+export interface BoardCardFieldDto {
+  fieldId: string;
+  label: string;
+  /** Tipo do campo (TEXT, NUMBER, DATE, BOOLEAN, SELECT, MULTI_SELECT, URL…), como em `dealPanelFields`. */
+  type?: string | null;
+  value: string | null;
 }
 
 export interface BoardNextActivityDto {

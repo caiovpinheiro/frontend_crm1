@@ -22,7 +22,9 @@ import {
   D4Avatar,
   D4Badge,
   D4StagePill,
+  D4Tag,
   firstNameD4,
+  splitTagsD4,
   formatBrlD4,
   formatCalendarDateD4,
   formatMessageTimeD4,
@@ -71,6 +73,8 @@ export interface DealListRow {
   contactAvatarUrl?: string | null;
   ownerId?: string | null;
   ownerAvatarUrl?: string | null;
+  /** Tags do negócio (linha-cartão D4, como o protótipo `.b-deal-tags`). */
+  tags?: { id: string; name: string; color: string | null }[];
 }
 
 export const DEAL_LIST_COLUMNS: {
@@ -121,6 +125,8 @@ export interface DealListRowActionsD4 {
     deal: DealListRow,
     ctl: { onMoveStage: () => void; onChangeOwner: () => void },
   ) => ReactNode;
+  /** Botão "+" das tags da linha-cartão (popover de tags do Kanban D4). */
+  tags?: (deal: DealListRow) => ReactNode;
 }
 
 interface DealListTableProps {
@@ -220,7 +226,11 @@ export function DealListTable({
   // Nova interface (D4): mesmas colunas e lógica, células com as peças K01–K12.
   const d4 = useUiD4Active();
 
-  const columns = useMemo(() => resolveColumns(visibleColumns), [visibleColumns]);
+  // D4 (protótipo): a coluna "Status" só existe fora da aba Abertos.
+  const columns = useMemo(() => {
+    const all = resolveColumns(visibleColumns);
+    return d4 && statusTab === "abertos" ? all.filter((c) => c.key !== "status") : all;
+  }, [visibleColumns, d4, statusTab]);
   // D4 (protótipo `.b-tbl-deals`): a tabela ocupa a largura da página —
   // cada coluna parte do mínimo e reparte o resto na proporção da largura
   // salva (arrastar o divisor continua mudando a proporção).
@@ -609,6 +619,31 @@ function DealListRowD4({
   const cell = (key: DealListColumnKey) => {
     if (actions && key === "stageName") return actions.stage(deal, { openRequest: moveRequest });
     if (actions && key === "ownerName") return actions.owner(deal, { openRequest: ownerRequest });
+    if (key === "dealTitle") {
+      // Linha-cartão (protótipo `.b-deal-tags`): até 2 tags, "+N" e o "+" que abre as tags do negócio.
+      // A prévia da última mensagem do protótipo fica de fora: a lista da API não manda a mensagem.
+      const { visible, hidden } = splitTagsD4(deal.tags ?? []);
+      const add = actions?.tags?.(deal);
+      return (
+        <>
+          {renderCell(deal, key)}
+          {visible.length > 0 || add ? (
+            <div className="d4-tags d4-dl-tags">
+              {visible.map((t) => (
+                <D4Tag key={t.id} tag={t} />
+              ))}
+              {hidden ? (
+                <span className="d4-meta">
+                  +{hidden}
+                  <span className="d4-sr"> tags</span>
+                </span>
+              ) : null}
+              {add}
+            </div>
+          ) : null}
+        </>
+      );
+    }
     return renderCell(deal, key);
   };
   return (

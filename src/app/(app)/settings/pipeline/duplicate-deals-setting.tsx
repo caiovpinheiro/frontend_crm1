@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { SwitchGlass } from "@/components/crm/switch-glass";
+import { useConfirm } from "@/components/ui/confirm-dialog";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { PIPELINES_QUERY_KEY } from "@/features/shared/queries/pipelines";
 import { apiUrl } from "@/lib/api";
 
@@ -14,6 +16,8 @@ import { apiUrl } from "@/lib/api";
  */
 export function DuplicateDealsSetting({ pipelineId }: { pipelineId: string }) {
   const queryClient = useQueryClient();
+  const d4 = useUiD4Active();
+  const { confirm: confirmD4, dialog: confirmDialog } = useConfirm();
 
   const query = useQuery({
     queryKey: ["pipeline-duplicate-deals", pipelineId],
@@ -70,6 +74,7 @@ export function DuplicateDealsSetting({ pipelineId }: { pipelineId: string }) {
 
   return (
     <div className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card px-3 py-2.5">
+      {confirmDialog}
       <div className="min-w-0 flex-1">
         <p className="font-display text-sm font-semibold text-foreground">
           Negócios duplicados
@@ -86,12 +91,19 @@ export function DuplicateDealsSetting({ pipelineId }: { pipelineId: string }) {
       <SwitchGlass
         checked={allowDuplicates}
         disabled={!query.isSuccess || save.isPending}
-        onChange={(next) => {
+        onChange={async (next) => {
           if (next === allowDuplicates || !query.isSuccess) return;
           if (!next) {
-            const ok = window.confirm(
-              "Cada contato fica com um único negócio aberto neste funil. Os cards repetidos são unidos no que está mais à frente, e a conversa permanece nesse negócio. Continuar?",
-            );
+            const ok = d4
+              ? await confirmD4({
+                  title: "Unir negócios repetidos?",
+                  description:
+                    "Cada contato fica com um único negócio aberto neste funil. Os cards repetidos são unidos no que está mais à frente, e a conversa permanece nesse negócio.",
+                  confirmLabel: "Unir e desligar",
+                })
+              : window.confirm(
+                  "Cada contato fica com um único negócio aberto neste funil. Os cards repetidos são unidos no que está mais à frente, e a conversa permanece nesse negócio. Continuar?",
+                );
             if (!ok) return;
           }
           save.mutate(next);

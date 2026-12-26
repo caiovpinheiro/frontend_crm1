@@ -5,6 +5,12 @@ import { IconDots, IconX, type Icon as TablerIcon } from "@tabler/icons-react";
 
 import { D4Layer, anyLayerOpen } from "@/components/crm/d4/d4-layer";
 import { D4MenuPopup, type D4MenuItem } from "@/components/crm/d4/d4-menu";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
+
+/** Dica D4 da ação (ex.: "Dado pendente"); desligada, a dica fica no span em volta. */
+function HintTip({ hint, disabled, children }: { hint?: string; disabled?: boolean; children: React.ReactElement<{ title?: string }> }) {
+  return hint ? <D4Tip label={hint} side="top" hold={Boolean(disabled)}>{children}</D4Tip> : children;
+}
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
@@ -144,6 +150,7 @@ export function D4SelectionBar({
           const hasPop = Boolean(a.items || a.panel);
           return (
             <React.Fragment key={a.key}>
+              <HintTip hint={a.hint} disabled={a.disabled}>
               <button
                 ref={(el) => {
                   refs.current.set(a.key, el);
@@ -152,7 +159,6 @@ export function D4SelectionBar({
                 className="d4-btn d4-selbar-btn"
                 data-tone={a.tone}
                 disabled={a.disabled}
-                title={a.hint}
                 aria-haspopup={hasPop ? (a.panel ? "dialog" : "menu") : undefined}
                 aria-expanded={hasPop ? open === a.key : undefined}
                 aria-label={phone ? a.label : undefined}
@@ -161,6 +167,7 @@ export function D4SelectionBar({
                 {Icon ? <Icon aria-hidden /> : a.iconNode}
                 <span>{a.label}</span>
               </button>
+              </HintTip>
               {open === a.key && a.items ? (
                 <D4MenuPopup
                   anchor={{ current: refs.current.get(a.key) ?? null }}

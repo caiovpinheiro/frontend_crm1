@@ -9,11 +9,13 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { IconCheck, IconChevronDown } from "@tabler/icons-react";
+import { IconCheck, IconChevronDown, IconSearch } from "@tabler/icons-react";
 
 import { IDLE_MINUTE_OPTIONS, idleMinutesLabel } from "@/lib/idle-leads";
 import { cn } from "@/lib/utils";
 import { useIsDesktop } from "@/hooks/use-media-query";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { ButtonGlass } from "@/components/crm/button-glass";
 import { TagChip } from "@/components/crm/tag-chip";
 import {
   FilterModalShell,
@@ -99,6 +101,8 @@ type ModalProps = VariantProps & {
   sortKey?: PipelineSortKey;
   onSortKeyChange?: (key: PipelineSortKey) => void;
   stageBoard?: SectionProps["stageBoard"];
+  /** D4: negócios do funil que passam no filtro (rodapé do protótipo). */
+  matchCount?: number | null;
 };
 
 /** Chips de tags — coluna dedicada (multi-seleção com busca). */
@@ -125,6 +129,12 @@ function newestTags<T extends { id: string; number?: number }>(tags: T[], limit:
     .slice(0, limit);
 }
 
+const TAG_MODES: { value: "any" | "all" | "none"; label: string }[] = [
+  { value: "any", label: "Contém (qualquer uma)" },
+  { value: "all", label: "Contém todas" },
+  { value: "none", label: "Não contém" },
+];
+
 function TagsChipColumn({
   draft,
   options,
@@ -132,6 +142,7 @@ function TagsChipColumn({
 }: Pick<SectionProps, "draft" | "options" | "setDraftField">) {
   const [q, setQ] = React.useState("");
   const [listOpen, setListOpen] = React.useState(false);
+  const d4 = useUiD4Active();
   const allTags = React.useMemo(() => options?.tags ?? [], [options?.tags]);
   const selectedIds = draft.tagIds ?? [];
   const selected = new Set(selectedIds);
@@ -177,22 +188,35 @@ function TagsChipColumn({
                 : `${selectedIds.length} selecionadas`}
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-1.5">
-          {(
-            [
-              { value: "any" as const, label: "Contém" },
-              { value: "none" as const, label: "Não contém" },
-            ] as const
+        <div className={cn("grid gap-1.5", d4 ? "grid-cols-3" : "grid-cols-2")}>
+          {(d4
+            ? TAG_MODES
+            : ([
+                { value: "any", label: "Contém" },
+                { value: "none", label: "Não contém" },
+              ] as const)
           ).map((option) => {
-            const active = option.value === "none" ? exclude : !exclude;
+            // Nova interface: os 3 modos do protótipo (qualquer uma / todas / não contém).
+            const active = d4
+              ? (draft.tagMode ?? "any") === option.value
+              : option.value === "none"
+                ? exclude
+                : !exclude;
             return (
               <button
                 key={option.value}
                 type="button"
+                aria-pressed={d4 ? active : undefined}
                 onClick={() =>
                   setDraftField(
                     "tagMode",
-                    option.value === "none" ? "none" : undefined,
+                    d4
+                      ? option.value === "any"
+                        ? undefined
+                        : option.value
+                      : option.value === "none"
+                        ? "none"
+                        : undefined,
                   )
                 }
                 className={cn(
@@ -335,6 +359,205 @@ function TagsChipColumn({
         </div>
       </div>
     </div>
+  );
+}
+
+
+/** Nova interface: coluna de tags do protótipo (#dlg-b-filtros, .b-f2-c3). */
+function D4TagsColumn({
+  draft,
+  options,
+  setDraftField,
+}: Pick<SectionProps, "draft" | "options" | "setDraftField">) {
+  const [q, setQ] = React.useState("");
+  const headId = React.useId();
+  const allTags = options?.tags ?? [];
+  const selectedIds = draft.tagIds ?? [];
+  const selected = new Set(selectedIds);
+  const mode = draft.tagMode ?? "any";
+  const needle = q.trim().toLowerCase();
+  const list = needle ? allTags.filter((t) => t.name.toLowerCase().includes(needle)) : allTags;
+  const n = selectedIds.length;
+
+  function toggle(id: string) {
+    const next = selected.has(id) ? selectedIds.filter((x) => x !== id) : [...selectedIds, id];
+    setDraftField("tagIds", next.length ? next : undefined);
+    setDraftField("withoutTags", undefined);
+    if (next.length === 0) setDraftField("tagMode", undefined);
+  }
+
+  return (
+    <>
+      <div className="d4-f2-tags-h">
+        <h3 className="d4-f2-h" id={headId}>Tags</h3>
+        <span className="d4-f2-tagn" role="status">
+          {mode === "none" && n
+            ? `${n} ${n === 1 ? "excluída" : "excluídas"}`
+            : `${n} ${n === 1 ? "selecionada" : "selecionadas"}`}
+        </span>
+      </div>
+      <div className="d4-f2-pills" role="group" aria-label="Como combinar as tags">
+        {TAG_MODES.map((m) => (
+          <button
+            key={m.value}
+            type="button"
+            className="d4-f2-chip"
+            aria-pressed={mode === m.value}
+            onClick={() => setDraftField("tagMode", m.value === "any" ? undefined : m.value)}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+      <label className="d4-f2-in">
+        <IconSearch size={20} aria-hidden="true" />
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Localizar tags…"
+          aria-label="Localizar tags"
+          autoComplete="off"
+        />
+      </label>
+      {n > 0 || draft.withoutTags ? (
+        <button
+          type="button"
+          className="d4-f2-ghost d4-f2-start"
+          onClick={() => {
+            setDraftField("tagIds", undefined);
+            setDraftField("withoutTags", undefined);
+            setDraftField("tagMode", undefined);
+          }}
+        >
+          Limpar tags
+        </button>
+      ) : null}
+      <div className="d4-f2-taglist" role="group" aria-labelledby={headId}>
+        <button
+          type="button"
+          className="d4-f2-chip"
+          aria-pressed={!!draft.withoutTags}
+          onClick={() => {
+            const next = !draft.withoutTags;
+            setDraftField("withoutTags", next || undefined);
+            if (next) {
+              setDraftField("tagIds", undefined);
+              setDraftField("tagMode", undefined);
+            }
+          }}
+        >
+          Sem tags
+        </button>
+        {list.map((tag) => (
+          <button
+            key={tag.id}
+            type="button"
+            className="d4-f2-chip d4-f2-tag"
+            aria-pressed={selected.has(tag.id)}
+            onClick={() => toggle(tag.id)}
+          >
+            <span className="d4-f2-dot" style={{ background: tag.color || "var(--muted-foreground)" }} aria-hidden="true" />
+            <span>{tag.name}</span>
+            {typeof tag.dealCount === "number" ? (
+              <span className="d4-f2-n" aria-label={`${tag.dealCount} ${tag.dealCount === 1 ? "negócio" : "negócios"}`}>
+                {tag.dealCount}
+              </span>
+            ) : null}
+          </button>
+        ))}
+        {list.length === 0 ? (
+          <p className="d4-f2-meta d4-f2-none">{needle ? "Nenhuma tag encontrada." : "Nenhuma tag cadastrada."}</p>
+        ) : null}
+      </div>
+    </>
+  );
+}
+
+/** Nova interface: grupo de etiquetas da coluna 1 (protótipo .b-f2-grp). */
+function D4PillGroup<T extends string | number>({
+  label,
+  value,
+  options,
+  onPick,
+}: {
+  label: string;
+  value: T | undefined;
+  options: { value: T; label: string }[];
+  onPick: (v: T | undefined) => void;
+}) {
+  return (
+    <div className="d4-f2-grp" role="group" aria-label={label}>
+      <span className="d4-f2-meta">{label}</span>
+      <div className="d4-f2-pills">
+        {options.map((o) => (
+          <button
+            key={String(o.value)}
+            type="button"
+            className="d4-f2-chip"
+            aria-pressed={value === o.value}
+            onClick={() => onPick(value === o.value ? undefined : o.value)}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Nova interface: "Segmentar conversas" da coluna 1 (protótipo .b-f2-seg). */
+function D4ConversationSegmentation({
+  draft,
+  setDraftField,
+}: Pick<SectionProps, "draft" | "setDraftField">) {
+  const active =
+    !!draft.conversationStatus || !!draft.windowState || !!draft.lastMessageDirection || !!draft.idleMinutes;
+  return (
+    <section className="d4-f2-sec d4-f2-seg">
+      <div className="d4-f2-sec-h">
+        <h3 className="d4-f2-h">Segmentar conversas</h3>
+        {active ? (
+          <button
+            type="button"
+            className="d4-f2-ghost"
+            aria-label="Limpar segmentação de conversas"
+            onClick={() => {
+              setDraftField("conversationStatus", undefined);
+              setDraftField("windowState", undefined);
+              setDraftField("lastMessageDirection", undefined);
+              setDraftField("idleMinutes", undefined);
+            }}
+          >
+            Limpar
+          </button>
+        ) : null}
+      </div>
+      <D4PillGroup
+        label="Status"
+        value={draft.conversationStatus}
+        options={[{ value: "open", label: "Aberta" }, { value: "closed", label: "Fechada" }]}
+        onPick={(v) => setDraftField("conversationStatus", v)}
+      />
+      <D4PillGroup
+        label="Sessão da Meta"
+        value={draft.windowState}
+        options={[{ value: "open", label: "Aberta" }, { value: "closed", label: "Fechada" }]}
+        onPick={(v) => setDraftField("windowState", v)}
+      />
+      <D4PillGroup
+        label="Direção da última mensagem"
+        value={draft.lastMessageDirection}
+        options={[{ value: "out", label: "Consultor ou automação" }, { value: "in", label: "Cliente" }]}
+        onPick={(v) => setDraftField("lastMessageDirection", v)}
+      />
+      <D4PillGroup
+        label="Tempo sem interação"
+        value={draft.idleMinutes}
+        options={IDLE_MINUTE_OPTIONS.map((m) => ({ value: m, label: idleMinutesLabel(m) }))}
+        onPick={(v) => setDraftField("idleMinutes", v)}
+      />
+    </section>
   );
 }
 
@@ -514,6 +737,7 @@ function PipelineFilterShell({
   onRequestSave,
   children,
   wide,
+  matchCount,
 }: {
   onClose: () => void;
   draft: AdvancedDealFilters;
@@ -523,9 +747,13 @@ function PipelineFilterShell({
   onRequestSave?: (f: AdvancedDealFilters) => void;
   children: React.ReactNode;
   wide?: boolean;
+  matchCount?: number | null;
 }) {
+  const d4 = useUiD4Active();
   return (
     <FilterModalShell
+      funnelFoot={{ matchCount }}
+      description={d4 ? "Ordenação, conversas, negócio, pessoas, campos e tags" : undefined}
       title="Filtros"
       labelledBy="Filtros do funil"
       count={draftCount}
@@ -535,7 +763,11 @@ function PipelineFilterShell({
       onApply={onApply}
       wide={wide}
       extraFooter={
-        onRequestSave ? (
+        onRequestSave && d4 ? (
+          <ButtonGlass type="button" variant="glass" onClick={() => onRequestSave(draft)} disabled={isEmptyFilters(draft)}>
+            Salvar filtro
+          </ButtonGlass>
+        ) : onRequestSave ? (
           <button
             type="button"
             onClick={() => onRequestSave(draft)}
@@ -565,12 +797,14 @@ export function FilterModalThreeCol({
   sortKey = "default",
   onSortKeyChange,
   stageBoard,
+  matchCount,
 }: ModalProps) {
   const { draft, setDraftField, applyWhole, toggleArray, reset } = useFilterDraft(
     value,
     onApply,
   );
   const isDesktop = useIsDesktop();
+  const d4 = useUiD4Active();
   const draftCount = countPanelFilters(draft);
   const [middleTab, setMiddleTab] = React.useState<MiddleTab>("negocio");
   const middleScrollRef = React.useRef<HTMLElement>(null);
@@ -601,7 +835,25 @@ export function FilterModalThreeCol({
     onOpenChange(false);
   }
 
-  const sortBlock = onSortKeyChange ? (
+  const d4SortList = onSortKeyChange ? (
+    <section className="d4-f2-sec">
+      <h3 className="d4-f2-h" id="d4-f2-l-sort">Ordenar</h3>
+      <div className="d4-f2-list" role="radiogroup" aria-labelledby="d4-f2-l-sort">
+        {SORT_OPTIONS.map((opt, i) => {
+          const on = sortKey === opt.key;
+          return (
+            // Protótipo: o foco inicial cai na 1ª linha de Ordenar (sem anel para quem usa o mouse).
+            <button key={opt.key} type="button" role="radio" aria-checked={on} className="d4-f2-li" onClick={() => onSortKeyChange(opt.key)} data-autofocus={i === 0 || undefined}>
+              <span>{opt.label}</span>
+              {on ? <IconCheck size={16} aria-hidden="true" /> : null}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  ) : null;
+
+  const sortBlock = d4 ? d4SortList : onSortKeyChange ? (
     <div className="mb-3 space-y-1">
       <span className="px-2 font-display text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--text-muted)]">
         Ordenar
@@ -638,6 +890,7 @@ export function FilterModalThreeCol({
         onClear={handleClear}
         onApply={handleApply}
         onRequestSave={onRequestSave}
+        matchCount={matchCount}
       >
         <div className="h-full space-y-3 overflow-y-auto p-4">
           {sortBlock}
@@ -669,6 +922,113 @@ export function FilterModalThreeCol({
     );
   }
 
+  if (d4) {
+    // Nova interface: miolo do protótipo #dlg-b-filtros (.b-f2-cols): coluna 1 tingida (Ordenar,
+    // Segmentar conversas, Visualizações), abas em pílula com uma categoria por vez e a coluna de tags.
+    const cur = MIDDLE_TABS.find((tab) => tab.id === middleTab) ?? MIDDLE_TABS[0];
+    return createPortal(
+      <PipelineFilterShell
+        wide
+        onClose={() => onOpenChange(false)}
+        draft={draft}
+        draftCount={draftCount}
+        onClear={handleClear}
+        onApply={handleApply}
+        onRequestSave={onRequestSave}
+        matchCount={matchCount}
+      >
+        <div className="d4-f2-cols">
+          <aside className="d4-f2-c1" aria-label="Ordenação, conversas e visualizações">
+            {d4SortList}
+            <D4ConversationSegmentation {...section} />
+            <section className="d4-f2-sec">
+              <h3 className="d4-f2-h">Visualizações</h3>
+              <QuickFiltersList
+                draft={draft}
+                onApply={applyWhole}
+                onRequestSave={onRequestSave}
+                orientation="vertical"
+              />
+            </section>
+          </aside>
+
+          <div className="d4-f2-c2" ref={middleScrollRef as React.Ref<HTMLDivElement>}>
+            <div className="d4-f2-tabbar">
+              <div className="d4-f2-tabs" role="tablist" aria-label="Categorias de filtros">
+                {MIDDLE_TABS.map((tab) => {
+                  const active = middleTab === tab.id;
+                  const count = middleTabCount(tab.id, draft);
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      id={`d4-f2-tab-${tab.id}`}
+                      aria-selected={active}
+                      aria-controls="d4-f2-panel"
+                      className="d4-f2-tab"
+                      onClick={() => setMiddleTab(tab.id)}
+                    >
+                      <span>{tab.label}</span>
+                      {count > 0 ? (
+                        <span className="d4-count" aria-label={`${count} ${count === 1 ? "critério" : "critérios"}`}>
+                          {count}
+                        </span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="d4-f2-panel" id="d4-f2-panel" role="tabpanel" aria-labelledby={`d4-f2-tab-${cur.id}`}>
+              <div className="d4-f2-panel-h">
+                <h3 className="d4-f2-pt">{cur.label}</h3>
+                <p className="d4-f2-meta">{cur.hint}</p>
+              </div>
+              {middleTab === "negocio" ? (
+                <>
+                  <SearchSection {...section} />
+                  <div className="d4-f2-grid">
+                    <StagesSection {...section} />
+                    <SourcesSection {...section} />
+                    <UtmSourcesSection {...section} />
+                    <StatusSection {...section} />
+                    <LossReasonsSection {...section} />
+                  </div>
+                  <ValueSection {...section} />
+                  {/* Função extra do CRM (o protótipo não tem): depois dos critérios do protótipo. */}
+                  <div className="d4-f2-grid">
+                    <IntentionalDuplicateSection {...section} />
+                  </div>
+                </>
+              ) : middleTab === "pessoas" ? (
+                <div className="d4-f2-grid d4-f2-grid-2">
+                  <OwnersSection {...section} />
+                  <ContactSection {...section} />
+                </div>
+              ) : section.options?.dealCustomFields?.length ||
+                section.options?.contactCustomFields?.length ||
+                section.draft.dealCustomFields?.length ||
+                section.draft.contactCustomFields?.length ? (
+                <>
+                  <DealCustomFieldsSection {...section} />
+                  <ContactCustomFieldsSection {...section} />
+                </>
+              ) : (
+                <p className="d4-f2-meta">Nenhum campo personalizado cadastrado.</p>
+              )}
+            </div>
+          </div>
+
+          <aside className="d4-f2-c3" aria-label="Tags">
+            <D4TagsColumn {...section} />
+          </aside>
+        </div>
+      </PipelineFilterShell>,
+      document.body,
+    );
+  }
+
   return createPortal(
     <PipelineFilterShell
       wide
@@ -678,6 +1038,7 @@ export function FilterModalThreeCol({
       onClear={handleClear}
       onApply={handleApply}
       onRequestSave={onRequestSave}
+      matchCount={matchCount}
     >
       <div
         className="grid h-full min-h-0"
