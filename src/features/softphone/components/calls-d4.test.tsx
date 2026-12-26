@@ -59,6 +59,8 @@ describe("CallsListD4", () => {
     expect(screen.getByRole("link", { name: "Pessoa 1" }).getAttribute("href")).toBe("/contacts/c1");
     expect(screen.getByText("Atendente: Marina")).toBeTruthy();
     expect(screen.getByText("Sem duração")).toBeTruthy();
+    // chip do status com ícone (protótipo), não bolinha
+    expect(screen.getByText("Completada").closest(".d4-badge")?.querySelector("svg")).toBeTruthy();
   });
 
   it("Retornar liga pelo softphone e Detalhes abre o aviso de perdida", () => {

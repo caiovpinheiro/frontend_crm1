@@ -19,10 +19,13 @@ import {
   IconCalendarEvent,
   IconCheck,
   IconChevronDown,
+  IconCircleX,
   IconClock,
   IconInfoCircle,
   IconPhone,
+  IconPhoneCall,
   IconPhoneIncoming,
+  IconPhoneOff,
   IconPhoneOutgoing,
   IconPhoneX,
   IconSearch,
@@ -49,13 +52,14 @@ export function callDuration(sec: number | null): string {
 
 const isMissed = (s: string) => s === "MISSED" || s === "FAILED";
 
-const STATUS: Record<string, { label: string; tone: D4Tone }> = {
-  COMPLETED: { label: "Completada", tone: "success" },
-  ANSWERED: { label: "Atendida", tone: "success" },
-  MISSED: { label: "Perdida", tone: "danger" },
-  BUSY: { label: "Ocupado", tone: "warning" },
-  FAILED: { label: "Falhou", tone: "danger" },
-  RINGING: { label: "Chamando", tone: "neutral" },
+/** Chip do status como o do protótipo (`badge(tom, ícone, texto)`): ícone no lugar da bolinha. */
+const STATUS: Record<string, { label: string; tone: D4Tone; Icon: typeof IconCheck }> = {
+  COMPLETED: { label: "Completada", tone: "success", Icon: IconCheck },
+  ANSWERED: { label: "Atendida", tone: "success", Icon: IconCheck },
+  MISSED: { label: "Perdida", tone: "danger", Icon: IconPhoneOff },
+  BUSY: { label: "Ocupado", tone: "warning", Icon: IconClock },
+  FAILED: { label: "Falhou", tone: "danger", Icon: IconCircleX },
+  RINGING: { label: "Chamando", tone: "neutral", Icon: IconPhoneCall },
 };
 
 /** "Hoje, 9 de dezembro", "Ontem, 8 de dezembro" ou "Segunda, 7 de dezembro". */
@@ -282,7 +286,8 @@ function CallRowD4({ call, open, onToggle }: { call: CallRecord; open: boolean; 
     : inbound
       ? { label: "Entrada", tone: "info" as const, Icon: IconPhoneIncoming }
       : { label: "Saída", tone: "neutral" as const, Icon: IconPhoneOutgoing };
-  const st = STATUS[call.status] ?? { label: call.status, tone: "neutral" as const };
+  const st = STATUS[call.status] ?? { label: call.status, tone: "neutral" as const, Icon: IconInfoCircle };
+  const StIcon = st.Icon;
   const name = call.contact?.name ?? null;
   const phone = call.contact?.phone ?? call.phone;
   const { dial, canDial, loading } = useDealDial({ phone, contactId: call.contact?.id ?? call.contactId ?? undefined });
@@ -324,7 +329,9 @@ function CallRowD4({ call, open, onToggle }: { call: CallRecord; open: boolean; 
           )}
         </span>
         <span className="d4-cl-res">
-          <D4Badge tone={st.tone}>{st.label}</D4Badge>
+          <D4Badge tone={st.tone} icon={<StIcon aria-hidden />}>
+            {st.label}
+          </D4Badge>
           {call.agent ? <span className="d4-cl-meta">Atendente: {call.agent.name.split(/\s+/)[0]}</span> : null}
         </span>
         <span className="d4-cl-acts">
