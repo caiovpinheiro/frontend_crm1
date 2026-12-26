@@ -599,6 +599,13 @@
     min-height: 100dvh;
   }
 
+  /* Nova interface: o body no fundo da página (protótipo d4.html l.94), para o
+     overscroll e as rotas sem .v2-screen. No escuro, html.v2-dark body já usa
+     --bg-gradient, que na D4 vale --d-canvas. */
+  html.ui-d4 body {
+    background: var(--d-canvas);
+  }
+
   input, button, textarea, select, optgroup {
     font-family: inherit;
   }
