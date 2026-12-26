@@ -170,8 +170,9 @@ describe("Nova campanha D4 · corpo do POST", () => {
     expect(optin.hasAttribute("disabled")).toBe(false);
     fireEvent.click(optin);
     expect((optin as HTMLInputElement).checked).toBe(true);
-    expect(screen.getByText("Reconecte o WhatsApp para continuar.")).toBeTruthy();
-    expect(screen.queryByText(/criada como rascunho/)).toBeNull();
+    // O canal escolhido está conectado: o aviso geral aparece, mas a nota segue a de rascunho.
+    expect(screen.queryByText("Reconecte o WhatsApp para continuar.")).toBeNull();
+    expect(screen.getByText(/criada como rascunho/)).toBeTruthy();
     expect(screen.getAllByText("dado pendente").length).toBeGreaterThan(0);
   });
 

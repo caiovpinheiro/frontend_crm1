@@ -122,10 +122,11 @@ test("Nova campanha (D4): as 4 etapas com template com variável criam só o ras
   // Etapa 4: revisão deixa claro que é rascunho; criar vai para a campanha.
   await expect(page.getByRole("heading", { name: "Revise antes de criar", level: 2 })).toBeVisible();
   // A prévia tem um canal WhatsApp desconectado ("WhatsApp Antigo"): a revisão mostra o
-  // aviso com Reconectar e a nota troca "criada como rascunho" por "Reconecte…" (decisão da F).
+  // aviso com Reconectar. O canal escolhido está conectado, então a nota segue a de rascunho.
   // Que criar não envia segue conferido abaixo pela rede (sem `/launch`).
   await expect(page.getByRole("alert").filter({ hasText: "WhatsApp desconectado" })).toBeVisible();
-  await expect(page.getByText("Reconecte o WhatsApp para continuar.")).toBeVisible();
+  await expect(page.getByText(/criada como rascunho/)).toBeVisible();
+  await expect(page.getByText("Reconecte o WhatsApp para continuar.")).toHaveCount(0);
   await page.getByRole("button", { name: "Criar campanha" }).click();
   await page.waitForURL(/\/campaigns\/\d+$/);
 

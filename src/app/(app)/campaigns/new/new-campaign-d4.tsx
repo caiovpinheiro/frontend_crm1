@@ -295,7 +295,8 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
     when === "date" && p.scheduledAt
       ? (/T(\d{2}:\d{2})/.exec(p.scheduledAt)?.[1] ?? "")
       : new Date(nowMs).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  const downNow = (p.downChannels ?? []).length > 0;
+  // A nota pede reconexão só quando o canal escolhido está desconectado; o aviso geral continua na revisão.
+  const downNow = !p.useLastConversationChannel && (p.downChannels ?? []).some((c) => c.id === p.channelId);
 
   return (
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
