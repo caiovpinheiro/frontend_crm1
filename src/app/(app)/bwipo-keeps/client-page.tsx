@@ -268,10 +268,14 @@ export default function BwipoKeepsClientPage() {
         }}
       />
     ) : null;
+  // A API não devolve contagem por pasta: cada chip só mostra número quando a própria pasta está carregada
+  // (Notas → Todas/Fixadas/Listas; Arquivadas e Lixeira quando abertas). Compartilhadas não existe no CRM.
   const d4Counts: Partial<Record<KeepsChipD4, number>> =
-    folder === "notes" && !notesQuery.isLoading && !q && colorFilter.length === 0
-      ? { all: items.length, pinned: items.filter((n) => n.pinned).length, lists: items.filter(keepIsList).length }
-      : {};
+    notesQuery.isLoading || q || colorFilter.length
+      ? {}
+      : folder === "notes"
+        ? { all: items.length, pinned: items.filter((n) => n.pinned).length, lists: items.filter(keepIsList).length }
+        : { [folder === "archive" ? "archive" : "trash"]: items.length };
   const chooseChip = (c: KeepsChipD4) => {
     setChip(c);
     setD4Page(1);
