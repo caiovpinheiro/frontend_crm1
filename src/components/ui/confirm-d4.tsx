@@ -6,7 +6,6 @@ import { IconAlertTriangle } from "@tabler/icons-react";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -21,13 +20,10 @@ import {
  *
  * Modos:
  * - simples: janela `sm`, `[Cancelar sem fundo][Confirmar]`;
- * - destrutivo (`destructive`): `role="alertdialog"`, lista `consequences`,
- *   foco inicial em Cancelar, clique fora não fecha;
+ * - destrutivo (`destructive`): `role="alertdialog"`, sem X, ícone de perigo,
+ *   lista `consequences`, foco inicial em Cancelar, clique fora não fecha;
  * - em massa (`typeToConfirm`): como o destrutivo, e o botão só libera quando o
  *   texto digitado é igual ao pedido.
- *
- * Nos dois modos, como no protótipo (`confirmDlg` de d4-ag.js): título e texto
- * sem ícone, X no canto (fecha como Cancelar) e botões do `.btn` do protótipo.
  *
  * Atenção ao ciclo de import (dialog → dialog-discard → confirm-dialog → este →
  * dialog): nada daqui usa `Dialog*` na carga do módulo, só dentro de função.
@@ -49,6 +45,8 @@ export type ConfirmDialogD4Props = {
   pending?: boolean;
   /** Erro da ação (texto). Fica dentro da janela; confirmar de novo tenta outra vez. */
   error?: string | null;
+  /** Ícone do destaque no modo destrutivo (padrão: triângulo de perigo). */
+  icon?: React.ReactNode;
   /** Conteúdo extra entre a lista de consequências e o texto a digitar. */
   extra?: React.ReactNode;
   /** Botão extra no rodapé, entre Cancelar e Confirmar (ex.: "Arquivar"). */
@@ -89,6 +87,7 @@ function ConfirmBody({
   pending = false,
   error,
   strict,
+  icon,
   extra,
   footerExtra,
   onCancel,
@@ -104,14 +103,27 @@ function ConfirmBody({
     onConfirm();
   };
 
+  const heading = (
+    <>
+      <DialogTitle>{title}</DialogTitle>
+      {description ? <DialogDescription>{description}</DialogDescription> : null}
+    </>
+  );
+
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{title}</DialogTitle>
-        {description ? <DialogDescription>{description}</DialogDescription> : null}
+        {strict ? (
+          <div data-d4-part="confirm-stack">
+            <span data-d4-part="confirm-ic" aria-hidden="true">
+              {icon ?? <IconAlertTriangle size={24} stroke={2} />}
+            </span>
+            <div data-d4-part="confirm-text">{heading}</div>
+          </div>
+        ) : (
+          heading
+        )}
       </DialogHeader>
-      {/* X do protótipo: fecha como Cancelar (travado enquanto a ação roda). */}
-      <DialogClose />
 
       {items.length > 0 ? (
         <ul data-d4-part="confirm-list" aria-label="O que acontece ao confirmar">
@@ -161,7 +173,6 @@ function ConfirmBody({
         <ButtonGlass
           type="button"
           variant="glass"
-          className="d4-btn-p"
           // Destrutivo: Cancelar com fundo (não some ao lado do botão de perigo) e foco inicial nele.
           data-d4-role={strict ? undefined : "cancel"}
           data-autofocus={strict ? "" : undefined}
@@ -176,7 +187,6 @@ function ConfirmBody({
         <ButtonGlass
           type="button"
           variant={destructive ? "danger" : "primary"}
-          className="d4-btn-p"
           aria-disabled={pending || !unlocked || undefined}
           aria-busy={pending || undefined}
           onClick={confirm}
