@@ -44,9 +44,10 @@ export function BlurText({
   );
   const fromY = direction === "top" ? -10 : 10;
 
-  if (reduceMotion) {
-    return <span className={className}>{text}</span>;
-  }
+  // Com "reduzir movimento", a marcação é a mesma do servidor (que não sabe a
+  // preferência e devolve null): só a animação é zerada. Um retorno com texto
+  // puro aqui dava erro de hidratação no título do login.
+  const visible = inView || reduceMotion === true;
 
   return (
     <span
@@ -60,12 +61,16 @@ export function BlurText({
           aria-hidden
           className="inline-block"
           initial={{ opacity: 0, y: fromY }}
-          animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: fromY }}
-          transition={{
-            duration: 0.35,
-            delay: (startDelay + i * delay) / 1000,
-            ease: [0.25, 0.46, 0.45, 0.94],
-          }}
+          animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: fromY }}
+          transition={
+            reduceMotion
+              ? { duration: 0 }
+              : {
+                  duration: 0.35,
+                  delay: (startDelay + i * delay) / 1000,
+                  ease: [0.25, 0.46, 0.45, 0.94],
+                }
+          }
         >
           {seg === "" ? "\u00A0" : seg}
           {animateBy === "words" && i < segments.length - 1 ? "\u00A0" : null}
