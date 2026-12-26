@@ -1143,7 +1143,7 @@ export function ContactAside({
           <D4FichaRow label="Score de engajamento" wide empty>
             <span className="d4-ficha-score">
               <span>Dado pendente</span>
-              <span className="d4-ficha-meter" role="meter" aria-label="Score de engajamento" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} aria-valuetext="Dado pendente" aria-disabled="true">
+              <span className="d4-ficha-meter" role="meter" aria-label="Score de engajamento" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} aria-valuetext="Dado pendente" data-off="">
                 <span />
               </span>
             </span>

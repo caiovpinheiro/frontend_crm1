@@ -258,7 +258,7 @@ describe("ContactAside (D4)", () => {
     const labels = Array.from(bloco.querySelectorAll("dt")).map((n) => n.textContent);
     expect(labels).toContain("Responsável");
     const meter = within(bloco).getByRole("meter", { name: "Score de engajamento" });
-    expect(meter.getAttribute("aria-disabled")).toBe("true");
+    expect(meter.getAttribute("aria-valuetext")).toBe("Dado pendente");
     expect(within(bloco).getByText("Dado pendente")).toBeTruthy();
   });
 
