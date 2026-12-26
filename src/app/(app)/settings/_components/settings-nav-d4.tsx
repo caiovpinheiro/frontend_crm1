@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { IconSearch, IconX } from "@tabler/icons-react";
+import { IconBuilding, IconSearch, IconX } from "@tabler/icons-react";
 
 import { D4Badge } from "@/components/crm/d4";
 
@@ -16,14 +16,28 @@ import {
   type SettingsNavItem,
 } from "@/lib/settings-nav";
 
-export type SettingsNavGroupD4 = { id: string; label: string; items: SettingsNavItem[] };
+/** Item do menu D4; `pending` = seção do protótipo que o backend ainda não tem (fica desligada). */
+export type SettingsNavItemD4Data = SettingsNavItem & { pending?: string };
+export type SettingsNavGroupD4 = { id: string; label: string; items: SettingsNavItemD4Data[] };
+
+/**
+ * "Dados da empresa" do protótipo (#/settings/dados-da-empresa): o CRM só edita
+ * esses dados no onboarding. Aparece no lugar, desligado (decisão 1 do coordenador).
+ */
+const COMPANY_DATA_PENDING: SettingsNavItemD4Data = {
+  id: "company-data",
+  label: "Dados da empresa",
+  icon: IconBuilding,
+  href: null,
+  pending: "Dado pendente: o backend ainda não tem a edição dos dados da empresa fora do onboarding.",
+};
 
 /** "Conta" primeiro (perfil, notificações, suporte), depois os grupos do workspace. */
 export function buildSettingsNavD4(viewer: Viewer): SettingsNavGroupD4[] {
   const workspace = filterSettingsNav(SETTINGS_NAV, viewer).map((g) => ({
     id: g.id,
     label: g.label,
-    items: g.items,
+    items: g.id === "equipe-operacao" ? [COMPANY_DATA_PENDING, ...g.items] : g.items,
   }));
   return [{ id: "conta", label: "Conta", items: SETTINGS_PERSONAL }, ...workspace];
 }
@@ -54,7 +68,7 @@ function normalize(s: string): string {
  * Do menu atual ficam a busca e o filtro por papel e permissão. A ordem é a
  * dos grupos (sem reordenar arrastando), decisão do dono em 17/12/2026.
  */
-export function SettingsNavD4() {
+export function SettingsNavD4({ variant = "rail" }: { variant?: "rail" | "index" } = {}) {
   const pathname = usePathname() ?? "";
   const { role, isSuperAdmin } = useUserRole();
   const { data: myPerms } = useMyPermissions();
@@ -87,7 +101,12 @@ export function SettingsNavD4() {
   }, [pathname]);
 
   return (
-    <nav ref={navRef} className="d4-setnav" aria-label="Seções de configurações">
+    <nav
+      ref={navRef}
+      className="d4-setnav"
+      data-d4-variant={variant === "index" ? "index" : undefined}
+      aria-label="Seções de configurações"
+    >
       <label className="d4-search d4-setnav-search">
         <IconSearch aria-hidden />
         <span className="d4-sr">Buscar em configurações</span>
@@ -129,7 +148,7 @@ export function SettingsNavD4() {
   );
 }
 
-function SettingsNavItemD4({ item, active }: { item: SettingsNavItem; active: boolean }) {
+function SettingsNavItemD4({ item, active }: { item: SettingsNavItemD4Data; active: boolean }) {
   const Icon = item.icon;
   const body = (
     <>
@@ -138,11 +157,12 @@ function SettingsNavItemD4({ item, active }: { item: SettingsNavItem; active: bo
       </span>
       <span className="d4-setnav-t">{item.label}</span>
       {item.eyebrow ? <D4Badge tone="info">{item.eyebrow}</D4Badge> : null}
+      {item.pending ? <span className="d4-sr">. {item.pending}</span> : null}
     </>
   );
   if (!item.href) {
     return (
-      <span className="d4-setnav-a" aria-disabled="true">
+      <span className="d4-setnav-a" aria-disabled="true" title={item.pending}>
         {body}
       </span>
     );
@@ -158,5 +178,22 @@ function SettingsNavItemD4({ item, active }: { item: SettingsNavItem; active: bo
     <Link className="d4-setnav-a" href={item.href} aria-current={active ? "page" : undefined}>
       {body}
     </Link>
+  );
+}
+
+/**
+ * Índice de Configurações no celular (nova interface): título "Configurações",
+ * a linha da organização e o menu D4 em lista, com a busca. Cada item abre a
+ * seção; a seção volta para cá pelo "Voltar".
+ */
+export function SettingsIndexD4() {
+  return (
+    <div className="d4-setidx">
+      <header className="d4-setidx-head">
+        <h1 className="d4-setidx-title">Configurações</h1>
+        <p className="d4-meta">Escolha uma seção</p>
+      </header>
+      <SettingsNavD4 variant="index" />
+    </div>
   );
 }

@@ -11,6 +11,7 @@ import {
   PageHeader,
   type PageHeaderBack,
 } from "@/components/crm/page-header";
+import { useIsMobile } from "@/hooks/use-media-query";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import { settingsGroupLabelFor } from "./_components/settings-nav-d4";
@@ -159,11 +160,18 @@ function SettingsHeaderD4({
 }) {
   const pathname = usePathname() ?? "";
   const group = settingsGroupLabelFor(pathname);
+  const isMobile = useIsMobile();
+  // No computador o menu está sempre à vista: "Voltar" só para a seção pai. No
+  // celular o menu é o índice (/settings), então toda seção volta para ele.
+  const shownBack = isMobile
+    ? (back ?? SETTINGS_HUB_BACK)
+    : back && back.href !== SETTINGS_HUB_BACK.href
+      ? back
+      : undefined;
   return (
     <D4PageHeader
       className="d4-ph-roomy"
-      /* O menu está sempre à vista: "Voltar" só para a seção pai, não para o índice. */
-      back={back && back.href !== SETTINGS_HUB_BACK.href ? back : undefined}
+      back={shownBack}
       title={title}
       subtitle={<D4Hint text={`Configurações${group ? ` › ${group}` : ""}`} />}
       tabs={titleAccessory}

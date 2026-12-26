@@ -8,7 +8,7 @@ import { useIsMobile } from "@/hooks/use-media-query";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
-import { SettingsNavD4 } from "./_components/settings-nav-d4";
+import { SettingsIndexD4, SettingsNavD4 } from "./_components/settings-nav-d4";
 import { SettingsSidebar } from "./_components/settings-sidebar";
 
 /**
@@ -31,6 +31,16 @@ export default function SettingsLayout({
 
   // Mobile: lista→detalhe. No hub mostra só o menu (sem NavRail, sem
   // painel direito); numa sub-rota mostra só a página, full-width.
+  if (isMobile && isHub && d4) {
+    // Nova interface no celular: o índice é o menu D4 em lista, sob o título
+    // "Configurações" (o protótipo não tem índice próprio; mesmas seções do menu).
+    return (
+      <div className="v2-screen flex min-w-0 flex-col overflow-hidden p-3 sm:p-4">
+        <SettingsIndexD4 />
+      </div>
+    );
+  }
+
   if (isMobile && isHub) {
     return (
       <div className="v2-screen flex min-w-0 flex-col overflow-hidden p-3 sm:p-4">

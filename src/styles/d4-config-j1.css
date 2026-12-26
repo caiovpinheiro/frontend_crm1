@@ -1,0 +1,23 @@
+/*
+ * Configurações, parte J1 (conta, organização e atendimento) na nova interface.
+ * Protótipo d4-s1.css / d4-s2.css. Mesmas regras da catraca de d4-pieces.css:
+ * todo seletor começa em `.ui-d4 ` e mira só classes `.d4-`; sem @keyframes;
+ * só variáveis `--d4-*`.
+ */
+
+/* ── Índice de Configurações no celular (menu D4 em lista) ─────────────────
+   Vence a faixa de pílulas do tablet (d4-pieces.css, ≤ 1023px). */
+.ui-d4 .d4-setidx { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.ui-d4 .d4-setidx-head { display: grid; gap: 2px; padding: 4px 4px 0; }
+.ui-d4 .d4-setidx-title { margin: 0; color: var(--foreground); font: var(--d-type-title, 700 1.5rem/2rem var(--font-sans)); }
+.ui-d4 .d4-setnav[data-d4-variant="index"] { flex: none; flex-direction: column; align-items: stretch; gap: 12px; margin: 0; padding: 12px 8px; overflow: visible; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); }
+.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-search { width: auto; margin: 0 4px; }
+.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-g { display: grid; gap: 4px; }
+.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-h { display: block; }
+.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-a { min-height: 48px; padding: 0 12px 0 6px; border-radius: 12px; background: transparent; box-shadow: none; }
+.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-ic { width: 32px; height: 32px; border-radius: 10px; }
+.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-t { overflow: hidden; }
+
+/* ── Controle "Dado pendente" (decisão 1): visível no lugar do protótipo, desligado ── */
+.ui-d4 .d4-btn[data-d4-pending] { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-btn[data-d4-pending]:hover { filter: none; }
