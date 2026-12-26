@@ -29,6 +29,17 @@
 .ui-d4 .d4-j2-item-act.d4-stbl-act { gap: 2px; }
 .ui-d4 .d4-j2-item-act > .d4-btn[data-variant="icon"] { width: 32px; height: 32px; }
 .ui-d4 .d4-j2-item-act > .d4-btn:disabled { opacity: 0.4; }
+.ui-d4 .d4-j2-field { min-height: 64px; padding: 10px 12px 10px 8px; outline: 2px solid transparent; outline-offset: -2px; }
+.ui-d4 .d4-j2-field:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-j2-field-t { gap: 2px; }
+.ui-d4 .d4-j2-fname { font: var(--d-type-label); overflow-wrap: anywhere; }
+.ui-d4 .d4-j2-field-t > .d4-sfield-vis { margin-top: 4px; }
+.ui-d4 .d4-j2-kbd-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+.ui-d4 .d4-j2-kbd-hint > svg { width: 16px; height: 16px; flex: none; }
+.ui-d4 .d4-j2-kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 7px; background: var(--d-field); color: var(--muted-foreground); font: 500 0.75rem/1 var(--font-mono); }
+/* Janela do campo (protótipo dlg-s2-campo: .s2-check com título e descrição) */
+.ui-d4 .d4-j2-checks { display: grid; gap: 16px; }
+.ui-d4 .d4-j2-more { display: grid; gap: 20px; padding-top: 12px; }
 
 /* ── Cores com nome (protótipo .s2-colors / .s2-color) ── */
 .ui-d4 .d4-j2-fs { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -94,3 +105,7 @@
 
 /* ── Funis e etapas: cor da fase na opção "Copiar para outra fase" ── */
 .ui-d4 .d4-j2-stagedot { display: block; width: 6px; height: 24px; border-radius: var(--radius-pill); }
+
+/* Janela do campo: caixas soltas, como .s2-check do protótipo (sem o fundo de linha do D4Checkbox). */
+.ui-d4 .d4-j2-checks > .d4-fld-check { justify-content: flex-start; align-items: flex-start; min-height: 0; padding: 0; background: transparent; }
+@media (max-width: 767px) { .ui-d4 .d4-j2-checks > .d4-fld-check { align-items: center; min-height: 44px; } }
