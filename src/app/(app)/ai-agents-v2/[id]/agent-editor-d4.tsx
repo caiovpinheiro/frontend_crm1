@@ -14,6 +14,7 @@ import {
   IconCircleCheck,
   IconLoader2,
   IconMessageChatbot,
+  IconPlayerPause,
   IconRobot,
   IconRocket,
 } from "@tabler/icons-react";
@@ -150,10 +151,16 @@ export function AgentEditorD4(props: AgentEditorD4Props) {
     <Frame>
       <D4PageHeader
         as="header"
+        detail
         back={agentsBack}
         title={<span title={props.name}>{props.name || "Novo agente de IA"}</span>}
-        tabs={
-          <div className="d4-ag-hsub">
+        subtitle={
+          <span className="d4-ag-hsub">
+            {active ? (
+              <D4Badge tone="success" icon={<IconCircleCheck aria-hidden />}>Ligado</D4Badge>
+            ) : (
+              <D4Badge icon={<IconPlayerPause aria-hidden />}>Desligado</D4Badge>
+            )}
             {lastVersion === 0 ? (
               <D4Badge>Nunca publicado</D4Badge>
             ) : changed ? (
@@ -171,7 +178,7 @@ export function AgentEditorD4(props: AgentEditorD4Props) {
               )}
               {save.text}
             </span>
-          </div>
+          </span>
         }
         modes={
           <div className="d4-ag-hmodes">
@@ -187,6 +194,7 @@ export function AgentEditorD4(props: AgentEditorD4Props) {
                 onClick={() => props.onActiveChange(!active)}
               />
             </span>
+            {props.exportMenu}
             {section !== "testes" ? (
               <button type="button" className="d4-btn d4-ag-hb" aria-pressed={testOpen} onClick={props.onTest}>
                 <IconMessageChatbot aria-hidden />
@@ -195,7 +203,6 @@ export function AgentEditorD4(props: AgentEditorD4Props) {
             ) : null}
           </div>
         }
-        menu={props.exportMenu}
         primary={
         <button
           type="button"

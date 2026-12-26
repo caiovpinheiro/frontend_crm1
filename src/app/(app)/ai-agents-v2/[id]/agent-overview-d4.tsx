@@ -12,11 +12,11 @@ import { IconArrowForwardUp, IconBulb, IconCircleCheck, IconCircleDot, IconMessa
 
 import { D4Badge, D4Kpi } from "@/components/crm/d4";
 
-import { fetchAgents } from "../agents-api";
-import { handoffShare } from "../agents-list-meta";
+import { fetchAgents, fetchModelNames } from "../agents-api";
+import { formatUsdToday, handoffShare } from "../agents-list-meta";
 import { lastComparison, replayRunsQuery } from "./compare-model";
 import type { SectionId } from "./editor-tabs";
-import { engineAuditTodayQuery } from "./engine-audit";
+import { engineAuditWeekQuery } from "./engine-audit";
 
 /** Abrir a aba lê uma vez; voltar a ela em até 1 minuto reaproveita o que já veio. */
 const ONCE = { staleTime: 60_000, refetchInterval: false, refetchOnWindowFocus: false, refetchOnReconnect: false, retry: 1 } as const;
@@ -32,7 +32,7 @@ function kpiState(q: { isPending: boolean; isError: boolean }): { value: string;
 
 export function AgentKpisD4({ agentId, onReport, onCompare }: { agentId: string; onReport: () => void; onCompare: () => void }) {
   const list = useQuery({ queryKey: ["ai-agents-v2"], queryFn: fetchAgents, ...ONCE });
-  const audit = useQuery({ ...engineAuditTodayQuery(agentId), ...ONCE });
+  const audit = useQuery({ ...engineAuditWeekQuery(agentId), ...ONCE });
   const runs = useQuery({ ...replayRunsQuery(agentId), ...ONCE });
 
   const row = list.data?.find((a) => a.id === agentId);
@@ -68,12 +68,12 @@ export function AgentKpisD4({ agentId, onReport, onCompare }: { agentId: string;
       <D4Kpi
         icon={<IconSettings />}
         tone="success"
-        label="Índice do motor hoje"
+        label="Índice do motor"
         value={
           auditState?.value ??
           (index === null ? "—" : `${index.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`)
         }
-        hint={auditState?.hint ?? link(index === null ? "nenhuma conversa hoje · ver relatório" : "sem defeito · ver relatório", onReport)}
+        hint={auditState?.hint ?? link(index === null ? "nenhuma conversa em 7 dias · ver relatório" : "últimos 7 dias · ver relatório", onReport)}
       />
       <D4Kpi
         icon={<IconUsers />}
@@ -88,7 +88,19 @@ export function AgentKpisD4({ agentId, onReport, onCompare }: { agentId: string;
 
 export type CheckItem = { title: string; detail?: string; done: boolean; required: boolean; go: SectionId };
 
+/** Modelo em uso e gasto de hoje, que antes ficavam no cartão da lista; mesmas consultas da lista (sem repetir). */
+function useModelLine(agentId: string | undefined): string | null {
+  const list = useQuery({ queryKey: ["ai-agents-v2"], queryFn: fetchAgents, ...ONCE, enabled: Boolean(agentId) });
+  const names = useQuery({ queryKey: ["ai-agents-v2-model-names"], queryFn: fetchModelNames, staleTime: 5 * 60_000, enabled: Boolean(agentId) });
+  const row = list.data?.find((a) => a.id === agentId);
+  if (!row) return null;
+  const model = row.model ? (names.data?.get(row.model) ?? row.model) : null;
+  const cost = row.costTodayUsd === undefined ? null : `${row.costPriceSource === "unknown" ? "até" : "≈"} ${formatUsdToday(row.costTodayUsd)} hoje`;
+  return [model, cost].filter(Boolean).join(" · ") || null;
+}
+
 export function AgentHomeD4({
+  agentId,
   active,
   lastVersion,
   changed,
@@ -96,6 +108,8 @@ export function AgentHomeD4({
   onGo,
   onTest,
 }: {
+  /** Com o id, a linha "Conta do modelo de IA" ganha o modelo e o gasto de hoje. */
+  agentId?: string;
   active: boolean;
   lastVersion: number;
   changed: boolean;
@@ -103,6 +117,7 @@ export function AgentHomeD4({
   onGo: (s: SectionId) => void;
   onTest: () => void;
 }) {
+  const modelLine = useModelLine(agentId);
   const missing = items.filter((i) => i.required && !i.done).length;
   const state =
     lastVersion === 0
@@ -135,7 +150,12 @@ export function AgentHomeD4({
                 <span className="d4-sr">{it.done ? "Pronto: " : "Falta: "}</span>
                 {it.title} {it.required ? null : <D4Badge tone="info">recomendado</D4Badge>}
               </p>
-              {it.detail ? <p className="d4-meta">{it.detail}</p> : null}
+              {it.detail ? (
+                <p className="d4-meta">
+                  {it.detail}
+                  {it.title === "Conta do modelo de IA" && it.done && modelLine ? ` · ${modelLine}` : ""}
+                </p>
+              ) : null}
             </div>
             {it.done ? null : (
               <button type="button" className="d4-btn" aria-label={`Configurar ${it.title}`} onClick={() => onGo(it.go)}>

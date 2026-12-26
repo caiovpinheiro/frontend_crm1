@@ -171,7 +171,7 @@ export function LogsModal({
                 }
               : undefined
           }
-          panelClassName={cn("max-w-3xl h-[min(85vh,720px)]", d4 && "d4-dlg d4-fxl")}
+          panelClassName={cn("max-w-3xl h-[min(85vh,720px)]", d4 && "d4-dlg d4-fxl h-auto max-h-[min(85vh,720px)] max-w-[560px]")}
           bodyClassName="flex h-full min-h-0 flex-col gap-0 overflow-hidden p-0"
         >
           <header className={cn("shrink-0 px-6 pb-0 pt-6", d4 && "d4-dlg-head")}>
@@ -188,14 +188,14 @@ export function LogsModal({
             <DialogTitle
               className={cn("text-xl font-semibold text-balance text-foreground", d4 && "d4-dlg-title")}
             >
-              Logs — {target.title}
+              {d4 ? `#${target.ref} ${target.title}` : `Logs — ${target.title}`}
             </DialogTitle>
             <DialogDescription className={cn("mt-1 text-sm text-muted-foreground", d4 && "d4-dlg-desc")}>
               {query.isPending
                 ? "Carregando registros…"
                 : query.isError
                   ? "Não foi possível carregar os registros."
-                  : `${counts.entered.toLocaleString("pt-BR")} registro(s)${
+                  : `${d4 ? "Registros deste passo" : `${counts.entered.toLocaleString("pt-BR")} registro(s)`}${
                       tabCount > logs.rows.length
                         ? ` · exibindo os ${logs.rows.length} mais recentes`
                         : ""
@@ -234,7 +234,7 @@ export function LogsModal({
                         active
                           ? "bg-[var(--color-primary-soft)] text-[var(--brand-primary)]"
                           : "bg-muted text-muted-foreground",
-                        d4 && "d4-fxl-count",
+                        d4 && "d4-count",
                       )}
                     >
                       {t.count}
@@ -451,6 +451,7 @@ function EmptyState({
   onLoadMore?: () => void
   loadingMore?: boolean
 }) {
+  const d4 = useUiD4Active()
   const showLoadMore = Boolean((hasQuery || !categoryEmpty) && canLoadMore && onLoadMore)
   return (
     <div className="flex min-h-full flex-1 flex-col items-center justify-center gap-2 px-5 py-8 text-center">
@@ -463,7 +464,9 @@ function EmptyState({
             ? "Nenhum registro para esta busca nos carregados."
             : "Nenhum registro para esta busca."
           : categoryEmpty
-            ? "Nenhum registro nesta categoria."
+            ? d4
+              ? "Nenhum contato passou por esta saída no período."
+              : "Nenhum registro nesta categoria."
             : canLoadMore
               ? "Os registros desta categoria não estão nesta página."
               : "Não foi possível localizar os registros desta categoria."}

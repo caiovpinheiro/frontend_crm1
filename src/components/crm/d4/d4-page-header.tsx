@@ -50,6 +50,12 @@ export interface D4PageHeaderProps {
   className?: string;
   /** Marca o cabeçalho como o fixo da página (padrão: sim). */
   sticky?: boolean;
+  /**
+   * Cabeçalho de detalhe (protótipo `.m1-a-head`: editor de fluxo, editor do agente): título em cima e
+   * `subtitle` (selos, gatilho, números) numa linha própria embaixo; botões na ordem
+   * ferramentas · ação primária · ⋯ (ex.: Simular · Salvar · ⋯).
+   */
+  detail?: boolean;
 }
 
 function has(node: React.ReactNode): boolean {
@@ -59,7 +65,7 @@ function has(node: React.ReactNode): boolean {
 /**
  * API: title, subtitle, hint (frase → dica), back{href,label}, accessory (seletor, ex.: funil), accessoryEnd, accessoryFills,
  * center (busca + Filtrar), globalSearch, period, tools, modes, extras, tabs, menu, primary,
- * secondaryAction, as, className, sticky. Lugar sem conteúdo não existe.
+ * secondaryAction, as, className, sticky, detail (título em cima, resumo embaixo). Lugar sem conteúdo não existe.
  *
  * Cabeçalho de página da nova interface (protótipo `.page-head`): numa linha só no
  * computador — [voltar] título + resumo + acessório, abas, e à direita busca, período,
@@ -89,6 +95,7 @@ export function D4PageHeader({
   as: Tag = "div",
   className,
   sticky = true,
+  detail = false,
 }: D4PageHeaderProps) {
   const ref = React.useRef<HTMLDivElement>(null);
   usePublishStickyChromeHeight(ref);
@@ -100,7 +107,7 @@ export function D4PageHeader({
 
   return (
     <D4ActiveFiltersSlot.Provider value={row}>
-      <Tag ref={ref as React.Ref<never>} {...stickyAttr} className={cn("d4-ph", className)}>
+      <Tag ref={ref as React.Ref<never>} {...stickyAttr} className={cn("d4-ph", className)} data-d4-detail={detail ? "" : undefined}>
         <div className="d4-ph-main">
           <div className="d4-ph-id" data-fills={accessoryFills ? "" : undefined}>
             {back ? (
@@ -108,11 +115,23 @@ export function D4PageHeader({
                 <IconChevronLeft aria-hidden />
               </Link>
             ) : null}
-            <h1 className="d4-page-title d4-ph-title" title={hint}>
-              {title}
-            </h1>
-            {hint ? <p className="d4-sr">{hint}</p> : null}
-            {has(subtitle) ? <p className="d4-ph-sub">{subtitle}</p> : null}
+            {detail ? (
+              <div className="d4-ph-hm">
+                <h1 className="d4-page-title d4-ph-title" title={hint}>
+                  {title}
+                </h1>
+                {hint ? <p className="d4-sr">{hint}</p> : null}
+                {has(subtitle) ? <div className="d4-ph-sub">{subtitle}</div> : null}
+              </div>
+            ) : (
+              <>
+                <h1 className="d4-page-title d4-ph-title" title={hint}>
+                  {title}
+                </h1>
+                {hint ? <p className="d4-sr">{hint}</p> : null}
+                {has(subtitle) ? <p className="d4-ph-sub">{subtitle}</p> : null}
+              </>
+            )}
             {has(accessory) ? (
               <div className="d4-ph-acc" data-end={accessoryEnd ? "" : undefined} data-fills={accessoryFills ? "" : undefined}>
                 {accessory}
@@ -135,8 +154,8 @@ export function D4PageHeader({
                   {tools}
                   {extras}
                   {secondaryAction}
-                  {menu}
-                  {primary}
+                  {detail ? primary : menu}
+                  {detail ? menu : primary}
                 </div>
               ) : null}
             </div>
