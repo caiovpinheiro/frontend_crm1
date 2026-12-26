@@ -129,6 +129,12 @@ function newestTags<T extends { id: string; number?: number }>(tags: T[], limit:
     .slice(0, limit);
 }
 
+const TAG_MODES: { value: "any" | "all" | "none"; label: string }[] = [
+  { value: "any", label: "Contém (qualquer uma)" },
+  { value: "all", label: "Contém todas" },
+  { value: "none", label: "Não contém" },
+];
+
 function TagsChipColumn({
   draft,
   options,
@@ -136,6 +142,7 @@ function TagsChipColumn({
 }: Pick<SectionProps, "draft" | "options" | "setDraftField">) {
   const [q, setQ] = React.useState("");
   const [listOpen, setListOpen] = React.useState(false);
+  const d4 = useUiD4Active();
   const allTags = React.useMemo(() => options?.tags ?? [], [options?.tags]);
   const selectedIds = draft.tagIds ?? [];
   const selected = new Set(selectedIds);
@@ -181,22 +188,35 @@ function TagsChipColumn({
                 : `${selectedIds.length} selecionadas`}
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-1.5">
-          {(
-            [
-              { value: "any" as const, label: "Contém" },
-              { value: "none" as const, label: "Não contém" },
-            ] as const
+        <div className={cn("grid gap-1.5", d4 ? "grid-cols-3" : "grid-cols-2")}>
+          {(d4
+            ? TAG_MODES
+            : ([
+                { value: "any", label: "Contém" },
+                { value: "none", label: "Não contém" },
+              ] as const)
           ).map((option) => {
-            const active = option.value === "none" ? exclude : !exclude;
+            // Nova interface: os 3 modos do protótipo (qualquer uma / todas / não contém).
+            const active = d4
+              ? (draft.tagMode ?? "any") === option.value
+              : option.value === "none"
+                ? exclude
+                : !exclude;
             return (
               <button
                 key={option.value}
                 type="button"
+                aria-pressed={d4 ? active : undefined}
                 onClick={() =>
                   setDraftField(
                     "tagMode",
-                    option.value === "none" ? "none" : undefined,
+                    d4
+                      ? option.value === "any"
+                        ? undefined
+                        : option.value
+                      : option.value === "none"
+                        ? "none"
+                        : undefined,
                   )
                 }
                 className={cn(
@@ -342,11 +362,6 @@ function TagsChipColumn({
   );
 }
 
-const TAG_MODES: { value: "any" | "all" | "none"; label: string }[] = [
-  { value: "any", label: "Contém (qualquer uma)" },
-  { value: "all", label: "Contém todas" },
-  { value: "none", label: "Não contém" },
-];
 
 /** Nova interface: coluna de tags do protótipo (#dlg-b-filtros, .b-f2-c3). */
 function D4TagsColumn({
