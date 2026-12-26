@@ -10,9 +10,9 @@ import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
  * (protótipo `.page-head`): "Inbox" + resumo das filas à esquerda; à direita a
  * busca global (⌘K) e "Nova conversa".
  *
- * A busca global abre a paleta (`D4Cmdk`). O fluxo de nova conversa ainda não
- * existe na nova interface: fica no lugar do protótipo, desligado, com a dica
- * dizendo isso (pendência do relatório; não inventa ação).
+ * A busca global abre a paleta (`D4Cmdk`). "Nova conversa" fica no lugar do
+ * protótipo, desligado, com a dica "Dado pendente": a Inbox clássica não tem
+ * fluxo de iniciar conversa (número/contato, canal, template) para reaproveitar.
  */
 export function InboxPageHeadD4({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
@@ -27,7 +27,7 @@ export function InboxPageHeadD4({ title, subtitle }: { title: string; subtitle?:
           type="button"
           className="d4-btn d4-btn-primary d4-ix-new"
           disabled
-          title="Nova conversa: ainda não disponível na nova interface"
+          title="Dado pendente: iniciar uma conversa ainda não tem fluxo no CRM"
         >
           <IconPlus aria-hidden />
           <span>Nova conversa</span>
