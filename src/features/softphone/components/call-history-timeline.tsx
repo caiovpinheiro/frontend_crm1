@@ -201,7 +201,7 @@ export function CallHistoryTimeline({
         onRetry={() => void refetch()}
         stats={stats}
         toolbar={d4Toolbar}
-        filtering={Boolean(search?.trim() || externalFilters.direction || externalFilters.status)}
+        filtering={Boolean(search?.trim() || externalFilters.direction || externalFilters.status || externalFilters.dateFrom || externalFilters.dateTo)}
         onClearFilters={() => onClearFilters?.()}
         page={page}
         lastPage={lastPage}

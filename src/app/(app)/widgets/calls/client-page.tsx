@@ -19,7 +19,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { IconPhone, IconRefresh, IconSettings } from "@tabler/icons-react";
+import { IconCalendarEvent, IconPhone, IconRefresh, IconSettings } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { AppLoading } from "@/components/crm/app-loading";
@@ -37,6 +37,8 @@ import { syncCalls } from "@/features/softphone/api/extensions";
 import { useRouter } from "next/navigation";
 import { D4CardSkeleton, D4Menu, D4State } from "@/components/crm/d4";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4Period, D4_PERIOD_PRESET_KEYS_90 } from "@/components/crm/d4/d4-period";
+import { todayIso, triggerLabel } from "@/components/crm/d4/d4-period-presets";
 import { CallsSubtitleD4, CallsToolbarD4, segmentOf } from "@/features/softphone/components/calls-d4";
 
 const noopSubscribe = () => () => {};
@@ -60,6 +62,9 @@ export default function CallsClientPage({ navRail }: CallsClientPageProps = {}) 
   const [filters, setFilters] = useState<CallsFilterState>({});
   const queryClient = useQueryClient();
   const router = useRouter();
+  // Nova interface: "Período" do ⋯ abre o seletor de datas (dateFrom/dateTo dos filtros de sempre).
+  const [periodOpen, setPeriodOpen] = useState(false);
+  const menuWrapRef = useRef<HTMLSpanElement>(null);
   const autoSyncedRef = useRef(false);
 
   // Debounce search → query
@@ -108,11 +113,21 @@ export default function CallsClientPage({ navRail }: CallsClientPageProps = {}) 
             title="Ligações"
             subtitle={<CallsSubtitleD4 enabled={enabled} />}
             menu={
+              <span ref={menuWrapRef} className="d4-cl-menuwrap">
               <D4Menu
                 label="Mais ações de ligações"
                 menuLabel="Ações de ligações"
                 align="end"
                 items={[
+                  {
+                    label: "Período",
+                    icon: IconCalendarEvent,
+                    description: filters.dateFrom || filters.dateTo
+                      ? triggerLabel({ from: filters.dateFrom ?? "", to: filters.dateTo ?? "" }, todayIso(), D4_PERIOD_PRESET_KEYS_90)
+                      : "Todas as datas",
+                    disabled: !enabled,
+                    onSelect: () => setPeriodOpen(true),
+                  },
                   {
                     label: syncMutation.isPending ? "Sincronizando…" : "Sincronizar com a Api4com",
                     icon: IconRefresh,
@@ -123,6 +138,18 @@ export default function CallsClientPage({ navRail }: CallsClientPageProps = {}) 
                   { label: "Configurações do softphone", icon: IconSettings, onSelect: () => router.push("/widgets?configure=calls_history") },
                 ]}
               />
+              <D4Period
+                anchorOnly
+                open={periodOpen}
+                onOpenChange={(next) => {
+                  setPeriodOpen(next);
+                  if (!next) menuWrapRef.current?.querySelector("button")?.focus();
+                }}
+                presets={D4_PERIOD_PRESET_KEYS_90}
+                value={{ from: filters.dateFrom ?? "", to: filters.dateTo ?? "" }}
+                onChange={({ from, to }) => setFilters((f) => ({ ...f, dateFrom: from || undefined, dateTo: to || undefined }))}
+              />
+              </span>
             }
             primary={
               <button type="button" className="d4-btn d4-tk-new" data-d4-cta disabled title="Discador: ainda não existe na nova interface">
