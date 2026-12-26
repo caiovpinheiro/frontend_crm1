@@ -35,6 +35,7 @@ import { KeepCard } from "@/features/keeps/keep-card";
 import { KeepBoard, type KeepBoardSection } from "@/features/keeps/keep-board";
 import { KeepComposer } from "@/features/keeps/keep-composer";
 import { KeepEditorDialog } from "@/features/keeps/keep-editor-dialog";
+import { KeepEditorDialogD4, type KeepNewKindD4 } from "@/features/keeps/keep-editor-dialog-d4";
 import { GOOGLE_KEEP_TUTORIAL_PLAYER } from "@/features/keeps/keep-import-tutorial";
 import { KeepCategoryDialog } from "@/features/keeps/keep-category-dialog";
 import { PageTourButton } from "@/features/product-tour";
@@ -173,6 +174,8 @@ export default function BwipoKeepsClientPage() {
   const [colorFilter, setColorFilter] = useState<string[]>([]);
   const [filterOpen, setFilterOpen] = useState(false);
   const [active, setActive] = useState<KeepNote | null>(null);
+  // Nova interface: nota nova abre a janela do protótipo (Nova nota / Anotar / lista / anexo).
+  const [draft, setDraft] = useState<{ kind: KeepNewKindD4; file?: File } | null>(null);
   const [categoryOpen, setCategoryOpen] = useState(false);
   const [tourScene, setTourScene] = useState<KeepsTourScene | null>(null);
   const importRef = useRef<HTMLInputElement>(null);
@@ -640,6 +643,7 @@ export default function BwipoKeepsClientPage() {
         {folder === "notes" ? (
           <KeepComposer
             variant={d4 ? "d4" : undefined}
+            onOpenEditor={d4 && !categoriesMode ? (kind, file) => setDraft({ kind, file }) : undefined}
             pending={mut.create.isPending}
             categories={categoriesMode ? categories : undefined}
             onCreate={async ({ title, content, file, categoryId }) => {
@@ -814,6 +818,61 @@ export default function BwipoKeepsClientPage() {
           }
         }}
       />
+      {d4 ? (
+        <KeepEditorDialogD4
+          note={active}
+          newKind={active ? null : (draft?.kind ?? null)}
+          newFile={draft?.file ?? null}
+          open={!!active || !!draft}
+          meName={meName}
+          onOpenChange={(v) => {
+            if (!v) {
+              setActive(null);
+              setDraft(null);
+            }
+          }}
+          onSave={async (patch) => {
+            if (!active) return;
+            await mut.patch.mutateAsync({ id: active.id, patch });
+          }}
+          onCreate={async ({ title, content, color, pinned, files }) => {
+            // Mesmas chamadas da barra "Anotar": cria; cor, fixar e anexos vão em seguida.
+            try {
+              const created = await mut.create.mutateAsync({ title, content });
+              if (color || pinned) await mut.patch.mutateAsync({ id: created.note.id, patch: { ...(color ? { color } : {}), ...(pinned ? { pinned } : {}) } });
+              for (const file of files) await mut.attach.mutateAsync({ noteId: created.note.id, file });
+            } catch (err) {
+              toast.error(err instanceof Error ? err.message : "Não foi possível salvar a nota.");
+              throw err;
+            }
+          }}
+          onColor={(color) => {
+            if (!active) return;
+            mut.patch.mutate({ id: active.id, patch: { color } });
+            setActive((prev) => (prev ? { ...prev, color } : prev));
+          }}
+          onPin={(pinned) => {
+            if (!active) return;
+            mut.patch.mutate({ id: active.id, patch: { pinned } });
+            setActive((prev) => (prev ? { ...prev, pinned } : prev));
+          }}
+          onArchive={active && !active.archived && !active.trashed ? () => mut.patch.mutate({ id: active.id, patch: { archived: true } }) : undefined}
+          onRestore={
+            active?.trashed
+              ? () => mut.patch.mutate({ id: active.id, patch: { trashed: false } })
+              : active?.archived
+                ? () => mut.patch.mutate({ id: active.id, patch: { archived: false } })
+                : undefined
+          }
+          onTrash={active ? () => mut.remove.mutate({ id: active.id, forever: active.trashed }) : undefined}
+          trashLabel={active?.trashed ? "Excluir para sempre" : "Mover para a lixeira"}
+          onAttach={async (file) => {
+            if (!active) return;
+            const res = await mut.attach.mutateAsync({ noteId: active.id, file });
+            setActive((prev) => (prev ? { ...prev, attachments: [...prev.attachments, res.attachment] } : prev));
+          }}
+        />
+      ) : (
       <KeepEditorDialog
         note={active}
         open={!!active}
@@ -837,6 +896,7 @@ export default function BwipoKeepsClientPage() {
           );
         }}
       />
+      )}
       {tourScene ? (
         <div
           className="pointer-events-none fixed z-40 flex p-4 pb-40"

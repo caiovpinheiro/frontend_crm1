@@ -31,9 +31,12 @@ export function KeepComposer({
   pending,
   categories,
   variant,
+  onOpenEditor,
 }: {
   /** Nova interface (D4): barra "Anotar alguma coisa…" do protótipo (d4-c2 .c2-quick). */
   variant?: "d4";
+  /** Só D4: os botões da barra abrem a janela de nota do protótipo em vez de abrir a barra. */
+  onOpenEditor?: (kind: "text" | "list" | "file", file?: File) => void;
   onCreate: (input: {
     title: string;
     content: KeepDoc;
@@ -118,14 +121,19 @@ export function KeepComposer({
         type="file"
         className="hidden"
         onChange={(e) => {
-          fileHold.current = e.target.files?.[0] ?? null;
+          const picked = e.target.files?.[0] ?? null;
           e.target.value = "";
+          if (d4 && onOpenEditor && !open) {
+            if (picked) onOpenEditor("file", picked);
+            return;
+          }
+          fileHold.current = picked;
           setOpen(true);
         }}
       />
       {!open && d4 ? (
         <>
-          <button type="button" className="d4-kp-quick-main" data-d4-kp-new="" onClick={() => setOpen(true)}>
+          <button type="button" className="d4-kp-quick-main" data-d4-kp-new="" onClick={() => (onOpenEditor ? onOpenEditor("text") : setOpen(true))}>
             <IconBulb aria-hidden />
             <span>Anotar alguma coisa…</span>
           </button>
@@ -136,7 +144,7 @@ export function KeepComposer({
             aria-label="Nova lista de tarefas"
             title="Nova lista"
             data-tour="keeps-composer-list"
-            onClick={startList}
+            onClick={() => (onOpenEditor ? onOpenEditor("list") : startList())}
           >
             <IconListCheck aria-hidden />
           </button>

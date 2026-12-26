@@ -1469,6 +1469,8 @@ html.ui-d4 .v2-root {
 }
 /* Keeps D4 no escuro: a cor da nota só tinge o cartão (protótipo .c2-k, 11% da cor). */
 html.ui-d4.v2-dark .d4-kp-card, html.ui-d4 .v2-dark .d4-kp-card { --d4-kp-mix: 22%; }
+/* Editor de nota D4 no escuro: o fundo leva menos da cor (o tom do CRM no escuro já é forte). */
+html.ui-d4.v2-dark .d4-kn, html.ui-d4 .v2-dark .d4-kn { --d4-kn-mix: 20%; }
 /* Entrada de janelas e popovers da D4 (protótipo d4-pop). */
 @keyframes d4-pop-in {
   from { transform: translateY(8px) scale(0.97); opacity: 0; }
