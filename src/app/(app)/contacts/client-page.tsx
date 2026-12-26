@@ -2121,7 +2121,6 @@ export function ConfirmDeleteDialog({ open, count, pending, name, onCancel, onCo
             : "Negócios e conversas desses contatos perdem o vínculo e ficam só com o número.",
           one ? "Os dados do contato são removidos da base." : `Os dados dos ${n} contatos são removidos da base.`,
         ]}
-        icon={<IconTrash size={24} stroke={2} />}
         extra={
           one ? (
             <fieldset className="d4-del-deals" disabled aria-describedby="d4-del-pend">
