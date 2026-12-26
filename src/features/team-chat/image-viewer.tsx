@@ -191,7 +191,7 @@ export function TeamChatImageViewer({
     return createPortal(
       <div className="d4-lb-back" onClick={() => onOpenChange(false)}>
         <div ref={focusPanel} tabIndex={-1} className="d4-lb" role="dialog" aria-modal="true" aria-label={current.name || "Visualizador de imagem"} onClick={(e) => e.stopPropagation()}>
-          <header className="d4-lb-head">
+          <div className="d4-lb-head">
             <div className="d4-lb-who">
               <D4Avatar name={author?.name ?? authorName} seed={author?.id ?? authorName} imageUrl={author?.avatarUrl ?? undefined} size="md" srLabel={false} />
               <div>
@@ -249,7 +249,7 @@ export function TeamChatImageViewer({
               </a>
               {tool("Fechar", <IconX aria-hidden />, () => onOpenChange(false))}
             </div>
-          </header>
+          </div>
           <div className="d4-lb-body">
             {multi ? (
               <button type="button" className="d4-btn d4-lb-nav" data-variant="icon" aria-label="Imagem anterior" onClick={() => onIndexChange((safeIndex - 1 + count) % count)}>

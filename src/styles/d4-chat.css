@@ -278,7 +278,7 @@
   .ui-d4 .d4-chat-find > .d4-search, .ui-d4 .d4-chat-findbar > .d4-search { height: 44px; }
   .ui-d4 .d4-chat-find > .d4-chat-find-more { width: 44px; height: 44px; }
   .ui-d4 .d4-cm-stack { max-width: 100%; }
-  .ui-d4 .d4-chat-aside { inset: 0; width: auto; border-radius: 0; }
+  .ui-d4 .d4-chat-aside { inset: 0; z-index: 80; width: auto; border-radius: 0; }
 }
 
 /* ═══ Toque: alvos de 44px; o ⋯ da mensagem fica à vista (o toque longo também abre) ═══ */
@@ -431,7 +431,7 @@
 .ui-d4 .d4-dp-n { font-weight: 400; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-dp-sub { margin: 4px 0 2px; font: var(--d-type-meta); color: var(--muted-foreground); }
 .ui-d4 .d4-dp-none { margin: 0; font: var(--d-type-dense); color: var(--muted-foreground); }
-.ui-d4 .d4-dp-mems { display: flex; flex-direction: column; gap: 2px; max-height: 200px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.ui-d4 .d4-dp-mems { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .ui-d4 .d4-dp-mems > li { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 2px 4px; }
 .ui-d4 .d4-dp-mems > li > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--d-type-dense); }
 .ui-d4 .d4-dp-role { flex: none; font: var(--d-type-meta); color: var(--muted-foreground); }
