@@ -2,6 +2,9 @@
    Indicadores, barra, cartão por dia, linha da ligação e detalhe. Cores, raios e tipo pelos tokens. */
 
 .ui-d4 .d4-cl-page { gap: 12px; }
+/* rodapé da paginação no fim da lista, como no protótipo: o sticky da peça grudava 72 px acima do pé
+   (o padding-bottom de .d4-tk-page recua a área do sticky) e as linhas passavam por baixo dele */
+.ui-d4 .d4-cl-page > .d4-lp-foot { position: static; }
 .ui-d4 .d4-cl-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 2px; }
 .ui-d4 .d4-cl-scope { display: flex; align-items: flex-start; gap: 6px; margin: -8px 0 0 0; color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-cl-scope > svg { width: 16px; height: 16px; flex: none; margin-top: 0; }
