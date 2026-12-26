@@ -49,14 +49,14 @@ describe("useConfirm (D4)", () => {
     expect(d.getAttribute("aria-labelledby")).toBeTruthy();
     expect(btn("Cancelar").dataset.d4Role).toBe("cancel");
     expect(btn("Confirmar").dataset.d4Variant).toBe("primary");
-    expect(d.querySelector('[data-d4-part="dlg-close"]')).toBeNull();
+    expect(d.querySelector('[data-d4-part="dlg-close"]')).not.toBeNull();
     fireEvent.click(btn("Confirmar"));
     await flush();
     expect(settled).toHaveBeenCalledWith(true);
     expect(dlg()).toBeNull();
   });
 
-  it("destrutivo: alertdialog, ícone, lista, foco marcado em Cancelar, fora não fecha, Esc cancela", async () => {
+  it("destrutivo: alertdialog, sem ícone, lista, foco marcado em Cancelar, fora não fecha, Esc cancela", async () => {
     const { settled } = await ask({
       title: "Excluir agente?", description: "Tem certeza.", destructive: true, confirmLabel: "Excluir",
       consequences: ["Apaga as conversas.", "Não dá para desfazer."],
@@ -64,7 +64,8 @@ describe("useConfirm (D4)", () => {
     const d = dlg()!;
     expect(d.getAttribute("role")).toBe("alertdialog");
     expect(d.querySelectorAll('[data-d4-part="confirm-list"] li')).toHaveLength(2);
-    expect(d.querySelector('[data-d4-part="confirm-ic"]')).not.toBeNull();
+    expect(d.querySelector('[data-d4-part="confirm-ic"]')).toBeNull();
+    expect(d.querySelector('[data-d4-part="dlg-head"] svg')).toBeNull();
     expect(btn("Cancelar").hasAttribute("data-autofocus")).toBe(true);
     expect(btn("Cancelar").dataset.d4Role).toBeUndefined();
     expect(btn("Excluir").dataset.d4Variant).toBe("danger");
@@ -74,6 +75,34 @@ describe("useConfirm (D4)", () => {
     esc();
     await flush();
     expect(settled).toHaveBeenCalledWith(false);
+  });
+
+  it.each([false, true])("X no canto (Fechar) fecha como Cancelar (destrutivo: %s)", async (destructive) => {
+    const { settled } = await ask({ title: "Excluir agente?", description: "Tem certeza.", destructive, confirmLabel: "Excluir" });
+    const x = screen.getByRole("button", { name: "Fechar" });
+    expect(x.dataset.d4Part).toBe("dlg-close");
+    // Clique de verdade: pointerdown (libera a trava do 1º gesto) e click.
+    fireEvent.pointerDown(x);
+    fireEvent.click(x);
+    await flush();
+    expect(settled).toHaveBeenCalledWith(false);
+    expect(dlg()).toBeNull();
+  });
+
+  it("X travado enquanto a ação roda", async () => {
+    let done!: () => void;
+    const action = vi.fn(() => new Promise<void>((r) => { done = r; }));
+    const { settled } = await ask({ title: "Excluir?", destructive: true, confirmLabel: "Excluir", action });
+    fireEvent.click(btn("Excluir"));
+    await flush();
+    const x = screen.getByRole("button", { name: "Fechar" });
+    expect(x.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.pointerDown(x);
+    fireEvent.click(x);
+    await flush();
+    expect(settled).not.toHaveBeenCalled();
+    await act(async () => { done(); });
+    expect(settled).toHaveBeenCalledWith(true);
   });
 
   it("typeToConfirm: só libera ao digitar o texto, e Enter confirma", async () => {

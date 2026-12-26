@@ -100,10 +100,17 @@
 }
 
 /* ═══ Confirmação (ui/confirm-d4.tsx; AlertDialog direto ganha só a pele de botão e o foco) ═══
-   Protótipo: .confirm-list d4.html:565-567, dialog alertdialog d4.html:1055-1074. */
-.ui-d4 [data-d4-part="confirm-stack"] { display: flex; align-items: flex-start; gap: 16px; }
-.ui-d4 [data-d4-part="confirm-text"] { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
-.ui-d4 [data-d4-part="confirm-ic"] { display: grid; flex: none; width: 48px; height: 48px; place-items: center; border-radius: 16px; background: var(--status-danger-soft); color: var(--status-danger-fg); }
+   Protótipo: .confirm-list d4.html:565-567; janela: confirmDlg de d4-ag.js (título, texto, X, Cancelar e ação). */
+/* Sem ícone e com X, como confirmDlg (d4-ag.js): o texto vai até 68px da borda (24 + X de 40 com -8 de margem + 12 de vão). */
+.ui-d4 [data-d4-confirm] [data-d4-part="dlg-flow"]:has(> [data-d4-part="dlg-close"]) [data-d4-part="dlg-head"] { padding-right: 68px; }
+/* Sem nada entre o texto e os botões: 8 + 16 = 24px, como .dlg-head + .dlg-foot (o vão de 16 do dlg-flow sai). Botão sem borda, como .btn. */
+.ui-d4 [data-d4-confirm] [data-d4-part="dlg-head"] + [data-d4-part="dlg-close"] + [data-d4-part="dlg-foot"] { margin-top: -16px; }
+.ui-d4 [data-d4-confirm] [data-d4-part="dlg-foot"] > .d4-btn-p[data-d4-variant] { border-width: 0; }
+/* Celular: no protótipo a alça da folha (.dlg::before, 8 + 4px) empurra o cabeçalho 12px para baixo. X de 44px centrado no do protótipo. */
+@media (max-width: 760px) {
+  .ui-d4 [data-d4-confirm] [data-d4-part="dlg-flow"] [data-d4-part="dlg-head"] { padding-top: 36px; }
+  .ui-d4 [data-d4-confirm] [data-d4-part="dlg-close"] { top: 26px; }
+}
 .ui-d4 [data-d4-part="confirm-list"] { display: grid; gap: 8px; margin: 0; padding: 14px 16px; border-radius: 16px; background: var(--status-danger-soft); list-style: none; font: var(--d-type-body); }
 .ui-d4 [data-d4-part="confirm-list"] > li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
 .ui-d4 [data-d4-part="confirm-list"] > li > svg { flex: none; margin-top: 2px; color: var(--status-danger-fg); }
