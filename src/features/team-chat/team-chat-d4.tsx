@@ -35,6 +35,7 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Avatar, D4ContextMenu, D4Menu, D4Skeleton, D4State, type D4MenuItem } from "@/components/crm/d4";
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 
 import {
@@ -59,19 +60,6 @@ export function unreadSubtitle(total: number): string {
 }
 
 const membersText = (n: number) => `${n} ${n === 1 ? "membro" : "membros"}`;
-
-/** Busca global do cabeçalho: o ⌘K é peça da casca (lote G); aqui fica no lugar, desligado. */
-function CmdkSlot() {
-  return (
-    <button type="button" className="d4-search d4-ix-cmdk" disabled title="Busca global: ainda não disponível na nova interface">
-      <IconSearch aria-hidden />
-      <span>Buscar ou ir para…</span>
-      <kbd className="d4-ix-kbd" aria-hidden="true">
-        ⌘K
-      </kbd>
-    </button>
-  );
-}
 
 type Row =
   | { key: string; kind: "group"; room: TeamChatRoom; favId: string; at: number; unread: number; name: string; muted: boolean; roomId: string }
@@ -125,7 +113,7 @@ export function TeamChatD4(p: TeamChatD4Props) {
       sticky={false}
       title="Bwipo Chat"
       subtitle={unreadSubtitle(unreadTotal)}
-      globalSearch={<CmdkSlot />}
+      globalSearch={<D4Cmdk />}
     />
   );
 
