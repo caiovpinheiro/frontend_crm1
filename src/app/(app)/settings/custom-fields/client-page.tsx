@@ -20,8 +20,11 @@ import {
   IconHash,
   IconLayoutList,
   IconLetterT,
+  IconKeyboard,
   IconLink,
   IconList,
+  IconListCheck,
+  IconSquareCheck,
   IconLoader2,
   IconMail,
   IconPencil,
@@ -63,10 +66,12 @@ import {
   type SettingsFilterGroup,
 } from "@/components/crm/settings-filter-bar";
 import { listTableHeadRowClass } from "@/components/crm/sortable-header";
-import { FormDialog } from "@/components/ui/form-dialog";
+import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import { D4Badge, D4SettingsCard, D4State } from "@/components/crm/d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
-import { D4Switch } from "@/components/crm/d4/d4-field-controls";
+import { D4Checkbox, D4Section, D4Switch } from "@/components/crm/d4/d4-field-controls";
+import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
+import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4CfgRefresh, D4CfgSeg, D4CfgToolbar, pendingTitle } from "@/components/crm/d4/d4-config-j2";
 
 import {
@@ -117,6 +122,33 @@ const TYPE_ICONS: Record<string, React.ReactNode> = {
   EMAIL: <IconMail size={13} strokeWidth={2.2} />,
   PHONE: <IconPhone size={13} strokeWidth={2.2} />,
   DOCUMENT: <IconPaperclip size={13} strokeWidth={2.2} />,
+};
+
+// D4: nomes e ícones dos tipos como no protótipo (d4-s2.js FTYPE).
+const D4_TYPE_LABEL: Record<string, string> = {
+  TEXT: "Texto",
+  SELECT: "Lista de opções",
+  MULTI_SELECT: "Várias opções",
+  NUMBER: "Número",
+  DATE: "Data",
+  BOOLEAN: "Sim ou não",
+  URL: "Link",
+  EMAIL: "E-mail",
+  PHONE: "Telefone",
+  DOCUMENT: "Documento",
+};
+
+const D4_TYPE_ICONS: Record<string, React.ReactNode> = {
+  TEXT: <IconForms />,
+  NUMBER: <IconHash />,
+  DATE: <IconCalendar />,
+  SELECT: <IconList />,
+  MULTI_SELECT: <IconListCheck />,
+  BOOLEAN: <IconSquareCheck />,
+  URL: <IconLink />,
+  EMAIL: <IconMail />,
+  PHONE: <IconPhone />,
+  DOCUMENT: <IconPaperclip />,
 };
 
 // grid: handle | Campo (2fr) | Slug | Tipo | Inbox | Negócio | Ações
@@ -335,6 +367,14 @@ function CustomFieldsPage() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Não foi possível salvar o campo."),
   });
 
+  // D4: "no cartão" na linha vem da extensão de card (mesma lista da aba Extensão).
+  const { data: cardExt } = useQuery({
+    queryKey: ["custom-fields-card-extension"],
+    queryFn: fetchExtension,
+    enabled: d4,
+  });
+  const cardIds = new Set((cardExt ?? []).map((f) => f.id));
+
   // D4: contagem de cada entidade no filtro do cartão (protótipo "Negócios 43 · Contatos 3").
   const otherEntity: EntityTab = activeEntity === "deal" ? "contact" : "deal";
   const { data: otherFields } = useQuery({
@@ -371,6 +411,7 @@ function CustomFieldsPage() {
     if (!slots) return;
     slots.setActions(
       <div className="flex items-center gap-2">
+        {d4 ? null : (
         <PageSegmentedControl
           items={[
             { value: "fields", label: "Campos" },
@@ -382,6 +423,7 @@ function CustomFieldsPage() {
           size="compact"
           aria-label="Modo de exibição"
         />
+        )}
         {mode !== "extension" && !(d4 && mode === "fields") ? (
           <PageSegmentedControl
             items={[
@@ -421,12 +463,42 @@ function CustomFieldsPage() {
     return () => slots.setActions(null);
   }, [slots, activeEntity, mode, resetFilters, d4]);
 
+  // D4: Campos, Grupos e Extensão viram o seletor da tela, acima do conteúdo (fora do cabeçalho comum).
+  const modeSeg = d4 ? (
+    <D4CfgToolbar>
+      <D4CfgSeg
+        label="Visão"
+        value={mode}
+        onChange={(v) => setMode(v)}
+        items={[
+          { value: "fields", label: "Campos", icon: <IconForms aria-hidden /> },
+          { value: "groups", label: "Grupos", icon: <IconStack2 aria-hidden /> },
+          { value: "extension", label: "Extensão do cartão", icon: <IconLayoutList aria-hidden /> },
+        ]}
+      />
+    </D4CfgToolbar>
+  ) : null;
+
   if (mode === "groups") {
-    return <CustomFieldGroupsManager entity={activeEntity} />;
+    return d4 ? (
+      <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3.5">
+        {modeSeg}
+        <CustomFieldGroupsManager entity={activeEntity} />
+      </div>
+    ) : (
+      <CustomFieldGroupsManager entity={activeEntity} />
+    );
   }
 
   if (mode === "extension") {
-    return <CardExtensionManager />;
+    return d4 ? (
+      <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3.5">
+        {modeSeg}
+        <CardExtensionManager />
+      </div>
+    ) : (
+      <CardExtensionManager />
+    );
   }
 
   const fieldDialogs = (
@@ -476,16 +548,6 @@ function CustomFieldsPage() {
     // tipo, nome, tipo e identificador, onde aparece e as ações. Os KPIs
     // viram a linha de contexto (o filtro do cabeçalho filtra por eles).
     const entityName = activeEntity === "deal" ? "Negócio" : "Contato";
-    const meta = fields.length
-      ? [
-          `${fields.length} ${fields.length === 1 ? "campo" : "campos"} de ${entityName.toLowerCase()}`,
-          `${inboxCount} no painel da Inbox`,
-          activeEntity === "deal" ? `${dealCount} no painel do negócio` : "",
-          requiredCount ? `${requiredCount} ${requiredCount === 1 ? "obrigatório" : "obrigatórios"}` : "",
-        ]
-          .filter(Boolean)
-          .join(" · ")
-      : `Nenhum campo de ${entityName.toLowerCase()} ainda`;
     const newBtn = (
       <button type="button" className="d4-btn d4-btn-primary" onClick={() => setCreateOpen(true)}>
         <IconPlus aria-hidden />
@@ -495,6 +557,7 @@ function CustomFieldsPage() {
     const filtering = filtered.length !== fields.length;
     return (
       <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3.5">
+        {modeSeg}
         <D4SettingsCard
           icon={IconForms}
           title="Campos personalizados"
@@ -527,8 +590,6 @@ function CustomFieldsPage() {
                 },
               ]}
             />
-            <span className="d4-j2-spacer" />
-            <span className="d4-meta">{meta}</span>
           </D4CfgToolbar>
           {isLoading ? (
             <D4State kind="loading" icon={IconForms} title="Carregando campos" headingLevel={3} />
@@ -564,11 +625,12 @@ function CustomFieldsPage() {
                       aria-label={`Campos de ${entityName.toLowerCase()}, na ordem em que aparecem`}
                     >
                       {filtered.map((field, index) => {
-                        const typeLabel = TYPES.find((t) => t.value === field.type)?.label ?? field.type;
+                        const typeLabel = D4_TYPE_LABEL[field.type] ?? field.type;
                         const opts =
                           (field.type === "SELECT" || field.type === "MULTI_SELECT") && field.options?.length
                             ? ` · ${field.options.length} ${field.options.length === 1 ? "opção" : "opções"}`
                             : "";
+                        const onCard = cardIds.has(field.id);
                         const showVis = field.entity === "deal" || field.entity === "contact";
                         return (
                           <Draggable key={field.id} draggableId={field.id} index={index} isDragDisabled={filtering}>
@@ -578,6 +640,17 @@ function CustomFieldsPage() {
                                 {...drag.draggableProps}
                                 className="d4-sfield d4-j2-field"
                                 data-d4-dragging={snapshot.isDragging ? "" : undefined}
+                                tabIndex={0}
+                                aria-label={`${field.label}, posição ${index + 1} de ${filtered.length}.${filtering ? "" : " Alt e seta para cima ou para baixo muda a ordem."}`}
+                                onKeyDown={(e) => {
+                                  // Protótipo: Alt + ↑ ↓ com a linha em foco (a mesma gravação do arraste).
+                                  if (e.target !== e.currentTarget || !e.altKey || filtering) return;
+                                  if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+                                  e.preventDefault();
+                                  const delta = e.key === "ArrowUp" ? -1 : 1;
+                                  if (index + delta < 0 || index + delta >= filtered.length) return;
+                                  moveField(index, delta);
+                                }}
                               >
                                 <span
                                   {...drag.dragHandleProps}
@@ -588,17 +661,14 @@ function CustomFieldsPage() {
                                   <IconGripVertical aria-hidden />
                                 </span>
                                 <span className="d4-scard-ic" aria-hidden>
-                                  {TYPE_ICONS[field.type] ?? <IconLetterT />}
+                                  {D4_TYPE_ICONS[field.type] ?? <IconForms />}
                                 </span>
-                                <span className="d4-sfield-t">
-                                  <span className="d4-stag">
-                                    <button type="button" className="d4-list-name-btn d4-scell-name" onClick={() => setEditItem(field)}>
-                                      {field.label}
-                                    </button>
-                                  </span>
-                                  <span className="d4-meta">
+                                <span className="d4-sfield-t d4-j2-field-t">
+                                  <span className="d4-j2-fname">{field.label}</span>
+                                  <span className="d4-meta" title={`Identificador: ${field.name}`}>
                                     {typeLabel}
-                                    {opts} · <code className="d4-sfield-slug">{field.name}</code>
+                                    {opts}
+                                    {onCard ? " · no cartão" : ""}
                                   </span>
                                   {showVis ? (
                                     <span className="d4-sfield-vis" role="group" aria-label={`Onde ${field.label} aparece`}>
@@ -690,10 +760,16 @@ function CustomFieldsPage() {
                   )}
                 </Droppable>
               </DragDropContext>
-              <p className="d4-meta">
-                {filtering
-                  ? "Com busca ou filtro ativo a ordem não muda. Limpe-os para arrastar."
-                  : "Arraste pela alça para mudar a ordem em que os campos aparecem."}
+              <p className="d4-meta d4-j2-kbd-hint">
+                {filtering ? (
+                  "Com busca ou filtro ativo a ordem não muda. Limpe-os para arrastar."
+                ) : (
+                  <>
+                    <IconKeyboard aria-hidden />
+                    Arraste pela alça ou use <kbd className="d4-j2-kbd">Alt</kbd> + <kbd className="d4-j2-kbd">↑</kbd>{" "}
+                    <kbd className="d4-j2-kbd">↓</kbd> com o campo em foco.
+                  </>
+                )}
               </p>
             </>
           )}
@@ -1866,21 +1942,282 @@ function AlternativesEditor({
   );
 }
 
-export function FieldFormDialog({
-  open,
-  onOpenChange,
-  mode,
-  initial,
-  defaultEntity = "deal",
-  onSaved,
-}: {
+type FieldFormDialogProps = {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   mode: "create" | "edit";
   initial?: CustomFieldItem;
   defaultEntity?: string;
   onSaved: () => void;
-}) {
+};
+
+/** Novo/Editar campo: na nova interface, a janela do protótipo; na clássica, a de sempre. */
+export function FieldFormDialog(props: FieldFormDialogProps) {
+  const d4 = useUiD4Active();
+  return d4 ? <FieldFormDialogD4 {...props} /> : <FieldFormDialogClassic {...props} />;
+}
+
+const D4_ENTITY: Record<string, { title: string; article: string }> = {
+  deal: { title: "Negócios", article: "um negócio" },
+  contact: { title: "Contatos", article: "um contato" },
+  product: { title: "Produtos", article: "um produto" },
+};
+
+function slugify(v: string) {
+  return v
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .replace(/_+/g, "_");
+}
+
+type FieldDraft = {
+  name: string;
+  label: string;
+  type: string;
+  entity: string;
+  required: boolean;
+  optionsText: string;
+  inbox: boolean;
+  panel: boolean;
+  /** `null` = segue a extensão de card do servidor. */
+  card: boolean | null;
+};
+
+function fieldDraft(initial: CustomFieldItem | undefined, entity: string): FieldDraft {
+  return {
+    name: initial?.name ?? "",
+    label: initial?.label ?? "",
+    type: initial?.type ?? "TEXT",
+    entity: initial?.entity ?? entity,
+    required: initial?.required ?? false,
+    optionsText: (initial?.options ?? []).join("\n"),
+    inbox: initial?.showInInboxLeadPanel ?? false,
+    panel: initial?.showInDealPanel ?? false,
+    card: null,
+  };
+}
+
+/**
+ * Janela do campo na nova interface (protótipo d4-s2.js fieldDialog): Nome, Tipo,
+ * opções e as caixas com descrição. O que só o CRM tem (identificador, entidade)
+ * fica em "Mais opções", recolhido. "Mostrar no cartão" grava na extensão de card.
+ */
+function FieldFormDialogD4({ open, onOpenChange, mode, initial, defaultEntity = "deal", onSaved }: FieldFormDialogProps) {
+  const queryClient = useQueryClient();
+  const [d, setD] = React.useState<FieldDraft>(() => fieldDraft(initial, defaultEntity));
+  const [tried, setTried] = React.useState(false);
+  // Reabrir começa do zero (ajuste no render, sem efeito).
+  const [wasOpen, setWasOpen] = React.useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setD(fieldDraft(initial, defaultEntity));
+      setTried(false);
+    }
+  }
+  const set = <K extends keyof FieldDraft>(k: K, v: FieldDraft[K]) => setD((p) => ({ ...p, [k]: v }));
+
+  const cardOk = d.entity === "deal" || d.entity === "contact";
+  const ext = useQuery({
+    queryKey: ["custom-fields-card-extension"],
+    queryFn: fetchExtension,
+    enabled: open && cardOk,
+  });
+  const extIds = (ext.data ?? []).map((f) => f.id);
+  const onCardNow = !!initial && extIds.includes(initial.id);
+  const card = d.card ?? onCardNow;
+
+  const showOptions = d.type === "SELECT" || d.type === "MULTI_SELECT";
+  const options = d.optionsText
+    .split("\n")
+    .map((o) => o.trim())
+    .filter(Boolean);
+  const nameErr = tried && !d.label.trim() ? "Dê um nome ao campo." : undefined;
+  const optsErr = tried && showOptions && options.length === 0 ? "Adicione pelo menos uma opção." : undefined;
+  const inboxOk = d.entity === "contact" || d.entity === "deal";
+  const ent = D4_ENTITY[d.entity] ?? D4_ENTITY.deal;
+
+  const mutation = useMutation({
+    mutationFn: async () => {
+      const data = {
+        label: d.label.trim(),
+        type: d.type,
+        options: showOptions ? options : [],
+        required: d.required,
+        ...(inboxOk ? { showInInboxLeadPanel: d.inbox } : {}),
+        ...(d.entity === "deal" ? { showInDealPanel: d.panel } : {}),
+      };
+      let id = initial?.id;
+      if (mode === "create") {
+        const created = (await createField({ ...data, name: d.name, entity: d.entity })) as { id?: string } | null;
+        id = created?.id;
+      } else if (initial) {
+        await updateField(initial.id, data);
+      }
+      if (cardOk && id && d.card !== null && d.card !== onCardNow) {
+        await saveExtension(d.card ? [...extIds, id] : extIds.filter((x) => x !== id));
+      }
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["custom-fields-card-extension"] });
+      onSaved();
+    },
+  });
+
+  const formId = mode === "create" ? "d4-field-form-create" : "d4-field-form-edit";
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      busy={mutation.isPending}
+      size="md"
+      title={mode === "create" ? `Novo campo em ${ent.title}` : "Editar campo"}
+      description={mode === "create" ? "O campo entra no fim da lista. Depois é só reordenar." : undefined}
+      footer={
+        <>
+          <ButtonGlass variant="glass" type="button" className={formDialogCancelClass} onClick={() => onOpenChange(false)}>
+            Cancelar
+          </ButtonGlass>
+          <ButtonGlass
+            variant="primary"
+            type="submit"
+            form={formId}
+            className={formDialogPrimaryClass}
+            aria-disabled={mutation.isPending || undefined}
+          >
+            {mutation.isPending ? "Salvando…" : mode === "create" ? "Adicionar campo" : "Salvar"}
+          </ButtonGlass>
+        </>
+      }
+    >
+      <form
+        id={formId}
+        className="flex flex-col gap-5"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (mutation.isPending) return;
+          setTried(true);
+          if (!d.label.trim() || (showOptions && options.length === 0)) return;
+          mutation.mutate();
+        }}
+      >
+        <D4Field label="Nome do campo" error={nameErr}>
+          <D4Input
+            value={d.label}
+            onChange={(e) => set("label", e.target.value)}
+            placeholder="Ex.: Segmento"
+            autoComplete="off"
+            autoFocus
+          />
+        </D4Field>
+        <D4Field label="Tipo">
+          <D4Select
+            options={TYPES.map((t) => ({ value: t.value, label: D4_TYPE_LABEL[t.value] ?? t.label, icon: D4_TYPE_ICONS[t.value] }))}
+            value={d.type}
+            onValueChange={(v) => set("type", v)}
+          />
+        </D4Field>
+        {showOptions ? (
+          <D4Field label="Opções" required error={optsErr} hint="Uma por linha, na ordem em que devem aparecer.">
+            <D4Textarea
+              rows={4}
+              value={d.optionsText}
+              placeholder="Uma opção por linha"
+              onChange={(e) => set("optionsText", e.target.value)}
+            />
+          </D4Field>
+        ) : null}
+        <div className="d4-j2-checks">
+          <D4Checkbox
+            label="Obrigatório"
+            description={`Quem criar ou editar ${ent.article} precisa preencher.`}
+            checked={d.required}
+            onChange={(e) => set("required", e.target.checked)}
+          />
+          {cardOk ? (
+            <D4Checkbox
+              label="Mostrar no cartão"
+              description="O valor aparece no cartão do negócio, no pipeline."
+              checked={card}
+              disabled={ext.isLoading || ext.isError}
+              title={ext.isError ? "Não foi possível ler a extensão de card. Tente de novo mais tarde." : undefined}
+              onChange={(e) => set("card", e.target.checked)}
+            />
+          ) : null}
+          {inboxOk ? (
+            <D4Checkbox
+              label="Mostrar na Inbox"
+              description="O campo aparece no painel do contato, ao lado da conversa, e pode ser editado ali."
+              checked={d.inbox}
+              onChange={(e) => set("inbox", e.target.checked)}
+            />
+          ) : null}
+          {d.entity === "deal" ? (
+            <D4Checkbox
+              label="Mostrar no painel do negócio"
+              description="O campo aparece no painel e na página do negócio."
+              checked={d.panel}
+              onChange={(e) => set("panel", e.target.checked)}
+            />
+          ) : null}
+        </div>
+        <D4Section title="Mais opções" summary={mode === "edit" ? d.name : undefined} headingLevel={3}>
+          <div className="d4-j2-more">
+            <D4Field
+              label="Identificador"
+              optional={mode === "create"}
+              disabled={mode === "edit"}
+              hint={mode === "create" ? "Usado na importação e nas integrações. Vazio, nasce do nome." : "Não muda depois de criado."}
+            >
+              <D4Input
+                value={d.name}
+                onChange={(e) => set("name", slugify(e.target.value))}
+                placeholder="Ex.: segmento"
+                autoComplete="off"
+                spellCheck={false}
+                className="font-mono"
+              />
+            </D4Field>
+            <D4Field
+              label="Entidade"
+              disabled={mode === "edit"}
+              hint={mode === "edit" ? "Não muda depois de criado." : "Onde o campo é preenchido."}
+            >
+              <D4Select
+                options={[
+                  { value: "deal", label: "Negócio" },
+                  { value: "contact", label: "Contato" },
+                  { value: "product", label: "Produto/Serviço" },
+                ]}
+                value={d.entity}
+                disabled={mode === "edit"}
+                onValueChange={(v) => set("entity", v)}
+              />
+            </D4Field>
+          </div>
+        </D4Section>
+        {mutation.isError ? (
+          <p role="alert" className="d4-fld-err">
+            {mutation.error instanceof Error ? mutation.error.message : "Não foi possível salvar o campo."}
+          </p>
+        ) : null}
+      </form>
+    </FormDialog>
+  );
+}
+
+function FieldFormDialogClassic({
+  open,
+  onOpenChange,
+  mode,
+  initial,
+  defaultEntity = "deal",
+  onSaved,
+}: FieldFormDialogProps) {
   const [name, setName] = React.useState(initial?.name ?? "");
   const [label, setLabel] = React.useState(initial?.label ?? "");
   const [type, setType] = React.useState(initial?.type ?? "TEXT");
