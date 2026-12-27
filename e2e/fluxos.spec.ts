@@ -1244,3 +1244,22 @@ test("E-mail, Grupos de WhatsApp e Developers", async ({ page, ui, pageErrors })
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("E-mail: janela Regras e ausência", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "janela da nova interface");
+  await page.goto("/email");
+  const menu = page.getByRole("button", { name: "Mais ações de e-mail" });
+  await expect(page.getByText("Proposta do plano anual").first()).toBeVisible();
+  await menu.click();
+  await page.getByRole("menuitem", { name: "Regras" }).click();
+  const janela = page.getByRole("dialog", { name: "Regras e ausência" });
+  await janela.getByRole("button", { name: "Encaminhar", exact: true }).click();
+  await janela.getByRole("button", { name: "Adicionar regra" }).click();
+  await expect(janela.getByText("Informe o e-mail para encaminhar.")).toBeVisible();
+  await janela.getByRole("button", { name: "Fora do escritório" }).click();
+  await expect(janela.getByLabel("Mensagem")).toBeVisible();
+  await expect(janela.getByRole("button", { name: "Salvar ausência" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(janela).toHaveCount(0);
+  expect(pageErrors).toEqual([]);
+});
