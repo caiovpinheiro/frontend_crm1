@@ -14,7 +14,7 @@
  * card que precise dele, e nada espera um temporizador fixo.
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { appendFileSync } from "node:fs";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -107,6 +107,8 @@ function savedMeta(tab: "deals" | "service") {
 }
 
 let openTab: "deals" | "service" = "deals";
+/** Resposta de `activity-feed/stats` no teste; `null` = sem eventos. */
+let statsReply: (() => Response | Promise<Response>) | null = null;
 /** Cards de evento além dos de mensagens (contam eventos do log). */
 let extraCards: { id: string; type: "event"; eventType: string; title: string }[] = [];
 
@@ -217,6 +219,7 @@ function sectionsRequested(match: string): string[][] {
 beforeEach(() => {
   calls.length = 0;
   extraCards = [];
+  statsReply = null;
   // Uma leitura pendente do teste anterior pode ter preenchido o cache.
   resetDashboardRemoteForTests();
   resetServiceAvailabilityForTests();
@@ -252,6 +255,7 @@ beforeEach(() => {
       const url = String(input);
       const method = init?.method ?? "GET";
       calls.push({ method, url, at: Date.now() - t0 });
+      if (statsReply && url.includes("/api/activity-feed/stats")) return statsReply();
       return respond(url, method);
     }),
   );
@@ -441,5 +445,76 @@ describe("Dashboard — requisições por aba (layout da auditoria)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Negócios" }));
     await advance(3_000);
     expect(count("/api/dashboard/layout")).toBe(1);
+  });
+});
+
+describe("Dashboard — card de evento do log sem número de exemplo", () => {
+  const DEAL = { id: "deal", type: "event" as const, eventType: "DEAL_CREATED", title: "Negócios criados" };
+  const ok = (byType: { type: string; count: number }[]) =>
+    json({
+      window: { from: "", to: "" },
+      totals: { total: 40, byActorType: {}, byEntityType: {}, byType },
+      timeline: [],
+    });
+  /** O card (e não só o título) pelo título dele. */
+  const card = () => screen.getByRole("heading", { name: "Negócios criados" }).closest("div.flex-col") as HTMLElement;
+
+  async function open(reply: () => Response | Promise<Response>) {
+    openTab = "deals";
+    extraCards = [DEAL];
+    statsReply = reply;
+    // Largura de celular: a grade renderiza em lista (no jsdom a grade larga não tem largura).
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("max-width: 767px"),
+      media: query,
+      onchange: null,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+      dispatchEvent: () => false,
+    }));
+    mount();
+    await advance(3_000);
+  }
+
+  it("com dados: o número da API e o card navega", async () => {
+    await open(() => ok([{ type: "DEAL_CREATED", count: 1234 }]));
+    const link = screen.getByRole("link", { name: /Negócios criados/ });
+    expect(link.textContent).toBe("Negócios criados1.234");
+  });
+
+  it("respondeu sem o tipo na lista: 0", async () => {
+    await open(() => ok([{ type: "STAGE_CHANGED", count: 40 }]));
+    expect(screen.getByRole("link", { name: /Negócios criados/ }).textContent).toBe("Negócios criados0");
+  });
+
+  it("carregando: esqueleto, sem título nem 0", async () => {
+    await open(() => new Promise<Response>(() => undefined));
+    expect(screen.queryByRole("heading", { name: "Negócios criados" })).toBeNull();
+    expect(count("/api/activity-feed/stats")).toBe(1);
+    // Os cards de mensagens não dependem dessa consulta.
+    expect(screen.getByRole("heading", { name: "Mensagens recebidas" })).toBeTruthy();
+  });
+
+  it("falha: sem número, sem link; Tentar de novo refaz a consulta e mostra o número", async () => {
+    let fail = true;
+    await open(() =>
+      fail ? new Response("{}", { status: 500 }) : ok([{ type: "DEAL_CREATED", count: 7 }]),
+    );
+    expect(card().textContent).toBe("Negócios criadosNão foi possível carregarTentar de novo");
+    expect(screen.queryByRole("link", { name: /Negócios criados/ })).toBeNull();
+    fail = false;
+    fireEvent.click(within(card()).getByRole("button", { name: "Tentar de novo" }));
+    await advance(500);
+    expect(screen.getByRole("link", { name: /Negócios criados/ }).textContent).toBe("Negócios criados7");
+  });
+
+  it("403: só o aviso de acesso, sem botão", async () => {
+    await open(() => new Response("{}", { status: 403 }));
+    expect(card().textContent).toBe(
+      "Negócios criadosSó administradores e gestores veem este número.",
+    );
+    expect(within(card()).queryByRole("button")).toBeNull();
   });
 });

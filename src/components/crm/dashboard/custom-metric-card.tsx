@@ -6,6 +6,7 @@ import { resolveChartType, type DashboardChartType } from "@/features/dashboard-
 import { DashboardNavSurface } from "@/features/dashboard-v2/components/dashboard-nav-surface";
 import { formatBRL, formatDurationMs, formatNumber } from "@/features/dashboard-v2/format";
 import type { NegociosCustomCard } from "@/features/dashboard-v2/use-negocios-grid";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 export type CustomMetricRow = {
@@ -20,13 +21,17 @@ export function CustomMetricCard({
   unit,
   rows,
   href,
+  error,
 }: {
   def: NegociosCustomCard;
   value: number | null;
   unit: "count" | "money" | "duration";
   rows: CustomMetricRow[];
   href?: string;
+  /** A consulta do número falhou: sai a mensagem no lugar dele (sem `onRetry`, sem botão). */
+  error?: { message: string; onRetry?: () => void };
 }) {
+  const d4 = useUiD4Active();
   const chartType = resolveChartType(def.chartType);
   const formatted =
     value == null
@@ -36,6 +41,34 @@ export function CustomMetricCard({
         : unit === "duration"
           ? formatDurationMs(value)
           : formatNumber(value);
+
+  // Sem número: o card também não navega (o botão ficaria dentro de um link).
+  if (error) {
+    return (
+      <div className={cn(CARD_SURFACE_CLASS, "flex flex-col justify-center p-4")}>
+        <h3 className="truncate text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+          {def.title}
+        </h3>
+        <div role="status" className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
+          <p className="text-[13px] text-foreground">{error.message}</p>
+          {error.onRetry ? (
+            <button
+              type="button"
+              data-dashboard-no-drag
+              onClick={error.onRetry}
+              className={
+                d4
+                  ? "d4-btn"
+                  : "inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-sm text-foreground hover:bg-secondary"
+              }
+            >
+              Tentar de novo
+            </button>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
 
   const inner = (
     <>
