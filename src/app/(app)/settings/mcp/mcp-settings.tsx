@@ -8,6 +8,7 @@ import {
   IconPencil,
   IconPlugConnected,
   IconPlugConnectedX,
+  IconPlugOff,
   IconShieldLock,
   IconTrash,
 } from "@tabler/icons-react";
@@ -686,6 +687,7 @@ function ConnectionsSection({ data }: { data: McpSettingsResponse }) {
         : `${c.clientName} perde o acesso ao CRM imediatamente. Para usar de novo, será preciso conectar e autorizar outra vez.`,
       ...(d4
         ? {
+            icon: <IconPlugOff size={24} stroke={2} />,
             consequences: [
               `${c.clientName} perde o acesso ao CRM imediatamente.`,
               "Para usar de novo, será preciso conectar e autorizar outra vez.",
