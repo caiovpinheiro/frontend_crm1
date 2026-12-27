@@ -216,3 +216,6 @@
   .ui-d4 .d4-jan-duo .d4-seg.d4-jan-seg { height: 52px; }
 }
 .ui-d4 .d4-jan-preview[data-empty="true"] { padding: 0; background: transparent; }
+
+/* Dentro do bloco cinza "Outros campos", o campo é branco. */
+.ui-d4 .d4-jan-more .d4-fld-ctl, .ui-d4 .d4-jan-more [role="combobox"] { background: var(--card); }

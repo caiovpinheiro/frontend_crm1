@@ -367,7 +367,7 @@ export function AddDealDialog({
             </>
           ) : null}
           {otherFields.length > 0 ? (
-            <D4Section title="Outros campos do negócio" summary="Opcionais">
+            <D4Section className="d4-jan-more" title="Outros campos do negócio" summary="Opcionais">
               <div className="d4-cf">{otherFields.map(d4Field)}</div>
             </D4Section>
           ) : null}
