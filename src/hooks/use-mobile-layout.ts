@@ -27,9 +27,11 @@ import {
  */
 const QUERY_KEY = ["mobile-layout"] as const;
 
-async function fetchMobileLayout(): Promise<MobileLayoutConfigDto> {
+/** `strict`: falha vira erro, em vez de devolver o layout padrão. */
+async function fetchMobileLayout({ strict = false } = {}): Promise<MobileLayoutConfigDto> {
   const res = await fetch(apiUrl("/api/mobile-layout"), { cache: "no-store" });
   if (!res.ok) {
+    if (strict) throw new Error(`load_failed_${res.status}`);
     return {
       bottomNav: DEFAULT_BOTTOM_NAV,
       enabled: DEFAULT_ENABLED,
@@ -68,7 +70,7 @@ export function useMobileLayout() {
 
   const query = useQuery({
     queryKey: QUERY_KEY,
-    queryFn: fetchMobileLayout,
+    queryFn: () => fetchMobileLayout(),
     enabled,
     staleTime: 30_000,
     gcTime: 5 * 60_000,
@@ -87,6 +89,21 @@ export function useMobileLayout() {
     isLoading: query.isLoading,
     refetch: query.refetch,
   };
+}
+
+/**
+ * Layout salvo, para a tela de Configurações › App Mobile: busca em qualquer
+ * largura, sempre de novo ao abrir, e a falha aparece como erro — a tela não
+ * pode editar (e gravar) o layout padrão no lugar do salvo. Chave própria: o
+ * cache do app guarda o padrão quando a leitura falha.
+ */
+export function useSavedMobileLayout() {
+  return useQuery({
+    queryKey: [...QUERY_KEY, "saved"],
+    queryFn: () => fetchMobileLayout({ strict: true }),
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+  });
 }
 
 export const MOBILE_LAYOUT_QUERY_KEY = QUERY_KEY;

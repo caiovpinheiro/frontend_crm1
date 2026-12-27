@@ -10,7 +10,7 @@ import { ButtonGlass } from "@/components/crm/button-glass";
 import { GlassCard } from "@/components/crm/glass-card";
 import {
   MOBILE_LAYOUT_QUERY_KEY,
-  useMobileLayout,
+  useSavedMobileLayout,
 } from "@/hooks/use-mobile-layout";
 import {
   BOTTOM_NAV_MAX,
@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils";
  *     Re-renderiza instantaneamente conforme o admin muda toggles.
  *
  * Fluxo de dados:
- *   1. `useMobileLayout()` carrega config remota.
+ *   1. `useSavedMobileLayout()` carrega o layout salvo; sem ele, não edita nem salva.
  *   2. Estado local `draft` espelha config; usuario edita.
  *   3. Salvar -> PUT /api/mobile-layout -> invalida cache global.
  *   4. App em outras abas pega versao nova em ate 30s (staleTime).
@@ -55,7 +55,7 @@ type ModuleState = {
 };
 
 export function MobileLayoutClientPage() {
-  const { config, isLoading } = useMobileLayout();
+  const { data: config, isError, isFetching, refetch } = useSavedMobileLayout();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<ModuleState[]>([]);
   const [saved, setSaved] = useState(false);
@@ -64,7 +64,7 @@ export function MobileLayoutClientPage() {
   // version como chave: se o admin abre a pagina depois de outro
   // admin ter salvo, pegamos a versao mais nova automaticamente.
   useEffect(() => {
-    if (isLoading) return;
+    if (!config) return;
     const navOrder = new Map(config.bottomNav.map((id, idx) => [id, idx] as const));
     const enabledSet = new Set(config.enabled);
     setDraft(
@@ -75,7 +75,7 @@ export function MobileLayoutClientPage() {
         bottomNavOrder: navOrder.get(m.id) ?? -1,
       })),
     );
-  }, [config.version, isLoading, config.bottomNav, config.enabled]);
+  }, [config]);
 
   const saveMutation = useMutation({
     mutationFn: async (payload: {
@@ -185,7 +185,10 @@ export function MobileLayoutClientPage() {
     saveMutation.mutate({ bottomNav, enabled });
   }
 
+  // Só edita e salva com o layout salvo na tela (carregado e já copiado para o draft).
+  const ready = config !== undefined && !isError && draft.length > 0;
   const dirty =
+    ready &&
     JSON.stringify({
       e: draft.filter((d) => d.enabled).map((d) => d.id).sort(),
       b: orderedBottomNav.map((d) => d.id),
@@ -201,168 +204,202 @@ export function MobileLayoutClientPage() {
       <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[1fr_360px]">
         {/* COLUNA ESQUERDA — Catalogo de modulos */}
         <div className="space-y-6">
-          {/* Bottom nav editor */}
-          <GlassCard variant="overlay" className="min-w-0 p-4 sm:p-6">
-            <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <div className="min-w-0">
-                <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
-                  Barra inferior do app
-                </h2>
-                <p className="text-sm text-[var(--text-muted)]">
-                  {bottomNavCount} módulo{bottomNavCount === 1 ? "" : "s"} na barra · role
-                  horizontalmente se não couberem todos na tela
-                </p>
-              </div>
-              <ButtonGlass
-                type="button"
-                variant="icon"
-                size="sm"
-                onClick={resetDefaults}
-                className="gap-1.5 self-start sm:self-auto"
-              >
-                <RotateCcw className="size-3.5" />
-                Restaurar padrão
-              </ButtonGlass>
-            </div>
-
-            <ol className="space-y-2">
-              {orderedBottomNav.map((d, idx) => {
-                const desc = MOBILE_MODULES.find((m) => m.id === d.id)!;
-                return (
-                  <li
-                    key={d.id}
-                    className="flex min-w-0 flex-col gap-2 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)]/40 p-3 sm:flex-row sm:items-center sm:gap-3"
+          {ready ? (
+            <>
+              {/* Bottom nav editor */}
+              <GlassCard variant="overlay" className="min-w-0 p-4 sm:p-6">
+                <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="min-w-0">
+                    <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
+                      Barra inferior do app
+                    </h2>
+                    <p className="text-sm text-[var(--text-muted)]">
+                      {bottomNavCount} módulo{bottomNavCount === 1 ? "" : "s"} na barra · role
+                      horizontalmente se não couberem todos na tela
+                    </p>
+                  </div>
+                  <ButtonGlass
+                    type="button"
+                    variant="icon"
+                    size="sm"
+                    onClick={resetDefaults}
+                    className="gap-1.5 self-start sm:self-auto"
                   >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                        <MobileModuleIcon name={desc.iconName} className="size-[18px]" strokeWidth={2.2} />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="font-display text-sm font-bold text-[var(--text-primary)]">{desc.label}</p>
-                        <p className="truncate text-[12px] text-[var(--text-muted)]">{desc.description}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1 self-end sm:self-auto sm:ml-auto">
-                      <ButtonGlass
-                        type="button"
-                        variant="icon"
-                        size="icon"
-                        onClick={() => moveBottomNav(d.id, -1)}
-                        disabled={idx === 0}
-                        aria-label={`Mover ${desc.label} para cima`}
-                        className="disabled:opacity-30"
-                      >
-                        <ArrowUp className="size-4" />
-                      </ButtonGlass>
-                      <ButtonGlass
-                        type="button"
-                        variant="icon"
-                        size="icon"
-                        onClick={() => moveBottomNav(d.id, 1)}
-                        disabled={idx === orderedBottomNav.length - 1}
-                        aria-label={`Mover ${desc.label} para baixo`}
-                        className="disabled:opacity-30"
-                      >
-                        <ArrowDown className="size-4" />
-                      </ButtonGlass>
-                      {desc.required ? (
-                        <span
-                          className="touch-target flex items-center justify-center rounded-full text-[var(--color-ink-muted)]"
-                          title="Inbox é fixo no app — não pode ser removido."
-                        >
-                          <Lock className="size-4" />
-                        </span>
-                      ) : (
-                        <ButtonGlass
-                          type="button"
-                          variant="danger"
-                          size="sm"
-                          onClick={() => toggleBottomNav(d.id)}
-                          aria-label={`Remover ${desc.label} da barra inferior`}
-                          className="text-[11px] uppercase tracking-wider"
-                        >
-                          Tirar
-                        </ButtonGlass>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-          </GlassCard>
+                    <RotateCcw className="size-3.5" />
+                    Restaurar padrão
+                  </ButtonGlass>
+                </div>
 
-          {/* Catalogo completo */}
-          <GlassCard variant="overlay" className="min-w-0 p-4 sm:p-6">
-            <div className="mb-4">
-              <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">Todos os módulos</h2>
-              <p className="text-sm text-[var(--text-muted)]">
-                Habilite ou esconda módulos do app. Itens habilitados que não estão na barra ficam
-                no menu &quot;Mais&quot;.
-              </p>
-            </div>
+                <ol className="space-y-2">
+                  {orderedBottomNav.map((d, idx) => {
+                    const desc = MOBILE_MODULES.find((m) => m.id === d.id)!;
+                    return (
+                      <li
+                        key={d.id}
+                        className="flex min-w-0 flex-col gap-2 rounded-2xl border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)]/40 p-3 sm:flex-row sm:items-center sm:gap-3"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                            <MobileModuleIcon name={desc.iconName} className="size-[18px]" strokeWidth={2.2} />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="font-display text-sm font-bold text-[var(--text-primary)]">{desc.label}</p>
+                            <p className="truncate text-[12px] text-[var(--text-muted)]">{desc.description}</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1 self-end sm:self-auto sm:ml-auto">
+                          <ButtonGlass
+                            type="button"
+                            variant="icon"
+                            size="icon"
+                            onClick={() => moveBottomNav(d.id, -1)}
+                            disabled={idx === 0}
+                            aria-label={`Mover ${desc.label} para cima`}
+                            className="disabled:opacity-30"
+                          >
+                            <ArrowUp className="size-4" />
+                          </ButtonGlass>
+                          <ButtonGlass
+                            type="button"
+                            variant="icon"
+                            size="icon"
+                            onClick={() => moveBottomNav(d.id, 1)}
+                            disabled={idx === orderedBottomNav.length - 1}
+                            aria-label={`Mover ${desc.label} para baixo`}
+                            className="disabled:opacity-30"
+                          >
+                            <ArrowDown className="size-4" />
+                          </ButtonGlass>
+                          {desc.required ? (
+                            <span
+                              className="touch-target flex items-center justify-center rounded-full text-[var(--color-ink-muted)]"
+                              title="Inbox é fixo no app — não pode ser removido."
+                            >
+                              <Lock className="size-4" />
+                            </span>
+                          ) : (
+                            <ButtonGlass
+                              type="button"
+                              variant="danger"
+                              size="sm"
+                              onClick={() => toggleBottomNav(d.id)}
+                              aria-label={`Remover ${desc.label} da barra inferior`}
+                              className="text-[11px] uppercase tracking-wider"
+                            >
+                              Tirar
+                            </ButtonGlass>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </GlassCard>
 
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {draft.map((d) => {
-                const desc = MOBILE_MODULES.find((m) => m.id === d.id)!;
-                const canPromote = d.enabled && !d.inBottomNav && bottomNavCount < BOTTOM_NAV_MAX;
-                return (
-                  <div
-                    key={d.id}
-                    className={cn(
-                      "flex min-w-0 items-center gap-3 rounded-2xl border p-3 transition-colors",
-                      d.enabled ? "border-border bg-[var(--glass-bg-overlay)]" : "border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] opacity-70",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "flex size-9 shrink-0 items-center justify-center rounded-full",
-                        d.enabled ? "bg-primary/10 text-primary" : "bg-[var(--glass-bg-strong)] text-[var(--color-ink-muted)]",
-                      )}
-                    >
-                      <MobileModuleIcon name={desc.iconName} className="size-[18px]" strokeWidth={2.2} />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-display text-sm font-bold text-[var(--text-primary)]">{desc.label}</p>
-                      <p className="truncate text-[12px] text-[var(--text-muted)]">{desc.description}</p>
-                    </div>
-                    <div className="flex flex-col items-end gap-1">
-                      <button
-                        type="button"
-                        onClick={() => toggleEnabled(d.id)}
-                        disabled={desc.required}
+              {/* Catalogo completo */}
+              <GlassCard variant="overlay" className="min-w-0 p-4 sm:p-6">
+                <div className="mb-4">
+                  <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">Todos os módulos</h2>
+                  <p className="text-sm text-[var(--text-muted)]">
+                    Habilite ou esconda módulos do app. Itens habilitados que não estão na barra ficam
+                    no menu &quot;Mais&quot;.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {draft.map((d) => {
+                    const desc = MOBILE_MODULES.find((m) => m.id === d.id)!;
+                    const canPromote = d.enabled && !d.inBottomNav && bottomNavCount < BOTTOM_NAV_MAX;
+                    return (
+                      <div
+                        key={d.id}
                         className={cn(
-                          "rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors",
-                          desc.required
-                            ? "cursor-not-allowed bg-[var(--glass-bg-subtle)] text-[var(--color-ink-muted)]"
-                            : d.enabled
-                              ? "bg-[var(--color-success-subtle)] text-emerald-700 hover:bg-[var(--color-success-subtle)]"
-                              : "bg-[var(--glass-bg-strong)] text-[var(--text-muted)] hover:bg-slate-300",
+                          "flex min-w-0 items-center gap-3 rounded-2xl border p-3 transition-colors",
+                          d.enabled ? "border-border bg-[var(--glass-bg-overlay)]" : "border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] opacity-70",
                         )}
                       >
-                        {desc.required ? "Fixo" : d.enabled ? "Ativo" : "Oculto"}
-                      </button>
-                      {d.enabled && !d.inBottomNav && (
-                        <button
-                          type="button"
-                          onClick={() => toggleBottomNav(d.id)}
-                          disabled={!canPromote}
-                          title={!canPromote ? "Limite de módulos do catálogo atingido" : ""}
+                        <span
                           className={cn(
-                            "rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors",
-                            canPromote
-                              ? "bg-primary/10 text-primary hover:bg-primary/20"
-                              : "cursor-not-allowed bg-[var(--glass-bg-subtle)] text-[var(--color-ink-muted)]",
+                            "flex size-9 shrink-0 items-center justify-center rounded-full",
+                            d.enabled ? "bg-primary/10 text-primary" : "bg-[var(--glass-bg-strong)] text-[var(--color-ink-muted)]",
                           )}
                         >
-                          Pôr no menu
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </GlassCard>
+                          <MobileModuleIcon name={desc.iconName} className="size-[18px]" strokeWidth={2.2} />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="font-display text-sm font-bold text-[var(--text-primary)]">{desc.label}</p>
+                          <p className="truncate text-[12px] text-[var(--text-muted)]">{desc.description}</p>
+                        </div>
+                        <div className="flex flex-col items-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => toggleEnabled(d.id)}
+                            disabled={desc.required}
+                            className={cn(
+                              "rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors",
+                              desc.required
+                                ? "cursor-not-allowed bg-[var(--glass-bg-subtle)] text-[var(--color-ink-muted)]"
+                                : d.enabled
+                                  ? "bg-[var(--color-success-subtle)] text-emerald-700 hover:bg-[var(--color-success-subtle)]"
+                                  : "bg-[var(--glass-bg-strong)] text-[var(--text-muted)] hover:bg-slate-300",
+                            )}
+                          >
+                            {desc.required ? "Fixo" : d.enabled ? "Ativo" : "Oculto"}
+                          </button>
+                          {d.enabled && !d.inBottomNav && (
+                            <button
+                              type="button"
+                              onClick={() => toggleBottomNav(d.id)}
+                              disabled={!canPromote}
+                              title={!canPromote ? "Limite de módulos do catálogo atingido" : ""}
+                              className={cn(
+                                "rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors",
+                                canPromote
+                                  ? "bg-primary/10 text-primary hover:bg-primary/20"
+                                  : "cursor-not-allowed bg-[var(--glass-bg-subtle)] text-[var(--color-ink-muted)]",
+                              )}
+                            >
+                              Pôr no menu
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </GlassCard>
+            </>
+          ) : isError ? (
+            <GlassCard variant="overlay" className="min-w-0 p-4 sm:p-6">
+              <div role="alert" className="flex flex-col items-start gap-3">
+                <div>
+                  <h2 className="font-display text-lg font-bold text-[var(--text-primary)]">
+                    Não foi possível carregar o layout salvo
+                  </h2>
+                  <p className="text-sm text-[var(--text-muted)]">
+                    Para não apagar o que já estava configurado, só dá para salvar depois que ele
+                    carregar. Verifique a conexão e tente de novo.
+                  </p>
+                </div>
+                <ButtonGlass
+                  type="button"
+                  variant="glass"
+                  size="sm"
+                  onClick={() => void refetch()}
+                  disabled={isFetching}
+                >
+                  Tentar de novo
+                </ButtonGlass>
+              </div>
+            </GlassCard>
+          ) : (
+            <GlassCard variant="overlay" className="min-w-0 p-4 sm:p-6">
+              <p role="status" className="flex items-center gap-2 text-sm text-[var(--text-muted)]">
+                <Loader2 className="size-4 animate-spin" />
+                Carregando o layout salvo…
+              </p>
+            </GlassCard>
+          )}
 
           {/* Save bar (sticky) */}
           <GlassCard
@@ -397,9 +434,11 @@ export function MobileLayoutClientPage() {
 
         {/* COLUNA DIREITA — Mockup iPhone */}
         <div className="lg:sticky lg:top-6 lg:self-start">
-          <IPhoneMockup
-            bottomNav={orderedBottomNav.map((d) => d.id)}
-          />
+          {ready && (
+            <IPhoneMockup
+              bottomNav={orderedBottomNav.map((d) => d.id)}
+            />
+          )}
         </div>
       </div>
     </div>
