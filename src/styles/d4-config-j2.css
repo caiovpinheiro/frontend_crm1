@@ -333,3 +333,38 @@
   .ui-d4 .d4-j2-dpfoot > .d4-j2-spacer { display: none; }
   .ui-d4 .d4-j2-dpfoot > * { width: 100%; justify-content: center; }
 }
+
+/* ── Motivos de perda (protótipo d4-s2.css .s2-sort / .s2-loss / .s2-setrow / .s2-add) ── */
+.ui-d4 .d4-j2-loss { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ui-d4 .d4-j2-losshead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ui-d4 .d4-j2-lossmeta { margin: 0; font: var(--d-type-meta); color: var(--muted-foreground); }
+.ui-d4 .d4-j2-pending { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-j2-setrow { padding: 14px 16px; border-radius: 16px; background: var(--d-field); }
+.ui-d4 .d4-j2-sort { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-j2-sitem { display: grid; grid-template-columns: auto auto minmax(0, 1.4fr) minmax(120px, 0.8fr) auto; align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px 10px 8px; border-radius: 16px; background: var(--d-work); outline: 2px solid transparent; outline-offset: -2px; }
+.ui-d4 .d4-j2-sitem:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.ui-d4 .d4-j2-sitem[data-over] { outline-color: var(--d-selected-rule, var(--primary)); background: var(--d-selected); }
+.ui-d4 .d4-j2-sitem[data-dragging] { opacity: 0.6; }
+.ui-d4 .d4-j2-sitem .d4-j2-grip:hover { background: var(--card); color: var(--foreground); }
+.ui-d4 .d4-j2-pos { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-pill); background: var(--d-selected); color: var(--primary-text); font: 600 0.8125rem/1 var(--font-sans); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-j2-lossname { display: grid; min-width: 0; }
+.ui-d4 .d4-j2-use { display: grid; gap: 6px; min-width: 120px; }
+.ui-d4 .d4-j2-sact { display: inline-flex; align-items: center; gap: 2px; }
+.ui-d4 .d4-j2-sact .d4-btn[data-variant="icon"] { width: 32px; height: 32px; }
+.ui-d4 .d4-j2-sact .d4-btn > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-j2-sact > .d4-btn:disabled { opacity: 0.4; }
+.ui-d4 .d4-j2-kbdhint { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0; font: var(--d-type-meta); color: var(--muted-foreground); }
+.ui-d4 .d4-j2-kbdhint > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-j2-lossadd { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; }
+.ui-d4 .d4-j2-lossadd > .d4-btn { margin-top: 24px; }
+.ui-d4 .d4-j2-lossfoot { margin: 0; padding-top: 12px; border-top: 1px solid var(--border); font: var(--d-type-meta); color: var(--muted-foreground); }
+@media (max-width: 760px) {
+  .ui-d4 .d4-j2-sitem { grid-template-columns: auto auto minmax(0, 1fr); gap: 10px; padding: 12px 12px 12px 6px; }
+  .ui-d4 .d4-j2-sitem > .d4-j2-use { grid-column: 2 / -1; grid-row: 2; }
+  .ui-d4 .d4-j2-sitem > .d4-j2-sact { grid-column: 2 / -1; grid-row: 3; justify-content: flex-end; }
+  .ui-d4 .d4-j2-sact .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
+  .ui-d4 .d4-j2-sitem .d4-j2-grip { width: 36px; }
+  .ui-d4 .d4-j2-lossadd { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-j2-lossadd > .d4-btn { margin-top: 0; min-height: 44px; }
+  .ui-d4 .d4-j2-use > .d4-progress { max-width: none; }
+}

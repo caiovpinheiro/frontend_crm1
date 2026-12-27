@@ -1277,3 +1277,21 @@ test("Configurações › Funis e etapas: abas Etapas e Canais e automações", 
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Configurações › Motivos de perda: rota antiga cai no Funil", async ({ page, ui, pageErrors }) => {
+  await page.goto("/settings/loss-reasons");
+  await expect(page).toHaveURL(/\/settings\/pipeline/);
+  if (ui === "d4") {
+    // Protótipo #/settings/motivos-de-perda: na D4 a janela dos motivos do funil já abre; Esc fecha e tira o ?motivos=1.
+    const janela = page.getByRole("dialog", { name: "Motivos de perda" });
+    await expect(janela).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(janela).toHaveCount(0);
+    await expect(page).not.toHaveURL(/motivos=1/);
+  } else {
+    await expect(page.getByText("Negócios duplicados")).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});

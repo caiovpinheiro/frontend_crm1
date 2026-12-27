@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   IconAlertCircle,
@@ -42,7 +43,7 @@ import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 import { useDuplicateDealsSetting } from "./duplicate-deals-setting";
-import { LostStageReasonsPanel } from "./lost-stage-reasons";
+import { LossReasonsDialogD4 } from "./loss-reasons-d4";
 import { CopyToStageDialogD4 } from "./pipeline-dialogs-d4";
 
 /* ───────────── tipos (espelham o StageConfig da página) ───────────── */
@@ -218,7 +219,17 @@ function PipelineMenu(p: PipelineSettingsD4Props) {
 
 function StagesTab(p: PipelineSettingsD4Props) {
   const [fieldsFor, setFieldsFor] = React.useState<FunnelStageD4 | null>(null);
-  const [reasonsOpen, setReasonsOpen] = React.useState(false);
+  // /settings/loss-reasons chega aqui com ?motivos=1: a janela dos motivos já abre.
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [reasonsOpen, setReasonsOpen] = React.useState(() => searchParams.get("motivos") === "1");
+  const dropReasonsParam = () => {
+    if (searchParams.get("motivos") === null) return;
+    const q = new URLSearchParams(searchParams.toString());
+    q.delete("motivos");
+    router.replace(q.size ? `${pathname}?${q}` : pathname, { scroll: false });
+  };
   const open = p.stages.filter((s) => !isTerminal(s));
 
   return (
@@ -265,15 +276,15 @@ function StagesTab(p: PipelineSettingsD4Props) {
         </div>
       </D4SettingsCard>
       <RequiredFieldsDialogD4 stage={fieldsFor} pipelineId={p.pipelineId} onClose={() => setFieldsFor(null)} />
-      <FormDialog
+      <LossReasonsDialogD4
         open={reasonsOpen}
-        onOpenChange={setReasonsOpen}
-        size="md"
-        title="Motivos de perda"
-        description="Os motivos que aparecem ao marcar um negócio deste funil como perdido."
-      >
-        {reasonsOpen && p.pipelineId ? <LostStageReasonsPanel pipelineId={p.pipelineId} /> : null}
-      </FormDialog>
+        onOpenChange={(v) => {
+          setReasonsOpen(v);
+          if (!v) dropReasonsParam();
+        }}
+        pipelineId={p.pipelineId}
+        pipelineName={p.pipelines.find((x) => x.id === p.pipelineId)?.name}
+      />
     </>
   );
 }
