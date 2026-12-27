@@ -50,6 +50,8 @@ describe("AnalyticsD4", () => {
     const why = document.getElementById(exp.getAttribute("aria-describedby") ?? "");
     expect(why?.textContent).toBe("Dado pendente: a exportação desta tela ainda não existe.");
     expect(exp.getAttribute("title")).toMatch(/^Dado pendente/);
+    // No celular o selo fica sob a data, longe do botão: o texto diz a que se refere.
+    expect(screen.getByText("Exportar relatório: dado pendente").closest("[title]")?.getAttribute("title")).toBe(why?.textContent);
     for (const badge of screen.getAllByText("Dado pendente")) {
       expect(badge.closest("[title]")?.getAttribute("title")).toBe(why?.textContent);
     }

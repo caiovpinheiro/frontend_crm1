@@ -20,10 +20,10 @@ import { periodLong } from "./reports-d4";
 export const ANALYTICS_PENDING_EXPORT = "Dado pendente: a exportação desta tela ainda não existe.";
 
 /** Selo do Exportar desligado; o motivo vai no `title` (e no texto lido pelo botão). */
-function PendingExportBadge({ className }: { className: string }) {
+function PendingExportBadge({ className, label = "Dado pendente" }: { className: string; label?: string }) {
   return (
     <span className={className} title={ANALYTICS_PENDING_EXPORT}>
-      <D4Badge tone="warning">Dado pendente</D4Badge>
+      <D4Badge tone="warning">{label}</D4Badge>
     </span>
   );
 }
@@ -105,7 +105,7 @@ export function AnalyticsD4(p: AnalyticsD4Props) {
             <span className="d4-sr" id="d4-k1-an-why">
               {ANALYTICS_PENDING_EXPORT}
             </span>
-            <PendingExportBadge className="d4-k1-an-why" />
+            <PendingExportBadge className="d4-k1-an-why" label="Exportar relatório: dado pendente" />
           </>
         ) : null}
         <div className="d4-rp-bar">
