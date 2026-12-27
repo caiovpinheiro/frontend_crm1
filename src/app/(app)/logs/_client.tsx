@@ -99,6 +99,7 @@ import {
 import { useActivityFeed } from "@/features/activity-feed/use-activity-feed";
 import type { ActivityFeedFilters } from "@/features/activity-feed/api";
 import { useActivityStats } from "@/features/activity-feed/use-activity-stats";
+import { MOCK_ACTIVITY_STATS } from "@/features/activity-feed/mock-stats";
 import { MOCK_FEED } from "@/features/activity-feed/mock-feed";
 import { isPageMockMode, shouldAutoDemoEmpty } from "@/lib/page-mock-mode";
 import { cn } from "@/lib/utils";
@@ -701,12 +702,15 @@ export default function LogsClientPage() {
   // Resumo do protótipo: total do período pelas estatísticas da API (sem os outros filtros).
   const d4OnlyPeriod =
     entity === "ALL" && actor === "ALL" && !q && !stagePipelineId && !stageFrom.length && !stageTo.length && !ownerUserIds.length;
+  // D4: o hook troca a resposta por números simulados quando a API falha ou volta vazia, inclusive
+  // em produção (use-activity-stats.ts). Fora da prévia esses números não aparecem: o chip fica sem número.
+  const d4Stats = stats && (isPageMockMode() || !isMockActivityStats(stats)) ? stats : undefined;
   const d4Subtitle =
     "Feed unificado de atividades" +
-    (stats && !isDemo && d4OnlyPeriod
-      ? ` · ${stats.totals.total.toLocaleString("pt-BR")} ${stats.totals.total === 1 ? "evento" : "eventos"} ${d4PeriodKey ? LOGS_PERIOD_TEXT[d4PeriodKey] : "no período"}`
+    (d4Stats && !isDemo && d4OnlyPeriod
+      ? ` · ${d4Stats.totals.total.toLocaleString("pt-BR")} ${d4Stats.totals.total === 1 ? "evento" : "eventos"} ${d4PeriodKey ? LOGS_PERIOD_TEXT[d4PeriodKey] : "no período"}`
       : "");
-  const d4Types = logsTypeChipsD4(stats && !isDemo ? stats.totals.byEntityType : null);
+  const d4Types = logsTypeChipsD4(d4Stats && !isDemo ? d4Stats.totals.byEntityType : null);
   const d4MenuWrapRef = React.useRef<HTMLSpanElement>(null);
   const clearFeedFilters = () => {
     setEntity("ALL");
@@ -1133,6 +1137,11 @@ type CallsStatsSnapshot = {
   answered: number;
   completed: number;
 };
+
+/** A resposta é o retorno simulado do hook (mesmo objeto ou mesmo conteúdo)? */
+function isMockActivityStats(s: unknown): boolean {
+  return s === MOCK_ACTIVITY_STATS || JSON.stringify(s) === JSON.stringify(MOCK_ACTIVITY_STATS);
+}
 
 function CallsMiniDash({ stats }: { stats: CallsStatsSnapshot | undefined }) {
   const s = stats ?? { total: 0, inbound: 0, outbound: 0, answered: 0, completed: 0 };

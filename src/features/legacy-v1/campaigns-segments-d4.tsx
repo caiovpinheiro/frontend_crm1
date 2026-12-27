@@ -176,7 +176,7 @@ export function SegmentsD4(p: SegmentsD4Props) {
       consequences: [
         "Os contatos continuam; só o agrupamento é apagado.",
         "As campanhas que usam este segmento perdem o vínculo com ele. As concluídas mantêm o histórico de envios.",
-        "Rascunhos e campanhas agendadas com este segmento ficam sem esse filtro: revise o público antes de enviar.",
+        "Se uma campanha agendada usa este segmento, ela pode ser enviada para todos os contatos. Confira as campanhas antes de excluir.",
         "Não dá para desfazer.",
       ],
       confirmLabel: "Excluir segmento",
