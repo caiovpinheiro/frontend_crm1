@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { d4ErrorText } from "@/lib/d4-error-text";
 
 import { AiSettingsD4 } from "./ai-d4";
 
@@ -145,12 +146,12 @@ export default function AiSettingsPage() {
       <div className="flex w-full min-w-0 flex-col gap-4">
         <AiSettingsD4
           loading={statusQuery.isLoading}
-          loadError={statusQuery.isError ? (statusQuery.error as Error).message : null}
+          loadError={statusQuery.isError ? d4ErrorText((statusQuery.error as Error).message) : null}
           denied={(statusQuery.error as { status?: number } | null)?.status === 403}
           onRetry={() => void statusQuery.refetch()}
           configured={Boolean(status?.configured)}
           origin={[
-            status?.source === "database" ? "Chave salva no CRM" : "Chave definida no servidor",
+            status?.source === "database" ? "Chave salva no CRM" : "Chave definida na instalação do CRM",
             status?.preview,
             status?.updatedAt ? `atualizada em ${formatDate(status.updatedAt)}` : "",
           ]
@@ -160,10 +161,10 @@ export default function AiSettingsPage() {
           onApiKey={setApiKey}
           onSave={() => saveMutation.mutate(apiKey.trim())}
           saving={saveMutation.isPending}
-          saveError={lastError}
+          saveError={lastError === null ? null : d4ErrorText(lastError)}
           onTest={() => testMutation.mutate()}
           testing={testMutation.isPending}
-          testResult={testResult}
+          testResult={testResult && !testResult.ok ? { ...testResult, message: d4ErrorText(testResult.message) } : testResult}
           onRemove={status?.source === "database" ? () => void askRemove() : null}
           removing={removeMutation.isPending}
         />

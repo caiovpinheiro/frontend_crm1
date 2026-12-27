@@ -58,7 +58,7 @@ export function ProactiveSendsD4({
         />
         {!readable ? (
           <D4Callout tone="warning">
-            O servidor não conseguiu ler o estado agora. Por segurança, os envios proativos ficam retidos até a leitura
+            Não foi possível ler o estado agora. Por segurança, os envios proativos ficam retidos até a leitura
             voltar. Respostas e atendentes não são afetados.
           </D4Callout>
         ) : null}

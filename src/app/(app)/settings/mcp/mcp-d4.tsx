@@ -262,6 +262,14 @@ export function McpAdminD4({
   );
 }
 
+function RetryButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" className="d4-btn d4-s2-soft" onClick={onClick}>
+      Tentar de novo
+    </button>
+  );
+}
+
 function AllOrgSwitch({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return <D4Switch label="Todas da organização" checked={checked} onCheckedChange={onChange} />;
 }
@@ -282,6 +290,7 @@ export function McpConnectionsD4({
   loading,
   error,
   denied = false,
+  onRetry,
   canManage,
   showAll,
   onShowAll,
@@ -292,6 +301,7 @@ export function McpConnectionsD4({
   loading: boolean;
   error: string | null;
   denied?: boolean;
+  onRetry: () => void;
   canManage: boolean;
   showAll: boolean;
   onShowAll: (v: boolean) => void;
@@ -310,7 +320,13 @@ export function McpConnectionsD4({
       ) : denied ? (
         <D4State kind="denied" title="Sem acesso às conexões" text={error} headingLevel={3} />
       ) : error ? (
-        <D4State kind="error" title="Não deu para carregar as conexões" text={error} headingLevel={3} />
+        <D4State
+          kind="error"
+          title="Não deu para carregar as conexões"
+          text={error}
+          headingLevel={3}
+          actions={<RetryButton onClick={onRetry} />}
+        />
       ) : rows.length === 0 ? (
         <D4State
           icon={IconPlugConnectedX}
@@ -404,6 +420,7 @@ export function McpHistoryD4({
   loading,
   error,
   denied = false,
+  onRetry,
   canManage,
   showAll,
   onShowAll,
@@ -415,6 +432,7 @@ export function McpHistoryD4({
   loading: boolean;
   error: string | null;
   denied?: boolean;
+  onRetry: () => void;
   canManage: boolean;
   showAll: boolean;
   onShowAll: (v: boolean) => void;
@@ -437,6 +455,7 @@ export function McpHistoryD4({
           title={denied ? "Sem acesso ao histórico" : "Não deu para carregar o histórico"}
           text={error}
           headingLevel={3}
+          actions={denied ? undefined : <RetryButton onClick={onRetry} />}
         />
       ) : rows.length === 0 ? (
         <D4State
@@ -507,13 +526,7 @@ export function McpLoadErrorD4({ message, denied = false, onRetry }: { message: 
         title={denied ? "Sem acesso à integração" : "Não deu para carregar a integração"}
         text={message}
         headingLevel={3}
-        actions={
-          denied ? undefined : (
-            <button type="button" className="d4-btn d4-s2-soft" onClick={onRetry}>
-              Tentar de novo
-            </button>
-          )
-        }
+        actions={denied ? undefined : <RetryButton onClick={onRetry} />}
       />
     </D4SettingsCard>
   );

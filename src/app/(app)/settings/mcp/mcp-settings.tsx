@@ -30,6 +30,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { apiFetch, parseApiResponse } from "@/lib/api";
+import { d4ErrorText } from "@/lib/d4-error-text";
 import { cn } from "@/lib/utils";
 
 import {
@@ -173,7 +174,7 @@ export default function McpSettings() {
       toast.success("Configuração salva");
       void qc.invalidateQueries({ queryKey: ["mcp-settings"] });
     },
-    onError: (e) => toast.error((e as Error).message),
+    onError: (e) => toast.error(d4 ? d4ErrorText((e as Error).message) : (e as Error).message),
   });
 
   if (settings.isLoading) {
@@ -184,7 +185,7 @@ export default function McpSettings() {
     if (d4) {
       return (
         <McpLoadErrorD4
-          message={(settings.error as Error | null)?.message ?? "Erro ao carregar a integração."}
+          message={d4ErrorText((settings.error as Error | null)?.message)}
           denied={isForbidden(settings.error)}
           onRetry={() => void settings.refetch()}
         />
@@ -291,7 +292,7 @@ function StatusSection({ data }: { data: McpSettingsResponse }) {
   );
 }
 
-const CLIENT_GUIDES: { id: string; label: string; steps: (url: string) => React.ReactNode[] }[] = [
+const CLIENT_GUIDES: { id: string; label: string; steps: (url: string, d4?: boolean) => React.ReactNode[] }[] = [
   {
     id: "chatgpt",
     label: "ChatGPT",
@@ -314,8 +315,8 @@ const CLIENT_GUIDES: { id: string; label: string; steps: (url: string) => React.
   {
     id: "outros",
     label: "Cursor e outros",
-    steps: (url) => [
-      <>Adicione um servidor MCP remoto (HTTP) com a URL acima. No Cursor, em <code className="rounded bg-muted px-1">mcp.json</code>:</>,
+    steps: (url, d4) => [
+      <>{d4 ? "Adicione uma conexão MCP remota (HTTP)" : "Adicione um servidor MCP remoto (HTTP)"} com a URL acima. No Cursor, em <code className="rounded bg-muted px-1">mcp.json</code>:</>,
       <pre key="cfg" className="d4-s2-code overflow-x-auto rounded-lg bg-muted p-3 text-xs">{`{\n  "mcpServers": {\n    "bwipo-crm": { "url": "${url}" }\n  }\n}`}</pre>,
       <>Na primeira conexão o cliente abre o navegador para você entrar no CRM e autorizar.</>,
     ],
@@ -341,7 +342,7 @@ function ConnectSection({ data }: { data: McpSettingsResponse }) {
         blockedReason={
           data.canConnect ? null : (REASON_TEXT[data.cannotConnectReason ?? ""] ?? "Você ainda não pode conectar assistentes.")
         }
-        guides={CLIENT_GUIDES.map((g) => ({ id: g.id, label: g.label, steps: g.steps(url) }))}
+        guides={CLIENT_GUIDES.map((g) => ({ id: g.id, label: g.label, steps: g.steps(url, true) }))}
         guide={guide}
         onGuide={setGuide}
         onCopy={() =>
@@ -674,7 +675,7 @@ function ConnectionsSection({ data }: { data: McpSettingsResponse }) {
       setEditing(null);
       refresh();
     },
-    onError: (e) => toast.error((e as Error).message),
+    onError: (e) => toast.error(d4 ? d4ErrorText((e as Error).message) : (e as Error).message),
   });
 
   const revoke = (c: Connection) =>
@@ -700,7 +701,7 @@ function ConnectionsSection({ data }: { data: McpSettingsResponse }) {
           toast.success("Conexão revogada");
           refresh();
         } catch (e) {
-          toast.error((e as Error).message);
+          toast.error(d4 ? d4ErrorText((e as Error).message) : (e as Error).message);
           throw e;
         }
       },
@@ -728,8 +729,9 @@ function ConnectionsSection({ data }: { data: McpSettingsResponse }) {
             lastUsedAt: fmt(c.lastUsedAt),
           }))}
           loading={list.isLoading}
-          error={list.isError ? (list.error as Error).message : null}
+          error={list.isError ? d4ErrorText((list.error as Error).message) : null}
           denied={isForbidden(list.error)}
+          onRetry={() => void list.refetch()}
           canManage={data.canManage}
           showAll={showAll}
           onShowAll={setShowAll}
@@ -936,8 +938,9 @@ function HistorySection({ canManage }: { canManage: boolean }) {
           };
         })}
         loading={history.isLoading}
-        error={history.isError ? (history.error as Error).message : null}
+        error={history.isError ? d4ErrorText((history.error as Error).message) : null}
         denied={isForbidden(history.error)}
+        onRetry={() => void history.refetch()}
         canManage={canManage}
         showAll={showAll}
         onShowAll={setShowAll}

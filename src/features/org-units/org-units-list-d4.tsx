@@ -5,6 +5,7 @@ import { IconAlertTriangle, IconBuilding, IconPencil, IconPlus, IconSearch, Icon
 import { D4Badge, D4SettingsCard, D4State } from "@/components/crm/d4";
 import { D4CfgRefresh, D4CfgSearch, D4CfgToolbar } from "@/components/crm/d4/d4-config-j2";
 import { D4S2Menu } from "@/components/crm/d4/d4-config-s2";
+import { D4_GENERIC_ERROR_TEXT } from "@/lib/d4-error-text";
 
 export type OrgUnitRowD4 = {
   id: string;
@@ -99,6 +100,7 @@ export function OrgUnitsListD4({
           kind="error"
           icon={IconAlertTriangle}
           title="Não deu para carregar as unidades"
+          text={D4_GENERIC_ERROR_TEXT}
           headingLevel={3}
           actions={
             <button type="button" className="d4-btn d4-s2-soft" onClick={onRetry}>

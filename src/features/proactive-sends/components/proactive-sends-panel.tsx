@@ -7,8 +7,9 @@ import { toast } from "sonner";
 import { AppLoading } from "@/components/crm/app-loading";
 import { CARD_SURFACE_CLASS } from "@/components/crm/sortable-header";
 import { SwitchGlass } from "@/components/crm/switch-glass";
-import { D4State } from "@/components/crm/d4";
+import { D4SettingsCard, D4State } from "@/components/crm/d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { d4ErrorText } from "@/lib/d4-error-text";
 import { cn } from "@/lib/utils";
 
 import { useProactiveSends } from "../hooks";
@@ -40,26 +41,32 @@ export function ProactiveSendsPanel() {
     } catch (err) {
       const { message, refetch: shouldRefetch } = describeToggleError(err);
       if (shouldRefetch) void refetch();
-      throw new Error(message);
+      throw new Error(d4 ? d4ErrorText(message) : message);
     }
   }
 
-  if (d4 && isLoading) return <D4State kind="loading" title="Carregando envios proativos" />;
-  if (d4 && (error || !state)) {
+  if (d4 && (isLoading || error || !state)) {
     const denied = (error as { status?: unknown } | null)?.status === 403;
     return (
-      <D4State
-        kind={denied ? "denied" : "error"}
-        title={denied ? "Sem acesso" : "Não foi possível ler o estado dos envios proativos"}
-        text={describeToggleError(error).message}
-        actions={
-          denied ? undefined : (
-            <button type="button" className="d4-btn" onClick={() => void refetch()}>
-              Tentar de novo
-            </button>
-          )
-        }
-      />
+      <D4SettingsCard icon={IconHandStop} title="Envios proativos" meta="Vale para toda a organização">
+        {isLoading ? (
+          <D4State kind="loading" title="Carregando envios proativos" headingLevel={3} />
+        ) : (
+          <D4State
+            kind={denied ? "denied" : "error"}
+            title={denied ? "Sem acesso" : "Não foi possível ler o estado dos envios proativos"}
+            text={d4ErrorText(describeToggleError(error).message)}
+            headingLevel={3}
+            actions={
+              denied ? undefined : (
+                <button type="button" className="d4-btn d4-s2-soft" onClick={() => void refetch()}>
+                  Tentar de novo
+                </button>
+              )
+            }
+          />
+        )}
+      </D4SettingsCard>
     );
   }
 

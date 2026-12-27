@@ -25,6 +25,7 @@ import { PageActionsMenu } from "@/components/crm/page-toolbar";
 import { SettingsListFilterBar } from "@/components/crm/settings-filter-bar";
 import { useSettingsHeaderSlots } from "@/app/(app)/settings/_v2-shell";
 import { apiUrl } from "@/lib/api";
+import { d4ErrorText } from "@/lib/d4-error-text";
 import { cn } from "@/lib/utils";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { D4Checkbox, D4Field, D4Input } from "@/components/crm/d4";
@@ -77,7 +78,10 @@ export function OrgUnitsPage() {
       queryClient.invalidateQueries({ queryKey: ["quotas-org-units"] });
       toast.success("Unidade desativada.");
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Erro"),
+    onError: (e) => {
+      const message = e instanceof Error ? e.message : "Erro";
+      toast.error(d4 ? d4ErrorText(message) : message);
+    },
   });
 
   const filtered = React.useMemo(() => {
@@ -342,7 +346,10 @@ export function OrgUnitDialog({
       toast.success(isEdit ? "Unidade atualizada." : "Unidade criada.");
       onOpenChange(false);
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Erro"),
+    onError: (e) => {
+      const message = e instanceof Error ? e.message : "Erro";
+      toast.error(d4 ? d4ErrorText(message) : message);
+    },
   });
 
   if (d4) {
