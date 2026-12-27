@@ -374,3 +374,17 @@
   /* letra do nome do motivo como no protótipo (.input = --d-type-body), não a de 16 px dos campos no celular */
   .ui-d4 .d4-j2-lossname > .d4-fld-ctl { font: var(--d-type-body); }
 }
+
+/* medidas do protótipo (.btn-icon 40 px com ícone de 20; .s2-setrow 14/16 com título 13/500; .s2-add .btn 40 px) */
+.ui-d4 .d4-btn.d4-j2-refresh { flex: none; width: 40px; height: 40px; }
+.ui-d4 .d4-btn.d4-j2-refresh > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-j2-setrow > .d4-fld-row { min-height: 0; padding: 0; }
+.ui-d4 .d4-j2-setrow .d4-fld-rowtxt > label { font: var(--d-type-label); }
+.ui-d4 .d4-j2-lossadd > .d4-btn { height: 40px; padding: 0 18px; font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-j2-lossadd > .d4-btn > svg { width: 20px; height: 20px; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-btn.d4-j2-refresh { width: 44px; height: 44px; }
+  .ui-d4 .d4-j2-lossadd > .d4-btn { height: 44px; }
+  /* seletor de funil com a letra de 14 px dos campos do protótipo (.input/.select), não a de 16 px do celular */
+  .ui-d4 .d4-j2-losscard button.d4-sel { font-size: 0.875rem; }
+}
