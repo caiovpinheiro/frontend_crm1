@@ -24,6 +24,8 @@ import {
   sanitizeConditions,
   type TriggerCondition,
 } from "./trigger-conditions";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { AddTriggerDialogD4 } from "./add-trigger-dialog-d4";
 
 // ─── Gatilhos de estágio disponíveis ─────────────────────────────
 
@@ -629,6 +631,10 @@ export interface AddAutomationDrawerProps {
   currentStageId?: string;
   /** Pré-preenche para modo de edição */
   initialAutomationId?: string | null;
+  /** Nova interface: automação real escolhida no seletor (gatilho ainda não salvo tem id local). */
+  pickerAutomationId?: string | null;
+  /** Nova interface: nome do funil no resumo da janela ("em Novo lead · Pipeline Padrão"). */
+  pipelineName?: string;
   initialTrigger?: string;
   /** Etapa de destino pré-selecionada (edição de "movido para etapa"). */
   initialTargetStageId?: string | null;
@@ -646,7 +652,14 @@ export interface AddAutomationDrawerProps {
   }) => void;
 }
 
-export function AddAutomationDrawer({
+/** Na nova interface abre a janela do protótipo (AddTriggerDialogD4); na clássica, a de sempre. */
+export function AddAutomationDrawer(props: AddAutomationDrawerProps & { onRemove?: () => void }) {
+  const d4 = useUiD4Active();
+  if (d4) return <AddTriggerDialogD4 {...props} />;
+  return <AddAutomationDrawerClassic {...props} />;
+}
+
+function AddAutomationDrawerClassic({
   open,
   stageName,
   stages = [],
