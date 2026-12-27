@@ -631,6 +631,8 @@ export interface AddAutomationDrawerProps {
   currentStageId?: string;
   /** Pré-preenche para modo de edição */
   initialAutomationId?: string | null;
+  /** Nova interface: automação real escolhida no seletor (gatilho ainda não salvo tem id local). */
+  pickerAutomationId?: string | null;
   initialTrigger?: string;
   /** Etapa de destino pré-selecionada (edição de "movido para etapa"). */
   initialTargetStageId?: string | null;

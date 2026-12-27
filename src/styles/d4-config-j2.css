@@ -300,7 +300,8 @@
 .ui-d4 .d4-j2-dpaddc { align-self: flex-start; background: var(--d-field); box-shadow: none; }
 .ui-d4 .d4-j2-dponrow { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
 .ui-d4 .d4-j2-dponrow > span { display: flex; flex-direction: column; gap: 2px; }
-.ui-d4 .d4-j2-dpfoot { display: flex; align-items: center; gap: 8px; width: 100%; }
+.ui-d4 .d4-j2-dpfoot { display: flex; flex: 1 1 auto; align-items: center; gap: 8px; width: 100%; }
+.ui-d4 .d4-j2-dpfoot > .d4-j2-spacer { flex: 1 1 auto; }
 .ui-d4 .d4-j2-dpdel { color: var(--status-danger-fg); background: transparent; box-shadow: none; }
 @media (max-width: 760px) {
   .ui-d4 .d4-j2-dpcat { grid-template-columns: 1fr; }

@@ -2636,6 +2636,7 @@ export default function PipelineSettingsClientPage() {
         initialTargetStageId={editingAutomation?.stageId ?? undefined}
         initialConditions={editingAutomation?.automation.conditions ?? []}
         initialAutomationId={editingAutomation?.automation.id ?? null}
+        pickerAutomationId={editingAutomation ? (editingAutomation.automation.baseAutomationId ?? editingAutomation.automation.id) : null}
         initialTrigger={
           // Reverter label para value
           Object.entries(STAGE_TRIGGER_LABELS).find(

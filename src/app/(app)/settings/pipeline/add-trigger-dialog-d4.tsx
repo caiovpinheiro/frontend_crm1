@@ -91,6 +91,7 @@ function TriggerForm({
   stages = [],
   currentStageId,
   initialAutomationId,
+  pickerAutomationId,
   initialTrigger,
   initialTargetStageId,
   initialConditions,
@@ -101,7 +102,7 @@ function TriggerForm({
 }: AddAutomationDrawerProps & { onRemove?: () => void; editing: boolean }) {
   const [step, setStep] = React.useState<"pick" | "cfg">(editing ? "cfg" : "pick");
   const [trigger, setTrigger] = React.useState(initialTrigger ?? "STAGE_ENTERED");
-  const [automationId, setAutomationId] = React.useState<string | null>(initialAutomationId ?? null);
+  const [automationId, setAutomationId] = React.useState<string | null>(pickerAutomationId ?? initialAutomationId ?? null);
   const [targetStageId, setTargetStageId] = React.useState<string | null>(initialTargetStageId ?? currentStageId ?? null);
   const [conditions, setConditions] = React.useState<TriggerCondition[]>(initialConditions ?? []);
   const [scope, setScope] = React.useState<"all" | "cond">((initialConditions?.length ?? 0) > 0 ? "cond" : "all");
@@ -129,7 +130,7 @@ function TriggerForm({
       <FormDialog
         open
         onOpenChange={(n) => !n && onClose()}
-        size="lg"
+        size="md"
         title={`Novo gatilho em ${stageName}`}
         description="Escolha o que deve acontecer. Depois você define quando."
         footer={
@@ -154,7 +155,7 @@ function TriggerForm({
                     setStep("cfg");
                   }}
                 >
-                  <span className="d4-j2-tri" data-size="lg" aria-hidden>
+                  <span className="d4-j2-tri" data-size="md" aria-hidden>
                     <a.icon />
                   </span>
                   <span>
@@ -180,7 +181,7 @@ function TriggerForm({
     <FormDialog
       open
       onOpenChange={(n) => !n && onClose()}
-      size="lg"
+      size="md"
       title={editing ? "Editar gatilho" : "Configurar gatilho"}
       description={editing ? `${EVENTS.find((e) => e.value === trigger)?.label ?? ""} · em ${stageName}` : "Defina quando o gatilho dispara e para quem."}
       footer={
@@ -203,7 +204,7 @@ function TriggerForm({
     >
       <div className="d4-j2-dpform">
         <div className="d4-j2-dpsum">
-          <span className="d4-j2-tri" data-size="lg" aria-hidden>
+          <span className="d4-j2-tri" data-size="md" aria-hidden>
             <IconRoute />
           </span>
           <span>

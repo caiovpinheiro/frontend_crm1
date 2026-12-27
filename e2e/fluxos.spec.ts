@@ -559,6 +559,17 @@ test("Configurações › Funis e etapas: abas Etapas e Canais e automações", 
     await expect(page.getByRole("combobox", { name: "Se o contato já tem negócio aberto" })).toBeVisible();
     await expect(page.locator(".d4-scard-title", { hasText: "Gatilhos por etapa" })).toBeVisible();
     await expect(page.getByRole("button", { name: /^Gatilho em / }).first()).toBeVisible();
+    // Janela do gatilho (protótipo): escolher a ação, depois configurar; Esc fecha.
+    await page.getByRole("button", { name: /^Gatilho em / }).first().click();
+    const janela = page.getByRole("dialog", { name: /^Novo gatilho em / });
+    await expect(janela.getByRole("button", { name: /Enviar mensagem/ })).toHaveAttribute("aria-disabled", "true");
+    await janela.getByRole("button", { name: /^Iniciar automação/ }).click();
+    const cfg = page.getByRole("dialog", { name: "Configurar gatilho" });
+    await expect(cfg.getByRole("combobox", { name: "Automação" })).toBeVisible();
+    await cfg.getByRole("button", { name: "Criar gatilho" }).click();
+    await expect(cfg.getByRole("alert")).toHaveText("Escolha a automação.");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
   } else {
     // Clássica: o quadro de automações por etapa e "Negócios duplicados", sem as abas da D4.
     await expect(page.getByText("Negócios duplicados")).toBeVisible();
