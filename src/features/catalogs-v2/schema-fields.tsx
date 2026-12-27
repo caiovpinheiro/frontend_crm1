@@ -12,6 +12,8 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DropdownGlass, type DropdownOption } from "@/components/crm/dropdown-glass";
+import { D4Field, D4Input, D4Select, D4Switch } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import type { JsonSchemaObject, JsonSchemaProperty } from "./types";
 
@@ -53,6 +55,19 @@ const MODE_LABELS: Record<string, string> = {
   event_driven: "Por evento",
   temporal: "Por tempo",
   default: "Padrão",
+};
+
+/** Nomes em português dos valores de lista (só na nova interface). */
+const ENUM_LABELS: Record<string, string> = {
+  MONTHLY: "Mensal",
+  QUARTERLY: "Trimestral",
+  YEARLY: "Anual",
+  WHATSAPP: "WhatsApp",
+  EMAIL: "E-mail",
+  DEAL_WON: "Negócio ganho",
+  DEAL_LOST: "Negócio perdido",
+  STAGE_ENTERED: "Entrada na etapa",
+  ALLOCATION_CONSUMED: "Saldo consumido",
 };
 
 function humanizeMode(mode: string): string {
@@ -133,9 +148,43 @@ function FieldRow({
   value: unknown;
   onChange: (v: unknown) => void;
 }) {
+  const d4 = useUiD4Active();
   const type = normalizeType(prop.type);
   const label = prop.title ?? name;
   const fieldId = `cap-field-${name}`;
+
+  if (d4) {
+    if (type === "boolean" && !prop.enum?.length)
+      return <D4Switch label={label} description={prop.description} checked={Boolean(value)} onCheckedChange={onChange} />;
+    const numeric = type === "number" || type === "integer";
+    return (
+      <D4Field label={label} hint={prop.description}>
+        {prop.enum && prop.enum.length > 0 ? (
+          <D4Select
+            title={label}
+            className="w-full"
+            options={prop.enum.map((o) => ({ value: String(o), label: ENUM_LABELS[String(o)] ?? String(o) }))}
+            value={String(value ?? "")}
+            onValueChange={onChange}
+          />
+        ) : (
+          <D4Input
+            type={numeric ? "number" : "text"}
+            min={numeric ? prop.minimum : undefined}
+            max={numeric ? prop.maximum : undefined}
+            value={value === null || value === undefined ? "" : String(value)}
+            onChange={(e) => {
+              const raw = e.target.value;
+              if (raw === "") return onChange(null);
+              if (!numeric) return onChange(raw);
+              const n = type === "integer" ? parseInt(raw, 10) : parseFloat(raw);
+              onChange(Number.isFinite(n) ? n : null);
+            }}
+          />
+        )}
+      </D4Field>
+    );
+  }
 
   // enum → DropdownGlass
   if (prop.enum && prop.enum.length > 0) {
@@ -260,7 +309,9 @@ function PropertyFields({
   config: Record<string, unknown>;
   onChange: (next: Record<string, unknown>) => void;
 }) {
+  const d4 = useUiD4Active();
   const entries = Object.entries(props).filter(([name]) => name !== "mode");
+  if (d4 && entries.length === 0) return null;
   if (entries.length === 0) {
     return (
       <p className="text-[12px] text-[var(--text-muted)] italic">
@@ -269,7 +320,7 @@ function PropertyFields({
     );
   }
   return (
-    <div className="flex flex-col gap-3">
+    <div className={d4 ? "d4-o2-form" : "flex flex-col gap-3"}>
       {entries.map(([name, prop]) => (
         <FieldRow
           key={name}
@@ -298,6 +349,7 @@ export function SchemaFields({
   /** Chamado ao trocar de modo — recebe o novo modo e o config zerado dele. */
   onModeChange?: (mode: string, config: Record<string, unknown>) => void;
 }) {
+  const d4 = useUiD4Active();
   const branches = getModeBranches(schema);
 
   // ── Discriminated union: seletor de modo + campos do branch ──────────────
@@ -308,6 +360,36 @@ export function SchemaFields({
       value: b.value,
       label: b.label,
     }));
+    const changeMode = (next: string) => {
+      if (next === activeMode) return;
+      // Preserva valores de campos com mesmo nome entre os modos.
+      const fresh = defaultConfig(schema, next);
+      const merged: Record<string, unknown> = { ...fresh };
+      for (const key of Object.keys(fresh)) {
+        if (config[key] !== undefined && config[key] !== null) {
+          merged[key] = config[key];
+        }
+      }
+      onModeChange?.(next, merged);
+    };
+    if (d4) {
+      return (
+        <div className="d4-o2-form">
+          <D4Field label="Como funciona">
+            <D4Select
+              title="Como funciona"
+              className="w-full"
+              options={branches.map((b) => ({ value: b.value, label: b.label }))}
+              value={activeMode}
+              onValueChange={changeMode}
+            />
+          </D4Field>
+          {activeBranch ? (
+            <PropertyFields props={activeBranch.properties ?? {}} config={config} onChange={onChange} />
+          ) : null}
+        </div>
+      );
+    }
     return (
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
@@ -315,18 +397,7 @@ export function SchemaFields({
           <DropdownGlass
             options={options}
             value={activeMode}
-            onValueChange={(next) => {
-              if (next === activeMode) return;
-              // Preserva valores de campos com mesmo nome entre os modos.
-              const fresh = defaultConfig(schema, next);
-              const merged: Record<string, unknown> = { ...fresh };
-              for (const key of Object.keys(fresh)) {
-                if (config[key] !== undefined && config[key] !== null) {
-                  merged[key] = config[key];
-                }
-              }
-              onModeChange?.(next, merged);
-            }}
+            onValueChange={changeMode}
             triggerClassName="h-9 w-full text-[13px]"
           />
         </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import {
   IconAlertTriangle,
   IconBell as Bell,
@@ -32,7 +34,12 @@ import { cn } from "@/lib/utils";
  *  - Avisos quando algo nao esta disponivel (browser antigo,
  *    permissao bloqueada, etc).
  */
-export default function NotificationsSettingsPage() {
+export default function NotificationsSettingsPage({
+  d4Blocks,
+}: {
+  /** Nova interface: blocos do protótipo, logo depois do aviso de push. */
+  d4Blocks?: ReactNode;
+} = {}) {
   const {
     isSupported,
     permission,
@@ -91,13 +98,24 @@ export default function NotificationsSettingsPage() {
             </div>
           </div>
         ) : (
-          <div className="d4-callout" data-d4-tone="warning" role="status">
+          <div className="d4-callout d4-callout-wrap" data-d4-tone="warning" role="status">
             <Bell aria-hidden />
             <div>
               <p className="d4-callout-title">Push desligado neste dispositivo</p>
               <p className="d4-callout-text">
                 Ative para receber novos contatos em tempo real, sem precisar abrir o Bwipo.
               </p>
+            </div>
+            <div className="d4-callout-actions">
+              {/* A mesma ação da chave "Avisar neste dispositivo" abaixo. */}
+              <button
+                type="button"
+                className="d4-btn d4-cj-pushbtn"
+                disabled={!canToggle}
+                onClick={() => void subscribe()}
+              >
+                Permitir avisos
+              </button>
             </div>
           </div>
         )}
@@ -110,6 +128,8 @@ export default function NotificationsSettingsPage() {
             </div>
           </div>
         ) : null}
+
+        {d4Blocks}
 
         <D4SettingsCard icon={Bell} title="Notificações push" meta="Valem só para este dispositivo">
           <div className="d4-sopt">
