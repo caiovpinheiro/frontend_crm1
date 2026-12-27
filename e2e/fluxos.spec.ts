@@ -1263,6 +1263,8 @@ const plataforma: {
     },
     cartao: "Unidades",
     abrir: async (page) => {
+      // Sem item de menu: o cabeçalho ainda diz onde a tela fica.
+      await expect(page.locator(".d4-set-ph").first()).toContainText("Organização › Unidades");
       await page.locator(".d4-scard-acts").getByRole("button", { name: "Nova unidade" }).click();
     },
     janela: "Nova unidade",

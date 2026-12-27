@@ -14,6 +14,9 @@ import { D4S2Menu } from "@/components/crm/d4/d4-config-s2";
  */
 export function AiSettingsD4({
   loading,
+  loadError = null,
+  denied = false,
+  onRetry,
   configured,
   origin,
   apiKey,
@@ -28,6 +31,10 @@ export function AiSettingsD4({
   removing,
 }: {
   loading: boolean;
+  /** Falha ao ler o estado: sem ela a tela diria "IA desativada" sem saber. */
+  loadError?: string | null;
+  denied?: boolean;
+  onRetry?: () => void;
   configured: boolean;
   /** Linha com origem, prévia mascarada e data (quando há chave). */
   origin: string;
@@ -52,7 +59,7 @@ export function AiSettingsD4({
       meta="A chave fica guardada com criptografia e nunca aparece inteira na tela. Ela é usada por todos os agentes e respostas automáticas."
       actions={
         <>
-          {loading ? null : (
+          {loading || loadError ? null : (
             <D4Badge tone={configured ? "success" : "warning"}>{configured ? "Ativa" : "Desativada"}</D4Badge>
           )}
           {onRemove ? (
@@ -75,6 +82,20 @@ export function AiSettingsD4({
     >
       {loading ? (
         <D4State kind="loading" title="Carregando" headingLevel={3} />
+      ) : loadError ? (
+        <D4State
+          kind={denied ? "denied" : "error"}
+          title={denied ? "Sem acesso à chave" : "Não deu para carregar a configuração"}
+          text={loadError}
+          headingLevel={3}
+          actions={
+            denied ? undefined : (
+              <button type="button" className="d4-btn d4-s2-soft" onClick={onRetry}>
+                Tentar de novo
+              </button>
+            )
+          }
+        />
       ) : (
         <>
           <D4Callout tone={configured ? "success" : "warning"} title={configured ? "IA ativa" : "IA desativada"}>
@@ -131,7 +152,7 @@ export function AiSettingsD4({
             ) : null}
           </form>
           <div className="d4-s2-actions">
-            <button type="button" className="d4-btn" disabled={!configured || testing} onClick={onTest}>
+            <button type="button" className="d4-btn d4-s2-soft" disabled={!configured || testing} onClick={onTest}>
               <IconPlugConnected aria-hidden />
               {testing ? "Testando…" : "Testar conexão"}
             </button>

@@ -32,6 +32,7 @@ export function OrgUnitsListD4({
   onSearch,
   loading,
   error,
+  denied = false,
   onRetry,
   refreshing,
   onCreate,
@@ -45,6 +46,7 @@ export function OrgUnitsListD4({
   onSearch: (v: string) => void;
   loading: boolean;
   error: boolean;
+  denied?: boolean;
   onRetry: () => void;
   refreshing: boolean;
   onCreate: () => void;
@@ -68,10 +70,12 @@ export function OrgUnitsListD4({
           : "Filiais e CNPJs da organização"
       }
       actions={
-        <>
-          <D4CfgRefresh label="Unidades" onClick={onRetry} busy={refreshing} />
-          {createBtn}
-        </>
+        denied ? undefined : (
+          <>
+            <D4CfgRefresh label="Unidades" onClick={onRetry} busy={refreshing} />
+            {createBtn}
+          </>
+        )
       }
       foot="As unidades servem de base para o preço por unidade dos produtos e para a divisão das cotas."
     >
@@ -83,6 +87,13 @@ export function OrgUnitsListD4({
 
       {loading ? (
         <D4State kind="loading" icon={IconBuilding} title="Carregando unidades" headingLevel={3} />
+      ) : denied ? (
+        <D4State
+          kind="denied"
+          title="Sem acesso às unidades"
+          text="Você não tem permissão para ver as unidades. Peça a um administrador."
+          headingLevel={3}
+        />
       ) : error ? (
         <D4State
           kind="error"
@@ -90,7 +101,7 @@ export function OrgUnitsListD4({
           title="Não deu para carregar as unidades"
           headingLevel={3}
           actions={
-            <button type="button" className="d4-btn" onClick={onRetry}>
+            <button type="button" className="d4-btn d4-s2-soft" onClick={onRetry}>
               Tentar de novo
             </button>
           }
@@ -110,7 +121,7 @@ export function OrgUnitsListD4({
           text="Confira a grafia ou limpe a busca para ver todas as unidades."
           headingLevel={3}
           actions={
-            <button type="button" className="d4-btn" onClick={() => onSearch("")}>
+            <button type="button" className="d4-btn d4-s2-soft" onClick={() => onSearch("")}>
               Limpar busca
             </button>
           }
@@ -151,7 +162,7 @@ export function OrgUnitsListD4({
                     <D4Badge tone={u.active ? "success" : "neutral"}>{u.active ? "Ativa" : "Inativa"}</D4Badge>
                   </td>
                   <td className="d4-stbl-act">
-                    <button type="button" className="d4-btn" onClick={() => onEdit(u.id)}>
+                    <button type="button" className="d4-btn d4-s2-soft" onClick={() => onEdit(u.id)}>
                       <IconPencil aria-hidden />
                       Editar<span className="d4-sr"> {u.name}</span>
                     </button>

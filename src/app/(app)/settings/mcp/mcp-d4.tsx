@@ -2,9 +2,11 @@
 
 import type { ReactNode } from "react";
 import {
+  IconActivity,
   IconAlertTriangle,
   IconBuilding,
   IconCopy,
+  IconForms,
   IconHistory,
   IconPencil,
   IconPlugConnected,
@@ -13,7 +15,7 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 
-import { D4Badge, D4Callout, D4Checkbox, D4OptionCard, D4OptionGroup, D4SettingsCard, D4State, D4Switch, type D4Tone } from "@/components/crm/d4";
+import { D4Badge, D4Callout, D4Checkbox, D4Kpi, D4SettingsCard, D4State, D4Switch, type D4Tone } from "@/components/crm/d4";
 import { D4S2Menu } from "@/components/crm/d4/d4-config-s2";
 
 /**
@@ -31,28 +33,29 @@ export function McpStatusD4({
 }: {
   enabled: boolean;
   /** `null` quando o servidor não manda os números. */
-  stats: { label: string; value: string }[] | null;
+  stats: { connections: string; calls: string; errors: string; lastCall: string } | null;
   lastError: string | null;
 }) {
   return (
-    <D4SettingsCard
-      icon={enabled ? IconPlugConnected : IconPlugConnectedX}
-      title={enabled ? "Integração ativa" : "Integração desativada"}
-      meta="Acesso somente leitura, limitado às permissões de cada usuário no CRM."
-      actions={<D4Badge tone={enabled ? "success" : "neutral"}>{enabled ? "Ativo" : "Desativado"}</D4Badge>}
-    >
+    <>
+      <D4SettingsCard
+        icon={enabled ? IconPlugConnected : IconPlugConnectedX}
+        title={enabled ? "Integração ativa" : "Integração desativada"}
+        meta="Acesso somente leitura, limitado às permissões de cada usuário no CRM."
+        actions={<D4Badge tone={enabled ? "success" : "neutral"}>{enabled ? "Ativo" : "Desativado"}</D4Badge>}
+      >
+        {null}
+      </D4SettingsCard>
       {stats ? (
-        <dl className="d4-s2-facts">
-          {stats.map((s) => (
-            <div key={s.label}>
-              <dt>{s.label}</dt>
-              <dd className="d4-num">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <section className="d4-ag-kpis d4-rp-kpis" aria-label="Indicadores dos assistentes">
+          <D4Kpi icon={<IconPlugConnected aria-hidden />} label="Conexões ativas" value={stats.connections} />
+          <D4Kpi icon={<IconActivity aria-hidden />} label="Consultas (24h)" value={stats.calls} />
+          <D4Kpi icon={<IconAlertTriangle aria-hidden />} label="Erros (24h)" value={stats.errors} />
+          <D4Kpi icon={<IconHistory aria-hidden />} label="Última consulta" value={stats.lastCall} text />
+        </section>
       ) : null}
       {lastError ? <p className="d4-meta">{lastError}</p> : null}
-    </D4SettingsCard>
+    </>
   );
 }
 
@@ -93,7 +96,7 @@ export function McpConnectD4({
             </label>
             <div className="d4-s2-copy">
               <input id="d4-mcp-url" className="d4-fld-ctl" readOnly value={url} onFocus={(e) => e.currentTarget.select()} />
-              <button type="button" className="d4-btn" onClick={onCopy}>
+              <button type="button" className="d4-btn d4-s2-soft" onClick={onCopy}>
                 <IconCopy aria-hidden />
                 Copiar
               </button>
@@ -101,7 +104,7 @@ export function McpConnectD4({
           </div>
           {blockedReason ? <D4Callout tone="info">{blockedReason}</D4Callout> : null}
           <div className="d4-s2-toolbar">
-            <div className="d4-seg" role="group" aria-label="Assistente">
+            <div className="d4-seg d4-j2-seg" role="group" aria-label="Assistente">
               {guides.map((g) => (
                 <button key={g.id} type="button" className="d4-seg-item" aria-pressed={g.id === current.id} onClick={() => onGuide(g.id)}>
                   {g.label}
@@ -125,6 +128,17 @@ export function McpConnectD4({
   );
 }
 
+/** Seleção múltipla como no protótipo (`.s2-check`): caixa à esquerda, título e descrição, sem borda. */
+function CheckSet({ legend, hint, children }: { legend: string; hint?: string; children: ReactNode }) {
+  return (
+    <fieldset className="d4-fld d4-fld-set d4-s2-fs">
+      <legend className="d4-fld-label">{legend}</legend>
+      {hint ? <p className="d4-meta">{hint}</p> : null}
+      {children}
+    </fieldset>
+  );
+}
+
 export function McpScopesD4({
   legend,
   scopes,
@@ -139,22 +153,23 @@ export function McpScopesD4({
   disabled?: boolean;
 }) {
   return (
-    <D4OptionGroup legend={legend}>
-      {scopes.map((s) => {
-        const checked = value.includes(s.id);
-        return (
-          <D4OptionCard
-            key={s.id}
-            type="checkbox"
-            title={s.label}
-            description={s.description}
-            checked={checked}
-            disabled={disabled}
-            onChange={() => onChange(checked ? value.filter((v) => v !== s.id) : [...value, s.id])}
-          />
-        );
-      })}
-    </D4OptionGroup>
+    <CheckSet legend={legend}>
+      <div className="d4-s2-checks d4-j2-checks">
+        {scopes.map((s) => {
+          const checked = value.includes(s.id);
+          return (
+            <D4Checkbox
+              key={s.id}
+              label={s.label}
+              description={s.description}
+              checked={checked}
+              disabled={disabled}
+              onChange={() => onChange(checked ? value.filter((v) => v !== s.id) : [...value, s.id])}
+            />
+          );
+        })}
+      </div>
+    </CheckSet>
   );
 }
 
@@ -215,34 +230,34 @@ export function McpAdminD4({
         disabled={saving}
         onChange={(next) => onSave({ allowedScopes: next })}
       />
-      <fieldset className="d4-fld d4-fld-set">
-        <legend className="d4-fld-label">Campos personalizados liberados</legend>
-        <p className="d4-meta">
-          {scopeOn
+      <CheckSet
+        legend="Campos personalizados liberados"
+        hint={
+          scopeOn
             ? "Só os campos marcados aparecem nos leads consultados pelos assistentes. Nenhum marcado = nenhum campo sai."
-            : "Ligue “Campos personalizados” acima para os assistentes lerem os campos marcados aqui."}
-        </p>
+            : "Ligue “Campos personalizados” acima para os assistentes lerem os campos marcados aqui."
+        }
+      >
         {fields.length === 0 ? (
-          <p className="d4-meta">A organização ainda não tem campos personalizados.</p>
+          <D4State icon={IconForms} title="Nenhum campo personalizado" text="A organização ainda não tem campos personalizados." headingLevel={3} />
         ) : (
-          <ul className="d4-s2-checks">
+          <div className="d4-s2-checks d4-j2-checks">
             {fields.map((f) => {
               const checked = selected.includes(f.id);
               return (
-                <li key={f.id}>
-                  <D4Checkbox
-                    label={f.label || f.name}
-                    description={entityLabel[f.entity] ?? f.entity}
-                    checked={checked}
-                    disabled={saving}
-                    onChange={() => onSave({ customFieldIds: checked ? selected.filter((v) => v !== f.id) : [...selected, f.id] })}
-                  />
-                </li>
+                <D4Checkbox
+                  key={f.id}
+                  label={f.label || f.name}
+                  description={entityLabel[f.entity] ?? f.entity}
+                  checked={checked}
+                  disabled={saving}
+                  onChange={() => onSave({ customFieldIds: checked ? selected.filter((v) => v !== f.id) : [...selected, f.id] })}
+                />
               );
             })}
-          </ul>
+          </div>
         )}
-      </fieldset>
+      </CheckSet>
     </D4SettingsCard>
   );
 }
@@ -266,6 +281,7 @@ export function McpConnectionsD4({
   rows,
   loading,
   error,
+  denied = false,
   canManage,
   showAll,
   onShowAll,
@@ -275,6 +291,7 @@ export function McpConnectionsD4({
   rows: McpConnectionRowD4[];
   loading: boolean;
   error: string | null;
+  denied?: boolean;
   canManage: boolean;
   showAll: boolean;
   onShowAll: (v: boolean) => void;
@@ -290,6 +307,8 @@ export function McpConnectionsD4({
     >
       {loading ? (
         <D4State kind="loading" title="Carregando conexões" headingLevel={3} />
+      ) : denied ? (
+        <D4State kind="denied" title="Sem acesso às conexões" text={error} headingLevel={3} />
       ) : error ? (
         <D4State kind="error" title="Não deu para carregar as conexões" text={error} headingLevel={3} />
       ) : rows.length === 0 ? (
@@ -343,7 +362,7 @@ export function McpConnectionsD4({
                     {c.lastUsedAt}
                   </td>
                   <td className="d4-stbl-act">
-                    <button type="button" className="d4-btn" onClick={() => onEdit(c.id)}>
+                    <button type="button" className="d4-btn d4-s2-soft" onClick={() => onEdit(c.id)}>
                       <IconPencil aria-hidden />
                       Permissões<span className="d4-sr"> de {c.name}</span>
                     </button>
@@ -383,6 +402,8 @@ export type McpAuditRowD4 = {
 export function McpHistoryD4({
   rows,
   loading,
+  error,
+  denied = false,
   canManage,
   showAll,
   onShowAll,
@@ -392,6 +413,8 @@ export function McpHistoryD4({
 }: {
   rows: McpAuditRowD4[];
   loading: boolean;
+  error: string | null;
+  denied?: boolean;
   canManage: boolean;
   showAll: boolean;
   onShowAll: (v: boolean) => void;
@@ -408,6 +431,13 @@ export function McpHistoryD4({
     >
       {loading ? (
         <D4State kind="loading" title="Carregando histórico" headingLevel={3} />
+      ) : error && rows.length === 0 ? (
+        <D4State
+          kind={denied ? "denied" : "error"}
+          title={denied ? "Sem acesso ao histórico" : "Não deu para carregar o histórico"}
+          text={error}
+          headingLevel={3}
+        />
       ) : rows.length === 0 ? (
         <D4State
           icon={IconHistory}
@@ -443,11 +473,13 @@ export function McpHistoryD4({
                       {r.result || "—"}
                     </td>
                     <td data-l="Situação">
-                      {/* O código do servidor fica na dica: texto na tela só em português. */}
-                      <span title={r.errorCode ?? undefined}>
-                        <D4Badge tone={r.status.tone}>{r.status.label}</D4Badge>
-                      </span>
-                      {r.errorCode === "timeout" ? <span className="d4-meta"> Tempo esgotado</span> : null}
+                      <D4Badge tone={r.status.tone}>{r.status.label}</D4Badge>
+                      {r.errorCode === "timeout" ? (
+                        <span className="d4-meta"> Tempo esgotado</span>
+                      ) : r.errorCode ? (
+                        // Sem tradução do código: aparece em letra menor (no celular não há dica).
+                        <span className="d4-meta d4-s2-errcode"> {r.errorCode}</span>
+                      ) : null}
                     </td>
                   </tr>
                 ))}
@@ -456,7 +488,7 @@ export function McpHistoryD4({
           </div>
           {hasMore ? (
             <div className="d4-s2-more">
-              <button type="button" className="d4-btn" disabled={loadingMore} onClick={onMore}>
+              <button type="button" className="d4-btn d4-s2-soft" disabled={loadingMore} onClick={onMore}>
                 {loadingMore ? "Carregando…" : "Carregar mais"}
               </button>
             </div>
@@ -467,20 +499,30 @@ export function McpHistoryD4({
   );
 }
 
-export function McpLoadErrorD4({ message, onRetry }: { message: string; onRetry: () => void }) {
+export function McpLoadErrorD4({ message, denied = false, onRetry }: { message: string; denied?: boolean; onRetry: () => void }) {
   return (
     <D4SettingsCard icon={IconAlertTriangle} title="Assistentes de IA (MCP)">
       <D4State
-        kind="error"
-        title="Não deu para carregar a integração"
+        kind={denied ? "denied" : "error"}
+        title={denied ? "Sem acesso à integração" : "Não deu para carregar a integração"}
         text={message}
         headingLevel={3}
         actions={
-          <button type="button" className="d4-btn" onClick={onRetry}>
-            Tentar de novo
-          </button>
+          denied ? undefined : (
+            <button type="button" className="d4-btn d4-s2-soft" onClick={onRetry}>
+              Tentar de novo
+            </button>
+          )
         }
       />
+    </D4SettingsCard>
+  );
+}
+
+export function McpLoadingD4() {
+  return (
+    <D4SettingsCard icon={IconPlugConnected} title="Assistentes de IA (MCP)">
+      <D4State kind="loading" title="Carregando a integração" headingLevel={3} />
     </D4SettingsCard>
   );
 }

@@ -38,6 +38,7 @@ import {
   McpConnectionsD4,
   McpHistoryD4,
   McpLoadErrorD4,
+  McpLoadingD4,
   McpScopesD4,
   McpStatusD4,
 } from "./mcp-d4";
@@ -148,6 +149,11 @@ async function api<T>(path: string, init?: RequestInit, fallback = "Erro na requ
   return parseApiResponse<T>(await apiFetch(path, init), fallback);
 }
 
+/** 403: a nova interface mostra "sem acesso" no lugar de erro. */
+function isForbidden(e: unknown): boolean {
+  return (e as { status?: unknown } | null)?.status === 403;
+}
+
 function jsonInit(method: string, body: unknown): RequestInit {
   return { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
 }
@@ -171,6 +177,7 @@ export default function McpSettings() {
   });
 
   if (settings.isLoading) {
+    if (d4) return <McpLoadingD4 />;
     return <p className="py-10 text-center text-sm text-muted-foreground">Carregando…</p>;
   }
   if (settings.isError || !settings.data) {
@@ -178,6 +185,7 @@ export default function McpSettings() {
       return (
         <McpLoadErrorD4
           message={(settings.error as Error | null)?.message ?? "Erro ao carregar a integração."}
+          denied={isForbidden(settings.error)}
           onRetry={() => void settings.refetch()}
         />
       );
@@ -225,12 +233,12 @@ function StatusSection({ data }: { data: McpSettingsResponse }) {
         enabled={enabled}
         stats={
           st
-            ? [
-                { label: "Conexões ativas", value: st.activeConnections.toLocaleString("pt-BR") },
-                { label: "Consultas (24h)", value: st.calls24h.toLocaleString("pt-BR") },
-                { label: "Erros (24h)", value: st.errors24h.toLocaleString("pt-BR") },
-                { label: "Última consulta", value: fmt(st.lastCallAt) },
-              ]
+            ? {
+                connections: st.activeConnections.toLocaleString("pt-BR"),
+                calls: st.calls24h.toLocaleString("pt-BR"),
+                errors: st.errors24h.toLocaleString("pt-BR"),
+                lastCall: fmt(st.lastCallAt),
+              }
             : null
         }
         lastError={
@@ -672,7 +680,17 @@ function ConnectionsSection({ data }: { data: McpSettingsResponse }) {
   const revoke = (c: Connection) =>
     void confirm({
       title: "Revogar conexão?",
-      description: `${c.clientName} perde o acesso ao CRM imediatamente. Para usar de novo, será preciso conectar e autorizar outra vez.`,
+      description: d4
+        ? [c.clientName, c.redirectHost].filter(Boolean).join(" · ")
+        : `${c.clientName} perde o acesso ao CRM imediatamente. Para usar de novo, será preciso conectar e autorizar outra vez.`,
+      ...(d4
+        ? {
+            consequences: [
+              `${c.clientName} perde o acesso ao CRM imediatamente.`,
+              "Para usar de novo, será preciso conectar e autorizar outra vez.",
+            ],
+          }
+        : {}),
       confirmLabel: "Revogar",
       pendingLabel: "Revogando…",
       destructive: true,
@@ -711,6 +729,7 @@ function ConnectionsSection({ data }: { data: McpSettingsResponse }) {
           }))}
           loading={list.isLoading}
           error={list.isError ? (list.error as Error).message : null}
+          denied={isForbidden(list.error)}
           canManage={data.canManage}
           showAll={showAll}
           onShowAll={setShowAll}
@@ -901,6 +920,8 @@ function HistorySection({ canManage }: { canManage: boolean }) {
             it.resultCount !== null
               ? `${it.resultCount.toLocaleString("pt-BR")} ${it.resultCount === 1 ? "resultado" : "resultados"}`
               : "";
+          // Situação desconhecida com código de erro: "Erro" na tela; o código vai ao lado.
+          const unknown = !STATUS_BADGE[it.status] && Boolean(it.errorCode);
           return {
             id: it.id,
             when: fmt(it.createdAt),
@@ -908,13 +929,15 @@ function HistorySection({ canManage }: { canManage: boolean }) {
             who: [it.clientName, showAll ? it.userName : null].filter(Boolean).join(" · "),
             result: [count, it.durationMs !== null ? `${it.durationMs.toLocaleString("pt-BR")} ms` : ""].filter(Boolean).join(" · "),
             status: {
-              label: badge.label,
-              tone: badge.variant === "destructive" ? ("danger" as const) : badge.variant === "muted" ? ("neutral" as const) : badge.variant,
+              label: unknown ? "Erro" : badge.label,
+              tone: unknown || badge.variant === "destructive" ? ("danger" as const) : badge.variant === "muted" ? ("neutral" as const) : badge.variant,
             },
             errorCode: it.errorCode,
           };
         })}
         loading={history.isLoading}
+        error={history.isError ? (history.error as Error).message : null}
+        denied={isForbidden(history.error)}
         canManage={canManage}
         showAll={showAll}
         onShowAll={setShowAll}

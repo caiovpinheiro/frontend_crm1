@@ -62,7 +62,7 @@ export default function AiSettingsPage() {
     queryKey: ["ai-settings-status"],
     queryFn: async () => {
       const res = await fetch(apiUrl("/api/settings/ai"));
-      if (!res.ok) throw new Error(await readError(res));
+      if (!res.ok) throw Object.assign(new Error(await readError(res)), { status: res.status });
       return (await res.json()) as AiStatus;
     },
   });
@@ -123,8 +123,17 @@ export default function AiSettingsPage() {
   async function askRemove() {
     const ok = await confirm({
       title: "Remover a chave da OpenAI?",
-      description:
-        "Os agentes de IA ficarão indisponíveis até que uma nova chave seja configurada.",
+      description: d4
+        ? "A chave guardada no CRM é apagada."
+        : "Os agentes de IA ficarão indisponíveis até que uma nova chave seja configurada.",
+      ...(d4
+        ? {
+            consequences: [
+              "Os agentes de IA ficam indisponíveis até que uma nova chave seja configurada.",
+              "Para usar a IA de novo, será preciso salvar uma chave outra vez.",
+            ],
+          }
+        : {}),
       confirmLabel: "Remover",
       destructive: true,
     });
@@ -136,6 +145,9 @@ export default function AiSettingsPage() {
       <div className="flex w-full min-w-0 flex-col gap-4">
         <AiSettingsD4
           loading={statusQuery.isLoading}
+          loadError={statusQuery.isError ? (statusQuery.error as Error).message : null}
+          denied={(statusQuery.error as { status?: number } | null)?.status === 403}
+          onRetry={() => void statusQuery.refetch()}
           configured={Boolean(status?.configured)}
           origin={[
             status?.source === "database" ? "Chave salva no CRM" : "Chave definida no servidor",

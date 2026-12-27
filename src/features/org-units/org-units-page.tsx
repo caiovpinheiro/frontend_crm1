@@ -44,7 +44,7 @@ type OrgUnit = {
 
 async function fetchUnits(): Promise<OrgUnit[]> {
   const res = await fetch(apiUrl(`/api/org-units?active=false`));
-  if (!res.ok) throw new Error("Erro ao carregar unidades");
+  if (!res.ok) throw Object.assign(new Error("Erro ao carregar unidades"), { status: res.status });
   const data = (await res.json()) as { orgUnits: OrgUnit[] };
   return data.orgUnits;
 }
@@ -60,7 +60,7 @@ export function OrgUnitsPage() {
   const queryClient = useQueryClient();
   const d4 = useUiD4Active();
 
-  const { data: units = [], isLoading, isFetching, isError, refetch } = useQuery({
+  const { data: units = [], isLoading, isFetching, isError, error: loadError, refetch } = useQuery({
     queryKey: ["org-units", "all"],
     queryFn: fetchUnits,
   });
@@ -162,6 +162,7 @@ export function OrgUnitsPage() {
           onSearch={setSearch}
           loading={isLoading}
           error={isError}
+          denied={(loadError as { status?: number } | null)?.status === 403}
           onRetry={() => void refetch()}
           refreshing={isFetching}
           onCreate={openCreate}

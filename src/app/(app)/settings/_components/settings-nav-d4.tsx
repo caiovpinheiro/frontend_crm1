@@ -186,6 +186,8 @@ export function settingsSectionFor(pathname: string): { group: string; label: st
     const it = g.items.find((x) => isSettingsRouteActive(pathname, x.href));
     if (it) return { group: g.label, label: it.label };
   }
+  // Unidades não tem item de menu (decisão do dono pendente): só o caminho do cabeçalho.
+  if (isSettingsRouteActive(pathname, "/settings/unidades")) return { group: "Organização", label: "Unidades" };
   return null;
 }
 

@@ -46,15 +46,18 @@ export function ProactiveSendsPanel() {
 
   if (d4 && isLoading) return <D4State kind="loading" title="Carregando envios proativos" />;
   if (d4 && (error || !state)) {
+    const denied = (error as { status?: unknown } | null)?.status === 403;
     return (
       <D4State
-        kind="error"
-        title="Não foi possível ler o estado dos envios proativos"
+        kind={denied ? "denied" : "error"}
+        title={denied ? "Sem acesso" : "Não foi possível ler o estado dos envios proativos"}
         text={describeToggleError(error).message}
         actions={
-          <button type="button" className="d4-btn" onClick={() => void refetch()}>
-            Tentar de novo
-          </button>
+          denied ? undefined : (
+            <button type="button" className="d4-btn" onClick={() => void refetch()}>
+              Tentar de novo
+            </button>
+          )
         }
       />
     );
