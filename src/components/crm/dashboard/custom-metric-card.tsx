@@ -58,7 +58,8 @@ export function CustomMetricCard({
               onClick={error.onRetry}
               className={
                 d4
-                  ? "d4-btn"
+                  ? // Cinza de campo: o branco do .d4-btn some dentro do card.
+                    "d4-btn !bg-[var(--d-field)] !shadow-none hover:!bg-[var(--d-field-hover)]"
                   : "inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-sm text-foreground hover:bg-secondary"
               }
             >
