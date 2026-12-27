@@ -286,11 +286,12 @@ const D4_TAG_COLORS = new Set<string>([
   "azul", "rosa", "verde", "vermelho", "ceu", "magenta", "cinza", "ambar",
 ]);
 
-export function D4Tag({ tag }: { tag: D4TagItem }) {
+/** `title`: dica do chip (padrão: o nome da tag). */
+export function D4Tag({ tag, title }: { tag: D4TagItem; title?: string }) {
   const color = tag.color ?? "azul";
   if (D4_TAG_COLORS.has(color)) {
     return (
-      <span className="d4-tag" data-d4-tc={color} title={tag.name}>
+      <span className="d4-tag" data-d4-tc={color} title={title ?? tag.name}>
         {tag.name}
       </span>
     );
@@ -302,7 +303,7 @@ export function D4Tag({ tag }: { tag: D4TagItem }) {
       className="d4-tag"
       data-d4-tc=""
       data-d4-fg={fg ?? undefined}
-      title={tag.name}
+      title={title ?? tag.name}
       style={fg ? ({ "--d4-tc": color } as React.CSSProperties) : undefined}
     >
       {tag.name}

@@ -381,6 +381,12 @@
   --d-ease-spring: linear(0, 0.38 9%, 0.74 20%, 0.96 32%, 1.04 45%, 1.02 60%, 1);
   --popover-foreground: var(--foreground);
   --d-canvas: color-mix(in oklab, var(--primary) 5%, var(--background));
+  /* Fundo das páginas = --d-canvas (protótipo d4.html: body { background: var(--d-canvas) }). O que imita o fundo (barras fixas, th sticky, máscaras, degradês) usa estas variáveis e acompanha. --background não muda. */
+  --bg-base: var(--d-canvas);
+  --bg-gradient: var(--d-canvas);
+  --bg-mesh: var(--d-canvas);
+  --bg-mesh-1: var(--d-canvas);
+  --bg-mesh-2: var(--d-canvas);
   --d-work: color-mix(in oklab, var(--primary) 5%, var(--background));
   --d-chrome: transparent;
   --d-chrome-fg: var(--foreground);
@@ -450,6 +456,12 @@
   --tag-ambar-fg: oklch(0.20 0.03 255);
   --popover-foreground: var(--foreground);
   --d-canvas: color-mix(in oklab, var(--primary) 7%, var(--background));
+  /* Fundo das páginas = --d-canvas (protótipo d4.html: body { background: var(--d-canvas) }). O que imita o fundo (barras fixas, th sticky, máscaras, degradês) usa estas variáveis e acompanha. --background não muda. */
+  --bg-base: var(--d-canvas);
+  --bg-gradient: var(--d-canvas);
+  --bg-mesh: var(--d-canvas);
+  --bg-mesh-1: var(--d-canvas);
+  --bg-mesh-2: var(--d-canvas);
   --d-work: color-mix(in oklab, var(--primary) 7%, var(--background));
   --d-chrome: transparent;
   --d-chrome-fg: var(--foreground);

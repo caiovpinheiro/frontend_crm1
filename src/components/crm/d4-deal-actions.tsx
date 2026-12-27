@@ -121,7 +121,13 @@ export function D4DealQuickActions({
           <IconMail aria-hidden />
           <span>E-mail</span>
         </a>
-      ) : null}
+      ) : (
+        // Protótipo: E-mail sempre na linha (2º botão); sem e-mail no contato, desligado com o motivo, como o Ligar.
+        <button type="button" className="d4-btn" disabled title="O contato não tem e-mail" aria-label="E-mail (o contato não tem e-mail)">
+          <IconMail aria-hidden />
+          <span>E-mail</span>
+        </button>
+      )}
       {dealId ? (
         <>
           <button type="button" className="d4-btn" onClick={() => setComposerOpen(true)}>

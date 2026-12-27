@@ -46,7 +46,8 @@ describe("d4-pieces.css", () => {
     );
     expect(m).not.toBeNull();
     expect(m![1]).toMatch(/z-index:\s*-1/);
-    expect(m![1]).toMatch(/var\(--background\)/);
+    // A faixa tem a cor do fundo da página (--d-canvas).
+    expect(m![1]).toMatch(/var\(--d-canvas\)/);
   });
 
   it("não redefine tokens fora do prefixo --d4-", () => {

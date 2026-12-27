@@ -1471,6 +1471,12 @@ html.ui-d4 .v2-root {
   /* Flow do Pipeline com um negócio aberto (protótipo `data-immersive`): conversa e painel com 8 px de margem */
   html.ui-d4 .v2-root .v2-screen:has(> .d4-fl-host[data-fl-deal]) { padding: 8px; }
 }
+/* Keeps D4 no escuro: a cor da nota só tinge o cartão (protótipo .c2-k, 11% da cor). */
+html.ui-d4.v2-dark .d4-kp-card, html.ui-d4 .v2-dark .d4-kp-card { --d4-kp-mix: 22%; --d4-kp-stripe-l: 0.72; --d4-kp-stripe-c: 1.2; }
+/* Bolinhas de cor do editor D4 no escuro: a cor cheia é o tom da faixa no escuro (45% sobre o cartão, como o protótipo). */
+html.ui-d4.v2-dark .d4-kn-sw, html.ui-d4 .v2-dark .d4-kn-sw { --d4-kp-stripe-l: 0.72; --d4-kp-stripe-c: 1.2; }
+/* Editor de nota D4 no escuro: o fundo leva menos da cor (o tom do CRM no escuro já é forte). */
+html.ui-d4.v2-dark .d4-kn, html.ui-d4 .v2-dark .d4-kn { --d4-kn-mix: 20%; }
 /* Entrada de janelas e popovers da D4 (protótipo d4-pop). */
 @keyframes d4-pop-in {
   from { transform: translateY(8px) scale(0.97); opacity: 0; }
@@ -1560,6 +1566,8 @@ html.ui-d4.v2-dark .v2-root .v2-screen .d4-hero-own .bg-white { background-color
    primário (o `bg-white` escurecido acima apagava o azul e o texto sumia). */
 html.ui-d4.v2-dark .v2-root .v2-screen .d4-dws-side [data-d4-part="side-tab"][aria-pressed="true"] { background-color: var(--primary); }
 /* bolha de campanha no escuro (protótipo d4-dl.css .dark) */
+/* Bwipo Chat D4: na bolha azul do escuro o texto é escuro; a menção e o realce clareiam o fundo em vez de escurecer (contraste AA) */
+html.ui-d4.v2-dark .d4-cm[data-me] .d4-mention, html.ui-d4.v2-dark .d4-cm[data-me] .d4-cm-mark { background: oklch(1 0 0 / 0.3); }
 html.ui-d4.v2-dark .d4-bub[data-src="camp"] { --d4-camp-bg: oklch(0.386 0.063 188.416); --d4-camp-fg: oklch(0.979 0.021 166.113); --d4-camp-border: oklch(0.777 0.152 181.912 / 35%); --d4-camp-badge-bg: oklch(0.979 0.021 166.113 / 14%); --d4-camp-badge-fg: oklch(0.91 0.093 180.426); }
 /* Popover de filas da Inbox D4 (protótipo d4-pop). */
 @keyframes d4-ix-qin {
@@ -1580,6 +1588,10 @@ html.ui-d4.v2-dark .d4-bub[data-src="camp"] { --d4-camp-bg: oklch(0.386 0.063 18
   }
   /* mesma folga de cima das outras telas da D4 (16px) */
   html.ui-d4 .v2-root .v2-screen:has(.d4-ix-page) { padding-top: 16px; }
+  /* Grupos WhatsApp: 12px em cima, como o .page[data-fill] do protótipo (título em y=17) */
+  html.ui-d4 .v2-root .v2-screen:has(.d4-wg-page) { padding-top: 12px; }
+  /* Bwipo Chat: idem (protótipo #/chat, título em y=17) */
+  html.ui-d4 .v2-root .v2-screen:has(.d4-chat-page) { padding-top: 12px; }
 }
 
 /* Kanban da nova interface (D4) no computador: margens da página do
