@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-const CATEGORIES = [
+export const EMOJI_CATEGORIES = [
   {
     name: "Mais usados",
     emojis: ["😀", "😂", "😍", "🥰", "😊", "🤔", "😅", "😎", "🙏", "❤️", "🔥", "✅", "👍", "👏", "🎉", "💪", "⭐", "💯", "🚀", "💬"],
@@ -56,12 +56,12 @@ export function EmojiPicker({
   if (!open) return null;
 
   const q = search.trim().toLowerCase();
-  const namedCats = q ? CATEGORIES.filter((c) => c.name.toLowerCase().includes(q)) : [];
+  const namedCats = q ? EMOJI_CATEGORIES.filter((c) => c.name.toLowerCase().includes(q)) : [];
   const filtered = q
     ? namedCats.length > 0
       ? namedCats.flatMap((c) => c.emojis)
-      : CATEGORIES.flatMap((c) => c.emojis).filter((emoji, i, arr) => arr.indexOf(emoji) === i && emoji.includes(search.trim()))
-    : CATEGORIES[activeCategory].emojis;
+      : EMOJI_CATEGORIES.flatMap((c) => c.emojis).filter((emoji, i, arr) => arr.indexOf(emoji) === i && emoji.includes(search.trim()))
+    : EMOJI_CATEGORIES[activeCategory].emojis;
 
   return (
     <div
@@ -89,7 +89,7 @@ export function EmojiPicker({
 
       {!search.trim() && (
         <div className={cn("flex gap-0.5 overflow-x-auto", compact ? "mb-1" : "mb-2")}>
-          {CATEGORIES.map((cat, i) => (
+          {EMOJI_CATEGORIES.map((cat, i) => (
             <button
               key={cat.name}
               type="button"

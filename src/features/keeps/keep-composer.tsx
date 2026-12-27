@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Folder, ListChecks, Paperclip } from "lucide-react";
+import { IconBulb, IconListCheck, IconPaperclip } from "@tabler/icons-react";
 
 import { CARD_SURFACE_CLASS } from "@/components/crm/sortable-header";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
@@ -29,7 +30,13 @@ export function KeepComposer({
   onCreate,
   pending,
   categories,
+  variant,
+  onOpenEditor,
 }: {
+  /** Nova interface (D4): barra "Anotar alguma coisa…" do protótipo (d4-c2 .c2-quick). */
+  variant?: "d4";
+  /** Só D4: os botões da barra abrem a janela de nota do protótipo em vez de abrir a barra. */
+  onOpenEditor?: (kind: "text" | "list" | "file", file?: File) => void;
   onCreate: (input: {
     title: string;
     content: KeepDoc;
@@ -90,10 +97,23 @@ export function KeepComposer({
     reset();
   }
 
+  const d4 = variant === "d4";
+  const startList = () => {
+    setItems(emptyItems());
+    setChecklist(true);
+    setOpen(true);
+  };
+
   return (
     <div
       data-tour="keeps-composer"
-      className={cn(CARD_SURFACE_CLASS, "keep-note-card mx-auto w-full max-w-xl p-3 shadow-none")}
+      role={d4 && !open ? "group" : undefined}
+      aria-label={d4 && !open ? "Criar nota" : undefined}
+      className={
+        d4
+          ? cn("d4-kp-quick", open && "d4-kp-quick-open")
+          : cn(CARD_SURFACE_CLASS, "keep-note-card mx-auto w-full max-w-xl p-3 shadow-none")
+      }
       data-keep-color={selectedCategory?.color || undefined}
     >
       <input
@@ -101,12 +121,46 @@ export function KeepComposer({
         type="file"
         className="hidden"
         onChange={(e) => {
-          fileHold.current = e.target.files?.[0] ?? null;
+          const picked = e.target.files?.[0] ?? null;
           e.target.value = "";
+          if (d4 && onOpenEditor && !open) {
+            if (picked) onOpenEditor("file", picked);
+            return;
+          }
+          fileHold.current = picked;
           setOpen(true);
         }}
       />
-      {!open ? (
+      {!open && d4 ? (
+        <>
+          <button type="button" className="d4-kp-quick-main" data-d4-kp-new="" onClick={() => (onOpenEditor ? onOpenEditor("text") : setOpen(true))}>
+            <IconBulb aria-hidden />
+            <span>Anotar alguma coisa…</span>
+          </button>
+          <button
+            type="button"
+            className="d4-btn d4-kp-quick-tool"
+            data-variant="icon"
+            aria-label="Nova lista de tarefas"
+            title="Nova lista"
+            data-tour="keeps-composer-list"
+            onClick={() => (onOpenEditor ? onOpenEditor("list") : startList())}
+          >
+            <IconListCheck aria-hidden />
+          </button>
+          <button
+            type="button"
+            className="d4-btn d4-kp-quick-tool"
+            data-variant="icon"
+            aria-label="Nova nota com anexo"
+            title="Nota com anexo"
+            data-tour="keeps-composer-attach"
+            onClick={() => fileRef.current?.click()}
+          >
+            <IconPaperclip aria-hidden />
+          </button>
+        </>
+      ) : !open ? (
         <div className="flex items-center gap-2">
           <button
             type="button"
