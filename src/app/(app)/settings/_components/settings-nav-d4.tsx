@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   IconArrowsShuffle,
+  IconBolt,
   IconBuilding,
   IconClipboardList,
   IconClock,
@@ -16,6 +17,7 @@ import {
   IconMessageCircle,
   IconSearch,
   IconShieldCheck,
+  IconTemplate,
   IconUserCircle,
   IconWebhook,
   IconX,
@@ -71,6 +73,15 @@ const D4_EXTRA: Record<string, SettingsNavItemD4Data> = {
     allowedRoles: GESTAO,
     requiredPermission: "nav:distribution",
   },
+  /** Protótipo: "Respostas rápidas" e "Templates do WhatsApp" no lugar do hub "Modelos de mensagem" (mesmo acesso). */
+  "quick-replies": { id: "quick-replies", label: "Respostas rápidas", icon: IconBolt, href: "/settings/quick-replies", allowedRoles: GESTAO },
+  "whatsapp-templates": {
+    id: "whatsapp-templates",
+    label: "Templates do WhatsApp",
+    icon: IconTemplate,
+    href: "/settings/whatsapp-templates",
+    allowedRoles: GESTAO,
+  },
   pipeline: { id: "pipeline", label: "Funis e etapas", icon: IconLayoutKanban, href: "/settings/pipeline", allowedRoles: GESTAO },
   integrations: { id: "integrations", label: "Integrações", icon: IconPlug, href: "/widgets", requiredPermission: "nav:widgets" },
   api: {
@@ -106,6 +117,9 @@ const D4_EXTRA: Record<string, SettingsNavItemD4Data> = {
   },
 };
 
+/** Itens do CRM que a D4 troca por seções do protótipo (não caem no último grupo). */
+const D4_REPLACED = new Set(["message-models"]);
+
 /** Nomes do protótipo para itens que são a mesma coisa no CRM. */
 const D4_LABEL: Record<string, string> = { profile: "Perfil", team: "Usuários e equipes" };
 
@@ -129,7 +143,8 @@ const D4_GROUPS: { id: string; label: string; ids: string[] }[] = [
     label: "Atendimento",
     ids: [
       "channels",
-      "message-models",
+      "quick-replies",
+      "whatsapp-templates",
       "schedules",
       "distribution",
       "coverage",
@@ -152,7 +167,7 @@ function allCrmItems(): SettingsNavItemD4Data[] {
 function d4Groups(): SettingsNavGroupD4[] {
   const byId = new Map<string, SettingsNavItemD4Data>();
   for (const it of allCrmItems())
-    byId.set(it.id, { ...it, label: D4_LABEL[it.id] ?? it.label, icon: D4_ICON[it.id] ?? it.icon });
+    if (!D4_REPLACED.has(it.id)) byId.set(it.id, { ...it, label: D4_LABEL[it.id] ?? it.label, icon: D4_ICON[it.id] ?? it.icon });
   for (const [id, it] of Object.entries(D4_EXTRA)) if (!byId.has(id)) byId.set(id, it);
   const placed = new Set(D4_GROUPS.flatMap((g) => g.ids));
   const rest = [...byId.values()].filter((it) => !placed.has(it.id));

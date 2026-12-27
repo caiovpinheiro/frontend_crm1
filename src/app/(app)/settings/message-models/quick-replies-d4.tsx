@@ -127,7 +127,7 @@ export function QuickRepliesD4() {
       >
         {n > 0 ? (
           <D4CfgToolbar>
-            <D4CfgSearch value={search} onChange={setSearch} placeholder="Buscar por atalho, título ou texto" />
+            <D4CfgSearch value={search} onChange={setSearch} placeholder="Buscar por título ou texto" />
           </D4CfgToolbar>
         ) : null}
 
@@ -341,15 +341,32 @@ function QuickReplyDialogD4({ reply, groups, onClose }: { reply: QuickReply | nu
         }}
       >
         <div className="d4-j2-grid2">
-          <D4Field label="Atalho" disabled hint="Dado pendente">
-            <D4Input value="" disabled title={QR_SHORTCUT_PENDING} className="font-mono" />
+          <D4Field label="Atalho" disabled hint="Por enquanto, a conversa busca pelo título">
+            <D4Input value="" placeholder="Dado pendente" readOnly disabled title={QR_SHORTCUT_PENDING} />
           </D4Field>
           <D4Field label="Título" required error={errors.title}>
             <D4Input value={d.title} autoComplete="off" autoFocus onChange={(e) => set("title", e.target.value)} />
           </D4Field>
         </div>
-        <D4Field label="Mensagem" required error={errors.content}>
-          <D4Textarea value={d.content} rows={4} maxLength={MAX_BODY} showCount onChange={(e) => set("content", e.target.value)} />
+        <D4Field
+          label={
+            <>
+              Mensagem{" "}
+              <span className="d4-j2-cnt" aria-hidden>
+                {d.content.length}/{MAX_BODY}
+              </span>
+            </>
+          }
+          required
+          error={errors.content}
+        >
+          <D4Textarea
+            value={d.content}
+            rows={4}
+            maxLength={MAX_BODY}
+            aria-description={`${d.content.length} de ${MAX_BODY} caracteres`}
+            onChange={(e) => set("content", e.target.value)}
+          />
         </D4Field>
         <div className="d4-j2-prev">
           <p className="d4-j2-prevl">Como o contato recebe</p>

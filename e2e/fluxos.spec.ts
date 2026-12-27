@@ -618,24 +618,33 @@ test("Configurações › Campos personalizados: Campos, Grupos e Extensão", as
   expect(pageErrors).toEqual([]);
 });
 
-test("Configurações › Modelos de mensagem (D4): Respostas rápidas com tabela e janela", async ({ page, ui, pageErrors }) => {
-  test.skip(ui !== "d4", "Corpo da nova interface.");
+test("Configurações › Respostas rápidas e Templates do WhatsApp (D4): menu, rotas antigas e janela", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "Seções da nova interface.");
+  // Link antigo do hub cai na seção nova; o menu marca o item certo.
   await page.goto("/settings/message-models?tab=quick");
-  await expect(page.getByRole("button", { name: /^Respostas rápidas/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page).toHaveURL(/\/settings\/quick-replies/);
+  await expect(page.getByRole("link", { name: "Respostas rápidas" }).first()).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".d4-scard-title", { hasText: "Respostas rápidas" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Tipo de modelo" })).toHaveCount(0);
   const tabela = page.getByRole("table", { name: "Respostas rápidas" });
   await expect(tabela.getByRole("columnheader", { name: "Atalho" })).toBeVisible();
   await expect(tabela.getByText("Dado pendente").first()).toBeVisible();
-  // Nova resposta: valida título e mensagem; Esc fecha.
+  // Nova resposta: valida título; prévia; Esc fecha.
   await page.getByRole("button", { name: "Nova resposta" }).first().click();
   const janela = page.getByRole("dialog", { name: "Nova resposta rápida" });
   await expect(janela.getByLabel("Atalho")).toBeDisabled();
+  await expect(janela.getByRole("button", { name: "Mais opções" })).toHaveAttribute("aria-expanded", "false");
   await janela.getByRole("button", { name: "Criar resposta" }).click();
   await expect(janela.getByText("Dê um título, como Tabela de preços.")).toBeVisible();
-  await janela.getByLabel(/^Mensagem/).fill("Olá!");
+  await janela.getByRole("textbox", { name: /^Mensagem/ }).fill("Olá!");
   await expect(janela.locator(".d4-j2-bub")).toHaveText("Olá!");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Hub antigo sem aba → Templates do WhatsApp.
+  await page.goto("/settings/message-models");
+  await expect(page).toHaveURL(/\/settings\/whatsapp-templates/);
+  await expect(page.getByRole("link", { name: "Templates do WhatsApp" }).first()).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("button", { name: /^Templates/ }).first()).toHaveAttribute("aria-pressed", "true");
   expect(pageErrors).toEqual([]);
 });
 

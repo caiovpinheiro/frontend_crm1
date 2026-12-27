@@ -1,33 +1,30 @@
 "use client";
 
 /**
- * Modelos de mensagem na nova interface. O protótipo tem duas telas
- * (`#/settings/templates-do-whatsapp` e `#/settings/respostas-rapidas`); o CRM
- * tem um hub só. Aqui um seletor no topo do conteúdo troca entre elas, na ordem
- * do protótipo, seguidas do que só o CRM tem (Internos, Flows).
+ * Templates do WhatsApp na nova interface (protótipo `#/settings/templates-do-whatsapp`).
+ * Respostas rápidas virou seção própria do menu (`/settings/quick-replies`). O que só o
+ * CRM tem (Internos, Flows) entra num seletor no topo: Templates | Internos | Flows.
  *
  * Decisões: a "Visão geral" (KPIs) sai: cada número foi para o subtítulo do
  * cartão, para o contador do seletor ou para um filtro (mapa no PR).
- * `?tab=overview` abre Templates. O "Novo modelo" com escolha de tipo deixa de
+ * `?tab=overview` e `?tab=whatsapp` abrem Templates; `?tab=quick` vai para Respostas rápidas. O "Novo modelo" com escolha de tipo deixa de
  * existir: cada cartão tem o próprio botão.
  */
 import * as React from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import { IconBolt, IconBrandWhatsapp, IconFileText, IconHierarchy } from "@tabler/icons-react";
+import { IconBrandWhatsapp, IconFileText, IconHierarchy } from "@tabler/icons-react";
 
 import { D4State } from "@/components/crm/d4";
 import { D4CfgSeg } from "@/components/crm/d4/d4-config-j2";
 import { apiUrl } from "@/lib/api";
-import { useQuickReplies } from "@/features/conversations-settings/hooks/use-quick-replies";
 import InternalTemplatesPage from "@/features/legacy-v1/settings/templates";
 import WhatsAppTemplatesPage from "@/features/legacy-v1/settings/whatsapp-templates";
 import MessageModelsHubPage from "@/features/legacy-v1/settings/message-models";
-import { QuickRepliesD4 } from "./quick-replies-d4";
 
-type Tab = "whatsapp" | "quick" | "internal" | "flows";
-const TABS: Tab[] = ["whatsapp", "quick", "internal", "flows"];
+type Tab = "whatsapp" | "internal" | "flows";
+const TABS: Tab[] = ["whatsapp", "internal", "flows"];
 
 function usePerms() {
   const { data: session } = useSession();
@@ -70,7 +67,6 @@ export function MessageModelsD4() {
     [router, pathname, searchParams],
   );
 
-  const { data: quick = [] } = useQuickReplies("", canViewTemplates);
   const { data: internals = [] } = useQuery({
     queryKey: ["templates"],
     queryFn: async () => {
@@ -102,15 +98,13 @@ export function MessageModelsD4() {
           value={tab}
           onChange={setTab}
           items={[
-            { value: "whatsapp", label: "Templates do WhatsApp", icon: <IconBrandWhatsapp aria-hidden />, disabled: !canSubmitMeta },
-            { value: "quick", label: "Respostas rápidas", count: quick.length, icon: <IconBolt aria-hidden />, disabled: !canViewTemplates },
+            { value: "whatsapp", label: "Templates", icon: <IconBrandWhatsapp aria-hidden />, disabled: !canSubmitMeta },
             { value: "internal", label: "Internos", count: internals.length, icon: <IconFileText aria-hidden />, disabled: !canViewTemplates },
             { value: "flows", label: "Flows", count: flows.length, icon: <IconHierarchy aria-hidden />, disabled: !canSubmitMeta },
           ]}
         />
       </div>
       {/* Em migração (só no branch): Templates, Internos e Flows ainda mostram o corpo clássico. */}
-      {tab === "quick" ? <QuickRepliesD4 /> : null}
       {tab === "whatsapp" ? <WhatsAppTemplatesPage embedded /> : null}
       {tab === "internal" ? <InternalTemplatesPage embedded /> : null}
       {tab === "flows" ? <MessageModelsHubPage /> : null}
