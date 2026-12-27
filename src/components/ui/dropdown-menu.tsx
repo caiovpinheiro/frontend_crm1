@@ -18,6 +18,8 @@ type DropdownMenuContextValue = {
 const DropdownMenuContext =
   React.createContext<DropdownMenuContextValue | null>(null);
 
+const noopSubscribe = () => () => {};
+
 function useDropdownMenu(component: string) {
   const ctx = React.useContext(DropdownMenuContext);
   if (!ctx) {
@@ -108,6 +110,12 @@ const DropdownMenuTrigger = React.forwardRef<
 >(({ className, children, onClick, ...props }, ref) => {
   const { open, setOpen, triggerRef, contentId } =
     useDropdownMenu("DropdownMenuTrigger");
+  // O `id` (useId) só entra depois da hidratação. Quando um elemento suspende
+  // na hidratação (chunk do RSC ainda chegando), o React 19.2 refaz o nó sem a
+  // marca de garfo e o useId do cliente sai diferente do HTML do servidor
+  // (erro "hydrated but some attributes", visto no "Ajuda desta página").
+  // O id só serve ao aria-labelledby do menu, que só abre depois de montar.
+  const hydrated = React.useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   const mergedRef = React.useCallback(
     (node: HTMLButtonElement | null) => {
@@ -124,7 +132,7 @@ const DropdownMenuTrigger = React.forwardRef<
     <button
       ref={mergedRef}
       type="button"
-      id={contentId}
+      id={hydrated ? contentId : undefined}
       aria-haspopup="menu"
       aria-expanded={open}
       className={cn(

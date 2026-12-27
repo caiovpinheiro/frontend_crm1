@@ -10,8 +10,9 @@
  * trigger (mesma estratégia dos popovers do pipeline-v2).
  */
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useImperativeHandle } from "react";
 import { createPortal } from "react-dom";
+import { IconPlus } from "@tabler/icons-react";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { refreshInboxLists } from "@/features/inbox-v2/hooks/inbox-list-refresh";
@@ -37,7 +38,9 @@ interface TagsPopoverProps {
   currentTags: Tag[];
   disabled?: boolean;
   /** Aparência do trigger. `chip` = "+Tag" ghost. `icon` = botão "+" minimalista. */
-  triggerVariant?: "chip" | "icon";
+  triggerVariant?: "chip" | "icon" | "d4" | "anchor";
+  /** Com `anchor`: o botão fica invisível no lugar e quem usa abre por aqui (ex.: item de um menu). */
+  openRef?: React.Ref<{ open: () => void }>;
 }
 
 export function TagsPopover({
@@ -45,11 +48,13 @@ export function TagsPopover({
   currentTags,
   disabled,
   triggerVariant = "chip",
+  openRef,
 }: TagsPopoverProps) {
   const qc = useQueryClient();
   const { open, rect, triggerRef, popoverRef, toggle, close } =
     usePortalPopover();
   const [filter, setFilter] = useState("");
+  useImperativeHandle(openRef, () => ({ open: () => { if (!open) toggle(); } }), [open, toggle]);
 
   const tagsQuery = useQuery<Tag[]>({
     queryKey: ["inbox-v2-tags"],
@@ -132,7 +137,10 @@ export function TagsPopover({
       <button
         ref={triggerRef}
         type="button"
-        disabled={disabled || !conversationId}
+        disabled={disabled || !conversationId || triggerVariant === "anchor"}
+        tabIndex={triggerVariant === "anchor" ? -1 : undefined}
+        aria-hidden={triggerVariant === "anchor" ? true : undefined}
+        data-d4-anchor={triggerVariant === "anchor" ? "" : undefined}
         onClick={(e) => {
           e.stopPropagation();
           toggle();
@@ -141,8 +149,13 @@ export function TagsPopover({
         className="inline-flex"
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-label={triggerVariant === "d4" ? "Editar tags da conversa" : undefined}
       >
-        {triggerVariant === "icon" ? (
+        {triggerVariant === "anchor" ? null : triggerVariant === "d4" ? (
+          <span className="d4-btn" data-variant="icon" title="Editar tags da conversa">
+            <IconPlus aria-hidden="true" />
+          </span>
+        ) : triggerVariant === "icon" ? (
           <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[var(--glass-border-subtle)] bg-[var(--glass-bg-overlay)] text-[12px] font-bold leading-none text-[var(--text-muted)] transition-colors hover:text-[var(--brand-primary)]">
             +
           </span>

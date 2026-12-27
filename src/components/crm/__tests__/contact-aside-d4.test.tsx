@@ -40,7 +40,10 @@ vi.mock("@/features/softphone/hooks/use-deal-dial", () => ({
   useDealDial: () => ({ dial: vi.fn(), canDial: true, loading: false, error: null }),
 }));
 
-vi.mock("@/components/crm/tracked-info-section", () => ({ TrackedInfoSection: () => null }));
+vi.mock("@/components/crm/tracked-info-section", () => ({
+  TrackedInfoSection: () => null,
+  trackedFilledCount: () => ({ filled: 0, total: 13, meta: 0 }),
+}));
 vi.mock("@/features/conversations-settings/hooks/use-departments", () => ({
   useDepartments: () => ({ data: [] }),
 }));
@@ -141,7 +144,7 @@ describe("ContactAside (D4)", () => {
     expect(within(fields).queryByRole("button", { name: /^Mais/ })).toBeNull();
   });
 
-  it("bloco Negócio: Valor, Empresa, Criado em, Origem e Canal, com o #id no canto", () => {
+  it("bloco Negócio como o protótipo: Valor | Criado em, Origem | Canal; Empresa depois; sem #id (está no cartão azul)", () => {
     const comCanal = {
       ...contact,
       connection: { id: "c1", name: "Vendas", type: "WHATSAPP", phoneNumber: "5511988887777" },
@@ -150,23 +153,43 @@ describe("ContactAside (D4)", () => {
     render(wrap(<ContactAside contact={comCanal} />));
     const block = screen.getByRole("region", { name: "Negócio" });
     const labels = Array.from(block.querySelectorAll("dt")).map((n) => n.textContent);
-    expect(labels).toEqual(["Valor", "Empresa", "Criado em", "Origem", "Canal"]);
+    expect(labels).toEqual(["Valor", "Criado em", "Origem", "Canal", "Empresa"]);
     expect(within(block).getByText("Sem empresa")).toBeTruthy();
-    expect(block.querySelector(".d4-ficha-acts .d4-ficha-num")?.textContent).toBe("#101");
+    expect(block.querySelector(".d4-ficha-num")).toBeNull();
+    expect(block.classList.contains("d4-ficha-titend")).toBe(true);
     expect(block.querySelector("dd")?.textContent).toMatch(/R\$\s?48\.000/);
     expect(within(block).getByText("02/12")).toBeTruthy();
     expect(document.querySelector(".d4-hero-kv")).toBeNull();
   });
 
-  it("bloco Tags com as tags do contato e da conversa: no fim da ficha, recolhido", () => {
+  it("d4TagsNode substitui as linhas 'Do contato' / 'Da conversa'", () => {
+    render(wrap(<ContactAside contact={contact} d4TagsNode={<div className="d4-ficha-tags">VIP</div>} contactTagsNode={<span>X</span>} />));
+    const block = screen.getByRole("region", { name: "Tags" });
+    expect(within(block).getByText("VIP")).toBeTruthy();
+    expect(within(block).queryByText("Do contato")).toBeNull();
+  });
+
+  it("Tags à mostra (sem recolher), depois os blocos sem lugar no protótipo e, por último, Abrir ficha completa", () => {
     render(wrap(<ContactAside contact={contact} contactTagsNode={<span>VIP</span>} tagsNode={<span>Suporte</span>} />));
     const block = screen.getByRole("region", { name: "Tags" });
-    expect(within(block).queryByText("VIP")).toBeNull();
-    // Depois dele, só a Informação rastreada.
-    expect(block.nextElementSibling?.classList.contains("d4-ficha-track")).toBe(true);
-    fireEvent.click(within(block).getByRole("button", { name: /Tags/ }));
+    expect(within(block).queryByRole("button", { name: /Tags/ })).toBeNull();
+    const pane0 = block.parentElement!;
+    // Os três blocos só da D4: mesmo cartão recolhido (ícone + título + chevron no fim).
+    for (const nome of ["Campos do contato", "Informação rastreada"]) {
+      const b = within(pane0).getByRole("region", { name: nome });
+      expect(b.classList.contains("d4-ficha-fold")).toBe(true);
+      expect(within(b).getByRole("button", { name: nome }).getAttribute("aria-expanded")).toBe("false");
+      expect(b.querySelector(".d4-ficha-ic")).toBeTruthy();
+    }
     expect(within(block).getByText("VIP")).toBeTruthy();
     expect(within(block).getByText("Suporte")).toBeTruthy();
+    const after = block.nextElementSibling!;
+    expect(after.getAttribute("aria-labelledby") ? after.textContent : "").toContain("Campos do contato");
+    const ficha = screen.getByRole("link", { name: /Abrir ficha completa/ });
+    expect(ficha.getAttribute("href")).toBe("/contacts/ct1");
+    const pane = ficha.parentElement!;
+    const last = Array.from(pane.children).filter((n) => !n.matches("[data-d4-state]")).pop();
+    expect(last).toBe(ficha);
   });
 
   it("Perfil/Produto no segmentado e blocos marcados para o visual D4", () => {
@@ -246,14 +269,25 @@ describe("ContactAside (D4)", () => {
     expect(within(campos).getByText("Educação")).toBeTruthy();
   });
 
-  it("recolher um bloco esconde só o conteúdo dele", () => {
+  it("Dados como o protótipo: sem recolher, Responsável sempre e a barra do score vazia e desligada", () => {
     render(wrap(<ContactAside contact={contact} />));
     const bloco = screen.getByRole("region", { name: "Dados" });
+    expect(bloco.querySelector("h2 button")).toBeNull();
+    const labels = Array.from(bloco.querySelectorAll("dt")).map((n) => n.textContent);
+    expect(labels).toContain("Responsável");
+    const meter = within(bloco).getByRole("meter", { name: "Score de engajamento" });
+    expect(meter.getAttribute("aria-valuetext")).toBe("Dado pendente");
+    expect(within(bloco).getByText("Dado pendente")).toBeTruthy();
+  });
+
+  it("recolher um bloco esconde só o conteúdo dele", () => {
+    render(wrap(<ContactAside contact={contact} />));
+    const bloco = screen.getByRole("region", { name: "Campos do contato" });
     const botao = bloco.querySelector("h2 button")!;
-    expect(botao.getAttribute("aria-expanded")).toBe("true");
-    fireEvent.click(botao);
     expect(botao.getAttribute("aria-expanded")).toBe("false");
-    expect(bloco.querySelector(".d4-ficha-c")).toBeNull();
+    fireEvent.click(botao);
+    expect(botao.getAttribute("aria-expanded")).toBe("true");
+    expect(bloco.querySelector(".d4-ficha-c")).toBeTruthy();
   });
 
   it("perdido: selo no cartão e o motivo só no aviso abaixo", () => {
