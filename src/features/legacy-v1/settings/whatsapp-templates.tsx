@@ -48,6 +48,17 @@ import {
   HubToolbar,
 } from "./message-models/hub-ui";
 import { categoryChangedByMeta, categoryChangeWarning } from "./template-category-change";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { WaTemplatesListD4 } from "@/app/(app)/settings/message-models/wa-templates-list-d4";
+import { WA_TEMPLATES_HREF } from "@/app/(app)/settings/message-models/d4-routes";
+import {
+  WaTemplateCloneDialogD4,
+  WaTemplateCreateDialogD4,
+  WaTemplateViewDialogD4,
+  copyNameOf,
+  duplicateOf,
+  tplButtonsOf,
+} from "@/app/(app)/settings/message-models/wa-template-dialog-d4";
 
 const TPL_GRID_COLS =
   "minmax(240px,1.6fr) 160px 84px 150px 150px 100px 84px 120px";
@@ -181,6 +192,10 @@ const DOCS_COMPONENTS =
   "https://developers.facebook.com/docs/whatsapp/business-management-api/message-templates/components/";
 const DOCS_CALL_PERMISSION =
   "https://developers.facebook.com/docs/whatsapp/business-management-api/message-templates/marketing-templates/call-permission-request-message-template";
+
+/** Exemplo que abre no modo JSON. */
+const RAW_JSON_EXAMPLE =
+  '{\n  "name": "meu_template",\n  "language": "pt_BR",\n  "category": "MARKETING",\n  "parameter_format": "POSITIONAL",\n  "components": [\n    { "type": "BODY", "text": "Olá {{1}}" }\n  ]\n}';
 
 type MetaTemplateRow = {
   id: string;
@@ -491,6 +506,7 @@ export default function WhatsappMetaTemplatesPageWrapper({ embedded = false }: {
 }
 
 function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean }) {
+  const d4 = useUiD4Active();
   const queryClient = useQueryClient();
   const confirmDialog = useConfirm();
   const router = useRouter();
@@ -584,6 +600,8 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
 
   const [createOpen, setCreateOpen] = React.useState(false);
   const [createMode, setCreateMode] = React.useState<"assisted" | "json">("assisted");
+  /** D4: template que está sendo duplicado (a janela Criar abre preenchida). */
+  const [copyOf, setCopyOf] = React.useState<{ name: string; flowId: string; linksFirst: boolean } | null>(null);
   const [previewRow, setPreviewRow] = React.useState<MetaTemplateRow | null>(null);
 
   const [name, setName] = React.useState("");
@@ -605,9 +623,7 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
   const [otpButtonText, setOtpButtonText] = React.useState("Copiar código");
   const [quickTexts, setQuickTexts] = React.useState<string[]>([""]);
   const [urlRows, setUrlRows] = React.useState<{ text: string; url: string }[]>([{ text: "", url: "" }]);
-  const [rawJson, setRawJson] = React.useState(
-    '{\n  "name": "meu_template",\n  "language": "pt_BR",\n  "category": "MARKETING",\n  "parameter_format": "POSITIONAL",\n  "components": [\n    { "type": "BODY", "text": "Olá {{1}}" }\n  ]\n}',
-  );
+  const [rawJson, setRawJson] = React.useState(RAW_JSON_EXAMPLE);
 
   // Um valor por marcador, indexado por `createVarSlotId`. `varExamples` vai
   // para a Meta (`example` do componente, obrigatório quando há variável);
@@ -615,7 +631,9 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
   const [varExamples, setVarExamples] = React.useState<Record<string, string>>({});
   const [varCrmFields, setVarCrmFields] = React.useState<Record<string, string>>({});
 
-  const crmVariableOptions = useCrmVariableOptions(createOpen && createMode === "assisted");
+  const crmVariableOptions = useCrmVariableOptions(
+    (createOpen && createMode === "assisted") || (d4 && previewRow !== null),
+  );
 
   /**
    * Marcadores que a Meta promove a parâmetro, na ordem em que o contato lê a
@@ -694,9 +712,14 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
       const sp = new URLSearchParams(searchParams.toString());
       sp.delete("create");
       const qs = sp.toString();
+      if (d4) {
+        // Mesma rota da D4: passar pelo hub antigo remontaria a tela e fecharia a janela.
+        router.replace(qs ? `${WA_TEMPLATES_HREF}?${qs}` : WA_TEMPLATES_HREF);
+        return;
+      }
       router.replace(qs ? `/settings/message-models?${qs}` : "/settings/message-models?tab=whatsapp");
     });
-  }, [router, searchParams]);
+  }, [d4, router, searchParams]);
 
   const createMutation = useMutation({
     mutationFn: async (payload: Record<string, unknown> | { raw: true; payload: Record<string, unknown> }) => {
@@ -782,6 +805,7 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
    * confirmação extra listando quais são.
    */
   async function handleDeleteTemplate(row: MetaTemplateRow) {
+    if (d4) return handleDeleteTemplateD4(row);
     const ok = await confirmDialog({
       title: "Excluir template",
       description: `Excluir o template "${row.name}" na Meta? Esta ação não pode ser desfeita.`,
@@ -821,6 +845,44 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
     }
   }
 
+  /** Mesmo fluxo de `handleDeleteTemplate`, com os textos e a lista de consequências do protótipo. */
+  async function handleDeleteTemplateD4(row: MetaTemplateRow) {
+    const usage = await fetchTemplateUsage(row.name).catch(() => null);
+    const active = (usage?.automations ?? []).filter((a) => a.active);
+    const ok = await confirmDialog({
+      title: `Excluir o template ${row.name}?`,
+      description: "O template é removido também na Meta. Para usar de novo, é preciso criar e aprovar outro.",
+      confirmLabel: "Excluir template",
+      destructive: true,
+      consequences: active.length
+        ? [
+            ...active.slice(0, 8).map((a) => `A automação “${a.name}” para de enviar`),
+            ...(active.length > 8 ? [`E mais ${(active.length - 8).toLocaleString("pt-BR")} automações param de enviar`] : []),
+          ]
+        : undefined,
+    });
+    if (!ok) return;
+    try {
+      await deleteMutation.mutateAsync({ id: row.id, name: row.name });
+    } catch (e) {
+      const hide = await confirmDialog({
+        title: "A Meta não excluiu o template",
+        description: (
+          <>
+            <span className="block">{e instanceof Error ? e.message : "Erro desconhecido."}</span>
+            <span className="mt-2 block">
+              Dá para ocultar <strong>{row.name}</strong> só no CRM: ele sai desta lista, das automações e das mensagens
+              prontas. Na Meta, continua existindo.
+            </span>
+          </>
+        ),
+        confirmLabel: "Ocultar no CRM",
+        cancelLabel: "Manter na lista",
+      });
+      if (hide) await hideTemplateWithUsageCheck(row);
+    }
+  }
+
   /** Confirma com o operador quando há automação ativa usando o template. */
   async function hideTemplateWithUsageCheck(row: MetaTemplateRow) {
     let usage: TemplateUsage | null = null;
@@ -834,8 +896,21 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
     const active = used.filter((a) => a.active);
     if (active.length > 0) {
       const ok = await confirmDialog({
-        title: "Template em uso por automação ativa",
-        description: (
+        title: d4 ? `Ocultar o template ${row.name}?` : "Template em uso por automação ativa",
+        description: d4 ? (
+          <>
+            <span className="block">
+              {active.length === 1 ? "1 automação ativa usa este template:" : `${active.length} automações ativas usam este template:`}
+            </span>
+            {active.slice(0, 8).map((a) => (
+              <strong key={a.id} className="mt-1 block font-medium text-foreground">
+                {a.name}
+              </strong>
+            ))}
+            {active.length > 8 ? <span className="mt-1 block">e outras {active.length - 8}</span> : null}
+            <span className="mt-2 block">{active.length === 1 ? "Ela continua" : "Elas continuam"} enviando. Ocultar só tira o template das listas do CRM.</span>
+          </>
+        ) : (
           <>
             <p>
               {active.length === 1
@@ -924,27 +999,76 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
     setFlowPickId("");
     setFlowButtonText("Abrir formulário");
     setFlowActionMeta("NAVIGATE");
+    if (copyOf) resetCopy();
+  }
+
+  /** A cópia também mexe no que `resetForm` não limpa: volta tudo ao inicial. */
+  function resetCopy() {
+    setCopyOf(null);
+    setLanguage("pt_BR");
+    setCategory("UTILITY");
+    setParameterFormat("POSITIONAL");
+    setAddSecurityRecommendation(true);
+    setCodeExpirationMinutes(10);
+    setOtpType("COPY_CODE");
+    setOtpButtonText("Copiar código");
+    setRawJson(RAW_JSON_EXAMPLE);
+  }
+
+  /** Duplicar (D4): abre "Criar template" preenchido; nada é enviado até a pessoa enviar. */
+  function duplicateTemplate(row: MetaTemplateRow) {
+    const copy = duplicateOf(row, copyNameOf(row.name, rows.map((r) => r.name)));
+    resetForm();
+    resetCopy();
+    setCopyOf({ name: row.name, flowId: copy.flow?.id ?? "", linksFirst: copy.linksFirst });
+    setName(copy.name);
+    setLanguage(copy.language);
+    setCategory(copy.category);
+    setParameterFormat(copy.parameterFormat);
+    setBody(copy.body);
+    setHeaderFormat(copy.headerFormat);
+    setHeaderText(copy.headerText);
+    setFooter(copy.footer);
+    setQuickTexts(copy.quickTexts.length ? copy.quickTexts : [""]);
+    setUrlRows(copy.urlRows.length ? copy.urlRows : [{ text: "", url: "" }]);
+    setVarExamples(copy.examples);
+    const saved = configByMetaId.get(row.id)?.operatorVariables;
+    setVarCrmFields(
+      Object.fromEntries(
+        copy.slots.map((s) => [s.id, saved?.find((v) => v.key === s.key && (v.component ?? "body") === s.component)?.crmField ?? ""]),
+      ),
+    );
+    if (copy.flow) {
+      setFlowAssistEnabled(true);
+      setFlowPickId(copy.flow.id);
+      if (copy.flow.text) setFlowButtonText(copy.flow.text);
+      setFlowActionMeta(copy.flow.action);
+    }
+    if (copy.otpButtonText) setOtpButtonText(copy.otpButtonText);
+    if (typeof copy.addSecurityRecommendation === "boolean") setAddSecurityRecommendation(copy.addSecurityRecommendation);
+    if (typeof copy.codeExpirationMinutes === "number") setCodeExpirationMinutes(copy.codeExpirationMinutes);
+    if (copy.json) {
+      setRawJson(copy.json);
+      setCreateMode("json");
+    }
+    setCreateOpen(true);
+  }
+
+  function changeHeaderFormat(v: typeof headerFormat) {
+    setHeaderFormat(v);
+    if (v !== "IMAGE" && v !== "VIDEO" && v !== "DOCUMENT") {
+      setHeaderMediaUrl("");
+      setHeaderMediaFileName("");
+    }
   }
 
   async function submitAssisted() {
-    const buttons: Record<string, unknown>[] = [];
-    for (const t of quickTexts) {
-      const x = t.trim();
-      if (x) buttons.push({ type: "QUICK_REPLY", text: x });
-    }
-    for (const u of urlRows) {
-      if (u.text.trim() && u.url.trim()) {
-        buttons.push({ type: "URL", text: u.text.trim(), url: u.url.trim() });
-      }
-    }
-    if (flowAssistEnabled && flowPickId.trim()) {
-      buttons.push({
-        type: "FLOW",
-        text: (flowButtonText.trim() || "Abrir fluxo").slice(0, 25),
-        flow_id: flowPickId.trim(),
-        flow_action: flowActionMeta,
-      });
-    }
+    const buttons = tplButtonsOf({
+      quickTexts,
+      urlRows,
+      flow: flowAssistEnabled ? { id: flowPickId, text: flowButtonText, action: flowActionMeta } : null,
+      linksFirst: copyOf?.linksFirst ?? false,
+    });
 
     // A Meta rejeita template que tem variável e não tem `example`. Bloquear
     // aqui poupa uma ida à Graph que voltaria erro de qualquer forma.
@@ -1069,6 +1193,32 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
     }
   }
 
+  /** Mesmo cálculo do `saveConfig` da linha clássica, para a lista da nova interface. */
+  function saveConfigFor(row: MetaTemplateRow, patch: Partial<{ label: string; agentEnabled: boolean }>) {
+    const cfg = configByMetaId.get(row.id);
+    const analysis = analyzeTemplateComponents(Array.isArray(row.components) ? row.components : undefined, {
+      parameterFormat: row.parameter_format,
+    });
+    const bodyTxt = extractBodyText(row.components);
+    const headerTxt = extractHeaderText(row.components);
+    const prevVars = Array.isArray(cfg?.operatorVariables) ? (cfg!.operatorVariables as OperatorVariableMeta[]) : undefined;
+    configMutation.mutate({
+      metaTemplateId: row.id,
+      metaTemplateName: row.name,
+      label: patch.label ?? cfg?.label ?? "",
+      agentEnabled: patch.agentEnabled ?? cfg?.agentEnabled ?? false,
+      language: row.language ?? "pt_BR",
+      category: row.category ?? null,
+      bodyPreview: bodyTxt,
+      hasButtons: analysis.hasButtons,
+      buttonTypes: analysis.buttonTypes,
+      hasVariables: analysis.hasVariables,
+      flowAction: analysis.flowAction,
+      flowId: analysis.flowId,
+      operatorVariables: mergeOperatorVariables(bodyTxt, prevVars, headerTxt),
+    });
+  }
+
   function submitJson() {
     let parsed: Record<string, unknown>;
     try {
@@ -1091,6 +1241,36 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
         </Link>
       )}
 
+      {d4 ? (
+        <WaTemplatesListD4
+          rows={rows}
+          loading={isLoading && Boolean(channelId)}
+          error={isError ? (error instanceof Error ? error.message : "Erro ao falar com a Meta.") : null}
+          fetching={isFetching}
+          channels={metaChannels.map((c: ApiChannel) => ({ id: c.id, label: formatMetaChannelLabel(c) }))}
+          channelId={channelId}
+          onChannel={setChannelId}
+          showHidden={showHidden}
+          hiddenCount={hiddenCount}
+          onToggleHidden={() => setShowHidden((v) => !v)}
+          configFor={(id) => configByMetaId.get(id)}
+          onRefresh={() => void refetch()}
+          onCreate={() => setCreateOpen(true)}
+          onClone={metaChannels.length > 1 ? openCloneDialog : null}
+          onOpen={(row) => setPreviewRow(row as MetaTemplateRow)}
+          onDuplicate={(row) => duplicateTemplate(row as MetaTemplateRow)}
+          onSaveLabel={(row, label) => saveConfigFor(row as MetaTemplateRow, { label })}
+          onToggleAgent={(row) => saveConfigFor(row as MetaTemplateRow, { agentEnabled: !configByMetaId.get(row.id)?.agentEnabled })}
+          onCopyId={(row) => {
+            void navigator.clipboard.writeText(row.id);
+            toast.message("ID copiado");
+          }}
+          onHide={(row) => void hideTemplateWithUsageCheck(row as MetaTemplateRow)}
+          onUnhide={(row) => hideMutation.mutate({ metaTemplateId: row.id, metaTemplateName: row.name, hidden: false })}
+          onDelete={(row) => void handleDeleteTemplate(row as MetaTemplateRow)}
+        />
+      ) : (
+      <>
       <HubSubHeader
         tone="success"
         icon={<MessageCircle className="size-[22px]" />}
@@ -1532,7 +1712,121 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
           </div>
         )}
       </HubPanel>
+      </>
+      )}
 
+      {d4 ? (
+        <>
+          {createOpen ? (
+            <WaTemplateCreateDialogD4
+              form={{
+                mode: createMode,
+                setMode: setCreateMode,
+                rawJson,
+                setRawJson,
+                name,
+                setName,
+                language,
+                setLanguage,
+                category,
+                setCategory,
+                parameterFormat,
+                setParameterFormat,
+                body,
+                setBody,
+                headerFormat,
+                onHeaderFormat: changeHeaderFormat,
+                headerText,
+                setHeaderText,
+                headerMediaUrl,
+                onHeaderMediaUrl: (v) => {
+                  setHeaderMediaUrl(v);
+                  setHeaderMediaFileName("");
+                },
+                headerMediaFileName,
+                headerMediaUploading,
+                onHeaderMediaFile,
+                footer,
+                setFooter,
+                quickTexts,
+                setQuickTexts,
+                urlRows,
+                setUrlRows,
+                linksFirst: copyOf?.linksFirst ?? false,
+                slots: createVarSlots.map((s) => ({ ...s, id: createVarSlotId(s) })),
+                examples: varExamples,
+                setExample: (id, v) => setVarExamples((prev) => ({ ...prev, [id]: v })),
+                crmFields: varCrmFields,
+                setCrmField: (id, v) => setVarCrmFields((prev) => ({ ...prev, [id]: v })),
+                crmOptions: crmVariableOptions,
+                unsupportedTokens,
+                formatMismatch: parameterFormatMismatch !== null,
+                addSecurityRecommendation,
+                setAddSecurityRecommendation,
+                codeExpirationMinutes,
+                setCodeExpirationMinutes,
+                otpType,
+                setOtpType,
+                otpButtonText,
+                setOtpButtonText,
+                flowEnabled: flowAssistEnabled,
+                setFlowEnabled: setFlowAssistEnabled,
+                flows: [
+                  ...publishedFlows.map((x) => ({ name: x.name, metaFlowId: x.metaFlowId!.trim() })),
+                  ...(copyOf?.flowId && !publishedFlows.some((x) => x.metaFlowId!.trim() === copyOf.flowId)
+                    ? [{ name: `Formulário de ${copyOf.name}`, metaFlowId: copyOf.flowId }]
+                    : []),
+                ],
+                flowId: flowPickId,
+                setFlowId: setFlowPickId,
+                flowButtonText,
+                setFlowButtonText,
+                flowAction: flowActionMeta,
+                setFlowAction: setFlowActionMeta,
+              }}
+              copyOf={copyOf?.name ?? null}
+              pending={createMutation.isPending}
+              onClose={() => {
+                setCreateOpen(false);
+                if (copyOf) resetForm();
+              }}
+              onSubmit={() => {
+                if (createMode === "json") submitJson();
+                else void submitAssisted();
+              }}
+            />
+          ) : null}
+          {previewRow ? (
+            <WaTemplateViewDialogD4
+              row={previewRow}
+              crmFieldOf={(component, key) =>
+                configByMetaId
+                  .get(previewRow.id)
+                  ?.operatorVariables?.find((v) => v.key === key && (v.component ?? "body") === component)?.crmField ?? ""
+              }
+              crmOptions={crmVariableOptions}
+              onClose={() => setPreviewRow(null)}
+            />
+          ) : null}
+          {cloneOpen ? (
+            <WaTemplateCloneDialogD4
+              channels={metaChannels.map((c) => ({ value: c.id, label: formatMetaChannelLabel(c) }))}
+              sourceId={cloneSourceId}
+              targetId={cloneTargetId}
+              onSource={setCloneSourceId}
+              onTarget={setCloneTargetId}
+              report={cloneReport}
+              pending={cloneMutation.isPending}
+              onClose={() => {
+                setCloneOpen(false);
+                setCloneReport(null);
+              }}
+              onClone={() => cloneMutation.mutate({ sourceChannelId: cloneSourceId, targetChannelId: cloneTargetId })}
+            />
+          ) : null}
+        </>
+      ) : (
+        <>
       <FormDialog
         open={createOpen}
         onOpenChange={setCreateOpen}
@@ -1654,13 +1948,7 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
                         { value: "DOCUMENT", label: "DOCUMENT" },
                       ]}
                       value={headerFormat}
-                      onValueChange={(v) => {
-                        setHeaderFormat(v as typeof headerFormat);
-                        if (v !== "IMAGE" && v !== "VIDEO" && v !== "DOCUMENT") {
-                          setHeaderMediaUrl("");
-                          setHeaderMediaFileName("");
-                        }
-                      }}
+                      onValueChange={(v) => changeHeaderFormat(v as typeof headerFormat)}
                       triggerClassName="w-full"
                     />
                   </div>
@@ -2130,6 +2418,8 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
           </DialogFooter>
         </DialogContent>
       </Dialog>
+        </>
+      )}
     </div>
   );
 }

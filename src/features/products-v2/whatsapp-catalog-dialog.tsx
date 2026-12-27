@@ -12,6 +12,8 @@ import {
   formDialogCancelClass,
   formDialogPrimaryClass,
 } from "@/components/ui/form-dialog";
+import { D4Callout, D4OptionCard, D4OptionGroup } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { apiFetch, parseApiResponse } from "@/lib/api";
 
 const MODE_OPTIONS = [
@@ -39,6 +41,13 @@ const MODE_OPTIONS = [
 
 type SendMode = (typeof MODE_OPTIONS)[number]["value"];
 
+const D4_MODES: { value: SendMode; title: string; description: string }[] = [
+  { value: "normal", title: "Normal", description: "Sempre texto e imagem, como hoje" },
+  { value: "catalog_always", title: "Sempre pelo catálogo", description: "Um produto vai no cartão da Meta; dois ou mais, em carrossel" },
+  { value: "catalog_multiple", title: "Catálogo só para vários", description: "Um produto vai em texto e imagem; dois ou mais, em carrossel" },
+  { value: "ask", title: "Perguntar no envio", description: "Quem atende escolhe o formato na hora" },
+];
+
 type SettingsPayload = {
   sendMode?: SendMode;
 };
@@ -58,6 +67,7 @@ export function WhatsAppCatalogDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const d4 = useUiD4Active();
   const qc = useQueryClient();
   const [sendMode, setSendMode] = React.useState<SendMode>("normal");
 
@@ -105,6 +115,65 @@ export function WhatsAppCatalogDialog({
 
   const catalog = catalogQ.data;
   const loading = settingsQ.isLoading || catalogQ.isLoading;
+
+  if (d4) {
+    return (
+      <FormDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        size="lg"
+        className="d4-o2-dlg"
+        title="Envio de produtos no WhatsApp"
+        description="Vale para toda a organização. O vínculo com a Meta fica em cada produto."
+        footer={
+          <>
+            <ButtonGlass type="button" variant="glass" data-d4-role="cancel" onClick={() => onOpenChange(false)}>
+              Cancelar
+            </ButtonGlass>
+            <ButtonGlass
+              type="button"
+              variant="primary"
+              disabled={saveMut.isPending || loading}
+              aria-busy={saveMut.isPending || undefined}
+              onClick={() => saveMut.mutate(sendMode)}
+            >
+              {saveMut.isPending ? "Salvando…" : "Salvar"}
+            </ButtonGlass>
+          </>
+        }
+      >
+        {loading ? (
+          <p className="d4-fld-hint" role="status">
+            Carregando…
+          </p>
+        ) : (
+          <div className="d4-o2-form">
+            <D4OptionGroup legend="Modo de envio" columns={1}>
+              {D4_MODES.map((m) => (
+                <D4OptionCard
+                  key={m.value}
+                  name="d4-o2-sendmode"
+                  title={m.title}
+                  description={m.description}
+                  checked={sendMode === m.value}
+                  onChange={() => setSendMode(m.value)}
+                />
+              ))}
+            </D4OptionGroup>
+            <D4Callout
+              tone={catalog?.canUseCatalog ? "success" : "info"}
+              title={catalog?.canUseCatalog ? "Catálogo da Meta conectado" : "Catálogo da Meta não conectado"}
+            >
+              {catalog?.canUseCatalog
+                ? [catalog.catalogName, catalog.catalogId ? `ID ${catalog.catalogId}` : ""].filter(Boolean).join(" · ")
+                : catalog?.message ||
+                  "Nenhum catálogo ligado à conta do WhatsApp deste canal. O envio atual continua funcionando."}
+            </D4Callout>
+          </div>
+        )}
+      </FormDialog>
+    );
+  }
 
   return (
     <FormDialog

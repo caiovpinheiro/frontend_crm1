@@ -46,6 +46,7 @@ import { capabilityMeta } from "./constants";
 import { useCatalogs, useSaveAsTemplate } from "./hooks";
 import type { CatalogView } from "./types";
 import { CatalogsListD4 } from "./catalogs-list-d4";
+import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 /** Grid: [check] Nome | Produtos | Capacidades | Ações */
@@ -82,7 +83,7 @@ export function CatalogsManager() {
     mutationFn: deleteCatalogRequest,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["catalogs"] });
-      toast.success("Catálogo removido.");
+      toast.success(d4 ? "Catálogo excluído." : "Catálogo removido.");
       setDeleting(null);
     },
     onError: (e) =>
@@ -106,7 +107,7 @@ export function CatalogsManager() {
       setSelected(new Set());
       setConfirmBulk(false);
       if (fail === 0)
-        toast.success(ok === 1 ? "Catálogo removido." : `${ok} catálogos removidos.`);
+        toast.success(ok === 1 ? `Catálogo ${d4 ? "excluído" : "removido"}.` : `${ok} catálogos ${d4 ? "excluídos" : "removidos"}.`);
       else if (ok === 0)
         toast.error("Não foi possível remover os catálogos selecionados.");
       else toast.error(`${ok} removido(s), ${fail} falharam.`);
@@ -251,14 +252,15 @@ export function CatalogsManager() {
   );
 
   React.useEffect(() => {
-    if (!slots) return;
+    // Nova interface: busca e "Novo catálogo" ficam dentro do cartão.
+    if (!slots || d4) return;
     slots.setCenter(searchNode);
     slots.setActions(actionsNode);
     return () => {
       slots.setCenter(null);
       slots.setActions(null);
     };
-  }, [slots, searchNode, actionsNode]);
+  }, [slots, searchNode, actionsNode, d4]);
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3.5">
@@ -267,6 +269,8 @@ export function CatalogsManager() {
           stats={stats}
           rows={sorted}
           query={query.trim()}
+          search={query}
+          onSearch={setQuery}
           loading={isLoading}
           selected={selected}
           bulkableCount={bulkableSelected.length}
@@ -536,6 +540,23 @@ export function CatalogsManager() {
       </>
       )}
 
+      {/* Nova interface: o assistente desenha a própria janela (monta do zero a cada abertura). */}
+      {d4 && wizardOpen ? (
+        <CatalogWizard
+          ownDialog
+          onDone={(createdId) => {
+            setWizardOpen(false);
+            if (createdId) setNewProductCatalogId(createdId);
+          }}
+          onCancel={() => setWizardOpen(false)}
+        />
+      ) : null}
+      {d4 && editing ? (
+        <CatalogWizard key={editing.id} ownDialog catalog={editing} onDone={() => setEditing(null)} onCancel={() => setEditing(null)} />
+      ) : null}
+
+      {!d4 ? (
+      <>
       {/* WIZARD — criar */}
       <FormDialog
         open={wizardOpen}
@@ -570,6 +591,8 @@ export function CatalogsManager() {
           />
         )}
       </FormDialog>
+      </>
+      ) : null}
 
       {/* Pós-criação: abre dialog de produto vinculado. */}
       <ProductDialog
@@ -580,6 +603,42 @@ export function CatalogsManager() {
         onCreated={() => setNewProductCatalogId(null)}
       />
 
+      {d4 ? (
+        <>
+          <ConfirmDialogD4
+            open={deleting !== null}
+            title="Excluir catálogo?"
+            description={deleting ? deleting.name : undefined}
+            consequences={["O catálogo é apagado de vez.", "Os produtos dele continuam, sem catálogo."]}
+            confirmLabel="Excluir"
+            pendingLabel="Excluindo…"
+            destructive
+            pending={deleteMut.isPending}
+            onCancel={() => setDeleting(null)}
+            onConfirm={() => deleting && deleteMut.mutate(deleting.id)}
+          />
+          <ConfirmDialogD4
+            open={confirmBulk}
+            title={
+              bulkableSelected.length === 1
+                ? "Excluir catálogo?"
+                : `Excluir ${bulkableSelected.length.toLocaleString("pt-BR")} catálogos?`
+            }
+            consequences={[
+              "Os catálogos selecionados são apagados de vez.",
+              "Os produtos deles continuam, sem catálogo.",
+              "O catálogo padrão não é excluído.",
+            ]}
+            confirmLabel="Excluir"
+            pendingLabel="Excluindo…"
+            destructive
+            pending={bulkDeleteMut.isPending}
+            onCancel={() => setConfirmBulk(false)}
+            onConfirm={() => bulkDeleteMut.mutate(bulkableSelected)}
+          />
+        </>
+      ) : (
+        <>
       {/* Dialog de exclusão individual */}
       <Dialog open={deleting !== null} onOpenChange={(next) => !next && setDeleting(null)}>
         <DialogContent size="sm">
@@ -661,6 +720,8 @@ export function CatalogsManager() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+        </>
+      )}
     </div>
   );
 }

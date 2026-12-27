@@ -21,6 +21,8 @@ import { toast } from "sonner";
 import { GlassCard } from "@/components/crm/glass-card";
 import { SwitchGlass } from "@/components/crm/switch-glass";
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { ConversationsConfigD4 } from "./conversations-config-d4";
 import { useInboxSettings, useSaveInboxSetting, type InboxSettings } from "../hooks/use-inbox-settings";
 
 // ─── Section label ─────────────────────────────────────────────────────────────
@@ -121,7 +123,13 @@ function SelectRow<T extends string>({
 
 // ─── Main component ─────────────────────────────────────────────────────────────
 
-export function ConversationsConfigTab() {
+export function ConversationsConfigTab({
+  onOpenAgents,
+}: {
+  /** Só a nova interface usa (⋯ do primeiro cartão). */
+  onOpenAgents?: () => void;
+} = {}) {
+  const d4 = useUiD4Active();
   const { settings, isLoading } = useInboxSettings();
   const saveMutation = useSaveInboxSetting();
 
@@ -135,6 +143,8 @@ export function ConversationsConfigTab() {
   }
 
   const busy = isLoading || saveMutation.isPending;
+
+  if (d4) return <ConversationsConfigD4 onOpenAgents={onOpenAgents} settings={settings} busy={busy} save={save} />;
 
   return (
     <div className="flex min-w-0 w-full max-w-full flex-col gap-6">

@@ -5,6 +5,7 @@ import {
   IconBell,
   IconMail,
   IconPencil,
+  IconPlugOff,
   IconPlus,
   IconRefresh,
   IconTrash,
@@ -30,6 +31,8 @@ import { useEmailAccounts } from "@/features/email-v2/hooks";
 import type { EmailAccount } from "@/features/email-v2/api/types";
 import { AppLoading } from "@/components/crm/app-loading";
 import { cn } from "@/lib/utils";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { EmailAccountsD4 } from "./email-accounts-d4";
 import { SETTINGS_HUB_BACK, SettingsV2Shell, useSettingsHeaderSlots } from "../_v2-shell";
 
 const ACCOUNTS_GRID = "minmax(0,1.8fr) 160px 110px 140px max-content";
@@ -69,6 +72,7 @@ export default function EmailAccountsClientPage() {
 // ── Body — runs inside the Shell's slot context ───────────────────────────────
 function EmailAccountsBody() {
   const slots = useSettingsHeaderSlots();
+  const d4 = useUiD4Active();
   const [connectOpen, setConnectOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<EmailAccount | null>(null);
   const [search, setSearch] = React.useState("");
@@ -77,6 +81,7 @@ function EmailAccountsBody() {
   const {
     accounts,
     loading: accountsLoading,
+    error: accountsError,
     reload: reloadAccounts,
     disconnect,
     sync,
@@ -117,14 +122,15 @@ function EmailAccountsBody() {
 
   /* Inject into PageHeader via shell context — canonical pattern. */
   React.useEffect(() => {
-    if (!slots) return;
+    // Nova interface: busca e ações ficam no cartão.
+    if (!slots || d4) return;
     slots.setCenter(searchNode);
     slots.setActions(actionsNode);
     return () => {
       slots.setCenter(null);
       slots.setActions(null);
     };
-  }, [slots, searchNode, actionsNode]);
+  }, [slots, searchNode, actionsNode, d4]);
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3.5">
@@ -137,6 +143,9 @@ function EmailAccountsBody() {
         onConnect={openConnect}
         confirm={confirm}
         search={search}
+        onSearch={setSearch}
+        error={accountsError}
+        onReload={reloadAccounts}
       />
 
       <ConnectEmailModal
@@ -172,6 +181,9 @@ function AccountsList({
   onConnect,
   confirm,
   search,
+  onSearch,
+  error,
+  onReload,
 }: {
   accounts: EmailAccount[];
   loading: boolean;
@@ -181,7 +193,12 @@ function AccountsList({
   onConnect: () => void;
   confirm: ConfirmFn;
   search: string;
+  onSearch: (value: string) => void;
+  /** Só a nova interface mostra a falha ao carregar. */
+  error: string | null;
+  onReload: () => Promise<void>;
 }) {
+  const d4 = useUiD4Active();
   const [syncing, setSyncing] = React.useState<string | null>(null);
   const [sortBy, setSortBy] = React.useState<SortFieldAccounts>("email");
   const [sortDir, setSortDir] = React.useState<"asc" | "desc">("asc");
@@ -253,6 +270,17 @@ function AccountsList({
         "Todos os e-mails sincronizados dessa conta serão removidos do CRM. A caixa original no servidor não é afetada.",
       confirmLabel: "Desconectar",
       destructive: true,
+      ...(d4
+        ? {
+            title: `Desconectar “${email}”?`,
+            description: undefined,
+            icon: <IconPlugOff size={24} stroke={2} />,
+            consequences: [
+              "Os e-mails sincronizados desta conta são removidos do CRM.",
+              "A caixa original no servidor não é afetada.",
+            ],
+          }
+        : {}),
     });
     if (!ok) return;
     try {
@@ -261,6 +289,33 @@ function AccountsList({
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao desconectar.");
     }
+  }
+
+  if (d4) {
+    return (
+      <EmailAccountsD4
+        accounts={accounts}
+        rows={sorted}
+        loading={loading}
+        error={error}
+        search={search}
+        onSearch={onSearch}
+        syncingId={syncing}
+        dirFor={dirFor}
+        onSort={toggleSort}
+        formatDate={relativeDate}
+        onRefresh={() => void onReload()}
+        onConnect={onConnect}
+        onEdit={onEdit}
+        onSync={(a) =>
+          void handleSync(a.id).then(
+            () => toast.success("Conta sincronizada."),
+            (err: unknown) => toast.error(err instanceof Error ? err.message : "Erro ao sincronizar."),
+          )
+        }
+        onDisconnect={(a) => void handleDisconnect(a.id, a.email)}
+      />
+    );
   }
 
   return (
