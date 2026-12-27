@@ -5,6 +5,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconCopy as Copy, IconKey as Key, IconPlus as Plus, IconTrash as Trash2 } from "@tabler/icons-react";
 import { useState } from "react";
 
+import { useConfirm } from "@/components/ui/confirm-dialog";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { ApiTokenCreateDialogD4, ApiTokensListD4 } from "./api-tokens-d4";
+
 import { Badge } from "@/components/ui/badge";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { TooltipHost } from "@/components/ui/tooltip";
@@ -106,6 +110,8 @@ export default function ApiTokensPage() {
   });
 
   const tokens = tokensQuery.data ?? [];
+  const d4 = useUiD4Active();
+  const { confirm, dialog: confirmDialog } = useConfirm();
 
   const handleCopy = () => {
     if (createdToken) {
@@ -120,6 +126,60 @@ export default function ApiTokensPage() {
     setCreateOpen(false);
     setCopied(false);
   };
+
+  if (d4) {
+    return (
+      <>
+        <ApiTokensListD4
+          tokens={tokens}
+          loading={tokensQuery.isLoading}
+          error={tokensQuery.isError}
+          refreshing={tokensQuery.isFetching}
+          onRefresh={() => void tokensQuery.refetch()}
+          onCreate={() => {
+            createMutation.reset();
+            setCreatedToken(null);
+            setCreateOpen(true);
+          }}
+          onRevoke={(t) =>
+            void confirm({
+              title: "Revogar chave de API?",
+              description: (
+                <>
+                  Todas as integrações que usam esta chave deixarão de funcionar imediatamente. Esta ação não pode
+                  ser desfeita.
+                  <span className="d4-cj-sub">
+                    {t.name} · {t.tokenPrefix}...
+                  </span>
+                </>
+              ),
+              confirmLabel: "Revogar",
+              pendingLabel: "Revogando...",
+              destructive: true,
+              // Nova interface: sem volta, modelo 2 com a lixeira (protótipo confirmDlg, icon "trash").
+              model2: true,
+              action: () => deleteMutation.mutateAsync(t.id),
+            })
+          }
+        />
+        <ApiTokenCreateDialogD4
+          open={createOpen}
+          busy={createMutation.isPending}
+          name={tokenName}
+          expiry={tokenExpiry}
+          createdToken={createdToken}
+          copied={copied}
+          errorText={createMutation.isError ? (createMutation.error as Error).message : null}
+          onName={setTokenName}
+          onExpiry={setTokenExpiry}
+          onSubmit={() => createMutation.mutate()}
+          onCopy={handleCopy}
+          onClose={handleCloseCreated}
+        />
+        {confirmDialog}
+      </>
+    );
+  }
 
   return (
     <div className="space-y-4">
