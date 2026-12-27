@@ -84,18 +84,16 @@ export function removalConsequences(node: TabulationNodeD4, autoCloseId: string)
 }
 
 /** Enter confirma e Esc desiste; ignora o Enter que só fecha a composição de acento. */
-function onFieldKeys(commit: () => void, cancel?: () => void) {
-  return (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.nativeEvent.isComposing) return;
-    if (e.key === "Enter") {
-      e.preventDefault();
-      commit();
-    } else if (e.key === "Escape" && cancel) {
-      e.preventDefault();
-      e.stopPropagation();
-      cancel();
-    }
-  };
+function onFieldKeys(e: KeyboardEvent<HTMLInputElement>, commit: () => void, cancel?: () => void) {
+  if (e.nativeEvent.isComposing) return;
+  if (e.key === "Enter") {
+    e.preventDefault();
+    commit();
+  } else if (e.key === "Escape" && cancel) {
+    e.preventDefault();
+    e.stopPropagation();
+    cancel();
+  }
 }
 
 export type TabulationsD4Props = {
@@ -474,7 +472,7 @@ function TreeNodeD4({
               aria-label={`Novo nome de ${node.name}`}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={onFieldKeys(commitRename, endRename)}
+              onKeyDown={(e) => onFieldKeys(e, commitRename, endRename)}
             />
             <button type="button" className="d4-btn" data-variant="icon" aria-label="Salvar nome" onClick={commitRename}>
               <IconCheck aria-hidden />
@@ -538,7 +536,7 @@ function TreeNodeD4({
             placeholder="Nome do subnível"
             value={child}
             onChange={(e) => setChild(e.target.value)}
-            onKeyDown={onFieldKeys(commitAdd, endAdd)}
+            onKeyDown={(e) => onFieldKeys(e, commitAdd, endAdd)}
           />
           <button type="button" className="d4-btn" disabled={!child.trim()} onClick={commitAdd}>
             Adicionar
