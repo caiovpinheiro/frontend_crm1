@@ -33,8 +33,11 @@ export function RoleDialogD4({
 }) {
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false);
+  // "Começar de" trocado dentro da janela Duplicar: o texto acompanha.
+  const [picked, setPicked] = useState<string | null>(null);
   const close = () => {
     setDirty(false);
+    setPicked(null);
     onClose();
   };
   const title = !state ? "" : state.kind === "new" ? "Novo papel" : state.kind === "dup" ? "Duplicar papel" : "Renomear papel";
@@ -43,7 +46,9 @@ export function RoleDialogD4({
     : state.kind === "new"
       ? "Dê um nome e escolha de onde partir. Você ajusta as permissões em seguida."
       : state.kind === "dup"
-        ? `O novo papel começa com as mesmas permissões de ${roleDisplayName(state.base)}.`
+        ? picked === BLANK
+          ? "O novo papel começa sem nenhum acesso."
+          : `O novo papel começa com as mesmas permissões de ${roleDisplayName(roles.find((r) => r.id === picked) ?? state.base)}.`
         : "As permissões não mudam.";
   return (
     <FormDialog open={!!state} onOpenChange={(o) => !o && close()} size="sm" title={title} description={text} busy={busy} dirty={dirty}>
@@ -54,12 +59,14 @@ export function RoleDialogD4({
           roles={roles}
           busy={busy}
           onDirty={setDirty}
+          onBase={setPicked}
           onCancel={close}
           onSubmit={async (data) => {
             setBusy(true);
             try {
               await onSubmit(data);
               setDirty(false);
+              setPicked(null);
             } finally {
               setBusy(false);
             }
@@ -75,6 +82,7 @@ function RoleForm({
   roles,
   busy,
   onDirty,
+  onBase,
   onCancel,
   onSubmit,
 }: {
@@ -82,6 +90,7 @@ function RoleForm({
   roles: RoleSummary[];
   busy: boolean;
   onDirty: (dirty: boolean) => void;
+  onBase: (id: string) => void;
   onCancel: () => void;
   onSubmit: (data: { name: string; description: string; baseId: string | null }) => Promise<void>;
 }) {
@@ -91,7 +100,7 @@ function RoleForm({
   const [desc, setDesc] = useState(
     state.kind === "dup" ? (state.base.description ?? "") : state.kind === "edit" ? (state.role.description ?? "") : "",
   );
-  const [base, setBase] = useState(BLANK);
+  const [base, setBase] = useState(state.kind === "dup" ? state.base.id : BLANK);
   const [nameError, setNameError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const editing = state.kind === "edit";
@@ -108,7 +117,7 @@ function RoleForm({
       await onSubmit({
         name: name.trim(),
         description: desc.trim(),
-        baseId: state.kind === "dup" ? state.base.id : base || null,
+        baseId: base || null,
       });
     } catch (e) {
       const msg = roleErrorText(e, "Não foi possível salvar o papel. Tente de novo.");
@@ -152,12 +161,13 @@ function RoleForm({
           }}
         />
       </D4Field>
-      {state.kind === "new" ? (
+      {!editing ? (
         <D4Field label="Começar de">
           <D4Select
             value={base}
             onValueChange={(v) => {
               setBase(v);
+              onBase(v);
               onDirty(true);
             }}
             options={[

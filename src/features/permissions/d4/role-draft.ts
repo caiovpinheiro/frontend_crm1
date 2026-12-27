@@ -331,7 +331,8 @@ export function menuGaps(
 
 /* ───────── O que as pessoas perdem ───────── */
 
-export type Loss = { where: string; what: string };
+/** `act`: a perda dita como "deixa de …", quando é de um módulo da tabela. */
+export type Loss = { where: string; what: string; act?: string };
 
 /** Perdas ao salvar, para o aviso da tela e a confirmação. */
 export function lossesOf(args: {
@@ -351,8 +352,11 @@ export function lossesOf(args: {
         const k = m.cells[c];
         return !!k && lost(k);
       });
-      if (gone.includes("v")) out.push({ where: m.name, what: "sem acesso ao módulo" });
-      else if (gone.length) out.push({ where: m.name, what: `sem ${gone.map((c) => CELL_LABEL[c].toLowerCase()).join(", ")}` });
+      if (gone.includes("v")) out.push({ where: m.name, what: "sem acesso ao módulo", act: `acessar ${m.name}` });
+      else if (gone.length) {
+        const verbs = listText(gone.map((c) => CELL_LABEL[c].toLowerCase()));
+        out.push({ where: m.name, what: `sem ${verbs}`, act: `poder ${verbs} em ${m.name}` });
+      }
     }
     for (const r of catalog?.resources ?? []) {
       const gone = r.actions.filter((a) => {
@@ -393,6 +397,14 @@ export function lossesOf(args: {
 }
 
 /* ───────── Textos ───────── */
+
+const listText = (xs: readonly string[]) => (xs.length < 2 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} e ${xs[xs.length - 1]}`);
+
+/** Linha do aviso da tela (protótipo): "Marina e Thiago deixam de acessar Relatórios." */
+export function lossLine(l: Loss, names: readonly string[]): string {
+  if (!l.act || !names.length) return `${l.where}: ${l.what}.`;
+  return `${peopleNames(names)} ${names.length === 1 ? "deixa" : "deixam"} de ${l.act}.`;
+}
 
 export const peopleCount = (n: number) => (n === 0 ? "Ninguém ainda" : n === 1 ? "1 pessoa" : `${n} pessoas`);
 

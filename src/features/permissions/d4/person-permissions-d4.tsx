@@ -17,6 +17,7 @@ import {
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
 
+import { friendlyCatalog } from "./catalog-text";
 import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { D4Badge } from "@/components/crm/d4/d4-deal-pieces";
 import { D4ErrorState } from "@/components/crm/d4/d4-error-state";
@@ -158,7 +159,8 @@ function PersonD4({
   onEdits: (next: ScopeEdits) => void;
 }) {
   const { data, isLoading, error, refetch } = useEffectivePermissions(userId);
-  const { data: catalog } = usePermissionsCatalog();
+  const { data: rawCatalog } = usePermissionsCatalog();
+  const catalog = rawCatalog ? friendlyCatalog(rawCatalog) : undefined;
   const channels = useScopeChannelOptions();
   if (isLoading) return <D4FormSkeleton />;
   if (error || !data) return <D4ErrorState error={error} onRetry={() => void refetch()} headingLevel={3} />;

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { toast } from "sonner";
-import { IconAlertCircle, IconCopy, IconInfoCircle, IconKey, IconLoader2, IconPencil, IconShieldCheck, IconTrash } from "@tabler/icons-react";
+import { IconAlertCircle, IconAlertTriangle, IconCopy, IconInfoCircle, IconKey, IconLoader2, IconLock, IconPencil, IconShieldCheck, IconTrash } from "@tabler/icons-react";
 
 import { D4Callout } from "@/components/crm/d4/d4-callout";
 import { D4SettingsCard } from "@/components/crm/d4/d4-settings";
@@ -24,6 +24,7 @@ import {
   funnelStuck,
   isDirty,
   lossesOf,
+  lossLine,
   menuGaps,
   peopleCount,
   peopleNames,
@@ -181,7 +182,7 @@ export function RoleEditorD4({
         }
       >
         {isAdmin ? (
-          <D4Callout tone="info" title={`O papel ${name} tem acesso total e as permissões dele não podem ser alteradas`}>
+          <D4Callout tone="info" icon={IconLock} title={`O papel ${name} tem acesso total e as permissões dele não podem ser alteradas`}>
             Assim a organização nunca fica sem alguém que consiga mexer em usuários e faturamento. Para alguém com menos
             acesso, duplique este papel.
           </D4Callout>
@@ -198,16 +199,14 @@ export function RoleEditorD4({
         ) : null}
         {losses.length ? (
           <div className="d4-callout" data-d4-tone="warning" role="status">
-            <IconAlertCircle aria-hidden />
+            <IconAlertTriangle aria-hidden />
             <div>
               <p className="d4-callout-title">
                 {count === 1 ? "1 pessoa usa este papel e perde acesso ao salvar" : `${peopleCount(count)} usam este papel e perdem acesso ao salvar`}
               </p>
               <ul className="d4-pm-losses">
                 {losses.map((l, i) => (
-                  <li key={i}>
-                    {l.where}: {l.what}.
-                  </li>
+                  <li key={i}>{lossLine(l, people.map((u) => u.name))}</li>
                 ))}
               </ul>
             </div>

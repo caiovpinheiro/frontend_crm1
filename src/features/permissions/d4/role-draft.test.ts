@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { friendlyCatalog } from "./catalog-text";
 
 import type { PermissionsCatalog, RoleSummary } from "../types";
 import {
@@ -13,6 +14,7 @@ import {
   hasKey,
   isDirty,
   lossesOf,
+  lossLine,
   menuGaps,
   peopleCount,
   peopleNames,
@@ -219,10 +221,31 @@ describe("avisos", () => {
       pipelines: [],
     });
     expect(losses).toEqual([
-      { where: "Contatos", what: "sem exportar" },
-      { where: "Relatórios", what: "sem acesso ao módulo" },
+      { where: "Contatos", what: "sem exportar", act: "poder exportar em Contatos" },
+      { where: "Relatórios", what: "sem acesso ao módulo", act: "acessar Relatórios" },
       { where: "deal", what: "sem “transfer_owner”" },
       { where: "Inbox e Negócios", what: "só os seus, sem os da equipe" },
+    ]);
+    expect(losses.map((l) => lossLine(l, ["Marina Alves", "Thiago M"]))).toEqual([
+      "Marina e Thiago deixam de poder exportar em Contatos.",
+      "Marina e Thiago deixam de acessar Relatórios.",
+      "deal: sem “transfer_owner”.",
+      "Inbox e Negócios: só os seus, sem os da equipe.",
+    ]);
+    expect(lossLine(losses[1]!, ["Marina Alves"])).toBe("Marina deixa de acessar Relatórios.");
+  });
+
+  it("catálogo: só o texto muda, a chave não; descrição técnica desconhecida some", () => {
+    const c = friendlyCatalog({
+      ...CATALOG,
+      resources: [
+        { resource: "api_token", label: "Tokens de API", description: "ADMIN tem `*`", actions: [{ action: "manage", label: "Tokens" }] },
+        { resource: "novo", label: "Novo", description: "ADMIN tem por padrão via `*`.", actions: [{ action: "view", label: "Ver" }] },
+      ],
+    });
+    expect(c.resources.map((r) => [r.resource, r.label, r.description, r.actions.map((a) => a.action)])).toEqual([
+      ["api_token", "Chaves de acesso para integrações", "Cada chave tem as mesmas permissões de quem a criou. Conceda com cuidado.", ["manage"]],
+      ["novo", "Novo", undefined, ["view"]],
     ]);
   });
 

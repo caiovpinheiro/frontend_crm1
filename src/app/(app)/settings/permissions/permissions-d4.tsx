@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -27,6 +27,7 @@ import {
   type RoleReach,
 } from "@/features/permissions/d4/role-draft";
 import { RoleEditorD4 } from "@/features/permissions/d4/role-editor-d4";
+import { friendlyCatalog } from "@/features/permissions/d4/catalog-text";
 import { useCreateRole, useDeleteRole, usePermissionsCatalog, useRole, useRoles, useUpdateRole } from "@/features/permissions/hooks";
 import type { RoleSummary, RoleUser } from "@/features/permissions/types";
 import { useLeaveGuard } from "@/features/settings/use-leave-guard";
@@ -100,6 +101,7 @@ function PermissionsBody() {
 
   const rolesQ = useRoles();
   const catalogQ = usePermissionsCatalog();
+  const catalog = useMemo(() => (catalogQ.data ? friendlyCatalog(catalogQ.data) : null), [catalogQ.data]);
   const usersQ = useTeamUsersQuery<TeamUser>();
   const roles = rolesQ.data ?? [];
 
@@ -235,7 +237,7 @@ function PermissionsBody() {
         />
       </section>
     );
-  if (rolesQ.isLoading || catalogQ.isLoading || !catalogQ.data)
+  if (rolesQ.isLoading || catalogQ.isLoading || !catalog)
     return (
       <section className="d4-scard" aria-busy="true">
         <D4CardSkeleton />
@@ -257,7 +259,7 @@ function PermissionsBody() {
         <RoleEditorD4
           key={role.id}
           role={role}
-          catalog={catalogQ.data}
+          catalog={catalog}
           org={orgQ.data}
           onlineIds={new Set((usersQ.data ?? []).filter((u) => u.systemOnline).map((u) => u.id))}
           edits={edits}
