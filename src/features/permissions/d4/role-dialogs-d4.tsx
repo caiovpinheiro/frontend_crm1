@@ -8,6 +8,7 @@ import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
 import { D4Select } from "@/components/crm/d4/d4-select";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
+import { DialogFooter } from "@/components/ui/dialog";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import { roleDisplayName } from "@/lib/access-role-label";
 
@@ -183,14 +184,14 @@ function RoleForm({
           <span>{error}</span>
         </p>
       ) : null}
-      <div className="flex flex-wrap justify-end gap-2 pt-2">
+      <DialogFooter>
         <ButtonGlass variant="glass" type="button" className={formDialogCancelClass} data-d4-role="cancel" disabled={busy} onClick={onCancel}>
           Cancelar
         </ButtonGlass>
         <ButtonGlass variant="primary" type="submit" className={formDialogPrimaryClass} disabled={busy}>
           {busy ? "Salvando…" : editing ? "Salvar nome" : "Criar papel"}
         </ButtonGlass>
-      </div>
+      </DialogFooter>
     </form>
   );
 }
