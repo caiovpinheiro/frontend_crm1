@@ -16,6 +16,18 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { ResolveOptionsD4, ResolvePendingD4 } from "./resolve-d4";
 
 /** Toggle visível só para ADMIN no encerramento de conversa. */
 export function SkipAutomationsCheckbox({
@@ -92,6 +104,7 @@ export function ResolveConfirmDialog({
   onConfirm: (skipAutomations: boolean, followUp: boolean) => void;
   allowSkipAutomations?: boolean;
 }) {
+  const d4 = useUiD4Active();
   const [skipAutomations, setSkipAutomations] = useState(false);
   const [mode, setMode] = useState<ResolveMode>("finalize");
 
@@ -101,6 +114,42 @@ export function ResolveConfirmDialog({
       setMode("finalize");
     }
   }, [open]);
+
+  if (d4) {
+    // Protótipo: janela de formulário "Encerrar conversa" (com X), não um alerta.
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange} dismissOnOutside={false}>
+        <DialogContent size="sm">
+          <DialogHeader>
+            <DialogTitle>Encerrar conversa</DialogTitle>
+            <DialogDescription>
+              Finalizar encerra e envia para Encerradas. Acompanhar deixa o ticket aberto em Resolvendo,
+              agenda a tarefa e não dispara automação.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogClose />
+          <ResolvePendingD4 />
+          <ResolveOptionsD4
+            mode={mode}
+            onMode={setMode}
+            allowSkipAutomations={allowSkipAutomations}
+            skipAutomations={skipAutomations}
+            onSkipAutomations={setSkipAutomations}
+          />
+          <DialogFooter>
+            <D4FootButtons
+              onCancel={() => onOpenChange(false)}
+              cancelDisabled={submitting}
+              go={submitting ? "Salvando…" : mode === "follow_up" ? "Acompanhar" : "Encerrar conversa"}
+              icon={submitting ? null : <IconCheck size={18} stroke={1.9} aria-hidden />}
+              disabled={submitting}
+              onGo={() => onConfirm(skipAutomations, mode === "follow_up")}
+            />
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>

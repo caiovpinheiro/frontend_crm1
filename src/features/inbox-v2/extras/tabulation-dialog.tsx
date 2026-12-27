@@ -25,6 +25,11 @@ import {
 import { Button } from "@/components/ui/button";
 
 import { getTabulations, type TabulationNode } from "../api/conversations";
+import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
+import { D4PickSearch } from "@/components/crm/janelas-d4/pick-list";
+import { DialogClose } from "@/components/ui/dialog";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { ResolveOptionsD4, ResolvePendingD4 } from "./resolve-d4";
 import { ResolveModeToggle, type ResolveMode } from "./resolve-mode-toggle";
 
 function normalizeSearch(s: string) {
@@ -190,6 +195,7 @@ export function TabulationDialog({
   allowSkipAutomations,
   allowCloseWithoutTabulation,
 }: Props) {
+  const d4 = useUiD4Active();
   const query = useQuery({
     queryKey: ["inbox-tabulations", departmentId ?? "", userId ?? ""],
     queryFn: () => getTabulations({ departmentId, userId }),
@@ -295,6 +301,130 @@ export function TabulationDialog({
       (query.isSuccess && !requireOnClose) ||
       Boolean(allowCloseWithoutTabulation));
 
+  function confirm() {
+    const extra = {
+      skipAutomations: allowSkipAutomations
+        ? skipAutomations
+        : undefined,
+      followUp: mode === "follow_up",
+    };
+    const leaf = path[path.length - 1];
+    if (leaf && !isFolder(leaf)) {
+      onConfirm(leaf.id, extra);
+      return;
+    }
+    if (allowCloseWithoutTabulation || (query.isSuccess && !requireOnClose)) {
+      onConfirm("", extra);
+    }
+  }
+
+  const emptyText = isSearching
+    ? `Nenhuma tabulação encontrada para “${search.trim()}”.`
+    : path.length === 0
+      ? departmentId
+        ? "Nenhuma tabulação disponível para este departamento."
+        : "Nenhuma tabulação nos departamentos deste agente."
+      : "Fim do ramo — selecione esta opção para confirmar.";
+  const footHint =
+    allowCloseWithoutTabulation && !isLeafSelected
+      ? "Admin: pode finalizar sem tabular"
+      : query.isSuccess && !requireOnClose && !isLeafSelected
+        ? "Opcional"
+        : "Obrigatório";
+
+  if (d4) {
+    // Protótipo "Encerrar conversa": "Como terminou?" em pílulas; as tabulações em pasta abrem o nível.
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent size="md">
+          <DialogHeader>
+            <DialogTitle>Encerrar conversa</DialogTitle>
+            <DialogDescription>
+              Escolha o motivo do encerramento. Os níveis abrem submotivos até um nível final.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogClose />
+          <div className="d4-jan-stack">
+            <div className="d4-jan-row-label">
+              <p className="d4-jan-label">Como terminou?</p>
+              <span data-tone={footHint === "Obrigatório" ? "warning" : undefined}>{footHint}</span>
+            </div>
+            <D4PickSearch value={search} onChange={setSearch} placeholder="Pesquisar tabulação..." label="Pesquisar tabulação" autoFocus />
+            {folderPath.length > 0 ? (
+              <nav className="d4-jan-path" aria-label="Nível atual">
+                <button type="button" onClick={goBack}>
+                  <ChevronLeft size={16} aria-hidden />
+                  Voltar
+                </button>
+                <button type="button" onClick={() => { setSearch(""); setPath([]); }}>
+                  Início
+                </button>
+                {folderPath.map((n, i) => (
+                  <button
+                    key={n.id}
+                    type="button"
+                    aria-current={i === folderPath.length - 1 ? "true" : undefined}
+                    onClick={() => { setSearch(""); setPath(folderPath.slice(0, i + 1)); }}
+                  >
+                    <ChevronRight size={14} aria-hidden />
+                    {n.name}
+                  </button>
+                ))}
+              </nav>
+            ) : null}
+            {query.isLoading ? (
+              <div className="d4-jan-empty" role="status">Carregando…</div>
+            ) : query.isError ? (
+              <div className="d4-jan-empty" role="alert">Erro ao carregar tabulações.</div>
+            ) : listed.length === 0 ? (
+              <div className="d4-jan-empty">{emptyText}</div>
+            ) : (
+              <div className="d4-jan-chips d4-jan-tabs" role="group" aria-label="Tabulações">
+                {listed.map(({ node: n, trail }) => {
+                  const folder = isFolder(n);
+                  const trailLabel = trail.map((t) => t.name).join(" › ");
+                  const count = folder ? countVisibleChildren(n) : 0;
+                  return (
+                    <button
+                      key={[...trail.map((t) => t.id), n.id].join(":")}
+                      type="button"
+                      className="d4-tchip"
+                      aria-pressed={folder ? undefined : path.length > 0 && path[path.length - 1].id === n.id}
+                      onClick={() => selectNode(n, trail)}
+                    >
+                      {folder ? <IconFolder size={16} aria-hidden /> : null}
+                      {trailLabel ? `${trailLabel} › ${n.name}` : n.name}
+                      {folder ? <span className="d4-meta">{itemsLabel(count)}</span> : null}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+          <ResolvePendingD4 />
+          <ResolveOptionsD4
+            mode={mode}
+            onMode={setMode}
+            allowSkipAutomations={allowSkipAutomations}
+            skipAutomations={skipAutomations}
+            onSkipAutomations={setSkipAutomations}
+          />
+          <DialogFooter>
+            <D4FootButtons
+              cancel={optional ? "Cancelar" : "Fechar"}
+              onCancel={() => onOpenChange(false)}
+              cancelDisabled={submitting}
+              go={submitting ? "Salvando…" : mode === "follow_up" ? "Acompanhar" : "Encerrar conversa"}
+              icon={submitting ? null : <IconCheck size={18} stroke={1.9} aria-hidden />}
+              disabled={!canConfirm}
+              onGo={confirm}
+            />
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -380,13 +510,7 @@ export function TabulationDialog({
             </div>
           ) : listed.length === 0 ? (
             <div className="flex flex-1 items-center justify-center rounded-2xl border border-dashed border-[var(--glass-border)] p-4 text-center font-body text-[13px] text-[var(--text-muted)] sm:p-6">
-              {isSearching
-                ? `Nenhuma tabulação encontrada para “${search.trim()}”.`
-                : path.length === 0
-                  ? departmentId
-                    ? "Nenhuma tabulação disponível para este departamento."
-                    : "Nenhuma tabulação nos departamentos deste agente."
-                  : "Fim do ramo — selecione esta opção para confirmar."}
+              {emptyText}
             </div>
           ) : (
             <ul
@@ -472,22 +596,7 @@ export function TabulationDialog({
               type="button"
               className="px-5"
               disabled={!canConfirm}
-              onClick={() => {
-                const extra = {
-                  skipAutomations: allowSkipAutomations
-                    ? skipAutomations
-                    : undefined,
-                  followUp: mode === "follow_up",
-                };
-                const leaf = path[path.length - 1];
-                if (leaf && !isFolder(leaf)) {
-                  onConfirm(leaf.id, extra);
-                  return;
-                }
-                if (allowCloseWithoutTabulation || (query.isSuccess && !requireOnClose)) {
-                  onConfirm("", extra);
-                }
-              }}
+              onClick={confirm}
             >
               {submitting
                 ? "Salvando…"
