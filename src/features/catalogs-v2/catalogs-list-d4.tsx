@@ -79,7 +79,7 @@ export function CatalogsListD4({
   const { selecting, stop: stopSelecting, menuItem: selectItem, allRef } = useD4SelectMode(onClearSelection);
   const showBoxes = selecting && rows.length > 0;
   const createBtn = (
-    <button type="button" className="d4-btn d4-btn-primary" onClick={onCreate}>
+    <button type="button" className="d4-btn d4-btn-primary d4-o2-main" onClick={onCreate}>
       <IconPlus aria-hidden />
       Novo catálogo
     </button>

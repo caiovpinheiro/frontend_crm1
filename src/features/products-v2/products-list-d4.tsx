@@ -2,7 +2,7 @@
 
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4CfgRefresh, D4CfgSearch, D4CfgSeg, D4CfgToolbar, pendingTitle } from "@/components/crm/d4/d4-config-j2";
-import { D4O2Pending } from "@/components/crm/d4/d4-config-o2";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4S2Menu } from "@/components/crm/d4/d4-config-s2";
 import { D4SelectHint, useD4SelectMode } from "@/app/(app)/settings/_components/d4-select-mode";
 import { type ReactNode } from "react";
@@ -190,7 +190,7 @@ export function ProductsListD4({
               { value: "unica", label: "Cobrança única", disabled: true, title: PENDING_BILLING },
             ]}
           />
-          <D4O2Pending why={PENDING_BILLING} text="Cobrança: dado pendente" mobileOnly />
+          <D4PendingBadge title={PENDING_BILLING} text="Cobrança: dado pendente" className="d4-o2-pend" mobileOnly />
           <span className="d4-j2-spacer" />
           <D4CfgSearch value={search} onChange={onSearch} placeholder="Buscar produto" />
         </D4CfgToolbar>
@@ -269,7 +269,7 @@ export function ProductsListD4({
                 ) : null}
                 <D4SortTh label="Produto" dir={dirFor("name")} onSort={() => onSort("name")} />
                 <th scope="col">
-                  Cobrança <D4O2Pending why={PENDING_BILLING} />
+                  Cobrança <D4PendingBadge title={PENDING_BILLING} className="d4-o2-pend" />
                 </th>
                 <D4SortTh label="Preço" dir={dirFor("price")} onSort={() => onSort("price")} align="right" />
                 <D4SortTh label="À venda" dir={dirFor("status")} onSort={() => onSort("status")} />

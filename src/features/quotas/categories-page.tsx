@@ -129,7 +129,7 @@ export function CategoriesPage({ search, onSearch }: { search: string; onSearch?
     // mesmo vocabulário de Tags e Produtos).
     const activeCount = categories.filter((c) => c.active).length;
     const createBtn = (
-      <button type="button" className="d4-btn d4-btn-primary" onClick={openCreate}>
+      <button type="button" className="d4-btn d4-btn-primary d4-o2-main" onClick={openCreate}>
         <IconPlus aria-hidden />
         Nova categoria
       </button>

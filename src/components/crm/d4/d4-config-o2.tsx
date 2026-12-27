@@ -9,15 +9,6 @@ import { IconTrash } from "@tabler/icons-react";
  * CSS em `styles/d4-config-o2.css`.
  */
 
-/** Selo de informação que a API ainda não tem: um por tela, com o motivo na dica. */
-export function D4O2Pending({ why, text = "Dado pendente", mobileOnly }: { why: string; text?: string; mobileOnly?: boolean }) {
-  return (
-    <span className="d4-badge d4-o2-pend" title={why} data-d4-mobile={mobileOnly ? "" : undefined}>
-      {text}
-    </span>
-  );
-}
-
 /** Grupo de campos com título, sem caixa (o protótipo não usa caixas nas janelas). */
 export function D4O2Group({
   title,

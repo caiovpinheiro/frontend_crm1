@@ -17,7 +17,8 @@ import {
   D4Textarea,
 } from "@/components/crm/d4";
 import { pendingTitle } from "@/components/crm/d4/d4-config-j2";
-import { D4O2Pending, D4O2Remove } from "@/components/crm/d4/d4-config-o2";
+import { D4O2Remove } from "@/components/crm/d4/d4-config-o2";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { MoneyInput } from "@/components/ui/money-input";
@@ -201,7 +202,7 @@ export function ProductDialogD4(p: ProductDialogD4Props) {
           >
             <MoneyInput as={D4MoneyInput} value={p.price} onValueChange={p.onPrice} placeholder="0,00" />
           </D4Field>
-          <D4Field label={<>Cobrança <D4O2Pending why={PENDING_BILLING} /></>}>
+          <D4Field label={<>Cobrança <D4PendingBadge title={PENDING_BILLING} className="d4-o2-pend" /></>}>
             <D4Select options={[]} placeholder="" aria-label="Cobrança" disabled className="d4-o2-rec w-full" />
           </D4Field>
         </div>

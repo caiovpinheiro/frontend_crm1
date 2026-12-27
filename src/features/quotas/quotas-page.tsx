@@ -181,7 +181,7 @@ export function QuotasPage() {
     };
     const activeCount = quotas.filter((q) => q.active).length;
     const createBtn = (
-      <button type="button" className="d4-btn d4-btn-primary" onClick={openCreate}>
+      <button type="button" className="d4-btn d4-btn-primary d4-o2-main" onClick={openCreate}>
         <IconPlus aria-hidden />
         Nova cota
       </button>

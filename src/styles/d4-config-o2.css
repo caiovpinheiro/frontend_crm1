@@ -21,10 +21,16 @@
 }
 
 /* ── Selo "Dado pendente": um por tela, com o motivo na dica ── */
-.ui-d4 .d4-badge.d4-o2-pend { height: 20px; padding: 0 8px; vertical-align: middle; cursor: help; }
-.ui-d4 .d4-badge.d4-o2-pend::before { display: none; }
-.ui-d4 .d4-fld-label > .d4-badge.d4-o2-pend { margin-block: -1px; }
+.ui-d4 .d4-badge.d4-o2-pend { vertical-align: middle; }
+.ui-d4 .d4-fld-label > .d4-badge.d4-o2-pend { margin-block: -4px; }
 @media (min-width: 768px) { .ui-d4 .d4-badge.d4-o2-pend[data-d4-mobile] { display: none; } }
+
+/* ── Cabeçalho do cartão no celular (como Tags e Produtos): o botão principal ocupa o resto da linha ── */
+@media (max-width: 767px) {
+  .ui-d4 .d4-scard-acts:has(> .d4-o2-main) { width: 100%; margin-left: 0; flex-wrap: nowrap; }
+  .ui-d4 .d4-scard-acts > .d4-o2-main { flex: 1 1 auto; }
+  .ui-d4 .d4-scard-acts:has(> .d4-o2-main) > .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
+}
 
 /* ── Janelas ── */
 .ui-d4 .d4-o2-dlg[data-d4-part="dlg-panel"] { max-width: 560px; }

@@ -151,7 +151,7 @@ export function ProductMessagesPage() {
     // Nova interface: cartão com a explicação na linha de contexto e a lista
     // (o protótipo não desenhou esta aba; vocabulário de Tags e Produtos).
     const newBtn = (
-      <button type="button" className="d4-btn d4-btn-primary" onClick={openNew}>
+      <button type="button" className="d4-btn d4-btn-primary d4-o2-main" onClick={openNew}>
         <IconPlus aria-hidden />
         Nova mensagem
       </button>
