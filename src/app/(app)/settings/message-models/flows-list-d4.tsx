@@ -183,7 +183,7 @@ export function FlowsListD4() {
         foot={
           flows.length ? (
             <p className="d4-meta">
-              Formulários que abrem dentro do WhatsApp; cada resposta vai para um campo do contato ou do negócio. Os criados só na Meta não aparecem
+              Formulários que abrem dentro do WhatsApp; cada resposta vai para um campo do negócio. Os criados só na Meta não aparecem
               aqui sozinhos: use “Importar da Meta”.
             </p>
           ) : undefined
@@ -354,7 +354,7 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
       busy={imp.isPending}
       size="md"
       title="Importar flow da Meta"
-      description="Traz os campos do flow para você ligar cada resposta a um campo do CRM."
+      description="Traz os campos do flow para você ligar cada resposta a um campo do negócio."
       footer={
         <ButtonGlass variant="glass" type="button" className={formDialogCancelClass} onClick={onClose} disabled={imp.isPending}>
           Cancelar

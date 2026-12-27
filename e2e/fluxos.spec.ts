@@ -1319,10 +1319,11 @@ test("E-mail, Grupos de WhatsApp e Developers", async ({ page, ui, pageErrors })
   expect(pageErrors).toEqual([]);
 });
 
-test("Configurações › Templates do WhatsApp (D4): status, aviso de reprovado, filtro e busca", async ({ page, ui, pageErrors }) => {
-  test.skip(ui !== "d4", "Lista da nova interface.");
-  // A prévia não tem templates: 3 de exemplo só neste teste (aprovado, reprovado com automação, em análise),
-  // por fora do previewFetch depois que a prévia o instala.
+/**
+ * A prévia não tem templates: 3 de exemplo só nestes testes (aprovado, reprovado com automação, em análise),
+ * por fora do previewFetch depois que a prévia o instala. O que a tela envia fica em `window.__enviados`.
+ */
+async function templatesDeExemplo(page: Page) {
   await page.addInitScript(() => {
     const T = (id: string, name: string, status: string, body: string, extra: Record<string, unknown> = {}) => ({
       id, name, status, category: "UTILITY", language: "pt_BR", components: [{ type: "BODY", text: body }], ...extra,
@@ -1333,13 +1334,18 @@ test("Configurações › Templates do WhatsApp (D4): status, aviso de reprovado
       T("t5", "reengajamento_30d", "PENDING", "Oi, {{1}}! Ainda posso ajudar?"),
     ];
     const json = (o: unknown) => new Response(JSON.stringify(o), { status: 200, headers: { "content-type": "application/json" } });
-    const w = window as unknown as { __previewFetchInstalled?: boolean; fetch: typeof fetch };
+    const w = window as unknown as { __previewFetchInstalled?: boolean; fetch: typeof fetch; __enviados?: unknown[] };
     const t = setInterval(() => {
       if (!w.__previewFetchInstalled) return;
       clearInterval(t);
       const top = w.fetch;
+      w.__enviados = [];
       w.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
         const u = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+        if (init?.method === "POST" && u.includes("/api/meta/whatsapp/message-templates")) {
+          w.__enviados?.push(JSON.parse(String(init.body)));
+          return Promise.resolve(json({ id: "novo", category: "UTILITY" }));
+        }
         const get = !init?.method || init.method === "GET";
         if (get && u.includes("/api/meta/whatsapp/message-templates")) return Promise.resolve(json({ data: rows }));
         if (u.includes("/api/whatsapp-template-configs/hidden?name=cobranca_v2"))
@@ -1348,6 +1354,11 @@ test("Configurações › Templates do WhatsApp (D4): status, aviso de reprovado
       };
     }, 5);
   });
+}
+
+test("Configurações › Templates do WhatsApp (D4): status, aviso de reprovado, filtro e busca", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "Lista da nova interface.");
+  await templatesDeExemplo(page);
   await page.goto("/settings/whatsapp-templates");
   const status = page.getByRole("group", { name: "Filtrar por status" });
   await expect(status.getByRole("button", { name: /^Todos\s*3/ })).toHaveAttribute("aria-pressed", "true");
@@ -1363,5 +1374,67 @@ test("Configurações › Templates do WhatsApp (D4): status, aviso de reprovado
   await page.getByRole("searchbox", { name: /Buscar template/ }).fill("boas");
   await expect(cartoes).toHaveCount(1);
   await expect(cartoes.first()).toContainText("boas_vindas");
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações › Templates do WhatsApp (D4): janela do template, Internos e Flows", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "Janela da nova interface.");
+  await templatesDeExemplo(page);
+  await page.goto("/settings/whatsapp-templates");
+  // Criar: variável, exemplo obrigatório, botão e prévia; o envio é o mesmo da clássica.
+  await page.getByRole("button", { name: "Criar template" }).first().click();
+  const criar = page.getByRole("dialog", { name: "Criar template" });
+  await criar.getByLabel("Nome", { exact: true }).fill("Lembrete_pagamento");
+  const texto = criar.getByRole("textbox", { name: /^Texto \d/ });
+  await texto.fill("Olá, ");
+  await criar.getByRole("button", { name: "Adicionar variável" }).click();
+  await expect(texto).toHaveValue("Olá, {{1}}");
+  await texto.fill("Olá, {{1}}! Sua fatura vence hoje.");
+  await criar.getByRole("button", { name: "Enviar para análise" }).click();
+  await expect(page.getByText(/Informe o exemplo de Corpo \{\{1\}\}/)).toBeVisible();
+  await criar.getByLabel("Exemplo de {{1}}").fill("Helena");
+  await criar.getByRole("button", { name: "Adicionar botão" }).click();
+  await criar.getByLabel("Texto do botão 1").fill("Já paguei");
+  const previa = criar.getByRole("complementary", { name: "Prévia da mensagem" });
+  await expect(previa).toContainText("Olá, Helena! Sua fatura vence hoje.");
+  await expect(previa).toContainText("Já paguei");
+  await expect(criar.getByRole("button", { name: /^Mais opções/ })).toHaveAttribute("aria-expanded", "false");
+  await criar.getByRole("button", { name: "Enviar para análise" }).click();
+  await expect(criar).toHaveCount(0);
+  const enviados = await page.evaluate(() => (window as unknown as { __enviados: Record<string, unknown>[] }).__enviados);
+  expect(enviados).toHaveLength(1);
+  expect(enviados[0]).toMatchObject({
+    name: "lembrete_pagamento",
+    language: "pt_BR",
+    category: "UTILITY",
+    parameterFormat: "POSITIONAL",
+    body: "Olá, {{1}}! Sua fatura vence hoje.",
+    headerFormat: "NONE",
+    buttons: [{ type: "QUICK_REPLY", text: "Já paguei" }],
+    bodyExamples: { "1": "Helena" },
+  });
+  // Abrir: só leitura; em análise fecha com um botão só, aprovado mostra o envio desligado.
+  await page.getByRole("button", { name: "Abrir reengajamento_30d" }).click();
+  const analise = page.getByRole("dialog", { name: "Template reengajamento_30d" });
+  await expect(analise.getByText(/^Em análise pela Meta/)).toBeVisible();
+  await expect(analise.getByRole("textbox", { name: /^Texto \d/ })).toBeDisabled();
+  await expect(analise.getByRole("button", { name: /Enviar para análise/ })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Abrir boas_vindas" }).click();
+  await expect(page.getByRole("dialog").getByRole("button", { name: /Enviar para análise/ })).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Internos e Flows: cartões da nova interface no seletor.
+  const tipo = page.getByRole("group", { name: "Tipo de modelo" });
+  await tipo.getByRole("button", { name: /^Internos/ }).click();
+  await expect(page.locator(".d4-scard-title", { hasText: "Modelos internos" })).toBeVisible();
+  await page.getByRole("button", { name: "Novo modelo" }).first().click();
+  const interno = page.getByRole("dialog", { name: "Novo modelo" });
+  await interno.getByRole("button", { name: "Criar modelo" }).click();
+  await expect(interno.getByText("Escreva a mensagem.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await tipo.getByRole("button", { name: /^Flows/ }).click();
+  await expect(page.locator(".d4-scard-title", { hasText: /^Flows$/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Novo flow" }).first()).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
