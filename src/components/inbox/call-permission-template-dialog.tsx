@@ -16,6 +16,10 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { D4PickSearch } from "@/components/crm/janelas-d4/pick-list";
+import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
+import { FormDialog } from "@/components/ui/form-dialog";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 export type CallPermissionTemplate = {
@@ -65,6 +69,7 @@ export function CallPermissionTemplateDialog({
   const [query, setQuery] = React.useState("");
   const [selected, setSelected] = React.useState("");
   const who = (contactName ?? "").trim();
+  const d4 = useUiD4Active();
 
   React.useEffect(() => {
     if (!open) {
@@ -92,6 +97,67 @@ export function CallPermissionTemplateDialog({
           t.language.toLowerCase().includes(q),
       )
     : templates;
+
+  if (d4) {
+    const state = loading
+      ? "Carregando templates…"
+      : error
+        ? `Não foi possível carregar os templates de ligação: ${error}`
+        : filtered.length === 0 && templates.length > 0
+          ? `Nenhum template encontrado para “${query.trim()}”.`
+          : null;
+    return (
+      <FormDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        size="md"
+        title="Pedir permissão de ligação"
+        description={`Enviar template de voz para ${who || "o cliente"}. O cliente recebe a mensagem e decide se autoriza a ligação.`}
+        footer={
+          <D4FootButtons
+            onCancel={() => onOpenChange(false)}
+            disabled={!selected || sending || loading}
+            onGo={() => selected && onSubmit(selected)}
+            icon={<IconSend size={16} aria-hidden />}
+            go={sending ? "Enviando…" : "Enviar pedido de permissão"}
+          />
+        }
+      >
+        <div className="d4-jan-stack">
+          <D4PickSearch value={query} onChange={setQuery} placeholder="Buscar template" label="Buscar template" autoFocus />
+          <p className="d4-meta">{templates.length} disponíveis</p>
+          {state ? (
+            <div className="d4-jan-empty" role={error ? "alert" : undefined}>{state}</div>
+          ) : templates.length === 0 ? (
+            <div className="d4-jan-empty">
+              Nenhum template aprovado de permissão de ligação. Cadastre em{" "}
+              <a href="/settings/message-models?tab=whatsapp">Configurações → Templates</a>.
+            </div>
+          ) : (
+            <div className="d4-jan-list" role="listbox" aria-label="Templates">
+              {filtered.map((tpl) => (
+                <div key={`${tpl.name}:${tpl.language}`} className="d4-jan-tplrow" data-selected={tpl.name === selected}>
+                  <button type="button" role="option" aria-selected={tpl.name === selected} className="d4-jan-row" onClick={() => setSelected(tpl.name)}>
+                    <span className="d4-jan-tplic" aria-hidden>
+                      <IconPhone size={18} />
+                    </span>
+                    <span className="d4-jan-row-t">
+                      <b>{tpl.name}</b>
+                      <span>{tpl.language || "pt_BR"}</span>
+                      {tpl.bodyText ? <span className="d4-jan-body">{previewNodes(tpl.bodyText, who)}</span> : null}
+                    </span>
+                    <span className="d4-jan-mark" data-kind="radio" aria-hidden>
+                      <IconCheck />
+                    </span>
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </FormDialog>
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

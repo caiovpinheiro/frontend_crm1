@@ -4,6 +4,10 @@ import * as React from "react";
 import { IconLock as Lock, IconSend as Send } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
+import { D4Field, D4Textarea } from "@/components/crm/d4/d4-field";
+import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
+import { FormDialog } from "@/components/ui/form-dialog";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import {
   Dialog,
   DialogContent,
@@ -80,6 +84,7 @@ function ProductMessageReviewDialog({
   onSend: (text: string) => void;
 }) {
   const [text, setText] = React.useState(preview.text);
+  const d4 = useUiD4Active();
   const trimmed = text.trim();
   const tooLong = trimmed.length > PRODUCT_MESSAGE_MAX_BODY;
   const empty = trimmed.length === 0;
@@ -88,6 +93,55 @@ function ProductMessageReviewDialog({
     : tooLong
       ? `Passou de ${PRODUCT_MESSAGE_MAX_BODY} caracteres, o limite do WhatsApp para mensagem com botões.`
       : null;
+
+  if (d4) {
+    return (
+      <FormDialog
+        open
+        onOpenChange={(open) => !open && onCancel()}
+        size="lg"
+        dirty={text !== preview.text}
+        title="Revisar mensagem do produto"
+        description={`${item.productName} · ajuste o texto se precisar. Os botões são os da mensagem cadastrada.`}
+        footer={
+          <D4FootButtons
+            onCancel={onCancel}
+            disabled={Boolean(error)}
+            onGo={() => onSend(trimmed)}
+            icon={<Send className="size-4" aria-hidden />}
+            go="Enviar"
+          />
+        }
+      >
+        <div className="d4-jan-2col">
+          <div className="d4-jan-stack">
+            <D4Field label="Mensagem" error={error ?? ""} hint={`${trimmed.length}/${PRODUCT_MESSAGE_MAX_BODY} caracteres`}>
+              <D4Textarea rows={9} value={text} onChange={(e) => setText(e.target.value)} />
+            </D4Field>
+            <p className="d4-jan-label">Botões (definidos na mensagem do produto)</p>
+            <ul className="d4-jan-stack" aria-label="Botões da mensagem">
+              {preview.buttons.map((b) => (
+                <li key={b.label} className="d4-jan-item">
+                  <Lock className="size-4" aria-hidden />
+                  <span>{b.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="d4-jan-preview">
+            <p className="d4-jan-label">Prévia no WhatsApp</p>
+            <div className="d4-jan-bubble">
+              {preview.imageUrl ? <img src={preview.imageUrl} alt={preview.imageName ?? item.productName} /> : null}
+              <p>{trimmed || " "}</p>
+              {preview.buttons.map((b) => (
+                <span key={b.label}>{b.label}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </FormDialog>
+    );
+  }
 
   return (
     <Dialog open onOpenChange={(open) => !open && onCancel()}>

@@ -71,3 +71,40 @@
   .ui-d4 .d4-seg.d4-jan-seg { height: 52px; }
   .ui-d4 .d4-jan-chips > .d4-tchip { min-height: 44px; }
 }
+
+/* Modelos do WhatsApp: lista + prévia (protótipo dlg-c2-templates). */
+.ui-d4 .d4-jan-2col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; min-width: 0; }
+.ui-d4 .d4-jan-tplrow { display: flex; align-items: flex-start; gap: 4px; border-radius: 16px; }
+.ui-d4 .d4-jan-tplrow[data-selected="true"] { background: var(--d-selected); }
+.ui-d4 .d4-jan-tplrow > .d4-jan-row { flex: 1; align-items: flex-start; }
+.ui-d4 .d4-jan-tplrow > .d4-jan-row[aria-selected="true"] { background: transparent; }
+.ui-d4 .d4-jan-tplic { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--d-selected); color: var(--primary-text); }
+.ui-d4 .d4-jan-tplrow .d4-jan-row-t > b { font-family: var(--font-mono); white-space: normal; overflow-wrap: anywhere; }
+.ui-d4 .d4-jan-tplrow .d4-jan-row-t > .d4-badge { justify-self: start; margin-top: 4px; }
+.ui-d4 .d4-jan-tplrow .d4-jan-row-t > .d4-jan-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+.ui-d4 .d4-jan-icbtn { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; margin-top: 8px; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); cursor: pointer; }
+.ui-d4 .d4-jan-icbtn:hover { background: var(--d-field); color: var(--foreground); }
+.ui-d4 .d4-jan-icbtn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-jan-icbtn[aria-pressed="true"] { color: var(--status-warning-fg); }
+.ui-d4 .d4-jan-preview { display: flex; flex-direction: column; align-items: stretch; gap: 12px; min-width: 0; min-height: 240px; padding: 16px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-jan-preview[data-empty="true"] { align-items: center; justify-content: center; color: var(--muted-foreground); font: var(--d-type-body); text-align: center; }
+.ui-d4 .d4-jan-bubble { overflow: hidden; border-radius: 16px; background: var(--card); color: var(--foreground); font: var(--d-type-body); box-shadow: var(--ctl-shadow); }
+.ui-d4 .d4-jan-bubble > img { display: block; width: 100%; max-height: 160px; object-fit: cover; }
+.ui-d4 .d4-jan-bubble > p { margin: 0; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ui-d4 .d4-jan-bubble > span { display: block; padding: 10px; border-top: 1px solid var(--border); color: var(--primary-text); text-align: center; }
+
+/* Canais do funil e favoritas. */
+.ui-d4 .d4-jan-item { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 12px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-jan-item > .d4-fld-row { flex: 1; min-width: 0; }
+.ui-d4 .d4-jan-item > .d4-jan-row-t > b, .ui-d4 .d4-jan-item > .d4-jan-row-t > span { white-space: normal; overflow-wrap: anywhere; }
+.ui-d4 .d4-jan-item > .d4-jan-icbtn { margin-top: 0; }
+
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-jan-icbtn { width: 44px; height: 44px; }
+}
+@media (max-width: 760px) {
+  .ui-d4 .d4-jan-2col { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Ação à esquerda no rodapé da janela. */
+.ui-d4 .d4-jan-start { margin-inline-end: auto; }
