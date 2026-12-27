@@ -37,6 +37,7 @@ import {
   IconToggleLeft,
   IconTrash,
   IconX,
+  IconSearch,
 } from "@tabler/icons-react";
 import {
   DragDropContext,
@@ -394,7 +395,7 @@ function CustomFieldsPage() {
       onSearch={setSearch}
       placeholder="Buscar campo…"
       ariaLabel="Buscar campo personalizado"
-      icon={<IconForms size={15} />}
+      icon={<IconSearch size={15} />}
       groups={filterGroups}
       popoverTitle="Filtrar campos"
       onClearAll={resetFilters}

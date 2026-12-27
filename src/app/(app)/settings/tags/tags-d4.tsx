@@ -12,6 +12,7 @@ import {
   IconPlus,
   IconSearch,
   IconTag,
+  IconTags,
   IconTrash,
 } from "@tabler/icons-react";
 
@@ -201,7 +202,7 @@ export function TagsListD4({
 
   return (
     <D4SettingsCard
-      icon={IconTag}
+      icon={IconTags}
       title="Tags"
       meta={meta}
       actions={
