@@ -510,8 +510,8 @@
   .ui-d4 button.d4-sel.d4-j2-catsel { width: 100%; }
 }
 /* "Mais opções" sobre o fundo tingido: campos brancos e título numa linha só */
-.ui-d4 .d4-j2-tpldlg .d4-sec :is(.d4-fld-ctl, .d4-sel, .d4-opt) { background: var(--card); }
-@media (hover: hover) { .ui-d4 .d4-j2-tpldlg .d4-sec :is(.d4-fld-ctl, .d4-sel, .d4-opt):hover:not(:disabled):not([readonly]) { background: color-mix(in oklab, var(--foreground) 4%, var(--card)); } }
+.ui-d4 .d4-j2-tpldlg .d4-sec :is(.d4-fld-ctl, .d4-sel, .d4-fld-row:not([data-readonly="true"])) { background: var(--card); }
+@media (hover: hover) { .ui-d4 .d4-j2-tpldlg .d4-sec :is(.d4-fld-ctl, .d4-sel, .d4-fld-row:not([data-readonly="true"])):hover:not(:disabled):not([readonly]) { background: color-mix(in oklab, var(--foreground) 4%, var(--card)); } }
 .ui-d4 .d4-j2-tpldlg .d4-sec-title { flex: 1 0 auto; }
 .ui-d4 .d4-j2-tpldlg .d4-sec-sum { min-width: 0; text-align: right; }
 .ui-d4 .d4-btn.d4-j2-impbtn { height: 40px; min-height: 40px; padding: 0 16px; }
