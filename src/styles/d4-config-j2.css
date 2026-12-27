@@ -107,39 +107,6 @@
   .ui-d4 .d4-j2-item-act > .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
 }
 
-/* Janela do campo: caixas soltas, como .s2-check do protótipo (sem o fundo de linha do D4Checkbox). */
-.ui-d4 .d4-j2-checks .d4-fld-rowtxt > span:first-child { font: var(--d-type-label); }
-/* Tipo: seta do protótipo (.select: dois triângulos em gradiente), sem o chevron da peça. */
-.ui-d4 button.d4-sel.d4-j2-typesel { padding-right: 38px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
-.ui-d4 .d4-j2-typesel > .d4-sel-chev { display: none; }
-/* Lista: ícones de 20px e alça de 28×44 (protótipo .s2-item-act / .s2-grip). */
-.ui-d4 .d4-j2-item-act > .d4-btn > svg { width: 20px; height: 20px; }
-.ui-d4 .d4-j2-field > .d4-sfield-grip { width: 28px; height: 44px; }
-.ui-d4 .d4-j2-checks > .d4-fld-check { justify-content: flex-start; align-items: flex-start; min-height: 0; padding: 0; background: transparent; }
-@media (max-width: 767px) { .ui-d4 .d4-j2-checks > .d4-fld-check { align-items: center; min-height: 44px; } }
-
-/* Campos: "Campos" para voltar das telas Grupos e Extensão do cartão (entram pelo ⋯). */
-.ui-d4 .d4-btn.d4-j2-back {
-  gap: 6px;
-  padding-inline: 10px 14px;
-}
-.ui-d4 .d4-btn.d4-j2-back > svg {
-  width: 18px;
-  height: 18px;
-}
-
-/* Tags: aviso do modo "Selecionar vários" antes de marcar a primeira */
-.ui-d4 .d4-j2-selhint { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 8px 12px; border-radius: 12px; background: var(--d-field); color: var(--muted-foreground); font-size: 13px; }
-/* Campos: busca e filtro dentro do cartão, à direita do segmentado (decisão: o protótipo não tem busca) */
-.ui-d4 .d4-j2-cftools { flex-wrap: wrap; }
-.ui-d4 .d4-j2-cfsearch { width: min(340px, 100%); }
-@media (max-width: 760px) {
-  .ui-d4 .d4-j2-cftools > .d4-j2-spacer { display: none; }
-  .ui-d4 .d4-j2-cfsearch { width: 100%; }
-}
-.ui-d4 .d4-j2-cfsearch .d4-search, .ui-d4 .d4-j2-cfsearch .d4-fbtn { background: var(--d-field); box-shadow: none; }
-.ui-d4 .d4-j2-cfsearch .d4-fbtn:hover { background: var(--d-field-hover); }
-
 /* ── Funis e etapas: cor da fase na opção "Copiar para outra fase" ── */
 .ui-d4 .d4-j2-stagedot { display: block; width: 6px; height: 24px; border-radius: var(--radius-pill); }
 
@@ -366,10 +333,45 @@
   .ui-d4 .d4-j2-dpfoot > .d4-j2-spacer { display: none; }
   .ui-d4 .d4-j2-dpfoot > * { width: 100%; justify-content: center; }
 }
+
+/* ── Motivos de perda (protótipo d4-s2.css .s2-sort / .s2-loss / .s2-setrow / .s2-add) ── */
+.ui-d4 .d4-j2-loss { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ui-d4 .d4-j2-losshead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ui-d4 .d4-j2-lossmeta { margin: 0; font: var(--d-type-meta); color: var(--muted-foreground); }
+.ui-d4 .d4-j2-pending { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-j2-setrow { padding: 14px 16px; border-radius: 16px; background: var(--d-field); }
+.ui-d4 .d4-j2-sort { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-j2-sitem { display: grid; grid-template-columns: auto auto minmax(0, 1.4fr) minmax(120px, 0.8fr) auto; align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px 10px 8px; border-radius: 16px; background: var(--d-work); outline: 2px solid transparent; outline-offset: -2px; }
+.ui-d4 .d4-j2-sitem:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.ui-d4 .d4-j2-sitem[data-over] { outline-color: var(--d-selected-rule, var(--primary)); background: var(--d-selected); }
+.ui-d4 .d4-j2-sitem[data-dragging] { opacity: 0.6; }
+.ui-d4 .d4-j2-sitem .d4-j2-grip:hover { background: var(--card); color: var(--foreground); }
+.ui-d4 .d4-j2-pos { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius-pill); background: var(--d-selected); color: var(--primary-text); font: 600 0.8125rem/1 var(--font-sans); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-j2-lossname { display: grid; min-width: 0; }
+.ui-d4 .d4-j2-use { display: grid; gap: 6px; min-width: 120px; }
+.ui-d4 .d4-j2-sact { display: inline-flex; align-items: center; gap: 2px; }
+.ui-d4 .d4-j2-sact .d4-btn[data-variant="icon"] { width: 32px; height: 32px; }
+.ui-d4 .d4-j2-sact .d4-btn > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-j2-sact > .d4-btn:disabled { opacity: 0.4; }
+.ui-d4 .d4-j2-kbdhint { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0; font: var(--d-type-meta); color: var(--muted-foreground); }
+.ui-d4 .d4-j2-kbdhint > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-j2-lossadd { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; }
+.ui-d4 .d4-j2-lossadd > .d4-btn { margin-top: 24px; }
+.ui-d4 .d4-j2-lossfoot { margin: 0; padding-top: 12px; border-top: 1px solid var(--border); font: var(--d-type-meta); color: var(--muted-foreground); }
+@media (max-width: 760px) {
+  .ui-d4 .d4-j2-sitem { grid-template-columns: auto auto minmax(0, 1fr); gap: 10px; padding: 12px 12px 12px 6px; }
+  .ui-d4 .d4-j2-sitem > .d4-j2-use { grid-column: 2 / -1; grid-row: 2; }
+  .ui-d4 .d4-j2-sitem > .d4-j2-sact { grid-column: 2 / -1; grid-row: 3; justify-content: flex-end; }
+  .ui-d4 .d4-j2-sact .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
+  .ui-d4 .d4-j2-sitem .d4-j2-grip { width: 36px; }
+  .ui-d4 .d4-j2-lossadd { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-j2-lossadd > .d4-btn { margin-top: 0; min-height: 44px; }
+  .ui-d4 .d4-j2-use > .d4-progress { max-width: none; }
+}
+
 /* Modelos de mensagem (G3): seletor no topo e Respostas rápidas (protótipo s2) */
 .ui-d4 .d4-j2-mm { display: grid; gap: 16px; min-width: 0; }
 .ui-d4 .d4-j2-mmseg { display: flex; min-width: 0; overflow-x: auto; }
-.ui-d4 .d4-j2-pending { color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-j2-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; color: var(--muted-foreground); }
 .ui-d4 .d4-j2-qrtext { min-width: 200px; max-width: 420px; }
 .ui-d4 .d4-j2-qrform { display: grid; gap: 16px; }
