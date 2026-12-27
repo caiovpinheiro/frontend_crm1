@@ -19,7 +19,7 @@ import { toast } from "sonner";
 
 import { D4Field, D4Input, D4Menu, D4Select, D4SettingsCard, D4State, D4Switch } from "@/components/crm/d4";
 import type { D4MenuItem } from "@/components/crm/d4";
-import { pendingTitle } from "@/components/crm/d4/d4-config-j2";
+import { D4CfgRefresh, pendingTitle } from "@/components/crm/d4/d4-config-j2";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useLeaveGuard } from "@/features/settings/use-leave-guard";
 import { usePipelines } from "@/features/pipeline-v2/hooks";
@@ -260,6 +260,7 @@ function LossReasonsCard({
   ];
   const actions = (
     <>
+      <D4CfgRefresh label="Atualizar motivos" busy={metaQuery.isFetching} onClick={() => void metaQuery.refetch()} />
       <D4Select
         id="d4-loss-pipe"
         aria-label="Funil"
@@ -303,9 +304,7 @@ function LossReasonsCard({
         meta={
           <>
             {plural(list.length, "motivo", "motivos")} ·{" "}
-            <span className="d4-j2-pending" title={USES_PENDING}>
-              negócios perdidos classificados: dado pendente
-            </span>
+            <span title={pendingTitle("a API ainda não conta os negócios perdidos classificados")}>Dado pendente</span>
           </>
         }
         actions={actions}

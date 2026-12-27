@@ -356,7 +356,8 @@
 .ui-d4 .d4-j2-kbdhint { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0; font: var(--d-type-meta); color: var(--muted-foreground); }
 .ui-d4 .d4-j2-kbdhint > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-j2-lossadd { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; }
-.ui-d4 .d4-j2-lossadd > .d4-btn { margin-top: 24px; }
+.ui-d4 .d4-j2-lossadd > .d4-btn { margin-top: 24px; background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-j2-lossadd > .d4-btn:hover:not(:disabled) { background: var(--d-field-hover); }
 .ui-d4 .d4-j2-lossfoot { margin: 0; font: var(--d-type-meta); color: var(--muted-foreground); }
 @media (max-width: 760px) {
   .ui-d4 .d4-j2-sitem { grid-template-columns: auto auto minmax(0, 1fr); gap: 10px; padding: 12px 12px 12px 6px; }
@@ -367,4 +368,6 @@
   .ui-d4 .d4-j2-lossadd { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-j2-lossadd > .d4-btn { margin-top: 0; min-height: 44px; }
   .ui-d4 .d4-j2-use > .d4-progress { max-width: none; }
+  /* letra do nome do motivo como no protótipo (.input = --d-type-body), não a de 16 px dos campos no celular */
+  .ui-d4 .d4-j2-lossname > .d4-fld-ctl { font: var(--d-type-body); }
 }
