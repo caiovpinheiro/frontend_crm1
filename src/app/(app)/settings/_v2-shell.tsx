@@ -126,7 +126,12 @@ export function SettingsV2Shell({
           />
           )
         }
-        bodyClassName="gap-3 pr-1 sm:gap-3.5 [-webkit-overflow-scrolling:touch]"
+        // Nova interface: sem o pr-1, a coluna da seção fica na medida do protótipo (d4-settings.css).
+        bodyClassName={
+          d4
+            ? "gap-3 sm:gap-3.5 [-webkit-overflow-scrolling:touch]"
+            : "gap-3 pr-1 sm:gap-3.5 [-webkit-overflow-scrolling:touch]"
+        }
       >
         {d4 ? (
           // Escopo da base D4 das Configurações (d4-settings.css): peças comuns

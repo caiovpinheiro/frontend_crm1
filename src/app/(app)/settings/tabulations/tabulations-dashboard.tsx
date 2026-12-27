@@ -29,6 +29,7 @@ import { FilterCategoryColumn, FilterColumnsModal } from "@/components/crm/filte
 import { FilterChip } from "@/components/crm/filter-popover";
 import { EmptyState } from "@/components/crm/empty-state";
 import { ButtonGlass } from "@/components/crm/button-glass";
+import { TabulationsDashboardD4 } from "./tabulations-dashboard-d4";
 import { TipScope, tipText } from "@/components/crm/dashboard/chart-tip";
 import { RankBarList } from "@/components/crm/dashboard/rank-bar-list";
 import { useTeamUsersQuery } from "@/features/shared/queries/team-users";
@@ -703,6 +704,49 @@ export function TabulationsDashboard({
 
   if (hideLocalFilters && !analyticsPainted) {
     return <AppLoading variant="inline" className="min-h-0 flex-1" timeoutMs={0} />;
+  }
+
+  // Nova interface, só na página de Configurações (o Dashboard tem o painel dele).
+  if (d4 && !hideLocalFilters && !reorderable) {
+    return (
+      <TabulationsDashboardD4
+        period={{ from: dateToIso(range.from), to: dateToIso(range.to) }}
+        onPeriod={({ from, to }) => {
+          setRange({ from: isoToDate(from), to: isoToDate(to) });
+          setPage(1);
+        }}
+        users={userOptions}
+        userId={actorUserId}
+        onUser={(id) => {
+          setActorUserId(id);
+          setPage(1);
+        }}
+        departments={departmentOptions}
+        departmentId={departmentId}
+        onDepartment={(id) => {
+          setDepartmentId(id);
+          setPage(1);
+        }}
+        tabulations={tabulationOptions}
+        tabulationIds={tabulationIds}
+        onTabulations={setTabulationIds}
+        tabulationsLoading={tabulationCatalogQuery.isLoading}
+        tabulationsError={tabulationCatalogQuery.isError}
+        onRetryTabulations={() => void tabulationCatalogQuery.refetch()}
+        data={data}
+        byTabulation={byTabulation}
+        byUser={byUser}
+        items={logItems}
+        byUserEmptyText={tabulationByUserEmptyText(Boolean(actorUserId))}
+        page={page}
+        totalPages={totalPages}
+        onPage={setPage}
+        loading={analyticsQuery.isLoading}
+        fetching={analyticsQuery.isFetching}
+        error={analyticsQuery.isError ? (analyticsQuery.error as Error).message : null}
+        onRefresh={() => void analyticsQuery.refetch()}
+      />
+    );
   }
 
   const compactGrid = (

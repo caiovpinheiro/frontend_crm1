@@ -34,6 +34,8 @@ export interface D4MenuItem {
   /** Ao escolher: o menu fecha, devolve o foco ao gatilho e só então chama isto. Item com `children` não usa. */
   onSelect?: () => void;
   disabled?: boolean;
+  /** Dica nativa (`title`) da linha; serve para explicar item desligado. */
+  title?: string;
   /** Linha antes do item (ex.: separa "Excluir"). */
   separated?: boolean;
   /** Opção de liga e desliga: anuncia o estado e mostra ✓ quando ligada. */
@@ -269,6 +271,8 @@ export interface D4MenuPopupProps {
   side?: D4LayerSide;
   offset?: number;
   className?: string;
+  /** Linha de contexto no topo do menu (protótipo: "22 eventos dos últimos 7 dias"); não é item. */
+  header?: React.ReactNode;
   onClose: (refocus: boolean) => void;
 }
 
@@ -292,6 +296,7 @@ function MenuPopupInner({
   side,
   offset,
   className,
+  header,
   onClose,
   depth,
   onCloseAll,
@@ -375,6 +380,7 @@ function MenuPopupInner({
           data-d4-label={item.label}
           data-tour={item.tourId}
           disabled={item.disabled}
+          title={item.title}
           onClick={() => choose(item)}
           onPointerEnter={(e) => {
             if (e.pointerType !== "mouse" || phone || item.disabled) return;
@@ -470,6 +476,11 @@ function MenuPopupInner({
         ) : null
       }
     >
+      {header && !page ? (
+        <div className="d4-menu-label" role="presentation">
+          {header}
+        </div>
+      ) : null}
       {page ? (
         <button
           type="button"
