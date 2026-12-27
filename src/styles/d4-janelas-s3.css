@@ -108,3 +108,20 @@
 
 /* Ação à esquerda no rodapé da janela. */
 .ui-d4 .d4-jan-start { margin-inline-end: auto; }
+
+/* Aba Keeps da conversa. */
+.ui-d4 .d4-jan-note { align-items: flex-start; }
+.ui-d4 .d4-jan-note > .d4-jan-notebtn { display: grid; flex: 1; gap: 4px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--foreground); text-align: left; cursor: pointer; }
+.ui-d4 .d4-jan-note > .d4-jan-notebtn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-jan-notebtn > b { overflow: hidden; font: var(--d-type-label); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-jan-notebtn > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; color: var(--muted-foreground); font: var(--d-type-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ui-d4 .d4-jan-section { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 16px; background: transparent; color: var(--foreground); font: var(--d-type-label); cursor: pointer; }
+.ui-d4 .d4-jan-section:hover { background: var(--d-field); }
+.ui-d4 .d4-jan-section:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-jan-keeps { display: flex; flex-direction: column; gap: 12px; height: 100%; min-height: 0; }
+.ui-d4 .d4-jan-keeps-list { display: flex; flex: 1; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; padding: 2px; }
+.ui-d4 .d4-jan-noteimg { display: block; width: 100%; max-height: 256px; border-radius: 16px; object-fit: contain; }
+.ui-d4 .d4-jan-notetext { margin: 0; color: var(--foreground); font: var(--d-type-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Edição em massa: rótulo ao lado do campo, empilha no celular. */
+.ui-d4 .d4-jan-legend { margin: 8px 0 0; color: var(--foreground); font: var(--d-type-label); }
