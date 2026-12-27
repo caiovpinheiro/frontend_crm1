@@ -74,6 +74,30 @@ export function pendingCells(m: ModuleDef, catalogKeys: ReadonlySet<string>): Ce
   return CELL_IDS.filter((c) => c in m.cells && !cellKey(m, c, catalogKeys));
 }
 
+/**
+ * O que um clique numa célula muda (protótipo d4-s1.js, `IN.perm`): marcar qualquer
+ * ação liga também Ver; desmarcar Ver limpa a linha; desmarcar outra ação muda só ela.
+ * Só entram as células que a tela mostra ligadas neste módulo.
+ */
+export function cellChanges(
+  m: ModuleDef,
+  cell: CellId,
+  on: boolean,
+  catalogKeys: ReadonlySet<string>,
+): Record<string, boolean> {
+  const key = cellKey(m, cell, catalogKeys);
+  if (!key) return {};
+  if (!on && cell === "v") return rowChanges(m, false, catalogKeys);
+  const view = on ? cellKey(m, "v", catalogKeys) : null;
+  return view ? { [view]: true, [key]: true } : { [key]: on };
+}
+
+/** "Tudo" e "Limpar": todas as células ligadas da linha. */
+export function rowChanges(m: ModuleDef, on: boolean, catalogKeys: ReadonlySet<string>): Record<string, boolean> {
+  const keys = CELL_IDS.map((c) => cellKey(m, c, catalogKeys)).filter((k): k is string => !!k);
+  return Object.fromEntries(keys.map((k) => [k, on]));
+}
+
 /* ───────── Lista de permissões ───────── */
 
 export function catalogKeysOf(catalog: PermissionsCatalog | undefined): string[] {

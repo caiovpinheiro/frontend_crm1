@@ -13,6 +13,7 @@ import { D4CardSkeleton, D4FormSkeleton } from "@/components/crm/d4/d4-skeleton"
 import { D4State } from "@/components/crm/d4/d4-state";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { PeopleCardD4, type ScopeEdits } from "@/features/permissions/d4/person-permissions-d4";
+import { PendingBadgeD4 } from "@/features/permissions/d4/pending-badge-d4";
 import { RoleCardsD4 } from "@/features/permissions/d4/role-cards-d4";
 import { DeleteRoleDialogD4, RoleDialogD4, type RoleDialogState } from "@/features/permissions/d4/role-dialogs-d4";
 import {
@@ -54,6 +55,8 @@ export function PermissionsD4({ denied, accessRole }: { denied: boolean; accessR
   );
 }
 
+const ASK_PENDING = "O CRM ainda não envia pedidos de acesso. Fale com um administrador.";
+
 function DeniedD4({ accessRole }: { accessRole: string | null }) {
   const { data: users = [] } = useTeamUsersQuery<TeamUser>();
   const admins = users.filter((u) => u.role === "ADMIN").map((u) => u.name);
@@ -73,14 +76,13 @@ function DeniedD4({ accessRole }: { accessRole: string | null }) {
                 type="button"
                 className="d4-btn"
                 disabled
-                title={pendingTitle("o CRM ainda não envia pedidos de acesso. Fale com um administrador.")}
+                title={pendingTitle(ASK_PENDING)}
+                aria-describedby="perm-ask-why"
               >
                 <IconKey aria-hidden />
                 Pedir acesso
               </button>
-              <span className="d4-cj-pend" title={pendingTitle("o CRM ainda não envia pedidos de acesso. Fale com um administrador.")}>
-                Dado pendente
-              </span>
+              <PendingBadgeD4 why={ASK_PENDING} id="perm-ask-why" />
             </span>
             <Link className="d4-btn" data-variant="ghost" href="/settings/profile">
               Ir para o meu perfil

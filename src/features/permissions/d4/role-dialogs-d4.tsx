@@ -225,6 +225,9 @@ export function RemoveAccessDialogD4({
     <ConfirmDialogD4
       open={open}
       destructive
+      tone="warning"
+      size="md"
+      listLabel="O que deixa de ser permitido"
       icon={<IconAlertTriangle size={24} stroke={2} />}
       title="Retirar permissões de quem está usando?"
       description={`${peopleCount(count)} ${count === 1 ? "tem" : "têm"} o papel ${roleName}.`}

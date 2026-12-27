@@ -9,6 +9,7 @@ import {
   buildUpdate,
   buildVisibility,
   catalogKeysOf,
+  cellChanges,
   cellKey,
   funnelOf,
   hasKey,
@@ -20,6 +21,7 @@ import {
   peopleNames,
   reachOf,
   roleErrorText,
+  rowChanges,
   samePermissions,
   setKeys,
   withEdit,
@@ -122,7 +124,7 @@ describe("salvar sem mexer", () => {
   });
 });
 
-describe("uma célula muda só a permissão dela", () => {
+describe("ligar ou desligar uma permissão não toca nas outras", () => {
   const cells = MODULES.flatMap((m) => CELL_IDS.map((c) => cellKey(m, c, new Set(KEYS))).filter((k): k is string => !!k));
 
   it("a tabela só usa permissões que existem, sem repetir", () => {
@@ -155,6 +157,76 @@ describe("uma célula muda só a permissão dela", () => {
     expect(samePermissions(["contact:*"], back, KEYS)).toBe(true);
     const edits: RoleEdits = withEdit({ permissions: off }, "permissions", back, true);
     expect(isDirty(edits)).toBe(false);
+  });
+});
+
+describe("clique numa célula (protótipo): ação liga Ver, tirar Ver limpa a linha", () => {
+  const SET = new Set(KEYS);
+  const mod = (id: string) => MODULES.find((m) => m.id === id)!;
+  /** Permissões que mudaram de verdade, com o novo valor. */
+  const diff = (before: readonly string[], after: readonly string[]) =>
+    Object.fromEntries(
+      [...new Set([...KEYS, ...before, ...after])]
+        .filter((k) => !k.endsWith("*") && hasKey(before, k) !== hasKey(after, k))
+        .map((k) => [k, hasKey(after, k)]),
+    );
+  const click = (list: readonly string[], id: string, cell: (typeof CELL_IDS)[number], on: boolean) =>
+    setKeys(list, cellChanges(mod(id), cell, on, SET), KEYS);
+  /** O que a tabela não mostra e outros módulos: nunca pode mudar. */
+  const HIDDEN = ["nav:contacts", "settings:billing", "contact:merge", "contact:import", "antiga:desconhecida", "deal:transfer_owner", "conversation:claim", "report:view"];
+
+  const live = MODULES.flatMap((m) => CELL_IDS.filter((c) => cellKey(m, c, SET)).map((c) => [m.id, c] as const));
+
+  it.each(live)("%s/%s: marcar liga só a célula e o Ver do módulo", (id, c) => {
+    const m = mod(id);
+    const before = HIDDEN.filter((k) => k !== m.cells.v);
+    expect(diff(before, click(before, id, c, true))).toEqual({ [m.cells.v!]: true, [m.cells[c]!]: true });
+  });
+
+  it.each(MODULES.filter((m) => cellKey(m, "v", SET)).map((m) => [m.id, m] as const))(
+    "%s: desmarcar Ver limpa só as células ligadas do módulo",
+    (id, m) => {
+      const own = CELL_IDS.map((c) => cellKey(m, c, SET)).filter((k): k is string => !!k);
+      const others = KEYS.filter((k) => !own.includes(k));
+      const before = ["antiga:desconhecida", ...KEYS];
+      const after = click(before, id, "v", false);
+      expect(diff(before, after)).toEqual(Object.fromEntries(own.map((k) => [k, false])));
+      expect(after).toEqual(["antiga:desconhecida", ...others]);
+    },
+  );
+
+  it("desmarcar outra ação muda só ela, mesmo que Ver já viesse desligado", () => {
+    expect(diff(["contact:edit", "contact:export"], click(["contact:edit", "contact:export"], "contatos", "x", false))).toEqual({
+      "contact:export": false,
+    });
+    expect(diff(["contact:view", "contact:edit"], click(["contact:view", "contact:edit"], "contatos", "e", false))).toEqual({
+      "contact:edit": false,
+    });
+  });
+
+  it("curinga do módulo: tirar Ver mantém as ações que a tabela não mostra", () => {
+    const after = click(["contact:*", "deal:*"], "contatos", "v", false);
+    expect(after).toEqual(["deal:*", "contact:import", "contact:merge", "contact:bulk_edit"]);
+  });
+
+  it("célula desligada não muda nada, e o que o servidor não conhece fica como veio", () => {
+    expect(cellChanges(mod("inbox"), "c", true, SET)).toEqual({});
+    expect(cellChanges(mod("config"), "v", false, SET)).toEqual({});
+    // O papel guarda uma permissão da tabela que o servidor deixou de oferecer: a célula aparece desligada.
+    const semExportar = new Set(KEYS.filter((k) => k !== "contact:export"));
+    expect(cellChanges(mod("contatos"), "v", false, semExportar)).not.toHaveProperty("contact:export");
+    const semVer = new Set(KEYS.filter((k) => k !== "contact:view"));
+    expect(cellChanges(mod("contatos"), "e", true, semVer)).toEqual({ "contact:edit": true });
+  });
+
+  it.each(MODULES.map((m) => [m.id, m] as const))("%s: Tudo e Limpar batem com o efeito das células", (id, m) => {
+    const own = CELL_IDS.filter((c) => cellKey(m, c, SET));
+    const all = setKeys(HIDDEN, rowChanges(m, true, SET), KEYS);
+    // Tudo = marcar uma a uma; Limpar = desmarcar Ver.
+    expect(samePermissions(all, own.reduce<string[]>((l, c) => click(l, id, c, true), HIDDEN), KEYS)).toBe(true);
+    const none = setKeys(all, rowChanges(m, false, SET), KEYS);
+    expect(none).toEqual(click(all, id, "v", false));
+    expect(none).toEqual(HIDDEN.filter((k) => !own.some((c) => m.cells[c] === k)));
   });
 });
 

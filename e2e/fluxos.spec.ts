@@ -1323,9 +1323,15 @@ test("Configurações › Permissões: tabela por módulo, descartar e janela No
     const excluir = page.getByRole("checkbox", { name: "Excluir em Contatos" });
     await expect(excluir).not.toBeChecked();
     await excluir.check();
-    // Marcar uma célula não mexe nas outras.
+    // Marcar uma célula não mexe nas outras ações.
     await expect(page.getByRole("checkbox", { name: "Exportar em Contatos" })).not.toBeChecked();
-    await expect(page.getByRole("checkbox", { name: "Ver em Contatos" })).toBeChecked();
+    const ver = page.getByRole("checkbox", { name: "Ver em Contatos" });
+    await expect(ver).toBeChecked();
+    // Protótipo: desmarcar Ver limpa a linha; marcar uma ação liga Ver de novo.
+    await ver.uncheck();
+    await expect(excluir).not.toBeChecked();
+    await excluir.check();
+    await expect(ver).toBeChecked();
     const barra = page.getByRole("region", { name: "Alterações não salvas" });
     await barra.getByRole("button", { name: "Descartar" }).click();
     await expect(barra).toHaveCount(0);

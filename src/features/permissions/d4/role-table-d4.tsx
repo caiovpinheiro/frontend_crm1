@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import {
   IconAddressBook,
   IconBolt,
@@ -20,13 +21,16 @@ import {
 import { pendingTitle } from "@/components/crm/d4/d4-config-j2";
 import { D4Select } from "@/components/crm/d4/d4-select";
 
+import { PendingBadgeD4 } from "./pending-badge-d4";
 import {
   CELL_IDS,
   CELL_LABEL,
   MODULES,
+  cellChanges,
   cellKey,
   hasKey,
   pendingCells,
+  rowChanges,
   type ModuleDef,
 } from "./role-draft";
 
@@ -44,9 +48,8 @@ const MODULE_ICON: Record<string, TablerIcon> = {
   faturamento: IconReceipt,
 };
 
-const SCOPE_PENDING = pendingTitle(
-  "o alcance por módulo só existe para Inbox e Negócios, e vale para os dois juntos. “Da equipe” ainda não existe.",
-);
+const SCOPE_PENDING =
+  "O alcance por módulo só existe para Inbox e Negócios, e vale para os dois juntos. “Da equipe” ainda não existe.";
 
 const SCOPE_OPTIONS = [
   { value: "own", label: "Só os seus" },
@@ -54,14 +57,15 @@ const SCOPE_OPTIONS = [
   { value: "all", label: "Tudo" },
 ];
 
+/** O que falta neste módulo, em uma frase. `null` = nada falta. */
 function modulePending(m: ModuleDef, catalog: ReadonlySet<string>): string | null {
-  const cells = pendingCells(m, catalog);
-  if (!cells.length) return null;
-  if (m.id === "config" || m.id === "faturamento")
-    return pendingTitle(`o acesso a ${m.name} ainda não pode ser mudado por papel.`);
-  const names = cells.map((c) => CELL_LABEL[c].toLowerCase());
-  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} e ${names[names.length - 1]}` : names[0];
-  return pendingTitle(`${list} em ${m.name} ainda não ${names.length > 1 ? "são permissões separadas" : "é uma permissão separada"}.`);
+  if (m.id === "config" || m.id === "faturamento") return `O acesso a ${m.name} ainda não pode ser mudado por papel.`;
+  const names = pendingCells(m, catalog).map((c) => CELL_LABEL[c]);
+  if (!m.scope) names.push("Alcance");
+  if (!names.length) return null;
+  return names.length > 1
+    ? `${names.slice(0, -1).join(", ")} e ${names[names.length - 1]} ainda não existem para ${m.name}.`
+    : `${names[0]} ainda não existe para ${m.name}.`;
 }
 
 /** Editor em tabela (protótipo d4-s1.js `matrix`): Módulo × Ver, Criar, Editar, Excluir, Exportar, Alcance. */
@@ -87,6 +91,7 @@ export function RoleTableD4({
   onSet: (changes: Record<string, boolean>) => void;
   onReach: (all: boolean) => void;
 }) {
+  const uid = useId();
   return (
     <div className="d4-pm-wrap">
       <table className="d4-pm-mx">
@@ -99,12 +104,10 @@ export function RoleTableD4({
                 {CELL_LABEL[c]}
               </th>
             ))}
-            <th scope="col">
+            <th scope="col" abbr="Alcance">
               <span className="d4-pm-lbl">
                 Alcance
-                <span className="d4-cj-pend" title={SCOPE_PENDING}>
-                  Dado pendente
-                </span>
+                <PendingBadgeD4 why={SCOPE_PENDING} />
               </span>
             </th>
           </tr>
@@ -115,11 +118,12 @@ export function RoleTableD4({
             const keys = CELL_IDS.map((c) => cellKey(m, c, catalogKeys)).filter((k): k is string => !!k);
             const full = keys.length > 0 && keys.every((k) => hasKey(permissions, k));
             const pend = modulePending(m, catalogKeys);
+            const whyId = `${uid}-${m.id}`;
             const viewKey = m.cells.v;
             const sees = !!viewKey && hasKey(permissions, viewKey);
             return (
               <tr key={m.id}>
-                <th scope="row">
+                <th scope="row" abbr={m.name}>
                   <span className="d4-pm-mod">
                     <span className="d4-pm-tile" aria-hidden>
                       <Icon />
@@ -128,9 +132,8 @@ export function RoleTableD4({
                       <span className="d4-pm-lbl">
                         <span className="d4-pm-name">{m.name}</span>
                         {pend ? (
-                          <span className="d4-cj-pend" title={pend}>
-                            Dado pendente
-                          </span>
+                          // Falta só o alcance: no computador o selo já está no cabeçalho da coluna.
+                          <PendingBadgeD4 why={pend} id={whyId} mobileOnly={!pendingCells(m, catalogKeys).length} />
                         ) : null}
                       </span>
                       <span className="d4-meta">{m.desc}</span>
@@ -141,9 +144,10 @@ export function RoleTableD4({
                         className="d4-btn d4-pm-all"
                         data-variant="ghost"
                         disabled={disabled || !keys.length}
-                        title={keys.length ? undefined : (pend ?? undefined)}
+                        title={keys.length || !pend ? undefined : pendingTitle(pend)}
+                        aria-describedby={keys.length || !pend ? undefined : whyId}
                         aria-label={full ? `Limpar ${m.name}` : `Marcar tudo em ${m.name}`}
-                        onClick={() => onSet(Object.fromEntries(keys.map((k) => [k, !full])))}
+                        onClick={() => onSet(rowChanges(m, !full, catalogKeys))}
                       >
                         {full ? <IconX aria-hidden /> : <IconChecks aria-hidden />}
                         {full ? "Limpar" : "Tudo"}
@@ -165,14 +169,15 @@ export function RoleTableD4({
                   const raw = m.cells[c];
                   return (
                     <td key={c} className="d4-pm-c">
-                      <label className="d4-pm-nx" title={key ? undefined : (pend ?? undefined)}>
+                      <label className="d4-pm-nx" title={key || !pend ? undefined : pendingTitle(pend)}>
                         <input
                           type="checkbox"
                           className="d4-check"
                           checked={locked || (!!raw && hasKey(permissions, raw))}
                           disabled={disabled || locked || !key}
                           aria-label={`${CELL_LABEL[c]} em ${m.name}`}
-                          onChange={(e) => key && onSet({ [key]: e.target.checked })}
+                          aria-describedby={key || !pend ? undefined : whyId}
+                          onChange={(e) => key && onSet(cellChanges(m, c, e.target.checked, catalogKeys))}
                         />
                         <span className="d4-pm-nxl" aria-hidden>
                           {CELL_LABEL[c]}
@@ -182,16 +187,10 @@ export function RoleTableD4({
                   );
                 })}
                 <td className="d4-pm-scope">
-                  <span className="d4-pm-scopel">
-                    Alcance
-                    {m.scope ? null : (
-                      <span className="d4-cj-pend" title={SCOPE_PENDING}>
-                        Dado pendente
-                      </span>
-                    )}
-                  </span>
+                  <span className="d4-pm-scopel">Alcance</span>
                   <D4Select
                     aria-label={`Alcance de ${m.name}`}
+                    aria-describedby={m.scope || !pend ? undefined : whyId}
                     options={SCOPE_OPTIONS}
                     placeholder="—"
                     value={locked ? "all" : m.scope && reachAll !== null ? (reachAll ? "all" : "own") : null}

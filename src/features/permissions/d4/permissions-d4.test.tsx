@@ -130,6 +130,45 @@ describe("Permissões na D4", () => {
     expect(sent).toHaveLength(1);
   });
 
+  it("marcar uma ação liga Ver da linha; desmarcar Ver limpa a linha e o pedido leva só isso", async () => {
+    open("role=fin");
+    fireEvent.click(await cell("Editar em Contatos"));
+    const on = async (n: string) => ((await cell(n)) as HTMLInputElement).checked;
+    expect([await on("Ver em Contatos"), await on("Editar em Contatos"), await on("Criar em Contatos"), await on("Ver em Negócios")]).toEqual([true, true, false, false]);
+    await save();
+    await waitFor(() => expect(puts()).toHaveLength(1));
+    expect(puts()[0]!.body.permissions).toEqual([...FIN.permissions, "contact:view", "contact:edit"]);
+  });
+
+  it("desmarcar Ver limpa a linha, e o pedido mantém o que a tabela não mostra", async () => {
+    open();
+    fireEvent.click(await cell("Ver em Contatos"));
+    expect(((await cell("Exportar em Contatos")) as HTMLInputElement).checked).toBe(false);
+    await save();
+    const dlg = await screen.findByRole("alertdialog");
+    expect(dlg.textContent).toContain("Contatos: sem acesso ao módulo");
+    // Protótipo: quadrado laranja e botão sem ícone.
+    expect(dlg.querySelector('[data-d4-part="confirm-ic"]')?.getAttribute("data-d4-tone")).toBe("warning");
+    const go = within(dlg).getByRole("button", { name: "Retirar e salvar" });
+    expect(go.querySelector("svg")).toBeNull();
+    await act(async () => {
+      fireEvent.click(go);
+    });
+    await waitFor(() => expect(puts()).toHaveLength(1));
+    expect(puts()[0]!.body.permissions).toEqual(["nav:calls", "settings:team", "conversation:view", "velha:chave"]);
+  });
+
+  it("o motivo do Dado pendente chega ao leitor de tela na célula desligada", async () => {
+    open();
+    const box = (await cell("Criar em Inbox")) as HTMLInputElement;
+    expect(box.disabled).toBe(true);
+    const why = (el: Element) => document.getElementById(el.getAttribute("aria-describedby") ?? "")?.textContent;
+    expect(why(box)).toBe("Criar e Editar ainda não existem para Inbox.");
+    expect(why(await cell("Exportar em Empresas"))).toBe("Ver, Criar, Editar, Excluir, Exportar e Alcance ainda não existem para Empresas.");
+    expect(why(screen.getByLabelText("Alcance de Contatos"))).toBe("Alcance ainda não existe para Contatos.");
+    expect((await cell("Ver em Contatos")).hasAttribute("aria-describedby")).toBe(false);
+  });
+
   it("marcar e desmarcar volta ao carregado e a barra some", async () => {
     open("role=fin");
     fireEvent.click(await cell("Ver em Contatos"));
