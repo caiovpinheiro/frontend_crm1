@@ -16,6 +16,7 @@ import { D4Field, D4Input, D4Menu, D4State, D4Switch } from "@/components/crm/d4
 import type { D4MenuItem } from "@/components/crm/d4";
 import { pendingTitle } from "@/components/crm/d4/d4-config-j2";
 import { FormDialog } from "@/components/ui/form-dialog";
+import { toast } from "sonner";
 
 import { useLostStageReasons, type PipelineLossMeta } from "./lost-stage-reasons";
 
@@ -201,7 +202,18 @@ function LossReasonsBodyD4({ pipelineId }: { pipelineId: string }) {
                 <span className="d4-j2-pos" aria-hidden>
                   {i + 1}
                 </span>
-                <ReasonName id={r.id} index={i} value={r.label} onSave={(label) => renameMut.mutate({ id: r.id, label })} />
+                <ReasonName id={r.id} index={i} value={r.label} onSave={(label, revert) =>
+                    renameMut.mutate(
+                      { id: r.id, label },
+                      {
+                        // O painel clássico não avisa quando renomear falha; aqui a falha aparece e o nome volta.
+                        onError: () => {
+                          revert();
+                          toast.error("Não foi possível renomear o motivo");
+                        },
+                      },
+                    )
+                  } />
                 <span className="d4-j2-use">
                   <span className="d4-j2-pending" title={USES_PENDING}>
                     Dado pendente
@@ -273,7 +285,7 @@ function LossReasonsBodyD4({ pipelineId }: { pipelineId: string }) {
   );
 }
 
-function ReasonName({ id, index, value, onSave }: { id: string; index: number; value: string; onSave: (v: string) => void }) {
+function ReasonName({ id, index, value, onSave }: { id: string; index: number; value: string; onSave: (v: string, revert: () => void) => void }) {
   const [draft, setDraft] = React.useState(value);
   const [prev, setPrev] = React.useState(value);
   if (prev !== value) {
@@ -294,7 +306,7 @@ function ReasonName({ id, index, value, onSave }: { id: string; index: number; v
         onChange={(e) => setDraft(e.target.value)}
         onBlur={() => {
           const t = draft.trim();
-          if (t && t !== value) onSave(t);
+          if (t && t !== value) onSave(t, () => setDraft(value));
           else setDraft(value);
         }}
         onKeyDown={(e) => {
