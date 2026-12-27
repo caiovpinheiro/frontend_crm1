@@ -50,7 +50,8 @@ export function useAgentList() {
   });
 }
 
-export function useSaveAgentPermissions(userId: string) {
+/** `quietError`: a tela mostra a falha ela mesma (barra da nova interface). */
+export function useSaveAgentPermissions(userId: string, { quietError = false }: { quietError?: boolean } = {}) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (perms: Partial<AgentPermissions>) => {
@@ -67,6 +68,8 @@ export function useSaveAgentPermissions(userId: string) {
       qc.invalidateQueries({ queryKey: LIST_QK });
       toast.success("Permissões atualizadas.");
     },
-    onError: (e: Error) => toast.error(e.message),
+    onError: (e: Error) => {
+      if (!quietError) toast.error(e.message);
+    },
   });
 }

@@ -117,3 +117,31 @@
 .ui-d4 [data-d4-part="sbody"] .d4-callout-text { font: var(--d-type-body); }
 /* "Selecionar vários": a faixa do modo de seleção (Tags, Usuários). */
 .ui-d4 .d4-set-selhint { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 12px; background: var(--d-field); color: var(--muted-foreground); font-size: 13px; }
+
+/* Botões do cabeçalho de cartão nas Configurações: o protótipo usa .btn (40px, 14px/20px, 0 18px,
+   peso 500, vão 8px, ícone 20) e .btn-icon (40×40), não .btn-sm. No celular, 44px de toque.
+   Exceção: a foto do Perfil é .btn-sm no protótipo (fica como a peça). */
+.ui-d4 [data-d4-part="sbody"] .d4-scard-head .d4-scard-acts .d4-btn:not([data-variant="icon"]):not(.d4-btn-icon) { height: 40px; padding: 0 18px; gap: 8px; font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 [data-d4-part="sbody"] .d4-scard-head .d4-scard-acts .d4-btn[data-variant="icon"] { width: 40px; height: 40px; padding: 0; flex: none; }
+.ui-d4 [data-d4-part="sbody"] .d4-scard-head .d4-scard-acts .d4-btn.d4-btn-icon { width: 40px; height: 40px; padding: 0; flex: none; }
+.ui-d4 [data-d4-part="sbody"] .d4-scard-head .d4-scard-acts .d4-btn > svg { width: 20px; height: 20px; }
+.ui-d4 [data-d4-part="sbody"] .d4-sprof .d4-scard-head .d4-scard-acts .d4-btn:not([data-variant="icon"]):not(.d4-btn-icon) { height: var(--control-h-sm); padding: 0 12px; gap: 6px; font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 [data-d4-part="sbody"] .d4-sprof .d4-scard-head .d4-scard-acts .d4-btn > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-set .d4-scard-head .d4-scard-acts .d4-btn:not([data-variant="icon"]):not(.d4-btn-icon) { height: 40px; padding: 0 18px; gap: 8px; font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-set .d4-scard-head .d4-scard-acts .d4-btn[data-variant="icon"] { width: 40px; height: 40px; padding: 0; flex: none; }
+.ui-d4 .d4-set .d4-scard-head .d4-scard-acts .d4-btn.d4-btn-icon { width: 40px; height: 40px; padding: 0; flex: none; }
+.ui-d4 .d4-set .d4-scard-head .d4-scard-acts .d4-btn > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-set .d4-sprof .d4-scard-head .d4-scard-acts .d4-btn:not([data-variant="icon"]):not(.d4-btn-icon) { height: var(--control-h-sm); padding: 0 12px; gap: 6px; font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-set .d4-sprof .d4-scard-head .d4-scard-acts .d4-btn > svg { width: 16px; height: 16px; }
+@media (max-width: 760px) {
+  .ui-d4 [data-d4-part="sbody"] .d4-scard-head .d4-scard-acts .d4-btn:not([data-variant="icon"]):not(.d4-btn-icon) { height: 44px; }
+  .ui-d4 [data-d4-part="sbody"] .d4-scard-head .d4-scard-acts .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
+  .ui-d4 [data-d4-part="sbody"] .d4-scard-head .d4-scard-acts .d4-btn.d4-btn-icon { width: 44px; height: 44px; }
+}
+
+/* Moldura (protótipo .b-set-main: padding 4px 8px 8px e 8px além da coluna à direita): a área que
+   rola vai de 372 a 1424 a 1440 e o cartão fica em 380–1416, com folga para a sombra dos dois lados. */
+@media (min-width: 1024px) {
+  .ui-d4 .d4-set.d4-set-top > :last-child { margin-right: -8px; }
+  .ui-d4 .d4-set.d4-set-top :has(> [data-d4-part="sbody"]) { padding-left: 8px; padding-right: 8px; }
+}

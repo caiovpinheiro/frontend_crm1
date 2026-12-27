@@ -8,6 +8,7 @@
  * JSON Schema servido por `GET /api/capabilities` — capacidade nova aparece no
  * wizard sem recodificar a tela. Templates pré-marcam respostas (nunca bloqueiam).
  */
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import * as React from "react";
 import {
   IconAlertTriangle,
@@ -26,6 +27,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { DropdownGlass, type DropdownOption } from "@/components/crm/dropdown-glass";
 import { cn } from "@/lib/utils";
 
+import { CatalogWizardD4 } from "./catalog-wizard-d4";
 import { capabilityMeta } from "./constants";
 import { defaultConfig, defaultMode, SchemaFields } from "./schema-fields";
 import {
@@ -54,6 +56,8 @@ type Props = {
   onCancel: () => void;
   /** Quando presente, o wizard entra em modo EDIÇÃO desse catálogo. */
   catalog?: CatalogView | null;
+  /** Só D4: o assistente desenha a própria janela (passos no corpo, botões no rodapé). */
+  ownDialog?: boolean;
 };
 
 const STEPS = ["Início", "Capacidades", "Revisão"] as const;
@@ -64,7 +68,7 @@ const POLICY_OPTIONS: DropdownOption[] = [
   { value: "OPEN", label: "Aberto", description: "Catálogo não impõe; produto configura do zero." },
 ];
 
-export function CatalogWizard({ onDone, onCancel, catalog }: Props) {
+export function CatalogWizard({ onDone, onCancel, catalog, ownDialog = false }: Props) {
   const isEdit = !!catalog;
   const {
     data: capabilities,
@@ -74,6 +78,7 @@ export function CatalogWizard({ onDone, onCancel, catalog }: Props) {
   } = useCapabilities();
   const { data: templates } = useCatalogTemplates();
   const createMutation = useCreateCatalog();
+  const d4 = useUiD4Active();
   const updateMutation = useUpdateCatalog(catalog?.id ?? null);
   const mutation = isEdit ? updateMutation : createMutation;
 
@@ -217,6 +222,38 @@ export function CatalogWizard({ onDone, onCancel, catalog }: Props) {
 
   const affectedProducts = catalog?._count?.products ?? 0;
   const canNext = step === 0 ? name.trim().length > 0 : true;
+
+  if (d4 && ownDialog) {
+    return (
+      <CatalogWizardD4
+        isEdit={isEdit}
+        step={step}
+        onStep={setStep}
+        name={name}
+        onName={setName}
+        description={description}
+        onDescription={setDescription}
+        templates={templates ?? []}
+        activeTemplateId={activeTemplateId}
+        onTemplate={applyTemplate}
+        capabilities={capabilities ?? []}
+        capsLoading={loadingCaps}
+        capsError={capsError}
+        onRetry={() => void refetch()}
+        stateOf={(cap) =>
+          caps[cap.key] ?? { enabled: false, mode: defaultMode(cap.configSchema), config: {}, overridePolicy: "DEFAULT" }
+        }
+        onToggle={toggleCap}
+        onConfig={setCapConfig}
+        onMode={setCapMode}
+        onPolicy={setCapPolicy}
+        affectedProducts={affectedProducts}
+        saving={mutation.isPending}
+        onCancel={onCancel}
+        onSave={handleSubmit}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-6">

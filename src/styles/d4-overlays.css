@@ -23,6 +23,8 @@
 .ui-d4 [data-d4-part="dlg-close"][aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
 .ui-d4 [data-d4-part="dlg-close"] > svg { width: 20px; height: 20px; }
 .ui-d4 [data-d4-part="dlg-foot"] { align-items: center; padding-top: 16px; border-top: 0; background: transparent; }
+/* Botões do rodapé = .btn do protótipo (40px, 14px/20px, peso 500, 0 18px, vão 8, sem borda); 48px no celular (abaixo). */
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > button:not([data-variant="icon"]) { min-height: var(--d-control); padding: 0 18px; gap: 8px; border-width: 0; font: 500 0.875rem/1.25rem var(--font-sans); }
 
 /* Janela montada direto com DialogHeader/DialogFooter: um só elemento rola, e
    cabeçalho e rodapé grudam nas pontas. Flex, não grid: em grid o sticky fica
@@ -97,6 +99,7 @@
   .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] { flex-direction: column-reverse; align-items: stretch; }
   .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > * { width: 100%; margin-right: 0; }
   .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > button { min-height: 48px; }
+  .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > button:not([data-variant="icon"]) { min-height: 48px; }
 }
 
 /* ═══ Confirmação (ui/confirm-d4.tsx; AlertDialog direto ganha só a pele de botão e o foco) ═══

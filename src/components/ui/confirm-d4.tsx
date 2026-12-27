@@ -52,6 +52,8 @@ export type ConfirmDialogD4Props = {
   pending?: boolean;
   /** Erro da ação (texto). Fica dentro da janela; confirmar de novo tenta outra vez. */
   error?: string | null;
+  /** Força o modelo 2 sem lista (ex.: "Sair de todas", quando não há a lista de sessões). */
+  model2?: boolean;
   /** Ícone de contexto do modelo 2 (padrão: lixeira). Ex.: sair, escudo. */
   icon?: React.ReactNode;
   /** Conteúdo extra entre a lista de consequências e o texto a digitar. */
@@ -71,7 +73,7 @@ export type ConfirmDialogD4Props = {
 };
 
 export function ConfirmDialogD4(props: ConfirmDialogD4Props) {
-  const listed = (props.consequences?.length ?? 0) > 0 || !!props.typeToConfirm;
+  const listed = (props.consequences?.length ?? 0) > 0 || !!props.typeToConfirm || !!props.model2;
   const strict = !!props.destructive || listed;
   return (
     <Dialog

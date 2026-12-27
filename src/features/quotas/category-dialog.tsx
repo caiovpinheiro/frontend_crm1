@@ -13,13 +13,19 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconLoader2, IconPlus, IconTrash } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MoneyInput } from "@/components/ui/money-input";
 import { apiUrl } from "@/lib/api";
+import { D4Field, D4Input, D4Select } from "@/components/crm/d4";
+import { D4O2Group, D4O2Remove } from "@/components/crm/d4/d4-config-o2";
+
 import { SelectSwitch } from "@/components/crm/d4/d4-select-switch";
+
+import { DiscountFieldsD4, DiscountFooterD4 } from "./discount-fields-d4";
 
 type CategoryDetail = {
   id: string;
@@ -74,6 +80,7 @@ export function CategoryDialog({
 }) {
   const isEdit = Boolean(categoryId);
   const queryClient = useQueryClient();
+  const d4 = useUiD4Active();
 
   const { data: category } = useQuery({
     queryKey: ["discount-category", categoryId],
@@ -249,6 +256,114 @@ export function CategoryDialog({
       },
     ]);
   }, [allocs, units]);
+
+  if (d4) {
+    return (
+      <FormDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        size="lg"
+        className="d4-o2-dlg"
+        title={isEdit ? "Editar categoria" : "Nova categoria de desconto"}
+        description="Defina o desconto e as regras uma vez e diga quanto cada unidade pode usar."
+        footer={
+          <DiscountFooterD4
+            isEdit={isEdit}
+            createLabel="Criar categoria"
+            canSave={canSave}
+            saving={saveMut.isPending}
+            onCancel={() => onOpenChange(false)}
+            onSave={() => saveMut.mutate()}
+          />
+        }
+      >
+        <DiscountFieldsD4
+          namePlaceholder="Ex.: Balcão 25%"
+          anyProductLabel="Qualquer produto"
+          productHint="Sem produto, o desconto vale para qualquer um."
+          name={name}
+          onName={setName}
+          type={discountType}
+          onType={setDiscountType}
+          value={discountValue}
+          onValue={setDiscountValue}
+          productId={productId}
+          onProductId={setProductId}
+          products={products}
+          validFrom={validFrom}
+          onValidFrom={setValidFrom}
+          validTo={validTo}
+          onValidTo={setValidTo}
+          exclusionGroup={exclusionGroup}
+          onExclusionGroup={setExclusionGroup}
+          maxStacks={maxStacks}
+          onMaxStacks={setMaxStacks}
+          calcMode={calcMode}
+          onCalcMode={setCalcMode}
+          active={active}
+          onActive={setActive}
+        >
+          <D4O2Group
+            title="Quantidade por unidade"
+            action={
+              <button type="button" className="d4-btn" onClick={addAlloc}>
+                <IconPlus aria-hidden />
+                Adicionar unidade
+              </button>
+            }
+            hint={
+              allocs.length
+                ? "Ao tirar uma unidade, a quantidade dela é desativada e o histórico de uso fica. O total nunca cai abaixo do que já foi usado."
+                : "Nenhuma unidade ainda. Diga quantos descontos cada unidade pode dar; em branco, não há limite."
+            }
+          >
+            {allocs.length ? (
+              <div className="d4-o2-lines">
+                {allocs.map((a, i) => {
+                  const total = a.qtyTotal === "" ? null : Number(a.qtyTotal);
+                  const over = total !== null && total < a.qtyConsumed;
+                  const setAlloc = (patch: Partial<AllocRow>) =>
+                    setAllocs((arr) => arr.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+                  return (
+                    <div key={i} className="d4-o2-line" role="group" aria-label={`Unidade ${i + 1}`}>
+                      <D4Field label="Unidade">
+                        <D4Select
+                          title="Unidade"
+                          className="w-full"
+                          searchable={units.length > 6}
+                          options={[{ value: "", label: "Todas (global)" }, ...units.map((u) => ({ value: u.id, label: u.name }))]}
+                          value={a.orgUnitId ?? ""}
+                          onValueChange={(v) => setAlloc({ orgUnitId: v || null })}
+                        />
+                      </D4Field>
+                      <D4Field label="Total">
+                        <D4Input
+                          type="number"
+                          min="0"
+                          value={a.qtyTotal}
+                          placeholder="Sem limite"
+                          onChange={(e) => setAlloc({ qtyTotal: e.target.value })}
+                        />
+                      </D4Field>
+                      <span className="d4-o2-end">
+                        <span className={over ? "d4-o2-neg" : undefined}>
+                          {total === null ? "Sem limite" : `${a.qtyConsumed} de ${total} usados`}
+                        </span>
+                        <D4O2Remove
+                          label={`Remover unidade ${i + 1}`}
+                          onClick={() => setAllocs((arr) => arr.filter((_, j) => j !== i))}
+                        />
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : null}
+          </D4O2Group>
+        </DiscountFieldsD4>
+      </FormDialog>
+    );
+  }
 
   return (
     <FormDialog

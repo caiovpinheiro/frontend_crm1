@@ -19,6 +19,7 @@ import { DropdownGlass } from "@/components/crm/dropdown-glass";
 import { EmptyState } from "@/components/crm/empty-state";
 import { GlassCard } from "@/components/crm/glass-card";
 import { Textarea } from "@/components/ui/textarea";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 import {
@@ -31,11 +32,13 @@ import {
   useSupportRealtime,
   useSupportTickets,
 } from "./hooks";
+import { SupportEmptyD4, SupportListD4, SupportNewD4, SupportNotConfiguredD4, SupportThreadD4 } from "./support-d4";
 import { SUPPORT_CATEGORIES, categoryLabel, type SupportTicket } from "./types";
 
 type Mode = "mine" | "agent";
 
 export function SupportConsole() {
+  const d4 = useUiD4Active();
   const { data: session } = useSession();
   const meId = (session?.user as { id?: string } | undefined)?.id ?? "";
 
@@ -67,6 +70,7 @@ export function SupportConsole() {
   }
 
   if (!meta?.supportConfigured) {
+    if (d4) return <SupportNotConfiguredD4 />;
     return (
       <GlassCard variant="overlay" className="p-6 sm:p-8">
         <EmptyState
@@ -75,6 +79,34 @@ export function SupportConsole() {
           description="Um administrador precisa marcar um departamento como “Suporte” em Configurações → Equipe → Departamentos para ativar o chat interno."
         />
       </GlassCard>
+    );
+  }
+
+  if (d4) {
+    return (
+      <div className="d4-s1-sup">
+        <SupportListD4
+          mode={mode}
+          isAgent={isAgent}
+          onMode={(m) => { setMode(m); setSelectedId(null); setComposing(false); }}
+          tickets={tickets}
+          loading={ticketsLoading}
+          selectedId={selectedId}
+          hideOnSmall={Boolean(selected) || composing}
+          onSelect={(id) => { setSelectedId(id); setComposing(false); }}
+          onNew={() => { setComposing(true); setSelectedId(null); }}
+        />
+        {composing ? (
+          <NewTicketForm
+            onCancel={() => setComposing(false)}
+            onCreated={(t) => { setComposing(false); setSelectedId(t.id); }}
+          />
+        ) : selected ? (
+          <ChatThread key={selected.id} ticket={selected} meId={meId} mode={mode} onBack={() => setSelectedId(null)} />
+        ) : (
+          <SupportEmptyD4 mode={mode} />
+        )}
+      </div>
     );
   }
 
@@ -270,6 +302,7 @@ function NewTicketForm({
   const [category, setCategory] = useState(SUPPORT_CATEGORIES[0].value);
   const [description, setDescription] = useState("");
   const create = useCreateSupportTicket();
+  const d4 = useUiD4Active();
 
   const submit = () => {
     if (!description.trim()) return;
@@ -284,6 +317,20 @@ function NewTicketForm({
       },
     );
   };
+
+  if (d4) {
+    return (
+      <SupportNewD4
+        category={category}
+        onCategory={setCategory}
+        description={description}
+        onDescription={setDescription}
+        pending={create.isPending}
+        onCancel={onCancel}
+        onSubmit={submit}
+      />
+    );
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-5 sm:p-6">
@@ -353,6 +400,7 @@ function ChatThread({
   const resolve = useResolveSupportTicket();
   const [text, setText] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
+  const d4 = useUiD4Active();
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
@@ -366,6 +414,28 @@ function ChatThread({
   };
 
   const isQueueForAgent = mode === "agent" && ticket.status === "PENDING";
+
+  if (d4) {
+    return (
+      <SupportThreadD4
+        ticket={ticket}
+        meId={meId}
+        mode={mode}
+        messages={messages}
+        scrollRef={scrollRef}
+        text={text}
+        onText={setText}
+        onSend={doSend}
+        sending={send.isPending}
+        canClaim={isQueueForAgent}
+        claiming={claim.isPending}
+        onClaim={() => claim.mutate(ticket.id, { onError: (e: Error) => toast.error(e.message) })}
+        resolving={resolve.isPending}
+        onResolve={() => resolve.mutate(ticket.id, { onError: (e: Error) => toast.error(e.message) })}
+        onBack={onBack}
+      />
+    );
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
