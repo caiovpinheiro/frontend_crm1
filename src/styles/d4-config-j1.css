@@ -435,3 +435,5 @@
 .ui-d4 .d4-snotif .d4-scard-acts .d4-btn > svg { width: 20px; height: 20px; }
 /* Chave expirada: 0,6 uma vez só, como o protótipo (.s2-cell); a regra comum aplica no .d4-scell e de novo no .d4-scell-t (0,36). */
 .ui-d4 .d4-cj-apicard .d4-stbl tbody tr[data-d4-off] .d4-scell .d4-scell-t { opacity: 1; }
+/* Aviso dentro de janela (Chave criada): corpo de 14px/20px como o .callout-text do protótipo, não os 16px da janela. */
+.ui-d4 .d4-cj-form .d4-callout { font: var(--d-type-body); }
