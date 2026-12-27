@@ -10,6 +10,7 @@ import {
   DialogContent,
 } from "@/components/ui/dialog";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { FormDialog } from "@/components/ui/form-dialog";
 import { cn } from "@/lib/utils";
 
 /**
@@ -125,12 +126,17 @@ export function ScheduleFields({
                 key={wd.value}
                 type="button"
                 onClick={() => toggleWeekday(wd.value)}
-                className={cn(
-                  "inline-flex items-center gap-1 rounded-[var(--radius-md)] px-3 py-2 text-xs font-semibold transition-colors",
-                  active
-                    ? "bg-[var(--brand-primary)] text-white shadow-sm"
-                    : "border border-[var(--glass-border)] bg-[var(--glass-bg-panel)] text-[var(--text-muted)] hover:border-[var(--brand-primary)] hover:text-[var(--text-primary)]",
-                )}
+                aria-pressed={d4 ? active : undefined}
+                className={
+                  d4
+                    ? "d4-cj-day"
+                    : cn(
+                        "inline-flex items-center gap-1 rounded-[var(--radius-md)] px-3 py-2 text-xs font-semibold transition-colors",
+                        active
+                          ? "bg-[var(--brand-primary)] text-white shadow-sm"
+                          : "border border-[var(--glass-border)] bg-[var(--glass-bg-panel)] text-[var(--text-muted)] hover:border-[var(--brand-primary)] hover:text-[var(--text-primary)]",
+                      )
+                }
               >
                 {active && <Check className="size-3" />}
                 {wd.short}
@@ -184,6 +190,49 @@ export function ScheduleDialogShell({
   onSubmit: () => void;
   children: React.ReactNode;
 }) {
+  const d4 = useUiD4Active();
+  const formId = React.useId();
+  if (d4) {
+    // Nova interface: a janela padrão da D4 (cabeçalho, rodapé sem faixa e botões em pílula).
+    return (
+      <FormDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        busy={submitPending}
+        size="md"
+        title={title}
+        description={description}
+        footer={
+          <>
+            <button type="button" className="d4-btn" data-variant="ghost" onClick={() => onOpenChange(false)}>
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              form={formId}
+              className="d4-btn d4-btn-primary"
+              disabled={submitPending || submitDisabled}
+            >
+              {submitPending ? <Loader2 className="animate-spin" aria-hidden /> : <Check aria-hidden />}
+              {submitLabel}
+            </button>
+          </>
+        }
+      >
+        <form
+          id={formId}
+          className="d4-sform"
+          onSubmit={(e) => {
+            e.preventDefault();
+            onSubmit();
+          }}
+        >
+          {children}
+          {error}
+        </form>
+      </FormDialog>
+    );
+  }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="md" bodyClassName="gap-0 p-0">

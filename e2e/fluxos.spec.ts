@@ -428,9 +428,25 @@ test("Configurações: menu das seções e cabeçalho", async ({ page, ui, pageE
     const tabela = page.getByRole("table", { name: "Tags" });
     await expect(page.getByRole("button", { name: "Nova tag" })).toBeVisible();
     await expect(tabela.locator("tbody tr").first()).toBeVisible();
-    await expect(tabela.getByRole("button", { name: /^Editar / }).first()).toBeVisible();
-    await tabela.getByRole("button", { name: "Negócios" }).click();
-    await expect(tabela.locator("th[aria-sort]")).toHaveText("Negócios");
+    await expect(tabela.getByRole("button", { name: /^Renomear / }).first()).toBeVisible();
+    // Mesclar aparece desligado, com "Dado pendente".
+    await expect(tabela.getByRole("button", { name: /^Mesclar / }).first()).toHaveAttribute("title", /^Dado pendente: /);
+    await tabela.getByRole("button", { name: "Uso" }).click();
+    await expect(tabela.locator("th[aria-sort]")).toHaveText("Uso");
+    await page.getByRole("searchbox", { name: "Buscar tag" }).fill("vip");
+    await expect(tabela.locator("tbody tr")).toHaveCount(1);
+    await page.getByRole("searchbox", { name: "Buscar tag" }).fill("");
+    // Seleção em massa como em Usuários: sem caixas até "Selecionar vários" no ⋯.
+    await expect(tabela.getByRole("checkbox")).toHaveCount(0);
+    await page.getByRole("button", { name: "Mais ações de tags" }).click();
+    await page.getByRole("menuitem", { name: /^Selecionar vários/ }).click();
+    await expect(tabela.getByRole("checkbox", { name: "Selecionar todas" })).toBeFocused();
+    await tabela.getByRole("checkbox", { name: /^Selecionar (?!todas)/ }).first().check();
+    const massa = page.getByRole("toolbar", { name: "Ações em massa nas tags" });
+    await expect(massa.getByRole("button", { name: /Excluir/ })).toBeVisible();
+    await massa.getByRole("button", { name: "Limpar seleção" }).click();
+    await expect(massa).toHaveCount(0);
+    await expect(tabela.getByRole("checkbox")).toHaveCount(0);
     // Busca no menu.
     await menu.getByRole("searchbox").fill("produt");
     await expect(menu.getByRole("link")).toHaveCount(1);
@@ -483,8 +499,15 @@ test("Diálogos: visual da D4 e fechar por Cancelar", async ({ page, ui, pageErr
   const raio = () => painel.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
   // Confirmação de excluir tag (existe nas duas interfaces). Só abre e cancela.
   await page.goto("/settings/tags");
-  await page.getByRole("button", { name: /^Excluir Novo lead/ }).click();
-  await expect(painel.getByRole("heading", { name: "Excluir tag?" })).toBeVisible();
+  if (ui === "d4") {
+    // D4 (protótipo): Excluir fica no ⋯ da linha.
+    await page.getByRole("button", { name: "Mais ações de Novo lead" }).click();
+    await page.getByRole("menuitem", { name: /^Excluir/ }).click();
+    await expect(painel.getByRole("heading", { name: "Excluir a tag Novo lead?" })).toBeVisible();
+  } else {
+    await page.getByRole("button", { name: /^Excluir Novo lead/ }).click();
+    await expect(painel.getByRole("heading", { name: "Excluir tag?" })).toBeVisible();
+  }
   if (ui === "d4") expect(await raio()).toBe("28px");
   else expect(await raio()).not.toBe("28px");
   await painel.getByRole("button", { name: "Cancelar" }).click();
@@ -515,17 +538,37 @@ test("Diálogos: visual da D4 e fechar por Cancelar", async ({ page, ui, pageErr
 
 test("Configurações › Campos personalizados: Campos, Grupos e Extensão", async ({ page, ui, pageErrors }) => {
   await page.goto("/settings/custom-fields");
-  const modos = page.getByRole("tablist", { name: "Modo de exibição" });
   const cartoes: [string, string][] = [
     ["Campos", "Campos personalizados"],
     ["Grupos", "Grupos de campos de negócio"],
     ["Extensão", "Extensão do cartão"],
   ];
-  for (const [modo, cartao] of cartoes) {
-    await modos.getByRole("tab", { name: modo, exact: true }).click();
-    await expect(modos.getByRole("tab", { name: modo, exact: true })).toHaveAttribute("aria-selected", "true");
-    if (ui === "d4") await expect(page.locator(".d4-scard-title", { hasText: cartao })).toBeVisible();
-    else await expect(page.locator(".d4-scard")).toHaveCount(0);
+  if (ui === "d4") {
+    // D4: Grupos e Extensão do cartão entram pelo ⋯ do cartão de Campos; "Campos" volta.
+    await expect(page.locator(".d4-scard-title", { hasText: "Campos personalizados" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Visão" })).toHaveCount(0);
+    for (const [item, cartao] of [["Organizar grupos", "Grupos de campos de negócio"], ["Extensão do cartão", "Extensão do cartão"]]) {
+      await page.getByRole("button", { name: "Mais ações de campos" }).click();
+      await page.getByRole("menuitem", { name: new RegExp(`^${item}`) }).click();
+      await expect(page.locator(".d4-scard-title", { hasText: cartao })).toBeVisible();
+      await page.getByRole("button", { name: "Campos", exact: true }).click();
+      await expect(page.locator(".d4-scard-title", { hasText: "Campos personalizados" })).toBeVisible();
+    }
+    // Janela do campo como no protótipo: título com a entidade e "Mais opções" recolhido.
+    await page.getByRole("button", { name: "Novo campo" }).first().click();
+    const dlg = page.getByRole("dialog", { name: "Novo campo em Negócios" });
+    await expect(dlg).toBeVisible();
+    await expect(dlg.getByRole("button", { name: "Mais opções" })).toHaveAttribute("aria-expanded", "false");
+    await expect(dlg.getByRole("button", { name: "Adicionar campo" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dlg).toHaveCount(0);
+  } else {
+    const modos = page.getByRole("tablist", { name: "Modo de exibição" });
+    for (const [modo] of cartoes) {
+      await modos.getByRole("tab", { name: modo, exact: true }).click();
+      await expect(modos.getByRole("tab", { name: modo, exact: true })).toHaveAttribute("aria-selected", "true");
+      await expect(page.locator(".d4-scard")).toHaveCount(0);
+    }
   }
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
@@ -1107,7 +1150,8 @@ test("Configurações › Equipe: lista de usuários", async ({ page, ui, pageEr
   if (ui === "d4") {
     await expect(page.getByRole("heading", { name: "Usuários" })).toBeVisible();
     await expect(page.locator("table.d4-team")).toBeVisible();
-    await expect(page.getByRole("switch", { name: "Telefonia" }).first()).toHaveClass(/d4-sw/);
+    // Regra nova (protótipo usersHtml): Papel na tabela; Telefonia fica no Editar usuário.
+    await expect(page.locator("table.d4-team").getByRole("columnheader", { name: "Papel" })).toBeVisible();
   } else {
     await expect(page.locator("table.d4-team")).toHaveCount(0);
   }
@@ -1117,14 +1161,24 @@ test("Configurações › Equipe: lista de usuários", async ({ page, ui, pageEr
 
 test("Configurações › Equipe: Expediente e Departamentos", async ({ page, ui, pageErrors }) => {
   await page.goto("/settings/team");
-  await page.getByRole("button", { name: "Expediente", exact: true }).click();
+  // Nova interface: sem abas; Expediente e Departamentos ficam no ⋯ do cartão de Usuários.
+  const abrir = async (nome: string) => {
+    if (ui === "d4") {
+      await page.getByRole("button", { name: "Mais ações de usuários e equipes" }).click();
+      await page.getByRole("menuitem", { name: nome }).click();
+    } else {
+      await page.getByRole("button", { name: nome, exact: true }).click();
+    }
+  };
+  await abrir("Expediente");
   await expect(page.getByText("agente.b@example.com").first()).toBeVisible();
   if (ui === "d4") {
     await expect(page.locator("table.d4-sched")).toBeVisible();
     await page.getByRole("group", { name: "Filtrar por status" }).getByRole("button", { name: /^Ausente/ }).click();
     await expect(page.locator("table.d4-sched tbody tr")).toHaveCount(1);
   }
-  await page.getByRole("button", { name: "Departamentos", exact: true }).click();
+  if (ui === "d4") await page.getByRole("button", { name: "Usuários", exact: true }).click();
+  await abrir("Departamentos");
   await expect(page.getByText("Vendas").first()).toBeVisible();
   if (ui === "d4") await expect(page.locator("table.d4-depts")).toBeVisible();
   else await expect(page.locator("table.d4-depts")).toHaveCount(0);

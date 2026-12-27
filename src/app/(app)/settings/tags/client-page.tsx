@@ -49,7 +49,11 @@ import {
   useSettingsHeaderSlots,
 } from "../_v2-shell";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
-import { TagsListD4 } from "./tags-d4";
+import { TagsListD4, tagColorName, tagUsageText } from "./tags-d4";
+import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
+import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
+import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
+import { D4CfgColorPick } from "@/components/crm/d4/d4-config-j2";
 import { apiUrl } from "@/lib/api";
 import { AppLoading } from "@/components/crm/app-loading";
 import { cn } from "@/lib/utils";
@@ -134,7 +138,7 @@ function TagsPage() {
   const [sortBy, setSortBy] = React.useState<SortField>("name");
   const [sortDir, setSortDir] = React.useState<"asc" | "desc">("asc");
 
-  const { data: tags = [], isLoading } = useQuery({
+  const { data: tags = [], isLoading, isFetching, refetch } = useQuery({
     queryKey: ["tags-settings"],
     queryFn: fetchTags,
   });
@@ -369,14 +373,15 @@ function TagsPage() {
   );
 
   React.useEffect(() => {
-    if (!slots) return;
+    // D4: busca, filtro e "Limpar sem uso" ficam no cartão (protótipo tagsHtml).
+    if (!slots || d4) return;
     slots.setCenter(searchNode);
     slots.setActions(actionsNode);
     return () => {
       slots.setCenter(null);
       slots.setActions(null);
     };
-  }, [slots, searchNode, actionsNode]);
+  }, [slots, searchNode, actionsNode, d4]);
 
   return (
     <div className="flex min-h-0 w-full min-w-0 flex-1 flex-col gap-3.5">
@@ -387,6 +392,18 @@ function TagsPage() {
           all={tags.length}
           rows={sorted}
           unusedCount={unusedCount}
+          counts={{
+            deals: tags.filter((t) => t.dealCount > 0).length,
+            contatos: tags.filter((t) => t.contactCount > 0).length,
+          }}
+          search={search}
+          onSearch={setSearch}
+          useFilter={filter}
+          onUseFilter={setFilter}
+          onRefresh={() => void refetch()}
+          refreshing={isFetching}
+          onClearUnused={() => bulkDeleteUnused.mutate()}
+          clearingUnused={bulkDeleteUnused.isPending}
           filtered={Boolean(kpiFilter || filter !== "todos" || search.trim())}
           selected={selected}
           allChecked={allChecked}
@@ -613,6 +630,32 @@ function TagsPage() {
       )}
 
       {/* ── Delete single ── */}
+      {d4 ? (
+        <ConfirmDialogD4
+          open={deleting !== null}
+          destructive
+          title={deleting ? `Excluir a tag ${deleting.name}?` : ""}
+          description="Os registros continuam existindo, só ficam sem a tag. Esta ação não pode ser desfeita."
+          consequences={
+            deleting
+              ? [
+                  deleting.contactCount
+                    ? `${deleting.contactCount.toLocaleString("pt-BR")} ${deleting.contactCount === 1 ? "contato perde" : "contatos perdem"} a tag`
+                    : null,
+                  deleting.dealCount
+                    ? `${deleting.dealCount.toLocaleString("pt-BR")} ${deleting.dealCount === 1 ? "negócio perde" : "negócios perdem"} a tag`
+                    : null,
+                  !deleting.contactCount && !deleting.dealCount ? "Nenhum registro usa esta tag hoje" : null,
+                ].filter((x): x is string => Boolean(x))
+              : []
+          }
+          confirmLabel="Excluir tag"
+          pendingLabel="Excluindo…"
+          pending={deleteMut.isPending}
+          onCancel={() => setDeleting(null)}
+          onConfirm={() => deleting && deleteMut.mutate(deleting.id)}
+        />
+      ) : (
       <Dialog open={deleting !== null} onOpenChange={(next) => !next && setDeleting(null)}>
         <DialogContent size="sm">
           <DialogHeader>
@@ -652,7 +695,27 @@ function TagsPage() {
         </DialogContent>
       </Dialog>
 
+      )}
+
       {/* ── Bulk delete ── */}
+      {d4 ? (
+        <ConfirmDialogD4
+          open={confirmBulk}
+          destructive
+          title={`Excluir ${selected.size === 1 ? "1 tag" : `${selected.size} tags`}?`}
+          description="Os registros continuam existindo, só ficam sem as tags. Esta ação não pode ser desfeita."
+          consequences={[
+            selected.size === 1
+              ? "A tag selecionada sai de todos os contatos e negócios"
+              : "As tags selecionadas saem de todos os contatos e negócios",
+          ]}
+          confirmLabel={selected.size === 1 ? "Excluir tag" : "Excluir tags"}
+          pendingLabel="Excluindo…"
+          pending={bulkDeleteMut.isPending}
+          onCancel={() => setConfirmBulk(false)}
+          onConfirm={() => bulkDeleteMut.mutate([...selected])}
+        />
+      ) : (
       <Dialog open={confirmBulk} onOpenChange={(next) => !next && setConfirmBulk(false)}>
         <DialogContent size="sm">
           <DialogHeader>
@@ -691,6 +754,7 @@ function TagsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      )}
     </div>
   );
 }
@@ -711,6 +775,7 @@ export function TagFormDialog({
   onSubmit: (data: { name: string; color: string }) => void;
   onClose: () => void;
 }) {
+  const d4 = useUiD4Active();
   const isEdit = tag !== null;
   const [name, setName] = React.useState(tag?.name ?? "");
   const [color, setColor] = React.useState(tag?.color ?? TAG_COLORS[0]);
@@ -719,6 +784,63 @@ export function TagFormDialog({
     if (!name.trim()) return;
     onSubmit({ name: name.trim(), color });
   };
+
+  if (d4) {
+    const used = tag ? tagUsageText(tag) : "";
+    return (
+      <FormDialog
+        open
+        onOpenChange={(next) => !next && onClose()}
+        size="sm"
+        busy={isPending}
+        title={isEdit ? "Renomear tag" : "Nova tag"}
+        description={
+          isEdit
+            ? used !== "Sem uso"
+              ? `O novo nome vale em ${used.replace(" · ", " e ")}.`
+              : "Esta tag ainda não está em uso."
+            : "Use nomes curtos, que a equipe reconheça de relance."
+        }
+        footer={
+          <>
+            <ButtonGlass variant="glass" type="button" className={formDialogCancelClass} onClick={onClose} disabled={isPending}>
+              Cancelar
+            </ButtonGlass>
+            <ButtonGlass
+              variant="primary"
+              type="submit"
+              form="d4-tag-form"
+              className={formDialogPrimaryClass}
+              disabled={!name.trim() || isPending}
+            >
+              {isPending ? (isEdit ? "Salvando…" : "Criando…") : isEdit ? "Salvar" : "Criar tag"}
+            </ButtonGlass>
+          </>
+        }
+      >
+        <form
+          id="d4-tag-form"
+          className="flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSave();
+          }}
+        >
+          <D4Field label="Nome" required>
+            <D4Input value={name} maxLength={40} autoComplete="off" autoFocus onChange={(e) => setName(e.target.value)} />
+          </D4Field>
+          <D4CfgColorPick
+            colors={[
+              ...TAG_COLORS.map((c) => ({ value: c, name: tagColorName(c) })),
+              ...(TAG_COLORS.includes(color.toLowerCase()) ? [] : [{ value: color, name: tagColorName(color) }]),
+            ]}
+            value={color}
+            onChange={setColor}
+          />
+        </form>
+      </FormDialog>
+    );
+  }
 
   return (
     <Dialog open onOpenChange={(next) => !next && onClose()}>
