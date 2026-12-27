@@ -27,7 +27,7 @@ import { normalizePhone } from "@/lib/phone";
 export type EditableCompany = Pick<
   CompanyListItemDto,
   "id" | "number" | "name" | "size" | "phone" | "domain" | "cep" | "city" | "state" | "address"
->;
+> & { industry?: string | null };
 
 /**
  * "Editar empresa" — o mesmo popup da tela Empresas, reaproveitado no
@@ -52,6 +52,7 @@ export function EditCompanyDialog({
   const [city, setCity] = useState("");
   const [uf, setUf] = useState("");
   const [address, setAddress] = useState("");
+  const [industry, setIndustry] = useState("");
   const updateMut = useUpdateCompany();
   const d4 = useUiD4Active();
 
@@ -65,6 +66,7 @@ export function EditCompanyDialog({
       setCity(company.city ?? "");
       setUf(company.state ?? "");
       setAddress(company.address ?? "");
+      setIndustry(company.industry ?? "");
       updateMut.reset();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -85,6 +87,8 @@ export function EditCompanyDialog({
         city: city.trim() || null,
         state: uf.trim() || null,
         address: address.trim() || null,
+        // Só a nova interface edita o segmento, e só quando ele muda.
+        ...(d4 && industry !== (company.industry ?? "") ? { industry: industry.trim() || null } : {}),
       },
     }, {
       onSuccess: () => { toast.success("Empresa atualizada."); onSaved?.(); onClose(); },
@@ -101,20 +105,20 @@ export function EditCompanyDialog({
         cep !== (company.cep ?? "") ||
         city !== (company.city ?? "") ||
         uf !== (company.state ?? "") ||
-        address !== (company.address ?? ""));
-    // Mesma ordem de "Nova empresa"; o número (só do CRM) vai no fim.
+        address !== (company.address ?? "") ||
+        industry !== (company.industry ?? ""));
+    // Ordem de "Nova empresa" no protótipo; depois, os campos que só o CRM tem.
     return (
       <FormDialog
         open={open}
         onOpenChange={(next) => !next && onClose()}
         title="Editar empresa"
         description={company?.name}
-        size="lg"
+        size="md"
         dirty={dirty}
         footer={
           <D4FootButtons
             form="edit-company-form"
-            onCancel={onClose}
             disabled={!name.trim() || updateMut.isPending}
             go={updateMut.isPending ? "Salvando..." : "Salvar"}
           />
@@ -124,24 +128,28 @@ export function EditCompanyDialog({
           <D4Field label="CNPJ" optional>
             <D4Input value={cnpj} onChange={(e) => setCnpj(e.target.value)} placeholder="00.000.000/0000-00" inputMode="numeric" autoComplete="off" />
           </D4Field>
-          <D4Field label="Nome da empresa" required>
+          <D4Field label="Razão social" required>
             <D4Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Razão social ou nome fantasia" autoComplete="off" />
           </D4Field>
           <D4Field label={<>Nome fantasia<D4Pend why="nome fantasia da empresa" /></>}>
             <D4Input disabled placeholder="Como a empresa é conhecida" />
           </D4Field>
           <div className="d4-cf-2">
-            <D4Field label={<>Segmento<D4Pend why="segmento na edição da empresa" /></>}>
-              <D4Input disabled placeholder="Ex.: Varejo alimentar" />
+            <D4Field label="Segmento">
+              <D4Input value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder="Ex.: Varejo alimentar" autoComplete="off" />
             </D4Field>
-            <D4Field label="Telefone" optional>
-              <D4Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 3333-4444" autoComplete="off" />
+            <D4Field label={<>Porte<D4Pend why="porte da empresa (funcionários)" /></>}>
+              <D4Select aria-label="Porte (funcionários)" disabled options={[{ value: "", label: "Não informado" }]} value="" />
             </D4Field>
           </div>
           <div className="d4-cf-2">
-            <D4Field label={<>Porte (funcionários)<D4Pend why="porte da empresa" /></>}>
-              <D4Select aria-label="Porte (funcionários)" disabled options={[{ value: "", label: "Não informado" }]} value="" />
-            </D4Field>
+            <div className="d4-fld">
+              <span className="d4-fld-label">Cidade e UF</span>
+              <div className="d4-jan-cityuf">
+                <D4Input aria-label="Cidade" value={city} onChange={(e) => setCity(e.target.value)} placeholder="Uberlândia" autoComplete="off" />
+                <D4Input aria-label="Estado" value={uf} onChange={(e) => setUf(e.target.value)} placeholder="UF" autoComplete="off" />
+              </div>
+            </div>
             <D4Field label={<>Responsável<D4Pend why="responsável pela empresa" /></>}>
               <D4Select aria-label="Responsável" disabled options={[{ value: "", label: "Sem responsável" }]} value="" />
             </D4Field>
@@ -149,20 +157,15 @@ export function EditCompanyDialog({
           <D4Field label={<>Site<D4Pend why="site da empresa" /></>}>
             <D4Input disabled placeholder="empresa.com.br" />
           </D4Field>
+          <D4Field label="Telefone" optional>
+            <D4Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 3333-4444" autoComplete="off" />
+          </D4Field>
           <D4Field label="E-mail" optional>
             <D4Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="contato@empresa.com" autoComplete="off" />
           </D4Field>
-          <div className="d4-cf-3">
-            <D4Field label="CEP" optional>
-              <D4Input value={cep} onChange={(e) => setCep(e.target.value)} placeholder="00000-000" autoComplete="off" />
-            </D4Field>
-            <D4Field label="Cidade" optional>
-              <D4Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="São Paulo" autoComplete="off" />
-            </D4Field>
-            <D4Field label="Estado" optional>
-              <D4Input value={uf} onChange={(e) => setUf(e.target.value)} placeholder="UF" autoComplete="off" />
-            </D4Field>
-          </div>
+          <D4Field label="CEP" optional>
+            <D4Input value={cep} onChange={(e) => setCep(e.target.value)} placeholder="00000-000" autoComplete="off" />
+          </D4Field>
           <D4Field label="Endereço da empresa" optional>
             <D4Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Rua, número, complemento" autoComplete="off" />
           </D4Field>

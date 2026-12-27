@@ -50,6 +50,7 @@ import { DataView, DataRow } from "@/components/automations/data-view";
 import { ViewToggle, useCardsTableView, type CardsTableView } from "@/components/automations/view-toggle";
 import { PageChrome } from "@/components/crm/page-header";
 import { CompanyPicker } from "@/components/crm/company-picker";
+import { ContactTagsD4 } from "@/components/crm/janelas-d4/contact-tags";
 import { SectionHeader } from "@/components/crm/section-header";
 import { D4Period, D4_PERIOD_PRESET_KEYS_90 } from "@/components/crm/d4/d4-period";
 import {
@@ -137,7 +138,6 @@ import { D4_NO_PERSON, D4PersonSelect } from "@/components/crm/d4/d4-person-sele
 import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useTeamUsers } from "@/features/inbox-v2/hooks";
-import { createTag } from "@/features/inbox-v2/api";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { D4Menu } from "@/components/crm/d4/d4-menu";
 import { D4State } from "@/components/crm/d4/d4-state";
@@ -2212,8 +2212,6 @@ export function ContactFormDialog({
   const [saving, setSaving] = useState(false);
   const d4 = useUiD4Active();
   const [ownerId, setOwnerId] = useState<string | null>(null);
-  const [newTag, setNewTag] = useState("");
-  const [creatingTag, setCreatingTag] = useState(false);
   const [tried, setTried] = useState(false);
   const { data: teamUsers = [] } = useTeamUsers(open && d4);
   const createMut = useCreateContact();
@@ -2240,7 +2238,6 @@ export function ContactFormDialog({
       setOwnerId(null);
     }
     setTagQuery("");
-    setNewTag("");
     setTried(false);
     createMut.reset();
     updateMut.reset();
@@ -2277,28 +2274,6 @@ export function ContactFormDialog({
       companyId !== initial.company ||
       ownerId !== initial.owner ||
       [...selectedTagIds].sort().join(",") !== initial.tags);
-
-  async function handleCreateTag() {
-    const t = newTag.trim();
-    if (!t || creatingTag) return;
-    const hit = availableTags.find((x) => x.name.toLowerCase() === t.toLowerCase());
-    if (hit) {
-      setSelectedTagIds((prev) => (prev.includes(hit.id) ? prev : [...prev, hit.id]));
-      setNewTag("");
-      return;
-    }
-    setCreatingTag(true);
-    try {
-      const created = await createTag({ name: t });
-      await qc.invalidateQueries({ queryKey: ["v2-contact-tags"] });
-      setSelectedTagIds((prev) => [...prev, created.id]);
-      setNewTag("");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Não foi possível criar a tag.");
-    } finally {
-      setCreatingTag(false);
-    }
-  }
 
   function toggleTag(id: string) {
     setSelectedTagIds((prev) =>
@@ -2414,37 +2389,7 @@ export function ContactFormDialog({
               <D4Select aria-label="Canal preferido" disabled options={[{ value: "", label: "Não informado" }]} value="" />
             </D4Field>
           </div>
-          <fieldset className="d4-cf-tags">
-            <legend className="d4-fld-label">Tags{selectedTagIds.length > 0 ? ` (${selectedTagIds.length})` : ""}</legend>
-            <div className="d4-cf-chips">
-              {availableTags.length === 0 ? <span className="d4-meta">Nenhuma tag ainda. Crie a primeira abaixo.</span> : null}
-              {availableTags.slice(0, 40).map((t) => (
-                <button key={t.id} type="button" className="d4-chip" aria-pressed={tagSet.has(t.id)} onClick={() => toggleTag(t.id)}>
-                  <i className="d4-cf-dot" style={{ background: t.color ?? "var(--primary)" }} aria-hidden />
-                  <span>{t.name}</span>
-                </button>
-              ))}
-            </div>
-            <div className="d4-cf-newtag">
-              <D4Input
-                aria-label="Nova tag"
-                value={newTag}
-                onChange={(e) => setNewTag(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    void handleCreateTag();
-                  }
-                }}
-                placeholder="Nova tag"
-                autoComplete="off"
-              />
-              <button type="button" className="d4-btn" disabled={!newTag.trim() || creatingTag} onClick={() => void handleCreateTag()}>
-                <IconPlus aria-hidden />
-                <span>Adicionar</span>
-              </button>
-            </div>
-          </fieldset>
+          <ContactTagsD4 availableTags={availableTags} selectedIds={selectedTagIds} onChange={setSelectedTagIds} />
         </form>
       ) : (
       <form id="contact-form-sheet" onSubmit={handleSubmit} className="flex flex-col gap-4">

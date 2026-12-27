@@ -10,6 +10,7 @@ import { ButtonGlass } from "@/components/crm/button-glass";
 import { CompanyPicker } from "@/components/crm/company-picker";
 import { D4_NO_PERSON, D4PersonSelect } from "@/components/crm/d4/d4-person-select";
 import { D4Select } from "@/components/crm/d4/d4-select";
+import { ContactTagsD4 } from "@/components/crm/janelas-d4/contact-tags";
 import { D4Pend } from "@/components/crm/janelas-d4/pend";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
@@ -23,8 +24,8 @@ import {
   formDialogPrimaryClass,
   formLabelClass,
 } from "@/components/ui/form-dialog";
-import { updateContact, type ContactWriteBody } from "@/features/directory-v2/api";
-import { useContact } from "@/features/directory-v2/hooks";
+import { addContactTag, removeContactTag, updateContact, type ContactWriteBody } from "@/features/directory-v2/api";
+import { useContact, useContactTags } from "@/features/directory-v2/hooks";
 import { useTeamUsers } from "@/features/inbox-v2/hooks";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
@@ -82,9 +83,23 @@ export function ContactEditDialog({
   const ownerId = ownerPick !== undefined ? ownerPick : (detail?.assignedTo?.id ?? null);
   const companyChanged = d4 && companyPick !== undefined && companyPick.id !== (detail?.company?.id ?? null);
   const ownerChanged = d4 && ownerPick !== undefined && ownerPick !== (detail?.assignedTo?.id ?? null);
+  // Tags usam as rotas próprias (`/api/contacts/:id/tags`), como a tela Contatos.
+  const { data: availableTags = [] } = useContactTags(open && d4);
+  const [tagPick, setTagPick] = useState<string[]>();
+  const currentTagIds = (detail?.tags ?? []).flatMap((t) => (t.tag ? [t.tag.id] : []));
+  const tagIds = tagPick ?? currentTagIds;
+  const tagsChanged = d4 && tagPick !== undefined && [...tagPick].sort().join() !== [...currentTagIds].sort().join();
 
   const mutation = useMutation({
-    mutationFn: (body: ContactWriteBody) => updateContact(contactId, body),
+    mutationFn: async (body: ContactWriteBody) => {
+      if (Object.keys(body).length > 0) await updateContact(contactId, body);
+      if (tagsChanged) {
+        await Promise.all([
+          ...tagIds.filter((id) => !currentTagIds.includes(id)).map((id) => addContactTag(contactId, id)),
+          ...currentTagIds.filter((id) => !tagIds.includes(id)).map((id) => removeContactTag(contactId, id)),
+        ]);
+      }
+    },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["v2-contacts"], exact: false });
       qc.invalidateQueries({ queryKey: ["v2-contact", contactId] });
@@ -107,6 +122,7 @@ export function ContactEditDialog({
       setPhone(initial.phone ?? "");
       setCompanyPick(undefined);
       setOwnerPick(undefined);
+      setTagPick(undefined);
     }
   }, [open, initial.name, initial.email, initial.phone]);
 
@@ -120,7 +136,7 @@ export function ContactEditDialog({
     if (phone.trim() !== (initial.phone ?? "")) body.phone = phone.trim() || null;
     if (companyChanged) body.companyId = companyId;
     if (ownerChanged) body.assignedToId = ownerId;
-    if (Object.keys(body).length === 0) {
+    if (Object.keys(body).length === 0 && !tagsChanged) {
       setOpen(false);
       return;
     }
@@ -156,11 +172,10 @@ export function ContactEditDialog({
           description={initial.name}
           size="md"
           busy={mutation.isPending}
-          dirty={open && (name !== initial.name || email !== (initial.email ?? "") || phone !== (initial.phone ?? "") || companyChanged || ownerChanged)}
+          dirty={open && (name !== initial.name || email !== (initial.email ?? "") || phone !== (initial.phone ?? "") || companyChanged || ownerChanged || tagsChanged)}
           footer={
             <D4FootButtons
               form="contact-quick-edit-form"
-              onCancel={() => setOpen(false)}
               cancelDisabled={mutation.isPending}
               disabled={!name.trim() || mutation.isPending}
               go={mutation.isPending ? "Salvando..." : "Salvar"}
@@ -208,6 +223,12 @@ export function ContactEditDialog({
                 <D4Select aria-label="Canal preferido" disabled options={[{ value: "", label: "Não informado" }]} value="" />
               </D4Field>
             </div>
+            <ContactTagsD4
+              availableTags={availableTags}
+              selectedIds={tagIds}
+              disabled={!detail}
+              onChange={(next) => setTagPick((prev) => next(prev ?? currentTagIds))}
+            />
           </form>
         </FormDialog>
       ) : (

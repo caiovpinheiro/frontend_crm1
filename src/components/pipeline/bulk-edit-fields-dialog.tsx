@@ -323,7 +323,6 @@ export function BulkEditFieldsDialog({ open, onOpenChange, dealIds, onEnqueued, 
         description={`Aplicando a ${effectiveCount.toLocaleString("pt-BR")} negócio(s). Só os campos preenchidos serão alterados.`}
         footer={
           <D4FootButtons
-            onCancel={() => onOpenChange(false)}
             disabled={submitting}
             onGo={() => void submit()}
             go={submitting ? "Enfileirando…" : "Aplicar alterações"}

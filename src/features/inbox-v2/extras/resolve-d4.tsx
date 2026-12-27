@@ -31,8 +31,8 @@ export function ResolvePendingD4() {
 /** "Como terminou?" quando o departamento não exige tabulação: o bloco do protótipo fica desligado. */
 export function ResolveOutcomePendingD4() {
   return (
-    <D4Field label={<>Como terminou?<D4Pend why="este departamento não usa tabulação" /></>} disabled>
-      <D4Input placeholder="Sem tabulação neste departamento" />
+    <D4Field label="Como terminou?" hint="Este departamento não usa tabulação." disabled>
+      <D4Input placeholder="Nenhum motivo para escolher" />
     </D4Field>
   );
 }

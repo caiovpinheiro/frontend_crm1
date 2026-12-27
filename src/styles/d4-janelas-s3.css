@@ -177,3 +177,7 @@
 
 .ui-d4 .d4-jan-unlink { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); display: flex; width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: 999px; color: var(--text-muted); }
 .ui-d4 .d4-jan-unlink:hover { background: var(--color-secondary); color: var(--color-destructive); }
+
+.ui-d4 .d4-jan-cityuf { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 8px; }
+/* "Marcar como perdido": ícone do cabeçalho em cinza, como no protótipo. */
+.ui-d4 [data-d4-part="dlg-ic"]:has(.d4-jan-ic-neutral) { background: var(--muted); color: var(--muted-foreground); }

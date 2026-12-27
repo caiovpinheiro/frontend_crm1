@@ -466,7 +466,6 @@ export function ObservationNoteDialog({
         dirty={participant !== null && draft !== participantNote(participant)}
         footer={
           <D4FootButtons
-            onCancel={onClose}
             cancelDisabled={updateMut.isPending}
             disabled={updateMut.isPending}
             onGo={persist}

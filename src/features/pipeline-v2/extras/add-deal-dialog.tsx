@@ -232,7 +232,6 @@ export function AddDealDialog({
         footer={
           <D4FootButtons
             form="add-deal-form"
-            onCancel={() => onOpenChange(false)}
             cancelDisabled={pending}
             disabled={!canSubmit || pending}
             go={pending ? "Criando…" : "Criar negócio"}
