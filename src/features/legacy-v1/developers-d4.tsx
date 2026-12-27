@@ -3,7 +3,8 @@
 /**
  * API Docs (/developers) na nova interface (D4). Sem par no protótipo: segue a moldura de
  * Configurações (`.d4-set`: menu de seções sempre visível ao lado do conteúdo, cada coluna
- * rola sozinha) e os cartões da tela irmã. O texto e os exemplos são os da clássica.
+ * rola sozinha) e os cartões da tela irmã. O texto e os exemplos são os da clássica, salvo os
+ * ajustes de exibição de `forD4` (a lista da clássica não muda).
  */
 import * as React from "react";
 import Link from "next/link";
@@ -36,13 +37,30 @@ const METHOD_TONE: Record<DevHttpMethod, D4Tone> = {
   DELETE: "danger",
 };
 
+/** Na D4, título só com a primeira maiúscula. */
+const D4_TITLE: Record<string, string> = {
+  "Limites de Requisições": "Limites de requisições",
+  "Pipelines e Etapas": "Pipelines e etapas",
+  "Códigos de Erro": "Códigos de erro",
+};
+
+/** Só exibição: títulos e o nome da tela das chaves como aparece na D4. */
+function forD4(s: DevSection): DevSection {
+  return {
+    ...s,
+    title: D4_TITLE[s.title] ?? s.title,
+    content: s.content?.replace("Configurações > Chaves de API", "Configurações › API e webhooks"),
+  };
+}
+
 export interface DevelopersD4Props {
   sections: DevSection[];
   ContentBlock: React.ComponentType<{ text: string }>;
   CodeBlock: React.ComponentType<{ code: string; language?: string }>;
 }
 
-export function DevelopersD4({ sections, ContentBlock, CodeBlock }: DevelopersD4Props) {
+export function DevelopersD4({ sections: source, ContentBlock, CodeBlock }: DevelopersD4Props) {
+  const sections = React.useMemo(() => source.map(forD4), [source]);
   const [active, setActive] = React.useState(sections[0]?.id ?? "");
   const contentRef = React.useRef<HTMLDivElement>(null);
 
@@ -106,7 +124,7 @@ export function DevelopersD4({ sections, ContentBlock, CodeBlock }: DevelopersD4
       <main ref={contentRef} className="d4-tk-page d4-k1-dv-page min-w-0 overflow-auto">
         <D4PageHeader
           as="header"
-          title="API Docs"
+          title="API docs"
           subtitle="Documentação da API do Bwipo"
           tools={<D4Cmdk />}
           primary={

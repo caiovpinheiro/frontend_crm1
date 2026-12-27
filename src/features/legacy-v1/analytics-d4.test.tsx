@@ -47,14 +47,33 @@ describe("AnalyticsD4", () => {
     expect(onTab).toHaveBeenCalledWith("b");
     const exp = screen.getByRole("button", { name: /Exportar relatório/ });
     expect(exp.getAttribute("aria-disabled")).toBe("true");
-    expect(screen.getByText(/^Exportar relatório — Dado pendente/)).toBeTruthy();
+    const why = document.getElementById(exp.getAttribute("aria-describedby") ?? "");
+    expect(why?.textContent).toBe("Dado pendente: a exportação desta tela ainda não existe.");
     expect(exp.getAttribute("title")).toMatch(/^Dado pendente/);
+    for (const badge of screen.getAllByText("Dado pendente")) {
+      expect(badge.closest("[title]")?.getAttribute("title")).toBe(why?.textContent);
+    }
     expect(screen.getByText("Total de negócios")).toBeTruthy();
     expect(screen.getByText("Conversas ativas")).toBeTruthy();
   });
 });
 
 describe("DevelopersD4", () => {
+  it("títulos só com a primeira maiúscula e o passo 1 aponta para API e webhooks", () => {
+    const sections = [
+      { id: "autenticacao", title: "Autenticação", content: "1. Acesse Configurações > Chaves de API" },
+      { id: "rate-limit", title: "Limites de Requisições" },
+      { id: "pipelines", title: "Pipelines e Etapas" },
+      { id: "erros", title: "Códigos de Erro" },
+    ];
+    render(<DevelopersD4 sections={sections} ContentBlock={({ text }) => <p>{text}</p>} CodeBlock={({ code }) => <pre>{code}</pre>} />);
+    for (const name of ["Limites de requisições", "Pipelines e etapas", "Códigos de erro"]) {
+      expect(screen.getByRole("heading", { name })).toBeTruthy();
+    }
+    expect(screen.getByText("1. Acesse Configurações › API e webhooks")).toBeTruthy();
+    expect(sections[1].title).toBe("Limites de Requisições");
+  });
+
   it("menu de seções e endpoint que abre com parâmetros", () => {
     render(
       <DevelopersD4

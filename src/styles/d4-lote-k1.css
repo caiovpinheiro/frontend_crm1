@@ -501,10 +501,16 @@
 }
 /* "Exportar relatório" desligado (dado pendente) com cara de desligado. */
 .ui-d4 .d4-k1-an-page .d4-ph-do > .d4-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
-/* Sem mouse não há `title`: o motivo aparece escrito no celular e em telas de toque. */
-.ui-d4 .d4-k1-an-why { display: none; flex: none; margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
-@media (max-width: 760px), (pointer: coarse) {
-  .ui-d4 .d4-k1-an-why { display: block; }
+/* Selo "Dado pendente": junto do botão; no celular, embaixo da data. */
+.ui-d4 .d4-k1-an-pend { display: inline-flex; flex: none; align-self: center; }
+.ui-d4 .d4-k1-an-why { display: none; flex: none; }
+/* Com o selo no cabeçalho, o ⌘K encurta para nada passar da borda nem quebrar o título. */
+@media (min-width: 1101px) and (max-width: 1439px) {
+  .ui-d4 .d4-k1-an-page .d4-ph-do > .d4-ix-cmdk { flex-basis: 200px; width: 200px; }
+}
+@media (max-width: 760px) {
+  .ui-d4 .d4-k1-an-pend { display: none; }
+  .ui-d4 .d4-k1-an-why { display: flex; }
 }
 @media (max-width: 1023px) {
   /* Largura média: o ⌘K vira só a lupa (como o cabeçalho faz em ≥ 1280 sem espaço), em vez de cortar o texto. */

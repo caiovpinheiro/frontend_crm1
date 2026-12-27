@@ -8,7 +8,7 @@
 import * as React from "react";
 import { IconDots, IconDownload } from "@tabler/icons-react";
 
-import { D4Kpi, D4Menu, D4Period, D4Select, type D4PeriodValue, type D4Tone } from "@/components/crm/d4";
+import { D4Badge, D4Kpi, D4Menu, D4Period, D4Select, type D4PeriodValue, type D4Tone } from "@/components/crm/d4";
 import { METRICS, type DashboardMetrics } from "@/components/analytics/metric-cards";
 import type { D4PeriodPresetKey } from "@/components/crm/d4/d4-period-presets";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
@@ -18,6 +18,15 @@ import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { periodLong } from "./reports-d4";
 
 export const ANALYTICS_PENDING_EXPORT = "Dado pendente: a exportação desta tela ainda não existe.";
+
+/** Selo do Exportar desligado; o motivo vai no `title` (e no texto lido pelo botão). */
+function PendingExportBadge({ className }: { className: string }) {
+  return (
+    <span className={className} title={ANALYTICS_PENDING_EXPORT}>
+      <D4Badge tone="warning">Dado pendente</D4Badge>
+    </span>
+  );
+}
 
 export interface AnalyticsD4Tab {
   id: string;
@@ -72,26 +81,32 @@ export function AnalyticsD4(p: AnalyticsD4Props) {
           primary={
             p.exportPending ? (
               // Mesmo desligado do "Corrigir" de Modelos de mensagem: segue focável, com o motivo.
-              <button
-                type="button"
-                className="d4-btn d4-tk-new"
-                aria-disabled="true"
-                title={ANALYTICS_PENDING_EXPORT}
-                aria-describedby="d4-k1-an-why"
-                onClick={(e) => e.preventDefault()}
-              >
-                <IconDownload aria-hidden />
-                <span>
-                  Exportar relatório<span className="d4-sr"> (indisponível)</span>
-                </span>
-              </button>
+              <>
+                <PendingExportBadge className="d4-k1-an-pend" />
+                <button
+                  type="button"
+                  className="d4-btn d4-tk-new"
+                  aria-disabled="true"
+                  title={ANALYTICS_PENDING_EXPORT}
+                  aria-describedby="d4-k1-an-why"
+                  onClick={(e) => e.preventDefault()}
+                >
+                  <IconDownload aria-hidden />
+                  <span>
+                    Exportar relatório<span className="d4-sr"> (indisponível)</span>
+                  </span>
+                </button>
+              </>
             ) : undefined
           }
         />
         {p.exportPending ? (
-          <p className="d4-k1-an-why" id="d4-k1-an-why">
-            Exportar relatório — {ANALYTICS_PENDING_EXPORT}
-          </p>
+          <>
+            <span className="d4-sr" id="d4-k1-an-why">
+              {ANALYTICS_PENDING_EXPORT}
+            </span>
+            <PendingExportBadge className="d4-k1-an-why" />
+          </>
         ) : null}
         <div className="d4-rp-bar">
           {p.tabs.length > 1 ? (
