@@ -10,9 +10,23 @@ import { D4Input } from "@/components/crm/d4/d4-field";
 import type { TagWithCountDto } from "@/features/directory-v2/api";
 import { createTag } from "@/features/inbox-v2/api";
 
-export function ContactTagsD4({ availableTags, selectedIds, onChange, disabled }: {
+/**
+ * Quais tags aparecem: as já gravadas no contato primeiro, depois as demais até o limite.
+ * Uma tag marcada nunca fica de fora, mesmo passando do limite. A ordem só depende do que
+ * está gravado, para a pílula não pular de lugar ao marcar ou desmarcar.
+ */
+export function visibleContactTags<T extends { id: string }>(available: T[], savedIds: string[], selectedIds: string[], limit = 40): T[] {
+  const saved = new Set(savedIds);
+  const selected = new Set(selectedIds);
+  const ordered = [...available.filter((t) => saved.has(t.id)), ...available.filter((t) => !saved.has(t.id))];
+  return ordered.filter((t, i) => i < limit || selected.has(t.id) || saved.has(t.id));
+}
+
+export function ContactTagsD4({ availableTags, selectedIds, savedIds = [], onChange, disabled }: {
   availableTags: TagWithCountDto[];
   selectedIds: string[];
+  /** Tags que o contato já tem (vêm primeiro). */
+  savedIds?: string[];
   onChange: (next: (prev: string[]) => string[]) => void;
   disabled?: boolean;
 }) {
@@ -49,7 +63,7 @@ export function ContactTagsD4({ availableTags, selectedIds, onChange, disabled }
       <legend className="d4-fld-label">Tags{selectedIds.length > 0 ? ` (${selectedIds.length})` : ""}</legend>
       <div className="d4-cf-chips">
         {availableTags.length === 0 ? <span className="d4-meta">Nenhuma tag ainda. Crie a primeira abaixo.</span> : null}
-        {availableTags.slice(0, 40).map((t) => (
+        {visibleContactTags(availableTags, savedIds, selectedIds).map((t) => (
           <button key={t.id} type="button" className="d4-chip" aria-pressed={selected.has(t.id)} onClick={() => onChange((prev) => (prev.includes(t.id) ? prev.filter((id) => id !== t.id) : [...prev, t.id]))}>
             <i className="d4-cf-dot" style={{ background: t.color ?? "var(--primary)" }} aria-hidden />
             <span>{t.name}</span>

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-// Código movido de `contacts/client-page`: a clássica usa estes ícones e tem de ficar igual.
+import { IconChevronDown } from "@tabler/icons-react";
+// Código movido de `contacts/client-page`: a clássica usa estes ícones (lucide) e tem de ficar
+// com o mesmo desenho; o lint só aceita tabler em arquivo novo.
 // eslint-disable-next-line no-restricted-imports
 import { Building2, Check, Search, X } from "lucide-react";
 
@@ -34,13 +36,19 @@ export function CompanyPicker({ valueId, valueName, onChange }: {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className={cn(formControlClass, "flex w-full items-center justify-start gap-2 px-3 text-left outline-none focus:border-primary focus:ring-2 focus:ring-primary/20")}
+        className={cn(formControlClass, "flex w-full items-center justify-start gap-2 px-3 text-left outline-none focus:border-primary focus:ring-2 focus:ring-primary/20", d4 && "d4-jan-picker")}
       >
-        {valueName ? (
+        {d4 ? (
+          // Nova interface: campo cinza com o nome e a seta, como o "Empresa" do protótipo.
+          <>
+            <span className="d4-jan-picker-v">{valueName ?? "Sem empresa"}</span>
+            {valueName && valueId ? null : <IconChevronDown size={16} aria-hidden />}
+          </>
+        ) : valueName ? (
           <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-[13px] text-foreground">
             <Building2 className="size-3.5 shrink-0 text-primary" />
             <span className="truncate">{valueName}</span>
-            {valueId && !d4 ? (
+            {valueId ? (
               <span
                 role="button"
                 tabIndex={0}

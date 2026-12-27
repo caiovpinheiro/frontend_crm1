@@ -7,11 +7,13 @@ import { toast } from "sonner";
 import {
   IconAlertTriangle,
   IconBolt,
+  IconCircleCheck,
   IconCopy,
   IconFileText,
   IconSend,
   IconStar,
   IconStarFilled,
+  IconTemplate,
 } from "@tabler/icons-react";
 
 import { apiUrl } from "@/lib/api";
@@ -20,6 +22,8 @@ import { ButtonGlass } from "@/components/crm/button-glass";
 import { InputGlass } from "@/components/crm/input-glass";
 import { D4Badge } from "@/components/crm/d4/d4-deal-pieces";
 import { D4PickSearch } from "@/components/crm/janelas-d4/pick-list";
+import { D4State } from "@/components/crm/d4/d4-state";
+import { fetchTemplates } from "@/features/campaigns/api";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { FormDialog } from "@/components/ui/form-dialog";
@@ -255,21 +259,27 @@ function TemplateRowD4({
   conversationId,
   selected,
   favorite,
+  approved,
   onToggleFavorite,
   onSelect,
-}: Parameters<typeof TemplateCard>[0]) {
+}: Parameters<typeof TemplateCard>[0] & { approved: boolean }) {
   const prior = usePriorSend(conversationId, tpl.metaTemplateName ?? tpl.name);
   const meta = categoryMeta(tpl.category);
   return (
     <div className="d4-jan-tplrow" data-selected={selected}>
       <button type="button" aria-pressed={selected} className="d4-jan-row" onClick={onSelect}>
         <span className="d4-jan-tplic" aria-hidden>
-          <IconFileText size={18} />
+          <IconTemplate size={20} />
         </span>
         <span className="d4-jan-row-t">
           <b>{tpl.name}</b>
           <span>{[meta?.label, tpl.language].filter(Boolean).join(" · ")}</span>
           {tpl.body ? <span className="d4-jan-body">{tpl.body}</span> : null}
+          {approved ? (
+            <D4Badge tone="success" icon={<IconCircleCheck aria-hidden />}>
+              Aprovado
+            </D4Badge>
+          ) : null}
           {prior ? (
             <D4Badge tone="warning" icon={<IconAlertTriangle aria-hidden />}>
               {`${prior.repliedAt ? "Respondido" : "Enviado"} em ${fmtDate(prior.sentAt)} por ${prior.author}`}
@@ -332,6 +342,17 @@ export function TemplatePickerList({
     staleTime: 30_000,
   });
   const favorites = useMemo(() => favoriteMetaIds(shortcutsQ.data), [shortcutsQ.data]);
+  // Nova interface: o selo "Aprovado" só aparece no modelo que a lista de aprovados da Meta confirma
+  // (a lista do agente não traz a situação). Se ela falhar, a linha fica sem selo.
+  const approvedQ = useQuery({
+    queryKey: ["whatsapp-templates", "approved", channelId ?? "default"],
+    queryFn: () => fetchTemplates(channelId),
+    enabled: d4 && !!conversationId,
+    staleTime: 5 * 60_000,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  const approvedIds = useMemo(() => new Set((approvedQ.data ?? []).map((t) => t.id)), [approvedQ.data]);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -412,6 +433,7 @@ export function TemplatePickerList({
                 tpl={tpl}
                 conversationId={conversationId}
                 selected={selectedId === tpl.id}
+                approved={!!tpl.metaTemplateId && approvedIds.has(tpl.metaTemplateId)}
                 favorite={favorites.has(tpl.metaTemplateId?.trim() ?? "")}
                 onToggleFavorite={() => toggleFavorite(tpl)}
                 onSelect={() => onSelect(tpl)}
@@ -647,13 +669,12 @@ export function WhatsappTemplatePickerModal({
                   </button>
                 </>
               ) : (
-                <>
-                  <span className="d4-jan-tplic" aria-hidden>
-                    <IconFileText size={20} />
-                  </span>
-                  <p className="d4-jan-label">Escolha um template</p>
-                  <p>A prévia aparece aqui.</p>
-                </>
+                <D4State
+                  icon={IconTemplate}
+                  headingLevel={3}
+                  title="Escolha um template"
+                  text={who ? `A prévia aparece aqui, com o nome de ${who} preenchido.` : "A prévia aparece aqui."}
+                />
               )}
             </div>
           </div>

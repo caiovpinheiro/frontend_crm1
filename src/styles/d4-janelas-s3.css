@@ -181,3 +181,38 @@
 .ui-d4 .d4-jan-cityuf { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 8px; }
 /* "Marcar como perdido": ícone do cabeçalho em cinza, como no protótipo. */
 .ui-d4 [data-d4-part="dlg-ic"]:has(.d4-jan-ic-neutral) { background: var(--muted); color: var(--muted-foreground); }
+
+/* "Marcar como perdido" e "Aplicar a": cartões do protótipo (.c1-opt): 48 px, bolinha à esquerda,
+   8 px entre o rótulo e os cartões e 16 px entre os blocos. */
+.ui-d4 .d4-jan-stack.d4-jan-loose { gap: 16px; }
+.ui-d4 .d4-jan-opts > .d4-fld-label { margin-bottom: 8px; }
+.ui-d4 .d4-jan-opts .d4-opt { min-height: 48px; padding: 12px 14px; }
+.ui-d4 .d4-jan-opts .d4-opt-title { font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-jan-opts .d4-opt-mark { order: -1; }
+
+/* Empresa do contato: campo cinza, como os outros. */
+.ui-d4 .d4-jan-picker.d4-jan-picker.d4-jan-picker { height: var(--d-control); min-height: var(--d-control); padding: 0 14px; border: 0; border-radius: 14px; background: var(--d-field); box-shadow: none; color: var(--foreground); font: var(--d-type-body); }
+.ui-d4 .d4-jan-picker > .d4-jan-picker-v { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-jan-picker > svg { flex: none; }
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-jan-picker.d4-jan-picker.d4-jan-picker { min-height: 44px; }
+}
+
+/* Tags e "Adicionar" dentro da janela: fundo de campo (branco sobre branco sumia). */
+.ui-d4 .d4-cf-tags .d4-chip:not([aria-pressed="true"]) { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-cf-newtag > .d4-btn { background: var(--d-field); box-shadow: none; }
+
+/* Selo ao lado do rótulo sem empurrar o campo para baixo do vizinho. */
+.ui-d4 .d4-jan-pend > * { height: 18px; min-height: 0; padding-block: 0; }
+.ui-d4 .d4-jan-picker.d4-jan-picker.d4-jan-picker:has(+ .d4-jan-unlink) { padding-right: 40px; }
+
+/* Novo negócio: Contato e Empresa lado a lado (o trilho na altura do campo) e o bloco de obrigatórios. */
+.ui-d4 .d4-jan-duo .d4-seg.d4-jan-seg { height: var(--d-control); }
+.ui-d4 .d4-jan-duo .d4-seg-item { padding: 0 4px; }
+.ui-d4 .d4-jan-duo .d4-fld-label { min-height: 18px; }
+.ui-d4 .d4-jan-block { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.ui-d4 .d4-jan-link { color: var(--primary-text); text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-jan-duo .d4-seg.d4-jan-seg { height: 52px; }
+}
+.ui-d4 .d4-jan-preview[data-empty="true"] { padding: 0; background: transparent; }

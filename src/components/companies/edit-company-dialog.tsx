@@ -76,21 +76,38 @@ export function EditCompanyDialog({
     e.preventDefault();
     const n = name.trim();
     if (!n || !company) return;
-    updateMut.mutate({
-      id: company.id,
-      body: {
-        name: n,
-        size: cnpj.trim() || null,
-        phone: normalizePhone(phone) ?? (phone.trim() || null),
-        domain: email.trim() || null,
-        cep: cep.trim() || null,
-        city: city.trim() || null,
-        state: uf.trim() || null,
-        address: address.trim() || null,
-        // Só a nova interface edita o segmento, e só quando ele muda.
-        ...(d4 && industry !== (company.industry ?? "") ? { industry: industry.trim() || null } : {}),
-      },
-    }, {
+    const body = {
+      name: n,
+      size: cnpj.trim() || null,
+      phone: normalizePhone(phone) ?? (phone.trim() || null),
+      domain: email.trim() || null,
+      cep: cep.trim() || null,
+      city: city.trim() || null,
+      state: uf.trim() || null,
+      address: address.trim() || null,
+    };
+    let send: Partial<typeof body> & { industry?: string | null } = body;
+    if (d4) {
+      // Nova interface: só vai o que a pessoa mudou (o `PUT` aceita parcial). O segmento só existe aqui.
+      const before: Record<keyof typeof body, [string, string]> = {
+        name: [name, company.name],
+        size: [cnpj, company.size ?? ""],
+        phone: [phone, company.phone ?? ""],
+        domain: [email, company.domain ?? ""],
+        cep: [cep, company.cep ?? ""],
+        city: [city, company.city ?? ""],
+        state: [uf, company.state ?? ""],
+        address: [address, company.address ?? ""],
+      };
+      send = Object.fromEntries(Object.entries(body).filter(([k]) => before[k as keyof typeof body][0] !== before[k as keyof typeof body][1]));
+      if (industry !== (company.industry ?? "")) send.industry = industry.trim() || null;
+      // Nada mudou: fecha sem chamar (o servidor recusa corpo vazio).
+      if (Object.keys(send).length === 0) {
+        onClose();
+        return;
+      }
+    }
+    updateMut.mutate({ id: company.id, body: send }, {
       onSuccess: () => { toast.success("Empresa atualizada."); onSaved?.(); onClose(); },
     });
   }

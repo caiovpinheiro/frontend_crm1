@@ -411,7 +411,7 @@ export function TabulationDialog({
           />
           <DialogFooter>
             <D4FootButtons
-              cancel={optional ? "Cancelar" : "Fechar"}
+              cancel="Cancelar"
               onCancel={() => onOpenChange(false)}
               cancelDisabled={submitting}
               go={submitting ? "Salvando…" : mode === "follow_up" ? "Acompanhar" : "Encerrar conversa"}

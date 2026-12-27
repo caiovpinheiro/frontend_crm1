@@ -331,7 +331,7 @@ export function BulkEditFieldsDialog({ open, onOpenChange, dealIds, onEnqueued, 
       >
         <div className="d4-cf" onClick={(e) => e.stopPropagation()}>
           {scopeContext ? (
-            <D4OptionGroup legend="Aplicar a">
+            <D4OptionGroup className="d4-jan-opts" legend="Aplicar a">
               {scopes.map((s) => (
                 <D4OptionCard key={s.mode} name="d4-bulk-scope" title={s.label} checked={scopeMode === s.mode} onChange={() => setScopeMode(s.mode)} />
               ))}

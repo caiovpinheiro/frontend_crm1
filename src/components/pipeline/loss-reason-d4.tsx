@@ -85,7 +85,7 @@ export function LossReasonDialogD4({
         />
       }
     >
-      <div className="d4-jan-stack" onClick={(e) => e.stopPropagation()}>
+      <div className="d4-jan-stack d4-jan-loose" onClick={(e) => e.stopPropagation()}>
         {summary ? (
           <div className="d4-jan-sum">
             <span className="d4-jan-sum-ic" aria-hidden>
@@ -101,7 +101,7 @@ export function LossReasonDialogD4({
 
         {reasons.length > 0 ? (
           <>
-            <D4OptionGroup legend="Por que o negócio foi perdido?" hint={required ? undefined : "Opcional."}>
+            <D4OptionGroup className="d4-jan-opts" legend="Por que o negócio foi perdido?" hint={required ? undefined : "Opcional."}>
               {reasons.map((r) => option(r.label, r.label))}
               {allowOther ? option("__other__", "Outro…") : null}
             </D4OptionGroup>

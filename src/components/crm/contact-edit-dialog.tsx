@@ -226,6 +226,7 @@ export function ContactEditDialog({
             <ContactTagsD4
               availableTags={availableTags}
               selectedIds={tagIds}
+              savedIds={currentTagIds}
               disabled={!detail}
               onChange={(next) => setTagPick((prev) => next(prev ?? currentTagIds))}
             />
