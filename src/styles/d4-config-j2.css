@@ -362,3 +362,47 @@
   .ui-d4 .d4-j2-tbl .d4-j2-qr > tbody > tr > td.d4-stbl-act > .d4-btn:first-child { grid-column: 2; background: transparent; box-shadow: none; }
   .ui-d4 .d4-j2-tbl .d4-j2-qr > tbody > tr > td.d4-stbl-act > :last-child { grid-column: 3; justify-self: end; }
 }
+/* Templates do WhatsApp (protótipo s2-tpl) */
+.ui-d4 .d4-j2-tplmeta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 4px; }
+.ui-d4 .d4-j2-tplmeta .d4-j2-tplch { width: auto; min-width: 0; }
+.ui-d4 .d4-j2-tplmeta .d4-j2-tplch .d4-fld-ctl,
+.ui-d4 .d4-j2-tplmeta .d4-j2-tplch[role="combobox"] { height: 28px; min-height: 28px; padding: 0 8px; background: transparent; font: inherit; color: inherit; }
+.ui-d4 .d4-j2-callout { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-radius: 14px; background: var(--status-danger-soft); }
+.ui-d4 .d4-j2-callout > svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--status-danger-fg); }
+.ui-d4 .d4-j2-callb { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.ui-d4 .d4-j2-callt { margin: 0; font: 600 0.875rem/1.25rem var(--font-sans); color: var(--status-danger-fg); }
+.ui-d4 .d4-j2-callx { margin: 0; font: var(--d-type-body); color: var(--foreground); }
+.ui-d4 .d4-j2-calla { display: flex; flex: none; align-items: center; gap: 8px; }
+.ui-d4 .d4-j2-tpls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-j2-tpl { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 20px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-j2-tpltop { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.ui-d4 .d4-j2-tplt { flex: 1 1 160px; min-width: 0; display: grid; gap: 4px; }
+.ui-d4 .d4-j2-tplt .d4-meta { margin: 0; }
+.ui-d4 .d4-j2-tpln { margin: 0; font: 600 0.9375rem/1.375rem var(--font-sans); }
+.ui-d4 .d4-j2-code { display: inline-block; padding: 2px 8px; border-radius: 8px; background: var(--d-field); color: var(--foreground); font-family: var(--font-mono); font-size: 0.8125rem; line-height: 1.25rem; overflow-wrap: anywhere; }
+.ui-d4 .d4-j2-badge { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: 999px; font: 500 0.75rem/1rem var(--font-sans); white-space: nowrap; }
+.ui-d4 .d4-j2-badge > svg { width: 14px; height: 14px; }
+.ui-d4 .d4-j2-badge[data-tone="success"] { background: var(--status-success-soft); color: var(--status-success-fg); }
+.ui-d4 .d4-j2-badge[data-tone="warning"] { background: var(--status-warning-soft); color: var(--status-warning-fg); }
+.ui-d4 .d4-j2-badge[data-tone="danger"] { background: var(--status-danger-soft); color: var(--status-danger-fg); }
+.ui-d4 .d4-j2-badge[data-tone="neutral"] { background: var(--status-neutral-soft); color: var(--status-neutral-fg); }
+.ui-d4 .d4-j2-tplbody { margin: 0; padding: 12px 14px; border-radius: 18px; border-bottom-right-radius: 6px; background: var(--card); font: var(--d-type-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ui-d4 .d4-j2-var { padding: 0 4px; border-radius: 6px; background: var(--d-selected); color: var(--primary-text, var(--primary)); font-weight: 500; }
+.ui-d4 .d4-j2-reason { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 12px; background: var(--status-danger-soft); }
+.ui-d4 .d4-j2-reason > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--status-danger-fg); }
+.ui-d4 .d4-j2-reason > div { display: grid; gap: 2px; min-width: 0; font: var(--d-type-body); }
+.ui-d4 .d4-j2-reason strong { color: var(--status-danger-fg); font-weight: 600; }
+.ui-d4 .d4-j2-tplnote { display: flex; align-items: center; gap: 6px; margin: 0; }
+.ui-d4 .d4-j2-tplnote > svg { width: 14px; height: 14px; }
+.ui-d4 .d4-j2-tplcrm { margin: 0; }
+.ui-d4 .d4-j2-tplact { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.ui-d4 .d4-j2-tplact > .d4-j2-spacer { flex: 1 1 auto; }
+.ui-d4 .d4-j2-tplfilt { margin: 0; }
+.ui-d4 .d4-j2-link { padding: 0; border: 0; background: none; color: var(--primary-text, var(--primary)); font: inherit; text-decoration: underline; cursor: pointer; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-j2-tpls { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-j2-tpl { padding: 16px; }
+  .ui-d4 .d4-j2-callout { flex-wrap: wrap; }
+  .ui-d4 .d4-j2-calla { width: 100%; justify-content: flex-end; }
+  .ui-d4 .d4-j2-tplact > .d4-btn { min-height: 44px; }
+}

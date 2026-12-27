@@ -48,6 +48,8 @@ import {
   HubToolbar,
 } from "./message-models/hub-ui";
 import { categoryChangedByMeta, categoryChangeWarning } from "./template-category-change";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { WaTemplatesListD4 } from "@/app/(app)/settings/message-models/wa-templates-list-d4";
 
 const TPL_GRID_COLS =
   "minmax(240px,1.6fr) 160px 84px 150px 150px 100px 84px 120px";
@@ -491,6 +493,7 @@ export default function WhatsappMetaTemplatesPageWrapper({ embedded = false }: {
 }
 
 function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean }) {
+  const d4 = useUiD4Active();
   const queryClient = useQueryClient();
   const confirmDialog = useConfirm();
   const router = useRouter();
@@ -1069,6 +1072,32 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
     }
   }
 
+  /** Mesmo cálculo do `saveConfig` da linha clássica, para a lista da nova interface. */
+  function saveConfigFor(row: MetaTemplateRow, patch: Partial<{ label: string; agentEnabled: boolean }>) {
+    const cfg = configByMetaId.get(row.id);
+    const analysis = analyzeTemplateComponents(Array.isArray(row.components) ? row.components : undefined, {
+      parameterFormat: row.parameter_format,
+    });
+    const bodyTxt = extractBodyText(row.components);
+    const headerTxt = extractHeaderText(row.components);
+    const prevVars = Array.isArray(cfg?.operatorVariables) ? (cfg!.operatorVariables as OperatorVariableMeta[]) : undefined;
+    configMutation.mutate({
+      metaTemplateId: row.id,
+      metaTemplateName: row.name,
+      label: patch.label ?? cfg?.label ?? "",
+      agentEnabled: patch.agentEnabled ?? cfg?.agentEnabled ?? false,
+      language: row.language ?? "pt_BR",
+      category: row.category ?? null,
+      bodyPreview: bodyTxt,
+      hasButtons: analysis.hasButtons,
+      buttonTypes: analysis.buttonTypes,
+      hasVariables: analysis.hasVariables,
+      flowAction: analysis.flowAction,
+      flowId: analysis.flowId,
+      operatorVariables: mergeOperatorVariables(bodyTxt, prevVars, headerTxt),
+    });
+  }
+
   function submitJson() {
     let parsed: Record<string, unknown>;
     try {
@@ -1091,6 +1120,35 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
         </Link>
       )}
 
+      {d4 ? (
+        <WaTemplatesListD4
+          rows={rows}
+          loading={isLoading && Boolean(channelId)}
+          error={isError ? (error instanceof Error ? error.message : "Erro ao falar com a Meta.") : null}
+          fetching={isFetching}
+          channels={metaChannels.map((c: ApiChannel) => ({ id: c.id, label: formatMetaChannelLabel(c) }))}
+          channelId={channelId}
+          onChannel={setChannelId}
+          showHidden={showHidden}
+          hiddenCount={hiddenCount}
+          onToggleHidden={() => setShowHidden((v) => !v)}
+          configFor={(id) => configByMetaId.get(id)}
+          onRefresh={() => void refetch()}
+          onCreate={() => setCreateOpen(true)}
+          onClone={metaChannels.length > 1 ? openCloneDialog : null}
+          onOpen={(row) => setPreviewRow(row as MetaTemplateRow)}
+          onSaveLabel={(row, label) => saveConfigFor(row as MetaTemplateRow, { label })}
+          onToggleAgent={(row) => saveConfigFor(row as MetaTemplateRow, { agentEnabled: !configByMetaId.get(row.id)?.agentEnabled })}
+          onCopyId={(row) => {
+            void navigator.clipboard.writeText(row.id);
+            toast.message("ID copiado");
+          }}
+          onHide={(row) => void hideTemplateWithUsageCheck(row as MetaTemplateRow)}
+          onUnhide={(row) => hideMutation.mutate({ metaTemplateId: row.id, metaTemplateName: row.name, hidden: false })}
+          onDelete={(row) => void handleDeleteTemplate(row as MetaTemplateRow)}
+        />
+      ) : (
+      <>
       <HubSubHeader
         tone="success"
         icon={<MessageCircle className="size-[22px]" />}
@@ -1532,6 +1590,8 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
           </div>
         )}
       </HubPanel>
+      </>
+      )}
 
       <FormDialog
         open={createOpen}
