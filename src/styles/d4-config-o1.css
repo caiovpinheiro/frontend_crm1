@@ -1,0 +1,109 @@
+/*
+ * Configurações, parte O1 (Tabulações e Contas de e-mail) na nova interface.
+ * Nenhuma das duas existe no protótipo: medidas de d4-s2.css (`.s2-item`,
+ * `.s2-setrow`, `.s2-add`, `.s2-search`, `.s2-tbl`). Mesmas regras da catraca de
+ * d4-pieces.css: seletor começa em `.ui-d4 `, só classes `.d4-`, só `--d4-*`.
+ */
+
+.ui-d4 .d4-o1-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.ui-d4 .d4-o1-page .d4-scard-acts > .d4-btn-primary { height: var(--d-control); font: 600 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-o1-page .d4-scard .d4-btn:not(.d4-btn-primary):not([data-variant]) { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-o1-page .d4-scard .d4-btn:not(.d4-btn-primary):not([data-variant]):hover { background: var(--d-field-hover); }
+.ui-d4 .d4-o1-page .d4-scard-acts .d4-btn > svg, .ui-d4 .d4-o1-add > .d4-btn > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-o1-refresh:disabled { opacity: 0.5; cursor: default; }
+.ui-d4 .d4-o1-page > .d4-scard > .d4-search { flex: none; width: 100%; max-width: 360px; background: var(--d-field); box-shadow: none; }
+
+/* ── Tabulações: departamento, sempre à vista ── */
+.ui-d4 .d4-o1-deps { display: grid; gap: 10px; min-width: 0; }
+.ui-d4 .d4-o1-deps > .d4-meta { margin: 0; }
+.ui-d4 .d4-o1-deps strong { color: var(--foreground); font-weight: 600; }
+.ui-d4 .d4-o1-deplist { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.ui-d4 .d4-o1-dep { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 36px; padding: 0 14px 0 12px; border: 0; border-radius: var(--radius-pill); background: var(--d-field); color: var(--foreground); font: var(--d-type-label); cursor: pointer; }
+.ui-d4 .d4-o1-dep > svg { flex: none; }
+.ui-d4 .d4-o1-dep > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-o1-dep:hover { background: var(--d-field-hover); }
+.ui-d4 .d4-o1-dep[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+.ui-d4 .d4-o1-dep:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+
+/* ── Regras (protótipo `.s2-setrow`) ── */
+.ui-d4 .d4-o1-setrow { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px; border-radius: 16px; background: var(--d-field); }
+.ui-d4 .d4-o1-setrow-t { display: grid; flex: 1 1 260px; gap: 2px; min-width: 0; }
+.ui-d4 .d4-o1-setrow .d4-fld-rowtxt > label { font: var(--d-type-label); }
+.ui-d4 .d4-o1-setrow > .d4-o1-auto { flex: 0 1 320px; width: 320px; background: var(--card); }
+
+/* ── Árvore (protótipo `.s2-item`) ── */
+.ui-d4 .d4-o1-tree { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-o1-kids { display: grid; gap: 8px; margin: 8px 0 0 23px; padding: 0 0 0 16px; border-left: 1px solid var(--d-divider); list-style: none; }
+.ui-d4 .d4-o1-node { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px 10px 8px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-o1-mark { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--muted-foreground); }
+.ui-d4 .d4-o1-mark > svg { width: 18px; height: 18px; }
+.ui-d4 button.d4-o1-mark { position: relative; background: var(--d-tile); color: var(--d-tile-fg); cursor: pointer; }
+.ui-d4 button.d4-o1-mark:hover { background: var(--d-chrome-active-bg); }
+.ui-d4 button.d4-o1-mark:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 button.d4-o1-mark[aria-expanded="true"] > svg { transform: rotate(90deg); }
+.ui-d4 .d4-o1-node-t { display: grid; gap: 2px; min-width: 0; }
+.ui-d4 .d4-o1-name { font: var(--d-type-label); overflow-wrap: anywhere; }
+.ui-d4 .d4-o1-node[data-d4-off] .d4-o1-name { color: var(--muted-foreground); }
+.ui-d4 .d4-o1-node-act { display: inline-flex; align-items: center; gap: 4px; }
+.ui-d4 .d4-o1-node-act > .d4-sw { margin: 0 6px; }
+.ui-d4 .d4-o1-edit { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.ui-d4 .d4-o1-edit > .d4-fld-ctl { background: var(--card); }
+.ui-d4 .d4-o1-child { display: flex; align-items: center; gap: 8px; margin: 8px 0 0 23px; padding-left: 16px; border-left: 1px solid var(--d-divider); }
+.ui-d4 .d4-o1-child > .d4-fld-ctl { flex: 1 1 0; max-width: 420px; }
+.ui-d4 .d4-o1-child > .d4-btn { height: var(--d-control); }
+
+/* ── Novo item no fim da lista (protótipo `.s2-add`) ── */
+.ui-d4 .d4-o1-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; }
+.ui-d4 .d4-o1-add > .d4-btn { height: var(--d-control); padding: 0 18px; font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-o1-add > .d4-btn:disabled, .ui-d4 .d4-o1-child > .d4-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Janela Nova tabulação ── */
+.ui-d4 .d4-o1-drafts { display: grid; gap: 10px; margin-top: 16px; }
+.ui-d4 .d4-o1-drafts-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.ui-d4 .d4-o1-drafts-h > .d4-flabel { margin: 0; }
+.ui-d4 .d4-o1-drafts-h > .d4-btn { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-o1-drafts-h > .d4-btn:hover { background: var(--d-field-hover); }
+.ui-d4 .d4-o1-note { margin: 0; padding: 14px 16px; border-radius: 16px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-o1-draft { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-o1-draft > .d4-badge { flex: none; }
+.ui-d4 .d4-o1-draft > .d4-fld-ctl { flex: 1 1 0; background: var(--card); }
+
+/* ── Dashboard de tabulações: filtros e a dupla de blocos ── */
+.ui-d4 .d4-o1-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ui-d4 .d4-o1-filters .d4-o1-period { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-o1-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; }
+
+@media (max-width: 1100px) {
+  .ui-d4 .d4-o1-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ui-d4 .d4-o1-duo { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .ui-d4 .d4-o1-page .d4-scard-acts:has(> .d4-btn-primary) { width: 100%; margin-left: 0; }
+  .ui-d4 .d4-o1-page .d4-search-clear { position: relative; }
+  .ui-d4 .d4-o1-page .d4-search-clear::before { content: ""; position: absolute; inset: -10px; }
+  .ui-d4 .d4-o1-page .d4-scard-acts > .d4-btn-primary { flex: 1 1 auto; height: 44px; }
+  .ui-d4 .d4-o1-page > .d4-scard > .d4-search { max-width: none; height: 44px; }
+  .ui-d4 .d4-o1-dep { min-height: 44px; }
+  .ui-d4 .d4-o1-setrow:not(.d4-fld-row) { flex-direction: column; align-items: stretch; gap: 12px; }
+  .ui-d4 .d4-o1-setrow-t { flex: none; }
+  .ui-d4 .d4-o1-setrow > .d4-o1-auto { flex: none; width: 100%; min-height: 44px; }
+  .ui-d4 .d4-o1-kids { margin-left: 8px; padding-left: 8px; }
+  .ui-d4 .d4-o1-child { flex-wrap: wrap; margin-left: 8px; padding-left: 8px; }
+  .ui-d4 .d4-o1-child > .d4-fld-ctl { flex: 1 1 100%; max-width: none; }
+  .ui-d4 .d4-o1-child > .d4-btn { min-height: 44px; }
+  .ui-d4 .d4-o1-child > .d4-btn:not([data-variant]) { flex: 1 1 0; }
+  .ui-d4 .d4-o1-node { grid-template-columns: auto minmax(0, 1fr); gap: 4px 8px; padding: 10px 8px; }
+  .ui-d4 .d4-o1-node-act { grid-column: 1 / -1; justify-content: flex-end; }
+  .ui-d4 .d4-o1-sw { position: relative; margin: 0 12px; }
+  .ui-d4 .d4-o1-sw::before { content: ""; position: absolute; inset: -12px -6px; }
+  .ui-d4 button.d4-o1-mark { width: 44px; height: 44px; }
+  .ui-d4 .d4-o1-mark { width: 44px; }
+  .ui-d4 .d4-o1-add { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-o1-add > .d4-btn { height: 44px; }
+  .ui-d4 .d4-o1-drafts-h > .d4-btn { min-height: 44px; }
+  .ui-d4 .d4-o1-draft { flex-wrap: wrap; justify-content: flex-end; }
+  .ui-d4 .d4-o1-draft > .d4-badge { margin-right: auto; order: -2; }
+  .ui-d4 .d4-o1-draft > .d4-fld-ctl { flex: 1 1 100%; order: 1; }
+  .ui-d4 .d4-o1-draft > .d4-btn { order: -1; }
+  .ui-d4 .d4-o1-filters { grid-template-columns: minmax(0, 1fr); }
+}
