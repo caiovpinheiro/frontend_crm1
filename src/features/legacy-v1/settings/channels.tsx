@@ -99,6 +99,15 @@ const PROVIDER_LABEL: Record<string, string> = {
   WEBCHAT: "Widget no site",
 };
 
+/** Nova interface: nomes de provedor em português, sem o nome técnico da biblioteca. */
+const PROVIDER_LABEL_D4: Record<string, string> = {
+  META_CLOUD_API: "API oficial da Meta",
+  BAILEYS_MD: "WhatsApp por QR Code",
+  META_INSTAGRAM_LOGIN: "Instagram",
+  INSTAGRAM: "Instagram",
+  WEBCHAT: "Widget no site",
+};
+
 const STATUS_LABEL: Record<string, string> = {
   CONNECTED: "Conectado",
   DISCONNECTED: "Desconectado",
@@ -122,12 +131,13 @@ function ChannelConfigHeadD4({ channel }: { channel: ApiChannel }) {
 
 /** Nova interface: Provedor, Tipo e Criado em, que saíram do cartão para o Configurar. */
 function ChannelDetailsD4({ channel }: { channel: ApiChannel }) {
-  const d = new Date(channel.createdAt);
+  const d = channel.createdAt ? new Date(channel.createdAt) : null;
+  const created = d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString("pt-BR") : null;
   return (
     <dl className="d4-cj-chdet" aria-label="Detalhes do canal">
       <div>
         <dt>Provedor</dt>
-        <dd>{PROVIDER_LABEL[channel.provider] ?? channel.provider}</dd>
+        <dd>{PROVIDER_LABEL_D4[channel.provider] ?? PROVIDER_LABEL[channel.provider] ?? channel.provider}</dd>
       </div>
       <div>
         <dt>Tipo</dt>
@@ -135,7 +145,13 @@ function ChannelDetailsD4({ channel }: { channel: ApiChannel }) {
       </div>
       <div>
         <dt>Criado em</dt>
-        <dd className="d4-num">{Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("pt-BR")}</dd>
+        {created ? (
+          <dd className="d4-num">{created}</dd>
+        ) : (
+          <dd className="d4-cj-pend" title="Dado pendente: a API não informa a data de criação deste canal.">
+            Dado pendente
+          </dd>
+        )}
       </div>
     </dl>
   );
@@ -920,7 +936,7 @@ export default function SettingsChannelsPage({
           if (!o) setWebchatChannel(null);
         }}
       >
-        <DialogContent size="xl">
+        <DialogContent size={d4 ? "lg" : "xl"}>
           {d4 && webchatChannel ? (
             <ChannelConfigHeadD4 channel={webchatChannel} />
           ) : (

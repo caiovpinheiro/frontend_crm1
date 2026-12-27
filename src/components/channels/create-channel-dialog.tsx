@@ -84,6 +84,15 @@ const TYPES: {
   },
 ];
 
+/** Nova interface: exemplo de nome conforme o tipo de canal escolhido. */
+const CHANNEL_NAME_PLACEHOLDER_D4: Record<ChannelType, string> = {
+  WHATSAPP: "Ex.: WhatsApp Vendas",
+  INSTAGRAM: "Ex.: Instagram da loja",
+  FACEBOOK: "Ex.: Página da empresa",
+  EMAIL: "Ex.: E-mail de atendimento",
+  WEBCHAT: "Ex.: Chat do site",
+};
+
 function providerForType(
   type: ChannelType,
   selected: ChannelProvider | null
@@ -578,7 +587,7 @@ export function CreateChannelDialog({
     channelType === "WHATSAPP" && effectiveProvider === "META_CLOUD_API";
 
   const sheetFooter = (
-    <div className={cn("flex w-full flex-wrap items-center gap-2", d4 && "d4-cj-chcfg")}>
+    <div className={cn("flex w-full flex-wrap items-center gap-2", d4 && "d4-cj-chcfg d4-cj-chfoot")}>
       {step > 1 ? (
         <Button
           type="button"
@@ -798,7 +807,7 @@ export function CreateChannelDialog({
                     id="ch-name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Ex.: WhatsApp Vendas"
+                    placeholder={d4 ? CHANNEL_NAME_PLACEHOLDER_D4[channelType ?? "WHATSAPP"] : "Ex.: WhatsApp Vendas"}
                   />
                 </div>
 
@@ -809,7 +818,7 @@ export function CreateChannelDialog({
                         App da empresa (messages)
                       </p>
                       <p className="text-xs text-[var(--text-muted)]">
-                        Use o App Meta da DNA. O token e o webhook precisam ser
+                        {d4 ? "Use o App Meta da sua empresa." : "Use o App Meta da DNA."} O token e o webhook precisam ser
                         do <span className="font-medium">mesmo</span> app (o
                         produto Instagram, nao outro app do Facebook). Token:
                         Instagram → API setup → Gerar token ao lado da conta
@@ -856,7 +865,7 @@ export function CreateChannelDialog({
                           showIgCrmLogin && "rotate-180",
                         )}
                       />
-                      App do CRM (provedor — nao use se o App e so da DNA)
+                      {d4 ? "App do CRM (provedor — não use se o app é só da sua empresa)" : "App do CRM (provedor — nao use se o App e so da DNA)"}
                     </button>
                     {showIgCrmLogin ? (
                       <div className="rounded-lg border bg-[var(--glass-bg-overlay)] p-3">
@@ -908,7 +917,9 @@ export function CreateChannelDialog({
                       ) : null}
                       {!facebookLogin.isConfigured ? (
                         <p className="mt-2 text-[11px] text-[var(--color-warn-text)]">
-                          App Meta nao configurado (NEXT_PUBLIC_META_APP_ID / MESSENGER_CONFIG_ID ausente).
+                          {d4
+                            ? "A conexão com o Facebook ainda não foi ativada neste ambiente. Fale com o suporte."
+                            : "App Meta nao configurado (NEXT_PUBLIC_META_APP_ID / MESSENGER_CONFIG_ID ausente)."}
                         </p>
                       ) : null}
                     </div>
@@ -1255,7 +1266,7 @@ export function CreateChannelDialog({
                 <ol className="mt-2 ml-5 list-decimal space-y-1 text-xs text-[var(--text-muted)]">
                   {channelType === "INSTAGRAM" ? (
                     <>
-                      <li>Abra o App Meta da empresa (DNA) em developers.facebook.com — o mesmo app do token</li>
+                      <li>{d4 ? "Abra o App Meta da sua empresa" : "Abra o App Meta da empresa (DNA)"} em developers.facebook.com — o mesmo app do token</li>
                       <li>Produto Instagram → Webhooks (API com login do Instagram)</li>
                       <li>Cole a Webhook URL e o Token de verificação e clique em Verificar e salvar</li>
                       <li>Assine o campo <span className="font-mono">messages</span></li>
