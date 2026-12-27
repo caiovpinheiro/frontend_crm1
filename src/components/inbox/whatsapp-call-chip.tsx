@@ -271,6 +271,10 @@ export function WhatsappCallChip({
   React.useEffect(() => {
     const cache = queryClient.getQueryCache();
     return cache.subscribe((ev) => {
+      // Só mudança de dados da lista: eventos de observador (outro componente montando
+      // um useQuery das mensagens) saem durante o render dele e o setState aqui virava
+      // "Cannot update a component while rendering a different component".
+      if (ev.type !== "added" && ev.type !== "updated" && ev.type !== "removed") return;
       const k = ev.query.queryKey;
       if (k[0] === "messages" && k[1] === conversationId) bumpMsgs((n) => n + 1);
     });

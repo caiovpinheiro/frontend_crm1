@@ -393,10 +393,18 @@ export function D4FichaField({
   );
 }
 
-/** Aviso acima das linhas: "Falta preencher: X" ou "Faltam 2: X, Y" (protótipo `.f1-alert`). Sem pendência, não aparece. */
-export function D4FichaMissingAlert({ labels }: { labels: readonly string[] }) {
+/** Aviso acima das linhas (protótipo `.f1-alert`). Painel compacto (`ix`): "Falta preencher: X" ou "Faltam 2: X, Y";
+ *  página do negócio (`side`): "1 campo obrigatório sem valor: X" ou "2 campos obrigatórios sem valor: X, Y". Sem pendência, não aparece. */
+export function D4FichaMissingAlert({ labels, variant = "ix" }: { labels: readonly string[]; variant?: "ix" | "side" }) {
   if (labels.length === 0) return null;
-  const lead = labels.length === 1 ? "Falta preencher: " : `Faltam ${labels.length}: `;
+  const lead =
+    variant === "side"
+      ? labels.length === 1
+        ? "1 campo obrigatório sem valor: "
+        : `${labels.length} campos obrigatórios sem valor: `
+      : labels.length === 1
+        ? "Falta preencher: "
+        : `Faltam ${labels.length}: `;
   return (
     <p className="d4-ficha-alert" role="status">
       <IconAlertTriangle aria-hidden />
