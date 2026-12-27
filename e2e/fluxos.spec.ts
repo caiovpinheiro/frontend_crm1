@@ -1304,19 +1304,6 @@ const plataforma: {
     janela: "Permissões da conexão",
   },
   {
-    nome: "Configuração de IA",
-    url: "/settings/ai",
-    mocks: {
-      "/api/settings/ai": { configured: true, source: "database", preview: "sk-…abcd", updatedAt: null },
-    },
-    cartao: "Chave da OpenAI",
-    abrir: async (page) => {
-      await page.getByRole("button", { name: "Mais ações de Chave da OpenAI" }).click();
-      await page.getByRole("menuitem", { name: /Remover chave/ }).click();
-    },
-    janela: "Remover a chave da OpenAI?",
-  },
-  {
     nome: "Envios proativos",
     url: "/settings/proactive-sends",
     mocks: {
@@ -1417,5 +1404,14 @@ test("Configurações › Motivos de perda: rota antiga cai no Funil", async ({ 
     await expect(page.getByRole("dialog")).toHaveCount(0);
   }
   await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações: /settings/ai leva a Agentes de IA e o menu não tem Configuração de IA", async ({ page, pageErrors }) => {
+  await page.goto("/settings/ai");
+  await expect(page).toHaveURL(/\/ai-agents-v2/);
+  await page.goto("/settings/profile");
+  await expect(page.getByRole("link", { name: /Perfil/i }).first()).toBeVisible();
+  await expect(page.locator('a[href="/settings/ai"]')).toHaveCount(0);
   expect(pageErrors).toEqual([]);
 });

@@ -520,7 +520,7 @@ export function McpHistoryD4({
 
 export function McpLoadErrorD4({ message, denied = false, onRetry }: { message: string; denied?: boolean; onRetry: () => void }) {
   return (
-    <D4SettingsCard icon={IconAlertTriangle} title="Assistentes de IA (MCP)">
+    <D4SettingsCard icon={IconPlugConnected} title="Assistentes de IA (MCP)">
       <D4State
         kind={denied ? "denied" : "error"}
         title={denied ? "Sem acesso à integração" : "Não deu para carregar a integração"}

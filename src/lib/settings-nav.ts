@@ -201,15 +201,6 @@ export const SETTINGS_NAV: SettingsNavGroup[] = [
     description: "Agentes e assistentes inteligentes",
     items: [
       {
-        id: "ai-config",
-        label: "Configuração de IA",
-        description: "Chave OpenAI e testes de conexão",
-        icon: Sparkles,
-        href: "/settings/ai",
-        allowedRoles: SO_ADMIN,
-        requiredPermission: "settings:ai",
-      },
-      {
         // Sem gate: cada usuário conecta/revoga as próprias conexões; a
         // configuração da org só aparece para `mcp:manage` (a API decide).
         id: "mcp",
