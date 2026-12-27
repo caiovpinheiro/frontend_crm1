@@ -5,6 +5,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Copy, Check, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import { getApi4ComIntegration, updateApi4ComIntegration } from "../../api/extensions";
 
@@ -19,6 +21,7 @@ export function TabIntegracao() {
   const [copied, setCopied] = useState(false);
   const [token, setToken] = useState("");
   const [gateway, setGateway] = useState("");
+  const d4 = useUiD4Active();
 
   useEffect(() => {
     if (data?.gateway) setGateway(data.gateway);
@@ -53,6 +56,79 @@ export function TabIntegracao() {
     void navigator.clipboard?.writeText(webhookUrl);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1800);
+  }
+
+  if (d4) {
+    return (
+      <form
+        className="d4-k1-tel-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          mutation.mutate();
+        }}
+      >
+        <D4Field label="Token ADMIN" hint={tokenSaved ? "Salvo · cole outro para trocar" : undefined}>
+          <div className="d4-k1-tel-inrow">
+              <D4Input
+                type={showToken ? "text" : "password"}
+                value={token}
+                onChange={(e) => setToken(e.target.value)}
+                placeholder={tokenSaved ? "••••••••••••••••••••" : "Cole o token de administrador"}
+                autoComplete="off"
+                className="d4-k1-tel-mono"
+              />
+              <button
+                type="button"
+                className="d4-btn d4-k1-tel-ibtn"
+                data-variant="icon"
+                onClick={() => setShowToken((v) => !v)}
+                aria-label={showToken ? "Ocultar token" : "Mostrar token"}
+                title={showToken ? "Ocultar token" : "Mostrar token"}
+              >
+                {showToken ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+              </button>
+          </div>
+        </D4Field>
+        <D4Field label="Gateway">
+          <D4Input value={gateway} onChange={(e) => setGateway(e.target.value)} placeholder="Api4Comm-Aad" className="d4-k1-tel-mono" />
+        </D4Field>
+        <div className="d4-k1-tel-field">
+          <span className="d4-k1-tel-lbl" id="d4-k1-tel-hook-l">
+            Webhook
+          </span>
+          <div className="d4-k1-tel-inrow">
+            <span className="d4-k1-tel-hook" aria-labelledby="d4-k1-tel-hook-l">
+              {webhookUrl || "O endereço do webhook ainda não está disponível. Salve a integração; se continuar assim, fale com o suporte."}
+            </span>
+            <button type="button" className="d4-btn d4-k1-tel-copy" onClick={copyWebhook} disabled={!webhookUrl} aria-describedby="d4-k1-tel-hook-l">
+              {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+              <span>{copied ? "Copiado" : "Copiar"}</span>
+            </button>
+          </div>
+          <p className="d4-k1-tel-hint">Configure este endereço no painel do provedor.</p>
+        </div>
+        {mutation.isError ? (
+          <p className="d4-k1-tel-err" role="alert">
+            {(mutation.error as Error).message}
+          </p>
+        ) : null}
+        {data.webhookError ? (
+          <p className="d4-k1-tel-err" title={data.webhookError}>
+            Falha ao registrar webhook
+          </p>
+        ) : null}
+        <div className="d4-k1-tel-foot">
+          <span className="d4-k1-tel-tokst" data-ok={tokenSaved ? "" : undefined}>
+            {tokenSaved ? <Check aria-hidden="true" /> : null}
+            {tokenSaved ? "Token salvo" : "Token pendente"}
+          </span>
+          <button type="submit" className="d4-btn d4-k1-primary" disabled={mutation.isPending}>
+            {mutation.isPending ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+            Salvar
+          </button>
+        </div>
+      </form>
+    );
   }
 
   return (

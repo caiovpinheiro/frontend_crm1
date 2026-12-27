@@ -5,6 +5,8 @@ import { Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import {
   PBX_CODECS,
@@ -44,6 +46,7 @@ function loadSettings(): PbxSettings {
 export function TabPbx() {
   const [settings, setSettings] = useState<PbxSettings>(PBX_DEFAULTS);
   const [saving, setSaving] = useState(false);
+  const d4 = useUiD4Active();
 
   useEffect(() => {
     setSettings(loadSettings());
@@ -65,6 +68,79 @@ export function TabPbx() {
     setSaving(true);
     window.localStorage.setItem(PBX_STORAGE_KEY, JSON.stringify(settings));
     window.setTimeout(() => setSaving(false), 250);
+  }
+
+  if (d4) {
+    return (
+      <form className="d4-k1-tel-form" onSubmit={onSubmit}>
+        <div className="d4-k1-tel-grid">
+          <D4Field label="Host SIP">
+            <D4Input value={settings.host} onChange={(e) => patch({ host: e.target.value })} className="d4-k1-tel-mono" />
+          </D4Field>
+          <D4Field label="Porta">
+            <D4Input
+              value={settings.porta}
+              inputMode="numeric"
+              onChange={(e) => patch({ porta: e.target.value.replace(/\D/g, "").slice(0, 5) })}
+              className="d4-k1-tel-mono"
+            />
+          </D4Field>
+        </div>
+        <div className="d4-k1-tel-field" role="group" aria-labelledby="d4-k1-tel-tr">
+          <span className="d4-k1-tel-lbl" id="d4-k1-tel-tr">
+            Transporte
+          </span>
+          <div className="d4-seg d4-k1-tel-seg d4-k1-oncard">
+            {PBX_TRANSPORTS.map((t) => (
+              <button key={t} type="button" className="d4-seg-item" aria-pressed={t === settings.transporte} onClick={() => patch({ transporte: t })}>
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="d4-k1-tel-field" role="group" aria-labelledby="d4-k1-tel-cd">
+          <span className="d4-k1-tel-lbl" id="d4-k1-tel-cd">
+            Codecs habilitados
+          </span>
+          <div className="d4-k1-tel-chips">
+            {PBX_CODECS.map((c) => (
+              <button key={c} type="button" className="d4-tchip d4-k1-tel-mono" aria-pressed={settings.codecs.includes(c)} onClick={() => toggleCodec(c)}>
+                {c}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="d4-k1-tel-swrow">
+          <div>
+            <p className="d4-k1-tel-swt">Gravação de chamadas</p>
+            <p className="d4-k1-tel-hint">Armazena o áudio de todas as ligações da fila.</p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            className="d4-sw"
+            data-size="lg"
+            aria-checked={settings.gravacao}
+            aria-label="Gravação de chamadas"
+            onClick={() => patch({ gravacao: !settings.gravacao })}
+          />
+        </div>
+        <D4Field label="Máximo de chamadas na fila" className="d4-k1-tel-short">
+          <D4Input
+            value={String(settings.filaMax)}
+            inputMode="numeric"
+            onChange={(e) => patch({ filaMax: Number(e.target.value.replace(/\D/g, "").slice(0, 3) || 0) })}
+            className="d4-k1-tel-mono"
+          />
+        </D4Field>
+        <div className="d4-k1-tel-foot" data-end="">
+          <button type="submit" className="d4-btn d4-k1-primary" disabled={saving}>
+            {saving ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
+            Salvar configuração
+          </button>
+        </div>
+      </form>
+    );
   }
 
   return (

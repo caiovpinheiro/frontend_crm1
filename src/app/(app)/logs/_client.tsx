@@ -8,6 +8,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ClipboardList } from "lucide-react";
 import {
   IconActivity,
+  IconAdjustmentsHorizontal,
+  IconBolt,
   IconArrowsExchange,
   IconBrandFacebook,
   IconBrandInstagram,
@@ -15,12 +17,15 @@ import {
   IconBrandWhatsapp,
   IconBriefcase,
   IconBuildingCommunity,
+  IconCalendarEvent,
   IconCheck,
   IconChecklist,
   IconClipboardList,
   IconCopy,
   IconExternalLink,
+  IconKey,
   IconLink,
+  IconList,
   IconMail,
   IconMessageCircle,
   IconPhone,
@@ -32,6 +37,8 @@ import {
   IconRotateClockwise,
   IconSearch,
   IconSettings,
+  IconShieldCheck,
+  IconTag,
   IconTestPipe,
   IconUser,
   IconUsers,
@@ -67,6 +74,7 @@ import { SearchFilterBar } from "@/components/crm/search-filter-bar";
 import { FilterChip } from "@/components/crm/filter-popover";
 import { FilterSidebarDialog } from "@/components/crm/filter-sidebar-dialog";
 import { D4Period, D4_PERIOD_PRESET_KEYS_90 } from "@/components/crm/d4/d4-period";
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import {
   PeriodCalendarButton,
   PeriodIsoRangePanel,
@@ -92,7 +100,7 @@ import { useActivityFeed } from "@/features/activity-feed/use-activity-feed";
 import type { ActivityFeedFilters } from "@/features/activity-feed/api";
 import { useActivityStats } from "@/features/activity-feed/use-activity-stats";
 import { MOCK_FEED } from "@/features/activity-feed/mock-feed";
-import { shouldAutoDemoEmpty } from "@/lib/page-mock-mode";
+import { isPageMockMode, shouldAutoDemoEmpty } from "@/lib/page-mock-mode";
 import { cn } from "@/lib/utils";
 import { SystemUsageTab } from "@/features/system-usage/system-usage-tab";
 import {
@@ -102,6 +110,17 @@ import {
 import { SystemUsagePeriodD4 } from "@/features/system-usage/system-usage-period-d4";
 import { useTeamUsersQuery } from "@/features/shared/queries/team-users";
 import { LogsStatsPanel } from "./_stats-panel";
+import {
+  LogsExportD4,
+  LogsFeedD4,
+  LogsPeriodSegD4,
+  type LogRowD4,
+  type LogsPeriodKey,
+  type LogsTypeChip,
+} from "./logs-d4";
+import { D4Callout, D4Menu, D4Select } from "@/components/crm/d4";
+import { dateToIso, presetRange, todayIso } from "@/components/crm/d4/d4-period-presets";
+import { systemUsagePeriodFromIso } from "@/features/system-usage/system-usage-period-d4";
 
 const LOG_TABS = [
   "Eventos",
@@ -261,6 +280,116 @@ function resolveOrigin(ev: FeedEvent): OriginInfo {
     return { pill: "channel", primary: resolveChannelLabel(rawChannel), secondary: null };
   }
   return { pill: null, primary: null, secondary: null };
+}
+
+// ── Nova interface (D4): linhas da aba Eventos ─────────────────────────────
+
+const ENTITY_ICON_D4: Record<string, LogRowD4["entityIcon"]> = {
+  DEAL: IconBriefcase,
+  CONTACT: IconUser,
+  CONVERSATION: IconMessageCircle,
+  MESSAGE: IconMail,
+  ACTIVITY: IconChecklist,
+  NOTE: IconClipboardList,
+  TAG: IconTag,
+};
+
+const ENTITY_LINK_D4: Record<string, string> = {
+  DEAL: "Abrir negócio",
+  CONTACT: "Abrir contato",
+  CONVERSATION: "Abrir conversa",
+  MESSAGE: "Abrir conversa",
+  ACTIVITY: "Abrir tarefa",
+};
+
+const LOGS_TYPE_PENDING = "Dado pendente: o filtro de eventos da API ainda não tem este tipo.";
+
+/**
+ * Chips de tipo na ordem do protótipo (Todos, Negócios, Conversas, Ligações, Contatos,
+ * Automações, Configurações, Acesso). Os que a API não filtra ficam desligados; os tipos que só o
+ * CRM tem (Mensagens, Tarefas, Notas) vêm depois.
+ */
+function logsTypeChipsD4(counts: Record<string, number> | null): LogsTypeChip[] {
+  const n = (k: string) => (counts ? (counts[k] ?? 0) : null);
+  return [
+    { value: "ALL", label: "Todos", icon: IconList },
+    { value: "DEAL", label: "Negócios", icon: IconBriefcase, count: n("DEAL") },
+    { value: "CONVERSATION", label: "Conversas", icon: IconMessageCircle, count: n("CONVERSATION") },
+    { value: "__calls", label: "Ligações", icon: IconPhone, pending: LOGS_TYPE_PENDING },
+    { value: "CONTACT", label: "Contatos", icon: IconUsers, count: n("CONTACT") },
+    { value: "__auto", label: "Automações", icon: IconBolt, pending: LOGS_TYPE_PENDING },
+    { value: "__config", label: "Configurações", icon: IconSettings, pending: LOGS_TYPE_PENDING },
+    { value: "__access", label: "Acesso", icon: IconKey, pending: LOGS_TYPE_PENDING },
+    { value: "MESSAGE", label: "Mensagens", icon: IconMail, count: n("MESSAGE") },
+    { value: "ACTIVITY", label: "Tarefas", icon: IconChecklist, count: n("ACTIVITY") },
+    { value: "NOTE", label: "Notas", icon: IconClipboardList, count: n("NOTE") },
+  ];
+}
+
+const LOGS_PERIOD_TEXT: Record<LogsPeriodKey, string> = {
+  today: "hoje",
+  yesterday: "ontem",
+  last_7: "nos últimos 7 dias",
+  last_30: "nos últimos 30 dias",
+};
+
+function toLogRowD4(ev: FeedEvent): LogRowD4 {
+  const cfg = EVENT_CONFIG[ev.type] ?? FALLBACK_CONFIG;
+  const actor = actorDisplay(ev);
+  const origin = resolveOrigin(ev);
+  const entityId = resolveEntityId(ev);
+  const t = ev.entityType ?? null;
+  const href = t && entityId ? entityHref(t, entityId) : null;
+  const d = parseISO(ev.occurredAt);
+  const actorNorm = (actor.label ?? "").trim().toLowerCase();
+  const entityLabel =
+    ev.entityLabel && ev.entityLabel.trim().toLowerCase() !== actorNorm ? ev.entityLabel : null;
+  const change =
+    ev.field && (ev.oldValue || ev.newValue)
+      ? { field: ev.field, before: ev.oldValue ?? "vazio", after: ev.newValue ?? "vazio" }
+      : null;
+  const originText = [origin.primary, origin.secondary].filter(Boolean).join(" · ") || null;
+  return {
+    id: ev.id,
+    occurredAt: ev.occurredAt,
+    time: format(d, "HH:mm"),
+    when: format(d, "dd/MM/yyyy 'às' HH:mm", { locale: ptBR }),
+    actor: {
+      label: actor.label,
+      sublabel: actor.sublabel,
+      kind: actor.type,
+      avatarUrl: ev.actorUser?.avatarUrl ?? null,
+      seed: ev.actorUser?.id ?? ev.actorUserId ?? actor.label,
+    },
+    label: cfg.label,
+    entityType: t ? (ENTITY_LABEL[t] ?? t) : null,
+    entityLabel,
+    entityIcon: (t && ENTITY_ICON_D4[t]) || IconActivity,
+    origin: originText,
+    detail: eventListDetail(ev),
+    change,
+    href,
+    hrefLabel: t ? (ENTITY_LINK_D4[t] ?? null) : null,
+    entityId,
+    danger: ev.type.endsWith("_FAILED"),
+  };
+}
+
+/** Qual atalho de período vale agora (nenhum quando o período é livre). */
+function logsPeriodKeyOf(v: SystemUsagePeriodValue): LogsPeriodKey | null {
+  const from = dateToIso(v.range.from);
+  const to = dateToIso(v.range.to);
+  const today = todayIso();
+  for (const k of ["today", "yesterday", "last_7", "last_30"] as const) {
+    const r = presetRange(k, today);
+    if (r.from === from && r.to === to) return k;
+  }
+  return null;
+}
+
+/** Na D4 a página fica dentro de um `<main>` (marco da página); a clássica não muda. */
+function LogsMainD4({ on, children }: { on: boolean; children: React.ReactNode }) {
+  return on ? <main className="flex min-h-0 min-w-0 flex-col">{children}</main> : <>{children}</>;
 }
 
 export default function LogsClientPage() {
@@ -439,7 +568,7 @@ export default function LogsClientPage() {
   }, [filterKey, limit]);
 
   const cursor = cursors[page - 1] ?? null;
-  const { data, isLoading, isError } = useActivityFeed(filters, cursor);
+  const { data, isLoading, isError, refetch: refetchFeed } = useActivityFeed(filters, cursor);
 
   const realItems = data?.items ?? [];
   const nextCursor = data?.nextCursor ?? null;
@@ -466,14 +595,17 @@ export default function LogsClientPage() {
 
   // Modo demonstração: ativo manualmente OU automaticamente quando não há
   // eventos reais e nenhum filtro aplicado (para visualizar todos os tipos).
+  // Na D4 a demonstração automática só vale em desenvolvimento/prévia (`isPageMockMode`); em produção a
+  // lista vazia mostra o estado vazio. O "Modo demonstração" manual (⋯) continua nas duas interfaces.
   const isDemo =
     demo ||
-    shouldAutoDemoEmpty({
-      realCount: realItems.length,
-      hasFilters,
-      isLoading,
-      isError,
-    });
+    ((!d4 || isPageMockMode()) &&
+      shouldAutoDemoEmpty({
+        realCount: realItems.length,
+        hasFilters,
+        isLoading,
+        isError,
+      }));
 
   const mockItems = React.useMemo(() => {
     const start = (page - 1) * limit;
@@ -548,7 +680,7 @@ export default function LogsClientPage() {
 
   // Estatísticas só devem carregar quando a aba correspondente estiver ativa.
   const { data: stats, isLoading: statsLoading } = useActivityStats(
-    isStats,
+    isStats || (d4 && isFeed),
     statsRange,
   );
 
@@ -558,6 +690,34 @@ export default function LogsClientPage() {
   React.useEffect(() => {
     if (!feedBooting) setFeedChromeReady(true);
   }, [feedBooting]);
+
+  // Nova interface (D4), aba Eventos: linhas resolvidas, pessoas e período do segmentado.
+  const d4Feed = d4 && isFeed;
+  const { data: d4People = [] } = useTeamUsersQuery(d4Feed);
+  const d4Rows = React.useMemo(() => (d4Feed ? allItems.map(toLogRowD4) : []), [d4Feed, allItems]);
+  const d4PeriodKey = logsPeriodKeyOf(feedPeriod);
+  const [d4PeriodOpen, setD4PeriodOpen] = React.useState(false);
+  const [d4FiltersOpen, setD4FiltersOpen] = React.useState(false);
+  // Resumo do protótipo: total do período pelas estatísticas da API (sem os outros filtros).
+  const d4OnlyPeriod =
+    entity === "ALL" && actor === "ALL" && !q && !stagePipelineId && !stageFrom.length && !stageTo.length && !ownerUserIds.length;
+  const d4Subtitle =
+    "Feed unificado de atividades" +
+    (stats && !isDemo && d4OnlyPeriod
+      ? ` · ${stats.totals.total.toLocaleString("pt-BR")} ${stats.totals.total === 1 ? "evento" : "eventos"} ${d4PeriodKey ? LOGS_PERIOD_TEXT[d4PeriodKey] : "no período"}`
+      : "");
+  const d4Types = logsTypeChipsD4(stats && !isDemo ? stats.totals.byEntityType : null);
+  const d4MenuWrapRef = React.useRef<HTMLSpanElement>(null);
+  const clearFeedFilters = () => {
+    setEntity("ALL");
+    setActor("ALL");
+    setQ("");
+    setFeedPeriod(defaultSystemUsagePeriod());
+    setStagePipelineId(null);
+    setStageFrom([]);
+    setStageTo([]);
+    setOwnerUserIds([]);
+  };
 
   if (accessReady && !canOpen) return <RestrictedScreen />;
 
@@ -578,13 +738,14 @@ export default function LogsClientPage() {
     <div className="v2-screen grid min-w-0 grid-cols-[var(--nav-rail-w,72px)_1fr] gap-3 overflow-hidden p-3 sm:gap-4 sm:p-4">
       <NavRailSpacer />
 
+      <LogsMainD4 on={d4}>
       <PageChrome
         className="min-h-0"
         header={
         <SectionHeader
           icon={ClipboardList}
           title="Logs"
-          search={isFeed || (isCalls && callsWidget.enabled === true)}
+          search={(isFeed && !d4Feed) || (isCalls && callsWidget.enabled === true)}
           searchSlot={
             isFeed ? (
               <FeedSearchFilterBar
@@ -613,7 +774,7 @@ export default function LogsClientPage() {
             ) : undefined
           }
           period={
-            isFeed || isStats ? (
+            d4Feed ? undefined : isFeed || isStats ? (
               <PeriodCalendarButton active={feedPeriod.preset !== "30d"}>
                 <PeriodPresetPanel value={feedPeriod} onChange={setFeedPeriod} />
               </PeriodCalendarButton>
@@ -657,8 +818,39 @@ export default function LogsClientPage() {
             </>
           }
           d4Slots={{
+            subtitle: d4Feed ? d4Subtitle : undefined,
+            globalSearch: d4Feed ? <D4Cmdk /> : undefined,
+            className: d4Feed ? "d4-k1-ph" : undefined,
+            primary: d4Feed ? <LogsExportD4 /> : undefined,
+            menu: d4Feed ? (
+              <span ref={d4MenuWrapRef} className="d4-k1-menuwrap">
+                <D4Menu
+                  label="Mais ações de logs"
+                  menuLabel="Ações de logs"
+                  align="end"
+                  items={[
+                    { label: "Período personalizado", icon: IconCalendarEvent, onSelect: () => setD4PeriodOpen(true) },
+                    { label: "Mais filtros", icon: IconAdjustmentsHorizontal, description: "Ator, responsáveis e fase do funil", separated: true, onSelect: () => setD4FiltersOpen(true) },
+                    { label: "Limpar filtros", icon: IconX, disabled: !hasFilters, onSelect: clearFeedFilters },
+                    { label: "Modo demonstração", icon: IconTestPipe, checked: demo, separated: true, onSelect: () => setDemo((d) => !d) },
+                  ]}
+                />
+                <D4Period
+                  anchorOnly
+                  open={d4PeriodOpen}
+                  onOpenChange={(next) => {
+                    setD4PeriodOpen(next);
+                    if (!next) d4MenuWrapRef.current?.querySelector("button")?.focus();
+                  }}
+                  presets={D4_PERIOD_PRESET_KEYS_90}
+                  reset="last_30"
+                  value={{ from: dateToIso(feedPeriod.range.from), to: dateToIso(feedPeriod.range.to) }}
+                  onChange={(next) => setFeedPeriod(systemUsagePeriodFromIso(next))}
+                />
+              </span>
+            ) : undefined,
             period:
-              isFeed || isStats ? (
+              d4Feed ? undefined : isFeed || isStats ? (
                 <SystemUsagePeriodD4 key="feed" value={feedPeriod} onChange={setFeedPeriod} />
               ) : isUsage ? (
                 <SystemUsagePeriodD4 key="usage" required value={usagePeriod} onChange={setUsagePeriod} />
@@ -677,7 +869,7 @@ export default function LogsClientPage() {
                   }
                 />
               ) : undefined,
-            tools: isFeed || isCalls || isUsage ? <ViewToggle value={view} onChange={setView} /> : undefined,
+            tools: !d4Feed && (isFeed || isCalls || isUsage) ? <ViewToggle value={view} onChange={setView} /> : undefined,
             tabs: (
                 <HeaderTabs
                   tabs={LOG_TABS.map((label, index) => ({
@@ -722,7 +914,87 @@ export default function LogsClientPage() {
       >
         <div data-d4-part={d4 ? "sbody" : undefined} className="contents">
 
-        {isFeed ? (
+        {d4Feed ? (
+          <LogsFeedD4
+            rows={d4Rows}
+            loading={isLoading && allItems.length === 0 && !isError}
+            error={isError && !isDemo}
+            onRetry={() => void refetchFeed()}
+            scope={
+              <D4Callout tone="info" icon={IconShieldCheck} title="Você vê os eventos de toda a organização">
+                Negócios, contatos, conversas, mensagens, tarefas e notas, com quem fez cada mudança e de onde ela veio.
+              </D4Callout>
+            }
+            demoBanner={
+              isDemo ? (
+                <D4Callout tone="info" title="Modo demonstração">
+                  Dados de exemplo — um evento de cada tipo para visualizar as variações visuais. Os eventos reais
+                  aparecerão aqui assim que ocorrerem.
+                </D4Callout>
+              ) : null
+            }
+            searchBar={
+              <FeedSearchFilterBar
+                d4Placeholder="Buscar por pessoa, negócio ou identificador"
+                d4FiltersOpen={d4FiltersOpen}
+                onD4FiltersOpenChange={setD4FiltersOpen}
+                d4AfterSearch={
+                  <>
+                    <LogsPeriodSegD4
+                      value={d4PeriodKey}
+                      onChange={(k) => setFeedPeriod(systemUsagePeriodFromIso(presetRange(k, todayIso())))}
+                    />
+                    <D4Select
+                      className="d4-k1-lg-who"
+                      aria-label="Pessoa"
+                      value={ownerUserIds.length === 1 ? ownerUserIds[0] : ownerUserIds.length > 1 ? "__many" : ""}
+                      onValueChange={(v) => {
+                        if (v !== "__many") setOwnerUserIds(v ? [v] : []);
+                      }}
+                      options={[
+                        { value: "", label: "Todas as pessoas" },
+                        ...(ownerUserIds.length > 1 ? [{ value: "__many", label: `${ownerUserIds.length} pessoas` }] : []),
+                        ...[...d4People]
+                          .sort((a, b) => (a.name || "").localeCompare(b.name || "", "pt-BR"))
+                          .map((u) => ({ value: u.id, label: u.name || "Sem nome" })),
+                        { value: "__sys", label: "Automações e sistema", disabled: true, description: "Dado pendente: use Mais filtros › Ator" },
+                        { value: "__ext", label: "Contatos", disabled: true, description: "Dado pendente: a API não filtra eventos feitos por contatos" },
+                      ]}
+                    />
+                  </>
+                }
+                search={q}
+                onSearch={setQ}
+                entity={entity}
+                onEntityChange={setEntity}
+                actor={actor}
+                onActorChange={setActor}
+                stagePipelineId={stagePipelineId}
+                onStagePipelineChange={setStagePipelineId}
+                stageFrom={stageFrom}
+                onStageFromChange={setStageFrom}
+                stageTo={stageTo}
+                onStageToChange={setStageTo}
+                ownerUserIds={ownerUserIds}
+                onOwnerUserIdsChange={setOwnerUserIds}
+              />
+            }
+            filtering={hasFilters}
+            onClearFilters={clearFeedFilters}
+            types={d4Types}
+            type={entity}
+            onType={setEntity}
+            page={page}
+            canPrev={page > 1}
+            canNext={canNextPage}
+            onPrev={() => setPage((p) => Math.max(1, p - 1))}
+            onNext={() => setPage((p) => p + 1)}
+            perPage={limit}
+            onPerPage={setLimit}
+            onCopyId={(id) => void copyId(id)}
+            onCopyLink={(href) => void copyEntityLink(href)}
+          />
+        ) : isFeed ? (
           <>
             <FeedMiniDash items={allItems} />
 
@@ -848,6 +1120,7 @@ export default function LogsClientPage() {
         )}
         </div>
       </PageChrome>
+      </LogsMainD4>
     </div>
   );
 }
@@ -1466,7 +1739,17 @@ function FeedSearchFilterBar({
   onStageToChange,
   ownerUserIds,
   onOwnerUserIdsChange,
+  d4Placeholder,
+  d4AfterSearch,
+  d4FiltersOpen,
+  onD4FiltersOpenChange,
 }: {
+  /** Só D4: a janela de filtros abre pelo ⋯ da tela (sem botão Filtrar na barra). */
+  d4FiltersOpen?: boolean;
+  onD4FiltersOpenChange?: (open: boolean) => void;
+  /** Só D4: texto da busca e controles entre a busca e o Filtrar (período, pessoa). */
+  d4Placeholder?: string;
+  d4AfterSearch?: React.ReactNode;
   search: string;
   onSearch: (v: string) => void;
   entity: string;
@@ -1483,7 +1766,14 @@ function FeedSearchFilterBar({
   onOwnerUserIdsChange: (v: string[]) => void;
 }) {
   const ref = React.useRef<HTMLDivElement>(null);
-  const [open, setOpen] = React.useState(false);
+  const [ownOpen, setOwnOpen] = React.useState(false);
+  const controlled = d4FiltersOpen !== undefined;
+  const open = controlled ? d4FiltersOpen : ownOpen;
+  const setOpen = (v: boolean | ((o: boolean) => boolean)) => {
+    const next = typeof v === "function" ? v(open) : v;
+    if (controlled) onD4FiltersOpenChange?.(next);
+    else setOwnOpen(next);
+  };
 
   const stageTransitionActive =
     Boolean(stagePipelineId) || stageFrom.length > 0 || stageTo.length > 0;
@@ -1532,8 +1822,10 @@ function FeedSearchFilterBar({
       <SearchFilterBar
         value={search}
         onChange={onSearch}
-        placeholder="Pesquisar e filtrar eventos..."
-        ariaLabel="Buscar e filtrar eventos"
+        placeholder={d4Placeholder ?? "Pesquisar e filtrar eventos..."}
+        ariaLabel={d4Placeholder ?? "Buscar e filtrar eventos"}
+        afterSearch={d4AfterSearch}
+        withFilter={!controlled}
         filterOpen={open}
         activeCount={activeCount}
         onFilterClick={() => setOpen((o) => !o)}

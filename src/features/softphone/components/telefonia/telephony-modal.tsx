@@ -54,9 +54,15 @@ export function TelephonyModal({ onClose }: { onClose?: () => void }) {
         }}
         title="Telefonia IP"
         description="Token, webhook e ramais da equipe"
+        icon={
+          <span className="d4-scard-ic" aria-hidden="true">
+            <Phone />
+          </span>
+        }
         size="lg"
+        className="d4-k1-tel-dlg"
       >
-        <div className="d4-seg d4-tel-tabs" role="tablist" aria-label="Seções">
+        <div className="d4-seg d4-tel-tabs d4-k1-oncard" role="tablist" aria-label="Seções">
           {TABS.map((t) => {
             const Icon = t.icon;
             const active = tab === t.id;

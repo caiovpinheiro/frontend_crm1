@@ -26,9 +26,11 @@ import {
 import type { WidgetDto } from "@/features/widgets/types";
 import { WIDGET_CONFIG_REGISTRY } from "@/features/widgets/config-registry";
 import { useMyPermissions } from "@/hooks/use-my-permissions";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import { WidgetsBento } from "./_components/widgets-bento";
 import { WidgetConfigDrawer } from "./_components/widget-config-drawer";
+import { WidgetsD4 } from "./widgets-d4";
 
 interface WidgetsClientPageProps {
   navRail?: React.ReactNode;
@@ -134,6 +136,32 @@ export default function WidgetsClientPage({
       onSettled: () => setPendingSlug(null),
     });
   };
+
+  const d4 = useUiD4Active();
+  if (d4) {
+    return (
+      <WidgetsD4
+        navRail={navRail ?? <NavRailSpacer />}
+        widgets={widgets}
+        visible={filteredWidgets}
+        counts={counts}
+        loading={widgetsQuery.isLoading}
+        error={widgetsQuery.error ? widgetsQuery.error.message || "Erro ao carregar widgets." : null}
+        onRetry={() => void widgetsQuery.refetch()}
+        query={query}
+        onQuery={setQuery}
+        filter={filter}
+        onFilter={setFilter}
+        canManage={canManage}
+        pendingSlug={pendingSlug}
+        configurableSlugs={configurableSlugs}
+        onInstall={handleInstall}
+        onUninstall={handleUninstall}
+        onConfigure={setConfigSlug}
+        drawer={<WidgetConfigDrawer slug={configSlug} onClose={() => setConfigSlug(null)} />}
+      />
+    );
+  }
 
   return (
     <div className="v2-screen grid min-w-0 grid-cols-[var(--nav-rail-w,72px)_1fr] gap-3 overflow-hidden p-3 sm:gap-4 sm:p-4">
