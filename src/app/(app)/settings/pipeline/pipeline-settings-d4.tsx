@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   IconAlertCircle,
@@ -37,13 +37,13 @@ import { D4Checkbox, D4ChannelIcon, D4Field, D4Input, D4Menu, D4Select, D4Settin
 import type { D4MenuItem } from "@/components/crm/d4";
 import { pendingTitle } from "@/components/crm/d4/d4-config-j2";
 import { d4TriggerText } from "./add-trigger-dialog-d4";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 import { useDuplicateDealsSetting } from "./duplicate-deals-setting";
-import { LossReasonsDialogD4 } from "./loss-reasons-d4";
 import { CopyToStageDialogD4 } from "./pipeline-dialogs-d4";
 
 /* ───────────── tipos (espelham o StageConfig da página) ───────────── */
@@ -219,16 +219,22 @@ function PipelineMenu(p: PipelineSettingsD4Props) {
 
 function StagesTab(p: PipelineSettingsD4Props) {
   const [fieldsFor, setFieldsFor] = React.useState<FunnelStageD4 | null>(null);
-  // /settings/loss-reasons chega aqui com ?motivos=1: a janela dos motivos já abre.
-  const searchParams = useSearchParams();
+  // Motivos de perda têm tela própria (protótipo #/settings/motivos-de-perda), já no funil certo.
   const router = useRouter();
-  const pathname = usePathname();
-  const [reasonsOpen, setReasonsOpen] = React.useState(() => searchParams.get("motivos") === "1");
-  const dropReasonsParam = () => {
-    if (searchParams.get("motivos") === null) return;
-    const q = new URLSearchParams(searchParams.toString());
-    q.delete("motivos");
-    router.replace(q.size ? `${pathname}?${q}` : pathname, { scroll: false });
+  const { confirm, dialog } = useConfirm();
+  const openReasons = async () => {
+    if (!p.pipelineId) return;
+    if (p.hasChanges) {
+      const ok = await confirm({
+        title: "Sair sem salvar?",
+        description: "As alterações em Funis e etapas ainda não foram salvas e serão perdidas. Você pode voltar e tocar em Salvar na barra do rodapé.",
+        confirmLabel: "Descartar e sair",
+        cancelLabel: "Continuar editando",
+        destructive: true,
+      });
+      if (!ok) return;
+    }
+    router.push(`/settings/loss-reasons?pipeline=${encodeURIComponent(p.pipelineId)}`);
   };
   const open = p.stages.filter((s) => !isTerminal(s));
 
@@ -254,7 +260,7 @@ function StagesTab(p: PipelineSettingsD4Props) {
             {p.stages.map((s) => {
               const oi = open.indexOf(s);
               return isTerminal(s) ? (
-                <FixedStageRow key={s.id} stage={s} onFields={() => setFieldsFor(s)} onReasons={s.isLost && p.pipelineId ? () => setReasonsOpen(true) : undefined} />
+                <FixedStageRow key={s.id} stage={s} onFields={() => setFieldsFor(s)} onReasons={s.isLost && p.pipelineId ? () => void openReasons() : undefined} />
               ) : (
                 <StageRow
                   key={s.id}
@@ -276,15 +282,7 @@ function StagesTab(p: PipelineSettingsD4Props) {
         </div>
       </D4SettingsCard>
       <RequiredFieldsDialogD4 stage={fieldsFor} pipelineId={p.pipelineId} onClose={() => setFieldsFor(null)} />
-      <LossReasonsDialogD4
-        open={reasonsOpen}
-        onOpenChange={(v) => {
-          setReasonsOpen(v);
-          if (!v) dropReasonsParam();
-        }}
-        pipelineId={p.pipelineId}
-        pipelineName={p.pipelines.find((x) => x.id === p.pipelineId)?.name}
-      />
+      {dialog}
     </>
   );
 }

@@ -1289,19 +1289,26 @@ test("Configurações › Funis e etapas: abas Etapas e Canais e automações", 
   expect(pageErrors).toEqual([]);
 });
 
-test("Configurações › Motivos de perda: rota antiga cai no Funil", async ({ page, ui, pageErrors }) => {
+test("Configurações › Motivos de perda: tela própria na D4, Funil na clássica", async ({ page, ui, pageErrors }) => {
   await page.goto("/settings/loss-reasons");
-  await expect(page).toHaveURL(/\/settings\/pipeline/);
   if (ui === "d4") {
-    // Protótipo #/settings/motivos-de-perda: na D4 a janela dos motivos do funil já abre; Esc fecha e tira o ?motivos=1.
-    const janela = page.getByRole("dialog", { name: "Motivos de perda" });
-    await expect(janela).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(janela).toHaveCount(0);
-    await expect(page).not.toHaveURL(/motivos=1/);
+    // Protótipo #/settings/motivos-de-perda: cartão com seletor de funil; edita em rascunho e salva pela barra.
+    await expect(page).toHaveURL(/\/settings\/loss-reasons/);
+    await expect(page.locator(".d4-scard-title", { hasText: "Motivos de perda" })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Funil" })).toBeVisible();
+    await page.getByRole("button", { name: "Adicionar" }).click();
+    await expect(page.locator("form.d4-j2-lossadd").getByText("Escreva o motivo.")).toBeVisible();
+    await page.getByRole("textbox", { name: "Novo motivo" }).fill("Projeto adiado");
+    await page.getByRole("button", { name: "Adicionar" }).click();
+    const lista = page.getByRole("list", { name: /^Motivos de perda, na ordem/ });
+    await expect(lista.getByRole("textbox", { name: /^Nome do motivo/ }).last()).toHaveValue("Projeto adiado");
+    const barra = page.getByRole("region", { name: "Alterações não salvas" });
+    await expect(barra).toBeVisible();
+    await barra.getByRole("button", { name: "Descartar" }).click();
+    await expect(barra).toHaveCount(0);
   } else {
+    await expect(page).toHaveURL(/\/settings\/pipeline/);
     await expect(page.getByText("Negócios duplicados")).toBeVisible();
-    await expect(page.getByRole("dialog")).toHaveCount(0);
   }
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
