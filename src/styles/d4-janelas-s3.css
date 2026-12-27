@@ -219,3 +219,5 @@
 
 /* Dentro do bloco cinza "Outros campos", o campo é branco. */
 .ui-d4 .d4-jan-more .d4-fld-ctl, .ui-d4 .d4-jan-more [role="combobox"] { background: var(--card); }
+/* No escuro o branco some no bloco: volta ao fundo de campo. */
+:root.ui-d4.v2-dark .d4-jan-more .d4-fld-ctl, :root.ui-d4.v2-dark .d4-jan-more [role="combobox"] { background: var(--d-field); }
