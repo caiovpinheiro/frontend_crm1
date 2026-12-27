@@ -20,6 +20,8 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useTeamUsersQuery } from "@/features/shared/queries/team-users";
 import { cn, dealNumericValue, pipelineDealMatchesSearch } from "@/lib/utils";
 
@@ -136,6 +138,7 @@ export function KanbanBoard({
   selectedDeals, onSelectionChange,
 }: KanbanBoardProps) {
   const queryClient = useQueryClient();
+  const d4 = useUiD4Active();
   const [statusBusy, setStatusBusy] = React.useState<{ dealId: string; kind: "won" | "lost" } | null>(null);
   const [confirmMove, setConfirmMove] = React.useState<{ result: DropResult; stageName: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = React.useState<{ dealId: string; dealLabel: string } | null>(null);
@@ -581,52 +584,81 @@ export function KanbanBoard({
         </Droppable>
       </DragDropContext>
 
-      <AlertDialog open={!!confirmMove} onOpenChange={(open) => { if (!open) setConfirmMove(null); }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Mover para &ldquo;{confirmMove?.stageName}&rdquo;?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Esta é uma etapa terminal. Tem certeza que deseja mover este negócio?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setConfirmMove(null)}>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={() => { if (confirmMove) { executeDrag(confirmMove.result); setConfirmMove(null); } }}>
-              Confirmar
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {d4 ? (
+        // Nova interface: confirmação modelo 1 (etapa terminal) e modelo 2 (excluir).
+        <>
+          <ConfirmDialogD4
+            open={!!confirmMove}
+            title={`Mover para “${confirmMove?.stageName ?? ""}”?`}
+            description="Esta é uma etapa terminal. Tem certeza que deseja mover este negócio?"
+            onCancel={() => setConfirmMove(null)}
+            onConfirm={() => { if (confirmMove) { executeDrag(confirmMove.result); setConfirmMove(null); } }}
+          />
+          <ConfirmDialogD4
+            open={!!confirmDelete}
+            title="Excluir negócio?"
+            description={<>Você está prestes a excluir <strong>{confirmDelete?.dealLabel}</strong>.</>}
+            consequences={[
+              "O histórico, as atividades e as tarefas vinculadas são apagados.",
+              "O negócio sai do pipeline e dos relatórios.",
+            ]}
+            extra={<p className="d4-meta">Não dá para desfazer.</p>}
+            destructive
+            confirmLabel="Excluir negócio"
+            onCancel={() => setConfirmDelete(null)}
+            onConfirm={() => { if (confirmDelete) { deleteMutation.mutate(confirmDelete.dealId); setConfirmDelete(null); } }}
+          />
+        </>
+      ) : (
+        <>
+        <AlertDialog open={!!confirmMove} onOpenChange={(open) => { if (!open) setConfirmMove(null); }}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Mover para &ldquo;{confirmMove?.stageName}&rdquo;?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Esta é uma etapa terminal. Tem certeza que deseja mover este negócio?
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel onClick={() => setConfirmMove(null)}>Cancelar</AlertDialogCancel>
+              <AlertDialogAction onClick={() => { if (confirmMove) { executeDrag(confirmMove.result); setConfirmMove(null); } }}>
+                Confirmar
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
 
-      <AlertDialog
-        open={!!confirmDelete}
-        onOpenChange={(open) => { if (!open) setConfirmDelete(null); }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Excluir &ldquo;{confirmDelete?.dealLabel}&rdquo;?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Esta ação é permanente. O negócio será removido do pipeline junto com
-              seu histórico, atividades e tarefas vinculadas. Não será possível
-              desfazer.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setConfirmDelete(null)}>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (confirmDelete) {
-                  deleteMutation.mutate(confirmDelete.dealId);
-                  setConfirmDelete(null);
-                }
-              }}
-              className="bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-rose-500/40"
-            >
-              Excluir negócio
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        <AlertDialog
+          open={!!confirmDelete}
+          onOpenChange={(open) => { if (!open) setConfirmDelete(null); }}
+        >
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Excluir &ldquo;{confirmDelete?.dealLabel}&rdquo;?</AlertDialogTitle>
+              <AlertDialogDescription>
+                Esta ação é permanente. O negócio será removido do pipeline junto com
+                seu histórico, atividades e tarefas vinculadas. Não será possível
+                desfazer.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel onClick={() => setConfirmDelete(null)}>Cancelar</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  if (confirmDelete) {
+                    deleteMutation.mutate(confirmDelete.dealId);
+                    setConfirmDelete(null);
+                  }
+                }}
+                className="bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-rose-500/40"
+              >
+                Excluir negócio
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        </>
+      )}
     </div>
   );
 }
