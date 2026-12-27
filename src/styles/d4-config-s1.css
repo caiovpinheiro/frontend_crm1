@@ -94,6 +94,7 @@
 @media (max-width: 760px) {
   .ui-d4 .d4-s1-select { width: 100%; }
   .ui-d4 .d4-sopt .d4-btn.d4-s1-open { width: 100%; min-height: 44px; }
+  .ui-d4 .d4-sopt > .d4-sopt-c:has(> .d4-s1-open) { flex: 1 1 100%; width: 100%; }
   .ui-d4 .d4-scard > .d4-scard-head > .d4-scard-acts.d4-s1-model { display: grid; width: 100%; margin-left: 0; gap: 8px; }
   .ui-d4 .d4-s1-chip { min-height: 44px; }
 }
