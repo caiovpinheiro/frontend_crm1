@@ -10,6 +10,9 @@ import { Label } from "@/components/ui/label";
 import { INVALID_MONEY_MESSAGE, isMoneyValue, MoneyInput } from "@/components/ui/money-input";
 import { formatBrlText } from "@/components/crm/d4/d4-field-format";
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
+import { D4Field, D4Input, D4MoneyInput, D4Section, D4Select } from "@/components/crm/d4";
+import { D4O2Remove, D4O2Row } from "@/components/crm/d4/d4-config-o2";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useCan } from "@/hooks/use-my-permissions";
 import { formatCurrency } from "@/lib/utils";
 
@@ -25,6 +28,7 @@ export function OffersSection({
   productId: string;
   basePrice: number;
 }) {
+  const d4 = useUiD4Active();
   const { data: offers = [] } = useProductOffers(productId);
   const { data: orgUnits = [] } = useOrgUnits();
   const { create, remove } = useOfferMutations(productId);
@@ -61,6 +65,70 @@ export function OffersSection({
       toast.error(e instanceof Error ? e.message : "Erro ao adicionar oferta");
     }
   };
+
+  if (d4) {
+    return (
+      <D4Section title="Preço por unidade" summary={offers.length ? String(offers.length) : "Nenhum"}>
+        {offers.length ? (
+          <ul className="d4-o2-list">
+            {offers.map((o) => (
+              <D4O2Row
+                key={o.id}
+                title={o.orgUnit?.name ?? "—"}
+                meta={`${formatCurrency(Number(o.price))}${o.discountPct != null ? ` · ${Number(o.discountPct)}% de desconto` : ""}`}
+              >
+                {canManage ? (
+                  <D4O2Remove label={`Remover preço de ${o.orgUnit?.name ?? "unidade"}`} onClick={() => remove.mutate(o.id)} />
+                ) : null}
+              </D4O2Row>
+            ))}
+          </ul>
+        ) : (
+          <p className="d4-fld-hint">Todas as unidades usam o preço do produto ({formatCurrency(basePrice)}).</p>
+        )}
+        {canManage && orgUnits.length > 0 ? (
+          <>
+            <div className="d4-o2-line">
+              <D4Field label="Unidade">
+                <D4Select
+                  title="Unidade"
+                  className="w-full"
+                  options={availableUnits.map((u) => ({ value: u.id, label: u.name }))}
+                  value={newUnit}
+                  onValueChange={setNewUnit}
+                  disabled={availableUnits.length === 0}
+                  searchable={availableUnits.length > 6}
+                />
+              </D4Field>
+              <D4Field label="Preço">
+                <MoneyInput
+                  as={D4MoneyInput}
+                  value={newPrice}
+                  onValueChange={setNewPrice}
+                  placeholder={formatBrlText(basePrice)}
+                />
+              </D4Field>
+              <D4Field label="Desconto (%)">
+                <D4Input type="number" step="1" value={newDiscount} onChange={(e) => setNewDiscount(e.target.value)} />
+              </D4Field>
+            </div>
+            <div className="d4-o2-act">
+              <button
+                type="button"
+                className="d4-btn"
+                disabled={create.isPending || availableUnits.length === 0}
+                onClick={() => void handleAdd()}
+              >
+                <IconPlus aria-hidden />
+                Adicionar preço
+              </button>
+            </div>
+          </>
+        ) : null}
+        {orgUnits.length === 0 ? <p className="d4-fld-hint">Nenhuma unidade cadastrada.</p> : null}
+      </D4Section>
+    );
+  }
 
   return (
     <div className={sectionClass}>

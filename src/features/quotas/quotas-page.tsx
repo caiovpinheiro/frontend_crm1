@@ -23,6 +23,7 @@ import { CategoryDialog } from "./category-dialog";
 import { QuotaDialog } from "./quota-dialog";
 import { D4Badge, D4SettingsCard, D4State } from "@/components/crm/d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4S2Search, D4S2Toolbar } from "@/components/crm/d4/d4-config-s2";
 
 type QuotaRow = {
   id: string;
@@ -151,20 +152,26 @@ export function QuotasPage() {
   );
 
   React.useEffect(() => {
-    if (!slots) return;
+    // Nova interface: busca e criar ficam dentro do cartão.
+    if (!slots || d4) return;
     slots.setCenter(searchNode);
     slots.setActions(actionsNode);
     return () => {
       slots.setCenter(null);
       slots.setActions(null);
     };
-  }, [slots, searchNode, actionsNode]);
+  }, [slots, searchNode, actionsNode, d4]);
 
   if (d4) {
     // Nova interface: as duas listas em segmentos e cada uma num cartão com
     // tabela (o protótipo não desenhou cotas; vocabulário de Tags e Produtos).
     const askDeactivate = async (q: QuotaRow) => {
-      const ok = await confirm({ title: "Desativar cota", description: `Desativar cota "${q.name}"?`, destructive: true });
+      const ok = await confirm({
+        title: "Desativar cota?",
+        description: `“${q.name}” deixa de valer para novos negócios. O histórico de uso fica.`,
+        confirmLabel: "Desativar",
+        destructive: true,
+      });
       if (ok) deleteMut.mutate(q.id);
     };
     const activeCount = quotas.filter((q) => q.active).length;
@@ -197,22 +204,31 @@ export function QuotasPage() {
           </div>
         </div>
         {tab === "categories" ? (
-          <CategoriesPage search={search} />
+          <CategoriesPage search={search} onSearch={setSearch} />
         ) : (
           <D4SettingsCard
             icon={IconTicket}
             title="Cotas avulsas"
             meta={quotas.length ? `${quotas.length} ${quotas.length === 1 ? "cota" : "cotas"} · ${activeCount} ${activeCount === 1 ? "ativa" : "ativas"}` : "Nenhuma cota avulsa"}
             actions={createBtn}
-            headingLevel={3}
           >
+            {quotas.length > 0 || search ? (
+              <D4S2Toolbar>
+                <D4S2Search value={search} onChange={setSearch} placeholder="Buscar cota" />
+              </D4S2Toolbar>
+            ) : null}
             {isLoading ? (
               <D4State kind="loading" icon={IconTicket} title="Carregando cotas" headingLevel={3} />
             ) : quotas.length === 0 ? (
-              <D4State icon={IconTicket} title="Nenhuma cota cadastrada" headingLevel={3} actions={createBtn} />
+              <D4State
+                icon={IconTicket}
+                title={search ? "Nenhuma cota encontrada" : "Nenhuma cota cadastrada"}
+                headingLevel={3}
+                actions={search ? undefined : createBtn}
+              />
             ) : (
-              <div className="d4-stbl-wrap">
-                <table className="d4-stbl" aria-label="Cotas avulsas">
+              <div className="d4-stbl-wrap d4-o2-tbl">
+                <table className="d4-stbl d4-s2-tbl" aria-label="Cotas avulsas">
                   <thead>
                     <tr>
                       <th scope="col">Cota</th>
@@ -242,12 +258,12 @@ export function QuotasPage() {
                               <span className="d4-meta">{sub}</span>
                             </span>
                           </td>
-                          <td className="d4-num"><strong>{fmtDiscount(q.discountType, q.discountValue)}</strong></td>
-                          <td data-d4-align="right" className="d4-num">
+                          <td data-l="Desconto" className="d4-num"><strong>{fmtDiscount(q.discountType, q.discountValue)}</strong></td>
+                          <td data-l="Saldo" data-d4-align="right" className="d4-num">
                             {q.qtyTotal === null ? "Ilimitada" : `${q.qtyConsumed}/${q.qtyTotal}`}
                           </td>
-                          <td>{fmtValidity(q.validFrom, q.validTo)}</td>
-                          <td>
+                          <td data-l="Vigência">{fmtValidity(q.validFrom, q.validTo)}</td>
+                          <td data-l="Situação">
                             <D4Badge tone={q.active ? "success" : "neutral"}>{q.active ? "Ativa" : "Inativa"}</D4Badge>
                           </td>
                           <td className="d4-stbl-act">
@@ -310,7 +326,7 @@ export function QuotasPage() {
       </div>
 
       {tab === "categories" ? (
-        <CategoriesPage search={search} />
+        <CategoriesPage search={search} onSearch={setSearch} />
       ) : isLoading ? (
         <div className="flex flex-col gap-2">
           {Array.from({ length: 5 }).map((_, i) => (

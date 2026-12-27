@@ -1,21 +1,26 @@
 "use client";
 
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
-import type { ReactNode } from "react";
+import { D4CfgRefresh, D4CfgSearch, D4CfgSeg, D4CfgToolbar, pendingTitle } from "@/components/crm/d4/d4-config-j2";
+import { D4S2Menu } from "@/components/crm/d4/d4-config-s2";
+import { D4SelectHint, useD4SelectMode } from "@/app/(app)/settings/_components/d4-select-mode";
+import { type ReactNode } from "react";
 import {
   IconAlertTriangle,
+  IconArchive,
   IconBriefcase,
+  IconCopy,
   IconPackage,
   IconPencil,
   IconPlayerPause,
   IconPlayerPlay,
   IconPlus,
   IconSchool,
+  IconSearch,
   IconTool,
-  IconTrash,
 } from "@tabler/icons-react";
 
-import { D4Badge, D4SettingsCard, D4SortTh, D4State } from "@/components/crm/d4";
+import { D4SettingsCard, D4SortTh, D4State, type D4MenuItem } from "@/components/crm/d4";
 import { formatCurrency } from "@/lib/utils";
 
 export type ProductKindD4 = "PHYSICAL" | "SERVICE" | "COURSE" | "JOB_OPENING";
@@ -44,16 +49,23 @@ function plural(n: number, one: string, many: string) {
   return `${n.toLocaleString("pt-BR")} ${n === 1 ? one : many}`;
 }
 
+const PENDING_BILLING = pendingTitle("o cadastro de produto ainda não informa o tipo de cobrança");
+
 /**
  * Produtos na nova interface (protótipo d4-s2.js `productsHtml`): cartão com
- * "N produtos · N ativos" e "Novo produto", filtro por tipo em segmentos (no
- * lugar dos KPIs) e a tabela com o produto (ícone do tipo, nome e código), o
- * tipo, o preço, a chave "Ativo" e as ações. Da tela atual ficam ordenação,
- * seleção em massa (ativar, desativar, excluir), editar e excluir.
+ * Atualizar e "Novo produto", os segmentos de cobrança e a busca, a tabela
+ * Produto · Cobrança · Preço · À venda · Ações e a nota do rodapé. A cobrança
+ * não vem da API: fica no lugar, desligada. O que é só do CRM (tipo, seleção em
+ * massa, Catálogos, Cotas, Mensagens, CSV, envio no WhatsApp) vai no ⋯.
+ * "Arquivar" chama o DELETE da API, que só desativa o produto.
  */
 export function ProductsListD4({
   total,
-  activeCount,
+  search,
+  onSearch,
+  onRefresh,
+  refreshing,
+  cardItems,
   rows,
   kindCounts,
   kindFilter,
@@ -82,7 +94,12 @@ export function ProductsListD4({
   onBulkDelete,
 }: {
   total: number;
-  activeCount: number;
+  search: string;
+  onSearch: (v: string) => void;
+  onRefresh: () => void;
+  refreshing: boolean;
+  /** Itens do ⋯ do cartão que só o CRM tem (Catálogos, Cotas, Mensagens, WhatsApp, CSV). */
+  cardItems: D4MenuItem[];
   rows: ProductRowD4[];
   kindCounts: Record<string, number>;
   kindFilter: ProductKindD4 | "";
@@ -110,6 +127,31 @@ export function ProductsListD4({
   bulkPending: boolean;
   onBulkDelete: () => void;
 }) {
+  const { selecting, stop: stopSelecting, menuItem: selectItem, allRef } = useD4SelectMode(onClearSelection);
+  const canSelect = canEdit || canDelete;
+  const showBoxes = selecting && canSelect && rows.length > 0;
+  const menuItems: D4MenuItem[] = [
+    ...(canSelect && total > 0 ? [selectItem] : []),
+    ...(total > 0
+      ? [
+          {
+            label: kindFilter ? `Tipo: ${KIND_BY_ID.get(kindFilter)?.label}` : "Filtrar por tipo",
+            icon: IconPackage,
+            children: [
+              { label: `Todos (${total.toLocaleString("pt-BR")})`, radio: true, checked: kindFilter === "", onSelect: () => onKindFilter("") },
+              ...KINDS.filter((k) => (kindCounts[k.id] ?? 0) > 0 || kindFilter === k.id).map((k) => ({
+                label: `${k.label} (${(kindCounts[k.id] ?? 0).toLocaleString("pt-BR")})`,
+                radio: true,
+                checked: kindFilter === k.id,
+                onSelect: () => onKindFilter(k.id),
+              })),
+            ],
+          },
+        ]
+      : []),
+    ...cardItems,
+  ];
+
   const createBtn = canCreate ? (
     <button type="button" className="d4-btn d4-btn-primary" onClick={onCreate}>
       <IconPlus aria-hidden />
@@ -123,54 +165,36 @@ export function ProductsListD4({
       title="Produtos"
       meta={
         total
-          ? `${plural(total, "produto", "produtos")} · ${plural(activeCount, "ativo", "ativos")}`
+          ? `${plural(total, "produto", "produtos")}${kindFilter ? ` · mostrando só ${KIND_BY_ID.get(kindFilter)?.label.toLowerCase()}` : ""}`
           : "Nenhum produto ainda"
       }
-      actions={createBtn}
-      foot={total ? "Os preços entram como sugestão no negócio. Quem vende pode ajustar o valor na hora de fechar." : undefined}
+      actions={
+        <>
+          <D4CfgRefresh label="Produtos" onClick={onRefresh} busy={refreshing} />
+          <D4S2Menu name="Produtos" items={menuItems} />
+          {createBtn}
+        </>
+      }
+      foot="Os preços entram como sugestão no negócio. Quem vende pode ajustar o valor na hora de fechar."
     >
-      {total > 0 ? (
-        <div className="d4-stools">
-          <div className="d4-seg" role="group" aria-label="Filtrar por tipo">
-            <button
-              type="button"
-              className="d4-seg-item"
-              aria-pressed={kindFilter === ""}
-              onClick={() => onKindFilter("")}
-            >
-              Todos <span className="d4-num">{total}</span>
-            </button>
-            {KINDS.filter((k) => (kindCounts[k.id] ?? 0) > 0 || kindFilter === k.id).map((k) => (
-              <button
-                key={k.id}
-                type="button"
-                className="d4-seg-item"
-                aria-pressed={kindFilter === k.id}
-                onClick={() => onKindFilter(kindFilter === k.id ? "" : k.id)}
-              >
-                {k.label} <span className="d4-num">{kindCounts[k.id] ?? 0}</span>
-              </button>
-            ))}
-          </div>
-        </div>
+      {total > 0 || search ? (
+        <D4CfgToolbar>
+          <D4CfgSeg
+            label="Filtrar por cobrança"
+            value="todos"
+            onChange={() => {}}
+            items={[
+              { value: "todos", label: "Todos", count: total },
+              { value: "recorrentes", label: "Recorrentes", disabled: true, title: PENDING_BILLING },
+              { value: "unica", label: "Cobrança única", disabled: true, title: PENDING_BILLING },
+            ]}
+          />
+          <span className="d4-j2-spacer" />
+          <D4CfgSearch value={search} onChange={onSearch} placeholder="Buscar produto" />
+        </D4CfgToolbar>
       ) : null}
 
-      <D4SelectionBar
-        count={selected.size}
-        onClear={onClearSelection}
-        label="Ações em massa nos produtos"
-        actions={[
-          ...(canEdit
-            ? [
-                { key: "on", label: "Ativar", icon: IconPlayerPlay, disabled: bulkPending, onSelect: () => onBulkActive(true) },
-                { key: "off", label: "Desativar", icon: IconPlayerPause, disabled: bulkPending, onSelect: () => onBulkActive(false) },
-              ]
-            : []),
-          ...(canDelete
-            ? [{ key: "delete", label: "Excluir", icon: IconTrash, tone: "danger" as const, onSelect: onBulkDelete }]
-            : []),
-        ]}
-      />
+      {showBoxes ? <D4SelectHint text="Marque os produtos para agir em massa." onCancel={stopSelecting} /> : null}
 
       {loading ? (
         <D4State kind="loading" icon={IconPackage} title="Carregando produtos" headingLevel={3} />
@@ -188,46 +212,63 @@ export function ProductsListD4({
           }
         />
       ) : rows.length === 0 ? (
-        <D4State
-          icon={IconPackage}
-          title={total ? "Nenhum produto neste filtro" : "Nenhum produto no catálogo"}
-          text={
-            total
-              ? "Troque o filtro ou a busca para ver o restante do catálogo."
-              : "Cadastre produtos e serviços para somar o valor dos negócios sem digitar preço a cada vez."
-          }
-          headingLevel={3}
-          actions={
-            total ? (
-              <button type="button" className="d4-btn" onClick={() => onKindFilter("")}>
-                Ver todos
+        search ? (
+          <D4State
+            icon={IconSearch}
+            title={`Nada encontrado para “${search}”`}
+            text="Confira a grafia ou limpe a busca para ver todo o catálogo."
+            headingLevel={3}
+            actions={
+              <button type="button" className="d4-btn" onClick={() => onSearch("")}>
+                Limpar busca
               </button>
-            ) : (
-              createBtn
-            )
-          }
-        />
+            }
+          />
+        ) : (
+          <D4State
+            icon={IconPackage}
+            title={total ? "Nenhum produto neste filtro" : "Nenhum produto no catálogo"}
+            text={
+              total
+                ? "Troque o filtro para ver o restante do catálogo."
+                : "Cadastre planos e serviços para somar o valor dos negócios sem digitar preço a cada vez."
+            }
+            headingLevel={3}
+            actions={
+              total ? (
+                <button type="button" className="d4-btn" onClick={() => onKindFilter("")}>
+                  Ver todos
+                </button>
+              ) : (
+                createBtn
+              )
+            }
+          />
+        )
       ) : (
-        <div className="d4-stbl-wrap">
-          <table className="d4-stbl" aria-label="Produtos">
+        <div className="d4-stbl-wrap d4-o2-tbl">
+          <table className="d4-stbl d4-s2-tbl" aria-label="Produtos">
             <thead>
               <tr>
-                <th scope="col" className="d4-stbl-ck">
-                  <input
-                    type="checkbox"
-                    className="d4-check"
-                    checked={allChecked}
-                    ref={(el) => {
-                      if (el) el.indeterminate = !allChecked && someChecked;
-                    }}
-                    onChange={onToggleAll}
-                    aria-label="Selecionar todos"
-                  />
-                </th>
+                {showBoxes ? (
+                  <th scope="col" className="d4-stbl-ck">
+                    <input
+                      type="checkbox"
+                      className="d4-check"
+                      checked={allChecked}
+                      ref={(el) => {
+                        allRef.current = el;
+                        if (el) el.indeterminate = !allChecked && someChecked;
+                      }}
+                      onChange={onToggleAll}
+                      aria-label="Selecionar todos"
+                    />
+                  </th>
+                ) : null}
                 <D4SortTh label="Produto" dir={dirFor("name")} onSort={() => onSort("name")} />
-                <D4SortTh label="Tipo" dir={dirFor("kind")} onSort={() => onSort("kind")} />
+                <th scope="col">Cobrança</th>
                 <D4SortTh label="Preço" dir={dirFor("price")} onSort={() => onSort("price")} align="right" />
-                <D4SortTh label="Ativo" dir={dirFor("status")} onSort={() => onSort("status")} />
+                <D4SortTh label="À venda" dir={dirFor("status")} onSort={() => onSort("status")} />
                 <th scope="col">
                   <span className="d4-sr">Ações</span>
                 </th>
@@ -239,16 +280,18 @@ export function ProductsListD4({
                 const kind = KIND_BY_ID.get(p.kind);
                 const toggling = togglingId === p.id;
                 return (
-                  <tr key={p.id} aria-selected={isSel} data-d4-off={p.isActive ? undefined : ""}>
-                    <td className="d4-stbl-ck">
-                      <input
-                        type="checkbox"
-                        className="d4-check"
-                        checked={isSel}
-                        onChange={() => onToggleOne(p.id)}
-                        aria-label={`Selecionar ${p.name}`}
-                      />
-                    </td>
+                  <tr key={p.id} aria-selected={showBoxes ? isSel : undefined} data-d4-off={p.isActive ? undefined : ""}>
+                    {showBoxes ? (
+                      <td className="d4-stbl-ck" data-l="Selecionar">
+                        <input
+                          type="checkbox"
+                          className="d4-check"
+                          checked={isSel}
+                          onChange={() => onToggleOne(p.id)}
+                          aria-label={`Selecionar ${p.name}`}
+                        />
+                      </td>
+                    ) : null}
                     <td className="d4-stbl-main">
                       <span className="d4-scell">
                         <span className="d4-scard-ic" aria-hidden>
@@ -262,29 +305,35 @@ export function ProductsListD4({
                           ) : (
                             <strong className="d4-scell-name">{p.name}</strong>
                           )}
-                          <span className="d4-meta">{p.sku || "Sem código"}</span>
+                          <span className="d4-meta">
+                            {p.sku || "Sem código"} · {kind?.one ?? p.kind}
+                          </span>
                         </span>
                       </span>
                     </td>
-                    <td>
-                      <D4Badge>{kind?.one ?? p.kind}</D4Badge>
+                    <td data-l="Cobrança">
+                      <span className="d4-meta" title={PENDING_BILLING}>
+                        <span aria-hidden>—</span>
+                        <span className="d4-sr">Dado pendente</span>
+                      </span>
                     </td>
-                    <td data-d4-align="right" className="d4-num">
+                    <td data-l="Preço" data-d4-align="right" className="d4-num">
                       <strong>{formatCurrency(Number(p.price))}</strong>
                     </td>
-                    <td>
+                    <td data-l="À venda">
                       <span className="d4-swl">
                         <button
                           type="button"
                           role="switch"
                           className="d4-sw"
+                          data-size="lg"
                           aria-checked={p.isActive}
-                          aria-label={`${p.name}: ativo`}
+                          aria-label={`${p.name}: à venda`}
                           disabled={!canEdit || toggling}
                           onClick={() => onToggleActive(p)}
                         />
                         <span className="d4-meta" aria-hidden>
-                          {p.isActive ? "Sim" : "Inativo"}
+                          {p.isActive ? "Sim" : "Pausado"}
                         </span>
                       </span>
                     </td>
@@ -295,18 +344,32 @@ export function ProductsListD4({
                           Editar<span className="d4-sr"> {p.name}</span>
                         </button>
                       ) : null}
-                      {canDelete ? (
-                        <button
-                          type="button"
-                          className="d4-btn"
-                          data-variant="icon"
-                          aria-label={`Excluir ${p.name}`}
-                          title="Excluir"
-                          onClick={() => onDelete(p)}
-                        >
-                          <IconTrash aria-hidden />
-                        </button>
-                      ) : null}
+                      <D4S2Menu
+                        name={p.name}
+                        items={[
+                          ...(canCreate
+                            ? [
+                                {
+                                  label: "Duplicar",
+                                  description: pendingTitle("o CRM ainda não duplica produtos"),
+                                  icon: IconCopy,
+                                  disabled: true,
+                                },
+                              ]
+                            : []),
+                          ...(canDelete && p.isActive
+                            ? [
+                                {
+                                  label: "Arquivar",
+                                  description: "Sai do catálogo. Negócios antigos não mudam",
+                                  icon: IconArchive,
+                                  tone: "danger" as const,
+                                  onSelect: () => onDelete(p),
+                                },
+                              ]
+                            : []),
+                        ]}
+                      />
                     </td>
                   </tr>
                 );
@@ -315,6 +378,23 @@ export function ProductsListD4({
           </table>
         </div>
       )}
+
+      <D4SelectionBar
+        count={showBoxes ? selected.size : 0}
+        onClear={stopSelecting}
+        label="Ações em massa nos produtos"
+        actions={[
+          ...(canEdit
+            ? [
+                { key: "on", label: "Ativar", icon: IconPlayerPlay, disabled: bulkPending, onSelect: () => onBulkActive(true) },
+                { key: "off", label: "Desativar", icon: IconPlayerPause, disabled: bulkPending, onSelect: () => onBulkActive(false) },
+              ]
+            : []),
+          ...(canDelete
+            ? [{ key: "archive", label: "Arquivar", icon: IconArchive, tone: "danger" as const, onSelect: onBulkDelete }]
+            : []),
+        ]}
+      />
     </D4SettingsCard>
   );
 }

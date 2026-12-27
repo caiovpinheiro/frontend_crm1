@@ -17,7 +17,17 @@ import {
 } from "@/components/ui/form-dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { apiUrl } from "@/lib/api";
-import { D4Badge, D4SettingsCard, D4State } from "@/components/crm/d4";
+import {
+  D4Badge,
+  D4Field,
+  D4Input,
+  D4OptionCard,
+  D4OptionGroup,
+  D4SettingsCard,
+  D4State,
+  D4Switch,
+  D4Textarea,
+} from "@/components/crm/d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
@@ -104,7 +114,7 @@ export function ProductMessagesPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["product-messages"] });
-      toast.success("Mensagem removida.");
+      toast.success(d4 ? "Mensagem excluída." : "Mensagem removida.");
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Erro"),
   });
@@ -115,9 +125,10 @@ export function ProductMessagesPage() {
   };
   const askRemove = (row: Template) => {
     void confirm({
-      title: "Remover mensagem",
-      description: `Remover “${row.name}”? O encaminhamento desse tipo volta ao texto atual.`,
-      confirmLabel: "Remover",
+      title: "Excluir mensagem?",
+      description: `“${row.name}” é apagada de vez.`,
+      consequences: ["O envio desse tipo de produto volta ao texto atual.", "Mensagens já enviadas não mudam."],
+      confirmLabel: "Excluir",
       destructive: true,
     }).then((ok) => {
       if (ok) remove.mutate(row.id);
@@ -164,8 +175,8 @@ export function ProductMessagesPage() {
               actions={newBtn}
             />
           ) : (
-            <div className="d4-stbl-wrap">
-              <table className="d4-stbl" aria-label="Mensagens de produto">
+            <div className="d4-stbl-wrap d4-o2-tbl">
+              <table className="d4-stbl d4-s2-tbl" aria-label="Mensagens de produto">
                 <thead>
                   <tr>
                     <th scope="col">Mensagem</th>
@@ -191,7 +202,7 @@ export function ProductMessagesPage() {
                           <span className="d4-meta">{scopeLabel(row)}</span>
                         </span>
                       </td>
-                      <td>
+                      <td data-l="Situação">
                         <D4Badge tone={row.active ? "success" : "neutral"}>{row.active ? "Ativa" : "Inativa"}</D4Badge>
                       </td>
                       <td className="d4-stbl-act">
@@ -210,8 +221,8 @@ export function ProductMessagesPage() {
                           type="button"
                           className="d4-btn"
                           data-variant="icon"
-                          aria-label={`Remover ${row.name}`}
-                          title="Remover"
+                          aria-label={`Excluir ${row.name}`}
+                          title="Excluir"
                           onClick={() => askRemove(row)}
                         >
                           <IconTrash aria-hidden />
@@ -333,6 +344,7 @@ function MessageDialog({
   onOpenChange: (open: boolean) => void;
   onSaved: () => void;
 }) {
+  const d4 = useUiD4Active();
   const areaRef = React.useRef<HTMLTextAreaElement>(null);
   const [name, setName] = React.useState("");
   const [kind, setKind] = React.useState<ProductKind>("COURSE");
@@ -400,8 +412,132 @@ function MessageDialog({
     });
   }
 
+  function pickKind(item: ProductKind) {
+    setKind(item);
+    if (item !== "COURSE") {
+      setLevel("");
+      setButtons((prev) => prev.filter((b) => b.kind !== "grade"));
+    } else if (!editing) {
+      // Mensagem nova voltando para curso: devolve o botão de grade pré-incluído.
+      setButtons((prev) =>
+        prev.some((b) => b.kind === "grade") || prev.length >= MAX_BUTTONS
+          ? prev
+          : [defaultGradeButton(), ...prev],
+      );
+    }
+  }
+
   const bodyTooLong = buttons.length > 0 && content.length > MAX_BODY_WITH_BUTTONS;
   const preview = fillSample(content, variables).trim();
+
+  if (d4) {
+    const canSave = !save.isPending && !!name.trim() && !!content.trim() && !bodyTooLong && buttonsValid(buttons);
+    return (
+      <FormDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        size="lg"
+        className="d4-o2-dlg"
+        title={editing ? "Editar mensagem" : "Nova mensagem"}
+        description="Escolha o tipo de produto e monte o texto com os dados do cadastro."
+        busy={save.isPending}
+        footer={
+          <>
+            <ButtonGlass type="button" variant="glass" data-d4-role="cancel" onClick={() => onOpenChange(false)}>
+              Cancelar
+            </ButtonGlass>
+            <ButtonGlass
+              type="button"
+              variant="primary"
+              disabled={!canSave}
+              aria-busy={save.isPending || undefined}
+              onClick={() => save.mutate()}
+            >
+              {save.isPending ? "Salvando…" : editing ? "Salvar" : "Criar mensagem"}
+            </ButtonGlass>
+          </>
+        }
+      >
+        <div className="d4-o2-form">
+          <D4Field label="Nome">
+            <D4Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
+          </D4Field>
+          <D4OptionGroup legend="Tipo de produto">
+            {KINDS.map((item) => (
+              <D4OptionCard
+                key={item}
+                name="d4-o2-msgkind"
+                title={KIND_LABEL[item]}
+                checked={kind === item}
+                onChange={() => pickKind(item)}
+              />
+            ))}
+          </D4OptionGroup>
+          {kind === "COURSE" ? (
+            <D4OptionGroup legend="Nível" className="d4-o2-opt3">
+              {(
+                [
+                  ["", "Todos"],
+                  ["GRADUATION", COURSE_LEVEL_LABEL.GRADUATION],
+                  ["POSTGRADUATE", COURSE_LEVEL_LABEL.POSTGRADUATE],
+                ] as const
+              ).map(([value, label]) => (
+                <D4OptionCard
+                  key={value || "all"}
+                  name="d4-o2-msglevel"
+                  title={label}
+                  checked={level === value}
+                  onChange={() => setLevel(value)}
+                />
+              ))}
+            </D4OptionGroup>
+          ) : null}
+          <D4Field
+            label="Mensagem"
+            error={bodyTooLong ? `Com botões, o texto vai até ${MAX_BODY_WITH_BUTTONS} caracteres.` : undefined}
+            hint={buttons.length > 0 ? `${content.length} de ${MAX_BODY_WITH_BUTTONS} caracteres` : undefined}
+          >
+            <D4Textarea ref={areaRef} rows={8} value={content} onChange={(e) => setContent(e.target.value)} />
+          </D4Field>
+          {variables.length ? (
+            <div className="d4-fld" role="group" aria-label="Inserir dado do produto">
+              <span className="d4-fld-label">Inserir dado do produto</span>
+              <div className="d4-o2-act">
+                {variables.map((variable) => (
+                  <button
+                    key={variable.key}
+                    type="button"
+                    className="d4-btn"
+                    title={variable.sample ? `Ex.: ${variable.sample}` : variable.label}
+                    onClick={() => insertVariable(variable.key)}
+                  >
+                    {variable.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          <ProductMessageButtonsEditor value={buttons} onChange={setButtons} kind={kind} />
+          <D4Switch label="Ativa" checked={active} onCheckedChange={setActive} />
+          {preview ? (
+            <div className="d4-fld" role="group" aria-label="Prévia com exemplo">
+              <span className="d4-fld-label">Prévia com exemplo</span>
+              <div className="d4-o2-prev" data-testid="buttons-preview">
+                {preview}
+                {buttons
+                  .filter((b) => b.label.trim())
+                  .map((b, i) => (
+                    <span key={i} className="d4-o2-prevbtn">
+                      {b.label}
+                    </span>
+                  ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </FormDialog>
+    );
+  }
 
   return (
     <FormDialog
@@ -441,20 +577,7 @@ function MessageDialog({
           <button
             key={item}
             type="button"
-            onClick={() => {
-              setKind(item);
-              if (item !== "COURSE") {
-                setLevel("");
-                setButtons((prev) => prev.filter((b) => b.kind !== "grade"));
-              } else if (!editing) {
-                // Mensagem nova voltando para curso: devolve o botão de grade pré-incluído.
-                setButtons((prev) =>
-                  prev.some((b) => b.kind === "grade") || prev.length >= MAX_BUTTONS
-                    ? prev
-                    : [defaultGradeButton(), ...prev],
-                );
-              }
-            }}
+            onClick={() => pickKind(item)}
             className={cn(
               "rounded-full border px-3 py-1.5 text-[12px] font-semibold",
               kind === item

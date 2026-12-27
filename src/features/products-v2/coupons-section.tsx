@@ -10,6 +10,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DropdownGlass, type DropdownOption } from "@/components/crm/dropdown-glass";
 
+import { D4Badge, D4Field, D4Input, D4Select } from "@/components/crm/d4";
+import { D4O2Remove, D4O2Row } from "@/components/crm/d4/d4-config-o2";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+
 import type { ProductCoupon, ProductCouponMode } from "./types";
 
 /** Linha do modal: `id` = já salvo; sem `id` = novo, vai no próximo Salvar. */
@@ -52,6 +56,7 @@ export function CouponsSection({
   value: CouponRow[];
   onChange: (rows: CouponRow[]) => void;
 }) {
+  const d4 = useUiD4Active();
   const [code, setCode] = React.useState("");
   const [mode, setMode] = React.useState<ProductCouponMode>("UNLIMITED");
   const [quantity, setQuantity] = React.useState("");
@@ -90,6 +95,78 @@ export function CouponsSection({
     setQuantity("");
     setDiscount("");
   };
+
+  if (d4) {
+    return (
+      <>
+        {value.length ? (
+          <ul className="d4-o2-list">
+            {value.map((r, i) => (
+              <D4O2Row
+                key={r.id ?? `new-${i}`}
+                title={r.code}
+                badge={r.id ? undefined : <D4Badge tone="warning">Não salvo</D4Badge>}
+                meta={`${
+                  r.mode === "UNLIMITED" ? "Sem limite" : r.quantity === 0 ? "Esgotado" : `Restam ${r.quantity}`
+                }${r.discountPct != null ? ` · ${r.discountPct}% de desconto` : ""}`}
+              >
+                <D4O2Remove label={`Remover cupom ${r.code}`} onClick={() => onChange(value.filter((_, j) => j !== i))} />
+              </D4O2Row>
+            ))}
+          </ul>
+        ) : null}
+        <div className="d4-o2-line">
+          <D4Field label="Código do cupom">
+            <D4Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Ex.: POS10" maxLength={64} />
+          </D4Field>
+          <D4Field label="Uso">
+            <D4Select
+              title="Uso"
+              className="w-full"
+              options={[
+                { value: "UNLIMITED", label: "Sem limite" },
+                { value: "LIMITED", label: "Quantidade" },
+              ]}
+              value={mode}
+              onValueChange={(v) => setMode(v as ProductCouponMode)}
+            />
+          </D4Field>
+          {mode === "LIMITED" ? (
+            <D4Field label="Quantidade">
+              <D4Input
+                type="number"
+                min={0}
+                step={1}
+                value={quantity}
+                onChange={(e) => setQuantity(e.target.value)}
+                placeholder="Ex.: 50"
+              />
+            </D4Field>
+          ) : null}
+          <D4Field label="Desconto (%)">
+            <D4Input
+              type="number"
+              min={0}
+              max={100}
+              step="0.01"
+              value={discount}
+              onChange={(e) => setDiscount(e.target.value)}
+              placeholder="Opcional"
+            />
+          </D4Field>
+        </div>
+        <p className="d4-fld-hint">
+          Cupom com quantidade diminui 1 a cada envio do produto. Os cupons são gravados junto com o produto.
+        </p>
+        <div className="d4-o2-act">
+          <button type="button" className="d4-btn" onClick={handleAdd}>
+            <IconPlus aria-hidden />
+            Adicionar cupom
+          </button>
+        </div>
+      </>
+    );
+  }
 
   return (
     <div>
