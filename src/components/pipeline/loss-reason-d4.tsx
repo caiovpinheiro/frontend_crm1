@@ -88,8 +88,8 @@ export function LossReasonDialogD4({
       <div className="d4-jan-stack d4-jan-loose" onClick={(e) => e.stopPropagation()}>
         {summary ? (
           <div className="d4-jan-sum">
-            <span className="d4-jan-sum-ic" aria-hidden>
-              <IconBriefcase size={20} stroke={1.9} />
+            <span className="d4-tile" aria-hidden>
+              <IconBriefcase size={20} stroke={2} />
             </span>
             <span className="d4-jan-sum-t">
               <b>{summary.title}</b>
