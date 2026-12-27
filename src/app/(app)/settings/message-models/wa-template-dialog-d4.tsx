@@ -219,6 +219,8 @@ export type WaTemplateFormD4 = {
   setQuickTexts: (v: string[]) => void;
   urlRows: TplUrlRow[];
   setUrlRows: (v: TplUrlRow[]) => void;
+  /** Cópia de um template que começa pelos links: eles seguem na frente das respostas rápidas. */
+  linksFirst: boolean;
   slots: TplSlot[];
   examples: Record<string, string>;
   setExample: (id: string, v: string) => void;
@@ -246,6 +248,32 @@ export type WaTemplateFormD4 = {
   setFlowAction: (v: "NAVIGATE" | "DATA_EXCHANGE") => void;
 };
 
+/**
+ * Botões no formato do envio. A Meta exige respostas rápidas juntas e os outros botões juntos, mas aceita
+ * qualquer um dos dois grupos na frente. O formulário põe as respostas rápidas primeiro; uma cópia cujo
+ * original começa pelos outros botões usa `linksFirst`.
+ */
+export function tplButtonsOf(p: {
+  quickTexts: string[];
+  urlRows: TplUrlRow[];
+  flow: { id: string; text: string; action: "NAVIGATE" | "DATA_EXCHANGE" } | null;
+  linksFirst: boolean;
+}): Record<string, unknown>[] {
+  const quick = p.quickTexts.filter((t) => t.trim()).map((t) => ({ type: "QUICK_REPLY", text: t.trim() }));
+  const others: Record<string, unknown>[] = p.urlRows
+    .filter((u) => u.text.trim() && u.url.trim())
+    .map((u) => ({ type: "URL", text: u.text.trim(), url: u.url.trim() }));
+  if (p.flow?.id.trim()) {
+    others.push({
+      type: "FLOW",
+      text: (p.flow.text.trim() || "Abrir fluxo").slice(0, 25),
+      flow_id: p.flow.id.trim(),
+      flow_action: p.flow.action,
+    });
+  }
+  return p.linksFirst ? [...others, ...quick] : [...quick, ...others];
+}
+
 type BtnRow = { id: number; type: "QUICK_REPLY" | "URL"; label: string; url: string };
 
 export function WaTemplateCreateDialogD4({
@@ -267,13 +295,14 @@ export function WaTemplateCreateDialogD4({
   const copyNeedsFile = Boolean(copyOf) && ["IMAGE", "VIDEO", "DOCUMENT"].includes(f.headerFormat) && !f.headerMediaUrl;
 
   // Uma lista só, como no protótipo; ao mudar, volta para os dois campos que o envio já usa
-  // (respostas rápidas primeiro, depois links: a ordem em que a mensagem sai).
-  const [btns, setBtns] = React.useState<BtnRow[]>(() => [
-    ...f.quickTexts.filter((t) => t.trim()).map((t, i) => ({ id: i, type: "QUICK_REPLY" as const, label: t, url: "" })),
-    ...f.urlRows
+  // (respostas rápidas primeiro, depois links; ver `tplButtonsOf`).
+  const [btns, setBtns] = React.useState<BtnRow[]>(() => {
+    const quick = f.quickTexts.filter((t) => t.trim()).map((t, i) => ({ id: i, type: "QUICK_REPLY" as const, label: t, url: "" }));
+    const links = f.urlRows
       .filter((u) => u.text.trim() || u.url.trim())
-      .map((u, i) => ({ id: 1000 + i, type: "URL" as const, label: u.text, url: u.url })),
-  ]);
+      .map((u, i) => ({ id: 1000 + i, type: "URL" as const, label: u.text, url: u.url }));
+    return f.linksFirst ? [...links, ...quick] : [...quick, ...links];
+  });
   function saveBtns(next: BtnRow[]) {
     setBtns(next);
     f.setQuickTexts(next.filter((b) => b.type === "QUICK_REPLY").map((b) => b.label));
@@ -305,15 +334,18 @@ export function WaTemplateCreateDialogD4({
     return (f.examples[id] ?? "").trim() || crmLabel((f.crmFields[id] ?? "").trim());
   };
 
+  const prevQuick: PrevButton[] = btns.filter((b) => b.type === "QUICK_REPLY");
+  const prevOthers: PrevButton[] = [
+    ...btns.filter((b) => b.type === "URL"),
+    ...(f.flowEnabled && f.flowId ? [{ type: "FLOW", label: f.flowButtonText }] : []),
+  ];
   const prevButtons: PrevButton[] = isAuth
     ? f.otpButtonText.trim()
       ? [{ type: "OTP", label: f.otpButtonText }]
       : []
-    : [
-        ...btns.filter((b) => b.type === "QUICK_REPLY"),
-        ...btns.filter((b) => b.type === "URL"),
-        ...(f.flowEnabled && f.flowId ? [{ type: "FLOW", label: f.flowButtonText }] : []),
-      ];
+    : f.linksFirst
+      ? [...prevOthers, ...prevQuick]
+      : [...prevQuick, ...prevOthers];
 
   const more = [
     LANG_PT[f.language] ?? f.language,
@@ -355,7 +387,8 @@ export function WaTemplateCreateDialogD4({
           <div className="d4-j2-tplstack">
             {copyOf ? (
               <D4Callout tone="info" icon={IconInfoCircle}>
-                Cópia de “{copyOf}”. Este template tem partes que o formulário não monta: mude o texto aqui, no JSON, e confira os exemplos antes de enviar.
+                Cópia de “{copyOf}”. Este template tem partes, ou uma ordem de botões, que o formulário não monta: mude o texto aqui, no JSON, e confira os exemplos antes de enviar.
+                {f.rawJson.includes('"header_handle"') ? " O arquivo do cabeçalho não é copiado: a Meta pede um novo código em “header_handle”." : null}
               </D4Callout>
             ) : null}
             <D4Field
@@ -452,7 +485,8 @@ export function WaTemplateCreateDialogD4({
                         type="number"
                         min={1}
                         max={90}
-                        value={f.codeExpirationMinutes}
+                        value={f.codeExpirationMinutes || ""}
+                        placeholder="Sem prazo"
                         onChange={(e) => f.setCodeExpirationMinutes(Number(e.target.value) || 10)}
                       />
                     </D4Field>
@@ -854,8 +888,8 @@ export function copyNameOf(name: string, taken: string[]): string {
 
 /**
  * Conteúdo de um template no formato do "Criar template" (Duplicar). Só preenche; quem envia é a pessoa.
- * O que o formulário não monta (botão de ligar, carrossel, cabeçalho de localização…) vai pelo JSON,
- * para nada sumir na cópia.
+ * O que o formulário não monta igual (botão de ligar, carrossel, botões em outra ordem ou com campos a mais…)
+ * vai pelo JSON, para nada sumir nem trocar de lugar na cópia.
  */
 export function duplicateOf(row: WaTplRowD4 & { parameter_format?: string }, name: string) {
   const v = viewOf(row);
@@ -870,19 +904,37 @@ export function duplicateOf(row: WaTplRowD4 & { parameter_format?: string }, nam
   const type = (b: { type?: string }) => (b.type ?? "").toUpperCase();
   const flows = raw.filter((b) => type(b) === "FLOW");
   const otp = raw[0];
+  const body = comps.find((c) => (c?.type ?? "").toUpperCase() === "BODY");
+  const foot = comps.find((c) => (c?.type ?? "").toUpperCase() === "FOOTER");
+  const quickTexts = isAuth ? [] : raw.filter((b) => type(b) === "QUICK_REPLY").map((b) => b.text ?? "");
+  const urlRows = isAuth ? [] : raw.filter((b) => type(b) === "URL").map((b) => ({ text: b.text ?? "", url: b.url ?? "" }));
+  const flow =
+    !isAuth && flows[0]
+      ? {
+          id: String(flows[0].flow_id ?? ""),
+          text: flows[0].text ?? "",
+          action: (flows[0].flow_action ?? "").toUpperCase() === "DATA_EXCHANGE" ? ("DATA_EXCHANGE" as const) : ("NAVIGATE" as const),
+        }
+      : null;
+  const linksFirst = !isAuth && raw.length > 0 && type(raw[0]) !== "QUICK_REPLY";
+  // Botão a botão, na ordem e com os mesmos campos: o que sairia do formulário é igual ao original?
+  const flat = (b: object) =>
+    JSON.stringify(
+      Object.entries(b)
+        .filter(([, x]) => x !== undefined)
+        .map(([k, x]) => [k, k === "type" ? String(x).toUpperCase() : String(x)])
+        .sort(([a], [b2]) => a.localeCompare(b2)),
+    );
+  const sameButtons = tplButtonsOf({ quickTexts, urlRows, flow, linksFirst }).map(flat).join() === raw.map(flat).join();
   const fits =
     v.headerFormat in HEADER_PT &&
     v.others.length === 0 &&
     (isAuth
-      ? raw.length <= 1 && (!otp?.otp_type || otp.otp_type.toUpperCase() === "COPY_CODE") && !/otp_type=(ONE|ZERO)_TAP/i.test(otp?.url ?? "")
-      : flows.length <= 1 &&
-        flows.every((b) => b.flow_id && ["", "NAVIGATE", "DATA_EXCHANGE"].includes((b.flow_action ?? "").toUpperCase())) &&
-        // Endereço com variável pede exemplo, que o formulário não tem.
-        raw.every((b) => type(b) === "QUICK_REPLY" || type(b) === "FLOW" || (type(b) === "URL" && !(b.url ?? "").includes("{{"))));
-  const body = comps.find((c) => (c?.type ?? "").toUpperCase() === "BODY");
-  const foot = comps.find((c) => (c?.type ?? "").toUpperCase() === "FOOTER");
+      ? raw.length <= 1 && (!otp?.otp_type || otp.otp_type.toUpperCase() === "COPY_CODE") && !/otp_type=(ONE|ZERO)_TAP/i.test(otp?.url ?? "") && (!foot || foot.code_expiration_minutes !== undefined)
+      : // Endereço com variável pede exemplo, que o formulário não tem.
+        sameButtons && urlRows.every((u) => !u.url.includes("{{")));
   return {
-    json: fits ? null : JSON.stringify({ name, language, category, parameter_format: parameterFormat, components: comps }, null, 2),
+    json: fits ? null : JSON.stringify({ name, language, category, ...(isAuth ? {} : { parameter_format: parameterFormat }), components: comps }, null, 2),
     name,
     language,
     category,
@@ -891,18 +943,14 @@ export function duplicateOf(row: WaTplRowD4 & { parameter_format?: string }, nam
     headerFormat: (v.headerFormat in HEADER_PT ? v.headerFormat : "NONE") as TplHeaderFormat,
     headerText: v.headerFormat === "TEXT" ? v.headerText : "",
     footer: isAuth ? "" : v.footer,
-    quickTexts: isAuth ? [] : raw.filter((b) => type(b) === "QUICK_REPLY").map((b) => b.text ?? ""),
-    urlRows: isAuth ? [] : raw.filter((b) => type(b) === "URL").map((b) => ({ text: b.text ?? "", url: b.url ?? "" })),
-    flow: !isAuth && flows[0]
-      ? {
-          id: String(flows[0].flow_id ?? ""),
-          text: flows[0].text ?? "",
-          action: (flows[0].flow_action ?? "").toUpperCase() === "DATA_EXCHANGE" ? ("DATA_EXCHANGE" as const) : ("NAVIGATE" as const),
-        }
-      : null,
+    quickTexts,
+    urlRows,
+    flow,
+    linksFirst,
     otpButtonText: isAuth ? otp?.text : undefined,
-    addSecurityRecommendation: body?.add_security_recommendation,
-    codeExpirationMinutes: foot?.code_expiration_minutes,
+    // Autenticação: o que o original não tem fica desligado (0 = sem prazo), em vez do padrão do formulário.
+    addSecurityRecommendation: isAuth ? Boolean(body?.add_security_recommendation) : undefined,
+    codeExpirationMinutes: isAuth ? (foot?.code_expiration_minutes ?? 0) : undefined,
     examples: Object.fromEntries(v.slots.map((s) => [s.id, v.example(s.component, s.key)])),
     slots: v.slots,
   };

@@ -356,7 +356,7 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
       title="Importar flow da Meta"
       description="Traz os campos do flow para você ligar cada resposta a um campo do negócio."
       footer={
-        <ButtonGlass variant="glass" type="button" className={formDialogCancelClass} onClick={onClose} disabled={imp.isPending}>
+        <ButtonGlass variant="glass" type="button" data-d4-role="cancel" className={formDialogCancelClass} onClick={onClose} disabled={imp.isPending}>
           Cancelar
         </ButtonGlass>
       }
