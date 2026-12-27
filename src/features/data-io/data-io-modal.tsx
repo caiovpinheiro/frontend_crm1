@@ -16,7 +16,7 @@ export type DataIoEntity =
   | "products";
 export type DataIoMode = "import" | "export";
 
-const COPY: Record<
+export const COPY: Record<
   DataIoEntity,
   Record<DataIoMode, { title: string; description: string }>
 > = {

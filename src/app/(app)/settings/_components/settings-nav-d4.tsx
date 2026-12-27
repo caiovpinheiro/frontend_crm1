@@ -211,6 +211,8 @@ export function buildSettingsNavD4(viewer: Viewer): SettingsNavGroupD4[] {
 export function isSettingsRouteActive(pathname: string, href: string | null): boolean {
   if (!href || href.includes("#")) return false;
   const path = href.split("?")[0];
+  // Catálogos e Cotas são subtelas de Produtos (abrem pelo ⋯ do cartão).
+  if (path === "/settings/products" && /^\/settings\/(catalogs|cotas)(\/|$)/.test(pathname)) return true;
   return pathname === path || pathname.startsWith(`${path}/`);
 }
 

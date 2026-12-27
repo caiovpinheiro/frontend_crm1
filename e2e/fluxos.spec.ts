@@ -523,10 +523,11 @@ test("Diálogos: visual da D4 e fechar por Cancelar", async ({ page, ui, pageErr
       await expect(painel.getByRole("heading", { name: titulo })).toBeVisible();
       expect(await raio()).toBe("28px");
       if (titulo === "Novo produto") {
-        // Blocos do diálogo de produto sem borda, no fundo de trabalho da D4.
-        const bloco = painel.locator('[data-d4-part="psec"]').first();
-        await expect(bloco).toBeVisible();
-        expect(await bloco.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
+        // Janela da D4 (protótipo): Nome no topo; Tipo de produto e Catálogo continuam nela.
+        await expect(painel.getByLabel("Nome", { exact: true })).toBeVisible();
+        const tipo = painel.getByRole("group", { name: "Tipo de produto" });
+        for (const t of ["Produto", "Serviço", "Curso"]) await expect(tipo.getByText(t, { exact: true })).toBeVisible();
+        await expect(painel.getByLabel("Catálogo", { exact: true })).toBeVisible();
       }
       await painel.getByRole("button", { name: "Cancelar" }).click();
       await expect(painel).toHaveCount(0);
@@ -1544,6 +1545,35 @@ test("Configurações › Motivos de perda: tela própria na D4, Funil na cláss
   } else {
     await expect(page).toHaveURL(/\/settings\/pipeline/);
     await expect(page.getByText("Negócios duplicados")).toBeVisible();
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações › Produtos (D4): outras telas no menu do cartão e volta por ‹ Produtos", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "só existe na nova interface");
+  await page.goto("/settings/products");
+  const cartao = (t: string) => page.locator(".d4-scard-title", { hasText: t });
+  await expect(cartao("Produtos")).toBeVisible();
+  for (const [item, titulo] of [
+    ["Catálogos", "Catálogos"],
+    ["Cotas de desconto", "Categorias de desconto"],
+    ["Mensagens", "Mensagens de produto"],
+  ]) {
+    await page.locator(".d4-scard-acts [aria-haspopup]").click();
+    await page.getByRole("menuitem", { name: new RegExp(`^${item}`) }).click();
+    await expect(cartao(titulo)).toBeVisible();
+    await page.getByRole("button", { name: "Produtos", exact: true }).click();
+    await expect(cartao("Produtos")).toBeVisible();
+  }
+  // Pelo endereço próprio, Catálogos e Cotas são subtelas: o menu marca Produtos.
+  for (const [url, titulo] of [
+    ["/settings/catalogs", "Catálogos"],
+    ["/settings/cotas", "Categorias de desconto"],
+  ]) {
+    await page.goto(url);
+    await expect(cartao(titulo)).toBeVisible();
+    await expect(page.locator('.d4-setnav [aria-current="page"]')).toHaveText("Produtos");
   }
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);

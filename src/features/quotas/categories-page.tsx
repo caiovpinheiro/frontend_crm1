@@ -17,6 +17,7 @@ import { useConfirm } from "@/components/ui/confirm-dialog";
 import { CategoryDialog } from "./category-dialog";
 import { D4Badge, D4SettingsCard, D4State } from "@/components/crm/d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { D4S2Search, D4S2Toolbar } from "@/components/crm/d4/d4-config-s2";
 
 type CategoryRow = {
   id: string;
@@ -68,9 +69,14 @@ function fmtDiscount(type: "PERCENT" | "FIXED", value: number): string {
   return type === "PERCENT" ? `${value}%` : formatCurrency(value);
 }
 
+/** Nova interface: 12,5% com vírgula. */
+function fmtDiscountD4(type: "PERCENT" | "FIXED", value: number): string {
+  return type === "PERCENT" ? `${Number(value).toLocaleString("pt-BR")}%` : formatCurrency(value);
+}
+
 const LIST_GRID = "minmax(0,1fr) 110px minmax(0,1.4fr) 130px 90px 90px";
 
-export function CategoriesPage({ search }: { search: string }) {
+export function CategoriesPage({ search, onSearch }: { search: string; onSearch?: (v: string) => void }) {
   const { confirm, dialog } = useConfirm();
   const d4 = useUiD4Active();
   const [dialogOpen, setDialogOpen] = React.useState(false);
@@ -101,11 +107,20 @@ export function CategoriesPage({ search }: { search: string }) {
   };
 
   const askDeactivate = async (c: CategoryRow) => {
-    const ok = await confirm({
-      title: "Desativar categoria",
-      description: `Desativar categoria "${c.name}"?`,
-      destructive: true,
-    });
+    const ok = await confirm(
+      d4
+        ? {
+            title: "Desativar categoria?",
+            description: `“${c.name}” deixa de valer para novos negócios. O histórico de uso fica.`,
+            confirmLabel: "Desativar",
+            destructive: true,
+          }
+        : {
+            title: "Desativar categoria",
+            description: `Desativar categoria "${c.name}"?`,
+            destructive: true,
+          },
+    );
     if (ok) deactivateMut.mutate(c.id);
   };
 
@@ -114,7 +129,7 @@ export function CategoriesPage({ search }: { search: string }) {
     // mesmo vocabulário de Tags e Produtos).
     const activeCount = categories.filter((c) => c.active).length;
     const createBtn = (
-      <button type="button" className="d4-btn d4-btn-primary" onClick={openCreate}>
+      <button type="button" className="d4-btn d4-btn-primary d4-o2-main" onClick={openCreate}>
         <IconPlus aria-hidden />
         Nova categoria
       </button>
@@ -130,21 +145,33 @@ export function CategoriesPage({ search }: { search: string }) {
               : "Nenhuma categoria ainda"
           }
           actions={createBtn}
-          headingLevel={3}
         >
+          {onSearch && (categories.length > 0 || search) ? (
+            <D4S2Toolbar>
+              <D4S2Search value={search} onChange={onSearch} placeholder="Buscar categoria" />
+            </D4S2Toolbar>
+          ) : null}
           {isLoading ? (
             <D4State kind="loading" icon={IconTicket} title="Carregando categorias" headingLevel={3} />
           ) : categories.length === 0 ? (
             <D4State
               icon={IconTicket}
               title={search ? "Nenhuma categoria encontrada" : "Nenhuma categoria cadastrada"}
-              text={search ? "Confira a busca no topo da página." : "A categoria define o desconto; as alocações dizem quanto cada unidade pode usar."}
+              text={search ? "Confira a grafia ou limpe a busca para ver todas as categorias." : "A categoria define o desconto; as alocações dizem quanto cada unidade pode usar."}
               headingLevel={3}
-              actions={search ? undefined : createBtn}
+              actions={
+                search && onSearch ? (
+                  <button type="button" className="d4-btn" onClick={() => onSearch("")}>
+                    Limpar busca
+                  </button>
+                ) : search ? undefined : (
+                  createBtn
+                )
+              }
             />
           ) : (
-            <div className="d4-stbl-wrap">
-              <table className="d4-stbl" aria-label="Categorias de desconto">
+            <div className="d4-stbl-wrap d4-o2-tbl">
+              <table className="d4-stbl d4-s2-tbl" aria-label="Categorias de desconto">
                 <thead>
                   <tr>
                     <th scope="col">Categoria</th>
@@ -180,10 +207,10 @@ export function CategoriesPage({ search }: { search: string }) {
                             <span className="d4-meta">{sub}</span>
                           </span>
                         </td>
-                        <td className="d4-num">
-                          <strong>{fmtDiscount(c.discountType, c.discountValue)}</strong>
+                        <td data-l="Desconto" className="d4-num">
+                          <strong>{fmtDiscountD4(c.discountType, c.discountValue)}</strong>
                         </td>
-                        <td>
+                        <td data-l="Alocações" className="d4-o2-full">
                           {activeQuotas.length === 0 ? (
                             <span className="d4-meta">Sem alocações</span>
                           ) : (
@@ -197,10 +224,10 @@ export function CategoriesPage({ search }: { search: string }) {
                             </span>
                           )}
                         </td>
-                        <td data-d4-align="right" className="d4-num">
+                        <td data-l="Saldo total" data-d4-align="right" className="d4-num">
                           {totals.unlimited ? "∞" : totals.total === 0 ? "—" : `${totals.total - totals.consumed}/${totals.total}`}
                         </td>
-                        <td>
+                        <td data-l="Situação">
                           <D4Badge tone={c.active ? "success" : "neutral"}>{c.active ? "Ativa" : "Inativa"}</D4Badge>
                         </td>
                         <td className="d4-stbl-act">
