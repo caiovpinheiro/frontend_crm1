@@ -29,7 +29,7 @@ const rule = {
 const abrir = async (customFolders = folders) => {
   render(<EmailRulesModal open onOpenChange={vi.fn()} accounts={accounts} customFolders={customFolders} />);
   // O showModal() vem no quadro seguinte ao da montagem.
-  await screen.findByRole("button", { name: "Fechar" });
+  await screen.findByRole("button", { name: "Fora do escritório" });
   await waitFor(() => expect(screen.queryByRole("status", { name: "Carregando regras" })).toBeNull());
 };
 
