@@ -1,0 +1,73 @@
+/* Janelas "casca" do lote K2 (S3): miolo no desenho do protótipo (d4.html dialog.dlg,
+   d4-c1.js, d4-c2.js). Só vale com `ui-d4`. */
+
+.ui-d4 .d4-jan-stack { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ui-d4 .d4-jan-label { margin: 0; color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-jan-row-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; font: var(--d-type-meta); color: var(--muted-foreground); }
+.ui-d4 .d4-jan-row-label > [data-tone="warning"] { color: var(--status-warning-fg); }
+.ui-d4 .d4-jan-row-label > b { color: var(--foreground); font: var(--d-type-label); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-jan-inline { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Resumo do negócio no topo (protótipo .c1-deal). */
+.ui-d4 .d4-jan-sum { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 16px; border-radius: 16px; background: var(--d-selected); color: var(--foreground); }
+.ui-d4 .d4-jan-sum-ic { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; color: var(--primary-text); }
+.ui-d4 .d4-jan-sum-t { display: grid; flex: 1; min-width: 0; }
+.ui-d4 .d4-jan-sum-t > b { overflow: hidden; font: var(--d-type-label); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-jan-sum-t > span { overflow: hidden; color: var(--muted-foreground); font: var(--d-type-meta); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-jan-sum-v { flex: none; font: 700 1rem/1.5rem var(--font-sans); font-variant-numeric: tabular-nums; }
+
+/* Busca e lista de destinos (protótipo .c2-tr). */
+.ui-d4 .d4-jan-search { display: flex; flex: none; align-items: center; gap: 8px; height: var(--d-control); padding: 0 16px; border-radius: var(--radius-pill); background: var(--d-field); color: var(--muted-foreground); }
+.ui-d4 .d4-jan-search:focus-within { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
+.ui-d4 .d4-jan-search > svg { flex: none; }
+/* Classe repetida: acima da pele de campo da janela. */
+.ui-d4 .d4-jan-search.d4-jan-search > input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; color: var(--foreground); font: var(--d-type-body); }
+.ui-d4 .d4-jan-list { display: flex; flex-direction: column; gap: 4px; max-height: 264px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
+.ui-d4 .d4-jan-row { display: flex; flex: none; align-items: center; gap: 12px; min-width: 0; min-height: 56px; padding: 8px 10px; border: 0; border-radius: 16px; background: transparent; color: var(--foreground); text-align: left; cursor: pointer; }
+.ui-d4 .d4-jan-row:hover:not(:disabled) { background: var(--d-field); }
+.ui-d4 .d4-jan-row[aria-selected="true"] { background: var(--d-selected); }
+.ui-d4 .d4-jan-row:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-jan-row:disabled { opacity: 0.55; cursor: not-allowed; }
+.ui-d4 .d4-jan-row-t { display: grid; flex: 1; min-width: 0; }
+.ui-d4 .d4-jan-row-t > b { overflow: hidden; font: var(--d-type-label); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-jan-row-t > span { overflow: hidden; color: var(--muted-foreground); font: var(--d-type-meta); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-jan-tag { flex: none; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-jan-mark { display: inline-grid; flex: none; place-items: center; width: 20px; height: 20px; border: 2px solid var(--border-control-hover); border-radius: 50%; color: var(--primary-foreground); }
+.ui-d4 .d4-jan-mark[data-kind="checkbox"] { border-radius: 6px; }
+.ui-d4 .d4-jan-mark > svg { width: 14px; height: 14px; opacity: 0; }
+.ui-d4 .d4-jan-row[aria-selected="true"] > .d4-jan-mark { border-color: var(--primary); background: var(--primary); }
+.ui-d4 .d4-jan-row[aria-selected="true"] > .d4-jan-mark > svg { opacity: 1; }
+.ui-d4 .d4-jan-empty { padding: 20px 16px; border-radius: 16px; background: var(--d-work); color: var(--muted-foreground); font: var(--d-type-body); text-align: center; }
+.ui-d4 .d4-jan-quote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 0; padding: 10px 14px; border-radius: 16px; background: var(--d-work); color: var(--muted-foreground); font: var(--d-type-body); overflow-wrap: anywhere; }
+
+/* Pílulas de escolha (protótipo .chip) e trilho segmentado na largura toda. */
+.ui-d4 .d4-jan-chips { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.ui-d4 .d4-jan-chips > .d4-tchip { max-width: 100%; height: auto; min-height: var(--d-control); white-space: normal; text-align: left; }
+.ui-d4 .d4-jan-tabs { max-height: 240px; overflow-y: auto; overscroll-behavior: contain; padding: 3px; }
+.ui-d4 .d4-jan-path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.ui-d4 .d4-jan-path > button { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted-foreground); font: var(--d-type-meta); cursor: pointer; }
+.ui-d4 .d4-jan-path > button:hover { background: var(--d-field); color: var(--foreground); }
+.ui-d4 .d4-jan-path > button[aria-current="true"] { color: var(--primary-text); font-weight: 600; }
+.ui-d4 .d4-jan-path > button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-seg.d4-jan-seg { display: flex; flex: none; width: 100%; background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-seg.d4-jan-seg > .d4-seg-item { flex: 1; justify-content: center; }
+
+/* Progresso de operação em massa. */
+.ui-d4 .d4-progress.d4-jan-progress { max-width: none; }
+.ui-d4 .d4-jan-eta { min-height: 16px; margin: 0; text-align: right; }
+.ui-d4 .d4-jan-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.ui-d4 .d4-jan-stats > div { display: grid; gap: 2px; padding: 12px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-jan-stats > div > dt { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-jan-stats > div > dd { margin: 0; color: var(--foreground); font: 700 1.25rem/1.75rem var(--font-sans); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-jan-stats > div[data-tone="danger"] > dd { color: var(--status-danger-fg); }
+.ui-d4 .d4-jan-errors { padding: 12px 16px; border-radius: 16px; background: var(--status-warning-soft); color: var(--foreground); font: var(--d-type-body); }
+.ui-d4 .d4-jan-errors > summary { min-height: 24px; font: var(--d-type-label); cursor: pointer; }
+.ui-d4 .d4-jan-errors > ul { display: grid; gap: 6px; max-height: 160px; overflow-y: auto; margin: 8px 0 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-jan-search { min-height: 44px; }
+  .ui-d4 .d4-jan-search.d4-jan-search > input { font-size: 1rem; }
+  .ui-d4 .d4-jan-path > button { min-height: 44px; }
+  .ui-d4 .d4-seg.d4-jan-seg { height: 52px; }
+  .ui-d4 .d4-jan-chips > .d4-tchip { min-height: 44px; }
+}
