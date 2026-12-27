@@ -19,9 +19,9 @@ import { IconBrandWhatsapp, IconFileText, IconHierarchy } from "@tabler/icons-re
 import { D4State } from "@/components/crm/d4";
 import { D4CfgSeg } from "@/components/crm/d4/d4-config-j2";
 import { apiUrl } from "@/lib/api";
-import InternalTemplatesPage from "@/features/legacy-v1/settings/templates";
 import WhatsAppTemplatesPage from "@/features/legacy-v1/settings/whatsapp-templates";
-import MessageModelsHubPage from "@/features/legacy-v1/settings/message-models";
+import { FlowsListD4 } from "./flows-list-d4";
+import { InternalTemplatesD4 } from "./internal-templates-d4";
 
 type Tab = "whatsapp" | "internal" | "flows";
 const TABS: Tab[] = ["whatsapp", "internal", "flows"];
@@ -37,11 +37,15 @@ function usePerms() {
     },
   });
   const perms = new Set(data?.permissionKeys ?? []);
-  const role = (session?.user as { role?: string } | undefined)?.role;
+  const user = session?.user as { role?: string; isSuperAdmin?: boolean } | undefined;
+  const role = user?.role;
   const isGestor = role === "ADMIN" || role === "MANAGER";
   return {
     canSubmitMeta: isGestor || perms.has("*") || perms.has("template:submit_meta"),
     canViewTemplates: isGestor || perms.has("*") || perms.has("template:view"),
+    // Como no hub clássico: planilha para gestor, reparar mídias só para administrador.
+    canCsv: isGestor,
+    canRepair: role === "ADMIN" || Boolean(user?.isSuperAdmin),
   };
 }
 
@@ -49,7 +53,7 @@ export function MessageModelsD4() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { canSubmitMeta, canViewTemplates } = usePerms();
+  const { canSubmitMeta, canViewTemplates, canCsv, canRepair } = usePerms();
 
   const raw = searchParams.get("tab") ?? "whatsapp";
   const asked: Tab = (TABS as string[]).includes(raw) ? (raw as Tab) : "whatsapp";
@@ -104,10 +108,9 @@ export function MessageModelsD4() {
           ]}
         />
       </div>
-      {/* Em migração (só no branch): Templates, Internos e Flows ainda mostram o corpo clássico. */}
       {tab === "whatsapp" ? <WhatsAppTemplatesPage embedded /> : null}
-      {tab === "internal" ? <InternalTemplatesPage embedded /> : null}
-      {tab === "flows" ? <MessageModelsHubPage /> : null}
+      {tab === "internal" ? <InternalTemplatesD4 canCsv={canCsv} canRepair={canRepair} /> : null}
+      {tab === "flows" ? <FlowsListD4 /> : null}
     </div>
   );
 }

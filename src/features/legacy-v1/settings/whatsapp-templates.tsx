@@ -50,6 +50,12 @@ import {
 import { categoryChangedByMeta, categoryChangeWarning } from "./template-category-change";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { WaTemplatesListD4 } from "@/app/(app)/settings/message-models/wa-templates-list-d4";
+import { WA_TEMPLATES_HREF } from "@/app/(app)/settings/message-models/d4-routes";
+import {
+  WaTemplateCloneDialogD4,
+  WaTemplateCreateDialogD4,
+  WaTemplateViewDialogD4,
+} from "@/app/(app)/settings/message-models/wa-template-dialog-d4";
 
 const TPL_GRID_COLS =
   "minmax(240px,1.6fr) 160px 84px 150px 150px 100px 84px 120px";
@@ -618,7 +624,9 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
   const [varExamples, setVarExamples] = React.useState<Record<string, string>>({});
   const [varCrmFields, setVarCrmFields] = React.useState<Record<string, string>>({});
 
-  const crmVariableOptions = useCrmVariableOptions(createOpen && createMode === "assisted");
+  const crmVariableOptions = useCrmVariableOptions(
+    (createOpen && createMode === "assisted") || (d4 && previewRow !== null),
+  );
 
   /**
    * Marcadores que a Meta promove a parâmetro, na ordem em que o contato lê a
@@ -697,9 +705,14 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
       const sp = new URLSearchParams(searchParams.toString());
       sp.delete("create");
       const qs = sp.toString();
+      if (d4) {
+        // Mesma rota da D4: passar pelo hub antigo remontaria a tela e fecharia a janela.
+        router.replace(qs ? `${WA_TEMPLATES_HREF}?${qs}` : WA_TEMPLATES_HREF);
+        return;
+      }
       router.replace(qs ? `/settings/message-models?${qs}` : "/settings/message-models?tab=whatsapp");
     });
-  }, [router, searchParams]);
+  }, [d4, router, searchParams]);
 
   const createMutation = useMutation({
     mutationFn: async (payload: Record<string, unknown> | { raw: true; payload: Record<string, unknown> }) => {
@@ -785,6 +798,7 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
    * confirmação extra listando quais são.
    */
   async function handleDeleteTemplate(row: MetaTemplateRow) {
+    if (d4) return handleDeleteTemplateD4(row);
     const ok = await confirmDialog({
       title: "Excluir template",
       description: `Excluir o template "${row.name}" na Meta? Esta ação não pode ser desfeita.`,
@@ -824,6 +838,44 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
     }
   }
 
+  /** Mesmo fluxo de `handleDeleteTemplate`, com os textos e a lista de consequências do protótipo. */
+  async function handleDeleteTemplateD4(row: MetaTemplateRow) {
+    const usage = await fetchTemplateUsage(row.name).catch(() => null);
+    const active = (usage?.automations ?? []).filter((a) => a.active);
+    const ok = await confirmDialog({
+      title: `Excluir o template ${row.name}?`,
+      description: "O template é removido também na Meta. Para usar de novo, é preciso criar e aprovar outro.",
+      confirmLabel: "Excluir template",
+      destructive: true,
+      consequences: active.length
+        ? [
+            ...active.slice(0, 8).map((a) => `A automação “${a.name}” para de enviar`),
+            ...(active.length > 8 ? [`E mais ${(active.length - 8).toLocaleString("pt-BR")} automações param de enviar`] : []),
+          ]
+        : undefined,
+    });
+    if (!ok) return;
+    try {
+      await deleteMutation.mutateAsync({ id: row.id, name: row.name });
+    } catch (e) {
+      const hide = await confirmDialog({
+        title: "A Meta não excluiu o template",
+        description: (
+          <>
+            <span className="block">{e instanceof Error ? e.message : "Erro desconhecido."}</span>
+            <span className="mt-2 block">
+              Dá para ocultar <strong>{row.name}</strong> só no CRM: ele sai desta lista, das automações e das mensagens
+              prontas. Na Meta, continua existindo.
+            </span>
+          </>
+        ),
+        confirmLabel: "Ocultar no CRM",
+        cancelLabel: "Manter na lista",
+      });
+      if (hide) await hideTemplateWithUsageCheck(row);
+    }
+  }
+
   /** Confirma com o operador quando há automação ativa usando o template. */
   async function hideTemplateWithUsageCheck(row: MetaTemplateRow) {
     let usage: TemplateUsage | null = null;
@@ -837,8 +889,21 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
     const active = used.filter((a) => a.active);
     if (active.length > 0) {
       const ok = await confirmDialog({
-        title: "Template em uso por automação ativa",
-        description: (
+        title: d4 ? `Ocultar o template ${row.name}?` : "Template em uso por automação ativa",
+        description: d4 ? (
+          <>
+            <span className="block">
+              {active.length === 1 ? "1 automação ativa usa este template:" : `${active.length} automações ativas usam este template:`}
+            </span>
+            {active.slice(0, 8).map((a) => (
+              <strong key={a.id} className="mt-1 block font-medium text-foreground">
+                {a.name}
+              </strong>
+            ))}
+            {active.length > 8 ? <span className="mt-1 block">e outras {active.length - 8}</span> : null}
+            <span className="mt-2 block">Elas continuam enviando. Ocultar só tira o template das listas do CRM.</span>
+          </>
+        ) : (
           <>
             <p>
               {active.length === 1
@@ -927,6 +992,14 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
     setFlowPickId("");
     setFlowButtonText("Abrir formulário");
     setFlowActionMeta("NAVIGATE");
+  }
+
+  function changeHeaderFormat(v: typeof headerFormat) {
+    setHeaderFormat(v);
+    if (v !== "IMAGE" && v !== "VIDEO" && v !== "DOCUMENT") {
+      setHeaderMediaUrl("");
+      setHeaderMediaFileName("");
+    }
   }
 
   async function submitAssisted() {
@@ -1593,6 +1666,108 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
       </>
       )}
 
+      {d4 ? (
+        <>
+          {createOpen ? (
+            <WaTemplateCreateDialogD4
+              form={{
+                mode: createMode,
+                setMode: setCreateMode,
+                rawJson,
+                setRawJson,
+                name,
+                setName,
+                language,
+                setLanguage,
+                category,
+                setCategory,
+                parameterFormat,
+                setParameterFormat,
+                body,
+                setBody,
+                headerFormat,
+                onHeaderFormat: changeHeaderFormat,
+                headerText,
+                setHeaderText,
+                headerMediaUrl,
+                onHeaderMediaUrl: (v) => {
+                  setHeaderMediaUrl(v);
+                  setHeaderMediaFileName("");
+                },
+                headerMediaFileName,
+                headerMediaUploading,
+                onHeaderMediaFile,
+                footer,
+                setFooter,
+                quickTexts,
+                setQuickTexts,
+                urlRows,
+                setUrlRows,
+                slots: createVarSlots.map((s) => ({ ...s, id: createVarSlotId(s) })),
+                examples: varExamples,
+                setExample: (id, v) => setVarExamples((prev) => ({ ...prev, [id]: v })),
+                crmFields: varCrmFields,
+                setCrmField: (id, v) => setVarCrmFields((prev) => ({ ...prev, [id]: v })),
+                crmOptions: crmVariableOptions,
+                unsupportedTokens,
+                formatMismatch: parameterFormatMismatch !== null,
+                addSecurityRecommendation,
+                setAddSecurityRecommendation,
+                codeExpirationMinutes,
+                setCodeExpirationMinutes,
+                otpType,
+                setOtpType,
+                otpButtonText,
+                setOtpButtonText,
+                flowEnabled: flowAssistEnabled,
+                setFlowEnabled: setFlowAssistEnabled,
+                flows: publishedFlows.map((x) => ({ name: x.name, metaFlowId: x.metaFlowId!.trim() })),
+                flowId: flowPickId,
+                setFlowId: setFlowPickId,
+                flowButtonText,
+                setFlowButtonText,
+                flowAction: flowActionMeta,
+                setFlowAction: setFlowActionMeta,
+              }}
+              pending={createMutation.isPending}
+              onClose={() => setCreateOpen(false)}
+              onSubmit={() => {
+                if (createMode === "json") submitJson();
+                else void submitAssisted();
+              }}
+            />
+          ) : null}
+          {previewRow ? (
+            <WaTemplateViewDialogD4
+              row={previewRow}
+              crmFieldOf={(component, key) =>
+                configByMetaId
+                  .get(previewRow.id)
+                  ?.operatorVariables?.find((v) => v.key === key && (v.component ?? "body") === component)?.crmField ?? ""
+              }
+              crmOptions={crmVariableOptions}
+              onClose={() => setPreviewRow(null)}
+            />
+          ) : null}
+          {cloneOpen ? (
+            <WaTemplateCloneDialogD4
+              channels={metaChannels.map((c) => ({ value: c.id, label: formatMetaChannelLabel(c) }))}
+              sourceId={cloneSourceId}
+              targetId={cloneTargetId}
+              onSource={setCloneSourceId}
+              onTarget={setCloneTargetId}
+              report={cloneReport}
+              pending={cloneMutation.isPending}
+              onClose={() => {
+                setCloneOpen(false);
+                setCloneReport(null);
+              }}
+              onClone={() => cloneMutation.mutate({ sourceChannelId: cloneSourceId, targetChannelId: cloneTargetId })}
+            />
+          ) : null}
+        </>
+      ) : (
+        <>
       <FormDialog
         open={createOpen}
         onOpenChange={setCreateOpen}
@@ -1714,13 +1889,7 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
                         { value: "DOCUMENT", label: "DOCUMENT" },
                       ]}
                       value={headerFormat}
-                      onValueChange={(v) => {
-                        setHeaderFormat(v as typeof headerFormat);
-                        if (v !== "IMAGE" && v !== "VIDEO" && v !== "DOCUMENT") {
-                          setHeaderMediaUrl("");
-                          setHeaderMediaFileName("");
-                        }
-                      }}
+                      onValueChange={(v) => changeHeaderFormat(v as typeof headerFormat)}
                       triggerClassName="w-full"
                     />
                   </div>
@@ -2190,6 +2359,8 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
           </DialogFooter>
         </DialogContent>
       </Dialog>
+        </>
+      )}
     </div>
   );
 }

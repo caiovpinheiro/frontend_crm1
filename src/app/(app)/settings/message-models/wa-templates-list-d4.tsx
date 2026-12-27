@@ -73,8 +73,8 @@ const DOCS = [
   },
 ];
 
-const CATEGORY_PT: Record<string, string> = { UTILITY: "Utilidade", MARKETING: "Marketing", AUTHENTICATION: "Autenticação" };
-const LANG_PT: Record<string, string> = {
+export const CATEGORY_PT: Record<string, string> = { UTILITY: "Utilidade", MARKETING: "Marketing", AUTHENTICATION: "Autenticação" };
+export const LANG_PT: Record<string, string> = {
   pt_BR: "Português (BR)",
   pt_PT: "Português (PT)",
   en_US: "Inglês (EUA)",
@@ -85,7 +85,7 @@ const LANG_PT: Record<string, string> = {
 const QUALITY_PT: Record<string, string> = { GREEN: "alta", YELLOW: "média", RED: "baixa" };
 
 /** Status da Meta → os três do protótipo; o resto (Pausado, Desativado…) aparece com o próprio nome em "Todos". */
-function statusOf(s: string): { key: StatusKey | null; label: string; tone: "success" | "warning" | "danger" | "neutral"; icon: Icon } {
+export function statusOf(s: string): { key: StatusKey | null; label: string; tone: "success" | "warning" | "danger" | "neutral"; icon: Icon } {
   if (s === "APPROVED") return { key: "Aprovado", label: "Aprovado", tone: "success", icon: IconCircleCheck };
   if (s === "PENDING" || s === "PENDING_APPROVAL" || s === "IN_APPEAL")
     return { key: "Em análise", label: s === "IN_APPEAL" ? "Em recurso" : "Em análise", tone: "warning", icon: IconHourglass };
@@ -115,7 +115,7 @@ function varCount(row: WaTplRowD4): number {
     .join(" ");
   return new Set(all.match(/\{\{\s*[\w.]+\s*\}\}/g) ?? []).size;
 }
-function reasonOf(row: WaTplRowD4): string | null {
+export function reasonOf(row: WaTplRowD4): string | null {
   const r = (row.rejected_reason ?? "").trim();
   return !r || /^none$/i.test(r) ? null : r;
 }
