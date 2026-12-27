@@ -107,3 +107,7 @@
 /* Recebida: branco com o fio do divisor e sombra leve (não some no branco). */
 .ui-d4 [data-d4-part="sbody"] .orbita-bubble-received { box-shadow: inset 0 0 0 1px var(--d-divider), var(--elev-1); }
 .ui-d4 [data-d4-part="sbody"] .orbita-bubble-sent { border-color: transparent; box-shadow: var(--elev-1); }
+
+/* Tabela que rola de lado: o texto só para leitor de tela (`.d4-sr`, absoluto)
+   fica preso à caixa que rola, em vez de alargar a página no celular. */
+.ui-d4 [data-d4-part="sbody"] .d4-stbl-wrap { position: relative; }

@@ -14,7 +14,8 @@ const TELAS: { rota: string; titulo: string | RegExp; tituloD4?: string }[] = [
   { rota: "/activities", titulo: "Tarefas" },
   { rota: "/ai-agents-v2", titulo: "Agentes de IA" },
   { rota: "/automations", titulo: "Automações" },
-  { rota: "/settings/profile", titulo: "Perfil" },
+  // Na nova interface o título das Configurações é "Configurações"; a seção vai no caminho.
+  { rota: "/settings/profile", titulo: "Perfil", tituloD4: "Configurações" },
 ];
 
 for (const { rota, titulo, tituloD4 } of TELAS) {

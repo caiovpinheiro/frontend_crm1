@@ -1,0 +1,58 @@
+/*
+ * Configurações, parte J1 (conta, organização e atendimento) na nova interface.
+ * Protótipo d4-s1.css / d4-s2.css. Mesmas regras da catraca de d4-pieces.css:
+ * todo seletor começa em `.ui-d4 ` e mira só classes `.d4-`; sem @keyframes;
+ * só variáveis `--d4-*`.
+ */
+
+/* ── Índice de Configurações no celular (menu D4 em lista) ─────────────────
+   Vence a faixa de pílulas do tablet (d4-pieces.css, ≤ 1023px). */
+.ui-d4 .d4-setidx { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.ui-d4 .d4-setidx-head { display: grid; gap: 2px; padding: 4px 4px 0; }
+.ui-d4 .d4-setidx-title { margin: 0; color: var(--foreground); font: var(--d-type-title, 700 1.5rem/2rem var(--font-sans)); }
+.ui-d4 .d4-setnav[data-d4-variant="index"] { flex: none; flex-direction: column; align-items: stretch; gap: 12px; margin: 0; padding: 12px 8px; overflow: visible; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); }
+.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-search { width: auto; margin: 0 4px; }
+.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-g { display: grid; gap: 4px; }
+.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-h { display: block; }
+.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-a { min-height: 48px; padding: 0 12px 0 6px; border-radius: 12px; background: transparent; box-shadow: none; }
+.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-ic { width: 32px; height: 32px; border-radius: 10px; }
+.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-t { overflow: hidden; }
+
+/* ── Controle "Dado pendente" (decisão 1): visível no lugar do protótipo, desligado ── */
+.ui-d4 .d4-btn[data-d4-pending] { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-btn[data-d4-pending]:hover { filter: none; }
+/* Âncora de "Aparência" no Perfil (o salto do menu para no cartão). */
+.ui-d4 .d4-cj-anchor { min-width: 0; scroll-margin-top: 96px; }
+
+/* ── Barra da tela de Configurações (abas · busca · ações), no começo do conteúdo ── */
+.ui-d4 .d4-set-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-width: 0; }
+.ui-d4 .d4-set-bar-tabs { flex: 0 1 auto; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.ui-d4 .d4-set-bar-end { display: flex; flex: 1 1 320px; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
+.ui-d4 .d4-set-bar-search { flex: 1 1 auto; min-width: 0; max-width: 420px; }
+.ui-d4 .d4-set-bar-do { display: flex; flex: none; align-items: center; gap: 8px; }
+.ui-d4 .d4-set-ph .d4-ph-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 767px) {
+  .ui-d4 .d4-set-bar-end { flex-basis: 100%; }
+  .ui-d4 .d4-set-bar-search { max-width: none; }
+}
+
+/* ── Moldura com o cabeçalho por cima do menu e da seção (protótipo .b-settings) ── */
+.ui-d4 .d4-set.d4-set-top { grid-template-rows: auto minmax(0, 1fr); row-gap: 16px; }
+.ui-d4 .d4-set.d4-set-top > :first-child { grid-row: 1 / span 2; }
+.ui-d4 .d4-set.d4-set-top > .d4-set-head { grid-column: 2 / -1; min-width: 0; }
+@media (max-width: 1023px) {
+  .ui-d4 .d4-set.d4-set-top { grid-template-rows: auto auto minmax(0, 1fr); }
+  .ui-d4 .d4-set.d4-set-top > :first-child { grid-row: 1 / span 3; }
+}
+
+/* ── Celular: pílulas das seções embaixo do título (protótipo 412) ──
+   A faixa vem do tablet (d4-pieces.css, ≤ 1023px); aqui só o encaixe no corpo. */
+.ui-d4 .d4-setnav[data-d4-variant="pills"] { flex: none; margin: 0 -4px; padding: 4px; }
+.ui-d4 .d4-setnav[data-d4-variant="pills"] .d4-setnav-a { min-height: 44px; }
+
+/* O texto só para leitor de tela (item pendente) fica preso ao item, sem vazar da faixa que rola. */
+.ui-d4 .d4-setnav .d4-setnav-a { position: relative; }
+
+/* Medidas do protótipo: cabeçalho de 40px e 12px até o menu e a seção. */
+.ui-d4 .d4-set.d4-set-top { row-gap: 12px; }
+.ui-d4 .d4-set.d4-set-top > .d4-set-head .d4-ph { min-height: 40px; margin: 0; padding-top: 0; padding-bottom: 0; }
