@@ -64,6 +64,10 @@ const ENUM_LABELS: Record<string, string> = {
   YEARLY: "Anual",
   WHATSAPP: "WhatsApp",
   EMAIL: "E-mail",
+  DEAL_WON: "Negócio ganho",
+  DEAL_LOST: "Negócio perdido",
+  STAGE_ENTERED: "Entrada na etapa",
+  ALLOCATION_CONSUMED: "Saldo consumido",
 };
 
 function humanizeMode(mode: string): string {
