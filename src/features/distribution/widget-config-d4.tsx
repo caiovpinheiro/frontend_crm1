@@ -13,6 +13,12 @@ import { D4Select } from "@/components/crm/d4";
 import { useDepartments, useUpdateDepartment } from "@/features/conversations-settings/hooks/use-departments";
 import { useDistributionSettings, useUpdateDistributionSettings } from "@/features/distribution/hooks";
 
+/** "Nenhum membro", "1 membro", "2 membros" (a clássica segue com "N membro(s)"). */
+export function membersText(n: number): string {
+  if (n === 0) return "Nenhum membro";
+  return `${n.toLocaleString("pt-BR")} ${n === 1 ? "membro" : "membros"}`;
+}
+
 const errText = (e: unknown, fallback: string) => (e instanceof Error ? e.message : fallback);
 
 export function DistributionWidgetConfigD4() {
@@ -115,7 +121,7 @@ export function DistributionWidgetConfigD4() {
                   disabled={busy}
                   options={[
                     { value: "", label: "Todos os elegíveis (padrão)" },
-                    ...fallbackOptions.map((d) => ({ value: d.id, label: `${d.name} · ${d._count?.members ?? 0} membro(s)` })),
+                    ...fallbackOptions.map((d) => ({ value: d.id, label: `${d.name} · ${membersText(d._count?.members ?? 0)}` })),
                   ]}
                 />
                 <p className="d4-k1-tel-hint">
@@ -135,7 +141,7 @@ export function DistributionWidgetConfigD4() {
               <li key={d.id} className="d4-k1-dc-dept">
                 <div className="d4-k1-dc-dtxt">
                   <span className="d4-k1-tel-uname">{d.name}</span>
-                  <span className="d4-k1-tel-hint">{d._count?.members ?? 0} membro(s)</span>
+                  <span className="d4-k1-tel-hint">{membersText(d._count?.members ?? 0)}</span>
                 </div>
                 <button
                   type="button"

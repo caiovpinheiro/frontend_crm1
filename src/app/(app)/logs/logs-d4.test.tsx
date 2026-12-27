@@ -87,17 +87,29 @@ describe("Estatísticas sem número simulado fora da prévia", () => {
 });
 
 describe("Exportar e período", () => {
-  it("Exportar abre o menu do protótipo com as três opções desligadas e dado pendente", () => {
-    render(<LogsExportD4 />);
+  it("Exportar abre o menu do protótipo: itens desligados, descrição do protótipo, um selo e a explicação no title", () => {
+    render(<LogsExportD4 summary="248 eventos nos últimos 30 dias" />);
     const b = screen.getByRole("button", { name: /Exportar/ }) as HTMLButtonElement;
     expect(b.disabled).toBe(false);
     fireEvent.click(b);
-    const items = screen.getAllByRole("menuitem");
-    expect(items.map((i) => i.textContent?.replace(/Dado pendente.*$/, ""))).toEqual(["Planilha (CSV)", "JSON", "Enviar por e-mail"]);
+    const items = screen.getAllByRole("menuitem") as HTMLButtonElement[];
+    expect(items.map((i) => i.getAttribute("data-d4-label"))).toEqual(["Planilha (CSV)", "JSON", "Enviar por e-mail"]);
+    expect(items[0].textContent).toContain("Uma linha por evento, com antes e depois");
+    expect(items[1].textContent).toContain("Para auditoria ou integração");
+    expect(items[2].textContent).toBe("Enviar por e-mail");
     for (const i of items) {
-      expect(i.getAttribute("aria-disabled") === "true" || (i as HTMLButtonElement).disabled).toBe(true);
-      expect(i.textContent).toMatch(/Dado pendente/);
+      expect(i.disabled).toBe(true);
+      expect(i.title).toBe("Dado pendente: a exportação de Logs ainda não existe");
+      expect(i.textContent).not.toMatch(/servidor|Dado pendente/);
     }
+    expect(screen.getAllByText("Dado pendente")).toHaveLength(1);
+    expect(screen.getByText("248 eventos nos últimos 30 dias")).toBeTruthy();
+  });
+  it("sem total na tela, o menu não tem a linha de resumo", () => {
+    render(<LogsExportD4 />);
+    fireEvent.click(screen.getByRole("button", { name: /Exportar/ }));
+    expect(screen.queryByText(/eventos nos/)).toBeNull();
+    expect(screen.getAllByText("Dado pendente")).toHaveLength(1);
   });
   it("segmentado Hoje · Ontem · 7 dias", () => {
     const on = vi.fn();

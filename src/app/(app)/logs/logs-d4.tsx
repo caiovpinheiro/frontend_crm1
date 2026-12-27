@@ -42,7 +42,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { callDayLabel } from "@/features/softphone/components/calls-d4";
 import { MOCK_ACTIVITY_STATS } from "@/features/activity-feed/mock-stats";
 
-export const LOGS_PENDING_EXPORT = "Dado pendente: o servidor ainda não exporta os eventos de Logs.";
+export const LOGS_PENDING_EXPORT = "Dado pendente: a exportação de Logs ainda não existe";
+/** Selo único no topo do menu Exportar. */
+export const LOGS_PENDING_BADGE = "Dado pendente";
 
 /**
  * Frase do protótipo ("Ana Souza criou o negócio Plano Pro — Acme Ltda"): verbo por tipo de evento.
@@ -179,7 +181,8 @@ export function LogsPeriodSegD4({ value, onChange }: { value: LogsPeriodKey | nu
  * O CRM ainda não exporta os eventos de Logs (nem a API nem a tela clássica): o menu abre e as três
  * opções ficam desligadas, com "Dado pendente".
  */
-export function LogsExportD4() {
+/** `summary`: linha do topo ("248 eventos dos últimos 30 dias"), só quando o total já está na tela. */
+export function LogsExportD4({ summary }: { summary?: string } = {}) {
   const [open, setOpen] = React.useState(false);
   const ref = React.useRef<HTMLButtonElement>(null);
   return (
@@ -201,10 +204,17 @@ export function LogsExportD4() {
           anchor={ref}
           align="end"
           label="Exportar eventos"
+          className="d4-k1-lg-export-menu"
+          header={
+            <span className="d4-k1-lg-exphead">
+              {summary ? <span>{summary}</span> : null}
+              <span className="d4-k1-lg-expbadge">{LOGS_PENDING_BADGE}</span>
+            </span>
+          }
           items={[
-            { label: "Planilha (CSV)", icon: IconTable, description: LOGS_PENDING_EXPORT, disabled: true },
-            { label: "JSON", icon: IconFileText, description: LOGS_PENDING_EXPORT, disabled: true },
-            { label: "Enviar por e-mail", icon: IconMail, description: LOGS_PENDING_EXPORT, disabled: true, separated: true },
+            { label: "Planilha (CSV)", icon: IconTable, description: "Uma linha por evento, com antes e depois", title: LOGS_PENDING_EXPORT, disabled: true },
+            { label: "JSON", icon: IconFileText, description: "Para auditoria ou integração", title: LOGS_PENDING_EXPORT, disabled: true },
+            { label: "Enviar por e-mail", icon: IconMail, title: LOGS_PENDING_EXPORT, disabled: true, separated: true },
           ]}
           onClose={(refocus) => {
             setOpen(false);

@@ -245,7 +245,7 @@
 .ui-d4 .d4-k1-tel-usearch { flex: 1 1 240px; max-width: 20rem; width: auto; background: var(--d-field); box-shadow: none; }
 .ui-d4 .d4-k1-tel-twrap { min-width: 0; overflow-x: auto; }
 .ui-d4 .d4-k1-tel-table { width: 100%; border-collapse: collapse; font: 400 0.875rem/1.25rem var(--font-sans); }
-.ui-d4 .d4-k1-tel-table th { padding: 10px 12px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-meta); text-align: left; }
+.ui-d4 .d4-k1-tel-table th { padding: 8px 12px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-label); text-align: left; white-space: nowrap; }
 .ui-d4 .d4-k1-tel-table th:first-child { border-radius: 12px 0 0 12px; }
 .ui-d4 .d4-k1-tel-table th:last-child { border-radius: 0 12px 12px 0; }
 .ui-d4 .d4-k1-tel-table td { padding: 10px 12px; border-bottom: 1px solid var(--d-divider); vertical-align: middle; }
@@ -274,6 +274,8 @@
 .ui-d4 .d4-k1-dc-load { display: inline-flex; align-items: center; gap: 8px; }
 .ui-d4 .d4-k1-dc-load > svg { width: 18px; height: 18px; }
 .ui-d4 .d4-k1-dc-box { display: flex; flex-direction: column; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--d-field); }
+/* Campo dentro de bloco cinza é branco, como em Tabulações. */
+.ui-d4 .d4-k1-dc-box .d4-sel { background: var(--card); }
 .ui-d4 .d4-k1-dc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ui-d4 .d4-k1-dc-fb { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--d-divider); }
 .ui-d4 .d4-k1-dc-depts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -281,7 +283,8 @@
 .ui-d4 .d4-k1-dc-dtxt { display: grid; gap: 2px; min-width: 0; }
 
 /* ───── Widget de parceiro (/widgets/[slug]) ───── */
-.ui-d4 .d4-k1-wr-page { display: flex; flex-direction: column; gap: 20px; }
+/* App de parceiro ocupa toda a altura: sem a reserva de rodapé de .d4-tk-page (o main já termina acima da barra do celular). */
+.ui-d4 .d4-tk-page.d4-k1-wr-page { display: flex; flex-direction: column; gap: 20px; padding-bottom: 0; }
 .ui-d4 .d4-k1-wr-box { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; }
 .ui-d4 .d4-k1-wr-state { display: grid; flex: 1 1 auto; place-items: center; min-height: 280px; padding: 24px; }
 .ui-d4 .d4-k1-wr-frame { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
@@ -604,3 +607,22 @@
 @media (min-width: 1024px) {
   .ui-d4 .d4-k1-ad-ph .d4-ph-global { min-width: 240px; }
 }
+
+/* Menu Exportar dos Logs: linha do topo com o total e um selo pequeno "Dado pendente" (um só). */
+.ui-d4 .d4-k1-lg-exphead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ui-d4 .d4-k1-lg-expbadge { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--status-warning-soft); color: var(--status-warning-fg); font: 600 0.6875rem/1rem var(--font-sans); }
+
+/* Logs: linha de filtros das abas Chamadas, Estatísticas e Uso (o topo é o mesmo da aba Eventos). */
+.ui-d4 .d4-k1-lg-tabbar > .d4-k1-lg-view { margin-left: auto; }
+
+/* Telefonia: "Tentar de novo" é link sublinhado (protótipo .link.wd-retry); ícone do topo 40px (tile data-size="40"). */
+.ui-d4 .d4-k1-tel-retry { padding: 0; border: 0; background: none; color: var(--primary); font: var(--d-type-meta); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; cursor: pointer; }
+.ui-d4 .d4-k1-tel-retry:disabled { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-scard-ic.d4-k1-tel-ic { width: 40px; height: 40px; }
+.ui-d4 .d4-btn.d4-k1-tel-copy:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (max-width: 767px) {
+  .ui-d4 .d4-k1-tel-retry { display: inline-flex; align-items: center; min-height: 44px; }
+}
+/* Busca, Filtrar, Período e visualização na mesma linha (no celular: busca em cima, o resto junto embaixo). */
+.ui-d4 .d4-k1-lg-tabbar > .relative,
+.ui-d4 .d4-k1-lg-tabbar .d4-sfb { display: contents; }

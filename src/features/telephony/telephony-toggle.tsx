@@ -191,7 +191,7 @@ export function TelephonyToggle({ userId, compact = false, telephony, d4Label, d
           type="button"
           disabled={mutation.isPending}
           onClick={() => mutation.mutate(true)}
-          className="text-xs text-[var(--brand-primary)] underline-offset-2 hover:underline disabled:opacity-50"
+          className={d4 ? "d4-k1-tel-retry" : "text-xs text-[var(--brand-primary)] underline-offset-2 hover:underline disabled:opacity-50"}
         >
           Tentar de novo
         </button>

@@ -120,9 +120,11 @@ import {
   type LogsPeriodKey,
   type LogsTypeChip,
 } from "./logs-d4";
-import { D4Callout, D4Menu, D4Select, D4State } from "@/components/crm/d4";
+import { D4Callout, D4Kpi, D4Menu, D4Select, D4State } from "@/components/crm/d4";
 import { dateToIso, presetRange, todayIso } from "@/components/crm/d4/d4-period-presets";
 import { systemUsagePeriodFromIso } from "@/features/system-usage/system-usage-period-d4";
+
+const LOGS_SUBTITLE_D4 = "Feed unificado de atividades";
 
 const LOG_TABS = [
   "Eventos",
@@ -707,11 +709,12 @@ export default function LogsClientPage() {
   // D4: o hook troca a resposta por números simulados quando a API falha ou volta vazia, inclusive
   // em produção (use-activity-stats.ts). Fora da prévia esses números não aparecem: o chip fica sem número.
   const d4Stats = logsStatsForD4(stats, isPageMockMode());
-  const d4Subtitle =
-    "Feed unificado de atividades" +
-    (d4Stats && !isDemo && d4OnlyPeriod
-      ? ` · ${d4Stats.totals.total.toLocaleString("pt-BR")} ${d4Stats.totals.total === 1 ? "evento" : "eventos"} ${d4PeriodKey ? LOGS_PERIOD_TEXT[d4PeriodKey] : "no período"}`
-      : "");
+  // Total do período (mesma conta do subtítulo); some quando não há total confiável na tela.
+  const d4PeriodSummary =
+    d4Stats && !isDemo && d4OnlyPeriod
+      ? `${d4Stats.totals.total.toLocaleString("pt-BR")} ${d4Stats.totals.total === 1 ? "evento" : "eventos"} ${d4PeriodKey ? LOGS_PERIOD_TEXT[d4PeriodKey] : "no período"}`
+      : undefined;
+  const d4Subtitle = LOGS_SUBTITLE_D4 + (d4PeriodSummary ? ` · ${d4PeriodSummary}` : "");
   const d4Types = logsTypeChipsD4(d4Stats && !isDemo ? d4Stats.totals.byEntityType : null);
   const d4MenuWrapRef = React.useRef<HTMLSpanElement>(null);
   const clearFeedFilters = () => {
@@ -751,7 +754,7 @@ export default function LogsClientPage() {
         <SectionHeader
           icon={ClipboardList}
           title="Logs"
-          search={(isFeed && !d4Feed) || (isCalls && callsWidget.enabled === true)}
+          search={!d4 && (isFeed || (isCalls && callsWidget.enabled === true))}
           searchSlot={
             isFeed ? (
               <FeedSearchFilterBar
@@ -780,7 +783,7 @@ export default function LogsClientPage() {
             ) : undefined
           }
           period={
-            d4Feed ? undefined : isFeed || isStats ? (
+            d4 ? undefined : isFeed || isStats ? (
               <PeriodCalendarButton active={feedPeriod.preset !== "30d"}>
                 <PeriodPresetPanel value={feedPeriod} onChange={setFeedPeriod} />
               </PeriodCalendarButton>
@@ -824,10 +827,11 @@ export default function LogsClientPage() {
             </>
           }
           d4Slots={{
-            subtitle: d4Feed ? d4Subtitle : undefined,
-            globalSearch: d4Feed ? <D4Cmdk /> : undefined,
-            className: d4Feed ? "d4-k1-ph" : undefined,
-            primary: d4Feed ? <LogsExportD4 /> : undefined,
+            // O topo é o mesmo nas quatro abas; os filtros de cada aba ficam na linha de baixo.
+            subtitle: d4Feed ? d4Subtitle : LOGS_SUBTITLE_D4,
+            globalSearch: <D4Cmdk />,
+            className: "d4-k1-ph",
+            primary: d4Feed ? <LogsExportD4 summary={d4PeriodSummary} /> : undefined,
             menu: d4Feed ? (
               <span ref={d4MenuWrapRef} className="d4-k1-menuwrap">
                 <D4Menu
@@ -855,27 +859,6 @@ export default function LogsClientPage() {
                 />
               </span>
             ) : undefined,
-            period:
-              d4Feed ? undefined : isFeed || isStats ? (
-                <SystemUsagePeriodD4 key="feed" value={feedPeriod} onChange={setFeedPeriod} />
-              ) : isUsage ? (
-                <SystemUsagePeriodD4 key="usage" required value={usagePeriod} onChange={setUsagePeriod} />
-              ) : isCalls && callsWidget.enabled === true ? (
-                <D4Period
-                  key="calls"
-                  className="d4-fbtn"
-                  presets={D4_PERIOD_PRESET_KEYS_90}
-                  value={{ from: callsFilters.dateFrom ?? "", to: callsFilters.dateTo ?? "" }}
-                  onChange={({ from, to }) =>
-                    setCallsFilters((prev) => ({
-                      ...prev,
-                      dateFrom: from || undefined,
-                      dateTo: to || undefined,
-                    }))
-                  }
-                />
-              ) : undefined,
-            tools: !d4Feed && (isFeed || isCalls || isUsage) ? <ViewToggle value={view} onChange={setView} /> : undefined,
             tabs: (
                 <HeaderTabs
                   tabs={LOG_TABS.map((label, index) => ({
@@ -919,6 +902,45 @@ export default function LogsClientPage() {
         bodyClassName="gap-2 sm:gap-2.5"
       >
         <div data-d4-part={d4 ? "sbody" : undefined} className="contents">
+
+        {d4 && !isFeed && (!isCalls || callsWidget.enabled === true) ? (
+          <div className="d4-k1-lg-tools">
+            <div className="d4-k1-lg-bar d4-k1-lg-tabbar">
+              {isCalls ? (
+                <CallsSearchFilterBar
+                  search={callsSearch}
+                  onSearch={setCallsSearch}
+                  filters={callsFilters}
+                  onFiltersChange={setCallsFilters}
+                />
+              ) : null}
+              {isStats ? (
+                <SystemUsagePeriodD4 key="feed" value={feedPeriod} onChange={setFeedPeriod} />
+              ) : isUsage ? (
+                <SystemUsagePeriodD4 key="usage" required value={usagePeriod} onChange={setUsagePeriod} />
+              ) : (
+                <D4Period
+                  key="calls"
+                  className="d4-fbtn"
+                  presets={D4_PERIOD_PRESET_KEYS_90}
+                  value={{ from: callsFilters.dateFrom ?? "", to: callsFilters.dateTo ?? "" }}
+                  onChange={({ from, to }) =>
+                    setCallsFilters((prev) => ({
+                      ...prev,
+                      dateFrom: from || undefined,
+                      dateTo: to || undefined,
+                    }))
+                  }
+                />
+              )}
+              {isCalls || isUsage ? (
+                <span className="d4-k1-lg-view">
+                  <ViewToggle value={view} onChange={setView} />
+                </span>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
 
         {d4Feed ? (
           <LogsFeedD4
@@ -1102,9 +1124,16 @@ export default function LogsClientPage() {
             <CallsNotEnabledState />
           ) : (
             <div className="flex min-h-0 flex-1 flex-col gap-3">
-              <CallsMiniDash stats={callsStats} />
+              {d4 ? <CallsKpisD4 stats={callsStats} /> : <CallsMiniDash stats={callsStats} />}
               <CallHistoryList
                 view={view}
+                emptySlot={
+                  d4 ? (
+                    <div className="d4-scard">
+                      <D4State icon={IconPhone} title="Nenhuma chamada encontrada" text="Sem chamadas para os filtros selecionados." />
+                    </div>
+                  ) : undefined
+                }
                 groupByDay
                 filters={callsListFilters}
                 onFiltersChange={(f) => {
@@ -1135,13 +1164,34 @@ export default function LogsClientPage() {
                 />
               </div>
             ) : (
-              <LogsStatsPanel stats={d4 ? d4Stats! : stats} />
+              <LogsStatsPanel stats={d4 ? d4Stats! : stats} d4={d4} />
             )}
           </div>
         )}
         </div>
       </PageChrome>
       </LogsMainD4>
+    </div>
+  );
+}
+
+/** Nova interface: os mesmos 4 números do mini-dash, nos cartões de indicador do Dashboard D4. */
+function CallsKpisD4({ stats }: { stats: CallsStatsSnapshot | undefined }) {
+  const s = {
+    total: stats?.total ?? 0,
+    inbound: stats?.inbound ?? 0,
+    outbound: stats?.outbound ?? 0,
+    answered: stats?.answered ?? 0,
+    completed: stats?.completed ?? 0,
+  };
+  const pct = (n: number) => (s.total > 0 ? Math.round((n / s.total) * 100) : 0);
+  const n = (v: number) => v.toLocaleString("pt-BR");
+  return (
+    <div className="d4-dz-kpi-grid" data-cols="4" role="group" aria-label="Indicadores de chamadas">
+      <D4Kpi icon={<IconPhoneOutgoing aria-hidden />} label="Ligações feitas" value={n(s.outbound)} />
+      <D4Kpi icon={<IconPhoneIncoming aria-hidden />} tone="success" label="Ligações recebidas" value={n(s.inbound)} />
+      <D4Kpi icon={<IconPhoneCall aria-hidden />} tone="warning" label="Atendidas" value={n(s.answered)} hint={`${pct(s.answered)}% do total`} />
+      <D4Kpi icon={<IconPhoneCheck aria-hidden />} tone="info" label="Completadas" value={n(s.completed)} hint={`${pct(s.completed)}% do total`} />
     </div>
   );
 }

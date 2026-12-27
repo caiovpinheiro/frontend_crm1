@@ -52,6 +52,7 @@ import {
 } from "lucide-react";
 
 import { KpiCard, KpiSquareScroll, type KpiTone } from "@/components/crm/kpi-card";
+import { D4Kpi } from "@/components/crm/d4";
 import { CARD_SURFACE_CLASS } from "@/components/crm/sortable-header";
 import { EVENT_CONFIG } from "@/components/crm/feed";
 import { cn } from "@/lib/utils";
@@ -128,6 +129,30 @@ const ACTOR_META: Record<
     seriesKey: "sistema",
   },
 };
+
+/**
+ * Nova interface: uma cor da paleta de gráficos do Dashboard D4 por origem, a mesma em
+ * todos os gráficos e legendas (na D4 primary e lavender saem iguais).
+ */
+const ACTOR_FILL_D4: Record<ActorKey, string> = {
+  HUMAN: "var(--d-chart-1)",
+  AI: "var(--d-chart-3)",
+  AUTOMATION: "var(--d-chart-2)",
+  INTEGRATION: "var(--d-chart-4)",
+  SYSTEM: "var(--status-warning)",
+};
+
+function actorFill(key: ActorKey, d4: boolean) {
+  return d4 ? ACTOR_FILL_D4[key] : ACTOR_META[key].fill;
+}
+
+/** Percentual com uma casa: "57,3%" na D4; a clássica segue com "57.3%". */
+function pctText(value: number, total: number, d4: boolean) {
+  const pct = (value / total) * 100;
+  return d4
+    ? `${pct.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`
+    : `${pct.toFixed(1)}%`;
+}
 
 const ACTOR_ORDER: ActorKey[] = [
   "HUMAN",
@@ -600,6 +625,26 @@ function BarList({ title, rows }: { title: string; rows: BarRow[] }) {
   );
 }
 
+function SummaryCardsD4({ stats }: { stats: ActivityStats }) {
+  return (
+    <div className="d4-dz-kpi-grid" data-cols="3" role="group" aria-label="Eventos por origem">
+      <D4Kpi icon={<Activity aria-hidden="true" />} label="Total de eventos" value={fmt(stats.totals.total)} />
+      {ACTOR_ORDER.map((key) => {
+        const meta = ACTOR_META[key];
+        const Icon = meta.Icon;
+        return (
+          <D4Kpi
+            key={key}
+            icon={<Icon aria-hidden="true" style={{ color: ACTOR_FILL_D4[key] }} />}
+            label={meta.label}
+            value={fmt(stats.totals.byActorType[key] ?? 0)}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
 function SummaryCards({ stats }: { stats: ActivityStats }) {
   const items = ACTOR_ORDER.map((key) => {
     const meta = ACTOR_META[key];
@@ -657,7 +702,7 @@ function SummaryCards({ stats }: { stats: ActivityStats }) {
   );
 }
 
-function EventsTrend({ stats }: { stats: ActivityStats }) {
+function EventsTrend({ stats, d4 }: { stats: ActivityStats; d4: boolean }) {
   const data = useMemo(() => {
     if (stats.timelineByActor?.length) {
       return stats.timelineByActor.map((row) => ({
@@ -710,7 +755,8 @@ function EventsTrend({ stats }: { stats: ActivityStats }) {
                 className="flex items-center gap-1.5 text-xs text-muted-foreground"
               >
                 <Icon
-                  className={cn("size-3.5", meta.iconClass)}
+                  className={cn("size-3.5", d4 ? undefined : meta.iconClass)}
+                  style={d4 ? { color: ACTOR_FILL_D4[key] } : undefined}
                   aria-hidden="true"
                 />
                 {meta.label}
@@ -741,12 +787,12 @@ function EventsTrend({ stats }: { stats: ActivityStats }) {
                     >
                       <stop
                         offset="5%"
-                        stopColor={meta.fill}
+                        stopColor={actorFill(key, d4)}
                         stopOpacity={0.7}
                       />
                       <stop
                         offset="95%"
-                        stopColor={meta.fill}
+                        stopColor={actorFill(key, d4)}
                         stopOpacity={0.05}
                       />
                     </linearGradient>
@@ -790,7 +836,7 @@ function EventsTrend({ stats }: { stats: ActivityStats }) {
                     name={meta.label}
                     type="monotone"
                     stackId="a"
-                    stroke={meta.fill}
+                    stroke={actorFill(key, d4)}
                     fill={`url(#logs-fill-${meta.seriesKey})`}
                   />
                 );
@@ -803,10 +849,11 @@ function EventsTrend({ stats }: { stats: ActivityStats }) {
   );
 }
 
-function OriginDonut({ stats }: { stats: ActivityStats }) {
+function OriginDonut({ stats, d4 }: { stats: ActivityStats; d4: boolean }) {
   const slices = ACTOR_ORDER.map((key) => ({
     key,
     ...ACTOR_META[key],
+    fill: actorFill(key, d4),
     value: stats.totals.byActorType[key] ?? 0,
   })).filter((s) => s.value > 0);
   const total = slices.reduce((acc, s) => acc + s.value, 0);
@@ -833,6 +880,8 @@ function OriginDonut({ stats }: { stats: ActivityStats }) {
                   innerRadius={52}
                   outerRadius={80}
                   strokeWidth={2}
+                  // D4: contorno na cor do cartão (no escuro o branco padrão aparecia).
+                  stroke={d4 ? "var(--card)" : undefined}
                   paddingAngle={2}
                 >
                   {slices.map((s) => (
@@ -852,13 +901,14 @@ function OriginDonut({ stats }: { stats: ActivityStats }) {
                 >
                   <span className="flex items-center gap-2 text-muted-foreground">
                     <Icon
-                      className={cn("size-3.5", s.iconClass)}
+                      className={cn("size-3.5", d4 ? undefined : s.iconClass)}
+                      style={d4 ? { color: s.fill } : undefined}
                       aria-hidden="true"
                     />
                     {s.label}
                   </span>
                   <span className="font-semibold tabular-nums text-foreground">
-                    {((s.value / total) * 100).toFixed(1)}%
+                    {pctText(s.value, total, d4)}
                   </span>
                 </li>
               );
@@ -933,7 +983,7 @@ function HourlyBars({ stats }: { stats: ActivityStats }) {
   );
 }
 
-export function LogsStatsPanel({ stats }: { stats: ActivityStats }) {
+export function LogsStatsPanel({ stats, d4 = false }: { stats: ActivityStats; d4?: boolean }) {
   const entityRows: BarRow[] = Object.entries(stats.totals.byEntityType)
     .map(([key, value]) => {
       const meta = ENTITY_META[key];
@@ -962,11 +1012,11 @@ export function LogsStatsPanel({ stats }: { stats: ActivityStats }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <SummaryCards stats={stats} />
+      {d4 ? <SummaryCardsD4 stats={stats} /> : <SummaryCards stats={stats} />}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <EventsTrend stats={stats} />
-        <OriginDonut stats={stats} />
+        <EventsTrend stats={stats} d4={d4} />
+        <OriginDonut stats={stats} d4={d4} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
