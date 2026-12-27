@@ -1842,13 +1842,10 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
   },
   ]),
   {
-    // Membros do departamento (Editar departamento): a API devolve uma lista; sem
-    // este mock o fallback `{ items }` quebrava a janela na prévia.
+    // Membros do departamento (Editar departamento): a API devolve uma lista. Lista vazia
+    // basta para a janela abrir na prévia (o fallback `{ items }` quebrava currentMembers.map).
     test: (u, m) => (m ?? "GET") === "GET" && /^\/api\/settings\/departments\/[^/]+\/members$/.test(u.pathname),
-    handler: (u) =>
-      u.pathname.includes("dept-vendas")
-        ? [{ id: "dm-1", user: { id: "u-demo-agente-a", name: "Agente Demo A", email: "agente.a@example.com", avatarUrl: null } }]
-        : [],
+    handler: () => [],
   },
   {
     test: (u) => u.pathname === "/api/settings/departments",
