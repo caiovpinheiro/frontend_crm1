@@ -6,6 +6,9 @@ import { toast } from "sonner";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { InputGlass } from "@/components/crm/input-glass";
+import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
+import { D4Select } from "@/components/crm/d4/d4-select";
+import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
 import {
   FormDialog,
   FormDialogIcon,
@@ -16,6 +19,7 @@ import {
 } from "@/components/ui/form-dialog";
 import type { CompanyListItemDto } from "@/features/directory-v2/api";
 import { useUpdateCompany } from "@/features/directory-v2/hooks";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { normalizePhone } from "@/lib/phone";
 
 /** Campos da empresa que o popup edita (lista da tela Empresas ou detalhe). */
@@ -48,6 +52,7 @@ export function EditCompanyDialog({
   const [uf, setUf] = useState("");
   const [address, setAddress] = useState("");
   const updateMut = useUpdateCompany();
+  const d4 = useUiD4Active();
 
   useEffect(() => {
     if (company) {
@@ -83,6 +88,94 @@ export function EditCompanyDialog({
     }, {
       onSuccess: () => { toast.success("Empresa atualizada."); onSaved?.(); onClose(); },
     });
+  }
+
+  if (d4) {
+    const dirty =
+      !!company &&
+      (name !== company.name ||
+        cnpj !== (company.size ?? "") ||
+        phone !== (company.phone ?? "") ||
+        email !== (company.domain ?? "") ||
+        cep !== (company.cep ?? "") ||
+        city !== (company.city ?? "") ||
+        uf !== (company.state ?? "") ||
+        address !== (company.address ?? ""));
+    // Mesma ordem de "Nova empresa"; o número (só do CRM) vai no fim.
+    return (
+      <FormDialog
+        open={open}
+        onOpenChange={(next) => !next && onClose()}
+        title="Editar empresa"
+        description={company?.name}
+        size="lg"
+        dirty={dirty}
+        footer={
+          <D4FootButtons
+            form="edit-company-form"
+            onCancel={onClose}
+            disabled={!name.trim() || updateMut.isPending}
+            go={updateMut.isPending ? "Salvando..." : "Salvar"}
+          />
+        }
+      >
+        <form id="edit-company-form" onSubmit={handleSubmit} className="d4-cf">
+          <D4Field label="CNPJ" optional>
+            <D4Input value={cnpj} onChange={(e) => setCnpj(e.target.value)} placeholder="00.000.000/0000-00" inputMode="numeric" autoComplete="off" />
+          </D4Field>
+          <D4Field label="Nome da empresa" required>
+            <D4Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Razão social ou nome fantasia" autoComplete="off" />
+          </D4Field>
+          <D4Field label="Nome fantasia" optional hint="Dado pendente">
+            <D4Input disabled placeholder="Como a empresa é conhecida" />
+          </D4Field>
+          <div className="d4-cf-2">
+            <D4Field label="Segmento" optional hint="Dado pendente">
+              <D4Input disabled placeholder="Ex.: Varejo alimentar" />
+            </D4Field>
+            <D4Field label="Telefone" optional>
+              <D4Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 3333-4444" autoComplete="off" />
+            </D4Field>
+          </div>
+          <div className="d4-cf-2">
+            <D4Field label="Porte (funcionários)" hint="Dado pendente">
+              <D4Select aria-label="Porte (funcionários)" disabled options={[{ value: "", label: "Não informado" }]} value="" />
+            </D4Field>
+            <D4Field label="Responsável" hint="Dado pendente">
+              <D4Select aria-label="Responsável" disabled options={[{ value: "", label: "Sem responsável" }]} value="" />
+            </D4Field>
+          </div>
+          <D4Field label="Site" optional hint="Dado pendente">
+            <D4Input disabled placeholder="empresa.com.br" />
+          </D4Field>
+          <D4Field label="E-mail" optional>
+            <D4Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="contato@empresa.com" autoComplete="off" />
+          </D4Field>
+          <div className="d4-cf-3">
+            <D4Field label="CEP" optional>
+              <D4Input value={cep} onChange={(e) => setCep(e.target.value)} placeholder="00000-000" autoComplete="off" />
+            </D4Field>
+            <D4Field label="Cidade" optional>
+              <D4Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="São Paulo" autoComplete="off" />
+            </D4Field>
+            <D4Field label="Estado" optional>
+              <D4Input value={uf} onChange={(e) => setUf(e.target.value)} placeholder="UF" autoComplete="off" />
+            </D4Field>
+          </div>
+          <D4Field label="Endereço da empresa" optional>
+            <D4Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Rua, número, complemento" autoComplete="off" />
+          </D4Field>
+          {company?.number != null ? (
+            <D4Field label="Número (ID)" hint="Identificador usado na busca e na importação por planilha.">
+              <D4Input readOnly value={`#${company.number}`} />
+            </D4Field>
+          ) : null}
+          {updateMut.isError ? (
+            <p className="d4-fld-err" role="alert">{updateMut.error instanceof Error ? updateMut.error.message : "Erro ao atualizar empresa."}</p>
+          ) : null}
+        </form>
+      </FormDialog>
+    );
   }
 
   return (

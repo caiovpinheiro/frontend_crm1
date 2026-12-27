@@ -7,6 +7,8 @@ import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
+import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
+import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
 import { InputGlass } from "@/components/crm/input-glass";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import {
@@ -18,6 +20,7 @@ import {
   formLabelClass,
 } from "@/components/ui/form-dialog";
 import { updateContact, type ContactWriteBody } from "@/features/directory-v2/api";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 export interface ContactEditInitial {
   name: string;
@@ -61,6 +64,7 @@ export function ContactEditDialog({
   const [email, setEmail] = useState(initial.email ?? "");
   const [phone, setPhone] = useState(initial.phone ?? "");
   const qc = useQueryClient();
+  const d4 = useUiD4Active();
 
   const mutation = useMutation({
     mutationFn: (body: ContactWriteBody) => updateContact(contactId, body),
@@ -123,6 +127,40 @@ export function ContactEditDialog({
         </button>
       )}
 
+      {d4 ? (
+        <FormDialog
+          open={open}
+          onOpenChange={setOpen}
+          title="Editar contato"
+          description={initial.name}
+          size="md"
+          busy={mutation.isPending}
+          dirty={open && (name !== initial.name || email !== (initial.email ?? "") || phone !== (initial.phone ?? ""))}
+          footer={
+            <D4FootButtons
+              form="contact-quick-edit-form"
+              onCancel={() => setOpen(false)}
+              cancelDisabled={mutation.isPending}
+              disabled={!name.trim() || mutation.isPending}
+              go={mutation.isPending ? "Salvando..." : "Salvar"}
+            />
+          }
+        >
+          <form id="contact-quick-edit-form" onSubmit={handleSubmit} className="d4-cf">
+            <D4Field label="Nome completo" required>
+              <D4Input autoFocus value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
+            </D4Field>
+            <div className="d4-cf-2">
+              <D4Field label="Telefone" optional>
+                <D4Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 99999-9999" autoComplete="off" />
+              </D4Field>
+              <D4Field label="E-mail" optional>
+                <D4Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="maria@empresa.com" autoComplete="off" />
+              </D4Field>
+            </div>
+          </form>
+        </FormDialog>
+      ) : (
       <FormDialog
         open={open}
         onOpenChange={setOpen}
@@ -161,6 +199,7 @@ export function ContactEditDialog({
           </label>
         </form>
       </FormDialog>
+      )}
     </>
   );
 }

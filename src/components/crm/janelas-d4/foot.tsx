@@ -14,12 +14,16 @@ export function D4FootButtons({
   disabled,
   icon,
   tone = "primary",
+  form,
 }: {
   cancel?: ReactNode;
   onCancel: () => void;
   cancelDisabled?: boolean;
   go: ReactNode;
-  onGo: () => void;
+  /** Sem `form`, o clique chama isto. */
+  onGo?: () => void;
+  /** Id do formulário: o botão vira `submit` dele. */
+  form?: string;
   disabled?: boolean;
   icon?: ReactNode;
   tone?: "primary" | "danger";
@@ -29,7 +33,7 @@ export function D4FootButtons({
       <ButtonGlass type="button" variant="glass" className="d4-btn-p" data-d4-role="cancel" disabled={cancelDisabled} onClick={onCancel}>
         {cancel}
       </ButtonGlass>
-      <ButtonGlass type="button" variant={tone} className="d4-btn-p d4-jan-go" disabled={disabled} onClick={onGo}>
+      <ButtonGlass type={form ? "submit" : "button"} form={form} variant={tone} className="d4-btn-p d4-jan-go" disabled={disabled} onClick={onGo}>
         {icon}
         {go}
       </ButtonGlass>
