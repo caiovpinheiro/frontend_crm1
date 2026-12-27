@@ -1297,7 +1297,7 @@ test("Configurações › Motivos de perda: tela própria na D4, Funil na cláss
     await expect(page.locator(".d4-scard-title", { hasText: "Motivos de perda" })).toBeVisible();
     await expect(page.getByRole("combobox", { name: "Funil" })).toBeVisible();
     await page.getByRole("button", { name: "Adicionar" }).click();
-    await expect(page.getByRole("alert")).toHaveText("Escreva o motivo.");
+    await expect(page.locator("form.d4-j2-lossadd").getByText("Escreva o motivo.")).toBeVisible();
     await page.getByRole("textbox", { name: "Novo motivo" }).fill("Projeto adiado");
     await page.getByRole("button", { name: "Adicionar" }).click();
     const lista = page.getByRole("list", { name: /^Motivos de perda, na ordem/ });
