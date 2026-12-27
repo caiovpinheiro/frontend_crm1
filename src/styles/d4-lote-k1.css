@@ -626,3 +626,10 @@
 /* Busca, Filtrar, Período e visualização na mesma linha (no celular: busca em cima, o resto junto embaixo). */
 .ui-d4 .d4-k1-lg-tabbar > .relative,
 .ui-d4 .d4-k1-lg-tabbar .d4-sfb { display: contents; }
+
+/* Logs › Estatísticas e Uso no celular: o período vira botão com texto ocupando a largura,
+   como o seletor de período do Dashboard a 412 (em vez do ícone sozinho numa linha). */
+@media (max-width: 760px) {
+  .ui-d4 .d4-k1-lg-perwide > .d4-fbtn { flex: 1 1 0; width: auto; max-width: none; padding: 0 16px; }
+  .ui-d4 .d4-k1-lg-perwide > .d4-fbtn > span:not(.d4-count) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}

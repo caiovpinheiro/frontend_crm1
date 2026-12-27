@@ -33,6 +33,7 @@ import {
   IconPhoneCheck,
   IconPhoneIncoming,
   IconPhoneOutgoing,
+  IconDots,
   IconRefresh,
   IconRotateClockwise,
   IconSearch,
@@ -837,6 +838,7 @@ export default function LogsClientPage() {
                 <D4Menu
                   label="Mais ações de logs"
                   menuLabel="Ações de logs"
+                  icon={IconDots}
                   align="end"
                   items={[
                     { label: "Período personalizado", icon: IconCalendarEvent, onSelect: () => setD4PeriodOpen(true) },
@@ -858,6 +860,29 @@ export default function LogsClientPage() {
                   onChange={(next) => setFeedPeriod(systemUsagePeriodFromIso(next))}
                 />
               </span>
+            ) : isCalls && callsWidget.enabled === true ? (
+              // Mesmas ações do menu clássico de Chamadas, no menu D4 e com o mesmo ⋯ de Eventos.
+              <D4Menu
+                label="Mais ações de chamadas"
+                menuLabel="Ações de chamadas"
+                icon={IconDots}
+                align="end"
+                items={[
+                  {
+                    label: callsSyncMutation.isPending ? "Sincronizando…" : "Sincronizar",
+                    icon: IconRefresh,
+                    emphasis: true,
+                    loading: callsSyncMutation.isPending,
+                    onSelect: () => callsSyncMutation.mutate(),
+                  },
+                  {
+                    label: "Configurações",
+                    icon: IconSettings,
+                    separated: true,
+                    onSelect: () => router.push("/widgets?configure=calls_history"),
+                  },
+                ]}
+              />
             ) : undefined,
             tabs: (
                 <HeaderTabs
@@ -905,7 +930,7 @@ export default function LogsClientPage() {
 
         {d4 && !isFeed && (!isCalls || callsWidget.enabled === true) ? (
           <div className="d4-k1-lg-tools">
-            <div className="d4-k1-lg-bar d4-k1-lg-tabbar">
+            <div className={`d4-k1-lg-bar d4-k1-lg-tabbar${isCalls ? "" : " d4-k1-lg-perwide"}`}>
               {isCalls ? (
                 <CallsSearchFilterBar
                   search={callsSearch}
