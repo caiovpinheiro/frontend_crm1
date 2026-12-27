@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { buildTenantUrl } from "@/lib/tenant-url";
+import { OrganizationDetailD4 } from "./organization-detail-d4";
 
 type Role = "ADMIN" | "MANAGER" | "MEMBER";
 type Status = "ACTIVE" | "SUSPENDED" | "ARCHIVED";
@@ -38,6 +39,8 @@ type Invite = {
 };
 
 type OrganizationDetailProps = {
+  /** Nova interface: a página do servidor manda esta versão com `d4` (cabeçalho incluído). */
+  d4?: { createdLabel: string };
   organization: {
     id: string;
     name: string;
@@ -72,8 +75,13 @@ const ROLE_LABEL: Record<Role, string> = {
   MEMBER: "Membro",
 };
 
+export type { Invite as AdminInvite, Role as AdminRole, Status as AdminOrgStatus, User as AdminUser };
+export type AdminOrganizationDetail = OrganizationDetailProps["organization"];
+export { ROLE_LABEL as ADMIN_ROLE_LABEL };
+
 export default function OrganizationDetailClient({
   organization,
+  d4,
 }: OrganizationDetailProps) {
   const router = useRouter();
   const { confirm, dialog } = useConfirm();
@@ -154,15 +162,29 @@ export default function OrganizationDetailClient({
   }
 
   async function removeUser(user: User) {
-    const ok = await confirm({
-      title: `Excluir o usuário ${user.name}?`,
-      description:
-        `Essa operação anonimiza os dados de ${user.email} e bloqueia o login. ` +
-        "Os registros históricos (deals, conversas, notas) são mantidos com " +
-        "atribuição 'Usuário removido' para preservar a auditoria. Operação irreversível.",
-      confirmLabel: "Excluir",
-      destructive: true,
-    });
+    const ok = await confirm(
+      d4
+        ? {
+            // Nova interface: modelo 2 (lista de consequências), mesmo texto da clássica em itens.
+            title: `Excluir o usuário ${user.name}?`,
+            confirmLabel: "Excluir usuário",
+            destructive: true,
+            consequences: [
+              `Os dados de ${user.email} são anonimizados e o login fica bloqueado.`,
+              "Negócios, conversas e notas continuam, atribuídos a “Usuário removido”, para preservar a auditoria.",
+              "Não dá para desfazer.",
+            ],
+          }
+        : {
+            title: `Excluir o usuário ${user.name}?`,
+            description:
+              `Essa operação anonimiza os dados de ${user.email} e bloqueia o login. ` +
+              "Os registros históricos (deals, conversas, notas) são mantidos com " +
+              "atribuição 'Usuário removido' para preservar a auditoria. Operação irreversível.",
+            confirmLabel: "Excluir",
+            destructive: true,
+          },
+    );
     if (!ok) return;
     setError(null);
     setBusy(`user:${user.id}`);
@@ -184,6 +206,25 @@ export default function OrganizationDetailClient({
 
   const statusBadge = STATUS_BADGE[status];
 
+  async function archive() {
+    const ok = await confirm(
+      d4
+        ? {
+            title: `Arquivar ${organization.name}?`,
+            confirmLabel: "Arquivar organização",
+            destructive: true,
+            consequences: ["Os usuários perdem o acesso ao CRM.", "Dá para reativar depois, pelo botão Reativar."],
+          }
+        : {
+            title: "Arquivar essa organização?",
+            description: "Usuários perdem acesso.",
+            confirmLabel: "Arquivar",
+            destructive: true,
+          },
+    );
+    if (ok) updateStatus("ARCHIVED");
+  }
+
   const activeUsers = useMemo(
     () => organization.users.filter((u) => !u.isErased),
     [organization.users],
@@ -201,6 +242,33 @@ export default function OrganizationDetailClient({
     ],
     [organization.counts],
   );
+
+  if (d4) {
+    return (
+      <OrganizationDetailD4
+        organization={organization}
+        createdLabel={d4.createdLabel}
+        status={status}
+        invites={invites}
+        activeUsers={activeUsers}
+        erasedCount={erasedCount}
+        busy={busy}
+        error={error}
+        copiedToken={copiedToken}
+        inviteEmail={inviteEmail}
+        inviteRole={inviteRole}
+        onInviteEmail={setInviteEmail}
+        onInviteRole={setInviteRole}
+        onCreateInvite={createInvite}
+        onCopyLink={copyLink}
+        inviteUrl={inviteUrl}
+        onStatus={updateStatus}
+        onArchive={() => void archive()}
+        onRemoveUser={(u) => void removeUser(u)}
+        dialog={dialog}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -280,15 +348,7 @@ export default function OrganizationDetailClient({
             <Button
               variant="destructive"
               disabled={busy !== null}
-              onClick={async () => {
-                const ok = await confirm({
-                  title: "Arquivar essa organização?",
-                  description: "Usuários perdem acesso.",
-                  confirmLabel: "Arquivar",
-                  destructive: true,
-                });
-                if (ok) updateStatus("ARCHIVED");
-              }}
+              onClick={() => void archive()}
             >
               {busy === "status:ARCHIVED" ? (
                 <Loader2 className="mr-2 size-4 animate-spin" />

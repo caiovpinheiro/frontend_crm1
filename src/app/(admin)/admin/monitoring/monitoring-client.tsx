@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
   IconAlertTriangle as AlertTriangle,
   IconRefresh as RefreshCw,
@@ -28,6 +28,7 @@ import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 import { MonitoringCharts, type SeriesResponse } from "./monitoring-charts";
+import { MonitoringD4 } from "./monitoring-d4";
 
 /** Contrato do /api/admin/perf-report (backend). */
 export type PerfRecommendation = {
@@ -96,7 +97,8 @@ const WINDOW_OPTIONS: Array<{ label: string; minutes: number }> = [
   { label: "24h", minutes: 1440 },
 ];
 
-export function MonitoringClient({ initial }: { initial: PerfReport | null }) {
+/** `d4`: nova interface (a página do servidor manda esta versão; o cabeçalho vem junto). */
+export function MonitoringClient({ initial, d4 = false }: { initial: PerfReport | null; d4?: boolean }) {
   const [windowMinutes, setWindowMinutes] = useState(60);
   const [envFilter, setEnvFilter] = useState<"all" | string>("all");
   const [report, setReport] = useState<PerfReport | null>(initial);
@@ -175,6 +177,45 @@ export function MonitoringClient({ initial }: { initial: PerfReport | null }) {
     () => (report?.containers ?? []).reduce((s, c) => s + c.memBytes, 0),
     [report],
   );
+
+  if (d4) {
+    return (
+      <MonitoringD4
+        report={report}
+        error={error}
+        loading={loading}
+        windowOptions={WINDOW_OPTIONS}
+        windowMinutes={windowMinutes}
+        onWindow={setWindowMinutes}
+        envKeys={envKeys}
+        envFilter={envFilter}
+        onEnv={setEnvFilter}
+        autoRefresh={autoRefresh}
+        onAutoRefresh={setAutoRefresh}
+        onRefresh={() => void refresh()}
+        copied={copied}
+        onCopy={() => void copyForAi()}
+        onDownload={downloadJson}
+        criticalCount={criticalCount}
+        warningCount={warningCount}
+        totalCpuPct={totalCpuPct}
+        totalMemLabel={fmtBytesBr(totalMemBytes)}
+        worstDisk={worstDisk}
+      >
+        {report ? (
+          <PtBrNum.Provider value>
+            <RecommendationsCard recs={report.recommendations} />
+            <HostCard host={report.host} />
+            <ContainersCard containers={report.containers} d4 />
+            {series ? <MonitoringCharts data={series} /> : null}
+            {envsToShow.map((env) => (
+              <EnvCard key={env} env={env} stats={report.envs[env]!} d4 />
+            ))}
+          </PtBrNum.Provider>
+        ) : null}
+      </MonitoringD4>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -426,6 +467,7 @@ function StatTile({ label, value, warn }: { label: string; value: string; warn?:
 /* ────────────────────────── Sections ────────────────────────── */
 
 function RecommendationsCard({ recs }: { recs: PerfRecommendation[] }) {
+  const f = useNum();
   if (recs.length === 0) {
     return (
       <SectionCard title="Recomendações" icon={<AlertTriangle className="size-[18px]" />}>
@@ -451,7 +493,7 @@ function RecommendationsCard({ recs }: { recs: PerfRecommendation[] }) {
             <div className="mt-1 text-[12px] text-[var(--text-secondary)]">
               {r.rationale}{" "}
               <span className="text-[var(--text-muted)]">
-                · metric={r.metric} observed={fmtNum(r.observed)} threshold={fmtNum(r.threshold)}
+                · metric={r.metric} observed={f.num(r.observed)} threshold={f.num(r.threshold)}
               </span>
             </div>
           </HubCallout>
@@ -462,13 +504,14 @@ function RecommendationsCard({ recs }: { recs: PerfRecommendation[] }) {
 }
 
 function HostCard({ host }: { host: PerfReport["host"] }) {
+  const f = useNum();
   return (
     <SectionCard title="Host" icon={<Server className="size-[18px]" />}>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile label="Load 1m" value={host.load1.toFixed(2)} warn={host.load1 > 4} />
-        <StatTile label="Load 5m" value={host.load5.toFixed(2)} warn={host.load5 > 4} />
-        <StatTile label="Load 15m" value={host.load15.toFixed(2)} warn={host.load15 > 4} />
-        <StatTile label="IO r/w /s" value={`${host.ioReadsPerSec.toFixed(0)} / ${host.ioWritesPerSec.toFixed(0)}`} />
+        <StatTile label="Load 1m" value={f.n(host.load1, 2)} warn={host.load1 > 4} />
+        <StatTile label="Load 5m" value={f.n(host.load5, 2)} warn={host.load5 > 4} />
+        <StatTile label="Load 15m" value={f.n(host.load15, 2)} warn={host.load15 > 4} />
+        <StatTile label="IO r/w /s" value={`${f.n(host.ioReadsPerSec, 0)} / ${f.n(host.ioWritesPerSec, 0)}`} />
       </div>
       {host.diskFreePctByMount.length > 0 ? (
         <div className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -482,7 +525,7 @@ function HostCard({ host }: { host: PerfReport["host"] }) {
                 <div className="flex items-center justify-between text-[12px]">
                   <span className="font-mono text-[var(--text-secondary)]">{d.mount}</span>
                   <span className={cn("font-bold tabular-nums", low ? "text-[var(--color-danger)]" : "text-[var(--text-primary)]")}>
-                    {d.freePct.toFixed(1)}% livre
+                    {f.n(d.freePct, 1)}% livre
                   </span>
                 </div>
                 <Bar pct={100 - d.freePct} tone={low ? "danger" : d.freePct < 30 ? "warn" : "brand"} />
@@ -495,13 +538,15 @@ function HostCard({ host }: { host: PerfReport["host"] }) {
   );
 }
 
-function ContainersCard({ containers }: { containers: ContainerStat[] }) {
+function ContainersCard({ containers, d4 = false }: { containers: ContainerStat[]; d4?: boolean }) {
+  const f = useNum();
   if (containers.length === 0) return null;
   const sorted = [...containers].sort((a, b) => b.cpuPct - a.cpuPct);
   const maxMem = Math.max(...sorted.map((c) => c.memBytes), 1);
   return (
     <SectionCard title="Containers" icon={<Cpu className="size-[18px]" />} count={containers.length}>
-      <div className="overflow-x-auto">
+      {/* D4: a área que rola de lado entra no Tab (o rótulo diz o que é). */}
+      <div className="overflow-x-auto" tabIndex={d4 ? 0 : undefined} role={d4 ? "region" : undefined} aria-label={d4 ? "Tabela de containers" : undefined}>
         <table className="w-full border-separate border-spacing-0 text-[13px]">
           <thead>
             <tr className="text-[10.5px] uppercase tracking-wide text-[var(--text-muted)]">
@@ -525,28 +570,28 @@ function ContainersCard({ containers }: { containers: ContainerStat[] }) {
                   <td className="px-2 py-2">
                     <div className="flex items-center gap-2">
                       <span className={cn("w-10 shrink-0 tabular-nums font-bold", hot ? "text-[var(--color-danger)]" : "text-[var(--text-primary)]")}>
-                        {c.cpuPct.toFixed(1)}
+                        {f.n(c.cpuPct, 1)}
                       </span>
                       <div className="min-w-[60px] flex-1">
                         <Bar pct={Math.min(c.cpuPct, 100)} tone={hot ? "danger" : c.cpuPct > 50 ? "warn" : "brand"} />
                       </div>
                     </div>
                   </td>
-                  <td className="px-2 py-2 text-right tabular-nums text-[var(--text-muted)]">{c.cpuPctPeak.toFixed(1)}</td>
+                  <td className="px-2 py-2 text-right tabular-nums text-[var(--text-muted)]">{f.n(c.cpuPctPeak, 1)}</td>
                   <td className="px-2 py-2">
                     <div className="flex items-center gap-2">
-                      <span className="w-14 shrink-0 tabular-nums font-semibold text-[var(--text-primary)]">{fmtBytes(c.memBytes)}</span>
+                      <span className="w-14 shrink-0 tabular-nums font-semibold text-[var(--text-primary)]">{f.bytes(c.memBytes)}</span>
                       <div className="min-w-[60px] flex-1">
                         <Bar pct={(c.memBytes / maxMem) * 100} tone="violet" />
                       </div>
                     </div>
                   </td>
-                  <td className="px-2 py-2 text-right tabular-nums text-[var(--text-muted)]">{fmtBytes(c.memBytesPeak)}</td>
+                  <td className="px-2 py-2 text-right tabular-nums text-[var(--text-muted)]">{f.bytes(c.memBytesPeak)}</td>
                   <td className="px-2 py-2 text-right tabular-nums text-[11.5px] text-[var(--text-muted)]">
-                    {fmtBytes(c.netRxBytesPerSec)}/s · {fmtBytes(c.netTxBytesPerSec)}/s
+                    {f.bytes(c.netRxBytesPerSec)}/s · {f.bytes(c.netTxBytesPerSec)}/s
                   </td>
                   <td className="px-2 py-2 text-right tabular-nums text-[11.5px] text-[var(--text-muted)]">
-                    {fmtBytes(c.ioReadBytesPerSec)}/s · {fmtBytes(c.ioWriteBytesPerSec)}/s
+                    {f.bytes(c.ioReadBytesPerSec)}/s · {f.bytes(c.ioWriteBytesPerSec)}/s
                   </td>
                 </tr>
               );
@@ -558,22 +603,23 @@ function ContainersCard({ containers }: { containers: ContainerStat[] }) {
   );
 }
 
-function EnvCard({ env, stats }: { env: string; stats: EnvStats }) {
+function EnvCard({ env, stats, d4 = false }: { env: string; stats: EnvStats; d4?: boolean }) {
+  const f = useNum();
   return (
     <SectionCard title={`Env: ${env}`} icon={<Stack className="size-[18px]" />}>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile label="RPS" value={stats.api.rps.toFixed(2)} />
-        <StatTile label="p95" value={`${(stats.api.p95Latency * 1000).toFixed(0)}ms`} warn={stats.api.p95Latency > 1} />
-        <StatTile label="Erro 5xx" value={`${(stats.api.errorRate * 100).toFixed(1)}%`} warn={stats.api.errorRate > 0.05} />
-        <StatTile label="AI tokens/min" value={stats.ai.tokensPerMin.toFixed(0)} />
-        <StatTile label="Meta /min" value={stats.meta.callsPerMin.toFixed(0)} />
-        <StatTile label="DB conns" value={stats.db.connectionsActive.toFixed(0)} />
+        <StatTile label="RPS" value={f.n(stats.api.rps, 2)} />
+        <StatTile label="p95" value={`${f.n((stats.api.p95Latency * 1000), 0)}ms`} warn={stats.api.p95Latency > 1} />
+        <StatTile label="Erro 5xx" value={`${f.n((stats.api.errorRate * 100), 1)}%`} warn={stats.api.errorRate > 0.05} />
+        <StatTile label="AI tokens/min" value={f.n(stats.ai.tokensPerMin, 0)} />
+        <StatTile label="Meta /min" value={f.n(stats.meta.callsPerMin, 0)} />
+        <StatTile label="DB conns" value={f.n(stats.db.connectionsActive, 0)} />
         <StatTile
           label="DB cache hit"
-          value={`${(stats.db.cacheHitRatio * 100).toFixed(1)}%`}
+          value={`${f.n((stats.db.cacheHitRatio * 100), 1)}%`}
           warn={stats.db.cacheHitRatio > 0 && stats.db.cacheHitRatio < 0.9}
         />
-        <StatTile label="DB size" value={fmtBytes(stats.db.sizeBytes)} />
+        <StatTile label="DB size" value={f.bytes(stats.db.sizeBytes)} />
       </div>
 
       {stats.queues.byQueue.length > 0 ? (
@@ -581,7 +627,12 @@ function EnvCard({ env, stats }: { env: string; stats: EnvStats }) {
           <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
             <Database className="size-3.5" /> Filas BullMQ
           </div>
-          <div className="overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--glass-border)]">
+          <div
+            className="overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--glass-border)]"
+            tabIndex={d4 ? 0 : undefined}
+            role={d4 ? "region" : undefined}
+            aria-label={d4 ? `Filas de ${env}` : undefined}
+          >
             <table className="w-full text-[13px]">
               <thead>
                 <tr className="bg-[var(--glass-bg-overlay)] text-[10.5px] uppercase tracking-wide text-[var(--text-muted)]">
@@ -613,8 +664,8 @@ function EnvCard({ env, stats }: { env: string; stats: EnvStats }) {
             {stats.db.slowQueries.slice(0, 5).map((sq, i) => (
               <div key={i} className="rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--glass-bg-base)] p-2.5">
                 <div className="flex items-center justify-between text-[11.5px] text-[var(--text-muted)]">
-                  <span>mean {sq.meanExecMs.toFixed(0)}ms · calls {sq.calls}</span>
-                  <span>total {(sq.totalExecMs / 1000).toFixed(1)}s</span>
+                  <span>mean {f.n(sq.meanExecMs, 0)}ms · calls {sq.calls}</span>
+                  <span>total {f.n((sq.totalExecMs / 1000), 1)}s</span>
                 </div>
                 <div className="mt-1 truncate font-mono text-[11.5px] text-[var(--text-secondary)]">{sq.query}</div>
               </div>
@@ -653,6 +704,29 @@ function SeverityBadge({ severity }: { severity: PerfRecommendation["severity"] 
       {severity}
     </span>
   );
+}
+
+/** Nova interface: números no padrão brasileiro nos cartões compartilhados; a clássica segue com toFixed. */
+const PtBrNum = createContext(false);
+const brNum = (v: number, d: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+function fmtBytesBr(n: number): string {
+  if (!Number.isFinite(n) || n <= 0) return "0";
+  const u = (v: number, d: number, unit: string) => `${v.toLocaleString("pt-BR", { maximumFractionDigits: d })} ${unit}`;
+  if (n < 1024) return u(n, 0, "B");
+  if (n < 1024 ** 2) return u(n / 1024, 1, "KB");
+  if (n < 1024 ** 3) return u(n / 1024 ** 2, 1, "MB");
+  return u(n / 1024 ** 3, 2, "GB");
+}
+function fmtNumBr(n: number): string {
+  if (Math.abs(n) < 0.01 && n !== 0) return n.toExponential(2).replace(".", ",");
+  if (Math.abs(n) >= 1000) return brNum(n, 0);
+  return brNum(n, 2);
+}
+function useNum() {
+  const br = useContext(PtBrNum);
+  return br
+    ? { n: brNum, bytes: fmtBytesBr, num: fmtNumBr }
+    : { n: (v: number, d: number) => v.toFixed(d), bytes: fmtBytes, num: fmtNum };
 }
 
 function fmtBytes(n: number): string {

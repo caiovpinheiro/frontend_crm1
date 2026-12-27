@@ -1,8 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { getSession } from "next-auth/react";
+import { IconAlertTriangle, IconRefresh } from "@tabler/icons-react";
 
 import { isStaleChunkError, reloadOnceForStaleChunk } from "@/lib/stale-chunk-error";
+import { UI_VARIANT_STORAGE_KEY } from "@/lib/ui-variant";
+
+/** Nova interface só com a preferência D4 salva e uma sessão ativa; sem isso, a tela de sempre. */
+type D4Look = { dark: boolean } | null;
 
 export default function GlobalError({
   error,
@@ -15,7 +21,65 @@ export default function GlobalError({
     reloadOnceForStaleChunk(error);
   }, [error]);
 
+  // Esta tela troca o layout raiz (sem o script de tema nem a sessão do app): lê a preferência
+  // e pergunta a sessão aqui. A troca só acontece quando a resposta chega.
+  const [d4, setD4] = useState<D4Look>(null);
+  useEffect(() => {
+    let live = true;
+    try {
+      if (localStorage.getItem(UI_VARIANT_STORAGE_KEY) !== "d4") return;
+    } catch {
+      return;
+    }
+    const dark = (() => {
+      try {
+        const t = localStorage.getItem("crm-v2-theme");
+        return t === "dark" || (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      } catch {
+        return false;
+      }
+    })();
+    getSession()
+      .then((s) => {
+        if (live && s?.user) setD4({ dark });
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+
   const stale = isStaleChunkError(error);
+
+  if (d4) {
+    return (
+      <html lang="pt-BR" className={d4.dark ? "ui-d4 dark v2-dark" : "ui-d4"}>
+        <body>
+          <main className="v2-screen d4-k1-nf">
+            <div className="d4-scard d4-k1-nf-card">
+              {/* Mesma marcação da peça D4State, com tamanho fixo nos ícones: esta tela pode abrir sem a folha de estilos. */}
+              <div className="d4-state" data-d4-kind="error" role="alert">
+                <div className="d4-state-icon" aria-hidden>
+                  <IconAlertTriangle size={28} />
+                </div>
+                <h2 className="d4-state-title">Algo deu errado</h2>
+                <p className="d4-state-text">
+                  {stale ? "Uma atualização do app ficou incompleta. Recarregue para continuar." : "Ocorreu um erro inesperado. Tente recarregar a página."}
+                  {error.digest ? <span className="d4-k1-nf-code"> Código: {error.digest}</span> : null}
+                </p>
+                <div className="d4-state-actions">
+                  <button type="button" className="d4-btn" data-d4-cta onClick={() => (stale ? window.location.reload() : reset())}>
+                    <IconRefresh size={18} aria-hidden />
+                    <span>{stale ? "Recarregar" : "Tentar de novo"}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </main>
+        </body>
+      </html>
+    );
+  }
 
   return (
     <html lang="pt-BR">

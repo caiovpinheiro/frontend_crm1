@@ -12,6 +12,8 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { isSafeLogoUrl } from "@/lib/safe-href";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { OnboardingD4 } from "./onboarding-d4";
 import {
   PIPELINE_TEMPLATE_LIST,
   type PipelineTemplateId,
@@ -51,6 +53,7 @@ type TeamInvite = { email: string; role: "MANAGER" | "MEMBER" };
 
 export default function OnboardingWizard({ initialOrganization }: Props) {
   const router = useRouter();
+  const d4 = useUiD4Active();
   const { confirm, dialog } = useConfirm();
   const [step, setStep] = useState(1);
   const [error, setError] = useState<string | null>(null);
@@ -181,6 +184,76 @@ export default function OnboardingWizard({ initialOrganization }: Props) {
     setTeam((prev) => prev.filter((_, i) => i !== index));
   }
 
+  const stepBody = (
+    <>
+            {step === 1 ? (
+              <StepEmpresa
+                orgName={orgName}
+                setOrgName={setOrgName}
+                industry={industry}
+                setIndustry={setIndustry}
+                size={size}
+                setSize={setSize}
+                phone={phone}
+                setPhone={setPhone}
+              />
+            ) : null}
+
+            {step === 2 ? (
+              <StepBranding
+                logoUrl={logoUrl}
+                setLogoUrl={setLogoUrl}
+                primaryColor={primaryColor}
+                setPrimaryColor={setPrimaryColor}
+                orgName={orgName}
+              />
+            ) : null}
+
+            {step === 3 ? (
+              <StepPipeline templateId={templateId} setTemplateId={setTemplateId} />
+            ) : null}
+
+            {step === 4 ? (
+              <StepTime
+                team={team}
+                addTeamMember={addTeamMember}
+                updateTeamMember={updateTeamMember}
+                removeTeamMember={removeTeamMember}
+              />
+            ) : null}
+
+            {step === 5 ? (
+              <StepCanal
+                channelName={channelName}
+                setChannelName={setChannelName}
+                channelPhone={channelPhone}
+                setChannelPhone={setChannelPhone}
+                skipChannel={skipChannel}
+                setSkipChannel={setSkipChannel}
+              />
+            ) : null}
+    </>
+  );
+
+  if (d4) {
+    return (
+      <OnboardingD4
+        title={orgName || initialOrganization?.name || "Sua empresa"}
+        steps={STEPS}
+        step={step}
+        saving={saving}
+        error={error}
+        onSkipAll={() => void handleSkipAll()}
+        onLogout={() => void handleLogout()}
+        onBack={handleBack}
+        onNext={() => void handleNext()}
+        dialog={dialog}
+      >
+        {stepBody}
+      </OnboardingD4>
+    );
+  }
+
   return (
     <div className="flex min-h-dvh bg-zinc-50 dark:bg-zinc-950">
       <aside className="hidden w-72 flex-col gap-6 border-r border-border bg-background p-8 md:flex">
@@ -306,52 +379,7 @@ export default function OnboardingWizard({ initialOrganization }: Props) {
           ) : null}
 
           <div className="flex-1">
-            {step === 1 ? (
-              <StepEmpresa
-                orgName={orgName}
-                setOrgName={setOrgName}
-                industry={industry}
-                setIndustry={setIndustry}
-                size={size}
-                setSize={setSize}
-                phone={phone}
-                setPhone={setPhone}
-              />
-            ) : null}
-
-            {step === 2 ? (
-              <StepBranding
-                logoUrl={logoUrl}
-                setLogoUrl={setLogoUrl}
-                primaryColor={primaryColor}
-                setPrimaryColor={setPrimaryColor}
-                orgName={orgName}
-              />
-            ) : null}
-
-            {step === 3 ? (
-              <StepPipeline templateId={templateId} setTemplateId={setTemplateId} />
-            ) : null}
-
-            {step === 4 ? (
-              <StepTime
-                team={team}
-                addTeamMember={addTeamMember}
-                updateTeamMember={updateTeamMember}
-                removeTeamMember={removeTeamMember}
-              />
-            ) : null}
-
-            {step === 5 ? (
-              <StepCanal
-                channelName={channelName}
-                setChannelName={setChannelName}
-                channelPhone={channelPhone}
-                setChannelPhone={setChannelPhone}
-                skipChannel={skipChannel}
-                setSkipChannel={setSkipChannel}
-              />
-            ) : null}
+            {stepBody}
           </div>
 
           <div className="mt-8 flex items-center justify-between border-t border-border pt-6">
