@@ -334,6 +334,9 @@
   .ui-d4 .d4-j2-dpfoot > * { width: 100%; justify-content: center; }
 }
 
+/* ⋯, atualizar e seletor de funil na mesma linha do cabeçalho */
+.ui-d4 .d4-j2-losscard .d4-scard-acts { flex-wrap: nowrap; }
+
 /* ── Motivos de perda (protótipo d4-s2.css .s2-sort / .s2-loss / .s2-setrow / .s2-add) ── */
 .ui-d4 .d4-j2-loss { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .ui-d4 .d4-j2-losshead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

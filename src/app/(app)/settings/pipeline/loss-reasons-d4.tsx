@@ -85,13 +85,13 @@ export function LossReasonsScreenD4() {
 
   if (pipesQuery.isLoading)
     return (
-      <D4SettingsCard icon={IconCircleX} title={SECTION} meta="Carregando…">
+      <D4SettingsCard className="d4-j2-losscard" icon={IconCircleX} title={SECTION} meta="Carregando…">
         <D4State kind="loading" icon={IconCircleX} title="Carregando funis" headingLevel={3} />
       </D4SettingsCard>
     );
   if (pipesQuery.isError)
     return (
-      <D4SettingsCard icon={IconCircleX} title={SECTION}>
+      <D4SettingsCard className="d4-j2-losscard" icon={IconCircleX} title={SECTION}>
         <D4State
           kind="error"
           icon={IconCircleX}
@@ -108,7 +108,7 @@ export function LossReasonsScreenD4() {
     );
   if (!pipelineId)
     return (
-      <D4SettingsCard icon={IconCircleX} title={SECTION}>
+      <D4SettingsCard className="d4-j2-losscard" icon={IconCircleX} title={SECTION}>
         <D4State icon={IconCircleX} title="Nenhum funil ainda" text="Crie um funil em Funis e etapas para cadastrar os motivos de perda." headingLevel={3} />
       </D4SettingsCard>
     );
@@ -275,7 +275,7 @@ function LossReasonsCard({
 
   if (metaQuery.isLoading || !draft)
     return (
-      <D4SettingsCard icon={IconCircleX} title={SECTION} meta="Carregando…" actions={actions}>
+      <D4SettingsCard className="d4-j2-losscard" icon={IconCircleX} title={SECTION} meta="Carregando…" actions={actions}>
         {metaQuery.isError ? (
           <D4State
             kind="error"
@@ -299,6 +299,7 @@ function LossReasonsCard({
   return (
     <>
       <D4SettingsCard
+        className="d4-j2-losscard"
         icon={IconCircleX}
         title={SECTION}
         meta={
