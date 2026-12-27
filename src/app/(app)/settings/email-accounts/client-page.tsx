@@ -5,6 +5,7 @@ import {
   IconBell,
   IconMail,
   IconPencil,
+  IconPlugOff,
   IconPlus,
   IconRefresh,
   IconTrash,
@@ -271,7 +272,9 @@ function AccountsList({
       destructive: true,
       ...(d4
         ? {
+            title: `Desconectar “${email}”?`,
             description: undefined,
+            icon: <IconPlugOff size={24} stroke={2} />,
             consequences: [
               "Os e-mails sincronizados desta conta são removidos do CRM.",
               "A caixa original no servidor não é afetada.",
