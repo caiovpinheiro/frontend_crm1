@@ -21,6 +21,10 @@
 .ui-d4 .d4-o2-dlg[data-d4-part="dlg-panel"] { max-width: 560px; }
 .ui-d4 .d4-o2-dlg [data-d4-part="dlg-body"] > .d4-o2-form { margin: 0; }
 .ui-d4 .d4-o2-form { display: grid; gap: 16px; min-width: 0; }
+.ui-d4 .d4-o2-form .d4-sel { min-width: 0; }
+.ui-d4 .d4-o2-form .d4-fld-set > .d4-opt-grid { margin-top: 6px; }
+.ui-d4 .d4-o2-form .d4-callout-text { font: var(--d-type-meta); }
+.ui-d4 .d4-o2-row-a > .d4-num { padding-right: 6px; font: var(--d-type-label); }
 .ui-d4 .d4-o2-mono { font-family: var(--font-mono); }
 .ui-d4 .d4-o2-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; min-width: 0; }
 .ui-d4 .d4-o2-opt3 .d4-opt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -40,10 +44,11 @@
 
 /* Linha de campos repetida (planos, turmas, preços, alocações, novo item) */
 .ui-d4 .d4-o2-lines { display: grid; gap: 12px; }
-.ui-d4 .d4-o2-line { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); align-items: end; gap: 12px; min-width: 0; }
+.ui-d4 .d4-o2-line { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; min-width: 0; }
+.ui-d4 .d4-o2-line > .d4-fld { flex: 1 1 112px; min-width: 0; }
 .ui-d4 .d4-o2-line + .d4-o2-line { padding-top: 12px; border-top: 1px solid var(--d-divider); }
-.ui-d4 .d4-o2-line > .d4-o2-end { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-height: var(--d-control); color: var(--muted-foreground); font: var(--d-type-meta); }
-.ui-d4 .d4-o2-line > .d4-o2-wide { grid-column: 1 / -1; }
+.ui-d4 .d4-o2-line > .d4-o2-end { display: flex; flex: none; margin-left: auto; align-items: center; justify-content: flex-end; gap: 8px; min-height: var(--d-control); color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-o2-line > .d4-o2-wide { flex: 1 1 100%; min-width: 0; }
 .ui-d4 .d4-o2-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ui-d4 .d4-o2-act > .d4-btn, .ui-d4 .d4-o2-group-h > .d4-btn { background: var(--d-field); box-shadow: none; }
 .ui-d4 .d4-o2-act > .d4-btn:hover, .ui-d4 .d4-o2-group-h > .d4-btn:hover { background: var(--d-field-hover); }
@@ -51,7 +56,7 @@
 
 /* Dentro da seção recolhível o fundo já é cinza: campos e linhas ficam brancos */
 .ui-d4 .d4-sec-body .d4-o2-row { background: var(--card); }
-.ui-d4 .d4-o2-form .d4-sec-body .d4-fld-ctl, .ui-d4 .d4-o2-form .d4-sec-body .d4-fld-row { background: var(--card); }
+.ui-d4 .d4-o2-form .d4-sec-body .d4-fld-ctl, .ui-d4 .d4-o2-form .d4-sec-body .d4-fld-row, .ui-d4 .d4-o2-form .d4-sec-body .d4-sel, .ui-d4 .d4-o2-form .d4-sec-body .d4-file-item { background: var(--card); }
 .ui-d4 .d4-o2-form .d4-sec-body .d4-o2-act > .d4-btn { background: var(--card); }
 
 /* Imagem do produto, prévia da mensagem e textos longos */

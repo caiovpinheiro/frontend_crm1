@@ -233,7 +233,7 @@ export function QuotasPage() {
                     <tr>
                       <th scope="col">Cota</th>
                       <th scope="col">Desconto</th>
-                      <th scope="col" data-d4-align="right">Saldo</th>
+                      <th scope="col" data-d4-align="right">Usado</th>
                       <th scope="col">Vigência</th>
                       <th scope="col">Situação</th>
                       <th scope="col"><span className="d4-sr">Ações</span></th>
@@ -259,7 +259,7 @@ export function QuotasPage() {
                             </span>
                           </td>
                           <td data-l="Desconto" className="d4-num"><strong>{fmtDiscount(q.discountType, q.discountValue)}</strong></td>
-                          <td data-l="Saldo" data-d4-align="right" className="d4-num">
+                          <td data-l="Usado" data-d4-align="right" className="d4-num">
                             {q.qtyTotal === null ? "Ilimitada" : `${q.qtyConsumed}/${q.qtyTotal}`}
                           </td>
                           <td data-l="Vigência">{fmtValidity(q.validFrom, q.validTo)}</td>

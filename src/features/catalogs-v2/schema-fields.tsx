@@ -57,6 +57,15 @@ const MODE_LABELS: Record<string, string> = {
   default: "Padrão",
 };
 
+/** Nomes em português dos valores de lista (só na nova interface). */
+const ENUM_LABELS: Record<string, string> = {
+  MONTHLY: "Mensal",
+  QUARTERLY: "Trimestral",
+  YEARLY: "Anual",
+  WHATSAPP: "WhatsApp",
+  EMAIL: "E-mail",
+};
+
 function humanizeMode(mode: string): string {
   if (MODE_LABELS[mode]) return MODE_LABELS[mode];
   return mode
@@ -150,7 +159,7 @@ function FieldRow({
           <D4Select
             title={label}
             className="w-full"
-            options={prop.enum.map((o) => ({ value: String(o), label: String(o) }))}
+            options={prop.enum.map((o) => ({ value: String(o), label: ENUM_LABELS[String(o)] ?? String(o) }))}
             value={String(value ?? "")}
             onValueChange={onChange}
           />
