@@ -125,3 +125,28 @@
 
 /* Edição em massa: rótulo ao lado do campo, empilha no celular. */
 .ui-d4 .d4-jan-legend { margin: 8px 0 0; color: var(--foreground); font: var(--d-type-label); }
+
+/* Anexos pendentes do composer (protótipo .c2-att) e aviso de soltar arquivo (.c2-drop). */
+.ui-d4 .d4-jan-att { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; margin-bottom: 8px; }
+.ui-d4 .d4-jan-achip { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; padding: 6px 6px 6px 8px; border-radius: 16px; background: var(--d-field); color: var(--foreground); }
+.ui-d4 .d4-jan-achip > img { flex: none; width: 48px; height: 48px; border-radius: 10px; object-fit: cover; }
+.ui-d4 .d4-jan-achip > .d4-jan-row-t { flex: 0 1 auto; }
+.ui-d4 .d4-jan-achip > .d4-jan-icbtn { margin-top: 0; }
+.ui-d4 .d4-jan-achip > a { flex: none; }
+.ui-d4 .d4-jan-drop { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgb(0 0 0 / 0.32); pointer-events: none; }
+.ui-d4 .d4-jan-drop > div { display: grid; justify-items: center; gap: 4px; max-width: 440px; padding: 24px; border: 2px dashed var(--primary); border-radius: 16px; background: var(--card); color: var(--foreground); font: var(--d-type-body); text-align: center; }
+
+/* Prévia de imagem (protótipo dlg-c2-arquivo). */
+.ui-d4 .d4-jan-lbhead { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.ui-d4 .d4-jan-stage { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-jan-canvas { display: flex; flex: 1; min-width: 0; height: min(62dvh, 640px); overflow: auto; }
+.ui-d4 .d4-jan-canvas > img { flex: none; max-width: 100%; max-height: 100%; margin: auto; border-radius: 12px; object-fit: contain; transform-origin: center; }
+.ui-d4 .d4-jan-zoom { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.ui-d4 .d4-jan-zoom > .d4-jan-icbtn { margin-top: 0; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-jan-stage { gap: 0; padding: 4px; }
+}
+
+/* Trocar de conta (protótipo d4-sw). */
+.ui-d4 .d4-jan-logo { display: inline-grid; flex: none; place-items: center; overflow: hidden; width: 40px; height: 40px; border-radius: 12px; background: var(--d-selected); color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-jan-logo > img { width: 100%; height: 100%; object-fit: cover; }

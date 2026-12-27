@@ -2,8 +2,17 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { IconDownload, IconExternalLink, IconX } from "@tabler/icons-react";
+import { IconChevronLeft, IconChevronRight, IconDownload, IconExternalLink, IconMessageCircle, IconMinus, IconPlus, IconX } from "@tabler/icons-react";
 
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { imageDownloadName } from "@/lib/image-download-name";
 import { cn } from "@/lib/utils";
 
@@ -27,11 +36,14 @@ export function ImageLightbox({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const d4 = useUiD4Active();
+  const [zoom, setZoom] = React.useState(1);
   const [mounted, setMounted] = React.useState(false);
   React.useEffect(() => setMounted(true), []);
 
   React.useEffect(() => {
-    if (!open) return;
+    // Na nova interface a janela (Dialog) já cuida do Esc, da rolagem e do foco.
+    if (!open || d4) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onOpenChange(false);
     };
@@ -43,7 +55,7 @@ export function ImageLightbox({
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
     };
-  }, [open, onOpenChange]);
+  }, [open, onOpenChange, d4]);
 
   if (!mounted || !open) return null;
 
@@ -69,6 +81,61 @@ export function ImageLightbox({
       window.open(src, "_blank", "noopener,noreferrer");
     }
   };
+
+  if (d4) {
+    const close = () => {
+      setZoom(1);
+      onOpenChange(false);
+    };
+    return (
+      <Dialog open onOpenChange={(next) => !next && close()}>
+        <DialogContent size="xl">
+          <DialogHeader>
+            <DialogTitle>{alt || "Imagem"}</DialogTitle>
+            <DialogDescription>Prévia do arquivo</DialogDescription>
+          </DialogHeader>
+          <DialogClose />
+          <div className="d4-jan-stack" onClick={(e) => e.stopPropagation()}>
+            <div className="d4-jan-lbhead">
+              <button type="button" className="d4-btn" onClick={handleDownload} aria-label="Baixar imagem">
+                <IconDownload size={16} aria-hidden />
+                <span>Baixar</span>
+              </button>
+              <a className="d4-btn" href={src} target="_blank" rel="noopener noreferrer">
+                <IconExternalLink size={16} aria-hidden />
+                <span>Abrir em nova aba</span>
+              </a>
+              <button type="button" className="d4-btn" disabled title="Dado pendente: a imagem aberta não informa a mensagem de origem">
+                <IconMessageCircle size={16} aria-hidden />
+                <span>Abrir na conversa</span>
+              </button>
+            </div>
+            <div className="d4-jan-stage">
+              <button type="button" className="d4-jan-icbtn" disabled aria-label="Arquivo anterior" title="Dado pendente: lista de arquivos da conversa">
+                <IconChevronLeft size={20} />
+              </button>
+              <div className="d4-jan-canvas" tabIndex={0} role="group" aria-label="Imagem ampliável">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt={alt || "Imagem"} style={{ transform: `scale(${zoom})` }} />
+              </div>
+              <button type="button" className="d4-jan-icbtn" disabled aria-label="Próximo arquivo" title="Dado pendente: lista de arquivos da conversa">
+                <IconChevronRight size={20} />
+              </button>
+            </div>
+            <div className="d4-jan-zoom" role="group" aria-label="Zoom">
+              <button type="button" className="d4-jan-icbtn" aria-label="Diminuir zoom" disabled={zoom <= 0.75} onClick={() => setZoom((z) => z - 0.25)}>
+                <IconMinus size={18} />
+              </button>
+              <span className="d4-meta" aria-live="polite">{Math.round(zoom * 100)}%</span>
+              <button type="button" className="d4-jan-icbtn" aria-label="Aumentar zoom" disabled={zoom >= 1.5} onClick={() => setZoom((z) => z + 0.25)}>
+                <IconPlus size={18} />
+              </button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return createPortal(
     <div

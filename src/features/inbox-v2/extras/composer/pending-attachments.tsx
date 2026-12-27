@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from "react";
 import { IconEye, IconFile, IconPaperclip, IconX } from "@tabler/icons-react";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { resolveChatMediaUrl } from "@/lib/chat-media-url";
 import { formatFileSize } from "./attachment-helpers";
 import type { PendingFile, PendingMedia } from "./types";
@@ -12,6 +13,37 @@ export function PendingMediaChips({
   pendingMediaList: PendingMedia[];
   setPendingMediaList: Dispatch<SetStateAction<PendingMedia[]>>;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    return (
+      <div className="d4-jan-att">
+        {pendingMediaList.map((media, i) => {
+          const before = i > 0 ? media.messageBefore?.trim() : "";
+          const gradeHref = media.kind === "grade" ? resolveChatMediaUrl(media.url) : null;
+          const name = media.name?.trim() || "Anexo do modelo";
+          return (
+            <div key={`${media.url}-${i}`} className="d4-jan-achip">
+              <IconPaperclip size={18} aria-hidden />
+              <span className="d4-jan-row-t">
+                <b>{name}</b>
+                <span>{media.sendBeforeText ? "imagem com a mensagem (legenda)" : "será enviado junto"}</span>
+                {before ? <span>Antes: “{before}”</span> : null}
+              </span>
+              {media.kind === "grade" && gradeHref ? (
+                <a className="d4-btn" href={gradeHref} target="_blank" rel="noopener noreferrer" title="Abrir a grade para conferir antes de enviar">
+                  <IconEye size={16} aria-hidden />
+                  <span>Visualizar grade</span>
+                </a>
+              ) : null}
+              <button type="button" className="d4-jan-icbtn" aria-label={`Remover ${name}`} onClick={() => setPendingMediaList((prev) => prev.filter((_, idx) => idx !== i))}>
+                <IconX size={16} />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
   return (
     <div className="mb-2 flex flex-col gap-1.5">
       {pendingMediaList.map((media, i) => {
@@ -69,6 +101,18 @@ export function PendingMediaChips({
 
 /** Overlay de drop — arquivo do SO sendo arrastado sobre a página. */
 export function FileDropOverlay() {
+  const d4 = useUiD4Active();
+  if (d4) {
+    return (
+      <div aria-hidden className="d4-jan-drop">
+        <div>
+          <IconPaperclip size={24} />
+          <p className="d4-jan-label">Solte para anexar à conversa</p>
+          <p>O arquivo fica no campo de mensagem; você escreve a legenda e envia.</p>
+        </div>
+      </div>
+    );
+  }
   return (
     <div
       aria-hidden
@@ -97,6 +141,30 @@ export function PendingFileChips({
   pendingFiles: PendingFile[];
   removePendingFile: (id: string) => void;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    return (
+      <div className="d4-jan-att">
+        {pendingFiles.map((f) => (
+          <div key={f.id} className="d4-jan-achip">
+            {f.previewUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={f.previewUrl} alt={f.name} />
+            ) : (
+              <IconFile size={20} aria-hidden />
+            )}
+            <span className="d4-jan-row-t">
+              <b>{f.name}</b>
+              <span>{formatFileSize(f.file.size)}</span>
+            </span>
+            <button type="button" className="d4-jan-icbtn" aria-label={`Remover ${f.name}`} onClick={() => removePendingFile(f.id)}>
+              <IconX size={16} />
+            </button>
+          </div>
+        ))}
+      </div>
+    );
+  }
   return (
     <div className="mb-2 flex flex-wrap gap-2">
       {pendingFiles.map((f) => (
