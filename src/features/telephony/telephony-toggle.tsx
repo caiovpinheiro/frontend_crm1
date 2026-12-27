@@ -27,6 +27,10 @@ interface TelephonyToggleProps {
    *    `GET /api/users/:id/telephony` como antes.
    */
   telephony?: TelephonyStatus | null;
+  /** Só na nova interface: rótulo do switch D4 também no modo compacto (ex.: "Telefonia de Ana"). */
+  d4Label?: string;
+  /** Só na nova interface: linha com quem perde a telefonia na confirmação (ex.: "Ana · ramal 1001"). */
+  d4Meta?: string;
 }
 
 const NO_TELEPHONY: TelephonyStatus = {
@@ -63,8 +67,8 @@ async function patchTelephony(userId: string, enabled: boolean) {
   return res.json();
 }
 
-export function TelephonyToggle({ userId, compact = false, telephony }: TelephonyToggleProps) {
-  const d4 = useUiD4Active() && !compact;
+export function TelephonyToggle({ userId, compact = false, telephony, d4Label, d4Meta }: TelephonyToggleProps) {
+  const d4 = useUiD4Active() && (!compact || Boolean(d4Label));
   const queryClient = useQueryClient();
   const { confirm, dialog } = useConfirm();
   const fromList = telephony !== undefined;
@@ -105,10 +109,19 @@ export function TelephonyToggle({ userId, compact = false, telephony }: Telephon
 
   async function handleToggle() {
     if (enabled) {
+      const text =
+        "O ramal e o usuário serão apagados na API4Comm. O histórico de chamadas no CRM permanece. Religar cria um ramal novo.";
       const ok = await confirm({
         title: "Desativar telefonia?",
         description:
-          "O ramal e o usuário serão apagados na API4Comm. O histórico de chamadas no CRM permanece. Religar cria um ramal novo.",
+          d4 && d4Meta ? (
+            <>
+              {text}
+              <span className="d4-k1-tel-cmeta">{d4Meta}</span>
+            </>
+          ) : (
+            text
+          ),
         confirmLabel: "Desativar e apagar",
         destructive: true,
       });
@@ -126,8 +139,9 @@ export function TelephonyToggle({ userId, compact = false, telephony }: Telephon
           type="button"
           role="switch"
           className="d4-sw"
+          data-size={d4Label ? "lg" : undefined}
           aria-checked={enabled}
-          aria-label="Telefonia"
+          aria-label={d4Label ?? "Telefonia"}
           disabled={mutation.isPending}
           onClick={() => void handleToggle()}
         />
@@ -177,7 +191,7 @@ export function TelephonyToggle({ userId, compact = false, telephony }: Telephon
           type="button"
           disabled={mutation.isPending}
           onClick={() => mutation.mutate(true)}
-          className="text-xs text-[var(--brand-primary)] underline-offset-2 hover:underline disabled:opacity-50"
+          className={d4 ? "d4-k1-tel-retry" : "text-xs text-[var(--brand-primary)] underline-offset-2 hover:underline disabled:opacity-50"}
         >
           Tentar de novo
         </button>

@@ -14,6 +14,8 @@ import {
   useUpdateDistributionSettings,
 } from "@/features/distribution/hooks";
 import { cn } from "@/lib/utils";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { DistributionWidgetConfigD4 } from "./widget-config-d4";
 
 function GlassSwitch({
   checked,
@@ -346,6 +348,8 @@ export function DepartmentsDistributionPanel() {
 
 /** Painel do drawer "Configurar" na Central de widgets (motor v2). */
 export default function DistributionWidgetConfig() {
+  const d4 = useUiD4Active();
+  if (d4) return <DistributionWidgetConfigD4 />;
   return (
     <div className="flex flex-col gap-3">
       <DistributionEnabledToggle />

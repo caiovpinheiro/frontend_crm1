@@ -9,6 +9,8 @@ import { DropdownGlass } from "@/components/crm/dropdown-glass";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { listEmailCustomFolders } from "../api/custom-folders";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 import { updateEmailAccountOoo } from "../api/accounts";
@@ -17,9 +19,11 @@ import type {
   EmailAccount,
   EmailCustomFolder,
   EmailOooSettings,
+  EmailRule,
   EmailRuleAction,
   EmailRuleField,
 } from "../api/types";
+import { EmailRulesD4, type EmailRuleDraft } from "./email-rules-d4";
 
 const FIELD_OPTIONS: { value: EmailRuleField; label: string }[] = [
   { value: "FROM", label: "Remetente contém" },
@@ -72,6 +76,7 @@ export function EmailRulesModal({
   defaultAccountId,
   onAccountsChange,
 }: Props) {
+  const d4 = useUiD4Active();
   const [tab, setTab] = React.useState<Tab>("rules");
   const [accountId, setAccountId] = React.useState(defaultAccountId ?? accounts[0]?.id ?? "");
   const [name, setName] = React.useState("");
@@ -92,7 +97,7 @@ export function EmailRulesModal({
     oooEndsAt: null,
   });
 
-  const { rules, loading, create, remove, update } = useEmailRules(accountId);
+  const { rules, loading, error, reload, create, remove, update } = useEmailRules(accountId);
 
   React.useEffect(() => {
     if (defaultAccountId) setAccountId(defaultAccountId);
@@ -109,7 +114,25 @@ export function EmailRulesModal({
     });
   }, [selectedAccount]);
 
-  const accountFolders = customFolders.filter((f) => f.accountId === accountId);
+  // Só D4: com a tela filtrada numa conta, `customFolders` traz só as pastas dela.
+  // Ao escolher outra conta aqui dentro, busca as pastas dessa outra.
+  const otherAccount = d4 && open && !!defaultAccountId && !!accountId && accountId !== defaultAccountId;
+  const [fetched, setFetched] = React.useState<{ accountId: string; folders: EmailCustomFolder[] | null } | null>(null);
+  React.useEffect(() => {
+    if (!otherAccount) return;
+    let alive = true;
+    listEmailCustomFolders(accountId).then(
+      (folders) => alive && setFetched({ accountId, folders }),
+      () => alive && setFetched({ accountId, folders: null }),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [otherAccount, accountId]);
+  const other = fetched?.accountId === accountId ? fetched : null;
+  const foldersStatus = !otherAccount || other?.folders ? "ready" : other ? "error" : "loading";
+
+  const accountFolders = (otherAccount ? (other?.folders ?? []) : customFolders).filter((f) => f.accountId === accountId);
 
   React.useEffect(() => {
     if (action === "MOVE" && accountFolders.length > 0 && !targetFolderId) {
@@ -123,8 +146,8 @@ export function EmailRulesModal({
     if (!name.trim()) setName(preset.label);
   }
 
-  async function handleCreate(e: React.FormEvent) {
-    e.preventDefault();
+  async function handleCreate(e?: React.FormEvent) {
+    e?.preventDefault();
     if (!accountId) {
       toast.error("Selecione uma conta.");
       return;
@@ -188,6 +211,69 @@ export function EmailRulesModal({
     } finally {
       setOooSaving(false);
     }
+  }
+
+  if (d4) {
+    const setDraft = (patch: Partial<EmailRuleDraft>) => {
+      if (patch.name !== undefined) setName(patch.name);
+      if (patch.conditionField !== undefined) setConditionField(patch.conditionField);
+      if (patch.conditionValue !== undefined) setConditionValue(patch.conditionValue);
+      if (patch.action !== undefined) setAction(patch.action);
+      if (patch.targetFolderId !== undefined) setTargetFolderId(patch.targetFolderId);
+      if (patch.actionTarget !== undefined) setActionTarget(patch.actionTarget);
+      if (patch.actionBody !== undefined) setActionBody(patch.actionBody);
+    };
+    return (
+      <EmailRulesD4
+        open={open}
+        onOpenChange={onOpenChange}
+        tab={tab}
+        onTab={setTab}
+        accounts={accounts}
+        accountId={accountId}
+        onAccount={(id) => {
+          setAccountId(id);
+          setTargetFolderId("");
+        }}
+        draft={{ name, conditionField, conditionValue, action, targetFolderId, actionTarget, actionBody }}
+        onDraft={setDraft}
+        fieldOptions={FIELD_OPTIONS}
+        actionOptions={ACTION_OPTIONS}
+        presets={PRESETS.map((preset) => ({
+          id: preset.id,
+          label: preset.label,
+          active: conditionField === preset.field && action === preset.action,
+          onSelect: () => applyPreset(preset),
+        }))}
+        folders={accountFolders}
+        foldersStatus={foldersStatus}
+        saving={saving}
+        onCreate={() => void handleCreate()}
+        rules={rules.map((rule) => ({
+          id: rule.id,
+          name: rule.name,
+          isActive: rule.isActive,
+          text: describeRule(rule, accountFolders),
+        }))}
+        loading={loading}
+        error={error}
+        onRetry={() => void reload()}
+        onToggleRule={(id, isActive) =>
+          void update(id, { isActive }).catch(() => toast.error("Erro ao atualizar regra."))
+        }
+        onRemoveRule={(id) =>
+          void remove(id)
+            .then(() => toast.success("Regra removida."))
+            .catch(() => toast.error("Erro ao remover regra."))
+        }
+        ooo={ooo}
+        onOoo={(patch) => setOoo((prev) => ({ ...prev, ...patch }))}
+        toLocal={toLocalInput}
+        fromLocal={fromLocalInput}
+        oooSaving={oooSaving}
+        onSaveOoo={() => void handleSaveOoo()}
+      />
+    );
   }
 
   return (
@@ -450,6 +536,16 @@ export function EmailRulesModal({
       )}
     </FormDialog>
   );
+}
+
+/** Frase da regra na lista da nova interface. */
+function describeRule(rule: EmailRule, folders: EmailCustomFolder[]) {
+  const when =
+    rule.conditionField === "ALWAYS"
+      ? "Qualquer mensagem recebida"
+      : `${FIELD_OPTIONS.find((o) => o.value === rule.conditionField)?.label ?? rule.conditionField} “${rule.conditionValue}”`;
+  const folder = folders.find((f) => f.id === rule.targetFolderId)?.name;
+  return `${when} → ${describeAction(rule.action, folder, rule.actionTarget)}`;
 }
 
 function describeAction(action: EmailRuleAction, folderName: string | undefined, target: string | null) {
