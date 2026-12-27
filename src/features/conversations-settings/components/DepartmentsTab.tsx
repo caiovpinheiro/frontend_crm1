@@ -33,9 +33,11 @@ import {
   IconCheck,
   IconUserCheck,
   IconUserMinus,
+  IconDots,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
-import { D4SettingsCard, D4SortTh, D4State } from "@/components/crm/d4";
+import { D4Menu, D4SettingsCard, D4SortTh, D4State } from "@/components/crm/d4";
+import { D4SelectHint, useD4SelectMode } from "@/app/(app)/settings/_components/d4-select-mode";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
@@ -183,6 +185,78 @@ function DeptIconBadge({ dept, size = 36 }: { dept: Department; size?: number })
   );
 }
 
+// Grade de ícones e caixa de cores (Novo departamento; Editar departamento na nova interface).
+function DeptIconColorPickers({
+  icon,
+  color,
+  onIcon,
+  onColor,
+}: {
+  icon: string;
+  color: string;
+  onIcon: (name: string) => void;
+  onColor: (c: string) => void;
+}) {
+  return (
+    <>
+          <div>
+            <label className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              Ícone
+            </label>
+            <div className="grid grid-cols-11 gap-1 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] p-2">
+              {DEPT_ICONS.map(({ name: ic, label }) => (
+                <button
+                  key={ic}
+                  type="button"
+                  title={label}
+                  onClick={() => onIcon(ic)}
+                  className={cn(
+                    "flex h-8 w-full items-center justify-center rounded-[var(--radius-sm)] transition-all",
+                    icon === ic
+                      ? "bg-[var(--brand-primary)]/12 ring-1 ring-[var(--brand-primary)]/40"
+                      : "hover:bg-[var(--glass-bg-strong)]",
+                  )}
+                >
+                  <DeptIcon
+                    name={ic}
+                    size={17}
+                    color={icon === ic ? color : undefined}
+                    className={icon === ic ? undefined : "text-[var(--text-muted)]"}
+                  />
+                </button>
+              ))}
+            </div>
+            <p className="mt-1.5 text-center font-body text-[11px] text-[var(--text-muted)]">
+              {DEPT_ICONS.find((i) => i.name === icon)?.label}
+            </p>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              Cor
+            </label>
+            <div className="flex flex-wrap gap-2 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] px-3 py-2.5">
+              {DEPT_COLORS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => onColor(c)}
+                  className={cn(
+                    "relative size-6 rounded-full transition-all hover:scale-110",
+                    color === c && "scale-110 ring-2 ring-offset-2",
+                  )}
+                  style={{ backgroundColor: c, ...(color === c ? { ringColor: c } : {}) }}
+                  aria-label={c}
+                >
+                  {color === c && <IconCheck size={12} strokeWidth={3} className="absolute inset-0 m-auto text-white" />}
+                </button>
+              ))}
+            </div>
+          </div>
+    </>
+  );
+}
+
 // ─── Create modal ─────────────────────────────────────────────────────────────
 
 export function CreateDepartmentModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -190,6 +264,7 @@ export function CreateDepartmentModal({ open, onClose }: { open: boolean; onClos
   const [color, setColor] = React.useState(DEPT_COLORS[0]);
   const [iconName, setIconName] = React.useState(DEPT_ICONS[0].name);
   const createMutation = useCreateDepartment();
+  const d4 = useUiD4Active();
 
   function reset() { setName(""); setColor(DEPT_COLORS[0]); setIconName(DEPT_ICONS[0].name); }
 
@@ -207,12 +282,17 @@ export function CreateDepartmentModal({ open, onClose }: { open: boolean; onClos
       open={open}
       onOpenChange={(v) => { if (!v) { reset(); onClose(); } }}
       busy={createMutation.isPending}
-      size="lg"
-      icon={<DeptIcon name={iconName} size={20} color={color} />}
+      size={d4 ? "md" : "lg"}
+      icon={d4 ? undefined : <DeptIcon name={iconName} size={20} color={color} />}
       title="Novo departamento"
       description={name.trim() || undefined}
       footer={
         <>
+          {d4 ? (
+            <ButtonGlass type="button" variant="glass" onClick={() => { reset(); onClose(); }}>
+              Cancelar
+            </ButtonGlass>
+          ) : (
           <button
             type="button"
             onClick={() => { reset(); onClose(); }}
@@ -220,6 +300,7 @@ export function CreateDepartmentModal({ open, onClose }: { open: boolean; onClos
           >
             Cancelar
           </button>
+          )}
           <ButtonGlass
             type="submit"
             form="new-dept-form"
@@ -231,7 +312,7 @@ export function CreateDepartmentModal({ open, onClose }: { open: boolean; onClos
         </>
       }
     >
-      <form id="new-dept-form" onSubmit={handleSubmit} className="flex flex-col gap-5">
+      <form id="new-dept-form" onSubmit={handleSubmit} className={cn("flex flex-col gap-5", d4 && "d4-cj-depdlg")}>
         <div>
           <label className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
             Nome
@@ -244,60 +325,7 @@ export function CreateDepartmentModal({ open, onClose }: { open: boolean; onClos
           />
         </div>
 
-        <div>
-          <label className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-            Ícone
-          </label>
-          <div className="grid grid-cols-11 gap-1 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] p-2">
-            {DEPT_ICONS.map(({ name: ic, label }) => (
-              <button
-                key={ic}
-                type="button"
-                title={label}
-                onClick={() => setIconName(ic)}
-                className={cn(
-                  "flex h-8 w-full items-center justify-center rounded-[var(--radius-sm)] transition-all",
-                  iconName === ic
-                    ? "bg-[var(--brand-primary)]/12 ring-1 ring-[var(--brand-primary)]/40"
-                    : "hover:bg-[var(--glass-bg-strong)]",
-                )}
-              >
-                <DeptIcon
-                  name={ic}
-                  size={17}
-                  color={iconName === ic ? color : undefined}
-                  className={iconName === ic ? undefined : "text-[var(--text-muted)]"}
-                />
-              </button>
-            ))}
-          </div>
-          <p className="mt-1.5 text-center font-body text-[11px] text-[var(--text-muted)]">
-            {DEPT_ICONS.find((i) => i.name === iconName)?.label}
-          </p>
-        </div>
-
-        <div>
-          <label className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-            Cor
-          </label>
-          <div className="flex flex-wrap gap-2 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] px-3 py-2.5">
-            {DEPT_COLORS.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => setColor(c)}
-                className={cn(
-                  "relative size-6 rounded-full transition-all hover:scale-110",
-                  color === c && "scale-110 ring-2 ring-offset-2",
-                )}
-                style={{ backgroundColor: c, ...(color === c ? { ringColor: c } : {}) }}
-                aria-label={c}
-              >
-                {color === c && <IconCheck size={12} strokeWidth={3} className="absolute inset-0 m-auto text-white" />}
-              </button>
-            ))}
-          </div>
-        </div>
+        <DeptIconColorPickers icon={iconName} color={color} onIcon={setIconName} onColor={setColor} />
       </form>
     </FormDialog>
   );
@@ -316,6 +344,7 @@ function EditDepartmentModal({ dept, onClose }: { dept: Department | null; onClo
   const [keepDealOwner, setKeepDealOwner] = React.useState(dept?.keepDealOwner ?? false);
   const updateMutation = useUpdateDepartment();
   const setMembersMutation = useSetDepartmentMembers();
+  const d4 = useUiD4Active();
 
   const { data: orgUsers = [] } = useTeamUsers(!!dept);
   const { data: currentMembers = [] } = useDepartmentMembers(dept?.id ?? null);
@@ -374,12 +403,17 @@ function EditDepartmentModal({ dept, onClose }: { dept: Department | null; onClo
       open={!!dept}
       onOpenChange={(v) => { if (!v) onClose(); }}
       busy={saving}
-      size="xl"
-      icon={dept ? <DeptIcon name={icon} size={20} color={color} /> : undefined}
+      size={d4 ? "lg" : "xl"}
+      icon={dept && !d4 ? <DeptIcon name={icon} size={20} color={color} /> : undefined}
       title="Editar departamento"
       description={dept?.name}
       footer={
         <>
+          {d4 ? (
+            <ButtonGlass type="button" variant="glass" onClick={onClose}>
+              Cancelar
+            </ButtonGlass>
+          ) : (
           <button
             type="button"
             onClick={onClose}
@@ -387,18 +421,23 @@ function EditDepartmentModal({ dept, onClose }: { dept: Department | null; onClo
           >
             Cancelar
           </button>
+          )}
           <ButtonGlass type="button" variant="primary" disabled={!name.trim() || saving} onClick={handleSave}>
             {saving ? "Salvando…" : "Salvar"}
           </ButtonGlass>
         </>
       }
     >
-      <div className="flex flex-col gap-4">
+      <div className={cn("flex flex-col gap-4", d4 && "d4-cj-depdlg")}>
         <div>
           <label className="mb-1 block font-display text-[12px] font-semibold text-[var(--text-muted)]">Nome</label>
           <InputGlass value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome do departamento" />
         </div>
 
+        {d4 ? (
+          <DeptIconColorPickers icon={icon} color={color} onIcon={setIcon} onColor={setColor} />
+        ) : (
+          <>
         <div>
           <label className="mb-2 block font-display text-[12px] font-semibold text-[var(--text-muted)]">Ícone</label>
           <div className="grid grid-cols-6 gap-1.5 rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] p-2.5">
@@ -441,6 +480,9 @@ function EditDepartmentModal({ dept, onClose }: { dept: Department | null; onClo
             ))}
           </div>
         </div>
+
+          </>
+        )}
 
         <div className="flex items-start justify-between gap-3 rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] px-3.5 py-3">
           <div className="min-w-0">
@@ -794,13 +836,14 @@ export function DepartmentsTab() {
 
   React.useEffect(() => {
     if (!headerSlots) return;
-    headerSlots.setCenter(searchNode);
-    headerSlots.setActions(actionsNode);
+    // Nova interface: busca, Filtrar e "Criar departamento" ficam dentro do cartão.
+    headerSlots.setCenter(d4 ? null : searchNode);
+    headerSlots.setActions(d4 ? null : actionsNode);
     return () => {
       headerSlots.setCenter(null);
       headerSlots.setActions(null);
     };
-  }, [headerSlots, searchNode, actionsNode]);
+  }, [headerSlots, searchNode, actionsNode, d4]);
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3.5">
@@ -815,6 +858,7 @@ export function DepartmentsTab() {
             setFilter("all");
           }}
           onCreate={() => setShowCreate(true)}
+          toolbar={searchNode}
           selected={selected}
           allChecked={allChecked}
           someChecked={someChecked}
@@ -1124,6 +1168,7 @@ function DepartmentsListD4({
   hasFilters,
   onClearFilters,
   onCreate,
+  toolbar,
   selected,
   allChecked,
   someChecked,
@@ -1142,6 +1187,8 @@ function DepartmentsListD4({
   hasFilters: boolean;
   onClearFilters: () => void;
   onCreate: () => void;
+  /** Busca e Filtrar, dentro do cartão. */
+  toolbar: React.ReactNode;
   selected: Set<string>;
   allChecked: boolean;
   someChecked: boolean;
@@ -1162,15 +1209,38 @@ function DepartmentsListD4({
       Criar departamento
     </button>
   );
+  // No cabeçalho do cartão o texto vira só ícone no celular (regra do .d4-btn-primary com <span>).
+  const headCreateBtn = (
+    <button type="button" className="d4-btn d4-btn-primary" onClick={onCreate}>
+      <IconPlus aria-hidden />
+      <span>Criar departamento</span>
+    </button>
+  );
+
+  const { selecting, stop: stopSelecting, menuItem: selectItem, allRef } = useD4SelectMode(onClearSelection);
+  const showChecks = selecting && rows.length > 0;
 
   return (
-    <D4SettingsCard icon={IconBuilding} title="Departamentos" meta={isLoading ? undefined : meta}>
-      <D4SelectionBar
-        count={selected.size}
-        onClear={onClearSelection}
-        label="Ações em massa nos departamentos"
-        actions={[{ key: "delete", label: "Excluir", icon: IconTrash, tone: "danger", onSelect: onBulkDelete }]}
-      />
+    <D4SettingsCard
+      className="d4-cj-depcard"
+      icon={IconBuilding}
+      title="Departamentos"
+      meta={isLoading ? undefined : meta}
+      actions={
+        <>
+          {headCreateBtn}
+          <D4Menu
+            icon={IconDots}
+            label="Mais ações de departamentos"
+            menuLabel="Departamentos"
+            align="end"
+            items={[selectItem]}
+          />
+        </>
+      }
+    >
+      <div className="d4-cj-cardbar">{toolbar}</div>
+      {showChecks ? <D4SelectHint text="Marque os departamentos para agir em massa." onCancel={stopSelecting} /> : null}
       {isLoading ? (
         <D4State kind="loading" title="Carregando departamentos" headingLevel={3} />
       ) : rows.length === 0 ? (
@@ -1197,21 +1267,24 @@ function DepartmentsListD4({
         )
       ) : (
         <div className="d4-stbl-wrap">
-          <table className="d4-stbl d4-depts" aria-label="Departamentos">
+          <table className="d4-stbl d4-depts d4-cj-tbl d4-cj-lines" aria-label="Departamentos">
             <thead>
               <tr>
-                <th scope="col" className="d4-stbl-ck">
-                  <input
-                    type="checkbox"
-                    className="d4-check"
-                    checked={allChecked}
-                    ref={(el) => {
-                      if (el) el.indeterminate = !allChecked && someChecked;
-                    }}
-                    onChange={onToggleAll}
-                    aria-label="Selecionar todos"
-                  />
-                </th>
+                {showChecks ? (
+                  <th scope="col" className="d4-stbl-ck">
+                    <input
+                      type="checkbox"
+                      className="d4-check"
+                      checked={allChecked}
+                      ref={(el) => {
+                        allRef.current = el;
+                        if (el) el.indeterminate = !allChecked && someChecked;
+                      }}
+                      onChange={onToggleAll}
+                      aria-label="Selecionar todos"
+                    />
+                  </th>
+                ) : null}
                 <D4SortTh label="Departamento" dir={dirFor("name")} onSort={() => onSort("name")} />
                 <D4SortTh label="Membros" dir={dirFor("members")} onSort={() => onSort("members")} align="right" />
                 <D4SortTh
@@ -1230,16 +1303,18 @@ function DepartmentsListD4({
               {rows.map((dept) => {
                 const isSel = selected.has(dept.id);
                 return (
-                  <tr key={dept.id} aria-selected={isSel}>
-                    <td className="d4-stbl-ck">
-                      <input
-                        type="checkbox"
-                        className="d4-check"
-                        checked={isSel}
-                        onChange={() => onToggleOne(dept.id)}
-                        aria-label={`Selecionar ${dept.name}`}
-                      />
-                    </td>
+                  <tr key={dept.id} aria-selected={showChecks ? isSel : undefined}>
+                    {showChecks ? (
+                      <td className="d4-stbl-ck">
+                        <input
+                          type="checkbox"
+                          className="d4-check"
+                          checked={isSel}
+                          onChange={() => onToggleOne(dept.id)}
+                          aria-label={`Selecionar ${dept.name}`}
+                        />
+                      </td>
+                    ) : null}
                     <td className="d4-stbl-main">
                       <div className="d4-team-user">
                         <DeptIconBadge dept={dept} size={36} />
@@ -1248,13 +1323,13 @@ function DepartmentsListD4({
                         </button>
                       </div>
                     </td>
-                    <td data-d4-align="right" className="d4-num">
+                    <td data-d4-align="right" className="d4-num" data-label="Membros">
                       {fmt(dept._count?.members ?? 0)}
                     </td>
-                    <td data-d4-align="right" className="d4-num">
+                    <td data-d4-align="right" className="d4-num" data-label="Conversas abertas">
                       {fmt(dept._count?.conversations ?? 0)}
                     </td>
-                    <td>
+                    <td data-label="Criado em">
                       <span className="d4-meta">{formatDate(dept.createdAt)}</span>
                     </td>
                     <td className="d4-stbl-act">
@@ -1280,6 +1355,12 @@ function DepartmentsListD4({
           </table>
         </div>
       )}
+      <D4SelectionBar
+        count={showChecks ? selected.size : 0}
+        onClear={stopSelecting}
+        label="Ações em massa nos departamentos"
+        actions={[{ key: "delete", label: "Excluir", icon: IconTrash, tone: "danger", onSelect: onBulkDelete }]}
+      />
     </D4SettingsCard>
   );
 }

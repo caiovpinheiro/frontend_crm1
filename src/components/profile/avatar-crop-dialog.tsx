@@ -42,6 +42,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { TooltipHost } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 // Tamanho da área de edição (px). Quadrada — círculo inscrito nela.
 // Maior = mais espaço pra precisão; menor = caber em telas pequenas.
@@ -79,6 +80,7 @@ export function AvatarCropDialog({
   // `URL.createObjectURL` quando o File chega, e revogado no cleanup
   // pra não vazar memória (cada blob ocupa o tamanho da imagem).
   const [imageUrl, setImageUrl] = React.useState<string | null>(null);
+  const d4 = useUiD4Active();
   React.useEffect(() => {
     if (!file) {
       setImageUrl(null);
@@ -257,7 +259,7 @@ export function AvatarCropDialog({
         if (!v && !isApplying) onCancel();
       }}
     >
-      <DialogContent className="max-w-md">
+      <DialogContent className={cn("max-w-md", d4 && "d4-cj-crop")}>
         <DialogHeader>
           <DialogTitle className="font-display">Enquadrar foto</DialogTitle>
           <DialogDescription>
