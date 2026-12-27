@@ -36,8 +36,8 @@ import type { ReportQuery } from "./reports-d4-data";
 import { Card, Chart, FunnelRowsD4 } from "./reports-d4-tabs";
 
 const CHART = ["var(--d-chart-1)", "var(--d-chart-2)", "var(--d-chart-3)", "var(--d-chart-4)"];
-const TIP = { borderRadius: 12, fontSize: 12, border: "none", background: "var(--card)", boxShadow: "var(--elev-2)", color: "var(--foreground)" } as const;
-const AXIS = { fontSize: 11, fill: "var(--d-chart-axis)" } as const;
+export const TIP = { borderRadius: 12, fontSize: 12, border: "none", background: "var(--card)", boxShadow: "var(--elev-2)", color: "var(--foreground)" } as const;
+export const AXIS = { fontSize: 11, fill: "var(--d-chart-axis)" } as const;
 
 const num = (v: number) => Math.round(v).toLocaleString("pt-BR");
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -133,7 +133,7 @@ export function RevenueD4({ from, to, compact: isCompact }: { from: string; to: 
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--d-chart-grid)" />
-                    <XAxis dataKey="date" tickFormatter={dm} tick={AXIS} axisLine={false} tickLine={false} minTickGap={16} />
+                    <XAxis dataKey="date" tickFormatter={dm} tick={AXIS} axisLine={false} tickLine={false} interval="equidistantPreserveStart" minTickGap={16} />
                     <YAxis tickFormatter={(v) => compact(Number(v))} tick={AXIS} axisLine={false} tickLine={false} width={48} />
                     <Tooltip
                       contentStyle={TIP}
@@ -149,7 +149,7 @@ export function RevenueD4({ from, to, compact: isCompact }: { from: string; to: 
               </div>
               <DataTable
                 head={[{ label: "Data" }, { label: "Receita", right: true }, { label: "Negócios", right: true }]}
-                rows={rows.map((r) => [dmy(r.date), brl(r.revenue), num(r.count)])}
+                rows={rows.map((r) => [dmy(r.date), brl0(r.revenue), num(r.count)])}
               />
             </>
           )}
@@ -350,7 +350,7 @@ function TeamTableD4({ rows, sortKey, sortDir, onSort }: { rows: TeamRow[]; sort
                 </td>
                 <td data-label="Ganhos" data-d4-align="right" className="d4-num">{num(r.dealsWon)}</td>
                 <td data-label="Perdidos" data-d4-align="right" className="d4-num">{num(r.dealsLost)}</td>
-                <td data-label="Receita" data-d4-align="right" className="d4-num">{brl(r.revenue)}</td>
+                <td data-label="Receita" data-d4-align="right" className="d4-num">{brl0(r.revenue)}</td>
                 <td data-label="Tarefas" data-d4-align="right" className="d4-num">{num(r.activitiesCompleted)}</td>
                 <td data-label="Tempo médio" data-d4-align="right" className="d4-num">
                   {r.avgCycleTime.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} {r.avgCycleTime === 1 ? "dia" : "dias"}
@@ -437,7 +437,7 @@ export function SourcesD4({ from, to }: { from: string; to: string }) {
                             </td>
                             <td data-label="Contatos" data-d4-align="right" className="d4-num">{num(r.contactCount)}</td>
                             <td data-label="Negócios" data-d4-align="right" className="d4-num">{num(r.dealCount)}</td>
-                            <td data-label="Receita" data-d4-align="right" className="d4-num">{brl(r.revenue)}</td>
+                            <td data-label="Receita" data-d4-align="right" className="d4-num">{brl0(r.revenue)}</td>
                             <td data-label="Conversão" data-d4-align="right" className="d4-num">{pct1(r.conversionRate)}</td>
                           </tr>
                         ))}
@@ -495,7 +495,7 @@ export function ForecastD4({ pipelineId }: { pipelineId?: string }) {
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
-                  <DataTable head={[{ label: "Mês" }, { label: "Previsão", right: true }]} rows={rows.map((r) => [r.label, brl(r.predictedRevenue)])} />
+                  <DataTable head={[{ label: "Mês" }, { label: "Previsão", right: true }]} rows={rows.map((r) => [r.label, brl0(r.predictedRevenue)])} />
                 </>
               );
             }}

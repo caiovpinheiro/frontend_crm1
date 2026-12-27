@@ -46,7 +46,8 @@ describe("AnalyticsD4", () => {
     fireEvent.keyDown(screen.getByRole("tab", { name: "Visão geral" }), { key: "ArrowRight" });
     expect(onTab).toHaveBeenCalledWith("b");
     const exp = screen.getByRole("button", { name: /Exportar relatório/ });
-    expect((exp as HTMLButtonElement).disabled).toBe(true);
+    expect(exp.getAttribute("aria-disabled")).toBe("true");
+    expect(screen.getByText(/^Exportar relatório: Dado pendente/)).toBeTruthy();
     expect(exp.getAttribute("title")).toMatch(/^Dado pendente/);
     expect(screen.getByText("Total de negócios")).toBeTruthy();
     expect(screen.getByText("Conversas ativas")).toBeTruthy();

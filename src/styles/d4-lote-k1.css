@@ -497,7 +497,12 @@
   .ui-d4 .d4-k1-tel-inrow > .d4-k1-tel-copy { flex: 1 1 100%; min-height: 44px; }
 }
 /* "Exportar relatório" desligado (dado pendente) com cara de desligado. */
-.ui-d4 .d4-k1-an-page .d4-ph-do > .d4-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-k1-an-page .d4-ph-do > .d4-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+/* Sem mouse não há `title`: o motivo aparece escrito no celular e em telas de toque. */
+.ui-d4 .d4-k1-an-why { display: none; flex: none; margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-k1-an-why { display: block; }
+}
 @media (max-width: 1023px) {
   /* Largura média: o ⌘K vira só a lupa (como o cabeçalho faz em ≥ 1280 sem espaço), em vez de cortar o texto. */
   .ui-d4 .d4-k1-ph .d4-ph-global { flex: none; }
@@ -574,13 +579,19 @@
 .ui-d4 .d4-k1-an-sort > svg { width: 14px; height: 14px; opacity: 0.45; }
 .ui-d4 .d4-k1-an-sort > svg[data-on] { opacity: 1; }
 .ui-d4 .d4-k1-an-src { display: grid; gap: 20px; min-width: 0; }
-.ui-d4 .d4-k1-an-donut { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); align-items: center; gap: 24px; }
+.ui-d4 .d4-k1-an-donut { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 320px); align-items: center; gap: 24px; }
 .ui-d4 .d4-k1-an-fckpi { margin-bottom: 0; }
 @media (max-width: 767px) {
   .ui-d4 .d4-k1-an-donut { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-k1-an-sort { min-height: 44px; }
   .ui-d4 .d4-k1-an-page .d4-rp-card-head { flex-wrap: wrap; }
+  /* O título fica ao lado do ícone; só os controles do cartão descem de linha. */
+  .ui-d4 .d4-k1-an-page .d4-rp-card-head > div:not(.d4-k1-card-act) { flex: 1 1 0; min-width: 0; }
   .ui-d4 .d4-k1-card-act { flex: 1 1 100%; margin-left: 0; }
 }
 /* Analytics: o seletor de funil funciona (em Relatórios o de escopo é "Dado pendente", desligado): texto na cor normal. */
 .ui-d4 .d4-k1-an-page .d4-rp-scope:not(:disabled) { color: var(--foreground); }
+/* Atendimento: a legenda dos quatro indicadores fica sempre ao lado do valor (quebra dentro dela). */
+@media (min-width: 768px) {
+  .ui-d4 .d4-k1-an-inkpi .d4-kpi-foot { flex: 1 1 0; min-width: 72px; }
+}

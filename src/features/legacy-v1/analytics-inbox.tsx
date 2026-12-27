@@ -27,6 +27,7 @@ import { Card } from "./reports-d4-tabs";
 import type { D4PeriodPresetKey } from "@/components/crm/d4/d4-period-presets";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { AnalyticsD4 } from "./analytics-d4";
+import { AXIS, TIP } from "./analytics-widgets-d4";
 
 type InboxMetrics = {
   totalConversations: number;
@@ -522,7 +523,7 @@ function InboxAnalyticsBodyD4({
   const slices = channelSlicesD4(data.byChannel);
   return (
     <>
-      <section className="d4-ag-kpis d4-rp-kpis" aria-label="Indicadores">
+      <section className="d4-ag-kpis d4-rp-kpis d4-k1-an-inkpi" aria-label="Indicadores">
         <D4Kpi
           icon={<MessagesSquare aria-hidden />}
           label="Total de conversas"
@@ -556,18 +557,22 @@ function InboxAnalyticsBodyD4({
             </ul>
             <ResponsiveContainer width="100%" height={260}>
               <LineChart data={data.byDay}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--d-chart-grid)" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--d-chart-grid)" />
                 <XAxis
                   dataKey="date"
-                  tick={{ fontSize: 11 }}
+                  tick={AXIS}
+                  axisLine={false}
+                  tickLine={false}
+                  interval="equidistantPreserveStart"
+                  minTickGap={16}
                   tickFormatter={(v: string) => {
                     const parts = v.split("-");
                     return `${parts[2]}/${parts[1]}`;
                   }}
                 />
-                <YAxis tick={{ fontSize: 11 }} />
+                <YAxis tick={AXIS} axisLine={false} tickLine={false} width={48} />
                 <Tooltip
-                  contentStyle={{ borderRadius: 12, fontSize: 12 }}
+                  contentStyle={TIP}
                   labelFormatter={(v) => {
                     const [y, m, d] = String(v).split("-");
                     return `${d}/${m}/${y}`;
@@ -592,7 +597,7 @@ function InboxAnalyticsBodyD4({
                       <Cell key={sl.key} fill={sl.color} />
                     ))}
                   </Pie>
-                  <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} formatter={(v) => nf(Number(v))} />
+                  <Tooltip contentStyle={TIP} formatter={(v) => nf(Number(v))} />
                 </PieChart>
               </ResponsiveContainer>
               <ul className="d4-k1-an-legend">
@@ -616,10 +621,10 @@ function InboxAnalyticsBodyD4({
           {data.byHour.some((h) => h.count > 0) ? (
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={data.byHour}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--d-chart-grid)" />
-                <XAxis dataKey="hour" tick={{ fontSize: 11 }} tickFormatter={(v: number) => `${v}h`} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} labelFormatter={(v) => `${v}:00 - ${v}:59`} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--d-chart-grid)" />
+                <XAxis dataKey="hour" tick={AXIS} axisLine={false} tickLine={false} interval="equidistantPreserveStart" tickFormatter={(v: number) => `${v}h`} />
+                <YAxis tick={AXIS} axisLine={false} tickLine={false} width={48} />
+                <Tooltip contentStyle={TIP} cursor={{ fill: "var(--d-chart-fill)" }} labelFormatter={(v) => `${v}:00 - ${v}:59`} />
                 <Bar dataKey="count" name="Mensagens" fill={D4_CHART[0]} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>

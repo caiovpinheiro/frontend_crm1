@@ -71,13 +71,28 @@ export function AnalyticsD4(p: AnalyticsD4Props) {
           }
           primary={
             p.exportPending ? (
-              <button type="button" className="d4-btn d4-tk-new" disabled title={ANALYTICS_PENDING_EXPORT} aria-label={`Exportar relatório (${ANALYTICS_PENDING_EXPORT})`}>
+              // Mesmo desligado do "Corrigir" de Modelos de mensagem: segue focável, com o motivo.
+              <button
+                type="button"
+                className="d4-btn d4-tk-new"
+                aria-disabled="true"
+                title={ANALYTICS_PENDING_EXPORT}
+                aria-describedby="d4-k1-an-why"
+                onClick={(e) => e.preventDefault()}
+              >
                 <IconDownload aria-hidden />
-                <span>Exportar relatório</span>
+                <span>
+                  Exportar relatório<span className="d4-sr"> (indisponível)</span>
+                </span>
               </button>
             ) : undefined
           }
         />
+        {p.exportPending ? (
+          <p className="d4-k1-an-why" id="d4-k1-an-why">
+            Exportar relatório: {ANALYTICS_PENDING_EXPORT}
+          </p>
+        ) : null}
         <div className="d4-rp-bar">
           {p.tabs.length > 1 ? (
             <div className="d4-lst-tabs d4-rp-tabs" role="tablist" aria-label="Seções" onKeyDown={onTabKey}>
