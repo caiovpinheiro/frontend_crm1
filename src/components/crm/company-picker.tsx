@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+// Código movido de `contacts/client-page`: a clássica usa estes ícones e tem de ficar igual.
+// eslint-disable-next-line no-restricted-imports
 import { Building2, Check, Search, X } from "lucide-react";
 
 import { formControlClass } from "@/components/ui/form-dialog";
