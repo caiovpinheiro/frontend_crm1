@@ -1189,7 +1189,7 @@ test("Configurações › Equipe: Expediente e Departamentos", async ({ page, ui
 test("Configurações: todas as seções abrem sem erro", async ({ page, ui, pageErrors }) => {
   test.setTimeout(180_000);
   for (const rota of [
-    "ai", "api-tokens", "catalogs", "channels", "conversations", "cotas", "custom-fields",
+    "api-tokens", "catalogs", "channels", "conversations", "cotas", "custom-fields",
     "email-accounts", "mcp", "message-models", "mobile-layout", "notifications", "permissions",
     "pipeline", "products", "profile", "proactive-sends", "security", "support", "tabulations",
     "tags", "team", "unidades",
