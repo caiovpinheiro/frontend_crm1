@@ -57,6 +57,7 @@ import {
   WaTemplateViewDialogD4,
   copyNameOf,
   duplicateOf,
+  tplButtonsOf,
 } from "@/app/(app)/settings/message-models/wa-template-dialog-d4";
 
 const TPL_GRID_COLS =
@@ -600,7 +601,7 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
   const [createOpen, setCreateOpen] = React.useState(false);
   const [createMode, setCreateMode] = React.useState<"assisted" | "json">("assisted");
   /** D4: template que está sendo duplicado (a janela Criar abre preenchida). */
-  const [copyOf, setCopyOf] = React.useState<{ name: string; flowId: string } | null>(null);
+  const [copyOf, setCopyOf] = React.useState<{ name: string; flowId: string; linksFirst: boolean } | null>(null);
   const [previewRow, setPreviewRow] = React.useState<MetaTemplateRow | null>(null);
 
   const [name, setName] = React.useState("");
@@ -1019,7 +1020,7 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
     const copy = duplicateOf(row, copyNameOf(row.name, rows.map((r) => r.name)));
     resetForm();
     resetCopy();
-    setCopyOf({ name: row.name, flowId: copy.flow?.id ?? "" });
+    setCopyOf({ name: row.name, flowId: copy.flow?.id ?? "", linksFirst: copy.linksFirst });
     setName(copy.name);
     setLanguage(copy.language);
     setCategory(copy.category);
@@ -1062,24 +1063,12 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
   }
 
   async function submitAssisted() {
-    const buttons: Record<string, unknown>[] = [];
-    for (const t of quickTexts) {
-      const x = t.trim();
-      if (x) buttons.push({ type: "QUICK_REPLY", text: x });
-    }
-    for (const u of urlRows) {
-      if (u.text.trim() && u.url.trim()) {
-        buttons.push({ type: "URL", text: u.text.trim(), url: u.url.trim() });
-      }
-    }
-    if (flowAssistEnabled && flowPickId.trim()) {
-      buttons.push({
-        type: "FLOW",
-        text: (flowButtonText.trim() || "Abrir fluxo").slice(0, 25),
-        flow_id: flowPickId.trim(),
-        flow_action: flowActionMeta,
-      });
-    }
+    const buttons = tplButtonsOf({
+      quickTexts,
+      urlRows,
+      flow: flowAssistEnabled ? { id: flowPickId, text: flowButtonText, action: flowActionMeta } : null,
+      linksFirst: copyOf?.linksFirst ?? false,
+    });
 
     // A Meta rejeita template que tem variável e não tem `example`. Bloquear
     // aqui poupa uma ida à Graph que voltaria erro de qualquer forma.
@@ -1763,6 +1752,7 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
                 setQuickTexts,
                 urlRows,
                 setUrlRows,
+                linksFirst: copyOf?.linksFirst ?? false,
                 slots: createVarSlots.map((s) => ({ ...s, id: createVarSlotId(s) })),
                 examples: varExamples,
                 setExample: (id, v) => setVarExamples((prev) => ({ ...prev, [id]: v })),
