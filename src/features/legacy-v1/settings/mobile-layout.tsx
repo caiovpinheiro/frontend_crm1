@@ -12,6 +12,8 @@ import {
   MOBILE_LAYOUT_QUERY_KEY,
   useMobileLayout,
 } from "@/hooks/use-mobile-layout";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { MobileLayoutD4 } from "./mobile-layout-d4";
 import {
   BOTTOM_NAV_MAX,
   DEFAULT_BOTTOM_NAV,
@@ -59,6 +61,7 @@ export function MobileLayoutClientPage() {
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState<ModuleState[]>([]);
   const [saved, setSaved] = useState(false);
+  const d4 = useUiD4Active();
 
   // Sincroniza draft quando config carrega/refetcha. Usamos
   // version como chave: se o admin abre a pagina depois de outro
@@ -194,6 +197,38 @@ export function MobileLayoutClientPage() {
       e: [...config.enabled].sort(),
       b: config.bottomNav,
     });
+
+  if (d4) {
+    return (
+      <MobileLayoutD4
+        loading={isLoading}
+        draft={draft}
+        nav={orderedBottomNav}
+        dirty={!isLoading && draft.length > 0 && dirty}
+        saved={saved}
+        saving={saveMutation.isPending}
+        // Só a nova interface avisa a falha (na própria barra); a clássica segue como está.
+        saveError={saveMutation.isError ? "Erro ao salvar o layout. Tente novamente." : null}
+        onReset={resetDefaults}
+        onMove={moveBottomNav}
+        onToggleEnabled={toggleEnabled}
+        onToggleNav={toggleBottomNav}
+        onDiscard={() => {
+          saveMutation.reset();
+          setDraft(
+            MOBILE_MODULES.map((m) => ({
+              id: m.id,
+              enabled: config.enabled.includes(m.id),
+              inBottomNav: config.bottomNav.includes(m.id),
+              bottomNavOrder: config.bottomNav.indexOf(m.id),
+            })),
+          );
+        }}
+        onSave={save}
+        preview={<IPhoneMockup bottomNav={orderedBottomNav.map((d) => d.id)} hideTitle />}
+      />
+    );
+  }
 
   return (
     <div className="w-full min-w-0 space-y-4">
@@ -413,18 +448,24 @@ export function MobileLayoutClientPage() {
  * interno e um placeholder generico ("Inbox") + a bottom nav real
  * renderizada com o estado atual do draft.
  */
-function IPhoneMockup({ bottomNav }: { bottomNav: MobileModuleId[] }) {
+function IPhoneMockup({ bottomNav, hideTitle = false }: { bottomNav: MobileModuleId[]; hideTitle?: boolean }) {
   const items = bottomNav
     .map((id) => MOBILE_MODULES.find((m) => m.id === id))
     .filter((m): m is NonNullable<typeof m> => Boolean(m));
 
   return (
     <div className="flex flex-col items-center">
-      <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
-        Pré-visualização ao vivo
-      </p>
+      {hideTitle ? null : (
+        <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-[var(--color-ink-muted)]">
+          Pré-visualização ao vivo
+        </p>
+      )}
       <div
-        className="relative aspect-[9/19.5] w-full max-w-[320px] rounded-full border-[10px] border-slate-900 bg-slate-900 shadow-[var(--glass-shadow)]"
+        className={cn(
+          "relative aspect-[9/19.5] w-full max-w-[320px] rounded-full border-[10px] border-slate-900 bg-slate-900 shadow-[var(--glass-shadow)]",
+          // Na nova interface o aparelho tem cantos de telefone, não de pílula.
+          hideTitle && "d4-s1-phone",
+        )}
       >
         {/* Tela */}
         <div className="absolute inset-0 overflow-hidden rounded-3xl bg-[var(--color-primary-soft)]">

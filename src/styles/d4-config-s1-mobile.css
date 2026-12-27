@@ -1,0 +1,25 @@
+/*
+ * Configurações › App Mobile na nova interface. Mesmas regras da catraca de
+ * d4-pieces.css.
+ */
+/* ── App Mobile: lista ordenável e prévia (sem tela no protótipo) ────────── */
+.ui-d4 .d4-s1-mob { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 16px; align-items: start; min-width: 0; }
+.ui-d4 .d4-s1-prev { position: sticky; top: 0; min-width: 0; }
+.ui-d4 .d4-s1-mod { padding-left: 12px; }
+.ui-d4 .d4-s1-prev .d4-s1-phone { border-radius: 40px; }
+.ui-d4 .d4-s1-prev .d4-s1-phone > div { border-radius: 30px; background: var(--d-canvas); }
+.ui-d4 .d4-s1-lock { display: grid; place-items: center; width: 36px; height: 36px; color: var(--muted-foreground); }
+.ui-d4 .d4-s1-lock > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-s1-saved { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0; color: var(--status-success-fg); font: var(--d-type-label); }
+.ui-d4 .d4-s1-saved > svg { width: 18px; height: 18px; }
+
+@media (max-width: 1100px) {
+  .ui-d4 .d4-s1-mob { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-s1-prev { position: static; }
+}
+@media (max-width: 760px) {
+  .ui-d4 .d4-s1-mod { flex-wrap: wrap; }
+  .ui-d4 .d4-s1-mod > .d4-stbl-act { margin-left: auto; }
+}
+/* Módulo oculto: cinza por cor, não por transparência (contraste). */
+.ui-d4 .d4-s1-mod[data-d4-off] > .d4-sfield-t { color: var(--muted-foreground); opacity: 1; }
