@@ -192,6 +192,8 @@ export function buildSettingsNavD4(viewer: Viewer): SettingsNavGroupD4[] {
 export function isSettingsRouteActive(pathname: string, href: string | null): boolean {
   if (!href || href.includes("#")) return false;
   const path = href.split("?")[0];
+  // O editor de Flow é subtela de Templates do WhatsApp (abre pela lista de Flows).
+  if (path === "/settings/whatsapp-templates" && pathname.startsWith("/settings/message-models/flows/")) return true;
   return pathname === path || pathname.startsWith(`${path}/`);
 }
 
