@@ -42,52 +42,63 @@
 .ui-d4 .d4-s2-facts dt { color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-s2-facts dd { margin: 0; font: var(--d-type-label); overflow-wrap: anywhere; }
 
-/* ── Unidades, MCP e Envios proativos ── */
-/* Botão secundário dentro do cartão: fundo de campo, como em Tags (.d4-j2-tbl) */
-.ui-d4 .d4-scard .d4-btn.d4-s2-soft { background: var(--d-field); box-shadow: none; }
-.ui-d4 .d4-scard .d4-btn.d4-s2-soft:hover { background: var(--d-field-hover); }
-/* Campo só de leitura (URL de conexão): cinza como os outros. */
-.ui-d4 .d4-s2-copy > .d4-fld-ctl[readonly] { background: var(--d-field); box-shadow: none; }
-@media (max-width: 767px) {
-  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl[data-d4-wide] > tbody > tr { padding: 14px 16px; }
-  /* cartão da linha é cinza: os botões dele ficam brancos */
-  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr .d4-btn.d4-s2-soft { background: var(--d-card-bg); }
-}
-
 /* ── Campo com botão de copiar e passos numerados (protótipo .s2-tk-out e .s2-steps) ── */
 .ui-d4 .d4-s2-copy { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ui-d4 .d4-s2-copy > .d4-fld-ctl { flex: 1; min-width: 0; font-family: var(--font-mono); }
-.ui-d4 .d4-s2-steps { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; font: var(--d-type-body); }
+.ui-d4 .d4-s2-steps { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .ui-d4 .d4-s2-steps > li { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
 .ui-d4 .d4-s2-steps > li > div { min-width: 0; padding-top: 3px; overflow-wrap: anywhere; }
 .ui-d4 .d4-s2-step-n { display: inline-grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-pill); background: var(--d-selected); color: var(--primary-text); font: 600 0.8125rem/1 var(--font-sans); }
-.ui-d4 .d4-s2-code { display: block; max-width: 100%; margin: 8px 0 0; padding: 12px; border-radius: 12px; overflow-x: auto; background: var(--d-field); font: 0.75rem/1.125rem var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ui-d4 .d4-s2-code { display: block; max-width: 100%; margin: 8px 0 0; padding: 12px; border-radius: 12px; overflow-x: auto; background: var(--d-field); font: 0.75rem/1.125rem var(--font-mono); }
 
-/* ── Lista de caixas em colunas (caixas soltas: `.d4-j2-checks`) ── */
-.ui-d4 .d4-s2-checks.d4-j2-checks { grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 16px 24px; max-height: 288px; overflow-y: auto; padding: 2px; }
-.ui-d4 .d4-s2-fs > legend { margin-bottom: 6px; padding: 0; }
-.ui-d4 .d4-s2-errcode { overflow-wrap: anywhere; }
+/* ── Lista de caixas em colunas ── */
+.ui-d4 .d4-s2-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; max-height: 288px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
 .ui-d4 .d4-s2-more { display: flex; justify-content: center; }
-
-@media (max-width: 767px) {
-  .ui-d4 .d4-s2-copy { flex-wrap: wrap; }
-  .ui-d4 .d4-s2-copy > .d4-s2-soft { flex: 1 1 100%; min-height: 44px; }
-  .ui-d4 .d4-s2-more > .d4-btn { flex: 1 1 100%; min-height: 44px; }
-}
-
-/* ── Duas listas lado a lado (Envios proativos) ── */
-.ui-d4 .d4-s2-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; min-width: 0; }
-.ui-d4 .d4-s2-bullets { display: grid; gap: 8px; margin: 0; padding-left: 18px; list-style: disc; color: var(--muted-foreground); font: var(--d-type-body); }
-@media (max-width: 900px) { .ui-d4 .d4-s2-cols { grid-template-columns: minmax(0, 1fr); } }
 
 /* ── IA: ações e link ── */
 .ui-d4 .d4-s2-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .ui-d4 a.d4-s2-link { color: var(--primary-text); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 767px) {
-  .ui-d4 .d4-s2-actions > .d4-btn { flex: 1 1 100%; min-height: 44px; }
+  .ui-d4 .d4-s2-copy { flex-wrap: wrap; }
+  .ui-d4 .d4-s2-copy > .d4-fld-ctl { flex-basis: calc(100% - 60px); }
+  .ui-d4 .d4-s2-copy > .d4-btn-primary, .ui-d4 .d4-s2-actions > .d4-btn { flex: 1 1 100%; min-height: 44px; }
 }
+
+/* ── Duas listas lado a lado (Envios proativos) ── */
+.ui-d4 .d4-s2-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; min-width: 0; }
+.ui-d4 .d4-s2-bullets { display: grid; gap: 8px; margin: 0; padding-left: 18px; list-style: disc; color: var(--muted-foreground); }
+@media (max-width: 900px) { .ui-d4 .d4-s2-cols { grid-template-columns: minmax(0, 1fr); } }
 
 /* ── Linha desligada: cinza em vez de transparência (contraste) ── */
 .ui-d4 .d4-stbl.d4-s2-tbl tbody tr[data-d4-off] .d4-scell { opacity: 1; }
 .ui-d4 .d4-stbl.d4-s2-tbl tbody tr[data-d4-off] .d4-scell-t { opacity: 1; }
 .ui-d4 .d4-stbl.d4-s2-tbl tbody tr[data-d4-off] .d4-scell-name { color: var(--muted-foreground); }
+
+/* ══ Unidades, MCP e Envios proativos ══
+   Só acréscimos; as regras acima ficam como publicadas. */
+
+/* Botão secundário dentro do cartão: fundo de campo, como em Tags (.d4-j2-tbl) */
+.ui-d4 .d4-scard .d4-btn.d4-s2-soft { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-scard .d4-btn.d4-s2-soft:hover { background: var(--d-field-hover); }
+/* Campo só de leitura (URL de conexão): cinza como os outros. */
+.ui-d4 .d4-s2-copy > .d4-fld-ctl[readonly] { background: var(--d-field); box-shadow: none; }
+
+/* Passos, exemplo de código e listas */
+.ui-d4 .d4-s2-steps { font: var(--d-type-body); }
+.ui-d4 .d4-s2-code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ui-d4 .d4-s2-bullets { font: var(--d-type-body); }
+
+/* Lista de caixas em colunas (caixas soltas: `.d4-j2-checks`) */
+.ui-d4 .d4-s2-checks.d4-j2-checks { grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 16px 24px; max-height: 288px; overflow-y: auto; padding: 2px; }
+.ui-d4 .d4-s2-fs > legend { margin-bottom: 6px; padding: 0; }
+.ui-d4 .d4-s2-errcode { overflow-wrap: anywhere; }
+
+@media (max-width: 767px) {
+  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl[data-d4-wide] > tbody > tr { padding: 14px 16px; }
+  /* cartão da linha é cinza: os botões dele ficam brancos */
+  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr .d4-btn.d4-s2-soft { background: var(--d-card-bg); }
+  /* Copiar ocupa a linha de baixo: o campo usa a largura toda (sem a sobra de 60px do botão de ícone). */
+  .ui-d4 .d4-s2-copy > .d4-fld-ctl[readonly] { flex-basis: 0%; }
+  .ui-d4 .d4-s2-copy > .d4-s2-soft { flex: 1 1 100%; min-height: 44px; }
+  .ui-d4 .d4-s2-more > .d4-btn { flex: 1 1 100%; min-height: 44px; }
+}
