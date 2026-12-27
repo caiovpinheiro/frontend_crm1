@@ -61,12 +61,12 @@ export function LogsStatsTab({
     ) : (
       <div
         role="alert"
-        className="flex flex-col items-center gap-3 rounded-[var(--radius-xl)] border border-[var(--color-danger)]/20 bg-[color-mix(in_srgb,var(--color-danger)_8%,transparent)] p-6 text-center font-body text-[13px] text-[var(--color-danger-text)]"
+        className="flex flex-col items-center gap-3 rounded-[var(--radius-xl)] border border-[var(--color-danger)]/20 bg-[color-mix(in_srgb,var(--color-danger)_8%,transparent)] p-6 text-center font-body text-[13px] text-[var(--text-primary)]"
       >
         <p>
           <strong>{ERROR_TITLE}.</strong> {text}
         </p>
-        <Button type="button" variant="outline" size="sm" onClick={retry}>
+        <Button type="button" size="sm" onClick={retry}>
           Tentar de novo
         </Button>
       </div>
