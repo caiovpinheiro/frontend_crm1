@@ -439,3 +439,6 @@
   .ui-d4 .d4-j2-calla { width: 100%; justify-content: flex-end; }
   .ui-d4 .d4-j2-tplact > .d4-btn { min-height: 44px; }
 }
+/* Templates: ações pendentes (sem API de edição) com cara de desligadas */
+.ui-d4 .d4-j2-tplact .d4-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.ui-d4 .d4-j2-calla .d4-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
