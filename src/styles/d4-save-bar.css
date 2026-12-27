@@ -13,7 +13,6 @@
 /* "Salvar" continua primário (a .d4-selbar pinta os botões de --d-field) */
 .ui-d4 .d4-selbar.d4-savebar .d4-btn.d4-btn-primary { background: var(--primary); color: var(--primary-foreground); }
 .ui-d4 .d4-selbar.d4-savebar .d4-btn.d4-btn-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 88%, black); }
-@media (max-width: 760px) {
-  .ui-d4 .d4-savebar-t { margin-right: 4px; white-space: normal; }
-  .ui-d4 .d4-selbar.d4-savebar .d4-btn { flex: none; min-height: 44px; }
-}
+/* no toque, alvo de 44 px; as demais medidas são as da barra do Funil */
+@media (pointer: coarse) { .ui-d4 .d4-selbar.d4-savebar .d4-btn { min-height: 44px; } }
+.ui-d4 .d4-selbar.d4-savebar > .d4-btn { flex: none; }
