@@ -99,7 +99,7 @@ import {
 } from "@/components/crm/feed";
 import { useActivityFeed } from "@/features/activity-feed/use-activity-feed";
 import type { ActivityFeedFilters } from "@/features/activity-feed/api";
-import { useActivityStats } from "@/features/activity-feed/use-activity-stats";
+import { useLogsActivityStats } from "@/features/activity-feed/use-activity-stats";
 import { MOCK_FEED } from "@/features/activity-feed/mock-feed";
 import { isPageMockMode, shouldAutoDemoEmpty } from "@/lib/page-mock-mode";
 import { cn } from "@/lib/utils";
@@ -110,11 +110,10 @@ import {
 } from "@/features/system-usage/system-usage-period-filter";
 import { SystemUsagePeriodD4 } from "@/features/system-usage/system-usage-period-d4";
 import { useTeamUsersQuery } from "@/features/shared/queries/team-users";
-import { LogsStatsPanel } from "./_stats-panel";
+import { LogsStatsTab } from "./_stats-tab";
 import {
   LogsExportD4,
   LOGS_VERB_D4,
-  logsStatsForD4,
   LogsFeedD4,
   LogsPeriodSegD4,
   type LogRowD4,
@@ -685,10 +684,8 @@ export default function LogsClientPage() {
   );
 
   // Estatísticas só devem carregar quando a aba correspondente estiver ativa.
-  const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useActivityStats(
-    isStats || (d4 && isFeed),
-    statsRange,
-  );
+  const statsQuery = useLogsActivityStats(isStats || (d4 && isFeed), statsRange);
+  const stats = statsQuery.data;
 
   const feedBooting =
     isFeed && isLoading && realItems.length === 0 && !isError && !isDemo;
@@ -707,16 +704,13 @@ export default function LogsClientPage() {
   // Resumo do protótipo: total do período pelas estatísticas da API (sem os outros filtros).
   const d4OnlyPeriod =
     entity === "ALL" && actor === "ALL" && !q && !stagePipelineId && !stageFrom.length && !stageTo.length && !ownerUserIds.length;
-  // D4: o hook troca a resposta por números simulados quando a API falha ou volta vazia, inclusive
-  // em produção (use-activity-stats.ts). Fora da prévia esses números não aparecem: o chip fica sem número.
-  const d4Stats = logsStatsForD4(stats, isPageMockMode());
   // Total do período (mesma conta do subtítulo); some quando não há total confiável na tela.
   const d4PeriodSummary =
-    d4Stats && !isDemo && d4OnlyPeriod
-      ? `${d4Stats.totals.total.toLocaleString("pt-BR")} ${d4Stats.totals.total === 1 ? "evento" : "eventos"} ${d4PeriodKey ? LOGS_PERIOD_TEXT[d4PeriodKey] : "no período"}`
+    stats && !isDemo && d4OnlyPeriod
+      ? `${stats.totals.total.toLocaleString("pt-BR")} ${stats.totals.total === 1 ? "evento" : "eventos"} ${d4PeriodKey ? LOGS_PERIOD_TEXT[d4PeriodKey] : "no período"}`
       : undefined;
   const d4Subtitle = LOGS_SUBTITLE_D4 + (d4PeriodSummary ? ` · ${d4PeriodSummary}` : "");
-  const d4Types = logsTypeChipsD4(d4Stats && !isDemo ? d4Stats.totals.byEntityType : null);
+  const d4Types = logsTypeChipsD4(stats && !isDemo ? stats.totals.byEntityType : null);
   const d4MenuWrapRef = React.useRef<HTMLSpanElement>(null);
   const clearFeedFilters = () => {
     setEntity("ALL");
@@ -1170,28 +1164,7 @@ export default function LogsClientPage() {
             </div>
           )
         ) : (
-          <div className="flex flex-col">
-            {statsLoading || !stats ? (
-              <div className="min-h-[12rem]" aria-busy="true" aria-label="Carregando estatísticas" />
-            ) : d4 && !d4Stats ? (
-              // D4 fora da prévia: o hook troca falha e resposta vazia por números simulados
-              // (use-activity-stats.ts). Aqui não aparece número simulado: vazio ou erro.
-              <div className="d4-scard">
-                <D4State
-                  kind="error"
-                  title="Sem estatísticas para mostrar"
-                  text="Não há eventos no período ou não foi possível carregá-los. Tente de novo em instantes."
-                  actions={
-                    <button type="button" className="d4-btn" onClick={() => void refetchStats()}>
-                      Tentar de novo
-                    </button>
-                  }
-                />
-              </div>
-            ) : (
-              <LogsStatsPanel stats={d4 ? d4Stats! : stats} d4={d4} />
-            )}
-          </div>
+          <LogsStatsTab query={statsQuery} d4={d4} />
         )}
         </div>
       </PageChrome>
