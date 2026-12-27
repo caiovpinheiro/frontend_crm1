@@ -46,7 +46,10 @@
 .ui-d4 .d4-fe-form { display: grid; align-content: start; gap: 12px; min-height: 280px; max-height: 580px; padding: 12px; overflow-y: auto; background: var(--card); }
 .ui-d4 .d4-fe-form:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -3px; }
 .ui-d4 .d4-fe-pscreen { display: grid; gap: 10px; min-width: 0; padding: 10px; border-radius: 12px; }
-.ui-d4 .d4-fe-pscreen[data-on]:not(:only-of-type) { background: var(--d-selected); }
+.ui-d4 .d4-fe-ptitles { display: grid; gap: 4px; min-width: 0; }
+.ui-d4 .d4-fe-ptitles > .d4-fe-ph { padding: 4px 10px; border-radius: 12px; }
+.ui-d4 .d4-fe-pnone { margin: 0; padding: 0 10px; }
+.ui-d4 .d4-fe-pscreen[data-on], .ui-d4 .d4-fe-ptitles > .d4-fe-ph[data-on] { background: var(--d-selected); }
 .ui-d4 .d4-fe-ph { margin: 0; font: var(--d-type-section); overflow-wrap: anywhere; }
 .ui-d4 .d4-fe-pf { display: grid; gap: 6px; min-width: 0; }
 .ui-d4 .d4-fe-pl { font: var(--d-type-label); overflow-wrap: anywhere; }

@@ -1642,6 +1642,10 @@ test("Configurações › Editor de Flow: abre sem mudar nada, salva pela barra 
   }
   const telas = page.getByRole("tablist", { name: "Telas do flow" });
   await expect(telas.getByRole("tab")).toHaveCount(2);
+  // Subtela de Templates do WhatsApp: só esse item fica marcado no menu.
+  const marcado = page.getByRole("navigation", { name: "Seções de configurações" }).locator('[aria-current="page"]');
+  await expect(marcado).toHaveText(["Templates do WhatsApp"]);
+  await expect(page.getByRole("link", { name: "Flows", exact: true })).toHaveAttribute("href", "/settings/whatsapp-templates?tab=flows");
   const barra = page.getByRole("region", { name: "Alterações não salvas" });
   await expect(barra).toHaveCount(0);
   expect(await enviados()).toEqual([]);

@@ -76,6 +76,17 @@ export function questionName(f: FlowFieldRow, index: number): string {
   return f.label.trim() || `Pergunta ${index + 1}`;
 }
 
+/**
+ * O formulário na ordem em que o CRM publica na Meta: uma tela só, com todos os títulos no
+ * começo e depois todas as perguntas (`buildWaFlowJsonObject`, no backend).
+ */
+export function publishedOrder(d: FlowDefDetail) {
+  return {
+    titles: d.screens.flatMap((s, screen) => (s.title.trim() ? [{ screen, text: s.title.trim().slice(0, 80) }] : [])),
+    questions: d.screens.flatMap((s, screen) => s.fields.map((field, index) => ({ screen, index, field }))),
+  };
+}
+
 /** Valor de "Gravar em" → ligação gravada (a mesma forma da clássica). */
 export function mappingOf(value: string): FlowFieldRow["mapping"] {
   if (value.startsWith("cf:")) return { targetKind: "CUSTOM_FIELD", nativeKey: null, customFieldId: value.slice(3) };

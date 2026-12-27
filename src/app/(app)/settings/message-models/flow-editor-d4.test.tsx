@@ -11,7 +11,7 @@ import {
 } from "@/features/legacy-v1/settings/message-models/flows-id";
 
 import { FlowEditorD4 } from "./flow-editor-d4";
-import { FLOW_CATEGORY_PT, categoryOptions, mappingOptions, newQuestion, publishProblem, toDraft } from "./flow-editor-logic";
+import { FLOW_CATEGORY_PT, categoryOptions, mappingOptions, newQuestion, publishProblem, publishedOrder, toDraft } from "./flow-editor-logic";
 
 vi.mock("next/navigation", () => ({
   useParams: () => ({ id: "f1" }),
@@ -19,7 +19,15 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/settings/message-models/flows/f1",
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock("../_v2-shell", () => ({ SettingsV2Shell: ({ children }: { children: React.ReactNode }) => <main>{children}</main> }));
+vi.mock("../_v2-shell", () => ({
+  SETTINGS_HUB_BACK: { href: "/settings", label: "Configurações" },
+  SettingsV2Shell: ({ tabs, children }: { tabs?: React.ReactNode; children: React.ReactNode }) => (
+    <main>
+      {tabs}
+      {children}
+    </main>
+  ),
+}));
 
 const field = (id: string, extra: Partial<FlowDefDetail["screens"][0]["fields"][0]> = {}) => ({
   id,
@@ -232,6 +240,52 @@ describe("editor de Flow (D4): edição", () => {
     fireEvent.click(within(saveBar()!).getByRole("button", { name: "Salvar" }));
     await waitFor(() => expect(calls).toHaveLength(1));
     expect((calls[0].body as ReturnType<typeof content>).screens[0].fields[0].mapping).toBeNull();
+  });
+});
+
+/**
+ * Ordem do que vai para a Meta: a mesma volta de `buildWaFlowJsonObject`, em
+ * `src/lib/meta-whatsapp/build-static-wa-flow-json.ts` do backend (cada título entra direto na
+ * tela; as perguntas, num formulário que vem depois). Se lá mudar, mude aqui e em `publishedOrder`.
+ */
+function metaOrder(body: ReturnType<typeof content>) {
+  const headings: string[] = [];
+  const form: string[] = [];
+  for (const s of body.screens) {
+    if (s.title.trim()) headings.push(s.title.trim().slice(0, 80));
+    for (const f of s.fields) form.push(f.label.trim().slice(0, 80));
+  }
+  return [...headings, ...form];
+}
+const previewText = () => {
+  const form = screen.getByRole("group", { name: "Formulário como o contato vê" });
+  return [...form.querySelectorAll(".d4-fe-ph, .d4-fe-pl, .d4-fe-pf > .d4-fe-pbox:first-child")].map((e) => e.textContent);
+};
+
+describe("prévia na ordem da publicação", () => {
+  it("a prévia do rascunho tem a mesma ordem do que é publicado", async () => {
+    await open();
+    const seen = previewText();
+    expect(seen).toEqual(["Seus dados", "Contato", "Pergunta a", "Pergunta b", "Pergunta c", "Pergunta d"]);
+    fireEvent.click(screen.getByRole("button", { name: "Publicar na Meta" }));
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Publicar na Meta" }));
+    await waitFor(() => expect(calls).toHaveLength(2));
+    expect(seen).toEqual(metaOrder(calls[0].body as ReturnType<typeof content>));
+  });
+
+  it("tela sem título ou sem perguntas não muda a ordem", () => {
+    const f = flow();
+    f.screens[0].title = " ";
+    f.screens.push({ id: "s3", title: "Fim", sortOrder: 2, fields: [] });
+    const { titles, questions } = publishedOrder(f);
+    expect([...titles.map((t) => t.text), ...questions.map((q) => q.field.label)]).toEqual(metaOrder(content(f)));
+  });
+
+  it("flow que já está na Meta mostra tela por tela e avisa na legenda", async () => {
+    stored = flow({ status: "PUBLISHED", metaFlowId: "123" });
+    await open();
+    expect(previewText()).toEqual(["Seus dados", "Pergunta a", "Pergunta b", "Contato", "Pergunta c", "Pergunta d"]);
+    expect(screen.getByText(/Se o flow foi criado neste CRM/)).toBeTruthy();
   });
 });
 

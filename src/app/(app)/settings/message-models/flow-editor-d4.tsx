@@ -20,6 +20,7 @@ import {
   IconBrandWhatsapp,
   IconCalendar,
   IconChevronDown,
+  IconChevronLeft,
   IconCircleCheck,
   IconHierarchy,
   IconInfoCircle,
@@ -57,7 +58,7 @@ import {
 import { useLeaveGuard } from "@/features/settings/use-leave-guard";
 import { ApiError, apiUrl } from "@/lib/api";
 
-import { SettingsV2Shell } from "../_v2-shell";
+import { SETTINGS_HUB_BACK, SettingsV2Shell } from "../_v2-shell";
 import { WA_TEMPLATES_HREF } from "./d4-routes";
 import {
   FLOW_CATEGORY_PT,
@@ -67,6 +68,7 @@ import {
   newQuestion,
   payloadKey,
   publishProblem,
+  publishedOrder,
   questionName,
   remapOpen,
   screenName,
@@ -77,7 +79,7 @@ import {
   type PublishProblem,
 } from "./flow-editor-logic";
 
-const FLOWS_BACK = { href: `${WA_TEMPLATES_HREF}?tab=flows`, label: "Flows" };
+const FLOWS_HREF = `${WA_TEMPLATES_HREF}?tab=flows`;
 const flowUrl = (id: string, rest = "") => apiUrl(`/api/whatsapp-flow-definitions/${encodeURIComponent(id)}${rest}`);
 
 function plural(n: number, one: string, other: string) {
@@ -110,7 +112,18 @@ export function FlowEditorD4() {
   const status = error instanceof ApiError ? error.status : null;
 
   return (
-    <SettingsV2Shell back={FLOWS_BACK} title="Templates do WhatsApp › Flow" icon={<IconHierarchy size={22} />}>
+    <SettingsV2Shell
+      back={SETTINGS_HUB_BACK}
+      title="Templates do WhatsApp › Flow"
+      icon={<IconHierarchy size={22} />}
+      // O mesmo voltar de "‹ Conversas" e "‹ Produtos". É link para a saída com mudança não salva pedir confirmação.
+      tabs={
+        <Link className="d4-btn" data-variant="ghost" href={FLOWS_HREF}>
+          <IconChevronLeft aria-hidden />
+          Flows
+        </Link>
+      }
+    >
       {data ? (
         <Editor key={id} id={id} loaded={data} />
       ) : (
@@ -124,7 +137,7 @@ export function FlowEditorD4() {
               text="Ele pode ter sido excluído. Volte à lista para escolher outro."
               headingLevel={3}
               actions={
-                <Link className="d4-btn" href={FLOWS_BACK.href}>
+                <Link className="d4-btn" href={FLOWS_HREF}>
                   Ver todos os flows
                 </Link>
               }
@@ -502,7 +515,7 @@ function Editor({ id, loaded }: { id: string; loaded: FlowDefDetail }) {
                 ) : null}
               </div>
 
-              <Preview draft={draft} current={current} />
+              <Preview draft={draft} current={current} asPublished={editable} />
             </div>
           </>
         )}
@@ -938,7 +951,14 @@ function MoreOptions({
 
 /* ───────── Prévia do celular ───────── */
 
-function Preview({ draft, current }: { draft: FlowDefDetail; current: number }) {
+/**
+ * Rascunho: na ordem em que o CRM publica (`publishedOrder`). Flow que já está na Meta: tela
+ * por tela, porque um importado pode ter telas separadas e o CRM não diz de onde ele veio.
+ */
+function Preview({ draft, current, asPublished }: { draft: FlowDefDetail; current: number; asPublished: boolean }) {
+  const many = draft.screens.length > 1;
+  const on = (screen: number) => (many && screen === current ? "" : undefined);
+  const { titles, questions } = publishedOrder(draft);
   return (
     <aside className="d4-j2-prev d4-fe-prev" aria-label="Prévia do formulário">
       <p className="d4-j2-prevl">Prévia</p>
@@ -954,18 +974,47 @@ function Preview({ draft, current }: { draft: FlowDefDetail; current: number }) 
             </span>
           </div>
           <div className="d4-fe-form" tabIndex={0} role="group" aria-label="Formulário como o contato vê">
-            {draft.screens.map((s, i) => (
-              <div key={s.id} className="d4-fe-pscreen" data-on={i === current ? "" : undefined}>
-                {s.title.trim() ? <p className="d4-fe-ph">{s.title}</p> : null}
-                {s.fields.length ? s.fields.map((f, fi) => <PreviewField key={f.id} field={f} index={fi} />) : <p className="d4-meta">Sem perguntas ainda</p>}
-              </div>
-            ))}
+            {asPublished ? (
+              <>
+                {titles.length ? (
+                  <div className="d4-fe-ptitles">
+                    {titles.map((t) => (
+                      <p key={t.screen} className="d4-fe-ph" data-on={on(t.screen)}>
+                        {t.text}
+                      </p>
+                    ))}
+                  </div>
+                ) : null}
+                {draft.screens.map((s, i) =>
+                  s.fields.length ? (
+                    <div key={s.id} className="d4-fe-pscreen" data-on={on(i)}>
+                      {questions.filter((q) => q.screen === i).map((q) => <PreviewField key={q.field.id} field={q.field} index={q.index} />)}
+                    </div>
+                  ) : null,
+                )}
+                {draft.screens.length && !questions.length ? <p className="d4-meta d4-fe-pnone">Sem perguntas ainda</p> : null}
+              </>
+            ) : (
+              draft.screens.map((s, i) => (
+                <div key={s.id} className="d4-fe-pscreen" data-on={on(i)}>
+                  {s.title.trim() ? <p className="d4-fe-ph">{s.title}</p> : null}
+                  {s.fields.map((f, fi) => (
+                    <PreviewField key={f.id} field={f} index={fi} />
+                  ))}
+                </div>
+              ))
+            )}
             <span className="d4-fe-done">Concluir</span>
           </div>
         </div>
       </div>
       <p className="d4-meta">
-        {draft.screens.length > 1 ? "A tela que você está editando aparece marcada. " : ""}O desenho exato é do WhatsApp do contato.
+        {!many
+          ? ""
+          : asPublished
+            ? "O contato vê os títulos das telas juntos no começo e depois todas as perguntas. A tela que você está editando aparece marcada. "
+            : "A tela aberta aparece marcada. Se o flow foi criado neste CRM, o contato vê os títulos juntos no começo. "}
+        O desenho exato é do WhatsApp do contato.
       </p>
     </aside>
   );
