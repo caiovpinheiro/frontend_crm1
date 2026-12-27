@@ -14,7 +14,7 @@
 .ui-d4 .d4-jan-sum-t { display: grid; flex: 1; min-width: 0; }
 .ui-d4 .d4-jan-sum-t > b { overflow: hidden; font: var(--d-type-label); text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-jan-sum-t > span { overflow: hidden; color: var(--muted-foreground); font: var(--d-type-meta); text-overflow: ellipsis; white-space: nowrap; }
-.ui-d4 .d4-jan-sum-v { flex: none; font: 700 1rem/1.5rem var(--font-sans); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-jan-sum-v { flex: none; font: 600 0.9375rem/1.375rem var(--font-sans); font-variant-numeric: tabular-nums; }
 
 /* Busca e lista de destinos (protótipo .c2-tr). */
 .ui-d4 .d4-jan-search { display: flex; flex: none; align-items: center; gap: 8px; height: var(--d-control); padding: 0 16px; border-radius: var(--radius-pill); background: var(--d-field); color: var(--muted-foreground); }
@@ -179,8 +179,8 @@
 .ui-d4 .d4-jan-unlink:hover { background: var(--color-secondary); color: var(--color-destructive); }
 
 .ui-d4 .d4-jan-cityuf { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 8px; }
-/* "Marcar como perdido": ícone do cabeçalho em cinza, como no protótipo. */
-.ui-d4 [data-d4-part="dlg-ic"]:has(.d4-jan-ic-neutral) { background: var(--muted); color: var(--muted-foreground); }
+/* "Marcar como perdido": quadrado do cabeçalho como no protótipo (.tile 48, neutro). */
+.ui-d4 [data-d4-part="dlg-ic"]:has(.d4-jan-ic-neutral) { width: 48px; height: 48px; border-radius: 16px; background: var(--status-neutral-soft); color: var(--status-neutral-fg); }
 
 /* "Marcar como perdido" e "Aplicar a": cartões do protótipo (.c1-opt): 48 px, bolinha à esquerda,
    8 px entre o rótulo e os cartões e 16 px entre os blocos. */
@@ -200,7 +200,8 @@
 
 /* Tags e "Adicionar" dentro da janela: fundo de campo (branco sobre branco sumia). */
 .ui-d4 .d4-cf-tags .d4-chip:not([aria-pressed="true"]) { background: var(--d-field); box-shadow: none; }
-.ui-d4 .d4-cf-newtag > .d4-btn { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-cf-newtag > .d4-btn { align-self: stretch; height: auto; padding: 0 18px; background: var(--d-field); box-shadow: none; font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-cf-tags > legend.d4-fld-label { margin-bottom: 8px; }
 
 /* Selo ao lado do rótulo sem empurrar o campo para baixo do vizinho. */
 .ui-d4 .d4-jan-pend > * { height: 18px; min-height: 0; padding-block: 0; }

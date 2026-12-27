@@ -67,14 +67,23 @@ interface DealFieldDef {
   required?: boolean;
 }
 
-/** Só a nova interface monta: a permissão não é consultada na clássica. */
-function ManageFieldsLink({ dirty }: { dirty: boolean }) {
-  if (!useCan("settings:custom_fields")) return null;
-  // Com rascunho, abre à parte para não perder o que foi digitado.
+/**
+ * Linha final da janela. Só a nova interface monta: a permissão não é consultada na clássica.
+ * Com o bloco "Outros campos" na janela, a frase o contradiz: sobra só o link.
+ */
+function DealFieldsNote({ dirty, hasOthers }: { dirty: boolean; hasOthers: boolean }) {
+  const canManage = useCan("settings:custom_fields");
+  if (hasOthers && !canManage) return null;
   return (
-    <Link className="d4-jan-link" href="/settings/custom-fields" target={dirty ? "_blank" : undefined}>
-      Gerenciar campos
-    </Link>
+    <p className="d4-meta">
+      {hasOthers ? null : "Os outros campos ficam na ficha do negócio. "}
+      {canManage ? (
+        // Com rascunho, abre à parte para não perder o que foi digitado.
+        <Link className="d4-jan-link" href="/settings/custom-fields" target={dirty ? "_blank" : undefined}>
+          Gerenciar campos
+        </Link>
+      ) : null}
+    </p>
   );
 }
 
@@ -371,10 +380,7 @@ export function AddDealDialog({
               <div className="d4-cf">{otherFields.map(d4Field)}</div>
             </D4Section>
           ) : null}
-          <p className="d4-meta">
-            Os outros campos ficam na ficha do negócio.{" "}
-            <ManageFieldsLink dirty={dirty} />
-          </p>
+          <DealFieldsNote dirty={dirty} hasOthers={otherFields.length > 0} />
           {error ? <p className="d4-fld-err" role="alert">{error}</p> : null}
         </form>
       </FormDialog>

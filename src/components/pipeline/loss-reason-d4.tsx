@@ -73,7 +73,7 @@ export function LossReasonDialogD4({
       description={description}
       icon={
         <FormDialogIcon>
-          <IconCircleX className="d4-jan-ic-neutral" size={22} stroke={1.9} aria-hidden />
+          <IconCircleX className="d4-jan-ic-neutral" size={24} stroke={2} aria-hidden />
         </FormDialogIcon>
       }
       footer={
