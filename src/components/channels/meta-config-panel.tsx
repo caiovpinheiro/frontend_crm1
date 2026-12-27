@@ -20,6 +20,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { SwitchGlass } from "@/components/crm/switch-glass";
 import { cn } from "@/lib/utils";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { redirectToMetaConnect } from "@/lib/meta-connect-start";
 
 import { ChannelPipelineSelect } from "./channel-pipeline-select";
@@ -93,6 +94,7 @@ export function MetaConfigPanel({ channel, onSaved }: MetaConfigPanelProps) {
   const webhookId =
     typeof cfg.webhookId === "string" ? cfg.webhookId.trim() : "";
   const isInstagram = channel.type === "INSTAGRAM";
+  const d4 = useUiD4Active();
   // Confirmação de leitura (visto azul) — default LIGADO (ausente = envia).
   const initialSendReadReceipts = cfg.sendReadReceipts !== false;
   const wasEmbeddedSignup = cfg.embeddedSignup === true;
@@ -439,7 +441,7 @@ export function MetaConfigPanel({ channel, onSaved }: MetaConfigPanelProps) {
               id="meta-app-name"
               value={appName}
               onChange={(e) => setAppName(e.target.value)}
-              placeholder="Ex: WhatsApp Bwipo"
+              placeholder={d4 && isInstagram ? "Ex.: Instagram da loja" : "Ex: WhatsApp Bwipo"}
             />
           </div>
         </div>

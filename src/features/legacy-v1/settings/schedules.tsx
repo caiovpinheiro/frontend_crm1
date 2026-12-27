@@ -119,10 +119,13 @@ export function ExpedienteTab({
   search,
   newExpedienteOpen,
   onNewExpedienteOpenChange,
+  toolbar,
 }: {
   search: string;
   newExpedienteOpen: boolean;
   onNewExpedienteOpenChange: (open: boolean) => void;
+  /** Nova interface: busca dentro do cartão (a página não põe nada na barra). */
+  toolbar?: React.ReactNode;
 }) {
   const qc = useQueryClient();
   const d4 = useUiD4Active();
@@ -338,6 +341,14 @@ export function ExpedienteTab({
           title="Expediente"
           meta={isLoading ? undefined : d4Meta}
           actions={
+            <button type="button" className="d4-btn d4-btn-primary" onClick={() => onNewExpedienteOpenChange(true)}>
+              <IconPlus aria-hidden />
+              <span>Novo expediente</span>
+            </button>
+          }
+        >
+          <div className="d4-cj-cardbar d4-cj-schedbar">
+            {toolbar}
             <div className="d4-seg" role="group" aria-label="Filtrar por status">
               {d4Segs.map((seg) => (
                 <button
@@ -352,8 +363,7 @@ export function ExpedienteTab({
                 </button>
               ))}
             </div>
-          }
-        >
+          </div>
           {isError ? (
             <div className="d4-callout" data-d4-tone="danger" role="alert">
               <p className="d4-callout-text">Erro ao carregar agentes.</p>
@@ -379,7 +389,7 @@ export function ExpedienteTab({
             />
           ) : (
             <div className="d4-stbl-wrap">
-              <table className="d4-stbl d4-sched" aria-label="Expediente dos agentes">
+              <table className="d4-stbl d4-sched d4-cj-tbl" aria-label="Expediente dos agentes">
                 <thead>
                   <tr>
                     <D4SortTh label="Agente" dir={dirFor("name")} onSort={() => toggleSort("name")} />
@@ -416,7 +426,7 @@ export function ExpedienteTab({
                             </div>
                           </div>
                         </td>
-                        <td>
+                        <td data-label="Status">
                           <button
                             type="button"
                             className="d4-sched-status"
@@ -428,7 +438,7 @@ export function ExpedienteTab({
                             <D4Badge tone={tone}>{STATUS_LABELS[status]}</D4Badge>
                           </button>
                         </td>
-                        <td>
+                        <td data-label="Ligações WhatsApp">
                           <button
                             type="button"
                             role="switch"
@@ -442,10 +452,10 @@ export function ExpedienteTab({
                             }
                           />
                         </td>
-                        <td className="d4-num">
+                        <td data-label="Expediente" className="d4-num">
                           {sched ? `${sched.startTime} – ${sched.endTime}` : <span className="d4-meta">—</span>}
                         </td>
-                        <td>
+                        <td data-label="Dias">
                           {sched && sched.weekdays.length > 0 ? (
                             <span className="d4-meta">
                               {sched.weekdays.length} {sched.weekdays.length === 1 ? "dia" : "dias"}
@@ -726,7 +736,12 @@ export function ExpedienteTab({
               {templateUsers.size === agents.length ? "Limpar" : "Selecionar todos"}
             </button>
           </div>
-          <div className="max-h-[220px] overflow-y-auto rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] p-1.5">
+          <div
+            className={cn(
+              "max-h-[220px] overflow-y-auto rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] p-1.5",
+              d4 && "d4-cj-fieldbox",
+            )}
+          >
             {agents.map((a) => (
               <label
                 key={a.id}
@@ -750,7 +765,13 @@ export function ExpedienteTab({
             ))}
           </div>
           <p className="font-body text-[11px] text-[var(--text-muted)]">
-            {templateUsers.size} usuário(s) selecionado(s).
+            {d4
+              ? templateUsers.size === 0
+                ? "Nenhum usuário selecionado"
+                : templateUsers.size === 1
+                  ? "1 usuário"
+                  : `${templateUsers.size} usuários`
+              : `${templateUsers.size} usuário(s) selecionado(s).`}
           </p>
         </div>
       </ScheduleDialogShell>
