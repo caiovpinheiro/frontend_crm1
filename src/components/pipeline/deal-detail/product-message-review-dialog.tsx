@@ -131,6 +131,7 @@ function ProductMessageReviewDialog({
           <div className="d4-jan-preview">
             <p className="d4-jan-label">Prévia no WhatsApp</p>
             <div className="d4-jan-bubble">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               {preview.imageUrl ? <img src={preview.imageUrl} alt={preview.imageName ?? item.productName} /> : null}
               <p>{trimmed || " "}</p>
               {preview.buttons.map((b) => (
