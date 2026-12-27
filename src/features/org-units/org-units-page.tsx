@@ -60,7 +60,7 @@ export function OrgUnitsPage() {
   const queryClient = useQueryClient();
   const d4 = useUiD4Active();
 
-  const { data: units = [], isLoading, isError, refetch } = useQuery({
+  const { data: units = [], isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: ["org-units", "all"],
     queryFn: fetchUnits,
   });
@@ -163,6 +163,7 @@ export function OrgUnitsPage() {
           loading={isLoading}
           error={isError}
           onRetry={() => void refetch()}
+          refreshing={isFetching}
           onCreate={openCreate}
           onEdit={(id) => {
             const u = units.find((x) => x.id === id);
