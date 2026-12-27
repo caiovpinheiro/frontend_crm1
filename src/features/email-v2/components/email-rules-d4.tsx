@@ -48,6 +48,7 @@ export type EmailRulesD4Props = {
   actionOptions: Option<EmailRuleAction>[];
   presets: { id: string; label: string; active: boolean; onSelect: () => void }[];
   folders: { id: string; name: string }[];
+  foldersStatus: "ready" | "loading" | "error";
   saving: boolean;
   onCreate: () => void;
 
@@ -64,6 +65,12 @@ export type EmailRulesD4Props = {
   fromLocal: (value: string) => string | null;
   oooSaving: boolean;
   onSaveOoo: () => void;
+};
+
+const NO_FOLDER = {
+  ready: { placeholder: "Nenhuma pasta", hint: "Esta conta ainda não tem pastas." },
+  loading: { placeholder: "Carregando pastas…", hint: undefined },
+  error: { placeholder: "Pastas indisponíveis", hint: "Não foi possível carregar as pastas desta conta." },
 };
 
 /** As mesmas exigências do envio, ditas no campo em vez de num aviso solto. */
@@ -90,6 +97,7 @@ export function EmailRulesD4(p: EmailRulesD4Props) {
   const shown: Partial<typeof errors> = tried ? errors : {};
   const busy = p.saving || p.oooSaving;
   const isOoo = p.tab === "ooo";
+  const noFolder = p.folders.length === 0 ? NO_FOLDER[p.foldersStatus] : null;
 
   return (
     <FormDialog
@@ -213,16 +221,16 @@ export function EmailRulesD4(p: EmailRulesD4Props) {
                   <D4Field
                     label="Pasta"
                     required
-                    disabled={p.folders.length === 0}
+                    disabled={!!noFolder}
                     error={shown.folder}
-                    hint={p.folders.length === 0 ? "Esta conta ainda não tem pastas." : undefined}
+                    hint={noFolder?.hint}
                   >
                     <D4Select
                       options={p.folders.map((f) => ({ value: f.id, label: f.name }))}
                       value={p.draft.targetFolderId}
                       onValueChange={(v) => p.onDraft({ targetFolderId: v })}
-                      placeholder={p.folders.length === 0 ? "Nenhuma pasta" : "Selecione a pasta"}
-                      disabled={p.folders.length === 0}
+                      placeholder={noFolder?.placeholder ?? "Selecione a pasta"}
+                      disabled={!!noFolder}
                     />
                   </D4Field>
                 ) : null}

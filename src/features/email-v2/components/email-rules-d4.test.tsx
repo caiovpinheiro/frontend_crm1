@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => true }));
 const api = vi.hoisted(() => ({
   listEmailRules: vi.fn(),
+  listEmailCustomFolders: vi.fn(),
   createEmailRule: vi.fn(),
   updateEmailRule: vi.fn(),
   deleteEmailRule: vi.fn(),
@@ -13,6 +14,7 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock("../api/rules", () => api);
 vi.mock("../api/accounts", () => api);
+vi.mock("../api/custom-folders", () => api);
 
 import type { EmailAccount, EmailCustomFolder, EmailRule } from "../api/types";
 import { EmailRulesModal } from "./email-rules-modal";
@@ -105,5 +107,30 @@ describe("EmailRulesD4", () => {
         oooEnabled: true, oooMessage: "Volto dia 5.", oooStartsAt: null, oooEndsAt: null,
       }),
     );
+  });
+
+  it("o nome da pasta na lista não muda ao trocar o atalho", async () => {
+    await abrir();
+    for (const atalho of ["Encaminhar", "Resposta automática", "Spam", "Mover por remetente"]) {
+      fireEvent.click(screen.getByRole("button", { name: atalho }));
+      expect(screen.getByText("Assunto contém “boleto” → Fornecedores")).toBeTruthy();
+    }
+    expect(api.listEmailCustomFolders).not.toHaveBeenCalled();
+  });
+
+  it("tela filtrada numa conta: ao trocar de conta, busca as pastas da outra", async () => {
+    const duas = [...accounts, { ...accounts[0], id: "e2", email: "suporte@atlas.com.br" }] as EmailAccount[];
+    api.listEmailRules.mockImplementation(async (id: string) => [id === "e2" ? { ...rule, accountId: "e2", targetFolderId: "f2" } : rule]);
+    let entrega: (v: EmailCustomFolder[]) => void = () => {};
+    api.listEmailCustomFolders.mockReturnValue(new Promise((r) => { entrega = r; }));
+    render(<EmailRulesModal open onOpenChange={vi.fn()} accounts={duas} customFolders={folders} defaultAccountId="e1" />);
+    expect(await screen.findByText("Assunto contém “boleto” → Fornecedores")).toBeTruthy();
+    fireEvent.click(await screen.findByRole("combobox", { name: "Conta" }));
+    fireEvent.click(await screen.findByRole("option", { name: "suporte@atlas.com.br" }));
+    await waitFor(() => expect(api.listEmailCustomFolders).toHaveBeenCalledWith("e2"));
+    expect(screen.queryByText("Esta conta ainda não tem pastas.")).toBeNull();
+    entrega([{ id: "f2", accountId: "e2", name: "Chamados" } as EmailCustomFolder]);
+    expect(await screen.findByText("Assunto contém “boleto” → Chamados")).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: /^Pasta/ }).textContent).toContain("Chamados");
   });
 });

@@ -9,6 +9,7 @@ import { DropdownGlass } from "@/components/crm/dropdown-glass";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { listEmailCustomFolders } from "../api/custom-folders";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
@@ -113,7 +114,25 @@ export function EmailRulesModal({
     });
   }, [selectedAccount]);
 
-  const accountFolders = customFolders.filter((f) => f.accountId === accountId);
+  // Só D4: com a tela filtrada numa conta, `customFolders` traz só as pastas dela.
+  // Ao escolher outra conta aqui dentro, busca as pastas dessa outra.
+  const otherAccount = d4 && open && !!defaultAccountId && !!accountId && accountId !== defaultAccountId;
+  const [fetched, setFetched] = React.useState<{ accountId: string; folders: EmailCustomFolder[] | null } | null>(null);
+  React.useEffect(() => {
+    if (!otherAccount) return;
+    let alive = true;
+    listEmailCustomFolders(accountId).then(
+      (folders) => alive && setFetched({ accountId, folders }),
+      () => alive && setFetched({ accountId, folders: null }),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [otherAccount, accountId]);
+  const other = fetched?.accountId === accountId ? fetched : null;
+  const foldersStatus = !otherAccount || other?.folders ? "ready" : other ? "error" : "loading";
+
+  const accountFolders = (otherAccount ? (other?.folders ?? []) : customFolders).filter((f) => f.accountId === accountId);
 
   React.useEffect(() => {
     if (action === "MOVE" && accountFolders.length > 0 && !targetFolderId) {
@@ -212,7 +231,10 @@ export function EmailRulesModal({
         onTab={setTab}
         accounts={accounts}
         accountId={accountId}
-        onAccount={setAccountId}
+        onAccount={(id) => {
+          setAccountId(id);
+          setTargetFolderId("");
+        }}
         draft={{ name, conditionField, conditionValue, action, targetFolderId, actionTarget, actionBody }}
         onDraft={setDraft}
         fieldOptions={FIELD_OPTIONS}
@@ -224,6 +246,7 @@ export function EmailRulesModal({
           onSelect: () => applyPreset(preset),
         }))}
         folders={accountFolders}
+        foldersStatus={foldersStatus}
         saving={saving}
         onCreate={() => void handleCreate()}
         rules={rules.map((rule) => ({
