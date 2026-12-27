@@ -523,10 +523,11 @@ test("Diálogos: visual da D4 e fechar por Cancelar", async ({ page, ui, pageErr
       await expect(painel.getByRole("heading", { name: titulo })).toBeVisible();
       expect(await raio()).toBe("28px");
       if (titulo === "Novo produto") {
-        // Blocos do diálogo de produto sem borda, no fundo de trabalho da D4.
-        const bloco = painel.locator('[data-d4-part="psec"]').first();
-        await expect(bloco).toBeVisible();
-        expect(await bloco.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("0px");
+        // Janela da D4 (protótipo): Nome no topo; Tipo de produto e Catálogo continuam nela.
+        await expect(painel.getByLabel("Nome", { exact: true })).toBeVisible();
+        const tipo = painel.getByRole("group", { name: "Tipo de produto" });
+        for (const t of ["Produto", "Serviço", "Curso"]) await expect(tipo.getByText(t, { exact: true })).toBeVisible();
+        await expect(painel.getByLabel("Catálogo", { exact: true })).toBeVisible();
       }
       await painel.getByRole("button", { name: "Cancelar" }).click();
       await expect(painel).toHaveCount(0);
@@ -1216,6 +1217,24 @@ test("Configurações › Equipe: Expediente e Departamentos", async ({ page, ui
   expect(pageErrors).toEqual([]);
 });
 
+test("Configurações › Segurança: links antigos das abas", async ({ page, ui, pageErrors }) => {
+  if (ui === "d4") {
+    // Nova interface: sem abas; ?tab= leva ao item próprio do menu (replace, sem entrada extra no histórico).
+    await page.goto("/settings/security?tab=api");
+    await expect(page).toHaveURL(/\/settings\/api-tokens/);
+    await page.goto("/settings/security?tab=permissions&role=new");
+    await expect(page).toHaveURL(/\/settings\/permissions\?role=new/);
+    await page.goto("/settings/security?tab=flags");
+    await expect(page.getByRole("heading", { name: "Senha", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Avançado · só administradores" })).toBeVisible();
+  } else {
+    await page.goto("/settings/security?tab=api");
+    await expect(page).toHaveURL(/\/settings\/security\?tab=api/);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
 test("Configurações: todas as seções abrem sem erro", async ({ page, ui, pageErrors }) => {
   test.setTimeout(180_000);
   for (const rota of [
@@ -1274,6 +1293,22 @@ test("E-mail, Grupos de WhatsApp e Developers", async ({ page, ui, pageErrors })
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+// Configurações (parte S1): na D4 cada tela abre com o seu cartão principal; a clássica não ganha cartão D4.
+for (const [tela, rota, titulo] of [
+  ["Horário de atendimento", "/settings/schedules", /^Horário de atendimento$/],
+  ["Conversas", "/settings/conversations", /^Assinatura do agente$/],
+  ["Suporte", "/settings/support", /^(Meus chamados|Suporte ainda não configurado)$/],
+] as const) {
+  test(`Configurações: ${tela} abre com o cartão principal`, async ({ page, ui, pageErrors }) => {
+    await page.goto(rota);
+    await expect(page.getByText("Algo deu errado")).toHaveCount(0);
+    if (ui === "d4") await expect(page.locator(".d4-scard").getByRole("heading", { name: titulo }).first()).toBeVisible();
+    else await expect(page.locator(".d4-scard")).toHaveCount(0);
+    await expectUi(page, ui);
+    expect(pageErrors).toEqual([]);
+  });
+}
 
 /**
  * A prévia não tem templates: 3 de exemplo só nestes testes (aprovado, reprovado com automação, em análise),
@@ -1510,6 +1545,35 @@ test("Configurações › Motivos de perda: tela própria na D4, Funil na cláss
   } else {
     await expect(page).toHaveURL(/\/settings\/pipeline/);
     await expect(page.getByText("Negócios duplicados")).toBeVisible();
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações › Produtos (D4): outras telas no menu do cartão e volta por ‹ Produtos", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "só existe na nova interface");
+  await page.goto("/settings/products");
+  const cartao = (t: string) => page.locator(".d4-scard-title", { hasText: t });
+  await expect(cartao("Produtos")).toBeVisible();
+  for (const [item, titulo] of [
+    ["Catálogos", "Catálogos"],
+    ["Cotas de desconto", "Categorias de desconto"],
+    ["Mensagens", "Mensagens de produto"],
+  ]) {
+    await page.locator(".d4-scard-acts [aria-haspopup]").click();
+    await page.getByRole("menuitem", { name: new RegExp(`^${item}`) }).click();
+    await expect(cartao(titulo)).toBeVisible();
+    await page.getByRole("button", { name: "Produtos", exact: true }).click();
+    await expect(cartao("Produtos")).toBeVisible();
+  }
+  // Pelo endereço próprio, Catálogos e Cotas são subtelas: o menu marca Produtos.
+  for (const [url, titulo] of [
+    ["/settings/catalogs", "Catálogos"],
+    ["/settings/cotas", "Categorias de desconto"],
+  ]) {
+    await page.goto(url);
+    await expect(cartao(titulo)).toBeVisible();
+    await expect(page.locator('.d4-setnav [aria-current="page"]')).toHaveText("Produtos");
   }
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);

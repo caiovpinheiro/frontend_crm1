@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DropdownGlass, type DropdownOption } from "@/components/crm/dropdown-glass";
+import { D4Field, D4Input, D4Section, D4Select } from "@/components/crm/d4";
+import { D4O2Remove, D4O2Row } from "@/components/crm/d4/d4-config-o2";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useCan } from "@/hooks/use-my-permissions";
 
 import {
@@ -23,6 +26,7 @@ const CHANNEL_OPTIONS: DropdownOption[] = [
 ];
 
 export function StakeholdersSection({ productId }: { productId: string }) {
+  const d4 = useUiD4Active();
   const { data: stakeholders = [] } = useProductStakeholders(productId);
   const { create, update, remove } = useStakeholderMutations(productId);
   const canManage = useCan("product:manage_stakeholders");
@@ -39,7 +43,7 @@ export function StakeholdersSection({ productId }: { productId: string }) {
       return;
     }
     if (!role.trim()) {
-      toast.error("Informe o papel do stakeholder.");
+      toast.error(d4 ? "Informe o papel da pessoa." : "Informe o papel do stakeholder.");
       return;
     }
     try {
@@ -53,11 +57,102 @@ export function StakeholdersSection({ productId }: { productId: string }) {
       setPicked(null);
       setSearch("");
       setRole("");
-      toast.success("Stakeholder vinculado.");
+      toast.success(d4 ? "Pessoa adicionada." : "Stakeholder vinculado.");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao vincular");
     }
   };
+
+  if (d4) {
+    const found = contacts.filter((c) => c.id !== picked?.id);
+    return (
+      <D4Section title="Pessoas envolvidas" summary={stakeholders.length ? String(stakeholders.length) : "Nenhuma"}>
+        {stakeholders.length ? (
+          <ul className="d4-o2-list">
+            {stakeholders.map((s) => (
+              <D4O2Row
+                key={s.id}
+                title={s.contact.name}
+                meta={`${s.role} · ${s.contact.email ?? s.contact.phone ?? "sem contato"}`}
+              >
+                <label className="d4-o2-ck">
+                  <input
+                    type="checkbox"
+                    checked={s.notifyOnSend}
+                    disabled={!canManage}
+                    aria-label={`Avisar ${s.contact.name} no envio`}
+                    onChange={(e) => update.mutate({ sid: s.id, body: { notifyOnSend: e.target.checked } })}
+                  />
+                  Avisar no envio
+                </label>
+                <label className="d4-o2-ck">
+                  <input
+                    type="checkbox"
+                    checked={s.notifyForFeedback}
+                    disabled={!canManage}
+                    aria-label={`Pedir retorno a ${s.contact.name}`}
+                    onChange={(e) => update.mutate({ sid: s.id, body: { notifyForFeedback: e.target.checked } })}
+                  />
+                  Pedir retorno
+                </label>
+                {canManage ? <D4O2Remove label={`Remover ${s.contact.name}`} onClick={() => remove.mutate(s.id)} /> : null}
+              </D4O2Row>
+            ))}
+          </ul>
+        ) : (
+          <p className="d4-fld-hint">Contatos que recebem aviso ou dão retorno sobre este produto.</p>
+        )}
+        {canManage ? (
+          <>
+            <div className="d4-o2-line">
+              <D4Field label="Contato">
+                <D4Select
+                  title="Contato"
+                  className="w-full"
+                  placeholder="Buscar contato"
+                  searchable
+                  searchPlaceholder="Digite ao menos 2 letras"
+                  emptyText="Digite ao menos 2 letras para buscar"
+                  filter={false}
+                  onQueryChange={setSearch}
+                  options={[
+                    ...(picked ? [{ value: picked.id, label: picked.name }] : []),
+                    ...found.map((c) => ({ value: c.id, label: c.name, description: c.email ?? undefined })),
+                  ]}
+                  value={picked?.id ?? ""}
+                  onValueChange={(id) => {
+                    const c = contacts.find((x) => x.id === id);
+                    if (c) setPicked({ id: c.id, name: c.name });
+                  }}
+                />
+              </D4Field>
+              <D4Field label="Papel">
+                <D4Input value={role} onChange={(e) => setRole(e.target.value)} placeholder="Ex.: Gestor" />
+              </D4Field>
+              <D4Field label="Canal">
+                <D4Select
+                  title="Canal"
+                  className="w-full"
+                  options={[
+                    { value: "WHATSAPP", label: "WhatsApp" },
+                    { value: "EMAIL", label: "E-mail" },
+                  ]}
+                  value={channel}
+                  onValueChange={(v) => setChannel(v as StakeholderChannel)}
+                />
+              </D4Field>
+            </div>
+            <div className="d4-o2-act">
+              <button type="button" className="d4-btn" disabled={create.isPending} onClick={() => void handleAdd()}>
+                <IconPlus aria-hidden />
+                Adicionar pessoa
+              </button>
+            </div>
+          </>
+        ) : null}
+      </D4Section>
+    );
+  }
 
   return (
     <div>
