@@ -504,8 +504,13 @@
 .ui-d4 .d4-j2-implist > li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--d-work); }
 .ui-d4 .d4-j2-implist > li > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .ui-d4 .d4-j2-implist strong { font: var(--d-type-label); }
-.ui-d4 .d4-j2-implist .d4-btn { flex: none; }
+.ui-d4 .d4-j2-implist > li > .d4-btn { flex: none; width: auto; padding: 0 16px; border-radius: 999px; font-size: 13px; }
 .ui-d4 .d4-j2-impcode { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 @media (max-width: 760px) {
   .ui-d4 button.d4-sel.d4-j2-catsel { width: 100%; }
 }
+/* "Mais opções" sobre o fundo tingido: campos brancos e título numa linha só */
+.ui-d4 .d4-j2-tpldlg .d4-sec { --d-field: var(--card); --d-field-hover: color-mix(in oklab, var(--foreground) 4%, var(--card)); }
+.ui-d4 .d4-j2-tpldlg .d4-sec-title { flex: 1 0 auto; }
+.ui-d4 .d4-j2-tpldlg .d4-sec-sum { min-width: 0; text-align: right; }
+.ui-d4 .d4-btn.d4-j2-impbtn { height: 40px; min-height: 40px; padding: 0 16px; }

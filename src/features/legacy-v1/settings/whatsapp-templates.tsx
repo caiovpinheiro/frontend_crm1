@@ -901,7 +901,7 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
               </strong>
             ))}
             {active.length > 8 ? <span className="mt-1 block">e outras {active.length - 8}</span> : null}
-            <span className="mt-2 block">Elas continuam enviando. Ocultar só tira o template das listas do CRM.</span>
+            <span className="mt-2 block">{active.length === 1 ? "Ela continua" : "Elas continuam"} enviando. Ocultar só tira o template das listas do CRM.</span>
           </>
         ) : (
           <>

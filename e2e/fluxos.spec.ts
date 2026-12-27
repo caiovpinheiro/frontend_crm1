@@ -1385,7 +1385,7 @@ test("Configurações › Templates do WhatsApp (D4): janela do template, Intern
   await page.getByRole("button", { name: "Criar template" }).first().click();
   const criar = page.getByRole("dialog", { name: "Criar template" });
   await criar.getByLabel("Nome", { exact: true }).fill("Lembrete_pagamento");
-  const texto = criar.getByRole("textbox", { name: /^Texto \d/ });
+  const texto = criar.getByRole("textbox", { name: "Texto", exact: true });
   await texto.fill("Olá, ");
   await criar.getByRole("button", { name: "Adicionar variável" }).click();
   await expect(texto).toHaveValue("Olá, {{1}}");
@@ -1417,7 +1417,7 @@ test("Configurações › Templates do WhatsApp (D4): janela do template, Intern
   await page.getByRole("button", { name: "Abrir reengajamento_30d" }).click();
   const analise = page.getByRole("dialog", { name: "Template reengajamento_30d" });
   await expect(analise.getByText(/^Em análise pela Meta/)).toBeVisible();
-  await expect(analise.getByRole("textbox", { name: /^Texto \d/ })).toBeDisabled();
+  await expect(analise.getByRole("textbox", { name: "Texto", exact: true })).toBeDisabled();
   await expect(analise.getByRole("button", { name: /Enviar para análise/ })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Abrir boas_vindas" }).click();

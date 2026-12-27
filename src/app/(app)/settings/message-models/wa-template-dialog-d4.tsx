@@ -363,7 +363,7 @@ export function WaTemplateCreateDialogD4({
               />
             </D4Field>
             <div>
-              <button type="button" className="d4-btn" onClick={() => f.setMode("assisted")}>
+              <button type="button" className="d4-btn d4-j2-add" onClick={() => f.setMode("assisted")}>
                 Voltar ao formulário
               </button>
             </div>

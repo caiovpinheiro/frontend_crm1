@@ -413,7 +413,7 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
           <D4Field label="Importar pelo código" hint="O código do flow ou do template que tem o botão de flow.">
             <D4Input value={code} inputMode="numeric" autoComplete="off" placeholder="Ex.: 1033802062390246" onChange={(e) => setCode(e.target.value)} />
           </D4Field>
-          <button type="submit" className="d4-btn" disabled={!clean || imp.isPending}>
+          <button type="submit" className="d4-btn d4-j2-add d4-j2-impbtn" disabled={!clean || imp.isPending}>
             {imp.isPending ? "Importando…" : "Importar"}
           </button>
         </form>
