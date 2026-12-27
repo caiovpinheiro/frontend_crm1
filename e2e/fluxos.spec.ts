@@ -618,6 +618,27 @@ test("Configurações › Campos personalizados: Campos, Grupos e Extensão", as
   expect(pageErrors).toEqual([]);
 });
 
+test("Configurações › Modelos de mensagem (D4): Respostas rápidas com tabela e janela", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "Corpo da nova interface.");
+  await page.goto("/settings/message-models?tab=quick");
+  await expect(page.getByRole("button", { name: /^Respostas rápidas/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".d4-scard-title", { hasText: "Respostas rápidas" })).toBeVisible();
+  const tabela = page.getByRole("table", { name: "Respostas rápidas" });
+  await expect(tabela.getByRole("columnheader", { name: "Atalho" })).toBeVisible();
+  await expect(tabela.getByText("Dado pendente").first()).toBeVisible();
+  // Nova resposta: valida título e mensagem; Esc fecha.
+  await page.getByRole("button", { name: "Nova resposta" }).first().click();
+  const janela = page.getByRole("dialog", { name: "Nova resposta rápida" });
+  await expect(janela.getByLabel("Atalho")).toBeDisabled();
+  await janela.getByRole("button", { name: "Criar resposta" }).click();
+  await expect(janela.getByText("Dê um título, como Tabela de preços.")).toBeVisible();
+  await janela.getByLabel(/^Mensagem/).fill("Olá!");
+  await expect(janela.locator(".d4-j2-bub")).toHaveText("Olá!");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(pageErrors).toEqual([]);
+});
+
 test("Configurações › Perfil: cartões e barra de salvar", async ({ page, ui, pageErrors }) => {
   await page.goto("/settings/profile");
   const nome = page.locator("#name");

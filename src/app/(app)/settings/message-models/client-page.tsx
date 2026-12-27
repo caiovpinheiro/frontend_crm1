@@ -3,7 +3,9 @@
 import { IconTemplate } from "@tabler/icons-react";
 
 import OldMessageModelsPage from "@/features/legacy-v1/settings/message-models";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { SETTINGS_HUB_BACK, SettingsV2Shell } from "../_v2-shell";
+import { MessageModelsD4 } from "./message-models-d4";
 
 /**
  * Fase 1d (migração v1→v2): rota canônica `/settings/message-models` no shell
@@ -11,6 +13,7 @@ import { SETTINGS_HUB_BACK, SettingsV2Shell } from "../_v2-shell";
  * reimplementação visual entra na Fase 5/6.
  */
 export default function MessageModelsV2ClientPage() {
+  const d4 = useUiD4Active();
   return (
     <SettingsV2Shell
       back={SETTINGS_HUB_BACK}
@@ -19,7 +22,7 @@ export default function MessageModelsV2ClientPage() {
       icon={<IconTemplate size={22} />}
       shrinkActions
     >
-      <OldMessageModelsPage />
+      {d4 ? <MessageModelsD4 /> : <OldMessageModelsPage />}
     </SettingsV2Shell>
   );
 }
