@@ -141,6 +141,8 @@ interface CallHistoryListProps {
   /** Conteúdo renderizado dentro do card, acima da tabela (banner, toolbar de filtros…). */
   header?: ReactNode;
   view?: CardsTableView;
+  /** Nova interface: estado vazio próprio (D4State) no lugar do cartão com EmptyState. */
+  emptySlot?: ReactNode;
 }
 
 const CONV_COLS =
@@ -485,6 +487,7 @@ function StandaloneCallHistoryList({
   groupByDay: groupedRequested = false,
   header,
   view: viewProp,
+  emptySlot,
 }: CallHistoryListProps) {
   const [storedView] = useCardsTableView();
   const view = viewProp ?? storedView;
@@ -511,6 +514,15 @@ function StandaloneCallHistoryList({
             className="h-12 animate-pulse rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-strong)] backdrop-blur-md"
           />
         ))}
+      </div>
+    );
+  }
+
+  if (!calls.length && emptySlot) {
+    return (
+      <div className="flex flex-col gap-3">
+        {header}
+        {emptySlot}
       </div>
     );
   }

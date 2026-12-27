@@ -574,6 +574,36 @@ test("Configurações › Campos personalizados: Campos, Grupos e Extensão", as
   expect(pageErrors).toEqual([]);
 });
 
+test("Configurações › Respostas rápidas e Templates do WhatsApp (D4): menu, rotas antigas e janela", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "Seções da nova interface.");
+  // Link antigo do hub cai na seção nova; o menu marca o item certo.
+  await page.goto("/settings/message-models?tab=quick");
+  await expect(page).toHaveURL(/\/settings\/quick-replies/);
+  await expect(page.getByRole("link", { name: "Respostas rápidas" }).first()).toHaveAttribute("aria-current", "page");
+  await expect(page.locator(".d4-scard-title", { hasText: "Respostas rápidas" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Tipo de modelo" })).toHaveCount(0);
+  const tabela = page.getByRole("table", { name: "Respostas rápidas" });
+  await expect(tabela.getByRole("columnheader", { name: "Atalho" })).toBeVisible();
+  await expect(tabela.getByText("Dado pendente").first()).toBeVisible();
+  // Nova resposta: valida título; prévia; Esc fecha.
+  await page.getByRole("button", { name: "Nova resposta" }).first().click();
+  const janela = page.getByRole("dialog", { name: "Nova resposta rápida" });
+  await expect(janela.getByLabel("Atalho")).toBeDisabled();
+  await expect(janela.getByRole("button", { name: "Mais opções" })).toHaveAttribute("aria-expanded", "false");
+  await janela.getByRole("button", { name: "Criar resposta" }).click();
+  await expect(janela.getByText("Dê um título, como Tabela de preços.")).toBeVisible();
+  await janela.getByRole("textbox", { name: /^Mensagem/ }).fill("Olá!");
+  await expect(janela.locator(".d4-j2-bub")).toHaveText("Olá!");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Hub antigo sem aba → Templates do WhatsApp.
+  await page.goto("/settings/message-models");
+  await expect(page).toHaveURL(/\/settings\/whatsapp-templates/);
+  await expect(page.getByRole("link", { name: "Templates do WhatsApp" }).first()).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("button", { name: /^Templates/ }).first()).toHaveAttribute("aria-pressed", "true");
+  expect(pageErrors).toEqual([]);
+});
+
 test("Configurações › Perfil: cartões e barra de salvar", async ({ page, ui, pageErrors }) => {
   await page.goto("/settings/profile");
   const nome = page.locator("#name");
@@ -1186,6 +1216,24 @@ test("Configurações › Equipe: Expediente e Departamentos", async ({ page, ui
   expect(pageErrors).toEqual([]);
 });
 
+test("Configurações › Segurança: links antigos das abas", async ({ page, ui, pageErrors }) => {
+  if (ui === "d4") {
+    // Nova interface: sem abas; ?tab= leva ao item próprio do menu (replace, sem entrada extra no histórico).
+    await page.goto("/settings/security?tab=api");
+    await expect(page).toHaveURL(/\/settings\/api-tokens/);
+    await page.goto("/settings/security?tab=permissions&role=new");
+    await expect(page).toHaveURL(/\/settings\/permissions\?role=new/);
+    await page.goto("/settings/security?tab=flags");
+    await expect(page.getByRole("heading", { name: "Senha", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Avançado · só administradores" })).toBeVisible();
+  } else {
+    await page.goto("/settings/security?tab=api");
+    await expect(page).toHaveURL(/\/settings\/security\?tab=api/);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
 test("Configurações: todas as seções abrem sem erro", async ({ page, ui, pageErrors }) => {
   test.setTimeout(180_000);
   for (const rota of [
@@ -1261,6 +1309,177 @@ for (const [tela, rota, titulo] of [
   });
 }
 
+/**
+ * A prévia não tem templates: 3 de exemplo só nestes testes (aprovado, reprovado com automação, em análise),
+ * por fora do previewFetch depois que a prévia o instala. O que a tela envia fica em `window.__enviados`.
+ */
+async function templatesDeExemplo(page: Page, extras: Record<string, unknown>[] = []) {
+  await page.addInitScript((extras) => {
+    const T = (id: string, name: string, status: string, body: string, extra: Record<string, unknown> = {}) => ({
+      id, name, status, category: "UTILITY", language: "pt_BR", components: [{ type: "BODY", text: body }], ...extra,
+    });
+    const rows = [
+      T("t1", "boas_vindas", "APPROVED", "Olá, {{1}}! Como posso ajudar?", {
+        category: "MARKETING",
+        components: [
+          { type: "BODY", text: "Olá, {{1}}! Como posso ajudar?", example: { body_text: [["Helena"]] } },
+          { type: "FOOTER", text: "Atlas" },
+          { type: "BUTTONS", buttons: [{ type: "QUICK_REPLY", text: "Quero saber mais" }, { type: "URL", text: "Ver site", url: "https://atlas.exemplo.com" }] },
+        ],
+      }),
+      T("t4", "cobranca_v2", "REJECTED", "Sua fatura de {{1}} vence em {{2}}.", { rejected_reason: "Mistura cobrança com oferta." }),
+      T("t5", "reengajamento_30d", "PENDING", "Oi, {{1}}! Ainda posso ajudar?"),
+      ...extras,
+    ];
+    const json = (o: unknown) => new Response(JSON.stringify(o), { status: 200, headers: { "content-type": "application/json" } });
+    const w = window as unknown as { __previewFetchInstalled?: boolean; fetch: typeof fetch; __enviados?: unknown[] };
+    const t = setInterval(() => {
+      if (!w.__previewFetchInstalled) return;
+      clearInterval(t);
+      const top = w.fetch;
+      w.__enviados = [];
+      w.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+        const u = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+        if (init?.method === "POST" && u.includes("/api/meta/whatsapp/message-templates")) {
+          w.__enviados?.push(JSON.parse(String(init.body)));
+          return Promise.resolve(json({ id: "novo", category: "UTILITY" }));
+        }
+        const get = !init?.method || init.method === "GET";
+        if (get && u.includes("/api/meta/whatsapp/message-templates")) return Promise.resolve(json({ data: rows }));
+        if (u.includes("/api/whatsapp-template-configs/hidden?name=cobranca_v2"))
+          return Promise.resolve(json({ automations: [{ id: "a5", number: 5, name: "Cobrança amigável", active: true }], activeCount: 1 }));
+        return top(input, init);
+      };
+    }, 5);
+  }, extras);
+}
+
+test("Configurações › Templates do WhatsApp (D4): status, aviso de reprovado, filtro e busca", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "Lista da nova interface.");
+  await templatesDeExemplo(page);
+  await page.goto("/settings/whatsapp-templates");
+  const status = page.getByRole("group", { name: "Filtrar por status" });
+  await expect(status.getByRole("button", { name: /^Todos\s*3/ })).toHaveAttribute("aria-pressed", "true");
+  // Aviso do reprovado com a automação que depende dele.
+  await expect(page.getByText("Template “cobranca_v2” reprovado pela Meta").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ver automação" })).toHaveAttribute("href", "/automations/a5");
+  const cartoes = page.locator("ul.d4-j2-tpls > li");
+  await expect(cartoes).toHaveCount(3);
+  await status.getByRole("button", { name: /^Reprovados/ }).click();
+  await expect(cartoes).toHaveCount(1);
+  await expect(cartoes.first()).toContainText("cobranca_v2");
+  await status.getByRole("button", { name: /^Todos/ }).click();
+  await page.getByRole("searchbox", { name: /Buscar template/ }).fill("boas");
+  await expect(cartoes).toHaveCount(1);
+  await expect(cartoes.first()).toContainText("boas_vindas");
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações › Templates do WhatsApp (D4): duplicar preenche a janela e não envia sozinho", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "Janela da nova interface.");
+  await templatesDeExemplo(page);
+  await page.goto("/settings/whatsapp-templates");
+  await page.getByRole("button", { name: "Mais ações de boas_vindas" }).click();
+  await page.getByRole("menuitem", { name: /^Duplicar/ }).click();
+  const criar = page.getByRole("dialog", { name: "Criar template" });
+  await expect(criar.getByLabel("Nome", { exact: true })).toHaveValue("boas_vindas_v2");
+  await expect(criar.getByRole("combobox", { name: "Categoria" })).toContainText("Marketing");
+  await expect(criar.getByRole("textbox", { name: "Texto", exact: true })).toHaveValue("Olá, {{1}}! Como posso ajudar?");
+  await expect(criar.getByLabel("Exemplo de {{1}}")).toHaveValue("Helena");
+  await expect(criar.getByLabel("Texto do botão 1")).toHaveValue("Quero saber mais");
+  await expect(criar.getByLabel("Endereço do botão 2")).toHaveValue("https://atlas.exemplo.com");
+  const enviados = () => page.evaluate(() => (window as unknown as { __enviados: Record<string, unknown>[] }).__enviados);
+  expect(await enviados()).toEqual([]);
+  // Cancelar descarta a cópia: "Criar template" abre vazio.
+  await criar.getByRole("button", { name: "Cancelar" }).click();
+  await expect(criar).toHaveCount(0);
+  expect(await enviados()).toEqual([]);
+  await page.getByRole("button", { name: "Criar template" }).first().click();
+  await expect(criar.getByLabel("Nome", { exact: true })).toHaveValue("");
+  await expect(criar.getByRole("combobox", { name: "Categoria" })).toContainText("Utilidade");
+  await criar.getByRole("button", { name: "Cancelar" }).click();
+  // Duplicar e enviar: uma criação só, com o nome novo e o conteúdo da cópia.
+  await page.getByRole("button", { name: "Mais ações de boas_vindas" }).click();
+  await page.getByRole("menuitem", { name: /^Duplicar/ }).click();
+  await criar.getByRole("button", { name: "Enviar para análise" }).click();
+  await expect(criar).toHaveCount(0);
+  const depois = await enviados();
+  expect(depois).toHaveLength(1);
+  expect(depois[0]).toMatchObject({
+    name: "boas_vindas_v2",
+    category: "MARKETING",
+    body: "Olá, {{1}}! Como posso ajudar?",
+    footer: "Atlas",
+    buttons: [{ type: "QUICK_REPLY", text: "Quero saber mais" }, { type: "URL", text: "Ver site", url: "https://atlas.exemplo.com" }],
+    bodyExamples: { "1": "Helena" },
+  });
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações › Templates do WhatsApp (D4): janela do template, Internos e Flows", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "Janela da nova interface.");
+  await templatesDeExemplo(page);
+  await page.goto("/settings/whatsapp-templates");
+  // Criar: variável, exemplo obrigatório, botão e prévia; o envio é o mesmo da clássica.
+  await page.getByRole("button", { name: "Criar template" }).first().click();
+  const criar = page.getByRole("dialog", { name: "Criar template" });
+  await criar.getByLabel("Nome", { exact: true }).fill("Lembrete_pagamento");
+  const texto = criar.getByRole("textbox", { name: "Texto", exact: true });
+  await texto.fill("Olá, ");
+  await criar.getByRole("button", { name: "Adicionar variável" }).click();
+  await expect(texto).toHaveValue("Olá, {{1}}");
+  // O foco volta ao campo depois de "Adicionar variável"; sem esperar, o próximo fill podia se perder.
+  await expect(texto).toBeFocused();
+  await texto.fill("Olá, {{1}}! Sua fatura vence hoje.");
+  await criar.getByRole("button", { name: "Enviar para análise" }).click();
+  await expect(page.getByText(/Informe o exemplo de Corpo \{\{1\}\}/)).toBeVisible();
+  await criar.getByLabel("Exemplo de {{1}}").fill("Helena");
+  await criar.getByRole("button", { name: "Adicionar botão" }).click();
+  await criar.getByLabel("Texto do botão 1").fill("Já paguei");
+  const previa = criar.getByRole("complementary", { name: "Prévia da mensagem" });
+  await expect(previa).toContainText("Olá, Helena! Sua fatura vence hoje.");
+  await expect(previa).toContainText("Já paguei");
+  await expect(criar.getByRole("button", { name: /^Mais opções/ })).toHaveAttribute("aria-expanded", "false");
+  await criar.getByRole("button", { name: "Enviar para análise" }).click();
+  await expect(criar).toHaveCount(0);
+  const enviados = await page.evaluate(() => (window as unknown as { __enviados: Record<string, unknown>[] }).__enviados);
+  expect(enviados).toHaveLength(1);
+  expect(enviados[0]).toMatchObject({
+    name: "lembrete_pagamento",
+    language: "pt_BR",
+    category: "UTILITY",
+    parameterFormat: "POSITIONAL",
+    body: "Olá, {{1}}! Sua fatura vence hoje.",
+    headerFormat: "NONE",
+    buttons: [{ type: "QUICK_REPLY", text: "Já paguei" }],
+    bodyExamples: { "1": "Helena" },
+  });
+  // Abrir: só leitura; em análise fecha com um botão só, aprovado mostra o envio desligado.
+  await page.getByRole("button", { name: "Abrir reengajamento_30d" }).click();
+  const analise = page.getByRole("dialog", { name: "Template reengajamento_30d" });
+  await expect(analise.getByText(/^Em análise pela Meta/)).toBeVisible();
+  await expect(analise.getByRole("textbox", { name: "Texto", exact: true })).toBeDisabled();
+  await expect(analise.getByRole("button", { name: /Enviar para análise/ })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Abrir boas_vindas" }).click();
+  await expect(page.getByRole("dialog").getByRole("button", { name: /Enviar para análise/ })).toHaveAttribute("aria-disabled", "true");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Internos e Flows: cartões da nova interface no seletor.
+  const tipo = page.getByRole("group", { name: "Tipo de modelo" });
+  await tipo.getByRole("button", { name: /^Internos/ }).click();
+  await expect(page.locator(".d4-scard-title", { hasText: "Modelos internos" })).toBeVisible();
+  await page.getByRole("button", { name: "Novo modelo" }).first().click();
+  const interno = page.getByRole("dialog", { name: "Novo modelo" });
+  await interno.getByRole("button", { name: "Criar modelo" }).click();
+  await expect(interno.getByText("Escreva a mensagem.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await tipo.getByRole("button", { name: /^Flows/ }).click();
+  await expect(page.locator(".d4-scard-title", { hasText: /^Flows$/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Novo flow" }).first()).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+
 test("Configurações › Funis e etapas: abas Etapas e Canais e automações", async ({ page, ui, pageErrors }) => {
   await page.goto("/settings/pipeline");
   if (ui === "d4") {
@@ -1305,20 +1524,144 @@ test("Configurações › Funis e etapas: abas Etapas e Canais e automações", 
   expect(pageErrors).toEqual([]);
 });
 
-test("Configurações › Motivos de perda: rota antiga cai no Funil", async ({ page, ui, pageErrors }) => {
+test("Configurações › Motivos de perda: tela própria na D4, Funil na clássica", async ({ page, ui, pageErrors }) => {
   await page.goto("/settings/loss-reasons");
-  await expect(page).toHaveURL(/\/settings\/pipeline/);
   if (ui === "d4") {
-    // Protótipo #/settings/motivos-de-perda: na D4 a janela dos motivos do funil já abre; Esc fecha e tira o ?motivos=1.
-    const janela = page.getByRole("dialog", { name: "Motivos de perda" });
-    await expect(janela).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(janela).toHaveCount(0);
-    await expect(page).not.toHaveURL(/motivos=1/);
+    // Protótipo #/settings/motivos-de-perda: cartão com seletor de funil; edita em rascunho e salva pela barra.
+    await expect(page).toHaveURL(/\/settings\/loss-reasons/);
+    await expect(page.locator(".d4-scard-title", { hasText: "Motivos de perda" })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Funil" })).toBeVisible();
+    await page.getByRole("button", { name: "Adicionar" }).click();
+    await expect(page.locator("form.d4-j2-lossadd").getByText("Escreva o motivo.")).toBeVisible();
+    await page.getByRole("textbox", { name: "Novo motivo" }).fill("Projeto adiado");
+    await page.getByRole("button", { name: "Adicionar" }).click();
+    const lista = page.getByRole("list", { name: /^Motivos de perda, na ordem/ });
+    await expect(lista.getByRole("textbox", { name: /^Nome do motivo/ }).last()).toHaveValue("Projeto adiado");
+    const barra = page.getByRole("region", { name: "Alterações não salvas" });
+    await expect(barra).toBeVisible();
+    await barra.getByRole("button", { name: "Descartar" }).click();
+    await expect(barra).toHaveCount(0);
   } else {
+    await expect(page).toHaveURL(/\/settings\/pipeline/);
     await expect(page.getByText("Negócios duplicados")).toBeVisible();
-    await expect(page.getByRole("dialog")).toHaveCount(0);
   }
   await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações › Templates do WhatsApp (D4): a cópia mantém ordem dos botões, arquivo e código", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "Janela da nova interface.");
+  const base = { status: "APPROVED", category: "MARKETING", language: "en_US", parameter_format: "POSITIONAL" };
+  const link = { type: "URL", text: "Ver fatura", url: "https://atlas.exemplo.com/fatura" };
+  const rapida = { type: "QUICK_REPLY", text: "Já paguei" };
+  await templatesDeExemplo(page, [
+    {
+      ...base, id: "x1", name: "fatura", components: [
+        { type: "HEADER", format: "IMAGE", example: { header_handle: ["https://meta.exemplo/antigo"] } },
+        { type: "BODY", text: "Olá, {{1}}! Sua fatura chegou.", example: { body_text: [["Helena"]] } },
+        { type: "FOOTER", text: "Atlas" },
+        { type: "BUTTONS", buttons: [link, rapida] },
+      ],
+    },
+    {
+      ...base, id: "x2", name: "codigo", category: "AUTHENTICATION", components: [
+        { type: "BODY", text: "{{1}} é o seu código.", add_security_recommendation: false, example: { body_text: [["123456"]] } },
+        { type: "FOOTER", code_expiration_minutes: 5 },
+        { type: "BUTTONS", buttons: [{ type: "OTP", otp_type: "COPY_CODE", text: "Copiar" }] },
+      ],
+    },
+    { ...base, id: "x3", name: "misturado", components: [{ type: "BODY", text: "Oi, tudo bem?" }, { type: "BUTTONS", buttons: [rapida, link, { ...rapida, text: "Depois" }] }] },
+  ]);
+  await page.goto("/settings/whatsapp-templates");
+  const criar = page.getByRole("dialog", { name: "Criar template" });
+  const enviados = () => page.evaluate(() => (window as unknown as { __enviados: Record<string, unknown>[] }).__enviados);
+  const duplicar = async (nome: string) => {
+    await page.getByRole("button", { name: `Mais ações de ${nome}` }).click();
+    await page.getByRole("menuitem", { name: /^Duplicar/ }).click();
+    await expect(criar).toBeVisible();
+  };
+  const enviar = async () => {
+    await criar.getByRole("button", { name: "Enviar para análise" }).click();
+    await expect(criar).toHaveCount(0);
+  };
+
+  // Links antes das respostas rápidas, na janela e no envio; o arquivo é pedido de novo.
+  await duplicar("fatura");
+  await expect(criar.getByLabel("Texto do botão 1")).toHaveValue("Ver fatura");
+  await expect(criar.getByLabel("Texto do botão 2")).toHaveValue("Já paguei");
+  await expect(criar.getByText("envie de novo o arquivo de exemplo")).toBeVisible();
+  await criar.getByLabel("Arquivo de exemplo").fill("https://atlas.exemplo.com/novo.png");
+  await enviar();
+  // Autenticação: aviso desligado e prazo do original.
+  await duplicar("codigo");
+  await enviar();
+  // Ordem que o formulário não repete: JSON com o conteúdo inteiro.
+  await duplicar("misturado");
+  await expect(criar.getByLabel("Conteúdo do template em JSON")).toBeVisible();
+  await enviar();
+
+  const [fatura, codigo, misturado] = await enviados();
+  expect(fatura).toMatchObject({
+    name: "fatura_v2", language: "en_US", category: "MARKETING", parameterFormat: "POSITIONAL",
+    headerFormat: "IMAGE", headerMediaUrl: "https://atlas.exemplo.com/novo.png",
+    body: "Olá, {{1}}! Sua fatura chegou.", bodyExamples: { "1": "Helena" }, footer: "Atlas",
+  });
+  expect(fatura.buttons).toEqual([link, rapida]);
+  expect(codigo).toMatchObject({
+    name: "codigo_v2", language: "en_US", category: "AUTHENTICATION", body: "{{1}} é o seu código.",
+    addSecurityRecommendation: false, codeExpirationMinutes: 5, otpType: "COPY_CODE", otpButtonText: "Copiar",
+  });
+  expect(misturado).toMatchObject({
+    raw: true,
+    payload: { name: "misturado_v2", components: [{ type: "BODY" }, { type: "BUTTONS", buttons: [rapida, link, { ...rapida, text: "Depois" }] }] },
+  });
+  expect(pageErrors).toEqual([]);
+});
+
+test("E-mail: janela Regras e ausência", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "janela da nova interface");
+  await page.goto("/email");
+  const menu = page.getByRole("button", { name: "Mais ações de e-mail" });
+  await expect(page.getByText("Proposta do plano anual").first()).toBeVisible();
+  await menu.click();
+  await page.getByRole("menuitem", { name: "Regras" }).click();
+  const janela = page.getByRole("dialog", { name: "Regras e ausência" });
+  await janela.getByRole("button", { name: "Encaminhar", exact: true }).click();
+  await janela.getByRole("button", { name: "Adicionar regra" }).click();
+  await expect(janela.getByText("Informe o e-mail para encaminhar.")).toBeVisible();
+  await janela.getByRole("button", { name: "Fora do escritório" }).click();
+  await expect(janela.getByLabel("Mensagem")).toBeVisible();
+  await expect(janela.getByRole("button", { name: "Salvar ausência" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(janela).toHaveCount(0);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações: Tabulações e Contas de e-mail e suas janelas", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "telas da nova interface");
+  test.setTimeout(120_000);
+  await page.goto("/settings/tabulations");
+  await expect(page.getByRole("heading", { name: "Tabulações", level: 2 })).toBeVisible();
+  await page.getByRole("button", { name: "Nova tabulação" }).first().click();
+  const nova = page.getByRole("dialog", { name: "Nova tabulação" });
+  await nova.getByRole("button", { name: "Adicionar subnível" }).click();
+  await expect(nova.getByLabel("Nome do subnível 1, nível 2")).toBeVisible();
+  await expect(nova.getByRole("button", { name: "Criar tabulação" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Descartar" }).click();
+  await page.getByRole("button", { name: "Dashboard", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Dashboard de tabulações" })).toBeVisible();
+
+  await page.goto("/settings/email-accounts");
+  await expect(page.getByText("vendas@example.com").first()).toBeVisible();
+  await page.getByRole("button", { name: "Editar vendas@example.com" }).click();
+  const editar = page.getByRole("dialog", { name: "Editar conta de e-mail" });
+  await expect(editar.getByLabel("Servidor IMAP")).toHaveValue("imap.example.com");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Mais ações de vendas@example.com" }).click();
+  await page.getByRole("menuitem", { name: "Desconectar" }).click();
+  await expect(page.getByRole("alertdialog")).toContainText("A caixa original no servidor não é afetada.");
+  await page.getByRole("button", { name: "Cancelar" }).click();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
   expect(pageErrors).toEqual([]);
 });

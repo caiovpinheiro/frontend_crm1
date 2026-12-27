@@ -53,6 +53,12 @@ export type ConfirmOptions = {
   consequences?: React.ReactNode[];
   /** Só D4: texto exato a digitar para liberar o botão (ação em massa). */
   typeToConfirm?: string;
+  /** Só D4: modelo 2 sem lista (ícone de 48px, sem X, foco em Cancelar). */
+  model2?: boolean;
+  /** Só D4: texto depois da lista de consequências (ex.: "Não dá para desfazer."). */
+  extra?: React.ReactNode;
+  /** Só D4: ícone de contexto do modelo 2 (padrão: lixeira). */
+  icon?: React.ReactNode;
 };
 
 type ConfirmState = ConfirmOptions & {
@@ -135,6 +141,9 @@ export function useConfirm() {
       destructive={state?.destructive}
       consequences={state?.consequences}
       typeToConfirm={state?.typeToConfirm}
+      model2={state?.model2}
+      extra={state?.extra}
+      icon={state?.icon}
       turn={state?.turn}
       pending={pending}
       error={error}

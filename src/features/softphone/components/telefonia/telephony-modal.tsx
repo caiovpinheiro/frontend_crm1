@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Phone, Cloud, Users, Server, X } from "lucide-react";
+import { IconCloud, IconPhone, IconServer, IconUsers } from "@tabler/icons-react";
 
 import { FormDialog } from "@/components/ui/form-dialog";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
@@ -17,6 +18,13 @@ const TABS: { id: TabId; label: string; icon: typeof Cloud }[] = [
   { id: "usuarios", label: "Usuários", icon: Users },
   { id: "pbx", label: "PBX", icon: Server },
 ];
+
+/** Nova interface: os ícones Tabler do protótipo (d4-wd.js: cloud, users, server, phone). */
+const TAB_ICONS_D4: Record<TabId, typeof IconCloud> = {
+  integracao: IconCloud,
+  usuarios: IconUsers,
+  pbx: IconServer,
+};
 
 export function TelephonyModal({ onClose }: { onClose?: () => void }) {
   const [tab, setTab] = useState<TabId>("usuarios");
@@ -54,11 +62,17 @@ export function TelephonyModal({ onClose }: { onClose?: () => void }) {
         }}
         title="Telefonia IP"
         description="Token, webhook e ramais da equipe"
+        icon={
+          <span className="d4-scard-ic d4-k1-tel-ic" aria-hidden="true">
+            <IconPhone />
+          </span>
+        }
         size="lg"
+        className="d4-k1-tel-dlg"
       >
-        <div className="d4-seg d4-tel-tabs" role="tablist" aria-label="Seções">
+        <div className="d4-seg d4-tel-tabs d4-k1-oncard" role="tablist" aria-label="Seções">
           {TABS.map((t) => {
-            const Icon = t.icon;
+            const Icon = TAB_ICONS_D4[t.id];
             const active = tab === t.id;
             return (
               <button

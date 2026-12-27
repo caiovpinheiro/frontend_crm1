@@ -13,6 +13,9 @@ import {
 } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
+import { D4State, type D4StateKind } from "@/components/crm/d4";
+import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { NavRail } from "@/components/crm/nav-rail";
 import { PageHeader } from "@/components/crm/page-header";
 
@@ -67,6 +70,7 @@ export default function WidgetRunnerClientPage({ slug, navRail }: WidgetRunnerPr
     canFetch,
   );
 
+  const d4 = useUiD4Active();
   const isLoading = widgetsQuery.isLoading || (isPartner && widget?.installed && ssoQuery.isLoading);
   const error =
     widgetsQuery.error ||
@@ -76,7 +80,19 @@ export default function WidgetRunnerClientPage({ slug, navRail }: WidgetRunnerPr
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       {navRail ?? <NavRail />}
 
-      <main className="flex min-w-0 flex-col gap-4 overflow-hidden">
+      <main className={d4 ? "d4-tk-page d4-k1-wr-page min-w-0 overflow-hidden" : "flex min-w-0 flex-col gap-4 overflow-hidden"}>
+        {d4 ? (
+          <D4PageHeader
+            as="header"
+            title={widget?.name ?? "Widget"}
+            subtitle={
+              widget?.ownerType === "PARTNER" && widget.partnerName
+                ? `Por ${widget.partnerName}`
+                : widget?.category ?? (isLoading ? "Abrindo widget…" : undefined)
+            }
+            back={{ href: "/widgets", label: "Widgets" }}
+          />
+        ) : (
         <PageHeader
           icon={<IconLayoutGrid size={22} />}
           title={widget?.name ?? "Widget"}
@@ -86,47 +102,56 @@ export default function WidgetRunnerClientPage({ slug, navRail }: WidgetRunnerPr
               : widget?.category ?? "Abrindo widget..."
           }
         />
+        )}
 
-        <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)]">
+        <section className={d4 ? "d4-scard d4-k1-wr-box" : "flex min-h-0 flex-1 flex-col overflow-hidden rounded-[var(--radius-xl)] border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)]"}>
           {isLoading ? (
-            <CenteredState icon={<IconLoader2 className="size-6 animate-spin" />}>
+            <CenteredState d4={d4} icon={<IconLoader2 className="size-6 animate-spin" />}>
               Carregando widget…
             </CenteredState>
           ) : !widget ? (
-            <CenteredState icon={<IconAlertTriangle className="size-6" />} tone="danger">
+            <CenteredState d4={d4} icon={<IconAlertTriangle className="size-6" />} tone="danger">
               Widget não encontrado ou indisponível.
             </CenteredState>
           ) : !widget.installed ? (
-            <CenteredState icon={<IconAlertTriangle className="size-6" />} tone="danger">
+            <CenteredState d4={d4} icon={<IconAlertTriangle className="size-6" />} tone="danger">
               Este widget não está instalado nesta organização.
             </CenteredState>
           ) : widget.disabled ? (
-            <CenteredState icon={<IconAlertTriangle className="size-6" />} tone="danger">
+            <CenteredState d4={d4} icon={<IconAlertTriangle className="size-6" />} tone="danger">
               {widget.disabledReason ?? "Widget temporariamente indisponível."}
             </CenteredState>
           ) : isInternal && !INTERNAL_ROUTES[widget.slug] ? (
-            <CenteredState icon={<IconAlertTriangle className="size-6" />}>
+            <CenteredState d4={d4} icon={<IconAlertTriangle className="size-6" />}>
               Widget interno sem rota dedicada — abra a partir do menu.
             </CenteredState>
           ) : isInternal ? (
-            <CenteredState icon={<IconLoader2 className="size-6 animate-spin" />}>
+            <CenteredState d4={d4} icon={<IconLoader2 className="size-6 animate-spin" />}>
               Redirecionando…
             </CenteredState>
           ) : error ? (
             <CenteredState
+              d4={d4}
               icon={<IconAlertTriangle className="size-6" />}
               tone="danger"
               actions={
+                d4 ? (
+                  <button type="button" className="d4-btn d4-k1-primary" onClick={() => void ssoQuery.refetch()}>
+                    Tentar de novo
+                  </button>
+                ) : (
                 <Button size="sm" variant="ghost" onClick={() => ssoQuery.refetch()}>
                   <IconRefresh className="size-3.5" />
                   Tentar novamente
                 </Button>
+                )
               }
             >
               {error.message || "Falha ao carregar widget."}
             </CenteredState>
           ) : ssoQuery.data ? (
             <SafePartnerIframe
+              d4={d4}
               slug={widget.slug}
               title={widget.name}
               iframeUrl={ssoQuery.data.iframeUrl}
@@ -134,7 +159,7 @@ export default function WidgetRunnerClientPage({ slug, navRail }: WidgetRunnerPr
               onRetry={() => ssoQuery.refetch()}
             />
           ) : (
-            <CenteredState icon={<IconLoader2 className="size-6 animate-spin" />}>
+            <CenteredState d4={d4} icon={<IconLoader2 className="size-6 animate-spin" />}>
               Preparando contexto seguro…
             </CenteredState>
           )}
@@ -158,6 +183,7 @@ function buildIframeUrl(iframeUrl: string, token: string): string {
 }
 
 interface SafePartnerIframeProps {
+  d4?: boolean;
   slug: string;
   title: string;
   iframeUrl: string;
@@ -178,7 +204,7 @@ interface SafePartnerIframeProps {
  * (X-Frame-Options/CSP). Por isso o unico sinal confiavel eh ausencia de
  * `load` apos o timeout.
  */
-function SafePartnerIframe({ slug, title, iframeUrl, token, onRetry }: SafePartnerIframeProps) {
+function SafePartnerIframe({ d4 = false, slug, title, iframeUrl, token, onRetry }: SafePartnerIframeProps) {
   const [phase, setPhase] = useState<"loading" | "ready" | "timeout" | "error">("loading");
   const [reloadKey, setReloadKey] = useState(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -261,6 +287,57 @@ function SafePartnerIframe({ slug, title, iframeUrl, token, onRetry }: SafePartn
     onRetry();
   }, [onRetry]);
 
+  if (d4) {
+    return (
+      <div className="d4-k1-wr-frame">
+        {phase === "loading" ? (
+          <div className="d4-k1-wr-over">
+            <D4State kind="loading" title="Carregando aplicativo…" />
+          </div>
+        ) : null}
+        {phase === "timeout" || phase === "error" ? (
+          <div className="d4-k1-wr-over">
+            <D4State
+              kind="error"
+              title={phase === "timeout" ? "O aplicativo demorou muito para responder" : "Não foi possível carregar o aplicativo"}
+              text={
+                phase === "timeout"
+                  ? "Pode ser que o servidor do parceiro esteja indisponível ou bloqueando ser embedado."
+                  : "Verifique sua conexão ou tente novamente em alguns instantes."
+              }
+              actions={
+                <>
+                  <button type="button" className="d4-btn d4-k1-primary" onClick={retry}>
+                    Tentar de novo
+                  </button>
+                  {allowedSrc ? (
+                    <button type="button" className="d4-btn" data-variant="ghost" onClick={openExternal}>
+                      <IconExternalLink aria-hidden />
+                      Abrir em nova aba
+                    </button>
+                  ) : null}
+                </>
+              }
+            />
+          </div>
+        ) : null}
+        {allowedSrc && src ? (
+          <iframe
+            key={iframeKey}
+            src={src}
+            title={title}
+            sandbox="allow-scripts allow-forms allow-same-origin allow-popups-to-escape-sandbox"
+            allow="clipboard-read; clipboard-write"
+            referrerPolicy="no-referrer"
+            onLoad={handleLoad}
+            onError={handleError}
+            className="d4-k1-wr-iframe"
+          />
+        ) : null}
+      </div>
+    );
+  }
+
   return (
     <div className="relative flex flex-1 flex-col overflow-hidden">
       {(phase === "loading") && (
@@ -321,16 +398,29 @@ function SafePartnerIframe({ slug, title, iframeUrl, token, onRetry }: SafePartn
 }
 
 function CenteredState({
+  d4 = false,
   children,
   icon,
   tone = "muted",
   actions,
 }: {
+  d4?: boolean;
   children: React.ReactNode;
   icon: React.ReactNode;
   tone?: "muted" | "danger";
   actions?: React.ReactNode;
 }) {
+  if (d4) {
+    // Na D4 o ícone vem do tipo do estado (carregando, erro ou vazio); o texto é o mesmo da clássica.
+    const text = typeof children === "string" ? children : String(children ?? "");
+    const spinning = tone !== "danger" && /…$/.test(text);
+    const kind: D4StateKind = tone === "danger" ? "error" : spinning ? "loading" : "empty";
+    return (
+      <div className="d4-k1-wr-state">
+        <D4State kind={kind} title={text} actions={actions} />
+      </div>
+    );
+  }
   const toneClass =
     tone === "danger" ? "text-[var(--color-danger-text)]" : "text-[var(--text-muted)]";
   return (
