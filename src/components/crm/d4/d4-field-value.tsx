@@ -178,6 +178,14 @@ export function d4FieldPlainText(type: string | null | undefined, value: string 
   return raw;
 }
 
+/** Texto do botão Copiar da linha (protótipo `D4C.btn`): Sim/Não não copia (`null`), link copia o endereço inteiro, o resto o texto da tela. */
+export function d4FieldCopyText(type: string | null | undefined, value: string | null | undefined): string | null {
+  const t = (type ?? "TEXT").toUpperCase();
+  if (t === "BOOLEAN") return null;
+  if (t === "URL") return (value ?? "").trim() || null;
+  return d4FieldPlainText(type, value);
+}
+
 /** Selo "Obrigatório" do campo obrigatório sem valor (protótipo `.badge[data-tone=warning]`). */
 export function D4FieldMissing() {
   return (

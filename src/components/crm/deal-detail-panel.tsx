@@ -36,7 +36,7 @@ import {
   d4FichaWide,
   type D4FichaBlockProps,
 } from "@/components/crm/d4/d4-ficha"
-import { D4FieldMissing, D4FieldValue, d4FieldTypeIcon } from "@/components/crm/d4/d4-field-value"
+import { D4FieldMissing, D4FieldValue, d4FieldCopyText, d4FieldTypeIcon } from "@/components/crm/d4/d4-field-value"
 import { D4DealCompanyName, D4DealNextAction, D4DealQuickActions } from "@/components/crm/d4-deal-actions"
 import { D4FormSkeleton, D4ListSkeleton, D4Skeleton } from "@/components/crm/d4/d4-skeleton"
 import { Row } from "@/components/crm/aside-row"
@@ -133,10 +133,11 @@ const SIDEBAR_TAB_ITEMS = [
     ),
   },
 ] as const
+// Protótipo (`.seg.b-ix-pseg`): Perfil | Produto só com texto.
 const D4_TAB_ITEMS = [
-  { value: "perfil", label: "Perfil", icon: <IconUser aria-hidden /> },
-  { value: "produto", label: "Produto", icon: <IconPackage aria-hidden /> },
-] as const satisfies readonly { value: SidebarTab; label: string; icon: React.ReactNode }[]
+  { value: "perfil", label: "Perfil" },
+  { value: "produto", label: "Produto" },
+] as const satisfies readonly { value: SidebarTab; label: string }[]
 import { ChatArea } from "./chat-area"
 import { type Message } from "./message-bubble"
 import { resolveHighlight, SEVERITY_COLORS, type HighlightSeverity } from "@/lib/highlight"
@@ -144,6 +145,7 @@ import { InlineFieldEditor } from "@/components/crm/fields/inline-field-editor"
 import { InlineNativeEditor } from "@/components/crm/fields/inline-native-editor"
 import { DealLostReasonD4 } from "@/components/crm/deal-lost-reason-field-d4"
 import { DealLostReasonField } from "@/components/crm/deal-lost-reason-field"
+import { D4TrackedBlock } from "@/components/crm/d4/d4-tracked-block"
 import {
   TrackedInfoSection,
   type TrackedAttribution,
@@ -1043,15 +1045,12 @@ export function DealDetailPanel({
         </D4FichaBlock>
         {/* Bloco próprio no desenho; abre e fecha com o Contato e segue ele ao arrastar. */}
         {contactSectionOpen && deal.contactId ? (
-          <div className="d4-ficha-blk d4-ficha-track">
-            <TrackedInfoSection
-              values={{ ...(deal.tracked ?? {}), ...trackedOverrides }}
-              contactId={deal.contactId}
-              invalidateKeys={contactInvalidateKeys}
-              compact={false}
-              onSaved={(key, v) => setTrackedOverrides((p) => ({ ...p, [key]: v }))}
-            />
-          </div>
+          <D4TrackedBlock
+            values={{ ...(deal.tracked ?? {}), ...trackedOverrides }}
+            contactId={deal.contactId}
+            invalidateKeys={contactInvalidateKeys}
+            onSaved={(key, v) => setTrackedOverrides((p) => ({ ...p, [key]: v }))}
+          />
         ) : null}
       </>
     )
@@ -1089,6 +1088,8 @@ export function DealDetailPanel({
             d4Pencil
             displayNode={shown}
             d4EmptyNode={required ? <D4FieldMissing /> : undefined}
+            d4CopyText={badge ? undefined : d4FieldCopyText((field as { type?: string }).type, currentValue)}
+            d4AddText={!crmOnly}
           />
         ) : empty ? (
           required ? <D4FieldMissing /> : <span className="d4-ficha-val d4-ficha-empty">Sem valor</span>
@@ -1198,7 +1199,7 @@ export function DealDetailPanel({
             }
           >
             {dealConfigOpen && resolvedDealConfig ? <div className="d4-ficha-config">{resolvedDealConfig}</div> : null}
-            <D4FichaMissingAlert labels={dealFieldsMissingD4} />
+            <D4FichaMissingAlert labels={dealFieldsMissingD4} variant={crmOnly ? "ix" : "side"} />
             {customFieldGroups.map((g) => {
               const list = <D4FichaFields>{g.fields.map(dealFieldRowD4)}</D4FichaFields>
               if (!g.title) return <div key={g.id}>{list}</div>

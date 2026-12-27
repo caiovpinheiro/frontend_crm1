@@ -32,6 +32,11 @@
 
 /* ── Cartão azul (`.b-dhero`): botões no topo (Voltar à esquerda; ⋯, fixar e Fechar à direita), título embaixo ── */
 .ui-d4 .d4-hero-tools { display: flex; align-items: center; gap: 2px; min-width: 0; margin: -6px -8px -6px 0; }
+/* Na ficha (Inbox e painel do Kanban), como `.b-dhero`: ⋯ e fixar 32×32 com ícone 20, Fechar 40×40, 12px entre eles, título 6px abaixo. */
+.ui-d4 .d4-ficha .d4-hero-tools { margin: 0 0 -6px; }
+.ui-d4 .d4-ficha .d4-hero-acts { gap: 12px; }
+.ui-d4 .d4-ficha .d4-hero-acts .d4-btn > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-ficha .d4-hero-acts .d4-btn[title="Fechar"] { width: 40px; height: 40px; }
 .ui-d4 .d4-hero-tools > .d4-hero-back { width: 32px; margin-left: -6px; padding: 0; }
 .ui-d4 .d4-hero-tools > .d4-hero-back:hover { color: var(--d4-hero-fg); }
 .ui-d4 .d4-hero-tools > .d4-hero-acts { margin-left: auto; }
@@ -63,21 +68,25 @@
 .ui-d4 .d4-ficha-item:last-child { padding-bottom: 0; }
 .ui-d4 .d4-ficha-item[data-dragging] > .d4-ficha-blk { box-shadow: var(--elev-4); }
 
-/* ── Bloco (`.blk`): branco do cartão com o fio do divisor, como já era (pedido do dono) ──
-   A cor dos blocos (Próxima ação, Negócio…) está só nesta regra: o protótipo `.blk` (d4.html l.814) usa
-   cinza-claro preenchido sem borda; se o dono escolher o cinza, troque aqui por
-   `background: var(--d-work); box-shadow: none;`. Inbox, Flow e página do negócio. */
-.ui-d4 .d4-ficha-blk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; padding: 14px; border: 0; border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--d-divider); }
-.ui-d4 .d4-ficha-blk-head { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 24px; }
+/* ── Bloco (`.blk`): cinza-claro preenchido, sem borda, como o protótipo (d4.html l.814) ──
+   Pedido do dono (26/12, com prints): cores iguais às do protótipo, no lugar dos blocos brancos de 18/12.
+   Células e controles dentro do bloco usam o branco do cartão (`--card`). Inbox, Flow e página do negócio. */
+.ui-d4 .d4-ficha-blk { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; padding: 14px; border: 0; border-radius: 16px; background: var(--d-work); box-shadow: none; }
+.ui-d4 .d4-ficha-blk .d4-btn:not([data-variant="icon"]) { background: var(--card); }
+.ui-d4 .d4-ficha-blk-head { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 18px; }
 .ui-d4 .d4-ficha-blk-head > h2 { display: flex; flex: 0 1 auto; align-items: center; gap: 8px; min-width: 0; margin: 0; color: var(--muted-foreground); font: 600 0.8125rem/1.125rem var(--font-sans); }
-.ui-d4 .d4-ficha-blk-head > h2 > button { display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 24px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ui-d4 .d4-ficha-blk-head > h2 > button { display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 18px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ui-d4 .d4-ficha-blk-head > h2 > button:hover { color: var(--foreground); }
 .ui-d4 .d4-ficha-blk-head > h2 > button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-ficha-ic { display: inline-flex; flex: none; }
 .ui-d4 .d4-ficha-ic > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-ficha-chev { flex: none; width: 14px; height: 14px; transform: rotate(-90deg); transition: transform var(--d-motion, 200ms); }
 .ui-d4 .d4-ficha-chev[data-open] { transform: none; }
-.ui-d4 .d4-ficha-blk-head > .d4-ficha-acts { margin-block: -4px; margin-right: -6px; }
+/* Cartões recolhidos só da D4 (Campos do contato, No site agora, Informação rastreada): ícone + título e o chevron no fim da linha. */
+.ui-d4 .d4-ficha-fold > .d4-ficha-blk-head > h2 { flex: 1 1 auto; }
+.ui-d4 .d4-ficha-fold > .d4-ficha-blk-head > h2 > button { flex: 1 1 auto; min-height: 32px; margin-block: -7px; }
+.ui-d4 .d4-ficha-fold .d4-ficha-chev { width: 16px; height: 16px; margin-left: auto; }
+.ui-d4 .d4-ficha-blk-head > .d4-ficha-acts { margin-block: -7px; margin-right: -6px; }
 .ui-d4 .d4-ficha-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
 .ui-d4 .d4-ficha-meta > span, .ui-d4 .d4-ficha-meta > button { min-height: 20px; padding: 2px 6px; border: 0; border-radius: var(--radius-pill); background: var(--d-field); color: var(--muted-foreground); font: 500 0.75rem/1rem var(--font-sans); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-ficha-meta > button { cursor: pointer; }
@@ -154,7 +163,7 @@
 /* ── Painel "Campos do negócio" (protótipo `.f1-sec.f1-sec-ix`, o mesmo na Inbox, no Flow e na página do negócio) ──
    Bloco tingido (--d-canvas, raio 16, 14 de padding); dentro, a caixa branca com as linhas de 61 px
    (6 + rótulo 16 + valor 32 + 6 + divisor 1). Cabeçalho sem seta: ícone, título e engrenagem. */
-.ui-d4 .d4-ficha-blk.d4-ficha-cf { background: var(--d-canvas); box-shadow: none; }
+.ui-d4 .d4-ficha-blk.d4-ficha-cf { background: var(--d-work); box-shadow: none; }
 .ui-d4 .d4-ficha-cf .d4-ficha-blk-head { min-height: 32px; gap: 8px; }
 .ui-d4 .d4-ficha-cf .d4-ficha-blk-head > h2 { flex: 1 1 auto; }
 /* Protótipo (`.blk h3 > :last-child { margin-left: auto }`): o título fica junto da engrenagem, o ícone à esquerda. */
@@ -170,7 +179,14 @@
 .ui-d4 .d4-ficha-cf .d4-ficha-fld-edit { margin: 0 0 0 auto; }
 .ui-d4 .d4-ficha-cf .d4-ficha-fld-edit[data-d4-add] { color: var(--primary-text); }
 .ui-d4 .d4-ficha-cf .d4-ficha-fld > dd .group > span[data-legend-measure] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: inherit; font: inherit; text-align: left; }
-.ui-d4 .d4-ficha-cf .d4-ficha-morebtn { margin-left: 0; }
+.ui-d4 .d4-ficha-cf .d4-ficha-morebtn { margin-left: 0; padding: 0 12px; font-weight: 500; }
+/* Protótipo `.f1-sec-ix .f1-add`: só o "+", 36px + 12px de cada lado; `.cp-btn`: Copiar redondo de 24px, à mostra com o mouse ou o foco na linha. */
+.ui-d4 .d4-ficha-cf .d4-ficha-fld-edit[data-d4-add] { width: 40px; }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld > dd .group button[aria-label="Copiar"] { width: 24px; height: 24px; margin: -2px 0; border-radius: var(--radius-pill); color: var(--muted-foreground); }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld > dd .group button[aria-label="Copiar"]:hover { background: color-mix(in oklab, var(--primary) 12%, transparent); color: var(--primary-text); }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld > dd .group button[aria-label="Copiar"]:focus-visible { opacity: 1; outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 1px; }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld:focus-within .group button[aria-label="Copiar"] { opacity: 1; }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld > dd .group button[aria-label="Copiar"] > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-ficha-alert { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--status-warning-soft); color: var(--foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-ficha-alert > svg { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--status-warning-fg); }
 .ui-d4 .d4-ficha-alert > span { min-width: 0; overflow-wrap: anywhere; }
@@ -190,6 +206,10 @@
 .ui-d4 .d4-ficha-cf-page .d4-ficha-fld > dt { gap: 0; font: 400 0.75rem/1rem var(--font-sans); }
 .ui-d4 .d4-ficha-cf-page .d4-ficha-fld > dd { font: 500 0.9375rem/1.375rem var(--font-sans); }
 .ui-d4 .d4-ficha-cf-page .d4-fv-opt { background: var(--card); }
+/* Página do negócio (protótipo `.f1-v` gap 8 e `.f1-add` com texto): "+ Adicionar valor" à direita de "Sem valor" ou do selo. */
+.ui-d4 .d4-ficha-cf-page .d4-ficha-fld > dd, .ui-d4 .d4-ficha-cf-page .d4-ficha-fld > dd > .group { gap: 8px; }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld-edit[data-d4-add-text] { display: inline-flex; align-items: center; width: auto; gap: 6px; padding: 0 12px; font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-ficha-cf .d4-ficha-fld-edit[data-d4-add-text] > svg { flex: none; }
 .ui-d4 .d4-ficha-fld-ic { display: inline-flex; flex: none; margin-right: 8px; }
 .ui-d4 .d4-ficha-fld-ic > svg { width: 16px; height: 16px; }
 /* Valor por tipo (d4-field-value.tsx; protótipo `.f1-bool`, `.f1-opt`, `.f1-link`, `.badge[data-tone=warning]`). */
@@ -209,17 +229,6 @@
 }
 
 /* ── Informação rastreada (tracked-info-section.tsx, mesma peça das duas interfaces) ── */
-.ui-d4 .d4-ficha-track > div { margin: 0; padding: 0; border: 0; }
-.ui-d4 .d4-ficha-track > div > button { align-items: center; margin: 0; padding: 0; border-radius: 6px; }
-.ui-d4 .d4-ficha-track > div > button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
-.ui-d4 .d4-ficha-track > div > button p { margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
-.ui-d4 .d4-ficha-track > div > button p:first-child { font: 600 0.8125rem/1.125rem var(--font-sans); }
-.ui-d4 .d4-ficha-track > div > button > span { color: var(--primary); font: 500 0.8125rem/1.125rem var(--font-sans); }
-.ui-d4 .d4-ficha-track > div > button + div { padding-top: 8px; }
-.ui-d4 .d4-ficha-track > div > button + div > div { border-color: var(--d-divider); }
-.ui-d4 .d4-ficha-track > div > button + div > div > span { color: var(--muted-foreground); font: var(--d-type-meta); overflow-wrap: anywhere; }
-.ui-d4 .d4-ficha-track > div > button + div > div > span + span { color: var(--foreground); font-weight: 500; }
-.ui-d4 .d4-ficha-track > div > button + div > p { color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); letter-spacing: 0; text-transform: none; }
 
 /* ── No site agora ── */
 .ui-d4 .d4-ficha-evs { display: grid; gap: 8px; min-width: 0; }
@@ -233,11 +242,24 @@
 
 /* ── Etiquetas no cartão azul ── */
 .ui-d4 .d4-ficha-tags { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+/* Bloco Tags da ficha: chips + o "+" (contato e conversa) no fim da linha. */
+.ui-d4 .d4-ficha-tags-empty { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-ficha-tags-add { display: inline-flex; gap: 4px; margin-left: auto; }
+/* "+" do protótipo (`.b-tg-add`): pílula 28×24 com ícone 16; no toque, 44px de área pelo ::after. */
+.ui-d4 .d4-ficha-tags-add .d4-btn.d4-ficha-tags-plus { position: relative; width: 28px; min-width: 0; height: 24px; min-height: 0; padding: 0; background: color-mix(in oklab, var(--foreground) 8%, transparent); box-shadow: none; color: var(--foreground); }
+.ui-d4 .d4-ficha-tags-add .d4-btn.d4-ficha-tags-plus:hover { background: color-mix(in oklab, var(--foreground) 16%, transparent); }
+.ui-d4 .d4-ficha-tags-add .d4-btn.d4-ficha-tags-plus > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-ficha-tags-add [data-d4-anchor] { width: 0; height: 24px; padding: 0; overflow: hidden; }
+/* Informação rastreada aberta: linhas rótulo/valor da lista clássica com as cores da ficha. */
+.ui-d4 .d4-ficha-track .d4-ficha-c > div > div { border-color: var(--d-divider); }
+.ui-d4 .d4-ficha-track .d4-ficha-c > div > div > span { color: var(--muted-foreground); font: var(--d-type-meta); overflow-wrap: anywhere; }
+.ui-d4 .d4-ficha-track .d4-ficha-c > div > div > span + span { color: var(--foreground); font-weight: 500; }
+.ui-d4 .d4-ficha-track .d4-ficha-c > div > p { color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); letter-spacing: 0; text-transform: none; }
 .ui-d4 .d4-ficha-tag-more { color: inherit; font: 600 0.75rem/1rem var(--font-sans); }
-.ui-d4 .d4-ficha-tag-add { display: inline-grid; flex: none; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-pill); background: color-mix(in oklab, currentColor 16%, transparent); color: inherit; cursor: pointer; }
+.ui-d4 .d4-ficha-tag-add { position: relative; display: inline-grid; flex: none; place-items: center; width: 28px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-pill); background: color-mix(in oklab, currentColor 16%, transparent); color: inherit; cursor: pointer; }
 .ui-d4 .d4-ficha-tag-add:hover { background: color-mix(in oklab, currentColor 26%, transparent); }
 .ui-d4 .d4-ficha-tag-add:focus-visible { outline: var(--focus-ring-width) solid currentColor; outline-offset: 2px; }
-.ui-d4 .d4-ficha-tag-add > svg { width: 14px; height: 14px; }
+.ui-d4 .d4-ficha-tag-add > svg { width: 16px; height: 16px; }
 
 /* ── Painel do negócio (Pipeline): grupo Produto, rodapé do bloco, motivo da perda e empresas ── */
 .ui-d4 .d4-ficha-group { position: relative; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
@@ -282,19 +304,21 @@
   .ui-d4 .d4-ficha-seg { height: 52px; }
   .ui-d4 .d4-ficha-bar .d4-ficha-seg > button { min-width: 44px; }
   .ui-d4 .d4-ficha-btn[data-variant="icon"] { min-width: 44px; min-height: 44px; }
-  .ui-d4 .d4-ficha-blk-head { min-height: 44px; margin-block: -10px; }
+  .ui-d4 .d4-ficha-blk-head { min-height: 44px; margin-block: -13px; }
   .ui-d4 .d4-ficha-blk-head > h2 > button { min-height: 44px; }
   .ui-d4 .d4-ficha-meta > button { min-width: 44px; min-height: 44px; }
   /* Sem passar o mouse no toque: a alça de arrastar aparece quando o bloco recebe foco (tocar nele), não sempre. */
-  .ui-d4 .d4-ficha-grip { width: 24px; height: 44px; margin-left: -12px; }
+  /* 24 − 12 − 18 + 6 (gap) = 0: o ícone do título fica na mesma coluna dos blocos sem alça. */
+  .ui-d4 .d4-ficha-grip { width: 24px; height: 44px; margin-left: -12px; margin-right: -18px; }
   .ui-d4 .d4-ficha-blk:focus-within .d4-ficha-grip { opacity: 1; }
-  .ui-d4 .d4-ficha-track > div > button { min-height: 44px; }
   .ui-d4 .d4-ficha-track button[aria-label^="Editar"] { min-width: 44px; min-height: 44px; }
   .ui-d4 .d4-ficha-kv button[aria-label="Copiar"] { width: 44px; height: 44px; margin: -12px -8px -12px -14px; opacity: 1; }
   .ui-d4 .d4-ficha-kv { row-gap: 8px; }
   .ui-d4 .d4-ficha-kv dd { margin: 0; }
   .ui-d4 .d4-ficha-kv dd .group > button[aria-label^="Editar"] { min-width: 44px; min-height: 44px; margin-block: -6px; }
-  .ui-d4 .d4-ficha-tag-add { width: 44px; height: 44px; }
+  /* Círculo do tamanho do protótipo (28×24); a área de toque de 44px vem do ::after. */
+  .ui-d4 .d4-ficha-tags-add .d4-btn.d4-ficha-tags-plus::after { content: ""; position: absolute; inset: -10px -8px; }
+  .ui-d4 .d4-ficha-tag-add::after { content: ""; position: absolute; inset: -10px -8px; }
   .ui-d4 .d4-co-acts > .d4-btn { min-height: 44px; }
   .ui-d4 .d4-ficha-lost > button:first-child, .ui-d4 .d4-ficha-back { min-height: 44px; }
   .ui-d4 .d4-ficha-group > .d4-ficha-grip { top: 6px; left: -6px; height: 44px; }
@@ -344,13 +368,48 @@
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-meta > span,
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-evs time,
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-evs li > p,
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-track > div > button + div > div > span,
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-track > div > button p { font-size: 12px; line-height: 16px; }
+.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-track .d4-ficha-c > div > div > span { font-size: 12px; line-height: 16px; }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-kv dd,
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-none { font-size: 14px; line-height: 20px; }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-fld > dd,
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-evs li,
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-track > div > button p:first-child,
-.ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-track > div > button > span,
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-evs > p { font-size: 13px; line-height: 18px; }
 .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-ficha-nx-t { font-size: 15px; line-height: 22px; }
+
+/* ── Lateral da Inbox como o protótipo (`ixDealAside`) ── */
+/* "Negócio": o título vai para a direita do ícone (`.blk h3 > :last-child { margin-left: auto }`). */
+.ui-d4 .d4-ficha-titend .d4-ficha-blk-head > h2 { flex: 1 1 auto; }
+.ui-d4 .d4-ficha-titend .d4-ficha-blk-head > h2 > span:last-child { margin-left: auto; }
+/* "Score de engajamento" sem a nota na API: texto "Dado pendente" e a barra (`.meter`) vazia e desligada. */
+.ui-d4 .d4-ficha-score { display: grid; gap: 6px; min-width: 0; }
+.ui-d4 .d4-ficha-meter { display: block; min-width: 40px; height: 6px; border-radius: var(--radius-pill); background: var(--d-chart-fill); overflow: hidden; opacity: 0.6; }
+.ui-d4 .d4-ficha-meter > span { display: block; width: 0; height: 100%; }
+/* "Arquivos" (protótipo `.c2-alist`/`.c2-arow`, d4-dl.css). */
+.ui-d4 .d4-ficha-flist { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-ficha-frow { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 6px 2px 6px 6px; border-radius: 12px; }
+.ui-d4 .d4-ficha-frow:hover { background: color-mix(in oklab, var(--foreground) 5%, transparent); }
+.ui-d4 .d4-ficha-ftile { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 .d4-ficha-ftile > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-ficha-fplay { display: grid; flex: none; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--primary); color: var(--primary-foreground); cursor: pointer; }
+.ui-d4 .d4-ficha-fplay > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-ficha-fmain { display: grid; flex: 1; gap: 2px; min-width: 0; border-radius: 8px; color: var(--foreground); text-decoration: none; }
+.ui-d4 .d4-ficha-fmain > strong { overflow: hidden; font: 600 0.8125rem/1.25rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-ficha-fmain > span:not(.d4-sr) { overflow: hidden; color: var(--muted-foreground); font: var(--d-type-meta); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-ficha-fplay:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-ficha-fmain:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-ficha-frow > .d4-btn { flex: none; width: 32px; height: 32px; padding: 0; background: transparent; box-shadow: none; color: var(--foreground); }
+.ui-d4 .d4-ficha-frow > .d4-btn > svg { width: 16px; height: 16px; }
+/* Contagem do Arquivos: `.meta.num` do protótipo (12/16, peso normal). */
+.ui-d4 .d4-ficha .d4-ficha-files .d4-ficha-num { padding-right: 0; font: var(--d-type-meta); font-variant-numeric: tabular-nums; }
+/* "Abrir ficha completa ›": botão fantasma no fim da lateral (protótipo `.btn.btn-ghost`). */
+.ui-d4 a.d4-btn.d4-ficha-full { align-self: center; gap: 6px; height: 40px; padding: 0 16px; background: transparent; box-shadow: none; color: var(--foreground); text-decoration: none; }
+.ui-d4 a.d4-btn.d4-ficha-full:hover { background: var(--d-chrome-hover); }
+.ui-d4 a.d4-btn.d4-ficha-full > svg { width: 16px; height: 16px; }
+@media (pointer: coarse), (max-width: 760px) {
+  .ui-d4 .d4-ficha-frow > .d4-btn { width: 44px; height: 44px; }
+  .ui-d4 a.d4-btn.d4-ficha-full { height: 44px; }
+}
+/* Toque (protótipo `.cp-btn` em `hover: none`): o Copiar da linha de campo fica sempre à mostra. */
+@media (hover: none) {
+  .ui-d4 .d4-ficha-cf .d4-ficha-fld > dd .group button[aria-label="Copiar"] { opacity: 1; }
+}

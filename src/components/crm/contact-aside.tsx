@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import Link from "next/link"
 import {
   DragDropContext,
   Droppable,
@@ -36,7 +37,7 @@ import {
   d4FilledSummary,
   type D4FichaBlockProps,
 } from "@/components/crm/d4/d4-ficha"
-import { D4FieldMissing, D4FieldValue } from "@/components/crm/d4/d4-field-value"
+import { D4FieldMissing, D4FieldValue, d4FieldCopyText } from "@/components/crm/d4/d4-field-value"
 import { D4DealCompanyName, D4DealNextAction, D4DealQuickActions } from "@/components/crm/d4-deal-actions"
 import { Row } from "@/components/crm/aside-row"
 import { CopyValueButton } from "@/components/crm/copy-value-button"
@@ -79,6 +80,7 @@ import { resolveHighlight, SEVERITY_COLORS, type HighlightSeverity } from "@/lib
 import { InlineFieldEditor } from "@/components/crm/fields/inline-field-editor"
 import { InlineNativeEditor } from "@/components/crm/fields/inline-native-editor"
 import { TrackedInfoSection } from "@/components/crm/tracked-info-section"
+import { D4TrackedBlock } from "@/components/crm/d4/d4-tracked-block"
 import { formatPhoneDisplay } from "@/lib/phone"
 import { DealProductsSection } from "@/components/pipeline/deal-detail/sidebar"
 import { DealCompaniesSection } from "@/components/pipeline/deal-detail/deal-companies-section"
@@ -203,6 +205,8 @@ interface ContactAsideProps {
    *  separado abaixo de tagsNode, com label "Tags do contato". Quando
    *  ausente, o bloco nao aparece (compat com clientes legados). */
   contactTagsNode?: React.ReactNode
+  /** Nova interface: linha única de chips (contato + conversa) com o "+"; substitui as duas bandejas. */
+  d4TagsNode?: React.ReactNode
   collapsed?: boolean
   onToggleCollapse?: () => void
   /** Slot legado — mantido por compatibilidade. Preferir os dois abaixo. */
@@ -221,6 +225,8 @@ interface ContactAsideProps {
   fieldConfigSlot?: React.ReactNode
   /** Painel "No site agora" (webchat v2): fixo abaixo do hero, fora das abas. */
   siteContextNode?: React.ReactNode
+  /** Só na nova interface (D4): bloco "Arquivos" da conversa (protótipo `D4C2.filesBlk`), entre os campos do negócio e as Tags. */
+  filesNode?: React.ReactNode
   /** Canal da conversa (`whatsapp`, `webchat`…): selo do avatar na nova interface. */
   channel?: string | null
 }
@@ -280,10 +286,11 @@ const ASIDE_TAB_ITEMS = [
   },
 ] as const
 
+// Protótipo (`.seg.b-ix-pseg`): Perfil | Produto só com texto.
 const D4_TAB_ITEMS = [
-  { value: "perfil", label: "Perfil", icon: <IconUser aria-hidden /> },
-  { value: "produto", label: "Produto", icon: <IconPackage aria-hidden /> },
-] as const satisfies readonly { value: AsideTab; label: string; icon: React.ReactNode }[]
+  { value: "perfil", label: "Perfil" },
+  { value: "produto", label: "Produto" },
+] as const satisfies readonly { value: AsideTab; label: string }[]
 
 // ─────────────────────────────────────────────────────────────────
 // Constants / helpers
@@ -831,7 +838,9 @@ export function ContactAside({
   fieldConfigSlot, // legado
   headerActionsNode,
   contactTagsNode,
+  d4TagsNode,
   siteContextNode,
+  filesNode,
   channel,
 }: ContactAsideProps) {
   const d4 = useUiD4Active()
@@ -887,8 +896,6 @@ export function ContactAside({
   // D4: um negócio fica sempre aberto no cartão azul, então os campos dele já vêm abertos (protótipo).
   const [dealFieldsSectionOpen, setDealFieldsSectionOpen] = useState(() => d4 || deals.length < 2)
   const [productsSectionOpen, setProductsSectionOpen] = useState(true)
-  // D4: Tags (do contato e da conversa) ficam no fim da ficha, recolhidas.
-  const [tagsSectionOpen, setTagsSectionOpen] = useState(false)
   // D4: "Mais N campos" do bloco Campos do negócio (campos fora do painel da Inbox).
   const [dealFieldsMoreOpen, setDealFieldsMoreOpen] = useState(false)
 
@@ -904,7 +911,6 @@ export function ContactAside({
     setDealFieldsSectionOpen(d4 || deals.length < 2)
     setDealFieldsMoreOpen(false)
     setContactFieldsOpen(false)
-    setTagsSectionOpen(false)
     setNativeValues({})
     setTrackedOverrides({})
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reset só quando muda o conjunto de deals
@@ -1113,8 +1119,7 @@ export function ContactAside({
       <D4FichaBlock
         title="Dados"
         icon={<IconId />}
-        open={contactSectionOpen}
-        onToggle={() => setContactSectionOpen((v) => !v)}
+        // Protótipo `.blk` "Dados": ícone + título, sem recolher.
         dragHandleProps={dragHandleProps}
         // Protótipo: sem #número e sem lápis no título. O número do contato foi para "Campos do contato";
         // Telefone e E-mail seguem editáveis ao clicar no valor (o lápis só deixava o ícone sempre à mostra).
@@ -1126,19 +1131,26 @@ export function ContactAside({
             formatDisplay: (v) => formatPhoneDisplay(v),
           })}
           {nativeRow("email", "E-mail", contact.email, "Adicionar e-mail", { wide: true, inputType: "email" })}
-          {contact.assignee?.trim() ? (
-            // Este é o responsável pela CONVERSA (o da pílula do cabeçalho). O "Responsável" do cartão
-            // azul é outro campo: o dono do negócio. Rótulo igual ao protótipo ("Responsável").
-            <D4FichaRow label="Responsável">
-              {/* Protótipo: o nome curto; o completo fica na dica. */}
+          {/* Este é o responsável pela CONVERSA (o da pílula do cabeçalho). O "Responsável" do cartão
+              azul é outro campo: o dono do negócio. Protótipo: Responsável | Etapa sempre lado a lado. */}
+          <D4FichaRow label="Responsável" empty={!contact.assignee?.trim()}>
+            {contact.assignee?.trim() ? (
+              /* Protótipo: o nome curto; o completo fica na dica. */
               <span title={contact.assignee}>{firstNameD4(contact.assignee.replace(/ \(IA\)$/, "")) || contact.assignee}</span>
-            </D4FichaRow>
-          ) : null}
+            ) : (
+              "Sem responsável"
+            )}
+          </D4FichaRow>
           {activeDeal?.stageName ? <D4FichaRow label="Etapa">{activeDeal.stageName}</D4FichaRow> : null}
           {/* Protótipo: "Score de engajamento N de 100" com barra. A API não devolve essa nota
-              (leadScore é outra conta e passa de 100): fica a linha com "dado pendente". */}
+              (leadScore é outra conta e passa de 100): a barra fica vazia e desligada, com "Dado pendente". */}
           <D4FichaRow label="Score de engajamento" wide empty>
-            dado pendente
+            <span className="d4-ficha-score">
+              <span>Dado pendente</span>
+              <span className="d4-ficha-meter" role="meter" aria-label="Score de engajamento" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} aria-valuetext="Dado pendente" data-off="">
+                <span />
+              </span>
+            </span>
           </D4FichaRow>
         </D4FichaList>
       </D4FichaBlock>
@@ -1223,6 +1235,7 @@ export function ContactAside({
       <D4FichaBlock
         title="Campos do contato"
         icon={<IconUser />}
+        className="d4-ficha-fold"
         summary={d4FilledSummary(contactFieldsFilled, contactFieldsTotal)}
         open={contactFieldsOpen}
         onToggle={() => setContactFieldsOpen((v) => !v)}
@@ -1317,6 +1330,7 @@ export function ContactAside({
               d4Pencil
               displayNode={shown}
               d4EmptyNode={required ? <D4FieldMissing /> : undefined}
+              d4CopyText={badge ? undefined : d4FieldCopyText(f.type, f.value)}
             />
           ) : empty ? (
             required ? <D4FieldMissing /> : <span className="d4-ficha-val d4-ficha-empty">Sem valor</span>
@@ -1339,37 +1353,39 @@ export function ContactAside({
       !sectionHiddenMap["campos-negocio"] &&
       (resolvedDealPanelFields.length > 0 || extraDealFields.length > 0 || !!resolvedDealConfig)
 
-    // Protótipo `ixDealAside`: bloco "Negócio" com Valor, Criado em, Origem e Canal em duas colunas.
+    // Protótipo `ixDealAside`: bloco "Negócio" com Valor | Criado em e Origem | Canal em duas colunas; o título
+    // fica à direita do ícone (`.blk h3 > :last-child` empurrado). O #número já está no cartão azul, logo acima
+    // ("#2001 · funil · etapa"). Empresa e Departamento (só da D4) vêm depois das quatro linhas do protótipo.
     const dealInfoBlock = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) =>
       activeDeal ? (
-        <D4FichaBlock
-          title="Negócio"
-          icon={<IconBriefcase />}
-          actions={activeDeal.number != null ? <span className="d4-ficha-num">#{activeDeal.number}</span> : undefined}
-          dragHandleProps={dragHandleProps}
-        >
+        <D4FichaBlock title="Negócio" icon={<IconBriefcase />} className="d4-ficha-titend" dragHandleProps={dragHandleProps}>
           <D4FichaList view={view}>
             <D4FichaRow label="Valor" empty={!(activeDeal.value && activeDeal.value > 0)}>
               {activeDeal.value && activeDeal.value > 0 ? formatBrlD4(activeDeal.value) : "Sem valor definido"}
             </D4FichaRow>
-            <D4FichaRow label="Empresa">
-              <D4DealCompanyName dealId={activeDeal.id} />
+            <D4FichaRow label="Criado em" empty={!formatCalendarDateD4(activeDeal.createdAt ?? "")}>
+              {(activeDeal.createdAt && formatCalendarDateD4(activeDeal.createdAt)) || "—"}
             </D4FichaRow>
-            {activeDeal.createdAt && formatCalendarDateD4(activeDeal.createdAt) ? (
-              <D4FichaRow label="Criado em">{formatCalendarDateD4(activeDeal.createdAt)}</D4FichaRow>
-            ) : null}
-            {activeDeal.origin ? <D4FichaRow label="Origem">{activeDeal.origin}</D4FichaRow> : null}
-            {contact.connection ? (
+            <D4FichaRow label="Origem" empty={!activeDeal.origin}>
+              {activeDeal.origin || "Sem origem"}
+            </D4FichaRow>
+            {contact.connection || channel ? (
               <D4FichaRow label="Canal">
                 {/* Protótipo `b-chan`: selo redondo do canal + nome do canal; a conta conectada embaixo, em cinza. */}
-                <span className="d4-ficha-chan" title={`Conversando por ${formatConnectionLabel(contact.connection)}`}>
-                  {contact.connection.type || channel ? (
-                    <D4ChannelChip channel={(contact.connection.type || channel) as string} variant="logo" />
+                <span
+                  className="d4-ficha-chan"
+                  title={contact.connection ? `Conversando por ${formatConnectionLabel(contact.connection)}` : undefined}
+                >
+                  {contact.connection?.type || channel ? (
+                    <D4ChannelChip channel={(contact.connection?.type || channel) as string} variant="logo" />
                   ) : null}
-                  <span className="d4-ficha-chan-acc">{formatConnectionShort(contact.connection)}</span>
+                  {contact.connection ? <span className="d4-ficha-chan-acc">{formatConnectionShort(contact.connection)}</span> : null}
                 </span>
               </D4FichaRow>
             ) : null}
+            <D4FichaRow label="Empresa">
+              <D4DealCompanyName dealId={activeDeal.id} />
+            </D4FichaRow>
             {activeDeal.departmentName ? <D4FichaRow label="Departamento">{activeDeal.departmentName}</D4FichaRow> : null}
           </D4FichaList>
         </D4FichaBlock>
@@ -1467,22 +1483,35 @@ export function ContactAside({
     )
 
     const tagsBlock =
-      activeTab === "perfil" && (contactTagsNode || tagsNode) ? (
-        <D4FichaBlock title="Tags" icon={<IconTags />} open={tagsSectionOpen} onToggle={() => setTagsSectionOpen((v) => !v)}>
-          <D4FichaList view={view}>
-            {contactTagsNode ? (
-              <D4FichaRow label="Do contato" wide>
-                {contactTagsNode}
-              </D4FichaRow>
-            ) : null}
-            {tagsNode ? (
-              <D4FichaRow label="Da conversa" wide>
-                {tagsNode}
-              </D4FichaRow>
-            ) : null}
-          </D4FichaList>
+      activeTab === "perfil" && (d4TagsNode || contactTagsNode || tagsNode) ? (
+        // Protótipo `.blk` "Tags": ícone + título e os chips numa linha, com o "+".
+        <D4FichaBlock title="Tags" icon={<IconTags />}>
+          {d4TagsNode ?? (
+            <D4FichaList view={view}>
+              {contactTagsNode ? (
+                <D4FichaRow label="Do contato" wide>
+                  {contactTagsNode}
+                </D4FichaRow>
+              ) : null}
+              {tagsNode ? (
+                <D4FichaRow label="Da conversa" wide>
+                  {tagsNode}
+                </D4FichaRow>
+              ) : null}
+            </D4FichaList>
+          )}
         </D4FichaBlock>
       ) : null
+
+    const trackedBlock = (
+      <D4TrackedBlock
+        values={{ ...(contact.tracked ?? {}), ...trackedOverrides }}
+        contactId={contact.contactId}
+        editMode={contactEditMode}
+        invalidateKeys={contactInvalidateKeys}
+        onSaved={(key, v) => setTrackedOverrides((p) => ({ ...p, [key]: v }))}
+      />
+    )
 
     return (
       <aside
@@ -1586,21 +1615,19 @@ export function ContactAside({
                 )}
               </Droppable>
             </DragDropContext>
-            {/* Depois dos blocos do negócio, recolhidos: Campos do contato, No site agora, Tags e Informação rastreada. */}
+            {/* Protótipo (`ixDealAside`, `parts.tail`): depois dos campos do negócio, Arquivos, Tags e "Abrir ficha completa".
+                Campos do contato, No site agora e Informação rastreada não existem no protótipo: ficam depois de Tags,
+                recolhidos, e o link da ficha fecha a lateral. */}
+            {activeTab === "perfil" ? filesNode : null}
+            {tagsBlock}
             {showContactExtras ? contactFieldsBlock : null}
             {siteContextNode}
-            {tagsBlock}
-            {showContactExtras ? (
-              <div className="d4-ficha-blk d4-ficha-track">
-                <TrackedInfoSection
-                  values={{ ...(contact.tracked ?? {}), ...trackedOverrides }}
-                  contactId={contact.contactId}
-                  editMode={contactEditMode}
-                  invalidateKeys={contactInvalidateKeys}
-                  compact={false}
-                  onSaved={(key, v) => setTrackedOverrides((p) => ({ ...p, [key]: v }))}
-                />
-              </div>
+            {showContactExtras ? trackedBlock : null}
+            {activeTab === "perfil" && contact.contactId ? (
+              <Link className="d4-btn d4-ficha-full" href={`/contacts/${encodeURIComponent(contact.contactId)}`}>
+                <span>Abrir ficha completa</span>
+                <IconChevronRight aria-hidden />
+              </Link>
             ) : null}
             {tabbedSections.length === 0 && !tagsBlock ? (
               <D4State
