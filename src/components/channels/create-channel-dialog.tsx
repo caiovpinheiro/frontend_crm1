@@ -24,6 +24,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { useFacebookLogin } from "@/hooks/use-facebook-login";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { ChannelChoiceListD4 } from "./channel-choice-d4";
+
+/** Cor do ícone na lista da nova interface (`.d4-cj-ch-ic[data-d4-channel]`). */
+const D4_CHANNEL: Record<string, string> = {
+  WHATSAPP: "whatsapp",
+  INSTAGRAM: "instagram",
+  FACEBOOK: "instagram",
+  EMAIL: "email",
+  WEBCHAT: "webchat",
+};
 
 type Step = 1 | 2 | 3;
 
@@ -95,6 +106,7 @@ export function CreateChannelDialog({
   onCreated,
 }: CreateChannelDialogProps) {
   const [step, setStep] = useState<Step>(1);
+  const d4 = useUiD4Active();
   const [channelType, setChannelType] = useState<ChannelType | null>(null);
   const [provider, setProvider] = useState<ChannelProvider | null>(null);
   const [name, setName] = useState("");
@@ -566,7 +578,7 @@ export function CreateChannelDialog({
     channelType === "WHATSAPP" && effectiveProvider === "META_CLOUD_API";
 
   const sheetFooter = (
-    <div className="flex w-full flex-wrap items-center gap-2">
+    <div className={cn("flex w-full flex-wrap items-center gap-2", d4 && "d4-cj-chcfg")}>
       {step > 1 ? (
         <Button
           type="button"
@@ -647,14 +659,35 @@ export function CreateChannelDialog({
       open={open}
       onOpenChange={handleOpenChange}
       busy={submitting}
-      size="xl"
-      icon={<Sparkles className="size-5 text-[var(--brand-primary)]" />}
-      title="Novo canal"
-      description={stepDescription}
+      size={d4 ? "md" : "xl"}
+      icon={d4 ? undefined : <Sparkles className="size-5 text-[var(--brand-primary)]" />}
+      title={d4 ? "Adicionar canal" : "Novo canal"}
+      description={
+        d4 && step === 1 ? "Escolha por onde seus clientes falam com a sua empresa." : stepDescription
+      }
       footer={sheetFooter}
     >
-        <div className="space-y-6">
-            {step === 1 ? (
+        <div className={cn("space-y-6", d4 && "d4-cj-chcfg")}>
+            {step === 1 && d4 ? (
+              <ChannelChoiceListD4
+                legend="Tipo de canal"
+                name="d4-channel-type"
+                value={channelType}
+                options={TYPES.map(({ type, label, description, icon: Icon }) => ({
+                  value: type,
+                  label,
+                  description,
+                  icon: <Icon />,
+                  channel: D4_CHANNEL[type],
+                }))}
+                onChange={(next) => {
+                  const type = next as ChannelType;
+                  setChannelType(type);
+                  if (type === "WEBCHAT") setProvider("WEBCHAT");
+                  else if (type !== "WHATSAPP") setProvider("META_CLOUD_API");
+                }}
+              />
+            ) : step === 1 ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 {TYPES.map(({ type, label, description, icon: Icon, cardClass }) => (
                   <button
@@ -694,7 +727,30 @@ export function CreateChannelDialog({
               </div>
             ) : null}
 
-            {step === 2 && channelType === "WHATSAPP" ? (
+            {step === 2 && channelType === "WHATSAPP" && d4 ? (
+              <ChannelChoiceListD4
+                legend="Como conectar o WhatsApp"
+                name="d4-channel-provider"
+                value={provider}
+                options={[
+                  {
+                    value: "BAILEYS_MD",
+                    label: "WhatsApp por QR Code",
+                    description: "Qualquer número, lendo o código no celular. Sem templates nem verificação da Meta.",
+                    icon: <QrCode />,
+                    channel: "whatsapp",
+                  },
+                  {
+                    value: "META_CLOUD_API",
+                    label: "WhatsApp API oficial (Meta)",
+                    description: "Templates, selo de verificado e cobrança por conversa. Pede token e IDs do Meta Business.",
+                    icon: <MessageCircle />,
+                    channel: "whatsapp",
+                  },
+                ]}
+                onChange={(next) => setProvider(next as ChannelProvider)}
+              />
+            ) : step === 2 && channelType === "WHATSAPP" ? (
               <div className="grid gap-3">
                 <button
                   type="button"

@@ -1,6 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { D4Badge, type D4Tone } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { ChannelsCardsD4 } from "./channels-d4";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   IconBrandFacebook,
@@ -49,6 +52,7 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -101,6 +105,49 @@ const STATUS_LABEL: Record<string, string> = {
   CONNECTING: "Conectando",
   QR_READY: "Aguard. QR",
   FAILED: "Falha",
+};
+
+/** Nova interface: cabeçalho do Configurar como o protótipo ("Configurar <nome>", tipo · número). */
+function ChannelConfigHeadD4({ channel }: { channel: ApiChannel }) {
+  return (
+    <DialogHeader>
+      <DialogTitle>Configurar {channel.name}</DialogTitle>
+      <DialogDescription>
+        {TYPE_LABEL[channel.type] ?? channel.type}
+        {channel.phoneNumber ? ` · ${channel.phoneNumber}` : ""}
+      </DialogDescription>
+    </DialogHeader>
+  );
+}
+
+/** Nova interface: Provedor, Tipo e Criado em, que saíram do cartão para o Configurar. */
+function ChannelDetailsD4({ channel }: { channel: ApiChannel }) {
+  const d = new Date(channel.createdAt);
+  return (
+    <dl className="d4-cj-chdet" aria-label="Detalhes do canal">
+      <div>
+        <dt>Provedor</dt>
+        <dd>{PROVIDER_LABEL[channel.provider] ?? channel.provider}</dd>
+      </div>
+      <div>
+        <dt>Tipo</dt>
+        <dd>{TYPE_LABEL[channel.type] ?? channel.type}</dd>
+      </div>
+      <div>
+        <dt>Criado em</dt>
+        <dd className="d4-num">{Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString("pt-BR")}</dd>
+      </div>
+    </dl>
+  );
+}
+
+/** Nova interface: o selo de status é o `D4Badge` (contraste AA nos dois temas). */
+const STATUS_TONE_D4: Record<string, D4Tone> = {
+  CONNECTED: "success",
+  DISCONNECTED: "neutral",
+  CONNECTING: "warning",
+  QR_READY: "info",
+  FAILED: "danger",
 };
 
 const STATUS_PILL_CLASS: Record<string, string> = {
@@ -194,6 +241,7 @@ export default function SettingsChannelsPage({
   const queryClient = useQueryClient();
   const confirm = useConfirm();
   const slots = useSettingsHeaderSlots();
+  const d4 = useUiD4Active();
 
   // ─── Controlled / uncontrolled create dialog ─────────────────────────────
   const [metaNotice, setMetaNotice] = React.useState<string | null>(null);
@@ -242,6 +290,8 @@ export default function SettingsChannelsPage({
   const {
     data: channels = [],
     isLoading,
+    isFetching,
+    refetch,
     isError,
     error,
   } = useQuery({ queryKey: ["channels"], queryFn: fetchChannels });
@@ -526,13 +576,15 @@ export default function SettingsChannelsPage({
 
   React.useEffect(() => {
     if (!slots) return;
-    slots.setCenter(searchNode);
-    slots.setActions(actionsNode);
+    // Nova interface: a busca e o Filtrar ficam dentro do cartão "Canais".
+    slots.setCenter(d4 ? null : searchNode);
+    // Nova interface: o "Adicionar canal" fica no cabeçalho do cartão (protótipo).
+    slots.setActions(d4 ? null : actionsNode);
     return () => {
       slots.setCenter(null);
       slots.setActions(null);
     };
-  }, [slots, searchNode, actionsNode]);
+  }, [slots, searchNode, actionsNode, d4]);
 
   // ──────────────────────────────────────────────────────────────────────────
   // Render
@@ -551,7 +603,8 @@ export default function SettingsChannelsPage({
         </div>
       ) : null}
 
-      {/* ── KPI mini-dash ── */}
+      {/* ── KPI mini-dash (fora da nova interface: os filtros ficam no Filtrar) ── */}
+      {d4 ? null : (
       <KpiStrip aria-label="Indicadores de canais">
         <KpiCard
           label="Todos"
@@ -572,6 +625,7 @@ export default function SettingsChannelsPage({
           />
         ))}
       </KpiStrip>
+      )}
 
       {/* ── Error ── */}
       {isError ? (
@@ -590,6 +644,34 @@ export default function SettingsChannelsPage({
             />
           ))}
         </div>
+      ) : d4 ? (
+        // Nova interface: o cartão "Canais" do protótipo (d4-s2 Canais), mesmas ações.
+        <ChannelsCardsD4
+          all={channels}
+          channels={sorted}
+          toolbar={searchNode}
+          typeLabel={TYPE_LABEL}
+          typeIcon={TYPE_ICON}
+          statusLabel={STATUS_LABEL}
+          pendingId={
+            (connectMutation.isPending && connectMutation.variables) ||
+            (disconnectMutation.isPending && disconnectMutation.variables) ||
+            (deleteMutation.isPending && deleteMutation.variables) ||
+            null
+          }
+          refreshing={isFetching}
+          onRefresh={() => void refetch()}
+          onAdd={() => setCreateOpen(true)}
+          onClearFilters={() => {
+            setSearch("");
+            setStatusFilter("all");
+          }}
+          onConnect={handleConnect}
+          onQr={openQr}
+          onConfigure={openConfigure}
+          onDisconnect={(ch) => void handleDisconnect(ch)}
+          onDelete={(ch) => void handleDelete(ch)}
+        />
       ) : channels.length === 0 ? (
         /* ── Empty: no channels yet ── */
         <GlassCard
@@ -714,6 +796,11 @@ export default function SettingsChannelsPage({
 
                   {/* Status pill */}
                   <span>
+                    {d4 ? (
+                      <D4Badge tone={STATUS_TONE_D4[ch.status] ?? "neutral"}>
+                        {STATUS_LABEL[ch.status] ?? ch.status}
+                      </D4Badge>
+                    ) : (
                     <span
                       className={cn(
                         "inline-flex items-center rounded-full px-2 py-0.5 font-display text-[11px] font-bold",
@@ -723,6 +810,7 @@ export default function SettingsChannelsPage({
                     >
                       {STATUS_LABEL[ch.status] ?? ch.status}
                     </span>
+                    )}
                   </span>
 
                   {/* Telefone */}
@@ -833,10 +921,23 @@ export default function SettingsChannelsPage({
         }}
       >
         <DialogContent size="xl">
-          <DialogHeader>
-            <DialogTitle>Configurar Webchat</DialogTitle>
-          </DialogHeader>
-          {webchatChannel ? (
+          {d4 && webchatChannel ? (
+            <ChannelConfigHeadD4 channel={webchatChannel} />
+          ) : (
+            <DialogHeader>
+              <DialogTitle>Configurar Webchat</DialogTitle>
+            </DialogHeader>
+          )}
+          {d4 && webchatChannel ? <ChannelDetailsD4 channel={webchatChannel} /> : null}
+          {webchatChannel && d4 ? (
+            <div className="d4-cj-chcfg">
+              <WebchatConfigPanel
+                key={webchatChannel.id}
+                channel={webchatChannel}
+                onSaved={() => setWebchatChannel(null)}
+              />
+            </div>
+          ) : webchatChannel ? (
             <WebchatConfigPanel
               key={webchatChannel.id}
               channel={webchatChannel}
@@ -868,6 +969,9 @@ export default function SettingsChannelsPage({
         }}
       >
         <DialogContent size="lg">
+          {d4 && metaChannel ? (
+            <ChannelConfigHeadD4 channel={metaChannel} />
+          ) : (
           <DialogHeader>
             <DialogTitle>
               {metaChannel?.type === "INSTAGRAM"
@@ -877,7 +981,13 @@ export default function SettingsChannelsPage({
                   : "Configurar Meta Cloud API"}
             </DialogTitle>
           </DialogHeader>
-          {metaChannel ? (
+          )}
+          {d4 && metaChannel ? <ChannelDetailsD4 channel={metaChannel} /> : null}
+          {metaChannel && d4 ? (
+            <div className="d4-cj-chcfg">
+              <MetaConfigPanel channel={metaChannel} onSaved={() => setMetaChannel(null)} />
+            </div>
+          ) : metaChannel ? (
             <MetaConfigPanel channel={metaChannel} onSaved={() => setMetaChannel(null)} />
           ) : null}
           <DialogClose />
@@ -891,9 +1001,14 @@ export default function SettingsChannelsPage({
         }}
       >
         <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Configurar canal</DialogTitle>
-          </DialogHeader>
+          {d4 && simpleChannel ? (
+            <ChannelConfigHeadD4 channel={simpleChannel} />
+          ) : (
+            <DialogHeader>
+              <DialogTitle>Configurar canal</DialogTitle>
+            </DialogHeader>
+          )}
+          {d4 && simpleChannel ? <ChannelDetailsD4 channel={simpleChannel} /> : null}
           <div className="space-y-4 py-2">
             <div className="space-y-2">
               <Label htmlFor="simp-name">Nome</Label>
