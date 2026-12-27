@@ -14,9 +14,14 @@ import * as React from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import {
+  IconCheck,
+  IconEye,
+  IconEyeOff,
   IconKey as Key,
   IconLoader2 as Loader2,
+  IconLock as Lock,
   IconLogout as LogOut,
+  IconMinus,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
@@ -26,6 +31,8 @@ import { GlassCard } from "@/components/crm/glass-card";
 import { InputGlass } from "@/components/crm/input-glass";
 import { SwitchGlass } from "@/components/crm/switch-glass";
 import { Label } from "@/components/ui/label";
+import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
+import { FormDialog } from "@/components/ui/form-dialog";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { apiUrl } from "@/lib/api";
@@ -91,35 +98,13 @@ function Field({
   );
 }
 
-export function PasswordCard() {
+/**
+ * "Sair dos outros dispositivos" / "Sair de todos": `POST /api/me/sessions/revoke-all`
+ * com a confirmação. Usado no cartão de senha e em Sessões ativas (Segurança, nova interface).
+ */
+export function useRevokeSessions() {
   const { update } = useSession();
   const confirm = useConfirm();
-  const d4 = useUiD4Active();
-  const [currentPassword, setCurrentPassword] = React.useState("");
-  const [newPassword, setNewPassword] = React.useState("");
-  const [confirmPassword, setConfirmPassword] = React.useState("");
-  const [keepCurrent, setKeepCurrent] = React.useState(true);
-
-  const passwordMutation = useMutation({
-    mutationFn: () =>
-      runWithSessionRenewal(() => putPassword(currentPassword, newPassword), update),
-    onSuccess: ({ session }) => {
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-      if (session === "kept") {
-        toast.success("Senha alterada. As outras sessões foram encerradas.");
-      } else if (session === "lost") {
-        // A senha mudou, mas esta sessão não pôde ser mantida.
-        toast.success("Senha alterada. Entre novamente com a nova senha.");
-        void signOutToLogin();
-      } else {
-        toast.success("Senha atualizada");
-      }
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-
   const revokeMutation = useMutation({
     mutationFn: async (keep: boolean) => {
       if (!keep) {
@@ -147,17 +132,15 @@ export function PasswordCard() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const mismatch = confirmPassword.length > 0 && newPassword !== confirmPassword;
-  const tooShort = newPassword.length > 0 && newPassword.length < 8;
-  const busy = passwordMutation.isPending || revokeMutation.isPending;
-  const canSubmit =
-    currentPassword.length > 0 &&
-    newPassword.length >= 8 &&
-    newPassword === confirmPassword &&
-    !busy;
-
-  const handleRevoke = async () => {
-    if (busy) return;
+  // Nova interface: modelo 2 do protótipo (sessAllDialog), com o ícone de sair.
+  const d4 = useUiD4Active();
+  const [d4Ask, setD4Ask] = React.useState<{ keep: boolean } | null>(null);
+  const ask = async (keepCurrent: boolean) => {
+    if (revokeMutation.isPending) return;
+    if (d4) {
+      setD4Ask({ keep: keepCurrent });
+      return;
+    }
     const ok = await confirm({
       title: keepCurrent ? "Sair dos outros dispositivos?" : "Sair de todos os dispositivos?",
       description: keepCurrent
@@ -168,6 +151,267 @@ export function PasswordCard() {
     });
     if (ok) revokeMutation.mutate(keepCurrent);
   };
+  const dialog = d4 ? (
+    <ConfirmDialogD4
+      open={d4Ask !== null}
+      model2
+      destructive
+      icon={<LogOut size={24} stroke={2} />}
+      title={d4Ask?.keep === false ? "Sair de todos os dispositivos?" : "Sair dos outros dispositivos?"}
+      description={
+        d4Ask?.keep === false
+          ? "Todas as sessões serão encerradas, inclusive esta."
+          : "Você continua conectado neste dispositivo."
+      }
+      extra={<p className="d4-meta">Nesses dispositivos, será preciso entrar de novo com a senha.</p>}
+      confirmLabel="Encerrar sessões"
+      onCancel={() => setD4Ask(null)}
+      onConfirm={() => {
+        const keep = d4Ask?.keep ?? true;
+        setD4Ask(null);
+        revokeMutation.mutate(keep);
+      }}
+    />
+  ) : null;
+  return { ask, pending: revokeMutation.isPending, dialog };
+}
+
+/** Campo de senha da nova interface com o olho de mostrar/ocultar (protótipo `pwdField`). */
+function D4PwdInput({
+  id,
+  label,
+  value,
+  onChange,
+  autoComplete,
+  invalid,
+  describedBy,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  autoComplete: string;
+  invalid?: boolean;
+  describedBy?: string;
+}) {
+  const [visible, setVisible] = React.useState(false);
+  return (
+    <div className="d4-cj-pw">
+      <InputGlass
+        id={id}
+        type={visible ? "text" : "password"}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        autoComplete={autoComplete}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
+        required
+      />
+      <button
+        type="button"
+        className="d4-btn"
+        data-variant="icon"
+        aria-pressed={visible}
+        aria-label={`Mostrar ${label.toLowerCase()}`}
+        onClick={() => setVisible((v) => !v)}
+      >
+        {visible ? <IconEyeOff aria-hidden /> : <IconEye aria-hidden />}
+      </button>
+    </div>
+  );
+}
+
+const PWD_FORCA = ["Muito fraca", "Fraca", "Razoável", "Boa", "Forte"];
+
+/**
+ * Medidor e requisitos (protótipo `pwdMeter`). Só "8 caracteres ou mais" é
+ * obrigatório (a regra que o cliente já tinha); os outros são recomendação e
+ * não bloqueiam o envio.
+ */
+function D4PwdMeter({ value }: { value: string }) {
+  const rules: [boolean, string][] = [
+    [value.length >= 8, "8 caracteres ou mais"],
+    [/[a-z]/.test(value) && /[A-Z]/.test(value), "Letras maiúsculas e minúsculas"],
+    [/\d/.test(value), "Pelo menos um número"],
+    [/[^A-Za-z0-9]/.test(value), "Um símbolo, como ! ou #"],
+  ];
+  const score = rules.filter(([ok]) => ok).length;
+  const tone = score < 2 ? "danger" : score < 3 ? "warning" : "success";
+  return (
+    <div className="d4-cj-pwmeter" aria-live="polite">
+      <div className="d4-cj-meter" data-tone={tone}>
+        <span className="d4-progress" aria-hidden>
+          <span style={{ width: `${value ? Math.max(10, score * 25) : 0}%` }} />
+        </span>
+        <span className="d4-meta">{value ? `Força: ${PWD_FORCA[score]}` : "Digite a senha nova para ver a força"}</span>
+      </div>
+      <ul className="d4-cj-rules" aria-label="Requisitos da senha">
+        {rules.map(([ok, t], i) => (
+          <li key={t} data-ok={ok}>
+            {ok ? <IconCheck aria-hidden /> : <IconMinus aria-hidden />}
+            <span>
+              {t}
+              {i === 0 ? <span className="sr-only"> (obrigatório)</span> : null}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function PasswordCard({ d4Layout }: { d4Layout?: "security" } = {}) {
+  const { update } = useSession();
+  const d4 = useUiD4Active();
+  const revoke = useRevokeSessions();
+  const [dialogOpen, setDialogOpen] = React.useState(false);
+  const [currentPassword, setCurrentPassword] = React.useState("");
+  const [newPassword, setNewPassword] = React.useState("");
+  const [confirmPassword, setConfirmPassword] = React.useState("");
+  const [keepCurrent, setKeepCurrent] = React.useState(true);
+
+  const passwordMutation = useMutation({
+    mutationFn: () =>
+      runWithSessionRenewal(() => putPassword(currentPassword, newPassword), update),
+    onSuccess: ({ session }) => {
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setDialogOpen(false);
+      if (session === "kept") {
+        toast.success("Senha alterada. As outras sessões foram encerradas.");
+      } else if (session === "lost") {
+        // A senha mudou, mas esta sessão não pôde ser mantida.
+        toast.success("Senha alterada. Entre novamente com a nova senha.");
+        void signOutToLogin();
+      } else {
+        toast.success("Senha atualizada");
+      }
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const mismatch = confirmPassword.length > 0 && newPassword !== confirmPassword;
+  const tooShort = newPassword.length > 0 && newPassword.length < 8;
+  const busy = passwordMutation.isPending || revoke.pending;
+  const canSubmit =
+    currentPassword.length > 0 &&
+    newPassword.length >= 8 &&
+    newPassword === confirmPassword &&
+    !busy;
+
+  const handleRevoke = async () => {
+    if (busy) return;
+    await revoke.ask(keepCurrent);
+  };
+
+  if (d4 && d4Layout === "security") {
+    // Segurança da nova interface (protótipo d4-s1 `MAIN.seguranca`): cartão "Senha" com
+    // "Trocar senha", que abre a janela com o formulário. Sair dos outros dispositivos fica
+    // em Sessões ativas.
+    return (
+      <D4SettingsCard
+        className="d4-cj-pwdcard"
+        icon={Lock}
+        title="Senha"
+        meta={
+          <span title="Dado pendente: a data da última troca de senha ainda não está disponível.">
+            Última troca: dado pendente
+          </span>
+        }
+        actions={
+          <button type="button" className="d4-btn d4-cj-btn-soft" onClick={() => setDialogOpen(true)}>
+            <Key aria-hidden />
+            <span>Trocar senha</span>
+          </button>
+        }
+      >
+        <p className="d4-cj-muted">
+          Use uma senha só do Bwipo, com 8 caracteres ou mais. Ao trocar, as sessões nos outros dispositivos são
+          encerradas; esta continua.
+        </p>
+        <FormDialog
+          open={dialogOpen}
+          onOpenChange={(o) => {
+            if (!passwordMutation.isPending) setDialogOpen(o);
+          }}
+          busy={passwordMutation.isPending}
+          size="sm"
+          title="Trocar senha"
+          description="Você continua conectado neste dispositivo."
+          footer={
+            <>
+              <button type="button" className="d4-btn" data-variant="ghost" onClick={() => setDialogOpen(false)}>
+                Cancelar
+              </button>
+              <button type="submit" form="d4-password-form" className="d4-btn d4-btn-primary" disabled={!canSubmit}>
+                {passwordMutation.isPending ? <Loader2 className="animate-spin" aria-hidden /> : null}
+                Trocar senha
+              </button>
+            </>
+          }
+        >
+          <form
+            id="d4-password-form"
+            className="d4-sform"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (canSubmit) passwordMutation.mutate();
+            }}
+          >
+            <div className="d4-sfld">
+              <label htmlFor="current-password">Senha atual</label>
+              <D4PwdInput
+                id="current-password"
+                label="Senha atual"
+                value={currentPassword}
+                onChange={setCurrentPassword}
+                autoComplete="current-password"
+              />
+            </div>
+            <div className="d4-sfld">
+              <label htmlFor="new-password">Senha nova</label>
+              <D4PwdInput
+                id="new-password"
+                label="Senha nova"
+                value={newPassword}
+                onChange={setNewPassword}
+                autoComplete="new-password"
+                invalid={tooShort}
+              />
+              <D4PwdMeter value={newPassword} />
+            </div>
+            <div className="d4-sfld">
+              <label htmlFor="confirm-password">Repita a senha nova</label>
+              <D4PwdInput
+                id="confirm-password"
+                label="Repita a senha nova"
+                value={confirmPassword}
+                onChange={setConfirmPassword}
+                autoComplete="new-password"
+                invalid={mismatch}
+                describedBy={mismatch ? "confirm-password-h" : undefined}
+              />
+              {mismatch ? (
+                <p className="d4-shint" id="confirm-password-h" data-tone="danger">
+                  As senhas não coincidem.
+                </p>
+              ) : null}
+            </div>
+            {/* PUT /api/profile sempre encerra as outras sessões ao trocar a senha
+                (backend src/app/api/profile/route.ts, SV-1, linhas 205–208): marcada e travada. */}
+            <label className="d4-cj-checkline" title="O Bwipo sempre encerra as outras sessões">
+              <input type="checkbox" className="d4-check" checked disabled readOnly aria-describedby="d4-pw-out-h" />
+              <span>Sair dos outros dispositivos depois de trocar</span>
+            </label>
+            <p className="d4-shint" id="d4-pw-out-h">
+              O Bwipo sempre encerra as outras sessões.
+            </p>
+          </form>
+        </FormDialog>
+      </D4SettingsCard>
+    );
+  }
 
   if (d4) {
     return (
@@ -265,11 +509,12 @@ export function PasswordCard() {
               disabled={busy}
               onClick={() => void handleRevoke()}
             >
-              {revokeMutation.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <LogOut aria-hidden />}
+              {revoke.pending ? <Loader2 className="animate-spin" aria-hidden /> : <LogOut aria-hidden />}
               <span>{keepCurrent ? "Sair dos outros dispositivos" : "Sair de todos os dispositivos"}</span>
             </button>
           </div>
         </div>
+        {revoke.dialog}
       </D4SettingsCard>
     );
   }
@@ -375,7 +620,7 @@ export function PasswordCard() {
           onClick={() => void handleRevoke()}
           className="mt-4 h-11 w-full text-sm disabled:opacity-60"
         >
-          {revokeMutation.isPending ? (
+          {revoke.pending ? (
             <Loader2 className="size-4 animate-spin" />
           ) : (
             <LogOut className="size-4" />

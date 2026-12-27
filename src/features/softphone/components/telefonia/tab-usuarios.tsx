@@ -6,6 +6,8 @@ import { Loader2, Search } from "lucide-react";
 
 import { useTeamUsersQuery } from "@/features/shared/queries/team-users";
 import { TelephonyToggle } from "@/features/telephony/telephony-toggle";
+import { D4Badge, type D4Tone } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import { listExtensions } from "../../api/extensions";
 import {
@@ -16,6 +18,7 @@ import {
 
 export function TabUsuarios() {
   const [query, setQuery] = useState("");
+  const d4 = useUiD4Active();
   const { data: team = [], isLoading: usersLoading } = useTeamUsersQuery<{
     id: string;
     name: string;
@@ -55,6 +58,76 @@ export function TabUsuarios() {
       <p className="text-sm text-muted-foreground">
         Nenhum usuário na organização. Crie a equipe em Configurações → Equipe.
       </p>
+    );
+  }
+
+  if (d4) {
+    return (
+      <div className="d4-k1-tel-users">
+        <div className="d4-k1-tel-ubar">
+          <label className="d4-search d4-k1-tel-usearch">
+            <Search aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Buscar usuário ou email…"
+              aria-label="Buscar usuário ou email"
+              autoComplete="off"
+            />
+          </label>
+          <p className="d4-k1-tel-hint">
+            <strong className="d4-k1-num">{active}</strong> com telefonia · {users.length} usuários
+          </p>
+        </div>
+        <div className="d4-k1-tel-twrap">
+          <table className="d4-k1-tel-table">
+            <thead>
+              <tr>
+                <th scope="col">Usuário</th>
+                <th scope="col" className="d4-k1-tel-wide">
+                  Ramal
+                </th>
+                <th scope="col" className="d4-k1-tel-wide">
+                  Status
+                </th>
+                <th scope="col">Telefonia</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((u) => (
+                <tr key={u.id}>
+                  <td>
+                    <span className="d4-k1-tel-uname">{u.name}</span>
+                    <span className="d4-k1-tel-hint">{u.email}</span>
+                    <span className="d4-k1-tel-hint d4-k1-tel-umeta">
+                      Ramal {u.ramal ?? "—"} · {STATUS_LABEL[u.status]}
+                    </span>
+                  </td>
+                  <td className="d4-k1-tel-mono d4-k1-tel-wide d4-k1-tel-c">{u.ramal ?? "—"}</td>
+                  <td className="d4-k1-tel-wide d4-k1-tel-c">
+                    <D4Badge tone={STATUS_TONE_D4[u.status]}>{STATUS_LABEL[u.status]}</D4Badge>
+                    {u.provisioningError ? (
+                      <span className="d4-k1-tel-uerr" title={u.provisioningError}>
+                        {u.provisioningError}
+                      </span>
+                    ) : null}
+                  </td>
+                  <td className="d4-k1-tel-c">
+                    <TelephonyToggle
+                      userId={u.id}
+                      compact
+                      d4Label={`Telefonia de ${u.name}`}
+                      d4Meta={`${u.name} · ramal ${u.ramal ?? "—"}`}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {filtered.length === 0 ? <p className="d4-k1-tel-empty">Nenhum usuário encontrado.</p> : null}
+        </div>
+      </div>
     );
   }
 
@@ -123,6 +196,14 @@ export function TabUsuarios() {
     </div>
   );
 }
+
+const STATUS_TONE_D4: Record<RamalStatus, D4Tone> = {
+  ativo: "success",
+  inativo: "neutral",
+  nao_criado: "warning",
+  falhou: "danger",
+  provisionando: "warning",
+};
 
 function StatusBadge({ status }: { status: RamalStatus }) {
   const styles: Record<RamalStatus, string> = {

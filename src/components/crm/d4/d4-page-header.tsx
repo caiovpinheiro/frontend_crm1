@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { IconChevronLeft } from "@tabler/icons-react";
+import { IconArrowLeft, IconChevronLeft } from "@tabler/icons-react";
 
 import { D4ActiveFiltersSlot } from "@/components/crm/d4-active-filters";
 import { usePublishStickyChromeHeight, PAGE_HEADER_STICKY_ATTR } from "@/components/crm/page-header";
@@ -14,8 +14,11 @@ export interface D4PageHeaderProps {
   subtitle?: React.ReactNode;
   /** Frase que explica a tela: vira dica do título e texto para o leitor de tela (não ocupa lugar). */
   hint?: string;
-  /** Voltar à página pai. */
-  back?: { href: string; label: string };
+  /**
+   * Voltar à página pai. `text`: seta + nome da página escrito (protótipo `.m2-back`, "← Campanhas");
+   * sem `text`, só a seta. `className`: classe extra do link.
+   */
+  back?: { href: string; label: string; text?: boolean; className?: string };
   /** Ao lado do título (ex.: seletor de funil). */
   accessory?: React.ReactNode;
   /** Acessório encostado no fim da área do título. */
@@ -110,8 +113,13 @@ export function D4PageHeader({
       <Tag ref={ref as React.Ref<never>} {...stickyAttr} className={cn("d4-ph", className)} data-d4-detail={detail ? "" : undefined}>
         <div className="d4-ph-main">
           <div className="d4-ph-id" data-fills={accessoryFills ? "" : undefined}>
-            {back ? (
-              <Link href={back.href} className="d4-btn d4-ph-back" data-variant="icon" aria-label={`Voltar para ${back.label}`}>
+            {back?.text ? (
+              <Link href={back.href} className={cn("d4-btn d4-ph-back", back.className)} data-variant="ghost" data-text="" aria-label={`Voltar para ${back.label}`}>
+                <IconArrowLeft aria-hidden />
+                <span>{back.label}</span>
+              </Link>
+            ) : back ? (
+              <Link href={back.href} className={cn("d4-btn d4-ph-back", back.className)} data-variant="icon" aria-label={`Voltar para ${back.label}`}>
                 <IconChevronLeft aria-hidden />
               </Link>
             ) : null}

@@ -129,7 +129,7 @@ export function OrgUnitsListD4({
         />
       ) : (
         <div className="d4-stbl-wrap">
-          <table className="d4-stbl d4-s2-tbl" aria-label="Unidades">
+          <table className="d4-stbl d4-s2-tbl" data-d4-wide aria-label="Unidades">
             <thead>
               <tr>
                 <th scope="col">Unidade</th>

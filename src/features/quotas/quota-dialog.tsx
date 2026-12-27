@@ -5,13 +5,18 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconLoader2 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MoneyInput } from "@/components/ui/money-input";
 import { apiUrl } from "@/lib/api";
+import { D4Field, D4Input, D4Select } from "@/components/crm/d4";
+
 import { SelectSwitch } from "@/components/crm/d4/d4-select-switch";
+
+import { DiscountFieldsD4, DiscountFooterD4 } from "./discount-fields-d4";
 
 type QuotaDetail = {
   id: string;
@@ -54,6 +59,7 @@ export function QuotaDialog({
 }) {
   const isEdit = Boolean(quotaId);
   const queryClient = useQueryClient();
+  const d4 = useUiD4Active();
 
   const { data: quota } = useQuery({
     queryKey: ["quota", quotaId],
@@ -172,6 +178,78 @@ export function QuotaDialog({
   });
 
   const canSave = name.trim().length > 0 && Number(discountValue) > 0;
+
+  if (d4) {
+    return (
+      <FormDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        size="lg"
+        className="d4-o2-dlg"
+        title={isEdit ? "Editar cota" : "Nova cota de desconto"}
+        description="Desconto com quantidade, validade e regras para somar com outros."
+        footer={
+          <DiscountFooterD4
+            isEdit={isEdit}
+            createLabel="Criar cota"
+            canSave={canSave}
+            saving={saveMut.isPending}
+            onCancel={() => onOpenChange(false)}
+            onSave={() => saveMut.mutate()}
+          />
+        }
+      >
+        <DiscountFieldsD4
+          namePlaceholder="Ex.: Cupom Estudante 20%"
+          anyProductLabel="Qualquer produto"
+          scopeExtra={
+            <div className="d4-s2-grid2">
+              <D4Field label="Unidade">
+                <D4Select
+                  title="Unidade"
+                  className="w-full"
+                  searchable={units.length > 6}
+                  options={[{ value: "", label: "Qualquer unidade" }, ...units.map((u) => ({ value: u.id, label: u.name }))]}
+                  value={orgUnitId}
+                  onValueChange={setOrgUnitId}
+                />
+              </D4Field>
+              <D4Field label="Total" optional>
+                <D4Input
+                  type="number"
+                  min="0"
+                  value={qtyTotal}
+                  placeholder="Sem limite"
+                  onChange={(e) => setQtyTotal(e.target.value)}
+                />
+              </D4Field>
+            </div>
+          }
+          name={name}
+          onName={setName}
+          type={discountType}
+          onType={setDiscountType}
+          value={discountValue}
+          onValue={setDiscountValue}
+          productId={productId}
+          onProductId={setProductId}
+          products={products}
+          validFrom={validFrom}
+          onValidFrom={setValidFrom}
+          validTo={validTo}
+          onValidTo={setValidTo}
+          exclusionGroup={exclusionGroup}
+          onExclusionGroup={setExclusionGroup}
+          maxStacks={maxStacks}
+          onMaxStacks={setMaxStacks}
+          calcMode={calcMode}
+          onCalcMode={setCalcMode}
+          active={active}
+          onActive={setActive}
+        />
+      </FormDialog>
+    );
+  }
 
   return (
     <FormDialog

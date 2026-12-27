@@ -5,8 +5,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   IconArrowsShuffle,
+  IconBolt,
   IconBuilding,
   IconBuildingCommunity,
+  IconCircleX,
   IconClipboardList,
   IconClock,
   IconKey,
@@ -17,6 +19,7 @@ import {
   IconMessageCircle,
   IconSearch,
   IconShieldCheck,
+  IconTemplate,
   IconUserCircle,
   IconWebhook,
   IconX,
@@ -79,7 +82,18 @@ const D4_EXTRA: Record<string, SettingsNavItemD4Data> = {
     allowedRoles: GESTAO,
     requiredPermission: "nav:distribution",
   },
+  /** Protótipo: "Respostas rápidas" e "Templates do WhatsApp" no lugar do hub "Modelos de mensagem" (mesmo acesso). */
+  "quick-replies": { id: "quick-replies", label: "Respostas rápidas", icon: IconBolt, href: "/settings/quick-replies", allowedRoles: GESTAO },
+  "whatsapp-templates": {
+    id: "whatsapp-templates",
+    label: "Templates do WhatsApp",
+    icon: IconTemplate,
+    href: "/settings/whatsapp-templates",
+    allowedRoles: GESTAO,
+  },
   pipeline: { id: "pipeline", label: "Funis e etapas", icon: IconLayoutKanban, href: "/settings/pipeline", allowedRoles: GESTAO },
+  /** Protótipo #/settings/motivos-de-perda: tela própria em Vendas, com a mesma guarda de Funis e etapas. */
+  "loss-reasons": { id: "loss-reasons", label: "Motivos de perda", icon: IconCircleX, href: "/settings/loss-reasons", allowedRoles: GESTAO },
   integrations: { id: "integrations", label: "Integrações", icon: IconPlug, href: "/widgets", requiredPermission: "nav:widgets" },
   api: {
     id: "api",
@@ -114,6 +128,9 @@ const D4_EXTRA: Record<string, SettingsNavItemD4Data> = {
   },
 };
 
+/** Itens do CRM que a D4 troca por seções do protótipo (não caem no último grupo). */
+const D4_REPLACED = new Set(["message-models"]);
+
 /** Nomes do protótipo para itens que são a mesma coisa no CRM. */
 const D4_LABEL: Record<string, string> = { profile: "Perfil", team: "Usuários e equipes" };
 
@@ -137,7 +154,8 @@ const D4_GROUPS: { id: string; label: string; ids: string[] }[] = [
     label: "Atendimento",
     ids: [
       "channels",
-      "message-models",
+      "quick-replies",
+      "whatsapp-templates",
       "schedules",
       "distribution",
       "coverage",
@@ -148,7 +166,7 @@ const D4_GROUPS: { id: string; label: string; ids: string[] }[] = [
       "proactive-sends",
     ],
   },
-  { id: "vendas", label: "Vendas", ids: ["pipeline", "custom-fields", "tags", "products"] },
+  { id: "vendas", label: "Vendas", ids: ["pipeline", "loss-reasons", "custom-fields", "tags", "products"] },
   { id: "plataforma", label: "Plataforma", ids: ["mcp", "integrations", "api", "logs"] },
 ];
 
@@ -160,7 +178,7 @@ function allCrmItems(): SettingsNavItemD4Data[] {
 function d4Groups(): SettingsNavGroupD4[] {
   const byId = new Map<string, SettingsNavItemD4Data>();
   for (const it of allCrmItems())
-    byId.set(it.id, { ...it, label: D4_LABEL[it.id] ?? it.label, icon: D4_ICON[it.id] ?? it.icon });
+    if (!D4_REPLACED.has(it.id)) byId.set(it.id, { ...it, label: D4_LABEL[it.id] ?? it.label, icon: D4_ICON[it.id] ?? it.icon });
   for (const [id, it] of Object.entries(D4_EXTRA)) if (!byId.has(id)) byId.set(id, it);
   const placed = new Set(D4_GROUPS.flatMap((g) => g.ids));
   const rest = [...byId.values()].filter((it) => !placed.has(it.id));
@@ -174,6 +192,22 @@ function d4Groups(): SettingsNavGroupD4[] {
   }));
 }
 
+/**
+ * Quem vê "Segurança" no menu (a mesma guarda de hoje, sem regra nova). Usado
+ * para mostrar a biometria no Perfil só a quem não abre Segurança.
+ */
+export function useCanOpenSecurityD4(): boolean {
+  const { role, isSuperAdmin } = useUserRole();
+  const { data: myPerms } = useMyPermissions();
+  return useMemo(
+    () =>
+      buildSettingsNavD4({ role: role ?? undefined, isSuperAdmin, permissions: myPerms?.permissions ?? [] }).some((g) =>
+        g.items.some((it) => it.id === "security"),
+      ),
+    [role, isSuperAdmin, myPerms?.permissions],
+  );
+}
+
 /** Menu D4 com o filtro por papel e permissão de hoje. */
 export function buildSettingsNavD4(viewer: Viewer): SettingsNavGroupD4[] {
   return filterSettingsNav(
@@ -185,6 +219,8 @@ export function buildSettingsNavD4(viewer: Viewer): SettingsNavGroupD4[] {
 export function isSettingsRouteActive(pathname: string, href: string | null): boolean {
   if (!href || href.includes("#")) return false;
   const path = href.split("?")[0];
+  // Catálogos e Cotas são subtelas de Produtos (abrem pelo ⋯ do cartão).
+  if (path === "/settings/products" && /^\/settings\/(catalogs|cotas)(\/|$)/.test(pathname)) return true;
   return pathname === path || pathname.startsWith(`${path}/`);
 }
 

@@ -336,7 +336,7 @@ export function McpConnectionsD4({
         />
       ) : (
         <div className="d4-stbl-wrap">
-          <table className="d4-stbl d4-s2-tbl" aria-label="Conexões autorizadas">
+          <table className="d4-stbl d4-s2-tbl" data-d4-wide aria-label="Conexões autorizadas">
             <thead>
               <tr>
                 <th scope="col">Assistente</th>
@@ -467,7 +467,7 @@ export function McpHistoryD4({
       ) : (
         <>
           <div className="d4-stbl-wrap">
-            <table className="d4-stbl d4-s2-tbl" aria-label="Histórico de consultas">
+            <table className="d4-stbl d4-s2-tbl" data-d4-wide aria-label="Histórico de consultas">
               <thead>
                 <tr>
                   <th scope="col">Consulta</th>
