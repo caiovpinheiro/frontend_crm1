@@ -23,11 +23,12 @@
 .ui-d4 .d4-fe-qt { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; font: var(--d-type-label); }
 .ui-d4 .d4-fe-qt > .d4-meta { font: var(--d-type-meta); }
 .ui-d4 .d4-fe-ln { margin: 0; font: var(--d-type-label); }
-.ui-d4 .d4-fe-linked { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 8px 16px; padding: 14px 16px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-fe-linked { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 8px 16px; padding: 14px 16px; border-radius: 16px; background: var(--d-field); }
 .ui-d4 .d4-fe-opts { display: grid; gap: 8px; }
 .ui-d4 .d4-fe-opt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
 .ui-d4 .d4-fe .d4-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-/* bloco tingido: campo branco */
+/* bloco editável cinza com campo branco, como a etapa do Funil (o azulado lá é o que não muda) */
+.ui-d4 .d4-fe .d4-sec { background: var(--d-field); }
 .ui-d4 .d4-fe .d4-sec .d4-fld-ctl, .ui-d4 .d4-fe .d4-sec .d4-sel, .ui-d4 .d4-fe .d4-sec .d4-fld-row, .ui-d4 .d4-fe .d4-sec .d4-btn.d4-j2-add, .ui-d4 .d4-fe-linked .d4-sel { background: var(--card); }
 @media (hover: hover) {
   .ui-d4 .d4-fe .d4-sec .d4-fld-ctl:hover, .ui-d4 .d4-fe .d4-sec .d4-sel:hover, .ui-d4 .d4-fe .d4-sec .d4-fld-row:hover, .ui-d4 .d4-fe .d4-sec .d4-btn.d4-j2-add:hover, .ui-d4 .d4-fe-linked .d4-sel:hover { background: color-mix(in oklab, var(--foreground) 4%, var(--card)); }
@@ -41,7 +42,7 @@
 .ui-d4 .d4-fe-stage { display: grid; justify-items: center; padding: 16px; border-radius: 16px; background: var(--d-work); }
 .ui-d4 .d4-fe-stage > .d4-fxph { max-width: 300px; }
 .ui-d4 .d4-fe-stage .d4-fxph-id > span { opacity: 1; }
-.ui-d4 .d4-fe-form { display: grid; align-content: start; gap: 12px; min-height: 280px; max-height: 540px; padding: 12px; overflow-y: auto; background: var(--card); }
+.ui-d4 .d4-fe-form { display: grid; align-content: start; gap: 12px; min-height: 280px; max-height: 580px; padding: 12px; overflow-y: auto; background: var(--card); }
 .ui-d4 .d4-fe-form:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -3px; }
 .ui-d4 .d4-fe-pscreen { display: grid; gap: 10px; min-width: 0; padding: 10px; border-radius: 12px; }
 .ui-d4 .d4-fe-pscreen[data-on]:not(:only-of-type) { background: var(--d-selected); }
