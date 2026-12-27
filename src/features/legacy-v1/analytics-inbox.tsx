@@ -21,6 +21,10 @@ import {
 
 import { PageHeader } from "@/components/ui/page-header";
 import { cn } from "@/lib/utils";
+import { D4Avatar, D4Kpi, D4State } from "@/components/crm/d4";
+import type { D4PeriodPresetKey } from "@/components/crm/d4/d4-period-presets";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { AnalyticsD4 } from "./analytics-d4";
 
 type InboxMetrics = {
   totalConversations: number;
@@ -69,16 +73,45 @@ function formatHours(hrs: number): string {
   return h > 0 ? `${d}d ${h}h` : `${d}d`;
 }
 
+const D4_KEYS: readonly D4PeriodPresetKey[] = ["last_7", "last_30", "last_90"];
+
+/** D4: números no padrão brasileiro ("3.410", "5,2 h", "1 h 20 min"). Os valores são os mesmos da clássica. */
+const nf = (n: number | null | undefined) => (typeof n === "number" ? n.toLocaleString("pt-BR") : String(n ?? ""));
+function formatMinutesD4(mins: number): string {
+  if (mins < 1) return "< 1 min";
+  if (mins < 60) return `${Math.round(mins)} min`;
+  const h = Math.floor(mins / 60);
+  const m = Math.round(mins % 60);
+  return m > 0 ? `${h} h ${m} min` : `${h} h`;
+}
+function formatHoursD4(hrs: number): string {
+  if (hrs < 1) return `${Math.round(hrs * 60)} min`;
+  if (hrs < 24) return `${hrs.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} h`;
+  const d = Math.floor(hrs / 24);
+  const h = Math.round(hrs % 24);
+  return h > 0 ? `${d} d ${h} h` : `${d} d`;
+}
+/** D4: cores dos gráficos (tokens --d-chart-*, que mudam no escuro). */
+const D4_CHART = ["var(--d-chart-1)", "var(--d-chart-2)", "var(--d-chart-3)", "var(--d-chart-4)"];
+const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
 export default function InboxAnalyticsPage() {
+  const d4 = useUiD4Active();
   const [periodIdx, setPeriodIdx] = React.useState(1);
+  /** Só D4: intervalo escolhido à mão no D4Period ("aaaa-mm-dd"); null = atalho da clássica. */
+  const [d4Range, setD4Range] = React.useState<{ from: string; to: string } | null>(null);
   const period = PERIODS[periodIdx];
 
   const to = new Date();
   const from = new Date();
   from.setDate(from.getDate() - period.days);
+  if (d4 && d4Range) {
+    from.setTime(new Date(`${d4Range.from}T00:00:00`).getTime());
+    to.setTime(new Date(`${d4Range.to}T23:59:59.999`).getTime());
+  }
 
   const { data, isLoading } = useQuery<InboxMetrics>({
-    queryKey: ["inbox-metrics", period.days],
+    queryKey: d4 && d4Range ? ["inbox-metrics", d4Range.from, d4Range.to] : ["inbox-metrics", period.days],
     queryFn: async () => {
       const params = new URLSearchParams({
         from: from.toISOString(),
@@ -89,6 +122,31 @@ export default function InboxAnalyticsPage() {
       return res.json();
     },
   });
+
+  if (d4) {
+    return (
+      <AnalyticsD4
+        title="Dashboard de Atendimento"
+        subtitle="Métricas de conversas, tempo de resposta e performance da equipe"
+        tabs={[]}
+        tab=""
+        onTab={() => {}}
+        period={{ from: ymd(from), to: ymd(to) }}
+        periodPreset={d4Range ? null : D4_KEYS[periodIdx]}
+        presets={D4_KEYS}
+        resetPeriod="last_30"
+        onPeriod={(v, key) => {
+          const i = key ? D4_KEYS.indexOf(key) : -1;
+          if (i >= 0) {
+            setD4Range(null);
+            setPeriodIdx(i);
+          } else setD4Range({ from: v.from, to: v.to });
+        }}
+      >
+        <InboxAnalyticsBodyD4 data={data} loading={isLoading} />
+      </AnalyticsD4>
+    );
+  }
 
   return (
     <div className="w-full space-y-6">
@@ -394,6 +452,198 @@ export default function InboxAnalyticsPage() {
         </>
       )}
     </div>
+  );
+}
+
+/** Corpo D4: os mesmos números e gráficos da clássica, em indicadores e cartões da tela Relatórios. */
+function InboxAnalyticsBodyD4({ data, loading }: { data: InboxMetrics | undefined; loading: boolean }) {
+  if (loading) return <D4State kind="loading" title="Carregando métricas…" />;
+  if (!data) return <D4State title="Sem dados" text="Não há métricas para mostrar neste período." />;
+  const inPct = data.totalMessages > 0 ? Math.round((data.inboundMessages / data.totalMessages) * 100) : 0;
+  const outPct = data.totalMessages > 0 ? Math.round((data.outboundMessages / data.totalMessages) * 100) : 0;
+  return (
+    <>
+      <section className="d4-ag-kpis" aria-label="Indicadores">
+        <D4Kpi
+          icon={<MessagesSquare aria-hidden />}
+          label="Total de conversas"
+          value={nf(data.totalConversations)}
+          hint={`${nf(data.openConversations)} abertas · ${nf(data.resolvedConversations)} resolvidas`}
+        />
+        <D4Kpi
+          icon={<MessageSquare aria-hidden />}
+          tone="success"
+          label="Mensagens"
+          value={nf(data.totalMessages)}
+          hint={`${nf(data.inboundMessages)} recebidas · ${nf(data.outboundMessages)} enviadas`}
+        />
+        <D4Kpi icon={<Timer aria-hidden />} tone="warning" label="Tempo de resposta" value={formatMinutesD4(data.avgFirstResponseMinutes)} hint="Média da primeira resposta" />
+        <D4Kpi icon={<Clock aria-hidden />} tone="ai" label="Tempo de resolução" value={formatHoursD4(data.avgResolutionHours)} hint="Média até resolver a conversa" />
+      </section>
+
+      <div className="d4-k1-an-row" data-cols="2-1">
+        <section className="d4-rp-card" aria-labelledby="d4-k1-an-day">
+          <h2 className="d4-k1-an-h" id="d4-k1-an-day">
+            Volume de mensagens por dia
+          </h2>
+          {data.byDay.length > 0 ? (
+            <ResponsiveContainer width="100%" height={260}>
+              <LineChart data={data.byDay}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--d-chart-grid)" />
+                <XAxis
+                  dataKey="date"
+                  tick={{ fontSize: 11 }}
+                  tickFormatter={(v: string) => {
+                    const parts = v.split("-");
+                    return `${parts[2]}/${parts[1]}`;
+                  }}
+                />
+                <YAxis tick={{ fontSize: 11 }} />
+                <Tooltip
+                  contentStyle={{ borderRadius: 12, fontSize: 12 }}
+                  labelFormatter={(v) => {
+                    const [y, m, d] = String(v).split("-");
+                    return `${d}/${m}/${y}`;
+                  }}
+                />
+                <Line type="monotone" dataKey="inbound" name="Recebidas" stroke={D4_CHART[0]} strokeWidth={2} dot={false} />
+                <Line type="monotone" dataKey="outbound" name="Enviadas" stroke={D4_CHART[1]} strokeWidth={2} dot={false} />
+              </LineChart>
+            </ResponsiveContainer>
+          ) : (
+            <p className="d4-k1-an-empty">Sem dados no período</p>
+          )}
+        </section>
+        <section className="d4-rp-card" aria-labelledby="d4-k1-an-ch">
+          <h2 className="d4-k1-an-h" id="d4-k1-an-ch">
+            Conversas por canal
+          </h2>
+          {data.byChannel.length > 0 ? (
+            <>
+              <ResponsiveContainer width="100%" height={180}>
+                <PieChart>
+                  <Pie data={data.byChannel} dataKey="count" nameKey="channel" cx="50%" cy="50%" innerRadius={45} outerRadius={75} paddingAngle={2} stroke="var(--card)">
+                    {data.byChannel.map((_, i) => (
+                      <Cell key={i} fill={D4_CHART[i % D4_CHART.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} />
+                </PieChart>
+              </ResponsiveContainer>
+              <ul className="d4-k1-an-legend">
+                {data.byChannel.map((ch, i) => (
+                  <li key={ch.channel}>
+                    <span className="d4-k1-an-dot" style={{ background: D4_CHART[i % D4_CHART.length] }} aria-hidden />
+                    <span>{ch.channel}</span>
+                    <span className="d4-k1-num">{nf(ch.count)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="d4-k1-an-empty">Sem dados no período</p>
+          )}
+        </section>
+      </div>
+
+      <div className="d4-k1-an-row">
+        <section className="d4-rp-card" aria-labelledby="d4-k1-an-hr">
+          <h2 className="d4-k1-an-h" id="d4-k1-an-hr">
+            Horários de pico (mensagens recebidas)
+          </h2>
+          <ResponsiveContainer width="100%" height={220}>
+            <BarChart data={data.byHour}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--d-chart-grid)" />
+              <XAxis dataKey="hour" tick={{ fontSize: 11 }} tickFormatter={(v: number) => `${v}h`} />
+              <YAxis tick={{ fontSize: 11 }} />
+              <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} labelFormatter={(v) => `${v}:00 - ${v}:59`} />
+              <Bar dataKey="count" name="Mensagens" fill={D4_CHART[0]} radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </section>
+        <section className="d4-rp-card" aria-labelledby="d4-k1-an-ag">
+          <h2 className="d4-k1-an-h" id="d4-k1-an-ag">
+            Performance por agente
+          </h2>
+          {data.byAgent.length > 0 ? (
+            <div className="d4-stbl-wrap">
+              <table className="d4-stbl d4-rp-tbl">
+                <thead>
+                  <tr>
+                    <th scope="col">Agente</th>
+                    <th scope="col" data-d4-align="right">
+                      Conversas
+                    </th>
+                    <th scope="col" data-d4-align="right">
+                      Mensagens enviadas
+                    </th>
+                    <th scope="col" data-d4-align="right">
+                      Resposta média
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.byAgent.map((a) => (
+                    <tr key={a.userId}>
+                      <td data-label="Agente">
+                        <span className="d4-k1-an-agent">
+                          <D4Avatar name={a.userName} seed={a.userId} size="sm" />
+                          <span>{a.userName}</span>
+                        </span>
+                      </td>
+                      <td data-label="Conversas" data-d4-align="right" className="d4-num">
+                        {nf(a.conversations)}
+                      </td>
+                      <td data-label="Mensagens enviadas" data-d4-align="right" className="d4-num">
+                        {nf(a.messagesSent)}
+                      </td>
+                      <td
+                        data-label="Resposta média"
+                        data-d4-align="right"
+                        className="d4-num d4-k1-an-resp"
+                        data-tone={a.avgResponseMinutes <= 5 ? "success" : a.avgResponseMinutes <= 30 ? "warning" : "danger"}
+                      >
+                        {formatMinutesD4(a.avgResponseMinutes)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <D4State icon={Users} title="Nenhum agente com atendimento no período" />
+          )}
+        </section>
+      </div>
+
+      <section className="d4-rp-card" aria-labelledby="d4-k1-an-ratio">
+        <h2 className="d4-k1-an-h" id="d4-k1-an-ratio">
+          Proporção de mensagens
+        </h2>
+        <div className="d4-k1-an-ratio">
+          <span className="d4-k1-an-bar" role="img" aria-label={`${inPct}% recebidas e ${outPct}% enviadas`}>
+            {data.totalMessages > 0 ? (
+              <>
+                <span className="d4-k1-an-in" style={{ width: `${(data.inboundMessages / data.totalMessages) * 100}%` }} />
+                <span className="d4-k1-an-out" style={{ width: `${(data.outboundMessages / data.totalMessages) * 100}%` }} />
+              </>
+            ) : null}
+          </span>
+          <ul className="d4-k1-an-legend" data-inline="">
+            <li>
+              <span className="d4-k1-an-dot d4-k1-an-in" aria-hidden />
+              <span>Recebidas</span>
+              <span className="d4-k1-num">{inPct}%</span>
+            </li>
+            <li>
+              <span className="d4-k1-an-dot d4-k1-an-out" aria-hidden />
+              <span>Enviadas</span>
+              <span className="d4-k1-num">{outPct}%</span>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </>
   );
 }
 

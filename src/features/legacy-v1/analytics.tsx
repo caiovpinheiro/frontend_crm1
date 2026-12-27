@@ -48,6 +48,9 @@ import { bentoCardLargeClass, bentoLabelClass } from "@/lib/dashboard-tokens";
 import { cn } from "@/lib/utils";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { IconCalendarStats } from "@tabler/icons-react";
+import type { D4PeriodPresetKey } from "@/components/crm/d4/d4-period-presets";
+import { AnalyticsD4, AnalyticsKpisD4 } from "./analytics-d4";
 
 type PeriodPreset = "7d" | "30d" | "90d" | "month" | "year" | "custom";
 
@@ -126,6 +129,34 @@ function resolvePeriod(
   }
 }
 
+/** D4: atalho do D4Period ↔ atalho da clássica (os números seguem a regra da clássica). */
+const D4_PRESET_OF: Partial<Record<D4PeriodPresetKey, PeriodPreset>> = {
+  last_7: "7d",
+  last_30: "30d",
+  last_90: "90d",
+  this_month: "month",
+};
+const D4_KEY_OF: Partial<Record<PeriodPreset, D4PeriodPresetKey>> = {
+  "7d": "last_7",
+  "30d": "last_30",
+  "90d": "last_90",
+  month: "this_month",
+};
+/** D4: o gráfico entra no cartão da tela (d4-rp-card) sem o fundo e o respiro do cartão antigo. */
+const D4_FLUSH = "bg-transparent p-0 md:p-0";
+const D4_FLUSH_CARD = "border-0 bg-transparent shadow-none";
+const D4_PRESETS: readonly D4PeriodPresetKey[] = ["last_7", "last_30", "last_90", "this_month"];
+
+const TABS = [
+  { v: "overview", label: "Visão geral" },
+  { v: "revenue", label: "Receita" },
+  { v: "funnel", label: "Funil" },
+  { v: "stage-ranking", label: "Ranking" },
+  { v: "team", label: "Equipe" },
+  { v: "sources", label: "Fontes" },
+  { v: "forecast", label: "Previsão" },
+];
+
 const PRESETS: { id: PeriodPreset; label: string }[] = [
   { id: "7d", label: "7 dias" },
   { id: "30d", label: "30 dias" },
@@ -145,6 +176,7 @@ export default function AnalyticsPage() {
     format(new Date(), "yyyy-MM-dd")
   );
   const [pipelineId, setPipelineId] = useState("");
+  const [d4Tab, setD4Tab] = useState("overview");
 
   const { from, to } = useMemo(
     () => resolvePeriod(preset, customFrom, customTo),
@@ -170,6 +202,99 @@ export default function AnalyticsPage() {
 
   const activePresetLabel =
     PRESETS.find((p) => p.id === preset)?.label ?? "Período";
+
+  if (d4) {
+    const day = (iso: string) => format(new Date(iso), "yyyy-MM-dd");
+    const tabBody = (v: string) => {
+      switch (v) {
+        case "overview":
+          return (
+            <>
+              <AnalyticsKpisD4 data={dashboard} loading={dashboardLoading} />
+              <section className="d4-rp-card d4-k1-an-card">
+                <RevenueChart from={from} to={to} compact className={D4_FLUSH} />
+              </section>
+            </>
+          );
+        case "revenue":
+          return (
+            <section className="d4-rp-card d4-k1-an-card">
+              <RevenueChart from={from} to={to} className={D4_FLUSH} />
+            </section>
+          );
+        case "funnel":
+          return (
+            <section className="d4-rp-card d4-k1-an-card d4-k1-an-funnel">
+              <FunnelChart pipelineId={pipelineId} className={D4_FLUSH} />
+            </section>
+          );
+        case "stage-ranking":
+          return (
+            <>
+              {/* O widget usa h4 nos nomes das etapas: o h3 invisível mantém a ordem dos títulos. */}
+              <h3 className="d4-sr">Agentes por etapa do funil</h3>
+              <StageRankingWidget pipelineId={pipelineId || null} from={from} to={to} />
+            </>
+          );
+        case "team":
+          return (
+            <section className="d4-rp-card d4-k1-an-card d4-k1-an-flush d4-k1-an-team">
+              <TeamTable from={from} to={to} className={D4_FLUSH_CARD} />
+            </section>
+          );
+        case "sources":
+          return (
+            <section className="d4-rp-card d4-k1-an-card d4-k1-an-flush">
+              <SourcesChart from={from} to={to} className={D4_FLUSH_CARD} />
+            </section>
+          );
+        default:
+          return <ForecastChart pipelineId={pipelineId || undefined} />;
+      }
+    };
+    return (
+      <AnalyticsD4
+        title="Visão geral de performance"
+        subtitle="Métricas consolidadas de vendas e engajamento"
+        tabs={TABS.map((t) => ({ id: t.v, label: t.label }))}
+        tab={d4Tab}
+        onTab={setD4Tab}
+        period={{ from: day(from), to: day(to) }}
+        periodPreset={preset === "custom" || preset === "year" ? null : (D4_KEY_OF[preset] ?? null)}
+        presets={D4_PRESETS}
+        resetPeriod="last_30"
+        onPeriod={(v, key) => {
+          const mapped = key ? D4_PRESET_OF[key] : undefined;
+          if (mapped) {
+            setPreset(mapped);
+            return;
+          }
+          setCustomFrom(v.from);
+          setCustomTo(v.to);
+          setPreset("custom");
+        }}
+        menuItems={[
+          {
+            label: "Este ano",
+            icon: IconCalendarStats,
+            radio: true,
+            checked: preset === "year",
+            onSelect: () => setPreset("year"),
+          },
+        ]}
+        selector={{
+          label: "Pipeline",
+          value: pipelineId,
+          disabled: !pipelines?.length,
+          options: pipelines?.length ? pipelines.map((pl) => ({ value: pl.id, label: pl.name })) : [{ value: "", label: "Carregando…" }],
+          onChange: setPipelineId,
+        }}
+        exportPending
+      >
+        {tabBody(d4Tab)}
+      </AnalyticsD4>
+    );
+  }
 
   return (
     <div className="w-full space-y-8">

@@ -1,0 +1,72 @@
+/** @vitest-environment jsdom */
+/** Analytics e API Docs na nova interface (D4): moldura, abas, Exportar pendente e endpoint que abre. */
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+(globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+vi.mock("@/components/crm/nav-rail-spacer", () => ({ NavRailSpacer: () => null }));
+vi.mock("@/components/crm/d4/d4-cmdk", () => ({ D4Cmdk: () => null }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/analytics" }));
+
+import { AnalyticsD4, AnalyticsKpisD4 } from "./analytics-d4";
+import { DevelopersD4 } from "./developers-d4";
+
+afterEach(() => cleanup());
+
+describe("AnalyticsD4", () => {
+  it("abas com seta, Exportar desligado com Dado pendente e os 8 indicadores", () => {
+    const onTab = vi.fn();
+    render(
+      <AnalyticsD4
+        title="Visão geral de performance"
+        subtitle="Métricas"
+        tabs={[
+          { id: "a", label: "Visão geral" },
+          { id: "b", label: "Receita" },
+        ]}
+        tab="a"
+        onTab={onTab}
+        period={{ from: "2026-12-01", to: "2026-12-26" }}
+        periodPreset={null}
+        presets={["last_7", "last_30"]}
+        resetPeriod="last_30"
+        onPeriod={vi.fn()}
+        exportPending
+      >
+        <AnalyticsKpisD4
+          loading={false}
+          data={{ totalDeals: 3, openDeals: 1, wonDeals: 2, lostDeals: 0, totalRevenue: 10, pipelineValue: 5, weightedPipelineValue: 1, avgDealSize: 1, conversionRate: 50, avgCycleTime: 2, newContacts: 4, activeConversations: 6 }}
+        />
+      </AnalyticsD4>,
+    );
+    fireEvent.keyDown(screen.getByRole("tab", { name: "Visão geral" }), { key: "ArrowRight" });
+    expect(onTab).toHaveBeenCalledWith("b");
+    const exp = screen.getByRole("button", { name: /Exportar relatório/ });
+    expect((exp as HTMLButtonElement).disabled).toBe(true);
+    expect(exp.getAttribute("title")).toMatch(/^Dado pendente/);
+    expect(screen.getByText("Total de negócios")).toBeTruthy();
+    expect(screen.getByText("Conversas ativas")).toBeTruthy();
+  });
+});
+
+describe("DevelopersD4", () => {
+  it("menu de seções e endpoint que abre com parâmetros", () => {
+    render(
+      <DevelopersD4
+        sections={[{ id: "contatos", title: "Contatos", endpoints: [{ method: "GET", path: "/api/contacts", summary: "Listar", queryParams: [{ name: "q", type: "string", description: "Busca" }] }] }]}
+        ContentBlock={({ text }) => <p>{text}</p>}
+        CodeBlock={({ code }) => <pre>{code}</pre>}
+      />,
+    );
+    expect(screen.getByRole("link", { name: /Gerar chave de API/ }).getAttribute("href")).toBe("/settings/api-tokens");
+    const head = screen.getByRole("button", { name: /\/api\/contacts/ });
+    expect(head.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(head);
+    expect(head.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText("Busca")).toBeTruthy();
+  });
+});
