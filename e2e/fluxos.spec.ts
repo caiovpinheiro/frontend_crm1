@@ -1318,3 +1318,50 @@ test("E-mail, Grupos de WhatsApp e Developers", async ({ page, ui, pageErrors })
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Configurações › Templates do WhatsApp (D4): status, aviso de reprovado, filtro e busca", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "Lista da nova interface.");
+  // A prévia não tem templates: 3 de exemplo só neste teste (aprovado, reprovado com automação, em análise),
+  // por fora do previewFetch depois que a prévia o instala.
+  await page.addInitScript(() => {
+    const T = (id: string, name: string, status: string, body: string, extra: Record<string, unknown> = {}) => ({
+      id, name, status, category: "UTILITY", language: "pt_BR", components: [{ type: "BODY", text: body }], ...extra,
+    });
+    const rows = [
+      T("t1", "boas_vindas", "APPROVED", "Olá, {{1}}! Como posso ajudar?"),
+      T("t4", "cobranca_v2", "REJECTED", "Sua fatura de {{1}} vence em {{2}}.", { rejected_reason: "Mistura cobrança com oferta." }),
+      T("t5", "reengajamento_30d", "PENDING", "Oi, {{1}}! Ainda posso ajudar?"),
+    ];
+    const json = (o: unknown) => new Response(JSON.stringify(o), { status: 200, headers: { "content-type": "application/json" } });
+    const w = window as unknown as { __previewFetchInstalled?: boolean; fetch: typeof fetch };
+    const t = setInterval(() => {
+      if (!w.__previewFetchInstalled) return;
+      clearInterval(t);
+      const top = w.fetch;
+      w.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+        const u = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+        const get = !init?.method || init.method === "GET";
+        if (get && u.includes("/api/meta/whatsapp/message-templates")) return Promise.resolve(json({ data: rows }));
+        if (u.includes("/api/whatsapp-template-configs/hidden?name=cobranca_v2"))
+          return Promise.resolve(json({ automations: [{ id: "a5", number: 5, name: "Cobrança amigável", active: true }], activeCount: 1 }));
+        return top(input, init);
+      };
+    }, 5);
+  });
+  await page.goto("/settings/whatsapp-templates");
+  const status = page.getByRole("group", { name: "Filtrar por status" });
+  await expect(status.getByRole("button", { name: /^Todos\s*3/ })).toHaveAttribute("aria-pressed", "true");
+  // Aviso do reprovado com a automação que depende dele.
+  await expect(page.getByText("Template “cobranca_v2” reprovado pela Meta").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ver automação" })).toHaveAttribute("href", "/automations/a5");
+  const cartoes = page.locator("ul.d4-j2-tpls > li");
+  await expect(cartoes).toHaveCount(3);
+  await status.getByRole("button", { name: /^Reprovados/ }).click();
+  await expect(cartoes).toHaveCount(1);
+  await expect(cartoes.first()).toContainText("cobranca_v2");
+  await status.getByRole("button", { name: /^Todos/ }).click();
+  await page.getByRole("searchbox", { name: /Buscar template/ }).fill("boas");
+  await expect(cartoes).toHaveCount(1);
+  await expect(cartoes.first()).toContainText("boas_vindas");
+  expect(pageErrors).toEqual([]);
+});
