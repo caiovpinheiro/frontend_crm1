@@ -1,0 +1,90 @@
+/** @vitest-environment jsdom */
+/**
+ * Nova interface: a janela Novo/Editar produto manda o mesmo pedido de antes, a
+ * ordem dos campos é a do protótipo, Cobrança fica desligada, e o menu da linha
+ * diz "Arquivar" (o servidor só desativa).
+ */
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({ fetch: vi.fn() }));
+vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => true }));
+vi.mock("@/hooks/use-my-permissions", () => ({ useCan: () => true }));
+vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("@/app/(app)/settings/_v2-shell", () => ({ useSettingsHeaderSlots: () => null }));
+vi.mock("@/hooks/use-user-role", () => ({ useUserRole: () => ({ role: "ADMIN" }) }));
+
+import { ProductDialog } from "../product-dialog";
+import { ProductsV2Page } from "../products-page";
+
+const json = (b: unknown) => new Response(JSON.stringify(b), { status: 200, headers: { "content-type": "application/json" } });
+const row = { id: "p2", name: "Plano Pro", description: null, sku: "PLN-PRO", price: "690", unit: "un", kind: "SERVICE", isActive: true };
+
+const wrap = (el: React.ReactElement) =>
+  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>{el}</QueryClientProvider>);
+const calls = (method: string) =>
+  h.fetch.mock.calls
+    .filter(([, i]) => (i as RequestInit | undefined)?.method === method)
+    .map(([u, i]) => ({ url: String(u), body: (i as RequestInit).body ? JSON.parse(String((i as RequestInit).body)) : null }));
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+    this.open = false;
+  };
+  h.fetch.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (init?.method === "POST") return json({ product: { id: "novo" } });
+    if (init?.method) return json({ product: {} });
+    if (/\/api\/products(\?|$)/.test(url)) return json({ products: [row], total: 1 });
+    if (url.includes("/api/catalogs")) return json({ catalogs: [] });
+    return json({});
+  });
+  vi.stubGlobal("fetch", h.fetch);
+});
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+describe("janela Novo produto (D4)", () => {
+  it("campos na ordem do protótipo, com Cobrança desligada", async () => {
+    wrap(<ProductDialog open onOpenChange={() => {}} productId={null} />);
+    await screen.findByLabelText("Nome");
+    const labels = [...document.querySelectorAll(".d4-o2-form .d4-fld-label")].map((e) => e.textContent?.replace(/\s*\(?opcional\)?/i, "").trim());
+    expect(labels.slice(0, 5)).toEqual(["Nome", "Preço", "Cobrança", "Código", "Descrição"]);
+    expect(document.querySelector('[title^="Dado pendente"] button, [title^="Dado pendente"] [aria-disabled="true"]')).not.toBeNull();
+    expect((screen.getByRole("button", { name: "Criar produto", hidden: true }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("cria com os mesmos campos que a API espera", async () => {
+    wrap(<ProductDialog open onOpenChange={() => {}} productId={null} />);
+    fireEvent.change(await screen.findByLabelText("Nome"), { target: { value: "Plano Pro" } });
+    fireEvent.change(screen.getByLabelText(/^Código(?! do)/), { target: { value: "PLN-PRO" } });
+    fireEvent.click(screen.getByRole("radio", { name: /Serviço/, hidden: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Criar produto", hidden: true }));
+    await waitFor(() => expect(calls("POST")).toHaveLength(1));
+    const { url, body } = calls("POST")[0];
+    expect(url).toContain("/api/products");
+    expect(body).toMatchObject({ name: "Plano Pro", sku: "PLN-PRO", kind: "SERVICE" });
+    expect(body).not.toHaveProperty("billing");
+  });
+});
+
+describe("arquivar produto (D4)", () => {
+  it("o menu da linha arquiva depois de confirmar", async () => {
+    wrap(<ProductsV2Page />);
+    const tr = (await screen.findByText("Plano Pro", { selector: ".d4-scell-name" })).closest("tr")!;
+    fireEvent.click(tr.querySelector('[aria-haspopup="menu"]')!);
+    expect(screen.queryByRole("menuitem", { name: /Excluir/ })).toBeNull();
+    fireEvent.click(await screen.findByRole("menuitem", { name: /Arquivar/ }));
+    const dlg = (await screen.findByText("Arquivar produto?")).closest("dialog,[role=dialog],[role=alertdialog]") as HTMLElement;
+    expect(calls("DELETE")).toHaveLength(0);
+    fireEvent.click(within(dlg).getByRole("button", { name: "Arquivar", hidden: true }));
+    await waitFor(() => expect(calls("DELETE").map((c) => c.url)).toEqual([expect.stringContaining("/api/products/p2")]));
+  });
+});
