@@ -1352,5 +1352,6 @@ for (const tela of plataforma) {
     await expect(janela).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(janela).toHaveCount(0);
+    expect(pageErrors).toEqual([]);
   });
 }
