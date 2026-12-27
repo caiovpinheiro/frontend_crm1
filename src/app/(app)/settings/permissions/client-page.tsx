@@ -18,8 +18,10 @@ import { UserPermissionsView } from "@/features/permissions/user-permissions-vie
 import { useRoles } from "@/features/permissions/hooks";
 import { useTeamUsersQuery } from "@/features/shared/queries/team-users";
 import type { RoleSummary, RoleUser } from "@/features/permissions/types";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
+import { PermissionsD4 } from "./permissions-d4";
 import { SETTINGS_HUB_BACK, SettingsV2Shell } from "../_v2-shell";
 
 // ─── Selection state via query ──────────────────────────────────────────────
@@ -55,6 +57,7 @@ export function PermissionsClientPage() {
   const params = useSearchParams();
   const { role, isSuperAdmin, ready } = useUserRole();
 
+  const d4 = useUiD4Active();
   const isOrgAdmin = isSuperAdmin || role === "ADMIN";
   const selection = readSelection(new URLSearchParams(params.toString()));
 
@@ -70,6 +73,8 @@ export function PermissionsClientPage() {
   );
 
   const clearSelection = useCallback(() => select({ kind: "none" }), [select]);
+
+  if (d4) return <PermissionsD4 denied={ready && !isOrgAdmin} accessRole={role} />;
 
   if (ready && !isOrgAdmin) {
     return (

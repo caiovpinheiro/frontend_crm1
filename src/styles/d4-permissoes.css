@@ -1,0 +1,143 @@
+/* Configurações › Permissões na nova interface (protótipo d4-s1.css, #/settings/permissoes).
+   Tudo sob .ui-d4; a interface clássica não lê nada daqui. */
+.ui-d4 .d4-pm { display: grid; gap: 20px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.ui-d4 .d4-pm .d4-callout { margin: 0; border-radius: 16px; }
+.ui-d4 .d4-pm .d4-scard-foot > p { margin: 0; }
+.ui-d4 .d4-pm .d4-cj-pend { white-space: nowrap; }
+.ui-d4 .d4-pm .d4-scard-acts > .d4-btn { height: 32px; padding: 0 12px; box-shadow: none; }
+.ui-d4 .d4-pm .d4-btn:disabled { opacity: 0.5; cursor: default; }
+.ui-d4 .d4-pm-link { padding: 0; border: 0; border-radius: 4px; background: none; color: var(--primary-text, var(--primary)); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.ui-d4 .d4-pm-link:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+
+/* Cartões de papel e de pessoa */
+.ui-d4 .d4-pm-rolesbody { display: flex; flex-direction: column; gap: 12px; }
+.ui-d4 .d4-pm-roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2px; }
+.ui-d4 .d4-pm-role { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 56px; padding: 10px; border: 0; border-radius: 16px; background: var(--d-field); color: var(--foreground); font: var(--d-type-body); text-align: left; cursor: pointer; }
+.ui-d4 .d4-pm-role:hover { background: var(--d-field-hover); }
+.ui-d4 .d4-pm-role[aria-current="true"] { background: var(--d-selected); outline: 2px solid var(--primary); outline-offset: -2px; }
+.ui-d4 .d4-pm-role:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-pm-role-t { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.ui-d4 .d4-pm-role-n { font: 500 0.875rem/1.25rem var(--font-sans); overflow-wrap: anywhere; }
+.ui-d4 .d4-pm-role-t > .d4-meta { overflow-wrap: anywhere; }
+.ui-d4 .d4-pm-role-end { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 4px; }
+.ui-d4 .d4-pm-avs { display: flex; flex: none; }
+.ui-d4 .d4-pm-avs > .d4-avatar { outline: 2px solid var(--card); }
+.ui-d4 .d4-pm-avs > .d4-avatar + .d4-avatar { margin-inline-start: -8px; }
+.ui-d4 .d4-pm-none { display: grid; gap: 4px; padding: 14px 16px; border-radius: 16px; background: var(--d-field); }
+.ui-d4 .d4-pm-none > p { margin: 0; }
+.ui-d4 .d4-pm-none-t { font: var(--d-type-label); }
+.ui-d4 .d4-pm .d4-btn.d4-pm-new { justify-content: center; width: 100%; height: 40px; background: var(--d-field); box-shadow: none; font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-pm .d4-btn.d4-pm-new:hover { background: var(--d-field-hover); }
+
+/* Avisos do editor */
+.ui-d4 .d4-pm-hint { display: flex; align-items: center; gap: 4px; margin: 0; }
+.ui-d4 .d4-pm-hint > svg { flex: none; width: 16px; height: 16px; }
+.ui-d4 .d4-pm-losses { margin: 4px 0 0; padding-inline-start: 18px; list-style: disc; font: var(--d-type-body); }
+.ui-d4 .d4-pm-lose { display: grid; gap: 12px; color: var(--muted-foreground); font: var(--d-type-body); }
+.ui-d4 .d4-pm-lose p { margin: 0; }
+.ui-d4 .d4-pm-losewho { display: flex; align-items: center; gap: 12px; }
+
+/* Tabela Módulo × ação */
+.ui-d4 .d4-pm-wrap { padding: 2px 0; overflow-x: auto; }
+.ui-d4 .d4-pm-mx { width: 100%; border-collapse: separate; border-spacing: 0; font: var(--d-type-body); }
+.ui-d4 .d4-pm-mx > thead th { padding: 4px 12px 8px; color: var(--muted-foreground); font: var(--d-type-label); text-align: left; white-space: nowrap; }
+.ui-d4 .d4-pm-mx > thead th.d4-pm-c { width: 84px; text-align: center; }
+.ui-d4 .d4-pm-mx > thead th:last-child { width: 184px; }
+.ui-d4 .d4-pm-mx > tbody th { padding: 10px 12px 10px 0; border-top: 1px solid var(--d-divider); font: var(--d-type-body); text-align: left; }
+.ui-d4 .d4-pm-mx > tbody td { padding: 8px 12px; border-top: 1px solid var(--d-divider); vertical-align: middle; }
+.ui-d4 .d4-pm-mx > tbody td.d4-pm-c { text-align: center; }
+.ui-d4 .d4-pm-mx > tbody tr:hover > td { background: var(--d-chrome-hover); }
+.ui-d4 .d4-pm-lbl { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 8px; min-width: 0; }
+.ui-d4 .d4-pm-lbl > svg { flex: none; width: 16px; height: 16px; color: var(--muted-foreground); }
+.ui-d4 .d4-pm-mod { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ui-d4 .d4-pm-tile { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 .d4-pm-tile > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-pm-modt { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.ui-d4 .d4-pm-name { color: var(--foreground); font: var(--d-type-label); overflow-wrap: anywhere; }
+.ui-d4 .d4-btn.d4-pm-all { flex: none; gap: 6px; min-width: 64px; height: 32px; padding: 0 12px; color: var(--primary-text, var(--primary)); font: var(--d-type-label); }
+.ui-d4 .d4-pm-nx { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; }
+.ui-d4 .d4-pm-na { color: var(--muted-foreground); }
+.ui-d4 .d4-pm .d4-pm-mx .d4-check { width: 20px; height: 20px; }
+.ui-d4 .d4-pm .d4-check:disabled { cursor: default; }
+.ui-d4 .d4-pm-nxl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ui-d4 .d4-pm-scope > .d4-sel { min-width: 140px; }
+.ui-d4 .d4-pm-scopel { display: none; }
+
+/* Mais permissões, Mais opções e Pessoas (o que o protótipo não tem) */
+.ui-d4 .d4-pm-folds { display: grid; gap: 8px; }
+.ui-d4 .d4-pm-fold { min-width: 0; border-radius: 16px; background: var(--d-field); }
+.ui-d4 .d4-pm-foldb { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 16px; border: 0; border-radius: 16px; background: transparent; color: var(--foreground); text-align: left; cursor: pointer; }
+.ui-d4 .d4-pm-foldb:hover { background: var(--d-field-hover); }
+.ui-d4 .d4-pm-foldb:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-pm-foldt { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.ui-d4 .d4-pm-chev { flex: none; width: 18px; height: 18px; color: var(--muted-foreground); }
+.ui-d4 .d4-pm-foldb[aria-expanded="true"] > .d4-pm-chev { transform: rotate(180deg); }
+.ui-d4 .d4-pm-foldc { display: grid; gap: 12px; padding: 4px 16px 16px; }
+.ui-d4 .d4-pm-empty { margin: 0; }
+.ui-d4 .d4-pm-res { display: grid; gap: 10px; min-width: 0; padding: 12px 14px; border-radius: 14px; background: var(--card); }
+.ui-d4 .d4-pm-resh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.ui-d4 .d4-pm-resh > .d4-sel { flex: none; width: 168px; }
+.ui-d4 .d4-pm-optt { display: grid; flex: 1 1 200px; gap: 2px; min-width: 0; }
+.ui-d4 .d4-pm-opt { display: flex; align-items: center; gap: 16px; min-height: 40px; }
+.ui-d4 .d4-pm-foldc > .d4-pm-opt { padding: 12px 14px; border-radius: 14px; background: var(--card); }
+.ui-d4 .d4-pm-acts { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 4px 16px; }
+.ui-d4 .d4-pm-act { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 36px; cursor: pointer; }
+.ui-d4 .d4-pm-act > .d4-check { flex: none; }
+.ui-d4 .d4-pm-actn { color: var(--foreground); font: var(--d-type-body); overflow-wrap: anywhere; }
+.ui-d4 .d4-pm-stages { display: grid; padding-inline-start: 16px; border-inline-start: 2px solid var(--d-divider); }
+.ui-d4 .d4-pm-fields { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-pm-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 14px; border-radius: 14px; background: var(--card); }
+.ui-d4 .d4-pm-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ui-d4 .d4-pm-add > .d4-sel { flex: 1 1 180px; width: auto; max-width: 320px; }
+.ui-d4 .d4-pm .d4-btn.d4-pm-addb { justify-self: start; align-self: flex-start; }
+.ui-d4 .d4-pm-search { width: 100%; max-width: 360px; background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-pm-person { display: grid; gap: 20px; min-width: 0; padding-top: 16px; border-top: 1px solid var(--d-divider); }
+.ui-d4 .d4-pm-ph { margin: 0; font: var(--d-type-section); }
+.ui-d4 .d4-pm-block { display: grid; gap: 10px; min-width: 0; }
+.ui-d4 .d4-pm-block > p { margin: 0; }
+.ui-d4 .d4-pm-block > .d4-pm-res { background: var(--d-field); }
+.ui-d4 .d4-pm-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ui-d4 .d4-pm-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 4px 0 14px; border-radius: var(--radius-pill); background: var(--d-selected); color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-pm-chip > .d4-btn { width: 28px; height: 28px; }
+.ui-d4 .d4-pm-seg { flex: none; background: var(--card); box-shadow: none; }
+.ui-d4 .d4-pm .d4-btn.d4-pm-savep { justify-self: end; }
+.ui-d4 .d4-pm-eff > p { margin: 0 0 6px; }
+.ui-d4 .d4-pm-eff > dl { display: grid; gap: 6px; margin: 0; }
+.ui-d4 .d4-pm-eff > dl > div { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 2px 12px; }
+.ui-d4 .d4-pm-eff dt { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-pm-eff dd { margin: 0; font: var(--d-type-body); overflow-wrap: anywhere; }
+.ui-d4 .d4-pm-denied { min-height: 380px; }
+.ui-d4 .d4-pm-denied .d4-btn[data-variant="ghost"] { background: transparent; box-shadow: none; text-decoration: none; }
+.ui-d4 .d4-pm-ask { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Celular: cada módulo vira um cartão com pílulas (protótipo, ≤760px) */
+@media (max-width: 760px) {
+  .ui-d4 .d4-pm .d4-scard-acts { width: 100%; margin-left: 0; }
+  .ui-d4 .d4-pm .d4-scard-acts > .d4-btn { height: 44px; }
+  .ui-d4 .d4-pm .d4-btn.d4-pm-new, .ui-d4 .d4-pm .d4-btn.d4-pm-addb, .ui-d4 .d4-pm .d4-btn.d4-pm-savep, .ui-d4 .d4-pm-add > .d4-btn { height: 44px; }
+  .ui-d4 .d4-pm-mx, .ui-d4 .d4-pm-mx > thead, .ui-d4 .d4-pm-mx > thead > tr { display: block; }
+  .ui-d4 .d4-pm-mx > thead th { display: block; padding: 0 0 8px; color: var(--foreground); font: var(--d-type-section); }
+  .ui-d4 .d4-pm-mx > thead th:not(:first-child) { display: none; }
+  .ui-d4 .d4-pm-mx > tbody { display: grid; gap: 8px; }
+  .ui-d4 .d4-pm-mx > tbody > tr { display: flex; flex-wrap: wrap; gap: 4px 8px; padding: 12px 14px; border-radius: 16px; background: var(--d-field); }
+  .ui-d4 .d4-pm-mx > tbody th { display: block; width: 100%; padding: 0 0 4px; border: 0; }
+  .ui-d4 .d4-pm-mx > tbody td { display: block; padding: 0; border: 0; }
+  .ui-d4 .d4-pm-mx > tbody tr:hover > td { background: transparent; }
+  .ui-d4 .d4-pm-mx > tbody td.d4-pm-na { display: none; }
+  .ui-d4 .d4-pm-mod { min-height: 44px; }
+  .ui-d4 .d4-btn.d4-pm-all { height: 44px; }
+  .ui-d4 .d4-pm-nx { gap: 8px; width: auto; height: 44px; padding: 0 12px 0 8px; border-radius: var(--radius-pill); background: var(--card); }
+  .ui-d4 .d4-pm-nxl { position: static; width: auto; height: auto; clip-path: none; font: var(--d-type-label); }
+  .ui-d4 .d4-pm-mx > tbody td.d4-pm-scope { display: flex; align-items: center; gap: 12px; width: 100%; padding: 4px 0 0; }
+  .ui-d4 .d4-pm-scopel { display: grid; flex: none; color: var(--muted-foreground); font: var(--d-type-meta); }
+  .ui-d4 .d4-pm-scope > .d4-sel { flex: 1; width: auto; min-width: 0; height: 44px; background: var(--card); }
+  .ui-d4 .d4-pm-act { min-height: 44px; }
+  .ui-d4 .d4-pm-chip { min-height: 44px; }
+  .ui-d4 .d4-pm-chip > .d4-btn { width: 44px; height: 44px; }
+  .ui-d4 .d4-pm-block .d4-pm-opt:has(> .d4-pm-seg) { flex-wrap: wrap; }
+  .ui-d4 .d4-pm-seg { width: 100%; height: 44px; }
+  .ui-d4 .d4-pm-seg > .d4-seg-item { flex: 1; justify-content: center; padding: 0 8px; }
+  .ui-d4 .d4-pm-resh > .d4-sel { flex: 1 1 100%; }
+  .ui-d4 .d4-pm-eff > dl > div { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-pm-losewho { align-items: flex-start; flex-direction: column; }
+}
