@@ -507,7 +507,7 @@
 .ui-d4 .d4-j2-implist > li > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .ui-d4 .d4-j2-implist strong { font: var(--d-type-label); }
 .ui-d4 .d4-j2-implist > li > .d4-btn { flex: none; width: auto; padding: 0 16px; border-radius: 999px; font-size: 13px; }
-.ui-d4 .d4-j2-impcode { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.ui-d4 .d4-j2-impcode { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; }
 @media (max-width: 760px) {
   .ui-d4 button.d4-sel.d4-j2-catsel { width: 100%; }
 }
@@ -518,7 +518,9 @@
 }
 .ui-d4 .d4-j2-tpldlg .d4-sec-title { flex: 1 0 auto; }
 .ui-d4 .d4-j2-tpldlg .d4-sec-sum { min-width: 0; text-align: right; }
-.ui-d4 .d4-btn.d4-j2-impbtn { height: 40px; min-height: 40px; padding: 0 16px; }
+/* Na linha do campo: rótulo de 18 + vão de 6 */
+.ui-d4 .d4-btn.d4-j2-impbtn { height: 40px; min-height: 40px; margin-top: 24px; padding: 0 16px; }
+@media (max-width: 760px) { .ui-d4 .d4-btn.d4-j2-impbtn { height: 44px; min-height: 44px; } }
 /* Abrir (só leitura): cinza de campo e contraste do protótipo (.input readonly, select 70%, .s2-fs 70%; aqui só nos campos, para a dica manter o contraste), sem o filete */
 .ui-d4 .d4-j2-tplview .d4-fld-ctl { background: var(--d-field); box-shadow: none; opacity: 1; }
 .ui-d4 .d4-j2-tplview .d4-sel:disabled { background: var(--d-field); opacity: 0.7; }
