@@ -146,7 +146,7 @@ function actorFill(key: ActorKey, d4: boolean) {
   return d4 ? ACTOR_FILL_D4[key] : ACTOR_META[key].fill;
 }
 
-/** Percentual com uma casa: "57,3%" na D4; a clássica segue com "57.3%". */
+/** Percentual com uma casa no padrão brasileiro ("57,3%"), só na D4. */
 function pctText(value: number, total: number, d4: boolean) {
   const pct = (value / total) * 100;
   return d4
@@ -908,7 +908,7 @@ function OriginDonut({ stats, d4 }: { stats: ActivityStats; d4: boolean }) {
                     {s.label}
                   </span>
                   <span className="font-semibold tabular-nums text-foreground">
-                    {pctText(s.value, total, d4)}
+                    {d4 ? pctText(s.value, total, true) : <>{((s.value / total) * 100).toFixed(1)}%</>}
                   </span>
                 </li>
               );
