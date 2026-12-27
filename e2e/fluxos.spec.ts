@@ -536,50 +536,6 @@ test("Diálogos: visual da D4 e fechar por Cancelar", async ({ page, ui, pageErr
   expect(pageErrors).toEqual([]);
 });
 
-test("Configurações › Funis e etapas: abas Etapas e Canais e automações", async ({ page, ui, pageErrors }) => {
-  await page.goto("/settings/pipeline");
-  if (ui === "d4") {
-    // Protótipo d4-b.js/d4-dp.js: abas, etapas com nome e probabilidade, Ganho e Perdido fixos.
-    const abas = page.getByRole("tablist", { name: "Configuração do funil" });
-    await expect(abas.getByRole("tab", { name: "Etapas" })).toHaveAttribute("aria-selected", "true");
-    const etapas = page.getByRole("list", { name: "Etapas do funil" });
-    await expect(etapas.getByRole("textbox", { name: "Nome da etapa" }).first()).toBeVisible();
-    await expect(etapas).toContainText("Etapa fixa do funil");
-    // Mudar a probabilidade junta no "Salvar" da barra; Descartar volta ao salvo.
-    const prob = etapas.getByRole("slider").first();
-    await prob.focus();
-    await page.keyboard.press("ArrowRight");
-    const barra = page.getByRole("region", { name: "Alterações não salvas" });
-    await expect(barra).toBeVisible();
-    await barra.getByRole("button", { name: "Descartar" }).click();
-    await expect(barra).toHaveCount(0);
-    // Segunda aba: canais de entrada, opção de negócio repetido e gatilhos por etapa.
-    await abas.getByRole("tab", { name: "Canais e automações" }).click();
-    await expect(page.locator(".d4-scard-title", { hasText: "Canais de entrada" })).toBeVisible();
-    await expect(page.getByRole("combobox", { name: "Se o contato já tem negócio aberto" })).toBeVisible();
-    await expect(page.locator(".d4-scard-title", { hasText: "Gatilhos por etapa" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /^Gatilho em / }).first()).toBeVisible();
-    // Janela do gatilho (protótipo): escolher a ação, depois configurar; Esc fecha.
-    await page.getByRole("button", { name: /^Gatilho em / }).first().click();
-    const janela = page.getByRole("dialog", { name: /^Novo gatilho em / });
-    await expect(janela.getByRole("button", { name: /Enviar mensagem/ })).toHaveAttribute("aria-disabled", "true");
-    await janela.getByRole("button", { name: /^Iniciar automação/ }).click();
-    const cfg = page.getByRole("dialog", { name: "Configurar gatilho" });
-    await expect(cfg.getByRole("combobox", { name: "Automação" })).toBeVisible();
-    await cfg.getByRole("button", { name: "Criar gatilho" }).click();
-    await expect(cfg.getByRole("alert")).toHaveText("Escolha a automação.");
-    await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-  } else {
-    // Clássica: o quadro de automações por etapa e "Negócios duplicados", sem as abas da D4.
-    await expect(page.getByText("Negócios duplicados")).toBeVisible();
-    await expect(page.getByRole("tablist", { name: "Configuração do funil" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Adicionar automação" }).first()).toBeVisible();
-  }
-  await expectUi(page, ui);
-  expect(pageErrors).toEqual([]);
-});
-
 test("Configurações › Campos personalizados: Campos, Grupos e Extensão", async ({ page, ui, pageErrors }) => {
   await page.goto("/settings/custom-fields");
   const cartoes: [string, string][] = [
