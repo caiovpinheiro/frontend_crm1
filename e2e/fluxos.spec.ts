@@ -1107,7 +1107,8 @@ test("Configurações › Equipe: lista de usuários", async ({ page, ui, pageEr
   if (ui === "d4") {
     await expect(page.getByRole("heading", { name: "Usuários" })).toBeVisible();
     await expect(page.locator("table.d4-team")).toBeVisible();
-    await expect(page.getByRole("switch", { name: "Telefonia" }).first()).toHaveClass(/d4-sw/);
+    // Regra nova (protótipo usersHtml): Papel na tabela; Telefonia fica no Editar usuário.
+    await expect(page.locator("table.d4-team").getByRole("columnheader", { name: "Papel" })).toBeVisible();
   } else {
     await expect(page.locator("table.d4-team")).toHaveCount(0);
   }
@@ -1117,14 +1118,24 @@ test("Configurações › Equipe: lista de usuários", async ({ page, ui, pageEr
 
 test("Configurações › Equipe: Expediente e Departamentos", async ({ page, ui, pageErrors }) => {
   await page.goto("/settings/team");
-  await page.getByRole("button", { name: "Expediente", exact: true }).click();
+  // Nova interface: sem abas; Expediente e Departamentos ficam no ⋯ do cartão de Usuários.
+  const abrir = async (nome: string) => {
+    if (ui === "d4") {
+      await page.getByRole("button", { name: "Mais ações de usuários e equipes" }).click();
+      await page.getByRole("menuitem", { name: nome }).click();
+    } else {
+      await page.getByRole("button", { name: nome, exact: true }).click();
+    }
+  };
+  await abrir("Expediente");
   await expect(page.getByText("agente.b@example.com").first()).toBeVisible();
   if (ui === "d4") {
     await expect(page.locator("table.d4-sched")).toBeVisible();
     await page.getByRole("group", { name: "Filtrar por status" }).getByRole("button", { name: /^Ausente/ }).click();
     await expect(page.locator("table.d4-sched tbody tr")).toHaveCount(1);
   }
-  await page.getByRole("button", { name: "Departamentos", exact: true }).click();
+  if (ui === "d4") await page.getByRole("button", { name: "Usuários", exact: true }).click();
+  await abrir("Departamentos");
   await expect(page.getByText("Vendas").first()).toBeVisible();
   if (ui === "d4") await expect(page.locator("table.d4-depts")).toBeVisible();
   else await expect(page.locator("table.d4-depts")).toHaveCount(0);
