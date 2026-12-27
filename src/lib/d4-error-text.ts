@@ -1,5 +1,5 @@
 /**
- * Texto de erro da nova interface (Unidades, MCP, IA e Envios proativos).
+ * Texto de erro da nova interface (Unidades, MCP e Envios proativos).
  * Mensagens genéricas de falha (500, proxy, vazia) viram um texto sem termo
  * técnico; falha de rede do navegador vira um pedido para conferir a conexão;
  * mensagem específica da API passa como veio.

@@ -5,7 +5,7 @@ import { IconDots } from "@tabler/icons-react";
 import { D4Menu, type D4MenuItem } from "./d4-menu";
 
 /**
- * Peça comum das Configurações de plataforma (Unidades, MCP, IA,
+ * Peça comum das Configurações de plataforma (Unidades, MCP,
  * Envios proativos) na nova interface, a partir do protótipo d4-s2.js
  * (`search()` e `rowMenuBtn()`). Só apresentação. CSS em `styles/d4-config-s2.css`.
  */

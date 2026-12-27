@@ -1,5 +1,5 @@
 /*
- * Configurações de plataforma (Unidades, MCP, IA, Envios proativos) na nova
+ * Configurações de plataforma (Unidades, MCP, Envios proativos) na nova
  * interface. Protótipo d4-s2.css. Mesmas regras da catraca de d4-pieces.css: todo seletor começa em
  * `.ui-d4 ` e mira só classes `.d4-`; sem @keyframes; só variáveis `--d4-*`.
  */
@@ -45,13 +45,9 @@
 .ui-d4 .d4-s2-errcode { overflow-wrap: anywhere; }
 .ui-d4 .d4-s2-more { display: flex; justify-content: center; }
 
-/* ── IA: ações e link ── */
-.ui-d4 .d4-s2-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.ui-d4 a.d4-s2-link { color: var(--primary-text); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 767px) {
   .ui-d4 .d4-s2-copy { flex-wrap: wrap; }
-  .ui-d4 .d4-s2-copy > .d4-fld-ctl { flex-basis: calc(100% - 60px); }
-  .ui-d4 .d4-s2-copy > .d4-btn-primary, .ui-d4 .d4-s2-copy > .d4-s2-soft, .ui-d4 .d4-s2-actions > .d4-btn { flex: 1 1 100%; min-height: 44px; }
+  .ui-d4 .d4-s2-copy > .d4-s2-soft { flex: 1 1 100%; min-height: 44px; }
   .ui-d4 .d4-s2-more > .d4-btn { flex: 1 1 100%; min-height: 44px; }
 }
 

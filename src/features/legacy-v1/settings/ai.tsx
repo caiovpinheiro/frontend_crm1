@@ -13,10 +13,6 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useConfirm } from "@/components/ui/confirm-dialog";
-import { useUiD4Active } from "@/hooks/use-ui-d4-active";
-import { d4ErrorText } from "@/lib/d4-error-text";
-
-import { AiSettingsD4 } from "./ai-d4";
 
 type AiStatus = {
   configured: boolean;
@@ -57,13 +53,12 @@ export default function AiSettingsPage() {
   const [testResult, setTestResult] = useState<TestResult | null>(null);
   const [lastError, setLastError] = useState<string | null>(null);
   const { confirm, dialog } = useConfirm();
-  const d4 = useUiD4Active();
 
   const statusQuery = useQuery({
     queryKey: ["ai-settings-status"],
     queryFn: async () => {
       const res = await fetch(apiUrl("/api/settings/ai"));
-      if (!res.ok) throw Object.assign(new Error(await readError(res)), { status: res.status });
+      if (!res.ok) throw new Error(await readError(res));
       return (await res.json()) as AiStatus;
     },
   });
@@ -120,58 +115,6 @@ export default function AiSettingsPage() {
   });
 
   const status = statusQuery.data;
-
-  async function askRemove() {
-    const ok = await confirm({
-      title: "Remover a chave da OpenAI?",
-      description: d4
-        ? "A chave guardada no CRM é apagada."
-        : "Os agentes de IA ficarão indisponíveis até que uma nova chave seja configurada.",
-      ...(d4
-        ? {
-            consequences: [
-              "Os agentes de IA ficam indisponíveis até que uma nova chave seja configurada.",
-              "Para usar a IA de novo, será preciso salvar uma chave outra vez.",
-            ],
-          }
-        : {}),
-      confirmLabel: "Remover",
-      destructive: true,
-    });
-    if (ok) removeMutation.mutate();
-  }
-
-  if (d4) {
-    return (
-      <div className="flex w-full min-w-0 flex-col gap-4">
-        <AiSettingsD4
-          loading={statusQuery.isLoading}
-          loadError={statusQuery.isError ? d4ErrorText((statusQuery.error as Error).message) : null}
-          denied={(statusQuery.error as { status?: number } | null)?.status === 403}
-          onRetry={() => void statusQuery.refetch()}
-          configured={Boolean(status?.configured)}
-          origin={[
-            status?.source === "database" ? "Chave salva no CRM" : "Chave definida na instalação do CRM",
-            status?.preview,
-            status?.updatedAt ? `atualizada em ${formatDate(status.updatedAt)}` : "",
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-          apiKey={apiKey}
-          onApiKey={setApiKey}
-          onSave={() => saveMutation.mutate(apiKey.trim())}
-          saving={saveMutation.isPending}
-          saveError={lastError === null ? null : d4ErrorText(lastError)}
-          onTest={() => testMutation.mutate()}
-          testing={testMutation.isPending}
-          testResult={testResult && !testResult.ok ? { ...testResult, message: d4ErrorText(testResult.message) } : testResult}
-          onRemove={status?.source === "database" ? () => void askRemove() : null}
-          removing={removeMutation.isPending}
-        />
-        {dialog}
-      </div>
-    );
-  }
 
   return (
     <div className="w-full space-y-4">
@@ -304,7 +247,16 @@ export default function AiSettingsPage() {
               variant="glass"
               size="sm"
               className="text-destructive/80 hover:text-destructive"
-              onClick={() => void askRemove()}
+              onClick={async () => {
+                const ok = await confirm({
+                  title: "Remover a chave da OpenAI?",
+                  description:
+                    "Os agentes de IA ficarão indisponíveis até que uma nova chave seja configurada.",
+                  confirmLabel: "Remover",
+                  destructive: true,
+                });
+                if (ok) removeMutation.mutate();
+              }}
               disabled={removeMutation.isPending}
             >
               {removeMutation.isPending ? (
