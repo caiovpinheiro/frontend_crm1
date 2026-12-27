@@ -20,7 +20,7 @@ import { SwitchGlass } from "@/components/crm/switch-glass";
 import { AppLoading } from "@/components/crm/app-loading";
 import { cn } from "@/lib/utils";
 
-type PipelineLossMeta = {
+export type PipelineLossMeta = {
   id: string;
   name: string;
   lossReasonRequired: boolean;
@@ -34,13 +34,9 @@ async function fetchMeta(pipelineId: string): Promise<PipelineLossMeta> {
   return res.json();
 }
 
-/**
- * Bloco estilo Kommo na etapa Perdido: Ativo + personalizado + lista editável.
- */
-export function LostStageReasonsPanel({ pipelineId }: { pipelineId: string }) {
+/** Dados e gravações dos motivos de perda de um funil (clássica e nova interface). */
+export function useLostStageReasons(pipelineId: string) {
   const qc = useQueryClient();
-  const [draftNew, setDraftNew] = useState("");
-
   const metaQuery = useQuery({
     queryKey: ["pipeline-loss-reasons", pipelineId],
     queryFn: () => fetchMeta(pipelineId),
@@ -123,7 +119,6 @@ export function LostStageReasonsPanel({ pipelineId }: { pipelineId: string }) {
       return linkRes.json() as Promise<PipelineLossMeta>;
     },
     onSuccess: (data) => {
-      setDraftNew("");
       qc.setQueryData(["pipeline-loss-reasons", pipelineId], data);
       void qc.invalidateQueries({ queryKey: ["loss-reasons"] });
     },
@@ -144,6 +139,17 @@ export function LostStageReasonsPanel({ pipelineId }: { pipelineId: string }) {
       void qc.invalidateQueries({ queryKey: ["loss-reasons"] });
     },
   });
+
+  return { qc, metaQuery, meta, active, allowOther, reasons, saveMut, createMut, renameMut };
+}
+
+/**
+ * Bloco estilo Kommo na etapa Perdido: Ativo + personalizado + lista editável.
+ */
+export function LostStageReasonsPanel({ pipelineId }: { pipelineId: string }) {
+  const [draftNew, setDraftNew] = useState("");
+  const { qc, metaQuery, meta, active, allowOther, reasons, saveMut, createMut, renameMut } =
+    useLostStageReasons(pipelineId);
 
   function onDragEnd(result: DropResult) {
     if (!result.destination || !meta) return;
@@ -169,7 +175,7 @@ export function LostStageReasonsPanel({ pipelineId }: { pipelineId: string }) {
   function submitNew() {
     const t = draftNew.trim();
     if (!t || createMut.isPending) return;
-    createMut.mutate(t);
+    createMut.mutate(t, { onSuccess: () => setDraftNew("") });
   }
 
   if (metaQuery.isLoading) {
