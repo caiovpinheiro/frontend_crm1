@@ -88,7 +88,7 @@ export default function WidgetRunnerClientPage({ slug, navRail }: WidgetRunnerPr
             subtitle={
               widget?.ownerType === "PARTNER" && widget.partnerName
                 ? `Por ${widget.partnerName}`
-                : widget?.category ?? "Abrindo widget…"
+                : widget?.category ?? (isLoading ? "Abrindo widget…" : undefined)
             }
             back={{ href: "/widgets", label: "Widgets" }}
           />
