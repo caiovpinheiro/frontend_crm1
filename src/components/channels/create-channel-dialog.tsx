@@ -24,6 +24,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { useFacebookLogin } from "@/hooks/use-facebook-login";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { ChannelChoiceListD4 } from "./channel-choice-d4";
+
+/** Cor do ícone na lista da nova interface (`.d4-cj-ch-ic[data-d4-channel]`). */
+const D4_CHANNEL: Record<string, string> = {
+  WHATSAPP: "whatsapp",
+  INSTAGRAM: "instagram",
+  FACEBOOK: "instagram",
+  EMAIL: "email",
+  WEBCHAT: "webchat",
+};
 
 type Step = 1 | 2 | 3;
 
@@ -73,6 +84,15 @@ const TYPES: {
   },
 ];
 
+/** Nova interface: exemplo de nome conforme o tipo de canal escolhido. */
+const CHANNEL_NAME_PLACEHOLDER_D4: Record<ChannelType, string> = {
+  WHATSAPP: "Ex.: WhatsApp Vendas",
+  INSTAGRAM: "Ex.: Instagram da loja",
+  FACEBOOK: "Ex.: Página da empresa",
+  EMAIL: "Ex.: E-mail de atendimento",
+  WEBCHAT: "Ex.: Chat do site",
+};
+
 function providerForType(
   type: ChannelType,
   selected: ChannelProvider | null
@@ -95,6 +115,7 @@ export function CreateChannelDialog({
   onCreated,
 }: CreateChannelDialogProps) {
   const [step, setStep] = useState<Step>(1);
+  const d4 = useUiD4Active();
   const [channelType, setChannelType] = useState<ChannelType | null>(null);
   const [provider, setProvider] = useState<ChannelProvider | null>(null);
   const [name, setName] = useState("");
@@ -566,7 +587,7 @@ export function CreateChannelDialog({
     channelType === "WHATSAPP" && effectiveProvider === "META_CLOUD_API";
 
   const sheetFooter = (
-    <div className="flex w-full flex-wrap items-center gap-2">
+    <div className={cn("flex w-full flex-wrap items-center gap-2", d4 && "d4-cj-chcfg d4-cj-chfoot")}>
       {step > 1 ? (
         <Button
           type="button"
@@ -647,14 +668,35 @@ export function CreateChannelDialog({
       open={open}
       onOpenChange={handleOpenChange}
       busy={submitting}
-      size="xl"
-      icon={<Sparkles className="size-5 text-[var(--brand-primary)]" />}
-      title="Novo canal"
-      description={stepDescription}
+      size={d4 ? "md" : "xl"}
+      icon={d4 ? undefined : <Sparkles className="size-5 text-[var(--brand-primary)]" />}
+      title={d4 ? "Adicionar canal" : "Novo canal"}
+      description={
+        d4 && step === 1 ? "Escolha por onde seus clientes falam com a sua empresa." : stepDescription
+      }
       footer={sheetFooter}
     >
-        <div className="space-y-6">
-            {step === 1 ? (
+        <div className={cn("space-y-6", d4 && "d4-cj-chcfg")}>
+            {step === 1 && d4 ? (
+              <ChannelChoiceListD4
+                legend="Tipo de canal"
+                name="d4-channel-type"
+                value={channelType}
+                options={TYPES.map(({ type, label, description, icon: Icon }) => ({
+                  value: type,
+                  label,
+                  description,
+                  icon: <Icon />,
+                  channel: D4_CHANNEL[type],
+                }))}
+                onChange={(next) => {
+                  const type = next as ChannelType;
+                  setChannelType(type);
+                  if (type === "WEBCHAT") setProvider("WEBCHAT");
+                  else if (type !== "WHATSAPP") setProvider("META_CLOUD_API");
+                }}
+              />
+            ) : step === 1 ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 {TYPES.map(({ type, label, description, icon: Icon, cardClass }) => (
                   <button
@@ -694,7 +736,30 @@ export function CreateChannelDialog({
               </div>
             ) : null}
 
-            {step === 2 && channelType === "WHATSAPP" ? (
+            {step === 2 && channelType === "WHATSAPP" && d4 ? (
+              <ChannelChoiceListD4
+                legend="Como conectar o WhatsApp"
+                name="d4-channel-provider"
+                value={provider}
+                options={[
+                  {
+                    value: "BAILEYS_MD",
+                    label: "WhatsApp por QR Code",
+                    description: "Qualquer número, lendo o código no celular. Sem templates nem verificação da Meta.",
+                    icon: <QrCode />,
+                    channel: "whatsapp",
+                  },
+                  {
+                    value: "META_CLOUD_API",
+                    label: "WhatsApp API oficial (Meta)",
+                    description: "Templates, selo de verificado e cobrança por conversa. Pede token e IDs do Meta Business.",
+                    icon: <MessageCircle />,
+                    channel: "whatsapp",
+                  },
+                ]}
+                onChange={(next) => setProvider(next as ChannelProvider)}
+              />
+            ) : step === 2 && channelType === "WHATSAPP" ? (
               <div className="grid gap-3">
                 <button
                   type="button"
@@ -742,7 +807,7 @@ export function CreateChannelDialog({
                     id="ch-name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="Ex.: WhatsApp Vendas"
+                    placeholder={d4 ? CHANNEL_NAME_PLACEHOLDER_D4[channelType ?? "WHATSAPP"] : "Ex.: WhatsApp Vendas"}
                   />
                 </div>
 
@@ -750,12 +815,12 @@ export function CreateChannelDialog({
                   <div className="space-y-3">
                     <div className="space-y-3 rounded-xl border-2 border-[var(--color-brand-primary)]/20 bg-[var(--color-info)]/5 p-4">
                       <p className="text-sm font-medium text-[var(--text-primary)]">
-                        App da empresa (messages)
+                        {d4 ? "App da empresa" : "App da empresa (messages)"}
                       </p>
                       <p className="text-xs text-[var(--text-muted)]">
-                        Use o App Meta da DNA. O token e o webhook precisam ser
+                        {d4 ? "Use o App Meta da sua empresa." : "Use o App Meta da DNA."} O token e o webhook precisam ser
                         do <span className="font-medium">mesmo</span> app (o
-                        produto Instagram, nao outro app do Facebook). Token:
+                        produto Instagram, {d4 ? "não" : "nao"} outro app do Facebook). Token:
                         Instagram → API setup → Gerar token ao lado da conta
                         Business.
                       </p>
@@ -765,7 +830,7 @@ export function CreateChannelDialog({
                         <span className="font-medium">
                           chave secreta do app do Instagram
                         </span>
-                        , nao a de Configurações → Básico. 3. Criar canal.
+                        , {d4 ? "não" : "nao"} a de Configurações → Básico. 3. Criar canal.
                       </p>
                       <div className="space-y-2">
                         <Label htmlFor="ch-ig-token">Access Token</Label>
@@ -775,7 +840,7 @@ export function CreateChannelDialog({
                           autoComplete="off"
                           value={accessToken}
                           onChange={(e) => setAccessToken(e.target.value)}
-                          placeholder="Token EAA do usuario do sistema"
+                          placeholder={d4 ? "Token EAA do usuário do sistema" : "Token EAA do usuario do sistema"}
                         />
                       </div>
                       <div className="space-y-2">
@@ -784,7 +849,7 @@ export function CreateChannelDialog({
                           id="ch-ig-uid"
                           value={instagramUserId}
                           onChange={(e) => setInstagramUserId(e.target.value)}
-                          placeholder="Opcional — o CRM descobre pela Pagina vinculada"
+                          placeholder={d4 ? "Opcional — o CRM descobre pela Página vinculada" : "Opcional — o CRM descobre pela Pagina vinculada"}
                         />
                       </div>
                     </div>
@@ -800,14 +865,14 @@ export function CreateChannelDialog({
                           showIgCrmLogin && "rotate-180",
                         )}
                       />
-                      App do CRM (provedor — nao use se o App e so da DNA)
+                      {d4 ? "App do CRM (provedor — não use se o app é só da sua empresa)" : "App do CRM (provedor — nao use se o App e so da DNA)"}
                     </button>
                     {showIgCrmLogin ? (
                       <div className="rounded-lg border bg-[var(--glass-bg-overlay)] p-3">
                         <p className="text-xs text-[var(--text-muted)]">
-                          Login OAuth no app do CRM. So faz sentido quando este
-                          CRM conecta Instagram de varias empresas. Nao e o
-                          fluxo do App proprio.
+                          {d4
+                            ? "Login OAuth no app do CRM. Só faz sentido quando este CRM conecta Instagram de várias empresas. Não é o fluxo do app próprio."
+                            : "Login OAuth no app do CRM. So faz sentido quando este CRM conecta Instagram de varias empresas. Nao e o fluxo do App proprio."}
                         </p>
                         <Button
                           type="button"
@@ -827,7 +892,9 @@ export function CreateChannelDialog({
                         Conectar com Facebook
                       </p>
                       <p className="mt-1 text-xs text-[var(--text-muted)]">
-                        Autorize o acesso as suas Paginas do Facebook. Voce escolhe qual Pagina conectar.
+                        {d4
+                          ? "Autorize o acesso às suas Páginas do Facebook. Você escolhe qual Página conectar."
+                          : "Autorize o acesso as suas Paginas do Facebook. Voce escolhe qual Pagina conectar."}
                       </p>
                       {fbPages.length === 0 ? (
                         <Button
@@ -852,14 +919,16 @@ export function CreateChannelDialog({
                       ) : null}
                       {!facebookLogin.isConfigured ? (
                         <p className="mt-2 text-[11px] text-[var(--color-warn-text)]">
-                          App Meta nao configurado (NEXT_PUBLIC_META_APP_ID / MESSENGER_CONFIG_ID ausente).
+                          {d4
+                            ? "A conexão com o Facebook ainda não foi ativada neste ambiente. Fale com o suporte."
+                            : "App Meta nao configurado (NEXT_PUBLIC_META_APP_ID / MESSENGER_CONFIG_ID ausente)."}
                         </p>
                       ) : null}
                     </div>
 
                     {fbPages.length > 0 ? (
                       <div className="space-y-2 rounded-lg border bg-[var(--glass-bg-overlay)] p-3">
-                        <Label>Escolha a Pagina do Facebook</Label>
+                        <Label>{d4 ? "Escolha a Página do Facebook" : "Escolha a Pagina do Facebook"}</Label>
                         <div className="max-h-60 space-y-1 overflow-auto">
                           {fbPages.map((p) => (
                             <label
@@ -1199,7 +1268,7 @@ export function CreateChannelDialog({
                 <ol className="mt-2 ml-5 list-decimal space-y-1 text-xs text-[var(--text-muted)]">
                   {channelType === "INSTAGRAM" ? (
                     <>
-                      <li>Abra o App Meta da empresa (DNA) em developers.facebook.com — o mesmo app do token</li>
+                      <li>{d4 ? "Abra o App Meta da sua empresa" : "Abra o App Meta da empresa (DNA)"} em developers.facebook.com — o mesmo app do token</li>
                       <li>Produto Instagram → Webhooks (API com login do Instagram)</li>
                       <li>Cole a Webhook URL e o Token de verificação e clique em Verificar e salvar</li>
                       <li>Assine o campo <span className="font-mono">messages</span></li>

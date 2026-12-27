@@ -16,6 +16,7 @@ export function D4SettingsCard({
   children,
   foot,
   headingLevel = 2,
+  className,
 }: {
   icon: TablerIcon;
   title: string;
@@ -24,10 +25,12 @@ export function D4SettingsCard({
   children: ReactNode;
   foot?: ReactNode;
   headingLevel?: 2 | 3;
+  /** Classe extra no `<section>` (ajustes de uma tela). */
+  className?: string;
 }) {
   const Heading = headingLevel === 3 ? "h3" : "h2";
   return (
-    <section className="d4-scard">
+    <section className={className ? `d4-scard ${className}` : "d4-scard"}>
       <div className="d4-scard-head">
         <span className="d4-scard-ic" aria-hidden>
           <Icon />
