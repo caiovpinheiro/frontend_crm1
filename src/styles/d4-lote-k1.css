@@ -62,6 +62,8 @@
 .ui-d4 .d4-k1-lg-sum { overflow-wrap: anywhere; }
 .ui-d4 .d4-k1-lg-x { flex: none; height: 32px; padding: 0 12px; gap: 6px; font: 500 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 .d4-k1-lg-x > svg { width: 16px; height: 16px; }
+/* "Detalhes"/"Ocultar" (Logs) e "Candidatos"/"Ocultar" (Vagas): cinza como o btn-ghost do protótipo. */
+.ui-d4 .d4-k1-lg-x:hover, .ui-d4 .d4-k1-lg-x[aria-expanded="true"]:hover { background: color-mix(in oklab, var(--foreground) 7%, transparent); color: var(--foreground); }
 .ui-d4 .d4-k1-lg-detail { display: flex; flex-direction: column; gap: 14px; padding: 2px 16px 16px; min-width: 0; }
 .ui-d4 .d4-k1-lg-diff { display: grid; gap: 6px; min-width: 0; }
 .ui-d4 .d4-k1-lg-diffhead { display: grid; grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 0 2px; color: var(--muted-foreground); font: var(--d-type-label); }
@@ -101,7 +103,8 @@
 .ui-d4 .d4-k1-sg-match { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 .ui-d4 .d4-k1-sg-label { color: var(--foreground); font: var(--d-type-label); }
 .ui-d4 .d4-k1-sg-match .d4-seg-item:disabled { opacity: 0.55; cursor: not-allowed; }
-.ui-d4 .d4-k1-sg-hint { margin: -4px 0 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-k1-sg-note { margin: 0; color: var(--muted-foreground); font: var(--d-type-body, 400 0.875rem/1.25rem var(--font-sans)); }
+.ui-d4 .d4-k1-sg-notice { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--card); color: var(--foreground); font: var(--d-type-body, 400 0.875rem/1.25rem var(--font-sans)); }
 .ui-d4 .d4-k1-sg-conds { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .ui-d4 .d4-k1-sg-cond { display: grid; grid-template-columns: 44px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr) auto; align-items: center; gap: 8px; }
 .ui-d4 .d4-k1-sg-join { display: grid; place-items: center; height: 28px; border-radius: var(--radius-pill); background: var(--d-tile); color: var(--d-tile-fg); font: 600 0.75rem/1 var(--font-sans); }
@@ -242,12 +245,24 @@
 .ui-d4 .d4-k1-tel-usearch { flex: 1 1 240px; max-width: 20rem; width: auto; background: var(--d-field); box-shadow: none; }
 .ui-d4 .d4-k1-tel-twrap { min-width: 0; overflow-x: auto; }
 .ui-d4 .d4-k1-tel-table { width: 100%; border-collapse: collapse; font: 400 0.875rem/1.25rem var(--font-sans); }
-.ui-d4 .d4-k1-tel-table th { padding: 10px 12px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-meta); text-align: left; }
+.ui-d4 .d4-k1-tel-table th { padding: 8px 12px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-label); text-align: left; white-space: nowrap; }
 .ui-d4 .d4-k1-tel-table th:first-child { border-radius: 12px 0 0 12px; }
 .ui-d4 .d4-k1-tel-table th:last-child { border-radius: 0 12px 12px 0; }
 .ui-d4 .d4-k1-tel-table td { padding: 10px 12px; border-bottom: 1px solid var(--d-divider); vertical-align: middle; }
 .ui-d4 .d4-k1-tel-table tr:last-child > td { border-bottom: 0; }
-.ui-d4 .d4-k1-tel-table td:first-child { display: grid; gap: 2px; }
+.ui-d4 .d4-k1-tel-table td:first-child > span:not(.d4-k1-tel-umeta) { display: block; }
+.ui-d4 .d4-k1-tel-table td:first-child > span + span { margin-top: 2px; }
+/* Telefonia IP: medidas do protótipo (d4-wd.css .wd-dtabs/.wd-copy/.wd-tc, getComputedStyle nos dois lados). */
+.ui-d4 .d4-k1-tel-dlg [data-d4-part="dlg-head"] > div { align-items: center; }
+.ui-d4 .d4-k1-tel-dlg [data-d4-part="dlg-body"] { padding-top: 4px; }
+.ui-d4 .d4-btn.d4-k1-tel-ibtn { width: 40px; min-width: 40px; height: 40px; }
+.ui-d4 .d4-k1-tel-copy { height: 40px; }
+.ui-d4 .d4-k1-tel-table td.d4-k1-tel-c { text-align: center; }
+.ui-d4 .d4-k1-tel-table td.d4-k1-tel-c .d4-k1-tel-uerr { margin-inline: auto; }
+.ui-d4 .d4-k1-tel-table td.d4-k1-tel-c > div { width: fit-content; margin-inline: auto; }
+/* "μ" sem a fonte de reserva da Geist Mono (glifo maior): cai na mono do sistema, como no protótipo. */
+.ui-d4 .d4-k1-tel-chips > * { font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+
 .ui-d4 .d4-k1-tel-uname { color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-k1-tel-uerr { display: block; max-width: 160px; margin-top: 4px; color: var(--status-danger-fg); font: var(--d-type-meta); }
 .ui-d4 .d4-k1-tel-umeta { display: none; }
@@ -259,6 +274,8 @@
 .ui-d4 .d4-k1-dc-load { display: inline-flex; align-items: center; gap: 8px; }
 .ui-d4 .d4-k1-dc-load > svg { width: 18px; height: 18px; }
 .ui-d4 .d4-k1-dc-box { display: flex; flex-direction: column; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--d-field); }
+/* Campo dentro de bloco cinza é branco, como em Tabulações. */
+.ui-d4 .d4-k1-dc-box .d4-sel { background: var(--card); }
 .ui-d4 .d4-k1-dc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ui-d4 .d4-k1-dc-fb { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--d-divider); }
 .ui-d4 .d4-k1-dc-depts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -266,7 +283,8 @@
 .ui-d4 .d4-k1-dc-dtxt { display: grid; gap: 2px; min-width: 0; }
 
 /* ───── Widget de parceiro (/widgets/[slug]) ───── */
-.ui-d4 .d4-k1-wr-page { display: flex; flex-direction: column; gap: 20px; }
+/* App de parceiro ocupa toda a altura: sem a reserva de rodapé de .d4-tk-page (o main já termina acima da barra do celular). */
+.ui-d4 .d4-tk-page.d4-k1-wr-page { display: flex; flex-direction: column; gap: 20px; padding-bottom: 0; }
 .ui-d4 .d4-k1-wr-box { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; }
 .ui-d4 .d4-k1-wr-state { display: grid; flex: 1 1 auto; place-items: center; min-height: 280px; padding: 24px; }
 .ui-d4 .d4-k1-wr-frame { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
@@ -470,7 +488,7 @@
 .ui-d4 .d4-ph-do > .d4-btn.d4-k1-lg-export { width: auto; padding: 0 14px; }
 .ui-d4 .d4-ph-do > .d4-btn.d4-k1-lg-export > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 /* Cancelar das janelas: botão cinza (protótipo .btn-secondary sobre cartão). */
-.ui-d4 .d4-btn.d4-k1-cancel { background: var(--d-field); box-shadow: none; color: var(--foreground); }
+.ui-d4 .d4-btn.d4-k1-cancel { height: 36px; padding: 0 16px; background: var(--d-field); box-shadow: none; color: var(--foreground); font: 500 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-btn.d4-k1-cancel:hover { background: var(--d-field-hover); }
 /* ⌘K do cabeçalho na largura do protótipo (320px, "Buscar ou ir para…" inteiro). */
 .ui-d4 .d4-k1-ph .d4-ph-global { flex: 0 1 320px; }
@@ -573,6 +591,32 @@
 .ui-d4 .d4-k1-ob-card textarea:hover { background: var(--d-field-hover); }
 @media (min-width: 1024px) {
   .ui-d4 .d4-k1-ad-ph .d4-ph-global { min-width: 240px; }
+}
+
+/* Menu Exportar dos Logs: linha do topo com o total e um selo pequeno "Dado pendente" (um só). */
+.ui-d4 .d4-k1-lg-exphead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ui-d4 .d4-k1-lg-expbadge { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--status-warning-soft); color: var(--status-warning-fg); font: 600 0.6875rem/1rem var(--font-sans); }
+
+/* Logs: linha de filtros das abas Chamadas, Estatísticas e Uso (o topo é o mesmo da aba Eventos). */
+.ui-d4 .d4-k1-lg-tabbar > .d4-k1-lg-view { margin-left: auto; }
+
+/* Telefonia: "Tentar de novo" é link sublinhado (protótipo .link.wd-retry); ícone do topo 40px (tile data-size="40"). */
+.ui-d4 .d4-k1-tel-retry { padding: 0; border: 0; background: none; color: var(--primary); font: var(--d-type-meta); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; cursor: pointer; }
+.ui-d4 .d4-k1-tel-retry:disabled { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-scard-ic.d4-k1-tel-ic { width: 40px; height: 40px; }
+.ui-d4 .d4-btn.d4-k1-tel-copy:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (max-width: 767px) {
+  .ui-d4 .d4-k1-tel-retry { display: inline-flex; align-items: center; min-height: 44px; }
+}
+/* Busca, Filtrar, Período e visualização na mesma linha (no celular: busca em cima, o resto junto embaixo). */
+.ui-d4 .d4-k1-lg-tabbar > .relative,
+.ui-d4 .d4-k1-lg-tabbar .d4-sfb { display: contents; }
+
+/* Logs › Estatísticas e Uso no celular: o período vira botão com texto ocupando a largura,
+   como o seletor de período do Dashboard a 412 (em vez do ícone sozinho numa linha). */
+@media (max-width: 760px) {
+  .ui-d4 .d4-k1-lg-perwide > .d4-fbtn { flex: 1 1 0; width: auto; max-width: none; padding: 0 16px; }
+  .ui-d4 .d4-k1-lg-perwide > .d4-fbtn > span:not(.d4-count) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }
 
 /* Analytics D4: miolo das abas nas peças de Relatórios (analytics-widgets-d4.tsx). */
