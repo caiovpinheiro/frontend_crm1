@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { IconMessageCircle } from "@tabler/icons-react";
+import { IconChevronLeft, IconMessageCircle } from "@tabler/icons-react";
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useUserRole } from "@/hooks/use-user-role";
 import { RestrictedScreen } from "@/components/crm/restricted-screen";
 import { SettingsV2Shell, SETTINGS_HUB_BACK } from "../_v2-shell";
@@ -24,6 +25,7 @@ export function ConversationsSettingsClientPage() {
   const isOrgAdmin = isSuperAdmin || role === "ADMIN";
 
   const [activeTab, setActiveTab] = React.useState<TabId>("configuracoes");
+  const d4 = useUiD4Active();
 
   if (ready && !isOrgAdmin) {
     return (
@@ -40,15 +42,27 @@ export function ConversationsSettingsClientPage() {
       title="Conversas"
       description="Atendentes e permissões de conversa"
       icon={<IconMessageCircle size={22} />}
+      // Nova interface: sem abas; as permissões por atendente abrem pelo ⋯ e
+      // voltam por "← Conversas", como Expediente em Usuários.
+      tabs={
+        d4 && activeTab === "atendentes" ? (
+          <button type="button" className="d4-btn" data-variant="ghost" onClick={() => setActiveTab("configuracoes")}>
+            <IconChevronLeft aria-hidden />
+            Conversas
+          </button>
+        ) : undefined
+      }
     >
-      <SettingsHeaderNav
-        tabs={TABS.map((tab) => ({ id: tab.id, label: tab.label }))}
-        active={activeTab}
-        onChange={(id) => setActiveTab(id as TabId)}
-      />
+      {d4 ? null : (
+        <SettingsHeaderNav
+          tabs={TABS.map((tab) => ({ id: tab.id, label: tab.label }))}
+          active={activeTab}
+          onChange={(id) => setActiveTab(id as TabId)}
+        />
+      )}
 
       <div className="min-h-0 flex-1">
-        {activeTab === "configuracoes" && <ConversationsConfigTab />}
+        {activeTab === "configuracoes" && <ConversationsConfigTab onOpenAgents={() => setActiveTab("atendentes")} />}
         {activeTab === "atendentes" && <AgentsTab />}
       </div>
     </SettingsV2Shell>

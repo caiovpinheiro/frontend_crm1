@@ -1,0 +1,19 @@
+/*
+ * Barra "Alterações não salvas" (D4SaveBar): a .d4-selbar de d4-page.css com o
+ * desenho e as medidas da barra do Funil. Mesmas regras da catraca de
+ * d4-pieces.css.
+ */
+/* sem isto a barra fixa em left:50% encolhe à metade da tela e aperta os botões no celular */
+.ui-d4 .d4-selbar.d4-savebar { width: max-content; }
+.ui-d4 .d4-savebar-ic { width: 18px; height: 18px; flex: none; color: var(--status-warning-fg); }
+.ui-d4 .d4-savebar-t { min-width: 0; margin-right: 8px; font: var(--d-type-label); white-space: nowrap; }
+/* a falha ao salvar aparece na própria barra, sem aviso flutuante por cima dela */
+.ui-d4 .d4-savebar[data-d4-error] > .d4-savebar-ic, .ui-d4 .d4-savebar[data-d4-error] > .d4-savebar-t { color: var(--status-danger-fg); }
+.ui-d4 .d4-savebar[data-d4-error] > .d4-savebar-t { white-space: normal; }
+/* "Salvar" continua primário (a .d4-selbar pinta os botões de --d-field) */
+.ui-d4 .d4-selbar.d4-savebar .d4-btn.d4-btn-primary { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 .d4-selbar.d4-savebar .d4-btn.d4-btn-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 88%, black); }
+@media (max-width: 760px) {
+  .ui-d4 .d4-savebar-t { margin-right: 4px; white-space: normal; }
+  .ui-d4 .d4-selbar.d4-savebar .d4-btn { flex: none; min-height: 44px; }
+}
