@@ -51,6 +51,7 @@ import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { IconCalendarStats } from "@tabler/icons-react";
 import type { D4PeriodPresetKey } from "@/components/crm/d4/d4-period-presets";
 import { AnalyticsD4, AnalyticsKpisD4 } from "./analytics-d4";
+import { ForecastD4, FunnelD4, RevenueD4, SourcesD4, StageRankingD4, TeamD4 } from "./analytics-widgets-d4";
 
 type PeriodPreset = "7d" | "30d" | "90d" | "month" | "year" | "custom";
 
@@ -142,9 +143,6 @@ const D4_KEY_OF: Partial<Record<PeriodPreset, D4PeriodPresetKey>> = {
   "90d": "last_90",
   month: "this_month",
 };
-/** D4: o gráfico entra no cartão da tela (d4-rp-card) sem o fundo e o respiro do cartão antigo. */
-const D4_FLUSH = "bg-transparent p-0 md:p-0";
-const D4_FLUSH_CARD = "border-0 bg-transparent shadow-none";
 const D4_PRESETS: readonly D4PeriodPresetKey[] = ["last_7", "last_30", "last_90", "this_month"];
 
 const TABS = [
@@ -211,45 +209,31 @@ export default function AnalyticsPage() {
           return (
             <>
               <AnalyticsKpisD4 data={dashboard} loading={dashboardLoading} />
-              <section className="d4-rp-card d4-k1-an-card">
-                <RevenueChart from={from} to={to} compact className={D4_FLUSH} />
-              </section>
+              <RevenueD4 from={from} to={to} compact />
             </>
           );
         case "revenue":
           return (
-            <section className="d4-rp-card d4-k1-an-card">
-              <RevenueChart from={from} to={to} className={D4_FLUSH} />
-            </section>
+            <RevenueD4 from={from} to={to} />
           );
         case "funnel":
           return (
-            <section className="d4-rp-card d4-k1-an-card d4-k1-an-funnel">
-              <FunnelChart pipelineId={pipelineId} className={D4_FLUSH} />
-            </section>
+            <FunnelD4 pipelineId={pipelineId} pipelineName={pipelines?.find((pl) => pl.id === pipelineId)?.name} />
           );
         case "stage-ranking":
           return (
-            <>
-              {/* O widget usa h4 nos nomes das etapas: o h3 invisível mantém a ordem dos títulos. */}
-              <h3 className="d4-sr">Agentes por etapa do funil</h3>
-              <StageRankingWidget pipelineId={pipelineId || null} from={from} to={to} />
-            </>
+            <StageRankingD4 pipelineId={pipelineId || null} from={from} to={to} />
           );
         case "team":
           return (
-            <section className="d4-rp-card d4-k1-an-card d4-k1-an-flush d4-k1-an-team">
-              <TeamTable from={from} to={to} className={D4_FLUSH_CARD} />
-            </section>
+            <TeamD4 from={from} to={to} />
           );
         case "sources":
           return (
-            <section className="d4-rp-card d4-k1-an-card d4-k1-an-flush">
-              <SourcesChart from={from} to={to} className={D4_FLUSH_CARD} />
-            </section>
+            <SourcesD4 from={from} to={to} />
           );
         default:
-          return <ForecastChart pipelineId={pipelineId || undefined} />;
+          return <ForecastD4 pipelineId={pipelineId || undefined} />;
       }
     };
     return (

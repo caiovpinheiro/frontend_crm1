@@ -146,10 +146,14 @@ const ACCENT_TONE: Record<string, D4Tone | undefined> = {
   cyan: "info",
 };
 
+/** Valores em reais sem centavos, como em Relatórios (cabem no cartão do celular). */
+const D4_BRL0 = new Set(["totalRevenue", "pipelineValue"]);
+const brl0 = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+
 /** Os 8 indicadores da clássica (MetricCards), nas peças D4Kpi da tela Relatórios. */
 export function AnalyticsKpisD4({ data, loading }: { data?: DashboardMetrics | null; loading: boolean }) {
   return (
-    <section className="d4-ag-kpis d4-k1-an-kpis" aria-label="Indicadores" aria-busy={loading || undefined}>
+    <section className="d4-ag-kpis d4-rp-kpis d4-k1-an-kpis" aria-label="Indicadores" aria-busy={loading || undefined}>
       {METRICS.map((m) => {
         const v = data?.[m.key];
         const trend = data?.trends?.[m.key];
@@ -159,7 +163,7 @@ export function AnalyticsKpisD4({ data, loading }: { data?: DashboardMetrics | n
             icon={<m.icon aria-hidden />}
             tone={ACCENT_TONE[m.accent]}
             label={m.label}
-            value={typeof v === "number" ? m.format(v) : loading ? "…" : "—"}
+            value={typeof v === "number" ? (D4_BRL0.has(m.key) ? brl0(v) : m.format(v)) : loading ? "…" : "—"}
             delta={typeof trend === "number" ? trend : undefined}
           />
         );

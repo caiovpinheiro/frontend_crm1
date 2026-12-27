@@ -3,7 +3,7 @@
 import { apiUrl } from "@/lib/api";
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { IconClock as Clock, IconHeadphones as Headphones, IconLoader2 as Loader2, IconMessage as MessageSquare, IconMessages as MessagesSquare, IconClock as Timer, IconUsers as Users } from "@tabler/icons-react";
+import { IconChartBar, IconClock as Clock, IconHeadphones as Headphones, IconLoader2 as Loader2, IconMessage as MessageSquare, IconMessages as MessagesSquare, IconClock as Timer, IconUsers as Users } from "@tabler/icons-react";
 import {
   Bar,
   BarChart,
@@ -93,6 +93,33 @@ function formatHoursD4(hrs: number): string {
 }
 /** D4: cores dos gráficos (tokens --d-chart-*, que mudam no escuro). */
 const D4_CHART = ["var(--d-chart-1)", "var(--d-chart-2)", "var(--d-chart-3)", "var(--d-chart-4)"];
+
+/**
+ * D4, "Conversas por canal": cor fixa por canal, sem repetir. A paleta de gráficos tem 4 cores:
+ * WhatsApp, Instagram e E-mail têm as três primeiras sempre; a quarta é de quem sobra. Sobrando um
+ * canal só, ele aparece pelo nome; sobrando dois ou mais, eles somam em "Outros".
+ */
+const D4_CHANNEL_FIXED: Record<string, string> = {
+  WHATSAPP: D4_CHART[0],
+  INSTAGRAM: D4_CHART[1],
+  EMAIL: D4_CHART[2],
+};
+const D4_CHANNEL_REST = D4_CHART[3];
+export const D4_CHANNEL_OTHERS = "Outros";
+
+export function channelSlicesD4(
+  rows: { channel: string; count: number }[],
+): { key: string; label: string; count: number; color: string }[] {
+  // O servidor guarda o canal como texto livre ("whatsapp", "WhatsApp", "E-mail"…): compara só as letras.
+  const norm = (c: string) => c.toUpperCase().replace(/[^A-Z]/g, "");
+  const fixed = rows.filter((r) => D4_CHANNEL_FIXED[norm(r.channel)]);
+  const rest = rows.filter((r) => !D4_CHANNEL_FIXED[norm(r.channel)]);
+  const out = fixed.map((r) => ({ key: r.channel, label: r.channel, count: r.count, color: D4_CHANNEL_FIXED[norm(r.channel)] }));
+  if (rest.length === 1) out.push({ key: rest[0].channel, label: rest[0].channel, count: rest[0].count, color: D4_CHANNEL_REST });
+  else if (rest.length > 1)
+    out.push({ key: "__outros", label: D4_CHANNEL_OTHERS, count: rest.reduce((n, r) => n + r.count, 0), color: D4_CHANNEL_REST });
+  return out.sort((a, b) => b.count - a.count);
+}
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 export default function InboxAnalyticsPage() {
@@ -110,7 +137,7 @@ export default function InboxAnalyticsPage() {
     to.setTime(new Date(`${d4Range.to}T23:59:59.999`).getTime());
   }
 
-  const { data, isLoading } = useQuery<InboxMetrics>({
+  const { data, isLoading, isError, refetch } = useQuery<InboxMetrics>({
     queryKey: d4 && d4Range ? ["inbox-metrics", d4Range.from, d4Range.to] : ["inbox-metrics", period.days],
     queryFn: async () => {
       const params = new URLSearchParams({
@@ -143,7 +170,7 @@ export default function InboxAnalyticsPage() {
           } else setD4Range({ from: v.from, to: v.to });
         }}
       >
-        <InboxAnalyticsBodyD4 data={data} loading={isLoading} />
+        <InboxAnalyticsBodyD4 data={data} loading={isLoading} error={isError} onRetry={() => void refetch()} />
       </AnalyticsD4>
     );
   }
@@ -456,14 +483,37 @@ export default function InboxAnalyticsPage() {
 }
 
 /** Corpo D4: os mesmos números e gráficos da clássica, em indicadores e cartões da tela Relatórios. */
-function InboxAnalyticsBodyD4({ data, loading }: { data: InboxMetrics | undefined; loading: boolean }) {
+function InboxAnalyticsBodyD4({
+  data,
+  loading,
+  error,
+  onRetry,
+}: {
+  data: InboxMetrics | undefined;
+  loading: boolean;
+  error: boolean;
+  onRetry: () => void;
+}) {
   if (loading) return <D4State kind="loading" title="Carregando métricas…" />;
-  if (!data) return <D4State title="Sem dados" text="Não há métricas para mostrar neste período." />;
+  if (error || !data)
+    return (
+      <D4State
+        kind="error"
+        title="Não foi possível carregar as métricas"
+        text="Tente carregar de novo."
+        actions={
+          <button type="button" className="d4-btn" onClick={onRetry}>
+            Tentar de novo
+          </button>
+        }
+      />
+    );
   const inPct = data.totalMessages > 0 ? Math.round((data.inboundMessages / data.totalMessages) * 100) : 0;
   const outPct = data.totalMessages > 0 ? Math.round((data.outboundMessages / data.totalMessages) * 100) : 0;
+  const slices = channelSlicesD4(data.byChannel);
   return (
     <>
-      <section className="d4-ag-kpis" aria-label="Indicadores">
+      <section className="d4-ag-kpis d4-rp-kpis" aria-label="Indicadores">
         <D4Kpi
           icon={<MessagesSquare aria-hidden />}
           label="Total de conversas"
@@ -511,7 +561,7 @@ function InboxAnalyticsBodyD4({ data, loading }: { data: InboxMetrics | undefine
               </LineChart>
             </ResponsiveContainer>
           ) : (
-            <p className="d4-k1-an-empty">Sem dados no período</p>
+            <D4State kind="empty" icon={IconChartBar} title="Sem dados neste período" text="Escolha outro período." headingLevel={3} />
           )}
         </section>
         <section className="d4-rp-card" aria-labelledby="d4-k1-an-ch">
@@ -522,26 +572,26 @@ function InboxAnalyticsBodyD4({ data, loading }: { data: InboxMetrics | undefine
             <>
               <ResponsiveContainer width="100%" height={180}>
                 <PieChart>
-                  <Pie data={data.byChannel} dataKey="count" nameKey="channel" cx="50%" cy="50%" innerRadius={45} outerRadius={75} paddingAngle={2} stroke="var(--card)">
-                    {data.byChannel.map((_, i) => (
-                      <Cell key={i} fill={D4_CHART[i % D4_CHART.length]} />
+                  <Pie data={slices} dataKey="count" nameKey="label" cx="50%" cy="50%" innerRadius={45} outerRadius={75} paddingAngle={2} stroke="var(--card)">
+                    {slices.map((sl) => (
+                      <Cell key={sl.key} fill={sl.color} />
                     ))}
                   </Pie>
-                  <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} />
+                  <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} formatter={(v) => nf(Number(v))} />
                 </PieChart>
               </ResponsiveContainer>
               <ul className="d4-k1-an-legend">
-                {data.byChannel.map((ch, i) => (
-                  <li key={ch.channel}>
-                    <span className="d4-k1-an-dot" style={{ background: D4_CHART[i % D4_CHART.length] }} aria-hidden />
-                    <span>{ch.channel}</span>
-                    <span className="d4-k1-num">{nf(ch.count)}</span>
+                {slices.map((sl) => (
+                  <li key={sl.key}>
+                    <span className="d4-k1-an-dot" style={{ background: sl.color }} aria-hidden />
+                    <span>{sl.label}</span>
+                    <span className="d4-k1-num">{nf(sl.count)}</span>
                   </li>
                 ))}
               </ul>
             </>
           ) : (
-            <p className="d4-k1-an-empty">Sem dados no período</p>
+            <D4State kind="empty" icon={IconChartBar} title="Sem dados neste período" text="Escolha outro período." headingLevel={3} />
           )}
         </section>
       </div>
@@ -551,15 +601,19 @@ function InboxAnalyticsBodyD4({ data, loading }: { data: InboxMetrics | undefine
           <h2 className="d4-k1-an-h" id="d4-k1-an-hr">
             Horários de pico (mensagens recebidas)
           </h2>
-          <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={data.byHour}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--d-chart-grid)" />
-              <XAxis dataKey="hour" tick={{ fontSize: 11 }} tickFormatter={(v: number) => `${v}h`} />
-              <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} labelFormatter={(v) => `${v}:00 - ${v}:59`} />
-              <Bar dataKey="count" name="Mensagens" fill={D4_CHART[0]} radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          {data.byHour.some((h) => h.count > 0) ? (
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={data.byHour}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--d-chart-grid)" />
+                <XAxis dataKey="hour" tick={{ fontSize: 11 }} tickFormatter={(v: number) => `${v}h`} />
+                <YAxis tick={{ fontSize: 11 }} />
+                <Tooltip contentStyle={{ borderRadius: 12, fontSize: 12 }} labelFormatter={(v) => `${v}:00 - ${v}:59`} />
+                <Bar dataKey="count" name="Mensagens" fill={D4_CHART[0]} radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <D4State kind="empty" icon={IconChartBar} title="Sem dados neste período" text="Escolha outro período." headingLevel={3} />
+          )}
         </section>
         <section className="d4-rp-card" aria-labelledby="d4-k1-an-ag">
           <h2 className="d4-k1-an-h" id="d4-k1-an-ag">
@@ -611,7 +665,7 @@ function InboxAnalyticsBodyD4({ data, loading }: { data: InboxMetrics | undefine
               </table>
             </div>
           ) : (
-            <D4State icon={Users} title="Nenhum agente com atendimento no período" />
+            <D4State icon={Users} title="Nenhum agente com atendimento no período" headingLevel={3} />
           )}
         </section>
       </div>
