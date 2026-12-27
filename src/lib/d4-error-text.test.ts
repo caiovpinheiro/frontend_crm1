@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { D4_GENERIC_ERROR_TEXT, d4ErrorText } from "./d4-error-text";
+import { D4_GENERIC_ERROR_TEXT, D4_NETWORK_ERROR_TEXT, d4ErrorText } from "./d4-error-text";
 
 describe("d4ErrorText", () => {
   it.each([
@@ -19,6 +19,14 @@ describe("d4ErrorText", () => {
     undefined,
   ])("genérica (%s) vira o texto neutro", (m) => {
     expect(d4ErrorText(m)).toBe(D4_GENERIC_ERROR_TEXT);
+  });
+
+  it.each([
+    "Failed to fetch",
+    "Load failed",
+    "NetworkError when attempting to fetch resource.",
+  ])("falha de rede (%s) pede para conferir a conexão", (m) => {
+    expect(d4ErrorText(m)).toBe(D4_NETWORK_ERROR_TEXT);
   });
 
   it.each([
