@@ -3,7 +3,8 @@
 import { IconAlertTriangle, IconBuilding, IconPencil, IconPlus, IconSearch, IconTrash } from "@tabler/icons-react";
 
 import { D4Badge, D4SettingsCard, D4State } from "@/components/crm/d4";
-import { D4S2Menu, D4S2Search, D4S2Toolbar } from "@/components/crm/d4/d4-config-s2";
+import { D4CfgSearch, D4CfgToolbar } from "@/components/crm/d4/d4-config-j2";
+import { D4S2Menu } from "@/components/crm/d4/d4-config-s2";
 
 export type OrgUnitRowD4 = {
   id: string;
@@ -68,9 +69,9 @@ export function OrgUnitsListD4({
       foot="As unidades servem de base para o preço por unidade dos produtos e para a divisão das cotas."
     >
       {total > 0 ? (
-        <D4S2Toolbar>
-          <D4S2Search value={search} onChange={onSearch} placeholder="Buscar unidade" />
-        </D4S2Toolbar>
+        <D4CfgToolbar>
+          <D4CfgSearch value={search} onChange={onSearch} placeholder="Buscar unidade" />
+        </D4CfgToolbar>
       ) : null}
 
       {loading ? (

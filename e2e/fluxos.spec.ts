@@ -1331,11 +1331,20 @@ const plataforma: {
 for (const tela of plataforma) {
   test(`Configurações › ${tela.nome}: abre na nova interface, abre a janela e fecha`, async ({ page, ui, pageErrors }) => {
     test.skip(ui !== "d4", "Só a nova interface");
-    await page.route("**/api/**", async (route) => {
-      const body = tela.mocks[new URL(route.request().url()).pathname];
-      if (body !== undefined && route.request().method() === "GET") return route.fulfill({ json: body });
-      return route.fallback();
-    });
+    // O preview responde dentro do próprio `fetch` da página (a rede não é chamada),
+    // então os dados do teste entram num invólucro do `fetch`, por cima do dele.
+    await page.addInitScript((mocks: Record<string, unknown>) => {
+      type F = typeof window.fetch;
+      const wrap = (orig: F): F =>
+        async function (input, init) {
+          const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, location.origin);
+          const body = (init?.method ?? "GET").toUpperCase() === "GET" ? mocks[url.pathname] : undefined;
+          if (body !== undefined) return new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
+          return orig.call(window, input, init);
+        };
+      let atual = wrap(window.fetch.bind(window));
+      Object.defineProperty(window, "fetch", { configurable: true, get: () => atual, set: (v: F) => { atual = wrap(v); } });
+    }, tela.mocks);
     await page.goto(tela.url);
     await expect(page.locator(".d4-scard-title", { hasText: tela.cartao }).first()).toBeVisible();
     await tela.abrir(page);
