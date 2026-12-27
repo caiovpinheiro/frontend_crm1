@@ -27,7 +27,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import { IconAlertTriangle as AlertTriangle, IconCamera as Camera, IconCheck as Check, IconDeviceMobile, IconFingerprint as Fingerprint, IconInfoCircle as Info, IconLoader2 as Loader2, IconLock, IconMessage2, IconRefresh as RefreshCw, IconSparkles as Sparkles, IconUpload, IconUserCircle } from "@tabler/icons-react";
+import { IconAlertTriangle as AlertTriangle, IconCamera as Camera, IconCheck as Check, IconDeviceMobile, IconFingerprint as Fingerprint, IconInfoCircle as Info, IconLoader2 as Loader2, IconLanguage, IconLock, IconMail, IconMessage2, IconTrash, IconRefresh as RefreshCw, IconSparkles as Sparkles, IconUpload, IconUserCircle } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
@@ -36,7 +36,7 @@ import { InputGlass } from "@/components/crm/input-glass";
 import { Label } from "@/components/ui/label";
 import { SwitchGlass } from "@/components/crm/switch-glass";
 import { Textarea } from "@/components/ui/textarea";
-import { D4SettingsCard, D4State } from "@/components/crm/d4";
+import { D4SettingsCard, D4State, D4Textarea } from "@/components/crm/d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { TooltipHost } from "@/components/ui/tooltip";
 import type { ChatThemeKey } from "@/lib/chat-theme";
@@ -48,6 +48,7 @@ import {
 import { cn } from "@/lib/utils";
 import { AvatarCropDialog } from "@/components/profile/avatar-crop-dialog";
 import { PasswordCard } from "@/components/profile/password-card";
+import { useLeaveGuard } from "@/features/settings/use-leave-guard";
 import { UserAvatar } from "@/components/crm/user-avatar";
 
 /**
@@ -471,6 +472,30 @@ export default function ProfilePage() {
   );
 }
 
+/* ── Nova interface: o que o protótipo tem e o backend ainda não (aparece desligado) ── */
+const PENDING_ROLE = "o perfil ainda não tem cargo no backend.";
+const PENDING_EMAIL_SIG = "o CRM ainda não guarda assinatura de e-mail por pessoa.";
+const PENDING_LOCALE = "o backend ainda não guarda idioma, fuso horário e formato de data por pessoa.";
+
+function PendingBadge({ why }: { why: string }) {
+  return (
+    <span className="d4-badge" data-d4-tone="warning" title={`Dado pendente: ${why}`}>
+      <span>Dado pendente</span>
+    </span>
+  );
+}
+
+function PendingSelect({ id, label, why }: { id: string; label: string; why: string }) {
+  return (
+    <div className="d4-sfld">
+      <label htmlFor={id}>{label}</label>
+      <select id={id} className="d4-fld-ctl d4-cj-select" disabled title={`Dado pendente: ${why}`}>
+        <option>Dado pendente</option>
+      </select>
+    </div>
+  );
+}
+
 /* ────────────────────────────────────────────────────────────────
    CARD ESQUERDO — Dados do seu perfil
    ──────────────────────────────────────────────────────────── */
@@ -517,6 +542,9 @@ function ProfileCard({
     avatarUrl !== profile.avatarUrl ||
     closingEnabled !== Boolean(profile.closingMessage) ||
     (closingEnabled && closingMessage !== (profile.closingMessage ?? ""));
+
+  // Nova interface: "Sair sem salvar?" ao sair com alterações (protótipo dlg-s1-leave).
+  const leaveDialog = useLeaveGuard(d4 && dirty, "Perfil");
 
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = React.useState(false);
@@ -599,45 +627,41 @@ function ProfileCard({
     return (
       <form
         className="d4-sprof-form"
-        aria-label="Seus dados e mensagens"
+        aria-label="Perfil"
         onSubmit={(e) => {
           e.preventDefault();
           saveMutation.mutate();
         }}
       >
+        {/* ── Cartões do protótipo (d4-s1 Perfil) ── */}
         <D4SettingsCard
           icon={IconUserCircle}
           title="Seus dados"
-          meta="Nome, foto e telefone da sua conta"
+          meta="Como você aparece para a equipe e para os clientes"
         >
           <div className="d4-sphoto">
             <UserAvatar size={88} name={name} imageUrl={avatarUrl} className="d4-sphoto-av" />
             <div className="d4-sphoto-t">
               <span className="d4-sphoto-title">Foto do perfil</span>
               <span className="d4-meta">
-                Envie uma foto ou escolha um avatar pronto. A troca vale depois de salvar.
+                PNG, JPG ou WebP. Aparece na Inbox e no chat interno.
               </span>
               <div className="d4-sphoto-acts">
                 <button
                   type="button"
-                  className="d4-btn"
+                  className="d4-btn d4-cj-btn-soft"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading}
                 >
                   {uploading ? <Loader2 className="animate-spin" aria-hidden /> : <IconUpload aria-hidden />}
                   <span>Trocar foto</span>
                 </button>
-                <button
-                  type="button"
-                  className="d4-btn"
-                  data-variant="ghost"
-                  aria-expanded={showPresets}
-                  aria-controls="d4-presets"
-                  onClick={() => setShowPresets((v) => !v)}
-                >
-                  <Sparkles aria-hidden />
-                  <span>{showPresets ? "Ocultar avatares" : "Escolher um avatar"}</span>
-                </button>
+                {avatarUrl ? (
+                  <button type="button" className="d4-btn" data-variant="ghost" onClick={() => setAvatarUrl(null)}>
+                    <IconTrash aria-hidden />
+                    <span>Remover</span>
+                  </button>
+                ) : null}
               </div>
               <input
                 ref={fileInputRef}
@@ -654,28 +678,10 @@ function ProfileCard({
               />
             </div>
           </div>
-          {showPresets ? (
-            <ul className="d4-spresets" id="d4-presets" aria-label="Avatares prontos">
-              {PRESET_AVATARS.map((url, i) => (
-                <li key={url}>
-                  <button
-                    type="button"
-                    className="d4-spreset"
-                    aria-label={`Avatar ${i + 1}`}
-                    aria-pressed={avatarUrl === url}
-                    onClick={() => setAvatarUrl(url)}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={url} alt="" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
           <div className="d4-sform">
             <div className="d4-sform-2">
               <div className="d4-sfld">
-                <label htmlFor="name">Nome</label>
+                <label htmlFor="name">Nome completo</label>
                 <InputGlass
                   id="name"
                   value={name}
@@ -683,6 +689,36 @@ function ProfileCard({
                   required
                   autoComplete="name"
                 />
+              </div>
+              <div className="d4-sfld">
+                <label htmlFor="profile-role">Cargo</label>
+                <InputGlass
+                  id="profile-role"
+                  value=""
+                  disabled
+                  placeholder="Dado pendente"
+                  title={`Dado pendente: ${PENDING_ROLE}`}
+                  aria-describedby="profile-role-h"
+                />
+                <p className="d4-shint" id="profile-role-h">
+                  Aparece abaixo do seu nome, como em “Comercial”.
+                </p>
+              </div>
+            </div>
+            <div className="d4-sform-2">
+              <div className="d4-sfld">
+                <label htmlFor="profile-email">E-mail de acesso</label>
+                <InputGlass
+                  id="profile-email"
+                  type="email"
+                  value={profile.email}
+                  readOnly
+                  disabled
+                  aria-describedby="profile-email-h"
+                />
+                <p className="d4-shint" id="profile-email-h">
+                  <IconLock aria-hidden />O e-mail de acesso não muda por aqui.
+                </p>
               </div>
               <div className="d4-sfld">
                 <label htmlFor="phone">Telefone</label>
@@ -697,31 +733,84 @@ function ProfileCard({
                 />
               </div>
             </div>
-            <div className="d4-sfld">
-              <label htmlFor="profile-email">E-mail de acesso</label>
-              <InputGlass
-                id="profile-email"
-                type="email"
-                value={profile.email}
-                readOnly
+          </div>
+        </D4SettingsCard>
+
+        <D4SettingsCard
+          icon={IconMail}
+          title="Assinatura de e-mail"
+          meta="Vai no fim dos e-mails que você envia pelo Bwipo"
+          actions={<PendingBadge why={PENDING_EMAIL_SIG} />}
+        >
+          <div className="d4-sopt">
+            <div className="d4-sopt-t">
+              <span className="d4-sopt-title" id="d4-esig-l">
+                Incluir assinatura nos meus e-mails
+              </span>
+              <span className="d4-meta">Vale para e-mails novos e respostas</span>
+            </div>
+            <div className="d4-sopt-c">
+              <button
+                type="button"
+                role="switch"
+                className="d4-sw"
+                aria-checked={false}
+                aria-labelledby="d4-esig-l"
                 disabled
-                aria-describedby="profile-email-h"
+                title={`Dado pendente: ${PENDING_EMAIL_SIG}`}
               />
-              <p className="d4-shint" id="profile-email-h">
-                <IconLock aria-hidden />O e-mail de acesso não muda por aqui.
+            </div>
+          </div>
+          <div className="d4-cj-sig">
+            <div className="d4-sfld">
+              <label htmlFor="d4-esig">Texto da assinatura</label>
+              <D4Textarea
+                id="d4-esig"
+                rows={4}
+                value=""
+                disabled
+                placeholder="Dado pendente"
+                title={`Dado pendente: ${PENDING_EMAIL_SIG}`}
+                aria-describedby="d4-esig-h"
+              />
+              <p className="d4-shint" id="d4-esig-h">
+                Até 400 caracteres. Uma informação por linha fica mais fácil de ler.
               </p>
+            </div>
+            <div className="d4-cj-sig-prev" aria-label="Prévia da assinatura">
+              <span className="d4-meta">Prévia</span>
+              <p className="d4-cj-pending">A assinatura de e-mail ainda não existe no CRM: seus e-mails saem sem ela.</p>
             </div>
           </div>
         </D4SettingsCard>
 
         <D4SettingsCard
+          icon={IconLanguage}
+          title="Idioma e fuso"
+          meta="Valem só para você, em todos os seus dispositivos"
+          actions={<PendingBadge why={PENDING_LOCALE} />}
+        >
+          <div className="d4-sform">
+            <div className="d4-sform-2">
+              <PendingSelect id="d4-lang" label="Idioma" why={PENDING_LOCALE} />
+              <PendingSelect id="d4-tz" label="Fuso horário" why={PENDING_LOCALE} />
+            </div>
+            <div className="d4-sform-2">
+              <PendingSelect id="d4-datefmt" label="Formato de data e hora" why={PENDING_LOCALE} />
+              <PendingSelect id="d4-week" label="Primeiro dia da semana" why={PENDING_LOCALE} />
+            </div>
+          </div>
+        </D4SettingsCard>
+
+        {/* ── O que só o CRM tem, depois dos cartões do protótipo ── */}
+        <D4SettingsCard
           icon={IconMessage2}
           title="Mensagens"
-          meta="Assinatura, encerramento e cor das suas conversas"
+          meta="Assinatura nas conversas, encerramento e cor das suas conversas"
         >
           <div className="d4-sform">
             <div className="d4-sfld">
-              <label htmlFor="signature">Assinatura</label>
+              <label htmlFor="signature">Assinatura nas conversas</label>
               <InputGlass
                 id="signature"
                 value={signature}
@@ -730,7 +819,7 @@ function ProfileCard({
                 aria-describedby="signature-h"
               />
               <p className="d4-shint" id="signature-h">
-                Aparece no final das suas mensagens. Se ficar vazia, vai o seu nome.
+                Aparece no final das suas mensagens da Inbox. Se ficar vazia, vai o seu nome.
               </p>
             </div>
             <div className="d4-sopt">
@@ -769,6 +858,42 @@ function ProfileCard({
           </div>
         </D4SettingsCard>
 
+        <D4SettingsCard
+          icon={Sparkles}
+          title="Avatar pronto"
+          meta="Use um avatar no lugar da foto. A troca vale depois de salvar."
+          actions={
+            <button
+              type="button"
+              className="d4-btn"
+              aria-expanded={showPresets}
+              aria-controls="d4-presets"
+              onClick={() => setShowPresets((v) => !v)}
+            >
+              <span>{showPresets ? "Ocultar avatares" : "Escolher um avatar"}</span>
+            </button>
+          }
+        >
+          {showPresets ? (
+            <ul className="d4-spresets" id="d4-presets" aria-label="Avatares prontos">
+              {PRESET_AVATARS.map((url, i) => (
+                <li key={url}>
+                  <button
+                    type="button"
+                    className="d4-spreset"
+                    aria-label={`Avatar ${i + 1}`}
+                    aria-pressed={avatarUrl === url}
+                    onClick={() => setAvatarUrl(url)}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={url} alt="" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </D4SettingsCard>
+
         {dirty ? (
           <div className="d4-ssavebar" role="region" aria-label="Alterações não salvas">
             <AlertTriangle aria-hidden />
@@ -791,6 +916,7 @@ function ProfileCard({
 
         <BiometricLockField d4 />
         {cropDialog}
+        {leaveDialog}
       </form>
     );
   }
