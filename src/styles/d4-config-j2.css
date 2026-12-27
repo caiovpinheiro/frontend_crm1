@@ -442,3 +442,9 @@
 /* Templates: ações pendentes (sem API de edição) com cara de desligadas */
 .ui-d4 .d4-j2-tplact .d4-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
 .ui-d4 .d4-j2-calla .d4-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+/* atualizar do cartão no tamanho do protótipo (.btn-icon 40 px, ícone de 20) */
+.ui-d4 .d4-btn.d4-j2-refresh { flex: none; width: 40px; height: 40px; }
+.ui-d4 .d4-btn.d4-j2-refresh > svg { width: 20px; height: 20px; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-btn.d4-j2-refresh { width: 44px; height: 44px; }
+}
