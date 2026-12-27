@@ -15,6 +15,7 @@
 /* edição */
 .ui-d4 .d4-fe .d4-j2-tplgrid > .d4-j2-tplstack { gap: 16px; }
 .ui-d4 .d4-fe-screen { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.ui-d4 .d4-fe-screen > :only-child { grid-column: 1 / -1; }
 .ui-d4 .d4-fe-screen > .d4-btn { width: 40px; height: 40px; }
 .ui-d4 .d4-fe-qhead { display: grid; gap: 4px; }
 .ui-d4 .d4-fe-qhead > .d4-flabel { margin: 0; }
