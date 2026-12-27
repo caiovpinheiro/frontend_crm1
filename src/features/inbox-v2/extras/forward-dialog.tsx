@@ -22,8 +22,12 @@ import {
 } from "@tabler/icons-react"
 
 import type { Message } from "@/components/crm/message-bubble"
+import { D4FootButtons } from "@/components/crm/janelas-d4/foot"
+import { D4PickList, D4PickSearch } from "@/components/crm/janelas-d4/pick-list"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -167,6 +171,7 @@ function ForwardDialogBody({
   sourceConversationId: string
   onOpenChange: (open: boolean) => void
 }) {
+  const d4 = useUiD4Active()
   const [query, setQuery] = useState("")
   const [selected, setSelected] = useState<Set<string>>(() => new Set())
   const [sending, setSending] = useState(false)
@@ -220,6 +225,66 @@ function ForwardDialogBody({
   }
 
   const preview = (message?.content ?? "").trim()
+
+  if (d4) {
+    return (
+      <>
+        <DialogHeader>
+          <DialogTitle>Encaminhar mensagem</DialogTitle>
+          <DialogDescription>
+            O texto será enviado para o contato de cada conversa escolhida. Mídias aparecem apenas como
+            aviso no texto.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogClose />
+        {preview ? <blockquote className="d4-jan-quote">{preview}</blockquote> : null}
+        <D4PickSearch
+          value={query}
+          onChange={setQuery}
+          placeholder="Buscar por nome ou telefone…"
+          label="Buscar conversa de destino"
+          autoFocus
+        />
+        {isLoading ? (
+          <div className="d4-jan-empty" role="status">Carregando conversas…</div>
+        ) : isError ? (
+          <div className="d4-jan-empty" role="alert">Não foi possível carregar as conversas.</div>
+        ) : (
+          <D4PickList
+            label="Conversas de destino"
+            multiple
+            disabled={sending}
+            empty="Nenhuma conversa encontrada."
+            onToggle={toggle}
+            rows={rows.map((row) => ({
+              key: row.id,
+              name: row.contact?.name?.trim() || "Sem nome",
+              meta: [
+                formatPhoneDisplay(row.contact?.phone ?? null) || "—",
+                channelLabel(row.channel),
+                row.number != null ? `#${row.number}` : null,
+                row.status === "RESOLVED" ? "encerrada" : null,
+              ]
+                .filter(Boolean)
+                .join(" · "),
+              selected: selected.has(row.id),
+              data: { "data-forward-target": row.id },
+            }))}
+          />
+        )}
+        <DialogFooter>
+          <D4FootButtons
+            onCancel={() => onOpenChange(false)}
+            cancelDisabled={sending}
+            go={sending ? "Encaminhando…" : selected.size > 1 ? `Encaminhar (${selected.size})` : "Encaminhar"}
+            icon={<IconSend2 size={18} stroke={1.9} aria-hidden />}
+            disabled={sending || selected.size === 0 || !message}
+            onGo={() => void handleSend()}
+          />
+        </DialogFooter>
+      </>
+    )
+  }
 
   return (
     <>
