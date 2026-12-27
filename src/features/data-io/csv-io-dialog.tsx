@@ -292,11 +292,11 @@ export function CsvIoDialog({
             {result ? (
               <D4Callout
                 tone={result.failed?.length ? "warning" : "success"}
-                title={`${result.created ?? 0} criados · ${result.updated ?? 0} atualizados`}
+                title={`Criados: ${result.created ?? 0} · Atualizados: ${result.updated ?? 0}`}
               >
                 {[
-                  result.skipped ? `${result.skipped} ignorados` : "",
-                  result.failed?.length ? `${result.failed.length} com erro` : "",
+                  result.skipped ? `Ignorados: ${result.skipped}` : "",
+                  result.failed?.length ? `Com erro: ${result.failed.length}` : "",
                 ]
                   .filter(Boolean)
                   .join(" · ")}

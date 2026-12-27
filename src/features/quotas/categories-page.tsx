@@ -69,6 +69,11 @@ function fmtDiscount(type: "PERCENT" | "FIXED", value: number): string {
   return type === "PERCENT" ? `${value}%` : formatCurrency(value);
 }
 
+/** Nova interface: 12,5% com vírgula. */
+function fmtDiscountD4(type: "PERCENT" | "FIXED", value: number): string {
+  return type === "PERCENT" ? `${Number(value).toLocaleString("pt-BR")}%` : formatCurrency(value);
+}
+
 const LIST_GRID = "minmax(0,1fr) 110px minmax(0,1.4fr) 130px 90px 90px";
 
 export function CategoriesPage({ search, onSearch }: { search: string; onSearch?: (v: string) => void }) {
@@ -203,7 +208,7 @@ export function CategoriesPage({ search, onSearch }: { search: string; onSearch?
                           </span>
                         </td>
                         <td data-l="Desconto" className="d4-num">
-                          <strong>{fmtDiscount(c.discountType, c.discountValue)}</strong>
+                          <strong>{fmtDiscountD4(c.discountType, c.discountValue)}</strong>
                         </td>
                         <td data-l="Alocações" className="d4-o2-full">
                           {activeQuotas.length === 0 ? (

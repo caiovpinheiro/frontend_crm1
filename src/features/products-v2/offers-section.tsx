@@ -75,7 +75,7 @@ export function OffersSection({
               <D4O2Row
                 key={o.id}
                 title={o.orgUnit?.name ?? "—"}
-                meta={`${formatCurrency(Number(o.price))}${o.discountPct != null ? ` · ${Number(o.discountPct)}% de desconto` : ""}`}
+                meta={`${formatCurrency(Number(o.price))}${o.discountPct != null ? ` · ${Number(o.discountPct).toLocaleString("pt-BR")}% de desconto` : ""}`}
               >
                 {canManage ? (
                   <D4O2Remove label={`Remover preço de ${o.orgUnit?.name ?? "unidade"}`} onClick={() => remove.mutate(o.id)} />

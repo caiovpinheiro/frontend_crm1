@@ -83,7 +83,7 @@ export function InventoryPanel({ productId }: { productId: string }) {
     return (
       <D4Section
         title="Disponibilidade e estoque"
-        summary={isLoading ? "Carregando…" : pools.length ? `${total.toLocaleString("pt-BR")} disponíveis` : "Sem saldo"}
+        summary={isLoading ? "Carregando…" : pools.length ? `${total.toLocaleString("pt-BR")} ${total === 1 ? "disponível" : "disponíveis"}` : "Sem saldo"}
       >
         {pools.length ? (
           <ul className="d4-o2-list">
@@ -91,7 +91,7 @@ export function InventoryPanel({ productId }: { productId: string }) {
               <D4O2Row
                 key={p.id}
                 title={p.orgUnit?.name ?? "Saldo geral"}
-                meta={`${p.stats.balance} disponíveis · ${p.stats.reserved} reservados · ${p.stats.consumed} consumidos`}
+                meta={`Disponível: ${p.stats.balance} · Reservado: ${p.stats.reserved} · Consumido: ${p.stats.consumed}`}
               />
             ))}
           </ul>

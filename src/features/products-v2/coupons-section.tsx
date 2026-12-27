@@ -108,7 +108,7 @@ export function CouponsSection({
                 badge={r.id ? undefined : <D4Badge tone="warning">Não salvo</D4Badge>}
                 meta={`${
                   r.mode === "UNLIMITED" ? "Sem limite" : r.quantity === 0 ? "Esgotado" : `Restam ${r.quantity}`
-                }${r.discountPct != null ? ` · ${r.discountPct}% de desconto` : ""}`}
+                }${r.discountPct != null ? ` · ${Number(r.discountPct).toLocaleString("pt-BR")}% de desconto` : ""}`}
               >
                 <D4O2Remove label={`Remover cupom ${r.code}`} onClick={() => onChange(value.filter((_, j) => j !== i))} />
               </D4O2Row>

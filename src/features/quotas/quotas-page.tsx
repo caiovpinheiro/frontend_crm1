@@ -66,6 +66,11 @@ function fmtDiscount(type: "PERCENT" | "FIXED", value: number): string {
   return type === "PERCENT" ? `${value}%` : formatCurrency(value);
 }
 
+/** Nova interface: 12,5% com vírgula. */
+function fmtDiscountD4(type: "PERCENT" | "FIXED", value: number): string {
+  return type === "PERCENT" ? `${Number(value).toLocaleString("pt-BR")}%` : formatCurrency(value);
+}
+
 function fmtValidity(from: string, to: string | null): string {
   const fromStr = new Date(from).toLocaleDateString("pt-BR");
   if (!to) return `${fromStr} → sem prazo`;
@@ -258,7 +263,7 @@ export function QuotasPage() {
                               <span className="d4-meta">{sub}</span>
                             </span>
                           </td>
-                          <td data-l="Desconto" className="d4-num"><strong>{fmtDiscount(q.discountType, q.discountValue)}</strong></td>
+                          <td data-l="Desconto" className="d4-num"><strong>{fmtDiscountD4(q.discountType, q.discountValue)}</strong></td>
                           <td data-l="Usado" data-d4-align="right" className="d4-num">
                             {q.qtyTotal === null ? "Ilimitada" : `${q.qtyConsumed}/${q.qtyTotal}`}
                           </td>
