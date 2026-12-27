@@ -1293,6 +1293,22 @@ test("E-mail, Grupos de WhatsApp e Developers", async ({ page, ui, pageErrors })
   expect(pageErrors).toEqual([]);
 });
 
+// Configurações (parte S1): na D4 cada tela abre com o seu cartão principal; a clássica não ganha cartão D4.
+for (const [tela, rota, titulo] of [
+  ["Horário de atendimento", "/settings/schedules", /^Horário de atendimento$/],
+  ["Conversas", "/settings/conversations", /^Assinatura do agente$/],
+  ["Suporte", "/settings/support", /^(Meus chamados|Suporte ainda não configurado)$/],
+] as const) {
+  test(`Configurações: ${tela} abre com o cartão principal`, async ({ page, ui, pageErrors }) => {
+    await page.goto(rota);
+    await expect(page.getByText("Algo deu errado")).toHaveCount(0);
+    if (ui === "d4") await expect(page.locator(".d4-scard").getByRole("heading", { name: titulo }).first()).toBeVisible();
+    else await expect(page.locator(".d4-scard")).toHaveCount(0);
+    await expectUi(page, ui);
+    expect(pageErrors).toEqual([]);
+  });
+}
+
 /**
  * A prévia não tem templates: 3 de exemplo só nestes testes (aprovado, reprovado com automação, em análise),
  * por fora do previewFetch depois que a prévia o instala. O que a tela envia fica em `window.__enviados`.
