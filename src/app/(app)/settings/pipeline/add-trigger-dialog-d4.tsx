@@ -189,7 +189,7 @@ function TriggerForm({
           {editing && onRemove ? (
             <button type="button" className="d4-btn d4-j2-dpdel" onClick={onRemove}>
               <IconTrash aria-hidden />
-              Remover
+              Excluir
             </button>
           ) : null}
           <span className="d4-j2-spacer" />
