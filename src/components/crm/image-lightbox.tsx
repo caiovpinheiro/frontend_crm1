@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { IconChevronLeft, IconChevronRight, IconDownload, IconExternalLink, IconMessageCircle, IconMinus, IconPlus, IconX } from "@tabler/icons-react";
+import { IconChevronLeft, IconChevronRight, IconDownload, IconExternalLink, IconMessageCircle, IconX } from "@tabler/icons-react";
 
 import {
   Dialog,
@@ -37,7 +37,6 @@ export function ImageLightbox({
   onOpenChange: (open: boolean) => void;
 }) {
   const d4 = useUiD4Active();
-  const [zoom, setZoom] = React.useState(1);
   const [mounted, setMounted] = React.useState(false);
   React.useEffect(() => setMounted(true), []);
 
@@ -84,7 +83,6 @@ export function ImageLightbox({
 
   if (d4) {
     const close = () => {
-      setZoom(1);
       onOpenChange(false);
     };
     return (
@@ -116,19 +114,10 @@ export function ImageLightbox({
               </button>
               <div className="d4-jan-canvas" tabIndex={0} role="group" aria-label="Imagem ampliável">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={src} alt={alt || "Imagem"} style={{ transform: `scale(${zoom})` }} />
+                <img src={src} alt={alt || "Imagem"} />
               </div>
               <button type="button" className="d4-jan-icbtn" disabled aria-label="Próximo arquivo" title="Dado pendente: lista de arquivos da conversa">
                 <IconChevronRight size={20} />
-              </button>
-            </div>
-            <div className="d4-jan-zoom" role="group" aria-label="Zoom">
-              <button type="button" className="d4-jan-icbtn" aria-label="Diminuir zoom" disabled={zoom <= 0.75} onClick={() => setZoom((z) => z - 0.25)}>
-                <IconMinus size={18} />
-              </button>
-              <span className="d4-meta" aria-live="polite">{Math.round(zoom * 100)}%</span>
-              <button type="button" className="d4-jan-icbtn" aria-label="Aumentar zoom" disabled={zoom >= 1.5} onClick={() => setZoom((z) => z + 0.25)}>
-                <IconPlus size={18} />
               </button>
             </div>
           </div>

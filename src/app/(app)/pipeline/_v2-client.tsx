@@ -1941,6 +1941,8 @@ export default function KanbanV2ClientPage({
         // O diálogo fecha no onConfirm, então não há risco de duplo submit.
         title="Mover para Perdido"
         description="Informe o motivo da perda para concluir a movimentação."
+        // Resumo do negócio no topo da janela (só a nova interface mostra).
+        summary={lostDealSummary(board, pendingLostMove?.dealId)}
         onConfirm={(reason) => {
           if (!pendingLostMove) return;
           commitMove({ ...pendingLostMove, lostReason: reason });
@@ -1987,6 +1989,17 @@ export default function KanbanV2ClientPage({
 // StageDropdown — dropdown glass para troca de fase na sidebar.
 // Reusa o estilo de PipelineSwitcher / AssigneePopover.
 // ─────────────────────────────────────────────────────────────────
+
+function lostDealSummary(stages: Parameters<typeof toKanbanColumns>[0], dealId: string | undefined) {
+  const deal = dealId ? stages.flatMap((stage) => stage.deals).find((d) => d.id === dealId) : undefined;
+  if (!deal) return null;
+  const value = Number(deal.value);
+  return {
+    title: deal.title,
+    subtitle: deal.contact?.name ?? undefined,
+    value: Number.isFinite(value) ? formatBrlD4(value) : undefined,
+  };
+}
 
 function StageDropdown({
   stages,

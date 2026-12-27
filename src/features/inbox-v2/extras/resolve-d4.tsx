@@ -6,7 +6,8 @@
  * aparecem desligadas. "Como encerrar" e "sem automações" são do CRM e vêm depois.
  */
 
-import { D4Field, D4Textarea } from "@/components/crm/d4/d4-field";
+import { D4Pend } from "@/components/crm/janelas-d4/pend";
+import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
 import { D4Switch } from "@/components/crm/d4/d4-field-controls";
 
 import type { ResolveMode } from "./resolve-mode-toggle";
@@ -14,21 +15,25 @@ import type { ResolveMode } from "./resolve-mode-toggle";
 export function ResolvePendingD4() {
   return (
     <>
-      <div title="Dado pendente: o CRM ainda não grava nota no encerramento.">
-        <D4Field label="Nota de encerramento" optional disabled hint="Dado pendente: o CRM ainda não grava nota no encerramento.">
-          <D4Textarea placeholder="O que ficou combinado? Ajuda quem atender da próxima vez." rows={3} />
-        </D4Field>
-      </div>
-      <div title="Dado pendente: o encerramento ainda não envia pesquisa de satisfação.">
-        <D4Switch
-          label="Enviar pesquisa de satisfação"
-          description="Dado pendente: o encerramento ainda não envia a pesquisa."
-          checked={false}
-          onCheckedChange={() => {}}
-          disabled
-        />
-      </div>
+      <D4Field label={<>Nota de encerramento<D4Pend why="nota no encerramento" /></>} disabled>
+        <D4Textarea placeholder="O que ficou combinado? Ajuda quem atender da próxima vez." rows={3} />
+      </D4Field>
+      <D4Switch
+        label={<>Enviar pesquisa de satisfação<D4Pend why="envio da pesquisa no encerramento" /></>}
+        checked={false}
+        onCheckedChange={() => {}}
+        disabled
+      />
     </>
+  );
+}
+
+/** "Como terminou?" quando o departamento não exige tabulação: o bloco do protótipo fica desligado. */
+export function ResolveOutcomePendingD4() {
+  return (
+    <D4Field label={<>Como terminou?<D4Pend why="este departamento não usa tabulação" /></>} disabled>
+      <D4Input placeholder="Sem tabulação neste departamento" />
+    </D4Field>
   );
 }
 

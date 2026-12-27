@@ -7,6 +7,10 @@ import { Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
+import { CompanyPicker } from "@/components/crm/company-picker";
+import { D4_NO_PERSON, D4PersonSelect } from "@/components/crm/d4/d4-person-select";
+import { D4Select } from "@/components/crm/d4/d4-select";
+import { D4Pend } from "@/components/crm/janelas-d4/pend";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
 import { InputGlass } from "@/components/crm/input-glass";
@@ -20,6 +24,8 @@ import {
   formLabelClass,
 } from "@/components/ui/form-dialog";
 import { updateContact, type ContactWriteBody } from "@/features/directory-v2/api";
+import { useContact } from "@/features/directory-v2/hooks";
+import { useTeamUsers } from "@/features/inbox-v2/hooks";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 export interface ContactEditInitial {
@@ -65,6 +71,17 @@ export function ContactEditDialog({
   const [phone, setPhone] = useState(initial.phone ?? "");
   const qc = useQueryClient();
   const d4 = useUiD4Active();
+  // Nova interface: Empresa e Responsável, que o `PUT` do contato já aceita.
+  // `undefined` = a pessoa não mexeu (vale o que veio do contato e nada é enviado).
+  const { data: detail } = useContact(open && d4 ? contactId : null);
+  const { data: teamUsers = [] } = useTeamUsers(open && d4);
+  const [companyPick, setCompanyPick] = useState<{ id: string | null; name: string | null }>();
+  const [ownerPick, setOwnerPick] = useState<string | null>();
+  const companyId = companyPick ? companyPick.id : (detail?.company?.id ?? null);
+  const companyName = companyPick ? companyPick.name : (detail?.company?.name ?? null);
+  const ownerId = ownerPick !== undefined ? ownerPick : (detail?.assignedTo?.id ?? null);
+  const companyChanged = d4 && companyPick !== undefined && companyPick.id !== (detail?.company?.id ?? null);
+  const ownerChanged = d4 && ownerPick !== undefined && ownerPick !== (detail?.assignedTo?.id ?? null);
 
   const mutation = useMutation({
     mutationFn: (body: ContactWriteBody) => updateContact(contactId, body),
@@ -88,6 +105,8 @@ export function ContactEditDialog({
       setName(initial.name);
       setEmail(initial.email ?? "");
       setPhone(initial.phone ?? "");
+      setCompanyPick(undefined);
+      setOwnerPick(undefined);
     }
   }, [open, initial.name, initial.email, initial.phone]);
 
@@ -99,6 +118,8 @@ export function ContactEditDialog({
     if (n !== initial.name) body.name = n;
     if (email.trim() !== (initial.email ?? "")) body.email = email.trim() || null;
     if (phone.trim() !== (initial.phone ?? "")) body.phone = phone.trim() || null;
+    if (companyChanged) body.companyId = companyId;
+    if (ownerChanged) body.assignedToId = ownerId;
     if (Object.keys(body).length === 0) {
       setOpen(false);
       return;
@@ -135,7 +156,7 @@ export function ContactEditDialog({
           description={initial.name}
           size="md"
           busy={mutation.isPending}
-          dirty={open && (name !== initial.name || email !== (initial.email ?? "") || phone !== (initial.phone ?? ""))}
+          dirty={open && (name !== initial.name || email !== (initial.email ?? "") || phone !== (initial.phone ?? "") || companyChanged || ownerChanged)}
           footer={
             <D4FootButtons
               form="contact-quick-edit-form"
@@ -156,6 +177,35 @@ export function ContactEditDialog({
               </D4Field>
               <D4Field label="E-mail" optional>
                 <D4Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="maria@empresa.com" autoComplete="off" />
+              </D4Field>
+            </div>
+            <div className="d4-cf-2">
+              <div className="d4-fld">
+                <span className="d4-fld-label">Empresa</span>
+                {detail ? (
+                  <CompanyPicker valueId={companyId} valueName={companyName} onChange={(id, name) => setCompanyPick({ id, name })} />
+                ) : (
+                  <D4Input disabled aria-label="Empresa" placeholder="Carregando…" />
+                )}
+              </div>
+              <D4Field label={<>Cargo<D4Pend why="cargo do contato" /></>} disabled>
+                <D4Input placeholder="Ex.: Gerente de compras" />
+              </D4Field>
+            </div>
+            <div className="d4-cf-2">
+              <D4Field label="Responsável">
+                <D4PersonSelect
+                  aria-label="Responsável"
+                  disabled={!detail}
+                  people={teamUsers.map((u) => ({ id: u.id, name: u.name || u.email, imageUrl: u.avatarUrl ?? null }))}
+                  noneLabel="Sem responsável"
+                  placeholder="Sem responsável"
+                  value={ownerId ?? D4_NO_PERSON}
+                  onValueChange={(v) => setOwnerPick(v === D4_NO_PERSON ? null : v)}
+                />
+              </D4Field>
+              <D4Field label={<>Canal preferido<D4Pend why="canal preferido do contato" /></>}>
+                <D4Select aria-label="Canal preferido" disabled options={[{ value: "", label: "Não informado" }]} value="" />
               </D4Field>
             </div>
           </form>

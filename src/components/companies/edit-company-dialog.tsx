@@ -1,5 +1,6 @@
 "use client";
 
+import { D4Pend } from "@/components/crm/janelas-d4/pend";
 import { useEffect, useState } from "react";
 import { IconPencil } from "@tabler/icons-react";
 import { toast } from "sonner";
@@ -126,11 +127,11 @@ export function EditCompanyDialog({
           <D4Field label="Nome da empresa" required>
             <D4Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Razão social ou nome fantasia" autoComplete="off" />
           </D4Field>
-          <D4Field label="Nome fantasia" optional hint="Dado pendente">
+          <D4Field label={<>Nome fantasia<D4Pend why="nome fantasia da empresa" /></>}>
             <D4Input disabled placeholder="Como a empresa é conhecida" />
           </D4Field>
           <div className="d4-cf-2">
-            <D4Field label="Segmento" optional hint="Dado pendente">
+            <D4Field label={<>Segmento<D4Pend why="segmento na edição da empresa" /></>}>
               <D4Input disabled placeholder="Ex.: Varejo alimentar" />
             </D4Field>
             <D4Field label="Telefone" optional>
@@ -138,14 +139,14 @@ export function EditCompanyDialog({
             </D4Field>
           </div>
           <div className="d4-cf-2">
-            <D4Field label="Porte (funcionários)" hint="Dado pendente">
+            <D4Field label={<>Porte (funcionários)<D4Pend why="porte da empresa" /></>}>
               <D4Select aria-label="Porte (funcionários)" disabled options={[{ value: "", label: "Não informado" }]} value="" />
             </D4Field>
-            <D4Field label="Responsável" hint="Dado pendente">
+            <D4Field label={<>Responsável<D4Pend why="responsável pela empresa" /></>}>
               <D4Select aria-label="Responsável" disabled options={[{ value: "", label: "Sem responsável" }]} value="" />
             </D4Field>
           </div>
-          <D4Field label="Site" optional hint="Dado pendente">
+          <D4Field label={<>Site<D4Pend why="site da empresa" /></>}>
             <D4Input disabled placeholder="empresa.com.br" />
           </D4Field>
           <D4Field label="E-mail" optional>

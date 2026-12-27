@@ -6,6 +6,7 @@
  * Concorrente, nota e tarefa de retorno não têm campo na API: aparecem desligados.
  */
 
+import { D4Pend } from "@/components/crm/janelas-d4/pend";
 import { IconBriefcase, IconCircleX } from "@tabler/icons-react";
 
 import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
@@ -123,25 +124,18 @@ export function LossReasonDialogD4({
           <D4Callout tone="warning">{emptyText}</D4Callout>
         )}
 
-        <div title="Dado pendente: o CRM ainda não grava o concorrente da perda.">
-          <D4Field label="Concorrente" optional disabled hint="Dado pendente: o CRM ainda não grava o concorrente.">
-            <D4Input placeholder="Ex.: nome do sistema que o cliente escolheu" />
-          </D4Field>
-        </div>
-        <div title="Dado pendente: o CRM ainda não grava nota junto do motivo da perda.">
-          <D4Field label="Nota" optional disabled hint="Dado pendente: o CRM ainda não grava nota junto da perda.">
-            <D4Textarea placeholder="O que aprendemos com esta perda?" rows={3} />
-          </D4Field>
-        </div>
-        <div title="Dado pendente: a perda não cria tarefa de retorno no CRM.">
-          <D4Checkbox
-            label="Criar tarefa de retorno em 90 dias"
-            description="Dado pendente: marcar como perdido ainda não cria tarefa."
-            disabled
-            checked={false}
-            onChange={() => {}}
-          />
-        </div>
+        <D4Field label={<>Concorrente<D4Pend why="concorrente da perda" /></>} disabled>
+          <D4Input placeholder="Ex.: nome do sistema que o cliente escolheu" />
+        </D4Field>
+        <D4Field label={<>Nota<D4Pend why="nota junto do motivo da perda" /></>} disabled>
+          <D4Textarea placeholder="O que aprendemos com esta perda?" rows={3} />
+        </D4Field>
+        <D4Checkbox
+          label={<>Criar tarefa de retorno em 90 dias<D4Pend why="tarefa de retorno criada junto com a perda" /></>}
+          disabled
+          checked={false}
+          onChange={() => {}}
+        />
       </div>
     </FormDialog>
   );

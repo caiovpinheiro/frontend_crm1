@@ -10,6 +10,7 @@
  *  - Custom fields de negócio (quando o usuário tem acesso às definições).
  */
 
+import { D4Pend } from "@/components/crm/janelas-d4/pend";
 import { useEffect, useMemo, useState } from "react";
 import { Briefcase } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -298,7 +299,7 @@ export function AddDealDialog({
               </div>
             ) : null}
           </div>
-          <D4Field label="Empresa" hint="Dado pendente: o negócio ainda não recebe empresa na criação.">
+          <D4Field label={<>Empresa<D4Pend why="empresa na criação do negócio" /></>}>
             <D4Select aria-label="Empresa" disabled options={[{ value: "", label: "Sem empresa" }]} value="" />
           </D4Field>
           <div className="d4-cf-2">

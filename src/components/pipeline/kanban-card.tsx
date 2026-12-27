@@ -568,7 +568,6 @@ export function KanbanCard({
         onOpenChange={setLostOpen}
         pipelineId={pipelineId}
         onConfirm={submitLost}
-        summary={{ title: dealTitle, subtitle: contactName || undefined, value: valueNum > 0 ? formatCurrency(valueNum) : undefined }}
       />
     </>
   );

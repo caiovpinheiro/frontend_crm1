@@ -65,7 +65,7 @@ export function BulkProgressD4({
   const [allErrors, setAllErrors] = React.useState(false);
   const errors = data?.errors ?? [];
   const tone = status === "FAILED" ? "danger" : status === "PARTIAL" || status === "CANCELLED" ? "warning" : undefined;
-  const state = status === "PENDING" ? "Na fila do servidor…" : status === "PROCESSING" ? eta || "Calculando o tempo…" : status ? STATUS[status][0] : "Conectando…";
+  const state = status === "PENDING" ? "Na fila…" : status === "PROCESSING" ? eta || "Calculando o tempo…" : status ? STATUS[status][0] : "Conectando…";
 
   return (
     <DialogContent size="md" onClick={(e) => e.stopPropagation()}>
@@ -73,7 +73,7 @@ export function BulkProgressD4({
       <DialogHeader>
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>
-          {description ?? (finished ? "Resultado da operação." : "As mudanças entram uma a uma no servidor.")}
+          {description ?? (finished ? "Resultado da operação." : "As mudanças são aplicadas uma a uma.")}
         </DialogDescription>
       </DialogHeader>
       <div className="d4-jan-job">
@@ -136,8 +136,8 @@ export function BulkProgressD4({
             <h3 id="d4-jan-errs-t">Itens com erro{data?.errorsTruncated ? " (lista parcial)" : ""}</h3>
             <ul>
               {(allErrors ? errors : errors.slice(0, 4)).map((err, i) => (
-                <li key={`${err.itemId}-${i}`}>
-                  <span className="d4-meta d4-num">{err.itemId}</span>
+                <li key={`${err.itemId}-${i}`} title={err.itemId}>
+                  <span className="d4-meta d4-num">Item {i + 1}</span>
                   <span>{err.message}</span>
                 </li>
               ))}
