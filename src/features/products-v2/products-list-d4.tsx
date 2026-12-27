@@ -2,6 +2,7 @@
 
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4CfgRefresh, D4CfgSearch, D4CfgSeg, D4CfgToolbar, pendingTitle } from "@/components/crm/d4/d4-config-j2";
+import { D4O2Pending } from "@/components/crm/d4/d4-config-o2";
 import { D4S2Menu } from "@/components/crm/d4/d4-config-s2";
 import { D4SelectHint, useD4SelectMode } from "@/app/(app)/settings/_components/d4-select-mode";
 import { type ReactNode } from "react";
@@ -189,6 +190,7 @@ export function ProductsListD4({
               { value: "unica", label: "Cobrança única", disabled: true, title: PENDING_BILLING },
             ]}
           />
+          <D4O2Pending why={PENDING_BILLING} text="Cobrança: dado pendente" mobileOnly />
           <span className="d4-j2-spacer" />
           <D4CfgSearch value={search} onChange={onSearch} placeholder="Buscar produto" />
         </D4CfgToolbar>
@@ -266,7 +268,9 @@ export function ProductsListD4({
                   </th>
                 ) : null}
                 <D4SortTh label="Produto" dir={dirFor("name")} onSort={() => onSort("name")} />
-                <th scope="col">Cobrança</th>
+                <th scope="col">
+                  Cobrança <D4O2Pending why={PENDING_BILLING} />
+                </th>
                 <D4SortTh label="Preço" dir={dirFor("price")} onSort={() => onSort("price")} align="right" />
                 <D4SortTh label="À venda" dir={dirFor("status")} onSort={() => onSort("status")} />
                 <th scope="col">
@@ -311,12 +315,7 @@ export function ProductsListD4({
                         </span>
                       </span>
                     </td>
-                    <td data-l="Cobrança">
-                      <span className="d4-meta" title={PENDING_BILLING}>
-                        <span aria-hidden>—</span>
-                        <span className="d4-sr">Dado pendente</span>
-                      </span>
-                    </td>
+                    <td className="d4-o2-void" />
                     <td data-l="Preço" data-d4-align="right" className="d4-num">
                       <strong>{formatCurrency(Number(p.price))}</strong>
                     </td>

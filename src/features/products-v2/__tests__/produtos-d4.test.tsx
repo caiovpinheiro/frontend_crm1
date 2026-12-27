@@ -56,8 +56,11 @@ describe("janela Novo produto (D4)", () => {
     wrap(<ProductDialog open onOpenChange={() => {}} productId={null} />);
     await screen.findByLabelText("Nome");
     const labels = [...document.querySelectorAll(".d4-o2-form .d4-fld-label")].map((e) => e.textContent?.replace(/\s*\(?opcional\)?/i, "").trim());
-    expect(labels.slice(0, 5)).toEqual(["Nome", "Preço", "Cobrança", "Código", "Descrição"]);
-    expect(document.querySelector('[title^="Dado pendente"] button, [title^="Dado pendente"] [aria-disabled="true"]')).not.toBeNull();
+    expect(labels.slice(0, 5)).toEqual(["Nome", "Preço", "Cobrança Dado pendente", "Código", "Descrição"]);
+    const billing = screen.getByRole("combobox", { name: "Cobrança", hidden: true }) as HTMLButtonElement;
+    expect(billing.disabled || billing.getAttribute("aria-disabled") === "true").toBe(true);
+    expect(billing.textContent).not.toContain("Dado pendente");
+    expect(document.querySelector('.d4-fld-label [title^="Dado pendente: "]')?.textContent).toBe("Dado pendente");
     expect((screen.getByRole("button", { name: "Criar produto", hidden: true }) as HTMLButtonElement).disabled).toBe(true);
   });
 

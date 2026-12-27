@@ -11,11 +11,20 @@
 .ui-d4 .d4-o2-tbl .d4-scell-name { font: 700 0.875rem/1.25rem var(--font-sans); }
 @media (max-width: 767px) {
   .ui-d4 .d4-o2-tbl .d4-stbl-act > .d4-btn:not([data-variant]) { background: transparent; }
+  .ui-d4 .d4-scard .d4-o2-tbl .d4-stbl.d4-s2-tbl > thead, .ui-d4 .d4-scard .d4-o2-tbl .d4-stbl.d4-s2-tbl > thead > tr { display: block; width: 1px; }
+  .ui-d4 .d4-scard .d4-o2-tbl .d4-stbl.d4-s2-tbl > thead > tr > th { position: absolute; top: 0; left: 0; display: block; width: 1px; height: 1px; padding: 0; overflow: hidden; }
+  .ui-d4 .d4-scard .d4-o2-tbl .d4-stbl.d4-s2-tbl > tbody > tr > td.d4-o2-void { display: none; }
   .ui-d4 .d4-scard .d4-o2-tbl .d4-stbl.d4-s2-tbl > tbody > tr { position: relative; }
   .ui-d4 .d4-scard .d4-o2-tbl .d4-stbl.d4-s2-tbl > tbody > tr > td.d4-stbl-ck { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; }
   .ui-d4 .d4-scard .d4-o2-tbl .d4-stbl.d4-s2-tbl > tbody > tr > td.d4-stbl-ck::before { display: none; }
   .ui-d4 .d4-scard .d4-o2-tbl .d4-stbl.d4-s2-tbl > tbody > tr > td.d4-stbl-ck + td.d4-stbl-main { padding-right: 44px; }
 }
+
+/* ── Selo "Dado pendente": um por tela, com o motivo na dica ── */
+.ui-d4 .d4-badge.d4-o2-pend { height: 20px; padding: 0 8px; vertical-align: middle; cursor: help; }
+.ui-d4 .d4-badge.d4-o2-pend::before { display: none; }
+.ui-d4 .d4-fld-label > .d4-badge.d4-o2-pend { margin-block: -1px; }
+@media (min-width: 768px) { .ui-d4 .d4-badge.d4-o2-pend[data-d4-mobile] { display: none; } }
 
 /* ── Janelas ── */
 .ui-d4 .d4-o2-dlg[data-d4-part="dlg-panel"] { max-width: 560px; }
