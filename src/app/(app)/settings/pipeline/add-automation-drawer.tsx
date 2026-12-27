@@ -633,6 +633,8 @@ export interface AddAutomationDrawerProps {
   initialAutomationId?: string | null;
   /** Nova interface: automação real escolhida no seletor (gatilho ainda não salvo tem id local). */
   pickerAutomationId?: string | null;
+  /** Nova interface: nome do funil no resumo da janela ("em Novo lead · Pipeline Padrão"). */
+  pipelineName?: string;
   initialTrigger?: string;
   /** Etapa de destino pré-selecionada (edição de "movido para etapa"). */
   initialTargetStageId?: string | null;

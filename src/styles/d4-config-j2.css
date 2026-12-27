@@ -318,3 +318,19 @@
 }
 .ui-d4 .d4-j2-cfsearch .d4-search, .ui-d4 .d4-j2-cfsearch .d4-fbtn { background: var(--d-field); box-shadow: none; }
 .ui-d4 .d4-j2-cfsearch .d4-fbtn:hover { background: var(--d-field-hover); }
+/* Janela do gatilho: cor de cada ação como o protótipo (.dp-tri[data-tone]) */
+.ui-d4 .d4-j2-tri[data-tone="info"] { background: var(--status-info-soft); color: var(--status-info-fg); }
+.ui-d4 .d4-j2-tri[data-tone="success"] { background: var(--status-success-soft); color: var(--status-success-fg); }
+.ui-d4 .d4-j2-tri[data-tone="ai"] { background: var(--status-ai-soft); color: var(--status-ai-fg); }
+.ui-d4 .d4-j2-tri[data-tone="warning"] { background: var(--status-warning-soft); color: var(--status-warning-fg); }
+.ui-d4 .d4-j2-tri[data-tone="neutral"] { background: var(--status-neutral-soft); color: var(--status-neutral-fg); }
+.ui-d4 .d4-j2-dpsum strong { font-weight: 600; font-size: 0.875rem; line-height: 1.25rem; }
+/* "Trocar ação": só o texto sobre o cinza do resumo, sem fundo (protótipo) */
+.ui-d4 .d4-j2-dpsum .d4-btn.d4-j2-dprepick { background: transparent; box-shadow: none; }
+.ui-d4 .d4-j2-dpsum .d4-btn.d4-j2-dprepick:hover { background: var(--d-field-hover); }
+@media (max-width: 760px) {
+  /* rodapé empilhado como o passo 1: principal, Cancelar e, no Editar, Excluir embaixo */
+  .ui-d4 .d4-j2-dpfoot { flex-direction: column-reverse; align-items: stretch; }
+  .ui-d4 .d4-j2-dpfoot > .d4-j2-spacer { display: none; }
+  .ui-d4 .d4-j2-dpfoot > * { width: 100%; justify-content: center; }
+}

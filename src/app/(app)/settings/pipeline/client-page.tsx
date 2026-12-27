@@ -2616,6 +2616,7 @@ export default function PipelineSettingsClientPage() {
 
       <AddAutomationDrawer
         open={!!addAutomationStageId}
+        pipelineName={pipelines?.find((pl) => pl.id === pipelineId)?.name}
         stageName={addAutomationStageName}
         stages={stages}
         currentStageId={addAutomationStageId ?? undefined}
@@ -2626,6 +2627,7 @@ export default function PipelineSettingsClientPage() {
       {/* Drawer de edição de automação */}
       <AddAutomationDrawer
         open={!!editingAutomation}
+        pipelineName={pipelines?.find((pl) => pl.id === pipelineId)?.name}
         stageName={
           editingAutomation
             ? (stages.find((s) => s.id === editingAutomation.stageId)?.name ?? "")

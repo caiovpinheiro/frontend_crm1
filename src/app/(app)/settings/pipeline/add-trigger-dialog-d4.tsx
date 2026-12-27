@@ -32,16 +32,34 @@ import type { AddAutomationDrawerProps } from "./add-automation-drawer";
  */
 
 type ActionKey = "flow" | "msg" | "ai" | "task" | "owner" | "tag" | "move" | "hook";
-const ACTIONS: { k: ActionKey; label: string; desc: string; icon: Icon }[] = [
-  { k: "flow", label: "Iniciar automação", desc: "Roda um fluxo de Automações", icon: IconRoute },
-  { k: "msg", label: "Enviar mensagem", desc: "WhatsApp, Instagram ou e-mail", icon: IconSend },
-  { k: "ai", label: "Chamar agente de IA", desc: "O agente conversa e qualifica", icon: IconSparkles },
-  { k: "task", label: "Criar tarefa", desc: "Para o responsável do negócio", icon: IconListCheck },
-  { k: "owner", label: "Distribuir responsável", desc: "Roleta ou pessoa fixa", icon: IconArrowsShuffle },
-  { k: "tag", label: "Adicionar tag", desc: "Marca o negócio e o contato", icon: IconTag },
-  { k: "move", label: "Mover para etapa", desc: "Avança ou devolve o negócio", icon: IconArrowRight },
-  { k: "hook", label: "Enviar webhook", desc: "Avisa outro sistema (ERP, BI)", icon: IconWebhook },
+type Tone = "info" | "success" | "ai" | "warning" | "neutral";
+/** Cores do protótipo (`data-tone` de .dp-tri): info, success, accent (IA), warning, neutral. */
+const ACTIONS: { k: ActionKey; label: string; desc: string; icon: Icon; tone: Tone }[] = [
+  { k: "flow", label: "Iniciar automação", desc: "Roda um fluxo de Automações", icon: IconRoute, tone: "info" },
+  { k: "msg", label: "Enviar mensagem", desc: "WhatsApp, Instagram ou e-mail", icon: IconSend, tone: "success" },
+  { k: "ai", label: "Chamar agente de IA", desc: "O agente conversa e qualifica", icon: IconSparkles, tone: "ai" },
+  { k: "task", label: "Criar tarefa", desc: "Para o responsável do negócio", icon: IconListCheck, tone: "warning" },
+  { k: "owner", label: "Distribuir responsável", desc: "Roleta ou pessoa fixa", icon: IconArrowsShuffle, tone: "info" },
+  { k: "tag", label: "Adicionar tag", desc: "Marca o negócio e o contato", icon: IconTag, tone: "neutral" },
+  { k: "move", label: "Mover para etapa", desc: "Avança ou devolve o negócio", icon: IconArrowRight, tone: "neutral" },
+  { k: "hook", label: "Enviar webhook", desc: "Avisa outro sistema (ERP, BI)", icon: IconWebhook, tone: "neutral" },
 ];
+
+/** Texto do gatilho no cartão da coluna, igual ao da janela (o CRM guarda o rótulo antigo). */
+const CARD_TEXT: Record<string, string> = {
+  "Quando criado nesta etapa": "Ao ser criado nesta etapa",
+  "Quando movido para esta etapa": "Ao ser movido para uma etapa",
+  "Quando movido para etapa": "Ao ser movido para uma etapa",
+  "Quando entra nesta etapa": "Ao entrar na etapa",
+  "Quando sair desta etapa": "Ao sair desta etapa",
+  "Quando negócio for criado": "Ao criar um negócio",
+  "Quando mensagem for recebida": "Ao receber mensagem do contato",
+  "Quando negócio for ganho": "Ao ganhar o negócio",
+  "Quando negócio for perdido": "Ao perder o negócio",
+};
+export function d4TriggerText(crmLabel: string): string {
+  return CARD_TEXT[crmLabel] ?? crmLabel;
+}
 const ACTION_PENDING = pendingTitle("hoje o gatilho da etapa só inicia uma automação; as outras ações ficam dentro do fluxo, em Automações");
 
 /** Eventos que a API aceita no gatilho da etapa (mesmos valores da janela clássica). */
@@ -60,7 +78,8 @@ const WHEN = [
   { k: "hours", label: "No próximo horário de atendimento" },
 ];
 const WHEN_PENDING = pendingTitle("a API ainda não guarda espera no gatilho da etapa: ele roda na hora");
-const ON_PENDING = pendingTitle("a API ainda não pausa um gatilho da etapa; para parar, remova o gatilho ou desligue a automação");
+const ON_PENDING = pendingTitle("pausar ainda não existe");
+const APPLY_PENDING = pendingTitle("a página ainda não aplica o gatilho a quem já está na etapa");
 
 const COND_TYPES = [
   { value: "tag", label: "Tag" },
@@ -92,6 +111,7 @@ function TriggerForm({
   currentStageId,
   initialAutomationId,
   pickerAutomationId,
+  pipelineName,
   initialTrigger,
   initialTargetStageId,
   initialConditions,
@@ -106,7 +126,6 @@ function TriggerForm({
   const [targetStageId, setTargetStageId] = React.useState<string | null>(initialTargetStageId ?? currentStageId ?? null);
   const [conditions, setConditions] = React.useState<TriggerCondition[]>(initialConditions ?? []);
   const [scope, setScope] = React.useState<"all" | "cond">((initialConditions?.length ?? 0) > 0 ? "cond" : "all");
-  const [applyToExisting, setApplyToExisting] = React.useState(false);
   const [tried, setTried] = React.useState(false);
   const autos = useAutomations({ perPage: 100 });
   const needsTarget = trigger === "STAGE_MOVED_IN";
@@ -119,7 +138,7 @@ function TriggerForm({
     onConfirm({
       automationId: automationId!,
       trigger,
-      applyToExisting,
+      applyToExisting: false,
       conditions: scope === "cond" ? sanitizeConditions(conditions) : [],
       ...(needsTarget && targetStageId ? { targetStageId } : {}),
     });
@@ -155,7 +174,7 @@ function TriggerForm({
                     setStep("cfg");
                   }}
                 >
-                  <span className="d4-j2-tri" data-size="md" aria-hidden>
+                  <span className="d4-j2-tri" data-size="lg" data-tone={a.tone} aria-hidden>
                     <a.icon />
                   </span>
                   <span>
@@ -204,15 +223,18 @@ function TriggerForm({
     >
       <div className="d4-j2-dpform">
         <div className="d4-j2-dpsum">
-          <span className="d4-j2-tri" data-size="md" aria-hidden>
+          <span className="d4-j2-tri" data-size="lg" data-tone="info" aria-hidden>
             <IconRoute />
           </span>
           <span>
             <strong>Iniciar automação</strong>
-            <span className="d4-meta">em {stageName}</span>
+            <span className="d4-meta">
+              em {stageName}
+              {pipelineName ? ` · ${pipelineName}` : ""}
+            </span>
           </span>
           {!editing ? (
-            <button type="button" className="d4-btn" onClick={() => setStep("pick")}>
+            <button type="button" className="d4-btn d4-j2-dprepick" onClick={() => setStep("pick")}>
               Trocar ação
             </button>
           ) : null}
@@ -295,9 +317,12 @@ function TriggerForm({
           ) : null}
         </fieldset>
 
+        {/* Dado pendente na D4: a página ignora esse valor hoje (a clássica segue igual). */}
         <D4Checkbox
-          checked={applyToExisting}
-          onChange={(e) => setApplyToExisting(e.target.checked)}
+          checked={false}
+          disabled
+          title={APPLY_PENDING}
+          onChange={() => {}}
           label="Aplicar aos negócios que já estão nesta etapa"
           description="Roda agora para quem já está aqui."
         />
@@ -308,7 +333,7 @@ function TriggerForm({
               <strong>Gatilho ligado</strong>
               <span className="d4-meta">Pausado, ele não roda para negócios novos na etapa</span>
             </span>
-            <D4Switch checked={false} onCheckedChange={() => {}} disabled aria-labelledby="d4-dp-on-l" title={ON_PENDING} />
+            <D4Switch checked onCheckedChange={() => {}} disabled aria-labelledby="d4-dp-on-l" title={ON_PENDING} />
           </div>
         ) : null}
       </div>

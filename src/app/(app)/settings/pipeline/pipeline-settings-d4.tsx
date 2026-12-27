@@ -35,6 +35,7 @@ import { toast } from "sonner";
 import { D4Checkbox, D4ChannelIcon, D4Field, D4Input, D4Menu, D4Select, D4SettingsCard, D4State, D4Switch } from "@/components/crm/d4";
 import type { D4MenuItem } from "@/components/crm/d4";
 import { pendingTitle } from "@/components/crm/d4/d4-config-j2";
+import { d4TriggerText } from "./add-trigger-dialog-d4";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { apiUrl } from "@/lib/api";
@@ -710,15 +711,15 @@ function TriggerItem({ auto: a, stageId, p, onCopy }: { auto: FunnelAutomationD4
   const items: D4MenuItem[] = [
     { label: "Editar gatilho", icon: IconPencil, onSelect: () => p.onEditTrigger(a, stageId) },
     { label: "Copiar para outra etapa", icon: IconCopy, onSelect: onCopy },
-    { label: "Remover gatilho", icon: IconTrash, tone: "danger", description: "A automação continua em Automações, desligada", onSelect: () => p.onRemoveTrigger(a.id, stageId) },
+    { label: "Excluir gatilho", icon: IconTrash, tone: "danger", description: "A automação continua em Automações, desligada", onSelect: () => p.onRemoveTrigger(a.id, stageId) },
   ];
   return (
     <li className="d4-j2-tr" data-local={local ? "" : undefined}>
       <div className="d4-j2-trb">
-        <button type="button" className="d4-j2-trmain" onClick={() => p.onEditTrigger(a, stageId)} aria-label={`Editar gatilho: ${a.stageTrigger}, ${a.name}`}>
+        <button type="button" className="d4-j2-trmain" onClick={() => p.onEditTrigger(a, stageId)} aria-label={`Editar gatilho: ${d4TriggerText(a.stageTrigger)}, ${a.name}`}>
           <span className="d4-j2-tre">
             <Icon aria-hidden />
-            <span>{a.stageTrigger}</span>
+            <span>{d4TriggerText(a.stageTrigger)}</span>
           </span>
           <span className="d4-j2-tra">
             <span className="d4-j2-tri">
