@@ -651,13 +651,21 @@ test("Empresas: abre a ficha de uma empresa", async ({ page, ui, pageErrors }) =
 
 test("Configurações › Permissões: lista de Papéis", async ({ page, ui, pageErrors }) => {
   await page.goto("/settings/permissions");
-  const papeis = page.getByRole("button", { name: /^Papéis/ });
-  await expect(papeis).toHaveAttribute("aria-pressed", "true");
-  const linha = page.locator('[data-d4-part="acc-row"]').first();
-  await expect(linha).toBeVisible();
-  const raio = await linha.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
-  if (ui === "d4") expect(raio).toBe("16px");
-  else expect(raio).not.toBe("16px");
+  if (ui === "d4") {
+    // Protótipo #/settings/permissoes: cartões de papel com o nome em português no lugar da lista lateral.
+    const papeis = page.getByRole("group", { name: "Papéis da organização" });
+    await expect(papeis.getByRole("button", { name: /^Administrador/ })).toBeVisible();
+    const linha = papeis.getByRole("button").first();
+    expect(await linha.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("16px");
+    await expect(page.locator('[data-d4-part="acc-row"]')).toHaveCount(0);
+  } else {
+    const papeis = page.getByRole("button", { name: /^Papéis/ });
+    await expect(papeis).toHaveAttribute("aria-pressed", "true");
+    const linha = page.locator('[data-d4-part="acc-row"]').first();
+    await expect(linha).toBeVisible();
+    const raio = await linha.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
+    expect(raio).not.toBe("16px");
+  }
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
@@ -1302,6 +1310,37 @@ test("Configurações › Motivos de perda: rota antiga cai no Funil", async ({ 
   } else {
     await expect(page.getByText("Negócios duplicados")).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações › Permissões: tabela por módulo, descartar e janela Novo papel", async ({ page, ui, pageErrors }) => {
+  await page.goto("/settings/permissions?role=role-supervisor");
+  if (ui === "d4") {
+    // Protótipo d4-s1.js: tabela Módulo × Ver/Criar/Editar/Excluir/Exportar/Alcance.
+    await expect(page.getByRole("heading", { name: "Supervisor SP" })).toBeVisible();
+    const excluir = page.getByRole("checkbox", { name: "Excluir em Contatos" });
+    await expect(excluir).not.toBeChecked();
+    await excluir.check();
+    // Marcar uma célula não mexe nas outras.
+    await expect(page.getByRole("checkbox", { name: "Exportar em Contatos" })).not.toBeChecked();
+    await expect(page.getByRole("checkbox", { name: "Ver em Contatos" })).toBeChecked();
+    const barra = page.getByRole("region", { name: "Alterações não salvas" });
+    await barra.getByRole("button", { name: "Descartar" }).click();
+    await expect(barra).toHaveCount(0);
+    await expect(excluir).not.toBeChecked();
+    // Novo papel sem nome: o erro aparece na janela e nada é enviado; Esc fecha.
+    await page.getByRole("button", { name: "Novo papel" }).click();
+    const janela = page.getByRole("dialog", { name: "Novo papel" });
+    await janela.getByRole("button", { name: "Criar papel" }).click();
+    await expect(janela.getByText("Dê um nome ao papel.")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  } else {
+    // Clássica: o editor de papel de sempre, sem a tabela da D4.
+    await expect(page.getByRole("heading", { name: "Supervisor SP" })).toBeVisible();
+    await expect(page.locator(".d4-pm")).toHaveCount(0);
   }
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
