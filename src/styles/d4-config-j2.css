@@ -334,6 +334,9 @@
   .ui-d4 .d4-j2-dpfoot > * { width: 100%; justify-content: center; }
 }
 
+/* ⋯, atualizar e seletor de funil na mesma linha do cabeçalho */
+.ui-d4 .d4-j2-losscard .d4-scard-acts { flex-wrap: nowrap; }
+
 /* ── Motivos de perda (protótipo d4-s2.css .s2-sort / .s2-loss / .s2-setrow / .s2-add) ── */
 .ui-d4 .d4-j2-loss { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .ui-d4 .d4-j2-losshead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -356,8 +359,9 @@
 .ui-d4 .d4-j2-kbdhint { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0; font: var(--d-type-meta); color: var(--muted-foreground); }
 .ui-d4 .d4-j2-kbdhint > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-j2-lossadd { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; }
-.ui-d4 .d4-j2-lossadd > .d4-btn { margin-top: 24px; }
-.ui-d4 .d4-j2-lossfoot { margin: 0; padding-top: 12px; border-top: 1px solid var(--border); font: var(--d-type-meta); color: var(--muted-foreground); }
+.ui-d4 .d4-j2-lossadd > .d4-btn { margin-top: 24px; background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-j2-lossadd > .d4-btn:hover:not(:disabled) { background: var(--d-field-hover); }
+.ui-d4 .d4-j2-lossfoot { margin: 0; font: var(--d-type-meta); color: var(--muted-foreground); }
 @media (max-width: 760px) {
   .ui-d4 .d4-j2-sitem { grid-template-columns: auto auto minmax(0, 1fr); gap: 10px; padding: 12px 12px 12px 6px; }
   .ui-d4 .d4-j2-sitem > .d4-j2-use { grid-column: 2 / -1; grid-row: 2; }
@@ -367,6 +371,22 @@
   .ui-d4 .d4-j2-lossadd { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-j2-lossadd > .d4-btn { margin-top: 0; min-height: 44px; }
   .ui-d4 .d4-j2-use > .d4-progress { max-width: none; }
+  /* letra do nome do motivo como no protótipo (.input = --d-type-body), não a de 16 px dos campos no celular */
+  .ui-d4 .d4-j2-lossname > .d4-fld-ctl { font: var(--d-type-body); }
+}
+
+/* medidas do protótipo (.btn-icon 40 px com ícone de 20; .s2-setrow 14/16 com título 13/500; .s2-add .btn 40 px) */
+.ui-d4 .d4-btn.d4-j2-refresh { flex: none; width: 40px; height: 40px; }
+.ui-d4 .d4-btn.d4-j2-refresh > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-j2-setrow > .d4-fld-row { min-height: 0; padding: 0; }
+.ui-d4 .d4-j2-setrow .d4-fld-rowtxt > label { font: var(--d-type-label); }
+.ui-d4 .d4-j2-lossadd > .d4-btn { height: 40px; padding: 0 18px; font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-j2-lossadd > .d4-btn > svg { width: 20px; height: 20px; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-btn.d4-j2-refresh { width: 44px; height: 44px; }
+  .ui-d4 .d4-j2-lossadd > .d4-btn { height: 44px; }
+  /* seletor de funil com a letra de 14 px dos campos do protótipo (.input/.select), não a de 16 px do celular */
+  .ui-d4 .d4-j2-losscard button.d4-sel { font-size: 0.875rem; }
 }
 
 /* Modelos de mensagem (G3): seletor no topo e Respostas rápidas (protótipo s2) */

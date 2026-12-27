@@ -19,6 +19,8 @@ import {
 } from "@tabler/icons-react";
 
 import { UserAvatar } from "@/components/crm/user-avatar";
+import { D4Callout, D4Kpi, D4State } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { EmptyState } from "@/components/crm/empty-state";
 import { DataView, DataRow } from "@/components/automations/data-view";
 import { ListHScroll } from "@/components/crm/list-hscroll";
@@ -106,17 +108,59 @@ export function SystemUsageTab({
   }, [items]);
 
   const [expanded, setExpanded] = React.useState<string | null>(null);
+  const d4 = useUiD4Active();
+
+  if (d4 && (summaryQuery.isLoading || summaryQuery.isError || items.length === 0)) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col gap-3">
+        <UsageKpisD4 kpis={kpis} />
+        {summaryQuery.data?.pending ? (
+          <D4Callout tone="info" icon={IconClockPlay} title="Aguardando primeira coleta de atividade">
+            Volte em instantes.
+          </D4Callout>
+        ) : null}
+        <div className="d4-scard" aria-busy={summaryQuery.isLoading || undefined}>
+          {summaryQuery.isLoading ? (
+            <div className="min-h-[12rem]" aria-label="Carregando uso do sistema" />
+          ) : summaryQuery.isError ? (
+            <D4State
+              kind="error"
+              title="Não foi possível carregar o uso do sistema"
+              text="Tente de novo em instantes."
+              actions={
+                <button type="button" className="d4-btn" onClick={() => void summaryQuery.refetch()}>
+                  Tentar de novo
+                </button>
+              }
+            />
+          ) : (
+            <D4State
+              icon={IconActivity}
+              title="Sem atividade no período"
+              text="Nenhum usuário registrou uso real no intervalo selecionado."
+            />
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <UsageMiniDash
+      {d4 ? <UsageKpisD4 kpis={kpis} /> : null}
+      {d4 && summaryQuery.data?.pending ? (
+        <D4Callout tone="info" icon={IconClockPlay} title="Aguardando primeira coleta de atividade">
+          Volte em instantes.
+        </D4Callout>
+      ) : null}
+      {d4 ? null : <UsageMiniDash
         activeUsers={kpis.activeUsers}
         totalSeconds={kpis.totalSeconds}
         avgPerUser={kpis.avgPerUser}
         avgSession={kpis.avgSession}
-      />
+      />}
 
-      {summaryQuery.data?.pending && (
+      {!d4 && summaryQuery.data?.pending && (
         <div className="rounded-[var(--radius-xl)] border border-dashed border-[var(--glass-border)] bg-[var(--glass-bg-strong)] px-4 py-3 font-body text-[12.5px] text-[var(--text-muted)]">
           Aguardando primeira coleta de atividade. Volte em instantes.
         </div>
@@ -388,6 +432,22 @@ function ErrorPanel({ onRetry }: { onRetry: () => void }) {
       >
         <IconRefresh size={14} /> Recarregar
       </button>
+    </div>
+  );
+}
+
+/** Nova interface: os mesmos 4 números, nos cartões de indicador do Dashboard D4. */
+function UsageKpisD4({
+  kpis,
+}: {
+  kpis: { activeUsers: number; totalSeconds: number; avgPerUser: number; avgSession: number };
+}) {
+  return (
+    <div className="d4-dz-kpi-grid" data-cols="4" role="group" aria-label="Indicadores de uso do sistema">
+      <D4Kpi icon={<IconUsers aria-hidden />} label="Usuários com atividade" value={kpis.activeUsers.toLocaleString("pt-BR")} />
+      <D4Kpi icon={<IconClockPlay aria-hidden />} tone="success" label="Tempo total de uso" value={fmtDuration(kpis.totalSeconds)} />
+      <D4Kpi icon={<IconUserCheck aria-hidden />} tone="info" label="Média por usuário" value={fmtDuration(kpis.avgPerUser)} />
+      <D4Kpi icon={<IconActivity aria-hidden />} tone="ai" label="Duração média da sessão" value={fmtDuration(kpis.avgSession)} />
     </div>
   );
 }

@@ -1394,6 +1394,8 @@ test("Configurações › Templates do WhatsApp (D4): janela do template, Intern
   await texto.fill("Olá, ");
   await criar.getByRole("button", { name: "Adicionar variável" }).click();
   await expect(texto).toHaveValue("Olá, {{1}}");
+  // O foco volta ao campo depois de "Adicionar variável"; sem esperar, o próximo fill podia se perder.
+  await expect(texto).toBeFocused();
   await texto.fill("Olá, {{1}}! Sua fatura vence hoje.");
   await criar.getByRole("button", { name: "Enviar para análise" }).click();
   await expect(page.getByText(/Informe o exemplo de Corpo \{\{1\}\}/)).toBeVisible();
@@ -1488,19 +1490,26 @@ test("Configurações › Funis e etapas: abas Etapas e Canais e automações", 
   expect(pageErrors).toEqual([]);
 });
 
-test("Configurações › Motivos de perda: rota antiga cai no Funil", async ({ page, ui, pageErrors }) => {
+test("Configurações › Motivos de perda: tela própria na D4, Funil na clássica", async ({ page, ui, pageErrors }) => {
   await page.goto("/settings/loss-reasons");
-  await expect(page).toHaveURL(/\/settings\/pipeline/);
   if (ui === "d4") {
-    // Protótipo #/settings/motivos-de-perda: na D4 a janela dos motivos do funil já abre; Esc fecha e tira o ?motivos=1.
-    const janela = page.getByRole("dialog", { name: "Motivos de perda" });
-    await expect(janela).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(janela).toHaveCount(0);
-    await expect(page).not.toHaveURL(/motivos=1/);
+    // Protótipo #/settings/motivos-de-perda: cartão com seletor de funil; edita em rascunho e salva pela barra.
+    await expect(page).toHaveURL(/\/settings\/loss-reasons/);
+    await expect(page.locator(".d4-scard-title", { hasText: "Motivos de perda" })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Funil" })).toBeVisible();
+    await page.getByRole("button", { name: "Adicionar" }).click();
+    await expect(page.locator("form.d4-j2-lossadd").getByText("Escreva o motivo.")).toBeVisible();
+    await page.getByRole("textbox", { name: "Novo motivo" }).fill("Projeto adiado");
+    await page.getByRole("button", { name: "Adicionar" }).click();
+    const lista = page.getByRole("list", { name: /^Motivos de perda, na ordem/ });
+    await expect(lista.getByRole("textbox", { name: /^Nome do motivo/ }).last()).toHaveValue("Projeto adiado");
+    const barra = page.getByRole("region", { name: "Alterações não salvas" });
+    await expect(barra).toBeVisible();
+    await barra.getByRole("button", { name: "Descartar" }).click();
+    await expect(barra).toHaveCount(0);
   } else {
+    await expect(page).toHaveURL(/\/settings\/pipeline/);
     await expect(page.getByText("Negócios duplicados")).toBeVisible();
-    await expect(page.getByRole("dialog")).toHaveCount(0);
   }
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
@@ -1572,5 +1581,53 @@ test("Configurações › Templates do WhatsApp (D4): a cópia mantém ordem dos
     raw: true,
     payload: { name: "misturado_v2", components: [{ type: "BODY" }, { type: "BUTTONS", buttons: [rapida, link, { ...rapida, text: "Depois" }] }] },
   });
+  expect(pageErrors).toEqual([]);
+});
+
+test("E-mail: janela Regras e ausência", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "janela da nova interface");
+  await page.goto("/email");
+  const menu = page.getByRole("button", { name: "Mais ações de e-mail" });
+  await expect(page.getByText("Proposta do plano anual").first()).toBeVisible();
+  await menu.click();
+  await page.getByRole("menuitem", { name: "Regras" }).click();
+  const janela = page.getByRole("dialog", { name: "Regras e ausência" });
+  await janela.getByRole("button", { name: "Encaminhar", exact: true }).click();
+  await janela.getByRole("button", { name: "Adicionar regra" }).click();
+  await expect(janela.getByText("Informe o e-mail para encaminhar.")).toBeVisible();
+  await janela.getByRole("button", { name: "Fora do escritório" }).click();
+  await expect(janela.getByLabel("Mensagem")).toBeVisible();
+  await expect(janela.getByRole("button", { name: "Salvar ausência" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(janela).toHaveCount(0);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações: Tabulações e Contas de e-mail e suas janelas", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "telas da nova interface");
+  test.setTimeout(120_000);
+  await page.goto("/settings/tabulations");
+  await expect(page.getByRole("heading", { name: "Tabulações", level: 2 })).toBeVisible();
+  await page.getByRole("button", { name: "Nova tabulação" }).first().click();
+  const nova = page.getByRole("dialog", { name: "Nova tabulação" });
+  await nova.getByRole("button", { name: "Adicionar subnível" }).click();
+  await expect(nova.getByLabel("Nome do subnível 1, nível 2")).toBeVisible();
+  await expect(nova.getByRole("button", { name: "Criar tabulação" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Descartar" }).click();
+  await page.getByRole("button", { name: "Dashboard", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Dashboard de tabulações" })).toBeVisible();
+
+  await page.goto("/settings/email-accounts");
+  await expect(page.getByText("vendas@example.com").first()).toBeVisible();
+  await page.getByRole("button", { name: "Editar vendas@example.com" }).click();
+  const editar = page.getByRole("dialog", { name: "Editar conta de e-mail" });
+  await expect(editar.getByLabel("Servidor IMAP")).toHaveValue("imap.example.com");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Mais ações de vendas@example.com" }).click();
+  await page.getByRole("menuitem", { name: "Desconectar" }).click();
+  await expect(page.getByRole("alertdialog")).toContainText("A caixa original no servidor não é afetada.");
+  await page.getByRole("button", { name: "Cancelar" }).click();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
   expect(pageErrors).toEqual([]);
 });

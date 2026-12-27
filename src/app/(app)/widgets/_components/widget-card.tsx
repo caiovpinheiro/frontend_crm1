@@ -42,7 +42,7 @@ const ICON_BY_KEY: Record<string, LucideIcon> = {
   webhook: Webhook,
 };
 
-function WidgetIcon({ widget, className }: { widget: WidgetDto; className?: string }) {
+export function WidgetIcon({ widget, className }: { widget: WidgetDto; className?: string }) {
   const [imgError, setImgError] = useState(false);
   // PARTNER: `icon` eh URL de imagem (http/https). Se a URL falhar
   // (404, CORS, content-type errado, parceiro fora do ar), caimos no
@@ -71,12 +71,12 @@ function WidgetIcon({ widget, className }: { widget: WidgetDto; className?: stri
 
 /** Rota interna pra widgets INTERNAL — quando o slug nao esta no mapa,
  *  cai na rota generica `/widgets/[slug]` (que sabe redirecionar). */
-const INTERNAL_ROUTE_BY_SLUG: Record<string, string> = {
+export const INTERNAL_ROUTE_BY_SLUG: Record<string, string> = {
   smart_distribution: "/widgets/distribution",
   calls_history: "/widgets/calls",
 };
 
-const CALLS_CARD_COPY = {
+export const CALLS_CARD_COPY = {
   name: "Ligações",
   category: "Comunicação",
   description: "Softphone SIP, histórico de chamadas e discagem nos cards do pipeline.",

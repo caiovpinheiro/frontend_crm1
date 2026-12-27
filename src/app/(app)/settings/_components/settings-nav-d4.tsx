@@ -7,6 +7,7 @@ import {
   IconArrowsShuffle,
   IconBolt,
   IconBuilding,
+  IconCircleX,
   IconClipboardList,
   IconClock,
   IconKey,
@@ -83,6 +84,8 @@ const D4_EXTRA: Record<string, SettingsNavItemD4Data> = {
     allowedRoles: GESTAO,
   },
   pipeline: { id: "pipeline", label: "Funis e etapas", icon: IconLayoutKanban, href: "/settings/pipeline", allowedRoles: GESTAO },
+  /** Protótipo #/settings/motivos-de-perda: tela própria em Vendas, com a mesma guarda de Funis e etapas. */
+  "loss-reasons": { id: "loss-reasons", label: "Motivos de perda", icon: IconCircleX, href: "/settings/loss-reasons", allowedRoles: GESTAO },
   integrations: { id: "integrations", label: "Integrações", icon: IconPlug, href: "/widgets", requiredPermission: "nav:widgets" },
   api: {
     id: "api",
@@ -155,7 +158,7 @@ const D4_GROUPS: { id: string; label: string; ids: string[] }[] = [
       "proactive-sends",
     ],
   },
-  { id: "vendas", label: "Vendas", ids: ["pipeline", "custom-fields", "tags", "products"] },
+  { id: "vendas", label: "Vendas", ids: ["pipeline", "loss-reasons", "custom-fields", "tags", "products"] },
   { id: "plataforma", label: "Plataforma", ids: ["ai-config", "mcp", "integrations", "api", "logs"] },
 ];
 
