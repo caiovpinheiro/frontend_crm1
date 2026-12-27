@@ -5,22 +5,33 @@
  * só variáveis `--d4-*`.
  */
 
-/* ── Índice de Configurações no celular (menu D4 em lista) ─────────────────
-   Vence a faixa de pílulas do tablet (d4-pieces.css, ≤ 1023px). */
-.ui-d4 .d4-setidx { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-.ui-d4 .d4-setidx-head { display: grid; gap: 2px; padding: 4px 4px 0; }
-.ui-d4 .d4-setidx-title { margin: 0; color: var(--foreground); font: var(--d-type-title, 700 1.5rem/2rem var(--font-sans)); }
-.ui-d4 .d4-setnav[data-d4-variant="index"] { flex: none; flex-direction: column; align-items: stretch; gap: 12px; margin: 0; padding: 12px 8px; overflow: visible; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); }
-.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-search { width: auto; margin: 0 4px; }
-.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-g { display: grid; gap: 4px; }
-.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-h { display: block; }
-.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-a { min-height: 48px; padding: 0 12px 0 6px; border-radius: 12px; background: transparent; box-shadow: none; }
-.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-ic { width: 32px; height: 32px; border-radius: 10px; }
-.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-t { overflow: hidden; }
+/* ── Tabela das Configurações no celular: cada linha vira um bloco ─────────
+   (protótipo d4-s2.css, ≤ 760px: rótulo em cima de cada valor). */
+@media (max-width: 760px) {
+  .ui-d4 .d4-cj-tbl { display: block; }
+  .ui-d4 .d4-cj-tbl > tbody { display: block; }
+  .ui-d4 .d4-cj-tbl > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ui-d4 .d4-cj-tbl > tbody > tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; padding: 14px; border-radius: 16px; background: var(--d-field); }
+  .ui-d4 .d4-cj-tbl > tbody > tr:hover > td { background: transparent; }
+  .ui-d4 .d4-cj-tbl > tbody > tr > td { display: block; height: auto; min-width: 0; padding: 0; border: 0; text-align: left; }
+  .ui-d4 .d4-cj-tbl > tbody > tr > td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 4px; color: var(--muted-foreground); font: var(--d-type-meta); }
+  .ui-d4 .d4-cj-tbl > tbody > tr > td.d4-stbl-main::before { display: none; }
+  .ui-d4 .d4-cj-tbl > tbody > tr > td.d4-stbl-main { grid-column: 1 / -1; }
+  .ui-d4 .d4-cj-tbl > tbody > tr > td.d4-stbl-act { display: flex; grid-column: 1 / -1; flex-wrap: wrap; gap: 8px; width: auto; white-space: normal; }
+}
+@media (pointer: coarse) {
+  .ui-d4 .d4-cj-tbl .d4-stbl-act > .d4-btn { min-width: 44px; min-height: 44px; }
+}
 
-/* ── Controle "Dado pendente" (decisão 1): visível no lugar do protótipo, desligado ── */
-.ui-d4 .d4-btn[data-d4-pending] { opacity: 0.5; cursor: not-allowed; }
-.ui-d4 .d4-btn[data-d4-pending]:hover { filter: none; }
+/* Tabela em bloco com seleção: a caixa de marcar vai para o canto do bloco. */
+@media (max-width: 760px) {
+  .ui-d4 .d4-cj-tbl > tbody > tr { position: relative; }
+  .ui-d4 .d4-cj-tbl > tbody > tr > td.d4-stbl-ck { position: absolute; top: 14px; right: 14px; width: auto; }
+  .ui-d4 .d4-cj-tbl > tbody > tr > td.d4-stbl-ck + td.d4-stbl-main { padding-right: 32px; }
+  .ui-d4 .d4-cj-tbl > tbody > tr > td.d4-team-role { width: auto; min-width: 0; }
+  .ui-d4 .d4-cj-tbl > tbody > tr > td.d4-team-role > * { width: 100%; max-width: 100%; min-width: 0; }
+}
+
 /* Âncora de "Aparência" no Perfil (o salto do menu para no cartão). */
 .ui-d4 .d4-cj-anchor { min-width: 0; scroll-margin-top: 96px; }
 
@@ -53,6 +64,175 @@
 /* O texto só para leitor de tela (item pendente) fica preso ao item, sem vazar da faixa que rola. */
 .ui-d4 .d4-setnav .d4-setnav-a { position: relative; }
 
+/* ── Canais em cartões (protótipo d4-s2 `.s2-chs` / `.s2-ch`) ── */
+.ui-d4 .d4-cj-chs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-cj-ch { display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 20px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-cj-ch-top { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; min-width: 0; }
+.ui-d4 .d4-cj-ch-ic { display: inline-grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 16px; background: color-mix(in oklab, var(--d4-cj-ch, var(--status-neutral)) 16%, var(--card)); color: color-mix(in oklab, var(--d4-cj-ch, var(--status-neutral)) 60%, var(--foreground)); }
+/* Cor do canal (tokens --channel-* do protótipo; o --logo-instagram é um degradê). */
+.ui-d4 .d4-cj-ch-ic[data-d4-channel="whatsapp"] { --d4-cj-ch: var(--channel-whatsapp); }
+.ui-d4 .d4-cj-ch-ic[data-d4-channel="instagram"] { --d4-cj-ch: var(--channel-instagram); }
+.ui-d4 .d4-cj-ch-ic[data-d4-channel="email"] { --d4-cj-ch: var(--channel-email); }
+.ui-d4 .d4-cj-ch-ic[data-d4-channel="webchat"] { --d4-cj-ch: var(--channel-webchat); }
+.ui-d4 .d4-cj-ch-ic > svg { width: 24px; height: 24px; }
+.ui-d4 .d4-cj-ch-t { display: grid; flex: 1 1 140px; gap: 2px; min-width: 0; }
+.ui-d4 .d4-cj-ch-t .d4-meta { margin: 0; overflow-wrap: anywhere; }
+.ui-d4 .d4-cj-ch-name { margin: 0; color: var(--foreground); font: var(--d-type-section); overflow-wrap: anywhere; }
+.ui-d4 .d4-cj-ch-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--card); }
+.ui-d4 .d4-cj-ch-facts > div { display: grid; gap: 2px; min-width: 0; }
+.ui-d4 .d4-cj-ch-facts dt { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-cj-ch-facts dd { margin: 0; color: var(--foreground); font: var(--d-type-label); overflow-wrap: anywhere; }
+.ui-d4 .d4-cj-ch-facts .d4-cj-ch-pend { color: var(--muted-foreground); font-weight: 400; cursor: help; }
+.ui-d4 .d4-cj-ch-warn { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--status-danger-soft); color: var(--foreground); font: var(--d-type-body); }
+.ui-d4 .d4-cj-ch-warn > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--status-danger-fg); }
+.ui-d4 .d4-cj-ch-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; }
+.ui-d4 .d4-cj-ch-act > .d4-btn { flex: none; }
+/* O botão primário do celular vira só ícone (d4-pieces.css); no cartão, Reconectar fica com o texto. */
+.ui-d4 .d4-cj-ch-act > .d4-btn-primary { width: auto; padding: 0 16px; }
+.ui-d4 .d4-cj-ch-more { margin-left: auto; }
+@media (max-width: 1180px) {
+  .ui-d4 .d4-cj-chs { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .ui-d4 .d4-cj-ch { padding: 16px; }
+  .ui-d4 .d4-cj-ch-facts { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .ui-d4 .d4-cj-ch-facts > div { display: flex; justify-content: space-between; gap: 12px; }
+  .ui-d4 .d4-cj-ch-act > .d4-btn:not(.d4-cj-ch-more) { flex: 1 1 auto; }
+}
+@media (pointer: coarse) {
+  .ui-d4 .d4-cj-ch-act > .d4-btn { min-height: 44px; min-width: 44px; }
+}
+
+/* Texto do cartão "Dado pendente" (D4PendingCard). */
+.ui-d4 .d4-cj-pending { margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-body); }
+
+/* ── Perfil pela regra nova (protótipo d4-s1 Perfil) ── */
+/* Botão secundário dentro do cartão: fundo de campo, como o .card .btn-secondary do protótipo. */
+.ui-d4 .d4-scard .d4-btn.d4-cj-btn-soft { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-scard .d4-btn.d4-cj-btn-soft:hover { background: var(--d-field-hover); }
+/* Assinatura de e-mail: texto e prévia lado a lado (.s1-sig). */
+.ui-d4 .d4-cj-sig { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.ui-d4 .d4-cj-sig-prev { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 16px; border-radius: 16px; background: var(--card); box-shadow: var(--elev-1); }
+.ui-d4 .d4-cj-sig-prev .d4-cj-pending { margin: 0; }
+/* Seleção desligada ("Dado pendente"), com a seta do .select do protótipo. */
+.ui-d4 .d4-fld-ctl.d4-cj-select { appearance: none; padding-right: 38px; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+.ui-d4 .d4-fld-ctl.d4-cj-select:disabled { color: var(--muted-foreground); cursor: not-allowed; }
+@media (max-width: 767px) {
+  .ui-d4 .d4-cj-sig { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ── Usuários e equipes pela regra nova (protótipo d4-b.js usersHtml) ── */
+.ui-d4 .d4-cj-pend { color: var(--muted-foreground); font: var(--d-type-meta); cursor: help; }
+.ui-d4 .d4-cj-tile { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: calc(var(--radius-control) - 2px); background: var(--status-warning-soft); color: var(--status-warning-fg); }
+.ui-d4 .d4-cj-tile > svg { width: 18px; height: 18px; }
+.ui-d4 .d4-cj-users .d4-cj-invite > td { background: var(--status-warning-soft); }
+.ui-d4 .d4-cj-tel { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+@media (max-width: 1100px) {
+  .ui-d4 .d4-cj-users .d4-cj-hide-md { display: none; }
+}
+@media (max-width: 760px) {
+  .ui-d4 .d4-cj-users .d4-cj-hide-sm { display: none; }
+  .ui-d4 .d4-cj-users > tbody > tr.d4-cj-invite { background: var(--status-warning-soft); }
+  .ui-d4 .d4-cj-users > tbody > tr.d4-cj-invite > td { background: transparent; }
+  .ui-d4 .d4-cj-users > tbody > tr.d4-cj-invite > td.d4-stbl-ck { display: none; }
+}
+.ui-d4 .d4-cj-users .d4-cj-pend { white-space: nowrap; }
+/* Celular: a linha do protótipo (avatar, nome e e-mail; papel e status lado a lado; ⋯ à direita). */
+@media (max-width: 760px) {
+  .ui-d4 .d4-cj-users > tbody > tr { grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 10px 8px; }
+  .ui-d4 .d4-cj-users > tbody > tr > td[data-label]::before { display: none; }
+  .ui-d4 .d4-cj-users > tbody > tr > td.d4-stbl-act { grid-column: 4; justify-content: flex-end; }
+}
+
 /* Medidas do protótipo: cabeçalho de 40px e 12px até o menu e a seção. */
 .ui-d4 .d4-set.d4-set-top { row-gap: 12px; }
 .ui-d4 .d4-set.d4-set-top > .d4-set-head .d4-ph { min-height: 40px; margin: 0; padding-top: 0; padding-bottom: 0; }
+/* Busca e Filtrar dentro do cartão da seção. */
+.ui-d4 .d4-cj-cardbar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-cj-cardbar > * { flex: 1 1 auto; min-width: 0; }
+.ui-d4 .d4-cj-ch-act > .d4-btn.d4-cj-btn-soft { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-cj-ch-act > .d4-btn.d4-cj-btn-soft:hover { background: var(--d-field-hover); }
+/* Configurar canal: a linha "Detalhes" (Provedor, Tipo e Criado em). */
+.ui-d4 .d4-cj-chdet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--d-field); }
+.ui-d4 .d4-cj-chdet > div { display: grid; gap: 2px; min-width: 0; }
+.ui-d4 .d4-cj-chdet dt { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-cj-chdet dd { margin: 0; color: var(--foreground); font: var(--d-type-label); overflow-wrap: anywhere; }
+/* Usuários: paginação no rodapé com o fundo do cartão e afastada do texto. */
+.ui-d4 .d4-cj-userscard .d4-scard-foot { display: grid; gap: 12px; }
+.ui-d4 .d4-cj-pager > * { background: transparent; box-shadow: none; border: 0; }
+@media (max-width: 760px) {
+  /* "Convidar" e ⋯ ao lado do título. */
+  .ui-d4 .d4-cj-userscard > .d4-scard-head { flex-wrap: nowrap; }
+  .ui-d4 .d4-cj-userscard > .d4-scard-head > .d4-scard-acts { flex: none; }
+  /* Linhas com fio dentro do cartão branco, não blocos cinza. */
+  .ui-d4 .d4-cj-users > tbody > tr { margin: 0; padding: 12px 0; border-radius: 0; background: transparent; border-bottom: 1px solid var(--d-divider); }
+  .ui-d4 .d4-cj-users > tbody > tr:last-child { border-bottom: 0; }
+  .ui-d4 .d4-cj-users > tbody > tr.d4-cj-invite { padding: 12px; border-radius: 12px; }
+}
+@media (max-width: 760px) {
+  /* 412: o título cabe numa linha ao lado de Convidar e ⋯ (o protótipo não quebra). */
+  .ui-d4 .d4-cj-userscard > .d4-scard-head { gap: 8px; }
+  .ui-d4 .d4-cj-userscard .d4-scard-t { flex: 1 1 0; }
+  .ui-d4 .d4-cj-userscard .d4-scard-title,
+  .ui-d4 .d4-cj-userscard .d4-scard-t > .d4-meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ui-d4 .d4-cj-userscard .d4-scard-acts { gap: 4px; }
+  .ui-d4 .d4-cj-userscard .d4-scard-acts > .d4-btn-primary { padding: 0 12px; gap: 6px; }
+}
+/* Busca e Filtrar dentro do cartão: fundo de campo, como o "Buscar tag" do protótipo (.card põe --ctl-bg = --d-field). */
+.ui-d4 .d4-cj-cardbar .d4-search { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-cj-cardbar .d4-fbtn { background: var(--d-field); box-shadow: none; }
+@media (max-width: 760px) {
+  /* Papel e Status alinhados com o nome (avatar de 44px + 12px), não com o avatar. */
+  .ui-d4 .d4-cj-users > tbody > tr:not(.d4-cj-invite) > td[data-label="Papel"] { padding-left: 56px; }
+  /* O subtítulo fica em "N usuários" no celular. */
+  .ui-d4 .d4-cj-userscard .d4-cj-meta-adm { display: none; }
+}
+@media (max-width: 760px) {
+  /* Canais: "Adicionar canal" ocupa a largura ao lado do Atualizar; "Reconectar" do aviso no tamanho do texto. */
+  .ui-d4 .d4-cj-chcard > .d4-scard-head > .d4-scard-acts { flex: 1 1 100%; flex-wrap: nowrap; }
+  .ui-d4 .d4-cj-chcard > .d4-scard-head > .d4-scard-acts > .d4-btn-primary { flex: 1 1 auto; }
+  .ui-d4 .d4-cj-chcard .d4-callout-actions { justify-content: flex-start; }
+  .ui-d4 .d4-cj-chcard .d4-callout-actions > .d4-btn { flex: none; width: auto; }
+}
+/* Janelas (Convidar): grupo de opções com o fundo de campo do protótipo. */
+.ui-d4 .d4-cj-dlgset { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ui-d4 .d4-cj-dlgset > legend { margin-bottom: 4px; padding: 0; color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-cj-dlgset > .d4-shint { margin: 0 0 4px; }
+.ui-d4 .d4-cj-dlgopt { justify-content: space-between; min-height: 48px; background: var(--d-field); }
+/* Editar usuário: telefone num campo só (sem borda, fundo de campo); "Escolher um avatar" cinza. */
+.ui-d4 .d4-cj-phone { height: var(--d-control); border-color: transparent; border-radius: var(--radius-control); background: var(--d-field); }
+.ui-d4 .d4-cj-phone input { background: transparent; }
+.ui-d4 .d4-cj-phone:focus-within { outline: var(--focus-ring-width) solid var(--focus-ring-color); box-shadow: none; }
+.ui-d4 .d4-btn.d4-cj-btn-soft { background: var(--d-field); box-shadow: none; }
+/* Adicionar canal: lista de escolha do protótipo (.s2-opts / .s2-opt). */
+.ui-d4 .d4-cj-opts { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ui-d4 .d4-cj-opts > legend { margin-bottom: 8px; padding: 0; color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-cj-opt { position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; border-radius: 16px; background: var(--d-field); cursor: pointer; outline: 2px solid transparent; outline-offset: -2px; }
+@media (hover: hover) { .ui-d4 .d4-cj-opt:hover { background: var(--d-field-hover); } }
+.ui-d4 .d4-cj-opt:has(:checked) { background: var(--d-selected); outline-color: var(--d-selected-rule); }
+.ui-d4 .d4-cj-opt:has(:focus-visible) { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-cj-opt-in { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; }
+.ui-d4 .d4-cj-opt > .d4-cj-ch-ic { width: 40px; height: 40px; border-radius: 13px; }
+.ui-d4 .d4-cj-opt > .d4-cj-ch-ic > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-cj-opt-t { display: grid; flex: 1 1 160px; gap: 2px; min-width: 0; }
+.ui-d4 .d4-cj-opt-name { color: var(--foreground); font: var(--d-type-label); }
+/* Configurar Webchat e Meta (painéis compartilhados com a clássica): o miolo no desenho novo.
+   Títulos de grupo em frase normal (o protótipo não usa caixa-alta), botões de contorno viram
+   o botão cinza do cartão, e "Ajuda e documentação" vira um bloco de campo. */
+.ui-d4 .d4-cj-chcfg .uppercase { color: var(--foreground); font: var(--d-type-label); letter-spacing: normal; text-transform: none; }
+.ui-d4 .d4-cj-chcfg button[class*="border-primary/60"] { min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--d-field); color: var(--foreground); font: var(--d-type-label); }
+@media (hover: hover) { .ui-d4 .d4-cj-chcfg button[class*="border-primary/60"]:hover { background: var(--d-field-hover); } }
+.ui-d4 .d4-cj-chcfg details { border: 0; border-radius: 12px; background: var(--d-field); padding: 10px 14px; }
+.ui-d4 .d4-cj-chcfg [data-slot="separator"] { background: var(--d-divider); }
+/* Adicionar canal (passos de conexão) e painéis de Configurar: caixas antigas no desenho novo.
+   Avisos de cor viram o aviso de informação do protótipo; caixas de vidro somem (o campo já é cinza). */
+.ui-d4 .d4-cj-chcfg .border-2 { border: 0; border-radius: 16px; background: var(--status-info-soft); }
+.ui-d4 .d4-cj-chcfg .rounded-lg.border { border: 0; padding: 0; background: transparent; }
+.ui-d4 .d4-cj-chcfg button[class*="glass-border-subtle"] { border-color: transparent; }
+/* Celular: as linhas de título com botões quebram em vez de vazar. */
+.ui-d4 .d4-cj-chcfg .flex.justify-between { flex-wrap: wrap; }
+.ui-d4 .d4-cj-chcfg .flex.items-center.gap-2 { flex-wrap: wrap; }
+/* Enquadrar foto: zoom e girar como botões cinza de 44px; Cancelar sem contorno azul. */
+.ui-d4 .d4-cj-crop button.rounded-full.border { width: 44px; height: 44px; border: 0; background: var(--d-field); color: var(--foreground); }
+.ui-d4 .d4-cj-crop button[class*="border-primary/60"] { border: 0; background: var(--d-field); color: var(--foreground); }
+.ui-d4 .d4-cj-crop input[type="range"] { background: var(--d-field); }

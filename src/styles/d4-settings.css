@@ -111,3 +111,9 @@
 /* Tabela que rola de lado: o texto só para leitor de tela (`.d4-sr`, absoluto)
    fica preso à caixa que rola, em vez de alargar a página no celular. */
 .ui-d4 [data-d4-part="sbody"] .d4-stbl-wrap { position: relative; }
+/* Linha de opção das Configurações com fundo de campo, como o .s1-opt do protótipo. */
+.ui-d4 [data-d4-part="sbody"] .d4-sopt { background: var(--d-field); }
+/* Texto do aviso no tamanho do corpo, como o .callout-text do protótipo (herda o body). */
+.ui-d4 [data-d4-part="sbody"] .d4-callout-text { font: var(--d-type-body); }
+/* "Selecionar vários": a faixa do modo de seleção (Tags, Usuários). */
+.ui-d4 .d4-set-selhint { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 12px; background: var(--d-field); color: var(--muted-foreground); font-size: 13px; }
