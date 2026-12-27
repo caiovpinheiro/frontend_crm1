@@ -1712,6 +1712,7 @@ export default function KanbanV2ClientPage({
               pipelineId={pipelineId}
               statusFilter={status}
               dealTitle={dealDetail?.title ?? null}
+              lossSummary={dealSummary(dealDetail)}
               onDeleted={() => setActiveDeal(null)}
             />
           ) : undefined
@@ -1991,7 +1992,12 @@ export default function KanbanV2ClientPage({
 // ─────────────────────────────────────────────────────────────────
 
 function lostDealSummary(stages: Parameters<typeof toKanbanColumns>[0], dealId: string | undefined) {
-  const deal = dealId ? stages.flatMap((stage) => stage.deals).find((d) => d.id === dealId) : undefined;
+  return dealSummary(dealId ? stages.flatMap((stage) => stage.deals).find((d) => d.id === dealId) : undefined);
+}
+
+function dealSummary(
+  deal: { title: string; value?: unknown; contact?: { name?: string | null } | null } | null | undefined,
+) {
   if (!deal) return null;
   const value = Number(deal.value);
   return {
@@ -2649,6 +2655,7 @@ function PanelMoreActions({
   pipelineId,
   statusFilter,
   dealTitle,
+  lossSummary,
   onDeleted,
 }: {
   dealId: string;
@@ -2656,6 +2663,7 @@ function PanelMoreActions({
   pipelineId: string | null;
   statusFilter: StatusFilter;
   dealTitle: string | null;
+  lossSummary: ReturnType<typeof dealSummary>;
   onDeleted: () => void;
 }) {
   const d4 = useUiD4Active();
@@ -2668,6 +2676,7 @@ function PanelMoreActions({
         pipelineId={pipelineId}
         statusFilter={statusFilter}
         onDeleted={onDeleted}
+        lossSummary={lossSummary}
         ariaLabel={dealTitle ? `Mais ações de ${dealTitle}` : "Mais ações"}
         trigger={
           <span className="d4-btn" data-variant="icon" title="Mais ações">
@@ -2812,6 +2821,7 @@ const BoardDealCard = memo(function BoardDealCard({
             onMoveStage={requestMoveMenu}
             onChangeOwner={canChangeOwner ? requestOwnerMenu : undefined}
             ariaLabel={`Mais ações de ${raw?.title?.trim() || deal.name}`}
+            lossSummary={dealSummary(raw)}
             trigger={
               <span className="d4-btn" data-variant="icon" title="Mais ações">
                 <IconDots aria-hidden />

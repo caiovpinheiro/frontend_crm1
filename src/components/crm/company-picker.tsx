@@ -5,6 +5,7 @@ import { Building2, Check, Search, X } from "lucide-react";
 
 import { formControlClass } from "@/components/ui/form-dialog";
 import { useCompanies } from "@/features/directory-v2/hooks";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 /** Busca e escolhe a empresa de um contato (formulário de Contatos e edição rápida). */
@@ -23,6 +24,8 @@ export function CompanyPicker({ valueId, valueName, onChange }: {
 
   const { data, isLoading } = useCompanies({ search: debounced || undefined, page: 1, perPage: 20, enabled: open });
   const options = data?.items ?? [];
+  // Nova interface: o "x" é um botão ao lado (botão dentro de botão reprova no leitor de tela).
+  const d4 = useUiD4Active();
 
   return (
     <div className="relative">
@@ -35,7 +38,7 @@ export function CompanyPicker({ valueId, valueName, onChange }: {
           <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-[13px] text-foreground">
             <Building2 className="size-3.5 shrink-0 text-primary" />
             <span className="truncate">{valueName}</span>
-            {valueId ? (
+            {valueId && !d4 ? (
               <span
                 role="button"
                 tabIndex={0}
@@ -54,6 +57,11 @@ export function CompanyPicker({ valueId, valueName, onChange }: {
           </span>
         )}
       </button>
+      {d4 && valueName && valueId ? (
+        <button type="button" aria-label="Remover vínculo de empresa" onClick={() => onChange(null, null)} className="d4-jan-unlink">
+          <X className="size-3.5" />
+        </button>
+      ) : null}
       {open && (
         <div className="absolute left-0 right-0 top-[calc(100%+4px)] z-10 max-h-56 overflow-hidden rounded-xl border border-border bg-card shadow-lg">
           <div className="flex items-center gap-2 border-b border-border px-2.5 py-2">
