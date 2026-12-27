@@ -68,6 +68,7 @@ export function usePinDurationDialog() {
               name="d4-pin-duration"
               title={opt.label}
               checked={selected === opt.hours}
+              data-autofocus={selected === opt.hours ? "" : undefined}
               onChange={() => setSelected(opt.hours)}
             />
           ))}

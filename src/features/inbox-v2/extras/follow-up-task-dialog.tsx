@@ -115,12 +115,14 @@ export function FollowUpTaskDialog({
           />
         }
       >
-        <D4Field label="O que precisa ser feito?" required>
-          <D4Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Acompanhar contato" />
-        </D4Field>
-        <D4Field label="Data e hora" required>
-          <D4Input type="datetime-local" value={scheduled} onChange={(e) => setScheduled(e.target.value)} />
-        </D4Field>
+        <div className="d4-cf">
+          <D4Field label="O que precisa ser feito?" required>
+            <D4Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Acompanhar contato" />
+          </D4Field>
+          <D4Field label="Data e hora" required>
+            <D4Input type="datetime-local" value={scheduled} onChange={(e) => setScheduled(e.target.value)} />
+          </D4Field>
+        </div>
       </FormDialog>
     );
   }

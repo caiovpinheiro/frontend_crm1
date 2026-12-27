@@ -125,7 +125,7 @@ export function CallPermissionTemplateDialog({
       >
         <div className="d4-jan-stack">
           <D4PickSearch value={query} onChange={setQuery} placeholder="Buscar template" label="Buscar template" autoFocus />
-          <p className="d4-meta">{templates.length} disponíveis</p>
+          <p className="d4-meta">{templates.length === 1 ? "1 disponível" : `${templates.length} disponíveis`}</p>
           {state ? (
             <div className="d4-jan-empty" role={error ? "alert" : undefined}>{state}</div>
           ) : templates.length === 0 ? (
