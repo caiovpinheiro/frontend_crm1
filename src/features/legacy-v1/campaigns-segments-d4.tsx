@@ -43,7 +43,8 @@ import { useConfirm } from "@/components/ui/confirm-dialog";
 import { apiUrl } from "@/lib/api";
 import { describeFilters } from "@/features/campaigns/describe-filters";
 
-export const SEGMENTS_PENDING_OR = "Dado pendente: o servidor só junta as condições com E (todas precisam valer).";
+export const SEGMENTS_PENDING_OR =
+  "Dado pendente: o CRM ainda só junta as condições com E (o contato precisa atender a todas). “Qualquer condição (OU)” depende do servidor.";
 export const SEGMENTS_PENDING_USE = "Dado pendente: o servidor ainda não conta as campanhas que usam o segmento.";
 
 export type SegmentD4 = {
@@ -154,16 +155,19 @@ export interface SegmentsD4Props {
   saving: boolean;
   /** Grava (id nulo cria) e devolve o segmento salvo, se a API devolver. */
   onSave: (input: { id: string | null; name: string; filters: SegmentFiltersD4 }) => Promise<SegmentD4 | null>;
-  onDelete: (id: string) => Promise<void>;
+  /** Exclui; devolve "missing" quando o servidor diz que o segmento já não existe (404). */
+  onDelete: (id: string) => Promise<void | "missing">;
 }
 
 export function SegmentsD4(p: SegmentsD4Props) {
   const [sel, setSel] = React.useState<string | "new" | null>(null);
   const current = sel === "new" ? null : (p.segments.find((s) => s.id === sel) ?? p.segments[0] ?? null);
   const { confirm, dialog } = useConfirm();
+  const [notice, setNotice] = React.useState<string | null>(null);
   const editorKey = current?.id ?? "new";
 
   const askDelete = async (seg: SegmentD4, count: number | null) => {
+    setNotice(null);
     await confirm({
       title: "Excluir o segmento?",
       description: (
@@ -175,17 +179,17 @@ export function SegmentsD4(p: SegmentsD4Props) {
       // Texto conferido no backend (DELETE /api/segments/:id). Se o servidor recusar (409), a `message`
       // dele aparece dentro desta janela, que fica aberta (useConfirm mostra o erro da action).
       consequences: [
-        "Os contatos continuam; só o agrupamento é apagado.",
-        "As campanhas que usam este segmento perdem o vínculo com ele. As concluídas mantêm o histórico de envios.",
         "Confira antes se alguma campanha em rascunho ou agendada usa este segmento.",
-        "Não dá para desfazer.",
+        "As campanhas concluídas mantêm o histórico de envios.",
       ],
+      extra: <p className="d4-k1-sg-note">Os contatos não são apagados, só o agrupamento. Não dá para desfazer.</p>,
       confirmLabel: "Excluir segmento",
       pendingLabel: "Excluindo…",
       destructive: true,
       action: async () => {
-        await p.onDelete(seg.id);
+        const r = await p.onDelete(seg.id);
         setSel(null);
+        setNotice(r === "missing" ? "Este segmento já não existe" : null);
       },
     });
   };
@@ -231,6 +235,11 @@ export function SegmentsD4(p: SegmentsD4Props) {
   return (
     <>
       {header}
+      {notice ? (
+        <p className="d4-k1-sg-notice" role="status">
+          {notice}
+        </p>
+      ) : null}
       <div className="d4-k1-sg">
         <section aria-label="Segmentos salvos" className="d4-k1-sg-list">
           {p.error ? (
@@ -268,6 +277,7 @@ export function SegmentsD4(p: SegmentsD4Props) {
             if (saved?.id) setSel(saved.id);
           }}
           onDelete={askDelete}
+          focusName={sel === "new"}
         />
       </div>
       {dialog}
@@ -306,8 +316,11 @@ function SegmentEditor({
   saving,
   onSave,
   onDelete,
+  focusName = false,
 }: {
   seg: SegmentD4 | null;
+  /** "Novo segmento": o foco começa no nome. */
+  focusName?: boolean;
   tags: { id: string; name: string }[];
   saving: boolean;
   onSave: (input: { id: string | null; name: string; filters: SegmentFiltersD4 }) => Promise<void>;
@@ -321,6 +334,9 @@ function SegmentEditor({
   const [saveErr, setSaveErr] = React.useState<string | null>(null);
   const nameRef = React.useRef<HTMLInputElement>(null);
   const isNew = !seg;
+  React.useEffect(() => {
+    if (focusName) nameRef.current?.focus();
+  }, [focusName]);
   const filters = React.useMemo(() => filtersOf(conds, base), [conds, base]);
   const dirty = name !== (seg?.name ?? "") || JSON.stringify(filters) !== JSON.stringify(seg ? filtersOf(initial, base) : {});
   const debounced = useDebounced(filters, 400);
@@ -416,7 +432,7 @@ function SegmentEditor({
           <span className="d4-k1-sg-label" id="d4-k1-sg-match">
             Contatos que atendem a
           </span>
-          <div className="d4-seg d4-k1-oncard" role="group" aria-labelledby="d4-k1-sg-match" aria-describedby="d4-k1-sg-or">
+          <div className="d4-seg d4-k1-oncard" role="group" aria-labelledby="d4-k1-sg-match">
             <button type="button" className="d4-seg-item" aria-pressed>
               Todas as condições (E)
             </button>
@@ -425,9 +441,6 @@ function SegmentEditor({
             </button>
           </div>
         </div>
-        <p className="d4-k1-sg-hint" id="d4-k1-sg-or">
-          O CRM ainda só junta as condições com E: o contato precisa atender a todas. “Qualquer condição (OU)” depende do servidor.
-        </p>
         <ol className="d4-k1-sg-conds">
           {conds.map((c, i) => {
             const n1 = i + 1;

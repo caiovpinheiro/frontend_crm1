@@ -104,8 +104,8 @@ export function TabUsuarios() {
                       Ramal {u.ramal ?? "—"} · {STATUS_LABEL[u.status]}
                     </span>
                   </td>
-                  <td className="d4-k1-tel-mono d4-k1-tel-wide">{u.ramal ?? "—"}</td>
-                  <td className="d4-k1-tel-wide">
+                  <td className="d4-k1-tel-mono d4-k1-tel-wide d4-k1-tel-c">{u.ramal ?? "—"}</td>
+                  <td className="d4-k1-tel-wide d4-k1-tel-c">
                     <D4Badge tone={STATUS_TONE_D4[u.status]}>{STATUS_LABEL[u.status]}</D4Badge>
                     {u.provisioningError ? (
                       <span className="d4-k1-tel-uerr" title={u.provisioningError}>
@@ -113,7 +113,7 @@ export function TabUsuarios() {
                       </span>
                     ) : null}
                   </td>
-                  <td>
+                  <td className="d4-k1-tel-c">
                     <TelephonyToggle
                       userId={u.id}
                       compact

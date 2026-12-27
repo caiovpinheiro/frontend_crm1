@@ -99,7 +99,6 @@ import {
 import { useActivityFeed } from "@/features/activity-feed/use-activity-feed";
 import type { ActivityFeedFilters } from "@/features/activity-feed/api";
 import { useActivityStats } from "@/features/activity-feed/use-activity-stats";
-import { MOCK_ACTIVITY_STATS } from "@/features/activity-feed/mock-stats";
 import { MOCK_FEED } from "@/features/activity-feed/mock-feed";
 import { isPageMockMode, shouldAutoDemoEmpty } from "@/lib/page-mock-mode";
 import { cn } from "@/lib/utils";
@@ -113,13 +112,15 @@ import { useTeamUsersQuery } from "@/features/shared/queries/team-users";
 import { LogsStatsPanel } from "./_stats-panel";
 import {
   LogsExportD4,
+  LOGS_VERB_D4,
+  logsStatsForD4,
   LogsFeedD4,
   LogsPeriodSegD4,
   type LogRowD4,
   type LogsPeriodKey,
   type LogsTypeChip,
 } from "./logs-d4";
-import { D4Callout, D4Menu, D4Select } from "@/components/crm/d4";
+import { D4Callout, D4Menu, D4Select, D4State } from "@/components/crm/d4";
 import { dateToIso, presetRange, todayIso } from "@/components/crm/d4/d4-period-presets";
 import { systemUsagePeriodFromIso } from "@/features/system-usage/system-usage-period-d4";
 
@@ -363,6 +364,7 @@ function toLogRowD4(ev: FeedEvent): LogRowD4 {
       seed: ev.actorUser?.id ?? ev.actorUserId ?? actor.label,
     },
     label: cfg.label,
+    verb: LOGS_VERB_D4[ev.type] ?? null,
     entityType: t ? (ENTITY_LABEL[t] ?? t) : null,
     entityLabel,
     entityIcon: (t && ENTITY_ICON_D4[t]) || IconActivity,
@@ -680,7 +682,7 @@ export default function LogsClientPage() {
   );
 
   // Estatísticas só devem carregar quando a aba correspondente estiver ativa.
-  const { data: stats, isLoading: statsLoading } = useActivityStats(
+  const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useActivityStats(
     isStats || (d4 && isFeed),
     statsRange,
   );
@@ -704,7 +706,7 @@ export default function LogsClientPage() {
     entity === "ALL" && actor === "ALL" && !q && !stagePipelineId && !stageFrom.length && !stageTo.length && !ownerUserIds.length;
   // D4: o hook troca a resposta por números simulados quando a API falha ou volta vazia, inclusive
   // em produção (use-activity-stats.ts). Fora da prévia esses números não aparecem: o chip fica sem número.
-  const d4Stats = stats && (isPageMockMode() || !isMockActivityStats(stats)) ? stats : undefined;
+  const d4Stats = logsStatsForD4(stats, isPageMockMode());
   const d4Subtitle =
     "Feed unificado de atividades" +
     (d4Stats && !isDemo && d4OnlyPeriod
@@ -1117,8 +1119,23 @@ export default function LogsClientPage() {
           <div className="flex flex-col">
             {statsLoading || !stats ? (
               <div className="min-h-[12rem]" aria-busy="true" aria-label="Carregando estatísticas" />
+            ) : d4 && !d4Stats ? (
+              // D4 fora da prévia: o hook troca falha e resposta vazia por números simulados
+              // (use-activity-stats.ts). Aqui não aparece número simulado: vazio ou erro.
+              <div className="d4-scard">
+                <D4State
+                  kind="error"
+                  title="Sem estatísticas para mostrar"
+                  text="Não há eventos no período ou não foi possível carregá-los. Tente de novo em instantes."
+                  actions={
+                    <button type="button" className="d4-btn" onClick={() => void refetchStats()}>
+                      Tentar de novo
+                    </button>
+                  }
+                />
+              </div>
             ) : (
-              <LogsStatsPanel stats={stats} />
+              <LogsStatsPanel stats={d4 ? d4Stats! : stats} />
             )}
           </div>
         )}
@@ -1138,13 +1155,15 @@ type CallsStatsSnapshot = {
   completed: number;
 };
 
-/** A resposta é o retorno simulado do hook (mesmo objeto ou mesmo conteúdo)? */
-function isMockActivityStats(s: unknown): boolean {
-  return s === MOCK_ACTIVITY_STATS || JSON.stringify(s) === JSON.stringify(MOCK_ACTIVITY_STATS);
-}
-
 function CallsMiniDash({ stats }: { stats: CallsStatsSnapshot | undefined }) {
-  const s = stats ?? { total: 0, inbound: 0, outbound: 0, answered: 0, completed: 0 };
+  // Campo ausente vira 0 (a prévia devolve um objeto genérico para /api/calls/stats e a aba quebrava).
+  const s = {
+    total: stats?.total ?? 0,
+    inbound: stats?.inbound ?? 0,
+    outbound: stats?.outbound ?? 0,
+    answered: stats?.answered ?? 0,
+    completed: stats?.completed ?? 0,
+  };
   const pct = (n: number) =>
     s.total > 0 ? Math.round((n / s.total) * 100) : 0;
 

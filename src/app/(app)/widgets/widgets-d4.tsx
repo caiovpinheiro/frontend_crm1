@@ -9,6 +9,7 @@
 import * as React from "react";
 import Link from "next/link";
 import {
+  IconArrowsShuffle,
   IconChevronRight,
   IconCircleCheck,
   IconInfoCircle,
@@ -248,7 +249,12 @@ function WidgetCardD4({
     <li className="d4-scard d4-ag-card d4-k1-wd-card" data-off={disabled || comingSoon ? "" : undefined}>
       <div className="d4-ag-top">
         <span className="d4-scard-ic d4-ag-ic" data-d4-tone={w.installed && !disabled ? "ai" : undefined} aria-hidden>
-          <WidgetIcon widget={w} className="d4-k1-wd-ic" />
+          {w.slug === "smart_distribution" ? (
+            // Protótipo (d4-wd.js): Distribuição usa o ícone "arrows-shuffle".
+            <IconArrowsShuffle aria-hidden className="d4-k1-wd-ic" />
+          ) : (
+            <WidgetIcon widget={w} className="d4-k1-wd-ic" />
+          )}
         </span>
         <StatusBadgeD4 installed={w.installed} comingSoon={comingSoon} disabled={disabled} />
         <span className="d4-tk-spacer" />

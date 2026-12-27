@@ -10,7 +10,8 @@ import { IconBriefcase, IconList, IconPhone } from "@tabler/icons-react";
   disconnect() {}
 };
 
-import { LogsExportD4, LogsFeedD4, LogsPeriodSegD4, type LogRowD4, type LogsFeedD4Props } from "./logs-d4";
+import { MOCK_ACTIVITY_STATS } from "@/features/activity-feed/mock-stats";
+import { LogsExportD4, LogsFeedD4, LogsPeriodSegD4, logsStatsForD4, type LogRowD4, type LogsFeedD4Props } from "./logs-d4";
 
 const row = (over: Partial<LogRowD4> = {}): LogRowD4 => ({
   id: "ev1", occurredAt: new Date().toISOString(), time: "14:21", when: "26/12/2026 às 14:21",
@@ -48,6 +49,13 @@ describe("LogsFeedD4", () => {
     expect(onCopyId).toHaveBeenCalledWith("ev2");
   });
 
+  it("frase do protótipo para tipo conhecido; os outros mantêm o rótulo", () => {
+    render(<LogsFeedD4 {...base({ rows: [row({ verb: "criou o negócio", entityLabel: "Plano Pro — Acme Ltda" }), row({ id: "ev3", verb: null, label: "Mensagem lida", entityLabel: "Marina" })] })} />);
+    const texts = [...document.querySelectorAll(".d4-k1-lg-text")].map((p) => p.textContent?.replace(/\s+/g, " ").trim());
+    expect(texts[0]).toBe("Ana Souza criou o negócio Plano Pro — Acme Ltda");
+    expect(texts[1]).toBe("Ana Souza Mensagem lida em Marina");
+  });
+
   it("chip de tipo sem filtro na API fica desligado com dado pendente; os outros filtram", () => {
     render(<LogsFeedD4 {...base()} />);
     const calls = screen.getByRole("button", { name: /Ligações/ }) as HTMLButtonElement;
@@ -67,12 +75,29 @@ describe("LogsFeedD4", () => {
   });
 });
 
+describe("Estatísticas sem número simulado fora da prévia", () => {
+  it("o retorno simulado do hook some fora da prévia; dado real e prévia passam", () => {
+    expect(logsStatsForD4(MOCK_ACTIVITY_STATS, false)).toBeUndefined();
+    expect(logsStatsForD4(JSON.parse(JSON.stringify(MOCK_ACTIVITY_STATS)), false)).toBeUndefined();
+    expect(logsStatsForD4(MOCK_ACTIVITY_STATS, true)).toBe(MOCK_ACTIVITY_STATS);
+    const real = { ...MOCK_ACTIVITY_STATS, totals: { ...MOCK_ACTIVITY_STATS.totals, total: 3 } };
+    expect(logsStatsForD4(real, false)).toBe(real);
+    expect(logsStatsForD4(undefined, false)).toBeUndefined();
+  });
+});
+
 describe("Exportar e período", () => {
-  it("Exportar fica visível e desligado", () => {
+  it("Exportar abre o menu do protótipo com as três opções desligadas e dado pendente", () => {
     render(<LogsExportD4 />);
     const b = screen.getByRole("button", { name: /Exportar/ }) as HTMLButtonElement;
-    expect(b.disabled).toBe(true);
-    expect(b.title).toMatch(/^Dado pendente/);
+    expect(b.disabled).toBe(false);
+    fireEvent.click(b);
+    const items = screen.getAllByRole("menuitem");
+    expect(items.map((i) => i.textContent?.replace(/Dado pendente.*$/, ""))).toEqual(["Planilha (CSV)", "JSON", "Enviar por e-mail"]);
+    for (const i of items) {
+      expect(i.getAttribute("aria-disabled") === "true" || (i as HTMLButtonElement).disabled).toBe(true);
+      expect(i.textContent).toMatch(/Dado pendente/);
+    }
   });
   it("segmentado Hoje · Ontem · 7 dias", () => {
     const on = vi.fn();

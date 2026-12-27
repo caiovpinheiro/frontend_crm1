@@ -116,8 +116,8 @@ export default function SegmentsPage({
   });
 
   // Só D4: mesma chamada da clássica. 409 traz em `message` o motivo (com os nomes das campanhas) e a
-  // janela mostra esse texto, aberta; 404 = já foi excluído: fecha e atualiza a lista; outro erro usa o
-  // aviso de sempre.
+  // janela mostra esse texto, aberta; 404 = já foi excluído: fecha, atualiza a lista e a tela avisa; outro
+  // erro usa o aviso de sempre.
   async function deleteSegmentD4(id: string) {
     const res = await fetch(apiUrl(`/api/segments/${id}`), { method: "DELETE" });
     if (res.status === 409) {
@@ -127,6 +127,7 @@ export default function SegmentsPage({
     }
     if (!res.ok && res.status !== 404) throw new Error("Erro ao excluir.");
     await queryClient.invalidateQueries({ queryKey: ["segments"] });
+    return res.status === 404 ? ("missing" as const) : undefined;
   }
 
   async function loadPreview() {

@@ -8,7 +8,7 @@
  * `_client.tsx`, com as mesmas chamadas da clássica.
  *
  * O CRM tem também o período de 30 dias (o padrão da tela), o filtro de ator e o de fase do funil
- * (botão Filtrar) e a paginação por cursor. "Exportar" não existe na API: fica desligado.
+ * (botão Filtrar) e a paginação por cursor. "Exportar" abre o menu do protótipo com as opções desligadas.
  */
 import * as React from "react";
 import Link from "next/link";
@@ -21,24 +21,64 @@ import {
   IconCopy,
   IconDownload,
   IconExternalLink,
+  IconFileText,
   IconLink,
   IconList,
+  IconMail,
   IconMinus,
   IconPlug,
   IconPlus,
   IconSearch,
   IconSettings,
   IconSparkles,
+  IconTable,
   IconX,
   type TablerIcon,
 } from "@tabler/icons-react";
 
-import { D4Avatar, D4State } from "@/components/crm/d4";
+import { D4Avatar, D4MenuPopup, D4State } from "@/components/crm/d4";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
 import { Skeleton } from "@/components/ui/skeleton";
 import { callDayLabel } from "@/features/softphone/components/calls-d4";
+import { MOCK_ACTIVITY_STATS } from "@/features/activity-feed/mock-stats";
 
 export const LOGS_PENDING_EXPORT = "Dado pendente: o servidor ainda não exporta os eventos de Logs.";
+
+/**
+ * Frase do protótipo ("Ana Souza criou o negócio Plano Pro — Acme Ltda"): verbo por tipo de evento.
+ * Só os tipos em que o nome da entidade é o objeto da frase; os outros mantêm o rótulo.
+ */
+export const LOGS_VERB_D4: Record<string, string> = {
+  CREATED: "criou o negócio",
+  DEAL_DELETED: "excluiu o negócio",
+  STAGE_CHANGED: "mudou a etapa de",
+  STATUS_CHANGED: "mudou o status de",
+  OWNER_CHANGED: "mudou o responsável de",
+  FIELD_UPDATED: "atualizou um campo de",
+  CUSTOM_FIELD_UPDATED: "atualizou um campo personalizado de",
+  TAG_ADDED: "adicionou uma tag a",
+  TAG_REMOVED: "removeu uma tag de",
+  PRODUCT_ADDED: "adicionou um produto a",
+  PRODUCT_REMOVED: "removeu um produto de",
+  NOTE_ADDED: "adicionou uma nota em",
+  CONTACT_CREATED: "criou o contato",
+  CONTACT_DELETED: "excluiu o contato",
+  CONTACT_FIELD_CHANGED: "atualizou um campo de",
+  CONTACT_TAG_ADDED: "adicionou uma tag a",
+  CONTACT_TAG_REMOVED: "removeu uma tag de",
+  CONTACT_OWNER_CHANGED: "mudou o responsável de",
+};
+
+/**
+ * Estatísticas que a D4 pode mostrar. `useActivityStats` devolve `MOCK_ACTIVITY_STATS` quando a API falha
+ * ou volta vazia, inclusive em produção; fora da prévia esse retorno não aparece (undefined).
+ */
+export function logsStatsForD4<T>(stats: T | undefined, previewMode: boolean): T | undefined {
+  if (!stats) return undefined;
+  if (previewMode) return stats;
+  const mock = stats === (MOCK_ACTIVITY_STATS as unknown) || JSON.stringify(stats) === JSON.stringify(MOCK_ACTIVITY_STATS);
+  return mock ? undefined : stats;
+}
 
 export type LogsPeriodKey = "today" | "yesterday" | "last_7" | "last_30";
 
@@ -58,6 +98,8 @@ export interface LogRowD4 {
   };
   /** Rótulo do tipo do evento ("Etapa alterada"). */
   label: string;
+  /** Verbo da frase do protótipo ("criou o negócio"), só para os tipos conhecidos. */
+  verb?: string | null;
   /** Tipo da entidade ("Negócio") e o nome dela. */
   entityType: string | null;
   entityLabel: string | null;
@@ -132,14 +174,45 @@ export function LogsPeriodSegD4({ value, onChange }: { value: LogsPeriodKey | nu
   );
 }
 
-/** "Exportar" do protótipo (menu CSV · JSON · e-mail): a API não exporta, fica desligado. */
+/**
+ * "Exportar" do protótipo (d4-m3.js `lgExport`): menu Planilha (CSV) · JSON · Enviar por e-mail.
+ * O CRM ainda não exporta os eventos de Logs (nem a API nem a tela clássica): o menu abre e as três
+ * opções ficam desligadas, com "Dado pendente".
+ */
 export function LogsExportD4() {
+  const [open, setOpen] = React.useState(false);
+  const ref = React.useRef<HTMLButtonElement>(null);
   return (
-    <button type="button" className="d4-btn d4-k1-lg-export" disabled title={LOGS_PENDING_EXPORT}>
-      <IconDownload aria-hidden />
-      <span>Exportar</span>
-      <IconChevronDown aria-hidden className="d4-k1-lg-chev" />
-    </button>
+    <>
+      <button
+        ref={ref}
+        type="button"
+        className="d4-btn d4-k1-lg-export"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <IconDownload aria-hidden />
+        <span>Exportar</span>
+        <IconChevronDown aria-hidden className="d4-k1-lg-chev" />
+      </button>
+      {open ? (
+        <D4MenuPopup
+          anchor={ref}
+          align="end"
+          label="Exportar eventos"
+          items={[
+            { label: "Planilha (CSV)", icon: IconTable, description: LOGS_PENDING_EXPORT, disabled: true },
+            { label: "JSON", icon: IconFileText, description: LOGS_PENDING_EXPORT, disabled: true },
+            { label: "Enviar por e-mail", icon: IconMail, description: LOGS_PENDING_EXPORT, disabled: true, separated: true },
+          ]}
+          onClose={(refocus) => {
+            setOpen(false);
+            if (refocus) ref.current?.focus();
+          }}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -187,9 +260,14 @@ function LogItem({ row, open, onToggle, onCopyId, onCopyLink }: { row: LogRowD4;
                 <span className="d4-sr">Falha: </span>
               </span>
             ) : null}
-            {person ? <b>{row.actor.label} </b> : null}
-            <span>{row.label}</span>
-            {row.entityLabel ? (
+            {person && row.verb && row.entityLabel ? (
+              <>
+                <b>{row.actor.label}</b> <span>{row.verb}</span> <b>{row.entityLabel}</b>
+              </>
+            ) : null}
+            {person && !(row.verb && row.entityLabel) ? <b>{row.actor.label} </b> : null}
+            {person && row.verb && row.entityLabel ? null : <span>{row.label}</span>}
+            {row.entityLabel && !(person && row.verb) ? (
               <>
                 {" "}
                 <span className="d4-k1-lg-in">em</span> <b>{row.entityLabel}</b>

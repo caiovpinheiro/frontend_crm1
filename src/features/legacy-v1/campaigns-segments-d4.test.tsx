@@ -53,6 +53,7 @@ describe("SegmentsD4", () => {
     ui();
     fireEvent.click(screen.getByRole("button", { name: "Novo segmento" }));
     expect(screen.getByRole("heading", { name: "Novo segmento" })).toBeTruthy();
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText("Nome do segmento")));
     fireEvent.click(screen.getByRole("button", { name: "Salvar segmento" }));
     expect(screen.getByText("Dê um nome ao segmento para salvar.")).toBeTruthy();
     expect(onSave).not.toHaveBeenCalled();
@@ -68,7 +69,9 @@ describe("SegmentsD4", () => {
     await waitFor(() => expect(document.querySelector("dialog")).not.toBeNull());
     const dlg = document.querySelector("dialog")!;
     expect(dlg.getAttribute("role")).toBe("alertdialog");
-    expect(dlg.textContent).toMatch(/Os contatos continuam/);
+    expect(dlg.textContent).toContain("As campanhas concluídas mantêm o histórico de envios.");
+    expect(dlg.textContent).toContain("Os contatos não são apagados, só o agrupamento. Não dá para desfazer.");
+    expect(dlg.textContent).not.toMatch(/perdem o vínculo/);
     expect(dlg.textContent).toContain("Confira antes se alguma campanha em rascunho ou agendada usa este segmento.");
     // Modelo 2: sem X "Fechar" e com o foco inicial em Cancelar.
     expect(dlg.querySelector('[aria-label="Fechar"]')).toBeNull();

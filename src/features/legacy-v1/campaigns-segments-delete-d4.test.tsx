@@ -76,10 +76,11 @@ describe("Excluir segmento (D4)", () => {
     expect(isOpen(dlg)).toBe(true);
   });
 
-  it("404: trata como já excluído, fecha e atualiza", async () => {
+  it("404: trata como já excluído, fecha, atualiza e avisa", async () => {
     deleteResponse = () => new Response(JSON.stringify({ message: "não encontrado" }), { status: 404 });
     const { dlg, before } = await openDelete();
     await waitFor(() => expect(isOpen(dlg)).toBe(false));
     await waitFor(() => expect(segmentGets().length).toBeGreaterThan(before));
+    expect(await screen.findByText("Este segmento já não existe", { selector: "[role=status]" })).toBeTruthy();
   });
 });
