@@ -7,6 +7,7 @@ import {
   IconArrowsShuffle,
   IconBolt,
   IconBuilding,
+  IconCircleX,
   IconClipboardList,
   IconClock,
   IconKey,
@@ -83,6 +84,8 @@ const D4_EXTRA: Record<string, SettingsNavItemD4Data> = {
     allowedRoles: GESTAO,
   },
   pipeline: { id: "pipeline", label: "Funis e etapas", icon: IconLayoutKanban, href: "/settings/pipeline", allowedRoles: GESTAO },
+  /** Protótipo #/settings/motivos-de-perda: tela própria em Vendas, com a mesma guarda de Funis e etapas. */
+  "loss-reasons": { id: "loss-reasons", label: "Motivos de perda", icon: IconCircleX, href: "/settings/loss-reasons", allowedRoles: GESTAO },
   integrations: { id: "integrations", label: "Integrações", icon: IconPlug, href: "/widgets", requiredPermission: "nav:widgets" },
   api: {
     id: "api",
@@ -155,7 +158,7 @@ const D4_GROUPS: { id: string; label: string; ids: string[] }[] = [
       "proactive-sends",
     ],
   },
-  { id: "vendas", label: "Vendas", ids: ["pipeline", "custom-fields", "tags", "products"] },
+  { id: "vendas", label: "Vendas", ids: ["pipeline", "loss-reasons", "custom-fields", "tags", "products"] },
   { id: "plataforma", label: "Plataforma", ids: ["ai-config", "mcp", "integrations", "api", "logs"] },
 ];
 
@@ -181,6 +184,22 @@ function d4Groups(): SettingsNavGroupD4[] {
   }));
 }
 
+/**
+ * Quem vê "Segurança" no menu (a mesma guarda de hoje, sem regra nova). Usado
+ * para mostrar a biometria no Perfil só a quem não abre Segurança.
+ */
+export function useCanOpenSecurityD4(): boolean {
+  const { role, isSuperAdmin } = useUserRole();
+  const { data: myPerms } = useMyPermissions();
+  return useMemo(
+    () =>
+      buildSettingsNavD4({ role: role ?? undefined, isSuperAdmin, permissions: myPerms?.permissions ?? [] }).some((g) =>
+        g.items.some((it) => it.id === "security"),
+      ),
+    [role, isSuperAdmin, myPerms?.permissions],
+  );
+}
+
 /** Menu D4 com o filtro por papel e permissão de hoje. */
 export function buildSettingsNavD4(viewer: Viewer): SettingsNavGroupD4[] {
   return filterSettingsNav(
@@ -194,6 +213,8 @@ export function isSettingsRouteActive(pathname: string, href: string | null): bo
   const path = href.split("?")[0];
   // O editor de Flow é subtela de Templates do WhatsApp (abre pela lista de Flows).
   if (path === "/settings/whatsapp-templates" && pathname.startsWith("/settings/message-models/flows/")) return true;
+  // Catálogos e Cotas são subtelas de Produtos (abrem pelo ⋯ do cartão).
+  if (path === "/settings/products" && /^\/settings\/(catalogs|cotas)(\/|$)/.test(pathname)) return true;
   return pathname === path || pathname.startsWith(`${path}/`);
 }
 

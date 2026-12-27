@@ -6,6 +6,7 @@ import {
   FormDialog,
   FormDialogIcon,
 } from "@/components/ui/form-dialog";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 export type DataIoEntity =
   | "deals"
@@ -15,7 +16,7 @@ export type DataIoEntity =
   | "products";
 export type DataIoMode = "import" | "export";
 
-const COPY: Record<
+export const COPY: Record<
   DataIoEntity,
   Record<DataIoMode, { title: string; description: string }>
 > = {
@@ -92,6 +93,8 @@ export function DataIoModal({
 }) {
   const copy = COPY[entity][mode];
   const Icon = mode === "import" ? Upload : Download;
+  // Nova interface: a janela do protótipo não tem ícone ao lado do título.
+  const d4 = useUiD4Active();
 
   return (
     <FormDialog
@@ -100,9 +103,11 @@ export function DataIoModal({
       title={copy.title}
       description={copy.description}
       icon={
-        <FormDialogIcon>
-          <Icon className="size-4" />
-        </FormDialogIcon>
+        d4 ? undefined : (
+          <FormDialogIcon>
+            <Icon className="size-4" />
+          </FormDialogIcon>
+        )
       }
       size="md"
       busy={busy}

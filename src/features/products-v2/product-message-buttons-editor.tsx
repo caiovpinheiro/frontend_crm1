@@ -2,11 +2,14 @@
 
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { IconTrash } from "@tabler/icons-react";
+import { IconPlus, IconTrash } from "@tabler/icons-react";
 
 import { formControlClass, formLabelClass } from "@/components/ui/form-dialog";
 import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { D4Field, D4Input, D4Select, D4Textarea } from "@/components/crm/d4";
+import { D4O2Group, D4O2Remove } from "@/components/crm/d4/d4-config-o2";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { SelectSwitch } from "@/components/crm/d4/d4-select-switch";
 
 export type ProductButtonAction =
@@ -34,6 +37,13 @@ const ACTION_LABEL: Record<ProductButtonAction["type"], string> = {
   add_note: "Adicionar nota",
 };
 const ACTION_TYPES = Object.keys(ACTION_LABEL) as ProductButtonAction["type"][];
+
+const D4_ACTION_LABEL: Record<ProductButtonAction["type"], string> = {
+  move_queue: "Mover para a fila",
+  start_automation: "Iniciar automação",
+  add_tag: "Adicionar tag",
+  add_note: "Adicionar nota",
+};
 
 type Opt = { value: string; label: string };
 
@@ -148,6 +158,7 @@ export function ProductMessageButtonsEditor({
   onChange: (next: ProductMessageButton[]) => void;
   kind: string;
 }) {
+  const d4 = useUiD4Active();
   const options = useOptions();
   const full = value.length >= MAX_BUTTONS;
   const hasGrade = value.some((b) => b.kind === "grade");
@@ -157,6 +168,101 @@ export function ProductMessageButtonsEditor({
   const remove = (i: number) => onChange(value.filter((_, idx) => idx !== i));
   const setAction = (i: number, j: number, action: ProductButtonAction) =>
     update(i, { actions: value[i].actions.map((a, idx) => (idx === j ? action : a)) });
+
+  if (d4) {
+    return (
+      <D4O2Group title="Botões" hint={`Até ${MAX_BUTTONS} botões, com nome de até ${MAX_LABEL} caracteres.`}>
+        {value.length ? (
+          <div className="d4-o2-lines">
+            {value.map((button, i) => (
+              <div key={i} className="d4-o2-line" data-testid="message-button" role="group" aria-label={`Botão ${i + 1}`}>
+                <div className="d4-o2-wide d4-o2-btnname">
+                  <D4Field
+                    label={`Nome do botão ${i + 1}`}
+                    error={buttonError(button, value) ?? undefined}
+                    hint={button.kind === "grade" ? "Envia a grade curricular do curso." : undefined}
+                  >
+                    <D4Input
+                      maxLength={MAX_LABEL}
+                      value={button.label}
+                      onChange={(e) => update(i, { label: e.target.value.slice(0, MAX_LABEL) })}
+                    />
+                  </D4Field>
+                  <D4O2Remove label={`Remover botão ${i + 1}`} onClick={() => remove(i)} />
+                </div>
+                {button.kind === "custom"
+                  ? button.actions.map((action, j) => (
+                      <div key={j} className="d4-o2-wide d4-o2-action" data-testid="button-action">
+                        <D4Select
+                          title="Ação"
+                          aria-label={`Ação ${j + 1} do botão ${i + 1}`}
+                          className="w-full"
+                          options={ACTION_TYPES.map((t) => ({ value: t, label: D4_ACTION_LABEL[t] }))}
+                          value={action.type}
+                          onValueChange={(v) => setAction(i, j, emptyAction(v as ProductButtonAction["type"]))}
+                        />
+                        {action.type === "add_note" ? (
+                          <D4Textarea
+                            rows={2}
+                            aria-label="Texto da nota"
+                            placeholder="Texto da nota"
+                            value={action.text}
+                            onChange={(e) => setAction(i, j, { type: "add_note", text: e.target.value })}
+                          />
+                        ) : (
+                          <TargetSelect action={action} options={options} onChange={(next) => setAction(i, j, next)} />
+                        )}
+                        <D4O2Remove
+                          label={`Remover ação ${j + 1} do botão ${i + 1}`}
+                          onClick={() => update(i, { actions: button.actions.filter((_, idx) => idx !== j) })}
+                        />
+                      </div>
+                    ))
+                  : null}
+                {button.kind === "custom" ? (
+                  <div className="d4-o2-wide d4-o2-act">
+                    {ACTION_TYPES.map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        className="d4-btn"
+                        onClick={() => update(i, { actions: [...button.actions, emptyAction(t)] })}
+                      >
+                        <IconPlus aria-hidden />
+                        {D4_ACTION_LABEL[t]}
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        ) : null}
+        {!full ? (
+          <div className="d4-o2-act">
+            <button
+              type="button"
+              className="d4-btn"
+              onClick={() => onChange([...value, { id: "", label: "", kind: "custom", actions: [] }])}
+            >
+              <IconPlus aria-hidden />
+              Adicionar botão
+            </button>
+            {kind === "COURSE" && !hasGrade ? (
+              <button
+                type="button"
+                className="d4-btn"
+                onClick={() => onChange([...value, { id: "", label: DEFAULT_GRADE_LABEL, kind: "grade", actions: [] }])}
+              >
+                <IconPlus aria-hidden />
+                Botão da grade
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+      </D4O2Group>
+    );
+  }
 
   return (
     <div className="mt-4">

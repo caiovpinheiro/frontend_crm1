@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -8,6 +8,7 @@ import {
   IconKey,
   IconShield,
   IconShieldCheck,
+  IconUserShield,
 } from "@tabler/icons-react";
 import { IconAlertTriangle as AlertTriangle, IconCircleCheck as CheckCircle2, IconCircle as Circle, IconLoader2 as Loader2 } from "@tabler/icons-react";
 
@@ -18,6 +19,12 @@ import OldApiTokensPage from "@/features/legacy-v1/settings/api-tokens";
 import { SETTINGS_HUB_BACK, SettingsV2Shell } from "../_v2-shell";
 import { SettingsHeaderNav, type SettingsTab } from "../_components/settings-tabs";
 import { PermissionsPanel, type Selection } from "../permissions/client-page";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { useCan } from "@/hooks/use-my-permissions";
+import { useUserRole } from "@/hooks/use-user-role";
+import { D4Badge, D4SettingsCard } from "@/components/crm/d4";
+import { SecurityAccountD4 } from "./security-account-d4";
+import { BiometricLockField } from "@/features/legacy-v1/settings/profile";
 
 type FeatureFlagItem = {
   key: string;
@@ -71,14 +78,25 @@ const TABS: SettingsTab[] = [
   { id: "flags", label: "Feature flags", icon: IconAdjustments },
 ];
 
+/**
+ * Só na nova interface: a aba "Conta" abre primeiro, como a Segurança do
+ * protótipo (senha, verificação em duas etapas e sessões). As outras abas
+ * continuam iguais.
+ */
+const TABS_D4: SettingsTab[] = [{ id: "account", label: "Conta", icon: IconUserShield }, ...TABS];
+
 export function SecurityClientPage() {
   const router = useRouter();
   const params = useSearchParams();
+  const d4 = useUiD4Active();
+  const tabs = d4 ? TABS_D4 : TABS;
 
   const requested = params.get("tab");
-  const active = TABS.some((t) => t.id === requested)
+  const active = tabs.some((t) => t.id === requested)
     ? (requested as string)
-    : "permissions";
+    : d4
+      ? "account"
+      : "permissions";
 
   const setActive = useCallback(
     (id: string) => {
@@ -90,6 +108,26 @@ export function SecurityClientPage() {
   );
 
   const selection = selectionFromSearch(params);
+
+  // Nova interface: sem abas. Links antigos continuam abrindo o que abriam
+  // (replace, para o voltar do Android não ficar preso no redirecionamento).
+  const requestedTab = params.get("tab");
+  const roleParam = params.get("role");
+  const userParam = params.get("user");
+  useEffect(() => {
+    if (!d4) return;
+    if (requestedTab === "permissions") {
+      const sp = new URLSearchParams();
+      if (roleParam) sp.set("role", roleParam);
+      if (userParam) sp.set("user", userParam);
+      const qs = sp.toString();
+      router.replace(`/settings/permissions${qs ? `?${qs}` : ""}`);
+    } else if (requestedTab === "api") {
+      router.replace("/settings/api-tokens");
+    } else if (requestedTab === "flags") {
+      document.getElementById("d4-sec-advanced")?.scrollIntoView({ block: "start" });
+    }
+  }, [d4, requestedTab, roleParam, userParam, router]);
 
   const onSelect = useCallback(
     (next: Selection) => {
@@ -111,6 +149,24 @@ export function SecurityClientPage() {
     [active, params, router],
   );
 
+  if (d4) {
+    return (
+      <SettingsV2Shell
+        back={SETTINGS_HUB_BACK}
+        title="Segurança"
+        description="Senha, verificação em duas etapas e sessões"
+        icon={<IconShield size={22} />}
+      >
+        <div className="d4-cj-stack">
+          <SecurityAccountD4 />
+          {/* Protótipo d4-s1: "Biometria no app" é o quarto cartão; no navegador, desligado. */}
+          <BiometricLockField d4 layout="security" />
+          <AdvancedCardD4 />
+        </div>
+      </SettingsV2Shell>
+    );
+  }
+
   return (
     <SettingsV2Shell
       back={SETTINGS_HUB_BACK}
@@ -118,8 +174,9 @@ export function SecurityClientPage() {
       description="Permissões, API e Webhooks e feature flags"
       icon={<IconShield size={22} />}
     >
-      <SettingsHeaderNav tabs={TABS} active={active} onChange={setActive} />
+      <SettingsHeaderNav tabs={tabs} active={active} onChange={setActive} />
 
+      {active === "account" && <SecurityAccountD4 />}
       {active === "permissions" && (
         <PermissionsPanel
           selection={selection}
@@ -130,6 +187,54 @@ export function SecurityClientPage() {
       {active === "api" && <OldApiTokensPage />}
       {active === "flags" && <FeatureFlagsPanel />}
     </SettingsV2Shell>
+  );
+}
+
+const PENDENTE_FLAGS = "Dado pendente: as opções avançadas da organização ainda não podem ser alteradas por aqui.";
+
+/**
+ * Nova interface: as feature flags no fim da Segurança, só para quem já via a
+ * aba (ADMIN + settings:security). A rota que a aba clássica chama
+ * (/api/settings/feature-flags) não existe no backend atual, então aqui nada é
+ * buscado: as flags conhecidas no código aparecem desligadas, como dado pendente.
+ */
+function AdvancedCardD4() {
+  const { role, isSuperAdmin } = useUserRole();
+  const can = useCan("settings:security");
+  if (!(isSuperAdmin || (role === "ADMIN" && can))) return null;
+  return (
+    <section id="d4-sec-advanced" aria-label="Avançado">
+      <D4SettingsCard
+        icon={IconAdjustments}
+        title="Avançado · só administradores"
+        meta="Opções da organização inteira"
+        actions={<D4Badge tone="warning">Dado pendente</D4Badge>}
+      >
+        <p className="d4-meta">{PENDENTE_FLAGS}</p>
+        {Object.entries(FLAG_LABELS).map(([key, meta]) => (
+          <div key={key} className="d4-sopt">
+            <div className="d4-sopt-t">
+              <span className="d4-sopt-title" id={`d4-flag-${key}`}>
+                {meta.label}
+              </span>
+              {meta.warning ? <span className="d4-meta">{meta.warning}</span> : null}
+            </div>
+            <div className="d4-sopt-c">
+              <span title={PENDENTE_FLAGS}>
+                <button
+                  type="button"
+                  role="switch"
+                  className="d4-sw"
+                  aria-checked={false}
+                  aria-labelledby={`d4-flag-${key}`}
+                  disabled
+                />
+              </span>
+            </div>
+          </div>
+        ))}
+      </D4SettingsCard>
+    </section>
   );
 }
 

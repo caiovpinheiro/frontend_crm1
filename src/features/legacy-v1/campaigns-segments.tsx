@@ -30,6 +30,7 @@ import { Label } from "@/components/ui/label";
 import { SelectNative } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { SegmentsD4, type SegmentD4, type SegmentFiltersD4 } from "./campaigns-segments-d4";
 
 type Segment = {
   id: string;
@@ -48,10 +49,13 @@ export default function SegmentsPage({
   hideHeader = false,
   hideToolbar = false,
   onRegisterOpenNew,
+  variant,
 }: {
   hideHeader?: boolean;
   hideToolbar?: boolean;
   onRegisterOpenNew?: (openNew: () => void) => void;
+  /** Nova interface (D4): lista e editor do protótipo, com as mesmas chamadas. */
+  variant?: "d4";
 }) {
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -79,18 +83,23 @@ export default function SegmentsPage({
   });
 
   const saveMutation = useMutation({
-    mutationFn: async () => {
-      const url = editingId ? `/api/segments/${editingId}` : "/api/segments";
-      const method = editingId ? "PUT" : "POST";
+    // D4 passa o rascunho do editor; a clássica usa o estado do dialog.
+    mutationFn: async (input?: { id: string | null; name: string; filters: SegmentFiltersD4 }) => {
+      const id = input ? input.id : editingId;
+      const url = id ? `/api/segments/${id}` : "/api/segments";
+      const method = id ? "PUT" : "POST";
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: segName, filters }),
+        body: JSON.stringify(input ? { name: input.name, filters: input.filters } : { name: segName, filters }),
       });
       if (!res.ok) {
         const data = await res.json();
         throw new Error(data.message ?? "Erro ao salvar segmento.");
       }
+      if (!input) return null;
+      const data = await res.json().catch(() => null);
+      return (data?.segment ?? null) as SegmentD4 | null;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["segments"] });
@@ -105,6 +114,21 @@ export default function SegmentsPage({
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["segments"] }),
   });
+
+  // Só D4: mesma chamada da clássica. 409 traz em `message` o motivo (com os nomes das campanhas) e a
+  // janela mostra esse texto, aberta; 404 = já foi excluído: fecha, atualiza a lista e a tela avisa; outro
+  // erro usa o aviso de sempre.
+  async function deleteSegmentD4(id: string) {
+    const res = await fetch(apiUrl(`/api/segments/${id}`), { method: "DELETE" });
+    if (res.status === 409) {
+      const data = (await res.json().catch(() => null)) as { message?: unknown } | null;
+      const msg = typeof data?.message === "string" ? data.message.trim() : "";
+      throw new Error(msg || "Erro ao excluir.");
+    }
+    if (!res.ok && res.status !== 404) throw new Error("Erro ao excluir.");
+    await queryClient.invalidateQueries({ queryKey: ["segments"] });
+    return res.status === 404 ? ("missing" as const) : undefined;
+  }
 
   async function loadPreview() {
     try {
@@ -146,6 +170,21 @@ export default function SegmentsPage({
     setSegName("");
     setFilters({});
     setPreviewCount(null);
+  }
+
+  if (variant === "d4") {
+    return (
+      <SegmentsD4
+        segments={(segmentsQuery.data ?? []) as SegmentD4[]}
+        loading={segmentsQuery.isLoading}
+        error={segmentsQuery.isError}
+        onRetry={() => void segmentsQuery.refetch()}
+        tags={tagsQuery.data ?? []}
+        saving={saveMutation.isPending}
+        onSave={(input) => saveMutation.mutateAsync(input)}
+        onDelete={deleteSegmentD4}
+      />
+    );
   }
 
   return (
@@ -245,7 +284,7 @@ export default function SegmentsPage({
         footer={
           <>
             <Button variant="ghost" onClick={closeDialog}>Cancelar</Button>
-            <Button onClick={() => saveMutation.mutate()} disabled={saveMutation.isPending || !segName.trim()}>
+            <Button onClick={() => saveMutation.mutate(undefined)} disabled={saveMutation.isPending || !segName.trim()}>
               {saveMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
               {editingId ? "Salvar" : "Criar"}
             </Button>

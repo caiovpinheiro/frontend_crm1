@@ -1,0 +1,75 @@
+/*
+ * Configurações de produtos e plataforma (S2) na nova interface. Protótipo
+ * d4-s2.css. Mesmas regras da catraca de d4-pieces.css: todo seletor começa em
+ * `.ui-d4 ` e mira só classes `.d4-`; sem @keyframes; só variáveis `--d4-*`.
+ */
+
+/* ── Ferramentas do cartão (segmentado e busca) ── */
+.ui-d4 .d4-s2-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.ui-d4 .d4-s2-toolbar > .d4-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.ui-d4 .d4-search.d4-s2-search { flex: 1 1 240px; width: auto; max-width: 360px; margin-left: auto; height: var(--control-h-md); box-shadow: none; background: var(--d-field); }
+
+/* ── Texto secundário de uma célula em duas linhas ── */
+.ui-d4 .d4-s2-2l { display: grid; gap: 2px; min-width: 0; }
+.ui-d4 .d4-s2-2l > span { overflow-wrap: anywhere; }
+
+/* ── Controle sem dado no servidor ── */
+.ui-d4 .d4-s2-pending { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-btn.d4-s2-off { opacity: 0.5; cursor: not-allowed; }
+
+/* ── Celular: a tabela vira cartões, como no protótipo (.s2-tbl) ── */
+@media (max-width: 767px) {
+  .ui-d4 .d4-search.d4-s2-search { flex-basis: 100%; max-width: none; }
+  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl, .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody { display: block; }
+  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 8px; padding: 14px; border-radius: 16px; background: var(--d-field); }
+  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr > td { display: block; min-width: 0; height: auto; padding: 0; border: 0; background: transparent; text-align: left; }
+  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr > td[data-l]::before { content: attr(data-l); display: block; margin-bottom: 4px; color: var(--muted-foreground); font: var(--d-type-meta); }
+  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr > td.d4-stbl-main, .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr > td.d4-stbl-act { grid-column: 1 / -1; }
+  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr > td.d4-stbl-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: auto; }
+  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr > td.d4-stbl-act > .d4-btn:not([data-variant="icon"]) { flex: 1 1 auto; min-height: 44px; margin: 0; }
+  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr > td.d4-stbl-act > .d4-btn[data-variant="icon"] { margin: 0 0 0 auto; }
+  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl .d4-scell-name { white-space: normal; }
+}
+
+/* ── Janelas: dois campos lado a lado (protótipo .s2-grid-2) ── */
+.ui-d4 .d4-s2-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; min-width: 0; }
+@media (max-width: 767px) { .ui-d4 .d4-s2-grid2 { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── Fatos em linha (protótipo .s2-ch-facts) ── */
+.ui-d4 .d4-s2-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--d-field); }
+.ui-d4 .d4-s2-facts > div { display: grid; gap: 2px; min-width: 0; }
+.ui-d4 .d4-s2-facts dt { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-s2-facts dd { margin: 0; font: var(--d-type-label); overflow-wrap: anywhere; }
+
+/* ── Campo com botão de copiar e passos numerados (protótipo .s2-tk-out e .s2-steps) ── */
+.ui-d4 .d4-s2-copy { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-s2-copy > .d4-fld-ctl { flex: 1; min-width: 0; font-family: var(--font-mono); }
+.ui-d4 .d4-s2-steps { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-s2-steps > li { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.ui-d4 .d4-s2-steps > li > div { min-width: 0; padding-top: 3px; overflow-wrap: anywhere; }
+.ui-d4 .d4-s2-step-n { display: inline-grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-pill); background: var(--d-selected); color: var(--primary-text); font: 600 0.8125rem/1 var(--font-sans); }
+.ui-d4 .d4-s2-code { display: block; max-width: 100%; margin: 8px 0 0; padding: 12px; border-radius: 12px; overflow-x: auto; background: var(--d-field); font: 0.75rem/1.125rem var(--font-mono); }
+
+/* ── Lista de caixas em colunas ── */
+.ui-d4 .d4-s2-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; max-height: 288px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.ui-d4 .d4-s2-more { display: flex; justify-content: center; }
+
+/* ── IA: ações e link ── */
+.ui-d4 .d4-s2-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ui-d4 a.d4-s2-link { color: var(--primary-text); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 767px) {
+  .ui-d4 .d4-s2-copy { flex-wrap: wrap; }
+  .ui-d4 .d4-s2-copy > .d4-fld-ctl { flex-basis: calc(100% - 60px); }
+  .ui-d4 .d4-s2-copy > .d4-btn-primary, .ui-d4 .d4-s2-actions > .d4-btn { flex: 1 1 100%; min-height: 44px; }
+}
+
+/* ── Duas listas lado a lado (Envios proativos) ── */
+.ui-d4 .d4-s2-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; min-width: 0; }
+.ui-d4 .d4-s2-bullets { display: grid; gap: 8px; margin: 0; padding-left: 18px; list-style: disc; color: var(--muted-foreground); }
+@media (max-width: 900px) { .ui-d4 .d4-s2-cols { grid-template-columns: minmax(0, 1fr); } }
+
+/* ── Linha desligada: cinza em vez de transparência (contraste) ── */
+.ui-d4 .d4-stbl.d4-s2-tbl tbody tr[data-d4-off] .d4-scell { opacity: 1; }
+.ui-d4 .d4-stbl.d4-s2-tbl tbody tr[data-d4-off] .d4-scell-t { opacity: 1; }
+.ui-d4 .d4-stbl.d4-s2-tbl tbody tr[data-d4-off] .d4-scell-name { color: var(--muted-foreground); }

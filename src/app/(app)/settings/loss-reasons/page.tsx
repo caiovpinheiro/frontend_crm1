@@ -1,6 +1,13 @@
-import { redirect } from "next/navigation";
+import { Suspense } from "react";
 
-/** Motivos de perda ficam na etapa Perdido em Configurações → Funis e etapas (a nova interface já abre a janela deles). */
+import ClientPage from "./client-page";
+
+export const dynamic = "force-dynamic";
+
 export default function LossReasonsPage() {
-  redirect("/settings/pipeline?motivos=1");
+  return (
+    <Suspense fallback={null}>
+      <ClientPage />
+    </Suspense>
+  );
 }
