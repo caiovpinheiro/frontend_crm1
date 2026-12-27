@@ -1329,7 +1329,14 @@ async function templatesDeExemplo(page: Page) {
       id, name, status, category: "UTILITY", language: "pt_BR", components: [{ type: "BODY", text: body }], ...extra,
     });
     const rows = [
-      T("t1", "boas_vindas", "APPROVED", "Olá, {{1}}! Como posso ajudar?"),
+      T("t1", "boas_vindas", "APPROVED", "Olá, {{1}}! Como posso ajudar?", {
+        category: "MARKETING",
+        components: [
+          { type: "BODY", text: "Olá, {{1}}! Como posso ajudar?", example: { body_text: [["Helena"]] } },
+          { type: "FOOTER", text: "Atlas" },
+          { type: "BUTTONS", buttons: [{ type: "QUICK_REPLY", text: "Quero saber mais" }, { type: "URL", text: "Ver site", url: "https://atlas.exemplo.com" }] },
+        ],
+      }),
       T("t4", "cobranca_v2", "REJECTED", "Sua fatura de {{1}} vence em {{2}}.", { rejected_reason: "Mistura cobrança com oferta." }),
       T("t5", "reengajamento_30d", "PENDING", "Oi, {{1}}! Ainda posso ajudar?"),
     ];
@@ -1374,6 +1381,47 @@ test("Configurações › Templates do WhatsApp (D4): status, aviso de reprovado
   await page.getByRole("searchbox", { name: /Buscar template/ }).fill("boas");
   await expect(cartoes).toHaveCount(1);
   await expect(cartoes.first()).toContainText("boas_vindas");
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações › Templates do WhatsApp (D4): duplicar preenche a janela e não envia sozinho", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "Janela da nova interface.");
+  await templatesDeExemplo(page);
+  await page.goto("/settings/whatsapp-templates");
+  await page.getByRole("button", { name: "Mais ações de boas_vindas" }).click();
+  await page.getByRole("menuitem", { name: /^Duplicar/ }).click();
+  const criar = page.getByRole("dialog", { name: "Criar template" });
+  await expect(criar.getByLabel("Nome", { exact: true })).toHaveValue("boas_vindas_v2");
+  await expect(criar.getByRole("combobox", { name: "Categoria" })).toContainText("Marketing");
+  await expect(criar.getByRole("textbox", { name: "Texto", exact: true })).toHaveValue("Olá, {{1}}! Como posso ajudar?");
+  await expect(criar.getByLabel("Exemplo de {{1}}")).toHaveValue("Helena");
+  await expect(criar.getByLabel("Texto do botão 1")).toHaveValue("Quero saber mais");
+  await expect(criar.getByLabel("Endereço do botão 2")).toHaveValue("https://atlas.exemplo.com");
+  const enviados = () => page.evaluate(() => (window as unknown as { __enviados: Record<string, unknown>[] }).__enviados);
+  expect(await enviados()).toEqual([]);
+  // Cancelar descarta a cópia: "Criar template" abre vazio.
+  await criar.getByRole("button", { name: "Cancelar" }).click();
+  await expect(criar).toHaveCount(0);
+  expect(await enviados()).toEqual([]);
+  await page.getByRole("button", { name: "Criar template" }).first().click();
+  await expect(criar.getByLabel("Nome", { exact: true })).toHaveValue("");
+  await expect(criar.getByRole("combobox", { name: "Categoria" })).toContainText("Utilidade");
+  await criar.getByRole("button", { name: "Cancelar" }).click();
+  // Duplicar e enviar: uma criação só, com o nome novo e o conteúdo da cópia.
+  await page.getByRole("button", { name: "Mais ações de boas_vindas" }).click();
+  await page.getByRole("menuitem", { name: /^Duplicar/ }).click();
+  await criar.getByRole("button", { name: "Enviar para análise" }).click();
+  await expect(criar).toHaveCount(0);
+  const depois = await enviados();
+  expect(depois).toHaveLength(1);
+  expect(depois[0]).toMatchObject({
+    name: "boas_vindas_v2",
+    category: "MARKETING",
+    body: "Olá, {{1}}! Como posso ajudar?",
+    footer: "Atlas",
+    buttons: [{ type: "QUICK_REPLY", text: "Quero saber mais" }, { type: "URL", text: "Ver site", url: "https://atlas.exemplo.com" }],
+    bodyExamples: { "1": "Helena" },
+  });
   expect(pageErrors).toEqual([]);
 });
 

@@ -55,6 +55,8 @@ import {
   WaTemplateCloneDialogD4,
   WaTemplateCreateDialogD4,
   WaTemplateViewDialogD4,
+  copyNameOf,
+  duplicateOf,
 } from "@/app/(app)/settings/message-models/wa-template-dialog-d4";
 
 const TPL_GRID_COLS =
@@ -189,6 +191,10 @@ const DOCS_COMPONENTS =
   "https://developers.facebook.com/docs/whatsapp/business-management-api/message-templates/components/";
 const DOCS_CALL_PERMISSION =
   "https://developers.facebook.com/docs/whatsapp/business-management-api/message-templates/marketing-templates/call-permission-request-message-template";
+
+/** Exemplo que abre no modo JSON. */
+const RAW_JSON_EXAMPLE =
+  '{\n  "name": "meu_template",\n  "language": "pt_BR",\n  "category": "MARKETING",\n  "parameter_format": "POSITIONAL",\n  "components": [\n    { "type": "BODY", "text": "Olá {{1}}" }\n  ]\n}';
 
 type MetaTemplateRow = {
   id: string;
@@ -593,6 +599,8 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
 
   const [createOpen, setCreateOpen] = React.useState(false);
   const [createMode, setCreateMode] = React.useState<"assisted" | "json">("assisted");
+  /** D4: template que está sendo duplicado (a janela Criar abre preenchida). */
+  const [copyOf, setCopyOf] = React.useState<{ name: string; flowId: string } | null>(null);
   const [previewRow, setPreviewRow] = React.useState<MetaTemplateRow | null>(null);
 
   const [name, setName] = React.useState("");
@@ -614,9 +622,7 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
   const [otpButtonText, setOtpButtonText] = React.useState("Copiar código");
   const [quickTexts, setQuickTexts] = React.useState<string[]>([""]);
   const [urlRows, setUrlRows] = React.useState<{ text: string; url: string }[]>([{ text: "", url: "" }]);
-  const [rawJson, setRawJson] = React.useState(
-    '{\n  "name": "meu_template",\n  "language": "pt_BR",\n  "category": "MARKETING",\n  "parameter_format": "POSITIONAL",\n  "components": [\n    { "type": "BODY", "text": "Olá {{1}}" }\n  ]\n}',
-  );
+  const [rawJson, setRawJson] = React.useState(RAW_JSON_EXAMPLE);
 
   // Um valor por marcador, indexado por `createVarSlotId`. `varExamples` vai
   // para a Meta (`example` do componente, obrigatório quando há variável);
@@ -992,6 +998,59 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
     setFlowPickId("");
     setFlowButtonText("Abrir formulário");
     setFlowActionMeta("NAVIGATE");
+    if (copyOf) resetCopy();
+  }
+
+  /** A cópia também mexe no que `resetForm` não limpa: volta tudo ao inicial. */
+  function resetCopy() {
+    setCopyOf(null);
+    setLanguage("pt_BR");
+    setCategory("UTILITY");
+    setParameterFormat("POSITIONAL");
+    setAddSecurityRecommendation(true);
+    setCodeExpirationMinutes(10);
+    setOtpType("COPY_CODE");
+    setOtpButtonText("Copiar código");
+    setRawJson(RAW_JSON_EXAMPLE);
+  }
+
+  /** Duplicar (D4): abre "Criar template" preenchido; nada é enviado até a pessoa enviar. */
+  function duplicateTemplate(row: MetaTemplateRow) {
+    const copy = duplicateOf(row, copyNameOf(row.name, rows.map((r) => r.name)));
+    resetForm();
+    resetCopy();
+    setCopyOf({ name: row.name, flowId: copy.flow?.id ?? "" });
+    setName(copy.name);
+    setLanguage(copy.language);
+    setCategory(copy.category);
+    setParameterFormat(copy.parameterFormat);
+    setBody(copy.body);
+    setHeaderFormat(copy.headerFormat);
+    setHeaderText(copy.headerText);
+    setFooter(copy.footer);
+    setQuickTexts(copy.quickTexts.length ? copy.quickTexts : [""]);
+    setUrlRows(copy.urlRows.length ? copy.urlRows : [{ text: "", url: "" }]);
+    setVarExamples(copy.examples);
+    const saved = configByMetaId.get(row.id)?.operatorVariables;
+    setVarCrmFields(
+      Object.fromEntries(
+        copy.slots.map((s) => [s.id, saved?.find((v) => v.key === s.key && (v.component ?? "body") === s.component)?.crmField ?? ""]),
+      ),
+    );
+    if (copy.flow) {
+      setFlowAssistEnabled(true);
+      setFlowPickId(copy.flow.id);
+      if (copy.flow.text) setFlowButtonText(copy.flow.text);
+      setFlowActionMeta(copy.flow.action);
+    }
+    if (copy.otpButtonText) setOtpButtonText(copy.otpButtonText);
+    if (typeof copy.addSecurityRecommendation === "boolean") setAddSecurityRecommendation(copy.addSecurityRecommendation);
+    if (typeof copy.codeExpirationMinutes === "number") setCodeExpirationMinutes(copy.codeExpirationMinutes);
+    if (copy.json) {
+      setRawJson(copy.json);
+      setCreateMode("json");
+    }
+    setCreateOpen(true);
   }
 
   function changeHeaderFormat(v: typeof headerFormat) {
@@ -1210,6 +1269,7 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
           onCreate={() => setCreateOpen(true)}
           onClone={metaChannels.length > 1 ? openCloneDialog : null}
           onOpen={(row) => setPreviewRow(row as MetaTemplateRow)}
+          onDuplicate={(row) => duplicateTemplate(row as MetaTemplateRow)}
           onSaveLabel={(row, label) => saveConfigFor(row as MetaTemplateRow, { label })}
           onToggleAgent={(row) => saveConfigFor(row as MetaTemplateRow, { agentEnabled: !configByMetaId.get(row.id)?.agentEnabled })}
           onCopyId={(row) => {
@@ -1721,7 +1781,12 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
                 setOtpButtonText,
                 flowEnabled: flowAssistEnabled,
                 setFlowEnabled: setFlowAssistEnabled,
-                flows: publishedFlows.map((x) => ({ name: x.name, metaFlowId: x.metaFlowId!.trim() })),
+                flows: [
+                  ...publishedFlows.map((x) => ({ name: x.name, metaFlowId: x.metaFlowId!.trim() })),
+                  ...(copyOf?.flowId && !publishedFlows.some((x) => x.metaFlowId!.trim() === copyOf.flowId)
+                    ? [{ name: `Formulário de ${copyOf.name}`, metaFlowId: copyOf.flowId }]
+                    : []),
+                ],
                 flowId: flowPickId,
                 setFlowId: setFlowPickId,
                 flowButtonText,
@@ -1729,8 +1794,12 @@ function WhatsappMetaTemplatesPage({ embedded = false }: { embedded?: boolean })
                 flowAction: flowActionMeta,
                 setFlowAction: setFlowActionMeta,
               }}
+              copyOf={copyOf?.name ?? null}
               pending={createMutation.isPending}
-              onClose={() => setCreateOpen(false)}
+              onClose={() => {
+                setCreateOpen(false);
+                if (copyOf) resetForm();
+              }}
               onSubmit={() => {
                 if (createMode === "json") submitJson();
                 else void submitAssisted();

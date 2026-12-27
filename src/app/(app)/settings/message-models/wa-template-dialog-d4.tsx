@@ -53,7 +53,7 @@ export type TplSlot = { id: string; component: "header" | "body"; key: string };
 
 const MAX_BODY = 1024;
 const MAX_BUTTON = 25;
-const EDIT_PENDING = pendingTitle("o CRM ainda não edita um template que já foi para a Meta; para mudar, crie outro");
+const EDIT_PENDING = pendingTitle("o CRM ainda não edita um template que já foi para a Meta; para mudar, duplique e envie outro");
 const META_MANAGER = "https://business.facebook.com/latest/whatsapp_manager/message_templates";
 
 const CAT_HINT: Record<TplCategory, string> = {
@@ -250,17 +250,21 @@ type BtnRow = { id: number; type: "QUICK_REPLY" | "URL"; label: string; url: str
 
 export function WaTemplateCreateDialogD4({
   form: f,
+  copyOf,
   pending,
   onClose,
   onSubmit,
 }: {
   form: WaTemplateFormD4;
+  /** Nome do template duplicado, se a janela abriu por "Duplicar". */
+  copyOf?: string | null;
   pending: boolean;
   onClose: () => void;
   onSubmit: () => void;
 }) {
   const bodyRef = React.useRef<HTMLTextAreaElement | null>(null);
   const isAuth = f.category === "AUTHENTICATION";
+  const copyNeedsFile = Boolean(copyOf) && ["IMAGE", "VIDEO", "DOCUMENT"].includes(f.headerFormat) && !f.headerMediaUrl;
 
   // Uma lista só, como no protótipo; ao mudar, volta para os dois campos que o envio já usa
   // (respostas rápidas primeiro, depois links: a ordem em que a mensagem sai).
@@ -349,6 +353,11 @@ export function WaTemplateCreateDialogD4({
       >
         {f.mode === "json" ? (
           <div className="d4-j2-tplstack">
+            {copyOf ? (
+              <D4Callout tone="info" icon={IconInfoCircle}>
+                Cópia de “{copyOf}”. Este template tem partes que o formulário não monta: mude o texto aqui, no JSON, e confira os exemplos antes de enviar.
+              </D4Callout>
+            ) : null}
             <D4Field
               label="Conteúdo do template em JSON"
               hint="Para o que o formulário não monta, como carrossel, pedido de permissão de ligação e botão de ligar. Copie o exemplo da documentação da Meta e troque nomes e códigos."
@@ -555,7 +564,12 @@ export function WaTemplateCreateDialogD4({
                 </>
               )}
 
-              <D4Section title="Mais opções" summary={more.join(" · ")} headingLevel={3}>
+              {copyNeedsFile ? (
+                <D4Callout tone="info" icon={IconInfoCircle} className="d4-j2-flat">
+                  A Meta não devolve o arquivo do cabeçalho: envie de novo o arquivo de exemplo.
+                </D4Callout>
+              ) : null}
+              <D4Section title="Mais opções" summary={more.join(" · ")} headingLevel={3} defaultOpen={copyNeedsFile}>
                 <MoreOptions f={f} isAuth={isAuth} />
               </D4Section>
             </div>
@@ -789,7 +803,9 @@ type ViewComp = {
     body_text_named_params?: { param_name?: string; example?: string }[];
     header_text_named_params?: { param_name?: string; example?: string }[];
   };
-  buttons?: { type?: string; text?: string; url?: string; phone_number?: string }[];
+  add_security_recommendation?: boolean;
+  code_expiration_minutes?: number;
+  buttons?: { type?: string; text?: string; url?: string; phone_number?: string; otp_type?: string; flow_id?: string | number; flow_action?: string }[];
 };
 
 function viewOf(row: WaTplRowD4) {
@@ -823,6 +839,72 @@ function viewOf(row: WaTplRowD4) {
     slots: [...keys("body", body?.text ?? ""), ...keys("header", header?.text ?? "")],
     example,
     others: all.filter((c) => !known.includes((c.type ?? "").toUpperCase())),
+  };
+}
+
+/** Nome sugerido para a cópia: `<nome>_v2`, ou o próximo número livre. */
+export function copyNameOf(name: string, taken: string[]): string {
+  const m = /^(.*)_v(\d+)$/.exec(name);
+  const base = (m ? m[1] : name).slice(0, 500);
+  const used = new Set(taken);
+  let n = m ? Number(m[2]) + 1 : 2;
+  while (used.has(`${base}_v${n}`)) n += 1;
+  return `${base}_v${n}`;
+}
+
+/**
+ * Conteúdo de um template no formato do "Criar template" (Duplicar). Só preenche; quem envia é a pessoa.
+ * O que o formulário não monta (botão de ligar, carrossel, cabeçalho de localização…) vai pelo JSON,
+ * para nada sumir na cópia.
+ */
+export function duplicateOf(row: WaTplRowD4 & { parameter_format?: string }, name: string) {
+  const v = viewOf(row);
+  const comps = (Array.isArray(row.components) ? row.components : []) as ViewComp[];
+  const raw = comps.find((c) => (c?.type ?? "").toUpperCase() === "BUTTONS")?.buttons ?? [];
+  const cat = (row.category ?? "").toUpperCase();
+  const category: TplCategory = cat in CAT_HINT ? (cat as TplCategory) : "UTILITY";
+  const isAuth = category === "AUTHENTICATION";
+  const language = row.language || "pt_BR";
+  const named = row.parameter_format ? row.parameter_format.toUpperCase() === "NAMED" : v.slots.some((s) => !/^\d+$/.test(s.key));
+  const parameterFormat: "NAMED" | "POSITIONAL" = named ? "NAMED" : "POSITIONAL";
+  const type = (b: { type?: string }) => (b.type ?? "").toUpperCase();
+  const flows = raw.filter((b) => type(b) === "FLOW");
+  const otp = raw[0];
+  const fits =
+    v.headerFormat in HEADER_PT &&
+    v.others.length === 0 &&
+    (isAuth
+      ? raw.length <= 1 && (!otp?.otp_type || otp.otp_type.toUpperCase() === "COPY_CODE") && !/otp_type=(ONE|ZERO)_TAP/i.test(otp?.url ?? "")
+      : flows.length <= 1 &&
+        flows.every((b) => b.flow_id && ["", "NAVIGATE", "DATA_EXCHANGE"].includes((b.flow_action ?? "").toUpperCase())) &&
+        // Endereço com variável pede exemplo, que o formulário não tem.
+        raw.every((b) => type(b) === "QUICK_REPLY" || type(b) === "FLOW" || (type(b) === "URL" && !(b.url ?? "").includes("{{"))));
+  const body = comps.find((c) => (c?.type ?? "").toUpperCase() === "BODY");
+  const foot = comps.find((c) => (c?.type ?? "").toUpperCase() === "FOOTER");
+  return {
+    json: fits ? null : JSON.stringify({ name, language, category, parameter_format: parameterFormat, components: comps }, null, 2),
+    name,
+    language,
+    category,
+    parameterFormat,
+    body: v.body,
+    headerFormat: (v.headerFormat in HEADER_PT ? v.headerFormat : "NONE") as TplHeaderFormat,
+    headerText: v.headerFormat === "TEXT" ? v.headerText : "",
+    footer: isAuth ? "" : v.footer,
+    quickTexts: isAuth ? [] : raw.filter((b) => type(b) === "QUICK_REPLY").map((b) => b.text ?? ""),
+    urlRows: isAuth ? [] : raw.filter((b) => type(b) === "URL").map((b) => ({ text: b.text ?? "", url: b.url ?? "" })),
+    flow: !isAuth && flows[0]
+      ? {
+          id: String(flows[0].flow_id ?? ""),
+          text: flows[0].text ?? "",
+          action: (flows[0].flow_action ?? "").toUpperCase() === "DATA_EXCHANGE" ? ("DATA_EXCHANGE" as const) : ("NAVIGATE" as const),
+        }
+      : null,
+    otpButtonText: isAuth ? otp?.text : undefined,
+    addSecurityRecommendation: body?.add_security_recommendation,
+    codeExpirationMinutes: foot?.code_expiration_minutes,
+    examples: Object.fromEntries(v.slots.map((s) => [s.id, v.example(s.component, s.key)])),
+    slots: v.slots,
   };
 }
 
@@ -872,11 +954,11 @@ export function WaTemplateViewDialogD4({
     >
       {st.key === "Reprovado" ? (
         <D4Callout tone="danger" icon={IconAlertCircle} role="status" title={`Template “${row.name}” reprovado pela Meta`}>
-          {reasonOf(row) ?? "Revise o texto conforme as políticas da Meta."} O CRM ainda não corrige um template já enviado: crie outro com o texto novo.
+          {reasonOf(row) ?? "Revise o texto conforme as políticas da Meta."} Para trocar o texto, é só duplicar e enviar outro.
         </D4Callout>
       ) : st.key === "Aprovado" ? (
         <D4Callout tone="info" icon={IconInfoCircle}>
-          Este template está aprovado. O CRM ainda não muda um template já enviado: para trocar o texto, crie outro.
+          Este template está aprovado. Para trocar o texto, é só duplicar e enviar outro.
         </D4Callout>
       ) : pending ? (
         <D4Callout tone="warning" icon={IconHourglass}>
@@ -884,11 +966,11 @@ export function WaTemplateViewDialogD4({
         </D4Callout>
       ) : (
         <D4Callout tone="warning" icon={IconInfoCircle}>
-          Status na Meta: {st.label}. O CRM ainda não muda um template já enviado: para trocar o texto, crie outro.
+          Status na Meta: {st.label}. Para trocar o texto, é só duplicar e enviar outro.
         </D4Callout>
       )}
 
-      <div className="d4-j2-tplgrid">
+      <div className="d4-j2-tplgrid d4-j2-tplview">
         <div className="d4-j2-tplstack">
           <div className="d4-j2-grid2">
             <D4Field label="Nome" hint="O nome não muda depois de criado." disabled>

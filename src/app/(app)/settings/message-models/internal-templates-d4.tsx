@@ -308,7 +308,7 @@ export function InternalTemplatesD4({ canCsv, canRepair }: { canCsv: boolean; ca
                     <div className="d4-j2-tplt">
                       <h3 className="d4-j2-tpln">{t.name}</h3>
                       <p className="d4-meta">
-                        {[catOf(t), channelLabel(t.channelType), plural(varsOf(t.content), "variável", "variáveis")].join(" · ")}
+                        {[catOf(t), channelLabel(t.channelType), varsOf(t.content) ? plural(varsOf(t.content), "variável", "variáveis") : "sem variáveis"].join(" · ")}
                       </p>
                     </div>
                   </div>

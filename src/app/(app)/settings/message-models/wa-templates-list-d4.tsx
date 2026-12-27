@@ -159,6 +159,7 @@ export type WaTemplatesListD4Props = {
   onCreate: () => void;
   onClone: (() => void) | null;
   onOpen: (row: WaTplRowD4) => void;
+  onDuplicate: (row: WaTplRowD4) => void;
   onSaveLabel: (row: WaTplRowD4, label: string) => void;
   onToggleAgent: (row: WaTplRowD4) => void;
   onCopyId: (row: WaTplRowD4) => void;
@@ -487,7 +488,13 @@ export function WaTemplatesListD4(p: WaTemplatesListD4Props) {
                         align="end"
                         items={[
                           ...(st.key === "Reprovado" ? [{ label: "Abrir", icon: IconEye, onSelect: () => p.onOpen(r) }] : []),
-                          { label: "Duplicar", description: "Dado pendente", icon: IconCopy, disabled: true, onSelect: () => {} },
+                          {
+                            label: "Duplicar",
+                            description: r.components?.length ? "Abre uma cópia para mudar e enviar" : "A Meta não devolveu o conteúdo",
+                            icon: IconCopy,
+                            disabled: !r.components?.length,
+                            onSelect: () => p.onDuplicate(r),
+                          },
                           {
                             label: "Apelido no CRM",
                             description: cfg?.label ? cfg.label : "Nome curto para a equipe achar o template",
