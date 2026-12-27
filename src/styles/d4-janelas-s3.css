@@ -155,3 +155,21 @@
 /* Sobras da lateral da Inbox: contagem de Arquivos alinhada à margem e "Abrir ficha completa" como no protótipo. */
 .ui-d4 .d4-ficha-files > .d4-ficha-blk-head > .d4-ficha-acts { margin-right: 0; }
 .ui-d4 a.d4-btn.d4-ficha-full.d4-ficha-full { align-self: stretch; justify-content: center; padding: 0 18px; font: 500 0.875rem/1.25rem var(--font-sans); }
+
+/* Andamento de operação em massa (protótipo d4-jobs.js). */
+.ui-d4 .d4-jan-job { display: grid; gap: 12px; min-width: 0; }
+.ui-d4 .d4-progress.d4-jan-job-bar { max-width: none; }
+.ui-d4 .d4-progress.d4-jan-job-bar[data-d4-tone="warning"] > span { background: var(--status-warning-solid); }
+.ui-d4 .d4-progress.d4-jan-job-bar[data-d4-tone="danger"] > span { background: var(--status-danger-fg); }
+.ui-d4 .d4-jan-job-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0; }
+.ui-d4 .d4-jan-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.ui-d4 .d4-jan-counts > div { padding: 12px 16px; border-radius: 14px; background: var(--muted); }
+.ui-d4 .d4-jan-counts dt { color: var(--muted-foreground); font: var(--d-type-label); }
+.ui-d4 .d4-jan-counts dd { margin: 4px 0 0; font: var(--d-type-section); color: var(--foreground); }
+.ui-d4 .d4-jan-errs { display: grid; gap: 8px; min-width: 0; }
+.ui-d4 .d4-jan-errs > h3 { margin: 0; font: var(--d-type-label); color: var(--foreground); }
+.ui-d4 .d4-jan-errs > ul { display: grid; gap: 6px; max-height: 176px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.ui-d4 .d4-jan-errs > ul > li { display: grid; gap: 2px; padding: 8px 12px; border-radius: 10px; background: var(--muted); overflow-wrap: anywhere; }
+
+/* Dashboard: o canto arredondado do invólucro do card cortava o "I" de "Indicadores". */
+.ui-d4 .d4-dz-flow > div > div:has(> div > .d4-dz-kpis) { border-radius: 0; }
