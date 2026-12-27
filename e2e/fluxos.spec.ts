@@ -1321,11 +1321,17 @@ test("Configurações › Produtos (D4): outras telas no menu do cartão e volta
     await page.locator(".d4-scard-acts [aria-haspopup]").click();
     await page.getByRole("menuitem", { name: new RegExp(`^${item}`) }).click();
     await expect(cartao(titulo)).toBeVisible();
-    // Catálogos e Cotas são subtelas: o menu continua marcando Produtos.
-    if (item === "Catálogos") await expect(page).toHaveURL(/\/settings\/catalogs/);
-    await expect(page.locator('.d4-setnav [aria-current="page"]')).toHaveText("Produtos");
     await page.getByRole("button", { name: "Produtos", exact: true }).click();
     await expect(cartao("Produtos")).toBeVisible();
+  }
+  // Pelo endereço próprio, Catálogos e Cotas são subtelas: o menu marca Produtos.
+  for (const [url, titulo] of [
+    ["/settings/catalogs", "Catálogos"],
+    ["/settings/cotas", "Categorias de desconto"],
+  ]) {
+    await page.goto(url);
+    await expect(cartao(titulo)).toBeVisible();
+    await expect(page.locator('.d4-setnav [aria-current="page"]')).toHaveText("Produtos");
   }
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
