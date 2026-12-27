@@ -7,10 +7,13 @@ import { toast } from "sonner";
 import { AppLoading } from "@/components/crm/app-loading";
 import { CARD_SURFACE_CLASS } from "@/components/crm/sortable-header";
 import { SwitchGlass } from "@/components/crm/switch-glass";
+import { D4State } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 import { useProactiveSends } from "../hooks";
 import { describeState, describeToggleError, KEEPS_WORKING, STOPPED_WHEN_ON } from "../rules";
+import { ProactiveSendsD4 } from "./proactive-sends-d4";
 import { ProactiveSendsToggleDialog } from "./toggle-dialog";
 
 /**
@@ -22,6 +25,7 @@ export function ProactiveSendsPanel() {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [nextStopped, setNextStopped] = React.useState(true);
   const [openCount, setOpenCount] = React.useState(0);
+  const d4 = useUiD4Active();
 
   function openFor(next: boolean) {
     setNextStopped(next);
@@ -38,6 +42,22 @@ export function ProactiveSendsPanel() {
       if (shouldRefetch) void refetch();
       throw new Error(message);
     }
+  }
+
+  if (d4 && isLoading) return <D4State kind="loading" title="Carregando envios proativos" />;
+  if (d4 && (error || !state)) {
+    return (
+      <D4State
+        kind="error"
+        title="Não foi possível ler o estado dos envios proativos"
+        text={describeToggleError(error).message}
+        actions={
+          <button type="button" className="d4-btn" onClick={() => void refetch()}>
+            Tentar de novo
+          </button>
+        }
+      />
+    );
   }
 
   if (isLoading) return <AppLoading variant="inline" className="min-h-0 flex-1" />;
@@ -63,6 +83,38 @@ export function ProactiveSendsPanel() {
 
   const view = describeState(state);
   const stopped = state.stopped;
+
+  if (d4) {
+    return (
+      <div className="flex w-full min-w-0 flex-col gap-4">
+        <ProactiveSendsD4
+          label={view.label}
+          tone={view.tone}
+          stopped={stopped}
+          meta={[
+            state.updatedAt
+              ? `Última mudança em ${new Date(state.updatedAt).toLocaleString("pt-BR")}`
+              : "Nunca acionado nesta organização",
+            typeof state.holdMaxHours === "number" ? `Validade do que fica retido: ${state.holdMaxHours.toLocaleString("pt-BR")} h` : "",
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          readable={state.readable}
+          pending={change.isPending}
+          stopList={STOPPED_WHEN_ON}
+          keepList={KEEPS_WORKING}
+          onToggle={openFor}
+        />
+        <ProactiveSendsToggleDialog
+          key={openCount}
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          nextStopped={nextStopped}
+          onSubmit={submit}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3.5">

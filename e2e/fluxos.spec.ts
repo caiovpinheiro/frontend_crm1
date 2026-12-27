@@ -1244,3 +1244,104 @@ test("E-mail, Grupos de WhatsApp e Developers", async ({ page, ui, pageErrors })
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+/* Configurações de plataforma na nova interface: cada tela abre a janela principal e fecha.
+   Os dados vêm do próprio teste (a prévia não simula estas rotas). */
+const plataforma: {
+  nome: string;
+  url: string;
+  mocks: Record<string, unknown>;
+  cartao: string;
+  abrir: (page: Page) => Promise<void>;
+  janela: string;
+}[] = [
+  {
+    nome: "Unidades",
+    url: "/settings/unidades",
+    mocks: {
+      "/api/org-units": { orgUnits: [{ id: "u1", name: "Matriz", legalName: null, taxId: null, address: null, active: true }] },
+    },
+    cartao: "Unidades",
+    abrir: async (page) => {
+      await page.locator(".d4-scard-acts").getByRole("button", { name: "Nova unidade" }).click();
+    },
+    janela: "Nova unidade",
+  },
+  {
+    nome: "Assistentes de IA (MCP)",
+    url: "/settings/mcp",
+    mocks: {
+      "/api/settings/mcp": {
+        config: { enabled: true, allowedScopes: ["leads:read"], allowAllUsers: false, exposeContactPii: false, customFieldIds: [] },
+        customFields: [],
+        canManage: true,
+        canConnect: true,
+        cannotConnectReason: null,
+        connectionUrl: null,
+        scopes: [{ id: "leads:read", label: "Leads", description: "Negócios e suas etapas" }],
+        status: null,
+      },
+      "/api/settings/mcp/connections": {
+        items: [
+          {
+            id: "c1", clientName: "Claude", redirectHost: "claude.ai", scopes: ["leads:read"], consentedScopes: ["leads:read"],
+            createdAt: "2026-01-10T12:00:00.000Z", lastUsedAt: null, lastError: null, lastErrorAt: null, revokedAt: null,
+            user: { id: "1", name: "Ana", email: "ana@exemplo.test" }, isMine: true,
+          },
+        ],
+      },
+      "/api/settings/mcp/audit": { items: [], nextCursor: null },
+    },
+    cartao: "Conexões autorizadas",
+    abrir: async (page) => {
+      // Sem endereço configurado, a nova interface não mostra nome de variável.
+      await expect(page.getByText("O endereço de conexão ainda não foi configurado.")).toBeVisible();
+      await expect(page.locator("body")).not.toContainText("MCP_PUBLIC_URL");
+      await page.getByRole("button", { name: "Permissões de Claude" }).click();
+    },
+    janela: "Permissões da conexão",
+  },
+  {
+    nome: "Configuração de IA",
+    url: "/settings/ai",
+    mocks: {
+      "/api/settings/ai": { configured: true, source: "database", preview: "sk-…abcd", updatedAt: null },
+    },
+    cartao: "Chave da OpenAI",
+    abrir: async (page) => {
+      await page.getByRole("button", { name: "Mais ações de Chave da OpenAI" }).click();
+      await page.getByRole("menuitem", { name: /Remover chave/ }).click();
+    },
+    janela: "Remover a chave da OpenAI?",
+  },
+  {
+    nome: "Envios proativos",
+    url: "/settings/proactive-sends",
+    mocks: {
+      "/api/settings/proactive-sends": { stopped: false, readable: true, updatedAt: null, holdMaxHours: 24 },
+    },
+    cartao: "Envios proativos",
+    abrir: async (page) => {
+      await page.getByRole("switch", { name: /Parar envios proativos/ }).click();
+    },
+    janela: "Parar envios proativos?",
+  },
+];
+
+for (const tela of plataforma) {
+  test(`Configurações › ${tela.nome}: abre na nova interface, abre a janela e fecha`, async ({ page, ui, pageErrors }) => {
+    test.skip(ui !== "d4", "Só a nova interface");
+    await page.route("**/api/**", async (route) => {
+      const body = tela.mocks[new URL(route.request().url()).pathname];
+      if (body !== undefined && route.request().method() === "GET") return route.fulfill({ json: body });
+      return route.fallback();
+    });
+    await page.goto(tela.url);
+    await expect(page.locator(".d4-scard-title", { hasText: tela.cartao }).first()).toBeVisible();
+    await tela.abrir(page);
+    const janela = page.getByRole("dialog").or(page.getByRole("alertdialog")).filter({ hasText: tela.janela });
+    await expect(janela).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(janela).toHaveCount(0);
+  });
+}

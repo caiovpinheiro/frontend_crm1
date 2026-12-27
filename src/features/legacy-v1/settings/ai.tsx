@@ -13,6 +13,9 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+
+import { AiSettingsD4 } from "./ai-d4";
 
 type AiStatus = {
   configured: boolean;
@@ -53,6 +56,7 @@ export default function AiSettingsPage() {
   const [testResult, setTestResult] = useState<TestResult | null>(null);
   const [lastError, setLastError] = useState<string | null>(null);
   const { confirm, dialog } = useConfirm();
+  const d4 = useUiD4Active();
 
   const statusQuery = useQuery({
     queryKey: ["ai-settings-status"],
@@ -115,6 +119,46 @@ export default function AiSettingsPage() {
   });
 
   const status = statusQuery.data;
+
+  async function askRemove() {
+    const ok = await confirm({
+      title: "Remover a chave da OpenAI?",
+      description:
+        "Os agentes de IA ficarão indisponíveis até que uma nova chave seja configurada.",
+      confirmLabel: "Remover",
+      destructive: true,
+    });
+    if (ok) removeMutation.mutate();
+  }
+
+  if (d4) {
+    return (
+      <div className="flex w-full min-w-0 flex-col gap-4">
+        <AiSettingsD4
+          loading={statusQuery.isLoading}
+          configured={Boolean(status?.configured)}
+          origin={[
+            status?.source === "database" ? "Chave salva no CRM" : "Chave definida no servidor",
+            status?.preview,
+            status?.updatedAt ? `atualizada em ${formatDate(status.updatedAt)}` : "",
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          apiKey={apiKey}
+          onApiKey={setApiKey}
+          onSave={() => saveMutation.mutate(apiKey.trim())}
+          saving={saveMutation.isPending}
+          saveError={lastError}
+          onTest={() => testMutation.mutate()}
+          testing={testMutation.isPending}
+          testResult={testResult}
+          onRemove={status?.source === "database" ? () => void askRemove() : null}
+          removing={removeMutation.isPending}
+        />
+        {dialog}
+      </div>
+    );
+  }
 
   return (
     <div className="w-full space-y-4">
@@ -247,16 +291,7 @@ export default function AiSettingsPage() {
               variant="glass"
               size="sm"
               className="text-destructive/80 hover:text-destructive"
-              onClick={async () => {
-                const ok = await confirm({
-                  title: "Remover a chave da OpenAI?",
-                  description:
-                    "Os agentes de IA ficarão indisponíveis até que uma nova chave seja configurada.",
-                  confirmLabel: "Remover",
-                  destructive: true,
-                });
-                if (ok) removeMutation.mutate();
-              }}
+              onClick={() => void askRemove()}
               disabled={removeMutation.isPending}
             >
               {removeMutation.isPending ? (
