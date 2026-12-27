@@ -119,7 +119,7 @@ export function ResolveConfirmDialog({
     // Protótipo: janela de formulário "Encerrar conversa" (com X), não um alerta.
     return (
       <Dialog open={open} onOpenChange={onOpenChange} dismissOnOutside={false}>
-        <DialogContent size="sm">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>Encerrar conversa</DialogTitle>
             <DialogDescription>
