@@ -51,7 +51,8 @@
 @media (max-width: 767px) {
   .ui-d4 .d4-s2-copy { flex-wrap: wrap; }
   .ui-d4 .d4-s2-copy > .d4-fld-ctl { flex-basis: calc(100% - 60px); }
-  .ui-d4 .d4-s2-copy > .d4-btn-primary, .ui-d4 .d4-s2-actions > .d4-btn { flex: 1 1 100%; min-height: 44px; }
+  .ui-d4 .d4-s2-copy > .d4-btn-primary, .ui-d4 .d4-s2-copy > .d4-s2-soft, .ui-d4 .d4-s2-actions > .d4-btn { flex: 1 1 100%; min-height: 44px; }
+  .ui-d4 .d4-s2-more > .d4-btn { flex: 1 1 100%; min-height: 44px; }
 }
 
 /* ── Duas listas lado a lado (Envios proativos) ── */
