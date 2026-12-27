@@ -1,0 +1,34 @@
+/*
+ * Janela "Regras e ausência" (tela E-mail) na nova interface. Sem par no
+ * protótipo: medidas de d4-s2.css (`.s2-item`, `.s2-setrow`) e do rodapé `.btn`.
+ */
+.ui-d4 .d4-er { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.ui-d4 .d4-er-seg { justify-self: start; background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-er-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.ui-d4 .d4-er-presets > .d4-btn { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-er-presets > .d4-btn:hover { background: var(--d-field-hover); }
+.ui-d4 .d4-er-presets > .d4-btn[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+.ui-d4 .d4-er-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
+.ui-d4 .d4-er-list { display: grid; gap: 10px; min-width: 0; }
+.ui-d4 .d4-er-list > .d4-flabel { margin: 0; }
+.ui-d4 .d4-er-note { margin: 0; padding: 14px 16px; border-radius: 16px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-er-items { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-er-item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px 10px 16px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-er-item-t { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.ui-d4 .d4-er-name { font: var(--d-type-label); }
+.ui-d4 .d4-er-item > .d4-btn[data-variant="icon"] > svg { width: 20px; height: 20px; }
+.ui-d4 [data-d4-part="dlg-panel"]:has(.d4-er) [data-d4-part="dlg-foot"] > button { min-height: var(--d-control); padding: 0 18px; border-width: 0; font: 500 0.875rem/1.25rem var(--font-sans); }
+
+/* Aviso dentro de janela: 14px/20px do corpo, como o .callout-text do protótipo. A regra de d4-settings.css só vale na página (sbody). */
+.ui-d4 .d4-er .d4-callout-text { font: var(--d-type-body); }
+
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-er button.d4-sel { font-size: 0.875rem; }
+}
+@media (max-width: 760px) {
+  .ui-d4 .d4-er-2 { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .ui-d4 .d4-er-seg { justify-self: stretch; }
+  .ui-d4 .d4-er-seg > .d4-seg-item { flex: 1; justify-content: center; min-height: 44px; }
+  .ui-d4 .d4-er-presets > .d4-btn { min-height: 44px; }
+  .ui-d4 [data-d4-part="dlg-panel"]:has(.d4-er) [data-d4-part="dlg-foot"] > button { min-height: 48px; }
+}

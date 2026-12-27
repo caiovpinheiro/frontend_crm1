@@ -65,7 +65,7 @@ export function D4DashTable({
   rows: { key: string; cells: ReactNode[]; muted?: boolean }[];
 }) {
   return (
-    <div className="d4-stbl-wrap d4-dz-tw">
+    <div className="d4-stbl-wrap d4-dz-tw" tabIndex={0} role="group" aria-label={label}>
       <table className="d4-stbl d4-dz-tbl" aria-label={label}>
         <thead>
           <tr>
