@@ -1649,6 +1649,11 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
     handler: () => ({ items: AGENTS, total: AGENTS.length }),
   },
   {
+    // Telefonia IP › Usuários: o backend devolve `{ extensions }` (lista vazia = ninguém com ramal).
+    test: (u, m) => m === "GET" && u.pathname === "/api/sip-extensions",
+    handler: () => ({ extensions: [] }),
+  },
+  {
     test: (u) => u.pathname === "/api/organizations" || u.pathname === "/api/organization",
     handler: () => ({ organization: ORG, items: [ORG], total: 1 }),
   },

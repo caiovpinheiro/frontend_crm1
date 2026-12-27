@@ -9,12 +9,25 @@ import { PagePrimaryButton } from "@/components/crm/page-toolbar";
 import { RestrictedScreen } from "@/components/crm/restricted-screen";
 import { useRequireManager } from "@/hooks/use-user-role";
 import OldSegmentsPage from "@/features/legacy-v1/campaigns-segments";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 export default function SegmentsClientPage() {
   const { ready, isManagerUp } = useRequireManager();
   const openNewRef = useRef<(() => void) | null>(null);
+  const d4 = useUiD4Active();
 
   if (ready && !isManagerUp) return <RestrictedScreen />;
+
+  if (d4) {
+    return (
+      <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
+        <NavRailSpacer />
+        <main className="d4-tk-page d4-k1-sg-page min-w-0 overflow-auto">
+          <OldSegmentsPage variant="d4" />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">

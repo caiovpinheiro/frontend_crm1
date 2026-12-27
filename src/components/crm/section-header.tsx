@@ -110,6 +110,7 @@ function SectionHeaderD4({
         center={center}
         className={d4Slots?.className}
         subtitle={d4Slots?.subtitle}
+        globalSearch={d4Slots?.globalSearch}
         period={d4Slots?.period ?? period}
         tabs={d4Slots?.tabs}
         modes={d4Slots?.modes}
