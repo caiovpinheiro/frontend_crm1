@@ -582,3 +582,5 @@
   .ui-d4 .d4-k1-an-page .d4-rp-card-head { flex-wrap: wrap; }
   .ui-d4 .d4-k1-card-act { flex: 1 1 100%; margin-left: 0; }
 }
+/* Analytics: o seletor de funil funciona (em Relatórios o de escopo é "Dado pendente", desligado): texto na cor normal. */
+.ui-d4 .d4-k1-an-page .d4-rp-scope:not(:disabled) { color: var(--foreground); }

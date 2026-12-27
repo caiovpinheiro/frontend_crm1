@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { channelSlicesD4 } from "./analytics-inbox";
+import { channelLabelD4, channelSlicesD4 } from "./analytics-inbox";
 import { sourceSlicesD4 } from "./analytics-widgets-d4";
 
 describe("Analytics/Inbox D4: cores da pizza por canal", () => {
@@ -31,11 +31,18 @@ describe("Analytics/Inbox D4: cores da pizza por canal", () => {
     const a = channelSlicesD4([{ channel: "whatsapp", count: 2 }, { channel: "E-mail", count: 1 }]);
     const b = channelSlicesD4([{ channel: "WHATSAPP", count: 2 }, { channel: "EMAIL", count: 1 }]);
     expect(a.map((x) => x.color)).toEqual(b.map((x) => x.color));
+    expect(a.map((x) => x.label)).toEqual(["WhatsApp", "E-mail"]);
+    expect(b.map((x) => x.label)).toEqual(["WhatsApp", "E-mail"]);
+  });
+
+  it("canal sem nome conhecido mantém o texto da API", () => {
+    expect(channelLabelD4("instagram")).toBe("Instagram");
+    expect(channelLabelD4("canal_x")).toBe("canal_x");
   });
 
   it("sobrando um canal só, ele aparece pelo nome", () => {
     const s = channelSlicesD4([{ channel: "WHATSAPP", count: 5 }, { channel: "WEBCHAT", count: 8 }]);
-    expect(s.map((x) => x.label)).toEqual(["WEBCHAT", "WHATSAPP"]);
+    expect(s.map((x) => x.label)).toEqual(["Chat do site", "WhatsApp"]);
   });
 });
 

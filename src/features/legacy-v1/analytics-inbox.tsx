@@ -3,7 +3,7 @@
 import { apiUrl } from "@/lib/api";
 import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
-import { IconChartBar, IconClock as Clock, IconHeadphones as Headphones, IconLoader2 as Loader2, IconMessage as MessageSquare, IconMessages as MessagesSquare, IconClock as Timer, IconUsers as Users } from "@tabler/icons-react";
+import { IconArrowsExchange, IconChartBar, IconChartLine, IconChartPie, IconClock, IconClock as Clock, IconHeadphones as Headphones, IconLoader2 as Loader2, IconMessage as MessageSquare, IconMessages as MessagesSquare, IconClock as Timer, IconUsers as Users } from "@tabler/icons-react";
 import {
   Bar,
   BarChart,
@@ -22,6 +22,8 @@ import {
 import { PageHeader } from "@/components/ui/page-header";
 import { cn } from "@/lib/utils";
 import { D4Avatar, D4Kpi, D4State } from "@/components/crm/d4";
+import { D4_CHANNEL_LABEL } from "@/components/crm/d4/d4-avatar";
+import { Card } from "./reports-d4-tabs";
 import type { D4PeriodPresetKey } from "@/components/crm/d4/d4-period-presets";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { AnalyticsD4 } from "./analytics-d4";
@@ -105,7 +107,14 @@ const D4_CHANNEL_FIXED: Record<string, string> = {
   EMAIL: D4_CHART[2],
 };
 const D4_CHANNEL_REST = D4_CHART[3];
+const CHANNEL_LABEL_D4: Record<string, string> = { ...D4_CHANNEL_LABEL, sms: "SMS", telegram: "Telegram", facebook: "Facebook", messenger: "Messenger" };
 export const D4_CHANNEL_OTHERS = "Outros";
+
+/** Nome de exibição do canal (só o rótulo; a chave continua a da API). */
+export function channelLabelD4(c: string): string {
+  const k = c.toLowerCase().replace(/[^a-z]/g, "");
+  return CHANNEL_LABEL_D4[k] ?? c;
+}
 
 export function channelSlicesD4(
   rows: { channel: string; count: number }[],
@@ -114,8 +123,8 @@ export function channelSlicesD4(
   const norm = (c: string) => c.toUpperCase().replace(/[^A-Z]/g, "");
   const fixed = rows.filter((r) => D4_CHANNEL_FIXED[norm(r.channel)]);
   const rest = rows.filter((r) => !D4_CHANNEL_FIXED[norm(r.channel)]);
-  const out = fixed.map((r) => ({ key: r.channel, label: r.channel, count: r.count, color: D4_CHANNEL_FIXED[norm(r.channel)] }));
-  if (rest.length === 1) out.push({ key: rest[0].channel, label: rest[0].channel, count: rest[0].count, color: D4_CHANNEL_REST });
+  const out = fixed.map((r) => ({ key: r.channel, label: channelLabelD4(r.channel), count: r.count, color: D4_CHANNEL_FIXED[norm(r.channel)] }));
+  if (rest.length === 1) out.push({ key: rest[0].channel, label: channelLabelD4(rest[0].channel), count: rest[0].count, color: D4_CHANNEL_REST });
   else if (rest.length > 1)
     out.push({ key: "__outros", label: D4_CHANNEL_OTHERS, count: rest.reduce((n, r) => n + r.count, 0), color: D4_CHANNEL_REST });
   return out.sort((a, b) => b.count - a.count);
@@ -532,11 +541,19 @@ function InboxAnalyticsBodyD4({
       </section>
 
       <div className="d4-k1-an-row" data-cols="2-1">
-        <section className="d4-rp-card" aria-labelledby="d4-k1-an-day">
-          <h2 className="d4-k1-an-h" id="d4-k1-an-day">
-            Volume de mensagens por dia
-          </h2>
+        <Card cls="c12" icon={IconChartLine} id="d4-k1-an-day" title="Volume de mensagens por dia" meta="Mensagens recebidas e enviadas, por dia">
           {data.byDay.length > 0 ? (
+            <>
+            <ul className="d4-rp-legend">
+              <li>
+                <span className="d4-rp-sw" style={{ background: D4_CHART[0] }} aria-hidden />
+                <span>Recebidas</span>
+              </li>
+              <li>
+                <span className="d4-rp-sw" style={{ background: D4_CHART[1] }} aria-hidden />
+                <span>Enviadas</span>
+              </li>
+            </ul>
             <ResponsiveContainer width="100%" height={260}>
               <LineChart data={data.byDay}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--d-chart-grid)" />
@@ -560,14 +577,12 @@ function InboxAnalyticsBodyD4({
                 <Line type="monotone" dataKey="outbound" name="Enviadas" stroke={D4_CHART[1]} strokeWidth={2} dot={false} />
               </LineChart>
             </ResponsiveContainer>
+            </>
           ) : (
             <D4State kind="empty" icon={IconChartBar} title="Sem dados neste período" text="Escolha outro período." headingLevel={3} />
           )}
-        </section>
-        <section className="d4-rp-card" aria-labelledby="d4-k1-an-ch">
-          <h2 className="d4-k1-an-h" id="d4-k1-an-ch">
-            Conversas por canal
-          </h2>
+        </Card>
+        <Card cls="c12" icon={IconChartPie} id="d4-k1-an-ch" title="Conversas por canal" meta="Conversas abertas no período, por canal">
           {data.byChannel.length > 0 ? (
             <>
               <ResponsiveContainer width="100%" height={180}>
@@ -593,14 +608,11 @@ function InboxAnalyticsBodyD4({
           ) : (
             <D4State kind="empty" icon={IconChartBar} title="Sem dados neste período" text="Escolha outro período." headingLevel={3} />
           )}
-        </section>
+        </Card>
       </div>
 
       <div className="d4-k1-an-row">
-        <section className="d4-rp-card" aria-labelledby="d4-k1-an-hr">
-          <h2 className="d4-k1-an-h" id="d4-k1-an-hr">
-            Horários de pico (mensagens recebidas)
-          </h2>
+        <Card cls="c12" icon={IconClock} id="d4-k1-an-hr" title="Horários de pico" meta="Mensagens recebidas, por hora do dia">
           {data.byHour.some((h) => h.count > 0) ? (
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={data.byHour}>
@@ -614,11 +626,8 @@ function InboxAnalyticsBodyD4({
           ) : (
             <D4State kind="empty" icon={IconChartBar} title="Sem dados neste período" text="Escolha outro período." headingLevel={3} />
           )}
-        </section>
-        <section className="d4-rp-card" aria-labelledby="d4-k1-an-ag">
-          <h2 className="d4-k1-an-h" id="d4-k1-an-ag">
-            Performance por agente
-          </h2>
+        </Card>
+        <Card cls="c12" icon={Users} id="d4-k1-an-ag" title="Performance por agente" meta="Conversas, mensagens enviadas e tempo de resposta">
           {data.byAgent.length > 0 ? (
             <div className="d4-stbl-wrap">
               <table className="d4-stbl d4-rp-tbl">
@@ -667,13 +676,10 @@ function InboxAnalyticsBodyD4({
           ) : (
             <D4State icon={Users} title="Nenhum agente com atendimento no período" headingLevel={3} />
           )}
-        </section>
+        </Card>
       </div>
 
-      <section className="d4-rp-card" aria-labelledby="d4-k1-an-ratio">
-        <h2 className="d4-k1-an-h" id="d4-k1-an-ratio">
-          Proporção de mensagens
-        </h2>
+      <Card cls="c12" icon={IconArrowsExchange} id="d4-k1-an-ratio" title="Proporção de mensagens" meta="Recebidas e enviadas no período">
         <div className="d4-k1-an-ratio">
           <span className="d4-k1-an-bar" role="img" aria-label={`${inPct}% recebidas e ${outPct}% enviadas`}>
             {data.totalMessages > 0 ? (
@@ -696,7 +702,7 @@ function InboxAnalyticsBodyD4({
             </li>
           </ul>
         </div>
-      </section>
+      </Card>
     </>
   );
 }

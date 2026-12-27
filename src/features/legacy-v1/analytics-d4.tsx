@@ -6,7 +6,7 @@
  * seletor, e o corpo em cartões. Os números e as chamadas são os da clássica.
  */
 import * as React from "react";
-import { IconDownload } from "@tabler/icons-react";
+import { IconDots, IconDownload } from "@tabler/icons-react";
 
 import { D4Kpi, D4Menu, D4Period, D4Select, type D4PeriodValue, type D4Tone } from "@/components/crm/d4";
 import { METRICS, type DashboardMetrics } from "@/components/analytics/metric-cards";
@@ -66,7 +66,7 @@ export function AnalyticsD4(p: AnalyticsD4Props) {
           tools={<D4Cmdk />}
           menu={
             p.menuItems?.length ? (
-              <D4Menu label="Mais ações" menuLabel="Mais ações do relatório" align="end" items={p.menuItems} />
+              <D4Menu label="Mais ações" menuLabel="Mais ações do relatório" align="end" icon={IconDots} items={p.menuItems} />
             ) : undefined
           }
           primary={
