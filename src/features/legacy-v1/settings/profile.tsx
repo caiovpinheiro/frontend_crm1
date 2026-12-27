@@ -27,7 +27,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
-import { IconAlertTriangle as AlertTriangle, IconCamera as Camera, IconCheck as Check, IconDeviceMobile, IconFingerprint as Fingerprint, IconInfoCircle as Info, IconLoader2 as Loader2, IconLanguage, IconLock, IconMail, IconMessage2, IconTrash, IconRefresh as RefreshCw, IconSparkles as Sparkles, IconUpload, IconUserCircle } from "@tabler/icons-react";
+import { IconAlertTriangle as AlertTriangle, IconCamera as Camera, IconCheck as Check, IconDeviceMobile, IconFingerprint as Fingerprint, IconId, IconInfoCircle as Info, IconLoader2 as Loader2, IconLanguage, IconLock, IconMail, IconMessage2, IconTrash, IconRefresh as RefreshCw, IconSparkles as Sparkles, IconUpload, IconUserCircle } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
@@ -36,7 +36,8 @@ import { InputGlass } from "@/components/crm/input-glass";
 import { Label } from "@/components/ui/label";
 import { SwitchGlass } from "@/components/crm/switch-glass";
 import { Textarea } from "@/components/ui/textarea";
-import { D4SettingsCard, D4State, D4Textarea } from "@/components/crm/d4";
+import { D4Select, D4SettingsCard, D4State, D4Textarea } from "@/components/crm/d4";
+import { useCanOpenSecurityD4 } from "@/app/(app)/settings/_components/settings-nav-d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { TooltipHost } from "@/components/ui/tooltip";
 import type { ChatThemeKey } from "@/lib/chat-theme";
@@ -89,7 +90,7 @@ type Profile = {
  * flag (evita ligar o cadeado sem confirmar que a biometria funciona no
  * aparelho). Desligar não exige nada (ver AGENT.md § Biometria no APK).
  */
-function BiometricLockField({ d4 = false }: { d4?: boolean }) {
+export function BiometricLockField({ d4 = false, layout }: { d4?: boolean; layout?: "security" }) {
   const [native, setNative] = React.useState(false);
   const [enabled, setEnabled] = React.useState(false);
   const [available, setAvailable] = React.useState(true);
@@ -110,7 +111,9 @@ function BiometricLockField({ d4 = false }: { d4?: boolean }) {
     });
   }, []);
 
-  if (!native) return null;
+  // Segurança da nova interface (protótipo d4-s1 "Biometria no app"): o cartão aparece também
+  // no navegador, com a chave desligada e a explicação de que se liga pelo app no celular.
+  if (!native && layout !== "security") return null;
 
   async function handleToggle(next: boolean) {
     if (!next) {
@@ -132,6 +135,67 @@ function BiometricLockField({ d4 = false }: { d4?: boolean }) {
     } finally {
       setBusy(false);
     }
+  }
+
+  if (d4 && layout === "security") {
+    const off = !native || checking || busy || !available;
+    return (
+      <D4SettingsCard
+        icon={IconId}
+        title="Biometria no app"
+        meta={native ? "Vale para o app do Bwipo neste celular" : "Vale para o app do Bwipo no celular"}
+      >
+        <div className="d4-sopt">
+          <div className="d4-sopt-t">
+            <span className="d4-sopt-title" id="d4-bio-l">
+              Pedir biometria ao abrir o app
+            </span>
+            <span className="d4-meta" id="d4-bio-d">
+              {native
+                ? "Rosto ou digital no lugar da senha, a cada vez que o app volta para a tela"
+                : "Liga pelo app do Bwipo no celular, em Configurações › Segurança."}
+            </span>
+          </div>
+          <div className="d4-sopt-c">
+            <span title={native ? undefined : "Liga pelo app do Bwipo no celular"}>
+              <button
+                type="button"
+                role="switch"
+                className="d4-sw"
+                aria-checked={native ? enabled : false}
+                aria-labelledby="d4-bio-l"
+                aria-describedby="d4-bio-d"
+                disabled={off}
+                onClick={() => void handleToggle(!enabled)}
+              />
+            </span>
+          </div>
+        </div>
+        <div className="d4-sform-2">
+          <div className="d4-sfld" title="Dado pendente: o tempo para bloquear o app ainda não pode ser escolhido.">
+            <label htmlFor="d4-bio-lock">Bloquear o app depois de</label>
+            <D4Select
+              id="d4-bio-lock"
+              value=""
+              onValueChange={() => {}}
+              disabled
+              placeholder="Dado pendente"
+              options={[]}
+              title="Dado pendente: o tempo para bloquear o app ainda não pode ser escolhido."
+            />
+            <p className="d4-shint">A biometria fica no celular: o Bwipo não guarda seu rosto nem sua digital.</p>
+          </div>
+        </div>
+        {native && !checking && !available ? (
+          <div className="d4-callout" data-d4-tone="warning">
+            <Info aria-hidden />
+            <p className="d4-callout-text">
+              Cadastre digital ou reconhecimento facial no aparelho para usar este recurso.
+            </p>
+          </div>
+        ) : null}
+      </D4SettingsCard>
+    );
   }
 
   if (d4) {
@@ -511,6 +575,7 @@ function ProfileCard({
   update: ReturnType<typeof useSession>["update"];
   d4?: boolean;
 }) {
+  const canOpenSecurity = useCanOpenSecurityD4();
   const [name, setName] = React.useState(profile.name);
   const [signature, setSignature] = React.useState(profile.signature ?? "");
   const [phone, setPhone] = React.useState(profile.phone ?? "");
@@ -914,7 +979,8 @@ function ProfileCard({
           </div>
         ) : null}
 
-        <BiometricLockField d4 />
+        {/* Quem abre Segurança vê a biometria lá; quem não abre continua com ela aqui. */}
+        {canOpenSecurity ? null : <BiometricLockField d4 />}
         {cropDialog}
         {leaveDialog}
       </form>

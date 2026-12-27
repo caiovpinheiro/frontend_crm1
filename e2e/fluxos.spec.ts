@@ -1186,6 +1186,24 @@ test("Configurações › Equipe: Expediente e Departamentos", async ({ page, ui
   expect(pageErrors).toEqual([]);
 });
 
+test("Configurações › Segurança: links antigos das abas", async ({ page, ui, pageErrors }) => {
+  if (ui === "d4") {
+    // Nova interface: sem abas; ?tab= leva ao item próprio do menu (replace, sem entrada extra no histórico).
+    await page.goto("/settings/security?tab=api");
+    await expect(page).toHaveURL(/\/settings\/api-tokens/);
+    await page.goto("/settings/security?tab=permissions&role=new");
+    await expect(page).toHaveURL(/\/settings\/permissions\?role=new/);
+    await page.goto("/settings/security?tab=flags");
+    await expect(page.getByRole("heading", { name: "Senha", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Avançado · só administradores" })).toBeVisible();
+  } else {
+    await page.goto("/settings/security?tab=api");
+    await expect(page).toHaveURL(/\/settings\/security\?tab=api/);
+  }
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
 test("Configurações: todas as seções abrem sem erro", async ({ page, ui, pageErrors }) => {
   test.setTimeout(180_000);
   for (const rota of [

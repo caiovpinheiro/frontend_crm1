@@ -166,6 +166,22 @@ function d4Groups(): SettingsNavGroupD4[] {
   }));
 }
 
+/**
+ * Quem vê "Segurança" no menu (a mesma guarda de hoje, sem regra nova). Usado
+ * para mostrar a biometria no Perfil só a quem não abre Segurança.
+ */
+export function useCanOpenSecurityD4(): boolean {
+  const { role, isSuperAdmin } = useUserRole();
+  const { data: myPerms } = useMyPermissions();
+  return useMemo(
+    () =>
+      buildSettingsNavD4({ role: role ?? undefined, isSuperAdmin, permissions: myPerms?.permissions ?? [] }).some((g) =>
+        g.items.some((it) => it.id === "security"),
+      ),
+    [role, isSuperAdmin, myPerms?.permissions],
+  );
+}
+
 /** Menu D4 com o filtro por papel e permissão de hoje. */
 export function buildSettingsNavD4(viewer: Viewer): SettingsNavGroupD4[] {
   return filterSettingsNav(

@@ -5,6 +5,15 @@
  * só variáveis `--d4-*`.
  */
 
+/* ── Código e chave (protótipo .s2-tk-code / .s2-tk-key) ─────────────────── */
+.ui-d4 .d4-cj-code { padding: 1px 6px; border-radius: var(--radius-tag); background: var(--muted); color: var(--foreground); font-family: var(--font-mono); font-size: 12px; overflow-wrap: anywhere; }
+.ui-d4 .d4-cj-mono { color: var(--foreground); font-family: var(--font-mono); font-size: 13px; }
+.ui-d4 .d4-cj-tk .d4-num { white-space: nowrap; }
+.ui-d4 .d4-cj-copy { display: flex; align-items: center; gap: 8px; }
+.ui-d4 .d4-cj-copy > input { flex: 1; min-width: 0; }
+.ui-d4 .d4-cj-form { display: grid; gap: 16px; }
+.ui-d4 .d4-cj-form > .d4-meta:empty { display: none; }
+
 /* ── Tabela das Configurações no celular: cada linha vira um bloco ─────────
    (protótipo d4-s2.css, ≤ 760px: rótulo em cima de cada valor). */
 @media (max-width: 760px) {
@@ -22,6 +31,37 @@
 @media (pointer: coarse) {
   .ui-d4 .d4-cj-tbl .d4-stbl-act > .d4-btn { min-width: 44px; min-height: 44px; }
 }
+
+/* ── Pilha de cartões de uma seção (protótipo .s1-pg main: 20px) ─────────── */
+.ui-d4 .d4-cj-stack { display: grid; gap: 20px; min-width: 0; }
+.ui-d4 .d4-cj-stack .d4-callout { margin: 0; }
+
+/* ── Índice de Configurações no celular (menu D4 em lista) ─────────────────
+   Vence a faixa de pílulas do tablet (d4-pieces.css, ≤ 1023px). */
+.ui-d4 .d4-setidx { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.ui-d4 .d4-setidx-head { display: grid; gap: 2px; padding: 4px 4px 0; }
+.ui-d4 .d4-setidx-title { margin: 0; color: var(--foreground); font: var(--d-type-title, 700 1.5rem/2rem var(--font-sans)); }
+.ui-d4 .d4-setnav[data-d4-variant="index"] { flex: none; flex-direction: column; align-items: stretch; gap: 12px; margin: 0; padding: 12px 8px; overflow: visible; border-radius: var(--radius-card); background: var(--d-card-bg); box-shadow: var(--d-card-shadow); }
+.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-search { width: auto; margin: 0 4px; }
+.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-g { display: grid; gap: 4px; }
+.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-h { display: block; }
+.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-a { min-height: 48px; padding: 0 12px 0 6px; border-radius: 12px; background: transparent; box-shadow: none; }
+.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-ic { width: 32px; height: 32px; border-radius: 10px; }
+.ui-d4 .d4-setnav[data-d4-variant="index"] .d4-setnav-t { overflow: hidden; }
+
+/* ── Controle "Dado pendente" (decisão 1): visível no lugar do protótipo, desligado ── */
+.ui-d4 .d4-btn[data-d4-pending] { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-btn[data-d4-pending]:hover { filter: none; }
+/* Linha de referência dentro do texto de uma confirmação ("Nome · prefixo..."). */
+.ui-d4 .d4-cj-sub { display: block; margin-top: 12px; color: var(--muted-foreground); font: var(--d-type-meta); }
+/* Texto do cartão "Dado pendente" (D4PendingCard). */
+.ui-d4 .d4-cj-pending { margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-body); }
+
+/* ── Permissões: cabeçalho do papel no editor (protótipo d4-s1 Permissões) ── */
+.ui-d4 .d4-cj-rolehead { display: grid; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--d-divider); }
+.ui-d4 .d4-cj-rolehead .d4-scard-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ui-d4 .d4-cj-note { display: flex; align-items: center; gap: 6px; margin: 0; }
+.ui-d4 .d4-cj-note > svg { width: 14px; height: 14px; flex: none; }
 
 /* Tabela em bloco com seleção: a caixa de marcar vai para o canto do bloco. */
 @media (max-width: 760px) {
@@ -102,9 +142,6 @@
 @media (pointer: coarse) {
   .ui-d4 .d4-cj-ch-act > .d4-btn { min-height: 44px; min-width: 44px; }
 }
-
-/* Texto do cartão "Dado pendente" (D4PendingCard). */
-.ui-d4 .d4-cj-pending { margin: 0; padding: 12px 16px; border-radius: 14px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-body); }
 
 /* ── Perfil pela regra nova (protótipo d4-s1 Perfil) ── */
 /* Botão secundário dentro do cartão: fundo de campo, como o .card .btn-secondary do protótipo. */
@@ -251,7 +288,7 @@
 }
 /* Expediente: dias de trabalho como pílulas de escolha (fundo de campo; marcado = fundo de seleção). */
 .ui-d4 .d4-cj-day { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 56px; height: 36px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--d-field); color: var(--foreground); font: var(--d-type-label); cursor: pointer; outline: 2px solid transparent; outline-offset: -2px; }
-.ui-d4 .d4-cj-day[aria-pressed="true"] { background: var(--d-selected); color: var(--primary); outline-color: var(--d-selected-rule); }
+.ui-d4 .d4-cj-day[aria-pressed="true"] { background: var(--d-selected); color: var(--primary-text); outline-color: var(--d-selected-rule); }
 .ui-d4 .d4-cj-day > svg { width: 14px; height: 14px; }
 .ui-d4 .d4-cj-day:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 @media (pointer: coarse) { .ui-d4 .d4-cj-day { height: 44px; } }
@@ -284,3 +321,117 @@
 .ui-d4 .d4-cj-crop input[type="range"] { outline: none; box-shadow: none; }
 .ui-d4 .d4-cj-crop input[type="range"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-cj-chdet { align-items: start; }
+/* Segurança no celular: "Trocar senha" na largura do cartão, como no protótipo. */
+@media (max-width: 760px) {
+  .ui-d4 .d4-cj-pwdcard > .d4-scard-head > .d4-scard-acts { flex: 1 1 100%; }
+  .ui-d4 .d4-cj-pwdcard > .d4-scard-head > .d4-scard-acts > .d4-btn { width: 100%; justify-content: center; }
+}
+/* Cartão com só um selo nas ações: no celular o selo fica ao lado do título (protótipo). */
+@media (max-width: 760px) {
+  .ui-d4 .d4-cj-badgecard > .d4-scard-head { flex-wrap: nowrap; align-items: flex-start; }
+  .ui-d4 .d4-cj-badgecard > .d4-scard-head > .d4-scard-t { flex-basis: 0; }
+}
+
+/* ── Notificações: matriz "O que avisar e por onde" (protótipo .s1-mx / .s1-nx) ── */
+.ui-d4 .d4-cj-mxs { display: grid; gap: 16px; min-width: 0; }
+.ui-d4 .d4-cj-mxs > .d4-meta { margin: 0; }
+.ui-d4 .d4-cj-mx { width: 100%; border-spacing: 0; border-collapse: separate; }
+.ui-d4 .d4-cj-mx thead th { padding: 4px 12px 8px; color: var(--muted-foreground); font: var(--d-type-meta); font-weight: 600; text-align: left; }
+.ui-d4 .d4-cj-mx thead th.d4-cj-mx-c { width: 84px; padding: 4px 12px 8px; text-align: center; }
+.ui-d4 .d4-cj-mx tbody th { padding: 10px 12px 10px 0; border-top: 1px solid var(--d-divider); color: var(--foreground); font: var(--d-type-body); font-weight: 400; text-align: left; }
+.ui-d4 .d4-cj-mx tbody th > .d4-meta { display: block; }
+.ui-d4 .d4-cj-mx td { padding: 8px 12px; border-top: 1px solid var(--d-divider); text-align: center; }
+.ui-d4 .d4-cj-mx-name { display: block; font: var(--d-type-label); }
+.ui-d4 .d4-cj-nx { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 40px; min-height: 40px; }
+.ui-d4 .d4-cj-nx:has(> input:disabled) { cursor: help; }
+.ui-d4 .d4-cj-nx > .d4-check:disabled { cursor: help; }
+.ui-d4 .d4-cj-nx-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ui-d4 .d4-cj-flabel { color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-cj-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ui-d4 .d4-cj-chips > .d4-chip:disabled { color: var(--muted-foreground); cursor: help; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-cj-mx { display: block; }
+  .ui-d4 .d4-cj-mx thead { display: block; }
+  .ui-d4 .d4-cj-mx thead tr { display: block; }
+  .ui-d4 .d4-cj-mx thead th { display: block; padding: 0 0 8px; color: var(--foreground); font: var(--d-type-section); }
+  .ui-d4 .d4-cj-mx thead th + th { display: none; }
+  .ui-d4 .d4-cj-mx tbody { display: grid; gap: 8px; }
+  .ui-d4 .d4-cj-mx tbody tr { display: flex; flex-wrap: wrap; gap: 4px 8px; padding: 12px 14px; border-radius: 16px; background: var(--d-field); }
+  .ui-d4 .d4-cj-mx tbody th { display: block; flex: 1 1 100%; padding: 0 0 4px; border: 0; }
+  .ui-d4 .d4-cj-mx td { display: block; padding: 0; border: 0; text-align: left; }
+  .ui-d4 .d4-cj-mx td.d4-cj-mx-na { display: none; }
+  .ui-d4 .d4-cj-nx { justify-content: flex-start; min-height: 44px; padding: 0 12px 0 8px; border-radius: var(--radius-pill); background: var(--card); }
+  .ui-d4 .d4-cj-nx-l { position: static; width: auto; height: auto; overflow: visible; clip-path: none; color: var(--foreground); font: var(--d-type-label); }
+}
+/* API e webhooks no celular: "Criar nova chave" ocupa o resto da linha, ao lado de Atualizar (protótipo). */
+@media (max-width: 760px) {
+  .ui-d4 .d4-cj-apicard > .d4-scard-head > .d4-scard-acts { flex: 1 1 100%; flex-wrap: nowrap; }
+  .ui-d4 .d4-cj-apicard > .d4-scard-head > .d4-scard-acts > .d4-btn-primary { flex: 1; justify-content: center; }
+}
+/* Escala 1:1 com o protótipo (medida com getComputedStyle a 1440): botão de ação no
+   cabeçalho do cartão = .btn (40px, 14px, 0 18px, 500); botão dentro do aviso = .btn-sm
+   (32px, 13px, 0 12px, 500). Segurança, Notificações e API e webhooks. */
+.ui-d4 .d4-cj-stack .d4-scard-acts > .d4-btn:not([data-variant="icon"]) { height: 40px; padding: 0 18px; font-size: 0.875rem; font-weight: 500; }
+.ui-d4 .d4-cj-stack .d4-scard-acts > span > .d4-btn { height: 40px; padding: 0 18px; font-size: 0.875rem; font-weight: 500; }
+.ui-d4 .d4-snotif .d4-scard-acts > span > .d4-btn { height: 40px; padding: 0 18px; font-size: 0.875rem; font-weight: 500; }
+.ui-d4 .d4-cj-apicard .d4-scard-acts > .d4-btn:not([data-variant="icon"]) { height: 40px; padding: 0 18px; font-size: 0.875rem; font-weight: 500; }
+.ui-d4 .d4-cj-stack .d4-callout-actions .d4-btn { height: 32px; padding: 0 12px; font-size: 0.8125rem; font-weight: 500; }
+.ui-d4 .d4-snotif { gap: 20px; } /* protótipo .s1-pg main: 20px entre cartões */
+/* "Permitir avisos" (protótipo .btn-secondary.btn-sm no .callout-actions): pílula branca à direita;
+   no celular fica à direita, embaixo do texto, sem ocupar a linha. */
+.ui-d4 .d4-snotif .d4-callout-actions > .d4-cj-pushbtn { height: 32px; padding: 0 12px; font-size: 0.8125rem; font-weight: 500; background: var(--card); box-shadow: var(--elev-1); }
+.ui-d4 .d4-snotif .d4-callout-actions > .d4-cj-pushbtn:hover:not(:disabled) { background: var(--ctl-bg-hover); }
+@media (max-width: 760px) {
+  .ui-d4 .d4-snotif .d4-callout-actions { justify-content: flex-end; }
+  .ui-d4 .d4-snotif .d4-callout-actions > .d4-cj-pushbtn { flex: none; width: auto; }
+}
+
+/* ── Trocar senha (protótipo .s1-pw / .s1-meter / .s1-rules / .s1-checkline) ── */
+.ui-d4 .d4-cj-pw { position: relative; display: flex; align-items: center; min-width: 0; }
+.ui-d4 .d4-cj-pw > input { flex: 1; padding-right: 52px; }
+.ui-d4 .d4-cj-pw > .d4-btn[data-variant="icon"] { position: absolute; right: 4px; background: transparent; box-shadow: none; color: var(--muted-foreground); }
+.ui-d4 .d4-cj-pw > .d4-btn[data-variant="icon"]:hover { background: var(--d-field-hover); color: var(--foreground); }
+.ui-d4 .d4-cj-pwmeter { display: grid; gap: 8px; }
+.ui-d4 .d4-cj-meter { display: grid; gap: 6px; }
+.ui-d4 .d4-cj-meter > .d4-progress { max-width: none; }
+.ui-d4 .d4-cj-meter[data-tone="danger"] > .d4-progress > span { background: var(--status-danger-fg); }
+.ui-d4 .d4-cj-meter[data-tone="warning"] > .d4-progress > span { background: var(--status-warning-fg); }
+.ui-d4 .d4-cj-meter[data-tone="success"] > .d4-progress > span { background: var(--status-success-fg); }
+.ui-d4 .d4-cj-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; margin: 0; padding: 0; list-style: none; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-cj-rules > li { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ui-d4 .d4-cj-rules > li > svg { width: 14px; height: 14px; flex: none; }
+.ui-d4 .d4-cj-rules > li[data-ok="true"] { color: var(--status-success-fg); }
+.ui-d4 .d4-cj-checkline { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--foreground); font: var(--d-type-body); }
+.ui-d4 .d4-cj-checkline > .d4-check { width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+.ui-d4 .d4-cj-checkline:has(> input:disabled) { cursor: help; }
+.ui-d4 .d4-cj-checkline + .d4-shint { margin-top: -12px; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-cj-rules { grid-template-columns: minmax(0, 1fr); }
+}
+/* Texto de apoio no corpo do cartão (protótipo .card-body > p.muted: corpo, não meta). */
+.ui-d4 .d4-cj-muted { margin: 0; color: var(--muted-foreground); font: var(--d-type-body); }
+/* Avisos com ação: ícone e botão no alto, alinhados ao título (protótipo .callout: align-items flex-start). */
+.ui-d4 .d4-cj-stack .d4-callout.d4-callout-wrap { align-items: flex-start; }
+.ui-d4 .d4-snotif .d4-callout.d4-callout-wrap { align-items: flex-start; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-cj-fullact > .d4-scard-head > .d4-scard-acts { flex: 1 1 100%; }
+  .ui-d4 .d4-cj-fullact > .d4-scard-head > .d4-scard-acts > .d4-btn { width: 100%; justify-content: center; }
+  .ui-d4 .d4-cj-stack .d4-callout-actions { justify-content: flex-end; }
+  .ui-d4 .d4-cj-stack .d4-callout-actions > span { flex: none; }
+  .ui-d4 .d4-cj-stack .d4-callout-actions .d4-btn { flex: none; width: auto; min-height: 44px; height: 44px; }
+}
+.ui-d4 .d4-cj-pendbadge { display: inline-flex; vertical-align: middle; cursor: help; }
+.ui-d4 .d4-scard-t > .d4-meta > .d4-cj-pendbadge { margin-left: 6px; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-cj-fullact > .d4-scard-head > .d4-scard-acts > span { flex: 1 1 100%; }
+  .ui-d4 .d4-cj-fullact > .d4-scard-head > .d4-scard-acts > span > .d4-btn { width: 100%; justify-content: center; }
+}
+
+/* API e webhooks (medido a 1440): Atualizar 40×40 com ícone 20; ícones de 20px no cabeçalho e no Excluir da linha (32×32). */
+.ui-d4 .d4-cj-apicard .d4-scard-acts > .d4-btn[data-variant="icon"] { width: 40px; height: 40px; }
+.ui-d4 .d4-cj-apicard .d4-scard-acts > .d4-btn > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-cj-apicard .d4-stbl-act > .d4-btn[data-variant="icon"] > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-cj-stack .d4-scard-acts .d4-btn > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-snotif .d4-scard-acts .d4-btn > svg { width: 20px; height: 20px; }
+/* Chave expirada: 0,6 uma vez só, como o protótipo (.s2-cell); a regra comum aplica no .d4-scell e de novo no .d4-scell-t (0,36). */
+.ui-d4 .d4-cj-apicard .d4-stbl tbody tr[data-d4-off] .d4-scell .d4-scell-t { opacity: 1; }
