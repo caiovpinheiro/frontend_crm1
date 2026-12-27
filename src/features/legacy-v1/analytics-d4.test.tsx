@@ -47,7 +47,7 @@ describe("AnalyticsD4", () => {
     expect(onTab).toHaveBeenCalledWith("b");
     const exp = screen.getByRole("button", { name: /Exportar relatório/ });
     expect(exp.getAttribute("aria-disabled")).toBe("true");
-    expect(screen.getByText(/^Exportar relatório: Dado pendente/)).toBeTruthy();
+    expect(screen.getByText(/^Exportar relatório — Dado pendente/)).toBeTruthy();
     expect(exp.getAttribute("title")).toMatch(/^Dado pendente/);
     expect(screen.getByText("Total de negócios")).toBeTruthy();
     expect(screen.getByText("Conversas ativas")).toBeTruthy();

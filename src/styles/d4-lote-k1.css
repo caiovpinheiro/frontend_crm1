@@ -317,6 +317,8 @@
 .ui-d4 .d4-k1-dv-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 4px 12px 12px; }
 .ui-d4 .d4-k1-dv-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
 .ui-d4 .d4-k1-dv-block .border-slate-700 { color: #94a3b8; }
+/* Exemplo de código quebra a linha: sem rolagem lateral que o teclado não alcança. */
+.ui-d4 .d4-k1-dv-block pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ui-d4 .d4-k1-dv-l { margin: 0; color: var(--muted-foreground); font: var(--d-type-label); }
 .ui-d4 .d4-k1-dv-code { padding: 1px 4px; border-radius: 6px; background: var(--d-field); font: 0.75rem/1rem var(--font-mono, ui-monospace, monospace); }
 .ui-d4 .d4-k1-dv-req { color: var(--status-danger-fg); }
@@ -432,7 +434,8 @@
   .ui-d4 .d4-k1-mo-kpis { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-k1-mo-auto { min-height: 44px; }
   .ui-d4 .d4-k1-dv-head { flex-wrap: wrap; }
-  .ui-d4 .d4-k1-dv-sum { flex-basis: 100%; text-align: left; }
+  .ui-d4 .d4-k1-dv-sum { order: 1; flex-basis: 100%; text-align: left; }
+  .ui-d4 .d4-k1-dv-chev { margin-left: auto; }
   .ui-d4 .d4-k1-dv-nav { min-height: 44px; }
   .ui-d4 .d4-k1-lg-bar .d4-sfb { width: 100%; }
   .ui-d4 .d4-k1-lg-bar .d4-search { flex: 1 1 100%; width: 100%; height: 44px; }
@@ -578,11 +581,14 @@
 .ui-d4 .d4-k1-an-sort { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .ui-d4 .d4-k1-an-sort > svg { width: 14px; height: 14px; opacity: 0.45; }
 .ui-d4 .d4-k1-an-sort > svg[data-on] { opacity: 1; }
+/* O botão já tem a seta em ícone: sem a seta de texto da tabela D4. */
+.ui-d4 .d4-stbl.d4-k1-an-team th[aria-sort] > button::after { content: none; }
 .ui-d4 .d4-k1-an-src { display: grid; gap: 20px; min-width: 0; }
-.ui-d4 .d4-k1-an-donut { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 320px); align-items: center; gap: 24px; }
+.ui-d4 .d4-k1-an-donut { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 240px); align-items: center; gap: 24px; }
 .ui-d4 .d4-k1-an-fckpi { margin-bottom: 0; }
 @media (max-width: 767px) {
   .ui-d4 .d4-k1-an-donut { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-k1-an-donut > .d4-k1-an-legend { justify-self: center; width: min(240px, 100%); }
   .ui-d4 .d4-k1-an-sort { min-height: 44px; }
   .ui-d4 .d4-k1-an-page .d4-rp-card-head { flex-wrap: wrap; }
   /* O título fica ao lado do ícone; só os controles do cartão descem de linha. */
@@ -593,5 +599,6 @@
 .ui-d4 .d4-k1-an-page .d4-rp-scope:not(:disabled) { color: var(--foreground); }
 /* Atendimento: a legenda dos quatro indicadores fica sempre ao lado do valor (quebra dentro dela). */
 @media (min-width: 768px) {
+  .ui-d4 .d4-k1-an-inkpi .d4-kpi { align-content: flex-start; }
   .ui-d4 .d4-k1-an-inkpi .d4-kpi-foot { flex: 1 1 0; min-width: 72px; }
 }

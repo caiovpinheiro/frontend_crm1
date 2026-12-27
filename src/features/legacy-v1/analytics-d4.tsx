@@ -90,7 +90,7 @@ export function AnalyticsD4(p: AnalyticsD4Props) {
         />
         {p.exportPending ? (
           <p className="d4-k1-an-why" id="d4-k1-an-why">
-            Exportar relatório: {ANALYTICS_PENDING_EXPORT}
+            Exportar relatório — {ANALYTICS_PENDING_EXPORT}
           </p>
         ) : null}
         <div className="d4-rp-bar">
