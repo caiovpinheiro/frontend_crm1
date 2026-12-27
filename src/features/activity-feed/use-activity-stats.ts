@@ -57,7 +57,15 @@ export type ActivityStatsRange = {
   endDate?: string;
 };
 
-export function useActivityStats(enabled: boolean = true, range?: ActivityStatsRange) {
+/** Erro da consulta, com o status da resposta (403 = perfil sem acesso às estatísticas). */
+export class ActivityStatsError extends Error {
+  constructor(readonly status: number) {
+    super("Falha ao carregar estatísticas");
+  }
+}
+
+/** Chave e chamada de `/api/activity-feed/stats`; falha vira erro. */
+function statsRequest(range?: ActivityStatsRange) {
   const dateFrom = range?.dateFrom;
   const dateTo = range?.dateTo;
   const period = range?.period;
@@ -65,36 +73,61 @@ export function useActivityStats(enabled: boolean = true, range?: ActivityStatsR
   const startDate = custom ? range?.startDate : undefined;
   const endDate = custom ? range?.endDate : undefined;
 
-  return useQuery<ActivityStats>({
-    queryKey: [
-      "activity-feed-stats",
+  return {
+    hasFilters: Boolean(dateFrom || dateTo || period),
+    key: [
       dateFrom ?? null,
       dateTo ?? null,
       ...(period ? [period, startDate ?? null, endDate ?? null] : []),
     ],
+    fetchStats: async (): Promise<ActivityStats> => {
+      const sp = new URLSearchParams();
+      if (dateFrom) sp.set("dateFrom", dateFrom);
+      if (dateTo) sp.set("dateTo", dateTo);
+      if (period) sp.set("period", period);
+      if (startDate) sp.set("startDate", startDate);
+      if (endDate) sp.set("endDate", endDate);
+      const qs = sp.toString();
+      const res = await fetch(
+        apiUrl(`/api/activity-feed/stats${qs ? `?${qs}` : ""}`),
+        { credentials: "include" },
+      );
+      if (!res.ok) throw new ActivityStatsError(res.status);
+      const data = (await res.json()) as ActivityStats;
+      // Resposta sem os totais é falha, não "sem dados".
+      if (typeof data?.totals?.total !== "number") throw new ActivityStatsError(res.status);
+      return data;
+    },
+  };
+}
+
+/** Tela de Logs: só o que a API devolve, sem números de exemplo. */
+export function useLogsActivityStats(enabled: boolean = true, range?: ActivityStatsRange) {
+  const { key, fetchStats } = statsRequest(range);
+  return useQuery<ActivityStats>({
+    queryKey: ["activity-feed-stats", "logs", ...key],
+    enabled,
+    queryFn: fetchStats,
+    staleTime: 60_000,
+  });
+}
+
+/** Cards de evento do Dashboard (ainda com os números de exemplo de `mock-stats.ts`). */
+export function useActivityStats(enabled: boolean = true, range?: ActivityStatsRange) {
+  const { key, hasFilters, fetchStats } = statsRequest(range);
+  return useQuery<ActivityStats>({
+    queryKey: ["activity-feed-stats", ...key],
     enabled,
     queryFn: async () => {
       if (isPageMockMode()) {
         return MOCK_ACTIVITY_STATS;
       }
       try {
-        const sp = new URLSearchParams();
-        if (dateFrom) sp.set("dateFrom", dateFrom);
-        if (dateTo) sp.set("dateTo", dateTo);
-        if (period) sp.set("period", period);
-        if (startDate) sp.set("startDate", startDate);
-        if (endDate) sp.set("endDate", endDate);
-        const qs = sp.toString();
-        const res = await fetch(
-          apiUrl(`/api/activity-feed/stats${qs ? `?${qs}` : ""}`),
-          { credentials: "include" },
-        );
-        if (!res.ok) throw new Error("Falha ao carregar estatísticas");
-        const data = (await res.json()) as ActivityStats;
+        const data = await fetchStats();
         if (
           shouldAutoDemoEmpty({
             realCount: data.totals.total,
-            hasFilters: Boolean(dateFrom || dateTo || period),
+            hasFilters,
             isLoading: false,
           })
         ) {

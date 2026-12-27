@@ -40,7 +40,6 @@ import { D4Avatar, D4MenuPopup, D4State } from "@/components/crm/d4";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
 import { Skeleton } from "@/components/ui/skeleton";
 import { callDayLabel } from "@/features/softphone/components/calls-d4";
-import { MOCK_ACTIVITY_STATS } from "@/features/activity-feed/mock-stats";
 
 export const LOGS_PENDING_EXPORT = "Dado pendente: a exportação de Logs ainda não existe";
 /** Selo único no topo do menu Exportar. */
@@ -70,17 +69,6 @@ export const LOGS_VERB_D4: Record<string, string> = {
   CONTACT_TAG_REMOVED: "removeu uma tag de",
   CONTACT_OWNER_CHANGED: "mudou o responsável de",
 };
-
-/**
- * Estatísticas que a D4 pode mostrar. `useActivityStats` devolve `MOCK_ACTIVITY_STATS` quando a API falha
- * ou volta vazia, inclusive em produção; fora da prévia esse retorno não aparece (undefined).
- */
-export function logsStatsForD4<T>(stats: T | undefined, previewMode: boolean): T | undefined {
-  if (!stats) return undefined;
-  if (previewMode) return stats;
-  const mock = stats === (MOCK_ACTIVITY_STATS as unknown) || JSON.stringify(stats) === JSON.stringify(MOCK_ACTIVITY_STATS);
-  return mock ? undefined : stats;
-}
 
 export type LogsPeriodKey = "today" | "yesterday" | "last_7" | "last_30";
 

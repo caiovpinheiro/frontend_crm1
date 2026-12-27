@@ -6,6 +6,7 @@
  * Nenhuma tela da interface atual importa daqui; cada tela passa a usar estas
  * peças quando for portada para a D4.
  */
+export { D4SaveBar } from "./d4-save-bar";
 export {
   D4Avatar,
   D4ChannelChip,

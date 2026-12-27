@@ -278,7 +278,7 @@
 .ui-d4 .d4-callout > svg { width: 18px; height: 18px; flex: none; margin-top: 1px; color: var(--d4-t-fg, var(--status-info-fg)); }
 .ui-d4 .d4-callout > div { min-width: 0; }
 .ui-d4 .d4-callout-title { margin: 0; font: 600 0.875rem/1.25rem var(--font-sans); color: color-mix(in oklab, var(--d4-t-fg, var(--status-info-fg)) 85%, var(--foreground)); }
-.ui-d4 .d4-callout-text { margin: 0; color: var(--foreground); overflow-wrap: anywhere; }
+.ui-d4 .d4-callout-text { margin: 0; color: var(--foreground); font: var(--d-type-body); overflow-wrap: anywhere; } /* protótipo .callout-text: 14/20 também dentro de janela (o corpo da janela é 16px) */
 
 /* ═══ Corpo do painel do negócio: abas, Perfil/Produto e blocos (d4.html .tabs/.tab, .seg, .blk) ═══ */
 /* As partes do painel atual ganham data-d4-part (sem efeito fora da D4). */
