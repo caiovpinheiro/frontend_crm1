@@ -42,7 +42,8 @@ function fromMeta(m: PipelineLossMeta): Draft {
   return {
     required: Boolean(m.lossReasonRequired),
     allowOther: m.lossReasonAllowOther !== false,
-    list: m.reasons.map((r) => ({ key: r.id, id: r.id, label: r.label })),
+    // a prévia (e uma API antiga) pode mandar o funil sem `reasons`
+    list: (Array.isArray(m.reasons) ? m.reasons : []).map((r) => ({ key: r.id, id: r.id, label: r.label })),
   };
 }
 function sameDraft(a: Draft, b: Draft) {
