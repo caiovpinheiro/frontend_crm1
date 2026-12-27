@@ -1313,3 +1313,32 @@ test("Configurações › Motivos de perda: tela própria na D4, Funil na cláss
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Configurações: Tabulações e Contas de e-mail e suas janelas", async ({ page, ui, pageErrors }) => {
+  test.skip(ui !== "d4", "telas da nova interface");
+  test.setTimeout(120_000);
+  await page.goto("/settings/tabulations");
+  await expect(page.getByRole("heading", { name: "Tabulações", level: 2 })).toBeVisible();
+  await page.getByRole("button", { name: "Nova tabulação" }).first().click();
+  const nova = page.getByRole("dialog", { name: "Nova tabulação" });
+  await nova.getByRole("button", { name: "Adicionar subnível" }).click();
+  await expect(nova.getByLabel("Nome do subnível 1, nível 2")).toBeVisible();
+  await expect(nova.getByRole("button", { name: "Criar tabulação" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Descartar" }).click();
+  await page.getByRole("button", { name: "Dashboard", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Dashboard de tabulações" })).toBeVisible();
+
+  await page.goto("/settings/email-accounts");
+  await expect(page.getByText("vendas@example.com").first()).toBeVisible();
+  await page.getByRole("button", { name: "Editar vendas@example.com" }).click();
+  const editar = page.getByRole("dialog", { name: "Editar conta de e-mail" });
+  await expect(editar.getByLabel("Servidor IMAP")).toHaveValue("imap.example.com");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Mais ações de vendas@example.com" }).click();
+  await page.getByRole("menuitem", { name: "Desconectar" }).click();
+  await expect(page.getByRole("alertdialog")).toContainText("A caixa original no servidor não é afetada.");
+  await page.getByRole("button", { name: "Cancelar" }).click();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  expect(pageErrors).toEqual([]);
+});
