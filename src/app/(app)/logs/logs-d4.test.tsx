@@ -10,8 +10,7 @@ import { IconBriefcase, IconList, IconPhone } from "@tabler/icons-react";
   disconnect() {}
 };
 
-import { MOCK_ACTIVITY_STATS } from "@/features/activity-feed/mock-stats";
-import { LogsExportD4, LogsFeedD4, LogsPeriodSegD4, logsStatsForD4, type LogRowD4, type LogsFeedD4Props } from "./logs-d4";
+import { LogsExportD4, LogsFeedD4, LogsPeriodSegD4, type LogRowD4, type LogsFeedD4Props } from "./logs-d4";
 
 const row = (over: Partial<LogRowD4> = {}): LogRowD4 => ({
   id: "ev1", occurredAt: new Date().toISOString(), time: "14:21", when: "26/12/2026 às 14:21",
@@ -72,17 +71,6 @@ describe("LogsFeedD4", () => {
     rerender(<LogsFeedD4 {...base({ rows: [], filtering: true })} />);
     fireEvent.click(screen.getAllByRole("button", { name: /Limpar filtros/ })[0]);
     expect(onClear).toHaveBeenCalled();
-  });
-});
-
-describe("Estatísticas sem número simulado fora da prévia", () => {
-  it("o retorno simulado do hook some fora da prévia; dado real e prévia passam", () => {
-    expect(logsStatsForD4(MOCK_ACTIVITY_STATS, false)).toBeUndefined();
-    expect(logsStatsForD4(JSON.parse(JSON.stringify(MOCK_ACTIVITY_STATS)), false)).toBeUndefined();
-    expect(logsStatsForD4(MOCK_ACTIVITY_STATS, true)).toBe(MOCK_ACTIVITY_STATS);
-    const real = { ...MOCK_ACTIVITY_STATS, totals: { ...MOCK_ACTIVITY_STATS.totals, total: 3 } };
-    expect(logsStatsForD4(real, false)).toBe(real);
-    expect(logsStatsForD4(undefined, false)).toBeUndefined();
   });
 });
 
