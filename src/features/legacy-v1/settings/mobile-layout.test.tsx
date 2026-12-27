@@ -16,7 +16,7 @@ import { MobileLayoutClientPage } from "./mobile-layout";
 const SALVO = {
   bottomNav: ["inbox", "reports", "team-chat"],
   enabled: ["inbox", "reports", "team-chat", "tasks"],
-  startRoute: "/dashboard",
+  startRoute: "/inbox",
   brandColor: null,
   version: 3,
 };
@@ -69,6 +69,9 @@ describe("Configurações › App Mobile a 1440", () => {
     const corpo = JSON.parse(String(chamadas("PUT")[0][1]?.body));
     expect(corpo.bottomNav).toEqual(["inbox", "team-chat"]);
     expect([...corpo.enabled].sort()).toEqual([...SALVO.enabled].sort());
+    // A tela inicial gravada volta no salvamento; a cor da marca não é enviada.
+    expect(corpo.startRoute).toBe("/inbox");
+    expect("brandColor" in corpo).toBe(false);
     await screen.findByText("Salvo");
   });
 

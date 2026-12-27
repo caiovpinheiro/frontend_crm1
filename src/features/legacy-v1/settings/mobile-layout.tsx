@@ -81,6 +81,7 @@ export function MobileLayoutClientPage() {
     mutationFn: async (payload: {
       bottomNav: MobileModuleId[];
       enabled: MobileModuleId[];
+      startRoute: string;
     }) => {
       const res = await fetch(apiUrl("/api/mobile-layout"), {
         method: "PUT",
@@ -182,7 +183,9 @@ export function MobileLayoutClientPage() {
   function save() {
     const enabled = draft.filter((d) => d.enabled).map((d) => d.id);
     const bottomNav = orderedBottomNav.map((d) => d.id);
-    saveMutation.mutate({ bottomNav, enabled });
+    if (!config) return;
+    // A tela inicial vai como veio: sem ela o salvamento a troca pelo Dashboard.
+    saveMutation.mutate({ bottomNav, enabled, startRoute: config.startRoute });
   }
 
   // Só edita e salva com o layout salvo na tela (carregado e já copiado para o draft).

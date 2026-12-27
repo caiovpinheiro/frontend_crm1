@@ -103,6 +103,8 @@ export function useSavedMobileLayout() {
     queryFn: () => fetchMobileLayout({ strict: true }),
     gcTime: 0,
     refetchOnWindowFocus: false,
+    // A rede cair e voltar no meio da edição não pode trocar o rascunho.
+    refetchOnReconnect: false,
   });
 }
 
