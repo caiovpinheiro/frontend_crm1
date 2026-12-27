@@ -19,6 +19,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { TabulationsDashboard } from "./tabulations-dashboard";
+import { NewTabulationD4, TabulationsD4 } from "./tabulations-d4";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
@@ -567,21 +568,106 @@ function TabulationsBody() {
     [importCsv.isPending, tree, view],
   );
 
+  // Nova interface: busca e ações ficam no cartão; na barra, só a troca de visão.
+  const viewSwitchD4 = useMemo(
+    () => (
+      <div className="d4-seg" role="group" aria-label="Visão de tabulações">
+        <button type="button" className="d4-seg-item" aria-pressed={view === "tree"} onClick={() => setView("tree")}>
+          Árvore
+        </button>
+        <button
+          type="button"
+          className="d4-seg-item"
+          aria-pressed={view === "dashboard"}
+          onClick={() => setView("dashboard")}
+        >
+          Dashboard
+        </button>
+      </div>
+    ),
+    [view],
+  );
+
   useEffect(() => {
     if (!slots) return;
+    if (d4) {
+      slots.setTitleAccessory(viewSwitchD4);
+      return () => slots.setTitleAccessory(null);
+    }
     slots.setCenter(view === "tree" ? centerNode : null);
     slots.setActions(actionsNode);
     return () => {
       slots.setCenter(null);
       slots.setActions(null);
     };
-  }, [slots, centerNode, actionsNode, view]);
+  }, [slots, centerNode, actionsNode, view, d4, viewSwitchD4]);
 
   if (view === "dashboard") {
     return (
-      <div className="flex w-full min-w-0 flex-col gap-4 px-1 pb-8">
+      <div className={d4 ? "w-full min-w-0 pb-8" : "flex w-full min-w-0 flex-col gap-4 px-1 pb-8"}>
         <TabulationsDashboard />
       </div>
+    );
+  }
+
+  if (d4) {
+    // Na clássica estas falhas passam caladas; aqui a pessoa é avisada.
+    const warn = { onError: (e: Error) => toast.error(e.message) };
+    return (
+      <>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".csv,text/csv"
+          className="hidden"
+          aria-label="Arquivo CSV de tabulações"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) handleImportFile(f);
+            e.target.value = "";
+          }}
+        />
+        <TabulationsD4
+          departments={departments}
+          departmentsLoading={departmentsQuery.isLoading}
+          departmentsError={departmentsQuery.isError ? departmentsQuery.error : null}
+          onRetryDepartments={() => void departmentsQuery.refetch()}
+          departmentId={effectiveDeptId}
+          onDepartment={setDepartmentId}
+          tree={filteredTree}
+          loading={treeQuery.isLoading}
+          error={treeQuery.isError ? treeQuery.error : null}
+          onRetry={() => void treeQuery.refetch()}
+          refreshing={treeQuery.isFetching}
+          counts={{ total: nodeCount, active: activeCount, leaves: leafCount }}
+          search={search}
+          onSearch={setSearch}
+          requireOnClose={requireOnClose}
+          requirePending={toggleRequire.isPending}
+          onRequire={(v) => toggleRequire.mutate(v, warn)}
+          leaves={leaves}
+          autoCloseId={autoCloseTabulationId}
+          autoClosePending={setAutoClose.isPending}
+          onAutoClose={(v) => setAutoClose.mutate(v)}
+          importing={importCsv.isPending}
+          onImport={() => fileRef.current?.click()}
+          onExport={handleExport}
+          onNew={() => setNewOpen(true)}
+          onCreate={(parentId, name) => createNode.mutate({ parentId, name }, warn)}
+          onRename={(id, name) => updateNode.mutate({ id, name }, warn)}
+          onToggleActive={(id, active) => updateNode.mutate({ id, active }, warn)}
+          onDelete={(id) =>
+            deleteNode.mutate(id, { ...warn, onSuccess: () => toast.success("Tabulação removida.") })
+          }
+        />
+        <NewTabulationModal
+          open={newOpen}
+          onOpenChange={setNewOpen}
+          departmentId={effectiveDeptId}
+          departmentName={selectedDept?.name ?? null}
+          onCreated={() => qc.invalidateQueries({ queryKey: tabulationsQueryKey(effectiveDeptId) })}
+        />
+      </>
     );
   }
 
@@ -816,6 +902,7 @@ export function NewTabulationModal({
   departmentName: string | null;
   onCreated: () => void;
 }) {
+  const d4 = useUiD4Active();
   const [rootName, setRootName] = useState("");
   const [children, setChildren] = useState<DraftNode[]>([]);
   const [saving, setSaving] = useState(false);
@@ -846,6 +933,25 @@ export function NewTabulationModal({
       setSaving(false);
     }
   };
+
+  if (d4) {
+    return (
+      <NewTabulationD4
+        open={open}
+        onOpenChange={onOpenChange}
+        enabled={!!departmentId}
+        departmentName={departmentName}
+        rootName={rootName}
+        onRootName={setRootName}
+        nodes={children}
+        onNodes={setChildren}
+        makeNode={makeDraftNode}
+        saving={saving}
+        canSave={canSave}
+        onSave={() => void handleSave()}
+      />
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
