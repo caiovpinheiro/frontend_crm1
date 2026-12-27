@@ -379,7 +379,7 @@ export function ExpedienteTab({
             />
           ) : (
             <div className="d4-stbl-wrap">
-              <table className="d4-stbl d4-sched" aria-label="Expediente dos agentes">
+              <table className="d4-stbl d4-sched d4-cj-tbl" aria-label="Expediente dos agentes">
                 <thead>
                   <tr>
                     <D4SortTh label="Agente" dir={dirFor("name")} onSort={() => toggleSort("name")} />
@@ -416,7 +416,7 @@ export function ExpedienteTab({
                             </div>
                           </div>
                         </td>
-                        <td>
+                        <td data-label="Status">
                           <button
                             type="button"
                             className="d4-sched-status"
@@ -428,7 +428,7 @@ export function ExpedienteTab({
                             <D4Badge tone={tone}>{STATUS_LABELS[status]}</D4Badge>
                           </button>
                         </td>
-                        <td>
+                        <td data-label="Ligações WhatsApp">
                           <button
                             type="button"
                             role="switch"
@@ -442,10 +442,10 @@ export function ExpedienteTab({
                             }
                           />
                         </td>
-                        <td className="d4-num">
+                        <td data-label="Expediente" className="d4-num">
                           {sched ? `${sched.startTime} – ${sched.endTime}` : <span className="d4-meta">—</span>}
                         </td>
-                        <td>
+                        <td data-label="Dias">
                           {sched && sched.weekdays.length > 0 ? (
                             <span className="d4-meta">
                               {sched.weekdays.length} {sched.weekdays.length === 1 ? "dia" : "dias"}

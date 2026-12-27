@@ -20,6 +20,7 @@ import { UserAvatar } from "@/components/crm/user-avatar";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { TEAM_USERS_QUERY_PREFIX } from "@/features/shared/queries/team-users";
 import { cn } from "@/lib/utils";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 import { RevokeUserSessionsButton } from "./revoke-user-sessions-button";
 
@@ -48,11 +49,14 @@ export function EditUserDialog({
   roleOptions,
   roleId,
   onOpenChange,
+  extra,
 }: {
   user: EditUserTarget | null;
   roleOptions: RoleOption[];
   roleId?: string;
   onOpenChange: (open: boolean) => void;
+  /** Nova interface: o que saiu da linha da tabela (ex.: telefonia), depois da Função. */
+  extra?: React.ReactNode;
 }) {
   const qc = useQueryClient();
   const { data: session, update } = useSession();
@@ -60,6 +64,7 @@ export function EditUserDialog({
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [phone, setPhone] = React.useState("");
+  const d4 = useUiD4Active();
   const [avatarUrl, setAvatarUrl] = React.useState<string | null>(null);
   const [editRoleId, setEditRoleId] = React.useState<string | undefined>(undefined);
   const [showPresets, setShowPresets] = React.useState(false);
@@ -238,7 +243,11 @@ export function EditUserDialog({
               <button
                 type="button"
                 onClick={() => setShowPresets((v) => !v)}
-                className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--brand-primary)]/40 hover:text-[var(--text-primary)]"
+                className={
+                  d4
+                    ? "d4-btn d4-btn-sm d4-cj-btn-soft mt-2"
+                    : "mt-2 inline-flex items-center gap-1.5 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition-colors hover:border-[var(--brand-primary)]/40 hover:text-[var(--text-primary)]"
+                }
               >
                 <IconSparkles className="size-3.5" />
                 {showPresets ? "Ocultar avatares" : "Escolher um avatar"}
@@ -306,7 +315,12 @@ export function EditUserDialog({
             <label htmlFor="edit-user-phone" className="text-sm font-medium">
               Telefone
             </label>
-            <div className="flex h-11 items-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] px-3 focus-within:ring-2 focus-within:ring-[var(--color-primary)]/30">
+            <div
+              className={cn(
+                "flex h-11 items-center gap-2 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] px-3 focus-within:ring-2 focus-within:ring-[var(--color-primary)]/30",
+                d4 && "d4-cj-phone",
+              )}
+            >
               <span
                 className="inline-flex items-center gap-1 rounded-md bg-[var(--glass-bg-subtle)] px-2 py-1 text-xs font-bold text-[var(--text-muted)]"
                 aria-hidden
@@ -335,6 +349,8 @@ export function EditUserDialog({
               triggerClassName="w-full"
             />
           </div>
+
+          {extra}
 
           {user ? <RevokeUserSessionsButton userId={user.id} userName={user.name} /> : null}
         </div>

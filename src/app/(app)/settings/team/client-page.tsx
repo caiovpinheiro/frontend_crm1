@@ -7,12 +7,13 @@ import {
   IconMail,
   IconPencil,
   IconPlus,
+  IconSend,
   IconShield,
   IconTrash,
   IconUserPlus,
   IconUsers,
 } from "@tabler/icons-react";
-import { IconEye as Eye, IconEyeOff as EyeOff, IconKey as KeyRound, IconLoader2 as Loader2, IconTrash as Trash2 } from "@tabler/icons-react";
+import { IconChevronLeft, IconEye as Eye, IconEyeOff as EyeOff, IconKey as KeyRound, IconLoader2 as Loader2, IconTrash as Trash2 } from "@tabler/icons-react";
 import { useSession } from "next-auth/react";
 import * as React from "react";
 import { toast } from "sonner";
@@ -79,6 +80,7 @@ import {
 } from "@/features/telephony/telephony-toggle";
 import { EditUserDialog } from "./edit-user-dialog";
 import { TeamUsersD4 } from "./team-users-d4";
+import { D4Select } from "@/components/crm/d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 type UserRole = "ADMIN" | "MANAGER" | "MEMBER";
@@ -95,9 +97,24 @@ type UserRow = {
   assignedRoles?: AssignedRole[];
   /** Status da telefonia (backend novo; null = sem telefonia/sem permissão). */
   telephony?: TelephonyStatus | null;
+  /** Presença de uso do CRM (nova interface: bolinha e "Último acesso"). */
+  systemOnline?: boolean;
+  lastSeenAt?: string | null;
 };
 
 type CrmPermissionDraft = Record<CrmActionKey, boolean>;
+
+/** Nova interface: nome em português do papel de acesso (User.role). */
+/** Convite (nova interface): o protótipo escolhe a equipe, a API de convite ainda não. */
+const PENDING_TEAM = "o convite ainda não define a equipe (departamento) da pessoa.";
+
+const ACCESS_ROLE_LABEL: Record<string, string> = {
+  ADMIN: "Administrador",
+  MANAGER: "Gerente",
+  MEMBER: "Atendente",
+  AGENT: "Atendente",
+  OWNER: "Proprietário",
+};
 
 const DEFAULT_PER_PAGE = 25;
 
@@ -591,9 +608,22 @@ function TeamContent() {
   const headerSlots = useSettingsHeaderSlots();
   React.useEffect(() => {
     if (!headerSlots) return;
-    headerSlots.setTitleAccessory(segmentedControl);
+    // Nova interface: sem abas; Expediente e Departamentos abrem pelo ⋯ do
+    // cartão e voltam por "← Usuários".
+    headerSlots.setTitleAccessory(
+      d4 ? (
+        activeTab === 0 ? null : (
+          <button type="button" className="d4-btn" data-variant="ghost" onClick={() => setActiveTab(0)}>
+            <IconChevronLeft aria-hidden />
+            Usuários
+          </button>
+        )
+      ) : (
+        segmentedControl
+      ),
+    );
     return () => headerSlots.setTitleAccessory(null);
-  }, [headerSlots, segmentedControl]);
+  }, [headerSlots, segmentedControl, d4, activeTab]);
 
   const editFnRole = editTarget
     ? userFunctionRole(editTarget, adminRole?.id)
@@ -609,10 +639,34 @@ function TeamContent() {
     return baseRoleOptions;
   }, [editFnRole, baseRoleOptions]);
 
+  const inviteRoleField = (
+      <div className="grid gap-1.5">
+        <span className="text-sm font-medium">Função</span>
+        <DropdownGlass
+          options={baseRoleOptions}
+          value={inviteRoleId || undefined}
+          placeholder="Selecione a função"
+          onValueChange={(next) => setInviteRoleId(next)}
+          matchTriggerWidth
+          triggerClassName="w-full"
+        />
+        {d4 ? (
+          <p className="d4-shint">Os papéis de Permissões, além de Administrador.</p>
+        ) : (
+          <p className="text-[11px] text-[var(--text-muted)]">
+            Lista os papéis de <strong>Permissões</strong> (Gestor, Operador
+            e roles personalizadas), além de Administrador.
+          </p>
+        )}
+      </div>
+  );
+
   const actionsNode = React.useMemo(
     () => (
       <div className="flex shrink-0 items-center gap-2">
         {activeTab === 0 && !d4 ? <ViewToggle value={view} onChange={setView} /> : null}
+        {/* Nova interface: o "Convidar" fica no cabeçalho do cartão (protótipo). */}
+        {activeTab === 0 && d4 ? null : (
         <PageActionsMenu
           aria-label="Ações da equipe"
           items={
@@ -635,6 +689,7 @@ function TeamContent() {
                 ]
           }
         />
+        )}
       </div>
     ),
     [activeTab, view, d4],
@@ -647,7 +702,7 @@ function TeamContent() {
           (com o segmented control injetado via tabsSlot) — nunca os dois
           ao mesmo tempo, evitando disputa pelos slots do shell. */}
       {activeTab !== 2 && (
-        <TeamHeaderSlots center={searchNode} actions={actionsNode} />
+        <TeamHeaderSlots center={d4 && activeTab === 0 ? null : searchNode} actions={d4 && activeTab === 0 ? null : actionsNode} />
       )}
       {activeTab === 2 ? (
         <DepartmentsTab />
@@ -685,44 +740,13 @@ function TeamContent() {
           onBulkDelete={() => setBulkDeleteOpen(true)}
           dirFor={dirFor}
           onSort={toggleSort}
+          // Papel = o papel de acesso do CRM (o mesmo que conta os administradores);
+          // a Função fica na janela de editar.
           roleLabel={(id) => {
-            const u = usersById.get(id);
-            return (u && userFunctionRole(u, adminRole?.id)?.name) ?? "Sem função";
+            const r = usersById.get(id)?.role as string | undefined;
+            return (r && ACCESS_ROLE_LABEL[r]) ?? r ?? "—";
           }}
-          renderRole={(id) => {
-            const u = usersById.get(id);
-            if (!u) return null;
-            const fnRole = userFunctionRole(u, adminRole?.id);
-            const rowOptions =
-              fnRole && fnRole.id !== "__admin__" && !baseRoleOptions.some((o) => o.value === fnRole.id)
-                ? [{ value: fnRole.id, label: fnRole.name }, ...baseRoleOptions]
-                : baseRoleOptions;
-            return (
-              <DropdownGlass
-                options={rowOptions}
-                value={fnRole && fnRole.id !== "__admin__" ? fnRole.id : undefined}
-                placeholder="Definir função"
-                menuLabel={`Função de ${u.name}`}
-                onValueChange={(next) => {
-                  if (fnRole && next === fnRole.id) return;
-                  setPrimaryRole.mutate({ id: u.id, roleId: next });
-                }}
-                disabled={setPrimaryRole.isPending}
-                matchTriggerWidth={false}
-                triggerClassName="w-full min-w-0"
-              />
-            );
-          }}
-          renderTelephony={(id) => {
-            const u = usersById.get(id);
-            if (!u) return null;
-            return (
-              <TelephonyToggle
-                userId={u.id}
-                telephony={listHasTelephony ? (u.telephony ?? null) : undefined}
-              />
-            );
-          }}
+          isAdminUser={(id) => usersById.get(id)?.role === "ADMIN"}
           onEdit={(id) => {
             const u = usersById.get(id);
             if (u) setEditTarget(u);
@@ -736,8 +760,11 @@ function TeamContent() {
             if (u) setDeleteTarget(u);
           }}
           error={isError && error instanceof Error ? error.message : null}
+          toolbar={searchNode}
+          onOpenSchedules={() => setActiveTab(1)}
+          onOpenDepartments={canManageDepartments ? () => setActiveTab(2) : undefined}
           footer={
-            isDesktop && filtered.length > 0 ? (
+            isDesktop && lastPage > 1 ? (
               <PaginationGlass
                 variant="d4"
                 total={total}
@@ -1042,6 +1069,18 @@ function TeamContent() {
         onOpenChange={(open) => {
           if (!open) setEditTarget(null);
         }}
+        // Nova interface: a telefonia saiu da linha da tabela e fica aqui.
+        extra={
+          d4 && isAdmin && editTarget ? (
+            <div className="d4-cj-tel">
+              <span className="text-sm font-medium">Telefonia</span>
+              <TelephonyToggle
+                userId={editTarget.id}
+                telephony={listHasTelephony ? (editTarget.telephony ?? null) : undefined}
+              />
+            </div>
+          ) : undefined
+        }
       />
 
       {/* ─── Dialog: criar usuário ─── */}
@@ -1049,9 +1088,13 @@ function TeamContent() {
         open={inviteOpen}
         onOpenChange={setInviteOpen}
         busy={invite.isPending}
-        size="lg"
-        title="Convidar membro"
-        description="Enviamos um e-mail com o link para criar a senha. O usuário só entra depois de aceitar o convite."
+        size={d4 ? "md" : "lg"}
+        title={d4 ? "Convidar usuário" : "Convidar membro"}
+        description={
+          d4
+            ? "A pessoa recebe um e-mail para criar a senha e só entra depois de aceitar."
+            : "Enviamos um e-mail com o link para criar a senha. O usuário só entra depois de aceitar o convite."
+        }
         footer={
           <>
             <ButtonGlass type="button" variant="glass" onClick={() => setInviteOpen(false)}>Cancelar</ButtonGlass>
@@ -1061,6 +1104,7 @@ function TeamContent() {
               disabled={invite.isPending || !inviteName.trim() || !inviteEmail.trim()}
               onClick={() => invite.mutate()}
             >
+              {d4 && !invite.isPending ? <IconSend size={16} aria-hidden /> : null}
               {invite.isPending ? "Enviando…" : "Enviar convite"}
             </ButtonGlass>
           </>
@@ -1092,66 +1136,87 @@ function TeamContent() {
                 autoComplete="email"
               />
             </div>
-            <div className="grid gap-1.5">
-              <span className="text-sm font-medium">Função</span>
-              <DropdownGlass
-                options={baseRoleOptions}
-                value={inviteRoleId || undefined}
-                placeholder="Selecione a função"
-                onValueChange={(next) => setInviteRoleId(next)}
-                matchTriggerWidth
-                triggerClassName="w-full"
-              />
-              <p className="text-[11px] text-[var(--text-muted)]">
-                Lista os papéis de <strong>Permissões</strong> (Gestor, Operador
-                e roles personalizadas), além de Administrador.
-              </p>
-            </div>
-            <GlassCard variant="overlay" className="grid gap-2 p-3">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Permissões iniciais</span>
-                {inviteIsAdmin ? (
-                  <span className="text-[11px] font-semibold uppercase text-[var(--color-warn)]">
-                    Admin · tudo liberado
+            {d4 ? (
+              <div className="d4-sform-2">
+                {inviteRoleField}
+                <div className="d4-sfld">
+                  <label htmlFor="invite-team-d4">Equipe</label>
+                  <span title={`Dado pendente: ${PENDING_TEAM}`}>
+                    <D4Select id="invite-team-d4" options={[]} placeholder="Dado pendente" disabled className="w-full" />
                   </span>
-                ) : (
-                  <span className="text-[11px] text-[var(--text-muted)]">
-                    Editáveis depois em Configurações → Permissões
-                  </span>
-                )}
+                </div>
               </div>
-              <div className="grid gap-1.5">
-                {CRM_ACTION_KEYS.map((action) => {
-                  const checked =
-                    inviteIsAdmin ? true : invitePermissions[action];
-                  return (
-                    <label
-                      key={action}
-                      className={cn(
-                        "flex items-center justify-between gap-3 rounded-lg border border-transparent bg-[var(--glass-bg-overlay)] px-3 py-2 text-sm transition-colors",
-                        !inviteIsAdmin && "hover:border-[var(--glass-border)]",
-                      )}
-                    >
-                      <span className="min-w-0 truncate text-[var(--text-primary)]">
-                        {CRM_ACTION_LABELS[action]}
-                      </span>
-                      <SwitchGlass
-                        size="sm"
-                        checked={checked}
-                        disabled={inviteIsAdmin}
-                        onChange={() =>
-                          setInvitePermissions((prev) => ({
-                            ...prev,
-                            [action]: !prev[action],
-                          }))
-                        }
-                        aria-label={CRM_ACTION_LABELS[action]}
-                      />
-                    </label>
-                  );
-                })}
-              </div>
-            </GlassCard>
+            ) : (
+              inviteRoleField
+            )}
+            {d4 ? (
+              <fieldset className="d4-cj-dlgset">
+                <legend>Permissões iniciais</legend>
+                <p className="d4-shint">
+                  {inviteIsAdmin ? "Administrador: tudo liberado." : "Dá para mudar depois em Permissões."}
+                </p>
+                {CRM_ACTION_KEYS.map((action) => (
+                  <div key={action} className="d4-sopt d4-cj-dlgopt">
+                    <span className="d4-sopt-title">{CRM_ACTION_LABELS[action]}</span>
+                    <button
+                      type="button"
+                      role="switch"
+                      className="d4-sw"
+                      aria-label={CRM_ACTION_LABELS[action]}
+                      aria-checked={inviteIsAdmin ? true : invitePermissions[action]}
+                      disabled={inviteIsAdmin}
+                      onClick={() => setInvitePermissions((prev) => ({ ...prev, [action]: !prev[action] }))}
+                    />
+                  </div>
+                ))}
+              </fieldset>
+            ) : (
+              <GlassCard variant="overlay" className="grid gap-2 p-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium">Permissões iniciais</span>
+                  {inviteIsAdmin ? (
+                    <span className="text-[11px] font-semibold uppercase text-[var(--color-warn)]">
+                      Admin · tudo liberado
+                    </span>
+                  ) : (
+                    <span className="text-[11px] text-[var(--text-muted)]">
+                      Editáveis depois em Configurações → Permissões
+                    </span>
+                  )}
+                </div>
+                <div className="grid gap-1.5">
+                  {CRM_ACTION_KEYS.map((action) => {
+                    const checked =
+                      inviteIsAdmin ? true : invitePermissions[action];
+                    return (
+                      <label
+                        key={action}
+                        className={cn(
+                          "flex items-center justify-between gap-3 rounded-lg border border-transparent bg-[var(--glass-bg-overlay)] px-3 py-2 text-sm transition-colors",
+                          !inviteIsAdmin && "hover:border-[var(--glass-border)]",
+                        )}
+                      >
+                        <span className="min-w-0 truncate text-[var(--text-primary)]">
+                          {CRM_ACTION_LABELS[action]}
+                        </span>
+                        <SwitchGlass
+                          size="sm"
+                          checked={checked}
+                          disabled={inviteIsAdmin}
+                          onChange={() =>
+                            setInvitePermissions((prev) => ({
+                              ...prev,
+                              [action]: !prev[action],
+                            }))
+                          }
+                          aria-label={CRM_ACTION_LABELS[action]}
+                        />
+                      </label>
+                    );
+                  })}
+                </div>
+              </GlassCard>
+            )}
           {invite.isError && invite.error instanceof Error ? (
             <p className="text-sm text-[var(--color-danger,#e11d48)]">
               {invite.error.message}
