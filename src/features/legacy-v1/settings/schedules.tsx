@@ -736,7 +736,12 @@ export function ExpedienteTab({
               {templateUsers.size === agents.length ? "Limpar" : "Selecionar todos"}
             </button>
           </div>
-          <div className="max-h-[220px] overflow-y-auto rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] p-1.5">
+          <div
+            className={cn(
+              "max-h-[220px] overflow-y-auto rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] p-1.5",
+              d4 && "d4-cj-fieldbox",
+            )}
+          >
             {agents.map((a) => (
               <label
                 key={a.id}
@@ -760,7 +765,13 @@ export function ExpedienteTab({
             ))}
           </div>
           <p className="font-body text-[11px] text-[var(--text-muted)]">
-            {templateUsers.size} usuário(s) selecionado(s).
+            {d4
+              ? templateUsers.size === 0
+                ? "Nenhum usuário selecionado"
+                : templateUsers.size === 1
+                  ? "1 usuário"
+                  : `${templateUsers.size} usuários`
+              : `${templateUsers.size} usuário(s) selecionado(s).`}
           </p>
         </div>
       </ScheduleDialogShell>

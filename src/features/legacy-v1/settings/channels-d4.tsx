@@ -123,7 +123,6 @@ export function ChannelsCardsD4({
         </p>
       }
     >
-      {toolbar ? <div className="d4-cj-cardbar">{toolbar}</div> : null}
       {down ? (
         <D4Callout
           tone="warning"
@@ -144,6 +143,7 @@ export function ChannelsCardsD4({
           Enquanto isso, a Inbox não recebe mensagens deste canal.
         </D4Callout>
       ) : null}
+      {toolbar ? <div className="d4-cj-cardbar">{toolbar}</div> : null}
       {all.length === 0 ? (
         <D4State
           kind="empty"

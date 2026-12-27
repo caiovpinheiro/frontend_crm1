@@ -269,3 +269,18 @@
   .ui-d4 .d4-cj-chfoot > div { flex-direction: column-reverse; align-items: stretch; width: 100%; }
   .ui-d4 .d4-cj-chfoot button { width: 100%; min-height: 48px; justify-content: center; }
 }
+/* Caixa de lista dentro de janela (Expediente › Aplicar a): cinza de campo, sem borda. */
+.ui-d4 .d4-cj-fieldbox { border-color: transparent; background: var(--d-field); }
+/* Interruptor desligado: um só estilo, o do protótipo (.switch: fundo --border-control-hover),
+   no corpo das Configurações e nas janelas (d4-sw e SwitchGlass). */
+.ui-d4 [data-d4-part="sbody"] .d4-sw:not([aria-checked="true"]) { background: var(--border-control-hover); }
+.ui-d4 [data-d4-part="dlg-panel"] .d4-sw:not([aria-checked="true"]) { background: var(--border-control-hover); }
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="gsw"][aria-checked="false"] { background: var(--border-control-hover); border-color: transparent; }
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="gsw"][aria-checked="true"] { background: var(--primary); border-color: transparent; }
+/* Editar usuário: botão da câmera redondo e com fundo sólido. */
+.ui-d4 button.d4-cj-cam { width: 32px; min-width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--card); color: var(--foreground); box-shadow: var(--elev-1); }
+.ui-d4 button.d4-cj-cam:hover { background: var(--d-field); }
+/* Enquadrar foto: a régua do zoom usa o anel de foco da D4, só com teclado. */
+.ui-d4 .d4-cj-crop input[type="range"] { outline: none; box-shadow: none; }
+.ui-d4 .d4-cj-crop input[type="range"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-cj-chdet { align-items: start; }

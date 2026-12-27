@@ -162,7 +162,7 @@ export function EditUserDialog({
         }}
         busy={save.isPending}
         size="md"
-        icon={<IconPencil size={20} className="text-[var(--brand-primary)]" />}
+        icon={d4 ? undefined : <IconPencil size={20} className="text-[var(--brand-primary)]" />}
         title="Editar usuário"
         description={
           user ? (
@@ -188,7 +188,7 @@ export function EditUserDialog({
               disabled={!canSave}
               onClick={() => save.mutate()}
             >
-              {save.isPending ? <Loader2 className="size-4 animate-spin" /> : <IconPencil size={16} />}
+              {save.isPending ? <Loader2 className="size-4 animate-spin" /> : d4 ? null : <IconPencil size={16} />}
               Salvar
             </ButtonGlass>
           </>
@@ -212,6 +212,7 @@ export function EditUserDialog({
                 className={cn(
                   "absolute -bottom-1 -right-1 size-8 rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] text-[var(--text-muted)] shadow-md hover:bg-[var(--glass-bg-subtle)] hover:text-[var(--text-primary)]",
                   uploading && "cursor-wait opacity-80",
+                  d4 && "d4-cj-cam",
                 )}
                 aria-label="Alterar foto de perfil"
               >

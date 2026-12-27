@@ -1235,7 +1235,7 @@ function TeamContent() {
         }}
         busy={updatePassword.isPending}
         size="sm"
-        icon={<KeyRound className="size-5 text-[var(--color-lavender)]" />}
+        icon={d4 ? undefined : <KeyRound className="size-5 text-[var(--color-lavender)]" />}
         title="Trocar senha"
         description={
           passwordTarget ? (
@@ -1263,7 +1263,7 @@ function TeamContent() {
                 updatePassword.mutate({ id: passwordTarget.id, password: newPassword });
               }}
             >
-              {updatePassword.isPending ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" />}
+              {updatePassword.isPending ? <Loader2 className="size-4 animate-spin" /> : d4 ? null : <KeyRound className="size-4" />}
               Salvar nova senha
             </ButtonGlass>
           </>

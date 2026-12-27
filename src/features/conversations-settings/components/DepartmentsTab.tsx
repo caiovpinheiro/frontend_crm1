@@ -185,6 +185,78 @@ function DeptIconBadge({ dept, size = 36 }: { dept: Department; size?: number })
   );
 }
 
+// Grade de ícones e caixa de cores (Novo departamento; Editar departamento na nova interface).
+function DeptIconColorPickers({
+  icon,
+  color,
+  onIcon,
+  onColor,
+}: {
+  icon: string;
+  color: string;
+  onIcon: (name: string) => void;
+  onColor: (c: string) => void;
+}) {
+  return (
+    <>
+          <div>
+            <label className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              Ícone
+            </label>
+            <div className="grid grid-cols-11 gap-1 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] p-2">
+              {DEPT_ICONS.map(({ name: ic, label }) => (
+                <button
+                  key={ic}
+                  type="button"
+                  title={label}
+                  onClick={() => onIcon(ic)}
+                  className={cn(
+                    "flex h-8 w-full items-center justify-center rounded-[var(--radius-sm)] transition-all",
+                    icon === ic
+                      ? "bg-[var(--brand-primary)]/12 ring-1 ring-[var(--brand-primary)]/40"
+                      : "hover:bg-[var(--glass-bg-strong)]",
+                  )}
+                >
+                  <DeptIcon
+                    name={ic}
+                    size={17}
+                    color={icon === ic ? color : undefined}
+                    className={icon === ic ? undefined : "text-[var(--text-muted)]"}
+                  />
+                </button>
+              ))}
+            </div>
+            <p className="mt-1.5 text-center font-body text-[11px] text-[var(--text-muted)]">
+              {DEPT_ICONS.find((i) => i.name === icon)?.label}
+            </p>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              Cor
+            </label>
+            <div className="flex flex-wrap gap-2 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] px-3 py-2.5">
+              {DEPT_COLORS.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => onColor(c)}
+                  className={cn(
+                    "relative size-6 rounded-full transition-all hover:scale-110",
+                    color === c && "scale-110 ring-2 ring-offset-2",
+                  )}
+                  style={{ backgroundColor: c, ...(color === c ? { ringColor: c } : {}) }}
+                  aria-label={c}
+                >
+                  {color === c && <IconCheck size={12} strokeWidth={3} className="absolute inset-0 m-auto text-white" />}
+                </button>
+              ))}
+            </div>
+          </div>
+    </>
+  );
+}
+
 // ─── Create modal ─────────────────────────────────────────────────────────────
 
 export function CreateDepartmentModal({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -211,7 +283,7 @@ export function CreateDepartmentModal({ open, onClose }: { open: boolean; onClos
       onOpenChange={(v) => { if (!v) { reset(); onClose(); } }}
       busy={createMutation.isPending}
       size={d4 ? "md" : "lg"}
-      icon={<DeptIcon name={iconName} size={20} color={color} />}
+      icon={d4 ? undefined : <DeptIcon name={iconName} size={20} color={color} />}
       title="Novo departamento"
       description={name.trim() || undefined}
       footer={
@@ -253,60 +325,7 @@ export function CreateDepartmentModal({ open, onClose }: { open: boolean; onClos
           />
         </div>
 
-        <div>
-          <label className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-            Ícone
-          </label>
-          <div className="grid grid-cols-11 gap-1 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] p-2">
-            {DEPT_ICONS.map(({ name: ic, label }) => (
-              <button
-                key={ic}
-                type="button"
-                title={label}
-                onClick={() => setIconName(ic)}
-                className={cn(
-                  "flex h-8 w-full items-center justify-center rounded-[var(--radius-sm)] transition-all",
-                  iconName === ic
-                    ? "bg-[var(--brand-primary)]/12 ring-1 ring-[var(--brand-primary)]/40"
-                    : "hover:bg-[var(--glass-bg-strong)]",
-                )}
-              >
-                <DeptIcon
-                  name={ic}
-                  size={17}
-                  color={iconName === ic ? color : undefined}
-                  className={iconName === ic ? undefined : "text-[var(--text-muted)]"}
-                />
-              </button>
-            ))}
-          </div>
-          <p className="mt-1.5 text-center font-body text-[11px] text-[var(--text-muted)]">
-            {DEPT_ICONS.find((i) => i.name === iconName)?.label}
-          </p>
-        </div>
-
-        <div>
-          <label className="mb-1.5 block font-display text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-            Cor
-          </label>
-          <div className="flex flex-wrap gap-2 rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] px-3 py-2.5">
-            {DEPT_COLORS.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => setColor(c)}
-                className={cn(
-                  "relative size-6 rounded-full transition-all hover:scale-110",
-                  color === c && "scale-110 ring-2 ring-offset-2",
-                )}
-                style={{ backgroundColor: c, ...(color === c ? { ringColor: c } : {}) }}
-                aria-label={c}
-              >
-                {color === c && <IconCheck size={12} strokeWidth={3} className="absolute inset-0 m-auto text-white" />}
-              </button>
-            ))}
-          </div>
-        </div>
+        <DeptIconColorPickers icon={iconName} color={color} onIcon={setIconName} onColor={setColor} />
       </form>
     </FormDialog>
   );
@@ -385,7 +404,7 @@ function EditDepartmentModal({ dept, onClose }: { dept: Department | null; onClo
       onOpenChange={(v) => { if (!v) onClose(); }}
       busy={saving}
       size={d4 ? "lg" : "xl"}
-      icon={dept ? <DeptIcon name={icon} size={20} color={color} /> : undefined}
+      icon={dept && !d4 ? <DeptIcon name={icon} size={20} color={color} /> : undefined}
       title="Editar departamento"
       description={dept?.name}
       footer={
@@ -415,6 +434,10 @@ function EditDepartmentModal({ dept, onClose }: { dept: Department | null; onClo
           <InputGlass value={name} onChange={(e) => setName(e.target.value)} placeholder="Nome do departamento" />
         </div>
 
+        {d4 ? (
+          <DeptIconColorPickers icon={icon} color={color} onIcon={setIcon} onColor={setColor} />
+        ) : (
+          <>
         <div>
           <label className="mb-2 block font-display text-[12px] font-semibold text-[var(--text-muted)]">Ícone</label>
           <div className="grid grid-cols-6 gap-1.5 rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] p-2.5">
@@ -457,6 +480,9 @@ function EditDepartmentModal({ dept, onClose }: { dept: Department | null; onClo
             ))}
           </div>
         </div>
+
+          </>
+        )}
 
         <div className="flex items-start justify-between gap-3 rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] px-3.5 py-3">
           <div className="min-w-0">

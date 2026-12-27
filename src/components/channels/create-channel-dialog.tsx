@@ -815,12 +815,12 @@ export function CreateChannelDialog({
                   <div className="space-y-3">
                     <div className="space-y-3 rounded-xl border-2 border-[var(--color-brand-primary)]/20 bg-[var(--color-info)]/5 p-4">
                       <p className="text-sm font-medium text-[var(--text-primary)]">
-                        App da empresa (messages)
+                        {d4 ? "App da empresa" : "App da empresa (messages)"}
                       </p>
                       <p className="text-xs text-[var(--text-muted)]">
                         {d4 ? "Use o App Meta da sua empresa." : "Use o App Meta da DNA."} O token e o webhook precisam ser
                         do <span className="font-medium">mesmo</span> app (o
-                        produto Instagram, nao outro app do Facebook). Token:
+                        produto Instagram, {d4 ? "não" : "nao"} outro app do Facebook). Token:
                         Instagram → API setup → Gerar token ao lado da conta
                         Business.
                       </p>
@@ -830,7 +830,7 @@ export function CreateChannelDialog({
                         <span className="font-medium">
                           chave secreta do app do Instagram
                         </span>
-                        , nao a de Configurações → Básico. 3. Criar canal.
+                        , {d4 ? "não" : "nao"} a de Configurações → Básico. 3. Criar canal.
                       </p>
                       <div className="space-y-2">
                         <Label htmlFor="ch-ig-token">Access Token</Label>
@@ -840,7 +840,7 @@ export function CreateChannelDialog({
                           autoComplete="off"
                           value={accessToken}
                           onChange={(e) => setAccessToken(e.target.value)}
-                          placeholder="Token EAA do usuario do sistema"
+                          placeholder={d4 ? "Token EAA do usuário do sistema" : "Token EAA do usuario do sistema"}
                         />
                       </div>
                       <div className="space-y-2">
@@ -849,7 +849,7 @@ export function CreateChannelDialog({
                           id="ch-ig-uid"
                           value={instagramUserId}
                           onChange={(e) => setInstagramUserId(e.target.value)}
-                          placeholder="Opcional — o CRM descobre pela Pagina vinculada"
+                          placeholder={d4 ? "Opcional — o CRM descobre pela Página vinculada" : "Opcional — o CRM descobre pela Pagina vinculada"}
                         />
                       </div>
                     </div>
@@ -870,9 +870,9 @@ export function CreateChannelDialog({
                     {showIgCrmLogin ? (
                       <div className="rounded-lg border bg-[var(--glass-bg-overlay)] p-3">
                         <p className="text-xs text-[var(--text-muted)]">
-                          Login OAuth no app do CRM. So faz sentido quando este
-                          CRM conecta Instagram de varias empresas. Nao e o
-                          fluxo do App proprio.
+                          {d4
+                            ? "Login OAuth no app do CRM. Só faz sentido quando este CRM conecta Instagram de várias empresas. Não é o fluxo do app próprio."
+                            : "Login OAuth no app do CRM. So faz sentido quando este CRM conecta Instagram de varias empresas. Nao e o fluxo do App proprio."}
                         </p>
                         <Button
                           type="button"
@@ -892,7 +892,9 @@ export function CreateChannelDialog({
                         Conectar com Facebook
                       </p>
                       <p className="mt-1 text-xs text-[var(--text-muted)]">
-                        Autorize o acesso as suas Paginas do Facebook. Voce escolhe qual Pagina conectar.
+                        {d4
+                          ? "Autorize o acesso às suas Páginas do Facebook. Você escolhe qual Página conectar."
+                          : "Autorize o acesso as suas Paginas do Facebook. Voce escolhe qual Pagina conectar."}
                       </p>
                       {fbPages.length === 0 ? (
                         <Button
@@ -926,7 +928,7 @@ export function CreateChannelDialog({
 
                     {fbPages.length > 0 ? (
                       <div className="space-y-2 rounded-lg border bg-[var(--glass-bg-overlay)] p-3">
-                        <Label>Escolha a Pagina do Facebook</Label>
+                        <Label>{d4 ? "Escolha a Página do Facebook" : "Escolha a Pagina do Facebook"}</Label>
                         <div className="max-h-60 space-y-1 overflow-auto">
                           {fbPages.map((p) => (
                             <label

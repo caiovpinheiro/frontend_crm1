@@ -1850,8 +1850,9 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
   {
     test: (u) => u.pathname === "/api/settings/departments",
     handler: () => [
-      { id: "dept-vendas", name: "Vendas", color: "#3B82F6", icon: "briefcase", createdAt: "2026-01-10T10:00:00Z" },
-      { id: "dept-suporte", name: "Suporte", color: "#10B981", icon: "headset", createdAt: "2026-01-10T10:00:00Z" },
+      // Ícone e cor no formato que a tela grava (nome do ícone Tabler e uma das cores da paleta).
+      { id: "dept-vendas", name: "Vendas", color: "#2563eb", icon: "IconBriefcase", createdAt: "2026-01-10T10:00:00Z" },
+      { id: "dept-suporte", name: "Suporte", color: "#16a34a", icon: "IconHeadset", createdAt: "2026-01-10T10:00:00Z" },
     ],
   },
 

@@ -55,7 +55,7 @@
 .ui-d4 [data-d4-part="sbody"] [data-d4-part="ginput"]::placeholder { color: var(--muted-foreground); opacity: 1; }
 
 /* ── Chave (SwitchGlass): a mesma pista da .d4-sw ───────────────────────── */
-.ui-d4 [data-d4-part="sbody"] [data-d4-part="gsw"][aria-checked="false"] { background: var(--muted-foreground); }
+.ui-d4 [data-d4-part="sbody"] [data-d4-part="gsw"][aria-checked="false"] { background: var(--border-control-hover); }
 .ui-d4 [data-d4-part="sbody"] [data-d4-part="gsw"][aria-checked="true"] { background: var(--primary); }
 .ui-d4 [data-d4-part="sbody"] [data-d4-part="gsw"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; box-shadow: none; }
 
