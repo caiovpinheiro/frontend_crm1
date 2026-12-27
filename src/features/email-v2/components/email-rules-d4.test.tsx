@@ -81,7 +81,7 @@ describe("EmailRulesD4", () => {
     fireEvent.change(screen.getByLabelText(/^Contém/), { target: { value: "x" } });
     fireEvent.click(screen.getByRole("button", { name: "Adicionar regra" }));
     expect(screen.getByText("Selecione a pasta de destino.")).toBeTruthy();
-    expect(screen.getByText("Crie uma pasta na tela E-mail antes de usar esta ação.")).toBeTruthy();
+    expect(screen.getByText("Esta conta ainda não tem pastas.")).toBeTruthy();
     expect(api.createEmailRule).not.toHaveBeenCalled();
   });
 

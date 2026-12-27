@@ -215,7 +215,7 @@ export function EmailRulesD4(p: EmailRulesD4Props) {
                     required
                     disabled={p.folders.length === 0}
                     error={shown.folder}
-                    hint={p.folders.length === 0 ? "Crie uma pasta na tela E-mail antes de usar esta ação." : undefined}
+                    hint={p.folders.length === 0 ? "Esta conta ainda não tem pastas." : undefined}
                   >
                     <D4Select
                       options={p.folders.map((f) => ({ value: f.id, label: f.name }))}
