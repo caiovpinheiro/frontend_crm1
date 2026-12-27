@@ -40,8 +40,10 @@ export function LogsStatsTab({
       </div>
     );
   } else if (isError) {
+    // Sem acesso pelo papel: repetir não muda o resultado, então não há "Tentar de novo".
+    const denied = error instanceof ActivityStatsError && error.status === 403;
     const text =
-      error instanceof ActivityStatsError && error.status === 403
+      denied
         ? "Só administradores e gestores veem as estatísticas."
         : "Tente de novo em alguns instantes.";
     const retry = () => void refetch();
@@ -52,9 +54,11 @@ export function LogsStatsTab({
           title={ERROR_TITLE}
           text={text}
           actions={
-            <button type="button" className="d4-btn" onClick={retry}>
-              Tentar de novo
-            </button>
+            denied ? undefined : (
+              <button type="button" className="d4-btn" onClick={retry}>
+                Tentar de novo
+              </button>
+            )
           }
         />
       </div>
@@ -66,9 +70,11 @@ export function LogsStatsTab({
         <p>
           <strong>{ERROR_TITLE}.</strong> {text}
         </p>
-        <Button type="button" size="sm" onClick={retry}>
-          Tentar de novo
-        </Button>
+        {!denied && (
+          <Button type="button" size="sm" onClick={retry}>
+            Tentar de novo
+          </Button>
+        )}
       </div>
     );
   } else {

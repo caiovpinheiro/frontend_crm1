@@ -78,9 +78,11 @@ describe.each([
     expect(await screen.findByRole("button", { name: "Tentar de novo" })).toBeTruthy();
   });
 
-  it("perfil sem acesso: diz quem vê as estatísticas", async () => {
+  it("perfil sem acesso: diz quem vê as estatísticas, sem Tentar de novo", async () => {
     open(d4, vi.fn(async () => json({}, 403)));
     expect(await screen.findByText(/Só administradores e gestores/)).toBeTruthy();
+    // Repetir não muda o resultado: sem botão.
+    expect(screen.queryByRole("button", { name: "Tentar de novo" })).toBeNull();
   });
 
   it("com dados, mostra os números da API", async () => {
