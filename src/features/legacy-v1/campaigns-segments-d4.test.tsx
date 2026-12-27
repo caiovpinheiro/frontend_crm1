@@ -69,7 +69,7 @@ describe("SegmentsD4", () => {
     const dlg = document.querySelector("dialog")!;
     expect(dlg.getAttribute("role")).toBe("alertdialog");
     expect(dlg.textContent).toMatch(/Os contatos continuam/);
-    expect(dlg.textContent).toContain("Se uma campanha agendada usa este segmento, ela pode ser enviada para todos os contatos. Confira as campanhas antes de excluir.");
+    expect(dlg.textContent).toContain("Confira antes se alguma campanha em rascunho ou agendada usa este segmento.");
     // Modelo 2: sem X "Fechar" e com o foco inicial em Cancelar.
     expect(dlg.querySelector('[aria-label="Fechar"]')).toBeNull();
     await waitFor(() => expect(document.activeElement?.textContent).toMatch(/Cancelar/));

@@ -115,6 +115,20 @@ export default function SegmentsPage({
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["segments"] }),
   });
 
+  // Só D4: mesma chamada da clássica. 409 traz em `message` o motivo (com os nomes das campanhas) e a
+  // janela mostra esse texto, aberta; 404 = já foi excluído: fecha e atualiza a lista; outro erro usa o
+  // aviso de sempre.
+  async function deleteSegmentD4(id: string) {
+    const res = await fetch(apiUrl(`/api/segments/${id}`), { method: "DELETE" });
+    if (res.status === 409) {
+      const data = (await res.json().catch(() => null)) as { message?: unknown } | null;
+      const msg = typeof data?.message === "string" ? data.message.trim() : "";
+      throw new Error(msg || "Erro ao excluir.");
+    }
+    if (!res.ok && res.status !== 404) throw new Error("Erro ao excluir.");
+    await queryClient.invalidateQueries({ queryKey: ["segments"] });
+  }
+
   async function loadPreview() {
     try {
       const res = await fetch(apiUrl("/api/campaigns/preview"), {
@@ -167,7 +181,7 @@ export default function SegmentsPage({
         tags={tagsQuery.data ?? []}
         saving={saveMutation.isPending}
         onSave={(input) => saveMutation.mutateAsync(input)}
-        onDelete={(id) => deleteMutation.mutateAsync(id)}
+        onDelete={deleteSegmentD4}
       />
     );
   }

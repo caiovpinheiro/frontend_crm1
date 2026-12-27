@@ -172,11 +172,12 @@ export function SegmentsD4(p: SegmentsD4Props) {
           {count != null ? ` (${fmt(count)} ${count === 1 ? "contato" : "contatos"})` : ""}.
         </>
       ),
-      // Texto conferido no backend (DELETE /api/segments/:id + Campaign.segment onDelete: SetNull).
+      // Texto conferido no backend (DELETE /api/segments/:id). Se o servidor recusar (409), a `message`
+      // dele aparece dentro desta janela, que fica aberta (useConfirm mostra o erro da action).
       consequences: [
         "Os contatos continuam; só o agrupamento é apagado.",
         "As campanhas que usam este segmento perdem o vínculo com ele. As concluídas mantêm o histórico de envios.",
-        "Se uma campanha agendada usa este segmento, ela pode ser enviada para todos os contatos. Confira as campanhas antes de excluir.",
+        "Confira antes se alguma campanha em rascunho ou agendada usa este segmento.",
         "Não dá para desfazer.",
       ],
       confirmLabel: "Excluir segmento",
