@@ -119,10 +119,13 @@ export function ExpedienteTab({
   search,
   newExpedienteOpen,
   onNewExpedienteOpenChange,
+  toolbar,
 }: {
   search: string;
   newExpedienteOpen: boolean;
   onNewExpedienteOpenChange: (open: boolean) => void;
+  /** Nova interface: busca dentro do cartão (a página não põe nada na barra). */
+  toolbar?: React.ReactNode;
 }) {
   const qc = useQueryClient();
   const d4 = useUiD4Active();
@@ -338,6 +341,14 @@ export function ExpedienteTab({
           title="Expediente"
           meta={isLoading ? undefined : d4Meta}
           actions={
+            <button type="button" className="d4-btn d4-btn-primary" onClick={() => onNewExpedienteOpenChange(true)}>
+              <IconPlus aria-hidden />
+              <span>Novo expediente</span>
+            </button>
+          }
+        >
+          <div className="d4-cj-cardbar d4-cj-schedbar">
+            {toolbar}
             <div className="d4-seg" role="group" aria-label="Filtrar por status">
               {d4Segs.map((seg) => (
                 <button
@@ -352,8 +363,7 @@ export function ExpedienteTab({
                 </button>
               ))}
             </div>
-          }
-        >
+          </div>
           {isError ? (
             <div className="d4-callout" data-d4-tone="danger" role="alert">
               <p className="d4-callout-text">Erro ao carregar agentes.</p>

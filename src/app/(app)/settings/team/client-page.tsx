@@ -82,6 +82,7 @@ import { EditUserDialog } from "./edit-user-dialog";
 import { TeamUsersD4 } from "./team-users-d4";
 import { D4Select } from "@/components/crm/d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 
 type UserRole = "ADMIN" | "MANAGER" | "MEMBER";
 
@@ -702,7 +703,7 @@ function TeamContent() {
           (com o segmented control injetado via tabsSlot) — nunca os dois
           ao mesmo tempo, evitando disputa pelos slots do shell. */}
       {activeTab !== 2 && (
-        <TeamHeaderSlots center={d4 && activeTab === 0 ? null : searchNode} actions={d4 && activeTab === 0 ? null : actionsNode} />
+        <TeamHeaderSlots center={d4 ? null : searchNode} actions={d4 ? null : actionsNode} />
       )}
       {activeTab === 2 ? (
         <DepartmentsTab />
@@ -711,6 +712,7 @@ function TeamContent() {
           search={expedienteSearch}
           newExpedienteOpen={expedienteNewOpen}
           onNewExpedienteOpenChange={setExpedienteNewOpen}
+          toolbar={d4 ? searchNode : undefined}
         />
       ) : (
       <>
@@ -1316,6 +1318,28 @@ function TeamContent() {
       </FormDialog>
 
       {/* ─── Dialog: excluir (single) ─── */}
+      {d4 ? (
+        // Nova interface: confirmação no modelo 2 do protótipo (quadrado vermelho, lista, foco em Cancelar).
+        <ConfirmDialogD4
+          open={deleteTarget != null}
+          title="Excluir usuário?"
+          description={deleteTarget ? `${deleteTarget.name} (${deleteTarget.email})` : undefined}
+          consequences={[
+            "A pessoa perde o acesso ao CRM.",
+            "Negócios e contatos sob responsabilidade dela ficam sem responsável.",
+          ]}
+          destructive
+          confirmLabel="Excluir usuário"
+          pendingLabel="Excluindo…"
+          pending={deleteUser.isPending}
+          onCancel={() => {
+            if (!deleteUser.isPending) setDeleteTarget(null);
+          }}
+          onConfirm={() => {
+            if (deleteTarget) deleteUser.mutate(deleteTarget.id);
+          }}
+        />
+      ) : (
       <Dialog
         open={deleteTarget != null}
         onOpenChange={(open) => {
@@ -1373,6 +1397,7 @@ function TeamContent() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      )}
 
       {/* ─── Dialog: excluir (bulk) ─── */}
       <Dialog
