@@ -233,6 +233,39 @@
 .ui-d4 .d4-cj-chcfg .flex.justify-between { flex-wrap: wrap; }
 .ui-d4 .d4-cj-chcfg .flex.items-center.gap-2 { flex-wrap: wrap; }
 /* Enquadrar foto: zoom e girar como botões cinza de 44px; Cancelar sem contorno azul. */
-.ui-d4 .d4-cj-crop button.rounded-full.border { width: 44px; height: 44px; border: 0; background: var(--d-field); color: var(--foreground); }
+.ui-d4 .d4-cj-crop button.rounded-full.border:not([data-d4-part="dlg-foot"] > *) { width: 44px; height: 44px; border: 0; background: var(--d-field); color: var(--foreground); }
 .ui-d4 .d4-cj-crop button[class*="border-primary/60"] { border: 0; background: var(--d-field); color: var(--foreground); }
 .ui-d4 .d4-cj-crop input[type="range"] { background: var(--d-field); }
+/* Linhas com fio no celular (Departamentos, como em Usuários): sem blocos cinza. */
+@media (max-width: 760px) {
+  .ui-d4 .d4-cj-lines > tbody > tr { margin: 0; padding: 12px 0; border-radius: 0; background: transparent; border-bottom: 1px solid var(--d-divider); }
+  .ui-d4 .d4-cj-lines > tbody > tr:last-child { border-bottom: 0; }
+  .ui-d4 .d4-depts.d4-cj-lines > tbody > tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ui-d4 .d4-depts.d4-cj-lines > tbody > tr > td[data-d4-align="right"] { text-align: left; }
+  /* Título numa linha ao lado de "Criar departamento" e ⋯. */
+  .ui-d4 .d4-cj-depcard > .d4-scard-head { flex-wrap: nowrap; gap: 8px; }
+  .ui-d4 .d4-cj-depcard .d4-scard-t { flex: 1 1 0; }
+  .ui-d4 .d4-cj-depcard .d4-scard-title,
+  .ui-d4 .d4-cj-depcard .d4-scard-t > .d4-meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ui-d4 .d4-cj-depcard > .d4-scard-head > .d4-scard-acts { flex: none; flex-wrap: nowrap; gap: 4px; }
+}
+/* Expediente: dias de trabalho como pílulas de escolha (fundo de campo; marcado = fundo de seleção). */
+.ui-d4 .d4-cj-day { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 56px; height: 36px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--d-field); color: var(--foreground); font: var(--d-type-label); cursor: pointer; outline: 2px solid transparent; outline-offset: -2px; }
+.ui-d4 .d4-cj-day[aria-pressed="true"] { background: var(--d-selected); color: var(--primary); outline-color: var(--d-selected-rule); }
+.ui-d4 .d4-cj-day > svg { width: 14px; height: 14px; }
+.ui-d4 .d4-cj-day:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+@media (pointer: coarse) { .ui-d4 .d4-cj-day { height: 44px; } }
+.ui-d4 .d4-cj-schedbar { flex-wrap: wrap; }
+.ui-d4 .d4-cj-schedbar > .d4-seg { flex: 0 1 auto; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+/* Novo e Editar departamento: caixas de ícone, cor e opções no cinza de campo, sem borda;
+   rótulos em frase normal (o protótipo não usa caixa-alta). */
+.ui-d4 .d4-cj-depdlg .border { border-color: transparent; }
+.ui-d4 .d4-cj-depdlg [class~="bg-[var(--glass-bg-overlay)]"] { background: var(--d-field); }
+.ui-d4 .d4-cj-depdlg label.uppercase { color: var(--foreground); font: var(--d-type-label); letter-spacing: normal; text-transform: none; }
+.ui-d4 .d4-cj-chdet dd.d4-cj-pend { color: var(--muted-foreground); font: var(--d-type-meta); }
+/* Adicionar canal no celular: rodapé empilhado na largura toda (os botões ficam num grupo interno). */
+@media (max-width: 760px) {
+  .ui-d4 .d4-cj-chfoot { flex-direction: column-reverse; align-items: stretch; }
+  .ui-d4 .d4-cj-chfoot > div { flex-direction: column-reverse; align-items: stretch; width: 100%; }
+  .ui-d4 .d4-cj-chfoot button { width: 100%; min-height: 48px; justify-content: center; }
+}
