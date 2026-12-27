@@ -348,8 +348,10 @@ function Editor({ id, loaded }: { id: string; loaded: FlowDefDetail }) {
         meta={[
           plural(draft.screens.length, "tela", "telas"),
           plural(total, "pergunta", "perguntas"),
-          linked ? `Código na Meta ${draft.metaFlowId}` : "Criado no CRM, ainda fora da Meta",
-        ].join(" · ")}
+          linked ? `Código na Meta ${draft.metaFlowId}` : editable ? "Criado no CRM, ainda fora da Meta" : null,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
         actions={
           <>
             <span className="d4-j2-badge" data-tone={published ? "success" : "neutral"}>

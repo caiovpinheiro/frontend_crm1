@@ -1524,9 +1524,8 @@ async function flowDeExemplo(page: Page) {
     const json = (o: unknown) => new Response(JSON.stringify(o), { status: 200, headers: { "content-type": "application/json" } });
     const w = window as unknown as { __previewFetchInstalled?: boolean; fetch: typeof fetch; __flow?: { pedido: string; corpo: unknown }[] };
     w.__flow = [];
-    const t = setInterval(() => {
-      if (!w.__previewFetchInstalled) return;
-      clearInterval(t);
+    // Entra no mesmo instante em que os dados de exemplo da prévia são ligados, antes da 1ª busca.
+    const ligar = () => {
       const top = w.fetch;
       w.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
         const u = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
@@ -1545,7 +1544,16 @@ async function flowDeExemplo(page: Page) {
         }
         return Promise.resolve(json(flow));
       };
-    }, 5);
+    };
+    let ligado: boolean | undefined;
+    Object.defineProperty(window, "__previewFetchInstalled", {
+      configurable: true,
+      get: () => ligado,
+      set: (v: boolean) => {
+        ligado = v;
+        ligar();
+      },
+    });
   });
 }
 
