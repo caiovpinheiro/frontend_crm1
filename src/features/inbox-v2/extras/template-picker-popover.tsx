@@ -262,7 +262,7 @@ function TemplateRowD4({
   const meta = categoryMeta(tpl.category);
   return (
     <div className="d4-jan-tplrow" data-selected={selected}>
-      <button type="button" role="option" aria-selected={selected} className="d4-jan-row" onClick={onSelect}>
+      <button type="button" aria-pressed={selected} className="d4-jan-row" onClick={onSelect}>
         <span className="d4-jan-tplic" aria-hidden>
           <IconFileText size={18} />
         </span>
@@ -405,7 +405,7 @@ export function TemplatePickerList({
         {state ? (
           <div className="d4-jan-empty" role={isError ? "alert" : undefined}>{state}</div>
         ) : (
-          <div className="d4-jan-list" role="listbox" aria-label="Templates">
+          <div className="d4-jan-list" role="group" aria-label="Templates">
             {visible.map((tpl) => (
               <TemplateRowD4
                 key={tpl.id}
