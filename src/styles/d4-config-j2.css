@@ -321,7 +321,6 @@
 /* Janela do gatilho: cor de cada ação como o protótipo (.dp-tri[data-tone]) */
 .ui-d4 .d4-j2-tri[data-tone="info"] { background: var(--status-info-soft); color: var(--status-info-fg); }
 .ui-d4 .d4-j2-tri[data-tone="success"] { background: var(--status-success-soft); color: var(--status-success-fg); }
-.ui-d4 .d4-j2-tri[data-tone="ai"] { background: var(--status-ai-soft); color: var(--status-ai-fg); }
 .ui-d4 .d4-j2-tri[data-tone="warning"] { background: var(--status-warning-soft); color: var(--status-warning-fg); }
 .ui-d4 .d4-j2-tri[data-tone="neutral"] { background: var(--status-neutral-soft); color: var(--status-neutral-fg); }
 .ui-d4 .d4-j2-dpsum strong { font-weight: 600; font-size: 0.875rem; line-height: 1.25rem; }

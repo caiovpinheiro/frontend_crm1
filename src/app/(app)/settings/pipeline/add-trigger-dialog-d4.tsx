@@ -32,12 +32,12 @@ import type { AddAutomationDrawerProps } from "./add-automation-drawer";
  */
 
 type ActionKey = "flow" | "msg" | "ai" | "task" | "owner" | "tag" | "move" | "hook";
-type Tone = "info" | "success" | "ai" | "warning" | "neutral";
-/** Cores do protótipo (`data-tone` de .dp-tri): info, success, accent (IA), warning, neutral. */
+type Tone = "accent" | "info" | "success" | "warning" | "neutral";
+/** Cores do protótipo (`data-tone` de .dp-tri): accent (IA) usa a cor base azul da peça. */
 const ACTIONS: { k: ActionKey; label: string; desc: string; icon: Icon; tone: Tone }[] = [
   { k: "flow", label: "Iniciar automação", desc: "Roda um fluxo de Automações", icon: IconRoute, tone: "info" },
   { k: "msg", label: "Enviar mensagem", desc: "WhatsApp, Instagram ou e-mail", icon: IconSend, tone: "success" },
-  { k: "ai", label: "Chamar agente de IA", desc: "O agente conversa e qualifica", icon: IconSparkles, tone: "ai" },
+  { k: "ai", label: "Chamar agente de IA", desc: "O agente conversa e qualifica", icon: IconSparkles, tone: "accent" },
   { k: "task", label: "Criar tarefa", desc: "Para o responsável do negócio", icon: IconListCheck, tone: "warning" },
   { k: "owner", label: "Distribuir responsável", desc: "Roleta ou pessoa fixa", icon: IconArrowsShuffle, tone: "info" },
   { k: "tag", label: "Adicionar tag", desc: "Marca o negócio e o contato", icon: IconTag, tone: "neutral" },
@@ -324,14 +324,14 @@ function TriggerForm({
           title={APPLY_PENDING}
           onChange={() => {}}
           label="Aplicar aos negócios que já estão nesta etapa"
-          description="Roda agora para quem já está aqui."
+          description="Dado pendente"
         />
 
         {editing ? (
           <div className="d4-j2-dponrow" title={ON_PENDING}>
             <span id="d4-dp-on-l">
               <strong>Gatilho ligado</strong>
-              <span className="d4-meta">Pausado, ele não roda para negócios novos na etapa</span>
+              <span className="d4-meta">Dado pendente: pausar ainda não existe</span>
             </span>
             <D4Switch checked onCheckedChange={() => {}} disabled aria-labelledby="d4-dp-on-l" title={ON_PENDING} />
           </div>
