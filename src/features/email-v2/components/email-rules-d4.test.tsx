@@ -131,6 +131,7 @@ describe("EmailRulesD4", () => {
     expect(screen.queryByText("Esta conta ainda não tem pastas.")).toBeNull();
     entrega([{ id: "f2", accountId: "e2", name: "Chamados" } as EmailCustomFolder]);
     expect(await screen.findByText("Assunto contém “boleto” → Chamados")).toBeTruthy();
-    expect(screen.getByRole("combobox", { name: /^Pasta/ }).textContent).toContain("Chamados");
+    // A pasta do formulário é escolhida num efeito, uma renderização depois de a lista mostrar o nome.
+    await waitFor(() => expect(screen.getByRole("combobox", { name: /^Pasta/ }).textContent).toContain("Chamados"));
   });
 });
