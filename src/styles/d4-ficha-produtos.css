@@ -5,6 +5,7 @@
 .ui-d4 .d4-prod-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
 .ui-d4 .d4-prod-count { min-width: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-prod-add { flex: none; }
+.ui-d4 .d4-prod-add-end { align-self: flex-start; }
 
 /* Busca e escolha de cota/preço */
 .ui-d4 .d4-prod-add-pane { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 12px; border-radius: 12px; background: var(--d-work); }

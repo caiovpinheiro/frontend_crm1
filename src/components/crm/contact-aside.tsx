@@ -83,7 +83,7 @@ import { TrackedInfoSection } from "@/components/crm/tracked-info-section"
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge"
 import { D4TrackedBlock } from "@/components/crm/d4/d4-tracked-block"
 import { formatPhoneDisplay } from "@/lib/phone"
-import { DealProductsSection } from "@/components/pipeline/deal-detail/sidebar"
+import { DealProductsSection, DealQuotasSection } from "@/components/pipeline/deal-detail/sidebar"
 import { DealCompaniesSection } from "@/components/pipeline/deal-detail/deal-companies-section"
 import { useSectionOrder } from "@/hooks/use-section-order"
 import { useFieldLayout } from "@/hooks/use-field-layout"
@@ -1292,17 +1292,27 @@ export function ContactAside({
 
     const productsSection = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) =>
       activeDeal ? (
-        <D4FichaBlock
-          title="Produtos"
-          icon={<IconPackage />}
-          meta={multiDeal && activeDeal.number != null ? <span>#{activeDeal.number}</span> : undefined}
-          open={productsSectionOpen}
-          onToggle={() => setProductsSectionOpen((v) => !v)}
-          dragHandleProps={dragHandleProps}
-        >
-          <DealProductsSection dealId={activeDeal.id} compact hideTitle />
+        <>
+          {(() => {
+            const block = {
+              meta: multiDeal && activeDeal.number != null ? <span>#{activeDeal.number}</span> : undefined,
+              open: productsSectionOpen,
+              onToggle: () => setProductsSectionOpen((v) => !v),
+              dragHandleProps,
+            }
+            // Recolhido não busca os produtos (como antes).
+            return productsSectionOpen ? (
+              <DealProductsSection dealId={activeDeal.id} compact d4Block={block} />
+            ) : (
+              <D4FichaBlock title="Produtos" icon={<IconPackage />} {...block}>
+                {null}
+              </D4FichaBlock>
+            )
+          })()}
+          {/* Protótipo (`ixDealAside`): Cotas / Descontos logo abaixo, como no Flow e na página do negócio. */}
+          <DealQuotasSection dealId={activeDeal.id} />
           <DealCompaniesSection dealId={activeDeal.id} compact />
-        </D4FichaBlock>
+        </>
       ) : null
 
     const dealFieldRow = (f: ResolvedDealField) => {
