@@ -5,6 +5,9 @@ import { cn } from "@/lib/utils";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { EmojiPicker } from "@/components/inbox/emoji-picker";
+import { D4Layer } from "@/components/crm/d4/d4-layer";
+import { EmojiPickerD4 } from "@/features/team-chat/emoji-picker-d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 /** Estado do painel de emoji: fecha no clique-fora e no ESC. */
 export function useEmojiPanel() {
@@ -13,6 +16,8 @@ export function useEmojiPanel() {
   useEffect(() => {
     if (!emojiOpen) return;
     function onDoc(e: MouseEvent) {
+      // D4: o painel abre numa camada fora do composer; clicar nele não é "fora".
+      if (e.target instanceof Element && e.target.closest("[data-emoji-layer]")) return;
       if (emojiWrapRef.current && !emojiWrapRef.current.contains(e.target as Node)) {
         setEmojiOpen(false);
       }
@@ -47,6 +52,11 @@ export function EmojiButton({
   busy: boolean;
   insertEmoji: (emoji: string) => void;
 }) {
+  const d4 = useUiD4Active();
+  function pick(emoji: string) {
+    insertEmoji(emoji);
+    setEmojiOpen(false);
+  }
   return (
     <div ref={emojiWrapRef} className="relative">
       <TooltipGlass label="Emoji" side="top">
@@ -72,17 +82,35 @@ export function EmojiButton({
           </ButtonGlass>
         </span>
       </TooltipGlass>
-      {emojiOpen && (
+      {d4 ? (
+        // Mesmo painel de emojis do Bwipo Chat: segue o tema e não sai da tela no celular.
+        <D4Layer
+          open={emojiOpen}
+          anchor={emojiWrapRef}
+          side="top"
+          align="start"
+          sheet={false}
+          restoreFocus={false}
+          onClose={(reason) => {
+            setEmojiOpen(false);
+            if (reason === "esc") emojiWrapRef.current?.querySelector("button")?.focus();
+          }}
+          className="d4-chat-emo-pop"
+          role="dialog"
+          aria-label="Emojis"
+          data-emoji-layer=""
+        >
+          <EmojiPickerD4 onPick={pick} />
+        </D4Layer>
+      ) : null}
+      {!d4 && emojiOpen && (
         <div
           className="absolute bottom-12 left-0 z-50 w-[380px]"
           onMouseDown={(e) => e.stopPropagation()}
         >
           <EmojiPicker
             open={emojiOpen}
-            onPick={(emoji) => {
-              insertEmoji(emoji);
-              setEmojiOpen(false);
-            }}
+            onPick={pick}
           />
         </div>
       )}
