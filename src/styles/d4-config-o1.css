@@ -16,8 +16,6 @@
 /* Ícone sozinho na linha: 20px, como `.btn-icon.btn-sm` do protótipo. */
 .ui-d4 .d4-o1-page .d4-scard .d4-btn[data-variant="icon"] > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-o1-page .d4-scard-acts > .d4-btn[data-variant="icon"] { width: 40px; height: 40px; }
-/* Rodapé das janelas: letra e altura do `.btn` do protótipo (14/20, 40px; 48 no celular). */
-.ui-d4 [data-d4-part="dlg-panel"]:has(.d4-o1-drafts) [data-d4-part="dlg-foot"] > button, .ui-d4 [data-d4-part="dlg-panel"]:has(.d4-o1-form) [data-d4-part="dlg-foot"] > button { min-height: var(--d-control); padding: 0 18px; border-width: 0; font: 500 0.875rem/1.25rem var(--font-sans); }
 
 /* ── Tabulações: departamento, sempre à vista ── */
 .ui-d4 .d4-o1-deps { display: grid; gap: 10px; min-width: 0; }
@@ -87,7 +85,6 @@
   .ui-d4 .d4-o1-page button.d4-sel, .ui-d4 .d4-o1-form button.d4-sel { font-size: 0.875rem; }
 }
 @media (max-width: 760px) {
-  .ui-d4 [data-d4-part="dlg-panel"]:has(.d4-o1-drafts) [data-d4-part="dlg-foot"] > button, .ui-d4 [data-d4-part="dlg-panel"]:has(.d4-o1-form) [data-d4-part="dlg-foot"] > button { min-height: 48px; }
   .ui-d4 .d4-o1-page .d4-scard-acts:has(> .d4-btn-primary) { width: 100%; margin-left: 0; }
   .ui-d4 .d4-o1-page .d4-search-clear { position: relative; }
   .ui-d4 .d4-o1-page .d4-search-clear::before { content: ""; position: absolute; inset: -10px; }
