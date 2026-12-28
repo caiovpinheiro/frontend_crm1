@@ -19,6 +19,8 @@ export default function AnalyticsClientPage() {
     );
   }
   if (!isManagerUp) return <RestrictedScreen />;
+  // Na nova interface a moldura (trilho + cabeçalho) vem do próprio AnalyticsD4.
+  if (d4) return <OldAnalyticsPage />;
 
   return (
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">

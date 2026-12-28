@@ -1257,7 +1257,12 @@ test("Configurações: todas as seções abrem sem erro", async ({ page, ui, pag
 test("Telas restantes: Analytics, Logs, Chamadas, Demandas, Keeps e Bwipo Chat", async ({ page, ui, pageErrors }) => {
   test.setTimeout(150_000);
   // Ligações e Demandas têm tela própria na D4 (entrega H, fiel ao protótipo), sem o corpo genérico "sbody".
-  const propria: Record<string, string> = { "/widgets/calls": "main.d4-cl-page", "/demands": "main.d4-dm-page" };
+  // Analytics também (lote K1, moldura de Relatórios).
+  const propria: Record<string, string> = {
+    "/analytics": "main.d4-k1-an-page",
+    "/widgets/calls": "main.d4-cl-page",
+    "/demands": "main.d4-dm-page",
+  };
   for (const rota of ["/analytics", "/logs", "/widgets/calls", "/demands", "/bwipo-keeps", "/bwipo-chat?room=tc-1"]) {
     await page.goto(rota);
     await expect(page.getByText("Algo deu errado")).toHaveCount(0);
@@ -1279,7 +1284,11 @@ test("E-mail, Grupos de WhatsApp e Developers", async ({ page, ui, pageErrors })
   for (const rota of ["/email", "/grupos-whatsapp", "/developers"]) {
     await page.goto(rota);
     await expect(page.getByText("Algo deu errado")).toHaveCount(0);
-    if (ui === "d4") await expect(page.locator('[data-d4-part="sbody"]')).toHaveCount(1);
+    // API Docs tem tela própria na D4 (lote K1, moldura de Configurações), sem o corpo genérico "sbody".
+    if (rota === "/developers") {
+      await expect(page.locator("main.d4-k1-dv-page")).toHaveCount(ui === "d4" ? 1 : 0);
+      await expect(page.locator('[data-d4-part="sbody"]')).toHaveCount(0);
+    } else if (ui === "d4") await expect(page.locator('[data-d4-part="sbody"]')).toHaveCount(1);
     else await expect(page.locator('[data-d4-part="sbody"]')).toHaveCount(0);
   }
   // Menu da documentação sem o começo cortado (a primeira seção aparece inteira).

@@ -55,7 +55,7 @@ function normalizeSources(json: unknown): SourceRow[] {
   return [];
 }
 
-async function fetchSources(
+export async function fetchSources(
   from: string,
   to: string
 ): Promise<SourceRow[]> {
