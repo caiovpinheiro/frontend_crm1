@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   IconPlus,
   IconPaperclip,
@@ -258,6 +258,22 @@ export function ComposerMenu({
     };
   }, [open]);
 
+  // Nova interface: o menu nasce no "+" e desliza para a esquerda o que faltar para caber
+  // na tela, com 8px de folga (protótipo d4.html, `openPop`).
+  useLayoutEffect(() => {
+    const el = popoverRef.current;
+    if (!open || !d4 || !el) return;
+    const place = () => {
+      el.style.left = "0px";
+      const r = el.getBoundingClientRect();
+      const x = Math.max(8, Math.min(r.left, window.innerWidth - r.width - 8));
+      el.style.left = `${x - r.left}px`;
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [open, d4]);
+
   function handleToggleResolve() {
     closeMenu();
     resolveFlow();
@@ -325,7 +341,9 @@ export function ComposerMenu({
         <div
           ref={popoverRef}
           className="absolute bottom-12 left-0 z-50"
-          role="menu"
+          // Os itens são botões comuns: na nova interface o papel é de grupo, não de menu.
+          role={d4 ? "group" : "menu"}
+          aria-label={d4 ? "Anexos e mais opções" : undefined}
           onMouseDown={(e) => e.stopPropagation()}
         >
           <div
