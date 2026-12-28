@@ -699,7 +699,7 @@
 }
 /* Admin no celular com botões no topo: o selo desce para baixo deles e o título fica inteiro. */
 @media (max-width: 760px) {
-  .ui-d4 .d4-k1-ad-ph .d4-ph-do:has(> .d4-btn) { flex-wrap: wrap; justify-content: flex-end; max-width: 120px; }
+  .ui-d4 .d4-k1-ad-ph .d4-ph-do:has(> .d4-btn) { flex-wrap: wrap; justify-content: flex-end; max-width: 136px; }
   .ui-d4 .d4-k1-ad-ph .d4-ph-do:has(> .d4-btn) > .d4-k1-ad-badge { order: 9; }
 }
 /* Monitoramento: número dentro de cartão vai em bloco cinza sem borda, como no Dashboard. */
@@ -709,7 +709,9 @@
 .ui-d4 .d4-k1-ad-main [class*="text-[var(--color-warn)]"] { color: var(--status-warning-fg); }
 .ui-d4 .d4-k1-ad-main [class*="text-[var(--color-danger)]"] { color: var(--status-danger-fg); }
 .ui-d4 .d4-k1-ob-card select:hover { color: var(--foreground); }
-.ui-d4 .d4-k1-ob-card button[data-d4-add]:hover { color: var(--foreground); }
 .ui-d4 .d4-k1-ob-steps:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 16px; }
 /* Monitoramento: a tabela larga rola de lado sem quebrar os números em várias linhas. */
 .ui-d4 .d4-k1-ad-main table th, .ui-d4 .d4-k1-ad-main table td { white-space: nowrap; }
+/* Onboarding: dentro do cartão branco a pílula leva o fundo cinza dos campos (como em Segurança). */
+.ui-d4 .d4-k1-ob-card .d4-seg { flex: none; background: var(--d-field); box-shadow: none; }
+@media (min-width: 768px) { .ui-d4 .d4-k1-ob-card [data-d4-team] > button { width: 40px; height: 40px; } }

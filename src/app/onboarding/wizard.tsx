@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation";
 import { signOutToLogin } from "@/lib/sign-out-to-login";
 import { useMemo, useRef, useState } from "react";
-import { IconArrowLeft as ArrowLeft, IconArrowRight as ArrowRight, IconBuilding as Building2, IconCheck as Check, IconFlag as Flag, IconPhoto as ImageIcon, IconLayoutKanban as Kanban, IconLink as LinkIcon, IconLoader2 as Loader2, IconLogout as LogOut, IconPalette as Palette, IconRadio as Radio, IconPlayerSkipForward as SkipForward, IconTrash as Trash2, IconUpload as Upload, IconUsers as Users } from "@tabler/icons-react";
+import { IconArrowLeft as ArrowLeft, IconArrowRight as ArrowRight, IconBuilding as Building2, IconCheck as Check, IconFlag as Flag, IconPhoto as ImageIcon, IconLayoutKanban as Kanban, IconLink as LinkIcon, IconLoader2 as Loader2, IconLogout as LogOut, IconPalette as Palette, IconRadio as Radio, IconPlayerSkipForward as SkipForward, IconTrash as Trash2, IconUpload as Upload, IconUsers as Users, IconPlus, IconX } from "@tabler/icons-react";
+
+import { D4Select } from "@/components/crm/d4";
 
 import { Button } from "@/components/ui/button";
 import { SelectNative } from "@/components/ui/select";
@@ -626,34 +628,45 @@ function StepBranding(props: {
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <Label>Logo</Label>
-          <div className="inline-flex rounded-lg border border-input bg-muted p-0.5 text-xs">
-            <button
-              type="button"
-              onClick={() => setMode("upload")}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition-colors",
-                mode === "upload"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <Upload className="size-3.5" />
-              Enviar imagem
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode("url")}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition-colors",
-                mode === "url"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <LinkIcon className="size-3.5" />
-              {d4 ? "Colar link" : "Colar URL"}
-            </button>
-          </div>
+          {d4 ? (
+            <div className="d4-seg" role="group" aria-label="Como enviar o logo">
+              <button type="button" className="d4-seg-item" aria-pressed={mode === "upload"} onClick={() => setMode("upload")}>
+                Enviar imagem
+              </button>
+              <button type="button" className="d4-seg-item" aria-pressed={mode === "url"} onClick={() => setMode("url")}>
+                Colar link
+              </button>
+            </div>
+          ) : (
+              <div className="inline-flex rounded-lg border border-input bg-muted p-0.5 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setMode("upload")}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition-colors",
+                    mode === "upload"
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <Upload className="size-3.5" />
+                  Enviar imagem
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMode("url")}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition-colors",
+                    mode === "url"
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  <LinkIcon className="size-3.5" />
+                  Colar URL
+                </button>
+              </div>
+          )}
         </div>
 
         {mode === "upload" ? (
@@ -859,6 +872,11 @@ function StepPipeline(props: {
   );
 }
 
+const TEAM_ROLES = [
+  { value: "MEMBER", label: "Membro" },
+  { value: "MANAGER", label: "Gestor" },
+];
+
 function StepTime(props: {
   team: TeamInvite[];
   addTeamMember: () => void;
@@ -898,39 +916,68 @@ function StepTime(props: {
                 />
               </div>
               <div className="w-40">
-                <Label className="text-xs">Papel</Label>
-                <SelectNative
-                  aria-label={d4 ? "Papel" : undefined}
-                  value={m.role}
-                  onChange={(e) =>
-                    props.updateTeamMember(i, {
-                      role: e.target.value as "MANAGER" | "MEMBER",
-                    })
-                  }
-                  className="h-10 text-sm"
-                >
-                  <option value="MEMBER">Membro</option>
-                  <option value="MANAGER">Gestor</option>
-                </SelectNative>
+                <Label htmlFor={d4 ? `team-role-${i}` : undefined} className="text-xs">Papel</Label>
+                {d4 ? (
+                  <D4Select
+                    id={`team-role-${i}`}
+                    title="Papel"
+                    value={m.role}
+                    onValueChange={(v) => props.updateTeamMember(i, { role: v as "MANAGER" | "MEMBER" })}
+                    options={TEAM_ROLES}
+                  />
+                ) : (
+                  <SelectNative
+                    value={m.role}
+                    onChange={(e) =>
+                      props.updateTeamMember(i, {
+                        role: e.target.value as "MANAGER" | "MEMBER",
+                      })
+                    }
+                    className="h-10 text-sm"
+                  >
+                    <option value="MEMBER">Membro</option>
+                    <option value="MANAGER">Gestor</option>
+                  </SelectNative>
+                )}
               </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => props.removeTeamMember(i)}
-                aria-label="Remover"
-              >
-                ×
-              </Button>
+              {d4 ? (
+                <button
+                  type="button"
+                  className="d4-btn"
+                  data-variant="icon"
+                  onClick={() => props.removeTeamMember(i)}
+                  aria-label={`Remover membro ${i + 1}`}
+                  title="Remover"
+                >
+                  <IconX aria-hidden />
+                </button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => props.removeTeamMember(i)}
+                  aria-label="Remover"
+                >
+                  ×
+                </Button>
+              )}
             </li>
           ))}
         </ul>
       )}
 
       <div>
-        <Button type="button" variant="outline" data-d4-add={d4 ? "" : undefined} onClick={props.addTeamMember}>
-          + Adicionar membro
-        </Button>
+        {d4 ? (
+          <button type="button" className="d4-btn d4-k1-sbtn" onClick={props.addTeamMember}>
+            <IconPlus aria-hidden />
+            <span>Adicionar membro</span>
+          </button>
+        ) : (
+          <Button type="button" variant="outline" onClick={props.addTeamMember}>
+            + Adicionar membro
+          </Button>
+        )}
       </div>
     </div>
   );

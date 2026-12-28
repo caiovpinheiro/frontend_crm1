@@ -228,6 +228,23 @@ export default function OrganizationDetailClient({
     if (ok) updateStatus("ARCHIVED");
   }
 
+  /** Só na nova interface: suspender pede confirmação (a clássica suspende direto). Efeitos conferidos no servidor. */
+  async function suspend() {
+    const ok = await confirm({
+      title: `Suspender ${organization.name}?`,
+      confirmLabel: "Suspender organização",
+      icon: <Power aria-hidden />,
+      destructive: true,
+      consequences: [
+        "Os usuários da organização não conseguem entrar, e quem está no CRM é desconectado.",
+        "O chat do site deixa de abrir para os visitantes.",
+        "Os convites pendentes não podem ser aceitos enquanto ela estiver suspensa.",
+        "Dá para reativar depois, em Reativar.",
+      ],
+    });
+    if (ok) updateStatus("SUSPENDED");
+  }
+
   const activeUsers = useMemo(
     () => organization.users.filter((u) => !u.isErased),
     [organization.users],
@@ -265,7 +282,8 @@ export default function OrganizationDetailClient({
         onCreateInvite={createInvite}
         onCopyLink={copyLink}
         inviteUrl={inviteUrl}
-        onStatus={updateStatus}
+        onSuspend={() => void suspend()}
+        onReactivate={() => void updateStatus("ACTIVE")}
         onArchive={() => void archive()}
         onRemoveUser={(u) => void removeUser(u)}
         dialog={dialog}

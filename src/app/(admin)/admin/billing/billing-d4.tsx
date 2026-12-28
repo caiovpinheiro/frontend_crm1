@@ -143,6 +143,8 @@ export function BillingD4({ data }: { data: BillingResponse | null }) {
         <div className="d4-ag-filters" role="group" aria-label="Filtrar por status da assinatura">
           {FILTERS.map(([k, label]) => {
             const n = count(k);
+            // Como no protótipo: filtro sem nenhuma organização some, menos "Todas" e o que está marcado.
+            if (!n && k !== "all" && seg !== k) return null;
             return (
               <button key={k} type="button" className="d4-tchip" aria-pressed={seg === k} onClick={() => setSeg(k)}>
                 {label} <span className="d4-ag-n">{n}</span>

@@ -27,6 +27,7 @@ import {
 import { D4Avatar, D4Badge, D4Callout, D4Field, D4Input, D4Kpi, D4Menu, D4Select } from "@/components/crm/d4";
 import { adminHeaderSlots } from "@/app/(admin)/_d4/admin-d4";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 import { ORG_STATUS_D4 } from "../organizations-d4";
 import { ADMIN_ROLE_LABEL, type AdminInvite, type AdminOrganizationDetail, type AdminOrgStatus, type AdminRole, type AdminUser } from "./organization-detail-client";
@@ -48,7 +49,8 @@ export interface OrganizationDetailD4Props {
   onCreateInvite: (e: React.FormEvent) => void;
   onCopyLink: (inv: AdminInvite) => void;
   inviteUrl: (inv: AdminInvite) => string | null;
-  onStatus: (s: AdminOrgStatus) => void;
+  onSuspend: () => void;
+  onReactivate: () => void;
   onArchive: () => void;
   onRemoveUser: (u: AdminUser) => void;
   dialog: React.ReactNode;
@@ -66,6 +68,13 @@ export function OrganizationDetailD4(p: OrganizationDetailD4Props) {
   const spin = (k: string, Fallback: React.ComponentType<{ "aria-hidden"?: boolean }>) =>
     p.busy === k ? <IconLoader2 className="animate-spin" aria-hidden /> : <Fallback aria-hidden />;
   const n = p.activeUsers.length;
+  // No celular o botão do topo viraria só um ícone: Suspender/Reativar vai para o menu, com o texto.
+  const phone = useMediaQuery("(max-width: 760px)");
+  const active = p.status === "ACTIVE";
+  const menuItems = [
+    ...(phone ? [{ label: active ? "Suspender organização" : "Reativar organização", icon: IconPower, disabled: p.busy !== null, onSelect: active ? p.onSuspend : p.onReactivate }] : []),
+    ...(p.status !== "ARCHIVED" ? [{ label: "Arquivar organização", icon: IconArchive, tone: "danger" as const, disabled: p.busy !== null, onSelect: p.onArchive }] : []),
+  ];
   const stats = [
     { label: "Usuários", value: o.counts.users, icon: IconUsers },
     { label: "Contatos", value: o.counts.contacts, icon: IconAddressBook },
@@ -84,25 +93,25 @@ export function OrganizationDetailD4(p: OrganizationDetailD4Props) {
         title={o.name}
         subtitle={`${o.slug} · Criada em ${p.createdLabel}`}
         secondaryAction={
-          p.status === "ACTIVE" ? (
-            <button type="button" className="d4-btn" onClick={() => p.onStatus("SUSPENDED")} disabled={p.busy !== null}>
+          phone ? undefined : active ? (
+            <button type="button" className="d4-btn" onClick={p.onSuspend} disabled={p.busy !== null}>
               {spin("status:SUSPENDED", IconPower)}
               <span>Suspender</span>
             </button>
           ) : (
-            <button type="button" className="d4-btn" data-d4-cta onClick={() => p.onStatus("ACTIVE")} disabled={p.busy !== null}>
+            <button type="button" className="d4-btn" data-d4-cta onClick={p.onReactivate} disabled={p.busy !== null}>
               {spin("status:ACTIVE", IconPower)}
               <span>Reativar</span>
             </button>
           )
         }
         menu={
-          p.status !== "ARCHIVED" ? (
+          menuItems.length > 0 ? (
             <D4Menu
               label="Mais ações da organização"
               menuLabel="Mais ações da organização"
               align="end"
-              items={[{ label: "Arquivar organização", icon: IconArchive, tone: "danger", disabled: p.busy !== null, onSelect: p.onArchive }]}
+              items={menuItems}
             />
           ) : undefined
         }

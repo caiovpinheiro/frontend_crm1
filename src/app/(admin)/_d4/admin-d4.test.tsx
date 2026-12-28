@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 /** Lote K1, grupo 4: moldura admin (clássica igual), Faturamento D4, 404 e erro geral só com sessão + D4. */
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -27,6 +27,7 @@ vi.mock("@/features/settings/settings-drawer-context", () => ({ SettingsDrawerPr
 import { AdminD4Switch, AdminFrame } from "./admin-d4";
 import { BillingD4 } from "../admin/billing/billing-d4";
 import { MonitoringClient, type PerfReport } from "../admin/monitoring/monitoring-client";
+import OrganizationDetailClient from "../admin/organizations/[id]/organization-detail-client";
 import NotFound from "../../not-found";
 import GlobalError from "../../global-error";
 
@@ -79,7 +80,7 @@ describe("moldura admin", () => {
 });
 
 describe("BillingD4", () => {
-  it("abas no cabeçalho, quem excede vem primeiro, filtros com zero continuam, percentual real e a busca mostra o vazio", () => {
+  it("abas no cabeçalho, quem excede vem primeiro, filtro com zero some, percentual real e a busca mostra o vazio", () => {
     render(
       <BillingD4
         data={{
@@ -94,7 +95,9 @@ describe("BillingD4", () => {
     expect(names.slice(0, 2)).toEqual(["Beta", "Alfa"]);
     expect(screen.getByRole("link", { name: "Faturamento" }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByText("Só super-admin")).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Canceladas/ }).textContent).toMatch(/0/);
+    expect(screen.queryByRole("button", { name: /Canceladas/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /Todas/ }).textContent).toMatch(/2/);
+    expect(screen.getByRole("button", { name: /Inadimplentes/ }).textContent).toMatch(/1/);
     expect(screen.getByText("pagamento atrasado ou em aberto")).toBeTruthy();
     expect(screen.getByText(/de 10 · 200%/)).toBeTruthy();
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "zzz" } });
@@ -146,5 +149,54 @@ describe("Monitoramento", () => {
 
   it("o HTML do servidor não leva a hora (fuso e idioma do navegador): era o que fazia a tela cair na clássica", () => {
     expect(renderToString(<MonitoringClient initial={report} />)).not.toMatch(/\d{1,2}:\d{2}:\d{2}/);
+  });
+});
+
+describe("Suspender organização", () => {
+  const organization = {
+    id: "o1",
+    name: "Alfa",
+    slug: "alfa",
+    status: "ACTIVE" as const,
+    industry: null,
+    size: null,
+    phone: null,
+    onboardingCompletedAt: null,
+    counts: { users: 0, contacts: 0, deals: 0, pipelines: 0, channels: 0, conversations: 0 },
+    users: [],
+    invites: [],
+  };
+  const calls = vi.fn();
+  const suspended = () => calls.mock.calls.filter(([, init]) => init?.method === "PATCH" && init.body === JSON.stringify({ status: "SUSPENDED" })).length;
+  beforeEach(() => {
+    calls.mockReset();
+    vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
+      calls(url, init);
+      return new Response("{}", { status: 200 });
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("clássica: suspende direto, sem confirmação", async () => {
+    render(<OrganizationDetailClient organization={organization} />);
+    fireEvent.click(screen.getByRole("button", { name: "Suspender" }));
+    await waitFor(() => expect(suspended()).toBe(1));
+    expect(screen.queryByText("Suspender Alfa?")).toBeNull();
+  });
+
+  it("nova interface: só suspende depois de confirmar", async () => {
+    d4 = true;
+    render(<OrganizationDetailClient organization={organization} d4={{ createdLabel: "hoje" }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Suspender" }));
+    // O jsdom não abre <dialog> de verdade: os botões de dentro só aparecem com `hidden`.
+    const inBox = async (name: string) => within((await screen.findByText("Suspender Alfa?")).closest("dialog")!).getByRole("button", { name, hidden: true });
+    const cancel = await inBox("Cancelar");
+    expect(suspended()).toBe(0);
+    fireEvent.click(cancel);
+    await waitFor(() => expect(screen.queryByText("Suspender Alfa?")).toBeNull());
+    expect(suspended()).toBe(0);
+    fireEvent.click(screen.getByRole("button", { name: "Suspender" }));
+    fireEvent.click(await inBox("Suspender organização"));
+    await waitFor(() => expect(suspended()).toBe(1));
   });
 });
