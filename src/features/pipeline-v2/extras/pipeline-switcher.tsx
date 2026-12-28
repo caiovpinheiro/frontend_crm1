@@ -56,6 +56,14 @@ export function PipelineSwitcher({ selectedId, onChange, variant = "dropdown" }:
   if (variant === "d4") {
     const current = pipelines.find((p) => p.id === selectedId);
     const name = current?.name ?? "Funil";
+    // Protótipo (`funnel-menu`): ícone do quadro e "N etapas" embaixo do nome.
+    const d4Options = pipelines.map((p) => ({
+      value: p.id,
+      label: p.name,
+      searchText: p.name,
+      icon: <IconLayoutKanban size={16} />,
+      description: p.stages ? `${p.stages.length} ${p.stages.length === 1 ? "etapa" : "etapas"}` : undefined,
+    }));
     return (
       <div data-tour="pipeline-switcher" className="d4-funnel">
         <ClientOnly
@@ -68,10 +76,10 @@ export function PipelineSwitcher({ selectedId, onChange, variant = "dropdown" }:
           }
         >
           <DropdownGlass
-            options={options}
+            options={d4Options}
             value={selectedId ?? undefined}
             onValueChange={onChange}
-            menuLabel="Trocar de funil"
+            menuLabel="Funis"
             align="start"
             matchTriggerWidth={false}
             className="min-w-[220px]"

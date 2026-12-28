@@ -665,7 +665,13 @@
 .ui-d4 .d4-pop-h { margin: 0; padding: 8px 10px 6px; color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); }
 .ui-d4 .d4-pop-none { margin: 0; padding: 4px 10px 10px; }
 .ui-d4 .d4-pop-ck { cursor: pointer; }
-.ui-d4 .d4-pop-ck > input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--primary); }
+/* protótipo: linha com ✓ à direita quando ligada (a caixa de marcar fica só para teclado e leitor de tela) */
+.ui-d4 .d4-pop-ck { position: relative; }
+.ui-d4 .d4-pop-ck > svg { width: 16px; height: 16px; margin-left: auto; color: var(--foreground); }
+.ui-d4 .d4-pop-ck:has(> input:focus-visible) { background: var(--ctl-bg-hover); outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-pop-ck[data-off] { color: var(--muted-foreground); cursor: default; }
+.ui-d4 .d4-pop-ck[data-off]:hover { background: transparent; }
+.ui-d4 .d4-pop-ck > .d4-badge { margin-left: auto; }
 
 /* Menu "/" (janela Respostas rápidas do protótipo) no computador: acima do campo de mensagem,
    sem escurecer a conversa; até 666 de altura como a janela do protótipo, a lista rola por dentro. */

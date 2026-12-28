@@ -10,6 +10,7 @@ import {
   formatCalendarDateD4,
   formatDealCaptionD4,
   formatDealHeaderCaptionD4,
+  formatDealStageCaptionD4,
   formatDueD4,
   formatMessageTimeD4,
   readableOnD4,
@@ -171,5 +172,18 @@ describe("formatBrlWholeD4 e stripNameTitleD4", () => {
     expect(stripNameTitleD4("Sra. Ana")).toBe("Ana");
     expect(stripNameTitleD4("Dra.")).toBe("Dra.");
     expect(stripNameTitleD4("Drausio Souza")).toBe("Drausio Souza");
+  });
+
+  it("legenda pelas etapas: só as abertas contam; ganho e perdido por extenso", () => {
+    const stages = [
+      { id: "a", name: "Novo" },
+      { id: "b", name: "Proposta" },
+      { id: "w", name: "Fechado", isWon: true },
+      { id: "l", name: "Perdido", isLost: true },
+    ];
+    expect(formatDealStageCaptionD4(9, "Vendas", stages, 1)).toBe("#9 · Vendas · Etapa 2 de 2");
+    expect(formatDealStageCaptionD4(9, "Vendas", stages, 2)).toBe("#9 · Vendas · Ganho");
+    expect(formatDealStageCaptionD4(9, "Vendas", stages, 3)).toBe("#9 · Vendas · Perdido");
+    expect(formatDealStageCaptionD4(9, "Vendas", stages, -1)).toBe("#9 · Vendas");
   });
 });
