@@ -60,8 +60,9 @@ interface PipelineHeaderProps {
    */
   searchSlot?: React.ReactNode
   /**
-   * Só D4: busca global "Buscar ou ir para… ⌘K" (`<D4Cmdk />`) na linha do cabeçalho,
-   * antes da busca da tela (protótipo da Lista, #/pipeline/list). A clássica ignora.
+   * Só D4: busca global "Buscar ou ir para… ⌘K" (`<D4Cmdk />`) junto dos botões, antes de
+   * "Novo negócio" (protótipo, pipeHead): a caixa na Lista, a lupa no Kanban e no Flow
+   * (cabeçalho de uma linha; no celular some, a busca global fica na barra de cima).
    */
   globalSearch?: React.ReactNode
   /**
@@ -227,7 +228,6 @@ export function PipelineHeader({
         className={cn("d4-pipe-head", activeView === "list" && "d4-pipe-list")}
         title="Pipeline"
         accessory={titleAccessory}
-        globalSearch={globalSearch}
         center={center}
         period={
           <>
@@ -252,10 +252,11 @@ export function PipelineHeader({
             ))}
           </div>
         }
-        // Protótipo (pipeHead): "Novo negócio" e, por último, o ⋯.
+        // Protótipo (pipeHead): busca global, "Novo negócio" e, por último, o ⋯.
         primary={
-          onNewDeal || menuSlot ? (
+          onNewDeal || menuSlot || globalSearch ? (
             <>
+              {globalSearch}
               {onNewDeal ? (
                 <D4Tip label="Novo negócio">
                   <button type="button" className="d4-btn d4-btn-primary d4-pipe-new" onClick={onNewDeal}>

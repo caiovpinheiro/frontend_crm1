@@ -465,7 +465,7 @@ export default function V2PipelineListClientPage() {
               optionsLoading={filterOptionsLoading}
               sortKey={sortKey}
               onSortKeyChange={setSortKey}
-              placeholder="Buscar por título, contato, CPF, RGM…"
+              placeholder={d4 ? "Pesquisar e filtrar…" : "Buscar por título, contato, CPF, RGM…"}
               pipelineId={pipelineId}
               matchCount={listCounting ? null : total}
               boardStages
