@@ -17,6 +17,7 @@ import { useIsDesktop } from "@/hooks/use-media-query";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { TagChip } from "@/components/crm/tag-chip";
+import { D4Select } from "@/components/crm/d4/d4-select";
 import {
   FilterModalShell,
   FilterSegmentedTablist,
@@ -853,7 +854,7 @@ export function FilterModalThreeCol({
     </section>
   ) : null;
 
-  const sortBlock = d4 ? d4SortList : onSortKeyChange ? (
+  const sortBlock = onSortKeyChange ? (
     <div className="mb-3 space-y-1">
       <span className="px-2 font-display text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--text-muted)]">
         Ordenar
@@ -880,6 +881,55 @@ export function FilterModalThreeCol({
       <div className="my-2 border-t border-[var(--glass-border-subtle)]" />
     </div>
   ) : null;
+
+  if (!isDesktop && d4) {
+    // Nova interface, tela estreita: pilha do protótipo (d4-b.js, `fCols` com FD.narrow).
+    return createPortal(
+      <PipelineFilterShell
+        onClose={() => onOpenChange(false)}
+        draft={draft}
+        draftCount={draftCount}
+        onClear={handleClear}
+        onApply={handleApply}
+        onRequestSave={onRequestSave}
+        matchCount={matchCount}
+      >
+        <div className="d4-f2-pile">
+          <QuickFiltersList draft={draft} onApply={applyWhole} orientation="stack">
+            {onSortKeyChange ? (
+              <section className="d4-f2-card" data-on={sortKey !== "default" ? "true" : undefined}>
+                <h3 className="d4-f2-label">Ordenar</h3>
+                <D4Select
+                  aria-label="Ordenar"
+                  options={SORT_OPTIONS.map((opt) => ({ value: opt.key, label: opt.label }))}
+                  value={sortKey}
+                  onValueChange={(v) => onSortKeyChange(v as PipelineSortKey)}
+                />
+              </section>
+            ) : null}
+          </QuickFiltersList>
+          <SearchSection {...section} />
+          <StatusSection {...section} />
+          <LossReasonsSection {...section} />
+          <StagesSection {...section} />
+          <SourcesSection {...section} />
+          <UtmSourcesSection {...section} />
+          <OwnersSection {...section} />
+          <ContactSection {...section} />
+          <ConversationSection {...section} />
+          <ValueSection {...section} />
+          {/* Função extra do CRM (o protótipo não tem). */}
+          <IntentionalDuplicateSection {...section} />
+          <DealCustomFieldsSection {...section} />
+          <ContactCustomFieldsSection {...section} />
+          <section className="d4-f2-card" aria-label="Tags">
+            <D4TagsColumn {...section} />
+          </section>
+        </div>
+      </PipelineFilterShell>,
+      document.body,
+    );
+  }
 
   if (!isDesktop) {
     return createPortal(
