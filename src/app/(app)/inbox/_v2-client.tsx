@@ -1337,8 +1337,9 @@ export default function InboxV2ClientPage({
             }
           />
         }
+        // D4: sem botão flutuante de ligar (como no Pipeline); "Ligar" fica nas ações rápidas do painel.
         floatingCallSlot={
-          isDesktop || isTablet ? (
+          !d4Ui && (isDesktop || isTablet) ? (
             <DealCallButton
               fab
               dealId={firstDealId}
