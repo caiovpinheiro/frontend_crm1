@@ -20,7 +20,8 @@ const editHref = (id: string) => `/settings/message-models?tab=internal&edit=${e
 const WA_HREF = "/settings/message-models?tab=whatsapp";
 const LIST_ID = "d4-qr-list";
 
-type Item = { id: string; name: string; content: string | null };
+/** `keywords`: o que a busca também acha (ex.: o grupo da resposta). */
+type Item = { id: string; name: string; content: string | null; keywords?: string };
 
 function norm(s: string) {
   return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -119,6 +120,8 @@ export function RespostasRapidasD4<T extends Item>({
   canManage,
   onPick,
   onOpenWhatsappTemplates,
+  newHref = NEW_HREF,
+  editHrefOf = editHref,
 }: {
   open: boolean;
   onClose: () => void;
@@ -135,6 +138,9 @@ export function RespostasRapidasD4<T extends Item>({
   canManage: boolean;
   onPick: (item: T) => void;
   onOpenWhatsappTemplates?: () => void;
+  /** Onde se cria e se edita o que a lista mostra. Padrão: Modelos internos. */
+  newHref?: string;
+  editHrefOf?: (id: string) => string;
 }) {
   const [idx, setIdx] = React.useState(0);
   const listRef = React.useRef<HTMLUListElement>(null);
@@ -143,7 +149,7 @@ export function RespostasRapidasD4<T extends Item>({
     const k = norm(query.trim()).replace(/^\//, "");
     if (!k) return items;
     return items.filter((t) =>
-      norm(`${templateShortcut(t.name)} ${t.name} ${t.content ?? ""}`).includes(k),
+      norm(`${templateShortcut(t.name)} ${t.name} ${t.content ?? ""} ${t.keywords ?? ""}`).includes(k),
     );
   }, [items, query]);
 
@@ -183,7 +189,7 @@ export function RespostasRapidasD4<T extends Item>({
   const novaHint = "Só gestores criam modelos";
   const newButton = (label: string, small = false) =>
     canManage ? (
-      <Link href={NEW_HREF} className="d4-qr-btn" data-d4-qr={small ? "sm" : "secondary"} onClick={onClose}>
+      <Link href={newHref} className="d4-qr-btn" data-d4-qr={small ? "sm" : "secondary"} onClick={onClose}>
         <IconPlus aria-hidden />
         {label}
       </Link>
@@ -267,7 +273,7 @@ export function RespostasRapidasD4<T extends Item>({
           disabled={Boolean(pendingId)}
           busy={busy}
           onPick={() => onPick(t)}
-          editHref={canManage ? editHref(t.id) : undefined}
+          editHref={canManage ? editHrefOf(t.id) : undefined}
           editHint="Só gestores editam modelos"
           onEditNavigate={onClose}
         />
