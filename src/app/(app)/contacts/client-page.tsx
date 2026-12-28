@@ -2107,7 +2107,8 @@ export function ConfirmDeleteDialog({ open, count, pending, name, onCancel, onCo
   const d4 = useUiD4Active();
   if (d4) {
     // Protótipo (dlg-c1-excluir-contato / dlg-c1-excluir-massa): lista do que será afetado;
-    // em massa, digitar a quantidade. Texto segue o backend: negócios e conversas só perdem o vínculo.
+    // em massa, digitar a quantidade. Excluir apaga as conversas (com as mensagens), as notas e as
+    // tarefas do contato; os negócios ficam no funil, sem contato (deleteContact no backend).
     const one = count === 1;
     const n = count.toLocaleString("pt-BR");
     return (
@@ -2124,33 +2125,38 @@ export function ConfirmDeleteDialog({ open, count, pending, name, onCancel, onCo
         destructive
         consequences={[
           one
-            ? "Negócios e conversas deste contato perdem o vínculo e ficam só com o número."
-            : "Negócios e conversas desses contatos perdem o vínculo e ficam só com o número.",
-          one ? "Os dados do contato são removidos da base." : `Os dados dos ${n} contatos são removidos da base.`,
+            ? "As conversas deste contato são apagadas, com todas as mensagens."
+            : "As conversas destes contatos são apagadas, com todas as mensagens.",
+          one
+            ? "As notas e as tarefas do contato também são apagadas."
+            : "As notas e as tarefas dos contatos também são apagadas.",
         ]}
         icon={<IconTrash size={24} stroke={2} />}
         extra={
-          one ? (
-            <fieldset className="d4-del-deals" disabled aria-describedby="d4-del-pend">
-              <legend>O que fazer com os negócios?</legend>
-              <label><input type="radio" name="d4-del-deals" defaultChecked /> <span>Manter no funil, sem contato</span></label>
-              <label><input type="radio" name="d4-del-deals" /> <span>Excluir junto com o contato</span></label>
-              <p id="d4-del-pend" className="d4-meta">Dado pendente: a API ainda não deixa escolher. Hoje os negócios ficam no funil, sem contato.</p>
-            </fieldset>
-          ) : (
-            <p className="d4-del-csv">
-              <span>Quer guardar uma cópia?</span>{" "}
-              <D4Tip label="Dado pendente: a exportação ainda não aceita só os selecionados." hold>
-                <button type="button" className="d4-link" disabled>
-                  Exportar os {n} contatos em CSV
-                </button>
-              </D4Tip>
-            </p>
-          )
+          <>
+            <p className="d4-meta">Os negócios ficam no funil, sem contato.</p>
+            {one ? (
+              <fieldset className="d4-del-deals" disabled aria-describedby="d4-del-pend">
+                <legend>O que fazer com os negócios?</legend>
+                <label><input type="radio" name="d4-del-deals" defaultChecked /> <span>Manter no funil, sem contato</span></label>
+                <label><input type="radio" name="d4-del-deals" /> <span>Excluir junto com o contato</span></label>
+                <p id="d4-del-pend" className="d4-meta">Dado pendente: ainda não dá para escolher.</p>
+              </fieldset>
+            ) : (
+              <p className="d4-del-csv">
+                <span>Quer guardar uma cópia?</span>{" "}
+                <D4Tip label="Dado pendente: a exportação ainda não aceita só os selecionados." hold>
+                  <button type="button" className="d4-link" disabled>
+                    Exportar os {n} contatos em CSV
+                  </button>
+                </D4Tip>
+              </p>
+            )}
+          </>
         }
         footerExtra={
           one ? (
-            <D4Tip label="Dado pendente: a API ainda não arquiva contatos.">
+            <D4Tip label="Dado pendente: ainda não dá para arquivar contatos.">
               <ButtonGlass type="button" variant="glass" aria-disabled>
                 <IconArchive size={16} /> Arquivar
               </ButtonGlass>
