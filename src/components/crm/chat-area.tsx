@@ -1620,9 +1620,11 @@ function ChatTabsBar({
       else if (e.key === "End") next = tabs.length - 1
       if (next < 0) return
       e.preventDefault()
+      // `currentTarget` já é nulo quando o quadro roda: guarda a faixa antes.
+      const bar = e.currentTarget
       onChange(tabs[next].id)
       requestAnimationFrame(() =>
-        e.currentTarget.querySelector<HTMLElement>(`[data-tab="${tabs[next].id}"]`)?.focus(),
+        bar.querySelector<HTMLElement>(`[data-tab="${tabs[next].id}"]`)?.focus(),
       )
     }
     return (
