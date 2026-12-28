@@ -8,6 +8,7 @@ vi.mock("sonner", () => ({
   toast: { success: vi.fn(), error: h.toastError, info: vi.fn(), warning: vi.fn() },
 }));
 vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => true }));
+vi.mock("@/components/crm/tooltip-glass", () => ({ TooltipGlass: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock("@/features/shared/queries/pipelines", () => ({
   usePipelinesQuery: () => ({ data: [] }),
 }));

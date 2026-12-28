@@ -1096,7 +1096,7 @@ export function ImportPanel({
     />
   );
 
-  if (d4 && entity !== "deals") {
+  if (d4) {
     return (
       <>
         <ImportPanelViewD4
