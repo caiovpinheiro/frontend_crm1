@@ -259,8 +259,14 @@
 /* Ícone de busca de Nova tarefa (Contato e Empresa): o ícone absoluto vinha ANTES do campo, e o campo
    (com backdrop-filter, que cria camada própria) pintava por cima dele. Só na janela da D4. */
 .ui-d4 [data-d4-part="dlg-panel"] .relative > svg.pointer-events-none.absolute:has(+ input) { z-index: 1; }
+/* Nova tarefa: busca de Contato e Empresa com a lupa por dentro, e o já escolhido com o mesmo desenho do campo. */
+.ui-d4 .d4-fld-ctl.d4-tk-find { padding-left: 38px; }
+.ui-d4 .d4-fld-ctl.d4-tk-picked { display: flex; align-items: center; gap: 8px; padding-right: 4px; }
+.ui-d4 .d4-tk-picked > span { font: inherit; }
+.ui-d4 .d4-tk-picked > button { width: 32px; height: 32px; border-radius: 50%; }
 
 @media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-tk-picked > button { width: 44px; height: 44px; }
   .ui-d4 .d4-fld-ctl, .ui-d4 .d4-fld-bare { font-size: 1rem; }
   .ui-d4 .d4-fld-ctl { min-height: 44px; }
   .ui-d4 .d4-fld-area { min-height: 96px; }
