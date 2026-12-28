@@ -41,6 +41,8 @@ type ConfirmOptions = {
   extra?: React.ReactNode;
   /** Só D4: texto exato a digitar para liberar o botão (ação em massa). */
   typeToConfirm?: string;
+  /** Só D4: texto abaixo da lista (o que NÃO se perde). */
+  extra?: React.ReactNode;
 };
 
 type ConfirmFn = (opts: ConfirmOptions) => Promise<boolean>;
@@ -95,6 +97,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
           consequences={opts.consequences}
           extra={opts.extra}
           typeToConfirm={opts.typeToConfirm}
+          extra={opts.extra}
           onCancel={() => handleResult(false)}
           onConfirm={() => handleResult(true)}
         />

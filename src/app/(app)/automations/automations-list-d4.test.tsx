@@ -270,6 +270,11 @@ describe("Automações (D4)", () => {
     excluir();
     await waitFor(() => expect(m.confirm).toHaveBeenCalledTimes(1));
     expect(sent("DELETE")).toEqual([]);
+    const opts = (m.confirm.mock.calls as unknown[][])[0]![0] as { confirmLabel: string; consequences: string[]; extra: { props: { children: string } } };
+    expect(opts.confirmLabel).toBe("Excluir automação");
+    expect(opts.consequences.join(" ")).toContain("Todos os passos são apagados");
+    expect(opts.consequences.join(" ")).not.toContain("histórico");
+    expect(opts.extra.props.children).toBe("O histórico de execuções continua registrado.");
     excluir();
     await waitFor(() => expect(sent("DELETE")).toEqual(["/api/automations/a3"]));
   });
