@@ -80,6 +80,7 @@ import { resolveHighlight, SEVERITY_COLORS, type HighlightSeverity } from "@/lib
 import { InlineFieldEditor } from "@/components/crm/fields/inline-field-editor"
 import { InlineNativeEditor } from "@/components/crm/fields/inline-native-editor"
 import { TrackedInfoSection } from "@/components/crm/tracked-info-section"
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge"
 import { D4TrackedBlock } from "@/components/crm/d4/d4-tracked-block"
 import { formatPhoneDisplay } from "@/lib/phone"
 import { DealProductsSection } from "@/components/pipeline/deal-detail/sidebar"
@@ -1146,7 +1147,7 @@ export function ContactAside({
               (leadScore é outra conta e passa de 100): a barra fica vazia e desligada, com "Dado pendente". */}
           <D4FichaRow label="Score de engajamento" wide empty>
             <span className="d4-ficha-score">
-              <span>Dado pendente</span>
+              <span><D4PendingBadge title="Dado pendente: o CRM ainda não calcula a nota de engajamento de 0 a 100." /></span>
               <span className="d4-ficha-meter" role="meter" aria-label="Score de engajamento" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} aria-valuetext="Dado pendente" data-off="">
                 <span />
               </span>

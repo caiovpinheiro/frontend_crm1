@@ -146,6 +146,7 @@ import { InlineFieldEditor } from "@/components/crm/fields/inline-field-editor"
 import { InlineNativeEditor } from "@/components/crm/fields/inline-native-editor"
 import { DealLostReasonD4 } from "@/components/crm/deal-lost-reason-field-d4"
 import { DealLostReasonField } from "@/components/crm/deal-lost-reason-field"
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge"
 import { D4TrackedBlock } from "@/components/crm/d4/d4-tracked-block"
 import {
   TrackedInfoSection,
@@ -1151,9 +1152,9 @@ export function DealDetailPanel({
               </D4FichaRow>
             ) : null}
             {!crmOnly && dealOpenD4 ? (
-              <D4FichaRow label="Tempo na etapa" empty={stageDaysD4 == null}>
+              <D4FichaRow label="Tempo na etapa">
                 {stageDaysD4 == null
-                  ? "dado pendente"
+                  ? <D4PendingBadge title="Dado pendente: o CRM ainda não informa quando este negócio entrou na etapa." />
                   : stageDaysD4 === 0
                     ? "Entrou hoje"
                     : `${stageDaysD4} ${stageDaysD4 === 1 ? "dia" : "dias"}`}
