@@ -31,6 +31,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SelectNative } from "@/components/ui/select";
 import { useCan } from "@/hooks/use-my-permissions";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { CreateJobDialogD4, JobOpeningsD4 } from "./job-openings-d4";
 
 import {
   useCompaniesSearch,
@@ -407,8 +409,25 @@ const STATUS_FILTERS: Array<{ val: string; label: string }> = [
 export default function JobOpeningsClientPage() {
   const [statusFilter, setStatusFilter] = React.useState("");
   const [createOpen, setCreateOpen] = React.useState(false);
-  const { data: jobs = [], isLoading } = useJobOpenings(statusFilter || undefined);
+  const { data: jobs = [], isLoading, isError, refetch } = useJobOpenings(statusFilter || undefined);
   const canManage = useCan("job_opening:manage");
+  const d4 = useUiD4Active();
+
+  if (d4) {
+    return (
+      <JobOpeningsD4
+        jobs={jobs}
+        loading={isLoading}
+        error={isError}
+        onRetry={() => void refetch()}
+        status={statusFilter}
+        onStatus={setStatusFilter}
+        canManage={canManage}
+        onNew={() => setCreateOpen(true)}
+        dialog={<CreateJobDialogD4 open={createOpen} onOpenChange={setCreateOpen} />}
+      />
+    );
+  }
 
   return (
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">

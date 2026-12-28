@@ -7,13 +7,17 @@ import { toast } from "sonner";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
 import {
+  FormDialog,
   formDialogCancelClass,
   formDialogPrimaryClass,
 } from "@/components/ui/form-dialog";
+import { D4Callout, D4FileField } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { apiUrl } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 import {
+  COPY,
   DataIoModal,
   type DataIoEntity,
   type DataIoMode,
@@ -71,6 +75,7 @@ export function CsvIoDialog({
   mode: DataIoMode;
   onDone?: () => void;
 }) {
+  const d4 = useUiD4Active();
   const cfg = CONFIG[entity];
   const [file, setFile] = React.useState<File | null>(null);
   const [dragging, setDragging] = React.useState(false);
@@ -230,6 +235,83 @@ export function CsvIoDialog({
         </ButtonGlass>
       </>
     );
+
+  if (d4) {
+    const copy = COPY[entity][mode];
+    const importing = mode === "import";
+    return (
+      <FormDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        size="lg"
+        className="d4-o2-dlg"
+        title={copy.title}
+        description={copy.description.replaceAll(" — ", ": ")}
+        busy={busy}
+        footer={
+          <>
+            <ButtonGlass type="button" variant="glass" data-d4-role="cancel" disabled={busy} onClick={() => onOpenChange(false)}>
+              {result ? "Fechar" : "Cancelar"}
+            </ButtonGlass>
+            <ButtonGlass
+              type="button"
+              variant="primary"
+              disabled={busy || (importing && !file)}
+              aria-busy={busy || undefined}
+              onClick={() => void (importing ? runImport() : runExport())}
+            >
+              {importing ? (busy ? "Importando…" : "Importar") : busy ? `Exportando… ${pct}%` : "Exportar CSV"}
+            </ButtonGlass>
+          </>
+        }
+      >
+        {importing ? (
+          <div className="d4-o2-form">
+            <D4FileField
+              accept={ACCEPT}
+              disabled={busy}
+              hint="CSV, XLSX, XLS ou ODS, até 10 MB. No CSV, separe com ponto e vírgula (;)."
+              files={file ? [{ id: "file", name: file.name, sizeLabel: `${(file.size / 1024).toFixed(1).replace(".", ",")} KB` }] : []}
+              onFiles={(files) => pickFile(files[0] ?? null)}
+              onRemove={() => {
+                setFile(null);
+                setResult(null);
+              }}
+            />
+            <div className="d4-o2-act">
+              <button
+                type="button"
+                className="d4-btn"
+                disabled={busy}
+                onClick={() => downloadTextCsv(cfg.templateName, cfg.templateCsv)}
+              >
+                <Download aria-hidden />
+                Baixar modelo CSV
+              </button>
+            </div>
+            {result ? (
+              <D4Callout
+                tone={result.failed?.length ? "warning" : "success"}
+                title={`Criados: ${result.created ?? 0} · Atualizados: ${result.updated ?? 0}`}
+              >
+                {[
+                  result.skipped ? `Ignorados: ${result.skipped}` : "",
+                  result.failed?.length ? `Com erro: ${result.failed.length}` : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </D4Callout>
+            ) : null}
+          </div>
+        ) : (
+          <p className="d4-fld-hint">
+            O arquivo traz todos os registros da organização. Você pode mudar o que quiser nele e importar de volta para
+            atualizar.
+          </p>
+        )}
+      </FormDialog>
+    );
+  }
 
   return (
     <DataIoModal

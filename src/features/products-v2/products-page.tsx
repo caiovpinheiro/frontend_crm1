@@ -20,6 +20,8 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
+
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { CheckboxGlass } from "@/components/crm/checkbox-glass";
 import { KpiCard, type KpiTone } from "@/components/crm/kpi-card";
@@ -55,6 +57,7 @@ import { ProductDialog } from "./product-dialog";
 import { WhatsAppCatalogDialog } from "./whatsapp-catalog-dialog";
 import { KIND_LABEL, type ProductKind } from "./types";
 import { ProductsListD4 } from "./products-list-d4";
+import type { D4MenuItem } from "@/components/crm/d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 type ProductRow = {
@@ -139,8 +142,11 @@ async function deleteProductRequest(id: string) {
 
 export function ProductsV2Page({
   onHeaderMenu,
+  d4Related = [],
 }: {
   onHeaderMenu?: (node: React.ReactNode) => void;
+  /** Só D4: telas que abrem pelo ⋯ do cartão (Catálogos, Cotas, Mensagens). */
+  d4Related?: D4MenuItem[];
 } = {}) {
   const slots = useSettingsHeaderSlots();
   const { role } = useUserRole();
@@ -170,6 +176,7 @@ export function ProductsV2Page({
     isError,
     error,
     refetch,
+    isFetching,
   } = useQuery({
     queryKey: ["products", search],
     queryFn: () => fetchProducts(search),
@@ -179,7 +186,7 @@ export function ProductsV2Page({
     mutationFn: deleteProductRequest,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["products"] });
-      toast.success("Produto removido.");
+      toast.success(d4 ? "Produto arquivado." : "Produto removido.");
       setDeleting(null);
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Erro ao excluir produto."),
@@ -248,9 +255,10 @@ export function ProductsV2Page({
       queryClient.invalidateQueries({ queryKey: ["products"] });
       setSelected(new Set());
       setConfirmBulk(false);
-      if (fail === 0) toast.success(ok === 1 ? "Produto removido." : `${ok} produtos removidos.`);
-      else if (ok === 0) toast.error("Não foi possível remover os produtos selecionados.");
-      else toast.error(`${ok} removido(s), ${fail} falharam.`);
+      const verb = d4 ? "arquivado" : "removido";
+      if (fail === 0) toast.success(ok === 1 ? `Produto ${verb}.` : `${ok} produtos ${verb}s.`);
+      else if (ok === 0) toast.error(`Não foi possível ${d4 ? "arquivar" : "remover"} os produtos selecionados.`);
+      else toast.error(`${ok} ${verb}(s), ${fail} falharam.`);
     },
   });
 
@@ -396,6 +404,8 @@ export function ProductsV2Page({
      SettingsV2Shell — padrão canônico. Quando o pai já monta as
      abas (`onHeaderMenu`), só devolve o hamburger para não sobrescrever. */
   React.useEffect(() => {
+    // Nova interface: busca e ações ficam dentro do cartão.
+    if (d4) return;
     if (onHeaderMenu) {
       onHeaderMenu(actionsNode);
       if (!slots) return;
@@ -412,14 +422,29 @@ export function ProductsV2Page({
       slots.setCenter(null);
       slots.setActions(null);
     };
-  }, [slots, searchNode, actionsNode, onHeaderMenu]);
+  }, [slots, searchNode, actionsNode, onHeaderMenu, d4]);
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3.5">
       {d4 ? (
         <ProductsListD4
           total={products.length}
-          activeCount={products.filter((p) => p.isActive).length}
+          search={search}
+          onSearch={setSearch}
+          onRefresh={() => void refetch()}
+          refreshing={isFetching}
+          cardItems={[
+            ...d4Related,
+            ...(canEdit
+              ? [{ label: "Envio WhatsApp / Meta", icon: IconBrandWhatsapp, onSelect: () => setWhatsappOpen(true) }]
+              : []),
+            ...(canIo
+              ? [
+                  { label: "Importar CSV", icon: IconUpload, onSelect: () => setIoMode("import") },
+                  { label: "Exportar CSV", icon: IconDownload, onSelect: () => setIoMode("export") },
+                ]
+              : []),
+          ]}
           rows={sorted}
           kindCounts={kindCounts}
           kindFilter={kindFilter}
@@ -699,6 +724,37 @@ export function ProductsV2Page({
 
       <WhatsAppCatalogDialog open={whatsappOpen} onOpenChange={setWhatsappOpen} />
 
+      {d4 ? (
+        <>
+          <ConfirmDialogD4
+            open={deleting !== null}
+            title="Arquivar produto?"
+            description={
+              deleting
+                ? `“${deleting.name}” fica pausado e sai das seleções. Continua nesta lista: para voltar a vender, ligue a chave À venda. Negócios antigos não mudam.`
+                : undefined
+            }
+            confirmLabel="Arquivar"
+            pendingLabel="Arquivando…"
+            destructive
+            pending={deleteMut.isPending}
+            onCancel={() => setDeleting(null)}
+            onConfirm={() => deleting && deleteMut.mutate(deleting.id)}
+          />
+          <ConfirmDialogD4
+            open={confirmBulk}
+            title={selected.size === 1 ? "Arquivar produto?" : `Arquivar ${selected.size.toLocaleString("pt-BR")} produtos?`}
+            description="Os produtos selecionados ficam pausados e saem das seleções. Continuam nesta lista: para voltar a vender, ligue a chave À venda. Negócios antigos não mudam."
+            confirmLabel="Arquivar"
+            pendingLabel="Arquivando…"
+            destructive
+            pending={bulkDeleteMut.isPending}
+            onCancel={() => setConfirmBulk(false)}
+            onConfirm={() => bulkDeleteMut.mutate([...selected])}
+          />
+        </>
+      ) : (
+      <>
       <Dialog open={deleting !== null} onOpenChange={(next) => !next && setDeleting(null)}>
         <DialogContent size="sm">
           <DialogHeader>
@@ -776,6 +832,9 @@ export function ProductsV2Page({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      </>
+      )}
 
       {ioMode ? (
         <CsvIoDialog

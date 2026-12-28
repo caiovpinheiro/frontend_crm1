@@ -48,7 +48,7 @@ function normalizeFunnel(json: unknown): FunnelStage[] {
   return [];
 }
 
-async function fetchFunnel(pipelineId: string): Promise<FunnelStage[]> {
+export async function fetchFunnel(pipelineId: string): Promise<FunnelStage[]> {
   const params = new URLSearchParams({ pipelineId });
   const res = await fetch(apiUrl(`/api/analytics/funnel?${params}`));
   if (!res.ok) throw new Error("Falha ao carregar funil");

@@ -62,6 +62,8 @@
 .ui-d4 .d4-k1-lg-sum { overflow-wrap: anywhere; }
 .ui-d4 .d4-k1-lg-x { flex: none; height: 32px; padding: 0 12px; gap: 6px; font: 500 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 .d4-k1-lg-x > svg { width: 16px; height: 16px; }
+/* "Detalhes"/"Ocultar" (Logs) e "Candidatos"/"Ocultar" (Vagas): cinza como o btn-ghost do protótipo. */
+.ui-d4 .d4-k1-lg-x:hover, .ui-d4 .d4-k1-lg-x[aria-expanded="true"]:hover { background: color-mix(in oklab, var(--foreground) 7%, transparent); color: var(--foreground); }
 .ui-d4 .d4-k1-lg-detail { display: flex; flex-direction: column; gap: 14px; padding: 2px 16px 16px; min-width: 0; }
 .ui-d4 .d4-k1-lg-diff { display: grid; gap: 6px; min-width: 0; }
 .ui-d4 .d4-k1-lg-diffhead { display: grid; grid-template-columns: minmax(120px, 0.8fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; padding: 0 2px; color: var(--muted-foreground); font: var(--d-type-label); }
@@ -101,7 +103,8 @@
 .ui-d4 .d4-k1-sg-match { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 .ui-d4 .d4-k1-sg-label { color: var(--foreground); font: var(--d-type-label); }
 .ui-d4 .d4-k1-sg-match .d4-seg-item:disabled { opacity: 0.55; cursor: not-allowed; }
-.ui-d4 .d4-k1-sg-hint { margin: -4px 0 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-k1-sg-note { margin: 0; color: var(--muted-foreground); font: var(--d-type-body, 400 0.875rem/1.25rem var(--font-sans)); }
+.ui-d4 .d4-k1-sg-notice { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--card); color: var(--foreground); font: var(--d-type-body, 400 0.875rem/1.25rem var(--font-sans)); }
 .ui-d4 .d4-k1-sg-conds { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .ui-d4 .d4-k1-sg-cond { display: grid; grid-template-columns: 44px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr) auto; align-items: center; gap: 8px; }
 .ui-d4 .d4-k1-sg-join { display: grid; place-items: center; height: 28px; border-radius: var(--radius-pill); background: var(--d-tile); color: var(--d-tile-fg); font: 600 0.75rem/1 var(--font-sans); }
@@ -242,12 +245,24 @@
 .ui-d4 .d4-k1-tel-usearch { flex: 1 1 240px; max-width: 20rem; width: auto; background: var(--d-field); box-shadow: none; }
 .ui-d4 .d4-k1-tel-twrap { min-width: 0; overflow-x: auto; }
 .ui-d4 .d4-k1-tel-table { width: 100%; border-collapse: collapse; font: 400 0.875rem/1.25rem var(--font-sans); }
-.ui-d4 .d4-k1-tel-table th { padding: 10px 12px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-meta); text-align: left; }
+.ui-d4 .d4-k1-tel-table th { padding: 8px 12px; background: var(--d-field); color: var(--muted-foreground); font: var(--d-type-label); text-align: left; white-space: nowrap; }
 .ui-d4 .d4-k1-tel-table th:first-child { border-radius: 12px 0 0 12px; }
 .ui-d4 .d4-k1-tel-table th:last-child { border-radius: 0 12px 12px 0; }
 .ui-d4 .d4-k1-tel-table td { padding: 10px 12px; border-bottom: 1px solid var(--d-divider); vertical-align: middle; }
 .ui-d4 .d4-k1-tel-table tr:last-child > td { border-bottom: 0; }
-.ui-d4 .d4-k1-tel-table td:first-child { display: grid; gap: 2px; }
+.ui-d4 .d4-k1-tel-table td:first-child > span:not(.d4-k1-tel-umeta) { display: block; }
+.ui-d4 .d4-k1-tel-table td:first-child > span + span { margin-top: 2px; }
+/* Telefonia IP: medidas do protótipo (d4-wd.css .wd-dtabs/.wd-copy/.wd-tc, getComputedStyle nos dois lados). */
+.ui-d4 .d4-k1-tel-dlg [data-d4-part="dlg-head"] > div { align-items: center; }
+.ui-d4 .d4-k1-tel-dlg [data-d4-part="dlg-body"] { padding-top: 4px; }
+.ui-d4 .d4-btn.d4-k1-tel-ibtn { width: 40px; min-width: 40px; height: 40px; }
+.ui-d4 .d4-k1-tel-copy { height: 40px; }
+.ui-d4 .d4-k1-tel-table td.d4-k1-tel-c { text-align: center; }
+.ui-d4 .d4-k1-tel-table td.d4-k1-tel-c .d4-k1-tel-uerr { margin-inline: auto; }
+.ui-d4 .d4-k1-tel-table td.d4-k1-tel-c > div { width: fit-content; margin-inline: auto; }
+/* "μ" sem a fonte de reserva da Geist Mono (glifo maior): cai na mono do sistema, como no protótipo. */
+.ui-d4 .d4-k1-tel-chips > * { font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; }
+
 .ui-d4 .d4-k1-tel-uname { color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-k1-tel-uerr { display: block; max-width: 160px; margin-top: 4px; color: var(--status-danger-fg); font: var(--d-type-meta); }
 .ui-d4 .d4-k1-tel-umeta { display: none; }
@@ -259,6 +274,8 @@
 .ui-d4 .d4-k1-dc-load { display: inline-flex; align-items: center; gap: 8px; }
 .ui-d4 .d4-k1-dc-load > svg { width: 18px; height: 18px; }
 .ui-d4 .d4-k1-dc-box { display: flex; flex-direction: column; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--d-field); }
+/* Campo dentro de bloco cinza é branco, como em Tabulações. */
+.ui-d4 .d4-k1-dc-box .d4-sel { background: var(--card); }
 .ui-d4 .d4-k1-dc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ui-d4 .d4-k1-dc-fb { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--d-divider); }
 .ui-d4 .d4-k1-dc-depts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -266,7 +283,8 @@
 .ui-d4 .d4-k1-dc-dtxt { display: grid; gap: 2px; min-width: 0; }
 
 /* ───── Widget de parceiro (/widgets/[slug]) ───── */
-.ui-d4 .d4-k1-wr-page { display: flex; flex-direction: column; gap: 20px; }
+/* App de parceiro ocupa toda a altura: sem a reserva de rodapé de .d4-tk-page (o main já termina acima da barra do celular). */
+.ui-d4 .d4-tk-page.d4-k1-wr-page { display: flex; flex-direction: column; gap: 20px; padding-bottom: 0; }
 .ui-d4 .d4-k1-wr-box { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; padding: 0; overflow: hidden; }
 .ui-d4 .d4-k1-wr-state { display: grid; flex: 1 1 auto; place-items: center; min-height: 280px; padding: 24px; }
 .ui-d4 .d4-k1-wr-frame { position: relative; display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; }
@@ -274,11 +292,6 @@
 .ui-d4 .d4-k1-wr-iframe { flex: 1 1 auto; width: 100%; height: 100%; border: 0; background: white; }
 
 /* ───── Analytics (/analytics e /analytics/inbox: moldura de Relatórios) ───── */
-.ui-d4 .d4-k1-an-card { overflow: hidden; }
-.ui-d4 .d4-k1-an-flush { padding: 0; }
-/* Gráficos da clássica dentro do cartão D4: só o contraste do texto muda. */
-.ui-d4 .d4-k1-an-team .border-transparent { background: var(--status-info-soft); color: var(--status-info-fg); }
-.ui-d4 .d4-k1-an-team span.text-white { background: var(--status-info-soft); color: var(--status-info-fg); }
 .ui-d4 .d4-k1-an-h { margin: 0; color: var(--foreground); font: var(--d-type-section, 600 1rem/1.375rem var(--font-sans)); }
 .ui-d4 .d4-k1-an-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .ui-d4 .d4-k1-an-row[data-cols="2-1"] { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
@@ -322,6 +335,8 @@
 .ui-d4 .d4-k1-dv-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 4px 12px 12px; }
 .ui-d4 .d4-k1-dv-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
 .ui-d4 .d4-k1-dv-block .border-slate-700 { color: #94a3b8; }
+/* Exemplo de código quebra a linha: sem rolagem lateral que o teclado não alcança. */
+.ui-d4 .d4-k1-dv-block pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .ui-d4 .d4-k1-dv-l { margin: 0; color: var(--muted-foreground); font: var(--d-type-label); }
 .ui-d4 .d4-k1-dv-code { padding: 1px 4px; border-radius: 6px; background: var(--d-field); font: 0.75rem/1rem var(--font-mono, ui-monospace, monospace); }
 .ui-d4 .d4-k1-dv-req { color: var(--status-danger-fg); }
@@ -437,7 +452,8 @@
   .ui-d4 .d4-k1-mo-kpis { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-k1-mo-auto { min-height: 44px; }
   .ui-d4 .d4-k1-dv-head { flex-wrap: wrap; }
-  .ui-d4 .d4-k1-dv-sum { flex-basis: 100%; text-align: left; }
+  .ui-d4 .d4-k1-dv-sum { order: 1; flex-basis: 100%; text-align: left; }
+  .ui-d4 .d4-k1-dv-chev { margin-left: auto; }
   .ui-d4 .d4-k1-dv-nav { min-height: 44px; }
   .ui-d4 .d4-k1-lg-bar .d4-sfb { width: 100%; }
   .ui-d4 .d4-k1-lg-bar .d4-search { flex: 1 1 100%; width: 100%; height: 44px; }
@@ -472,7 +488,7 @@
 .ui-d4 .d4-ph-do > .d4-btn.d4-k1-lg-export { width: auto; padding: 0 14px; }
 .ui-d4 .d4-ph-do > .d4-btn.d4-k1-lg-export > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 /* Cancelar das janelas: botão cinza (protótipo .btn-secondary sobre cartão). */
-.ui-d4 .d4-btn.d4-k1-cancel { background: var(--d-field); box-shadow: none; color: var(--foreground); }
+.ui-d4 .d4-btn.d4-k1-cancel { height: 36px; padding: 0 16px; background: var(--d-field); box-shadow: none; color: var(--foreground); font: 500 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-btn.d4-k1-cancel:hover { background: var(--d-field-hover); }
 /* ⌘K do cabeçalho na largura do protótipo (320px, "Buscar ou ir para…" inteiro). */
 .ui-d4 .d4-k1-ph .d4-ph-global { flex: 0 1 320px; }
@@ -501,25 +517,19 @@
   .ui-d4 .d4-k1-tel-inrow:has(> .d4-k1-tel-hook) { flex-wrap: wrap; }
   .ui-d4 .d4-k1-tel-inrow > .d4-k1-tel-copy { flex: 1 1 100%; min-height: 44px; }
 }
-/* Analytics: gráficos da clássica com as cores da D4 (tokens --d-chart-*, que já mudam no escuro). */
-.ui-d4 .d4-k1-an-page .recharts-cartesian-grid line { stroke: var(--d-chart-grid); }
-.ui-d4 .d4-k1-an-page .recharts-cartesian-axis-tick-value { fill: var(--d-chart-axis); }
-.ui-d4 .d4-k1-an-page .recharts-cartesian-axis-line { stroke: var(--d-chart-grid); }
-.ui-d4 .d4-k1-an-page .recharts-area-curve { stroke: var(--d-chart-1); }
-.ui-d4 .d4-k1-an-page .recharts-active-dot circle { stroke: var(--card); }
-.ui-d4 .d4-k1-an-page .recharts-bar-rectangle path { fill: var(--d-chart-1); fill-opacity: 1; }
-.ui-d4 .d4-k1-an-page .recharts-line-curve[stroke="#7c3aed"] { stroke: var(--d-chart-3); }
-.ui-d4 .d4-k1-an-page .recharts-line-dots circle[fill="#7c3aed"] { fill: var(--d-chart-3); }
-.ui-d4 .d4-k1-an-page .recharts-pie-sector path { stroke: var(--card); }
-.ui-d4 .d4-k1-an-page .recharts-pie .recharts-pie-sector:nth-child(4n+1) path { fill: var(--d-chart-1); }
-.ui-d4 .d4-k1-an-page .recharts-pie .recharts-pie-sector:nth-child(4n+2) path { fill: var(--d-chart-2); }
-.ui-d4 .d4-k1-an-page .recharts-pie .recharts-pie-sector:nth-child(4n+3) path { fill: var(--d-chart-3); }
-.ui-d4 .d4-k1-an-page .recharts-pie .recharts-pie-sector:nth-child(4n) path { fill: var(--d-chart-4); }
-/* Funil: barras na cor da D4 (a cor vem inline da clássica). */
-.ui-d4 .d4-k1-an-funnel .rounded-full > [style*="background"] { background-color: var(--d-chart-1) !important; color: var(--primary-foreground); }
-.ui-d4 .d4-k1-an-funnel .rounded-full:has(> [style*="background"]) { background: var(--d-chart-fill); }
 /* "Exportar relatório" desligado (dado pendente) com cara de desligado. */
-.ui-d4 .d4-k1-an-page .d4-ph-do > .d4-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-k1-an-page .d4-ph-do > .d4-btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+/* Selo "Dado pendente": junto do botão; no celular, embaixo da data. */
+.ui-d4 .d4-k1-an-pend { display: inline-flex; flex: none; align-self: center; }
+.ui-d4 .d4-k1-an-why { display: none; flex: none; }
+/* Com o selo no cabeçalho, o ⌘K encurta para nada passar da borda nem quebrar o título. */
+@media (min-width: 1101px) and (max-width: 1439px) {
+  .ui-d4 .d4-k1-an-page .d4-ph-do > .d4-ix-cmdk { flex-basis: 200px; width: 200px; }
+}
+@media (max-width: 760px) {
+  .ui-d4 .d4-k1-an-pend { display: none; }
+  .ui-d4 .d4-k1-an-why { display: flex; }
+}
 @media (max-width: 1023px) {
   /* Largura média: o ⌘K vira só a lupa (como o cabeçalho faz em ≥ 1280 sem espaço), em vez de cortar o texto. */
   .ui-d4 .d4-k1-ph .d4-ph-global { flex: none; }
@@ -579,13 +589,66 @@
 .ui-d4 .d4-k1-ob-card input:not([type]):hover,
 .ui-d4 .d4-k1-ob-card select:hover,
 .ui-d4 .d4-k1-ob-card textarea:hover { background: var(--d-field-hover); }
-/* Fontes: o cartão não cresce com a tabela larga (a tabela rola dentro dele) e as bolinhas seguem as cores da rosca. */
-.ui-d4 .d4-k1-an-card { min-width: 0; }
-.ui-d4 .d4-k1-an-card > * { min-width: 0; max-width: 100%; }
-.ui-d4 .d4-k1-an-card tbody > tr:nth-child(4n+1) span[style*="background-color"] { background-color: var(--d-chart-1) !important; }
-.ui-d4 .d4-k1-an-card tbody > tr:nth-child(4n+2) span[style*="background-color"] { background-color: var(--d-chart-2) !important; }
-.ui-d4 .d4-k1-an-card tbody > tr:nth-child(4n+3) span[style*="background-color"] { background-color: var(--d-chart-3) !important; }
-.ui-d4 .d4-k1-an-card tbody > tr:nth-child(4n) span[style*="background-color"] { background-color: var(--d-chart-4) !important; }
 @media (min-width: 1024px) {
   .ui-d4 .d4-k1-ad-ph .d4-ph-global { min-width: 240px; }
+}
+
+/* Menu Exportar dos Logs: linha do topo com o total e um selo pequeno "Dado pendente" (um só). */
+.ui-d4 .d4-k1-lg-exphead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ui-d4 .d4-k1-lg-expbadge { flex: none; padding: 2px 8px; border-radius: 999px; background: var(--status-warning-soft); color: var(--status-warning-fg); font: 600 0.6875rem/1rem var(--font-sans); }
+
+/* Logs: linha de filtros das abas Chamadas, Estatísticas e Uso (o topo é o mesmo da aba Eventos). */
+.ui-d4 .d4-k1-lg-tabbar > .d4-k1-lg-view { margin-left: auto; }
+
+/* Telefonia: "Tentar de novo" é link sublinhado (protótipo .link.wd-retry); ícone do topo 40px (tile data-size="40"). */
+.ui-d4 .d4-k1-tel-retry { padding: 0; border: 0; background: none; color: var(--primary); font: var(--d-type-meta); text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; cursor: pointer; }
+.ui-d4 .d4-k1-tel-retry:disabled { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-scard-ic.d4-k1-tel-ic { width: 40px; height: 40px; }
+.ui-d4 .d4-btn.d4-k1-tel-copy:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (max-width: 767px) {
+  .ui-d4 .d4-k1-tel-retry { display: inline-flex; align-items: center; min-height: 44px; }
+}
+/* Busca, Filtrar, Período e visualização na mesma linha (no celular: busca em cima, o resto junto embaixo). */
+.ui-d4 .d4-k1-lg-tabbar > .relative,
+.ui-d4 .d4-k1-lg-tabbar .d4-sfb { display: contents; }
+
+/* Logs › Estatísticas e Uso no celular: o período vira botão com texto ocupando a largura,
+   como o seletor de período do Dashboard a 412 (em vez do ícone sozinho numa linha). */
+@media (max-width: 760px) {
+  .ui-d4 .d4-k1-lg-perwide > .d4-fbtn { flex: 1 1 0; width: auto; max-width: none; padding: 0 16px; }
+  .ui-d4 .d4-k1-lg-perwide > .d4-fbtn > span:not(.d4-count) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}
+
+/* Analytics D4: miolo das abas nas peças de Relatórios (analytics-widgets-d4.tsx). */
+.ui-d4 .d4-k1-card-act { flex: none; margin-left: auto; }
+.ui-d4 .d4-k1-an-plot { min-width: 0; }
+.ui-d4 .d4-k1-an-stages { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.ui-d4 .d4-k1-an-stage { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 12px; border-radius: var(--radius-lg); background: var(--d-field); }
+.ui-d4 .d4-k1-an-stage-h { display: flex; align-items: center; gap: 8px; margin: 0; font: var(--d-type-label); color: var(--foreground); }
+.ui-d4 .d4-k1-an-stage-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-rp-rank.d4-k1-an-rank > li { grid-template-columns: 28px 32px minmax(0, 1fr) auto; gap: 10px; min-height: 44px; }
+.ui-d4 .d4-rp-rank.d4-k1-an-rank > li > strong:last-child { grid-column: auto; }
+.ui-d4 .d4-k1-an-sort { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.ui-d4 .d4-k1-an-sort > svg { width: 14px; height: 14px; opacity: 0.45; }
+.ui-d4 .d4-k1-an-sort > svg[data-on] { opacity: 1; }
+/* O botão já tem a seta em ícone: sem a seta de texto da tabela D4. */
+.ui-d4 .d4-stbl.d4-k1-an-team th[aria-sort] > button::after { content: none; }
+.ui-d4 .d4-k1-an-src { display: grid; gap: 20px; min-width: 0; }
+.ui-d4 .d4-k1-an-donut { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 240px); align-items: center; gap: 24px; }
+.ui-d4 .d4-k1-an-fckpi { margin-bottom: 0; }
+@media (max-width: 767px) {
+  .ui-d4 .d4-k1-an-donut { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-k1-an-donut > .d4-k1-an-legend { justify-self: center; width: min(240px, 100%); }
+  .ui-d4 .d4-k1-an-sort { min-height: 44px; }
+  .ui-d4 .d4-k1-an-page .d4-rp-card-head { flex-wrap: wrap; }
+  /* O título fica ao lado do ícone; só os controles do cartão descem de linha. */
+  .ui-d4 .d4-k1-an-page .d4-rp-card-head > div:not(.d4-k1-card-act) { flex: 1 1 0; min-width: 0; }
+  .ui-d4 .d4-k1-card-act { flex: 1 1 100%; margin-left: 0; }
+}
+/* Analytics: o seletor de funil funciona (em Relatórios o de escopo é "Dado pendente", desligado): texto na cor normal. */
+.ui-d4 .d4-k1-an-page .d4-rp-scope:not(:disabled) { color: var(--foreground); }
+/* Atendimento: a legenda dos quatro indicadores fica sempre ao lado do valor (quebra dentro dela). */
+@media (min-width: 768px) {
+  .ui-d4 .d4-k1-an-inkpi .d4-kpi { align-content: flex-start; }
+  .ui-d4 .d4-k1-an-inkpi .d4-kpi-foot { flex: 1 1 0; min-width: 72px; }
 }

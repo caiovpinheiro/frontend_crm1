@@ -2,9 +2,12 @@
 
 import { useQuery } from "@tanstack/react-query";
 
+import { D4Section } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { apiUrl } from "@/lib/api";
 
 export function ProductMessagePreview({ productId }: { productId: string }) {
+  const d4 = useUiD4Active();
   const { data, isLoading } = useQuery({
     queryKey: ["product-message-preview", productId],
     queryFn: async () => {
@@ -13,6 +16,22 @@ export function ProductMessagePreview({ productId }: { productId: string }) {
       return (await res.json()) as { text: string | null; templateName: string | null };
     },
   });
+
+  if (d4) {
+    return (
+      <D4Section title="Mensagem enviada ao cliente" summary={isLoading ? "Carregando…" : (data?.templateName ?? undefined)}>
+        {data?.text ? (
+          <p className="d4-o2-prev">{data.text}</p>
+        ) : (
+          <p className="d4-fld-hint">
+            {isLoading
+              ? "Carregando…"
+              : "Nenhuma mensagem para este tipo. O envio usa o texto atual. Cadastre em Produtos, no menu Mensagens."}
+          </p>
+        )}
+      </D4Section>
+    );
+  }
 
   return (
     <div className="rounded-[var(--radius-md)] border border-[var(--glass-border)] bg-[var(--glass-bg-subtle)] px-3 py-2.5">

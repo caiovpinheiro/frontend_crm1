@@ -41,7 +41,7 @@ export type DashboardMetrics = {
   trends?: Partial<Record<keyof DashboardMetrics, number>>;
 };
 
-type MetricDef = {
+export type MetricDef = {
   key: keyof Omit<DashboardMetrics, "trends">;
   label: string;
   icon: LucideIcon;
@@ -49,7 +49,7 @@ type MetricDef = {
   accent: BentoAccent;
 };
 
-const METRICS: MetricDef[] = [
+export const METRICS: MetricDef[] = [
   {
     key: "totalDeals",
     label: "Total de negócios",

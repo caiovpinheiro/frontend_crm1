@@ -17,6 +17,9 @@
 @import "../styles/d4-campos.css";
 @import "../styles/d4-settings.css";
 @import "../styles/d4-config-j1.css";
+@import "../styles/d4-config-s1.css";
+@import "../styles/d4-save-bar.css";
+@import "../styles/d4-config-o1.css";
 @import "../styles/d4-respostas.css";
 @import "../styles/d4-filtros-salvos.css";
 @import "../styles/d4-automacoes.css";
@@ -30,7 +33,10 @@
 @import "../styles/d4-demandas.css";
 @import "../styles/d4-ligacoes.css";
 @import "../styles/d4-email.css";
+@import "../styles/d4-email-regras.css";
 @import "../styles/d4-config-j2.css";
+@import "../styles/d4-config-s2.css";
+@import "../styles/d4-config-o2.css";
 @import "../styles/d4-lote-k1.css";
 /* Classes usadas só em strings em `design-tokens.ts` — precisam entrar no scan (v4: @source). */
 @source "../lib/design-tokens.ts";

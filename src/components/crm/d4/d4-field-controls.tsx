@@ -156,7 +156,7 @@ export type D4OptionCardProps = Omit<ComponentPropsWithRef<"input">, "type" | "t
   readOnly?: boolean;
 };
 
-/** Opção em cartão. O marcador (bolinha ou visto) mostra a escolha além da cor. */
+/** Opção em cartão. O marcador (bolinha ou visto) fica à esquerda, como no protótipo, e mostra a escolha além da cor. */
 export function D4OptionCard({ type = "radio", title, description, icon, readOnly = false, className, id: idProp, onClick, onChange, ...props }: D4OptionCardProps) {
   const auto = useId();
   const id = idProp ?? `d4o-${auto}`;
@@ -175,6 +175,9 @@ export function D4OptionCard({ type = "radio", title, description, icon, readOnl
         onChange={readOnly ? () => {} : onChange}
         aria-describedby={[props["aria-describedby"], description ? `${id}-d` : undefined].filter(Boolean).join(" ") || undefined}
       />
+      <span className="d4-opt-mark" data-kind={type} aria-hidden="true">
+        {type === "checkbox" ? <IconCheck /> : null}
+      </span>
       {icon ? (
         <span className="d4-opt-ic" aria-hidden="true">
           {icon}
@@ -187,9 +190,6 @@ export function D4OptionCard({ type = "radio", title, description, icon, readOnl
             {description}
           </span>
         ) : null}
-      </span>
-      <span className="d4-opt-mark" data-kind={type} aria-hidden="true">
-        {type === "checkbox" ? <IconCheck /> : null}
       </span>
     </label>
   );

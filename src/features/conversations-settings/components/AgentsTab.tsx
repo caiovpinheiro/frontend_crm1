@@ -37,6 +37,8 @@ import {
   type AgentPermissions,
 } from "../hooks/use-agent-permissions";
 import { useDepartments, type Department } from "../hooks/use-departments";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { AgentGroupsD4, AgentPermissionsD4, AgentSummaryD4, AgentsD4 } from "./agents-d4";
 
 // ─── Channels hook ────────────────────────────────────────────────────────────
 
@@ -319,6 +321,7 @@ function SummaryCard({
   channels: Channel[];
   departments: Department[];
 }) {
+  const d4 = useUiD4Active();
   const firstName = agent.name.split(" ")[0];
   const limitConn = draft.allowedConnectionIds.length > 0;
   const limitDept = draft.allowedDepartmentIds.length > 0;
@@ -363,16 +366,28 @@ function SummaryCard({
     {
       ok: !limitConn,
       text: limitConn
-        ? `Acesso restrito a ${draft.allowedConnectionIds.length} de ${channels.length} conexão(ões)`
+        ? `Acesso restrito a ${draft.allowedConnectionIds.length} de ${channels.length} ${d4 ? (channels.length === 1 ? "conexão" : "conexões") : "conexão(ões)"}`
         : "Acesso liberado a todas as conexões",
     },
     {
       ok: !limitDept,
       text: limitDept
-        ? `Atende ${draft.allowedDepartmentIds.length} de ${departments.length} departamento(s)`
+        ? `Atende ${draft.allowedDepartmentIds.length} de ${departments.length} ${d4 ? (departments.length === 1 ? "departamento" : "departamentos") : "departamento(s)"}`
         : "Acesso liberado a todos os departamentos",
     },
   ];
+
+  if (d4) {
+    return (
+      <AgentSummaryD4
+        firstName={firstName}
+        items={items.map((it) => ({
+          tone: it.risk && draft.canDeleteConversation ? "risk" : it.ok ? "ok" : "off",
+          text: it.text,
+        }))}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4 2xl:sticky 2xl:top-0">
@@ -432,6 +447,7 @@ function SummaryCard({
 // ─── Permissions panel ────────────────────────────────────────────────────────
 
 function PermissionsPanel({ agent }: { agent: AgentWithPermissions }) {
+  const d4 = useUiD4Active();
   const isAdmin = agent.role === "ADMIN";
   const saved = agent.permissions ?? DEFAULT_PERMISSIONS;
 
@@ -452,7 +468,7 @@ function PermissionsPanel({ agent }: { agent: AgentWithPermissions }) {
     return JSON.stringify(draft) !== JSON.stringify(base);
   }, [draft, saved]);
 
-  const saveMutation = useSaveAgentPermissions(agent.id);
+  const saveMutation = useSaveAgentPermissions(agent.id, { quietError: d4 });
 
   function toggle(key: keyof AgentPermissions) {
     setDraft((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -501,6 +517,34 @@ function PermissionsPanel({ agent }: { agent: AgentWithPermissions }) {
   }
 
   const color = avatarColor(agent.id);
+
+  if (d4) {
+    return (
+      <AgentPermissionsD4
+        agent={agent}
+        draft={draft}
+        preset={preset}
+        presetOptions={PRESET_OPTIONS}
+        onPreset={applyPreset}
+        onToggle={toggle}
+        channels={channels}
+        departments={departments}
+        limitConnections={limitConnections}
+        onToggleLimitConnections={toggleLimitConnections}
+        onToggleConnection={toggleConnectionId}
+        limitDepartments={limitDepartments}
+        onToggleLimitDepartments={toggleLimitDepartments}
+        onToggleDepartment={toggleDepartmentId}
+        summary={<SummaryCard agent={agent} draft={draft} channels={channels} departments={departments} />}
+        dirty={isDirty}
+        saving={saveMutation.isPending}
+        // some assim que algo muda (o rascunho deixa de ser o que falhou)
+        saveError={saveMutation.isError && saveMutation.variables === draft ? saveMutation.error.message : null}
+        onDiscard={() => { saveMutation.reset(); setDraft({ ...DEFAULT_PERMISSIONS, ...saved }); setPreset("custom"); }}
+        onSave={() => saveMutation.mutate(draft)}
+      />
+    );
+  }
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -835,6 +879,7 @@ function GroupsView({
   agents: AgentWithPermissions[];
   onSelectAgent: (id: string) => void;
 }) {
+  const d4 = useUiD4Active();
   const [expandedGroup, setExpandedGroup] = React.useState<string | null>("standard");
   const saveMutation = useSaveAgentBulkPreset();
 
@@ -848,6 +893,28 @@ function GroupsView({
     }
     return map;
   }, [agents]);
+
+  if (d4) {
+    return (
+      <AgentGroupsD4
+        groups={(["standard", "supervisor", "readonly", "custom"] as const).map((key) => ({
+          key,
+          label: PRESET_GROUP_META[key].label,
+          // A descrição antiga de "standard" tem um erro de digitação.
+          desc: PRESET_GROUP_META[key].desc.replace("Tranferir", "Transferir"),
+          members: grouped[key] ?? [],
+          onReapply:
+            key === "custom"
+              ? undefined
+              : () => saveMutation.mutate((grouped[key] ?? []).map((a) => a.id), PRESETS[key]),
+        }))}
+        expanded={expandedGroup}
+        onExpand={setExpandedGroup}
+        pending={saveMutation.isPending}
+        onSelectAgent={onSelectAgent}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-2 p-1">
@@ -979,6 +1046,7 @@ function useSaveAgentBulkPreset() {
 }
 
 export function AgentsTab() {
+  const d4 = useUiD4Active();
   const { data: agents = [], isLoading, isError, error } = useAgentList();
   const [search, setSearch] = React.useState("");
   const [selectedId, setSelectedId] = React.useState<string | null>(null);
@@ -998,6 +1066,28 @@ export function AgentsTab() {
     withPerms: agents.filter((a) => a.permissions != null).length,
     noPerms: agents.filter((a) => a.permissions == null).length,
   }), [agents]);
+
+  if (d4) {
+    return (
+      <AgentsD4
+        total={kpis.total}
+        online={kpis.online}
+        admins={kpis.admins}
+        noPerms={kpis.noPerms}
+        filtered={filtered}
+        loading={isLoading}
+        error={isError ? ((error as Error)?.message ?? "") : null}
+        search={search}
+        onSearch={setSearch}
+        view={listView}
+        onView={setListView}
+        selectedId={selectedId}
+        onSelect={setSelectedId}
+        groups={<GroupsView agents={agents} onSelectAgent={(id) => { setSelectedId(id); setListView("atendentes"); }} />}
+        panel={selectedAgent ? <PermissionsPanel key={selectedAgent.id} agent={selectedAgent} /> : null}
+      />
+    );
+  }
 
   if (isError) {
     return (

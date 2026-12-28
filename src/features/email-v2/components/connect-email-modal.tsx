@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import {
   Dialog,
   DialogContent,
@@ -23,6 +24,7 @@ import {
 } from "@/components/ui/dialog";
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
 import { connectEmailAccount, updateEmailAccount } from "../api/accounts";
+import { ConnectEmailD4 } from "./connect-email-d4";
 import type { ConnectEmailInput, EmailAccount, EmailEncryption, EmailVisibility } from "../api/types";
 import {
   CUSTOM_EMAIL_PROVIDER_ID,
@@ -96,6 +98,7 @@ function providerIdFromAccount(account: EmailAccount): string {
  */
 export function ConnectEmailModal({ open, onOpenChange, onSuccess, account = null }: Props) {
   const isEdit = account !== null;
+  const d4 = useUiD4Active();
   const [step, setStep] = React.useState<Step>(account ? 2 : 1);
   const [form, setForm] = React.useState<ConnectEmailInput>(() =>
     account ? formFromAccount(account) : DEFAULT_FORM,
@@ -243,6 +246,33 @@ export function ConnectEmailModal({ open, onOpenChange, onSuccess, account = nul
     : step === 1
       ? "Escolha o provedor e o e-mail. IMAP e SMTP são preenchidos automaticamente — sem relay para configurar."
       : "Mensagens enviadas desse endereço serão vinculadas automaticamente ao contato correspondente no CRM.";
+
+  if (d4) {
+    const initial = account ? formFromAccount(account) : DEFAULT_FORM;
+    return (
+      <ConnectEmailD4
+        open={open}
+        onOpenChange={handleOpenChange}
+        onClose={resetAndClose}
+        isEdit={isEdit}
+        step={step}
+        onStep={setStep}
+        form={form}
+        setField={setField}
+        providerId={providerId}
+        onProvider={handleProviderChange}
+        preset={isCustom ? undefined : selectedPreset}
+        errors={errors}
+        loading={loading}
+        dirty={
+          providerId !== (account ? providerIdFromAccount(account) : "") ||
+          (Object.keys(initial) as (keyof ConnectEmailInput)[]).some((k) => form[k] !== initial[k])
+        }
+        onContinue={handleStep1Continue}
+        onFinish={() => void handleConnect()}
+      />
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
