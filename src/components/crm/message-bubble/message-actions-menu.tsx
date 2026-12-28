@@ -14,6 +14,7 @@ import {
 import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { EmojiPicker } from "@/components/inbox/emoji-picker"
+import { EmojiPickerD4 } from "@/features/team-chat/emoji-picker-d4"
 import { QUICK_REACTIONS } from "./constants"
 import type { Message } from "./types"
 
