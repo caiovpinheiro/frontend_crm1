@@ -9,7 +9,7 @@
 .ui-d4 .d4-jan-inline { display: inline-flex; align-items: center; gap: 8px; }
 
 /* Resumo do negócio no topo (protótipo .c1-deal). */
-.ui-d4 .d4-jan-sum { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 16px; border-radius: 16px; background: var(--d-work); color: var(--foreground); }
+.ui-d4 .d4-jan-sum { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 14px; border-radius: 16px; background: var(--d-work); color: var(--foreground); }
 .ui-d4 .d4-jan-sum-t { display: grid; flex: 1; min-width: 0; }
 .ui-d4 .d4-jan-sum-t > b { overflow: hidden; font: 500 var(--text-body)/var(--text-body-lh) var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-jan-sum-t > span { overflow: hidden; color: var(--muted-foreground); font: var(--d-type-meta); text-overflow: ellipsis; white-space: nowrap; }

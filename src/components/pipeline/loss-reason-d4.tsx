@@ -132,6 +132,7 @@ export function LossReasonDialogD4({
         </D4Field>
         <D4Checkbox
           label={<>Criar tarefa de retorno em 90 dias<D4Pend why="tarefa de retorno criada junto com a perda" /></>}
+          description="Você recebe um lembrete para retomar o contato."
           disabled
           checked={false}
           onChange={() => {}}
