@@ -14,7 +14,7 @@ vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} discon
 import { TooltipProvider } from "@/components/crm/tooltip-glass";
 import { ChatArea } from "../chat-area";
 
-function renderTabs() {
+function renderTabs(notesCount?: string) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } });
   return render(
     <QueryClientProvider client={qc}>
@@ -25,6 +25,7 @@ function renderTabs() {
           conversationId="conv-1"
           d4={{}}
           notesSlot={<div />}
+          notesCount={notesCount}
           timelineSlot={<div />}
         />
       </TooltipProvider>
@@ -73,5 +74,14 @@ describe("abas da conversa (D4)", () => {
       fireEvent.scroll(bar);
       expect(bar.getAttribute("data-fade")).toBe(sides);
     }
+  });
+
+  it("mostra a contagem só em Notas e só quando há número", () => {
+    renderTabs();
+    expect(document.querySelector(".d4-count")).toBeNull();
+    cleanup();
+    renderTabs("4");
+    expect(tab("Notas 4").querySelector(".d4-count")?.textContent).toBe("4");
+    expect(document.querySelectorAll(".d4-count")).toHaveLength(1);
   });
 });

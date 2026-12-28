@@ -164,6 +164,8 @@ interface ChatAreaProps {
    * Sem nenhum slot, o card mantem o comportamento legado (sem abas).
    */
   notesSlot?: React.ReactNode
+  /** Nova interface: quantas notas a aba "Notas" tem, se já carregadas (`useLoadedNotesCount`). */
+  notesCount?: string | null
   activitiesSlot?: React.ReactNode
   timelineSlot?: React.ReactNode
   /** IB8: conteudo da aba "Chamadas" (logs de telefonia). Quando ausente,
@@ -294,6 +296,7 @@ export function ChatArea({
   conversationId,
   onUseTemplate,
   notesSlot,
+  notesCount,
   activitiesSlot,
   timelineSlot,
   callsSlot,
@@ -912,6 +915,7 @@ export function ChatArea({
           ) : tabsEnabled ? (
             <ChatTabsBar
               d4
+              notesCount={notesCount}
               activeTab={activeTab}
               onChange={setActiveTab}
               hiddenTabs={{
@@ -1603,11 +1607,14 @@ function ChatTabsBar({
   onChange,
   hiddenTabs,
   d4 = false,
+  notesCount,
 }: {
   activeTab: ChatTabId
   onChange: (id: ChatTabId) => void
   hiddenTabs?: Partial<Record<ChatTabId, boolean>>
   d4?: boolean
+  /** Só na nova interface: contagem ao lado de "Notas" (protótipo `ixTabCount`). */
+  notesCount?: string | null
 }) {
   const barRef = useRef<HTMLDivElement>(null)
   // Nova interface: a borda do lado que ainda tem abas esmaece, e a aba ativa vem para a
@@ -1674,6 +1681,7 @@ function ChatTabsBar({
               {...(tab.id === "keeps" ? { "data-tour": "keeps-chat-tab" } : {})}
             >
               {CHAT_TAB_LABEL_D4[tab.id]}
+              {tab.id === "notas" && notesCount ? <> <span className="d4-count">{notesCount}</span></> : null}
             </button>
           )
         })}
