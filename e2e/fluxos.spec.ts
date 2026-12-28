@@ -1973,3 +1973,12 @@ test("Configurações › Permissões: tabela por módulo, descartar e janela No
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
+
+test("Configurações: App Mobile abre com o cartão principal", async ({ page, ui, pageErrors }) => {
+  await page.goto("/settings/mobile-layout");
+  await expect(page.getByText("Algo deu errado")).toHaveCount(0);
+  if (ui === "d4") await expect(page.locator(".d4-scard").getByRole("heading", { name: /^Barra inferior do app$/ }).first()).toBeVisible();
+  else await expect(page.locator(".d4-scard")).toHaveCount(0);
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
