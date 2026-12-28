@@ -1396,7 +1396,7 @@ export function ContactAside({
       <D4FichaBlock
         title="Campos do negócio"
         icon={<IconForms />}
-        className="d4-ficha-cf"
+        className={activeDeal ? "d4-ficha-cf" : "d4-ficha-cf d4-ficha-cf-none"}
         meta={showDealInfo || activeDeal?.number == null ? undefined : <span>#{activeDeal.number}</span>}
         dragHandleProps={dragHandleProps}
         actions={
