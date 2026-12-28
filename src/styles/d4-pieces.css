@@ -83,7 +83,8 @@
 .ui-d4 .d4-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--control-h-sm); padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); white-space: nowrap; cursor: pointer; min-width: 0; }
 .ui-d4 .d4-btn:hover { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
-.ui-d4 .d4-btn:disabled { cursor: default; }
+/* desligado (protótipo `.btn:disabled, .btn[aria-disabled="true"]`) */
+.ui-d4 .d4-btn:disabled, .ui-d4 .d4-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 .ui-d4 .d4-btn > svg { width: 16px; height: 16px; flex: none; }
 .ui-d4 .d4-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-btn[data-variant="ghost"] { background: transparent; box-shadow: none; }
@@ -1179,6 +1180,11 @@
 .ui-d4 .d4-xfer-list .d4-own-ck { width: 16px; height: 16px; margin-left: auto; color: var(--muted-foreground); }
 .ui-d4 .d4-xfer-scope { border-top: 1px solid var(--d-divider); padding-top: 8px; }
 .ui-d4 .d4-xfer-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 8px 2px 2px; border-top: 1px solid var(--d-divider); }
+/* a janela mora dentro do cabeçalho da conversa: sem isto os dois botões herdam o fundo cinza de `.d4-ix-head .d4-btn` */
+.ui-d4 .d4-ix-head .d4-xfer-foot > .d4-btn { height: var(--control-h-md); background: transparent; }
+.ui-d4 .d4-ix-head .d4-xfer-foot > .d4-btn:hover { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-ix-head .d4-xfer-foot > .d4-btn-primary { background: var(--primary); }
+.ui-d4 .d4-ix-head .d4-xfer-foot > .d4-btn-primary:hover { background: color-mix(in oklab, var(--primary) 88%, black); }
 
 /* ═══ Inbox — painel do negócio à direita (d4-b.js ixDealAside: .aside.b-ix-aside + .b-dhero) ═══ */
 .ui-d4 [data-d4-part="cas-in"] { gap: 14px; padding: 20px; border: 0; border-radius: 28px; background: var(--d-card-bg); box-shadow: var(--d-card-shadow); -webkit-backdrop-filter: none; backdrop-filter: none; }
