@@ -59,7 +59,10 @@ const METER_ICON: Record<string, Icon> = {
 };
 
 const meterLabel = (m: { key: string; label?: string }) => m.label ?? m.key.replace(/_/g, " ");
-const price = (p?: PlanDescriptor) => `US$ ${p?.priceUsd ?? 0}/mês`;
+/** Como no protótipo: plano sem preço é "Grátis"; o Enterprise é fechado em contrato (o cadastro de planos traz 0). */
+const price = (p?: PlanDescriptor) => (p?.priceUsd ? `US$ ${formatNumber(p.priceUsd)}/mês` : p?.key === "enterprise" ? "Sob contrato" : "Grátis");
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const listBr = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} e ${xs[xs.length - 1]}` : (xs[0] ?? ""));
 const statusOf = (o: OrgRow) => o.subscription?.status ?? null;
 const overKeys = (o: OrgRow) => Object.keys(o.overLimit).filter((k) => o.overLimit[k]);
 const isDue = (o: OrgRow) => statusOf(o) === "PAST_DUE" || statusOf(o) === "UNPAID";
@@ -81,7 +84,7 @@ export function BillingD4({ data }: { data: BillingResponse | null }) {
     return (
       <>
         {header}
-        <D4State kind="denied" title="Sem permissão ou backend indisponível" text="Conecte um super-admin para visualizar." />
+        <D4State kind="denied" title="Faturamento indisponível" text="Só um super-admin vê esta tela. Se a sua conta tem esse acesso, tente de novo em alguns minutos." />
       </>
     );
   }
@@ -102,21 +105,23 @@ export function BillingD4({ data }: { data: BillingResponse | null }) {
       {header}
       <section className="d4-ag-kpis" aria-label="Resumo">
         <D4Kpi icon={<IconCash aria-hidden />} label="MRR estimado" value={`US$ ${formatNumber(totals.mrrUsd)}`} hint="soma dos planos ativos" />
-        <D4Kpi icon={<IconBuilding aria-hidden />} label="Organizações ativas" value={`${totals.orgsActive} de ${rows.length}`} hint="ativas ou em trial" />
+        <D4Kpi icon={<IconBuilding aria-hidden />} label="Organizações ativas" value={
+            <>
+              {totals.orgsActive} <span className="d4-k1-bi-of">de {rows.length}</span>
+            </>
+          } hint="ativas ou em trial" />
         <D4Kpi
           icon={<IconAlertTriangle aria-hidden />}
-          tone={totals.orgsPastDue ? "warning" : undefined}
+          tone={totals.orgsPastDue ? "warning" : "neutral"}
           label="Inadimplentes"
           value={String(totals.orgsPastDue)}
           hint={
-            totals.orgsPastDue
-              ? `${count("PAST_DUE")} ${count("PAST_DUE") === 1 ? "atrasada" : "atrasadas"} · ${count("UNPAID")} ${count("UNPAID") === 1 ? "inadimplente" : "inadimplentes"}`
-              : "tudo em dia"
+            totals.orgsPastDue ? "pagamento atrasado ou em aberto" : "tudo em dia"
           }
         />
         <D4Kpi
           icon={<IconTrendingUp aria-hidden />}
-          tone={over ? "danger" : undefined}
+          tone={over ? "danger" : "neutral"}
           label="Excederam limite"
           value={String(over)}
           hint="ao menos 1 medidor acima do plano"
@@ -177,13 +182,15 @@ export function BillingD4({ data }: { data: BillingResponse | null }) {
 
       <section className="d4-scard d4-k1-bi-plans" aria-labelledby="d4-k1-bi-plans-t">
         <header className="d4-k1-bi-ph">
-          <IconReceipt aria-hidden />
+          <span className="d4-scard-ic" aria-hidden>
+            <IconReceipt />
+          </span>
           <h2 id="d4-k1-bi-plans-t">Tabela de planos</h2>
           <span className="d4-k1-bi-meta">limites por período</span>
         </header>
         <ul className="d4-k1-bi-pgrid">
           {Object.values(plans).map((p) => {
-            const ks = Object.keys(p.limits);
+            const ks = Object.keys(p.limits).filter((k) => !unlimited.some((m) => m.key === k));
             return (
               <li key={p.key} className="d4-k1-bi-plan">
                 <div className="d4-k1-bi-plan-h">
@@ -212,7 +219,7 @@ export function BillingD4({ data }: { data: BillingResponse | null }) {
         </ul>
         {unlimited.length ? (
           <p className="d4-k1-bi-meta">
-            {unlimited.map(meterLabel).join(", ")} não {unlimited.length === 1 ? "tem" : "têm"} limite em nenhum plano; {unlimited.length === 1 ? "conta" : "contam"} no uso para excedente.
+            {listBr(unlimited.map((m, i) => (i ? lowerFirst(meterLabel(m)) : meterLabel(m))))} não {unlimited.length === 1 ? "tem" : "têm"} limite em nenhum plano; {unlimited.length === 1 ? "conta" : "contam"} no uso para excedente.
           </p>
         ) : null}
       </section>
@@ -256,8 +263,7 @@ function OrgCardD4({ o, plans, meters }: { o: OrgRow; plans: BillingResponse["pl
             {ov
               .map((k) => {
                 const m = meters.find((x) => x.key === k);
-                const l = m ? meterLabel(m) : k.replace(/_/g, " ");
-                return l.charAt(0).toLowerCase() + l.slice(1);
+                return lowerFirst(m ? meterLabel(m) : k.replace(/_/g, " "));
               })
               .join(" e ")}
           </span>

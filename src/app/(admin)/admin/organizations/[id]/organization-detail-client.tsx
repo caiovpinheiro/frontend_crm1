@@ -3,7 +3,7 @@
 import { apiUrl } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { IconCheck as Check, IconCopy as Copy, IconLoader2 as Loader2, IconPower as Power, IconShieldCheck as ShieldCheck, IconTrash as Trash2 } from "@tabler/icons-react";
+import { IconArchive, IconCheck as Check, IconCopy as Copy, IconLoader2 as Loader2, IconPower as Power, IconShieldCheck as ShieldCheck, IconTrash as Trash2 } from "@tabler/icons-react";
 
 import { Badge } from "@/components/ui/badge";
 import { SelectNative } from "@/components/ui/select";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { useHydrated } from "@/hooks/use-hydrated";
 import { buildTenantUrl } from "@/lib/tenant-url";
 import { OrganizationDetailD4 } from "./organization-detail-d4";
 
@@ -84,6 +85,7 @@ export default function OrganizationDetailClient({
   d4,
 }: OrganizationDetailProps) {
   const router = useRouter();
+  const hydrated = useHydrated();
   const { confirm, dialog } = useConfirm();
   const [status, setStatus] = useState<Status>(organization.status);
   const [invites, setInvites] = useState<Invite[]>(organization.invites);
@@ -212,6 +214,7 @@ export default function OrganizationDetailClient({
         ? {
             title: `Arquivar ${organization.name}?`,
             confirmLabel: "Arquivar organização",
+            icon: <IconArchive aria-hidden />,
             destructive: true,
             consequences: ["Os usuários perdem o acesso ao CRM.", "Dá para reativar depois, pelo botão Reativar."],
           }
@@ -446,7 +449,7 @@ export default function OrganizationDetailClient({
                     <span className="text-sm font-medium">{inv.email}</span>
                     <span className="text-xs text-muted-foreground">
                       {ROLE_LABEL[inv.role]} · expira em{" "}
-                      {new Date(inv.expiresAt).toLocaleDateString("pt-BR")}
+                      {hydrated ? new Date(inv.expiresAt).toLocaleDateString("pt-BR") : ""}
                     </span>
                     <span className="mt-1 truncate font-mono text-xs text-muted-foreground">
                       {url ?? "Link enviado por e-mail (não fica armazenado)."}

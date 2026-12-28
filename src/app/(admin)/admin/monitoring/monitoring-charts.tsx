@@ -40,6 +40,22 @@ const COLORS = [
   "#6366f1",
 ];
 
+/**
+ * Nova interface: as quatro cores de gráfico da D4 e depois as de estado, sem duas parecidas
+ * lado a lado; a partir da 9ª série as cores voltam com a linha tracejada.
+ */
+const COLORS_D4 = ["var(--d-chart-1)", "var(--d-chart-2)", "var(--d-chart-3)", "var(--status-warning)", "var(--status-success)", "var(--status-danger)", "var(--d-chart-4)", "var(--status-ai)"];
+const n4 = (v: number, d: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const bytes4 = (v: number) => (v >= 1024 ** 3 ? `${n4(v / 1024 ** 3, 2)} GB` : `${n4(Math.max(0, v) / 1024 ** 2, 1)} MB`);
+const SPEC_D4: Record<string, Partial<ChartSpec>> = {
+  container_cpu: { title: "CPU por serviço", format: (v) => `${n4(v, 1)}%` },
+  container_mem: { title: "Memória por serviço", format: bytes4 },
+  api_rps: { title: "Pedidos por segundo", format: (v) => n4(v, 2), emptyHint: "Sem uso na janela ou medição ainda não ligada." },
+  api_p95: { title: "Tempo de resposta (p95)", format: (v) => `${n4(v * 1000, 0)} ms`, emptyHint: "Medição ainda não ligada." },
+  api_errors: { title: "Pedidos com erro por segundo", format: (v) => n4(v, 2), emptyHint: "Nenhum erro na janela ou medição ainda não ligada." },
+  queue_waiting: { title: "Itens aguardando por fila", format: (v) => n4(v, 0), emptyHint: "Filas vazias ou medição indisponível." },
+};
+
 type ChartSpec = {
   key: keyof SeriesResponse["series"] | string;
   title: string;
@@ -77,13 +93,14 @@ const CHARTS: ChartSpec[] = [
   },
 ];
 
-export function MonitoringCharts({ data }: { data: SeriesResponse }) {
+/** `d4`: nova interface (nomes em português, números no padrão brasileiro e cores da D4). */
+export function MonitoringCharts({ data, d4 = false }: { data: SeriesResponse; d4?: boolean }) {
   if (data.error || !data.window) {
     return (
       <GlassCard variant="panel" className="p-5 text-[13px] text-[var(--text-muted)]">
         <div className="flex items-center gap-2">
           <InfoCircle className="size-4" />
-          Séries indisponíveis: {data.error ?? "PROMETHEUS_URL não configurado."}
+          {d4 ? "Gráficos indisponíveis" : "Séries indisponíveis"}: {data.error ?? (d4 ? "a coleta de métricas está desligada." : "PROMETHEUS_URL não configurado.")}
         </div>
       </GlassCard>
     );
@@ -92,7 +109,7 @@ export function MonitoringCharts({ data }: { data: SeriesResponse }) {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       {CHARTS.map((c) => (
-        <ChartCard key={String(c.key)} spec={c} series={data.series[c.key] ?? []} />
+        <ChartCard key={String(c.key)} spec={d4 ? { ...c, ...SPEC_D4[c.key] } : c} d4={d4} series={data.series[c.key] ?? []} />
       ))}
     </div>
   );
@@ -101,8 +118,10 @@ export function MonitoringCharts({ data }: { data: SeriesResponse }) {
 function ChartCard({
   spec,
   series,
+  d4,
 }: {
   spec: ChartSpec;
+  d4: boolean;
   series: Array<{ label: string; points: Array<{ t: number; v: number }> }>;
 }) {
   const rows = useMemo(() => alignSeries(series), [series]);
@@ -128,20 +147,22 @@ function ChartCard({
         ) : (
           <ResponsiveContainer width="100%" height={220}>
             <LineChart data={rows} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid stroke="var(--glass-border)" strokeDasharray="3 3" vertical={false} />
+              <CartesianGrid stroke={d4 ? "var(--d-chart-grid)" : "var(--glass-border)"} strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="t"
                 type="number"
                 scale="time"
                 domain={["dataMin", "dataMax"]}
-                tickFormatter={(t) => new Date(t * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                tickFormatter={(t) => new Date(t * 1000).toLocaleTimeString(d4 ? "pt-BR" : [], { hour: "2-digit", minute: "2-digit" })}
                 stroke="var(--text-muted)"
                 fontSize={11}
                 tickLine={false}
+                axisLine={!d4}
+                minTickGap={d4 ? 32 : undefined}
               />
-              <YAxis stroke="var(--text-muted)" fontSize={11} tickFormatter={spec.format} width={60} tickLine={false} axisLine={false} />
+              <YAxis stroke="var(--text-muted)" fontSize={11} tickFormatter={spec.format} width={d4 ? 64 : 60} tickLine={false} axisLine={false} />
               <Tooltip
-                labelFormatter={(t) => new Date((t as number) * 1000).toLocaleString()}
+                labelFormatter={(t) => new Date((t as number) * 1000).toLocaleString(d4 ? "pt-BR" : undefined)}
                 formatter={(v) => spec.format(Number(v))}
                 contentStyle={{
                   borderRadius: 10,
@@ -157,7 +178,8 @@ function ChartCard({
                   key={label}
                   type="monotone"
                   dataKey={label}
-                  stroke={COLORS[idx % COLORS.length]}
+                  stroke={d4 ? COLORS_D4[idx % COLORS_D4.length] : COLORS[idx % COLORS.length]}
+                  strokeDasharray={d4 && idx >= COLORS_D4.length ? "5 4" : undefined}
                   strokeWidth={2}
                   dot={false}
                   connectNulls

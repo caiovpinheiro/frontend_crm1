@@ -171,7 +171,7 @@ export function OrganizationDetailD4(p: OrganizationDetailD4Props) {
           <D4Field label="Papel">
             <D4Select value={p.inviteRole} onValueChange={(v) => p.onInviteRole(v as AdminRole)} options={ROLE_OPTIONS} />
           </D4Field>
-          <button type="submit" className="d4-btn d4-k1-od-submit" data-d4-cta disabled={p.busy === "invite"}>
+          <button type="submit" className="d4-btn d4-tk-new d4-k1-od-submit" data-d4-cta disabled={p.busy === "invite"}>
             {p.busy === "invite" ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconMail aria-hidden />}
             <span>Gerar convite</span>
           </button>
@@ -182,7 +182,7 @@ export function OrganizationDetailD4(p: OrganizationDetailD4Props) {
           <ul className="d4-k1-od-rows">
             {p.invites.map((inv) => {
               const url = p.inviteUrl(inv);
-              const copied = p.copiedToken === inv.token;
+              const copied = inv.token !== null && p.copiedToken === inv.token;
               return (
                 <li key={inv.id}>
                   <div className="d4-k1-od-who">
@@ -194,7 +194,7 @@ export function OrganizationDetailD4(p: OrganizationDetailD4Props) {
                   </div>
                   <button
                     type="button"
-                    className="d4-btn"
+                    className="d4-btn d4-k1-sbtn"
                     onClick={() => p.onCopyLink(inv)}
                     disabled={!url}
                     title={url ? undefined : "O link foi enviado por e-mail e não fica armazenado"}

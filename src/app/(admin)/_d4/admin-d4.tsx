@@ -14,7 +14,7 @@ import * as React from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { IconShieldCheck } from "@tabler/icons-react";
+import { IconLock } from "@tabler/icons-react";
 
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4Badge } from "@/components/crm/d4/d4-deal-pieces";
@@ -48,17 +48,22 @@ function AdminTabs() {
   );
 }
 
+/** Selo de acesso, depois do ⌘K como no protótipo. */
+export function AdminOnlyBadge() {
+  return (
+    <D4Badge tone="info" icon={<IconLock aria-hidden />} className="d4-k1-ad-badge">
+      Só super-admin
+    </D4Badge>
+  );
+}
+
 /** Peças comuns do cabeçalho das telas do painel: abas, ⌘K e o selo de acesso. */
 export function adminHeaderSlots(opts?: { tabs?: boolean }) {
   return {
     className: "d4-k1-ph d4-k1-ad-ph",
     tabs: opts?.tabs === false ? undefined : <AdminTabs />,
     globalSearch: <D4Cmdk />,
-    accessory: (
-      <D4Badge tone="info" icon={<IconShieldCheck aria-hidden />} className="d4-k1-ad-badge">
-        Só super-admin
-      </D4Badge>
-    ),
+    extras: <AdminOnlyBadge />,
   };
 }
 

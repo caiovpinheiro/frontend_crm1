@@ -146,8 +146,9 @@ export default function OnboardingWizard({ initialOrganization }: Props) {
   async function handleSkipAll() {
     const ok = await confirm({
       title: "Pular o onboarding?",
-      description:
-        "Você cai direto no CRM com as configurações básicas. Logo, pipeline, time e canal podem ser ajustados depois em Configurações.",
+      description: d4
+        ? "Você entra direto no CRM com as configurações básicas. Logo, funil, equipe e canal podem ser ajustados depois em Configurações."
+        : "Você cai direto no CRM com as configurações básicas. Logo, pipeline, time e canal podem ser ajustados depois em Configurações.",
       confirmLabel: "Pular",
     });
     if (!ok) return;
@@ -166,8 +167,9 @@ export default function OnboardingWizard({ initialOrganization }: Props) {
   async function handleLogout() {
     const ok = await confirm({
       title: "Sair da conta?",
-      description:
-        "Você volta pra tela inicial. Os dados já preenchidos ficam salvos na sua organização.",
+      description: d4
+        ? "Você volta para a tela inicial. Os dados já preenchidos ficam salvos na sua organização."
+        : "Você volta pra tela inicial. Os dados já preenchidos ficam salvos na sua organização.",
       confirmLabel: "Sair",
     });
     if (!ok) return;
@@ -420,12 +422,13 @@ function StepEmpresa(props: {
   phone: string;
   setPhone: (v: string) => void;
 }) {
+  const d4 = useUiD4Active();
   return (
     <div className="flex flex-col gap-5">
       <header>
         <h2 className="text-2xl font-bold">Conte sobre sua empresa</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Essas infos aparecem no CRM e ajudam a personalizar o atendimento.
+          {d4 ? "Essas informações aparecem no CRM e ajudam a personalizar o atendimento." : "Essas infos aparecem no CRM e ajudam a personalizar o atendimento."}
         </p>
       </header>
       <div>
@@ -519,6 +522,7 @@ function StepBranding(props: {
   setPrimaryColor: (v: string) => void;
   orgName: string;
 }) {
+  const d4 = useUiD4Active();
   const [mode, setMode] = useState<"upload" | "url">(() => {
     if (!props.logoUrl) return "upload";
     if (
@@ -612,7 +616,7 @@ function StepBranding(props: {
   return (
     <div className="flex flex-col gap-5">
       <header>
-        <h2 className="text-2xl font-bold">Dê uma cara pra sua marca</h2>
+        <h2 className="text-2xl font-bold">{d4 ? "Dê uma cara para sua marca" : "Dê uma cara pra sua marca"}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Logo e cor aparecem no cabeçalho do CRM. Pode ajustar depois em
           Configurações.
@@ -647,7 +651,7 @@ function StepBranding(props: {
               )}
             >
               <LinkIcon className="size-3.5" />
-              Colar URL
+              {d4 ? "Colar link" : "Colar URL"}
             </button>
           </div>
         </div>
@@ -700,11 +704,11 @@ function StepBranding(props: {
               )}
               <div className="text-sm font-medium">
                 {isUploadedLogo
-                  ? "Logo pronto. Clique pra trocar."
-                  : "Arraste uma imagem ou clique pra selecionar"}
+                  ? d4 ? "Logo pronto. Clique para trocar." : "Logo pronto. Clique pra trocar."
+                  : d4 ? "Arraste uma imagem ou clique para selecionar" : "Arraste uma imagem ou clique pra selecionar"}
               </div>
               <div className="text-xs text-muted-foreground">
-                PNG, JPG, WebP ou GIF · até {formatBytes(MAX_LOGO_BYTES)}
+                PNG, JPG, WebP ou GIF · até {d4 ? "1 MB" : formatBytes(MAX_LOGO_BYTES)}
               </div>
               <input
                 ref={fileInputRef}
@@ -766,6 +770,7 @@ function StepBranding(props: {
           <Input
             value={props.primaryColor}
             onChange={(e) => props.setPrimaryColor(e.target.value)}
+            aria-label={d4 ? "Código da cor principal" : undefined}
             className="font-mono"
           />
         </div>
@@ -776,7 +781,7 @@ function StepBranding(props: {
         style={{ backgroundColor: props.primaryColor }}
       >
         <div className="text-xs uppercase tracking-wider opacity-80">
-          Preview
+          {d4 ? "Prévia" : "Preview"}
         </div>
         <div className="mt-2 flex items-center gap-3">
           {hasLogo && !imgError ? (
@@ -804,13 +809,15 @@ function StepPipeline(props: {
   templateId: PipelineTemplateId;
   setTemplateId: (v: PipelineTemplateId) => void;
 }) {
+  const d4 = useUiD4Active();
   return (
     <div className="flex flex-col gap-5">
       <header>
-        <h2 className="text-2xl font-bold">Escolha um modelo de pipeline</h2>
+        <h2 className="text-2xl font-bold">{d4 ? "Escolha um modelo de funil" : "Escolha um modelo de pipeline"}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Criamos o funil inicial, razões de perda, campos custom e respostas
-          rápidas — tudo editável depois.
+          {d4
+            ? "Criamos o funil inicial, os motivos de perda, os campos personalizados e as respostas rápidas. Tudo pode ser editado depois."
+            : "Criamos o funil inicial, razões de perda, campos custom e respostas rápidas — tudo editável depois."}
         </p>
       </header>
       <div className="grid gap-3">
@@ -858,14 +865,15 @@ function StepTime(props: {
   updateTeamMember: (i: number, patch: Partial<TeamInvite>) => void;
   removeTeamMember: (i: number) => void;
 }) {
+  const d4 = useUiD4Active();
   return (
     <div className="flex flex-col gap-5">
       <header>
-        <h2 className="text-2xl font-bold">Convide seu time</h2>
+        <h2 className="text-2xl font-bold">{d4 ? "Convide sua equipe" : "Convide seu time"}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Opcional. Cada convite vira um link que você pode copiar depois na
-          lista de usuários — ou pular agora e adicionar depois em Configurações
-          → Equipe.
+          {d4
+            ? "Opcional. Cada convite vira um link que você pode copiar depois na lista de usuários. Você também pode pular e convidar depois em Configurações › Usuários e equipes."
+            : "Opcional. Cada convite vira um link que você pode copiar depois na lista de usuários — ou pular agora e adicionar depois em Configurações → Equipe."}
         </p>
       </header>
 
@@ -876,9 +884,9 @@ function StepTime(props: {
       ) : (
         <ul className="flex flex-col gap-2">
           {props.team.map((m, i) => (
-            <li key={i} className="flex items-end gap-2">
+            <li key={i} className="flex items-end gap-2" data-d4-team={d4 ? "" : undefined}>
               <div className="flex-1">
-                <Label htmlFor={`team-email-${i}`} className="text-xs">Email</Label>
+                <Label htmlFor={`team-email-${i}`} className="text-xs">{d4 ? "E-mail" : "Email"}</Label>
                 <Input
                   id={`team-email-${i}`}
                   type="email"
@@ -892,6 +900,7 @@ function StepTime(props: {
               <div className="w-40">
                 <Label className="text-xs">Papel</Label>
                 <SelectNative
+                  aria-label={d4 ? "Papel" : undefined}
                   value={m.role}
                   onChange={(e) =>
                     props.updateTeamMember(i, {
@@ -919,7 +928,7 @@ function StepTime(props: {
       )}
 
       <div>
-        <Button type="button" variant="outline" onClick={props.addTeamMember}>
+        <Button type="button" variant="outline" data-d4-add={d4 ? "" : undefined} onClick={props.addTeamMember}>
           + Adicionar membro
         </Button>
       </div>
@@ -935,13 +944,15 @@ function StepCanal(props: {
   skipChannel: boolean;
   setSkipChannel: (v: boolean) => void;
 }) {
+  const d4 = useUiD4Active();
   return (
     <div className="flex flex-col gap-5">
       <header>
         <h2 className="text-2xl font-bold">Conecte um canal de atendimento</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Opcional. Criamos um canal placeholder agora; a conexão via QR code
-          acontece na tela de Canais.
+          {d4
+            ? "Opcional. Criamos o canal agora; a conexão pelo QR code é feita depois, na tela de Canais."
+            : "Opcional. Criamos um canal placeholder agora; a conexão via QR code acontece na tela de Canais."}
         </p>
       </header>
 
@@ -952,7 +963,7 @@ function StepCanal(props: {
           onChange={(e) => props.setSkipChannel(e.target.checked)}
           className="size-4"
         />
-        Pular — configuro canal depois
+        {d4 ? "Pular: configuro o canal depois" : "Pular — configuro canal depois"}
       </label>
 
       {!props.skipChannel ? (
@@ -976,8 +987,9 @@ function StepCanal(props: {
             />
           </div>
           <p className="text-xs text-muted-foreground">
-            Tipo: WhatsApp · Provedor: Baileys (padrão). Outros canais ficam
-            disponíveis em Configurações → Canais.
+            {d4
+              ? "Tipo: WhatsApp, conectado por QR code. Outros canais ficam em Configurações › Canais."
+              : "Tipo: WhatsApp · Provedor: Baileys (padrão). Outros canais ficam disponíveis em Configurações → Canais."}
           </p>
         </div>
       ) : null}

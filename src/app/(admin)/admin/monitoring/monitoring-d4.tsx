@@ -74,7 +74,7 @@ export function MonitoringD4(p: MonitoringD4Props) {
         as="header"
         title="Monitoramento"
         {...adminHeaderSlots()}
-        subtitle="CPU, memória, disco, IO, banco, filas e API — DEV e PROD, com saída para IA"
+        subtitle="CPU, memória, disco, banco e filas de cada ambiente"
         secondaryAction={
           <button type="button" className="d4-btn" onClick={p.onCopy} disabled={!r} title="Copiar o JSON completo para colar num prompt de IA">
             {p.copied ? <IconClipboardCheck aria-hidden /> : <IconClipboard aria-hidden />}
@@ -106,44 +106,40 @@ export function MonitoringD4(p: MonitoringD4Props) {
         <p className="d4-k1-bi-meta d4-k1-mo-upd">
           <IconClockHour4 aria-hidden />
           <span>
-            Atualizado {new Date(r.generatedAt).toLocaleTimeString()} · janela de {p.windowMinutes >= 60 ? `${p.windowMinutes / 60}h` : `${p.windowMinutes}m`}
+            Atualizado {new Date(r.generatedAt).toLocaleTimeString("pt-BR")} · janela de {p.windowMinutes >= 60 ? `${p.windowMinutes / 60} h` : `${p.windowMinutes} min`}
           </span>
-          {r.prometheusConfigured ? <span className="d4-k1-mo-ok">Prometheus conectado</span> : null}
+          {r.prometheusConfigured ? <span className="d4-k1-mo-ok">Coleta de métricas ligada</span> : null}
         </p>
       ) : null}
       {p.error ? (
-        <D4Callout tone="danger" title="Falha ao carregar">
-          {p.error}
+        <D4Callout tone="danger" title="Não foi possível carregar">
+          {/^\d{3}$/.test(p.error) ? `Tente de novo em Atualizar (código ${p.error}).` : p.error}
         </D4Callout>
       ) : null}
       {!r ? (
         <D4State
           icon={IconActivity}
           title="Sem dados"
-          text={
-            <>
-              Verifique se você é super-admin e se <code>PROMETHEUS_URL</code> está configurado no backend.
-            </>
-          }
+          text="Confira se a sua conta é super-admin e se a coleta de métricas está ligada na instalação."
         />
       ) : (
         <>
           {!r.prometheusConfigured ? (
-            <D4Callout tone="warning" title="Prometheus não configurado">
-              Falta <code>PROMETHEUS_URL</code> no backend. As métricas de container e host ficam indisponíveis; as consultas lentas funcionam pelo banco direto.
+            <D4Callout tone="warning" title="Coleta de métricas desligada">
+              Os números dos serviços e da máquina ficam indisponíveis até a coleta ser ligada na instalação. As consultas lentas continuam aparecendo.
             </D4Callout>
           ) : null}
           <section className="d4-k1-mo-kpis" aria-label="Visão geral">
             <D4Kpi
               icon={alerts > 0 ? <IconAlertTriangle aria-hidden /> : <IconCircleCheck aria-hidden />}
               tone={alerts > 0 ? "warning" : "success"}
-              label={alerts === 0 ? "Sistema saudável" : `Alertas (${p.criticalCount} críticos)`}
+              label={alerts === 0 ? "Sistema saudável" : `Alertas (${p.criticalCount} ${p.criticalCount === 1 ? "crítico" : "críticos"})`}
               value={alerts === 0 ? "OK" : String(alerts)}
             />
-            <D4Kpi icon={<IconStack2 aria-hidden />} label="Containers monitorados" value={String(r.containers.length)} />
+            <D4Kpi icon={<IconStack2 aria-hidden />} label="Serviços monitorados" value={String(r.containers.length)} />
             <D4Kpi icon={<IconCpu aria-hidden />} tone={p.totalCpuPct > 300 ? "warning" : undefined} label="CPU (soma dos serviços)" value={`${p.totalCpuPct.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}%`} />
             <D4Kpi icon={<IconDeviceSdCard aria-hidden />} tone="ai" label="Memória (soma dos serviços)" value={p.totalMemLabel} />
-            <D4Kpi icon={<IconBolt aria-hidden />} tone={r.host.load1 > 4 ? "warning" : "ai"} label="Load 1m (host)" value={r.host.load1.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} />
+            <D4Kpi icon={<IconBolt aria-hidden />} tone={r.host.load1 > 4 ? "warning" : "ai"} label="Carga da máquina (1 min)" value={r.host.load1.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} />
             <D4Kpi
               icon={<IconServer aria-hidden />}
               tone={p.worstDisk && p.worstDisk.freePct < 15 ? "warning" : "success"}

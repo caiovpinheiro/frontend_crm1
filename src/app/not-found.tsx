@@ -33,7 +33,7 @@ export default function NotFound() {
                 <IconArrowLeft aria-hidden />
                 <span>Voltar</span>
               </button>
-              <Link href="/dashboard" className="d4-btn" data-d4-cta>
+              <Link href="/dashboard" className="d4-btn d4-tk-new" data-d4-cta>
                 <IconHome aria-hidden />
                 <span>Ir para o início</span>
               </Link>

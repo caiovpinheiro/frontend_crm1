@@ -14,6 +14,7 @@ const getSession = vi.fn();
 vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => d4 }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/admin/billing", useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 vi.mock("next-auth/react", () => ({ useSession: () => session, getSession: () => getSession() }));
+vi.mock("next/font/google", () => ({ Geist: () => ({ variable: "" }) }));
 vi.mock("next/dist/client/components/builtin/not-found", () => ({ default: () => <h1>404 padrão do Next</h1> }));
 // Moldura do CRM: trilho, barra de baixo e provedores são do layout (app) e têm testes próprios.
 vi.mock("@/components/crm/nav-rail-v2", () => ({ NavRailV2: () => <nav aria-label="trilho do CRM" /> }));
@@ -92,7 +93,7 @@ describe("BillingD4", () => {
     expect(screen.getByRole("link", { name: "Faturamento" }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByText("Só super-admin")).toBeTruthy();
     expect(screen.getByRole("button", { name: /Canceladas/ }).textContent).toMatch(/0/);
-    expect(screen.getByText("0 atrasadas · 1 inadimplente")).toBeTruthy();
+    expect(screen.getByText("pagamento atrasado ou em aberto")).toBeTruthy();
     expect(screen.getByText(/de 10 · 200%/)).toBeTruthy();
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "zzz" } });
     expect(screen.getByText(/Nenhuma organização para/)).toBeTruthy();

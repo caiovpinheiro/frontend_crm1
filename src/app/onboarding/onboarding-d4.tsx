@@ -26,11 +26,18 @@ export interface OnboardingD4Props {
 }
 
 /** Nomes dos passos na nova interface (a lista é a mesma da clássica, que mantém os dela). */
-const D4_STEP_LABEL: Record<string, string> = { Branding: "Marca", Time: "Equipe" };
+const D4_STEP_LABEL: Record<string, string> = { Branding: "Marca", Pipeline: "Funil", Time: "Equipe" };
 const stepLabel = (label: string) => D4_STEP_LABEL[label] ?? label;
 
 export function OnboardingD4(p: OnboardingD4Props) {
   const last = p.step === p.steps.length;
+  // No celular a faixa de passos rola de lado: o passo atual fica sempre à vista.
+  const stepRef = React.useRef<HTMLLIElement>(null);
+  React.useEffect(() => {
+    const li = stepRef.current;
+    const list = li?.parentElement;
+    if (li && list) list.scrollLeft = li.offsetLeft - list.offsetLeft - (list.clientWidth - li.offsetWidth) / 2;
+  }, [p.step]);
   const current = p.steps.find((s) => s.id === p.step);
   return (
     <div className="v2-screen d4-set d4-k1-ob grid min-w-0 grid-rows-[minmax(0,1fr)] overflow-hidden p-3 sm:p-4">
@@ -39,12 +46,12 @@ export function OnboardingD4(p: OnboardingD4Props) {
           <span className="d4-k1-bi-meta">Onboarding</span>
           <strong className="d4-k1-ob-org">{p.title}</strong>
         </div>
-        <ol className="d4-setnav-g d4-k1-ob-steps">
+        <ol className="d4-setnav-g d4-k1-ob-steps" tabIndex={0} aria-label="Passos do onboarding">
           {p.steps.map((s) => {
             const done = p.step > s.id;
             const on = p.step === s.id;
             return (
-              <li key={s.id}>
+              <li key={s.id} ref={on ? stepRef : undefined}>
                 <span className="d4-setnav-a d4-k1-ob-step" aria-current={on ? "step" : undefined} data-done={done ? "" : undefined}>
                   <span className="d4-setnav-ic" aria-hidden>
                     {done ? <IconCheck /> : <s.icon />}
@@ -83,7 +90,7 @@ export function OnboardingD4(p: OnboardingD4Props) {
           </span>
         </header>
         {p.error ? (
-          <D4Callout tone="danger" title="Não foi possível concluir">
+          <D4Callout tone="danger" title="Não foi possível continuar">
             {p.error}
           </D4Callout>
         ) : null}
