@@ -24,7 +24,7 @@ type FlowMapping = {
   customFieldId: string | null;
 } | null;
 
-type FlowFieldRow = {
+export type FlowFieldRow = {
   id: string;
   fieldKey: string;
   label: string;
@@ -35,14 +35,14 @@ type FlowFieldRow = {
   mapping: FlowMapping;
 };
 
-type FlowScreenRow = {
+export type FlowScreenRow = {
   id: string;
   title: string;
   sortOrder: number;
   fields: FlowFieldRow[];
 };
 
-type FlowDefDetail = {
+export type FlowDefDetail = {
   id: string;
   name: string;
   status: string;
@@ -51,15 +51,15 @@ type FlowDefDetail = {
   screens: FlowScreenRow[];
 };
 
-type CustomFieldOpt = { id: string; label: string; name: string; type?: string };
+export type CustomFieldOpt = { id: string; label: string; name: string; type?: string };
 
 /** DocumentPicker/PhotoPicker importados da Meta. */
-function isFileFieldType(fieldType?: string): boolean {
+export function isFileFieldType(fieldType?: string): boolean {
   const t = (fieldType ?? "").toUpperCase();
   return t === "DOCUMENT" || t === "PHOTO";
 }
 
-const FIELD_TYPE_OPTIONS = [
+export const FIELD_TYPE_OPTIONS = [
   { value: "TEXT", label: "Texto curto" },
   { value: "TEXTAREA", label: "Resposta longa" },
   { value: "EMAIL", label: "E-mail" },
@@ -70,7 +70,7 @@ const FIELD_TYPE_OPTIONS = [
   { value: "DATE", label: "Data" },
 ] as const;
 
-const FLOW_CATEGORY_OPTIONS = [
+export const FLOW_CATEGORY_OPTIONS = [
   "LEAD_GENERATION",
   "SIGN_UP",
   "SIGN_IN",
@@ -108,17 +108,17 @@ function sanitizeFlowFieldKey(raw: string, fallbackIndex = 1): string {
   return s;
 }
 
-function resolveFlowFieldKey(fieldKey: string, label: string, fallbackIndex = 1): string {
+export function resolveFlowFieldKey(fieldKey: string, label: string, fallbackIndex = 1): string {
   const raw = fieldKey.trim();
   const source = raw && !RESERVED_FIELD_KEYS.has(raw.toLowerCase()) ? raw : label;
   return sanitizeFlowFieldKey(source, fallbackIndex);
 }
 
-function fieldTypeNeedsOptions(fieldType: string): boolean {
+export function fieldTypeNeedsOptions(fieldType: string): boolean {
   return FIELD_TYPES_WITH_OPTIONS.has(fieldType.toUpperCase());
 }
 
-function prepareDraftForPublish(d: FlowDefDetail): FlowDefDetail {
+export function prepareDraftForPublish(d: FlowDefDetail): FlowDefDetail {
   let i = 0;
   return {
     ...d,
@@ -132,7 +132,7 @@ function prepareDraftForPublish(d: FlowDefDetail): FlowDefDetail {
   };
 }
 
-function publishBlocker(d: FlowDefDetail): string | null {
+export function publishBlocker(d: FlowDefDetail): string | null {
   const keys = new Set<string>();
   let i = 0;
   for (const s of d.screens) {
@@ -152,15 +152,15 @@ function publishBlocker(d: FlowDefDetail): string | null {
   return null;
 }
 
-type MappingNativeOpt = { key: string; label: string };
+export type MappingNativeOpt = { key: string; label: string };
 
-const DEFAULT_DEAL_NATIVE_FIELDS: MappingNativeOpt[] = [
+export const DEFAULT_DEAL_NATIVE_FIELDS: MappingNativeOpt[] = [
   { key: "title", label: "Título do negócio" },
   { key: "value", label: "Valor do negócio" },
   { key: "expectedClose", label: "Previsão de fechamento" },
 ];
 
-function coerceOptions(raw: unknown): string[] {
+export function coerceOptions(raw: unknown): string[] {
   if (Array.isArray(raw)) {
     return raw.flatMap((item) => coerceOptions(item));
   }
@@ -321,7 +321,7 @@ function DealMappingSelect({
   );
 }
 
-function toUpsertInput(d: FlowDefDetail): FlowDefinitionUpsertInput {
+export function toUpsertInput(d: FlowDefDetail): FlowDefinitionUpsertInput {
   return {
     name: d.name,
     flowCategory: d.flowCategory,
@@ -350,7 +350,7 @@ function toUpsertInput(d: FlowDefDetail): FlowDefinitionUpsertInput {
   };
 }
 
-function newScreen(sortOrder: number): FlowScreenRow {
+export function newScreen(sortOrder: number): FlowScreenRow {
   return {
     id: `local-${Date.now()}-${sortOrder}`,
     title: `Tela ${sortOrder + 1}`,
@@ -359,7 +359,7 @@ function newScreen(sortOrder: number): FlowScreenRow {
   };
 }
 
-function newField(screen: FlowScreenRow): FlowFieldRow {
+export function newField(screen: FlowScreenRow): FlowFieldRow {
   const n = screen.fields.length + 1;
   return {
     id: `local-f-${Date.now()}-${n}`,
@@ -373,7 +373,7 @@ function newField(screen: FlowScreenRow): FlowFieldRow {
   };
 }
 
-function mappingSelectValue(f: FlowFieldRow): string {
+export function mappingSelectValue(f: FlowFieldRow): string {
   if (f.mapping?.targetKind === "CUSTOM_FIELD" && f.mapping.customFieldId) {
     return `cf:${f.mapping.customFieldId}`;
   }
