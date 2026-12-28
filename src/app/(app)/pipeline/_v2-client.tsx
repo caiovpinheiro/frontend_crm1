@@ -257,6 +257,12 @@ export default function KanbanV2ClientPage({
     null,
   );
   const canChangeStage = useCan("deal:change_stage");
+  // D4: "Mover de etapa" e "Trocar responsável" do "⋯" da página do negócio abrem os mesmos
+  // menus do cartão azul, com as mesmas permissões do "⋯" do card.
+  const canTransferOwner = useCan("deal:transfer_owner");
+  const canEditDeal = useCan("deal:edit");
+  const [panelStageRequest, setPanelStageRequest] = useState(0);
+  const [panelOwnerRequest, setPanelOwnerRequest] = useState(0);
   const {
     filters,
     setFilters,
@@ -1622,6 +1628,7 @@ export default function KanbanV2ClientPage({
                     isPending={isPending}
                     canMove={canMove}
                     onSelect={onSelectStage}
+                    openRequest={panelStageRequest}
                   />
                 ) : (
                   <StageDropdown
@@ -1720,6 +1727,16 @@ export default function KanbanV2ClientPage({
               dealTitle={dealDetail?.title ?? null}
               lossSummary={dealSummary(dealDetail)}
               onDeleted={() => setActiveDeal(null)}
+              onMoveStage={
+                canChangeStage && stagePickerDealId && activeDealStageId
+                  ? () => setPanelStageRequest((n) => n + 1)
+                  : undefined
+              }
+              onChangeOwner={
+                canTransferOwner || (canEditDeal && !dealDetail?.owner?.id)
+                  ? () => setPanelOwnerRequest((n) => n + 1)
+                  : undefined
+              }
             />
           ) : undefined
         }
@@ -1731,6 +1748,7 @@ export default function KanbanV2ClientPage({
               currentOwnerName={dealDetail?.owner?.name ?? null}
               pipelineId={pipelineId}
               statusFilter={status}
+              openRequest={d4Ui ? panelOwnerRequest : undefined}
               trigger={
                 dealDetail?.owner?.name ? (
                   // Responsável (agente) no header do aside: mesmo padrão do
@@ -2663,6 +2681,8 @@ function PanelMoreActions({
   dealTitle,
   lossSummary,
   onDeleted,
+  onMoveStage,
+  onChangeOwner,
 }: {
   dealId: string;
   currentStatus: string;
@@ -2671,6 +2691,9 @@ function PanelMoreActions({
   dealTitle: string | null;
   lossSummary: ReturnType<typeof dealSummary>;
   onDeleted: () => void;
+  /** Só D4; sem eles (sem permissão), o item não aparece. */
+  onMoveStage?: () => void;
+  onChangeOwner?: () => void;
 }) {
   const d4 = useUiD4Active();
   if (d4) {
@@ -2682,6 +2705,8 @@ function PanelMoreActions({
         pipelineId={pipelineId}
         statusFilter={statusFilter}
         onDeleted={onDeleted}
+        onMoveStage={onMoveStage}
+        onChangeOwner={onChangeOwner}
         lossSummary={lossSummary}
         ariaLabel={dealTitle ? `Mais ações de ${dealTitle}` : "Mais ações"}
         trigger={
