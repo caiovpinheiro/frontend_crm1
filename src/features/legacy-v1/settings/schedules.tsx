@@ -414,7 +414,6 @@ export function ExpedienteTab({
                           <div className="d4-team-user">
                             <D4Avatar
                               name={agent.name}
-                              seed={agent.id}
                               imageUrl={agent.avatarUrl}
                               size="md"
                               srLabel={false}

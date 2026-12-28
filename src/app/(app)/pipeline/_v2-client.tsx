@@ -2767,7 +2767,6 @@ const BoardDealCard = memo(function BoardDealCard({
                 <D4OwnerPill
                   trigger
                   name={ownerName || raw.owner.name}
-                  seed={raw.owner.id}
                   imageUrl={raw.owner.avatarUrl ?? null}
                 />
               ) : (
