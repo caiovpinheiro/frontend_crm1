@@ -768,7 +768,8 @@ function DealHeroAsideD4({
   const status = (deal.status ?? "OPEN").toUpperCase()
   const stageLabel = deal.stageName ?? sorted[idx]?.name ?? "Sem etapa"
   const number = deal.number ?? null
-  const pipeline = deal.pipelineName ?? "Funil de vendas"
+  // Sem o nome do funil, "—" como nos outros dados ausentes da legenda; nunca um nome inventado.
+  const pipeline = deal.pipelineName?.trim() || "—"
 
   if (collapsed) {
     return (

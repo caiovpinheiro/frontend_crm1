@@ -2784,7 +2784,7 @@ function dealCaptionD4(
   currentSegIdx: number,
 ): string {
   const number = deal.number ?? deal.id.slice(-6).toUpperCase()
-  return formatDealStageCaptionD4(number, deal.pipelineName ?? "Funil de vendas", sortedFunnel ?? [], currentSegIdx)
+  return formatDealStageCaptionD4(number, deal.pipelineName?.trim() || "—", sortedFunnel ?? [], currentSegIdx)
 }
 
 /**
