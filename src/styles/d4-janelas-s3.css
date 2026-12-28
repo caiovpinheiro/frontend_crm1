@@ -226,7 +226,10 @@
 }
 .ui-d4 .d4-jan-preview[data-empty="true"] { padding: 0; background: transparent; }
 /* Celular (protótipo): sem template escolhido, só a lista; a prévia aparece depois da escolha. */
-@media (max-width: 760px) { .ui-d4 .d4-jan-preview[data-empty="true"] { display: none; } }
+@media (max-width: 760px) {
+  .ui-d4 .d4-jan-preview[data-empty="true"] { display: none; }
+  .ui-d4 .d4-jan-2col:has(> .d4-jan-preview[data-empty="true"]) .d4-jan-list { max-height: none; }
+}
 
 /* Dentro do bloco cinza "Outros campos", o campo é branco. */
 .ui-d4 .d4-jan-more .d4-fld-ctl, .ui-d4 .d4-jan-more [role="combobox"] { background: var(--card); }
