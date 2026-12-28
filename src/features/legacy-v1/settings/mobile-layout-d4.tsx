@@ -81,7 +81,7 @@ export function MobileLayoutD4({
                 text="Para não apagar o que já estava configurado, só dá para salvar depois que ele carregar. Verifique a conexão e tente de novo."
                 headingLevel={3}
                 actions={
-                  <button type="button" className="d4-btn d4-s1-retry" onClick={onRetry} disabled={retrying}>
+                  <button type="button" className="d4-btn d4-btn-primary d4-s1-retry" onClick={onRetry} disabled={retrying}>
                     Tentar de novo
                   </button>
                 }

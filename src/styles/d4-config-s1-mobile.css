@@ -23,6 +23,8 @@
 }
 @media (max-width: 760px) {
   .ui-d4 .d4-s1-mod { flex-wrap: wrap; }
+  /* texto na linha toda e ações embaixo, como na lista irmã do protótipo */
+  .ui-d4 .d4-s1-mod > .d4-sfield-t { flex: 1 1 calc(100% - 64px); }
   .ui-d4 .d4-s1-mod > .d4-stbl-act { margin-left: auto; }
 }
 /* Módulo oculto: cinza por cor, não por transparência (contraste). */
