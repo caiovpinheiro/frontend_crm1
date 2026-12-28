@@ -11,6 +11,8 @@
 .ui-d4 .d4-scard .d4-btn.d4-s1-hbtn { height: 40px; padding: 0 18px; background: var(--d-field); box-shadow: none; font: 500 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-scard .d4-btn.d4-s1-hico { width: 40px; height: 40px; padding: 0; background: transparent; box-shadow: none; }
 .ui-d4 .d4-scard .d4-btn.d4-s1-ivadd { justify-self: end; height: 32px; min-width: 104px; }
+/* Desligado com a mesma aparência do "Mesclar" de Tags: sem isso o botão parecia ligado. */
+.ui-d4 .d4-scard .d4-btn.d4-s1-hbtn:disabled, .ui-d4 .d4-scard .d4-btn.d4-s1-hico:disabled, .ui-d4 .d4-scard .d4-btn.d4-s1-ivadd:disabled { opacity: 0.5; cursor: not-allowed; }
 .ui-d4 .d4-s1-tz { display: grid; gap: 8px; max-width: 320px; }
 .ui-d4 .d4-s1-week { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .ui-d4 .d4-s1-day { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 12px 16px; align-items: center; min-height: 64px; padding: 10px 16px; border-radius: 16px; background: var(--d-field); }

@@ -36,7 +36,9 @@ import { useCan } from "@/hooks/use-my-permissions";
 import { useCatalogs } from "@/features/catalogs-v2/hooks";
 import { capabilityMeta } from "@/features/catalogs-v2/constants";
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { InventoryPanel } from "./inventory-panel";
+import { ProductDialogD4 } from "./product-dialog-d4";
 import { ProductMessagePreview } from "./product-message-preview";
 import { OffersSection } from "./offers-section";
 import { StakeholdersSection } from "./stakeholders-section";
@@ -158,6 +160,7 @@ const sectionTitleClass =
   "mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]";
 
 export function ProductDialog({ open, onOpenChange, productId, initialCatalogId, onCreated }: Props) {
+  const d4 = useUiD4Active();
   const isEdit = !!productId;
   const queryClient = useQueryClient();
   const { data: detail } = useProductDetail(productId);
@@ -598,6 +601,120 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
     return (cat?.capabilities ?? []).filter((c) => c.enabled);
   }, [catalogs, catalogId]);
 
+  const uploadImage = async (file: File) => {
+    if (!file.type.startsWith("image/")) {
+      toast.error("Selecione uma imagem (JPG, PNG, WEBP ou GIF).");
+      return;
+    }
+    if (file.size > 16 * 1024 * 1024) {
+      toast.error("Arquivo excede o limite de 16 MB.");
+      return;
+    }
+    setImageUploading(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch(apiUrl("/api/uploads/automation-media"), {
+        method: "POST",
+        body: form,
+      });
+      const data = (await res.json()) as {
+        message?: string;
+        url?: string;
+        fileName?: string;
+        mimeType?: string;
+      };
+      if (!res.ok || !data.url) {
+        toast.error(data.message ?? "Erro ao enviar imagem.");
+        return;
+      }
+      setImageUrl(data.url);
+      setImageMime(data.mimeType ?? file.type);
+      setImageName(data.fileName ?? file.name);
+    } catch {
+      toast.error("Erro de rede ao enviar imagem.");
+    } finally {
+      setImageUploading(false);
+    }
+  };
+
+  const uploadGrade = async (file: File) => {
+    if (file.size > 16 * 1024 * 1024) {
+      toast.error("Arquivo excede o limite de 16 MB.");
+      return;
+    }
+    setGradeUploading(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch(apiUrl("/api/uploads/automation-media"), {
+        method: "POST",
+        body: form,
+      });
+      const data = (await res.json()) as {
+        message?: string;
+        url?: string;
+        fileName?: string;
+        mimeType?: string;
+      };
+      if (!res.ok || !data.url) {
+        toast.error(data.message ?? "Erro ao enviar a grade.");
+        return;
+      }
+      setGradeUrl(data.url);
+      setGradeFileName(data.fileName ?? file.name);
+      setGradeMime(data.mimeType ?? file.type ?? null);
+    } catch {
+      toast.error("Erro de rede ao enviar a grade.");
+    } finally {
+      setGradeUploading(false);
+    }
+  };
+
+  const removeGrade = () => {
+    setGradeUrl(null);
+    setGradeFileName(null);
+    setGradeMime(null);
+  };
+
+  const changeGradeUrl = (raw: string) => {
+    const v = raw.trim();
+    if (!v) {
+      if (gradeUrl?.startsWith("https://")) {
+        setGradeUrl(null);
+        setGradeFileName(null);
+        setGradeMime(null);
+      }
+      return;
+    }
+    setGradeUrl(v);
+    setGradeFileName(null);
+    setGradeMime(null);
+  };
+
+  const pickKind = (k: ProductKind) => {
+    setKind(k);
+    // Ao escolher Curso, já destaca Graduação (pode trocar no balão).
+    if (k === "COURSE") {
+      setCourseLevel((prev) => prev || "GRADUATION");
+    }
+  };
+
+  const addPricingRow = () =>
+    setPricingRows((rows) => [
+      ...rows,
+      courseLevel === "POSTGRADUATE"
+        ? newPricingRow({
+            // Pós: nova cota herda o preço base único
+            price: rows[0]?.price ?? "",
+            priceWithDiscount: discountedFrom(
+              rows[0]?.price ?? "",
+              "",
+            ),
+          })
+        : newPricingRow(),
+    ]);
+
   const couponsCard = (
     <div className={sectionClass} data-d4-part="psec">
       <p className={sectionTitleClass} data-d4-part="psec-title">
@@ -606,6 +723,92 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
       <CouponsSection value={coupons} onChange={setCoupons} />
     </div>
   );
+
+  if (d4) {
+    const firstRow = pricingRows[0];
+    return (
+      <ProductDialogD4
+        open={open}
+        onOpenChange={onOpenChange}
+        isEdit={isEdit}
+        saving={saving}
+        onSave={() => void handleSave()}
+        detail={detail}
+        kind={kind}
+        onKind={pickKind}
+        name={name}
+        onName={setName}
+        sku={sku}
+        onSku={setSku}
+        description={description}
+        onDescription={setDescription}
+        price={kind === "COURSE" ? (firstRow?.price ?? price) : price}
+        onPrice={(v) => {
+          if (kind !== "COURSE") setPrice(v);
+          else if (courseLevel === "POSTGRADUATE") setCourseBasePrice(v);
+          else if (firstRow) updatePricingRow(firstRow.key, { price: v });
+        }}
+        unit={unit}
+        onUnit={setUnit}
+        isActive={isActive}
+        onActive={setIsActive}
+        weightGrams={weightGrams}
+        onWeightGrams={setWeightGrams}
+        imageUrl={imageUrl}
+        imageName={imageName}
+        imageUploading={imageUploading}
+        onImageFile={(f) => void uploadImage(f)}
+        onImageRemove={() => {
+          setImageUrl(null);
+          setImageMime(null);
+          setImageName(null);
+        }}
+        catalogId={catalogId}
+        catalogOptions={[
+          { value: "", label: "Sem catálogo" },
+          ...catalogs.map((c) => ({ value: c.id, label: c.name, description: c.isDefault ? "Padrão" : undefined })),
+        ]}
+        onCatalogId={setCatalogId}
+        inheritedCaps={inheritedCaps}
+        plans={plans}
+        onPlans={setPlans}
+        courseLevel={courseLevel}
+        onCourseLevel={setCourseLevel}
+        courseGrau={courseGrau}
+        onCourseGrau={setCourseGrau}
+        courseSemester={courseSemester}
+        onCourseSemester={setCourseSemester}
+        courseMode={courseMode}
+        onCourseMode={setCourseMode}
+        postSalePipelineId={postSalePipelineId}
+        onPostSalePipelineId={setPostSalePipelineId}
+        pipelines={pipelines}
+        classes={classes}
+        onClasses={setClasses}
+        pricingRows={pricingRows}
+        onPricingRow={updatePricingRow}
+        onPricingAdd={addPricingRow}
+        onPricingRemove={(key) => setPricingRows((rows) => rows.filter((r) => r.key !== key))}
+        gradeUrl={gradeUrl}
+        gradeFileName={gradeFileName}
+        gradeUploading={gradeUploading}
+        onGradeFile={(f) => void uploadGrade(f)}
+        onGradeUrl={changeGradeUrl}
+        onGradeRemove={removeGrade}
+        metaRetailerId={metaRetailerId}
+        onMetaRetailerId={setMetaRetailerId}
+        publishingMeta={publishingMeta}
+        onPublishMeta={() => void publishToMeta()}
+        metaMessage={metaCatalog && !metaCatalog.channelId ? (metaCatalog.message ?? null) : null}
+        couponsCount={coupons.length}
+        coupons={<CouponsSection value={coupons} onChange={setCoupons} />}
+        preview={productId ? <ProductMessagePreview productId={productId} /> : null}
+        offers={productId ? <OffersSection productId={productId} basePrice={Number(price) || 0} /> : null}
+        stakeholders={productId ? <StakeholdersSection productId={productId} /> : null}
+        inventory={productId && canInventoryView ? <InventoryPanel productId={productId} /> : null}
+      />
+    );
+  }
 
   return (
     <FormDialog
@@ -663,13 +866,7 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
                         data-d4-part="pchoice"
                         data-d4-on={selected ? "" : undefined}
                         aria-pressed={selected}
-                        onClick={() => {
-                          setKind(k);
-                          // Ao escolher Curso, já destaca Graduação (pode trocar no balão).
-                          if (k === "COURSE") {
-                            setCourseLevel((prev) => prev || "GRADUATION");
-                          }
-                        }}
+                        onClick={() => pickKind(k)}
                         className={[
                           "flex items-center gap-2 rounded-[var(--radius-md)] border px-3 py-2.5 text-sm font-medium transition-colors",
                           selected
@@ -795,44 +992,10 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/gif"
                 className="hidden"
-                onChange={async (e) => {
+                onChange={(e) => {
                   const file = e.target.files?.[0];
                   e.target.value = "";
-                  if (!file) return;
-                  if (!file.type.startsWith("image/")) {
-                    toast.error("Selecione uma imagem (JPG, PNG, WEBP ou GIF).");
-                    return;
-                  }
-                  if (file.size > 16 * 1024 * 1024) {
-                    toast.error("Arquivo excede o limite de 16 MB.");
-                    return;
-                  }
-                  setImageUploading(true);
-                  try {
-                    const form = new FormData();
-                    form.append("file", file);
-                    const res = await fetch(apiUrl("/api/uploads/automation-media"), {
-                      method: "POST",
-                      body: form,
-                    });
-                    const data = (await res.json()) as {
-                      message?: string;
-                      url?: string;
-                      fileName?: string;
-                      mimeType?: string;
-                    };
-                    if (!res.ok || !data.url) {
-                      toast.error(data.message ?? "Erro ao enviar imagem.");
-                      return;
-                    }
-                    setImageUrl(data.url);
-                    setImageMime(data.mimeType ?? file.type);
-                    setImageName(data.fileName ?? file.name);
-                  } catch {
-                    toast.error("Erro de rede ao enviar imagem.");
-                  } finally {
-                    setImageUploading(false);
-                  }
+                  if (file) void uploadImage(file);
                 }}
               />
               {imageUrl ? (
@@ -1015,21 +1178,7 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
                     variant="outline"
                     size="sm"
                     className="gap-1.5"
-                    onClick={() =>
-                      setPricingRows((rows) => [
-                        ...rows,
-                        courseLevel === "POSTGRADUATE"
-                          ? newPricingRow({
-                              // Pós: nova cota herda o preço base único
-                              price: rows[0]?.price ?? "",
-                              priceWithDiscount: discountedFrom(
-                                rows[0]?.price ?? "",
-                                "",
-                              ),
-                            })
-                          : newPricingRow(),
-                      ])
-                    }
+                    onClick={addPricingRow}
                   >
                     <IconPlus size={14} />
                     Adicionar preço / cota
@@ -1349,40 +1498,10 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
                   ref={gradeInputRef}
                   type="file"
                   className="hidden"
-                  onChange={async (e) => {
+                  onChange={(e) => {
                     const file = e.target.files?.[0];
                     e.target.value = "";
-                    if (!file) return;
-                    if (file.size > 16 * 1024 * 1024) {
-                      toast.error("Arquivo excede o limite de 16 MB.");
-                      return;
-                    }
-                    setGradeUploading(true);
-                    try {
-                      const form = new FormData();
-                      form.append("file", file);
-                      const res = await fetch(apiUrl("/api/uploads/automation-media"), {
-                        method: "POST",
-                        body: form,
-                      });
-                      const data = (await res.json()) as {
-                        message?: string;
-                        url?: string;
-                        fileName?: string;
-                        mimeType?: string;
-                      };
-                      if (!res.ok || !data.url) {
-                        toast.error(data.message ?? "Erro ao enviar a grade.");
-                        return;
-                      }
-                      setGradeUrl(data.url);
-                      setGradeFileName(data.fileName ?? file.name);
-                      setGradeMime(data.mimeType ?? file.type ?? null);
-                    } catch {
-                      toast.error("Erro de rede ao enviar a grade.");
-                    } finally {
-                      setGradeUploading(false);
-                    }
+                    if (file) void uploadGrade(file);
                   }}
                 />
                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -1420,20 +1539,7 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
                       ? "Arquivo enviado — cole uma URL https para substituir"
                       : "ou cole uma URL https"
                   }
-                  onChange={(e) => {
-                    const v = e.target.value.trim();
-                    if (!v) {
-                      if (gradeUrl?.startsWith("https://")) {
-                        setGradeUrl(null);
-                        setGradeFileName(null);
-                        setGradeMime(null);
-                      }
-                      return;
-                    }
-                    setGradeUrl(v);
-                    setGradeFileName(null);
-                    setGradeMime(null);
-                  }}
+                  onChange={(e) => changeGradeUrl(e.target.value)}
                 />
               </div>
 

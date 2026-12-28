@@ -136,6 +136,8 @@ export interface D4HeaderSlots {
   /** Só D4: classe extra do cabeçalho (ex.: `d4-ph-tight` quando o pai já dá o vão). */
   className?: string
   subtitle?: React.ReactNode
+  /** Busca global (⌘K) do cabeçalho. */
+  globalSearch?: React.ReactNode
   tabs?: React.ReactNode
   modes?: React.ReactNode
   tools?: React.ReactNode

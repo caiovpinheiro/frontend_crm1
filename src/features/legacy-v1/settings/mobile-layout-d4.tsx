@@ -29,7 +29,9 @@ type ModuleState = { id: MobileModuleId; enabled: boolean; inBottomNav: boolean 
 const moduleOf = (id: MobileModuleId) => MOBILE_MODULES.find((m) => m.id === id)!;
 
 export function MobileLayoutD4({
-  loading,
+  status,
+  retrying,
+  onRetry,
   draft,
   nav,
   dirty,
@@ -44,7 +46,10 @@ export function MobileLayoutD4({
   onSave,
   preview,
 }: {
-  loading: boolean;
+  /** Só "ready" (layout salvo na tela) deixa editar e salvar. */
+  status: "loading" | "error" | "ready";
+  retrying: boolean;
+  onRetry: () => void;
   draft: ModuleState[];
   nav: ModuleState[];
   dirty: boolean;
@@ -60,6 +65,36 @@ export function MobileLayoutD4({
   preview: React.ReactNode;
 }) {
   const count = nav.length;
+  if (status !== "ready") {
+    return (
+      <div className="d4-s1-mob">
+        <div className="d4-s1-stack">
+          <D4SettingsCard icon={IconLayoutNavbar} title="Barra inferior do app">
+            {status === "loading" ? (
+              <div role="status">
+                <D4State kind="loading" title="Carregando o layout salvo…" headingLevel={3} />
+              </div>
+            ) : (
+              <D4State
+                kind="error"
+                title="Não foi possível carregar o layout salvo"
+                text="Para não apagar o que já estava configurado, só dá para salvar depois que ele carregar. Verifique a conexão e tente de novo."
+                headingLevel={3}
+                actions={
+                  <button type="button" className="d4-btn d4-s1-retry" onClick={onRetry} disabled={retrying}>
+                    Tentar de novo
+                  </button>
+                }
+              />
+            )}
+          </D4SettingsCard>
+          <button type="button" className="d4-btn d4-btn-primary d4-s1-save" disabled>
+            Salvar layout
+          </button>
+        </div>
+      </div>
+    );
+  }
   return (
     <>
     <div className="d4-s1-mob">
@@ -67,7 +102,7 @@ export function MobileLayoutD4({
         <D4SettingsCard
           icon={IconLayoutNavbar}
           title="Barra inferior do app"
-          meta={loading ? "Carregando…" : `${count.toLocaleString("pt-BR")} ${count === 1 ? "módulo" : "módulos"} na barra · role horizontalmente se não couberem todos na tela`}
+          meta={`${count.toLocaleString("pt-BR")} ${count === 1 ? "módulo" : "módulos"} na barra · role horizontalmente se não couberem todos na tela`}
           actions={
             <button type="button" className="d4-btn d4-s1-hbtn" onClick={onReset}>
               <IconRotate2 aria-hidden />
@@ -75,7 +110,7 @@ export function MobileLayoutD4({
             </button>
           }
         >
-          {!loading && count === 0 ? (
+          {count === 0 ? (
             <D4State icon={IconLayoutNavbar} title="Nenhum módulo na barra" headingLevel={3} />
           ) : (
             <ol className="d4-sfields">
