@@ -1750,7 +1750,17 @@ export default function KanbanV2ClientPage({
               statusFilter={status}
               openRequest={d4Ui ? panelOwnerRequest : undefined}
               trigger={
-                dealDetail?.owner?.name ? (
+                d4Ui ? (
+                  dealDetail?.owner?.name ? (
+                    <D4OwnerPill
+                      trigger
+                      name={ownerLabel(dealDetail.owner.name, dealDetail.owner.type) || dealDetail.owner.name}
+                      imageUrl={dealDetail.owner.avatarUrl ?? null}
+                    />
+                  ) : (
+                    <D4OwnerEmptyPill />
+                  )
+                ) : dealDetail?.owner?.name ? (
                   // Responsável (agente) no header do aside: mesmo padrão do
                   // card do kanban — UserAvatar (gradiente/foto/iniciais) + nome.
                   <span
