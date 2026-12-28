@@ -57,4 +57,21 @@ describe("abas da conversa (D4)", () => {
     window.removeEventListener("error", onError);
     expect(errors).toEqual([]);
   });
+
+  it("esmaece só do lado que ainda tem abas escondidas", () => {
+    renderTabs();
+    const bar = screen.getByRole("tablist");
+    expect(bar.hasAttribute("data-fade")).toBe(false);
+    Object.defineProperty(bar, "scrollWidth", { configurable: true, value: 538 });
+    Object.defineProperty(bar, "clientWidth", { configurable: true, value: 396 });
+    for (const [left, sides] of [
+      [0, "r"],
+      [70, "lr"],
+      [142, "l"],
+    ] as const) {
+      bar.scrollLeft = left;
+      fireEvent.scroll(bar);
+      expect(bar.getAttribute("data-fade")).toBe(sides);
+    }
+  });
 });

@@ -1609,6 +1609,36 @@ function ChatTabsBar({
   hiddenTabs?: Partial<Record<ChatTabId, boolean>>
   d4?: boolean
 }) {
+  const barRef = useRef<HTMLDivElement>(null)
+  // Nova interface: a borda do lado que ainda tem abas esmaece, e a aba ativa vem para a
+  // vista (protótipo d4-b.js, `tabsFade`). Na clássica o ref fica vazio e nada roda.
+  useEffect(() => {
+    const bar = barRef.current
+    if (!bar) return
+    const fade = () => {
+      const max = bar.scrollWidth - bar.clientWidth
+      const sides = (bar.scrollLeft > 2 ? "l" : "") + (bar.scrollLeft < max - 2 ? "r" : "")
+      if (sides) bar.setAttribute("data-fade", sides)
+      else bar.removeAttribute("data-fade")
+    }
+    const on = bar.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (on) {
+      const b = bar.getBoundingClientRect()
+      const t = on.getBoundingClientRect()
+      if (t.right > b.right) bar.scrollLeft += t.right - b.right + 24
+      else if (t.left < b.left) bar.scrollLeft -= b.left - t.left + 24
+    }
+    fade()
+    bar.addEventListener("scroll", fade, { passive: true })
+    // A própria faixa (largura da tela) e as abas (texto que muda de tamanho).
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fade)
+    ro?.observe(bar)
+    for (const el of bar.children) ro?.observe(el)
+    return () => {
+      bar.removeEventListener("scroll", fade)
+      ro?.disconnect()
+    }
+  }, [activeTab])
   if (d4) {
     const tabs = CHAT_TABS.filter((t) => t.id === "conversa" || !hiddenTabs?.[t.id])
     const move = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -1628,7 +1658,7 @@ function ChatTabsBar({
       )
     }
     return (
-      <div className="d4-ix-tabs" role="tablist" aria-label="Seções da conversa" onKeyDown={move}>
+      <div ref={barRef} className="d4-ix-tabs" role="tablist" aria-label="Seções da conversa" onKeyDown={move}>
         {tabs.map((tab) => {
           const on = activeTab === tab.id
           return (
