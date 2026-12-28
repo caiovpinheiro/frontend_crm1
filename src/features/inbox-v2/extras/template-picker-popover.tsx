@@ -273,7 +273,7 @@ function TemplateRowD4({
         </span>
         <span className="d4-jan-row-t">
           <b>{tpl.name}</b>
-          <span>{[meta?.label, tpl.language].filter(Boolean).join(" · ")}</span>
+          <span>{[meta?.label, tpl.language?.replace("_", "-")].filter(Boolean).join(" · ")}</span>
           {tpl.body ? <span className="d4-jan-body">{tpl.body}</span> : null}
           {approved ? (
             <D4Badge tone="success" icon={<IconCircleCheck aria-hidden />}>
@@ -624,6 +624,7 @@ export function WhatsappTemplatePickerModal({
           if (!v) onClose();
         }}
         size="lg"
+        className="d4-jan-tpldlg"
         busy={sendMutation.isPending}
         title="Templates do WhatsApp"
         description={who ? `Mensagens aprovadas pela Meta para enviar a ${who}. ${countLabel}.` : `Mensagens aprovadas pela Meta. ${countLabel}.`}
