@@ -5,7 +5,7 @@
  * com teclado e estados de carregando/erro.
  */
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const st = vi.hoisted(() => ({
@@ -237,6 +237,13 @@ describe("Ficha do contato D4", () => {
       fireEvent.click(screen.getByRole("menuitem", { name: /Excluir contato/ }));
     });
     expect(st.confirm).toHaveBeenCalled();
+    // No quadro vermelho só o que é apagado; o que fica vai abaixo dele.
+    const asked = (st.confirm.mock.calls as unknown[][]).at(-1)![0] as { consequences: string[]; extra: ReactElement<{ children: string }> };
+    expect(asked.consequences).toEqual([
+      "As conversas deste contato são apagadas, com todas as mensagens.",
+      "As notas e as tarefas do contato também são apagadas.",
+    ]);
+    expect(asked.extra.props.children).toBe("Os negócios ficam no funil, sem contato.");
     expect(st.del).toHaveBeenCalledWith("ct-1");
     expect(st.push).toHaveBeenCalledWith("/contacts");
   });

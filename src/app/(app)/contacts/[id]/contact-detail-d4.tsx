@@ -355,8 +355,8 @@ function ContactMoreMenu({
       consequences: [
         "As conversas deste contato são apagadas, com todas as mensagens.",
         "As notas e as tarefas do contato também são apagadas.",
-        "Os negócios ficam no funil, sem contato.",
       ],
+      extra: <p className="d4-ct-kept">Os negócios ficam no funil, sem contato.</p>,
     });
     if (!ok) return;
     try {
