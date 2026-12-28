@@ -39,6 +39,7 @@ import { toast } from "sonner";
 import { D4Menu, D4SettingsCard, D4SortTh, D4State } from "@/components/crm/d4";
 import { D4SelectHint, useD4SelectMode } from "@/app/(app)/settings/_components/d4-select-mode";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
+import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
@@ -698,6 +699,20 @@ export function DepartmentsTab() {
     },
   });
 
+  const deleteOne = () => {
+    if (!deleting) return;
+    deleteMut.mutate(deleting.id, {
+      onSuccess: () => {
+        toast.success("Departamento excluído.");
+        setDeleting(null);
+      },
+      onError: (err) => {
+        toast.error(err instanceof Error ? err.message : "Erro ao excluir departamento.");
+        setDeleting(null);
+      },
+    });
+  };
+
   const stats = React.useMemo(() => {
     let members = 0;
     let conversations = 0;
@@ -1057,6 +1072,19 @@ export function DepartmentsTab() {
       <CreateDepartmentModal open={showCreate} onClose={() => setShowCreate(false)} />
       <EditDepartmentModal dept={editTarget} onClose={() => setEditTarget(null)} />
 
+      {d4 ? (
+        <DeleteDepartmentsD4
+          deleting={deleting}
+          bulkOpen={confirmBulk}
+          bulkCount={selected.size}
+          pending={deleteMut.isPending || bulkDeleteMut.isPending}
+          onCancelOne={() => setDeleting(null)}
+          onConfirmOne={deleteOne}
+          onCancelBulk={() => setConfirmBulk(false)}
+          onConfirmBulk={() => bulkDeleteMut.mutate([...selected])}
+        />
+      ) : (
+      <>
       {/* Single delete dialog */}
       <Dialog open={deleting !== null} onOpenChange={(next) => !next && setDeleting(null)}>
         <DialogContent size="sm">
@@ -1089,19 +1117,7 @@ export function DepartmentsTab() {
               size="sm"
               type="button"
               disabled={deleteMut.isPending}
-              onClick={() => {
-                if (!deleting) return;
-                deleteMut.mutate(deleting.id, {
-                  onSuccess: () => {
-                    toast.success("Departamento excluído.");
-                    setDeleting(null);
-                  },
-                  onError: (err) => {
-                    toast.error(err instanceof Error ? err.message : "Erro ao excluir departamento.");
-                    setDeleting(null);
-                  },
-                });
-              }}
+              onClick={deleteOne}
             >
               <IconTrash size={14} /> {deleteMut.isPending ? "Excluindo..." : "Excluir"}
             </ButtonGlass>
@@ -1148,7 +1164,69 @@ export function DepartmentsTab() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </>
+      )}
     </div>
+  );
+}
+
+/** Nova interface: excluir um ou vários departamentos, com o que vai junto. */
+function DeleteDepartmentsD4(p: {
+  deleting: Department | null;
+  bulkOpen: boolean;
+  bulkCount: number;
+  pending: boolean;
+  onCancelOne: () => void;
+  onConfirmOne: () => void;
+  onCancelBulk: () => void;
+  onConfirmBulk: () => void;
+}) {
+  const open = p.deleting?._count?.conversations ?? 0;
+  const many = p.bulkCount !== 1;
+  return (
+    <>
+      <ConfirmDialogD4
+        open={p.deleting !== null}
+        title="Excluir departamento?"
+        description={
+          <>
+            Você está prestes a excluir <strong>{p.deleting?.name}</strong>. Não dá para desfazer.
+          </>
+        }
+        destructive
+        consequences={["As tabulações do departamento são apagadas.", "A lista de membros e as regras de distribuição do departamento são apagadas."]}
+        extra={
+          <p className="d4-meta">
+            {open > 0
+              ? `Há ${open.toLocaleString("pt-BR")} ${open === 1 ? "conversa aberta" : "conversas abertas"} neste departamento. Enquanto houver, ele não pode ser excluído: passe para outro departamento antes.`
+              : "Com conversa aberta, o departamento não pode ser excluído."}{" "}
+            Os usuários e as outras conversas continuam, sem este departamento.
+          </p>
+        }
+        confirmLabel="Excluir departamento"
+        pendingLabel="Excluindo…"
+        pending={p.pending}
+        onCancel={p.onCancelOne}
+        onConfirm={p.onConfirmOne}
+      />
+      <ConfirmDialogD4
+        open={p.bulkOpen}
+        title={many ? `Excluir ${p.bulkCount} departamentos?` : "Excluir departamento?"}
+        description="Não dá para desfazer."
+        destructive
+        consequences={["As tabulações são apagadas.", "As listas de membros e as regras de distribuição são apagadas."]}
+        extra={
+          <p className="d4-meta">
+            Departamento com conversa aberta não é excluído e aparece no aviso do resultado. Os usuários e as outras conversas continuam, sem o departamento.
+          </p>
+        }
+        confirmLabel={many ? `Excluir ${p.bulkCount} departamentos` : "Excluir departamento"}
+        pendingLabel="Excluindo…"
+        pending={p.pending}
+        onCancel={p.onCancelBulk}
+        onConfirm={p.onConfirmBulk}
+      />
+    </>
   );
 }
 
