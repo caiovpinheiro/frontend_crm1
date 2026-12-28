@@ -637,7 +637,7 @@ function EnvCard({ env, stats, d4 = false }: { env: string; stats: EnvStats; d4?
       {stats.queues.byQueue.length > 0 ? (
         <div className="mt-4">
           <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[var(--text-muted)]">
-            <Database className="size-3.5" /> {f.br ? "Filas" : "Filas BullMQ"}
+            <Database className="size-3.5" />{f.br ? " Filas" : " Filas BullMQ"}
           </div>
           <div
             className="overflow-x-auto rounded-[var(--radius-lg)] border border-[var(--glass-border)]"

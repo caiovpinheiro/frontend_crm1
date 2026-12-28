@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 /** Lote K1, grupo 4: moldura admin (clássica igual), Faturamento D4, 404 e erro geral só com sessão + D4. */
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class {
@@ -25,6 +26,7 @@ vi.mock("@/features/settings/settings-drawer-context", () => ({ SettingsDrawerPr
 
 import { AdminD4Switch, AdminFrame } from "./admin-d4";
 import { BillingD4 } from "../admin/billing/billing-d4";
+import { MonitoringClient, type PerfReport } from "../admin/monitoring/monitoring-client";
 import NotFound from "../../not-found";
 import GlobalError from "../../global-error";
 
@@ -127,5 +129,22 @@ describe("erro geral", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Tentar de novo" })).toBeTruthy());
     fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
     expect(reset).toHaveBeenCalled();
+  });
+});
+
+describe("Monitoramento", () => {
+  const report: PerfReport = {
+    schemaVersion: 1,
+    generatedAt: "2026-12-28T12:00:00.000Z",
+    window: { from: "2026-12-28T11:00:00.000Z", to: "2026-12-28T12:00:00.000Z", stepSec: 60 },
+    prometheusConfigured: false,
+    envs: {},
+    containers: [],
+    host: { diskFreePctByMount: [], load1: 0, load5: 0, load15: 0, ioReadsPerSec: 0, ioWritesPerSec: 0 },
+    recommendations: [],
+  };
+
+  it("o HTML do servidor não leva a hora (fuso e idioma do navegador): era o que fazia a tela cair na clássica", () => {
+    expect(renderToString(<MonitoringClient initial={report} />)).not.toMatch(/\d{1,2}:\d{2}:\d{2}/);
   });
 });

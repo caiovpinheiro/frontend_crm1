@@ -100,7 +100,7 @@ export function MonitoringCharts({ data, d4 = false }: { data: SeriesResponse; d
       <GlassCard variant="panel" className="p-5 text-[13px] text-[var(--text-muted)]">
         <div className="flex items-center gap-2">
           <InfoCircle className="size-4" />
-          {d4 ? "Gráficos indisponíveis" : "Séries indisponíveis"}: {data.error ?? (d4 ? "a coleta de métricas está desligada." : "PROMETHEUS_URL não configurado.")}
+          {d4 ? "Gráficos indisponíveis: " : "Séries indisponíveis: "}{data.error ?? (d4 ? "a coleta de métricas está desligada." : "PROMETHEUS_URL não configurado.")}
         </div>
       </GlassCard>
     );
