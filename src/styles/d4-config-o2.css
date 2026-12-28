@@ -37,7 +37,6 @@
 .ui-d4 .d4-o2-dlg [data-d4-part="dlg-body"] > .d4-o2-form { margin: 0; }
 .ui-d4 .d4-o2-form { display: grid; gap: 16px; min-width: 0; }
 .ui-d4 .d4-o2-form .d4-sel { min-width: 0; }
-.ui-d4 .d4-o2-form .d4-fld-set > .d4-opt-grid { margin-top: 6px; }
 .ui-d4 .d4-o2-form .d4-callout-text { font: var(--d-type-meta); }
 .ui-d4 .d4-o2-row-a > .d4-num { padding-right: 6px; font: var(--d-type-label); }
 .ui-d4 .d4-o2-mono { font-family: var(--font-mono); }

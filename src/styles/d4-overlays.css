@@ -148,6 +148,8 @@
    Celular e toque: alvo de 44 px e fonte de 16 px (abaixo disso o iPhone dá zoom ao focar). */
 .ui-d4 .d4-fld { display: grid; align-content: start; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .ui-d4 .d4-fld-label { padding: 0; color: var(--foreground); font: var(--d-type-label); letter-spacing: normal; text-transform: none; }
+/* Grupo de cartões: a legenda fica fora da grade do fieldset, então o vão vem dela (protótipo .c1-set > legend: 8 px). */
+.ui-d4 .d4-fld-set > .d4-fld-label { margin-bottom: 8px; }
 .ui-d4 .d4-fld-req { color: var(--status-danger-fg); }
 .ui-d4 .d4-fld-opt { color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-fld-hint { margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }

@@ -128,7 +128,6 @@
 /* ── Janela Conectar / Editar ── */
 .ui-d4 .d4-o1-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .ui-d4 .d4-o1-form[hidden] { display: none; }
-.ui-d4 .d4-o1-form .d4-fld-set > .d4-fld-label { margin-bottom: 8px; }
 .ui-d4 .d4-o1-who { display: grid; gap: 2px; margin: 0; font: var(--d-type-label); overflow-wrap: anywhere; }
 .ui-d4 .d4-o1-pass { position: relative; }
 .ui-d4 .d4-o1-pass > .d4-fld-ctl { padding-right: 52px; }
