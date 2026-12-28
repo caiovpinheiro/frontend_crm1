@@ -15,6 +15,23 @@ describe("D4SaveBar", () => {
     expect(html).not.toContain('role="alert"');
   });
 
+  it("com motivo, desliga só o Salvar e diz por quê; sem motivo, não há dica", () => {
+    const botoes = (html: string) => html.match(/<button[^>]*>/g) ?? [];
+    const [descartar, salvar] = botoes(renderToStaticMarkup(<D4SaveBar saving={false} blockedReason="Dê um nome a todas as etapas antes de salvar" onSave={noop} onDiscard={noop} />));
+    expect(descartar).not.toContain("disabled");
+    expect(salvar).toContain("disabled");
+    expect(salvar).toContain('title="Dê um nome a todas as etapas antes de salvar"');
+    const livre = botoes(renderToStaticMarkup(<D4SaveBar saving={false} onSave={noop} onDiscard={noop} />));
+    expect(livre[1]).not.toContain("disabled");
+    expect(livre[1]).not.toContain("title");
+  });
+
+  it("salvando, desliga os dois botões", () => {
+    const html = renderToStaticMarkup(<D4SaveBar saving onSave={noop} onDiscard={noop} />);
+    expect(html).toContain("Salvando…");
+    expect(html.match(/disabled/g)).toHaveLength(2);
+  });
+
   it("com erro, avisa dentro da própria barra", () => {
     const html = renderToStaticMarkup(<D4SaveBar saving={false} error="Erro ao salvar." onSave={noop} onDiscard={noop} />);
     expect(html).toContain('role="alert"');
