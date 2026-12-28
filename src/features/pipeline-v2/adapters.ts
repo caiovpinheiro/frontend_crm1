@@ -152,7 +152,7 @@ function buildDealCard(deal: BoardDealDto): Deal {
     sanitizeContactName(deal.contact?.name) ||
     personNameFromDealTitle(deal.title) ||
     "Sem nome";
-  const ownerName = ownerLabel(deal.owner?.name, deal.owner?.type) || "Sem responsavel";
+  const ownerName = ownerLabel(deal.owner?.name, deal.owner?.type) || "Sem responsável";
   // Prefere lastMessage do board (já filtrado no BE). Defesa: se ainda vier
   // nota/distribuição, omite o preview em vez de poluir o card.
   const lastMessage =

@@ -384,7 +384,7 @@ export function useUpdateDeal(pipelineId: string | null, status: StatusFilter = 
       if (ctx?.snapshots) {
         for (const s of ctx.snapshots) qc.setQueryData(s.queryKey, s.data);
       }
-      toast.error(err.message || "Falha ao atualizar negocio");
+      toast.error(err.message || "Falha ao atualizar negócio");
     },
     onSettled: (_data, _err, vars) => {
       // Reconciliação: refetch das variantes ATIVAS (invalidate sozinho só
@@ -418,9 +418,9 @@ export function useSetDealStatus(pipelineId: string | null, _status: StatusFilte
       qc.invalidateQueries({ predicate: boardsOfPipeline(pipelineId) });
       qc.invalidateQueries({ queryKey: dealDetailKey(vars.dealId) });
       const label =
-        vars.status === "WON" ? "Negocio marcado como ganho" :
-        vars.status === "LOST" ? "Negocio marcado como perdido" :
-        "Negocio reaberto";
+        vars.status === "WON" ? "Negócio marcado como ganho" :
+        vars.status === "LOST" ? "Negócio marcado como perdido" :
+        "Negócio reaberto";
       toast.success(label);
     },
     onError: (err) => toast.error(err.message || "Falha ao alterar status"),
@@ -652,9 +652,9 @@ export function useDeleteDeal(pipelineId: string | null, _status: StatusFilter =
     onSuccess: (_data, vars) => {
       qc.invalidateQueries({ predicate: boardsOfPipeline(pipelineId) });
       qc.invalidateQueries({ queryKey: dealDetailKey(vars.dealId) });
-      toast.success("Negocio excluido");
+      toast.success("Negócio excluído");
     },
-    onError: (err) => toast.error(err.message || "Falha ao excluir negocio"),
+    onError: (err) => toast.error(err.message || "Falha ao excluir negócio"),
   });
 }
 

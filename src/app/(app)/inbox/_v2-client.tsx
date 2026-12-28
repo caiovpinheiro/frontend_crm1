@@ -984,7 +984,7 @@ export default function InboxV2ClientPage({
       pipelineId={firstDealPipelineId}
     />
   ) : (
-    <NoDealTab message="Vincule um negocio a este contato para registrar notas." />
+    <NoDealTab message="Vincule um negócio a este contato para registrar notas." />
   );
   // Timeline da CONVERSA (nao do deal) — sempre disponivel quando ha
   // conversa ativa, mesmo sem deal vinculado. Ver AGENT.md "ID de
@@ -1006,7 +1006,7 @@ export default function InboxV2ClientPage({
       />
     </div>
   ) : (
-    <NoDealTab message="Vincule um negocio a este contato para registrar tarefas." />
+    <NoDealTab message="Vincule um negócio a este contato para registrar tarefas." />
   );
   // IB8: aba "Chamadas" no topo do inbox, igual ao DealDetailPanel. Lista
   // os logs de telefonia do contato ativo. Usamos `activeContactId` (nao

@@ -44,12 +44,12 @@ const TYPE_META: Record<
   string,
   { label: string; icon: React.ComponentType<{ size?: number }>; color: string }
 > = {
-  CREATED: { label: "Negocio criado", icon: IconPlus, color: "var(--brand-primary)" },
-  STAGE_CHANGED: { label: "Estagio alterado", icon: IconTrendingUp, color: "var(--brand-primary)" },
+  CREATED: { label: "Negócio criado", icon: IconPlus, color: "var(--brand-primary)" },
+  STAGE_CHANGED: { label: "Estágio alterado", icon: IconTrendingUp, color: "var(--brand-primary)" },
   STATUS_CHANGED: { label: "Status alterado", icon: IconRefresh, color: "var(--color-info)" },
-  WON: { label: "Negocio ganho", icon: IconCircleCheck, color: "var(--color-success)" },
-  LOST: { label: "Negocio perdido", icon: IconCircleX, color: "var(--color-danger)" },
-  ASSIGNED: { label: "Responsavel alterado", icon: IconUser, color: "var(--brand-primary)" },
+  WON: { label: "Negócio ganho", icon: IconCircleCheck, color: "var(--color-success)" },
+  LOST: { label: "Negócio perdido", icon: IconCircleX, color: "var(--color-danger)" },
+  ASSIGNED: { label: "Responsável alterado", icon: IconUser, color: "var(--brand-primary)" },
   FIELD_UPDATED: { label: "Campo atualizado", icon: IconEdit, color: "var(--text-muted)" },
   CUSTOM_FIELD_UPDATED: { label: "Campo custom alterado", icon: IconEdit, color: "var(--text-muted)" },
 
@@ -63,7 +63,7 @@ const TYPE_META: Record<
   CONVERSATION_CLOSED: { label: "Conversa encerrada", icon: IconCircleCheck, color: "var(--color-success)" },
   CONVERSATION_REOPENED: { label: "Conversa reaberta", icon: IconRefresh, color: "var(--color-warning)" },
   CONVERSATION_STATUS_CHANGED: { label: "Status da conversa", icon: IconRefresh, color: "var(--color-info)" },
-  ASSIGNEE_CHANGED: { label: "Responsavel da conversa", icon: IconUser, color: "var(--brand-primary)" },
+  ASSIGNEE_CHANGED: { label: "Responsável da conversa", icon: IconUser, color: "var(--brand-primary)" },
   NOTE_ADDED: { label: "Nota adicionada", icon: IconNote, color: "var(--color-warning)" },
   TAG_ADDED: { label: "Tag adicionada", icon: IconTag, color: "var(--color-info)" },
   TAG_REMOVED: { label: "Tag removida", icon: IconTagOff, color: "var(--color-danger)" },
@@ -80,8 +80,8 @@ const TYPE_META: Record<
   PRODUCT_ADDED: { label: "Produto adicionado", icon: IconPackage, color: "var(--color-success)" },
   PRODUCT_REMOVED: { label: "Produto removido", icon: IconPackage, color: "var(--color-warning)" },
   PRODUCT_UPDATED: { label: "Produto atualizado", icon: IconPackage, color: "var(--color-info)" },
-  AUTOMATION_EXECUTED: { label: "Automacao executada", icon: IconBolt, color: "var(--color-info)" },
-  AI_AGENT_ACTION: { label: "Acao do agente IA", icon: IconRobot, color: "var(--color-info)" },
+  AUTOMATION_EXECUTED: { label: "Automação executada", icon: IconBolt, color: "var(--color-info)" },
+  AI_AGENT_ACTION: { label: "Ação do agente IA", icon: IconRobot, color: "var(--color-info)" },
 };
 
 function fmtDate(iso: string): string {
@@ -148,7 +148,7 @@ export function DealTimelineTab({ dealId }: DealTimelineTabProps) {
           Sem eventos ainda
         </div>
         <p className="max-w-xs text-[12px]">
-          Mudancas de estagio, status e atribuicoes apareceram aqui.
+          Mudanças de estágio, status e atribuições aparecerão aqui.
         </p>
       </div>
     );

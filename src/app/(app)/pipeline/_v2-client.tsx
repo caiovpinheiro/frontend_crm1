@@ -920,7 +920,7 @@ export default function KanbanV2ClientPage({
         sanitizeContactName(dealDetail.contact?.name) ||
         personNameFromDealTitle(dealDetail.title) ||
         "Sem nome";
-      const ownerName = dealDetail.owner?.name?.trim() || "Sem responsavel";
+      const ownerName = dealDetail.owner?.name?.trim() || "Sem responsável";
       return {
         id: dealDetail.id,
         title: dealDetail.title ?? null,
@@ -961,7 +961,7 @@ export default function KanbanV2ClientPage({
       sanitizeContactName(boardDealSeed.contact?.name) ||
       personNameFromDealTitle(boardDealSeed.title) ||
       "Sem nome";
-    const ownerName = boardDealSeed.owner?.name?.trim() || "Sem responsavel";
+    const ownerName = boardDealSeed.owner?.name?.trim() || "Sem responsável";
     return {
       id: boardDealSeed.id,
       title: boardDealSeed.title ?? null,
