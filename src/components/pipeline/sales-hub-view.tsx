@@ -51,6 +51,7 @@ import { AssigneePopover } from "@/features/pipeline-v2/extras/assignee-popover"
 import { D4GridResizer } from "@/components/crm/d4/d4-grid-resizer";
 import { DealActionsMenu } from "@/features/pipeline-v2/extras/actions-menu";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { formatBrlD4 } from "@/components/crm/d4/format";
 import { HubDealStageD4 } from "@/components/crm/deal-slots-d4";
 import { DealTagsD4 } from "@/features/pipeline-v2/extras/deal-tags-d4";
 import {
@@ -890,7 +891,7 @@ export function SalesHubView({
             totalDeals={totalDeals}
             scrollerRef={ribbonScrollRef}
             d4
-            selectedValue={formatCurrency(queueStageHeader.totalValue)}
+            selectedValue={formatBrlD4(queueStageHeader.totalValue)}
           />
         </div>
       ) : (
@@ -954,7 +955,7 @@ export function SalesHubView({
                 <span className="d4-count">{queueStageHeader.count}</span>
                 <p className="d4-flq-sum" title={`Valor total em ${queueStageHeader.name}`}>
                   <span className="d4-sr">Total em {queueStageHeader.name}: </span>
-                  {formatCurrency(queueStageHeader.totalValue)}
+                  {formatBrlD4(queueStageHeader.totalValue)}
                 </p>
               </header>
               <div className="d4-flq-tools">

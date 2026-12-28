@@ -48,6 +48,7 @@ import { DealCard } from "@/components/crm/deal-card";
 import { DealCardD4, DealCardD4TagsTrigger } from "@/components/crm/deal-card-d4";
 import { D4MenuPopup, D4OwnerEmptyPill, D4OwnerPill, D4State, type D4MenuItem, type D4StageTone } from "@/components/crm/d4";
 import { formatBrlD4, formatBrlWholeD4 } from "@/components/crm/d4/format";
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { DealStageD4 } from "@/components/crm/deal-slots-d4";
 import { D4FichaButton } from "@/components/crm/d4/d4-ficha";
@@ -1145,6 +1146,7 @@ export default function KanbanV2ClientPage({
         <PipelineHeader
           tabsOverride={<></>}
           activeView="kanban"
+          globalSearch={d4Ui ? <D4Cmdk variant="icon" /> : undefined}
           // Só a nova interface mostra o botão; na atual, "Novo" segue no menu.
           onNewDeal={newDealStage ? () => setAddStage(newDealStage) : undefined}
           onViewChange={(view) => {

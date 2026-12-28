@@ -556,6 +556,8 @@
   .ui-d4 .d4-pipe-views > .d4-seg-item > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 899px) { .ui-d4 .d4-pipe-head .d4-lst-sv { display: none; } }
+/* celular: a busca global fica na barra de cima, sem uma segunda lupa no cabeçalho do funil */
+@media (max-width: 760px) { .ui-d4 .d4-pipe-head .d4-ph-do > .d4-btn[aria-keyshortcuts] { display: none; } }
 @media (max-width: 1359px) {
   .ui-d4 .d4-pipe-head .d4-psum { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
