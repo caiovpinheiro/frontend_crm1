@@ -1264,8 +1264,10 @@
 .ui-d4 .d4-dws-title { margin: 0; font: 700 1.375rem/1.875rem var(--font-sans); color: var(--foreground); overflow-wrap: anywhere; }
 .ui-d4 .d4-dws-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; font: 400 0.875rem/1.25rem var(--font-sans); color: var(--muted-foreground); }
 .ui-d4 .d4-dws-acts { display: flex; flex: none; align-items: center; gap: 8px; margin-top: 8px; }
-.ui-d4 .d4-dws-more button { width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--ctl-shadow); color: var(--foreground); }
+.ui-d4 .d4-dws-more button { display: inline-grid; place-items: center; padding: 0; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--ctl-shadow); color: var(--foreground); }
 .ui-d4 .d4-dws-more button:hover { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-dws-more button > .d4-btn { width: 100%; height: 100%; overflow: visible; }
+.ui-d4 .d4-dws-more button > .d4-btn > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-dws-grid { column-gap: 2px; } /* + alça de 16 px = vão de 20 px (protótipo .b-dws-grid) */
 .ui-d4 .d4-dws-side { gap: 14px; padding: 20px; border: 0; border-radius: 28px; background: var(--card); box-shadow: var(--d-card-shadow); backdrop-filter: none; }
 .ui-d4 .d4-dws-side > div { padding: 0; }
