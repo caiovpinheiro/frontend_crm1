@@ -271,7 +271,11 @@ export function MessageActionsMenu({
                 ))}
               </div>
 
-              {emojiPickerOpen ? (
+              {emojiPickerOpen && d4 ? (
+                <div className="d4-msg-emos">
+                  <EmojiPickerD4 onPick={handleReact} />
+                </div>
+              ) : emojiPickerOpen ? (
                 <div className="max-h-[320px] overflow-y-auto p-1.5">
                   <EmojiPicker
                     open
