@@ -17,6 +17,17 @@ import { OrganizationDetailD4 } from "./organization-detail-d4";
 
 type Role = "ADMIN" | "MANAGER" | "MEMBER";
 type Status = "ACTIVE" | "SUSPENDED" | "ARCHIVED";
+
+/**
+ * O que para quando a organização deixa de estar ativa (suspensa ou arquivada): o servidor
+ * exige o estado "ativa" nos mesmos pontos para as duas. Só a nova interface mostra a lista.
+ */
+const INACTIVE_CONSEQUENCES = [
+  "Os usuários da organização não conseguem entrar, e quem está no CRM é desconectado.",
+  "O chat do site deixa de abrir para os visitantes.",
+  "Os convites pendentes não podem ser aceitos até ela ser reativada.",
+  "Os tokens de API e os assistentes de IA conectados param de funcionar.",
+];
 type UserType = "HUMAN" | "AI";
 
 type User = {
@@ -216,7 +227,7 @@ export default function OrganizationDetailClient({
             confirmLabel: "Arquivar organização",
             icon: <IconArchive aria-hidden />,
             destructive: true,
-            consequences: ["Os usuários perdem o acesso ao CRM."],
+            consequences: INACTIVE_CONSEQUENCES,
             extra: <p className="d4-k1-sg-note">Dá para reativar depois, em Reativar.</p>,
           }
         : {
@@ -236,12 +247,7 @@ export default function OrganizationDetailClient({
       confirmLabel: "Suspender organização",
       icon: <Power aria-hidden />,
       destructive: true,
-      consequences: [
-        "Os usuários da organização não conseguem entrar, e quem está no CRM é desconectado.",
-        "O chat do site deixa de abrir para os visitantes.",
-        "Os convites pendentes não podem ser aceitos enquanto ela estiver suspensa.",
-        "Os tokens de API e os assistentes de IA conectados param de funcionar.",
-      ],
+      consequences: INACTIVE_CONSEQUENCES,
       extra: <p className="d4-k1-sg-note">Dá para reativar depois, em Reativar.</p>,
     });
     if (ok) updateStatus("SUSPENDED");
