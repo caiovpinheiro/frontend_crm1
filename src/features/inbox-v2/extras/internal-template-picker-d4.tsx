@@ -41,7 +41,8 @@ export function firstName(name: string): string {
 /**
  * Linha de Respostas rápidas do protótipo (d4-c2.js `qrView`): chip "/atalho" e título na mesma
  * linha (título com "…"), texto em até 2 linhas e lápis à direita. Usada também pelo menu "/",
- * para as duas listas não divergirem.
+ * para as duas listas não divergirem. É linha de grade (não opção de lista) porque tem dois
+ * alvos: inserir e editar.
  */
 export function D4QrItem({
   id,
@@ -75,32 +76,36 @@ export function D4QrItem({
   onEditNavigate?: () => void;
 }) {
   return (
-    <li id={id} className="d4-qr-item" role="option" aria-selected={selected} onMouseEnter={onMouseEnter}>
-      <button
-        type="button"
-        className="d4-qr-main"
-        tabIndex={-1}
-        disabled={disabled}
-        aria-busy={busy || undefined}
-        onMouseDown={keepFocus ? (e) => e.preventDefault() : undefined}
-        onClick={onPick}
-      >
-        <span className="d4-qr-top">
-          <span className="d4-qr-short">{shortcut}</span>
-          <strong title={title}>{title}</strong>
-        </span>
-        <span className="d4-qr-body">{body}</span>
-      </button>
-      {editHref ? (
-        <Link href={editHref} className="d4-qr-edit" aria-label={`Editar ${shortcut}`} onClick={onEditNavigate}>
-          <IconPencil aria-hidden />
-        </Link>
-      ) : (
-        <button type="button" className="d4-qr-edit" aria-label={`Editar ${shortcut}`} aria-disabled="true" title={editHint}>
-          <IconPencil aria-hidden />
+    <div id={id} className="d4-qr-item" role="row" aria-selected={selected} onMouseEnter={onMouseEnter}>
+      <div className="d4-qr-cell" role="gridcell">
+        <button
+          type="button"
+          className="d4-qr-main"
+          tabIndex={-1}
+          disabled={disabled}
+          aria-busy={busy || undefined}
+          onMouseDown={keepFocus ? (e) => e.preventDefault() : undefined}
+          onClick={onPick}
+        >
+          <span className="d4-qr-top">
+            <span className="d4-qr-short">{shortcut}</span>
+            <strong title={title}>{title}</strong>
+          </span>
+          <span className="d4-qr-body">{body}</span>
         </button>
-      )}
-    </li>
+      </div>
+      <div role="gridcell">
+        {editHref ? (
+          <Link href={editHref} className="d4-qr-edit" aria-label={`Editar ${shortcut}`} onClick={onEditNavigate}>
+            <IconPencil aria-hidden />
+          </Link>
+        ) : (
+          <button type="button" className="d4-qr-edit" aria-label={`Editar ${shortcut}`} aria-disabled="true" title={editHint}>
+            <IconPencil aria-hidden />
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -143,7 +148,7 @@ export function RespostasRapidasD4<T extends Item>({
   editHrefOf?: (id: string) => string;
 }) {
   const [idx, setIdx] = React.useState(0);
-  const listRef = React.useRef<HTMLUListElement>(null);
+  const listRef = React.useRef<HTMLDivElement>(null);
 
   const list = React.useMemo(() => {
     const k = norm(query.trim()).replace(/^\//, "");
@@ -226,19 +231,19 @@ export function RespostasRapidasD4<T extends Item>({
   let body: React.ReactNode;
   if (isLoading) {
     body = (
-      <li>
+      <div>
         <InboxPickerStateD4 loading />
-      </li>
+      </div>
     );
   } else if (isError) {
     body = (
-      <li>
+      <div>
         <InboxPickerStateD4 error="Falha ao carregar modelos." onRetry={onRetry} />
-      </li>
+      </div>
     );
   } else if (!items.length) {
     body = (
-      <li>
+      <div>
         <D4State
           kind="empty"
           icon={IconBolt}
@@ -246,17 +251,17 @@ export function RespostasRapidasD4<T extends Item>({
           text="Salve as frases que você mais repete e insira com um atalho."
           actions={newButton("Criar a primeira", true)}
         />
-      </li>
+      </div>
     );
   } else if (!list.length) {
     body = (
-      <li className="d4-qr-none-li">
+      <div className="d4-qr-none-li">
         <p className="d4-qr-none">
           <IconSearch aria-hidden />
           Nenhuma resposta para “{query}”.
         </p>
         {newButton("Criar resposta com este atalho", true)}
-      </li>
+      </div>
     );
   } else {
     body = list.map((t) => {
@@ -306,12 +311,19 @@ export function RespostasRapidasD4<T extends Item>({
           label="Buscar resposta rápida"
           placeholder="Buscar por atalho ou texto"
           listId={LIST_ID}
+          popup="grid"
           activeId={active ? optionId(active) : undefined}
           onKeyDown={onKeyDown}
         />
-        <ul ref={listRef} className="d4-qr-list" id={LIST_ID} role="listbox" aria-label="Respostas rápidas">
+        <div
+          ref={listRef}
+          className="d4-qr-list"
+          id={LIST_ID}
+          role={active && !isLoading && !isError ? "grid" : undefined}
+          aria-label={active && !isLoading && !isError ? "Respostas rápidas" : undefined}
+        >
           {body}
-        </ul>
+        </div>
         <p className="d4-qr-hint">
           <span>
             <kbd className="d4-qr-kbd">↑</kbd> <kbd className="d4-qr-kbd">↓</kbd> escolher

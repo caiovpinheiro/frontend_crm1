@@ -78,7 +78,7 @@ describe("Respostas rápidas pelo raio (D4)", () => {
     await screen.findByText("Saudação");
     expect(screen.queryByText("Vazia")).toBeNull();
     fireEvent.change(screen.getByRole("combobox", { hidden: true }), { target: { value: "vendas" } });
-    expect(screen.getAllByRole("option", { hidden: true })).toHaveLength(1);
+    expect(screen.getAllByRole("row", { hidden: true })).toHaveLength(1);
     expect(screen.getByRole("link", { name: "Editar /saudacao", hidden: true }).getAttribute("href")).toBe(
       "/settings/quick-replies?edit=q1",
     );

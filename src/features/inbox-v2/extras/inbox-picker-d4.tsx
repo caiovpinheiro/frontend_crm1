@@ -102,12 +102,14 @@ export const InboxPickerSearchD4 = React.forwardRef<
     placeholder: string;
     label: string;
     listId?: string;
+    /** Tipo da lista ligada ao campo; `grid` quando cada linha tem mais de um alvo. */
+    popup?: "listbox" | "grid";
     activeId?: string;
     onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
     trailing?: React.ReactNode;
   }
 >(function InboxPickerSearchD4(
-  { value, onChange, placeholder, label, listId, activeId, onKeyDown, trailing },
+  { value, onChange, placeholder, label, listId, popup, activeId, onKeyDown, trailing },
   ref,
 ) {
   return (
@@ -122,6 +124,7 @@ export const InboxPickerSearchD4 = React.forwardRef<
         placeholder={placeholder}
         role={listId ? "combobox" : undefined}
         aria-expanded={listId ? true : undefined}
+        aria-haspopup={listId ? popup : undefined}
         aria-controls={listId}
         aria-autocomplete={listId ? "list" : undefined}
         aria-activedescendant={activeId}

@@ -100,7 +100,7 @@ describe("Respostas rápidas (D4)", () => {
     const { onPick, onClose } = setup();
     await screen.findByText("Tabela de preços");
     const box = screen.getByRole("combobox", { name: "Buscar resposta rápida", hidden: true });
-    const opts = () => screen.getAllByRole("option", { hidden: true });
+    const opts = () => screen.getAllByRole("row", { hidden: true });
     expect(opts()[0].getAttribute("aria-selected")).toBe("true");
     fireEvent.keyDown(box, { key: "ArrowDown" });
     expect(opts()[1].getAttribute("aria-selected")).toBe("true");
@@ -118,7 +118,7 @@ describe("Respostas rápidas (D4)", () => {
     await screen.findByText("Tabela de preços");
     const box = screen.getByRole("combobox", { name: "Buscar resposta rápida", hidden: true });
     fireEvent.change(box, { target: { value: "/horario" } });
-    expect(screen.getAllByRole("option", { hidden: true })).toHaveLength(1);
+    expect(screen.getAllByRole("row", { hidden: true })).toHaveLength(1);
     fireEvent.change(box, { target: { value: "zzz" } });
     expect(screen.getByText("Nenhuma resposta para “zzz”.")).toBeTruthy();
   });

@@ -256,13 +256,13 @@
 .ui-d4 .d4-f2-hscroll > .d4-f2-chip { flex: none; min-height: 44px; background: var(--d-field); box-shadow: none; }
 .ui-d4 .d4-f2-hscroll > .d4-f2-chip:is([aria-pressed="true"]) { background: var(--d-selected); }
 @media (max-width: 1023px) {
-  .ui-d4 .d4-f2-cols { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; overflow-y: auto; overscroll-behavior: contain; }
-  .ui-d4 .d4-f2-c1, .ui-d4 .d4-f2-c2, .ui-d4 .d4-f2-c3 { overflow: visible; }
+  .ui-d4 .d4-f2-cols { grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-items: start; align-content: start; overflow-y: auto; overscroll-behavior: contain; }
+  .ui-d4 .d4-f2-c1, .ui-d4 .d4-f2-c2, .ui-d4 .d4-f2-c3 { min-height: auto; overflow: visible; }
 }
 @media (max-width: 760px) {
   .ui-d4 .d4-f2-cols, .ui-d4 .d4-f2-pile { padding: 4px 16px 8px; }
   .ui-d4 .d4-f2-num, .ui-d4 .d4-f2-in, .ui-d4 .d4-f2-cf-in { height: 44px; font-size: 16px; }
-  .ui-d4 .d4-f2-in > input { font-size: 16px; }
+  .ui-d4 .d4-f2-in > input, .ui-d4 .d4-f2-pile input { font-size: 16px; }
   /* rodapé (d4-dl.css): resumo, principal na linha toda e, embaixo, os outros lado a lado */
   .ui-d4 .d4-fp-tall .d4-fp-foot.d4-fp-foot.d4-fp-foot > button:last-child { order: 1; flex: 1 1 100%; }
   .ui-d4 .d4-fp-tall .d4-fp-foot.d4-fp-foot.d4-fp-foot > button:not(:last-child) { order: 2; }
