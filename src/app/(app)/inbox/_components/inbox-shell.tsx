@@ -171,9 +171,8 @@ export function InboxShell({
   d4Header,
 }: {
   /**
-   * Nova interface (D4): no computador e no tablet, faixa de título do protótipo
-   * (`.page-head`: "Inbox" + resumo das filas). No celular o título fica na lista
-   * (`ConversationColumn.d4Title`).
+   * Nova interface (D4): faixa de título do protótipo (`.page-head`: "Inbox" + resumo das filas).
+   * No celular ela some com a conversa aberta.
    */
   d4Header?: { title: string; subtitle?: string };
   pageHeader?: { icon: React.ReactNode; title: string };
@@ -327,7 +326,9 @@ export function InboxShell({
                     : "gap-4",
             )}
           >
-            {d4Header && !hasActiveConversation ? null : (
+            {d4Header && !hasActiveConversation ? (
+              <InboxPageHeadD4 mobile title={d4Header.title} subtitle={d4Header.subtitle} />
+            ) : (
             <InboxCollapsiblePageHeader
               headerHydrated={headerHydrated}
               headerCollapsed={headerCollapsed}

@@ -18,6 +18,14 @@
   .ui-d4 .d4-ix-ph .d4-ix-cmdk { width: 40px; padding: 0; justify-content: center; }
   .ui-d4 .d4-ix-ph .d4-ix-cmdk > span, .ui-d4 .d4-ix-ph .d4-ix-cmdk > .d4-ix-kbd { display: none; }
 }
+/* celular (protótipo .page-head até 760 px): resumo embaixo do título e "Nova conversa" por extenso à direita */
+.ui-d4 .d4-ix-ph-m .d4-ph-main { flex-wrap: nowrap; align-items: flex-start; gap: 12px; }
+.ui-d4 .d4-ix-ph-m .d4-ph-id { display: block; flex: 1 1 0; }
+.ui-d4 .d4-ix-ph-m .d4-ph-title { font: 700 1.5rem/1.875rem var(--font-sans); }
+.ui-d4 .d4-ix-ph-m .d4-ph-sub { display: block; margin: 2px 0 0; white-space: normal; }
+.ui-d4 .d4-ix-ph-m .d4-ph-do { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 4px; margin-left: 0; }
+.ui-d4 .d4-ix-ph-m .d4-ph-do > .d4-ix-new { width: auto; height: 44px; padding: 0 16px; }
+.ui-d4 .d4-ix-ph-m .d4-ph-do > .d4-ix-new > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 
 /* cabeçalho da conversa: empresa do contato em cinza depois do canal (protótipo .ix-who > div > span) */
 .ui-d4 .d4-ix-co { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
