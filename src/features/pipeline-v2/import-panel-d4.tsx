@@ -118,6 +118,9 @@ export type ImportPanelViewD4Props = {
   onClose?: () => void;
 };
 
+/** Sem a ref: o lint trata um objeto com ref como ref ao ser lido no desenho. */
+type ViewRest = Omit<ImportPanelViewD4Props, "fileInputRef">;
+
 /** Item do protótipo que o CRM ainda não faz: desligado, com o selo ao lado. */
 function Pending({ children, why }: { children: React.ReactNode; why: string }) {
   return (
@@ -128,7 +131,7 @@ function Pending({ children, why }: { children: React.ReactNode; why: string }) 
   );
 }
 
-export function ImportPanelViewD4(p: ImportPanelViewD4Props) {
+export function ImportPanelViewD4({ fileInputRef, ...p }: ImportPanelViewD4Props) {
   const [over, setOver] = React.useState(false);
   const [um, varios] = NOUN[p.entity];
   const n = p.step === "result" || p.running ? 4 : p.step === "upload" ? 1 : p.reviewing ? 3 : 2;
@@ -144,7 +147,7 @@ export function ImportPanelViewD4(p: ImportPanelViewD4Props) {
       <p className="d4-ie-muted">{`Passo ${n} de 4: ${desc}`}</p>
       <D4Steps steps={STEPS} current={String(n)} aria-label="Passos da importação" />
       <input
-        ref={p.fileInputRef}
+        ref={fileInputRef}
         type="file"
         className="d4-sr"
         accept=".csv,.xlsx,.xls,.ods,text/csv"
@@ -309,7 +312,7 @@ export function ImportPanelViewD4(p: ImportPanelViewD4Props) {
 
 /* ───────── Passo 2: colunas ───────── */
 
-function MappingD4(p: ImportPanelViewD4Props) {
+function MappingD4(p: ViewRest) {
   const options = React.useMemo(
     () => [
       { value: "", label: "Não importar" },
@@ -441,7 +444,7 @@ function MappingD4(p: ImportPanelViewD4Props) {
 
 /* ───────── Passo 3: revisar ───────── */
 
-function ReviewD4(p: ImportPanelViewD4Props & { um: string; varios: string }) {
+function ReviewD4(p: ViewRest & { um: string; varios: string }) {
   const used = p.headers.filter((h) => p.mapping[h]);
   const ignored = p.headers.filter((h) => !p.mapping[h]);
   const fieldLabel = (k: string) =>
