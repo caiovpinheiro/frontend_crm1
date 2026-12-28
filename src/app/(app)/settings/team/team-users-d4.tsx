@@ -241,7 +241,6 @@ export function TeamUsersD4({
                       <div className="d4-team-user">
                         <D4Avatar
                           name={u.name}
-                          seed={u.id}
                           imageUrl={u.avatarUrl}
                           size="md"
                           srLabel={false}

@@ -831,7 +831,7 @@ function DetailsPanelD4(props: Parameters<typeof DetailsPanel>[0]) {
                 <IconHash />
               </span>
             ) : room.peer ? (
-              <D4Avatar name={room.peer.name} seed={room.peer.id} imageUrl={room.peer.avatarUrl ?? undefined} size="lg" presence={presence} srLabel={false} />
+              <D4Avatar name={room.peer.name} imageUrl={room.peer.avatarUrl ?? undefined} size="lg" presence={presence} srLabel={false} />
             ) : null}
             <h3>{group ? `#${room.name}` : room.name}</h3>
             {room.topic ? <p>{room.topic}</p> : null}
@@ -866,7 +866,7 @@ function DetailsPanelD4(props: Parameters<typeof DetailsPanel>[0]) {
             <ul className="d4-dp-mems">
               {room.members.map((member) => (
                 <li key={member.id}>
-                  <D4Avatar name={member.name} seed={member.id} imageUrl={member.avatarUrl ?? undefined} size="sm" presence={presenceOf(member)} srLabel={false} />
+                  <D4Avatar name={member.name} imageUrl={member.avatarUrl ?? undefined} size="sm" presence={presenceOf(member)} srLabel={false} />
                   <span>{member.name}</span>
                   <span className="d4-dp-role">{member.role === "admin" ? "Admin" : member.id === meId ? "Você" : "Membro"}</span>
                 </li>

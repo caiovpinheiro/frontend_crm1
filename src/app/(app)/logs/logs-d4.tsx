@@ -224,7 +224,7 @@ const ACTOR_TILE: Record<"AI" | "AUTOMATION" | "INTEGRATION" | "SYSTEM", { icon:
 
 function ActorVisual({ actor }: { actor: LogRowD4["actor"] }) {
   if (actor.kind === "HUMAN") {
-    return <D4Avatar size="sm" name={actor.label} seed={actor.seed} imageUrl={actor.avatarUrl} srLabel={false} />;
+    return <D4Avatar size="sm" name={actor.label} imageUrl={actor.avatarUrl} srLabel={false} />;
   }
   const t = ACTOR_TILE[actor.kind];
   const Icon = t.icon;
