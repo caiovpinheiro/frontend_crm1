@@ -227,7 +227,8 @@ export function MessageActionsMenu({
         ? createPortal(
             <div
               ref={contentRef}
-              role="menu"
+              // D4 com o painel de emojis aberto: há busca dentro, então é janela, não menu.
+              role={d4 && emojiPickerOpen ? "dialog" : "menu"}
               aria-label="Ações da mensagem"
               style={
                 d4
@@ -263,7 +264,7 @@ export function MessageActionsMenu({
                     key={emoji}
                     type="button"
                     onClick={() => handleReact(emoji)}
-                    role={d4 ? "menuitem" : undefined}
+                    role={d4 && !emojiPickerOpen ? "menuitem" : undefined}
                     className={d4 ? "d4-msg-emo" : "flex h-8 w-8 items-center justify-center rounded-full text-lg transition-transform hover:scale-125 hover:bg-white"}
                     aria-label={`Reagir com ${emoji}`}
                   >
