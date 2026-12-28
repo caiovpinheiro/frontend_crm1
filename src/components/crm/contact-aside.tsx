@@ -17,7 +17,7 @@ import {
   firstNameD4,
   formatBrlD4,
   formatCalendarDateD4,
-  formatDealHeaderCaptionD4,
+  formatDealStageCaptionD4,
   type D4MenuItem,
 } from "@/components/crm/d4"
 import {
@@ -148,7 +148,7 @@ export interface ContactDetails {
     lostReason?: string | null
     origin?: string | null
     /** `winProbability`: probabilidade de ganho da etapa (GET /api/pipelines → stages[]). */
-    funnelSegments?: { id: string; name: string; color: string; position: number; winProbability?: number | null }[]
+    funnelSegments?: { id: string; name: string; color: string; position: number; isWon?: boolean; isLost?: boolean; winProbability?: number | null }[]
     stageDropdownSlot?: React.ReactNode
     /** Slot para renderizar o seletor de responsável abaixo das info do deal. */
     assigneeSlot?: React.ReactNode
@@ -790,8 +790,8 @@ function DealHeroAsideD4({
       stageIndex={idx}
       title={deal.title}
       caption={
-        sorted.length > 0 && idx >= 0
-          ? formatDealHeaderCaptionD4(number ?? "—", pipeline, idx + 1, sorted.length)
+        idx >= 0
+          ? formatDealStageCaptionD4(number ?? "—", pipeline, sorted, idx)
           : `${number != null ? `#${number} · ` : ""}${pipeline}`
       }
       actions={deal.menuFor ? deal.menuFor(switchTo) : deal.menuSlot}

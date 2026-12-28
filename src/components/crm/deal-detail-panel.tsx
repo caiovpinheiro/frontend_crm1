@@ -19,7 +19,8 @@ import {
   formatBrlD4,
   daysSinceD4,
   formatCalendarDateD4,
-  formatDealHeaderCaptionD4,
+  formatDealStageCaptionD4,
+  type D4FunnelStage,
 } from "@/components/crm/d4"
 import {
   D4DealCard,
@@ -294,7 +295,7 @@ interface DealDetailPanelProps {
    * Cada item: { id, name, color, position } — renderizados em ordem de position.
    * Se ausente, cai nos STAGES/FUNNEL_PALETTE hardcoded.
    */
-  funnelSegments?: { id: string; name: string; color: string; position: number; /** Probabilidade de ganho da etapa (board). */ winProbability?: number | null }[]
+  funnelSegments?: { id: string; name: string; color: string; position: number; /** Etapas de fim do funil (nova interface). */ isWon?: boolean; isLost?: boolean; /** Probabilidade de ganho da etapa (board). */ winProbability?: number | null }[]
   /**
    * Conexão (Channel) por onde o contato está conversando (qual WhatsApp).
    * Exibida como chip no header do contato — distingue quando a pessoa fala
@@ -2773,17 +2774,14 @@ function formatMoney(v: number | string | null | undefined): string | undefined 
   return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
 }
 
-/** Legenda K05 da D4: "#N · funil · Etapa X de Y" (sem funil carregado, só "#N · funil"). */
+/** Legenda K05 da D4: "#N · funil · Etapa X de Y", "Ganho" ou "Perdido" (sem funil carregado, só "#N · funil"). */
 function dealCaptionD4(
   deal: DealDetail,
-  sortedFunnel: { id: string; name: string; color: string; position: number }[] | null | undefined,
+  sortedFunnel: readonly D4FunnelStage[] | null | undefined,
   currentSegIdx: number,
 ): string {
-  const total = sortedFunnel?.length ?? 0
   const number = deal.number ?? deal.id.slice(-6).toUpperCase()
-  return total > 0 && currentSegIdx >= 0
-    ? formatDealHeaderCaptionD4(number, deal.pipelineName ?? "Funil de vendas", currentSegIdx + 1, total)
-    : `#${number} · ${deal.pipelineName ?? "Funil de vendas"}`
+  return formatDealStageCaptionD4(number, deal.pipelineName ?? "Funil de vendas", sortedFunnel ?? [], currentSegIdx)
 }
 
 /**

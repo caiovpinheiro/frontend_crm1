@@ -1640,6 +1640,8 @@ export default function KanbanV2ClientPage({
           name: s.name,
           color: s.color ?? "var(--brand-primary)",
           position: s.position,
+          isWon: s.isWon,
+          isLost: s.isLost,
           winProbability: s.winProbability,
         }))}
         winButtonSlot={
