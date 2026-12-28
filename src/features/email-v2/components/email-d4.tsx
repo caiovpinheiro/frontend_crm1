@@ -40,8 +40,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import type { EmailAccount, EmailCustomFolder, EmailDetail, EmailFolder, EmailListItem } from "../api/types";
 import { fullDate, shortTime, stripHtml } from "../utils/email-format";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { EMAIL_PENDING } from "./compose-d4";
 import { HtmlEmailFrame, decodeIfQuotedPrintable } from "./html-email-frame";
+
+/** Em Excluídos, excluir de novo não apaga: o e-mail continua na mesma pasta. Por isso o botão fica desligado. */
+export const EMAIL_DELETE_PENDING = "Dado pendente: ainda não dá para excluir para sempre. O e-mail continua em Excluídos.";
 
 export interface EmailD4Props {
   accounts: EmailAccount[];
@@ -264,6 +268,7 @@ export function EmailD4(p: EmailD4Props) {
           ))}
         </div>
         <div className="d4-em-tools">
+          {p.selectedFolder === "TRASH" ? <D4PendingBadge title={EMAIL_DELETE_PENDING} text="Excluir para sempre: dado pendente" /> : null}
           <label className="d4-search d4-em-search">
             <IconSearch aria-hidden />
             <input type="search" value={p.search} onChange={(e) => p.onSearch(e.target.value)} placeholder="Buscar por remetente, assunto ou conteúdo" aria-label="Buscar e-mails" autoComplete="off" />
@@ -326,7 +331,9 @@ export function EmailD4(p: EmailD4Props) {
           actions={[
             { key: "archive", label: "Arquivar", icon: IconArchive, onSelect: p.onArchive, disabled: !p.selected.length },
             { key: "spam", label: p.selectedFolder === "SPAM" ? "Não é spam" : "Spam", icon: IconShieldExclamation, onSelect: p.onSpam, disabled: !p.selected.length },
-            { key: "trash", label: "Excluir", icon: IconTrash, tone: "danger", onSelect: p.onTrash, disabled: !p.selected.length },
+            p.selectedFolder === "TRASH"
+              ? { key: "trash", label: "Excluir para sempre", icon: IconTrash, tone: "danger", disabled: true, hint: EMAIL_DELETE_PENDING }
+              : { key: "trash", label: "Excluir", icon: IconTrash, tone: "danger", onSelect: p.onTrash, disabled: !p.selected.length },
           ]}
         />
       ) : null}
@@ -365,6 +372,7 @@ function ReaderD4(p: EmailD4Props) {
   const text = decodeIfQuotedPrintable(email.bodyText ?? "");
   const hasHtml = Boolean(email.bodyHtml?.trim());
   const spam = p.selectedFolder === "SPAM";
+  const trash = p.selectedFolder === "TRASH";
 
   return (
     <article ref={ref} className="d4-em-reader" aria-label="E-mail aberto">
@@ -392,7 +400,9 @@ function ReaderD4(p: EmailD4Props) {
           align="end"
           items={[
             { label: spam ? "Não é spam" : "Marcar como spam", icon: IconShieldExclamation, onSelect: p.onSpam },
-            { label: "Excluir", icon: IconTrash, tone: "danger", onSelect: p.onTrash },
+            trash
+              ? { label: "Excluir para sempre", icon: IconTrash, tone: "danger", disabled: true, description: "Dado pendente: o e-mail continua em Excluídos", title: EMAIL_DELETE_PENDING }
+              : { label: "Excluir", icon: IconTrash, tone: "danger", onSelect: p.onTrash },
           ]}
         />
       </div>
