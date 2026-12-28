@@ -1092,7 +1092,7 @@ export function DepartmentsTab() {
           onCancelOne={() => setDeleting(null)}
           onConfirmOne={deleteOne}
           onCancelBulk={() => setConfirmBulk(false)}
-          onConfirmBulk={() => bulkDeleteMut.mutate([...selected])}
+          onConfirmBulk={(ids) => bulkDeleteMut.mutate(ids)}
         />
       ) : (
       <>
@@ -1186,8 +1186,8 @@ const nDeps = (n: number) => `${n.toLocaleString("pt-BR")} ${n === 1 ? "departam
 
 /**
  * Nova interface: excluir um ou vários departamentos. Departamento com conversa aberta é
- * recusado; em vários, cada um é pedido à parte: os livres são excluídos e os outros ficam.
- * Sem a contagem (`_count.conversations` ausente), a janela só diz a regra.
+ * recusado; em vários, só os livres recebem o pedido, e quem a janela diz que fica não recebe.
+ * Sem a contagem (`_count.conversations` ausente), a janela só diz a regra e o pedido vai para todos.
  */
 function DeleteDepartmentsD4(p: {
   deleting: Department | null;
@@ -1197,12 +1197,14 @@ function DeleteDepartmentsD4(p: {
   onCancelOne: () => void;
   onConfirmOne: () => void;
   onCancelBulk: () => void;
-  onConfirmBulk: () => void;
+  /** Só os que a janela disse que saem. */
+  onConfirmBulk: (ids: string[]) => void;
 }) {
   const open = p.deleting?._count?.conversations ?? 0;
   const total = p.bulk.length;
   const kept = p.bulk.filter((d) => (d._count?.conversations ?? 0) > 0);
-  const gone = total - kept.length;
+  const goneIds = p.bulk.filter((d) => !kept.includes(d)).map((d) => d.id);
+  const gone = goneIds.length;
   const keptOpen = kept.reduce((sum, d) => sum + (d._count?.conversations ?? 0), 0);
   // Durante a exclusão a lista já muda por baixo: a janela aberta não troca de modelo.
   const blockedOne = open > 0 && !p.pending;
@@ -1288,7 +1290,7 @@ function DeleteDepartmentsD4(p: {
           pendingLabel="Excluindo…"
           pending={p.pending}
           onCancel={p.onCancelBulk}
-          onConfirm={p.onConfirmBulk}
+          onConfirm={() => p.onConfirmBulk(goneIds)}
         />
       )}
     </>

@@ -106,14 +106,17 @@ async function many() {
   return screen.findByRole("alertdialog");
 }
 
-it("nova interface, vários misto: quantos saem e quantos ficam; os pedidos não mudam", async () => {
+it("nova interface, vários misto: só os livres recebem o pedido, mesmo se a conversa do outro fechar com a janela aberta", async () => {
   const dlg = await many();
   expect(within(dlg).getByRole("heading").textContent).toBe("Excluir 1 de 2 departamentos?");
   expect(dlg.textContent).toContain("1 departamento será excluído e 1 fica. Não dá para desfazer.");
   expect(within(dlg).getByRole("status").textContent).toContain("1 departamento com conversa aberta não será excluído");
   expect(within(dlg).getByRole("status").textContent).toContain("Suporte");
+  m.open = [0, 0];
   fireEvent.click(within(dlg).getByRole("button", { name: "Excluir departamento" }));
-  await waitFor(() => expect(m.calls.filter((c) => c.startsWith("DELETE"))).toHaveLength(2));
+  await waitFor(() => expect(m.calls.some((c) => c.startsWith("DELETE"))).toBe(true));
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  expect(m.calls.filter((c) => c.startsWith("DELETE"))).toEqual(["DELETE /api/settings/departments/d1"]);
 });
 
 it("nova interface, vários sem conversa aberta: todos saem", async () => {
@@ -121,6 +124,13 @@ it("nova interface, vários sem conversa aberta: todos saem", async () => {
   const dlg = await many();
   expect(within(dlg).getByRole("heading").textContent).toBe("Excluir 2 departamentos?");
   expect(within(dlg).getByRole("button", { name: "Excluir 2 departamentos" }).getAttribute("aria-disabled")).toBeNull();
+});
+
+it("nova interface, vários sem a contagem: o pedido vai para todos", async () => {
+  m.open = [undefined, undefined];
+  const dlg = await many();
+  fireEvent.click(within(dlg).getByRole("button", { name: "Excluir 2 departamentos" }));
+  await waitFor(() => expect(m.calls.filter((c) => c.startsWith("DELETE"))).toHaveLength(2));
 });
 
 it("nova interface, vários todos com conversa aberta: botão desligado", async () => {
