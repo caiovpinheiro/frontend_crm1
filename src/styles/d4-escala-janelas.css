@@ -93,6 +93,7 @@
 .ui-d4 .d4-imp-fails > li > .d4-meta { flex: none; }
 /* Passar o mouse: vale também nas janelas antigas da Lista e do Sales Hub; mistura com o texto para o contraste não cair no escuro. */
 .ui-d4 .d4-imp button.d4-btn-p[data-d4-variant="primary"]:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 90%, var(--foreground)); }
+.ui-d4 .d4-imp button.d4-ie-ghost[data-d4-variant="glass"] { background: transparent; border-color: transparent; box-shadow: none; }
 .ui-d4 .d4-imp-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
 @media (max-width: 760px) {
   .ui-d4 .d4-imp-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -104,6 +105,7 @@
   .ui-d4 .d4-imp .d4-ie-cluster > .d4-imp-pending > button { flex: 1 1 100%; }
   .ui-d4 .d4-imp-model .d4-link { min-height: 44px; }
   .ui-d4 .d4-imp-model { align-items: center; }
+  .ui-d4 .d4-imp-model > span:not(.d4-imp-pending) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; }
   /* Protótipo no celular: só o passo atual mostra o nome. */
   .ui-d4 .d4-imp > .d4-steps [aria-current="step"] .d4-steps-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .ui-d4 .d4-imp-inline > button { flex: 1 1 100%; }
