@@ -36,7 +36,10 @@ import {
 } from "@/features/directory-v2/activity-adapter";
 import type { ActivityListItemDto } from "@/features/directory-v2/api";
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+
 import { ACTIVITY_TYPES } from "../shared";
+import { ActivitiesListD4 } from "./activities-d4";
 
 const TYPE_VISUAL: Record<
   string,
@@ -127,6 +130,7 @@ export function ActivitiesPanel({
   dealTitle = null,
   onCreated,
 }: ActivitiesPanelProps) {
+  const d4 = useUiD4Active();
   const [composerOpen, setComposerOpen] = React.useState(false);
   const [detailActivity, setDetailActivity] = React.useState<Activity | null>(null);
 
@@ -175,7 +179,23 @@ export function ActivitiesPanel({
   };
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-[var(--color-chat-bg)]">
+    <div className={cn("flex min-h-0 flex-1 flex-col", !d4 && "bg-[var(--color-chat-bg)]")}>
+      {d4 ? (
+        <ActivitiesListD4
+          activities={activities}
+          isLoading={isLoading}
+          isError={activitiesQuery.isError}
+          onRetry={() => void activitiesQuery.refetch()}
+          onCreate={() => setComposerOpen(true)}
+          onToggle={handleToggle}
+          onStart={handleStart}
+          onComplete={handleComplete}
+          onDelete={handleDelete}
+          onOpenDetails={(a) => setDetailActivity(dtoToActivity(a))}
+          togglePending={updateMutation.isPending}
+          deletePending={deleteMutation.isPending}
+        />
+      ) : (
       <div className="scrollbar-thin flex-1 overflow-y-auto p-4 sm:p-6">
         <div
           className={cn(
@@ -219,6 +239,7 @@ export function ActivitiesPanel({
           />
         )}
       </div>
+      )}
 
       <ActivityComposer
         open={composerOpen}
