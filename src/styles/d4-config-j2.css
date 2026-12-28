@@ -177,10 +177,6 @@
 .ui-d4 .d4-j2-addstage:hover:not(:disabled) { background: var(--d-field-hover); }
 .ui-d4 .d4-j2-colordot { display: inline-block; width: 14px; height: 14px; border-radius: var(--radius-pill); }
 
-/* barra "Alterações não salvas" (.bulkbar .b-savebar) */
-.ui-d4 .d4-j2-savebar-ic { width: 18px; height: 18px; flex: none; color: var(--status-warning-fg); }
-.ui-d4 .d4-j2-savebar-t { font: var(--d-type-label); margin-right: 8px; white-space: nowrap; }
-
 /* campos obrigatórios da etapa */
 .ui-d4 .d4-j2-reqform { display: flex; flex-direction: column; gap: 16px; }
 .ui-d4 .d4-j2-dlgfoot { display: flex; justify-content: flex-end; gap: 8px; }
@@ -260,9 +256,6 @@
 .ui-d4 .d4-j2-funnel .d4-scard-acts { flex-wrap: nowrap; }
 /* canal desconectado: o aviso "Desconectado" já diz o estado; sem esmaecer o texto (contraste) */
 .ui-d4 .d4-j2-chi[data-off] .d4-j2-chic { opacity: 0.6; }
-/* "Salvar" da barra continua primário (a .d4-selbar pinta os botões de --d-field) */
-.ui-d4 .d4-selbar.d4-j2-savebar .d4-btn.d4-btn-primary { background: var(--primary); color: var(--primary-foreground); }
-.ui-d4 .d4-selbar.d4-j2-savebar .d4-btn.d4-btn-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 88%, black); }
 /* Tags: aviso do modo "Selecionar vários" antes de marcar a primeira */
 .ui-d4 .d4-j2-selhint { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 8px 12px; border-radius: 12px; background: var(--d-field); color: var(--muted-foreground); font-size: 13px; }
 

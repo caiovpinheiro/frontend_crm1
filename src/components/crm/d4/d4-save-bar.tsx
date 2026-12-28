@@ -6,17 +6,21 @@ import { IconAlertCircle, IconLoader2 } from "@tabler/icons-react";
  * Barra "Alterações não salvas" (protótipo `.bulkbar .b-savebar`), flutuando no
  * pé da tela, com o espaço embaixo para rolar até o último item. Coloque no fim
  * do conteúdo da página e monte só enquanto houver o que salvar. A falha ao
- * salvar entra no lugar do texto, sem cobrir os botões.
+ * salvar entra no lugar do texto, sem cobrir os botões. `blockedReason` desliga
+ * só o Salvar e diz por quê na dica do botão; Descartar continua valendo.
  */
 export function D4SaveBar({
   saving,
   error,
+  blockedReason,
   onSave,
   onDiscard,
 }: {
   saving: boolean;
   /** Mensagem da última tentativa que falhou. */
   error?: string | null;
+  /** Por que ainda não dá para salvar (ex.: "Dê um nome a todas as etapas antes de salvar"). */
+  blockedReason?: string;
   onSave: () => void;
   onDiscard: () => void;
 }) {
@@ -36,7 +40,7 @@ export function D4SaveBar({
         <button type="button" className="d4-btn" data-variant="ghost" onClick={onDiscard} disabled={saving}>
           Descartar
         </button>
-        <button type="button" className="d4-btn d4-btn-primary" onClick={onSave} disabled={saving}>
+        <button type="button" className="d4-btn d4-btn-primary" onClick={onSave} disabled={saving || Boolean(blockedReason)} title={blockedReason}>
           {saving ? <IconLoader2 aria-hidden className="animate-spin" /> : null}
           {saving ? "Salvando…" : "Salvar"}
         </button>

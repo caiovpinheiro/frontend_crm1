@@ -4,20 +4,18 @@ import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
-  IconAlertCircle,
   IconChevronDown,
   IconChevronUp,
   IconCircleX,
   IconDots,
   IconGripVertical,
   IconKeyboard,
-  IconLoader2,
   IconPlus,
   IconTrash,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
-import { D4Field, D4Input, D4Menu, D4Select, D4SettingsCard, D4State, D4Switch } from "@/components/crm/d4";
+import { D4Field, D4Input, D4Menu, D4SaveBar, D4Select, D4SettingsCard, D4State, D4Switch } from "@/components/crm/d4";
 import type { D4MenuItem } from "@/components/crm/d4";
 import { D4CfgRefresh, pendingTitle } from "@/components/crm/d4/d4-config-j2";
 import { useConfirm } from "@/components/ui/confirm-dialog";
@@ -467,26 +465,12 @@ function LossReasonsCard({
       </D4SettingsCard>
 
       {dirty ? (
-        <>
-          <div className="d4-selbar d4-j2-savebar" data-placement="fixed" role="region" aria-label="Alterações não salvas">
-            <IconAlertCircle aria-hidden className="d4-j2-savebar-ic" />
-            <span className="d4-j2-savebar-t">Alterações não salvas</span>
-            <button type="button" className="d4-btn" data-variant="ghost" onClick={() => saved && setDraft(saved)} disabled={saving}>
-              Descartar
-            </button>
-            <button
-              type="button"
-              className="d4-btn d4-btn-primary"
-              onClick={() => void save()}
-              disabled={saving || invalid}
-              title={invalid ? "Dê um nome a todos os motivos antes de salvar" : undefined}
-            >
-              {saving ? <IconLoader2 aria-hidden className="animate-spin" /> : null}
-              {saving ? "Salvando…" : "Salvar"}
-            </button>
-          </div>
-          <div className="d4-selbar-gap" aria-hidden />
-        </>
+        <D4SaveBar
+          saving={saving}
+          blockedReason={invalid ? "Dê um nome a todos os motivos antes de salvar" : undefined}
+          onSave={() => void save()}
+          onDiscard={() => saved && setDraft(saved)}
+        />
       ) : null}
       {dialog}
       {leave}
