@@ -34,6 +34,7 @@ import { InputGlass } from "@/components/crm/input-glass";
 import { TabsGlass } from "@/components/crm/tabs-glass";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { BulkOperationProgressDialog } from "@/components/pipeline/bulk-operation-progress-dialog";
+import { DialogContext } from "@/components/ui/dialog-context";
 import { Button } from "@/components/ui/button";
 import { SelectNative } from "@/components/ui/select";
 import {
@@ -66,6 +67,8 @@ import {
   saveImportModel,
 } from "@/lib/import-models";
 import { cn } from "@/lib/utils";
+
+import { ImportPanelViewD4 } from "./import-panel-d4";
 
 // ─── Templates CSV ───────────────────────────────────────────────────────────
 
@@ -658,8 +661,11 @@ export interface ImportResult {
 export function ImportPanel({
   onDone,
   fixedEntity,
+  onClose,
 }: {
   onDone: () => void;
+  /** Só nova interface: fecha a janela quando o painel não está dentro de um `Dialog`. */
+  onClose?: () => void;
   /**
    * Quando informado, trava o painel em uma única entidade (contacts | deals)
    * e oculta o seletor de abas. Usado no kebab do /pipeline para expor apenas
@@ -668,8 +674,11 @@ export function ImportPanel({
   fixedEntity?: ImportEntity;
 }) {
   const d4 = useUiD4Active();
-  // Só a nova interface, só importação de contatos: etapa real "Revisar" antes de enviar.
+  // Só a nova interface: etapa "Revisar" antes de enviar, erro de leitura e de mapeamento na própria janela.
   const [reviewing, setReviewing] = React.useState(false);
+  const [readError, setReadError] = React.useState<{ name: string; message: string } | null>(null);
+  const [triedReview, setTriedReview] = React.useState(false);
+  const requestClose = React.useContext(DialogContext)?.requestClose;
   const [entity, setEntity] = React.useState<ImportEntity>(fixedEntity ?? "contacts");
 
   // Estado do fluxo (independente por aba)
@@ -791,6 +800,8 @@ export function ImportPanel({
 
   const reset = React.useCallback(() => {
     setReviewing(false);
+    setReadError(null);
+    setTriedReview(false);
     setStep("upload");
     setFile(null);
     setHeaders([]);
@@ -814,6 +825,12 @@ export function ImportPanel({
 
   const ingestFile = async (f: File) => {
     setBusy(true);
+    setReadError(null);
+    // Nova interface: o erro fica na janela; a clássica segue no aviso flutuante.
+    const failRead = (message: string) => {
+      if (d4) setReadError({ name: f.name, message });
+      else toast.error(message);
+    };
     try {
       const name = f.name.toLowerCase();
       let parsed: { headers: string[]; rows: Record<string, string>[] };
@@ -829,7 +846,7 @@ export function ImportPanel({
       }
 
       if (parsed.headers.length === 0) {
-        toast.error("Arquivo vazio ou sem cabeçalho.");
+        failRead("Arquivo vazio ou sem cabeçalho.");
         return;
       }
 
@@ -838,9 +855,10 @@ export function ImportPanel({
       setHeaders(parsed.headers);
       setAllRows(parsed.rows);
       setColumnMapping(autoMapColumns(parsed.headers, entity));
-      setStep("mapping");
+      // Nova interface: fica no passo "Arquivo" até a pessoa continuar.
+      setStep(d4 ? "upload" : "mapping");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Erro ao ler o arquivo.");
+      failRead(e instanceof Error ? e.message : "Erro ao ler o arquivo.");
     } finally {
       setBusy(false);
     }
@@ -918,31 +936,33 @@ export function ImportPanel({
     if (selectedModel === id) setSelectedModel("");
   };
 
-  const goReview = () => {
-    if (!headers.some((h) => columnMapping[h])) {
-      toast.error("Mapeie ao menos uma coluna.");
-      return;
+  /** Por que ainda não dá para enviar; `null` quando dá. */
+  const mappingIssue = (): string | null => {
+    const usedColumns = headers.filter((h) => columnMapping[h]);
+    if (usedColumns.length === 0) return "Mapeie ao menos uma coluna.";
+    if (entity === "companies") {
+      const targets = usedColumns.map((h) => columnMapping[h]);
+      if (!targets.includes("name")) {
+        return 'Mapeie a coluna "Nome" — é obrigatória para importar empresas.';
+      }
+      if (targets.filter((t) => t === "number").length > 1) {
+        return 'Mapeie só uma coluna como "Número da empresa".';
+      }
     }
-    setReviewing(true);
+    return null;
+  };
+
+  const goReview = () => {
+    setTriedReview(true);
+    if (!mappingIssue()) setReviewing(true);
   };
 
   const submit = async () => {
     if (!file) return;
-    const usedColumns = headers.filter((h) => columnMapping[h]);
-    if (usedColumns.length === 0) {
-      toast.error("Mapeie ao menos uma coluna.");
+    const issue = mappingIssue();
+    if (issue) {
+      toast.error(issue);
       return;
-    }
-    if (entity === "companies") {
-      const targets = usedColumns.map((h) => columnMapping[h]);
-      if (!targets.includes("name")) {
-        toast.error('Mapeie a coluna "Nome" — é obrigatória para importar empresas.');
-        return;
-      }
-      if (targets.filter((t) => t === "number").length > 1) {
-        toast.error('Mapeie só uma coluna como "Número da empresa".');
-        return;
-      }
     }
 
     setBusy(true);
@@ -1054,26 +1074,65 @@ export function ImportPanel({
     onDeleteModel: removeModel,
     onBackToUpload: reset,
     onCancel: reset,
-    onSubmit: d4 && fixedEntity === "contacts" ? goReview : submit,
+    onSubmit: submit,
     onCloseResult: reset,
   };
 
   // ── Render ──
+  const progressDialog = (
+    <BulkOperationProgressDialog
+      operationId={etlOperationId}
+      optimisticTotal={etlTotal}
+      title={IMPORT_TITLES[entity]}
+      onOpenChange={(open) => {
+        if (!open) {
+          setEtlOperationId(null);
+          setEtlTotal(undefined);
+          reset();
+        }
+      }}
+      onFinished={() => {
+        onDone();
+      }}
+    />
+  );
+
+  if (d4) {
+    return (
+      <>
+        <ImportPanelViewD4
+          {...sharedFlowProps}
+          entity={entity}
+          reviewing={reviewing}
+          running={step === "mapping" && reviewing && (busy || !!etlOperationId)}
+          readError={readError}
+          mapping={columnMapping}
+          suggested={autoSuggested(headers, entity, customFields)}
+          issue={triedReview && !reviewing ? mappingIssue() : null}
+          fields={SYSTEM_FIELDS[entity]}
+          pipelines={pipelines}
+          pipelineName={targetPipelineName}
+          stageId={targetStageId}
+          onDownloadCsv={() => downloadCsv(TEMPLATES[entity].file, TEMPLATES[entity].content)}
+          onDownloadXlsx={entity === "companies" ? downloadCompanyXlsx : undefined}
+          onPipelineChange={setTargetPipelineName}
+          onStageChange={setTargetStageId}
+          onClearFile={reset}
+          onToMapping={() => setStep("mapping")}
+          onToUpload={() => { setTriedReview(false); setStep("upload"); }}
+          onToReview={goReview}
+          onBackToMapping={() => setReviewing(false)}
+          onImport={() => void submit()}
+          onRestart={reset}
+          onClose={requestClose ? () => requestClose("cancel") : onClose}
+        />
+        {progressDialog}
+      </>
+    );
+  }
+
   return (
     <div className="flex w-full flex-col gap-4">
-      {d4 && fixedEntity === "contacts" ? (
-        <ol className="d4-steps" aria-label="Etapas da importação">
-          {["Arquivo", "Colunas", "Revisar", "Importar"].map((label, i) => {
-            const cur = step === "upload" ? 0 : step === "mapping" ? (reviewing ? 2 : 1) : 3;
-            return (
-              <li key={label} className="d4-step" data-state={i < cur ? "done" : i === cur ? "current" : "todo"} aria-current={i === cur ? "step" : undefined}>
-                <span className="d4-step-n" aria-hidden="true">{i + 1}</span>
-                <span className="d4-step-t">{label}</span>
-              </li>
-            );
-          })}
-        </ol>
-      ) : null}
       {!fixedEntity && (
         <TabsGlass
           tabs={["Contatos", "Negócios (leads)"]}
@@ -1130,41 +1189,14 @@ export function ImportPanel({
         </div>
       )}
 
-      {d4 && fixedEntity === "contacts" && step === "mapping" && reviewing ? (
-        <ReviewStepD4
-          headers={headers}
-          rows={allRows}
-          mapping={columnMapping}
-          tag={tag}
-          updateExisting={updateExisting}
-          busy={busy}
-          onBack={() => setReviewing(false)}
-          onImport={() => void submit()}
-        />
-      ) : (
       <ImportFlow
         entity={entity}
         template={TEMPLATES[entity].content}
         {...sharedFlowProps}
       />
-      )}
 
       {/* Progresso da importação assíncrona (ETL worker) — contatos, negócios e empresas. */}
-      <BulkOperationProgressDialog
-        operationId={etlOperationId}
-        optimisticTotal={etlTotal}
-        title={IMPORT_TITLES[entity]}
-        onOpenChange={(open) => {
-          if (!open) {
-            setEtlOperationId(null);
-            setEtlTotal(undefined);
-            reset();
-          }
-        }}
-        onFinished={() => {
-          onDone();
-        }}
-      />
+      {progressDialog}
     </div>
   );
 }
@@ -1210,67 +1242,20 @@ interface ImportFlowProps {
   onCloseResult: () => void;
 }
 
-/** Etapa "Revisar" da nova interface (protótipo): contagens, prévia e avisos com o que já foi lido e mapeado. */
-function ReviewStepD4({
-  headers, rows, mapping, tag, updateExisting, busy, onBack, onImport,
-}: {
-  headers: string[];
-  rows: Record<string, string>[];
-  mapping: Record<string, string>;
-  tag: string;
-  updateExisting: boolean;
-  busy: boolean;
-  onBack: () => void;
-  onImport: () => void;
-}) {
-  const used = headers.filter((h) => mapping[h]);
-  const ignored = headers.filter((h) => !mapping[h]);
-  const label = (k: string) => SYSTEM_FIELDS.contacts.find((f) => f.key === k)?.label ?? k;
-  const hOf = (k: string) => used.find((h) => mapping[h] === k);
-  const idCols = ["name", "email", "phone"].map(hOf).filter(Boolean) as string[];
-  const noId = idCols.length ? rows.filter((r) => idCols.every((h) => !(r[h] ?? "").trim())).length : rows.length;
-  const nameCol = hOf("name");
-  const noName = nameCol ? rows.filter((r) => !(r[nameCol] ?? "").trim()).length : rows.length;
-  const preview = rows.slice(0, 5);
-  const warns: string[] = [];
-  if (noId > 0) warns.push(`${noId} linha(s) sem nome, e-mail nem telefone: o servidor deve recusar.`);
-  if (!nameCol) warns.push("Nenhuma coluna mapeada como Nome.");
-  else if (noName > 0) warns.push(`${noName} linha(s) sem nome.`);
-  if (ignored.length) warns.push(`${ignored.length} coluna(s) não mapeada(s) serão ignoradas: ${ignored.slice(0, 5).join(", ")}${ignored.length > 5 ? "…" : ""}.`);
-  return (
-    <div className="d4-rv">
-      <dl className="d4-rv-stats">
-        <div><dt>Linhas lidas</dt><dd>{rows.length.toLocaleString("pt-BR")}</dd></div>
-        <div><dt>Colunas usadas</dt><dd>{used.length} de {headers.length}</dd></div>
-        <div><dt>Duplicados</dt><dd title="Dado pendente: o servidor ainda não tem prévia de duplicados.">—</dd></div>
-      </dl>
-      <p className="d4-meta">
-        {updateExisting ? "Quem já existe (mesmo e-mail ou telefone) será atualizado." : "Quem já existe será ignorado."}
-        {tag.trim() ? ` Todos recebem a tag “${tag.trim()}”.` : ""} Contagem de duplicados: dado pendente (precisa de prévia no servidor).
-      </p>
-      <div className="d4-rv-prev" role="table" aria-label="Prévia das primeiras linhas">
-        <div role="row" className="d4-rv-row d4-rv-h" style={{ gridTemplateColumns: `repeat(${used.length || 1}, minmax(0, 1fr))` }}>
-          {used.map((h) => <span role="columnheader" key={h}>{label(mapping[h])}</span>)}
-        </div>
-        {preview.map((r, i) => (
-          <div role="row" key={i} className="d4-rv-row" style={{ gridTemplateColumns: `repeat(${used.length || 1}, minmax(0, 1fr))` }}>
-            {used.map((h) => <span role="cell" key={h} title={r[h]}>{(r[h] ?? "").trim() || "—"}</span>)}
-          </div>
-        ))}
-      </div>
-      {warns.length ? (
-        <ul className="d4-rv-warn" role="status">
-          {warns.map((w) => <li key={w}>{w}</li>)}
-        </ul>
-      ) : null}
-      <div className="d4-rv-act">
-        <button type="button" className="d4-btn" onClick={onBack} disabled={busy}>Voltar</button>
-        <button type="button" className="d4-btn d4-btn-primary" onClick={onImport} disabled={busy}>
-          {busy ? "Importando…" : `Importar ${rows.length.toLocaleString("pt-BR")} contatos`}
-        </button>
-      </div>
-    </div>
-  );
+/** Sugestão de campo por coluna (nome do sistema ou campo personalizado), só para o selo da nova interface. */
+function autoSuggested(headers: string[], entity: ImportEntity, customFields: CustomFieldLite[]) {
+  const out = autoMapColumns(headers, entity);
+  for (const h of headers) {
+    if (out[h]) continue;
+    const norm = normalizeCsvHeader(h);
+    const cf = customFields.find((f) => normalizeCsvHeader(f.name) === norm || normalizeCsvHeader(f.label) === norm);
+    if (cf) out[h] = `cf:${cf.id}`;
+  }
+  return out;
+}
+
+function downloadCompanyXlsx() {
+  void downloadCompanyTemplateXlsx().catch(() => toast.error("Não foi possível gerar o modelo XLSX."));
 }
 
 function ImportFlow(props: ImportFlowProps) {
@@ -1375,11 +1360,7 @@ function UploadStep({
             <ButtonGlass
               variant="glass"
               size="sm"
-              onClick={() => {
-                void downloadCompanyTemplateXlsx().catch(() =>
-                  toast.error("Não foi possível gerar o modelo XLSX."),
-                );
-              }}
+              onClick={downloadCompanyXlsx}
             >
               <Download size={14} />
               Baixar modelo XLSX

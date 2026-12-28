@@ -987,6 +987,7 @@ function ImportExportModal({
   /** Funil + filtros ativos: habilita "exportar só a base filtrada". */
   exportScope?: ExportScope;
 }) {
+  const d4 = useUiD4Active();
   return (
     <div
       className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-black/25 px-4 py-4 backdrop-blur-[2px] sm:px-6 sm:py-6"
@@ -1019,6 +1020,7 @@ function ImportExportModal({
           <TooltipGlass label="Fechar" side="left">
             <button
               type="button"
+              aria-label={d4 ? "Fechar" : undefined}
               onClick={onClose}
               className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-[var(--radius-md)] text-[var(--text-muted)] transition-colors hover:bg-[var(--glass-bg-strong)] hover:text-[var(--text-primary)]"
             >
@@ -1030,6 +1032,7 @@ function ImportExportModal({
           {activeTab === "import" ? (
             <ImportPanel
               fixedEntity="deals"
+              onClose={onClose}
               onDone={() => {
                 bump();
                 onClose();

@@ -62,6 +62,53 @@
   .ui-d4 .d4-ie-chk { min-height: 44px; }
 }
 
+/* ═══ Painel de importação (Contatos, Empresas, Lista e Sales Hub; protótipo d4-c1.js "Importar contatos") ═══ */
+.ui-d4 .d4-imp { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 720px; min-width: 0; margin: 0 auto; }
+.ui-d4 .d4-imp > .d4-steps { display: block; }
+.ui-d4 .d4-imp > .d4-steps .d4-steps-compact { display: none; }
+.ui-d4 .d4-imp .d4-callout { margin: 0; }
+.ui-d4 .d4-imp .d4-ie-drop > .d4-ie-cluster { row-gap: 8px; }
+.ui-d4 .d4-imp-pending { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; min-width: 0; }
+.ui-d4 .d4-imp-model { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--muted-foreground); font: var(--d-type-body); }
+.ui-d4 .d4-imp-model > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+.ui-d4 .d4-imp-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; }
+.ui-d4 .d4-imp-inline { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; min-width: 0; }
+.ui-d4 .d4-imp-inline > .d4-fld { flex: 1 1 200px; }
+.ui-d4 .d4-imp-errs { display: grid; gap: 6px; }
+.ui-d4 .d4-imp-errs > .d4-ie-label { margin: 0; }
+.ui-d4 .d4-imp-warn { display: block; }
+.ui-d4 .d4-imp-prev { display: grid; flex: none; gap: 4px; overflow-x: auto; }
+.ui-d4 .d4-imp-prow { display: grid; gap: 8px; width: max-content; min-width: 100%; padding: 8px 12px; border-radius: 12px; background: var(--d-field); font: var(--d-type-body); }
+.ui-d4 .d4-imp-prow[data-head] { background: transparent; color: var(--muted-foreground); font: var(--d-type-label); }
+.ui-d4 .d4-imp-prow > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-imp-prog { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px 20px; text-align: center; }
+.ui-d4 .d4-imp-prog > p { margin: 0; }
+.ui-d4 .d4-imp-bar { display: block; width: 100%; max-width: 320px; height: 8px; overflow: hidden; border-radius: var(--radius-pill); background: var(--d-field); }
+.ui-d4 .d4-imp-bar > span { display: block; width: 40%; height: 100%; border-radius: inherit; background: var(--primary); }
+.ui-d4 .d4-imp-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.ui-d4 .d4-imp-sum dt { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-imp-sum dd { margin: 0; font: 700 1.25rem/1.75rem var(--font-sans); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-imp-fails { display: grid; flex: none; gap: 8px; max-height: 220px; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.ui-d4 .d4-imp-fails > li { display: flex; gap: 10px; padding: 10px 14px; border-radius: 16px; background: var(--d-work); font: var(--d-type-body); }
+.ui-d4 .d4-imp-fails > li > .d4-meta { flex: none; }
+/* Passar o mouse: vale também nas janelas antigas da Lista e do Sales Hub; mistura com o texto para o contraste não cair no escuro. */
+.ui-d4 .d4-imp button.d4-btn-p[data-d4-variant="primary"]:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 90%, var(--foreground)); }
+.ui-d4 .d4-imp-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-imp-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ui-d4 .d4-imp-foot { flex-direction: column-reverse; align-items: stretch; }
+  .ui-d4 .d4-imp button.d4-btn-p[data-d4-variant] { height: auto; min-height: 44px; }
+  .ui-d4 .d4-imp-foot button.d4-btn-p[data-d4-variant] { height: auto; min-height: 48px; }
+  .ui-d4 .d4-imp-foot .d4-imp-pending { flex-direction: column; }
+  .ui-d4 .d4-imp-foot .d4-imp-pending > button { align-self: stretch; }
+  .ui-d4 .d4-imp .d4-ie-cluster > .d4-imp-pending > button { flex: 1 1 100%; }
+  .ui-d4 .d4-imp-model .d4-link { min-height: 44px; }
+  .ui-d4 .d4-imp-model { align-items: center; }
+  /* Protótipo no celular: só o passo atual mostra o nome. */
+  .ui-d4 .d4-imp > .d4-steps [aria-current="step"] .d4-steps-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .ui-d4 .d4-imp-inline > button { flex: 1 1 100%; }
+}
+
 /* ═══ Agendar mensagem (modelo: "Agendar reunião", protótipo d4-c1.js + d4-c1.css) ═══ */
 .ui-d4 .d4-sch { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .ui-d4 .d4-sch-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
