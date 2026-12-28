@@ -201,7 +201,8 @@
 .ui-d4 .d4-j2-dup > button.d4-sel { min-width: 260px; }
 
 /* gatilhos por etapa (.dp-cols / .dp-col / .dp-tr) */
-.ui-d4 .d4-j2-dpcols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(236px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+/* relative: os textos só para leitor de tela das colunas ficam presos ao quadro; sem isso a página inteira rola de lado no celular */
+.ui-d4 .d4-j2-dpcols { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(236px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; scrollbar-width: thin; }
 .ui-d4 .d4-j2-dpcols:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 12px; }
 .ui-d4 .d4-j2-dpcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px; border-radius: 14px; background: var(--d-field); scroll-snap-align: start; border-top: 3px solid var(--d4-j2-stage, var(--primary)); }
 .ui-d4 .d4-j2-dpcol[data-kind="won"] { border-top-color: var(--status-success); }
