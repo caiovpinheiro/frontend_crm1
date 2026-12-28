@@ -126,8 +126,8 @@ export function DealCompaniesD4({ dealId }: { dealId: string }) {
                 </div>
                 {c.cnpj || c.phone || c.email || place ? (
                   <D4FichaList>
-                    {c.cnpj ? <D4FichaRow label="CNPJ">{c.cnpj}</D4FichaRow> : null}
-                    {c.phone ? <D4FichaRow label="Telefone">{formatPhoneDisplay(c.phone) || c.phone}</D4FichaRow> : null}
+                    {c.cnpj ? <D4FichaRow label="CNPJ" wide>{c.cnpj}</D4FichaRow> : null}
+                    {c.phone ? <D4FichaRow label="Telefone" wide>{formatPhoneDisplay(c.phone) || c.phone}</D4FichaRow> : null}
                     {c.email ? (
                       <D4FichaRow label="E-mail" wide>
                         {c.email}
