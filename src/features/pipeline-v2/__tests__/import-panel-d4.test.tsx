@@ -16,13 +16,18 @@ vi.mock("@/components/pipeline/bulk-operation-progress-dialog", () => ({
     operationId ? <div>progresso:{operationId}</div> : null,
 }));
 
+import { DialogContext } from "@/components/ui/dialog-context";
+
 import { ImportPanel } from "../import-export";
 
-function renderPanel(onClose?: () => void) {
+/** Como em Contatos e Empresas: o painel fica dentro de uma janela, que é quem fecha. */
+function renderPanel(onClose: () => void = () => {}) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={qc}>
-      <ImportPanel fixedEntity="companies" onDone={() => {}} onClose={onClose} />
+      <DialogContext.Provider value={{ requestClose: onClose } as unknown as React.ContextType<typeof DialogContext>}>
+        <ImportPanel fixedEntity="companies" onDone={() => {}} />
+      </DialogContext.Provider>
     </QueryClientProvider>,
   );
 }

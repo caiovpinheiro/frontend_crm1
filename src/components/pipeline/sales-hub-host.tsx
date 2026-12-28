@@ -47,6 +47,7 @@ import {
 } from "@/features/pipeline-v2/hooks";
 import { AddDealDialog, PipelineSwitcher } from "@/features/pipeline-v2/extras";
 import { PipelineChannelsModal } from "@/features/pipeline-v2/extras/pipeline-channels-modal";
+import { ExportDealsDialogD4, ImportDealsDialogD4 } from "@/features/pipeline-v2/deals-import-export-d4";
 import {
   ExportPanel,
   ImportPanel,
@@ -850,6 +851,10 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
             void queryClient.invalidateQueries({ queryKey: ["pipeline-board"] });
             setImportExportOpen(null);
           }}
+          onRefresh={() => {
+            bumpImportExport();
+            void queryClient.invalidateQueries({ queryKey: ["pipeline-board"] });
+          }}
           exportScope={{
             pipelineId,
             filters: filtersForVisibleStages(queryFilters, queueStages, stages),
@@ -926,18 +931,29 @@ function flowMenuItems(opts: {
   ];
 }
 
-function FlowImportExportModal({
+export function FlowImportExportModal({
   activeTab,
   onClose,
   onDone,
+  onRefresh,
   exportScope,
 }: {
   activeTab: "import" | "export";
   onClose: () => void;
   onDone: () => void;
+  /** D4: atualiza o funil sem fechar a janela (ela mostra o andamento). */
+  onRefresh: () => void;
   exportScope: ExportScope;
 }) {
   const d4 = useUiD4Active();
+  // Nova interface: as mesmas janelas de importar e exportar negócios do Kanban.
+  if (d4) {
+    return activeTab === "import" ? (
+      <ImportDealsDialogD4 pipelineId={exportScope?.pipelineId} onClose={onClose} onDone={onRefresh} />
+    ) : (
+      <ExportDealsDialogD4 scope={exportScope} onClose={onClose} />
+    );
+  }
   return (
     <div
       className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-black/25 px-4 py-4 backdrop-blur-[2px] sm:px-6 sm:py-6"
@@ -945,7 +961,6 @@ function FlowImportExportModal({
     >
       <div
         className="relative max-h-[92vh] w-full max-w-[1320px] overflow-y-auto rounded-2xl border border-[var(--glass-border)] bg-[var(--dropdown-solid-bg)] shadow-[0_24px_60px_rgba(15,23,42,0.18)]"
-        data-d4-imp-host={d4 && activeTab === "import" ? "" : undefined}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--glass-border)] bg-[var(--dropdown-solid-bg)]/95 px-6 py-5 backdrop-blur-sm sm:px-8">
@@ -971,7 +986,6 @@ function FlowImportExportModal({
           <TooltipGlass label="Fechar" side="left">
             <button
               type="button"
-              aria-label={d4 ? "Fechar" : undefined}
               onClick={onClose}
               className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-[var(--radius-md)] text-[var(--text-muted)] transition-colors hover:bg-[var(--glass-bg-strong)] hover:text-[var(--text-primary)]"
             >
@@ -979,9 +993,9 @@ function FlowImportExportModal({
             </button>
           </TooltipGlass>
         </div>
-        <div className="p-6 sm:p-8" data-d4-imp-hostbody={d4 && activeTab === "import" ? "" : undefined}>
+        <div className="p-6 sm:p-8">
           {activeTab === "import" ? (
-            <ImportPanel fixedEntity="deals" onDone={onDone} onClose={onClose} />
+            <ImportPanel fixedEntity="deals" onDone={onDone} />
           ) : (
             <ExportPanel scope={exportScope} />
           )}

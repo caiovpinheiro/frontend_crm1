@@ -88,6 +88,7 @@ import {
 } from "@/features/pipeline-v2/hooks";
 import { toDealListRow } from "@/features/pipeline-v2/adapters";
 import { stagesForList } from "@/features/pipeline-v2/list-stages";
+import { ExportDealsDialogD4, ImportDealsDialogD4 } from "@/features/pipeline-v2/deals-import-export-d4";
 import {
   ExportPanel,
   ImportPanel,
@@ -975,7 +976,7 @@ function DealDuplicatesSheet({
 
 // ── Import / Export ──────────────────────────────────────────────────────────
 
-function ImportExportModal({
+export function ImportExportModal({
   activeTab,
   onClose,
   bump,
@@ -988,6 +989,14 @@ function ImportExportModal({
   exportScope?: ExportScope;
 }) {
   const d4 = useUiD4Active();
+  // Nova interface: as mesmas janelas de importar e exportar negócios do Kanban.
+  if (d4) {
+    return activeTab === "import" ? (
+      <ImportDealsDialogD4 pipelineId={exportScope?.pipelineId} onClose={onClose} onDone={bump} />
+    ) : (
+      <ExportDealsDialogD4 scope={exportScope} onClose={onClose} />
+    );
+  }
   return (
     <div
       className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-black/25 px-4 py-4 backdrop-blur-[2px] sm:px-6 sm:py-6"
@@ -995,7 +1004,6 @@ function ImportExportModal({
     >
       <div
         className="relative w-full max-w-[1320px] max-h-[92vh] overflow-y-auto rounded-2xl border border-[var(--glass-border)] bg-[var(--dropdown-solid-bg)] shadow-[0_24px_60px_rgba(15,23,42,0.18)]"
-        data-d4-imp-host={d4 && activeTab === "import" ? "" : undefined}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--glass-border)] bg-[var(--dropdown-solid-bg)]/95 px-6 py-5 backdrop-blur-sm sm:px-8">
@@ -1021,7 +1029,6 @@ function ImportExportModal({
           <TooltipGlass label="Fechar" side="left">
             <button
               type="button"
-              aria-label={d4 ? "Fechar" : undefined}
               onClick={onClose}
               className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-[var(--radius-md)] text-[var(--text-muted)] transition-colors hover:bg-[var(--glass-bg-strong)] hover:text-[var(--text-primary)]"
             >
@@ -1029,11 +1036,10 @@ function ImportExportModal({
             </button>
           </TooltipGlass>
         </div>
-        <div className="p-6 sm:p-8" data-d4-imp-hostbody={d4 && activeTab === "import" ? "" : undefined}>
+        <div className="p-6 sm:p-8">
           {activeTab === "import" ? (
             <ImportPanel
               fixedEntity="deals"
-              onClose={onClose}
               onDone={() => {
                 bump();
                 onClose();

@@ -661,11 +661,8 @@ export interface ImportResult {
 export function ImportPanel({
   onDone,
   fixedEntity,
-  onClose,
 }: {
   onDone: () => void;
-  /** Só nova interface: fecha a janela quando o painel não está dentro de um `Dialog`. */
-  onClose?: () => void;
   /**
    * Quando informado, trava o painel em uma única entidade (contacts | deals)
    * e oculta o seletor de abas. Usado no kebab do /pipeline para expor apenas
@@ -1097,7 +1094,8 @@ export function ImportPanel({
     />
   );
 
-  if (d4) {
+  // Na D4, negócios usa `ImportDealsDialogD4`.
+  if (d4 && entity !== "deals") {
     return (
       <>
         <ImportPanelViewD4
@@ -1110,13 +1108,8 @@ export function ImportPanel({
           suggested={autoSuggested(headers, entity, customFields)}
           issue={triedReview && !reviewing ? mappingIssue() : null}
           fields={SYSTEM_FIELDS[entity]}
-          pipelines={pipelines}
-          pipelineName={targetPipelineName}
-          stageId={targetStageId}
           onDownloadCsv={() => downloadCsv(TEMPLATES[entity].file, TEMPLATES[entity].content)}
           onDownloadXlsx={entity === "companies" ? downloadCompanyXlsx : undefined}
-          onPipelineChange={setTargetPipelineName}
-          onStageChange={setTargetStageId}
           onClearFile={reset}
           onToMapping={() => setStep("mapping")}
           onToUpload={() => { setTriedReview(false); setStep("upload"); }}
@@ -1124,7 +1117,7 @@ export function ImportPanel({
           onBackToMapping={() => setReviewing(false)}
           onImport={() => void submit()}
           onRestart={reset}
-          onClose={requestClose ? () => requestClose("cancel") : onClose}
+          onClose={requestClose ? () => requestClose("cancel") : undefined}
         />
         {progressDialog}
       </>

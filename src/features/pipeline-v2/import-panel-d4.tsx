@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Nova interface (D4): painel de importação (Contatos, Empresas, Lista de negócios e Sales Hub).
+ * Nova interface (D4): painel de importação (Contatos e Empresas).
  * Cópia da janela "Importar contatos" do protótipo (d4-c1.js): passos Arquivo · Colunas · Revisar
  * · Importar. Só desenha; leitura do arquivo, mapeamento e envio ficam no `ImportPanel`.
  * O que o CRM não entrega fica desligado, com o selo de dado pendente.
@@ -35,9 +35,11 @@ import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4State } from "@/components/crm/d4/d4-state";
 import { D4Steps, type D4Step } from "@/components/crm/d4/d4-steps";
 import type { CsvDelimiter } from "@/lib/csv-parse";
-import type { ImportEntity, ImportMode, ImportModel } from "@/lib/import-models";
+import type { ImportEntity, ImportModel } from "@/lib/import-models";
 
 import type { CustomFieldLite, ImportResult } from "./import-export";
+
+type D4ImportEntity = Exclude<ImportEntity, "deals">;
 
 const STEPS: readonly D4Step[] = [
   { id: "1", label: "Arquivo" },
@@ -46,10 +48,9 @@ const STEPS: readonly D4Step[] = [
   { id: "4", label: "Importar" },
 ];
 
-const NOUN: Record<ImportEntity, [um: string, varios: string]> = {
+const NOUN: Record<D4ImportEntity, [um: string, varios: string]> = {
   contacts: ["contato", "contatos"],
   companies: ["empresa", "empresas"],
-  deals: ["negócio", "negócios"],
 };
 
 const nf = (n: number) => n.toLocaleString("pt-BR");
@@ -60,7 +61,7 @@ const fileSize = (bytes: number) =>
     : `${nf(Math.max(1, Math.round(bytes / 1024)))} KB`;
 
 export type ImportPanelViewD4Props = {
-  entity: ImportEntity;
+  entity: D4ImportEntity;
   step: "upload" | "mapping" | "result";
   reviewing: boolean;
   /** Enviando, ou a importação já está rodando no servidor. */
@@ -81,14 +82,10 @@ export type ImportPanelViewD4Props = {
   skipHeader: boolean;
   tag: string;
   updateExisting: boolean;
-  importMode: ImportMode;
   modelName: string;
   selectedModel: string;
   savedModels: ImportModel[];
   result: ImportResult | null;
-  pipelines: { name: string; stages: { id: string; name: string }[] }[];
-  pipelineName: string;
-  stageId: string;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   onFileInputChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onSelectFile: () => void;
@@ -100,13 +97,10 @@ export type ImportPanelViewD4Props = {
   onSkipHeaderChange: (v: boolean) => void;
   onTagChange: (v: string) => void;
   onUpdateExistingChange: (v: boolean) => void;
-  onImportModeChange: (v: ImportMode) => void;
   onModelNameChange: (v: string) => void;
   onApplyModel: (id: string) => void;
   onSaveModel: () => void;
   onDeleteModel: (id: string) => void;
-  onPipelineChange: (name: string) => void;
-  onStageChange: (id: string) => void;
   onClearFile: () => void;
   onToMapping: () => void;
   onToUpload: () => void;
@@ -131,11 +125,7 @@ function Pending({ children, why }: { children: React.ReactNode; why: string }) 
   );
 }
 
-/** Rótulos sem nome técnico (a clássica segue com os de `SYSTEM_FIELDS`). */
-const FIELD_LABEL: Record<string, string> = { external_id: "Identificador de origem (chave de atualização)" };
-
-export function ImportPanelViewD4({ fileInputRef, fields, ...rest }: ImportPanelViewD4Props) {
-  const p: ViewRest = { ...rest, fields: fields.map((f) => ({ key: f.key, label: FIELD_LABEL[f.key] ?? f.label })) };
+export function ImportPanelViewD4({ fileInputRef, ...p }: ImportPanelViewD4Props) {
   const [over, setOver] = React.useState(false);
   const [um, varios] = NOUN[p.entity];
   const n = p.step === "result" || p.running ? 4 : p.step === "upload" ? 1 : p.reviewing ? 3 : 2;
@@ -320,11 +310,27 @@ export function ImportPanelViewD4({ fileInputRef, fields, ...rest }: ImportPanel
 
 /* ───────── Passo 2: colunas ───────── */
 
+/** "E-mail (chave de identificação)": a lista mostra inteiro; o campo fechado, só "E-mail" (CSS). */
+function fieldOption(value: string, label: string) {
+  const [, short, key] = /^(.*) (\(chave de [^)]*\))$/.exec(label) ?? [];
+  if (!short) return { value, label };
+  return {
+    value,
+    searchText: label,
+    label: (
+      <>
+        {short}
+        <span className="d4-imp-key"> {key}</span>
+      </>
+    ),
+  };
+}
+
 function MappingD4(p: ViewRest) {
   const options = React.useMemo(
     () => [
       { value: "", label: "Não importar" },
-      ...p.fields.map((f) => ({ value: f.key, label: f.label })),
+      ...p.fields.map((f) => fieldOption(f.key, f.label)),
       ...p.customFields.map((f) => ({ value: `cf:${f.id}`, label: f.label || f.name, group: "Campos personalizados" })),
     ],
     [p.fields, p.customFields],
@@ -332,7 +338,6 @@ function MappingD4(p: ViewRest) {
   const known = React.useMemo(() => new Set(options.map((o) => o.value)), [options]);
   const isSheet = !!p.file && /\.(xlsx|xls|ods)$/i.test(p.file.name);
   const example = (h: string) => p.rows.find((r) => (r[h] ?? "").trim())?.[h]?.trim() ?? "";
-  const stages = p.pipelines.find((x) => x.name === p.pipelineName)?.stages ?? [];
 
   return (
     <>
@@ -375,39 +380,6 @@ function MappingD4(p: ViewRest) {
         })}
       </ul>
       <p className="d4-meta d4-imp-note">Colunas sem campo escolhido não são importadas.</p>
-
-      {p.entity === "deals" ? (
-        <div className="d4-ie-grid2">
-          <D4Field
-            label="Pipeline alvo (opcional)"
-            hint="Use quando o arquivo só trouxer a etapa (ex.: Status do lead do Kommo). Se a linha já tiver a coluna Pipeline preenchida, ela prevalece."
-          >
-            <D4Select
-              options={[
-                { value: "", label: "Usar o pipeline do arquivo" },
-                ...p.pipelines.map((x) => ({ value: x.name, label: x.name })),
-              ]}
-              value={p.pipelineName}
-              onValueChange={p.onPipelineChange}
-            />
-          </D4Field>
-          {p.pipelineName.trim() ? (
-            <D4Field
-              label="Etapa alvo (opcional)"
-              hint="Defina quando o arquivo não tiver coluna de etapa. Todos os negócios importados entram nesta etapa."
-            >
-              <D4Select
-                options={[
-                  { value: "", label: "Usar a etapa do arquivo" },
-                  ...stages.map((s) => ({ value: s.id, label: s.name })),
-                ]}
-                value={p.stageId}
-                onValueChange={p.onStageChange}
-              />
-            </D4Field>
-          ) : null}
-        </div>
-      ) : null}
 
       <div className="d4-ie-grid2">
         <div className="d4-imp-inline">
@@ -475,21 +447,16 @@ function ReviewD4(p: ViewRest & { um: string; varios: string }) {
   }
 
   const dup: { value: string; title: string; desc: string }[] =
-    p.entity === "deals"
+    p.entity === "companies"
       ? [
-          { value: "create", title: "Leads novos", desc: "Cria novos negócios. Se o lead já existir, é ignorado, sem duplicar." },
-          { value: "update", title: "Atualizar existentes", desc: "Casa pelo número do negócio ou pelo identificador de origem e atualiza os dados. Linhas sem correspondência são ignoradas." },
+          { value: "update", title: "Atualizar empresas existentes", desc: "Identifica pelo Número da empresa; sem número, pelo nome, só quando houver uma única empresa com ele." },
+          { value: "skip", title: "Pular essas linhas", desc: "Empresas já cadastradas são ignoradas." },
         ]
-      : p.entity === "companies"
-        ? [
-            { value: "update", title: "Atualizar empresas existentes", desc: "Identifica pelo Número da empresa; sem número, pelo nome, só quando houver uma única empresa com ele." },
-            { value: "skip", title: "Pular essas linhas", desc: "Empresas já cadastradas são ignoradas." },
-          ]
-        : [
-            { value: "update", title: "Atualizar o contato existente", desc: "Reconhece o contato pelo identificador, e-mail ou telefone e grava os dados da planilha." },
-            { value: "skip", title: "Pular essas linhas", desc: "O contato da base fica como está." },
-          ];
-  const chosen = p.entity === "deals" ? p.importMode : p.updateExisting ? "update" : "skip";
+      : [
+          { value: "update", title: "Atualizar o contato existente", desc: "Reconhece o contato pelo identificador, e-mail ou telefone e grava os dados da planilha." },
+          { value: "skip", title: "Pular essas linhas", desc: "O contato da base fica como está." },
+        ];
+  const chosen = p.updateExisting ? "update" : "skip";
   const columns = `repeat(${used.length || 1}, minmax(120px, 1fr))`;
 
   return (
@@ -525,20 +492,16 @@ function ReviewD4(p: ViewRest & { um: string; varios: string }) {
             title={o.title}
             description={o.desc}
             checked={chosen === o.value}
-            onChange={() =>
-              p.entity === "deals" ? p.onImportModeChange(o.value as ImportMode) : p.onUpdateExistingChange(o.value === "update")
-            }
+            onChange={() => p.onUpdateExistingChange(o.value === "update")}
           />
         ))}
-        {p.entity === "deals" ? null : (
-          <D4OptionCard
-            name="d4-imp-dup"
-            value="create"
-            disabled
-            title={<Pending why="a importação ainda não cria repetidos.">Criar mesmo assim</Pending>}
-            description="Geraria registros repetidos."
-          />
-        )}
+        <D4OptionCard
+          name="d4-imp-dup"
+          value="create"
+          disabled
+          title={<Pending why="a importação ainda não cria repetidos.">Criar mesmo assim</Pending>}
+          description="Geraria registros repetidos."
+        />
       </D4OptionGroup>
 
       <div className="d4-imp-errs">
