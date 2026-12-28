@@ -76,6 +76,7 @@
 .ui-d4 .d4-imp-head > .d4-steps { display: block; }
 .ui-d4 .d4-imp-head > .d4-steps .d4-steps-compact { display: none; }
 .ui-d4 .d4-imp .d4-callout { margin: 0; }
+.ui-d4 .d4-imp .d4-ie-file .d4-meta { white-space: normal; }
 .ui-d4 .d4-imp .d4-ie-drop > .d4-ie-cluster { row-gap: 8px; }
 .ui-d4 .d4-imp-pending { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; min-width: 0; }
 .ui-d4 .d4-imp-model { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--muted-foreground); font: var(--d-type-body); }
@@ -115,7 +116,7 @@
   .ui-d4 .d4-imp-model > span { line-height: 44px; }
   .ui-d4 .d4-imp-model .d4-link { min-height: 44px; }
   /* Protótipo no celular: só o passo atual mostra o nome. */
-  .ui-d4 .d4-imp-head > .d4-steps [aria-current="step"] .d4-steps-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .ui-d4 .d4-imp-head > .d4-steps [aria-current="step"] .d4-steps-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; margin-right: 6px; }
 }
 
 /* ═══ Agendar mensagem (modelo: "Agendar reunião", protótipo d4-c1.js + d4-c1.css) ═══ */
