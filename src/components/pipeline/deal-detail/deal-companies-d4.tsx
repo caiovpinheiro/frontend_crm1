@@ -23,6 +23,7 @@ import { D4FichaBlock, D4FichaButton, D4FichaList, D4FichaRow } from "@/componen
 import { D4Badge } from "@/components/crm/d4/d4-deal-pieces";
 import { useCompanies } from "@/features/directory-v2/hooks";
 import { insertComposerText } from "@/lib/composer-insert";
+import { formatPhoneDisplay } from "@/lib/phone";
 
 import { cityState, companyMessage, useDealCompanies } from "./deal-companies-section";
 
@@ -126,7 +127,7 @@ export function DealCompaniesD4({ dealId }: { dealId: string }) {
                 {c.cnpj || c.phone || c.email || place ? (
                   <D4FichaList>
                     {c.cnpj ? <D4FichaRow label="CNPJ">{c.cnpj}</D4FichaRow> : null}
-                    {c.phone ? <D4FichaRow label="Telefone">{c.phone}</D4FichaRow> : null}
+                    {c.phone ? <D4FichaRow label="Telefone">{formatPhoneDisplay(c.phone) || c.phone}</D4FichaRow> : null}
                     {c.email ? (
                       <D4FichaRow label="E-mail" wide>
                         {c.email}
