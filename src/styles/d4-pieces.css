@@ -252,6 +252,8 @@
 .ui-d4 .d4-hero-own button, .ui-d4 .d4-hero-own button > span { border-color: transparent; border-radius: var(--radius-pill); background: var(--d4-hero-fg); color: var(--d4-hero); box-shadow: var(--elev-1); }
 .ui-d4 .d4-hero-own button .truncate { color: var(--d4-hero); }
 .ui-d4 .d4-hero-own button:hover { background: color-mix(in oklab, var(--d4-hero) 8%, var(--d4-hero-fg)); }
+/* no escuro, o fundo de mouse em cima do botão comum apagava o nome dentro da pílula clara */
+.ui-d4 .d4-hero-own button > .d4-btn:hover { background: color-mix(in oklab, var(--d4-hero) 8%, var(--d4-hero-fg)); }
 .ui-d4 .d4-hero-val { margin: 0; font: var(--d-type-body); }
 .ui-d4 .d4-hero-val strong { color: var(--d4-hero-fg); font-weight: 600; font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-hero-progress { display: flex; gap: 4px; margin: 0; padding: 6px 0; list-style: none; }
