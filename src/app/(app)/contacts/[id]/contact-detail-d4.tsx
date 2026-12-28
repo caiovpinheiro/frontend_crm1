@@ -55,6 +55,7 @@ import {
   type D4Channel,
   type D4StageTone,
 } from "@/components/crm/d4";
+import { D4Timeline, type D4TimelineEntry } from "@/components/crm/d4/d4-timeline";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import {
   useAddContactNote,
@@ -694,17 +695,6 @@ function ConversationsCard({ contact: c }: { contact: ContactDetailDto }) {
 
 /* ── Linha do tempo (protótipo `timelineHtml`) ── */
 
-type TlEntry = {
-  key: string;
-  at: Date;
-  icon: TablerIcon;
-  /** Marco (criou o negócio, ganho, perdido): fica fora do "em detalhe". */
-  mile: boolean;
-  tone?: "note" | "success";
-  text: string;
-  by?: string | null;
-};
-
 const ACTIVITY_ICON: Record<string, TablerIcon> = {
   CALL: IconPhone,
   EMAIL: IconMail,
@@ -714,7 +704,7 @@ const ACTIVITY_ICON: Record<string, TablerIcon> = {
   WHATSAPP: IconBrandWhatsapp,
 };
 
-function toEntry(it: ContactTimelineItemDto, i: number): TlEntry {
+function toEntry(it: ContactTimelineItemDto, i: number): D4TimelineEntry {
   const at = new Date(it.at);
   switch (it.kind) {
     case "activity":
@@ -752,60 +742,14 @@ function toEntry(it: ContactTimelineItemDto, i: number): TlEntry {
   }
 }
 
-function dayLabel(d: Date, now: Date): string {
-  const day = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  if (day === today) return "Hoje";
-  if (day === today - 86_400_000) return "Ontem";
-  return d.toLocaleDateString("pt-BR", {
-    day: "numeric",
-    month: "long",
-    ...(d.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
-  });
-}
-
-function groupByDay(items: ContactTimelineItemDto[], now: Date) {
-  const groups: { day: string; items: TlEntry[] }[] = [];
-  items
-    .map(toEntry)
-    .filter((e) => !Number.isNaN(e.at.getTime()))
-    .sort((a, b) => b.at.getTime() - a.at.getTime())
-    .forEach((e) => {
-      const day = dayLabel(e.at, now);
-      const last = groups[groups.length - 1];
-      if (last && last.day === day) last.items.push(e);
-      else groups.push({ day, items: [e] });
-    });
-  return groups;
-}
-
-function hhmm(d: Date): string {
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-}
-
-function TlItem({ e }: { e: TlEntry }) {
-  const Icon = e.icon;
-  return (
-    <li className="d4-tl-item" data-mile={e.mile ? "" : undefined} data-tone={e.tone}>
-      <span className="d4-tl-icon" aria-hidden="true">
-        <Icon />
-      </span>
-      <div className="d4-tl-body">
-        {e.text}
-        {e.by ? <span className="d4-tl-by">{e.by}</span> : null}
-      </div>
-      <time className="d4-tl-time" dateTime={e.at.toISOString()}>
-        {hhmm(e.at)}
-      </time>
-    </li>
-  );
-}
-
 function TimelineCard({ contactId }: { contactId: string }) {
   const timeline = useContactTimeline(contactId);
   const addNote = useAddContactNote();
   const [note, setNote] = useState("");
-  const groups = useMemo(() => groupByDay(timeline.data ?? [], new Date()), [timeline.data]);
+  const entries = useMemo(
+    () => (timeline.data ?? []).map(toEntry).filter((e) => !Number.isNaN(e.at.getTime())),
+    [timeline.data],
+  );
 
   async function submitNote(e: React.FormEvent) {
     e.preventDefault();
@@ -843,40 +787,8 @@ function TimelineCard({ contactId }: { contactId: string }) {
         <D4State kind="loading" icon={IconClock} headingLevel={3} title="Carregando a linha do tempo…" />
       ) : timeline.isError ? (
         <D4State kind="error" icon={IconHistory} headingLevel={3} title="Não foi possível carregar a linha do tempo" text={timeline.error?.message} />
-      ) : groups.length ? (
-        <div className="d4-tl">
-          {groups.map((g, gi) => {
-            const miles = g.items.filter((e) => e.mile);
-            const rest = g.items.filter((e) => !e.mile);
-            return (
-              <section key={g.day} className="d4-tl-group" aria-label={g.day}>
-                <h3 className="d4-tl-day">{g.day}</h3>
-                {miles.length ? (
-                  <ol className="d4-tl-list">
-                    {miles.map((e) => (
-                      <TlItem key={e.key} e={e} />
-                    ))}
-                  </ol>
-                ) : null}
-                {rest.length ? (
-                  <details className="d4-tl-more" open={gi === 0 ? true : undefined}>
-                    <summary>
-                      <IconChevronRight aria-hidden="true" />
-                      <span>
-                        {rest.length} {rest.length === 1 ? "atividade" : "atividades"} em detalhe
-                      </span>
-                    </summary>
-                    <ol className="d4-tl-list">
-                      {rest.map((e) => (
-                        <TlItem key={e.key} e={e} />
-                      ))}
-                    </ol>
-                  </details>
-                ) : null}
-              </section>
-            );
-          })}
-        </div>
+      ) : entries.length ? (
+        <D4Timeline entries={entries} />
       ) : (
         <D4State icon={IconHistory} headingLevel={3} title="Sem histórico ainda" text="As atividades deste contato aparecem aqui." />
       )}

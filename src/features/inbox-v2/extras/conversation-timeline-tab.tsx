@@ -24,6 +24,9 @@ import {
   type FeedEvent,
 } from "@/components/crm/feed/event-config";
 import { useConversationTimeline } from "@/features/inbox-v2/hooks";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+
+import { ConversationTimelineD4 } from "./conversation-timeline-d4";
 
 interface ConversationTimelineTabProps {
   conversationId: string | null;
@@ -51,6 +54,22 @@ function prettifyType(type: string): string {
 
 export function ConversationTimelineTab({ conversationId }: ConversationTimelineTabProps) {
   const query = useConversationTimeline(conversationId, { limit: 50 });
+  const d4 = useUiD4Active();
+
+  if (d4) {
+    return (
+      <ConversationTimelineD4
+        hasConversation={Boolean(conversationId)}
+        events={(query.data?.pages ?? []).flatMap((p) => p.items)}
+        isLoading={query.isLoading}
+        isError={query.isError}
+        onRetry={() => void query.refetch()}
+        hasMore={query.hasNextPage}
+        loadingMore={query.isFetchingNextPage}
+        onLoadMore={() => void query.fetchNextPage()}
+      />
+    );
+  }
 
   if (!conversationId) {
     return (
