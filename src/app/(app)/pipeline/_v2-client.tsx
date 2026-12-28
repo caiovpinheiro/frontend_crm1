@@ -917,6 +917,7 @@ export default function KanbanV2ClientPage({
       const ownerName = dealDetail.owner?.name?.trim() || "Sem responsavel";
       return {
         id: dealDetail.id,
+        title: dealDetail.title ?? null,
         number: (dealDetail as { number?: number }).number ?? null,
         contactId: dealDetail.contact?.id ?? null,
         contactNumber: (dealDetail.contact as { number?: number } | null)?.number ?? null,
@@ -957,6 +958,7 @@ export default function KanbanV2ClientPage({
     const ownerName = boardDealSeed.owner?.name?.trim() || "Sem responsavel";
     return {
       id: boardDealSeed.id,
+      title: boardDealSeed.title ?? null,
       number: boardDealSeed.number ?? null,
       contactId: boardDealSeed.contact?.id ?? null,
       contactNumber: boardDealSeed.contact?.number ?? null,

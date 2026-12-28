@@ -167,6 +167,8 @@ export interface DealDetail {
   /** Número sequencial do contato por organização. */
   contactNumber?: number | null
   name: string
+  /** Título do negócio. Só a nova interface usa (cabeçalho); sem ele, vale o nome do contato. */
+  title?: string | null
   initials: string
   avatarColor: string
   phone?: string
@@ -1472,7 +1474,7 @@ export function DealDetailPanel({
                 <D4DealCard
                   status={deal.status}
                   stageIndex={currentSegIdx}
-                  title={!crmOnly && !isMobile ? undefined : deal.name}
+                  title={!crmOnly && !isMobile ? undefined : deal.title?.trim() || deal.name}
                   caption={dealCaptionD4(deal, sortedFunnel, currentSegIdx)}
                   onBack={crmOnly ? onClose : undefined}
                   actions={
@@ -2816,7 +2818,7 @@ function DealPageHeadD4({
         <IconArrowLeft aria-hidden />
       </button>
       <div className="d4-dws-head-main">
-        <h1 className="d4-dws-title">{deal.name}</h1>
+        <h1 className="d4-dws-title">{deal.title?.trim() || deal.name}</h1>
         <div className="d4-dws-sub">
           <span>{caption}</span>
           <D4DealBadges

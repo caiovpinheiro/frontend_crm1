@@ -562,6 +562,7 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
       const ownerName = dealDetail.owner?.name?.trim() || "Sem responsavel";
       return {
         id: dealDetail.id,
+        title: dealDetail.title ?? null,
         number: (dealDetail as { number?: number }).number ?? null,
         contactId: dealDetail.contact?.id ?? null,
         contactNumber:
@@ -606,6 +607,7 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
     const ownerName = boardDealSeed.owner?.name?.trim() || "Sem responsavel";
     return {
       id: boardDealSeed.id,
+      title: boardDealSeed.title ?? null,
       number: boardDealSeed.number ?? null,
       contactId: boardDealSeed.contact?.id ?? null,
       contactNumber: boardDealSeed.contact?.number ?? null,
