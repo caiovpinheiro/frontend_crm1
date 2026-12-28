@@ -19,6 +19,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
+import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
@@ -716,6 +717,34 @@ export function BulkActionsBar({
       </AlertDialog>
 
       {/* Delete confirm */}
+      {d4 ? (
+        <ConfirmDialogD4
+          open={deleteOpen}
+          title={selectedCount === 1 ? "Excluir negócio?" : `Excluir ${selectedCount.toLocaleString("pt-BR")} negócios?`}
+          description={
+            selectedCount === 1
+              ? "Você está prestes a excluir o negócio selecionado. Não dá para desfazer."
+              : "Esta exclusão vale para todos os negócios selecionados. Não dá para desfazer."
+          }
+          destructive
+          consequences={
+            selectedCount === 1
+              ? ["O histórico do negócio é apagado.", "Os produtos, as cotas, as tags e os campos preenchidos do negócio também são apagados."]
+              : ["O histórico dos negócios é apagado.", "Os produtos, as cotas, as tags e os campos preenchidos dos negócios também são apagados."]
+          }
+          extra={
+            <p className="d4-meta">
+              O contato e as conversas continuam. As notas e as tarefas também, mas sem negócio.
+            </p>
+          }
+          confirmLabel={selectedCount === 1 ? "Excluir negócio" : `Excluir ${selectedCount.toLocaleString("pt-BR")} negócios`}
+          onCancel={() => setDeleteOpen(false)}
+          onConfirm={() => {
+            mutation.mutate({ dealIds, action: "delete" });
+            setDeleteOpen(false);
+          }}
+        />
+      ) : (
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -738,6 +767,7 @@ export function BulkActionsBar({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      )}
 
       {/* Edição em massa de campos/tags (sempre async via worker-leads) */}
       <BulkEditFieldsDialog
