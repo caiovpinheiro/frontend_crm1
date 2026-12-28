@@ -131,7 +131,11 @@ function Pending({ children, why }: { children: React.ReactNode; why: string }) 
   );
 }
 
-export function ImportPanelViewD4({ fileInputRef, ...p }: ImportPanelViewD4Props) {
+/** Rótulos sem nome técnico (a clássica segue com os de `SYSTEM_FIELDS`). */
+const FIELD_LABEL: Record<string, string> = { external_id: "Identificador de origem (chave de atualização)" };
+
+export function ImportPanelViewD4({ fileInputRef, fields, ...rest }: ImportPanelViewD4Props) {
+  const p: ViewRest = { ...rest, fields: fields.map((f) => ({ key: f.key, label: FIELD_LABEL[f.key] ?? f.label })) };
   const [over, setOver] = React.useState(false);
   const [um, varios] = NOUN[p.entity];
   const n = p.step === "result" || p.running ? 4 : p.step === "upload" ? 1 : p.reviewing ? 3 : 2;
@@ -144,8 +148,10 @@ export function ImportPanelViewD4({ fileInputRef, ...p }: ImportPanelViewD4Props
 
   return (
     <div className="d4-imp">
-      <p className="d4-ie-muted">{`Passo ${n} de 4: ${desc}`}</p>
-      <D4Steps steps={STEPS} current={String(n)} aria-label="Passos da importação" />
+      <div className="d4-imp-head">
+        <p className="d4-ie-muted">{`Passo ${n} de 4: ${desc}`}</p>
+        <D4Steps steps={STEPS} current={String(n)} aria-label="Passos da importação" />
+      </div>
       <input
         ref={fileInputRef}
         type="file"
@@ -155,6 +161,8 @@ export function ImportPanelViewD4({ fileInputRef, ...p }: ImportPanelViewD4Props
         aria-label="Escolher planilha"
         onChange={p.onFileInputChange}
       />
+      {/* `key`: cada passo começa no topo. */}
+      <div key={n} className="d4-imp-body">
 
       {n === 1 ? (
         <>
@@ -209,11 +217,10 @@ export function ImportPanelViewD4({ fileInputRef, ...p }: ImportPanelViewD4Props
                   <IconUpload aria-hidden />
                   <span>Escolher arquivo</span>
                 </ButtonGlass>
-                <Pending why="ainda não há planilha de exemplo que entre direto na importação.">
-                  <ButtonGlass type="button" variant="glass" size="sm" className="d4-btn-p" disabled>
-                    Usar planilha de exemplo
-                  </ButtonGlass>
-                </Pending>
+                <ButtonGlass type="button" variant="glass" size="sm" className="d4-btn-p d4-imp-off" disabled>
+                  <span>Usar planilha de exemplo</span>
+                  <D4PendingBadge title="Dado pendente: ainda não há planilha de exemplo que entre direto na importação." />
+                </ButtonGlass>
               </div>
             </div>
           )}
@@ -233,7 +240,7 @@ export function ImportPanelViewD4({ fileInputRef, ...p }: ImportPanelViewD4Props
           {p.entity === "companies" ? (
             <D4Callout tone="info" role="note">
               Preencha a partir da linha 2 do modelo, mantendo o cabeçalho. Só <strong>Nome</strong> é obrigatório.{" "}
-              <strong>Número</strong> em branco gera o ID automaticamente; preenchido, define o ID da empresa nova ou
+              <strong>Número</strong> em branco é gerado automaticamente; preenchido, define o número da empresa nova ou
               indica qual empresa atualizar. O modelo XLSX já vem com as células em formato texto (telefone, CEP e CNPJ
               não são alterados pelo Excel).
             </D4Callout>
@@ -257,6 +264,8 @@ export function ImportPanelViewD4({ fileInputRef, ...p }: ImportPanelViewD4Props
       ) : null}
 
       {p.step === "result" && p.result ? <ResultD4 result={p.result} um={um} varios={varios} /> : null}
+
+      </div>
 
       <div className="d4-imp-foot">
         {n === 1 ? (
@@ -298,11 +307,10 @@ export function ImportPanelViewD4({ fileInputRef, ...p }: ImportPanelViewD4Props
                 Fechar
               </ButtonGlass>
             ) : null}
-            <Pending why="a importação ainda não devolve a lista do que entrou.">
-              <ButtonGlass type="button" variant="primary" size="sm" className="d4-btn-p" disabled>
-                Ver importados
-              </ButtonGlass>
-            </Pending>
+            <ButtonGlass type="button" variant="glass" size="sm" className="d4-btn-p d4-imp-off" disabled>
+              <span>Ver importados</span>
+              <D4PendingBadge title="Dado pendente: a importação ainda não devolve a lista do que entrou." />
+            </ButtonGlass>
           </>
         ) : null}
       </div>
@@ -406,7 +414,7 @@ function MappingD4(p: ViewRest) {
           <D4Field label="Modelo salvo">
             <D4Select
               options={[
-                { value: "", label: "Nenhum (mapeamento atual)" },
+                { value: "", label: "Nenhum (escolha atual)" },
                 ...p.savedModels.map((m) => ({ value: m.id, label: m.name })),
               ]}
               value={p.selectedModel}
@@ -458,8 +466,8 @@ function ReviewD4(p: ViewRest & { um: string; varios: string }) {
     const noId = idCols.length ? blank(idCols) : p.rows.length;
     const nameCol = hOf("name");
     const noName = nameCol ? blank([nameCol]) : p.rows.length;
-    if (noId > 0) warns.push(`${plural(noId, "linha", "linhas")} sem nome, e-mail nem telefone: o servidor deve recusar.`);
-    if (!nameCol) warns.push("Nenhuma coluna mapeada como Nome.");
+    if (noId > 0) warns.push(`${plural(noId, "linha", "linhas")} sem nome, e-mail nem telefone: ${noId === 1 ? "deve ser recusada" : "devem ser recusadas"}.`);
+    if (!nameCol) warns.push("Nenhuma coluna indicada como Nome.");
     else if (noName > 0) warns.push(`${plural(noName, "linha", "linhas")} sem nome.`);
   }
   if (ignored.length) {
@@ -469,8 +477,8 @@ function ReviewD4(p: ViewRest & { um: string; varios: string }) {
   const dup: { value: string; title: string; desc: string }[] =
     p.entity === "deals"
       ? [
-          { value: "create", title: "Leads novos", desc: "Cria novos negócios. Se o lead já existir (mesmo ID de origem), é ignorado, sem duplicar." },
-          { value: "update", title: "Atualizar existentes", desc: "Casa por Número do negócio ou ID de origem (external_id) e atualiza os dados. Linhas sem correspondência são ignoradas." },
+          { value: "create", title: "Leads novos", desc: "Cria novos negócios. Se o lead já existir, é ignorado, sem duplicar." },
+          { value: "update", title: "Atualizar existentes", desc: "Casa pelo número do negócio ou pelo identificador de origem e atualiza os dados. Linhas sem correspondência são ignoradas." },
         ]
       : p.entity === "companies"
         ? [
@@ -478,7 +486,7 @@ function ReviewD4(p: ViewRest & { um: string; varios: string }) {
             { value: "skip", title: "Pular essas linhas", desc: "Empresas já cadastradas são ignoradas." },
           ]
         : [
-            { value: "update", title: "Atualizar o contato existente", desc: "Identifica por id, external_id, e-mail ou telefone e grava os dados da planilha." },
+            { value: "update", title: "Atualizar o contato existente", desc: "Reconhece o contato pelo identificador, e-mail ou telefone e grava os dados da planilha." },
             { value: "skip", title: "Pular essas linhas", desc: "O contato da base fica como está." },
           ];
   const chosen = p.entity === "deals" ? p.importMode : p.updateExisting ? "update" : "skip";
@@ -504,8 +512,8 @@ function ReviewD4(p: ViewRest & { um: string; varios: string }) {
         </div>
       </div>
       <p className="d4-meta d4-imp-note">
-        Contagem de duplicatas e erros antes de importar
-        <D4PendingBadge title="Dado pendente: o servidor ainda não tem prévia da importação." />
+        Prévia de duplicatas e erros
+        <D4PendingBadge title="Dado pendente: ainda não há prévia da importação." />
       </p>
 
       <D4OptionGroup legend={`O que fazer com ${p.entity === "companies" ? "as" : "os"} ${p.varios} que já existem?`} columns={1}>
@@ -527,7 +535,7 @@ function ReviewD4(p: ViewRest & { um: string; varios: string }) {
             name="d4-imp-dup"
             value="create"
             disabled
-            title={<Pending why="o servidor ainda não cria repetidos na importação.">Criar mesmo assim</Pending>}
+            title={<Pending why="a importação ainda não cria repetidos.">Criar mesmo assim</Pending>}
             description="Geraria registros repetidos."
           />
         )}
@@ -537,7 +545,7 @@ function ReviewD4(p: ViewRest & { um: string; varios: string }) {
         <p className="d4-ie-label">
           <Pending why="ainda não dá para decidir linha a linha antes de importar.">Linhas com erro</Pending>
         </p>
-        <p className="d4-meta d4-imp-note">As linhas recusadas pelo servidor aparecem no fim da importação.</p>
+        <p className="d4-meta d4-imp-note">As linhas recusadas aparecem no fim da importação.</p>
       </div>
       {warns.length ? (
         <D4Callout tone="warning">
@@ -570,7 +578,7 @@ function ReviewD4(p: ViewRest & { um: string; varios: string }) {
       </div>
 
       <div className="d4-imp-inline">
-        <D4Field label="Salvar modelo" hint="Guarda o mapeamento neste navegador para a próxima importação.">
+        <D4Field label="Salvar modelo">
           <D4Input
             value={p.modelName}
             onChange={(e) => p.onModelNameChange(e.target.value)}
@@ -583,6 +591,7 @@ function ReviewD4(p: ViewRest & { um: string; varios: string }) {
           <span>Salvar modelo</span>
         </ButtonGlass>
       </div>
+      <p className="d4-meta d4-imp-note">O modelo guarda a escolha das colunas neste navegador, para a próxima importação.</p>
     </>
   );
 }

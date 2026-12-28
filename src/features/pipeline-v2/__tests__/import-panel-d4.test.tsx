@@ -85,4 +85,19 @@ describe("ImportPanel na nova interface", () => {
     click("Cancelar");
     expect(onClose).toHaveBeenCalledOnce();
   });
+
+  it("'Fechar' no resultado fecha a janela", async () => {
+    fetchMock.mockImplementation(async () =>
+      new Response(JSON.stringify({ created: 1, updated: 0, skipped: 0, totalRows: 1, failed: [] }), { status: 200 }),
+    );
+    const onClose = vi.fn();
+    renderPanel(onClose);
+    choose("Nome\nAcme");
+    await screen.findByText("Planilha lida");
+    click("Continuar");
+    click("Continuar");
+    click("Importar 1 empresa");
+    fireEvent.click(await screen.findByRole("button", { name: "Fechar" }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
 });

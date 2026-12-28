@@ -945,6 +945,7 @@ function FlowImportExportModal({
     >
       <div
         className="relative max-h-[92vh] w-full max-w-[1320px] overflow-y-auto rounded-2xl border border-[var(--glass-border)] bg-[var(--dropdown-solid-bg)] shadow-[0_24px_60px_rgba(15,23,42,0.18)]"
+        data-d4-imp-host={d4 && activeTab === "import" ? "" : undefined}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--glass-border)] bg-[var(--dropdown-solid-bg)]/95 px-6 py-5 backdrop-blur-sm sm:px-8">
@@ -978,7 +979,7 @@ function FlowImportExportModal({
             </button>
           </TooltipGlass>
         </div>
-        <div className="p-6 sm:p-8">
+        <div className="p-6 sm:p-8" data-d4-imp-hostbody={d4 && activeTab === "import" ? "" : undefined}>
           {activeTab === "import" ? (
             <ImportPanel fixedEntity="deals" onDone={onDone} onClose={onClose} />
           ) : (

@@ -63,9 +63,18 @@
 }
 
 /* ═══ Painel de importação (Contatos, Empresas, Lista e Sales Hub; protótipo d4-c1.js "Importar contatos") ═══ */
-.ui-d4 .d4-imp { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 720px; min-width: 0; margin: 0 auto; }
-.ui-d4 .d4-imp > .d4-steps { display: block; }
-.ui-d4 .d4-imp > .d4-steps .d4-steps-compact { display: none; }
+/* Cabeçalho (passo) e rodapé fixos; só o miolo rola, como na janela do protótipo. */
+.ui-d4 .d4-imp { display: flex; flex: 1 1 auto; flex-direction: column; gap: 12px; width: 100%; max-width: 720px; min-width: 0; min-height: 0; margin: 0 auto; }
+.ui-d4 .d4-imp-head { display: flex; flex: none; flex-direction: column; gap: 12px; }
+.ui-d4 .d4-imp-body { display: flex; flex: 1 1 auto; flex-direction: column; gap: 16px; min-height: 0; padding: 4px; overflow: auto; }
+.ui-d4 .d4-imp-body > * { flex: none; }
+.ui-d4 [data-d4-part="dlg-body"]:has(> .d4-imp) { display: flex; flex-direction: column; padding-block: 0; overflow: hidden; }
+.ui-d4 [data-d4-imp-host] { display: flex; flex-direction: column; overflow: hidden; }
+.ui-d4 [data-d4-imp-host] > [data-d4-imp-hostbody] { display: flex; flex: 1; flex-direction: column; min-height: 0; padding: 16px 24px 0; }
+.ui-d4 .d4-imp button.d4-btn-p[data-d4-variant] { flex: none; height: 40px; }
+.ui-d4 .d4-imp button.d4-imp-off[data-d4-variant]:disabled { color: var(--muted-foreground); opacity: 1; cursor: not-allowed; }
+.ui-d4 .d4-imp-head > .d4-steps { display: block; }
+.ui-d4 .d4-imp-head > .d4-steps .d4-steps-compact { display: none; }
 .ui-d4 .d4-imp .d4-callout { margin: 0; }
 .ui-d4 .d4-imp .d4-ie-drop > .d4-ie-cluster { row-gap: 8px; }
 .ui-d4 .d4-imp-pending { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; min-width: 0; }
@@ -94,21 +103,19 @@
 /* Passar o mouse: vale também nas janelas antigas da Lista e do Sales Hub; mistura com o texto para o contraste não cair no escuro. */
 .ui-d4 .d4-imp button.d4-btn-p[data-d4-variant="primary"]:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 90%, var(--foreground)); }
 .ui-d4 .d4-imp button.d4-ie-ghost[data-d4-variant="glass"] { background: transparent; border-color: transparent; box-shadow: none; }
-.ui-d4 .d4-imp-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
+.ui-d4 .d4-imp-foot { display: flex; flex: none; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; padding: 0 4px 16px; }
 @media (max-width: 760px) {
   .ui-d4 .d4-imp-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ui-d4 .d4-imp-foot { flex-direction: column-reverse; align-items: stretch; }
-  .ui-d4 .d4-imp button.d4-btn-p[data-d4-variant] { height: auto; min-height: 44px; }
-  .ui-d4 .d4-imp-foot button.d4-btn-p[data-d4-variant] { height: auto; min-height: 48px; }
-  .ui-d4 .d4-imp-foot .d4-imp-pending { flex-direction: column; }
-  .ui-d4 .d4-imp-foot .d4-imp-pending > button { align-self: stretch; }
-  .ui-d4 .d4-imp .d4-ie-cluster > .d4-imp-pending > button { flex: 1 1 100%; }
+  .ui-d4 .d4-imp button.d4-btn-p[data-d4-variant] { height: 44px; }
+  .ui-d4 .d4-imp .d4-ie-cluster > button { width: 100%; }
+  .ui-d4 .d4-imp-inline > button.d4-btn-p[data-d4-variant] { flex: 1 1 100%; }
+  .ui-d4 [data-d4-imp-host] > [data-d4-imp-hostbody] { padding: 12px 16px 0; }
+  .ui-d4 .d4-imp-model > svg { margin-top: 14px; }
+  .ui-d4 .d4-imp-model > span { line-height: 44px; }
   .ui-d4 .d4-imp-model .d4-link { min-height: 44px; }
-  .ui-d4 .d4-imp-model { align-items: center; }
-  .ui-d4 .d4-imp-model > span:not(.d4-imp-pending) { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; }
   /* Protótipo no celular: só o passo atual mostra o nome. */
-  .ui-d4 .d4-imp > .d4-steps [aria-current="step"] .d4-steps-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-  .ui-d4 .d4-imp-inline > button { flex: 1 1 100%; }
+  .ui-d4 .d4-imp-head > .d4-steps [aria-current="step"] .d4-steps-label { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }
 
 /* ═══ Agendar mensagem (modelo: "Agendar reunião", protótipo d4-c1.js + d4-c1.css) ═══ */
