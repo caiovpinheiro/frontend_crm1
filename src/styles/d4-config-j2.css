@@ -527,6 +527,7 @@
 .ui-d4 .d4-j2-implist > li > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .ui-d4 .d4-j2-implist strong { font: var(--d-type-label); }
 .ui-d4 .d4-j2-implist > li > .d4-btn { flex: none; width: auto; padding: 0 16px; border-radius: 999px; font-size: 13px; }
+@media (max-width: 760px) { .ui-d4 .d4-j2-implist > li > .d4-btn { min-height: 44px; } }
 .ui-d4 .d4-j2-impcode { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; }
 @media (max-width: 760px) {
   .ui-d4 button.d4-sel.d4-j2-catsel { width: 100%; }
