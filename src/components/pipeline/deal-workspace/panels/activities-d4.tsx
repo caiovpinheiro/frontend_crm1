@@ -39,6 +39,11 @@ export function taskWhenD4(iso: string | null, now = new Date()): string {
   return `${formatCalendarDateD4(d, now)} ${time}`;
 }
 
+function isLateD4(a: ActivityListItemDto, now = Date.now()): boolean {
+  const due = a.scheduledAt ? Date.parse(a.scheduledAt) : NaN;
+  return !a.completed && Number.isFinite(due) && due < now;
+}
+
 export function ActivitiesListD4({
   activities,
   isLoading,
@@ -103,8 +108,7 @@ export function ActivitiesListD4({
       <ul className="d4-dtab-list">
         {activities.map((a) => {
           const ty = typeOf(dtoToActivity(a));
-          const due = a.scheduledAt ? Date.parse(a.scheduledAt) : NaN;
-          const late = !a.completed && Number.isFinite(due) && due < Date.now();
+          const late = isLateD4(a);
           const who = a.visibleToAll ? "Todos" : (a.department?.name ?? a.user?.name ?? "Sem responsável");
           const meta = [
             taskWhenD4(a.scheduledAt ?? a.createdAt),
