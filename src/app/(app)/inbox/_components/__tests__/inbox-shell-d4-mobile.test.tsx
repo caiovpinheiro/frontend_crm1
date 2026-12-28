@@ -10,6 +10,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/components/crm/page-header", () => ({
   PageHeader: ({ center }: { center?: ReactNode }) => <header>{center}</header>,
+  usePublishStickyChromeHeight: () => {},
+  PAGE_HEADER_STICKY_ATTR: "data-page-header-sticky",
 }));
 vi.mock("../inbox-header-controls", () => ({
   InboxCollapseHeaderButton: () => null,
@@ -80,6 +82,11 @@ describe("InboxShell D4 no celular", () => {
     const { container } = renderShell("mobile", { d4: true, hasActiveConversation: false });
     expect(container.querySelector(".d4-ix-mconv")).toBeNull();
     expect(screen.getByText("lista")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "Inbox" })).toBeTruthy();
+    expect(screen.getByText("6 na Entrada · 7 aguardando resposta · 1 com erro")).toBeTruthy();
+    // Sem fluxo no CRM: visível, desligado e com o selo.
+    expect((screen.getByRole("button", { name: "Nova conversa" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText("Dado pendente")).toBeTruthy();
   });
 
   it("interface atual não entra no modo imersivo", () => {
