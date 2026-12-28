@@ -39,6 +39,7 @@ import { toast } from "sonner";
 import { D4Callout, D4Menu, D4SettingsCard, D4SortTh, D4State } from "@/components/crm/d4";
 import { D4SelectHint, useD4SelectMode } from "@/app/(app)/settings/_components/d4-select-mode";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
@@ -1326,12 +1327,15 @@ function DeleteBlockedD4(p: {
           <ButtonGlass type="button" variant="glass" className="d4-btn-p" data-autofocus="" onClick={p.onCancel}>
             Cancelar
           </ButtonGlass>
-          <ButtonGlass type="button" variant="danger" className="d4-btn-p" aria-disabled aria-describedby={reasonId} title={`${p.calloutTitle}. ${p.reason}`}>
-            <span data-d4-part="confirm-go-ic" aria-hidden="true">
-              <IconTrash size={24} stroke={2} />
-            </span>
-            {p.confirmLabel}
-          </ButtonGlass>
+          <D4Tip label={`${p.calloutTitle}. ${p.reason}`}>
+            {/* `aria-disabled` (e não `disabled`): recebe foco e mostra a dica; sem `onClick`, não faz nada. */}
+            <ButtonGlass type="button" variant="danger" className="d4-btn-p" style={{ translate: "none" }} aria-disabled aria-describedby={reasonId}>
+              <span data-d4-part="confirm-go-ic" aria-hidden="true">
+                <IconTrash size={24} stroke={2} />
+              </span>
+              {p.confirmLabel}
+            </ButtonGlass>
+          </D4Tip>
         </DialogFooter>
       </DialogContent>
     </Dialog>
