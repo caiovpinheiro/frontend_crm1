@@ -5,7 +5,7 @@ import { signOutToLogin } from "@/lib/sign-out-to-login";
 import { useMemo, useRef, useState } from "react";
 import { IconArrowLeft as ArrowLeft, IconArrowRight as ArrowRight, IconBuilding as Building2, IconCheck as Check, IconFlag as Flag, IconPhoto as ImageIcon, IconLayoutKanban as Kanban, IconLink as LinkIcon, IconLoader2 as Loader2, IconLogout as LogOut, IconPalette as Palette, IconRadio as Radio, IconPlayerSkipForward as SkipForward, IconTrash as Trash2, IconUpload as Upload, IconUsers as Users, IconPlus, IconX } from "@tabler/icons-react";
 
-import { D4Select } from "@/components/crm/d4";
+import { D4Checkbox, D4Select } from "@/components/crm/d4";
 
 import { Button } from "@/components/ui/button";
 import { SelectNative } from "@/components/ui/select";
@@ -414,6 +414,8 @@ export default function OnboardingWizard({ initialOrganization }: Props) {
 
 /* ------------------- Steps ------------------- */
 
+const COMPANY_SIZES = ["1-10", "11-50", "51-200", "201-500", "500+"].map((v) => ({ value: v, label: v }));
+
 function StepEmpresa(props: {
   orgName: string;
   setOrgName: (v: string) => void;
@@ -454,19 +456,30 @@ function StepEmpresa(props: {
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="size">Tamanho</Label>
-          <SelectNative
-            id="size"
-            value={props.size}
-            onChange={(e) => props.setSize(e.target.value)}
-            className="h-10 text-sm"
-          >
-            <option value="">Selecione...</option>
-            <option value="1-10">1-10</option>
-            <option value="11-50">11-50</option>
-            <option value="51-200">51-200</option>
-            <option value="201-500">201-500</option>
-            <option value="500+">500+</option>
-          </SelectNative>
+          {d4 ? (
+            <D4Select
+              id="size"
+              title="Tamanho"
+              placeholder="Selecione..."
+              value={props.size}
+              onValueChange={props.setSize}
+              options={props.size ? [{ value: "", label: "Não informar" }, ...COMPANY_SIZES] : COMPANY_SIZES}
+            />
+          ) : (
+            <SelectNative
+              id="size"
+              value={props.size}
+              onChange={(e) => props.setSize(e.target.value)}
+              className="h-10 text-sm"
+            >
+              <option value="">Selecione...</option>
+              <option value="1-10">1-10</option>
+              <option value="11-50">11-50</option>
+              <option value="51-200">51-200</option>
+              <option value="201-500">201-500</option>
+              <option value="500+">500+</option>
+            </SelectNative>
+          )}
         </div>
         <div>
           <Label htmlFor="phone">Telefone de contato</Label>
@@ -738,7 +751,7 @@ function StepBranding(props: {
               <button
                 type="button"
                 onClick={clearLogo}
-                className="mt-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive"
+                className={d4 ? "d4-btn d4-k1-sbtn mt-2" : "mt-2 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-destructive"}
               >
                 <Trash2 className="size-3.5" />
                 Remover logo
@@ -823,6 +836,16 @@ function StepPipeline(props: {
   setTemplateId: (v: PipelineTemplateId) => void;
 }) {
   const d4 = useUiD4Active();
+  // Uma parada só no Tab; as setas trocam o modelo, como em "Novo agente".
+  function onTemplateKey(e: React.KeyboardEvent<HTMLDivElement>) {
+    const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const items = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]'));
+    const next = (items.indexOf(document.activeElement as HTMLButtonElement) + step + items.length) % items.length;
+    items[next]?.focus();
+    props.setTemplateId(PIPELINE_TEMPLATE_LIST[next].id);
+  }
   return (
     <div className="flex flex-col gap-5">
       <header>
@@ -833,41 +856,63 @@ function StepPipeline(props: {
             : "Criamos o funil inicial, razões de perda, campos custom e respostas rápidas — tudo editável depois."}
         </p>
       </header>
-      <div className="grid gap-3">
-        {PIPELINE_TEMPLATE_LIST.map((t) => {
-          const active = props.templateId === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => props.setTemplateId(t.id)}
-              className={cn(
-                "flex flex-col gap-2 rounded-xl border bg-background p-5 text-left transition-colors",
-                active
-                  ? "border-primary ring-2 ring-primary/30"
-                  : "border-border hover:border-primary/60",
-              )}
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-base font-semibold">{t.label}</span>
-                {active ? <Check className="size-5 text-primary" /> : null}
-              </div>
-              <p className="text-xs text-muted-foreground">{t.description}</p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {t.stages.map((s) => (
-                  <span
-                    key={s.name}
-                    className="inline-flex items-center rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
-                    style={{ borderLeftColor: s.color, borderLeftWidth: 3 }}
-                  >
-                    {s.name}
-                  </span>
-                ))}
-              </div>
-            </button>
-          );
-        })}
-      </div>
+      {d4 ? (
+        <div className="d4-ag-presets d4-k1-ob-tpls" role="radiogroup" aria-label="Modelo de funil" onKeyDown={onTemplateKey}>
+          {PIPELINE_TEMPLATE_LIST.map((t) => {
+            const active = props.templateId === t.id;
+            return (
+              <button key={t.id} type="button" role="radio" className="d4-ag-preset" aria-checked={active} tabIndex={active ? 0 : -1} onClick={() => props.setTemplateId(t.id)}>
+                <span className="d4-ag-preset-t">{t.label}</span>
+                <span className="d4-meta">{t.description}</span>
+                <span className="d4-k1-ob-stages">
+                  {t.stages.map((s) => (
+                    <span key={s.name} className="d4-k1-ob-stage">
+                      <span className="d4-dot" style={{ "--d4-dot": s.color } as React.CSSProperties} aria-hidden />
+                      {s.name}
+                    </span>
+                  ))}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="grid gap-3">
+          {PIPELINE_TEMPLATE_LIST.map((t) => {
+            const active = props.templateId === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => props.setTemplateId(t.id)}
+                className={cn(
+                  "flex flex-col gap-2 rounded-xl border bg-background p-5 text-left transition-colors",
+                  active
+                    ? "border-primary ring-2 ring-primary/30"
+                    : "border-border hover:border-primary/60",
+                )}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-base font-semibold">{t.label}</span>
+                  {active ? <Check className="size-5 text-primary" /> : null}
+                </div>
+                <p className="text-xs text-muted-foreground">{t.description}</p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {t.stages.map((s) => (
+                    <span
+                      key={s.name}
+                      className="inline-flex items-center rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground"
+                      style={{ borderLeftColor: s.color, borderLeftWidth: 3 }}
+                    >
+                      {s.name}
+                    </span>
+                  ))}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
@@ -896,7 +941,7 @@ function StepTime(props: {
       </header>
 
       {props.team.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border bg-background p-6 text-center text-sm text-muted-foreground">
+        <p className={d4 ? "d4-meta" : "rounded-lg border border-dashed border-border bg-background p-6 text-center text-sm text-muted-foreground"}>
           Nenhum membro adicionado. Você pode pular esse passo.
         </p>
       ) : (
@@ -1003,15 +1048,19 @@ function StepCanal(props: {
         </p>
       </header>
 
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={props.skipChannel}
-          onChange={(e) => props.setSkipChannel(e.target.checked)}
-          className="size-4"
-        />
-        {d4 ? "Pular: configuro o canal depois" : "Pular — configuro canal depois"}
-      </label>
+      {d4 ? (
+        <D4Checkbox label="Pular: configuro o canal depois" checked={props.skipChannel} onChange={(e) => props.setSkipChannel(e.target.checked)} />
+      ) : (
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={props.skipChannel}
+            onChange={(e) => props.setSkipChannel(e.target.checked)}
+            className="size-4"
+          />
+          Pular — configuro canal depois
+        </label>
+      )}
 
       {!props.skipChannel ? (
         <div className="flex flex-col gap-4">

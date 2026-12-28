@@ -192,6 +192,11 @@ describe("Suspender organização", () => {
     const inBox = async (name: string) => within((await screen.findByText("Suspender Alfa?")).closest("dialog")!).getByRole("button", { name, hidden: true });
     const cancel = await inBox("Cancelar");
     expect(suspended()).toBe(0);
+    // O que dá para desfazer fica fora do quadro das consequências.
+    const list = cancel.closest("dialog")!.querySelector("[data-d4-part='confirm-list']")!;
+    expect(list.textContent).toMatch(/tokens de API/);
+    expect(list.textContent).not.toMatch(/reativar/i);
+    expect(cancel.closest("dialog")!.textContent).toMatch(/Dá para reativar depois/);
     fireEvent.click(cancel);
     await waitFor(() => expect(screen.queryByText("Suspender Alfa?")).toBeNull());
     expect(suspended()).toBe(0);

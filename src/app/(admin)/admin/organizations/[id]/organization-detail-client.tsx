@@ -216,7 +216,8 @@ export default function OrganizationDetailClient({
             confirmLabel: "Arquivar organização",
             icon: <IconArchive aria-hidden />,
             destructive: true,
-            consequences: ["Os usuários perdem o acesso ao CRM.", "Dá para reativar depois, pelo botão Reativar."],
+            consequences: ["Os usuários perdem o acesso ao CRM."],
+            extra: <p className="d4-k1-sg-note">Dá para reativar depois, em Reativar.</p>,
           }
         : {
             title: "Arquivar essa organização?",
@@ -239,8 +240,9 @@ export default function OrganizationDetailClient({
         "Os usuários da organização não conseguem entrar, e quem está no CRM é desconectado.",
         "O chat do site deixa de abrir para os visitantes.",
         "Os convites pendentes não podem ser aceitos enquanto ela estiver suspensa.",
-        "Dá para reativar depois, em Reativar.",
+        "Os tokens de API e os assistentes de IA conectados param de funcionar.",
       ],
+      extra: <p className="d4-k1-sg-note">Dá para reativar depois, em Reativar.</p>,
     });
     if (ok) updateStatus("SUSPENDED");
   }
