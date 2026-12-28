@@ -6,7 +6,7 @@
  * `DealTagsPopover`; com `board` (Kanban e Flow), os do `TagsPopover`, que
  * também atualiza o card na hora e permite criar tag.
  */
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconPlus } from "@tabler/icons-react";
 import { toast } from "sonner";
@@ -19,11 +19,14 @@ export function DealTagsD4({
   dealId,
   currentTags,
   board = false,
+  trigger,
 }: {
   dealId: string | null;
   currentTags: DealTag[];
   /** Dentro do Pipeline: atualiza os cards e permite criar tag. */
   board?: boolean;
+  /** Só o botão, sem as etiquetas (o card do funil já as desenha): o miolo do gatilho, com o nome dele. */
+  trigger?: ReactNode;
 }) {
   const qc = useQueryClient();
   const anchor = useRef<HTMLButtonElement>(null);
@@ -72,6 +75,50 @@ export function DealTagsD4({
     if (add.length || remove.length) save.mutate({ add, remove });
   }
 
+  const layer = (
+    <D4ChoiceLayer
+      {...choice.layer}
+      width={260}
+      anchor={anchor}
+      align={trigger ? "start" : "end"}
+      label="Tags do negócio"
+      title="Tags do negócio"
+    >
+      <D4TagList
+        searchable
+        searchPlaceholder="Buscar tag…"
+        label="Tags do negócio"
+        tags={(tagsQuery.data ?? []).map((t) => ({ ...t, disabled: save.isPending }))}
+        value={selected}
+        onValueChange={change}
+        loading={tagsQuery.isLoading}
+        error={tagsQuery.isError ? "Não foi possível carregar as tags." : undefined}
+        onRetry={() => void tagsQuery.refetch()}
+        emptyText="Nenhuma tag encontrada."
+        onCreate={board ? (name) => !save.isPending && save.mutate({ add: [], remove: [], create: name }) : undefined}
+      />
+    </D4ChoiceLayer>
+  );
+
+  if (trigger) {
+    return (
+      <>
+        <button
+          ref={anchor}
+          type="button"
+          className="touch-target-40 inline-flex shrink-0 items-center justify-center"
+          disabled={!dealId}
+          aria-haspopup="listbox"
+          aria-expanded={choice.open}
+          onClick={choice.toggle}
+        >
+          {trigger}
+        </button>
+        {layer}
+      </>
+    );
+  }
+
   return (
     <div className="d4-ficha-tags">
       {visible.map((t) => (
@@ -101,21 +148,7 @@ export function DealTagsD4({
       >
         <IconPlus aria-hidden />
       </button>
-      <D4ChoiceLayer {...choice.layer} width={260} anchor={anchor} align="end" label="Tags do negócio" title="Tags do negócio">
-        <D4TagList
-          searchable
-          searchPlaceholder="Buscar tag…"
-          label="Tags do negócio"
-          tags={(tagsQuery.data ?? []).map((t) => ({ ...t, disabled: save.isPending }))}
-          value={selected}
-          onValueChange={change}
-          loading={tagsQuery.isLoading}
-          error={tagsQuery.isError ? "Não foi possível carregar as tags." : undefined}
-          onRetry={() => void tagsQuery.refetch()}
-          emptyText="Nenhuma tag encontrada."
-          onCreate={board ? (name) => !save.isPending && save.mutate({ add: [], remove: [], create: name }) : undefined}
-        />
-      </D4ChoiceLayer>
+      {layer}
     </div>
   );
 }

@@ -2768,11 +2768,10 @@ const BoardDealCard = memo(function BoardDealCard({
         selectionMode={selectionMode}
         onToggleSelect={handleToggleSelect}
         tagsAddSlot={
-          <TagsPopover
+          <DealTagsD4
+            board
             dealId={dealId}
             currentTags={allTags}
-            pipelineId={pipelineId}
-            statusFilter={statusFilter}
             trigger={<DealCardD4TagsTrigger hasTags={allTags.length > 0} />}
           />
         }
