@@ -46,25 +46,28 @@ afterEach(() => {
 });
 
 describe("Configurações › App Mobile na nova interface", () => {
-  it("enquanto carrega, avisa e deixa o salvar desligado", async () => {
+  it("enquanto carrega, avisa e não oferece salvar", async () => {
     let liberar!: (r: Response) => void;
     responderGet = () => new Promise((ok) => { liberar = ok; });
     abrir();
     expect(screen.getByRole("status").textContent).toContain("Carregando o layout salvo…");
-    expect(botao("Salvar layout").disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: /Salvar/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Restaurar padrão" })).toBeNull();
     await act(async () => liberar(json(SALVO)));
     await screen.findByRole("button", { name: "Restaurar padrão" });
-    expect(screen.queryByRole("button", { name: "Salvar layout" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Salvar" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Salvar/ })).toBeNull();
+    // Só as pontas da lista têm seta desligada.
+    expect(botao("Mover Inbox para cima").disabled).toBe(true);
+    expect(botao("Mover Inbox para baixo").disabled).toBe(false);
+    expect(botao("Mover Relatórios para baixo").disabled).toBe(false);
+    expect(botao("Mover Chat para baixo").disabled).toBe(true);
   });
 
   it("se falhar, não salva e deixa tentar de novo", async () => {
     responderGet = async () => json({}, 500);
     abrir();
     expect((await screen.findByRole("alert")).textContent).toContain("Não foi possível carregar o layout salvo");
-    expect(botao("Salvar layout").disabled).toBe(true);
-    fireEvent.click(botao("Salvar layout"));
+    expect(screen.queryByRole("button", { name: /Salvar/ })).toBeNull();
     expect(puts()).toHaveLength(0);
     responderGet = async () => json(SALVO);
     fireEvent.click(botao("Tentar de novo"));

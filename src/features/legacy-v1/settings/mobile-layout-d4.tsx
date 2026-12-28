@@ -67,31 +67,26 @@ export function MobileLayoutD4({
   const count = nav.length;
   if (status !== "ready") {
     return (
-      <div className="d4-s1-mob">
-        <div className="d4-s1-stack">
-          <D4SettingsCard icon={IconLayoutNavbar} title="Barra inferior do app">
-            {status === "loading" ? (
-              <div role="status">
-                <D4State kind="loading" title="Carregando o layout salvo…" headingLevel={3} />
-              </div>
-            ) : (
-              <D4State
-                kind="error"
-                title="Não foi possível carregar o layout salvo"
-                text="Para não apagar o que já estava configurado, só dá para salvar depois que ele carregar. Verifique a conexão e tente de novo."
-                headingLevel={3}
-                actions={
-                  <button type="button" className="d4-btn d4-btn-primary d4-s1-retry" onClick={onRetry} disabled={retrying}>
-                    Tentar de novo
-                  </button>
-                }
-              />
-            )}
-          </D4SettingsCard>
-          <button type="button" className="d4-btn d4-btn-primary d4-s1-save" disabled>
-            Salvar layout
-          </button>
-        </div>
+      <div className="d4-s1-stack">
+        <D4SettingsCard icon={IconLayoutNavbar} title="Barra inferior do app">
+          {status === "loading" ? (
+            <div role="status">
+              <D4State kind="loading" title="Carregando o layout salvo…" headingLevel={3} />
+            </div>
+          ) : (
+            <D4State
+              kind="error"
+              title="Não foi possível carregar o layout salvo"
+              text="Para não apagar o que já estava configurado, só dá para salvar depois que ele carregar. Verifique a conexão e tente de novo."
+              headingLevel={3}
+              actions={
+                <button type="button" className="d4-btn d4-btn-primary d4-s1-retry" onClick={onRetry} disabled={retrying}>
+                  Tentar de novo
+                </button>
+              }
+            />
+          )}
+        </D4SettingsCard>
       </div>
     );
   }
