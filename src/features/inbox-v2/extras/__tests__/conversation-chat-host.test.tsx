@@ -898,6 +898,11 @@ vi.mock("../conversation-resolve-button", () => ({
     <span data-testid="d4-resolve" data-variant={props.variant} data-resolved={String(!!props.isResolved)} />
   ),
 }));
+vi.mock("../composer-automations-d4", () => ({
+  ComposerAutomationsButtonD4: (p: any) => (
+    <span data-testid="d4-automations" data-head={String(p.head)} data-contact={p.contactId} />
+  ),
+}));
 vi.mock("../composer/signature-menu-row", () => ({
   SignatureMenuRow: (props: any) => <span data-testid="d4-signature">{props.agentName}</span>,
 }));
@@ -951,6 +956,26 @@ describe("ConversationChatHost — nova interface (D4) na página do negócio", 
     render(<div data-testid="sub3">{area.d4.sub}</div>);
     expect(screen.getByTestId("sub3").querySelector(".d4-channel-chip")).toBeTruthy();
     expect(screen.getByTestId("sub3").textContent).not.toContain("Nº 42");
+  });
+
+  it("d4 + ui-d4 (página do negócio): no celular o cabeçalho ganha as automações; no computador, não", () => {
+    document.documentElement.classList.add("ui-d4");
+    renderHost({ d4: true, d4HeadInline: true });
+    expect(screen.queryByTestId("d4-automations")).toBeNull();
+    cleanup();
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("max-width: 767px"),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    try {
+      renderHost({ d4: true, d4HeadInline: true });
+      expect(screen.getByTestId("d4-automations").dataset.head).toBe("true");
+      expect(screen.getByTestId("d4-resolve")).toBeTruthy();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("d4 + ui-d4: sem o botão flutuante de ligar (Ligar fica nas ações rápidas da ficha)", () => {

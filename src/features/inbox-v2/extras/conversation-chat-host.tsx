@@ -39,6 +39,7 @@ import { toast } from "sonner";
 import { ChatArea } from "@/components/crm/chat-area";
 import { D4ChannelChip } from "@/components/crm/d4";
 import { RequirePermission } from "@/components/auth/require-permission";
+import { useIsMobile } from "@/hooks/use-media-query";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { FavoritesPanel } from "@/components/crm/favorites-panel";
 import type { Message as BubbleMessage } from "@/components/crm/message-bubble";
@@ -89,6 +90,7 @@ import { DealCallButton } from "@/features/softphone/components/deal-call-button
 import { isSessionClosedError, SESSION_CLOSED_TOAST } from "./channel-switch-confirm";
 import { AssigneePopover } from "./assignee-popover";
 import { Composer } from "./composer";
+import { ComposerAutomationsButtonD4 } from "./composer-automations-d4";
 import { SignatureMenuRow } from "./composer/signature-menu-row";
 import { ConversationResolveButton } from "./conversation-resolve-button";
 import { ConversationActionsMenu } from "./conversation-actions-menu";
@@ -668,6 +670,7 @@ export function ConversationChatHost({
   );
 
   const d4Ui = useUiD4Active() && d4;
+  const isMobile = useIsMobile();
   // D4: linha abaixo do nome no cabeçalho (protótipo `.ix-head`): canal e Nº.
   const d4Head = d4Ui
     ? {
@@ -733,6 +736,17 @@ export function ConversationChatHost({
           disabled={sending}
         />
       )}
+      {/* Protótipo (d4-b.js, `cvTools`): no celular a engrenagem das automações fica no cabeçalho,
+          porque sai do campo de mensagem. */}
+      {d4HeadInline && isMobile && contactId ? (
+        <ComposerAutomationsButtonD4
+          head
+          contactId={contactId}
+          contactName={contactName}
+          conversationId={conversationId}
+          dealId={dealId ?? null}
+        />
+      ) : null}
     </>
   ) : null;
 
