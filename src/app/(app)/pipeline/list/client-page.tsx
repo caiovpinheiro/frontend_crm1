@@ -88,7 +88,6 @@ import {
 } from "@/features/pipeline-v2/hooks";
 import { toDealListRow } from "@/features/pipeline-v2/adapters";
 import { stagesForList } from "@/features/pipeline-v2/list-stages";
-import { ExportDealsDialogD4, ImportDealsDialogD4 } from "@/features/pipeline-v2/deals-import-export-d4";
 import {
   ExportPanel,
   ImportPanel,
@@ -976,7 +975,7 @@ function DealDuplicatesSheet({
 
 // ── Import / Export ──────────────────────────────────────────────────────────
 
-export function ImportExportModal({
+function ImportExportModal({
   activeTab,
   onClose,
   bump,
@@ -988,15 +987,6 @@ export function ImportExportModal({
   /** Funil + filtros ativos: habilita "exportar só a base filtrada". */
   exportScope?: ExportScope;
 }) {
-  const d4 = useUiD4Active();
-  // Nova interface: as mesmas janelas de importar e exportar negócios do Kanban.
-  if (d4) {
-    return activeTab === "import" ? (
-      <ImportDealsDialogD4 pipelineId={exportScope?.pipelineId} onClose={onClose} onDone={bump} />
-    ) : (
-      <ExportDealsDialogD4 scope={exportScope} onClose={onClose} />
-    );
-  }
   return (
     <div
       className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-black/25 px-4 py-4 backdrop-blur-[2px] sm:px-6 sm:py-6"

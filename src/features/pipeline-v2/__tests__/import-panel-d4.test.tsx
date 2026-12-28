@@ -105,4 +105,19 @@ describe("ImportPanel na nova interface", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Fechar" }));
     expect(onClose).toHaveBeenCalledOnce();
   });
+
+  it("negócios (Lista e Sales Hub) segue no painel clássico, mesmo com a nova interface", async () => {
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <ImportPanel fixedEntity="deals" onDone={() => {}} />
+      </QueryClientProvider>,
+    );
+    expect(document.querySelector(".d4-imp")).toBeNull();
+    expect(screen.getByText("Arraste o arquivo aqui")).toBeTruthy();
+    choose("");
+    await waitFor(() => expect(h.toastError).toHaveBeenCalledWith("Arquivo vazio ou sem cabeçalho."));
+    choose("Título\nAcme");
+    await screen.findByText("Configurações de Importação");
+    expect(document.querySelector(".d4-imp")).toBeNull();
+  });
 });

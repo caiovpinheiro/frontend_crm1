@@ -670,13 +670,15 @@ export function ImportPanel({
    */
   fixedEntity?: ImportEntity;
 }) {
-  const d4 = useUiD4Active();
+  const d4Active = useUiD4Active();
   // Só a nova interface: etapa "Revisar" antes de enviar, erro de leitura e de mapeamento na própria janela.
   const [reviewing, setReviewing] = React.useState(false);
   const [readError, setReadError] = React.useState<{ name: string; message: string } | null>(null);
   const [triedReview, setTriedReview] = React.useState(false);
   const requestClose = React.useContext(DialogContext)?.requestClose;
   const [entity, setEntity] = React.useState<ImportEntity>(fixedEntity ?? "contacts");
+  // Negócios (Lista e Sales Hub) segue no painel de sempre nas duas interfaces.
+  const d4 = d4Active && entity !== "deals";
 
   // Estado do fluxo (independente por aba)
   const [step, setStep] = React.useState<ImportStep>("upload");
@@ -1094,7 +1096,6 @@ export function ImportPanel({
     />
   );
 
-  // Na D4, negócios usa `ImportDealsDialogD4`.
   if (d4 && entity !== "deals") {
     return (
       <>
