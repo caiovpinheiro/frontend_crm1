@@ -234,7 +234,7 @@ export function OrganizationDetailD4(p: OrganizationDetailD4Props) {
           <ul className="d4-k1-od-rows">
             {p.activeUsers.map((u) => (
               <li key={u.id}>
-                <D4Avatar name={u.name} seed={u.id} size="sm" />
+                <D4Avatar name={u.name} size="sm" />
                 <div className="d4-k1-od-who">
                   <strong>{u.name}</strong>
                   <span className="d4-k1-bi-meta">{u.email}</span>
