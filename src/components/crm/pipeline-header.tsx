@@ -13,7 +13,10 @@ import {
   IconCircleCheck,
   IconCircleX,
   IconGridDots,
+  IconLayoutKanban,
+  IconList,
   IconPlus,
+  IconRoute,
 } from "@tabler/icons-react"
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 
@@ -30,6 +33,9 @@ const VIEW_OPTIONS = [
   { key: "flow" as const, label: "Flow", icon: MessagesSquare },
   { key: "list" as const, label: "Lista", icon: List },
 ]
+
+/** Nova interface (D4): os ícones do protótipo (layout-kanban, route, list). */
+const VIEW_ICONS_D4 = { kanban: IconLayoutKanban, flow: IconRoute, list: IconList }
 
 interface PipelineHeaderProps {
   activeTab?: TabId
@@ -237,7 +243,9 @@ export function PipelineHeader({
         }
         modes={
           <div className="d4-seg d4-pipe-views" role="group" aria-label="Visão do funil" data-tour="pipeline-views">
-            {VIEW_OPTIONS.map(({ key, label, icon: Icon }) => (
+            {VIEW_OPTIONS.map(({ key, label }) => {
+              const Icon = VIEW_ICONS_D4[key]
+              return (
               <D4Tip key={key} label={label}>
                 <button
                   type="button"
@@ -249,7 +257,8 @@ export function PipelineHeader({
                   <span>{label}</span>
                 </button>
               </D4Tip>
-            ))}
+              )
+            })}
           </div>
         }
         // Protótipo (pipeHead): busca global, "Novo negócio" e, por último, o ⋯.
