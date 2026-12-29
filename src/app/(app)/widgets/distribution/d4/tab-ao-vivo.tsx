@@ -45,7 +45,7 @@ import {
   num,
   waitLabel,
 } from "./dist-parts";
-import { QueueRowActions, useQueueActions } from "./queue-actions";
+import { QueueActionsPending, QueueRowActions } from "./queue-actions";
 import type { DistTabContext } from "./tabs";
 import { useNow } from "./use-now";
 
@@ -219,7 +219,6 @@ function Kpis({ ctx, now }: { ctx: DistTabContext; now: number }) {
 
 function QueueCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number; deptFilter: string | null }) {
   const retry = useRetryPending();
-  const actions = useQueueActions(ctx.responsibles);
   // Paginação por cursor, como na clássica: a página 1 vem do casco; as seguintes são buscadas aqui.
   const [cursors, setCursors] = useState<(string | null)[]>([null]);
   const [page, setPage] = useState(1);
@@ -273,6 +272,7 @@ function QueueCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number;
         </h2>
         {total !== undefined ? <span className="d4-count">{num(total)}</span> : null}
         <div className="d4-scard-acts">
+          {items.length > 0 ? <QueueActionsPending /> : null}
           <button type="button" className="d4-btn d4-btn-field" aria-disabled={!canRetry} onClick={doRetry}>
             <IconRefresh aria-hidden />
             <span>{retry.isPending ? "Reprocessando…" : "Reprocessar agora"}</span>
@@ -342,7 +342,7 @@ function QueueCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number;
                     <D4Badge tone={tone} icon={<IconClock aria-hidden />}>
                       Esperando {waitLabel(q.waitingMin)}
                     </D4Badge>
-                    <QueueRowActions row={{ p, q }} actions={actions} />
+                    <QueueRowActions p={p} q={q} />
                   </div>
                 </li>
               );
@@ -367,7 +367,6 @@ function QueueCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number;
           ) : null}
         </>
       )}
-      {actions.dialogs}
     </section>
   );
 }
