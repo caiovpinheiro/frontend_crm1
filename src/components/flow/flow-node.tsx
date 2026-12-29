@@ -41,6 +41,7 @@ import {
 } from "@/components/automations/editor-data"
 import { useTriggerNameLookup } from "@/components/automations/trigger-config-fields"
 import { summarizeTriggerConfig } from "@/lib/automation-workflow"
+import { businessHoursText, drawnRouteD4 } from "@/lib/flow-d4-labels"
 import { useLogs } from "./logs-context"
 import { D4_STEP_ICONS } from "@/components/automations/step-icon-d4"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
@@ -270,7 +271,9 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
   }, [isTemplateCard, tplName, tplDetail, id])
   const preview = isTriggerCard
     ? summarizeTriggerConfig(String(d.triggerType ?? ""), d.config ?? {}, nameLookup)
-    : cardPreview(d, nameLookup)
+    : d4 && stepType === "business_hours"
+      ? businessHoursText(d.config)
+      : cardPreview(d, nameLookup)
   const isFinish = family === "finish"
 
   useLayoutEffect(() => {
@@ -538,7 +541,8 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
         stepType === "tabulate_conversation" ||
         stepType === "ask_ai_agent" ||
         stepType === "transfer_to_ai_agent" ||
-        stepType === "execute_distribution" ? (
+        stepType === "execute_distribution" ||
+        (d4 && stepType === "business_hours") ? (
           <span className="block break-words leading-relaxed">
             {preview || (
               <span className={d4 ? "d4-fxc-ph" : isMilestone ? "text-white/50" : "text-muted-foreground/50"}>
@@ -633,7 +637,8 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
               </span>
             </div>
           )}
-          {d.outputs.map((o, i) => {
+          {d.outputs.map((stored, i) => {
+            const o = d4 ? { ...stored, kind: drawnRouteD4(stepType, stored) } : stored
             const responseCount = d.outputs.filter((x) => x.kind === "response").length
             const maxChoices = 10
             const showAdd =
