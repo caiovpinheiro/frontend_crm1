@@ -2,8 +2,6 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { apiUrl } from "@/lib/api";
-import { isPageMockMode, shouldAutoDemoEmpty } from "@/lib/page-mock-mode";
-import { MOCK_ACTIVITY_STATS } from "./mock-stats";
 
 export type ActivityStatsActorKey =
   | "HUMAN"
@@ -64,8 +62,11 @@ export class ActivityStatsError extends Error {
   }
 }
 
-/** Chave e chamada de `/api/activity-feed/stats`; falha vira erro. */
-function statsRequest(range?: ActivityStatsRange) {
+/**
+ * `/api/activity-feed/stats` (Logs › Estatísticas e cards de evento do
+ * Dashboard): só o que a API devolve; falha vira erro.
+ */
+export function useActivityStats(enabled: boolean = true, range?: ActivityStatsRange) {
   const dateFrom = range?.dateFrom;
   const dateTo = range?.dateTo;
   const period = range?.period;
@@ -73,14 +74,15 @@ function statsRequest(range?: ActivityStatsRange) {
   const startDate = custom ? range?.startDate : undefined;
   const endDate = custom ? range?.endDate : undefined;
 
-  return {
-    hasFilters: Boolean(dateFrom || dateTo || period),
-    key: [
+  return useQuery<ActivityStats>({
+    queryKey: [
+      "activity-feed-stats",
       dateFrom ?? null,
       dateTo ?? null,
       ...(period ? [period, startDate ?? null, endDate ?? null] : []),
     ],
-    fetchStats: async (): Promise<ActivityStats> => {
+    enabled,
+    queryFn: async () => {
       const sp = new URLSearchParams();
       if (dateFrom) sp.set("dateFrom", dateFrom);
       if (dateTo) sp.set("dateTo", dateTo);
@@ -97,46 +99,6 @@ function statsRequest(range?: ActivityStatsRange) {
       // Resposta sem os totais é falha, não "sem dados".
       if (typeof data?.totals?.total !== "number") throw new ActivityStatsError(res.status);
       return data;
-    },
-  };
-}
-
-/** Tela de Logs: só o que a API devolve, sem números de exemplo. */
-export function useLogsActivityStats(enabled: boolean = true, range?: ActivityStatsRange) {
-  const { key, fetchStats } = statsRequest(range);
-  return useQuery<ActivityStats>({
-    queryKey: ["activity-feed-stats", "logs", ...key],
-    enabled,
-    queryFn: fetchStats,
-    staleTime: 60_000,
-  });
-}
-
-/** Cards de evento do Dashboard (ainda com os números de exemplo de `mock-stats.ts`). */
-export function useActivityStats(enabled: boolean = true, range?: ActivityStatsRange) {
-  const { key, hasFilters, fetchStats } = statsRequest(range);
-  return useQuery<ActivityStats>({
-    queryKey: ["activity-feed-stats", ...key],
-    enabled,
-    queryFn: async () => {
-      if (isPageMockMode()) {
-        return MOCK_ACTIVITY_STATS;
-      }
-      try {
-        const data = await fetchStats();
-        if (
-          shouldAutoDemoEmpty({
-            realCount: data.totals.total,
-            hasFilters,
-            isLoading: false,
-          })
-        ) {
-          return MOCK_ACTIVITY_STATS;
-        }
-        return data;
-      } catch {
-        return MOCK_ACTIVITY_STATS;
-      }
     },
     staleTime: 60_000,
   });

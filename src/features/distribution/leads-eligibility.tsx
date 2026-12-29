@@ -20,6 +20,9 @@ import {
   formLabelClass,
 } from "@/components/ui/form-dialog";
 import { Input } from "@/components/ui/input";
+import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
+import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 import { useLeadsEligibilityOverride } from "./leads-hooks";
@@ -151,6 +154,7 @@ export function EligibilityOverrideDialog({
   onClose: () => void;
 }) {
   const mutation = useLeadsEligibilityOverride();
+  const d4 = useUiD4Active();
   const e = participant?.eligibility;
   // Com liberação/pausa vigente, a ação padrão mantém o tipo; sem, inverte a situação.
   const defaultEligible = e?.override ? e.override.eligible : !e?.eligibleNow;
@@ -178,6 +182,60 @@ export function EligibilityOverrideDialog({
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Não foi possível salvar.");
     }
+  }
+
+  if (d4) {
+    return (
+      <FormDialog
+        open={participant !== null}
+        onOpenChange={(open) => {
+          if (!open && !busy) onClose();
+        }}
+        title={eligible ? `Liberar ${name}` : `Pausar ${name}`}
+        description={
+          eligible
+            ? "Recebe leads a partir de agora até o horário escolhido, mesmo fora do horário do departamento. Depois volta à regra do departamento."
+            : "Para de receber leads a partir de agora até o horário escolhido, mesmo no horário do departamento. Depois volta à regra do departamento."
+        }
+        size="md"
+        busy={busy}
+        footer={
+          <>
+            {e?.override ? (
+              <ButtonGlass type="button" variant="glass" className="d4-btn-p d4-jan-start" disabled={busy} onClick={() => void submit(null)}>
+                Encerrar agora
+              </ButtonGlass>
+            ) : null}
+            <D4FootButtons
+              onCancel={onClose}
+              cancelDisabled={busy}
+              disabled={busy || !valid}
+              onGo={() => void submit({ eligible, until })}
+              go={busy ? "Salvando…" : eligible ? "Liberar" : "Pausar"}
+            />
+          </>
+        }
+      >
+        <div className="d4-cf">
+          <div className="d4-seg d4-jan-seg" role="group" aria-label="Ação">
+            {[
+              { value: true, label: "Liberar (elegível)" },
+              { value: false, label: "Pausar (inelegível)" },
+            ].map((opt) => (
+              <button key={String(opt.value)} type="button" className="d4-seg-item" aria-pressed={eligible === opt.value} disabled={busy} onClick={() => setEligible(opt.value)}>
+                {opt.label}
+              </button>
+            ))}
+          </div>
+          <D4Field
+            label="Até"
+            hint={valid ? `Começa agora e termina ${tomorrow ? "amanhã" : "hoje"} às ${until} (horário de Brasília).` : "Informe o horário de fim."}
+          >
+            <D4Input type="time" value={until} onChange={(ev) => setUntil(ev.target.value)} disabled={busy} />
+          </D4Field>
+        </div>
+      </FormDialog>
+    );
   }
 
   return (

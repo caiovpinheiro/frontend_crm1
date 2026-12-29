@@ -106,7 +106,11 @@ export function D4ChannelChip({
 
 interface D4AvatarProps {
   name?: string | null;
-  /** Semente da cor; por padrão, o nome. */
+  /**
+   * Semente da cor; por padrão, o nome. Pessoa da equipe (usuário do CRM): NÃO
+   * passe, porque o nome é o único dado que toda tela tem e a cor precisa ser a
+   * mesma em todas. Contato, empresa, e-mail, ligação e grupo passam o próprio id.
+   */
   seed?: string | null;
   imageUrl?: string | null;
   size?: D4AvatarSize;

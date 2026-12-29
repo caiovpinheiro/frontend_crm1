@@ -655,7 +655,7 @@ function InboxAnalyticsBodyD4({
                     <tr key={a.userId}>
                       <td data-label="Agente">
                         <span className="d4-k1-an-agent">
-                          <D4Avatar name={a.userName} seed={a.userId} size="sm" />
+                          <D4Avatar name={a.userName} size="sm" />
                           <span>{a.userName}</span>
                         </span>
                       </td>

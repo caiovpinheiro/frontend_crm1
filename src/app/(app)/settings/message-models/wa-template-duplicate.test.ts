@@ -126,6 +126,19 @@ describe("Duplicar template (D4)", () => {
     expect(sentOf(d, "https://meta.exemplo/antigo").components).toEqual(components);
   });
 
+  it("lista as variáveis do cabeçalho antes das do texto, como em Criar template", () => {
+    const components = [
+      // A ordem em que a Meta devolve as partes não muda a lista.
+      { type: "BODY", text: "Vence em {{1}}, {{2}}.", example: { body_text: [["15/12", "Helena"]] } },
+      { type: "HEADER", format: "TEXT", text: "Fatura de {{1}}", example: { header_text: ["dezembro"] } },
+    ];
+    const d = duplicateOf(row(components), "aviso_v2");
+    expect(d.slots.map((s) => s.id)).toEqual(["header::1", "body::1", "body::2"]);
+    expect(d.examples).toEqual({ "header::1": "dezembro", "body::1": "15/12", "body::2": "Helena" });
+    // O que vai para a Meta continua igual.
+    expect(sentOf(d).components).toEqual([components[1], components[0]]);
+  });
+
   it.each([
     ["com aviso e prazo", { add_security_recommendation: true }, [{ type: "FOOTER", code_expiration_minutes: 5 }]],
     ["sem aviso e sem prazo", { add_security_recommendation: false }, []],

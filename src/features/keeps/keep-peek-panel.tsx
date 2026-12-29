@@ -11,12 +11,16 @@ import { CARD_SURFACE_CLASS } from "@/components/crm/sortable-header";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
 import { formDialogCancelClass } from "@/components/ui/form-dialog";
+import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
+import { D4PickSearch } from "@/components/crm/janelas-d4/pick-list";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import { useKeepCategories, useKeepMutations, useKeepNotes } from "./hooks";
 import type { KeepNote, KeepViewMode } from "./types";
@@ -41,6 +45,24 @@ function KeepPeekCard({
   onOpen: (note: KeepNote) => void;
   onFavorite: (note: KeepNote) => void;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    const favLabel = note.favorite ? "Remover dos favoritos" : "Favoritar";
+    return (
+      <div className="d4-jan-item d4-jan-note" data-keep-color={note.color || undefined} data-tour="keeps-peek-card">
+        <button type="button" className="d4-jan-notebtn" onClick={() => onOpen(note)}>
+          <b>{note.title.trim() || "Sem título"}</b>
+          <span>{keepPreviewText(note).trim() || "Nota vazia"}</span>
+        </button>
+        <button type="button" className="d4-jan-icbtn" aria-label={favLabel} title={favLabel} aria-pressed={note.favorite} onClick={() => onFavorite(note)}>
+          <Star className={cn("size-4", note.favorite && "fill-current")} aria-hidden />
+        </button>
+        <button type="button" className="d4-jan-icbtn" aria-label="Copiar texto" title="Copiar texto" data-tour="keeps-peek-copy" onClick={() => void copyKeepPlainText(note)}>
+          <Copy className="size-4" aria-hidden />
+        </button>
+      </div>
+    );
+  }
   return (
     <div
       className={cn(
@@ -103,8 +125,9 @@ function NotesGrid({
   onOpen: (note: KeepNote) => void;
   onFavorite: (note: KeepNote) => void;
 }) {
+  const d4 = useUiD4Active();
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className={d4 ? "d4-jan-stack" : "grid grid-cols-1 gap-3 sm:grid-cols-2"}>
       {notes.map((note) => (
         <KeepPeekCard key={note.id} note={note} onOpen={onOpen} onFavorite={onFavorite} />
       ))}
@@ -113,6 +136,7 @@ function NotesGrid({
 }
 
 export function KeepPeekPanel({ className }: { className?: string }) {
+  const d4 = useUiD4Active();
   const [q, setQ] = useState("");
   const [viewMode, setViewMode] = useState<KeepViewMode>("normal");
   const [open, setOpen] = useState<KeepNote | null>(null);
@@ -163,6 +187,55 @@ export function KeepPeekPanel({ className }: { className?: string }) {
   }
 
   const loading = notesQuery.isLoading || (categoriesMode && categoriesQuery.isLoading);
+
+  if (d4) {
+    return (
+      <div className={cn("d4-jan-keeps", className)} data-tour="keeps-peek">
+        <div data-tour="keeps-peek-search">
+          <D4PickSearch value={q} onChange={setQ} placeholder="Pesquisar notas" label="Pesquisar notas" />
+        </div>
+        <div className="d4-seg d4-jan-seg" role="group" aria-label="Visão" data-tour="keeps-peek-view">
+          {([["normal", "Keeps"], ["categories", "Categorias"]] as const).map(([key, label]) => (
+            <button key={key} type="button" className="d4-seg-item" aria-pressed={viewMode === key} onClick={() => setViewMode(key)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="d4-jan-keeps-list">
+          {loading ? (
+            <div className="d4-jan-empty" role="status">Carregando…</div>
+          ) : items.length === 0 ? (
+            <div className="d4-jan-empty">{q.trim() ? "Nenhuma nota encontrada." : "Nenhuma nota no mural."}</div>
+          ) : categoriesMode ? (
+            categorySections.map((section) => {
+              const isOpen = Boolean(expanded[section.key]);
+              return (
+                <section key={section.key} className="d4-jan-stack">
+                  <button type="button" className="d4-jan-section" aria-expanded={isOpen} onClick={() => toggleSection(section.key)}>
+                    <span className="d4-jan-inline">
+                      <ChevronDown className={cn("size-4", !isOpen && "-rotate-90")} aria-hidden />
+                      {section.label}
+                    </span>
+                    <span className="d4-meta">{section.notes.length}</span>
+                  </button>
+                  {isOpen ? (
+                    section.notes.length === 0 ? (
+                      <p className="d4-meta">Nenhuma nota nesta categoria.</p>
+                    ) : (
+                      <NotesGrid notes={section.notes} onOpen={setOpen} onFavorite={toggleFavorite} />
+                    )
+                  ) : null}
+                </section>
+              );
+            })
+          ) : (
+            <NotesGrid notes={items} onOpen={setOpen} onFavorite={toggleFavorite} />
+          )}
+        </div>
+        <KeepPeekDialog note={open} onClose={() => setOpen(null)} />
+      </div>
+    );
+  }
 
   return (
     <div className={cn("flex h-full min-h-0 flex-col", className)} data-tour="keeps-peek">
@@ -259,6 +332,35 @@ function KeepPeekDialog({ note, onClose }: { note: KeepNote | null; onClose: () 
   async function copyText() {
     if (!note) return;
     await copyKeepPlainText(note);
+  }
+  const d4 = useUiD4Active();
+
+  if (d4) {
+    return (
+      <Dialog
+        open={!!note}
+        onOpenChange={(v) => {
+          if (!v) onClose();
+        }}
+      >
+        <DialogContent size="lg">
+          <DialogHeader>
+            <DialogTitle>{note?.title.trim() || "Nota"}</DialogTitle>
+          </DialogHeader>
+          <DialogClose />
+          <div className="d4-jan-stack">
+            {images.map((img) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={img.id} src={img.url} alt="" className="d4-jan-noteimg" />
+            ))}
+            <p className="d4-jan-notetext">{note ? keepPreviewText(note).trim() || "Nota vazia" : "Nota vazia"}</p>
+          </div>
+          <DialogFooter>
+            <D4FootButtons cancel="Fechar" onCancel={onClose} onGo={() => void copyText()} icon={<Copy className="size-4" aria-hidden />} go="Copiar texto" />
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
   }
 
   return (

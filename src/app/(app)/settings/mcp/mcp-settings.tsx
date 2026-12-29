@@ -8,6 +8,7 @@ import {
   IconPencil,
   IconPlugConnected,
   IconPlugConnectedX,
+  IconPlugOff,
   IconShieldLock,
   IconTrash,
 } from "@tabler/icons-react";
@@ -28,8 +29,21 @@ import {
   formDialogPrimaryClass,
 } from "@/components/ui/form-dialog";
 import { Switch } from "@/components/ui/switch";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { apiFetch, parseApiResponse } from "@/lib/api";
+import { d4ErrorText } from "@/lib/d4-error-text";
 import { cn } from "@/lib/utils";
+
+import {
+  McpAdminD4,
+  McpConnectD4,
+  McpConnectionsD4,
+  McpHistoryD4,
+  McpLoadErrorD4,
+  McpLoadingD4,
+  McpScopesD4,
+  McpStatusD4,
+} from "./mcp-d4";
 
 type ScopeInfo = { id: string; label: string; description: string };
 
@@ -137,12 +151,18 @@ async function api<T>(path: string, init?: RequestInit, fallback = "Erro na requ
   return parseApiResponse<T>(await apiFetch(path, init), fallback);
 }
 
+/** 403: a nova interface mostra "sem acesso" no lugar de erro. */
+function isForbidden(e: unknown): boolean {
+  return (e as { status?: unknown } | null)?.status === 403;
+}
+
 function jsonInit(method: string, body: unknown): RequestInit {
   return { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
 }
 
 export default function McpSettings() {
   const qc = useQueryClient();
+  const d4 = useUiD4Active();
   const settings = useQuery({
     queryKey: ["mcp-settings"],
     queryFn: () => api<McpSettingsResponse>("/api/settings/mcp", undefined, "Erro ao carregar a integração."),
@@ -155,13 +175,23 @@ export default function McpSettings() {
       toast.success("Configuração salva");
       void qc.invalidateQueries({ queryKey: ["mcp-settings"] });
     },
-    onError: (e) => toast.error((e as Error).message),
+    onError: (e) => toast.error(d4 ? d4ErrorText((e as Error).message) : (e as Error).message),
   });
 
   if (settings.isLoading) {
+    if (d4) return <McpLoadingD4 />;
     return <p className="py-10 text-center text-sm text-muted-foreground">Carregando…</p>;
   }
   if (settings.isError || !settings.data) {
+    if (d4) {
+      return (
+        <McpLoadErrorD4
+          message={d4ErrorText((settings.error as Error | null)?.message)}
+          denied={isForbidden(settings.error)}
+          onRetry={() => void settings.refetch()}
+        />
+      );
+    }
     return (
       <div className={cn(CARD_SURFACE_CLASS, "p-6 text-sm text-destructive")}>
         {(settings.error as Error | null)?.message ?? "Erro ao carregar a integração."}
@@ -171,7 +201,7 @@ export default function McpSettings() {
   const data = settings.data;
 
   return (
-    <div className="space-y-6">
+    <div className={d4 ? "flex min-w-0 flex-col gap-4" : "space-y-6"}>
       <StatusSection data={data} />
       <ConnectSection data={data} />
       {data.canManage ? (
@@ -197,6 +227,30 @@ function SectionTitle({ icon, title, description }: { icon: React.ReactNode; tit
 
 function StatusSection({ data }: { data: McpSettingsResponse }) {
   const enabled = data.config.enabled;
+  const d4 = useUiD4Active();
+  if (d4) {
+    const st = data.status;
+    return (
+      <McpStatusD4
+        enabled={enabled}
+        stats={
+          st
+            ? {
+                connections: st.activeConnections.toLocaleString("pt-BR"),
+                calls: st.calls24h.toLocaleString("pt-BR"),
+                errors: st.errors24h.toLocaleString("pt-BR"),
+                lastCall: fmt(st.lastCallAt),
+              }
+            : null
+        }
+        lastError={
+          st?.lastError
+            ? `Último erro: ${TOOL_LABEL[st.lastError.tool] ?? st.lastError.tool} em ${fmt(st.lastError.createdAt)}${st.lastError.errorCode === "timeout" ? " (tempo esgotado)" : ""}.`
+            : null
+        }
+      />
+    );
+  }
   return (
     <section>
       <div className={cn(CARD_SURFACE_CLASS, "flex flex-wrap items-center gap-3 p-4")}>
@@ -239,7 +293,7 @@ function StatusSection({ data }: { data: McpSettingsResponse }) {
   );
 }
 
-const CLIENT_GUIDES: { id: string; label: string; steps: (url: string) => React.ReactNode[] }[] = [
+const CLIENT_GUIDES: { id: string; label: string; steps: (url: string, d4?: boolean) => React.ReactNode[] }[] = [
   {
     id: "chatgpt",
     label: "ChatGPT",
@@ -262,9 +316,9 @@ const CLIENT_GUIDES: { id: string; label: string; steps: (url: string) => React.
   {
     id: "outros",
     label: "Cursor e outros",
-    steps: (url) => [
-      <>Adicione um servidor MCP remoto (HTTP) com a URL acima. No Cursor, em <code className="rounded bg-muted px-1">mcp.json</code>:</>,
-      <pre key="cfg" className="overflow-x-auto rounded-lg bg-muted p-3 text-xs">{`{\n  "mcpServers": {\n    "bwipo-crm": { "url": "${url}" }\n  }\n}`}</pre>,
+    steps: (url, d4) => [
+      <>{d4 ? "Adicione uma conexão MCP remota (HTTP)" : "Adicione um servidor MCP remoto (HTTP)"} com a URL acima. No Cursor, em <code className="rounded bg-muted px-1">mcp.json</code>:</>,
+      <pre key="cfg" className="d4-s2-code overflow-x-auto rounded-lg bg-muted p-3 text-xs">{`{\n  "mcpServers": {\n    "bwipo-crm": { "url": "${url}" }\n  }\n}`}</pre>,
       <>Na primeira conexão o cliente abre o navegador para você entrar no CRM e autorizar.</>,
     ],
   },
@@ -273,6 +327,34 @@ const CLIENT_GUIDES: { id: string; label: string; steps: (url: string) => React.
 function ConnectSection({ data }: { data: McpSettingsResponse }) {
   const [guide, setGuide] = useState(CLIENT_GUIDES[0].id);
   const current = CLIENT_GUIDES.find((g) => g.id === guide) ?? CLIENT_GUIDES[0];
+  const d4 = useUiD4Active();
+  if (d4) {
+    const url = data.connectionUrl ?? "";
+    return (
+      <McpConnectD4
+        missingUrl={
+          url
+            ? null
+            : data.canManage
+              ? "Fale com o suporte. Sem esse endereço, os assistentes não conseguem se conectar."
+              : "Peça a um administrador para concluir a configuração da integração."
+        }
+        url={url}
+        blockedReason={
+          data.canConnect ? null : (REASON_TEXT[data.cannotConnectReason ?? ""] ?? "Você ainda não pode conectar assistentes.")
+        }
+        guides={CLIENT_GUIDES.map((g) => ({ id: g.id, label: g.label, steps: g.steps(url, true) }))}
+        guide={guide}
+        onGuide={setGuide}
+        onCopy={() =>
+          void navigator.clipboard.writeText(url).then(
+            () => toast.success("URL copiada"),
+            () => toast.error("Falha ao copiar"),
+          )
+        }
+      />
+    );
+  }
   if (!data.connectionUrl) {
     return (
       <section>
@@ -441,6 +523,19 @@ function AdminSection({
   onSave: (patch: Partial<McpSettingsResponse["config"]>) => void;
 }) {
   const cfg = data.config;
+  const d4 = useUiD4Active();
+  if (d4) {
+    return (
+      <McpAdminD4
+        cfg={cfg}
+        saving={saving}
+        scopes={data.scopes}
+        fields={data.customFields ?? []}
+        entityLabel={ENTITY_LABEL}
+        onSave={onSave}
+      />
+    );
+  }
   return (
     <section>
       <SectionTitle
@@ -555,6 +650,7 @@ function ConnectionsSection({ data }: { data: McpSettingsResponse }) {
   const [editing, setEditing] = useState<Connection | null>(null);
   const [draft, setDraft] = useState<string[]>([]);
   const { confirm, dialog } = useConfirm();
+  const d4 = useUiD4Active();
   const scopeLabel = new Map(data.scopes.map((s) => [s.id, s.label]));
 
   const list = useQuery({
@@ -580,13 +676,24 @@ function ConnectionsSection({ data }: { data: McpSettingsResponse }) {
       setEditing(null);
       refresh();
     },
-    onError: (e) => toast.error((e as Error).message),
+    onError: (e) => toast.error(d4 ? d4ErrorText((e as Error).message) : (e as Error).message),
   });
 
   const revoke = (c: Connection) =>
     void confirm({
       title: "Revogar conexão?",
-      description: `${c.clientName} perde o acesso ao CRM imediatamente. Para usar de novo, será preciso conectar e autorizar outra vez.`,
+      description: d4
+        ? [c.clientName, c.redirectHost].filter(Boolean).join(" · ")
+        : `${c.clientName} perde o acesso ao CRM imediatamente. Para usar de novo, será preciso conectar e autorizar outra vez.`,
+      ...(d4
+        ? {
+            icon: <IconPlugOff size={24} stroke={2} />,
+            consequences: [
+              `${c.clientName} perde o acesso ao CRM imediatamente.`,
+              "Para usar de novo, será preciso conectar e autorizar outra vez.",
+            ],
+          }
+        : {}),
       confirmLabel: "Revogar",
       pendingLabel: "Revogando…",
       destructive: true,
@@ -596,13 +703,87 @@ function ConnectionsSection({ data }: { data: McpSettingsResponse }) {
           toast.success("Conexão revogada");
           refresh();
         } catch (e) {
-          toast.error((e as Error).message);
+          toast.error(d4 ? d4ErrorText((e as Error).message) : (e as Error).message);
           throw e;
         }
       },
     });
 
   const items = list.data?.items ?? [];
+
+  const startEdit = (c: Connection) => {
+    setEditing(c);
+    setDraft(c.scopes);
+  };
+
+  if (d4) {
+    return (
+      <>
+        <McpConnectionsD4
+          rows={items.map((c) => ({
+            id: c.id,
+            name: c.clientName,
+            host: c.redirectHost,
+            user: showAll ? c.user.name || c.user.email : null,
+            recentError: Boolean(c.lastError),
+            scopes: c.scopes.map((s) => scopeLabel.get(s) ?? s),
+            createdAt: fmt(c.createdAt),
+            lastUsedAt: fmt(c.lastUsedAt),
+          }))}
+          loading={list.isLoading}
+          error={list.isError ? d4ErrorText((list.error as Error).message) : null}
+          denied={isForbidden(list.error)}
+          onRetry={() => void list.refetch()}
+          canManage={data.canManage}
+          showAll={showAll}
+          onShowAll={setShowAll}
+          onEdit={(id) => {
+            const c = items.find((x) => x.id === id);
+            if (c) startEdit(c);
+          }}
+          onRevoke={(id) => {
+            const c = items.find((x) => x.id === id);
+            if (c) revoke(c);
+          }}
+        />
+        <FormDialog
+          open={Boolean(editing)}
+          onOpenChange={(o) => {
+            if (!o) setEditing(null);
+          }}
+          busy={updateScopes.isPending}
+          title="Permissões da conexão"
+          description="Reduza o que este assistente pode consultar. Para ampliar, conecte de novo pelo assistente."
+          footer={
+            <>
+              <ButtonGlass variant="glass" className="d4-btn-p" data-d4-role="cancel" onClick={() => setEditing(null)}>
+                Cancelar
+              </ButtonGlass>
+              <ButtonGlass
+                variant="primary"
+                className="d4-btn-p"
+                disabled={draft.length === 0 || updateScopes.isPending}
+                onClick={() => editing && updateScopes.mutate({ id: editing.id, scopes: draft })}
+              >
+                {updateScopes.isPending ? "Salvando…" : "Salvar"}
+              </ButtonGlass>
+            </>
+          }
+        >
+          {editing ? (
+            <McpScopesD4
+              legend="Dados que este assistente pode consultar"
+              scopes={data.scopes.filter((s) => editing.consentedScopes.includes(s.id))}
+              value={draft}
+              onChange={setDraft}
+            />
+          ) : null}
+        </FormDialog>
+        {dialog}
+      </>
+    );
+  }
+
   return (
     <section>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
@@ -732,6 +913,45 @@ function HistorySection({ canManage }: { canManage: boolean }) {
     getNextPageParam: (last) => last.nextCursor,
   });
   const items = history.data?.pages.flatMap((p) => p.items) ?? [];
+  const d4 = useUiD4Active();
+
+  if (d4) {
+    return (
+      <McpHistoryD4
+        rows={items.map((it) => {
+          const badge = STATUS_BADGE[it.status] ?? { label: it.status, variant: "muted" as const };
+          const count =
+            it.resultCount !== null
+              ? `${it.resultCount.toLocaleString("pt-BR")} ${it.resultCount === 1 ? "resultado" : "resultados"}`
+              : "";
+          // Situação desconhecida com código de erro: "Erro" na tela; o código vai ao lado.
+          const unknown = !STATUS_BADGE[it.status] && Boolean(it.errorCode);
+          return {
+            id: it.id,
+            when: fmt(it.createdAt),
+            tool: TOOL_LABEL[it.tool] ?? it.tool,
+            who: [it.clientName, showAll ? it.userName : null].filter(Boolean).join(" · "),
+            result: [count, it.durationMs !== null ? `${it.durationMs.toLocaleString("pt-BR")} ms` : ""].filter(Boolean).join(" · "),
+            status: {
+              label: unknown ? "Erro" : badge.label,
+              tone: unknown || badge.variant === "destructive" ? ("danger" as const) : badge.variant === "muted" ? ("neutral" as const) : badge.variant,
+            },
+            errorCode: it.errorCode,
+          };
+        })}
+        loading={history.isLoading}
+        error={history.isError ? d4ErrorText((history.error as Error).message) : null}
+        denied={isForbidden(history.error)}
+        onRetry={() => void history.refetch()}
+        canManage={canManage}
+        showAll={showAll}
+        onShowAll={setShowAll}
+        hasMore={Boolean(history.hasNextPage)}
+        loadingMore={history.isFetchingNextPage}
+        onMore={() => void history.fetchNextPage()}
+      />
+    );
+  }
 
   return (
     <section>

@@ -25,7 +25,6 @@ import { IdentityAvatar } from "@/components/crm/identity-avatar";
 import { PageActionsMenu } from "@/components/crm/page-toolbar";
 import { SearchFilterBar } from "@/components/crm/search-filter-bar";
 import { SectionHeader } from "@/components/crm/section-header";
-import { useConfirm } from "@/components/ui/confirm-dialog";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { useMobileChatChrome } from "@/hooks/use-mobile-chat-chrome";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
@@ -988,16 +987,11 @@ export default function InboxRefatorado() {
     }
   }, [selected, selectedEmailId, selectedFolder, runBulk]);
 
-  // Só na D4: excluir em "Excluídos" apaga para sempre, então pede confirmação (modelo 1, botão vermelho).
-  // A clássica continua apagando direto.
-  const { confirm: confirmD4, dialog: confirmD4Dialog } = useConfirm();
+  // Só na D4: em "Excluídos" não há exclusão definitiva (o e-mail só volta para a mesma pasta), então não faz nada.
   const handleTrashD4 = useCallback(async () => {
-    if (selectedFolder === "TRASH") {
-      const ok = await confirmD4({ title: "Excluir para sempre?", description: "Não dá para desfazer.", confirmLabel: "Excluir", destructive: true });
-      if (!ok) return;
-    }
+    if (selectedFolder === "TRASH") return;
     await handleTrash();
-  }, [selectedFolder, confirmD4, handleTrash]);
+  }, [selectedFolder, handleTrash]);
 
   const handleArchive = useCallback(async () => {
     const ids = selected.length > 0 ? selected : selectedEmailId ? [selectedEmailId] : [];
@@ -1154,7 +1148,6 @@ export default function InboxRefatorado() {
           onSent={handleSent}
         />
         {rulesModal}
-        {confirmD4Dialog}
       </>
     );
   }

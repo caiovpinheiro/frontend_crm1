@@ -10,13 +10,21 @@
  *  - Custom fields de negócio (quando o usuário tem acesso às definições).
  */
 
+import { D4Pend } from "@/components/crm/janelas-d4/pend";
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { IconForms } from "@tabler/icons-react";
 import { Briefcase } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { DropdownGlass } from "@/components/crm/dropdown-glass";
+import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
+import { D4Section } from "@/components/crm/d4/d4-field-controls";
+import { D4Select } from "@/components/crm/d4/d4-select";
+import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
+import { D4PickList, D4PickSearch } from "@/components/crm/janelas-d4/pick-list";
 import { InputGlass } from "@/components/crm/input-glass";
 import {
   FormDialog,
@@ -33,6 +41,8 @@ import { cn } from "@/lib/utils";
 import { apiUrl } from "@/lib/api";
 import { normalizePhone } from "@/lib/phone";
 import { useCreateDeal, useTeamUsers } from "@/features/pipeline-v2/hooks";
+import { useCan } from "@/hooks/use-my-permissions";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import type { StatusFilter } from "@/features/pipeline-v2/api";
 import { useContacts, useCreateContact } from "@/features/directory-v2/hooks";
 
@@ -55,6 +65,26 @@ interface DealFieldDef {
   type: string;
   options?: string[];
   required?: boolean;
+}
+
+/**
+ * Linha final da janela. Só a nova interface monta: a permissão não é consultada na clássica.
+ * Com o bloco "Outros campos" na janela, a frase o contradiz: sobra só o link.
+ */
+function DealFieldsNote({ dirty, hasOthers }: { dirty: boolean; hasOthers: boolean }) {
+  const canManage = useCan("settings:custom_fields");
+  if (hasOthers && !canManage) return null;
+  return (
+    <p className="d4-meta">
+      {hasOthers ? null : "Os outros campos ficam na ficha do negócio. "}
+      {canManage ? (
+        // Com rascunho, abre à parte para não perder o que foi digitado.
+        <Link className="d4-jan-link" href="/settings/custom-fields" target={dirty ? "_blank" : undefined}>
+          Gerenciar campos
+        </Link>
+      ) : null}
+    </p>
+  );
 }
 
 export function AddDealDialog({
@@ -88,6 +118,7 @@ export function AddDealDialog({
 
   const createDeal = useCreateDeal(pipelineId, statusFilter);
   const createContact = useCreateContact();
+  const d4 = useUiD4Active();
   const { data: users = [] } = useTeamUsers(open);
 
   const { data: fieldDefs = [] } = useQuery<DealFieldDef[]>({
@@ -207,6 +238,153 @@ export function AddDealDialog({
     } finally {
       setSaving(false);
     }
+  }
+
+  if (d4) {
+    const dirty =
+      open && !!(title || value || ownerId || expectedClose || selectedContact || newName || newPhone || newEmail || Object.values(cfValues).some(Boolean));
+    const requiredFields = fieldDefs.filter((f) => f.required);
+    const otherFields = fieldDefs.filter((f) => !f.required);
+    const d4Field = (f: DealFieldDef) => {
+      const v = cfValues[f.id] ?? "";
+      const onChange = (val: string) => setCfValues((prev) => ({ ...prev, [f.id]: val }));
+      const type = (f.type || "").toLowerCase();
+      return (
+        <D4Field key={f.id} label={f.label} required={f.required}>
+          {f.options && f.options.length > 0 ? (
+            <D4Select aria-label={f.label} placeholder="Selecione…" options={f.options.map((o) => ({ value: o, label: o }))} value={v} onValueChange={onChange} />
+          ) : (
+            <D4Input type={type === "date" ? "date" : type === "number" ? "number" : "text"} value={v} onChange={(e) => onChange(e.target.value)} required={false} />
+          )}
+        </D4Field>
+      );
+    };
+    return (
+      <FormDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        title="Novo negócio"
+        description="Preencha o essencial. O resto você completa depois, na ficha do negócio."
+        size="md"
+        busy={pending}
+        dirty={dirty}
+        footer={
+          <D4FootButtons
+            form="add-deal-form"
+            cancelDisabled={pending}
+            disabled={!canSubmit || pending}
+            go={pending ? "Criando…" : "Criar negócio"}
+          />
+        }
+      >
+        <form id="add-deal-form" onSubmit={handleSubmit} className="d4-cf">
+          <D4Field label="Título do negócio" optional hint="Se ficar vazio, vira “Negócio - #id”.">
+            <D4Input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex.: Plano Pro 12 meses" autoComplete="off" />
+          </D4Field>
+          <div className="d4-cf-2 d4-jan-duo">
+            <div className="d4-fld">
+              <span className="d4-fld-label">Contato</span>
+              <div className="d4-seg d4-jan-seg" role="group" aria-label="Contato">
+                {([["none", "Sem contato"], ["search", "Buscar"], ["new", "Novo"]] as const).map(([id, label]) => (
+                  <button key={id} type="button" className="d4-seg-item" aria-pressed={contactMode === id} onClick={() => setContactMode(id)}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <D4Field label={<>Empresa<D4Pend why="empresa na criação do negócio" /></>}>
+              <D4Select aria-label="Empresa" disabled options={[{ value: "", label: "Sem empresa" }]} value="" />
+            </D4Field>
+          </div>
+          {contactMode === "search" ? (
+            selectedContact ? (
+              <div className="d4-jan-sum">
+                <span className="d4-jan-sum-t"><b>{selectedContact.name}</b></span>
+                <button type="button" className="d4-btn" onClick={() => setSelectedContact(null)}>Trocar</button>
+              </div>
+            ) : (
+              <div className="d4-jan-stack">
+                <D4PickSearch value={contactSearch} onChange={setContactSearch} placeholder="Buscar por nome, e-mail…" label="Buscar contato" />
+                <D4PickList
+                  label="Contatos"
+                  empty={contactsLoading ? "Buscando…" : "Nenhum contato encontrado."}
+                  rows={contactsLoading ? [] : contacts.map((c) => ({ key: c.id, seed: c.id, name: c.name, meta: c.email ?? undefined, selected: false }))}
+                  onToggle={(id) => {
+                    const c = contacts.find((x) => x.id === id);
+                    if (!c) return;
+                    setSelectedContact({ id: c.id, name: c.name });
+                    setContactSearch("");
+                  }}
+                />
+              </div>
+            )
+          ) : null}
+          {contactMode === "new" ? (
+            <div className="d4-jan-stack">
+              <D4Input aria-label="Nome do contato" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Nome do contato *" autoComplete="off" />
+              <div className="d4-cf-2">
+                <D4Input
+                  aria-label="Telefone do contato"
+                  type="tel"
+                  value={newPhone}
+                  onChange={(e) => setNewPhone(e.target.value)}
+                  onBlur={(e) => {
+                    const raw = e.target.value.trim();
+                    if (!raw) return;
+                    const normalized = normalizePhone(raw);
+                    if (normalized && normalized !== raw) setNewPhone(normalized);
+                  }}
+                  placeholder="Telefone"
+                  autoComplete="off"
+                />
+                <D4Input aria-label="E-mail do contato" type="email" value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="E-mail" autoComplete="off" />
+              </div>
+              <p className="d4-fld-hint">O contato é criado e atribuído ao negócio automaticamente.</p>
+            </div>
+          ) : null}
+          <div className="d4-cf-2">
+            <D4Field label="Valor (R$)">
+              <MoneyInput as={D4Input} value={value} onValueChange={setValue} placeholder="0,00" />
+            </D4Field>
+            <D4Field label="Data prevista">
+              <D4Input type="date" value={expectedClose} onChange={(e) => setExpectedClose(e.target.value)} />
+            </D4Field>
+          </div>
+          <div className="d4-cf-2">
+            <D4Field label="Funil" hint="O funil aberto na tela.">
+              <D4Select aria-label="Funil" disabled options={[{ value: "", label: "Funil atual" }]} value="" />
+            </D4Field>
+            <D4Field label="Etapa" required>
+              <D4Select aria-label="Etapa" options={stages.map((s) => ({ value: s.id, label: s.name }))} value={stageId} onValueChange={setStageId} />
+            </D4Field>
+          </div>
+          <D4Field label="Responsável">
+            <D4Select
+              aria-label="Responsável"
+              options={[{ value: "", label: "Sem responsável" }, ...users.map((u) => ({ value: u.id, label: u.name }))]}
+              value={ownerId}
+              onValueChange={setOwnerId}
+            />
+          </D4Field>
+          {requiredFields.length > 0 ? (
+            <>
+              <p className="d4-jan-label d4-jan-block">
+                <IconForms size={18} stroke={1.9} aria-hidden />
+                Campos obrigatórios do negócio
+              </p>
+              {requiredFields.map(d4Field)}
+            </>
+          ) : null}
+          {otherFields.length > 0 ? (
+            <D4Section className="d4-jan-more" title="Outros campos do negócio" summary="Opcionais">
+              <div className="d4-cf">{otherFields.map(d4Field)}</div>
+            </D4Section>
+          ) : null}
+          <DealFieldsNote dirty={dirty} hasOthers={otherFields.length > 0} />
+          {error ? <p className="d4-fld-err" role="alert">{error}</p> : null}
+        </form>
+      </FormDialog>
+    );
   }
 
   return (
