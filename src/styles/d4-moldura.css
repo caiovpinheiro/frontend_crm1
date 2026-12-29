@@ -66,6 +66,11 @@
 /* cabeçalho da conversa (protótipo .ix-who/.ix-acts): os botões e o nome do responsável não cedem; quem encurta é o
    nome do contato e a linha de baixo (o chip do canal não encolhe) */
 .ui-d4 .d4-ix-head .d4-ix-who > div > .d4-ix-num { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* conversa estreita (janela perto de 1280): o canal fica só com o ícone, em vez de cortado no meio da palavra */
+@container d4conv (max-width: 560px) {
+  .ui-d4 .d4-ix .d4-ix-who > div > .d4-channel-chip { width: 24px; padding: 0; justify-content: center; }
+  .ui-d4 .d4-ix .d4-ix-who > div > .d4-channel-chip > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 
 /* engrenagem "Automações do contato" do campo de mensagem (protótipo d4-jobs.css .jb-auto-n) */
 .ui-d4 .d4-cp-field > .d4-cp-auto { position: relative; }
