@@ -62,6 +62,9 @@ import {
   EligibilityCell,
   EligibilityOverrideDialog,
 } from "@/features/distribution/leads-eligibility";
+import { D4Field, D4Textarea } from "@/components/crm/d4/d4-field";
+import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { DistributionModeToggle } from "@/features/distribution/settings-panel";
 import { useDistributionResponsibles } from "@/features/distribution/hooks";
 import { cn } from "@/lib/utils";
@@ -425,6 +428,7 @@ export function ObservationNoteDialog({
 }) {
   const updateMut = useUpdateLeadsParticipant();
   const [draft, setDraft] = useState("");
+  const d4 = useUiD4Active();
 
   useEffect(() => {
     setDraft(participant ? participantNote(participant) : "");
@@ -443,6 +447,46 @@ export function ObservationNoteDialog({
       },
     );
   };
+
+  if (d4) {
+    return (
+      <FormDialog
+        open={Boolean(participant)}
+        onOpenChange={(open) => {
+          if (!open) onClose();
+        }}
+        title="Observação"
+        description={
+          participant
+            ? `Nota interna sobre ${participant.name ?? participant.email ?? "o consultor"}. Não altera o rodízio.`
+            : undefined
+        }
+        size="md"
+        busy={updateMut.isPending}
+        dirty={participant !== null && draft !== participantNote(participant)}
+        footer={
+          <D4FootButtons
+            cancelDisabled={updateMut.isPending}
+            disabled={updateMut.isPending}
+            onGo={persist}
+            go={updateMut.isPending ? "Salvando…" : "Salvar"}
+          />
+        }
+      >
+        <D4Field label="Observação">
+          <D4Textarea
+            rows={5}
+            maxLength={NOTE_MAX}
+            showCount
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            placeholder="Ex.: atende melhor de manhã, férias até dia 20…"
+            disabled={updateMut.isPending}
+          />
+        </D4Field>
+      </FormDialog>
+    );
+  }
 
   return (
     <FormDialog

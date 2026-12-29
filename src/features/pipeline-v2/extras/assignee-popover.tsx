@@ -266,7 +266,6 @@ export function AssigneePopover({
                   >
                     <D4Avatar
                       name={name}
-                      seed={u.id}
                       imageUrl={u.avatarUrl ?? null}
                       size="sm"
                       bot={isAi}

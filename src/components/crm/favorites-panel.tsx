@@ -5,11 +5,13 @@ import { toast } from "sonner"
 
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { useFavoriteMessage, useFavoriteMessagesList } from "@/features/inbox-v2/hooks"
 
 /**
@@ -28,6 +30,55 @@ export function FavoritesPanel({
 }) {
   const { data, isLoading, isError, error } = useFavoriteMessagesList(conversationId, open)
   const unfavorite = useFavoriteMessage(conversationId)
+  const d4 = useUiD4Active()
+
+  const remove = (messageId: string) =>
+    unfavorite.mutate(
+      { messageId, favorite: false },
+      { onSuccess: () => toast.success("Removida dos favoritos") },
+    )
+
+  if (d4) {
+    const state = isLoading
+      ? "Carregando…"
+      : isError
+        ? error?.message || "Falha ao carregar mensagens favoritadas."
+        : !data || data.length === 0
+          ? "Nenhuma mensagem favoritada ainda."
+          : null
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent size="md">
+          <DialogHeader>
+            <DialogTitle>Mensagens favoritas</DialogTitle>
+            <DialogDescription>
+              Marcador pessoal — só você vê o que favoritou nesta conversa.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogClose />
+          <div className="d4-jan-stack">
+            {state ? (
+              <div className="d4-jan-empty" role={isError ? "alert" : undefined}>{state}</div>
+            ) : (
+              data?.map((m) => (
+                <div key={m.id} className="d4-jan-item">
+                  <IconStarFilled size={16} aria-hidden />
+                  <span className="d4-jan-row-t">
+                    {m.senderName ? <span>{m.senderName}</span> : null}
+                    <b>{m.content}</b>
+                    <span>{new Date(m.createdAt).toLocaleString("pt-BR")}</span>
+                  </span>
+                  <button type="button" className="d4-jan-icbtn" aria-label="Remover dos favoritos" onClick={() => remove(m.id)}>
+                    <IconX size={16} />
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+    )
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -76,12 +127,7 @@ export function FavoritesPanel({
                 type="button"
                 title="Remover dos favoritos"
                 aria-label="Remover dos favoritos"
-                onClick={() =>
-                  unfavorite.mutate(
-                    { messageId: m.id, favorite: false },
-                    { onSuccess: () => toast.success("Removida dos favoritos") },
-                  )
-                }
+                onClick={() => remove(m.id)}
                 className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[var(--text-muted)] transition-colors hover:bg-red-500/10 hover:text-red-500"
               >
                 <IconX size={13} />

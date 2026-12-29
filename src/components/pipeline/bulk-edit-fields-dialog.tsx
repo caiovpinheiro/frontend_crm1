@@ -17,6 +17,11 @@ import { Label } from "@/components/ui/label";
 import { SelectNative } from "@/components/ui/select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { cn } from "@/lib/utils";
+import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
+import { D4OptionCard, D4OptionGroup } from "@/components/crm/d4/d4-field-controls";
+import { D4Select } from "@/components/crm/d4/d4-select";
+import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 /**
  * Definição de custom field como retornada por GET /api/custom-fields.
@@ -95,6 +100,7 @@ export function BulkEditFieldsDialog({ open, onOpenChange, dealIds, onEnqueued, 
   const [newTagName, setNewTagName] = React.useState("");
   const [newTagNames, setNewTagNames] = React.useState<string[]>([]);
   const [submitting, setSubmitting] = React.useState(false);
+  const d4 = useUiD4Active();
 
   const { data: dealFields = [] } = useQuery({
     queryKey: ["custom-fields", "deal"],
@@ -262,6 +268,133 @@ export function BulkEditFieldsDialog({ open, onOpenChange, dealIds, onEnqueued, 
       setSubmitting(false);
     }
   };
+
+  if (d4) {
+    const scopes: { mode: ScopeMode; label: string }[] = scopeContext
+      ? [
+          { mode: "selected", label: `Apenas os selecionados (${dealIds.length})` },
+          ...(scopeContext.stage
+            ? [{ mode: "stage" as const, label: `Todos da etapa "${scopeContext.stage.name}" (${scopeContext.stage.total})` }]
+            : []),
+          { mode: "pipeline", label: `Todos do funil no filtro atual (${scopeContext.pipelineTotal})` },
+        ]
+      : [];
+    const dirty =
+      selectedTagIds.size > 0 ||
+      newTagNames.length > 0 ||
+      [dealNative, contactNative, dealCustom, contactCustom].some((r) => Object.values(r).some(Boolean));
+    const native = <K extends string>(label: string, rec: Record<K, string>, set: React.Dispatch<React.SetStateAction<Record<K, string>>>, key: K, type = "text") => (
+      <D4Field label={label}>
+        <D4Input type={type} value={rec[key]} onChange={(e) => set((p) => ({ ...p, [key]: e.target.value }))} placeholder="(manter)" autoComplete="off" />
+      </D4Field>
+    );
+    const custom = (f: CustomFieldDef, value: string, onChange: (v: string) => void) => (
+      <D4Field key={f.id} label={f.label}>
+        {(f.type === "SELECT" && f.options.length > 0) || f.type === "BOOLEAN" ? (
+          <D4Select
+            aria-label={f.label}
+            options={[
+              { value: "", label: "(manter)" },
+              ...(f.type === "BOOLEAN"
+                ? [{ value: "true", label: "Sim" }, { value: "false", label: "Não" }]
+                : f.options.map((o) => ({ value: o, label: o }))),
+            ]}
+            value={value}
+            onValueChange={onChange}
+          />
+        ) : (
+          <D4Input
+            type={f.type === "DATE" ? "date" : f.type === "NUMBER" ? "number" : f.type === "EMAIL" ? "email" : f.type === "URL" ? "url" : "text"}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder="(manter)"
+          />
+        )}
+      </D4Field>
+    );
+    return (
+      <FormDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        busy={submitting}
+        dirty={dirty}
+        size="lg"
+        title="Editar campos em massa"
+        description={`Aplicando a ${effectiveCount.toLocaleString("pt-BR")} negócio(s). Só os campos preenchidos serão alterados.`}
+        footer={
+          <D4FootButtons
+            disabled={submitting}
+            onGo={() => void submit()}
+            go={submitting ? "Enfileirando…" : "Aplicar alterações"}
+          />
+        }
+      >
+        <div className="d4-cf" onClick={(e) => e.stopPropagation()}>
+          {scopeContext ? (
+            <D4OptionGroup className="d4-jan-opts" legend="Aplicar a">
+              {scopes.map((s) => (
+                <D4OptionCard key={s.mode} name="d4-bulk-scope" title={s.label} checked={scopeMode === s.mode} onChange={() => setScopeMode(s.mode)} />
+              ))}
+              {scopeMode !== "selected" ? (
+                <p className="d4-fld-hint">Os negócios são resolvidos no servidor respeitando os filtros e a sua visibilidade. Máximo de 5.000 por operação.</p>
+              ) : null}
+            </D4OptionGroup>
+          ) : null}
+          <p className="d4-jan-legend">Negócio</p>
+          {native("Título", dealNative, setDealNative, "title")}
+          <D4Field label="Valor (R$)">
+            <MoneyInput as={D4Input} value={dealNative.value} onValueChange={(value) => setDealNative((p) => ({ ...p, value }))} placeholder="(manter)" />
+          </D4Field>
+          {native("Previsão de fechamento", dealNative, setDealNative, "expectedClose", "date")}
+          {dealFields.map((f) => custom(f, dealCustom[f.id] ?? "", (v) => setDealCustom((p) => ({ ...p, [f.id]: v }))))}
+          <p className="d4-jan-legend">Contato vinculado</p>
+          {native("Nome", contactNative, setContactNative, "name")}
+          <div className="d4-cf-2">
+            {native("Telefone", contactNative, setContactNative, "phone", "tel")}
+            {native("E-mail", contactNative, setContactNative, "email", "email")}
+          </div>
+          {native("Origem", contactNative, setContactNative, "source")}
+          {contactFields.map((f) => custom(f, contactCustom[f.id] ?? "", (v) => setContactCustom((p) => ({ ...p, [f.id]: v }))))}
+          <p className="d4-fld-hint">Aplicado ao contato vinculado de cada negócio. Negócios sem contato são registrados como falha individual.</p>
+          <p className="d4-jan-legend">Adicionar tags ao negócio</p>
+          <div className="d4-cf-newtag">
+            <D4Input
+              aria-label="Buscar ou criar tag"
+              value={newTagName}
+              onChange={(e) => setNewTagName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addNewTag();
+                }
+              }}
+              placeholder="Buscar ou criar tag"
+              autoComplete="off"
+            />
+            <button type="button" className="d4-btn" onClick={addNewTag}>
+              <span>Adicionar</span>
+            </button>
+          </div>
+          <div className="d4-jan-chips d4-jan-tabs" role="group" aria-label="Tags">
+            {visibleTags.map((t: DealTag) => (
+              <button key={t.id} type="button" className="d4-tchip" aria-pressed={selectedTagIds.has(t.id)} onClick={() => toggleTag(t.id)}>
+                {t.name}
+              </button>
+            ))}
+            {newTagNames.map((n) => (
+              <button key={`new:${n}`} type="button" className="d4-tchip" aria-pressed aria-label={`Remover ${n}`} onClick={() => setNewTagNames((prev) => prev.filter((x) => x !== n))}>
+                {n} (nova) ×
+              </button>
+            ))}
+          </div>
+          {tags.length === 0 ? <p className="d4-fld-hint">Nenhuma tag cadastrada.</p> : null}
+          {tags.length > 0 && visibleTags.length === 0 ? (
+            <p className="d4-fld-hint">Nenhuma tag com “{newTagName.trim()}”. Enter cria uma nova.</p>
+          ) : null}
+        </div>
+      </FormDialog>
+    );
+  }
 
   return (
     <FormDialog

@@ -1107,7 +1107,7 @@ function RankList({
               rows={visible.map((row) => ({
                 id: row.key,
                 label: row.label,
-                pre: avatars ? <D4Avatar name={row.label} seed={row.key} size="xs" srLabel={false} /> : undefined,
+                pre: avatars ? <D4Avatar name={row.label} size="xs" srLabel={false} /> : undefined,
                 pct: (row.started / max) * 100,
                 text: formatNumber(row.started),
                 color: avatars ? undefined : row.color,
@@ -1643,7 +1643,7 @@ function AttendantMetricsTable({
             key: row.id,
             name: (
               <span className="d4-dz-who">
-                <D4Avatar name={row.name} seed={row.id} size="xs" srLabel={false} />
+                <D4Avatar name={row.name} size="xs" srLabel={false} />
                 {row.name}
               </span>
             ),
