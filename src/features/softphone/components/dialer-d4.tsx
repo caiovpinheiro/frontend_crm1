@@ -38,7 +38,7 @@ export function DialButtonD4({ enabled }: { enabled: boolean }) {
         className="d4-btn d4-tk-new"
         data-d4-cta
         disabled={!enabled}
-        title={enabled ? undefined : "A telefonia não está ativa. Ative na Central de Widgets."}
+        // Desligado: a própria página diz o motivo (telefonia não habilitada) ou está carregando.
         onClick={() => setOpen(true)}
       >
         <IconPhone aria-hidden />

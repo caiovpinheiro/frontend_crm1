@@ -18,14 +18,13 @@ import {
 } from "@/components/ui/dialog";
 
 import type { CallPerson } from "../lib/call-target";
-import { parseDialNumber, type DialNumber } from "../lib/dial-number";
+import { DIAL_FORMAT, dialProblem, parseDialNumber, type DialNumber } from "../lib/dial-number";
 import { KeypadD4 } from "./keypad-d4";
 
 /** `number` nulo = contato sem telefone que dê para discar. */
 export type DialPerson = CallPerson & { number: DialNumber | null };
 
 const HAS_LETTER = /\p{L}/u;
-const NUMBER_ERROR = "Digite um número com DDD (10 ou 11 dígitos), um número começando com + ou escolha um contato.";
 
 export type DialerViewD4Props = {
   /** Ramal de saída, dito na descrição. */
@@ -56,6 +55,9 @@ export function DialerViewD4({ extension, blocked, pending, recents, matches, se
   // Número digitado que já é de um contato: a ligação sai ligada a ele.
   const person = picked ?? (typed ? (matches?.find((m) => m.number?.e164 === typed.e164) ?? null) : null);
   const target = picked?.number ?? typed;
+  // Recusa que não se resolve digitando mais aparece na hora; as outras, ao tentar ligar.
+  const problem = picked || !query ? null : dialProblem(value);
+  const error = invalid ? (problem ?? dialProblem(value)) : problem?.final ? problem : null;
 
   const change = (next: string) => {
     setValue(next);
@@ -105,7 +107,7 @@ export function DialerViewD4({ extension, blocked, pending, recents, matches, se
               autoComplete="off"
               placeholder="Nome ou número"
               value={value}
-              aria-invalid={invalid || undefined}
+              aria-invalid={error ? true : undefined}
               aria-describedby={`${id}-msg`}
               onChange={(e) => change(e.target.value)}
             />
@@ -124,17 +126,21 @@ export function DialerViewD4({ extension, blocked, pending, recents, matches, se
             </button>
           </div>
           <div id={`${id}-msg`} aria-live="polite">
-            {invalid ? (
+            {error ? (
               <p className="d4-fld-err">
                 <IconAlertCircle aria-hidden />
-                <span>{NUMBER_ERROR}</span>
+                <span>
+                  {error.text} {DIAL_FORMAT}
+                </span>
               </p>
             ) : typed ? (
               <p className="d4-fld-hint d4-cl-num">
                 Vai ligar para <strong>{typed.display}</strong>
                 {person ? ` · ${person.name}` : ""}
               </p>
-            ) : null}
+            ) : picked ? null : (
+              <p className="d4-fld-hint">{DIAL_FORMAT}</p>
+            )}
           </div>
         </div>
         <div className="d4-cl-dialres" aria-live="polite">

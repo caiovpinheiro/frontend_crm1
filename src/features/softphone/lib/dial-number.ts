@@ -25,6 +25,36 @@ export function parseDialNumber(raw: string): DialNumber | null {
   return /^[1-9]\d{7,14}$/.test(digits) ? { e164: `+${digits}`, display: `+${digits}` } : null;
 }
 
+/** Os dois formatos aceitos, com exemplo. */
+export const DIAL_FORMAT = "Use DDD e número, como 11 98765-4321, ou + e o código do país, como +1 202 555 0123.";
+
+/**
+ * Por que o texto não serve para discar; nulo quando serve. `final` = continuar digitando não
+ * resolve, então a tela avisa na hora; o resto só depois que a pessoa tenta ligar.
+ */
+export function dialProblem(raw: string): { text: string; final: boolean } | null {
+  const text = raw.trim();
+  if (parseDialNumber(text)) return null;
+  if (!text) return { text: "Digite um número ou escolha um contato.", final: false };
+  if (/\p{L}/u.test(text)) return { text: "Isto não é um número. Escolha um contato da lista ou digite o telefone.", final: false };
+  if (!/^\+?[\d\s().-]*$/.test(text)) return { text: "O telefone só pode ter números e um + no começo.", final: true };
+  const digits = text.replace(/\D/g, "");
+  if (text.startsWith("+")) {
+    if (digits.startsWith("0")) return { text: "O código do país não começa com zero.", final: true };
+    if (digits.startsWith("55")) return local(digits.slice(2), "Depois do +55, faltam números: são o DDD e o telefone.");
+    return digits.length > 15 ? { text: "Há números demais.", final: true } : { text: "Faltam números depois do código do país.", final: false };
+  }
+  if (digits.startsWith("55") && digits.length > 11) {
+    return { text: "Para usar o código do país, comece com +. Ou tire o 55 e deixe só o DDD e o número.", final: true };
+  }
+  return local(digits, "Faltam números: confira se o DDD está no começo.");
+}
+
+function local(digits: string, short: string): { text: string; final: boolean } {
+  if (/^\d?0/.test(digits)) return { text: "O DDD não tem zero. Digite os dois números do DDD e o telefone.", final: true };
+  return digits.length > 11 ? { text: "Há números demais.", final: true } : { text: short, final: false };
+}
+
 /**
  * Telefone que já está no CRM (contato, histórico, ligação recebida): além da regra acima,
  * aceita 12 ou 13 dígitos com o 55 na frente e sem "+", como parte da base foi gravada.

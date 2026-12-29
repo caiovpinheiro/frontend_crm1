@@ -91,9 +91,21 @@ describe("DialButtonD4", () => {
     await ready();
     fireEvent.change(input, { target: { value: "98765432" } });
     fireEvent.click(callButton());
-    expect(screen.getByText(/Digite um número com DDD/)).toBeTruthy();
+    const why = screen.getByText(/Faltam números.*Use DDD e número.*código do país/);
     expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(document.getElementById(input.getAttribute("aria-describedby")!)?.contains(why)).toBe(true);
     expect(phone.dial).not.toHaveBeenCalled();
+  });
+
+  it("diz o formato antes de digitar e o motivo na hora, mesmo sem ramal", async () => {
+    api.getMyCredentialsOrNull.mockResolvedValue(null);
+    const { input } = await openDialer();
+    const describedBy = () => document.getElementById(input.getAttribute("aria-describedby")!)!.textContent;
+    expect(describedBy()).toMatch(/^Use DDD e número/);
+    expect(input.getAttribute("aria-invalid")).toBeNull();
+    fireEvent.change(input, { target: { value: "5511987654321" } });
+    expect(describedBy()).toMatch(/comece com \+.*Use DDD e número/);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
   });
 
   it("o teclado escreve no campo e a seta apaga", async () => {

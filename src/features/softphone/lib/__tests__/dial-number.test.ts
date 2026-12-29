@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { recallCallTarget, rememberCallTarget } from "../call-target";
-import { parseDialNumber, parseSavedNumber } from "../dial-number";
+import { dialProblem, parseDialNumber, parseSavedNumber } from "../dial-number";
 
 describe("parseDialNumber", () => {
   it.each([
@@ -21,6 +21,24 @@ describe("parseDialNumber", () => {
     "recusa %j",
     (raw) => expect(parseDialNumber(raw)).toBeNull(),
   );
+});
+
+describe("dialProblem", () => {
+  it.each([
+    ["98765432", /Faltam números/, false],
+    ["5511987654321", /comece com \+/, true],
+    ["01198765432", /DDD não tem zero/, true],
+    ["+5501198765432", /DDD não tem zero/, true],
+    ["119876543210", /números demais/, true],
+    ["+5511", /Depois do \+55/, false],
+    ["+1202", /código do país/, false],
+    ["*21#", /só pode ter números/, true],
+    ["ana", /não é um número/, false],
+    ["", /Digite um número/, false],
+  ])("%j diz por quê", (raw, text, final) => {
+    expect(dialProblem(raw)).toEqual({ text: expect.stringMatching(text), final });
+  });
+  it("número bom não tem problema", () => expect(dialProblem("11987654321")).toBeNull());
 });
 
 describe("parseSavedNumber", () => {
