@@ -103,6 +103,30 @@ export function D4QrItem({
   );
 }
 
+/** Grupo da lista de Respostas rápidas: título, quantidade e uma dica curta (some no celular). */
+export function D4QrGroup({
+  label,
+  count,
+  hint,
+  children,
+}: {
+  label: string;
+  count?: number;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <li className="d4-qr-group" role="group" aria-label={label}>
+      <p className="d4-qr-group-h" aria-hidden>
+        <span>{label}</span>
+        {typeof count === "number" ? <span className="d4-count">{count}</span> : null}
+        {hint ? <span className="d4-qr-group-hint">{hint}</span> : null}
+      </p>
+      <ul role="presentation">{children}</ul>
+    </li>
+  );
+}
+
 export function RespostasRapidasD4<T extends Item>({
   open,
   onClose,
