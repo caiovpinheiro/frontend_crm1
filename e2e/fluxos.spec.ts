@@ -1542,20 +1542,75 @@ test("Configurações › Funis e etapas: abas Etapas e Canais e automações", 
   expect(pageErrors).toEqual([]);
 });
 
+/**
+ * Motivos de perda de um funil com memória: a prévia só responde `{ ok: true }` às gravações,
+ * então a lista nunca mudaria. Começa sem exigir motivo e anota cada gravação em `__gravou`.
+ */
+async function motivosComMemoria(page: Page) {
+  await page.addInitScript(() => {
+    type F = typeof window.fetch;
+    const gravou: string[] = [];
+    (window as unknown as { __gravou: string[] }).__gravou = gravou;
+    const nomes: Record<string, string> = { m1: "Sem orçamento" };
+    let ids = ["m1"];
+    let exige = false;
+    const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
+    const wrap = (orig: F): F =>
+      async function (input, init) {
+        const { pathname } = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, location.origin);
+        const metodo = (init?.method ?? "GET").toUpperCase();
+        const doFunil = /^\/api\/pipelines\/[^/]+\/loss-reasons$/.test(pathname);
+        if (!doFunil && pathname !== "/api/settings/loss-reasons") return orig.call(window, input, init);
+        const corpo = metodo === "GET" ? {} : JSON.parse(String(init?.body));
+        if (metodo !== "GET") gravou.push(`${metodo} ${doFunil ? "funil" : "motivo"} ${JSON.stringify(corpo)}`);
+        if (!doFunil) {
+          if (metodo !== "POST") return json([]);
+          nomes.novo = corpo.label;
+          return json({ id: "novo" });
+        }
+        if (typeof corpo.lossReasonRequired === "boolean") exige = corpo.lossReasonRequired;
+        if (corpo.reasonIds) ids = corpo.reasonIds;
+        return json({
+          id: "f1", name: "Funil", lossReasonRequired: exige, lossReasonAllowOther: true,
+          reasons: ids.map((id, position) => ({ id, label: nomes[id], position, linkId: `l-${id}` })),
+        });
+      };
+    let atual = wrap(window.fetch.bind(window));
+    Object.defineProperty(window, "fetch", { configurable: true, get: () => atual, set: (v: F) => { atual = wrap(v); } });
+  });
+}
+
 test("Configurações › Motivos de perda: tela própria na D4, Funil na clássica", async ({ page, ui, pageErrors }) => {
+  if (ui === "d4") await motivosComMemoria(page);
   await page.goto("/settings/loss-reasons");
   if (ui === "d4") {
     // Protótipo #/settings/motivos-de-perda: cartão com seletor de funil. Cada mudança grava na hora, como na produção: não há barra de salvar.
     await expect(page).toHaveURL(/\/settings\/loss-reasons/);
     await expect(page.locator(".d4-scard-title", { hasText: "Motivos de perda" })).toBeVisible();
     await expect(page.getByRole("combobox", { name: "Funil" })).toBeVisible();
-    // Na prévia o funil não exige motivo: a lista e o campo novo ficam parados (criar, renomear e excluir: loss-reasons-d4.test.tsx).
+    // Sem exigir motivo, a lista e o campo novo ficam parados.
     const exigir = page.getByRole("switch", { name: /Exigir motivo ao marcar como perdido/ });
+    const novo = page.getByRole("textbox", { name: "Novo motivo" });
+    const adicionar = page.getByRole("button", { name: "Adicionar" });
     await expect(exigir).not.toBeChecked();
-    await expect(page.getByRole("textbox", { name: "Novo motivo" })).toBeDisabled();
-    await expect(page.getByRole("button", { name: "Adicionar" })).toBeDisabled();
+    await expect(novo).toBeDisabled();
+    await expect(adicionar).toBeDisabled();
     await exigir.click();
+    await expect(exigir).toBeChecked();
+    await expect(novo).toBeEnabled();
+    await novo.fill("Projeto adiado");
+    await adicionar.click();
+    const nomes = page.getByRole("list", { name: /^Motivos de perda, na ordem/ }).getByRole("textbox", { name: /^Nome do motivo/ });
+    await expect(nomes).toHaveCount(2);
+    await expect(nomes.last()).toHaveValue("Projeto adiado");
+    await expect(novo).toHaveValue("");
     await expect(page.getByRole("region", { name: "Alterações não salvas" })).toHaveCount(0);
+    // Cada gravação saiu uma vez só, mesmo com o campo perdendo o foco no clique do botão.
+    expect(await page.evaluate(() => (window as unknown as { __gravou: string[] }).__gravou)).toEqual([
+      'PUT funil {"lossReasonRequired":true}',
+      'POST motivo {"label":"Projeto adiado"}',
+      'PUT funil {"reasonIds":["m1","novo"]}',
+    ]);
   } else {
     await expect(page).toHaveURL(/\/settings\/pipeline/);
     await expect(page.getByText("Negócios duplicados")).toBeVisible();
