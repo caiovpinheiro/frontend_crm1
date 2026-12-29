@@ -889,6 +889,10 @@ export default function KanbanV2ClientPage({
     if (detailStage?.id) return board.find((s) => s.id === detailStage.id);
     return undefined;
   }, [activeDealId, board, dealDetail?.id, detailStage?.id]);
+  // D4: não lidas na aba "Conversa": o número que o cartão do funil já traz.
+  const activeDealUnread = activeDealStage?.deals.find(
+    (d) => d.id === dealDetail?.id || d.id === activeDealId,
+  )?.unreadCount;
   const activeDealStageName = activeDealStage?.name ?? detailStage?.name;
   const activeDealStageId = activeDealStage?.id ?? detailStage?.id ?? null;
   const stagePickerDealId = dealDetail?.id ?? (activeDealId && !/^\d+$/.test(activeDealId) ? activeDealId : null);
@@ -1500,6 +1504,7 @@ export default function KanbanV2ClientPage({
         isOpen={!!activeDealId}
         onClose={() => setActiveDeal(null)}
         deal={dealDetailVm ?? undefined}
+        unreadCount={d4Ui ? activeDealUnread : undefined}
         loadError={
           d4Ui && activeDealId && !dealDetailVm && dealDetailFailed ? { onRetry: () => void refetchDealDetail() } : null
         }

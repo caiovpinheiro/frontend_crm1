@@ -298,6 +298,8 @@
 .ui-d4 [data-d4-part="tab"] > svg { width: 16px; height: 16px; }
 .ui-d4 [data-d4-part="tab"] > span { min-width: 20px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--ctl-bg); color: var(--muted-foreground); font: 600 0.6875rem/1.125rem var(--font-sans); text-align: center; }
 .ui-d4 [data-d4-part="tab"][data-d4-active] > span { background: var(--primary); color: var(--primary-foreground); }
+/* não lidas na aba Conversa do negócio: o contador comum (protótipo `.count`), igual com a aba ligada ou não */
+.ui-d4 [data-d4-part="tab"] > .d4-count { min-width: 22px; background: var(--primary); color: var(--primary-foreground); font: 600 0.75rem/0.75rem var(--font-sans); }
 
 .ui-d4 [data-d4-part="side-tab"] { min-height: 40px; border: 0; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--muted-foreground); font: 500 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 [data-d4-part="side-tab"]:hover { background: var(--ctl-bg-hover); color: var(--foreground); }

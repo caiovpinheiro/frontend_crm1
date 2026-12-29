@@ -45,6 +45,8 @@ export type SalesHubChatProps = {
   d4HeaderTrailingSlot?: React.ReactNode;
   d4MenuLead?: (close: () => void) => React.ReactNode;
   d4HeadContext?: string | null;
+  /** D4: não lidas na aba "Conversa". */
+  d4UnreadCount?: number | null;
   dealTitle?: string | null;
   /** D4: Voltar no cabeçalho da conversa (só aparece no celular). */
   d4OnBack?: () => void;
@@ -81,6 +83,7 @@ export function SalesHubChat({
   d4HeaderTrailingSlot,
   d4MenuLead,
   d4HeadContext,
+  d4UnreadCount,
   dealTitle,
   d4OnBack,
   searchControlRef,
@@ -121,6 +124,7 @@ export function SalesHubChat({
       d4HeaderTrailingSlot={d4HeaderTrailingSlot}
       d4MenuLead={d4MenuLead}
       d4HeadContext={d4HeadContext}
+      d4UnreadCount={d4UnreadCount}
       dealTitle={dealTitle}
       d4OnBack={d4OnBack}
       d4={d4}

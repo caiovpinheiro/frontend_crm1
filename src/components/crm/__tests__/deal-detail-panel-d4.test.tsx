@@ -146,6 +146,15 @@ describe("DealDetailPanel (D4) — página do negócio", () => {
     expect(tabs.some((t) => t.querySelector("svg"))).toBe(false);
   });
 
+  it("aba Conversa mostra as não lidas do cartão só acima de zero", () => {
+    renderPanel(vi.fn(), { unreadCount: 0 });
+    expect(screen.queryByRole("img", { name: /não lida/ })).toBeNull();
+    cleanup();
+    renderPanel(vi.fn(), { unreadCount: 3 });
+    const n = screen.getByRole("img", { name: "3 mensagens não lidas" });
+    expect(n.closest("button")?.textContent).toMatch(/^Conversa/);
+  });
+
   it("lateral de 360 px por padrão; o tamanho salvo pelo operador continua valendo", () => {
     renderPanel();
     const grid = document.querySelector<HTMLElement>(".d4-dws-grid")!;

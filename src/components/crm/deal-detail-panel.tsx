@@ -22,6 +22,7 @@ import {
   formatDealStageCaptionD4,
   type D4FunnelStage,
 } from "@/components/crm/d4"
+import { D4UnreadCount } from "@/components/crm/d4/d4-unread-count"
 import {
   D4DealCard,
   D4FichaBlock,
@@ -325,6 +326,8 @@ interface DealDetailPanelProps {
    * mostra o estado de erro com "Tentar de novo" no lugar do esqueleto.
    */
   loadError?: { onRetry: () => void } | null
+  /** Nova interface: não lidas na aba "Conversa" (o número que o cartão do funil já traz). */
+  unreadCount?: number | null
 }
 
 const TABS: { id: TabId; label: string; icon: React.ComponentType<{ size?: number }>; count?: number }[] = [
@@ -389,6 +392,7 @@ export function DealDetailPanel({
   siblingDeals,
   onSelectDeal,
   loadError,
+  unreadCount,
 }: DealDetailPanelProps) {
   // Retrocompatibilidade: split slots sobrepõem o legado fieldConfigSlot
   const resolvedContactConfig = contactFieldConfigSlot ?? fieldConfigSlot ?? null;
@@ -2330,7 +2334,7 @@ export function DealDetailPanel({
                 d4 && "d4-dws-c",
               )}
             >
-              <TabsBar activeTab={activeTab} onChange={setActiveTab} d4={d4} />
+              <TabsBar activeTab={activeTab} onChange={setActiveTab} d4={d4} unreadCount={unreadCount} />
               <div className="min-h-0 flex-1 overflow-hidden">
                 {tabContentOverride[activeTab]}
               </div>
@@ -2347,7 +2351,7 @@ export function DealDetailPanel({
                 d4 && "d4-dws-c",
               )}
             >
-              <TabsBar activeTab={activeTab} onChange={setActiveTab} d4={d4} />
+              <TabsBar activeTab={activeTab} onChange={setActiveTab} d4={d4} unreadCount={unreadCount} />
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
                 {chatSlot}
               </div>
@@ -2362,7 +2366,7 @@ export function DealDetailPanel({
                 d4 && "d4-dws-c",
               )}
             >
-              <TabsBar activeTab={activeTab} onChange={setActiveTab} d4={d4} />
+              <TabsBar activeTab={activeTab} onChange={setActiveTab} d4={d4} unreadCount={unreadCount} />
               <div className="min-h-0 flex-1 overflow-hidden">
                 <ChatArea
                   contact={{ name: deal.name, badge: "enterprise", badgeLabel: "ENTERPRISE" }}
@@ -2399,11 +2403,13 @@ function TabsBar({
   activeTab,
   onChange,
   d4 = false,
+  unreadCount,
 }: {
   activeTab: TabId
   onChange: (id: TabId) => void
   /** Nova interface: abas sem ícone, rótulos do protótipo. */
   d4?: boolean
+  unreadCount?: number | null
 }) {
   return (
     <div data-d4-part="tabs" className="shrink-0 border-b border-[var(--glass-border-subtle)]">
@@ -2432,6 +2438,7 @@ function TabsBar({
                 >
                   {d4 ? null : <Icon size={14} />}
                   {d4 ? (TAB_LABELS_D4[tab.id] ?? tab.label) : tab.label}
+                  {d4 && tab.id === "conversa" ? <D4UnreadCount count={unreadCount} /> : null}
                   {tab.count !== undefined && (
                     <span
                       className={cn(

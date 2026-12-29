@@ -151,6 +151,8 @@ export interface ConversationChatHostProps {
   dealTitle?: string | null;
   /** D4: canal ao lado do nome, na mesma linha e sem o Nº (página do negócio, protótipo `.b-dconv-who`). */
   d4HeadInline?: boolean;
+  /** D4: não lidas na aba "Conversa" (Flow: o número que o cartão do negócio já traz). */
+  d4UnreadCount?: number | null;
   /** D4: botão Voltar no cabeçalho (Flow no celular, protótipo `.b-fl-back`). */
   d4OnBack?: () => void;
   /** FAB de ligação. `undefined` = `DealCallButton` quando há `dealId`;
@@ -224,6 +226,7 @@ export function ConversationChatHost({
   d4HeadContext,
   dealTitle,
   d4HeadInline = false,
+  d4UnreadCount,
   d4OnBack,
   floatingCallSlot,
   viewersSlot,
@@ -836,6 +839,7 @@ export function ConversationChatHost({
         searchControlRef={searchRef}
         className={className ?? CHAT_AREA_CLASS}
         notesCount={notesCount}
+        unreadTabCount={d4Ui ? d4UnreadCount : undefined}
         notesSlot={
           showTabs && dealId ? (
             <DealNotesTab
