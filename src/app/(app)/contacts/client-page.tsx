@@ -1848,10 +1848,10 @@ function ContactRowIdentity({
   jobTitleFieldId?: string;
 }) {
   if (d4) {
-    // Nova interface: avatar de 44 px (protótipo). Sem selo de canal: a lista não recebe o canal do contato.
+    // Nova interface: avatar de 44 px (protótipo), com o selo de canal da produção (quem tem telefone).
     return (
       <div className="d4-list-contact">
-        <D4Avatar size="md" name={c.name} seed={c.id} imageUrl={c.avatarUrl ?? null} srLabel={false} />
+        <D4Avatar size="md" name={c.name} seed={c.id} imageUrl={c.avatarUrl ?? null} channel={c.phone ? "whatsapp" : null} srLabel={false} />
         <div className="d4-list-deal">
           <button
             type="button"
