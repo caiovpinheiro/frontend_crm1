@@ -82,6 +82,8 @@
 .ui-d4 .d4-cp-menu > * { flex: none; }
 /* protótipo (d4-jobs.css): no celular a engrenagem sai do campo de mensagem (apertava o texto) */
 @media (max-width: 760px) { .ui-d4 .d4-cp-field > .d4-cp-auto { display: none; } }
+/* celular: 16px no campo de mensagem (abaixo disso o iPhone amplia a tela ao tocar) */
+@media (max-width: 760px) { .ui-d4 .d4-cp-field textarea[data-d4-cp-text] { font-size: 16px; } }
 /* engrenagem das automações no cabeçalho: só no celular (protótipo .jb-auto-hd) */
 .ui-d4 .d4-ix-acts > .d4-ix-auto { position: relative; }
 @media (min-width: 761px) { .ui-d4 .d4-ix-acts > .d4-ix-auto { display: none; } }
