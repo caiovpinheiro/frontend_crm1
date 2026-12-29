@@ -877,6 +877,8 @@ export function ContactAside({
   const [dealFieldsEditMode, setDealFieldsEditMode] = useState(false)
   const canEditContact = useCan("contact:edit")
   const canEditDeal = useCan("deal:edit")
+  // Cotas só existiam no Pipeline: na ficha da Inbox, só para quem pode abrir o Pipeline.
+  const canViewPipeline = useCan("pipeline:view")
 
   // Sem permissão, não deixa o modo edição preso ligado.
   useEffect(() => {
@@ -1311,7 +1313,7 @@ export function ContactAside({
             )
           })()}
           {/* Protótipo (`ixDealAside`): Cotas / Descontos logo abaixo, como no Flow e na página do negócio. */}
-          <DealQuotasSection dealId={activeDeal.id} />
+          {canViewPipeline ? <DealQuotasSection dealId={activeDeal.id} /> : null}
           <DealCompaniesSection dealId={activeDeal.id} compact />
         </>
       ) : null
