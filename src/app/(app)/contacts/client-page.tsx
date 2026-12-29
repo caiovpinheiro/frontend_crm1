@@ -2164,7 +2164,6 @@ export function ConfirmDeleteDialog({ open, count, pending, name, onCancel, onCo
             </D4Tip>
           ) : undefined
         }
-        typeToConfirm={one ? undefined : String(count)}
         confirmLabel={one ? "Excluir contato" : `Excluir ${n} contatos`}
         pendingLabel="Excluindo…"
         pending={pending}
