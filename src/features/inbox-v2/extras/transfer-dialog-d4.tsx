@@ -361,7 +361,7 @@ function RadioList({
 }: {
   rows: RadioRow[];
   picked: string | null;
-  onPick: (id: string) => void;
+  onPick: (id: string | null) => void;
   label: string;
   disabled: boolean;
   empty: string;
@@ -399,7 +399,8 @@ function RadioList({
           disabled={disabled}
           className="d4-xfd-opt"
           data-current={r.current || undefined}
-          onClick={() => onPick(r.id)}
+          // Como na produção: clicar de novo na marcada desmarca.
+          onClick={() => onPick(r.id === picked ? null : r.id)}
         >
           {r.icon}
           <span className="d4-xfd-t">

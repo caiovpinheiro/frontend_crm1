@@ -159,6 +159,19 @@ describe("Janela Transferir conversa (D4)", () => {
     expect(h.transfer.mock.calls[0][0]).toEqual({ conversationId: "c1", assignedToId: "u2", departmentId: "d2", keepDealOwner: false });
   });
 
+  it("clicar de novo na marcada desmarca, pessoa e departamento (como na produção)", () => {
+    openFromMenu();
+    fireEvent.click(radio(/Rafael Lima/));
+    fireEvent.click(radio(/Rafael Lima/));
+    expect(radio(/Rafael Lima/).getAttribute("aria-checked")).toBe("false");
+    expect(go().disabled).toBe(true);
+    fireEvent.click(tab("Departamento"));
+    fireEvent.click(radio(/Suporte/));
+    fireEvent.click(radio(/Suporte/));
+    expect(radio(/Suporte/).getAttribute("aria-checked")).toBe("false");
+    expect(go().disabled).toBe(true);
+  });
+
   it("setas andam e escolhem na lista", () => {
     openFromMenu();
     const first = inDialog().getAllByRole("radio", q)[0];
