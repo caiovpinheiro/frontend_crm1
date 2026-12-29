@@ -64,6 +64,23 @@ describe("janela Novo produto (D4)", () => {
     expect((screen.getByRole("button", { name: "Criar produto", hidden: true }) as HTMLButtonElement).disabled).toBe(true);
   });
 
+  // Produção (9d527c29, product-dialog.tsx:764-772): preço fora de "Preços e cotas" só na pós.
+  it("curso de graduação não tem Preço solto; a pós tem", async () => {
+    wrap(<ProductDialog open onOpenChange={() => {}} productId={null} />);
+    fireEvent.change(await screen.findByLabelText("Nome"), { target: { value: "Direito" } });
+    fireEvent.click(screen.getByRole("radio", { name: /Curso/, hidden: true }));
+    const top = () => [...document.querySelectorAll(".d4-o2-form > .d4-s2-grid2 .d4-fld-label")].map((e) => e.textContent);
+    fireEvent.click(screen.getByRole("radio", { name: /Pós/, hidden: true }));
+    expect(top()).toContain("Preço");
+    fireEvent.click(screen.getByRole("radio", { name: /^Graduação/, hidden: true }));
+    expect(top()).not.toContain("Preço");
+    const line = screen.getByRole("group", { name: "Preço 1", hidden: true });
+    fireEvent.change(within(line).getByLabelText("Preço"), { target: { value: "500,00" } });
+    fireEvent.click(screen.getByRole("button", { name: "Criar produto", hidden: true }));
+    await waitFor(() => expect(calls("POST")).toHaveLength(1));
+    expect(calls("POST")[0].body).toMatchObject({ kind: "COURSE", price: 500 });
+  });
+
   it("cria com os mesmos campos que a API espera", async () => {
     wrap(<ProductDialog open onOpenChange={() => {}} productId={null} />);
     fireEvent.change(await screen.findByLabelText("Nome"), { target: { value: "Plano Pro" } });

@@ -196,12 +196,12 @@ export function ProductDialogD4(p: ProductDialogD4Props) {
           <D4Input value={p.name} onChange={(e) => p.onName(e.target.value)} placeholder="Ex.: Plano Pro" autoComplete="off" />
         </D4Field>
         <div className="d4-s2-grid2">
-          <D4Field
-            label="Preço"
-            hint={course && !postgrad && p.pricingRows.length > 1 ? "É o preço da primeira linha de Preços e cotas." : undefined}
-          >
-            <MoneyInput as={D4MoneyInput} value={p.price} onValueChange={p.onPrice} placeholder="0,00" />
-          </D4Field>
+          {/* Graduação só tem preço em "Preços e cotas", como na interface atual. */}
+          {course && !postgrad ? null : (
+            <D4Field label="Preço">
+              <MoneyInput as={D4MoneyInput} value={p.price} onValueChange={p.onPrice} placeholder="0,00" />
+            </D4Field>
+          )}
           <D4Field label={<>Cobrança <D4PendingBadge title={PENDING_BILLING} className="d4-o2-pend" /></>}>
             <D4Select options={[]} placeholder="" aria-label="Cobrança" disabled className="d4-o2-rec w-full" />
           </D4Field>
