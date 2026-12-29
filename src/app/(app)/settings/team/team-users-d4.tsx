@@ -37,9 +37,8 @@ export type TeamInviteD4 = { id: string; email: string; role: string; roleLabel:
 
 const PENDING_TEAM = "a lista de usuários não traz a equipe (departamento) de cada pessoa.";
 const PENDING_LAST = "a lista de usuários ainda não traz o último acesso.";
-const PENDING_INVITE_TEAM = "o convite não guarda a equipe da pessoa.";
 
-/** "Dado pendente" quando a API não manda presença nem último acesso; "—" só para quem nunca entrou. */
+/** `null` quando a API não manda presença nem último acesso (selo no cabeçalho); "—" para quem nunca entrou. */
 function lastAccess(u: TeamUserD4): string | null {
   if (u.systemOnline) return "Online agora";
   if (u.lastSeenAt === undefined) return null;
@@ -127,6 +126,7 @@ export function TeamUsersD4({
 }) {
   const { selecting, stop: stopSelecting, menuItem: selectItem, allRef } = useD4SelectMode(onClearSelection);
   const showChecks = isAdmin && selecting && rows.length > 0;
+  const noAccess = rows.some((u) => lastAccess(u) === null);
   const meta = (
     <>
       {`${totalUsers.toLocaleString("pt-BR")} ${totalUsers === 1 ? "usuário" : "usuários"}`}
@@ -228,9 +228,13 @@ export function TeamUsersD4({
                 ) : null}
                 <D4SortTh label="Usuário" dir={dirFor("name")} onSort={() => onSort("name")} />
                 <th scope="col">Papel</th>
-                <th scope="col" className="d4-cj-hide-sm">Equipe</th>
+                <th scope="col" className="d4-cj-hide-sm">
+                  Equipe <D4PendingBadge title={`Dado pendente: ${PENDING_TEAM}`} />
+                </th>
                 <th scope="col">Status</th>
-                <th scope="col" className="d4-cj-hide-md">Último acesso</th>
+                <th scope="col" className="d4-cj-hide-md">
+                  Último acesso{noAccess ? <> <D4PendingBadge title={`Dado pendente: ${PENDING_LAST}`} /></> : null}
+                </th>
                 <th scope="col">
                   <span className="d4-sr">Ações</span>
                 </th>
@@ -277,7 +281,7 @@ export function TeamUsersD4({
                       <D4Badge tone={isAdminUser(u.id) ? "info" : "neutral"}>{roleLabel(u.id)}</D4Badge>
                     </td>
                     <td className="d4-cj-hide-sm" data-label="Equipe">
-                      <D4PendingBadge title={`Dado pendente: ${PENDING_TEAM}`} />
+                      <span className="d4-meta">—</span>
                     </td>
                     <td data-label="Status">
                       <D4Badge tone="success" icon={<IconCheck aria-hidden />}>
@@ -285,11 +289,7 @@ export function TeamUsersD4({
                       </D4Badge>
                     </td>
                     <td className="d4-cj-hide-md" data-label="Último acesso">
-                      {lastAccess(u) === null ? (
-                        <D4PendingBadge title={`Dado pendente: ${PENDING_LAST}`} />
-                      ) : (
-                        <span className="d4-meta d4-num">{lastAccess(u)}</span>
-                      )}
+                      <span className="d4-meta d4-num">{lastAccess(u) ?? "—"}</span>
                     </td>
                     <td className="d4-stbl-act">
                       {isAdmin ? (
@@ -348,7 +348,7 @@ export function TeamUsersD4({
                           <D4Badge tone={inv.role === "ADMIN" ? "info" : "neutral"}>{inv.roleLabel}</D4Badge>
                         </td>
                         <td className="d4-cj-hide-sm" data-label="Equipe">
-                          <D4PendingBadge title={`Dado pendente: ${PENDING_INVITE_TEAM}`} />
+                          <span className="d4-meta">—</span>
                         </td>
                         <td data-label="Status">
                           <D4Badge tone="warning" icon={<IconClock aria-hidden />}>
