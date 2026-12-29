@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
-/** Telefonia IP: na nova interface abre em Integração (protótipo); na atual, em Usuários, como sempre. */
+/** Telefonia IP: abre em Usuários nas duas interfaces, como na produção. */
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({ d4: true }));
 vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => h.d4 }));
@@ -13,18 +13,9 @@ import { TelephonyModal } from "../telefonia/telephony-modal";
 
 afterEach(() => cleanup());
 
-describe("TelephonyModal", () => {
-  it("nova interface abre em Integração", () => {
-    h.d4 = true;
-    render(<TelephonyModal />);
-    expect(screen.getByText("painel integração")).toBeTruthy();
-    expect(screen.queryByText("painel usuários")).toBeNull();
-  });
-
-  it("interface atual continua abrindo em Usuários", () => {
-    h.d4 = false;
-    render(<TelephonyModal />);
-    expect(screen.getByText("painel usuários")).toBeTruthy();
-    expect(screen.queryByText("painel integração")).toBeNull();
-  });
+it.each([true, false])("abre em Usuários (nova interface: %s)", (d4) => {
+  h.d4 = d4;
+  render(<TelephonyModal />);
+  expect(screen.getByText("painel usuários")).toBeTruthy();
+  expect(screen.queryByText("painel integração")).toBeNull();
 });
