@@ -52,7 +52,6 @@ const PODE_PASSAR_SEED = [
   // só contato e conversa preenchem `row.seed` (conferido abaixo)
   "components/crm/janelas-d4/pick-list.tsx: row.seed",
   "components/sales-hub/deal-queue-item-d4.tsx: vm.contactId ?? vm.name",
-  "features/legacy-v1/campaigns-segments-d4.tsx: ct.id",
   // e-mail, ligação e grupo de WhatsApp
   "app/(app)/grupos-whatsapp/grupos-whatsapp-d4.tsx: member.jid",
   "features/email-v2/components/email-d4.tsx: email.contact?.id ?? email.fromAddress",
