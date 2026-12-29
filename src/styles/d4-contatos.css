@@ -68,8 +68,6 @@
 .ui-d4 .d4-link { padding: 0; border: 0; background: none; color: var(--primary-text); font: inherit; text-decoration: underline; cursor: pointer; }
 .ui-d4 .d4-link:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.ui-d4 .d4-steps { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; flex-wrap: wrap; }
-
 /* ═══ Mesclar contatos (protótipo c1 .mg) ═══ */
 .ui-d4 .d4-mg { display: grid; gap: 16px; min-width: 0; }
 .ui-d4 .d4-mg + .d4-mg { margin-top: 12px; padding-top: 24px; border-top: 1px solid var(--d-divider); }
@@ -259,7 +257,7 @@
 .ui-d4 .d4-scr-under [role="checkbox"]:not(:has(> span)), .ui-d4 .d4-scr-under [role="checkbox"] > span { width: 20px; height: 20px; border-radius: 3px; color: var(--primary-foreground); }
 .ui-d4 .d4-scr-under [role="checkbox"][aria-checked="false"]:not(:has(> span)), .ui-d4 .d4-scr-under [role="checkbox"][aria-checked="false"] > span { border-color: var(--muted-foreground); background: Field; color: transparent; }
 /* selo "Dado pendente" dentro do cartão de filtro: do tamanho do texto, não da largura do cartão */
-.ui-d4 .d4-fp-card .d4-badge { justify-self: start; align-self: flex-start; width: fit-content; }
+.ui-d4 .d4-fp-body > .d4-badge { flex: none; }
 /* celular: campo de nota da ficha com letra de 16 px (o iPhone amplia a tela abaixo disso) */
 @media (max-width: 760px) {
   .ui-d4 .d4-ct-note > .d4-ct-note-input { font-size: 1rem; }
