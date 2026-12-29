@@ -43,6 +43,7 @@ import type { CampaignType, TemplateRow } from "@/features/campaigns/types";
 import { useOrganization } from "@/hooks/use-organization";
 
 import type { NewCampaignD4Props } from "./new-campaign-d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4Badge, D4Select } from "@/components/crm/d4";
 
 export type StepErrors = Partial<Record<string, string>>;
@@ -925,7 +926,11 @@ export function StepSchedule({
 
 /* ───────────────────────── Etapa 4 · Revisão ───────────────────────── */
 
-export type ReviewFact = { label: string; value: string; sub?: string; approved?: boolean; chip?: boolean };
+export const COST_PENDING = "Dado pendente: ainda não recebemos a estimativa de custo da Meta.";
+export const CHANNEL_PENDING = "Dado pendente: ainda não recebemos o número deste canal.";
+const AUDIENCE_PENDING = "Dado pendente: antes do envio ainda não sabemos quem está sem opt-in ou com número inválido.";
+
+export type ReviewFact = { label: string; value: string; sub?: string; approved?: boolean; chip?: boolean; /** Sem dado: a explicação do selo ao lado do nome. */ pending?: string };
 
 export function StepReview({
   p,
@@ -949,7 +954,9 @@ export function StepReview({
       <dl className="d4-cn-facts">
         {facts.map((f) => (
           <div key={f.label}>
-            <dt>{f.label}</dt>
+            <dt>
+              {f.label} {f.pending ? <D4PendingBadge title={f.pending} /> : null}
+            </dt>
             <dd>
               {f.chip ? (
                 <span className="d4-channel-chip" data-d4-channel="whatsapp">
@@ -975,7 +982,7 @@ export function StepReview({
       <div className="d4-cn-two">
         <section className="d4-cn-review-box" aria-labelledby="d4cn-who">
           <h3 id="d4cn-who" className="d4-flabel">
-            Quem recebe
+            Quem recebe <D4PendingBadge title={AUDIENCE_PENDING} />
           </h3>
           {a.status === "error" || a.status === "loading" ? <AudienceBox p={p} /> : null}
           {a.status === "ready" && a.count === 0 ? (
@@ -993,27 +1000,26 @@ export function StepReview({
               <span>
                 Sem opt-in registrado <span className="d4-meta">· ficam de fora</span>
               </span>
-              <strong className="d4-meta">dado pendente</strong>
+              <strong className="d4-meta">—</strong>
             </li>
             <li>
               <span>
                 Número inválido ou sem WhatsApp <span className="d4-meta">· ficam de fora</span>
               </span>
-              <strong className="d4-meta">dado pendente</strong>
+              <strong className="d4-meta">—</strong>
             </li>
             <li data-total>
               <span>Vão receber</span>
-              <strong className="d4-meta">dado pendente</strong>
+              <strong className="d4-meta">—</strong>
             </li>
           </ul>
         </section>
 
         <section className="d4-cn-review-box" aria-labelledby="d4cn-cost">
           <h3 id="d4cn-cost" className="d4-flabel">
-            Custo estimado
+            Custo estimado <D4PendingBadge title={COST_PENDING} />
           </h3>
           <p className="d4-cn-cost">—</p>
-          <p className="d4-meta">dado pendente</p>
           <p className="d4-meta">Estimativa pela tabela da Meta. A cobrança real aparece na fatura do WhatsApp.</p>
         </section>
       </div>

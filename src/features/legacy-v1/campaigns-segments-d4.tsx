@@ -36,6 +36,7 @@ import {
   D4SettingsCard,
   D4State,
 } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -261,11 +262,16 @@ export function SegmentsD4(p: SegmentsD4Props) {
               <D4State icon={IconUsersGroup} title="Nenhum segmento salvo" text="Crie um grupo de contatos com condições, como estágio de vida, tag ou busca." />
             </div>
           ) : (
-            <ul className="d4-k1-sg-ul">
+            <>
+              <p className="d4-k1-sg-use">
+                Uso em campanhas <D4PendingBadge title={SEGMENTS_PENDING_USE} />
+              </p>
+              <ul className="d4-k1-sg-ul">
               {p.segments.map((s) => (
                 <SegmentRow key={s.id} seg={s} current={current?.id === s.id} onOpen={() => setSel(s.id)} />
               ))}
-            </ul>
+              </ul>
+            </>
           )}
         </section>
         <SegmentEditor
@@ -298,8 +304,7 @@ function SegmentRow({ seg, current, onOpen }: { seg: SegmentD4; current: boolean
         <span className="d4-k1-sg-main">
           <span className="d4-k1-sg-title">{seg.name}</span>
           <span className="d4-k1-sg-meta">
-            <span title={SEGMENTS_PENDING_USE}>Dado pendente</span>
-            {upd ? <span suppressHydrationWarning> · atualizado {upd}</span> : null}
+            {upd ? <span suppressHydrationWarning>Atualizado {upd}</span> : "Sem data de atualização"}
           </span>
         </span>
         <span className="d4-k1-sg-end">
