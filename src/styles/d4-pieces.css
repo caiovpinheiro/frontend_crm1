@@ -84,6 +84,13 @@
 .ui-d4 .d4-btn:hover { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 .ui-d4 .d4-btn:disabled { cursor: default; }
+/* Botões de ação (primário e perigo): no clique duplo o botão desliga, o segundo clique cai no fundo e selecionaria
+   o texto dele, que some na cor de seleção. Só estes: o texto das linhas clicáveis continua podendo ser copiado. */
+.ui-d4 .d4-btn-primary,
+.ui-d4 .d4-btn[data-variant="primary"],
+.ui-d4 .d4-btn[data-variant="danger"],
+.ui-d4 [data-d4-variant="primary"],
+.ui-d4 [data-d4-variant="danger"] { -webkit-user-select: none; user-select: none; }
 .ui-d4 .d4-btn > svg { width: 16px; height: 16px; flex: none; }
 .ui-d4 .d4-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-btn[data-variant="ghost"] { background: transparent; box-shadow: none; }

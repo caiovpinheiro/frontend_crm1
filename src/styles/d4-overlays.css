@@ -22,7 +22,8 @@
 .ui-d4 [data-d4-part="dlg-close"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 [data-d4-part="dlg-close"][aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
 .ui-d4 [data-d4-part="dlg-close"] > svg { width: 20px; height: 20px; }
-.ui-d4 [data-d4-part="dlg-foot"] { align-items: center; padding-top: 16px; border-top: 0; background: transparent; }
+/* Rodapé das janelas: o clique duplo não seleciona o texto dos botões nem a palavra vizinha. */
+.ui-d4 [data-d4-part="dlg-foot"] { -webkit-user-select: none; user-select: none; align-items: center; padding-top: 16px; border-top: 0; background: transparent; }
 /* Botões do rodapé = .btn do protótipo (40px, 14px/20px, peso 500, 0 18px, vão 8, sem borda); 48px no celular (abaixo). */
 .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > button:not([data-variant="icon"]) { min-height: var(--d-control); padding: 0 18px; gap: 8px; border-width: 0; font: 500 0.875rem/1.25rem var(--font-sans); }
 
