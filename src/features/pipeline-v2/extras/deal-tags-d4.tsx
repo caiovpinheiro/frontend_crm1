@@ -59,7 +59,11 @@ export function DealTagsD4({
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: ["contact-sidebar"] });
       if (!board) void qc.invalidateQueries({ queryKey: ["pipeline-board"] });
-      return qc.invalidateQueries({ queryKey: ["deal-detail-v2"] });
+      return Promise.all([
+        qc.invalidateQueries({ queryKey: ["deal-detail-v2"] }),
+        // Na Lista do funil as tags vêm daqui; aproveita a recarga já em curso.
+        qc.invalidateQueries({ queryKey: ["deals-list"] }, { cancelRefetch: false }),
+      ]);
     },
     // No Pipeline o aviso já vem dos próprios hooks.
     onError: (err) => board || toast.error(err.message || "Falha ao salvar tag"),
