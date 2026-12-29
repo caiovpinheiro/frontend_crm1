@@ -71,17 +71,12 @@ it.each([true, false])("criar só cria: a conexão espera o clique da pessoa (no
   m.d4 = d4;
   await setup();
   const dlg = document.querySelector("dialog[open]") as HTMLElement;
-  if (d4) {
-    fireEvent.change(document.getElementById("ch-name")!, { target: { value: "Vendas" } });
-    fireEvent.click(button("Continuar"));
-  } else {
-    fireEvent.click(within(dlg).getByText("WhatsApp"));
-    fireEvent.click(button("Continuar"));
-    fireEvent.click(screen.getByText("WhatsApp QR Code"));
-    fireEvent.click(button("Continuar"));
-    fireEvent.change(document.getElementById("ch-name")!, { target: { value: "Vendas" } });
-    fireEvent.click(button("Criar canal"));
-  }
+  fireEvent.click(within(dlg).getByText("WhatsApp"));
+  fireEvent.click(button("Continuar"));
+  fireEvent.click(screen.getByText(d4 ? "WhatsApp por QR Code" : "WhatsApp QR Code"));
+  fireEvent.click(button("Continuar"));
+  fireEvent.change(document.getElementById("ch-name")!, { target: { value: "Vendas" } });
+  fireEvent.click(button("Criar canal"));
   await waitFor(() => expect(m.created).toBe(true));
   await act(() => new Promise((r) => setTimeout(r, 50)));
   expect(posts()).toEqual(["POST /api/channels"]);

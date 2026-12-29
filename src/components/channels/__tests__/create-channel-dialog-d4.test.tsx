@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-/** Adicionar canal na nova interface: uma janela só, com as mesmas chamadas da clássica. */
+/** Adicionar canal na nova interface: os mesmos passos e as mesmas chamadas da clássica. */
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
@@ -38,58 +38,60 @@ const opts = { hidden: true };
 const setup = () => render(<CreateChannelDialog open onOpenChange={vi.fn()} />);
 const btn = (name: string) => screen.getByRole("button", { name, ...opts });
 const typeName = (v: string) => fireEvent.change(screen.getByLabelText("Nome do canal"), { target: { value: v } });
+const pick = (name: RegExp) => {
+  fireEvent.click(screen.getByRole("radio", { name, ...opts }));
+  fireEvent.click(btn("Continuar"));
+};
 
-it("os dois WhatsApp separados, com nome, número e equipe na mesma janela", () => {
+it("tipo, provedor e nome, um passo por vez, sem nada marcado ao abrir", () => {
   setup();
-  expect(screen.getAllByRole("radio", opts).map((r) => (r as HTMLInputElement).value)).toEqual([
-    "whatsapp-qr",
-    "whatsapp-api",
-    "instagram",
-    "facebook",
-    "email",
-    "webchat",
-  ]);
-  expect((screen.getByRole("radio", { name: /QR Code/, ...opts }) as HTMLInputElement).checked).toBe(true);
+  expect(screen.getAllByRole("radio", opts).map((r) => (r as HTMLInputElement).value)).toEqual(["WHATSAPP", "INSTAGRAM", "FACEBOOK", "EMAIL", "WEBCHAT"]);
+  expect(screen.getAllByRole("radio", opts).some((r) => (r as HTMLInputElement).checked)).toBe(false);
+  expect((btn("Continuar") as HTMLButtonElement).disabled).toBe(true);
+  expect(screen.queryByLabelText("Nome do canal")).toBeNull();
+  pick(/^WhatsApp/);
+  expect(screen.getByText("Como conectar o WhatsApp")).toBeTruthy();
+  pick(/QR Code/);
+  expect(screen.getByLabelText("Nome do canal")).toBeTruthy();
+  // Do protótipo, desligados: o servidor não guarda equipe por canal, e o número vem na conexão.
   expect((screen.getByLabelText("Número com DDD") as HTMLInputElement).disabled).toBe(true);
-  expect(screen.getByText("Equipe padrão")).toBeTruthy();
   expect(screen.getByText("Dado pendente")).toBeTruthy();
-  expect(screen.queryByText("Só gerentes")).toBeNull();
-});
-
-it("QR Code cria direto, com o corpo de hoje", async () => {
-  setup();
-  typeName(" Vendas ");
-  fireEvent.click(btn("Continuar"));
-  await waitFor(() => expect(posts).toHaveLength(1));
-  expect(posts[0]).toEqual({ url: "/api/channels", body: { name: "Vendas", type: "WHATSAPP", provider: "BAILEYS_MD" } });
-});
-
-it("Webchat cria direto, com o corpo de hoje", async () => {
-  setup();
-  fireEvent.click(screen.getByRole("radio", { name: /Webchat/, ...opts }));
-  typeName("Site");
-  fireEvent.click(btn("Criar canal"));
-  await waitFor(() => expect(posts).toHaveLength(1));
-  expect(posts[0]).toEqual({ url: "/api/channels", body: { name: "Site", type: "WEBCHAT", provider: "WEBCHAT" } });
-});
-
-it("API oficial segue para a conexão com a Meta, com o nome já preenchido", async () => {
-  setup();
-  fireEvent.click(screen.getByRole("radio", { name: /API oficial/, ...opts }));
-  typeName("Oficial");
-  fireEvent.click(btn("Continuar"));
-  fireEvent.click(btn("Conectar com Meta"));
-  await waitFor(() => expect(h.connect).toHaveBeenCalledWith({ name: "Oficial" }));
-  expect(posts).toEqual([]);
+  fireEvent.click(btn("Voltar"));
+  expect(screen.getByText("Como conectar o WhatsApp")).toBeTruthy();
   fireEvent.click(btn("Voltar"));
   expect(screen.getByText("Tipo de canal")).toBeTruthy();
 });
 
-it("API oficial à mão usa a mesma rota e o mesmo corpo", async () => {
+it("QR Code e Webchat criam com o corpo de hoje", async () => {
   setup();
-  fireEvent.click(screen.getByRole("radio", { name: /API oficial/, ...opts }));
+  pick(/^WhatsApp/);
+  pick(/QR Code/);
+  typeName(" Vendas ");
+  fireEvent.click(btn("Criar canal"));
+  await waitFor(() => expect(posts).toHaveLength(1));
+  expect(posts[0]).toEqual({ url: "/api/channels", body: { name: "Vendas", type: "WHATSAPP", provider: "BAILEYS_MD" } });
+  cleanup();
+  setup();
+  pick(/Webchat/);
+  typeName("Site");
+  fireEvent.click(btn("Criar canal"));
+  await waitFor(() => expect(posts).toHaveLength(2));
+  expect(posts[1]).toEqual({ url: "/api/channels", body: { name: "Site", type: "WEBCHAT", provider: "WEBCHAT" } });
+});
+
+it("API oficial: conexão com a Meta ou à mão, pelas mesmas rotas", async () => {
+  setup();
+  pick(/^WhatsApp/);
+  pick(/API oficial/);
   typeName("Oficial");
-  fireEvent.click(btn("Continuar"));
+  fireEvent.click(btn("Conectar com Meta"));
+  await waitFor(() => expect(h.connect).toHaveBeenCalledWith({ name: "Oficial" }));
+  expect(posts).toEqual([]);
+  cleanup();
+  setup();
+  pick(/^WhatsApp/);
+  pick(/API oficial/);
+  typeName("Oficial");
   fireEvent.click(btn("Ou configure manualmente"));
   for (const [l, v] of [["Token de acesso", "tk"], ["ID do número de telefone", "1"], ["ID da conta do WhatsApp Business", "2"]] as const)
     fireEvent.change(screen.getByLabelText(l), { target: { value: v } });
@@ -98,53 +100,10 @@ it("API oficial à mão usa a mesma rota e o mesmo corpo", async () => {
   expect(posts[0]).toEqual({ url: "/api/channels/manual-cloud", body: { name: "Oficial", accessToken: "tk", phoneNumberId: "1", wabaId: "2" } });
 });
 
-it("sem nome: o erro fica no campo Nome, com o foco nele, e nada é chamado", () => {
+it("sem nome: o aviso de sempre, na parte fixa da janela, e nada é chamado", () => {
   setup();
-  typeName("   ");
-  fireEvent.click(btn("Continuar"));
-  const field = screen.getByLabelText("Nome do canal") as HTMLInputElement;
-  expect(field.getAttribute("aria-invalid")).toBe("true");
-  const said = (field.getAttribute("aria-describedby") ?? "").split(" ").map((id) => document.getElementById(id)?.textContent).join(" ");
-  expect(said).toContain("Dê um nome ao canal.");
-  expect(document.activeElement).toBe(field);
-  expect(posts).toEqual([]);
-  typeName("Vendas");
-  expect(screen.queryByText("Dê um nome ao canal.")).toBeNull();
-});
-
-it("fechar e reabrir volta limpa: tipo, nome e erro", () => {
-  const props = { onOpenChange: vi.fn() };
-  const { rerender } = render(<CreateChannelDialog open {...props} />);
-  typeName("Rascunho");
-  fireEvent.click(screen.getByRole("radio", { name: /Webchat/, ...opts }));
-  typeName("");
+  pick(/E-mail/);
   fireEvent.click(btn("Criar canal"));
-  expect(screen.getByText("Dê um nome ao canal.")).toBeTruthy();
-  typeName("Rascunho");
-  fireEvent.click(btn("Cancelar"));
-  expect(props.onOpenChange).toHaveBeenCalledWith(false);
-  rerender(<CreateChannelDialog open={false} {...props} />);
-  rerender(<CreateChannelDialog open {...props} />);
-  expect((screen.getByLabelText("Nome do canal") as HTMLInputElement).value).toBe("");
-  expect((screen.getByRole("radio", { name: /QR Code/, ...opts }) as HTMLInputElement).checked).toBe(true);
-  expect(screen.queryByText("Dê um nome ao canal.")).toBeNull();
-});
-
-it("fechar com o erro na tela também reabre sem erro", () => {
-  const { rerender } = render(<CreateChannelDialog open onOpenChange={vi.fn()} />);
-  fireEvent.click(btn("Continuar"));
-  fireEvent.click(btn("Cancelar"));
-  rerender(<CreateChannelDialog open={false} onOpenChange={vi.fn()} />);
-  rerender(<CreateChannelDialog open onOpenChange={vi.fn()} />);
-  expect(screen.getByLabelText("Nome do canal").getAttribute("aria-invalid")).not.toBe("true");
-});
-
-it("clássica: três passos, sem nada marcado", () => {
-  h.d4 = false;
-  setup();
-  expect(screen.queryAllByRole("radio", opts)).toHaveLength(0);
-  expect((btn("Continuar") as HTMLButtonElement).disabled).toBe(true);
-  fireEvent.click(screen.getByText("WhatsApp"));
-  fireEvent.click(btn("Continuar"));
-  expect(screen.getByText("Meta Cloud API (Oficial)")).toBeTruthy();
+  expect(screen.getByRole("alert", opts).textContent).toBe("Preencha o nome do canal.");
+  expect(posts).toEqual([]);
 });
