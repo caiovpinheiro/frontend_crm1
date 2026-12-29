@@ -47,7 +47,7 @@ function lastAccess(u: TeamUserD4): string | null {
 /**
  * Usuários e equipes na nova interface (protótipo d4-b.js `usersHtml`): a
  * tabela Usuário (com presença) · Papel · Equipe · Status · Último acesso · ⋯,
- * a linha dos convites pendentes (só administrador) e o rodapé. Papel de Permissões e telefonia ficam na
+ * a linha dos convites pendentes (só administrador) e o rodapé. Função e telefonia ficam na
  * janela de editar; senha e excluir, no ⋯. O que a API não traz aparece como
  * "Dado pendente". Não busca nem grava nada: a tela passa os dados e os handlers.
  */
@@ -284,7 +284,7 @@ export function TeamUsersD4({
                           menuLabel={`Ações de ${u.name}`}
                           align="end"
                           items={[
-                            { label: "Editar, papel e telefonia", icon: IconPencil, onSelect: () => onEdit(u.id) },
+                            { label: "Editar, função e telefonia", icon: IconPencil, onSelect: () => onEdit(u.id) },
                             { label: "Trocar senha", icon: IconKey, onSelect: () => onPassword(u.id) },
                             {
                               label: "Excluir usuário",

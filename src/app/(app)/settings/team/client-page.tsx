@@ -635,11 +635,11 @@ function TeamContent() {
 
   const inviteRoleField = (
       <div className={d4 ? "d4-sfld" : "grid gap-1.5"}>
-        <span className={d4 ? "d4-cj-lbl" : "text-sm font-medium"}>{d4 ? "Papel" : "Função"}</span>
+        <span className={d4 ? "d4-cj-lbl" : "text-sm font-medium"}>Função</span>
         <DropdownGlass
           options={baseRoleOptions}
           value={inviteRoleId || undefined}
-          placeholder={d4 ? "Selecione o papel" : "Selecione a função"}
+          placeholder="Selecione a função"
           onValueChange={(next) => setInviteRoleId(next)}
           matchTriggerWidth
           triggerClassName="w-full"
@@ -736,7 +736,7 @@ function TeamContent() {
           dirFor={dirFor}
           onSort={toggleSort}
           // Papel = o papel de acesso do CRM (o mesmo que conta os administradores);
-          // o papel de Permissões fica na janela de editar.
+          // a Função fica na janela de editar.
           roleLabel={(id) => {
             const r = usersById.get(id)?.role as string | undefined;
             return (r && ACCESS_ROLE_LABEL[r]) ?? r ?? "—";
