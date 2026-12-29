@@ -86,14 +86,8 @@
 .ui-d4 .d4-cl-sklist { display: flex; flex-direction: column; gap: 8px; }
 .ui-d4 .d4-cl-sk-row { width: 100%; height: 76px; border-radius: 20px; }
 
-/* ═══ Botões de atender e encerrar, teclado ═══ */
-.ui-d4 .d4-cl-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.ui-d4 .d4-cl-key { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 52px; padding: 0; border: 0; border-radius: 16px; background: var(--d-field); color: var(--foreground); font: 600 1.25rem/1.5rem var(--font-sans); cursor: pointer; }
-.ui-d4 .d4-cl-key:hover { background: var(--d-field-hover); }
-.ui-d4 .d4-cl-key:active { background: var(--d-selected); }
-.ui-d4 .d4-cl-key:disabled { opacity: 0.45; cursor: not-allowed; }
-.ui-d4 .d4-cl-keyl { color: var(--muted-foreground); font: 500 0.75rem/0.875rem var(--font-sans); letter-spacing: 0.08em; }
-.ui-d4 .d4-cl-key:focus-visible, .ui-d4 .d4-cl-grip:focus-visible, .ui-d4 .d4-cl-ctl:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
+/* ═══ Botões de atender e encerrar ═══ */
+.ui-d4 .d4-cl-grip:focus-visible, .ui-d4 .d4-cl-ctl:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
 .ui-d4 .d4-btn.d4-cl-callbtn { gap: 8px; background: var(--status-success-solid); box-shadow: var(--elev-1); color: var(--status-success-solid-fg); }
 .ui-d4 .d4-btn.d4-cl-callbtn:hover { background: color-mix(in oklab, var(--status-success-solid) 88%, var(--foreground)); }
 .ui-d4 .d4-btn.d4-cl-endbtn { background: var(--status-danger-solid); box-shadow: var(--elev-1); color: var(--status-danger-solid-fg); }
@@ -121,7 +115,6 @@
 .ui-d4 .d4-btn.d4-cl-dockbtn:not(.d4-cl-endbtn) { background: color-mix(in oklab, var(--card) 70%, transparent); color: var(--foreground); }
 .ui-d4 .d4-btn.d4-cl-dockbtn:not(.d4-cl-endbtn):hover { background: var(--card); }
 .ui-d4 .d4-cl-dockbody { display: flex; flex-direction: column; gap: 14px; min-height: 0; padding: 14px 16px 16px; overflow-y: auto; }
-.ui-d4 .d4-cl-docksub { margin: 0 0 -4px; overflow-wrap: anywhere; }
 .ui-d4 .d4-cl-ctls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
 .ui-d4 .d4-cl-ctl { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 2px 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--foreground); font: 500 0.75rem/1rem var(--font-sans); text-align: center; text-decoration: none; cursor: pointer; }
 .ui-d4 .d4-cl-ctlic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--d-field); }
@@ -131,11 +124,7 @@
 .ui-d4 .d4-cl-ctl[aria-pressed="true"] > .d4-cl-ctlic { background: var(--primary); color: var(--primary-foreground); }
 .ui-d4 .d4-cl-ctl:disabled { opacity: 0.45; cursor: not-allowed; }
 .ui-d4 .d4-cl-ctl:disabled:hover > .d4-cl-ctlic { background: var(--d-field); }
-.ui-d4 .d4-cl-dockwhy { margin: 0; color: var(--foreground); }
-.ui-d4 .d4-cl-ctl[aria-disabled="true"] > * { opacity: 0.45; }
-.ui-d4 .d4-cl-tones { min-height: 36px; margin: 0 0 8px; padding: 8px 12px; border-radius: 12px; background: var(--d-field); font: 600 1rem/1.25rem var(--font-sans); overflow-wrap: anywhere; text-align: center; }
-.ui-d4 .d4-cl-dock .d4-cl-key { height: 44px; font-size: 1.125rem; }
-.ui-d4 .d4-cl-dock .d4-cl-keyl { display: none; }
+.ui-d4 .d4-cl-dockwhy { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; }
 .ui-d4 .d4-btn.d4-cl-end { flex: none; width: 100%; height: var(--d-control-cta); gap: 8px; font: 600 0.9375rem/1.375rem var(--font-sans); }
 .ui-d4 .d4-btn.d4-cl-end > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-cl-answer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -178,5 +167,4 @@
 @media (max-width: 760px), (pointer: coarse) {
   .ui-d4 .d4-btn.d4-cl-dockbtn { width: 44px; height: 44px; }
   .ui-d4 .d4-cl-grip { width: 44px; height: 44px; }
-  .ui-d4 .d4-cl-dock .d4-cl-key { height: 52px; }
 }

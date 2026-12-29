@@ -10,14 +10,11 @@ const DOCK: CallDockD4Props = {
   state: "live",
   muted: false,
   durationMs: 83_000,
-  number: "+55 (11) 90000-0001",
-  person: { id: "demo-1", name: "Mariana Rocha", company: "Clínica Vida Plena", avatarUrl: null },
+  number: "+5511900000001",
   onAnswer: nothing,
   onHangup: nothing,
   onToggleMute: nothing,
   onToggleHold: nothing,
-  onTone: nothing,
-  onSaveContact: nothing,
   inline: true,
 };
 
@@ -28,8 +25,8 @@ export function CallDockShowcase() {
     <>
       <CallDockD4 {...DOCK} state="ringing" durationMs={0} />
       <CallDockD4 {...DOCK} />
-      <CallDockD4 {...DOCK} state="hold" person={null} number="+55 (85) 90000-0004" />
-      <CallDockD4 {...DOCK} state="incoming" durationMs={0} />
+      <CallDockD4 {...DOCK} state="hold" number="+5585900000004" />
+      <CallDockD4 {...DOCK} state="incoming" inbound durationMs={0} />
       <button type="button" className="d4-btn" aria-pressed={float} onClick={() => setFloat((v) => !v)}>
         {float ? "Fechar painel flutuante" : "Mostrar painel flutuante"}
       </button>

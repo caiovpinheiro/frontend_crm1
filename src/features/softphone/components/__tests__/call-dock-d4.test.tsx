@@ -17,15 +17,13 @@ vi.mock("../../hooks/use-softphone", () => ({ useSoftphone: () => phone.value })
 vi.mock("../../api/extensions", () => ({ getMyCredentialsOrNull: vi.fn() }));
 vi.mock("@/features/directory-v2/api", () => ({ fetchContacts }));
 
-import { rememberCallTarget } from "../../lib/call-target";
 import { CallDockD4, type CallDockD4Props } from "../call-dock-d4";
 import { SoftphoneWidget } from "../softphone-widget";
 
-const ana = { id: "c1", name: "Ana Costa", avatarUrl: null, company: "Acme" };
 function props(over: Partial<CallDockD4Props> = {}): CallDockD4Props {
   return {
-    state: "live", muted: false, durationMs: 83_000, number: "+55 (11) 98765-4321", person: ana,
-    onAnswer: vi.fn(), onHangup: vi.fn(), onToggleMute: vi.fn(), onToggleHold: vi.fn(), onTone: vi.fn(), onSaveContact: vi.fn(), ...over,
+    state: "live", muted: false, durationMs: 83_000, number: "+5511987654321",
+    onAnswer: vi.fn(), onHangup: vi.fn(), onToggleMute: vi.fn(), onToggleHold: vi.fn(), ...over,
   };
 }
 const btn = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>("button", { name });
@@ -40,17 +38,17 @@ afterEach(() => {
   document.documentElement.classList.remove(UI_D4_CLASS);
   vi.unstubAllGlobals();
   vi.clearAllMocks();
-  rememberCallTarget("", null);
 });
 
 describe("CallDockD4", () => {
-  it("em ligação: nome, número, tempo e controles", () => {
+  it("em ligação: número, tempo e controles", () => {
     const p = props();
-    render(<CallDockD4 {...p} />);
+    const { container } = render(<CallDockD4 {...p} />);
     expect(screen.getByRole("region", { name: "Ligação em andamento" })).toBeTruthy();
+    // só o ícone na bolinha: é por ele que o CSS pinta o lilás do protótipo
+    expect(container.querySelector(".d4-cl-dockhead > .d4-avatar[data-av]:has(> svg)")).toBeTruthy();
     expect(screen.getByText("01:23")).toBeTruthy();
-    expect(screen.getByText("+55 (11) 98765-4321 · Acme")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Contato" }).getAttribute("href")).toBe("/contacts/c1");
+    expect(screen.getByText("+5511987654321")).toBeTruthy();
     fireEvent.click(btn("Mudo"));
     fireEvent.click(btn("Espera"));
     fireEvent.click(btn("Encerrar"));
@@ -59,63 +57,32 @@ describe("CallDockD4", () => {
     expect(p.onHangup).toHaveBeenCalledOnce();
   });
 
-  it("Transferir parece desligado e o toque mostra o motivo na tela", () => {
-    render(<CallDockD4 {...props({ state: "ringing" })} />);
-    const transfer = btn("Transferir");
-    expect(transfer.getAttribute("aria-disabled")).toBe("true");
-    const why = /não é possível transferir/;
-    expect(screen.queryByText(why)).toBeNull();
-    fireEvent.click(transfer);
-    expect(screen.getByText(why).getAttribute("role")).toBe("status");
-    fireEvent.click(transfer);
-    expect(screen.queryByText(why)).toBeNull();
+  it.each(["ringing", "live", "hold"] as const)("%s: Teclado, Transferir, Nota e Salvar desligados, com um selo só; sem link de contato", (state) => {
+    render(<CallDockD4 {...props({ state })} />);
+    for (const name of ["Teclado", "Transferir", "Nota", "Salvar"]) expect(btn(name).disabled).toBe(true);
+    expect(screen.getAllByText("Dado pendente")).toHaveLength(1);
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(screen.queryByRole("textbox")).toBeNull();
   });
 
-  it("Salvar desligado diz por quê: procurando ou busca que falhou", () => {
-    const { rerender } = render(<CallDockD4 {...props({ person: undefined })} />);
-    expect(btn("Salvar").disabled).toBe(true);
-    expect(screen.getByText("Procurando o contato…")).toBeTruthy();
-    rerender(<CallDockD4 {...props({ person: undefined, personFailed: true })} />);
-    expect(screen.getByText(/Não foi possível conferir/)).toBeTruthy();
-  });
-
-  it("teclado envia o tom e mostra o que foi enviado", () => {
-    const p = props();
+  it("chamando: o botão é Cancelar, aberto ou recolhido; Mudo e Espera esperam a ligação", () => {
+    const p = props({ state: "ringing" });
     render(<CallDockD4 {...p} />);
-    fireEvent.click(btn("Teclado"));
-    expect(screen.getByText("Tons enviados aparecem aqui")).toBeTruthy();
-    fireEvent.click(btn("5"));
-    fireEvent.click(btn("Cerquilha"));
-    expect(p.onTone).toHaveBeenNthCalledWith(1, "5");
-    expect(p.onTone).toHaveBeenNthCalledWith(2, "#");
-    expect(screen.getByText("5#")).toBeTruthy();
-  });
-
-  it("nota desligada, com o selo junto do rótulo", () => {
-    render(<CallDockD4 {...props()} />);
-    fireEvent.click(btn("Nota"));
-    const note = screen.getByRole<HTMLTextAreaElement>("textbox", { name: /Nota da ligação/ });
-    expect(note.disabled).toBe(true);
-    expect(screen.getByText("Dado pendente").closest("label")).toBeTruthy();
-    expect(screen.getByText(/Ainda não é possível guardar a nota/)).toBeTruthy();
-  });
-
-  it("chamando: só Nota e Encerrar ficam ligados", () => {
-    render(<CallDockD4 {...props({ state: "ringing", person: null })} />);
-    for (const name of ["Mudo", "Espera", "Teclado"]) expect(btn(name).disabled).toBe(true);
-    expect(btn("Nota").disabled).toBe(false);
-    expect(screen.getByText("Número fora da base de contatos")).toBeTruthy();
-  });
-
-  it("sem contato, aberto ou recolhido: avatar só com o ícone (o CSS pinta de lilás); contato fica com as iniciais", () => {
-    const nobody = ".d4-cl-dockhead > .d4-avatar[data-av]:has(> svg)";
-    const { container, rerender } = render(<CallDockD4 {...props({ person: null })} />);
-    expect(container.querySelector(nobody)).toBeTruthy();
+    for (const name of ["Mudo", "Espera"]) expect(btn(name).disabled).toBe(true);
+    expect(screen.queryByRole("button", { name: /Encerrar/ })).toBeNull();
+    fireEvent.click(btn("Cancelar"));
     fireEvent.click(btn(/Recolher/));
-    expect(container.querySelector(nobody)).toBeTruthy();
-    rerender(<CallDockD4 {...props()} />);
-    expect(container.querySelector(nobody)).toBeNull();
-    expect(container.querySelector(".d4-avatar")?.textContent).toBe("AC");
+    fireEvent.click(btn("Cancelar ligação"));
+    expect(p.onHangup).toHaveBeenCalledTimes(2);
+  });
+
+  it("diz se a ligação é de entrada, como o painel clássico", () => {
+    const { rerender } = render(<CallDockD4 {...props({ inbound: true })} />);
+    expect(screen.getByRole("status").textContent).toBe("Em ligação (entrada)");
+    rerender(<CallDockD4 {...props({ inbound: true, muted: true })} />);
+    expect(screen.getByRole("status").textContent).toBe("Em ligação (entrada) · microfone mudo");
+    rerender(<CallDockD4 {...props({ inbound: true, state: "incoming" })} />);
+    expect(screen.getByRole("status").textContent).toBe("Chamada recebida");
   });
 
   it("recebida: Atender e Recusar", () => {
@@ -181,39 +148,55 @@ describe("SoftphoneWidget", () => {
     expect(fetchContacts).not.toHaveBeenCalled();
   });
 
-  it("nova interface: o painel usa o contato escolhido no discador", () => {
+  it.each([
+    ["recebida", { callDirection: "inbound", remoteNumber: "11987654321" }, "11987654321"],
+    ["feita daqui", {}, "+5511987654321"],
+    ["sem número", { remoteNumber: null }, "Desconhecido"],
+  ])("nova interface, ligação %s: o número como veio, sem procurar contato", (_nome, over, shown) => {
     document.documentElement.classList.add(UI_D4_CLASS);
-    rememberCallTarget("+5511987654321", ana);
-    phone.value = state();
+    phone.value = state(over);
     render(tree(client()));
     expect(screen.getByRole("region", { name: "Ligação em andamento" })).toBeTruthy();
-    expect(screen.getByText("Ana Costa")).toBeTruthy();
+    expect(screen.getByText(shown)).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(fetchContacts).not.toHaveBeenCalled();
   });
 
-  it("nova interface: ligação de fora do discador acha o contato pelo número", async () => {
+  it("nova interface: cada botão chama a mesma função do softphone que o painel clássico", () => {
     document.documentElement.classList.add(UI_D4_CLASS);
-    fetchContacts.mockResolvedValue({ items: [{ id: "x", name: "Outro", phone: "+5521987654321" }, { ...ana, company: { name: "Acme" }, phone: "5511987654321" }] });
-    phone.value = state({ callDirection: "inbound", remoteNumber: "11987654321" });
-    render(tree(client()));
-    expect(await screen.findByText("Ana Costa")).toBeTruthy();
-    expect(fetchContacts).toHaveBeenCalledWith({ search: "11987654321", perPage: 5 });
-    expect(btn("Atender")).toBeTruthy();
+    const qc = client();
+    const s = state({ callDirection: "inbound" });
+    phone.value = s;
+    const { rerender } = render(tree(qc));
+    fireEvent.click(btn("Atender"));
+    fireEvent.click(btn("Recusar"));
+    phone.value = { ...s, status: "call_active" };
+    rerender(tree(qc));
+    fireEvent.click(btn("Mudo"));
+    fireEvent.click(btn("Espera"));
+    fireEvent.click(btn("Teclado"));
+    phone.value = { ...s, status: "call_held", held: true };
+    rerender(tree(qc));
+    fireEvent.click(btn("Retomar"));
+    fireEvent.click(btn("Encerrar"));
+    expect(s.answer).toHaveBeenCalledOnce();
+    expect(s.toggleMute).toHaveBeenCalledOnce();
+    expect(s.toggleHold).toHaveBeenCalledTimes(2);
+    expect(s.hangup).toHaveBeenCalledTimes(2);
+    expect(s.sendDtmf).not.toHaveBeenCalled();
   });
 
   it.each([
     ["encerrada por aqui", { status: "call_active" }, "Encerrar", null],
     ["encerrada pelo outro lado", { status: "call_active" }, null, null],
     ["encerrada na espera", { status: "call_held", held: true }, "Encerrar", null],
-    ["desistiu enquanto chamava", {}, "Encerrar", null],
+    ["desistiu enquanto chamava", {}, "Cancelar", null],
     ["recebida e recusada", { callDirection: "inbound" }, "Recusar", null],
     ["recebida e perdida", { callDirection: "inbound" }, null, null],
     ["discagem que falhou", {}, null, "HTTP 502"],
     ["queda no meio da ligação", { status: "call_active" }, null, "Conexão perdida"],
   ])("ligação %s: o painel some e nada mais abre", async (_nome, during, press, error) => {
     document.documentElement.classList.add(UI_D4_CLASS);
-    rememberCallTarget("+5511987654321", ana);
     const qc = client();
     const live = state(during);
     phone.value = live;
@@ -226,15 +209,6 @@ describe("SoftphoneWidget", () => {
     await new Promise((r) => setTimeout(r, 60));
     expect(screen.queryByRole("region", { name: "Ligação em andamento" })).toBeNull();
     expect(document.querySelector("dialog")).toBeNull();
-  });
-
-  it("número que a regra não lê não é dado como fora da base", () => {
-    document.documentElement.classList.add(UI_D4_CLASS);
-    phone.value = state({ callDirection: "inbound", remoteNumber: "55987654321" });
-    render(tree(client()));
-    expect(screen.getByText("55987654321")).toBeTruthy();
-    expect(screen.getByText(/Não foi possível conferir/)).toBeTruthy();
-    expect(fetchContacts).not.toHaveBeenCalled();
   });
 
   it.each([true, false])("esconder o aviso de conexão esconde também o painel, até recarregar, como na produção (D4: %s)", (d4) => {
@@ -250,7 +224,6 @@ describe("SoftphoneWidget", () => {
 
   it.each([true, false])("discagem que falha: o painel some sem aviso, como na produção (D4: %s)", (d4) => {
     if (d4) document.documentElement.classList.add(UI_D4_CLASS);
-    rememberCallTarget("+5511987654321", ana);
     const qc = client();
     phone.value = state();
     const { container, rerender } = render(tree(qc));
