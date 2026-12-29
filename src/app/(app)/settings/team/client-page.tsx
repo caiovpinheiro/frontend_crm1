@@ -82,6 +82,7 @@ import {
 import { EditUserDialog } from "./edit-user-dialog";
 import { TeamUsersD4 } from "./team-users-d4";
 import { D4Select } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 
@@ -1190,10 +1191,11 @@ function TeamContent() {
               <div className="d4-sform-2">
                 {inviteRoleField}
                 <div className="d4-sfld">
-                  <label htmlFor="invite-team-d4">Equipe</label>
-                  <span title={`Dado pendente: ${PENDING_TEAM}`}>
-                    <D4Select id="invite-team-d4" options={[]} placeholder="Dado pendente" disabled className="w-full" />
+                  <span className="d4-cj-pendlabel">
+                    <label htmlFor="invite-team-d4">Equipe</label>
+                    <D4PendingBadge title={`Dado pendente: ${PENDING_TEAM}`} />
                   </span>
+                  <D4Select id="invite-team-d4" options={[]} placeholder="" disabled className="w-full" />
                 </div>
               </div>
             ) : (

@@ -448,6 +448,10 @@
   .ui-d4 .d4-cj-navpend-l { display: none; }
   .ui-d4 .d4-cj-navpend-s { display: inline; }
 }
+/* Rótulo de campo com o selo "Dado pendente" ao lado. */
+.ui-d4 .d4-cj-pendlabel { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.ui-d4 .d4-cj-pendlabel > label { color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-sfld > .d4-cj-pendlabel > .d4-badge { margin-block: -4px; }
 /* Configurar canal: campos do protótipo primeiro, depois os grupos do CRM. */
 .ui-d4 .d4-cj-cfg { display: grid; gap: 16px; min-width: 0; }
 .ui-d4 .d4-cj-cfgsec { display: grid; gap: 16px; min-width: 0; padding-top: 16px; border-top: 1px solid var(--d-divider); }
