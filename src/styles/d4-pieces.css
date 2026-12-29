@@ -1774,6 +1774,7 @@
   .ui-d4 .d4-dz-head .d4-ph-find { order: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .ui-d4 .d4-dz-head .d4-ph-search, .ui-d4 .d4-dz-head .d4-ph-search > div, .ui-d4 .d4-dz-head .d4-sfb { display: contents; }
   .ui-d4 .d4-dz-head .d4-ph-find .d4-search { grid-column: 1 / -1; }
+  .ui-d4 .d4-dz-head .d4-ph-find .d4-search > input { font-size: 1rem; }
   .ui-d4 .d4-dz-head .d4-ph-find .d4-fbtn { position: relative; width: auto; padding: 0 16px; }
   .ui-d4 .d4-dz-head .d4-ph-find .d4-fbtn > span:not(.d4-count) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .ui-d4 .d4-dz-head .d4-ph-modes { order: 4; overflow: visible; }
@@ -1979,6 +1980,11 @@
 .ui-d4 .d4-dz-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .ui-d4 .d4-dz-chip { height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: transparent; color: var(--muted-foreground); font: var(--d-type-label); cursor: pointer; }
 .ui-d4 .d4-dz-chip:hover { color: var(--foreground); }
+/* Etiquetas do painel de filtros do Dashboard (dz-opt do protótipo): contorno, sem sombra, 32px */
+.ui-d4 .d4-dz-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.ui-d4 .d4-dz-opts .d4-fp-pill { position: relative; height: 32px; min-height: 32px; padding: 0 12px; border: 1px solid var(--border); background: transparent; box-shadow: none; color: var(--muted-foreground); font: var(--d-type-label); }
+.ui-d4 .d4-dz-opts .d4-fp-pill[aria-pressed="true"] { padding: 0 12px; border-color: transparent; outline: 0; background: var(--d-tile); color: var(--d-tile-fg); font-weight: 600; }
+.ui-d4 .d4-dz-opts .d4-fp-pill:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-dz-chip[aria-pressed="true"] { border-color: transparent; background: var(--d-tile); color: var(--d-tile-fg); font-weight: 600; }
 /* Mapa de calor: o invólucro focável rola; o da grade não. */
 .ui-d4 .d4-dz-heat { min-width: 0; overflow-x: auto; border-radius: 8px; }
@@ -2002,6 +2008,9 @@
 }
 @media (max-width: 760px), (pointer: coarse) {
   .ui-d4 .d4-dz-chip, .ui-d4 .d4-dz-th { min-height: 44px; }
+  /* desenho de 32px, toque de 44px */
+  .ui-d4 .d4-dz-opts { gap: 12px 6px; }
+  .ui-d4 .d4-dz-opts .d4-fp-pill::before { content: ""; position: absolute; inset: -7px -1px; }
 }
 /* ── Dashboard › Atendimentos, parte E: equipe e tabulações (protótipo wDeptHour…wTabLog) ── */
 .ui-d4 .d4-kpi-value[data-text] { white-space: normal; overflow-wrap: anywhere; font: 600 1.0625rem/1.5rem var(--font-sans); letter-spacing: 0; }
@@ -2542,6 +2551,7 @@
   .ui-d4 .d4-tk-today { height: 44px; }
   .ui-d4 .d4-tk-fopts > .d4-tchip { height: 44px; }
   .ui-d4 .d4-tk-fsearch { height: 44px; }
+  .ui-d4 .d4-tk-fsearch > input { font-size: 1rem; }
 }
 /* Tarefas: alvos de 44px no toque sem mudar o desenho (mesmo recurso da ficha do contato) */
 @media (max-width: 760px), (pointer: coarse) {

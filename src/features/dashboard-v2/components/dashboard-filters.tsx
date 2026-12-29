@@ -27,6 +27,7 @@ import {
 import { useDashboardFilterOptions } from "@/features/dashboard-v2/hooks";
 import { countStructuralDashboardFilters } from "@/features/dashboard-v2/use-dashboard-filters";
 import { IDLE_MINUTE_OPTIONS, idleMinutesLabel } from "@/lib/idle-leads";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 /** Funil com etapas, como vem de `GET /api/pipelines` (lista do shell). */
 export type DashboardFilterPipeline = {
@@ -500,7 +501,8 @@ function chipList(
 }
 
 function ChipWrap({ children }: { children: ReactNode }) {
-  return <div className="flex flex-wrap gap-2">{children}</div>;
+  const d4 = useUiD4Active();
+  return <div className={d4 ? "d4-dz-opts" : "flex flex-wrap gap-2"}>{children}</div>;
 }
 
 function EmptyHint({ children }: { children: ReactNode }) {
