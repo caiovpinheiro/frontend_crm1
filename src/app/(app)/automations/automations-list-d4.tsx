@@ -220,7 +220,7 @@ export function AutomationsListD4(props: AutomationsListD4Props) {
           </button>
         ))}
         {[
-          { label: "Para corrigir", count: audit.data ? num(broken.length) : "—" },
+          { label: "Com erro", count: audit.data ? num(broken.length) : "—" },
           { label: "Rascunhos", count: "—" },
         ].map((c) => (
           <button
@@ -437,7 +437,7 @@ function Kpis({
   );
 }
 
-/** Uma automação para corrigir traz as ações; várias viram uma lista de links. */
+/** Uma automação com erro traz as ações; várias viram uma lista de links. */
 function BrokenCallout({
   broken,
   togglingId,
