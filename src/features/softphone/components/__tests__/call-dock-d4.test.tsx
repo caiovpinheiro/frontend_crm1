@@ -108,6 +108,17 @@ describe("CallDockD4", () => {
     expect(screen.getByText("Número fora da base de contatos")).toBeTruthy();
   });
 
+  it("sem contato, aberto ou recolhido: avatar só com o ícone (o CSS pinta de lilás); contato fica com as iniciais", () => {
+    const nobody = ".d4-cl-dockhead > .d4-avatar[data-av]:has(> svg)";
+    const { container, rerender } = render(<CallDockD4 {...props({ person: null })} />);
+    expect(container.querySelector(nobody)).toBeTruthy();
+    fireEvent.click(btn(/Recolher/));
+    expect(container.querySelector(nobody)).toBeTruthy();
+    rerender(<CallDockD4 {...props()} />);
+    expect(container.querySelector(nobody)).toBeNull();
+    expect(container.querySelector(".d4-avatar")?.textContent).toBe("AC");
+  });
+
   it("recebida: Atender e Recusar", () => {
     const p = props({ state: "incoming" });
     render(<CallDockD4 {...p} />);

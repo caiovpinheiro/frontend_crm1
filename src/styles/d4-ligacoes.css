@@ -138,6 +138,8 @@
 .ui-d4 .d4-cl-grip { display: grid; flex: none; place-items: center; width: 28px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--muted-foreground); cursor: grab; touch-action: none; }
 .ui-d4 .d4-cl-grip:hover { background: color-mix(in oklab, var(--foreground) 8%, transparent); color: var(--foreground); }
 .ui-d4 .d4-cl-grip > svg { width: 20px; height: 20px; }
+/* sem contato (só o ícone): lilás do protótipo, `av(null)` = data-av 0; não depende da semente da cor */
+.ui-d4 .d4-cl-dockhead > .d4-avatar[data-av]:has(> svg) { background: var(--status-ai-soft); color: var(--status-ai-fg); }
 .ui-d4 .d4-cl-dockwho { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .ui-d4 .d4-cl-dockwho > strong { overflow: hidden; font: 600 0.9375rem/1.3125rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-cl-dockwho > .d4-meta { color: var(--foreground); }
