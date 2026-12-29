@@ -39,6 +39,7 @@ vi.mock("next/navigation", () => ({
 import DashboardV2ClientPage from "@/app/(app)/dashboard/_v2-client";
 import { resetDashboardRemoteForTests } from "@/features/dashboard-v2/dashboard-persist";
 import { resetServiceAvailabilityForTests } from "@/features/dashboard-v2/service-availability";
+import { UI_D4_CLASS } from "@/lib/ui-variant";
 
 type Call = { method: string; url: string; at: number };
 const calls: Call[] = [];
@@ -109,8 +110,17 @@ function savedMeta(tab: "deals" | "service") {
 let openTab: "deals" | "service" = "deals";
 /** Resposta de `activity-feed/stats` no teste; `null` = sem eventos. */
 let statsReply: (() => Response | Promise<Response>) | null = null;
-/** Cards de evento além dos de mensagens (contam eventos do log). */
-let extraCards: { id: string; type: "event"; eventType: string; title: string }[] = [];
+/** Resposta de `painel/service` e de `painel/insights`; `null` = a padrão do teste. */
+let serviceReply: (() => Response | Promise<Response>) | null = null;
+let insightsReply: (() => Response | Promise<Response>) | null = null;
+/** Cards além dos de mensagens. */
+let extraCards: {
+  id: string;
+  type: "event" | "tasks";
+  eventType?: string;
+  taskGroup?: "user" | "department";
+  title: string;
+}[] = [];
 
 const ZERO = { value: 0, delta: { value: 0, hidden: true } };
 const EMPTY_VOLUME = {
@@ -220,6 +230,8 @@ beforeEach(() => {
   calls.length = 0;
   extraCards = [];
   statsReply = null;
+  serviceReply = null;
+  insightsReply = null;
   // Uma leitura pendente do teste anterior pode ter preenchido o cache.
   resetDashboardRemoteForTests();
   resetServiceAvailabilityForTests();
@@ -256,6 +268,8 @@ beforeEach(() => {
       const method = init?.method ?? "GET";
       calls.push({ method, url, at: Date.now() - t0 });
       if (statsReply && url.includes("/api/activity-feed/stats")) return statsReply();
+      if (serviceReply && url.includes("/api/painel/service")) return serviceReply();
+      if (insightsReply && url.includes("/api/painel/insights")) return insightsReply();
       return respond(url, method);
     }),
   );
@@ -263,6 +277,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  document.documentElement.classList.remove(UI_D4_CLASS);
   resetDashboardRemoteForTests();
   resetServiceAvailabilityForTests();
   vi.useRealTimers();
@@ -279,6 +294,20 @@ function mount() {
     <QueryClientProvider client={qc}>{children}</QueryClientProvider>
   );
   render(<DashboardV2ClientPage navRail={<div />} />, { wrapper });
+}
+
+/** Largura de celular: a grade renderiza em lista (no jsdom a grade larga não tem largura). */
+function stubPhoneWidth() {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query.includes("max-width: 767px"),
+    media: query,
+    onchange: null,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    dispatchEvent: () => false,
+  }));
 }
 
 async function advance(ms: number) {
@@ -463,17 +492,7 @@ describe("Dashboard — card de evento do log sem número de exemplo", () => {
     openTab = "deals";
     extraCards = [DEAL];
     statsReply = reply;
-    // Largura de celular: a grade renderiza em lista (no jsdom a grade larga não tem largura).
-    vi.stubGlobal("matchMedia", (query: string) => ({
-      matches: query.includes("max-width: 767px"),
-      media: query,
-      onchange: null,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-      addListener: () => undefined,
-      removeListener: () => undefined,
-      dispatchEvent: () => false,
-    }));
+    stubPhoneWidth();
     mount();
     await advance(3_000);
   }
@@ -516,5 +535,109 @@ describe("Dashboard — card de evento do log sem número de exemplo", () => {
       "Negócios criadosSó administradores e gestores veem este número.",
     );
     expect(within(card()).queryByRole("button")).toBeNull();
+  });
+});
+
+describe.each([
+  ["clássica", false],
+  ["nova", true],
+])('Dashboard — "—" sem dado, 0 só quando o servidor respondeu 0 (interface %s)', (_name, d4) => {
+  const IN = "Mensagens recebidas";
+  const OUT = "Mensagens respondidas";
+  const QUEUE = "Quantidade por fila";
+  const AVG = "Tempo médio de resposta";
+  const TASKS = "Tarefas por usuário";
+  const pending = () => new Promise<Response>(() => undefined);
+  const fail = () => new Response("{}", { status: 500 });
+  const volume = (messagesIn: number, messagesOut: number, open: number) => ({
+    volume: {
+      ok: true,
+      data: { ...EMPTY_VOLUME, messagesIn, messagesOut, stillOpen: { ...ZERO, value: open } },
+    },
+  });
+  const tempo = (medianMs: number | null) => ({
+    tempo: { ok: true, data: { firstResponse: { medianMs, meanMs: medianMs, sample: 0 } } },
+  });
+
+  /** O que o card mostra depois do título. */
+  const shown = (title: string) =>
+    screen.getByRole("heading", { name: title }).nextElementSibling?.textContent;
+
+  async function open(cards: typeof extraCards = []) {
+    openTab = "deals";
+    extraCards = [
+      { id: "queue", type: "event", eventType: "queue", title: QUEUE },
+      { id: "avg", type: "event", eventType: "avg_response", title: AVG },
+      ...cards,
+    ];
+    document.documentElement.classList.toggle(UI_D4_CLASS, d4);
+    stubPhoneWidth();
+    mount();
+    await advance(3_000);
+  }
+
+  it("não pedido: o tempo médio mostra — e continua sem ser pedido", async () => {
+    serviceReply = () => json(volume(3, 2, 1));
+    await open();
+    expect(shown(AVG)).toBe("—");
+    expect(sectionsRequested("/api/painel/service")).toEqual([["volume"]]);
+  });
+
+  it("carregando: —", async () => {
+    serviceReply = pending;
+    await open();
+    expect([IN, OUT, QUEUE, AVG].map(shown)).toEqual(["—", "—", "—", "—"]);
+  });
+
+  it("falha: —, mesmo com a consulta de eventos do log respondida", async () => {
+    serviceReply = fail;
+    await open([{ id: "deal", type: "event", eventType: "DEAL_CREATED", title: "Negócios criados" }]);
+    expect(count("/api/activity-feed/stats")).toBe(1);
+    expect(shown("Negócios criados")).toBe("0");
+    expect([IN, OUT, QUEUE, AVG].map(shown)).toEqual(["—", "—", "—", "—"]);
+  });
+
+  it("servidor respondeu 0: 0", async () => {
+    serviceReply = () => json({ ...volume(0, 0, 0), ...tempo(0) });
+    await open();
+    expect([IN, OUT, QUEUE, AVG].map(shown)).toEqual(["0", "0", "0", "0s"]);
+  });
+
+  it("servidor respondeu com valor: o valor", async () => {
+    serviceReply = () => json({ ...volume(1234, 56, 7), ...tempo(120_000) });
+    await open();
+    expect([IN, OUT, QUEUE, AVG].map(shown)).toEqual(["1.234", "56", "7", "2 min"]);
+  });
+
+  it("servidor respondeu o tempo médio sem valor: —", async () => {
+    serviceReply = () => json({ ...volume(0, 0, 0), ...tempo(null) });
+    await open();
+    expect(shown(AVG)).toBe("—");
+  });
+
+  describe("card de tarefas", () => {
+    const CARD = { id: "tasks", type: "tasks" as const, taskGroup: "user" as const, title: TASKS };
+    const tasks = (total: number) =>
+      json({ inboundOwners: null, stages: [], tasks: [{ group: "user", total, groups: [] }] });
+
+    it("carregando: esqueleto, sem número", async () => {
+      insightsReply = pending;
+      await open([CARD]);
+      expect(count("/api/painel/insights")).toBe(1);
+      expect(screen.queryByRole("heading", { name: TASKS })).toBeNull();
+    });
+
+    it("falha: —; respondeu 0: 0; respondeu 9: 9", async () => {
+      for (const [reply, text] of [
+        [fail, "—"],
+        [() => tasks(0), "0"],
+        [() => tasks(9), "9"],
+      ] as const) {
+        insightsReply = reply;
+        await open([CARD]);
+        expect(shown(TASKS)).toBe(text);
+        cleanup();
+      }
+    });
   });
 });
