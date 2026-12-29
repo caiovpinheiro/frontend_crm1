@@ -1238,7 +1238,7 @@ test("Configurações › Segurança: links antigos das abas", async ({ page, ui
 test("Configurações: todas as seções abrem sem erro", async ({ page, ui, pageErrors }) => {
   test.setTimeout(180_000);
   for (const rota of [
-    "ai", "api-tokens", "catalogs", "channels", "conversations", "cotas", "custom-fields",
+    "api-tokens", "catalogs", "channels", "conversations", "cotas", "custom-fields",
     "email-accounts", "mcp", "message-models", "mobile-layout", "notifications", "permissions",
     "pipeline", "products", "profile", "proactive-sends", "security", "support", "tabulations",
     "tags", "team", "unidades",
@@ -1817,5 +1817,114 @@ test("Configurações › Editor de Flow: abre sem mudar nada, salva pela barra 
   await expect(page.getByRole("button", { name: "Atualizar perguntas da Meta" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Adicionar pergunta" })).toHaveCount(0);
   await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+/* Configurações de plataforma na nova interface: cada tela abre a janela principal e fecha.
+   Os dados vêm do próprio teste (a prévia não simula estas rotas). */
+const plataforma: {
+  nome: string;
+  url: string;
+  mocks: Record<string, unknown>;
+  cartao: string;
+  abrir: (page: Page) => Promise<void>;
+  janela: string;
+}[] = [
+  {
+    nome: "Unidades",
+    url: "/settings/unidades",
+    mocks: {
+      "/api/org-units": { orgUnits: [{ id: "u1", name: "Matriz", legalName: null, taxId: null, address: null, active: true }] },
+    },
+    cartao: "Unidades",
+    abrir: async (page) => {
+      // Sem item de menu: o cabeçalho ainda diz onde a tela fica.
+      await expect(page.locator(".d4-set-ph").first()).toContainText("Organização › Unidades");
+      await page.locator(".d4-scard-acts").getByRole("button", { name: "Nova unidade" }).click();
+    },
+    janela: "Nova unidade",
+  },
+  {
+    nome: "Assistentes de IA (MCP)",
+    url: "/settings/mcp",
+    mocks: {
+      "/api/settings/mcp": {
+        config: { enabled: true, allowedScopes: ["leads:read"], allowAllUsers: false, exposeContactPii: false, customFieldIds: [] },
+        customFields: [],
+        canManage: true,
+        canConnect: true,
+        cannotConnectReason: null,
+        connectionUrl: null,
+        scopes: [{ id: "leads:read", label: "Leads", description: "Negócios e suas etapas" }],
+        status: null,
+      },
+      "/api/settings/mcp/connections": {
+        items: [
+          {
+            id: "c1", clientName: "Claude", redirectHost: "claude.ai", scopes: ["leads:read"], consentedScopes: ["leads:read"],
+            createdAt: "2026-01-10T12:00:00.000Z", lastUsedAt: null, lastError: null, lastErrorAt: null, revokedAt: null,
+            user: { id: "1", name: "Ana", email: "ana@exemplo.test" }, isMine: true,
+          },
+        ],
+      },
+      "/api/settings/mcp/audit": { items: [], nextCursor: null },
+    },
+    cartao: "Conexões autorizadas",
+    abrir: async (page) => {
+      // Sem endereço configurado, a nova interface não mostra nome de variável.
+      await expect(page.getByText("O endereço de conexão ainda não foi configurado.")).toBeVisible();
+      await expect(page.locator("body")).not.toContainText("MCP_PUBLIC_URL");
+      await page.getByRole("button", { name: "Permissões de Claude" }).click();
+    },
+    janela: "Permissões da conexão",
+  },
+  {
+    nome: "Envios proativos",
+    url: "/settings/proactive-sends",
+    mocks: {
+      "/api/settings/proactive-sends": { stopped: false, readable: true, updatedAt: null, holdMaxHours: 24 },
+    },
+    cartao: "Envios proativos",
+    abrir: async (page) => {
+      await page.getByRole("switch", { name: /Parar envios proativos/ }).click();
+    },
+    janela: "Parar envios proativos?",
+  },
+];
+
+for (const tela of plataforma) {
+  test(`Configurações › ${tela.nome}: abre na nova interface, abre a janela e fecha`, async ({ page, ui, pageErrors }) => {
+    test.skip(ui !== "d4", "Só a nova interface");
+    // O preview responde dentro do próprio `fetch` da página (a rede não é chamada),
+    // então os dados do teste entram num invólucro do `fetch`, por cima do dele.
+    await page.addInitScript((mocks: Record<string, unknown>) => {
+      type F = typeof window.fetch;
+      const wrap = (orig: F): F =>
+        async function (input, init) {
+          const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, location.origin);
+          const body = (init?.method ?? "GET").toUpperCase() === "GET" ? mocks[url.pathname] : undefined;
+          if (body !== undefined) return new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
+          return orig.call(window, input, init);
+        };
+      let atual = wrap(window.fetch.bind(window));
+      Object.defineProperty(window, "fetch", { configurable: true, get: () => atual, set: (v: F) => { atual = wrap(v); } });
+    }, tela.mocks);
+    await page.goto(tela.url);
+    await expect(page.locator(".d4-scard-title", { hasText: tela.cartao }).first()).toBeVisible();
+    await tela.abrir(page);
+    const janela = page.getByRole("dialog").or(page.getByRole("alertdialog")).filter({ hasText: tela.janela });
+    await expect(janela).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(janela).toHaveCount(0);
+    expect(pageErrors).toEqual([]);
+  });
+}
+
+test("Configurações: /settings/ai leva a Agentes de IA e o menu não tem Configuração de IA", async ({ page, pageErrors }) => {
+  await page.goto("/settings/ai");
+  await expect(page).toHaveURL(/\/ai-agents-v2/);
+  await page.goto("/settings/profile");
+  await expect(page.getByRole("link", { name: /Perfil/i }).first()).toBeVisible();
+  await expect(page.locator('a[href="/settings/ai"]')).toHaveCount(0);
   expect(pageErrors).toEqual([]);
 });
