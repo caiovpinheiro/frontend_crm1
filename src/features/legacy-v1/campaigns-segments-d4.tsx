@@ -263,7 +263,7 @@ export function SegmentsD4(p: SegmentsD4Props) {
             </div>
           ) : (
             <>
-              <p className="d4-k1-sg-use">
+              <p className="d4-k1-sg-usage">
                 Uso em campanhas <D4PendingBadge title={SEGMENTS_PENDING_USE} />
               </p>
               <ul className="d4-k1-sg-ul">
