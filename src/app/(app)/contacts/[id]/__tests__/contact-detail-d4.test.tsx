@@ -152,6 +152,9 @@ describe("Ficha do contato D4", () => {
 
   it("Dados traz os campos da API e Negócios/Conversas viram links", () => {
     render(<ContactDetailD4 id="ct-1" />);
+    // Cargo: selo no rótulo e "—" no valor.
+    const cargo = [...document.querySelectorAll("dt")].find((n) => n.textContent === "Cargo Dado pendente")!;
+    expect(cargo.nextElementSibling!.textContent).toBe("—");
     const dados = screen.getByRole("region", { name: "Dados" });
     const text = dados.textContent ?? "";
     expect(text).toContain("87 de 100");

@@ -511,14 +511,17 @@ function CopyButton({ value, label }: { value: string; label: string }) {
   );
 }
 
-function Field({ icon: Icon, label, children }: { icon: TablerIcon; label: string; children: ReactNode }) {
+function Field({ icon: Icon, label, badge, children }: { icon: TablerIcon; label: string; badge?: ReactNode; children: ReactNode }) {
   return (
     <div className="d4-ct-fld">
       <span className="d4-ct-tile" aria-hidden="true">
         <Icon />
       </span>
       <dl>
-        <dt>{label}</dt>
+        <dt data-badge={badge ? "" : undefined}>
+          {label}
+          {badge ? <> {badge}</> : null}
+        </dt>
         <dd>{children}</dd>
       </dl>
     </div>
@@ -558,8 +561,8 @@ function DataCard({ contact: c, stage }: { contact: ContactDetailDto; stage: str
         <Field icon={IconBuilding} label="Empresa">
           {c.company ? c.company.name : <Missing>Sem empresa</Missing>}
         </Field>
-        <Field icon={IconBriefcase} label="Cargo">
-          <D4PendingBadge title="O cargo do contato ainda não é guardado." />
+        <Field icon={IconBriefcase} label="Cargo" badge={<D4PendingBadge title="O cargo do contato ainda não é guardado." />}>
+          <Missing>—</Missing>
         </Field>
         <Field icon={IconUser} label="Responsável">
           {c.assignedTo ? c.assignedTo.name : <Missing>Sem responsável</Missing>}
