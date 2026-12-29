@@ -730,7 +730,8 @@ export function CreateChannelDialog({
         {step === 1 && d4Kind?.createsHere ? (
           <Button type="button" onClick={() => void submit()} disabled={submitting}>
             {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
-            Criar canal
+            {/* Só o texto do protótipo: o canal já é criado neste clique, como sempre foi. */}
+            {d4Kind.provider === "BAILEYS_MD" ? "Continuar" : "Criar canal"}
           </Button>
         ) : step < 3 ? (
           <Button
