@@ -86,3 +86,7 @@
   .ui-d4 .d4-fx-dirty > .d4-badge { position: relative; padding: 0 2px; background: none; }
   .ui-d4 .d4-fx-dirty-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+/* telas muito estreitas: nem o ícone cabe ao lado do estado; o botão "Salvar" aceso já diz que há mudança */
+@media (max-width: 400px) {
+  .ui-d4 .d4-fx-dirty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
