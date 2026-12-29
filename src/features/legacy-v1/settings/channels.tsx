@@ -258,6 +258,13 @@ async function fetchChannels(): Promise<ApiChannel[]> {
 // Component
 // ──────────────────────────────────────────────────────────────────────────────
 
+/** Sem resposta do servidor, a mensagem do navegador vem em inglês. */
+function connectErrorD4(e: Error): string {
+  return e instanceof TypeError || e instanceof SyntaxError
+    ? "O canal foi criado, mas o servidor não respondeu. Tente de novo."
+    : e.message;
+}
+
 export default function SettingsChannelsPage({
   search: searchProp,
   createOpen: createOpenProp,
@@ -311,6 +318,10 @@ export default function SettingsChannelsPage({
   const [qrChannel, setQrChannel] = React.useState<ApiChannel | null>(null);
   const [qrOpen, setQrOpen] = React.useState(false);
   const [qrInitial, setQrInitial] = React.useState<string | null>(null);
+  // Nova interface: canal por QR Code recém-criado, com o pedido de conexão ainda sem resposta (ou com erro).
+  const [qrStartId, setQrStartId] = React.useState<string | null>(null);
+  /** Janela fechada antes da resposta: a resposta não abre a janela de novo. */
+  const qrDroppedRef = React.useRef<string | null>(null);
 
   // ─── Configure dialogs ────────────────────────────────────────────────────
   const [metaChannel, setMetaChannel] = React.useState<ApiChannel | null>(null);
@@ -344,6 +355,8 @@ export default function SettingsChannelsPage({
     },
     onSuccess: async (result) => {
       await queryClient.refetchQueries({ queryKey: ["channels"] });
+      if (qrDroppedRef.current === result.id) return;
+      setQrStartId(null);
       const list = queryClient.getQueryData<ApiChannel[]>(["channels"]);
       const ch = list?.find((c) => c.id === result.id);
       const shouldOpenQr =
@@ -431,7 +444,17 @@ export default function SettingsChannelsPage({
   }
 
   function handleConnect(ch: ApiChannel) {
+    qrDroppedRef.current = null;
     connectMutation.mutate(ch.id);
+  }
+
+  /** Nova interface: canal por QR Code criado agora. Abre a janela do código e faz o mesmo pedido do botão Reconectar. */
+  function connectCreated(ch: ApiChannel) {
+    setQrChannel(ch);
+    setQrInitial(null);
+    setQrStartId(ch.id);
+    setQrOpen(true);
+    handleConnect(ch);
   }
 
   async function handleDisconnect(ch: ApiChannel) {
@@ -981,6 +1004,7 @@ export default function SettingsChannelsPage({
           void queryClient.invalidateQueries({ queryKey: ["channels"] });
           // Webchat: já abre o painel (snippet, sites liberados, aparência).
           if (created?.type === "WEBCHAT") setWebchatChannel(created);
+          if (d4 && created?.provider === "BAILEYS_MD") connectCreated(created);
         }}
       />
 
@@ -1024,12 +1048,22 @@ export default function SettingsChannelsPage({
         onOpenChange={(o) => {
           setQrOpen(o);
           if (!o) {
+            qrDroppedRef.current = qrStartId;
+            setQrStartId(null);
             setQrChannel(null);
             setQrInitial(null);
             void queryClient.invalidateQueries({ queryKey: ["channels"] });
           }
         }}
         initialQr={qrInitial}
+        starting={
+          qrChannel && qrStartId === qrChannel.id
+            ? {
+                error: connectMutation.isError && connectMutation.variables === qrStartId ? connectErrorD4(connectMutation.error) : null,
+                onRetry: () => handleConnect(qrChannel),
+              }
+            : undefined
+        }
       />
 
       <Dialog

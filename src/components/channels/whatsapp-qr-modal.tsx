@@ -63,6 +63,8 @@ export type WhatsappQrModalProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   initialQr?: string | null;
+  /** Só D4: a conexão foi pedida e ainda não deu certo. Até lá a janela não busca código nem status. */
+  starting?: { error: string | null; onRetry: () => void };
 };
 
 export function WhatsappQrModal({
@@ -70,6 +72,7 @@ export function WhatsappQrModal({
   open,
   onOpenChange,
   initialQr,
+  starting,
 }: WhatsappQrModalProps) {
   const queryClient = useQueryClient();
   const d4 = useUiD4Active();
@@ -118,7 +121,7 @@ export function WhatsappQrModal({
     refetch: refetchQr,
   } = useQuery({
     queryKey: ["channel-qr", channelId, open],
-    enabled: open && !!channelId && !success,
+    enabled: open && !!channelId && !success && !starting,
     queryFn: () => fetchQr(channelId),
     placeholderData:
       initialQr && open
@@ -136,7 +139,7 @@ export function WhatsappQrModal({
 
   const { data: statusData, refetch: refetchStatus } = useQuery({
     queryKey: ["channel-status", channelId, open],
-    enabled: open && !!channelId && !success,
+    enabled: open && !!channelId && !success && !starting,
     queryFn: () => fetchStatus(channelId),
     refetchInterval: open && !success ? POLL_MS : false,
   });
@@ -242,7 +245,7 @@ export function WhatsappQrModal({
         open={open}
         onOpenChange={onOpenChange}
         qrCode={qrCode}
-        error={qrError && !qrCode ? (qrErr instanceof Error ? qrErr.message : "Erro ao carregar QR Code.") : null}
+        error={starting ? starting.error : qrError && !qrCode ? (qrErr instanceof Error ? qrErr.message : "Erro ao carregar QR Code.") : null}
         expired={showExpired}
         success={success}
         secondsLeft={secondsLeft}
@@ -253,7 +256,7 @@ export function WhatsappQrModal({
           setNotYet(false);
           void handleRegenerate();
         }}
-        onRetry={() => void refetchQr()}
+        onRetry={starting ? starting.onRetry : () => void refetchQr()}
         onCheck={() => void handleCheck()}
       />
     );
