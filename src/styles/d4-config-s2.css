@@ -73,3 +73,32 @@
 .ui-d4 .d4-stbl.d4-s2-tbl tbody tr[data-d4-off] .d4-scell { opacity: 1; }
 .ui-d4 .d4-stbl.d4-s2-tbl tbody tr[data-d4-off] .d4-scell-t { opacity: 1; }
 .ui-d4 .d4-stbl.d4-s2-tbl tbody tr[data-d4-off] .d4-scell-name { color: var(--muted-foreground); }
+
+/* ══ Unidades, MCP e Envios proativos ══
+   Só acréscimos; as regras acima ficam como publicadas. */
+
+/* Botão secundário dentro do cartão: fundo de campo, como em Tags (.d4-j2-tbl) */
+.ui-d4 .d4-scard .d4-btn.d4-s2-soft { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-scard .d4-btn.d4-s2-soft:hover { background: var(--d-field-hover); }
+/* Campo só de leitura (URL de conexão): cinza como os outros. */
+.ui-d4 .d4-s2-copy > .d4-fld-ctl[readonly] { background: var(--d-field); box-shadow: none; }
+
+/* Passos, exemplo de código e listas */
+.ui-d4 .d4-s2-steps { font: var(--d-type-body); }
+.ui-d4 .d4-s2-code { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ui-d4 .d4-s2-bullets { font: var(--d-type-body); }
+
+/* Lista de caixas em colunas (caixas soltas: `.d4-j2-checks`) */
+.ui-d4 .d4-s2-checks.d4-j2-checks { grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 16px 24px; max-height: 288px; overflow-y: auto; padding: 2px; }
+.ui-d4 .d4-s2-fs > legend { margin-bottom: 6px; padding: 0; }
+.ui-d4 .d4-s2-errcode { overflow-wrap: anywhere; }
+
+@media (max-width: 767px) {
+  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl[data-d4-wide] > tbody > tr { padding: 14px 16px; }
+  /* cartão da linha é cinza: os botões dele ficam brancos */
+  .ui-d4 .d4-scard .d4-stbl.d4-s2-tbl > tbody > tr .d4-btn.d4-s2-soft { background: var(--d-card-bg); }
+  /* Copiar ocupa a linha de baixo: o campo usa a largura toda (sem a sobra de 60px do botão de ícone). */
+  .ui-d4 .d4-s2-copy > .d4-fld-ctl[readonly] { flex-basis: 0%; }
+  .ui-d4 .d4-s2-copy > .d4-s2-soft { flex: 1 1 100%; min-height: 44px; }
+  .ui-d4 .d4-s2-more > .d4-btn { flex: 1 1 100%; min-height: 44px; }
+}

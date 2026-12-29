@@ -478,7 +478,7 @@ function AttendedRanking({
               return {
                 id: r.id,
                 label: r.name,
-                pre: <D4Avatar name={r.name} seed={r.id} size="xs" srLabel={false} />,
+                pre: <D4Avatar name={r.name} size="xs" srLabel={false} />,
                 pct: 0,
                 segs: [
                   { pct: (p.closed / max) * 100 },
@@ -663,7 +663,7 @@ function ServiceTimeRanking({
                   title={`${r.name} · média ${formatDurationMs(mean)} · mediana ${formatDurationMs(median)} · ${formatNumber(r.serviceSample)} encerradas`}
                 >
                   <span className="d4-dz-hb-l">
-                    <D4Avatar name={r.name} seed={r.id} size="xs" srLabel={false} />
+                    <D4Avatar name={r.name} size="xs" srLabel={false} />
                     <span className="d4-dz-hb-n">{r.name}</span>
                     <span className="d4-sr">
                       : média {formatDurationMs(mean)}, mediana {formatDurationMs(median)},{" "}

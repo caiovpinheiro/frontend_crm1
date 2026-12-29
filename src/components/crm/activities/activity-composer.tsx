@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { CheckSquare, Clock } from "lucide-react"
 import { IconBuildingSkyscraper, IconSearch, IconX } from "@tabler/icons-react"
 import { cn } from "@/lib/utils"
@@ -16,7 +16,7 @@ import {
   formDialogPrimaryClass,
   formLabelClass,
 } from "@/components/ui/form-dialog"
-import { D4Field, D4Input, D4Select } from "@/components/crm/d4"
+import { D4Field, D4Input, D4Select, D4Textarea } from "@/components/crm/d4"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { useTeamUsers } from "@/features/pipeline-v2/hooks/use-deal-mutations"
 import { useDepartments } from "@/features/conversations-settings/hooks/use-departments"
@@ -71,6 +71,44 @@ const KIND_PILL_ON: Record<ActivityKind, string> = {
   email: "border-chip-red bg-chip-red text-primary-foreground",
 }
 
+/** Rótulo + campo: na nova interface, o campo comum (`D4Field`); na clássica, o rótulo de sempre. */
+function TaskField({
+  d4,
+  id,
+  label,
+  optional,
+  className,
+  children,
+}: {
+  d4: boolean
+  id: string
+  label: string
+  /** Sem valor: o rótulo nunca mostra "(opcional)". */
+  optional?: boolean
+  className?: string
+  children: ReactNode
+}) {
+  if (d4) {
+    return (
+      <div className={className}>
+        <D4Field id={id} label={label} optional={optional}>
+          {children}
+        </D4Field>
+      </div>
+    )
+  }
+  return (
+    <div className={className}>
+      <label htmlFor={id} className={formLabelClass}>
+        {label}
+        {optional === undefined ? null : " "}
+        {optional ? <span className="normal-case tracking-normal">(opcional)</span> : null}
+      </label>
+      {children}
+    </div>
+  )
+}
+
 export function ActivityComposer({
   open,
   onOpenChange,
@@ -88,6 +126,13 @@ export function ActivityComposer({
   presetKind = "tarefa",
 }: ActivityComposerProps) {
   const d4 = useUiD4Active()
+  // Mesmas medidas dos outros campos da janela: 40px no computador, 44px e fonte 16px no celular.
+  const TextInput = d4 ? D4Input : InputGlass
+  const controlClass = d4 ? "" : formControlClass
+  const findClass = d4 ? "d4-tk-find" : cn(formControlClass, "pl-9")
+  const pickedClass = d4
+    ? "d4-fld-ctl d4-tk-picked"
+    : cn(formControlClass, "flex items-center gap-2 px-3.5")
   const [titleError, setTitleError] = useState(false)
   const [kind, setKind] = useState<ActivityKind>("tarefa")
   const [title, setTitle] = useState("")
@@ -366,14 +411,14 @@ export function ActivityComposer({
             </div>
           </div>
           <div className={cn("grid gap-3", usesDuration ? "grid-cols-2" : "grid-cols-1")}>
-            <div>
-              <span className={formLabelClass}>Data</span>
+            <div className="d4-fld">
+              <span className="d4-fld-label">Data</span>
               <DatePicker
                 value={date}
                 onChange={setDate}
                 shape="soft"
                 placeholder="Escolher data"
-                triggerClassName={cn(formControlClass, "h-11 justify-between")}
+                triggerClassName="d4-fld-ctl"
               />
             </div>
             {usesDuration && (
@@ -476,20 +521,9 @@ export function ActivityComposer({
       )}
 
       <div className={cn("grid gap-3", usesLocation ? "grid-cols-2" : "grid-cols-1")}>
-        <div className="relative">
-          <label htmlFor="ac-who" className={formLabelClass}>
-            Contato{" "}
-            {!lockContact && (
-              <span className="normal-case tracking-normal">(opcional)</span>
-            )}
-          </label>
+        <TaskField d4={d4} id="ac-who" label="Contato" optional={!lockContact} className="relative">
           {contactId ? (
-            <div
-              className={cn(
-                formControlClass,
-                "flex items-center gap-2 px-3.5",
-              )}
-            >
+            <div className={pickedClass}>
               <span className="min-w-0 flex-1 truncate text-sm text-foreground">
                 {contactName || "Contato selecionado"}
               </span>
@@ -510,9 +544,9 @@ export function ActivityComposer({
                 size={15}
                 className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
               />
-              <InputGlass
+              <TextInput
                 id="ac-who"
-                className={cn(formControlClass, "pl-9")}
+                className={findClass}
                 placeholder="Buscar contato cadastrado…"
                 value={contactSearch}
                 onChange={(e) => setContactSearch(e.target.value)}
@@ -561,20 +595,17 @@ export function ActivityComposer({
               )}
             </div>
           )}
-        </div>
+        </TaskField>
         {usesLocation && (
-          <div>
-            <label htmlFor="ac-loc" className={formLabelClass}>
-              Local
-            </label>
-            <InputGlass
+          <TaskField d4={d4} id="ac-loc" label="Local">
+            <TextInput
               id="ac-loc"
               placeholder="Endereço ou link"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              className={formControlClass}
+              className={controlClass}
             />
-          </div>
+          </TaskField>
         )}
       </div>
 
@@ -631,13 +662,9 @@ export function ActivityComposer({
         </div>
       )}
 
-      <div className="relative">
-        <label htmlFor="ac-company" className={formLabelClass}>
-          Empresa{" "}
-          {!lockCompany && <span className="normal-case tracking-normal">(opcional)</span>}
-        </label>
+      <TaskField d4={d4} id="ac-company" label="Empresa" optional={!lockCompany} className="relative">
         {companyId ? (
-          <div className={cn(formControlClass, "flex items-center gap-2 px-3.5")}>
+          <div className={pickedClass}>
             <IconBuildingSkyscraper size={15} className="shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1 truncate text-sm text-foreground">
               {companyName || "Empresa selecionada"}
@@ -664,9 +691,9 @@ export function ActivityComposer({
               size={15}
               className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
             />
-            <InputGlass
+            <TextInput
               id="ac-company"
-              className={cn(formControlClass, "pl-9")}
+              className={findClass}
               placeholder="Buscar empresa…"
               value={companySearch}
               onChange={(e) => setCompanySearch(e.target.value)}
@@ -709,7 +736,7 @@ export function ActivityComposer({
             )}
           </div>
         )}
-      </div>
+      </TaskField>
 
       <div className="flex flex-col gap-1.5">
         <span className={formLabelClass}>Responsável</span>
@@ -801,19 +828,24 @@ export function ActivityComposer({
         )}
       </div>
 
-      <div>
-        <label htmlFor="ac-notes" className={formLabelClass}>
-          Notas
-        </label>
-        <Textarea
-          id="ac-notes"
-          rows={3}
-          placeholder="Detalhes adicionais (opcional)"
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          className={cn(formControlClass, "h-auto min-h-[5.5rem] resize-none py-2.5")}
-        />
-      </div>
+      <TaskField d4={d4} id="ac-notes" label="Notas">
+        {d4 ? (
+          <D4Textarea
+            placeholder="Detalhes adicionais (opcional)"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+          />
+        ) : (
+          <Textarea
+            id="ac-notes"
+            rows={3}
+            placeholder="Detalhes adicionais (opcional)"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            className={cn(formControlClass, "h-auto min-h-[5.5rem] resize-none py-2.5")}
+          />
+        )}
+      </TaskField>
     </FormDialog>
   )
 }

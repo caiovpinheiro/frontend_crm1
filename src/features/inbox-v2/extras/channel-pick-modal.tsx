@@ -4,8 +4,12 @@ import { useEffect, useState } from "react";
 import { IconBrandWhatsapp, IconCheck } from "@tabler/icons-react";
 
 import { Button } from "@/components/ui/button";
+import { D4OptionCard, D4OptionGroup } from "@/components/crm/d4/d4-field-controls";
+import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -47,6 +51,7 @@ export function ChannelPickModal({
   suggestedChannelId?: string | null;
   onConfirm: (channelId: string) => void;
 }) {
+  const d4 = useUiD4Active();
   const [pickedId, setPickedId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -57,6 +62,45 @@ export function ChannelPickModal({
   }, [open, channels, selectedChannelId, suggestedChannelId]);
 
   const canConfirm = Boolean(pickedId && channels.some((c) => c.id === pickedId));
+
+  if (d4) {
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent size="sm">
+          <DialogHeader>
+            <DialogTitle>Escolher canal de envio</DialogTitle>
+            <DialogDescription>
+              O canal desta conversa não está identificado ou está desconectado. Selecione um WhatsApp
+              conectado para enviar o template.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogClose />
+          <D4OptionGroup legend="Canal" columns={1}>
+            {channels.map((ch) => (
+              <D4OptionCard
+                key={ch.id}
+                type="radio"
+                name="d4-channel-pick"
+                icon={<IconBrandWhatsapp aria-hidden />}
+                title={ch.name}
+                description={[ch.phoneNumber, ch.id === suggestedChannelId ? "último envio" : null].filter(Boolean).join(" · ") || undefined}
+                checked={ch.id === pickedId}
+                onChange={() => setPickedId(ch.id)}
+              />
+            ))}
+          </D4OptionGroup>
+          <DialogFooter>
+            <D4FootButtons
+              onCancel={() => onOpenChange(false)}
+              go="Usar este canal"
+              disabled={!canConfirm}
+              onGo={() => { if (pickedId) onConfirm(pickedId); }}
+            />
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

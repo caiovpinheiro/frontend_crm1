@@ -7,6 +7,9 @@ import { apiServerGet } from "@/lib/api-server";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
+import { AdminD4Switch } from "../../_d4/admin-d4";
+import { OrganizationsD4 } from "./organizations-d4";
+
 const STATUS_BADGE = {
   ACTIVE: { label: "Ativa", variant: "success" as const },
   SUSPENDED: { label: "Suspensa", variant: "warning" as const },
@@ -34,6 +37,7 @@ export default async function AdminOrganizationsPage() {
   const organizations = data?.organizations ?? [];
 
   return (
+    <AdminD4Switch d4={<OrganizationsD4 organizations={organizations} />}>
     <div className="flex flex-col gap-6">
       <PageHeader
         icon={<Building2 />}
@@ -120,5 +124,6 @@ export default async function AdminOrganizationsPage() {
         </div>
       )}
     </div>
+    </AdminD4Switch>
   );
 }
