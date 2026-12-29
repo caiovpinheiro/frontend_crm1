@@ -57,8 +57,9 @@ const LOST_FROM_STAGE_TITLE =
   "Negócios desta etapa que foram para Perdido no período.";
 
 export type PipelineProgressSummary = {
-  wonCount: number;
-  wonValue: number;
+  /** `null`: a parte dos indicadores falhou (nova interface mostra "—"). */
+  wonCount: number | null;
+  wonValue: number | null;
   lostCount: number;
   lostValue: number;
   /**
@@ -559,8 +560,8 @@ function D4SummaryColumn({ summary }: { summary: PipelineProgressSummary }) {
       <MetricLink href={summary.href} className="d4-fn-res">
         <span className="d4-fn-res-in" data-tone="success">
           <span className="d4-fn-name">Ganhos</span>
-          <span className="d4-fn-count">{formatCount(summary.wonCount)}</span>
-          <span className="d4-fn-val">{formatMoney(summary.wonValue)}</span>
+          <span className="d4-fn-count">{summary.wonCount == null ? "—" : formatCount(summary.wonCount)}</span>
+          <span className="d4-fn-val">{summary.wonValue == null ? "—" : formatMoney(summary.wonValue)}</span>
         </span>
       </MetricLink>
       <MetricLink href={summary.lostHref ?? summary.href} className="d4-fn-res">
@@ -695,10 +696,10 @@ function SummaryColumn({ summary }: { summary: PipelineProgressSummary }) {
           Ganhos
         </p>
         <p className="mt-2 font-display text-[26px] font-bold leading-none tabular-nums text-[var(--pipeline-success)]">
-          {formatCount(summary.wonCount)}
+          {formatCount(summary.wonCount ?? 0)}
         </p>
         <p className="mt-1 font-body text-[12px] text-[var(--pipeline-text-secondary)]">
-          {formatMoney(summary.wonValue)}
+          {formatMoney(summary.wonValue ?? 0)}
         </p>
       </MetricLink>
       <MetricLink href={summary.lostHref ?? summary.href}>

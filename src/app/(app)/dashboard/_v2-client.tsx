@@ -888,7 +888,11 @@ function ManagerHome({
                 // Sem resposta ainda: esqueleto, não "Sem uso hoje".
                 if (dealCardWaiting(usageQuery)) return <PainelSkeleton className="min-h-48" />;
                 return (
-                  <SystemUsageCard rows={usageRows} />
+                  <SystemUsageCard
+                    rows={usageRows}
+                    failed={usageQuery.isError && !usageQuery.data}
+                    onRetry={() => void usageQuery.refetch()}
+                  />
                 );
               }
               if (isStageWidgetId(id)) {
