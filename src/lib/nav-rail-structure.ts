@@ -1,4 +1,4 @@
-import { BarChart3, BrainCircuit, Grip, Megaphone, Phone, type LucideIcon } from "lucide-react";
+import { BarChart3, BrainCircuit, Grip, Megaphone, Network, Phone, Zap, type LucideIcon } from "lucide-react";
 
 import {
   grantsNavPermission,
@@ -12,7 +12,7 @@ import {
  * rótulo, quem entra em qual grupo e que item acende em cada rota.
  *
  * Nome, rota, ícone e permissão continuam em `sidebar-catalog.ts`; aqui só há
- * posição. Item do catálogo sem lugar definido cai no fim do "Mais" — nunca some.
+ * posição. Item do catálogo sem lugar definido cai em "Aplicativos" — nunca some.
  */
 
 /** O mínimo para desenhar um destino da barra. */
@@ -75,19 +75,8 @@ export const RAIL_EXTRAS: readonly RailExtra[] = [
   },
 ];
 
-/**
- * Trilho do protótipo (variação A, decisão do coordenador de 24/12): os sete
- * destinos do dia a dia sempre à vista, com rótulo; o resto vai para "Mais".
- */
-export const RAIL_PRIMARY_KEYS: readonly string[] = [
-  "dashboard",
-  "pipeline",
-  "inbox",
-  "contacts",
-  "activities",
-  "team-chat",
-  "automations",
-];
+/** Operação diária: sempre à vista, com rótulo. */
+export const RAIL_PRIMARY_KEYS: readonly string[] = ["dashboard", "pipeline", "inbox", "contacts", "activities"];
 
 export interface RailGroupDef {
   id: string;
@@ -96,29 +85,40 @@ export interface RailGroupDef {
   keys: readonly string[];
 }
 
-/** "Mais": blocos na ordem do protótipo (#dlg-mais). Item sem lugar vai para o fim, nunca some. */
 export const RAIL_GROUPS: readonly RailGroupDef[] = [
+  { id: "automation", title: "Automação", icon: Zap, keys: ["automations", "campaigns", "distribution"] },
+  { id: "ai", title: "Inteligência Artificial", icon: BrainCircuit, keys: ["ai-agents"] },
+  { id: "organization", title: "Organização", icon: Network, keys: ["companies", "demands", "reports", "logs"] },
   {
-    id: "more",
-    title: "Mais",
+    id: "apps",
+    title: "Aplicativos",
     icon: Grip,
-    keys: [
-      "companies",
-      "email",
-      "bwipo-keeps",
-      "campaigns",
-      "reports",
-      "calls",
-      "ai-agents",
-      "demands",
-      "distribution",
-      "logs",
-      "whatsapp-groups",
-      "widgets",
-    ],
+    keys: ["team-chat", "email", "calls", "bwipo-keeps", "whatsapp-groups", "widgets"],
   },
 ];
-const FALLBACK_GROUP_ID = "more";
+const FALLBACK_GROUP_ID = "apps";
+
+/**
+ * Ordem corrida, sem grupos: "Mais" do celular e busca ⌘K (protótipo #dlg-mais).
+ * Item sem lugar vai para o fim, nunca some.
+ */
+const FLAT_ORDER: readonly string[] = [
+  ...RAIL_PRIMARY_KEYS,
+  "team-chat",
+  "automations",
+  "companies",
+  "email",
+  "bwipo-keeps",
+  "campaigns",
+  "reports",
+  "calls",
+  "ai-agents",
+  "demands",
+  "distribution",
+  "logs",
+  "whatsapp-groups",
+  "widgets",
+];
 
 export interface RailGroup extends Omit<RailGroupDef, "keys"> {
   links: RailLink[];
@@ -169,15 +169,20 @@ export function hasOwnSidebarOrder(
   return !follows(CATALOG_ORDER) && !(availableKeys?.length && follows(availableKeys));
 }
 
-/** A lista do menu na ordem em que a barra a mostra para quem nunca mexeu. */
-export function sortByRailOrder<T extends { key: string }>(items: readonly T[]): T[] {
-  const order = [...RAIL_PRIMARY_KEYS, ...RAIL_GROUPS.flatMap((g) => g.keys)];
+function sortByKeys<T extends { key: string }>(items: readonly T[], order: readonly string[]): T[] {
   const rank = (key: string) => {
     const at = order.indexOf(key);
     return at < 0 ? order.length : at;
   };
   return [...items].sort((a, b) => rank(a.key) - rank(b.key));
 }
+
+/** A lista do menu na ordem em que a barra a mostra para quem nunca mexeu. */
+export const sortByRailOrder = <T extends { key: string }>(items: readonly T[]): T[] =>
+  sortByKeys(items, [...RAIL_PRIMARY_KEYS, ...RAIL_GROUPS.flatMap((g) => g.keys)]);
+
+/** A mesma lista na ordem do "Mais" do celular e da busca ⌘K. */
+export const sortByFlatOrder = <T extends { key: string }>(items: readonly T[]): T[] => sortByKeys(items, FLAT_ORDER);
 
 /**
  * Ordem dentro de uma zona: a da estrutura, ou a salva quando a pessoa escolheu

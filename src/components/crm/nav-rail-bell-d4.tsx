@@ -5,31 +5,23 @@ import { IconBell } from "@tabler/icons-react";
 
 import { D4NavPop } from "@/components/crm/d4/d4-nav-pop";
 import { NavNotificationsHead, NavNotificationsList, useD4Notifications } from "@/components/crm/nav-d4-panels";
+import { NavRailD4Button } from "@/components/crm/nav-rail-d4-item";
 
-/** Sino da barra lateral (protótipo `.rail-bell`) e o painel de notificações. */
+/** Sino no rodapé da barra lateral e o painel de notificações. */
 export function NavRailBellD4({ expanded }: { expanded: boolean }) {
   const state = useD4Notifications();
   const [open, setOpen] = useState(false);
-  const n = state.unread;
   return (
     <>
-      <button
-        type="button"
-        className="d4-rail-bell"
-        data-layout={expanded ? "row" : undefined}
-        aria-label={n > 0 ? `Notificações, ${n} não ${n === 1 ? "lida" : "lidas"}` : "Notificações"}
+      <NavRailD4Button
+        title="Notificações"
+        icon={IconBell}
+        layout={expanded ? "row" : "icon"}
+        alert={{ count: state.unread, pulse: false, noun: ["não lida", "não lidas"] }}
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-      >
-        <IconBell aria-hidden />
-        {expanded ? <span className="d4-rail-label">Notificações</span> : null}
-        {n > 0 ? (
-          <span className="d4-count" aria-hidden="true">
-            {n > 99 ? "99+" : n}
-          </span>
-        ) : null}
-      </button>
+      />
       {open ? (
         <D4NavPop
           kind="notifications"
