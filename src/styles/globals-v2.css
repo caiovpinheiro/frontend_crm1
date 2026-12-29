@@ -409,23 +409,26 @@ html[data-nav-expanded="true"] {
   --nav-rail-w: 220px;
 }
 
-/* Nova interface (D4): larguras reservadas dos três modos da barra (trilho desenhado
-   72/220 + 12px que somam ao vão até o conteúdo; data-nav-mode vem do
+/* Nova interface (D4): larguras dos três modos da barra (data-nav-mode vem do
    NavRailV2 e, antes dele, do script de início). Espelho em use-viewport-width.ts. */
 @media (min-width: 768px) {
   html.ui-d4 {
-    --nav-rail-w: 84px;
+    --nav-rail-w: 74px;
+    /* Escala só da barra: os tamanhos em d4-pieces.css (84/64/232, itens de 44) aparecem 12% menores,
+       como na versão que o dono aprovou. As larguras aqui já são as visíveis. */
+    --d4-rail-scale: 0.88;
+    /* Cor da barra no <html>: vale já na primeira pintura, clara e escura. */
+    --d4-rail-bg: var(--panel);
   }
-  /* Compacta: o trilho continua com 72px (protótipo variação D), só sem rótulo. */
   html.ui-d4[data-nav-mode="compact"] {
-    --nav-rail-w: 84px;
+    --nav-rail-w: 56px;
   }
   html.ui-d4[data-nav-mode="expanded"] {
-    --nav-rail-w: 232px;
+    --nav-rail-w: 204px;
   }
 }
 
-/* Nova interface: o conteúdo começa em x=96 (rail 84 + 12) e termina a 24px da borda direita (protótipo: 72 + 24, 24). */
+/* Nova interface: o conteúdo começa 12px depois da barra e termina a 24px da borda direita. */
 @media (min-width: 768px) {
   html.ui-d4 .v2-root .v2-screen:not(.v2-screen-fill):not(.v2-page-scroll) {
     column-gap: 12px;
@@ -1503,16 +1506,9 @@ html.ui-d4.v2-dark .d4-kn, html.ui-d4 .v2-dark .d4-kn { --d4-kn-mix: 20%; }
 }
 /* Popover de filas da Inbox D4: no tema escuro as caixas de marcar nativas
    seguem o tema (o protótipo declara color-scheme: dark na raiz). */
-/* Barra lateral e painéis dela no escuro (protótipo d4-dl.css l.160, sombra do .nav-pop) */
-html.ui-d4.v2-dark .d4-rail {
-  --d4-panel: oklch(0.2 0.05 268);
-  --d4-panel-muted: oklch(0.68 0.03 262);
-}
+/* Painéis da barra lateral no escuro (protótipo, sombra do .nav-pop) */
 html.ui-d4.v2-dark .d4-navpop {
   box-shadow: 0 24px 56px -12px color-mix(in oklab, black 70%, transparent), 0 0 0 1px color-mix(in oklab, white 8%, transparent);
-}
-html.ui-d4[data-nav-mode="expanded"] .d4-navpop {
-  --d4-navpop-x: 220px;
 }
 html.ui-d4.v2-dark .d4-ix-qpop {
   color-scheme: dark;
