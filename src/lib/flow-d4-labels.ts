@@ -1,4 +1,6 @@
+import { WEBHOOK_VARIABLE_OPTIONS } from "./automation-webhook-variables"
 import type { Output, RouteType } from "./flow-data"
+import { INTERNAL_TEMPLATE_VARIABLE_OPTIONS } from "./internal-template-variables"
 
 /* Só desenho da nova interface: nada daqui volta para o que é salvo. */
 
@@ -53,4 +55,22 @@ export function businessHoursText(config: unknown): string {
   })
   if (parts.length === 0) return `Sem horário definido · horário de ${place}`
   return parts.join(" · ") + (place === "Brasília" ? "" : ` (horário de ${place})`)
+}
+
+const VARIABLE_LABELS = new Map(
+  [...WEBHOOK_VARIABLE_OPTIONS, ...INTERNAL_TEMPLATE_VARIABLE_OPTIONS].map((o) => [o.token.replace(/[{}\s]/g, ""), o.label]),
+)
+
+/**
+ * Prévia do WhatsApp: a mensagem ainda não tem cliente, então a variável vira o
+ * nome dela entre colchetes ("{{contact.name}}" → "[Nome]"), nunca um dado inventado.
+ */
+export function variableText(text: string): string {
+  return text.replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (_, raw: string) => {
+    const [path, filter] = raw.split("|").map((p) => p.trim())
+    if (/^\d+$/.test(path)) return `[campo ${path} do modelo]`
+    const known = VARIABLE_LABELS.get(path)
+    const label = known ?? (path.split(".").pop() ?? path).replace(/_/g, " ")
+    return filter === "first_name" ? `[primeiro nome: ${label}]` : `[${label}]`
+  })
 }

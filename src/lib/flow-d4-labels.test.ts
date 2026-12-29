@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { businessHoursText, drawnRouteD4 } from "./flow-d4-labels"
+import { businessHoursText, drawnRouteD4, variableText } from "./flow-d4-labels"
 import { outputsFromStepConfig } from "./flow-step-adapter"
 
 describe("businessHoursText", () => {
@@ -26,5 +26,15 @@ describe("drawnRouteD4", () => {
     expect(off?.kind).toBe("error")
     const fail = outputsFromStepConfig("webhook", {}).find((o) => o.key === "failure")
     expect(drawnRouteD4("webhook", fail)).toBe("error")
+  })
+})
+
+describe("variableText", () => {
+  it("troca a variável pelo nome dela, sem inventar dado", () => {
+    expect(variableText("Olá {{nome}}!")).toBe("Olá [nome]!")
+    expect(variableText("Olá {{contato.nome}}")).toBe("Olá [Nome do contato]")
+    expect(variableText("Pedido {{1}}")).toBe("Pedido [campo 1 do modelo]")
+    expect(variableText("{{ campo_livre }} e texto")).toBe("[campo livre] e texto")
+    expect(variableText("sem variável")).toBe("sem variável")
   })
 })
