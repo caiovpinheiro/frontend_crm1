@@ -171,3 +171,99 @@ describe("uma conexão de ramal só", () => {
     expect(b.result.current.durationMs).toBe(0);
   });
 });
+
+describe("uma tentativa de discagem só", () => {
+  type Hook = Awaited<ReturnType<typeof setupRegistered>>["a"];
+  const dial = (hook: Hook, number: string) =>
+    act(async () => {
+      hook.result.current.dial(number);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+  it("clique duplo com o microfone ainda sendo conferido gera um pedido", async () => {
+    let allow!: (r: { ok: true }) => void;
+    h.mic.mockReturnValue(new Promise((r) => (allow = r)));
+    const { a } = await setupRegistered();
+    await dial(a, "11900000001");
+    await dial(a, "11900000001");
+    allow({ ok: true });
+    await act(async () => void (await vi.advanceTimersByTimeAsync(0)));
+    expect(h.dialApi4Com).toHaveBeenCalledTimes(1);
+    expect(h.mic).toHaveBeenCalledTimes(1);
+    expect(a.result.current).toMatchObject({ status: "call_ringing", callDirection: "outbound" });
+  });
+
+  it("dois botões diferentes ao mesmo tempo: só o primeiro liga", async () => {
+    const { mount, a } = await setupRegistered();
+    const b = mount();
+    await act(async () => {
+      a.result.current.dial("11900000001");
+      b.result.current.dial("11900000002");
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(h.dialApi4Com.mock.calls.map(([n]) => n)).toEqual(["11900000001"]);
+  });
+
+  it("microfone negado libera nova tentativa", async () => {
+    h.mic.mockResolvedValueOnce({ ok: false, error: "Microfone bloqueado." });
+    const { a } = await setupRegistered();
+    await dial(a, "11900000001");
+    expect(h.dialApi4Com).not.toHaveBeenCalled();
+    expect(a.result.current.error).toContain("Microfone bloqueado.");
+    await dial(a, "11900000001");
+    expect(h.dialApi4Com).toHaveBeenCalledTimes(1);
+  });
+
+  it("erro do servidor libera nova tentativa", async () => {
+    h.dialApi4Com.mockRejectedValueOnce(new Error("Número inválido."));
+    const { a } = await setupRegistered();
+    await dial(a, "11900000001");
+    expect(a.result.current).toMatchObject({ status: "registered", error: "Número inválido." });
+    await dial(a, "11900000001");
+    expect(h.dialApi4Com).toHaveBeenCalledTimes(2);
+  });
+
+  it("sem retorno da central, libera depois de 40 s; erro atrasado não derruba a nova tentativa", async () => {
+    let failFirst!: (e: Error) => void;
+    h.dialApi4Com.mockReturnValueOnce(new Promise((_, reject) => (failFirst = reject)));
+    const { a } = await setupRegistered();
+    await dial(a, "11900000001");
+    await act(async () => void (await vi.advanceTimersByTimeAsync(39_000)));
+    await dial(a, "11900000002");
+    expect(h.dialApi4Com).toHaveBeenCalledTimes(1);
+    await act(async () => void (await vi.advanceTimersByTimeAsync(1_000)));
+    expect(a.result.current.status).toBe("registered");
+    await dial(a, "11900000002");
+    expect(h.dialApi4Com).toHaveBeenCalledTimes(2);
+    failFirst(new Error("atrasado"));
+    await act(async () => void (await vi.advanceTimersByTimeAsync(0)));
+    expect(a.result.current).toMatchObject({ status: "call_ringing", remoteNumber: "11900000002", error: null });
+  });
+
+  it("atende sozinho a volta da central, não disca durante a ligação e libera no fim", async () => {
+    const { a } = await setupRegistered();
+    await dial(a, "11900000001");
+    const session = fakeSession("1000");
+    arrive(session);
+    expect(session.answer).toHaveBeenCalledTimes(1);
+    session.emit("accepted");
+    expect(a.result.current).toMatchObject({ status: "call_active", remoteNumber: "11900000001" });
+    await dial(a, "11900000002");
+    expect(h.dialApi4Com).toHaveBeenCalledTimes(1);
+    session.emit("ended");
+    await dial(a, "11900000002");
+    expect(h.dialApi4Com).toHaveBeenCalledTimes(2);
+  });
+
+  it("desconectar com o microfone sendo conferido não disca", async () => {
+    let allow!: (r: { ok: true }) => void;
+    h.mic.mockReturnValueOnce(new Promise((r) => (allow = r)));
+    const { a } = await setupRegistered();
+    await dial(a, "11900000001");
+    act(() => a.result.current.disconnect());
+    allow({ ok: true });
+    await act(async () => void (await vi.advanceTimersByTimeAsync(0)));
+    expect(h.dialApi4Com).not.toHaveBeenCalled();
+    expect(a.result.current.status).toBe("disconnected");
+  });
+});

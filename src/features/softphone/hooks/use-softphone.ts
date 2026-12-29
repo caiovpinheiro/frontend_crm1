@@ -38,6 +38,10 @@ let moduleInSession: unknown = null;
 let moduleAudio: HTMLAudioElement | null = null;
 let moduleCredentials: SipCredentials | null = null;
 let modulePendingApi4ComDial = false;
+// Uma tentativa de discagem por vez, do clique até o erro, os 40 s sem retorno
+// ou o fim da ligação. Sem isto, um clique duplo durante a checagem do
+// microfone virava duas ligações. Vale para todos os botões desta aba.
+let moduleDialAttempt: symbol | null = null;
 let moduleSyncTimer: ReturnType<typeof setTimeout> | null = null;
 // Watchdog do fluxo Api4com: após o dial(), a Api4com tem que originar a
 // chamada SIP de volta pro ramal. Se isso não acontece em DIAL_WATCHDOG_MS
@@ -324,6 +328,7 @@ export function useSoftphone() {
     moduleSession = null;
     moduleInSession = null;
     modulePendingApi4ComDial = false;
+    moduleDialAttempt = null;
     clearDialWatchdog();
     stopTimer();
     setSharedState((s) => ({
@@ -350,7 +355,7 @@ export function useSoftphone() {
   }, [cleanup]);
 
   const startOutboundDial = useCallback(
-    (number: string, ctx?: { dealId?: string; contactId?: string }) => {
+    (attempt: symbol, number: string, ctx?: { dealId?: string; contactId?: string }) => {
       modulePendingApi4ComDial = true;
 
       // UX: anuncia o estado outbound IMEDIATAMENTE. Sem isso, a UI fica
@@ -373,6 +378,7 @@ export function useSoftphone() {
         moduleDialWatchdog = null;
         if (moduleSession || moduleInSession) return;
         modulePendingApi4ComDial = false;
+        moduleDialAttempt = null;
         setSharedState((s) =>
           s.status === "call_ringing" && s.callDirection === "outbound"
             ? {
@@ -389,6 +395,9 @@ export function useSoftphone() {
 
       import("../api/extensions").then(({ dialApi4Com }) => {
         dialApi4Com(number, ctx).catch((e) => {
+          // Erro atrasado de uma tentativa que já acabou não mexe na atual.
+          if (moduleDialAttempt !== attempt) return;
+          moduleDialAttempt = null;
           modulePendingApi4ComDial = false;
           clearDialWatchdog();
           // Reverte o estado "discando" e mostra erro pro usuário.
@@ -408,6 +417,9 @@ export function useSoftphone() {
   const dial = useCallback(
     (number: string, ctx?: { dealId?: string; contactId?: string }) => {
       if (!moduleUA || !moduleCredentials) return;
+      if (moduleDialAttempt || moduleSession || moduleInSession) return;
+      const attempt = Symbol("dial");
+      moduleDialAttempt = attempt;
 
       // Pré-checa o microfone ANTES de discar. Sem mic, a Api4com origina a
       // sessão SIP mas o getUserMedia do answer falha — a chamada nunca
@@ -415,7 +427,14 @@ export function useSoftphone() {
       // detectamos a ausência/bloqueio e avisamos o usuário na tela.
       void (async () => {
         const permission = await ensureMicrophonePermission();
+        // Desconectou ou começou outra ligação enquanto o microfone era conferido.
+        if (moduleDialAttempt !== attempt) return;
+        if (moduleSession || moduleInSession) {
+          moduleDialAttempt = null;
+          return;
+        }
         if (!permission.ok) {
+          moduleDialAttempt = null;
           const msg = permission.error
             ? `${permission.error} Não foi possível ligar.`
             : "Não foi possível acessar o microfone. Verifique se há um microfone conectado.";
@@ -429,7 +448,7 @@ export function useSoftphone() {
           toast.error(msg);
           return;
         }
-        startOutboundDial(number, ctx);
+        startOutboundDial(attempt, number, ctx);
       })();
     },
     [startOutboundDial],
