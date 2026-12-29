@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 /**
- * Automações na nova interface (D4): indicadores, "Para corrigir" pela
+ * Automações na nova interface (D4): indicadores, "Com erro" pela
  * auditoria da API, filtros, cartões, tabela, menus, pausar com Desfazer,
  * excluir, importar e as permissões (perfil só de leitura × permissão total).
  * A clássica continua igual e não pede a auditoria.
@@ -150,25 +150,25 @@ describe("Automações (D4)", () => {
   it("para corrigir: selo, aviso com Corrigir e gatilho em português", async () => {
     setup();
     const bad = await card("Cobrança");
-    expect(await bad.findByText("Para corrigir")).toBeTruthy();
+    expect(await bad.findByText("Com erro")).toBeTruthy();
     expect(bad.getByText("Campo adicional preenchido")).toBeTruthy();
     expect(bad.getByText("Enviar mídia está sem configuração obrigatória.")).toBeTruthy();
     expect(bad.getByRole("link", { name: "Corrigir Cobrança" })).toBeTruthy();
-    expect(kpi("Para corrigir").textContent).toContain("1");
-    const callout = within(screen.getByRole("region", { name: "Automações para corrigir" }));
-    expect(callout.getByText("1 automação para corrigir: Cobrança")).toBeTruthy();
+    expect(kpi("Com erro").textContent).toContain("1");
+    const callout = within(screen.getByRole("region", { name: "Automações com erro" }));
+    expect(callout.getByText("1 automação com erro: Cobrança")).toBeTruthy();
     fireEvent.click(callout.getByRole("button", { name: "Pausar automação" }));
     await waitFor(() => expect(sent("POST")).toEqual(["/api/automations/a2/toggle"]));
     // Pausada sai da auditoria: o aviso some.
-    await waitFor(() => expect(screen.queryByRole("region", { name: "Automações para corrigir" })).toBeNull());
-    expect(kpi("Para corrigir").textContent).toContain("configuração em ordem");
+    await waitFor(() => expect(screen.queryByRole("region", { name: "Automações com erro" })).toBeNull());
+    expect(kpi("Com erro").textContent).toContain("configuração em ordem");
   });
 
   it("várias para corrigir viram uma lista de links", async () => {
     m.errors = { a1: "Erro um.", a2: "Erro dois." };
     setup();
-    const callout = within(await screen.findByRole("region", { name: "Automações para corrigir" }));
-    expect(callout.getByText("2 automações para corrigir")).toBeTruthy();
+    const callout = within(await screen.findByRole("region", { name: "Automações com erro" }));
+    expect(callout.getByText("2 automações com erro")).toBeTruthy();
     expect(callout.getByRole("link", { name: "Boas-vindas" }).getAttribute("href")).toBe("/automations/a1");
     expect(callout.queryByRole("button")).toBeNull();
   });
@@ -185,8 +185,8 @@ describe("Automações (D4)", () => {
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
     expect(screen.queryByRole("switch")).toBeNull();
     // O aviso continua visível para quem só vê, mas sem Corrigir e Pausar.
-    const callout = within(await screen.findByRole("region", { name: "Automações para corrigir" }));
-    expect(callout.getByText("1 automação para corrigir: Cobrança")).toBeTruthy();
+    const callout = within(await screen.findByRole("region", { name: "Automações com erro" }));
+    expect(callout.getByText("1 automação com erro: Cobrança")).toBeTruthy();
     expect(callout.queryByRole("link", { name: "Corrigir Cobrança" })).toBeNull();
     expect(callout.queryByRole("button", { name: "Pausar automação" })).toBeNull();
     // O menu "⋯" do cartão fica (Editar fluxo é navegação), sem Excluir.
@@ -206,7 +206,7 @@ describe("Automações (D4)", () => {
     expect(screen.getByRole("link", { name: /Nova automação/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Mais ações de automações" })).toBeTruthy();
     expect(ok.getByRole("switch", { name: "Pausar Boas-vindas" })).toBeTruthy();
-    const callout = within(await screen.findByRole("region", { name: "Automações para corrigir" }));
+    const callout = within(await screen.findByRole("region", { name: "Automações com erro" }));
     expect(callout.getByRole("link", { name: "Corrigir Cobrança" })).toBeTruthy();
     expect(callout.getByRole("button", { name: "Pausar automação" })).toBeTruthy();
     fireEvent.click(ok.getByRole("button", { name: "Mais ações de Boas-vindas" }));
@@ -226,8 +226,8 @@ describe("Automações (D4)", () => {
     m.failAudit = true;
     setup();
     await card("Boas-vindas");
-    await waitFor(() => expect(kpi("Para corrigir").textContent).toContain("não foi possível conferir"));
-    expect(kpi("Para corrigir").textContent).toContain("—");
+    await waitFor(() => expect(kpi("Com erro").textContent).toContain("não foi possível conferir"));
+    expect(kpi("Com erro").textContent).toContain("—");
   });
 
   it("sem passos mostra o selo e Continuar", async () => {
@@ -297,7 +297,7 @@ describe("Automações (D4)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Mais ações de automações" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Ver em lista" }));
     const row = within(screen.getByRole("link", { name: "Cobrança" }).closest("tr") as HTMLElement);
-    expect(await row.findByText("Para corrigir")).toBeTruthy();
+    expect(await row.findByText("Com erro")).toBeTruthy();
     expect(row.getByRole("switch", { name: "Pausar Cobrança" })).toBeTruthy();
     expect(row.getByRole("button", { name: "Mais ações de Cobrança" })).toBeTruthy();
     expect(localStorage.getItem("crm:list-view")).toBe("tabela");

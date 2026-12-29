@@ -2,8 +2,8 @@
 
 /**
  * Lista de Automações na nova interface (D4) — protótipo d4-b.js
- * (`automationsPage`/`autosBody`): indicadores, aviso "Para corrigir", busca
- * com filtros e cartões. "Para corrigir" vem da auditoria de configuração da
+ * (`automationsPage`/`autosBody`): indicadores, aviso "Com erro", busca
+ * com filtros e cartões. "Com erro" vem da auditoria de configuração da
  * API (a conferência só vê configuração, não falhas de envio); a tabela, a
  * miniatura do fluxo, Importar e Excluir já existiam no CRM e ficam, mas as
  * ações de escrita somem sem a permissão que o servidor confere em cada rota.
@@ -419,7 +419,7 @@ function Kpis({
       <D4Kpi
         icon={<IconAlertTriangle />}
         tone={broken > 0 ? "danger" : "neutral"}
-        label="Para corrigir"
+        label="Com erro"
         value={audit.data ? num(broken) : "—"}
         hint={auditHint}
       />
@@ -456,14 +456,14 @@ function BrokenCallout({
     <section
       className="d4-callout d4-au-callout"
       data-d4-tone="danger"
-      aria-label="Automações para corrigir"
+      aria-label="Automações com erro"
     >
       <IconAlertTriangle aria-hidden />
       {broken.length === 1 ? (
         <>
           <div>
             <p className="d4-callout-title">
-              1 automação para corrigir: {first.name}
+              1 automação com erro: {first.name}
             </p>
             <p className="d4-callout-text">{first.message}</p>
           </div>
@@ -491,7 +491,7 @@ function BrokenCallout({
       ) : (
         <div>
           <p className="d4-callout-title">
-            {num(broken.length)} automações para corrigir
+            {num(broken.length)} automações com erro
           </p>
           <ul className="d4-au-clist">
             {shown.map((b) => (
@@ -521,7 +521,7 @@ function StatusBadge({
   if (problem)
     return (
       <D4Badge tone="danger" icon={<IconAlertTriangle aria-hidden />}>
-        Para corrigir
+        Com erro
       </D4Badge>
     );
   if (a.steps === 0)
