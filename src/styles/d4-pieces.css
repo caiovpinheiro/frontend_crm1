@@ -970,6 +970,8 @@
 .ui-d4 .d4-ix-cmenu-dept > .d4-menu-item { white-space: nowrap; }
 .ui-d4 .d4-menu-item > .d4-ix-cmenu-go { width: 16px; height: 16px; margin-left: auto; }
 /* celular: não há espaço ao lado; a lista de departamentos abre dentro do próprio menu */
+/* celular baixo: o menu rola em vez de passar do fim da tela (71 px = onde ele começa) */
+@media (max-width: 760px) { .ui-d4 .d4-ix-cmenu { max-height: calc(100dvh - 83px); overflow-y: auto; } }
 @media (max-width: 760px) { .ui-d4 .d4-ix-cmenu-sub { position: static; max-width: none; padding: 0 0 0 32px; box-shadow: none; } }
 .ui-d4 .d4-ix-find { flex: none; padding: 0 6px; }
 @container d4conv (max-width: 640px) {
