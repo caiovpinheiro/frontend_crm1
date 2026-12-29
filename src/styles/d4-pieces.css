@@ -2570,7 +2570,7 @@
 /* ═══ Barra lateral do computador ═══
    Três zonas: operação diária (com rótulo), grupos (ícone + submenu) e rodapé
    fixo. Só o miolo rola. Largura em globals-v2.css (--nav-rail-w). */
-.ui-d4 .d4-rail { gap: 0; padding: 14px 0 12px; border-radius: 0 24px 24px 0; background: var(--d4-rail-bg); }
+.ui-d4 .d4-rail { zoom: var(--d4-rail-scale, 1); gap: 0; padding: 14px 0 12px; border-radius: 0 24px 24px 0; background: var(--d4-rail-bg); }
 .ui-d4 .d4-rail.d4-rail-open { padding-inline: 0; }
 .ui-d4 [data-d4-rail-brand] { display: flex; flex: none; align-items: center; margin-bottom: 14px; }
 .ui-d4 [data-d4-rail-brand] .rounded-xl { border-radius: 12px; }
@@ -2583,7 +2583,7 @@
 .ui-d4 .d4-rail-open [data-d4-rail-toggle] { right: auto; left: 24px; }
 .ui-d4 .d4-rail [data-d4-rail-toggle] > svg { width: 12px; height: 12px; }
 /* Área de clique maior para fora; por dentro fica o logo, que abre outro menu. */
-.ui-d4 [data-d4-rail-toggle]::after { content: ""; position: absolute; inset: 0 -8px -8px 0; }
+.ui-d4 [data-d4-rail-toggle]::after { content: ""; position: absolute; inset: -5px -8px -8px -5px; }
 /* Miolo: rola sozinho e esmaece na borda que tem mais itens. */
 .ui-d4 .d4-rail [data-d4-rail-list] { --d4-fade-t: 0px; --d4-fade-b: 0px; align-items: stretch; gap: 0; padding-block: 4px; scrollbar-gutter: auto; scroll-padding-block: 28px; }
 .ui-d4 [data-d4-rail-list][data-more-top] { --d4-fade-t: 24px; }
@@ -2593,6 +2593,10 @@
 .ui-d4 .d4-rail-zone + .d4-rail-zone::before, .ui-d4 [data-d4-rail-foot]::before { content: ""; flex: none; align-self: center; width: calc(100% - 16px); height: 1px; margin-block: 8px; background: var(--nav-border); }
 .ui-d4 .d4-rail-h { margin: 4px 0 0; padding-inline: 12px; color: var(--nav-text-muted); font: 500 0.75rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-rail-open .d4-rail-zone { gap: 2px; padding-inline: 10px; }
+/* Entre grupos, menos vão: a lista mostra até Bwipo Keeps a 1440 x 900. */
+.ui-d4 .d4-rail-open .d4-rail-zone + .d4-rail-zone::before { margin-block: 3px; }
+.ui-d4 .d4-rail-open .d4-rail-h { margin-top: 0; line-height: 1.125rem; }
+.ui-d4 .d4-rail-open [data-d4-rail-list][data-more-bottom] { --d4-fade-b: 16px; }
 /* Item */
 .ui-d4 .d4-rail-item { position: relative; display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 44px; padding: 0 2px; border: 0; border-radius: 14px; background: transparent; color: var(--nav-text-muted); font: 500 0.6875rem/0.875rem var(--font-sans); text-align: center; text-decoration: none; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
 .ui-d4 .d4-rail-item[data-layout="label"] { min-height: 56px; }
@@ -2621,6 +2625,10 @@
 /* Rodapé fixo */
 .ui-d4 .d4-rail [data-d4-rail-foot] { gap: 4px; padding-inline: 8px; }
 .ui-d4 .d4-rail-open [data-d4-rail-foot] { gap: 2px; padding-inline: 10px; }
+/* Expandida: o sino divide a linha com Configurações e a lista fica com o mesmo espaço de antes dele. */
+.ui-d4 .d4-rail-cfg { display: flex; align-items: center; gap: 4px; width: 100%; }
+.ui-d4 .d4-rail-cfg > [data-layout="row"] { flex: 1 1 0; width: auto; min-width: 0; }
+.ui-d4 .d4-rail-open .d4-rail-cfg > [data-layout="icon"] { width: 44px; }
 .ui-d4 .d4-rail-status { display: flex; width: 100%; flex-direction: column; align-items: center; gap: 4px; }
 .ui-d4 .d4-rail-open .d4-rail-status { flex-direction: row; }
 .ui-d4 .d4-rail-open .d4-rail-status > .d4-rail-item { flex: 1 1 0; width: auto; min-width: 0; }
@@ -2670,7 +2678,7 @@
 
 /* ═══ Painéis da barra: Notificações e Conta (protótipo .dlg.nav-pop, d4.html l.511-528) ═══
    Presos em (barra + 4px, 60px do chão), nos três modos; sem fundo escurecido. */
-.ui-d4 .d4-navpop { position: fixed; left: calc(var(--nav-rail-w, 84px) + 4px); bottom: 60px; z-index: 90; display: flex; flex-direction: column; width: min(388px, calc(100vw - 24px)); max-height: calc(100dvh - 84px); overflow: auto; border-radius: 18px; background: var(--card); color: var(--card-foreground); box-shadow: 0 24px 56px -12px color-mix(in oklab, black 24%, transparent); }
+.ui-d4 .d4-navpop { position: fixed; left: calc(var(--nav-rail-w, 74px) + 4px); bottom: 60px; z-index: 90; display: flex; flex-direction: column; width: min(388px, calc(100vw - 24px)); max-height: calc(100dvh - 84px); overflow: auto; border-radius: 18px; background: var(--card); color: var(--card-foreground); box-shadow: 0 24px 56px -12px color-mix(in oklab, black 24%, transparent); }
 .ui-d4 .d4-navpop[data-kind="notifications"] { width: min(400px, calc(100vw - 24px)); }
 .ui-d4 .d4-navpop:focus { outline: none; }
 .ui-d4 .d4-navpop[data-kind="me"] { width: min(320px, calc(100vw - 24px)); }

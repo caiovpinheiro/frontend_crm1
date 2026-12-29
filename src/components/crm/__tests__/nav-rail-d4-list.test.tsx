@@ -136,8 +136,8 @@ describe("modo expandido", () => {
     expect(within(apps).getAllByRole("link").map((a) => a.textContent)).toEqual([
       "Bwipo Chat",
       "E-mail",
-      "Ligações",
       "Bwipo Keeps",
+      "Ligações",
       "Grupos WhatsApp",
       "Integrações",
     ]);
@@ -263,8 +263,8 @@ describe("abrir e fechar pelo teclado", () => {
     expect(itens.map((i) => i.getAttribute("href"))).toEqual([
       "/bwipo-chat",
       "/email",
-      "/widgets/calls",
       "/bwipo-keeps",
+      "/widgets/calls",
       "/grupos-whatsapp",
       "/widgets",
     ]);

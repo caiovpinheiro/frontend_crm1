@@ -8,7 +8,7 @@ import { NavNotificationsHead, NavNotificationsList, useD4Notifications } from "
 import { NavRailD4Button } from "@/components/crm/nav-rail-d4-item";
 
 /** Sino no rodapé da barra lateral e o painel de notificações. */
-export function NavRailBellD4({ expanded }: { expanded: boolean }) {
+export function NavRailBellD4() {
   const state = useD4Notifications();
   const [open, setOpen] = useState(false);
   return (
@@ -16,7 +16,7 @@ export function NavRailBellD4({ expanded }: { expanded: boolean }) {
       <NavRailD4Button
         title="Notificações"
         icon={IconBell}
-        layout={expanded ? "row" : "icon"}
+        layout="icon"
         alert={{ count: state.unread, pulse: false, noun: ["não lida", "não lidas"] }}
         aria-haspopup="dialog"
         aria-expanded={open}

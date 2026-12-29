@@ -32,16 +32,16 @@ afterEach(() => {
   updates.newsUnread = true;
 });
 
-const setup = (expanded: boolean) =>
+const setup = () =>
   render(
     <TooltipProvider>
-      <NavRailBellD4 expanded={expanded} />
+      <NavRailBellD4 />
     </TooltipProvider>,
   );
 
 describe("NavRailBellD4", () => {
   it("abre o painel, diz quantas não lidas e volta a fechar com Esc", () => {
-    setup(false);
+    setup();
     const sino = screen.getByRole("button", { name: "Notificações, 1 não lida" });
     expect(sino.getAttribute("data-layout")).toBe("icon");
     expect(sino.getAttribute("aria-haspopup")).toBe("dialog");
@@ -55,11 +55,10 @@ describe("NavRailBellD4", () => {
     expect(document.activeElement).toBe(sino);
   });
 
-  it("expandida vira linha; sem não lidas, sem contador", () => {
+  it("sem não lidas, sem contador", () => {
     updates.newsUnread = false;
-    setup(true);
+    setup();
     const sino = screen.getByRole("button", { name: "Notificações" });
-    expect(sino.getAttribute("data-layout")).toBe("row");
     expect(sino.querySelector(".d4-count")).toBeNull();
   });
 });

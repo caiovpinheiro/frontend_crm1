@@ -749,7 +749,7 @@ export function NavRailV2({ className }: { className?: string }) {
             />
             <SoftphoneNavIcon expanded={expanded} />
           </div>
-          <NavRailBellD4 expanded={expanded} />
+          {expanded ? null : <NavRailBellD4 />}
         </>
       ) : expanded ? (
         <div className={cn(expandedItemBase, expandedItemIdle, "cursor-default hover:bg-transparent")}>
@@ -781,14 +781,17 @@ export function NavRailV2({ className }: { className?: string }) {
 
       {/* Configurações — em /settings, hover abre a gaveta do menu. */}
       {d4 ? (
-        <NavRailD4Item
-          href="/settings/profile"
-          title="Configurações"
-          icon={Settings}
-          active={onSettingsRoute}
-          alert={{ count: 0, pulse: false, noun: ["", ""] }}
-          layout={expanded ? "row" : "icon"}
-        />
+        <div className="d4-rail-cfg">
+          <NavRailD4Item
+            href="/settings/profile"
+            title="Configurações"
+            icon={Settings}
+            active={onSettingsRoute}
+            alert={{ count: 0, pulse: false, noun: ["", ""] }}
+            layout={expanded ? "row" : "icon"}
+          />
+          {expanded ? <NavRailBellD4 /> : null}
+        </div>
       ) : expanded ? (
         <Link
           href="/settings/profile"

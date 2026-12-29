@@ -93,7 +93,7 @@ export const RAIL_GROUPS: readonly RailGroupDef[] = [
     id: "apps",
     title: "Aplicativos",
     icon: Grip,
-    keys: ["team-chat", "email", "calls", "bwipo-keeps", "whatsapp-groups", "widgets"],
+    keys: ["team-chat", "email", "bwipo-keeps", "calls", "whatsapp-groups", "widgets"],
   },
 ];
 const FALLBACK_GROUP_ID = "apps";
