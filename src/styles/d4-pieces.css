@@ -2566,7 +2566,7 @@
 /* ═══ Barra lateral do computador ═══
    Três zonas: operação diária (com rótulo), grupos (ícone + submenu) e rodapé
    fixo. Só o miolo rola. Largura em globals-v2.css (--nav-rail-w). */
-.ui-d4 .d4-rail { gap: 0; padding: 14px 0 12px; border-radius: 0 24px 24px 0; }
+.ui-d4 .d4-rail { gap: 0; padding: 14px 0 12px; border-radius: 0 24px 24px 0; background: var(--d4-rail-bg); }
 .ui-d4 .d4-rail.d4-rail-open { padding-inline: 0; }
 .ui-d4 [data-d4-rail-brand] { display: flex; flex: none; align-items: center; margin-bottom: 14px; }
 .ui-d4 [data-d4-rail-brand] .rounded-xl { border-radius: 12px; }
