@@ -1050,7 +1050,7 @@ function MessageRowD4({
       onTouchMove={clearLongPress}
       onTouchCancel={clearLongPress}
     >
-      <D4Avatar name={author?.name ?? authorName} seed={author?.id ?? message.authorId ?? authorName} imageUrl={author?.avatarUrl} size="sm" srLabel={false} />
+      <D4Avatar name={author?.name ?? authorName} seed={author ? undefined : (message.authorId ?? authorName)} imageUrl={author?.avatarUrl} size="sm" srLabel={false} />
       <div className="d4-cm-main">
         <div className="d4-cm-head">
           <span>{authorName}</span>

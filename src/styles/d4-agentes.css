@@ -111,3 +111,5 @@
   .ui-d4 .d4-cpn-callout > :not(svg):not(.d4-au-cacts) { flex: 1 1 0; min-width: 0; }
   .ui-d4 .d4-cpn-callout > .d4-au-cacts { justify-content: flex-end; display: flex; }
 }
+/* aviso (D4Callout) dentro das janelas do agente: o vão já é o da janela */
+.ui-d4 .d4-callout.d4-ag-note { margin: 0; }

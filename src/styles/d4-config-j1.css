@@ -368,13 +368,8 @@
   .ui-d4 .d4-cj-apicard > .d4-scard-head > .d4-scard-acts { flex: 1 1 100%; flex-wrap: nowrap; }
   .ui-d4 .d4-cj-apicard > .d4-scard-head > .d4-scard-acts > .d4-btn-primary { flex: 1; justify-content: center; }
 }
-/* Escala 1:1 com o protótipo (medida com getComputedStyle a 1440): botão de ação no
-   cabeçalho do cartão = .btn (40px, 14px, 0 18px, 500); botão dentro do aviso = .btn-sm
-   (32px, 13px, 0 12px, 500). Segurança, Notificações e API e webhooks. */
-.ui-d4 .d4-cj-stack .d4-scard-acts > .d4-btn:not([data-variant="icon"]) { height: 40px; padding: 0 18px; font-size: 0.875rem; font-weight: 500; }
-.ui-d4 .d4-cj-stack .d4-scard-acts > span > .d4-btn { height: 40px; padding: 0 18px; font-size: 0.875rem; font-weight: 500; }
-.ui-d4 .d4-snotif .d4-scard-acts > span > .d4-btn { height: 40px; padding: 0 18px; font-size: 0.875rem; font-weight: 500; }
-.ui-d4 .d4-cj-apicard .d4-scard-acts > .d4-btn:not([data-variant="icon"]) { height: 40px; padding: 0 18px; font-size: 0.875rem; font-weight: 500; }
+/* Escala 1:1 com o protótipo (medida com getComputedStyle a 1440): botão dentro do aviso = .btn-sm
+   (32px, 13px, 0 12px, 500). O botão do cabeçalho do cartão vem de d4-settings.css. */
 .ui-d4 .d4-cj-stack .d4-callout-actions .d4-btn { height: 32px; padding: 0 12px; font-size: 0.8125rem; font-weight: 500; }
 .ui-d4 .d4-snotif { gap: 20px; } /* protótipo .s1-pg main: 20px entre cartões */
 /* "Permitir avisos" (protótipo .btn-secondary.btn-sm no .callout-actions): pílula branca à direita;
@@ -427,12 +422,8 @@
   .ui-d4 .d4-cj-fullact > .d4-scard-head > .d4-scard-acts > span > .d4-btn { width: 100%; justify-content: center; }
 }
 
-/* API e webhooks (medido a 1440): Atualizar 40×40 com ícone 20; ícones de 20px no cabeçalho e no Excluir da linha (32×32). */
-.ui-d4 .d4-cj-apicard .d4-scard-acts > .d4-btn[data-variant="icon"] { width: 40px; height: 40px; }
-.ui-d4 .d4-cj-apicard .d4-scard-acts > .d4-btn > svg { width: 20px; height: 20px; }
+/* API e webhooks (medido a 1440): ícone de 20px no Excluir da linha (32×32). Os do cabeçalho vêm de d4-settings.css. */
 .ui-d4 .d4-cj-apicard .d4-stbl-act > .d4-btn[data-variant="icon"] > svg { width: 20px; height: 20px; }
-.ui-d4 .d4-cj-stack .d4-scard-acts .d4-btn > svg { width: 20px; height: 20px; }
-.ui-d4 .d4-snotif .d4-scard-acts .d4-btn > svg { width: 20px; height: 20px; }
 /* Chave expirada: 0,6 uma vez só, como o protótipo (.s2-cell); a regra comum aplica no .d4-scell e de novo no .d4-scell-t (0,36). */
 .ui-d4 .d4-cj-apicard .d4-stbl tbody tr[data-d4-off] .d4-scell .d4-scell-t { opacity: 1; }
 /* Aviso dentro de janela (Chave criada): corpo de 14px/20px como o .callout-text do protótipo, não os 16px da janela. */

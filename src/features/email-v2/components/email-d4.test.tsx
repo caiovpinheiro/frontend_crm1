@@ -91,6 +91,25 @@ describe("EmailD4", () => {
     expect(p.onBack).toHaveBeenCalled();
   });
 
+  it("Excluídos: excluir para sempre fica desligado, com o selo; nas outras pastas continua ligado", () => {
+    const detail = { ...mail("1"), bodyHtml: "<p>Oi</p>", messageId: null, account: { id: "a1", email: ACC.email, visibility: "PERSONAL" } } as unknown as EmailDetail;
+    const abrir = () => {
+      fireEvent.click(screen.getByRole("button", { name: "Mais ações do e-mail" }));
+      return screen.getByRole("menuitem", { name: /Excluir/ });
+    };
+    const lixo = props({ activeId: "1", detail, selectedFolder: "TRASH" });
+    render(<EmailD4 {...lixo} />);
+    expect(screen.getByText("Excluir para sempre: dado pendente").getAttribute("title")).toContain("ainda não dá para excluir para sempre");
+    fireEvent.click(abrir());
+    expect(lixo.onTrash).not.toHaveBeenCalled();
+    cleanup();
+    const entrada = props({ activeId: "1", detail });
+    render(<EmailD4 {...entrada} />);
+    expect(screen.queryByText(/dado pendente/)).toBeNull();
+    fireEvent.click(abrir());
+    expect(entrada.onTrash).toHaveBeenCalledTimes(1);
+  });
+
   it("estados: sem conta, erro, caixa em dia e sem resultado", () => {
     const { rerender } = render(<EmailD4 {...props({ accounts: [] })} />);
     expect(screen.getByRole("link", { name: "Conectar conta" }).getAttribute("href")).toBe("/settings/email-accounts");

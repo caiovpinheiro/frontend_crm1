@@ -975,6 +975,10 @@
 .ui-d4 .d4-channel-chip > span { color: color-mix(in oklab, var(--d4-ch, var(--status-neutral)) 45%, var(--foreground)); }
 /* abas da conversa */
 .ui-d4 .d4-ix-tabs { display: flex; gap: 4px; flex: none; border-bottom: 1px solid var(--d-divider); overflow-x: auto; scrollbar-width: none; }
+/* esmaece 40px na borda do lado que ainda tem abas (protótipo .b-tabsx[data-fade]) */
+.ui-d4 .d4-ix-tabs[data-fade="r"] { mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent); }
+.ui-d4 .d4-ix-tabs[data-fade="l"] { mask-image: linear-gradient(to left, #000 calc(100% - 40px), transparent); }
+.ui-d4 .d4-ix-tabs[data-fade="lr"] { mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 40px), transparent); }
 .ui-d4 .d4-ix-tab { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 0; border-radius: 10px 10px 0 0; background: none; color: var(--muted-foreground); font: 500 0.875rem/1.25rem var(--font-sans); white-space: nowrap; cursor: pointer; flex: none; }
 .ui-d4 .d4-ix-tab:hover { color: var(--foreground); }
 .ui-d4 .d4-ix-tab:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
