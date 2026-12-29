@@ -20,7 +20,7 @@ import {
   IconBrandWhatsapp,
   IconCalendar,
   IconChevronDown,
-  IconChevronLeft,
+  IconArrowLeft,
   IconCircleCheck,
   IconHierarchy,
   IconInfoCircle,
@@ -116,10 +116,10 @@ export function FlowEditorD4() {
       back={SETTINGS_HUB_BACK}
       title="Templates do WhatsApp › Flow"
       icon={<IconHierarchy size={22} />}
-      // O mesmo voltar de "‹ Conversas" e "‹ Produtos". É link para a saída com mudança não salva pedir confirmação.
+      // O mesmo voltar de "← Conversas" e "← Produtos". É link para a saída com mudança não salva pedir confirmação.
       tabs={
         <Link className="d4-btn" data-variant="ghost" href={FLOWS_HREF}>
-          <IconChevronLeft aria-hidden />
+          <IconArrowLeft aria-hidden />
           Flows
         </Link>
       }
