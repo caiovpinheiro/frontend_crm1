@@ -26,13 +26,28 @@ const ROUTE_KINDS: ReadonlyArray<readonly [RegExp, D4LoadingKind]> = [
   [/^\/settings(\/|$)/, "form"],
 ];
 
+/** Telas que ainda não têm cabeçalho enquanto carregam: o esqueleto desenha o lugar dele. */
+const HEADLESS_ROUTES = /^\/(analytics(\/inbox)?|campaigns\/(?!new$)[^/]+)$/;
+
+const cleanPath = (href: string | null | undefined) => (href ?? "").split(/[?#]/)[0].replace(/(.)\/+$/, "$1");
+
 /** Aceita caminho com query (`/pipeline/list?q=…`). */
 export function d4LoadingKind(href: string | null | undefined): D4LoadingKind {
-  const path = (href ?? "").split(/[?#]/)[0].replace(/(.)\/+$/, "$1");
+  const path = cleanPath(href);
   return ROUTE_KINDS.find(([route]) => route.test(path))?.[1] ?? "list";
 }
 
 const times = (n: number, render: (i: number) => ReactNode) => Array.from({ length: n }, (_, i) => render(i));
+
+/** Lugar do cabeçalho da página: título e busca. */
+function PageHead() {
+  return (
+    <div className="d4-apl-top">
+      <D4Skeleton width={180} height={24} />
+      <D4Skeleton className="d4-apl-top-find" width={320} height={40} radius={999} />
+    </div>
+  );
+}
 
 /** Topo do cartão das Configurações: ícone, título e texto de apoio. */
 function CardHead() {
@@ -140,7 +155,7 @@ function BentoSkeleton() {
 /** Quadro: protótipo `d4-b.js` `boardSkeleton`. Usa as classes do quadro de verdade, para nascer na mesma medida. */
 function BoardSkeleton() {
   return (
-    <div className="d4-board d4-apl-board">
+    <div className="d4-board d4-apl-board gap-3.5">
       {times(4, (i) => (
         <div className="d4-col" key={i}>
           <D4Skeleton height={92} />
@@ -192,16 +207,30 @@ const DRAWINGS: Record<D4LoadingKind, (path: string | null) => ReactNode> = {
 };
 
 /**
- * Esqueleto da tela, só desenho: quem anuncia "Carregando" é o `AppLoading`.
+ * O desenho puro da tela (cabeçalho opcional + corpo), igual no servidor e no
+ * cliente: só depende do que recebe. É o que qualquer capa de carregamento da
+ * nova interface deve usar, para uma não saltar para a outra.
+ */
+export function D4LoadingDrawing({ kind, path, head }: { kind: D4LoadingKind; path: string | null; head?: boolean }) {
+  return (
+    <>
+      {head ? <PageHead /> : null}
+      {DRAWINGS[kind](path)}
+    </>
+  );
+}
+
+/**
+ * Esqueleto que o `AppLoading` põe no lugar do "B"; quem anuncia "Carregando" é ele.
  * Nasce escondido (`hidden`) e só a classe `ui-d4` do `<html>` o mostra
  * (d4-carregamento.css), então já vale na primeira pintura da recarga.
  */
-export function D4LoadingSkeleton({ kind }: { kind?: D4LoadingKind }) {
+export function D4LoadingSkeleton({ kind, head }: { kind?: D4LoadingKind; head?: boolean }) {
   const pathname = usePathname();
   const resolved = kind ?? d4LoadingKind(pathname);
   return (
     <div className="d4-apl-sk hidden" data-d4-loading={resolved} aria-hidden>
-      {DRAWINGS[resolved](pathname)}
+      <D4LoadingDrawing kind={resolved} path={pathname} head={head ?? HEADLESS_ROUTES.test(cleanPath(pathname))} />
     </div>
   );
 }

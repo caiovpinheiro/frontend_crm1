@@ -84,6 +84,26 @@ describe("AppLoading na nova interface", () => {
     expect(kind()).toBe("list");
   });
 
+  it("desenha o lugar do cabeçalho só onde a tela ainda não tem um", () => {
+    const head = () => document.querySelector(".d4-apl-top");
+    const view = render(<AppLoading />);
+    expect(head()).toBeNull();
+    for (const path of ["/analytics", "/analytics/inbox", "/campaigns/abc"]) {
+      nav.path = path;
+      view.rerender(<AppLoading timeoutMs={0} />);
+      expect(head()).not.toBeNull();
+    }
+    nav.path = "/campaigns/new";
+    view.rerender(<AppLoading />);
+    expect(head()).toBeNull();
+    nav.path = "/settings";
+    view.rerender(<RouteLoading />);
+    expect(head()).not.toBeNull();
+    view.rerender(<RouteLoading nested />);
+    expect(head()).toBeNull();
+    expect(kind()).toBe("form");
+  });
+
   it("um anúncio só, e um desenho só na tela em cada interface", () => {
     applyCss();
     render(<AppLoading />);

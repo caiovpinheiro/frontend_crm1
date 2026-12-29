@@ -56,6 +56,8 @@ export type AppLoadingProps = {
   onRetry?: () => void;
   /** Só na nova interface: desenho do esqueleto. Sem isto, a rota decide. */
   skeleton?: D4LoadingKind;
+  /** Só na nova interface: a tela ainda não tem cabeçalho; o esqueleto desenha o lugar dele. */
+  skeletonHead?: boolean;
   className?: string;
 };
 
@@ -116,6 +118,7 @@ function Body({
   size = "default",
   tone = "solid",
   skeleton,
+  skeletonHead,
 }: {
   label: string;
   message: string | null;
@@ -123,6 +126,7 @@ function Body({
   size?: "default" | "sm";
   tone?: AppLoadingTone;
   skeleton?: D4LoadingKind;
+  skeletonHead?: boolean;
 }) {
   if (message) {
     return (
@@ -155,7 +159,7 @@ function Body({
       data-app-loading-state="loading"
     >
       <BrandMark spinning size={size} tone={tone} />
-      {isUiD4ToggleEnabled() ? <D4LoadingSkeleton kind={skeleton} /> : null}
+      {isUiD4ToggleEnabled() ? <D4LoadingSkeleton kind={skeleton} head={skeletonHead} /> : null}
     </div>
   );
 }
@@ -169,6 +173,7 @@ export function AppLoading({
   error = null,
   onRetry,
   skeleton,
+  skeletonHead,
   className,
 }: AppLoadingProps) {
   const [timedOut, setTimedOut] = React.useState(false);
@@ -193,6 +198,7 @@ export function AppLoading({
       size={resolvedSize}
       tone={resolvedTone}
       skeleton={skeleton}
+      skeletonHead={skeletonHead}
     />
   );
 

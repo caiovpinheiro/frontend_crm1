@@ -3,10 +3,19 @@
    esqueleto segue com `hidden` e nada muda. A animação e o movimento reduzido são os de
    `.d4-skel` (d4-overlays.css). Medidas: protótipo d4.html skBody(), d4-b.js boardSkeleton() e listSkeleton(), d4-c2.js kBody(), d4-s1.js skeleton()
    e d4-s2.js skelBody(). */
-.ui-d4 .d4-apl { align-items: stretch; justify-content: flex-start; padding: 0; overflow: clip; overflow-clip-margin: 8px; }
+.ui-d4 .d4-apl { align-items: stretch; justify-content: flex-start; padding: 0; overflow-x: visible; overflow-y: clip; }
 .ui-d4 .d4-apl-body { flex: 1 1 auto; align-items: stretch; width: 100%; min-height: 0; }
 .ui-d4 .d4-apl-body > .brand-loader { display: none; }
 .ui-d4 .d4-apl-sk { display: flex; flex: 1 1 auto; flex-direction: column; width: 100%; min-width: 0; min-height: 0; container: d4-apl / inline-size; }
+
+.ui-d4 .d4-apl-top { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 16px; height: 40px; margin-bottom: 12px; }
+@media (max-width: 767px) {
+  .ui-d4 .d4-apl-top-find { display: none; }
+}
+
+/* `/settings` antes de abrir o Perfil: o layout já tem menu e cabeçalho; sem reservar o lugar deles de novo.
+   `!important`: vence a margem das telas em globals-v2.css. */
+.ui-d4 .d4-apl-nested { display: block !important; height: auto !important; min-height: 0 !important; padding: 0 8px !important; }
 
 .ui-d4 .d4-apl-card { display: flex; flex: none; flex-direction: column; gap: 16px; min-width: 0; padding: 20px; border-radius: var(--radius-card); background: var(--card); box-shadow: var(--d-card-shadow); }
 .ui-d4 .d4-apl-card[data-size="sm"] { padding: 14px; }
@@ -29,7 +38,7 @@
   .ui-d4 .d4-apl-bento > .d4-apl-card[data-span="8"] { grid-column: span 8; }
 }
 
-.ui-d4 .d4-apl-board { display: flex; align-items: flex-start; }
+.ui-d4 .d4-apl-board { display: flex; align-items: flex-start; overflow-x: clip; }
 
 .ui-d4 .d4-apl-split { display: grid; flex: 1 1 auto; grid-template-rows: minmax(0, 1fr); grid-template-columns: clamp(300px, 22vw, 360px) minmax(0, 1fr); gap: var(--d-gap); min-height: 0; }
 .ui-d4 .d4-apl-side, .ui-d4 .d4-apl-conv { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; }
