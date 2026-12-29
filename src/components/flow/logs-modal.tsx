@@ -262,8 +262,8 @@ export function LogsModal({
                 {d4 ? "Buscar registros por contato, negócio, telefone ou mensagem" : "Buscar logs por contato, negócio, telefone ou mensagem"}
               </label>
               {d4 ? (
-                // Peça de busca comum. A lupa do InputGlass é uma classe com espaços no meio (o desenho
-                // em `bg-[url(…)]`), que o Tailwind não gera: ela nunca aparece, em nenhuma tela.
+                // Peça de busca comum. A lupa do InputGlass é uma classe com espaços no meio (o desenho vai
+                // dentro da própria classe), que o Tailwind não gera: ela nunca aparece, em nenhuma tela.
                 <span className="d4-search d4-fxl-search">
                   <Search aria-hidden />
                   <input
