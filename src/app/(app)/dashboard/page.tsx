@@ -6,7 +6,7 @@
  * operador) é reaproveitada sem alterações.
  */
 
-import { Suspense } from "react";
+import { D4BootSuspense } from "@/components/crm/d4/d4-boot-suspense";
 import DashboardV2ClientPage from "./_v2-client";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 
@@ -14,8 +14,8 @@ export const dynamic = "force-dynamic";
 
 export default function V2DashboardPage() {
   return (
-    <Suspense fallback={null}>
+    <D4BootSuspense>
       <DashboardV2ClientPage navRail={<NavRailSpacer />} />
-    </Suspense>
+    </D4BootSuspense>
   );
 }
