@@ -126,6 +126,7 @@ function channelPublicKey(channel: ApiChannel): string | null {
 
 function CopyRow({ label, value, mono = true }: { label: string; value: string; mono?: boolean }) {
   const [copied, setCopied] = useState(false);
+  const d4 = useUiD4Active();
   return (
     <div className="space-y-1.5">
       <Label className="text-xs">{label}</Label>
@@ -133,6 +134,7 @@ function CopyRow({ label, value, mono = true }: { label: string; value: string; 
         <Input
           readOnly
           value={value}
+          aria-label={d4 ? label : undefined}
           className={cn("text-xs", mono && "font-mono")}
           onFocus={(e) => e.currentTarget.select()}
         />

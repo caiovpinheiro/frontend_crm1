@@ -439,6 +439,11 @@
 .ui-d4 .d4-setnav .d4-setnav-a[aria-disabled="true"] { opacity: 1; }
 .ui-d4 .d4-setnav .d4-setnav-a[aria-disabled="true"] > .d4-setnav-ic, .ui-d4 .d4-setnav .d4-setnav-a[aria-disabled="true"] > .d4-setnav-t { opacity: 0.5; }
 .ui-d4 .d4-setnav-a > .d4-cj-navpend { flex: none; }
+/* Na coluna de 264px o nome e o selo não cabem lado a lado: o selo desce. */
+@media (min-width: 1024px) {
+  .ui-d4 .d4-setnav .d4-setnav-a:has(> .d4-cj-navpend) { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 12px; padding-block: 6px; }
+  .ui-d4 .d4-setnav-a > .d4-cj-navpend { grid-column: 2; justify-self: start; }
+}
 /* Configurar canal: campos do protótipo primeiro, depois os grupos do CRM. */
 .ui-d4 .d4-cj-cfg { display: grid; gap: 16px; min-width: 0; }
 .ui-d4 .d4-cj-cfgsec { display: grid; gap: 16px; min-width: 0; padding-top: 16px; border-top: 1px solid var(--d-divider); }
@@ -460,4 +465,6 @@
 .ui-d4 .d4-cj-cfgsec summary, .ui-d4 .d4-cj-chcfg summary { color: var(--foreground); font: var(--d-type-label); cursor: pointer; }
 .ui-d4 .d4-cj-cfgsec details > p { margin: 8px 0 0; color: var(--muted-foreground); font: var(--d-type-meta); }
 /* Saudação automática: a caixa do protótipo, sem fundo de linha. */
-.ui-d4 .d4-cj-greet.d4-fld-check { justify-content: flex-start; align-items: flex-start; min-height: 0; padding: 0; background: transparent; }
+.ui-d4 .d4-cj-greet.d4-fld-check { justify-content: flex-start; align-items: flex-start; min-height: 0; padding: 0; background: transparent; box-shadow: none; }
+.ui-d4 .d4-cj-chform { display: grid; gap: 16px; }
+.ui-d4 .d4-cj-chform > * { margin: 0; }

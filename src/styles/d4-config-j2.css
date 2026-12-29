@@ -54,7 +54,7 @@
 .ui-d4 .d4-j2-fs:disabled .d4-j2-color { cursor: default; opacity: 0.6; }
 
 /* ── "O que muda" (protótipo .s2-affected) e "de → para" (.s2-merge) ── */
-.ui-d4 .d4-j2-affected { display: grid; gap: 8px; margin: 0; padding: 14px 16px; border-radius: 16px; background: var(--d-field); list-style: none; }
+.ui-d4 .d4-j2-affected { display: grid; gap: 8px; margin: 0; padding: 14px 16px; border-radius: 16px; background: var(--d-field); font: 400 0.875rem/1.25rem var(--font-sans); list-style: none; }
 .ui-d4 .d4-j2-affected > li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
 .ui-d4 .d4-j2-affected > li > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--muted-foreground); }
 .ui-d4 .d4-j2-affected > li > span { min-width: 0; overflow-wrap: anywhere; }

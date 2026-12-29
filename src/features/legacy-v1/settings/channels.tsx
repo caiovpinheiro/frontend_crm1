@@ -1037,7 +1037,7 @@ export default function SettingsChannelsPage({
           if (!o) setMetaChannel(null);
         }}
       >
-        <DialogContent size="lg">
+        <DialogContent size={d4 ? "md" : "lg"}>
           {d4 && metaChannel ? (
             <ChannelConfigHeadD4 channel={metaChannel} />
           ) : (
