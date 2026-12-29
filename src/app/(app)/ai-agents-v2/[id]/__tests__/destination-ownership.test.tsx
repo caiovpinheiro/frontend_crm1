@@ -15,7 +15,6 @@ import {
   nextDestination,
   type DestinationValue,
 } from "../destination-ownership";
-import { AgentFormContext } from "../form-context";
 
 afterEach(cleanup);
 
@@ -135,23 +134,5 @@ describe("DestinationOwnershipField", () => {
     expect(screen.queryByText(/vence “O que transferir”/)).toBeNull();
     rerender(<DestinationOwnershipField value={{ ...dest, ownership: "conversation_only" }} idPrefix="a" onChange={vi.fn()} />);
     expect(screen.queryByText(/vence “O que transferir”/)).toBeNull();
-  });
-
-  it("na nova interface o padrão diz o que faz, conforme o destino, e não grava nada", () => {
-    const onChange = vi.fn();
-    const at = (value: DestinationValue) => (
-      <AgentFormContext.Provider value={true}>
-        <DestinationOwnershipField value={value} idPrefix="a" onChange={onChange} />
-      </AgentFormContext.Provider>
-    );
-    const { rerender } = render(at(dest));
-    const chosen = () => (screen.getByRole("combobox") as HTMLSelectElement).selectedOptions[0];
-    expect(chosen().textContent).toBe("Usar a regra do agente (padrão)");
-    expect(screen.getByText(/Vale o que está em “O que transferir”/)).toBeTruthy();
-    rerender(at({ type: "user", id: "u1" }));
-    expect(chosen().textContent).toBe("Só a conversa (padrão)");
-    expect(chosen().value).toBe("__default__");
-    expect(screen.queryByText(/Como hoje|o que já valia/)).toBeNull();
-    expect(onChange).not.toHaveBeenCalled();
   });
 });

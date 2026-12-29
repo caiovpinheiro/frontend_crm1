@@ -84,21 +84,6 @@ export function ownershipSelectValue(ownership: unknown): string {
   return isOwnership(ownership) ? ownership : OWNERSHIP_DEFAULT;
 }
 
-/** Nova interface: o que acontece de fato sem escolha no destino (motor: `routeToDestination`). */
-export function ownershipDefaultD4(type: string | undefined): { label: string; hint: string } {
-  if ((type ?? "department") === "department")
-    return {
-      label: "Usar a regra do agente (padrão)",
-      hint: "Vale o que está em “O que transferir”, em “Como a conversa entra no departamento”.",
-    };
-  if (type === "distribution_rule")
-    return {
-      label: "Só a conversa (padrão)",
-      hint: "A conversa passa para a pessoa que a regra escolher. O dono do negócio e do contato não muda. Sem ninguém disponível, a conversa vai para a fila.",
-    };
-  return { label: "Só a conversa (padrão)", hint: "Quem recebe cuida da conversa. O dono do negócio e do contato não muda." };
-}
-
 export function DestinationOwnershipField({
   value,
   onChange,
@@ -114,7 +99,6 @@ export function DestinationOwnershipField({
   const d4 = useAgentFormD4();
   const current = ownershipSelectValue(value?.ownership);
   const option = OWNERSHIP_OPTIONS.find((o) => o.value === current);
-  const standard = d4 ? ownershipDefaultD4(value?.type) : { label: "Como hoje (padrão)", hint: "Sem escolha aqui, vale o que já valia. Nada muda para quem não mexer." };
   const selectId = `${idPrefix}-ownership`;
   const hintId = `${idPrefix}-ownership-hint`;
   const select = (
@@ -127,7 +111,7 @@ export function DestinationOwnershipField({
         onChange(nextDestination(value, { kind: "ownership", ownership: v === OWNERSHIP_DEFAULT ? undefined : v }));
       }}
     >
-      <option value={OWNERSHIP_DEFAULT}>{standard.label}</option>
+      <option value={OWNERSHIP_DEFAULT}>Como hoje (padrão)</option>
       {OWNERSHIP_OPTIONS.map((o) => (
         <option key={o.value} value={o.value}>
           {o.label}
@@ -136,7 +120,7 @@ export function DestinationOwnershipField({
     </SelectNative>
   );
   const hint =
-    (option ? option.hint : standard.hint) +
+    (option ? option.hint : "Sem escolha aqui, vale o que já valia. Nada muda para quem não mexer.") +
     (option && value?.type === "department" && agentTransferScope
       ? ` Esta escolha vence “O que transferir”, em “${d4 ? "Como a conversa entra no departamento" : "Quando chama a equipe"}”.`
       : "");

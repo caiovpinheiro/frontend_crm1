@@ -273,7 +273,7 @@ export function EditorCardD4({
       <div className="d4-ag-tedf">
         <span className="d4-ag-save">
           <IconCircleCheck aria-hidden />
-          Salvamento automático no rascunho
+          Salvo no rascunho automaticamente
         </span>
         <button type="button" className="d4-btn d4-ag-hb d4-ag-pub" onClick={onClose}>
           Pronto
