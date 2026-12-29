@@ -12,8 +12,6 @@ vi.mock("@/features/campaigns/api", () => ({
 
 import { CampaignRetryButton } from "@/features/campaigns/campaign-retry-dialog";
 
-import { campaignCancelConfirm } from "./campaign-cancel-confirm-d4";
-
 const SUMMARY = {
   campaign: { id: "c1", name: "Promo", status: "COMPLETED" },
   canRetry: true,
@@ -70,22 +68,5 @@ describe("Reenviar para falhas (D4)", () => {
     await waitFor(() => expect(api.push).toHaveBeenCalledTimes(1));
     expect(api.tag).toHaveBeenCalledTimes(1);
     expect(api.push.mock.calls[0][0]).toBe("/campaigns/new?retryOf=c1&retryTagId=t1&retryName=Promo");
-  });
-});
-
-describe("Encerrar campanha (D4)", () => {
-  it("diz quantos deixam de receber, as já enviadas e sugere Pausar só durante o envio", () => {
-    const sending = campaignCancelConfirm({ name: "Promo", status: "SENDING", pending: 172, sent: 271 });
-    expect(sending.title).toBe("Encerrar o envio?");
-    expect(sending.consequences).toEqual([
-      "172 contatos da fila não vão receber a mensagem.",
-      "As 271 mensagens já enviadas não são canceladas.",
-      "Não dá para retomar. Para enviar ao restante, crie outra campanha.",
-    ]);
-    expect(sending.extra).toBeTruthy();
-    const scheduled = campaignCancelConfirm({ name: "Promo", status: "SCHEDULED", pending: 1, sent: 0 });
-    expect(scheduled.title).toBe("Cancelar o agendamento?");
-    expect(scheduled.consequences?.[0]).toBe("1 contato da fila não vai receber a mensagem.");
-    expect(scheduled.extra).toBeUndefined();
   });
 });

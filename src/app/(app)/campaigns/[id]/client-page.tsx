@@ -45,7 +45,6 @@ import type { CampaignAction, CampaignDetail } from "@/features/campaigns/types"
 import { nf, rate } from "@/features/campaigns/viz";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
-import { campaignCancelConfirm } from "./campaign-cancel-confirm-d4";
 import { CampaignDetailD4 } from "./campaign-detail-d4";
 import { CampaignRecipientsD4 } from "./campaign-recipients-d4";
 
@@ -193,9 +192,17 @@ export default function CampaignDetailClientPage() {
   if (d4) {
     const onD4Action = async (a: CampaignAction) => {
       if (a === "cancel") {
-        const ok = await confirm(
-          campaignCancelConfirm({ name: campaign.name, status: campaign.status, pending, sent }),
-        );
+        const ok = await confirm({
+          title: "Encerrar campanha?",
+          description: (
+            <>
+              Encerrar <strong>{campaign.name}</strong>? Quem ainda não recebeu deixa de receber. Não dá para desfazer.
+            </>
+          ),
+          confirmLabel: "Encerrar",
+          cancelLabel: "Voltar",
+          destructive: true,
+        });
         if (!ok) return;
       }
       run(a);

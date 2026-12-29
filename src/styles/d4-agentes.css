@@ -124,7 +124,6 @@
 .ui-d4 .d4-cd-retry-txt { display: grid; gap: 8px; color: var(--muted-foreground); font: var(--d-type-body); }
 .ui-d4 .d4-cd-retry-txt > p { margin: 0; overflow-wrap: anywhere; }
 .ui-d4 .d4-cd-retry-txt strong { color: var(--foreground); font-weight: 600; }
-.ui-d4 .d4-cd-hint { margin: 0; color: var(--muted-foreground); font: var(--d-type-body); }
 .ui-d4 .d4-cd-by { display: inline-flex; align-items: center; gap: 8px; }
 /* publicar: aviso numa linha só (protótipo dlg-ag-pub) */
 .ui-d4 .d4-ag-realwarn { display: flex; align-items: center; gap: 8px; margin: 0; }
