@@ -41,7 +41,7 @@ it("um clique em Criar contato grava; telefone e e-mail não são consultados", 
   const email = screen.getByLabelText(/^E-mail/);
   fireEvent.change(email, { target: { value: "ana@example.com" } });
   fireEvent.blur(email);
-  fireEvent.click(screen.getByRole("button", { name: "Criar contato" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Criar contato" }));
   await waitFor(() => expect(calls.filter((c) => c.method === "POST")).toHaveLength(1));
   expect(calls.find((c) => c.method === "POST")?.body).toMatchObject({ name: "Ana Costa", phone: "+55 11 98765-4321", email: "ana@example.com" });
   expect(calls.filter((c) => c.method === "GET" && /[?&](phone|email)=/.test(c.url))).toEqual([]);
