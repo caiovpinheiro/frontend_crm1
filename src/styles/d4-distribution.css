@@ -319,7 +319,8 @@
 @media (max-width: 760px) {
   .ui-d4 .d4-dist-on [data-d4-part="dlg"] { z-index: 70; }
   .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"]:is(form) { --d4-dlg-pb: env(safe-area-inset-bottom, 0px); }
-  .ui-d4 .d4-dist-on [data-d4-part="dlg-head"] { padding-top: 28px; }
+  /* Painel próprio (não flex): a alça fica por cima e o espaço dela entra no recuo. */
+  .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"]:is(form)::before { position: absolute; top: 8px; right: 0; left: 0; margin: 0 auto; }
   .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"] [role="radio"] { min-height: 44px; }
 }
 
