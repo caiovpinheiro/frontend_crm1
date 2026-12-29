@@ -3,6 +3,8 @@ import { IconAlertCircle, IconBan, IconPinFilled, IconRefresh } from "@tabler/ic
 import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { NoteRow } from "@/components/crm/chat-timeline"
+import { MetaSendErrorBalloon } from "@/components/crm/meta-send-error-balloon"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type { MessageBubbleProps } from "./message-bubble/types"
 import {
   AUTOMATION_BG,
@@ -439,11 +441,19 @@ export const MessageBubble = memo(function MessageBubble({
           conteúdo (texto ou reuse da mídia) — paridade com o ChatWindow. */}
       {d4 && isOutgoing && message.status === "failed" ? (
         <div className="d4-bub-fail" role="group" aria-label="Falha de envio">
-          <span title={message.sendError || undefined}>
-            <IconAlertCircle aria-hidden />
-            Não enviada
-            {message.sendError ? <span className="d4-sr">: {message.sendError}</span> : null}
-          </span>
+          {/* Mesmo balão da interface atual: explica o erro em português, com código e "Copiar erro". */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span className="d4-bub-fail-why" tabIndex={0}>
+                <IconAlertCircle aria-hidden />
+                Não enviada
+                {message.sendError ? <span className="d4-sr">: {message.sendError}</span> : null}
+              </span>
+            </TooltipTrigger>
+            <TooltipContent side="top" align="end" className="d4-bub-fail-tip">
+              <MetaSendErrorBalloon sendError={message.sendError} />
+            </TooltipContent>
+          </Tooltip>
           {onResendMessage ? (
             <button
               type="button"
