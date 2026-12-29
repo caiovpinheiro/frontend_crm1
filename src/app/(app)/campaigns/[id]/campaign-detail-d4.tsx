@@ -64,6 +64,9 @@ export interface CampaignDetailD4Props {
   /** Botão de reenvio ("Reenviar para falhas (N)") e a tabela de destinatários (já existiam). */
   retry: React.ReactNode;
   recipients: React.ReactNode;
+  /** Filtro dos contatos por status (o mesmo dos chips): as etapas do funil também filtram. */
+  recipientFilter?: string;
+  onRecipientFilter?: (status: string) => void;
   /** Template achado entre os aprovados do canal (`/api/whatsapp-template-configs/approved`). */
   templateApproved?: boolean;
   tagLabel: string;
@@ -71,20 +74,43 @@ export interface CampaignDetailD4Props {
   dates?: string;
 }
 
-function FunnelRow({ label, sub, count, pct, ratio, tone }: { label: string; sub: string; count: number; pct: string; ratio: number; tone: string }) {
-  return (
-    <li className="d4-cd-fr">
-      <div className="d4-cd-fl">
+type FunnelRowProps = {
+  label: string;
+  sub: string;
+  count: number;
+  pct: string;
+  ratio: number;
+  tone: string;
+  /** Filtra os contatos por esta etapa; sem ela a linha só informa (Respostas: a API não filtra). */
+  onSelect?: () => void;
+  active?: boolean;
+};
+
+function FunnelRow({ label, sub, count, pct, ratio, tone, onSelect, active = false }: FunnelRowProps) {
+  const body = (
+    <>
+      <span className="d4-cd-fl">
         <strong>{label}</strong>
         <span className="d4-meta">{sub}</span>
-      </div>
-      <div className="d4-cd-ft" aria-hidden>
+      </span>
+      <span className="d4-cd-ft" aria-hidden>
         <span className="d4-cd-fb" data-tone={tone} style={{ width: `${Math.max(ratio, 2)}%` }} />
-      </div>
-      <div className="d4-cd-fv">
+      </span>
+      <span className="d4-cd-fv">
         <strong>{nf(count)}</strong>
         <span className="d4-meta">{pct}</span>
-      </div>
+      </span>
+    </>
+  );
+  return (
+    <li>
+      {onSelect ? (
+        <button type="button" className="d4-cd-fr" aria-pressed={active} onClick={onSelect}>
+          {body}
+        </button>
+      ) : (
+        <div className="d4-cd-fr">{body}</div>
+      )}
     </li>
   );
 }
@@ -100,6 +126,8 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
   const message =
     c.type === "TEMPLATE" ? `Template ${c.templateName ?? "—"}` : c.type === "AUTOMATION" ? `Automação ${c.automation?.name ?? ""}`.trim() : "Texto livre";
   const audience = c.segment?.name ?? (p.tagLabel !== "—" ? `Tag ${p.tagLabel}` : "Filtros");
+  const pick = (status: string) =>
+    p.onRecipientFilter ? { onSelect: () => p.onRecipientFilter?.(status), active: p.recipientFilter === status } : {};
   const reasons = p.stats?.failureReasons ?? [];
   const failBase = Math.max(1, failed, ...reasons.map((r) => r.count));
   const steps = [
@@ -228,10 +256,10 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                 <span className="d4-meta d4-cd-hr">Cada etapa em relação à anterior</span>
               </div>
               <ul className="d4-cd-funnel">
-                <FunnelRow label="Público" sub="Contatos do segmento" count={total} pct="100% do público" ratio={100} tone="a" />
-                <FunnelRow label="Enviados" sub={`${rate(sent, total)}% do público`} count={sent} pct={`${rate(sent, total)}% do público`} ratio={rate(sent, total)} tone="b" />
-                <FunnelRow label="Entregues" sub={`${rate(delivered, sent)}% de enviados`} count={delivered} pct={`${rate(delivered, total)}% do público`} ratio={rate(delivered, total)} tone="c" />
-                <FunnelRow label="Lidos" sub={`${rate(read, delivered)}% de entregues`} count={read} pct={`${rate(read, total)}% do público`} ratio={rate(read, total)} tone="d" />
+                <FunnelRow label="Público" sub="Contatos do segmento" count={total} pct="100% do público" ratio={100} tone="a" {...pick("")} />
+                <FunnelRow label="Enviados" sub={`${rate(sent, total)}% do público`} count={sent} pct={`${rate(sent, total)}% do público`} ratio={rate(sent, total)} tone="b" {...pick("SENT")} />
+                <FunnelRow label="Entregues" sub={`${rate(delivered, sent)}% de enviados`} count={delivered} pct={`${rate(delivered, total)}% do público`} ratio={rate(delivered, total)} tone="c" {...pick("DELIVERED")} />
+                <FunnelRow label="Lidos" sub={`${rate(read, delivered)}% de entregues`} count={read} pct={`${rate(read, total)}% do público`} ratio={rate(read, total)} tone="d" {...pick("READ")} />
                 <FunnelRow label="Respostas" sub={`${rate(replied, read)}% de lidos`} count={replied} pct={`${rate(replied, total)}% do público`} ratio={rate(replied, total)} tone="e" />
               </ul>
               <details className="d4-cd-fdata">

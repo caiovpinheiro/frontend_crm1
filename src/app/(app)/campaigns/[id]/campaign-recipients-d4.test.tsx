@@ -1,9 +1,9 @@
 /** @vitest-environment jsdom */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ state: { data: undefined as unknown, isLoading: false, isError: false, refetch: vi.fn() } }));
+const h = vi.hoisted(() => ({ download: vi.fn(), state: { data: undefined as unknown, isLoading: false, isError: false, refetch: vi.fn() } }));
 
 vi.mock("next/link", () => ({
   default: ({ children, href, ...rest }: { children?: ReactNode; href: string }) => (
@@ -14,7 +14,7 @@ vi.mock("next/link", () => ({
 }));
 vi.mock("sonner", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock("@/features/campaigns/hooks", () => ({ useCampaignRecipients: () => h.state }));
-vi.mock("@/features/campaigns/api", () => ({ fetchAllRecipients: vi.fn() }));
+vi.mock("@/features/data-io/download-csv", () => ({ downloadTextCsv: h.download }));
 
 import { CampaignRecipientsD4, shortWhen } from "./campaign-recipients-d4";
 
@@ -57,6 +57,32 @@ describe("Destinatários da campanha (D4)", () => {
     expect(onFilter).toHaveBeenCalledWith("PENDING");
     fireEvent.click(screen.getByRole("button", { name: /Falhas/ }));
     expect(onFilter).toHaveBeenCalledWith("FAILED");
+  });
+
+  // Produção (9d527c29): constants.ts:84-90 (Sucesso = DELIVERED, Enviado = SENT) e exportação do filtro
+  // por GET /api/campaigns/:id/recipients?status&page=1&perPage=100 (api.ts, fetchAllRecipients).
+  it.each([
+    ["Sucesso", "DELIVERED", "delivered"],
+    ["Enviados", "SENT", "sent"],
+  ])("%s filtra por %s e o CSV sai com o mesmo filtro", async (label, status, file) => {
+    const item = { id: "r1", status, contact: { id: "k1", name: "Marina", phone: null }, repliedAt: null };
+    h.state.data = { items: [item], total: 1, totalPages: 1 };
+    const fetchMock = vi.fn(async (..._args: unknown[]) => new Response(JSON.stringify({ items: [item], total: 1, page: 1, perPage: 100, totalPages: 1 })));
+    vi.stubGlobal("fetch", fetchMock);
+    const onFilter = vi.fn();
+    const v = view(onFilter);
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${label}`) }));
+    expect(onFilter).toHaveBeenCalledWith(status);
+    v.unmount();
+    render(<CampaignRecipientsD4 campaignId="c1" campaignName="Black Friday" filter={status} onFilterChange={onFilter} page={1} onPageChange={vi.fn()} enabled counts={counts} />);
+    fireEvent.click(screen.getByRole("button", { name: "Exportar CSV" }));
+    await waitFor(() => expect(h.download).toHaveBeenCalled());
+    const url = new URL(String(fetchMock.mock.calls[0][0]), "http://x");
+    expect(url.pathname).toBe("/api/campaigns/c1/recipients");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ status, page: "1", perPage: "100" });
+    expect(h.download.mock.calls[0][0]).toBe(`relatorio-campanha-black-friday-${file}.csv`);
+    h.download.mockReset();
+    vi.unstubAllGlobals();
   });
 
   it("Atualizado no formato curto; ano só se não for o atual", () => {

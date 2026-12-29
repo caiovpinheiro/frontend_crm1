@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -105,5 +105,17 @@ describe("Detalhe da campanha (D4)", () => {
     expect(screen.getByText("Ver dados em tabela").closest("summary")).toBeTruthy();
     expect(screen.getByRole("table", { name: /Funil de entrega/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Duplicar/ }).hasAttribute("disabled")).toBe(true);
+  });
+
+  // Produção (9d527c29, client-page.tsx:226-319): os números do topo filtram os contatos; Responderam não.
+  it("as etapas do funil filtram os contatos", () => {
+    const onFilter = vi.fn();
+    render(
+      <CampaignDetailD4 campaign={campaign} total={304} sent={291} delivered={284} read={226} replied={47} failed={13} busy={false} onAction={vi.fn()} retry={null} recipients={null} tagLabel="—" recipientFilter="SENT" onRecipientFilter={onFilter} />,
+    );
+    for (const name of [/^Público/, /^Enviados/, /^Entregues/, /^Lidos/]) fireEvent.click(screen.getByRole("button", { name }));
+    expect(onFilter.mock.calls.map((c) => c[0])).toEqual(["", "SENT", "DELIVERED", "READ"]);
+    expect(screen.getByRole("button", { name: /^Enviados/ }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.queryByRole("button", { name: /^Respostas/ })).toBeNull();
   });
 });
