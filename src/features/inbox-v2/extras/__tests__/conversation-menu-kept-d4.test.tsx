@@ -1,7 +1,7 @@
 /** @vitest-environment jsdom */
 /**
  * A janela "Transferir conversa" não tira nada do menu ⋯ da nova interface: "Assumir conversa",
- * "Devolver à IA" e "Distribuir p/ departamento" continuam, sem exigir permissão nova.
+ * "Devolver à IA" e "Distribuir para departamento" continuam, sem exigir permissão nova.
  */
 import type { ReactNode } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -56,7 +56,7 @@ function openMenu(props: { assigneeType?: string; isResolved?: boolean } = {}) {
   fireEvent.click(screen.getByRole("button", { name: "Mais ações da conversa" }));
 }
 
-const item = (name: string) => screen.queryByRole("menuitem", { name });
+const item = (name: string | RegExp) => screen.queryByRole("menuitem", { name });
 
 beforeEach(() => {
   h.assign.mockReset();
@@ -69,8 +69,8 @@ describe("menu ⋯ da D4 depois da janela de Transferir", () => {
   it("sem permissão: só 'Transferir conversa' some; os outros três continuam", () => {
     openMenu();
     expect(item("Transferir conversa")).toBeNull();
-    expect(item("Devolver à IA")).toBeTruthy();
-    expect(item("Distribuir p/ departamento")).toBeTruthy();
+    expect(item(/^Devolver à IA/)).toBeTruthy();
+    expect(item("Distribuir para departamento")).toBeTruthy();
     expect([...h.asked].sort()).toEqual(["conversation:transfer", "team_chat:send"]);
   });
 
@@ -82,13 +82,13 @@ describe("menu ⋯ da D4 depois da janela de Transferir", () => {
 
   it("Devolver à IA atribui ao agente ativo", () => {
     openMenu();
-    fireEvent.click(item("Devolver à IA")!);
+    fireEvent.click(item(/^Devolver à IA/)!);
     expect(h.assign.mock.calls[0][0]).toEqual({ conversationId: "c1", assignedToId: "ai1", keepDealOwner: false });
   });
 
   it("Distribuir p/ departamento chama a distribuição do departamento", () => {
     openMenu();
-    fireEvent.click(item("Distribuir p/ departamento")!);
+    fireEvent.click(item("Distribuir para departamento")!);
     fireEvent.click(item("Vendas")!);
     expect(h.distribute.mock.calls[0][0]).toEqual({
       conversationId: "c1",
@@ -101,7 +101,7 @@ describe("menu ⋯ da D4 depois da janela de Transferir", () => {
 
   it("conversa encerrada: como hoje, sem distribuir", () => {
     openMenu({ isResolved: true });
-    expect(item("Distribuir p/ departamento")).toBeNull();
-    expect(item("Devolver à IA")).toBeTruthy();
+    expect(item("Distribuir para departamento")).toBeNull();
+    expect(item(/^Devolver à IA/)).toBeTruthy();
   });
 });
