@@ -370,6 +370,8 @@
 .ui-d4 .d4-steps-list > li[data-state="done"] + li::before, .ui-d4 .d4-steps-list > li[data-state="current"]::before { background: var(--status-success-fg); }
 .ui-d4 .d4-steps-list > li[aria-current="step"] { color: var(--foreground); }
 .ui-d4 .d4-steps-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; border: 0; border-radius: var(--radius-pill); background: transparent; color: inherit; font: inherit; }
+/* A faixa começa na mesma linha do título e dos campos: o 1º passo não leva a folga lateral nem fica centralizado. */
+.ui-d4 .d4-steps-list > li:first-child > .d4-steps-btn { justify-content: flex-start; padding-inline-start: 0; }
 .ui-d4 button.d4-steps-btn { cursor: pointer; }
 .ui-d4 button.d4-steps-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 .ui-d4 .d4-steps-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
