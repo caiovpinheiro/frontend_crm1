@@ -895,7 +895,7 @@ vi.mock("../assignee-popover", () => ({
 }));
 vi.mock("../conversation-resolve-button", () => ({
   ConversationResolveButton: (props: any) => (
-    <span data-testid="d4-resolve" data-variant={props.variant} data-resolved={String(!!props.isResolved)} />
+    <span data-testid="d4-resolve" data-variant={props.variant} data-resolved={String(!!props.isResolved)} data-request={props.openRequest} />
   ),
 }));
 vi.mock("../composer-automations-d4", () => ({
@@ -980,6 +980,19 @@ describe("ConversationChatHost — nova interface (D4) na página do negócio", 
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+
+  // Abaixo de 400 px o Encerrar sai do cabeçalho (d4-pipeline.css): o ⋯ precisa oferecê-lo nas duas telas.
+  it.each([
+    ["página do negócio", { d4HeadInline: true }],
+    ["Flow", { d4HeadContext: "Plano Anual" }],
+  ])("d4 + ui-d4 (%s): o ⋯ tem o Encerrar e abre o mesmo fluxo do botão", (_tela, props) => {
+    document.documentElement.classList.add("ui-d4");
+    renderHost({ d4: true, ...props });
+    expect(typeof lastKebab().onToggleResolve).toBe("function");
+    const before = Number(screen.getByTestId("d4-resolve").dataset.request);
+    act(() => lastKebab().onToggleResolve());
+    expect(Number(screen.getByTestId("d4-resolve").dataset.request)).toBe(before + 1);
   });
 
   it("d4 + ui-d4: sem o botão flutuante de ligar (Ligar fica nas ações rápidas da ficha)", () => {

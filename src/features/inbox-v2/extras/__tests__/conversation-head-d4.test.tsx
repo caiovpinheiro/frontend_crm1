@@ -10,6 +10,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
+  denied: "",
   toggle: vi.fn(),
   users: [{ id: "u1", name: "Thiago Souza", email: "t@x", imageUrl: null, type: "HUMAN" }],
 }));
@@ -19,7 +20,8 @@ vi.mock("next-auth/react", () => ({
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/components/auth/require-permission", () => ({
-  RequirePermission: ({ children }: { children: ReactNode }) => <>{children}</>,
+  RequirePermission: ({ permission, children }: { permission: string; children: ReactNode }) =>
+    h.denied === permission ? null : <>{children}</>,
 }));
 vi.mock("@/features/inbox-v2/hooks", () => ({
   useTeamUsers: (open: boolean) => ({ data: open ? h.users : [], isLoading: false }),
@@ -188,6 +190,22 @@ describe("ConversationActionsMenu variant d4", () => {
     expect(menu.querySelector('[role="radio"]')).toBeNull();
     fireEvent.click(screen.getByRole("menuitem", { name: "Encerrar conversa" }));
     expect(onToggleResolve).toHaveBeenCalledTimes(1);
+  });
+
+  it("Encerrar do ⋯ e do cabeçalho pedem a mesma permissão", () => {
+    h.denied = "conversation:resolve";
+    render(
+      withQuery(
+        <>
+          <ConversationResolveButton variant="d4" conversationId="c1" isResolved={false} />
+          <ConversationActionsMenu conversationId="c1" isResolved={false} variant="d4" onToggleResolve={vi.fn()} />
+        </>,
+      ),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Mais ações da conversa" }));
+    expect(screen.getAllByRole("menuitem").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Encerrar/)).toBeNull();
+    h.denied = "";
   });
 
   it("o pedido do ⋯ faz o mesmo que clicar em Encerrar", () => {
