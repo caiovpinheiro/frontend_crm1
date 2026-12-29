@@ -53,7 +53,7 @@ describe("Importar negócios no Kanban (D4): modo, como em 9d527c29", () => {
     chooseFile("Coluna sem nome conhecido\nAcme");
     await fileRead();
     click("Continuar");
-    expect(screen.getByText(/^Passo 2 de 2/)).toBeTruthy();
+    expect(screen.getAllByText(/^Passo 2 de 2/).length).toBeGreaterThan(0);
     click("Importar");
     expect(screen.getByText("Falta ajustar as colunas")).toBeTruthy();
     expect(mock.mock.calls.some((c) => c[1]?.method === "POST")).toBe(false);
