@@ -1368,6 +1368,10 @@
 .ui-d4 .d4-dl > [data-d4-part="list-row"] > :not(.d4-dl-hit) input,
 .ui-d4 .d4-dl > [data-d4-part="list-row"] > :not(.d4-dl-hit) label { pointer-events: auto; }
 .ui-d4 .d4-dl-check { display: flex; align-items: center; }
+/* caixa do protótipo (`.check` nativo): 20 px, canto quase reto e borda cinza que se vê sobre o cartão */
+.ui-d4 .d4-dl [role="checkbox"] { width: 20px; height: 20px; }
+.ui-d4 .d4-dl [role="checkbox"] > span { width: 20px; height: 20px; border-radius: 3px; color: var(--primary-foreground); }
+.ui-d4 .d4-dl [role="checkbox"][aria-checked="false"] > span { border-color: var(--muted-foreground); background: Field; color: transparent; }
 .ui-d4 .d4-dl [data-d4-col="actions"] { display: flex; justify-content: center; }
 /* toque: área de 44 px nas pílulas e no "⋯" (o desenho continua o mesmo; o botão externo é transparente) */
 @media (max-width: 760px), (pointer: coarse) {
