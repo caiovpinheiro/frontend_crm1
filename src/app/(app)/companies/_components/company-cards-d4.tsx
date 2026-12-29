@@ -30,32 +30,32 @@ export function CompanyCardsD4({
         const place = [c.city, c.state].filter(Boolean).join(", ");
         const on = selected.has(c.id);
         return (
-          <li key={c.id} className="d4-co" data-selected={on ? "" : undefined}>
-            <div className="d4-co-top">
+          <li key={c.id} className="d4-ec" data-selected={on ? "" : undefined}>
+            <div className="d4-ec-top">
               <D4Avatar size="lg" shape="square" name={c.name} seed={c.id} srLabel={false} />
-              <div className="d4-co-id">
-                <h2 className="d4-co-name">
-                  <button type="button" className="d4-co-open" onClick={() => onEdit(c)} title={c.name}>
+              <div className="d4-ec-id">
+                <h2 className="d4-ec-name">
+                  <button type="button" className="d4-ec-open" onClick={() => onEdit(c)} title={c.name}>
                     {c.name}
                   </button>
                 </h2>
-                {c.industry ? <span className="d4-co-seg" title={c.industry}>{c.industry}</span> : <span className="d4-meta">Sem segmento</span>}
+                {c.industry ? <span className="d4-ec-seg" title={c.industry}>{c.industry}</span> : <span className="d4-meta">Sem segmento</span>}
               </div>
-              <span className="d4-co-check">
+              <span className="d4-ec-check">
                 <CheckboxGlass checked={on} onChange={() => onToggleOne(c.id)} aria-label={`Selecionar ${c.name}`} touchTarget />
               </span>
             </div>
-            <ul className="d4-co-info">
+            <ul className="d4-ec-info">
               <li>
                 <IconMapPin aria-hidden />
                 <span>{place || <span className="d4-meta">Sem cidade</span>}</span>
               </li>
               <li>
                 <IconUsersGroup aria-hidden />
-                <span>{c.size ? <><span className="d4-co-num">{c.size}</span> pessoas</> : <span className="d4-meta">Porte não informado</span>}</span>
+                <span>{c.size ? <><span className="d4-ec-num">{c.size}</span> pessoas</> : <span className="d4-meta">Porte não informado</span>}</span>
               </li>
             </ul>
-            <dl className="d4-co-stats">
+            <dl className="d4-ec-stats">
               <div>
                 <dt>Contatos</dt>
                 <dd>{c._count.contacts.toLocaleString("pt-BR")}</dd>
@@ -69,7 +69,7 @@ export function CompanyCardsD4({
                 <dd title="Dado pendente: a API de empresas ainda não devolve o valor em aberto.">—</dd>
               </div>
             </dl>
-            <div className="d4-co-foot">
+            <div className="d4-ec-foot">
               <span className="d4-meta" title="Dado pendente: a API de empresas ainda não devolve o responsável.">Sem responsável</span>
               <Link className="d4-btn" data-variant="ghost" data-size="sm" href={`/companies/${c.id}`} aria-label={`Ver contatos de ${c.name}`}>
                 <span>Ver contatos</span>
