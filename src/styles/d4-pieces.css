@@ -1631,7 +1631,7 @@
    (abre a edição) e e-mail; função na escolha da D4; telefonia na chave. */
 .ui-d4 .d4-team-user { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ui-d4 .d4-team-who { display: grid; gap: 2px; min-width: 0; }
-.ui-d4 .d4-team-name { min-width: 0; padding: 0; border: 0; background: transparent; color: var(--foreground); font: var(--d-type-label); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-team-name { min-width: 0; padding: 0; border: 0; background: transparent; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 button.d4-team-name { cursor: pointer; }
 .ui-d4 .d4-team-name:is(button):hover { text-decoration: underline; text-underline-offset: 2px; }
 .ui-d4 .d4-team-name:is(button):focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; border-radius: 4px; }

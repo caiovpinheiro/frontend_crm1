@@ -207,10 +207,9 @@
   .ui-d4 .d4-cj-users > tbody > tr.d4-cj-invite { padding: 12px; border-radius: 12px; }
 }
 @media (max-width: 760px) {
-  /* 412: o título cabe numa linha ao lado de Convidar e ⋯ (o protótipo não quebra). */
+  /* 412: o título aparece inteiro ao lado de Convidar e ⋯ (em duas linhas, se precisar). */
   .ui-d4 .d4-cj-userscard > .d4-scard-head { gap: 8px; }
   .ui-d4 .d4-cj-userscard .d4-scard-t { flex: 1 1 0; }
-  .ui-d4 .d4-cj-userscard .d4-scard-title,
   .ui-d4 .d4-cj-userscard .d4-scard-t > .d4-meta { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .ui-d4 .d4-cj-userscard .d4-scard-acts { gap: 4px; }
   .ui-d4 .d4-cj-userscard .d4-scard-acts > .d4-btn-primary { padding: 0 12px; gap: 6px; }
