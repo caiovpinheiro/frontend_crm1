@@ -23,7 +23,7 @@
 .ui-d4 .d4-xfd-end { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 4px; max-width: 100%; }
 .ui-d4 .d4-xfd-load { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-xfd-meter { display: block; width: 96px; height: 6px; border-radius: var(--radius-pill); background: var(--d-chart-fill, var(--d-field)); }
-.ui-d4 .d4-xfd-opt[data-current]:not([aria-checked="true"]) > .d4-avatar { opacity: 0.6; }
+.ui-d4 .d4-xfd-opt[data-current]:not([aria-checked="true"]) > .d4-avatar { filter: saturate(0.35); }
 .ui-d4 .d4-xfd-opt[data-current]:not([aria-checked="true"]) > .d4-xfd-t > b { color: var(--muted-foreground); }
 .ui-d4 .d4-xfd-t { display: grid; flex: 1 1 150px; gap: 2px; min-width: 0; }
 .ui-d4 .d4-xfd-t > b { font: 600 0.875rem/1.25rem var(--font-sans); overflow-wrap: anywhere; }
