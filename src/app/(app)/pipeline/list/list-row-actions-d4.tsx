@@ -15,7 +15,7 @@ import {
 } from "@/components/crm/deal-list-table";
 import { DealMoveStageButton } from "@/components/sales-hub/deal-actions";
 import { AssigneePopover, DealActionsMenu } from "@/features/pipeline-v2/extras";
-import { DealTagsD4 } from "@/features/pipeline-v2/extras/deal-tags-d4";
+import { DealTagsDraftD4 } from "@/features/pipeline-v2/extras/deal-tags-draft-d4";
 import { DealCardD4TagsTrigger } from "@/components/crm/deal-card-d4";
 import type { PipelineListStageDto, StatusFilter } from "@/features/pipeline-v2/api";
 import { useCan } from "@/hooks/use-my-permissions";
@@ -166,10 +166,11 @@ export function useDealListRowActionsD4({
       ),
       // "+" das tags (a mesma peça do Kanban D4); ao salvar, a Lista recarrega (assinatura acima).
       tags: (deal) => (
-        <DealTagsD4
-          board
+        <DealTagsDraftD4
           dealId={deal.id}
           currentTags={deal.tags ?? []}
+          pipelineId={pipelineId}
+          statusFilter={statusFilter}
           trigger={<DealCardD4TagsTrigger hasTags={(deal.tags?.length ?? 0) > 0} />}
         />
       ),

@@ -67,18 +67,4 @@ describe("DealTagsD4", () => {
     fireEvent.change(screen.getByPlaceholderText("Buscar tag…"), { target: { value: "Retorno" } });
     expect(screen.queryByText(/Criar etiqueta/)).toBeNull();
   });
-
-  it("no card do funil é só o botão: abre a mesma lista e grava igual", async () => {
-    api.listTags.mockResolvedValue(["Quente", "Frio"].map(tag));
-    api.addDealTag.mockResolvedValue({});
-    render(
-      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-        <DealTagsD4 board dealId="d1" currentTags={[tag("Quente")]} trigger={<span>Gerenciar tags</span>} />
-      </QueryClientProvider>,
-    );
-    expect(screen.queryByText("Quente")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Gerenciar tags" }));
-    fireEvent.click(await screen.findByRole("option", { name: /Frio/ }));
-    await waitFor(() => expect(api.addDealTag.mock.calls).toEqual([["d1", { tagId: "Frio" }]]));
-  });
 });

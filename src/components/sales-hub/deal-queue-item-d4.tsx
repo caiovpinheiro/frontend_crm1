@@ -23,7 +23,7 @@ import { toDealCard } from "@/features/pipeline-v2/adapters";
 import type { BoardDealDto } from "@/features/pipeline-v2/api";
 import { DealActionsMenu } from "@/features/pipeline-v2/extras/actions-menu";
 import { AssigneePopover } from "@/features/pipeline-v2/extras";
-import { DealTagsD4 } from "@/features/pipeline-v2/extras/deal-tags-d4";
+import { DealTagsDraftD4 } from "@/features/pipeline-v2/extras/deal-tags-draft-d4";
 
 type StatusFilter = "OPEN" | "WON" | "LOST" | "ALL";
 
@@ -84,10 +84,11 @@ export function DealQueueItemD4({
   const outbound = msg?.direction === "out";
   const stage = stages.find((s) => s.id === deal.stageId);
   const tagsAdd = (
-    <DealTagsD4
-      board
+    <DealTagsDraftD4
       dealId={deal.id}
       currentTags={tags}
+      pipelineId={pipelineId}
+      statusFilter={statusFilter}
       trigger={<DealCardD4TagsTrigger hasTags={tags.length > 0} />}
     />
   );

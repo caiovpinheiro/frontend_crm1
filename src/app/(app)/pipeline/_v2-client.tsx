@@ -53,6 +53,7 @@ import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { DealStageD4 } from "@/components/crm/deal-slots-d4";
 import { D4FichaButton } from "@/components/crm/d4/d4-ficha";
 import { DealTagsD4 } from "@/features/pipeline-v2/extras/deal-tags-d4";
+import { DealTagsDraftD4 } from "@/features/pipeline-v2/extras/deal-tags-draft-d4";
 import { useCreateIntent } from "@/hooks/use-create-intent";
 import { ScrollMap } from "@/components/crm/scroll-map";
 import {
@@ -2815,10 +2816,11 @@ const BoardDealCard = memo(function BoardDealCard({
         selectionMode={selectionMode}
         onToggleSelect={handleToggleSelect}
         tagsAddSlot={
-          <DealTagsD4
-            board
+          <DealTagsDraftD4
             dealId={dealId}
             currentTags={allTags}
+            pipelineId={pipelineId}
+            statusFilter={statusFilter}
             trigger={<DealCardD4TagsTrigger hasTags={allTags.length > 0} />}
           />
         }
