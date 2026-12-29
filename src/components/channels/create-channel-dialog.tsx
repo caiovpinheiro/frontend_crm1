@@ -4,7 +4,7 @@ import { apiUrl, getApiBaseUrl, parseApiResponse } from "@/lib/api";
 import { redirectToMetaConnect } from "@/lib/meta-connect-start";
 import { isAllowedOAuthPopupOrigin } from "@/lib/oauth-message-origin";
 import type { ChannelProvider, ChannelType } from "@/lib/prisma-enum-types";
-import { IconAt as AtSign, IconBrandFacebook, IconBrandInstagram, IconBrandWhatsapp, IconWorld, IconCheck as Check, IconChevronDown as ChevronDown, IconChevronLeft as ChevronLeft, IconCopy as Copy, IconExternalLink as ExternalLink, IconGlobe as Globe, IconLoader2 as Loader2, IconMail as Mail, IconMessageCircle as MessageCircle, IconQrcode as QrCode, IconShare2 as Share2, IconSparkles as Sparkles, IconWebhook as Webhook } from "@tabler/icons-react";
+import { IconAlertCircle, IconAt as AtSign, IconBrandFacebook, IconBrandInstagram, IconBrandWhatsapp, IconWorld, IconCheck as Check, IconChevronDown as ChevronDown, IconChevronLeft as ChevronLeft, IconCopy as Copy, IconExternalLink as ExternalLink, IconGlobe as Globe, IconLoader2 as Loader2, IconMail as Mail, IconMessageCircle as MessageCircle, IconQrcode as QrCode, IconShare2 as Share2, IconSparkles as Sparkles, IconWebhook as Webhook } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 
 import type { ApiChannel } from "./types";
@@ -686,6 +686,13 @@ export function CreateChannelDialog({
 
   const sheetFooter = (
     <div className={cn("flex w-full flex-wrap items-center gap-2", d4 && "d4-cj-chcfg d4-cj-chfoot")}>
+      {/* Nova interface: o erro fica na parte fixa da janela, acima dos botões, sempre à vista. */}
+      {d4 && error ? (
+        <p className="d4-cj-chfooterr" role="alert">
+          <IconAlertCircle aria-hidden />
+          <span>{error}</span>
+        </p>
+      ) : null}
       {step > 1 ? (
         <Button
           type="button"
@@ -1238,7 +1245,7 @@ export function CreateChannelDialog({
               </div>
             ) : null}
 
-            {error ? (
+            {error && !d4 ? (
               <p className="text-sm text-[var(--color-danger-text)]" role="alert">
                 {error}
               </p>

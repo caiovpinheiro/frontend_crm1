@@ -299,9 +299,14 @@
 .ui-d4 .d4-cj-depdlg .border { border-color: transparent; }
 .ui-d4 .d4-cj-depdlg [class~="bg-[var(--glass-bg-overlay)]"] { background: var(--d-field); }
 .ui-d4 .d4-cj-depdlg label.uppercase { color: var(--foreground); font: var(--d-type-label); letter-spacing: normal; text-transform: none; }
+/* Adicionar canal: erro na parte fixa, acima dos botões. */
+.ui-d4 .d4-cj-chfooterr { display: flex; flex: 1 1 100%; align-items: flex-start; gap: 8px; margin: 0 0 8px; padding: 10px 14px; border-radius: 14px; background: var(--status-danger-soft); color: var(--foreground); font: var(--d-type-body); }
+.ui-d4 .d4-cj-chfooterr > svg { width: 18px; height: 18px; flex: none; margin-top: 1px; color: var(--status-danger-fg); }
+.ui-d4 .d4-cj-chfooterr > span { min-width: 0; overflow-wrap: anywhere; }
 /* Adicionar canal no celular: rodapé empilhado na largura toda (os botões ficam num grupo interno). */
 @media (max-width: 760px) {
   .ui-d4 .d4-cj-chfoot { flex-direction: column-reverse; align-items: stretch; }
+  .ui-d4 .d4-cj-chfoot > .d4-cj-chfooterr { order: 1; flex: none; }
   .ui-d4 .d4-cj-chfoot > div { flex-direction: column-reverse; align-items: stretch; width: 100%; }
   .ui-d4 .d4-cj-chfoot button { width: 100%; min-height: 48px; justify-content: center; }
 }
