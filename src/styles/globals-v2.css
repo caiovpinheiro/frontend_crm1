@@ -1616,3 +1616,6 @@ html.ui-d4.v2-dark .d4-bub[data-src="camp"] { --d4-camp-bg: oklch(0.386 0.063 18
   html.ui-d4 :where(select) { font-size: 16px !important; }
   html.ui-d4 :where([contenteditable="true"]) { font-size: 16px !important; }
 }
+
+/* Dashboard da nova interface: sem espaço dos lados na tela; o cabeçalho e a área que rola têm o deles (d4-pieces.css). */
+html.ui-d4 .v2-root .v2-screen:not(.v2-screen-fill):not(.v2-page-scroll):has(> .d4-dz-main) { column-gap: 0; padding-inline: 0; }
