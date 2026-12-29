@@ -119,6 +119,8 @@
   .ui-d4 [data-d4-confirm] [data-d4-part="dlg-close"] { top: 26px; }
 }
 .ui-d4 [data-d4-part="confirm-stack"] { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
+/* Com o X (protótipo d4-s2 confirmDlg): o ícone fica ao lado do título. */
+.ui-d4 [data-d4-part="confirm-stack"][data-d4-row] { flex-direction: row; }
 /* Título e texto como .dlg-title + .dlg-desc (margin-top 4 do texto, sem vão extra). */
 .ui-d4 [data-d4-part="confirm-text"] { display: flex; flex-direction: column; min-width: 0; }
 .ui-d4 [data-d4-part="confirm-ic"] { display: grid; flex: none; width: 48px; height: 48px; place-items: center; border-radius: 16px; background: var(--status-danger-soft); color: var(--status-danger-fg); }

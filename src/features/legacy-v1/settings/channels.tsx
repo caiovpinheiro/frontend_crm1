@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { D4Badge, type D4Tone } from "@/components/crm/d4";
+import { D4CfgAffected } from "@/components/crm/d4/d4-config-j2";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { ChannelsCardsD4 } from "./channels-d4";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -9,9 +10,11 @@ import {
   IconBrandFacebook,
   IconBrandInstagram,
   IconBrandWhatsapp,
+  IconHistory,
   IconLayoutGrid,
   IconLoader2,
   IconMail,
+  IconPlug,
   IconPlus,
   IconQrcode,
   IconRadio,
@@ -115,6 +118,19 @@ const STATUS_LABEL: Record<string, string> = {
   QR_READY: "Aguard. QR",
   FAILED: "Falha",
 };
+
+/**
+ * Nova interface: o que muda ao desconectar. No servidor, WhatsApp e Webchat param
+ * de receber e enviar; Instagram, Facebook e E-mail só ganham o status de desconectado.
+ */
+function disconnectEffectD4(type: string): string {
+  if (type === "WHATSAPP" || type === "WEBCHAT")
+    return "A Inbox para de receber e enviar por este canal até você conectar de novo.";
+  const base = "O canal fica como desconectado até você conectar de novo.";
+  return type === "INSTAGRAM" || type === "FACEBOOK"
+    ? `${base} Mensagens do ${TYPE_LABEL[type]} ainda podem chegar na Inbox.`
+    : base;
+}
 
 /** Nova interface: cabeçalho do Configurar como o protótipo ("Configurar <nome>", tipo · número). */
 function ChannelConfigHeadD4({ channel }: { channel: ApiChannel }) {
@@ -422,6 +438,17 @@ export default function SettingsChannelsPage({
       description: "Desconectar este canal?",
       confirmLabel: "Desconectar",
       variant: "destructive",
+      // Nova interface: a janela do protótipo (qual canal, o que acontece e o que fica). A ação é a mesma.
+      ...(d4
+        ? {
+            title: `Desconectar ${ch.name}?`,
+            description: disconnectEffectD4(ch.type),
+            model2: true,
+            closeButton: true,
+            icon: <IconPlug size={24} stroke={2} />,
+            extra: <D4CfgAffected items={[{ icon: <IconHistory aria-hidden />, text: "O histórico das conversas continua salvo" }]} />,
+          }
+        : {}),
     });
     if (ok) disconnectMutation.mutate(ch.id);
   }
