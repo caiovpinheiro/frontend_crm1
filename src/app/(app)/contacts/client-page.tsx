@@ -2219,7 +2219,6 @@ export function ContactFormDialog({
   const [saving, setSaving] = useState(false);
   const d4 = useUiD4Active();
   const [ownerId, setOwnerId] = useState<string | null>(null);
-  const [tried, setTried] = useState(false);
   const { data: teamUsers = [] } = useTeamUsers(open && d4);
   const createMut = useCreateContact();
   const updateMut = useUpdateContact();
@@ -2245,7 +2244,6 @@ export function ContactFormDialog({
       setOwnerId(null);
     }
     setTagQuery("");
-    setTried(false);
     createMut.reset();
     updateMut.reset();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -2257,10 +2255,6 @@ export function ContactFormDialog({
   const tagSet = new Set(selectedTagIds);
   const pending = saving || createMut.isPending || updateMut.isPending;
 
-  // Nova interface: erro embaixo do campo, só depois de tentar salvar (ou de sair do campo).
-  const nameErr = !name.trim() ? "Informe o nome do contato." : name.trim().length < 2 ? "Nome muito curto. Escreva o nome completo." : "";
-  const emailErr = email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) ? "E-mail incompleto. Exemplo: nome@empresa.com.br" : "";
-  const phoneErr = phone.trim() && phone.replace(/\D/g, "").length < 10 ? "Telefone incompleto. Inclua o DDD." : "";
   const initial = useMemo(
     () => ({
       name: contact?.name ?? "",
@@ -2300,10 +2294,6 @@ export function ContactFormDialog({
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const n = name.trim();
-    if (d4) {
-      setTried(true);
-      if (pending || nameErr || emailErr || phoneErr) return;
-    }
     if (!n || pending) return;
     setSaving(true);
     const body = {
@@ -2353,22 +2343,22 @@ export function ContactFormDialog({
       footer={
         <>
           <ButtonGlass variant="glass" size="sm" type="button" onClick={() => onOpenChange(false)} disabled={pending} className={formDialogCancelClass}>Cancelar</ButtonGlass>
-          <ButtonGlass variant="primary" size="sm" type="submit" form="contact-form-sheet" disabled={(!d4 && !name.trim()) || pending} className={formDialogPrimaryClass}>
+          <ButtonGlass variant="primary" size="sm" type="submit" form="contact-form-sheet" disabled={!name.trim() || pending} className={formDialogPrimaryClass}>
             {pending ? "Salvando..." : isEdit ? "Salvar" : d4 ? "Criar contato" : "Criar"}
           </ButtonGlass>
         </>
       }
     >
       {d4 ? (
-        <form id="contact-form-sheet" onSubmit={handleSubmit} noValidate className="d4-cf">
-          <D4Field label="Nome completo" required error={tried ? nameErr : ""}>
+        <form id="contact-form-sheet" onSubmit={handleSubmit} className="d4-cf">
+          <D4Field label="Nome completo" required>
             <D4Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Paula Vasconcelos" autoComplete="off" />
           </D4Field>
           <div className="d4-cf-2">
-            <D4Field label="Telefone" hint="Telefone ou e-mail: um dos dois basta." error={tried || phone ? phoneErr : ""}>
+            <D4Field label="Telefone" hint="Telefone ou e-mail: um dos dois basta.">
               <D4Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+55 31 99999-0000" autoComplete="off" />
             </D4Field>
-            <D4Field label="E-mail" error={tried || email ? emailErr : ""}>
+            <D4Field label="E-mail">
               <D4Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nome@empresa.com.br" autoComplete="off" />
             </D4Field>
           </div>
