@@ -1,15 +1,12 @@
-import { Suspense } from "react";
-
-import { D4BootSkeletonPage } from "@/components/crm/d4/d4-boot-skeleton-page";
+import { D4BootSuspense } from "@/components/crm/d4/d4-boot-suspense";
 import ProactiveSendsClientPage from "./client-page";
 
 export const dynamic = "force-dynamic";
 
 export default function ProactiveSendsPage() {
   return (
-    <Suspense>
-      <D4BootSkeletonPage />
+    <D4BootSuspense>
       <ProactiveSendsClientPage />
-    </Suspense>
+    </D4BootSuspense>
   );
 }

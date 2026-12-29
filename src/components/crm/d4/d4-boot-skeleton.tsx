@@ -3,11 +3,10 @@
 import { useSyncExternalStore } from "react";
 
 import { D4Skeleton } from "@/components/crm/d4/d4-skeleton";
+import { isD4BootPending, subscribeD4Boot } from "@/lib/d4-boot";
 import { isUiD4ToggleEnabled } from "@/lib/ui-variant";
 
-const subscribe = () => () => {};
-const onClient = () => true;
-const onServer = () => false;
+const onServer = () => true;
 
 /**
  * Capa da primeira pintura da nova interface (D4). O HTML do servidor sai sempre
@@ -19,12 +18,12 @@ const onServer = () => false;
  * mesmo mecanismo do `useUiD4Active`. Se o JavaScript não vier, o CSS a retira
  * sozinho depois de um tempo. Sem a flag de build, não existe.
  *
- * Fica no layout `(app)` e dentro do `<Suspense>` de cada página que tem um:
- * aquele trecho assume depois do layout, e até lá a capa dele cobre a tela.
+ * Fica só no layout `(app)`. Página com `<Suspense>` próprio assume depois do
+ * layout: ela usa o `D4BootSuspense`, e a capa espera o aviso dela.
  */
 export function D4BootSkeleton() {
-  const hydrated = useSyncExternalStore(subscribe, onClient, onServer);
-  if (!isUiD4ToggleEnabled() || hydrated) return null;
+  const pending = useSyncExternalStore(subscribeD4Boot, isD4BootPending, onServer);
+  if (!isUiD4ToggleEnabled() || !pending) return null;
   return (
     <div className="d4-boot" style={{ display: "none" }} aria-hidden="true">
       <div className="d4-boot-rail" />

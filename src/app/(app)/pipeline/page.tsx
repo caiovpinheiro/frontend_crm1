@@ -5,9 +5,7 @@
  * O kanban monta na hora (chrome visível); o replace é best-effort.
  */
 
-import { Suspense } from "react";
-
-import { D4BootSkeletonPage } from "@/components/crm/d4/d4-boot-skeleton-page";
+import { D4BootSuspense } from "@/components/crm/d4/d4-boot-suspense";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 
 import { PipelineEntryClient } from "./_entry-client";
@@ -16,9 +14,8 @@ export const dynamic = "force-dynamic";
 
 export default function V2PipelinePage() {
   return (
-    <Suspense fallback={null}>
-      <D4BootSkeletonPage />
+    <D4BootSuspense>
       <PipelineEntryClient navRail={<NavRailSpacer />} />
-    </Suspense>
+    </D4BootSuspense>
   );
 }

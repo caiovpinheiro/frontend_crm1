@@ -2,15 +2,17 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { act } from "react";
+import { act, use } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { resetD4Boot } from "@/lib/d4-boot";
 import { UI_D4_CLASS } from "@/lib/ui-variant";
 
 import { D4BootSkeleton } from "./d4-boot-skeleton";
+import { D4BootSuspense } from "./d4-boot-suspense";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -27,6 +29,7 @@ const App = () => (
 let host: HTMLDivElement;
 let root: Root | null = null;
 beforeEach(() => {
+  resetD4Boot();
   vi.stubEnv("NEXT_PUBLIC_UI_D4_TOGGLE", "1");
   host = document.createElement("div");
   document.body.append(host);
@@ -66,17 +69,90 @@ describe("D4BootSkeleton", () => {
     });
   }
 
-  it("toda página do CRM com <Suspense> leva a capa dentro dele", () => {
+  it("página com D4BootSuspense: a capa fica até a página assumir, e só na interface nova", async () => {
+    for (const ui of ["nova", "atual"] as const) {
+      resetD4Boot();
+      document.documentElement.classList.toggle(UI_D4_CLASS, ui === "nova");
+      let pronta = true;
+      let libera = () => {};
+      const espera = new Promise<void>((ok) => {
+        libera = ok;
+      });
+      const Pagina = () => {
+        if (!pronta) use(espera);
+        return <Tela />;
+      };
+      const Tudo = () => (
+        <main>
+          <D4BootSkeleton />
+          <D4BootSuspense>
+            <Pagina />
+          </D4BootSuspense>
+        </main>
+      );
+      host.innerHTML = renderToString(<Tudo />);
+      expect(host.querySelectorAll(".d4-boot")).toHaveLength(1);
+      pronta = false;
+      const onRecoverableError = vi.fn();
+      await act(async () => {
+        root = hydrateRoot(host, <Tudo />, { onRecoverableError });
+      });
+      expect(host.querySelectorAll(".d4-boot")).toHaveLength(ui === "nova" ? 1 : 0);
+      await act(async () => libera());
+      expect(host.querySelector(".d4-boot")).toBeNull();
+      expect(host.querySelector("p")?.textContent).toBe(ui);
+      expect(onRecoverableError).not.toHaveBeenCalled();
+      act(() => root?.unmount());
+      root = null;
+    }
+  });
+
+  it("página que sai da tela antes de assumir (erro ou navegação) não prende a capa", async () => {
+    resetD4Boot();
+    document.documentElement.classList.add(UI_D4_CLASS);
+    let pronta = true;
+    const nunca = new Promise<void>(() => {});
+    const Pagina = () => {
+      if (!pronta) use(nunca);
+      return <p>página</p>;
+    };
+    const Tudo = ({ saiu = false }: { saiu?: boolean }) => (
+      <main>
+        <D4BootSkeleton />
+        {saiu ? (
+          <p>outra</p>
+        ) : (
+          <D4BootSuspense>
+            <Pagina />
+          </D4BootSuspense>
+        )}
+      </main>
+    );
+    host.innerHTML = renderToString(<Tudo />);
+    pronta = false;
+    await act(async () => {
+      root = hydrateRoot(host, <Tudo />);
+    });
+    expect(host.querySelector(".d4-boot")).not.toBeNull();
+    await act(async () => root?.render(<Tudo saiu />));
+    expect(host.querySelector(".d4-boot")).toBeNull();
+    // Voltar para uma página dessas, navegando, não traz a capa de novo.
+    await act(async () => root?.render(<Tudo />));
+    expect(host.querySelector(".d4-boot")).toBeNull();
+  });
+
+  it("D4BootSuspense sem a flag é o <Suspense> puro", () => {
+    vi.stubEnv("NEXT_PUBLIC_UI_D4_TOGGLE", "");
+    expect(renderToString(<D4BootSuspense>oi</D4BootSuspense>)).toBe("<!--$-->oi<!--/$-->");
+  });
+
+  it("página do CRM usa D4BootSuspense no lugar de <Suspense>, e a capa só entra pelo layout", () => {
     const app = join(process.cwd(), "src/app/(app)");
     const pages = (readdirSync(app, { recursive: true }) as string[])
-      .filter((f) => f.endsWith("page.tsx") && !f.endsWith("client-page.tsx"))
-      .map((f) => [f, readFileSync(join(app, f), "utf8")] as const)
-      .filter(([, src]) => src.includes("<Suspense"));
-    expect(pages.length).toBeGreaterThan(20);
-    // Página e layout não podem importar o mesmo componente de cliente (erro de
-    // hidratação #418): ver d4-boot-skeleton-page.tsx.
-    expect(pages.filter(([, src]) => src.includes('/d4-boot-skeleton"')).map(([f]) => f)).toEqual([]);
-    expect(readFileSync(join(app, "layout.tsx"), "utf8")).not.toContain("d4-boot-skeleton-page");
-    expect(pages.filter(([, src]) => !/<Suspense[^>]*>\s*<D4BootSkeletonPage \/>/.test(src)).map(([f]) => f)).toEqual([]);
+      .filter((f) => /(^|\/)page\.tsx$/.test(f))
+      .map((f) => [f, readFileSync(join(app, f), "utf8")] as const);
+    expect(pages.filter(([, src]) => src.includes("<D4BootSuspense>")).length).toBeGreaterThan(20);
+    expect(pages.filter(([, src]) => src.includes("<Suspense")).map(([f]) => f)).toEqual([]);
+    expect(pages.filter(([, src]) => src.includes("d4-boot-skeleton")).map(([f]) => f)).toEqual([]);
   });
 });

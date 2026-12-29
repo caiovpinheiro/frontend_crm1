@@ -1,15 +1,12 @@
-import { Suspense } from "react";
-
-import { D4BootSkeletonPage } from "@/components/crm/d4/d4-boot-skeleton-page";
+import { D4BootSuspense } from "@/components/crm/d4/d4-boot-suspense";
 import SalesHubClientPage from "./_client";
 
 export const dynamic = "force-dynamic";
 
 export default function SalesHubPage() {
   return (
-    <Suspense fallback={null}>
-      <D4BootSkeletonPage />
+    <D4BootSuspense>
       <SalesHubClientPage />
-    </Suspense>
+    </D4BootSuspense>
   );
 }
