@@ -139,6 +139,8 @@ import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4_NO_PERSON, D4PersonSelect } from "@/components/crm/d4/d4-person-select";
 import { D4Select } from "@/components/crm/d4/d4-select";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4PendingNote } from "@/components/crm/d4/d4-pending-note";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useTeamUsers } from "@/features/inbox-v2/hooks";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -1289,13 +1291,15 @@ export function ContactsSearchFilterBar({
         labelledBy="Filtros de contatos"
       >
         {d4 ? (
-          <FilterCategoryColumn title="Responsável" hint="Só “sem responsável” filtra hoje; os demais: dado pendente." count={segment === "sem-resp" ? 1 : 0} onClear={() => onSegment?.(null)}>
+          <FilterCategoryColumn title="Responsável" hint="Só “sem responsável” filtra hoje." count={segment === "sem-resp" ? 1 : 0} onClear={() => onSegment?.(null)}>
             <FilterChip selected={segment === "sem-resp"} onClick={() => onSegment?.(segment === "sem-resp" ? null : "sem-resp")}>Sem responsável</FilterChip>
-            <D4Select aria-label="Responsável" disabled options={[{ value: "", label: "Qualquer responsável (dado pendente)" }]} value="" />
+            <D4Select aria-label="Responsável" disabled options={[{ value: "", label: "Qualquer responsável" }]} value="" />
+            <D4PendingBadge title="Ainda não dá para filtrar por uma pessoa." />
           </FilterCategoryColumn>
         ) : null}
         {d4 ? (
-          <FilterCategoryColumn title="Canal de origem" hint="Dado pendente: ainda não dá para filtrar por canal.">
+          <FilterCategoryColumn title="Canal de origem">
+            <D4PendingBadge title="Ainda não dá para filtrar contatos por canal." />
             <div className="d4-pending" aria-disabled="true" title="Dado pendente">
               {["WhatsApp", "Instagram", "E-mail", "Webchat"].map((n) => (
                 <FilterChip key={n} selected={false} onClick={() => undefined}>{n}</FilterChip>
@@ -1369,12 +1373,14 @@ export function ContactsSearchFilterBar({
           </FilterCategoryColumn>
         ) : null}
         {d4 ? (
-          <FilterCategoryColumn title="Valor mínimo (R$)" hint="Dado pendente: valor de negócios não filtra contatos.">
+          <FilterCategoryColumn title="Valor mínimo (R$)">
+            <D4PendingBadge title="O valor dos negócios ainda não filtra contatos." />
             <input className="d4-fld-ctl" disabled placeholder="Qualquer valor" aria-label="Valor mínimo em reais" title="Dado pendente" inputMode="decimal" />
           </FilterCategoryColumn>
         ) : null}
         {d4 ? (
-          <FilterCategoryColumn title="Só atrasados" hint="Dado pendente: negócios com próxima ação vencida.">
+          <FilterCategoryColumn title="Só atrasados" hint="Negócios com próxima ação vencida">
+            <D4PendingBadge title="Ainda não dá para filtrar contatos por ação vencida." />
             <div className="d4-pending" aria-disabled="true" title="Dado pendente">
               <FilterChip selected={false} onClick={() => undefined}>Só atrasados</FilterChip>
             </div>
@@ -2067,6 +2073,16 @@ function CardsView({
           </DataView>
         </ListHScroll>
       </div>
+      {d4 ? (
+        <>
+          <div className="hidden md:block">
+            <D4PendingNote fields={columns.filter((c) => c.d4Only).map((c) => c.label)} title="Estas colunas ainda não recebem dado." />
+          </div>
+          <div className="md:hidden">
+            <D4PendingNote fields={["Última interação"]} title="A lista ainda não recebe a última interação." />
+          </div>
+        </>
+      ) : null}
     </>
   );
 }
@@ -2112,7 +2128,7 @@ export function ConfirmDeleteDialog({ open, count, pending, name, onCancel, onCo
                 <legend>O que fazer com os negócios?</legend>
                 <label><input type="radio" name="d4-del-deals" defaultChecked /> <span>Manter no funil, sem contato</span></label>
                 <label><input type="radio" name="d4-del-deals" /> <span>Excluir junto com o contato</span></label>
-                <p id="d4-del-pend" className="d4-meta">Dado pendente: ainda não dá para escolher.</p>
+                <p id="d4-del-pend"><D4PendingBadge title="Ainda não dá para escolher: hoje os negócios sempre ficam no funil." /></p>
               </fieldset>
             ) : (
               <p className="d4-del-csv">
@@ -2363,7 +2379,7 @@ export function ContactFormDialog({
               <span className="d4-fld-label">Empresa</span>
               <CompanyPicker valueId={companyId} valueName={companyName} onChange={(id, nm) => { setCompanyId(id); setCompanyName(nm); }} />
             </div>
-            <D4Field label="Cargo" optional hint="Dado pendente">
+            <D4Field label="Cargo" optional hint={<D4PendingBadge title="O cargo ainda não é guardado." />}>
               <D4Input disabled placeholder="Ex.: Gerente de compras" />
             </D4Field>
           </div>
@@ -2378,7 +2394,7 @@ export function ContactFormDialog({
                 onValueChange={(v) => setOwnerId(v === D4_NO_PERSON ? null : v)}
               />
             </D4Field>
-            <D4Field label="Canal preferido" hint="Dado pendente">
+            <D4Field label="Canal preferido" hint={<D4PendingBadge title="O canal preferido ainda não é guardado." />}>
               <D4Select aria-label="Canal preferido" disabled options={[{ value: "", label: "Não informado" }]} value="" />
             </D4Field>
           </div>

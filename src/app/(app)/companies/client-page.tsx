@@ -111,6 +111,8 @@ import { CompanyCardsD4 } from "./_components/company-cards-d4";
 import { CompanyMobileListD4, companyMenuItemsD4 } from "./_components/company-mobile-list-d4";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4Select } from "@/components/crm/d4/d4-select";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4PendingNote } from "@/components/crm/d4/d4-pending-note";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Menu } from "@/components/crm/d4/d4-menu";
 import { D4State } from "@/components/crm/d4/d4-state";
@@ -1364,7 +1366,10 @@ function CardsView({
         onToggleOne={onToggleOne}
         onEdit={onEdit}
       />
-      <div className="hidden min-w-0 md:block">{table}</div>
+      <div className="hidden min-w-0 md:block">
+        {table}
+        <D4PendingNote fields={columns.filter((c) => c.d4Only).map((c) => c.label)} title="Estas colunas ainda não recebem dado." />
+      </div>
     </>
   );
 }
@@ -1515,7 +1520,7 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
     >
       {d4 ? (
         <form id="new-company-form" onSubmit={handleSubmit} noValidate className="d4-cf">
-          <D4Field label="CNPJ" hint="Dado pendente: a busca na Receita Federal ainda não existe.">
+          <D4Field label="CNPJ" hint={<D4PendingBadge title="A busca na Receita Federal pelo CNPJ ainda não existe." />}>
             <div className="d4-cf-newtag">
               <D4Input value={cnpj} onChange={(e) => setCnpj(e.target.value)} placeholder="00.000.000/0000-00" inputMode="numeric" autoComplete="off" />
               <D4Tip label="Dado pendente: consulta à Receita Federal" hold>
@@ -1529,7 +1534,7 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
           <D4Field label="Nome da empresa" required error={tried && !name.trim() ? "Informe o nome da empresa." : ""}>
             <D4Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Razão social ou nome fantasia" autoComplete="off" />
           </D4Field>
-          <D4Field label="Nome fantasia" optional hint="Dado pendente">
+          <D4Field label="Nome fantasia" optional hint={<D4PendingBadge title="O nome fantasia ainda não é guardado." />}>
             <D4Input disabled placeholder="Como a empresa é conhecida" />
           </D4Field>
           <div className="d4-cf-2">
@@ -1541,14 +1546,14 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
             </D4Field>
           </div>
           <div className="d4-cf-2">
-            <D4Field label="Porte (funcionários)" hint="Dado pendente">
+            <D4Field label="Porte (funcionários)" hint={<D4PendingBadge title="O porte da empresa ainda não é guardado." />}>
               <D4Select aria-label="Porte (funcionários)" disabled options={[{ value: "", label: "Não informado" }]} value="" />
             </D4Field>
-            <D4Field label="Responsável" hint="Dado pendente">
+            <D4Field label="Responsável" hint={<D4PendingBadge title="O responsável pela empresa ainda não é guardado." />}>
               <D4Select aria-label="Responsável" disabled options={[{ value: "", label: "Sem responsável" }]} value="" />
             </D4Field>
           </div>
-          <D4Field label="Site" optional hint="Dado pendente">
+          <D4Field label="Site" optional hint={<D4PendingBadge title="O site da empresa ainda não é guardado." />}>
             <D4Input disabled placeholder="empresa.com.br" />
           </D4Field>
           <D4Field label="E-mail" optional>

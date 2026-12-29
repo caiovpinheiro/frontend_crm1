@@ -55,6 +55,7 @@ import {
   type D4Channel,
   type D4StageTone,
 } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import {
   useAddContactNote,
@@ -555,7 +556,7 @@ function DataCard({ contact: c, stage }: { contact: ContactDetailDto; stage: str
           {c.company ? c.company.name : <Missing>Sem empresa</Missing>}
         </Field>
         <Field icon={IconBriefcase} label="Cargo">
-          <Missing>Dado pendente</Missing>
+          <D4PendingBadge title="O cargo do contato ainda não é guardado." />
         </Field>
         <Field icon={IconUser} label="Responsável">
           {c.assignedTo ? c.assignedTo.name : <Missing>Sem responsável</Missing>}

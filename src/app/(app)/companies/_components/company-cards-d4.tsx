@@ -5,6 +5,7 @@ import { IconChevronRight, IconMapPin, IconUsersGroup } from "@tabler/icons-reac
 
 import { D4Avatar } from "@/components/crm/d4";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4PendingNote } from "@/components/crm/d4/d4-pending-note";
 import { CheckboxGlass } from "@/components/crm/checkbox-glass";
 import type { CompanyListItemDto } from "@/features/directory-v2/api";
 
@@ -26,6 +27,7 @@ export function CompanyCardsD4({
   onEdit: (c: CompanyListItemDto) => void;
 }) {
   return (
+    <>
     <ul className="d4-cos" aria-label="Empresas">
       {items.map((c) => {
         const place = [c.city, c.state].filter(Boolean).join(", ");
@@ -73,7 +75,7 @@ export function CompanyCardsD4({
               </div>
             </dl>
             <div className="d4-ec-foot">
-              <span className="d4-meta" title="Dado pendente: a empresa ainda não tem responsável guardado.">Sem responsável</span>
+              <span className="d4-meta" title="Dado pendente: a empresa ainda não tem responsável guardado.">Responsável: —</span>
               <Link className="d4-btn" data-variant="ghost" data-size="sm" href={`/companies/${c.id}`} aria-label={`Ver contatos de ${c.name}`}>
                 <span>Ver contatos</span>
                 <IconChevronRight aria-hidden />
@@ -83,5 +85,7 @@ export function CompanyCardsD4({
         );
       })}
     </ul>
+    <D4PendingNote fields={["Negócios", "Em aberto", "Responsável"]} title="Os cartões ainda não recebem estes dados da empresa." />
+    </>
   );
 }

@@ -105,6 +105,9 @@
 .ui-d4 .d4-row-more { display: flex; justify-content: flex-end; }
 
 
+/* Fim da lista: colunas que ainda não recebem dado. */
+.ui-d4 .d4-pend-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 12px 0 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+
 /* ═══ Lista (Contatos e Empresas): cartão por linha como a tabela do protótipo (.table / .b-tbl) ═══ */
 /* Protótipo: cabeçalho de 42px a 16px da barra (68 em 1440), 1ª linha colada nele (110), 8px entre linhas. */
 .ui-d4 .d4-ct-list { --d4-ct-pad: 16px; display: flex; flex-direction: column; gap: 0; min-width: 0; margin: 2px 0 0; padding: 0; list-style: none; }
