@@ -1925,6 +1925,8 @@
 .ui-d4 .d4-dz-evo-d[data-dir="up"] { color: var(--status-success-fg); }
 .ui-d4 .d4-dz-evo-d[data-dir="down"] { color: var(--status-danger-fg); }
 .ui-d4 .d4-dz-evo-sum > .d4-dz-evo-tot { grid-column: 1 / -1; border: 1px solid var(--d-divider); background: transparent; }
+/* o texto só para o leitor de tela fica preso à tabela; solto, ele alargava a página no celular */
+.ui-d4 .d4-dz-tw { position: relative; }
 .ui-d4 .d4-dz-tbl th { padding: 4px 16px; font: 500 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 .d4-dz-tbl tbody th { height: 64px; padding: 8px 16px; border-top: 1px solid var(--d-divider); border-radius: 16px 0 0 16px; background: var(--d-work); color: var(--foreground); font: 500 0.875rem/1.25rem var(--font-sans); white-space: nowrap; }
 .ui-d4 .d4-dz-tbl tbody td { height: 64px; padding: 8px 16px; background: var(--d-work); font-variant-numeric: tabular-nums; }
