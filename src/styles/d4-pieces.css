@@ -2795,6 +2795,7 @@
 /* Novo agente */
 .ui-d4 .d4-ag-new { display: grid; gap: 16px; }
 .ui-d4 .d4-ag-new input { height: var(--d-control); }
+.ui-d4 .d4-ag-dlg .d4-ag-new input:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
 .ui-d4 .d4-ag-field { display: grid; gap: 6px; min-width: 0; }
 .ui-d4 .d4-ag-field > p { margin: 0; }
 .ui-d4 .d4-ag-err { color: var(--status-danger-fg); font: var(--d-type-meta); }
