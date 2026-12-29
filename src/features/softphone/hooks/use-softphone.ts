@@ -1,7 +1,7 @@
 "use client";
 
 import { logger } from "@/lib/logger";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import type { SipCredentials } from "../api/types";
 import { getMyCredentials } from "../api/extensions";
@@ -28,6 +28,11 @@ interface SoftphoneState {
 
 // ─── Module-scoped singleton state (survives React remounts) ───────────
 let moduleUA: unknown = null;
+// Conexão em andamento: o ícone do menu e o painel pedem `connect()` ao mesmo
+// tempo; quem chega depois espera a mesma conexão em vez de abrir outra.
+let moduleConnecting: Promise<void> | null = null;
+// Muda no `disconnect()`: a conexão que ainda estava no meio desiste.
+let moduleConnectGen = 0;
 let moduleSession: unknown = null;
 let moduleInSession: unknown = null;
 let moduleAudio: HTMLAudioElement | null = null;
@@ -83,6 +88,23 @@ if (typeof window !== "undefined" && !moduleAudio) {
   moduleAudio.autoplay = true;
 }
 
+// Cronômetro no módulo: o componente que conectou o ramal pode sair da tela
+// (o ícone do menu remonta ao expandir) com a ligação em andamento.
+let moduleTimer: ReturnType<typeof setInterval> | null = null;
+
+function stopTimer() {
+  if (moduleTimer) clearInterval(moduleTimer);
+  moduleTimer = null;
+}
+
+function startTimer() {
+  stopTimer();
+  const startedAt = Date.now();
+  moduleTimer = setInterval(() => {
+    setSharedState((s) => ({ ...s, durationMs: Date.now() - startedAt }));
+  }, 1000);
+}
+
 /**
  * Após o término de uma ligação, o CDR da Api4com leva alguns segundos pra
  * consolidar. Disparamos um sync best-effort (sem bloquear a UI) pra que a
@@ -110,34 +132,12 @@ export function useSoftphone() {
 
   useEffect(() => subscribeSoftphone(setLocalState), []);
 
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const startTimeRef = useRef<number | null>(null);
-
-  const startTimer = useCallback(() => {
-    startTimeRef.current = Date.now();
-    timerRef.current = setInterval(() => {
-      if (startTimeRef.current) {
-        setSharedState((s) => ({ ...s, durationMs: Date.now() - startTimeRef.current! }));
-      }
-    }, 1000);
-  }, []);
-
-  const stopTimer = useCallback(() => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    timerRef.current = null;
-    startTimeRef.current = null;
-  }, []);
-
-  const connect = useCallback(async () => {
-    if (moduleUA) {
-      setSharedState((s) => ({ ...s, status: "registered", error: null }));
-      return;
-    }
-
+  const doConnect = useCallback(async (gen: number) => {
     setSharedState((s) => ({ ...s, status: "connecting", error: null }));
 
     try {
       const creds = await getMyCredentials();
+      if (gen !== moduleConnectGen) return;
       const sipUri = /^sip:/i.test(creds.sipUri.trim())
         ? creds.sipUri.trim()
         : creds.sipUri.includes("@")
@@ -152,6 +152,7 @@ export function useSoftphone() {
       moduleCredentials = { ...creds, sipUri, wsServer };
 
       const JsSIP = await import("jssip");
+      if (gen !== moduleConnectGen) return;
       const socket = new JsSIP.WebSocketInterface(wsServer);
 
       const config = {
@@ -189,6 +190,9 @@ export function useSoftphone() {
           on: (event: string, cb: (...args: unknown[]) => void) => void;
           request?: { getHeader?: (name: string) => string | undefined };
         };
+
+        // O que o painel mostrava antes desta sessão chegar.
+        const before = sharedState;
 
         // CRÍTICO: registrar o ontrack ANTES do answer/SDP processing.
         // O evento `peerconnection` do JsSIP dispara quando a
@@ -265,20 +269,32 @@ export function useSoftphone() {
           });
         }
 
-        session.on("ended", () => {
-          cleanup();
+        // Só a ligação atual limpa a tela. Uma segunda que tocou e terminou
+        // devolve o painel à que continua no ar; uma antiga não mexe em nada.
+        const onFinished = () => {
+          if (moduleSession && moduleSession !== session) {
+            if (moduleInSession === session) {
+              moduleInSession = null;
+              setSharedState((s) => ({
+                ...s,
+                status: s.held ? "call_held" : "call_active",
+                remoteNumber: before.remoteNumber,
+                callDirection: before.callDirection,
+              }));
+            }
+          } else {
+            cleanup();
+          }
           scheduleApi4ComCallSync();
-        });
-
-        session.on("failed", () => {
-          cleanup();
-          scheduleApi4ComCallSync();
-        });
+        };
+        session.on("ended", onFinished);
+        session.on("failed", onFinished);
       });
 
       ua.start();
       moduleUA = ua;
     } catch (e) {
+      if (gen !== moduleConnectGen) return;
       const raw = e instanceof Error ? e.message : "Erro ao conectar";
       const error = raw.startsWith("Invalid argument")
         ? "Ramal SIP incompleto. Reative a telefonia em Widgets → Telefonia IP → Usuários."
@@ -289,7 +305,20 @@ export function useSoftphone() {
         error,
       }));
     }
-  }, [startTimer]);
+  }, []);
+
+  const connect = useCallback((): Promise<void> => {
+    if (moduleUA) {
+      setSharedState((s) => ({ ...s, status: "registered", error: null }));
+      return Promise.resolve();
+    }
+    if (moduleConnecting) return moduleConnecting;
+    const run = doConnect(moduleConnectGen).finally(() => {
+      if (moduleConnecting === run) moduleConnecting = null;
+    });
+    moduleConnecting = run;
+    return run;
+  }, [doConnect]);
 
   const cleanup = useCallback(() => {
     moduleSession = null;
@@ -306,13 +335,15 @@ export function useSoftphone() {
       callDirection: null,
       durationMs: 0,
     }));
-  }, [stopTimer]);
+  }, []);
 
   const disconnect = useCallback(() => {
     if (moduleUA && typeof (moduleUA as { stop: () => void }).stop === "function") {
       (moduleUA as { stop: () => void }).stop();
     }
     moduleUA = null;
+    moduleConnectGen++;
+    moduleConnecting = null;
     moduleCredentials = null;
     cleanup();
     setSharedState((s) => ({ ...s, status: "disconnected" }));
@@ -477,12 +508,6 @@ export function useSoftphone() {
       });
     };
   }
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
-  }, []);
 
   return {
     ...state,
