@@ -342,14 +342,21 @@ function ContactMoreMenu({
     setOpen(false);
     const ok = await confirm({
       title: "Excluir contato?",
-      description: "Esta ação não pode ser desfeita.",
-      confirmLabel: "Excluir",
+      description: contact.name ? (
+        <>
+          Você está prestes a excluir <strong>{contact.name}</strong>. Não dá para desfazer.
+        </>
+      ) : (
+        "Você está prestes a excluir o contato. Não dá para desfazer."
+      ),
+      confirmLabel: "Excluir contato",
       variant: "destructive",
-      // Mesmas frases da exclusão na lista de Contatos: leva ao modelo com lista do protótipo.
+      // O que o servidor faz hoje ao excluir (deleteContact): apaga conversas, notas e tarefas; o negócio fica.
       consequences: [
-        "Negócios e conversas deste contato perdem o vínculo e ficam só com o número.",
-        "Os dados do contato são removidos da base.",
+        "As conversas deste contato são apagadas, com todas as mensagens.",
+        "As notas e as tarefas do contato também são apagadas.",
       ],
+      extra: <p className="d4-ct-kept">Os negócios ficam no funil, sem contato.</p>,
     });
     if (!ok) return;
     try {
