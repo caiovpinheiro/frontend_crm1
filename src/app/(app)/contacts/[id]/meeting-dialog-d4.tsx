@@ -31,8 +31,8 @@ function Pending({ label, why, children }: { label: string; why: string; childre
   );
 }
 
-const chip = (label: string, icon?: ReactNode) => (
-  <button key={label} type="button" className="d4-chip" disabled>
+const chip = (label: string, icon?: ReactNode, on?: boolean) => (
+  <button key={label} type="button" className="d4-chip" aria-pressed={on} disabled>
     {icon}
     <span>{label}</span>
   </button>
@@ -132,24 +132,12 @@ function MeetingForm({ onClose, contactId, contactName, companyName, deals, crea
             <D4Input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
           </D4Field>
         </div>
-        {deals.length ? (
-          <D4Field label="Negócio" optional>
-            <D4Select
-              value={dealId}
-              onValueChange={setDealId}
-              options={[{ value: NO_DEAL, label: "Sem negócio" }, ...deals.map((d) => ({ value: d.id, label: d.title }))]}
-            />
-          </D4Field>
-        ) : null}
-        <D4Field label="Notas" optional>
-          <D4Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
-        </D4Field>
-        <Pending label="Duração" why="A tarefa guarda só a data e a hora de início.">
+        <Pending label="Duração" why="A tarefa guarda só a data e a hora de início. A duração não é gravada.">
           <div className="d4-chips">{["15 min", "30 min", "45 min", "1 hora"].map((m) => chip(m))}</div>
         </Pending>
-        <Pending label="Participantes" why="A tarefa ainda não guarda participantes nem envia convite. Conflito de agenda também não é conferido.">
-          <div className="d4-chips">{chip(`${contactName} (cliente)`, <IconUser aria-hidden />)}</div>
-          <p className="d4-meta">Convite por e-mail e conflito de agenda ainda não existem.</p>
+        <Pending label="Participantes" why="A tarefa guarda o cliente e um responsável. Convidar colegas, enviar convite e conferir conflito de agenda ainda não existem.">
+          <div className="d4-chips">{chip(`${contactName} (cliente)`, <IconUser aria-hidden />, true)}</div>
+          <p className="d4-meta">O cliente fica ligado à reunião. Convidar colegas, convite por e-mail e conflito de agenda ainda não existem.</p>
         </Pending>
         <Pending label="Onde" why="A tarefa ainda não guarda o local nem cria link de reunião.">
           <div className="d4-chips">
@@ -163,6 +151,19 @@ function MeetingForm({ onClose, contactId, contactName, companyName, deals, crea
           <D4Select aria-label="Lembrete" disabled options={[{ value: "", label: "Não configurado" }]} value="" />
         </Pending>
         <Pending label="Enviar confirmação pelo WhatsApp" why="Agendar ainda não envia mensagem ao cliente." />
+        {/* Só do CRM (o protótipo não tem): depois dos blocos dele. */}
+        {deals.length ? (
+          <D4Field label="Negócio" optional>
+            <D4Select
+              value={dealId}
+              onValueChange={setDealId}
+              options={[{ value: NO_DEAL, label: "Sem negócio" }, ...deals.map((d) => ({ value: d.id, label: d.title }))]}
+            />
+          </D4Field>
+        ) : null}
+        <D4Field label="Notas" optional>
+          <D4Textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+        </D4Field>
       </form>
     </FormDialog>
   );

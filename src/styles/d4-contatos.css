@@ -265,7 +265,9 @@
 .ui-d4 .d4-mt-off { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .ui-d4 .d4-mt-off > legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 8px; padding: 0; }
 .ui-d4 .d4-mt-off:not(:has(> :not(legend))) > legend { margin-bottom: 0; }
-.ui-d4 .d4-mt-off .d4-chip { opacity: 0.6; cursor: not-allowed; }
+/* dentro da janela branca a pílula mantém o cinza dela, só apagada */
+.ui-d4 .d4-mt-off .d4-chip { background: var(--d-field); box-shadow: none; opacity: 0.6; cursor: not-allowed; }
+.ui-d4 .d4-mt-off .d4-chip[aria-pressed="true"] { background: var(--d-selected); }
 .ui-d4 .d4-mt-off > p { margin: 0; }
 
 /* ═══ Caixas de seleção de Contatos e Empresas: 20 px, canto quase reto e borda cinza (protótipo `.check` nativo) ═══

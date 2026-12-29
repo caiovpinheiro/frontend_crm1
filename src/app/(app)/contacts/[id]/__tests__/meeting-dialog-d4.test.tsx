@@ -61,6 +61,16 @@ describe("Agendar reunião", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it("ordem do protótipo e, no fim, o que só o CRM tem", async () => {
+    show(<MeetingDialogD4 open onClose={vi.fn()} contactId="ct-1" contactName="Ana" deals={[{ id: "d1", title: "Venda" }]} />);
+    await screen.findByLabelText(/Assunto/);
+    const text = document.getElementById("meeting-form")!.textContent ?? "";
+    const at = ["Assunto", "Data", "Hora", "Duração", "Participantes", "Onde", "Lembrete", "Enviar confirmação", "Negócio", "Notas"].map((l) => text.indexOf(l));
+    expect(at).not.toContain(-1);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(screen.getByRole("button", { name: "Ana (cliente)" }).getAttribute("aria-pressed")).toBe("true");
+  });
+
   it("sem assunto não grava; o que não é guardado fica desligado", async () => {
     show(<MeetingDialogD4 open onClose={vi.fn()} contactId="ct-1" contactName="Ana" deals={[]} />);
     fireEvent.change(await screen.findByLabelText(/Assunto/), { target: { value: " " } });
