@@ -7,6 +7,7 @@ import * as React from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { AgentFormContext } from "../form-context";
 import { FirstAttendanceField, nextFirstAttendance } from "../first-attendance";
 import { setPath } from "../client-page";
 import { buildPublishDiff } from "../publish-diff";
@@ -51,6 +52,16 @@ describe("primeiro atendimento", () => {
     const last = onPath.mock.calls.at(-1)![0] as { entry: Record<string, unknown> };
     expect(last).toEqual({ entry: { openingEnabled: true } });
     expect("firstAttendanceOwnership" in last.entry).toBe(false);
+  });
+
+  it("na nova interface o padrão diz o que faz, sem 'Como hoje' nem 'Como sempre'", () => {
+    render(
+      <AgentFormContext.Provider value={true}>
+        <FirstAttendanceField value={undefined} onChange={vi.fn()} />
+      </AgentFormContext.Provider>,
+    );
+    expect((screen.getByRole("combobox") as HTMLSelectElement).selectedOptions[0].textContent).toBe("Assumir só se não houver dono humano (padrão)");
+    expect(screen.queryByText(/Como hoje|Como sempre/)).toBeNull();
   });
 
   it("take_unowned existente aparece como padrão e voltar ao padrão remove", () => {

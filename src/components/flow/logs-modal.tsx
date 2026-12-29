@@ -14,6 +14,7 @@ import {
   Loader2,
   MessageSquare,
   Radio,
+  Search,
   X,
 } from "lucide-react"
 import { AttendanceLink } from "./attendance-link"
@@ -55,6 +56,15 @@ export type LogsTarget = {
 }
 
 type TabKey = LogTabKey
+
+/** Nova interface: o período é o mesmo escolhido no fluxo. */
+const PERIOD_TEXT: Record<StatsPeriod, string> = {
+  all: ", desde o começo",
+  today: " hoje",
+  yesterday: " ontem",
+  "7d": " nos últimos 7 dias",
+  "30d": " nos últimos 30 dias",
+}
 
 const STATUS_STYLE: Record<
   LogStatus,
@@ -195,7 +205,7 @@ export function LogsModal({
                 ? "Carregando registros…"
                 : query.isError
                   ? "Não foi possível carregar os registros."
-                  : `${d4 ? "Registros deste passo" : `${counts.entered.toLocaleString("pt-BR")} registro(s)`}${
+                  : `${d4 ? `Registros deste passo${PERIOD_TEXT[period]}` : `${counts.entered.toLocaleString("pt-BR")} registro(s)`}${
                       tabCount > logs.rows.length
                         ? ` · exibindo os ${logs.rows.length} mais recentes`
                         : ""
@@ -237,7 +247,7 @@ export function LogsModal({
                         d4 && "d4-count",
                       )}
                     >
-                      {t.count}
+                      {d4 ? t.count.toLocaleString("pt-BR") : t.count}
                     </span>
                     {active && (
                       <span className={cn("absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[var(--brand-primary)]", d4 && "d4-fxl-ul")} />
@@ -249,8 +259,23 @@ export function LogsModal({
 
             <div className="py-4">
               <label className="sr-only" htmlFor="automation-logs-search">
-                Buscar logs por contato, negócio, telefone ou mensagem
+                {d4 ? "Buscar registros por contato, negócio, telefone ou mensagem" : "Buscar logs por contato, negócio, telefone ou mensagem"}
               </label>
+              {d4 ? (
+                // Peça de busca comum. A lupa do InputGlass é uma classe com espaços no meio (o desenho vai
+                // dentro da própria classe), que o Tailwind não gera: ela nunca aparece, em nenhuma tela.
+                <span className="d4-search d4-fxl-search">
+                  <Search aria-hidden />
+                  <input
+                    id="automation-logs-search"
+                    type="search"
+                    value={queryText}
+                    onChange={(e) => setQueryText(e.target.value)}
+                    placeholder="Buscar contato, telefone ou mensagem"
+                    autoComplete="off"
+                  />
+                </span>
+              ) : (
               <InputGlass
                 id="automation-logs-search"
                 type="search"
@@ -260,6 +285,7 @@ export function LogsModal({
                 placeholder="Buscar evento, contato, telefone ou mensagem…"
                 autoComplete="off"
               />
+              )}
             </div>
           </header>
 

@@ -13,7 +13,7 @@ import {
   IconUserPlus,
   IconUsers,
 } from "@tabler/icons-react";
-import { IconChevronLeft, IconEye as Eye, IconEyeOff as EyeOff, IconKey as KeyRound, IconLoader2 as Loader2, IconTrash as Trash2 } from "@tabler/icons-react";
+import { IconArrowLeft, IconEye as Eye, IconEyeOff as EyeOff, IconKey as KeyRound, IconLoader2 as Loader2, IconTrash as Trash2 } from "@tabler/icons-react";
 import { useSession } from "next-auth/react";
 import * as React from "react";
 import { toast } from "sonner";
@@ -607,7 +607,7 @@ function TeamContent() {
       d4 ? (
         activeTab === 0 ? null : (
           <button type="button" className="d4-btn" data-variant="ghost" onClick={() => setActiveTab(0)}>
-            <IconChevronLeft aria-hidden />
+            <IconArrowLeft aria-hidden />
             Usuários
           </button>
         )

@@ -15,7 +15,7 @@ import {
   OUTCOME_ORDER,
   SOURCE_OPTIONS,
   dateTime,
-  money,
+  moneyD4,
   pct,
   runSourceLabel,
   type Imported,
@@ -413,7 +413,7 @@ export function RunDetailD4<F extends string>({
       : "Nenhum ponto avaliado ainda",
     summary.naoAvaliaveis > 0 ? `${summary.naoAvaliaveis} fora da conta` : null,
     summary.erros > 0 ? `${summary.erros} com falha técnica` : null,
-    run.status !== "running" ? `custo ${money(run.costUsd, 3)}` : null,
+    run.status !== "running" ? `custo ${moneyD4(run.costUsd, 3)}` : null,
   ];
   return (
     <CardD4
@@ -429,7 +429,7 @@ export function RunDetailD4<F extends string>({
             {cancel}
           </ProgressD4>
           <p className="d4-ag-hint">
-            Cada ponto leva de 10 a 40 segundos. Pode sair da tela: a comparação continua. O placar abaixo é parcial. {money(run.costUsd, 3)} até agora.
+            Cada ponto leva de 10 a 40 segundos. Pode sair da tela: a comparação continua. O placar abaixo é parcial. {moneyD4(run.costUsd, 3)} até agora.
           </p>
         </>
       ) : null}

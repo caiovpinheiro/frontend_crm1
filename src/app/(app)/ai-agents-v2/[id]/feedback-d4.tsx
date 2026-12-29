@@ -138,7 +138,7 @@ export function ReportDetailD4({
       title={`Relatório de ${dateTime(report.createdAt)}`}
       description={
         report.stats
-          ? `${report.stats.turns.toLocaleString("pt-BR")} turnos analisados · ${report.stats.candidates} com sinal de problema${report.stats.sampled ? " (os mais graves)" : ""} · custo US$ ${report.costUsd.toFixed(3)}`
+          ? `${report.stats.turns.toLocaleString("pt-BR")} turnos analisados · ${report.stats.candidates} com sinal de problema${report.stats.sampled ? " (os mais graves)" : ""} · custo US$ ${report.costUsd.toFixed(3).replace(".", ",")}`
           : undefined
       }
     >
@@ -150,7 +150,7 @@ export function ReportDetailD4({
               Interromper
             </button>
           </ProgressD4>
-          <p className="d4-ag-hint">Pode sair da tela: o relatório continua sendo gerado. US$ {report.costUsd.toFixed(3)} até agora.</p>
+          <p className="d4-ag-hint">Pode sair da tela: o relatório continua sendo gerado. US$ {report.costUsd.toFixed(3).replace(".", ",")} até agora.</p>
         </>
       ) : report.status === "error" ? (
         <p className="d4-ag-err" role="alert">

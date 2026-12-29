@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { IconChevronLeft, IconMessageCircle } from "@tabler/icons-react";
+import { IconArrowLeft, IconMessageCircle } from "@tabler/icons-react";
 
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useUserRole } from "@/hooks/use-user-role";
@@ -47,7 +47,7 @@ export function ConversationsSettingsClientPage() {
       tabs={
         d4 && activeTab === "atendentes" ? (
           <button type="button" className="d4-btn" data-variant="ghost" onClick={() => setActiveTab("configuracoes")}>
-            <IconChevronLeft aria-hidden />
+            <IconArrowLeft aria-hidden />
             Conversas
           </button>
         ) : undefined

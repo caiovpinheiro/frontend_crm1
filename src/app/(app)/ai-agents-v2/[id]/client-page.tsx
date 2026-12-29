@@ -109,6 +109,7 @@ import { MaterialAttachments } from "./material-attachments";
 import { RulesExportMenu } from "./rules-export-menu";
 import { ACTION_TYPES, CONDITIONS_WITH_VALUES, CONDITION_PLACEHOLDER, CONDITION_TYPES } from "./rules-options";
 import { RulesD4 } from "./rules-d4";
+import { newSaveTrack, useSaveOnLeave, waitLeaveSave } from "./save-on-leave";
 import { AgentStateD4, ModelKeysD4, PublishCardD4, PublishDialogD4, VersionListD4 } from "./publish-d4";
 import { ConfigReviewCard } from "./config-review";
 import { ConfigValidation, PublishBlockedDialog, RoutingMap, useConfigValidation, publishErrorText, type BreakGlassInput, type BreakGlassState } from "./config-validation";
@@ -1214,6 +1215,7 @@ export default function AIAgentV2EditPage() {
   // outra aba salvou antes, o servidor responde 409 e a tela recarrega em
   // vez de sobrescrever calada (uma alteração já foi perdida assim).
   const draftVersion = React.useRef<number | null>(null);
+  const saveTrack = React.useRef(newSaveTrack());
 
   React.useEffect(() => {
     setSection(sectionFromUrl());
@@ -1251,7 +1253,8 @@ export default function AIAgentV2EditPage() {
 
   const agentQuery = useQuery({
     queryKey: ["ai-agents-v2", id],
-    queryFn: () => fetchAgent(id),
+    // Reaberto com o salvamento da saída ainda no ar: espera ele terminar.
+    queryFn: () => waitLeaveSave(id).then(() => fetchAgent(id)),
   });
 
   const catalogsQuery = useQuery({
@@ -1285,72 +1288,84 @@ export default function AIAgentV2EditPage() {
     [markDirty],
   );
 
-  const saveDraftMutation = useMutation({
-    mutationFn: async () => {
-      if (!config) return;
-      const version = editVersion.current;
-      // Chave só vai quando está completa: o salvamento automático não pode
-      // gravar uma chave pela metade enquanto a pessoa digita.
-      const keyToSend = looksLikeOpenAiApiKey(openaiKey) ? openaiKey.trim() : undefined;
-      // Anthropic só depois da OpenAI: o motor usa a OpenAI na busca nos
-      // materiais, no áudio e na checagem, mesmo com um modelo Claude.
-      const hasOpenaiForAnthropic = Boolean(agentQuery.data?.hasOwnOpenaiKey) || Boolean(keyToSend);
-      const anthropicToSend = hasOpenaiForAnthropic && looksLikeAnthropicKey(anthropicKey) ? anthropicKey.trim() : undefined;
-      const voiceKeyToSend = looksLikeVoiceKey(voiceKey) ? voiceKey.trim() : undefined;
-      setSaving(true);
-      setSaveError(null);
-      try {
-        await updateAgentMeta(id, {
-          name,
-          active,
-          openaiApiKey: keyToSend,
-          anthropicApiKey: anthropicToSend,
-          voiceApiKey: voiceKeyToSend,
-          ...(active && confirmAnyChannel.current ? { confirmAnyChannel: true } : {}),
-        });
-        const saved = await saveDraft(id, { ...config, name }, draftVersion.current);
-        if (typeof saved.draftVersion === "number") draftVersion.current = saved.draftVersion;
-        if (keyToSend) setOpenaiKey("");
-        if (anthropicToSend) setAnthropicKey("");
-        if (voiceKeyToSend) setVoiceKey("");
-        if (editVersion.current === version) setDirty(false);
-        setSavedAt(new Date());
-        queryClient.invalidateQueries({ queryKey: ["ai-agents-v2", id] });
-      } catch (err) {
-        if (err instanceof DraftConflictError) {
-          // Outra aba/janela salvou antes: recarrega a versão do servidor e
-          // avisa; o que foi digitado aqui desde então precisa ser refeito.
-          const fresh = await queryClient.fetchQuery({ queryKey: ["ai-agents-v2", id], queryFn: () => fetchAgent(id), staleTime: 0 });
-          setConfig(mergeDefaults(fresh.config ?? {}, DEFAULT_CONFIG));
-          setName(fresh.name);
-          setActive(fresh.active);
-          draftVersion.current = typeof fresh.draftVersion === "number" ? fresh.draftVersion : null;
-          setDirty(false);
-          setSaveError("este rascunho foi alterado em outra janela ou aba. Carregamos a versão mais nova — refaça a alteração que você tinha acabado de fazer.");
-          return;
-        }
-        // O servidor não ligou: a versão publicada não tem número escolhido
-        // e faltou a confirmação. Volta o interruptor e mostra o motivo.
-        if ((err as { code?: string } | null)?.code === "ACTIVATION_NEEDS_CHANNEL") {
-          confirmAnyChannel.current = false;
-          setActive(false);
-          setSaveError(err instanceof Error ? err.message : "Escolha o número de WhatsApp antes de ligar o agente.");
-          return;
-        }
-        // Nunca publicado: ligar exige uma versão publicada. Volta o interruptor.
-        if ((err as { code?: string } | null)?.code === "ACTIVATION_NEEDS_VERSION") {
-          confirmAnyChannel.current = false;
-          setActive(false);
-          setSaveError(err instanceof Error ? err.message : "Publique uma versão antes de ligar o agente.");
-          return;
-        }
-        setSaveError(err instanceof Error ? err.message : "Erro ao salvar.");
-        throw err;
-      } finally {
-        setSaving(false);
+  const saveNow = async () => {
+    if (!config) return;
+    const version = editVersion.current;
+    let ended = () => {};
+    saveTrack.current.running = new Promise<void>((resolve) => (ended = resolve));
+    saveTrack.current.sent = version;
+    saveTrack.current.error = null;
+    // Chave só vai quando está completa: o salvamento automático não pode
+    // gravar uma chave pela metade enquanto a pessoa digita.
+    const keyToSend = looksLikeOpenAiApiKey(openaiKey) ? openaiKey.trim() : undefined;
+    // Anthropic só depois da OpenAI: o motor usa a OpenAI na busca nos
+    // materiais, no áudio e na checagem, mesmo com um modelo Claude.
+    const hasOpenaiForAnthropic = Boolean(agentQuery.data?.hasOwnOpenaiKey) || Boolean(keyToSend);
+    const anthropicToSend = hasOpenaiForAnthropic && looksLikeAnthropicKey(anthropicKey) ? anthropicKey.trim() : undefined;
+    const voiceKeyToSend = looksLikeVoiceKey(voiceKey) ? voiceKey.trim() : undefined;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await updateAgentMeta(id, {
+        name,
+        active,
+        openaiApiKey: keyToSend,
+        anthropicApiKey: anthropicToSend,
+        voiceApiKey: voiceKeyToSend,
+        ...(active && confirmAnyChannel.current ? { confirmAnyChannel: true } : {}),
+      });
+      const saved = await saveDraft(id, { ...config, name }, draftVersion.current);
+      if (typeof saved.draftVersion === "number") draftVersion.current = saved.draftVersion;
+      if (keyToSend) setOpenaiKey("");
+      if (anthropicToSend) setAnthropicKey("");
+      if (voiceKeyToSend) setVoiceKey("");
+      if (editVersion.current === version) setDirty(false);
+      setSavedAt(new Date());
+      queryClient.invalidateQueries({ queryKey: ["ai-agents-v2", id] });
+    } catch (err) {
+      saveTrack.current.error = err;
+      // Quem já saiu do editor não vê esta tela: o aviso é do `useSaveOnLeave`.
+      if (saveTrack.current.left) throw err;
+      if (err instanceof DraftConflictError) {
+        // Outra aba/janela salvou antes: recarrega a versão do servidor e
+        // avisa; o que foi digitado aqui desde então precisa ser refeito.
+        const fresh = await queryClient.fetchQuery({ queryKey: ["ai-agents-v2", id], queryFn: () => fetchAgent(id), staleTime: 0 });
+        setConfig(mergeDefaults(fresh.config ?? {}, DEFAULT_CONFIG));
+        setName(fresh.name);
+        setActive(fresh.active);
+        draftVersion.current = typeof fresh.draftVersion === "number" ? fresh.draftVersion : null;
+        setDirty(false);
+        setSaveError("este rascunho foi alterado em outra janela ou aba. Carregamos a versão mais nova — refaça a alteração que você tinha acabado de fazer.");
+        return;
       }
-    },
+      // O servidor não ligou: a versão publicada não tem número escolhido
+      // e faltou a confirmação. Volta o interruptor e mostra o motivo.
+      if ((err as { code?: string } | null)?.code === "ACTIVATION_NEEDS_CHANNEL") {
+        confirmAnyChannel.current = false;
+        setActive(false);
+        setSaveError(err instanceof Error ? err.message : "Escolha o número de WhatsApp antes de ligar o agente.");
+        return;
+      }
+      // Nunca publicado: ligar exige uma versão publicada. Volta o interruptor.
+      if ((err as { code?: string } | null)?.code === "ACTIVATION_NEEDS_VERSION") {
+        confirmAnyChannel.current = false;
+        setActive(false);
+        setSaveError(err instanceof Error ? err.message : "Publique uma versão antes de ligar o agente.");
+        return;
+      }
+      setSaveError(err instanceof Error ? err.message : "Erro ao salvar.");
+      throw err;
+    } finally {
+      setSaving(false);
+      saveTrack.current.running = null;
+      ended();
+    }
+  };
+  const saveDraftMutation = useMutation({
+    // Parado sem internet e a tela já saiu: a saída já mandou (ou avisou).
+    mutationFn: async () => (saveTrack.current.left ? undefined : saveNow()),
   });
+  useSaveOnLeave({ enabled: d4, agentId: id, agentName: name, dirty, editVersion, track: saveTrack, save: saveNow, queryClient });
 
   // Ligar com a versão publicada sem número: ele assumiria as conversas novas
   // de qualquer número sem agente próprio. Só liga depois de confirmar.
@@ -2707,12 +2722,15 @@ function StepStart({
               ao lado, não precisa escolher.
             </p>
           )}
+          {d4 && channelIds.length > 0 ? (
+            <p className="d4-ag-hint">Só as conversas destes números chegam direto a ele. Para testar aqui ao lado, não precisa de número.</p>
+          ) : null}
         </Field>
         <Field label="Fase de teste: responder só para estes números" hint="Deixe vazio para atender todo mundo.">
           <ChipInput
             values={allowedPhoneNumbers.map(String)}
             onChange={(v) => onChange("allowedPhoneNumbers", v)}
-            placeholder="11999999999"
+            placeholder={d4 ? "Ex.: +55 31 99999-0000" : "11999999999"}
           />
         </Field>
       </SectionCard>
@@ -4464,7 +4482,7 @@ function StepMaterials({
               rows={items.map((d) => ({
                 id: d.id,
                 title: d.title,
-                meta: `${formatFileSize(d.sizeBytes)} · enviado em ${formatDate(d.createdAt)}`,
+                meta: `${formatFileSize(d.sizeBytes).replace(".", ",")} · enviado em ${formatDate(d.createdAt)}`,
                 status: d.status,
                 chunks: d.chunkCount ?? 0,
                 error: d.errorMessage,
@@ -8995,8 +9013,8 @@ function SpendingCapCard({
   /** Modelo escolhido: avisa quando o preço é desconhecido ou informado pela organização. */
   model?: CatalogModelOption;
 }) {
-  const costNotice = modelCostNotice(model);
   const d4 = useAgentFormD4();
+  const costNotice = modelCostNotice(model, d4);
   const cap = (getPath(config, "costCap", null) as { maxUsdPerDay?: number; maxUsdPerMonth?: number } | null) ?? null;
   const tokens = Number(getPath(config, "dailyTokenCap", 0) ?? 0);
   const setCap = (key: "maxUsdPerDay" | "maxUsdPerMonth", raw: string) => {
