@@ -465,6 +465,8 @@
 .ui-d4 .d4-cj-qroff { width: 64px; height: 64px; color: var(--muted-foreground); opacity: 0.5; }
 .ui-d4 .d4-cj-qrwait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; margin: 0; padding: 12px; text-align: center; color: var(--foreground); font: var(--d-type-label); }
 .ui-d4 .d4-cj-qrwait > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-cj-qrread { display: inline-flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.ui-d4 .d4-cj-qrread > .d4-badge { flex: none; }
 .ui-d4 .d4-btn.d4-cj-qrbtn:disabled { opacity: 0.5; cursor: not-allowed; }
 .ui-d4 .d4-cj-qrsteps { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; color: var(--foreground); font: var(--d-type-body); }
 .ui-d4 .d4-cj-qrsteps > li { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }

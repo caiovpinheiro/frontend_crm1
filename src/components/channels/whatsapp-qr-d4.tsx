@@ -1,8 +1,9 @@
 "use client";
 
-import { IconCircleCheck, IconClock, IconLoader2, IconQrcode, IconRefresh } from "@tabler/icons-react";
+import { IconCheck, IconCircleCheck, IconClock, IconLoader2, IconQrcode, IconRefresh } from "@tabler/icons-react";
 
 import { D4Callout } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { formatPhoneText } from "@/components/crm/d4";
 
@@ -13,6 +14,8 @@ import type { ApiChannel } from "./types";
  * Só desenha: a busca do código, a conferência do status e o pedido de um código novo
  * são os do `WhatsappQrModal`.
  */
+const READ_PENDING = "Não precisa avisar: a janela percebe sozinha quando o celular conecta.";
+
 export function WhatsappQrD4({
   channel,
   open,
@@ -68,6 +71,14 @@ export function WhatsappQrD4({
             <button type="button" className="d4-btn" data-variant="ghost" onClick={() => onOpenChange(false)}>
               Cancelar
             </button>
+            {/* Do protótipo, só à vista: a janela confere sozinha, como sempre. */}
+            <span className="d4-cj-qrread">
+              <D4PendingBadge title={READ_PENDING} />
+              <button type="button" className="d4-btn d4-btn-primary d4-cj-qrbtn" disabled title={READ_PENDING}>
+                <IconCheck aria-hidden />
+                Já li o código
+              </button>
+            </span>
           </>
         )
       }

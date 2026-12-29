@@ -52,6 +52,17 @@ it("mostra o canal, o número e o código; não pede código novo com o atual va
   expect(calls.filter((c) => c.startsWith("POST"))).toEqual([]);
 });
 
+it("Já li o código fica à vista, desligado e com o selo: clicar não chama nada", async () => {
+  setup();
+  await screen.findByAltText("QR Code para conectar Vendas");
+  const before = calls.length;
+  expect(btn("Já li o código").disabled).toBe(true);
+  expect(screen.getByText("Dado pendente")).toBeTruthy();
+  fireEvent.click(btn("Já li o código"));
+  await new Promise((r) => setTimeout(r, 30));
+  expect(calls).toHaveLength(before);
+});
+
 it("a janela percebe sozinha que conectou", async () => {
   h.status = "CONNECTED";
   setup();
@@ -71,4 +82,5 @@ it("clássica: a janela de sempre", () => {
   h.d4 = false;
   setup();
   expect(screen.getByText("Escaneie o QR Code com WhatsApp")).toBeTruthy();
+  expect(screen.queryByText("Já li o código")).toBeNull();
 });
