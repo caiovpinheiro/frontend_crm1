@@ -5,7 +5,7 @@
  * Só apresentação: a escolha, a chamada e o fechamento ficam no `TransferPopover`.
  */
 
-import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { IconArrowsShuffle, IconBuilding, IconCheck, IconLock } from "@tabler/icons-react";
@@ -102,6 +102,14 @@ export function TransferDialogD4({
   const [mode, setMode] = useState<"person" | "dept">("person");
   const [deptFilter, setDeptFilter] = useState("");
   const noteId = useId();
+  // O botão desliga enquanto envia e o foco cai no corpo; se der erro, volta para ele.
+  const wasPending = useRef(false);
+  useEffect(() => {
+    if (wasPending.current && !pending && document.activeElement?.closest("dialog") == null) {
+      document.querySelector<HTMLElement>(".d4-xfd-panel .d4-jan-go")?.focus();
+    }
+    wasPending.current = pending;
+  }, [pending]);
   const { data: session } = useSession();
   const myId = (session?.user as { id?: string } | undefined)?.id ?? null;
 
@@ -178,7 +186,7 @@ export function TransferDialogD4({
               picked={agentId}
               disabled={pending}
               onPick={onAgent}
-              empty={loadingUsers ? "Carregando…" : "Ninguém encontrado."}
+              empty={loadingUsers ? "Carregando…" : userFilter.trim() ? `Ninguém encontrado para “${userFilter.trim()}”.` : "Ninguém encontrado."}
               rows={
                 loadingUsers
                   ? []
@@ -273,6 +281,7 @@ export function TransferDialogD4({
           {mode === "person" ? (
             <D4Field label="Departamento (opcional)">
               <D4Select
+                title="Departamento"
                 disabled={pending || loadingDepts}
                 value={deptId ?? ""}
                 onValueChange={(v) => onDept(v || null)}

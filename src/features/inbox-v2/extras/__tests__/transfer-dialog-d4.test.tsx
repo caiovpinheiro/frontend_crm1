@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   transfer: vi.fn(),
+  pending: false,
   users: [
     { id: "u1", name: "Thiago Souza", email: "t@x", agentStatus: { status: "OFFLINE" }, systemOnline: false },
     { id: "u2", name: "Rafael Lima", email: "r@x", systemOnline: true },
@@ -24,7 +25,7 @@ vi.mock("@/components/auth/require-permission", () => ({
 }));
 vi.mock("@/features/inbox-v2/hooks", () => ({
   useTeamUsers: () => ({ data: h.users, isLoading: false }),
-  useTransferConversation: () => ({ mutate: h.transfer, isPending: false }),
+  useTransferConversation: () => ({ mutate: h.transfer, isPending: h.pending }),
 }));
 vi.mock("@/features/conversations-settings/hooks/use-departments", () => ({
   useDepartments: () => ({
@@ -53,6 +54,7 @@ function setD4(on: boolean) {
 beforeEach(() => {
   setD4(true);
   h.transfer.mockReset();
+  h.pending = false;
 });
 afterEach(() => {
   cleanup();
@@ -154,6 +156,19 @@ describe("Janela Transferir conversa (D4)", () => {
     const why = [...dialog().querySelectorAll('[data-d4-tone="warning"][title]')].map((b) => b.getAttribute("title"));
     expect(why).toHaveLength(3);
     expect(why.join(" ")).toContain("Nenhuma mensagem é enviada");
+  });
+
+  it("depois de um erro o foco volta ao botão de confirmar", () => {
+    const r = openFromMenu();
+    const again = () => r.rerender(<TransferPopover {...props} hideTrigger openRequest={1} />);
+    fireEvent.click(radio(/Rafael Lima/));
+    h.pending = true;
+    again();
+    expect(go().disabled).toBe(true);
+    (document.activeElement as HTMLElement | null)?.blur();
+    h.pending = false;
+    again();
+    expect(document.activeElement).toBe(go());
   });
 
   it("Cancelar fecha sem chamar nada", () => {
