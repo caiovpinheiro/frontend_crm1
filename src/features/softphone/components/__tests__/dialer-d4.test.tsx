@@ -31,7 +31,8 @@ const ui = () => (
 async function openDialer() {
   const view = render(ui());
   fireEvent.click(screen.getByRole("button", { name: "Discar" }));
-  const input = await screen.findByLabelText<HTMLInputElement>("Nome ou número");
+  // por papel: só aparece depois que o <dialog> abre de verdade (um quadro depois)
+  const input = await screen.findByRole<HTMLInputElement>("textbox", { name: "Nome ou número" });
   return { ...view, input };
 }
 const callButton = () => screen.getByRole<HTMLButtonElement>("button", { name: /^Ligar|^Ligando/ });
@@ -112,6 +113,7 @@ describe("DialButtonD4", () => {
     expect(screen.getByRole<HTMLButtonElement>("button", { name: /Ana Sem Fone/ }).disabled).toBe(true);
     fireEvent.click(row);
     expect(screen.getByText("Selecionado")).toBeTruthy();
+    expect(input.value).toBe("+55 (11) 98765-4321");
     expect(document.activeElement).toBe(callButton());
     fireEvent.click(callButton());
     expect(phone.dial).toHaveBeenCalledWith("+5511987654321", { contactId: "c1" });

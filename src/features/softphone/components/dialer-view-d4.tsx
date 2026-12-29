@@ -65,7 +65,7 @@ export function DialerViewD4({ extension, blocked, pending, recents, matches, se
   };
   const pick = (p: DialPerson) => {
     setPicked(p);
-    setValue(p.name);
+    setValue(p.number?.display ?? "");
     setInvalid(false);
     callRef.current?.focus();
   };
@@ -109,7 +109,17 @@ export function DialerViewD4({ extension, blocked, pending, recents, matches, se
               aria-describedby={`${id}-msg`}
               onChange={(e) => change(e.target.value)}
             />
-            <button type="button" className="d4-btn d4-cl-back" data-variant="icon" aria-label="Apagar último dígito" disabled={!value} onClick={() => change(value.slice(0, -1))}>
+            <button
+              type="button"
+              className="d4-btn d4-cl-back"
+              data-variant="icon"
+              aria-label="Apagar último dígito"
+              disabled={!value}
+              onClick={() => {
+                change(value.slice(0, -1));
+                inputRef.current?.focus();
+              }}
+            >
               <IconArrowLeft aria-hidden />
             </button>
           </div>
@@ -119,10 +129,10 @@ export function DialerViewD4({ extension, blocked, pending, recents, matches, se
                 <IconAlertCircle aria-hidden />
                 <span>{NUMBER_ERROR}</span>
               </p>
-            ) : target ? (
+            ) : typed ? (
               <p className="d4-fld-hint d4-cl-num">
-                Vai ligar para <strong>{target.display}</strong>
-                {person && !picked ? ` · ${person.name}` : ""}
+                Vai ligar para <strong>{typed.display}</strong>
+                {person ? ` · ${person.name}` : ""}
               </p>
             ) : null}
           </div>
@@ -141,7 +151,7 @@ export function DialerViewD4({ extension, blocked, pending, recents, matches, se
             <People label="Recentes" people={recents} onPick={pick} />
           )}
         </div>
-        <KeypadD4 onKey={(k) => change((picked ? "" : value) + k)} />
+        <KeypadD4 onKey={(k) => change(value + k)} />
         <DialogFooter>
           <button type="button" className="d4-btn" data-d4-role="cancel" onClick={cancel}>
             Cancelar
