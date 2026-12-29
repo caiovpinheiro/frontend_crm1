@@ -64,7 +64,7 @@
   .ui-d4 .d4-xfd-q { flex-basis: 100%; }
   /* Selo e carga embaixo do nome; o visto continua na primeira linha, à direita. */
   .ui-d4 .d4-xfd-mark { order: 1; }
-  .ui-d4 .d4-xfd-end { order: 2; flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px 10px; padding-left: 56px; }
+  .ui-d4 .d4-xfd-end { order: 2; flex: 1 1 100%; align-items: flex-start; gap: 6px; padding-left: 56px; }
   .ui-d4 .d4-xfd-load { flex-direction: row; align-items: center; gap: 8px; }
   .ui-d4 .d4-xfd-q > .d4-jan-search > input,
   .ui-d4 .d4-xfd-field > textarea { font-size: 1rem; }
