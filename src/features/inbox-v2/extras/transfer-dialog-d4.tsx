@@ -312,7 +312,7 @@ export function TransferDialogD4({
 
 type RadioRow = { id: string; icon: ReactNode; name: string; meta?: string; end?: ReactNode };
 
-/** Lista de escolha única: bolinha à esquerda, setas andam e escolhem. */
+/** Lista de escolha única: visto à direita na linha escolhida, setas andam e escolhem. */
 function RadioList({
   rows,
   picked,
@@ -361,15 +361,15 @@ function RadioList({
           className="d4-xfd-opt"
           onClick={() => onPick(r.id)}
         >
-          <span className="d4-xfd-mark" aria-hidden>
-            <IconCheck />
-          </span>
           {r.icon}
           <span className="d4-xfd-t">
             <b>{r.name}</b>
             {r.meta ? <span>{r.meta}</span> : null}
           </span>
           {r.end}
+          <span className="d4-xfd-mark" aria-hidden>
+            <IconCheck />
+          </span>
         </button>
       ))}
     </div>

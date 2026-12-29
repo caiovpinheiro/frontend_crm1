@@ -12,14 +12,13 @@
 
 .ui-d4 .d4-xfd-list { display: flex; flex: none; flex-direction: column; gap: 6px; max-height: min(320px, 40dvh); padding: 2px; overflow-y: auto; overscroll-behavior: contain; }
 .ui-d4 .d4-xfd-opt { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: 100%; min-height: 64px; padding: 12px 14px; border: 0; border-radius: 12px; background: transparent; color: var(--foreground); font: var(--d-type-body); text-align: left; cursor: pointer; }
-.ui-d4 .d4-xfd-opt:hover:not(:disabled) { background: var(--d-field); }
+.ui-d4 .d4-xfd-opt:hover:not(:disabled):not([aria-checked="true"]) { background: var(--d-chrome-hover, var(--d-field)); }
 .ui-d4 .d4-xfd-opt[aria-checked="true"] { background: var(--d-selected); outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
 .ui-d4 .d4-xfd-opt:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
 .ui-d4 .d4-xfd-opt:disabled { cursor: default; opacity: 0.6; }
-.ui-d4 .d4-xfd-mark { display: inline-grid; flex: none; place-items: center; width: 20px; height: 20px; border: 2px solid var(--border-control-hover); border-radius: 50%; color: var(--primary-foreground); }
-.ui-d4 .d4-xfd-mark > svg { width: 14px; height: 14px; opacity: 0; }
-.ui-d4 .d4-xfd-opt[aria-checked="true"] > .d4-xfd-mark { border-color: var(--primary); background: var(--primary); }
-.ui-d4 .d4-xfd-opt[aria-checked="true"] > .d4-xfd-mark > svg { opacity: 1; }
+.ui-d4 .d4-xfd-mark { display: inline-grid; flex: none; place-items: center; width: 22px; height: 22px; color: var(--primary-text, var(--primary)); visibility: hidden; }
+.ui-d4 .d4-xfd-mark > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-xfd-opt[aria-checked="true"] > .d4-xfd-mark { visibility: visible; }
 .ui-d4 .d4-xfd-t { display: grid; flex: 1 1 120px; gap: 2px; min-width: 0; }
 .ui-d4 .d4-xfd-t > b { font: 600 0.875rem/1.25rem var(--font-sans); overflow-wrap: anywhere; }
 .ui-d4 .d4-xfd-t > span { color: var(--muted-foreground); font: var(--d-type-meta); }
