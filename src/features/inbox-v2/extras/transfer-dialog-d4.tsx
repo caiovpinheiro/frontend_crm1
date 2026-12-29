@@ -8,7 +8,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { IconArrowsShuffle, IconBuilding, IconCheck, IconLock, IconUser, IconUsersGroup } from "@tabler/icons-react";
+import { IconArrowsShuffle, IconBuilding, IconCheck, IconCircleCheck, IconClock, IconLock, IconMoon, IconUser, IconUsersGroup } from "@tabler/icons-react";
 
 import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { D4Callout } from "@/components/crm/d4/d4-callout";
@@ -29,20 +29,21 @@ import {
 } from "@/components/ui/dialog";
 import type { Department } from "@/features/conversations-settings/hooks/use-departments";
 import type { TeamUser } from "@/features/inbox-v2/api";
+import { ACCESS_ROLE_LABEL } from "@/lib/access-role-label";
 import { findCachedConversationRow } from "@/features/inbox-v2/hooks/apply-outbound-inbox-card";
 
 import { DealOwnerScopeChoice } from "./deal-owner-scope-choice";
 
 /** `GET /api/users` também manda a disponibilidade na Distribuição (quando vem). */
-type PickUser = TeamUser & { agentStatus?: { status?: string | null } | null };
+type PickUser = TeamUser & { role?: string | null; agentStatus?: { status?: string | null } | null };
 /** `GET /api/settings/departments` só manda as contagens para gestor e administrador. */
 type PickDepartment = Department & { _count?: { conversations?: number; members?: number } };
 
-const STATUS: Record<string, { tone: string; label: string }> = {
-  ONLINE: { tone: "success", label: "Online" },
-  AWAY: { tone: "warning", label: "Ausente" },
-  OFFLINE: { tone: "neutral", label: "Offline" },
-};
+const STATUS = {
+  ONLINE: { tone: "success", label: "Online", Icon: IconCircleCheck, dot: "online" },
+  AWAY: { tone: "warning", label: "Ausente", Icon: IconClock, dot: "away" },
+  OFFLINE: { tone: "neutral", label: "Offline", Icon: IconMoon, dot: "offline" },
+} as const;
 
 export interface TransferDialogD4Props {
   conversationId: string | null;
@@ -113,6 +114,10 @@ export function TransferDialogD4({
     : null;
   const today = currentAssigneeId ? (currentName ? `hoje com ${currentName}` : null) : "hoje com ninguém";
 
+  // O responsável de hoje vem no topo da lista (apagado, mas pode ser escolhido).
+  const currentFirst = [...filteredUsers].sort(
+    (a, b) => Number(b.id === currentAssigneeId) - Number(a.id === currentAssigneeId),
+  );
   const agent = users.find((u) => u.id === agentId) ?? null;
   const dept = departments.find((d) => d.id === deptId) ?? null;
   const agentState = agent?.agentStatus?.status ?? null;
@@ -183,20 +188,39 @@ export function TransferDialogD4({
               rows={
                 loadingUsers
                   ? []
-                  : filteredUsers.map((u) => {
+                  : currentFirst.map((u) => {
                       const name = u.name ?? u.email ?? "—";
-                      const state = STATUS[u.agentStatus?.status ?? ""];
+                      const state = STATUS[u.agentStatus?.status as keyof typeof STATUS];
+                      const current = u.id === currentAssigneeId;
+                      // Presença de uso do CRM: na dica do selo (e no texto do leitor de tela).
+                      const presence = describeSystemPresence({ systemOnline: u.systemOnline, lastSeenAt: u.lastSeenAt });
                       return {
                         id: u.id,
-                        icon: <D4Avatar name={name} imageUrl={u.avatarUrl} size="sm" srLabel={false} />,
+                        current,
+                        icon: <D4Avatar name={name} imageUrl={u.avatarUrl} size="md" presence={state?.dot} srLabel={false} />,
                         name: u.id === myId ? `${name} (você)` : name,
-                        meta: describeSystemPresence({ systemOnline: u.systemOnline, lastSeenAt: u.lastSeenAt }),
-                        end:
-                          u.id === currentAssigneeId ? (
-                            <span className="d4-badge" data-d4-tone="info">Responsável atual</span>
-                          ) : state ? (
-                            <span className="d4-badge" data-d4-tone={state.tone}>{state.label}</span>
-                          ) : null,
+                        meta: ACCESS_ROLE_LABEL[u.role ?? ""] ?? u.role ?? "—",
+                        end: (
+                          <>
+                            {current ? (
+                              <span className="d4-badge" data-d4-tone="info" title={presence}>
+                                <IconUser aria-hidden />
+                                Responsável atual
+                              </span>
+                            ) : state ? (
+                              <span className="d4-badge" data-d4-tone={state.tone} title={presence}>
+                                <state.Icon aria-hidden />
+                                {state.label}
+                              </span>
+                            ) : null}
+                            <span className="d4-sr">{presence}</span>
+                            {/* Lugar da carga do protótipo: o dado ainda não vem (selo no rótulo de cima). */}
+                            <span className="d4-xfd-load" aria-hidden>
+                              <span>—</span>
+                              <span className="d4-xfd-meter" />
+                            </span>
+                          </>
+                        ),
                       };
                     })
               }
@@ -304,7 +328,7 @@ export function TransferDialogD4({
   );
 }
 
-type RadioRow = { id: string; icon: ReactNode; name: string; meta?: string; end?: ReactNode };
+type RadioRow = { id: string; current?: boolean; icon: ReactNode; name: string; meta?: string; end?: ReactNode };
 
 /** Lista de escolha única: visto à direita na linha escolhida, setas andam e escolhem. */
 function RadioList({
@@ -353,6 +377,7 @@ function RadioList({
           tabIndex={r.id === tabId ? 0 : -1}
           disabled={disabled}
           className="d4-xfd-opt"
+          data-current={r.current || undefined}
           onClick={() => onPick(r.id)}
         >
           {r.icon}
@@ -360,7 +385,7 @@ function RadioList({
             <b>{r.name}</b>
             {r.meta ? <span>{r.meta}</span> : null}
           </span>
-          {r.end}
+          {r.end ? <span className="d4-xfd-end">{r.end}</span> : null}
           <span className="d4-xfd-mark" aria-hidden>
             <IconCheck />
           </span>

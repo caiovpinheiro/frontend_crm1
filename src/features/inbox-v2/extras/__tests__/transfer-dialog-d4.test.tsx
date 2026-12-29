@@ -13,7 +13,7 @@ const h = vi.hoisted(() => ({
   pending: false,
   users: [
     { id: "u1", name: "Thiago Souza", email: "t@x", agentStatus: { status: "OFFLINE" }, systemOnline: false },
-    { id: "u2", name: "Rafael Lima", email: "r@x", systemOnline: true },
+    { id: "u2", name: "Rafael Lima", email: "r@x", role: "MANAGER", systemOnline: true },
   ],
 }));
 
@@ -99,6 +99,16 @@ describe("Janela Transferir conversa (D4)", () => {
     expect(radio(/Rafael Lima \(você\)/).getAttribute("aria-checked")).toBe("false");
     expect(radio(/Thiago Souza/).textContent).toContain("Responsável atual");
     expect(inDialog().getByRole("searchbox", { ...q, name: "Buscar pessoa" }).hasAttribute("data-autofocus")).toBe(true);
+  });
+
+  it("linha de pessoa: responsável primeiro, papel sob o nome, presença na dica do selo e carga sem número", () => {
+    openFromMenu();
+    const [first, second] = inDialog().getAllByRole("radio", q);
+    expect(first.textContent).toContain("Thiago Souza");
+    expect(first.querySelector('[data-d4-tone="info"]')!.getAttribute("title")).toBe("Nunca acessou");
+    expect(second.querySelector("b + span")!.textContent).toBe("Gerente");
+    expect(first.querySelector("b + span")!.textContent).toBe("—");
+    expect(second.querySelector(".d4-xfd-load")!.textContent).toBe("—");
   });
 
   it("pessoa: mesma chamada da clássica e o nome do escolhido vai no rótulo do botão", () => {
