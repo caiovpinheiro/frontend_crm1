@@ -117,10 +117,6 @@
 .ui-d4 .d4-k1-sg-n { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 0; }
 .ui-d4 .d4-k1-sg-n > strong { font: var(--d-type-kpi); letter-spacing: var(--d-tracking-display); }
 .ui-d4 .d4-k1-sg-count .d4-k1-sg-meta { margin: 0; }
-.ui-d4 .d4-k1-sg-sample { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 0; }
-.ui-d4 .d4-k1-sg-avs { display: inline-flex; }
-.ui-d4 .d4-k1-sg-avs > .d4-avatar { box-shadow: 0 0 0 2px var(--d-band); }
-.ui-d4 .d4-k1-sg-avs > .d4-avatar + .d4-avatar { margin-left: -8px; }
 .ui-d4 .d4-k1-sg-err { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--status-danger-fg); font: var(--d-type-meta); }
 .ui-d4 .d4-k1-sg-err > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-k1-sg-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; width: 100%; }

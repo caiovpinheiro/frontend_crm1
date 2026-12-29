@@ -56,7 +56,10 @@ describe("SegmentsD4", () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(screen.queryByText(/Marina/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Prévia" }));
-    expect(await screen.findByText("12")).toBeTruthy();
+    // Produção (campaigns-segments.tsx:331-333): só "12 contatos"; a API manda nomes, a tela não mostra.
+    const total = await screen.findByText("12");
+    expect(total.closest(".d4-k1-sg-count")?.textContent).toBe("Prévia12contatos");
+    expect(screen.queryByText(/Marina|Por exemplo/)).toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(new URL(url, "http://x").pathname).toBe("/api/campaigns/preview");

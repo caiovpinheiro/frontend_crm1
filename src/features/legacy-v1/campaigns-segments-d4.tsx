@@ -3,7 +3,7 @@
 /**
  * Campanhas › Segmentos na nova interface (D4) — protótipo d4-m2.js (`vSegments`): cabeçalho com
  * "Campanhas" para voltar e "Novo segmento"; à esquerda os segmentos salvos;
- * à direita o editor (nome, "Contatos que atendem a", condições, contagem com amostra e o rodapé
+ * à direita o editor (nome, "Contatos que atendem a", condições, contagem e o rodapé
  * Excluir · Descartar · Usar em campanha · Salvar segmento). Excluir pede confirmação (modelo 2).
  *
  * As gravações são as da clássica (`/api/segments`, POST, PUT e DELETE) e a contagem é a prévia de
@@ -27,7 +27,6 @@ import {
 } from "@tabler/icons-react";
 
 import {
-  D4Avatar,
   D4Badge,
   D4Field,
   D4Input,
@@ -104,14 +103,7 @@ function filtersOf(conds: Cond[], base: SegmentFiltersD4): SegmentFiltersD4 {
   return f;
 }
 
-/** Resumo das condições ("Estágio de vida é Cliente · Tags: VIP"), estágio em português. */
-function condText(f: SegmentFiltersD4, tags: { id: string; name: string }[]): string {
-  const { lifecycleStage, ...rest } = f;
-  const stage = typeof lifecycleStage === "string" ? STAGES.find((s) => s.value === lifecycleStage)?.label ?? lifecycleStage : "";
-  return [stage ? `Estágio de vida é ${stage}` : "", describeFilters(rest, { tags })].filter(Boolean).join(" · ");
-}
-
-async function previewCount(filters: SegmentFiltersD4): Promise<{ count: number; sample: { id: string; name: string | null }[] }> {
+async function previewCount(filters: SegmentFiltersD4): Promise<number> {
   const res = await fetch(apiUrl("/api/campaigns/preview"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -119,7 +111,7 @@ async function previewCount(filters: SegmentFiltersD4): Promise<{ count: number;
   });
   if (!res.ok) throw new Error("Não foi possível contar os contatos.");
   const data = await res.json();
-  return { count: Number(data.count ?? 0), sample: Array.isArray(data.sample) ? data.sample : [] };
+  return Number(data.count ?? 0);
 }
 
 const fmt = (n: number) => n.toLocaleString("pt-BR");
@@ -318,19 +310,17 @@ function SegmentEditor({
   const filters = React.useMemo(() => filtersOf(conds, base), [conds, base]);
   const dirty = name !== (seg?.name ?? "") || JSON.stringify(filters) !== JSON.stringify(seg ? filtersOf(initial, base) : {});
   // Como na interface atual: a contagem só sai no clique em "Prévia" e fica na tela até o próximo clique.
-  const [counted, setCounted] = React.useState<{ count: number; sample: { id: string; name: string | null }[]; text: string; key: string } | null>(null);
+  const [counted, setCounted] = React.useState<{ count: number; key: string } | null>(null);
   const [counting, setCounting] = React.useState(false);
   const [countErr, setCountErr] = React.useState(false);
   const used = new Set(conds.map((c) => c.k));
   const free = FIELDS.find((f) => !used.has(f.k));
   const n = counted?.count ?? null;
-  const sample = counted?.sample ?? [];
   const loadPreview = async () => {
     setCounting(true);
     setCountErr(false);
     try {
-      const r = await previewCount(filters);
-      setCounted({ ...r, text: condText(filters, tags), key: JSON.stringify(filters) });
+      setCounted({ count: await previewCount(filters), key: JSON.stringify(filters) });
     } catch {
       setCounted(null);
       setCountErr(true);
@@ -510,7 +500,7 @@ function SegmentEditor({
           Adicionar condição
         </button>
       </div>
-      <div className="d4-k1-sg-count">
+      <div className="d4-k1-sg-count" role="status" aria-live="polite">
         <div className="d4-k1-sg-n">
           <button type="button" className="d4-btn d4-k1-sbtn" disabled={counting} onClick={() => void loadPreview()}>
             <IconSearch aria-hidden />
@@ -523,27 +513,8 @@ function SegmentEditor({
             </>
           ) : null}
         </div>
-        <p className="d4-k1-sg-meta" role="status" aria-live="polite">
-          {countErr
-            ? "Não foi possível contar os contatos agora."
-            : n == null
-              ? "Clique em Prévia para contar os contatos."
-              : n === 0
-                ? "Nenhum contato atende a estas condições. Afrouxe um filtro."
-                : counted?.text || "Todos os contatos"}
-        </p>
-        {sample.length ? (
-          <p className="d4-k1-sg-sample">
-            <span className="d4-k1-sg-avs">
-              {sample.slice(0, 5).map((ct) => (
-                <D4Avatar key={ct.id} size="sm" name={ct.name ?? "Contato"} seed={ct.id} srLabel={false} />
-              ))}
-            </span>
-            <span className="d4-k1-sg-meta">
-              Por exemplo: {sample.slice(0, 3).map((ct) => ct.name ?? "Contato").join(", ")}
-              {sample.length > 3 ? " e outros" : ""}
-            </span>
-          </p>
+        {countErr || n == null ? (
+          <p className="d4-k1-sg-meta">{countErr ? "Não foi possível contar os contatos agora." : "Clique em Prévia para contar os contatos."}</p>
         ) : null}
       </div>
       {saveErr ? (
