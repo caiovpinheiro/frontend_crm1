@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { D4Badge, type D4Tone, D4Field, D4Input } from "@/components/crm/d4";
+import { D4Badge, D4Field, D4Input, formatPhoneText, type D4Tone } from "@/components/crm/d4";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4CfgAffected } from "@/components/crm/d4/d4-config-j2";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
@@ -141,7 +141,7 @@ function ChannelConfigHeadD4({ channel }: { channel: ApiChannel }) {
       <DialogTitle>Configurar {channel.name}</DialogTitle>
       <DialogDescription>
         {TYPE_LABEL[channel.type] ?? channel.type}
-        {channel.phoneNumber ? ` · ${channel.phoneNumber}` : ""}
+        {channel.phoneNumber ? ` · ${formatPhoneText(channel.phoneNumber) ?? channel.phoneNumber}` : ""}
       </DialogDescription>
     </DialogHeader>
   );
