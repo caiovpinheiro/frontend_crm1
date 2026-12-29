@@ -73,6 +73,10 @@ describe("D4BootSkeleton", () => {
       .map((f) => [f, readFileSync(join(app, f), "utf8")] as const)
       .filter(([, src]) => src.includes("<Suspense"));
     expect(pages.length).toBeGreaterThan(20);
-    expect(pages.filter(([, src]) => !/<Suspense[^>]*>\s*<D4BootSkeleton \/>/.test(src)).map(([f]) => f)).toEqual([]);
+    // Página e layout não podem importar o mesmo componente de cliente (erro de
+    // hidratação #418): ver d4-boot-skeleton-page.tsx.
+    expect(pages.filter(([, src]) => src.includes('/d4-boot-skeleton"')).map(([f]) => f)).toEqual([]);
+    expect(readFileSync(join(app, "layout.tsx"), "utf8")).not.toContain("d4-boot-skeleton-page");
+    expect(pages.filter(([, src]) => !/<Suspense[^>]*>\s*<D4BootSkeletonPage \/>/.test(src)).map(([f]) => f)).toEqual([]);
   });
 });

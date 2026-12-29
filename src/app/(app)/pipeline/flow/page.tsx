@@ -5,7 +5,7 @@
 
 import { Suspense } from "react";
 
-import { D4BootSkeleton } from "@/components/crm/d4/d4-boot-skeleton";
+import { D4BootSkeletonPage } from "@/components/crm/d4/d4-boot-skeleton-page";
 import { SalesHubHost } from "@/components/pipeline/sales-hub-host";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default function PipelineFlowPage() {
   return (
     <Suspense fallback={null}>
-      <D4BootSkeleton />
+      <D4BootSkeletonPage />
       <SalesHubHost />
     </Suspense>
   );
