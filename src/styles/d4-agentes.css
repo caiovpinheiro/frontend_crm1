@@ -12,7 +12,7 @@
 .ui-d4 .d4-cd-hr { margin-left: auto; }
 .ui-d4 .d4-cd-funnel, .ui-d4 .d4-cd-reasons { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .ui-d4 .d4-cd-fr { display: grid; grid-template-columns: minmax(96px, 150px) minmax(0, 1fr) minmax(72px, auto); align-items: center; gap: 16px; }
-.ui-d4 button.d4-cd-fr { width: calc(100% + 16px); margin-inline: -8px; padding: 4px 8px; border: 0; border-radius: var(--radius-md); background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.ui-d4 button.d4-cd-fr { width: calc(100% + 16px); margin: -4px -8px; padding: 4px 8px; border: 0; border-radius: var(--radius-md); background: transparent; color: inherit; text-align: left; cursor: pointer; }
 .ui-d4 button.d4-cd-fr:hover, .ui-d4 button.d4-cd-fr[aria-pressed="true"] { background: var(--d-field); }
 .ui-d4 button.d4-cd-fr:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-cd-fl { display: grid; gap: 2px; min-width: 0; }
