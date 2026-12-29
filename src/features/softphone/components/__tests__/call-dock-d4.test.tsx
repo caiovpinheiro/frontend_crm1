@@ -192,6 +192,34 @@ describe("SoftphoneWidget", () => {
     expect(btn("Atender")).toBeTruthy();
   });
 
+  // Enquanto o servidor não tem onde guardar o resultado, a tabulação não se abre sozinha.
+  it.each([
+    ["encerrada por aqui", { status: "call_active" }, "Encerrar", null],
+    ["encerrada pelo outro lado", { status: "call_active" }, null, null],
+    ["encerrada na espera", { status: "call_held", held: true }, "Encerrar", null],
+    ["desistiu enquanto chamava", {}, "Encerrar", null],
+    ["recebida e recusada", { callDirection: "inbound" }, "Recusar", null],
+    ["recebida e perdida", { callDirection: "inbound" }, null, null],
+    ["discagem que falhou", {}, null, "HTTP 502"],
+    ["queda no meio da ligação", { status: "call_active" }, null, "Conexão perdida"],
+  ])("ligação %s: o painel some e a tabulação não abre", async (_nome, during, press, error) => {
+    document.documentElement.classList.add(UI_D4_CLASS);
+    rememberCallTarget("+5511987654321", ana);
+    const qc = client();
+    const live = state(during);
+    phone.value = live;
+    const { rerender } = render(tree(qc));
+    if (press) fireEvent.click(btn(press));
+    expect(live.hangup).toHaveBeenCalledTimes(press ? 1 : 0);
+    phone.value = state({ status: "registered", callDirection: null, remoteNumber: null, error });
+    rerender(tree(qc));
+    // a janela só abriria um quadro depois
+    await new Promise((r) => setTimeout(r, 60));
+    expect(screen.queryByRole("region", { name: "Ligação em andamento" })).toBeNull();
+    expect(document.querySelector("dialog")).toBeNull();
+    expect(screen.queryByText("Como foi a ligação?")).toBeNull();
+  });
+
   it.each([[true, 1], [false, 0]])("discagem que falha avisa só na nova interface (%s)", (d4, times) => {
     if (d4) document.documentElement.classList.add(UI_D4_CLASS);
     rememberCallTarget("+5511987654321", ana);

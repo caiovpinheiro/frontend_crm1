@@ -58,6 +58,7 @@ export function DialerViewD4({ extension, blocked, pending, recents, matches, se
   // Recusa que não se resolve digitando mais aparece na hora; as outras, ao tentar ligar.
   const problem = picked || !query ? null : dialProblem(value);
   const error = invalid ? (problem ?? dialProblem(value)) : problem?.final ? problem : null;
+  const showFormat = !error && !typed && !picked;
 
   const change = (next: string) => {
     setValue(next);
@@ -108,7 +109,7 @@ export function DialerViewD4({ extension, blocked, pending, recents, matches, se
               placeholder="Nome ou número"
               value={value}
               aria-invalid={error ? true : undefined}
-              aria-describedby={`${id}-msg`}
+              aria-describedby={showFormat ? `${id}-fmt` : `${id}-msg`}
               onChange={(e) => change(e.target.value)}
             />
             <button
@@ -125,23 +126,24 @@ export function DialerViewD4({ extension, blocked, pending, recents, matches, se
               <IconArrowLeft aria-hidden />
             </button>
           </div>
-          <div id={`${id}-msg`} aria-live="polite">
+          <div id={`${id}-msg`} className="d4-cl-dialmsg" aria-live="polite">
             {error ? (
               <p className="d4-fld-err">
                 <IconAlertCircle aria-hidden />
-                <span>
-                  {error.text} {DIAL_FORMAT}
-                </span>
+                <span>{error.text}</span>
               </p>
             ) : typed ? (
               <p className="d4-fld-hint d4-cl-num">
                 Vai ligar para <strong>{typed.display}</strong>
                 {person ? ` · ${person.name}` : ""}
               </p>
-            ) : picked ? null : (
-              <p className="d4-fld-hint">{DIAL_FORMAT}</p>
-            )}
+            ) : null}
           </div>
+          {showFormat ? (
+            <span id={`${id}-fmt`} className="d4-sr">
+              {DIAL_FORMAT}
+            </span>
+          ) : null}
         </div>
         <div className="d4-cl-dialres" aria-live="polite">
           {picked ? (

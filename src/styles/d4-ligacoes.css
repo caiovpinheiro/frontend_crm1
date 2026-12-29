@@ -95,6 +95,8 @@
 .ui-d4 .d4-cl-dialin > .d4-cl-back:disabled { opacity: 0.45; }
 .ui-d4 .d4-cl-dialer .d4-callout { margin: 0; }
 .ui-d4 .d4-cl-dialer .d4-fld-hint > strong { color: var(--foreground); font-weight: 600; }
+/* sem mensagem, o vão do campo (6px) não sobra */
+.ui-d4 .d4-cl-dialmsg:empty { margin-top: -6px; }
 .ui-d4 .d4-cl-dialres { min-height: 24px; }
 .ui-d4 .d4-cl-diallabel { margin: 0; padding: 8px 10px 4px; color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-cl-diallist { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }

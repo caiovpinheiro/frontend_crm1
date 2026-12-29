@@ -25,7 +25,7 @@ export function parseDialNumber(raw: string): DialNumber | null {
   return /^[1-9]\d{7,14}$/.test(digits) ? { e164: `+${digits}`, display: `+${digits}` } : null;
 }
 
-/** Os dois formatos aceitos, com exemplo. */
+/** Os dois formatos aceitos, com exemplo. Só o leitor de tela recebe, enquanto não há número nem recusa. */
 export const DIAL_FORMAT = "Use DDD e número (11\u00a098765-4321) ou + e o código do país.";
 
 /**
@@ -40,9 +40,9 @@ export function dialProblem(raw: string): { text: string; final: boolean } | nul
   if (!/^\+?[\d\s().-]*$/.test(text)) return { text: "O telefone só pode ter números e um + no começo.", final: true };
   const digits = text.replace(/\D/g, "");
   if (text.startsWith("+")) {
-    if (digits.startsWith("0")) return { text: "O código do país não começa com zero.", final: true };
+    if (digits.startsWith("0")) return { text: "O código do país não começa com zero. Tire o zero depois do +.", final: true };
     if (digits.startsWith("55")) return local(digits.slice(2), "Depois do +55, faltam números: são o DDD e o telefone.");
-    return digits.length > 15 ? { text: "Há números demais.", final: true } : { text: "Faltam números depois do código do país.", final: false };
+    return digits.length > 15 ? { text: "Há números demais. Apague os que sobram.", final: true } : { text: "Faltam números depois do código do país.", final: false };
   }
   if (digits.startsWith("55") && digits.length > 11) {
     return { text: "Para usar o código do país, comece com +. Ou tire o 55 e deixe só o DDD e o número.", final: true };
@@ -52,7 +52,7 @@ export function dialProblem(raw: string): { text: string; final: boolean } | nul
 
 function local(digits: string, short: string): { text: string; final: boolean } {
   if (/^\d?0/.test(digits)) return { text: "O DDD não tem zero. Digite os dois números do DDD e o telefone.", final: true };
-  return digits.length > 11 ? { text: "Há números demais.", final: true } : { text: short, final: false };
+  return digits.length > 11 ? { text: "Há números demais. Deixe só o DDD e o telefone, com 10 ou 11 números.", final: true } : { text: short, final: false };
 }
 
 /**

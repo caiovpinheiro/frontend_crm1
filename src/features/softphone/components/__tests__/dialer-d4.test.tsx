@@ -91,20 +91,22 @@ describe("DialButtonD4", () => {
     await ready();
     fireEvent.change(input, { target: { value: "98765432" } });
     fireEvent.click(callButton());
-    const why = screen.getByText(/Faltam números.*Use DDD e número.*código do país/);
+    const why = screen.getByText("Faltam números: confira se o DDD está no começo.");
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(document.getElementById(input.getAttribute("aria-describedby")!)?.contains(why)).toBe(true);
     expect(phone.dial).not.toHaveBeenCalled();
   });
 
-  it("diz o formato antes de digitar e o motivo na hora, mesmo sem ramal", async () => {
+  it("o formato fica só para o leitor de tela; a recusa diz só o motivo, na hora, mesmo sem ramal", async () => {
     api.getMyCredentialsOrNull.mockResolvedValue(null);
     const { input } = await openDialer();
     const describedBy = () => document.getElementById(input.getAttribute("aria-describedby")!)!.textContent;
     expect(describedBy()).toMatch(/^Use DDD e número/);
+    expect(screen.getByText(/^Use DDD e número/).className).toBe("d4-sr");
     expect(input.getAttribute("aria-invalid")).toBeNull();
     fireEvent.change(input, { target: { value: "5511987654321" } });
-    expect(describedBy()).toMatch(/comece com \+.*Use DDD e número/);
+    expect(describedBy()).toBe("Para usar o código do país, comece com +. Ou tire o 55 e deixe só o DDD e o número.");
+    expect(screen.queryByText(/Use DDD e número/)).toBeNull();
     expect(input.getAttribute("aria-invalid")).toBe("true");
   });
 
