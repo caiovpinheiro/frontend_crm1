@@ -427,7 +427,7 @@ export async function sendReaction(
     throw new Error(
       typeof (data as { message?: unknown })?.message === "string"
         ? (data as { message: string }).message
-        : "Não foi possível reagir",
+        : "Nao foi possivel reagir",
     );
   }
   return data as { reactions?: ReactionDto[] };

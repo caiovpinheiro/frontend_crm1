@@ -121,7 +121,7 @@ export async function updateDeal(
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(
-      typeof data?.message === "string" ? data.message : "Erro ao atualizar negócio",
+      typeof data?.message === "string" ? data.message : "Erro ao atualizar negocio",
     );
   }
   return data as { deal: BoardDealDto };
@@ -195,7 +195,7 @@ export async function deleteDeal(dealId: string): Promise<void> {
   if (!res.ok && res.status !== 204) {
     const data = await res.json().catch(() => ({}));
     throw new Error(
-      typeof data?.message === "string" ? data.message : "Erro ao excluir negócio",
+      typeof data?.message === "string" ? data.message : "Erro ao excluir negocio",
     );
   }
 }

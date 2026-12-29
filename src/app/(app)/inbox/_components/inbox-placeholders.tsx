@@ -2,6 +2,7 @@ import { IconDeviceLaptop, IconMessageCircle } from "@tabler/icons-react";
 
 import { D4State } from "@/components/crm/d4/d4-state";
 import { CARD_SURFACE_CLASS } from "@/components/crm/sortable-header";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 export function EmptyChatArea({ d4 = false }: { d4?: boolean }) {
@@ -51,7 +52,7 @@ export function NoDealTab({ message }: { message: string }) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-2 p-8 text-center text-[var(--text-muted)]">
       <div className="font-display text-[13px] font-semibold">
-        Nenhum negócio vinculado
+        {useUiD4Active() ? "Nenhum negócio vinculado" : "Nenhum negocio vinculado"}
       </div>
       <p className="max-w-xs text-[12px]">{message}</p>
     </div>
