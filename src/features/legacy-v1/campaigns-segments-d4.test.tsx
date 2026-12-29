@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 /** Segmentos na nova interface (D4): lista, editor, OU desligado, salvar e excluir com confirmação. */
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -46,6 +46,17 @@ describe("SegmentsD4", () => {
     expect(ou.disabled).toBe(true);
     expect(ou.title).toMatch(/^Dado pendente/);
     await waitFor(() => expect(screen.getAllByText("12").length).toBeGreaterThan(0));
+  });
+
+  it("lista: um selo só, no cabeçalho Campanhas, e \"—\" em cada linha", () => {
+    ui();
+    const list = screen.getByRole("region", { name: "Segmentos salvos" });
+    expect(within(list).getAllByText("Dado pendente")).toHaveLength(1);
+    expect(within(list).getByText("Dado pendente").closest("p")!.textContent).toMatch(/^Campanhas/);
+    for (const row of within(list).getAllByRole("button")) {
+      expect(row.textContent).toContain("— campanhas");
+      expect(row.textContent).not.toContain("Dado pendente");
+    }
   });
 
   it("Novo segmento: nome vazio mostra erro; com nome salva com os filtros", async () => {

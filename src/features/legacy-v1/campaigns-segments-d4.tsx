@@ -263,8 +263,11 @@ export function SegmentsD4(p: SegmentsD4Props) {
             </div>
           ) : (
             <>
-              <p className="d4-k1-sg-usage">
-                Uso em campanhas <D4PendingBadge title={SEGMENTS_PENDING_USE} />
+              <p className="d4-k1-sg-cols">
+                <span>
+                  Campanhas <D4PendingBadge title={SEGMENTS_PENDING_USE} />
+                </span>
+                <span>Contatos</span>
               </p>
               <ul className="d4-k1-sg-ul">
               {p.segments.map((s) => (
@@ -304,7 +307,8 @@ function SegmentRow({ seg, current, onOpen }: { seg: SegmentD4; current: boolean
         <span className="d4-k1-sg-main">
           <span className="d4-k1-sg-title">{seg.name}</span>
           <span className="d4-k1-sg-meta">
-            {upd ? <span suppressHydrationWarning>Atualizado {upd}</span> : "Sem data de atualização"}
+            — campanhas
+            {upd ? <span suppressHydrationWarning> · atualizado {upd}</span> : null}
           </span>
         </span>
         <span className="d4-k1-sg-end">
