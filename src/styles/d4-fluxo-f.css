@@ -77,3 +77,12 @@
 @media (max-width: 760px) {
   .ui-d4 .d4-search.d4-fxl-search > input { font-size: 16px; }
 }
+
+/* Cabeçalho do editor no celular: uma linha só. Em "Alterações não salvas" fica o ícone (o texto continua para o
+   leitor de tela, e o botão passa a "Salvar"): por inteiro, o selo iria por baixo dos botões. */
+@media (max-width: 760px) {
+  .ui-d4 .d4-ph-do > .d4-ag-pub.d4-fx-save:has(> svg) { padding: 0 18px; }
+  .ui-d4 .d4-fx-sub { flex-wrap: wrap; column-gap: 6px; }
+  .ui-d4 .d4-fx-dirty > .d4-badge { position: relative; padding: 0 2px; background: none; }
+  .ui-d4 .d4-fx-dirty-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}

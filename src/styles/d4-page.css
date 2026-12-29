@@ -138,9 +138,12 @@
   .ui-d4 .d4-ph-main:has(> .d4-ph-bar > .d4-ph-do > .d4-tk-new) > .d4-ph-id:not([data-fills]):not(:has(.d4-ph-back)) { flex: 1 1 auto; max-width: 100%; }
   .ui-d4 .d4-ph-main:has(> .d4-ph-bar > .d4-ph-do > .d4-tk-new) > .d4-ph-id > .d4-ph-title { white-space: nowrap; }
   .ui-d4 .d4-ph-main:has(> .d4-ph-bar > .d4-ph-do > .d4-tk-new) > .d4-ph-id > .d4-ph-sub { width: 0; min-width: 100%; }
-  /* detalhe (editor de fluxo e do agente): título e selos na linha toda; os botões na de baixo */
-  .ui-d4 .d4-ph[data-d4-detail] .d4-ph-id { flex: 1 1 100%; }
-  .ui-d4 .d4-ph[data-d4-detail] .d4-ph-do { order: 4; }
+  /* detalhe com interruptor e mais botões (editor do agente): título e selos na linha toda; os botões na de baixo.
+     Sem eles (editor de fluxo), tudo numa linha só, no meio da altura: o título cede com reticências (protótipo). */
+  .ui-d4 .d4-ph[data-d4-detail]:has(.d4-ph-modes) .d4-ph-id { flex: 1 1 100%; }
+  .ui-d4 .d4-ph[data-d4-detail]:has(.d4-ph-modes) .d4-ph-do { order: 4; }
+  .ui-d4 .d4-ph[data-d4-detail]:not(:has(.d4-ph-modes)) .d4-ph-id { gap: 0 8px; }
+  .ui-d4 .d4-ph[data-d4-detail]:not(:has(.d4-ph-modes)) .d4-ph-do { align-self: center; gap: 6px; }
   .ui-d4 .d4-ph-do .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
   .ui-d4 .d4-ph-title { font: 700 1.5rem/1.875rem var(--font-sans); }
   .ui-d4 .d4-ph-sub { margin-top: 2px; }

@@ -154,11 +154,11 @@ function HeaderD4(p: FlowHeaderD4Props) {
               }}
             />
           ) : p.canEdit ? (
-            <button ref={titleRef} type="button" className="d4-fx-title-btn" title="Clique para renomear" onClick={p.onRename}>
+            <button ref={titleRef} type="button" className="d4-fx-title-btn" title={`${p.name} (clique para renomear)`} onClick={p.onRename}>
               {p.name}
             </button>
           ) : (
-            <span className="d4-fx-title-txt">{p.name}</span>
+            <span className="d4-fx-title-txt" title={p.name}>{p.name}</span>
           )}
         </>
       }
@@ -174,7 +174,7 @@ function HeaderD4(p: FlowHeaderD4Props) {
           <span className="d4-fx-dirty" role="status">
             {p.dirty ? (
               <D4Badge tone="warning" icon={<IconAlertCircle aria-hidden />}>
-                Alterações não salvas
+                <span className="d4-fx-dirty-t">Alterações não salvas</span>
               </D4Badge>
             ) : null}
           </span>
