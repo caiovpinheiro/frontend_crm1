@@ -669,13 +669,14 @@ test("Empresas: abre a ficha de uma empresa", async ({ page, ui, pageErrors }) =
     await page.locator(".d4-ph-do .d4-btn[data-variant=\"icon\"]").last().click();
     await page.getByRole("menuitem", { name: "Ver em lista" }).click();
     await expect(acme.locator('.d4-avatar[data-shape="square"]')).toBeVisible();
-    // Protótipo: a segunda linha da empresa é o segmento; o site fica na ficha.
+    // Protótipo: a segunda linha da empresa é o segmento; o e-mail é conferido na janela da empresa.
     await expect(acme.locator(".d4-list-deal .d4-caption")).toContainText("Software");
   } else {
     await expect(page.locator(".d4-list-contact")).toHaveCount(0);
   }
   await page.getByRole("button", { name: "Acme Tech", exact: true }).click();
-  await expect(page.getByText("acme.com").first()).toBeVisible();
+  if (ui === "d4") await expect(page.getByRole("dialog").getByLabel(/^E-mail/)).toHaveValue("acme.com");
+  else await expect(page.getByText("acme.com").first()).toBeVisible();
   await expect(page.getByText("Algo deu errado")).toHaveCount(0);
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
