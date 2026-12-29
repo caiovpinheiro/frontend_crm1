@@ -561,7 +561,7 @@ function ReviewD4(p: ViewRest & { um: string; varios: string }) {
 
 /* ───────── Resultado ───────── */
 
-function ResultD4({ result, um, varios }: { result: ImportResult; um: string; varios: string }) {
+export function ResultD4({ result, um, varios }: { result: ImportResult; um: string; varios: string }) {
   const failed = Array.isArray(result.failed) ? result.failed : [];
   const skipped = result.skipped ?? 0;
   const created = result.created ?? 0;

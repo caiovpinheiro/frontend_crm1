@@ -20,6 +20,7 @@ import {
 } from "@tabler/icons-react";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { D4DealViewMenuItems } from "@/components/crm/d4/d4-deal-view-menu";
 
 import { LossReasonDialog } from "@/components/pipeline/loss-reason-dialog";
 import { DuplicateDealDialog } from "@/features/pipeline-v2/extras/duplicate-deal-dialog";
@@ -251,6 +252,8 @@ export function DealActionsMenu({
             <IconCopy aria-hidden />
             <span>Duplicar negócio</span>
           </button>
+          {/* Só no ⋯ da ficha do negócio: visão e recolher. */}
+          <D4DealViewMenuItems onDone={() => { setOpen(false); triggerRef.current?.focus(); }} />
           <div className="d4-menu-sep" role="separator" />
           <button
             type="button"

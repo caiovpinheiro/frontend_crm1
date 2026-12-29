@@ -24,10 +24,10 @@ export function ImportExportModal(props: ImportExportModalProps) {
   return d4 ? <ImportExportModalD4 {...props} /> : <ImportExportModalClassic {...props} />;
 }
 
-/** D4: janelas do protótipo (d4-jobs.js): Importar em 3 passos e Exportar CSV. */
+/** D4: janelas do protótipo (d4-jobs.js): Importar em 2 passos e Exportar CSV. */
 function ImportExportModalD4({ activeTab, onClose, bump, exportScope }: ImportExportModalProps) {
   return activeTab === "import" ? (
-    <ImportDealsDialogD4 pipelineId={exportScope?.pipelineId} onClose={onClose} onDone={bump} />
+    <ImportDealsDialogD4 onClose={onClose} onDone={bump} />
   ) : (
     <ExportDealsDialogD4 scope={exportScope} onClose={onClose} />
   );
