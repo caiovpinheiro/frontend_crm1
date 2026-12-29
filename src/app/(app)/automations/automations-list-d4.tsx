@@ -10,6 +10,7 @@
  */
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -700,13 +701,7 @@ function AutomationCardD4({
         </div>
       </dl>
       <div className="d4-scard-foot">
-        <span
-          className="d4-au-own"
-          title="Dado pendente: a API de automações ainda não devolve o responsável"
-        >
-          <span className="d4-au-own-av" aria-hidden />
-          <span className="d4-au-own-name">dado pendente</span>
-        </span>
+        <D4PendingBadge title="Quem cuida desta automação ainda não aparece aqui." />
         <span className="d4-tk-spacer" />
         <Link
           href={hrefOf(a.id)}

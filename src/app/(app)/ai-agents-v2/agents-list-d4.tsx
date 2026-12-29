@@ -6,6 +6,7 @@
  * da lista. A tabela, o modelo e o gasto do dia já existiam no CRM e ficam.
  */
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import * as React from "react";
 import Link from "next/link";
@@ -309,17 +310,20 @@ function VersionBadge({ agent }: { agent: V2AgentRow }) {
   );
 }
 
-/** A lista só traz a quantidade de números: o nome e o telefone ficam como "dado pendente" até a API devolvê-los. */
+/** A lista só traz a quantidade de números: o nome e o telefone ficam como "Dado pendente" até a API devolvê-los. */
 function Channels({ agent }: { agent: V2AgentRow }) {
   const channels = agent.channelCount ?? 0;
   const testPhones = agent.testPhoneCount ?? 0;
   return (
     <div className="d4-badges">
       {channels > 0 ? (
-        <span className="d4-channel-chip" data-d4-channel="whatsapp">
-          <IconBrandWhatsapp aria-hidden stroke={2} />
-          <span>{channels === 1 ? "WhatsApp" : plural(channels, "números de WhatsApp", "números de WhatsApp")} · dado pendente</span>
-        </span>
+        <>
+          <span className="d4-channel-chip" data-d4-channel="whatsapp">
+            <IconBrandWhatsapp aria-hidden stroke={2} />
+            <span>{channels === 1 ? "WhatsApp" : plural(channels, "números de WhatsApp", "números de WhatsApp")}</span>
+          </span>
+          <D4PendingBadge title="O nome e o número do WhatsApp ainda não aparecem aqui." />
+        </>
       ) : (
         <span className="d4-meta">Nenhum número de WhatsApp</span>
       )}

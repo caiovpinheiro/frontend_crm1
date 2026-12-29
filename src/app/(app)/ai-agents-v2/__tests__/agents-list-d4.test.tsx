@@ -116,7 +116,8 @@ describe("Agentes de IA (D4)", () => {
     expect(ana.getByRole("switch", { name: "Desligar Ana · Recepção" }).getAttribute("aria-checked")).toBe("true");
     expect(ana.getByText("Responde sozinho · 3 assuntos")).toBeTruthy();
     // A lista só traz a quantidade de números: o nome fica "dado pendente".
-    expect(ana.getByText("WhatsApp · dado pendente")).toBeTruthy();
+    expect(ana.getByText("WhatsApp")).toBeTruthy();
+    expect(ana.getByText("Dado pendente")).toBeTruthy();
     expect(ana.queryByText("32%")).toBeNull();
     expect(ana.queryByText(/US\$/)).toBeNull();
     expect(ana.getByRole("link", { name: "Abrir Ana · Recepção" }).getAttribute("href")).toBe("/ai-agents-v2/a1");
