@@ -10,12 +10,12 @@ import { useSession } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";
 import { IconArrowsShuffle, IconBuilding, IconCheck, IconCircleCheck, IconClock, IconLock, IconMoon, IconUser, IconUsersGroup } from "@tabler/icons-react";
 
+import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { D4Callout } from "@/components/crm/d4/d4-callout";
 import { D4Field } from "@/components/crm/d4/d4-field";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4Select } from "@/components/crm/d4/d4-select";
-import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
 import { D4PickSearch } from "@/components/crm/janelas-d4/pick-list";
 import { describeSystemPresence } from "@/components/crm/system-presence-indicator";
 import {
@@ -325,15 +325,21 @@ export function TransferDialogD4({
         </div>
 
         <DialogFooter>
-          <D4FootButtons
-            onCancel={onClose}
-            cancelDisabled={pending}
+          {/* Os botões de `D4FootButtons`, aqui porque o de confirmar tem nome próprio para o leitor de tela. */}
+          <ButtonGlass type="button" variant="glass" className="d4-btn-p" data-d4-role="cancel" disabled={pending} onClick={onClose}>
+            Cancelar
+          </ButtonGlass>
+          <ButtonGlass
+            type="button"
+            variant="primary"
+            className="d4-btn-p d4-jan-go"
             disabled={!canConfirm}
-            onGo={onConfirm}
-            icon={<IconArrowsShuffle aria-hidden />}
-            go={pending ? "Transferindo…" : "Transferir"}
-            goLabel={!pending && (agent ?? dept) ? `Transferir para ${(agent ?? dept)?.name}` : undefined}
-          />
+            onClick={onConfirm}
+            aria-label={!pending && (agent ?? dept) ? `Transferir para ${(agent ?? dept)?.name}` : undefined}
+          >
+            <IconArrowsShuffle aria-hidden />
+            {pending ? "Transferindo…" : "Transferir"}
+          </ButtonGlass>
         </DialogFooter>
       </DialogContent>
     </Dialog>
