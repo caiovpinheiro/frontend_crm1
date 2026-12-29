@@ -18,6 +18,7 @@ import "@/lib/auth-types";
 
 import { PreviewMocksInstaller } from "@/components/preview-mocks-installer";
 import { NativeApkUpdateDialog } from "@/components/layout/native-apk-update-dialog";
+import { d4BootScript } from "@/lib/d4-boot";
 import { uiVariantBootScript } from "@/lib/ui-variant";
 import { Providers } from "./providers";
 import "./globals.css";
@@ -126,6 +127,7 @@ export default async function RootLayout({
     el.classList.toggle("v2-dark", dark);
     el.classList.toggle("dark", dark);
     ${uiVariantBootScript()}
+    ${d4BootScript()}
     el.style.colorScheme = dark ? "dark" : "light";
     var c = dark ? "#0d1b3e" : "#f4f6fb";
     var metas = document.querySelectorAll('meta[name="theme-color"]');

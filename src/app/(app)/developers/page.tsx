@@ -1,5 +1,4 @@
-import { Suspense } from "react";
-
+import { D4BootSuspense } from "@/components/crm/d4/d4-boot-suspense";
 import DevelopersClientPage from "./client-page";
 
 export const dynamic = "force-dynamic";
@@ -10,8 +9,8 @@ export const metadata = {
 
 export default function DevelopersPage() {
   return (
-    <Suspense fallback={null}>
+    <D4BootSuspense>
       <DevelopersClientPage />
-    </Suspense>
+    </D4BootSuspense>
   );
 }

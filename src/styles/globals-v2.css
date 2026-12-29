@@ -1496,6 +1496,11 @@ html.ui-d4.v2-dark .d4-kn, html.ui-d4 .v2-dark .d4-kn { --d4-kn-mix: 20%; }
   from { opacity: 1; }
   to { opacity: 0.45; }
 }
+/* Prazo da capa da primeira pintura (d4-boot.css): some sozinha se o JavaScript não vier.
+   Escondida nas DUAS pontas: só com `to`, o Chrome para em 0,999… do fim e a capa ficaria na tela para sempre. */
+@keyframes d4-boot-out {
+  from, to { visibility: hidden; }
+}
 @keyframes d4-sheet-up {
   from { transform: translateY(24px); opacity: 0; }
   to { transform: none; opacity: 1; }
