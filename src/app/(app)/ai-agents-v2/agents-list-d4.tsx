@@ -490,6 +490,8 @@ function AgentMenu({ agent, onDelete }: { agent: V2AgentRow; onDelete: (a: V2Age
   return (
     <D4Menu
       className="d4-ag-more"
+      // Alinhado à direita do botão: não abre por cima do cartão vizinho.
+      align="end"
       label={`Mais ações de ${nameOf(agent)}`}
       menuLabel={`Ações de ${nameOf(agent)}`}
       items={[
