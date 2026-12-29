@@ -94,8 +94,6 @@
 .ui-d4 .d4-link { padding: 0; border: 0; background: none; color: var(--primary-text); font: inherit; text-decoration: underline; cursor: pointer; }
 .ui-d4 .d4-link:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.ui-d4 .d4-steps { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; flex-wrap: wrap; }
-
 /* ═══ Mesclar contatos (protótipo c1 .mg) ═══ */
 .ui-d4 .d4-mg { display: grid; gap: 16px; min-width: 0; }
 .ui-d4 .d4-mg + .d4-mg { margin-top: 12px; padding-top: 24px; border-top: 1px solid var(--d-divider); }
