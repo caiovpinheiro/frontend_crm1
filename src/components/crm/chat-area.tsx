@@ -164,6 +164,8 @@ interface ChatAreaProps {
    * Sem nenhum slot, o card mantem o comportamento legado (sem abas).
    */
   notesSlot?: React.ReactNode
+  /** Nova interface: quantas notas a aba "Notas" tem, se já carregadas (`useLoadedNotesCount`). */
+  notesCount?: string | null
   activitiesSlot?: React.ReactNode
   timelineSlot?: React.ReactNode
   /** IB8: conteudo da aba "Chamadas" (logs de telefonia). Quando ausente,
@@ -294,6 +296,7 @@ export function ChatArea({
   conversationId,
   onUseTemplate,
   notesSlot,
+  notesCount,
   activitiesSlot,
   timelineSlot,
   callsSlot,
@@ -912,6 +915,7 @@ export function ChatArea({
           ) : tabsEnabled ? (
             <ChatTabsBar
               d4
+              notesCount={notesCount}
               activeTab={activeTab}
               onChange={setActiveTab}
               hiddenTabs={{
@@ -1603,12 +1607,45 @@ function ChatTabsBar({
   onChange,
   hiddenTabs,
   d4 = false,
+  notesCount,
 }: {
   activeTab: ChatTabId
   onChange: (id: ChatTabId) => void
   hiddenTabs?: Partial<Record<ChatTabId, boolean>>
   d4?: boolean
+  /** Só na nova interface: contagem ao lado de "Notas" (protótipo `ixTabCount`). */
+  notesCount?: string | null
 }) {
+  const barRef = useRef<HTMLDivElement>(null)
+  // Nova interface: a borda do lado que ainda tem abas esmaece, e a aba ativa vem para a
+  // vista (protótipo d4-b.js, `tabsFade`). Na clássica o ref fica vazio e nada roda.
+  useEffect(() => {
+    const bar = barRef.current
+    if (!bar) return
+    const fade = () => {
+      const max = bar.scrollWidth - bar.clientWidth
+      const sides = (bar.scrollLeft > 2 ? "l" : "") + (bar.scrollLeft < max - 2 ? "r" : "")
+      if (sides) bar.setAttribute("data-fade", sides)
+      else bar.removeAttribute("data-fade")
+    }
+    const on = bar.querySelector<HTMLElement>('[aria-selected="true"]')
+    if (on) {
+      const b = bar.getBoundingClientRect()
+      const t = on.getBoundingClientRect()
+      if (t.right > b.right) bar.scrollLeft += t.right - b.right + 24
+      else if (t.left < b.left) bar.scrollLeft -= b.left - t.left + 24
+    }
+    fade()
+    bar.addEventListener("scroll", fade, { passive: true })
+    // A própria faixa (largura da tela) e as abas (texto que muda de tamanho).
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(fade)
+    ro?.observe(bar)
+    for (const el of bar.children) ro?.observe(el)
+    return () => {
+      bar.removeEventListener("scroll", fade)
+      ro?.disconnect()
+    }
+  }, [activeTab])
   if (d4) {
     const tabs = CHAT_TABS.filter((t) => t.id === "conversa" || !hiddenTabs?.[t.id])
     const move = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -1620,13 +1657,15 @@ function ChatTabsBar({
       else if (e.key === "End") next = tabs.length - 1
       if (next < 0) return
       e.preventDefault()
+      // `currentTarget` já é nulo quando o quadro roda: guarda a faixa antes.
+      const bar = e.currentTarget
       onChange(tabs[next].id)
       requestAnimationFrame(() =>
-        e.currentTarget.querySelector<HTMLElement>(`[data-tab="${tabs[next].id}"]`)?.focus(),
+        bar.querySelector<HTMLElement>(`[data-tab="${tabs[next].id}"]`)?.focus(),
       )
     }
     return (
-      <div className="d4-ix-tabs" role="tablist" aria-label="Seções da conversa" onKeyDown={move}>
+      <div ref={barRef} className="d4-ix-tabs" role="tablist" aria-label="Seções da conversa" onKeyDown={move}>
         {tabs.map((tab) => {
           const on = activeTab === tab.id
           return (
@@ -1642,6 +1681,7 @@ function ChatTabsBar({
               {...(tab.id === "keeps" ? { "data-tour": "keeps-chat-tab" } : {})}
             >
               {CHAT_TAB_LABEL_D4[tab.id]}
+              {tab.id === "notas" && notesCount ? <> <span className="d4-count">{notesCount}</span></> : null}
             </button>
           )
         })}

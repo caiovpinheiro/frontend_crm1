@@ -292,7 +292,20 @@ export function FlowsListD4() {
                               disabled: hide.isPending,
                               onSelect: () => hide.mutate({ id: f.id, hidden: true }),
                             },
-                        { label: "Excluir", icon: IconTrash, tone: "danger" as const, separated: true, onSelect: () => setDeleting(f) },
+                        {
+                          label: "Excluir",
+                          icon: IconTrash,
+                          tone: "danger" as const,
+                          separated: true,
+                          // Só rascunho pode ser excluído; os outros são sempre recusados.
+                          disabled: f.status !== "DRAFT",
+                          description: f.status !== "DRAFT" ? "Só rascunho pode ser excluído" : undefined,
+                          title:
+                            f.status !== "DRAFT"
+                              ? `Só dá para excluir flow em rascunho.${f.hiddenAt ? "" : " Para tirar este das automações, use “Ocultar da seleção”."}`
+                              : undefined,
+                          onSelect: () => setDeleting(f),
+                        },
                       ]}
                     />
                   </div>

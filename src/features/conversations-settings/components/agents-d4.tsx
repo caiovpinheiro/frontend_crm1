@@ -42,7 +42,7 @@ function AgentRow({ agent, selected, onClick }: { agent: AgentWithPermissions; s
   return (
     <li>
       <button type="button" className="d4-s1-row" aria-current={selected || undefined} onClick={onClick}>
-        <D4Avatar name={agent.name} seed={agent.id} imageUrl={agent.avatarUrl} presence={agent.isOnline ? "online" : "offline"} srLabel={false} />
+        <D4Avatar name={agent.name} imageUrl={agent.avatarUrl} presence={agent.isOnline ? "online" : "offline"} srLabel={false} />
         <span className="d4-s1-row-t">
           <span className="d4-s1-row-title">{agent.name}</span>
           <span className="d4-meta">{agent.email}</span>
@@ -277,7 +277,7 @@ export function AgentPermissionsD4({
     <div className="d4-s1-stack">
       <section className="d4-scard">
         <div className="d4-scard-head">
-          <D4Avatar name={agent.name} seed={agent.id} imageUrl={agent.avatarUrl} size="lg" presence={agent.isOnline ? "online" : "offline"} srLabel={false} />
+          <D4Avatar name={agent.name} imageUrl={agent.avatarUrl} size="lg" presence={agent.isOnline ? "online" : "offline"} srLabel={false} />
           <div className="d4-scard-t">
             <h2 className="d4-scard-title">{agent.name}</h2>
             <p className="d4-meta">{agent.email}</p>

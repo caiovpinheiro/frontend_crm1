@@ -433,6 +433,23 @@ export default function SettingsChannelsPage({
         "Atenção: as conversas vinculadas a este canal serão desvinculadas — o histórico permanece no banco, mas ficará sem canal associado e não será mais possível enviar novas mensagens por aqui. Esta ação não pode ser desfeita.",
       confirmLabel: "Excluir canal",
       variant: "destructive",
+      // Nova interface: as campanhas (e os grupos do WhatsApp por QR Code) caem junto com o canal; as conversas ficam.
+      ...(d4
+        ? {
+            title: "Excluir canal?",
+            description: (
+              <>
+                Você está prestes a excluir <strong>{ch.name}</strong>. Não dá para desfazer.
+              </>
+            ),
+            consequences: [
+              "As campanhas deste canal são apagadas, com os destinatários e os resultados.",
+              ...(ch.provider === "BAILEYS_MD" ? ["Os grupos de WhatsApp deste canal são apagados, com as mensagens."] : []),
+              "Não será mais possível enviar mensagens por este canal.",
+            ],
+            extra: <p className="d4-meta">As conversas continuam no CRM, com todas as mensagens, mas ficam sem canal.</p>,
+          }
+        : {}),
     });
     if (ok) deleteMutation.mutate(ch.id);
   }

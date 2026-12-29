@@ -79,6 +79,7 @@ import { useInboxBulkActions } from "@/features/inbox-v2/hooks/use-inbox-bulk-ac
 import { useInboxConversationList } from "@/features/inbox-v2/hooks/use-inbox-conversation-list";
 import { useInboxConversationReopen } from "@/features/inbox-v2/hooks/use-inbox-conversation-reopen";
 import { useInboxFirstDeal } from "@/features/inbox-v2/hooks/use-inbox-first-deal";
+import { useLoadedNotesCount } from "@/features/pipeline-v2/hooks/use-loaded-notes-count";
 import { useInboxHeaderCollapse } from "@/features/inbox-v2/hooks/use-inbox-header-collapse";
 import { useInboxMessageActions } from "@/features/inbox-v2/hooks/use-inbox-message-actions";
 import { useInboxNoteActions } from "@/features/inbox-v2/hooks/use-inbox-note-actions";
@@ -975,6 +976,7 @@ export default function InboxV2ClientPage({
   // um placeholder amigavel.
   const dealNotes =
     (firstDealDetail as { notes?: string | null } | undefined)?.notes ?? null;
+  const notesCount = useLoadedNotesCount(firstDealId);
   const notesSlot = firstDealId ? (
     <DealNotesTab
       dealId={firstDealId}
@@ -1346,6 +1348,7 @@ export default function InboxV2ClientPage({
           ) : null
         }
         notesSlot={notesSlot}
+        notesCount={notesCount}
         activitiesSlot={activitiesSlot}
         timelineSlot={timelineSlot}
         callsSlot={callsSlot}
