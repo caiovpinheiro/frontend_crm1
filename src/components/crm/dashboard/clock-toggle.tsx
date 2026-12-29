@@ -1,6 +1,7 @@
 "use client";
 
 import { SegmentedToggle } from "@/components/crm/dashboard/segmented-toggle";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { CLOCK_OPTIONS, type DashboardClock } from "@/features/dashboard-v2/clock-label";
 
 /**
@@ -14,9 +15,10 @@ export function ClockToggle({
   value: DashboardClock;
   onChange: (next: DashboardClock) => void;
 }) {
+  const d4 = useUiD4Active();
   return (
     <div
-      className="shrink-0"
+      className={d4 ? "d4-dz-clock shrink-0" : "shrink-0"}
       title="Relógio dos tempos: comercial conta só o horário de atendimento; corrido conta as 24h."
     >
       <SegmentedToggle

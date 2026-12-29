@@ -1477,6 +1477,8 @@ html.ui-d4.v2-dark .d4-kp-card, html.ui-d4 .v2-dark .d4-kp-card { --d4-kp-mix: 2
 html.ui-d4.v2-dark .d4-kn-sw, html.ui-d4 .v2-dark .d4-kn-sw { --d4-kp-stripe-l: 0.72; --d4-kp-stripe-c: 1.2; }
 /* Editor de nota D4 no escuro: o fundo leva menos da cor (o tom do CRM no escuro já é forte). */
 html.ui-d4.v2-dark .d4-kn, html.ui-d4 .v2-dark .d4-kn { --d4-kn-mix: 20%; }
+/* Dashboard D4 no escuro: verde de "Finalizadas" (protótipo --dz-c3). */
+html.ui-d4.v2-dark .d4-dz-main { --d4-dz-c3: oklch(0.652 0.126 172.7); }
 /* Entrada de janelas e popovers da D4 (protótipo d4-pop). */
 @keyframes d4-pop-in {
   from { transform: translateY(8px) scale(0.97); opacity: 0; }

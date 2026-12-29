@@ -53,6 +53,7 @@ import {
   D4TableToggle,
   useD4TableView,
 } from "@/components/crm/dashboard/d4-dash-pieces";
+import { dayLabelBR } from "@/features/dashboard-v2/outlier-axis";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { PipelineProgress } from "@/components/pipeline-progress";
 import {
@@ -547,7 +548,7 @@ function DealEvolution({
   }
 
   const chartData = evo.points.map((p) => ({
-    date: p.date.slice(5),
+    date: d4 ? dayLabelBR(p.date) : p.date.slice(5),
     incomplete: p.incomplete,
     ...p.byStage,
   }));
@@ -653,7 +654,7 @@ function DealEvolution({
               columns={[{ label: "Dia" }, ...evo.stages.map((st) => ({ label: st.name, num: true }))]}
               rows={evo.points.map((p) => ({
                 key: p.date,
-                cells: [p.date.slice(5), ...evo.stages.map((st) => formatNumber(p.byStage[st.id] ?? 0))],
+                cells: [dayLabelBR(p.date), ...evo.stages.map((st) => formatNumber(p.byStage[st.id] ?? 0))],
               }))}
             />
           ) : (
