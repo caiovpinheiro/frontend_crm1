@@ -852,8 +852,7 @@ export default function InboxRefatorado() {
 
   // Mobile: leitor/compose em tela cheia escondem a bottom nav global.
   const mobileImmersive = composing || selectedEmailId !== null;
-  // Nova interface: as barras do app continuam, como no protótipo.
-  useMobileChatChrome(mobileImmersive && !d4);
+  useMobileChatChrome(mobileImmersive);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search.trim()), 300);
