@@ -4,6 +4,7 @@
 .ui-d4 .d4-xfd { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .ui-d4 .d4-xfd-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .ui-d4 .d4-seg.d4-xfd-seg { flex: none; background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-xfd-seg > .d4-seg-item { position: relative; width: auto; padding: 0 14px; }
 .ui-d4 .d4-xfd-q { display: flex; flex-direction: column; flex: 1 1 200px; min-width: 0; }
 
 .ui-d4 .d4-xfd-cap,
@@ -48,13 +49,13 @@
 .ui-d4 .d4-xfd-panel button.d4-jan-go:disabled { background: var(--d-field); box-shadow: inset 0 0 0 1px var(--border-control); color: var(--muted-foreground); opacity: 1; cursor: default; }
 
 @media (max-width: 760px), (pointer: coarse) {
-  .ui-d4 .d4-seg.d4-xfd-seg { height: 44px; padding: 0; }
+  /* Toque de 44px pela área em volta, sem engordar o desenho. */
+  .ui-d4 .d4-seg.d4-xfd-seg { overflow: visible; }
+  .ui-d4 .d4-xfd-seg > .d4-seg-item::after { content: ""; position: absolute; inset: min(0px, (100% - 44px) / 2) 0; }
   .ui-d4 .d4-xfd .d4-seg.d4-scope-seg { height: 44px; padding: 0; }
   .ui-d4 .d4-xfd-q > .d4-jan-search { height: 44px; }
 }
 @media (max-width: 760px) {
-  .ui-d4 .d4-seg.d4-xfd-seg { display: flex; width: 100%; }
-  .ui-d4 .d4-xfd-seg > .d4-seg-item { flex: 1; justify-content: center; }
   .ui-d4 .d4-xfd-q { flex-basis: 100%; }
   .ui-d4 .d4-xfd-q > .d4-jan-search > input,
   .ui-d4 .d4-xfd-field > textarea { font-size: 1rem; }

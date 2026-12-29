@@ -8,7 +8,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { IconArrowsShuffle, IconBuilding, IconCheck, IconLock } from "@tabler/icons-react";
+import { IconArrowsShuffle, IconBuilding, IconCheck, IconLock, IconUser, IconUsersGroup } from "@tabler/icons-react";
 
 import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { D4Callout } from "@/components/crm/d4/d4-callout";
@@ -127,8 +127,9 @@ export function TransferDialogD4({
     onDept(null);
   }
 
-  const modeButton = (value: "person" | "dept", label: string) => (
+  const modeButton = (value: "person" | "dept", icon: ReactNode, label: string) => (
     <button type="button" className="d4-seg-item" aria-pressed={mode === value} disabled={pending} onClick={() => switchMode(value)}>
+      {icon}
       {label}
     </button>
   );
@@ -149,8 +150,8 @@ export function TransferDialogD4({
         <div className="d4-xfd">
           <div className="d4-xfd-bar">
             <div className="d4-seg d4-xfd-seg" role="group" aria-label="Transferir para">
-              {modeButton("person", "Pessoa")}
-              {modeButton("dept", "Departamento")}
+              {modeButton("person", <IconUser aria-hidden />, "Pessoa")}
+              {modeButton("dept", <IconUsersGroup aria-hidden />, "Departamento")}
             </div>
             <div className="d4-xfd-q">
               {mode === "person" ? (
