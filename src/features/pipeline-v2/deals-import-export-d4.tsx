@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * Nova interface (D4): "Importar negócios" (3 passos) e "Exportar negócios" do Pipeline.
- * Cópia do protótipo d4-jobs.js (`importDeals` / `exportDeals`, janela `jb-dlg`): passos
- * Arquivo · Colunas · Revisar, área de soltar a planilha, Funil de destino e "Etapa para
- * linhas sem etapa", linhas de coluna → campo com selo Sugerido / Ajustado / Não entra, resumo
- * em 3 números, o que fazer com quem já existe e o total. Mesmas rotas e o mesmo CSV montado
+ * Nova interface (D4): "Importar negócios" e "Exportar negócios" do Pipeline.
+ * Cópia do protótipo d4-jobs.js (`importDeals` / `exportDeals`, janela `jb-dlg`): área
+ * de soltar a planilha, Funil de destino e etapa, linhas de coluna → campo com selo Sugerido / Ajustado / Não entra, resumo
+ * em 3 números, o modo e o total. São dois passos, Arquivo e
+ * Colunas, como na importação atual: os blocos do "Revisar" vêm depois das colunas. Mesmas rotas e o mesmo CSV montado
  * da importação atual (`/api/deals/import`, `buildRemappedCsv`) e da exportação
  * (`/api/deals/export`). A interface clássica segue com `ImportPanel` / `ExportPanel`.
  */
@@ -71,9 +71,8 @@ import {
 const STEPS: readonly D4Step[] = [
   { id: "1", label: "Arquivo" },
   { id: "2", label: "Colunas" },
-  { id: "3", label: "Revisar" },
 ];
-const STEP_DESC = ["escolha a planilha e o funil.", "confira as colunas.", "revise duplicados e erros."];
+const STEP_DESC = ["escolha a planilha e o funil.", "confira as colunas e importe."];
 
 const nf = (n: number) => n.toLocaleString("pt-BR");
 const plural = (n: number, um: string, varios: string) => `${nf(n)} ${n === 1 ? um : varios}`;
@@ -278,8 +277,10 @@ export function ImportDealsDialogD4({
     if (step === 1 && file) setStep(2);
     else if (step === 2) {
       setTried(true);
-      if (!issue) setStep(3);
-    } else if (step === 3) void run();
+      // O aviso fica no topo da lista; o toast (como na importação atual) alcança quem está no rodapé.
+      if (issue) toast.error(issue);
+      else void run();
+    }
   };
 
   if (operationId) {
@@ -304,7 +305,7 @@ export function ImportDealsDialogD4({
       <DialogContent size="lg" panelClassName="max-w-[680px]" bodyClassName="flex flex-col gap-0 overflow-hidden p-0">
         <DialogHeader className="shrink-0 px-6 pb-2 pe-[72px] pt-6">
           <DialogTitle>Importar negócios</DialogTitle>
-          <DialogDescription>{`Passo ${step} de 3: ${STEP_DESC[step - 1]}`}</DialogDescription>
+          <DialogDescription>{`Passo ${step} de 2: ${STEP_DESC[step - 1]}`}</DialogDescription>
         </DialogHeader>
         <DialogClose />
         <D4Steps steps={STEPS} current={String(step)} aria-label="Passos da importação" className="d4-ie-steps" />
@@ -481,11 +482,6 @@ export function ImportDealsDialogD4({
                 checked={skipHeader}
                 onChange={(e) => setSkipHeader(e.target.checked)}
               />
-            </>
-          ) : null}
-
-          {step === 3 ? (
-            <>
               <div className="d4-ie-stats" title="A contagem antes de importar ainda não existe: em breve">
                 <div className="d4-ie-stat" data-d4-tone="success">
                   <IconCircleCheck aria-hidden />
@@ -561,7 +557,7 @@ export function ImportDealsDialogD4({
             </ButtonGlass>
           )}
           <ButtonGlass className="d4-btn-p" type="button" variant="primary" size="sm" onClick={next} disabled={busy || (step === 1 && !file)}>
-            {step === 3 ? (busy ? "Importando…" : "Importar") : "Continuar"}
+            {step === 2 ? (busy ? "Importando…" : "Importar") : "Continuar"}
           </ButtonGlass>
         </DialogFooter>
       </DialogContent>

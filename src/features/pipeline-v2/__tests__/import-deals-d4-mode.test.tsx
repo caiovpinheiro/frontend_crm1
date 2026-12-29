@@ -46,6 +46,19 @@ describe("Importar negócios no Kanban (D4): modo, como em 9d527c29", () => {
     expect(screen.queryByRole("radio", { name: /Atualizar o negócio existente/ })).toBeNull();
   });
 
+  // 9d527c29: arquivo e colunas; o "Importar agora" fica na tela das colunas, sem revisão no meio.
+  it("são dois passos, e sem coluna escolhida não envia", async () => {
+    const mock = stubFetch(queued);
+    renderD4();
+    chooseFile("Coluna sem nome conhecido\nAcme");
+    await fileRead();
+    click("Continuar");
+    expect(screen.getByText(/^Passo 2 de 2/)).toBeTruthy();
+    click("Importar");
+    expect(screen.getByText("Falta ajustar as colunas")).toBeTruthy();
+    expect(mock.mock.calls.some((c) => c[1]?.method === "POST")).toBe(false);
+  });
+
   // Uma coluna "Telefone" com campo personalizado de mesmo nome: a produção manda `phone`, não o campo.
   it("as colunas saem iguais às da clássica", async () => {
     const fields = [{ id: "f1", name: "telefone", label: "Telefone" }];

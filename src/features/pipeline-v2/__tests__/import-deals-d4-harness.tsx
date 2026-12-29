@@ -68,6 +68,6 @@ export const fileRead = () =>
 
 /** Leva a janela da D4 do arquivo escolhido até antes do "Importar". */
 export async function toLastStepD4() {
-  await fileRead();
+  if (!screen.queryByRole("button", { name: "Importar" })) await fileRead();
   for (let i = 0; i < 3 && !screen.queryByRole("button", { name: "Importar" }); i++) click("Continuar");
 }
