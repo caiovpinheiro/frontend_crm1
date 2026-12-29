@@ -29,7 +29,6 @@
 .ui-d4 .d4-ec-info { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font: var(--d-type-body); color: var(--muted-foreground); }
 .ui-d4 .d4-ec-info > li { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ui-d4 .d4-ec-info > li > svg { flex: none; width: 16px; height: 16px; }
-.ui-d4 .d4-ec-num { font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-ec-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 12px; border-radius: 16px; background: var(--d-field, var(--muted)); align-self: end; }
 .ui-d4 .d4-ec-stats > div { display: grid; gap: 2px; min-width: 0; }
 .ui-d4 .d4-ec-stats dt { font: var(--d-type-meta); color: var(--muted-foreground); }

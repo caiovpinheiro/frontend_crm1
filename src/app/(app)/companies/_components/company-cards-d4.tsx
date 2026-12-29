@@ -4,6 +4,7 @@ import Link from "next/link";
 import { IconChevronRight, IconMapPin, IconUsersGroup } from "@tabler/icons-react";
 
 import { D4Avatar } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { CheckboxGlass } from "@/components/crm/checkbox-glass";
 import type { CompanyListItemDto } from "@/features/directory-v2/api";
 
@@ -11,7 +12,7 @@ import type { CompanyListItemDto } from "@/features/directory-v2/api";
  * Cartões de empresa da nova interface (protótipo d4-b.js `companiesBody`, `.b-co`):
  * avatar quadrado, nome, segmento, cidade, porte, três números (Contatos, Negócios,
  * Em aberto), responsável e "Ver contatos". A API de empresas só devolve a contagem de
- * contatos; negócios, valor em aberto e responsável aparecem como "—" (dado pendente).
+ * contatos; porte, negócios, valor em aberto e responsável são dado pendente.
  */
 export function CompanyCardsD4({
   items,
@@ -52,7 +53,9 @@ export function CompanyCardsD4({
               </li>
               <li>
                 <IconUsersGroup aria-hidden />
-                <span>{c.size ? <><span className="d4-ec-num">{c.size}</span> pessoas</> : <span className="d4-meta">Porte não informado</span>}</span>
+                {/* O campo `size` da API guarda o CNPJ (é onde o formulário grava): nunca mostrar aqui como porte. */}
+                <span>Porte</span>
+                <D4PendingBadge title="O porte da empresa ainda não é guardado." />
               </li>
             </ul>
             <dl className="d4-ec-stats">
