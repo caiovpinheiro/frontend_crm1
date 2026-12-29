@@ -1541,7 +1541,7 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
             <D4Input disabled placeholder="Como a empresa é conhecida" />
           </D4Field>
           {/* Ordem do protótipo; depois do Site vêm os campos que só o CRM tem. */}
-          <div className="d4-cf-2">
+          <div className="d4-cf-2 d4-cf-porte">
             <D4Field label="Segmento" optional>
               <D4Input value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder="Ex.: Varejo alimentar" autoComplete="off" />
             </D4Field>
