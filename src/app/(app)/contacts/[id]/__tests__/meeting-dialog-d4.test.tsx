@@ -68,7 +68,7 @@ describe("Agendar reunião", () => {
     const at = ["Assunto", "Data", "Hora", "Duração", "Participantes", "Onde", "Lembrete", "Enviar confirmação", "Negócio", "Notas"].map((l) => text.indexOf(l));
     expect(at).not.toContain(-1);
     expect(at).toEqual([...at].sort((a, b) => a - b));
-    expect(screen.getByRole("button", { name: "Ana (cliente)" }).getAttribute("aria-pressed")).toBe("true");
+    expect((await screen.findByRole("button", { name: "Ana (cliente)" })).getAttribute("aria-pressed")).toBe("true");
   });
 
   it("sem assunto não grava; o que não é guardado fica desligado", async () => {
