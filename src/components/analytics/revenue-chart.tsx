@@ -28,7 +28,7 @@ import { cn, formatCurrency, formatDate } from "@/lib/utils";
 
 export type RevenuePoint = { date: string; revenue: number; count: number };
 
-type GroupBy = "day" | "week" | "month";
+export type GroupBy = "day" | "week" | "month";
 
 const BRAND_BLUE = "var(--color-primary)";
 
@@ -45,7 +45,7 @@ function normalizeRevenueResponse(json: unknown): RevenuePoint[] {
   return [];
 }
 
-async function fetchRevenue(
+export async function fetchRevenue(
   from: string,
   to: string,
   groupBy: GroupBy
