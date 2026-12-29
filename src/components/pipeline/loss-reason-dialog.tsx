@@ -10,6 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { usePipelineLossReasons } from "@/features/pipeline-v2/hooks/use-pipeline-loss-reasons";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { LossReasonDialogD4, type LossDealSummary } from "./loss-reason-d4";
 
 type LossReason = { id: string; label: string };
 
@@ -42,6 +44,8 @@ type Props = {
   description?: string;
   /** Quando informado, lista só os motivos vinculados ao funil. */
   pipelineId?: string | null;
+  /** Só nova interface: resumo do negócio no topo da janela. */
+  summary?: LossDealSummary | null;
 };
 
 export function LossReasonDialog({
@@ -50,9 +54,12 @@ export function LossReasonDialog({
   onConfirm,
   isPending,
   title = "Marcar como perdido",
-  description = "Informe o motivo para registrar a perda.",
+  description: descriptionProp,
   pipelineId,
+  summary,
 }: Props) {
+  const d4 = useUiD4Active();
+  const description = descriptionProp ?? "Informe o motivo para registrar a perda.";
   const [selected, setSelected] = React.useState<string | null>(null);
   const [customReason, setCustomReason] = React.useState("");
 
@@ -118,6 +125,33 @@ export function LossReasonDialog({
     if (!canSubmit) return;
     onConfirm(resolvedReason);
   };
+
+  const emptyText = pipelineId
+    ? "Este funil não tem motivos ativos. Configure na etapa Perdido em Configurações → Pipeline."
+    : "Nenhum motivo cadastrado. Configure na etapa Perdido em Configurações → Pipeline.";
+
+  if (d4) {
+    return (
+      <LossReasonDialogD4
+        open={open}
+        onOpenChange={onOpenChange}
+        busy={isPending}
+        title={title}
+        description={descriptionProp ?? "O motivo alimenta o relatório de perdas. O negócio vai para a etapa Perdido."}
+        summary={summary}
+        reasons={reasons}
+        required={required}
+        allowOther={allowOther}
+        selected={selected}
+        onSelect={setSelected}
+        customReason={customReason}
+        onCustomReason={setCustomReason}
+        canSubmit={canSubmit}
+        onSubmit={submit}
+        emptyText={emptyText}
+      />
+    );
+  }
 
   return (
     <FormDialog
@@ -207,9 +241,7 @@ export function LossReasonDialog({
           </>
         ) : (
           <div className="rounded-lg border border-[var(--color-warning)] bg-[var(--color-warning-bg)] px-3 py-2.5 text-xs text-[var(--color-warning-text)]">
-            {pipelineId
-              ? "Este funil não tem motivos ativos. Configure na etapa Perdido em Configurações → Pipeline."
-              : "Nenhum motivo cadastrado. Configure na etapa Perdido em Configurações → Pipeline."}
+            {emptyText}
           </div>
         )}
       </div>

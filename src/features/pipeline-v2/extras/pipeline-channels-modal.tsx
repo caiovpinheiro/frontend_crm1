@@ -27,6 +27,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { FormDialog } from "@/components/ui/form-dialog";
+import { ButtonGlass } from "@/components/crm/button-glass";
+import { D4Switch } from "@/components/crm/d4/d4-field-controls";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { Switch } from "@/components/ui/switch";
 import type { ApiChannel } from "@/components/channels/types";
 import type { ChannelType } from "@/lib/prisma-enum-types";
@@ -99,6 +102,7 @@ export function PipelineChannelsModal({
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
+  const d4 = useUiD4Active();
 
   const {
     data: channels = [],
@@ -148,6 +152,79 @@ export function PipelineChannelsModal({
 
   const showEmpty = !isLoading && !isError && channels.length === 0;
   const showList = !isLoading && !isError && channels.length > 0;
+
+  if (d4) {
+    const summary = showEmpty
+      ? "Nenhum canal configurado"
+      : linkedHereCount === 0
+        ? "Nenhum canal selecionado"
+        : `${linkedHereCount} ${linkedHereCount === 1 ? "canal selecionado" : "canais selecionados"}`;
+    const failure = isError
+      ? error instanceof Error ? error.message : "Erro ao carregar canais."
+      : mutation.isError
+        ? mutation.error instanceof Error ? mutation.error.message : "Erro ao salvar."
+        : null;
+    return (
+      <FormDialog
+        open={open}
+        onOpenChange={(o) => { if (!o) onClose(); }}
+        busy={mutation.isPending}
+        size="md"
+        title={pipelineName ? `Canais do funil · ${pipelineName}` : "Canais do funil"}
+        description="Selecione os canais cujos novos leads devem entrar neste funil. Conversas que já existem no CRM não são movidas."
+        footer={
+          <>
+            <span className="d4-meta d4-jan-start" aria-live="polite">{summary}</span>
+            <ButtonGlass type="button" variant="glass" className="d4-btn-p" data-d4-role="cancel" onClick={onClose}>
+              Fechar
+            </ButtonGlass>
+          </>
+        }
+      >
+        <div className="d4-jan-stack">
+          {failure ? <p className="d4-fld-err" role="alert">{failure}</p> : null}
+          {isLoading ? <div className="d4-jan-empty">Carregando canais…</div> : null}
+          {showEmpty ? (
+            <div className="d4-jan-empty">
+              <p className="d4-jan-label">Nenhum canal configurado ainda</p>
+              <p>Conecte um canal de atendimento para que novos leads entrem automaticamente neste funil.</p>
+              <Link href="/settings/channels" className="d4-btn">
+                <IconPlus size={16} aria-hidden />
+                <span>Conectar canal</span>
+              </Link>
+            </div>
+          ) : null}
+          {showList
+            ? channels.map((ch) => {
+                const linkedHere = ch.defaultPipelineId === pipelineId;
+                const { Icon } = getChannelStyle(ch.type);
+                const status = linkedHere
+                  ? "Roteando para este funil"
+                  : ch.defaultPipelineId
+                    ? `Vinculado a: ${pipelineNameById.get(ch.defaultPipelineId) ?? "outro funil"}`
+                    : "Funil padrão da organização";
+                return (
+                  <div key={ch.id} className="d4-jan-item">
+                    <span className="d4-jan-tplic" aria-hidden>
+                      <Icon size={18} />
+                    </span>
+                    <D4Switch
+                      label={ch.name}
+                      description={status}
+                      checked={linkedHere}
+                      disabled={mutation.isPending}
+                      onCheckedChange={(checked) =>
+                        mutation.mutate({ channelId: ch.id, nextPipelineId: checked ? pipelineId : null })
+                      }
+                    />
+                  </div>
+                );
+              })
+            : null}
+        </div>
+      </FormDialog>
+    );
+  }
 
   return (
     <FormDialog

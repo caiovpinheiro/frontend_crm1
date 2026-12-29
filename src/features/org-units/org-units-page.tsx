@@ -25,8 +25,13 @@ import { PageActionsMenu } from "@/components/crm/page-toolbar";
 import { SettingsListFilterBar } from "@/components/crm/settings-filter-bar";
 import { useSettingsHeaderSlots } from "@/app/(app)/settings/_v2-shell";
 import { apiUrl } from "@/lib/api";
+import { d4ErrorText } from "@/lib/d4-error-text";
 import { cn } from "@/lib/utils";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { D4Checkbox, D4Field, D4Input } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+
+import { OrgUnitsListD4 } from "./org-units-list-d4";
 
 type OrgUnit = {
   id: string;
@@ -40,7 +45,7 @@ type OrgUnit = {
 
 async function fetchUnits(): Promise<OrgUnit[]> {
   const res = await fetch(apiUrl(`/api/org-units?active=false`));
-  if (!res.ok) throw new Error("Erro ao carregar unidades");
+  if (!res.ok) throw Object.assign(new Error("Erro ao carregar unidades"), { status: res.status });
   const data = (await res.json()) as { orgUnits: OrgUnit[] };
   return data.orgUnits;
 }
@@ -54,8 +59,9 @@ export function OrgUnitsPage() {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [editing, setEditing] = React.useState<OrgUnit | null>(null);
   const queryClient = useQueryClient();
+  const d4 = useUiD4Active();
 
-  const { data: units = [], isLoading } = useQuery({
+  const { data: units = [], isLoading, isFetching, isError, error: loadError, refetch } = useQuery({
     queryKey: ["org-units", "all"],
     queryFn: fetchUnits,
   });
@@ -72,7 +78,10 @@ export function OrgUnitsPage() {
       queryClient.invalidateQueries({ queryKey: ["quotas-org-units"] });
       toast.success("Unidade desativada.");
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Erro"),
+    onError: (e) => {
+      const message = e instanceof Error ? e.message : "Erro";
+      toast.error(d4 ? d4ErrorText(message) : message);
+    },
   });
 
   const filtered = React.useMemo(() => {
@@ -125,19 +134,52 @@ export function OrgUnitsPage() {
     [openCreate],
   );
 
+  async function askDeactivate(u: OrgUnit) {
+    const ok = await confirm({
+      title: d4 ? `Desativar ${u.name}?` : "Desativar unidade",
+      description: d4 ? "A unidade fica como inativa. Você pode reativar em Editar." : `Desativar unidade "${u.name}"?`,
+      ...(d4 ? { confirmLabel: "Desativar" } : {}),
+      destructive: true,
+    });
+    if (ok) deactivateMut.mutate(u.id);
+  }
+
   React.useEffect(() => {
-    if (!slots) return;
+    // Nova interface: busca e "Nova unidade" ficam dentro do cartão.
+    if (!slots || d4) return;
     slots.setCenter(searchNode);
     slots.setActions(actionsNode);
     return () => {
       slots.setCenter(null);
       slots.setActions(null);
     };
-  }, [slots, searchNode, actionsNode]);
+  }, [slots, searchNode, actionsNode, d4]);
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3.5">
-      {isLoading ? (
+      {d4 ? (
+        <OrgUnitsListD4
+          total={units.length}
+          activeCount={units.filter((u) => u.active).length}
+          rows={filtered}
+          search={search}
+          onSearch={setSearch}
+          loading={isLoading}
+          error={isError}
+          denied={(loadError as { status?: number } | null)?.status === 403}
+          onRetry={() => void refetch()}
+          refreshing={isFetching}
+          onCreate={openCreate}
+          onEdit={(id) => {
+            const u = units.find((x) => x.id === id);
+            if (u) openEdit(u);
+          }}
+          onDeactivate={(id) => {
+            const u = units.find((x) => x.id === id);
+            if (u) void askDeactivate(u);
+          }}
+        />
+      ) : isLoading ? (
         <div className="flex flex-col gap-2">
           {Array.from({ length: 4 }).map((_, i) => (
             <div
@@ -215,14 +257,7 @@ export function OrgUnitsPage() {
                 {u.active && (
                   <button
                     type="button"
-                    onClick={async () => {
-                      const ok = await confirm({
-                        title: "Desativar unidade",
-                        description: `Desativar unidade "${u.name}"?`,
-                        destructive: true,
-                      });
-                      if (ok) deactivateMut.mutate(u.id);
-                    }}
+                    onClick={() => void askDeactivate(u)}
                     aria-label={`Desativar ${u.name}`}
                     className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-md)] text-[var(--text-muted)] transition-colors hover:bg-[color-mix(in_srgb,var(--color-danger)_12%,transparent)] hover:text-[var(--color-danger)]"
                   >
@@ -261,6 +296,7 @@ export function OrgUnitDialog({
   onSaved: () => void;
 }) {
   const isEdit = Boolean(unit);
+  const d4 = useUiD4Active();
   const [name, setName] = React.useState("");
   const [legalName, setLegalName] = React.useState("");
   const [taxId, setTaxId] = React.useState("");
@@ -310,8 +346,63 @@ export function OrgUnitDialog({
       toast.success(isEdit ? "Unidade atualizada." : "Unidade criada.");
       onOpenChange(false);
     },
-    onError: (e) => toast.error(e instanceof Error ? e.message : "Erro"),
+    onError: (e) => {
+      const message = e instanceof Error ? e.message : "Erro";
+      toast.error(d4 ? d4ErrorText(message) : message);
+    },
   });
+
+  if (d4) {
+    return (
+      <FormDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        size="sm"
+        busy={saveMut.isPending}
+        title={isEdit ? "Editar unidade" : "Nova unidade"}
+        description="Filial ou CNPJ em que produtos e cotas podem ter preço e volume próprios."
+        footer={
+          <>
+            <ButtonGlass variant="glass" className="d4-btn-p" data-d4-role="cancel" onClick={() => onOpenChange(false)}>
+              Cancelar
+            </ButtonGlass>
+            <ButtonGlass
+              variant="primary"
+              className="d4-btn-p"
+              type="submit"
+              form="d4-org-unit-form"
+              disabled={!name.trim() || saveMut.isPending}
+            >
+              {saveMut.isPending ? "Salvando…" : isEdit ? "Salvar" : "Criar unidade"}
+            </ButtonGlass>
+          </>
+        }
+      >
+        <form
+          id="d4-org-unit-form"
+          className="flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (name.trim() && !saveMut.isPending) saveMut.mutate();
+          }}
+        >
+          <D4Field label="Nome" required>
+            <D4Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Barra Funda" />
+          </D4Field>
+          <D4Field label="Razão social" optional>
+            <D4Input value={legalName} onChange={(e) => setLegalName(e.target.value)} />
+          </D4Field>
+          <D4Field label="CNPJ ou documento" optional>
+            <D4Input value={taxId} onChange={(e) => setTaxId(e.target.value)} />
+          </D4Field>
+          <D4Field label="Endereço" optional>
+            <D4Input value={address} onChange={(e) => setAddress(e.target.value)} />
+          </D4Field>
+          <D4Checkbox label="Unidade ativa" checked={active} onChange={(e) => setActive(e.target.checked)} />
+        </form>
+      </FormDialog>
+    );
+  }
 
   return (
     <FormDialog
