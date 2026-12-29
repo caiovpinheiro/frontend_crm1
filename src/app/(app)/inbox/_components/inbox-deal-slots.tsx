@@ -78,7 +78,6 @@ export function InboxDealOwnerSlot({
                 firstDealDetail.owner.name,
                 (firstDealDetail.owner as { type?: string | null }).type,
               )}
-              seed={firstDealDetail.owner.id}
               imageUrl={firstDealDetail.owner.avatarUrl ?? null}
               // Dono do negócio que é agente de IA: avatar de IA, como no cabeçalho da conversa.
               bot={(firstDealDetail.owner as { type?: string | null }).type === "AI"}

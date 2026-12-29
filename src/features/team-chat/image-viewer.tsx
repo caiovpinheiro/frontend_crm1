@@ -193,7 +193,7 @@ export function TeamChatImageViewer({
         <div ref={focusPanel} tabIndex={-1} className="d4-lb" role="dialog" aria-modal="true" aria-label={current.name || "Visualizador de imagem"} onClick={(e) => e.stopPropagation()}>
           <div className="d4-lb-head">
             <div className="d4-lb-who">
-              <D4Avatar name={author?.name ?? authorName} seed={author?.id ?? authorName} imageUrl={author?.avatarUrl ?? undefined} size="md" srLabel={false} />
+              <D4Avatar name={author?.name ?? authorName} imageUrl={author?.avatarUrl ?? undefined} size="md" srLabel={false} />
               <div>
                 <h2>{current.name || authorName}</h2>
                 <p>

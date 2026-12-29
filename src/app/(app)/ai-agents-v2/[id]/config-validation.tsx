@@ -21,6 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch, parseApiResponse } from "@/lib/api";
+import { D4Callout } from "@/components/crm/d4/d4-callout";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
@@ -348,12 +349,9 @@ export function PublishBlockedDialog({
               />
             ) : (
               <>
-                <div className="d4-callout d4-ag-callout" data-d4-tone="warning">
-                  <IconAlertTriangle aria-hidden />
-                  <p className="d4-callout-text">
-                    A quebra de vidro vale para uma publicação deste agente, por você, até vencer. O motivo fica registrado na trilha do agente e gera alerta.
-                  </p>
-                </div>
+                <D4Callout tone="warning" role="note" className="d4-ag-note">
+                  A quebra de vidro vale para uma publicação deste agente, por você, até vencer. O motivo fica registrado na trilha do agente e gera alerta.
+                </D4Callout>
                 <FieldD4 label="Por que publicar com esses problemas agora?">
                   <RadioCardsD4<BreakGlassCategory | "">
                     label="Por que publicar com esses problemas agora?"

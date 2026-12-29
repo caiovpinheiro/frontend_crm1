@@ -10,9 +10,13 @@
 /* a falha ao salvar aparece na própria barra, sem aviso flutuante por cima dela */
 .ui-d4 .d4-savebar[data-d4-error] > .d4-savebar-ic, .ui-d4 .d4-savebar[data-d4-error] > .d4-savebar-t { color: var(--status-danger-fg); }
 .ui-d4 .d4-savebar[data-d4-error] > .d4-savebar-t { white-space: normal; }
-/* "Salvar" continua primário (a .d4-selbar pinta os botões de --d-field) */
-.ui-d4 .d4-selbar.d4-savebar .d4-btn.d4-btn-primary { background: var(--primary); color: var(--primary-foreground); }
+/* botões do protótipo (.btn-sm): 32 px, "Descartar" sem fundo e "Salvar" primário (a .d4-selbar pinta os botões de --d-field) */
+.ui-d4 .d4-selbar.d4-savebar .d4-btn[data-variant="ghost"] { background: transparent; }
+.ui-d4 .d4-selbar.d4-savebar .d4-btn[data-variant="ghost"]:hover:not(:disabled) { background: color-mix(in oklab, var(--foreground) 7%, transparent); }
+.ui-d4 .d4-selbar.d4-savebar .d4-btn.d4-btn-primary { height: var(--control-h-sm); padding: 0 12px; background: var(--primary); color: var(--primary-foreground); font-weight: 500; }
 .ui-d4 .d4-selbar.d4-savebar .d4-btn.d4-btn-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 88%, black); }
-/* no toque, alvo de 44 px; as demais medidas são as da barra do Funil */
-@media (pointer: coarse) { .ui-d4 .d4-selbar.d4-savebar .d4-btn { min-height: 44px; } }
+/* desligado com cara de desligado (protótipo .btn:disabled) */
+.ui-d4 .d4-savebar > .d4-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+/* no celular e no toque, alvo de 44 px */
+@media (max-width: 760px), (pointer: coarse) { .ui-d4 .d4-selbar.d4-savebar .d4-btn { min-height: 44px; } }
 .ui-d4 .d4-selbar.d4-savebar > .d4-btn { flex: none; }

@@ -162,7 +162,6 @@ export function AssigneePopover({
                   <D4Avatar
                     size="xs"
                     name={cleanName}
-                    seed={currentAssigneeId ?? cleanName}
                     imageUrl={currentAssigneeImageUrl ?? null}
                     bot={isAiAssignee}
                     srLabel={false}
@@ -190,7 +189,6 @@ export function AssigneePopover({
               <D4Avatar
                 size="xs"
                 name={cleanName}
-                seed={currentAssigneeId ?? cleanName}
                 imageUrl={currentAssigneeImageUrl ?? null}
                 srLabel={false}
               />
@@ -302,7 +300,6 @@ export function AssigneePopover({
                       >
                         <D4Avatar
                           name={name}
-                          seed={u.id}
                           imageUrl={u.avatarUrl ?? null}
                           size="sm"
                           bot={isAi}
