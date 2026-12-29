@@ -454,6 +454,7 @@
   .ui-d4 .d4-j2-tpls { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-j2-tpl { padding: 16px; }
   .ui-d4 .d4-j2-callout { flex-wrap: wrap; }
+  .ui-d4 .d4-j2-callb { flex: 1 1 0; }
   .ui-d4 .d4-j2-calla { width: 100%; justify-content: flex-end; }
   .ui-d4 .d4-j2-tplact > .d4-btn { min-height: 44px; }
 }
