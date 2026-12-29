@@ -9,11 +9,11 @@ import { CallDockD4, type CallDockD4Props } from "@/features/softphone/component
 import { CallTabulationD4 } from "@/features/softphone/components/call-tabulation-d4";
 import { DialerViewD4, type DialPerson } from "@/features/softphone/components/dialer-view-d4";
 
-const person = (id: string, name: string, company: string, e164: string, display: string): DialPerson => ({ id, name, company, avatarUrl: null, number: { e164, display } });
+const person = (id: string, name: string, company: string, phone: string): DialPerson => ({ id, name, company, avatarUrl: null, phone });
 const PEOPLE = [
-  person("demo-1", "Mariana Rocha", "Clínica Vida Plena", "+5511900000001", "+55 (11) 90000-0001"),
-  person("demo-2", "Rafael Nogueira", "Construtora Horizonte", "+5521900000002", "+55 (21) 90000-0002"),
-  person("demo-3", "Camila Duarte", "Studio Aurora", "+5531900000003", "+55 (31) 90000-0003"),
+  person("demo-1", "Mariana Rocha", "Clínica Vida Plena", "+5511900000001"),
+  person("demo-2", "Rafael Nogueira", "Construtora Horizonte", "+5521900000002"),
+  person("demo-3", "Camila Duarte", "Studio Aurora", "+5531900000003"),
 ];
 
 const nothing = () => {};

@@ -18,11 +18,13 @@ import {
 } from "@/components/ui/dialog";
 
 import type { CallPerson } from "../lib/call-target";
-import { DIAL_FORMAT, dialProblem, parseDialNumber, type DialNumber } from "../lib/dial-number";
+import { DIAL_ERROR, DIAL_FORMAT, parseDialNumber, type DialNumber } from "../lib/dial-number";
 import { KeypadD4 } from "./keypad-d4";
 
-/** `number` nulo = contato sem telefone que dê para discar. */
-export type DialPerson = CallPerson & { number: DialNumber | null };
+/** `phone` como está no cadastro; nulo = contato sem telefone. */
+export type DialPerson = CallPerson & { phone: string | null };
+
+const shown = (phone: string) => parseDialNumber(phone)?.display ?? phone;
 
 const HAS_LETTER = /\p{L}/u;
 
@@ -53,12 +55,9 @@ export function DialerViewD4({ extension, blocked, pending, recents, matches, se
   const query = value.trim();
   const typed = picked ? null : parseDialNumber(value);
   // Número digitado que já é de um contato: a ligação sai ligada a ele.
-  const person = picked ?? (typed ? (matches?.find((m) => m.number?.e164 === typed.e164) ?? null) : null);
-  const target = picked?.number ?? typed;
-  // Recusa que não se resolve digitando mais aparece na hora; as outras, ao tentar ligar.
-  const problem = picked || !query ? null : dialProblem(value);
-  const error = invalid ? (problem ?? dialProblem(value)) : problem?.final ? problem : null;
-  const showFormat = !error && !typed && !picked;
+  const person = picked ?? (typed ? (matches?.find((m) => parseDialNumber(m.phone)?.e164 === typed.e164) ?? null) : null);
+  const target = picked ? parseDialNumber(picked.phone) : typed;
+  const showFormat = !invalid && !typed && !picked;
 
   const change = (next: string) => {
     setValue(next);
@@ -68,7 +67,7 @@ export function DialerViewD4({ extension, blocked, pending, recents, matches, se
   };
   const pick = (p: DialPerson) => {
     setPicked(p);
-    setValue(p.number?.display ?? "");
+    setValue(p.phone ? shown(p.phone) : "");
     setInvalid(false);
     callRef.current?.focus();
   };
@@ -108,7 +107,7 @@ export function DialerViewD4({ extension, blocked, pending, recents, matches, se
               autoComplete="off"
               placeholder="Nome ou número"
               value={value}
-              aria-invalid={error ? true : undefined}
+              aria-invalid={invalid || undefined}
               aria-describedby={showFormat ? `${id}-fmt` : `${id}-msg`}
               onChange={(e) => change(e.target.value)}
             />
@@ -127,10 +126,10 @@ export function DialerViewD4({ extension, blocked, pending, recents, matches, se
             </button>
           </div>
           <div id={`${id}-msg`} className="d4-cl-dialmsg" aria-live="polite">
-            {error ? (
+            {invalid ? (
               <p className="d4-fld-err">
                 <IconAlertCircle aria-hidden />
-                <span>{error.text}</span>
+                <span>{DIAL_ERROR}</span>
               </p>
             ) : typed ? (
               <p className="d4-fld-hint d4-cl-num">
@@ -201,9 +200,9 @@ function People({ label, people, onPick }: { label: string; people: DialPerson[]
       <ul className="d4-cl-diallist">
         {people.map((p) => (
           <li key={p.id}>
-            <button type="button" className="d4-cl-dialrow" disabled={!p.number} onClick={() => onPick(p)}>
+            <button type="button" className="d4-cl-dialrow" disabled={!p.phone} onClick={() => onPick(p)}>
               <PersonText person={p} />
-              {p.number ? <IconPhone aria-hidden /> : null}
+              {p.phone ? <IconPhone aria-hidden /> : null}
             </button>
           </li>
         ))}
@@ -219,7 +218,7 @@ function PersonText({ person }: { person: DialPerson }) {
       <span className="d4-cl-dialwho">
         <span className="d4-cl-name">{person.name}</span>
         <span className="d4-cl-meta d4-cl-num">
-          {[person.number?.display ?? "Sem telefone para ligar", person.company].filter(Boolean).join(" · ")}
+          {[person.phone ? shown(person.phone) : "Sem telefone para ligar", person.company].filter(Boolean).join(" · ")}
         </span>
       </span>
     </>

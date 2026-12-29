@@ -9,7 +9,7 @@ import { fetchContacts } from "@/features/directory-v2/api";
 
 import type { useSoftphone } from "../hooks/use-softphone";
 import { recallCallTarget, type CallPerson } from "../lib/call-target";
-import { parseSavedNumber } from "../lib/dial-number";
+import { parseDialNumber } from "../lib/dial-number";
 import { CallDockD4, type CallDockState } from "./call-dock-d4";
 
 type Softphone = ReturnType<typeof useSoftphone>;
@@ -22,16 +22,18 @@ function dockState({ status, callDirection }: Softphone): CallDockState {
 
 export function CallDockLiveD4({ softphone }: { softphone: Softphone }) {
   const { remoteNumber } = softphone;
-  const number = parseSavedNumber(remoteNumber);
+  const number = parseDialNumber(remoteNumber);
   const known = recallCallTarget(number?.e164);
   const e164 = number?.e164 ?? "";
+  // Número que a regra não lê (DDD 55 sem +55, por exemplo): não dá para procurar o contato.
+  const unread = !number && /\d/.test(remoteNumber ?? "");
   // Ligação que não saiu do discador (recebida, card, lista): procura o contato pelo número.
   const found = useQuery({
     queryKey: ["softphone", "call-contact", e164],
     queryFn: async (): Promise<CallPerson | null> => {
       const digits = e164.replace(/^\+(55)?/, "");
       const { items } = await fetchContacts({ search: digits, perPage: 5 });
-      const c = items.find((i) => parseSavedNumber(i.phone)?.e164 === e164);
+      const c = items.find((i) => parseDialNumber(i.phone)?.e164 === e164);
       return c ? { id: c.id, name: c.name, avatarUrl: c.avatarUrl ?? null, company: c.company?.name ?? null } : null;
     },
     enabled: !!number && !known,
@@ -46,8 +48,8 @@ export function CallDockLiveD4({ softphone }: { softphone: Softphone }) {
       durationMs={softphone.durationMs}
       number={number?.display ?? remoteNumber ?? "Desconhecido"}
       // Busca que falhou fica como "não se sabe": não dá para dizer que está fora da base.
-      person={known ?? (number ? found.data : null)}
-      personFailed={found.isError}
+      person={known ?? (number ? found.data : unread ? undefined : null)}
+      personFailed={found.isError || unread}
       onAnswer={softphone.answer}
       onHangup={softphone.hangup}
       onToggleMute={softphone.toggleMute}

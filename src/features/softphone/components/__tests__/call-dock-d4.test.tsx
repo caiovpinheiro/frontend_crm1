@@ -231,6 +231,15 @@ describe("SoftphoneWidget", () => {
     expect(screen.queryByText("Como foi a ligação?")).toBeNull();
   });
 
+  it("número que a regra não lê não é dado como fora da base", () => {
+    document.documentElement.classList.add(UI_D4_CLASS);
+    phone.value = state({ callDirection: "inbound", remoteNumber: "55987654321" });
+    render(tree(client()));
+    expect(screen.getByText("55987654321")).toBeTruthy();
+    expect(screen.getByText(/Não foi possível conferir/)).toBeTruthy();
+    expect(fetchContacts).not.toHaveBeenCalled();
+  });
+
   it.each([true, false])("esconder o aviso de conexão esconde também o painel, até recarregar, como na produção (D4: %s)", (d4) => {
     if (d4) document.documentElement.classList.add(UI_D4_CLASS);
     const qc = client();

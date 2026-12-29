@@ -60,14 +60,14 @@ afterEach(() => {
 });
 
 describe("DialButtonD4", () => {
-  it("mostra o número formatado antes do clique e disca em E.164, uma vez só", async () => {
+  it("mostra o número formatado antes do clique e disca o que foi digitado, uma vez só", async () => {
     const { input } = await openDialer();
     await ready();
     expect(screen.getByText(/Saída pelo ramal 204/)).toBeTruthy();
-    fireEvent.change(input, { target: { value: "55987654321" } });
-    expect(screen.getByText("+55 (55) 98765-4321")).toBeTruthy();
+    fireEvent.change(input, { target: { value: "(11) 98765-4321" } });
+    expect(screen.getByText("+55 (11) 98765-4321")).toBeTruthy();
     fireEvent.click(callButton());
-    expect(phone.dial).toHaveBeenCalledWith("+5555987654321", undefined);
+    expect(phone.dial).toHaveBeenCalledWith("(11) 98765-4321", undefined);
     // travado enquanto o softphone confere o microfone
     expect(callButton().disabled).toBe(true);
     fireEvent.submit(input.closest("form")!);
@@ -86,28 +86,34 @@ describe("DialButtonD4", () => {
     expect(callButton().disabled).toBe(false);
   });
 
-  it("recusa número sem DDD e não disca", async () => {
+  it("recusa só o que o servidor recusa, ao tentar ligar, e não disca", async () => {
     const { input } = await openDialer();
     await ready();
-    fireEvent.change(input, { target: { value: "98765432" } });
-    fireEvent.click(callButton());
-    const why = screen.getByText("Faltam números: confira se o DDD está no começo.");
-    expect(input.getAttribute("aria-invalid")).toBe("true");
-    expect(document.getElementById(input.getAttribute("aria-describedby")!)?.contains(why)).toBe(true);
+    for (const bad of ["", "123", "zzz"]) {
+      fireEvent.change(input, { target: { value: bad } });
+      expect(input.getAttribute("aria-invalid")).toBeNull();
+      fireEvent.click(callButton());
+      const why = screen.getByText("Digite um número com DDD (10 ou 11 dígitos) ou escolha um contato.");
+      expect(input.getAttribute("aria-invalid")).toBe("true");
+      expect(document.getElementById(input.getAttribute("aria-describedby")!)?.contains(why)).toBe(true);
+    }
     expect(phone.dial).not.toHaveBeenCalled();
   });
 
-  it("o formato fica só para o leitor de tela; a recusa diz só o motivo, na hora, mesmo sem ramal", async () => {
-    api.getMyCredentialsOrNull.mockResolvedValue(null);
+  it.each(["5511987654321", "01198765432"])("%s é aceito, como na produção, e vai como foi digitado", async (typed) => {
     const { input } = await openDialer();
-    const describedBy = () => document.getElementById(input.getAttribute("aria-describedby")!)!.textContent;
-    expect(describedBy()).toMatch(/^Use DDD e número/);
-    expect(screen.getByText(/^Use DDD e número/).className).toBe("d4-sr");
-    expect(input.getAttribute("aria-invalid")).toBeNull();
-    fireEvent.change(input, { target: { value: "5511987654321" } });
-    expect(describedBy()).toBe("Para usar o código do país, comece com +. Ou tire o 55 e deixe só o DDD e o número.");
-    expect(screen.queryByText(/Use DDD e número/)).toBeNull();
-    expect(input.getAttribute("aria-invalid")).toBe("true");
+    await ready();
+    fireEvent.change(input, { target: { value: typed } });
+    expect(screen.getByText(/^Vai ligar para/)).toBeTruthy();
+    fireEvent.click(callButton());
+    expect(phone.dial).toHaveBeenCalledWith(typed, undefined);
+  });
+
+  it("o formato fica só para o leitor de tela", async () => {
+    const { input } = await openDialer();
+    const hint = screen.getByText(/^Use DDD e número/);
+    expect(hint.className).toBe("d4-sr");
+    expect(input.getAttribute("aria-describedby")).toBe(hint.id);
   });
 
   it("o teclado escreve no campo e a seta apaga", async () => {
@@ -130,7 +136,7 @@ describe("DialButtonD4", () => {
     expect(input.value).toBe("+55 (11) 98765-4321");
     expect(document.activeElement).toBe(callButton());
     fireEvent.click(callButton());
-    expect(phone.dial).toHaveBeenCalledWith("+5511987654321", { contactId: "c1" });
+    expect(phone.dial).toHaveBeenCalledWith("5511987654321", { contactId: "c1" });
     expect(recallCallTarget("+5511987654321")?.name).toBe("Ana Costa");
   });
 
@@ -142,7 +148,7 @@ describe("DialButtonD4", () => {
     await screen.findByRole("button", { name: /Ana Costa/ });
     expect(api.fetchContacts).toHaveBeenCalledWith({ search: "11987654321", perPage: 4 });
     fireEvent.click(callButton());
-    expect(phone.dial).toHaveBeenCalledWith("+5511987654321", { contactId: "c1" });
+    expect(phone.dial).toHaveBeenCalledWith("(11) 98765-4321", { contactId: "c1" });
   });
 
   it("fecha quando a ligação começa", async () => {
@@ -185,8 +191,8 @@ describe("DialButtonD4", () => {
 });
 
 describe("recentPeople", () => {
-  it("três pessoas diferentes, na ordem do histórico, só com número que dê para discar", () => {
-    const calls = [callOf("1", "Ana", "+5511987654321"), callOf("1", "Ana", "+5511987654321"), callOf("9", "Ruim", "123"), callOf("2", "Bia", "+5511987654322"), callOf("3", "Caio", "+5511987654323"), callOf("4", "Davi", "+5511987654324")];
+  it("três pessoas diferentes, na ordem do histórico", () => {
+    const calls = [callOf("1", "Ana", "+5511987654321"), callOf("1", "Ana", "+5511987654321"), callOf("2", "Bia", "+5511987654322"), callOf("3", "Caio", "+5511987654323"), callOf("4", "Davi", "+5511987654324")];
     expect(recentPeople(calls as never).map((p) => p.name)).toEqual(["Ana", "Bia", "Caio"]);
   });
 });

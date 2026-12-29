@@ -16,7 +16,6 @@ import { getMyCredentialsOrNull, listCalls } from "../api/extensions";
 import type { CallRecord } from "../api/types";
 import { useSoftphone } from "../hooks/use-softphone";
 import { rememberCallTarget } from "../lib/call-target";
-import { parseSavedNumber } from "../lib/dial-number";
 import { CALL_END_ATTR } from "./call-dock-d4";
 import { DialerViewD4, type DialPerson } from "./dialer-view-d4";
 
@@ -109,7 +108,8 @@ function Dialer({ onStarted }: { onStarted: () => void }) {
       onDial={(number, person) => {
         rememberCallTarget(number.e164, person);
         setAttempt({ error });
-        softphone.dial(number.e164, person ? { contactId: person.id } : undefined);
+        // O telefone vai como está, igual aos outros botões de ligar; o servidor normaliza.
+        softphone.dial(number.raw, person ? { contactId: person.id } : undefined);
       }}
     />
   );
@@ -120,9 +120,7 @@ export function recentPeople(calls: CallRecord[]): DialPerson[] {
   const people = new Map<string, DialPerson>();
   for (const { contact, phone } of calls) {
     if (!contact?.name || people.has(contact.id)) continue;
-    const number = parseSavedNumber(contact.phone) ?? parseSavedNumber(phone);
-    if (!number) continue;
-    people.set(contact.id, { id: contact.id, name: contact.name, avatarUrl: contact.avatarUrl ?? null, company: null, number });
+    people.set(contact.id, { id: contact.id, name: contact.name, avatarUrl: contact.avatarUrl ?? null, company: null, phone: contact.phone || phone });
     if (people.size === 3) break;
   }
   return [...people.values()];
@@ -153,7 +151,7 @@ function useContactSearch(query: string): { matches: DialPerson[] | null; failed
       name: c.name,
       avatarUrl: c.avatarUrl ?? null,
       company: c.company?.name ?? null,
-      number: parseSavedNumber(c.phone),
+      phone: c.phone || null,
     })),
     failed: false,
   };
