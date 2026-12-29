@@ -124,7 +124,8 @@ export function TaskInsightCard({
   chartType,
 }: {
   title: string;
-  total: number;
+  /** `null` = sem resposta do servidor ("—"). */
+  total: number | null;
   groups: {
     id: string;
     name: string;
@@ -140,7 +141,7 @@ export function TaskInsightCard({
         {title}
       </h3>
       <p className="mt-1 font-display text-[28px] font-bold leading-none tabular-nums text-primary">
-        {formatNumber(total)}
+        {total == null ? "—" : formatNumber(total)}
       </p>
       {rows.length > 0 ? (
         <div data-dashboard-no-drag className="mt-4">

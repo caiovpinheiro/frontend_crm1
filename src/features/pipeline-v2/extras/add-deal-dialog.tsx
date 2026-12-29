@@ -308,7 +308,7 @@ export function AddDealDialog({
                 <D4PickList
                   label="Contatos"
                   empty={contactsLoading ? "Buscando…" : "Nenhum contato encontrado."}
-                  rows={contactsLoading ? [] : contacts.map((c) => ({ key: c.id, name: c.name, meta: c.email ?? undefined, selected: false }))}
+                  rows={contactsLoading ? [] : contacts.map((c) => ({ key: c.id, seed: c.id, name: c.name, meta: c.email ?? undefined, selected: false }))}
                   onToggle={(id) => {
                     const c = contacts.find((x) => x.id === id);
                     if (!c) return;

@@ -53,7 +53,7 @@ import { useSidebarPreferences } from "@/features/sidebar/hooks";
 import { inboxPrefetchIntentProps } from "@/lib/inbox-prefetch-intent";
 import { isPreviewMode, PREVIEW_USER } from "@/lib/preview-mode";
 import { filterVisibleNavItems, grantsNavPermission, toNavItems } from "@/lib/sidebar-catalog";
-import { RAIL_EXTRAS, sortByRailOrder, visibleRailExtras } from "@/lib/nav-rail-structure";
+import { RAIL_EXTRAS, sortByFlatOrder, visibleRailExtras } from "@/lib/nav-rail-structure";
 import { useActiveWidgetSlugs } from "@/features/widgets/hooks";
 
 /** Itens da barra de baixo (o "Mais" lista as demais seções do menu lateral). */
@@ -327,7 +327,7 @@ function MoreSheet({ pathname, onClose }: { pathname: string; onClose: () => voi
   const extras = myPerms || isSuperAdmin
     ? visibleRailExtras({ isSuperAdmin, role, permissions: myPerms?.permissions, activeWidgetSlugs: widgetSlugs?.activeSlugs, prefs: prefs?.sidebar?.items })
     : [];
-  const items = sortByRailOrder([
+  const items = sortByFlatOrder([
     ...filterVisibleNavItems(toNavItems(prefs?.sidebar?.items), {
       role,
       isSuperAdmin,

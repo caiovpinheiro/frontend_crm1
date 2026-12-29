@@ -17,10 +17,6 @@
 .ui-d4 .d4-er-item-t { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .ui-d4 .d4-er-name { font: var(--d-type-label); }
 .ui-d4 .d4-er-item > .d4-btn[data-variant="icon"] > svg { width: 20px; height: 20px; }
-.ui-d4 [data-d4-part="dlg-panel"]:has(.d4-er) [data-d4-part="dlg-foot"] > button { min-height: var(--d-control); padding: 0 18px; border-width: 0; font: 500 0.875rem/1.25rem var(--font-sans); }
-
-/* Aviso dentro de janela: 14px/20px do corpo, como o .callout-text do protótipo. A regra de d4-settings.css só vale na página (sbody). */
-.ui-d4 .d4-er .d4-callout-text { font: var(--d-type-body); }
 
 @media (max-width: 760px), (pointer: coarse) {
   .ui-d4 .d4-er button.d4-sel { font-size: 0.875rem; }
@@ -30,5 +26,4 @@
   .ui-d4 .d4-er-seg { justify-self: stretch; }
   .ui-d4 .d4-er-seg > .d4-seg-item { flex: 1; justify-content: center; min-height: 44px; }
   .ui-d4 .d4-er-presets > .d4-btn { min-height: 44px; }
-  .ui-d4 [data-d4-part="dlg-panel"]:has(.d4-er) [data-d4-part="dlg-foot"] > button { min-height: 48px; }
 }

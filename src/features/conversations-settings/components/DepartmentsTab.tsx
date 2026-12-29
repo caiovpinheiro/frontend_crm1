@@ -36,9 +36,11 @@ import {
   IconDots,
 } from "@tabler/icons-react";
 import { toast } from "sonner";
-import { D4Menu, D4SettingsCard, D4SortTh, D4State } from "@/components/crm/d4";
+import { D4Callout, D4Menu, D4SettingsCard, D4SortTh, D4State } from "@/components/crm/d4";
 import { D4SelectHint, useD4SelectMode } from "@/app/(app)/settings/_components/d4-select-mode";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
+import { D4Tip } from "@/components/crm/d4/d4-tip";
+import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
@@ -698,6 +700,24 @@ export function DepartmentsTab() {
     },
   });
 
+  // Nova interface: a lista vale por 5 min; ao abrir a janela, a contagem de conversas abertas é
+  // atualizada para o botão não ficar desligado (nem ligado) por um número velho.
+  const refreshCounts = () => void queryClient.invalidateQueries({ queryKey: ["settings", "departments"] });
+
+  const deleteOne = () => {
+    if (!deleting) return;
+    deleteMut.mutate(deleting.id, {
+      onSuccess: () => {
+        toast.success("Departamento excluído.");
+        setDeleting(null);
+      },
+      onError: (err) => {
+        toast.error(err instanceof Error ? err.message : "Erro ao excluir departamento.");
+        setDeleting(null);
+      },
+    });
+  };
+
   const stats = React.useMemo(() => {
     let members = 0;
     let conversations = 0;
@@ -865,11 +885,17 @@ export function DepartmentsTab() {
           onToggleAll={toggleAll}
           onToggleOne={toggleOne}
           onClearSelection={() => setSelected(new Set())}
-          onBulkDelete={() => setConfirmBulk(true)}
+          onBulkDelete={() => {
+            setConfirmBulk(true);
+            refreshCounts();
+          }}
           dirFor={dirFor}
           onSort={toggleSort}
           onEdit={setEditTarget}
-          onDelete={setDeleting}
+          onDelete={(dept) => {
+            setDeleting(dept);
+            refreshCounts();
+          }}
         />
       ) : (
       <>
@@ -1057,6 +1083,19 @@ export function DepartmentsTab() {
       <CreateDepartmentModal open={showCreate} onClose={() => setShowCreate(false)} />
       <EditDepartmentModal dept={editTarget} onClose={() => setEditTarget(null)} />
 
+      {d4 ? (
+        <DeleteDepartmentsD4
+          deleting={deleting && (departments.find((d) => d.id === deleting.id) ?? deleting)}
+          bulkOpen={confirmBulk}
+          bulk={departments.filter((d) => selected.has(d.id))}
+          pending={deleteMut.isPending || bulkDeleteMut.isPending}
+          onCancelOne={() => setDeleting(null)}
+          onConfirmOne={deleteOne}
+          onCancelBulk={() => setConfirmBulk(false)}
+          onConfirmBulk={(ids) => bulkDeleteMut.mutate(ids)}
+        />
+      ) : (
+      <>
       {/* Single delete dialog */}
       <Dialog open={deleting !== null} onOpenChange={(next) => !next && setDeleting(null)}>
         <DialogContent size="sm">
@@ -1089,19 +1128,7 @@ export function DepartmentsTab() {
               size="sm"
               type="button"
               disabled={deleteMut.isPending}
-              onClick={() => {
-                if (!deleting) return;
-                deleteMut.mutate(deleting.id, {
-                  onSuccess: () => {
-                    toast.success("Departamento excluído.");
-                    setDeleting(null);
-                  },
-                  onError: (err) => {
-                    toast.error(err instanceof Error ? err.message : "Erro ao excluir departamento.");
-                    setDeleting(null);
-                  },
-                });
-              }}
+              onClick={deleteOne}
             >
               <IconTrash size={14} /> {deleteMut.isPending ? "Excluindo..." : "Excluir"}
             </ButtonGlass>
@@ -1148,7 +1175,172 @@ export function DepartmentsTab() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </>
+      )}
     </div>
+  );
+}
+
+const nOpen = (n: number) => `${n.toLocaleString("pt-BR")} ${n === 1 ? "conversa aberta" : "conversas abertas"}`;
+const nDeps = (n: number) => `${n.toLocaleString("pt-BR")} ${n === 1 ? "departamento" : "departamentos"}`;
+
+/**
+ * Nova interface: excluir um ou vários departamentos. Departamento com conversa aberta é
+ * recusado; em vários, só os livres recebem o pedido, e quem a janela diz que fica não recebe.
+ * Sem a contagem (`_count.conversations` ausente), a janela só diz a regra e o pedido vai para todos.
+ */
+function DeleteDepartmentsD4(p: {
+  deleting: Department | null;
+  bulkOpen: boolean;
+  bulk: Department[];
+  pending: boolean;
+  onCancelOne: () => void;
+  onConfirmOne: () => void;
+  onCancelBulk: () => void;
+  /** Só os que a janela disse que saem. */
+  onConfirmBulk: (ids: string[]) => void;
+}) {
+  const open = p.deleting?._count?.conversations ?? 0;
+  const total = p.bulk.length;
+  const kept = p.bulk.filter((d) => (d._count?.conversations ?? 0) > 0);
+  const goneIds = p.bulk.filter((d) => !kept.includes(d)).map((d) => d.id);
+  const gone = goneIds.length;
+  const keptOpen = kept.reduce((sum, d) => sum + (d._count?.conversations ?? 0), 0);
+  // Durante a exclusão a lista já muda por baixo: a janela aberta não troca de modelo.
+  const blockedOne = open > 0 && !p.pending;
+  const blockedBulk = total > 0 && gone === 0 && !p.pending;
+  return (
+    <>
+      {blockedOne ? (
+        <DeleteBlockedD4
+          open={p.deleting !== null}
+          title="Excluir departamento?"
+          description={
+            <>
+              Não dá para excluir <strong>{p.deleting?.name}</strong> agora.
+            </>
+          }
+          calloutTitle={`Há ${nOpen(open)} neste departamento`}
+          reason={`Passe ${open === 1 ? "a conversa" : "as conversas"} para outro departamento antes de excluir.`}
+          confirmLabel="Excluir departamento"
+          onCancel={p.onCancelOne}
+        />
+      ) : (
+        <ConfirmDialogD4
+          open={p.deleting !== null}
+          title="Excluir departamento?"
+          description={
+            <>
+              Você está prestes a excluir <strong>{p.deleting?.name}</strong>. Não dá para desfazer.
+            </>
+          }
+          destructive
+          consequences={["As tabulações do departamento são apagadas.", "A lista de membros e as regras de distribuição do departamento são apagadas."]}
+          extra={
+            <p className="d4-meta">
+              Com conversa aberta, o departamento não pode ser excluído. Os usuários e as outras conversas continuam, sem este departamento.
+            </p>
+          }
+          confirmLabel="Excluir departamento"
+          pendingLabel="Excluindo…"
+          pending={p.pending}
+          onCancel={p.onCancelOne}
+          onConfirm={p.onConfirmOne}
+        />
+      )}
+      {blockedBulk ? (
+        <DeleteBlockedD4
+          open={p.bulkOpen}
+          title={total === 1 ? "Excluir departamento?" : `Excluir ${nDeps(total)}?`}
+          description={total === 1 ? "Não dá para excluir o departamento selecionado agora." : "Não dá para excluir nenhum dos departamentos selecionados agora."}
+          calloutTitle={total === 1 ? `Há ${nOpen(keptOpen)} neste departamento` : `Todos têm conversa aberta (${nOpen(keptOpen)} no total)`}
+          reason={`Passe ${keptOpen === 1 ? "a conversa" : "as conversas"} para outro departamento antes de excluir.`}
+          confirmLabel={total === 1 ? "Excluir departamento" : `Excluir ${nDeps(total)}`}
+          onCancel={p.onCancelBulk}
+        />
+      ) : (
+        <ConfirmDialogD4
+          open={p.bulkOpen}
+          title={kept.length ? `Excluir ${gone.toLocaleString("pt-BR")} de ${nDeps(total)}?` : total === 1 ? "Excluir departamento?" : `Excluir ${nDeps(total)}?`}
+          description={
+            kept.length
+              ? `${nDeps(gone)} ${gone === 1 ? "será excluído" : "serão excluídos"} e ${kept.length.toLocaleString("pt-BR")} ${kept.length === 1 ? "fica" : "ficam"}. Não dá para desfazer.`
+              : "Não dá para desfazer."
+          }
+          destructive
+          consequences={
+            kept.length
+              ? ["As tabulações dos excluídos são apagadas.", "As listas de membros e as regras de distribuição dos excluídos são apagadas."]
+              : ["As tabulações são apagadas.", "As listas de membros e as regras de distribuição são apagadas."]
+          }
+          extra={
+            <>
+              {kept.length ? (
+                <D4Callout tone="warning" title={`${nDeps(kept.length)} com conversa aberta ${kept.length === 1 ? "não será excluído" : "não serão excluídos"}`}>
+                  {`${kept.slice(0, 3).map((d) => d.name).join(", ")}${kept.length > 3 ? ` e mais ${kept.length - 3}` : ""}. Passe as conversas para outro departamento antes.`}
+                </D4Callout>
+              ) : null}
+              <p className="d4-meta">
+                {kept.length ? "" : "Departamento com conversa aberta não é excluído e aparece no aviso do resultado. "}
+                Os usuários e as outras conversas continuam, sem o departamento.
+              </p>
+            </>
+          }
+          confirmLabel={gone === 1 ? "Excluir departamento" : `Excluir ${nDeps(gone)}`}
+          pendingLabel="Excluindo…"
+          pending={p.pending}
+          onCancel={p.onCancelBulk}
+          onConfirm={() => p.onConfirmBulk(goneIds)}
+        />
+      )}
+    </>
+  );
+}
+
+/** Mesma moldura do `ConfirmDialogD4`, com aviso no lugar da lista e o botão de excluir desligado. */
+function DeleteBlockedD4(p: {
+  open: boolean;
+  title: string;
+  description: React.ReactNode;
+  calloutTitle: string;
+  reason: string;
+  confirmLabel: string;
+  onCancel: () => void;
+}) {
+  const reasonId = React.useId();
+  return (
+    <Dialog open={p.open} onOpenChange={(next) => !next && p.onCancel()} dismissOnOutside={false}>
+      <DialogContent size="sm" role="alertdialog" data-d4-confirm="list">
+        <DialogHeader>
+          <div data-d4-part="confirm-stack">
+            <span data-d4-part="confirm-ic" aria-hidden="true">
+              <IconTrash size={24} stroke={2} />
+            </span>
+            <div data-d4-part="confirm-text">
+              <DialogTitle>{p.title}</DialogTitle>
+              <DialogDescription>{p.description}</DialogDescription>
+            </div>
+          </div>
+        </DialogHeader>
+        <D4Callout tone="warning" id={reasonId} title={p.calloutTitle}>
+          {p.reason}
+        </D4Callout>
+        <DialogFooter>
+          <ButtonGlass type="button" variant="glass" className="d4-btn-p" data-autofocus="" onClick={p.onCancel}>
+            Cancelar
+          </ButtonGlass>
+          <D4Tip label={`${p.calloutTitle}. ${p.reason}`}>
+            {/* `aria-disabled` (e não `disabled`): recebe foco e mostra a dica; sem `onClick`, não faz nada. */}
+            <ButtonGlass type="button" variant="danger" className="d4-btn-p" style={{ translate: "none" }} aria-disabled aria-describedby={reasonId}>
+              <span data-d4-part="confirm-go-ic" aria-hidden="true">
+                <IconTrash size={24} stroke={2} />
+              </span>
+              {p.confirmLabel}
+            </ButtonGlass>
+          </D4Tip>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

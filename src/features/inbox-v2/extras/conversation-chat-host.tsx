@@ -81,6 +81,7 @@ import {
 import { useConversationTyping } from "@/features/inbox-v2/hooks/use-conversation-typing";
 import { KeepPeekPanel } from "@/features/keeps/keep-peek-panel";
 import { DealNotesTab } from "@/features/pipeline-v2/extras/deal-notes-tab";
+import { useLoadedNotesCount } from "@/features/pipeline-v2/hooks/use-loaded-notes-count";
 import { clearBoardUnreadForContact } from "@/features/pipeline-v2/hooks/use-pipeline-realtime";
 import { CallHistoryList } from "@/features/softphone/components/call-history-list";
 import { DealCallButton } from "@/features/softphone/components/deal-call-button";
@@ -319,6 +320,7 @@ export function ConversationChatHost({
   const { mutate: pinNoteMutate } = usePinNote(conversationId);
   const { mutateAsync: updateNoteMutateAsync } = useUpdateNote(conversationId);
   const { mutateAsync: deleteNoteMutateAsync } = useDeleteNote(conversationId);
+  const notesCount = useLoadedNotesCount(dealId);
   const { mutate: addToLogMutate } = useAddNoteToLog(dealId ?? null);
   const { confirm: confirmDialog, dialog: confirmDialogNode } = useConfirm();
   const { features: convFeatures } = useConversationFeatures();
@@ -810,6 +812,7 @@ export function ConversationChatHost({
         typingHint={typingHint}
         searchControlRef={searchRef}
         className={className ?? CHAT_AREA_CLASS}
+        notesCount={notesCount}
         notesSlot={
           showTabs && dealId ? (
             <DealNotesTab

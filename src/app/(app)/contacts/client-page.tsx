@@ -640,8 +640,9 @@ export default function V2ContactsClientPage() {
   const activeFilterCount = tagIds.length;
   const periodActive = !!(createdFrom || createdTo || updatedFrom || updatedTo);
 
-  /** Nova interface: o painel Filtros também reúne período e "sem responsável". */
-  const filtrosCount = activeFilterCount + (d4 ? (periodActive ? 1 : 0) + (segment === "sem-resp" ? 1 : 0) : 0);
+  /** Nova interface: o painel Filtros também reúne período, "sem responsável" e a etapa (Lead, Cliente). */
+  const panelSegment = segment === "sem-resp" || segment === "leads" || segment === "clientes";
+  const filtrosCount = activeFilterCount + (d4 ? (periodActive ? 1 : 0) + (panelSegment ? 1 : 0) : 0);
 
   function clearPanelFilters() {
     setTagIds([]);
@@ -650,7 +651,7 @@ export default function V2ContactsClientPage() {
       setCreatedTo("");
       setUpdatedFrom("");
       setUpdatedTo("");
-      if (segment === "sem-resp") setSegment(null);
+      if (panelSegment) setSegment(null);
     }
   }
 

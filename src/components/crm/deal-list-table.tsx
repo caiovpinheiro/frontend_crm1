@@ -360,7 +360,7 @@ export function DealListTable({
       case "ownerName":
         return d.ownerName ? (
           <span className="d4-list-owner" title={d.ownerName}>
-            <D4Avatar size="xs" name={d.ownerName} seed={d.ownerId ?? d.ownerName} imageUrl={d.ownerAvatarUrl ?? null} srLabel={false} />
+            <D4Avatar size="xs" name={d.ownerName} imageUrl={d.ownerAvatarUrl ?? null} srLabel={false} />
             <span>{firstNameD4(d.ownerName) || d.ownerName}</span>
           </span>
         ) : (

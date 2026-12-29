@@ -189,7 +189,6 @@ export function D4StagePill({
 export function D4OwnerPill({
   name,
   imageUrl,
-  seed,
   onChange,
   expanded,
   trigger = false,
@@ -198,7 +197,6 @@ export function D4OwnerPill({
 }: {
   name: string;
   imageUrl?: string | null;
-  seed?: string | null;
   onChange?: (event: React.MouseEvent<HTMLButtonElement>) => void;
   expanded?: boolean;
   /** Só o visual (com a seta), para ir dentro do botão de um popover existente. */
@@ -211,7 +209,7 @@ export function D4OwnerPill({
   if (trigger) {
     return (
       <span className={cn("d4-btn d4-owner", className)} title={name}>
-        <D4Avatar size="xs" name={name} seed={seed ?? name} imageUrl={imageUrl} bot={bot} srLabel={false} />
+        <D4Avatar size="xs" name={name} imageUrl={imageUrl} bot={bot} srLabel={false} />
         <span className="d4-sr">Responsável: </span>
         <span>{first}</span>
         {first !== name ? <span className="d4-sr"> ({name})</span> : null}
@@ -230,7 +228,7 @@ export function D4OwnerPill({
       aria-expanded={onChange ? (expanded ?? false) : undefined}
       title={name}
     >
-      <D4Avatar size="xs" name={name} seed={seed ?? name} imageUrl={imageUrl} bot={bot} srLabel={false} />
+      <D4Avatar size="xs" name={name} imageUrl={imageUrl} bot={bot} srLabel={false} />
       <span className="d4-sr">Responsável: </span>
       <span>{first}</span>
       {first !== name ? <span className="d4-sr"> ({name})</span> : null}
