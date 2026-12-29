@@ -2367,7 +2367,7 @@ export function ContactFormDialog({
             <D4Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Paula Vasconcelos" autoComplete="off" />
           </D4Field>
           <div className="d4-cf-2">
-            <D4Field label="Telefone" hint="Telefone ou e-mail: um dos dois basta." error={tried || phone ? phoneErr : ""}>
+            <D4Field label="Telefone" error={tried || phone ? phoneErr : ""}>
               <D4Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} onBlur={() => { if (checksDup) void dup.check("phone", phone); }} placeholder="+55 31 99999-0000" autoComplete="off" />
             </D4Field>
             <D4Field label="E-mail" error={tried || email ? emailErr : ""}>
