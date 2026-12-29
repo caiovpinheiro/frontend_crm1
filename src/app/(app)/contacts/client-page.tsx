@@ -80,6 +80,7 @@ import { formatPhoneDisplay } from "@/lib/phone";
 import { ChatAvatar } from "@/components/inbox/chat-avatar";
 import { ContactMobileCards } from "./_components/contact-mobile-cards";
 import { ContactDuplicateNotice } from "./_components/contact-duplicate-notice";
+import { DuplicateMergeD4 } from "./_components/duplicate-merge-d4";
 import { useContactDuplicate } from "./_components/use-contact-duplicate";
 import { AVATAR_SIZE } from "@/lib/avatar";
 import {
@@ -1459,6 +1460,9 @@ export function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenC
   const groups = (data?.groups ?? []).filter((g) => !done.has(`${g.field}:${g.key}`));
   const d4 = useUiD4Active();
   const [keepPick, setKeepPick] = useState<Record<string, string>>({});
+  const keepIdOf = (g: DuplicateGroup) => keepPick[`${g.field}:${g.key}`] ?? g.contacts[0]?.id;
+  // Nova interface: com um grupo só, Mesclar fica no rodapé (protótipo); com vários, cada grupo tem o seu.
+  const single = d4 && groups.length === 1 ? groups[0] : null;
 
   async function handleMerge(group: DuplicateGroup, keepId: string) {
     const sig = `${group.field}:${group.key}`;
@@ -1489,12 +1493,25 @@ export function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenC
       onOpenChange={onOpenChange}
       title={d4 ? "Mesclar contatos" : "Localizar duplicadas"}
       size={d4 ? "xl" : "lg"}
+      description={d4 ? "Escolha qual contato fica. Nada se perde do histórico." : undefined}
+      footer={
+        d4 ? (
+          <>
+            <ButtonGlass variant="glass" size="sm" type="button" onClick={() => onOpenChange(false)} className={formDialogCancelClass}>Cancelar</ButtonGlass>
+            {single ? (
+              <ButtonGlass variant="primary" size="sm" type="button" disabled={merging !== null} onClick={() => void handleMerge(single, keepIdOf(single))} className={formDialogPrimaryClass}>
+                <IconCheck size={16} aria-hidden /> {merging !== null ? "Mesclando…" : "Mesclar contatos"}
+              </ButtonGlass>
+            ) : null}
+          </>
+        ) : undefined
+      }
     >
       <div className="flex flex-col gap-4">
         {/* Summary */}
-        <p className="font-body text-[13px] leading-relaxed text-[var(--text-muted)]">
+        {d4 ? null : <p className="font-body text-[13px] leading-relaxed text-[var(--text-muted)]">
           Contatos com o mesmo telefone ou e-mail são exibidos abaixo. Escolha qual manter — os outros serão mesclados nele (conversas, negócios e notas são preservados).
-        </p>
+        </p>}
 
         {isLoading ? (
           <div className="flex items-center justify-center gap-2 py-10 text-[var(--text-muted)]">
@@ -1511,72 +1528,25 @@ export function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenC
           </div>
         ) : (
           <>
-            <div className="flex items-center justify-between">
+            {single ? null : <div className="flex items-center justify-between">
               <span className="font-display text-[13px] font-bold text-[var(--text-primary)]">
                 {groups.length} grupo{groups.length > 1 ? "s" : ""} encontrado{groups.length > 1 ? "s" : ""}
               </span>
-              <span className="font-body text-[12px] text-[var(--text-muted)]">Clique em "Manter" para preservar o contato</span>
-            </div>
+              {d4 ? null : <span className="font-body text-[12px] text-[var(--text-muted)]">Clique em "Manter" para preservar o contato</span>}
+            </div>}
             <div className="flex flex-col gap-3 overflow-y-auto">
               {d4 ? groups.map((group) => {
                 const sig = `${group.field}:${group.key}`;
-                const isMerging = merging === sig;
-                const keepId = keepPick[sig] ?? group.contacts[0]?.id;
-                const keep = group.contacts.find((c) => c.id === keepId) ?? group.contacts[0];
-                const rows: { label: string; get: (c: DuplicateContactSnap) => string }[] = [
-                  { label: "Nome", get: (c) => c.name },
-                  { label: "Telefone", get: (c) => (c.phone ? formatPhoneDisplay(c.phone) : "") },
-                  { label: "E-mail", get: (c) => c.email ?? "" },
-                  { label: "Empresa", get: (c) => c.company?.name ?? "" },
-                  { label: "Responsável", get: (c) => c.assignedTo?.name ?? "" },
-                ];
+                const keepId = keepIdOf(group);
                 return (
-                  <section key={sig} className="d4-mg" aria-label={`Duplicata por ${group.field === "phone" ? "telefone" : "e-mail"} ${group.key}`}>
-                    <p className="d4-mg-h">
-                      <span className="d4-chip" aria-pressed="true">{group.field === "phone" ? "Telefone" : "E-mail"}</span>
-                      <span className="d4-mg-key">{group.key}</span>
-                      <span className="d4-meta">· {group.contacts.length} contatos</span>
-                    </p>
-                    <div className="d4-mg-grid" style={{ gridTemplateColumns: `120px repeat(${group.contacts.length}, minmax(0, 1fr))` }} role="table">
-                      <div role="row" className="d4-mg-row d4-mg-head">
-                        <span role="columnheader" />
-                        {group.contacts.map((c) => (
-                          <label key={c.id} role="columnheader" className="d4-mg-pick" data-on={c.id === keepId ? "true" : undefined}>
-                            <input type="radio" name={`mg-${sig}`} checked={c.id === keepId} disabled={isMerging} onChange={() => setKeepPick((p) => ({ ...p, [sig]: c.id }))} />
-                            <span>Usar tudo deste</span>
-                            <span className="d4-meta">Criado {fmtDateBR(c.createdAt)}</span>
-                          </label>
-                        ))}
-                      </div>
-                      {rows.map((r) => {
-                        const vals = group.contacts.map(r.get);
-                        const same = vals.every((v) => v === vals[0]);
-                        return (
-                          <div role="row" key={r.label} className="d4-mg-row" data-same={same ? "true" : undefined}>
-                            <span role="rowheader" className="d4-mg-lab">{r.label}</span>
-                            {same ? (
-                              <span role="cell" className="d4-mg-same" style={{ gridColumn: `2 / span ${group.contacts.length}` }}>{vals[0] || "—"} <span className="d4-meta">igual nos dois</span></span>
-                            ) : (
-                              vals.map((v, i) => (
-                                <span role="cell" key={group.contacts[i].id} className="d4-mg-cell" data-on={group.contacts[i].id === keepId ? "true" : undefined}>{v || "—"}</span>
-                              ))
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                    <p className="d4-meta">Escolher campo a campo: dado pendente, a API mescla mantendo todos os dados do contato escolhido.</p>
-                    <div className="d4-mg-sum">
-                      <strong>Como fica o contato final</strong>
-                      <span>{keep?.name}{keep?.phone ? ` · ${formatPhoneDisplay(keep.phone)}` : ""}{keep?.email ? ` · ${keep.email}` : ""}</span>
-                      <span className="d4-meta">Conversas, negócios e notas dos outros contatos passam para ele.</span>
-                    </div>
-                    <div className="d4-mg-act">
-                      <button type="button" className="d4-btn d4-btn-primary" disabled={isMerging || !keep} onClick={() => keep && void handleMerge(group, keep.id)}>
-                        {isMerging ? "Mesclando…" : "Mesclar contatos"}
-                      </button>
-                    </div>
-                  </section>
+                  <DuplicateMergeD4
+                    key={sig}
+                    group={group}
+                    keepId={keepId}
+                    busy={merging === sig}
+                    onKeep={(id) => setKeepPick((p) => ({ ...p, [sig]: id }))}
+                    onMerge={single ? undefined : () => void handleMerge(group, keepId)}
+                  />
                 );
               }) : groups.map((group) => {
                 const sig = `${group.field}:${group.key}`;

@@ -71,19 +71,35 @@
 .ui-d4 .d4-steps { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; flex-wrap: wrap; }
 
 /* ═══ Mesclar contatos (protótipo c1 .mg) ═══ */
-.ui-d4 .d4-mg { display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: var(--d-work); }
-.ui-d4 .d4-mg-h { display: flex; align-items: center; gap: 8px; margin: 0; }
-.ui-d4 .d4-mg-key { font-weight: 600; }
-.ui-d4 .d4-mg-grid { display: grid; gap: 4px 8px; }
-.ui-d4 .d4-mg-row { display: contents; }
-.ui-d4 .d4-mg-lab { align-self: center; color: var(--muted-foreground); font: var(--d-type-label); }
-.ui-d4 .d4-mg-pick { display: grid; gap: 2px; justify-items: start; padding: 10px 12px; border-radius: 14px; background: var(--d-field); cursor: pointer; min-height: 44px; }
-.ui-d4 .d4-mg-pick[data-on="true"] { background: var(--d-selected); }
-.ui-d4 .d4-mg-cell, .ui-d4 .d4-mg-same { padding: 8px 12px; border-radius: 12px; background: var(--d-field); overflow-wrap: anywhere; }
-.ui-d4 .d4-mg-cell[data-on="true"] { background: var(--d-selected); }
-.ui-d4 .d4-mg-sum { display: grid; gap: 2px; padding: 12px; border-radius: 14px; background: var(--d-selected); }
+.ui-d4 .d4-mg { display: grid; gap: 16px; min-width: 0; }
+.ui-d4 .d4-mg + .d4-mg { margin-top: 12px; padding-top: 24px; border-top: 1px solid var(--d-divider); }
+.ui-d4 .d4-mg-h, .ui-d4 .d4-mg-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font: var(--d-type-body); overflow-wrap: anywhere; }
+.ui-d4 .d4-mg-note { color: var(--muted-foreground); }
+.ui-d4 .d4-mg-heads, .ui-d4 .d4-mg-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; }
+.ui-d4 .d4-mg[data-many] .d4-mg-heads, .ui-d4 .d4-mg[data-many] .d4-mg-opts { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.ui-d4 .d4-mg-id { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 12px; min-width: 0; padding: 14px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-mg-id[data-on], .ui-d4 .d4-mg-opt[data-on] { background: var(--d-selected); outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
+.ui-d4 .d4-mg-idt { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.ui-d4 .d4-mg-id > .d4-btn { grid-column: 1 / -1; justify-self: start; }
+.ui-d4 .d4-mg-row { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ui-d4 .d4-mg-row > legend { padding: 0; margin-bottom: 8px; }
+.ui-d4 .d4-mg-same { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; margin: 0; padding: 10px 14px; border-radius: 16px; background: var(--d-field); font: var(--d-type-body); overflow-wrap: anywhere; }
+.ui-d4 .d4-mg-same > svg { flex: none; width: 16px; height: 16px; color: var(--status-success-fg); }
+.ui-d4 .d4-mg-opt { display: flex; align-items: flex-start; gap: 12px; min-width: 0; min-height: 48px; padding: 12px 14px; border-radius: 16px; background: var(--d-field); cursor: not-allowed; }
+.ui-d4 .d4-mg-opt > input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--primary); }
+.ui-d4 .d4-mg-optm { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-mg-sum { display: grid; gap: 10px; min-width: 0; padding: 16px; border-radius: 16px; background: var(--d-band); }
+.ui-d4 .d4-mg-sum > h3 { margin: 0; }
+.ui-d4 .d4-mg-sum > dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 0; }
+.ui-d4 .d4-mg-sum dt { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-mg-sum dd { margin: 0; font: 500 0.875rem/1.25rem var(--font-sans); overflow-wrap: anywhere; }
+.ui-d4 .d4-mg-sum > p { display: flex; align-items: flex-start; gap: 6px; margin: 0; }
+.ui-d4 .d4-mg-sum > p > svg { flex: none; width: 16px; height: 16px; }
 .ui-d4 .d4-mg-act { display: flex; justify-content: flex-end; }
-@media (max-width: 760px) { .ui-d4 .d4-mg-grid { grid-template-columns: 90px repeat(2, minmax(0, 1fr)) !important; } }
+@media (max-width: 760px) {
+  .ui-d4 .d4-mg-heads, .ui-d4 .d4-mg-opts, .ui-d4 .d4-mg-sum > dl { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-mg-id > .d4-btn { min-height: 44px; }
+}
 
 /* ═══ Tabela de Contatos: nome quebra linha em vez de cortar (protótipo .b-cell-title) ═══ */
 .ui-d4 .d4-row-more { display: flex; justify-content: flex-end; }
