@@ -1458,9 +1458,6 @@ function ActionsMenu({
 
 // ── Localizar duplicadas ─────────────────────────────────────────────────────
 
-// O servidor não copia estes campos nem quando o contato que fica está sem eles.
-const MERGE_LOSS = "Nome, telefone, e-mail, empresa e responsável do outro contato se perdem, mesmo que o que fica não tenha esses dados.";
-
 export function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const { data, isLoading, refetch } = useContactDuplicates(open);
   const mergeMut = useMergeContacts();
@@ -1474,10 +1471,6 @@ export function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenC
 
   const groups = (data?.groups ?? []).filter((g) => !done.has(`${g.field}:${g.key}`));
   const d4 = useUiD4Active();
-  const [keepPick, setKeepPick] = useState<Record<string, string>>({});
-  const keepIdOf = (g: DuplicateGroup) => keepPick[`${g.field}:${g.key}`] ?? g.contacts[0]?.id;
-  // Nova interface: com um grupo só, Mesclar fica no rodapé (protótipo); com vários, cada grupo tem o seu.
-  const single = d4 && groups.length === 1 ? groups[0] : null;
 
   async function handleMerge(group: DuplicateGroup, keepId: string) {
     const sig = `${group.field}:${group.key}`;
@@ -1510,22 +1503,12 @@ export function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenC
       size={d4 ? "xl" : "lg"}
       description={
         d4 ? (
-          <>
-            Escolha qual contato fica. Conversas, negócios e notas passam para ele.
-            {groups.length ? <strong className="d4-mg-warn"> {MERGE_LOSS}</strong> : null}
-          </>
+          "Contatos com o mesmo telefone ou e-mail. Escolha qual manter: os outros são mesclados nele (conversas, negócios e notas são preservados)."
         ) : undefined
       }
       footer={
         d4 ? (
-          <>
-            <ButtonGlass variant="glass" size="sm" type="button" onClick={() => onOpenChange(false)} className={formDialogCancelClass}>Cancelar</ButtonGlass>
-            {single ? (
-              <ButtonGlass variant="primary" size="sm" type="button" disabled={merging !== null} onClick={() => void handleMerge(single, keepIdOf(single))} className={formDialogPrimaryClass}>
-                <IconCheck size={16} aria-hidden /> {merging !== null ? "Mesclando…" : "Mesclar contatos"}
-              </ButtonGlass>
-            ) : null}
-          </>
+          <ButtonGlass variant="glass" size="sm" type="button" onClick={() => onOpenChange(false)} className={formDialogCancelClass}>Cancelar</ButtonGlass>
         ) : undefined
       }
     >
@@ -1550,24 +1533,21 @@ export function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenC
           </div>
         ) : (
           <>
-            {single ? null : <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between">
               <span className="font-display text-[13px] font-bold text-[var(--text-primary)]">
                 {groups.length} grupo{groups.length > 1 ? "s" : ""} encontrado{groups.length > 1 ? "s" : ""}
               </span>
               {d4 ? null : <span className="font-body text-[12px] text-[var(--text-muted)]">Clique em "Manter" para preservar o contato</span>}
-            </div>}
+            </div>
             <div className="flex flex-col gap-3 overflow-y-auto">
               {d4 ? groups.map((group) => {
                 const sig = `${group.field}:${group.key}`;
-                const keepId = keepIdOf(group);
                 return (
                   <DuplicateMergeD4
                     key={sig}
                     group={group}
-                    keepId={keepId}
                     busy={merging === sig}
-                    onKeep={(id) => setKeepPick((p) => ({ ...p, [sig]: id }))}
-                    onMerge={single ? undefined : () => void handleMerge(group, keepId)}
+                    onKeep={(id) => void handleMerge(group, id)}
                   />
                 );
               }) : groups.map((group) => {

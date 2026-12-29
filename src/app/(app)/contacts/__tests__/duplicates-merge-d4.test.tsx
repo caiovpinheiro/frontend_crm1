@@ -46,26 +46,21 @@ const show = () =>
   );
 
 describe("mesclar contatos", () => {
-  it("um grupo de dois: mantém o escolhido e a escolha por campo fica desligada", async () => {
+  it("um clique em Manter este mescla, e a escolha por campo fica desligada", async () => {
     groups = [two];
     show();
-    const b = await screen.findByRole("button", { name: "Usar tudo deste: contato B, Ana Beatriz" });
+    const b = await screen.findByRole("button", { name: "Manter este: contato B, Ana Beatriz" });
     for (const r of screen.getAllByRole("radio") as HTMLInputElement[]) expect(r.disabled).toBe(true);
-    const loss = screen.getByText(/telefone, e-mail, empresa e responsável do outro contato se perdem/);
-    expect(loss.closest('[data-d4-part="dlg-head"]')).toBeTruthy();
     fireEvent.click(b);
-    expect(b.getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(screen.getByRole("button", { name: "Mesclar contatos" }));
     await waitFor(() => expect(merges).toEqual([{ keepId: "b", removeId: "a" }]));
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeTruthy();
   });
 
-  it("vários grupos: cada um tem o seu botão, e três contatos viram duas chamadas", async () => {
+  it("vários grupos: três contatos viram duas chamadas e o outro grupo continua", async () => {
     groups = [two, three];
     show();
     const region = await screen.findByRole("region", { name: "Contatos com o mesmo e-mail: bia@x.com" });
-    fireEvent.click(within(region).getByRole("button", { name: "Usar tudo deste: contato C, Beatriz" }));
-    fireEvent.click(within(region).getByRole("button", { name: "Mesclar contatos" }));
+    fireEvent.click(within(region).getByRole("button", { name: "Manter este: contato C, Beatriz" }));
     await waitFor(() => expect(merges).toEqual([{ keepId: "e", removeId: "c" }, { keepId: "e", removeId: "d" }]));
     expect(screen.getByRole("region", { name: "Contatos com o mesmo telefone: +5511987654321" })).toBeTruthy();
   });

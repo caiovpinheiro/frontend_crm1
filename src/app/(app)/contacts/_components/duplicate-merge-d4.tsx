@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCheck, IconInfoCircle } from "@tabler/icons-react";
+import { IconArrowMerge, IconCheck, IconLoader2 } from "@tabler/icons-react";
 
 import { D4Avatar } from "@/components/crm/d4";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
@@ -25,28 +25,22 @@ function day(iso: string): string {
 const letter = (i: number) => String.fromCharCode(65 + i);
 
 /**
- * Um grupo de contatos repetidos na janela Mesclar (protótipo `c1-mg`): cartões com
- * "Usar tudo deste", os campos lado a lado e como fica o contato final. O servidor
+ * Um grupo de contatos repetidos na janela Mesclar (protótipo `c1-mg`): cartões e
+ * campos lado a lado. "Manter este" mescla na hora, como na produção. O servidor
  * mescla o contato inteiro, então as opções por campo só mostram o que muda.
  * Vale para grupo com mais de dois contatos (A, B, C…).
  */
 export function DuplicateMergeD4({
   group,
-  keepId,
   busy,
   onKeep,
-  onMerge,
 }: {
   group: DuplicateGroup;
-  keepId: string;
   busy: boolean;
+  /** Mescla o grupo no contato escolhido. */
   onKeep: (id: string) => void;
-  /** Sem isto o botão de mesclar fica no rodapé da janela (grupo único). */
-  onMerge?: () => void;
 }) {
   const kind = group.field === "phone" ? "telefone" : "e-mail";
-  const keepIndex = Math.max(0, group.contacts.findIndex((c) => c.id === keepId));
-  const keep = group.contacts[keepIndex];
   const many = group.contacts.length > 2;
 
   return (
@@ -57,9 +51,8 @@ export function DuplicateMergeD4({
       </p>
       <div className="d4-mg-heads">
         {group.contacts.map((c, i) => {
-          const on = i === keepIndex;
           return (
-            <div key={c.id} className="d4-mg-id" data-on={on ? "" : undefined}>
+            <div key={c.id} className="d4-mg-id">
               <D4Avatar size="md" name={c.name} seed={c.id} imageUrl={c.avatarUrl} srLabel={false} />
               <div className="d4-mg-idt">
                 <span className="d4-meta">Contato {letter(i)}</span>
@@ -70,18 +63,22 @@ export function DuplicateMergeD4({
                 type="button"
                 className="d4-btn"
                 data-variant="secondary"
-                aria-pressed={on}
-                aria-label={`Usar tudo deste: contato ${letter(i)}, ${c.name}`}
+                aria-label={`Manter este: contato ${letter(i)}, ${c.name}`}
                 disabled={busy}
                 onClick={() => onKeep(c.id)}
               >
-                {on ? <IconCheck aria-hidden /> : null}
-                Usar tudo deste
+                <IconArrowMerge aria-hidden />
+                Manter este
               </button>
             </div>
           );
         })}
       </div>
+      {busy ? (
+        <p className="d4-mg-note" role="status">
+          <IconLoader2 size={14} className="animate-spin" aria-hidden /> Mesclando…
+        </p>
+      ) : null}
 
       <p className="d4-mg-note">
         Escolher campo a campo <D4PendingBadge title={FIELD_PENDING} />
@@ -105,8 +102,8 @@ export function DuplicateMergeD4({
             <legend className="d4-fld-label">{f.label}</legend>
             <div className="d4-mg-opts">
               {values.map((v, i) => (
-                <label key={group.contacts[i].id} className="d4-mg-opt" data-on={i === keepIndex ? "" : undefined} title={FIELD_PENDING}>
-                  <input type="radio" name={`mg-${group.field}-${group.key}-${f.label}`} checked={i === keepIndex} readOnly disabled />
+                <label key={group.contacts[i].id} className="d4-mg-opt" title={FIELD_PENDING}>
+                  <input type="radio" name={`mg-${group.field}-${group.key}-${f.label}`} checked={false} readOnly disabled />
                   <span className="d4-mg-optm">
                     <span className="d4-meta">Contato {letter(i)}</span>
                     <span>{v || <span className="d4-meta">Não informado</span>}</span>
@@ -117,32 +114,6 @@ export function DuplicateMergeD4({
           </fieldset>
         );
       })}
-
-      <section className="d4-mg-sum" aria-live="polite">
-        <h3 className="d4-fld-label">Como fica o contato final</h3>
-        <dl>
-          {FIELDS.map((f) => (
-            <div key={f.label}>
-              <dt>{f.label}</dt>
-              <dd>{f.get(keep) || <span className="d4-meta">Não informado</span>}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="d4-meta">
-          <IconInfoCircle aria-hidden />
-          <span>
-            Conversas, negócios e notas {many ? "dos outros contatos passam" : "do outro contato passam"} para o contato {letter(keepIndex)}.
-            Os dados acima {many ? "dos outros" : "do outro"} se perdem.
-          </span>
-        </p>
-      </section>
-      {onMerge ? (
-        <div className="d4-mg-act">
-          <button type="button" className="d4-btn d4-btn-primary" disabled={busy} onClick={onMerge}>
-            <IconCheck aria-hidden /> {busy ? "Mesclando…" : "Mesclar contatos"}
-          </button>
-        </div>
-      ) : null}
     </section>
   );
 }

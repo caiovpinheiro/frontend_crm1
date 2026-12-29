@@ -96,7 +96,6 @@
 .ui-d4 .d4-mg-heads, .ui-d4 .d4-mg-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; }
 .ui-d4 .d4-mg[data-many] .d4-mg-heads, .ui-d4 .d4-mg[data-many] .d4-mg-opts { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .ui-d4 .d4-mg-id { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 12px; min-width: 0; padding: 14px; border-radius: 16px; background: var(--d-work); }
-.ui-d4 .d4-mg-id[data-on], .ui-d4 .d4-mg-opt[data-on] { background: var(--d-selected); outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
 .ui-d4 .d4-mg-idt { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
 .ui-d4 .d4-mg-id > .d4-btn { grid-column: 1 / -1; justify-self: start; }
 .ui-d4 .d4-mg-row { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -106,18 +105,9 @@
 .ui-d4 .d4-mg-opt { display: flex; align-items: flex-start; gap: 12px; min-width: 0; min-height: 48px; padding: 12px 14px; border-radius: 16px; background: var(--d-field); cursor: not-allowed; }
 .ui-d4 .d4-mg-opt > input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--primary); }
 .ui-d4 .d4-mg-optm { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; font: 500 0.875rem/1.25rem var(--font-sans); }
-.ui-d4 .d4-mg-sum { display: grid; gap: 10px; min-width: 0; padding: 16px; border-radius: 16px; background: var(--d-band); }
-.ui-d4 .d4-mg-sum > h3 { margin: 0; }
-.ui-d4 .d4-mg-sum > dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 0; }
-.ui-d4 .d4-mg-sum dt { color: var(--muted-foreground); font: var(--d-type-meta); }
-.ui-d4 .d4-mg-sum dd { margin: 0; font: 500 0.875rem/1.25rem var(--font-sans); overflow-wrap: anywhere; }
-.ui-d4 .d4-mg-sum > p { display: flex; align-items: flex-start; gap: 6px; margin: 0; }
-.ui-d4 .d4-mg-sum > p > svg { flex: none; width: 16px; height: 16px; }
-.ui-d4 .d4-mg-act { display: flex; justify-content: flex-end; }
 /* no cabeçalho da janela, que não rola: visto antes do clique */
-.ui-d4 .d4-mg-warn { color: var(--foreground); font-weight: 600; }
 @media (max-width: 760px) {
-  .ui-d4 .d4-mg-heads, .ui-d4 .d4-mg-opts, .ui-d4 .d4-mg-sum > dl { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-mg-heads, .ui-d4 .d4-mg-opts { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-mg-id > .d4-btn { min-height: 44px; }
 }
 
