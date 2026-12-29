@@ -17,6 +17,7 @@ import {
   formLabelClass,
 } from "@/components/ui/form-dialog"
 import { D4Field, D4Input, D4Select, D4Textarea } from "@/components/crm/d4"
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { useTeamUsers } from "@/features/pipeline-v2/hooks/use-deal-mutations"
 import { useDepartments } from "@/features/conversations-settings/hooks/use-departments"
@@ -58,6 +59,9 @@ interface ActivityComposerProps {
   /** Tipo já marcado ao abrir (ex.: "reuniao" no Agendar reunião). Padrão: tarefa. */
   presetKind?: ActivityKind
 }
+
+const DURATION_PENDING = "Dado pendente: a duração da tarefa ainda não é guardada."
+const LOCATION_PENDING = "Dado pendente: o local da tarefa ainda não é guardado."
 
 const pillOff =
   "border-border bg-card text-muted-foreground hover:bg-secondary"
@@ -329,6 +333,85 @@ export function ActivityComposer({
     onOpenChange(false)
   }
 
+  // Contato: na clássica divide a linha com Local; na nova interface vem antes de Negócio.
+  const contactField = (
+    <TaskField d4={d4} id="ac-who" label="Contato" optional={!lockContact} className="relative">
+      {contactId ? (
+        <div className={pickedClass}>
+          <span className="min-w-0 flex-1 truncate text-sm text-foreground">
+            {contactName || "Contato selecionado"}
+          </span>
+          {!lockContact && (
+            <button
+              type="button"
+              onClick={clearContact}
+              aria-label="Limpar contato"
+              className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground"
+            >
+              <IconX size={14} />
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="relative">
+          <IconSearch
+            size={15}
+            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
+          <TextInput
+            id="ac-who"
+            className={findClass}
+            placeholder="Buscar contato cadastrado…"
+            value={contactSearch}
+            onChange={(e) => setContactSearch(e.target.value)}
+            autoComplete="off"
+          />
+          {contactSearch.trim().length >= 1 && (
+            <div className="absolute z-20 mt-1 max-h-44 w-full overflow-y-auto rounded-xl border border-border bg-card shadow-lg">
+              {contactsQuery.isLoading ? (
+                <p className="px-3 py-2 text-xs text-muted-foreground">
+                  Buscando…
+                </p>
+              ) : contactHits.length === 0 ? (
+                <p className="px-3 py-2 text-xs text-muted-foreground">
+                  Nenhum contato encontrado. Deixe vazio para lembrete pessoal.
+                </p>
+              ) : (
+                contactHits.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => {
+                      setContactId(c.id)
+                      setContactName(c.name)
+                      if (!companyId && !lockCompany && c.company) {
+                        setCompanyId(c.company.id)
+                        setCompanyName(c.company.name)
+                      }
+                      setDealId(null)
+                      setDealTitle(null)
+                      setContactSearch("")
+                    }}
+                    className="flex w-full flex-col gap-0.5 px-3 py-2 text-left hover:bg-secondary"
+                  >
+                    <span className="truncate text-sm font-semibold text-foreground">
+                      {c.name}
+                    </span>
+                    {(c.email || c.phone) && (
+                      <span className="truncate text-[11px] text-muted-foreground">
+                        {[c.email, c.phone].filter(Boolean).join(" · ")}
+                      </span>
+                    )}
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </TaskField>
+  )
+
   return (
     <FormDialog
       open={open}
@@ -339,9 +422,11 @@ export function ActivityComposer({
         d4 ? "Entra na sua agenda." : "Agende uma tarefa, reunião, ligação ou evento."
       }
       icon={
-        <FormDialogIcon>
-          <CheckSquare className="size-4" />
-        </FormDialogIcon>
+        d4 ? undefined : (
+          <FormDialogIcon>
+            <CheckSquare className="size-4" />
+          </FormDialogIcon>
+        )
       }
       size="md"
       footer={
@@ -409,32 +494,6 @@ export function ActivityComposer({
               <D4Input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
             </D4Field>
             </div>
-          </div>
-          <div className={cn("grid gap-3", usesDuration ? "grid-cols-2" : "grid-cols-1")}>
-            <div className="d4-fld">
-              <span className="d4-fld-label">Data</span>
-              <DatePicker
-                value={date}
-                onChange={setDate}
-                shape="soft"
-                placeholder="Escolher data"
-                triggerClassName="d4-fld-ctl"
-              />
-            </div>
-            {usesDuration && (
-              <div>
-              <D4Field label="Duração (min)" id="ac-dur">
-                <D4Input
-                  type="number"
-                  min={5}
-                  step={5}
-                  value={duration}
-                  onChange={(e) => setDuration(e.target.value)}
-                  placeholder="Min"
-                />
-              </D4Field>
-              </div>
-            )}
           </div>
         </>
       ) : (
@@ -520,82 +579,9 @@ export function ActivityComposer({
         </>
       )}
 
+      {d4 ? contactField : (
       <div className={cn("grid gap-3", usesLocation ? "grid-cols-2" : "grid-cols-1")}>
-        <TaskField d4={d4} id="ac-who" label="Contato" optional={!lockContact} className="relative">
-          {contactId ? (
-            <div className={pickedClass}>
-              <span className="min-w-0 flex-1 truncate text-sm text-foreground">
-                {contactName || "Contato selecionado"}
-              </span>
-              {!lockContact && (
-                <button
-                  type="button"
-                  onClick={clearContact}
-                  aria-label="Limpar contato"
-                  className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground"
-                >
-                  <IconX size={14} />
-                </button>
-              )}
-            </div>
-          ) : (
-            <div className="relative">
-              <IconSearch
-                size={15}
-                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground"
-              />
-              <TextInput
-                id="ac-who"
-                className={findClass}
-                placeholder="Buscar contato cadastrado…"
-                value={contactSearch}
-                onChange={(e) => setContactSearch(e.target.value)}
-                autoComplete="off"
-              />
-              {contactSearch.trim().length >= 1 && (
-                <div className="absolute z-20 mt-1 max-h-44 w-full overflow-y-auto rounded-xl border border-border bg-card shadow-lg">
-                  {contactsQuery.isLoading ? (
-                    <p className="px-3 py-2 text-xs text-muted-foreground">
-                      Buscando…
-                    </p>
-                  ) : contactHits.length === 0 ? (
-                    <p className="px-3 py-2 text-xs text-muted-foreground">
-                      Nenhum contato encontrado. Deixe vazio para lembrete pessoal.
-                    </p>
-                  ) : (
-                    contactHits.map((c) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => {
-                          setContactId(c.id)
-                          setContactName(c.name)
-                          if (!companyId && !lockCompany && c.company) {
-                            setCompanyId(c.company.id)
-                            setCompanyName(c.company.name)
-                          }
-                          setDealId(null)
-                          setDealTitle(null)
-                          setContactSearch("")
-                        }}
-                        className="flex w-full flex-col gap-0.5 px-3 py-2 text-left hover:bg-secondary"
-                      >
-                        <span className="truncate text-sm font-semibold text-foreground">
-                          {c.name}
-                        </span>
-                        {(c.email || c.phone) && (
-                          <span className="truncate text-[11px] text-muted-foreground">
-                            {[c.email, c.phone].filter(Boolean).join(" · ")}
-                          </span>
-                        )}
-                      </button>
-                    ))
-                  )}
-                </div>
-              )}
-            </div>
-          )}
-        </TaskField>
+        {contactField}
         {usesLocation && (
           <TaskField d4={d4} id="ac-loc" label="Local">
             <TextInput
@@ -608,6 +594,7 @@ export function ActivityComposer({
           </TaskField>
         )}
       </div>
+      )}
 
       {d4 && !showDealPicker && (
         <div><D4Field
@@ -659,6 +646,44 @@ export function ActivityComposer({
               </option>
             ))}
           </select>
+        </div>
+      )}
+
+      {d4 && (
+        <div className={cn("grid gap-3", usesDuration ? "grid-cols-2" : "grid-cols-1")}>
+          <div className="d4-fld">
+            <span className="d4-fld-label">Data</span>
+            <DatePicker
+              value={date}
+              onChange={setDate}
+              shape="soft"
+              placeholder="Escolher data"
+              triggerClassName="d4-fld-ctl"
+            />
+          </div>
+          {/* O servidor não guarda duração nem local: desligados, para ninguém digitar algo que se perde. */}
+          {usesDuration && (
+            <div title={DURATION_PENDING}>
+              <D4Field
+                label={<>Duração (min) <D4PendingBadge title={DURATION_PENDING} /></>}
+                id="ac-dur"
+                disabled
+              >
+                <D4Input type="number" value="" placeholder="—" readOnly />
+              </D4Field>
+            </div>
+          )}
+          {usesLocation && (
+            <div className="col-span-2" title={LOCATION_PENDING}>
+              <D4Field
+                label={<>Local <D4PendingBadge title={LOCATION_PENDING} /></>}
+                id="ac-loc"
+                disabled
+              >
+                <D4Input value="" placeholder="Endereço ou link" readOnly />
+              </D4Field>
+            </div>
+          )}
         </div>
       )}
 
