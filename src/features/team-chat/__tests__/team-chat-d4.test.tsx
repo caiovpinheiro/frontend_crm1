@@ -115,6 +115,15 @@ describe("Bwipo Chat D4 — lista", () => {
     expect(screen.getByRole("button", { name: /^Beatriz Nogueira/ }).textContent).toContain("Offline");
   });
 
+  // Produção (9d527c29, sidebar.tsx:178, 320 e 336): prévia da última mensagem na linha.
+  it("cada linha mostra a última mensagem; sem mensagem, o convite da produção", () => {
+    render(<TeamChatD4 {...props({ groups: [channel(), channel({ id: "r-novo", name: "novo", lastPreview: null })] })} />);
+    const prev = (name: RegExp) => screen.getByRole("button", { name }).querySelector(".d4-ch-prev")?.textContent;
+    expect(prev(/^comercial/)).toBe("Ok");
+    expect(prev(/^novo/)).toBe("Comece a conversa");
+    expect(prev(/^Beatriz Nogueira/)).toBe("Enviar mensagem");
+  });
+
   it("abre sala existente ou cria a DM com quem ainda não tem conversa", () => {
     render(<TeamChatD4 {...props()} />);
     fireEvent.click(screen.getByRole("button", { name: /^comercial/ }));

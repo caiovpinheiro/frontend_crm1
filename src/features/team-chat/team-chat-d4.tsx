@@ -339,6 +339,9 @@ function ChRow({ r, ...p }: { r: Row } & TeamChatD4Props) {
     : r.kind === "group"
       ? membersText(r.room.memberCount)
       : D4_PRESENCE_LABEL[presence ?? "offline"];
+  // Última mensagem, com os mesmos textos da interface atual quando a conversa está vazia (`sidebar.tsx`).
+  const preview =
+    r.kind === "group" ? r.room.lastPreview || "Comece a conversa" : r.row.room?.lastPreview || "Enviar mensagem";
   const items: D4MenuItem[] = [
     { label: fav ? "Desafixar conversa" : "Fixar conversa", icon: fav ? IconPinnedOff : IconPin, onSelect: () => p.onToggleFavorite(r.favId) },
     { label: arch ? "Desarquivar conversa" : "Arquivar conversa", icon: IconArchive, onSelect: () => p.onToggleArchived(r.key) },
@@ -382,6 +385,9 @@ function ChRow({ r, ...p }: { r: Row } & TeamChatD4Props) {
           <span className="d4-ch-meta" data-typing={typing ? "" : undefined}>
             {r.muted ? <IconBellOff aria-label="Silenciada" role="img" /> : null}
             {meta}
+          </span>
+          <span className="d4-ch-meta d4-ch-prev" data-unread={showCount ? "" : undefined}>
+            <span>{preview}</span>
           </span>
         </span>
         {showCount ? (
