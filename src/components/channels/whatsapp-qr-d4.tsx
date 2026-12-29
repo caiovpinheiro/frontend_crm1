@@ -9,13 +9,13 @@ import { formatPhoneText } from "@/components/crm/d4";
 
 import type { ApiChannel } from "./types";
 
+const READ_PENDING = "Não precisa avisar: a janela percebe sozinha quando o celular conecta.";
+
 /**
  * Reconectar WhatsApp por QR Code na nova interface (protótipo d4-s2.js `qrDialog`).
  * Só desenha: a busca do código, a conferência do status e o pedido de um código novo
  * são os do `WhatsappQrModal`.
  */
-const READ_PENDING = "Não precisa avisar: a janela percebe sozinha quando o celular conecta.";
-
 export function WhatsappQrD4({
   channel,
   open,
