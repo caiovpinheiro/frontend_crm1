@@ -313,6 +313,8 @@ export default function SettingsChannelsPage({
   const [qrChannel, setQrChannel] = React.useState<ApiChannel | null>(null);
   const [qrOpen, setQrOpen] = React.useState(false);
   const [qrInitial, setQrInitial] = React.useState<string | null>(null);
+  /** Nova interface: canal do último pedido de código. A resposta atrasada de outro canal não troca a janela. */
+  const qrAskedRef = React.useRef<string | null>(null);
 
   // ─── Configure dialogs ────────────────────────────────────────────────────
   const [metaChannel, setMetaChannel] = React.useState<ApiChannel | null>(null);
@@ -346,6 +348,7 @@ export default function SettingsChannelsPage({
     },
     onSuccess: async (result) => {
       await queryClient.refetchQueries({ queryKey: ["channels"] });
+      if (d4 && qrAskedRef.current !== result.id) return;
       const list = queryClient.getQueryData<ApiChannel[]>(["channels"]);
       const ch = list?.find((c) => c.id === result.id);
       const shouldOpenQr =
@@ -427,12 +430,14 @@ export default function SettingsChannelsPage({
   }
 
   function openQr(ch: ApiChannel) {
+    qrAskedRef.current = ch.id;
     setQrChannel(ch);
     setQrInitial(ch.qrCode);
     setQrOpen(true);
   }
 
   function handleConnect(ch: ApiChannel) {
+    qrAskedRef.current = ch.id;
     connectMutation.mutate(ch.id);
   }
 
@@ -1019,6 +1024,7 @@ export default function SettingsChannelsPage({
         onOpenChange={(o) => {
           setQrOpen(o);
           if (!o) {
+            qrAskedRef.current = null;
             setQrChannel(null);
             setQrInitial(null);
             void queryClient.invalidateQueries({ queryKey: ["channels"] });

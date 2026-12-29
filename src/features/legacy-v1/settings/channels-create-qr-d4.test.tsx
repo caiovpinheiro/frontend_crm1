@@ -91,6 +91,32 @@ it("Reconectar pede a conexão uma vez e abre o código", async () => {
   expect(posts()).toEqual(["POST /api/channels/n1/connect"]);
 });
 
+it("Reconectar: a resposta atrasada de um canal não troca a janela aberta de outro", async () => {
+  const other = { ...CH, id: "n2", name: "Suporte", status: "QR_READY" };
+  const base = globalThis.fetch;
+  let release = () => {};
+  const gate = new Promise<void>((r) => (release = r));
+  vi.stubGlobal("fetch", async (i: RequestInfo | URL, init?: RequestInit) => {
+    const path = new URL(String(i), "http://x").pathname;
+    if (path === "/api/channels") return json([CH, other]);
+    if (path === "/api/channels/n2/qr") return json({ qrCode: "data:image/png;base64,BB==", status: "QR_READY" });
+    if (path === "/api/channels/n2/status") return json({ status: "QR_READY" });
+    if (path === "/api/channels/n1/connect") await gate;
+    return base(i, init);
+  });
+  await setup();
+  fireEvent.click((await screen.findAllByRole("button", { name: /^Reconectar.*Vendas/, hidden: true }))[0]!);
+  fireEvent.click(screen.getAllByRole("button", { name: /^Ver QR.*Suporte/, hidden: true })[0]!);
+  expect(await screen.findByAltText("QR Code para conectar Suporte")).toBeTruthy();
+  await act(async () => {
+    release();
+    await new Promise((r) => setTimeout(r, 50));
+  });
+  expect(posts()).toEqual(["POST /api/channels/n1/connect"]);
+  expect(screen.getByAltText("QR Code para conectar Suporte").getAttribute("src")).toContain("BB==");
+  expect(screen.queryByAltText("QR Code para conectar Vendas")).toBeNull();
+});
+
 it("canal esperando a leitura: por extenso na nova interface, texto de sempre na clássica", async () => {
   const base = globalThis.fetch;
   vi.stubGlobal("fetch", async (i: RequestInfo | URL, init?: RequestInit) =>
