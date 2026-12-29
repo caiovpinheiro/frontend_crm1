@@ -69,6 +69,7 @@ import { KpiCard, KpiSquareScroll, type KpiTone } from "@/components/crm/kpi-car
 import { ListHScroll } from "@/components/crm/list-hscroll";
 import { cn } from "@/lib/utils";
 import { formatPhoneDisplay, normalizePhone } from "@/lib/phone";
+import { rowButtonProps } from "@/lib/row-button-props";
 import { ChatAvatar } from "@/components/inbox/chat-avatar";
 import { AVATAR_SIZE } from "@/lib/avatar";
 import {
@@ -549,6 +550,7 @@ export default function V2CompaniesClientPage() {
 
   return (
     <div
+      role={d4 ? "main" : undefined}
       className={cn(
         "v2-screen grid min-w-0 grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4",
         d4 && "d4-scr-under",
@@ -1257,12 +1259,10 @@ function CardsView({
         return (
           <DataRow
             key={c.id}
-            role="button"
-            tabIndex={0}
+            {...(d4 ? {} : rowButtonProps(() => onEdit(c)))}
             data-d4-part={d4 || view === "cards" ? "list-row" : undefined}
             data-selected={isSelected ? "" : undefined}
             onClick={() => onEdit(c)}
-            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onEdit(c); } }}
             className={cn(
               "group cursor-pointer",
               isSelected && "border-primary bg-primary/10",
