@@ -610,17 +610,26 @@ export function ImportDealsDialogD4({
 
 /* ═══════════════ Exportar ═══════════════ */
 
+const ALL_PIPELINES = "all";
+
 export function ExportDealsDialogD4({ scope, onClose }: { scope?: ExportScope; onClose: () => void }) {
   const filtering = scopeHasFilters(scope);
-  const [what, setWhat] = React.useState<"pipe" | "filter">("pipe");
+  // Como na exportação atual: com filtro ligado, começa no que está filtrado.
+  const [what, setWhat] = React.useState<"pipe" | "filter">(filtering ? "filter" : "pipe");
+  const [pipelineId, setPipelineId] = React.useState<string>(scope?.pipelineId ?? ALL_PIPELINES);
+  const [kind, setKind] = React.useState<"deals" | "contacts">("deals");
   const [progress, setProgress] = React.useState<ExportDownloadProgress | null>(null);
   const busy = progress !== null;
   const { data: pipelines = [] } = usePipelinesQuery<PipelineListItemDto>();
-  const pipeName = pipelines.find((p) => p.id === scope?.pipelineId)?.name ?? "atual";
+  const allPipes = pipelineId === ALL_PIPELINES;
+  const pipeName = pipelines.find((p) => p.id === pipelineId)?.name ?? "atual";
+  // Os totais que a tela conhece são os do funil aberto.
+  const samePipe = pipelineId === scope?.pipelineId;
+  const pipelineTotal = samePipe ? (scope?.pipelineTotal ?? null) : null;
 
   const runExport = async () => {
     const params = new URLSearchParams();
-    if (scope?.pipelineId) params.set("pipelineId", scope.pipelineId);
+    if (!allPipes) params.set("pipelineId", pipelineId);
     if (what === "filter" && filtering && scope) {
       if (scope.status && scope.status !== "ALL") params.set("status", scope.status);
       if (!isEmptyFilters(scope.filters)) {
@@ -629,15 +638,19 @@ export function ExportDealsDialogD4({ scope, onClose }: { scope?: ExportScope; o
       }
     }
     const qs = params.toString();
-    const estimated = what === "filter" ? scope?.filteredTotal ?? null : scope?.pipelineTotal ?? null;
+    const estimated = what === "filter" ? (samePipe ? (scope?.filteredTotal ?? null) : null) : pipelineTotal;
+    await download("deals", `/api/deals/export${qs ? `?${qs}` : ""}`, "negocios.csv", estimated);
+  };
+
+  const download = async (next: "deals" | "contacts", path: string, fileName: string, estimated: number | null) => {
+    setKind(next);
     setProgress({ loaded: 0, total: estimated });
     try {
-      await downloadFromApi(apiUrl(`/api/deals/export${qs ? `?${qs}` : ""}`), "negocios.csv", {
+      await downloadFromApi(apiUrl(path), fileName, {
         onProgress: setProgress,
-        estimatedTotal: estimated,
+        ...(next === "deals" ? { estimatedTotal: estimated } : {}),
       });
       toast.success("Exportação concluída. Verifique seus downloads.");
-      onClose();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao exportar");
     } finally {
@@ -669,9 +682,9 @@ export function ExportDealsDialogD4({ scope, onClose }: { scope?: ExportScope; o
             <label className="d4-ie-chk">
               <input type="radio" name="what" value="pipe" checked={what === "pipe"} onChange={() => setWhat("pipe")} />
               <span>
-                {`Negócios do funil ${pipeName}`}
-                {scope?.pipelineTotal != null ? (
-                  <span className="d4-meta">{plural(scope.pipelineTotal, "negócio", "negócios")}</span>
+                {allPipes ? "Negócios de todos os pipelines" : `Negócios do funil ${pipeName}`}
+                {pipelineTotal != null ? (
+                  <span className="d4-meta">{plural(pipelineTotal, "negócio", "negócios")}</span>
                 ) : null}
               </span>
             </label>
@@ -693,12 +706,36 @@ export function ExportDealsDialogD4({ scope, onClose }: { scope?: ExportScope; o
             </label>
           </fieldset>
           <p className="d4-meta">CSV com separador ponto e vírgula, pronto para o Excel.</p>
+          <D4Field label="Funil">
+            <D4Select
+              options={[
+                { value: ALL_PIPELINES, label: "Todos os pipelines" },
+                ...pipelines.map((p) => ({ value: p.id, label: p.name })),
+              ]}
+              value={pipelineId}
+              onValueChange={setPipelineId}
+              disabled={busy}
+            />
+          </D4Field>
+          <D4Field label="Contatos" hint="Todos os contatos da organização, sem o filtro acima.">
+            <ButtonGlass
+              type="button"
+              variant="glass"
+              size="sm"
+              className="d4-btn-p self-start"
+              disabled={busy}
+              onClick={() => void download("contacts", "/api/contacts/export", "contatos.csv", null)}
+            >
+              <IconDownload aria-hidden />
+              <span>{busy && kind === "contacts" ? "Exportando…" : "Exportar contatos (CSV)"}</span>
+            </ButtonGlass>
+          </D4Field>
           {progress ? (
             <p className="d4-ie-total" role="status">
               <IconDownload aria-hidden />
               <span>
                 {progress.total != null
-                  ? `${nf(progress.loaded)} de ${plural(progress.total, "negócio", "negócios")}${pct != null ? ` · ${pct}%` : ""}`
+                  ? `${nf(progress.loaded)} de ${kind === "deals" ? plural(progress.total, "negócio", "negócios") : plural(progress.total, "contato", "contatos")}${pct != null ? ` · ${pct}%` : ""}`
                   : "Preparando arquivo…"}
               </span>
             </p>
@@ -710,7 +747,7 @@ export function ExportDealsDialogD4({ scope, onClose }: { scope?: ExportScope; o
           </ButtonGlass>
           <ButtonGlass className="d4-btn-p" type="submit" form="d4-exp-form" variant="primary" size="sm" disabled={busy}>
             <IconDownload aria-hidden />
-            <span>{busy ? "Exportando…" : "Exportar CSV"}</span>
+            <span>{busy && kind === "deals" ? "Exportando…" : "Exportar CSV"}</span>
           </ButtonGlass>
         </DialogFooter>
       </DialogContent>
