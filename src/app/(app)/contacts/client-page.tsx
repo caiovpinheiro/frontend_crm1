@@ -2135,7 +2135,7 @@ export function ConfirmDeleteDialog({ open, count, pending, name, onCancel, onCo
                 <legend>O que fazer com os negócios?</legend>
                 <label><input type="radio" name="d4-del-deals" defaultChecked /> <span>Manter no funil, sem contato</span></label>
                 <label><input type="radio" name="d4-del-deals" /> <span>Excluir junto com o contato</span></label>
-                <p id="d4-del-pend" className="d4-meta">Dado pendente: ainda não dá para escolher.</p>
+                <p id="d4-del-pend"><D4PendingBadge title="Ainda não dá para escolher: hoje os negócios sempre ficam no funil." /></p>
               </fieldset>
             ) : (
               <p className="d4-del-csv">
