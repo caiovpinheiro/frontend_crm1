@@ -29,6 +29,11 @@ import {
   shareRecordToChat,
 } from "./api";
 import { RecordCard } from "./record-card";
+import { D4Callout } from "@/components/crm/d4/d4-callout";
+import { D4Field, D4Textarea } from "@/components/crm/d4/d4-field";
+import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
+import { D4PickList, D4PickSearch } from "@/components/crm/janelas-d4/pick-list";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import type { ChatDestination, CrmCard, ShareTarget } from "./types";
 
 type Ctx = {
@@ -99,6 +104,7 @@ function SendToChatDialog({
   target: ShareTarget | null;
   onClose: () => void;
 }) {
+  const d4 = useUiD4Active();
   const [q, setQ] = useState("");
   const [dests, setDests] = useState<ChatDestination[]>([]);
   const [picked, setPicked] = useState<string[]>([]);
@@ -187,6 +193,66 @@ function SendToChatDialog({
     } finally {
       setBusy(false);
     }
+  }
+
+  if (d4) {
+    // Janela irmã no protótipo: "Transferir conversa" (busca, lista, depois a nota).
+    return (
+      <FormDialog
+        open={!!target}
+        onOpenChange={(v) => {
+          if (!v) onClose();
+        }}
+        title="Enviar para o Bwipo Chat"
+        description="Manda o link do atendimento para um consultor. Quem não tiver acesso vê um card restrito."
+        footer={
+          <D4FootButtons onCancel={onClose} go="Enviar" disabled={busy || selected.length === 0} onGo={() => void submit()} />
+        }
+      >
+        <D4PickSearch value={q} onChange={setQ} placeholder="Buscar pessoas e canais" label="Buscar pessoas e canais" />
+        <D4PickList
+          label="Destinos"
+          multiple
+          empty="Nenhum destino."
+          onToggle={(key) => {
+            const d = dests.find((x) => destKey(x) === key);
+            if (d) toggle(d);
+          }}
+          rows={dests.map((d) => ({
+            key: destKey(d),
+            name: d.section === "channels" ? `#${d.name}` : d.name,
+            badge: d.section === "people" ? "Pessoa" : d.section === "groups" ? "Grupo" : "Canal",
+            selected: picked.includes(destKey(d)),
+          }))}
+        />
+        {warning ? <D4Callout tone="warning">{warning}</D4Callout> : null}
+        <D4Field label="Feedback" optional>
+          <D4Textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="Ex.: lead mal atendido — revisar abordagem" rows={3} />
+        </D4Field>
+        <div className="d4-jan-chips" role="group" aria-label="Tipo do feedback">
+          {([["positive", "Positivo"], ["negative", "Negativo"], ["warning", "Aviso"]] as const).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              className="d4-tchip"
+              aria-pressed={feedbackType === key}
+              onClick={() => setFeedbackType(feedbackType === key ? null : key)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {target?.attendanceNames && target.attendanceNames.length > 0 ? (
+          <p className="d4-meta">Atendimento: {target.attendanceNames.join(", ")}</p>
+        ) : null}
+        {card ? (
+          <div className="d4-jan-stack">
+            <p className="d4-jan-label">Prévia</p>
+            <RecordCard card={card} className="w-full max-w-none" />
+          </div>
+        ) : null}
+      </FormDialog>
+    );
   }
 
   return (

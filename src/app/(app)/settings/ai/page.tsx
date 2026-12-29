@@ -1,11 +1,6 @@
-import AiSettingsClientPage from "./client-page";
+import { redirect } from "next/navigation";
 
-export const dynamic = "force-dynamic";
-
-export const metadata = {
-  title: "IA — Configurações",
-};
-
+/** A chave geral de IA saiu da API: cada agente tem a própria chave, em Agentes de IA. */
 export default function AiSettingsPage() {
-  return <AiSettingsClientPage />;
+  redirect("/ai-agents-v2");
 }

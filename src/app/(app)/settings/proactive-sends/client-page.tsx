@@ -10,6 +10,8 @@ import { PROACTIVE_SENDS_PERMISSION } from "@/features/proactive-sends/rules";
 import { useMyPermissions } from "@/hooks/use-my-permissions";
 import { useUserRole } from "@/hooks/use-user-role";
 import { canSeeItem } from "@/lib/nav-visibility";
+import { D4State } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import { SETTINGS_HUB_BACK, SettingsV2Shell } from "../_v2-shell";
 
@@ -30,11 +32,21 @@ export default function ProactiveSendsClientPage() {
 function ProactiveSendsGate() {
   const { role, isSuperAdmin } = useUserRole();
   const { data: myPerms, isLoading } = useMyPermissions();
+  const d4 = useUiD4Active();
   const allowed = canSeeItem(
     { requiredPermission: PROACTIVE_SENDS_PERMISSION },
     { role: role ?? undefined, isSuperAdmin, permissions: myPerms?.permissions ?? [] },
   );
   if (!allowed && isLoading) return <AppLoading variant="inline" className="min-h-0 flex-1" />;
+  if (!allowed && d4) {
+    return (
+      <D4State
+        kind="denied"
+        title="Sem acesso"
+        text="Você não tem permissão para parar ou retomar os envios proativos. Peça a um administrador."
+      />
+    );
+  }
   if (!allowed) {
     return (
       <div role="alert" className={cn(CARD_SURFACE_CLASS, "flex flex-col items-center gap-2 py-12 text-center")}>

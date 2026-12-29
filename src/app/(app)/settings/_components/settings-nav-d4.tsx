@@ -7,6 +7,7 @@ import {
   IconArrowsShuffle,
   IconBolt,
   IconBuilding,
+  IconBuildingCommunity,
   IconCircleX,
   IconClipboardList,
   IconClock,
@@ -57,6 +58,13 @@ const D4_EXTRA: Record<string, SettingsNavItemD4Data> = {
     href: "/settings/permissions",
     allowedRoles: SO_ADMIN,
     requiredPermission: "settings:security",
+  },
+  unidades: {
+    id: "unidades",
+    label: "Unidades",
+    icon: IconBuildingCommunity,
+    href: "/settings/unidades",
+    requiredPermission: "org_unit:view",
   },
   schedules: {
     id: "schedules",
@@ -140,7 +148,7 @@ const D4_ICON: Record<string, SettingsNavItem["icon"]> = {
  */
 const D4_GROUPS: { id: string; label: string; ids: string[] }[] = [
   { id: "conta", label: "Conta", ids: ["profile", "notifications", "appearance", "security", "help"] },
-  { id: "organizacao", label: "Organização", ids: ["company-data", "team", "permissions", "billing", "mobile-layout"] },
+  { id: "organizacao", label: "Organização", ids: ["company-data", "team", "permissions", "unidades", "billing", "mobile-layout"] },
   {
     id: "atendimento",
     label: "Atendimento",
@@ -159,7 +167,7 @@ const D4_GROUPS: { id: string; label: string; ids: string[] }[] = [
     ],
   },
   { id: "vendas", label: "Vendas", ids: ["pipeline", "loss-reasons", "custom-fields", "tags", "products"] },
-  { id: "plataforma", label: "Plataforma", ids: ["ai-config", "mcp", "integrations", "api", "logs"] },
+  { id: "plataforma", label: "Plataforma", ids: ["mcp", "integrations", "api", "logs"] },
 ];
 
 function allCrmItems(): SettingsNavItemD4Data[] {

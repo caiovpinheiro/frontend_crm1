@@ -172,9 +172,14 @@ export default function CampaignsClientPage() {
           ação não pode ser desfeita.
         </>
       ),
-      confirmLabel: "Excluir",
+      confirmLabel: d4 ? "Excluir campanha" : "Excluir",
       cancelLabel: "Cancelar",
       destructive: true,
+      // O servidor apaga os destinatários junto com a campanha; rascunho ainda não enviou nada.
+      consequences:
+        d4 && campaign.status !== "DRAFT"
+          ? ["A lista de destinatários e o resultado de cada envio são apagados junto."]
+          : undefined,
     });
     if (!ok) return;
     deleteMutation.mutate(campaign.id, {

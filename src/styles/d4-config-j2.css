@@ -177,10 +177,6 @@
 .ui-d4 .d4-j2-addstage:hover:not(:disabled) { background: var(--d-field-hover); }
 .ui-d4 .d4-j2-colordot { display: inline-block; width: 14px; height: 14px; border-radius: var(--radius-pill); }
 
-/* barra "Alterações não salvas" (.bulkbar .b-savebar) */
-.ui-d4 .d4-j2-savebar-ic { width: 18px; height: 18px; flex: none; color: var(--status-warning-fg); }
-.ui-d4 .d4-j2-savebar-t { font: var(--d-type-label); margin-right: 8px; white-space: nowrap; }
-
 /* campos obrigatórios da etapa */
 .ui-d4 .d4-j2-reqform { display: flex; flex-direction: column; gap: 16px; }
 .ui-d4 .d4-j2-dlgfoot { display: flex; justify-content: flex-end; gap: 8px; }
@@ -205,7 +201,8 @@
 .ui-d4 .d4-j2-dup > button.d4-sel { min-width: 260px; }
 
 /* gatilhos por etapa (.dp-cols / .dp-col / .dp-tr) */
-.ui-d4 .d4-j2-dpcols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(236px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+/* relative: os textos só para leitor de tela das colunas ficam presos ao quadro; sem isso a página inteira rola de lado no celular */
+.ui-d4 .d4-j2-dpcols { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(236px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; scrollbar-width: thin; }
 .ui-d4 .d4-j2-dpcols:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 12px; }
 .ui-d4 .d4-j2-dpcol { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 10px; border-radius: 14px; background: var(--d-field); scroll-snap-align: start; border-top: 3px solid var(--d4-j2-stage, var(--primary)); }
 .ui-d4 .d4-j2-dpcol[data-kind="won"] { border-top-color: var(--status-success); }
@@ -260,9 +257,6 @@
 .ui-d4 .d4-j2-funnel .d4-scard-acts { flex-wrap: nowrap; }
 /* canal desconectado: o aviso "Desconectado" já diz o estado; sem esmaecer o texto (contraste) */
 .ui-d4 .d4-j2-chi[data-off] .d4-j2-chic { opacity: 0.6; }
-/* "Salvar" da barra continua primário (a .d4-selbar pinta os botões de --d-field) */
-.ui-d4 .d4-selbar.d4-j2-savebar .d4-btn.d4-btn-primary { background: var(--primary); color: var(--primary-foreground); }
-.ui-d4 .d4-selbar.d4-j2-savebar .d4-btn.d4-btn-primary:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 88%, black); }
 /* Tags: aviso do modo "Selecionar vários" antes de marcar a primeira */
 .ui-d4 .d4-j2-selhint { display: flex; align-items: center; gap: 12px; justify-content: space-between; padding: 8px 12px; border-radius: 12px; background: var(--d-field); color: var(--muted-foreground); font-size: 13px; }
 
@@ -527,6 +521,7 @@
 .ui-d4 .d4-j2-implist > li > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .ui-d4 .d4-j2-implist strong { font: var(--d-type-label); }
 .ui-d4 .d4-j2-implist > li > .d4-btn { flex: none; width: auto; padding: 0 16px; border-radius: 999px; font-size: 13px; }
+@media (max-width: 760px) { .ui-d4 .d4-j2-implist > li > .d4-btn { min-height: 44px; } }
 .ui-d4 .d4-j2-impcode { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; }
 @media (max-width: 760px) {
   .ui-d4 button.d4-sel.d4-j2-catsel { width: 100%; }

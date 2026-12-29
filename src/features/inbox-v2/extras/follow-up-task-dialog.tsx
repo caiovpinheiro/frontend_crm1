@@ -15,6 +15,9 @@ import {
   formLabelClass,
 } from "@/components/ui/form-dialog";
 import { useCreateActivity } from "@/features/directory-v2/hooks";
+import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
+import { D4FootButtons } from "@/components/crm/janelas-d4/foot";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
 function defaultLocalDatetime(): string {
   const d = new Date();
@@ -42,6 +45,7 @@ export function FollowUpTaskDialog({
   /** Depois que a tarefa entrou no calendário — aí sim conclui o Acompanhar. */
   onScheduled: () => void;
 }) {
+  const d4 = useUiD4Active();
   const defaultTitle = contactName?.trim()
     ? `Acompanhar ${contactName.trim()}`
     : "Acompanhar conversa";
@@ -89,6 +93,38 @@ export function FollowUpTaskDialog({
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao criar tarefa");
     }
+  }
+
+  if (d4) {
+    // Janela irmã no protótipo: "Nova tarefa" (título, descrição, campos, sem ícone).
+    return (
+      <FormDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        busy={busy}
+        title="Agendar acompanhamento"
+        description="Defina a data no calendário. Só depois o ticket vai para Resolvendo."
+        size="sm"
+        footer={
+          <D4FootButtons
+            onCancel={() => onOpenChange(false)}
+            cancelDisabled={busy}
+            go={busy ? "Agendando…" : "Agendar"}
+            disabled={busy}
+            onGo={() => void handleCreate()}
+          />
+        }
+      >
+        <div className="d4-cf">
+          <D4Field label="O que precisa ser feito?" required>
+            <D4Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Acompanhar contato" />
+          </D4Field>
+          <D4Field label="Data e hora" required>
+            <D4Input type="datetime-local" value={scheduled} onChange={(e) => setScheduled(e.target.value)} />
+          </D4Field>
+        </div>
+      </FormDialog>
+    );
   }
 
   return (

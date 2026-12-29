@@ -54,6 +54,7 @@ import { ExpedienteTab } from "@/features/legacy-v1/settings/schedules";
 import { DepartmentsTab } from "@/features/conversations-settings/components/DepartmentsTab";
 import { useSearchParams } from "next/navigation";
 import { AppLoading } from "@/components/crm/app-loading";
+import { ACCESS_ROLE_LABEL } from "@/lib/access-role-label";
 import { cn } from "@/lib/utils";
 import {
   CRM_ACTION_KEYS,
@@ -105,17 +106,8 @@ type UserRow = {
 
 type CrmPermissionDraft = Record<CrmActionKey, boolean>;
 
-/** Nova interface: nome em português do papel de acesso (User.role). */
 /** Convite (nova interface): o protótipo escolhe a equipe, a API de convite ainda não. */
 const PENDING_TEAM = "o convite ainda não define a equipe (departamento) da pessoa.";
-
-const ACCESS_ROLE_LABEL: Record<string, string> = {
-  ADMIN: "Administrador",
-  MANAGER: "Gerente",
-  MEMBER: "Atendente",
-  AGENT: "Atendente",
-  OWNER: "Proprietário",
-};
 
 const DEFAULT_PER_PAGE = 25;
 

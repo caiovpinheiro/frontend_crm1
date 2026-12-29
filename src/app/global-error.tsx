@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { getSession } from "next-auth/react";
 
 import { isStaleChunkError, reloadOnceForStaleChunk } from "@/lib/stale-chunk-error";
+import { UI_VARIANT_STORAGE_KEY } from "@/lib/ui-variant";
+
+import type { GlobalErrorD4 } from "./global-error-d4";
+
+/** Nova interface só com a preferência D4 salva e uma sessão ativa; sem isso, a tela de sempre. */
+type D4Look = { dark: boolean; View: typeof GlobalErrorD4 } | null;
 
 export default function GlobalError({
   error,
@@ -15,7 +22,42 @@ export default function GlobalError({
     reloadOnceForStaleChunk(error);
   }, [error]);
 
+  // Esta tela troca o layout raiz (sem o script de tema nem a sessão do app): lê a preferência
+  // e pergunta a sessão aqui. A troca só acontece quando a resposta chega.
+  const [d4, setD4] = useState<D4Look>(null);
+  useEffect(() => {
+    let live = true;
+    try {
+      if (localStorage.getItem(UI_VARIANT_STORAGE_KEY) !== "d4") return;
+    } catch {
+      return;
+    }
+    const dark = (() => {
+      try {
+        const t = localStorage.getItem("crm-v2-theme");
+        return t === "dark" || (t !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      } catch {
+        return false;
+      }
+    })();
+    // A tela D4 vem com a folha de estilos; se a sessão ou o arquivo falhar, fica a de sempre.
+    getSession()
+      .then(async (s) => {
+        if (!s?.user) return;
+        const { GlobalErrorD4: View } = await import("./global-error-d4");
+        if (live) setD4({ dark, View });
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+
   const stale = isStaleChunkError(error);
+
+  if (d4) {
+    return <d4.View dark={d4.dark} stale={stale} digest={error.digest} onRetry={() => (stale ? window.location.reload() : reset())} />;
+  }
 
   return (
     <html lang="pt-BR">

@@ -564,11 +564,14 @@ export function usePainelEventCards(
   const eventCards = cards.filter(
     (c) => c.type === "event" && c.eventType !== LOSS_REASONS_EVENT,
   );
-  const stats = useActivityStats(enabled && eventCardsNeedActivityStats(eventCards), {
-    period: filters.period ?? "today",
-    startDate: filters.startDate,
-    endDate: filters.endDate,
-  });
+  const stats = useActivityStats(
+    enabled && !isPageMockMode() && eventCardsNeedActivityStats(eventCards),
+    {
+      period: filters.period ?? "today",
+      startDate: filters.startDate,
+      endDate: filters.endDate,
+    },
+  );
   const service = usePainelService(
     filters,
     "business",
@@ -582,7 +585,7 @@ export function usePainelEventCards(
   return eventCards.map((card) => {
     const type = card.eventType ?? "";
     if (isPageMockMode()) {
-      return { card, data: mockEventCard(type, 1) };
+      return { card, data: mockEventCard(type, 1), stats: null };
     }
     const built: PainelEventCard = {
       eventType: type,
@@ -609,7 +612,8 @@ export function usePainelEventCards(
       const hit = stats.data.totals.byType.find((r) => r.type === type);
       built.value = hit?.count ?? 0;
     }
-    return { card, data: built };
+    // Só o card que conta eventos do log depende do `stats` (carregando/erro).
+    return { card, data: built, stats: eventCardsNeedActivityStats([card]) ? stats : null };
   });
 }
 

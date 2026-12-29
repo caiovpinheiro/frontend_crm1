@@ -62,7 +62,6 @@ function OwnerCellD4({ deal, ctx, openRequest }: { deal: DealListRow; ctx: Ctx; 
           <D4OwnerPill
             trigger
             name={deal.ownerName}
-            seed={deal.ownerId ?? deal.ownerName}
             imageUrl={deal.ownerAvatarUrl ?? null}
           />
         ) : (

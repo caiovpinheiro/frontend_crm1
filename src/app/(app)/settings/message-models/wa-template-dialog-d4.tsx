@@ -870,7 +870,8 @@ function viewOf(row: WaTplRowD4) {
       label: b.text ?? "",
       target: b.url ?? b.phone_number ?? "",
     })),
-    slots: [...keys("body", body?.text ?? ""), ...keys("header", header?.text ?? "")],
+    // Cabeçalho primeiro, como em "Criar template" e na própria mensagem.
+    slots: [...keys("header", header?.text ?? ""), ...keys("body", body?.text ?? "")],
     example,
     others: all.filter((c) => !known.includes((c.type ?? "").toUpperCase())),
   };

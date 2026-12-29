@@ -206,7 +206,6 @@ export function DealQueueItemD4({
                   <D4OwnerPill
                     trigger
                     name={deal.owner.name}
-                    seed={deal.owner.id}
                     imageUrl={deal.owner.avatarUrl ?? null}
                   />
                 ) : (

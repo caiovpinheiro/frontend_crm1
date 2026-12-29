@@ -200,7 +200,8 @@ describe("Agentes de IA (D4)", () => {
     fireEvent.click(trigger);
     fireEvent.click(screen.getByRole("menuitem", { name: "Excluir agente" }));
     await waitFor(() => expect(m.calls.some((c) => c.method === "DELETE" && c.path === "/api/ai-agents-v2/a2")).toBe(true));
-    expect(m.confirm).toHaveBeenCalledWith(expect.objectContaining({ title: "Excluir agente?", destructive: true }));
+    expect(m.confirm).toHaveBeenCalledWith(expect.objectContaining({ title: "Excluir agente?", destructive: true, confirmLabel: "Excluir agente" }));
+    expect(m.confirm).toHaveBeenCalledWith(expect.objectContaining({ consequences: ["As instruções, as versões, os materiais e o registro de respostas do agente são apagados."] }));
   });
 
   it("erro do servidor ao ligar ou desligar aparece para a pessoa", async () => {

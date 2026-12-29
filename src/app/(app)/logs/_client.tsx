@@ -99,7 +99,7 @@ import {
 } from "@/components/crm/feed";
 import { useActivityFeed } from "@/features/activity-feed/use-activity-feed";
 import type { ActivityFeedFilters } from "@/features/activity-feed/api";
-import { useLogsActivityStats } from "@/features/activity-feed/use-activity-stats";
+import { useActivityStats } from "@/features/activity-feed/use-activity-stats";
 import { MOCK_FEED } from "@/features/activity-feed/mock-feed";
 import { isPageMockMode, shouldAutoDemoEmpty } from "@/lib/page-mock-mode";
 import { cn } from "@/lib/utils";
@@ -684,7 +684,7 @@ export default function LogsClientPage() {
   );
 
   // Estatísticas só devem carregar quando a aba correspondente estiver ativa.
-  const statsQuery = useLogsActivityStats(isStats || (d4 && isFeed), statsRange);
+  const statsQuery = useActivityStats(isStats || (d4 && isFeed), statsRange);
   const stats = statsQuery.data;
 
   const feedBooting =

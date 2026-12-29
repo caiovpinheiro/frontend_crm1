@@ -172,6 +172,18 @@ export default function AIAgentsV2ListClientPage() {
       confirmLabel: "Excluir",
       cancelLabel: "Cancelar",
       destructive: true,
+      ...(d4
+        ? {
+            description: (
+              <>
+                Você está prestes a excluir <strong>{agent.name || "Agente sem nome"}</strong>. Não dá para desfazer.
+              </>
+            ),
+            consequences: ["As instruções, as versões, os materiais e o registro de respostas do agente são apagados."],
+            extra: <p className="d4-meta">As conversas em que ele respondeu continuam, com as mensagens.</p>,
+            confirmLabel: "Excluir agente",
+          }
+        : {}),
     });
     if (!ok) return;
     if (d4) {

@@ -207,7 +207,7 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                 <dd>
                   {c.createdBy?.name ? (
                     <span className="d4-cd-by">
-                      <D4Avatar name={c.createdBy.name} seed={c.createdBy.id} size="xs" srLabel={false} />
+                      <D4Avatar name={c.createdBy.name} size="xs" srLabel={false} />
                       <span>{c.createdBy.name}</span>
                     </span>
                   ) : (
