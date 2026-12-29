@@ -106,8 +106,7 @@ export default function GruposWhatsAppClientPage() {
   const detail = useWhatsAppGroup(connected ? selectedId : null);
   const group = detail.data?.group;
   // Celular com a conversa aberta: some a barra inferior e o campo fica na base.
-  // Na nova interface o protótipo mantém o topo e a barra de baixo (d4-wg).
-  useMobileChatChrome(connected && mobileThread && !d4);
+  useMobileChatChrome(connected && mobileThread);
 
   const syncNow = () =>
     mut.sync.mutate(undefined, {
