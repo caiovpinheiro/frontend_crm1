@@ -27,8 +27,10 @@ const TAB_ICONS_D4: Record<TabId, typeof IconCloud> = {
 };
 
 export function TelephonyModal({ onClose }: { onClose?: () => void }) {
-  const [tab, setTab] = useState<TabId>("usuarios");
+  const [picked, setTab] = useState<TabId | null>(null);
   const d4 = useUiD4Active();
+  // Nova interface: abre em Integração, a primeira aba, como no protótipo. A atual segue abrindo em Usuários.
+  const tab: TabId = picked ?? (d4 ? "integracao" : "usuarios");
 
   useEffect(() => {
     // Nova interface: a janela D4 (<dialog>) já cuida de Esc, foco e rolagem.
