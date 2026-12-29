@@ -430,3 +430,9 @@
 .ui-d4 .d4-cj-form .d4-callout { font: var(--d-type-body); }
 /* Convidar: "Papel" com a letra de "Equipe" ao lado (o campo de papel não é um <label>). */
 .ui-d4 .d4-sfld > .d4-cj-lbl { color: var(--foreground); font: var(--d-type-label); }
+/* Conta no celular: interruptor maior nas linhas de opção (protótipo d4-s1.css:134, 52 × 32). */
+@media (max-width: 760px) {
+  .ui-d4 [data-d4-part="sbody"] .d4-sopt:not(.d4-s1-opts > .d4-sopt) .d4-sw { width: 52px; height: 32px; }
+  .ui-d4 [data-d4-part="sbody"] .d4-sopt:not(.d4-s1-opts > .d4-sopt) .d4-sw::after { width: 26px; height: 26px; }
+  .ui-d4 [data-d4-part="sbody"] .d4-sopt:not(.d4-s1-opts > .d4-sopt) .d4-sw[aria-checked="true"]::after { transform: translateX(20px); }
+}

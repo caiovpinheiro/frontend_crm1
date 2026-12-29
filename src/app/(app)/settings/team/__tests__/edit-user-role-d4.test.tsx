@@ -64,7 +64,7 @@ it.each([true, false])("nova interface %s: rótulo certo e troca pela mesma cham
   expect(screen.queryByText("Papel") !== null).toBe(d4);
   expect(screen.queryByText("Função") !== null).toBe(!d4);
   fireEvent.click(screen.getByText("Gestor"));
-  fireEvent.click(screen.getByRole("button", { name: /Salvar/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Salvar/, hidden: true }));
   await waitFor(() => expect(calls).toHaveLength(2));
   expect(calls[0]).toEqual({ url: "/api/users/u1", method: "PUT", body: { name: "Bia", email: "bia@exemplo.com", phone: "", avatarUrl: "" } });
   expect(calls[1]).toEqual({ url: "/api/users/u1/primary-role", method: "PUT", body: { roleId: "r2" } });
