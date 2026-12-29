@@ -4,6 +4,8 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 
 import { BWIPO_MARK_LOADER_SRC } from "@/components/bwipo/bwipo-logo";
+import { D4LoadingSkeleton, type D4LoadingKind } from "@/components/crm/d4/d4-loading-skeleton";
+import { isUiD4ToggleEnabled } from "@/lib/ui-variant";
 import { cn } from "@/lib/utils";
 
 /**
@@ -11,6 +13,10 @@ import { cn } from "@/lib/utils";
  *
  * Arte: marca 3D estática + anel-cometa (trilha + ponta branca/magenta).
  * Só o cometa gira, sempre horário. O loader não imita o layout de destino.
+ *
+ * Nova interface (D4): no lugar da marca entra o esqueleto da tela, escolhido
+ * pela rota. Os dois ficam no DOM e a classe `ui-d4` do `<html>` decide por CSS
+ * qual aparece, para o "B" não piscar na recarga (o servidor não sabe a interface).
  *
  * Segurança: nunca fica girando pra sempre. Passado `timeoutMs` sem o
  * conteúdo assumir, troca para um estado de erro explícito com ação de
@@ -48,6 +54,8 @@ export type AppLoadingProps = {
   error?: string | null;
   /** Ação do estado de erro. Sem isto, recarrega a página. */
   onRetry?: () => void;
+  /** Só na nova interface: desenho do esqueleto. Sem isto, a rota decide. */
+  skeleton?: D4LoadingKind;
   className?: string;
 };
 
@@ -107,12 +115,14 @@ function Body({
   onRetry,
   size = "default",
   tone = "solid",
+  skeleton,
 }: {
   label: string;
   message: string | null;
   onRetry?: () => void;
   size?: "default" | "sm";
   tone?: AppLoadingTone;
+  skeleton?: D4LoadingKind;
 }) {
   if (message) {
     return (
@@ -138,13 +148,14 @@ function Body({
 
   return (
     <div
-      className="flex flex-col items-center"
+      className={cn("flex flex-col items-center", isUiD4ToggleEnabled() && "d4-apl-body")}
       role="status"
       aria-live="polite"
       aria-label={label}
       data-app-loading-state="loading"
     >
       <BrandMark spinning size={size} tone={tone} />
+      {isUiD4ToggleEnabled() ? <D4LoadingSkeleton kind={skeleton} /> : null}
     </div>
   );
 }
@@ -157,6 +168,7 @@ export function AppLoading({
   timeoutMs = DEFAULT_TIMEOUT_MS,
   error = null,
   onRetry,
+  skeleton,
   className,
 }: AppLoadingProps) {
   const [timedOut, setTimedOut] = React.useState(false);
@@ -180,6 +192,7 @@ export function AppLoading({
       onRetry={onRetry}
       size={resolvedSize}
       tone={resolvedTone}
+      skeleton={skeleton}
     />
   );
 
@@ -188,6 +201,7 @@ export function AppLoading({
       <div
         className={cn(
           "flex min-h-[200px] w-full flex-1 flex-col items-center justify-center p-6",
+          busy && isUiD4ToggleEnabled() && "d4-apl",
           className,
         )}
         aria-busy={busy}
