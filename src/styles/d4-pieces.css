@@ -84,13 +84,6 @@
 .ui-d4 .d4-btn:hover { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 .ui-d4 .d4-btn:disabled { cursor: default; }
-/* Botões de ação (primário e perigo): no clique duplo o botão desliga, o segundo clique cai no fundo e selecionaria
-   o texto dele, que some na cor de seleção. Só estes: o texto das linhas clicáveis continua podendo ser copiado. */
-.ui-d4 .d4-btn-primary,
-.ui-d4 .d4-btn[data-variant="primary"],
-.ui-d4 .d4-btn[data-variant="danger"],
-.ui-d4 [data-d4-variant="primary"],
-.ui-d4 [data-d4-variant="danger"] { -webkit-user-select: none; user-select: none; }
 .ui-d4 .d4-btn > svg { width: 16px; height: 16px; flex: none; }
 .ui-d4 .d4-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-btn[data-variant="ghost"] { background: transparent; box-shadow: none; }
@@ -195,6 +188,13 @@
 .ui-d4 .d4-page-title { margin: 0; font: var(--d-type-page); letter-spacing: var(--d-tracking-display); color: var(--foreground); }
 .ui-d4 .d4-btn-primary { height: var(--control-h-md); padding: 0 18px; background: var(--primary); color: var(--primary-foreground); box-shadow: none; font-weight: 600; }
 .ui-d4 .d4-btn-primary:hover { background: color-mix(in oklab, var(--primary) 88%, black); }
+/* Botões de ação (primário e perigo): no clique duplo o botão desliga, o segundo clique cai no fundo e selecionaria
+   o texto dele, que some na cor de seleção. Só estes: o texto das linhas clicáveis continua podendo ser copiado. */
+.ui-d4 .d4-btn-primary,
+.ui-d4 .d4-btn[data-variant="primary"],
+.ui-d4 .d4-btn[data-variant="danger"],
+.ui-d4 [data-d4-variant="primary"],
+.ui-d4 [data-d4-variant="danger"] { -webkit-user-select: none; user-select: none; }
 .ui-d4 .d4-seg { display: inline-flex; align-items: center; gap: 2px; height: var(--control-h-md); padding: 3px; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); }
 .ui-d4 .d4-seg-item { display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted-foreground); font: 500 0.8125rem/1.125rem var(--font-sans); white-space: nowrap; cursor: pointer; }
 .ui-d4 .d4-seg-item > svg { width: 16px; height: 16px; flex: none; }
