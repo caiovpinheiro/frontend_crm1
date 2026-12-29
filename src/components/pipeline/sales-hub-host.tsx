@@ -750,6 +750,8 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
             />
           }
         />
+        {/* No celular, com negócio aberto, o cabeçalho some (d4-pipeline.css): o título fica só para o leitor de tela. */}
+        {d4 && activeDealId ? <h1 className="d4-sr d4-fl-h1">Pipeline</h1> : null}
 
         {pipelinesFailed ? (
           <AppLoading

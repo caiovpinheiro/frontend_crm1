@@ -92,6 +92,7 @@
 }
 /* No computador o protótipo não tem Voltar na conversa nem no cartão azul (o painel fecha no ✕). */
 @media (min-width: 768px) {
+  .ui-d4 .d4-fl-h1 { display: none; }
   .ui-d4 .d4-fl-chat .d4-ix-head .d4-ix-back, .ui-d4 .d4-fl-aside .d4-hero-back { display: none; }
 }
 
