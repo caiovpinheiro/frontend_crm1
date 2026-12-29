@@ -11,7 +11,7 @@ vi.mock("@/features/shared/queries/pipelines", async () => {
 });
 vi.mock("@/components/pipeline/bulk-operation-progress-dialog", () => ({ BulkOperationProgressDialog: () => null }));
 
-import { chooseFile, click, queued, renderClassic, renderD4, sentRequest, stubFetch, toLastStepD4 } from "./import-deals-d4-harness";
+import { chooseFile, click, fileRead, pick, queued, renderClassic, renderD4, sentRequest, stubFetch, toLastStepD4 } from "./import-deals-d4-harness";
 
 const CSV = "Título;Número;Telefone;Pipeline;Etapa\nAcme;12;1199;Vendas;Ganho\nBeta;13;;Vendas;Novo";
 
@@ -65,5 +65,25 @@ describe("Importar negócios no Kanban (D4): modo, como em 9d527c29", () => {
     const d4Header = (await sentRequest(mock)).body.file.split("\n")[0].split(",");
     expect(classicHeader).toEqual(["title", "phone"]);
     expect(d4Header).toEqual(classicHeader);
+  });
+
+  it("a caixa mostra o campo que vai no envio; 'Não importar' tira a coluna", async () => {
+    const mock = stubFetch(queued);
+    renderD4();
+    chooseFile("Título;Telefone\nAcme;1199");
+    await fileRead();
+    click("Continuar");
+    const box = screen.getByRole("combobox", { name: /coluna telefone/ });
+    expect(box.textContent).toBe("Telefone");
+    // Só na coluna em que foi sugerida.
+    fireEvent.click(screen.getByRole("combobox", { name: /coluna titulo/ }));
+    expect(screen.queryByRole("option", { name: "Telefone" })).toBeNull();
+    fireEvent.click(screen.getByRole("combobox", { name: /coluna titulo/ }));
+
+    pick(/coluna telefone/, "Não importar");
+    expect(box.textContent).toBe("Não importar");
+    await toLastStepD4();
+    click("Importar");
+    expect((await sentRequest(mock)).body.file).toBe("title\nAcme");
   });
 });

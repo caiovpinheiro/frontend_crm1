@@ -144,9 +144,14 @@ export function ImportDealsDialogD4({
     ],
     [customFields],
   );
-  // O apelido global "telefone → phone" é de contatos: segue no envio, como na importação atual,
-  // mas não está na lista de campos do negócio (a caixa mostra "Não importar").
-  const known = React.useMemo(() => new Set(fieldOptions.map((o) => o.value)), [fieldOptions]);
+  // O apelido automático pode dar um campo de contato ("Telefone", "Nome", "E-mail"), fora da lista do
+  // negócio. Ele segue no envio, como na importação atual; a opção aparece só na coluna em que foi sugerida.
+  const optionsFor = (h: string) => {
+    const k = auto[h];
+    if (!k || fieldOptions.some((o) => o.value === k)) return fieldOptions;
+    const label = SYSTEM_FIELDS.contacts.find((f) => f.key === k)?.label ?? k;
+    return [...fieldOptions, { value: k, label: label.replace(/ \(.*\)$/, "") }];
+  };
 
   const ingest = async (f: File) => {
     setBusy(true);
@@ -367,7 +372,7 @@ export function ImportDealsDialogD4({
               </div>
               <ul className="d4-ie-map" aria-label="Colunas da planilha">
                 {headers.map((h) => {
-                  const v = known.has(mapping[h] ?? "") ? (mapping[h] ?? "") : "";
+                  const v = mapping[h] ?? "";
                   const ex = example(h);
                   return (
                     <li key={h} className="d4-ie-maprow">
@@ -379,7 +384,7 @@ export function ImportDealsDialogD4({
                       <div className="d4-ie-mapto">
                         <D4Select
                           aria-label={`Campo do Bwipo para a coluna ${h}`}
-                          options={fieldOptions}
+                          options={optionsFor(h)}
                           value={v}
                           onValueChange={(nv) => setOverrides((m) => ({ ...m, [h]: nv }))}
                         />

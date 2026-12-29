@@ -11,7 +11,7 @@ vi.mock("@/features/shared/queries/pipelines", async () => {
 });
 vi.mock("@/components/pipeline/bulk-operation-progress-dialog", () => ({ BulkOperationProgressDialog: () => null }));
 
-import { chooseFile, click, pick, queued, renderClassic, renderD4, sentRequest, stubFetch, toLastStepD4 } from "./import-deals-d4-harness";
+import { chooseFile, click, fileRead, pick, queued, renderClassic, renderD4, sentRequest, stubFetch, toLastStepD4 } from "./import-deals-d4-harness";
 
 const COM_ETAPA = "Título;Pipeline;Etapa\nAcme;Pós-venda;Entrada\nBeta;Vendas;Ganho";
 const SEM_ETAPA = "Título;CPF\nAcme;1";
@@ -20,7 +20,7 @@ async function sendD4(csv: string, before: () => void = () => {}) {
   const mock = stubFetch(queued);
   renderD4();
   chooseFile(csv);
-  await screen.findByRole("button", { name: "Continuar" });
+  await fileRead();
   before();
   await toLastStepD4();
   click("Importar");

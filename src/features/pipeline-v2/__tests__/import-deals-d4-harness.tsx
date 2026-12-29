@@ -62,9 +62,12 @@ function readBlob(blob: Blob) {
   });
 }
 
+/** Com a planilha lida, o "Continuar" liga. */
+export const fileRead = () =>
+  waitFor(() => expect((screen.getByRole("button", { name: "Continuar" }) as HTMLButtonElement).disabled).toBe(false));
+
 /** Leva a janela da D4 do arquivo escolhido até antes do "Importar". */
 export async function toLastStepD4() {
-  await screen.findByText("Trocar arquivo");
-  await screen.findByRole("button", { name: "Continuar" });
+  await fileRead();
   for (let i = 0; i < 3 && !screen.queryByRole("button", { name: "Importar" }); i++) click("Continuar");
 }
