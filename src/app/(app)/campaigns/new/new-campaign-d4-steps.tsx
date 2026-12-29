@@ -302,7 +302,7 @@ export function StepAudience({ p, errors }: { p: NewCampaignD4Props; errors: Ste
             <LoadError what="os segmentos" onRetry={p.segments.onRetry} />
           ) : p.segments.items.length === 0 ? (
             <p className="d4-ag-hint">
-              Nenhum segmento salvo ainda. <Link href="/campaigns/segments">Gerenciar segmentos</Link> (sai desta página)
+              Nenhum segmento salvo ainda. <Link className="d4-tk-link" href="/campaigns/segments">Gerenciar segmentos</Link> (sai desta página)
             </p>
           ) : (
             <>
@@ -315,12 +315,16 @@ export function StepAudience({ p, errors }: { p: NewCampaignD4Props; errors: Ste
                   onChange={() => p.onSegmentChange(s.id)}
                   title={s.name}
                   desc={describeFilters(s.filters, options)}
-                  extra="dado pendente"
+                  extra={
+                    p.segmentId === s.id && p.audience.status === "ready"
+                      ? `${p.audience.count.toLocaleString("pt-BR")} ${p.audience.count === 1 ? "contato" : "contatos"}`
+                      : undefined
+                  }
                   describedBy={segErr ? "d4cn-seg-err" : undefined}
                 />
               ))}
               <p className="d4-ag-hint">
-                <Link href="/campaigns/segments">Gerenciar segmentos</Link> (sai desta página)
+                <Link className="d4-tk-link" href="/campaigns/segments">Gerenciar segmentos</Link> (sai desta página)
               </p>
             </>
           )}

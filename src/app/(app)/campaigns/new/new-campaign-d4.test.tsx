@@ -200,6 +200,14 @@ describe("Nova campanha D4 · corpo do POST", () => {
     });
   });
 
+  it("segmento escolhido mostra quantos contatos tem; nada de 'dado pendente' solto", () => {
+    mount();
+    fireEvent.click(screen.getByRole("button", { name: "Segmento salvo" }));
+    expect(screen.queryByText("dado pendente")).toBeNull();
+    fireEvent.click(radio(/Clientes VIP/));
+    return waitFor(() => expect(radio(/Clientes VIP/).closest("label")!.textContent).toContain("3 contatos"));
+  });
+
   it("automação com segmento: segmentId no lugar dos filtros", () => {
     mount();
     typeName("Fluxo");
