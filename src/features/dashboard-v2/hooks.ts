@@ -590,7 +590,8 @@ export function usePainelEventCards(
     const built: PainelEventCard = {
       eventType: type,
       title: card.title,
-      value: 0,
+      // Sem resposta (não pedido, carregando ou falha) não há número: o card mostra "—".
+      value: null,
       unit: type === "avg_response" ? "duration" : "count",
       byUser: [],
       href: type.startsWith("MESSAGE") || type === "messages_in" || type === "messages_out"
@@ -604,11 +605,11 @@ export function usePainelEventCards(
     } else if (type === "messages_out" && service.data?.volume.ok) {
       built.value = service.data.volume.data.messagesOut;
     } else if (type === "avg_response" && service.data?.tempo.ok) {
-      built.value = service.data.tempo.data.firstResponse.medianMs ?? 0;
+      built.value = service.data.tempo.data.firstResponse.medianMs;
       built.unit = "duration";
     } else if (type === "queue" && service.data?.volume.ok) {
       built.value = service.data.volume.data.stillOpen.value;
-    } else if (stats.data) {
+    } else if (stats.data && eventCardsNeedActivityStats([card])) {
       const hit = stats.data.totals.byType.find((r) => r.type === type);
       built.value = hit?.count ?? 0;
     }
