@@ -27,7 +27,10 @@ describe("d4-boot.css", () => {
     expect(css).not.toMatch(/visibility:/);
   });
 
-  it("reserva a barra lateral pela variável da barra, sem largura fixa", () => {
-    expect(css).toMatch(/\.d4-boot-rail \{[^}]*width: var\(--nav-rail-w\)/);
+  it("a barra da capa segue as variáveis da barra de verdade: largura, escala e cor", () => {
+    const rail = css.match(/\.d4-boot-rail \{([^}]*)\}/)?.[1] ?? "";
+    expect(rail).toContain("width: var(--nav-rail-w)");
+    expect(rail).toContain("calc(24px * var(--d4-rail-scale, 1))");
+    expect(rail).toContain("background: var(--d4-rail-bg, var(--panel))");
   });
 });
