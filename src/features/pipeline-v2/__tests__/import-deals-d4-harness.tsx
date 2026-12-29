@@ -28,7 +28,7 @@ export function chooseFile(csv: string, name = "negocios.csv") {
 
 export const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
 
-export function pick(field: string, option: string) {
+export function pick(field: RegExp, option: string) {
   fireEvent.click(screen.getByRole("combobox", { name: field }));
   fireEvent.click(screen.getByRole("option", { name: option }));
 }

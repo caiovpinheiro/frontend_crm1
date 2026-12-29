@@ -64,6 +64,6 @@ describe("Importar negócios no Kanban (D4): modo, como em 9d527c29", () => {
     click("Importar");
     const d4Header = (await sentRequest(mock)).body.file.split("\n")[0].split(",");
     expect(classicHeader).toEqual(["title", "phone"]);
-    expect(d4Header.slice(0, 2)).toEqual(classicHeader);
+    expect(d4Header).toEqual(classicHeader);
   });
 });

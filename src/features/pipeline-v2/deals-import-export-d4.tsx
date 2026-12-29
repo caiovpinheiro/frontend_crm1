@@ -79,12 +79,9 @@ const plural = (n: number, um: string, varios: string) => `${nf(n)} ${n === 1 ? 
 /* ═══════════════ Importar ═══════════════ */
 
 export function ImportDealsDialogD4({
-  pipelineId,
   onClose,
   onDone,
 }: {
-  /** Funil aberto: vem escolhido em "Funil de destino". */
-  pipelineId?: string | null;
   onClose: () => void;
   onDone: () => void;
 }) {
@@ -106,11 +103,11 @@ export function ImportDealsDialogD4({
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   const { data: pipelines = [] } = usePipelinesQuery<PipelineListItemDto>();
-  const [pipeId, setPipeId] = React.useState<string>(pipelineId ?? "");
-  const pipe = pipelines.find((p) => p.id === pipeId) ?? pipelines.find((p) => p.isDefault) ?? pipelines[0];
-  const openStages = (pipe?.stages ?? []).filter((s) => !s.isWon && !s.isLost);
-  const [stageId, setStageId] = React.useState<string>("");
-  const stage = openStages.find((s) => s.id === stageId) ?? openStages[0];
+  // Opcionais e vazios, como na importação atual: o servidor lê a etapa enviada antes da coluna da
+  // planilha, então mandar uma etapa sem a pessoa pedir apagaria a coluna "Etapa".
+  const [pipeId, setPipeId] = React.useState("");
+  const [stageId, setStageId] = React.useState("");
+  const pipe = pipelines.find((p) => p.id === pipeId);
 
   const { data: customFields = [] } = useQuery<CustomFieldLite[]>({
     queryKey: ["custom-fields", "deal"],
@@ -188,11 +185,12 @@ export function ImportDealsDialogD4({
   const issue = headers.some((h) => mapping[h]) ? "" : "Indique o campo de ao menos uma coluna da planilha.";
 
   const run = async () => {
-    if (!file || !pipe) return;
+    if (!file) return;
     setBusy(true);
     try {
-      const extra: Record<string, string> = { pipeline_name: pipe.name };
-      if (stage) extra.stage_id = stage.id;
+      const extra: Record<string, string> = {};
+      if (pipe) extra.pipeline_name = pipe.name;
+      if (stageId) extra.stage_id = stageId;
       const csv = buildRemappedCsv(headers, rows, mapping, extra);
       const fd = new FormData();
       fd.append("file", new Blob([csv], { type: "text/csv;charset=utf-8" }), "import.csv");
@@ -332,17 +330,24 @@ export function ImportDealsDialogD4({
                 }}
               />
               <div className="d4-ie-grid2">
-                <D4Field label="Funil de destino">
+                <D4Field label="Funil de destino" optional>
                   <D4Select
-                    options={pipelines.map((p) => ({ value: p.id, label: p.name }))}
-                    value={pipe?.id ?? null}
+                    options={[
+                      { value: "", label: "Usar o funil da planilha (coluna Pipeline)" },
+                      ...pipelines.map((p) => ({ value: p.id, label: p.name })),
+                    ]}
+                    value={pipeId}
                     onValueChange={(v) => { setPipeId(v); setStageId(""); }}
                   />
                 </D4Field>
-                <D4Field label="Etapa para linhas sem etapa">
+                <D4Field label="Etapa alvo" optional hint="Todos os negócios importados entram nesta etapa.">
                   <D4Select
-                    options={openStages.map((s) => ({ value: s.id, label: s.name }))}
-                    value={stage?.id ?? null}
+                    options={[
+                      { value: "", label: "Usar a etapa da planilha (coluna Etapa)" },
+                      ...(pipe?.stages ?? []).map((s) => ({ value: s.id, label: s.name })),
+                    ]}
+                    value={stageId}
+                    disabled={!pipe}
                     onValueChange={setStageId}
                   />
                 </D4Field>
@@ -432,7 +437,7 @@ export function ImportDealsDialogD4({
               <p className="d4-ie-total" aria-live="polite">
                 <IconInfoCircle aria-hidden />
                 <span>
-                  Vão ser processadas <strong>{plural(total, "linha", "linhas")}</strong> no funil {pipe?.name ?? ""}. As linhas com erro
+                  Vão ser processadas <strong>{plural(total, "linha", "linhas")}</strong>{pipe ? ` no funil ${pipe.name}` : ""}. As linhas com erro
                   aparecem no fim, para corrigir.
                 </span>
               </p>
@@ -452,7 +457,7 @@ export function ImportDealsDialogD4({
               Voltar
             </ButtonGlass>
           )}
-          <ButtonGlass className="d4-btn-p" type="button" variant="primary" size="sm" onClick={next} disabled={busy || (step === 1 && (!file || !pipe))}>
+          <ButtonGlass className="d4-btn-p" type="button" variant="primary" size="sm" onClick={next} disabled={busy || (step === 1 && !file)}>
             {step === 3 ? (busy ? "Importando…" : "Importar") : "Continuar"}
           </ButtonGlass>
         </DialogFooter>
