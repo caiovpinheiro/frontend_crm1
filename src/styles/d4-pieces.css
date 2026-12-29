@@ -2607,7 +2607,7 @@
 .ui-d4 .d4-rail-item[data-active]::before { content: ""; position: absolute; top: 10px; bottom: 10px; left: -8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--color-sidebar-primary); }
 .ui-d4 .d4-rail-open .d4-rail-item[data-active]::before { left: -10px; }
 /* Anel claro: o azul do foco some sobre o azul do item ativo. */
-.ui-d4 .d4-rail-item:focus-visible, .ui-d4 [data-d4-rail-me]:focus-visible, .ui-d4 .d4-rail [data-d4-rail-toggle]:focus-visible { outline: 2px solid var(--nav-text-hover); outline-offset: -2px; }
+.ui-d4 .d4-rail-item:focus-visible, .ui-d4 [data-d4-rail-me]:focus-visible, .ui-d4 .d4-rail [data-d4-rail-toggle]:focus-visible { outline: calc(2px / var(--d4-rail-scale, 1)) solid var(--nav-text-hover); outline-offset: -2px; }
 .ui-d4 .d4-rail-item:disabled { opacity: 0.45; cursor: default; }
 .ui-d4 .d4-rail-ic { position: relative; display: grid; flex: none; place-items: center; width: 24px; height: 24px; color: var(--d4-rail-ic, inherit); }
 .ui-d4 .d4-rail-ic > .d4-count { position: absolute; top: -7px; left: 16px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 0.625rem; outline: 2px solid var(--color-sidebar); }
