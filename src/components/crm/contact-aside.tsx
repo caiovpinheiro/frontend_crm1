@@ -1077,8 +1077,8 @@ export function ContactAside({
   if (d4) {
     const dealsHidden = !!sectionHiddenMap["negocios"]
     const showDeals = deals.length > 0 && !dealsHidden
-    // O protótipo tem uma visão só (rótulo em cima, duas colunas); a compacta fica na interface atual.
-    const view: AsideViewMode = "focus"
+    // Foco (rótulo em cima, como o protótipo) ou compacta (uma linha por campo): a pessoa escolhe na barra das abas.
+    const view: AsideViewMode = viewMode
     // Campos do negócio aberto que não estão marcados para o painel da Inbox: ficam em "Mais N campos".
     const panelFieldIds = new Set(resolvedDealPanelFields.map((f) => f.fieldId))
     const extraDealFields = (activeDeal?.customFields ?? []).filter((f) => !panelFieldIds.has(f.fieldId))
@@ -1254,7 +1254,7 @@ export function ContactAside({
         {contactConfigOpen && resolvedContactConfig ? (
           <div className="d4-ficha-config">{resolvedContactConfig}</div>
         ) : null}
-        <D4FichaFields label="Campos do contato">
+        <D4FichaFields view={view} label="Campos do contato">
           {contactNativeField("name", "Nome", contactNameValue)}
           {/* Origem (Contact.source): não usar contact.origin (fallback "—"). */}
           {contactNativeField("source", "Origem", contactSourceValue, { suggestionsFrom: "contact-sources" })}
@@ -1272,7 +1272,7 @@ export function ContactAside({
           ))}
         </D4FichaFields>
         {contactFieldGroups.map((g) => {
-          const list = <D4FichaFields>{g.fields.map(contactFieldRow)}</D4FichaFields>
+          const list = <D4FichaFields view={view}>{g.fields.map(contactFieldRow)}</D4FichaFields>
           if (!g.title) return <div key={g.id}>{list}</div>
           return (
             <CustomFieldGroupBlock
@@ -1415,7 +1415,7 @@ export function ContactAside({
         ) : null}
         <D4FichaMissingAlert labels={dealFieldsMissing} />
         {dealFieldGroups.map((g) => {
-          const list = <D4FichaFields>{g.fields.map(dealFieldRow)}</D4FichaFields>
+          const list = <D4FichaFields view={view}>{g.fields.map(dealFieldRow)}</D4FichaFields>
           if (!g.title) return <div key={g.id}>{list}</div>
           return (
             <CustomFieldGroupBlock
@@ -1431,7 +1431,7 @@ export function ContactAside({
         {extraDealFields.length > 0 ? (
           <>
             {dealFieldsMoreOpen ? (
-              <D4FichaFields id={dealMoreId} label="Outros campos do negócio">
+              <D4FichaFields view={view} id={dealMoreId} label="Outros campos do negócio">
                 {extraDealFields.map((f) => {
                   const empty = !f.value || f.value === PLACEHOLDER
                   return (
@@ -1569,6 +1569,8 @@ export function ContactAside({
             items={D4_TAB_ITEMS}
             value={activeTab}
             onChange={setActiveTab}
+            view={view}
+            onViewChange={setViewMode}
           />
 
           <div data-d4-part="aside" className="d4-ficha-pane aside-scrollbar">

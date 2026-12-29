@@ -210,8 +210,24 @@ describe("ContactAside (D4)", () => {
     expect(document.querySelector(".d4-hero-top > h2")?.textContent).toBe("Implantação CRM Acme");
     expect(document.querySelector(".d4-ficha-head")).toBeNull();
     expect(screen.queryByText(/toque para expandir/)).toBeNull();
-    // sem a troca foco/compacta ao lado de Perfil | Produto
-    expect(screen.queryByRole("button", { name: "Visão compacta" })).toBeNull();
+  });
+
+  // Produção (9d527c29, contact-aside.tsx:1249 e use-aside-view-mode.ts): troca à direita de Perfil | Produto,
+  // guardada no navegador em `crm:aside-view-mode`.
+  it("troca entre visão foco e compacta, e lembra a escolha", () => {
+    const first = render(wrap(<ContactAside contact={contact} />));
+    const lists = () => Array.from(document.querySelectorAll(".d4-ficha-kv")).map((el) => el.getAttribute("data-view"));
+    expect(screen.getByRole("button", { name: "Visão foco" }).getAttribute("aria-pressed")).toBe("true");
+    expect(new Set(lists())).toEqual(new Set(["focus"]));
+    fireEvent.click(screen.getByRole("button", { name: "Visão compacta" }));
+    expect(new Set(lists())).toEqual(new Set(["compact"]));
+    fireEvent.click(screen.getByRole("button", { name: /^Campos do contato/ }));
+    expect(document.querySelector(".d4-ficha-flds")?.getAttribute("data-view")).toBe("compact");
+    expect(window.localStorage.getItem("crm:aside-view-mode")).toBe("compact");
+    first.unmount();
+    render(wrap(<ContactAside contact={contact} />));
+    expect(screen.getByRole("button", { name: "Visão compacta" }).getAttribute("aria-pressed")).toBe("true");
+    expect(lists()).toContain("compact");
   });
 
   it("nenhum campo ou ação da ficha sumiu", () => {
