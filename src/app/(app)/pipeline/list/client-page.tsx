@@ -576,7 +576,7 @@ export default function V2PipelineListClientPage() {
             <EmptyState
               icon={<IconList size={28} />}
               title="Selecione um pipeline"
-              description="Pipeline ativo não retornou estágios. Verifique a configuração no painel de administração."
+              description="Pipeline ativo nao retornou estagios. Verifique a configuracao no painel de administracao."
             />
           </div>
         ) : rows.length === 0 ? (

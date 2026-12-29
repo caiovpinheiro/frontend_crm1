@@ -288,7 +288,7 @@ export async function getTabulations(scope: {
     if (departmentId) params.set("departmentId", departmentId);
     else if (userId) params.set("userId", userId);
     else {
-      throw new Error("departmentId ou userId é obrigatório.");
+      throw new Error("departmentId ou userId eh obrigatorio.");
     }
     const res = await fetch(apiUrl(`/api/tabulations?${params.toString()}`));
     const data = await res.json().catch(() => ({}));
@@ -360,7 +360,7 @@ export async function postConversationAction(
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new ConversationActionError(
-      typeof data?.message === "string" ? data.message : "Erro ao executar ação",
+      typeof data?.message === "string" ? data.message : "Erro ao executar acao",
       {
         code: typeof data?.code === "string" ? data.code : undefined,
         departmentId:
@@ -441,7 +441,7 @@ export async function postBulkAction(
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(
-      typeof data?.message === "string" ? data.message : "Falha em ação em lote",
+      typeof data?.message === "string" ? data.message : "Falha em acao em lote",
     );
   }
   return (data ?? {}) as BulkActionResult;

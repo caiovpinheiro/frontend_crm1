@@ -559,7 +559,7 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
         sanitizeContactName(dealDetail.contact?.name) ||
         personNameFromDealTitle(dealDetail.title) ||
         "Sem nome";
-      const ownerName = dealDetail.owner?.name?.trim() || "Sem responsável";
+      const ownerName = dealDetail.owner?.name?.trim() || "Sem responsavel";
       return {
         id: dealDetail.id,
         title: dealDetail.title ?? null,
@@ -604,7 +604,7 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
       sanitizeContactName(boardDealSeed.contact?.name) ||
       personNameFromDealTitle(boardDealSeed.title) ||
       "Sem nome";
-    const ownerName = boardDealSeed.owner?.name?.trim() || "Sem responsável";
+    const ownerName = boardDealSeed.owner?.name?.trim() || "Sem responsavel";
     return {
       id: boardDealSeed.id,
       title: boardDealSeed.title ?? null,
