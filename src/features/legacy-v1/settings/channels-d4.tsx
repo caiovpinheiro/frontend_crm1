@@ -232,7 +232,7 @@ export function ChannelsCardsD4({
                       Reconectar<span className="d4-sr"> {ch.name}</span>
                     </button>
                   ) : null}
-                  {qr && byQr(ch) ? (
+                  {qr ? (
                     <button type="button" className="d4-btn d4-btn-primary" onClick={() => onQr(ch)}>
                       <IconQrcode aria-hidden />
                       Ver QR<span className="d4-sr"> de {ch.name}</span>

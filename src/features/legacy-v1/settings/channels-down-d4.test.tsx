@@ -48,10 +48,9 @@ it("dois desconectados: o aviso fala do primeiro, e a lista continua inteira", (
   expect(within(screen.getByRole("list", { name: "Canais" })).getAllByRole("heading")).toHaveLength(3);
 });
 
-it("ícone de QR só no WhatsApp por QR Code", () => {
-  const { container } = render(<Host all={[ch("1", "QR", "DISCONNECTED", "BAILEYS_MD"), ch("2", "Oficial", "DISCONNECTED"), ch("3", "Meta", "CONNECTING")]} />);
-  expect(container.querySelectorAll(".tabler-icon-qrcode")).toHaveLength(1);
-  expect(screen.queryByRole("button", { name: /Ver QR/ })).toBeNull();
+it("Ver QR em qualquer canal aguardando a leitura ou conectando", () => {
+  render(<Host all={[ch("1", "QR", "QR_READY", "BAILEYS_MD"), ch("2", "Oficial", "CONNECTED"), ch("3", "Meta", "CONNECTING")]} />);
+  expect(screen.getAllByRole("button", { name: /Ver QR/ }).map((b) => b.textContent)).toEqual(["Ver QR de QR", "Ver QR de Meta"]);
 });
 
 it("Instagram desconectado não promete que as mensagens param", () => {
