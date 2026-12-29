@@ -76,6 +76,7 @@ import { rewriteNumericPath } from "@/lib/public-path";
 import type { ActivityKind } from "@/lib/activities-data";
 
 import { ConfirmDeleteDialog, ContactFormDialog, DuplicatesSheet } from "../client-page";
+import { MeetingDialogD4 } from "./meeting-dialog-d4";
 import { formatPhoneDisplay } from "@/lib/phone";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useCan } from "@/hooks/use-my-permissions";
@@ -228,12 +229,19 @@ function ContactBody({ contact: c }: { contact: ContactDetailDto }) {
       </div>
 
       <TaskDialog
-        open={taskKind !== null}
+        open={taskKind === "tarefa"}
         onClose={() => setTaskKind(null)}
         contactId={c.id}
         contactName={c.name}
         deals={c.deals.map((d) => ({ id: d.id, title: d.title }))}
-        presetKind={taskKind ?? undefined}
+      />
+      <MeetingDialogD4
+        open={taskKind === "reuniao"}
+        onClose={() => setTaskKind(null)}
+        contactId={c.id}
+        contactName={c.name}
+        companyName={c.company?.name}
+        deals={c.deals.map((d) => ({ id: d.id, title: d.title }))}
       />
       <DuplicatesSheet
         open={merging}

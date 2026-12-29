@@ -244,3 +244,10 @@
 @media (max-width: 760px) {
   .ui-d4 .d4-scr-under .d4-search > input, .ui-d4 .d4-fld-16.d4-fld-16, .ui-d4 .d4-cf input, .ui-d4 .d4-cf [role="combobox"] { font-size: 1rem; }
 }
+
+/* ═══ Agendar reunião: o que ainda não é guardado fica à vista, desligado ═══ */
+.ui-d4 .d4-mt-off { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ui-d4 .d4-mt-off > legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 8px; padding: 0; }
+.ui-d4 .d4-mt-off:not(:has(> :not(legend))) > legend { margin-bottom: 0; }
+.ui-d4 .d4-mt-off .d4-chip { opacity: 0.6; cursor: not-allowed; }
+.ui-d4 .d4-mt-off > p { margin: 0; }
