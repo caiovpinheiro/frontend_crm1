@@ -203,6 +203,9 @@
 .ui-d4 .d4-mct-r { text-align: right; }
 .ui-d4 .d4-mct-n { color: var(--foreground); font: 400 0.875rem/1.25rem var(--font-sans); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-mct-row > .d4-btn { width: 44px; height: 44px; }
+/* Empresas: mais uma coluna (Negócios), com as mesmas medidas no cabeçalho e nas linhas */
+.ui-d4 .d4-mct-co > .d4-mct-head, .ui-d4 .d4-mct-co .d4-mct-row { grid-template-columns: 44px minmax(0, 1fr) 58px 60px 44px; gap: 0 4px; }
+@media (max-width: 380px) { .ui-d4 .d4-mct-co .d4-avatar { display: none; } }
 
 /* ═══ Cabeçalho no celular (protótipo): título + resumo, Importar/Novo contato lado a lado (48px), busca ═══ */
 @media (min-width: 761px) { .ui-d4 .d4-ph-sub:has(.d4-ct-sub) { display: none; } }

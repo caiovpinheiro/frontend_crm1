@@ -5,6 +5,7 @@ import { IconMail, IconPencil, IconPhone, IconUsers } from "@tabler/icons-react"
 import { CheckboxGlass } from "@/components/crm/checkbox-glass";
 import { D4Avatar } from "@/components/crm/d4";
 import { D4Menu } from "@/components/crm/d4/d4-menu";
+import { D4PendingNote } from "@/components/crm/d4/d4-pending-note";
 import type { CompanyListItemDto } from "@/features/directory-v2/api";
 import { normalizePhone } from "@/lib/phone";
 
@@ -46,7 +47,7 @@ export function CompanyMobileListD4({
   onEdit: (c: CompanyListItemDto) => void;
 }) {
   return (
-    <div className="d4-mct md:hidden" data-testid="companies-mobile-list">
+    <div className="d4-mct d4-mct-co md:hidden" data-testid="companies-mobile-list">
       <div className="d4-mct-head">
         <CheckboxGlass
           checked={allChecked}
@@ -57,6 +58,7 @@ export function CompanyMobileListD4({
         />
         <span>Empresa</span>
         <span className="d4-mct-r">Contatos</span>
+        <span className="d4-mct-r">Negócios</span>
         <span aria-hidden />
       </div>
       <ul className="d4-mct-list" aria-label="Empresas">
@@ -76,6 +78,7 @@ export function CompanyMobileListD4({
                 {c._count.contacts.toLocaleString("pt-BR")}
                 <span className="d4-sr"> {c._count.contacts === 1 ? "contato" : "contatos"}</span>
               </span>
+              <span className="d4-mct-r d4-meta" title="Dado pendente: a lista de empresas ainda não recebe este dado.">—</span>
               <D4Menu
                 label={`Mais ações de ${c.name}`}
                 menuLabel={`Ações de ${c.name}`}
@@ -86,6 +89,7 @@ export function CompanyMobileListD4({
           );
         })}
       </ul>
+      {items.length ? <D4PendingNote fields={["Negócios"]} title="Esta coluna ainda não recebe dado." /> : null}
     </div>
   );
 }
