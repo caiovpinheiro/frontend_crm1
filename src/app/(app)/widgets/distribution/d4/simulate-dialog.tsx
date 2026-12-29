@@ -173,7 +173,7 @@ export function SimulateDialog({ open, onOpenChange }: { open: boolean; onOpenCh
           <IconPlayerPlay size={20} />
         </FormDialogIcon>
       }
-      size="lg"
+      size="md"
       className="d4-dist-dlg"
       footer={
         <>

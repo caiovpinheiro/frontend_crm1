@@ -291,6 +291,8 @@
 .ui-d4 .d4-menu-layer { display: contents; }
 .ui-d4 .d4-menu-layer > [role="menu"] { box-sizing: border-box; max-width: calc(100vw - 16px); overflow-y: auto; overscroll-behavior: contain; outline: none; }
 .ui-d4 .d4-menu-layer > .d4-menu { max-width: min(340px, calc(100vw - 16px)); }
+/* Item com o selo "Dado pendente": o nome cabe inteiro ao lado dele. */
+.ui-d4 .d4-menu-layer > .d4-menu:has(.d4-badge) { max-width: min(400px, calc(100vw - 16px)); }
 .ui-d4 .d4-menu-layer:not([data-sheet]) > [role="menu"] { animation: d4-pop-in var(--d-motion, 200ms) var(--d-ease, ease-out); }
 .ui-d4 .d4-menu-layer[data-sheet] { position: fixed; inset: 0; z-index: var(--z-popover, 80); display: flex; align-items: flex-end; background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
 .ui-d4 .d4-menu-layer[data-sheet] > [role="menu"] { position: relative; width: 100%; min-width: 0; max-width: none; max-height: calc(100dvh - 40px); margin: 0; padding: 28px 8px calc(16px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 28px 28px 0 0; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); animation: d4-sheet-up var(--d-motion-panel, 280ms) var(--d-ease, ease-out); }

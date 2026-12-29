@@ -397,7 +397,8 @@ function EditorBody(p: KeepEditorDialogD4Props & { isNew: boolean; dirty: boolea
           placeholder="Título"
           value={title}
           autoComplete="off"
-          autoFocus={isNew && p.newKind !== "list"}
+          // A janela da D4 abre no campo marcado; em tela de toque, no painel (não sobe o teclado).
+          data-autofocus={isNew && p.newKind !== "list" ? "" : undefined}
           onChange={(e) => {
             setTitle(e.target.value);
             setDirty(true);

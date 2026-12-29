@@ -456,12 +456,12 @@ export function ActivityComposer({
           <div>
           <D4Field
             label="O que precisa ser feito?"
-            required
             id="ac-title"
             error={titleError ? "Descreva a tarefa para salvar." : undefined}
           >
             <D4Input
-              autoFocus
+              data-autofocus
+              aria-required
               placeholder="Ex.: Enviar contrato"
               autoComplete="off"
               value={title}

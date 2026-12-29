@@ -25,6 +25,7 @@ import {
   IconLayoutSidebarRight,
   IconMessageCircleOff,
   IconRoute,
+  IconRouteOff,
   IconUserOff,
   IconMessageOff as MessageSquareOff,
   IconMessages as MessagesIcon,
@@ -296,6 +297,8 @@ export type SalesHubViewProps = {
   onActiveDealChange: (dealId: string | null, dealNumber?: number | null) => void;
   /** VM do DealDetailPanel (coluna CRM inline). */
   detailDeal?: DealDetail | null;
+  /** Só D4: a leitura do negócio do link falhou (excluído, sem acesso). */
+  dealMissing?: boolean;
   /**
    * Campos personalizados (contato + negócio) — mesma carga do kanban
    * (`customFieldsSlot` no DealDetailPanel). Sem isso, crmOnly só mostra
@@ -330,6 +333,7 @@ export function SalesHubView({
   onQueueLoadMore,
   activeDealId,
   onActiveDealChange,
+  dealMissing = false,
   detailDeal = null,
   customFieldsSlot,
   contactFieldConfigSlot,
@@ -620,6 +624,9 @@ export function SalesHubView({
   const { hideEvents, toggleHideEvents } = useHideChatEvents();
 
   useMobileChatChrome(!!activeDealId);
+  // Nova interface: aberto por link (`?deal=`), o negócio pode não estar nesta página do funil (ainda carregando,
+  // outro funil, filtro). As barras do app já saíram; sem isto o celular ficava na fila, sem barra nem voltar.
+  const dealOnScreen = Boolean(activeDeal) || (d4 && Boolean(activeDealId));
 
   // A lista da caixa (`GET /api/conversations`) aplica visibilidade de
   // inbox e pode vir vazia mesmo com o negócio aberto no funil. O Kanban
@@ -941,7 +948,7 @@ export function SalesHubView({
             d4
               ? "d4-flq-col flex min-h-0 flex-col"
               : "flex min-h-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--glass-border-subtle)] bg-[var(--glass-bg)] shadow-[var(--glass-shadow-sm)] backdrop-blur-md",
-            activeDeal
+            dealOnScreen
               ? "hidden min-w-0 md:flex"
               : "min-w-0",
           )}
@@ -1076,7 +1083,7 @@ export function SalesHubView({
               ? "d4-fl-chat flex min-h-0 min-w-0 flex-col overflow-hidden"
               : "flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--glass-border-subtle)] bg-[var(--glass-bg)] shadow-[var(--glass-shadow-sm)] backdrop-blur-md",
             // Mobile: sem deal a fila ocupa a tela; com deal o chat entra.
-            !activeDeal && "hidden md:flex",
+            !dealOnScreen && "hidden md:flex",
             detailsOpen && activeDeal && "max-md:hidden",
           )}
         >
@@ -1096,11 +1103,26 @@ export function SalesHubView({
               </span>
             </div>
           ) : null}
+          {d4 && activeDealId && (dealMissing || !activeContactId || conversationsLoading || !activeConversation) ? (
+            // Celular: sem o cabeçalho da conversa (carregando, sem contato, sem conversa), o Voltar fica aqui.
+            <div className="d4-fl-solo md:hidden">
+              <button type="button" className="d4-btn" data-variant="ghost" onClick={handleDeselectDeal}>
+                <IconArrowLeft aria-hidden />
+                <span>Voltar ao funil</span>
+              </button>
+            </div>
+          ) : null}
           {!activeDealId ? (
             <SalesHubChatEmptyState
               title="Selecione um negócio"
               subtitle="Escolha um card na fila à esquerda para abrir a conversa."
               d4Icon={d4 ? IconRoute : undefined}
+            />
+          ) : d4 && dealMissing && !activeDeal ? (
+            <SalesHubChatEmptyState
+              title="Não foi possível abrir este negócio"
+              subtitle="Ele pode ter sido excluído, ou você não tem acesso a ele."
+              d4Icon={IconRouteOff}
             />
           ) : !activeDeal && !detailDeal ? (
             <ConversationPaneSkeleton />
@@ -1181,7 +1203,8 @@ export function SalesHubView({
                   : undefined
               }
               d4HeaderTrailingSlot={
-                d4 ? (
+                // Sem o negócio nesta página do funil não há painel para abrir: o botão não faria nada.
+                d4 && activeDeal ? (
                   <button
                     type="button"
                     className="d4-btn d4-ix-side"

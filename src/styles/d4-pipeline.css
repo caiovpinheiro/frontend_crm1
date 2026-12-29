@@ -103,6 +103,8 @@
 @media (max-width: 767px) {
   .ui-d4 .d4-fl-host[data-fl-deal] > :first-child { display: none; }
   .ui-d4 .d4-fl-host[data-fl-deal] .d4-fl-bar { display: none; }
+  .ui-d4 .d4-fl-solo { flex: none; padding: 4px 0; }
+  .ui-d4 .d4-fl-solo > .d4-btn { height: 44px; }
 }
 /* No computador o protótipo não tem Voltar na conversa nem no cartão azul (o painel fecha no ✕). */
 @media (min-width: 768px) {

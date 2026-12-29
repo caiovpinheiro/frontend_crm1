@@ -173,7 +173,13 @@ describe("Nova campanha D4 · corpo do POST", () => {
     // O canal escolhido está conectado: o aviso geral aparece, mas a nota segue a de rascunho.
     expect(screen.queryByText("Reconecte o WhatsApp para continuar.")).toBeNull();
     expect(screen.getByText(/criada como rascunho/)).toBeTruthy();
-    expect(screen.getAllByText("dado pendente").length).toBeGreaterThan(0);
+    // Selo junto do rótulo, nunca texto solto no lugar do valor.
+    expect(screen.queryByText("dado pendente")).toBeNull();
+    for (const b of screen.getAllByText("Dado pendente")) expect(b.className).toContain("d4-badge");
+    expect(screen.getByRole("heading", { name: /Custo estimado/ }).textContent).toContain("Dado pendente");
+    // Voltar escrito e a etapa atual.
+    expect(screen.getByRole("link", { name: "Voltar para Campanhas" }).textContent).toBe("Campanhas");
+    expect(screen.getByText("Etapa 4 de 4 · Revisão")).toBeTruthy();
   });
 
   it("texto livre: canal escolhido, velocidade limitada a 20 e agendamento em ISO", () => {

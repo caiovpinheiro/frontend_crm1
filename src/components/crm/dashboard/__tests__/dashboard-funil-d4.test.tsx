@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 const ui = vi.hoisted(() => ({ d4: true }));
 vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => ui.d4 }));
 
-import { PipelineProgress, type PipelineProgressStage } from "@/components/pipeline-progress";
+import { PipelineProgress, type PipelineProgressStage, type PipelineProgressSummary } from "@/components/pipeline-progress";
 import { FunnelPipelinePicker } from "@/features/dashboard-v2/components/funnel-pipeline-picker";
 import { renderStatic } from "@/components/crm/__tests__/chat-test-utils";
 
@@ -18,11 +18,11 @@ const stages: PipelineProgressStage[] = [
 ];
 const summary = { wonCount: 2, wonValue: 8900, lostCount: 64, lostValue: 486000, lostIsStock: true, lostSentInPeriod: 3 };
 
-function renderFunnel(st: PipelineProgressStage[] = stages) {
+function renderFunnel(st: PipelineProgressStage[] = stages, sum: PipelineProgressSummary = summary) {
   return renderStatic(
     <PipelineProgress
       stages={st}
-      summary={summary}
+      summary={sum}
       pipelineHref="/pipeline?pipeline=1"
       period={{ from: "2026-12-17", to: "2026-12-17", label: "Hoje" }}
       sidebar={<p>lista</p>}
@@ -57,6 +57,17 @@ describe("PipelineProgress", () => {
     expect(html).toContain("−3 saíram");
     expect(html).toContain("0 perdas");
     expect(html).toContain('aria-label="Novo: 4 entraram, 3 saíram, 0 perdas. Ver origens e destinos"');
+  });
+
+  it("sem a etapa Perdido no servidor: traço na D4, 0 na atual; 0 de verdade continua 0", () => {
+    const none = { ...summary, lostCount: null, lostValue: null, lostIsStock: false, lostSentInPeriod: undefined };
+    const lost = (html: string) => html.slice(html.indexOf("Perdidos"));
+    ui.d4 = true;
+    expect(lost(renderFunnel(stages, none))).toContain('<span class="d4-fn-count">—</span><span class="d4-fn-val">—</span>');
+    expect(renderFunnel(stages, none)).toContain("quantos negócios estão na etapa Perdido");
+    expect(lost(renderFunnel(stages, { ...summary, lostCount: 0, lostValue: 0 }))).toContain('<span class="d4-fn-count">0</span>');
+    ui.d4 = false;
+    expect(lost(renderFunnel(stages, none))).not.toContain("—");
   });
 
   it("interface atual: sem classes D4", () => {

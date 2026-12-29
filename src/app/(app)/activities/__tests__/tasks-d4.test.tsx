@@ -78,9 +78,17 @@ afterEach(() => {
 });
 
 describe("Tarefas D4", () => {
-  it("o selo do tipo leva a cor do tipo e o ícone não se repete na ponta da linha", () => {
+  it("Lista: selo do tipo cinza e o quadrado com o ícone ao lado do responsável", () => {
     setup();
     const badge = within(section("Tarde")).getByText("Ligação");
+    expect(badge.closest("[data-tc]")).toBeNull();
+    expect(badge.closest("li")!.querySelector(".d4-tk-end .d4-tk-tile svg")).not.toBeNull();
+  });
+
+  it("Dia: na agenda o selo leva a cor do tipo e o ícone não se repete na ponta da linha", () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "Dia" }));
+    const badge = within(section("Agenda do dia")).getAllByText("Ligação")[0]!;
     expect(badge.getAttribute("data-tc")).toBe("ligacao");
     expect(badge.closest("li")!.querySelector(".d4-tk-tile")).toBeNull();
   });

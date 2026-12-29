@@ -334,9 +334,9 @@ function DealFunnel({
     pipelineRef: single,
   });
   // D4: sem o dado, "—"; 0 só quando o servidor respondeu 0.
-  const noWon = d4 ? null : 0;
-  const wonCount = kpis.ok ? (kpis.data.negociosGanhos.value ?? noWon) : noWon;
-  const wonValue = kpis.ok ? (kpis.data.receitaGanha.value ?? noWon) : noWon;
+  const noData = d4 ? null : 0;
+  const wonCount = kpis.ok ? (kpis.data.negociosGanhos.value ?? noData) : noData;
+  const wonValue = kpis.ok ? (kpis.data.receitaGanha.value ?? noData) : noData;
   const lostStage = funnel.lostStage;
   // Coluna Perdido do Kanban, quando a etapa vem no payload do funil.
   const lostStageId = single
@@ -427,8 +427,8 @@ function DealFunnel({
       summary={{
         wonCount,
         wonValue,
-        lostCount: lostStage?.count ?? 0,
-        lostValue: lostStage?.value ?? 0,
+        lostCount: lostStage?.count ?? noData,
+        lostValue: lostStage?.value ?? noData,
         lostIsStock: lostStage != null,
         lostSentInPeriod: lostStage?.sentInPeriod,
         href: pipelineHref,
