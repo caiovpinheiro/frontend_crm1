@@ -258,3 +258,9 @@
 .ui-d4 .d4-scr-under [role="checkbox"] { width: 20px; height: 20px; }
 .ui-d4 .d4-scr-under [role="checkbox"]:not(:has(> span)), .ui-d4 .d4-scr-under [role="checkbox"] > span { width: 20px; height: 20px; border-radius: 3px; color: var(--primary-foreground); }
 .ui-d4 .d4-scr-under [role="checkbox"][aria-checked="false"]:not(:has(> span)), .ui-d4 .d4-scr-under [role="checkbox"][aria-checked="false"] > span { border-color: var(--muted-foreground); background: Field; color: transparent; }
+/* selo "Dado pendente" dentro do cartão de filtro: do tamanho do texto, não da largura do cartão */
+.ui-d4 .d4-fp-card .d4-badge { justify-self: start; align-self: flex-start; width: fit-content; }
+/* celular: campo de nota da ficha com letra de 16 px (o iPhone amplia a tela abaixo disso) */
+@media (max-width: 760px) {
+  .ui-d4 .d4-ct-note > .d4-ct-note-input { font-size: 1rem; }
+}
