@@ -630,6 +630,15 @@
     background: color-mix(in oklch, var(--primary) 20%, transparent);
     color: var(--primary);
   }
+
+  /* Nova interface: clique duplo num botão que desliga ao clicar. O segundo clique cai no
+     fundo e selecionaria o texto do botão, que some na cor de seleção acima. No rodapé
+     das janelas, selecionaria a palavra vizinha. */
+  html.ui-d4 button,
+  html.ui-d4 [data-d4-part="dlg-foot"] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
 }
 
 /* ══════════════════════════════════════════════════════════════════

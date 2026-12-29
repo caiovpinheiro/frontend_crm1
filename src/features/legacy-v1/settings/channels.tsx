@@ -120,6 +120,8 @@ const STATUS_LABEL: Record<string, string> = {
   QR_READY: "Aguard. QR",
   FAILED: "Falha",
 };
+/** Nova interface: por extenso, como no filtro da mesma tela. */
+const STATUS_LABEL_D4 = { ...STATUS_LABEL, QR_READY: "Aguardando QR" };
 
 /**
  * Nova interface: o que muda ao desconectar. No servidor, WhatsApp e Webchat param
@@ -738,7 +740,7 @@ export default function SettingsChannelsPage({
           toolbar={searchNode}
           typeLabel={TYPE_LABEL}
           typeIcon={TYPE_ICON}
-          statusLabel={STATUS_LABEL}
+          statusLabel={STATUS_LABEL_D4}
           pendingId={
             (connectMutation.isPending && connectMutation.variables) ||
             (disconnectMutation.isPending && disconnectMutation.variables) ||
