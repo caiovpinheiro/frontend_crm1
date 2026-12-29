@@ -438,3 +438,25 @@
 .ui-d4 .d4-setnav .d4-setnav-a[aria-disabled="true"] { opacity: 1; }
 .ui-d4 .d4-setnav .d4-setnav-a[aria-disabled="true"] > .d4-setnav-ic, .ui-d4 .d4-setnav .d4-setnav-a[aria-disabled="true"] > .d4-setnav-t { opacity: 0.5; }
 .ui-d4 .d4-setnav-a > .d4-cj-navpend { flex: none; }
+/* Configurar canal: campos do protótipo primeiro, depois os grupos do CRM. */
+.ui-d4 .d4-cj-cfg { display: grid; gap: 16px; min-width: 0; }
+.ui-d4 .d4-cj-cfgsec { display: grid; gap: 16px; min-width: 0; padding-top: 16px; border-top: 1px solid var(--d-divider); }
+.ui-d4 .d4-cj-cfghead { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 16px; }
+.ui-d4 .d4-cj-cfgt { display: grid; flex: 1 1 200px; gap: 2px; min-width: 0; }
+.ui-d4 .d4-cj-cfgt > h3 { margin: 0; color: var(--foreground); font: var(--d-type-section); }
+.ui-d4 .d4-cj-cfgt > p { margin: 0; }
+.ui-d4 .d4-cj-cfgbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+.ui-d4 .d4-cj-cfgbtns > .d4-btn { height: var(--d-control); padding: 0 16px; }
+.ui-d4 .d4-cj-cfgmsg > p { margin: 0; font: var(--d-type-meta); }
+.ui-d4 .d4-cj-cfgmsg:empty { display: none; }
+.ui-d4 .d4-cj-cfgmsg > [data-tone="success"] { color: var(--status-success-fg); }
+.ui-d4 .d4-cj-cfgmsg > [data-tone="danger"], .ui-d4 .d4-cj-cfgerr { color: var(--status-danger-fg); }
+.ui-d4 .d4-cj-cfgerr { flex: 1 1 100%; margin: 0; font: var(--d-type-meta); }
+.ui-d4 .d4-cj-secret { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-cj-secret > :first-child { flex: 1 1 auto; min-width: 0; }
+.ui-d4 .d4-cj-secret > .d4-btn { flex: none; width: var(--d-control); height: var(--d-control); }
+.ui-d4 .d4-cj-cfgsec details, .ui-d4 .d4-cj-chcfg details { min-width: 0; padding: 12px 14px; border-radius: 12px; background: var(--d-field); }
+.ui-d4 .d4-cj-cfgsec summary, .ui-d4 .d4-cj-chcfg summary { color: var(--foreground); font: var(--d-type-label); cursor: pointer; }
+.ui-d4 .d4-cj-cfgsec details > p { margin: 8px 0 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+/* Saudação automática: a caixa do protótipo, sem fundo de linha. */
+.ui-d4 .d4-cj-greet.d4-fld-check { justify-content: flex-start; align-items: flex-start; min-height: 0; padding: 0; background: transparent; }

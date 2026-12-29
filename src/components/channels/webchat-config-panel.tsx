@@ -26,7 +26,7 @@ import {
   IconX as X,
 } from "@tabler/icons-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,6 +34,7 @@ import { Label } from "@/components/ui/label";
 import { SelectNative } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { D4Field, D4Textarea } from "@/components/crm/d4";
 import { SwitchGlass } from "@/components/crm/switch-glass";
 import { WEBCHAT_NS, type PreviewView } from "@/features/webchat-widget/protocol";
 import {
@@ -47,12 +48,14 @@ import {
   type WebchatIdentification,
   type WebchatWeekday,
 } from "@/features/webchat-widget/types";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { apiUrl } from "@/lib/api";
 import { isSingleHostCrm } from "@/lib/tenant-host";
 import { getTenantBaseDomain, getTenantProtocol } from "@/lib/tenant-url";
 import { cn } from "@/lib/utils";
 import { normalizeOrigin } from "@/lib/webchat-origin";
 
+import { ChannelConfigTopD4 } from "./channel-config-d4";
 import { ChannelPipelineSelect } from "./channel-pipeline-select";
 import type { ApiChannel } from "./types";
 import { parseChannelConfigRecord } from "./types";
@@ -175,9 +178,12 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 export type WebchatConfigPanelProps = {
   channel: ApiChannel;
   onSaved?: () => void;
+  /** Nova interface: Provedor, Tipo e Criado em, depois dos campos do protótipo. */
+  details?: ReactNode;
 };
 
-export function WebchatConfigPanel({ channel, onSaved }: WebchatConfigPanelProps) {
+export function WebchatConfigPanel({ channel, onSaved, details }: WebchatConfigPanelProps) {
+  const d4 = useUiD4Active();
   const queryClient = useQueryClient();
   const initial = useMemo(() => normalizeChannelConfig(channel.config), [channel.config]);
   const publicKey = channelPublicKey(channel);
@@ -330,9 +336,40 @@ export function WebchatConfigPanel({ channel, onSaved }: WebchatConfigPanelProps
     },
   };
 
+  const integration = (
+    <>
+      <WebchatIdentitySection {...v2Props} />
+      <Separator />
+      <WebchatContextSection {...v2Props} />
+      <Separator />
+      <WebchatS2SSection {...v2Props} publicOrigin={origin} />
+    </>
+  );
+
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="min-w-0 space-y-5">
+        {d4 ? (
+          <div className="d4-cj-cfg">
+            <ChannelConfigTopD4
+              id="wc-name"
+              name={name}
+              onName={setName}
+              greeting={
+                <D4Field id="wc-greeting" label="Saudação automática" hint="Aparece para o visitante quando ele abre o chat.">
+                  <D4Textarea
+                    rows={2}
+                    maxLength={500}
+                    value={cfg.greeting}
+                    onChange={(e) => setCfg((c) => ({ ...c, greeting: e.target.value }))}
+                  />
+                </D4Field>
+              }
+            />
+            {details}
+          </div>
+        ) : null}
+
         {/* Instalação */}
         <section className="space-y-3">
           <SectionTitle>Instalação</SectionTitle>
@@ -354,8 +391,9 @@ export function WebchatConfigPanel({ channel, onSaved }: WebchatConfigPanelProps
             </>
           ) : (
             <p className="text-sm text-[var(--text-muted)]">
-              A chave pública do widget ainda não foi gerada para este canal. Salve
-              a configuração ou recarregue a página em instantes.
+              {d4
+                ? "O código do site ainda não ficou pronto. Salve ou recarregue a página em instantes."
+                : "A chave pública do widget ainda não foi gerada para este canal. Salve a configuração ou recarregue a página em instantes."}
             </p>
           )}
         </section>
@@ -364,13 +402,15 @@ export function WebchatConfigPanel({ channel, onSaved }: WebchatConfigPanelProps
 
         {/* Identificação do canal */}
         <section className="space-y-3">
-          <SectionTitle>Canal</SectionTitle>
+          <SectionTitle>{d4 ? "Contatos deste canal" : "Canal"}</SectionTitle>
+          {d4 ? null : (
           <div className="space-y-1.5">
             <Label htmlFor="wc-name" className="text-xs">
               Nome do canal
             </Label>
             <Input id="wc-name" value={name} onChange={(e) => setName(e.target.value)} />
           </div>
+          )}
           <ChannelPipelineSelect
             id="wc-default-pipeline"
             value={defaultPipelineId}
@@ -567,6 +607,7 @@ export function WebchatConfigPanel({ channel, onSaved }: WebchatConfigPanelProps
         {/* Mensagens */}
         <section className="space-y-3">
           <SectionTitle>Mensagens</SectionTitle>
+          {d4 ? null : (
           <div className="space-y-1.5">
             <Label htmlFor="wc-greeting" className="text-xs">
               Saudação
@@ -579,6 +620,7 @@ export function WebchatConfigPanel({ channel, onSaved }: WebchatConfigPanelProps
               onChange={(e) => setCfg((c) => ({ ...c, greeting: e.target.value }))}
             />
           </div>
+          )}
           <div className="space-y-1.5">
             <Label htmlFor="wc-identification" className="text-xs">
               Pedir dados antes de conversar
@@ -695,11 +737,14 @@ export function WebchatConfigPanel({ channel, onSaved }: WebchatConfigPanelProps
         </section>
 
         <Separator />
-        <WebchatIdentitySection {...v2Props} />
-        <Separator />
-        <WebchatContextSection {...v2Props} />
-        <Separator />
-        <WebchatS2SSection {...v2Props} publicOrigin={origin} />
+        {d4 ? (
+          <details>
+            <summary>Integração com o seu site (para quem cuida do site)</summary>
+            <div className="mt-4 space-y-5">{integration}</div>
+          </details>
+        ) : (
+          integration
+        )}
 
         {saveMutation.isError ? (
           <p className="text-sm text-[var(--color-danger-text)]" role="alert">

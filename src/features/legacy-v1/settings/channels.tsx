@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { D4Badge, type D4Tone } from "@/components/crm/d4";
+import { D4Badge, type D4Tone, D4Field, D4Input } from "@/components/crm/d4";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4CfgAffected } from "@/components/crm/d4/d4-config-j2";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
@@ -30,6 +30,7 @@ import { apiUrl } from "@/lib/api";
 import { useConfirm } from "@/hooks/use-confirm";
 import { cn } from "@/lib/utils";
 
+import { ChannelConfigTopD4 } from "@/components/channels/channel-config-d4";
 import { ChannelPipelineSelect } from "@/components/channels/channel-pipeline-select";
 import { CreateChannelDialog } from "@/components/channels/create-channel-dialog";
 import { MetaConfigPanel } from "@/components/channels/meta-config-panel";
@@ -996,13 +997,13 @@ export default function SettingsChannelsPage({
               <DialogTitle>Configurar Webchat</DialogTitle>
             </DialogHeader>
           )}
-          {d4 && webchatChannel ? <ChannelDetailsD4 channel={webchatChannel} /> : null}
           {webchatChannel && d4 ? (
             <div className="d4-cj-chcfg">
               <WebchatConfigPanel
                 key={webchatChannel.id}
                 channel={webchatChannel}
                 onSaved={() => setWebchatChannel(null)}
+                details={<ChannelDetailsD4 channel={webchatChannel} />}
               />
             </div>
           ) : webchatChannel ? (
@@ -1050,11 +1051,13 @@ export default function SettingsChannelsPage({
             </DialogTitle>
           </DialogHeader>
           )}
-          {d4 && metaChannel ? <ChannelDetailsD4 channel={metaChannel} /> : null}
           {metaChannel && d4 ? (
-            <div className="d4-cj-chcfg">
-              <MetaConfigPanel channel={metaChannel} onSaved={() => setMetaChannel(null)} />
-            </div>
+            <MetaConfigPanel
+              channel={metaChannel}
+              onSaved={() => setMetaChannel(null)}
+              onCancel={() => setMetaChannel(null)}
+              details={<ChannelDetailsD4 channel={metaChannel} />}
+            />
           ) : metaChannel ? (
             <MetaConfigPanel channel={metaChannel} onSaved={() => setMetaChannel(null)} />
           ) : null}
@@ -1076,7 +1079,16 @@ export default function SettingsChannelsPage({
               <DialogTitle>Configurar canal</DialogTitle>
             </DialogHeader>
           )}
-          {d4 && simpleChannel ? <ChannelDetailsD4 channel={simpleChannel} /> : null}
+          {d4 && simpleChannel ? (
+            <div className="d4-cj-cfg">
+              <ChannelConfigTopD4 id="simp-name" name={simpleName} onName={setSimpleName} />
+              <ChannelDetailsD4 channel={simpleChannel} />
+              <D4Field id="simp-phone" label="Número com DDD" optional>
+                <D4Input value={simplePhone} inputMode="tel" onChange={(e) => setSimplePhone(e.target.value)} />
+              </D4Field>
+              <ChannelPipelineSelect id="simp-pipeline" value={simplePipelineId} onChange={setSimplePipelineId} />
+            </div>
+          ) : (
           <div className="space-y-4 py-2">
             <div className="space-y-2">
               <Label htmlFor="simp-name">Nome</Label>
@@ -1100,6 +1112,7 @@ export default function SettingsChannelsPage({
               onChange={setSimplePipelineId}
             />
           </div>
+          )}
           <DialogFooter>
             <ButtonGlass
               type="button"
