@@ -9,6 +9,8 @@ import { stepTypeLabel } from "@/lib/automation-workflow";
 import { blankFlowNodeData, type FlowNodeData } from "@/lib/flow-data";
 
 import { FlowSimulator } from "./flow-simulator";
+import { WhatsAppCustomerPreview } from "./whatsapp-customer-preview";
+import { continueFlowSimulation, startFlowSimulation } from "@/lib/flow-sim-engine";
 
 const onOpenChange = vi.fn();
 const onClose = vi.fn();
@@ -103,5 +105,65 @@ describe("StepPickerModal — variante D4", () => {
     expect(document.querySelector("[data-d4-fam]")).toBeNull();
     expect(document.querySelector("[data-d4-s]")).toBeNull();
     expect(document.querySelectorAll("input[placeholder='Pesquisar passos...']")).toHaveLength(2);
+  });
+});
+
+describe("textos do simulador", () => {
+  const node = (id: string, stepType: string, extra: Partial<FlowNodeData> = {}): Node<FlowNodeData> => ({
+    id,
+    type: "flow",
+    position: { x: 0, y: 0 },
+    data: { ...blankFlowNodeData("trigger", 1), stepType, outputs: [{ key: "next", label: "", kind: "navigation" }], ...extra },
+  });
+  const trigger = node("trigger", "trigger", { title: "Mensagem recebida", triggerType: "message_received" });
+  const hours = node("h", "business_hours", { title: "Horário comercial", config: { timezone: "America/Sao_Paulo" } as never });
+  const edges = [{ id: "e", source: "trigger", sourceHandle: "next", target: "h" }];
+  const texts = (s: { events: { kind: string; text?: string }[] }) => s.events.map((e) => e.text);
+
+  it("nova interface: mostra o gatilho e o nome do passo, sem fuso nem termo técnico", () => {
+    const s = startFlowSimulation([trigger, hours], edges, true);
+    expect(texts(s)).toEqual(["Gatilho · Mensagem recebida", "Horário comercial"]);
+    expect(s.wait).toBe("branch");
+  });
+
+  it("clássica: textos e caminho iguais aos de antes", () => {
+    const s = startFlowSimulation([trigger, hours], edges);
+    expect(texts(s)[0]).toBe("Cliente iniciou a conversa");
+    expect(texts(s)[1]).toContain("America/Sao_Paulo");
+    expect(s.wait).toBe("branch");
+    expect(texts(continueFlowSimulation(undefined, [], [], []))).toEqual(["Fim do fluxo"]);
+  });
+});
+
+describe("Como o cliente recebe", () => {
+  const preview = (d4: boolean) => {
+    if (d4) document.documentElement.classList.add("ui-d4");
+    return render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <WhatsAppCustomerPreview
+          open
+          onOpenChange={onOpenChange}
+          stepType="send_whatsapp_interactive"
+          config={{ body: "Olá {{nome}}", buttons: [{ id: "a", title: "Comprar" }] } as never}
+          outputs={[]}
+        />
+      </QueryClientProvider>,
+    );
+  };
+
+  it("nova interface: telefone comum, sem barra de digitação, variável pelo nome e resposta ao tocar", () => {
+    preview(true);
+    expect(document.querySelector(".d4-fxph")).not.toBeNull();
+    expect(document.querySelector(".d4-fxph-in")).toBeNull();
+    expect(screen.getByText("Olá [nome]")).toBeTruthy();
+    fireEvent.click(screen.getByText("Comprar"));
+    expect(document.querySelector('.d4-wa-bub[data-who="user"]')?.textContent).toBe("Comprar");
+  });
+
+  it("clássica: telefone de sempre", () => {
+    preview(false);
+    expect(document.querySelector(".d4-fxph")).toBeNull();
+    expect(screen.getByText("Olá {{nome}}")).toBeTruthy();
+    expect(screen.getByText("Mensagem")).toBeTruthy();
   });
 });

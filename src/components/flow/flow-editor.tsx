@@ -154,7 +154,14 @@ function InnerEditor({ automationId }: { automationId: string }) {
     !d4 || automationActions(myPerms.data?.permissions, isManagerUp, myPerms.isFetched).edit
   const [direction, setDirection] = useState<LayoutDirection>("LR")
   const [showErrors, setShowErrors] = useState(true)
-  const [hovered, setHovered] = useState<string | null>(null)
+  const [hoveredNode, setHovered] = useState<string | null>(null)
+  const [previewing, setPreviewing] = useState(false)
+  // Com a prévia do WhatsApp aberta, nenhum bloco fica realçado (só na nova interface; na clássica nunca liga).
+  const hovered = previewing ? null : hoveredNode
+  const setPreviewOn = useCallback((open: boolean) => {
+    setPreviewing(open)
+    setHovered(null)
+  }, [])
   const [logsTarget, setLogsTarget] = useState<LogsTarget | null>(null)
   const [statsPeriod, setStatsPeriod] = useState<StatsPeriod>("all")
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
@@ -184,8 +191,8 @@ function InnerEditor({ automationId }: { automationId: string }) {
   const flowStore = useStoreApi()
 
   const logsContext = useMemo(
-    () => ({ openLogs: (t: LogsTarget) => setLogsTarget(t) }),
-    [],
+    () => ({ openLogs: (t: LogsTarget) => setLogsTarget(t), onPreview: d4 ? setPreviewOn : undefined }),
+    [d4, setPreviewOn],
   )
 
   const automation = useAutomation(automationId)

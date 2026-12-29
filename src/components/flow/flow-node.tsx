@@ -201,7 +201,11 @@ function FlowNodeComponent({ id, data, selected }: NodeProps) {
   const logs = useLogs()
   const cardRef = useRef<HTMLDivElement>(null)
   const msgRef = useRef<HTMLDivElement>(null)
-  const [previewOpen, setPreviewOpen] = useState(false)
+  const [previewOpen, setPreviewState] = useState(false)
+  const setPreviewOpen = (open: boolean) => {
+    setPreviewState(open)
+    logs?.onPreview?.(open)
+  }
   const [msgExpanded, setMsgExpanded] = useState(false)
   const [msgClipped, setMsgClipped] = useState(false)
 
