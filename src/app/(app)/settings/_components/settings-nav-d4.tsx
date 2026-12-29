@@ -277,18 +277,22 @@ export function SettingsNavD4({ variant = "rail" }: { variant?: "rail" | "index"
       .filter((g) => g.items.length > 0);
   }, [groups, q]);
 
-  // Só na faixa de pílulas (celular e tablet) a seção aberta é rolada para a
-  // vista, de lado. O menu em coluna começa sempre do topo, como no protótipo.
+  // A seção aberta é rolada para a vista: de lado na faixa de pílulas (celular e
+  // tablet); no menu em coluna, só quando o item aceso está fora da parte visível.
   const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const nav = navRef.current;
-    if (!nav || getComputedStyle(nav).flexDirection !== "row") return;
+    if (!nav) return;
     const cur = nav.querySelector<HTMLElement>('[aria-current="page"]');
     if (!cur) return;
     const a = nav.getBoundingClientRect();
     const b = cur.getBoundingClientRect();
-    nav.scrollLeft += b.left - a.left - (a.width - b.width) / 2;
-  }, [pathname]);
+    if (getComputedStyle(nav).flexDirection === "row") {
+      nav.scrollLeft += b.left - a.left - (a.width - b.width) / 2;
+    } else if (b.top < a.top || b.bottom > a.bottom) {
+      nav.scrollTop += b.top - a.top - (a.height - b.height) / 2;
+    }
+  }, [pathname, groups]);
 
   return (
     <nav
@@ -351,7 +355,16 @@ function SettingsNavItemD4({ item, active }: { item: SettingsNavItemD4Data; acti
       {item.eyebrow ? <D4Badge tone="info">{item.eyebrow}</D4Badge> : null}
       {item.pending ? (
         <>
-          <D4PendingBadge className="d4-cj-navpend" title={`Dado pendente: ${item.pending}`} />
+          <D4PendingBadge
+            className="d4-cj-navpend"
+            title={`Dado pendente: ${item.pending}`}
+            text={
+              <>
+                <span className="d4-cj-navpend-l">Dado pendente</span>
+                <span className="d4-cj-navpend-s">Pendente</span>
+              </>
+            }
+          />
           <span className="d4-sr">: {item.pending}</span>
         </>
       ) : null}
