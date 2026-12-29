@@ -46,7 +46,7 @@ export function CompanyMobileListD4({
   onEdit: (c: CompanyListItemDto) => void;
 }) {
   return (
-    <div className="d4-mct" data-testid="companies-mobile-list">
+    <div className="d4-mct md:hidden" data-testid="companies-mobile-list">
       <div className="d4-mct-head">
         <CheckboxGlass
           checked={allChecked}
