@@ -36,6 +36,7 @@ import {
   ServiceBlocks,
   ServiceKpis,
 } from "./reports-d4-tabs";
+import { ReportsExportDialogD4 } from "./reports-export-dialog-d4";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 
 /** Linha diária da API de mensageria (contrato do backend; ver reports.tsx). */
@@ -153,6 +154,7 @@ export function ReportsD4(props: ReportsD4Props) {
   const { summary, daily, meta, loading, error, formatUSD, costPerMsg } = props;
 
   const [tab, setTab] = React.useState<ReportsD4Tab>(props.initialTab ?? "vendas");
+  const [exportOpen, setExportOpen] = React.useState(false);
   const msgLoading = (
     <>
       <span className="d4-sr" role="status">
@@ -315,6 +317,7 @@ export function ReportsD4(props: ReportsD4Props) {
 
   const exportDisabled = props.denied && tab === "financeiro" ? true : tab === "financeiro" || !props.onExportTab ? !props.canExport : !(props.canExportTab?.(tab) ?? false);
   const scopeLabel = "Toda a organização";
+  const subtitle = `Dados de ${scopeLabel.toLowerCase()} · ${periodLong(props.from, props.to)}`;
   const onTabKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     e.preventDefault();
@@ -332,7 +335,7 @@ export function ReportsD4(props: ReportsD4Props) {
           as="header"
           title="Relatórios"
           hint="Vendas, atendimento e custos de mensagens. Mensagens e custos: apenas canal Meta Cloud API (mensagens via Baileys QR não aparecem aqui)."
-          subtitle={`Dados de ${scopeLabel.toLowerCase()} · ${periodLong(props.from, props.to)}`}
+          subtitle={subtitle}
           tools={<D4Cmdk />}
           primary={
             <button
@@ -340,9 +343,7 @@ export function ReportsD4(props: ReportsD4Props) {
               className="d4-btn d4-tk-new"
               data-d4-cta
               onClick={() => {
-                if (exportDisabled) return;
-                if (tab === "financeiro" || !props.onExportTab) props.onExport();
-                else props.onExportTab(tab);
+                if (!exportDisabled) setExportOpen(true);
               }}
               aria-disabled={exportDisabled || undefined}
             >
@@ -350,6 +351,16 @@ export function ReportsD4(props: ReportsD4Props) {
               <span>Exportar CSV</span>
             </button>
           }
+        />
+        <ReportsExportDialogD4
+          tab={tab}
+          subtitle={subtitle}
+          open={exportOpen}
+          onOpenChange={setExportOpen}
+          onExport={() => {
+            if (tab === "financeiro" || !props.onExportTab) props.onExport();
+            else props.onExportTab(tab);
+          }}
         />
         <div className="d4-rp-bar">
           <div className="d4-lst-tabs d4-rp-tabs" role="tablist" aria-label="Tipo de relatório" onKeyDown={onTabKey}>
@@ -383,9 +394,9 @@ export function ReportsD4(props: ReportsD4Props) {
             value={{ from: props.from, to: props.to }}
             onChange={(p) => props.onPeriodChange(p)}
           />
-          <D4Tip label="Dado pendente: a API só entrega a organização inteira" side="bottom" hold holdClassName="d4-rp-scope-tip">
+          <D4Tip label="Dado pendente: por enquanto os dados são da organização inteira" side="bottom" hold holdClassName="d4-rp-scope-tip">
             <D4Select
-              aria-label="Escopo dos dados (dado pendente: a API só entrega a organização inteira)"
+              aria-label="Escopo dos dados (dado pendente: por enquanto os dados são da organização inteira)"
               value="org"
               disabled
               className="d4-rp-scope"
@@ -403,7 +414,7 @@ export function ReportsD4(props: ReportsD4Props) {
                   if (!props.syncing) props.onSync();
                 }}
                 aria-disabled={props.syncing || undefined}
-                title="Puxa o custo oficial cobrado pela Meta (pricing_analytics da Graph API) pro periodo selecionado."
+                title="Busca o custo oficial cobrado pela Meta no período escolhido."
               >
                 {props.syncing ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconRefresh aria-hidden />}
                 <span>{props.syncing ? "Sincronizando…" : "Sincronizar Meta"}</span>
