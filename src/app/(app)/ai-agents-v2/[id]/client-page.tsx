@@ -2722,12 +2722,15 @@ function StepStart({
               ao lado, não precisa escolher.
             </p>
           )}
+          {d4 && channelIds.length > 0 ? (
+            <p className="d4-ag-hint">Só as conversas destes números chegam direto a ele. Para testar aqui ao lado, não precisa de número.</p>
+          ) : null}
         </Field>
         <Field label="Fase de teste: responder só para estes números" hint="Deixe vazio para atender todo mundo.">
           <ChipInput
             values={allowedPhoneNumbers.map(String)}
             onChange={(v) => onChange("allowedPhoneNumbers", v)}
-            placeholder="11999999999"
+            placeholder={d4 ? "Ex.: +55 31 99999-0000" : "11999999999"}
           />
         </Field>
       </SectionCard>

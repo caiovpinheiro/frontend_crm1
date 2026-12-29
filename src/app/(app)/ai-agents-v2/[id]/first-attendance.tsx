@@ -35,14 +35,16 @@ export function FirstAttendanceField({
   const hintId = `${id}-hint`;
   const select = (
     <SelectNative id={id} aria-describedby={d4 ? undefined : hintId} value={current} onChange={(e) => onChange(nextFirstAttendance(e.target.value))}>
-      <option value={FIRST_ATTENDANCE_DEFAULT}>Como hoje (padrão)</option>
+      <option value={FIRST_ATTENDANCE_DEFAULT}>{d4 ? "Assumir só se não houver dono humano (padrão)" : "Como hoje (padrão)"}</option>
       <option value="conversation_only">Só atender</option>
     </SelectNative>
   );
   const hint =
     current === "conversation_only"
       ? "O agente atende a conversa. O dono do contato e do negócio não muda, mesmo que esteja sem dono."
-      : "Como sempre: o agente atende a conversa e vira dono do contato e do negócio que estão sem dono ou com outro agente de IA. Um dono humano nunca é trocado.";
+      : d4
+        ? "O agente atende a conversa e vira dono do contato e do negócio que estão sem dono ou com outro agente de IA. Um dono humano nunca é trocado."
+        : "Como sempre: o agente atende a conversa e vira dono do contato e do negócio que estão sem dono ou com outro agente de IA. Um dono humano nunca é trocado.";
   if (d4) {
     return (
       <FieldD4 label="Quem fica como dono" hint={hint} controlId={id}>
