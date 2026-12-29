@@ -37,6 +37,12 @@
 @media (min-width: 1280px) {
   .ui-d4 .d4-dist-ph .d4-dist-tab { height: 40px; padding: 0 10px; }
   .ui-d4 .d4-dist-ph .d4-dist-tab[aria-selected="true"]::after { right: 8px; bottom: 0; left: 8px; }
+  .ui-d4 .d4-dist-ph { container: d4-dist-head / inline-size; position: relative; z-index: 30; }
+}
+/* sem lugar para tudo numa linha (depende da barra lateral): as abas descem, como abaixo de 1280px */
+@container d4-dist-head (max-width: 1230px) {
+  .ui-d4 .d4-dist-ph .d4-ph-main { flex-wrap: wrap; }
+  .ui-d4 .d4-dist-ph .d4-ph-tabs { order: 9; flex: 1 1 100%; }
 }
 .ui-d4 .d4-dist-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted-foreground); }
 .ui-d4 .d4-dist-live[data-on] .d4-dist-dot { background: var(--status-success-solid); }

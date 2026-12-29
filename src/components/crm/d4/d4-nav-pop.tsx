@@ -7,12 +7,12 @@ import { IconX } from "@tabler/icons-react";
 import { anyLayerOpen } from "@/components/crm/d4/d4-layer";
 
 /**
- * Painel da barra lateral (protótipo d4.html `.dlg.nav-pop`): "Mais",
- * notificações e menu do avatar. Fica preso no canto de baixo, ao lado da barra
- * (trilho + 4px, 60px do chão), sem fundo escurecido. Esc e clique fora fecham;
+ * Painel da barra lateral (protótipo d4.html `.dlg.nav-pop`): notificações
+ * e menu do avatar. Fica preso no canto de baixo, ao lado da barra
+ * (barra + 4px, 60px do chão), sem fundo escurecido. Esc e clique fora fecham;
  * o foco entra no primeiro controle e volta para quem abriu.
  *
- * `kind` escolhe a largura do protótipo: mais 388, notificações 400, perfil 320.
+ * `kind` escolhe a largura do protótipo: notificações 400, perfil 320.
  * `head` substitui o cabeçalho padrão (título + fechar) quando o painel tem o seu.
  */
 export function D4NavPop({
@@ -22,7 +22,7 @@ export function D4NavPop({
   onClose,
   children,
 }: {
-  kind: "more" | "notifications" | "me";
+  kind: "notifications" | "me";
   title: string;
   head?: (ids: { titleId: string; close: ReactNode }) => ReactNode;
   onClose: () => void;
