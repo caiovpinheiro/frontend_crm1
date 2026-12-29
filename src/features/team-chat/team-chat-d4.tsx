@@ -375,7 +375,7 @@ function ChRow({ r, ...p }: { r: Row } & TeamChatD4Props) {
             <IconHash />
           </span>
         ) : (
-          <D4Avatar name={r.row.person.name} seed={r.row.person.id} imageUrl={r.row.person.avatarUrl} size="md" presence={presence ?? undefined} srLabel={false} />
+          <D4Avatar name={r.row.person.name} imageUrl={r.row.person.avatarUrl} size="md" presence={presence ?? undefined} srLabel={false} />
         )}
         <span className="d4-ch-row-t">
           <strong>{r.name}</strong>
@@ -535,7 +535,7 @@ export function ChatHeadD4({
           <IconArrowLeft aria-hidden />
         </button>
         {isDirect && room.peer ? (
-          <D4Avatar name={room.peer.name} seed={room.peer.id} imageUrl={room.peer.avatarUrl} size="md" presence={presence ?? undefined} srLabel={false} />
+          <D4Avatar name={room.peer.name} imageUrl={room.peer.avatarUrl} size="md" presence={presence ?? undefined} srLabel={false} />
         ) : (
           <span className="d4-tile" aria-hidden="true">
             <IconHash />

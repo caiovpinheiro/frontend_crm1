@@ -7,10 +7,14 @@ import { toast } from "sonner";
 import { AppLoading } from "@/components/crm/app-loading";
 import { CARD_SURFACE_CLASS } from "@/components/crm/sortable-header";
 import { SwitchGlass } from "@/components/crm/switch-glass";
+import { D4SettingsCard, D4State } from "@/components/crm/d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { d4ErrorText } from "@/lib/d4-error-text";
 import { cn } from "@/lib/utils";
 
 import { useProactiveSends } from "../hooks";
 import { describeState, describeToggleError, KEEPS_WORKING, STOPPED_WHEN_ON } from "../rules";
+import { ProactiveSendsD4 } from "./proactive-sends-d4";
 import { ProactiveSendsToggleDialog } from "./toggle-dialog";
 
 /**
@@ -22,6 +26,7 @@ export function ProactiveSendsPanel() {
   const [dialogOpen, setDialogOpen] = React.useState(false);
   const [nextStopped, setNextStopped] = React.useState(true);
   const [openCount, setOpenCount] = React.useState(0);
+  const d4 = useUiD4Active();
 
   function openFor(next: boolean) {
     setNextStopped(next);
@@ -36,8 +41,33 @@ export function ProactiveSendsPanel() {
     } catch (err) {
       const { message, refetch: shouldRefetch } = describeToggleError(err);
       if (shouldRefetch) void refetch();
-      throw new Error(message);
+      throw new Error(d4 ? d4ErrorText(message) : message);
     }
+  }
+
+  if (d4 && (isLoading || error || !state)) {
+    const denied = (error as { status?: unknown } | null)?.status === 403;
+    return (
+      <D4SettingsCard icon={IconHandStop} title="Envios proativos" meta="Vale para toda a organização">
+        {isLoading ? (
+          <D4State kind="loading" title="Carregando envios proativos" headingLevel={3} />
+        ) : (
+          <D4State
+            kind={denied ? "denied" : "error"}
+            title={denied ? "Sem acesso" : "Não foi possível ler o estado dos envios proativos"}
+            text={d4ErrorText(describeToggleError(error).message)}
+            headingLevel={3}
+            actions={
+              denied ? undefined : (
+                <button type="button" className="d4-btn d4-s2-soft" onClick={() => void refetch()}>
+                  Tentar de novo
+                </button>
+              )
+            }
+          />
+        )}
+      </D4SettingsCard>
+    );
   }
 
   if (isLoading) return <AppLoading variant="inline" className="min-h-0 flex-1" />;
@@ -63,6 +93,38 @@ export function ProactiveSendsPanel() {
 
   const view = describeState(state);
   const stopped = state.stopped;
+
+  if (d4) {
+    return (
+      <div className="flex w-full min-w-0 flex-col gap-4">
+        <ProactiveSendsD4
+          label={view.label}
+          tone={view.tone}
+          stopped={stopped}
+          meta={[
+            state.updatedAt
+              ? `Última mudança em ${new Date(state.updatedAt).toLocaleString("pt-BR")}`
+              : "Nunca acionado nesta organização",
+            typeof state.holdMaxHours === "number" ? `Validade do que fica retido: ${state.holdMaxHours.toLocaleString("pt-BR")} h` : "",
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          readable={state.readable}
+          pending={change.isPending}
+          stopList={STOPPED_WHEN_ON}
+          keepList={KEEPS_WORKING}
+          onToggle={openFor}
+        />
+        <ProactiveSendsToggleDialog
+          key={openCount}
+          open={dialogOpen}
+          onOpenChange={setDialogOpen}
+          nextStopped={nextStopped}
+          onSubmit={submit}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="flex w-full min-w-0 flex-col gap-3.5">

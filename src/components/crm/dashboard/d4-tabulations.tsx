@@ -326,7 +326,6 @@ export function D4TabulationByUser({
             pre: (
               <D4Avatar
                 name={row.name}
-                seed={row.userId}
                 size="xs"
                 srLabel={false}
               />

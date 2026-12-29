@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { apiServerGet } from "@/lib/api-server";
 
 import { MonitoringClient, type PerfReport } from "./monitoring-client";
+import { AdminD4Switch } from "../../_d4/admin-d4";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export default async function AdminMonitoringPage() {
   ).catch(() => null);
 
   return (
+    <AdminD4Switch d4={<MonitoringClient initial={initial} d4 />}>
     <div className="flex flex-col gap-6">
       <PageHeader
         icon={<Activity />}
@@ -22,5 +24,6 @@ export default async function AdminMonitoringPage() {
       />
       <MonitoringClient initial={initial} />
     </div>
+    </AdminD4Switch>
   );
 }

@@ -1,0 +1,223 @@
+/* Janelas "casca" do lote K2 (S3): miolo no desenho do protótipo (d4.html dialog.dlg,
+   d4-c1.js, d4-c2.js). Só vale com `ui-d4`. */
+
+.ui-d4 .d4-jan-stack { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ui-d4 .d4-jan-label { margin: 0; color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-jan-row-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; font: var(--d-type-meta); color: var(--muted-foreground); }
+.ui-d4 .d4-jan-row-label > [data-tone="warning"] { color: var(--status-warning-fg); }
+.ui-d4 .d4-jan-row-label > b { color: var(--foreground); font: var(--d-type-label); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-jan-inline { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Resumo do negócio no topo (protótipo .c1-deal). */
+.ui-d4 .d4-jan-sum { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 14px; border-radius: 16px; background: var(--d-work); color: var(--foreground); }
+.ui-d4 .d4-jan-sum-t { display: grid; flex: 1; min-width: 0; }
+.ui-d4 .d4-jan-sum-t > b { overflow: hidden; font: 500 var(--text-body)/var(--text-body-lh) var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-jan-sum-t > span { overflow: hidden; color: var(--muted-foreground); font: var(--d-type-meta); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-jan-sum-v { flex: none; font: 600 0.9375rem/1.375rem var(--font-sans); font-variant-numeric: tabular-nums; }
+
+/* Busca e lista de destinos (protótipo .c2-tr). */
+.ui-d4 .d4-jan-search { display: flex; flex: none; align-items: center; gap: 8px; height: var(--d-control); padding: 0 16px; border-radius: var(--radius-pill); background: var(--d-field); color: var(--muted-foreground); }
+.ui-d4 .d4-jan-search:focus-within { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
+.ui-d4 .d4-jan-search > svg { flex: none; }
+/* Classe repetida: acima da pele de campo da janela. */
+.ui-d4 .d4-jan-search.d4-jan-search > input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; outline: none; color: var(--foreground); font: var(--d-type-body); }
+.ui-d4 .d4-jan-list { display: flex; flex-direction: column; gap: 4px; max-height: 264px; overflow-y: auto; overscroll-behavior: contain; padding: 2px; }
+.ui-d4 .d4-jan-row { display: flex; flex: none; align-items: center; gap: 12px; min-width: 0; min-height: 56px; padding: 8px 10px; border: 0; border-radius: 16px; background: transparent; color: var(--foreground); text-align: left; cursor: pointer; }
+.ui-d4 .d4-jan-row:hover:not(:disabled) { background: var(--d-field); }
+.ui-d4 .d4-jan-row[aria-selected="true"] { background: var(--d-selected); }
+.ui-d4 .d4-jan-row:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-jan-row:disabled { opacity: 0.55; cursor: not-allowed; }
+.ui-d4 .d4-jan-row-t { display: grid; flex: 1; min-width: 0; }
+.ui-d4 .d4-jan-row-t > b { overflow: hidden; font: var(--d-type-label); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-jan-row-t > span { overflow: hidden; color: var(--muted-foreground); font: var(--d-type-meta); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-jan-tag { flex: none; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-jan-mark { display: inline-grid; flex: none; place-items: center; width: 20px; height: 20px; border: 2px solid var(--border-control-hover); border-radius: 50%; color: var(--primary-foreground); }
+.ui-d4 .d4-jan-mark[data-kind="checkbox"] { border-radius: 6px; }
+.ui-d4 .d4-jan-mark > svg { width: 14px; height: 14px; opacity: 0; }
+.ui-d4 .d4-jan-row[aria-selected="true"] > .d4-jan-mark { border-color: var(--primary); background: var(--primary); }
+.ui-d4 .d4-jan-row[aria-selected="true"] > .d4-jan-mark > svg { opacity: 1; }
+.ui-d4 .d4-jan-empty { padding: 20px 16px; border-radius: 16px; background: var(--d-work); color: var(--muted-foreground); font: var(--d-type-body); text-align: center; }
+.ui-d4 .d4-jan-quote { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; margin: 0; padding: 10px 14px; border-radius: 16px; background: var(--d-work); color: var(--muted-foreground); font: var(--d-type-body); overflow-wrap: anywhere; }
+
+/* Pílulas de escolha (protótipo .chip) e trilho segmentado na largura toda. */
+.ui-d4 .d4-jan-chips { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.ui-d4 .d4-jan-chips > .d4-tchip { max-width: 100%; height: auto; min-height: var(--d-control); white-space: normal; text-align: left; }
+.ui-d4 .d4-jan-chips > .d4-tchip:not([aria-pressed="true"]) { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-jan-tabs { max-height: 240px; overflow-y: auto; overscroll-behavior: contain; padding: 3px; }
+.ui-d4 .d4-jan-path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.ui-d4 .d4-jan-path > button { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; min-height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted-foreground); font: var(--d-type-meta); cursor: pointer; }
+.ui-d4 .d4-jan-path > button:hover { background: var(--d-field); color: var(--foreground); }
+.ui-d4 .d4-jan-path > button[aria-current="true"] { color: var(--primary-text); font-weight: 600; }
+.ui-d4 .d4-jan-path > button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-seg.d4-jan-seg { display: flex; flex: none; width: 100%; background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-seg.d4-jan-seg > .d4-seg-item { flex: 1; justify-content: center; }
+
+/* Progresso de operação em massa. */
+.ui-d4 .d4-progress.d4-jan-progress { max-width: none; }
+.ui-d4 .d4-jan-eta { min-height: 16px; margin: 0; text-align: right; }
+.ui-d4 .d4-jan-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.ui-d4 .d4-jan-stats > div { display: grid; gap: 2px; padding: 12px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-jan-stats > div > dt { color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-jan-stats > div > dd { margin: 0; color: var(--foreground); font: 700 1.25rem/1.75rem var(--font-sans); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-jan-stats > div[data-tone="danger"] > dd { color: var(--status-danger-fg); }
+.ui-d4 .d4-jan-errors { padding: 12px 16px; border-radius: 16px; background: var(--status-warning-soft); color: var(--foreground); font: var(--d-type-body); }
+.ui-d4 .d4-jan-errors > summary { min-height: 24px; font: var(--d-type-label); cursor: pointer; }
+.ui-d4 .d4-jan-errors > ul { display: grid; gap: 6px; max-height: 160px; overflow-y: auto; margin: 8px 0 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-jan-search { min-height: 44px; }
+  .ui-d4 .d4-jan-search.d4-jan-search > input { font-size: 1rem; }
+  .ui-d4 .d4-jan-path > button { min-height: 44px; }
+  .ui-d4 .d4-seg.d4-jan-seg { height: 52px; }
+  .ui-d4 .d4-jan-chips > .d4-tchip { min-height: 44px; }
+}
+
+/* Modelos do WhatsApp: lista + prévia (protótipo dlg-c2-templates). */
+.ui-d4 .d4-jan-2col { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; min-width: 0; }
+.ui-d4 .d4-jan-tplrow { display: flex; align-items: flex-start; gap: 4px; border-radius: 16px; }
+.ui-d4 .d4-jan-tplrow[data-selected="true"] { background: var(--d-selected); }
+.ui-d4 .d4-jan-tplrow > .d4-jan-row { flex: 1; align-items: flex-start; }
+.ui-d4 .d4-jan-tplrow > .d4-jan-row[aria-pressed="true"] { background: transparent; }
+.ui-d4 .d4-jan-tplic { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--d-selected); color: var(--primary-text); }
+.ui-d4 .d4-jan-tplrow .d4-jan-row-t > b { font-family: var(--font-mono); white-space: normal; overflow-wrap: anywhere; }
+.ui-d4 .d4-jan-tplrow .d4-jan-row-t > .d4-badge { justify-self: start; margin-top: 4px; }
+.ui-d4 .d4-jan-tplrow .d4-jan-row-t > .d4-jan-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+.ui-d4 .d4-jan-icbtn { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; margin-top: 8px; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); cursor: pointer; }
+.ui-d4 .d4-jan-icbtn:hover { background: var(--d-field); color: var(--foreground); }
+.ui-d4 .d4-jan-icbtn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-jan-icbtn[aria-pressed="true"] { color: var(--status-warning-fg); }
+.ui-d4 .d4-jan-preview { display: flex; flex-direction: column; align-items: stretch; gap: 12px; min-width: 0; min-height: 240px; padding: 16px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-jan-preview[data-empty="true"] { align-items: center; justify-content: center; color: var(--muted-foreground); font: var(--d-type-body); text-align: center; }
+.ui-d4 .d4-jan-bubble { overflow: hidden; border-radius: 16px; background: var(--card); color: var(--foreground); font: var(--d-type-body); box-shadow: var(--ctl-shadow); }
+.ui-d4 .d4-jan-bubble > img { display: block; width: 100%; max-height: 160px; object-fit: cover; }
+.ui-d4 .d4-jan-bubble > p { margin: 0; padding: 12px 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ui-d4 .d4-jan-bubble > span { display: block; padding: 10px; border-top: 1px solid var(--border); color: var(--primary-text); text-align: center; }
+
+/* Canais do funil e favoritas. */
+.ui-d4 .d4-jan-item { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 12px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-jan-item > .d4-fld-row { flex: 1; min-width: 0; }
+.ui-d4 .d4-jan-item > .d4-jan-row-t > b, .ui-d4 .d4-jan-item > .d4-jan-row-t > span { white-space: normal; overflow-wrap: anywhere; }
+.ui-d4 .d4-jan-item > .d4-jan-icbtn { margin-top: 0; }
+
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-jan-icbtn { width: 44px; height: 44px; }
+}
+@media (max-width: 760px) {
+  .ui-d4 .d4-jan-2col { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Ação à esquerda no rodapé da janela. */
+.ui-d4 .d4-jan-start { margin-inline-end: auto; }
+
+/* Aba Keeps da conversa. */
+.ui-d4 .d4-jan-note { align-items: flex-start; }
+.ui-d4 .d4-jan-note > .d4-jan-notebtn { display: grid; flex: 1; gap: 4px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--foreground); text-align: left; cursor: pointer; }
+.ui-d4 .d4-jan-note > .d4-jan-notebtn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-jan-notebtn > b { overflow: hidden; font: var(--d-type-label); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-jan-notebtn > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; color: var(--muted-foreground); font: var(--d-type-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ui-d4 .d4-jan-section { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 16px; background: transparent; color: var(--foreground); font: var(--d-type-label); cursor: pointer; }
+.ui-d4 .d4-jan-section:hover { background: var(--d-field); }
+.ui-d4 .d4-jan-section:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-jan-keeps { display: flex; flex-direction: column; gap: 12px; height: 100%; min-height: 0; }
+.ui-d4 .d4-jan-keeps-list { display: flex; flex: 1; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; padding: 2px; }
+.ui-d4 .d4-jan-noteimg { display: block; width: 100%; max-height: 256px; border-radius: 16px; object-fit: contain; }
+.ui-d4 .d4-jan-notetext { margin: 0; color: var(--foreground); font: var(--d-type-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Edição em massa: rótulo ao lado do campo, empilha no celular. */
+.ui-d4 .d4-jan-legend { margin: 8px 0 0; color: var(--foreground); font: var(--d-type-label); }
+
+/* Anexos pendentes do composer (protótipo .c2-att) e aviso de soltar arquivo (.c2-drop). */
+.ui-d4 .d4-jan-att { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; margin-bottom: 8px; }
+.ui-d4 .d4-jan-achip { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; padding: 6px 6px 6px 8px; border-radius: 16px; background: var(--d-field); color: var(--foreground); }
+.ui-d4 .d4-jan-achip > img { flex: none; width: 48px; height: 48px; border-radius: 10px; object-fit: cover; }
+.ui-d4 .d4-jan-achip > .d4-jan-row-t { flex: 0 1 auto; }
+.ui-d4 .d4-jan-achip > .d4-jan-icbtn { margin-top: 0; }
+.ui-d4 .d4-jan-achip > a { flex: none; }
+.ui-d4 .d4-jan-drop { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgb(0 0 0 / 0.32); pointer-events: none; }
+.ui-d4 .d4-jan-drop > div { display: grid; justify-items: center; gap: 4px; max-width: 440px; padding: 24px; border: 2px dashed var(--primary); border-radius: 16px; background: var(--card); color: var(--foreground); font: var(--d-type-body); text-align: center; }
+
+/* Prévia de imagem (protótipo dlg-c2-arquivo). */
+.ui-d4 .d4-jan-lbhead { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.ui-d4 .d4-jan-stage { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-jan-canvas { display: flex; flex: 1; min-width: 0; height: min(62dvh, 640px); overflow: auto; }
+.ui-d4 .d4-jan-canvas > img { flex: none; max-width: 100%; max-height: 100%; margin: auto; border-radius: 12px; object-fit: contain; transform-origin: center; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-jan-stage { gap: 0; padding: 4px; }
+}
+
+/* Trocar de conta (protótipo d4-sw). */
+.ui-d4 .d4-jan-logo { display: inline-grid; flex: none; place-items: center; overflow: hidden; width: 40px; height: 40px; border-radius: 12px; background: var(--d-selected); color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-jan-logo > img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Sobras da lateral da Inbox: contagem de Arquivos alinhada à margem e "Abrir ficha completa" como no protótipo. */
+.ui-d4 .d4-ficha-files > .d4-ficha-blk-head > .d4-ficha-acts { margin-right: 0; }
+.ui-d4 a.d4-btn.d4-ficha-full.d4-ficha-full { align-self: stretch; justify-content: center; padding: 0 18px; font: 500 0.875rem/1.25rem var(--font-sans); }
+
+/* Andamento de operação em massa (protótipo d4-jobs.js). */
+.ui-d4 .d4-jan-job { display: grid; gap: 12px; min-width: 0; }
+.ui-d4 .d4-progress.d4-jan-job-bar { max-width: none; }
+.ui-d4 .d4-progress.d4-jan-job-bar[data-d4-tone="warning"] > span { background: var(--status-warning-solid); }
+.ui-d4 .d4-progress.d4-jan-job-bar[data-d4-tone="danger"] > span { background: var(--status-danger-fg); }
+.ui-d4 .d4-jan-job-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0; }
+.ui-d4 .d4-jan-counts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.ui-d4 .d4-jan-counts > div { padding: 12px 16px; border-radius: 14px; background: var(--muted); }
+.ui-d4 .d4-jan-counts dt { color: var(--muted-foreground); font: var(--d-type-label); }
+.ui-d4 .d4-jan-counts dd { margin: 4px 0 0; font: var(--d-type-section); color: var(--foreground); }
+.ui-d4 .d4-jan-errs { display: grid; gap: 8px; min-width: 0; }
+.ui-d4 .d4-jan-errs > h3 { margin: 0; font: var(--d-type-label); color: var(--foreground); }
+.ui-d4 .d4-jan-errs > ul { display: grid; gap: 6px; max-height: 176px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.ui-d4 .d4-jan-errs > ul > li { display: grid; gap: 2px; padding: 8px 12px; border-radius: 10px; background: var(--muted); overflow-wrap: anywhere; }
+
+/* Dashboard: o canto arredondado do invólucro do card cortava o "I" de "Indicadores". */
+.ui-d4 .d4-dz-flow > div > div:has(> div > .d4-dz-kpis) { border-radius: 0; }
+
+/* Selo "Dado pendente" ao lado do rótulo. */
+.ui-d4 .d4-jan-pend { display: inline-flex; margin-left: 6px; vertical-align: middle; }
+
+.ui-d4 .d4-jan-unlink { position: absolute; top: 50%; right: 10px; transform: translateY(-50%); display: flex; width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: 999px; color: var(--text-muted); }
+.ui-d4 .d4-jan-unlink:hover { background: var(--color-secondary); color: var(--color-destructive); }
+
+.ui-d4 .d4-jan-cityuf { display: grid; grid-template-columns: minmax(0, 1fr) 72px; gap: 8px; }
+/* "Marcar como perdido": quadrado do cabeçalho como no protótipo (.tile 48, neutro). */
+.ui-d4 [data-d4-part="dlg-ic"]:has(.d4-jan-ic-neutral) { width: 48px; height: 48px; border-radius: 16px; background: var(--status-neutral-soft); color: var(--status-neutral-fg); }
+
+/* "Marcar como perdido" e "Aplicar a": cartões do protótipo (.c1-opt): 48 px, bolinha à esquerda,
+   8 px entre o rótulo e os cartões e 16 px entre os blocos. */
+.ui-d4 .d4-jan-stack.d4-jan-loose { gap: 16px; }
+.ui-d4 .d4-jan-opts > .d4-fld-label { margin-bottom: 8px; }
+.ui-d4 .d4-jan-opts .d4-opt { min-height: 48px; padding: 12px 14px; }
+.ui-d4 .d4-jan-opts .d4-opt-title { font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-jan-opts .d4-opt-mark { order: -1; }
+
+/* Empresa do contato: campo cinza, como os outros. */
+.ui-d4 .d4-jan-picker.d4-jan-picker.d4-jan-picker { height: var(--d-control); min-height: var(--d-control); padding: 0 14px; border: 0; border-radius: 14px; background: var(--d-field); box-shadow: none; color: var(--foreground); font: var(--d-type-body); }
+.ui-d4 .d4-jan-picker > .d4-jan-picker-v { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-jan-picker > svg { flex: none; }
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-jan-picker.d4-jan-picker.d4-jan-picker { min-height: 44px; }
+}
+
+/* Tags e "Adicionar" dentro da janela: fundo de campo (branco sobre branco sumia). */
+.ui-d4 .d4-cf-tags .d4-chip:not([aria-pressed="true"]) { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-cf-newtag > .d4-btn { align-self: stretch; height: auto; padding: 0 18px; background: var(--d-field); box-shadow: none; font: 500 0.875rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-cf-tags > legend.d4-fld-label { margin-bottom: 8px; }
+
+/* Selo ao lado do rótulo sem empurrar o campo para baixo do vizinho. */
+.ui-d4 .d4-jan-pend > * { height: 18px; min-height: 0; padding-block: 0; }
+.ui-d4 .d4-jan-picker.d4-jan-picker.d4-jan-picker:has(+ .d4-jan-unlink) { padding-right: 40px; }
+
+/* Novo negócio: Contato e Empresa lado a lado (o trilho na altura do campo) e o bloco de obrigatórios. */
+.ui-d4 .d4-jan-duo .d4-seg.d4-jan-seg { height: var(--d-control); }
+.ui-d4 .d4-jan-duo .d4-seg-item { padding: 0 4px; }
+.ui-d4 .d4-jan-duo .d4-fld-label { min-height: 18px; }
+.ui-d4 .d4-jan-block { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.ui-d4 .d4-jan-link { color: var(--primary-text); text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-jan-duo .d4-seg.d4-jan-seg { height: 52px; }
+}
+.ui-d4 .d4-jan-preview[data-empty="true"] { padding: 0; background: transparent; }
+
+/* Dentro do bloco cinza "Outros campos", o campo é branco. */
+.ui-d4 .d4-jan-more .d4-fld-ctl, .ui-d4 .d4-jan-more [role="combobox"] { background: var(--card); }
+/* No escuro o branco some no bloco: volta ao fundo de campo. */
+.ui-d4 .d4-jan-more .d4-fld-ctl:where(.v2-dark *), .ui-d4 .d4-jan-more [role="combobox"]:where(.v2-dark *) { background: var(--d-field); }

@@ -37,6 +37,8 @@ type ConfirmOptions = {
   destructive?: boolean;
   /** Só D4: o que acontece ao confirmar (lista no modo destrutivo). */
   consequences?: React.ReactNode[];
+  /** Só D4: conteúdo abaixo da lista (a mesma opção do confirm-dialog). */
+  extra?: React.ReactNode;
   /** Só D4: texto exato a digitar para liberar o botão (ação em massa). */
   typeToConfirm?: string;
 };
@@ -91,6 +93,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
           cancelLabel={opts.cancelLabel}
           destructive={opts.variant === "destructive" || opts.destructive}
           consequences={opts.consequences}
+          extra={opts.extra}
           typeToConfirm={opts.typeToConfirm}
           onCancel={() => handleResult(false)}
           onConfirm={() => handleResult(true)}

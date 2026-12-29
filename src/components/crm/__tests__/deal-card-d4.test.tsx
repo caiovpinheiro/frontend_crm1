@@ -102,7 +102,7 @@ function boardSlots(): Pick<Props, "tagsAddSlot" | "ownerSlot" | "moveMenuSlot">
         currentOwnerName="Ana Paula Souza"
         pipelineId="p1"
         statusFilter="OPEN"
-        trigger={<D4OwnerPill trigger name="Ana Paula Souza" seed="u1" />}
+        trigger={<D4OwnerPill trigger name="Ana Paula Souza" />}
       />
     ),
     // Mesmo formato do `CardMoveDropdown` com `d4`: o botão de fora abre o menu.

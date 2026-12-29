@@ -169,7 +169,7 @@ function D4SystemUsageCard({ rows }: { rows: SystemUsageAggregateRow[] }) {
               rows={visible.map((row) => ({
                 id: row.id,
                 label: row.name,
-                pre: <D4Avatar name={row.name} seed={row.id} size="xs" srLabel={false} />,
+                pre: <D4Avatar name={row.name} size="xs" srLabel={false} />,
                 flag:
                   row.seconds < LOW_USAGE_SECONDS ? (
                     <span className="d4-dz-warn" title="Menos de 1h de uso">
