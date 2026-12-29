@@ -48,6 +48,8 @@ import { useSoftphone } from "../hooks/use-softphone";
 import { useIdleEnabled } from "@/hooks/use-idle-enabled";
 import { useCallsWidget } from "../hooks/use-calls-widget";
 import { getMyCredentialsOrNull } from "../api/extensions";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { CallDockLiveD4, useDialFailureNoticeD4 } from "./call-dock-live-d4";
 
 function formatDuration(ms: number): string {
   const totalSec = Math.floor(ms / 1000);
@@ -82,6 +84,8 @@ export function SoftphoneWidget() {
 
   const softphone = useSoftphone();
   const [hidden, setHidden] = React.useState(false);
+  const d4 = useUiD4Active();
+  useDialFailureNoticeD4(softphone, d4);
 
   // Auto-connect quando temos credenciais E ainda não estamos conectados.
   // `useSoftphone` é idempotente: chamar `connect()` com `moduleUA` já
@@ -100,15 +104,19 @@ export function SoftphoneWidget() {
   if (callsWidget.enabled !== true) return null;
   if (credentialsQuery.isLoading) return null;
   if (credentialsQuery.isError || !credentialsQuery.data) return null;
-  if (hidden) return null;
-
-  const credentials = credentialsQuery.data;
-  const ramal = credentials.authUser;
 
   const hasActiveCall =
     softphone.status === "call_ringing" ||
     softphone.status === "call_active" ||
     softphone.status === "call_held";
+
+  // Nova interface: o painel da ligação é o do protótipo (o aviso de conexão segue o mesmo).
+  // Esconder o aviso não esconde a ligação.
+  if (d4 && hasActiveCall) return <CallDockLiveD4 softphone={softphone} />;
+  if (hidden) return null;
+
+  const credentials = credentialsQuery.data;
+  const ramal = credentials.authUser;
 
   const showIdleDetail =
     !hasActiveCall && (softphone.status === "error" || softphone.status === "connecting");
