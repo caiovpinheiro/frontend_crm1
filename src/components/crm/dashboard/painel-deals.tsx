@@ -852,7 +852,7 @@ function DealAgents({
             muted: isInactiveAgent(row),
             cells: [
               <span key="who" className="d4-dz-who" data-agent-inactive={isInactiveAgent(row) ? "true" : undefined}>
-                <D4Avatar name={row.name} seed={row.id} size="sm" srLabel={false} />
+                <D4Avatar name={row.name} size="sm" srLabel={false} />
                 <span>{row.name}</span>
               </span>,
               row.wonValue ? formatBRL(row.wonValue) : "—",

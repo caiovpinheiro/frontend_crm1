@@ -251,7 +251,7 @@ function StageBlock({ stage, metric }: { stage: StageRankingStage; metric: Metri
                   {i + 1}
                   <span className="d4-sr">º lugar</span>
                 </span>
-                <D4Avatar name={a.name} seed={a.userId} imageUrl={a.avatarUrl ?? undefined} size="sm" srLabel={false} />
+                <D4Avatar name={a.name} imageUrl={a.avatarUrl ?? undefined} size="sm" srLabel={false} />
                 <span className="d4-rp-rank-main">
                   <strong>{a.name}</strong>
                   <span className="d4-rp-meter">
@@ -343,7 +343,7 @@ function TeamTableD4({ rows, sortKey, sortDir, onSort }: { rows: TeamRow[]; sort
               <tr key={r.userId}>
                 <td data-label="Vendedor">
                   <span className="d4-k1-an-agent">
-                    <D4Avatar name={r.userName || "?"} seed={r.userId} size="sm" srLabel={false} />
+                    <D4Avatar name={r.userName || "?"} size="sm" srLabel={false} />
                     <span>{r.userName}</span>
                     {top ? <D4Badge tone="info">Destaque</D4Badge> : null}
                   </span>

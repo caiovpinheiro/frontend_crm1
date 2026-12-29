@@ -41,6 +41,8 @@ export function D4PickSearch({
 
 export type D4PickRow = {
   key: string;
+  /** Cor do avatar: só contato ou conversa. Pessoa da equipe não passa (cor pelo nome). */
+  seed?: string;
   name: string;
   meta?: string;
   badge?: string;
@@ -77,7 +79,7 @@ export function D4PickList({
           onClick={() => onToggle(row.key)}
           {...row.data}
         >
-          <D4Avatar name={row.name} seed={row.key} size="sm" srLabel={false} />
+          <D4Avatar name={row.name} seed={row.seed} size="sm" srLabel={false} />
           <span className="d4-jan-row-t">
             <b>{row.name}</b>
             {row.meta ? <span>{row.meta}</span> : null}
