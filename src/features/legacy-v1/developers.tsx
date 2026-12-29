@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { TooltipHost } from "@/components/ui/tooltip";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { DevelopersD4 } from "./developers-d4";
 import { cn } from "@/lib/utils";
 
 /* ────────────────────────────────────────────── */
@@ -811,6 +813,12 @@ function ContentBlock({ text }: { text: string }) {
 /* ────────────────────────────────────────────── */
 
 export default function DevelopersPage() {
+  const d4 = useUiD4Active();
+  if (d4) return <DevelopersD4 sections={sections} ContentBlock={ContentBlock} CodeBlock={CodeBlock} />;
+  return <DevelopersClassic />;
+}
+
+function DevelopersClassic() {
   const [activeSection, setActiveSection] = useState(sections[0].id);
   const contentRef = useRef<HTMLDivElement>(null);
 

@@ -1,0 +1,76 @@
+/*
+ * Editor de Flow na nova interface (D4). Sem tela no protótipo: reaproveita as peças da
+ * janela "Criar template" (.d4-j2-tplgrid, .d4-j2-prev), as abas e a barra de Funis e
+ * etapas (.d4-j2-tabs, .d4-j2-savebar) e o celular do simulador (.d4-fxph). Só tokens.
+ */
+.ui-d4 .d4-fe .d4-fld-hint { margin: 0; }
+.ui-d4 .d4-fe .d4-btn.d4-fe-act:not(.d4-btn-primary) { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-fe .d4-btn.d4-fe-act:not(.d4-btn-primary):hover { background: var(--d-field-hover); }
+.ui-d4 .d4-fe-name { max-width: 480px; }
+
+/* faixa de telas */
+.ui-d4 .d4-fe-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+.ui-d4 .d4-fe-tabt { overflow: hidden; max-width: 200px; text-overflow: ellipsis; }
+
+/* edição */
+.ui-d4 .d4-fe .d4-j2-tplgrid > .d4-j2-tplstack { gap: 16px; }
+.ui-d4 .d4-fe-screen { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.ui-d4 .d4-fe-screen > :only-child { grid-column: 1 / -1; }
+.ui-d4 .d4-fe-screen > .d4-btn { width: 40px; height: 40px; }
+.ui-d4 .d4-fe-qhead { display: grid; gap: 4px; }
+.ui-d4 .d4-fe-qhead > .d4-flabel { margin: 0; }
+.ui-d4 .d4-fe-qs { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-fe-qs > li { min-width: 0; }
+.ui-d4 .d4-fe-qt { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; font: var(--d-type-label); }
+.ui-d4 .d4-fe-qt > .d4-meta { font: var(--d-type-meta); }
+.ui-d4 .d4-fe-ln { margin: 0; font: var(--d-type-label); }
+.ui-d4 .d4-fe-linked { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 8px 16px; padding: 14px 16px; border-radius: 16px; background: var(--d-field); }
+.ui-d4 .d4-fe-opts { display: grid; gap: 8px; }
+.ui-d4 .d4-fe-opt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.ui-d4 .d4-fe .d4-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+/* bloco editável cinza com campo branco, como a etapa do Funil (o azulado lá é o que não muda) */
+.ui-d4 .d4-fe .d4-sec { background: var(--d-field); }
+.ui-d4 .d4-fe .d4-sec .d4-fld-ctl, .ui-d4 .d4-fe .d4-sec .d4-sel, .ui-d4 .d4-fe .d4-sec .d4-fld-row, .ui-d4 .d4-fe .d4-sec .d4-btn.d4-j2-add, .ui-d4 .d4-fe-linked .d4-sel { background: var(--card); }
+@media (hover: hover) {
+  .ui-d4 .d4-fe .d4-sec .d4-fld-ctl:hover, .ui-d4 .d4-fe .d4-sec .d4-sel:hover, .ui-d4 .d4-fe .d4-sec .d4-fld-row:hover, .ui-d4 .d4-fe .d4-sec .d4-btn.d4-j2-add:hover, .ui-d4 .d4-fe-linked .d4-sel:hover { background: color-mix(in oklab, var(--foreground) 4%, var(--card)); }
+}
+.ui-d4 .d4-fe .d4-btn.d4-fe-rm { height: 32px; min-height: 32px; padding: 0 12px; gap: 6px; background: transparent; box-shadow: none; color: var(--status-danger-fg); font: var(--d-type-label); }
+.ui-d4 .d4-fe .d4-btn.d4-fe-rm:hover { background: var(--status-danger-soft); }
+.ui-d4 .d4-fe-rm > svg { width: 16px; height: 16px; }
+
+/* prévia */
+.ui-d4 .d4-fe-prev { position: sticky; top: 0; }
+.ui-d4 .d4-fe-stage { display: grid; justify-items: center; padding: 16px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-fe-stage > .d4-fxph { max-width: 300px; }
+.ui-d4 .d4-fe-stage .d4-fxph-id > span { opacity: 1; }
+.ui-d4 .d4-fe-form { display: grid; align-content: start; gap: 12px; min-height: 280px; max-height: 580px; padding: 12px; overflow-y: auto; background: var(--card); }
+.ui-d4 .d4-fe-form:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -3px; }
+.ui-d4 .d4-fe-pscreen { display: grid; gap: 10px; min-width: 0; padding: 10px; border-radius: 12px; }
+.ui-d4 .d4-fe-ptitles { display: grid; gap: 4px; min-width: 0; }
+.ui-d4 .d4-fe-ptitles > .d4-fe-ph { padding: 4px 10px; border-radius: 12px; }
+.ui-d4 .d4-fe-pnone { margin: 0; padding: 0 10px; }
+.ui-d4 .d4-fe-pscreen[data-on], .ui-d4 .d4-fe-ptitles > .d4-fe-ph[data-on] { background: var(--d-selected); }
+.ui-d4 .d4-fe-ph { margin: 0; font: var(--d-type-section); overflow-wrap: anywhere; }
+.ui-d4 .d4-fe-pf { display: grid; gap: 6px; min-width: 0; }
+.ui-d4 .d4-fe-pl { font: var(--d-type-label); overflow-wrap: anywhere; }
+.ui-d4 .d4-fe-pbox { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--border-control-hover); border-radius: 8px; background: var(--card); color: var(--foreground); font: var(--d-type-meta); overflow-wrap: anywhere; }
+.ui-d4 .d4-fe-pbox[data-end] { justify-content: space-between; }
+.ui-d4 .d4-fe-pbox[data-tall] { min-height: 72px; align-items: flex-start; }
+.ui-d4 .d4-fe-pbox > svg { flex: none; width: 16px; height: 16px; }
+.ui-d4 .d4-fe-pops { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font: var(--d-type-meta); }
+.ui-d4 .d4-fe-pops > li { display: flex; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; }
+.ui-d4 .d4-fe-pops > li::before { content: ""; flex: none; box-sizing: border-box; width: 14px; height: 14px; border: 1.5px solid var(--muted-foreground); border-radius: 50%; }
+.ui-d4 .d4-fe-pops[data-kind="check"] > li::before { border-radius: 4px; }
+.ui-d4 .d4-fe-pops[data-kind="list"] > li::before { width: 4px; height: 4px; border: 0; background: var(--muted-foreground); }
+.ui-d4 .d4-fe-done { display: grid; place-items: center; min-height: 40px; border-radius: var(--radius-pill); background: var(--status-success-solid); color: var(--status-success-solid-fg); font: var(--d-type-label); }
+
+@media (max-width: 767px) {
+  .ui-d4 .d4-fe .d4-scard-acts { width: 100%; margin-left: 0; }
+  .ui-d4 .d4-fe .d4-btn.d4-fe-act { flex: 1 1 auto; min-height: 44px; }
+  .ui-d4 .d4-fe-name { max-width: none; }
+  .ui-d4 .d4-fe-prev { position: static; }
+  .ui-d4 .d4-fe-linked { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-fe-screen > .d4-btn, .ui-d4 .d4-fe-opt > .d4-btn { width: 44px; height: 44px; }
+  .ui-d4 .d4-fe .d4-btn.d4-fe-rm { height: 44px; min-height: 44px; }
+  .ui-d4 .d4-fe .d4-callout-actions > .d4-btn { min-height: 44px; }
+}

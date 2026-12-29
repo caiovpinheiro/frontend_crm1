@@ -10,12 +10,13 @@ export default function DevelopersClientPage() {
   const { ready, isManagerUp } = useRequireManager();
   const d4 = useUiD4Active();
   if (ready && !isManagerUp) return <RestrictedScreen />;
+  // Na nova interface a moldura (trilho + menu de seções + cabeçalho) vem do próprio DevelopersD4.
+  if (d4) return <OldDevelopersPage />;
 
   return (
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />
       <main
-        data-d4-part={d4 ? "sbody" : undefined}
         className="flex min-h-0 min-w-0 flex-col gap-3.5 overflow-hidden"
       >
         <OldDevelopersPage />

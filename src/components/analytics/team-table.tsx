@@ -38,7 +38,7 @@ function normalizeTeam(json: unknown): TeamRow[] {
   return [];
 }
 
-async function fetchTeam(
+export async function fetchTeam(
   from?: string,
   to?: string
 ): Promise<TeamRow[]> {
