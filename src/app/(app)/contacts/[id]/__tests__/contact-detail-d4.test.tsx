@@ -51,7 +51,6 @@ vi.mock("@/features/inbox-v2/extras/contact-tags-popover", () => ({
   ContactTagsPopover: () => <button type="button">tags</button>,
 }));
 vi.mock("@/features/inbox-v2/extras/task-dialog", () => ({
-  useCreateTaskFromActivity: () => vi.fn(),
   TaskDialog: (p: Record<string, unknown>) => {
     st.task.push(p);
     return null;
@@ -205,13 +204,12 @@ describe("Ficha do contato D4", () => {
     expect(st.addNote).toHaveBeenCalledWith({ id: "ct-1", content: "Nova nota" });
   });
 
-  it("Nova tarefa abre o composer; Agendar reunião abre a janela própria", () => {
+  it("Nova tarefa e Agendar reunião abrem o composer com o tipo certo", () => {
     render(<ContactDetailD4 id="ct-1" />);
     fireEvent.click(screen.getByRole("button", { name: /Nova tarefa/ }));
-    expect(st.task.at(-1)).toMatchObject({ open: true, contactId: "ct-1" });
+    expect(st.task.at(-1)).toMatchObject({ open: true, presetKind: "tarefa", contactId: "ct-1" });
     fireEvent.click(screen.getByRole("button", { name: /Agendar reunião/ }));
-    expect(st.task.at(-1)).toMatchObject({ open: false });
-    expect((screen.getByLabelText(/Assunto/) as HTMLInputElement).value).toBe("Reunião — Acme Tech");
+    expect(st.task.at(-1)).toMatchObject({ open: true, presetKind: "reuniao" });
   });
 
   it("menu ⋯: foco no 1º item, setas, Esc devolve o foco e Excluir confirma", async () => {
