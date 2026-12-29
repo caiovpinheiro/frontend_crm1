@@ -13,6 +13,7 @@ import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import {
   D4Avatar,
   D4ChannelChip,
+  D4Menu,
   D4State,
   firstNameD4,
   formatBrlD4,
@@ -52,6 +53,7 @@ import {
   IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
+  IconDots,
   IconGripVertical,
   IconId,
   IconLayoutList,
@@ -165,9 +167,9 @@ export interface ContactDetails {
     menuSlot?: React.ReactNode
     /**
      * Nova interface (Inbox): ⋯ do cartão azul montado com "Trocar de negócio" (os outros
-     * negócios do contato). Com ele, os outros negócios saem da faixa escura acima do cartão.
+     * negócios do contato) e, no fim, os itens de `extra`. Com ele, os outros negócios saem da faixa escura acima do cartão.
      */
-    menuFor?: (switchTo: D4MenuItem[]) => React.ReactNode
+    menuFor?: (switchTo: D4MenuItem[], extra?: D4MenuItem[]) => React.ReactNode
     customFields?: { fieldId: string; label: string; value: string | null }[]
   }[]
   financialStatus?: "success" | "lead" | "enterprise"
@@ -751,6 +753,7 @@ function DealHeroAsideD4({
   onExpand,
   onClose,
   switchTo = [],
+  menuExtra,
 }: {
   deal: NonNullable<ContactDetails["deals"]>[number]
   /** Com 2+ negócios: os que não estão abertos ficam numa linha. */
@@ -759,6 +762,8 @@ function DealHeroAsideD4({
   onClose?: () => void
   /** Outros negócios do contato, para o "Trocar de negócio" do ⋯ (com `deal.menuFor`). */
   switchTo?: D4MenuItem[]
+  /** Itens da própria ficha no fim do ⋯ (ex.: "Visão compacta"). */
+  menuExtra?: D4MenuItem[]
 }) {
   const sorted = deal.funnelSegments
     ? [...deal.funnelSegments].sort((a, b) => a.position - b.position)
@@ -794,7 +799,7 @@ function DealHeroAsideD4({
           ? formatDealHeaderCaptionD4(number ?? "—", pipeline, idx + 1, sorted.length)
           : `${number != null ? `#${number} · ` : ""}${pipeline}`
       }
-      actions={deal.menuFor ? deal.menuFor(switchTo) : deal.menuSlot}
+      actions={deal.menuFor ? deal.menuFor(switchTo, menuExtra) : deal.menuSlot}
       onClose={onClose}
       stage={deal.stageDropdownSlot}
       stageLabel={stageLabel}
@@ -1077,8 +1082,14 @@ export function ContactAside({
   if (d4) {
     const dealsHidden = !!sectionHiddenMap["negocios"]
     const showDeals = deals.length > 0 && !dealsHidden
-    // Foco (rótulo em cima, como o protótipo) ou compacta (uma linha por campo): a pessoa escolhe na barra das abas.
+    // Foco (rótulo em cima, como o protótipo) ou compacta (uma linha por campo): a pessoa escolhe no ⋯ da ficha.
     const view: AsideViewMode = viewMode
+    const viewItem: D4MenuItem = {
+      label: "Visão compacta",
+      icon: IconLayoutList,
+      checked: view === "compact",
+      onSelect: () => setViewMode(view === "compact" ? "focus" : "compact"),
+    }
     // Campos do negócio aberto que não estão marcados para o painel da Inbox: ficam em "Mais N campos".
     const panelFieldIds = new Set(resolvedDealPanelFields.map((f) => f.fieldId))
     const extraDealFields = (activeDeal?.customFields ?? []).filter((f) => !panelFieldIds.has(f.fieldId))
@@ -1531,7 +1542,12 @@ export function ContactAside({
                 meta={[contact.contactNumber != null ? `Contato #${contact.contactNumber}` : "Contato", connectionText ?? (channel ? channelTypeLabel(channel) : null)]
                   .filter(Boolean)
                   .join(" · ")}
-                actions={headerActionsNode}
+                actions={
+                  <>
+                    {headerActionsNode}
+                    <D4Menu label="Mais ações da ficha" menuLabel="Ações da ficha" icon={IconDots} align="end" items={[viewItem]} />
+                  </>
+                }
                 onClose={onToggleCollapse}
               />
             ) : headerActionsNode ? (
@@ -1552,6 +1568,7 @@ export function ContactAside({
                   key={activeDeal.id}
                   deal={activeDeal}
                   onClose={onToggleCollapse}
+                  menuExtra={[viewItem]}
                   switchTo={deals
                     .filter((deal) => deal.id !== activeDeal.id)
                     .map((deal) => ({
@@ -1569,8 +1586,6 @@ export function ContactAside({
             items={D4_TAB_ITEMS}
             value={activeTab}
             onChange={setActiveTab}
-            view={view}
-            onViewChange={setViewMode}
           />
 
           <div data-d4-part="aside" className="d4-ficha-pane aside-scrollbar">

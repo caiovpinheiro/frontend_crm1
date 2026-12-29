@@ -345,19 +345,8 @@ export function D4DealCard({
 
 /* ───────── Campos do negócio (protótipo `.f1-rows`) ───────── */
 
-/** Lista de campos: uma linha por campo, rótulo em cima e valor embaixo, com o lápis à direita. */
-export function D4FichaFields({
-  id,
-  label,
-  view = "focus",
-  children,
-}: {
-  id?: string;
-  label?: string;
-  /** `compact`: rótulo e valor na mesma linha. */
-  view?: D4FichaView;
-  children: React.ReactNode;
-}) {
+/** Lista de campos: uma linha por campo, rótulo em cima e valor embaixo, com o lápis à direita. `compact`: rótulo ao lado do valor. */
+export function D4FichaFields({ id, label, view, children }: { id?: string; label?: string; view?: D4FichaView; children: React.ReactNode }) {
   return (
     <dl id={id} className="d4-ficha-flds" data-view={view === "compact" ? view : undefined} aria-label={label}>
       {children}
