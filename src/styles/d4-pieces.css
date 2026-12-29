@@ -3779,9 +3779,9 @@
   .ui-d4 .d4-fxp .d4-fxp-body { padding-left: 16px; padding-right: 16px; }
   .ui-d4 .d4-fx-simp { top: 8px; right: 8px; bottom: 8px; left: 8px; width: auto; }
   .ui-d4 .d4-dlg-x { width: 44px; height: 44px; top: 12px; right: 12px; }
-  .ui-d4 .d4-fx-sim-x { width: 44px; height: 36px; }
-  .ui-d4 .d4-fx-sim-skip { min-height: 36px; }
-  .ui-d4 .d4-fx-sim-redo { min-height: 36px; }
+  .ui-d4 .d4-fx-sim-x { width: 44px; height: 44px; }
+  .ui-d4 .d4-fx-sim-skip { min-height: 44px; }
+  .ui-d4 .d4-fx-sim-redo { min-height: 44px; }
   .ui-d4 .d4-fx-prevroot[open] { padding: 8px; }
   .ui-d4 .d4-fx-simdlg { width: 100%; }
 }
