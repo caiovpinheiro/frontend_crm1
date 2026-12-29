@@ -106,7 +106,7 @@ describe("Janela Transferir conversa (D4)", () => {
     const [first, second] = inDialog().getAllByRole("radio", q);
     expect(first.textContent).toContain("Thiago Souza");
     expect(first.querySelector('[data-d4-tone="info"]')!.getAttribute("title")).toBe("Nunca acessou");
-    expect(second.querySelector("b + span")!.textContent).toBe("Gerente");
+    expect(second.querySelector("b + span")!.textContent).toBe("Gestor");
     expect(first.querySelector("b + span")!.textContent).toBe("—");
     expect(second.querySelector(".d4-xfd-load")!.textContent).toBe("—");
   });
