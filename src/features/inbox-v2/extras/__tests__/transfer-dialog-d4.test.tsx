@@ -145,11 +145,18 @@ describe("Janela Transferir conversa (D4)", () => {
     expect(h.transfer.mock.calls[0][0]).toEqual(expected);
   });
 
-  it("trocar de Pessoa para Departamento limpa a escolha", () => {
+  it("trocar de aba não apaga pessoa, departamento nem o dono do negócio (como na produção)", () => {
     openFromMenu();
     fireEvent.click(radio(/Rafael Lima/));
     fireEvent.click(tab("Departamento"));
-    expect(go().disabled).toBe(true);
+    expect(go().disabled).toBe(false);
+    fireEvent.click(radio(/Suporte/));
+    expect(dialog().textContent).toContain("A conversa vai para Rafael Lima, no departamento Suporte.");
+    fireEvent.click(radio(/Conversa e negócio/));
+    fireEvent.click(tab("Pessoa"));
+    expect(radio(/Rafael Lima/).getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(go());
+    expect(h.transfer.mock.calls[0][0]).toEqual({ conversationId: "c1", assignedToId: "u2", departmentId: "d2", keepDealOwner: false });
   });
 
   it("setas andam e escolhem na lista", () => {

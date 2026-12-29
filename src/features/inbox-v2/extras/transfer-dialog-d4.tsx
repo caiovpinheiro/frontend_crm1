@@ -127,10 +127,8 @@ export function TransferDialogD4({
   const filteredDepts = departments.filter((d) => d.name.toLowerCase().includes(q));
 
   function switchMode(next: "person" | "dept") {
-    if (next === mode) return;
+    // Como na produção: o que já foi escolhido (pessoa, departamento, dono do negócio) continua valendo.
     setMode(next);
-    onAgent(null);
-    onDept(null);
   }
 
   const modeButton = (value: "person" | "dept", icon: ReactNode, label: string) => (
@@ -277,7 +275,11 @@ export function TransferDialogD4({
               </D4Callout>
             ) : null}
             {dept ? (
-              <D4Callout tone="info">Quem estiver disponível no departamento {dept.name} assume a conversa.</D4Callout>
+              <D4Callout tone="info">
+                {agent
+                  ? `A conversa vai para ${agent.name}, no departamento ${dept.name}.`
+                  : `Quem estiver disponível no departamento ${dept.name} assume a conversa.`}
+              </D4Callout>
             ) : null}
           </div>
 
