@@ -59,6 +59,8 @@ export type ConfirmOptions = {
   extra?: React.ReactNode;
   /** Só D4: ícone de contexto do modelo 2 (padrão: lixeira). */
   icon?: React.ReactNode;
+  /** Só D4: X "Fechar" também no modelo 2. */
+  closeButton?: boolean;
 };
 
 type ConfirmState = ConfirmOptions & {
@@ -144,6 +146,7 @@ export function useConfirm() {
       model2={state?.model2}
       extra={state?.extra}
       icon={state?.icon}
+      closeButton={state?.closeButton}
       turn={state?.turn}
       pending={pending}
       error={error}

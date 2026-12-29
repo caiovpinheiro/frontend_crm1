@@ -13,6 +13,7 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Avatar, D4Badge, D4Period, D4_PERIOD_PRESET_KEYS_90, D4Tag, type D4Tone } from "@/components/crm/d4";
+import { readableOnD4 } from "@/components/crm/d4/format";
 import { classifyPresence } from "@/features/distribution/derive";
 import {
   BLOCK_REASON_LABELS,
@@ -62,8 +63,25 @@ export function originLabel(raw: string | null | undefined): string {
 
 export const num = (n: number) => n.toLocaleString("pt-BR");
 
+/**
+ * Cor da etiqueta do departamento. Se a cor cadastrada só aceita letra escura, mas um tom
+ * um pouco mais fechado da mesma cor já aceita letra branca (contraste de 4,5), usa esse tom,
+ * como no protótipo. Cor clara de verdade (amarelo, por exemplo) fica como foi cadastrada.
+ */
+export function deptTagColor(color: string | null | undefined): string | null | undefined {
+  const m = /^#([0-9a-f]{6})$/i.exec((color ?? "").trim());
+  if (!m || readableOnD4(color) !== "dark") return color;
+  const rgb = [0, 2, 4].map((i) => parseInt(m[1]!.slice(i, i + 2), 16));
+  for (let k = 0.95; k >= 0.7; k -= 0.05) {
+    const c = rgb.map((v) => Math.round(v * k));
+    const [r, g, b] = c.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+    if (1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05) >= 4.5) return `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+  }
+  return color;
+}
+
 export function DeptTag({ name, color }: { name: string; color?: string | null }) {
-  return <D4Tag tag={{ id: name, name, color }} />;
+  return <D4Tag tag={{ id: name, name, color: deptTagColor(color) }} />;
 }
 
 export function firstName(name: string | null | undefined, email?: string | null) {
@@ -151,6 +169,14 @@ export function StatusBadge({ r }: { r: DistributionResponsibleDto }) {
       {rest.length ? ` +${rest.length}` : ""}
     </D4Badge>
   );
+}
+
+/** O mesmo do `CrmBadge` em texto corrido, para a segunda linha da pessoa. */
+export function crmText(r: DistributionResponsibleDto, now: number): string | null {
+  if (r.systemOnline === undefined) return null;
+  if (r.systemOnline) return "CRM aberto";
+  const seen = agoLabel(r.lastSeenAt, now);
+  return seen ? `CRM fechado, visto ${seen}` : "CRM fechado";
 }
 
 /** "CRM aberto agora" / "visto há X": só existe quando o DTO traz `systemOnline`. */

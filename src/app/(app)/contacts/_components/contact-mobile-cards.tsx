@@ -46,7 +46,7 @@ export function ContactMobileCards({
 }) {
   const d4 = useUiD4Active();
   if (d4) {
-    // Nova interface (protótipo no celular): linhas de 64px com avatar, nome, e-mail e "Última interação" à direita.
+    // Nova interface (protótipo no celular): linhas de 64px com avatar (e o selo do canal), nome, e-mail e "Última interação" à direita.
     return (
       <div className="d4-mct md:hidden" data-testid="contacts-mobile-list">
         <div className="d4-mct-head">
@@ -73,13 +73,13 @@ export function ContactMobileCards({
                   touchTarget
                 />
                 <button type="button" className="d4-mct-main" onClick={() => onEdit(c)} title={c.name}>
-                  <D4Avatar size="md" name={c.name} seed={c.id} imageUrl={c.avatarUrl ?? undefined} srLabel={false} />
+                  <D4Avatar size="md" name={c.name} seed={c.id} imageUrl={c.avatarUrl ?? undefined} channel={c.phone ? "whatsapp" : null} srLabel={false} />
                   <span className="d4-mct-t">
                     <span className="d4-mct-name">{c.name}</span>
                     <span className="d4-meta">{(jobTitleFieldId ? c.customFields?.[jobTitleFieldId]?.trim() : "") || c.email || "Sem e-mail"}</span>
                   </span>
                 </button>
-                <span className="d4-meta d4-mct-r" title="Dado pendente: a API da lista ainda não devolve a última interação.">—</span>
+                <span className="d4-meta d4-mct-r" title="Dado pendente: a lista ainda não recebe a última interação.">—</span>
                 <D4Menu
                   label={`Mais ações de ${c.name}`}
                   menuLabel={`Ações de ${c.name}`}

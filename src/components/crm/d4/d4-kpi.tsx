@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { IconTrendingDown, IconTrendingUp } from "@tabler/icons-react";
 
@@ -54,7 +54,11 @@ export function D4Kpi({
         <span className="d4-kpi-l">{label}</span>
         {help}
       </div>
-      <div className="d4-kpi-value" data-text={text ? "" : undefined}>
+      <div
+        className="d4-kpi-value"
+        data-text={text ? "" : undefined}
+        style={typeof value === "string" ? ({ "--d4-kpi-ch": value.length } as CSSProperties) : undefined}
+      >
         {value}
       </div>
       {hasDelta || badge || hint ? (

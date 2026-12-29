@@ -22,7 +22,8 @@
 .ui-d4 [data-d4-part="dlg-close"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 [data-d4-part="dlg-close"][aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
 .ui-d4 [data-d4-part="dlg-close"] > svg { width: 20px; height: 20px; }
-.ui-d4 [data-d4-part="dlg-foot"] { align-items: center; padding-top: 16px; border-top: 0; background: transparent; }
+/* Rodapé das janelas: o clique duplo não seleciona o texto dos botões nem a palavra vizinha. */
+.ui-d4 [data-d4-part="dlg-foot"] { -webkit-user-select: none; user-select: none; align-items: center; padding-top: 16px; border-top: 0; background: transparent; }
 /* Botões do rodapé = .btn do protótipo (40px, 14px/20px, peso 500, 0 18px, vão 8, sem borda); 48px no celular (abaixo). */
 .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > button:not([data-variant="icon"]) { min-height: var(--d-control); padding: 0 18px; gap: 8px; border-width: 0; font: 500 0.875rem/1.25rem var(--font-sans); }
 
@@ -34,7 +35,8 @@
 .ui-d4 [data-d4-part="dlg-flow"] > :first-child:not([data-d4-part]) { margin-top: 24px; }
 .ui-d4 [data-d4-part="dlg-flow"] > form:has(> [data-d4-part="dlg-foot"]) { display: flex; flex-direction: column; gap: 16px; }
 .ui-d4 [data-d4-part="dlg-flow"] [data-d4-part="dlg-head"] { position: sticky; top: 0; z-index: 2; margin: 0 -24px; padding: 24px 24px 8px; background: var(--popover); }
-.ui-d4 [data-d4-part="dlg-flow"]:has(> [data-d4-part="dlg-close"]) [data-d4-part="dlg-head"] { padding-right: 72px; }
+.ui-d4 [data-d4-part="dlg-flow"]:has(> [data-d4-part="dlg-close"]) [data-d4-part="dlg-head"] { padding-right: 68px; }
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-head"].pe-\[72px\] { padding-right: 68px; }
 .ui-d4 [data-d4-part="dlg-flow"] [data-d4-part="dlg-foot"] { position: sticky; bottom: -24px; z-index: 2; margin: 0 -24px -24px; padding: 16px 24px 24px; background: var(--popover); }
 
 /* Campos dentro do diálogo: o mesmo campo cheio do protótipo (sem borda, fundo --d-field).
@@ -94,8 +96,9 @@
   .ui-d4 [data-d4-part="dlg-panel"] { width: 100%; max-width: none; max-height: calc(100dvh - 40px - var(--d4-kb, 0px)); margin: 0; border-radius: 28px 28px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
   .ui-d4 [data-d4-part="dlg"]:is(dialog) > [data-d4-part="dlg-panel"] { animation-name: d4-sheet-up; }
   .ui-d4 [data-d4-part="dlg-panel"]:is(.d4-dlg-tall) { height: calc(100dvh - 40px - var(--d4-kb, 0px)); }
-  .ui-d4 [data-d4-part="dlg-panel"]::before { content: ""; position: absolute; top: 8px; left: 50%; z-index: 4; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--border-control); }
-  .ui-d4 [data-d4-part="dlg-close"] { right: 12px; width: 44px; height: 44px; }
+  .ui-d4 [data-d4-part="dlg-panel"]::before { content: ""; align-self: center; flex: none; z-index: 4; width: 40px; height: 4px; margin-top: 8px; border-radius: 2px; background: var(--border-control); }
+  /* A alça ocupa 12px (8 + 4) e empurra o cabeçalho, como .dlg::before; o X de 44px fica centrado no de 40 do protótipo. */
+  .ui-d4 [data-d4-part="dlg-close"] { top: 26px; right: 12px; width: 44px; height: 44px; }
   .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] { flex-direction: column-reverse; align-items: stretch; }
   .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > * { width: 100%; margin-right: 0; }
   .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > button { min-height: 48px; }
@@ -113,12 +116,9 @@
 .ui-d4 [data-d4-confirm] [data-d4-part="dlg-foot"] > .d4-btn-p[data-d4-variant] { border-width: 0; }
 /* Botão extra de quem chama (footerExtra, ex.: Arquivar) no mesmo .btn. */
 .ui-d4 [data-d4-confirm] [data-d4-part="dlg-foot"] > [data-d4-variant]:not(.d4-btn-p) { gap: 8px; padding: 0 18px; border-width: 0; font: 500 0.875rem/1.25rem var(--font-sans); }
-/* Celular: a alça da folha do protótipo (.dlg::before, 8 + 4px) empurra o cabeçalho 12px; X de 44px centrado no de 40 do protótipo. */
-@media (max-width: 760px) {
-  .ui-d4 [data-d4-confirm] [data-d4-part="dlg-flow"] [data-d4-part="dlg-head"] { padding-top: 36px; }
-  .ui-d4 [data-d4-confirm] [data-d4-part="dlg-close"] { top: 26px; }
-}
 .ui-d4 [data-d4-part="confirm-stack"] { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
+/* Com o X (protótipo d4-s2 confirmDlg): o ícone fica ao lado do título. */
+.ui-d4 [data-d4-part="confirm-stack"][data-d4-row] { flex-direction: row; }
 /* Título e texto como .dlg-title + .dlg-desc (margin-top 4 do texto, sem vão extra). */
 .ui-d4 [data-d4-part="confirm-text"] { display: flex; flex-direction: column; min-width: 0; }
 .ui-d4 [data-d4-part="confirm-ic"] { display: grid; flex: none; width: 48px; height: 48px; place-items: center; border-radius: 16px; background: var(--status-danger-soft); color: var(--status-danger-fg); }
@@ -159,6 +159,8 @@
 .ui-d4 .d4-fld-ctl { box-sizing: border-box; width: 100%; min-width: 0; height: var(--d-control); padding: 0 14px; border: 0; border-radius: var(--radius-control); background: var(--d-field); color: var(--foreground); font: var(--d-type-body); box-shadow: none; outline: none; transition: background-color var(--d-motion, 200ms) ease; }
 .ui-d4 .d4-fld-ctl::placeholder { color: var(--muted-foreground); opacity: 1; }
 .ui-d4 .d4-fld-ctl:focus-visible, .ui-d4 .d4-fld-adorn:focus-within { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
+/* Campo antigo (InputGlass) em janela e formulário: a borda e a sombra de foco dele somem na D4; o contorno é o mesmo do campo novo. */
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="ginput"]:focus-visible, .ui-d4 .d4-sform [data-d4-part="ginput"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
 .ui-d4 .d4-fld-ctl[aria-invalid="true"], .ui-d4 .d4-fld-adorn[data-invalid="true"] { outline: 2px solid var(--status-danger); outline-offset: 0; }
 .ui-d4 .d4-fld-ctl[readonly] { background: transparent; box-shadow: inset 0 0 0 1px var(--d-divider); }
 .ui-d4 .d4-fld-adorn:has(> .d4-fld-bare[readonly]) { background: transparent; box-shadow: inset 0 0 0 1px var(--d-divider); }
@@ -268,6 +270,10 @@
 @media (max-width: 760px), (pointer: coarse) {
   .ui-d4 .d4-tk-picked > button { width: 44px; height: 44px; }
   .ui-d4 .d4-fld-ctl, .ui-d4 .d4-fld-bare { font-size: 1rem; }
+  /* Todo campo de janela em 16px: abaixo disso o iPhone aproxima a tela ao tocar. */
+  .ui-d4 [data-d4-part="dlg-panel"] :where(input:not([type="checkbox"]):not([type="radio"])) { font-size: 1rem; }
+  .ui-d4 [data-d4-part="dlg-panel"] :where(textarea) { font-size: 1rem; }
+  .ui-d4 [data-d4-part="dlg-panel"] :where(select) { font-size: 1rem; }
   .ui-d4 .d4-fld-ctl { min-height: 44px; }
   .ui-d4 .d4-fld-area { min-height: 96px; }
   .ui-d4 .d4-opt-grid { grid-template-columns: minmax(0, 1fr); }
@@ -286,6 +292,8 @@
 .ui-d4 .d4-menu-layer { display: contents; }
 .ui-d4 .d4-menu-layer > [role="menu"] { box-sizing: border-box; max-width: calc(100vw - 16px); overflow-y: auto; overscroll-behavior: contain; outline: none; }
 .ui-d4 .d4-menu-layer > .d4-menu { max-width: min(340px, calc(100vw - 16px)); }
+/* Item com o selo "Dado pendente": o nome cabe inteiro ao lado dele. */
+.ui-d4 .d4-menu-layer > .d4-menu:has(.d4-badge) { max-width: min(400px, calc(100vw - 16px)); }
 .ui-d4 .d4-menu-layer:not([data-sheet]) > [role="menu"] { animation: d4-pop-in var(--d-motion, 200ms) var(--d-ease, ease-out); }
 .ui-d4 .d4-menu-layer[data-sheet] { position: fixed; inset: 0; z-index: var(--z-popover, 80); display: flex; align-items: flex-end; background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
 .ui-d4 .d4-menu-layer[data-sheet] > [role="menu"] { position: relative; width: 100%; min-width: 0; max-width: none; max-height: calc(100dvh - 40px); margin: 0; padding: 28px 8px calc(16px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 28px 28px 0 0; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); animation: d4-sheet-up var(--d-motion-panel, 280ms) var(--d-ease, ease-out); }
@@ -362,6 +370,8 @@
 .ui-d4 .d4-steps-list > li[data-state="done"] + li::before, .ui-d4 .d4-steps-list > li[data-state="current"]::before { background: var(--status-success-fg); }
 .ui-d4 .d4-steps-list > li[aria-current="step"] { color: var(--foreground); }
 .ui-d4 .d4-steps-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; border: 0; border-radius: var(--radius-pill); background: transparent; color: inherit; font: inherit; }
+/* A faixa começa na mesma linha do título e dos campos: o 1º passo não leva a folga lateral nem fica centralizado. */
+.ui-d4 .d4-steps-list > li:first-child > .d4-steps-btn { justify-content: flex-start; padding-inline-start: 0; }
 .ui-d4 button.d4-steps-btn { cursor: pointer; }
 .ui-d4 button.d4-steps-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 .ui-d4 .d4-steps-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }

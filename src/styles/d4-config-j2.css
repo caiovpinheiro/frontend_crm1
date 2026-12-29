@@ -54,7 +54,7 @@
 .ui-d4 .d4-j2-fs:disabled .d4-j2-color { cursor: default; opacity: 0.6; }
 
 /* ── "O que muda" (protótipo .s2-affected) e "de → para" (.s2-merge) ── */
-.ui-d4 .d4-j2-affected { display: grid; gap: 8px; margin: 0; padding: 14px 16px; border-radius: 16px; background: var(--d-field); list-style: none; }
+.ui-d4 .d4-j2-affected { display: grid; gap: 8px; margin: 0; padding: 14px 16px; border-radius: 16px; background: var(--d-field); font: 400 0.875rem/1.25rem var(--font-sans); list-style: none; }
 .ui-d4 .d4-j2-affected > li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
 .ui-d4 .d4-j2-affected > li > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--muted-foreground); }
 .ui-d4 .d4-j2-affected > li > span { min-width: 0; overflow-wrap: anywhere; }
@@ -160,11 +160,12 @@
 .ui-d4 .d4-j2-stage[data-kind="lost"] .d4-j2-swatch { background: linear-gradient(to top, var(--status-neutral) 6px, color-mix(in oklab, var(--status-neutral) 26%, var(--card)) 6px); }
 .ui-d4 .d4-j2-swatch > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-j2-stage-name { display: grid; gap: 4px; min-width: 0; }
-.ui-d4 .d4-j2-fixed-name { font: var(--d-type-label); }
+/* Ganho e Perdido: <strong> do protótipo, 14px em negrito */
+.ui-d4 .d4-j2-fixed-name { font: 700 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-j2-stage-prob { display: grid; gap: 6px; min-width: 0; }
 .ui-d4 .d4-j2-prob-l { display: flex; justify-content: space-between; gap: 8px; font: var(--d-type-label); }
 .ui-d4 .d4-j2-prob-l > output { font-variant-numeric: tabular-nums; }
-.ui-d4 .d4-j2-fixed-prob { font: var(--d-type-label); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-j2-fixed-prob { font: 700 0.875rem/1.25rem var(--font-sans); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-j2-range { width: 100%; min-height: 28px; margin: 0; accent-color: var(--primary); border-radius: var(--radius-pill); }
 .ui-d4 .d4-j2-range:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .ui-d4 .d4-j2-stage-act { display: inline-flex; align-items: center; gap: 2px; }
@@ -173,7 +174,7 @@
 .ui-d4 .d4-j2-stage-act .d4-btn > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-j2-stage-act > .d4-btn:disabled { opacity: 0.4; }
 /* "Adicionar etapa" em cinza, como o botão do protótipo */
-.ui-d4 .d4-j2-addstage { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-j2-addstage { height: var(--d-control); padding: 0 18px; gap: 8px; background: var(--d-field); box-shadow: none; font: 500 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-j2-addstage:hover:not(:disabled) { background: var(--d-field-hover); }
 .ui-d4 .d4-j2-colordot { display: inline-block; width: 14px; height: 14px; border-radius: var(--radius-pill); }
 
@@ -338,6 +339,7 @@
 .ui-d4 .d4-j2-pending { color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-j2-setrow { padding: 14px 16px; border-radius: 16px; background: var(--d-field); }
 .ui-d4 .d4-j2-sort { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-j2-sort[data-d4-off] { opacity: 0.5; }
 .ui-d4 .d4-j2-sitem { display: grid; grid-template-columns: auto auto minmax(0, 1.4fr) minmax(120px, 0.8fr) auto; align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px 10px 8px; border-radius: 16px; background: var(--d-work); outline: 2px solid transparent; outline-offset: -2px; }
 .ui-d4 .d4-j2-sitem:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .ui-d4 .d4-j2-sitem[data-over] { outline-color: var(--d-selected-rule, var(--primary)); background: var(--d-selected); }
@@ -384,7 +386,8 @@
 }
 
 /* Modelos de mensagem (G3): seletor no topo e Respostas rápidas (protótipo s2) */
-.ui-d4 .d4-j2-mm { display: grid; gap: 16px; min-width: 0; }
+/* coluna com minmax: sem isso a fileira de filtros esticava a página para fora da tela a 412 */
+.ui-d4 .d4-j2-mm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .ui-d4 .d4-j2-mmseg { display: flex; min-width: 0; overflow-x: auto; }
 .ui-d4 .d4-j2-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; color: var(--muted-foreground); }
 .ui-d4 .d4-j2-qrtext { min-width: 200px; max-width: 420px; }
@@ -452,6 +455,7 @@
   .ui-d4 .d4-j2-tpls { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-j2-tpl { padding: 16px; }
   .ui-d4 .d4-j2-callout { flex-wrap: wrap; }
+  .ui-d4 .d4-j2-callb { flex: 1 1 0; }
   .ui-d4 .d4-j2-calla { width: 100%; justify-content: flex-end; }
   .ui-d4 .d4-j2-tplact > .d4-btn { min-height: 44px; }
 }

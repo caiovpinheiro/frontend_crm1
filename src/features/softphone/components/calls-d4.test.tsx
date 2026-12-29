@@ -71,6 +71,28 @@ describe("CallsListD4", () => {
     expect(screen.getByText("Ligação perdida, sem gravação")).toBeTruthy();
   });
 
+  // Produção (9d527c29, call-history-timeline.tsx:378-399 e call-history-list.tsx, `AudioPlayer` que toca ao montar):
+  // um clique em ouvir já toca; outro clique fecha o player e para o som.
+  it("Gravação: o primeiro clique já toca e o segundo para", () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    const pause = vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    const [first] = props().calls;
+    const src = "https://gravacoes.example/a.mp3";
+    render(<CallsListD4 {...props({ calls: [{ ...first, recordUrl: src }], total: 1 })} />);
+    expect(document.querySelector("audio")).toBeNull();
+    const button = screen.getByRole("button", { name: "Gravação" });
+    fireEvent.click(button);
+    const audio = document.querySelector("audio") as HTMLAudioElement;
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(play.mock.contexts[0]).toBe(audio);
+    expect(audio.getAttribute("src")).toBe(src);
+    fireEvent.click(button);
+    expect(document.querySelector("audio")).toBeNull();
+    expect(pause).toHaveBeenCalledTimes(1);
+    play.mockRestore();
+    pause.mockRestore();
+  });
+
   it("vazio por filtro oferece Limpar filtros", () => {
     render(<CallsListD4 {...props({ calls: [], total: 0, filtering: true })} />);
     fireEvent.click(screen.getByRole("button", { name: /Limpar filtros/ }));

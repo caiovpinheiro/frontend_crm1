@@ -16,31 +16,30 @@
 
 /* ═══ Cartões de empresa (protótipo d4-b.css 172-184 e 299/317) ═══ */
 .ui-d4 .d4-cos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--d-gap); margin: 2px 0 0; padding: 0; list-style: none; }
-.ui-d4 .d4-co { position: relative; display: grid; grid-template-rows: auto auto 1fr auto; gap: 14px; min-width: 0; padding: 20px; border-radius: var(--radius-card); background: var(--d-card-bg); color: var(--foreground); box-shadow: var(--d-card-shadow); }
-.ui-d4 .d4-co[data-selected] { outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
-.ui-d4 .d4-co-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.ui-d4 .d4-co-id { display: grid; flex: 1; gap: 6px; min-width: 0; justify-items: start; }
-.ui-d4 .d4-co-name { margin: 0; font: var(--d-type-section); overflow-wrap: anywhere; }
-.ui-d4 .d4-co-open { display: inline; max-width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
-.ui-d4 .d4-co-open:hover { text-decoration: underline; }
-.ui-d4 .d4-co-open:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; border-radius: 4px; }
-.ui-d4 .d4-co-seg { display: inline-flex; align-items: center; max-width: 100%; height: 24px; padding: 0 8px; border-radius: var(--radius-tag); background: color-mix(in oklab, var(--primary) 9%, var(--d-field)); color: var(--foreground); font: 500 0.75rem/1rem var(--font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ui-d4 .d4-co-check { display: inline-flex; flex: none; align-self: flex-start; }
-.ui-d4 .d4-co-info { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font: var(--d-type-body); color: var(--muted-foreground); }
-.ui-d4 .d4-co-info > li { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.ui-d4 .d4-co-info > li > svg { flex: none; width: 16px; height: 16px; }
-.ui-d4 .d4-co-num { font-variant-numeric: tabular-nums; }
-.ui-d4 .d4-co-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 12px; border-radius: 16px; background: var(--d-field, var(--muted)); align-self: end; }
-.ui-d4 .d4-co-stats > div { display: grid; gap: 2px; min-width: 0; }
-.ui-d4 .d4-co-stats dt { font: var(--d-type-meta); color: var(--muted-foreground); }
-.ui-d4 .d4-co-stats dd { margin: 0; font: 600 0.9375rem/1.375rem var(--font-sans); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ui-d4 .d4-co-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.ui-d4 .d4-ec { position: relative; display: grid; grid-template-rows: auto auto 1fr auto; gap: 14px; min-width: 0; padding: 20px; border-radius: var(--radius-card); background: var(--d-card-bg); color: var(--foreground); box-shadow: var(--d-card-shadow); }
+.ui-d4 .d4-ec[data-selected] { outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
+.ui-d4 .d4-ec-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ui-d4 .d4-ec-id { display: grid; flex: 1; gap: 6px; min-width: 0; justify-items: start; }
+.ui-d4 .d4-ec-name { margin: 0; font: var(--d-type-section); overflow-wrap: anywhere; }
+.ui-d4 .d4-ec-open { display: inline; max-width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.ui-d4 .d4-ec-open:hover { text-decoration: underline; }
+.ui-d4 .d4-ec-open:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; border-radius: 4px; }
+.ui-d4 .d4-ec-seg { display: inline-flex; align-items: center; max-width: 100%; height: 24px; padding: 0 8px; border-radius: var(--radius-tag); background: color-mix(in oklab, var(--primary) 9%, var(--d-field)); color: var(--foreground); font: 500 0.75rem/1rem var(--font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-ec-check { display: inline-flex; flex: none; align-self: flex-start; }
+.ui-d4 .d4-ec-info { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font: var(--d-type-body); color: var(--muted-foreground); }
+.ui-d4 .d4-ec-info > li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-ec-info > li > svg { flex: none; width: 16px; height: 16px; }
+.ui-d4 .d4-ec-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 12px; border-radius: 16px; background: var(--d-field, var(--muted)); align-self: end; }
+.ui-d4 .d4-ec-stats > div { display: grid; gap: 2px; min-width: 0; }
+.ui-d4 .d4-ec-stats dt { font: var(--d-type-meta); color: var(--muted-foreground); }
+.ui-d4 .d4-ec-stats dd { margin: 0; font: 600 0.9375rem/1.375rem var(--font-sans); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-ec-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
 @media (max-width: 1100px) {
   .ui-d4 .d4-cos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
   .ui-d4 .d4-cos { grid-template-columns: minmax(0, 1fr); }
-  .ui-d4 .d4-co-foot .d4-btn, .ui-d4 .d4-co-open { min-height: 44px; }
+  .ui-d4 .d4-ec-foot .d4-btn, .ui-d4 .d4-ec-open { min-height: 44px; }
 }
 
 /* ═══ Novo/editar contato (protótipo d4-c1.js openContact: .form-2, chips de tag, Nova tag + Adicionar) ═══ */
@@ -56,10 +55,30 @@
   .ui-d4 .d4-cf-2 { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-cf-newtag .d4-btn { min-height: 44px; }
 }
-.ui-d4 .d4-cf-3 { display: grid; grid-template-columns: 1fr 1.4fr 0.7fr; gap: 16px; align-items: start; min-width: 0; }
+.ui-d4 .d4-cf-3 { display: grid; grid-template-columns: 1.2fr 0.7fr 1.3fr; gap: 16px; align-items: start; min-width: 0; }
 @media (max-width: 760px) { .ui-d4 .d4-cf-3 { grid-template-columns: minmax(0, 1fr); } }
+/* Nova empresa: a coluna do campo com selo cabe o rótulo e o selo na mesma linha */
+@media (min-width: 761px) {
+  .ui-d4 .d4-cf-2.d4-cf-porte { grid-template-columns: minmax(0, 1fr) 234px; }
+  .ui-d4 .d4-cf-3 { grid-template-columns: minmax(0, 1fr) 102px 188px; gap: 16px 12px; }
+}
 .ui-d4 .d4-pending { display: flex; flex-wrap: wrap; gap: 8px; opacity: 0.5; pointer-events: none; cursor: not-allowed; }
 .ui-d4 .d4-fp-card .d4-fld-ctl:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Selo "Dado pendente" ao lado do rótulo: 18px, a altura da linha, para não empurrar o formulário. */
+.ui-d4 .d4-cf label.d4-fld-label > .d4-badge { height: 18px; gap: 5px; padding: 0 7px; font-size: 0.6875rem; line-height: 1rem; vertical-align: top; white-space: nowrap; }
+.ui-d4 .d4-fp-card-tl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.ui-d4 .d4-fp-card-tl > h3 { margin: 0; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); letter-spacing: normal; }
+.ui-d4 .d4-fp-card-tl > .d4-badge { flex: none; }
+.ui-d4 .d4-fp:not(.d4-fp-stack) .d4-fp-plain .d4-fbtn, .ui-d4 .d4-fp:not(.d4-fp-stack) .d4-fp-plain .d4-fbtn > button { background: var(--d-field); box-shadow: none; }
+/* Buscar dados: branco na janela branca não aparece */
+.ui-d4 .d4-cf-cnpj .d4-btn { background: var(--d-field); box-shadow: none; }
+/* CNPJ: o selo vale para a busca. Ao lado do botão; no celular, em cima dele, na linha do rótulo. */
+.ui-d4 .d4-cf-cnpj { position: relative; grid-template-columns: minmax(0, 1fr) auto auto; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-cf-cnpj { grid-template-columns: minmax(0, 1fr) auto; }
+  .ui-d4 .d4-cf-cnpj > .d4-badge { position: absolute; right: 0; bottom: calc(100% + 4px); }
+}
 
 /* ═══ Excluir contato (protótipo c1: fieldset de negócios, linha de exportar) ═══ */
 .ui-d4 .d4-del-deals { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; font: var(--d-type-body); }
@@ -69,30 +88,38 @@
 .ui-d4 .d4-link { padding: 0; border: 0; background: none; color: var(--primary-text); font: inherit; text-decoration: underline; cursor: pointer; }
 .ui-d4 .d4-link:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.ui-d4 .d4-steps { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; flex-wrap: wrap; }
-
 /* ═══ Mesclar contatos (protótipo c1 .mg) ═══ */
-.ui-d4 .d4-mg { display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: var(--d-work); }
-.ui-d4 .d4-mg-h { display: flex; align-items: center; gap: 8px; margin: 0; }
-.ui-d4 .d4-mg-key { font-weight: 600; }
-.ui-d4 .d4-mg-grid { display: grid; gap: 4px 8px; }
-.ui-d4 .d4-mg-row { display: contents; }
-.ui-d4 .d4-mg-lab { align-self: center; color: var(--muted-foreground); font: var(--d-type-label); }
-.ui-d4 .d4-mg-pick { display: grid; gap: 2px; justify-items: start; padding: 10px 12px; border-radius: 14px; background: var(--d-field); cursor: pointer; min-height: 44px; }
-.ui-d4 .d4-mg-pick[data-on="true"] { background: var(--d-selected); }
-.ui-d4 .d4-mg-cell, .ui-d4 .d4-mg-same { padding: 8px 12px; border-radius: 12px; background: var(--d-field); overflow-wrap: anywhere; }
-.ui-d4 .d4-mg-cell[data-on="true"] { background: var(--d-selected); }
-.ui-d4 .d4-mg-sum { display: grid; gap: 2px; padding: 12px; border-radius: 14px; background: var(--d-selected); }
-.ui-d4 .d4-mg-act { display: flex; justify-content: flex-end; }
-@media (max-width: 760px) { .ui-d4 .d4-mg-grid { grid-template-columns: 90px repeat(2, minmax(0, 1fr)) !important; } }
+.ui-d4 .d4-mg { display: grid; gap: 16px; min-width: 0; }
+.ui-d4 .d4-mg + .d4-mg { margin-top: 12px; padding-top: 24px; border-top: 1px solid var(--d-divider); }
+.ui-d4 .d4-mg-h, .ui-d4 .d4-mg-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font: var(--d-type-body); overflow-wrap: anywhere; }
+.ui-d4 .d4-mg-note { color: var(--muted-foreground); }
+.ui-d4 .d4-mg-heads, .ui-d4 .d4-mg-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; }
+.ui-d4 .d4-mg[data-many] .d4-mg-heads, .ui-d4 .d4-mg[data-many] .d4-mg-opts { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.ui-d4 .d4-mg-id { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 12px; min-width: 0; padding: 14px; border-radius: 16px; background: var(--d-work); }
+.ui-d4 .d4-mg-idt { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.ui-d4 .d4-mg-id > .d4-btn { grid-column: 1 / -1; justify-self: start; }
+.ui-d4 .d4-mg-row { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.ui-d4 .d4-mg-row > legend { padding: 0; margin-bottom: 8px; }
+.ui-d4 .d4-mg-same { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; margin: 0; padding: 10px 14px; border-radius: 16px; background: var(--d-field); font: var(--d-type-body); overflow-wrap: anywhere; }
+.ui-d4 .d4-mg-same > svg { flex: none; width: 16px; height: 16px; color: var(--status-success-fg); }
+.ui-d4 .d4-mg-opt { display: flex; align-items: flex-start; gap: 12px; min-width: 0; min-height: 48px; padding: 12px 14px; border-radius: 16px; background: var(--d-field); cursor: not-allowed; }
+.ui-d4 .d4-mg-opt > input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--primary); }
+.ui-d4 .d4-mg-optm { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; font: 500 0.875rem/1.25rem var(--font-sans); }
+@media (max-width: 760px) {
+  .ui-d4 .d4-mg-heads, .ui-d4 .d4-mg-opts { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-mg-id > .d4-btn { min-height: 44px; }
+}
 
 /* ═══ Tabela de Contatos: nome quebra linha em vez de cortar (protótipo .b-cell-title) ═══ */
 .ui-d4 .d4-row-more { display: flex; justify-content: flex-end; }
 
 
+/* Fim da lista: colunas que ainda não recebem dado. */
+.ui-d4 .d4-pend-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 12px 0 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+
 /* ═══ Lista (Contatos e Empresas): cartão por linha como a tabela do protótipo (.table / .b-tbl) ═══ */
 /* Protótipo: cabeçalho de 42px a 16px da barra (68 em 1440), 1ª linha colada nele (110), 8px entre linhas. */
-.ui-d4 .d4-ct-list { --d4-ct-pad: 16px; gap: 0; margin-top: 2px; }
+.ui-d4 .d4-ct-list { --d4-ct-pad: 16px; display: flex; flex-direction: column; gap: 0; min-width: 0; margin: 2px 0 0; padding: 0; list-style: none; }
 .ui-d4 .d4-ct-list > * + * { margin-top: 8px; }
 .ui-d4 .d4-ct-list > :first-child + * { margin-top: 0; }
 .ui-d4 .d4-ct-list > :first-child { position: relative; gap: 0; padding: 0; min-height: 42px; border: 0; background: transparent; box-shadow: none; }
@@ -117,6 +144,7 @@
 /* seleção: caixa só no hover/foco ou com seleção; sem coluna dedicada */
 .ui-d4 .d4-ct-check { display: block; width: 100%; min-width: 0; padding: 0; }
 .ui-d4 .d4-ct-check > * { position: absolute; left: 24px; top: 50%; transform: translateY(-50%); z-index: 2; opacity: 0; }
+.ui-d4 .d4-ct-list [data-d4-part="list-row"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
 .ui-d4 .d4-ct-list [data-d4-part="list-row"]:hover > .d4-ct-check > *,
 .ui-d4 .d4-ct-list [data-d4-part="list-row"]:focus-within > .d4-ct-check > *,
 .ui-d4 .d4-ct-list [data-d4-part="list-row"][data-selected] > .d4-ct-check > *,
@@ -157,6 +185,8 @@
 }
 .ui-d4 .d4-ct-list .d4-list-contact > .d4-list-deal { flex: 1 1 0; min-width: 0; }
 .ui-d4 .d4-ct-list .d4-list-contact > .d4-avatar { flex: none; }
+/* Empresas: quadrado de 40 px na lista (protótipo), também no celular. */
+.ui-d4 .d4-ct-list .d4-avatar[data-shape="square"], .ui-d4 .d4-mct .d4-avatar[data-shape="square"] { width: 40px; height: 40px; font-size: 1rem; }
 .ui-d4 .d4-ct-list [aria-label="Redimensionar coluna"] { display: none; }
 .ui-d4 .d4-ct-list > :first-child > *, .ui-d4 .d4-ct-list > :first-child > *::before, .ui-d4 .d4-ct-list > :first-child > *::after { border: 0; box-shadow: none; }
 
@@ -171,7 +201,11 @@
 .ui-d4 .d4-mct-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font: 600 0.875rem/1.25rem var(--font-sans); color: var(--foreground); }
 .ui-d4 .d4-mct-t > .d4-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-mct-r { text-align: right; }
+.ui-d4 .d4-mct-n { color: var(--foreground); font: 400 0.875rem/1.25rem var(--font-sans); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-mct-row > .d4-btn { width: 44px; height: 44px; }
+/* Empresas: mais uma coluna (Negócios), com as mesmas medidas no cabeçalho e nas linhas */
+.ui-d4 .d4-mct-co > .d4-mct-head, .ui-d4 .d4-mct-co .d4-mct-row { grid-template-columns: 44px minmax(0, 1fr) 58px 60px 44px; gap: 0 4px; }
+@media (max-width: 380px) { .ui-d4 .d4-mct-co .d4-avatar { display: none; } }
 
 /* ═══ Cabeçalho no celular (protótipo): título + resumo, Importar/Novo contato lado a lado (48px), busca ═══ */
 @media (min-width: 761px) { .ui-d4 .d4-ph-sub:has(.d4-ct-sub) { display: none; } }
@@ -219,7 +253,25 @@
 }
 
 /* Cartão de empresa: avatar de 48px (protótipo .avatar-lg), não os 56px do avatar grande genérico. */
-.ui-d4 .d4-co-top .d4-avatar { width: 48px; height: 48px; font-size: 1.125rem; }
+.ui-d4 .d4-ec-top .d4-avatar { width: 48px; height: 48px; font-size: 1.125rem; }
 
 /* Excluir contato: o que não é apagado, abaixo da lista vermelha */
 .ui-d4 .d4-ct-kept { margin: 0; color: var(--muted-foreground); font: var(--d-type-body); }
+
+/* Menu ⋯ da ficha: "Arquivar" desligado parece desligado (texto apagado, sem realce ao passar). */
+.ui-d4 .d4-menu-item.d4-ct-off, .ui-d4 .d4-menu-item.d4-ct-off:hover { background: transparent; color: var(--muted-foreground); cursor: not-allowed; }
+.ui-d4 .d4-menu-item.d4-ct-off > svg { opacity: 0.6; }
+.ui-d4 .d4-ct-offt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+
+/* ═══ Celular: campos com 16px (abaixo disso o iPhone aproxima a tela ao tocar) ═══ */
+@media (max-width: 760px) {
+  .ui-d4 .d4-scr-under .d4-search > input, .ui-d4 .d4-fld-16.d4-fld-16, .ui-d4 .d4-cf input, .ui-d4 .d4-cf [role="combobox"] { font-size: 1rem; }
+}
+
+/* ═══ Importar: ícone de 20px (protótipo `.ic` no botão do topo) ═══ */
+.ui-d4 .d4-btn[data-d4-import] > svg { width: var(--d-icon); height: var(--d-icon); }
+
+/* celular: campo de nota da ficha com letra de 16 px (o iPhone amplia a tela abaixo disso) */
+@media (max-width: 760px) {
+  .ui-d4 .d4-ct-note > .d4-ct-note-input { font-size: 1rem; }
+}

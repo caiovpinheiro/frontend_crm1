@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   IconChevronDown,
@@ -13,58 +12,26 @@ import {
   IconPlus,
   IconTrash,
 } from "@tabler/icons-react";
-import { toast } from "sonner";
 
-import { D4Field, D4Input, D4Menu, D4SaveBar, D4Select, D4SettingsCard, D4State, D4Switch } from "@/components/crm/d4";
+import { D4Field, D4Input, D4Menu, D4Select, D4SettingsCard, D4State, D4Switch } from "@/components/crm/d4";
 import type { D4MenuItem } from "@/components/crm/d4";
 import { D4CfgRefresh, pendingTitle } from "@/components/crm/d4/d4-config-j2";
-import { useConfirm } from "@/components/ui/confirm-dialog";
-import { useLeaveGuard } from "@/features/settings/use-leave-guard";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { usePipelines } from "@/features/pipeline-v2/hooks";
-import { apiUrl } from "@/lib/api";
 
 import { useLostStageReasons, type PipelineLossMeta } from "./lost-stage-reasons";
 
 const USES_PENDING = pendingTitle("a API ainda não conta os negócios perdidos por motivo");
 const SECTION = "Motivos de perda";
 
-type DraftItem = { key: string; id: string | null; label: string };
-type Draft = { required: boolean; allowOther: boolean; list: DraftItem[] };
-
 function plural(n: number, one: string, many: string) {
   return `${n.toLocaleString("pt-BR")} ${n === 1 ? one : many}`;
-}
-const norm = (v: string) => v.trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-function fromMeta(m: PipelineLossMeta): Draft {
-  return {
-    required: Boolean(m.lossReasonRequired),
-    allowOther: m.lossReasonAllowOther !== false,
-    // a prévia (e uma API antiga) pode mandar o funil sem `reasons`
-    list: (Array.isArray(m.reasons) ? m.reasons : []).map((r) => ({ key: r.id, id: r.id, label: r.label })),
-  };
-}
-function sameDraft(a: Draft, b: Draft) {
-  return (
-    a.required === b.required &&
-    a.allowOther === b.allowOther &&
-    a.list.length === b.list.length &&
-    a.list.every((x, i) => x.id === b.list[i].id && x.label.trim() === b.list[i].label.trim())
-  );
-}
-
-async function jsonOrThrow(res: Response, fallback: string) {
-  if (!res.ok) {
-    const err = (await res.json().catch(() => ({}))) as { message?: string };
-    throw new Error(err.message || fallback);
-  }
-  return res.json();
 }
 
 /**
  * Tela Motivos de perda na nova interface (protótipo d4-s2.js · lossHtml, #/settings/motivos-de-perda).
  * Única diferença do protótipo: o seletor de funil no cabeçalho do cartão, porque o CRM guarda os motivos
- * por funil. Edita num rascunho e grava pela barra "Alterações não salvas", como o protótipo.
+ * por funil. Cada mudança grava na hora, com as mesmas chamadas da interface atual (`useLostStageReasons`).
  */
 export function LossReasonsScreenD4() {
   const router = useRouter();
@@ -130,131 +97,54 @@ function LossReasonsCard({
   pipelines: { id: string; name: string; isDefault: boolean }[];
   onPick: (id: string) => void;
 }) {
-  const { confirm, dialog } = useConfirm();
-  const { metaQuery, meta } = useLostStageReasons(pipelineId);
-  const qc = useQueryClient();
-  const [draft, setDraft] = React.useState<Draft | null>(null);
-  const [base, setBase] = React.useState<PipelineLossMeta | null>(null);
+  const { qc, metaQuery, meta, active, allowOther, reasons, saveMut, createMut, renameMut } = useLostStageReasons(pipelineId);
   const [newText, setNewText] = React.useState("");
-  const [err, setErr] = React.useState("");
   const [over, setOver] = React.useState<number | null>(null);
   const [dragFrom, setDragFrom] = React.useState<number | null>(null);
   const [say, setSay] = React.useState("");
-  const [saving, setSaving] = React.useState(false);
+  const adding = React.useRef(false);
   const listRef = React.useRef<HTMLOListElement>(null);
-  const newId = React.useId();
 
-  // Rascunho nasce dos dados do servidor e volta a eles quando chegam dados novos sem alteração pendente.
-  if (meta && meta !== base) {
-    setBase(meta);
-    if (!draft || sameDraft(draft, fromMeta(base ?? meta))) setDraft(fromMeta(meta));
-  }
-  const saved = meta ? fromMeta(meta) : null;
-  const dirty = Boolean(draft && saved && !sameDraft(draft, saved));
-  const leave = useLeaveGuard(dirty, SECTION);
-
-  async function pickPipeline(id: string) {
-    if (id === pipelineId) return;
-    if (dirty) {
-      const ok = await confirm({
-        title: "Trocar de funil sem salvar?",
-        description: `As alterações em ${SECTION} deste funil ainda não foram salvas e serão perdidas.`,
-        confirmLabel: "Descartar e trocar",
-        cancelLabel: "Continuar editando",
-        destructive: true,
-      });
-      if (!ok) return;
-    }
-    onPick(id);
-  }
-
-  const list = draft?.list ?? [];
-  const invalid = list.some((r) => !r.label.trim());
-  const patch = (fn: (d: Draft) => Draft) => setDraft((d) => (d ? fn(d) : d));
+  // a prévia (e uma API antiga) pode mandar o funil sem `reasons`
+  const list = Array.isArray(reasons) ? reasons : [];
 
   function move(from: number, to: number, focus = false) {
-    if (to < 0 || to >= list.length || from === to) return;
+    if (!meta || !active || to < 0 || to >= list.length || from === to) return;
     const next = [...list];
     const [moved] = next.splice(from, 1);
     next.splice(to, 0, moved);
-    patch((d) => ({ ...d, list: next }));
+    qc.setQueryData<PipelineLossMeta>(["pipeline-loss-reasons", pipelineId], {
+      ...meta,
+      reasons: next.map((r, i) => ({ ...r, position: i })),
+    });
+    saveMut.mutate({ reasonIds: next.map((r) => r.id) });
     setSay(`${moved.label}: posição ${to + 1} de ${next.length}.`);
     if (focus) requestAnimationFrame(() => (listRef.current?.children[to] as HTMLElement | undefined)?.focus());
   }
 
-  function add(e: React.FormEvent) {
-    e.preventDefault();
+  function add() {
     const v = newText.trim();
-    const msg = !v ? "Escreva o motivo." : list.some((r) => norm(r.label) === norm(v)) ? "Este motivo já está na lista." : "";
-    setErr(msg);
-    if (msg) {
-      document.getElementById(newId)?.focus();
-      return;
-    }
-    patch((d) => ({ ...d, list: [...d.list, { key: `new-${Date.now()}`, id: null, label: v }] }));
-    setNewText("");
-    setSay(`Motivo ${v} adicionado ao fim da lista.`);
-  }
-
-  async function save() {
-    if (!draft || !saved || saving || invalid) return;
-    setSaving(true);
-    try {
-      const byId = new Map(saved.list.map((r) => [r.id, r.label]));
-      const ids: string[] = [];
-      for (const r of draft.list) {
-        const label = r.label.trim();
-        if (!r.id) {
-          const created = (await jsonOrThrow(
-            await fetch(apiUrl("/api/settings/loss-reasons"), {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ label }),
-            }),
-            "Não foi possível adicionar o motivo",
-          )) as { id: string };
-          ids.push(created.id);
-        } else {
-          if (byId.get(r.id)?.trim() !== label) {
-            await jsonOrThrow(
-              await fetch(apiUrl(`/api/settings/loss-reasons/${r.id}`), {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ label }),
-              }),
-              "Não foi possível renomear o motivo",
-            );
-          }
-          ids.push(r.id);
-        }
-      }
-      const data = (await jsonOrThrow(
-        await fetch(apiUrl(`/api/pipelines/${pipelineId}/loss-reasons`), {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ lossReasonRequired: draft.required, lossReasonAllowOther: draft.allowOther, reasonIds: ids }),
-        }),
-        "Erro ao salvar",
-      )) as PipelineLossMeta;
-      setDraft(fromMeta(data));
-      qc.setQueryData(["pipeline-loss-reasons", pipelineId], data);
-      void qc.invalidateQueries({ queryKey: ["loss-reasons"] });
-      toast.success("Motivos de perda salvos");
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha ao salvar");
-      void qc.invalidateQueries({ queryKey: ["pipeline-loss-reasons", pipelineId] });
-    } finally {
-      setSaving(false);
-    }
+    // sair do campo clicando em "Adicionar" chama duas vezes seguidas
+    if (!v || adding.current || createMut.isPending) return;
+    adding.current = true;
+    createMut.mutate(v, {
+      onSettled: () => {
+        adding.current = false;
+      },
+      onSuccess: () => {
+        setNewText("");
+        setSay(`Motivo ${v} adicionado ao fim da lista.`);
+      },
+    });
   }
 
   const menu: D4MenuItem[] = [
     {
       label: "Aceitar motivo fora da lista",
-      description: draft?.required ? "A equipe pode escrever outro motivo" : "Ligue Exigir motivo primeiro",
-      checked: Boolean(draft?.allowOther),
-      disabled: !draft?.required,
-      onSelect: () => patch((d) => ({ ...d, allowOther: !d.allowOther })),
+      description: active ? "A equipe pode escrever outro motivo" : "Ligue Exigir motivo primeiro",
+      checked: allowOther,
+      disabled: !active || saveMut.isPending,
+      onSelect: () => saveMut.mutate({ lossReasonAllowOther: !allowOther }),
     },
   ];
   const actions = (
@@ -265,14 +155,16 @@ function LossReasonsCard({
         aria-label="Funil"
         className="d4-j2-pipesel"
         value={pipelineId}
-        onValueChange={(v: string) => void pickPipeline(v)}
+        onValueChange={(v: string) => {
+          if (v !== pipelineId) onPick(v);
+        }}
         options={pipelines.map((p) => ({ value: p.id, label: p.name, description: p.isDefault ? "Padrão" : undefined }))}
       />
       <D4Menu label="Mais opções dos motivos" menuLabel="Opções dos motivos" icon={IconDots} align="end" items={menu} />
     </>
   );
 
-  if (metaQuery.isLoading || !draft)
+  if (metaQuery.isLoading || !meta)
     return (
       <D4SettingsCard className="d4-j2-losscard" icon={IconCircleX} title={SECTION} meta="Carregando…" actions={actions}>
         {metaQuery.isError ? (
@@ -294,186 +186,199 @@ function LossReasonsCard({
       </D4SettingsCard>
     );
 
-
   return (
-    <>
-      <D4SettingsCard
-        className="d4-j2-losscard"
-        icon={IconCircleX}
-        title={SECTION}
-        meta={
-          <>
-            {plural(list.length, "motivo", "motivos")} ·{" "}
-            <span title={pendingTitle("a API ainda não conta os negócios perdidos classificados")}>Dado pendente</span>
-          </>
-        }
-        actions={actions}
-        foot={<p className="d4-j2-lossfoot">A ordem daqui é a que aparece ao marcar um negócio como perdido. Coloque os mais comuns no topo.</p>}
-      >
-        <div className="d4-j2-loss">
-          <div className="d4-j2-setrow">
-            <D4Switch
-              checked={draft.required}
-              onCheckedChange={(v) => patch((d) => ({ ...d, required: v }))}
-              label="Exigir motivo ao marcar como perdido"
-              description="Sem isso, o relatório de perdas fica incompleto."
-            />
-          </div>
+    <D4SettingsCard
+      className="d4-j2-losscard"
+      icon={IconCircleX}
+      title={SECTION}
+      meta={
+        <>
+          {plural(list.length, "motivo", "motivos")} · Uso de cada motivo{" "}
+          <D4PendingBadge title={USES_PENDING} className="d4-o2-pend" />
+        </>
+      }
+      actions={actions}
+      foot={<p className="d4-j2-lossfoot">A ordem daqui é a que aparece ao marcar um negócio como perdido. Coloque os mais comuns no topo.</p>}
+    >
+      <div className="d4-j2-loss">
+        <div className="d4-j2-setrow">
+          <D4Switch
+            checked={active}
+            disabled={saveMut.isPending}
+            onCheckedChange={(v) => saveMut.mutate({ lossReasonRequired: v })}
+            label="Exigir motivo ao marcar como perdido"
+            description="Sem isso, o relatório de perdas fica incompleto."
+          />
+        </div>
 
-          {list.length ? (
-            <>
-              <ol ref={listRef} className="d4-j2-sort" aria-label="Motivos de perda, na ordem em que aparecem">
-                {list.map((r, i) => (
-                  <li
-                    key={r.key}
-                    className="d4-j2-sitem d4-j2-lossi"
-                    tabIndex={0}
-                    data-over={over === i ? "" : undefined}
-                    data-dragging={dragFrom === i ? "" : undefined}
-                    aria-label={`${r.label}, posição ${i + 1} de ${list.length}. Alt e seta para cima ou para baixo muda a ordem.`}
-                    onKeyDown={(e) => {
-                      if (e.target !== e.currentTarget || !e.altKey) return;
-                      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                        e.preventDefault();
-                        move(i, e.key === "ArrowUp" ? i - 1 : i + 1, true);
-                      }
-                    }}
-                    onDragOver={(e) => {
-                      if (dragFrom === null) return;
+        {list.length ? (
+          <>
+            <ol ref={listRef} className="d4-j2-sort" data-d4-off={active ? undefined : ""} aria-label="Motivos de perda, na ordem em que aparecem">
+              {list.map((r, i) => (
+                <li
+                  key={r.id}
+                  className="d4-j2-sitem d4-j2-lossi"
+                  tabIndex={0}
+                  data-over={over === i ? "" : undefined}
+                  data-dragging={dragFrom === i ? "" : undefined}
+                  aria-label={`${r.label}, posição ${i + 1} de ${list.length}. Alt e seta para cima ou para baixo muda a ordem.`}
+                  onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget || !e.altKey) return;
+                    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
                       e.preventDefault();
-                      if (over !== i) setOver(i);
+                      move(i, e.key === "ArrowUp" ? i - 1 : i + 1, true);
+                    }
+                  }}
+                  onDragOver={(e) => {
+                    if (dragFrom === null) return;
+                    e.preventDefault();
+                    if (over !== i) setOver(i);
+                  }}
+                  onDragLeave={() => setOver((o) => (o === i ? null : o))}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (dragFrom !== null) move(dragFrom, i);
+                    setOver(null);
+                    setDragFrom(null);
+                  }}
+                >
+                  <span
+                    className="d4-j2-grip"
+                    draggable={active}
+                    aria-hidden
+                    title="Arraste para reordenar"
+                    onDragStart={(e) => {
+                      e.dataTransfer.effectAllowed = "move";
+                      e.dataTransfer.setData("text/plain", r.id);
+                      setDragFrom(i);
                     }}
-                    onDragLeave={() => setOver((o) => (o === i ? null : o))}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      if (dragFrom !== null) move(dragFrom, i);
-                      setOver(null);
+                    onDragEnd={() => {
                       setDragFrom(null);
+                      setOver(null);
                     }}
                   >
-                    <span
-                      className="d4-j2-grip"
-                      draggable
-                      aria-hidden
-                      title="Arraste para reordenar"
-                      onDragStart={(e) => {
-                        e.dataTransfer.effectAllowed = "move";
-                        e.dataTransfer.setData("text/plain", r.key);
-                        setDragFrom(i);
-                      }}
-                      onDragEnd={() => {
-                        setDragFrom(null);
-                        setOver(null);
+                    <IconGripVertical />
+                  </span>
+                  <span className="d4-j2-pos" aria-hidden>
+                    {i + 1}
+                  </span>
+                  <span className="d4-j2-lossname">
+                    <label className="sr-only" htmlFor={`d4-loss-${r.id}`}>
+                      Nome do motivo {i + 1}
+                    </label>
+                    <ReasonName
+                      id={`d4-loss-${r.id}`}
+                      value={r.label}
+                      disabled={!active}
+                      onSave={(label) => renameMut.mutate({ id: r.id, label })}
+                    />
+                  </span>
+                  <span className="d4-j2-use">
+                    <span className="d4-j2-pending">—</span>
+                    <span className="d4-progress" aria-hidden>
+                      <span style={{ width: 0 }} />
+                    </span>
+                  </span>
+                  <span className="d4-j2-sact">
+                    <button type="button" className="d4-btn" data-variant="icon" aria-label={`Mover ${r.label} para cima`} disabled={!active || i === 0} onClick={() => move(i, i - 1)}>
+                      <IconChevronUp aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      className="d4-btn"
+                      data-variant="icon"
+                      aria-label={`Mover ${r.label} para baixo`}
+                      disabled={!active || i === list.length - 1}
+                      onClick={() => move(i, i + 1)}
+                    >
+                      <IconChevronDown aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      className="d4-btn"
+                      data-variant="icon"
+                      aria-label={`Excluir motivo ${r.label}`}
+                      disabled={!active}
+                      onClick={() => {
+                        saveMut.mutate({ reasonIds: list.filter((x) => x.id !== r.id).map((x) => x.id) });
+                        setSay(`Motivo ${r.label} excluído deste funil.`);
                       }}
                     >
-                      <IconGripVertical />
-                    </span>
-                    <span className="d4-j2-pos" aria-hidden>
-                      {i + 1}
-                    </span>
-                    <span className="d4-j2-lossname">
-                      <label className="sr-only" htmlFor={`d4-loss-${r.key}`}>
-                        Nome do motivo {i + 1}
-                      </label>
-                      <input
-                        id={`d4-loss-${r.key}`}
-                        className="d4-fld-ctl"
-                        value={r.label}
-                        maxLength={60}
-                        aria-invalid={!r.label.trim() || undefined}
-                        onChange={(e) => {
-                          const v = e.target.value;
-                          patch((d) => ({ ...d, list: d.list.map((x) => (x.key === r.key ? { ...x, label: v } : x)) }));
-                        }}
-                      />
-                    </span>
-                    <span className="d4-j2-use">
-                      <span className="d4-j2-pending" title={USES_PENDING}>
-                        {r.id ? "Dado pendente" : "Ainda sem uso"}
-                      </span>
-                      <span className="d4-progress" aria-hidden>
-                        <span style={{ width: 0 }} />
-                      </span>
-                    </span>
-                    <span className="d4-j2-sact">
-                      <button type="button" className="d4-btn" data-variant="icon" aria-label={`Mover ${r.label} para cima`} disabled={i === 0} onClick={() => move(i, i - 1)}>
-                        <IconChevronUp aria-hidden />
-                      </button>
-                      <button
-                        type="button"
-                        className="d4-btn"
-                        data-variant="icon"
-                        aria-label={`Mover ${r.label} para baixo`}
-                        disabled={i === list.length - 1}
-                        onClick={() => move(i, i + 1)}
-                      >
-                        <IconChevronDown aria-hidden />
-                      </button>
-                      <button
-                        type="button"
-                        className="d4-btn"
-                        data-variant="icon"
-                        aria-label={`Excluir motivo ${r.label}`}
-                        onClick={() => {
-                          patch((d) => ({ ...d, list: d.list.filter((x) => x.key !== r.key) }));
-                          setSay(`Motivo ${r.label} excluído deste funil.`);
-                        }}
-                      >
-                        <IconTrash aria-hidden />
-                      </button>
-                    </span>
-                  </li>
-                ))}
-              </ol>
-              <p className="d4-j2-kbdhint">
-                <IconKeyboard aria-hidden />
-                Arraste pela alça ou use <kbd className="d4-ix-kbd">Alt</kbd> + <kbd className="d4-ix-kbd">↑</kbd> <kbd className="d4-ix-kbd">↓</kbd> com o motivo em foco.
-              </p>
-            </>
-          ) : (
-            <D4State
-              kind="empty"
-              icon={IconCircleX}
-              title="Nenhum motivo de perda"
-              text="Sem motivos, a equipe marca o negócio como perdido sem explicar por quê e o relatório fica vazio."
-              headingLevel={3}
+                      <IconTrash aria-hidden />
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <p className="d4-j2-kbdhint">
+              <IconKeyboard aria-hidden />
+              Arraste pela alça ou use <kbd className="d4-ix-kbd">Alt</kbd> + <kbd className="d4-ix-kbd">↑</kbd> <kbd className="d4-ix-kbd">↓</kbd> com o motivo em foco.
+            </p>
+          </>
+        ) : (
+          <D4State
+            kind="empty"
+            icon={IconCircleX}
+            title="Nenhum motivo de perda"
+            text="Sem motivos, a equipe marca o negócio como perdido sem explicar por quê e o relatório fica vazio."
+            headingLevel={3}
+          />
+        )}
+
+        <form
+          className="d4-j2-lossadd"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            add();
+          }}
+        >
+          <D4Field label="Novo motivo">
+            <D4Input
+              value={newText}
+              disabled={!active || createMut.isPending}
+              placeholder="Ex.: Projeto adiado"
+              autoComplete="off"
+              onChange={(e) => setNewText(e.target.value)}
+              onBlur={add}
             />
-          )}
+          </D4Field>
+          <button type="submit" className="d4-btn" disabled={!active || createMut.isPending}>
+            <IconPlus aria-hidden />
+            Adicionar
+          </button>
+        </form>
+        <p className="sr-only" role="status" aria-live="polite">
+          {say}
+        </p>
+      </div>
+    </D4SettingsCard>
+  );
+}
 
-          <form className="d4-j2-lossadd" onSubmit={add} noValidate>
-            <D4Field label="Novo motivo" error={err || undefined} id={newId}>
-              <D4Input
-                value={newText}
-                maxLength={60}
-                placeholder="Ex.: Projeto adiado"
-                autoComplete="off"
-                onChange={(e) => {
-                  setNewText(e.target.value);
-                  if (err) setErr("");
-                }}
-              />
-            </D4Field>
-            <button type="submit" className="d4-btn">
-              <IconPlus aria-hidden />
-              Adicionar
-            </button>
-          </form>
-          <p className="sr-only" role="status" aria-live="polite">
-            {say}
-          </p>
-        </div>
-      </D4SettingsCard>
-
-      {dirty ? (
-        <D4SaveBar
-          saving={saving}
-          blockedReason={invalid ? "Dê um nome a todos os motivos antes de salvar" : undefined}
-          onSave={() => void save()}
-          onDiscard={() => saved && setDraft(saved)}
-        />
-      ) : null}
-      {dialog}
-      {leave}
-    </>
+/** Nome do motivo: grava ao sair do campo ou no Enter; vazio volta ao nome anterior. */
+function ReasonName({ id, value, disabled, onSave }: { id: string; value: string; disabled: boolean; onSave: (label: string) => void }) {
+  const [draft, setDraft] = React.useState(value);
+  const [base, setBase] = React.useState(value);
+  if (base !== value) {
+    setBase(value);
+    setDraft(value);
+  }
+  return (
+    <input
+      id={id}
+      className="d4-fld-ctl"
+      value={draft}
+      disabled={disabled}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={() => {
+        const t = draft.trim();
+        if (t && t !== value) onSave(t);
+        else setDraft(value);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.currentTarget.blur();
+      }}
+    />
   );
 }

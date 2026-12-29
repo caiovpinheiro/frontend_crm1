@@ -2722,12 +2722,15 @@ function StepStart({
               ao lado, não precisa escolher.
             </p>
           )}
+          {d4 && channelIds.length > 0 ? (
+            <p className="d4-ag-hint">Só as conversas destes números chegam direto a ele. Para testar aqui ao lado, não precisa de número.</p>
+          ) : null}
         </Field>
         <Field label="Fase de teste: responder só para estes números" hint="Deixe vazio para atender todo mundo.">
           <ChipInput
             values={allowedPhoneNumbers.map(String)}
             onChange={(v) => onChange("allowedPhoneNumbers", v)}
-            placeholder="11999999999"
+            placeholder={d4 ? "Ex.: +55 31 99999-0000" : "11999999999"}
           />
         </Field>
       </SectionCard>
@@ -4479,7 +4482,7 @@ function StepMaterials({
               rows={items.map((d) => ({
                 id: d.id,
                 title: d.title,
-                meta: `${formatFileSize(d.sizeBytes)} · enviado em ${formatDate(d.createdAt)}`,
+                meta: `${formatFileSize(d.sizeBytes).replace(".", ",")} · enviado em ${formatDate(d.createdAt)}`,
                 status: d.status,
                 chunks: d.chunkCount ?? 0,
                 error: d.errorMessage,
@@ -9010,8 +9013,8 @@ function SpendingCapCard({
   /** Modelo escolhido: avisa quando o preço é desconhecido ou informado pela organização. */
   model?: CatalogModelOption;
 }) {
-  const costNotice = modelCostNotice(model);
   const d4 = useAgentFormD4();
+  const costNotice = modelCostNotice(model, d4);
   const cap = (getPath(config, "costCap", null) as { maxUsdPerDay?: number; maxUsdPerMonth?: number } | null) ?? null;
   const tokens = Number(getPath(config, "dailyTokenCap", 0) ?? 0);
   const setCap = (key: "maxUsdPerDay" | "maxUsdPerMonth", raw: string) => {

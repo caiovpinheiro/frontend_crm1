@@ -150,14 +150,7 @@ function ScheduleDialogBody({
   const d4 = useUiD4Active();
   const ids = useId();
   const [content, setContent] = useState(initialContent ?? "");
-  // D4: começa em amanhã, 09:00 (o horário do "Agendar mensagem" do protótipo).
-  const [scheduledAt, setScheduledAt] = useState(() => {
-    if (!d4) return "";
-    const t = new Date();
-    t.setDate(t.getDate() + 1);
-    t.setHours(9, 0, 0, 0);
-    return toDateTimeLocalValue(t);
-  });
+  const [scheduledAt, setScheduledAt] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [useFallback, setUseFallback] = useState(false);
   const [fallbackTemplate, setFallbackTemplate] =
@@ -216,7 +209,8 @@ function ScheduleDialogBody({
   const canSubmit =
     !mutation.isPending &&
     (!!content.trim() || !!file) &&
-    !!scheduledAt &&
+    // Data e hora escolhidas (na D4 são dois campos: um só ainda não basta).
+    /^[^T]+T.+$/.test(scheduledAt) &&
     (!fallbackOn || !!fallbackTemplate);
 
   function handleSubmit(e: React.FormEvent) {
@@ -242,7 +236,7 @@ function ScheduleDialogBody({
   const fallbackId = `${ids}-fallback`;
 
   if (d4) {
-    // Protótipo: "Agendar mensagem" só existe como item de menu (agenda para amanhã, 09:00). A
+    // Protótipo: "Agendar mensagem" só existe como item de menu. Data e hora começam vazias. A
     // janela segue a irmã "Agendar reunião" (d4-c1.js `openMeeting`): cabeçalho com título e
     // "Com <contato>", aviso no topo, campos com rótulo, Data e Hora lado a lado, linha com
     // interruptor (c1-switch), dica e rodapé Cancelar + primário com ícone.
@@ -298,7 +292,7 @@ function ScheduleDialogBody({
                   value={datePart}
                   min={toDateTimeLocalValue(new Date()).slice(0, 10)}
                   aria-invalid={formError ? true : undefined}
-                  onChange={(e) => setWhen(e.target.value, timePart || "09:00")}
+                  onChange={(e) => setWhen(e.target.value, timePart)}
                 />
               </D4Field>
               <D4Field label="Hora" required>

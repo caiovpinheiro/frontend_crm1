@@ -65,6 +65,7 @@ import {
   TRIGGER_NODE_ID,
   type AutomationFlowSource,
 } from "@/lib/flow-automation-adapter"
+import { drawnRouteD4 } from "@/lib/flow-d4-labels"
 import { applyStatsToNodes, flowRunSummary } from "@/lib/flow-node-stats"
 import { STATS_PERIOD_OPTIONS, type StatsPeriod } from "@/lib/automation-stats-types"
 import {
@@ -127,10 +128,13 @@ function routeTypeFromHandle(
   nodes: Node<FlowNodeData>[],
   sourceId: string | null | undefined,
   sourceHandle: string | null | undefined,
+  /** Nova interface: cor do desenho (`drawnRouteD4`). Sem isso, o tipo guardado. */
+  drawn = false,
 ): RouteType {
   if (!sourceId) return "navigation"
   const node = nodes.find((n) => n.id === sourceId)
   const out = node?.data.outputs.find((o) => o.key === sourceHandle) ?? node?.data.outputs[0]
+  if (drawn) return drawnRouteD4(node?.data.stepType, out)
   return out?.kind ?? "navigation"
 }
 
@@ -150,7 +154,14 @@ function InnerEditor({ automationId }: { automationId: string }) {
     !d4 || automationActions(myPerms.data?.permissions, isManagerUp, myPerms.isFetched).edit
   const [direction, setDirection] = useState<LayoutDirection>("LR")
   const [showErrors, setShowErrors] = useState(true)
-  const [hovered, setHovered] = useState<string | null>(null)
+  const [hoveredNode, setHovered] = useState<string | null>(null)
+  const [previewing, setPreviewing] = useState(false)
+  // Com a prévia do WhatsApp aberta, nenhum bloco fica realçado (só na nova interface; na clássica nunca liga).
+  const hovered = previewing ? null : hoveredNode
+  const setPreviewOn = useCallback((open: boolean) => {
+    setPreviewing(open)
+    setHovered(null)
+  }, [])
   const [logsTarget, setLogsTarget] = useState<LogsTarget | null>(null)
   const [statsPeriod, setStatsPeriod] = useState<StatsPeriod>("all")
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
@@ -180,8 +191,8 @@ function InnerEditor({ automationId }: { automationId: string }) {
   const flowStore = useStoreApi()
 
   const logsContext = useMemo(
-    () => ({ openLogs: (t: LogsTarget) => setLogsTarget(t) }),
-    [],
+    () => ({ openLogs: (t: LogsTarget) => setLogsTarget(t), onPreview: d4 ? setPreviewOn : undefined }),
+    [d4, setPreviewOn],
   )
 
   const automation = useAutomation(automationId)
@@ -506,7 +517,7 @@ function InnerEditor({ automationId }: { automationId: string }) {
         const src = nodes.find((n) => n.id === e.source)
         const handleOk = src?.data.outputs.some((o) => o.key === e.sourceHandle)
         const sourceHandle = handleOk ? e.sourceHandle : (src?.data.outputs[0]?.key ?? e.sourceHandle)
-        const rt = routeTypeFromHandle(nodes, e.source, sourceHandle)
+        const rt = routeTypeFromHandle(nodes, e.source, sourceHandle, d4)
         const meta = ROUTE_META[rt]
         const touchesHover =
           hovered && (e.source === hovered || e.target === hovered)
@@ -658,7 +669,7 @@ function InnerEditor({ automationId }: { automationId: string }) {
     (_: unknown, params: { nodeId: string | null; handleId: string | null }) => {
       if (params.nodeId && params.handleId) {
         connectStartRef.current = { sourceId: params.nodeId, sourceHandle: params.handleId }
-        const rt = routeTypeFromHandle(nodes, params.nodeId, params.handleId)
+        const rt = routeTypeFromHandle(nodes, params.nodeId, params.handleId, d4)
         setConnectStroke(d4 ? ROUTE_COLOR_D4[rt] : ROUTE_META[rt].color)
       }
     },

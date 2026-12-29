@@ -82,9 +82,9 @@ describe("Respostas rápidas (D4)", () => {
     const box = screen.getByRole("combobox", { name: "Buscar resposta rápida", hidden: true });
     expect(box.getAttribute("placeholder")).toBe("Buscar por atalho ou texto");
     expect(screen.getByText("/tabela")).toBeTruthy();
-    // texto com as variáveis já preenchidas; sem categoria e sem "com anexo"
+    // texto com as variáveis já preenchidas, no grupo da categoria; sem "com anexo"
     expect(screen.getByText("Olá Dra. Helena Prado, segue a tabela.")).toBeTruthy();
-    expect(screen.queryByText("Vendas")).toBeNull();
+    expect(screen.getByRole("rowgroup", { name: "Vendas", hidden: true }).textContent).toContain("Tabela de preços");
     expect(screen.queryByText(/com anexo/)).toBeNull();
     expect(screen.getByRole("link", { name: "Editar /tabela", hidden: true }).getAttribute("href")).toBe(
       "/settings/message-models?tab=internal&edit=t1",
@@ -100,7 +100,7 @@ describe("Respostas rápidas (D4)", () => {
     const { onPick, onClose } = setup();
     await screen.findByText("Tabela de preços");
     const box = screen.getByRole("combobox", { name: "Buscar resposta rápida", hidden: true });
-    const opts = () => screen.getAllByRole("option", { hidden: true });
+    const opts = () => screen.getAllByRole("row", { hidden: true });
     expect(opts()[0].getAttribute("aria-selected")).toBe("true");
     fireEvent.keyDown(box, { key: "ArrowDown" });
     expect(opts()[1].getAttribute("aria-selected")).toBe("true");
@@ -118,9 +118,24 @@ describe("Respostas rápidas (D4)", () => {
     await screen.findByText("Tabela de preços");
     const box = screen.getByRole("combobox", { name: "Buscar resposta rápida", hidden: true });
     fireEvent.change(box, { target: { value: "/horario" } });
-    expect(screen.getAllByRole("option", { hidden: true })).toHaveLength(1);
+    expect(screen.getAllByRole("row", { hidden: true })).toHaveLength(1);
     fireEvent.change(box, { target: { value: "zzz" } });
     expect(screen.getByText("Nenhuma resposta para “zzz”.")).toBeTruthy();
+  });
+
+  // Produção (9d527c29, internal-template-picker-modal.tsx:241-262): grupos por categoria na ordem da
+  // lista, sem categoria = "Geral", e a busca também acha pela categoria.
+  it("agrupa por categoria, busca pela categoria e as setas seguem a ordem da tela", async () => {
+    setup({}, [TPL[1], TPL[0], TPL[2]]);
+    await screen.findByText("Tabela de preços");
+    const groups = () => screen.getAllByRole("rowgroup", { hidden: true }).map((g) => g.getAttribute("aria-label"));
+    expect(groups()).toEqual(["Geral", "Vendas"]);
+    const box = screen.getByRole("combobox", { name: "Buscar resposta rápida", hidden: true });
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    expect(box.getAttribute("aria-activedescendant")).toBe("d4-qr-t3");
+    fireEvent.change(box, { target: { value: "vendas" } });
+    expect(groups()).toEqual(["Vendas"]);
+    expect(screen.getAllByRole("row", { hidden: true })).toHaveLength(1);
   });
 
   it("vazio como o protótipo; sem gestão, criar/editar ficam desabilitados", async () => {

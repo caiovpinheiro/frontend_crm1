@@ -108,6 +108,20 @@ describe("ContactMobileCards", () => {
   });
 });
 
+describe("ContactMobileCards na nova interface", () => {
+  afterEach(() => document.documentElement.classList.remove("ui-d4"));
+
+  // Produção (9d527c29, contact-mobile-cards.tsx:71-76): WhatsApp em quem tem telefone.
+  it("selo do canal no avatar de quem tem telefone", () => {
+    document.documentElement.classList.add("ui-d4");
+    renderCards();
+    const [withPhone, noPhone] = screen.getAllByTestId("contact-mobile-card");
+    expect(withPhone!.className).toBe("d4-mct-row");
+    expect(withPhone!.querySelector('.d4-mct-main [data-d4-channel="whatsapp"]')).toBeTruthy();
+    expect(noPhone!.querySelector("[data-d4-channel]")).toBeNull();
+  });
+});
+
 describe("client-page de Contatos — layout do celular", () => {
   const source = readFileSync(
     resolve(process.cwd(), "src/app/(app)/contacts/client-page.tsx"),

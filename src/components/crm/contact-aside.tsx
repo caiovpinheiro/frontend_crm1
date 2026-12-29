@@ -13,11 +13,12 @@ import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import {
   D4Avatar,
   D4ChannelChip,
+  D4Menu,
   D4State,
   firstNameD4,
   formatBrlD4,
   formatCalendarDateD4,
-  formatDealHeaderCaptionD4,
+  formatDealStageCaptionD4,
   type D4MenuItem,
 } from "@/components/crm/d4"
 import {
@@ -52,6 +53,7 @@ import {
   IconChevronDown,
   IconChevronLeft,
   IconChevronRight,
+  IconDots,
   IconGripVertical,
   IconId,
   IconLayoutList,
@@ -80,9 +82,10 @@ import { resolveHighlight, SEVERITY_COLORS, type HighlightSeverity } from "@/lib
 import { InlineFieldEditor } from "@/components/crm/fields/inline-field-editor"
 import { InlineNativeEditor } from "@/components/crm/fields/inline-native-editor"
 import { TrackedInfoSection } from "@/components/crm/tracked-info-section"
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge"
 import { D4TrackedBlock } from "@/components/crm/d4/d4-tracked-block"
 import { formatPhoneDisplay } from "@/lib/phone"
-import { DealProductsSection } from "@/components/pipeline/deal-detail/sidebar"
+import { DealProductsSection, DealQuotasSection } from "@/components/pipeline/deal-detail/sidebar"
 import { DealCompaniesSection } from "@/components/pipeline/deal-detail/deal-companies-section"
 import { useSectionOrder } from "@/hooks/use-section-order"
 import { useFieldLayout } from "@/hooks/use-field-layout"
@@ -148,7 +151,7 @@ export interface ContactDetails {
     lostReason?: string | null
     origin?: string | null
     /** `winProbability`: probabilidade de ganho da etapa (GET /api/pipelines → stages[]). */
-    funnelSegments?: { id: string; name: string; color: string; position: number; winProbability?: number | null }[]
+    funnelSegments?: { id: string; name: string; color: string; position: number; isWon?: boolean; isLost?: boolean; winProbability?: number | null }[]
     stageDropdownSlot?: React.ReactNode
     /** Slot para renderizar o seletor de responsável abaixo das info do deal. */
     assigneeSlot?: React.ReactNode
@@ -165,9 +168,9 @@ export interface ContactDetails {
     menuSlot?: React.ReactNode
     /**
      * Nova interface (Inbox): ⋯ do cartão azul montado com "Trocar de negócio" (os outros
-     * negócios do contato). Com ele, os outros negócios saem da faixa escura acima do cartão.
+     * negócios do contato) e, no fim, os itens de `extra`. Com ele, os outros negócios saem da faixa escura acima do cartão.
      */
-    menuFor?: (switchTo: D4MenuItem[]) => React.ReactNode
+    menuFor?: (switchTo: D4MenuItem[], extra?: D4MenuItem[]) => React.ReactNode
     customFields?: { fieldId: string; label: string; value: string | null }[]
   }[]
   financialStatus?: "success" | "lead" | "enterprise"
@@ -751,6 +754,7 @@ function DealHeroAsideD4({
   onExpand,
   onClose,
   switchTo = [],
+  menuExtra,
 }: {
   deal: NonNullable<ContactDetails["deals"]>[number]
   /** Com 2+ negócios: os que não estão abertos ficam numa linha. */
@@ -759,6 +763,8 @@ function DealHeroAsideD4({
   onClose?: () => void
   /** Outros negócios do contato, para o "Trocar de negócio" do ⋯ (com `deal.menuFor`). */
   switchTo?: D4MenuItem[]
+  /** Itens da própria ficha no fim do ⋯ (ex.: "Visão compacta"). */
+  menuExtra?: D4MenuItem[]
 }) {
   const sorted = deal.funnelSegments
     ? [...deal.funnelSegments].sort((a, b) => a.position - b.position)
@@ -767,7 +773,8 @@ function DealHeroAsideD4({
   const status = (deal.status ?? "OPEN").toUpperCase()
   const stageLabel = deal.stageName ?? sorted[idx]?.name ?? "Sem etapa"
   const number = deal.number ?? null
-  const pipeline = deal.pipelineName ?? "Funil de vendas"
+  // Sem o nome do funil, "—" como nos outros dados ausentes da legenda; nunca um nome inventado.
+  const pipeline = deal.pipelineName?.trim() || "—"
 
   if (collapsed) {
     return (
@@ -790,11 +797,11 @@ function DealHeroAsideD4({
       stageIndex={idx}
       title={deal.title}
       caption={
-        sorted.length > 0 && idx >= 0
-          ? formatDealHeaderCaptionD4(number ?? "—", pipeline, idx + 1, sorted.length)
+        idx >= 0
+          ? formatDealStageCaptionD4(number ?? "—", pipeline, sorted, idx)
           : `${number != null ? `#${number} · ` : ""}${pipeline}`
       }
-      actions={deal.menuFor ? deal.menuFor(switchTo) : deal.menuSlot}
+      actions={deal.menuFor ? deal.menuFor(switchTo, menuExtra) : deal.menuSlot}
       onClose={onClose}
       stage={deal.stageDropdownSlot}
       stageLabel={stageLabel}
@@ -875,6 +882,8 @@ export function ContactAside({
   const [dealFieldsEditMode, setDealFieldsEditMode] = useState(false)
   const canEditContact = useCan("contact:edit")
   const canEditDeal = useCan("deal:edit")
+  // Cotas só existiam no Pipeline: na ficha da Inbox, só para quem pode abrir o Pipeline.
+  const canViewPipeline = useCan("pipeline:view")
 
   // Sem permissão, não deixa o modo edição preso ligado.
   useEffect(() => {
@@ -1077,8 +1086,14 @@ export function ContactAside({
   if (d4) {
     const dealsHidden = !!sectionHiddenMap["negocios"]
     const showDeals = deals.length > 0 && !dealsHidden
-    // O protótipo tem uma visão só (rótulo em cima, duas colunas); a compacta fica na interface atual.
-    const view: AsideViewMode = "focus"
+    // Foco (rótulo em cima, como o protótipo) ou compacta (uma linha por campo): a pessoa escolhe no ⋯ da ficha.
+    const view: AsideViewMode = viewMode
+    const viewItem: D4MenuItem = {
+      label: "Visão compacta",
+      icon: IconLayoutList,
+      checked: view === "compact",
+      onSelect: () => setViewMode(view === "compact" ? "focus" : "compact"),
+    }
     // Campos do negócio aberto que não estão marcados para o painel da Inbox: ficam em "Mais N campos".
     const panelFieldIds = new Set(resolvedDealPanelFields.map((f) => f.fieldId))
     const extraDealFields = (activeDeal?.customFields ?? []).filter((f) => !panelFieldIds.has(f.fieldId))
@@ -1144,9 +1159,14 @@ export function ContactAside({
           {activeDeal?.stageName ? <D4FichaRow label="Etapa">{activeDeal.stageName}</D4FichaRow> : null}
           {/* Protótipo: "Score de engajamento N de 100" com barra. A API não devolve essa nota
               (leadScore é outra conta e passa de 100): a barra fica vazia e desligada, com "Dado pendente". */}
-          <D4FichaRow label="Score de engajamento" wide empty>
+          <D4FichaRow
+            label="Score de engajamento"
+            badge={<D4PendingBadge title="O CRM ainda não calcula a nota de engajamento de 0 a 100." />}
+            wide
+            empty
+          >
             <span className="d4-ficha-score">
-              <span>Dado pendente</span>
+              <span>—</span>
               <span className="d4-ficha-meter" role="meter" aria-label="Score de engajamento" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} aria-valuetext="Dado pendente" data-off="">
                 <span />
               </span>
@@ -1254,7 +1274,7 @@ export function ContactAside({
         {contactConfigOpen && resolvedContactConfig ? (
           <div className="d4-ficha-config">{resolvedContactConfig}</div>
         ) : null}
-        <D4FichaFields label="Campos do contato">
+        <D4FichaFields view={view} label="Campos do contato">
           {contactNativeField("name", "Nome", contactNameValue)}
           {/* Origem (Contact.source): não usar contact.origin (fallback "—"). */}
           {contactNativeField("source", "Origem", contactSourceValue, { suggestionsFrom: "contact-sources" })}
@@ -1272,7 +1292,7 @@ export function ContactAside({
           ))}
         </D4FichaFields>
         {contactFieldGroups.map((g) => {
-          const list = <D4FichaFields>{g.fields.map(contactFieldRow)}</D4FichaFields>
+          const list = <D4FichaFields view={view}>{g.fields.map(contactFieldRow)}</D4FichaFields>
           if (!g.title) return <div key={g.id}>{list}</div>
           return (
             <CustomFieldGroupBlock
@@ -1291,17 +1311,27 @@ export function ContactAside({
 
     const productsSection = (dragHandleProps: D4FichaBlockProps["dragHandleProps"]) =>
       activeDeal ? (
-        <D4FichaBlock
-          title="Produtos"
-          icon={<IconPackage />}
-          meta={multiDeal && activeDeal.number != null ? <span>#{activeDeal.number}</span> : undefined}
-          open={productsSectionOpen}
-          onToggle={() => setProductsSectionOpen((v) => !v)}
-          dragHandleProps={dragHandleProps}
-        >
-          <DealProductsSection dealId={activeDeal.id} compact hideTitle />
+        <>
+          {(() => {
+            const block = {
+              meta: multiDeal && activeDeal.number != null ? <span>#{activeDeal.number}</span> : undefined,
+              open: productsSectionOpen,
+              onToggle: () => setProductsSectionOpen((v) => !v),
+              dragHandleProps,
+            }
+            // Recolhido não busca os produtos (como antes).
+            return productsSectionOpen ? (
+              <DealProductsSection dealId={activeDeal.id} compact d4Block={block} />
+            ) : (
+              <D4FichaBlock title="Produtos" icon={<IconPackage />} {...block}>
+                {null}
+              </D4FichaBlock>
+            )
+          })()}
+          {/* Protótipo (`ixDealAside`): Cotas / Descontos logo abaixo, como no Flow e na página do negócio. */}
+          {canViewPipeline ? <DealQuotasSection dealId={activeDeal.id} /> : null}
           <DealCompaniesSection dealId={activeDeal.id} compact />
-        </D4FichaBlock>
+        </>
       ) : null
 
     const dealFieldRow = (f: ResolvedDealField) => {
@@ -1395,7 +1425,7 @@ export function ContactAside({
       <D4FichaBlock
         title="Campos do negócio"
         icon={<IconForms />}
-        className="d4-ficha-cf"
+        className={activeDeal ? "d4-ficha-cf" : "d4-ficha-cf d4-ficha-cf-none"}
         meta={showDealInfo || activeDeal?.number == null ? undefined : <span>#{activeDeal.number}</span>}
         dragHandleProps={dragHandleProps}
         actions={
@@ -1415,7 +1445,7 @@ export function ContactAside({
         ) : null}
         <D4FichaMissingAlert labels={dealFieldsMissing} />
         {dealFieldGroups.map((g) => {
-          const list = <D4FichaFields>{g.fields.map(dealFieldRow)}</D4FichaFields>
+          const list = <D4FichaFields view={view}>{g.fields.map(dealFieldRow)}</D4FichaFields>
           if (!g.title) return <div key={g.id}>{list}</div>
           return (
             <CustomFieldGroupBlock
@@ -1431,7 +1461,7 @@ export function ContactAside({
         {extraDealFields.length > 0 ? (
           <>
             {dealFieldsMoreOpen ? (
-              <D4FichaFields id={dealMoreId} label="Outros campos do negócio">
+              <D4FichaFields view={view} id={dealMoreId} label="Outros campos do negócio">
                 {extraDealFields.map((f) => {
                   const empty = !f.value || f.value === PLACEHOLDER
                   return (
@@ -1531,7 +1561,12 @@ export function ContactAside({
                 meta={[contact.contactNumber != null ? `Contato #${contact.contactNumber}` : "Contato", connectionText ?? (channel ? channelTypeLabel(channel) : null)]
                   .filter(Boolean)
                   .join(" · ")}
-                actions={headerActionsNode}
+                actions={
+                  <>
+                    {headerActionsNode}
+                    <D4Menu label="Mais ações da ficha" menuLabel="Ações da ficha" icon={IconDots} align="end" items={[viewItem]} />
+                  </>
+                }
                 onClose={onToggleCollapse}
               />
             ) : headerActionsNode ? (
@@ -1552,6 +1587,7 @@ export function ContactAside({
                   key={activeDeal.id}
                   deal={activeDeal}
                   onClose={onToggleCollapse}
+                  menuExtra={[viewItem]}
                   switchTo={deals
                     .filter((deal) => deal.id !== activeDeal.id)
                     .map((deal) => ({

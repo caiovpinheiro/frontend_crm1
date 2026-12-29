@@ -27,6 +27,7 @@ import { toast } from "sonner";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4SettingsCard } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { GlassCard } from "@/components/crm/glass-card";
 import { InputGlass } from "@/components/crm/input-glass";
 import { SwitchGlass } from "@/components/crm/switch-glass";
@@ -315,9 +316,13 @@ export function PasswordCard({ d4Layout }: { d4Layout?: "security" } = {}) {
         icon={Lock}
         title="Senha"
         meta={
-          <span title="Dado pendente: a data da última troca de senha ainda não está disponível.">
-            Última troca: dado pendente
-          </span>
+          <>
+            Última troca{" "}
+            <D4PendingBadge
+              title="Dado pendente: a data da última troca de senha ainda não está disponível."
+              className="d4-o2-pend"
+            />
+          </>
         }
         actions={
           <button type="button" className="d4-btn d4-cj-btn-soft" onClick={() => setDialogOpen(true)}>
@@ -336,7 +341,7 @@ export function PasswordCard({ d4Layout }: { d4Layout?: "security" } = {}) {
             if (!passwordMutation.isPending) setDialogOpen(o);
           }}
           busy={passwordMutation.isPending}
-          size="sm"
+          size="md"
           title="Trocar senha"
           description="Você continua conectado neste dispositivo."
           footer={

@@ -48,10 +48,12 @@ import { DealCard } from "@/components/crm/deal-card";
 import { DealCardD4, DealCardD4TagsTrigger } from "@/components/crm/deal-card-d4";
 import { D4MenuPopup, D4OwnerEmptyPill, D4OwnerPill, D4State, type D4MenuItem, type D4StageTone } from "@/components/crm/d4";
 import { formatBrlD4, formatBrlWholeD4 } from "@/components/crm/d4/format";
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { DealStageD4 } from "@/components/crm/deal-slots-d4";
 import { D4FichaButton } from "@/components/crm/d4/d4-ficha";
 import { DealTagsD4 } from "@/features/pipeline-v2/extras/deal-tags-d4";
+import { DealTagsDraftD4 } from "@/features/pipeline-v2/extras/deal-tags-draft-d4";
 import { useCreateIntent } from "@/hooks/use-create-intent";
 import { ScrollMap } from "@/components/crm/scroll-map";
 import {
@@ -256,6 +258,12 @@ export default function KanbanV2ClientPage({
     null,
   );
   const canChangeStage = useCan("deal:change_stage");
+  // D4: "Mover de etapa" e "Trocar responsável" do "⋯" da página do negócio abrem os mesmos
+  // menus do cartão azul, com as mesmas permissões do "⋯" do card.
+  const canTransferOwner = useCan("deal:transfer_owner");
+  const canEditDeal = useCan("deal:edit");
+  const [panelStageRequest, setPanelStageRequest] = useState(0);
+  const [panelOwnerRequest, setPanelOwnerRequest] = useState(0);
   const {
     filters,
     setFilters,
@@ -882,6 +890,10 @@ export default function KanbanV2ClientPage({
     if (detailStage?.id) return board.find((s) => s.id === detailStage.id);
     return undefined;
   }, [activeDealId, board, dealDetail?.id, detailStage?.id]);
+  // D4: não lidas na aba "Conversa": o número que o cartão do funil já traz.
+  const activeDealUnread = activeDealStage?.deals.find(
+    (d) => d.id === dealDetail?.id || d.id === activeDealId,
+  )?.unreadCount;
   const activeDealStageName = activeDealStage?.name ?? detailStage?.name;
   const activeDealStageId = activeDealStage?.id ?? detailStage?.id ?? null;
   const stagePickerDealId = dealDetail?.id ?? (activeDealId && !/^\d+$/.test(activeDealId) ? activeDealId : null);
@@ -913,9 +925,10 @@ export default function KanbanV2ClientPage({
         sanitizeContactName(dealDetail.contact?.name) ||
         personNameFromDealTitle(dealDetail.title) ||
         "Sem nome";
-      const ownerName = dealDetail.owner?.name?.trim() || "Sem responsavel";
+      const ownerName = dealDetail.owner?.name?.trim() || "Sem responsável";
       return {
         id: dealDetail.id,
+        title: dealDetail.title ?? null,
         number: (dealDetail as { number?: number }).number ?? null,
         contactId: dealDetail.contact?.id ?? null,
         contactNumber: (dealDetail.contact as { number?: number } | null)?.number ?? null,
@@ -953,9 +966,10 @@ export default function KanbanV2ClientPage({
       sanitizeContactName(boardDealSeed.contact?.name) ||
       personNameFromDealTitle(boardDealSeed.title) ||
       "Sem nome";
-    const ownerName = boardDealSeed.owner?.name?.trim() || "Sem responsavel";
+    const ownerName = boardDealSeed.owner?.name?.trim() || "Sem responsável";
     return {
       id: boardDealSeed.id,
+      title: boardDealSeed.title ?? null,
       number: boardDealSeed.number ?? null,
       contactId: boardDealSeed.contact?.id ?? null,
       contactNumber: boardDealSeed.contact?.number ?? null,
@@ -1145,6 +1159,7 @@ export default function KanbanV2ClientPage({
         <PipelineHeader
           tabsOverride={<></>}
           activeView="kanban"
+          globalSearch={d4Ui ? <D4Cmdk variant="icon" /> : undefined}
           // Só a nova interface mostra o botão; na atual, "Novo" segue no menu.
           onNewDeal={newDealStage ? () => setAddStage(newDealStage) : undefined}
           onViewChange={(view) => {
@@ -1490,6 +1505,7 @@ export default function KanbanV2ClientPage({
         isOpen={!!activeDealId}
         onClose={() => setActiveDeal(null)}
         deal={dealDetailVm ?? undefined}
+        unreadCount={d4Ui ? activeDealUnread : undefined}
         loadError={
           d4Ui && activeDealId && !dealDetailVm && dealDetailFailed ? { onRetry: () => void refetchDealDetail() } : null
         }
@@ -1618,6 +1634,7 @@ export default function KanbanV2ClientPage({
                     isPending={isPending}
                     canMove={canMove}
                     onSelect={onSelectStage}
+                    openRequest={panelStageRequest}
                   />
                 ) : (
                   <StageDropdown
@@ -1638,6 +1655,8 @@ export default function KanbanV2ClientPage({
           name: s.name,
           color: s.color ?? "var(--brand-primary)",
           position: s.position,
+          isWon: s.isWon,
+          isLost: s.isLost,
           winProbability: s.winProbability,
         }))}
         winButtonSlot={
@@ -1714,6 +1733,16 @@ export default function KanbanV2ClientPage({
               dealTitle={dealDetail?.title ?? null}
               lossSummary={dealSummary(dealDetail)}
               onDeleted={() => setActiveDeal(null)}
+              onMoveStage={
+                canChangeStage && stagePickerDealId && activeDealStageId
+                  ? () => setPanelStageRequest((n) => n + 1)
+                  : undefined
+              }
+              onChangeOwner={
+                canTransferOwner || (canEditDeal && !dealDetail?.owner?.id)
+                  ? () => setPanelOwnerRequest((n) => n + 1)
+                  : undefined
+              }
             />
           ) : undefined
         }
@@ -1725,8 +1754,19 @@ export default function KanbanV2ClientPage({
               currentOwnerName={dealDetail?.owner?.name ?? null}
               pipelineId={pipelineId}
               statusFilter={status}
+              openRequest={d4Ui ? panelOwnerRequest : undefined}
               trigger={
-                dealDetail?.owner?.name ? (
+                d4Ui ? (
+                  dealDetail?.owner?.name ? (
+                    <D4OwnerPill
+                      trigger
+                      name={ownerLabel(dealDetail.owner.name, dealDetail.owner.type) || dealDetail.owner.name}
+                      imageUrl={dealDetail.owner.avatarUrl ?? null}
+                    />
+                  ) : (
+                    <D4OwnerEmptyPill />
+                  )
+                ) : dealDetail?.owner?.name ? (
                   // Responsável (agente) no header do aside: mesmo padrão do
                   // card do kanban — UserAvatar (gradiente/foto/iniciais) + nome.
                   <span
@@ -1800,6 +1840,7 @@ export default function KanbanV2ClientPage({
                     pipelineId={pipelineId}
                     statusFilter={status}
                     pinnedNote={pinnedNote}
+                    dealTitle={dealDetail?.title}
                   />
                 ),
                 timeline: <DealTimelineTab dealId={activeDealId} />,
@@ -2657,6 +2698,8 @@ function PanelMoreActions({
   dealTitle,
   lossSummary,
   onDeleted,
+  onMoveStage,
+  onChangeOwner,
 }: {
   dealId: string;
   currentStatus: string;
@@ -2665,6 +2708,9 @@ function PanelMoreActions({
   dealTitle: string | null;
   lossSummary: ReturnType<typeof dealSummary>;
   onDeleted: () => void;
+  /** Só D4; sem eles (sem permissão), o item não aparece. */
+  onMoveStage?: () => void;
+  onChangeOwner?: () => void;
 }) {
   const d4 = useUiD4Active();
   if (d4) {
@@ -2676,6 +2722,8 @@ function PanelMoreActions({
         pipelineId={pipelineId}
         statusFilter={statusFilter}
         onDeleted={onDeleted}
+        onMoveStage={onMoveStage}
+        onChangeOwner={onChangeOwner}
         lossSummary={lossSummary}
         ariaLabel={dealTitle ? `Mais ações de ${dealTitle}` : "Mais ações"}
         trigger={
@@ -2768,7 +2816,7 @@ const BoardDealCard = memo(function BoardDealCard({
         selectionMode={selectionMode}
         onToggleSelect={handleToggleSelect}
         tagsAddSlot={
-          <TagsPopover
+          <DealTagsDraftD4
             dealId={dealId}
             currentTags={allTags}
             pipelineId={pipelineId}

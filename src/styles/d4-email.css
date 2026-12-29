@@ -53,6 +53,9 @@
 .ui-d4 .d4-em-fromt > .d4-em-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-em-hr { width: 100%; height: 1px; margin: 0; border: 0; background: var(--d-divider); flex: none; }
 .ui-d4 .d4-em-body { max-width: 68ch; color: var(--foreground); font: var(--d-type-message); }
+/* e-mail em HTML: o quadro usa a largura do cartão, com a altura do conteúdo; com cores próprias no escuro, papel branco */
+.ui-d4 .d4-em-body:has(> iframe) { max-width: none; }
+.ui-d4 .d4-em-body > iframe[data-email-paper] { box-sizing: content-box; width: calc(100% - 32px); padding: 16px; border-radius: 12px; background: white; }
 .ui-d4 .d4-em-body > p { margin: 0 0 12px; white-space: pre-wrap; }
 
 /* esqueleto (busy "split", d4.html skBody): linhas na cor --d-skeleton; o cartão em si não pisca */
@@ -207,6 +210,7 @@
 .ui-d4 .d4-em-ib:disabled { opacity: 0.45; cursor: not-allowed; }
 
 @media (max-width: 760px) {
+  .ui-d4 .d4-em-dlg { width: 100%; max-width: none; }
   .ui-d4 .d4-em-form { grid-template-columns: 52px minmax(0, 1fr); }
   .ui-d4 .d4-em-torow { flex-wrap: wrap; }
   .ui-d4 .d4-em-ghost, .ui-d4 .d4-em-sm { height: 36px; }

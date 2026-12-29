@@ -2,7 +2,8 @@
 /**
  * Inbox parte C na nova interface (D4): busca "Buscar pessoa…" no campo
  * `.search` do kit, "Transferir também o dono do negócio?" no segmentado
- * `.seg` e o popover de Transferir com o visual de menu D4.
+ * `.seg`.
+ * A janela de Transferir é testada em `transfer-dialog-d4.test.tsx`.
  */
 import type { ReactNode } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -34,7 +35,6 @@ vi.mock("@tanstack/react-query", async (orig) => ({
 }));
 
 import { DealOwnerScopeChoice } from "../deal-owner-scope-choice";
-import { TransferPopover } from "../transfer-popover";
 
 function setD4(on: boolean) {
   document.documentElement.classList.toggle("ui-d4", on);
@@ -65,36 +65,5 @@ describe("DealOwnerScopeChoice (D4)", () => {
     setD4(false);
     render(<DealOwnerScopeChoice keepDealOwner={false} onChange={() => {}} />);
     expect(screen.getByRole("radiogroup").className).not.toContain("d4-seg");
-  });
-});
-
-describe("TransferPopover (D4)", () => {
-  function open() {
-    const r = render(<TransferPopover conversationId="c1" hideTrigger openRequest={0} />);
-    r.rerender(<TransferPopover conversationId="c1" hideTrigger openRequest={1} />);
-    return r;
-  }
-
-  it("diálogo D4 com busca, pessoas como botões alternáveis e rodapé", () => {
-    open();
-    const dialog = screen.getByRole("dialog", { name: "Transferir conversa" });
-    expect(dialog.className).toContain("d4-xfer");
-    const search = screen.getByRole("searchbox", { name: "Buscar pessoa" });
-    expect(search.closest(".d4-search")).toBeTruthy();
-    fireEvent.change(search, { target: { value: "rafa" } });
-    expect(screen.queryByRole("button", { name: /Thiago/ })).toBeNull();
-    const rafael = screen.getByRole("button", { name: /Rafael Lima/ });
-    expect(rafael.getAttribute("aria-pressed")).toBe("false");
-    fireEvent.click(rafael);
-    expect(rafael.getAttribute("aria-pressed")).toBe("true");
-    const confirm = screen.getByRole("button", { name: "Transferir" });
-    expect(confirm.className).toContain("d4-btn-primary");
-    expect((confirm as HTMLButtonElement).disabled).toBe(false);
-  });
-
-  it("Esc fecha o diálogo", () => {
-    open();
-    fireEvent.keyDown(screen.getByRole("dialog", { name: "Transferir conversa" }), { key: "Escape" });
-    expect(screen.queryByRole("dialog", { name: "Transferir conversa" })).toBeNull();
   });
 });

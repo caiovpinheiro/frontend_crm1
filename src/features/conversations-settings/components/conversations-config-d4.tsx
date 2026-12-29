@@ -94,7 +94,7 @@ export function ConversationsConfigD4({
         <ul className="d4-s1-opts">
           {toggle("keepAgentOnEnd", "Manter atendente ao finalizar", "O atendente permanece vinculado à conversa mesmo após ela ser finalizada.")}
           {toggle("keepDepartmentOnEnd", "Manter departamento ao finalizar", "O departamento permanece vinculado à conversa mesmo após ela ser finalizada.")}
-          {toggle("closingProtocolEnabled", "Protocolo de encerramento", "Liga o motor: aguardar resposta, sem resposta inicia encerramento e um agente lê o contexto. As saídas Encerrar e Devolver ficam no passo da automação — o destino é do fluxo.")}
+          {toggle("closingProtocolEnabled", "Protocolo de encerramento", "Quando o cliente para de responder, começa o encerramento do atendimento. Se ele escrever de novo, a IA lê a conversa e decide entre encerrar e devolver para o atendimento. Vale nas automações com o passo Protocolo de encerramento.")}
           {toggle("showResolveInFunnel", "Encerrar e reabrir no Kanban e no Flow", "Exibe o botão de Encerrar/Reabrir conversa, ao lado do número da conversa, quando o chat é aberto pelo Kanban ou pelo Flow. Desligado, só dá para encerrar e reabrir pela inbox.")}
           {select("returnToPreviousAgent", "Volta ao atendente anterior", "Quando uma automação encerrou o atendimento anterior nas últimas 24 h e o cliente escreve de novo.", [
             { value: "new_ticket", label: "Até alguém assumir" },

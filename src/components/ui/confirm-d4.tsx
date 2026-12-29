@@ -54,8 +54,12 @@ export type ConfirmDialogD4Props = {
   error?: string | null;
   /** Força o modelo 2 sem lista (ex.: "Sair de todas", quando não há a lista de sessões). */
   model2?: boolean;
+  /** Modelo 2 com o ícone ao lado do título e sem ícone no botão vermelho (protótipo d4-s2.js `confirmDlg`, "Desconectar canal"). */
+  iconBeside?: boolean;
   /** Ícone de contexto do modelo 2 (padrão: lixeira). Ex.: sair, escudo. */
   icon?: React.ReactNode;
+  /** Modelo 2 com o X "Fechar" no canto (protótipo "Excluir o segmento?"). */
+  closeButton?: boolean;
   /** Conteúdo extra entre a lista de consequências e o texto a digitar. */
   extra?: React.ReactNode;
   /** Botão extra no rodapé, entre Cancelar e Confirmar (ex.: "Arquivar"). */
@@ -108,8 +112,10 @@ function ConfirmBody({
   error,
   strict,
   listed,
+  iconBeside,
   icon,
   extra,
+  closeButton,
   footerExtra,
   tone,
   listLabel = "O que acontece ao confirmar",
@@ -138,7 +144,7 @@ function ConfirmBody({
     <>
       <DialogHeader>
         {listed ? (
-          <div data-d4-part="confirm-stack">
+          <div data-d4-part="confirm-stack" data-d4-row={iconBeside ? "" : undefined}>
             <span data-d4-part="confirm-ic" data-d4-tone={tone} aria-hidden="true">
               {mark}
             </span>
@@ -149,7 +155,7 @@ function ConfirmBody({
         )}
       </DialogHeader>
 
-      {listed ? null : (
+      {listed && !closeButton ? null : (
         // Modelo 1: X do protótipo. Fecha como Cancelar; travado enquanto a ação roda (busy).
         <DialogClose />
       )}
@@ -224,7 +230,7 @@ function ConfirmBody({
           onClick={confirm}
         >
           {/* Modelo 2 destrutivo: o botão repete o ícone do quadrado (protótipo "Excluir negócio"). */}
-          {listed && destructive && !tone && !pending ? (
+          {listed && destructive && !tone && !iconBeside && !pending ? (
             <span data-d4-part="confirm-go-ic" aria-hidden="true">
               {mark}
             </span>

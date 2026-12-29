@@ -118,13 +118,31 @@ const BASE_STYLES = `
       </style>
 `;
 
+/** Cores do texto no escuro da nova interface: só para e-mail sem cor nem fundo próprios. */
+const DARK_STYLES = `
+      <style>
+        :root { color-scheme: dark; }
+        body { color: #e7eaf1; }
+        a { color: #8fb0ff; }
+        blockquote { border-left-color: #3a4152; color: #aab2c2; }
+        pre, code { background: #262c39; }
+      </style>
+`;
+
+/** O e-mail traz cor, fundo ou folha de estilo própria? Esse precisa do papel branco para ser lido. */
+export function emailHasOwnColors(html: string): boolean {
+  return /<style\b|<font\b|\bbgcolor\s*=|\bbackground(-color|-image)?\s*[:=]|[\s;"']color\s*[:=]/i.test(
+    decodeIfQuotedPrintable(html),
+  );
+}
+
 /**
  * Documento completo para o `srcdoc` do iframe. A CSP vai logo depois do
  * `<meta charset>` (antes de qualquer outro elemento) para valer sobre todo
  * o restante do documento, inclusive o `<style>` e o corpo do e-mail.
  */
-export function buildEmailSrcDoc(html: string): string {
-  const head = `<meta charset="utf-8">${EMAIL_FRAME_CSP_META}<base target="_blank">${BASE_STYLES}`;
+export function buildEmailSrcDoc(html: string, options: { dark?: boolean } = {}): string {
+  const head = `<meta charset="utf-8">${EMAIL_FRAME_CSP_META}<base target="_blank">${BASE_STYLES}${options.dark ? DARK_STYLES : ""}`;
   const fixed = decodeIfQuotedPrintable(html);
   return `<!doctype html><html><head>${head}</head><body>${sanitizeEmailHtml(fixed)}</body></html>`;
 }

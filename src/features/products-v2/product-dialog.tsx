@@ -745,8 +745,7 @@ export function ProductDialog({ open, onOpenChange, productId, initialCatalogId,
         price={kind === "COURSE" ? (firstRow?.price ?? price) : price}
         onPrice={(v) => {
           if (kind !== "COURSE") setPrice(v);
-          else if (courseLevel === "POSTGRADUATE") setCourseBasePrice(v);
-          else if (firstRow) updatePricingRow(firstRow.key, { price: v });
+          else setCourseBasePrice(v);
         }}
         unit={unit}
         onUnit={setUnit}

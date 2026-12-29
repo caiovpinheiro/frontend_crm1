@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { IconArrowLeft, IconChevronLeft } from "@tabler/icons-react";
+import { IconArrowLeft } from "@tabler/icons-react";
 
 import { D4ActiveFiltersSlot } from "@/components/crm/d4-active-filters";
 import { usePublishStickyChromeHeight, PAGE_HEADER_STICKY_ATTR } from "@/components/crm/page-header";
@@ -120,7 +120,7 @@ export function D4PageHeader({
               </Link>
             ) : back ? (
               <Link href={back.href} className={cn("d4-btn d4-ph-back", back.className)} data-variant="icon" aria-label={`Voltar para ${back.label}`}>
-                <IconChevronLeft aria-hidden />
+                <IconArrowLeft aria-hidden />
               </Link>
             ) : null}
             {detail ? (

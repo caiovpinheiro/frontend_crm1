@@ -123,8 +123,7 @@ export function TeamChatApp() {
 
   const groups = rooms.filter((r) => isGroupRoom(r));
   const selected = rooms.find((r) => r.id === selectedId) ?? null;
-  // Na nova interface o protótipo mantém o topo e a barra de baixo com a conversa aberta.
-  useMobileChatChrome(!!selected && !d4);
+  useMobileChatChrome(!!selected);
   const notesQuery = useTeamChatNotes(selectedId, detailsOpen || !!selectedId);
   const notes = notesQuery.data?.notes ?? [];
   const roomWorkItemsQuery = useRoomWorkItems(selectedId, !!selectedId);

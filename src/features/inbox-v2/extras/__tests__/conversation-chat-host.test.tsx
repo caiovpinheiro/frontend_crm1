@@ -895,7 +895,12 @@ vi.mock("../assignee-popover", () => ({
 }));
 vi.mock("../conversation-resolve-button", () => ({
   ConversationResolveButton: (props: any) => (
-    <span data-testid="d4-resolve" data-variant={props.variant} data-resolved={String(!!props.isResolved)} />
+    <span data-testid="d4-resolve" data-variant={props.variant} data-resolved={String(!!props.isResolved)} data-request={props.openRequest} />
+  ),
+}));
+vi.mock("../composer-automations-d4", () => ({
+  ComposerAutomationsButtonD4: (p: any) => (
+    <span data-testid="d4-automations" data-head={String(p.head)} data-contact={p.contactId} />
   ),
 }));
 vi.mock("../composer/signature-menu-row", () => ({
@@ -951,6 +956,52 @@ describe("ConversationChatHost — nova interface (D4) na página do negócio", 
     render(<div data-testid="sub3">{area.d4.sub}</div>);
     expect(screen.getByTestId("sub3").querySelector(".d4-channel-chip")).toBeTruthy();
     expect(screen.getByTestId("sub3").textContent).not.toContain("Nº 42");
+  });
+
+  it("d4 + ui-d4 (página do negócio e Flow): no celular o cabeçalho ganha as automações; no computador, não", () => {
+    document.documentElement.classList.add("ui-d4");
+    renderHost({ d4: true, d4HeadInline: true });
+    expect(screen.queryByTestId("d4-automations")).toBeNull();
+    cleanup();
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("max-width: 767px"),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    try {
+      renderHost({ d4: true, d4HeadInline: true });
+      expect(screen.getByTestId("d4-automations").dataset.head).toBe("true");
+      expect(screen.getByTestId("d4-resolve")).toBeTruthy();
+      cleanup();
+      // Flow: cabeçalho com o título do negócio (sem d4HeadInline); tem as automações do mesmo jeito.
+      renderHost({ d4: true, d4HeadContext: "Plano Anual" });
+      expect(screen.getByTestId("d4-automations").dataset.head).toBe("true");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  // Abaixo de 400 px o Encerrar sai do cabeçalho (d4-pipeline.css): o ⋯ precisa oferecê-lo nas duas telas.
+  it.each([
+    ["página do negócio", { d4HeadInline: true }],
+    ["Flow", { d4HeadContext: "Plano Anual" }],
+  ])("d4 + ui-d4 (%s): o ⋯ tem o Encerrar e abre o mesmo fluxo do botão", (_tela, props) => {
+    document.documentElement.classList.add("ui-d4");
+    renderHost({ d4: true, ...props });
+    expect(typeof lastKebab().onToggleResolve).toBe("function");
+    const before = Number(screen.getByTestId("d4-resolve").dataset.request);
+    act(() => lastKebab().onToggleResolve());
+    expect(Number(screen.getByTestId("d4-resolve").dataset.request)).toBe(before + 1);
+  });
+
+  // Abaixo de 390 px a lupa sai do cabeçalho do Flow (d4-pipeline.css): o ⋯ precisa abrir a mesma busca.
+  it("d4 + ui-d4 (Flow): o ⋯ abre a busca da conversa", () => {
+    document.documentElement.classList.add("ui-d4");
+    const open = vi.fn();
+    renderHost({ d4: true, d4HeadContext: "Plano Anual", searchControlRef: { current: { open } } });
+    act(() => lastKebab().onSearchInConversation());
+    expect(open).toHaveBeenCalledTimes(1);
   });
 
   it("d4 + ui-d4: sem o botão flutuante de ligar (Ligar fica nas ações rápidas da ficha)", () => {

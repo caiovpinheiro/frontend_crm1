@@ -5,7 +5,7 @@
  * segmentado e blocos marcados com `data-d4-part`; recolhido some (reabre
  * pelo botão "Negócio" do cabeçalho da conversa).
  */
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,8 +13,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("next-auth/react", () => ({
   useSession: () => ({ data: { user: { id: "me", name: "Ana" } }, status: "authenticated" }),
 }));
-vi.mock("@/hooks/use-my-permissions", () => ({ useCan: () => true }));
-vi.mock("@/components/pipeline/deal-detail/sidebar", () => ({ DealProductsSection: () => null }));
+const perms = vi.hoisted(() => ({ denied: [] as string[] }));
+vi.mock("@/hooks/use-my-permissions", () => ({ useCan: (key: string) => !perms.denied.includes(key) }));
+vi.mock("@/components/pipeline/deal-detail/sidebar", () => ({ DealProductsSection: () => null, DealQuotasSection: () => <p>cotas do negócio</p> }));
 vi.mock("@/components/pipeline/deal-detail/deal-companies-section", () => ({
   DealCompaniesSection: () => null,
   useDealCompanyList: () => ({ data: d4Acts.companies, isLoading: false }),
@@ -49,6 +50,7 @@ vi.mock("@/features/conversations-settings/hooks/use-departments", () => ({
 }));
 
 import { ContactAside } from "@/components/crm/contact-aside";
+import { D4Menu, type D4MenuItem } from "@/components/crm/d4";
 import { TooltipProvider } from "@/components/crm/tooltip-glass";
 
 type Contact = Parameters<typeof ContactAside>[0]["contact"];
@@ -201,6 +203,20 @@ describe("ContactAside (D4)", () => {
     expect(container.querySelectorAll('[data-d4-part="side-tab"]')).toHaveLength(2);
   });
 
+  it("Cotas só para quem pode abrir o Pipeline, onde elas já existiam", () => {
+    const open = () => {
+      render(wrap(<ContactAside contact={contact} />));
+      fireEvent.click(screen.getByRole("button", { name: "Produto" }));
+    };
+    open();
+    expect(screen.getByText("cotas do negócio")).toBeTruthy();
+    cleanup();
+    perms.denied = ["pipeline:view"];
+    open();
+    perms.denied = [];
+    expect(screen.queryByText("cotas do negócio")).toBeNull();
+  });
+
   it("cartão azul vem direto: ⋯ e Fechar no topo dele, título embaixo, sem cabeçalho do contato", () => {
     const comMenu = { ...contact, deals: [{ ...contact.deals![0], menuSlot: <button type="button">Mais ações</button> }] } as Contact;
     render(wrap(<ContactAside contact={comMenu} onToggleCollapse={() => {}} />));
@@ -210,8 +226,40 @@ describe("ContactAside (D4)", () => {
     expect(document.querySelector(".d4-hero-top > h2")?.textContent).toBe("Implantação CRM Acme");
     expect(document.querySelector(".d4-ficha-head")).toBeNull();
     expect(screen.queryByText(/toque para expandir/)).toBeNull();
-    // sem a troca foco/compacta ao lado de Perfil | Produto
-    expect(screen.queryByRole("button", { name: "Visão compacta" })).toBeNull();
+  });
+
+  // Produção (9d527c29, contact-aside.tsx:1249 e use-aside-view-mode.ts): foco ou compacta, guardada no
+  // navegador em `crm:aside-view-mode`. Na nova interface a troca mora no ⋯ da ficha.
+  const comMenuFor = {
+    ...contact,
+    deals: [{ ...contact.deals![0], menuFor: (_: D4MenuItem[], extra: D4MenuItem[] = []) => <D4Menu label="Mais ações do negócio" menuLabel="Ações do negócio" items={extra} /> }],
+  } as unknown as Contact;
+  it.each([
+    ["com negócio, no ⋯ do cartão", comMenuFor, "Mais ações do negócio"],
+    ["sem negócio, no ⋯ do cabeçalho", { ...contact, deals: [] } as unknown as Contact, "Mais ações da ficha"],
+  ])("visão compacta %s: marca o estado e lembra a escolha", async (_nome, quem, botao) => {
+    const abrir = async () => {
+      fireEvent.click(screen.getByRole("button", { name: botao }));
+      return screen.findByRole("menuitemcheckbox", { name: "Visão compacta" });
+    };
+    const views = () => new Set(Array.from(document.querySelectorAll(".d4-ficha-kv")).map((el) => el.getAttribute("data-view")));
+    const first = render(wrap(<ContactAside contact={quem} />));
+    expect(screen.queryByRole("button", { name: /^Visão/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Campos do contato/ }));
+    const flds = () => document.querySelector(".d4-ficha-flds")?.getAttribute("data-view") ?? null;
+    expect(flds()).toBeNull();
+    const item = await abrir();
+    expect(item.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(item);
+    await waitFor(() => expect(flds()).toBe("compact"));
+    expect(views().has("focus")).toBe(false);
+    expect(window.localStorage.getItem("crm:aside-view-mode")).toBe("compact");
+    first.unmount();
+    render(wrap(<ContactAside contact={quem} />));
+    const again = await abrir();
+    expect(again.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(again);
+    await waitFor(() => expect(window.localStorage.getItem("crm:aside-view-mode")).toBe("focus"));
   });
 
   it("nenhum campo ou ação da ficha sumiu", () => {
@@ -277,7 +325,9 @@ describe("ContactAside (D4)", () => {
     expect(labels).toContain("Responsável");
     const meter = within(bloco).getByRole("meter", { name: "Score de engajamento" });
     expect(meter.getAttribute("aria-valuetext")).toBe("Dado pendente");
-    expect(within(bloco).getByText("Dado pendente")).toBeTruthy();
+    // O selo fica no rótulo; o valor é "—".
+    const pending = within(bloco).getByText("Dado pendente").closest("dt")!;
+    expect(pending.nextElementSibling!.textContent).toBe("—");
   });
 
   it("recolher um bloco esconde só o conteúdo dele", () => {
@@ -355,7 +405,7 @@ describe("ContactAside (D4) — ações rápidas, Dados e Próxima ação", () =
     expect(titulos.slice(0, 5)).toEqual(["Dados", "Próxima ação", "Negócio", "Campos do negócio", "Campos do contato"]);
     const dados = screen.getByRole("region", { name: "Dados" });
     const rotulos = [...dados.querySelectorAll("dt")].map((n) => n.textContent);
-    expect(rotulos).toEqual(["Telefone", "E-mail", "Responsável", "Etapa", "Score de engajamento"]);
+    expect(rotulos).toEqual(["Telefone", "E-mail", "Responsável", "Etapa", "Score de engajamento Dado pendente"]);
   });
 
   it("ordem com o Chat do site: … → Campos do contato → No site agora", () => {

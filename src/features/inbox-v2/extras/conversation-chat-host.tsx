@@ -39,6 +39,7 @@ import { toast } from "sonner";
 import { ChatArea } from "@/components/crm/chat-area";
 import { D4ChannelChip } from "@/components/crm/d4";
 import { RequirePermission } from "@/components/auth/require-permission";
+import { useIsMobile } from "@/hooks/use-media-query";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { FavoritesPanel } from "@/components/crm/favorites-panel";
 import type { Message as BubbleMessage } from "@/components/crm/message-bubble";
@@ -89,6 +90,7 @@ import { DealCallButton } from "@/features/softphone/components/deal-call-button
 import { isSessionClosedError, SESSION_CLOSED_TOAST } from "./channel-switch-confirm";
 import { AssigneePopover } from "./assignee-popover";
 import { Composer } from "./composer";
+import { ComposerAutomationsButtonD4 } from "./composer-automations-d4";
 import { SignatureMenuRow } from "./composer/signature-menu-row";
 import { ConversationResolveButton } from "./conversation-resolve-button";
 import { ConversationActionsMenu } from "./conversation-actions-menu";
@@ -145,8 +147,12 @@ export interface ConversationChatHostProps {
   d4MenuLead?: (close: () => void) => ReactNode;
   /** D4: texto ao lado do canal, no lugar do Nº (Flow: título do negócio, protótipo `.ix-who`). */
   d4HeadContext?: string | null;
+  /** D4: título do negócio na aba Notas ("em <negócio>"), quando a tela já o tem. */
+  dealTitle?: string | null;
   /** D4: canal ao lado do nome, na mesma linha e sem o Nº (página do negócio, protótipo `.b-dconv-who`). */
   d4HeadInline?: boolean;
+  /** D4: não lidas na aba "Conversa" (Flow: o número que o cartão do negócio já traz). */
+  d4UnreadCount?: number | null;
   /** D4: botão Voltar no cabeçalho (Flow no celular, protótipo `.b-fl-back`). */
   d4OnBack?: () => void;
   /** FAB de ligação. `undefined` = `DealCallButton` quando há `dealId`;
@@ -218,7 +224,9 @@ export function ConversationChatHost({
   d4HeaderTrailingSlot,
   d4MenuLead,
   d4HeadContext,
+  dealTitle,
   d4HeadInline = false,
+  d4UnreadCount,
   d4OnBack,
   floatingCallSlot,
   viewersSlot,
@@ -256,6 +264,8 @@ export function ConversationChatHost({
   const [templateOpen, setTemplateOpen] = useState(false);
   const [externalTemplate, setExternalTemplate] = useState<PendingTemplate | null>(null);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
+  // D4: "Encerrar conversa" do ⋯ usa o botão do cabeçalho.
+  const [d4ResolveRequest, setD4ResolveRequest] = useState(0);
 
   // Trocar de conversa sem remontar (host sem `key`) limpa o estado local
   // — padrão "estado derivado da prop anterior" (sem efeito extra).
@@ -668,6 +678,7 @@ export function ConversationChatHost({
   );
 
   const d4Ui = useUiD4Active() && d4;
+  const isMobile = useIsMobile();
   // D4: linha abaixo do nome no cabeçalho (protótipo `.ix-head`): canal e Nº.
   const d4Head = d4Ui
     ? {
@@ -720,6 +731,7 @@ export function ConversationChatHost({
       {convFeatures.showResolveInFunnel === false ? null : (
         <ConversationResolveButton
           variant="d4"
+          openRequest={d4ResolveRequest}
           conversationId={conversationId}
           isResolved={isResolved}
           departmentId={departmentId ?? null}
@@ -733,6 +745,17 @@ export function ConversationChatHost({
           disabled={sending}
         />
       )}
+      {/* Protótipo (d4-b.js, `cvTools`): no celular a engrenagem das automações fica no cabeçalho,
+          porque sai do campo de mensagem (página do negócio e Flow). */}
+      {isMobile && contactId ? (
+        <ComposerAutomationsButtonD4
+          head
+          contactId={contactId}
+          contactName={contactName}
+          conversationId={conversationId}
+          dealId={dealId ?? null}
+        />
+      ) : null}
     </>
   ) : null;
 
@@ -752,6 +775,9 @@ export function ConversationChatHost({
             onOpenFavorites={openFavorites}
             variant={d4Ui ? "d4" : undefined}
             d4Lead={d4Ui ? d4MenuLead : undefined}
+            onToggleResolve={
+              d4Ui && convFeatures.showResolveInFunnel !== false ? () => setD4ResolveRequest((n) => n + 1) : undefined
+            }
             d4Footer={
               d4Ui ? (
                 <SignatureMenuRow
@@ -813,12 +839,14 @@ export function ConversationChatHost({
         searchControlRef={searchRef}
         className={className ?? CHAT_AREA_CLASS}
         notesCount={notesCount}
+        unreadTabCount={d4Ui ? d4UnreadCount : undefined}
         notesSlot={
           showTabs && dealId ? (
             <DealNotesTab
               dealId={dealId}
               pipelineId={pipelineId}
               pinnedNote={effectivePinnedNote}
+              dealTitle={dealTitle}
             />
           ) : undefined
         }

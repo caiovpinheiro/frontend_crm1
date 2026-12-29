@@ -574,7 +574,7 @@ function MainActions({
   if (isPausable(c)) {
     return (
       <>
-        <Link href={hrefOf(c)} className="d4-btn">
+        <Link href={hrefOf(c)} className="d4-btn d4-btn-field">
           Acompanhar envio
         </Link>
         <button
@@ -598,7 +598,7 @@ function MainActions({
       <>
         <button
           type="button"
-          className="d4-btn"
+          className="d4-btn d4-btn-field"
           aria-disabled={pending || undefined}
           aria-label={`Retomar envio de ${c.name}`}
           onClick={() => {
@@ -623,7 +623,7 @@ function MainActions({
           ? "Ver o que falhou"
           : "Ver detalhes";
   return (
-    <Link href={hrefOf(c)} className="d4-btn" data-variant={c.status === "DRAFT" ? undefined : "ghost"}>
+    <Link href={hrefOf(c)} className={c.status === "DRAFT" ? "d4-btn d4-btn-field" : "d4-btn"} data-variant={c.status === "DRAFT" ? undefined : "ghost"}>
       {label}
     </Link>
   );

@@ -118,7 +118,7 @@ export function FeedbackReport({ agentId, onNavigate }: { agentId: string; onNav
                 ? "Calculando…"
                 : est.turns === 0
                   ? "Nenhuma conversa desse agente no período."
-                  : `${est.turns} turnos · ${est.candidates} com sinal de problema${est.sampled ? " (analisa os mais graves)" : ""} · ~US$ ${est.estimatedCostUsd.toFixed(2)}`
+                  : `${est.turns} turnos · ${est.candidates} com sinal de problema${est.sampled ? " (analisa os mais graves)" : ""} · ~US$ ${est.estimatedCostUsd.toFixed(2).replace(".", ",")}`
           }
           error={start.isError ? (start.error as Error)?.message : null}
           canStart={!start.isPending && !running && !!est?.candidates && sources.length > 0}

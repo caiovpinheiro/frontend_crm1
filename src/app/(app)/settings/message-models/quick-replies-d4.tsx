@@ -19,6 +19,7 @@ import { D4Field, D4Input, D4Textarea } from "@/components/crm/d4/d4-field";
 import { D4Section } from "@/components/crm/d4/d4-field-controls";
 import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4CfgRefresh, D4CfgSearch, D4CfgToolbar, pendingTitle } from "@/components/crm/d4/d4-config-j2";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
@@ -166,11 +167,15 @@ export function QuickRepliesD4() {
             }
           />
         ) : (
+          <>
+          <D4PendingBadge title={QR_SHORTCUT_PENDING} text="Atalho: dado pendente" className="d4-o2-pend" mobileOnly />
           <div className="d4-stbl-wrap d4-j2-tbl">
             <table className="d4-stbl d4-j2-qr" aria-label="Respostas rápidas">
               <thead>
                 <tr>
-                  <th scope="col">Atalho</th>
+                  <th scope="col">
+                    Atalho <D4PendingBadge title={QR_SHORTCUT_PENDING} />
+                  </th>
                   <th scope="col">Título</th>
                   <th scope="col">Mensagem</th>
                   <th scope="col">
@@ -182,9 +187,7 @@ export function QuickRepliesD4() {
                 {rows.map((r) => (
                   <tr key={r.id}>
                     <td data-d4-l="Atalho">
-                      <span className="d4-j2-pending" title={QR_SHORTCUT_PENDING}>
-                        Dado pendente
-                      </span>
+                      <span className="d4-meta">—</span>
                     </td>
                     <td className="d4-stbl-main" data-d4-l="Título">
                       <strong>{r.title}</strong>
@@ -218,6 +221,7 @@ export function QuickRepliesD4() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </D4SettingsCard>
 
@@ -341,8 +345,8 @@ function QuickReplyDialogD4({ reply, groups, onClose }: { reply: QuickReply | nu
         }}
       >
         <div className="d4-j2-grid2">
-          <D4Field label="Atalho" disabled hint="Por enquanto, a conversa busca pelo título">
-            <D4Input value="" placeholder="Dado pendente" readOnly disabled title={QR_SHORTCUT_PENDING} />
+          <D4Field label={<>Atalho <D4PendingBadge title={QR_SHORTCUT_PENDING} className="d4-o2-pend" /></>} disabled hint="Por enquanto, a conversa busca pelo título">
+            <D4Input value="" readOnly disabled title={QR_SHORTCUT_PENDING} />
           </D4Field>
           <D4Field label="Título" required error={errors.title}>
             <D4Input value={d.title} autoComplete="off" autoFocus onChange={(e) => set("title", e.target.value)} />

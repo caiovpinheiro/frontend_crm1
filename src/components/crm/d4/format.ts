@@ -148,6 +148,27 @@ export function formatDealHeaderCaptionD4(
   return `#${number} · ${funnel} · Etapa ${stagePosition} de ${stageCount}`;
 }
 
+/** Etapa do funil como chega das telas; `isWon`/`isLost` marcam as etapas de fim. */
+export type D4FunnelStage = { id: string; name: string; isWon?: boolean; isLost?: boolean };
+
+/**
+ * Mesma legenda, a partir das etapas do funil na ordem (protótipo): só as etapas abertas contam;
+ * na etapa de ganho ou de perda, o lugar de "Etapa X de Y" diz "Ganho" ou "Perdido".
+ */
+export function formatDealStageCaptionD4(
+  number: number | string,
+  funnel: string,
+  stages: readonly D4FunnelStage[],
+  stageIndex: number,
+): string {
+  const current = stages[stageIndex];
+  if (!current) return `#${number} · ${funnel}`;
+  if (current.isWon) return `#${number} · ${funnel} · Ganho`;
+  if (current.isLost) return `#${number} · ${funnel} · Perdido`;
+  const open = stages.filter((s) => !s.isWon && !s.isLost);
+  return formatDealHeaderCaptionD4(number, funnel, open.indexOf(current) + 1, open.length);
+}
+
 /** K07 — responsável: primeiro nome à vista; o nome completo fica no menu e na dica. */
 export function firstNameD4(name: string): string {
   return name.trim().split(/\s+/)[0] ?? "";

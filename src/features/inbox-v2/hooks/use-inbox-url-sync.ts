@@ -58,16 +58,20 @@ export function matchesConversationUrlRef(
   return row.id === ref || (row.number != null && String(row.number) === ref);
 }
 
-function readInboxConversationParam(): string | null {
-  if (typeof window === "undefined") return null;
-  const url = new URL(window.location.href);
-  const c = url.searchParams.get(C_PARAM)?.trim();
-  if (c) return c;
-  for (const key of LEGACY_PARAMS) {
-    const v = url.searchParams.get(key)?.trim();
+/** Conversa pedida no endereço (`?c=` ou os nomes antigos). */
+export function inboxConversationParam(
+  params: Pick<URLSearchParams, "get">,
+): string | null {
+  for (const key of [C_PARAM, ...LEGACY_PARAMS]) {
+    const v = params.get(key)?.trim();
     if (v) return v;
   }
   return null;
+}
+
+function readInboxConversationParam(): string | null {
+  if (typeof window === "undefined") return null;
+  return inboxConversationParam(new URL(window.location.href).searchParams);
 }
 
 function writeInboxConversationParam(

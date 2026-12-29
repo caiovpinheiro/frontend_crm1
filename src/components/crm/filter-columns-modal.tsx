@@ -47,6 +47,8 @@ interface FilterColumnsModalProps {
   labelledBy?: string
   /** Uma categoria larga, com etiquetas espalhadas em vez de coluna estreita. */
   wide?: boolean
+  /** Só D4: a contagem fica no subtítulo e sai do rodapé (Contatos). */
+  countInSubtitle?: boolean
   children: ReactNode
 }
 
@@ -268,18 +270,24 @@ interface FilterCategoryColumnProps {
 export function FilterCategoryColumn({
   count,
   onClear,
+  badge,
+  plain,
   ...props
 }: FilterCategoryColumnProps & {
   /** Só D4: escolhas ativas do grupo (pinta o cartão). */
   count?: number
   /** Só D4: "Limpar" deste grupo. */
   onClear?: () => void
+  /** Só D4: selo ao lado do título do grupo. */
+  badge?: ReactNode
+  /** Só D4: grupo sem caixa. */
+  plain?: boolean
 }) {
   const d4 = useUiD4Active()
   if (!d4) return <FilterCategoryColumnClassic {...props} />
   const { title, hint, icon, children } = props
   return (
-    <D4FilterCard title={title} hint={hint} icon={icon} count={count} onClear={onClear}>
+    <D4FilterCard title={title} badge={badge} plain={plain} hint={hint} icon={icon} count={count} onClear={onClear}>
       {children}
     </D4FilterCard>
   )

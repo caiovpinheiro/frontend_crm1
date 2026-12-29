@@ -1,11 +1,11 @@
 "use client";
 
 /**
- * Nova interface (D4): "Importar negócios" (3 passos) e "Exportar negócios" do Pipeline.
- * Cópia do protótipo d4-jobs.js (`importDeals` / `exportDeals`, janela `jb-dlg`): passos
- * Arquivo · Colunas · Revisar, área de soltar a planilha, Funil de destino e "Etapa para
- * linhas sem etapa", linhas de coluna → campo com selo Sugerido / Ajustado / Não entra, resumo
- * em 3 números, o que fazer com quem já existe e o total. Mesmas rotas e o mesmo CSV montado
+ * Nova interface (D4): "Importar negócios" e "Exportar negócios" do Pipeline.
+ * Cópia do protótipo d4-jobs.js (`importDeals` / `exportDeals`, janela `jb-dlg`): área
+ * de soltar a planilha, Funil de destino e etapa, linhas de coluna → campo com selo Sugerido / Ajustado / Não entra, resumo
+ * em 3 números, o modo e o total. São dois passos, Arquivo e
+ * Colunas, como na importação atual: os blocos do "Revisar" vêm depois das colunas. Mesmas rotas e o mesmo CSV montado
  * da importação atual (`/api/deals/import`, `buildRemappedCsv`) e da exportação
  * (`/api/deals/export`). A interface clássica segue com `ImportPanel` / `ExportPanel`.
  */
@@ -18,6 +18,7 @@ import {
   IconCircleCheck,
   IconCloudUpload,
   IconCopy,
+  IconDeviceFloppy,
   IconDownload,
   IconInfoCircle,
   IconPencil,
@@ -31,7 +32,8 @@ import { toast } from "sonner";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4Callout } from "@/components/crm/d4/d4-callout";
 import { D4Badge } from "@/components/crm/d4/d4-deal-pieces";
-import { D4Field } from "@/components/crm/d4/d4-field";
+import { D4Checkbox } from "@/components/crm/d4/d4-field-controls";
+import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4Steps, type D4Step } from "@/components/crm/d4/d4-steps";
 import { BulkOperationProgressDialog } from "@/components/pipeline/bulk-operation-progress-dialog";
@@ -48,7 +50,8 @@ import {
 } from "@/components/ui/dialog";
 import { usePipelinesQuery, type PipelineListItemDto } from "@/features/shared/queries/pipelines";
 import { apiUrl } from "@/lib/api";
-import { detectDelimiter, normalizeCsvHeader, parseCsv, parseXlsx } from "@/lib/csv-parse";
+import { detectDelimiter, normalizeCsvHeader, parseCsv, parseXlsx, type CsvDelimiter } from "@/lib/csv-parse";
+import { deleteImportModel, getImportModels, saveImportModel, type ImportMode } from "@/lib/import-models";
 
 import {
   SYSTEM_FIELDS,
@@ -64,26 +67,25 @@ import {
   type ExportScope,
   type ImportResult,
 } from "./import-export";
+import { ResultD4 } from "./import-panel-d4";
 
 const STEPS: readonly D4Step[] = [
   { id: "1", label: "Arquivo" },
   { id: "2", label: "Colunas" },
-  { id: "3", label: "Revisar" },
 ];
-const STEP_DESC = ["escolha a planilha e o funil.", "confira as colunas.", "revise duplicados e erros."];
+const STEP_DESC = ["escolha a planilha e o funil.", "confira as colunas e importe."];
 
 const nf = (n: number) => n.toLocaleString("pt-BR");
 const plural = (n: number, um: string, varios: string) => `${nf(n)} ${n === 1 ? um : varios}`;
 
+const isSheet = (f: File) => /\.(xlsx|xls|ods)$/i.test(f.name);
+
 /* ═══════════════ Importar ═══════════════ */
 
 export function ImportDealsDialogD4({
-  pipelineId,
   onClose,
   onDone,
 }: {
-  /** Funil aberto: vem escolhido em "Funil de destino". */
-  pipelineId?: string | null;
   onClose: () => void;
   onDone: () => void;
 }) {
@@ -97,18 +99,27 @@ export function ImportDealsDialogD4({
   /** Só o que a pessoa trocou; o resto é a sugestão. */
   const [overrides, setOverrides] = React.useState<Record<string, string>>({});
   const [tried, setTried] = React.useState(false);
-  const [dup, setDup] = React.useState<"upsert" | "create">("upsert");
+  // Como na importação atual: por padrão só cria; atualizar os existentes é escolha explícita.
+  const [importMode, setImportMode] = React.useState<ImportMode>("create");
+  const [updateExisting, setUpdateExisting] = React.useState(true);
+  const [delimiter, setDelimiter] = React.useState<CsvDelimiter>(",");
+  const [skipHeader, setSkipHeader] = React.useState(true);
+  const [tag, setTag] = React.useState(`importar_${todayYmd()}`);
+  const [savedModels, setSavedModels] = React.useState(() => getImportModels("deals"));
+  const [selectedModel, setSelectedModel] = React.useState("");
+  const [modelName, setModelName] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [operationId, setOperationId] = React.useState<string | null>(null);
+  const [result, setResult] = React.useState<ImportResult | null>(null);
   const [operationTotal, setOperationTotal] = React.useState<number | undefined>(undefined);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   const { data: pipelines = [] } = usePipelinesQuery<PipelineListItemDto>();
-  const [pipeId, setPipeId] = React.useState<string>(pipelineId ?? "");
-  const pipe = pipelines.find((p) => p.id === pipeId) ?? pipelines.find((p) => p.isDefault) ?? pipelines[0];
-  const openStages = (pipe?.stages ?? []).filter((s) => !s.isWon && !s.isLost);
-  const [stageId, setStageId] = React.useState<string>("");
-  const stage = openStages.find((s) => s.id === stageId) ?? openStages[0];
+  // Opcionais e vazios, como na importação atual: o servidor lê a etapa enviada antes da coluna da
+  // planilha, então mandar uma etapa sem a pessoa pedir apagaria a coluna "Etapa".
+  const [pipeId, setPipeId] = React.useState("");
+  const [stageId, setStageId] = React.useState("");
+  const pipe = pipelines.find((p) => p.id === pipeId);
 
   const { data: customFields = [] } = useQuery<CustomFieldLite[]>({
     queryKey: ["custom-fields", "deal"],
@@ -133,11 +144,7 @@ export function ImportDealsDialogD4({
       const f = customFields.find((x) => normalizeCsvHeader(x.name) === norm || normalizeCsvHeader(x.label) === norm);
       if (f) out[h] = `cf:${f.id}`;
     }
-    // Só vale sugestão que exista na lista de campos do negócio (o apelido global "telefone → phone"
-    // é de contatos e deixaria a caixa vazia marcada como "Sugerido").
-    const dealKeys = new Set(SYSTEM_FIELDS.deals.map((f) => f.key));
-    for (const [h, k] of Object.entries(auto)) if (dealKeys.has(k)) out[h] = k;
-    return out;
+    return { ...out, ...auto };
   }, [headers, customFields, auto]);
   const mapping = React.useMemo(() => ({ ...suggested, ...overrides }), [suggested, overrides]);
 
@@ -149,16 +156,29 @@ export function ImportDealsDialogD4({
     ],
     [customFields],
   );
+  // O apelido automático pode dar um campo de contato ("Telefone", "Nome", "E-mail"), fora da lista do
+  // negócio. Ele segue no envio, como na importação atual; a opção aparece só na coluna em que foi sugerida.
+  const optionsFor = (h: string) => {
+    const k = auto[h];
+    if (!k || fieldOptions.some((o) => o.value === k)) return fieldOptions;
+    const label = SYSTEM_FIELDS.contacts.find((f) => f.key === k)?.label ?? k;
+    return [...fieldOptions, { value: k, label: label.replace(/ \(.*\)$/, "") }];
+  };
 
-  const ingest = async (f: File) => {
+  /** `forced`: separador escolhido na tela; sem ele, o do arquivo é detectado. */
+  const ingest = async (f: File, forced?: CsvDelimiter) => {
     setBusy(true);
     setReadError(null);
     try {
-      const lower = f.name.toLowerCase();
-      const parsed =
-        lower.endsWith(".xlsx") || lower.endsWith(".xls") || lower.endsWith(".ods")
-          ? await parseXlsx(await f.arrayBuffer())
-          : await f.text().then((t) => parseCsv(t, detectDelimiter(t)));
+      let parsed: { headers: string[]; rows: Record<string, string>[] };
+      if (isSheet(f)) {
+        parsed = await parseXlsx(await f.arrayBuffer());
+      } else {
+        const text = await f.text();
+        const d = forced ?? detectDelimiter(text);
+        parsed = parseCsv(text, d);
+        setDelimiter(d);
+      }
       if (parsed.headers.length === 0) throw new Error("sem cabeçalho");
       const auto = autoMapColumns(parsed.headers, "deals");
       setFile(f);
@@ -181,24 +201,62 @@ export function ImportDealsDialogD4({
     setRows([]);
     setAuto({});
     setOverrides({});
+    setSelectedModel("");
+    setModelName("");
     if (inputRef.current) inputRef.current.value = "";
+  };
+
+  const restart = () => {
+    clearFile();
+    setOperationId(null);
+    setOperationTotal(undefined);
+    setResult(null);
+    setTried(false);
+    setStep(1);
+  };
+
+  // Modelos de importação: os mesmos da importação atual (guardados neste navegador).
+  const applyModel = (id: string) => {
+    setSelectedModel(id);
+    const m = savedModels.find((x) => x.id === id);
+    if (!m) return;
+    setOverrides(Object.fromEntries(headers.map((h) => [h, m.columnMapping[h] ?? ""])));
+    setDelimiter(m.delimiter);
+    setSkipHeader(m.skipHeader);
+    setUpdateExisting(m.updateExisting);
+    if (m.importMode) setImportMode(m.importMode);
+    toast.success(`Modelo "${m.name}" aplicado.`);
+  };
+  const saveModel = () => {
+    const name = modelName.trim();
+    if (!name) return;
+    saveImportModel({ name, entity: "deals", columnMapping: mapping, delimiter, skipHeader, updateExisting, importMode });
+    setSavedModels(getImportModels("deals"));
+    setModelName("");
+    toast.success(`Modelo "${name}" salvo.`);
+  };
+  const removeModel = () => {
+    deleteImportModel(selectedModel);
+    setSavedModels(getImportModels("deals"));
+    setSelectedModel("");
   };
 
   const issue = headers.some((h) => mapping[h]) ? "" : "Indique o campo de ao menos uma coluna da planilha.";
 
   const run = async () => {
-    if (!file || !pipe) return;
+    if (!file) return;
     setBusy(true);
     try {
-      const extra: Record<string, string> = { pipeline_name: pipe.name };
-      if (stage) extra.stage_id = stage.id;
+      const extra: Record<string, string> = {};
+      if (pipe) extra.pipeline_name = pipe.name;
+      if (stageId) extra.stage_id = stageId;
       const csv = buildRemappedCsv(headers, rows, mapping, extra);
       const fd = new FormData();
       fd.append("file", new Blob([csv], { type: "text/csv;charset=utf-8" }), "import.csv");
       fd.append("delimiter", ",");
-      fd.append("tag", `importar_${todayYmd()}`);
-      fd.append("updateExisting", String(dup === "upsert"));
-      fd.append("importMode", dup);
+      if (tag.trim()) fd.append("tag", tag.trim());
+      fd.append("updateExisting", String(updateExisting));
+      fd.append("importMode", importMode);
       const res = await fetch(apiUrl("/api/deals/import"), { method: "POST", body: fd });
       const json = (await res.json().catch(() => ({}))) as ImportResult | { operationId?: string; total?: number; message?: string };
       if (!res.ok) {
@@ -208,6 +266,7 @@ export function ImportDealsDialogD4({
       if (res.status === 202 && "operationId" in json && json.operationId) {
         setOperationId(json.operationId);
         setOperationTotal(typeof json.total === "number" ? json.total : undefined);
+        toast.info("Importação enfileirada. Acompanhe o progresso.");
         return;
       }
       const r = json as ImportResult;
@@ -217,8 +276,11 @@ export function ImportDealsDialogD4({
         `Importar negócios: ${plural(r.created ?? 0, "criado", "criados")}, ${plural(r.updated ?? 0, "atualizado", "atualizados")}` +
           (fail ? `, ${plural(fail, "com erro", "com erro")}` : ""),
       );
-      if (ok > 0) onDone();
-      onClose();
+      // Como na importação atual: entrou alguma linha, fecha; se nenhuma entrou, fica com as recusadas à vista.
+      if (ok > 0) {
+        onDone();
+        onClose();
+      } else setResult(r);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao importar.");
     } finally {
@@ -230,8 +292,10 @@ export function ImportDealsDialogD4({
     if (step === 1 && file) setStep(2);
     else if (step === 2) {
       setTried(true);
-      if (!issue) setStep(3);
-    } else if (step === 3) void run();
+      // O aviso fica no topo da lista; o toast (como na importação atual) alcança quem está no rodapé.
+      if (issue) toast.error(issue);
+      else void run();
+    }
   };
 
   if (operationId) {
@@ -240,11 +304,40 @@ export function ImportDealsDialogD4({
         operationId={operationId}
         optimisticTotal={operationTotal}
         title={`Importar negócios · ${file?.name ?? "planilha"}`}
+        // Fechar no meio volta para a escolha do arquivo; ao terminar, a janela fecha sozinha.
         onOpenChange={(open) => {
-          if (!open) onClose();
+          if (!open) restart();
         }}
-        onFinished={onDone}
+        onFinished={() => {
+          onDone();
+          onClose();
+        }}
       />
+    );
+  }
+
+  if (result) {
+    return (
+      <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
+        <DialogContent size="lg" panelClassName="max-w-[680px]" bodyClassName="flex flex-col gap-0 overflow-hidden p-0">
+          <DialogHeader className="shrink-0 px-6 pb-2 pe-[72px] pt-6">
+            <DialogTitle>Importar negócios</DialogTitle>
+            <DialogDescription>Resultado da importação.</DialogDescription>
+          </DialogHeader>
+          <DialogClose />
+          <div data-d4-part="dlg-body" className="d4-ie-body">
+            <ResultD4 result={result} um="negócio" varios="negócios" />
+          </div>
+          <DialogFooter className="shrink-0 px-6 pb-6 pt-4">
+            <ButtonGlass className="d4-btn-p" type="button" variant="glass" size="sm" onClick={restart}>
+              Nova importação
+            </ButtonGlass>
+            <ButtonGlass className="d4-btn-p" type="button" variant="primary" size="sm" onClick={onClose}>
+              Fechar
+            </ButtonGlass>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     );
   }
 
@@ -256,7 +349,7 @@ export function ImportDealsDialogD4({
       <DialogContent size="lg" panelClassName="max-w-[680px]" bodyClassName="flex flex-col gap-0 overflow-hidden p-0">
         <DialogHeader className="shrink-0 px-6 pb-2 pe-[72px] pt-6">
           <DialogTitle>Importar negócios</DialogTitle>
-          <DialogDescription>{`Passo ${step} de 3: ${STEP_DESC[step - 1]}`}</DialogDescription>
+          <DialogDescription>{`Passo ${step} de 2: ${STEP_DESC[step - 1]}`}</DialogDescription>
         </DialogHeader>
         <DialogClose />
         <D4Steps steps={STEPS} current={String(step)} aria-label="Passos da importação" className="d4-ie-steps" />
@@ -265,7 +358,7 @@ export function ImportDealsDialogD4({
             <>
               {readError ? (
                 <D4Callout tone="danger" icon={IconAlertCircle} title={`Não deu para ler “${readError}”`}>
-                  Aceitamos CSV ou Excel (.csv, .xlsx, .ods) de até 10 MB.
+                  Aceitamos CSV ou Excel (.csv, .xlsx, .xls, .ods) de até 10 MB.
                 </D4Callout>
               ) : null}
               {file ? (
@@ -321,7 +414,7 @@ export function ImportDealsDialogD4({
                 ref={inputRef}
                 type="file"
                 className="d4-sr"
-                accept=".csv,.xlsx,.ods"
+                accept=".csv,.xlsx,.xls,.ods,text/csv"
                 tabIndex={-1}
                 aria-label="Escolher planilha"
                 onChange={(e) => {
@@ -331,17 +424,24 @@ export function ImportDealsDialogD4({
                 }}
               />
               <div className="d4-ie-grid2">
-                <D4Field label="Funil de destino">
+                <D4Field label="Funil de destino" optional>
                   <D4Select
-                    options={pipelines.map((p) => ({ value: p.id, label: p.name }))}
-                    value={pipe?.id ?? null}
+                    options={[
+                      { value: "", label: "Usar o funil da planilha (coluna Pipeline)" },
+                      ...pipelines.map((p) => ({ value: p.id, label: p.name })),
+                    ]}
+                    value={pipeId}
                     onValueChange={(v) => { setPipeId(v); setStageId(""); }}
                   />
                 </D4Field>
-                <D4Field label="Etapa para linhas sem etapa">
+                <D4Field label="Etapa alvo" optional hint={stageId ? "Todos os negócios importados entram nesta etapa." : undefined}>
                   <D4Select
-                    options={openStages.map((s) => ({ value: s.id, label: s.name }))}
-                    value={stage?.id ?? null}
+                    options={[
+                      { value: "", label: "Usar a etapa da planilha (coluna Etapa)" },
+                      ...(pipe?.stages ?? []).map((s) => ({ value: s.id, label: s.name })),
+                    ]}
+                    value={stageId}
+                    disabled={!pipe}
                     onValueChange={setStageId}
                   />
                 </D4Field>
@@ -373,7 +473,7 @@ export function ImportDealsDialogD4({
                       <div className="d4-ie-mapto">
                         <D4Select
                           aria-label={`Campo do Bwipo para a coluna ${h}`}
-                          options={fieldOptions}
+                          options={optionsFor(h)}
                           value={v}
                           onValueChange={(nv) => setOverrides((m) => ({ ...m, [h]: nv }))}
                         />
@@ -389,11 +489,43 @@ export function ImportDealsDialogD4({
                   );
                 })}
               </ul>
-            </>
-          ) : null}
-
-          {step === 3 ? (
-            <>
+              <div className="d4-ie-grid2">
+                <div className="d4-imp-inline">
+                  <D4Field label="Modelo salvo">
+                    <D4Select
+                      options={[
+                        { value: "", label: "Nenhum (escolha atual)" },
+                        ...savedModels.map((m) => ({ value: m.id, label: m.name })),
+                      ]}
+                      value={selectedModel}
+                      onValueChange={applyModel}
+                    />
+                  </D4Field>
+                  {selectedModel ? (
+                    <ButtonGlass type="button" variant="glass" size="sm" className="d4-ie-ghost" onClick={removeModel} aria-label="Remover modelo" title="Remover modelo">
+                      <IconX aria-hidden />
+                    </ButtonGlass>
+                  ) : null}
+                </div>
+                <D4Field label="Delimitador" hint={file && isSheet(file) ? "Não se aplica a planilhas." : undefined}>
+                  <D4Select
+                    options={[
+                      { value: ";", label: "Ponto e vírgula ( ; )" },
+                      { value: ",", label: "Vírgula ( , )" },
+                      { value: "\t", label: "Tabulação" },
+                    ]}
+                    value={delimiter}
+                    onValueChange={(v) => { if (file) void ingest(file, v as CsvDelimiter); }}
+                    disabled={!file || isSheet(file)}
+                  />
+                </D4Field>
+              </div>
+              <D4Checkbox
+                label="Não importe a primeira linha"
+                description="Ela contém os nomes dos campos."
+                checked={skipHeader}
+                onChange={(e) => setSkipHeader(e.target.checked)}
+              />
               <div className="d4-ie-stats" title="A contagem antes de importar ainda não existe: em breve">
                 <div className="d4-ie-stat" data-d4-tone="success">
                   <IconCircleCheck aria-hidden />
@@ -412,17 +544,15 @@ export function ImportDealsDialogD4({
                 </div>
               </div>
               <fieldset className="d4-ie-fs">
-                <legend className="d4-ie-label">
-                  O que fazer com os negócios que já existem (mesmo ID de origem ou número do negócio)?
-                </legend>
+                <legend className="d4-ie-label">Modo de importação</legend>
                 {(
                   [
-                    ["upsert", "Atualizar o negócio existente", "Grava nele os valores da planilha."],
-                    ["create", "Pular essas linhas", "O negócio fica como está."],
+                    ["create", "Leads novos", "Cria novos negócios. Se o lead já existir (mesmo ID de origem), é ignorado — sem duplicar."],
+                    ["update", "Atualizar existentes", "Casa por Número do negócio ou ID de origem (external_id) e atualiza os dados. Linhas sem correspondência são ignoradas."],
                   ] as const
                 ).map(([v, t, d]) => (
                   <label key={v} className="d4-ie-chk">
-                    <input type="radio" name="dup" value={v} checked={dup === v} onChange={() => setDup(v)} />
+                    <input type="radio" name="importMode" value={v} checked={importMode === v} onChange={() => setImportMode(v)} />
                     <span>
                       {t}
                       <span className="d4-meta">{d}</span>
@@ -430,11 +560,27 @@ export function ImportDealsDialogD4({
                   </label>
                 ))}
               </fieldset>
+              <D4Field label="Criar tag" optional>
+                <D4Input value={tag} onChange={(e) => setTag(e.target.value)} placeholder="Nome da tag" />
+              </D4Field>
+              <div className="d4-imp-inline">
+                <D4Field label="Salvar modelo">
+                  <D4Input
+                    value={modelName}
+                    onChange={(e) => setModelName(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") saveModel(); }}
+                    placeholder="Nome para salvar o mapeamento"
+                  />
+                </D4Field>
+                <ButtonGlass type="button" variant="glass" size="sm" className="d4-btn-p" onClick={saveModel} disabled={!modelName.trim()}>
+                  <IconDeviceFloppy aria-hidden />
+                  <span>Salvar modelo</span>
+                </ButtonGlass>
+              </div>
               <p className="d4-ie-total" aria-live="polite">
                 <IconInfoCircle aria-hidden />
                 <span>
-                  Vão ser processadas <strong>{plural(total, "linha", "linhas")}</strong> no funil {pipe?.name ?? ""}. As linhas com erro
-                  aparecem no fim, para corrigir.
+                  Vão ser processadas <strong>{plural(total, "linha", "linhas")}</strong>{pipe ? ` no funil ${pipe.name}` : ""}.
                 </span>
               </p>
               <p className="d4-meta">
@@ -453,8 +599,8 @@ export function ImportDealsDialogD4({
               Voltar
             </ButtonGlass>
           )}
-          <ButtonGlass className="d4-btn-p" type="button" variant="primary" size="sm" onClick={next} disabled={busy || (step === 1 && (!file || !pipe))}>
-            {step === 3 ? (busy ? "Importando…" : "Importar") : "Continuar"}
+          <ButtonGlass className="d4-btn-p" type="button" variant="primary" size="sm" onClick={next} disabled={busy || (step === 1 && !file)}>
+            {step === 2 ? (busy ? "Importando…" : "Importar") : "Continuar"}
           </ButtonGlass>
         </DialogFooter>
       </DialogContent>
@@ -464,17 +610,26 @@ export function ImportDealsDialogD4({
 
 /* ═══════════════ Exportar ═══════════════ */
 
+const ALL_PIPELINES = "all";
+
 export function ExportDealsDialogD4({ scope, onClose }: { scope?: ExportScope; onClose: () => void }) {
   const filtering = scopeHasFilters(scope);
-  const [what, setWhat] = React.useState<"pipe" | "filter">("pipe");
+  // Como na exportação atual: com filtro ligado, começa no que está filtrado.
+  const [what, setWhat] = React.useState<"pipe" | "filter">(filtering ? "filter" : "pipe");
+  const [pipelineId, setPipelineId] = React.useState<string>(scope?.pipelineId ?? ALL_PIPELINES);
+  const [kind, setKind] = React.useState<"deals" | "contacts">("deals");
   const [progress, setProgress] = React.useState<ExportDownloadProgress | null>(null);
   const busy = progress !== null;
   const { data: pipelines = [] } = usePipelinesQuery<PipelineListItemDto>();
-  const pipeName = pipelines.find((p) => p.id === scope?.pipelineId)?.name ?? "atual";
+  const allPipes = pipelineId === ALL_PIPELINES;
+  const pipeName = pipelines.find((p) => p.id === pipelineId)?.name ?? "atual";
+  // Os totais que a tela conhece são os do funil aberto.
+  const samePipe = pipelineId === scope?.pipelineId;
+  const pipelineTotal = samePipe ? (scope?.pipelineTotal ?? null) : null;
 
   const runExport = async () => {
     const params = new URLSearchParams();
-    if (scope?.pipelineId) params.set("pipelineId", scope.pipelineId);
+    if (!allPipes) params.set("pipelineId", pipelineId);
     if (what === "filter" && filtering && scope) {
       if (scope.status && scope.status !== "ALL") params.set("status", scope.status);
       if (!isEmptyFilters(scope.filters)) {
@@ -483,15 +638,19 @@ export function ExportDealsDialogD4({ scope, onClose }: { scope?: ExportScope; o
       }
     }
     const qs = params.toString();
-    const estimated = what === "filter" ? scope?.filteredTotal ?? null : scope?.pipelineTotal ?? null;
+    const estimated = what === "filter" ? (samePipe ? (scope?.filteredTotal ?? null) : null) : pipelineTotal;
+    await download("deals", `/api/deals/export${qs ? `?${qs}` : ""}`, "negocios.csv", estimated);
+  };
+
+  const download = async (next: "deals" | "contacts", path: string, fileName: string, estimated: number | null) => {
+    setKind(next);
     setProgress({ loaded: 0, total: estimated });
     try {
-      await downloadFromApi(apiUrl(`/api/deals/export${qs ? `?${qs}` : ""}`), "negocios.csv", {
+      await downloadFromApi(apiUrl(path), fileName, {
         onProgress: setProgress,
-        estimatedTotal: estimated,
+        ...(next === "deals" ? { estimatedTotal: estimated } : {}),
       });
       toast.success("Exportação concluída. Verifique seus downloads.");
-      onClose();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao exportar");
     } finally {
@@ -523,9 +682,9 @@ export function ExportDealsDialogD4({ scope, onClose }: { scope?: ExportScope; o
             <label className="d4-ie-chk">
               <input type="radio" name="what" value="pipe" checked={what === "pipe"} onChange={() => setWhat("pipe")} />
               <span>
-                {`Negócios do funil ${pipeName}`}
-                {scope?.pipelineTotal != null ? (
-                  <span className="d4-meta">{plural(scope.pipelineTotal, "negócio", "negócios")}</span>
+                {allPipes ? "Negócios de todos os pipelines" : `Negócios do funil ${pipeName}`}
+                {pipelineTotal != null ? (
+                  <span className="d4-meta">{plural(pipelineTotal, "negócio", "negócios")}</span>
                 ) : null}
               </span>
             </label>
@@ -547,12 +706,36 @@ export function ExportDealsDialogD4({ scope, onClose }: { scope?: ExportScope; o
             </label>
           </fieldset>
           <p className="d4-meta">CSV com separador ponto e vírgula, pronto para o Excel.</p>
+          <D4Field label="Funil">
+            <D4Select
+              options={[
+                { value: ALL_PIPELINES, label: "Todos os pipelines" },
+                ...pipelines.map((p) => ({ value: p.id, label: p.name })),
+              ]}
+              value={pipelineId}
+              onValueChange={setPipelineId}
+              disabled={busy}
+            />
+          </D4Field>
+          <D4Field label="Contatos" hint="Todos os contatos da organização, sem o filtro acima.">
+            <ButtonGlass
+              type="button"
+              variant="glass"
+              size="sm"
+              className="d4-btn-p self-start"
+              disabled={busy}
+              onClick={() => void download("contacts", "/api/contacts/export", "contatos.csv", null)}
+            >
+              <IconDownload aria-hidden />
+              <span>{busy && kind === "contacts" ? "Exportando…" : "Exportar contatos (CSV)"}</span>
+            </ButtonGlass>
+          </D4Field>
           {progress ? (
             <p className="d4-ie-total" role="status">
               <IconDownload aria-hidden />
               <span>
                 {progress.total != null
-                  ? `${nf(progress.loaded)} de ${plural(progress.total, "negócio", "negócios")}${pct != null ? ` · ${pct}%` : ""}`
+                  ? `${nf(progress.loaded)} de ${kind === "deals" ? plural(progress.total, "negócio", "negócios") : plural(progress.total, "contato", "contatos")}${pct != null ? ` · ${pct}%` : ""}`
                   : "Preparando arquivo…"}
               </span>
             </p>
@@ -564,7 +747,7 @@ export function ExportDealsDialogD4({ scope, onClose }: { scope?: ExportScope; o
           </ButtonGlass>
           <ButtonGlass className="d4-btn-p" type="submit" form="d4-exp-form" variant="primary" size="sm" disabled={busy}>
             <IconDownload aria-hidden />
-            <span>{busy ? "Exportando…" : "Exportar CSV"}</span>
+            <span>{busy && kind === "deals" ? "Exportando…" : "Exportar CSV"}</span>
           </ButtonGlass>
         </DialogFooter>
       </DialogContent>

@@ -50,7 +50,7 @@ export function FilterSidebarDialog(props: FilterSidebarDialogProps) {
       count={groups.reduce((sum, group) => sum + group.count, 0)}
     >
       {groups.map(({ id, label, hint, icon: Icon, count, body, onClear }) => (
-        <D4FilterCard key={id} title={label} hint={hint} icon={<Icon />} count={count} onClear={onClear}>
+        <D4FilterCard key={id} plain={Boolean(stacked)} title={label} hint={hint} icon={<Icon />} count={count} onClear={onClear}>
           {body}
         </D4FilterCard>
       ))}

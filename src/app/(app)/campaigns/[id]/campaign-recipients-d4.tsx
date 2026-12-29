@@ -3,7 +3,8 @@
 /**
  * Seção "Contatos" do detalhe da campanha na nova interface (D4) — protótipo d4-m2.js
  * `vCampaign` (people): mesma consulta, exportação e paginação do relatório clássico.
- * Chips Todos, Responderam, Lidos, Falhas (e Na fila, quando há). "Responderam" e
+ * Chips Todos, Responderam, Lidos, Falhas (e Na fila, quando há) e, depois deles, os outros
+ * filtros da interface atual: Sucesso (entregue) e Enviados. "Responderam" e
  * "Ver conversa" ficam desligados: a API não filtra por resposta nem devolve a conversa.
  */
 import * as React from "react";
@@ -77,6 +78,8 @@ export function CampaignRecipientsD4({ campaignId, campaignName, filter, onFilte
     { value: "READ", label: "Lidos", n: counts.read },
     { value: "FAILED", label: "Falhas", n: counts.failed },
     ...(counts.pending > 0 ? [{ value: "PENDING", label: "Na fila", n: counts.pending }] : []),
+    { value: "DELIVERED", label: "Sucesso", n: counts.delivered },
+    { value: "SENT", label: "Enviados", n: counts.sent },
   ];
 
   const exportReport = async () => {

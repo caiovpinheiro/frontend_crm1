@@ -171,6 +171,14 @@ describe("D4Menu: itens novos", () => {
     expect(copy.querySelector("kbd")?.textContent).toBe("⌘C");
   });
 
+  it("item sem dado: selo ao lado do nome, desligado, com o motivo na dica", () => {
+    openRich([{ label: "Copiar link", icon: IconPencil, pending: "Dado pendente: ainda sem endereço", disabled: true }]);
+    const item = screen.getByRole("menuitem", { name: "Copiar link" });
+    expect(item.hasAttribute("disabled")).toBe(true);
+    expect(item.title).toBe("Dado pendente: ainda sem endereço");
+    expect(within(item).getByText("Dado pendente").className).toContain("d4-badge");
+  });
+
   it("item de perigo vai para o fim, depois de um separador", () => {
     openRich();
     const menu = screen.getByRole("menu");

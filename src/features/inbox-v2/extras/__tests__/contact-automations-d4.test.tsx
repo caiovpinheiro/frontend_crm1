@@ -36,6 +36,8 @@ vi.mock("@/features/inbox-v2/hooks", () => ({
   contactAutomationHistoryKey: (id: string) => ["automation-history-contact", id],
 }));
 
+import { toast } from "sonner";
+import { AgentAutomationPickerModal } from "../agent-automation-picker-modal";
 import {
   ContactAutomationsDialogD4,
   currentStepPosition,
@@ -159,5 +161,32 @@ describe("ContactAutomationsDialogD4", () => {
     await waitFor(() => expect(pick.textContent).toContain("Boas-vindas"));
     fireEvent.click(screen.getByRole("button", { name: "Iniciar", hidden: true }));
     await waitFor(() => expect(run).toHaveBeenCalledWith("a1", { contactId: "p1", conversationId: "c1", dealId: "d1" }));
+  });
+
+  // Produção (9d527c29, active-bots-button.tsx:247-267): um clique na automação que não está rodando.
+  it("Reexecutar: um clique no Histórico dispara com o mesmo corpo da produção", async () => {
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify({ automationName: "Pesquisa NPS" })));
+    vi.stubGlobal("fetch", fetchMock);
+    state.active = [
+      { contextId: "x1", automationId: "a1", name: "Boas-vindas", status: "RUNNING", stepLabel: null, timeoutAt: null, updatedAt: new Date().toISOString() },
+    ];
+    state.history = [
+      { contextId: "h0", automationId: "a1", name: "Boas-vindas", status: "COMPLETED", startedAt: "2026-12-20T10:00:00Z", finishedAt: "2026-12-20T10:01:00Z" },
+      { contextId: "h1", automationId: "a3", name: "Pesquisa NPS", status: "COMPLETED", startedAt: "2026-12-10T18:38:00Z", finishedAt: "2026-12-10T18:40:00Z" },
+      { contextId: "h2", automationId: "a3", name: "Pesquisa NPS", status: "TIMED_OUT", startedAt: "2026-12-21T18:38:00Z", finishedAt: "2026-12-21T18:40:00Z" },
+    ];
+    render(wrap(<AgentAutomationPickerModal open onClose={vi.fn()} contactId="p1" conversationId="c1" dealId="d1" />));
+    // Só a execução mais recente de quem não está rodando.
+    const again = await screen.findAllByRole("button", { name: /^Reexecutar ./, hidden: true });
+    expect(again.map((b) => b.getAttribute("aria-label"))).toEqual(["Reexecutar Pesquisa NPS"]);
+    expect(again[0].closest("li")?.textContent).toContain("Expirou");
+    fireEvent.click(again[0]);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toMatch(/\/api\/automations\/a3\/run$/);
+    expect(init?.method).toBe("POST");
+    expect(JSON.parse(String(init?.body))).toEqual({ contactId: "p1", conversationId: "c1", dealId: "d1" });
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Automação disparada: Pesquisa NPS"));
+    vi.unstubAllGlobals();
   });
 });

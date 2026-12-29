@@ -1,5 +1,5 @@
 /* Editor de fluxo (simulador) da nova interface (D4). Protótipo d4-fx.css (.fx-phone, .fx-phone-bar, .fx-phone-in, .fx-pill). Só tokens. */
-.ui-d4 .d4-fxph { --d4-wa-bg: var(--muted); --d4-wa-bar: var(--status-success-solid); --d4-wa-on: var(--status-success-solid-fg); flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; overflow: hidden; border: 6px solid color-mix(in oklab, var(--foreground) 82%, var(--background)); border-radius: 28px; background: var(--d4-wa-bg); }
+.ui-d4 .d4-fxph { --d4-wa-fg: oklch(0.5 0.1 170); --d4-wa-bg: oklch(0.94 0.014 85); --d4-wa-bar: oklch(0.42 0.07 180); --d4-wa-on: oklch(0.99 0.003 264); --d4-wa-out: oklch(0.93 0.07 140); --d4-wa-out-fg: oklch(0.24 0.03 160); position: relative; flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; overflow: hidden; border: 6px solid color-mix(in oklab, var(--foreground) 82%, var(--background)); border-radius: 28px; background: var(--d4-wa-bg); }
 .ui-d4 .d4-fxph-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--d4-wa-bar); color: var(--d4-wa-on); }
 .ui-d4 .d4-fxph-av { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: oklch(1 0 0 / 0.18); }
 .ui-d4 .d4-fxph-av > svg { width: 16px; height: 16px; }
@@ -21,8 +21,40 @@
 @media (max-width: 760px) {
   .ui-d4 .d4-fxph-pill { min-height: 44px; }
   .ui-d4 .d4-fxph-send { width: 44px; height: 44px; }
+  .ui-d4 .d4-fxph-field { height: 44px; font-size: 16px; }
+  .ui-d4 .d4-fxph-body .d4-wa-btn { min-height: 44px; }
 }
 .ui-d4 .d4-fxph-send[data-idle] { opacity: 0.5; }
+
+/* Conversa no telefone (protótipo .fx-chat, .fx-bub, .fx-wa-btns, .fx-sys): simulador e "Como o cliente recebe" */
+.ui-d4 .d4-wa-chat { display: flex; flex-direction: column; gap: 6px; padding: 12px; }
+.ui-d4 .d4-wa-bub { max-width: 84%; padding: 6px 10px; border-radius: 12px; box-shadow: 0 1px 0 color-mix(in oklab, var(--foreground) 10%, transparent); overflow-wrap: anywhere; }
+.ui-d4 .d4-wa-bub[data-who="bot"] { align-self: flex-start; border-top-left-radius: 4px; background: var(--card); color: var(--foreground); }
+.ui-d4 .d4-wa-bub[data-who="user"] { align-self: flex-end; border-top-right-radius: 4px; background: var(--d4-wa-out); color: var(--d4-wa-out-fg); }
+.ui-d4 .d4-wa-txt { margin: 0; white-space: pre-wrap; font: 400 0.8125rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-wa-hd { margin: 0; font: 600 0.8125rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-wa-ft { margin: 0; color: var(--muted-foreground); font: 400 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-wa-btns { display: grid; margin: 8px 0 0; border-top: 1px solid var(--d-divider); }
+.ui-d4 .d4-wa-btn { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 8px; border: 0; background: none; color: var(--d4-wa-fg); font: 600 0.8125rem/1.25rem var(--font-sans); text-align: center; cursor: pointer; }
+.ui-d4 .d4-wa-btn + .d4-wa-btn { border-top: 1px solid var(--d-divider); }
+.ui-d4 .d4-wa-btn:hover { background: color-mix(in oklab, var(--d4-wa-fg) 10%, var(--card)); }
+.ui-d4 .d4-wa-btn > svg { width: 14px; height: 14px; flex: none; }
+.ui-d4 .d4-wa-btn:focus-visible, .ui-d4 .d4-wa-row:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-wa-sys { align-self: center; max-width: 92%; margin: 0; padding: 3px 10px; border-radius: 12px; background: color-mix(in oklab, var(--card) 88%, transparent); color: var(--muted-foreground); font: 500 0.75rem/1rem var(--font-sans); text-align: center; }
+.ui-d4 .d4-wa-media { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; padding: 10px; border-radius: 8px; background: var(--d-field); color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-wa-media > svg { width: 20px; height: 20px; flex: none; color: var(--muted-foreground); }
+.ui-d4 .d4-wa-media[data-photo] { padding: 0; overflow: hidden; }
+.ui-d4 .d4-wa-media > img { width: 100%; max-height: 160px; object-fit: cover; }
+.ui-d4 .d4-wa-sheet { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; }
+.ui-d4 .d4-wa-veil { flex: 1 1 auto; min-height: 48px; border: 0; background: oklch(0 0 0 / 0.45); cursor: pointer; }
+.ui-d4 .d4-wa-list { flex: 0 1 auto; min-height: 0; padding: 8px 0 12px; overflow-y: auto; border-radius: 16px 16px 0 0; background: var(--card); color: var(--foreground); }
+.ui-d4 .d4-wa-listh { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px 0 14px; font: 600 0.9375rem/1.375rem var(--font-sans); }
+.ui-d4 .d4-wa-listh > p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.ui-d4 .d4-wa-sec { margin: 0; padding: 4px 14px; color: var(--muted-foreground); font: 500 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-wa-row { display: grid; gap: 2px; width: 100%; min-height: 44px; align-content: center; padding: 8px 14px; border: 0; border-top: 1px solid var(--d-divider); background: none; color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); text-align: left; cursor: pointer; }
+.ui-d4 .d4-wa-row:hover { background: var(--d-field); }
+/* O telefone da prévia ocupa a altura do painel, como o do simulador */
+.ui-d4 .d4-fx-simdlg .d4-fx-sim-hd { width: 100%; }
 
 /* Configuração dentro do cartão: rótulo 13px/500 como o protótipo (.fx-cfg .label). */
 .ui-d4 .d4-fxc-cfg .cfg-label { font: 500 0.8125rem/1.125rem var(--font-sans); color: var(--foreground); }
@@ -38,3 +70,23 @@
 .ui-d4 .d4-fxp section[data-d4-s="bot"] { --d4-fxp-sc: var(--status-ai); }
 .ui-d4 .d4-fxp section[data-d4-s="act"] { --d4-fxp-sc: var(--status-warning); }
 .ui-d4 .d4-fxp section[data-d4-s="int"] { --d4-fxp-sc: var(--status-neutral); }
+
+/* Registros do passo: a busca comum na largura toda da janela */
+.ui-d4 .d4-search.d4-fxl-search { width: 100%; max-width: none; background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-search.d4-fxl-search > input { background: transparent; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-search.d4-fxl-search > input { font-size: 16px; }
+}
+
+/* Cabeçalho do editor no celular: uma linha só. Em "Alterações não salvas" fica o ícone (o texto continua para o
+   leitor de tela, e o botão passa a "Salvar"): por inteiro, o selo iria por baixo dos botões. */
+@media (max-width: 760px) {
+  .ui-d4 .d4-ph-do > .d4-ag-pub.d4-fx-save:has(> svg) { padding: 0 18px; }
+  .ui-d4 .d4-fx-sub { flex-wrap: wrap; column-gap: 6px; }
+  .ui-d4 .d4-fx-dirty > .d4-badge { position: relative; padding: 0 2px; background: none; }
+  .ui-d4 .d4-fx-dirty-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* telas muito estreitas: nem o ícone cabe ao lado do estado; o botão "Salvar" aceso já diz que há mudança */
+@media (max-width: 400px) {
+  .ui-d4 .d4-fx-dirty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

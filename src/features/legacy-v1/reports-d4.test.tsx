@@ -206,6 +206,17 @@ describe("ReportsD4", () => {
     expect(ok.getAttribute("aria-disabled")).toBeNull();
     fireEvent.click(ok);
     expect(onExport).toHaveBeenCalledTimes(1);
+    expect(document.querySelector("dialog")).toBeNull();
+  });
+
+  it("Exportar numa aba com arquivo próprio baixa o dela no primeiro clique", () => {
+    const onExportTab = vi.fn();
+    render(<Page initialTab="vendas" onExportTab={onExportTab} canExportTab={() => true} />);
+    fireEvent.click(screen.getByRole("button", { name: "Exportar CSV" }));
+    expect(document.querySelector("dialog")).toBeNull();
+    expect(onExportTab).toHaveBeenCalledTimes(1);
+    expect(onExportTab).toHaveBeenCalledWith("vendas");
+    expect(onExport).not.toHaveBeenCalled();
   });
 
   it("a dica do dia traz o total e fica fora da área com rolagem", () => {

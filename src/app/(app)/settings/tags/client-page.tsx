@@ -826,7 +826,7 @@ export function TagFormDialog({
             handleSave();
           }}
         >
-          <D4Field label="Nome" required>
+          <D4Field label="Nome">
             <D4Input value={name} maxLength={40} autoComplete="off" autoFocus onChange={(e) => setName(e.target.value)} />
           </D4Field>
           <D4CfgColorPick

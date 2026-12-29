@@ -465,7 +465,7 @@ export default function V2PipelineListClientPage() {
               optionsLoading={filterOptionsLoading}
               sortKey={sortKey}
               onSortKeyChange={setSortKey}
-              placeholder="Buscar por título, contato, CPF, RGM…"
+              placeholder={d4 ? "Pesquisar e filtrar…" : "Buscar por título, contato, CPF, RGM…"}
               pipelineId={pipelineId}
               matchCount={listCounting ? null : total}
               boardStages
@@ -576,7 +576,7 @@ export default function V2PipelineListClientPage() {
             <EmptyState
               icon={<IconList size={28} />}
               title="Selecione um pipeline"
-              description="Pipeline ativo nao retornou estagios. Verifique a configuracao no painel de administracao."
+              description="Pipeline ativo não retornou estágios. Verifique a configuração no painel de administração."
             />
           </div>
         ) : rows.length === 0 ? (

@@ -16,6 +16,8 @@ import {
   IconSelector,
   IconUser,
 } from "@tabler/icons-react";
+import { D4State } from "@/components/crm/d4/d4-state";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import { formatPhoneDisplay } from "@/lib/phone";
 import { ChatAvatar } from "@/components/inbox/chat-avatar";
@@ -207,6 +209,7 @@ function ConversationCallHistory({
   contactId?: string;
   header?: ReactNode;
 }) {
+  const d4 = useUiD4Active();
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [sortBy, setSortBy] = useState<CallsSortField>("startedAt");
@@ -230,7 +233,7 @@ function ConversationCallHistory({
     sortDir,
   };
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["calls", "conversation", filters],
     queryFn: () => listCalls(filters),
     enabled: Boolean(contactId),
@@ -250,6 +253,40 @@ function ConversationCallHistory({
     }
   };
 
+  if (d4 && isError && !data) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col gap-3">
+        {header}
+        <D4State
+          kind="error"
+          title="Não deu para carregar as chamadas"
+          text="Confira a conexão e tente de novo."
+          headingLevel={3}
+          actions={
+            <button type="button" className="d4-btn" onClick={() => void refetch()}>
+              Tentar de novo
+            </button>
+          }
+        />
+      </div>
+    );
+  }
+
+  // D4 sem nenhuma ligação: só o estado vazio do protótipo, sem título, busca nem colunas.
+  if (d4 && !isLoading && calls.length === 0 && !debouncedSearch && !search) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col gap-3">
+        {header}
+        <D4State
+          icon={IconPhone}
+          title="Nenhuma chamada registrada"
+          text="As ligações feitas pelo discador aparecem aqui com duração e tabulação."
+          headingLevel={3}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       {header}
@@ -258,12 +295,24 @@ function ConversationCallHistory({
           <h3 className="text-[15px] font-semibold leading-tight text-[var(--text-primary)]">
             Histórico de chamadas
           </h3>
-          <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">
+          <p className={d4 ? "d4-meta" : "mt-0.5 text-[12px] text-[var(--text-muted)]"}>
             {isLoading
               ? "Carregando…"
               : `${total.toLocaleString("pt-BR")} registro${total !== 1 ? "s" : ""}`}
           </p>
         </div>
+        {d4 ? (
+          <label className="d4-search">
+            <IconSearch aria-hidden />
+            <span className="d4-sr">Buscar contato ou agente</span>
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Buscar contato ou agente"
+            />
+          </label>
+        ) : (
         <label className="relative w-full max-w-[240px] shrink-0">
           <span className="sr-only">Buscar contato ou agente</span>
           <IconSearch
@@ -279,6 +328,7 @@ function ConversationCallHistory({
             className="h-9 w-full rounded-full border border-[var(--glass-border)] bg-[var(--glass-bg-overlay)] py-2 pl-8 pr-3 text-[13px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] focus:border-[var(--brand-primary)] focus:ring-2 focus:ring-[var(--brand-primary)]/20"
           />
         </label>
+        )}
       </div>
 
       <div className={cn("min-w-0", LIST_CARD_STACK_CLASS, LIST_PAGE_STACK_CLASS)}>
@@ -326,6 +376,8 @@ function ConversationCallHistory({
               />
             ))}
           </div>
+        ) : calls.length === 0 && d4 ? (
+          <D4State kind="noresults" title="Nenhuma chamada encontrada" headingLevel={3} onClear={() => setSearch("")} clearLabel="Limpar busca" />
         ) : calls.length === 0 ? (
           <EmptyState
             icon={<IconPhone size={28} />}

@@ -878,18 +878,21 @@ function ManagerHome({
             labels={cardLabels}
             onRemove={grid.removeWidget}
             onDoneOrganizing={() => setOrganizing(false)}
-            d4Actions={transfer.items.map((it) => (
-              <button key={it.label} type="button" className="d4-btn" onClick={it.onClick}>
-                {it.icon}
-                <span>{it.label}</span>
-              </button>
-            ))}
+            d4Actions={transfer.items.map((it) => ({
+              label: it.label,
+              iconNode: it.icon,
+              onSelect: it.onClick,
+            }))}
             render={(id) => {
               if (id === "usage") {
                 // Sem resposta ainda: esqueleto, não "Sem uso hoje".
                 if (dealCardWaiting(usageQuery)) return <PainelSkeleton className="min-h-48" />;
                 return (
-                  <SystemUsageCard rows={usageRows} />
+                  <SystemUsageCard
+                    rows={usageRows}
+                    failed={usageQuery.isError && !usageQuery.data}
+                    onRetry={() => void usageQuery.refetch()}
+                  />
                 );
               }
               if (isStageWidgetId(id)) {
@@ -1468,7 +1471,7 @@ function Shell({
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       {navRail ?? <NavRail />}
       <main
-        className={cn("flex min-w-0 flex-col overflow-hidden", d4Head ? "gap-3" : "gap-4", DASHBOARD_TOUCH_TARGET_CLASS)}
+        className={cn("flex min-w-0 flex-col", d4Head ? "d4-dz-main gap-3" : "overflow-hidden gap-4", DASHBOARD_TOUCH_TARGET_CLASS)}
       >
         {d4Head ?? (
         <SectionHeader
@@ -1491,7 +1494,7 @@ function Shell({
         )}
         <div
           data-scroll-root
-          className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-1"
+          className={cn("flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto", d4Head ? "d4-dz-scroller" : "pr-1")}
         >
           {children}
         </div>
