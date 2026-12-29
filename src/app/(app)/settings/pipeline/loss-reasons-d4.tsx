@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { D4Field, D4Input, D4Menu, D4SaveBar, D4Select, D4SettingsCard, D4State, D4Switch } from "@/components/crm/d4";
 import type { D4MenuItem } from "@/components/crm/d4";
 import { D4CfgRefresh, pendingTitle } from "@/components/crm/d4/d4-config-j2";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { useLeaveGuard } from "@/features/settings/use-leave-guard";
 import { usePipelines } from "@/features/pipeline-v2/hooks";
@@ -303,8 +304,8 @@ function LossReasonsCard({
         title={SECTION}
         meta={
           <>
-            {plural(list.length, "motivo", "motivos")} ·{" "}
-            <span title={pendingTitle("a API ainda não conta os negócios perdidos classificados")}>Dado pendente</span>
+            {plural(list.length, "motivo", "motivos")} · Uso de cada motivo{" "}
+            <D4PendingBadge title={USES_PENDING} className="d4-o2-pend" />
           </>
         }
         actions={actions}
@@ -388,9 +389,7 @@ function LossReasonsCard({
                       />
                     </span>
                     <span className="d4-j2-use">
-                      <span className="d4-j2-pending" title={USES_PENDING}>
-                        {r.id ? "Dado pendente" : "Ainda sem uso"}
-                      </span>
+                      <span className="d4-j2-pending">{r.id ? "—" : "Ainda sem uso"}</span>
                       <span className="d4-progress" aria-hidden>
                         <span style={{ width: 0 }} />
                       </span>

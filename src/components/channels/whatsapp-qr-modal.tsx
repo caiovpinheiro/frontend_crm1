@@ -18,7 +18,10 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+
 import type { ApiChannel } from "./types";
+import { WhatsappQrD4 } from "./whatsapp-qr-d4";
 
 const QR_TTL_SEC = 60;
 const POLL_MS = 2500;
@@ -69,6 +72,9 @@ export function WhatsappQrModal({
   initialQr,
 }: WhatsappQrModalProps) {
   const queryClient = useQueryClient();
+  const d4 = useUiD4Active();
+  const [checking, setChecking] = useState(false);
+  const [notYet, setNotYet] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(QR_TTL_SEC);
   const [manualExpired, setManualExpired] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -83,6 +89,8 @@ export function WhatsappQrModal({
     setManualExpired(false);
     setSuccess(false);
     setRegenerating(false);
+    setChecking(false);
+    setNotYet(false);
     if (timerRef.current) {
       clearInterval(timerRef.current);
       timerRef.current = null;
@@ -126,7 +134,7 @@ export function WhatsappQrModal({
 
   const qrCode = qrData?.qrCode ?? null;
 
-  const { data: statusData } = useQuery({
+  const { data: statusData, refetch: refetchStatus } = useQuery({
     queryKey: ["channel-status", channelId, open],
     enabled: open && !!channelId && !success,
     queryFn: () => fetchStatus(channelId),
@@ -217,6 +225,39 @@ export function WhatsappQrModal({
     !qrCode &&
     !qrError &&
     !showExpired;
+
+  /** Nova interface, "Já li o código": confere agora o mesmo status que a janela já confere sozinha. */
+  async function handleCheck() {
+    setNotYet(false);
+    setChecking(true);
+    const res = await refetchStatus();
+    setChecking(false);
+    setNotYet(res.data?.status !== "CONNECTED");
+  }
+
+  if (d4) {
+    return (
+      <WhatsappQrD4
+        channel={channel}
+        open={open}
+        onOpenChange={onOpenChange}
+        qrCode={qrCode}
+        error={qrError && !qrCode ? (qrErr instanceof Error ? qrErr.message : "Erro ao carregar QR Code.") : null}
+        expired={showExpired}
+        success={success}
+        secondsLeft={secondsLeft}
+        regenerating={regenerating}
+        checking={checking}
+        notYet={notYet}
+        onRegenerate={() => {
+          setNotYet(false);
+          void handleRegenerate();
+        }}
+        onRetry={() => void refetchQr()}
+        onCheck={() => void handleCheck()}
+      />
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

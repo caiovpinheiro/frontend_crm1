@@ -158,6 +158,8 @@
 .ui-d4 .d4-fld-ctl { box-sizing: border-box; width: 100%; min-width: 0; height: var(--d-control); padding: 0 14px; border: 0; border-radius: var(--radius-control); background: var(--d-field); color: var(--foreground); font: var(--d-type-body); box-shadow: none; outline: none; transition: background-color var(--d-motion, 200ms) ease; }
 .ui-d4 .d4-fld-ctl::placeholder { color: var(--muted-foreground); opacity: 1; }
 .ui-d4 .d4-fld-ctl:focus-visible, .ui-d4 .d4-fld-adorn:focus-within { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
+/* Campo antigo (InputGlass) em janela e formulário: a borda e a sombra de foco dele somem na D4; o contorno é o mesmo do campo novo. */
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="ginput"]:focus-visible, .ui-d4 .d4-sform [data-d4-part="ginput"]:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
 .ui-d4 .d4-fld-ctl[aria-invalid="true"], .ui-d4 .d4-fld-adorn[data-invalid="true"] { outline: 2px solid var(--status-danger); outline-offset: 0; }
 .ui-d4 .d4-fld-ctl[readonly] { background: transparent; box-shadow: inset 0 0 0 1px var(--d-divider); }
 .ui-d4 .d4-fld-adorn:has(> .d4-fld-bare[readonly]) { background: transparent; box-shadow: inset 0 0 0 1px var(--d-divider); }

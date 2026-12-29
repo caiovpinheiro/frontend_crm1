@@ -59,7 +59,7 @@ it("os dois WhatsApp separados, com nome, número e equipe na mesma janela", () 
 it("QR Code cria direto, com o corpo de hoje", async () => {
   setup();
   typeName(" Vendas ");
-  fireEvent.click(btn("Criar canal"));
+  fireEvent.click(btn("Continuar"));
   await waitFor(() => expect(posts).toHaveLength(1));
   expect(posts[0]).toEqual({ url: "/api/channels", body: { name: "Vendas", type: "WHATSAPP", provider: "BAILEYS_MD" } });
 });
@@ -101,7 +101,7 @@ it("API oficial à mão usa a mesma rota e o mesmo corpo", async () => {
 it("sem nome: o erro fica no campo Nome, com o foco nele, e nada é chamado", () => {
   setup();
   typeName("   ");
-  fireEvent.click(btn("Criar canal"));
+  fireEvent.click(btn("Continuar"));
   const field = screen.getByLabelText("Nome do canal") as HTMLInputElement;
   expect(field.getAttribute("aria-invalid")).toBe("true");
   const said = (field.getAttribute("aria-describedby") ?? "").split(" ").map((id) => document.getElementById(id)?.textContent).join(" ");
@@ -132,7 +132,7 @@ it("fechar e reabrir volta limpa: tipo, nome e erro", () => {
 
 it("fechar com o erro na tela também reabre sem erro", () => {
   const { rerender } = render(<CreateChannelDialog open onOpenChange={vi.fn()} />);
-  fireEvent.click(btn("Criar canal"));
+  fireEvent.click(btn("Continuar"));
   fireEvent.click(btn("Cancelar"));
   rerender(<CreateChannelDialog open={false} onOpenChange={vi.fn()} />);
   rerender(<CreateChannelDialog open onOpenChange={vi.fn()} />);

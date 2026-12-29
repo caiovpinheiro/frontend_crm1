@@ -45,7 +45,7 @@ type ConfirmOptions = {
   model2?: boolean;
   /** Só D4: X "Fechar" na janela com ícone. */
   closeButton?: boolean;
-  /** Só D4: ícone ao lado do título e botão sem ícone (com `model2`). */
+  /** Só D4: ícone ao lado do título e sem ícone no botão vermelho. */
   iconBeside?: boolean;
   /** Só D4: texto exato a digitar para liberar o botão (ação em massa). */
   typeToConfirm?: string;

@@ -439,10 +439,38 @@
 .ui-d4 .d4-setnav .d4-setnav-a[aria-disabled="true"] { opacity: 1; }
 .ui-d4 .d4-setnav .d4-setnav-a[aria-disabled="true"] > .d4-setnav-ic, .ui-d4 .d4-setnav .d4-setnav-a[aria-disabled="true"] > .d4-setnav-t { opacity: 0.5; }
 .ui-d4 .d4-setnav-a > .d4-cj-navpend { flex: none; }
-/* Na coluna de 264px o nome e o selo não cabem lado a lado: o selo desce. */
+.ui-d4 .d4-cj-navpend-s { display: none; }
+/* Na coluna de 264px o selo inteiro não cabe ao lado do nome: vira "Pendente", na mesma linha. A dica diz tudo. */
 @media (min-width: 1024px) {
-  .ui-d4 .d4-setnav .d4-setnav-a:has(> .d4-cj-navpend) { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 2px 12px; padding-block: 6px; }
-  .ui-d4 .d4-setnav-a > .d4-cj-navpend { grid-column: 2; justify-self: start; }
+  .ui-d4 .d4-setnav .d4-setnav-a:has(> .d4-cj-navpend) { gap: 12px 6px; padding-right: 6px; }
+  .ui-d4 .d4-setnav .d4-setnav-a:has(> .d4-cj-navpend) > .d4-setnav-ic { margin-right: 6px; }
+  .ui-d4 .d4-setnav-a > .d4-badge.d4-cj-navpend { gap: 4px; padding: 0 7px; font-size: 0.6875rem; }
+  .ui-d4 .d4-cj-navpend-l { display: none; }
+  .ui-d4 .d4-cj-navpend-s { display: inline; }
+}
+/* Rótulo de campo com o selo "Dado pendente" ao lado. */
+.ui-d4 .d4-cj-pendlabel { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.ui-d4 .d4-cj-pendlabel > label { color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-sfld > .d4-cj-pendlabel > .d4-badge { margin-block: -4px; }
+/* Reconectar WhatsApp por QR Code (protótipo d4-s2.css .s2-qr-grid / .s2-steps). O fundo do código é branco nos dois temas: a câmera precisa do contraste. */
+.ui-d4 .d4-cj-qr { display: grid; gap: 16px; min-width: 0; }
+.ui-d4 .d4-cj-qrgrid { display: grid; grid-template-columns: 208px minmax(0, 1fr); align-items: center; gap: 20px; }
+.ui-d4 .d4-cj-qrbox { position: relative; display: grid; place-items: center; box-sizing: border-box; width: 208px; min-height: 208px; padding: 12px; border-radius: 16px; background: var(--card); box-shadow: var(--elev-2); }
+.ui-d4 .d4-cj-qrbox > img { display: block; box-sizing: border-box; width: 184px; height: 184px; padding: 4px; border-radius: 8px; background: #fff; object-fit: contain; }
+.ui-d4 .d4-cj-qrbox[data-busy] > img { opacity: 0.18; }
+.ui-d4 .d4-cj-qroff { width: 64px; height: 64px; color: var(--muted-foreground); opacity: 0.5; }
+.ui-d4 .d4-cj-qrwait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; margin: 0; padding: 12px; text-align: center; color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-cj-qrwait > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-btn.d4-cj-qrbtn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-cj-qrsteps { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; color: var(--foreground); font: var(--d-type-body); }
+.ui-d4 .d4-cj-qrsteps > li { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.ui-d4 .d4-cj-qrsteps strong { font-weight: 600; }
+.ui-d4 .d4-cj-qrn { display: inline-grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-pill); background: var(--d-selected); color: var(--primary-text); font: 600 0.8125rem/1 var(--font-sans); }
+.ui-d4 .d4-cj-qrhint { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-cj-qrhint > svg { flex: none; width: 16px; height: 16px; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-cj-qrgrid { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-cj-qrbox { justify-self: center; }
 }
 /* Configurar canal: campos do protótipo primeiro, depois os grupos do CRM. */
 .ui-d4 .d4-cj-cfg { display: grid; gap: 16px; min-width: 0; }

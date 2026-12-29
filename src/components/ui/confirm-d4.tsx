@@ -54,7 +54,7 @@ export type ConfirmDialogD4Props = {
   error?: string | null;
   /** Força o modelo 2 sem lista (ex.: "Sair de todas", quando não há a lista de sessões). */
   model2?: boolean;
-  /** Modelo 2 com o ícone ao lado do título e sem ícone no botão (protótipo d4-s2.js `confirmDlg`, "Desconectar canal"). */
+  /** Modelo 2 com o ícone ao lado do título e sem ícone no botão vermelho (protótipo d4-s2.js `confirmDlg`, "Desconectar canal"). */
   iconBeside?: boolean;
   /** Ícone de contexto do modelo 2 (padrão: lixeira). Ex.: sair, escudo. */
   icon?: React.ReactNode;
@@ -156,7 +156,7 @@ function ConfirmBody({
       </DialogHeader>
 
       {listed && !closeButton ? null : (
-        // X do protótipo. Fecha como Cancelar; travado enquanto a ação roda (busy).
+        // Modelo 1: X do protótipo. Fecha como Cancelar; travado enquanto a ação roda (busy).
         <DialogClose />
       )}
 
