@@ -20,7 +20,7 @@ const editHref = (id: string) => `/settings/message-models?tab=internal&edit=${e
 const WA_HREF = "/settings/message-models?tab=whatsapp";
 const LIST_ID = "d4-qr-list";
 
-type Item = { id: string; name: string; content: string | null };
+type Item = { id: string; name: string; content: string | null; category?: string | null };
 
 function norm(s: string) {
   return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -163,13 +163,21 @@ export function RespostasRapidasD4<T extends Item>({
   const [idx, setIdx] = React.useState(0);
   const listRef = React.useRef<HTMLUListElement>(null);
 
-  const list = React.useMemo(() => {
+  // Grupos por categoria, como na janela da produção; a busca também acha pela categoria.
+  const groups = React.useMemo(() => {
     const k = norm(query.trim()).replace(/^\//, "");
-    if (!k) return items;
-    return items.filter((t) =>
-      norm(`${templateShortcut(t.name)} ${t.name} ${t.content ?? ""}`).includes(k),
-    );
+    const byCat = new Map<string, T[]>();
+    for (const t of items) {
+      if (k && !norm(`${templateShortcut(t.name)} ${t.name} ${t.content ?? ""} ${t.category ?? ""}`).includes(k)) continue;
+      const label = t.category?.trim() || "Geral";
+      const group = byCat.get(label);
+      if (group) group.push(t);
+      else byCat.set(label, [t]);
+    }
+    return [...byCat].map(([label, groupItems]) => ({ label, items: groupItems }));
   }, [items, query]);
+  // ↑/↓ andam na ordem em que as linhas aparecem.
+  const list = React.useMemo(() => groups.flatMap((g) => g.items), [groups]);
 
   // Ao reabrir, o ativo volta ao 1º (ajuste no render, sem efeito).
   const [wasOpen, setWasOpen] = React.useState(open);
@@ -277,26 +285,26 @@ export function RespostasRapidasD4<T extends Item>({
       </li>
     );
   } else {
-    body = list.map((t) => {
-      const shortcut = templateShortcut(t.name);
-      const busy = pendingId === t.id;
-      return (
-        <D4QrItem
-          key={t.id}
-          id={optionId(t)}
-          selected={t === active}
-          shortcut={shortcut}
-          title={t.name}
-          body={preview(t) || "Sem preview."}
-          disabled={Boolean(pendingId)}
-          busy={busy}
-          onPick={() => onPick(t)}
-          editHref={canManage ? editHref(t.id) : undefined}
-          editHint="Só gestores editam modelos"
-          onEditNavigate={onClose}
-        />
-      );
-    });
+    body = groups.map((group) => (
+      <D4QrGroup key={group.label} label={group.label}>
+        {group.items.map((t) => (
+          <D4QrItem
+            key={t.id}
+            id={optionId(t)}
+            selected={t === active}
+            shortcut={templateShortcut(t.name)}
+            title={t.name}
+            body={preview(t) || "Sem preview."}
+            disabled={Boolean(pendingId)}
+            busy={pendingId === t.id}
+            onPick={() => onPick(t)}
+            editHref={canManage ? editHref(t.id) : undefined}
+            editHint="Só gestores editam modelos"
+            onEditNavigate={onClose}
+          />
+        ))}
+      </D4QrGroup>
+    ));
   }
 
   return (
