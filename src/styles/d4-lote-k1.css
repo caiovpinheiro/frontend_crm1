@@ -652,3 +652,70 @@
   .ui-d4 .d4-k1-an-inkpi .d4-kpi { align-content: flex-start; }
   .ui-d4 .d4-k1-an-inkpi .d4-kpi-foot { flex: 1 1 0; min-width: 72px; }
 }
+
+/* ───── Admin, Onboarding, 404 e erro geral: acertos sobre as regras acima ───── */
+/* Faturamento: medidas do protótipo (d4-b.css .b-kpi-of, .b-bi-use, .b-bi-plan). */
+.ui-d4 .d4-k1-bi-of { color: var(--muted-foreground); font: var(--d-type-body); letter-spacing: 0; }
+.ui-d4 .d4-k1-bi-org .d4-ag-ic:not([data-d4-tone]), .ui-d4 .d4-k1-ao-list .d4-ag-ic:not([data-d4-tone]) { background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 .d4-k1-bi-use { gap: 8px; }
+.ui-d4 .d4-k1-bi-use > div { gap: 4px; }
+.ui-d4 .d4-k1-bi-meter { margin-top: 0; }
+.ui-d4 .d4-k1-bi-ph { gap: 12px; }
+.ui-d4 .d4-k1-bi-ph > h2 { flex: 1 1 auto; }
+.ui-d4 .d4-k1-bi-pgrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 20px; }
+.ui-d4 .d4-k1-bi-plan { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-k1-bi-lim dd { font-weight: 400; }
+@media (max-width: 640px) { .ui-d4 .d4-k1-bi-use { grid-template-columns: minmax(0, 1fr); } }
+/* Selo "Só super-admin" no lugar do protótipo: depois do ⌘K; no celular, à direita do título. */
+.ui-d4 .d4-k1-ad-ph .d4-ph-do > .d4-k1-ad-badge { flex: none; align-self: center; }
+/* Organização: "Abrir" à direita também no celular; ação principal do convite na altura do campo. */
+.ui-d4 .d4-k1-ao-list .d4-ag-card > .d4-scard-foot > .d4-btn { margin-left: auto; }
+.ui-d4 .d4-k1-od-info + .d4-k1-od-kpis > .d4-kpi { min-width: 0; }
+.ui-d4 .d4-k1-od-card .d4-k1-sbtn:disabled, .ui-d4 .d4-k1-ad-ph .d4-btn:disabled, .ui-d4 .d4-k1-mo-bar > .d4-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+/* Onboarding: botão desligado com cara de desligado, título do passo menor que o da tela, campos de 40px. */
+.ui-d4 .d4-k1-ob .d4-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-k1-ob-card header > h2 { font: var(--d-type-section, 600 1rem/1.375rem var(--font-sans)); letter-spacing: normal; }
+.ui-d4 .d4-k1-ob-card .uppercase { letter-spacing: normal; text-transform: none; }
+.ui-d4 .d4-k1-ob-card label { display: block; margin-bottom: 6px; font: var(--d-type-label); }
+.ui-d4 .d4-k1-ob-card label:has(> input[type="checkbox"]) { display: flex; margin: 0; }
+.ui-d4 .d4-k1-ob-card input:not([type="checkbox"]):not([type="file"]), .ui-d4 .d4-k1-ob-card select { height: 40px; }
+@media (max-width: 1023px) {
+  /* Passos numa faixa que rola; "Pular por enquanto" e "Sair da conta" sempre à vista, na linha de baixo. */
+  .ui-d4 .d4-k1-ob-nav { flex-direction: column; align-items: stretch; overflow: visible; }
+  .ui-d4 .d4-k1-ob-steps { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .ui-d4 .d4-k1-ob-steps > li { flex: none; }
+  .ui-d4 .d4-k1-ob-foot { justify-content: space-between; }
+}
+@media (max-width: 767px) {
+  .ui-d4 .d4-k1-ob-foot .d4-btn { min-height: 44px; }
+  .ui-d4 .d4-k1-ob-card input:not([type="checkbox"]):not([type="file"]), .ui-d4 .d4-k1-ob-card select { height: 44px; font-size: 1rem; }
+  /* Convite da equipe: e-mail na linha de cima, papel e remover embaixo. */
+  .ui-d4 .d4-k1-ob-card [data-d4-team] { flex-wrap: wrap; }
+  .ui-d4 .d4-k1-ob-card [data-d4-team] > div:first-child { flex: 1 1 100%; }
+  .ui-d4 .d4-k1-ob-card [data-d4-team] > div:nth-child(2) { flex: 1 1 0; width: auto; }
+  .ui-d4 .d4-k1-ob-card [data-d4-team] > button { width: 44px; height: 44px; }
+  .ui-d4 .d4-k1-mo-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Admin no celular com botões no topo: o selo desce para baixo deles e o título fica inteiro. */
+@media (max-width: 760px) {
+  .ui-d4 .d4-k1-ad-ph .d4-ph-do:has(> .d4-btn) { flex-wrap: wrap; justify-content: flex-end; max-width: 136px; }
+  .ui-d4 .d4-k1-ad-ph .d4-ph-do:has(> .d4-btn) > .d4-k1-ad-badge { order: 9; }
+}
+/* Monitoramento: número dentro de cartão vai em bloco cinza sem borda, como no Dashboard. */
+.ui-d4 .d4-k1-ad-main [data-d4-tile] { border-color: transparent; border-radius: 16px; background: var(--d-field); }
+.ui-d4 .d4-k1-ad-main .d4-callout { margin-bottom: 0; }
+/* Contraste: número em alerta com a cor de texto do estado (a de preenchimento não chega a 4,5). */
+.ui-d4 .d4-k1-ad-main [class*="text-[var(--color-warn)]"] { color: var(--status-warning-fg); }
+.ui-d4 .d4-k1-ad-main [class*="text-[var(--color-danger)]"] { color: var(--status-danger-fg); }
+.ui-d4 .d4-k1-ob-steps:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 16px; }
+/* Monitoramento: a tabela larga rola de lado sem quebrar os números em várias linhas. */
+.ui-d4 .d4-k1-ad-main table th, .ui-d4 .d4-k1-ad-main table td { white-space: nowrap; }
+/* Onboarding: dentro do cartão branco a pílula leva o fundo cinza dos campos (como em Segurança). */
+.ui-d4 .d4-k1-ob-card .d4-seg { flex: none; background: var(--d-field); box-shadow: none; }
+@media (min-width: 768px) { .ui-d4 .d4-k1-ob-card [data-d4-team] > button { width: 40px; height: 40px; } }
+/* Onboarding: modelos de funil nos cartões de escolha da D4, um por linha, com as etapas embaixo. */
+.ui-d4 .d4-k1-ob-tpls { grid-template-columns: minmax(0, 1fr); }
+.ui-d4 .d4-k1-ob-stages { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.ui-d4 .d4-k1-ob-stage { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--card); color: var(--foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-k1-ob-stage > .d4-dot { width: 8px; height: 8px; }
+.ui-d4 .d4-k1-ob-card .d4-fld-check { display: flex; margin: 0; }

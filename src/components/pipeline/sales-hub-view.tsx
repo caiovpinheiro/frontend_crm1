@@ -1402,7 +1402,6 @@ export function SalesHubView({
                           <D4OwnerPill
                             trigger
                             name={activeDeal.owner.name}
-                            seed={activeDeal.owner.id}
                             imageUrl={activeDeal.owner.avatarUrl ?? null}
                           />
                         ) : (

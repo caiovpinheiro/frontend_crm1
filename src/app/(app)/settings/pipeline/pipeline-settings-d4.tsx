@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  IconAlertCircle,
   IconArrowDownRight,
   IconBolt,
   IconChevronDown,
@@ -18,7 +17,6 @@ import {
   IconGripVertical,
   IconLayoutKanban,
   IconListCheck,
-  IconLoader2,
   IconLock,
   IconLogout,
   IconMessage,
@@ -33,7 +31,7 @@ import {
 } from "@tabler/icons-react";
 import { toast } from "sonner";
 
-import { D4Checkbox, D4ChannelIcon, D4Field, D4Input, D4Menu, D4Select, D4SettingsCard, D4State, D4Switch } from "@/components/crm/d4";
+import { D4Checkbox, D4ChannelIcon, D4Field, D4Input, D4Menu, D4SaveBar, D4Select, D4SettingsCard, D4State, D4Switch } from "@/components/crm/d4";
 import type { D4MenuItem } from "@/components/crm/d4";
 import { pendingTitle } from "@/components/crm/d4/d4-config-j2";
 import { d4TriggerText } from "./add-trigger-dialog-d4";
@@ -41,7 +39,6 @@ import { useConfirm } from "@/components/ui/confirm-dialog";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { apiUrl } from "@/lib/api";
-import { cn } from "@/lib/utils";
 
 import { useDuplicateDealsSetting } from "./duplicate-deals-setting";
 import { CopyToStageDialogD4 } from "./pipeline-dialogs-d4";
@@ -763,26 +760,12 @@ function SaveBar({ hasChanges, saving, onSave, onDiscard, stages }: PipelineSett
   if (!hasChanges) return null;
   const invalid = stages.some((s) => !isTerminal(s) && !s.name.trim());
   return (
-    <>
-      <div className="d4-selbar d4-j2-savebar" data-placement="fixed" role="region" aria-label="Alterações não salvas">
-        <IconAlertCircle aria-hidden className="d4-j2-savebar-ic" />
-        <span className="d4-j2-savebar-t">Alterações não salvas</span>
-        <button type="button" className="d4-btn" data-variant="ghost" onClick={onDiscard} disabled={saving}>
-          Descartar
-        </button>
-        <button
-          type="button"
-          className={cn("d4-btn d4-btn-primary")}
-          onClick={onSave}
-          disabled={saving || invalid}
-          title={invalid ? "Dê um nome a todas as etapas antes de salvar" : undefined}
-        >
-          {saving ? <IconLoader2 aria-hidden className="animate-spin" /> : null}
-          {saving ? "Salvando…" : "Salvar"}
-        </button>
-      </div>
-      <div className="d4-selbar-gap" aria-hidden />
-    </>
+    <D4SaveBar
+      saving={saving}
+      blockedReason={invalid ? "Dê um nome a todas as etapas antes de salvar" : undefined}
+      onSave={onSave}
+      onDiscard={onDiscard}
+    />
   );
 }
 

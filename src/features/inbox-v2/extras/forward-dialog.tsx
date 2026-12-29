@@ -258,6 +258,7 @@ function ForwardDialogBody({
             onToggle={toggle}
             rows={rows.map((row) => ({
               key: row.id,
+              seed: row.id,
               name: row.contact?.name?.trim() || "Sem nome",
               meta: [
                 formatPhoneDisplay(row.contact?.phone ?? null) || "—",

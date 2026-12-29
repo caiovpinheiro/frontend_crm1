@@ -9,6 +9,7 @@
  * folhas mockados. `InboxShell` conta os renders da página e
  * `ConversationCard` os dos cards.
  */
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -39,6 +40,7 @@ const h = vi.hoisted(() => {
     rows,
     tab: ["todos"],
     filters: {},
+    firstDealId: null as string | null,
     renders: { shell: 0, cards: 0, composer: 0 },
     sendMutateAsync: vi.fn(async (_vars: unknown) => ({})),
     noteMutateAsync: vi.fn(async (_vars: unknown) => ({})),
@@ -231,7 +233,9 @@ vi.mock("@/features/inbox-v2/hooks/use-inbox-conversation-reopen", () => ({
 vi.mock("@/features/inbox-v2/hooks/use-inbox-first-deal", () => {
   const state = {
     firstDeal: null,
-    firstDealId: null,
+    get firstDealId() {
+      return h.firstDealId;
+    },
     firstDealDetail: undefined,
     firstDealPipelineId: null,
     firstDealPipelineName: null,
@@ -333,11 +337,16 @@ vi.mock("@/app/(app)/inbox/_components/inbox-shell", () => ({
 import InboxV2ClientPage from "@/app/(app)/inbox/_v2-client";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
+// Provedor de verdade: a página assina o cache (contagem da aba Notas).
+let qc: QueryClient;
+
 function Page() {
   return (
-    <TooltipProvider>
-      <InboxV2ClientPage />
-    </TooltipProvider>
+    <QueryClientProvider client={qc}>
+      <TooltipProvider>
+        <InboxV2ClientPage />
+      </TooltipProvider>
+    </QueryClientProvider>
   );
 }
 
@@ -346,6 +355,8 @@ function snapshot() {
 }
 
 beforeEach(() => {
+  qc = new QueryClient();
+  h.firstDealId = null;
   h.renders.shell = 0;
   h.renders.cards = 0;
   h.renders.composer = 0;
@@ -355,6 +366,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  qc.clear();
 });
 
 describe("Inbox: digitar não re-renderiza a página nem a lista (FE-1)", () => {
@@ -407,5 +419,23 @@ describe("Inbox: digitar não re-renderiza a página nem a lista (FE-1)", () => 
     const after = snapshot();
     expect(after.shell - before.shell).toBe(1);
     expect(after.cards - before.cards).toBe(0);
+  });
+
+  it("mudança no cache que não altera a contagem de notas não re-renderiza a página", async () => {
+    h.firstDealId = "d1";
+    render(<Page />);
+    await act(async () => {});
+    const notes = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `n${i}` }));
+    // A assinatura está viva: a contagem nova chega à página.
+    let before = snapshot();
+    await act(async () => void qc.setQueryData(["deal-notes", "d1"], notes(4)));
+    expect(h.renders.shell - before.shell).toBe(1);
+
+    before = snapshot();
+    await act(async () => void qc.setQueryData(["outra-chave"], { a: 1 }));
+    await act(async () => void qc.setQueryData(["outra-chave"], { a: 2 }));
+    await act(async () => void qc.setQueryData(["deal-notes", "outro-negocio"], notes(9)));
+    await act(async () => void qc.setQueryData(["deal-notes", "d1"], notes(4).map((n) => ({ ...n, content: "x" }))));
+    expect(snapshot()).toEqual(before);
   });
 });
