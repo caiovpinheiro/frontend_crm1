@@ -357,7 +357,7 @@
 }
 
 /* Simular: Departamento, Perfil e Dono (o protótipo põe os três lado a lado) */
-.ui-d4 .d4-dist-sim-f { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.ui-d4 .d4-dist-sim-f { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 12px; margin-bottom: 16px; }
 @media (max-width: 760px) {
   .ui-d4 .d4-dist-sim-f { grid-template-columns: minmax(0, 1fr); }
 }
