@@ -162,6 +162,7 @@
 .ui-d4 .d4-mct-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font: 600 0.875rem/1.25rem var(--font-sans); color: var(--foreground); }
 .ui-d4 .d4-mct-t > .d4-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-mct-r { text-align: right; }
+.ui-d4 .d4-mct-n { color: var(--foreground); font: 400 0.875rem/1.25rem var(--font-sans); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-mct-row > .d4-btn { width: 44px; height: 44px; }
 
 /* ═══ Cabeçalho no celular (protótipo): título + resumo, Importar/Novo contato lado a lado (48px), busca ═══ */

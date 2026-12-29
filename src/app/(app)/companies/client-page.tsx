@@ -108,6 +108,7 @@ import { useLiveFilter } from "@/hooks/use-live-filter";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 import { CompanyCardsD4 } from "./_components/company-cards-d4";
+import { CompanyMobileListD4, companyMenuItemsD4 } from "./_components/company-mobile-list-d4";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
@@ -1240,7 +1241,7 @@ function CardsView({
     </>
   );
 
-  return (
+  const table = (
     <ListHScroll scrollerClassName="pb-1">
     <DataView
       view={d4 ? "cards" : view}
@@ -1322,12 +1323,7 @@ function CardsView({
                   label={`Mais ações de ${c.name}`}
                   menuLabel={`Ações de ${c.name}`}
                   align="end"
-                  items={[
-                    { label: "Ver contatos", icon: IconUsers, onSelect: () => { window.location.href = `/companies/${c.id}`; } },
-                    { label: "Ligar", icon: IconPhone, disabled: !c.phone, onSelect: () => { if (c.phone) window.location.href = `tel:${normalizePhone(c.phone) ?? c.phone}`; } },
-                    { label: "Enviar e-mail", icon: IconMail, disabled: !c.domain, onSelect: () => { if (c.domain) window.location.href = `mailto:${c.domain}`; } },
-                    { label: "Editar empresa", icon: IconPencil, separated: true, onSelect: () => onEdit(c) },
-                  ]}
+                  items={companyMenuItemsD4(c, onEdit)}
                 />
               </div>
             ) : (
@@ -1353,6 +1349,23 @@ function CardsView({
       })}
     </DataView>
     </ListHScroll>
+  );
+
+  if (!d4) return table;
+  // Nova interface: no celular a tabela dá lugar à lista de linhas, como em Contatos.
+  return (
+    <>
+      <CompanyMobileListD4
+        items={items}
+        selected={selected}
+        allChecked={allChecked}
+        someChecked={someChecked}
+        onToggleAll={onToggleAll}
+        onToggleOne={onToggleOne}
+        onEdit={onEdit}
+      />
+      <div className="hidden min-w-0 md:block">{table}</div>
+    </>
   );
 }
 
