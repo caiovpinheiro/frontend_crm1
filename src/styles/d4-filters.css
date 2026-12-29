@@ -100,19 +100,33 @@
 }
 @media (prefers-reduced-motion: reduce) { .ui-d4 .d4-fp-card { transition: none; } }
 
-/* ═══ Variante do Dashboard (protótipo `dlg` de d4-dash.js): coluna única, sem cartões ═══ */
+/* ═══ Grupo sem caixa (`plain`): Contatos (protótipo `.fl-set`: título 13/18, 8px até as escolhas, 16px entre grupos) ═══ */
+.ui-d4 .d4-fp-card.d4-fp-plain { --d4-fp-bg: var(--popover); --d4-fp-max: none; gap: 8px; padding: 0; border-radius: 0; background: none; }
+.ui-d4 .d4-fp-plain .d4-fp-ic { display: none; }
+.ui-d4 .d4-fp-plain > .d4-fp-card-h { position: relative; min-height: 0; }
+.ui-d4 .d4-fp-plain > .d4-fp-card-h h3 { font: var(--d-type-label); }
+.ui-d4 .d4-fp:not(.d4-fp-stack) .d4-fp-grid:has(> .d4-fp-plain) { gap: 16px; }
+/* "Limpar" fora do fluxo: aparecer não empurra as escolhas */
+.ui-d4 .d4-fp:not(.d4-fp-stack) .d4-fp-plain .d4-fp-clear { position: absolute; top: 50%; right: 0; margin: 0; transform: translateY(-50%); }
+.ui-d4 .d4-fp:not(.d4-fp-stack) .d4-fp-plain .d4-fp-pill:not([aria-pressed="true"]) { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-fp:not(.d4-fp-stack) .d4-fp-plain .d4-fp-pill { min-height: 40px; }
+@media (hover: hover) { .ui-d4 .d4-fp:not(.d4-fp-stack) .d4-fp-plain .d4-fp-pill:not([aria-pressed="true"]):hover { background: var(--d-field-hover); } }
+@media (max-width: 760px), (pointer: coarse) { .ui-d4 .d4-fp:not(.d4-fp-stack) .d4-fp-plain .d4-fp-pill { min-height: 44px; } }
+
+/* ═══ Variante do Dashboard (protótipo `.dz-fg` de d4-dash.css): coluna única, grupos sem caixa, título 14/20 e dica na mesma linha ═══ */
 .ui-d4 .d4-fp-stack[data-d4-part="dlg-panel"] { max-width: 520px; }
-.ui-d4 .d4-fp-stack .d4-fp-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-.ui-d4 .d4-fp-stack .d4-fp-card { --d4-fp-max: none; padding: 0; border-radius: 0; background: none; box-shadow: none; outline: none; gap: 8px; }
-.ui-d4 .d4-fp-stack .d4-fp-ic { display: none; }
-.ui-d4 .d4-fp-stack .d4-fp-card-h { min-height: 0; align-items: baseline; }
-.ui-d4 .d4-fp-stack .d4-fp-card-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
-.ui-d4 .d4-fp-stack .d4-fp-card-t > h3 { font: 600 0.9375rem/1.375rem var(--font-sans); }
+.ui-d4 .d4-fp-stack .d4-fp-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.ui-d4 .d4-fp-stack .d4-fp-card { outline: none; }
+.ui-d4 .d4-fp-stack .d4-fp-card-h { align-items: baseline; }
+.ui-d4 .d4-fp-stack .d4-fp-card-t { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.ui-d4 .d4-fp-stack .d4-fp-plain > .d4-fp-card-h h3 { font: 700 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-fp-stack .d4-fp-card-t > p { font: var(--d-type-meta); }
 .ui-d4 .d4-fp-stack .d4-fp-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .ui-d4 .d4-fp-search { display: flex; align-items: center; gap: 8px; height: var(--d-control, 40px); padding: 0 14px; border-radius: var(--radius-pill); background: var(--d-field); color: var(--muted-foreground); }
 .ui-d4 .d4-fp-search > svg { width: 18px; height: 18px; flex: none; }
 .ui-d4 .d4-fp-search > input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--foreground); font: var(--d-type-body); outline: none; }
+
+@media (max-width: 760px) { .ui-d4 .d4-fp-search > input { font-size: 1rem; } }
 
 /* ═══ Miolo das janelas de filtro em 3 colunas (protótipo .b-f2-cols, d4-b.css 414-527): Funil (#dlg-b-filtros) e Inbox (#dlg-q1-filtros) ═══
    Coluna 1 tingida (--d-work) com listas e etiquetas sobre --card; coluna 2 com abas em pílula azul e blocos cinza (--d-field) cujos

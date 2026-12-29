@@ -79,7 +79,7 @@ export function ContactMobileCards({
                     <span className="d4-meta">{(jobTitleFieldId ? c.customFields?.[jobTitleFieldId]?.trim() : "") || c.email || "Sem e-mail"}</span>
                   </span>
                 </button>
-                <span className="d4-meta d4-mct-r" title="Dado pendente: a API da lista ainda não devolve a última interação.">—</span>
+                <span className="d4-meta d4-mct-r" title="Dado pendente: a lista ainda não recebe a última interação.">—</span>
                 <D4Menu
                   label={`Mais ações de ${c.name}`}
                   menuLabel={`Ações de ${c.name}`}

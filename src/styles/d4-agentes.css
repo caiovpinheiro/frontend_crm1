@@ -1,7 +1,7 @@
 /* ═══ Entrega F — Agentes de IA e Campanhas (protótipo d4-ag.js, d4-m2.js) ═══
    Só o que é exclusivo destas telas. Peças compartilhadas não são copiadas aqui. */
 /* fim da linha de filtros: Atualizar + ⋯ (visualização, ordem, seção) */
-.ui-d4 .d4-cpn-end, .ui-d4 .d4-ag-end { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
+.ui-d4 .d4-cpn-end { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
 
 /* ═══ Detalhe da campanha (protótipo d4-m2.js vCampaign) — exclusivo desta tela ═══ */
 .ui-d4 .d4-cd-sum > dl { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin: 0; }

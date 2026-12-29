@@ -73,11 +73,13 @@ import type {
 import { ContactTagsPopover } from "@/features/inbox-v2/extras/contact-tags-popover";
 import { TaskDialog } from "@/features/inbox-v2/extras/task-dialog";
 import { usePipelines } from "@/features/pipeline-v2/hooks/use-board";
-import { useConfirm } from "@/hooks/use-confirm";
 import { rewriteNumericPath } from "@/lib/public-path";
 import type { ActivityKind } from "@/lib/activities-data";
 
-import { ContactFormDialog, DuplicatesSheet } from "../client-page";
+import { ConfirmDeleteDialog, ContactFormDialog, DuplicatesSheet } from "../client-page";
+import { MeetingDialogD4 } from "./meeting-dialog-d4";
+import { formatPhoneDisplay } from "@/lib/phone";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useCan } from "@/hooks/use-my-permissions";
 import { lifecycleLabel } from "./lifecycle";
 
@@ -99,7 +101,7 @@ export function ContactDetailD4({ id }: { id: string }) {
   }, [c, id]);
 
   return (
-    <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
+    <div className="v2-screen d4-scr-under grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />
       <main className="d4-ct-page min-w-0 overflow-auto">
         {c ? (
@@ -228,12 +230,19 @@ function ContactBody({ contact: c }: { contact: ContactDetailDto }) {
       </div>
 
       <TaskDialog
-        open={taskKind !== null}
+        open={taskKind === "tarefa"}
         onClose={() => setTaskKind(null)}
         contactId={c.id}
         contactName={c.name}
         deals={c.deals.map((d) => ({ id: d.id, title: d.title }))}
-        presetKind={taskKind ?? undefined}
+      />
+      <MeetingDialogD4
+        open={taskKind === "reuniao"}
+        onClose={() => setTaskKind(null)}
+        contactId={c.id}
+        contactName={c.name}
+        companyName={c.company?.name}
+        deals={c.deals.map((d) => ({ id: d.id, title: d.title }))}
       />
       <DuplicatesSheet
         open={merging}
@@ -293,7 +302,7 @@ function ContactMoreMenu({
   const canEdit = useCan("contact:edit");
   const canDelete = useCan("contact:delete");
   const router = useRouter();
-  const confirm = useConfirm();
+  const [deleting, setDeleting] = useState(false);
   const deleteMutation = useDeleteContact();
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ top: number; right: number } | null>(null);
@@ -339,29 +348,16 @@ function ContactMoreMenu({
     items[next]?.focus();
   }
 
-  async function askDelete() {
+  function askDelete() {
     setOpen(false);
-    const ok = await confirm({
-      title: "Excluir contato?",
-      description: contact.name ? (
-        <>
-          Você está prestes a excluir <strong>{contact.name}</strong>. Não dá para desfazer.
-        </>
-      ) : (
-        "Você está prestes a excluir o contato. Não dá para desfazer."
-      ),
-      confirmLabel: "Excluir contato",
-      variant: "destructive",
-      // O que o servidor faz hoje ao excluir (deleteContact): apaga conversas, notas e tarefas; o negócio fica.
-      consequences: [
-        "As conversas deste contato são apagadas, com todas as mensagens.",
-        "As notas e as tarefas do contato também são apagadas.",
-      ],
-      extra: <p className="d4-ct-kept">Os negócios ficam no funil, sem contato.</p>,
-    });
-    if (!ok) return;
+    triggerRef.current?.focus();
+    setDeleting(true);
+  }
+
+  async function handleDelete() {
     try {
       await deleteMutation.mutateAsync(contact.id);
+      setDeleting(false);
       toast.success("Contato excluído");
       router.push("/contacts");
     } catch (err) {
@@ -418,17 +414,17 @@ function ContactMoreMenu({
                 }}
               >
                 <IconUsersGroup aria-hidden />
-                <span className="d4-menu-txt">
+                <span className="d4-menu-t">
                   <span>Mesclar com duplicata…</span>
-                  <span className="d4-meta">Comparar campo a campo com um registro repetido</span>
+                  <span className="d4-menu-d">Comparar campo a campo com um registro repetido</span>
                 </span>
               </button>
-              <D4Tip label="Dado pendente: a API ainda não arquiva contatos." side="left">
-                <button type="button" role="menuitem" className="d4-menu-item" aria-disabled="true">
+              <D4Tip label="Dado pendente: ainda não dá para arquivar contatos." side="left">
+                <button type="button" role="menuitem" className="d4-menu-item d4-ct-off" aria-disabled="true">
                   <IconArchive aria-hidden />
-                  <span className="d4-menu-txt">
-                    <span>Arquivar</span>
-                    <span className="d4-meta">Dado pendente: sai da lista; dá para desfazer</span>
+                  <span className="d4-menu-t">
+                    <span className="d4-ct-offt">Arquivar <D4PendingBadge title="Ainda não dá para arquivar contatos." /></span>
+                    <span className="d4-menu-d">Sai da lista; dá para desfazer</span>
                   </span>
                 </button>
               </D4Tip>
@@ -452,6 +448,15 @@ function ContactMoreMenu({
             document.body,
           )
         : null}
+      {/* A mesma janela da lista. */}
+      <ConfirmDeleteDialog
+        open={deleting}
+        count={1}
+        name={contact.name}
+        pending={deleteMutation.isPending}
+        onCancel={() => setDeleting(false)}
+        onConfirm={() => void handleDelete()}
+      />
     </div>
   );
 }
@@ -535,7 +540,7 @@ function DataCard({ contact: c, stage }: { contact: ContactDetailDto; stage: str
         <Field icon={IconPhone} label="Telefone">
           {c.phone ? (
             <span className="d4-ct-val">
-              <span className="d4-ct-num">{c.phone}</span>
+              <span className="d4-ct-num">{formatPhoneDisplay(c.phone) || c.phone}</span>
               <CopyButton value={c.phone} label="Telefone" />
             </span>
           ) : (
@@ -556,7 +561,7 @@ function DataCard({ contact: c, stage }: { contact: ContactDetailDto; stage: str
           {c.company ? c.company.name : <Missing>Sem empresa</Missing>}
         </Field>
         <Field icon={IconBriefcase} label="Cargo">
-          <Missing>Dado pendente</Missing>
+          <D4PendingBadge title="O cargo do contato ainda não é guardado." />
         </Field>
         <Field icon={IconUser} label="Responsável">
           {c.assignedTo ? c.assignedTo.name : <Missing>Sem responsável</Missing>}
@@ -608,7 +613,7 @@ function DealsCard({ deals }: { deals: ContactDealDto[] }) {
   return (
     <Card icon={IconBriefcase} title="Negócios" count={deals.length}>
       {deals.length ? (
-        <ul className="d4-ct-list">
+        <ul className="d4-ct-rows">
           {deals.map((d) => {
             const value = typeof d.value === "number" ? d.value : d.value != null ? Number(d.value) : NaN;
             return (
@@ -658,7 +663,7 @@ function ConversationsCard({ contact: c }: { contact: ContactDetailDto }) {
   return (
     <Card icon={IconMessageCircle} title="Conversas" count={convs.length}>
       {convs.length ? (
-        <ul className="d4-ct-list">
+        <ul className="d4-ct-rows">
           {convs.map((cv) => {
             const ch = channelOf(cv.channel);
             return (

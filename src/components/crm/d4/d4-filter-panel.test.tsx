@@ -1,5 +1,7 @@
 /** @vitest-environment jsdom */
 /** Painel de filtros da D4: base, ramos D4 das peças antigas e `useLiveFilter`. */
+import { readdirSync, readFileSync } from "node:fs"
+
 import { act, cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react"
 import { useState } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -81,6 +83,40 @@ describe("painel de filtros (D4)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Concluir" }))
     expect(f.onApply).toHaveBeenCalledTimes(1)
     expect(f.onClose).not.toHaveBeenCalled()
+  })
+
+  it("sem caixa e contagem no subtítulo só para quem pede; o padrão continua com caixa e rodapé", async () => {
+    const f = fns()
+    const ui = (on: boolean) => (
+      <FilterColumnsModal open {...f} count={0} countInSubtitle={on}>
+        <FilterCategoryColumn title="Tags" plain={on}><p>x</p></FilterCategoryColumn>
+      </FilterColumnsModal>
+    )
+    const { rerender } = render(ui(true))
+    await tick()
+    expect(screen.getByRole("group", { name: "Tags" }).className).toBe("d4-fp-card d4-fp-plain")
+    const status = screen.getAllByText("Nenhum filtro ativo")
+    expect(status).toHaveLength(1)
+    expect(status[0].closest('[data-d4-part="dlg-head"]')).toBeTruthy()
+    rerender(ui(false))
+    expect(screen.getByRole("group", { name: "Tags" }).className).toBe("d4-fp-card")
+    expect(screen.getByText("Cada escolha já vale na lista.")).toBeTruthy()
+    expect(screen.getByText("Nenhum filtro ativo").closest('[data-d4-part="dlg-foot"]')).toBeTruthy()
+  })
+
+  it("das telas, só Contatos pede grupo sem caixa e contagem no subtítulo; por tópicos, só o Dashboard", async () => {
+    const files = (readdirSync("src", { recursive: true }) as string[]).filter((p) => p.endsWith(".tsx") && !p.endsWith(".test.tsx"))
+    const uses = (re: RegExp) => files.filter((p) => re.test(readFileSync(`src/${p}`, "utf8")))
+    expect(uses(/<FilterCategoryColumn\s+plain\b/)).toEqual(["app/(app)/contacts/client-page.tsx"])
+    expect(uses(/^\s+countInSubtitle$/m)).toEqual(["app/(app)/contacts/client-page.tsx"])
+    expect(uses(/<FilterSidebarDialog[\s\S]*?\sstacked=\{\{/)).toEqual(["features/dashboard-v2/components/dashboard-filters.tsx"])
+    const g = { id: "A", label: "A", hint: "", icon: () => <i />, count: 0, body: <p>a</p> }
+    const base = { open: true, onClose: vi.fn(), onClear: vi.fn(), clearDisabled: true, groups: [g] }
+    const { rerender } = render(<FilterSidebarDialog {...base} />)
+    await tick()
+    expect(screen.getByRole("group", { name: "A" }).className).toBe("d4-fp-card")
+    rerender(<FilterSidebarDialog {...base} stacked={{ subtitle: "Negócios", search: { value: "", onChange: vi.fn() } }} />)
+    expect(screen.getByRole("group", { name: "A" }).className).toBe("d4-fp-card d4-fp-plain")
   })
 
   it("tópicos viram cartões, todos à vista", async () => {

@@ -12,7 +12,6 @@ import {
   IconPencil,
   IconList,
   IconLayoutGrid,
-  IconUsers,
   IconPhone,
   IconMail,
   IconSettings,
@@ -70,6 +69,7 @@ import { KpiCard, KpiSquareScroll, type KpiTone } from "@/components/crm/kpi-car
 import { ListHScroll } from "@/components/crm/list-hscroll";
 import { cn } from "@/lib/utils";
 import { formatPhoneDisplay, normalizePhone } from "@/lib/phone";
+import { rowButtonProps } from "@/lib/row-button-props";
 import { ChatAvatar } from "@/components/inbox/chat-avatar";
 import { AVATAR_SIZE } from "@/lib/avatar";
 import {
@@ -108,8 +108,11 @@ import { useLiveFilter } from "@/hooks/use-live-filter";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 import { CompanyCardsD4 } from "./_components/company-cards-d4";
+import { CompanyMobileListD4, companyMenuItemsD4, companySubtitleD4 } from "./_components/company-mobile-list-d4";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4Select } from "@/components/crm/d4/d4-select";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4PendingNote } from "@/components/crm/d4/d4-pending-note";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Menu } from "@/components/crm/d4/d4-menu";
 import { D4State } from "@/components/crm/d4/d4-state";
@@ -226,7 +229,7 @@ function companyCellD4(key: string, c: CompanyListItemDto): React.ReactNode | un
     case "porte":
     case "deals":
     case "owner":
-      return <span className="d4-meta" title="Dado pendente: a API de empresas ainda não devolve este campo.">—</span>;
+      return <span className="d4-meta" title="Dado pendente: a lista de empresas ainda não recebe este dado.">—</span>;
     case "createdAt":
       return <span className="d4-meta">{c.createdAt ? formatCalendarDateD4(c.createdAt) || "—" : "—"}</span>;
     default:
@@ -547,8 +550,10 @@ export default function V2CompaniesClientPage() {
 
   return (
     <div
+      role={d4 ? "main" : undefined}
       className={cn(
         "v2-screen grid min-w-0 grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4",
+        d4 && "d4-scr-under",
       )}
     >
       <NavRailSpacer />
@@ -1240,7 +1245,7 @@ function CardsView({
     </>
   );
 
-  return (
+  const table = (
     <ListHScroll scrollerClassName="pb-1">
     <DataView
       view={d4 ? "cards" : view}
@@ -1254,12 +1259,10 @@ function CardsView({
         return (
           <DataRow
             key={c.id}
-            role="button"
-            tabIndex={0}
+            {...(d4 ? {} : rowButtonProps(() => onEdit(c)))}
             data-d4-part={d4 || view === "cards" ? "list-row" : undefined}
             data-selected={isSelected ? "" : undefined}
             onClick={() => onEdit(c)}
-            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onEdit(c); } }}
             className={cn(
               "group cursor-pointer",
               isSelected && "border-primary bg-primary/10",
@@ -1283,7 +1286,7 @@ function CardsView({
                     {c.name}
                   </button>
                   <span className="d4-caption">
-                    {[c.number != null ? `#${c.number}` : "", c.domain ?? ""].filter(Boolean).join(" · ") || "Sem e-mail"}
+                    {companySubtitleD4(c)}
                   </span>
                 </div>
               </div>
@@ -1322,12 +1325,7 @@ function CardsView({
                   label={`Mais ações de ${c.name}`}
                   menuLabel={`Ações de ${c.name}`}
                   align="end"
-                  items={[
-                    { label: "Ver contatos", icon: IconUsers, onSelect: () => { window.location.href = `/companies/${c.id}`; } },
-                    { label: "Ligar", icon: IconPhone, disabled: !c.phone, onSelect: () => { if (c.phone) window.location.href = `tel:${normalizePhone(c.phone) ?? c.phone}`; } },
-                    { label: "Enviar e-mail", icon: IconMail, disabled: !c.domain, onSelect: () => { if (c.domain) window.location.href = `mailto:${c.domain}`; } },
-                    { label: "Editar empresa", icon: IconPencil, separated: true, onSelect: () => onEdit(c) },
-                  ]}
+                  items={companyMenuItemsD4(c, onEdit)}
                 />
               </div>
             ) : (
@@ -1353,6 +1351,26 @@ function CardsView({
       })}
     </DataView>
     </ListHScroll>
+  );
+
+  if (!d4) return table;
+  // Nova interface: no celular a tabela dá lugar à lista de linhas, como em Contatos.
+  return (
+    <>
+      <CompanyMobileListD4
+        items={items}
+        selected={selected}
+        allChecked={allChecked}
+        someChecked={someChecked}
+        onToggleAll={onToggleAll}
+        onToggleOne={onToggleOne}
+        onEdit={onEdit}
+      />
+      <div className="hidden min-w-0 md:block">
+        {table}
+        <D4PendingNote fields={columns.filter((c) => c.d4Only).map((c) => c.label)} title="Estas colunas ainda não recebem dado." />
+      </div>
+    </>
   );
 }
 
@@ -1486,13 +1504,15 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
       dirty={d4 && open && !!(name || cnpj || phone || email || cep || city || uf || address || industry)}
       description={d4 ? "Digite o CNPJ para preencher os dados ou cadastre à mão." : "Cadastre uma empresa no CRM."}
       icon={
-        <FormDialogIcon>
-          <FormDialogGlyphPlus>
-            <Building2 className="size-4" />
-          </FormDialogGlyphPlus>
-        </FormDialogIcon>
+        d4 ? undefined : (
+          <FormDialogIcon>
+            <FormDialogGlyphPlus>
+              <Building2 className="size-4" />
+            </FormDialogGlyphPlus>
+          </FormDialogIcon>
+        )
       }
-      size="lg"
+      size={d4 ? "md" : "lg"}
       footer={
         <>
           <ButtonGlass variant="glass" size="sm" type="button" onClick={() => onOpenChange(false)} className={formDialogCancelClass}>Cancelar</ButtonGlass>
@@ -1502,8 +1522,8 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
     >
       {d4 ? (
         <form id="new-company-form" onSubmit={handleSubmit} noValidate className="d4-cf">
-          <D4Field label="CNPJ" hint="A busca na Receita Federal ainda não existe na API (dado pendente).">
-            <div className="d4-cf-newtag">
+          <D4Field label="CNPJ">
+            <div className="d4-cf-newtag d4-cf-cnpj">
               <D4Input value={cnpj} onChange={(e) => setCnpj(e.target.value)} placeholder="00.000.000/0000-00" inputMode="numeric" autoComplete="off" />
               <D4Tip label="Dado pendente: consulta à Receita Federal" hold>
                 <button type="button" className="d4-btn" disabled>
@@ -1511,47 +1531,49 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
                   <span>Buscar dados</span>
                 </button>
               </D4Tip>
+              <D4PendingBadge title="A busca na Receita Federal pelo CNPJ ainda não existe." />
             </div>
           </D4Field>
           <D4Field label="Nome da empresa" required error={tried && !name.trim() ? "Informe o nome da empresa." : ""}>
             <D4Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Razão social ou nome fantasia" autoComplete="off" />
           </D4Field>
-          <D4Field label="Nome fantasia" optional hint="Dado pendente">
+          <D4Field label="Nome fantasia" optional badge={<D4PendingBadge title="O nome fantasia ainda não é guardado." />}>
             <D4Input disabled placeholder="Como a empresa é conhecida" />
           </D4Field>
-          <div className="d4-cf-2">
+          {/* Ordem do protótipo; depois do Site vêm os campos que só o CRM tem. */}
+          <div className="d4-cf-2 d4-cf-porte">
             <D4Field label="Segmento" optional>
               <D4Input value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder="Ex.: Varejo alimentar" autoComplete="off" />
             </D4Field>
-            <D4Field label="Telefone" optional>
-              <D4Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 3333-4444" autoComplete="off" />
-            </D4Field>
-          </div>
-          <div className="d4-cf-2">
-            <D4Field label="Porte (funcionários)" hint="Dado pendente">
+            <D4Field label="Porte (funcionários)" badge={<D4PendingBadge title="O porte da empresa ainda não é guardado." />}>
               <D4Select aria-label="Porte (funcionários)" disabled options={[{ value: "", label: "Não informado" }]} value="" />
             </D4Field>
-            <D4Field label="Responsável" hint="Dado pendente">
-              <D4Select aria-label="Responsável" disabled options={[{ value: "", label: "Sem responsável" }]} value="" />
-            </D4Field>
           </div>
-          <D4Field label="Site" optional hint="Dado pendente">
-            <D4Input disabled placeholder="empresa.com.br" />
-          </D4Field>
-          <D4Field label="E-mail" optional>
-            <D4Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="contato@empresa.com" autoComplete="off" />
-          </D4Field>
           <div className="d4-cf-3">
-            <D4Field label="CEP" optional>
-              <D4Input value={cep} onChange={(e) => setCep(e.target.value)} placeholder="00000-000" autoComplete="off" />
-            </D4Field>
             <D4Field label="Cidade" optional>
               <D4Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="São Paulo" autoComplete="off" />
             </D4Field>
             <D4Field label="Estado" optional>
               <D4Input value={uf} onChange={(e) => setUf(e.target.value)} placeholder="UF" autoComplete="off" />
             </D4Field>
+            <D4Field label="Responsável" badge={<D4PendingBadge title="O responsável pela empresa ainda não é guardado." />}>
+              <D4Select aria-label="Responsável" disabled options={[{ value: "", label: "Sem responsável" }]} value="" />
+            </D4Field>
           </div>
+          <D4Field label="Site" optional badge={<D4PendingBadge title="O site da empresa ainda não é guardado." />}>
+            <D4Input disabled placeholder="empresa.com.br" />
+          </D4Field>
+          <div className="d4-cf-2">
+            <D4Field label="Telefone" optional>
+              <D4Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 3333-4444" autoComplete="off" />
+            </D4Field>
+            <D4Field label="E-mail" optional>
+              <D4Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="contato@empresa.com" autoComplete="off" />
+            </D4Field>
+          </div>
+          <D4Field label="CEP" optional>
+            <D4Input value={cep} onChange={(e) => setCep(e.target.value)} placeholder="00000-000" autoComplete="off" />
+          </D4Field>
           <D4Field label="Endereço da empresa" optional>
             <D4Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Rua, número, complemento" autoComplete="off" />
           </D4Field>

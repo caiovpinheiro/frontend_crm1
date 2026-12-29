@@ -132,6 +132,10 @@ export interface ContactListPage {
 
 export interface FetchContactsParams {
   search?: string;
+  /** Busca exata por telefone: igual, ou termina com estes dígitos. */
+  phone?: string;
+  /** Busca exata por e-mail. */
+  email?: string;
   page?: number;
   perPage?: number;
   /** Estágio do ciclo de vida (LEAD, CUSTOMER…). */
@@ -156,6 +160,8 @@ export function fetchContacts(params: FetchContactsParams = {}): Promise<Contact
   if (isDirectoryMock()) return Promise.resolve(mockContactsPage(params));
   const sp = new URLSearchParams();
   if (params.search) sp.set("search", params.search);
+  if (params.phone) sp.set("phone", params.phone);
+  if (params.email) sp.set("email", params.email);
   if (params.page) sp.set("page", String(params.page));
   if (params.perPage) sp.set("perPage", String(params.perPage));
   if (params.lifecycleStage) sp.set("lifecycleStage", params.lifecycleStage);

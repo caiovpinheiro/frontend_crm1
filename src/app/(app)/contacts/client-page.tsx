@@ -77,8 +77,12 @@ import { KpiCard, KPI_TONES, type KpiTone } from "@/components/crm/kpi-card";
 import { ListHScroll } from "@/components/crm/list-hscroll";
 import { cn } from "@/lib/utils";
 import { formatPhoneDisplay } from "@/lib/phone";
+import { rowButtonProps } from "@/lib/row-button-props";
 import { ChatAvatar } from "@/components/inbox/chat-avatar";
 import { ContactMobileCards } from "./_components/contact-mobile-cards";
+import { ContactDuplicateNotice } from "./_components/contact-duplicate-notice";
+import { DuplicateMergeD4 } from "./_components/duplicate-merge-d4";
+import { useContactDuplicate } from "./_components/use-contact-duplicate";
 import { AVATAR_SIZE } from "@/lib/avatar";
 import {
   OmnisearchHitAvatar,
@@ -136,6 +140,8 @@ import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4_NO_PERSON, D4PersonSelect } from "@/components/crm/d4/d4-person-select";
 import { D4Select } from "@/components/crm/d4/d4-select";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4PendingNote } from "@/components/crm/d4/d4-pending-note";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useTeamUsers } from "@/features/inbox-v2/hooks";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -250,7 +256,7 @@ function contactCellD4(key: string, c: ContactListItemDto): React.ReactNode | un
   switch (key) {
     case "tags": {
       const { visible, hidden } = splitTagsD4(c.tags ?? []);
-      if (!visible.length) return <span className="d4-cell-muted">Sem tags</span>;
+      if (!visible.length) return <span className="d4-cell-muted">—</span>;
       return (
         <div className="d4-tags">
           {visible.map((t) => (
@@ -278,7 +284,7 @@ function contactCellD4(key: string, c: ContactListItemDto): React.ReactNode | un
     case "channel":
     case "lastInteraction":
       // A lista de contatos da API não traz canal nem última interação (dado pendente).
-      return <span className="d4-meta d4-ct-time" title="Dado pendente: a API da lista ainda não devolve este dado.">—</span>;
+      return <span className="d4-meta d4-ct-time" title="Dado pendente: a lista ainda não recebe este dado.">—</span>;
     case "createdAt":
     case "updatedAt": {
       const iso = key === "createdAt" ? c.createdAt : c.updatedAt;
@@ -722,8 +728,10 @@ export default function V2ContactsClientPage() {
 
   return (
     <div
+      role={d4 ? "main" : undefined}
       className={cn(
         "v2-screen grid min-w-0 grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4",
+        d4 && "d4-scr-under",
       )}
     >
       <NavRailSpacer />
@@ -804,7 +812,7 @@ export default function V2ContactsClientPage() {
             ),
             primary: canCreateContact ? (
               <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={() => setCreateOpen(true)}>
-                <IconPlus aria-hidden />
+                <IconUserPlus aria-hidden />
                 <span>Novo contato</span>
               </button>
             ) : undefined,
@@ -1172,6 +1180,9 @@ export function ContactsSearchFilterBar({
 
   const tagsCount = draft.tagIds.length;
   const draftActiveCount = tagsCount;
+  // Nova interface: o painel também conta período, Sem responsável, Lead e Cliente.
+  const segmentOn = segment === "sem-resp" || segment === "leads" || segment === "clientes";
+  const panelCount = d4 ? tagsCount + (periodActive ? 1 : 0) + (segmentOn ? 1 : 0) : draftActiveCount || activeCount;
 
   function toggleDraftTag(id: string) {
     change((prev) => ({
@@ -1278,21 +1289,25 @@ export function ContactsSearchFilterBar({
       <FilterColumnsModal
         open={open}
         onClose={() => setOpen(false)}
-        onClear={handleClear}
+        onClear={() => {
+          handleClear();
+          if (d4 && segmentOn) onSegment?.(null);
+        }}
         onApply={handleApply}
-        count={draftActiveCount || activeCount}
-        clearDisabled={draftActiveCount === 0 && activeCount === 0}
+        count={panelCount}
+        clearDisabled={panelCount === 0}
         title="Filtros"
+        countInSubtitle
         labelledBy="Filtros de contatos"
       >
         {d4 ? (
-          <FilterCategoryColumn title="Responsável" hint="Só “sem responsável” filtra hoje; os demais: dado pendente." count={segment === "sem-resp" ? 1 : 0} onClear={() => onSegment?.(null)}>
+          <FilterCategoryColumn plain title="Responsável" badge={<D4PendingBadge title="Ainda não dá para filtrar por uma pessoa." />} hint="Só “sem responsável” filtra hoje." count={segment === "sem-resp" ? 1 : 0} onClear={() => onSegment?.(null)}>
             <FilterChip selected={segment === "sem-resp"} onClick={() => onSegment?.(segment === "sem-resp" ? null : "sem-resp")}>Sem responsável</FilterChip>
-            <D4Select aria-label="Responsável" disabled options={[{ value: "", label: "Qualquer responsável (dado pendente)" }]} value="" />
+            <D4Select aria-label="Responsável" disabled options={[{ value: "", label: "Qualquer responsável" }]} value="" />
           </FilterCategoryColumn>
         ) : null}
         {d4 ? (
-          <FilterCategoryColumn title="Canal de origem" hint="Dado pendente: a API ainda não filtra por canal.">
+          <FilterCategoryColumn plain title="Canal de origem" badge={<D4PendingBadge title="Ainda não dá para filtrar contatos por canal." />}>
             <div className="d4-pending" aria-disabled="true" title="Dado pendente">
               {["WhatsApp", "Instagram", "E-mail", "Webchat"].map((n) => (
                 <FilterChip key={n} selected={false} onClick={() => undefined}>{n}</FilterChip>
@@ -1301,12 +1316,13 @@ export function ContactsSearchFilterBar({
           </FilterCategoryColumn>
         ) : null}
         {d4 ? (
-          <FilterCategoryColumn title="Etapa" hint="Lead ou cliente" count={segment === "leads" || segment === "clientes" ? 1 : 0} onClear={() => onSegment?.(null)}>
+          <FilterCategoryColumn plain title="Etapa" hint="Lead ou cliente" count={segment === "leads" || segment === "clientes" ? 1 : 0} onClear={() => onSegment?.(null)}>
             <FilterChip selected={segment === "leads"} onClick={() => onSegment?.(segment === "leads" ? null : "leads")}>Lead</FilterChip>
             <FilterChip selected={segment === "clientes"} onClick={() => onSegment?.(segment === "clientes" ? null : "clientes")}>Cliente</FilterChip>
           </FilterCategoryColumn>
         ) : null}
         <FilterCategoryColumn
+          plain
           title="Tags"
           hint="Incluir contatos com estas tags"
           count={tagsCount}
@@ -1318,7 +1334,7 @@ export function ContactsSearchFilterBar({
               value={tagQuery}
               onChange={(e) => setTagQuery(e.target.value)}
               placeholder="Localizar tags..."
-              className={cn(formControlClass, "h-9 pl-8 text-sm")}
+              className={cn(formControlClass, "h-9 pl-8 text-sm", d4 && "d4-fld-16")}
             />
           </div>
           {visibleTags.length === 0 ? (
@@ -1361,23 +1377,23 @@ export function ContactsSearchFilterBar({
           })}
         </FilterCategoryColumn>
         {d4 && periodNode ? (
-          <FilterCategoryColumn title="Período" hint="Criação e modificação" count={periodActive ? 1 : 0}>
+          <FilterCategoryColumn plain title="Período" hint="Criação e modificação" count={periodActive ? 1 : 0}>
             {periodNode}
           </FilterCategoryColumn>
         ) : null}
         {d4 ? (
-          <FilterCategoryColumn title="Valor mínimo (R$)" hint="Dado pendente: valor de negócios não filtra contatos.">
+          <FilterCategoryColumn plain title="Valor mínimo (R$)" badge={<D4PendingBadge title="O valor dos negócios ainda não filtra contatos." />}>
             <input className="d4-fld-ctl" disabled placeholder="Qualquer valor" aria-label="Valor mínimo em reais" title="Dado pendente" inputMode="decimal" />
           </FilterCategoryColumn>
         ) : null}
         {d4 ? (
-          <FilterCategoryColumn title="Só atrasados" hint="Dado pendente: negócios com próxima ação vencida.">
+          <FilterCategoryColumn plain title="Só atrasados" badge={<D4PendingBadge title="Ainda não dá para filtrar contatos por ação vencida." />} hint="Negócios com próxima ação vencida">
             <div className="d4-pending" aria-disabled="true" title="Dado pendente">
               <FilterChip selected={false} onClick={() => undefined}>Só atrasados</FilterChip>
             </div>
           </FilterCategoryColumn>
         ) : null}
-        <FilterCategoryColumn title="Ordenar">
+        <FilterCategoryColumn plain title="Ordenar">
           {SORT_OPTIONS.map((opt) => (
             <FilterChip
               key={opt.value}
@@ -1443,6 +1459,9 @@ function ActionsMenu({
 
 // ── Localizar duplicadas ─────────────────────────────────────────────────────
 
+// O servidor não copia estes campos nem quando o contato que fica está sem eles.
+const MERGE_LOSS = "Nome, telefone, e-mail, empresa e responsável do outro contato se perdem, mesmo que o que fica não tenha esses dados.";
+
 export function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const { data, isLoading, refetch } = useContactDuplicates(open);
   const mergeMut = useMergeContacts();
@@ -1457,6 +1476,9 @@ export function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenC
   const groups = (data?.groups ?? []).filter((g) => !done.has(`${g.field}:${g.key}`));
   const d4 = useUiD4Active();
   const [keepPick, setKeepPick] = useState<Record<string, string>>({});
+  const keepIdOf = (g: DuplicateGroup) => keepPick[`${g.field}:${g.key}`] ?? g.contacts[0]?.id;
+  // Nova interface: com um grupo só, Mesclar fica no rodapé (protótipo); com vários, cada grupo tem o seu.
+  const single = d4 && groups.length === 1 ? groups[0] : null;
 
   async function handleMerge(group: DuplicateGroup, keepId: string) {
     const sig = `${group.field}:${group.key}`;
@@ -1487,12 +1509,32 @@ export function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenC
       onOpenChange={onOpenChange}
       title={d4 ? "Mesclar contatos" : "Localizar duplicadas"}
       size={d4 ? "xl" : "lg"}
+      description={
+        d4 ? (
+          <>
+            Escolha qual contato fica. Conversas, negócios e notas passam para ele.
+            {groups.length ? <strong className="d4-mg-warn"> {MERGE_LOSS}</strong> : null}
+          </>
+        ) : undefined
+      }
+      footer={
+        d4 ? (
+          <>
+            <ButtonGlass variant="glass" size="sm" type="button" onClick={() => onOpenChange(false)} className={formDialogCancelClass}>Cancelar</ButtonGlass>
+            {single ? (
+              <ButtonGlass variant="primary" size="sm" type="button" disabled={merging !== null} onClick={() => void handleMerge(single, keepIdOf(single))} className={formDialogPrimaryClass}>
+                <IconCheck size={16} aria-hidden /> {merging !== null ? "Mesclando…" : "Mesclar contatos"}
+              </ButtonGlass>
+            ) : null}
+          </>
+        ) : undefined
+      }
     >
       <div className="flex flex-col gap-4">
         {/* Summary */}
-        <p className="font-body text-[13px] leading-relaxed text-[var(--text-muted)]">
+        {d4 ? null : <p className="font-body text-[13px] leading-relaxed text-[var(--text-muted)]">
           Contatos com o mesmo telefone ou e-mail são exibidos abaixo. Escolha qual manter — os outros serão mesclados nele (conversas, negócios e notas são preservados).
-        </p>
+        </p>}
 
         {isLoading ? (
           <div className="flex items-center justify-center gap-2 py-10 text-[var(--text-muted)]">
@@ -1509,72 +1551,25 @@ export function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenC
           </div>
         ) : (
           <>
-            <div className="flex items-center justify-between">
+            {single ? null : <div className="flex items-center justify-between">
               <span className="font-display text-[13px] font-bold text-[var(--text-primary)]">
                 {groups.length} grupo{groups.length > 1 ? "s" : ""} encontrado{groups.length > 1 ? "s" : ""}
               </span>
-              <span className="font-body text-[12px] text-[var(--text-muted)]">Clique em "Manter" para preservar o contato</span>
-            </div>
+              {d4 ? null : <span className="font-body text-[12px] text-[var(--text-muted)]">Clique em "Manter" para preservar o contato</span>}
+            </div>}
             <div className="flex flex-col gap-3 overflow-y-auto">
               {d4 ? groups.map((group) => {
                 const sig = `${group.field}:${group.key}`;
-                const isMerging = merging === sig;
-                const keepId = keepPick[sig] ?? group.contacts[0]?.id;
-                const keep = group.contacts.find((c) => c.id === keepId) ?? group.contacts[0];
-                const rows: { label: string; get: (c: DuplicateContactSnap) => string }[] = [
-                  { label: "Nome", get: (c) => c.name },
-                  { label: "Telefone", get: (c) => (c.phone ? formatPhoneDisplay(c.phone) : "") },
-                  { label: "E-mail", get: (c) => c.email ?? "" },
-                  { label: "Empresa", get: (c) => c.company?.name ?? "" },
-                  { label: "Responsável", get: (c) => c.assignedTo?.name ?? "" },
-                ];
+                const keepId = keepIdOf(group);
                 return (
-                  <section key={sig} className="d4-mg" aria-label={`Duplicata por ${group.field === "phone" ? "telefone" : "e-mail"} ${group.key}`}>
-                    <p className="d4-mg-h">
-                      <span className="d4-chip" aria-pressed="true">{group.field === "phone" ? "Telefone" : "E-mail"}</span>
-                      <span className="d4-mg-key">{group.key}</span>
-                      <span className="d4-meta">· {group.contacts.length} contatos</span>
-                    </p>
-                    <div className="d4-mg-grid" style={{ gridTemplateColumns: `120px repeat(${group.contacts.length}, minmax(0, 1fr))` }} role="table">
-                      <div role="row" className="d4-mg-row d4-mg-head">
-                        <span role="columnheader" />
-                        {group.contacts.map((c) => (
-                          <label key={c.id} role="columnheader" className="d4-mg-pick" data-on={c.id === keepId ? "true" : undefined}>
-                            <input type="radio" name={`mg-${sig}`} checked={c.id === keepId} disabled={isMerging} onChange={() => setKeepPick((p) => ({ ...p, [sig]: c.id }))} />
-                            <span>Usar tudo deste</span>
-                            <span className="d4-meta">Criado {fmtDateBR(c.createdAt)}</span>
-                          </label>
-                        ))}
-                      </div>
-                      {rows.map((r) => {
-                        const vals = group.contacts.map(r.get);
-                        const same = vals.every((v) => v === vals[0]);
-                        return (
-                          <div role="row" key={r.label} className="d4-mg-row" data-same={same ? "true" : undefined}>
-                            <span role="rowheader" className="d4-mg-lab">{r.label}</span>
-                            {same ? (
-                              <span role="cell" className="d4-mg-same" style={{ gridColumn: `2 / span ${group.contacts.length}` }}>{vals[0] || "—"} <span className="d4-meta">igual nos dois</span></span>
-                            ) : (
-                              vals.map((v, i) => (
-                                <span role="cell" key={group.contacts[i].id} className="d4-mg-cell" data-on={group.contacts[i].id === keepId ? "true" : undefined}>{v || "—"}</span>
-                              ))
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                    <p className="d4-meta">Escolher campo a campo: dado pendente, a API mescla mantendo todos os dados do contato escolhido.</p>
-                    <div className="d4-mg-sum">
-                      <strong>Como fica o contato final</strong>
-                      <span>{keep?.name}{keep?.phone ? ` · ${formatPhoneDisplay(keep.phone)}` : ""}{keep?.email ? ` · ${keep.email}` : ""}</span>
-                      <span className="d4-meta">Conversas, negócios e notas dos outros contatos passam para ele.</span>
-                    </div>
-                    <div className="d4-mg-act">
-                      <button type="button" className="d4-btn d4-btn-primary" disabled={isMerging || !keep} onClick={() => keep && void handleMerge(group, keep.id)}>
-                        {isMerging ? "Mesclando…" : "Mesclar contatos"}
-                      </button>
-                    </div>
-                  </section>
+                  <DuplicateMergeD4
+                    key={sig}
+                    group={group}
+                    keepId={keepId}
+                    busy={merging === sig}
+                    onKeep={(id) => setKeepPick((p) => ({ ...p, [sig]: id }))}
+                    onMerge={single ? undefined : () => void handleMerge(group, keepId)}
+                  />
                 );
               }) : groups.map((group) => {
                 const sig = `${group.field}:${group.key}`;
@@ -1854,17 +1849,10 @@ function ContactRowIdentity({
   jobTitleFieldId?: string;
 }) {
   if (d4) {
-    // Nova interface: avatar de 36 px com o canal no canto (K01/K02).
+    // Nova interface: avatar de 44 px (protótipo). Sem selo de canal: a lista não recebe o canal do contato.
     return (
       <div className="d4-list-contact">
-        <D4Avatar
-          size="sm"
-          name={c.name}
-          seed={c.id}
-          imageUrl={c.avatarUrl ?? null}
-          channel={c.phone ? "whatsapp" : null}
-          srLabel={false}
-        />
+        <D4Avatar size="md" name={c.name} seed={c.id} imageUrl={c.avatarUrl ?? null} srLabel={false} />
         <div className="d4-list-deal">
           <button
             type="button"
@@ -1991,12 +1979,10 @@ function CardsView({
         return (
           <DataRow
             key={c.id}
-            role="button"
-            tabIndex={0}
+            {...(d4 ? {} : rowButtonProps(() => onEdit(c)))}
             data-d4-part={d4 || view === "cards" ? "list-row" : undefined}
             data-selected={isSelected ? "" : undefined}
             onClick={() => onEdit(c)}
-            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onEdit(c); } }}
             className={cn(
               "group cursor-pointer",
               isSelected && "border-primary bg-primary/10",
@@ -2062,12 +2048,10 @@ function CardsView({
               return (
                 <DataRow
                   key={`${c.id}-lg`}
-                  role="button"
-                  tabIndex={0}
+                  {...(d4 ? {} : rowButtonProps(() => onEdit(c)))}
                   data-d4-part={d4 || view === "cards" ? "list-row" : undefined}
                   data-selected={isSelected ? "" : undefined}
                   onClick={() => onEdit(c)}
-                  onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); onEdit(c); } }}
                   className={cn(
                     "group cursor-pointer",
                     isSelected && "border-primary bg-primary/10",
@@ -2095,6 +2079,16 @@ function CardsView({
           </DataView>
         </ListHScroll>
       </div>
+      {d4 ? (
+        <>
+          <div className="hidden md:block">
+            <D4PendingNote fields={columns.filter((c) => c.d4Only).map((c) => c.label)} title="Estas colunas ainda não recebem dado." />
+          </div>
+          <div className="md:hidden">
+            <D4PendingNote fields={["Última interação"]} title="A lista ainda não recebe a última interação." />
+          </div>
+        </>
+      ) : null}
     </>
   );
 }
@@ -2140,7 +2134,7 @@ export function ConfirmDeleteDialog({ open, count, pending, name, onCancel, onCo
                 <legend>O que fazer com os negócios?</legend>
                 <label><input type="radio" name="d4-del-deals" defaultChecked /> <span>Manter no funil, sem contato</span></label>
                 <label><input type="radio" name="d4-del-deals" /> <span>Excluir junto com o contato</span></label>
-                <p id="d4-del-pend" className="d4-meta">Dado pendente: ainda não dá para escolher.</p>
+                <p id="d4-del-pend"><D4PendingBadge title="Ainda não dá para escolher: hoje os negócios sempre ficam no funil." /></p>
               </fieldset>
             ) : (
               <p className="d4-del-csv">
@@ -2223,9 +2217,15 @@ export function ContactFormDialog({
   const createMut = useCreateContact();
   const updateMut = useUpdateContact();
   const qc = useQueryClient();
+  // Nova interface, só contato novo: avisa quando o telefone ou o e-mail já é de alguém.
+  const checksDup = d4 && !isEdit;
+  const dup = useContactDuplicate(phone, email);
+  const resetDup = dup.reset;
+  const [checkingDup, setCheckingDup] = useState(false);
 
   useEffect(() => {
     if (!open) return;
+    resetDup();
     if (contact) {
       setName(contact.name);
       setEmail(contact.email ?? "");
@@ -2254,7 +2254,7 @@ export function ContactFormDialog({
     .filter((t) => t.name.toLowerCase().includes(tagQuery.trim().toLowerCase()))
     .slice(0, 40);
   const tagSet = new Set(selectedTagIds);
-  const pending = saving || createMut.isPending || updateMut.isPending;
+  const pending = saving || checkingDup || createMut.isPending || updateMut.isPending;
 
   // Nova interface: erro embaixo do campo, só depois de tentar salvar (ou de sair do campo).
   const nameErr = !name.trim() ? "Informe o nome do contato." : name.trim().length < 2 ? "Nome muito curto. Escreva o nome completo." : "";
@@ -2304,6 +2304,14 @@ export function ContactFormDialog({
       if (pending || nameErr || emailErr || phoneErr) return;
     }
     if (!n || pending) return;
+    // Aviso já na tela = "Criar mesmo assim": salva como sempre. Sem aviso, espera a conferência
+    // (com limite); só para aqui se ela achar alguém. Falha ou demora não impede criar.
+    if (checksDup && !dup.match) {
+      setCheckingDup(true);
+      const found = await dup.settle();
+      setCheckingDup(false);
+      if (found) return;
+    }
     setSaving(true);
     const body = {
       name: n,
@@ -2342,9 +2350,11 @@ export function ContactFormDialog({
       title={isEdit ? "Editar contato" : "Novo contato"}
       description={isEdit ? name || contact?.name : d4 ? "Só o nome é obrigatório." : "Cadastre um contato e vincule empresa e tags."}
       icon={
-        <FormDialogIcon>
-          {isEdit ? <Pencil className="size-4" /> : <UserPlus className="size-4" />}
-        </FormDialogIcon>
+        d4 && !isEdit ? undefined : (
+          <FormDialogIcon>
+            {isEdit ? <Pencil className="size-4" /> : <UserPlus className="size-4" />}
+          </FormDialogIcon>
+        )
       }
       size="md"
       busy={pending}
@@ -2352,23 +2362,24 @@ export function ContactFormDialog({
       footer={
         <>
           <ButtonGlass variant="glass" size="sm" type="button" onClick={() => onOpenChange(false)} disabled={pending} className={formDialogCancelClass}>Cancelar</ButtonGlass>
-          <ButtonGlass variant="primary" size="sm" type="submit" form="contact-form-sheet" disabled={(!d4 && !name.trim()) || pending} className={formDialogPrimaryClass}>
-            {pending ? "Salvando..." : isEdit ? "Salvar" : d4 ? "Criar contato" : "Criar"}
+          <ButtonGlass variant={checksDup && dup.match ? "glass" : "primary"} size="sm" type="submit" form="contact-form-sheet" disabled={(!d4 && !name.trim()) || pending} className={formDialogPrimaryClass}>
+            {checkingDup ? "Conferindo…" : pending ? "Salvando..." : checksDup && dup.match ? "Criar mesmo assim" : isEdit ? "Salvar" : d4 ? "Criar contato" : "Criar"}
           </ButtonGlass>
         </>
       }
     >
       {d4 ? (
         <form id="contact-form-sheet" onSubmit={handleSubmit} noValidate className="d4-cf">
+          {checksDup && dup.match ? <ContactDuplicateNotice field={dup.match.field} contact={dup.match.contact} /> : null}
           <D4Field label="Nome completo" required error={tried ? nameErr : ""}>
             <D4Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Paula Vasconcelos" autoComplete="off" />
           </D4Field>
           <div className="d4-cf-2">
-            <D4Field label="Telefone" hint="Telefone ou e-mail: um dos dois basta." error={tried || phone ? phoneErr : ""}>
-              <D4Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+55 31 99999-0000" autoComplete="off" />
+            <D4Field label="Telefone" error={tried || phone ? phoneErr : ""}>
+              <D4Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} onBlur={() => { if (checksDup) void dup.check("phone", phone); }} placeholder="+55 31 99999-0000" autoComplete="off" />
             </D4Field>
             <D4Field label="E-mail" error={tried || email ? emailErr : ""}>
-              <D4Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nome@empresa.com.br" autoComplete="off" />
+              <D4Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => { if (checksDup) void dup.check("email", email); }} placeholder="nome@empresa.com.br" autoComplete="off" />
             </D4Field>
           </div>
           <div className="d4-cf-2">
@@ -2376,7 +2387,7 @@ export function ContactFormDialog({
               <span className="d4-fld-label">Empresa</span>
               <CompanyPicker valueId={companyId} valueName={companyName} onChange={(id, nm) => { setCompanyId(id); setCompanyName(nm); }} />
             </div>
-            <D4Field label="Cargo" optional hint="Dado pendente">
+            <D4Field label="Cargo" optional badge={<D4PendingBadge title="O cargo ainda não é guardado." />}>
               <D4Input disabled placeholder="Ex.: Gerente de compras" />
             </D4Field>
           </div>
@@ -2391,11 +2402,12 @@ export function ContactFormDialog({
                 onValueChange={(v) => setOwnerId(v === D4_NO_PERSON ? null : v)}
               />
             </D4Field>
-            <D4Field label="Canal preferido" hint="Dado pendente">
+            <D4Field label="Canal preferido" badge={<D4PendingBadge title="O canal preferido ainda não é guardado." />}>
               <D4Select aria-label="Canal preferido" disabled options={[{ value: "", label: "Não informado" }]} value="" />
             </D4Field>
           </div>
           <ContactTagsD4 availableTags={availableTags} selectedIds={selectedTagIds} onChange={setSelectedTagIds} />
+          {checksDup && dup.failed ? <p className="d4-meta" role="status">Não deu para conferir se este contato já existe.</p> : null}
         </form>
       ) : (
       <form id="contact-form-sheet" onSubmit={handleSubmit} className="flex flex-col gap-4">

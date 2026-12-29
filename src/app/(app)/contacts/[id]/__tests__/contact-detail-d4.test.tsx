@@ -5,7 +5,7 @@
  * com teclado e estados de carregando/erro.
  */
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import type { ReactElement, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const st = vi.hoisted(() => ({
@@ -13,7 +13,7 @@ const st = vi.hoisted(() => ({
   timeline: { data: [] as unknown[], isLoading: false, isError: false },
   addNote: vi.fn(async () => ({})),
   del: vi.fn(async () => ({})),
-  confirm: vi.fn(async () => true),
+  confirm: [] as Record<string, unknown>[],
   push: vi.fn(),
   task: [] as Record<string, unknown>[],
   form: [] as Record<string, unknown>[],
@@ -34,7 +34,6 @@ vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ invalidateQue
 vi.mock("@/components/crm/nav-rail-spacer", () => ({ NavRailSpacer: () => null }));
 vi.mock("@/lib/public-path", () => ({ rewriteNumericPath: vi.fn() }));
 vi.mock("@/hooks/use-my-permissions", () => ({ useCan: (p: string) => st.perms.has(p) }));
-vi.mock("@/hooks/use-confirm", () => ({ useConfirm: () => st.confirm }));
 vi.mock("@/features/directory-v2/hooks", () => ({
   useContact: () => st.contact,
   useContactTimeline: () => st.timeline,
@@ -51,12 +50,17 @@ vi.mock("@/features/inbox-v2/extras/contact-tags-popover", () => ({
   ContactTagsPopover: () => <button type="button">tags</button>,
 }));
 vi.mock("@/features/inbox-v2/extras/task-dialog", () => ({
+  useCreateTaskFromActivity: () => vi.fn(),
   TaskDialog: (p: Record<string, unknown>) => {
     st.task.push(p);
     return null;
   },
 }));
 vi.mock("../../client-page", () => ({
+  ConfirmDeleteDialog: (p: Record<string, unknown>) => {
+    st.confirm.push(p);
+    return null;
+  },
   ContactFormDialog: (p: Record<string, unknown>) => {
     st.form.push(p);
     return null;
@@ -204,12 +208,13 @@ describe("Ficha do contato D4", () => {
     expect(st.addNote).toHaveBeenCalledWith({ id: "ct-1", content: "Nova nota" });
   });
 
-  it("Nova tarefa e Agendar reunião abrem o composer com o tipo certo", () => {
+  it("Nova tarefa abre o composer; Agendar reunião abre a janela própria", () => {
     render(<ContactDetailD4 id="ct-1" />);
     fireEvent.click(screen.getByRole("button", { name: /Nova tarefa/ }));
-    expect(st.task.at(-1)).toMatchObject({ open: true, presetKind: "tarefa", contactId: "ct-1" });
+    expect(st.task.at(-1)).toMatchObject({ open: true, contactId: "ct-1" });
     fireEvent.click(screen.getByRole("button", { name: /Agendar reunião/ }));
-    expect(st.task.at(-1)).toMatchObject({ open: true, presetKind: "reuniao" });
+    expect(st.task.at(-1)).toMatchObject({ open: false });
+    expect((screen.getByLabelText(/Assunto/) as HTMLInputElement).value).toBe("Reunião — Acme Tech");
   });
 
   it("menu ⋯: foco no 1º item, setas, Esc devolve o foco e Excluir confirma", async () => {
@@ -233,17 +238,12 @@ describe("Ficha do contato D4", () => {
     expect(st.dupes.at(-1)).toMatchObject({ open: true });
 
     fireEvent.click(trigger);
-    await act(async () => {
-      fireEvent.click(screen.getByRole("menuitem", { name: /Excluir contato/ }));
-    });
-    expect(st.confirm).toHaveBeenCalled();
-    // No quadro vermelho só o que é apagado; o que fica vai abaixo dele.
-    const asked = (st.confirm.mock.calls as unknown[][]).at(-1)![0] as { consequences: string[]; extra: ReactElement<{ children: string }> };
-    expect(asked.consequences).toEqual([
-      "As conversas deste contato são apagadas, com todas as mensagens.",
-      "As notas e as tarefas do contato também são apagadas.",
-    ]);
-    expect(asked.extra.props.children).toBe("Os negócios ficam no funil, sem contato.");
+    fireEvent.click(screen.getByRole("menuitem", { name: /Excluir contato/ }));
+    // A mesma janela da lista; o texto dela é testado em contacts-delete-dialog-d4.test.tsx.
+    const asked = st.confirm.at(-1) as { open: boolean; count: number; name: string; onConfirm: () => void };
+    expect(asked).toMatchObject({ open: true, count: 1, name: "Ana Costa" });
+    expect(st.del).not.toHaveBeenCalled();
+    await act(async () => asked.onConfirm());
     expect(st.del).toHaveBeenCalledWith("ct-1");
     expect(st.push).toHaveBeenCalledWith("/contacts");
   });
@@ -252,10 +252,12 @@ describe("Ficha do contato D4", () => {
     st.perms = new Set();
     render(<ContactDetailD4 id="ct-1" />);
     fireEvent.click(screen.getByRole("button", { name: "Mais ações do contato" }));
-    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual([
-      "Mesclar com duplicata…Comparar campo a campo com um registro repetido",
-      "ArquivarDado pendente: sai da lista; dá para desfazer",
+    const lines = screen.getAllByRole("menuitem").map((i) => [...i.querySelectorAll(".d4-menu-t > span")].map((s) => s.textContent));
+    expect(lines).toEqual([
+      ["Mesclar com duplicata…", "Comparar campo a campo com um registro repetido"],
+      ["Arquivar Dado pendente", "Sai da lista; dá para desfazer"],
     ]);
+    expect(screen.getByRole("menuitem", { name: /Arquivar/ }).getAttribute("aria-disabled")).toBe("true");
   });
 
   it("estados de carregando e erro", () => {
