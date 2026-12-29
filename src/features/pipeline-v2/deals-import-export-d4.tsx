@@ -67,6 +67,7 @@ import {
   type ExportScope,
   type ImportResult,
 } from "./import-export";
+import { ResultD4 } from "./import-panel-d4";
 
 const STEPS: readonly D4Step[] = [
   { id: "1", label: "Arquivo" },
@@ -109,6 +110,7 @@ export function ImportDealsDialogD4({
   const [modelName, setModelName] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [operationId, setOperationId] = React.useState<string | null>(null);
+  const [result, setResult] = React.useState<ImportResult | null>(null);
   const [operationTotal, setOperationTotal] = React.useState<number | undefined>(undefined);
   const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -204,6 +206,15 @@ export function ImportDealsDialogD4({
     if (inputRef.current) inputRef.current.value = "";
   };
 
+  const restart = () => {
+    clearFile();
+    setOperationId(null);
+    setOperationTotal(undefined);
+    setResult(null);
+    setTried(false);
+    setStep(1);
+  };
+
   // Modelos de importação: os mesmos da importação atual (guardados neste navegador).
   const applyModel = (id: string) => {
     setSelectedModel(id);
@@ -255,6 +266,7 @@ export function ImportDealsDialogD4({
       if (res.status === 202 && "operationId" in json && json.operationId) {
         setOperationId(json.operationId);
         setOperationTotal(typeof json.total === "number" ? json.total : undefined);
+        toast.info("Importação enfileirada. Acompanhe o progresso.");
         return;
       }
       const r = json as ImportResult;
@@ -264,8 +276,11 @@ export function ImportDealsDialogD4({
         `Importar negócios: ${plural(r.created ?? 0, "criado", "criados")}, ${plural(r.updated ?? 0, "atualizado", "atualizados")}` +
           (fail ? `, ${plural(fail, "com erro", "com erro")}` : ""),
       );
-      if (ok > 0) onDone();
-      onClose();
+      // Como na importação atual: entrou alguma linha, fecha; se nenhuma entrou, fica com as recusadas à vista.
+      if (ok > 0) {
+        onDone();
+        onClose();
+      } else setResult(r);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Erro ao importar.");
     } finally {
@@ -289,11 +304,40 @@ export function ImportDealsDialogD4({
         operationId={operationId}
         optimisticTotal={operationTotal}
         title={`Importar negócios · ${file?.name ?? "planilha"}`}
+        // Fechar no meio volta para a escolha do arquivo; ao terminar, a janela fecha sozinha.
         onOpenChange={(open) => {
-          if (!open) onClose();
+          if (!open) restart();
         }}
-        onFinished={onDone}
+        onFinished={() => {
+          onDone();
+          onClose();
+        }}
       />
+    );
+  }
+
+  if (result) {
+    return (
+      <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
+        <DialogContent size="lg" panelClassName="max-w-[680px]" bodyClassName="flex flex-col gap-0 overflow-hidden p-0">
+          <DialogHeader className="shrink-0 px-6 pb-2 pe-[72px] pt-6">
+            <DialogTitle>Importar negócios</DialogTitle>
+            <DialogDescription>Resultado da importação.</DialogDescription>
+          </DialogHeader>
+          <DialogClose />
+          <div data-d4-part="dlg-body" className="d4-ie-body">
+            <ResultD4 result={result} um="negócio" varios="negócios" />
+          </div>
+          <DialogFooter className="shrink-0 px-6 pb-6 pt-4">
+            <ButtonGlass className="d4-btn-p" type="button" variant="glass" size="sm" onClick={restart}>
+              Nova importação
+            </ButtonGlass>
+            <ButtonGlass className="d4-btn-p" type="button" variant="primary" size="sm" onClick={onClose}>
+              Fechar
+            </ButtonGlass>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     );
   }
 
@@ -536,8 +580,7 @@ export function ImportDealsDialogD4({
               <p className="d4-ie-total" aria-live="polite">
                 <IconInfoCircle aria-hidden />
                 <span>
-                  Vão ser processadas <strong>{plural(total, "linha", "linhas")}</strong>{pipe ? ` no funil ${pipe.name}` : ""}. As linhas com erro
-                  aparecem no fim, para corrigir.
+                  Vão ser processadas <strong>{plural(total, "linha", "linhas")}</strong>{pipe ? ` no funil ${pipe.name}` : ""}.
                 </span>
               </p>
               <p className="d4-meta">
