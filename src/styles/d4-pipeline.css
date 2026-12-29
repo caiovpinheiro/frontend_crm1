@@ -103,6 +103,9 @@
 @media (max-width: 767px) {
   .ui-d4 .d4-fl-host[data-fl-deal] > :first-child { display: none; }
   .ui-d4 .d4-fl-host[data-fl-deal] .d4-fl-bar { display: none; }
+  /* Encerrar à vista no cabeçalho, como no protótipo: 36 px de altura e 44 de toque */
+  .ui-d4 .d4-fl-chat .d4-ix-head .d4-ix-resolve { position: relative; display: inline-flex; width: 44px; padding: 0; justify-content: center; }
+  .ui-d4 .d4-fl-chat .d4-ix-head .d4-ix-resolve::after { content: ""; position: absolute; inset: -4px 0; }
   .ui-d4 .d4-fl-solo { flex: none; padding: 4px 0; }
   .ui-d4 .d4-fl-solo > .d4-btn { height: 44px; }
 }

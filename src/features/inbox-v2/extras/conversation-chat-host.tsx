@@ -743,8 +743,8 @@ export function ConversationChatHost({
         />
       )}
       {/* Protótipo (d4-b.js, `cvTools`): no celular a engrenagem das automações fica no cabeçalho,
-          porque sai do campo de mensagem. */}
-      {d4HeadInline && isMobile && contactId ? (
+          porque sai do campo de mensagem (página do negócio e Flow). */}
+      {isMobile && contactId ? (
         <ComposerAutomationsButtonD4
           head
           contactId={contactId}

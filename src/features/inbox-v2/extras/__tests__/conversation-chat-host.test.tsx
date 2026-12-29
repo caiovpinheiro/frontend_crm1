@@ -958,7 +958,7 @@ describe("ConversationChatHost — nova interface (D4) na página do negócio", 
     expect(screen.getByTestId("sub3").textContent).not.toContain("Nº 42");
   });
 
-  it("d4 + ui-d4 (página do negócio): no celular o cabeçalho ganha as automações; no computador, não", () => {
+  it("d4 + ui-d4 (página do negócio e Flow): no celular o cabeçalho ganha as automações; no computador, não", () => {
     document.documentElement.classList.add("ui-d4");
     renderHost({ d4: true, d4HeadInline: true });
     expect(screen.queryByTestId("d4-automations")).toBeNull();
@@ -973,6 +973,10 @@ describe("ConversationChatHost — nova interface (D4) na página do negócio", 
       renderHost({ d4: true, d4HeadInline: true });
       expect(screen.getByTestId("d4-automations").dataset.head).toBe("true");
       expect(screen.getByTestId("d4-resolve")).toBeTruthy();
+      cleanup();
+      // Flow: cabeçalho com o título do negócio (sem d4HeadInline); tem as automações do mesmo jeito.
+      renderHost({ d4: true, d4HeadContext: "Plano Anual" });
+      expect(screen.getByTestId("d4-automations").dataset.head).toBe("true");
     } finally {
       vi.unstubAllGlobals();
     }
