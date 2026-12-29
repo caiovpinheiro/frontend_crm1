@@ -125,6 +125,8 @@
 .ui-d4 .d4-fp-search > svg { width: 18px; height: 18px; flex: none; }
 .ui-d4 .d4-fp-search > input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--foreground); font: var(--d-type-body); outline: none; }
 
+@media (max-width: 760px) { .ui-d4 .d4-fp-search > input { font-size: 1rem; } }
+
 /* ═══ Miolo das janelas de filtro em 3 colunas (protótipo .b-f2-cols, d4-b.css 414-527): Funil (#dlg-b-filtros) e Inbox (#dlg-q1-filtros) ═══
    Coluna 1 tingida (--d-work) com listas e etiquetas sobre --card; coluna 2 com abas em pílula azul e blocos cinza (--d-field) cujos
    controles ficam em --popover; coluna 3 com as tags sobre --d-field. Rótulos sem caixa alta. */

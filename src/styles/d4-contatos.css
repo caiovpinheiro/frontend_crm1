@@ -70,6 +70,9 @@
 .ui-d4 .d4-fp-card-tl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
 .ui-d4 .d4-fp-card-tl > h3 { margin: 0; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); letter-spacing: normal; }
 .ui-d4 .d4-fp-card-tl > .d4-badge { flex: none; }
+.ui-d4 .d4-fp:not(.d4-fp-stack) .d4-fp-plain .d4-fbtn, .ui-d4 .d4-fp:not(.d4-fp-stack) .d4-fp-plain .d4-fbtn > button { background: var(--d-field); box-shadow: none; }
+/* Buscar dados: branco na janela branca não aparece */
+.ui-d4 .d4-cf-cnpj .d4-btn { background: var(--d-field); box-shadow: none; }
 /* CNPJ: o selo vale para a busca. Ao lado do botão; no celular, em cima dele, na linha do rótulo. */
 .ui-d4 .d4-cf-cnpj { position: relative; grid-template-columns: minmax(0, 1fr) auto auto; }
 @media (max-width: 760px) {

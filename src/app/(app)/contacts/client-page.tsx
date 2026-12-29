@@ -1180,6 +1180,9 @@ export function ContactsSearchFilterBar({
 
   const tagsCount = draft.tagIds.length;
   const draftActiveCount = tagsCount;
+  // Nova interface: o painel também conta período, Sem responsável, Lead e Cliente.
+  const segmentOn = segment === "sem-resp" || segment === "leads" || segment === "clientes";
+  const panelCount = d4 ? tagsCount + (periodActive ? 1 : 0) + (segmentOn ? 1 : 0) : draftActiveCount || activeCount;
 
   function toggleDraftTag(id: string) {
     change((prev) => ({
@@ -1286,10 +1289,13 @@ export function ContactsSearchFilterBar({
       <FilterColumnsModal
         open={open}
         onClose={() => setOpen(false)}
-        onClear={handleClear}
+        onClear={() => {
+          handleClear();
+          if (d4 && segmentOn) onSegment?.(null);
+        }}
         onApply={handleApply}
-        count={draftActiveCount || activeCount}
-        clearDisabled={draftActiveCount === 0 && activeCount === 0}
+        count={panelCount}
+        clearDisabled={panelCount === 0}
         title="Filtros"
         countInSubtitle
         labelledBy="Filtros de contatos"
