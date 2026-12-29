@@ -51,6 +51,8 @@ describe("mesclar contatos", () => {
     show();
     const b = await screen.findByRole("button", { name: "Usar tudo deste: contato B, Ana Beatriz" });
     for (const r of screen.getAllByRole("radio") as HTMLInputElement[]) expect(r.disabled).toBe(true);
+    const loss = screen.getByText(/telefone, e-mail, empresa e responsável do outro contato se perdem/);
+    expect(loss.closest('[data-d4-part="dlg-head"]')).toBeTruthy();
     fireEvent.click(b);
     expect(b.getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Mesclar contatos" }));

@@ -1453,6 +1453,9 @@ function ActionsMenu({
 
 // ── Localizar duplicadas ─────────────────────────────────────────────────────
 
+// O servidor não copia estes campos nem quando o contato que fica está sem eles.
+const MERGE_LOSS = "Nome, telefone, e-mail, empresa e responsável do outro contato se perdem, mesmo que o que fica não tenha esses dados.";
+
 export function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const { data, isLoading, refetch } = useContactDuplicates(open);
   const mergeMut = useMergeContacts();
@@ -1500,7 +1503,14 @@ export function DuplicatesSheet({ open, onOpenChange }: { open: boolean; onOpenC
       onOpenChange={onOpenChange}
       title={d4 ? "Mesclar contatos" : "Localizar duplicadas"}
       size={d4 ? "xl" : "lg"}
-      description={d4 ? "Escolha qual contato fica. Nada se perde do histórico." : undefined}
+      description={
+        d4 ? (
+          <>
+            Escolha qual contato fica. Conversas, negócios e notas passam para ele.
+            {groups.length ? <strong className="d4-mg-warn"> {MERGE_LOSS}</strong> : null}
+          </>
+        ) : undefined
+      }
       footer={
         d4 ? (
           <>

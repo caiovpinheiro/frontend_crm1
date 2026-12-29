@@ -132,7 +132,7 @@ export function DuplicateMergeD4({
           <IconInfoCircle aria-hidden />
           <span>
             Conversas, negócios e notas {many ? "dos outros contatos passam" : "do outro contato passam"} para o contato {letter(keepIndex)}.
-            Os dados acima que forem diferentes {many ? "nos outros" : "no outro"} não são guardados.
+            Os dados acima {many ? "dos outros" : "do outro"} se perdem.
           </span>
         </p>
       </section>
