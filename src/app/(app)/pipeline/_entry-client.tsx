@@ -8,6 +8,7 @@ import {
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
+import { d4LoadingKind } from "@/components/crm/d4/d4-loading-skeleton";
 import { RouteLoading } from "@/components/crm/page-loading";
 import {
   readPipelineViewPreference,
@@ -73,7 +74,10 @@ export function PipelineEntryClient({ navRail }: { navRail?: ReactNode }) {
     return () => clearTimeout(t);
   }, [openDeal, redirectHref, router]);
 
-  if (!openDeal && entry !== "kanban" && !fallbackKanban) return <RouteLoading />;
+  if (!openDeal && entry !== "kanban" && !fallbackKanban) {
+    // O endereço ainda é /pipeline: o esqueleto segue a visão salva para onde vai.
+    return <RouteLoading skeleton={redirectHref ? d4LoadingKind(redirectHref) : undefined} />;
+  }
 
   return (
     <KanbanV2ClientPage
