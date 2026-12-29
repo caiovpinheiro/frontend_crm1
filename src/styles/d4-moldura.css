@@ -7,6 +7,8 @@
 .ui-d4 .d4-ix-ph .d4-ph-title { font: 700 22px / 30px var(--font-sans); }
 .ui-d4 .d4-ix-ph .d4-ph-sub { font: 400 14px / 20px var(--font-sans); }
 .ui-d4 .d4-ix-ph .d4-ph-find { flex: none; margin-left: auto; }
+/* a busca encosta em "Nova conversa": o espaço livre fica todo antes dela */
+@media (min-width: 1280px) { .ui-d4 .d4-ix-ph .d4-ph-find + .d4-ph-do { margin-left: 0; } }
 .ui-d4 .d4-ix-ph .d4-ph-global { display: flex; flex: none; }
 /* busca global: peça .d4-ix-cmdk (D4Cmdk) em d4-pieces.css; na Inbox não encolhe e vira só a lupa abaixo de 1280px */
 .ui-d4 .d4-ix-ph .d4-ix-cmdk { flex: none; width: 320px; }
@@ -61,17 +63,9 @@
   .ui-d4 .d4-ficha[data-d4-part="cas-in"] .d4-hero-own .d4-owner > span:not(.d4-sr):not(.d4-avatar):not(.d4-owner-none) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
-/* cabeçalho da conversa: o nome do contato aparece inteiro; quem cede é a linha de baixo (empresa e Nº
-   encurtam primeiro; o chip do canal não encolhe) e, por último, o nome do responsável na pílula. */
-.ui-d4 .d4-ix-head .d4-ix-who { flex: 1 1 auto; }
-.ui-d4 .d4-ix-head .d4-ix-who > div { contain: inline-size; }
+/* cabeçalho da conversa (protótipo .ix-who/.ix-acts): os botões e o nome do responsável não cedem; quem encurta é o
+   nome do contato e a linha de baixo (o chip do canal não encolhe) */
 .ui-d4 .d4-ix-head .d4-ix-who > div > .d4-ix-num { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-/* celular: os botões não cabem com o nome inteiro; como no protótipo, o nome encurta e os botões ficam */
-@media (min-width: 761px) {
-  .ui-d4 .d4-ix-head .d4-ix-acts { flex: 0 1000 auto; min-width: 0; }
-  .ui-d4 .d4-ix-head .d4-ix-own { flex: 0 1 auto; }
-  .ui-d4 .d4-ix-head .d4-ix-own > .d4-ix-own-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-}
 
 /* engrenagem "Automações do contato" do campo de mensagem (protótipo d4-jobs.css .jb-auto-n) */
 .ui-d4 .d4-cp-field > .d4-cp-auto { position: relative; }
@@ -83,9 +77,20 @@
 .ui-d4 .d4-cp-menu > * { flex: none; }
 /* protótipo (d4-jobs.css): no celular a engrenagem sai do campo de mensagem (apertava o texto) */
 @media (max-width: 760px) { .ui-d4 .d4-cp-field > .d4-cp-auto { display: none; } }
-/* cabeçalho sem espaço para o nome do contato e o do responsável juntos (use-d4-head-own-fit):
-   a pílula fica só avatar + seta, como o protótipo faz quando aperta; o nome segue na dica e no aria-label */
-.ui-d4 .d4-ix-head[data-own-compact] .d4-ix-own .d4-ix-own-n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* engrenagem das automações no cabeçalho: só no celular (protótipo .jb-auto-hd) */
 .ui-d4 .d4-ix-acts > .d4-ix-auto { position: relative; }
 @media (min-width: 761px) { .ui-d4 .d4-ix-acts > .d4-ix-auto { display: none; } }
+
+/* alças entre as colunas (protótipo d4-rs.css .rs-h): sempre à vista, no meio do vão. Só o desenho; quem arrasta é o ColumnResizer. */
+.ui-d4 .d4-ix[data-aside="true"] > :nth-child(3) { overflow: visible; }
+.ui-d4 .d4-ix-rs { z-index: 6; right: calc(var(--d-gap) * -1); width: var(--d-gap); border-radius: var(--radius-pill); touch-action: none; transition: background-color var(--d-motion, 200ms) ease; }
+.ui-d4 .d4-ix-rs.d4-ix-rs-aside { right: auto; left: calc(var(--d-gap) * -1); }
+.ui-d4 .d4-ix-rs > span { width: 4px; height: 40px; border-radius: 2px; background: color-mix(in oklab, var(--foreground) 16%, transparent); transition: height var(--d-motion, 200ms) ease, background-color var(--d-motion, 200ms) ease; }
+.ui-d4 .d4-ix-rs:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-ix-rs:active { background: color-mix(in oklab, var(--primary) 12%, transparent); }
+.ui-d4 .d4-ix-rs:active > span, .ui-d4 .d4-ix-rs:focus-visible > span { height: 64px; background: var(--primary); }
+@media (hover: hover) {
+  .ui-d4 .d4-ix-rs:hover { background: color-mix(in oklab, var(--primary) 12%, transparent); }
+  .ui-d4 .d4-ix-rs:hover > span { height: 64px; background: var(--primary); }
+}
+@media (pointer: coarse) { .ui-d4 .d4-ix-rs { width: 24px; right: calc((var(--d-gap) + 24px) / -2); } .ui-d4 .d4-ix-rs.d4-ix-rs-aside { left: calc((var(--d-gap) + 24px) / -2); } }

@@ -936,6 +936,7 @@ export default function InboxV2ClientPage({
             value={convWidth}
             onChange={setConvWidth}
             onLive={onListLive}
+            className={d4Ui ? "d4-ix-rs" : undefined}
             min={INBOX_LIST_DRAG.min}
             max={INBOX_LIST_DRAG.max}
           />

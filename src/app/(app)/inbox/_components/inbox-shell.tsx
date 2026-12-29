@@ -430,6 +430,7 @@ export function InboxShell({
                   onLive={onAsideLive}
                   min={asideMinWidth}
                   max={asideMaxWidth}
+                  className={d4Header ? "d4-ix-rs d4-ix-rs-aside" : undefined}
                 />
               )}
               {aside}
