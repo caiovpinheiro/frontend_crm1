@@ -725,6 +725,13 @@ export default function SettingsChannelsPage({
           onClearFilters={() => {
             setSearch("");
             setStatusFilter("all");
+            setKpiFilter("");
+          }}
+          onlyDown={kpiFilter === "DISCONNECTED_FAILED"}
+          onOnlyDown={(next) => {
+            setSearch("");
+            setStatusFilter("all");
+            setKpiFilter(next ? "DISCONNECTED_FAILED" : "");
           }}
           onConnect={handleConnect}
           onQr={openQr}
