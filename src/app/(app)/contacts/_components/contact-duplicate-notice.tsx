@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { IconArrowsJoin } from "@tabler/icons-react";
 
 import { D4Callout } from "@/components/crm/d4/d4-callout";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
@@ -25,7 +24,7 @@ export function ContactDuplicateNotice({ field, contact }: { field: DuplicateFie
             Abrir
           </Link>
           <button type="button" className="d4-btn" data-variant="secondary" data-size="sm" disabled>
-            <IconArrowsJoin aria-hidden /> Mesclar
+            Mesclar
           </button>
           <D4PendingBadge title="Só dá para mesclar dois contatos já salvos. Este ainda não foi criado." />
         </>
