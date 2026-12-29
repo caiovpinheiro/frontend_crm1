@@ -281,7 +281,7 @@ function contactCellD4(key: string, c: ContactListItemDto): React.ReactNode | un
     case "channel":
     case "lastInteraction":
       // A lista de contatos da API não traz canal nem última interação (dado pendente).
-      return <span className="d4-meta d4-ct-time" title="Dado pendente: a API da lista ainda não devolve este dado.">—</span>;
+      return <span className="d4-meta d4-ct-time" title="Dado pendente: a lista ainda não recebe este dado.">—</span>;
     case "createdAt":
     case "updatedAt": {
       const iso = key === "createdAt" ? c.createdAt : c.updatedAt;
@@ -1295,7 +1295,7 @@ export function ContactsSearchFilterBar({
           </FilterCategoryColumn>
         ) : null}
         {d4 ? (
-          <FilterCategoryColumn title="Canal de origem" hint="Dado pendente: a API ainda não filtra por canal.">
+          <FilterCategoryColumn title="Canal de origem" hint="Dado pendente: ainda não dá para filtrar por canal.">
             <div className="d4-pending" aria-disabled="true" title="Dado pendente">
               {["WhatsApp", "Instagram", "E-mail", "Webchat"].map((n) => (
                 <FilterChip key={n} selected={false} onClick={() => undefined}>{n}</FilterChip>

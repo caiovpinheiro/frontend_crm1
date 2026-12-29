@@ -422,7 +422,7 @@ function ContactMoreMenu({
                   <span className="d4-meta">Comparar campo a campo com um registro repetido</span>
                 </span>
               </button>
-              <D4Tip label="Dado pendente: a API ainda não arquiva contatos." side="left">
+              <D4Tip label="Dado pendente: ainda não dá para arquivar contatos." side="left">
                 <button type="button" role="menuitem" className="d4-menu-item" aria-disabled="true">
                   <IconArchive aria-hidden />
                   <span className="d4-menu-txt">

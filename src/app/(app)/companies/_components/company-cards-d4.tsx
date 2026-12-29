@@ -65,15 +65,15 @@ export function CompanyCardsD4({
               </div>
               <div>
                 <dt>Negócios</dt>
-                <dd title="Dado pendente: a API de empresas ainda não devolve negócios.">—</dd>
+                <dd title="Dado pendente: os negócios da empresa ainda não chegam aqui.">—</dd>
               </div>
               <div>
                 <dt>Em aberto</dt>
-                <dd title="Dado pendente: a API de empresas ainda não devolve o valor em aberto.">—</dd>
+                <dd title="Dado pendente: o valor em aberto ainda não chega aqui.">—</dd>
               </div>
             </dl>
             <div className="d4-ec-foot">
-              <span className="d4-meta" title="Dado pendente: a API de empresas ainda não devolve o responsável.">Sem responsável</span>
+              <span className="d4-meta" title="Dado pendente: a empresa ainda não tem responsável guardado.">Sem responsável</span>
               <Link className="d4-btn" data-variant="ghost" data-size="sm" href={`/companies/${c.id}`} aria-label={`Ver contatos de ${c.name}`}>
                 <span>Ver contatos</span>
                 <IconChevronRight aria-hidden />

@@ -227,7 +227,7 @@ function companyCellD4(key: string, c: CompanyListItemDto): React.ReactNode | un
     case "porte":
     case "deals":
     case "owner":
-      return <span className="d4-meta" title="Dado pendente: a API de empresas ainda não devolve este campo.">—</span>;
+      return <span className="d4-meta" title="Dado pendente: a lista de empresas ainda não recebe este dado.">—</span>;
     case "createdAt":
       return <span className="d4-meta">{c.createdAt ? formatCalendarDateD4(c.createdAt) || "—" : "—"}</span>;
     default:
@@ -1515,7 +1515,7 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
     >
       {d4 ? (
         <form id="new-company-form" onSubmit={handleSubmit} noValidate className="d4-cf">
-          <D4Field label="CNPJ" hint="A busca na Receita Federal ainda não existe na API (dado pendente).">
+          <D4Field label="CNPJ" hint="Dado pendente: a busca na Receita Federal ainda não existe.">
             <div className="d4-cf-newtag">
               <D4Input value={cnpj} onChange={(e) => setCnpj(e.target.value)} placeholder="00.000.000/0000-00" inputMode="numeric" autoComplete="off" />
               <D4Tip label="Dado pendente: consulta à Receita Federal" hold>
