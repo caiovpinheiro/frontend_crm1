@@ -26,7 +26,7 @@ export function parseDialNumber(raw: string): DialNumber | null {
 }
 
 /** Os dois formatos aceitos, com exemplo. */
-export const DIAL_FORMAT = "Use DDD e número, como 11 98765-4321, ou + e o código do país, como +1 202 555 0123.";
+export const DIAL_FORMAT = "Use DDD e número (11\u00a098765-4321) ou + e o código do país.";
 
 /**
  * Por que o texto não serve para discar; nulo quando serve. `final` = continuar digitando não

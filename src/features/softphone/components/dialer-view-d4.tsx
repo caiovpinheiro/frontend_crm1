@@ -146,7 +146,8 @@ export function DialerViewD4({ extension, blocked, pending, recents, matches, se
         <div className="d4-cl-dialres" aria-live="polite">
           {picked ? (
             <div className="d4-cl-picked">
-              <PersonText person={picked} />
+              {/* o selo toma o lugar da empresa, como no protótipo */}
+              <PersonText person={{ ...picked, company: null }} />
               <D4Badge tone="success" icon={<IconCheck aria-hidden />}>
                 Selecionado
               </D4Badge>
@@ -159,7 +160,7 @@ export function DialerViewD4({ extension, blocked, pending, recents, matches, se
         </div>
         <KeypadD4 onKey={(k) => change(value + k)} />
         <DialogFooter>
-          <button type="button" className="d4-btn" data-d4-role="cancel" onClick={cancel}>
+          <button type="button" className="d4-btn" data-variant="ghost" data-d4-role="cancel" onClick={cancel}>
             Cancelar
           </button>
           <button ref={callRef} type="submit" className="d4-btn d4-cl-callbtn" disabled={!!blocked || pending} aria-busy={pending || undefined}>

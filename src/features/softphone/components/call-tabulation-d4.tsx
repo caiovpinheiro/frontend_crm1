@@ -57,7 +57,7 @@ export function CallTabulationD4({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="sm">
+      <DialogContent size="sm" className="d4-cl-tabdialog">
         <DialogHeader>
           <DialogTitle>Como foi a ligação?</DialogTitle>
           <DialogDescription>
@@ -94,7 +94,7 @@ export function CallTabulationD4({
         </D4Field>
         <D4Checkbox disabled label="Criar tarefa de retorno para amanhã, às 10h" />
         <DialogFooter>
-          <button type="button" className="d4-btn" data-d4-role="cancel" onClick={() => onOpenChange(false)}>
+          <button type="button" className="d4-btn" data-variant="ghost" data-d4-role="cancel" onClick={() => onOpenChange(false)}>
             Tabular depois
           </button>
           <button type="button" className="d4-btn d4-cl-primary" disabled title={PENDING}>
