@@ -26,7 +26,7 @@
 .ui-d4 .d4-ph-find, .ui-d4 .d4-ph-do { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ui-d4 .d4-ph-find { flex: 1 1 auto; }
 .ui-d4 .d4-ph-do { flex: none; }
-.ui-d4 .d4-ph-global { flex: 0 1 220px; min-width: 0; }
+.ui-d4 .d4-ph-global { flex: 0 1 320px; min-width: 0; }
 /* >= 1280: a área da busca fica com o espaço que sobra depois do título e dos botões; se não couber 320px
    (ex.: detalhe da campanha com Pausar · Encerrar · Duplicar), vira só o ícone em vez de cortar o texto ou espremer o título.
    A Inbox tem área fixa (d4-moldura.css) e fica de fora. */
