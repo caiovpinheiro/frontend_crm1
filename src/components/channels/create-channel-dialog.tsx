@@ -261,6 +261,7 @@ export function CreateChannelDialog({
     setInstagramUserId("");
     setError(null);
     setNameMissing(false);
+    if (d4) setMetaAppId("");
     setSubmitting(false);
     setShowManualConfig(false);
     setShowIgCrmLogin(false);

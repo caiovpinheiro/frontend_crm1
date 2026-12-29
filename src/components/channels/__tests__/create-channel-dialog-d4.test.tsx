@@ -112,6 +112,33 @@ it("sem nome: o erro fica no campo Nome, com o foco nele, e nada é chamado", ()
   expect(screen.queryByText("Dê um nome ao canal.")).toBeNull();
 });
 
+it("fechar e reabrir volta limpa: tipo, nome e erro", () => {
+  const props = { onOpenChange: vi.fn() };
+  const { rerender } = render(<CreateChannelDialog open {...props} />);
+  typeName("Rascunho");
+  fireEvent.click(screen.getByRole("radio", { name: /Webchat/, ...opts }));
+  typeName("");
+  fireEvent.click(btn("Criar canal"));
+  expect(screen.getByText("Dê um nome ao canal.")).toBeTruthy();
+  typeName("Rascunho");
+  fireEvent.click(btn("Cancelar"));
+  expect(props.onOpenChange).toHaveBeenCalledWith(false);
+  rerender(<CreateChannelDialog open={false} {...props} />);
+  rerender(<CreateChannelDialog open {...props} />);
+  expect((screen.getByLabelText("Nome do canal") as HTMLInputElement).value).toBe("");
+  expect((screen.getByRole("radio", { name: /QR Code/, ...opts }) as HTMLInputElement).checked).toBe(true);
+  expect(screen.queryByText("Dê um nome ao canal.")).toBeNull();
+});
+
+it("fechar com o erro na tela também reabre sem erro", () => {
+  const { rerender } = render(<CreateChannelDialog open onOpenChange={vi.fn()} />);
+  fireEvent.click(btn("Criar canal"));
+  fireEvent.click(btn("Cancelar"));
+  rerender(<CreateChannelDialog open={false} onOpenChange={vi.fn()} />);
+  rerender(<CreateChannelDialog open onOpenChange={vi.fn()} />);
+  expect(screen.getByLabelText("Nome do canal").getAttribute("aria-invalid")).not.toBe("true");
+});
+
 it("clássica: três passos, sem nada marcado", () => {
   h.d4 = false;
   setup();
