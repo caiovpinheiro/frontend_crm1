@@ -1,7 +1,5 @@
 "use client";
 
-import * as React from "react";
-
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4Callout } from "@/components/crm/d4/d4-callout";
 import { D4Badge, type D4Tone } from "@/components/crm/d4/d4-deal-pieces";
@@ -62,7 +60,6 @@ export function BulkProgressD4({
   onCancel: () => void;
   onClose: () => void;
 }) {
-  const [allErrors, setAllErrors] = React.useState(false);
   const errors = data?.errors ?? [];
   const tone = status === "FAILED" ? "danger" : status === "PARTIAL" || status === "CANCELLED" ? "warning" : undefined;
   const state = status === "PENDING" ? "Na fila…" : status === "PROCESSING" ? eta || "Calculando o tempo…" : status ? STATUS[status][0] : "Conectando…";
@@ -135,18 +132,13 @@ export function BulkProgressD4({
           <section className="d4-jan-errs" aria-labelledby="d4-jan-errs-t">
             <h3 id="d4-jan-errs-t">Itens com erro{data?.errorsTruncated ? " (lista parcial)" : ""}</h3>
             <ul>
-              {(allErrors ? errors : errors.slice(0, 4)).map((err, i) => (
-                <li key={`${err.itemId}-${i}`} title={err.itemId}>
-                  <span className="d4-meta d4-num">Item {i + 1}</span>
+              {errors.map((err, i) => (
+                <li key={`${err.itemId}-${i}`}>
+                  <span className="d4-meta d4-num">{err.itemId}</span>
                   <span>{err.message}</span>
                 </li>
               ))}
             </ul>
-            {!allErrors && errors.length > 4 ? (
-              <ButtonGlass type="button" variant="glass" className="d4-btn-p" onClick={() => setAllErrors(true)}>
-                Ver todos ({errors.length})
-              </ButtonGlass>
-            ) : null}
           </section>
         ) : null}
         {!finished ? <p className="d4-meta">Pode fechar esta janela: a operação continua em segundo plano.</p> : null}
