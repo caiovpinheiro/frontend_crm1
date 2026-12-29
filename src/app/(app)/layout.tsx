@@ -21,7 +21,6 @@ import { SoftphoneWidget } from "@/features/softphone/components";
 import { WhatsappIncomingCallWidget } from "@/components/inbox/whatsapp-incoming-call-widget";
 import { ChatThemeApplier } from "@/components/providers/chat-theme-applier";
 import { UiVariantApplier } from "@/components/providers/ui-variant-applier";
-import { D4BootSkeleton } from "@/components/crm/d4/d4-boot-skeleton";
 import { MobileBottomNav } from "@/components/crm/mobile-bottom-nav";
 import { NavRailV2 } from "@/components/crm/nav-rail-v2";
 import { MobileStartRoute } from "@/components/layout/mobile-start-route";
@@ -62,9 +61,6 @@ export default function AppLayout({
       {/* Bip + toast de mensagem recebida em qualquer tela do CRM. */}
       <InboxMessageAlerts />
       <div className="v2-root v2-min-screen">
-        {/* Nova interface: cobre o HTML do servidor até ela assumir. Primeiro
-            filho, para já valer na primeira pintura. */}
-        <D4BootSkeleton />
         {/* Trilho de navegação ÚNICO e PERSISTENTE. Vive no layout para
             NÃO remontar ao navegar. Posição fixa sobre a 1ª coluna do grid
             (que as páginas reservam via `--nav-rail-w` + <NavRailSpacer/>),
