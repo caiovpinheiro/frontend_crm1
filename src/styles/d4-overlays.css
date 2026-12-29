@@ -34,7 +34,7 @@
 .ui-d4 [data-d4-part="dlg-flow"] > :first-child:not([data-d4-part]) { margin-top: 24px; }
 .ui-d4 [data-d4-part="dlg-flow"] > form:has(> [data-d4-part="dlg-foot"]) { display: flex; flex-direction: column; gap: 16px; }
 .ui-d4 [data-d4-part="dlg-flow"] [data-d4-part="dlg-head"] { position: sticky; top: 0; z-index: 2; margin: 0 -24px; padding: 24px 24px 8px; background: var(--popover); }
-.ui-d4 [data-d4-part="dlg-flow"]:has(> [data-d4-part="dlg-close"]) [data-d4-part="dlg-head"] { padding-right: 72px; }
+.ui-d4 [data-d4-part="dlg-flow"]:has(> [data-d4-part="dlg-close"]) [data-d4-part="dlg-head"] { padding-right: 68px; }
 .ui-d4 [data-d4-part="dlg-flow"] [data-d4-part="dlg-foot"] { position: sticky; bottom: -24px; z-index: 2; margin: 0 -24px -24px; padding: 16px 24px 24px; background: var(--popover); }
 
 /* Campos dentro do diálogo: o mesmo campo cheio do protótipo (sem borda, fundo --d-field).
