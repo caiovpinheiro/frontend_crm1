@@ -10,7 +10,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
-import { IconBolt, IconPencil, IconPlus, IconSearch, IconTemplate } from "@tabler/icons-react";
+import { IconBolt, IconPencil, IconPlus, IconSearch, IconStar, IconStarFilled, IconTemplate } from "@tabler/icons-react";
 
 import { D4State } from "@/components/crm/d4/d4-state";
 import { InboxPickerDialogD4, InboxPickerSearchD4, InboxPickerStateD4 } from "./inbox-picker-d4";
@@ -20,7 +20,11 @@ const editHref = (id: string) => `/settings/message-models?tab=internal&edit=${e
 const WA_HREF = "/settings/message-models?tab=whatsapp";
 const LIST_ID = "d4-qr-list";
 
-type Item = { id: string; name: string; content: string | null };
+/**
+ * `category`: agrupa a lista (sem o campo, como no raio, a lista sai corrida; vazia, "Geral").
+ * `keywords`: o que a busca também acha (ex.: o grupo da resposta).
+ */
+type Item = { id: string; name: string; content: string | null; category?: string | null; keywords?: string };
 
 function norm(s: string) {
   return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -40,7 +44,8 @@ export function firstName(name: string): string {
 /**
  * Linha de Respostas rápidas do protótipo (d4-c2.js `qrView`): chip "/atalho" e título na mesma
  * linha (título com "…"), texto em até 2 linhas e lápis à direita. Usada também pelo menu "/",
- * para as duas listas não divergirem.
+ * para as duas listas não divergirem. É linha de grade (não opção de lista) porque tem dois
+ * alvos: inserir e editar.
  */
 export function D4QrItem({
   id,
@@ -53,6 +58,8 @@ export function D4QrItem({
   keepFocus,
   disabled,
   busy,
+  favorite,
+  onToggleFavorite,
   editHref,
   editHint,
   onEditNavigate,
@@ -68,38 +75,90 @@ export function D4QrItem({
   keepFocus?: boolean;
   disabled?: boolean;
   busy?: boolean;
-  /** Sem endereço, o lápis fica desligado com `editHint`. */
+  /** Estrela de favorito do menu "/"; sem `onToggleFavorite` ela não aparece. */
+  favorite?: boolean;
+  onToggleFavorite?: () => void;
+  /** Sem endereço, o lápis fica desligado com `editHint`; sem os dois, não há lápis. */
   editHref?: string;
   editHint?: string;
   onEditNavigate?: () => void;
 }) {
   return (
-    <li id={id} className="d4-qr-item" role="option" aria-selected={selected} onMouseEnter={onMouseEnter}>
-      <button
-        type="button"
-        className="d4-qr-main"
-        tabIndex={-1}
-        disabled={disabled}
-        aria-busy={busy || undefined}
-        onMouseDown={keepFocus ? (e) => e.preventDefault() : undefined}
-        onClick={onPick}
-      >
-        <span className="d4-qr-top">
-          <span className="d4-qr-short">{shortcut}</span>
-          <strong title={title}>{title}</strong>
-        </span>
-        <span className="d4-qr-body">{body}</span>
-      </button>
-      {editHref ? (
-        <Link href={editHref} className="d4-qr-edit" aria-label={`Editar ${shortcut}`} onClick={onEditNavigate}>
-          <IconPencil aria-hidden />
-        </Link>
-      ) : (
-        <button type="button" className="d4-qr-edit" aria-label={`Editar ${shortcut}`} aria-disabled="true" title={editHint}>
-          <IconPencil aria-hidden />
+    <div id={id} className="d4-qr-item" role="row" aria-selected={selected} onMouseEnter={onMouseEnter}>
+      <div className="d4-qr-cell" role="gridcell">
+        <button
+          type="button"
+          className="d4-qr-main"
+          tabIndex={-1}
+          disabled={disabled}
+          aria-busy={busy || undefined}
+          onMouseDown={keepFocus ? (e) => e.preventDefault() : undefined}
+          onClick={onPick}
+        >
+          <span className="d4-qr-top">
+            <span className="d4-qr-short">{shortcut}</span>
+            <strong title={title}>{title}</strong>
+          </span>
+          <span className="d4-qr-body">{body}</span>
         </button>
-      )}
-    </li>
+      </div>
+      {onToggleFavorite ? (
+        <div role="gridcell">
+          <button
+            type="button"
+            className="d4-qr-edit d4-qr-fav"
+            tabIndex={-1}
+            aria-pressed={Boolean(favorite)}
+            aria-label={favorite ? `Remover ${title} dos favoritos` : `Adicionar ${title} aos favoritos`}
+            title={favorite ? "Remover dos favoritos" : "Favoritar"}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={onToggleFavorite}
+          >
+            {favorite ? <IconStarFilled aria-hidden /> : <IconStar aria-hidden />}
+          </button>
+        </div>
+      ) : null}
+      {editHref || editHint ? (
+        <div role="gridcell">
+          {editHref ? (
+            <Link href={editHref} className="d4-qr-edit" aria-label={`Editar ${shortcut}`} onClick={onEditNavigate}>
+              <IconPencil aria-hidden />
+            </Link>
+          ) : (
+            <button type="button" className="d4-qr-edit" aria-label={`Editar ${shortcut}`} aria-disabled="true" title={editHint}>
+              <IconPencil aria-hidden />
+            </button>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Grupo da lista de Respostas rápidas: título, quantidade e uma dica curta (some no celular). */
+export function D4QrGroup({
+  label,
+  count,
+  hint,
+  role = "rowgroup",
+  children,
+}: {
+  label: string;
+  /** `group` quando o conteúdo não são linhas da grade (aviso das automações). */
+  role?: "rowgroup" | "group";
+  count?: number;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="d4-qr-group" role={role} aria-label={label}>
+      <p className="d4-qr-group-h" aria-hidden>
+        <span>{label}</span>
+        {typeof count === "number" ? <span className="d4-count" data-d4-quiet>{count}</span> : null}
+        {hint ? <span className="d4-qr-group-hint">{hint}</span> : null}
+      </p>
+      <div className="d4-qr-group-rows" role="presentation">{children}</div>
+    </div>
   );
 }
 
@@ -119,6 +178,8 @@ export function RespostasRapidasD4<T extends Item>({
   canManage,
   onPick,
   onOpenWhatsappTemplates,
+  insertOnly = false,
+  filters,
 }: {
   open: boolean;
   onClose: () => void;
@@ -132,20 +193,32 @@ export function RespostasRapidasD4<T extends Item>({
   contactName: string | null;
   preview: (item: T) => string;
   pendingId: string | null;
-  canManage: boolean;
+  canManage?: boolean;
   onPick: (item: T) => void;
   onOpenWhatsappTemplates?: () => void;
+  /** Só escolher e inserir (raio do campo de mensagem): sem criar, editar nem templates. */
+  insertOnly?: boolean;
+  /** Filtro entre a busca e a lista (grupos do raio). */
+  filters?: React.ReactNode;
 }) {
   const [idx, setIdx] = React.useState(0);
-  const listRef = React.useRef<HTMLUListElement>(null);
+  const listRef = React.useRef<HTMLDivElement>(null);
 
-  const list = React.useMemo(() => {
+  // Grupos por categoria, como na janela da produção; a busca também acha pela categoria.
+  const groups = React.useMemo(() => {
     const k = norm(query.trim()).replace(/^\//, "");
-    if (!k) return items;
-    return items.filter((t) =>
-      norm(`${templateShortcut(t.name)} ${t.name} ${t.content ?? ""}`).includes(k),
-    );
+    const byCat = new Map<string, T[]>();
+    for (const t of items) {
+      if (k && !norm(`${templateShortcut(t.name)} ${t.name} ${t.content ?? ""} ${t.category ?? ""} ${t.keywords ?? ""}`).includes(k)) continue;
+      const label = t.category === undefined ? "" : t.category?.trim() || "Geral";
+      const group = byCat.get(label);
+      if (group) group.push(t);
+      else byCat.set(label, [t]);
+    }
+    return [...byCat].map(([label, groupItems]) => ({ label, items: groupItems }));
   }, [items, query]);
+  // ↑/↓ andam na ordem em que as linhas aparecem.
+  const list = React.useMemo(() => groups.flatMap((g) => g.items), [groups]);
 
   // Ao reabrir, o ativo volta ao 1º (ajuste no render, sem efeito).
   const [wasOpen, setWasOpen] = React.useState(open);
@@ -182,7 +255,7 @@ export function RespostasRapidasD4<T extends Item>({
 
   const novaHint = "Só gestores criam modelos";
   const newButton = (label: string, small = false) =>
-    canManage ? (
+    insertOnly ? null : canManage ? (
       <Link href={NEW_HREF} className="d4-qr-btn" data-d4-qr={small ? "sm" : "secondary"} onClick={onClose}>
         <IconPlus aria-hidden />
         {label}
@@ -220,57 +293,61 @@ export function RespostasRapidasD4<T extends Item>({
   let body: React.ReactNode;
   if (isLoading) {
     body = (
-      <li>
+      <div>
         <InboxPickerStateD4 loading />
-      </li>
+      </div>
     );
   } else if (isError) {
     body = (
-      <li>
+      <div>
         <InboxPickerStateD4 error="Falha ao carregar modelos." onRetry={onRetry} />
-      </li>
+      </div>
     );
   } else if (!items.length) {
     body = (
-      <li>
+      <div>
         <D4State
           kind="empty"
           icon={IconBolt}
           title="Nenhuma resposta rápida ainda"
-          text="Salve as frases que você mais repete e insira com um atalho."
+          text={insertOnly ? "Crie em Configurações, Respostas rápidas." : "Salve as frases que você mais repete e insira com um atalho."}
           actions={newButton("Criar a primeira", true)}
         />
-      </li>
+      </div>
     );
   } else if (!list.length) {
     body = (
-      <li className="d4-qr-none-li">
+      <div className="d4-qr-none-li">
         <p className="d4-qr-none">
           <IconSearch aria-hidden />
-          Nenhuma resposta para “{query}”.
+          {query.trim() ? <>Nenhuma resposta para “{query}”.</> : "Nenhuma resposta neste grupo."}
         </p>
         {newButton("Criar resposta com este atalho", true)}
-      </li>
+      </div>
     );
   } else {
-    body = list.map((t) => {
-      const shortcut = templateShortcut(t.name);
-      const busy = pendingId === t.id;
-      return (
+    body = groups.map((group) => {
+      const rows = group.items.map((t) => (
         <D4QrItem
           key={t.id}
           id={optionId(t)}
           selected={t === active}
-          shortcut={shortcut}
+          shortcut={templateShortcut(t.name)}
           title={t.name}
           body={preview(t) || "Sem preview."}
           disabled={Boolean(pendingId)}
-          busy={busy}
+          busy={pendingId === t.id}
           onPick={() => onPick(t)}
-          editHref={canManage ? editHref(t.id) : undefined}
-          editHint="Só gestores editam modelos"
+          editHref={canManage && !insertOnly ? editHref(t.id) : undefined}
+          editHint={insertOnly ? undefined : "Só gestores editam modelos"}
           onEditNavigate={onClose}
         />
+      ));
+      if (!group.label) return rows;
+      return (
+        <D4QrGroup key={group.label} label={group.label}>
+          {rows}
+        </D4QrGroup>
       );
     });
   }
@@ -283,10 +360,12 @@ export function RespostasRapidasD4<T extends Item>({
       description={description}
       maxHeight={666}
       footer={
-        <>
-          {waButton}
-          {newButton("Nova resposta")}
-        </>
+        insertOnly ? undefined : (
+          <>
+            {waButton}
+            {newButton("Nova resposta")}
+          </>
+        )
       }
     >
       <div className="d4-qr">
@@ -300,12 +379,20 @@ export function RespostasRapidasD4<T extends Item>({
           label="Buscar resposta rápida"
           placeholder="Buscar por atalho ou texto"
           listId={LIST_ID}
+          popup="grid"
           activeId={active ? optionId(active) : undefined}
           onKeyDown={onKeyDown}
         />
-        <ul ref={listRef} className="d4-qr-list" id={LIST_ID} role="listbox" aria-label="Respostas rápidas">
+        {filters}
+        <div
+          ref={listRef}
+          className="d4-qr-list"
+          id={LIST_ID}
+          role={active && !isLoading && !isError ? "grid" : undefined}
+          aria-label={active && !isLoading && !isError ? "Respostas rápidas" : undefined}
+        >
           {body}
-        </ul>
+        </div>
         <p className="d4-qr-hint">
           <span>
             <kbd className="d4-qr-kbd">↑</kbd> <kbd className="d4-qr-kbd">↓</kbd> escolher

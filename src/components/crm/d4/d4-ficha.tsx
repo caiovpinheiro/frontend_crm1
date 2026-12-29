@@ -23,7 +23,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { D4DealBadges } from "./d4-deal-pieces";
-import { formatBrlD4 } from "./format";
+import { formatBrlD4, type D4FunnelStage } from "./format";
 
 /* ───────── Botões da ficha ───────── */
 
@@ -176,7 +176,7 @@ export function D4DealHeroBody({
   owner?: React.ReactNode;
   value?: number | null;
   /** Etapas na ordem do funil. */
-  segments?: readonly { id: string; name: string }[];
+  segments?: readonly D4FunnelStage[];
   stageIndex: number;
   status?: string | null;
   pipelineName?: string | null;
@@ -207,6 +207,8 @@ export function D4DealHeroBody({
       {segments.length > 0 ? (
         <ol className="d4-hero-progress" aria-label={`Progresso no funil ${pipelineName ?? ""}`.trim()}>
           {segments.map((seg, i) => {
+            // Protótipo: "Perdido" não é passo do caminho; só entra se o negócio está lá.
+            if (seg.isLost && i !== stageIndex) return null;
             const state = i === stageIndex ? "current" : !lost && i < stageIndex ? "done" : "todo";
             return (
               <li key={seg.id} data-state={state} aria-current={state === "current" ? "step" : undefined} title={seg.name}>
@@ -265,6 +267,8 @@ export interface D4DealCardProps {
   onBack?: () => void;
   /** ⋯ e fixar, antes do Fechar. */
   actions?: React.ReactNode;
+  /** Mostra só botões, título e legenda; quem recolhe e abre é o ⋯. */
+  collapsed?: boolean;
   onClose?: () => void;
   closeLabel?: string;
   /** Selos de ganho/perda dentro do cartão. Na página do negócio eles ficam no cabeçalho da página. */
@@ -276,7 +280,7 @@ export interface D4DealCardProps {
   value?: number | null;
   /** Só quando a API devolver a probabilidade da etapa. */
   probability?: number | null;
-  segments?: readonly { id: string; name: string }[];
+  segments?: readonly D4FunnelStage[];
   pipelineName?: string | null;
   /** Etiquetas do negócio (chips e "+"). */
   tags?: React.ReactNode;
@@ -297,6 +301,7 @@ export function D4DealCard({
   caption,
   onBack,
   actions,
+  collapsed,
   onClose,
   closeLabel,
   badges = true,
@@ -320,6 +325,7 @@ export function D4DealCard({
         caption={caption}
         onBack={onBack}
         actions={actions}
+        collapsed={collapsed}
         onClose={onClose}
         closeLabel={closeLabel}
       >
@@ -345,10 +351,10 @@ export function D4DealCard({
 
 /* ───────── Campos do negócio (protótipo `.f1-rows`) ───────── */
 
-/** Lista de campos: uma linha por campo, rótulo em cima e valor embaixo, com o lápis à direita. */
-export function D4FichaFields({ id, label, children }: { id?: string; label?: string; children: React.ReactNode }) {
+/** Lista de campos: uma linha por campo, rótulo em cima e valor embaixo, com o lápis à direita. `compact`: rótulo ao lado do valor. */
+export function D4FichaFields({ id, label, view, children }: { id?: string; label?: string; view?: D4FichaView; children: React.ReactNode }) {
   return (
-    <dl id={id} className="d4-ficha-flds" aria-label={label}>
+    <dl id={id} className="d4-ficha-flds" data-view={view === "compact" ? view : undefined} aria-label={label}>
       {children}
     </dl>
   );
@@ -636,11 +642,14 @@ export function D4FichaList({
 
 export function D4FichaRow({
   label,
+  badge,
   wide = false,
   empty = false,
   children,
 }: {
   label: string;
+  /** Selo ao lado do rótulo (`D4PendingBadge`); o valor fica "—". */
+  badge?: React.ReactNode;
   /** Na visão foco, ocupa a linha inteira. */
   wide?: boolean;
   /** Valor ausente: texto apagado. */
@@ -649,7 +658,10 @@ export function D4FichaRow({
 }) {
   return (
     <div data-wide={wide ? "" : undefined}>
-      <dt>{label}</dt>
+      <dt data-badge={badge ? "" : undefined}>
+        {label}
+        {badge ? <> {badge}</> : null}
+      </dt>
       <dd data-empty={empty ? "" : undefined}>{children}</dd>
     </div>
   );

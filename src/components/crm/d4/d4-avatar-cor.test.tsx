@@ -38,10 +38,12 @@ function tsxFiles(dir: string): string[] {
 const PODE_PASSAR_SEED = [
   // contatos e empresas
   "app/(app)/companies/_components/company-cards-d4.tsx: c.id",
+  "app/(app)/companies/_components/company-mobile-list-d4.tsx: c.id",
   "app/(app)/companies/client-page.tsx: c.id",
   "app/(app)/contacts/[id]/contact-detail-d4.tsx: c.id",
   "app/(app)/contacts/[id]/contact-detail-d4.tsx: c.id",
   "app/(app)/contacts/_components/contact-mobile-cards.tsx: c.id",
+  "app/(app)/contacts/_components/duplicate-merge-d4.tsx: c.id",
   "app/(app)/contacts/client-page.tsx: c.id",
   "components/crm/chat-area.tsx: contact.contactId ?? contact.name",
   "components/crm/contact-aside.tsx: contact.contactId",
@@ -52,7 +54,6 @@ const PODE_PASSAR_SEED = [
   // só contato e conversa preenchem `row.seed` (conferido abaixo)
   "components/crm/janelas-d4/pick-list.tsx: row.seed",
   "components/sales-hub/deal-queue-item-d4.tsx: vm.contactId ?? vm.name",
-  "features/legacy-v1/campaigns-segments-d4.tsx: ct.id",
   // e-mail, ligação e grupo de WhatsApp
   "app/(app)/grupos-whatsapp/grupos-whatsapp-d4.tsx: member.jid",
   "features/email-v2/components/email-d4.tsx: email.contact?.id ?? email.fromAddress",

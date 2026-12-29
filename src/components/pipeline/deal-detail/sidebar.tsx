@@ -11,6 +11,7 @@ import { toast } from "sonner";
 
 import { useConfirm } from "@/hooks/use-confirm";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import type { D4FichaBlockProps } from "@/components/crm/d4/d4-ficha";
 import { DealProductsD4 } from "./deal-products-d4";
 import { DealQuotasD4 } from "./deal-quotas-d4";
 import { useCan } from "@/hooks/use-my-permissions";
@@ -435,6 +436,8 @@ export type DealProductsSectionProps = {
    * pesado — o SectionHeader do pai já fornece ambos. Mantém badge + Adicionar.
    */
   hideTitle?: boolean;
+  /** Só nova interface (D4): recolher, alça de arrastar e selo do bloco "Produtos". */
+  d4Block?: Partial<Pick<D4FichaBlockProps, "open" | "onToggle" | "dragHandleProps" | "meta">>;
 };
 
 /** Nova interface (D4) desenha em `deal-products-d4.tsx`; a atual segue igual. */

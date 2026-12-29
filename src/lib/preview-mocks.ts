@@ -2561,8 +2561,16 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
   {
     test: (u, m) => m === "GET" && u.pathname === "/api/settings/quick-replies",
     handler: () => [
-      { id: "qr-1", title: "Saudação", content: "Olá! Como posso ajudar?", groupId: null, group: null },
-      { id: "qr-2", title: "Horário", content: "Atendemos de segunda a sexta, das 8h às 18h.", groupId: null, group: null },
+      { id: "qr-1", title: "Saudação", content: "Olá! Como posso ajudar?", groupId: "qrg-1", group: { id: "qrg-1", name: "Início" } },
+      { id: "qr-2", title: "Horário", content: "Atendemos de segunda a sexta, das 8h às 18h.", groupId: "qrg-2", group: { id: "qrg-2", name: "Atendimento" } },
+    ],
+  },
+  {
+    // A API devolve a lista direta; o fallback `{ items }` quebrava o raio do campo de mensagem.
+    test: (u, m) => m === "GET" && u.pathname === "/api/settings/quick-replies/groups",
+    handler: () => [
+      { id: "qrg-1", name: "Início", order: 0, _count: { quickReplies: 1 } },
+      { id: "qrg-2", name: "Atendimento", order: 1, _count: { quickReplies: 1 } },
     ],
   },
   {

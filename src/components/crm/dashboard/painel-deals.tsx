@@ -53,6 +53,7 @@ import {
   D4TableToggle,
   useD4TableView,
 } from "@/components/crm/dashboard/d4-dash-pieces";
+import { dayLabelBR } from "@/features/dashboard-v2/outlier-axis";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { PipelineProgress } from "@/components/pipeline-progress";
 import {
@@ -332,8 +333,10 @@ function DealFunnel({
     filters: pipelineFilters,
     pipelineRef: single,
   });
-  const wonCount = kpis.ok ? (kpis.data.negociosGanhos.value ?? 0) : 0;
-  const wonValue = kpis.ok ? (kpis.data.receitaGanha.value ?? 0) : 0;
+  // D4: sem o dado, "—"; 0 só quando o servidor respondeu 0.
+  const noData = d4 ? null : 0;
+  const wonCount = kpis.ok ? (kpis.data.negociosGanhos.value ?? noData) : noData;
+  const wonValue = kpis.ok ? (kpis.data.receitaGanha.value ?? noData) : noData;
   const lostStage = funnel.lostStage;
   // Coluna Perdido do Kanban, quando a etapa vem no payload do funil.
   const lostStageId = single
@@ -424,8 +427,8 @@ function DealFunnel({
       summary={{
         wonCount,
         wonValue,
-        lostCount: lostStage?.count ?? 0,
-        lostValue: lostStage?.value ?? 0,
+        lostCount: lostStage?.count ?? noData,
+        lostValue: lostStage?.value ?? noData,
         lostIsStock: lostStage != null,
         lostSentInPeriod: lostStage?.sentInPeriod,
         href: pipelineHref,
@@ -547,7 +550,7 @@ function DealEvolution({
   }
 
   const chartData = evo.points.map((p) => ({
-    date: p.date.slice(5),
+    date: d4 ? dayLabelBR(p.date) : p.date.slice(5),
     incomplete: p.incomplete,
     ...p.byStage,
   }));
@@ -653,7 +656,7 @@ function DealEvolution({
               columns={[{ label: "Dia" }, ...evo.stages.map((st) => ({ label: st.name, num: true }))]}
               rows={evo.points.map((p) => ({
                 key: p.date,
-                cells: [p.date.slice(5), ...evo.stages.map((st) => formatNumber(p.byStage[st.id] ?? 0))],
+                cells: [dayLabelBR(p.date), ...evo.stages.map((st) => formatNumber(p.byStage[st.id] ?? 0))],
               }))}
             />
           ) : (

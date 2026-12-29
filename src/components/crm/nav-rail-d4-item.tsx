@@ -41,7 +41,7 @@ function Face({ icon: Icon, title, alert }: { icon: RailIcon; title: string; ale
   return (
     <>
       <span className="d4-rail-ic">
-        <Icon size={20} strokeWidth={2} aria-hidden />
+        <Icon size={22} strokeWidth={1.75} aria-hidden />
         <Mark alert={alert} />
       </span>
       <span className="d4-rail-label">
@@ -98,32 +98,33 @@ export function NavRailD4Item({
   return layout === "icon" ? <RailTip label={tipText(title, alert)}>{link}</RailTip> : link;
 }
 
-/** Botão da barra que não navega (ex.: status do agente). */
+/** Botão da barra que não navega (status do agente, sino). */
 export function NavRailD4Button({
   title,
   icon,
   iconColor,
   layout,
-  onClick,
+  alert = { count: 0, pulse: false, noun: ["", ""] },
+  ...rest
 }: {
   title: string;
   icon: RailIcon;
   iconColor?: string;
   layout: "icon" | "row";
-  onClick: () => void;
-}) {
+  alert?: RailAlert;
+} & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "title">) {
   const button = (
     <button
+      {...rest}
       type="button"
       className="d4-rail-item"
       data-layout={layout}
-      onClick={onClick}
       style={iconColor ? ({ "--d4-rail-ic": iconColor } as React.CSSProperties) : undefined}
     >
-      <Face icon={icon} title={title} alert={{ count: 0, pulse: false, noun: ["", ""] }} />
+      <Face icon={icon} title={title} alert={alert} />
     </button>
   );
-  return layout === "icon" ? <RailTip label={title}>{button}</RailTip> : button;
+  return layout === "icon" ? <RailTip label={tipText(title, alert)}>{button}</RailTip> : button;
 }
 
 /**

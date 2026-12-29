@@ -55,6 +55,8 @@ export type D4FieldProps = {
   required?: boolean;
   /** Mostra "(opcional)" junto do rótulo. */
   optional?: boolean;
+  /** Selo ao lado do rótulo (ex.: `D4PendingBadge`). */
+  badge?: ReactNode;
   /** Desliga o controle de dentro (`D4Input`, `D4Textarea`…). */
   disabled?: boolean;
   /** Id do controle (nasce sozinho). */
@@ -69,6 +71,7 @@ export function D4Field({
   error,
   required = false,
   optional = false,
+  badge,
   disabled = false,
   id: idProp,
   className,
@@ -99,6 +102,7 @@ export function D4Field({
             </>
           ) : null}
           {optional && !required ? <span className="d4-fld-opt"> (opcional)</span> : null}
+          {badge ? <> {badge}</> : null}
         </label>
         {children}
         {hint ? (

@@ -22,6 +22,14 @@ import {
   IconLock as Lock,
   IconUsers as UsersIcon,
   IconX as X,
+  IconCircleDot,
+  IconCircleX,
+  IconMessageCircle,
+  IconSend,
+  IconTrophy,
+  IconUser,
+  IconUserPlus,
+  type Icon,
 } from "@tabler/icons-react";
 
 import * as DropdownPrimitive from "@radix-ui/react-dropdown-menu";
@@ -99,14 +107,15 @@ function operatorsForType(type: string): CustomFieldOperator[] {
   return ["contains", "not_contains", "eq", "neq", "filled", "empty"];
 }
 
-export const QUICK_FILTERS: { label: string; dot?: string; filters: AdvancedDealFilters }[] = [
-  { label: "Leads ativos", dot: "var(--color-info)", filters: { statuses: ["OPEN"] } },
-  { label: "Meus leads", dot: "#6366f1", filters: { ownerIds: ["__me__"] } },
-  { label: "Leads ganhos", dot: "var(--color-success)", filters: { statuses: ["WON"] } },
-  { label: "Leads perdidos", dot: "var(--color-danger)", filters: { statuses: ["LOST"] } },
-  { label: "Sem responsável", dot: "var(--color-warning)", filters: { withoutOwner: true } },
-  { label: "Mensagem recebida", dot: "#0ea5e9", filters: { lastMessageDirection: "in" } },
-  { label: "Mensagem enviada", dot: "#8b5cf6", filters: { lastMessageDirection: "out" } },
+/** `icon`: só na linha de atalhos da nova interface no celular (protótipo `f2Quick`). */
+export const QUICK_FILTERS: { label: string; dot?: string; icon?: Icon; filters: AdvancedDealFilters }[] = [
+  { label: "Leads ativos", icon: IconCircleDot, dot: "var(--color-info)", filters: { statuses: ["OPEN"] } },
+  { label: "Meus leads", icon: IconUser, dot: "#6366f1", filters: { ownerIds: ["__me__"] } },
+  { label: "Leads ganhos", icon: IconTrophy, dot: "var(--color-success)", filters: { statuses: ["WON"] } },
+  { label: "Leads perdidos", icon: IconCircleX, dot: "var(--color-danger)", filters: { statuses: ["LOST"] } },
+  { label: "Sem responsável", icon: IconUserPlus, dot: "var(--color-warning)", filters: { withoutOwner: true } },
+  { label: "Mensagem recebida", icon: IconMessageCircle, dot: "#0ea5e9", filters: { lastMessageDirection: "in" } },
+  { label: "Mensagem enviada", icon: IconSend, dot: "#8b5cf6", filters: { lastMessageDirection: "out" } },
 ];
 
 // ─── Hook de estado (apply imediato, estilo Kommo) ──────────────────────────────
@@ -1788,11 +1797,15 @@ export function QuickFiltersList({
   onApply,
   onRequestSave,
   orientation = "vertical",
+  children,
 }: {
   draft: AdvancedDealFilters;
   onApply: (f: AdvancedDealFilters) => void;
   onRequestSave?: (f: AdvancedDealFilters) => void;
-  orientation?: "vertical" | "horizontal";
+  /** `stack`: só na nova interface, tela estreita — atalhos em linha e "Salvos" num cartão. */
+  orientation?: "vertical" | "horizontal" | "stack";
+  /** Só `stack`: o que fica entre os atalhos e os salvos (Ordenar). */
+  children?: React.ReactNode;
 }) {
   const [savedFilters, setSavedFilters] = React.useState<SavedFilter[]>([]);
   const d4 = useUiD4Active();
@@ -1806,6 +1819,45 @@ export function QuickFiltersList({
   function isActiveQuick(qf: (typeof QUICK_FILTERS)[number]) {
     const keys = Object.keys(qf.filters) as (keyof AdvancedDealFilters)[];
     return keys.every((k) => JSON.stringify(draft[k]) === JSON.stringify(qf.filters[k]));
+  }
+
+  const d4Saved =
+    d4 && savedFilters.length > 0 ? (
+      <>
+        <h3 className="d4-f2-h">Salvos</h3>
+        <div className="d4-f2-list">
+          {savedFilters.map((sf) => {
+            const active = JSON.stringify(draft) === JSON.stringify(sf.filterConfig);
+            return (
+              <button key={sf.id} type="button" className="d4-f2-li" aria-pressed={active} onClick={() => onApply(sf.filterConfig as AdvancedDealFilters)}>
+                <Bookmark size={16} aria-hidden="true" />
+                <span>{sf.name}</span>
+                {sf.isShared ? <UsersIcon size={16} aria-label="Compartilhado com a equipe" /> : <Lock size={16} aria-label="Só você vê" />}
+              </button>
+            );
+          })}
+        </div>
+      </>
+    ) : null;
+
+  if (d4 && orientation === "stack") {
+    return (
+      <>
+        <div className="d4-f2-quick" role="group" aria-labelledby="d4-f2-l-quick">
+          <span className="d4-f2-label" id="d4-f2-l-quick">Atalhos</span>
+          <div className="d4-f2-hscroll">
+            {QUICK_FILTERS.map(({ label, icon: QuickIcon, filters }) => (
+              <button key={label} type="button" className="d4-f2-chip" aria-pressed={isActiveQuick({ label, filters })} onClick={() => onApply(filters)}>
+                {QuickIcon ? <QuickIcon size={16} aria-hidden="true" /> : null}
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        {children}
+        {d4Saved ? <section className="d4-f2-card">{d4Saved}</section> : null}
+      </>
+    );
   }
 
   if (d4 && orientation === "vertical") {
@@ -1824,23 +1876,7 @@ export function QuickFiltersList({
             );
           })}
         </div>
-        {savedFilters.length > 0 ? (
-          <>
-            <h3 className="d4-f2-h">Salvos</h3>
-            <div className="d4-f2-list">
-              {savedFilters.map((sf) => {
-                const active = JSON.stringify(draft) === JSON.stringify(sf.filterConfig);
-                return (
-                  <button key={sf.id} type="button" className="d4-f2-li" aria-pressed={active} onClick={() => onApply(sf.filterConfig as AdvancedDealFilters)}>
-                    <Bookmark size={16} aria-hidden="true" />
-                    <span>{sf.name}</span>
-                    {sf.isShared ? <UsersIcon size={16} aria-label="Compartilhado com a equipe" /> : <Lock size={16} aria-label="Só você vê" />}
-                  </button>
-                );
-              })}
-            </div>
-          </>
-        ) : null}
+        {d4Saved}
         {onRequestSave && !isEmptyFilters(draft) ? (
           <button type="button" className="d4-f2-li d4-f2-savecur" onClick={() => onRequestSave(draft)}>
             <Save size={16} aria-hidden="true" />

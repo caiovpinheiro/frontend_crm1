@@ -13,7 +13,7 @@ import {
   IconUserPlus,
   IconUsers,
 } from "@tabler/icons-react";
-import { IconChevronLeft, IconEye as Eye, IconEyeOff as EyeOff, IconKey as KeyRound, IconLoader2 as Loader2, IconTrash as Trash2 } from "@tabler/icons-react";
+import { IconArrowLeft, IconEye as Eye, IconEyeOff as EyeOff, IconKey as KeyRound, IconLoader2 as Loader2, IconTrash as Trash2 } from "@tabler/icons-react";
 import { useSession } from "next-auth/react";
 import * as React from "react";
 import { toast } from "sonner";
@@ -54,7 +54,6 @@ import { ExpedienteTab } from "@/features/legacy-v1/settings/schedules";
 import { DepartmentsTab } from "@/features/conversations-settings/components/DepartmentsTab";
 import { useSearchParams } from "next/navigation";
 import { AppLoading } from "@/components/crm/app-loading";
-import { ACCESS_ROLE_LABEL } from "@/lib/access-role-label";
 import { cn } from "@/lib/utils";
 import {
   CRM_ACTION_KEYS,
@@ -82,6 +81,7 @@ import {
 import { EditUserDialog } from "./edit-user-dialog";
 import { TeamUsersD4 } from "./team-users-d4";
 import { D4Select } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 
@@ -607,7 +607,7 @@ function TeamContent() {
       d4 ? (
         activeTab === 0 ? null : (
           <button type="button" className="d4-btn" data-variant="ghost" onClick={() => setActiveTab(0)}>
-            <IconChevronLeft aria-hidden />
+            <IconArrowLeft aria-hidden />
             Usuários
           </button>
         )
@@ -633,8 +633,8 @@ function TeamContent() {
   }, [editFnRole, baseRoleOptions]);
 
   const inviteRoleField = (
-      <div className="grid gap-1.5">
-        <span className="text-sm font-medium">Função</span>
+      <div className={d4 ? "d4-sfld" : "grid gap-1.5"}>
+        <span className={d4 ? "d4-cj-lbl" : "text-sm font-medium"}>Função</span>
         <DropdownGlass
           options={baseRoleOptions}
           value={inviteRoleId || undefined}
@@ -734,11 +734,9 @@ function TeamContent() {
           onBulkDelete={() => setBulkDeleteOpen(true)}
           dirFor={dirFor}
           onSort={toggleSort}
-          // Papel = o papel de acesso do CRM (o mesmo que conta os administradores);
-          // a Função fica na janela de editar.
           roleLabel={(id) => {
-            const r = usersById.get(id)?.role as string | undefined;
-            return (r && ACCESS_ROLE_LABEL[r]) ?? r ?? "—";
+            const u = usersById.get(id);
+            return (u && userFunctionRole(u, adminRole?.id)?.name) ?? "Sem função";
           }}
           isAdminUser={(id) => usersById.get(id)?.role === "ADMIN"}
           onEdit={(id) => {
@@ -1134,10 +1132,11 @@ function TeamContent() {
               <div className="d4-sform-2">
                 {inviteRoleField}
                 <div className="d4-sfld">
-                  <label htmlFor="invite-team-d4">Equipe</label>
-                  <span title={`Dado pendente: ${PENDING_TEAM}`}>
-                    <D4Select id="invite-team-d4" options={[]} placeholder="Dado pendente" disabled className="w-full" />
+                  <span className="d4-cj-pendlabel">
+                    <label htmlFor="invite-team-d4">Equipe</label>
+                    <D4PendingBadge title={`Dado pendente: ${PENDING_TEAM}`} />
                   </span>
+                  <D4Select id="invite-team-d4" options={[]} placeholder="" disabled className="w-full" />
                 </div>
               </div>
             ) : (

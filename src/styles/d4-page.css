@@ -26,7 +26,7 @@
 .ui-d4 .d4-ph-find, .ui-d4 .d4-ph-do { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ui-d4 .d4-ph-find { flex: 1 1 auto; }
 .ui-d4 .d4-ph-do { flex: none; }
-.ui-d4 .d4-ph-global { flex: 0 1 220px; min-width: 0; }
+.ui-d4 .d4-ph-global { flex: 0 1 320px; min-width: 0; }
 /* >= 1280: a área da busca fica com o espaço que sobra depois do título e dos botões; se não couber 320px
    (ex.: detalhe da campanha com Pausar · Encerrar · Duplicar), vira só o ícone em vez de cortar o texto ou espremer o título.
    A Inbox tem área fixa (d4-moldura.css) e fica de fora. */
@@ -131,11 +131,29 @@
   .ui-d4 .d4-ph-do > .d4-btn:has(> svg):has(> span) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ui-d4 .d4-ph-do > .d4-tip-hold > .d4-btn:has(> svg):has(> span) { width: 44px; padding: 0; position: relative; }
   .ui-d4 .d4-ph-do > .d4-tip-hold > .d4-btn:has(> svg):has(> span) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* menos o botão principal da tela, que mostra o nome (protótipo). Se não couber ao lado do título, os botões descem
+     juntos para a linha de baixo; o título não é cortado e o resumo não conta na largura. */
+  .ui-d4 .d4-ph-do > .d4-tk-new:has(> svg):has(> span), .ui-d4 .d4-ph-do > .d4-ag-pub:has(> svg):has(> span), .ui-d4 .d4-ph-do > .d4-btn-primary:has(> svg):has(> span) { position: static; width: auto; padding: 0 14px; }
+  .ui-d4 .d4-ph-do > .d4-tk-new:has(> svg):has(> span) > span, .ui-d4 .d4-ph-do > .d4-ag-pub:has(> svg):has(> span) > span, .ui-d4 .d4-ph-do > .d4-btn-primary:has(> svg):has(> span) > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .ui-d4 .d4-ph-main:has(> .d4-ph-bar > .d4-ph-do > .d4-tk-new) > .d4-ph-id:not([data-fills]):not(:has(.d4-ph-back)) { flex: 1 1 auto; max-width: 100%; }
+  .ui-d4 .d4-ph-main:has(> .d4-ph-bar > .d4-ph-do > .d4-tk-new) > .d4-ph-id > .d4-ph-title { white-space: nowrap; }
+  .ui-d4 .d4-ph-main:has(> .d4-ph-bar > .d4-ph-do > .d4-tk-new) > .d4-ph-id > .d4-ph-sub { width: 0; min-width: 100%; }
+  /* detalhe com interruptor e mais botões (editor do agente): título e selos na linha toda; os botões na de baixo.
+     Sem eles (editor de fluxo), tudo numa linha só, no meio da altura: o título cede com reticências (protótipo). */
+  .ui-d4 .d4-ph[data-d4-detail]:has(.d4-ph-modes) .d4-ph-id { flex: 1 1 100%; }
+  .ui-d4 .d4-ph[data-d4-detail]:has(.d4-ph-modes) .d4-ph-do { order: 4; }
+  .ui-d4 .d4-ph[data-d4-detail]:not(:has(.d4-ph-modes)) .d4-ph-id { gap: 0 8px; }
+  .ui-d4 .d4-ph[data-d4-detail]:not(:has(.d4-ph-modes)) .d4-ph-do { align-self: center; gap: 6px; }
+  /* protótipo: "Nova tarefa", "Nova demanda", "Escrever" e "Discar" com o texto, na linha do título */
+  .ui-d4 .d4-tk-tasks > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn, .ui-d4 .d4-dm-page > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn, .ui-d4 .d4-em-page > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn, .ui-d4 .d4-cl-page > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn { width: auto; min-width: 0; padding: 0 14px; }
+  .ui-d4 .d4-tk-tasks > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn > span, .ui-d4 .d4-dm-page > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn > span, .ui-d4 .d4-em-page > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn > span, .ui-d4 .d4-cl-page > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .ui-d4 .d4-ph-do .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
   .ui-d4 .d4-ph-title { font: 700 1.5rem/1.875rem var(--font-sans); }
   .ui-d4 .d4-ph-sub { margin-top: 2px; }
   /* a busca global fica na barra do app no celular (protótipo); a Inbox mantém a dela (d4-moldura.css) */
   .ui-d4 .d4-ph-global { display: none; }
+  /* só a busca global (que não aparece aqui): a linha dela também sai */
+  .ui-d4 .d4-tk-tasks > .d4-ph .d4-ph-find, .ui-d4 .d4-em-page > .d4-ph .d4-ph-find, .ui-d4 .d4-dm-page > .d4-ph .d4-ph-find, .ui-d4 .d4-cl-page > .d4-ph .d4-ph-find { display: none; }
   .ui-d4 .d4-ph-search { flex: 1 1 0; max-width: none; }
   .ui-d4 .d4-ph-acc { max-width: 100%; margin-top: 4px; overflow-x: auto; scrollbar-width: none; }
   .ui-d4 .d4-ph-acc[data-fills] { flex: 1 1 0; }
@@ -148,6 +166,11 @@
   .ui-d4 .d4-ph-do > .d4-btn, .ui-d4 .d4-ph-find .d4-btn { min-height: 44px; }
   .ui-d4 .d4-ph-do > .d4-tip-hold > .d4-btn { min-height: 44px; }
   .ui-d4 .d4-ph-back { width: 44px; height: 44px; }
+}
+/* Tela muito estreita: com o texto, "Demandas" ficaria cortado; volta o botão redondo (o nome segue para o leitor de tela). */
+@media (max-width: 379px) {
+  .ui-d4 .d4-dm-page > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn { width: 44px; padding: 0; }
+  .ui-d4 .d4-dm-page > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
 /* ═══ Barra de seleção em massa (protótipo .bulkbar) ═══ */
@@ -207,4 +230,9 @@
   /* Topo (SPEC-GLOBAL §6): o conteúdo começa a 12px abaixo da linha de 40px (64 em 1440; Dashboard: 64 também). O título do Dashboard fica em y=12 (sem controles na linha de 30px), não centrado na linha de 40px. */
   .ui-d4 .d4-dz-head.d4-ph-tight, .ui-d4 .d4-tk-tasks > .d4-ph, .ui-d4 .d4-rp-page > .d4-ph { padding-bottom: 0; }
   .ui-d4 .d4-dz-head .d4-ph-id { align-items: flex-start; }
+}
+/* pouco espaço (barra lateral expandida, 1280): a busca encolhe antes de o período passar por cima das abas */
+@container d4-find (max-width: 460px) {
+  .ui-d4 .d4-dz-head .d4-ph-find > .d4-ph-search { flex: 1 1 0; }
+  .ui-d4 .d4-dz-head.d4-ph .d4-ph-search .d4-search { flex: 1 1 0; width: auto; min-width: 0; }
 }

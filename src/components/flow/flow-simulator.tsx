@@ -11,7 +11,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { useConnectedStepChannels } from "@/components/automations/step-channel-picker"
-import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import {
   getTemplateDetail,
@@ -85,7 +84,7 @@ export function FlowSimulator({
 
   useEffect(() => {
     if (!open) return
-    const next = startFlowSimulation(nodes, edges)
+    const next = startFlowSimulation(nodes, edges, d4)
     setSim(next)
     setDraft("")
     setListOpen(false)
@@ -127,7 +126,7 @@ export function FlowSimulator({
         const next = continueFlowSimulation(target, nodes, edges, [
           ...sim.events,
           { id: `u_${Date.now()}`, kind: "user", text: c.title, time: nowWaLabel() },
-        ])
+        ], d4)
         setSim(next)
         setListOpen(false)
         onStepChange?.(next.currentId)
@@ -138,7 +137,7 @@ export function FlowSimulator({
         const next = continueFlowSimulation(target, nodes, edges, [
           ...sim.events,
           { id: `u_${Date.now()}`, kind: "user", text: c.title, time: nowWaLabel() },
-        ])
+        ], d4)
         setSim(next)
         setListOpen(false)
         onStepChange?.(next.currentId)
@@ -171,7 +170,7 @@ export function FlowSimulator({
       setListOpen(false)
       return
     }
-    const hint = waActionHint(c.kind)
+    const hint = waActionHint(c.kind, d4)
     if (hint) {
       setSim((prev) => ({
         ...prev,
@@ -186,7 +185,7 @@ export function FlowSimulator({
     const next = continueFlowSimulation(target, nodes, edges, [
       ...sim.events,
       { id: `u_${Date.now()}`, kind: "user", text: c.title, time: nowWaLabel() },
-    ])
+    ], d4)
     setSim(next)
     setListOpen(false)
     onStepChange?.(next.currentId)
@@ -199,7 +198,7 @@ export function FlowSimulator({
     const next = continueFlowSimulation(target, nodes, edges, [
       ...sim.events,
       { id: `u_${Date.now()}`, kind: "user", text: trimmed, time: nowWaLabel() },
-    ])
+    ], d4)
     setSim(next)
     setDraft("")
     onStepChange?.(next.currentId)
@@ -211,13 +210,13 @@ export function FlowSimulator({
     const next = continueFlowSimulation(target, nodes, edges, [
       ...sim.events,
       { id: `sys_${Date.now()}`, kind: "system", text: `Caminho: ${label}` },
-    ])
+    ], d4)
     setSim(next)
     onStepChange?.(next.currentId)
   }
 
   const restart = () => {
-    const next = startFlowSimulation(nodes, edges)
+    const next = startFlowSimulation(nodes, edges, d4)
     setSim(next)
     setDraft("")
     setListOpen(false)
@@ -294,7 +293,7 @@ export function FlowSimulator({
           }
         >
           <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto">
-            <div className="flex flex-col gap-1.5 px-2 py-2">
+            <div className={d4 ? "d4-wa-chat" : "flex flex-col gap-1.5 px-2 py-2"}>
               {d4 ? null : (
                 <p className="mx-auto w-fit rounded-md bg-white/80 px-1.5 py-0.5 text-[9px] text-[#54656f] shadow-sm">
                   Simulação
@@ -305,7 +304,7 @@ export function FlowSimulator({
                 if (ev.kind === "user") {
                   return (
                     <SentBubble key={ev.id} time={ev.time}>
-                      <p className="text-[11px] leading-[14px] text-[#111b21]">{ev.text}</p>
+                      <p className={d4 ? "d4-wa-txt" : "text-[11px] leading-[14px] text-[#111b21]"}>{ev.text}</p>
                     </SentBubble>
                   )
                 }
@@ -333,7 +332,7 @@ export function FlowSimulator({
                       key={o.key}
                       type="button"
                       onClick={() => pickBranch(o.key, o.label)}
-                      className={cn("mx-auto w-fit rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-[#027eb5] shadow-sm hover:bg-[#f7f8fa]", d4 && "d4-fx-wapill")}
+                      className="mx-auto w-fit rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-[#027eb5] shadow-sm hover:bg-[#f7f8fa]"
                     >
                       {o.label || o.key}
                     </button>
@@ -390,7 +389,7 @@ export function FlowSimulator({
             aria-label="Fechar simulação"
             onClick={() => onOpenChange(false)}
           >
-            <X className="h-4 w-4" aria-hidden />
+            <X className="h-5 w-5" aria-hidden />
           </button>
         </header>
         {phone}

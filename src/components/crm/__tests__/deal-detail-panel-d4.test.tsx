@@ -16,7 +16,7 @@ vi.mock("next-auth/react", () => ({
   useSession: () => ({ data: { user: { id: "me", name: "Ana" } }, status: "authenticated" }),
 }));
 vi.mock("@/hooks/use-my-permissions", () => ({ useCan: () => true }));
-vi.mock("@/components/pipeline/deal-detail/sidebar", () => ({ DealProductsSection: () => null }));
+vi.mock("@/components/pipeline/deal-detail/sidebar", () => ({ DealProductsSection: () => null, DealQuotasSection: () => null }));
 vi.mock("@/components/pipeline/deal-detail/deal-companies-section", () => ({
   DealCompaniesSection: () => null,
   useDealCompanyList: () => ({ data: d4Acts.companies, isLoading: false }),
@@ -146,6 +146,15 @@ describe("DealDetailPanel (D4) — página do negócio", () => {
     expect(tabs.some((t) => t.querySelector("svg"))).toBe(false);
   });
 
+  it("aba Conversa mostra as não lidas do cartão só acima de zero", () => {
+    renderPanel(vi.fn(), { unreadCount: 0 });
+    expect(screen.queryByRole("img", { name: /não lida/ })).toBeNull();
+    cleanup();
+    renderPanel(vi.fn(), { unreadCount: 3 });
+    const n = screen.getByRole("img", { name: "3 mensagens não lidas" });
+    expect(n.closest("button")?.textContent).toMatch(/^Conversa/);
+  });
+
   it("lateral de 360 px por padrão; o tamanho salvo pelo operador continua valendo", () => {
     renderPanel();
     const grid = document.querySelector<HTMLElement>(".d4-dws-grid")!;
@@ -225,6 +234,7 @@ describe("DealDetailPanel (D4) — página do negócio", () => {
     expect(hero.querySelector(".d4-hero-back")).toBeNull();
     expect(hero.querySelector(".d4-hero-title")?.textContent).toBe("Implantação CRM Acme");
     expect(hero.querySelector("[aria-label='Mais ações']")).toBeTruthy();
+    expect(hero.querySelector("[aria-label='Recolher cabeçalho']")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });

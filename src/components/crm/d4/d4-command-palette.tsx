@@ -26,7 +26,7 @@ import { requestCreate, type CreateIntent } from "@/hooks/use-create-intent";
 import { useMyPermissions } from "@/hooks/use-my-permissions";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 import { useUserRole } from "@/hooks/use-user-role";
-import { RAIL_EXTRAS, sortByRailOrder, visibleRailExtras, type RailLink } from "@/lib/nav-rail-structure";
+import { RAIL_EXTRAS, sortByFlatOrder, visibleRailExtras, type RailLink } from "@/lib/nav-rail-structure";
 import { SEARCH_MIN_CHARS } from "@/lib/search-query";
 import { filterVisibleNavItems, grantsNavPermission, toNavItems } from "@/lib/sidebar-catalog";
 
@@ -58,7 +58,7 @@ interface PaletteItem {
 
 const SETTINGS_LINK = { key: "settings", title: "Configurações", href: "/settings", description: "" };
 
-/** Telas que esta pessoa pode abrir, na ordem da barra (mesmo filtro do `nav-rail-v2`). */
+/** Telas que esta pessoa pode abrir, na ordem do "Mais" (mesmo filtro do `nav-rail-v2`). */
 function useDestinations(): Array<Pick<RailLink, "key" | "title" | "href" | "description"> & { icon: TablerIcon | RailLink["icon"] }> {
   const { role, isSuperAdmin } = useUserRole();
   const { data: prefs } = useSidebarPreferences();
@@ -73,7 +73,7 @@ function useDestinations(): Array<Pick<RailLink, "key" | "title" | "href" | "des
     isSuperAdmin || myPerms
       ? visibleRailExtras({ isSuperAdmin, permissions, activeWidgetSlugs: widgetSlugs?.activeSlugs, prefs: prefs?.sidebar?.items })
       : [];
-  return [...sortByRailOrder<RailLink>([...items, ...extras]), { ...SETTINGS_LINK, icon: IconSettings }];
+  return [...sortByFlatOrder<RailLink>([...items, ...extras]), { ...SETTINGS_LINK, icon: IconSettings }];
 }
 
 export function D4CommandPalette({

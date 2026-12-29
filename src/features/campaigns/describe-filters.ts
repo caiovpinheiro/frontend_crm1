@@ -11,13 +11,13 @@ export type DescribeFiltersOptions = {
 };
 
 export const LIFECYCLE_LABELS: Record<string, string> = {
-  SUBSCRIBER: "Subscriber",
+  SUBSCRIBER: "Assinante",
   LEAD: "Lead",
   MQL: "MQL",
   SQL: "SQL",
-  OPPORTUNITY: "Opportunity",
-  CUSTOMER: "Customer",
-  EVANGELIST: "Evangelist",
+  OPPORTUNITY: "Oportunidade",
+  CUSTOMER: "Cliente",
+  EVANGELIST: "Evangelista",
 };
 
 const DEAL_STATUS: Record<string, string> = {

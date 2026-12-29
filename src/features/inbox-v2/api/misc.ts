@@ -44,7 +44,7 @@ export async function getPipelineBoard(pipelineId: string): Promise<BoardStage[]
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(
-      typeof data?.message === "string" ? data.message : "Erro ao carregar estagios",
+      typeof data?.message === "string" ? data.message : "Erro ao carregar estágios",
     );
   }
   return Array.isArray(data) ? data : data.stages ?? [];

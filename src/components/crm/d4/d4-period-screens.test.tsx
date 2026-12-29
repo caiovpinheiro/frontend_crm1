@@ -123,7 +123,7 @@ describe("regras de cada tela", () => {
     const trigger = screen.getByRole("button", { name: "Filtrar por período: Hoje" });
     expect(trigger.hasAttribute("data-on")).toBe(false);
     fireEvent.click(trigger);
-    expect(screen.getAllByRole("menuitemradio").map((r) => r.textContent)).toEqual(["Hoje", "Últimos 7 dias", "Últimos 30 dias", "Mês atual", "Personalizado"]);
+    expect(screen.getAllByRole("menuitemradio").map((r) => r.textContent)).toEqual(["Hoje", "Ontem", "Últimos 7 dias", "Últimos 30 dias", "Mês atual", "Mês passado", "Personalizado"]);
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Personalizado" }));
     expect(onPatch).not.toHaveBeenCalled();
     fireEvent.change(screen.getByLabelText("De"), { target: { value: "2026-12-13" } });
@@ -133,6 +133,24 @@ describe("regras de cada tela", () => {
     cleanup();
     render(<DashboardPeriodD4 filters={{ ...DEFAULT_DASHBOARD_FILTERS, period: "custom", startDate: "2026-12-13", endDate: "2026-12-19" }} onPatch={onPatch} />);
     expect(screen.getByRole("button", { name: "Filtrar por período: 13 a 19 dez" }).getAttribute("data-on")).toBe("true");
+  });
+
+  // Produção (9d527c29, dashboard-period-d4.tsx:8-15): os seis atalhos gravam a chave, não as datas.
+  it("Dashboard: Ontem e Mês passado gravam a chave num clique", () => {
+    setD4(true);
+    for (const [label, period] of [["Ontem", "yesterday"], ["Mês passado", "last_month"]] as const) {
+      const onPatch = vi.fn();
+      const { unmount } = render(<DashboardPeriodD4 filters={DEFAULT_DASHBOARD_FILTERS} onPatch={onPatch} />);
+      fireEvent.click(screen.getByRole("button", { name: /^Filtrar por período/ }));
+      fireEvent.click(screen.getByRole("menuitemradio", { name: label }));
+      expect(onPatch.mock.calls).toEqual([[{ period, startDate: undefined, endDate: undefined }]]);
+      unmount();
+      render(<DashboardPeriodD4 filters={{ ...DEFAULT_DASHBOARD_FILTERS, period }} onPatch={onPatch} />);
+      fireEvent.click(screen.getByRole("button", { name: `Filtrar por período: ${label}` }));
+      expect(screen.getByRole("menuitemradio", { name: label }).getAttribute("aria-checked")).toBe("true");
+      expect(screen.queryByLabelText("De")).toBeNull();
+      cleanup();
+    }
   });
 
   it("Funil: cada data grava no seu campo; limpar tira o filtro e uma data só vale", () => {

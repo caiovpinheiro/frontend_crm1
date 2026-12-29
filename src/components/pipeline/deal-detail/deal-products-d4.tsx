@@ -114,7 +114,7 @@ function ProductFields({
   );
 }
 
-export function DealProductsD4({ dealId, hideTitle = false }: DealProductsSectionProps) {
+export function DealProductsD4({ dealId, hideTitle = false, d4Block }: DealProductsSectionProps) {
   const queryClient = useQueryClient();
   const confirmDialog = useConfirm();
   const { review: reviewProductMessage, dialog: productMessageReviewDialog } = useProductMessageReview();
@@ -518,10 +518,12 @@ export function DealProductsD4({ dealId, hideTitle = false }: DealProductsSectio
   const body = (
     <div className="d4-prod">
       {productMessageReviewDialog}
-      <div className="d4-prod-bar">
-        <span className="d4-prod-count">{items.length > 0 ? (items.length === 1 ? "1 produto" : `${items.length} produtos`) : ""}</span>
-        {addButton}
-      </div>
+      {hideTitle ? (
+        <div className="d4-prod-bar">
+          <span className="d4-prod-count">{items.length > 0 ? (items.length === 1 ? "1 produto" : `${items.length} produtos`) : ""}</span>
+          {addButton}
+        </div>
+      ) : null}
 
       {showAdd ? (
         <div className="d4-prod-add-pane">
@@ -614,9 +616,7 @@ export function DealProductsD4({ dealId, hideTitle = false }: DealProductsSectio
           />
         </div>
       ) : items.length === 0 ? (
-        <div className="d4-prod-state">
-          <D4State kind="empty" icon={IconPackage} headingLevel={4} title="Nenhum produto vinculado." text="Use Adicionar para escolher um produto do catálogo." />
-        </div>
+        showAdd ? null : <p className="d4-ficha-none">Nenhum produto vinculado.</p>
       ) : (
         <>
           <ul className="d4-prod-list">
@@ -796,8 +796,27 @@ export function DealProductsD4({ dealId, hideTitle = false }: DealProductsSectio
 
   // Dentro de um bloco que já tem título (ficha do contato): só o conteúdo.
   if (hideTitle) return body;
+  // Protótipo (`.pr-head`): quantidade e "Adicionar" na linha do título.
   return (
-    <D4FichaBlock title="Produtos" icon={<IconPackage />}>
+    <D4FichaBlock
+      title="Produtos"
+      icon={<IconPackage />}
+      {...d4Block}
+      meta={
+        d4Block?.meta || items.length > 0 ? (
+          <>
+            {d4Block?.meta}
+            {items.length > 0 ? (
+              <span>
+                {items.length}
+                <span className="d4-sr">{items.length === 1 ? " produto" : " produtos"}</span>
+              </span>
+            ) : null}
+          </>
+        ) : undefined
+      }
+      actions={addButton}
+    >
       {body}
     </D4FichaBlock>
   );

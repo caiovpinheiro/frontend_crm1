@@ -14,6 +14,7 @@ import {
 import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { EmojiPicker } from "@/components/inbox/emoji-picker"
+import { EmojiPickerD4 } from "@/features/team-chat/emoji-picker-d4"
 import { QUICK_REACTIONS } from "./constants"
 import type { Message } from "./types"
 
@@ -226,7 +227,8 @@ export function MessageActionsMenu({
         ? createPortal(
             <div
               ref={contentRef}
-              role="menu"
+              // D4 com o painel de emojis aberto: há busca dentro, então é janela, não menu.
+              role={d4 && emojiPickerOpen ? "dialog" : "menu"}
               aria-label="Ações da mensagem"
               style={
                 d4
@@ -262,7 +264,7 @@ export function MessageActionsMenu({
                     key={emoji}
                     type="button"
                     onClick={() => handleReact(emoji)}
-                    role={d4 ? "menuitem" : undefined}
+                    role={d4 && !emojiPickerOpen ? "menuitem" : undefined}
                     className={d4 ? "d4-msg-emo" : "flex h-8 w-8 items-center justify-center rounded-full text-lg transition-transform hover:scale-125 hover:bg-white"}
                     aria-label={`Reagir com ${emoji}`}
                   >
@@ -271,7 +273,11 @@ export function MessageActionsMenu({
                 ))}
               </div>
 
-              {emojiPickerOpen ? (
+              {emojiPickerOpen && d4 ? (
+                <div className="d4-msg-emos">
+                  <EmojiPickerD4 onPick={handleReact} />
+                </div>
+              ) : emojiPickerOpen ? (
                 <div className="max-h-[320px] overflow-y-auto p-1.5">
                   <EmojiPicker
                     open

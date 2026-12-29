@@ -47,6 +47,9 @@ interface TooltipGlassProps {
    * (ex.: balões de preview de mensagem no DealCard).
    */
   plain?: boolean;
+  /** Controlado por quem usa (com `onOpenChange`): a dica fechada sai da tela e não segura o Esc. */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 /**
@@ -80,13 +83,15 @@ export function TooltipGlass({
   delay,
   className,
   plain = false,
+  open,
+  onOpenChange,
 }: TooltipGlassProps) {
   // D4: dica sem atraso (protótipo data-tip); o visual vem de d4-pieces.css ([data-d4-tip]).
   const d4 = useUiD4Active();
   if (!label) return children;
 
   return (
-    <TooltipPrimitive.Root delayDuration={d4 && !plain ? 0 : delay}>
+    <TooltipPrimitive.Root delayDuration={d4 && !plain ? 0 : delay} open={open} onOpenChange={onOpenChange}>
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content

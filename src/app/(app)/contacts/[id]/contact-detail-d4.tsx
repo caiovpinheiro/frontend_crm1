@@ -55,6 +55,7 @@ import {
   type D4Channel,
   type D4StageTone,
 } from "@/components/crm/d4";
+import { D4Timeline, type D4TimelineEntry } from "@/components/crm/d4/d4-timeline";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import {
   useAddContactNote,
@@ -77,6 +78,8 @@ import { rewriteNumericPath } from "@/lib/public-path";
 import type { ActivityKind } from "@/lib/activities-data";
 
 import { ContactFormDialog, DuplicatesSheet } from "../client-page";
+import { formatPhoneDisplay } from "@/lib/phone";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useCan } from "@/hooks/use-my-permissions";
 import { lifecycleLabel } from "./lifecycle";
 
@@ -98,7 +101,7 @@ export function ContactDetailD4({ id }: { id: string }) {
   }, [c, id]);
 
   return (
-    <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
+    <div className="v2-screen d4-scr-under grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />
       <main className="d4-ct-page min-w-0 overflow-auto">
         {c ? (
@@ -340,6 +343,7 @@ function ContactMoreMenu({
 
   async function askDelete() {
     setOpen(false);
+    triggerRef.current?.focus();
     const ok = await confirm({
       title: "Excluir contato?",
       description: contact.name ? (
@@ -417,17 +421,17 @@ function ContactMoreMenu({
                 }}
               >
                 <IconUsersGroup aria-hidden />
-                <span className="d4-menu-txt">
+                <span className="d4-menu-t">
                   <span>Mesclar com duplicata…</span>
-                  <span className="d4-meta">Comparar campo a campo com um registro repetido</span>
+                  <span className="d4-menu-d">Comparar campo a campo com um registro repetido</span>
                 </span>
               </button>
-              <D4Tip label="Dado pendente: a API ainda não arquiva contatos." side="left">
-                <button type="button" role="menuitem" className="d4-menu-item" aria-disabled="true">
+              <D4Tip label="Dado pendente: ainda não dá para arquivar contatos." side="left">
+                <button type="button" role="menuitem" className="d4-menu-item d4-ct-off" aria-disabled="true">
                   <IconArchive aria-hidden />
-                  <span className="d4-menu-txt">
-                    <span>Arquivar</span>
-                    <span className="d4-meta">Dado pendente: sai da lista; dá para desfazer</span>
+                  <span className="d4-menu-t">
+                    <span className="d4-ct-offt">Arquivar <D4PendingBadge title="Ainda não dá para arquivar contatos." /></span>
+                    <span className="d4-menu-d">Sai da lista; dá para desfazer</span>
                   </span>
                 </button>
               </D4Tip>
@@ -507,14 +511,17 @@ function CopyButton({ value, label }: { value: string; label: string }) {
   );
 }
 
-function Field({ icon: Icon, label, children }: { icon: TablerIcon; label: string; children: ReactNode }) {
+function Field({ icon: Icon, label, badge, children }: { icon: TablerIcon; label: string; badge?: ReactNode; children: ReactNode }) {
   return (
     <div className="d4-ct-fld">
       <span className="d4-ct-tile" aria-hidden="true">
         <Icon />
       </span>
       <dl>
-        <dt>{label}</dt>
+        <dt data-badge={badge ? "" : undefined}>
+          {label}
+          {badge ? <> {badge}</> : null}
+        </dt>
         <dd>{children}</dd>
       </dl>
     </div>
@@ -534,7 +541,7 @@ function DataCard({ contact: c, stage }: { contact: ContactDetailDto; stage: str
         <Field icon={IconPhone} label="Telefone">
           {c.phone ? (
             <span className="d4-ct-val">
-              <span className="d4-ct-num">{c.phone}</span>
+              <span className="d4-ct-num">{formatPhoneDisplay(c.phone) || c.phone}</span>
               <CopyButton value={c.phone} label="Telefone" />
             </span>
           ) : (
@@ -554,8 +561,8 @@ function DataCard({ contact: c, stage }: { contact: ContactDetailDto; stage: str
         <Field icon={IconBuilding} label="Empresa">
           {c.company ? c.company.name : <Missing>Sem empresa</Missing>}
         </Field>
-        <Field icon={IconBriefcase} label="Cargo">
-          <Missing>Dado pendente</Missing>
+        <Field icon={IconBriefcase} label="Cargo" badge={<D4PendingBadge title="O cargo do contato ainda não é guardado." />}>
+          <Missing>—</Missing>
         </Field>
         <Field icon={IconUser} label="Responsável">
           {c.assignedTo ? c.assignedTo.name : <Missing>Sem responsável</Missing>}
@@ -607,7 +614,7 @@ function DealsCard({ deals }: { deals: ContactDealDto[] }) {
   return (
     <Card icon={IconBriefcase} title="Negócios" count={deals.length}>
       {deals.length ? (
-        <ul className="d4-ct-list">
+        <ul className="d4-ct-rows">
           {deals.map((d) => {
             const value = typeof d.value === "number" ? d.value : d.value != null ? Number(d.value) : NaN;
             return (
@@ -657,7 +664,7 @@ function ConversationsCard({ contact: c }: { contact: ContactDetailDto }) {
   return (
     <Card icon={IconMessageCircle} title="Conversas" count={convs.length}>
       {convs.length ? (
-        <ul className="d4-ct-list">
+        <ul className="d4-ct-rows">
           {convs.map((cv) => {
             const ch = channelOf(cv.channel);
             return (
@@ -694,17 +701,6 @@ function ConversationsCard({ contact: c }: { contact: ContactDetailDto }) {
 
 /* ── Linha do tempo (protótipo `timelineHtml`) ── */
 
-type TlEntry = {
-  key: string;
-  at: Date;
-  icon: TablerIcon;
-  /** Marco (criou o negócio, ganho, perdido): fica fora do "em detalhe". */
-  mile: boolean;
-  tone?: "note" | "success";
-  text: string;
-  by?: string | null;
-};
-
 const ACTIVITY_ICON: Record<string, TablerIcon> = {
   CALL: IconPhone,
   EMAIL: IconMail,
@@ -714,7 +710,7 @@ const ACTIVITY_ICON: Record<string, TablerIcon> = {
   WHATSAPP: IconBrandWhatsapp,
 };
 
-function toEntry(it: ContactTimelineItemDto, i: number): TlEntry {
+function toEntry(it: ContactTimelineItemDto, i: number): D4TimelineEntry {
   const at = new Date(it.at);
   switch (it.kind) {
     case "activity":
@@ -752,60 +748,14 @@ function toEntry(it: ContactTimelineItemDto, i: number): TlEntry {
   }
 }
 
-function dayLabel(d: Date, now: Date): string {
-  const day = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  if (day === today) return "Hoje";
-  if (day === today - 86_400_000) return "Ontem";
-  return d.toLocaleDateString("pt-BR", {
-    day: "numeric",
-    month: "long",
-    ...(d.getFullYear() === now.getFullYear() ? {} : { year: "numeric" }),
-  });
-}
-
-function groupByDay(items: ContactTimelineItemDto[], now: Date) {
-  const groups: { day: string; items: TlEntry[] }[] = [];
-  items
-    .map(toEntry)
-    .filter((e) => !Number.isNaN(e.at.getTime()))
-    .sort((a, b) => b.at.getTime() - a.at.getTime())
-    .forEach((e) => {
-      const day = dayLabel(e.at, now);
-      const last = groups[groups.length - 1];
-      if (last && last.day === day) last.items.push(e);
-      else groups.push({ day, items: [e] });
-    });
-  return groups;
-}
-
-function hhmm(d: Date): string {
-  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
-}
-
-function TlItem({ e }: { e: TlEntry }) {
-  const Icon = e.icon;
-  return (
-    <li className="d4-tl-item" data-mile={e.mile ? "" : undefined} data-tone={e.tone}>
-      <span className="d4-tl-icon" aria-hidden="true">
-        <Icon />
-      </span>
-      <div className="d4-tl-body">
-        {e.text}
-        {e.by ? <span className="d4-tl-by">{e.by}</span> : null}
-      </div>
-      <time className="d4-tl-time" dateTime={e.at.toISOString()}>
-        {hhmm(e.at)}
-      </time>
-    </li>
-  );
-}
-
 function TimelineCard({ contactId }: { contactId: string }) {
   const timeline = useContactTimeline(contactId);
   const addNote = useAddContactNote();
   const [note, setNote] = useState("");
-  const groups = useMemo(() => groupByDay(timeline.data ?? [], new Date()), [timeline.data]);
+  const entries = useMemo(
+    () => (timeline.data ?? []).map(toEntry).filter((e) => !Number.isNaN(e.at.getTime())),
+    [timeline.data],
+  );
 
   async function submitNote(e: React.FormEvent) {
     e.preventDefault();
@@ -843,40 +793,8 @@ function TimelineCard({ contactId }: { contactId: string }) {
         <D4State kind="loading" icon={IconClock} headingLevel={3} title="Carregando a linha do tempo…" />
       ) : timeline.isError ? (
         <D4State kind="error" icon={IconHistory} headingLevel={3} title="Não foi possível carregar a linha do tempo" text={timeline.error?.message} />
-      ) : groups.length ? (
-        <div className="d4-tl">
-          {groups.map((g, gi) => {
-            const miles = g.items.filter((e) => e.mile);
-            const rest = g.items.filter((e) => !e.mile);
-            return (
-              <section key={g.day} className="d4-tl-group" aria-label={g.day}>
-                <h3 className="d4-tl-day">{g.day}</h3>
-                {miles.length ? (
-                  <ol className="d4-tl-list">
-                    {miles.map((e) => (
-                      <TlItem key={e.key} e={e} />
-                    ))}
-                  </ol>
-                ) : null}
-                {rest.length ? (
-                  <details className="d4-tl-more" open={gi === 0 ? true : undefined}>
-                    <summary>
-                      <IconChevronRight aria-hidden="true" />
-                      <span>
-                        {rest.length} {rest.length === 1 ? "atividade" : "atividades"} em detalhe
-                      </span>
-                    </summary>
-                    <ol className="d4-tl-list">
-                      {rest.map((e) => (
-                        <TlItem key={e.key} e={e} />
-                      ))}
-                    </ol>
-                  </details>
-                ) : null}
-              </section>
-            );
-          })}
-        </div>
+      ) : entries.length ? (
+        <D4Timeline entries={entries} />
       ) : (
         <D4State icon={IconHistory} headingLevel={3} title="Sem histórico ainda" text="As atividades deste contato aparecem aqui." />
       )}

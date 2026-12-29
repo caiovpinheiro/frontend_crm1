@@ -149,7 +149,8 @@
   .ui-d4 .d4-dm-form2 { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-dm-radio > .d4-tchip { height: 44px; }
   .ui-d4 .d4-dm-foot > .d4-dm-grow { display: none; }
-  .ui-d4 .d4-dm-foot { flex-wrap: wrap; }
+  .ui-d4 .d4-dm-foot { flex-direction: column-reverse; align-items: stretch; }
+  .ui-d4 .d4-dm-foot > .d4-dm-tbtn { width: 100%; justify-content: center; height: var(--d-control-cta); }
   .ui-d4 .d4-dm-foot > .d4-dm-vote[data-big] { width: 100%; height: var(--d-control-cta); }
   .ui-d4 .d4-dm-sqbtn { width: 44px; height: 44px; }
 }

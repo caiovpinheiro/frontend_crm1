@@ -19,6 +19,7 @@ import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/com
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4Checkbox, D4Input, D4Select, D4Switch } from "@/components/crm/d4";
 import { pendingTitle } from "@/components/crm/d4/d4-config-j2";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useAutomations } from "@/features/automations-v2/hooks";
 import { useChannelOptions, useFieldOptions, useTagOptions } from "@/components/automations/editor-data";
 import { newDefaultCondition, sanitizeConditions, type TriggerCondition } from "./trigger-conditions";
@@ -323,15 +324,14 @@ function TriggerForm({
           disabled
           title={APPLY_PENDING}
           onChange={() => {}}
-          label="Aplicar aos negócios que já estão nesta etapa"
-          description="Dado pendente"
+          label={<>Aplicar aos negócios que já estão nesta etapa <D4PendingBadge title={APPLY_PENDING} className="d4-o2-pend" /></>}
         />
 
         {editing ? (
           <div className="d4-j2-dponrow" title={ON_PENDING}>
             <span id="d4-dp-on-l">
-              <strong>Gatilho ligado</strong>
-              <span className="d4-meta">Dado pendente: pausar ainda não existe</span>
+              <strong>Gatilho ligado <D4PendingBadge title={ON_PENDING} className="d4-o2-pend" /></strong>
+              <span className="d4-meta">Pausar ainda não existe</span>
             </span>
             <D4Switch checked onCheckedChange={() => {}} disabled aria-labelledby="d4-dp-on-l" title={ON_PENDING} />
           </div>

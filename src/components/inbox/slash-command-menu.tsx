@@ -54,7 +54,7 @@ import { cn } from "@/lib/utils";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { useUserRole } from "@/hooks/use-user-role";
 import { D4State } from "@/components/crm/d4/d4-state";
-import { D4QrItem, firstName, templateShortcut } from "@/features/inbox-v2/extras/internal-template-picker-d4";
+import { D4QrGroup, D4QrItem, firstName, templateShortcut } from "@/features/inbox-v2/extras/internal-template-picker-d4";
 import {
   InboxPickerDialogD4,
   InboxPickerSearchD4,
@@ -1341,16 +1341,40 @@ export function SlashCommandMenu({
           : item.kind === "wa-flow"
             ? "Envia o formulário agora (janela de 24h)"
             : item.content;
+    const row = ({ item, globalIndex }: IndexedItem) => {
+      const title = item.kind === "meta-template" ? item.label || item.name : item.name;
+      const editable = item.kind === "internal-template" && isManagerUp;
+      return (
+        <D4QrItem
+          key={`${item.kind}-${item.id}`}
+          id={`slash-opt-${globalIndex}`}
+          selected={globalIndex === state.activeIndex}
+          onMouseEnter={() => onHover?.(globalIndex)}
+          keepFocus
+          shortcut={templateShortcut(title)}
+          title={title}
+          body={preview(item) || "Sem preview."}
+          onPick={() => onSelectItem(item)}
+          favorite={!!item.favorite}
+          onToggleFavorite={
+            onToggleFavorite && SHORTCUT_KINDS.has(item.kind) ? () => onToggleFavorite(item) : undefined
+          }
+          editHref={editable ? `/settings/message-models?tab=internal&edit=${encodeURIComponent(item.id)}` : undefined}
+          editHint={isManagerUp ? "Só modelos internos são editados por aqui (em breve os demais)" : "Só gestores editam modelos"}
+          onEditNavigate={() => onClose?.()}
+        />
+      );
+    };
     let body: React.ReactNode;
     if (state.isLoading && !hasContent) {
       body = (
-        <li>
+        <div>
           <InboxPickerStateD4 loading />
-        </li>
+        </div>
       );
     } else if (!hasContent && !state.query) {
       body = (
-        <li>
+        <div>
           <D4State
             kind="empty"
             icon={Bolt}
@@ -1358,11 +1382,11 @@ export function SlashCommandMenu({
             text="Salve as frases que você mais repete e insira com um atalho."
             actions={newButton("Criar a primeira", true)}
           />
-        </li>
+        </div>
       );
     } else if (!hasContent) {
       body = (
-        <li className="d4-qr-none-li">
+        <div className="d4-qr-none-li">
           <p className="d4-qr-none">
             <IconSearch aria-hidden />
             {isKeepsQuery(state.query)
@@ -1370,40 +1394,28 @@ export function SlashCommandMenu({
               : `Nenhuma resposta para “${state.query}”.`}
           </p>
           {isKeepsQuery(state.query) ? null : newButton("Criar resposta com este atalho", true)}
-        </li>
+        </div>
       );
     } else {
       body = (
         <>
-          {state.items.map((item, i) => {
-            const title = item.kind === "meta-template" ? item.label || item.name : item.name;
-            const shortcut = templateShortcut(title);
-            const editable = item.kind === "internal-template" && isManagerUp;
-            return (
-              <D4QrItem
-                key={`${item.kind}-${item.id}`}
-                id={`slash-opt-${i}`}
-                selected={i === state.activeIndex}
-                onMouseEnter={() => onHover?.(i)}
-                keepFocus
-                shortcut={shortcut}
-                title={title}
-                body={preview(item) || "Sem preview."}
-                onPick={() => onSelectItem(item)}
-                editHref={editable ? `/settings/message-models?tab=internal&edit=${encodeURIComponent(item.id)}` : undefined}
-                editHint={isManagerUp ? "Só modelos internos são editados por aqui (em breve os demais)" : "Só gestores editam modelos"}
-                onEditNavigate={() => onClose?.()}
-              />
-            );
-          })}
-          {autoStateOnly ? (
-            <li className="d4-qr-none-li" role={auto.isError ? "alert" : "status"}>
-              <p className="d4-qr-none">
-                {auto.isLoading ? <Loader2 className="animate-spin" aria-hidden /> : null}
-                {auto.isLoading ? "Carregando automações…" : "Não foi possível carregar as automações."}
-              </p>
-            </li>
+          {destaque.length > 0 ? (
+            <D4QrGroup label="Destaques" count={destaque.length} hint="Favoritas e mais usadas por você">
+              {destaque.map(row)}
+            </D4QrGroup>
           ) : null}
+          {KIND_ORDER.map((kind) =>
+            byKind[kind].length > 0 ? (
+              <D4QrGroup
+                key={kind}
+                label={KIND_GROUP_LABEL[kind]}
+                count={byKind[kind].length}
+                hint={KIND_GROUP_HINT[kind]}
+              >
+                {byKind[kind].map(row)}
+              </D4QrGroup>
+            ) : null,
+          )}
         </>
       );
     }
@@ -1431,14 +1443,31 @@ export function SlashCommandMenu({
             label="Buscar resposta rápida"
             placeholder={state.query && !state.search ? state.query : "Buscar por atalho ou texto"}
             listId="slash-listbox"
+            popup="grid"
             activeId={count > 0 ? `slash-opt-${state.activeIndex}` : undefined}
             onKeyDown={(e) => {
               onSearchKeyDown?.(e);
             }}
           />
-          <ul className="d4-qr-list" id="slash-listbox" role="listbox" aria-label="Respostas rápidas">
+          <div
+            className="d4-qr-list"
+            id="slash-listbox"
+            role={count > 0 ? "grid" : undefined}
+            aria-label={count > 0 ? "Respostas rápidas" : undefined}
+          >
             {body}
-          </ul>
+          </div>
+          {/* Fora da grade: é um aviso, não uma linha que se escolhe. */}
+          {hasContent && autoStateOnly ? (
+            <D4QrGroup role="group" label={KIND_GROUP_LABEL.automation} hint={KIND_GROUP_HINT.automation}>
+              <div className="d4-qr-none-li" role={auto.isError ? "alert" : "status"}>
+                <p className="d4-qr-none">
+                  {auto.isLoading ? <Loader2 className="animate-spin" aria-hidden /> : null}
+                  {auto.isLoading ? "Carregando automações…" : "Não foi possível carregar as automações."}
+                </p>
+              </div>
+            </D4QrGroup>
+          ) : null}
           <p className="d4-qr-hint">
             <span>
               <kbd className="d4-qr-kbd">↑</kbd> <kbd className="d4-qr-kbd">↓</kbd> escolher

@@ -409,23 +409,26 @@ html[data-nav-expanded="true"] {
   --nav-rail-w: 220px;
 }
 
-/* Nova interface (D4): larguras reservadas dos três modos da barra (trilho desenhado
-   72/220 + 12px que somam ao vão até o conteúdo; data-nav-mode vem do
+/* Nova interface (D4): larguras dos três modos da barra (data-nav-mode vem do
    NavRailV2 e, antes dele, do script de início). Espelho em use-viewport-width.ts. */
 @media (min-width: 768px) {
   html.ui-d4 {
-    --nav-rail-w: 84px;
+    --nav-rail-w: 74px;
+    /* Escala só da barra: os tamanhos em d4-pieces.css (84/64/232, itens de 44) aparecem 12% menores,
+       como na versão que o dono aprovou. As larguras aqui já são as visíveis. */
+    --d4-rail-scale: 0.88;
+    /* Cor da barra no <html>: vale já na primeira pintura, clara e escura. */
+    --d4-rail-bg: var(--panel);
   }
-  /* Compacta: o trilho continua com 72px (protótipo variação D), só sem rótulo. */
   html.ui-d4[data-nav-mode="compact"] {
-    --nav-rail-w: 84px;
+    --nav-rail-w: 56px;
   }
   html.ui-d4[data-nav-mode="expanded"] {
-    --nav-rail-w: 232px;
+    --nav-rail-w: 204px;
   }
 }
 
-/* Nova interface: o conteúdo começa em x=96 (rail 84 + 12) e termina a 24px da borda direita (protótipo: 72 + 24, 24). */
+/* Nova interface: o conteúdo começa 12px depois da barra e termina a 24px da borda direita. */
 @media (min-width: 768px) {
   html.ui-d4 .v2-root .v2-screen:not(.v2-screen-fill):not(.v2-page-scroll) {
     column-gap: 12px;
@@ -1453,6 +1456,13 @@ html.ui-d4 .v2-root {
   html.ui-d4 .v2-root .v2-screen:has(.d4-board) {
     padding-bottom: 0;
   }
+  /* Contatos, Empresas e ficha: a folga da barra de baixo vai para o fim do que rola.
+     Na tela ela encurtava a área de rolagem e o conteúdo era cortado reto 100px acima do pé. */
+  html.ui-d4 .v2-root .v2-screen.d4-scr-under { padding-bottom: 0; }
+  html.ui-d4 .v2-root .v2-screen.d4-scr-under [data-page-scroll],
+  html.ui-d4 .v2-root .v2-screen.d4-scr-under > main {
+    padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+  }
   html.ui-d4 .v2-root .v2-screen:not(.v2-screen-fill) {
     padding-left: 16px;
     padding-right: 16px;
@@ -1468,6 +1478,12 @@ html.ui-d4 .v2-root {
   }
   /* conversa aberta no celular (modo imersivo): sem a folga da barra do topo, que some */
   html.ui-d4 .v2-root .v2-screen:has(.d4-ix-mconv) { padding: 0; }
+  /* Bwipo Chat e Grupos com a conversa aberta: as barras somem, e a folga delas também */
+  html.ui-d4[data-mobile-chat-open="1"] .v2-root .v2-screen:has(.d4-chat-page),
+  html.ui-d4[data-mobile-chat-open="1"] .v2-root .v2-screen:has(.d4-wg-page) {
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
   /* Flow do Pipeline com um negócio aberto (protótipo `data-immersive`): conversa e painel com 8 px de margem */
   html.ui-d4 .v2-root .v2-screen:has(> .d4-fl-host[data-fl-deal]) { padding: 8px; }
 }
@@ -1477,6 +1493,8 @@ html.ui-d4.v2-dark .d4-kp-card, html.ui-d4 .v2-dark .d4-kp-card { --d4-kp-mix: 2
 html.ui-d4.v2-dark .d4-kn-sw, html.ui-d4 .v2-dark .d4-kn-sw { --d4-kp-stripe-l: 0.72; --d4-kp-stripe-c: 1.2; }
 /* Editor de nota D4 no escuro: o fundo leva menos da cor (o tom do CRM no escuro já é forte). */
 html.ui-d4.v2-dark .d4-kn, html.ui-d4 .v2-dark .d4-kn { --d4-kn-mix: 20%; }
+/* Dashboard D4 no escuro: verde de "Finalizadas" (protótipo --dz-c3). */
+html.ui-d4.v2-dark .d4-dz-main { --d4-dz-c3: oklch(0.652 0.126 172.7); }
 /* Entrada de janelas e popovers da D4 (protótipo d4-pop). */
 @keyframes d4-pop-in {
   from { transform: translateY(8px) scale(0.97); opacity: 0; }
@@ -1486,6 +1504,11 @@ html.ui-d4.v2-dark .d4-kn, html.ui-d4 .v2-dark .d4-kn { --d4-kn-mix: 20%; }
 @keyframes d4-sk {
   from { opacity: 1; }
   to { opacity: 0.45; }
+}
+/* Prazo da capa da primeira pintura (d4-boot.css): some sozinha se o JavaScript não vier.
+   Escondida nas DUAS pontas: só com `to`, o Chrome para em 0,999… do fim e a capa ficaria na tela para sempre. */
+@keyframes d4-boot-out {
+  from, to { visibility: hidden; }
 }
 @keyframes d4-sheet-up {
   from { transform: translateY(24px); opacity: 0; }
@@ -1503,16 +1526,9 @@ html.ui-d4.v2-dark .d4-kn, html.ui-d4 .v2-dark .d4-kn { --d4-kn-mix: 20%; }
 }
 /* Popover de filas da Inbox D4: no tema escuro as caixas de marcar nativas
    seguem o tema (o protótipo declara color-scheme: dark na raiz). */
-/* Barra lateral e painéis dela no escuro (protótipo d4-dl.css l.160, sombra do .nav-pop) */
-html.ui-d4.v2-dark .d4-rail {
-  --d4-panel: oklch(0.2 0.05 268);
-  --d4-panel-muted: oklch(0.68 0.03 262);
-}
+/* Painéis da barra lateral no escuro (protótipo, sombra do .nav-pop) */
 html.ui-d4.v2-dark .d4-navpop {
   box-shadow: 0 24px 56px -12px color-mix(in oklab, black 70%, transparent), 0 0 0 1px color-mix(in oklab, white 8%, transparent);
-}
-html.ui-d4[data-nav-mode="expanded"] .d4-navpop {
-  --d4-navpop-x: 220px;
 }
 html.ui-d4.v2-dark .d4-ix-qpop {
   color-scheme: dark;
@@ -1536,13 +1552,13 @@ html.ui-d4.v2-dark .v2-root .d4-fxc {
   --d4-fxf-bg: oklch(0.284 0.018 262);
 }
 
-/* Telefone do simulador D4 no escuro: o replica usa cores fixas de WhatsApp claro,
-   mas o tema escuro do app remapeia bg-white — clareia textos fixos para AA. */
-html.ui-d4.v2-dark .d4-fx-wapill {
-  color: oklch(0.75 0.1 230);
-}
-html.ui-d4.v2-dark .d4-fx-wamut {
-  color: oklch(0.72 0.01 240);
+/* Telefone do WhatsApp D4 no escuro (protótipo d4-fx.css, --fx-wa-*). */
+html.ui-d4.v2-dark .d4-fxph {
+  --d4-wa-fg: oklch(0.76 0.12 165);
+  --d4-wa-bg: oklch(0.21 0.012 220);
+  --d4-wa-bar: oklch(0.3 0.035 190);
+  --d4-wa-out: oklch(0.4 0.07 165);
+  --d4-wa-out-fg: oklch(0.97 0.01 160);
 }
 
 /* Diálogos do editor de fluxo D4 no escuro: ciano das famílias e verde WhatsApp. */
@@ -1603,3 +1619,17 @@ html.ui-d4.v2-dark .d4-bub[data-src="camp"] { --d4-camp-bg: oklch(0.386 0.063 18
     column-gap: 20px;
   }
 }
+
+/* ═══ Celular e toque: letra de 16px em todo campo de digitar ═══
+   Com menos que isso o iPhone amplia a tela ao tocar no campo. Vale para a peça comum, a busca e os campos com
+   letra própria das telas; por isso o !important (cada um escreve a sua em `font`). Fora: os títulos editáveis,
+   que já são maiores. No computador nada muda. */
+@media (max-width: 767px), (pointer: coarse) {
+  html.ui-d4 :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="hidden"]):not(.d4-kn-title):not(.d4-fx-title-in)) { font-size: 16px !important; }
+  html.ui-d4 :where(textarea) { font-size: 16px !important; }
+  html.ui-d4 :where(select) { font-size: 16px !important; }
+  html.ui-d4 :where([contenteditable="true"]) { font-size: 16px !important; }
+}
+
+/* Dashboard da nova interface: sem espaço dos lados na tela; o cabeçalho e a área que rola têm o deles (d4-pieces.css). */
+html.ui-d4 .v2-root .v2-screen:not(.v2-screen-fill):not(.v2-page-scroll):has(> .d4-dz-main) { column-gap: 0; padding-inline: 0; }

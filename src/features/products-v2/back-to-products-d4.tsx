@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { IconChevronLeft } from "@tabler/icons-react";
+import { IconArrowLeft } from "@tabler/icons-react";
 
 import { useSettingsHeaderSlots } from "@/app/(app)/settings/_v2-shell";
 import { useCan } from "@/hooks/use-my-permissions";
@@ -24,7 +24,7 @@ export function BackToProductsD4() {
     if (!slots || !show) return;
     slots.setTitleAccessory(
       <button type="button" className="d4-btn" data-variant="ghost" onClick={() => router.push("/settings/products")}>
-        <IconChevronLeft aria-hidden />
+        <IconArrowLeft aria-hidden />
         Produtos
       </button>,
     );

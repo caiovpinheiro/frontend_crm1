@@ -5,7 +5,7 @@ import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import * as React from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { IconChevronLeft, IconSettings } from "@tabler/icons-react";
+import { IconArrowLeft, IconSettings } from "@tabler/icons-react";
 
 import {
   PageChrome,
@@ -232,7 +232,7 @@ function SettingsBarD4({
     <div className="d4-set-bar">
       {parent ? (
         <Link href={parent.href} className="d4-btn" data-variant="icon" aria-label={`Voltar para ${parent.label}`}>
-          <IconChevronLeft aria-hidden />
+          <IconArrowLeft aria-hidden />
         </Link>
       ) : null}
       {has(tabs) ? <div className="d4-set-bar-tabs">{tabs}</div> : null}

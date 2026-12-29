@@ -116,7 +116,8 @@ describe("Agentes de IA (D4)", () => {
     expect(ana.getByRole("switch", { name: "Desligar Ana · Recepção" }).getAttribute("aria-checked")).toBe("true");
     expect(ana.getByText("Responde sozinho · 3 assuntos")).toBeTruthy();
     // A lista só traz a quantidade de números: o nome fica "dado pendente".
-    expect(ana.getByText("WhatsApp · dado pendente")).toBeTruthy();
+    expect(ana.getByText("WhatsApp")).toBeTruthy();
+    expect(ana.getByText("Dado pendente")).toBeTruthy();
     expect(ana.queryByText("32%")).toBeNull();
     expect(ana.queryByText(/US\$/)).toBeNull();
     expect(ana.getByRole("link", { name: "Abrir Ana · Recepção" }).getAttribute("href")).toBe("/ai-agents-v2/a1");
@@ -242,6 +243,38 @@ describe("Agentes de IA (D4)", () => {
     fireEvent.submit(input.closest("form")!);
     await waitFor(() => expect(m.push).toHaveBeenCalledWith("/ai-agents-v2/novo"));
     expect(m.calls.find((c) => c.method === "POST")?.body).toEqual({ name: "Bia", preset: "blank" });
+  });
+
+  it.each([
+    [false, "no computador abre com o foco no Nome"],
+    [true, "em tela de toque não põe o foco no Nome (não sobe o teclado)"],
+  ])("Novo agente (toque: %s): %s", async (touch) => {
+    // jsdom não tem showModal/close.
+    const proto = HTMLDialogElement.prototype;
+    const original = { showModal: proto.showModal, close: proto.close };
+    proto.showModal = function () {
+      this.setAttribute("open", "");
+    };
+    proto.close = function () {
+      this.removeAttribute("open");
+    };
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: touch && q.includes("coarse"),
+      media: q,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    try {
+      await setup();
+      fireEvent.click(screen.getAllByRole("button", { name: "Novo agente" })[0]);
+      const input = await screen.findByLabelText("Nome do agente");
+      const panel = input.closest('[data-d4-part="dlg-panel"]');
+      await waitFor(() => expect(document.activeElement).toBe(touch ? panel : input));
+    } finally {
+      cleanup();
+      vi.unstubAllGlobals();
+      Object.assign(proto, original);
+    }
   });
 
   it("clássica: mesma tela de antes, sem peças da D4", async () => {

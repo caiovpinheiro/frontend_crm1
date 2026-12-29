@@ -383,9 +383,9 @@ export function ReportsD4(props: ReportsD4Props) {
             value={{ from: props.from, to: props.to }}
             onChange={(p) => props.onPeriodChange(p)}
           />
-          <D4Tip label="Dado pendente: a API só entrega a organização inteira" side="bottom" hold holdClassName="d4-rp-scope-tip">
+          <D4Tip label="Dado pendente: por enquanto os dados são da organização inteira" side="bottom" hold holdClassName="d4-rp-scope-tip">
             <D4Select
-              aria-label="Escopo dos dados (dado pendente: a API só entrega a organização inteira)"
+              aria-label="Escopo dos dados (dado pendente: por enquanto os dados são da organização inteira)"
               value="org"
               disabled
               className="d4-rp-scope"
@@ -403,7 +403,7 @@ export function ReportsD4(props: ReportsD4Props) {
                   if (!props.syncing) props.onSync();
                 }}
                 aria-disabled={props.syncing || undefined}
-                title="Puxa o custo oficial cobrado pela Meta (pricing_analytics da Graph API) pro periodo selecionado."
+                title="Busca o custo oficial cobrado pela Meta no período escolhido."
               >
                 {props.syncing ? <IconLoader2 className="animate-spin" aria-hidden /> : <IconRefresh aria-hidden />}
                 <span>{props.syncing ? "Sincronizando…" : "Sincronizar Meta"}</span>

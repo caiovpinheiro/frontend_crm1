@@ -14,6 +14,7 @@ import {
   DASHBOARD_CHART_TYPES,
   type DashboardChartType,
 } from "@/features/dashboard-v2/chart-types";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 
 const ICONS: Record<DashboardChartType, typeof BarChart3> = {
@@ -34,6 +35,22 @@ export function ChartTypePicker({
   onChange: (next: DashboardChartType) => void;
   className?: string;
 }) {
+  const d4 = useUiD4Active();
+  if (d4) {
+    return (
+      <div role="radiogroup" aria-label="Tipo de gráfico" className={cn("d4-dz-chips", className)}>
+        {DASHBOARD_CHART_TYPES.map((id) => {
+          const Icon = ICONS[id];
+          return (
+            <button key={id} type="button" role="radio" aria-checked={value === id} className="d4-dz-chip" onClick={() => onChange(id)}>
+              <Icon aria-hidden="true" />
+              {DASHBOARD_CHART_TYPE_LABELS[id]}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
   return (
     <div
       role="radiogroup"

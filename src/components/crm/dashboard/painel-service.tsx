@@ -86,7 +86,7 @@ import {
   textMatchesQuery,
 } from "@/features/dashboard-v2/format";
 import { DASHBOARD_HELP_TEXT } from "@/features/dashboard-v2/help-texts";
-import { analyzeOutliers, outlierNote } from "@/features/dashboard-v2/outlier-axis";
+import { analyzeOutliers, dayLabelBR, outlierNote } from "@/features/dashboard-v2/outlier-axis";
 import { withClock, type DashboardClock } from "@/features/dashboard-v2/clock-label";
 import {
   AGORA_GRID_CLASS,
@@ -404,7 +404,7 @@ function ServiceVolume({
   }
   const chartData = v.byDay.map((d) => ({
     ...d,
-    label: d.date.slice(5),
+    label: d4 ? dayLabelBR(d.date) : d.date.slice(5),
   }));
   if (d4) return <D4ServiceVolume volume={v} chartData={chartData} />;
   return (
@@ -623,6 +623,7 @@ function clippedValueLabel(outliers: ReadonlySet<number>, cap: number, active: b
  */
 function VolumeDayChart({ chartData, d4 = false }: { chartData: VolumeDay[]; d4?: boolean }) {
   const [fullScale, setFullScale] = useState(false);
+  const finishedColor = d4 ? "var(--d4-dz-c3, var(--color-success))" : "var(--color-success)";
   const analysis = useMemo(
     () => analyzeOutliers([chartData.map((d) => d.started), chartData.map((d) => d.finished)]),
     [chartData],
@@ -660,11 +661,11 @@ function VolumeDayChart({ chartData, d4 = false }: { chartData: VolumeDay[]; d4?
               ))}
               <LabelList dataKey="started" content={valueLabel} />
             </Bar>
-            <Bar dataKey="finished" name="Finalizadas" fill="var(--color-success)" radius={[4, 4, 0, 0]}>
+            <Bar dataKey="finished" name="Finalizadas" fill={finishedColor} radius={[4, 4, 0, 0]}>
               {chartData.map((d) => (
                 <Cell
                   key={`${d.date}-f`}
-                  fill="var(--color-success)"
+                  fill={finishedColor}
                   fillOpacity={d.incomplete ? 0.45 : 1}
                 />
               ))}
@@ -677,7 +678,7 @@ function VolumeDayChart({ chartData, d4 = false }: { chartData: VolumeDay[]; d4?
         <D4DashLegend
           items={[
             { label: "Iniciadas", color: "var(--color-primary)" },
-            { label: "Finalizadas", color: "var(--color-success)" },
+            { label: "Finalizadas", color: finishedColor },
           ]}
         />
       ) : null}
@@ -875,7 +876,7 @@ function MsDayChart({
   const [table, setTable] = useD4TableView();
   const hasData = points.some((p) => p.ms != null && p.ms > 0);
   const chartData = points.map((p) => ({
-    label: p.date.slice(5),
+    label: d4 ? dayLabelBR(p.date) : p.date.slice(5),
     minutes: msToMinutes(p.ms),
     incomplete: p.incomplete,
   }));
@@ -896,7 +897,7 @@ function MsDayChart({
           columns={[{ label: "Dia" }, { label: "Tempo médio", num: true }]}
           rows={points.map((p) => ({
             key: p.date,
-            cells: [p.date.slice(5), formatDurationMs(p.ms)],
+            cells: [dayLabelBR(p.date), formatDurationMs(p.ms)],
           }))}
         />
       ) : !hasData ? (
@@ -960,7 +961,7 @@ function DailySeriesChart({
   const d4 = useUiD4Active();
   const [table, setTable] = useD4TableView();
   const chartData = points.map((p) => ({
-    label: p.date.slice(5),
+    label: d4 ? dayLabelBR(p.date) : p.date.slice(5),
     incomplete: p.incomplete,
     ...p.values,
   }));
@@ -984,7 +985,7 @@ function DailySeriesChart({
           columns={[{ label: "Dia" }, ...series.map((s) => ({ label: s.label, num: true }))]}
           rows={points.map((p) => ({
             key: p.date,
-            cells: [p.date.slice(5), ...series.map((s) => fmt(p.values[s.key] ?? 0))],
+            cells: [dayLabelBR(p.date), ...series.map((s) => fmt(p.values[s.key] ?? 0))],
           }))}
         />
       ) : empty || !hasValue ? (

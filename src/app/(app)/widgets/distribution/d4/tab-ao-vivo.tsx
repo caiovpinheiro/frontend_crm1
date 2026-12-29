@@ -36,19 +36,22 @@ import { BLOCK_REASON_LABELS, type DistributionResponsibleDto } from "@/features
 import { colorForQueueDepartment, pendingToQueueItem } from "@/lib/distribution-data";
 
 import {
-  CrmBadge,
   DeptTag,
   PersonAvatar,
   QueueBar,
   StatusBadge,
+  crmText,
   displayName,
   num,
   waitLabel,
 } from "./dist-parts";
+import { QueueActionsPending, QueueRowActions } from "./queue-actions";
 import type { DistTabContext } from "./tabs";
 import { useNow } from "./use-now";
 
 const WAIT_DANGER_MIN = 30;
+/** Metade do limite já chama atenção, como no protótipo. */
+const WAIT_WARNING_MIN = WAIT_DANGER_MIN / 2;
 
 const clock = (ms: number) =>
   new Date(ms).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -268,8 +271,9 @@ function QueueCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number;
           Aguardando distribuição
         </h2>
         {total !== undefined ? <span className="d4-count">{num(total)}</span> : null}
+        {items.length > 0 ? <QueueActionsPending /> : null}
         <div className="d4-scard-acts">
-          <button type="button" className="d4-btn" aria-disabled={!canRetry} onClick={doRetry}>
+          <button type="button" className="d4-btn d4-btn-field" aria-disabled={!canRetry} onClick={doRetry}>
             <IconRefresh aria-hidden />
             <span>{retry.isPending ? "Reprocessando…" : "Reprocessar agora"}</span>
           </button>
@@ -313,7 +317,7 @@ function QueueCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number;
           <ul className="d4-dist-queue" aria-label="Fila de espera">
             {items.map(({ p, q }) => {
               const href = inboxConversationHref(p.number, p.id, "entrada");
-              const danger = q.waitingMin >= WAIT_DANGER_MIN;
+              const tone = q.waitingMin >= WAIT_DANGER_MIN ? "danger" : q.waitingMin >= WAIT_WARNING_MIN ? "warning" : "neutral";
               return (
                 <li key={p.id} className="d4-dist-qi">
                   <D4Avatar name={q.contact} size="sm" srLabel={false} />
@@ -330,12 +334,16 @@ function QueueCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number;
                       {q.phone ? <span className="d4-meta">{q.phone}</span> : null}
                     </div>
                     <p className="d4-meta">
-                      {q.reason}
+                      {q.reason.replace(/ · \d+x$/, "")}
+                      {p.attempts > 0 ? ` · ${num(p.attempts)} ${p.attempts === 1 ? "tentativa" : "tentativas"}` : ""}
                     </p>
                   </div>
-                  <D4Badge tone={danger ? "danger" : "neutral"} icon={<IconClock aria-hidden />}>
-                    Esperando {waitLabel(q.waitingMin)}
-                  </D4Badge>
+                  <div className="d4-dist-qend">
+                    <D4Badge tone={tone} icon={<IconClock aria-hidden />}>
+                      Esperando {waitLabel(q.waitingMin)}
+                    </D4Badge>
+                    <QueueRowActions p={p} q={q} />
+                  </div>
                 </li>
               );
             })}
@@ -380,7 +388,7 @@ function LoadRow({
       <PersonAvatar r={r} />
       <div className="d4-dist-ldn">
         <strong>{name}</strong>
-        <span className="d4-meta">{r.type ?? r.email ?? ""}</span>
+        <span className="d4-meta">{[r.type ?? r.email, crmText(r, now)].filter(Boolean).join(" · ")}</span>
       </div>
       <span className="d4-dist-ldq">
         <QueueBar count={r.queueCount} limit={r.queueLimit} />
@@ -390,7 +398,6 @@ function LoadRow({
       </span>
       <span className="d4-dist-lds">
         <StatusBadge r={r} />
-        <CrmBadge r={r} now={now} />
       </span>
       {ctx.canManage ? (
         <button type="button" className="d4-btn" data-variant="icon" aria-label={`Editar ${name}`} onClick={() => onEdit(r)}>

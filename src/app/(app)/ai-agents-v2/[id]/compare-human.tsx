@@ -51,6 +51,7 @@ import {
   dateTime,
   isHit,
   money,
+  moneyD4,
   noteTone,
   pct,
   postReplay,
@@ -156,7 +157,7 @@ function RerunPanel({ agentId, run, onStarted }: { agentId: string; run: Run; on
       <RerunD4
         config={config}
         onConfig={setConfig}
-        estimate={estimate.data ? `${points} ${points === 1 ? "ponto" : "pontos"} · ~${money(estimate.data.estimatedCostUsd)}` : null}
+        estimate={estimate.data ? `${points} ${points === 1 ? "ponto" : "pontos"} · ~${moneyD4(estimate.data.estimatedCostUsd)}` : null}
         busy={start.isPending}
         disabled={start.isPending || points === 0}
         error={start.isError ? (start.error as Error)?.message : null}

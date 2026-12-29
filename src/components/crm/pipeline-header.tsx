@@ -13,7 +13,10 @@ import {
   IconCircleCheck,
   IconCircleX,
   IconGridDots,
+  IconLayoutKanban,
+  IconList,
   IconPlus,
+  IconRoute,
 } from "@tabler/icons-react"
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 
@@ -30,6 +33,9 @@ const VIEW_OPTIONS = [
   { key: "flow" as const, label: "Flow", icon: MessagesSquare },
   { key: "list" as const, label: "Lista", icon: List },
 ]
+
+/** Nova interface (D4): os ícones do protótipo (layout-kanban, route, list). */
+const VIEW_ICONS_D4 = { kanban: IconLayoutKanban, flow: IconRoute, list: IconList }
 
 interface PipelineHeaderProps {
   activeTab?: TabId
@@ -60,8 +66,9 @@ interface PipelineHeaderProps {
    */
   searchSlot?: React.ReactNode
   /**
-   * Só D4: busca global "Buscar ou ir para… ⌘K" (`<D4Cmdk />`) na linha do cabeçalho,
-   * antes da busca da tela (protótipo da Lista, #/pipeline/list). A clássica ignora.
+   * Só D4: busca global "Buscar ou ir para… ⌘K" (`<D4Cmdk />`) junto dos botões, antes de
+   * "Novo negócio" (protótipo, pipeHead): a caixa na Lista, a lupa no Kanban e no Flow
+   * (cabeçalho de uma linha; no celular some, a busca global fica na barra de cima).
    */
   globalSearch?: React.ReactNode
   /**
@@ -227,7 +234,6 @@ export function PipelineHeader({
         className={cn("d4-pipe-head", activeView === "list" && "d4-pipe-list")}
         title="Pipeline"
         accessory={titleAccessory}
-        globalSearch={globalSearch}
         center={center}
         period={
           <>
@@ -237,7 +243,9 @@ export function PipelineHeader({
         }
         modes={
           <div className="d4-seg d4-pipe-views" role="group" aria-label="Visão do funil" data-tour="pipeline-views">
-            {VIEW_OPTIONS.map(({ key, label, icon: Icon }) => (
+            {VIEW_OPTIONS.map(({ key, label }) => {
+              const Icon = VIEW_ICONS_D4[key]
+              return (
               <D4Tip key={key} label={label}>
                 <button
                   type="button"
@@ -249,13 +257,15 @@ export function PipelineHeader({
                   <span>{label}</span>
                 </button>
               </D4Tip>
-            ))}
+              )
+            })}
           </div>
         }
-        // Protótipo (pipeHead): "Novo negócio" e, por último, o ⋯.
+        // Protótipo (pipeHead): busca global, "Novo negócio" e, por último, o ⋯.
         primary={
-          onNewDeal || menuSlot ? (
+          onNewDeal || menuSlot || globalSearch ? (
             <>
+              {globalSearch}
               {onNewDeal ? (
                 <D4Tip label="Novo negócio">
                   <button type="button" className="d4-btn d4-btn-primary d4-pipe-new" onClick={onNewDeal}>

@@ -148,42 +148,36 @@ test("barra lateral: \"Cliente respondeu\" no contador da Inbox, só na D4", asy
   expect(pageErrors).toEqual([]);
 });
 
-test("barra lateral: \"Mais\" abre os outros destinos por clique e por teclado, só na D4", async ({ page, ui, pageErrors }) => {
-  // Trilho do protótipo (variação A): os destinos fora dos sete (Bwipo Keeps,
-  // Campanhas…) ficam nos blocos do painel "Mais".
+test("barra lateral híbrida: grupo \"Aplicativos\" abre por clique e por teclado, só na D4", async ({ page, ui, pageErrors }) => {
   await page.goto("/activities");
   const nav = page.getByRole("navigation", { name: "Navegação principal" });
+  const grupo = nav.getByRole("button", { name: /^Aplicativos/ });
   if (ui === "d4") {
-    const mais = nav.getByRole("button", { name: "Mais", exact: true });
-    const painel = page.getByRole("dialog", { name: "Mais" });
-    const keeps = painel.getByRole("link", { name: /^Bwipo Keeps/ });
-    await expect(mais).toHaveAttribute("aria-expanded", "false");
-    await expect(mais).not.toHaveAttribute("data-active", "");
-    // Clique abre; Esc fecha e devolve o foco ao botão.
-    await mais.click();
-    await expect(mais).toHaveAttribute("aria-expanded", "true");
-    await expect(keeps).toBeVisible();
+    await expect(grupo).toHaveAttribute("aria-expanded", "false");
+    await expect(nav.getByRole("button", { name: "Mais", exact: true })).toHaveCount(0);
+    // Clique abre; Esc fecha e devolve o foco ao ícone do grupo.
+    await grupo.click();
+    await expect(grupo).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByRole("menuitem", { name: /^Bwipo Keeps/ })).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(painel).toHaveCount(0);
-    await expect(mais).toHaveAttribute("aria-expanded", "false");
-    await expect(mais).toBeFocused();
-    // Teclado: Enter abre e Espaço também.
+    await expect(grupo).toHaveAttribute("aria-expanded", "false");
+    await expect(grupo).toBeFocused();
+    // Teclado: Enter abre e → também.
     await page.keyboard.press("Enter");
-    await expect(mais).toHaveAttribute("aria-expanded", "true");
+    await expect(grupo).toHaveAttribute("aria-expanded", "true");
     await page.keyboard.press("Escape");
-    await expect(mais).toHaveAttribute("aria-expanded", "false");
-    await expect(mais).toBeFocused();
-    await page.keyboard.press("Space");
-    await expect(mais).toHaveAttribute("aria-expanded", "true");
-    // Escolher um destino navega, fecha o painel e acende o "Mais".
-    await keeps.click();
+    await expect(grupo).toHaveAttribute("aria-expanded", "false");
+    await expect(grupo).toBeFocused();
+    await page.keyboard.press("ArrowRight");
+    await expect(grupo).toHaveAttribute("aria-expanded", "true");
+    // Escolher um destino navega e acende o grupo.
+    await page.getByRole("menuitem", { name: /^Bwipo Keeps/ }).click();
     await expect(page).toHaveURL(/\/bwipo-keeps/);
-    await expect(painel).toHaveCount(0);
-    await expect(mais).toHaveAttribute("aria-expanded", "false");
-    await expect(mais).toHaveAttribute("data-active", "");
+    await expect(grupo).toHaveAttribute("aria-expanded", "false");
+    await expect(grupo).toHaveAttribute("data-active", "");
   } else {
+    await expect(grupo).toHaveCount(0);
     await expect(nav.locator(".d4-rail-item")).toHaveCount(0);
-    await expect(page.locator(".d4-navpop")).toHaveCount(0);
   }
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
@@ -226,21 +220,18 @@ test("barra lateral: \"Compacta\" no menu da conta sobrevive ao recarregar, só 
   expect(pageErrors).toEqual([]);
 });
 
-test("barra lateral: entrar direto em /campaigns acende \"Mais\", só na D4", async ({ page, ui, pageErrors }) => {
+test("barra lateral: entrar direto em /campaigns acende \"Automação\", só na D4", async ({ page, ui, pageErrors }) => {
   await page.goto("/campaigns");
   const nav = page.getByRole("navigation", { name: "Navegação principal" });
+  const grupo = nav.getByRole("button", { name: /^Automação/ });
   if (ui === "d4") {
-    const mais = nav.getByRole("button", { name: "Mais", exact: true });
-    // Campanhas não é um dos sete destinos do trilho: acende o "Mais" (protótipo markNav).
-    await expect(mais).toHaveAttribute("data-active", "");
-    await expect(nav.locator('[aria-current="page"]')).toHaveCount(0);
+    await expect(grupo).toHaveAttribute("data-active", "");
     // Aberto, o destino atual é o único marcado.
-    await mais.click();
-    const painel = page.getByRole("dialog", { name: "Mais" });
-    await expect(painel.getByRole("link", { name: /^Campanhas/ })).toHaveAttribute("aria-current", "page");
-    await expect(painel.locator('[aria-current="page"]')).toHaveCount(1);
+    await grupo.click();
+    await expect(page.getByRole("menuitem", { name: /^Campanhas/ })).toHaveAttribute("aria-current", "page");
+    await expect(page.locator('[role="menu"] [aria-current="page"]')).toHaveCount(1);
   } else {
-    await expect(nav.locator(".d4-rail-item")).toHaveCount(0);
+    await expect(grupo).toHaveCount(0);
   }
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);

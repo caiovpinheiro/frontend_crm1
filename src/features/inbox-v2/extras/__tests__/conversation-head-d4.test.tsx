@@ -10,6 +10,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
+  denied: "",
   toggle: vi.fn(),
   users: [{ id: "u1", name: "Thiago Souza", email: "t@x", imageUrl: null, type: "HUMAN" }],
 }));
@@ -19,7 +20,8 @@ vi.mock("next-auth/react", () => ({
 }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("@/components/auth/require-permission", () => ({
-  RequirePermission: ({ children }: { children: ReactNode }) => <>{children}</>,
+  RequirePermission: ({ permission, children }: { permission: string; children: ReactNode }) =>
+    h.denied === permission ? null : <>{children}</>,
 }));
 vi.mock("@/features/inbox-v2/hooks", () => ({
   useTeamUsers: (open: boolean) => ({ data: open ? h.users : [], isLoading: false }),
@@ -120,7 +122,7 @@ describe("ConversationActionsMenu variant d4", () => {
     fireEvent.click(trigger);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     const menu = screen.getByRole("menu", { name: "Ações da conversa" });
-    expect(menu.className).toContain("d4-menu");
+    expect(menu.closest(".d4-menu")).toBeTruthy();
     // itens desabilitados (ex.: "Devolver à IA" sem agente de IA) ficam fora do foco
     const items = screen
       .getAllByRole("menuitem")
@@ -154,6 +156,72 @@ describe("ConversationActionsMenu variant d4", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: "Transferir conversa" }));
     expect(onTransfer).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("Encerrar vem primeiro, na ordem do protótipo, e a assinatura fica fora do menu", () => {
+    const onToggleResolve = vi.fn();
+    render(
+      withQuery(
+        <ConversationActionsMenu
+          conversationId="c1"
+          isResolved={false}
+          variant="d4"
+          onToggleResolve={onToggleResolve}
+          onOpenFavorites={() => {}}
+          onTransfer={() => {}}
+          d4Footer={<div data-testid="sig">Assinatura</div>}
+        />,
+      ),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Mais ações da conversa" }));
+    const menu = screen.getByRole("menu", { name: "Ações da conversa" });
+    expect(screen.getAllByRole("menuitem").map((el) => el.querySelector("span > span")?.textContent ?? el.textContent)).toEqual([
+      "Encerrar conversa",
+      "Ocultar eventos",
+      "Copiar link da conversa",
+      "Enviar para o Bwipo Chat",
+      "Mensagens favoritas",
+      "Distribuir para departamento",
+      "Devolver à IA",
+      "Transferir conversa",
+      "Buscar na conversa",
+    ]);
+    expect(menu.contains(screen.getByTestId("sig"))).toBe(false);
+    expect(menu.querySelector('[role="radio"]')).toBeNull();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Encerrar conversa" }));
+    expect(onToggleResolve).toHaveBeenCalledTimes(1);
+  });
+
+  it("Buscar na conversa do ⋯ abre a busca e fecha o menu", () => {
+    const onSearch = vi.fn();
+    render(withQuery(<ConversationActionsMenu conversationId="c1" isResolved={false} variant="d4" onSearchInConversation={onSearch} />));
+    fireEvent.click(screen.getByRole("button", { name: "Mais ações da conversa" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Buscar na conversa" }));
+    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("Encerrar do ⋯ e do cabeçalho pedem a mesma permissão", () => {
+    h.denied = "conversation:resolve";
+    render(
+      withQuery(
+        <>
+          <ConversationResolveButton variant="d4" conversationId="c1" isResolved={false} />
+          <ConversationActionsMenu conversationId="c1" isResolved={false} variant="d4" onToggleResolve={vi.fn()} />
+        </>,
+      ),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Mais ações da conversa" }));
+    expect(screen.getAllByRole("menuitem").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Encerrar/)).toBeNull();
+    h.denied = "";
+  });
+
+  it("o pedido do ⋯ faz o mesmo que clicar em Encerrar", () => {
+    const { rerender } = render(<ConversationResolveButton conversationId="c1" variant="d4" openRequest={0} />);
+    expect(h.toggle).not.toHaveBeenCalled();
+    rerender(<ConversationResolveButton conversationId="c1" variant="d4" openRequest={1} />);
+    expect(h.toggle).toHaveBeenCalledTimes(1);
   });
 
   it("conversa encerrada não oferece Transferir", () => {

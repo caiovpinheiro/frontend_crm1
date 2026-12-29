@@ -19,6 +19,13 @@ describe("catálogo de modelos na tela", () => {
     expect(modelPriceLabel({ id: "x", name: "X" })).toBe("");
   });
 
+  it("na nova interface o preço sempre mostra os centavos; a clássica fica igual", () => {
+    const m = { id: "m", name: "M", inputPer1M: 0.4, outputPer1M: 1.6, priceSource: "builtin" as const };
+    expect(modelPriceLabel(m, true)).toBe("US$ 0,40 / 1,60");
+    expect(modelPriceLabel(m)).toBe("US$ 0,40 / 1,6");
+    expect(modelPriceLabel({ ...m, outputPer1M: 10 }, true)).toBe("US$ 0,40 / 10,00");
+  });
+
   it("aviso de custo só quando o preço não é o de tabela", () => {
     expect(modelCostNotice({ id: "a", name: "A", priceSource: "builtin" })).toBe("");
     expect(modelCostNotice(undefined)).toBe("");

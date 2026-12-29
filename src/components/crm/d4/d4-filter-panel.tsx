@@ -65,6 +65,8 @@ export interface D4FilterPanelProps {
   stacked?: boolean
   /** Só `stacked`: campo de busca do alto. */
   search?: { value: string; onChange: (value: string) => void; placeholder?: string; label?: string }
+  /** Quantos filtros estão ativos aparece no subtítulo (no lugar de `description`) e sai do rodapé. */
+  countInSubtitle?: boolean
   dialogRef?: Ref<HTMLDialogElement>
   children: ReactNode
 }
@@ -92,6 +94,7 @@ export function D4FilterPanel({
   criteriaFoot,
   windowed = false,
   search,
+  countInSubtitle = false,
   dialogRef,
   children,
 }: D4FilterPanelProps) {
@@ -104,7 +107,11 @@ export function D4FilterPanel({
           {title}
           {count > 0 ? <span className="d4-count" aria-hidden="true">{count}</span> : null}
         </DialogTitle>
-        {description ? <DialogDescription>{description}</DialogDescription> : null}
+        {countInSubtitle ? (
+          <DialogDescription role="status">{filterCountLabel(count)}</DialogDescription>
+        ) : description ? (
+          <DialogDescription>{description}</DialogDescription>
+        ) : null}
       </DialogHeader>
       <DialogClose />
       {stacked && search ? (
@@ -146,7 +153,7 @@ export function D4FilterPanel({
               </span>
             ) : null}
           </p>
-        ) : (
+        ) : countInSubtitle ? null : (
           <p role="status" className="d4-fp-status">{filterCountLabel(count)}</p>
         )}
         {funnelFoot ? null : extraFooter}
@@ -185,15 +192,21 @@ export function D4FilterPanel({
 /** Um grupo de filtro em cartão. `count` > 0 pinta o cartão; `onClear` põe "Limpar" no canto enquanto ativo. */
 export function D4FilterCard({
   title,
+  badge,
   hint,
   icon,
+  plain = false,
   count = 0,
   onClear,
   children,
 }: {
   title: string
+  /** Selo ao lado do título (ex.: `D4PendingBadge`). */
+  badge?: ReactNode
   hint?: string
   icon?: ReactNode
+  /** Sem caixa: só o título e as escolhas (protótipo: Contatos `.fl-set`, Dashboard `.dz-fg`). */
+  plain?: boolean
   count?: number
   onClear?: () => void
   children: ReactNode
@@ -205,13 +218,20 @@ export function D4FilterCard({
       tabIndex={-1}
       aria-labelledby={id}
       aria-describedby={hint ? `${id}-h` : undefined}
-      className="d4-fp-card"
+      className={cn("d4-fp-card", plain && "d4-fp-plain")}
       data-on={count > 0 ? "true" : undefined}
     >
       <div className="d4-fp-card-h">
         {icon ? <span className="d4-fp-ic" aria-hidden="true">{icon}</span> : null}
         <div className="d4-fp-card-t">
-          <h3 id={id}>{title}</h3>
+          {badge ? (
+            <div className="d4-fp-card-tl">
+              <h3 id={id}>{title}</h3>
+              {badge}
+            </div>
+          ) : (
+            <h3 id={id}>{title}</h3>
+          )}
           {hint ? <p id={`${id}-h`}>{hint}</p> : null}
         </div>
         {onClear && count > 0 ? (

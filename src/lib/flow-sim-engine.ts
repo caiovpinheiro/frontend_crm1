@@ -105,18 +105,22 @@ export function emptySimState(): SimState {
   return { events: [], wait: "done", currentId: null, title: "Simulação" }
 }
 
+/** `d4`: avisos com os textos da nova interface (protótipo d4-fx.js `simStep`). Os caminhos não mudam. */
 export function startFlowSimulation(
   nodes: Node<FlowNodeData>[],
   edges: Edge[],
+  d4 = false,
 ): SimState {
   const trigger = nodes.find((n) => n.id === TRIGGER_NODE_ID)
   const first = trigger ? resolveSimTarget(trigger, "next", edges) : nodes.find((n) => n.id !== TRIGGER_NODE_ID)?.id
   const events: SimEvent[] = []
   const triggerType = typeof trigger?.data.triggerType === "string" ? trigger.data.triggerType : ""
-  if (triggerType === "message_received" || triggerType === "conversation_created") {
+  if (d4 && trigger) {
+    events.push({ id: eid("sys"), kind: "system", text: `Gatilho · ${trigger.data.title || "Início do fluxo"}` })
+  } else if (triggerType === "message_received" || triggerType === "conversation_created") {
     events.push({ id: eid("sys"), kind: "system", text: "Cliente iniciou a conversa" })
   }
-  return walkSimulation(first, nodes, edges, events)
+  return walkSimulation(first, nodes, edges, events, d4)
 }
 
 export function continueFlowSimulation(
@@ -124,8 +128,9 @@ export function continueFlowSimulation(
   nodes: Node<FlowNodeData>[],
   edges: Edge[],
   events: SimEvent[],
+  d4 = false,
 ): SimState {
-  return walkSimulation(fromId, nodes, edges, events)
+  return walkSimulation(fromId, nodes, edges, events, d4)
 }
 
 function walkSimulation(
@@ -133,6 +138,7 @@ function walkSimulation(
   nodes: Node<FlowNodeData>[],
   edges: Edge[],
   seed: SimEvent[],
+  d4: boolean,
 ): SimState {
   const byId = new Map(nodes.map((n) => [n.id, n]))
   const visits = new Map<string, number>()
@@ -143,7 +149,7 @@ function walkSimulation(
     const seen = (visits.get(id) ?? 0) + 1
     visits.set(id, seen)
     if (seen > 6) {
-      events.push({ id: eid("sys"), kind: "system", text: "Simulação parou — loop no fluxo" })
+      events.push({ id: eid("sys"), kind: "system", text: d4 ? "A simulação parou: o fluxo voltou ao mesmo passo várias vezes" : "Simulação parou — loop no fluxo" })
       return { events, wait: "done", currentId: id, title: "Loop" }
     }
 
@@ -214,7 +220,7 @@ function walkSimulation(
       events.push({
         id: eid("sys"),
         kind: "system",
-        text: summarizeStepConfig(stepType, cfg) || title,
+        text: d4 ? title : summarizeStepConfig(stepType, cfg) || title,
       })
       return { events, wait: "branch", currentId: id, title }
     }

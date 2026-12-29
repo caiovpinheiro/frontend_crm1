@@ -37,6 +37,8 @@
 .ui-d4 .d4-ch-row-t > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 0.9375rem / 1.25rem var(--font-sans); }
 .ui-d4 .d4-ch-meta { display: flex; align-items: center; gap: 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--d-type-meta); color: var(--muted-foreground); }
 .ui-d4 .d4-ch-meta > svg { width: 14px; height: 14px; flex: none; }
+.ui-d4 .d4-ch-prev > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-ch-prev[data-unread] { color: var(--foreground); font-weight: 500; }
 .ui-d4 .d4-ch-meta[data-typing] { color: var(--primary-text, var(--primary)); font-style: italic; }
 /* ⋯ da linha (Fixar, Arquivar, Silenciar): aparece no passar do mouse e no foco, sobre o contador */
 .ui-d4 .d4-ch-more { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); opacity: 0; transition: opacity var(--d-motion, 160ms) var(--d-ease, ease); }
@@ -377,6 +379,8 @@
 /* "Mais emojis" (EmojiPicker completo): busca, abas de categoria e a grade de 44px */
 .ui-d4 .d4-chat-emo-all { display: flex; flex-direction: column; gap: 10px; width: min(332px, calc(100vw - 56px)); }
 .ui-d4 .d4-chat-emo-find { width: auto; height: 40px; }
+/* no painel em coluna, o `flex: 1 1 0` da busca no celular achatava o campo */
+.ui-d4 .d4-chat-emo-all > .d4-chat-emo-find { flex: none; }
 .ui-d4 .d4-chat-emo-find > svg { width: 18px; height: 18px; }
 .ui-d4 .d4-chat-emo-find > input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--foreground); font: inherit; outline: 0; }
 .ui-d4 .d4-chat-emo-find > input::placeholder { color: var(--muted-foreground); opacity: 1; }

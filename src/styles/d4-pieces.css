@@ -83,7 +83,10 @@
 .ui-d4 .d4-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--control-h-sm); padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); white-space: nowrap; cursor: pointer; min-width: 0; }
 .ui-d4 .d4-btn:hover { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
-.ui-d4 .d4-btn:disabled { cursor: default; }
+/* desligado (protótipo `.btn:disabled, .btn[aria-disabled="true"]`) */
+.ui-d4 .d4-btn:disabled, .ui-d4 .d4-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-btn.d4-btn-field { background: var(--d-field); box-shadow: none; } /* botão comum dentro de cartão: cinza, como o btn-secondary do protótipo */
+.ui-d4 .d4-btn.d4-btn-field:hover { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-btn > svg { width: 16px; height: 16px; flex: none; }
 .ui-d4 .d4-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-btn[data-variant="ghost"] { background: transparent; box-shadow: none; }
@@ -188,6 +191,13 @@
 .ui-d4 .d4-page-title { margin: 0; font: var(--d-type-page); letter-spacing: var(--d-tracking-display); color: var(--foreground); }
 .ui-d4 .d4-btn-primary { height: var(--control-h-md); padding: 0 18px; background: var(--primary); color: var(--primary-foreground); box-shadow: none; font-weight: 600; }
 .ui-d4 .d4-btn-primary:hover { background: color-mix(in oklab, var(--primary) 88%, black); }
+/* Botões de ação (primário e perigo): no clique duplo o botão desliga, o segundo clique cai no fundo e selecionaria
+   o texto dele, que some na cor de seleção. Só estes: o texto das linhas clicáveis continua podendo ser copiado. */
+.ui-d4 .d4-btn-primary,
+.ui-d4 .d4-btn[data-variant="primary"],
+.ui-d4 .d4-btn[data-variant="danger"],
+.ui-d4 [data-d4-variant="primary"],
+.ui-d4 [data-d4-variant="danger"] { -webkit-user-select: none; user-select: none; }
 .ui-d4 .d4-seg { display: inline-flex; align-items: center; gap: 2px; height: var(--control-h-md); padding: 3px; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); }
 .ui-d4 .d4-seg-item { display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted-foreground); font: 500 0.8125rem/1.125rem var(--font-sans); white-space: nowrap; cursor: pointer; }
 .ui-d4 .d4-seg-item > svg { width: 16px; height: 16px; flex: none; }
@@ -251,6 +261,8 @@
 .ui-d4 .d4-hero-own button, .ui-d4 .d4-hero-own button > span { border-color: transparent; border-radius: var(--radius-pill); background: var(--d4-hero-fg); color: var(--d4-hero); box-shadow: var(--elev-1); }
 .ui-d4 .d4-hero-own button .truncate { color: var(--d4-hero); }
 .ui-d4 .d4-hero-own button:hover { background: color-mix(in oklab, var(--d4-hero) 8%, var(--d4-hero-fg)); }
+/* no escuro, o fundo de mouse em cima do botão comum apagava o nome dentro da pílula clara */
+.ui-d4 .d4-hero-own button > .d4-btn:hover { background: color-mix(in oklab, var(--d4-hero) 8%, var(--d4-hero-fg)); }
 .ui-d4 .d4-hero-val { margin: 0; font: var(--d-type-body); }
 .ui-d4 .d4-hero-val strong { color: var(--d4-hero-fg); font-weight: 600; font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-hero-progress { display: flex; gap: 4px; margin: 0; padding: 6px 0; list-style: none; }
@@ -293,6 +305,8 @@
 .ui-d4 [data-d4-part="tab"] > svg { width: 16px; height: 16px; }
 .ui-d4 [data-d4-part="tab"] > span { min-width: 20px; padding: 0 6px; border-radius: var(--radius-pill); background: var(--ctl-bg); color: var(--muted-foreground); font: 600 0.6875rem/1.125rem var(--font-sans); text-align: center; }
 .ui-d4 [data-d4-part="tab"][data-d4-active] > span { background: var(--primary); color: var(--primary-foreground); }
+/* não lidas na aba Conversa do negócio: o contador comum (protótipo `.count`), igual com a aba ligada ou não */
+.ui-d4 [data-d4-part="tab"] > .d4-count { min-width: 22px; background: var(--primary); color: var(--primary-foreground); font: 600 0.75rem/0.75rem var(--font-sans); }
 
 .ui-d4 [data-d4-part="side-tab"] { min-height: 40px; border: 0; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--muted-foreground); font: 500 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 [data-d4-part="side-tab"]:hover { background: var(--ctl-bg-hover); color: var(--foreground); }
@@ -555,6 +569,9 @@
   .ui-d4 .d4-pipe-views > .d4-seg-item > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 899px) { .ui-d4 .d4-pipe-head .d4-lst-sv { display: none; } }
+/* celular: a busca global fica na barra de cima, sem uma segunda lupa no cabeçalho do funil; no tablet em pé a lupa
+   zerava o campo de busca, e fica de fora */
+@media (max-width: 899px) { .ui-d4 .d4-pipe-head .d4-ph-do > .d4-btn[aria-keyshortcuts] { display: none; } }
 @media (max-width: 1359px) {
   .ui-d4 .d4-pipe-head .d4-psum { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
@@ -662,7 +679,14 @@
 .ui-d4 .d4-pop-h { margin: 0; padding: 8px 10px 6px; color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); }
 .ui-d4 .d4-pop-none { margin: 0; padding: 4px 10px 10px; }
 .ui-d4 .d4-pop-ck { cursor: pointer; }
-.ui-d4 .d4-pop-ck > input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--primary); }
+/* protótipo: linha com ✓ à direita quando ligada (a caixa de marcar fica só para teclado e leitor de tela) */
+.ui-d4 .d4-pop-ck { position: relative; }
+.ui-d4 .d4-pop-ck > svg { width: 16px; height: 16px; margin-left: auto; color: var(--foreground); }
+.ui-d4 .d4-pop-ck:has(> input:checked) { background: var(--d-selected); }
+.ui-d4 .d4-pop-ck:has(> input:focus-visible) { background: var(--ctl-bg-hover); outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-pop-ck[data-off] { color: var(--muted-foreground); cursor: default; }
+.ui-d4 .d4-pop-ck[data-off]:hover { background: transparent; }
+.ui-d4 .d4-pop-ck > .d4-badge { margin-left: auto; }
 
 /* Menu "/" (janela Respostas rápidas do protótipo) no computador: acima do campo de mensagem,
    sem escurecer a conversa; até 666 de altura como a janela do protótipo, a lista rola por dentro. */
@@ -953,6 +977,13 @@
 .ui-d4 .d4-ix-own > svg, .ui-d4 .d4-ix-resolve > svg, .ui-d4 .d4-ix-side > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-ix-cmenu { position: absolute; top: calc(100% + 8px); right: 0; z-index: var(--z-popover, 50); }
 .ui-d4 .d4-ix-cmenu-sub { position: absolute; top: 0; right: calc(100% + 4px); z-index: 1; max-height: 240px; overflow-y: auto; }
+.ui-d4 .d4-ix-cmenu-dept { position: relative; }
+.ui-d4 .d4-ix-cmenu-dept > .d4-menu-item { white-space: nowrap; }
+.ui-d4 .d4-menu-item > .d4-ix-cmenu-go { width: 16px; height: 16px; margin-left: auto; }
+/* celular: não há espaço ao lado; a lista de departamentos abre dentro do próprio menu */
+/* celular baixo: o menu rola em vez de passar do fim da tela (71 px = onde ele começa) */
+@media (max-width: 760px) { .ui-d4 .d4-ix-cmenu { max-height: calc(100dvh - 83px); overflow-y: auto; } }
+@media (max-width: 760px) { .ui-d4 .d4-ix-cmenu-sub { position: static; max-width: none; padding: 0 0 0 32px; box-shadow: none; } }
 .ui-d4 .d4-ix-find { flex: none; padding: 0 6px; }
 @container d4conv (max-width: 640px) {
   .ui-d4 .d4-ix-own .d4-ix-own-n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -1037,6 +1068,18 @@
 .ui-d4 .d4-cp-row { display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
 .ui-d4 .d4-cp-field { display: flex; align-items: flex-end; flex: 1; min-width: 0; min-height: 48px; padding: 1px 4px; border: 1px solid transparent; border-radius: 24px; background: var(--d-card-bg); box-shadow: var(--d-card-shadow); }
 .ui-d4 .d4-cp-field:focus-within { outline: var(--focus-ring-width) solid color-mix(in oklab, var(--focus-ring-color) 55%, transparent); outline-offset: 0; }
+/* O contorno de foco e a sombra ficam por fora do campo, e o campo encosta no fim da página. No protótipo só a
+   página (.page, com a margem) recorta; aqui quem recorta é a .v2-screen, então os contêineres de dentro não recortam. */
+.ui-d4 .d4-ix-page, .ui-d4 [data-d4-part="sbody"]:has(> .d4-ix-page),
+.ui-d4 .d4-ix[data-aside="true"] > :nth-child(3), .ui-d4 .d4-ix[data-aside="true"] > :nth-child(3) > aside:has(> .d4-ficha),
+.ui-d4 .d4-dws-c > div:has(> .d4-ix-conv),
+.ui-d4 .d4-fl-host[data-fl-deal], .ui-d4 .d4-fl-host[data-fl-deal] > div:has(> div > .d4-fl-main),
+.ui-d4 .d4-fl-host[data-fl-deal] .d4-fl-main, .ui-d4 .d4-fl-host[data-fl-deal] .d4-fl-chat { overflow: visible; }
+@media (min-width: 768px) {
+  /* Flow: o painel fechado espera fora da grade, à direita; na horizontal o recorte continua. */
+  .ui-d4 .d4-fl-host[data-fl-deal], .ui-d4 .d4-fl-host[data-fl-deal] > div:has(> div > .d4-fl-main),
+  .ui-d4 .d4-fl-host[data-fl-deal] .d4-fl-main { overflow-x: clip; }
+}
 .ui-d4 .d4-cp-row[data-mode="note"] .d4-cp-field { background: var(--note-bg); border-color: var(--note-border); box-shadow: none; }
 /* ferramentas do campo: botões redondos de 44 px, sem fundo, cor apagada */
 .ui-d4 .d4-cp-field > button, .ui-d4 .d4-cp-field > div > button, .ui-d4 .d4-cp-field > div > span > button { display: inline-grid; place-items: center; width: 44px; height: 44px; min-width: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; box-shadow: none; color: var(--muted-foreground); flex: none; cursor: pointer; }
@@ -1153,7 +1196,13 @@
 @media (hover: none) { .ui-d4 .d4-bub-react-btn { opacity: 1; pointer-events: auto; } }
 .ui-d4 .d4-msg-menu { z-index: 100; width: 232px; max-width: calc(100vw - 16px); padding: 6px; }
 .ui-d4 .d4-msg-menu-wide { width: 296px; }
+.ui-d4 .d4-msg-emos { padding: 4px 0; }
+.ui-d4 .d4-msg-emos > .d4-chat-emo-all { width: auto; }
+@media (max-width: 760px) { .ui-d4 .d4-msg-emos .d4-search > input { font-size: 1rem; } }
 .ui-d4 .d4-msg-quick { display: flex; align-items: center; justify-content: space-between; gap: 2px; padding: 2px 2px 6px; margin-bottom: 4px; border-bottom: 1px solid var(--d-divider); }
+/* painel aberto: rápidas, categorias e emojis nas mesmas 6 colunas de 44px (a barra de rolagem não tira espaço da grade) */
+.ui-d4 .d4-msg-menu-wide > .d4-msg-quick { display: grid; grid-template-columns: repeat(6, 44px); justify-items: center; gap: 4px; padding-inline: 0; }
+.ui-d4 .d4-msg-emos .d4-chat-emo-grid[data-kind="all"] { grid-template-columns: repeat(6, 44px); scrollbar-width: none; }
 .ui-d4 .d4-msg-emo { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: transparent; font-size: 1.125rem; cursor: pointer; }
 .ui-d4 .d4-msg-emo:hover { background: var(--d-field-hover); }
 .ui-d4 .d4-msg-emo:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
@@ -1179,6 +1228,11 @@
 .ui-d4 .d4-xfer-list .d4-own-ck { width: 16px; height: 16px; margin-left: auto; color: var(--muted-foreground); }
 .ui-d4 .d4-xfer-scope { border-top: 1px solid var(--d-divider); padding-top: 8px; }
 .ui-d4 .d4-xfer-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 8px 2px 2px; border-top: 1px solid var(--d-divider); }
+/* a janela mora dentro do cabeçalho da conversa: sem isto os dois botões herdam o fundo cinza de `.d4-ix-head .d4-btn` */
+.ui-d4 .d4-ix-head .d4-xfer-foot > .d4-btn { height: var(--control-h-md); background: transparent; }
+.ui-d4 .d4-ix-head .d4-xfer-foot > .d4-btn:hover { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-ix-head .d4-xfer-foot > .d4-btn-primary { background: var(--primary); }
+.ui-d4 .d4-ix-head .d4-xfer-foot > .d4-btn-primary:hover { background: color-mix(in oklab, var(--primary) 88%, black); }
 
 /* ═══ Inbox — painel do negócio à direita (d4-b.js ixDealAside: .aside.b-ix-aside + .b-dhero) ═══ */
 .ui-d4 [data-d4-part="cas-in"] { gap: 14px; padding: 20px; border: 0; border-radius: 28px; background: var(--d-card-bg); box-shadow: var(--d-card-shadow); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -1243,8 +1297,10 @@
 .ui-d4 .d4-dws-title { margin: 0; font: 700 1.375rem/1.875rem var(--font-sans); color: var(--foreground); overflow-wrap: anywhere; }
 .ui-d4 .d4-dws-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; font: 400 0.875rem/1.25rem var(--font-sans); color: var(--muted-foreground); }
 .ui-d4 .d4-dws-acts { display: flex; flex: none; align-items: center; gap: 8px; margin-top: 8px; }
-.ui-d4 .d4-dws-more button { width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--ctl-shadow); color: var(--foreground); }
+.ui-d4 .d4-dws-more button { display: inline-grid; place-items: center; padding: 0; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--ctl-shadow); color: var(--foreground); }
 .ui-d4 .d4-dws-more button:hover { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-dws-more button > .d4-btn { width: 100%; height: 100%; overflow: visible; }
+.ui-d4 .d4-dws-more button > .d4-btn > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-dws-grid { column-gap: 2px; } /* + alça de 16 px = vão de 20 px (protótipo .b-dws-grid) */
 .ui-d4 .d4-dws-side { gap: 14px; padding: 20px; border: 0; border-radius: 28px; background: var(--card); box-shadow: var(--d-card-shadow); backdrop-filter: none; }
 .ui-d4 .d4-dws-side > div { padding: 0; }
@@ -1338,6 +1394,11 @@
 .ui-d4 .d4-dl > [data-d4-part="list-row"] > :not(.d4-dl-hit) input,
 .ui-d4 .d4-dl > [data-d4-part="list-row"] > :not(.d4-dl-hit) label { pointer-events: auto; }
 .ui-d4 .d4-dl-check { display: flex; align-items: center; }
+/* caixa do protótipo (`.check` nativo): 20 px, canto quase reto e borda cinza que se vê sobre o cartão.
+   Lista do funil, Contatos e Empresas; com área de toque o quadrado é o `span` de dentro, sem ela é o próprio botão */
+.ui-d4 .d4-dl [role="checkbox"], .ui-d4 .d4-scr-under [role="checkbox"] { width: 20px; height: 20px; }
+.ui-d4 .d4-dl [role="checkbox"] > span, .ui-d4 .d4-scr-under [role="checkbox"] > span, .ui-d4 .d4-scr-under [role="checkbox"]:not(:has(> span)) { width: 20px; height: 20px; border-radius: 3px; color: var(--primary-foreground); }
+.ui-d4 .d4-dl [role="checkbox"][aria-checked="false"] > span, .ui-d4 .d4-scr-under [role="checkbox"][aria-checked="false"] > span, .ui-d4 .d4-scr-under [role="checkbox"][aria-checked="false"]:not(:has(> span)) { border-color: var(--muted-foreground); background: Field; color: transparent; }
 .ui-d4 .d4-dl [data-d4-col="actions"] { display: flex; justify-content: center; }
 /* toque: área de 44 px nas pílulas e no "⋯" (o desenho continua o mesmo; o botão externo é transparente) */
 @media (max-width: 760px), (pointer: coarse) {
@@ -1554,10 +1615,15 @@
 .ui-d4 .d4-stbl tbody tr[data-d4-off] .d4-scell { opacity: 0.6; }
 /* Chave liga/desliga (protótipo `sw()`): trilho de 36 × 20 com o botão que corre. */
 .ui-d4 .d4-swl { display: inline-flex; align-items: center; gap: 8px; }
-.ui-d4 .d4-sw { position: relative; flex: none; width: 36px; height: 20px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--muted-foreground); cursor: pointer; transition: background-color 160ms ease; }
-.ui-d4 .d4-sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--card); box-shadow: var(--elev-1); transition: transform 160ms ease; }
+/* Interruptor do protótipo (.switch): um só tamanho, 46 × 28. */
+.ui-d4 .d4-sw { position: relative; flex: none; width: 46px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--border-control-hover); cursor: pointer; transition: background-color 160ms ease; }
+.ui-d4 .d4-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--card); box-shadow: var(--elev-1); transition: transform 160ms ease; }
 .ui-d4 .d4-sw[aria-checked="true"] { background: var(--primary); }
-.ui-d4 .d4-sw[aria-checked="true"]::after { transform: translateX(16px); }
+.ui-d4 .d4-sw[aria-checked="true"]::after { transform: translateX(18px); }
+/* O interruptor compartilhado com a clássica (SwitchGlass), na mesma medida. */
+.ui-d4 [data-d4-part="gsw"] { width: 46px; height: 28px; }
+.ui-d4 [data-d4-part="gsw"] > span { width: 22px; height: 22px; translate: 3px 0; background: var(--card); box-shadow: var(--elev-1); }
+.ui-d4 [data-d4-part="gsw"][aria-checked="true"] > span { translate: 21px 0; }
 .ui-d4 .d4-sw:disabled { cursor: default; opacity: 0.55; }
 .ui-d4 .d4-sw:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .ui-d4 .d4-sw, .ui-d4 .d4-sw::after { transition: none; } }
@@ -1626,7 +1692,7 @@
    (abre a edição) e e-mail; função na escolha da D4; telefonia na chave. */
 .ui-d4 .d4-team-user { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ui-d4 .d4-team-who { display: grid; gap: 2px; min-width: 0; }
-.ui-d4 .d4-team-name { min-width: 0; padding: 0; border: 0; background: transparent; color: var(--foreground); font: var(--d-type-label); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-team-name { min-width: 0; padding: 0; border: 0; background: transparent; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 button.d4-team-name { cursor: pointer; }
 .ui-d4 .d4-team-name:is(button):hover { text-decoration: underline; text-underline-offset: 2px; }
 .ui-d4 .d4-team-name:is(button):focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; border-radius: 4px; }
@@ -1747,6 +1813,13 @@
 @media (max-width: 767px) {
   .ui-d4 .d4-kpi-value { font-size: 1.25rem; line-height: 1.75rem; }
 }
+/* Nos cartões do Dashboard o valor nunca corta: em cartão estreito (barra lateral expandida a 1280 px) a letra diminui
+   até o número caber. `--d4-kpi-ch` é a quantidade de caracteres (D4Kpi). */
+.ui-d4 .d4-dz-kpi-grid > .d4-kpi { container-type: inline-size; }
+.ui-d4 .d4-dz-kpi-grid > .d4-kpi > .d4-kpi-value:not([data-text]) { font-size: min(1.375rem, 100cqi / (var(--d4-kpi-ch, 8) * 0.58)); }
+@media (max-width: 767px) {
+  .ui-d4 .d4-dz-kpi-grid > .d4-kpi > .d4-kpi-value:not([data-text]) { font-size: min(1.25rem, 100cqi / (var(--d4-kpi-ch, 8) * 0.58)); }
+}
 /* Menu ⋯ (Exportar/Importar dashboard): botão de controle, não o círculo azul. */
 .ui-d4 .d4-dz-more > button { width: var(--d-control); height: var(--d-control); background: var(--ctl-bg); color: var(--foreground); box-shadow: var(--ctl-shadow); }
 .ui-d4 .d4-dz-more > button:hover { background: var(--ctl-bg-hover); opacity: 1; }
@@ -1762,6 +1835,8 @@
   .ui-d4 .d4-dz-head .d4-ph-id > .d4-sr { position: static; width: auto; height: auto; margin: 2px 0 0; overflow: hidden; clip: auto; clip-path: none; color: var(--muted-foreground); font: var(--d-type-body); text-overflow: ellipsis; white-space: nowrap; }
   .ui-d4 .d4-dz-head .d4-ph-id { min-height: 0; }
   .ui-d4 .d4-dz-head .d4-ph-do { order: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 8px; }
+  .ui-d4 .d4-dz-head .d4-ph-do:has(> .d4-dz-org[aria-pressed="true"]) { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org[aria-pressed="true"] { background: var(--d-selected); color: var(--foreground); }
   .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn[data-variant="icon"] { display: none; } /* a lupa global fica no topo do celular */
   .ui-d4 .d4-dz-head .d4-ph-do > .d4-tip-hold:has(> .d4-btn[data-variant="icon"]) { display: none; }
   .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org, .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-add { position: static; width: auto; height: 48px; padding: 0 16px; }
@@ -1770,6 +1845,7 @@
   .ui-d4 .d4-dz-head .d4-ph-find { order: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .ui-d4 .d4-dz-head .d4-ph-search, .ui-d4 .d4-dz-head .d4-ph-search > div, .ui-d4 .d4-dz-head .d4-sfb { display: contents; }
   .ui-d4 .d4-dz-head .d4-ph-find .d4-search { grid-column: 1 / -1; }
+  .ui-d4 .d4-dz-head .d4-ph-find .d4-search > input { font-size: 1rem; }
   .ui-d4 .d4-dz-head .d4-ph-find .d4-fbtn { position: relative; width: auto; padding: 0 16px; }
   .ui-d4 .d4-dz-head .d4-ph-find .d4-fbtn > span:not(.d4-count) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .ui-d4 .d4-dz-head .d4-ph-modes { order: 4; overflow: visible; }
@@ -1920,6 +1996,8 @@
 .ui-d4 .d4-dz-evo-d[data-dir="up"] { color: var(--status-success-fg); }
 .ui-d4 .d4-dz-evo-d[data-dir="down"] { color: var(--status-danger-fg); }
 .ui-d4 .d4-dz-evo-sum > .d4-dz-evo-tot { grid-column: 1 / -1; border: 1px solid var(--d-divider); background: transparent; }
+/* o texto só para o leitor de tela fica preso à tabela; solto, ele alargava a página no celular */
+.ui-d4 .d4-dz-tw { position: relative; }
 .ui-d4 .d4-dz-tbl th { padding: 4px 16px; font: 500 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 .d4-dz-tbl tbody th { height: 64px; padding: 8px 16px; border-top: 1px solid var(--d-divider); border-radius: 16px 0 0 16px; background: var(--d-work); color: var(--foreground); font: 500 0.875rem/1.25rem var(--font-sans); white-space: nowrap; }
 .ui-d4 .d4-dz-tbl tbody td { height: 64px; padding: 8px 16px; background: var(--d-work); font-variant-numeric: tabular-nums; }
@@ -1975,6 +2053,11 @@
 .ui-d4 .d4-dz-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .ui-d4 .d4-dz-chip { height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: transparent; color: var(--muted-foreground); font: var(--d-type-label); cursor: pointer; }
 .ui-d4 .d4-dz-chip:hover { color: var(--foreground); }
+/* Etiquetas do painel de filtros do Dashboard (dz-opt do protótipo): contorno, sem sombra, 32px */
+.ui-d4 .d4-dz-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.ui-d4 .d4-dz-opts .d4-fp-pill { position: relative; height: 32px; min-height: 32px; padding: 0 12px; border: 1px solid var(--border); background: transparent; box-shadow: none; color: var(--muted-foreground); font: var(--d-type-label); }
+.ui-d4 .d4-dz-opts .d4-fp-pill[aria-pressed="true"] { padding: 0 12px; border-color: transparent; outline: 0; background: var(--d-tile); color: var(--d-tile-fg); font-weight: 600; }
+.ui-d4 .d4-dz-opts .d4-fp-pill:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-dz-chip[aria-pressed="true"] { border-color: transparent; background: var(--d-tile); color: var(--d-tile-fg); font-weight: 600; }
 /* Mapa de calor: o invólucro focável rola; o da grade não. */
 .ui-d4 .d4-dz-heat { min-width: 0; overflow-x: auto; border-radius: 8px; }
@@ -1998,6 +2081,9 @@
 }
 @media (max-width: 760px), (pointer: coarse) {
   .ui-d4 .d4-dz-chip, .ui-d4 .d4-dz-th { min-height: 44px; }
+  /* desenho de 32px, toque de 44px */
+  .ui-d4 .d4-dz-opts { gap: 12px 6px; }
+  .ui-d4 .d4-dz-opts .d4-fp-pill::before { content: ""; position: absolute; inset: -7px -1px; }
 }
 /* ── Dashboard › Atendimentos, parte E: equipe e tabulações (protótipo wDeptHour…wTabLog) ── */
 .ui-d4 .d4-kpi-value[data-text] { white-space: normal; overflow-wrap: anywhere; font: 600 1.0625rem/1.5rem var(--font-sans); letter-spacing: 0; }
@@ -2194,7 +2280,7 @@
 .ui-d4 .d4-ct-fld:focus-within .d4-ct-copy { opacity: 1; }
 
 /* Negócios e Conversas: linhas do card (protótipo .row dentro de .card) */
-.ui-d4 .d4-ct-list { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-ct-rows { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0; padding: 0; list-style: none; }
 .ui-d4 .d4-ct-row { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 64px; padding: 10px; border-radius: 16px; color: inherit; text-decoration: none; }
 .ui-d4 .d4-ct-row:hover { background: var(--d-chrome-hover); }
 .ui-d4 .d4-ct-row:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
@@ -2352,6 +2438,12 @@
 .ui-d4 .d4-tk-link { color: var(--primary-text); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
 .ui-d4 .d4-tk-link:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; border-radius: 4px; }
 .ui-d4 .d4-tk-end { display: flex; align-items: center; gap: 8px; }
+.ui-d4 .d4-tk-type[data-tc] { --d4-tc: var(--tag-azul); background: color-mix(in oklab, var(--d4-tc) 16%, var(--card)); color: var(--foreground); }
+.ui-d4 .d4-tk-type[data-tc="reuniao"] { --d4-tc: var(--tag-magenta); }
+.ui-d4 .d4-tk-type[data-tc="email"] { --d4-tc: var(--tag-ceu); }
+.ui-d4 .d4-tk-type[data-tc="tarefa"] { --d4-tc: var(--tag-ambar); }
+.ui-d4 .d4-tk-type[data-tc="evento"] { --d4-tc: var(--tag-rosa); }
+.ui-d4 .d4-tk-type[data-tc="whatsapp"] { --d4-tc: var(--tag-verde); }
 .ui-d4 .d4-tk-tile { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--d-tile); color: var(--d-tile-fg); }
 .ui-d4 .d4-tk-tile > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-tk-dept { max-width: 120px; overflow: hidden; color: var(--muted-foreground); font: var(--d-type-meta); text-overflow: ellipsis; white-space: nowrap; }
@@ -2532,6 +2624,7 @@
   .ui-d4 .d4-tk-today { height: 44px; }
   .ui-d4 .d4-tk-fopts > .d4-tchip { height: 44px; }
   .ui-d4 .d4-tk-fsearch { height: 44px; }
+  .ui-d4 .d4-tk-fsearch > input { font-size: 1rem; }
 }
 /* Tarefas: alvos de 44px no toque sem mudar o desenho (mesmo recurso da ficha do contato) */
 @media (max-width: 760px), (pointer: coarse) {
@@ -2567,75 +2660,93 @@
 @media (max-width: 1100px) { .ui-d4 .d4-ix-cmdk { flex-basis: 200px; width: auto; } }
 @media (max-width: 760px) { .ui-d4 .d4-ix-cmdk { display: none; } }
 
-/* ═══ Barra lateral do computador (protótipo variação A: d4-dl.css l.157-233, d4.html l.492-528) ═══
-   Trilho desenhado com 72px (220 expandido). A coluna reservada (--nav-rail-w, globals-v2.css)
-   tem 12px a mais, que somam ao vão até o conteúdo (x = 96, como no protótipo). Só o miolo rola. */
-.ui-d4 .d4-rail { --d4-panel: oklch(0.24 0.06 268); --d4-panel-fg: oklch(0.96 0.006 262); --d4-panel-muted: oklch(0.72 0.03 262); --d4-panel-hover: color-mix(in oklab, var(--d4-panel-fg) 8%, var(--d4-panel)); width: 72px; gap: 6px; padding: 14px 0 56px; border-radius: 0 24px 24px 0; background: var(--d4-panel); color: var(--d4-panel-fg); box-shadow: 0 20px 25px -5px color-mix(in oklab, var(--d4-panel) 20%, transparent), 0 8px 10px -6px color-mix(in oklab, var(--d4-panel) 20%, transparent); }
-.ui-d4 .d4-rail.d4-rail-open { width: 220px; padding: 20px 10px 56px; border-radius: 0 32px 32px 0; }
-.ui-d4 [data-d4-rail-brand] { display: flex; flex: none; align-items: center; margin: 0 0 8px; }
-.ui-d4 .d4-rail-open > [data-d4-rail-brand] { align-self: center; }
+/* ═══ Barra lateral do computador ═══
+   Três zonas: operação diária (com rótulo), grupos (ícone + submenu) e rodapé
+   fixo. Só o miolo rola. Largura em globals-v2.css (--nav-rail-w). */
+.ui-d4 .d4-rail { zoom: var(--d4-rail-scale, 1); gap: 0; padding: 14px 0 12px; border-radius: 0 24px 24px 0; background: var(--d4-rail-bg); }
+.ui-d4 .d4-rail.d4-rail-open { padding-inline: 0; }
+.ui-d4 [data-d4-rail-brand] { display: flex; flex: none; align-items: center; margin-bottom: 14px; }
 .ui-d4 [data-d4-rail-brand] .rounded-xl { border-radius: 12px; }
-.ui-d4 .d4-rail-org { display: none; }
+.ui-d4 .d4-rail-open > [data-d4-rail-brand] { gap: 20px; margin-inline: 20px 12px; }
+.ui-d4 .d4-rail-org { min-width: 0; overflow: hidden; color: var(--nav-text-hover); font: 600 0.875rem/1.25rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
 /* Logo enviado: em círculo, um fio para dentro. Emblema redondo sobre fundo branco não deixa canto à mostra. */
 .ui-d4 .d4-rail-logo { clip-path: circle(47%); }
 .ui-d4 .d4-rail-mark { display: grid; width: 100%; height: 100%; place-items: center; border-radius: 12px; background: var(--primary); color: var(--primary-foreground); font: 700 1rem/1 var(--font-sans); }
-/* Seta do logo: 20 × 20, anel de 3px da cor do trilho */
-.ui-d4 .d4-rail [data-d4-rail-toggle] { right: -8px; bottom: -5px; width: 20px; height: 20px; background: var(--primary); color: var(--primary-foreground); box-shadow: 0 0 0 3px var(--d4-panel); }
+.ui-d4 .d4-rail [data-d4-rail-toggle] { right: -12px; bottom: -8px; width: 24px; height: 24px; box-shadow: 0 0 0 2px var(--color-sidebar); }
+.ui-d4 .d4-rail-open [data-d4-rail-toggle] { right: auto; left: 24px; }
 .ui-d4 .d4-rail [data-d4-rail-toggle] > svg { width: 12px; height: 12px; }
 /* Área de clique maior para fora; por dentro fica o logo, que abre outro menu. */
-.ui-d4 [data-d4-rail-toggle]::after { content: ""; position: absolute; inset: 0 -8px -8px 0; }
+.ui-d4 [data-d4-rail-toggle]::after { content: ""; position: absolute; inset: -5px -8px -8px -5px; }
 /* Miolo: rola sozinho e esmaece na borda que tem mais itens. */
-.ui-d4 .d4-rail [data-d4-rail-list] { --d4-fade-t: 0px; --d4-fade-b: 0px; gap: 0; padding-block: 0; scrollbar-gutter: auto; scroll-padding-block: 28px; }
+.ui-d4 .d4-rail [data-d4-rail-list] { --d4-fade-t: 0px; --d4-fade-b: 0px; align-items: stretch; gap: 0; padding-block: 4px; scrollbar-gutter: auto; scroll-padding-block: 28px; }
 .ui-d4 [data-d4-rail-list][data-more-top] { --d4-fade-t: 24px; }
 .ui-d4 [data-d4-rail-list][data-more-bottom] { --d4-fade-b: 24px; }
 .ui-d4 [data-d4-rail-list][data-more-top], .ui-d4 [data-d4-rail-list][data-more-bottom] { mask-image: linear-gradient(to bottom, transparent, #000 var(--d4-fade-t), #000 calc(100% - var(--d4-fade-b)), transparent); }
-.ui-d4 .d4-rail-zone { display: flex; flex: none; flex-direction: column; align-items: center; gap: 6px; }
-.ui-d4 .d4-rail-open .d4-rail-zone { align-items: stretch; }
-/* Item: pílula 44 × 28 com o ícone e rótulo 11/14 embaixo (68 × 49) */
-.ui-d4 .d4-rail-item { position: relative; display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 68px; padding: 2px 0; border: 0; border-radius: 14px; background: transparent; color: var(--d4-panel-muted); font: 500 0.6875rem/0.875rem var(--font-sans); text-align: center; text-decoration: none; cursor: pointer; }
-.ui-d4 .d4-rail-item:hover, .ui-d4 .d4-rail-item[aria-expanded="true"], .ui-d4 .d4-rail-item[data-active] { color: var(--d4-panel-fg); }
-.ui-d4 .d4-rail-item[data-active] { font-weight: 600; }
-.ui-d4 .d4-rail-ic { position: relative; display: grid; flex: none; place-items: center; width: 44px; height: 28px; border-radius: var(--radius-pill); color: var(--d4-rail-ic, inherit); }
-.ui-d4 .d4-rail-ic > svg { width: 20px; height: 20px; }
-.ui-d4 .d4-rail-item:hover > .d4-rail-ic, .ui-d4 .d4-rail-item[aria-expanded="true"] > .d4-rail-ic { background: var(--d4-panel-hover); }
-.ui-d4 .d4-rail-item[data-active] > .d4-rail-ic { background: var(--primary); color: var(--primary-foreground); box-shadow: 0 4px 10px -4px color-mix(in oklab, var(--primary) 55%, transparent); }
-.ui-d4 .d4-rail-ic > .d4-count, .ui-d4 .d4-rail-bell > .d4-count { position: absolute; top: -4px; right: -7px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 0.625rem; outline: 2px solid var(--d4-panel); }
-.ui-d4 .d4-rail-dot { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); outline: 2px solid var(--d4-panel); }
-.ui-d4 .d4-rail-label { max-width: 100%; }
+.ui-d4 .d4-rail-zone { display: flex; flex: none; flex-direction: column; gap: 4px; padding-inline: 8px; }
+.ui-d4 .d4-rail-zone + .d4-rail-zone::before, .ui-d4 [data-d4-rail-foot]::before { content: ""; flex: none; align-self: center; width: calc(100% - 16px); height: 1px; margin-block: 8px; background: var(--nav-border); }
+.ui-d4 .d4-rail-h { margin: 4px 0 0; padding-inline: 12px; color: var(--nav-text-muted); font: 500 0.75rem/1.25rem var(--font-sans); }
+.ui-d4 .d4-rail-open .d4-rail-zone { gap: 2px; padding-inline: 10px; }
+/* Entre grupos, menos vão: a lista mostra até Bwipo Keeps a 1440 x 900. */
+.ui-d4 .d4-rail-open .d4-rail-zone + .d4-rail-zone::before { margin-block: 3px; }
+.ui-d4 .d4-rail-open .d4-rail-h { margin-top: 0; line-height: 1.125rem; }
+.ui-d4 .d4-rail-open [data-d4-rail-list][data-more-bottom] { --d4-fade-b: 16px; }
+/* Item */
+.ui-d4 .d4-rail-item { position: relative; display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 100%; min-height: 44px; padding: 0 2px; border: 0; border-radius: 14px; background: transparent; color: var(--nav-text-muted); font: 500 0.6875rem/0.875rem var(--font-sans); text-align: center; text-decoration: none; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
+.ui-d4 .d4-rail-item[data-layout="label"] { min-height: 56px; }
+.ui-d4 .d4-rail-item[data-layout="row"] { flex-direction: row; justify-content: flex-start; gap: 12px; padding-inline: 12px; font: 500 0.875rem/1.25rem var(--font-sans); text-align: left; }
+.ui-d4 .d4-rail-item:hover, .ui-d4 .d4-rail-item[aria-expanded="true"] { background: var(--color-sidebar-accent); color: var(--nav-text-hover); }
+.ui-d4 .d4-rail-item[data-active] { background: color-mix(in oklab, var(--color-sidebar-primary) 24%, transparent); color: var(--nav-text-hover); font-weight: 600; }
+/* Indicador elétrico, encostado na borda da barra. */
+.ui-d4 .d4-rail-item[data-active]::before { content: ""; position: absolute; top: 10px; bottom: 10px; left: -8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--color-sidebar-primary); }
+.ui-d4 .d4-rail-open .d4-rail-item[data-active]::before { left: -10px; }
 /* Anel claro: o azul do foco some sobre o azul do item ativo. */
-.ui-d4 .d4-rail-item:focus-visible, .ui-d4 .d4-rail-bell:focus-visible, .ui-d4 [data-d4-rail-me]:focus-visible, .ui-d4 .d4-rail [data-d4-rail-toggle]:focus-visible { outline: 2px solid var(--d4-panel-fg); outline-offset: 2px; }
+.ui-d4 .d4-rail-item:focus-visible, .ui-d4 [data-d4-rail-me]:focus-visible, .ui-d4 .d4-rail [data-d4-rail-toggle]:focus-visible { outline: calc(2px / var(--d4-rail-scale, 1)) solid var(--nav-text-hover); outline-offset: -2px; }
 .ui-d4 .d4-rail-item:disabled { opacity: 0.45; cursor: default; }
-/* Compacta (variação D): só ícone, 48 × 48 */
-.ui-d4 .d4-rail-item[data-layout="icon"] { width: 48px; gap: 0; padding: 0; }
-.ui-d4 .d4-rail-item[data-layout="icon"] > .d4-rail-ic { width: 48px; height: 48px; border-radius: 16px; }
+.ui-d4 .d4-rail-ic { position: relative; display: grid; flex: none; place-items: center; width: 24px; height: 24px; color: var(--d4-rail-ic, inherit); }
+.ui-d4 .d4-rail-ic > .d4-count { position: absolute; top: -7px; left: 16px; min-width: 16px; height: 16px; padding: 0 4px; font-size: 0.625rem; outline: 2px solid var(--color-sidebar); }
+.ui-d4 .d4-rail-dot { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); outline: 2px solid var(--color-sidebar); }
+.ui-d4 .d4-rail-label { max-width: 100%; }
 .ui-d4 .d4-rail-item[data-layout="icon"] > .d4-rail-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* Expandida: linha 200 × 44 (ícone 20 + rótulo 13/20), ativo azul cheio */
-.ui-d4 .d4-rail-item[data-layout="row"] { flex-direction: row; justify-content: flex-start; gap: 12px; width: 100%; height: 44px; padding: 0 12px; border-radius: 16px; font: 500 0.8125rem/1.25rem var(--font-sans); text-align: left; }
-.ui-d4 .d4-rail-item[data-layout="row"] > .d4-rail-ic, .ui-d4 .d4-rail-item[data-layout="row"]:hover > .d4-rail-ic, .ui-d4 .d4-rail-item[data-layout="row"][data-active] > .d4-rail-ic { position: static; width: 20px; height: 20px; background: transparent; box-shadow: none; color: inherit; }
-.ui-d4 .d4-rail-item[data-layout="row"]:hover, .ui-d4 .d4-rail-item[data-layout="row"][aria-expanded="true"] { background: var(--d4-panel-hover); }
-.ui-d4 .d4-rail-item[data-layout="row"][data-active] { background: var(--primary); color: var(--primary-foreground); font-weight: 500; box-shadow: 0 10px 15px -3px color-mix(in oklab, var(--primary) 30%, transparent); }
 .ui-d4 .d4-rail-item[data-layout="row"] > .d4-rail-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ui-d4 .d4-rail-item[data-layout="row"] .d4-count, .ui-d4 .d4-rail-item[data-layout="row"] .d4-rail-dot, .ui-d4 .d4-rail-bell[data-layout="row"] > .d4-count { top: 50%; right: 12px; min-width: 20px; height: 20px; padding: 0 6px; font-size: 0.75rem; outline: 0; transform: translateY(-50%); }
-.ui-d4 .d4-rail-item[data-layout="row"] .d4-rail-dot { min-width: 0; width: 8px; height: 8px; padding: 0; }
-.ui-d4 .d4-rail-item[data-layout="row"]:has(.d4-count) > .d4-rail-label { padding-right: 28px; }
-/* Rodapé: sino 44 × 32 e avatar 32 (protótipo .rail-foot) */
-.ui-d4 .d4-rail [data-d4-rail-foot] { gap: 10px; margin-top: auto; padding: 12px 0 0; }
-.ui-d4 .d4-rail-open [data-d4-rail-foot] { gap: 6px; padding-inline: 0; }
-.ui-d4 .d4-rail-status { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.ui-d4 .d4-rail-status:empty { display: none; }
+/* Na linha, o contador vai para o fim dela. */
+.ui-d4 .d4-rail-item[data-layout="row"] > .d4-rail-ic { position: static; }
+.ui-d4 .d4-rail-item[data-layout="row"] .d4-count, .ui-d4 .d4-rail-item[data-layout="row"] .d4-rail-dot { top: 50%; right: 12px; left: auto; outline: 0; transform: translateY(-50%); }
+.ui-d4 .d4-rail-item[data-layout="row"]:has(.d4-count), .ui-d4 .d4-rail-item[data-layout="row"]:has(.d4-rail-dot) { padding-right: 44px; }
+/* Seta de que abre submenu. */
+.ui-d4 .d4-rail-more { position: absolute; top: 50%; right: 6px; opacity: 0.6; transform: translateY(-50%); }
+.ui-d4 .d4-rail-compact .d4-rail-more { right: 1px; }
+/* Rodapé fixo */
+.ui-d4 .d4-rail [data-d4-rail-foot] { gap: 4px; padding-inline: 8px; }
+.ui-d4 .d4-rail-open [data-d4-rail-foot] { gap: 2px; padding-inline: 10px; }
+/* Expandida: o sino divide a linha com Configurações e a lista fica com o mesmo espaço de antes dele. */
+.ui-d4 .d4-rail-cfg { display: flex; align-items: center; gap: 4px; width: 100%; }
+.ui-d4 .d4-rail-cfg > [data-layout="row"] { flex: 1 1 0; width: auto; min-width: 0; }
+.ui-d4 .d4-rail-open .d4-rail-cfg > [data-layout="icon"] { width: 44px; }
+.ui-d4 .d4-rail-status { display: flex; width: 100%; flex-direction: column; align-items: center; gap: 4px; }
 .ui-d4 .d4-rail-open .d4-rail-status { flex-direction: row; }
-.ui-d4 .d4-rail-bell { position: relative; display: grid; flex: none; place-items: center; width: 44px; height: 32px; padding: 0; border: 0; border-radius: var(--radius-pill); background: var(--d4-panel-hover); color: var(--d4-panel-fg); cursor: pointer; }
-.ui-d4 .d4-rail-bell > svg { width: 18px; height: 18px; }
-.ui-d4 .d4-rail-bell[data-layout="row"] { display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 12px; border-radius: 16px; background: transparent; font: 500 0.8125rem/1.25rem var(--font-sans); text-align: left; }
-.ui-d4 .d4-rail-bell[data-layout="row"] > svg { width: 20px; height: 20px; }
-.ui-d4 .d4-rail-bell[data-layout="row"]:hover { background: var(--d4-panel-hover); }
-.ui-d4 [data-d4-rail-me] { position: relative; display: grid; flex: none; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
-.ui-d4 [data-d4-rail-me] .d4-avatar { width: 32px; height: 32px; font-size: 0.75rem; }
-.ui-d4 .d4-rail-open [data-d4-rail-me] { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; height: 52px; padding: 0 12px; border-radius: 16px; text-align: left; }
-.ui-d4 .d4-rail-open [data-d4-rail-me]:hover { background: var(--d4-panel-hover); }
+.ui-d4 .d4-rail-open .d4-rail-status > .d4-rail-item { flex: 1 1 0; width: auto; min-width: 0; }
+.ui-d4 .d4-rail-open .d4-rail-status button { min-width: 44px; min-height: 44px; }
+.ui-d4 [data-d4-rail-me] { position: relative; display: grid; flex: none; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.ui-d4 [data-d4-rail-me] .d4-avatar { width: 36px; height: 36px; font-size: 0.8125rem; }
+.ui-d4 .d4-rail-open [data-d4-rail-me] { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; padding-inline: 6px; border-radius: 14px; text-align: left; }
+.ui-d4 .d4-rail-open [data-d4-rail-me]:hover { background: var(--color-sidebar-accent); }
 .ui-d4 .d4-rail-me-txt { display: grid; min-width: 0; }
-.ui-d4 .d4-rail-me-txt > strong { overflow: hidden; color: var(--d4-panel-fg); font: 600 0.8125rem/1.125rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
-.ui-d4 .d4-rail-me-txt > span { color: var(--d4-panel-muted); font: 400 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-rail-me-txt > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-rail-me-txt > strong { color: var(--nav-text-hover); font: 600 0.8125rem/1.125rem var(--font-sans); }
+.ui-d4 .d4-rail-me-txt > span { color: var(--nav-text-muted); font: 400 0.6875rem/1rem var(--font-sans); }
+/* Submenu do grupo (sobre .d4-menu) */
+.ui-d4 .d4-rail-menu { width: 300px; max-height: var(--radix-dropdown-menu-content-available-height); overflow-y: auto; z-index: var(--z-popover); outline: none; transition: opacity 160ms ease, transform 160ms ease; }
+.ui-d4 .d4-rail-menu-h { padding: 6px 10px 4px; color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); }
+.ui-d4 .d4-rail-menu .d4-menu-item { min-height: 52px; outline: none; text-decoration: none; }
+.ui-d4 .d4-rail-menu .d4-menu-item[data-highlighted] { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-rail-menu .d4-menu-item[data-highlighted]:focus-visible { box-shadow: inset 0 0 0 2px var(--focus-ring-color); }
+.ui-d4 .d4-rail-menu .d4-menu-item[aria-current] { background: var(--d-chrome-active-bg); color: var(--d-chrome-active-fg); }
+.ui-d4 .d4-rail-menu .d4-menu-item[aria-current] > svg, .ui-d4 .d4-rail-menu .d4-menu-item[aria-current] .d4-menu-d { color: inherit; }
+.ui-d4 .d4-rail-menu .d4-menu-item > .d4-menu-t { flex: 1; }
+.ui-d4 .d4-rail-menu .d4-rail-dot { position: static; outline: 0; }
+@starting-style {
+  .ui-d4 .d4-rail-menu { opacity: 0; transform: translateX(-4px); }
+}
 /* Modo da barra, no painel da conta (linha abaixo do tema) */
 .ui-d4 .d4-rail-mode { display: grid; gap: 6px; padding: 6px 10px 8px; }
 .ui-d4 .d4-rail-mode-h { color: var(--muted-foreground); font: 500 0.75rem/1rem var(--font-sans); }
@@ -2645,17 +2756,22 @@
 .ui-d4 .d4-rail-mode-opts > button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); }
 .ui-d4 .d4-rail-mode-opts > button:disabled { opacity: 0.45; cursor: default; }
 /* Telas baixas (notebook com zoom): tudo mais junto antes de rolar. */
-@media (max-height: 720px) {
-  .ui-d4 .d4-rail { padding-bottom: 24px; }
-  .ui-d4 .d4-rail-zone { gap: 2px; }
+@media (max-height: 820px) {
+  .ui-d4 [data-d4-rail-brand] { margin-bottom: 8px; }
+  .ui-d4 .d4-rail-item[data-layout="label"] { min-height: 48px; gap: 2px; }
+  .ui-d4 .d4-rail-zone, .ui-d4 .d4-rail [data-d4-rail-foot] { gap: 2px; }
+  .ui-d4 .d4-rail-zone + .d4-rail-zone::before, .ui-d4 [data-d4-rail-foot]::before { margin-block: 5px; }
 }
 @media (pointer: coarse) {
   .ui-d4 [data-d4-rail-toggle]::after { inset: -6px -14px -14px -6px; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .ui-d4 .d4-rail-menu, .ui-d4 .d4-rail-item { transition: none; }
+}
 
-/* ═══ Painéis da barra: Mais, Notificações e Conta (protótipo .dlg.nav-pop, d4.html l.511-528) ═══
-   Presos em (trilho + 4px, 60px do chão); sem fundo escurecido. Expandida: globals-v2.css. */
-.ui-d4 .d4-navpop { --d4-navpop-x: 72px; position: fixed; left: calc(var(--d4-navpop-x) + 4px); bottom: 60px; z-index: 90; display: flex; flex-direction: column; width: min(388px, calc(100vw - 24px)); max-height: calc(100dvh - 84px); overflow: auto; border-radius: 18px; background: var(--card); color: var(--card-foreground); box-shadow: 0 24px 56px -12px color-mix(in oklab, black 24%, transparent); }
+/* ═══ Painéis da barra: Notificações e Conta (protótipo .dlg.nav-pop, d4.html l.511-528) ═══
+   Presos em (barra + 4px, 60px do chão), nos três modos; sem fundo escurecido. */
+.ui-d4 .d4-navpop { position: fixed; left: calc(var(--nav-rail-w, 74px) + 4px); bottom: 60px; z-index: 90; display: flex; flex-direction: column; width: min(388px, calc(100vw - 24px)); max-height: calc(100dvh - 84px); overflow: auto; border-radius: 18px; background: var(--card); color: var(--card-foreground); box-shadow: 0 24px 56px -12px color-mix(in oklab, black 24%, transparent); }
 .ui-d4 .d4-navpop[data-kind="notifications"] { width: min(400px, calc(100vw - 24px)); }
 .ui-d4 .d4-navpop:focus { outline: none; }
 .ui-d4 .d4-navpop[data-kind="me"] { width: min(320px, calc(100vw - 24px)); }
@@ -2665,14 +2781,6 @@
 .ui-d4 .d4-navpop-x:hover { background: var(--d-chrome-hover); }
 .ui-d4 .d4-navpop-x > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-navpop-x:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
-/* Blocos do "Mais" (o mesmo desenho da folha do celular) */
-.ui-d4 .d4-navpop .d4-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px 24px 24px; }
-.ui-d4 .d4-navpop .d4-tile-link { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; min-height: 90px; padding: 14px 6px 12px; border: 0; border-radius: 16px; background: var(--d-work); color: var(--foreground); font: 500 0.75rem/1rem var(--font-sans); text-align: center; text-decoration: none; cursor: pointer; }
-.ui-d4 .d4-navpop .d4-tile-link:hover { background: var(--d-chrome-hover); }
-.ui-d4 .d4-navpop .d4-tile-link[aria-current] { background: var(--d-selected); outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
-.ui-d4 .d4-navpop .d4-tile-link:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
-.ui-d4 .d4-navpop .d4-tile-link > span:last-child { max-width: 100%; overflow-wrap: anywhere; }
-.ui-d4 .d4-navpop .d4-tile-link .d4-count { display: inline-grid; vertical-align: middle; }
 .ui-d4 .d4-tile { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 13px; background: var(--d-tile); color: var(--d-tile-fg); }
 .ui-d4 .d4-tile > svg { width: 20px; height: 20px; }
 /* Notificações (#dlg-notificacoes .nt-*) */
@@ -2747,7 +2855,7 @@
 .ui-d4 .d4-ag-name > a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ui-d4 .d4-ag-name > a:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 .ui-d4 .d4-ag-goal { margin: 0; color: var(--muted-foreground); font: var(--d-type-body); text-wrap: pretty; }
-.ui-d4 .d4-ag-stats { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 12px; margin: 0; padding: 12px; border-radius: 16px; background: var(--d-field); }
+.ui-d4 .d4-ag-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 12px; border-radius: 16px; background: var(--d-field); }
 .ui-d4 .d4-ag-stats > div { display: grid; align-content: space-between; gap: 2px; min-width: 0; }
 .ui-d4 .d4-ag-stats dt { color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-ag-stats dd { margin: 0; font: 600 1rem/1.375rem var(--font-sans); font-variant-numeric: tabular-nums; }
@@ -2775,6 +2883,7 @@
 /* Novo agente */
 .ui-d4 .d4-ag-new { display: grid; gap: 16px; }
 .ui-d4 .d4-ag-new input { height: var(--d-control); }
+.ui-d4 .d4-ag-dlg .d4-ag-new input:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
 .ui-d4 .d4-ag-field { display: grid; gap: 6px; min-width: 0; }
 .ui-d4 .d4-ag-field > p { margin: 0; }
 .ui-d4 .d4-ag-err { color: var(--status-danger-fg); font: var(--d-type-meta); }
@@ -2889,6 +2998,8 @@
 .ui-d4 .d4-ag-save[data-d4-save="error"] > svg { color: inherit; }
 .ui-d4 .d4-menu-item.d4-ag-mi { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; text-align: left; }
 .ui-d4 .d4-ag-power { display: inline-flex; align-items: center; gap: 10px; font: var(--d-type-label); }
+/* no celular o selo já diz "Ligado"; o interruptor fica sozinho, com nome para o leitor de tela */
+@media (max-width: 760px) { .ui-d4 .d4-ag-power > span { display: none; } }
 .ui-d4 .d4-btn.d4-ag-hb { gap: 8px; height: var(--d-control); padding: 0 18px; font: 500 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-btn.d4-ag-hb > svg { width: 20px; height: 20px; }
 /* O nome já muda para "Esconder teste"; a cor fica a de repouso. */
@@ -2908,7 +3019,7 @@
 .ui-d4 .d4-ag-tabs > .d4-ix-tab[aria-current="page"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--primary); }
 /* O texto só para leitor de tela se prende à coluna, não à página. */
 .ui-d4 .d4-ag-main { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
-.ui-d4 .d4-ag-parts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ui-d4 .d4-ag-parts { display: flex; flex-wrap: wrap; gap: 8px; padding-left: 20px; }
 .ui-d4 .d4-ag-desc { margin: 0; color: var(--muted-foreground); font: var(--d-type-body); text-wrap: pretty; overflow-wrap: anywhere; }
 .ui-d4 .d4-ag-kl { padding: 0; border: 0; border-radius: var(--radius-tag); background: none; color: var(--primary-text); font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .ui-d4 .d4-ag-kl:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
@@ -3174,7 +3285,7 @@
 /* ═══ Agentes de IA — Conhecimento e Assuntos e ações (protótipo d4-ag.js: SABE e CUIDA) ═══ */
 .ui-d4 .d4-ag-flow[data-cols="1"] { --d4-cols: 1; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .ui-d4 .d4-ag-flow > .d4-ag-parts { grid-column: 1 / -1; }
-.ui-d4 .d4-ag-parts[data-inset] { margin-bottom: 4px; padding-left: 20px; }
+.ui-d4 .d4-ag-parts[data-inset] { margin-bottom: 4px; }
 .ui-d4 .d4-ag-dlg .d4-ag-flow[data-cols] { gap: 16px; }
 .ui-d4 .d4-ag-chead > .d4-ag-acts { flex: none; }
 .ui-d4 .d4-ag-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
@@ -3309,7 +3420,6 @@
 .ui-d4 .d4-ag-always > li { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ui-d4 .d4-ag-always > li > svg { flex: none; width: 16px; height: 16px; color: var(--status-success-fg); }
 @media (max-width: 760px) {
-  .ui-d4 .d4-ag-parts[data-inset] { padding-left: 0; }
   .ui-d4 .d4-ag-chead:has(> .d4-ag-acts) { flex-wrap: wrap; }
   .ui-d4 .d4-ag-chead:has(> .d4-ag-acts) > .d4-scard-title { flex: 0 1 auto; max-width: calc(100% - 48px); }
   .ui-d4 .d4-ag-chead > .d4-ag-acts { flex: 1 1 auto; justify-content: flex-start; }
@@ -3333,6 +3443,9 @@
   .ui-d4 .d4-ag-noticeh { grid-template-columns: minmax(0, 1fr) auto; }
   .ui-d4 .d4-ag-noticeh > .d4-badge { grid-column: 1; justify-self: start; }
   .ui-d4 .d4-ag-noticeh > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  /* campos com 16px no celular: abaixo disso o iPhone dá zoom ao tocar */
+  .ui-d4 .d4-ag-flow input:not([type="radio"]), .ui-d4 .d4-ag-flow textarea, .ui-d4 .d4-ag-flow select { font-size: 16px; }
+  .ui-d4 .d4-ag-input, .ui-d4 .d4-ag-select, .ui-d4 .d4-ag-new input { font-size: 16px; }
 }
 @media (max-width: 760px), (pointer: coarse) {
   .ui-d4 .d4-ag-checkline { min-height: 44px; }
@@ -3696,12 +3809,17 @@
 .ui-d4 .d4-dlg-x:focus-visible { outline: 2px solid var(--d-selected-rule); outline-offset: 1px; }
 
 /* Logs do passo (.fx-log*) — conteúdo do CRM, abas e linhas do protótipo */
-.ui-d4 .d4-fxl .d4-dlg-head { padding: 24px 72px 0 24px; }
+/* Só o título e o resumo desviam do X; abas e busca vão até a borda. */
+.ui-d4 .d4-fxl .d4-dlg-head { padding: 24px 24px 0; }
+.ui-d4 .d4-fxl .d4-dlg-title { padding-right: 48px; }
+.ui-d4 .d4-fxl .d4-dlg-desc { padding-right: 48px; }
 .ui-d4 .d4-fxl .d4-fxl-tabs { margin-top: 12px; gap: 4px; padding-bottom: 0; border-bottom-color: var(--d-divider); overflow-x: auto; flex-wrap: nowrap; }
 .ui-d4 .d4-fxl .d4-fxl-tab { position: relative; height: 44px; padding: 0 14px; border-radius: 10px 10px 0 0; font-size: 0.875rem; line-height: 1.25rem; white-space: nowrap; }
 .ui-d4 .d4-fxl .d4-fxl-ul { left: 12px; right: 12px; height: 3px; border-radius: 3px 3px 0 0; }
 .ui-d4 .d4-fxl .d4-fxl-row { border: 0; border-radius: 12px; background: none; padding: 10px 8px; transition: background-color var(--d-motion, 160ms) ease; }
 .ui-d4 .d4-fxl .d4-fxl-row:hover { border: 0; background: color-mix(in oklab, var(--foreground) 4%, transparent); }
+.ui-d4 .d4-fxl .d4-fxl-row button[class*="text-[var(--brand-primary)]"] { color: var(--primary-text); }
+@media (max-width: 760px), (pointer: coarse) { .ui-d4 .d4-fxl .d4-fxl-row button { min-height: 44px; } }
 
 /* Seletor de passos (.fx-pick) */
 .ui-d4 .d4-fxp { --d4-fx-cyan: oklch(0.52 0.1 215); border: 0; border-radius: 28px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); backdrop-filter: none; }
@@ -3741,8 +3859,6 @@
 
 /* Simulador (.fx-sim): painel flutuante sobre o canvas, não modal */
 .ui-d4 .d4-fx-page { --d4-fx-wa: oklch(0.5 0.1 170); }
-.ui-d4 .d4-fx-waon { color: rgb(255 255 255); }
-.ui-d4 .d4-fx-wapill { color: oklch(0.45 0.1 230); }
 .ui-d4 .d4-fx-simp { position: absolute; z-index: 8; top: 12px; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 10px; width: min(360px, 100% - 24px); padding: 14px; border: 1px solid var(--border); border-radius: 20px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); animation: d4-fx-sim-in var(--d-motion-panel, 240ms) var(--d-ease, ease-out); }
 .ui-d4 .d4-fx-sim-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .ui-d4 .d4-fx-sim-title { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.5rem; color: var(--foreground); }
@@ -3779,9 +3895,9 @@
   .ui-d4 .d4-fxp .d4-fxp-body { padding-left: 16px; padding-right: 16px; }
   .ui-d4 .d4-fx-simp { top: 8px; right: 8px; bottom: 8px; left: 8px; width: auto; }
   .ui-d4 .d4-dlg-x { width: 44px; height: 44px; top: 12px; right: 12px; }
-  .ui-d4 .d4-fx-sim-x { width: 44px; height: 36px; }
-  .ui-d4 .d4-fx-sim-skip { min-height: 36px; }
-  .ui-d4 .d4-fx-sim-redo { min-height: 36px; }
+  .ui-d4 .d4-fx-sim-x { width: 44px; height: 44px; }
+  .ui-d4 .d4-fx-sim-skip { min-height: 44px; }
+  .ui-d4 .d4-fx-sim-redo { min-height: 44px; }
   .ui-d4 .d4-fx-prevroot[open] { padding: 8px; }
   .ui-d4 .d4-fx-simdlg { width: 100%; }
 }
@@ -3866,16 +3982,73 @@
 .ui-d4 .d4-dz-orghelp > svg { width: 16px; height: 16px; flex: none; }
 .ui-d4 .d4-dz-orghelp > p { margin: 0; flex: 1 1 0; min-width: 0; }
 .ui-d4 .d4-dz-orghelp > .d4-btn { flex: none; white-space: nowrap; }
-@media (max-width: 1100px) { .ui-d4 .d4-dz-orghelp { flex-wrap: wrap; } .ui-d4 .d4-dz-orghelp > p { flex: 1 1 100%; } }
-.ui-d4 .d4-dz-orghelp > .d4-btn-primary { margin-left: 0; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-dz-orghelp { flex-wrap: wrap; justify-content: flex-end; }
+  .ui-d4 .d4-dz-orghelp > p { flex: 1 1 calc(100% - 24px); }
+  .ui-d4 .d4-dz-orghelp > .d4-btn-primary { min-height: 44px; }
+}
+.ui-d4 .d4-dz-orghelp > .d4-btn-primary { height: 32px; margin-left: 0; padding: 0 12px; font: 500 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 .d4-dz-orgbar { position: absolute; top: 6px; left: 6px; z-index: 20; display: flex; align-items: center; gap: 4px; max-width: calc(100% - 12px); padding: 4px 4px 4px 10px; border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--elev-1); }
 .ui-d4 .d4-dz-orglabel { min-width: 0; margin-right: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--d-type-label); }
-.ui-d4 .d4-dz-orgbtn { display: inline-grid; flex: none; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); cursor: pointer; }
+.ui-d4 .d4-dz-orgbtn { display: inline-grid; flex: none; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--foreground); cursor: pointer; }
 .ui-d4 .d4-dz-orgbtn:hover:not(:disabled) { background: var(--ctl-bg-hover); color: var(--foreground); }
 .ui-d4 .d4-dz-orgbtn:disabled { opacity: 0.4; cursor: default; }
-.ui-d4 .d4-dz-orgbtn > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-dz-orgbtn > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-dz-orgbtn.dashboard-grid-grip { width: 24px; color: var(--muted-foreground); }
+.ui-d4 .d4-dz-orgbtn.dashboard-grid-grip > svg { width: 16px; height: 16px; }
 @media (pointer: coarse) { .ui-d4 .d4-dz-orgbtn { width: 44px; height: 44px; } }
-.ui-d4 .d4-dz-orgmode [data-grid-measure] { padding-top: 46px; }
+/* contorno tracejado em volta do card (protótipo .dz-page[data-org] .dz-item) no lugar do traço cheio por dentro */
+.ui-d4 .d4-dz-orgmode [data-grid-cell], .ui-d4 .d4-dz-orgitem { outline: 2px dashed color-mix(in oklab, var(--primary) 45%, transparent); outline-offset: 4px; border-radius: var(--radius-card); }
+.ui-d4 .d4-dz-orgmode [data-grid-edit-outline] { display: none; }
+/* o item da grade corta o que passa dele; sem isto o contorno só aparecia nos cantos */
+.ui-d4 .d4-dz-orgmode .react-grid-layout > .react-grid-item { overflow: visible; }
+.ui-d4 .d4-dz-orgmode [data-grid-measure] { padding-top: 48px; }
+.ui-d4 .d4-dz-orgmode .d4-dz-orgbar, .ui-d4 .d4-dz-orgitem > .d4-dz-orgbar { top: 0; left: 0; max-width: 100%; }
+/* celular: a barra tem o lugar dela em cima do card, como no protótipo */
+.ui-d4 .d4-dz-orgitem { padding-top: 48px; }
+@media (pointer: coarse) { .ui-d4 .d4-dz-orgitem { padding-top: 60px; } }
+/* o contorno passa 6px do card: a distância entre os cards e o topo dá o espaço */
+.ui-d4 .d4-dz-orghelp + * { margin-top: 6px; }
+
+/* Atendimentos: verde de "Finalizadas" (protótipo --dz-c3; no escuro, em globals-v2.css) */
+.ui-d4 .d4-dz-main { --d4-dz-c3: oklch(0.697 0.135 172.1); }
+/* celular: Comercial | Corrido na largura toda, como as abas */
+@media (max-width: 760px) {
+  .ui-d4 .d4-dz-head .d4-ph-find > .d4-dz-clock { grid-column: 1 / -1; }
+  .ui-d4 .d4-dz-clock > .d4-dz-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; height: 44px; min-height: 0; padding: 4px; }
+  .ui-d4 .d4-dz-clock > .d4-dz-seg > .d4-seg-item { justify-content: center; width: auto; height: 36px; min-height: 0; }
+}
+
+/* Adicionar card (protótipo openAdd, .dz-cat / .dz-dyn, d4-dash.css 300-304) */
+.ui-d4 .d4-dz-addseg { display: flex; width: 100%; margin-bottom: 16px; background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-dz-cat-t { margin: 0 0 8px; color: var(--muted-foreground); font: var(--d-type-label); }
+.ui-d4 .d4-dz-cat { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-dz-cat-i { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; background: transparent; color: var(--foreground); font: var(--d-type-body); text-align: left; cursor: pointer; }
+.ui-d4 .d4-dz-cat-i > svg { flex: none; width: 20px; height: 20px; }
+.ui-d4 .d4-dz-cat-i > svg.d4-dz-cat-plus { width: 16px; height: 16px; }
+.ui-d4 .d4-dz-cat-i > span:first-of-type { flex: 1; min-width: 0; }
+.ui-d4 .d4-dz-cat-i:hover:not(:disabled) { background: var(--d-field); }
+.ui-d4 .d4-dz-cat-i[aria-pressed="true"] { background: var(--d-selected); }
+.ui-d4 .d4-dz-cat-i:disabled { color: var(--muted-foreground); cursor: default; }
+.ui-d4 .d4-dz-cat-i:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-dz-dyn { display: grid; gap: 16px; }
+.ui-d4 .d4-dz-dyn .d4-dz-addseg { margin-bottom: 0; }
+.ui-d4 .d4-dz-dyn .d4-dz-chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; }
+.ui-d4 .d4-dz-dyn .d4-dz-chip > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-dz-chip[aria-checked="true"] { border-color: transparent; background: var(--d-tile); color: var(--d-tile-fg); font-weight: 600; }
+.ui-d4 .d4-dz-dyn-go { margin-top: 16px; }
+.ui-d4 .d4-dz-dyn-go:disabled { opacity: 0.5; }
+@media (max-width: 760px) { .ui-d4 .d4-dz-dyn-go { width: 100%; min-height: 48px; } }
+
+/* Dashboard: a área que rola vai até as bordas da tela, para não cortar a sombra e o contorno dos cards. A tela não
+   tem espaço dos lados (globals-v2.css); quem afasta o conteúdo é o cabeçalho e o recuo desta área. */
+.ui-d4 .d4-dz-main > .d4-dz-scroller { padding-inline: 12px 24px; }
+.ui-d4 .d4-dz-main > .d4-ph { margin-inline: 12px 24px; }
+.ui-d4 .d4-dz-flow > div > [data-grid-cell] { overflow: visible; }
+@media (max-width: 767px) {
+  .ui-d4 .d4-dz-main > .d4-dz-scroller { padding-inline: 16px; }
+  .ui-d4 .d4-dz-main > .d4-ph { margin-inline: 16px; }
+}
 
 /* Atendimentos · mapa de calor por hora (protótipo .dz-heat / .dz-scale, d4-dash.css 188-205) */
 .ui-d4 .d4-dz-hm-grid { display: grid; gap: 3px; min-width: 520px; align-items: center; }
@@ -3890,7 +4063,7 @@
 .ui-d4 .d4-dz-hm-scale > span:last-child { margin-left: 4px; }
 
 /* Funil: dado que a API ainda não devolveu (saíram, enviados no período) */
-.ui-d4 .d4-fn-out[data-pending], .ui-d4 .d4-meta[data-pending] { color: var(--muted-foreground); font-style: italic; }
+.ui-d4 .d4-fn-out[data-pending], .ui-d4 .d4-meta[data-pending] { color: var(--muted-foreground); }
 
 /* Funil: as colunas ocupam a altura do card (sem faixa vazia embaixo quando a célula é mais alta que o conteúdo) */
 .ui-d4 .d4-fn { flex: 1 1 auto; min-height: 0; }
