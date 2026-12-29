@@ -73,6 +73,7 @@ import { D4Avatar } from "@/components/crm/d4";
 import { D4NavPop } from "@/components/crm/d4/d4-nav-pop";
 import { NavAccountBody, NavAccountCard } from "@/components/crm/nav-d4-panels";
 import { NavRailBellD4 } from "@/components/crm/nav-rail-bell-d4";
+import { NavRailD4Button, NavRailD4Item } from "@/components/crm/nav-rail-d4-item";
 import { NavRailD4List } from "@/components/crm/nav-rail-d4-list";
 import { railMenuKeys } from "@/components/crm/nav-rail-menu-keys";
 import { NavRailModeMenu } from "@/components/crm/nav-rail-mode-menu";
@@ -736,13 +737,19 @@ export function NavRailV2({ className }: { className?: string }) {
       >
       {/* Status do agente + telefonia (wifi | phone sólido) — sem badge de status */}
       {d4 ? (
-        // Protótipo: só sino e avatar. O status vai para o cartão do avatar; a
-        // telefonia fica aqui porque é ela que conecta o ramal (some sem softphone).
+        // A telefonia conecta o ramal aqui (some sem softphone).
         <>
           <div className="d4-rail-status">
+            <NavRailD4Button
+              title={`Status: ${statusMeta.label}`}
+              icon={StatusIcon}
+              iconColor={statusMeta.color}
+              layout={expanded ? "row" : "icon"}
+              onClick={() => setStatusPopupOpen(true)}
+            />
             <SoftphoneNavIcon expanded={expanded} />
           </div>
-          <NavRailBellD4 expanded={expanded} />
+          {expanded ? null : <NavRailBellD4 />}
         </>
       ) : expanded ? (
         <div className={cn(expandedItemBase, expandedItemIdle, "cursor-default hover:bg-transparent")}>
@@ -773,7 +780,19 @@ export function NavRailV2({ className }: { className?: string }) {
       )}
 
       {/* Configurações — em /settings, hover abre a gaveta do menu. */}
-      {d4 ? null : expanded ? (
+      {d4 ? (
+        <div className="d4-rail-cfg">
+          <NavRailD4Item
+            href="/settings/profile"
+            title="Configurações"
+            icon={Settings}
+            active={onSettingsRoute}
+            alert={{ count: 0, pulse: false, noun: ["", ""] }}
+            layout={expanded ? "row" : "icon"}
+          />
+          {expanded ? <NavRailBellD4 /> : null}
+        </div>
+      ) : expanded ? (
         <Link
           href="/settings/profile"
           prefetch={false}
@@ -807,6 +826,7 @@ export function NavRailV2({ className }: { className?: string }) {
         <>
           <button
             type="button"
+            title="Minha conta"
             aria-label={`Conta de ${displayName}`}
             aria-haspopup="dialog"
             aria-expanded={accountOpen}
@@ -823,7 +843,7 @@ export function NavRailV2({ className }: { className?: string }) {
             {expanded ? (
               <span className="d4-rail-me-txt">
                 <strong>{displayName}</strong>
-                <span>{statusMeta.label}</span>
+                {email ? <span>{email}</span> : null}
               </span>
             ) : null}
           </button>

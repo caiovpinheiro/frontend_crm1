@@ -2,7 +2,8 @@
 
 /**
  * Painéis da navegação da nova interface (D4), iguais no computador (painel ao
- * lado da barra) e no celular (folha de baixo): "Mais", notificações e conta.
+ * lado da barra) e no celular (folha de baixo): notificações e conta. O "Mais"
+ * é só do celular; no computador os destinos ficam nos grupos da barra.
  * Fonte: protótipo d4.html `#dlg-mais`, `#dlg-notificacoes`, `#dlg-perfil`.
  */
 
