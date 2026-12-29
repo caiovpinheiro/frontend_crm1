@@ -268,18 +268,21 @@ interface FilterCategoryColumnProps {
 export function FilterCategoryColumn({
   count,
   onClear,
+  badge,
   ...props
 }: FilterCategoryColumnProps & {
   /** Só D4: escolhas ativas do grupo (pinta o cartão). */
   count?: number
   /** Só D4: "Limpar" deste grupo. */
   onClear?: () => void
+  /** Só D4: selo ao lado do título do grupo. */
+  badge?: ReactNode
 }) {
   const d4 = useUiD4Active()
   if (!d4) return <FilterCategoryColumnClassic {...props} />
   const { title, hint, icon, children } = props
   return (
-    <D4FilterCard title={title} hint={hint} icon={icon} count={count} onClear={onClear}>
+    <D4FilterCard title={title} badge={badge} hint={hint} icon={icon} count={count} onClear={onClear}>
       {children}
     </D4FilterCard>
   )

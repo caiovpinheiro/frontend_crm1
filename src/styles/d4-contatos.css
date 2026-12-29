@@ -60,6 +60,18 @@
 .ui-d4 .d4-pending { display: flex; flex-wrap: wrap; gap: 8px; opacity: 0.5; pointer-events: none; cursor: not-allowed; }
 .ui-d4 .d4-fp-card .d4-fld-ctl:disabled { opacity: 0.5; cursor: not-allowed; }
 
+/* Selo "Dado pendente" ao lado do rótulo: 18px, a altura da linha, para não empurrar o formulário. */
+.ui-d4 .d4-cf label.d4-fld-label > .d4-badge { height: 18px; margin-left: 2px; padding: 0 8px; font-size: 0.6875rem; line-height: 1rem; vertical-align: top; white-space: nowrap; }
+.ui-d4 .d4-fp-card-tl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.ui-d4 .d4-fp-card-tl > h3 { margin: 0; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); letter-spacing: normal; }
+.ui-d4 .d4-fp-card-tl > .d4-badge { flex: none; }
+/* CNPJ: o selo vale para a busca. Ao lado do botão; no celular, em cima dele, na linha do rótulo. */
+.ui-d4 .d4-cf-cnpj { position: relative; grid-template-columns: minmax(0, 1fr) auto auto; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-cf-cnpj { grid-template-columns: minmax(0, 1fr) auto; }
+  .ui-d4 .d4-cf-cnpj > .d4-badge { position: absolute; right: 0; bottom: calc(100% + 4px); }
+}
+
 /* ═══ Excluir contato (protótipo c1: fieldset de negócios, linha de exportar) ═══ */
 .ui-d4 .d4-del-deals { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; font: var(--d-type-body); }
 .ui-d4 .d4-del-deals > legend { margin-bottom: 4px; padding: 0; font: var(--d-type-label); }
@@ -256,8 +268,6 @@
 .ui-d4 .d4-scr-under [role="checkbox"] { width: 20px; height: 20px; }
 .ui-d4 .d4-scr-under [role="checkbox"]:not(:has(> span)), .ui-d4 .d4-scr-under [role="checkbox"] > span { width: 20px; height: 20px; border-radius: 3px; color: var(--primary-foreground); }
 .ui-d4 .d4-scr-under [role="checkbox"][aria-checked="false"]:not(:has(> span)), .ui-d4 .d4-scr-under [role="checkbox"][aria-checked="false"] > span { border-color: var(--muted-foreground); background: Field; color: transparent; }
-/* selo "Dado pendente" dentro do cartão de filtro: do tamanho do texto, não da largura do cartão */
-.ui-d4 .d4-fp-body > .d4-badge { flex: none; }
 /* celular: campo de nota da ficha com letra de 16 px (o iPhone amplia a tela abaixo disso) */
 @media (max-width: 760px) {
   .ui-d4 .d4-ct-note > .d4-ct-note-input { font-size: 1rem; }

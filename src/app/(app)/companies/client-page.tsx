@@ -1522,8 +1522,8 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
     >
       {d4 ? (
         <form id="new-company-form" onSubmit={handleSubmit} noValidate className="d4-cf">
-          <D4Field label="CNPJ" hint={<D4PendingBadge title="A busca na Receita Federal pelo CNPJ ainda não existe." />}>
-            <div className="d4-cf-newtag">
+          <D4Field label="CNPJ">
+            <div className="d4-cf-newtag d4-cf-cnpj">
               <D4Input value={cnpj} onChange={(e) => setCnpj(e.target.value)} placeholder="00.000.000/0000-00" inputMode="numeric" autoComplete="off" />
               <D4Tip label="Dado pendente: consulta à Receita Federal" hold>
                 <button type="button" className="d4-btn" disabled>
@@ -1531,12 +1531,13 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
                   <span>Buscar dados</span>
                 </button>
               </D4Tip>
+              <D4PendingBadge title="A busca na Receita Federal pelo CNPJ ainda não existe." />
             </div>
           </D4Field>
           <D4Field label="Nome da empresa" required error={tried && !name.trim() ? "Informe o nome da empresa." : ""}>
             <D4Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Razão social ou nome fantasia" autoComplete="off" />
           </D4Field>
-          <D4Field label="Nome fantasia" optional hint={<D4PendingBadge title="O nome fantasia ainda não é guardado." />}>
+          <D4Field label="Nome fantasia" optional badge={<D4PendingBadge title="O nome fantasia ainda não é guardado." />}>
             <D4Input disabled placeholder="Como a empresa é conhecida" />
           </D4Field>
           {/* Ordem do protótipo; depois do Site vêm os campos que só o CRM tem. */}
@@ -1544,7 +1545,7 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
             <D4Field label="Segmento" optional>
               <D4Input value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder="Ex.: Varejo alimentar" autoComplete="off" />
             </D4Field>
-            <D4Field label="Porte (funcionários)" hint={<D4PendingBadge title="O porte da empresa ainda não é guardado." />}>
+            <D4Field label="Porte (funcionários)" badge={<D4PendingBadge title="O porte da empresa ainda não é guardado." />}>
               <D4Select aria-label="Porte (funcionários)" disabled options={[{ value: "", label: "Não informado" }]} value="" />
             </D4Field>
           </div>
@@ -1555,11 +1556,11 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
             <D4Field label="Estado" optional>
               <D4Input value={uf} onChange={(e) => setUf(e.target.value)} placeholder="UF" autoComplete="off" />
             </D4Field>
-            <D4Field label="Responsável" hint={<D4PendingBadge title="O responsável pela empresa ainda não é guardado." />}>
+            <D4Field label="Responsável" badge={<D4PendingBadge title="O responsável pela empresa ainda não é guardado." />}>
               <D4Select aria-label="Responsável" disabled options={[{ value: "", label: "Sem responsável" }]} value="" />
             </D4Field>
           </div>
-          <D4Field label="Site" optional hint={<D4PendingBadge title="O site da empresa ainda não é guardado." />}>
+          <D4Field label="Site" optional badge={<D4PendingBadge title="O site da empresa ainda não é guardado." />}>
             <D4Input disabled placeholder="empresa.com.br" />
           </D4Field>
           <div className="d4-cf-2">

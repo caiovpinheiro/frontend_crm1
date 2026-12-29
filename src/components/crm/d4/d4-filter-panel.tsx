@@ -185,6 +185,7 @@ export function D4FilterPanel({
 /** Um grupo de filtro em cartão. `count` > 0 pinta o cartão; `onClear` põe "Limpar" no canto enquanto ativo. */
 export function D4FilterCard({
   title,
+  badge,
   hint,
   icon,
   count = 0,
@@ -192,6 +193,8 @@ export function D4FilterCard({
   children,
 }: {
   title: string
+  /** Selo ao lado do título (ex.: `D4PendingBadge`). */
+  badge?: ReactNode
   hint?: string
   icon?: ReactNode
   count?: number
@@ -211,7 +214,14 @@ export function D4FilterCard({
       <div className="d4-fp-card-h">
         {icon ? <span className="d4-fp-ic" aria-hidden="true">{icon}</span> : null}
         <div className="d4-fp-card-t">
-          <h3 id={id}>{title}</h3>
+          {badge ? (
+            <div className="d4-fp-card-tl">
+              <h3 id={id}>{title}</h3>
+              {badge}
+            </div>
+          ) : (
+            <h3 id={id}>{title}</h3>
+          )}
           {hint ? <p id={`${id}-h`}>{hint}</p> : null}
         </div>
         {onClear && count > 0 ? (
