@@ -40,6 +40,15 @@ describe("Nova tarefa (D4)", () => {
     expect(document.querySelectorAll('[title^="Dado pendente: o local"]').length).toBeGreaterThan(0);
   });
 
+  it("o rótulo do título é o do protótipo, sem asterisco, e o campo segue obrigatório", () => {
+    open(true);
+    expect(document.querySelector('label[for="ac-title"]')!.textContent).toBe("O que precisa ser feito?");
+    expect(field("ac-title").getAttribute("aria-required")).toBe("true");
+    fireEvent.click(screen.getByText("Criar tarefa"));
+    expect(h.mutate).not.toHaveBeenCalled();
+    expect(screen.getByText("Descreva a tarefa para salvar.")).toBeTruthy();
+  });
+
   it("ordem do protótipo: o quê, horário, contato, negócio e só depois o resto", () => {
     open(true);
     const ids = ["ac-title", "ac-time", "ac-deal", "ac-dur", "ac-loc", "ac-notes"].map(field);
