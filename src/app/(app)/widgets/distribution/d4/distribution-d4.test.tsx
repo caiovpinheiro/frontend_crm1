@@ -299,7 +299,11 @@ describe("Distribuição D4 — Ao vivo", () => {
       fireEvent.click(button);
     }
     expect(document.querySelector("dialog")).toBeNull();
-    expect(screen.getByText("Dado pendente").title).toContain("ainda não dá para distribuir");
+    // O selo fica junto do título da fila, não ao lado de "Reprocessar agora", que funciona.
+    const pending = screen.getByText("Dado pendente");
+    expect(pending.title).toBe("Distribuir e Escolher pessoa ainda não estão disponíveis.");
+    expect(pending.closest(".d4-scard-acts")).toBeNull();
+    expect(pending.closest("header")!.querySelector("h2")!.textContent).toBe("Aguardando distribuição");
   });
 
   it("Pausar atualização para o polling e o tempo real; retomar volta", () => {

@@ -6,7 +6,7 @@ import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import type { PendingDistributionDto } from "@/features/distribution/types";
 import type { QueueItem } from "@/lib/distribution-data";
 
-export const QUEUE_ACTIONS_PENDING = "Dado pendente: ainda não dá para distribuir ou escolher a pessoa por aqui.";
+export const QUEUE_ACTIONS_PENDING = "Distribuir e Escolher pessoa ainda não estão disponíveis.";
 
 /** Selo no cabeçalho da fila: explica os botões desligados das linhas. */
 export function QueueActionsPending() {

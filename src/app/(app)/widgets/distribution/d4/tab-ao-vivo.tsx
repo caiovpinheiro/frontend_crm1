@@ -271,8 +271,8 @@ function QueueCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number;
           Aguardando distribuição
         </h2>
         {total !== undefined ? <span className="d4-count">{num(total)}</span> : null}
+        {items.length > 0 ? <QueueActionsPending /> : null}
         <div className="d4-scard-acts">
-          {items.length > 0 ? <QueueActionsPending /> : null}
           <button type="button" className="d4-btn d4-btn-field" aria-disabled={!canRetry} onClick={doRetry}>
             <IconRefresh aria-hidden />
             <span>{retry.isPending ? "Reprocessando…" : "Reprocessar agora"}</span>
