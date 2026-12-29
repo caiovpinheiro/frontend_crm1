@@ -220,7 +220,7 @@
 .ui-d4 .d4-cj-cardbar .d4-fbtn { background: var(--d-field); box-shadow: none; }
 @media (max-width: 760px) {
   /* Papel e Status alinhados com o nome (avatar de 44px + 12px), não com o avatar. */
-  .ui-d4 .d4-cj-users > tbody > tr:not(.d4-cj-invite) > td[data-label="Papel"] { padding-left: 56px; }
+  .ui-d4 .d4-cj-users > tbody > tr:not(.d4-cj-invite) > td[data-label="Função"] { padding-left: 56px; }
   /* O subtítulo fica em "N usuários" no celular. */
   .ui-d4 .d4-cj-userscard .d4-cj-meta-adm { display: none; }
 }
