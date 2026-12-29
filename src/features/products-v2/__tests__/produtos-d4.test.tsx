@@ -79,6 +79,35 @@ describe("janela Novo produto (D4)", () => {
 });
 
 describe("arquivar produto (D4)", () => {
+  // Produção (9d527c29, products-list-d4.tsx:298-305): a ação aparece em toda linha, também no inativo.
+  it("produto inativo também tem Arquivar, com o mesmo DELETE", async () => {
+    h.fetch.mockImplementation(async (_u: RequestInfo | URL, init?: RequestInit) =>
+      json(init?.method ? { product: {} } : { products: [{ ...row, isActive: false }], total: 1 }),
+    );
+    wrap(<ProductsV2Page />);
+    const tr = (await screen.findByText("Plano Pro", { selector: ".d4-scell-name" })).closest("tr")!;
+    fireEvent.click(tr.querySelector('[aria-haspopup="menu"]')!);
+    fireEvent.click(await screen.findByRole("menuitem", { name: /Arquivar/ }));
+    const dlg = (await screen.findByText("Arquivar produto?")).closest("dialog,[role=dialog],[role=alertdialog]") as HTMLElement;
+    fireEvent.click(within(dlg).getByRole("button", { name: "Arquivar", hidden: true }));
+    await waitFor(() => expect(calls("DELETE")).toEqual([{ url: expect.stringMatching(/\/api\/products\/p2$/), body: null }]));
+  });
+
+  // Produção (products-list-d4.tsx:228): coluna Tipo, que ordena a lista.
+  it("coluna Tipo aparece e ordena", async () => {
+    h.fetch.mockImplementation(async () =>
+      json({ products: [{ ...row, id: "a", name: "Aula", kind: "SERVICE" }, { ...row, id: "b", name: "Bolsa", kind: "COURSE" }], total: 2 }),
+    );
+    wrap(<ProductsV2Page />);
+    await screen.findByText("Aula", { selector: ".d4-scell-name" });
+    const names = () => [...document.querySelectorAll(".d4-scell-name")].map((e) => e.textContent);
+    expect(names()).toEqual(["Aula", "Bolsa"]);
+    const th = screen.getByRole("columnheader", { name: /Tipo/ });
+    fireEvent.click(within(th).getByRole("button"));
+    expect(names()).toEqual(["Bolsa", "Aula"]);
+    expect(document.querySelector('td[data-l="Tipo"]')?.textContent).toBe("Curso");
+  });
+
   it("o menu da linha arquiva depois de confirmar", async () => {
     wrap(<ProductsV2Page />);
     const tr = (await screen.findByText("Plano Pro", { selector: ".d4-scell-name" })).closest("tr")!;

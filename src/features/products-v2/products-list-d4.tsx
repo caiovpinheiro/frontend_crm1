@@ -21,7 +21,7 @@ import {
   IconTool,
 } from "@tabler/icons-react";
 
-import { D4SettingsCard, D4SortTh, D4State, type D4MenuItem } from "@/components/crm/d4";
+import { D4Badge, D4SettingsCard, D4SortTh, D4State, type D4MenuItem } from "@/components/crm/d4";
 import { formatCurrency } from "@/lib/utils";
 
 export type ProductKindD4 = "PHYSICAL" | "SERVICE" | "COURSE" | "JOB_OPENING";
@@ -55,8 +55,9 @@ const PENDING_BILLING = pendingTitle("o cadastro de produto ainda não informa o
 /**
  * Produtos na nova interface (protótipo d4-s2.js `productsHtml`): cartão com
  * Atualizar e "Novo produto", os segmentos de cobrança e a busca, a tabela
- * Produto · Cobrança · Preço · À venda · Ações e a nota do rodapé. A cobrança
- * não vem da API: fica no lugar, desligada. O que é só do CRM (tipo, seleção em
+ * Produto · Cobrança · Tipo · Preço · À venda · Ações e a nota do rodapé. A cobrança
+ * não vem da API: fica no lugar, desligada. O Tipo ordena, como na interface atual.
+ * O que é só do CRM (filtro por tipo, seleção em
  * massa, Catálogos, Cotas, Mensagens, CSV, envio no WhatsApp) vai no ⋯.
  * "Arquivar" chama o DELETE da API, que só desativa o produto.
  */
@@ -271,6 +272,7 @@ export function ProductsListD4({
                 <th scope="col">
                   Cobrança <D4PendingBadge title={PENDING_BILLING} className="d4-o2-pend" />
                 </th>
+                <D4SortTh label="Tipo" dir={dirFor("kind")} onSort={() => onSort("kind")} />
                 <D4SortTh label="Preço" dir={dirFor("price")} onSort={() => onSort("price")} align="right" />
                 <D4SortTh label="À venda" dir={dirFor("status")} onSort={() => onSort("status")} />
                 <th scope="col">
@@ -309,13 +311,14 @@ export function ProductsListD4({
                           ) : (
                             <strong className="d4-scell-name">{p.name}</strong>
                           )}
-                          <span className="d4-meta">
-                            {p.sku || "Sem código"} · {kind?.one ?? p.kind}
-                          </span>
+                          <span className="d4-meta">{p.sku || "Sem código"}</span>
                         </span>
                       </span>
                     </td>
                     <td className="d4-o2-void" />
+                    <td data-l="Tipo" className="d4-o2-full">
+                      <D4Badge>{kind?.one ?? p.kind}</D4Badge>
+                    </td>
                     <td data-l="Preço" data-d4-align="right" className="d4-num">
                       <strong>{formatCurrency(Number(p.price))}</strong>
                     </td>
@@ -356,7 +359,7 @@ export function ProductsListD4({
                                 },
                               ]
                             : []),
-                          ...(canDelete && p.isActive
+                          ...(canDelete
                             ? [
                                 {
                                   label: "Arquivar",
