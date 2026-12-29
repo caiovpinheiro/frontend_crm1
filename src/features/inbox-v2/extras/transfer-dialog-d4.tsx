@@ -8,7 +8,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { IconArrowsShuffle, IconBuilding, IconCheck, IconCircleCheck, IconClock, IconLock, IconMoon, IconUser, IconUsersGroup } from "@tabler/icons-react";
+import { IconArrowsShuffle, IconBuilding, IconCheck, IconCircleCheck, IconClock, IconLock, IconMoon, IconUser, IconUsersGroup, IconX } from "@tabler/icons-react";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4Avatar } from "@/components/crm/d4/d4-avatar";
@@ -164,6 +164,26 @@ export function TransferDialogD4({
               )}
             </div>
           </div>
+
+          {/* Com abas, a pessoa escolhida não fica à vista aqui, e ela vai junto na transferência. */}
+          {mode === "dept" && agent ? (
+            <div className="d4-xfd-chosen">
+              <span title={agent.name}>Pessoa escolhida: {agent.name}</span>
+              <button
+                type="button"
+                className="d4-btn"
+                data-variant="ghost"
+                aria-label={`Tirar ${agent.name} da transferência`}
+                onClick={(e) => {
+                  // A linha some com o clique: o foco vai para a aba aberta.
+                  e.currentTarget.closest(".d4-xfd")?.querySelector<HTMLElement>('.d4-xfd-seg [aria-pressed="true"]')?.focus();
+                  onAgent(null);
+                }}
+              >
+                <IconX aria-hidden />
+              </button>
+            </div>
+          ) : null}
 
           <p className="d4-xfd-cap">
             {mode === "person" ? "Conversas abertas de cada pessoa" : "Quem está online e tempo de espera de cada departamento"}

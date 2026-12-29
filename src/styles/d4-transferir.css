@@ -32,6 +32,12 @@
 .ui-d4 .d4-xfd-queue { color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-xfd-empty { margin: 0; padding: 16px 12px; color: var(--muted-foreground); font: var(--d-type-body); text-align: center; }
 
+/* Aba Departamento com pessoa já escolhida: quem é, e o × que a tira. */
+.ui-d4 .d4-xfd-chosen { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 4px 4px 14px; border-radius: 12px; background: var(--d-field); font: var(--d-type-body); }
+.ui-d4 .d4-xfd-chosen > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-xfd-chosen > .d4-btn { flex: none; width: 32px; height: 32px; padding: 0; }
+.ui-d4 .d4-xfd-chosen > .d4-btn > svg { width: 16px; height: 16px; }
+
 /* Campos do protótipo ainda sem dado: desligados, mas legíveis. */
 .ui-d4 .d4-xfd-field { display: grid; gap: 6px; min-width: 0; }
 .ui-d4 .d4-xfd-field > textarea { width: 100%; min-height: 88px; padding: 10px 14px; resize: none; font: var(--d-type-body); cursor: not-allowed; }
@@ -53,6 +59,7 @@
   .ui-d4 .d4-xfd-seg > .d4-seg-item::after { content: ""; position: absolute; inset: min(0px, (100% - 44px) / 2) 0; }
   .ui-d4 .d4-xfd .d4-seg.d4-scope-seg { height: 44px; padding: 0; }
   .ui-d4 .d4-xfd-q > .d4-jan-search { height: 44px; }
+  .ui-d4 .d4-xfd-chosen > .d4-btn { width: 44px; height: 44px; }
 }
 @media (max-width: 760px) {
   .ui-d4 .d4-xfd-q { flex-basis: 100%; }
