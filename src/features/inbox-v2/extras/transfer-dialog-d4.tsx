@@ -132,14 +132,15 @@ export function TransferDialogD4({
   }
 
   const modeButton = (value: "person" | "dept", icon: ReactNode, label: string) => (
-    <button type="button" className="d4-seg-item" aria-pressed={mode === value} disabled={pending} onClick={() => switchMode(value)}>
+    <button type="button" className="d4-seg-item" aria-pressed={mode === value} onClick={() => switchMode(value)}>
       {icon}
       {label}
     </button>
   );
 
   return (
-    <Dialog open onOpenChange={(next) => !next && onClose()} busy={pending}>
+    // Como na produção: Cancelar, X, Esc e clique fora fecham mesmo enviando; o envio segue.
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
       <DialogContent size="md" panelClassName="d4-xfd-panel">
         <DialogHeader>
           <DialogTitle>Transferir conversa</DialogTitle>
@@ -181,7 +182,6 @@ export function TransferDialogD4({
             <RadioList
               label="Destino da conversa"
               picked={agentId}
-              disabled={pending}
               onPick={onAgent}
               empty={loadingUsers ? "Carregando…" : userFilter.trim() ? `Ninguém encontrado para “${userFilter.trim()}”.` : "Ninguém encontrado."}
               rows={
@@ -228,7 +228,6 @@ export function TransferDialogD4({
             <RadioList
               label="Destino da conversa"
               picked={deptId}
-              disabled={pending}
               onPick={onDept}
               empty={loadingDepts ? "Carregando…" : departments.length === 0 ? "Nenhum departamento." : "Nenhum departamento encontrado."}
               rows={
@@ -313,7 +312,7 @@ export function TransferDialogD4({
             <D4Field label="Departamento (opcional)">
               <D4Select
                 title="Departamento"
-                disabled={pending || loadingDepts}
+                disabled={loadingDepts}
                 value={deptId ?? ""}
                 onValueChange={(v) => onDept(v || null)}
                 options={[
@@ -323,12 +322,12 @@ export function TransferDialogD4({
               />
             </D4Field>
           ) : null}
-          <DealOwnerScopeChoice keepDealOwner={keepDealOwner} onChange={onKeepDealOwner} disabled={pending} />
+          <DealOwnerScopeChoice keepDealOwner={keepDealOwner} onChange={onKeepDealOwner} />
         </div>
 
         <DialogFooter>
           {/* Os botões de `D4FootButtons`, aqui porque o de confirmar tem nome próprio para o leitor de tela. */}
-          <ButtonGlass type="button" variant="glass" className="d4-btn-p" data-d4-role="cancel" disabled={pending} onClick={onClose}>
+          <ButtonGlass type="button" variant="glass" className="d4-btn-p" data-d4-role="cancel" onClick={onClose}>
             Cancelar
           </ButtonGlass>
           <ButtonGlass
@@ -356,14 +355,12 @@ function RadioList({
   picked,
   onPick,
   label,
-  disabled,
   empty,
 }: {
   rows: RadioRow[];
   picked: string | null;
   onPick: (id: string | null) => void;
   label: string;
-  disabled: boolean;
   empty: string;
 }) {
   if (rows.length === 0) return <p className="d4-xfd-empty">{empty}</p>;
@@ -387,8 +384,7 @@ function RadioList({
   }
 
   return (
-    // Enviando, as linhas ficam desligadas: a própria lista recebe o foco para poder rolar pelo teclado.
-    <div className="d4-xfd-list" role="radiogroup" aria-label={label} tabIndex={disabled ? 0 : undefined} onKeyDown={onKeyDown}>
+    <div className="d4-xfd-list" role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
       {rows.map((r) => (
         <button
           key={r.id}
@@ -396,7 +392,6 @@ function RadioList({
           role="radio"
           aria-checked={r.id === picked}
           tabIndex={r.id === tabId ? 0 : -1}
-          disabled={disabled}
           className="d4-xfd-opt"
           data-current={r.current || undefined}
           // Como na produção: clicar de novo na marcada desmarca.

@@ -202,6 +202,20 @@ describe("Janela Transferir conversa (D4)", () => {
     expect(document.activeElement).toBe(go());
   });
 
+  it.each([
+    ["Cancelar", () => fireEvent.click(tab("Cancelar"))],
+    ["Esc", () => fireEvent.keyDown(dialog(), { key: "Escape" })],
+    ["clique fora", () => (fireEvent.pointerDown(dialog()), fireEvent.click(dialog()))],
+  ])("enviando, %s fecha a janela (como na produção)", (_, close) => {
+    const r = openFromMenu();
+    fireEvent.click(radio(/Rafael Lima/));
+    h.pending = true;
+    r.rerender(<TransferPopover {...props} hideTrigger openRequest={1} />);
+    expect(go().disabled).toBe(true);
+    close();
+    expect(dialog()).toBeNull();
+  });
+
   it("Cancelar fecha sem chamar nada", () => {
     openFromMenu();
     fireEvent.click(tab("Cancelar"));
