@@ -11,6 +11,7 @@ export function D4FootButtons({
   onCancel,
   cancelDisabled,
   go,
+  goLabel,
   onGo,
   disabled,
   icon,
@@ -22,6 +23,8 @@ export function D4FootButtons({
   onCancel?: () => void;
   cancelDisabled?: boolean;
   go: ReactNode;
+  /** Nome do botão para leitor de tela, quando diz mais que o texto (deve começar por ele). */
+  goLabel?: string;
   /** Sem `form`, o clique chama isto. */
   onGo?: () => void;
   /** Id do formulário: o botão vira `submit` dele. */
@@ -37,7 +40,7 @@ export function D4FootButtons({
       ) : (
         <GuardedCancel disabled={cancelDisabled}>{cancel}</GuardedCancel>
       )}
-      <ButtonGlass type={form ? "submit" : "button"} form={form} variant={tone} className="d4-btn-p d4-jan-go" disabled={disabled} onClick={onGo}>
+      <ButtonGlass type={form ? "submit" : "button"} form={form} variant={tone} className="d4-btn-p d4-jan-go" disabled={disabled} onClick={onGo} aria-label={goLabel}>
         {icon}
         {go}
       </ButtonGlass>

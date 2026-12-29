@@ -44,14 +44,6 @@ const STATUS: Record<string, { tone: string; label: string }> = {
   OFFLINE: { tone: "neutral", label: "Offline" },
 };
 
-/** Nome no botão de confirmar; comprido demais, fica o primeiro nome ou só "Transferir". */
-export function transferButtonLabel(name: string | null | undefined): string {
-  const full = name?.trim();
-  if (!full) return "Transferir";
-  const short = full.length <= 24 ? full : full.split(/\s+/)[0];
-  return short.length <= 24 ? `Transferir para ${short}` : "Transferir";
-}
-
 export interface TransferDialogD4Props {
   conversationId: string | null;
   currentAssigneeId?: string | null;
@@ -302,7 +294,8 @@ export function TransferDialogD4({
             disabled={!canConfirm}
             onGo={onConfirm}
             icon={<IconArrowsShuffle aria-hidden />}
-            go={pending ? "Transferindo…" : transferButtonLabel(agent?.name ?? dept?.name)}
+            go={pending ? "Transferindo…" : "Transferir"}
+            goLabel={!pending && (agent ?? dept) ? `Transferir para ${(agent ?? dept)?.name}` : undefined}
           />
         </DialogFooter>
       </DialogContent>

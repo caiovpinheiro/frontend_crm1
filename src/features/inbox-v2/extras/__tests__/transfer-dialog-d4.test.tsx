@@ -45,7 +45,6 @@ vi.mock("@tanstack/react-query", async (orig) => ({
 }));
 
 import { TransferPopover } from "../transfer-popover";
-import { transferButtonLabel } from "../transfer-dialog-d4";
 
 function setD4(on: boolean) {
   document.documentElement.classList.toggle("ui-d4", on);
@@ -102,12 +101,13 @@ describe("Janela Transferir conversa (D4)", () => {
     expect(inDialog().getByRole("searchbox", { ...q, name: "Buscar pessoa" }).hasAttribute("data-autofocus")).toBe(true);
   });
 
-  it("pessoa: mesma chamada da clássica e o botão leva o nome", () => {
+  it("pessoa: mesma chamada da clássica e o nome do escolhido vai no rótulo do botão", () => {
     const expected = classicPayload([/Rafael Lima/]);
     openFromMenu();
     fireEvent.click(radio(/Rafael Lima/));
     expect(go().disabled).toBe(false);
-    expect(go().textContent).toBe("Transferir para Rafael Lima");
+    expect(go().textContent).toBe("Transferir");
+    expect(go().getAttribute("aria-label")).toBe("Transferir para Rafael Lima");
     fireEvent.click(go());
     expect(h.transfer.mock.calls[0][0]).toEqual(expected);
     expect(h.transfer.mock.calls[0][0]).toEqual({ conversationId: "c1", assignedToId: "u2", keepDealOwner: false });
@@ -198,8 +198,4 @@ describe("Janela Transferir conversa (D4)", () => {
     expect(guarded).toHaveLength(2);
   });
 
-  it("nome comprido não estoura o botão", () => {
-    expect(transferButtonLabel("Maria Aparecida dos Santos Albuquerque")).toBe("Transferir para Maria");
-    expect(transferButtonLabel(undefined)).toBe("Transferir");
-  });
 });
