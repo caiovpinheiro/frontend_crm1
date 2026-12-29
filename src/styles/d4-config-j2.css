@@ -160,11 +160,12 @@
 .ui-d4 .d4-j2-stage[data-kind="lost"] .d4-j2-swatch { background: linear-gradient(to top, var(--status-neutral) 6px, color-mix(in oklab, var(--status-neutral) 26%, var(--card)) 6px); }
 .ui-d4 .d4-j2-swatch > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-j2-stage-name { display: grid; gap: 4px; min-width: 0; }
-.ui-d4 .d4-j2-fixed-name { font: var(--d-type-label); }
+/* Ganho e Perdido: <strong> do protótipo, 14px em negrito */
+.ui-d4 .d4-j2-fixed-name { font: 700 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-j2-stage-prob { display: grid; gap: 6px; min-width: 0; }
 .ui-d4 .d4-j2-prob-l { display: flex; justify-content: space-between; gap: 8px; font: var(--d-type-label); }
 .ui-d4 .d4-j2-prob-l > output { font-variant-numeric: tabular-nums; }
-.ui-d4 .d4-j2-fixed-prob { font: var(--d-type-label); font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-j2-fixed-prob { font: 700 0.875rem/1.25rem var(--font-sans); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-j2-range { width: 100%; min-height: 28px; margin: 0; accent-color: var(--primary); border-radius: var(--radius-pill); }
 .ui-d4 .d4-j2-range:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .ui-d4 .d4-j2-stage-act { display: inline-flex; align-items: center; gap: 2px; }
@@ -173,7 +174,7 @@
 .ui-d4 .d4-j2-stage-act .d4-btn > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-j2-stage-act > .d4-btn:disabled { opacity: 0.4; }
 /* "Adicionar etapa" em cinza, como o botão do protótipo */
-.ui-d4 .d4-j2-addstage { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-j2-addstage { height: var(--d-control); padding: 0 18px; gap: 8px; background: var(--d-field); box-shadow: none; font: 500 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-j2-addstage:hover:not(:disabled) { background: var(--d-field-hover); }
 .ui-d4 .d4-j2-colordot { display: inline-block; width: 14px; height: 14px; border-radius: var(--radius-pill); }
 
