@@ -6,6 +6,7 @@
 
 import { Suspense } from "react";
 
+import { D4BootSkeleton } from "@/components/crm/d4/d4-boot-skeleton";
 import { DistributionEntry } from "./d4/distribution-entry";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 
@@ -16,6 +17,7 @@ export default function DistributionPage() {
   // `useSearchParams`.
   return (
     <Suspense fallback={null}>
+      <D4BootSkeleton />
       <DistributionEntry navRail={<NavRailSpacer />} />
     </Suspense>
   );

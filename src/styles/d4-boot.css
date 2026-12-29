@@ -1,0 +1,14 @@
+/* ═══ Nova interface (D4): capa da primeira pintura (d4-boot-skeleton.tsx) ═══
+   Cobre o HTML do servidor (sempre a interface atual) até o JavaScript assumir. O elemento nasce com
+   `display: none` no próprio style; só a classe `ui-d4`, posta pelo script do layout, o mostra.
+   Prazo sem JavaScript: aos 10s a animação `d4-boot-out` (globals-v2.css) a esconde e o conteúdo aparece. */
+.ui-d4 .d4-boot { display: block !important; position: fixed; inset: 0; z-index: 200; overflow: hidden; background: var(--d-canvas); animation: d4-boot-out 1ms linear 10s forwards; }
+/* Lugar da barra lateral: a mesma variável da barra de verdade (largura por modo em globals-v2.css). */
+.ui-d4 .d4-boot-rail { position: absolute; inset: 0 auto 0 0; width: var(--nav-rail-w); border-radius: 0 24px 24px 0; background: oklch(0.24 0.06 268); }
+.ui-d4 .d4-boot-main { display: flex; flex-direction: column; gap: 14px; box-sizing: border-box; height: 100%; padding: 12px 24px 16px calc(var(--nav-rail-w) + 12px); }
+.ui-d4 .d4-boot-head { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 16px; height: 40px; }
+.ui-d4 .d4-boot-body { flex: 1; min-height: 0; overflow: hidden; }
+@media (max-width: 767px) {
+  .ui-d4 .d4-boot-main { padding: 60px 16px 0; }
+  .ui-d4 .d4-boot-find { display: none; }
+}
