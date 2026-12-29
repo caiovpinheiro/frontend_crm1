@@ -72,12 +72,11 @@ it("nova interface: diz o canal, o efeito e que o histórico fica; a chamada nã
 
 it("nova interface: o X fecha sem desconectar", async () => {
   const dlg = await openD4();
-  // A janela ignora o X nos primeiros instantes (o clique que abriu não pode fechar).
-  await waitFor(() => {
-    const x = screen.queryByRole("button", { name: "Fechar" });
-    if (x) fireEvent.click(x);
-    expect(screen.queryByRole("alertdialog")).toBeNull();
-  }, { timeout: 3000 });
+  const x = within(dlg).getByRole("button", { name: "Fechar" });
+  // A janela só aceita fechar depois do primeiro toque (o clique que abriu não conta).
+  fireEvent.pointerDown(x);
+  fireEvent.click(x);
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   expect(m.calls.some((c) => c.startsWith("POST"))).toBe(false);
 });
 
