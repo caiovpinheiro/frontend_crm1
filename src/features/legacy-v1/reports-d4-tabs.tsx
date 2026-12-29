@@ -27,6 +27,7 @@ import { D4Avatar, D4Callout, D4ChannelChip, D4Kpi, D4State } from "@/components
 import { Skeleton } from "@/components/ui/skeleton";
 
 import type {
+  FunnelRow,
   InboxMetrics,
   ReportQuery,
   ReportsSalesData,
@@ -77,12 +78,13 @@ export function ReportsKpiSkeleton() {
   );
 }
 
-function Card({
+export function Card({
   cls,
   icon: Icon,
   id,
   title,
   meta,
+  actions,
   children,
 }: {
   cls: "c6" | "c12" | "c8" | "c4";
@@ -90,6 +92,8 @@ function Card({
   id: string;
   title: string;
   meta?: string;
+  /** Controles do cartão (ex.: Dia | Semana | Mês), à direita do título. */
+  actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -102,6 +106,7 @@ function Card({
           <h2 id={id}>{title}</h2>
           {meta ? <p className="d4-rp-meta">{meta}</p> : null}
         </div>
+        {actions ? <div className="d4-k1-card-act">{actions}</div> : null}
       </header>
       {children}
     </section>
@@ -109,7 +114,7 @@ function Card({
 }
 
 /** Estados de um gráfico (carregando, erro com "Tentar de novo", vazio). */
-function Chart<T>({
+export function Chart<T>({
   q,
   empty,
   children,
@@ -184,65 +189,7 @@ export function SalesBlocks({ sales }: { sales: ReportsSalesData }) {
     <div className="d4-rp-bento">
       <Card cls="c6" icon={IconFilter} id="d4-rp-funnel-t" title="Funil de conversão" meta={sales.funnelName ? `Funil ${sales.funnelName}` : undefined}>
         <Chart q={sales.funnel} empty={(d) => d.length === 0}>
-          {(rows) => {
-            const sorted = [...rows].sort((a, b) => a.stagePosition - b.stagePosition);
-            const top = Math.max(sorted[0]?.dealCount ?? 0, 1);
-            return (
-              <>
-                <ol className="d4-rp-funnel">
-                  {sorted.map((r, i) => (
-                    <li
-                      key={r.stageName + i}
-                      style={{ "--w": `${(r.dealCount / top) * 100}%`, "--c": `var(${STAGE_VARS[Math.min(i, STAGE_VARS.length - 1)]})` } as React.CSSProperties}
-                    >
-                      <span className="d4-rp-fn-name">
-                        {r.stageName}
-                        <span className="d4-rp-meta">
-                          {i === 0 || r.conversionFromPrevious == null
-                            ? "Entrada do funil"
-                            : `${r.conversionFromPrevious.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% da etapa anterior`}
-                        </span>
-                      </span>
-                      <span className="d4-rp-fn-track">
-                        <span className="d4-rp-fn-bar" />
-                      </span>
-                      <span className="d4-rp-fn-val">
-                        <strong className="d4-num">{num(r.dealCount)}</strong>
-                        <span className="d4-rp-meta d4-num">{r.totalValue ? brl0(r.totalValue) : "sem valor"}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ol>
-                <details className="d4-rp-data">
-                  <summary>Ver dados em tabela</summary>
-                  <div className="d4-stbl-wrap">
-                    <table className="d4-stbl d4-rp-tbl">
-                      <thead>
-                        <tr>
-                          <th scope="col">Etapa</th>
-                          <th scope="col" data-d4-align="right">Negócios</th>
-                          <th scope="col" data-d4-align="right">Valor</th>
-                          <th scope="col" data-d4-align="right">Da etapa anterior</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {sorted.map((r, i) => (
-                          <tr key={r.stageName + i}>
-                            <td data-label="Etapa">{r.stageName}</td>
-                            <td data-label="Negócios" data-d4-align="right" className="d4-num">{num(r.dealCount)}</td>
-                            <td data-label="Valor" data-d4-align="right" className="d4-num">{r.totalValue ? brl0(r.totalValue) : "—"}</td>
-                            <td data-label="Da etapa anterior" data-d4-align="right" className="d4-num">
-                              {i && r.conversionFromPrevious != null ? `${r.conversionFromPrevious.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : "—"}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </details>
-              </>
-            );
-          }}
+          {(rows) => <FunnelRowsD4 rows={rows} />}
         </Chart>
       </Card>
 
@@ -352,6 +299,67 @@ export function SalesBlocks({ sales }: { sales: ReportsSalesData }) {
         </Chart>
       </Card>
     </div>
+  );
+}
+
+/** Funil em barras (protótipo de Relatórios) + "Ver dados em tabela". Serve a Relatórios e a Analytics. */
+export function FunnelRowsD4({ rows }: { rows: FunnelRow[] }) {
+  const sorted = [...rows].sort((a, b) => a.stagePosition - b.stagePosition);
+  const top = Math.max(sorted[0]?.dealCount ?? 0, 1);
+  return (
+    <>
+      <ol className="d4-rp-funnel">
+        {sorted.map((r, i) => (
+          <li
+            key={r.stageName + i}
+            style={{ "--w": `${(r.dealCount / top) * 100}%`, "--c": `var(${STAGE_VARS[Math.min(i, STAGE_VARS.length - 1)]})` } as React.CSSProperties}
+          >
+            <span className="d4-rp-fn-name">
+              {r.stageName}
+              <span className="d4-rp-meta">
+                {i === 0 || r.conversionFromPrevious == null
+                  ? "Entrada do funil"
+                  : `${r.conversionFromPrevious.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}% da etapa anterior`}
+              </span>
+            </span>
+            <span className="d4-rp-fn-track">
+              <span className="d4-rp-fn-bar" />
+            </span>
+            <span className="d4-rp-fn-val">
+              <strong className="d4-num">{num(r.dealCount)}</strong>
+              <span className="d4-rp-meta d4-num">{r.totalValue ? brl0(r.totalValue) : "sem valor"}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <details className="d4-rp-data">
+        <summary>Ver dados em tabela</summary>
+        <div className="d4-stbl-wrap">
+          <table className="d4-stbl d4-rp-tbl">
+            <thead>
+              <tr>
+                <th scope="col">Etapa</th>
+                <th scope="col" data-d4-align="right">Negócios</th>
+                <th scope="col" data-d4-align="right">Valor</th>
+                <th scope="col" data-d4-align="right">Da etapa anterior</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sorted.map((r, i) => (
+                <tr key={r.stageName + i}>
+                  <td data-label="Etapa">{r.stageName}</td>
+                  <td data-label="Negócios" data-d4-align="right" className="d4-num">{num(r.dealCount)}</td>
+                  <td data-label="Valor" data-d4-align="right" className="d4-num">{r.totalValue ? brl0(r.totalValue) : "—"}</td>
+                  <td data-label="Da etapa anterior" data-d4-align="right" className="d4-num">
+                    {i && r.conversionFromPrevious != null ? `${r.conversionFromPrevious.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </>
   );
 }
 

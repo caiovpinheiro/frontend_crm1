@@ -10,7 +10,7 @@ import { usePipelinesQuery } from "@/features/shared/queries/pipelines";
 import { SUBTLE_SPRING, formatBRL, formatCount } from "@/lib/dashboard-tokens";
 import { cn } from "@/lib/utils";
 
-type AgentRow = {
+export type StageRankingAgent = {
   userId: string;
   name: string;
   avatarUrl: string | null;
@@ -18,24 +18,24 @@ type AgentRow = {
   value: number;
 };
 
-type StageRow = {
+export type StageRankingStage = {
   stageId: string;
   stageName: string;
   stageColor: string | null;
   stagePosition: number;
   totalCount: number;
   totalValue: number;
-  agents: AgentRow[];
+  agents: StageRankingAgent[];
 };
 
-type StageRankingResponse = {
+export type StageRankingResponse = {
   pipelineId: string;
-  stages: StageRow[];
+  stages: StageRankingStage[];
 };
 
 type Pipeline = { id: string; name: string };
 
-async function fetchStageRanking(
+export async function fetchStageRanking(
   pipelineId: string,
   from: string,
   to: string,
@@ -153,7 +153,7 @@ function MetricToggleBtn({
   );
 }
 
-function StageColumn({ stage, metric }: { stage: StageRow; metric: Metric }) {
+function StageColumn({ stage, metric }: { stage: StageRankingStage; metric: Metric }) {
   const top = stage.agents.slice(0, 5);
   const color = stage.stageColor || "var(--color-primary)";
   const totalForBar =

@@ -28,7 +28,7 @@ export type ForecastMonth = {
   predictedRevenue: number;
 };
 
-type ForecastResponse = {
+export type ForecastResponse = {
   forecast: ForecastMonth[];
   totalWeightedValue: number;
 };
@@ -44,7 +44,7 @@ function formatMonthLabel(ym: string): string {
   }).format(d);
 }
 
-async function fetchForecast(
+export async function fetchForecast(
   pipelineId?: string
 ): Promise<ForecastResponse> {
   const params = new URLSearchParams();
