@@ -131,6 +131,9 @@
   .ui-d4 .d4-ph-do > .d4-btn:has(> svg):has(> span) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ui-d4 .d4-ph-do > .d4-tip-hold > .d4-btn:has(> svg):has(> span) { width: 44px; padding: 0; position: relative; }
   .ui-d4 .d4-ph-do > .d4-tip-hold > .d4-btn:has(> svg):has(> span) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* protótipo: "Nova tarefa", "Nova demanda", "Escrever" e "Discar" com o texto, na linha do título */
+  .ui-d4 .d4-tk-tasks > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn, .ui-d4 .d4-dm-page > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn, .ui-d4 .d4-em-page > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn, .ui-d4 .d4-cl-page > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn { width: auto; min-width: 0; padding: 0 14px; }
+  .ui-d4 .d4-tk-tasks > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn > span, .ui-d4 .d4-dm-page > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn > span, .ui-d4 .d4-em-page > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn > span, .ui-d4 .d4-cl-page > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .ui-d4 .d4-ph-do .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
   .ui-d4 .d4-ph-title { font: 700 1.5rem/1.875rem var(--font-sans); }
   .ui-d4 .d4-ph-sub { margin-top: 2px; }
