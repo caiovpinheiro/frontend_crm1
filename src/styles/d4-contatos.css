@@ -237,4 +237,3 @@
 .ui-d4 .d4-menu-item.d4-ct-off, .ui-d4 .d4-menu-item.d4-ct-off:hover { background: transparent; color: var(--muted-foreground); cursor: not-allowed; }
 .ui-d4 .d4-menu-item.d4-ct-off > svg { opacity: 0.6; }
 .ui-d4 .d4-ct-offt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.ui-d4 .d4-ct-kept { margin: 0; color: var(--muted-foreground); font: var(--d-type-body); }
