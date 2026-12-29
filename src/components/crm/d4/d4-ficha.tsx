@@ -265,8 +265,7 @@ export interface D4DealCardProps {
   onBack?: () => void;
   /** ⋯ e fixar, antes do Fechar. */
   actions?: React.ReactNode;
-  /** Recolhe o miolo do cartão (só com título: na página do negócio não há o que recolher). */
-  onToggleCollapsed?: () => void;
+  /** Mostra só botões, título e legenda; quem recolhe e abre é o ⋯. */
   collapsed?: boolean;
   onClose?: () => void;
   closeLabel?: string;
@@ -300,7 +299,6 @@ export function D4DealCard({
   caption,
   onBack,
   actions,
-  onToggleCollapsed,
   collapsed,
   onClose,
   closeLabel,
@@ -325,7 +323,6 @@ export function D4DealCard({
         caption={caption}
         onBack={onBack}
         actions={actions}
-        onToggleCollapsed={onToggleCollapsed}
         collapsed={collapsed}
         onClose={onClose}
         closeLabel={closeLabel}
