@@ -136,6 +136,8 @@
   .ui-d4 .d4-ph-sub { margin-top: 2px; }
   /* a busca global fica na barra do app no celular (protótipo); a Inbox mantém a dela (d4-moldura.css) */
   .ui-d4 .d4-ph-global { display: none; }
+  /* só a busca global (que não aparece aqui): a linha dela também sai */
+  .ui-d4 .d4-tk-tasks > .d4-ph .d4-ph-find, .ui-d4 .d4-em-page > .d4-ph .d4-ph-find, .ui-d4 .d4-dm-page > .d4-ph .d4-ph-find, .ui-d4 .d4-cl-page > .d4-ph .d4-ph-find { display: none; }
   .ui-d4 .d4-ph-search { flex: 1 1 0; max-width: none; }
   .ui-d4 .d4-ph-acc { max-width: 100%; margin-top: 4px; overflow-x: auto; scrollbar-width: none; }
   .ui-d4 .d4-ph-acc[data-fills] { flex: 1 1 0; }

@@ -8,6 +8,7 @@
  * Amanhã) com concluir na linha. Parte B (`tasks-d4-cal.tsx`): grade de
  * horários de Dia/Semana, Agenda do dia e a janelinha do evento.
  */
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4FilterCard, D4FilterPanel, D4FilterPill } from "@/components/crm/d4/d4-filter-panel";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -285,6 +286,7 @@ export function TasksD4({
         <D4PageHeader
           as="header"
           title="Tarefas"
+          globalSearch={<D4Cmdk />}
           subtitle={`${longDay(now)} · ${plural(pendingToday, "pendente hoje", "pendentes hoje")}`}
           primary={
             <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={onCreate}>

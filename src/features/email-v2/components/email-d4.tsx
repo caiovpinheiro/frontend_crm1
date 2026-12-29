@@ -33,6 +33,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4Avatar, D4Menu, D4Select, D4State } from "@/components/crm/d4";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
@@ -114,6 +115,7 @@ export function EmailD4(p: EmailD4Props) {
     <D4PageHeader
       as="header"
       title="E-mail"
+      globalSearch={<D4Cmdk />}
       subtitle={p.accountsLoading && !p.accounts.length ? "Carregando contas…" : subtitle}
       menu={
         <D4Menu
@@ -420,7 +422,7 @@ function ReaderD4(p: EmailD4Props) {
       <hr className="d4-em-hr" />
       <div className="d4-em-body">
         {hasHtml ? (
-          <HtmlEmailFrame html={email.bodyHtml ?? ""} />
+          <HtmlEmailFrame d4 html={email.bodyHtml ?? ""} />
         ) : text.trim() ? (
           text.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)
         ) : (
