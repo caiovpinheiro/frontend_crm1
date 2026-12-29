@@ -70,3 +70,10 @@
 .ui-d4 .d4-fxp section[data-d4-s="bot"] { --d4-fxp-sc: var(--status-ai); }
 .ui-d4 .d4-fxp section[data-d4-s="act"] { --d4-fxp-sc: var(--status-warning); }
 .ui-d4 .d4-fxp section[data-d4-s="int"] { --d4-fxp-sc: var(--status-neutral); }
+
+/* Registros do passo: a busca comum na largura toda da janela */
+.ui-d4 .d4-search.d4-fxl-search { width: 100%; max-width: none; background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-search.d4-fxl-search > input { background: transparent; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-search.d4-fxl-search > input { font-size: 16px; }
+}

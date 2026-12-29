@@ -3696,7 +3696,10 @@
 .ui-d4 .d4-dlg-x:focus-visible { outline: 2px solid var(--d-selected-rule); outline-offset: 1px; }
 
 /* Logs do passo (.fx-log*) — conteúdo do CRM, abas e linhas do protótipo */
-.ui-d4 .d4-fxl .d4-dlg-head { padding: 24px 72px 0 24px; }
+/* Só o título e o resumo desviam do X; abas e busca vão até a borda. */
+.ui-d4 .d4-fxl .d4-dlg-head { padding: 24px 24px 0; }
+.ui-d4 .d4-fxl .d4-dlg-title { padding-right: 48px; }
+.ui-d4 .d4-fxl .d4-dlg-desc { padding-right: 48px; }
 .ui-d4 .d4-fxl .d4-fxl-tabs { margin-top: 12px; gap: 4px; padding-bottom: 0; border-bottom-color: var(--d-divider); overflow-x: auto; flex-wrap: nowrap; }
 .ui-d4 .d4-fxl .d4-fxl-tab { position: relative; height: 44px; padding: 0 14px; border-radius: 10px 10px 0 0; font-size: 0.875rem; line-height: 1.25rem; white-space: nowrap; }
 .ui-d4 .d4-fxl .d4-fxl-ul { left: 12px; right: 12px; height: 3px; border-radius: 3px 3px 0 0; }
