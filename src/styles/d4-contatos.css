@@ -61,7 +61,7 @@
 .ui-d4 .d4-fp-card .d4-fld-ctl:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* Selo "Dado pendente" ao lado do rótulo: 18px, a altura da linha, para não empurrar o formulário. */
-.ui-d4 .d4-cf label.d4-fld-label > .d4-badge { height: 18px; margin-left: 2px; padding: 0 8px; font-size: 0.6875rem; line-height: 1rem; vertical-align: top; white-space: nowrap; }
+.ui-d4 .d4-cf label.d4-fld-label > .d4-badge { height: 18px; gap: 5px; padding: 0 7px; font-size: 0.6875rem; line-height: 1rem; vertical-align: top; white-space: nowrap; }
 .ui-d4 .d4-fp-card-tl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
 .ui-d4 .d4-fp-card-tl > h3 { margin: 0; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); letter-spacing: normal; }
 .ui-d4 .d4-fp-card-tl > .d4-badge { flex: none; }
