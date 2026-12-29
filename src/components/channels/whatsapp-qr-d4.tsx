@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCheck, IconCircleCheck, IconClock, IconLoader2, IconRefresh } from "@tabler/icons-react";
+import { IconCheck, IconCircleCheck, IconClock, IconLoader2, IconQrcode, IconRefresh } from "@tabler/icons-react";
 
 import { D4Callout } from "@/components/crm/d4";
 import { FormDialog } from "@/components/ui/form-dialog";
@@ -62,7 +62,7 @@ export function WhatsappQrD4({
           <>
             <button
               type="button"
-              className="d4-btn"
+              className="d4-btn d4-cj-qrbtn"
               data-variant="ghost"
               disabled={!expired || regenerating}
               title={expired ? undefined : "Disponível quando o código atual vencer"}
@@ -76,7 +76,7 @@ export function WhatsappQrD4({
             </button>
             <button
               type="button"
-              className="d4-btn d4-btn-primary"
+              className="d4-btn d4-btn-primary d4-cj-qrbtn"
               data-autofocus
               disabled={!showCode || checking || regenerating}
               onClick={onCheck}
@@ -122,6 +122,7 @@ export function WhatsappQrD4({
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img src={qrCode ?? ""} alt={`QR Code para conectar ${channel?.name ?? "o WhatsApp"}`} width={184} height={184} />
                 ) : null}
+                {!showCode && !wait ? <IconQrcode className="d4-cj-qroff" aria-hidden /> : null}
                 {wait ? (
                   <p className="d4-cj-qrwait" role="status">
                     <IconLoader2 className="animate-spin" aria-hidden />
@@ -161,7 +162,7 @@ export function WhatsappQrD4({
               <span>
                 {showCode ? (
                   <>
-                    O código vale por mais <span className="d4-num">{secondsLeft}</span> segundos.{" "}
+                    O código vale <span className="d4-num">{secondsLeft}</span> segundos.{" "}
                   </>
                 ) : null}
                 As conversas antigas continuam aqui depois de reconectar.

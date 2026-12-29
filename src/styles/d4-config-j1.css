@@ -458,8 +458,10 @@
 .ui-d4 .d4-cj-qrbox { position: relative; display: grid; place-items: center; box-sizing: border-box; width: 208px; min-height: 208px; padding: 12px; border-radius: 16px; background: var(--card); box-shadow: var(--elev-2); }
 .ui-d4 .d4-cj-qrbox > img { display: block; box-sizing: border-box; width: 184px; height: 184px; padding: 4px; border-radius: 8px; background: #fff; object-fit: contain; }
 .ui-d4 .d4-cj-qrbox[data-busy] > img { opacity: 0.18; }
+.ui-d4 .d4-cj-qroff { width: 64px; height: 64px; color: var(--muted-foreground); opacity: 0.5; }
 .ui-d4 .d4-cj-qrwait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; margin: 0; padding: 12px; text-align: center; color: var(--foreground); font: var(--d-type-label); }
 .ui-d4 .d4-cj-qrwait > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-btn.d4-cj-qrbtn:disabled { opacity: 0.5; cursor: not-allowed; }
 .ui-d4 .d4-cj-qrsteps { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; color: var(--foreground); font: var(--d-type-body); }
 .ui-d4 .d4-cj-qrsteps > li { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
 .ui-d4 .d4-cj-qrsteps strong { font-weight: 600; }
