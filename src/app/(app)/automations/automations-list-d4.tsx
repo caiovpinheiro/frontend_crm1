@@ -575,6 +575,7 @@ function AutomationMenu({
   return (
     <D4Menu
       className="d4-ag-more"
+      align="end"
       label={`Mais ações de ${a.name}`}
       menuLabel={`Ações de ${a.name}`}
       items={[
