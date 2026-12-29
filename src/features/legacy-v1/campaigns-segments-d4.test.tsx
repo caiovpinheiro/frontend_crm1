@@ -55,10 +55,20 @@ describe("SegmentsD4", () => {
     await new Promise((r) => setTimeout(r, 600));
     expect(fetchMock).not.toHaveBeenCalled();
     expect(screen.queryByText(/Marina/)).toBeNull();
+    const count = document.querySelector(".d4-k1-sg-count")!;
+    expect(count.querySelector("[role=status]")?.textContent).toBe("—contatos de —");
+    expect(count.querySelector(".d4-k1-sg-meter")?.childElementCount).toBe(0);
+    expect(count.querySelector(".d4-k1-sg-meta")?.textContent).toContain("bia");
+    // Lista: "—" em cada segmento e um selo só, no cabeçalho.
+    const rows = Array.from(document.querySelectorAll(".d4-k1-sg-end strong"));
+    expect(rows.length).toBeGreaterThan(0);
+    expect(new Set(rows.map((r) => r.textContent))).toEqual(new Set(["—"]));
+    expect(document.querySelectorAll(".d4-k1-sg-cols [title^='Dado pendente']")).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "Prévia" }));
-    // Produção (campaigns-segments.tsx:331-333): só "12 contatos"; a API manda nomes, a tela não mostra.
+    // Produção (campaigns-segments.tsx:331-333): só o número; a API manda nomes, a tela não mostra.
+    // O total da base pediria outra chamada: fica "—" e a barra, vazia.
     const total = await screen.findByText("12");
-    expect(total.closest(".d4-k1-sg-count")?.textContent).toBe("Prévia12contatos");
+    expect(total.closest("p")?.textContent).toBe("12contatos de —");
     expect(screen.queryByText(/Marina|Por exemplo/)).toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];

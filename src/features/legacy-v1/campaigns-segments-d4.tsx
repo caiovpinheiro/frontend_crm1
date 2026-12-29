@@ -35,6 +35,7 @@ import {
   D4SettingsCard,
   D4State,
 } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -102,6 +103,16 @@ function filtersOf(conds: Cond[], base: SegmentFiltersD4): SegmentFiltersD4 {
   }
   return f;
 }
+
+/** Resumo das condições ("Estágio de vida é Cliente · Tags: VIP"), estágio em português. */
+function condText(f: SegmentFiltersD4, tags: { id: string; name: string }[]): string {
+  const { lifecycleStage, ...rest } = f;
+  const stage = typeof lifecycleStage === "string" ? STAGES.find((s) => s.value === lifecycleStage)?.label ?? lifecycleStage : "";
+  return [stage ? `Estágio de vida é ${stage}` : "", describeFilters(rest, { tags })].filter(Boolean).join(" · ");
+}
+
+const PENDING_COUNT = "Dado pendente: a lista ainda não traz quantos contatos há em cada segmento. Abra o segmento e clique em Prévia.";
+const PENDING_TOTAL = "Dado pendente: o total de contatos da base ainda não aparece aqui.";
 
 async function previewCount(filters: SegmentFiltersD4): Promise<number> {
   const res = await fetch(apiUrl("/api/campaigns/preview"), {
@@ -235,11 +246,19 @@ export function SegmentsD4(p: SegmentsD4Props) {
               <D4State icon={IconUsersGroup} title="Nenhum segmento salvo" text="Crie um grupo de contatos com condições, como estágio de vida, tag ou busca." />
             </div>
           ) : (
-            <ul className="d4-k1-sg-ul">
-              {p.segments.map((s) => (
-                <SegmentRow key={s.id} seg={s} current={current?.id === s.id} onOpen={() => setSel(s.id)} />
-              ))}
-            </ul>
+            <>
+              <p className="d4-k1-sg-cols">
+                <span>Segmento</span>
+                <span>
+                  Contatos <D4PendingBadge title={PENDING_COUNT} />
+                </span>
+              </p>
+              <ul className="d4-k1-sg-ul">
+                {p.segments.map((s) => (
+                  <SegmentRow key={s.id} seg={s} current={current?.id === s.id} onOpen={() => setSel(s.id)} />
+                ))}
+              </ul>
+            </>
           )}
         </section>
         <SegmentEditor
@@ -274,6 +293,10 @@ function SegmentRow({ seg, current, onOpen }: { seg: SegmentD4; current: boolean
             <span title={SEGMENTS_PENDING_USE}>Dado pendente</span>
             {upd ? <span suppressHydrationWarning> · atualizado {upd}</span> : null}
           </span>
+        </span>
+        <span className="d4-k1-sg-end">
+          <strong className="d4-k1-num">—</strong>
+          <span className="d4-sr"> contatos</span>
         </span>
       </button>
     </li>
@@ -500,22 +523,28 @@ function SegmentEditor({
           Adicionar condição
         </button>
       </div>
-      <div className="d4-k1-sg-count" role="status" aria-live="polite">
+      <div className="d4-k1-sg-count">
         <div className="d4-k1-sg-n">
+          <p role="status" aria-live="polite">
+            <strong className="d4-k1-num">{n != null ? fmt(n) : "—"}</strong>
+            <span>
+              {n === 1 ? "contato" : "contatos"} de <span title={PENDING_TOTAL}>—</span>
+            </span>
+          </p>
           <button type="button" className="d4-btn d4-k1-sbtn" disabled={counting} onClick={() => void loadPreview()}>
             <IconSearch aria-hidden />
             {counting ? "Contando…" : "Prévia"}
           </button>
-          {n != null ? (
-            <>
-              <strong className="d4-k1-num">{fmt(n)}</strong>
-              <span>{n === 1 ? "contato" : "contatos"}</span>
-            </>
-          ) : null}
         </div>
-        {countErr || n == null ? (
-          <p className="d4-k1-sg-meta">{countErr ? "Não foi possível contar os contatos agora." : "Clique em Prévia para contar os contatos."}</p>
-        ) : null}
+        {/* Sem o total da base não há proporção: a barra do protótipo fica vazia. */}
+        <span className="d4-k1-sg-meter" aria-hidden="true" />
+        <p className="d4-k1-sg-meta">
+          {countErr
+            ? "Não foi possível contar os contatos agora."
+            : n === 0 && counted?.key === JSON.stringify(filters)
+              ? "Nenhum contato atende a estas condições. Afrouxe um filtro."
+              : condText(filters, tags) || "Todos os contatos"}
+        </p>
       </div>
       {saveErr ? (
         <p className="d4-k1-sg-err" role="alert">
