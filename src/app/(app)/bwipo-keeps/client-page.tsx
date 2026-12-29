@@ -283,6 +283,16 @@ export default function BwipoKeepsClientPage() {
     setD4Page(1);
     setFolder(c === "archive" ? "archive" : c === "trash" ? "trash" : "notes");
   };
+  /** Nova interface: apagar de vez pede confirmação (a clássica apaga no clique). */
+  const removeForeverD4 = async (note: KeepNote) => {
+    const ok = await confirmD4({
+      title: "Excluir nota para sempre?",
+      description: `${note.title?.trim() ? `“${note.title.trim()}”` : "A nota"} é apagada, com os anexos. Não dá para desfazer.`,
+      confirmLabel: "Excluir nota",
+      destructive: true,
+    });
+    if (ok) mut.remove.mutate({ id: note.id, forever: true });
+  };
   const d4Card = (note: KeepNote, ctx: { ghost?: boolean; floating?: boolean; onOpen: () => void; onMovePointerDown?: (e: React.PointerEvent) => void }) => (
     <KeepCardD4
       note={note}
@@ -310,7 +320,7 @@ export default function BwipoKeepsClientPage() {
             : undefined
       }
       onTrash={
-        folder === "trash" ? () => mut.remove.mutate({ id: note.id, forever: true }) : () => mut.remove.mutate({ id: note.id })
+        folder === "trash" ? () => void removeForeverD4(note) : () => mut.remove.mutate({ id: note.id })
       }
       trashLabel={folder === "trash" ? "Excluir para sempre" : "Mover para a lixeira"}
       onColor={note.categoryId || folder === "trash" ? undefined : (color) => mut.patch.mutate({ id: note.id, patch: { color } })}
@@ -924,7 +934,7 @@ export default function BwipoKeepsClientPage() {
                 ? () => mut.patch.mutate({ id: active.id, patch: { archived: false } })
                 : undefined
           }
-          onTrash={active ? () => mut.remove.mutate({ id: active.id, forever: active.trashed }) : undefined}
+          onTrash={active ? () => (active.trashed ? void removeForeverD4(active) : mut.remove.mutate({ id: active.id, forever: false })) : undefined}
           trashLabel={active?.trashed ? "Excluir para sempre" : "Mover para a lixeira"}
           onAttach={async (file) => {
             if (!active) return;

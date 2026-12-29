@@ -182,6 +182,22 @@ export default function V2AutomationsClientPage() {
       confirmLabel: "Excluir",
       cancelLabel: "Cancelar",
       destructive: true,
+      // Nova interface: o registro das execuções não é apagado com a automação.
+      ...(d4
+        ? {
+            description: (
+              <>
+                Você está prestes a excluir <strong>{name}</strong>. Não dá para desfazer.
+              </>
+            ),
+            consequences: [
+              "Todos os passos são apagados, com as versões anteriores e o rascunho.",
+              "Quem está no meio da automação não segue para os próximos passos.",
+            ],
+            extra: <p className="d4-meta">O histórico de execuções continua registrado.</p>,
+            confirmLabel: "Excluir automação",
+          }
+        : {}),
     })
     if (!ok) return
 
