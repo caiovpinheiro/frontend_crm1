@@ -6,6 +6,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/features/inbox-v2/api", () => ({}));
 
+import { findMockResponse } from "@/lib/preview-mocks";
+
 import { QuickReplyButtonD4 } from "../quick-reply-button-d4";
 
 const ROWS = [
@@ -91,5 +93,15 @@ describe("Respostas rápidas pelo raio (D4)", () => {
     await screen.findByText("Saudação");
     expect(screen.queryAllByRole("link", { hidden: true })).toEqual([]);
     expect(screen.queryByRole("button", { name: /Editar|Nova resposta|Templates/, hidden: true })).toBeNull();
+  });
+
+  it("abre com os dados da prévia, na ordem dos grupos", async () => {
+    const { fetchMock } = setup();
+    fetchMock.mockImplementation(async (url: string) => findMockResponse(new URL(url, "http://x"))!);
+    openWindow();
+    await screen.findByText("Saudação");
+    const filtros = await screen.findByRole("group", { name: "Filtrar por grupo", hidden: true });
+    expect(Array.from(filtros.children).map((b) => b.textContent)).toEqual(["Todas", "Início", "Atendimento"]);
+    expect(screen.getAllByRole("row", { hidden: true })).toHaveLength(2);
   });
 });
