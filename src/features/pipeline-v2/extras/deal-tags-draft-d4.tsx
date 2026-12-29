@@ -30,7 +30,7 @@ export function DealTagsDraftD4({ trigger, ...props }: Props & { trigger: ReactN
         type="button"
         className="touch-target-40 inline-flex shrink-0 items-center justify-center"
         disabled={!props.dealId}
-        aria-haspopup="dialog"
+        aria-haspopup="listbox"
         aria-expanded={choice.open}
         onClick={choice.toggle}
       >
