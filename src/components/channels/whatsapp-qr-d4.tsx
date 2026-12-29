@@ -47,6 +47,8 @@ export function WhatsappQrD4({
   onCheck: () => void;
 }) {
   const phone = channel?.phoneNumber ? (formatPhoneText(channel.phoneNumber) ?? channel.phoneNumber) : null;
+  /** Canal que nunca conectou: não há o que "voltar" nem conversa antiga. */
+  const first = !channel?.lastConnectedAt && !phone;
   const wait = regenerating || (!qrCode && !expired && !error) ? "Gerando o código…" : checking ? "Verificando a conexão…" : null;
   const showCode = Boolean(qrCode) && !expired && !error;
 
@@ -55,8 +57,8 @@ export function WhatsappQrD4({
       open={open}
       onOpenChange={onOpenChange}
       size="md"
-      title={channel?.lastConnectedAt || phone ? `Reconectar ${channel?.name ?? ""}` : `Conectar ${channel?.name ?? "WhatsApp"}`}
-      description="Leia o código com o celular para voltar a receber mensagens."
+      title={first ? `Conectar ${channel?.name ?? "WhatsApp"}` : `Reconectar ${channel?.name ?? ""}`}
+      description={first ? "Leia o código com o celular para receber as mensagens na Inbox." : "Leia o código com o celular para voltar a receber mensagens."}
       footer={
         success ? undefined : (
           <>
@@ -157,7 +159,7 @@ export function WhatsappQrD4({
                 </li>
               </ol>
             </div>
-            <p className="d4-cj-qrhint">
+            {first && !showCode ? null : <p className="d4-cj-qrhint">
               <IconClock aria-hidden />
               <span>
                 {showCode ? (
@@ -165,9 +167,9 @@ export function WhatsappQrD4({
                     O código vale <span className="d4-num">{secondsLeft}</span> segundos.{" "}
                   </>
                 ) : null}
-                As conversas antigas continuam aqui depois de reconectar.
+                {first ? "Se fechar sem ler, conecte depois pelo cartão do canal." : "As conversas antigas continuam aqui depois de reconectar."}
               </span>
-            </p>
+            </p>}
           </>
         )}
       </div>
