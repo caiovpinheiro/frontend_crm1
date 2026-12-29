@@ -4,13 +4,16 @@
  * Aba Linha do tempo da conversa na nova interface (protótipo d4-b.js, `flTabBody` "tl").
  * Só desenho: os eventos são os que `ConversationTimelineTab` já busca.
  */
-import { IconClock, IconHistory } from "@tabler/icons-react";
+import { IconArrowsSplit, IconClock, IconHistory, IconPlus, type Icon } from "@tabler/icons-react";
 
 import { D4State } from "@/components/crm/d4/d4-state";
 import { D4Timeline, type D4TimelineEntry } from "@/components/crm/d4/d4-timeline";
 import { EVENT_CONFIG, eventDescription, type FeedEvent } from "@/components/crm/feed/event-config";
 
 const NOTE_TYPES = new Set(["NOTE_ADDED", "NOTE_UPDATED", "NOTE_DELETED"]);
+
+/** Ícones do protótipo (d4-b.js, `TL_IC`) que diferem dos da interface clássica. */
+const TL_ICON: Record<string, Icon> = { CREATED: IconPlus, STAGE_CHANGED: IconArrowsSplit };
 
 function sentence(ev: FeedEvent, label: string): string {
   const name = (side: unknown) => (side as { name?: string } | undefined)?.name;
@@ -37,7 +40,7 @@ export function timelineEntryD4(ev: FeedEvent): D4TimelineEntry {
   return {
     key: ev.id,
     at: new Date(ev.occurredAt),
-    icon: cfg?.Icon ?? IconClock,
+    icon: TL_ICON[ev.type] ?? cfg?.Icon ?? IconClock,
     // Protótipo: etapa, criação e valor do negócio são marcos.
     mile:
       ev.type === "CREATED" ||

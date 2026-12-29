@@ -1,6 +1,7 @@
 /** @vitest-environment jsdom */
 /** Aba Linha do tempo na D4: por dia, marcos à vista e frases montadas só com o que a API manda. */
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { IconArrowsSplit, IconPlus } from "@tabler/icons-react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { FeedEvent } from "@/components/crm/feed/event-config";
@@ -21,7 +22,8 @@ describe("aba Linha do tempo (D4)", () => {
     const stage = timelineEntryD4(
       ev({ type: "STAGE_CHANGED", meta: { from: { name: "Proposta" }, to: { name: "Negociação" } }, actorUser: { id: "u", name: "Marina", avatarUrl: null } }),
     );
-    expect(stage).toMatchObject({ text: "Moveu de Proposta para Negociação", mile: true, by: "Marina" });
+    expect(stage).toMatchObject({ text: "Moveu de Proposta para Negociação", mile: true, by: "Marina", icon: IconArrowsSplit });
+    expect(timelineEntryD4(ev({}))).toMatchObject({ text: "Criou o negócio", icon: IconPlus });
     // Sem os nomes das etapas a frase não é inventada.
     expect(timelineEntryD4(ev({ type: "STAGE_CHANGED" })).text).toBe("Etapa alterada: ? → ?");
     expect(timelineEntryD4(ev({ type: "ALGO_NOVO" }))).toMatchObject({ text: "Algo novo", mile: false });
