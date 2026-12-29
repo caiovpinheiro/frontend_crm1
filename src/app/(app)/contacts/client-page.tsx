@@ -140,6 +140,7 @@ import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4_NO_PERSON, D4PersonSelect } from "@/components/crm/d4/d4-person-select";
 import { D4Select } from "@/components/crm/d4/d4-select";
+import { filterCountLabel } from "@/components/crm/d4/d4-filter-panel";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4PendingNote } from "@/components/crm/d4/d4-pending-note";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
@@ -1291,6 +1292,7 @@ export function ContactsSearchFilterBar({
         count={draftActiveCount || activeCount}
         clearDisabled={draftActiveCount === 0 && activeCount === 0}
         title="Filtros"
+        description={d4 ? filterCountLabel(draftActiveCount || activeCount) : undefined}
         labelledBy="Filtros de contatos"
       >
         {d4 ? (
