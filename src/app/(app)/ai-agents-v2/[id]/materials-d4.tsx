@@ -190,7 +190,7 @@ export function AddFileDialogD4({ file, onFile, onAdd, ...shell }: DialogShell &
       ready={Boolean(file)}
       onConfirm={onAdd}
     >
-      <FieldD4 label="Arquivo" hint="Formatos aceitos: .txt, .md, .csv, .tsv, .docx e .pdf. Tamanho máximo 10 MB.">
+      <FieldD4 label="Arquivo" hint="Formatos aceitos: .txt, .md, .csv, .tsv, .docx e .pdf. Tamanho máximo 10 MB. PDFs escaneados não são lidos.">
         <Input type="file" accept=".txt,.md,.csv,.tsv,.doc,.docx,.pdf" onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
       </FieldD4>
     </MaterialDialog>
