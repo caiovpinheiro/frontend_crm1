@@ -38,11 +38,13 @@ import { useRouter } from "next/navigation";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4CardSkeleton, D4Menu, D4State } from "@/components/crm/d4";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4Period, D4_PERIOD_PRESET_KEYS_90 } from "@/components/crm/d4/d4-period";
 import { todayIso, triggerLabel } from "@/components/crm/d4/d4-period-presets";
 import { CallsSubtitleD4, CallsToolbarD4, segmentOf } from "@/features/softphone/components/calls-d4";
 
 const noopSubscribe = () => () => {};
+const DIAL_PENDING = "Ainda não é possível discar por aqui.";
 
 interface CallsClientPageProps {
   navRail?: React.ReactNode;
@@ -154,10 +156,13 @@ export default function CallsClientPage({ navRail }: CallsClientPageProps = {}) 
               </span>
             }
             primary={
-              <button type="button" className="d4-btn d4-tk-new" data-d4-cta disabled title="Discador: ainda não existe na nova interface">
-                <IconPhone aria-hidden />
-                <span>Discar</span>
-              </button>
+              <>
+                <D4PendingBadge title={DIAL_PENDING} />
+                <button type="button" className="d4-btn d4-tk-new" data-d4-cta disabled title={DIAL_PENDING}>
+                  <IconPhone aria-hidden />
+                  <span>Discar</span>
+                </button>
+              </>
             }
           />
           {!ready ? (

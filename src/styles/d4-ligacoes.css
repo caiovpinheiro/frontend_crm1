@@ -20,6 +20,7 @@
 .ui-d4 .d4-cl-body { display: flex; flex-direction: column; gap: 20px; min-width: 0; margin-top: -6px; }
 .ui-d4 .d4-cl-primary { height: var(--d-control); padding: 0 18px; background: var(--primary); box-shadow: var(--elev-1); color: var(--primary-foreground); font: 500 0.875rem/1.25rem var(--font-sans); text-decoration: none; }
 .ui-d4 .d4-cl-primary:hover { background: color-mix(in oklab, var(--primary) 88%, black); }
+.ui-d4 .d4-cl-page .d4-tk-new:disabled { background: var(--primary); opacity: 0.5; cursor: not-allowed; }
 .ui-d4 .d4-cl-num { font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-cl-meta { color: var(--muted-foreground); font: var(--d-type-meta); }
 
@@ -86,6 +87,50 @@
 .ui-d4 .d4-cl-sklist { display: flex; flex-direction: column; gap: 8px; }
 .ui-d4 .d4-cl-sk-row { width: 100%; height: 76px; border-radius: 20px; }
 
+/* ═══ Botões de atender e encerrar ═══ */
+.ui-d4 .d4-cl-grip:focus-visible, .ui-d4 .d4-cl-ctl:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
+.ui-d4 .d4-btn.d4-cl-callbtn { gap: 8px; background: var(--status-success-solid); box-shadow: var(--elev-1); color: var(--status-success-solid-fg); }
+.ui-d4 .d4-btn.d4-cl-callbtn:hover { background: color-mix(in oklab, var(--status-success-solid) 88%, var(--foreground)); }
+.ui-d4 .d4-btn.d4-cl-endbtn { background: var(--status-danger-solid); box-shadow: var(--elev-1); color: var(--status-danger-solid-fg); }
+.ui-d4 .d4-btn.d4-cl-endbtn:hover { background: color-mix(in oklab, var(--status-danger-solid) 88%, var(--foreground)); }
+
+.ui-d4 .d4-btn.d4-cl-callbtn > svg, .ui-d4 .d4-btn.d4-cl-endbtn > svg, .ui-d4 .d4-btn.d4-cl-dockbtn > svg { width: 20px; height: 20px; }
+
+/* ═══ Painel da ligação (d4-m3.css .m3-dock) ═══ */
+.ui-d4 .d4-cl-dock { --d4-cl-dock: var(--status-info-soft); position: fixed; right: 24px; bottom: 24px; z-index: var(--z-sheet); display: flex; flex-direction: column; width: 340px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); overflow: hidden; border-radius: var(--radius-shell); background: var(--popover); box-shadow: var(--elev-4); color: var(--popover-foreground); }
+.ui-d4 .d4-cl-dock[data-state="live"] { --d4-cl-dock: var(--status-success-soft); }
+.ui-d4 .d4-cl-dock[data-state="hold"] { --d4-cl-dock: var(--status-warning-soft); }
+.ui-d4 .d4-cl-dock[data-min] { width: 320px; }
+.ui-d4 .d4-cl-dock[data-inline] { position: relative; right: auto; bottom: auto; max-width: 100%; }
+.ui-d4 .d4-cl-dock[data-dragging] { cursor: grabbing; user-select: none; }
+.ui-d4 .d4-cl-dockhead { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px 12px 12px 6px; background: var(--d4-cl-dock); }
+.ui-d4 .d4-cl-grip { display: grid; flex: none; place-items: center; width: 28px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--muted-foreground); cursor: grab; touch-action: none; }
+.ui-d4 .d4-cl-grip:hover { background: color-mix(in oklab, var(--foreground) 8%, transparent); color: var(--foreground); }
+.ui-d4 .d4-cl-grip > svg { width: 20px; height: 20px; }
+/* sem contato (só o ícone): lilás do protótipo, `av(null)` = data-av 0; não depende da semente da cor */
+.ui-d4 .d4-cl-dockhead > .d4-avatar[data-av]:has(> svg) { background: var(--status-ai-soft); color: var(--status-ai-fg); }
+.ui-d4 .d4-cl-dockwho { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.ui-d4 .d4-cl-dockwho > strong { overflow: hidden; font: 600 0.9375rem/1.3125rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-cl-dockwho > .d4-meta { color: var(--foreground); }
+.ui-d4 .d4-btn.d4-cl-dockbtn { flex: none; width: 32px; height: 32px; border-radius: var(--radius-pill); }
+.ui-d4 .d4-btn.d4-cl-dockbtn:not(.d4-cl-endbtn) { background: color-mix(in oklab, var(--card) 70%, transparent); color: var(--foreground); }
+.ui-d4 .d4-btn.d4-cl-dockbtn:not(.d4-cl-endbtn):hover { background: var(--card); }
+.ui-d4 .d4-cl-dockbody { display: flex; flex-direction: column; gap: 14px; min-height: 0; padding: 14px 16px 16px; overflow-y: auto; }
+.ui-d4 .d4-cl-ctls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+.ui-d4 .d4-cl-ctl { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 2px 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--foreground); font: 500 0.75rem/1rem var(--font-sans); text-align: center; text-decoration: none; cursor: pointer; }
+.ui-d4 .d4-cl-ctlic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--d-field); }
+.ui-d4 .d4-cl-ctlic > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-cl-ctl:hover > .d4-cl-ctlic { background: var(--d-field-hover); }
+.ui-d4 .d4-cl-ctl[aria-pressed="true"] { color: var(--primary-text); font-weight: 600; }
+.ui-d4 .d4-cl-ctl[aria-pressed="true"] > .d4-cl-ctlic { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 .d4-cl-ctl:disabled { opacity: 0.45; cursor: not-allowed; }
+.ui-d4 .d4-cl-ctl:disabled:hover > .d4-cl-ctlic { background: var(--d-field); }
+.ui-d4 .d4-cl-dockwhy { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; }
+.ui-d4 .d4-btn.d4-cl-end { flex: none; width: 100%; height: var(--d-control-cta); gap: 8px; font: 600 0.9375rem/1.375rem var(--font-sans); }
+.ui-d4 .d4-btn.d4-cl-end > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-cl-answer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ui-d4 .d4-cl-answer > .d4-btn { height: var(--d-control-cta); gap: 8px; font: 600 0.9375rem/1.3125rem var(--font-sans); }
+
 @media (max-width: 1240px) {
   .ui-d4 .d4-cl-row { grid-template-columns: 124px minmax(160px, 1.4fr) 96px minmax(140px, 1fr) auto; }
   .ui-d4 .d4-cl-sbtn, .ui-d4 .d4-cl-gbtn { min-width: 0; }
@@ -113,4 +158,19 @@
   .ui-d4 .d4-cl-row { grid-template-columns: 124px minmax(0, 1fr) auto; grid-template-areas: "dir who meta" "res res acts"; }
   .ui-d4 .d4-cl-res { flex-direction: row; align-items: center; gap: 10px; }
   .ui-d4 .d4-cl-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+/* painel da ligação no celular: preso no topo, sem arrastar (d4-m3.css, 760px) */
+@media (max-width: 760px) {
+  .ui-d4 .d4-cl-dock:not([data-inline]) { inset: 8px 12px auto 12px !important; width: auto; max-width: none; max-height: calc(100dvh - 160px); }
+  .ui-d4 .d4-cl-dock:not([data-inline]) .d4-cl-grip { display: none; }
+  .ui-d4 .d4-cl-dock:not([data-inline]) .d4-cl-dockhead { padding-left: 12px; }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-btn.d4-cl-dockbtn { width: 44px; height: 44px; }
+  .ui-d4 .d4-cl-grip { width: 44px; height: 44px; }
+}
+/* celular: o selo do Discar desce para baixo dos botões e devolve a largura ao título; o grupo fica da largura do selo */
+@media (max-width: 479px) {
+  .ui-d4 .d4-cl-page .d4-ph-do { flex-wrap: wrap; justify-content: flex-end; width: min-content; }
+  .ui-d4 .d4-cl-page .d4-ph-do > .d4-badge { order: 1; }
 }
