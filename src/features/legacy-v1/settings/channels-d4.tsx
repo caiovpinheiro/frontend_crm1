@@ -61,8 +61,6 @@ export function ChannelsCardsD4({
   onRefresh,
   onAdd,
   onClearFilters,
-  onlyDown,
-  onOnlyDown,
   onConnect,
   onQr,
   onConfigure,
@@ -84,9 +82,6 @@ export function ChannelsCardsD4({
   onRefresh: () => void;
   onAdd: () => void;
   onClearFilters: () => void;
-  /** A lista mostra só os desconectados (botão do aviso, com mais de um fora do ar). */
-  onlyDown: boolean;
-  onOnlyDown: (next: boolean) => void;
   onConnect: (ch: ApiChannel) => void;
   onQr: (ch: ApiChannel) => void;
   onConfigure: (ch: ApiChannel) => void;
@@ -94,8 +89,7 @@ export function ChannelsCardsD4({
   onDelete: (ch: ApiChannel) => void;
 }) {
   const on = all.filter((c) => c.status === "CONNECTED").length;
-  const downs = all.filter(isDown);
-  const down = downs.length === 1 ? downs[0] : undefined;
+  const down = all.find(isDown);
   const meta = all.length
     ? `${on} de ${all.length} ${all.length === 1 ? "canal conectado" : "canais conectados"}`
     : "Nenhum canal ainda";
@@ -154,20 +148,6 @@ export function ChannelsCardsD4({
           {stillReceives(down)
             ? "Conecte de novo para o canal voltar ao normal."
             : "Enquanto isso, a Inbox não recebe mensagens deste canal."}
-        </D4Callout>
-      ) : null}
-      {downs.length > 1 ? (
-        <D4Callout
-          tone="warning"
-          icon={IconPlug}
-          title={`${downs.length} canais desconectados`}
-          actions={
-            <button type="button" className="d4-btn d4-btn-sm" onClick={() => onOnlyDown(!onlyDown)}>
-              {onlyDown ? "Ver todos os canais" : "Ver os desconectados"}
-            </button>
-          }
-        >
-          {downs.map((c) => c.name).join(", ")}
         </D4Callout>
       ) : null}
       {toolbar ? <div className="d4-cj-cardbar">{toolbar}</div> : null}

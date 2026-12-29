@@ -1,7 +1,6 @@
 /** @vitest-environment jsdom */
 /** Canais na nova interface: aviso de canais desconectados e ícone do QR Code. */
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 
 import type { ApiChannel } from "@/components/channels/types";
@@ -11,14 +10,12 @@ afterEach(cleanup);
 
 const ch = (id: string, name: string, status: string, provider = "META_CLOUD_API", type = "WHATSAPP") =>
   ({ id, name, status, provider, type, phoneNumber: null, createdAt: "2026-01-01T10:00:00Z" }) as unknown as ApiChannel;
-const isDown = (c: ApiChannel) => c.status === "DISCONNECTED" || c.status === "FAILED";
 
 function Host({ all, onConnect = vi.fn() }: { all: ApiChannel[]; onConnect?: (c: ApiChannel) => void }) {
-  const [only, setOnly] = useState(false);
   return (
     <ChannelsCardsD4
       all={all}
-      channels={only ? all.filter(isDown) : all}
+      channels={all}
       typeLabel={{}}
       typeIcon={{}}
       statusLabel={{}}
@@ -27,8 +24,6 @@ function Host({ all, onConnect = vi.fn() }: { all: ApiChannel[]; onConnect?: (c:
       onRefresh={vi.fn()}
       onAdd={vi.fn()}
       onClearFilters={vi.fn()}
-      onlyDown={only}
-      onOnlyDown={setOnly}
       onConnect={onConnect}
       onQr={vi.fn()}
       onConfigure={vi.fn()}
@@ -46,16 +41,11 @@ it("um canal desconectado: diz o nome e Reconectar age nele", () => {
   expect(onConnect).toHaveBeenCalledWith(expect.objectContaining({ id: "1" }));
 });
 
-it("dois desconectados: conta, nomes e o botão mostra só eles", () => {
+it("dois desconectados: o aviso fala do primeiro, e a lista continua inteira", () => {
   render(<Host all={[ch("1", "Vendas", "DISCONNECTED"), ch("2", "Suporte", "CONNECTED"), ch("3", "Loja", "FAILED")]} />);
-  expect(screen.getByText("2 canais desconectados")).toBeTruthy();
-  expect(screen.getByText("Vendas, Loja")).toBeTruthy();
-  const list = () => within(screen.getByRole("list", { name: "Canais" })).getAllByRole("heading").map((h) => h.textContent);
-  expect(list()).toEqual(["Vendas", "Suporte", "Loja"]);
-  fireEvent.click(screen.getByRole("button", { name: "Ver os desconectados" }));
-  expect(list()).toEqual(["Vendas", "Loja"]);
-  fireEvent.click(screen.getByRole("button", { name: "Ver todos os canais" }));
-  expect(list()).toHaveLength(3);
+  expect(screen.getByText("Vendas desconectado")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /desconectados/ })).toBeNull();
+  expect(within(screen.getByRole("list", { name: "Canais" })).getAllByRole("heading")).toHaveLength(3);
 });
 
 it("ícone de QR só no WhatsApp por QR Code", () => {
