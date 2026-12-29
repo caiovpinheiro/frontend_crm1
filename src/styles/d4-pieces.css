@@ -1813,6 +1813,13 @@
 @media (max-width: 767px) {
   .ui-d4 .d4-kpi-value { font-size: 1.25rem; line-height: 1.75rem; }
 }
+/* Nos cartões do Dashboard o valor nunca corta: em cartão estreito (barra lateral expandida a 1280 px) a letra diminui
+   até o número caber. `--d4-kpi-ch` é a quantidade de caracteres (D4Kpi). */
+.ui-d4 .d4-dz-kpi-grid > .d4-kpi { container-type: inline-size; }
+.ui-d4 .d4-dz-kpi-grid > .d4-kpi > .d4-kpi-value:not([data-text]) { font-size: min(1.375rem, 100cqi / (var(--d4-kpi-ch, 8) * 0.58)); }
+@media (max-width: 767px) {
+  .ui-d4 .d4-dz-kpi-grid > .d4-kpi > .d4-kpi-value:not([data-text]) { font-size: min(1.25rem, 100cqi / (var(--d4-kpi-ch, 8) * 0.58)); }
+}
 /* Menu ⋯ (Exportar/Importar dashboard): botão de controle, não o círculo azul. */
 .ui-d4 .d4-dz-more > button { width: var(--d-control); height: var(--d-control); background: var(--ctl-bg); color: var(--foreground); box-shadow: var(--ctl-shadow); }
 .ui-d4 .d4-dz-more > button:hover { background: var(--ctl-bg-hover); opacity: 1; }
