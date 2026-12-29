@@ -231,16 +231,16 @@ describe("SoftphoneWidget", () => {
     expect(screen.queryByText("Como foi a ligação?")).toBeNull();
   });
 
-  it.each([[true, 1], [false, 0]])("discagem que falha avisa só na nova interface (%s)", (d4, times) => {
+  it.each([true, false])("discagem que falha: o painel some sem aviso, como na produção (D4: %s)", (d4) => {
     if (d4) document.documentElement.classList.add(UI_D4_CLASS);
     rememberCallTarget("+5511987654321", ana);
     const qc = client();
     phone.value = state();
-    const { rerender } = render(tree(qc));
+    const { container, rerender } = render(tree(qc));
     phone.value = state({ status: "registered", callDirection: null, remoteNumber: null, error: "HTTP 502" });
     rerender(tree(qc));
-    expect(toast.error).toHaveBeenCalledTimes(times);
-    if (times) expect(toast.error.mock.calls[0][0]).not.toContain("HTTP");
+    expect(toast.error).not.toHaveBeenCalled();
+    expect(container.textContent).toBe("");
   });
 });
 

@@ -57,18 +57,3 @@ export function CallDockLiveD4({ softphone }: { softphone: Softphone }) {
     />
   );
 }
-
-/**
- * Discagem que não completou: o softphone só guarda o erro, e o painel some sem dizer nada.
- * Na nova interface, avisa. O microfone negado já tem aviso próprio e nem chega a "chamando".
- */
-export function useDialFailureNoticeD4({ status, callDirection, error }: Softphone, active: boolean) {
-  const dialing = React.useRef(false);
-  React.useEffect(() => {
-    const was = dialing.current;
-    dialing.current = status === "call_ringing" && callDirection === "outbound";
-    if (active && was && !dialing.current && error) {
-      toast.error("A ligação não foi completada. Tente de novo; se continuar, avise quem cuida da telefonia.");
-    }
-  }, [active, status, callDirection, error]);
-}

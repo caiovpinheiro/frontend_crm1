@@ -49,7 +49,7 @@ import { useIdleEnabled } from "@/hooks/use-idle-enabled";
 import { useCallsWidget } from "../hooks/use-calls-widget";
 import { getMyCredentialsOrNull } from "../api/extensions";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
-import { CallDockLiveD4, useDialFailureNoticeD4 } from "./call-dock-live-d4";
+import { CallDockLiveD4 } from "./call-dock-live-d4";
 
 function formatDuration(ms: number): string {
   const totalSec = Math.floor(ms / 1000);
@@ -85,7 +85,6 @@ export function SoftphoneWidget() {
   const softphone = useSoftphone();
   const [hidden, setHidden] = React.useState(false);
   const d4 = useUiD4Active();
-  useDialFailureNoticeD4(softphone, d4);
 
   // Auto-connect quando temos credenciais E ainda não estamos conectados.
   // `useSoftphone` é idempotente: chamar `connect()` com `moduleUA` já
