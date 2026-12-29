@@ -22,14 +22,14 @@
 /* Rodapé de paginação no fim da grade, sem grudar (equivale ao sticky={false} da F, que ainda não está neste branch). */
 .ui-d4 .d4-kp-page .d4-lp-foot { position: static; z-index: auto; background: transparent; }
 
-/* Busca + chips (faixa fixa ao rolar) */
-.ui-d4 .d4-kp-tools { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; min-height: 52px; margin: -10px 0; padding: 6px 0; background: var(--background); }
+/* Busca + chips (protótipo .c2-k-tools: rola com a página, sem fundo próprio) */
+.ui-d4 .d4-kp-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; min-height: 52px; margin: -10px 0; padding: 6px 0; }
 .ui-d4 .d4-kp-tools .d4-kp-search { flex: 1 1 240px; width: auto; max-width: 420px; height: 40px; }
 .ui-d4 .d4-kp-search > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-kp-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .ui-d4 .d4-kp-chip { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--foreground); font: 600 0.8125rem / 1.125rem var(--font-sans); white-space: nowrap; cursor: pointer; flex: none; }
 .ui-d4 .d4-kp-chip:hover:not(:disabled) { background: var(--ctl-bg-hover); }
-.ui-d4 .d4-kp-chip[aria-pressed="true"] { background: var(--d-selected); color: var(--primary-text); }
+.ui-d4 .d4-kp-chip[aria-pressed="true"] { background: var(--d-selected); color: var(--primary-text); outline: 2px solid var(--d-selected-rule); outline-offset: -2px; }
 .ui-d4 .d4-kp-chip:disabled { opacity: 0.55; cursor: not-allowed; }
 .ui-d4 .d4-kp-chip:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-kp-chip:not([aria-pressed="true"]) > .d4-count { background: var(--d-field); color: var(--muted-foreground); }
@@ -173,6 +173,7 @@
 .ui-d4 .d4-kn-rich { min-height: 120px; padding: 6px 2px; border-radius: 8px; background: transparent; color: var(--foreground); font: var(--d-type-message); overflow-wrap: anywhere; }
 .ui-d4 .d4-kn-rich:focus { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 4px; }
 .ui-d4 .d4-kn-rich p { margin: 0 0 8px; }
+.ui-d4 .d4-kn-rich .is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: var(--muted-foreground); pointer-events: none; }
 .ui-d4 .d4-kn-rich > :last-child { margin-bottom: 0; }
 .ui-d4 .d4-kn-rich a { color: var(--primary-text); text-decoration: underline; }
 .ui-d4 .d4-kn-hint { display: flex; align-items: center; gap: 6px; flex-basis: 100%; margin: 0; font: var(--d-type-meta); color: var(--muted-foreground); }
@@ -212,6 +213,23 @@
 .ui-d4 .d4-kn-by strong { font: 700 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-kn .d4-kn-foot { justify-content: flex-start; flex-wrap: wrap; gap: 8px 12px; background: transparent; }
 .ui-d4 .d4-kn-gap { flex: 1; }
+/* As 10 cores do CRM (7 no protótipo) cabem na mesma linha de "Concluir". */
+@media (min-width: 761px) {
+  .ui-d4 .d4-kn .d4-kn-foot { flex-wrap: nowrap; gap: 8px; }
+  .ui-d4 .d4-kn .d4-kn-foot > .d4-kn-sws { flex: none; flex-wrap: nowrap; gap: 3px; }
+  .ui-d4 .d4-kn .d4-kn-foot > .d4-btn, .ui-d4 .d4-kn .d4-kn-foot > .d4-kn-seg { flex: none; }
+  .ui-d4 .d4-kn .d4-kn-foot > .d4-kn-seg > .d4-seg-item { padding: 0 12px; }
+}
+/* Folha em branco (protótipo .c2-n-start) */
+.ui-d4 .d4-kn-start { display: grid; gap: 8px; padding: 14px; border-radius: 16px; background: color-mix(in oklab, var(--foreground) 4%, transparent); }
+.ui-d4 .d4-kn-start > p { margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-kn-start > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ui-d4 .d4-kn-start .d4-kn-chip { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: color-mix(in oklab, var(--foreground) 7%, transparent); color: var(--foreground); font: 600 0.8125rem / 1.125rem var(--font-sans); cursor: pointer; }
+.ui-d4 .d4-kn-chip > svg { width: 16px; height: 16px; flex: none; }
+.ui-d4 .d4-kn-chip:hover:not(:disabled) { background: color-mix(in oklab, var(--foreground) 11%, transparent); }
+.ui-d4 .d4-kn-start .d4-kn-chip:disabled { color: var(--muted-foreground); cursor: not-allowed; }
+.ui-d4 .d4-kn-chip:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+@media (max-width: 760px) { .ui-d4 .d4-kn-start .d4-kn-chip { height: 44px; } }
 .ui-d4 .d4-kn-seg .d4-seg-item:disabled { cursor: not-allowed; }
 .ui-d4 .d4-kn-seg .d4-seg-item[aria-pressed="false"]:disabled { opacity: 0.6; }
 .ui-d4 .d4-kn-sws { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }

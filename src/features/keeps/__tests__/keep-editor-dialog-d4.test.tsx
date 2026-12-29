@@ -148,4 +148,16 @@ describe("KeepEditorDialogD4", () => {
     expect(onArchive).toHaveBeenCalledTimes(1);
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
+
+  it("nota nova: atalhos da folha em branco; o que o CRM não tem fica desligado, e a lista abre no lugar", async () => {
+    await open({ note: null, newKind: "text" });
+    expect(screen.getByText(/Folha em branco/)).toBeTruthy();
+    const start = document.querySelector(".d4-kn-start") as HTMLElement;
+    const chips = [...start.querySelectorAll("button")];
+    expect(chips.map((c) => c.disabled)).toEqual([false, true, true]);
+    expect(within(start).getAllByText("Dado pendente")).toHaveLength(2);
+    fireEvent.click(chips[0]);
+    expect(document.querySelector(".d4-kn-start")).toBeNull();
+    expect(document.querySelector(".d4-kn-cl")).toBeTruthy();
+  });
 });
