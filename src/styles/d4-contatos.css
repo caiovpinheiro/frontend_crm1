@@ -92,7 +92,7 @@
 
 /* ═══ Lista (Contatos e Empresas): cartão por linha como a tabela do protótipo (.table / .b-tbl) ═══ */
 /* Protótipo: cabeçalho de 42px a 16px da barra (68 em 1440), 1ª linha colada nele (110), 8px entre linhas. */
-.ui-d4 .d4-ct-list { --d4-ct-pad: 16px; gap: 0; margin-top: 2px; }
+.ui-d4 .d4-ct-list { --d4-ct-pad: 16px; display: flex; flex-direction: column; gap: 0; min-width: 0; margin: 2px 0 0; padding: 0; list-style: none; }
 .ui-d4 .d4-ct-list > * + * { margin-top: 8px; }
 .ui-d4 .d4-ct-list > :first-child + * { margin-top: 0; }
 .ui-d4 .d4-ct-list > :first-child { position: relative; gap: 0; padding: 0; min-height: 42px; border: 0; background: transparent; box-shadow: none; }

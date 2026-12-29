@@ -607,7 +607,7 @@ function DealsCard({ deals }: { deals: ContactDealDto[] }) {
   return (
     <Card icon={IconBriefcase} title="Negócios" count={deals.length}>
       {deals.length ? (
-        <ul className="d4-ct-list">
+        <ul className="d4-ct-rows">
           {deals.map((d) => {
             const value = typeof d.value === "number" ? d.value : d.value != null ? Number(d.value) : NaN;
             return (
@@ -657,7 +657,7 @@ function ConversationsCard({ contact: c }: { contact: ContactDetailDto }) {
   return (
     <Card icon={IconMessageCircle} title="Conversas" count={convs.length}>
       {convs.length ? (
-        <ul className="d4-ct-list">
+        <ul className="d4-ct-rows">
           {convs.map((cv) => {
             const ch = channelOf(cv.channel);
             return (
