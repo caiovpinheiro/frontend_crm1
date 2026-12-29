@@ -79,13 +79,17 @@
   .ui-d4 .d4-dws-c .d4-ix-who > div > .d4-channel-chip > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }
 /* Encerrar à vista no cabeçalho do Flow e da página do negócio, como no protótipo: 36 px de altura e 44 de toque.
-   Abaixo de 400 px não cabe com o nome do contato: ele fica só no ⋯ ("Encerrar conversa"). */
+   Em tela estreita não cabe com o nome do contato (página: abaixo de 400 px; Flow: abaixo de 480 px): fica só no ⋯ ("Encerrar conversa"). */
 @media (min-width: 400px) and (max-width: 767px) {
-  .ui-d4 .d4-dws-c .d4-ix-head .d4-ix-resolve, .ui-d4 .d4-fl-chat .d4-ix-head .d4-ix-resolve { position: relative; display: inline-flex; width: 44px; padding: 0; justify-content: center; }
-  .ui-d4 .d4-dws-c .d4-ix-head .d4-ix-resolve::after, .ui-d4 .d4-fl-chat .d4-ix-head .d4-ix-resolve::after { content: ""; position: absolute; inset: -4px 0; }
+  .ui-d4 .d4-dws-c .d4-ix-head .d4-ix-resolve { position: relative; display: inline-flex; width: 44px; padding: 0; justify-content: center; }
+  .ui-d4 .d4-dws-c .d4-ix-head .d4-ix-resolve::after { content: ""; position: absolute; inset: -4px 0; }
 }
-/* Flow em telas muito estreitas: a lupa também sai, para o nome do contato caber ("Buscar na conversa" está no ⋯). */
-@media (max-width: 389px) {
+@media (min-width: 480px) and (max-width: 767px) {
+  .ui-d4 .d4-fl-chat .d4-ix-head .d4-ix-resolve { position: relative; display: inline-flex; width: 44px; padding: 0; justify-content: center; }
+  .ui-d4 .d4-fl-chat .d4-ix-head .d4-ix-resolve::after { content: ""; position: absolute; inset: -4px 0; }
+}
+/* Flow no celular: a lupa também sai, para o nome do contato caber ("Buscar na conversa" está no ⋯). */
+@media (max-width: 479px) {
   .ui-d4 .d4-fl-chat .d4-ix-head .d4-ix-tool[aria-label="Buscar na conversa"] { display: none; }
 }
 /* Com o painel aberto (conversa ~500 px) o protótipo mantém o avatar, o nome do canal e "Negócio" com texto
