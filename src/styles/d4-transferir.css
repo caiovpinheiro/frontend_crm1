@@ -28,9 +28,9 @@
 .ui-d4 .d4-xfd-t { display: grid; flex: 1 1 150px; gap: 2px; min-width: 0; }
 .ui-d4 .d4-xfd-t > b { font: 600 0.875rem/1.25rem var(--font-sans); overflow-wrap: anywhere; }
 .ui-d4 .d4-xfd-t > span { color: var(--muted-foreground); font: var(--d-type-meta); }
-.ui-d4 .d4-xfd-tile { position: relative; display: inline-grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--d-field); }
-.ui-d4 .d4-xfd-tile > svg { width: 18px; height: 18px; }
-.ui-d4 .d4-xfd-tile > i { position: absolute; right: 2px; bottom: 2px; width: 10px; height: 10px; border-radius: 50%; }
+.ui-d4 .d4-xfd-tile { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 13px; background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 .d4-xfd-none,
+.ui-d4 .d4-xfd-queue { color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-xfd-empty { margin: 0; padding: 16px 12px; color: var(--muted-foreground); font: var(--d-type-body); text-align: center; }
 
 /* Aviso do escolhido: sem escolha não ocupa o vão. */

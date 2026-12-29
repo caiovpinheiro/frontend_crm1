@@ -127,7 +127,8 @@ describe("Janela Transferir conversa (D4)", () => {
     const expected = classicPayload([/Suporte/]);
     openFromMenu();
     fireEvent.click(tab("Departamento"));
-    expect(radio(/Vendas/).textContent).toContain("3 pessoas · 1 conversa aberta");
+    expect(radio(/Vendas/).textContent).toContain("3 pessoas");
+    expect(radio(/Vendas/).textContent).toContain("1 conversa aberta");
     fireEvent.click(radio(/Suporte/));
     fireEvent.click(go());
     expect(h.transfer.mock.calls[0][0]).toEqual(expected);

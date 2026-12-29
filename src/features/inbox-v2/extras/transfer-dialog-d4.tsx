@@ -27,6 +27,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { DeptGlyph } from "@/features/conversations-settings/department-icons";
 import type { Department } from "@/features/conversations-settings/hooks/use-departments";
 import type { TeamUser } from "@/features/inbox-v2/api";
 import { ACCESS_ROLE_LABEL } from "@/lib/access-role-label";
@@ -168,12 +169,12 @@ export function TransferDialogD4({
           </div>
 
           <p className="d4-xfd-cap">
-            {mode === "person" ? "Conversas abertas de cada pessoa" : "Tempo de espera de cada departamento"}
+            {mode === "person" ? "Conversas abertas de cada pessoa" : "Quem está online e tempo de espera de cada departamento"}
             <D4PendingBadge
               title={
                 mode === "person"
                   ? "O sistema ainda não informa quantas conversas cada pessoa tem abertas."
-                  : "O sistema ainda não informa o tempo de espera por departamento."
+                  : "O sistema ainda não informa quem está online nem o tempo de espera por departamento."
               }
             />
           </p>
@@ -239,20 +240,31 @@ export function TransferDialogD4({
                       id: d.id,
                       icon: (
                         <span className="d4-xfd-tile" aria-hidden>
-                          <IconBuilding />
-                          <i style={{ backgroundColor: d.color || "var(--muted-foreground)" }} />
+                          <DeptGlyph icon={d.icon} size={18} />
                         </span>
                       ),
                       name: d.name,
-                      meta: [
-                        d._count?.members != null ? `${d._count.members} ${d._count.members === 1 ? "pessoa" : "pessoas"}` : null,
-                        d._count?.conversations != null
-                          ? `${d._count.conversations} ${d._count.conversations === 1 ? "conversa aberta" : "conversas abertas"}`
-                          : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · "),
-                      end: d.id === currentDepartmentId ? <span className="d4-badge" data-d4-tone="info">Departamento atual</span> : null,
+                      // A API manda só quantas pessoas, não quem são.
+                      meta:
+                        d._count?.members != null ? `${d._count.members} ${d._count.members === 1 ? "pessoa" : "pessoas"}` : "—",
+                      end: (
+                        <>
+                          {d.id === currentDepartmentId ? (
+                            <span className="d4-badge" data-d4-tone="info">
+                              <IconBuilding aria-hidden />
+                              Departamento atual
+                            </span>
+                          ) : (
+                            // Lugar do "N de N online": o sistema não informa quem está online por departamento.
+                            <span className="d4-xfd-none" aria-hidden>—</span>
+                          )}
+                          {d._count?.conversations != null ? (
+                            <span className="d4-xfd-queue">
+                              {d._count.conversations} {d._count.conversations === 1 ? "conversa aberta" : "conversas abertas"}
+                            </span>
+                          ) : null}
+                        </>
+                      ),
                     }))
               }
             />
