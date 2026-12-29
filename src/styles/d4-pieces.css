@@ -2889,6 +2889,8 @@
 .ui-d4 .d4-ag-save[data-d4-save="error"] > svg { color: inherit; }
 .ui-d4 .d4-menu-item.d4-ag-mi { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; text-align: left; }
 .ui-d4 .d4-ag-power { display: inline-flex; align-items: center; gap: 10px; font: var(--d-type-label); }
+/* no celular o selo já diz "Ligado"; o interruptor fica sozinho, com nome para o leitor de tela */
+@media (max-width: 760px) { .ui-d4 .d4-ag-power > span { display: none; } }
 .ui-d4 .d4-btn.d4-ag-hb { gap: 8px; height: var(--d-control); padding: 0 18px; font: 500 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-btn.d4-ag-hb > svg { width: 20px; height: 20px; }
 /* O nome já muda para "Esconder teste"; a cor fica a de repouso. */
