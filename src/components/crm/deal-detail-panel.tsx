@@ -38,6 +38,7 @@ import {
   d4FichaWide,
   type D4FichaBlockProps,
 } from "@/components/crm/d4/d4-ficha"
+import { D4DealViewMenuContext } from "@/components/crm/d4/d4-deal-view-menu"
 import { D4FieldMissing, D4FieldValue, d4FieldCopyText, d4FieldTypeIcon } from "@/components/crm/d4/d4-field-value"
 import { D4DealCompanyName, D4DealNextAction, D4DealQuickActions } from "@/components/crm/d4-deal-actions"
 import { D4FormSkeleton, D4ListSkeleton, D4Skeleton } from "@/components/crm/d4/d4-skeleton"
@@ -902,8 +903,23 @@ export function DealDetailPanel({
 
   // ── Nova interface (D4): blocos da lateral no desenho da ficha ──────────
   // Mesmos dados, editores, permissões e chamadas dos blocos atuais; só o desenho muda.
-  // O protótipo tem uma visão só (rótulo em cima, duas colunas); a compacta fica na interface atual.
-  const d4View: AsideViewMode = "focus"
+  // Começa na visão do protótipo (rótulo em cima, duas colunas); a compacta é escolha da pessoa.
+  const d4View: AsideViewMode = viewMode
+  // Trocar de visão e recolher ficam no ⋯. Como antes, recolhe no Flow e no celular;
+  // na página (≥ 768 px) o cartão só tem o miolo.
+  const canCollapseD4 = crmOnly || isMobile
+  const withViewMenuD4 = (menu: React.ReactNode) =>
+    menu ? (
+      <D4DealViewMenuContext.Provider
+        value={{
+          view: viewMode,
+          onViewChange: setViewMode,
+          collapse: canCollapseD4 ? { collapsed: heroCollapsed, onToggle: toggleHeroCollapsed } : undefined,
+        }}
+      >
+        {menu}
+      </D4DealViewMenuContext.Provider>
+    ) : undefined
   const contactInvalidateKeys: unknown[][] = deal.contactId ? [["contact-sidebar", deal.contactId]] : []
   const nativeEditorD4 = (
     key: "name" | "phone" | "email" | "source",
@@ -1214,7 +1230,7 @@ export function DealDetailPanel({
             {dealConfigOpen && resolvedDealConfig ? <div className="d4-ficha-config">{resolvedDealConfig}</div> : null}
             <D4FichaMissingAlert labels={dealFieldsMissingD4} variant={crmOnly ? "ix" : "side"} />
             {customFieldGroups.map((g) => {
-              const list = <D4FichaFields>{g.fields.map(dealFieldRowD4)}</D4FichaFields>
+              const list = <D4FichaFields view={d4View}>{g.fields.map(dealFieldRowD4)}</D4FichaFields>
               if (!g.title) return <div key={g.id}>{list}</div>
               return (
                 <CustomFieldGroupBlock
@@ -1360,7 +1376,7 @@ export function DealDetailPanel({
             caption={dealCaptionD4(deal, sortedFunnel, currentSegIdx)}
             onClose={onClose}
             headerActionsSlot={headerActionsSlot}
-            moreActionsSlot={moreActionsSlot}
+            moreActionsSlot={withViewMenuD4(moreActionsSlot)}
           />
         ) : null}
         <div
@@ -1488,13 +1504,16 @@ export function DealDetailPanel({
                   caption={dealCaptionD4(deal, sortedFunnel, currentSegIdx)}
                   onBack={crmOnly ? onClose : undefined}
                   actions={
-                    (crmOnly || isMobile) && (headerActionsSlot || moreActionsSlot) ? (
-                      <>
-                        {headerActionsSlot}
-                        {moreActionsSlot}
-                      </>
-                    ) : undefined
+                    canCollapseD4 && (headerActionsSlot || moreActionsSlot)
+                      ? withViewMenuD4(
+                          <>
+                            {headerActionsSlot}
+                            {moreActionsSlot}
+                          </>,
+                        )
+                      : undefined
                   }
+                  collapsed={canCollapseD4 && heroCollapsed}
                   badges={crmOnly || isMobile}
                   stage={stageDropdownSlot}
                   stageLabel={deal.stage ?? "Em processo"}

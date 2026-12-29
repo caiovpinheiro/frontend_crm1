@@ -50,6 +50,8 @@
 .ui-d4 .d4-cau-hist { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; }
 .ui-d4 .d4-cau-hist > li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 12px; padding: 8px 10px; border-radius: 8px; background: var(--d-field); color: var(--popover-foreground); font: var(--d-type-body); }
 .ui-d4 .d4-cau-hist > li > .d4-cau-meta { grid-column: 1 / -1; }
+.ui-d4 .d4-cau-hist > li[data-replay] > .d4-cau-meta { grid-column: 1; }
+.ui-d4 .d4-cau-hist > li[data-replay] > .d4-cau-btn { justify-self: end; }
 
 @media (max-width: 760px) {
   .ui-d4 .d4-cau-btn { min-height: 44px; }

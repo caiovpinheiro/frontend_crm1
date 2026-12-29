@@ -54,7 +54,6 @@ import { ExpedienteTab } from "@/features/legacy-v1/settings/schedules";
 import { DepartmentsTab } from "@/features/conversations-settings/components/DepartmentsTab";
 import { useSearchParams } from "next/navigation";
 import { AppLoading } from "@/components/crm/app-loading";
-import { ACCESS_ROLE_LABEL } from "@/lib/access-role-label";
 import { cn } from "@/lib/utils";
 import {
   CRM_ACTION_KEYS,
@@ -735,11 +734,9 @@ function TeamContent() {
           onBulkDelete={() => setBulkDeleteOpen(true)}
           dirFor={dirFor}
           onSort={toggleSort}
-          // Papel = o papel de acesso do CRM (o mesmo que conta os administradores);
-          // a Função fica na janela de editar.
           roleLabel={(id) => {
-            const r = usersById.get(id)?.role as string | undefined;
-            return (r && ACCESS_ROLE_LABEL[r]) ?? r ?? "—";
+            const u = usersById.get(id);
+            return (u && userFunctionRole(u, adminRole?.id)?.name) ?? "Sem função";
           }}
           isAdminUser={(id) => usersById.get(id)?.role === "ADMIN"}
           onEdit={(id) => {

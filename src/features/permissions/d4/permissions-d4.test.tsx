@@ -22,6 +22,7 @@ vi.mock("@/app/(app)/settings/_v2-shell", () => ({
 }));
 
 import { PermissionsD4 } from "@/app/(app)/settings/permissions/permissions-d4";
+import { roleDisplayName } from "@/lib/access-role-label";
 
 const act1 = (resource: string, label: string, ...actions: string[]) => ({ resource, label, actions: actions.map((a) => ({ action: a, label: `${label} ${a}` })) });
 const CATALOG = {
@@ -103,13 +104,21 @@ const save = async () => {
 const puts = () => sent.filter((r) => r.m === "PUT" && r.p.startsWith("/api/roles/"));
 
 describe("Permissões na D4", () => {
-  it("nomes em português e o Atendente aberto; nada é gravado só por abrir", async () => {
+  it("nomes em português e o Operador aberto; nada é gravado só por abrir", async () => {
     open();
-    expect(await screen.findByRole("heading", { name: "Atendente" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Operador" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /^Administrador/ })).toBeTruthy();
     expect(screen.queryByText(/\b(ADMIN|MEMBER|MANAGER)\b/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Salvar" })).toBeNull();
     expect(sent).toEqual([]);
+  });
+
+  // Produção (9d527c29, settings/permissions/client-page.tsx:376): o título é o nome que veio da API.
+  it("papel pronto: Gestor/Operador para o código cru e o nome da API quando a organização trocou", () => {
+    expect(roleDisplayName({ name: "MANAGER", systemPreset: "MANAGER" })).toBe("Gestor");
+    expect(roleDisplayName({ name: "MEMBER", systemPreset: "MEMBER" })).toBe("Operador");
+    expect(roleDisplayName({ name: "Consultor", systemPreset: "MEMBER" })).toBe("Consultor");
+    expect(roleDisplayName({ name: "Financeiro", systemPreset: null })).toBe("Financeiro");
   });
 
   it("marcar uma célula grava só aquela permissão a mais, com o resto como veio", async () => {
@@ -182,7 +191,7 @@ describe("Permissões na D4", () => {
     fireEvent.click(await cell("Exportar em Contatos"));
     await save();
     const dlg = await screen.findByRole("alertdialog");
-    expect(within(dlg).getByText("1 pessoa tem o papel Atendente.")).toBeTruthy();
+    expect(within(dlg).getByText("1 pessoa tem o papel Operador.")).toBeTruthy();
     expect(dlg.textContent).toContain("Contatos: sem exportar");
     expect(sent).toEqual([]);
     await act(async () => {
@@ -202,13 +211,13 @@ describe("Permissões na D4", () => {
     open();
     fireEvent.click(await screen.findByRole("button", { name: "Duplicar papel" }));
     const nome = (await screen.findByLabelText(/Nome do papel/)) as HTMLInputElement;
-    expect(nome.value).toBe("Atendente (cópia)");
+    expect(nome.value).toBe("Operador (cópia)");
     const criar = await screen.findByRole("button", { name: "Criar papel" });
     await act(async () => {
       fireEvent.click(criar);
     });
     await waitFor(() => expect(sent).toHaveLength(1));
-    expect(sent[0]).toMatchObject({ m: "POST", p: "/api/roles", body: { name: "Atendente (cópia)", permissions: MEMBER.permissions, seeTeam: false, seeUnassigned: true } });
+    expect(sent[0]).toMatchObject({ m: "POST", p: "/api/roles", body: { name: "Operador (cópia)", permissions: MEMBER.permissions, seeTeam: false, seeUnassigned: true } });
   });
 
   it("excluir mostra dentro da janela a recusa do servidor, sem a palavra grupo", async () => {
@@ -230,7 +239,7 @@ describe("Permissões na D4", () => {
       </QueryClientProvider>,
     );
     expect(screen.getByText("Você não tem acesso a Permissões")).toBeTruthy();
-    expect(screen.getByText(/Seu papel \(Atendente\)/)).toBeTruthy();
+    expect(screen.getByText(/Seu papel \(Operador\)/)).toBeTruthy();
     expect(screen.queryByText("Papéis")).toBeNull();
   });
 });

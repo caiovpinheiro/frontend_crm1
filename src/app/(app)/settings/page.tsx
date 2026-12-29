@@ -27,5 +27,5 @@ export default function SettingsPageV2() {
   }, [isMobile, router]);
 
   if (isMobile) return null;
-  return <RouteLoading />;
+  return <RouteLoading nested />;
 }

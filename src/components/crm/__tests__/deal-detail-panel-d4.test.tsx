@@ -234,6 +234,7 @@ describe("DealDetailPanel (D4) — página do negócio", () => {
     expect(hero.querySelector(".d4-hero-back")).toBeNull();
     expect(hero.querySelector(".d4-hero-title")?.textContent).toBe("Implantação CRM Acme");
     expect(hero.querySelector("[aria-label='Mais ações']")).toBeTruthy();
+    expect(hero.querySelector("[aria-label='Recolher cabeçalho']")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });

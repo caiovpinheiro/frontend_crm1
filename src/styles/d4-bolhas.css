@@ -49,6 +49,9 @@
 .ui-d4 .d4-bub-fail { align-self: flex-end; display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 4px; font: 500 0.8125rem/1.125rem var(--font-sans); color: var(--status-danger-fg); }
 .ui-d4 .d4-bub-fail > span { display: inline-flex; align-items: center; gap: 6px; }
 .ui-d4 .d4-bub-fail svg { width: 16px; height: 16px; flex: none; }
+.ui-d4 .d4-bub-fail-why { border-radius: 6px; cursor: help; }
+.ui-d4 .d4-bub-fail-why:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
+.ui-d4 .d4-bub-fail-tip[data-d4-tip] { max-width: none; padding: 0; background: transparent; box-shadow: none; }
 .ui-d4 .d4-bub-retry { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--control-h-sm); padding: 0 12px; border: 0; border-radius: var(--d-radius-button, var(--radius-pill)); background: var(--card); box-shadow: var(--elev-1); color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); white-space: nowrap; cursor: pointer; }
 .ui-d4 .d4-bub-retry:hover { background: var(--d-chrome-hover, var(--d-field-hover)); }
 .ui-d4 .d4-bub-retry:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }

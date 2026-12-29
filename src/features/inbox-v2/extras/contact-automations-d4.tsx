@@ -12,7 +12,9 @@
  * - POST /api/automations/:id/run              → Iniciar (mesma chamada da janela antiga)
  * - DELETE /api/contacts/:id/active-automations/:contextId → Interromper
  * - GET  /api/automations/:id                  → nomes dos passos (chips)
- * Pausar/Retomar e Reexecutar ficam desabilitados: o backend não tem rota.
+ * Reexecutar: no Histórico, na última execução de cada automação que não está
+ * rodando, como no painel do robô (`active-bots-button.tsx`): um clique dispara.
+ * No cartão "Rodando agora" ele fica desabilitado, como Pausar/Retomar.
  */
 import * as React from "react";
 import Link from "next/link";
@@ -226,11 +228,22 @@ export function ContactAutomationsDialogD4({
   const [confirmId, setConfirmId] = React.useState<string | null>(null);
   const [pick, setPick] = React.useState("");
   const [starting, setStarting] = React.useState(false);
+  const [replayingId, setReplayingId] = React.useState<string | null>(null);
 
   const runs = React.useMemo(() => active.data ?? [], [active.data]);
   const done = history.data ?? [];
   const runningIds = React.useMemo(() => new Set(runs.map((r) => r.automationId)), [runs]);
   const all = runnable.data?.items ?? [];
+  // Uma linha por automação que não está rodando: a execução mais recente (regra do painel do robô).
+  const replayable = React.useMemo(() => {
+    const latest = new Map<string, AutomationHistoryDto>();
+    for (const h of history.data ?? []) {
+      if (runningIds.has(h.automationId)) continue;
+      const prev = latest.get(h.automationId);
+      if (!prev || h.finishedAt > prev.finishedAt) latest.set(h.automationId, h);
+    }
+    return new Set([...latest.values()].map((h) => h.contextId));
+  }, [history.data, runningIds]);
   const avail = all.filter((a) => !runningIds.has(a.id));
   const selected = avail.some((a) => a.id === pick) ? pick : (avail[0]?.id ?? "");
 
@@ -247,6 +260,21 @@ export function ContactAutomationsDialogD4({
       toast.error(err instanceof Error ? err.message : "Erro ao executar automação");
     } finally {
       setStarting(false);
+    }
+  }
+
+  async function replay(h: AutomationHistoryDto) {
+    if (!contactId || replayingId) return;
+    setReplayingId(h.automationId);
+    try {
+      const r = await runRequest(h.automationId, { contactId, conversationId, dealId });
+      toast.success(`Automação disparada: ${r.automationName ?? h.name}`);
+      void qc.invalidateQueries({ queryKey: contactActiveAutomationsKey(contactId) });
+      void qc.invalidateQueries({ queryKey: contactAutomationHistoryKey(contactId) });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao executar automação");
+    } finally {
+      setReplayingId(null);
     }
   }
 
@@ -377,7 +405,13 @@ export function ContactAutomationsDialogD4({
           ) : done.length ? (
             <ul className="d4-cau-hist">
               {done.map((h) => (
-                <HistoryRow key={h.contextId} item={h} now={now} />
+                <HistoryRow
+                  key={h.contextId}
+                  item={h}
+                  now={now}
+                  busy={replayingId === h.automationId}
+                  onReplay={replayable.has(h.contextId) ? () => void replay(h) : undefined}
+                />
               ))}
             </ul>
           ) : (
@@ -530,10 +564,21 @@ function RunCard({
   );
 }
 
-function HistoryRow({ item, now }: { item: AutomationHistoryDto; now: number }) {
+function HistoryRow({
+  item,
+  now,
+  busy,
+  onReplay,
+}: {
+  item: AutomationHistoryDto;
+  now: number;
+  busy: boolean;
+  /** Sem ela, a linha é só leitura (execução antiga ou automação que está rodando). */
+  onReplay?: () => void;
+}) {
   const ok = item.status === "COMPLETED";
   return (
-    <li>
+    <li data-replay={onReplay ? "" : undefined}>
       <span>{item.name}</span>
       <span className="d4-badge" data-d4-tone={ok ? "success" : "warning"}>
         {ok ? <IconCircleCheck aria-hidden /> : <IconClock aria-hidden />}
@@ -542,6 +587,21 @@ function HistoryRow({ item, now }: { item: AutomationHistoryDto; now: number }) 
       <span className="d4-cau-meta">
         {[whenText(item.finishedAt, now), durationText(item.startedAt, item.finishedAt)].filter(Boolean).join(" · ")}
       </span>
+      {onReplay ? (
+        <button
+          type="button"
+          className="d4-cau-btn"
+          data-size="sm"
+          data-variant="ghost"
+          aria-label={`Reexecutar ${item.name}`}
+          disabled={busy}
+          aria-busy={busy || undefined}
+          onClick={onReplay}
+        >
+          <IconRefresh aria-hidden />
+          <span>Reexecutar</span>
+        </button>
+      ) : null}
     </li>
   );
 }

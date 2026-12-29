@@ -2,32 +2,31 @@
 
 /**
  * Campanhas › Segmentos na nova interface (D4) — protótipo d4-m2.js (`vSegments`): cabeçalho com
- * "Campanhas" para voltar e "Novo segmento"; à esquerda os segmentos salvos (contatos à direita);
- * à direita o editor (nome, "Contatos que atendem a", condições, contagem com amostra e o rodapé
+ * "Campanhas" para voltar e "Novo segmento"; à esquerda os segmentos salvos;
+ * à direita o editor (nome, "Contatos que atendem a", condições, contagem e o rodapé
  * Excluir · Descartar · Usar em campanha · Salvar segmento). Excluir pede confirmação (modelo 2).
  *
  * As gravações são as da clássica (`/api/segments`, POST, PUT e DELETE) e a contagem é a prévia de
- * sempre (`/api/campaigns/preview`). As condições são os filtros que o CRM grava: estágio de vida,
+ * sempre (`/api/campaigns/preview`), só no clique em "Prévia". As condições são os filtros que o CRM grava: estágio de vida,
  * tags (qualquer uma) e busca por nome, e-mail ou telefone; outros filtros já salvos aparecem como
  * condição fixa. "Qualquer condição (OU)" e o número de campanhas que usam o segmento não existem
  * na API: ficam desligados (dado pendente).
  */
 import * as React from "react";
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
 import {
   IconAdjustmentsHorizontal,
   IconAlertCircle,
   IconCheck,
   IconPencil,
   IconPlus,
+  IconSearch,
   IconSend,
   IconTrash,
   IconUsersGroup,
 } from "@tabler/icons-react";
 
 import {
-  D4Avatar,
   D4Badge,
   D4Field,
   D4Input,
@@ -112,7 +111,10 @@ function condText(f: SegmentFiltersD4, tags: { id: string; name: string }[]): st
   return [stage ? `Estágio de vida é ${stage}` : "", describeFilters(rest, { tags })].filter(Boolean).join(" · ");
 }
 
-async function previewCount(filters: SegmentFiltersD4): Promise<{ count: number; sample: { id: string; name: string | null }[] }> {
+const PENDING_COUNT = "Dado pendente: a lista ainda não traz quantos contatos há em cada segmento. Abra o segmento e clique em Prévia.";
+const PENDING_TOTAL = "Dado pendente: o total de contatos da base ainda não aparece aqui.";
+
+async function previewCount(filters: SegmentFiltersD4): Promise<number> {
   const res = await fetch(apiUrl("/api/campaigns/preview"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -120,24 +122,7 @@ async function previewCount(filters: SegmentFiltersD4): Promise<{ count: number;
   });
   if (!res.ok) throw new Error("Não foi possível contar os contatos.");
   const data = await res.json();
-  return { count: Number(data.count ?? 0), sample: Array.isArray(data.sample) ? data.sample : [] };
-}
-
-function useSegmentPreview(filters: SegmentFiltersD4) {
-  return useQuery({
-    queryKey: ["segment-preview-d4", filters],
-    queryFn: () => previewCount(filters),
-    staleTime: 60_000,
-  });
-}
-
-function useDebounced<T>(value: T, ms: number): T {
-  const [v, setV] = React.useState(value);
-  React.useEffect(() => {
-    const t = setTimeout(() => setV(value), ms);
-    return () => clearTimeout(t);
-  }, [value, ms]);
-  return v;
+  return Number(data.count ?? 0);
 }
 
 const fmt = (n: number) => n.toLocaleString("pt-BR");
@@ -267,12 +252,14 @@ export function SegmentsD4(p: SegmentsD4Props) {
                 <span>
                   Campanhas <D4PendingBadge title={SEGMENTS_PENDING_USE} />
                 </span>
-                <span>Contatos</span>
+                <span>
+                  Contatos <D4PendingBadge title={PENDING_COUNT} />
+                </span>
               </p>
               <ul className="d4-k1-sg-ul">
-              {p.segments.map((s) => (
-                <SegmentRow key={s.id} seg={s} current={current?.id === s.id} onOpen={() => setSel(s.id)} />
-              ))}
+                {p.segments.map((s) => (
+                  <SegmentRow key={s.id} seg={s} current={current?.id === s.id} onOpen={() => setSel(s.id)} />
+                ))}
               </ul>
             </>
           )}
@@ -296,7 +283,6 @@ export function SegmentsD4(p: SegmentsD4Props) {
 }
 
 function SegmentRow({ seg, current, onOpen }: { seg: SegmentD4; current: boolean; onOpen: () => void }) {
-  const { data } = useSegmentPreview(seg.filters ?? {});
   const upd = dayMonth(seg.updatedAt ?? seg.createdAt);
   return (
     <li>
@@ -312,7 +298,7 @@ function SegmentRow({ seg, current, onOpen }: { seg: SegmentD4; current: boolean
           </span>
         </span>
         <span className="d4-k1-sg-end">
-          <strong className="d4-k1-num">{data ? fmt(data.count) : "—"}</strong>
+          <strong className="d4-k1-num">—</strong>
           <span className="d4-sr"> contatos</span>
         </span>
       </button>
@@ -349,16 +335,27 @@ function SegmentEditor({
   }, [focusName]);
   const filters = React.useMemo(() => filtersOf(conds, base), [conds, base]);
   const dirty = name !== (seg?.name ?? "") || JSON.stringify(filters) !== JSON.stringify(seg ? filtersOf(initial, base) : {});
-  const debounced = useDebounced(filters, 400);
-  const preview = useSegmentPreview(debounced);
-  const total = useSegmentPreview({});
+  // Como na interface atual: a contagem só sai no clique em "Prévia" e fica na tela até o próximo clique.
+  const [counted, setCounted] = React.useState<{ count: number; key: string } | null>(null);
+  const [counting, setCounting] = React.useState(false);
+  const [countErr, setCountErr] = React.useState(false);
   const used = new Set(conds.map((c) => c.k));
   const free = FIELDS.find((f) => !used.has(f.k));
-  const n = preview.data?.count ?? null;
-  const base100 = total.data?.count ?? null;
-  const share = n != null && base100 ? Math.round((n / base100) * 100) : null;
-  const text = condText(filters, tags);
-  const sample = preview.data?.sample ?? [];
+  const n = counted?.count ?? null;
+  const loadPreview = async () => {
+    setCounting(true);
+    setCountErr(false);
+    try {
+      setCounted({ count: await previewCount(filters), key: JSON.stringify(filters) });
+    } catch {
+      setCounted(null);
+      setCountErr(true);
+    } finally {
+      setCounting(false);
+    }
+  };
+  // A janela de excluir só cita a contagem do segmento como está salvo.
+  const savedCount = counted && counted.key === JSON.stringify(filtersOf(initial, base)) ? counted.count : null;
 
   const setCond = (i: number, c: Cond) => setConds((cs) => cs.map((x, j) => (j === i ? c : x)));
 
@@ -390,7 +387,7 @@ function SegmentEditor({
       foot={
         <div className="d4-k1-sg-foot">
           {!isNew ? (
-            <button type="button" className="d4-btn d4-k1-tbtn" data-variant="ghost" onClick={() => seg && onDelete(seg, preview.data?.count ?? null)}>
+            <button type="button" className="d4-btn d4-k1-tbtn" data-variant="ghost" onClick={() => seg && onDelete(seg, savedCount)}>
               <IconTrash aria-hidden />
               Excluir
             </button>
@@ -529,36 +526,28 @@ function SegmentEditor({
           Adicionar condição
         </button>
       </div>
-      <div className="d4-k1-sg-count" role="status" aria-live="polite">
-        <p className="d4-k1-sg-n">
-          <strong className="d4-k1-num">{n != null ? fmt(n) : "—"}</strong>
-          <span>
-            {n === 1 ? "contato" : "contatos"} de <span className="d4-k1-num">{base100 != null ? fmt(base100) : "—"}</span>
-          </span>
-        </p>
-        <span className="d4-k1-sg-meter" data-tone={n === 0 ? "warning" : undefined}>
-          <span style={{ width: `${share ?? 0}%` }} />
-        </span>
-        <p className="d4-k1-sg-meta">
-          {preview.isError
-            ? "Não foi possível contar os contatos agora."
-            : n === 0
-              ? "Nenhum contato atende a estas condições. Afrouxe um filtro."
-              : `${share != null ? `${share}% da base · ` : ""}${text || "Todos os contatos"}`}
-        </p>
-        {sample.length ? (
-          <p className="d4-k1-sg-sample">
-            <span className="d4-k1-sg-avs">
-              {sample.slice(0, 5).map((ct) => (
-                <D4Avatar key={ct.id} size="sm" name={ct.name ?? "Contato"} seed={ct.id} srLabel={false} />
-              ))}
-            </span>
-            <span className="d4-k1-sg-meta">
-              Por exemplo: {sample.slice(0, 3).map((ct) => ct.name ?? "Contato").join(", ")}
-              {sample.length > 3 ? " e outros" : ""}
+      <div className="d4-k1-sg-count">
+        <div className="d4-k1-sg-n">
+          <p role="status" aria-live="polite">
+            <strong className="d4-k1-num">{n != null ? fmt(n) : "—"}</strong>
+            <span>
+              {n === 1 ? "contato" : "contatos"} de <span title={PENDING_TOTAL}>—</span>
             </span>
           </p>
-        ) : null}
+          <button type="button" className="d4-btn d4-k1-sbtn" disabled={counting} onClick={() => void loadPreview()}>
+            <IconSearch aria-hidden />
+            {counting ? "Contando…" : "Prévia"}
+          </button>
+        </div>
+        {/* Sem o total da base não há proporção: a barra do protótipo fica vazia. */}
+        <span className="d4-k1-sg-meter" aria-hidden="true" />
+        <p className="d4-k1-sg-meta">
+          {countErr
+            ? "Não foi possível contar os contatos agora."
+            : n === 0 && counted?.key === JSON.stringify(filters)
+              ? "Nenhum contato atende a estas condições. Afrouxe um filtro."
+              : condText(filters, tags) || "Todos os contatos"}
+        </p>
       </div>
       {saveErr ? (
         <p className="d4-k1-sg-err" role="alert">

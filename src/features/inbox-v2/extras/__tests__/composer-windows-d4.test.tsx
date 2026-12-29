@@ -37,6 +37,7 @@ vi.mock("@/features/inbox-v2/hooks/use-scheduled-messages", () => ({ scheduledMe
 vi.mock("../template-picker-popover", () => ({ WhatsappTemplatePickerModal: () => null }));
 vi.mock("@/hooks/use-user-role", () => ({ useUserRole: () => ({ isManagerUp: false }) }));
 
+import { createScheduledMessage } from "@/features/inbox-v2/api";
 import { AgentAutomationPickerModal } from "../agent-automation-picker-modal";
 import { ScheduleDialog } from "../schedule-dialog";
 import { SlashCommandMenu, type SlashMenuState } from "@/components/inbox/slash-command-menu";
@@ -98,14 +99,29 @@ describe("janelas do campo de mensagem — D4", () => {
     expect(onSelectItem).toHaveBeenCalledWith(slashState.items[0]);
   });
 
-  it("Agendar mensagem: Janela com campo obrigatório marcado e botão só liga com dados", () => {
+  // Produção (9d527c29, schedule-dialog.tsx:145 e 157-203): data vazia; só agenda depois de escolher.
+  it("Agendar mensagem: data e hora vazias, botão só liga com as duas e o corpo é o da produção", async () => {
     setD4(true);
-    render(wrap(<ScheduleDialog open onClose={vi.fn()} conversationId="c1" />));
+    render(wrap(<ScheduleDialog open onClose={vi.fn()} conversationId="c1" initialContent=" Oi " />));
     expect(document.querySelector("dialog")).toBeTruthy();
-    // Modelo "Agendar reunião": Data e Hora separadas, já em amanhã 09:00; sem texto nem anexo, desligado.
-    expect(screen.getByLabelText(/^Data/)).toBeTruthy();
-    expect((screen.getByLabelText(/^Hora/) as HTMLInputElement).value).toBe("09:00");
-    expect((screen.getByRole("button", { name: "Agendar mensagem", hidden: true }) as HTMLButtonElement).disabled).toBe(true);
+    const date = screen.getByLabelText(/^Data/) as HTMLInputElement;
+    const time = screen.getByLabelText(/^Hora/) as HTMLInputElement;
+    const send = screen.getByRole("button", { name: "Agendar mensagem", hidden: true }) as HTMLButtonElement;
+    expect([date.value, time.value]).toEqual(["", ""]);
+    expect(send.disabled).toBe(true);
+    fireEvent.change(date, { target: { value: "2099-01-15" } });
+    expect(time.value).toBe("");
+    expect(send.disabled).toBe(true);
+    fireEvent.change(time, { target: { value: "10:30" } });
+    expect(send.disabled).toBe(false);
+    fireEvent.submit(document.querySelector("form")!);
+    await waitFor(() =>
+      expect(createScheduledMessage).toHaveBeenCalledWith({
+        conversationId: "c1",
+        content: "Oi",
+        scheduledAt: new Date("2099-01-15T10:30").toISOString(),
+      }),
+    );
   });
 });
 

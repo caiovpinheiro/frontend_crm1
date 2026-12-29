@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import { ProductMessageButtonsEditor, type ProductMessageButton } from "../product-message-buttons-editor";
-import { ProductMessagesPage, initialDialogButtons } from "../product-messages-page";
+import { ProductMessagesPage, fillSample, initialDialogButtons } from "../product-messages-page";
 
 const fetchMock = vi.fn();
 const nativeShowModal = HTMLDialogElement.prototype.showModal;
@@ -194,5 +194,12 @@ describe("initialDialogButtons", () => {
         "COURSE",
       ),
     ).toEqual([]);
+  });
+});
+
+describe("prévia com conta na variável", () => {
+  it("{{-1(parcelas)}} e {{+1(parcelas)}} calculam com o exemplo", () => {
+    const vars = [{ key: "parcelas", label: "Parcelas", sample: "12" }];
+    expect(fillSample("{{-1(parcelas)}}x {{+1(parcelas)}}x {{parcelas}}x", vars)).toBe("11x 13x 12x");
   });
 });

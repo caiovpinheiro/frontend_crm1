@@ -45,14 +45,44 @@ describe("SegmentsD4", () => {
     const ou = screen.getByRole("button", { name: "Qualquer condição (OU)" }) as HTMLButtonElement;
     expect(ou.disabled).toBe(true);
     expect(ou.title).toMatch(/^Dado pendente/);
-    await waitFor(() => expect(screen.getAllByText("12").length).toBeGreaterThan(0));
   });
 
-  it("lista: um selo só, no cabeçalho Campanhas, e \"—\" em cada linha", () => {
+  // Produção (9d527c29, campaigns-segments.tsx:109-121 e 327): conta só no clique, com os filtros da tela.
+  it("Prévia: nenhuma chamada nem nome de contato antes do clique; um clique, uma chamada", async () => {
+    ui();
+    fireEvent.click(screen.getByRole("button", { name: /^Leads/ }));
+    fireEvent.change(screen.getByLabelText("Valor da condição 1"), { target: { value: "bia" } });
+    await new Promise((r) => setTimeout(r, 600));
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Marina/)).toBeNull();
+    const count = document.querySelector(".d4-k1-sg-count")!;
+    expect(count.querySelector("[role=status]")?.textContent).toBe("—contatos de —");
+    expect(count.querySelector(".d4-k1-sg-meter")?.childElementCount).toBe(0);
+    expect(count.querySelector(".d4-k1-sg-meta")?.textContent).toContain("bia");
+    // Lista: "—" em cada segmento; os selos ficam só no cabeçalho (Campanhas e Contatos).
+    const rows = Array.from(document.querySelectorAll(".d4-k1-sg-end strong"));
+    expect(rows.length).toBeGreaterThan(0);
+    expect(new Set(rows.map((r) => r.textContent))).toEqual(new Set(["—"]));
+    expect(document.querySelectorAll(".d4-k1-sg-cols [title^='Dado pendente']")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "Prévia" }));
+    // Produção (campaigns-segments.tsx:331-333): só o número; a API manda nomes, a tela não mostra.
+    // O total da base pediria outra chamada: fica "—" e a barra, vazia.
+    const total = await screen.findByText("12");
+    expect(total.closest("p")?.textContent).toBe("12contatos de —");
+    expect(screen.queryByText(/Marina|Por exemplo/)).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(new URL(url, "http://x").pathname).toBe("/api/campaigns/preview");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(String(init.body))).toEqual({ filters: { search: "bia" } });
+  });
+
+  it("lista: um selo em cada cabeçalho (Campanhas e Contatos) e \"—\" em cada linha", () => {
     ui();
     const list = screen.getByRole("region", { name: "Segmentos salvos" });
-    expect(within(list).getAllByText("Dado pendente")).toHaveLength(1);
-    expect(within(list).getByText("Dado pendente").closest("p")!.textContent).toMatch(/^Campanhas/);
+    const heads = Array.from(list.querySelectorAll(".d4-k1-sg-cols > span"));
+    expect(heads.map((h) => h.textContent)).toEqual(["Campanhas Dado pendente", "Contatos Dado pendente"]);
+    expect(within(list).getAllByText("Dado pendente")).toHaveLength(2);
     for (const row of within(list).getAllByRole("button")) {
       expect(row.textContent).toContain("— campanhas");
       expect(row.textContent).not.toContain("Dado pendente");
