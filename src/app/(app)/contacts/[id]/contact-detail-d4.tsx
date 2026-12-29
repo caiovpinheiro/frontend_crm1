@@ -55,7 +55,6 @@ import {
   type D4Channel,
   type D4StageTone,
 } from "@/components/crm/d4";
-import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import {
   useAddContactNote,
@@ -78,6 +77,7 @@ import type { ActivityKind } from "@/lib/activities-data";
 
 import { ConfirmDeleteDialog, ContactFormDialog, DuplicatesSheet } from "../client-page";
 import { formatPhoneDisplay } from "@/lib/phone";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useCan } from "@/hooks/use-my-permissions";
 import { lifecycleLabel } from "./lifecycle";
 
@@ -99,7 +99,7 @@ export function ContactDetailD4({ id }: { id: string }) {
   }, [c, id]);
 
   return (
-    <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
+    <div className="v2-screen d4-scr-under grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />
       <main className="d4-ct-page min-w-0 overflow-auto">
         {c ? (

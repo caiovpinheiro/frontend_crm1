@@ -552,6 +552,7 @@ export default function V2CompaniesClientPage() {
     <div
       className={cn(
         "v2-screen grid min-w-0 grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4",
+        d4 && "d4-scr-under",
       )}
     >
       <NavRailSpacer />

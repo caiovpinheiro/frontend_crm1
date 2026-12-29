@@ -729,6 +729,7 @@ export default function V2ContactsClientPage() {
     <div
       className={cn(
         "v2-screen grid min-w-0 grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4",
+        d4 && "d4-scr-under",
       )}
     >
       <NavRailSpacer />
@@ -1325,7 +1326,7 @@ export function ContactsSearchFilterBar({
               value={tagQuery}
               onChange={(e) => setTagQuery(e.target.value)}
               placeholder="Localizar tags..."
-              className={cn(formControlClass, "h-9 pl-8 text-sm")}
+              className={cn(formControlClass, "h-9 pl-8 text-sm", d4 && "d4-fld-16")}
             />
           </div>
           {visibleTags.length === 0 ? (
