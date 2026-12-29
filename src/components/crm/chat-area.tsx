@@ -875,7 +875,7 @@ export function ChatArea({
               srLabel={false}
             />
             <div className="d4-ix-who" data-inline={d4.inline || undefined}>
-              <h2>{contact.name}</h2>
+              <h2 title={contact.name || undefined}>{contact.name}</h2>
               {d4.sub ? <div>{d4.sub}</div> : null}
             </div>
             {typingHint ? (
