@@ -12,7 +12,6 @@ import { IconArrowsShuffle, IconBuilding, IconCheck, IconCircleCheck, IconClock,
 
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4Avatar } from "@/components/crm/d4/d4-avatar";
-import { D4Callout } from "@/components/crm/d4/d4-callout";
 import { D4Field } from "@/components/crm/d4/d4-field";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4Select } from "@/components/crm/d4/d4-select";
@@ -121,7 +120,6 @@ export function TransferDialogD4({
   );
   const agent = users.find((u) => u.id === agentId) ?? null;
   const dept = departments.find((d) => d.id === deptId) ?? null;
-  const agentState = agent?.agentStatus?.status ?? null;
 
   const q = deptFilter.trim().toLowerCase();
   const filteredDepts = departments.filter((d) => d.name.toLowerCase().includes(q));
@@ -266,21 +264,6 @@ export function TransferDialogD4({
               }
             />
           )}
-
-          <div aria-live="polite" className="d4-xfd-hint">
-            {agent && (agentState === "OFFLINE" || agentState === "AWAY") ? (
-              <D4Callout tone="warning" title={`${agent.name} está ${agentState === "AWAY" ? "ausente" : "offline"}`}>
-                Pode demorar para responder.
-              </D4Callout>
-            ) : null}
-            {dept ? (
-              <D4Callout tone="info">
-                {agent
-                  ? `A conversa vai para ${agent.name}, no departamento ${dept.name}.`
-                  : `Quem estiver disponível no departamento ${dept.name} assume a conversa.`}
-              </D4Callout>
-            ) : null}
-          </div>
 
           <div className="d4-xfd-field">
             <p className="d4-xfd-l">

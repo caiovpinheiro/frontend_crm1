@@ -32,11 +32,6 @@
 .ui-d4 .d4-xfd-queue { color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-xfd-empty { margin: 0; padding: 16px 12px; color: var(--muted-foreground); font: var(--d-type-body); text-align: center; }
 
-/* Aviso do escolhido: sem escolha não ocupa o vão. */
-.ui-d4 .d4-xfd-hint { display: flex; flex-direction: column; gap: 8px; }
-.ui-d4 .d4-xfd-hint:empty { position: absolute; }
-.ui-d4 .d4-xfd-hint > .d4-callout { margin-bottom: 0; }
-
 /* Campos do protótipo ainda sem dado: desligados, mas legíveis. */
 .ui-d4 .d4-xfd-field { display: grid; gap: 6px; min-width: 0; }
 .ui-d4 .d4-xfd-field > textarea { width: 100%; min-height: 88px; padding: 10px 14px; resize: none; font: var(--d-type-body); cursor: not-allowed; }

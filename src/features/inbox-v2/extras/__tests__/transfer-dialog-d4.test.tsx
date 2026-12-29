@@ -151,7 +151,6 @@ describe("Janela Transferir conversa (D4)", () => {
     fireEvent.click(tab("Departamento"));
     expect(go().disabled).toBe(false);
     fireEvent.click(radio(/Suporte/));
-    expect(dialog().textContent).toContain("A conversa vai para Rafael Lima, no departamento Suporte.");
     fireEvent.click(radio(/Conversa e negócio/));
     fireEvent.click(tab("Pessoa"));
     expect(radio(/Rafael Lima/).getAttribute("aria-checked")).toBe("true");
@@ -170,6 +169,15 @@ describe("Janela Transferir conversa (D4)", () => {
     fireEvent.click(radio(/Suporte/));
     expect(radio(/Suporte/).getAttribute("aria-checked")).toBe("false");
     expect(go().disabled).toBe(true);
+  });
+
+  it("escolher pessoa offline ou departamento não mostra aviso (como na produção)", () => {
+    openFromMenu();
+    fireEvent.click(radio(/Thiago Souza/));
+    expect(dialog().textContent).not.toContain("Pode demorar para responder");
+    fireEvent.click(tab("Departamento"));
+    fireEvent.click(radio(/Suporte/));
+    expect(dialog().textContent).not.toContain("assume a conversa");
   });
 
   it("setas andam e escolhem na lista", () => {
