@@ -86,6 +86,84 @@
 .ui-d4 .d4-cl-sklist { display: flex; flex-direction: column; gap: 8px; }
 .ui-d4 .d4-cl-sk-row { width: 100%; height: 76px; border-radius: 20px; }
 
+/* ═══ Discador (d4-m3.css .m3-dial-*, .m3-keys) ═══ */
+.ui-d4 .d4-cl-dialin { display: flex; align-items: center; gap: 6px; }
+.ui-d4 .d4-cl-dialin > .d4-fld-ctl { flex: 1; height: var(--d-control-cta); font: 600 1.25rem/1.75rem var(--font-sans); letter-spacing: 0.01em; }
+.ui-d4 .d4-cl-dialin > .d4-fld-ctl::placeholder { font: var(--d-type-body); letter-spacing: 0; }
+.ui-d4 .d4-cl-dialin > .d4-cl-back { flex: none; width: var(--d-control); height: var(--d-control); }
+.ui-d4 .d4-cl-dialin > .d4-cl-back > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-cl-dialin > .d4-cl-back:disabled { opacity: 0.45; }
+.ui-d4 .d4-cl-dialer .d4-callout { margin: 0; }
+.ui-d4 .d4-cl-dialer .d4-fld-hint > strong { color: var(--foreground); font-weight: 600; }
+.ui-d4 .d4-cl-dialres { min-height: 24px; }
+.ui-d4 .d4-cl-diallabel { margin: 0; padding: 8px 10px 4px; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-cl-diallist { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-cl-dialrow { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; min-height: var(--d-row); padding: 10px; border: 0; border-radius: 16px; background: transparent; color: var(--foreground); text-align: left; cursor: pointer; }
+.ui-d4 .d4-cl-dialrow:hover { background: var(--d-field); }
+.ui-d4 .d4-cl-dialrow:disabled { background: transparent; opacity: 0.55; cursor: not-allowed; }
+.ui-d4 .d4-cl-dialrow > svg { flex: none; width: 16px; height: 16px; color: var(--muted-foreground); }
+.ui-d4 .d4-cl-dialwho { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.ui-d4 .d4-cl-dialwho > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-cl-dialnone { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-cl-dialnone > span { min-width: 0; overflow-wrap: anywhere; }
+.ui-d4 .d4-cl-dialnone > svg { flex: none; width: 16px; height: 16px; }
+.ui-d4 .d4-cl-picked { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 12px; border-radius: 16px; background: var(--d-selected); }
+.ui-d4 .d4-cl-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ui-d4 .d4-cl-key { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 52px; padding: 0; border: 0; border-radius: 16px; background: var(--d-field); color: var(--foreground); font: 600 1.25rem/1.5rem var(--font-sans); cursor: pointer; }
+.ui-d4 .d4-cl-key:hover { background: var(--d-field-hover); }
+.ui-d4 .d4-cl-key:active { background: var(--d-selected); }
+.ui-d4 .d4-cl-key:disabled { opacity: 0.45; cursor: not-allowed; }
+.ui-d4 .d4-cl-keyl { color: var(--muted-foreground); font: 500 0.75rem/0.875rem var(--font-sans); letter-spacing: 0.08em; }
+.ui-d4 .d4-cl-dialin > .d4-cl-back:focus-visible, .ui-d4 .d4-cl-dialrow:focus-visible, .ui-d4 .d4-cl-key:focus-visible, .ui-d4 .d4-cl-grip:focus-visible, .ui-d4 .d4-cl-ctl:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
+.ui-d4 .d4-btn.d4-cl-callbtn { gap: 8px; background: var(--status-success-solid); box-shadow: var(--elev-1); color: var(--status-success-solid-fg); }
+.ui-d4 .d4-btn.d4-cl-callbtn:hover { background: color-mix(in oklab, var(--status-success-solid) 88%, var(--foreground)); }
+.ui-d4 .d4-btn.d4-cl-callbtn:disabled { background: var(--status-success-solid); opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-btn.d4-cl-endbtn { background: var(--status-danger-solid); box-shadow: var(--elev-1); color: var(--status-danger-solid-fg); }
+.ui-d4 .d4-btn.d4-cl-endbtn:hover { background: color-mix(in oklab, var(--status-danger-solid) 88%, var(--foreground)); }
+
+/* ═══ Painel da ligação (d4-m3.css .m3-dock) ═══ */
+.ui-d4 .d4-cl-dock { --d4-cl-dock: var(--status-info-soft); position: fixed; right: 24px; bottom: 24px; z-index: var(--z-sheet); display: flex; flex-direction: column; width: 340px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); overflow: hidden; border-radius: var(--radius-shell); background: var(--popover); box-shadow: var(--elev-4); color: var(--popover-foreground); }
+.ui-d4 .d4-cl-dock[data-state="live"] { --d4-cl-dock: var(--status-success-soft); }
+.ui-d4 .d4-cl-dock[data-state="hold"] { --d4-cl-dock: var(--status-warning-soft); }
+.ui-d4 .d4-cl-dock[data-min] { width: 320px; }
+.ui-d4 .d4-cl-dock[data-inline] { position: relative; right: auto; bottom: auto; max-width: 100%; }
+.ui-d4 .d4-cl-dock[data-dragging] { cursor: grabbing; user-select: none; }
+.ui-d4 .d4-cl-dockhead { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px 12px 12px 6px; background: var(--d4-cl-dock); }
+.ui-d4 .d4-cl-grip { display: grid; flex: none; place-items: center; width: 28px; height: 40px; padding: 0; border: 0; border-radius: 12px; background: transparent; color: var(--muted-foreground); cursor: grab; touch-action: none; }
+.ui-d4 .d4-cl-grip:hover { background: color-mix(in oklab, var(--foreground) 8%, transparent); color: var(--foreground); }
+.ui-d4 .d4-cl-grip > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-cl-dockwho { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.ui-d4 .d4-cl-dockwho > strong { overflow: hidden; font: 600 0.9375rem/1.3125rem var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-cl-dockwho > .d4-meta { color: var(--foreground); }
+.ui-d4 .d4-btn.d4-cl-dockbtn { flex: none; width: 32px; height: 32px; border-radius: var(--radius-pill); }
+.ui-d4 .d4-btn.d4-cl-dockbtn:not(.d4-cl-endbtn) { background: color-mix(in oklab, var(--card) 70%, transparent); color: var(--foreground); }
+.ui-d4 .d4-btn.d4-cl-dockbtn:not(.d4-cl-endbtn):hover { background: var(--card); }
+.ui-d4 .d4-cl-dockbody { display: flex; flex-direction: column; gap: 14px; min-height: 0; padding: 14px 16px 16px; overflow-y: auto; }
+.ui-d4 .d4-cl-docksub { margin: 0 0 -4px; overflow-wrap: anywhere; }
+.ui-d4 .d4-cl-ctls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+.ui-d4 .d4-cl-ctl { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 2px 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--foreground); font: 500 0.75rem/1rem var(--font-sans); text-align: center; text-decoration: none; cursor: pointer; }
+.ui-d4 .d4-cl-ctlic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--d-field); }
+.ui-d4 .d4-cl-ctlic > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-cl-ctl:hover > .d4-cl-ctlic { background: var(--d-field-hover); }
+.ui-d4 .d4-cl-ctl[aria-pressed="true"] { color: var(--primary-text); font-weight: 600; }
+.ui-d4 .d4-cl-ctl[aria-pressed="true"] > .d4-cl-ctlic { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 .d4-cl-ctl:disabled { opacity: 0.45; cursor: not-allowed; }
+.ui-d4 .d4-cl-ctl:disabled:hover > .d4-cl-ctlic { background: var(--d-field); }
+.ui-d4 .d4-cl-dockpanel:empty { display: none; }
+.ui-d4 .d4-cl-tones { min-height: 36px; margin: 0 0 8px; padding: 8px 12px; border-radius: 12px; background: var(--d-field); font: 600 1rem/1.25rem var(--font-sans); overflow-wrap: anywhere; text-align: center; }
+.ui-d4 .d4-cl-dock .d4-cl-key { height: 44px; font-size: 1.125rem; }
+.ui-d4 .d4-cl-dock .d4-cl-keyl { display: none; }
+.ui-d4 .d4-btn.d4-cl-end { flex: none; width: 100%; height: var(--d-control-cta); gap: 8px; font: 600 0.9375rem/1.375rem var(--font-sans); }
+.ui-d4 .d4-btn.d4-cl-end > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-cl-answer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ui-d4 .d4-cl-answer > .d4-btn { height: var(--d-control-cta); gap: 8px; font: 600 0.9375rem/1.3125rem var(--font-sans); }
+
+/* ═══ Tabulação (d4-m3.css .m3-radios-2); desligada enquanto não há onde guardar ═══ */
+.ui-d4 .d4-cl-outs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ui-d4 .d4-cl-out { display: block; min-width: 0; cursor: not-allowed; }
+.ui-d4 .d4-cl-out > span { display: flex; align-items: center; gap: 6px; height: var(--d-control); padding: 0 14px; border-radius: var(--radius-pill); background: var(--d-field); color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); white-space: nowrap; opacity: 0.55; }
+.ui-d4 .d4-cl-out svg { flex: none; width: 16px; height: 16px; }
+
 @media (max-width: 1240px) {
   .ui-d4 .d4-cl-row { grid-template-columns: 124px minmax(160px, 1.4fr) 96px minmax(140px, 1fr) auto; }
   .ui-d4 .d4-cl-sbtn, .ui-d4 .d4-cl-gbtn { min-width: 0; }
@@ -113,4 +191,17 @@
   .ui-d4 .d4-cl-row { grid-template-columns: 124px minmax(0, 1fr) auto; grid-template-areas: "dir who meta" "res res acts"; }
   .ui-d4 .d4-cl-res { flex-direction: row; align-items: center; gap: 10px; }
   .ui-d4 .d4-cl-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+/* painel da ligação e discador no celular: preso no topo, sem arrastar (d4-m3.css, 760px) */
+@media (max-width: 760px) {
+  .ui-d4 .d4-cl-dock:not([data-inline]) { inset: 8px 12px auto 12px !important; width: auto; max-width: none; max-height: calc(100dvh - 160px); }
+  .ui-d4 .d4-cl-dock:not([data-inline]) .d4-cl-grip { display: none; }
+  .ui-d4 .d4-cl-dock:not([data-inline]) .d4-cl-dockhead { padding-left: 12px; }
+  .ui-d4 .d4-cl-outs { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .ui-d4 .d4-btn.d4-cl-dockbtn, .ui-d4 .d4-cl-dialin > .d4-cl-back { width: 44px; height: 44px; }
+  .ui-d4 .d4-cl-grip { width: 44px; height: 44px; }
+  .ui-d4 .d4-cl-dock .d4-cl-key { height: 52px; }
+  .ui-d4 .d4-cl-out > span { height: 44px; }
 }
