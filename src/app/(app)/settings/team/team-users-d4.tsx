@@ -35,7 +35,7 @@ export type TeamUserD4 = {
 
 const PENDING_TEAM = "a lista de usuários não traz a equipe (departamento) de cada pessoa.";
 const PENDING_LAST = "a lista de usuários ainda não traz o último acesso.";
-const PENDING_INVITES = "o Bwipo ainda não lista os convites pendentes, nem reenvia um convite.";
+const PENDING_INVITES = "esta tela ainda não mostra os convites pendentes, nem reenvia um convite.";
 
 /** "Dado pendente" quando a API não manda presença nem último acesso; "—" só para quem nunca entrou. */
 function lastAccess(u: TeamUserD4): string | null {
