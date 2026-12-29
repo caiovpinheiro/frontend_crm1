@@ -38,10 +38,12 @@ function tsxFiles(dir: string): string[] {
 const PODE_PASSAR_SEED = [
   // contatos e empresas
   "app/(app)/companies/_components/company-cards-d4.tsx: c.id",
+  "app/(app)/companies/_components/company-mobile-list-d4.tsx: c.id",
   "app/(app)/companies/client-page.tsx: c.id",
   "app/(app)/contacts/[id]/contact-detail-d4.tsx: c.id",
   "app/(app)/contacts/[id]/contact-detail-d4.tsx: c.id",
   "app/(app)/contacts/_components/contact-mobile-cards.tsx: c.id",
+  "app/(app)/contacts/_components/duplicate-merge-d4.tsx: c.id",
   "app/(app)/contacts/client-page.tsx: c.id",
   "components/crm/chat-area.tsx: contact.contactId ?? contact.name",
   "components/crm/contact-aside.tsx: contact.contactId",
