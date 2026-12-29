@@ -231,6 +231,17 @@ describe("SoftphoneWidget", () => {
     expect(screen.queryByText("Como foi a ligação?")).toBeNull();
   });
 
+  it.each([true, false])("esconder o aviso de conexão esconde também o painel, até recarregar, como na produção (D4: %s)", (d4) => {
+    if (d4) document.documentElement.classList.add(UI_D4_CLASS);
+    const qc = client();
+    phone.value = state({ status: "error", callDirection: null, remoteNumber: null, error: "Registro SIP falhou" });
+    const { container, rerender } = render(tree(qc));
+    fireEvent.click(btn("Esconder até reload"));
+    phone.value = state({ callDirection: "inbound" });
+    rerender(tree(qc));
+    expect(container.innerHTML).toBe("");
+  });
+
   it.each([true, false])("discagem que falha: o painel some sem aviso, como na produção (D4: %s)", (d4) => {
     if (d4) document.documentElement.classList.add(UI_D4_CLASS);
     rememberCallTarget("+5511987654321", ana);

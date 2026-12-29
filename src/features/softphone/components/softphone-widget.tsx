@@ -103,6 +103,10 @@ export function SoftphoneWidget() {
   if (callsWidget.enabled !== true) return null;
   if (credentialsQuery.isLoading) return null;
   if (credentialsQuery.isError || !credentialsQuery.data) return null;
+  if (hidden) return null;
+
+  const credentials = credentialsQuery.data;
+  const ramal = credentials.authUser;
 
   const hasActiveCall =
     softphone.status === "call_ringing" ||
@@ -110,12 +114,7 @@ export function SoftphoneWidget() {
     softphone.status === "call_held";
 
   // Nova interface: o painel da ligação é o do protótipo (o aviso de conexão segue o mesmo).
-  // Esconder o aviso não esconde a ligação.
   if (d4 && hasActiveCall) return <CallDockLiveD4 softphone={softphone} />;
-  if (hidden) return null;
-
-  const credentials = credentialsQuery.data;
-  const ramal = credentials.authUser;
 
   const showIdleDetail =
     !hasActiveCall && (softphone.status === "error" || softphone.status === "connecting");
