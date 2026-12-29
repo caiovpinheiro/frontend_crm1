@@ -89,7 +89,11 @@ it("cria uma vez, pede a conexão uma vez e só depois busca o código", async (
 it("criação falhou: erro na janela de criar e nada de código", async () => {
   m.createFails = true;
   await create();
-  expect(await screen.findByText("Limite de canais.")).toBeTruthy();
+  // Um aviso só, na parte fixa da janela (o rodapé, junto dos botões).
+  const msg = await screen.findByText("Limite de canais.");
+  expect(msg.closest('[role="alert"]')).toBeTruthy();
+  expect(msg.closest(".d4-cj-chfoot")!.contains(button("Continuar"))).toBe(true);
+  expect(screen.getAllByRole("alert", { hidden: true })).toHaveLength(1);
   expect(posts()).toEqual(["POST /api/channels"]);
   expect(screen.queryByText("Conectar Vendas")).toBeNull();
 });
@@ -135,4 +139,18 @@ it("clássica: criar não pede conexão", async () => {
   await waitFor(() => expect(m.created).toBe(true));
   await act(() => new Promise((r) => setTimeout(r, 50)));
   expect(posts()).toEqual(["POST /api/channels"]);
+});
+
+it("canal esperando a leitura: por extenso na nova interface, texto de sempre na clássica", async () => {
+  const base = globalThis.fetch;
+  vi.stubGlobal("fetch", async (i: RequestInfo | URL, init?: RequestInit) =>
+    new URL(String(i), "http://x").pathname === "/api/channels" ? json([{ ...CH, status: "QR_READY" }]) : base(i, init),
+  );
+  await setup();
+  expect((await screen.findAllByText("Aguardando QR")).length).toBeGreaterThan(0);
+  expect(screen.queryByText("Aguard. QR")).toBeNull();
+  cleanup();
+  m.d4 = false;
+  await setup();
+  expect((await screen.findAllByText("Aguard. QR")).length).toBeGreaterThan(0);
 });
