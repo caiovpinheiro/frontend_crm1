@@ -39,6 +39,9 @@
 @import "../styles/d4-config-s2.css";
 @import "../styles/d4-config-o2.css";
 @import "../styles/d4-lote-k1.css";
+@import "../styles/d4-flow-editor.css";
+@import "../styles/d4-janelas-s3.css";
+@import "../styles/d4-permissoes.css";
 /* Classes usadas só em strings em `design-tokens.ts` — precisam entrar no scan (v4: @source). */
 @source "../lib/design-tokens.ts";
 /* Cópias de backup no root: não participam do scan (evita utilitários "fantasma" / cache inválido). */

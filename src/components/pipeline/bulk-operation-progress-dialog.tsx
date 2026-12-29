@@ -22,6 +22,8 @@ import {
   type BulkOperationStatusResponse,
   type BulkOperationType,
 } from "@/hooks/use-bulk-operation";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { BulkProgressD4 } from "@/components/pipeline/bulk-progress-d4";
 import { cn } from "@/lib/utils";
 
 const TYPE_LABELS: Partial<Record<BulkOperationType, string>> = {
@@ -339,6 +341,7 @@ export function BulkOperationProgressDialog({
   const open = !!operationId && !minimized;
   const { data, error, isLoading, refetch } = useBulkOperation(operationId);
   const [cancelling, setCancelling] = React.useState(false);
+  const d4 = useUiD4Active();
 
   const status = data?.status;
   const isFinished = isBulkOperationFinished(status);
@@ -407,6 +410,31 @@ export function BulkOperationProgressDialog({
     onOpenChange(next);
   };
 
+  const cancelOperation = () => {
+    void (async () => {
+      setCancelling(true);
+      try {
+        const res = await fetch(apiUrl(`/api/bulk-operations/${operationId}`), {
+          method: "POST",
+        });
+        if (!res.ok) {
+          const body = await res.json().catch(() => ({}));
+          throw new Error(
+            (body as { message?: string }).message ?? "Falha ao cancelar.",
+          );
+        }
+        toast.message("Cancelando a operação…");
+        await refetch();
+      } catch (err) {
+        toast.error(
+          err instanceof Error ? err.message : "Não foi possível cancelar.",
+        );
+      } finally {
+        setCancelling(false);
+      }
+    })();
+  };
+
   const resolvedTitle =
     title ??
     (data?.type
@@ -418,6 +446,30 @@ export function BulkOperationProgressDialog({
     (isFinished
       ? "Resultado da execução do worker."
       : "Acompanhe o progresso. Você pode fechar este painel a qualquer momento — a operação continua em segundo plano.");
+
+  if (d4) {
+    return (
+      <Dialog open={open} onOpenChange={handleOpenChange}>
+        <BulkProgressD4
+          title={resolvedTitle}
+          description={description}
+          data={data}
+          status={status}
+          total={total}
+          processed={processed}
+          percent={progressPercent}
+          eta={etaSeconds !== null ? formatEta(etaSeconds) : ""}
+          finished={isFinished}
+          error={(error as Error | null) ?? null}
+          summary={data ? readImportSummary(data.payload) : null}
+          canCancel={!isFinished && Boolean(operationId)}
+          cancelling={cancelling}
+          onCancel={cancelOperation}
+          onClose={() => handleOpenChange(false)}
+        />
+      </Dialog>
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -656,30 +708,7 @@ export function BulkOperationProgressDialog({
               type="button"
               variant="destructive"
               disabled={cancelling}
-              onClick={() => {
-                void (async () => {
-                  setCancelling(true);
-                  try {
-                    const res = await fetch(apiUrl(`/api/bulk-operations/${operationId}`), {
-                      method: "POST",
-                    });
-                    if (!res.ok) {
-                      const body = await res.json().catch(() => ({}));
-                      throw new Error(
-                        (body as { message?: string }).message ?? "Falha ao cancelar.",
-                      );
-                    }
-                    toast.message("Cancelando a operação…");
-                    await refetch();
-                  } catch (err) {
-                    toast.error(
-                      err instanceof Error ? err.message : "Não foi possível cancelar.",
-                    );
-                  } finally {
-                    setCancelling(false);
-                  }
-                })();
-              }}
+              onClick={cancelOperation}
             >
               {cancelling ? "Cancelando…" : "Cancelar operação"}
             </Button>

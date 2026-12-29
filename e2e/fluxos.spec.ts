@@ -682,13 +682,21 @@ test("Empresas: abre a ficha de uma empresa", async ({ page, ui, pageErrors }) =
 
 test("Configurações › Permissões: lista de Papéis", async ({ page, ui, pageErrors }) => {
   await page.goto("/settings/permissions");
-  const papeis = page.getByRole("button", { name: /^Papéis/ });
-  await expect(papeis).toHaveAttribute("aria-pressed", "true");
-  const linha = page.locator('[data-d4-part="acc-row"]').first();
-  await expect(linha).toBeVisible();
-  const raio = await linha.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
-  if (ui === "d4") expect(raio).toBe("16px");
-  else expect(raio).not.toBe("16px");
+  if (ui === "d4") {
+    // Protótipo #/settings/permissoes: cartões de papel com o nome em português no lugar da lista lateral.
+    const papeis = page.getByRole("group", { name: "Papéis da organização" });
+    await expect(papeis.getByRole("button", { name: /^Administrador/ })).toBeVisible();
+    const linha = papeis.getByRole("button").first();
+    expect(await linha.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("16px");
+    await expect(page.locator('[data-d4-part="acc-row"]')).toHaveCount(0);
+  } else {
+    const papeis = page.getByRole("button", { name: /^Papéis/ });
+    await expect(papeis).toHaveAttribute("aria-pressed", "true");
+    const linha = page.locator('[data-d4-part="acc-row"]').first();
+    await expect(linha).toBeVisible();
+    const raio = await linha.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
+    expect(raio).not.toBe("16px");
+  }
   await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
@@ -1238,7 +1246,7 @@ test("Configurações › Segurança: links antigos das abas", async ({ page, ui
 test("Configurações: todas as seções abrem sem erro", async ({ page, ui, pageErrors }) => {
   test.setTimeout(180_000);
   for (const rota of [
-    "ai", "api-tokens", "catalogs", "channels", "conversations", "cotas", "custom-fields",
+    "api-tokens", "catalogs", "channels", "conversations", "cotas", "custom-fields",
     "email-accounts", "mcp", "message-models", "mobile-layout", "notifications", "permissions",
     "pipeline", "products", "profile", "proactive-sends", "security", "support", "tabulations",
     "tags", "team", "unidades",
@@ -1702,6 +1710,267 @@ test("Configurações: Tabulações e Contas de e-mail e suas janelas", async ({
   await expect(page.getByRole("alertdialog")).toContainText("A caixa original no servidor não é afetada.");
   await page.getByRole("button", { name: "Cancelar" }).click();
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  expect(pageErrors).toEqual([]);
+});
+
+/** Um flow de duas telas para o editor; guarda o que a tela envia em `__flow`. Só no teste. */
+async function flowDeExemplo(page: Page) {
+  await page.addInitScript(() => {
+    const campo = (id: string, label: string, fieldType: string, extra: Record<string, unknown> = {}) => ({
+      id, fieldKey: id, label, fieldType, options: [], required: false, sortOrder: 0, mapping: null, ...extra,
+    });
+    let flow: Record<string, unknown> = {
+      id: "flow-e2e", name: "Pré-matrícula", status: "DRAFT", flowCategory: "LEAD_GENERATION", metaFlowId: null,
+      screens: [
+        { id: "t1", title: "Seus dados", sortOrder: 0, fields: [
+          campo("nome", "Nome completo", "TEXT", { required: true, mapping: { targetKind: "DEAL_NATIVE", nativeKey: "title", customFieldId: null } }),
+          campo("turno", "Turno", "RADIO", { sortOrder: 1, options: ["Manhã", "Noite"] }),
+        ] },
+        { id: "t2", title: "Contato", sortOrder: 1, fields: [campo("email", "E-mail", "EMAIL")] },
+      ],
+    };
+    const json = (o: unknown) => new Response(JSON.stringify(o), { status: 200, headers: { "content-type": "application/json" } });
+    const w = window as unknown as { __previewFetchInstalled?: boolean; fetch: typeof fetch; __flow?: { pedido: string; corpo: unknown }[] };
+    w.__flow = [];
+    // Entra no mesmo instante em que os dados de exemplo da prévia são ligados, antes da 1ª busca.
+    const ligar = () => {
+      const top = w.fetch;
+      w.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+        const u = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+        const m = init?.method ?? "GET";
+        if (u.includes("/lead-mapping-fields"))
+          return Promise.resolve(json({ nativeFields: [{ key: "title", label: "Título do negócio" }], customFields: [{ id: "cf-turno", name: "turno", label: "Turno preferido", type: "SELECT" }] }));
+        if (!u.includes("/api/whatsapp-flow-definitions/flow-e2e")) return top(input, init);
+        if (m !== "GET") w.__flow?.push({ pedido: `${m} ${u.split("/flow-e2e")[1]}`, corpo: init?.body ? JSON.parse(String(init.body)) : null });
+        if (u.endsWith("/publish")) {
+          flow = { ...flow, status: "PUBLISHED", metaFlowId: "1033802062390246" };
+          return Promise.resolve(json({ metaFlowId: "1033802062390246", validationErrors: [] }));
+        }
+        if (m === "PUT") {
+          const b = JSON.parse(String(init?.body)) as { name: string; flowCategory: string; screens: { fields: object[] }[] };
+          flow = { ...flow, ...b, screens: b.screens.map((s, i) => ({ ...s, id: `n${i}`, fields: s.fields.map((f, j) => ({ ...f, id: `n${i}-${j}` })) })) };
+        }
+        return Promise.resolve(json(flow));
+      };
+    };
+    let ligado: boolean | undefined;
+    Object.defineProperty(window, "__previewFetchInstalled", {
+      configurable: true,
+      get: () => ligado,
+      set: (v: boolean) => {
+        ligado = v;
+        ligar();
+      },
+    });
+  });
+}
+
+test("Configurações › Editor de Flow: abre sem mudar nada, salva pela barra e confirma antes de publicar", async ({ page, ui, pageErrors }) => {
+  await flowDeExemplo(page);
+  await page.goto("/settings/message-models/flows/flow-e2e");
+  const enviados = () => page.evaluate(() => (window as unknown as { __flow: { pedido: string; corpo: Record<string, unknown> }[] }).__flow);
+  if (ui !== "d4") {
+    // Clássica: três colunas e botões fixos, sem a barra nem a confirmação da D4.
+    await expect(page.getByRole("button", { name: "Guardar rascunho" })).toBeVisible();
+    await expect(page.getByText("Mapeamento (CRM)")).toBeVisible();
+    await expect(page.locator(".d4-fe")).toHaveCount(0);
+    await expectUi(page, ui);
+    expect(pageErrors).toEqual([]);
+    return;
+  }
+  const telas = page.getByRole("tablist", { name: "Telas do flow" });
+  await expect(telas.getByRole("tab")).toHaveCount(2);
+  // Subtela de Templates do WhatsApp: só esse item fica marcado no menu.
+  const marcado = page.getByRole("navigation", { name: "Seções de configurações" }).locator('[aria-current="page"]');
+  await expect(marcado).toHaveText(["Templates do WhatsApp"]);
+  await expect(page.getByRole("link", { name: "Flows", exact: true })).toHaveAttribute("href", "/settings/whatsapp-templates?tab=flows");
+  const barra = page.getByRole("region", { name: "Alterações não salvas" });
+  await expect(barra).toHaveCount(0);
+  expect(await enviados()).toEqual([]);
+  // "Gravar em" fica dentro da pergunta; a barra aparece com a mudança.
+  await page.getByRole("button", { name: /^Turno Seleção única/ }).click();
+  await page.getByRole("combobox", { name: "Gravar em (resposta de Turno)" }).click();
+  await page.getByRole("option", { name: "Turno preferido" }).click();
+  await expect(barra).toBeVisible();
+  // Categoria em português, com o código de hoje no envio.
+  await page.getByRole("button", { name: /^Mais opções/ }).click();
+  await page.getByRole("combobox", { name: "Categoria" }).click();
+  await page.getByRole("option", { name: "Agendamento" }).click();
+  await barra.getByRole("button", { name: "Salvar" }).click();
+  await expect(barra).toHaveCount(0);
+  const salvo = await enviados();
+  expect(salvo).toHaveLength(1);
+  expect(salvo[0].corpo).toMatchObject({
+    name: "Pré-matrícula",
+    flowCategory: "APPOINTMENT_BOOKING",
+    screens: [
+      { title: "Seus dados", fields: [{ fieldKey: "nome" }, { fieldKey: "turno", options: ["Manhã", "Noite"], mapping: { targetKind: "CUSTOM_FIELD", customFieldId: "cf-turno" } }] },
+      { title: "Contato", fields: [{ fieldKey: "email", fieldType: "EMAIL" }] },
+    ],
+  });
+  // Publicar: confirmação com foco em Cancelar; só depois salva e publica.
+  await page.getByRole("button", { name: "Publicar na Meta" }).click();
+  const janela = page.getByRole("alertdialog", { name: "Publicar “Pré-matrícula” na Meta?" });
+  await expect(janela.getByRole("button", { name: "Cancelar" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(janela).toHaveCount(0);
+  expect(await enviados()).toHaveLength(1);
+  await page.getByRole("button", { name: "Publicar na Meta" }).click();
+  await janela.getByRole("button", { name: "Publicar na Meta" }).click();
+  await expect(janela).toHaveCount(0);
+  const depois = await enviados();
+  expect(depois.map((x) => x.pedido)).toEqual(["PUT ", "PUT ", "POST /publish"]);
+  expect(depois[1].corpo).toEqual(salvo[0].corpo);
+  // Publicado: as perguntas ficam só para leitura.
+  await expect(page.getByRole("button", { name: "Atualizar perguntas da Meta" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Adicionar pergunta" })).toHaveCount(0);
+  await expectUi(page, ui);
+  expect(pageErrors).toEqual([]);
+});
+
+/* Configurações de plataforma na nova interface: cada tela abre a janela principal e fecha.
+   Os dados vêm do próprio teste (a prévia não simula estas rotas). */
+const plataforma: {
+  nome: string;
+  url: string;
+  mocks: Record<string, unknown>;
+  cartao: string;
+  abrir: (page: Page) => Promise<void>;
+  janela: string;
+}[] = [
+  {
+    nome: "Unidades",
+    url: "/settings/unidades",
+    mocks: {
+      "/api/org-units": { orgUnits: [{ id: "u1", name: "Matriz", legalName: null, taxId: null, address: null, active: true }] },
+    },
+    cartao: "Unidades",
+    abrir: async (page) => {
+      // Sem item de menu: o cabeçalho ainda diz onde a tela fica.
+      await expect(page.locator(".d4-set-ph").first()).toContainText("Organização › Unidades");
+      await page.locator(".d4-scard-acts").getByRole("button", { name: "Nova unidade" }).click();
+    },
+    janela: "Nova unidade",
+  },
+  {
+    nome: "Assistentes de IA (MCP)",
+    url: "/settings/mcp",
+    mocks: {
+      "/api/settings/mcp": {
+        config: { enabled: true, allowedScopes: ["leads:read"], allowAllUsers: false, exposeContactPii: false, customFieldIds: [] },
+        customFields: [],
+        canManage: true,
+        canConnect: true,
+        cannotConnectReason: null,
+        connectionUrl: null,
+        scopes: [{ id: "leads:read", label: "Leads", description: "Negócios e suas etapas" }],
+        status: null,
+      },
+      "/api/settings/mcp/connections": {
+        items: [
+          {
+            id: "c1", clientName: "Claude", redirectHost: "claude.ai", scopes: ["leads:read"], consentedScopes: ["leads:read"],
+            createdAt: "2026-01-10T12:00:00.000Z", lastUsedAt: null, lastError: null, lastErrorAt: null, revokedAt: null,
+            user: { id: "1", name: "Ana", email: "ana@exemplo.test" }, isMine: true,
+          },
+        ],
+      },
+      "/api/settings/mcp/audit": { items: [], nextCursor: null },
+    },
+    cartao: "Conexões autorizadas",
+    abrir: async (page) => {
+      // Sem endereço configurado, a nova interface não mostra nome de variável.
+      await expect(page.getByText("O endereço de conexão ainda não foi configurado.")).toBeVisible();
+      await expect(page.locator("body")).not.toContainText("MCP_PUBLIC_URL");
+      await page.getByRole("button", { name: "Permissões de Claude" }).click();
+    },
+    janela: "Permissões da conexão",
+  },
+  {
+    nome: "Envios proativos",
+    url: "/settings/proactive-sends",
+    mocks: {
+      "/api/settings/proactive-sends": { stopped: false, readable: true, updatedAt: null, holdMaxHours: 24 },
+    },
+    cartao: "Envios proativos",
+    abrir: async (page) => {
+      await page.getByRole("switch", { name: /Parar envios proativos/ }).click();
+    },
+    janela: "Parar envios proativos?",
+  },
+];
+
+for (const tela of plataforma) {
+  test(`Configurações › ${tela.nome}: abre na nova interface, abre a janela e fecha`, async ({ page, ui, pageErrors }) => {
+    test.skip(ui !== "d4", "Só a nova interface");
+    // O preview responde dentro do próprio `fetch` da página (a rede não é chamada),
+    // então os dados do teste entram num invólucro do `fetch`, por cima do dele.
+    await page.addInitScript((mocks: Record<string, unknown>) => {
+      type F = typeof window.fetch;
+      const wrap = (orig: F): F =>
+        async function (input, init) {
+          const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, location.origin);
+          const body = (init?.method ?? "GET").toUpperCase() === "GET" ? mocks[url.pathname] : undefined;
+          if (body !== undefined) return new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
+          return orig.call(window, input, init);
+        };
+      let atual = wrap(window.fetch.bind(window));
+      Object.defineProperty(window, "fetch", { configurable: true, get: () => atual, set: (v: F) => { atual = wrap(v); } });
+    }, tela.mocks);
+    await page.goto(tela.url);
+    await expect(page.locator(".d4-scard-title", { hasText: tela.cartao }).first()).toBeVisible();
+    await tela.abrir(page);
+    const janela = page.getByRole("dialog").or(page.getByRole("alertdialog")).filter({ hasText: tela.janela });
+    await expect(janela).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(janela).toHaveCount(0);
+    expect(pageErrors).toEqual([]);
+  });
+}
+
+test("Configurações: /settings/ai leva a Agentes de IA e o menu não tem Configuração de IA", async ({ page, pageErrors }) => {
+  await page.goto("/settings/ai");
+  await expect(page).toHaveURL(/\/ai-agents-v2/);
+  await page.goto("/settings/profile");
+  await expect(page.getByRole("link", { name: /Perfil/i }).first()).toBeVisible();
+  await expect(page.locator('a[href="/settings/ai"]')).toHaveCount(0);
+  expect(pageErrors).toEqual([]);
+});
+
+test("Configurações › Permissões: tabela por módulo, descartar e janela Novo papel", async ({ page, ui, pageErrors }) => {
+  await page.goto("/settings/permissions?role=role-supervisor");
+  if (ui === "d4") {
+    // Protótipo d4-s1.js: tabela Módulo × Ver/Criar/Editar/Excluir/Exportar/Alcance.
+    await expect(page.getByRole("heading", { name: "Supervisor SP" })).toBeVisible();
+    const excluir = page.getByRole("checkbox", { name: "Excluir em Contatos" });
+    await expect(excluir).not.toBeChecked();
+    await excluir.check();
+    // Marcar uma célula não mexe nas outras ações.
+    await expect(page.getByRole("checkbox", { name: "Exportar em Contatos" })).not.toBeChecked();
+    const ver = page.getByRole("checkbox", { name: "Ver em Contatos" });
+    await expect(ver).toBeChecked();
+    // Protótipo: desmarcar Ver limpa a linha; marcar uma ação liga Ver de novo.
+    await ver.uncheck();
+    await expect(excluir).not.toBeChecked();
+    await excluir.check();
+    await expect(ver).toBeChecked();
+    const barra = page.getByRole("region", { name: "Alterações não salvas" });
+    await barra.getByRole("button", { name: "Descartar" }).click();
+    await expect(barra).toHaveCount(0);
+    await expect(excluir).not.toBeChecked();
+    // Novo papel sem nome: o erro aparece na janela e nada é enviado; Esc fecha.
+    await page.getByRole("button", { name: "Novo papel" }).click();
+    const janela = page.getByRole("dialog", { name: "Novo papel" });
+    await janela.getByRole("button", { name: "Criar papel" }).click();
+    await expect(janela.getByText("Dê um nome ao papel.")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  } else {
+    // Clássica: o editor de papel de sempre, sem a tabela da D4.
+    await expect(page.getByRole("heading", { name: "Supervisor SP" })).toBeVisible();
+    await expect(page.locator(".d4-pm")).toHaveCount(0);
+  }
+  await expectUi(page, ui);
   expect(pageErrors).toEqual([]);
 });
 

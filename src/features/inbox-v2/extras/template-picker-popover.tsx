@@ -6,17 +6,25 @@ import { refreshInboxLists } from "@/features/inbox-v2/hooks/inbox-list-refresh"
 import { toast } from "sonner";
 import {
   IconAlertTriangle,
+  IconBolt,
+  IconCircleCheck,
   IconCopy,
   IconFileText,
   IconSend,
   IconStar,
   IconStarFilled,
+  IconTemplate,
 } from "@tabler/icons-react";
 
 import { apiUrl } from "@/lib/api";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { InputGlass } from "@/components/crm/input-glass";
+import { D4Badge } from "@/components/crm/d4/d4-deal-pieces";
+import { D4PickSearch } from "@/components/crm/janelas-d4/pick-list";
+import { D4State } from "@/components/crm/d4/d4-state";
+import { fetchTemplates } from "@/features/campaigns/api";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { FormDialog } from "@/components/ui/form-dialog";
 import {
@@ -245,6 +253,55 @@ function TemplateCard({
   );
 }
 
+/** Linha de modelo na nova interface: escolher e favoritar são dois botões. */
+function TemplateRowD4({
+  tpl,
+  conversationId,
+  selected,
+  favorite,
+  approved,
+  onToggleFavorite,
+  onSelect,
+}: Parameters<typeof TemplateCard>[0] & { approved: boolean }) {
+  const prior = usePriorSend(conversationId, tpl.metaTemplateName ?? tpl.name);
+  const meta = categoryMeta(tpl.category);
+  return (
+    <div className="d4-jan-tplrow" data-selected={selected}>
+      <button type="button" aria-pressed={selected} className="d4-jan-row" onClick={onSelect}>
+        <span className="d4-jan-tplic" aria-hidden>
+          <IconTemplate size={20} />
+        </span>
+        <span className="d4-jan-row-t">
+          <b>{tpl.name}</b>
+          <span>{[meta?.label, tpl.language].filter(Boolean).join(" · ")}</span>
+          {tpl.body ? <span className="d4-jan-body">{tpl.body}</span> : null}
+          {approved ? (
+            <D4Badge tone="success" icon={<IconCircleCheck aria-hidden />}>
+              Aprovado
+            </D4Badge>
+          ) : null}
+          {prior ? (
+            <D4Badge tone="warning" icon={<IconAlertTriangle aria-hidden />}>
+              {`${prior.repliedAt ? "Respondido" : "Enviado"} em ${fmtDate(prior.sentAt)} por ${prior.author}`}
+            </D4Badge>
+          ) : null}
+        </span>
+      </button>
+      {tpl.metaTemplateId?.trim() && onToggleFavorite ? (
+        <button
+          type="button"
+          className="d4-jan-icbtn"
+          aria-pressed={favorite}
+          aria-label={`${favorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}: ${tpl.name}`}
+          onClick={onToggleFavorite}
+        >
+          {favorite ? <IconStarFilled size={18} /> : <IconStar size={18} />}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 /**
  * Lista pesquisável de templates WhatsApp (corpo do modal).
  */
@@ -268,6 +325,7 @@ export function TemplatePickerList({
   onCategoryChange: (c: CategoryFilter) => void;
 }) {
   const qc = useQueryClient();
+  const d4 = useUiD4Active();
   const { data, isLoading, error, isError } = useQuery<WhatsappTemplate[]>({
     queryKey: ["whatsapp-templates", "agent-enabled", channelId ?? "default"],
     queryFn: () => listAgentEnabledTemplates(channelId),
@@ -284,6 +342,17 @@ export function TemplatePickerList({
     staleTime: 30_000,
   });
   const favorites = useMemo(() => favoriteMetaIds(shortcutsQ.data), [shortcutsQ.data]);
+  // Nova interface: o selo "Aprovado" só aparece no modelo que a lista de aprovados da Meta confirma
+  // (a lista do agente não traz a situação). Se ela falhar, a linha fica sem selo.
+  const approvedQ = useQuery({
+    queryKey: ["whatsapp-templates", "approved", channelId ?? "default"],
+    queryFn: () => fetchTemplates(channelId),
+    enabled: d4 && !!conversationId,
+    staleTime: 5 * 60_000,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  const approvedIds = useMemo(() => new Set((approvedQ.data ?? []).map((t) => t.id)), [approvedQ.data]);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -331,6 +400,50 @@ export function TemplatePickerList({
     { id: "MARKETING", label: "Marketing" },
     { id: "FAVORITES", label: "Favoritos" },
   ];
+
+  if (d4) {
+    const state = isLoading
+      ? "Carregando…"
+      : isError
+        ? `Falha ao carregar templates. ${(error as Error)?.message ?? "Tente novamente."}`
+        : !data?.length
+          ? "Nenhum template habilitado para este agente. Habilite em Configurações > Templates do WhatsApp."
+          : visible.length === 0
+            ? category === "FAVORITES" && !query.trim()
+              ? "Nenhum template favorito."
+              : "Nenhum modelo nesta busca."
+            : null;
+    return (
+      <div className="d4-jan-stack">
+        <D4PickSearch value={query} onChange={onQueryChange} placeholder="Buscar por nome ou texto" label="Buscar template" autoFocus />
+        <div className="d4-jan-chips" role="group" aria-label="Categoria">
+          {chips.map((chip) => (
+            <button key={chip.id} type="button" className="d4-tchip" aria-pressed={category === chip.id} onClick={() => onCategoryChange(chip.id)}>
+              {chip.label}
+            </button>
+          ))}
+        </div>
+        {state ? (
+          <div className="d4-jan-empty" role={isError ? "alert" : undefined}>{state}</div>
+        ) : (
+          <div className="d4-jan-list" role="group" aria-label="Templates">
+            {visible.map((tpl) => (
+              <TemplateRowD4
+                key={tpl.id}
+                tpl={tpl}
+                conversationId={conversationId}
+                selected={selectedId === tpl.id}
+                approved={!!tpl.metaTemplateId && approvedIds.has(tpl.metaTemplateId)}
+                favorite={favorites.has(tpl.metaTemplateId?.trim() ?? "")}
+                onToggleFavorite={() => toggleFavorite(tpl)}
+                onSelect={() => onSelect(tpl)}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
@@ -421,6 +534,7 @@ export function WhatsappTemplatePickerModal({
   onPick?: (tpl: WhatsappTemplate) => void;
 }) {
   const qc = useQueryClient();
+  const d4 = useUiD4Active();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("all");
   const [selected, setSelected] = useState<WhatsappTemplate | null>(null);
@@ -498,6 +612,75 @@ export function WhatsappTemplatePickerModal({
     } catch {
       toast.error("Não foi possível copiar.");
     }
+  }
+
+  if (d4) {
+    // {{1}} é preenchida com o nome do contato; as demais ficam como estão.
+    const previewText = who ? (selected?.body ?? "").replace(/\{\{\s*1\s*\}\}/g, () => who) : (selected?.body ?? "");
+    return (
+      <FormDialog
+        open={open && !!conversationId}
+        onOpenChange={(v) => {
+          if (!v) onClose();
+        }}
+        size="lg"
+        busy={sendMutation.isPending}
+        title="Templates do WhatsApp"
+        description={who ? `Mensagens aprovadas pela Meta para enviar a ${who}. ${countLabel}.` : `Mensagens aprovadas pela Meta. ${countLabel}.`}
+        footer={
+          <>
+            <ButtonGlass type="button" variant="glass" className="d4-btn-p d4-jan-start" data-d4-role="cancel" disabled title="Abra as respostas rápidas pelo campo de mensagem">
+              <IconBolt size={16} aria-hidden />
+              Respostas rápidas
+            </ButtonGlass>
+            <ButtonGlass type="button" variant="glass" className="d4-btn-p" data-d4-role="cancel" disabled={sendMutation.isPending} onClick={onClose}>
+              Cancelar
+            </ButtonGlass>
+            <ButtonGlass type="button" variant="primary" className="d4-btn-p d4-jan-go" disabled={!selected || sendMutation.isPending} onClick={useSelected}>
+              <IconSend size={16} aria-hidden />
+              {sendMutation.isPending ? "Enviando…" : onPick ? "Usar template" : "Enviar template"}
+            </ButtonGlass>
+          </>
+        }
+      >
+        {open && conversationId ? (
+          <div className="d4-jan-2col">
+            <TemplatePickerList
+              conversationId={conversationId}
+              channelId={channelId}
+              selectedId={selected?.id ?? null}
+              onSelect={setSelected}
+              query={query}
+              onQueryChange={setQuery}
+              category={category}
+              onCategoryChange={setCategory}
+            />
+            <div className="d4-jan-preview" data-empty={!selected} aria-live="polite">
+              {selected ? (
+                <>
+                  <p className="d4-jan-label">Prévia</p>
+                  <div className="d4-jan-bubble">
+                    <p>{previewText || "Este modelo não tem texto."}</p>
+                  </div>
+                  <p className="d4-meta">A variável {"{{1}}"} é preenchida com o nome do contato.</p>
+                  <button type="button" className="d4-btn" disabled={!selected.body || sendMutation.isPending} onClick={() => void copySelected()}>
+                    <IconCopy size={16} aria-hidden />
+                    <span>Copiar texto</span>
+                  </button>
+                </>
+              ) : (
+                <D4State
+                  icon={IconTemplate}
+                  headingLevel={3}
+                  title="Escolha um template"
+                  text={who ? `A prévia aparece aqui, com o nome de ${who} preenchido.` : "A prévia aparece aqui."}
+                />
+              )}
+            </div>
+          </div>
+        ) : null}
+      </FormDialog>
+    );
   }
 
   return (

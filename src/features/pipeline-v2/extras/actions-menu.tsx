@@ -52,6 +52,8 @@ interface DealActionsMenuProps {
   onChangeOwner?: () => void;
   /** Nome acessível do botão (K15: "Mais ações de Implantação CRM"). */
   ariaLabel?: string;
+  /** Resumo do negócio no topo de "Marcar como perdido" (nova interface). */
+  lossSummary?: { title: string; subtitle?: string; value?: string } | null;
 }
 
 export function DealActionsMenu({
@@ -66,6 +68,7 @@ export function DealActionsMenu({
   onMoveStage,
   onChangeOwner,
   ariaLabel,
+  lossSummary,
 }: DealActionsMenuProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -377,6 +380,7 @@ export function DealActionsMenu({
         onOpenChange={setLostDialogOpen}
         pipelineId={pipelineId}
         isPending={setStatus.isPending}
+        summary={lossSummary}
         onConfirm={(reason) => {
           apply("LOST", reason);
           setLostDialogOpen(false);

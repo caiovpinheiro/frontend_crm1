@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // Mesmo com o modo de demonstração ligado, a aba não mostra números de exemplo.
 vi.mock("@/lib/page-mock-mode", () => ({ isPageMockMode: () => true, shouldAutoDemoEmpty: () => true }));
 
-import { useLogsActivityStats, type ActivityStats } from "@/features/activity-feed/use-activity-stats";
+import { useActivityStats, type ActivityStats } from "@/features/activity-feed/use-activity-stats";
 import { LogsStatsTab } from "./_stats-tab";
 
 const EMPTY: ActivityStats = {
@@ -31,7 +31,7 @@ const DATA: ActivityStats = {
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
 function Harness({ d4 }: { d4: boolean }) {
-  return <LogsStatsTab query={useLogsActivityStats(true, { dateFrom: "2026-11-27T03:00:00.000Z" })} d4={d4} />;
+  return <LogsStatsTab query={useActivityStats(true, { dateFrom: "2026-11-27T03:00:00.000Z" })} d4={d4} />;
 }
 
 function open(d4: boolean, fetchMock: ReturnType<typeof vi.fn>) {
