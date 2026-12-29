@@ -12,6 +12,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconRefresh } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { failureReasonInfo } from "@/app/(app)/campaigns/[id]/campaign-failure-reasons-d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { FILTER_OPTIONS_QUERY_KEY } from "@/components/pipeline/kanban-filters/use-filter-options";
 import {
@@ -19,6 +21,8 @@ import {
   DialogClose,
   DialogContent,
   DialogDescription,
+  DialogFooter,
+  DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -26,15 +30,26 @@ import { cn } from "@/lib/utils";
 import { createCampaignRetryTag, fetchCampaignRetrySummary } from "./api";
 import { nf } from "./viz";
 
-/** `d4Label`: na nova interface (D4) vira o botão compacto do protótipo ("Reenviar para falhas (N)"); a ação é a mesma. */
+const retryQueryKey = (campaignId: string) => ["campaigns", "retry", campaignId] as const;
+
+/**
+ * `d4Label`: na nova interface (D4) vira o botão compacto do protótipo ("Reenviar para falhas (N)"); a ação é a mesma.
+ * N é o que dá para reenviar. O servidor só informa isso na busca feita ao abrir a janela; antes dela, sem número
+ * (o total de falhas inclui quem não pode receber de novo).
+ */
 export function CampaignRetryButton({ campaignId, d4Label }: { campaignId: string; d4Label?: string }) {
   const [open, setOpen] = useState(false);
+  const known = useQuery({
+    queryKey: retryQueryKey(campaignId),
+    queryFn: () => fetchCampaignRetrySummary(campaignId),
+    enabled: false,
+  }).data?.retryableCount;
   return (
     <>
       {d4Label ? (
         <button type="button" className="d4-btn d4-cd-retry" onClick={() => setOpen(true)}>
           <IconRefresh aria-hidden="true" />
-          <span>{d4Label}</span>
+          <span>{known === undefined ? d4Label : `${d4Label} (${nf(known)})`}</span>
         </button>
       ) : (
         <ButtonGlass type="button" variant="glass" onClick={() => setOpen(true)} className="mt-4 w-full">
@@ -42,7 +57,9 @@ export function CampaignRetryButton({ campaignId, d4Label }: { campaignId: strin
           Refazer erros
         </ButtonGlass>
       )}
-      {open ? <CampaignRetryDialog campaignId={campaignId} open={open} onOpenChange={setOpen} /> : null}
+      {open ? (
+        <CampaignRetryDialog campaignId={campaignId} open={open} onOpenChange={setOpen} d4={Boolean(d4Label)} />
+      ) : null}
     </>
   );
 }
@@ -51,15 +68,17 @@ function CampaignRetryDialog({
   campaignId,
   open,
   onOpenChange,
+  d4 = false,
 }: {
   campaignId: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  d4?: boolean;
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const summary = useQuery({
-    queryKey: ["campaigns", "retry", campaignId],
+    queryKey: retryQueryKey(campaignId),
     queryFn: () => fetchCampaignRetrySummary(campaignId),
   });
   const prepare = useMutation({
@@ -80,6 +99,108 @@ function CampaignRetryDialog({
   });
 
   const data = summary.data;
+
+  if (d4) {
+    // Protótipo "Reenviar para N contatos?": ícone em cima, motivos em linhas e rodapé da janela.
+    const error = summary.isError
+      ? summary.error instanceof Error
+        ? summary.error.message
+        : "Não deu para carregar os erros da campanha."
+      : null;
+    return (
+      <Dialog open={open} onOpenChange={onOpenChange} busy={prepare.isPending}>
+        <DialogContent size="sm">
+          <DialogHeader>
+            <div data-d4-part="confirm-stack">
+              <span data-d4-part="confirm-ic" data-d4-tone="info" aria-hidden="true">
+                <IconRefresh size={24} />
+              </span>
+              <div data-d4-part="confirm-text">
+                <DialogTitle>
+                  {data
+                    ? `Reenviar para ${nf(data.retryableCount)} ${data.retryableCount === 1 ? "contato" : "contatos"}?`
+                    : "Reenviar para falhas"}
+                </DialogTitle>
+                <DialogDescription>Só entram as falhas que podem dar certo numa nova tentativa.</DialogDescription>
+              </div>
+            </div>
+          </DialogHeader>
+          <DialogClose />
+          {data ? (
+            <>
+              <ul className="d4-cd-retry-list" aria-label="Falhas por motivo">
+                {data.reasons.map((r) => {
+                  const info = failureReasonInfo(r.code, r.reason, r.action);
+                  const Icon = info.icon;
+                  return (
+                    <li key={`${r.code ?? ""}:${r.reason}`} data-on={r.retryable ? "" : undefined}>
+                      <Icon aria-hidden="true" />
+                      <span title={info.label === r.reason ? undefined : r.reason}>
+                        <strong>{info.label}</strong>{" "}
+                        <span className="d4-meta">
+                          · {r.retryable ? (r.count === 1 ? "será reenviado" : "serão reenviados") : r.count === 1 ? "fica de fora" : "ficam de fora"}
+                        </span>
+                      </span>
+                      <b>{nf(r.count)}</b>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="d4-cd-retry-txt">
+                <p>
+                  Custo estimado{" "}
+                  <D4PendingBadge title="Dado pendente: ainda não recebemos o custo do reenvio desta campanha." />
+                </p>
+                <p>
+                  Quem vai receber ganha a tag <strong>{data.tagName}</strong> e entra numa nova campanha, que você confere
+                  antes de enviar. Quando a mensagem nova for entregue, a tag sai do contato. Ela não dispara automações de
+                  “Tag adicionada”.
+                </p>
+                {!data.canRetry ? (
+                  <p role="status">
+                    {data.retryableCount === 0
+                      ? "Nenhum erro desta campanha pode ser reenviado."
+                      : "Espere a campanha terminar para reenviar."}
+                  </p>
+                ) : null}
+              </div>
+            </>
+          ) : error ? (
+            <p data-d4-part="confirm-error" role="alert">
+              {error}
+            </p>
+          ) : (
+            <p className="d4-meta" role="status">
+              Carregando erros…
+            </p>
+          )}
+          <DialogFooter>
+            <ButtonGlass
+              type="button"
+              variant="glass"
+              className="d4-btn-p"
+              data-d4-role="cancel"
+              disabled={prepare.isPending}
+              onClick={() => onOpenChange(false)}
+            >
+              Cancelar
+            </ButtonGlass>
+            <ButtonGlass
+              type="button"
+              variant="primary"
+              className="d4-btn-p"
+              disabled={!data?.canRetry || prepare.isPending}
+              onClick={() => prepare.mutate()}
+            >
+              <IconRefresh size={20} aria-hidden="true" />
+              {prepare.isPending ? "Preparando…" : "Aplicar tag e criar campanha"}
+            </ButtonGlass>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size="lg">

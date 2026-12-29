@@ -28,6 +28,7 @@ import {
 
 import { D4Avatar, D4Field, D4Input, D4Select, D4State, D4Textarea } from "@/components/crm/d4";
 import { D4Panel } from "@/components/crm/d4/d4-panel";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { DEMAND_PENDING, DemandTypeBadge, DemandVoteChip, demandRef } from "@/app/(app)/demands/demands-d4";
 import { EVENT_LABEL, KIND_LABEL, PRIORITY_LABEL, type DemandItemDetail, type DemandItemKind, type DemandPriority } from "./types";
 
@@ -186,9 +187,8 @@ export function DemandDrawerD4(p: DemandDrawerD4Props) {
 
           <section className="d4-dm-sec" aria-labelledby="d4-dm-h2">
             <h3 className="d4-dm-sectitle" id="d4-dm-h2">
-              Checklist
+              Checklist <D4PendingBadge title="Dado pendente: o CRM ainda não guarda itens de checklist." />
             </h3>
-            <p className="d4-dm-meta">Checklist ainda indisponível: o servidor não guarda itens de checklist.</p>
             <div className="d4-dm-addline" title={DEMAND_PENDING}>
               <D4Input type="text" placeholder="Adicionar item e pressionar Enter" aria-label="Novo item do checklist" disabled />
               <button type="button" className="d4-btn d4-dm-sqbtn" aria-label="Adicionar item" disabled>

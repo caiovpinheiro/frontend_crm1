@@ -8,6 +8,7 @@
  * Amanhã) com concluir na linha. Parte B (`tasks-d4-cal.tsx`): grade de
  * horários de Dia/Semana, Agenda do dia e a janelinha do evento.
  */
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4FilterCard, D4FilterPanel, D4FilterPill } from "@/components/crm/d4/d4-filter-panel";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -285,6 +286,7 @@ export function TasksD4({
         <D4PageHeader
           as="header"
           title="Tarefas"
+          globalSearch={<D4Cmdk />}
           subtitle={`${longDay(now)} · ${plural(pendingToday, "pendente hoje", "pendentes hoje")}`}
           primary={
             <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={onCreate}>
@@ -549,12 +551,15 @@ export function TaskList({
   onOpen,
   onToggleDone,
   pendingId,
+  typeColor = false,
 }: {
   items: Item[];
   now: Date;
   onOpen: OpenFn;
   onToggleDone: (a: Activity, done: boolean) => void;
   pendingId?: string | null;
+  /** Dia, Semana e Mês (protótipo d4-cal.js): selo na cor do tipo, sem o quadrado do ícone. A Lista tem o quadrado e o selo cinza. */
+  typeColor?: boolean;
 }) {
   return (
     <ul className="d4-tk-list">
@@ -599,7 +604,14 @@ export function TaskList({
                     Concluída
                   </D4Badge>
                 ) : null}
-                <D4Badge icon={<ty.icon aria-hidden />}>{ty.label}</D4Badge>
+                {typeColor ? (
+                  <span className="d4-badge d4-tk-type" data-tc={a.kind}>
+                    <ty.icon aria-hidden />
+                    {ty.label}
+                  </span>
+                ) : (
+                  <D4Badge icon={<ty.icon aria-hidden />}>{ty.label}</D4Badge>
+                )}
                 {a.dealId && a.dealTitle ? (
                   <Link className="d4-tk-link" href={`/pipeline/${a.dealId}`}>
                     {a.dealTitle}
@@ -612,9 +624,11 @@ export function TaskList({
               </span>
             </div>
             <div className="d4-tk-end">
-              <span className="d4-tk-tile" data-tc={a.kind}>
-                <ty.icon aria-hidden />
-              </span>
+              {typeColor ? null : (
+                <span className="d4-tk-tile" data-tc={a.kind}>
+                  <ty.icon aria-hidden />
+                </span>
+              )}
               {a.assigneeLabel ? (
                 a.assigneeType === "user" || !a.assigneeType ? (
                   <span title={a.assigneeLabel}>
@@ -683,7 +697,7 @@ function CalendarBody({
               </span>
             </div>
             {list.length ? (
-              <TaskList items={list} now={now} onOpen={onOpen} onToggleDone={onToggleDone} pendingId={pendingId} />
+              <TaskList items={list} now={now} onOpen={onOpen} onToggleDone={onToggleDone} pendingId={pendingId} typeColor />
             ) : (
               <p className="d4-tk-free">Dia livre.</p>
             )}
@@ -710,7 +724,7 @@ function CalendarBody({
           </span>
         </div>
         {list.length ? (
-          <TaskList items={list} now={now} onOpen={onOpen} onToggleDone={onToggleDone} pendingId={pendingId} />
+          <TaskList items={list} now={now} onOpen={onOpen} onToggleDone={onToggleDone} pendingId={pendingId} typeColor />
         ) : (
           <p className="d4-tk-free">Dia livre.</p>
         )}
@@ -755,7 +769,7 @@ function CalendarBody({
             </span>
           </div>
           {day.length ? (
-            <TaskList items={day} now={now} onOpen={onOpen} onToggleDone={onToggleDone} pendingId={pendingId} />
+            <TaskList items={day} now={now} onOpen={onOpen} onToggleDone={onToggleDone} pendingId={pendingId} typeColor />
           ) : (
             <D4State kind="empty" icon={IconCalendar} title="Nada agendado" text="Nenhuma tarefa neste dia." headingLevel={3} />
           )}

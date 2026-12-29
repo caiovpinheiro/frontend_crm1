@@ -152,6 +152,9 @@ describe("Ficha do contato D4", () => {
 
   it("Dados traz os campos da API e Negócios/Conversas viram links", () => {
     render(<ContactDetailD4 id="ct-1" />);
+    // Cargo: selo no rótulo e "—" no valor.
+    const cargo = [...document.querySelectorAll("dt")].find((n) => n.textContent === "Cargo Dado pendente")!;
+    expect(cargo.nextElementSibling!.textContent).toBe("—");
     const dados = screen.getByRole("region", { name: "Dados" });
     const text = dados.textContent ?? "";
     expect(text).toContain("87 de 100");
@@ -252,10 +255,12 @@ describe("Ficha do contato D4", () => {
     st.perms = new Set();
     render(<ContactDetailD4 id="ct-1" />);
     fireEvent.click(screen.getByRole("button", { name: "Mais ações do contato" }));
-    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual([
-      "Mesclar com duplicata…Comparar campo a campo com um registro repetido",
-      "ArquivarDado pendente: sai da lista; dá para desfazer",
+    const lines = screen.getAllByRole("menuitem").map((i) => [...i.querySelectorAll(".d4-menu-t > span")].map((s) => s.textContent));
+    expect(lines).toEqual([
+      ["Mesclar com duplicata…", "Comparar campo a campo com um registro repetido"],
+      ["Arquivar Dado pendente", "Sai da lista; dá para desfazer"],
     ]);
+    expect(screen.getByRole("menuitem", { name: /Arquivar/ }).getAttribute("aria-disabled")).toBe("true");
   });
 
   it("estados de carregando e erro", () => {

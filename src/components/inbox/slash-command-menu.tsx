@@ -1368,13 +1368,13 @@ export function SlashCommandMenu({
     let body: React.ReactNode;
     if (state.isLoading && !hasContent) {
       body = (
-        <li>
+        <div>
           <InboxPickerStateD4 loading />
-        </li>
+        </div>
       );
     } else if (!hasContent && !state.query) {
       body = (
-        <li>
+        <div>
           <D4State
             kind="empty"
             icon={Bolt}
@@ -1382,11 +1382,11 @@ export function SlashCommandMenu({
             text="Salve as frases que você mais repete e insira com um atalho."
             actions={newButton("Criar a primeira", true)}
           />
-        </li>
+        </div>
       );
     } else if (!hasContent) {
       body = (
-        <li className="d4-qr-none-li">
+        <div className="d4-qr-none-li">
           <p className="d4-qr-none">
             <IconSearch aria-hidden />
             {isKeepsQuery(state.query)
@@ -1394,7 +1394,7 @@ export function SlashCommandMenu({
               : `Nenhuma resposta para “${state.query}”.`}
           </p>
           {isKeepsQuery(state.query) ? null : newButton("Criar resposta com este atalho", true)}
-        </li>
+        </div>
       );
     } else {
       body = (
@@ -1416,16 +1416,6 @@ export function SlashCommandMenu({
               </D4QrGroup>
             ) : null,
           )}
-          {autoStateOnly ? (
-            <D4QrGroup label={KIND_GROUP_LABEL.automation} hint={KIND_GROUP_HINT.automation}>
-              <li className="d4-qr-none-li" role={auto.isError ? "alert" : "status"}>
-                <p className="d4-qr-none">
-                  {auto.isLoading ? <Loader2 className="animate-spin" aria-hidden /> : null}
-                  {auto.isLoading ? "Carregando automações…" : "Não foi possível carregar as automações."}
-                </p>
-              </li>
-            </D4QrGroup>
-          ) : null}
         </>
       );
     }
@@ -1453,14 +1443,31 @@ export function SlashCommandMenu({
             label="Buscar resposta rápida"
             placeholder={state.query && !state.search ? state.query : "Buscar por atalho ou texto"}
             listId="slash-listbox"
+            popup="grid"
             activeId={count > 0 ? `slash-opt-${state.activeIndex}` : undefined}
             onKeyDown={(e) => {
               onSearchKeyDown?.(e);
             }}
           />
-          <ul className="d4-qr-list" id="slash-listbox" role="listbox" aria-label="Respostas rápidas">
+          <div
+            className="d4-qr-list"
+            id="slash-listbox"
+            role={count > 0 ? "grid" : undefined}
+            aria-label={count > 0 ? "Respostas rápidas" : undefined}
+          >
             {body}
-          </ul>
+          </div>
+          {/* Fora da grade: é um aviso, não uma linha que se escolhe. */}
+          {hasContent && autoStateOnly ? (
+            <D4QrGroup role="group" label={KIND_GROUP_LABEL.automation} hint={KIND_GROUP_HINT.automation}>
+              <div className="d4-qr-none-li" role={auto.isError ? "alert" : "status"}>
+                <p className="d4-qr-none">
+                  {auto.isLoading ? <Loader2 className="animate-spin" aria-hidden /> : null}
+                  {auto.isLoading ? "Carregando automações…" : "Não foi possível carregar as automações."}
+                </p>
+              </div>
+            </D4QrGroup>
+          ) : null}
           <p className="d4-qr-hint">
             <span>
               <kbd className="d4-qr-kbd">↑</kbd> <kbd className="d4-qr-kbd">↓</kbd> escolher

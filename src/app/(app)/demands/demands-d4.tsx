@@ -46,6 +46,7 @@ import {
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
 
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4Avatar, D4Badge, D4Callout, D4Menu, D4MenuPopup, D4Select, D4State, toastWithUndo, type D4MenuItem, type D4Tone } from "@/components/crm/d4";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
@@ -357,6 +358,7 @@ export function DemandsD4(props: DemandsD4Props) {
         <D4PageHeader
           as="header"
           title="Demandas"
+          globalSearch={<D4Cmdk />}
           subtitle={subtitle}
           menu={menuItems.length > 0 ? <D4Menu className="d4-dm-more" label="Mais ações de demandas" menuLabel="Ações de demandas" items={menuItems} align="end" /> : undefined}
           primary={newButton}

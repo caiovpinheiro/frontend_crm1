@@ -220,9 +220,9 @@ export function KeepCardD4(p: KeepCardD4Props) {
   const moreItems: D4MenuItem[] = [
     { label: "Abrir e editar", icon: IconPencil, onSelect: p.onOpen },
     ...(p.onFavorite ? [{ label: note.favorite ? "Tirar dos favoritos" : "Favoritar", icon: IconStar, onSelect: p.onFavorite }] : []),
-    { label: "Duplicar", icon: IconCopy, description: "Dado pendente: o CRM ainda não duplica notas", disabled: true },
-    { label: "Copiar link", icon: IconLink, description: "Dado pendente: a nota ainda não tem endereço próprio", disabled: true },
-    { label: "Compartilhar com a equipe", icon: IconUsers, description: "Dado pendente: o CRM ainda não compartilha notas", disabled: true },
+    { label: "Duplicar", icon: IconCopy, pending: "Dado pendente: o CRM ainda não duplica notas", disabled: true },
+    { label: "Copiar link", icon: IconLink, pending: "Dado pendente: a nota ainda não tem endereço próprio", disabled: true },
+    { label: "Compartilhar com a equipe", icon: IconUsers, pending: "Dado pendente: o CRM ainda não compartilha notas", disabled: true },
     ...(p.onTrash ? [{ label: p.trashLabel ?? "Excluir", icon: IconTrash, tone: "danger" as const, separated: true, onSelect: p.onTrash }] : []),
   ];
 

@@ -5,9 +5,7 @@
  */
 
 /* ═══ Importar / Exportar negócios (protótipo d4-jobs.js + d4-c1.css + d4-jobs.css) ═══ */
-/* `.d4-steps` também existe em d4-contatos.css (padding 0, carregado depois): as duas classes garantem o recuo do corpo. */
-.ui-d4 .d4-steps.d4-ie-steps { padding: 0 24px; }
-.ui-d4 .d4-ie-steps .d4-steps-btn { justify-content: flex-start; min-width: 0; padding-inline: 0; }
+.ui-d4 .d4-ie-steps { padding: 0 24px; }
 .ui-d4 .d4-ie-body { display: flex; flex-direction: column; gap: 16px; flex: 1; min-height: 0; padding: 16px 24px; overflow: auto; }
 .ui-d4 .d4-ie-muted { margin: 0; color: var(--muted-foreground); font: var(--d-type-body); }
 .ui-d4 .d4-ie-label { font: var(--d-type-label); color: var(--foreground); }
@@ -49,7 +47,7 @@
 .ui-d4 .d4-ie-total { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--foreground); font: var(--d-type-body); }
 .ui-d4 .d4-ie-total > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
 @media (max-width: 760px) {
-  .ui-d4 .d4-steps.d4-ie-steps { padding: 0 16px; }
+  .ui-d4 .d4-ie-steps { padding: 0 16px; }
   /* O protótipo não tem a linha "Passo 1 de 3 · Arquivo" no celular; o aviso ao leitor de tela continua. */
   .ui-d4 .d4-ie-steps .d4-steps-compact { display: none; }
   .ui-d4 .d4-ie-body { padding: 16px; }

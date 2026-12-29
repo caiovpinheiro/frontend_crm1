@@ -561,7 +561,7 @@ function PendingSelect({ id, label, why }: { id: string; label: string; why: str
     <div className="d4-sfld">
       <label htmlFor={id}>{label}</label>
       <select id={id} className="d4-fld-ctl d4-cj-select" disabled title={`Dado pendente: ${why}`}>
-        <option>Dado pendente</option>
+        <option value="" aria-label="Sem valor" />
       </select>
     </div>
   );
@@ -763,12 +763,14 @@ function ProfileCard({
                 />
               </div>
               <div className="d4-sfld">
-                <label htmlFor="profile-role">Cargo</label>
+                <span className="d4-cj-pendlabel">
+                  <label htmlFor="profile-role">Cargo</label>
+                  <PendingBadge why={PENDING_ROLE} />
+                </span>
                 <InputGlass
                   id="profile-role"
                   value=""
                   disabled
-                  placeholder="Dado pendente"
                   title={`Dado pendente: ${PENDING_ROLE}`}
                   aria-describedby="profile-role-h"
                 />
@@ -812,12 +814,14 @@ function ProfileCard({
           icon={IconMail}
           title="Assinatura de e-mail"
           meta="Vai no fim dos e-mails que você envia pelo Bwipo"
-          actions={<PendingBadge why={PENDING_EMAIL_SIG} />}
         >
           <div className="d4-sopt">
             <div className="d4-sopt-t">
-              <span className="d4-sopt-title" id="d4-esig-l">
-                Incluir assinatura nos meus e-mails
+              <span className="d4-cj-pendlabel">
+                <span className="d4-sopt-title" id="d4-esig-l">
+                  Incluir assinatura nos meus e-mails
+                </span>
+                <PendingBadge why={PENDING_EMAIL_SIG} />
               </span>
               <span className="d4-meta">Vale para e-mails novos e respostas</span>
             </div>
@@ -835,13 +839,15 @@ function ProfileCard({
           </div>
           <div className="d4-cj-sig">
             <div className="d4-sfld">
-              <label htmlFor="d4-esig">Texto da assinatura</label>
+              <span className="d4-cj-pendlabel">
+                <label htmlFor="d4-esig">Texto da assinatura</label>
+                <PendingBadge why={PENDING_EMAIL_SIG} />
+              </span>
               <D4Textarea
                 id="d4-esig"
                 rows={4}
                 value=""
                 disabled
-                placeholder="Dado pendente"
                 title={`Dado pendente: ${PENDING_EMAIL_SIG}`}
                 aria-describedby="d4-esig-h"
               />

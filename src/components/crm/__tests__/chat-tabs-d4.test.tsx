@@ -14,7 +14,7 @@ vi.stubGlobal("IntersectionObserver", class { observe() {} unobserve() {} discon
 import { TooltipProvider } from "@/components/crm/tooltip-glass";
 import { ChatArea } from "../chat-area";
 
-function renderTabs(notesCount?: string) {
+function renderTabs(notesCount?: string, unreadTabCount?: number) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } });
   return render(
     <QueryClientProvider client={qc}>
@@ -26,6 +26,7 @@ function renderTabs(notesCount?: string) {
           d4={{}}
           notesSlot={<div />}
           notesCount={notesCount}
+          unreadTabCount={unreadTabCount}
           timelineSlot={<div />}
         />
       </TooltipProvider>
@@ -83,5 +84,16 @@ describe("abas da conversa (D4)", () => {
     renderTabs("4");
     expect(tab("Notas 4").querySelector(".d4-count")?.textContent).toBe("4");
     expect(document.querySelectorAll(".d4-count")).toHaveLength(1);
+  });
+
+  it("Conversa mostra as não lidas só acima de zero, com o texto para leitor de tela", () => {
+    renderTabs(undefined, 0);
+    expect(document.querySelector(".d4-count")).toBeNull();
+    cleanup();
+    renderTabs(undefined, 2);
+    expect(tab("Conversa 2 mensagens não lidas").querySelector(".d4-count")?.textContent).toBe("2");
+    cleanup();
+    renderTabs(undefined, 1);
+    expect(tab("Conversa 1 mensagem não lida")).toBeTruthy();
   });
 });

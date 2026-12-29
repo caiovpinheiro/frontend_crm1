@@ -23,7 +23,7 @@ import {
 import { cn } from "@/lib/utils";
 
 import { D4DealBadges } from "./d4-deal-pieces";
-import { formatBrlD4 } from "./format";
+import { formatBrlD4, type D4FunnelStage } from "./format";
 
 /* ───────── Botões da ficha ───────── */
 
@@ -176,7 +176,7 @@ export function D4DealHeroBody({
   owner?: React.ReactNode;
   value?: number | null;
   /** Etapas na ordem do funil. */
-  segments?: readonly { id: string; name: string }[];
+  segments?: readonly D4FunnelStage[];
   stageIndex: number;
   status?: string | null;
   pipelineName?: string | null;
@@ -207,6 +207,8 @@ export function D4DealHeroBody({
       {segments.length > 0 ? (
         <ol className="d4-hero-progress" aria-label={`Progresso no funil ${pipelineName ?? ""}`.trim()}>
           {segments.map((seg, i) => {
+            // Protótipo: "Perdido" não é passo do caminho; só entra se o negócio está lá.
+            if (seg.isLost && i !== stageIndex) return null;
             const state = i === stageIndex ? "current" : !lost && i < stageIndex ? "done" : "todo";
             return (
               <li key={seg.id} data-state={state} aria-current={state === "current" ? "step" : undefined} title={seg.name}>
@@ -278,7 +280,7 @@ export interface D4DealCardProps {
   value?: number | null;
   /** Só quando a API devolver a probabilidade da etapa. */
   probability?: number | null;
-  segments?: readonly { id: string; name: string }[];
+  segments?: readonly D4FunnelStage[];
   pipelineName?: string | null;
   /** Etiquetas do negócio (chips e "+"). */
   tags?: React.ReactNode;
@@ -640,11 +642,14 @@ export function D4FichaList({
 
 export function D4FichaRow({
   label,
+  badge,
   wide = false,
   empty = false,
   children,
 }: {
   label: string;
+  /** Selo ao lado do rótulo (`D4PendingBadge`); o valor fica "—". */
+  badge?: React.ReactNode;
   /** Na visão foco, ocupa a linha inteira. */
   wide?: boolean;
   /** Valor ausente: texto apagado. */
@@ -653,7 +658,10 @@ export function D4FichaRow({
 }) {
   return (
     <div data-wide={wide ? "" : undefined}>
-      <dt>{label}</dt>
+      <dt data-badge={badge ? "" : undefined}>
+        {label}
+        {badge ? <> {badge}</> : null}
+      </dt>
       <dd data-empty={empty ? "" : undefined}>{children}</dd>
     </div>
   );

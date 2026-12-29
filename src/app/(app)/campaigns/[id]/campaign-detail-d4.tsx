@@ -32,6 +32,7 @@ import { D4Badge } from "@/components/crm/d4";
 import { D4Avatar } from "@/components/crm/d4/d4-avatar";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import type { CampaignAction, CampaignDetail, CampaignStats } from "@/features/campaigns/types";
 import { nf, rate } from "@/features/campaigns/viz";
@@ -39,7 +40,6 @@ import { nf, rate } from "@/features/campaigns/viz";
 import { StatusBadge } from "../campaigns-list-d4";
 import { failureReasonInfo } from "./campaign-failure-reasons-d4";
 
-const PENDING = "Dado pendente";
 
 function when(c: CampaignDetail): string {
   const iso = c.completedAt ?? c.startedAt ?? c.scheduledAt;
@@ -61,7 +61,7 @@ export interface CampaignDetailD4Props {
   failed: number;
   busy: boolean;
   onAction: (a: CampaignAction) => void;
-  /** Botão de reenvio ("Reenviar para falhas (N)") e a tabela de destinatários (já existiam). */
+  /** Botão de reenvio ("Reenviar para falhas") e a tabela de destinatários (já existiam). */
   retry: React.ReactNode;
   recipients: React.ReactNode;
   /** Filtro dos contatos por status (o mesmo dos chips): as etapas do funil também filtram. */
@@ -157,7 +157,7 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
       <main className="d4-tk-page d4-ag-page d4-cd-page min-w-0 overflow-auto">
         <D4PageHeader
           as="header"
-          back={{ href: "/campaigns", label: "Campanhas" }}
+          back={{ href: "/campaigns", label: "Campanhas", text: true, className: "d4-k1-back" }}
           title={<span title={c.name}>{c.name}</span>}
           subtitle={<span title={p.dates || undefined}>{[channel, when(c)].filter(Boolean).join(" · ")}</span>}
           globalSearch={<D4Cmdk />}
@@ -178,7 +178,7 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
             ) : undefined
           }
           secondaryAction={
-            <button type="button" className="d4-btn" disabled title="Duplicar: dado pendente (precisa de rota no backend)">
+            <button type="button" className="d4-btn" disabled title="Dado pendente: ainda não dá para duplicar uma campanha.">
               <IconCopy aria-hidden />
               <span>Duplicar</span>
             </button>
@@ -231,7 +231,9 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                 </dd>
               </div>
               <div>
-                <dt>Criada por</dt>
+                <dt>
+                  Criada por {c.createdBy?.name ? null : <D4PendingBadge title="Dado pendente: ainda não recebemos quem criou esta campanha." />}
+                </dt>
                 <dd>
                   {c.createdBy?.name ? (
                     <span className="d4-cd-by">
@@ -239,7 +241,7 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                       <span>{c.createdBy.name}</span>
                     </span>
                   ) : (
-                    PENDING
+                    "—"
                   )}
                 </dd>
               </div>
@@ -299,6 +301,7 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                   <IconAlertTriangle />
                 </span>
                 <h2 className="d4-cd-h">Falhas por motivo</h2>
+                {failed > 0 && reasons.length === 0 ? <D4PendingBadge title="Dado pendente: ainda não recebemos o motivo de cada falha." /> : null}
                 <span className="d4-meta d4-cd-hr">
                   {nf(failed)} de {nf(total)}
                 </span>
@@ -306,7 +309,7 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
               {failed === 0 ? (
                 <p className="d4-ag-hint">Nenhuma falha nesta campanha.</p>
               ) : reasons.length === 0 ? (
-                <p className="d4-ag-hint">{PENDING}: a API ainda não devolveu o motivo de cada falha.</p>
+                <p className="d4-ag-hint">Os motivos aparecem aqui quando forem informados.</p>
               ) : (
                 <ul className="d4-cd-reasons">
                   {reasons.map((r) => {
@@ -338,6 +341,7 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
                 <IconMessage2 />
               </span>
               <h2 className="d4-cd-h">Respostas</h2>
+              <D4PendingBadge title="Dado pendente: ainda não recebemos quem respondeu, o tempo até responder nem o que virou conversa ou negócio." />
               <Link href="/inbox" className="d4-btn d4-cd-hr" data-variant="ghost">
                 <span>Abrir na Inbox</span>
                 <IconArrowRight aria-hidden />
@@ -352,23 +356,20 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
               <div>
                 <dt>Tempo até responder</dt>
                 <dd>—</dd>
-                <dd className="d4-meta">{PENDING}</dd>
               </div>
               <div>
                 <dt>Viraram conversa</dt>
                 <dd>—</dd>
-                <dd className="d4-meta">{PENDING}</dd>
               </div>
               <div>
                 <dt>Viraram negócio</dt>
                 <dd>—</dd>
-                <dd className="d4-meta">{PENDING}</dd>
               </div>
             </dl>
             <ul className="d4-cd-replies" aria-label="Quem respondeu">
               <li className="d4-cd-none">
                 <IconMessage2 aria-hidden />
-                <span>{PENDING}: a API ainda não devolve quem respondeu nem o texto da resposta. Veja as respostas na Inbox.</span>
+                <span>Quem respondeu e o texto da resposta estão na Inbox.</span>
               </li>
             </ul>
           </section>

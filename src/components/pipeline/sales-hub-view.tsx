@@ -25,6 +25,7 @@ import {
   IconLayoutSidebarRight,
   IconMessageCircleOff,
   IconRoute,
+  IconRouteOff,
   IconUserOff,
   IconMessageOff as MessageSquareOff,
   IconMessages as MessagesIcon,
@@ -51,6 +52,7 @@ import { AssigneePopover } from "@/features/pipeline-v2/extras/assignee-popover"
 import { D4GridResizer } from "@/components/crm/d4/d4-grid-resizer";
 import { DealActionsMenu } from "@/features/pipeline-v2/extras/actions-menu";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { formatBrlD4 } from "@/components/crm/d4/format";
 import { HubDealStageD4 } from "@/components/crm/deal-slots-d4";
 import { DealTagsD4 } from "@/features/pipeline-v2/extras/deal-tags-d4";
 import {
@@ -295,6 +297,8 @@ export type SalesHubViewProps = {
   onActiveDealChange: (dealId: string | null, dealNumber?: number | null) => void;
   /** VM do DealDetailPanel (coluna CRM inline). */
   detailDeal?: DealDetail | null;
+  /** Só D4: a leitura do negócio do link falhou (excluído, sem acesso). */
+  dealMissing?: boolean;
   /**
    * Campos personalizados (contato + negócio) — mesma carga do kanban
    * (`customFieldsSlot` no DealDetailPanel). Sem isso, crmOnly só mostra
@@ -329,6 +333,7 @@ export function SalesHubView({
   onQueueLoadMore,
   activeDealId,
   onActiveDealChange,
+  dealMissing = false,
   detailDeal = null,
   customFieldsSlot,
   contactFieldConfigSlot,
@@ -619,6 +624,9 @@ export function SalesHubView({
   const { hideEvents, toggleHideEvents } = useHideChatEvents();
 
   useMobileChatChrome(!!activeDealId);
+  // Nova interface: aberto por link (`?deal=`), o negócio pode não estar nesta página do funil (ainda carregando,
+  // outro funil, filtro). As barras do app já saíram; sem isto o celular ficava na fila, sem barra nem voltar.
+  const dealOnScreen = Boolean(activeDeal) || (d4 && Boolean(activeDealId));
 
   // A lista da caixa (`GET /api/conversations`) aplica visibilidade de
   // inbox e pode vir vazia mesmo com o negócio aberto no funil. O Kanban
@@ -890,7 +898,7 @@ export function SalesHubView({
             totalDeals={totalDeals}
             scrollerRef={ribbonScrollRef}
             d4
-            selectedValue={formatCurrency(queueStageHeader.totalValue)}
+            selectedValue={formatBrlD4(queueStageHeader.totalValue)}
           />
         </div>
       ) : (
@@ -940,7 +948,7 @@ export function SalesHubView({
             d4
               ? "d4-flq-col flex min-h-0 flex-col"
               : "flex min-h-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--glass-border-subtle)] bg-[var(--glass-bg)] shadow-[var(--glass-shadow-sm)] backdrop-blur-md",
-            activeDeal
+            dealOnScreen
               ? "hidden min-w-0 md:flex"
               : "min-w-0",
           )}
@@ -954,7 +962,7 @@ export function SalesHubView({
                 <span className="d4-count">{queueStageHeader.count}</span>
                 <p className="d4-flq-sum" title={`Valor total em ${queueStageHeader.name}`}>
                   <span className="d4-sr">Total em {queueStageHeader.name}: </span>
-                  {formatCurrency(queueStageHeader.totalValue)}
+                  {formatBrlD4(queueStageHeader.totalValue)}
                 </p>
               </header>
               <div className="d4-flq-tools">
@@ -1075,7 +1083,7 @@ export function SalesHubView({
               ? "d4-fl-chat flex min-h-0 min-w-0 flex-col overflow-hidden"
               : "flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--glass-border-subtle)] bg-[var(--glass-bg)] shadow-[var(--glass-shadow-sm)] backdrop-blur-md",
             // Mobile: sem deal a fila ocupa a tela; com deal o chat entra.
-            !activeDeal && "hidden md:flex",
+            !dealOnScreen && "hidden md:flex",
             detailsOpen && activeDeal && "max-md:hidden",
           )}
         >
@@ -1095,11 +1103,26 @@ export function SalesHubView({
               </span>
             </div>
           ) : null}
+          {d4 && activeDealId && (dealMissing || !activeContactId || conversationsLoading || !activeConversation) ? (
+            // Celular: sem o cabeçalho da conversa (carregando, sem contato, sem conversa), o Voltar fica aqui.
+            <div className="d4-fl-solo md:hidden">
+              <button type="button" className="d4-btn" data-variant="ghost" onClick={handleDeselectDeal}>
+                <IconArrowLeft aria-hidden />
+                <span>Voltar ao funil</span>
+              </button>
+            </div>
+          ) : null}
           {!activeDealId ? (
             <SalesHubChatEmptyState
               title="Selecione um negócio"
               subtitle="Escolha um card na fila à esquerda para abrir a conversa."
               d4Icon={d4 ? IconRoute : undefined}
+            />
+          ) : d4 && dealMissing && !activeDeal ? (
+            <SalesHubChatEmptyState
+              title="Não foi possível abrir este negócio"
+              subtitle="Ele pode ter sido excluído, ou você não tem acesso a ele."
+              d4Icon={IconRouteOff}
             />
           ) : !activeDeal && !detailDeal ? (
             <ConversationPaneSkeleton />
@@ -1157,6 +1180,8 @@ export function SalesHubView({
               onResolved={handleConversationResolved}
               searchControlRef={chatSearchRef}
               d4OnBack={d4 ? handleDeselectDeal : undefined}
+              dealTitle={activeDeal?.title}
+              d4UnreadCount={d4 ? activeDeal?.unreadCount : undefined}
               d4HeadContext={d4 ? (activeDeal?.title ?? detailDeal?.name ?? null) : null}
               d4MenuLead={
                 // D4: "Ocultar eventos" já está no ⋯ (mesmo hook); aqui só "Conversas do contato".
@@ -1179,12 +1204,14 @@ export function SalesHubView({
                   : undefined
               }
               d4HeaderTrailingSlot={
+                // Sem o negócio nesta página do funil não há painel para abrir: o botão fica à vista, desligado.
                 d4 ? (
                   <button
                     type="button"
                     className="d4-btn d4-ix-side"
-                    aria-pressed={detailsOpen}
-                    title="Detalhes do negócio"
+                    aria-pressed={detailsOpen && !!activeDeal}
+                    disabled={!activeDeal}
+                    title={activeDeal ? "Detalhes do negócio" : "Este negócio não está na fila aberta. Abra pelo Kanban ou pela Lista para ver os detalhes."}
                     onClick={() => setDetailsOpen((v) => !v)}
                   >
                     <IconLayoutSidebarRight aria-hidden />
@@ -1306,6 +1333,8 @@ export function SalesHubView({
             )}
             aria-label="Detalhes do negócio"
             aria-hidden={!detailsOpen}
+            // D4: fechado, continua montado para a animação; nada dentro recebe foco nem é lido.
+            inert={d4 && !detailsOpen ? true : undefined}
             onMouseEnter={handleAsideMouseEnter}
             onMouseLeave={handleAsideMouseLeave}
           >
@@ -1321,6 +1350,8 @@ export function SalesHubView({
                   name: s.name,
                   color: s.color || "var(--brand-primary)",
                   position: s.position,
+                  isWon: s.isWon,
+                  isLost: s.isLost,
                   winProbability: s.winProbability,
                 }))}
                 stageDropdownSlot={

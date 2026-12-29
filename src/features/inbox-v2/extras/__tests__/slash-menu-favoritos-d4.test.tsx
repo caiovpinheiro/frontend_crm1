@@ -74,7 +74,7 @@ function setup() {
   );
   fireEvent.change(screen.getByLabelText("Mensagem"), { target: { value: "/" } });
 }
-const groups = () => screen.getAllByRole("group", { hidden: true }).map((g) => g.getAttribute("aria-label"));
+const groups = () => screen.getAllByRole("rowgroup", { hidden: true }).map((g) => g.getAttribute("aria-label"));
 
 describe('menu "/" (D4): favoritos e grupos da produção', () => {
   it("Destaques com favoritos e mais usados no topo; o resto agrupado por tipo", async () => {
@@ -84,7 +84,7 @@ describe('menu "/" (D4): favoritos e grupos da produção', () => {
     ];
     setup();
     await waitFor(() => expect(groups()).toEqual(["Destaques", "Modelos internos do CRM"]));
-    const top = within(screen.getByRole("group", { name: "Destaques", hidden: true })).getAllByRole("option", { hidden: true });
+    const top = within(screen.getByRole("rowgroup", { name: "Destaques", hidden: true })).getAllByRole("row", { hidden: true });
     expect(top.map((o) => o.querySelector("strong")?.textContent)).toEqual(["Saudação", "Horário"]);
     expect(top[0].id).toBe("slash-opt-0");
   });

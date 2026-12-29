@@ -10,7 +10,10 @@ vi.mock("@/features/pipeline-v2/extras/actions-menu", () => ({
 }));
 vi.mock("@/features/pipeline-v2/extras", () => ({
   AssigneePopover: () => <button type="button">responsável</button>,
-  TagsPopover: () => <button type="button">tag+</button>,
+}));
+
+vi.mock("@/features/pipeline-v2/extras/deal-tags-draft-d4", () => ({
+  DealTagsDraftD4: () => <button type="button">tag+</button>,
 }));
 
 import { DealQueueItemD4 } from "../deal-queue-item-d4";

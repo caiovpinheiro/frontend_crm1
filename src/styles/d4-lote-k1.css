@@ -95,6 +95,8 @@
 .ui-d4 .d4-k1-sg-meta { color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-k1-sg-end { flex: none; color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-k1-sg-cols { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 0 16px; color: var(--muted-foreground); font: var(--d-type-meta); }
+/* Com os dois selos a linha quebra: "Contatos" segue o valor, à direita. */
+.ui-d4 .d4-k1-sg-cols > span:last-child { text-align: right; }
 .ui-d4 .d4-k1-sg-skrow { height: 64px; border-radius: var(--radius-card); }
 .ui-d4 .d4-k1-sg-sk1 { width: 40%; height: 20px; border-radius: 8px; }
 .ui-d4 .d4-k1-sg-sk2 { width: 100%; height: 44px; border-radius: 14px; }

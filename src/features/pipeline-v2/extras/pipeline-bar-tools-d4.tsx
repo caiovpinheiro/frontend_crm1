@@ -14,6 +14,7 @@
 import * as React from "react";
 import { toast } from "sonner";
 import {
+  IconCheck,
   IconCircleCheck,
   IconCopy,
   IconEye,
@@ -29,6 +30,7 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Layer } from "@/components/crm/d4/d4-layer";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   createSavedFilter,
@@ -64,7 +66,7 @@ const KC_ROWS = [
   ["value", "Produto e valor"],
   ["next", "Próxima ação"],
   ["tags", "Tags"],
-  ["owner", "Responsável"],
+  ["owner", "Responsável e dias na etapa"],
 ] as const;
 
 export type D4CardRow = (typeof KC_ROWS)[number][0];
@@ -153,14 +155,26 @@ export function CardFieldsButtonD4({ off, onChange }: { off: D4CardRow[]; onChan
               {KC_ROWS.map(([id, label]) => {
                 const on = !off.includes(id);
                 return (
-                  <label key={id} className="d4-menu-item d4-pop-ck">
-                    <input
-                      type="checkbox"
-                      checked={on}
-                      onChange={() => onChange(on ? [...off, id] : off.filter((x) => x !== id))}
-                    />
-                    <span>{label}</span>
-                  </label>
+                  <React.Fragment key={id}>
+                    {/* Protótipo: "Campos personalizados" vem antes de Tags; o quadro ainda não recebe esses campos. */}
+                    {id === "tags" ? (
+                      <label className="d4-menu-item d4-pop-ck" data-off="">
+                        <input type="checkbox" className="d4-sr" checked={false} disabled readOnly />
+                        <span>Campos personalizados</span>
+                        <D4PendingBadge title="Dado pendente: o quadro ainda não recebe os campos personalizados de cada negócio." />
+                      </label>
+                    ) : null}
+                    <label className="d4-menu-item d4-pop-ck">
+                      <input
+                        type="checkbox"
+                        className="d4-sr"
+                        checked={on}
+                        onChange={() => onChange(on ? [...off, id] : off.filter((x) => x !== id))}
+                      />
+                      <span>{label}</span>
+                      {on ? <IconCheck aria-hidden="true" /> : null}
+                    </label>
+                  </React.Fragment>
                 );
               })}
               <div className="d4-menu-sep" role="separator" />

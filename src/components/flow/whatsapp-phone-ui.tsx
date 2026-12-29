@@ -5,7 +5,6 @@ import { useMemo, type ReactNode } from "react"
 import { IconBrandWhatsapp } from "@tabler/icons-react"
 
 import { D4Badge } from "@/components/crm/d4"
-import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import {
   ArrowLeft,
@@ -25,7 +24,9 @@ import {
   Smile,
   Video,
   Workflow,
+  X,
 } from "lucide-react"
+import { variableText } from "@/lib/flow-d4-labels"
 import type { NodeConfig, Output } from "@/lib/flow-data"
 
 export const WA_META = {
@@ -54,10 +55,10 @@ export function nowWaLabel() {
   return new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
 }
 
-export function waActionHint(kind: WaActionKind) {
+export function waActionHint(kind: WaActionKind, d4 = false) {
   if (kind === "url") return "Abre o link no navegador do cliente"
   if (kind === "call") return "Inicia uma ligação"
-  if (kind === "flow") return "Abre um WhatsApp Flow"
+  if (kind === "flow") return d4 ? "Abre um formulário dentro do WhatsApp" : "Abre um WhatsApp Flow"
   if (kind === "copy") return "Copia o código"
   return null
 }
@@ -164,6 +165,8 @@ export function ChoiceIcon({ kind }: { kind: WaActionKind }) {
 }
 
 export function ReceivedBubble({ children }: { children: ReactNode }) {
+  const d4 = useUiD4Active()
+  if (d4) return <div className="d4-wa-bub" data-who="bot">{children}</div>
   return (
     <div className="flex justify-start">
       <div className="relative max-w-[72%] overflow-hidden rounded-md rounded-tl-[2px] bg-white px-1.5 pb-0 pt-1 shadow-[0_1px_1px_rgba(11,20,26,0.13)]">
@@ -174,6 +177,8 @@ export function ReceivedBubble({ children }: { children: ReactNode }) {
 }
 
 export function SentBubble({ children, time }: { children: ReactNode; time: string }) {
+  const d4 = useUiD4Active()
+  if (d4) return <div className="d4-wa-bub" data-who="user">{children}</div>
   return (
     <div className="flex justify-end">
       <div className="max-w-[72%] rounded-md rounded-tr-[2px] bg-[#d9fdd3] px-1.5 pb-0.5 pt-1 shadow-[0_1px_1px_rgba(11,20,26,0.13)]">
@@ -188,6 +193,8 @@ export function SentBubble({ children, time }: { children: ReactNode; time: stri
 }
 
 export function SystemChip({ children }: { children: ReactNode }) {
+  const d4 = useUiD4Active()
+  if (d4) return <p className="d4-wa-sys">{children}</p>
   return (
     <p className="mx-auto max-w-[92%] rounded-md bg-[#fff5c4] px-2 py-1 text-center text-[10px] text-[#54656f] shadow-sm">
       {children}
@@ -197,6 +204,25 @@ export function SystemChip({ children }: { children: ReactNode }) {
 
 export function MediaBlock({ type, fileName, src }: { type: string; fileName?: string; src?: string }) {
   const kind = type.toLowerCase()
+  const d4 = useUiD4Active()
+  if (d4) {
+    if (src && kind === "image") {
+      return (
+        <div className="d4-wa-media" data-photo="">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={src} alt="" />
+        </div>
+      )
+    }
+    const Icon = kind === "audio" ? Mic : kind === "document" ? FileText : kind === "video" ? Play : ImageIcon
+    const name = kind === "audio" ? "Áudio" : kind === "document" ? fileName || "Documento" : kind === "video" ? "Vídeo" : "Imagem"
+    return (
+      <div className="d4-wa-media">
+        <Icon aria-hidden />
+        <span>{name}</span>
+      </div>
+    )
+  }
   if (kind === "audio") {
     return (
       <div className="mb-1 flex items-center gap-2 rounded-md bg-[#f0f2f5] px-2 py-2 text-[#54656f]">
@@ -313,7 +339,7 @@ export function WhatsAppPhoneShell({
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13px] font-semibold leading-tight">{bizName}</p>
-            <p className={cn("truncate text-[10px] text-white/75", d4Shell && "d4-fx-waon")}>{bizDetail || "online"}</p>
+            <p className="truncate text-[10px] text-white/75">{bizDetail || "online"}</p>
           </div>
           <Video className="h-3.5 w-3.5 opacity-90" />
           <Phone className="h-3.5 w-3.5 opacity-90" />
@@ -333,7 +359,7 @@ export function WhatsAppPhoneShell({
           {composer ?? (
             <div className="flex shrink-0 items-center gap-1 bg-[#f0f2f5] px-1 py-1">
               <Smile className="h-3.5 w-3.5 text-[#54656f]" />
-              <div className={cn("flex-1 rounded-full bg-white px-2 py-1 text-[10px] text-[#667781]", d4Shell && "d4-fx-wamut")}>Mensagem</div>
+              <div className="flex-1 rounded-full bg-white px-2 py-1 text-[10px] text-[#667781]">Mensagem</div>
               <Paperclip className="h-3.5 w-3.5 text-[#54656f]" />
             </div>
           )}
@@ -371,6 +397,7 @@ export function WhatsAppBotBubble({
   onOpenList?: () => void
   interactive?: boolean
 }) {
+  const d4 = useUiD4Active()
   const isProduct = stepType === "send_product"
   const choices = useMemo<WaChoice[]>(() => {
     if (isProduct) return []
@@ -428,12 +455,50 @@ export function WhatsAppBotBubble({
     !body && choices.length === 0 && stepType !== "send_whatsapp_media" && !isProduct
 
   if (cannotSend) {
-    return <SystemChip>Este card ainda não envia — falta texto, template ou opção</SystemChip>
+    return (
+      <SystemChip>
+        {d4
+          ? "Este passo ainda não envia nada: falta escrever a mensagem"
+          : "Este card ainda não envia — falta texto, template ou opção"}
+      </SystemChip>
+    )
   }
 
   const show =
     body || header || footer || asList || choices.length > 0 || stepType === "send_whatsapp_media"
   if (!show) return null
+
+  if (d4) {
+    return (
+      <ReceivedBubble>
+        {stepType === "send_whatsapp_media" && <MediaBlock type={mediaType} fileName={mediaName} src={mediaUrl} />}
+        {stepType === "send_whatsapp_template" &&
+          (headerFormat === "IMAGE" || headerFormat === "VIDEO" || headerFormat === "DOCUMENT") && (
+            <MediaBlock type={headerFormat.toLowerCase()} />
+          )}
+        {header ? <p className="d4-wa-hd">{variableText(header)}</p> : null}
+        {body ? <WaText text={variableText(body)} className="d4-wa-txt" /> : null}
+        {footer ? <p className="d4-wa-ft">{variableText(footer)}</p> : null}
+        {interactive && (asList || choices.length > 0) ? (
+          <div className="d4-wa-btns">
+            {asList ? (
+              <button type="button" className="d4-wa-btn" onClick={onOpenList}>
+                <List aria-hidden />
+                {listButton}
+              </button>
+            ) : (
+              choices.map((c, i) => (
+                <button key={c.id} type="button" className="d4-wa-btn" onClick={() => onChoice?.(c, i)}>
+                  {c.kind === "reply" ? null : <ChoiceIcon kind={c.kind} />}
+                  {variableText(c.title)}
+                </button>
+              ))
+            )}
+          </div>
+        ) : null}
+      </ReceivedBubble>
+    )
+  }
 
   return (
     <ReceivedBubble>
@@ -498,6 +563,33 @@ export function WhatsAppListSheet({
   onClose: () => void
   onChoice: (c: WaChoice, index: number) => void
 }) {
+  const d4 = useUiD4Active()
+  if (d4) {
+    return (
+      <div className="d4-wa-sheet">
+        <button type="button" className="d4-wa-veil" onClick={onClose} aria-label="Fechar lista" />
+        <div className="d4-wa-list">
+          <div className="d4-wa-listh">
+            <p>{title}</p>
+            <button type="button" className="d4-fx-sim-x" onClick={onClose} aria-label="Fechar lista">
+              <X aria-hidden className="h-5 w-5" />
+            </button>
+          </div>
+          {sectionTitle ? <p className="d4-wa-sec">{sectionTitle}</p> : null}
+          {choices.length === 0 ? (
+            <p className="d4-wa-sec">Nenhuma opção cadastrada</p>
+          ) : (
+            choices.map((c, i) => (
+              <button key={c.id} type="button" className="d4-wa-row" onClick={() => onChoice(c, i)}>
+                <span>{c.title}</span>
+                {c.description ? <span className="d4-meta">{c.description}</span> : null}
+              </button>
+            ))
+          )}
+        </div>
+      </div>
+    )
+  }
   return (
     <div className="absolute inset-0 z-10 flex min-h-0 flex-col overflow-hidden">
       <button type="button" className="min-h-0 w-full flex-1 bg-black/45" onClick={onClose} aria-label="Fechar lista" />

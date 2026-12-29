@@ -3,14 +3,15 @@
 /**
  * "Simular próximo lead": mostra quem receberia agora com as regras e a
  * equipe de hoje. A API simula sem escolher departamento, perfil ou dono do
- * contato (o protótipo tem esses campos; ficam de fora até o backend aceitar)
- * e não grava nada. O motivo mostrado é o que a API devolve.
+ * contato (os três campos do protótipo aparecem desligados, com selo) e não
+ * grava nada. O motivo mostrado é o que a API devolve.
  */
 import { useEffect, useRef } from "react";
 import { IconAlertTriangle, IconCircleCheck, IconPlayerPlay, IconRefresh } from "@tabler/icons-react";
 import { toast } from "sonner";
 
-import { D4Avatar, D4Badge } from "@/components/crm/d4";
+import { D4Avatar, D4Badge, D4Field, D4Select } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { FormDialog, FormDialogIcon, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import { useSimulateDistribution } from "@/features/distribution/hooks";
@@ -91,6 +92,32 @@ function Body({ result }: { result: DistributionResult }) {
   );
 }
 
+const PENDING_FIELDS = [
+  { label: "Departamento", value: "Todos", reason: "Ainda não dá para simular um departamento só. A simulação vale para a equipe inteira." },
+  { label: "Perfil do lead", value: "Qualquer", reason: "Ainda não dá para escolher o perfil aqui. A simulação vale para qualquer perfil." },
+  { label: "Dono do contato", value: "Contato novo", reason: "Ainda não dá para simular com dono. A simulação vale para um contato novo." },
+];
+
+function PendingFields() {
+  return (
+    <div className="d4-dist-sim-f">
+      {PENDING_FIELDS.map((f) => (
+        <D4Field
+          key={f.label}
+          disabled
+          label={
+            <>
+              {f.label} <D4PendingBadge title={f.reason} />
+            </>
+          }
+        >
+          <D4Select value="" disabled onValueChange={() => undefined} options={[{ value: "", label: f.value }]} />
+        </D4Field>
+      ))}
+    </div>
+  );
+}
+
 export function SimulateDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const sim = useSimulateDistribution();
   const run = sim.mutate;
@@ -167,6 +194,7 @@ export function SimulateDialog({ open, onOpenChange }: { open: boolean; onOpenCh
         </>
       }
     >
+      <PendingFields />
       {sim.isPending && !sim.data ? (
         <p className="d4-meta" role="status">
           Simulando…

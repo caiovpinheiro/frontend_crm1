@@ -113,6 +113,9 @@ vi.mock("./simulate-dialog", () => ({
   SimulateDialog: ({ open }: { open: boolean }) => (open ? <div role="dialog">simular</div> : null),
 }));
 
+import { readableOnD4 } from "@/components/crm/d4/format";
+
+import { deptTagColor } from "./dist-parts";
 import { DistributionEntry } from "./distribution-entry";
 
 const render = (ui: ReactNode) =>
@@ -286,6 +289,21 @@ describe("Distribuição D4 — Ao vivo", () => {
     expect(screen.getByText(/Esperando 40 min/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Reprocessar agora/ }));
     expect(m.retry).toHaveBeenCalled();
+  });
+
+  it("Distribuir e Escolher pessoa ficam à vista, desligados e com o selo", () => {
+    render(<DistributionEntry />);
+    for (const name of ["Distribuir Sérgio Paiva #5124", "Escolher pessoa para Sérgio Paiva #5124"]) {
+      const button = screen.getByRole("button", { name }) as HTMLButtonElement;
+      expect(button.disabled).toBe(true);
+      fireEvent.click(button);
+    }
+    expect(document.querySelector("dialog")).toBeNull();
+    // O selo fica junto do título da fila, não ao lado de "Reprocessar agora", que funciona.
+    const pending = screen.getByText("Dado pendente");
+    expect(pending.title).toBe("Distribuir e Escolher pessoa ainda não estão disponíveis.");
+    expect(pending.closest(".d4-scard-acts")).toBeNull();
+    expect(pending.closest("header")!.querySelector("h2")!.textContent).toBe("Aguardando distribuição");
   });
 
   it("Pausar atualização para o polling e o tempo real; retomar volta", () => {
@@ -570,8 +588,31 @@ describe("Distribuição D4 — revisão (visão, módulo, fila, polling)", () =
   it("achado 11: as tentativas aparecem uma vez só na fila", () => {
     m.pend = { ...m.pend, data: { pending: [pend("p1", "Sérgio Paiva", 40, { attempts: 7 })], total: 1, nextCursor: null } };
     render(<DistributionEntry />);
-    expect(screen.getByText("Sem responsável elegível · 7x")).toBeTruthy();
-    expect(screen.queryByText(/tentativas/)).toBeNull();
+    expect(screen.getByText("Sem responsável elegível · 7 tentativas")).toBeTruthy();
+    expect(screen.queryByText(/7x/)).toBeNull();
+  });
+
+  it("espera: laranja a partir da metade do limite, vermelho no limite, cinza antes", () => {
+    m.pend = { ...m.pend, data: { pending: [pend("p1", "Um", 40), pend("p2", "Dois", 20), pend("p3", "Três", 5)], total: 3, nextCursor: null } };
+    render(<DistributionEntry />);
+    const tone = (min: number) => screen.getByText(new RegExp(`Esperando ${min} min`)).closest(".d4-badge")!.getAttribute("data-d4-tone");
+    expect([tone(40), tone(20), tone(5)]).toEqual(["danger", "warning", null]);
+  });
+
+  it("carga da equipe: CRM aberto na segunda linha, sem selo ao lado do nome", () => {
+    m.resp = { ...m.resp, data: { responsibles: [person({ userId: "u1", name: "Ana Souza", systemOnline: true })] } };
+    render(<DistributionEntry />);
+    expect(screen.getByText("Graduação · CRM aberto")).toBeTruthy();
+    expect(screen.queryByText("CRM aberto")).toBeNull();
+  });
+
+  it("etiqueta do departamento: verde médio escurece até a letra branca ler bem; amarelo fica", () => {
+    expect(readableOnD4("#16A34A")).toBe("dark");
+    const green = deptTagColor("#16A34A")!;
+    expect(green).not.toBe("#16A34A");
+    expect(readableOnD4(green)).toBe("light");
+    expect(deptTagColor("#FACC15")).toBe("#FACC15");
+    expect(deptTagColor("#2563EB")).toBe("#2563EB");
   });
 
   it("achado 15: o cabeçalho da Equipe diz 'Fila · peso', como o rótulo do cartão", () => {

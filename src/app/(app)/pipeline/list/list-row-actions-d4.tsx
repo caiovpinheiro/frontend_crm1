@@ -14,7 +14,8 @@ import {
   type DealListRowActionsD4,
 } from "@/components/crm/deal-list-table";
 import { DealMoveStageButton } from "@/components/sales-hub/deal-actions";
-import { AssigneePopover, DealActionsMenu, TagsPopover } from "@/features/pipeline-v2/extras";
+import { AssigneePopover, DealActionsMenu } from "@/features/pipeline-v2/extras";
+import { DealTagsDraftD4 } from "@/features/pipeline-v2/extras/deal-tags-draft-d4";
 import { DealCardD4TagsTrigger } from "@/components/crm/deal-card-d4";
 import type { PipelineListStageDto, StatusFilter } from "@/features/pipeline-v2/api";
 import { useCan } from "@/hooks/use-my-permissions";
@@ -163,9 +164,9 @@ export function useDealListRowActionsD4({
       more: (deal, { onMoveStage, onChangeOwner }) => (
         <MoreCellD4 deal={deal} ctx={ctx} onMoveStage={onMoveStage} onChangeOwner={onChangeOwner} />
       ),
-      // "+" das tags (o mesmo popover do Kanban D4); ao salvar, a Lista recarrega (assinatura acima).
+      // "+" das tags (a mesma peça do Kanban D4); ao salvar, a Lista recarrega (assinatura acima).
       tags: (deal) => (
-        <TagsPopover
+        <DealTagsDraftD4
           dealId={deal.id}
           currentTags={deal.tags ?? []}
           pipelineId={pipelineId}

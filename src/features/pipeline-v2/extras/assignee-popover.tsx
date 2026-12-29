@@ -76,6 +76,7 @@ export function AssigneePopover({
   const { open, rect, triggerRef, popoverRef, toggle, close } = usePortalPopover();
   const [filter, setFilter] = useState("");
   const d4 = useUiD4Active();
+  const [tip, setTip] = useState(false);
 
   // `deal:transfer_owner` é obrigatório para trocar ou remover o responsável
   // de um negócio que já tem dono. `deal:edit` só assume card sem dono.
@@ -194,6 +195,9 @@ export function AssigneePopover({
             : currentOwnerName ?? "Selecionar responsável"
         }
         side="top"
+        // D4: com o menu aberto não há dica. No toque ela ficava por cima da tag do card, e aberta engolia o Esc do menu.
+        open={d4 ? tip && !open : undefined}
+        onOpenChange={d4 ? setTip : undefined}
       >
         <button
           ref={triggerRef}

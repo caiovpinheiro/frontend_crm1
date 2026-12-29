@@ -13,8 +13,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("next-auth/react", () => ({
   useSession: () => ({ data: { user: { id: "me", name: "Ana" } }, status: "authenticated" }),
 }));
-vi.mock("@/hooks/use-my-permissions", () => ({ useCan: () => true }));
-vi.mock("@/components/pipeline/deal-detail/sidebar", () => ({ DealProductsSection: () => null }));
+const perms = vi.hoisted(() => ({ denied: [] as string[] }));
+vi.mock("@/hooks/use-my-permissions", () => ({ useCan: (key: string) => !perms.denied.includes(key) }));
+vi.mock("@/components/pipeline/deal-detail/sidebar", () => ({ DealProductsSection: () => null, DealQuotasSection: () => <p>cotas do negócio</p> }));
 vi.mock("@/components/pipeline/deal-detail/deal-companies-section", () => ({
   DealCompaniesSection: () => null,
   useDealCompanyList: () => ({ data: d4Acts.companies, isLoading: false }),
@@ -202,6 +203,20 @@ describe("ContactAside (D4)", () => {
     expect(container.querySelectorAll('[data-d4-part="side-tab"]')).toHaveLength(2);
   });
 
+  it("Cotas só para quem pode abrir o Pipeline, onde elas já existiam", () => {
+    const open = () => {
+      render(wrap(<ContactAside contact={contact} />));
+      fireEvent.click(screen.getByRole("button", { name: "Produto" }));
+    };
+    open();
+    expect(screen.getByText("cotas do negócio")).toBeTruthy();
+    cleanup();
+    perms.denied = ["pipeline:view"];
+    open();
+    perms.denied = [];
+    expect(screen.queryByText("cotas do negócio")).toBeNull();
+  });
+
   it("cartão azul vem direto: ⋯ e Fechar no topo dele, título embaixo, sem cabeçalho do contato", () => {
     const comMenu = { ...contact, deals: [{ ...contact.deals![0], menuSlot: <button type="button">Mais ações</button> }] } as Contact;
     render(wrap(<ContactAside contact={comMenu} onToggleCollapse={() => {}} />));
@@ -310,7 +325,9 @@ describe("ContactAside (D4)", () => {
     expect(labels).toContain("Responsável");
     const meter = within(bloco).getByRole("meter", { name: "Score de engajamento" });
     expect(meter.getAttribute("aria-valuetext")).toBe("Dado pendente");
-    expect(within(bloco).getByText("Dado pendente")).toBeTruthy();
+    // O selo fica no rótulo; o valor é "—".
+    const pending = within(bloco).getByText("Dado pendente").closest("dt")!;
+    expect(pending.nextElementSibling!.textContent).toBe("—");
   });
 
   it("recolher um bloco esconde só o conteúdo dele", () => {
@@ -388,7 +405,7 @@ describe("ContactAside (D4) — ações rápidas, Dados e Próxima ação", () =
     expect(titulos.slice(0, 5)).toEqual(["Dados", "Próxima ação", "Negócio", "Campos do negócio", "Campos do contato"]);
     const dados = screen.getByRole("region", { name: "Dados" });
     const rotulos = [...dados.querySelectorAll("dt")].map((n) => n.textContent);
-    expect(rotulos).toEqual(["Telefone", "E-mail", "Responsável", "Etapa", "Score de engajamento"]);
+    expect(rotulos).toEqual(["Telefone", "E-mail", "Responsável", "Etapa", "Score de engajamento Dado pendente"]);
   });
 
   it("ordem com o Chat do site: … → Campos do contato → No site agora", () => {

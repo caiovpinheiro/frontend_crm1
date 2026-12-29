@@ -7,7 +7,6 @@ import { ButtonGlass } from "@/components/crm/button-glass";
 import { FormDialog, formDialogCancelClass, formDialogPrimaryClass } from "@/components/ui/form-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useDialogFirstFocus } from "@/hooks/use-dialog-first-focus";
 
 export function NewAgentDialogD4({
   open,
@@ -36,10 +35,6 @@ export function NewAgentDialogD4({
   pending: boolean;
   error: string | null;
 }) {
-  // O <dialog> põe o foco no botão de fechar; o protótipo começa no nome.
-  const nameRef = React.useRef<HTMLInputElement>(null);
-  useDialogFirstFocus(open, nameRef);
-
   // Grupo de opções: uma só parada no Tab; as setas escolhem a próxima.
   function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
     const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
@@ -81,7 +76,8 @@ export function NewAgentDialogD4({
         <div className="d4-ag-field">
           <Label htmlFor="new-agent-name">Nome do agente</Label>
           <Input
-            ref={nameRef}
+            // A janela da D4 abre no campo marcado; em tela de toque, no painel (não sobe o teclado).
+            data-autofocus
             id="new-agent-name"
             value={name}
             onChange={(e) => onNameChange(e.target.value)}

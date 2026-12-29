@@ -22,6 +22,7 @@
 
 /* ── Selo "Dado pendente": um por tela, com o motivo na dica ── */
 .ui-d4 .d4-badge.d4-o2-pend { vertical-align: middle; }
+.ui-d4 .d4-badge.d4-o2-pend[data-d4-mobile] { align-self: flex-start; justify-self: start; }
 .ui-d4 .d4-fld-label > .d4-badge.d4-o2-pend { margin-block: -4px; }
 @media (min-width: 768px) { .ui-d4 .d4-badge.d4-o2-pend[data-d4-mobile] { display: none; } }
 

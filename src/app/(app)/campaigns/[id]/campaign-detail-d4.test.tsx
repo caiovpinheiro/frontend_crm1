@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -68,8 +68,11 @@ describe("Detalhe da campanha (D4)", () => {
     expect(screen.queryByText("Aprovado")).toBeNull();
     expect(screen.getByRole("button", { name: /Duplicar/ }).hasAttribute("disabled")).toBe(true);
     expect(screen.queryByRole("button", { name: /Mais ações/ })).toBeNull();
-    expect(screen.getAllByText("Dado pendente").length).toBeGreaterThanOrEqual(3);
-    expect(screen.getByText(/a API ainda não devolve quem respondeu/)).toBeTruthy();
+    // Um selo só, ao lado do título; os valores ficam com "—".
+    const replies = within(screen.getByRole("region", { name: "Respostas" }));
+    expect(replies.getAllByText("Dado pendente")).toHaveLength(1);
+    expect(replies.getByText("Dado pendente").className).toContain("d4-badge");
+    expect(replies.getAllByText("—")).toHaveLength(3);
   });
 
   it("explica cada motivo de falha, mostra o selo Aprovado e abre a tabela pelo funil", () => {

@@ -48,4 +48,29 @@ describe("D4GridResizer (protótipo d4-rs.js)", () => {
     render(<Grid />);
     expect(screen.getByTestId("grid").style.getPropertyValue("--rs-flq")).toBe("560px");
   });
+
+  it("fica no vão antes do painel mesmo medida com ele ainda deslizando (transform)", () => {
+    // Layout: painel em 960 com 360 de largura; na tela, ainda 48 px à direita.
+    const layout = { offsetLeft: 960, offsetTop: 0, offsetWidth: 360 };
+    const own = new Map(Object.keys(layout).map((k) => [k, Object.getOwnPropertyDescriptor(HTMLElement.prototype, k)!]));
+    for (const [k, v] of Object.entries(layout)) Object.defineProperty(HTMLElement.prototype, k, { configurable: true, get: () => v });
+    const rect = HTMLElement.prototype.getBoundingClientRect;
+    HTMLElement.prototype.getBoundingClientRect = function () {
+      return this.className === "panel" ? new DOMRect(1008, 0, 360, 700) : new DOMRect(0, 0, 1320, 700);
+    };
+    try {
+      render(
+        <div style={{ columnGap: "20px" }}>
+          <div className="chat" />
+          <D4GridResizer k="flp" side="start" min={320} max={560} col=".panel" chat=".chat" label="Redimensionar detalhes do negócio" />
+          <div className="panel" />
+        </div>,
+      );
+      // Área de 16 px no meio do vão de 20: 960 - 10 - 8.
+      expect(screen.getByRole("separator").style.left).toBe("942px");
+    } finally {
+      HTMLElement.prototype.getBoundingClientRect = rect;
+      for (const [k, d] of own) Object.defineProperty(HTMLElement.prototype, k, d);
+    }
+  });
 });

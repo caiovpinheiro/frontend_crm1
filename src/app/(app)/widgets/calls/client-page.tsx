@@ -35,6 +35,7 @@ import {
 import { useCallsWidget } from "@/features/softphone/hooks/use-calls-widget";
 import { syncCalls } from "@/features/softphone/api/extensions";
 import { useRouter } from "next/navigation";
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4CardSkeleton, D4Menu, D4State } from "@/components/crm/d4";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4Period, D4_PERIOD_PRESET_KEYS_90 } from "@/components/crm/d4/d4-period";
@@ -111,6 +112,7 @@ export default function CallsClientPage({ navRail }: CallsClientPageProps = {}) 
           <D4PageHeader
             as="header"
             title="Ligações"
+            globalSearch={<D4Cmdk />}
             subtitle={<CallsSubtitleD4 enabled={enabled} />}
             menu={
               <span ref={menuWrapRef} className="d4-cl-menuwrap">

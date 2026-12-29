@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { IconCircleCheck, IconCornerUpLeft, IconRotateClockwise } from "@tabler/icons-react";
 
 import { cn } from "@/lib/utils";
@@ -27,6 +28,7 @@ export function ConversationResolveButton({
   dealId,
   disabled,
   variant,
+  openRequest = 0,
 }: {
   conversationId: string | null;
   isResolved?: boolean;
@@ -43,6 +45,8 @@ export function ConversationResolveButton({
   disabled?: boolean;
   /** Nova interface (D4): botão com rótulo do cabeçalho da conversa (protótipo `ix-resolve`). */
   variant?: "d4";
+  /** D4: cada incremento faz o mesmo que o clique (item "Encerrar conversa" do "⋯"). */
+  openRequest?: number;
 }) {
   const { handleToggleResolve, toggleResolve, dialogs } =
     useResolveConversationFlow({
@@ -58,6 +62,15 @@ export function ConversationResolveButton({
       onResolved,
       onFollowedUp,
     });
+
+  const blocked = disabled || !conversationId || toggleResolve.isPending;
+  const lastRequest = useRef(openRequest);
+  useEffect(() => {
+    if (openRequest === lastRequest.current) return;
+    lastRequest.current = openRequest;
+    if (!blocked) handleToggleResolve();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openRequest]);
 
   const label = isResolved ? "Reabrir conversa" : "Encerrar conversa";
 

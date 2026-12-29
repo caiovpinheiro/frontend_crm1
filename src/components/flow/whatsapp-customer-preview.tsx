@@ -2,7 +2,6 @@
 
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 
-import { cn } from "@/lib/utils"
 import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import {
   ArrowLeft,
@@ -36,6 +35,14 @@ import {
   useStepTemplateCatalog,
 } from "@/components/automations/editor-data"
 import type { NodeConfig, Output } from "@/lib/flow-data"
+import {
+  SentBubble as PhoneSentBubble,
+  SystemChip,
+  WhatsAppBotBubble,
+  WhatsAppListSheet,
+  WhatsAppPhoneShell,
+  waActionHint,
+} from "./whatsapp-phone-ui"
 
 const PREVIEWABLE = new Set([
   "send_whatsapp_message",
@@ -119,14 +126,6 @@ function asChoices(cfg: NodeConfig, outputs: Output[]): Choice[] {
 
 function nowLabel() {
   return new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })
-}
-
-function actionHint(kind: ActionKind) {
-  if (kind === "url") return "Abre o link no navegador do cliente"
-  if (kind === "call") return "Inicia uma ligação"
-  if (kind === "flow") return "Abre um WhatsApp Flow"
-  if (kind === "copy") return "Copia o código"
-  return null
 }
 
 function WaText({ text, className }: { text: string; className?: string }) {
@@ -298,7 +297,7 @@ export function WhatsAppCustomerPreview({
   }, [reply, listOpen, open, body, choices.length])
 
   const tap = (c: Choice) => {
-    const note = actionHint(c.kind)
+    const note = waActionHint(c.kind, d4)
     if (note) {
       setHint(note)
       setReply(null)
@@ -359,7 +358,7 @@ export function WhatsAppCustomerPreview({
                 onOpenChange(false)
               }}
             >
-              <X className="h-4 w-4" aria-hidden />
+              <X className="h-5 w-5" aria-hidden />
             </button>
           </header>
         ) : (
@@ -369,6 +368,42 @@ export function WhatsAppCustomerPreview({
           Simulação do que o cliente vê no WhatsApp. Toque nos botões para testar.
         </DialogDescription>
 
+        {d4 ? (
+          <WhatsAppPhoneShell
+            bizName={bizName}
+            time={time}
+            onBack={() => onOpenChange(false)}
+            // Só mostra a mensagem: sem barra de digitação (protótipo `simHtml`, modo "view").
+            composer={<></>}
+            overlay={
+              listOpen ? (
+                <WhatsAppListSheet title={sheetTitle} sectionTitle={sectionTitle || undefined} choices={choices} onClose={() => setListOpen(false)} onChoice={tap} />
+              ) : null
+            }
+          >
+            <div ref={scrollerRef} className="min-h-0 flex-1 overflow-y-auto">
+              <div className="d4-wa-chat">
+                <WhatsAppBotBubble
+                  stepType={stepType}
+                  config={isQuestion ? { ...config, buttons: undefined, rows: undefined, flowDefinitionId: undefined } : config}
+                  outputs={isQuestion ? [] : outputs}
+                  cardPreview={cardPreview}
+                  tpl={tpl}
+                  time={time}
+                  interactive
+                  onChoice={tap}
+                  onOpenList={() => setListOpen(true)}
+                />
+                {reply ? (
+                  <PhoneSentBubble time={time}>
+                    <p className="d4-wa-txt">{reply}</p>
+                  </PhoneSentBubble>
+                ) : null}
+                {hint ? <SystemChip>{hint}</SystemChip> : null}
+              </div>
+            </div>
+          </WhatsAppPhoneShell>
+        ) : (
         <div className="flex h-[min(78dvh,600px)] w-full max-w-[292px] flex-col overflow-hidden rounded-[32px] border-[7px] border-[#1f1f1f] bg-[#0b141a] shadow-[0_18px_48px_rgba(0,0,0,0.4)]">
           <div className="flex shrink-0 items-center justify-between bg-[#1f1f1f] px-4 pb-0.5 pt-1.5 text-[9px] font-semibold text-white/80">
             <span>{time}</span>
@@ -391,7 +426,7 @@ export function WhatsAppCustomerPreview({
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13px] font-semibold leading-tight">{bizName}</p>
-                <p className={cn("truncate text-[10px] text-white/75", d4 && "d4-fx-waon")}>{bizDetail || "online"}</p>
+                <p className="truncate text-[10px] text-white/75">{bizDetail || "online"}</p>
               </div>
               <Video className="h-3.5 w-3.5 opacity-90" />
               <Phone className="h-3.5 w-3.5 opacity-90" />
@@ -452,7 +487,7 @@ export function WhatsAppCustomerPreview({
                             key={c.id}
                             type="button"
                             onClick={() => tap(c)}
-                            className={cn("flex w-full items-center justify-center gap-1 border-t border-[#e9edef] py-1 text-[11px] font-medium text-[#027eb5] first:border-t-0 hover:bg-[#f7f8fa]", d4 && "d4-fx-wapill")}
+                            className="flex w-full items-center justify-center gap-1 border-t border-[#e9edef] py-1 text-[11px] font-medium text-[#027eb5] first:border-t-0 hover:bg-[#f7f8fa]"
                           >
                             <ChoiceIcon kind={c.kind} />
                             {c.title}
@@ -465,7 +500,7 @@ export function WhatsAppCustomerPreview({
                       <button
                         type="button"
                         onClick={() => setListOpen(true)}
-                        className={cn("-mx-1.5 mt-0.5 flex w-[calc(100%+0.75rem)] items-center justify-center gap-1 border-t border-[#e9edef] py-1 text-[11px] font-medium text-[#027eb5] hover:bg-[#f7f8fa]", d4 && "d4-fx-wapill")}
+                        className="-mx-1.5 mt-0.5 flex w-[calc(100%+0.75rem)] items-center justify-center gap-1 border-t border-[#e9edef] py-1 text-[11px] font-medium text-[#027eb5] hover:bg-[#f7f8fa]"
                       >
                         <List className="h-3 w-3" />
                         {listButton}
@@ -544,6 +579,7 @@ export function WhatsAppCustomerPreview({
             )}
           </div>
         </div>
+        )}
 
         <p className={d4 ? "d4-fx-sim-hint shrink-0 text-center" : "shrink-0 text-center text-[11px] text-white/80"}>
           {asList

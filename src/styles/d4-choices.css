@@ -20,6 +20,7 @@
 .ui-d4 .d4-layer-panel.d4-choice { display: flex; flex-direction: column; overflow: hidden; max-width: min(max(360px, var(--d4-choice-w, 0px)), calc((100vw - 16px) / var(--d-scale, 1))); padding: 6px; }
 .ui-d4 .d4-layer:not([data-sheet]) > .d4-choice[style] { min-width: min(max(200px, var(--d4-choice-w, 0px)), calc((100vw - 16px) / var(--d-scale, 1))); }
 .ui-d4 .d4-layer[data-sheet] > .d4-layer-panel.d4-choice { max-width: none; padding: 28px 8px max(16px, env(safe-area-inset-bottom, 0px)); }
+.ui-d4 .d4-choice-foot { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 4px 2px; border-top: 1px solid var(--border); }
 .ui-d4 .d4-choice-title { flex: none; padding: 8px 10px 4px; color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); }
 .ui-d4 .d4-layer[data-sheet] .d4-choice-title { padding: 4px 12px 8px; color: var(--foreground); font: 600 1rem/1.375rem var(--font-sans); }
 

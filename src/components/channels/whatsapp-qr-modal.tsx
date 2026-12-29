@@ -18,7 +18,10 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+
 import type { ApiChannel } from "./types";
+import { WhatsappQrD4 } from "./whatsapp-qr-d4";
 
 const QR_TTL_SEC = 60;
 const POLL_MS = 2500;
@@ -69,6 +72,7 @@ export function WhatsappQrModal({
   initialQr,
 }: WhatsappQrModalProps) {
   const queryClient = useQueryClient();
+  const d4 = useUiD4Active();
   const [secondsLeft, setSecondsLeft] = useState(QR_TTL_SEC);
   const [manualExpired, setManualExpired] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -217,6 +221,24 @@ export function WhatsappQrModal({
     !qrCode &&
     !qrError &&
     !showExpired;
+
+  if (d4) {
+    return (
+      <WhatsappQrD4
+        channel={channel}
+        open={open}
+        onOpenChange={onOpenChange}
+        qrCode={qrCode}
+        error={qrError && !qrCode ? (qrErr instanceof Error ? qrErr.message : "Erro ao carregar QR Code.") : null}
+        expired={showExpired}
+        success={success}
+        secondsLeft={secondsLeft}
+        regenerating={regenerating}
+        onRegenerate={() => void handleRegenerate()}
+        onRetry={() => void refetchQr()}
+      />
+    );
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

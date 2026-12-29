@@ -172,6 +172,7 @@ export function SegmentsD4(p: SegmentsD4Props) {
       confirmLabel: "Excluir segmento",
       pendingLabel: "Excluindo…",
       destructive: true,
+      closeButton: true,
       action: async () => {
         const r = await p.onDelete(seg.id);
         setSel(null);
@@ -248,7 +249,9 @@ export function SegmentsD4(p: SegmentsD4Props) {
           ) : (
             <>
               <p className="d4-k1-sg-cols">
-                <span>Segmento</span>
+                <span>
+                  Campanhas <D4PendingBadge title={SEGMENTS_PENDING_USE} />
+                </span>
                 <span>
                   Contatos <D4PendingBadge title={PENDING_COUNT} />
                 </span>
@@ -290,7 +293,7 @@ function SegmentRow({ seg, current, onOpen }: { seg: SegmentD4; current: boolean
         <span className="d4-k1-sg-main">
           <span className="d4-k1-sg-title">{seg.name}</span>
           <span className="d4-k1-sg-meta">
-            <span title={SEGMENTS_PENDING_USE}>Dado pendente</span>
+            — campanhas
             {upd ? <span suppressHydrationWarning> · atualizado {upd}</span> : null}
           </span>
         </span>

@@ -7,6 +7,7 @@
  * estado e cria). O botão final só cria o RASCUNHO: nada é enviado daqui.
  */
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import * as React from "react";
 import Link from "next/link";
 import {
@@ -38,6 +39,8 @@ import type {
 import { PageTourButton } from "@/features/product-tour";
 
 import {
+  CHANNEL_PENDING,
+  COST_PENDING,
   isPast,
   shortWhen,
   StepAudience,
@@ -277,7 +280,7 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
 
   const facts: ReviewFact[] = [
     { label: "Nome", value: p.name.trim() },
-    { label: "Canal", value: channelName || "Dado pendente", chip: true },
+    { label: "Canal", value: channelName, chip: true, pending: channelName ? undefined : CHANNEL_PENDING },
     {
       label: "Público",
       value: [audienceLabel, countText].filter(Boolean).join(" · "),
@@ -304,7 +307,7 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
       <main className="d4-tk-page d4-ag-page d4-cn-page min-w-0 overflow-auto">
         <D4PageHeader
           as="header"
-          back={{ href: "/campaigns", label: "Campanhas" }}
+          back={{ href: "/campaigns", label: "Campanhas", text: true, className: "d4-k1-back" }}
           title="Nova campanha"
           subtitle={`Etapa ${step} de 4 · ${STEP_NAMES[step - 1]}`}
           globalSearch={<D4Cmdk />}
@@ -445,9 +448,9 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
               <div>
                 <dt>
                   <IconCoin aria-hidden /> Custo estimado
+                  {messageText ? <D4PendingBadge title={COST_PENDING} /> : null}
                 </dt>
-                {/* Dado pendente: o backend ainda não devolve estimativa de custo da Meta. */}
-                <dd>{messageText ? "Dado pendente" : "Depende do template"}</dd>
+                <dd>{messageText ? "—" : "Depende do template"}</dd>
               </div>
             </dl>
             {p.audienceMode === "filters" && p.effectiveFilters ? (
@@ -460,8 +463,9 @@ export function NewCampaignD4(p: NewCampaignD4Props) {
                   ? "WhatsApp · canal de cada contato"
                   : channelName
                     ? `WhatsApp · ${channelName}`
-                    : "WhatsApp · número: dado pendente"}
+                    : "WhatsApp · número"}
               </span>
+              {!p.useLastConversationChannel && !channelName ? <D4PendingBadge title={CHANNEL_PENDING} /> : null}
             </p>
           </aside>
         </div>

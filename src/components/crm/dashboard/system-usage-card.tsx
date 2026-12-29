@@ -14,7 +14,7 @@ import {
 } from "@/components/crm/dashboard/d4-dash-pieces";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 
-import { PainelCard, PainelEmptyCard } from "@/components/crm/dashboard/painel-block";
+import { PainelBlockError, PainelCard, PainelEmptyCard } from "@/components/crm/dashboard/painel-block";
 import { StatList } from "@/components/crm/dashboard/stat-list";
 import { SystemUsageBars } from "@/components/crm/dashboard/system-usage-bars";
 import { formatUsageHours } from "@/features/dashboard-v2/format";
@@ -34,8 +34,20 @@ import type { SystemUsageAggregateRow } from "@/features/system-usage/types";
  * escolheu outro estilo é tolerado (lido e ignorado): o seletor de estilo
  * continua nos cards personalizados.
  */
-export function SystemUsageCard({ rows }: { rows: SystemUsageAggregateRow[] }) {
+export function SystemUsageCard({
+  rows,
+  failed = false,
+  onRetry,
+}: {
+  rows: SystemUsageAggregateRow[];
+  /** A busca falhou e não há dado: na nova interface, erro com "tentar de novo", não "Sem uso hoje". */
+  failed?: boolean;
+  onRetry?: () => void;
+}) {
   const d4 = useUiD4Active();
+  if (d4 && failed && onRetry) {
+    return <PainelBlockError message="Não deu para carregar o uso do sistema." onRetry={onRetry} />;
+  }
   if (d4 && rows.length > 0) return <D4SystemUsageCard rows={rows} />;
   if (rows.length === 0) {
     return (

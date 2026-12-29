@@ -15,7 +15,7 @@ import { AppLoading } from "@/components/crm/app-loading"
 import { ConversationHistoryLoadRing, ConversationThreadSkeleton } from "@/components/crm/conversation-skeleton"
 import { ChatAvatar } from "@/components/inbox/chat-avatar"
 import { D4Avatar } from "@/components/crm/d4"
-import { useD4HeadOwnFit } from "@/components/crm/d4/use-d4-head-own-fit"
+import { D4UnreadCount } from "@/components/crm/d4/d4-unread-count"
 import { AVATAR_SIZE, avatarInitials } from "@/lib/avatar"
 import { MessageBubble, ConnectionDivider, MessageChannelSeal, ConversationClosedMarker, TicketDivider, DaySeparator, formatChatDayLabel, StickyDayPill, useStickyDayLabel, type Message } from "./message-bubble"
 import {
@@ -166,6 +166,8 @@ interface ChatAreaProps {
   notesSlot?: React.ReactNode
   /** Nova interface: quantas notas a aba "Notas" tem, se já carregadas (`useLoadedNotesCount`). */
   notesCount?: string | null
+  /** Nova interface: não lidas na aba "Conversa" (Flow; a Inbox não passa). */
+  unreadTabCount?: number | null
   activitiesSlot?: React.ReactNode
   timelineSlot?: React.ReactNode
   /** IB8: conteudo da aba "Chamadas" (logs de telefonia). Quando ausente,
@@ -297,6 +299,7 @@ export function ChatArea({
   onUseTemplate,
   notesSlot,
   notesCount,
+  unreadTabCount,
   activitiesSlot,
   timelineSlot,
   callsSlot,
@@ -382,9 +385,6 @@ export function ChatArea({
     enabled: searchActive,
   })
   const searchInputRef = useRef<HTMLInputElement>(null)
-  // D4: nome do contato inteiro; sem espaço para os dois nomes, a pílula do responsável fica só avatar.
-  const d4HeadRef = useRef<HTMLElement>(null)
-  useD4HeadOwnFit(d4HeadRef, !!d4)
   const openSearch = useCallback(() => {
     setActiveTab("conversa")
     setSearchOpen(true)
@@ -858,7 +858,7 @@ export function ChatArea({
     >
       {d4 ? (
         <>
-          <header ref={d4HeadRef} className="d4-ix-head">
+          <header className="d4-ix-head">
             {d4.onBack ? (
               <button
                 type="button"
@@ -879,7 +879,7 @@ export function ChatArea({
               srLabel={false}
             />
             <div className="d4-ix-who" data-inline={d4.inline || undefined}>
-              <h2>{contact.name}</h2>
+              <h2 title={contact.name || undefined}>{contact.name}</h2>
               {d4.sub ? <div>{d4.sub}</div> : null}
             </div>
             {typingHint ? (
@@ -916,6 +916,7 @@ export function ChatArea({
             <ChatTabsBar
               d4
               notesCount={notesCount}
+              unreadTabCount={unreadTabCount}
               activeTab={activeTab}
               onChange={setActiveTab}
               hiddenTabs={{
@@ -1608,6 +1609,7 @@ function ChatTabsBar({
   hiddenTabs,
   d4 = false,
   notesCount,
+  unreadTabCount,
 }: {
   activeTab: ChatTabId
   onChange: (id: ChatTabId) => void
@@ -1615,6 +1617,8 @@ function ChatTabsBar({
   d4?: boolean
   /** Só na nova interface: contagem ao lado de "Notas" (protótipo `ixTabCount`). */
   notesCount?: string | null
+  /** Só na nova interface: não lidas ao lado de "Conversa" (protótipo `dealTabCount`). */
+  unreadTabCount?: number | null
 }) {
   const barRef = useRef<HTMLDivElement>(null)
   // Nova interface: a borda do lado que ainda tem abas esmaece, e a aba ativa vem para a
@@ -1681,6 +1685,7 @@ function ChatTabsBar({
               {...(tab.id === "keeps" ? { "data-tour": "keeps-chat-tab" } : {})}
             >
               {CHAT_TAB_LABEL_D4[tab.id]}
+              {tab.id === "conversa" && unreadTabCount ? <> <D4UnreadCount count={unreadTabCount} /></> : null}
               {tab.id === "notas" && notesCount ? <> <span className="d4-count">{notesCount}</span></> : null}
             </button>
           )

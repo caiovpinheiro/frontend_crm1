@@ -173,7 +173,13 @@ describe("Nova campanha D4 · corpo do POST", () => {
     // O canal escolhido está conectado: o aviso geral aparece, mas a nota segue a de rascunho.
     expect(screen.queryByText("Reconecte o WhatsApp para continuar.")).toBeNull();
     expect(screen.getByText(/criada como rascunho/)).toBeTruthy();
-    expect(screen.getAllByText("dado pendente").length).toBeGreaterThan(0);
+    // Selo junto do rótulo, nunca texto solto no lugar do valor.
+    expect(screen.queryByText("dado pendente")).toBeNull();
+    for (const b of screen.getAllByText("Dado pendente")) expect(b.className).toContain("d4-badge");
+    expect(screen.getByRole("heading", { name: /Custo estimado/ }).textContent).toContain("Dado pendente");
+    // Voltar escrito e a etapa atual.
+    expect(screen.getByRole("link", { name: "Voltar para Campanhas" }).textContent).toBe("Campanhas");
+    expect(screen.getByText("Etapa 4 de 4 · Revisão")).toBeTruthy();
   });
 
   it("texto livre: canal escolhido, velocidade limitada a 20 e agendamento em ISO", () => {
@@ -198,6 +204,14 @@ describe("Nova campanha D4 · corpo do POST", () => {
       textContent: "Olá a todos",
       scheduledAt: new Date("2099-12-20T10:00").toISOString(),
     });
+  });
+
+  it("segmento escolhido mostra quantos contatos tem; nada de 'dado pendente' solto", () => {
+    mount();
+    fireEvent.click(screen.getByRole("button", { name: "Segmento salvo" }));
+    expect(screen.queryByText("dado pendente")).toBeNull();
+    fireEvent.click(radio(/Clientes VIP/));
+    return waitFor(() => expect(radio(/Clientes VIP/).closest("label")!.textContent).toContain("3 contatos"));
   });
 
   it("automação com segmento: segmentId no lugar dos filtros", () => {

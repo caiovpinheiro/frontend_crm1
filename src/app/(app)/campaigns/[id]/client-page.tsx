@@ -223,7 +223,7 @@ export default function CampaignDetailClientPage() {
           onAction={onD4Action}
           tagLabel={tagLabel}
           templateApproved={templateApproved}
-          retry={<CampaignRetryButton campaignId={campaignId} d4Label={`Reenviar para falhas (${nf(failed)})`} />}
+          retry={<CampaignRetryButton campaignId={campaignId} d4Label="Reenviar para falhas" />}
           recipientFilter={recipientFilter}
           onRecipientFilter={applyRecipientFilter}
           recipients={

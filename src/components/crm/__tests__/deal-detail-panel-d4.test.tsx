@@ -16,7 +16,7 @@ vi.mock("next-auth/react", () => ({
   useSession: () => ({ data: { user: { id: "me", name: "Ana" } }, status: "authenticated" }),
 }));
 vi.mock("@/hooks/use-my-permissions", () => ({ useCan: () => true }));
-vi.mock("@/components/pipeline/deal-detail/sidebar", () => ({ DealProductsSection: () => null }));
+vi.mock("@/components/pipeline/deal-detail/sidebar", () => ({ DealProductsSection: () => null, DealQuotasSection: () => null }));
 vi.mock("@/components/pipeline/deal-detail/deal-companies-section", () => ({
   DealCompaniesSection: () => null,
   useDealCompanyList: () => ({ data: d4Acts.companies, isLoading: false }),
@@ -144,6 +144,15 @@ describe("DealDetailPanel (D4) — página do negócio", () => {
       "Keeps",
     ]);
     expect(tabs.some((t) => t.querySelector("svg"))).toBe(false);
+  });
+
+  it("aba Conversa mostra as não lidas do cartão só acima de zero", () => {
+    renderPanel(vi.fn(), { unreadCount: 0 });
+    expect(screen.queryByRole("img", { name: /não lida/ })).toBeNull();
+    cleanup();
+    renderPanel(vi.fn(), { unreadCount: 3 });
+    const n = screen.getByRole("img", { name: "3 mensagens não lidas" });
+    expect(n.closest("button")?.textContent).toMatch(/^Conversa/);
   });
 
   it("lateral de 360 px por padrão; o tamanho salvo pelo operador continua valendo", () => {

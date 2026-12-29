@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { cn } from "@/lib/utils";
 
 /**
@@ -11,7 +13,7 @@ export function D4PendingBadge({
   mobileOnly,
 }: {
   title: string;
-  text?: string;
+  text?: ReactNode;
   className?: string;
   /** Só no celular: o CSS de quem usa esconde a partir de 768px. */
   mobileOnly?: boolean;

@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 /** Segmentos na nova interface (D4): lista, editor, OU desligado, salvar e excluir com confirmação. */
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -59,11 +59,11 @@ describe("SegmentsD4", () => {
     expect(count.querySelector("[role=status]")?.textContent).toBe("—contatos de —");
     expect(count.querySelector(".d4-k1-sg-meter")?.childElementCount).toBe(0);
     expect(count.querySelector(".d4-k1-sg-meta")?.textContent).toContain("bia");
-    // Lista: "—" em cada segmento e um selo só, no cabeçalho.
+    // Lista: "—" em cada segmento; os selos ficam só no cabeçalho (Campanhas e Contatos).
     const rows = Array.from(document.querySelectorAll(".d4-k1-sg-end strong"));
     expect(rows.length).toBeGreaterThan(0);
     expect(new Set(rows.map((r) => r.textContent))).toEqual(new Set(["—"]));
-    expect(document.querySelectorAll(".d4-k1-sg-cols [title^='Dado pendente']")).toHaveLength(1);
+    expect(document.querySelectorAll(".d4-k1-sg-cols [title^='Dado pendente']")).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: "Prévia" }));
     // Produção (campaigns-segments.tsx:331-333): só o número; a API manda nomes, a tela não mostra.
     // O total da base pediria outra chamada: fica "—" e a barra, vazia.
@@ -75,6 +75,18 @@ describe("SegmentsD4", () => {
     expect(new URL(url, "http://x").pathname).toBe("/api/campaigns/preview");
     expect(init.method).toBe("POST");
     expect(JSON.parse(String(init.body))).toEqual({ filters: { search: "bia" } });
+  });
+
+  it("lista: um selo em cada cabeçalho (Campanhas e Contatos) e \"—\" em cada linha", () => {
+    ui();
+    const list = screen.getByRole("region", { name: "Segmentos salvos" });
+    const heads = Array.from(list.querySelectorAll(".d4-k1-sg-cols > span"));
+    expect(heads.map((h) => h.textContent)).toEqual(["Campanhas Dado pendente", "Contatos Dado pendente"]);
+    expect(within(list).getAllByText("Dado pendente")).toHaveLength(2);
+    for (const row of within(list).getAllByRole("button")) {
+      expect(row.textContent).toContain("— campanhas");
+      expect(row.textContent).not.toContain("Dado pendente");
+    }
   });
 
   it("Novo segmento: nome vazio mostra erro; com nome salva com os filtros", async () => {
@@ -102,11 +114,24 @@ describe("SegmentsD4", () => {
     expect(dlg.textContent).toContain("Os contatos não são apagados, só o agrupamento. Não dá para desfazer.");
     expect(dlg.textContent).not.toMatch(/perdem o vínculo/);
     expect(dlg.textContent).toContain("Confira antes se alguma campanha em rascunho ou agendada usa este segmento.");
-    // Modelo 2: sem X "Fechar" e com o foco inicial em Cancelar.
-    expect(dlg.querySelector('[aria-label="Fechar"]')).toBeNull();
+    // Como no protótipo: X "Fechar" no canto e foco inicial em Cancelar.
+    expect(dlg.querySelector('[aria-label="Fechar"]')).not.toBeNull();
+    // O X não muda o desenho: ícone em cima do título e repetido no botão.
+    expect(dlg.querySelector('[data-d4-part="confirm-stack"]')?.hasAttribute("data-d4-row")).toBe(false);
+    expect(dlg.querySelector('[data-d4-part="confirm-go-ic"]')).not.toBeNull();
     await waitFor(() => expect(document.activeElement?.textContent).toMatch(/Cancelar/));
     expect(onDelete).not.toHaveBeenCalled();
     fireEvent.click([...dlg.querySelectorAll("button")].find((b) => /Excluir segmento/.test(b.textContent ?? ""))!);
     await waitFor(() => expect(onDelete).toHaveBeenCalledWith("s1"));
+  });
+
+  it("o X do Excluir fecha sem apagar", async () => {
+    ui();
+    onDelete.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
+    await waitFor(() => expect(document.querySelector("dialog")).not.toBeNull());
+    fireEvent.click(document.querySelector('dialog [aria-label="Fechar"]')!);
+    await waitFor(() => expect(document.querySelector("dialog[open]")).toBeNull());
+    expect(onDelete).not.toHaveBeenCalled();
   });
 });
