@@ -4,7 +4,7 @@ import { apiUrl, getApiBaseUrl, parseApiResponse } from "@/lib/api";
 import { redirectToMetaConnect } from "@/lib/meta-connect-start";
 import { isAllowedOAuthPopupOrigin } from "@/lib/oauth-message-origin";
 import type { ChannelProvider, ChannelType } from "@/lib/prisma-enum-types";
-import { IconAt as AtSign, IconCheck as Check, IconChevronDown as ChevronDown, IconChevronLeft as ChevronLeft, IconCopy as Copy, IconExternalLink as ExternalLink, IconGlobe as Globe, IconLoader2 as Loader2, IconMail as Mail, IconMessageCircle as MessageCircle, IconQrcode as QrCode, IconShare2 as Share2, IconSparkles as Sparkles, IconWebhook as Webhook } from "@tabler/icons-react";
+import { IconAt as AtSign, IconBrandFacebook, IconBrandInstagram, IconBrandWhatsapp, IconWorld, IconCheck as Check, IconChevronDown as ChevronDown, IconChevronLeft as ChevronLeft, IconCopy as Copy, IconExternalLink as ExternalLink, IconGlobe as Globe, IconLoader2 as Loader2, IconMail as Mail, IconMessageCircle as MessageCircle, IconQrcode as QrCode, IconShare2 as Share2, IconSparkles as Sparkles, IconWebhook as Webhook } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 
 import type { ApiChannel } from "./types";
@@ -25,18 +25,89 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { useFacebookLogin } from "@/hooks/use-facebook-login";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
-import { ChannelChoiceListD4 } from "./channel-choice-d4";
-
-/** Cor do ícone na lista da nova interface (`.d4-cj-ch-ic[data-d4-channel]`). */
-const D4_CHANNEL: Record<string, string> = {
-  WHATSAPP: "whatsapp",
-  INSTAGRAM: "instagram",
-  FACEBOOK: "instagram",
-  EMAIL: "email",
-  WEBCHAT: "webchat",
-};
+import { D4Field, D4Input } from "@/components/crm/d4";
+import { ChannelChoiceListD4, type ChannelChoiceD4 } from "./channel-choice-d4";
+import { ChannelAccountD4, ChannelTeamPendingD4 } from "./channel-pending-d4";
 
 type Step = 1 | 2 | 3;
+
+type KindD4 = ChannelChoiceD4 & {
+  type: ChannelType;
+  provider: ChannelProvider;
+  /** Número, perfil, página ou site: o Bwipo descobre na conexão. */
+  account?: { label: string; hint: string };
+  /** Só o nome basta: a mesma janela cria o canal. Os outros seguem para a conexão. */
+  createsHere?: boolean;
+};
+
+/**
+ * Nova interface: um tipo por linha, com os dois WhatsApp separados (protótipo d4-s2.js, `CH_TYPES`).
+ * O Facebook não está no protótipo e fica porque o CRM já conecta. Sem o selo "Só gerentes":
+ * POST /api/channels e /api/channels/manual-cloud não olham o papel (só `withOrgContext`).
+ */
+const KINDS_D4: KindD4[] = [
+  {
+    value: "whatsapp-qr",
+    type: "WHATSAPP",
+    provider: "BAILEYS_MD",
+    label: "WhatsApp por QR Code",
+    description: "Conecta um número lendo o código no celular",
+    icon: <IconBrandWhatsapp />,
+    channel: "whatsapp",
+    account: { label: "Número com DDD", hint: "O Bwipo preenche sozinho quando você lê o código no celular." },
+    createsHere: true,
+  },
+  {
+    value: "whatsapp-api",
+    type: "WHATSAPP",
+    provider: "META_CLOUD_API",
+    label: "WhatsApp API oficial (Meta)",
+    description: "Para templates e envios em volume",
+    icon: <IconBrandWhatsapp />,
+    channel: "whatsapp",
+    account: { label: "Número com DDD", hint: "Vem da sua conta da Meta quando você conectar." },
+  },
+  {
+    value: "instagram",
+    type: "INSTAGRAM",
+    provider: "META_CLOUD_API",
+    label: "Instagram",
+    description: "Directs e respostas a stories",
+    icon: <IconBrandInstagram />,
+    channel: "instagram",
+    account: { label: "Perfil", hint: "Vem da sua conta do Instagram quando você conectar." },
+  },
+  {
+    value: "facebook",
+    type: "FACEBOOK",
+    provider: "META_CLOUD_API",
+    label: "Facebook",
+    description: "Mensagens da página no Messenger",
+    icon: <IconBrandFacebook />,
+    channel: "instagram",
+    account: { label: "Página", hint: "Você escolhe a página depois de entrar com o Facebook." },
+  },
+  {
+    value: "email",
+    type: "EMAIL",
+    provider: "META_CLOUD_API",
+    label: "E-mail",
+    description: "Uma caixa compartilhada da equipe",
+    icon: <Mail />,
+    channel: "email",
+  },
+  {
+    value: "webchat",
+    type: "WEBCHAT",
+    provider: "WEBCHAT",
+    label: "Webchat",
+    description: "Janela de conversa no seu site",
+    icon: <IconWorld />,
+    channel: "webchat",
+    account: { label: "Site", hint: "Você libera os sites e copia o código na próxima janela." },
+    createsHere: true,
+  },
+];
 
 const TYPES: {
   type: ChannelType;
@@ -576,6 +647,15 @@ export function CreateChannelDialog({
     }
   }
 
+  // Nova interface: já abre com o primeiro tipo marcado, como no protótipo.
+  if (d4 && open && step === 1 && channelType === null) {
+    setChannelType("WHATSAPP");
+    setProvider("BAILEYS_MD");
+  }
+  const d4Kind = d4
+    ? KINDS_D4.find((k) => k.type === channelType && (k.type !== "WHATSAPP" || k.provider === provider))
+    : undefined;
+
   const effectiveProvider = channelType
     ? providerForType(channelType, provider)
     : null;
@@ -595,7 +675,7 @@ export function CreateChannelDialog({
           className="gap-1"
           onClick={() => {
             if (step === 3) {
-              if (channelType === "WHATSAPP") setStep(2);
+              if (channelType === "WHATSAPP" && !d4) setStep(2);
               else setStep(1);
             } else if (step === 2) {
               setStep(1);
@@ -629,13 +709,19 @@ export function CreateChannelDialog({
         <Button type="button" variant="ghost" onClick={() => handleOpenChange(false)}>
           Cancelar
         </Button>
-        {step < 3 ? (
+        {step === 1 && d4Kind?.createsHere ? (
+          <Button type="button" onClick={() => void submit()} disabled={submitting}>
+            {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
+            Criar canal
+          </Button>
+        ) : step < 3 ? (
           <Button
             type="button"
             disabled={step === 1 ? !channelType : !canAdvanceFromStep2()}
             onClick={() => {
               if (step === 1 && channelType) {
-                if (channelType === "WHATSAPP") setStep(2);
+                if (d4) setError(null);
+                if (channelType === "WHATSAPP" && !d4) setStep(2);
                 else setStep(3);
               } else if (step === 2) {
                 setStep(3);
@@ -678,24 +764,33 @@ export function CreateChannelDialog({
     >
         <div className={cn("space-y-6", d4 && "d4-cj-chcfg")}>
             {step === 1 && d4 ? (
-              <ChannelChoiceListD4
-                legend="Tipo de canal"
-                name="d4-channel-type"
-                value={channelType}
-                options={TYPES.map(({ type, label, description, icon: Icon }) => ({
-                  value: type,
-                  label,
-                  description,
-                  icon: <Icon />,
-                  channel: D4_CHANNEL[type],
-                }))}
-                onChange={(next) => {
-                  const type = next as ChannelType;
-                  setChannelType(type);
-                  if (type === "WEBCHAT") setProvider("WEBCHAT");
-                  else if (type !== "WHATSAPP") setProvider("META_CLOUD_API");
-                }}
-              />
+              <>
+                <ChannelChoiceListD4
+                  legend="Tipo de canal"
+                  name="d4-channel-type"
+                  value={d4Kind?.value ?? null}
+                  options={KINDS_D4}
+                  onChange={(next) => {
+                    const kind = KINDS_D4.find((k) => k.value === next);
+                    if (!kind) return;
+                    setChannelType(kind.type);
+                    setProvider(kind.provider);
+                    setError(null);
+                  }}
+                />
+                <D4Field id="ch-name" label="Nome do canal" hint="É como a equipe vê o canal na Inbox.">
+                  <D4Input
+                    value={name}
+                    autoComplete="off"
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder={CHANNEL_NAME_PLACEHOLDER_D4[channelType ?? "WHATSAPP"]}
+                  />
+                </D4Field>
+                {d4Kind?.account ? (
+                  <ChannelAccountD4 id="ch-account-d4" label={d4Kind.account.label} hint={d4Kind.account.hint} />
+                ) : null}
+                <ChannelTeamPendingD4 id="ch-team-d4" />
+              </>
             ) : step === 1 ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 {TYPES.map(({ type, label, description, icon: Icon, cardClass }) => (
@@ -736,30 +831,7 @@ export function CreateChannelDialog({
               </div>
             ) : null}
 
-            {step === 2 && channelType === "WHATSAPP" && d4 ? (
-              <ChannelChoiceListD4
-                legend="Como conectar o WhatsApp"
-                name="d4-channel-provider"
-                value={provider}
-                options={[
-                  {
-                    value: "BAILEYS_MD",
-                    label: "WhatsApp por QR Code",
-                    description: "Qualquer número, lendo o código no celular. Sem templates nem verificação da Meta.",
-                    icon: <QrCode />,
-                    channel: "whatsapp",
-                  },
-                  {
-                    value: "META_CLOUD_API",
-                    label: "WhatsApp API oficial (Meta)",
-                    description: "Templates, selo de verificado e cobrança por conversa. Pede token e IDs do Meta Business.",
-                    icon: <MessageCircle />,
-                    channel: "whatsapp",
-                  },
-                ]}
-                onChange={(next) => setProvider(next as ChannelProvider)}
-              />
-            ) : step === 2 && channelType === "WHATSAPP" ? (
+            {step === 2 && channelType === "WHATSAPP" ? (
               <div className="grid gap-3">
                 <button
                   type="button"
@@ -833,7 +905,7 @@ export function CreateChannelDialog({
                         , {d4 ? "não" : "nao"} a de Configurações → Básico. 3. Criar canal.
                       </p>
                       <div className="space-y-2">
-                        <Label htmlFor="ch-ig-token">Access Token</Label>
+                        <Label htmlFor="ch-ig-token">{d4 ? "Token de acesso" : "Access Token"}</Label>
                         <Input
                           id="ch-ig-token"
                           type="password"
@@ -844,7 +916,7 @@ export function CreateChannelDialog({
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="ch-ig-uid">Instagram User ID</Label>
+                        <Label htmlFor="ch-ig-uid">{d4 ? "ID do usuário do Instagram" : "Instagram User ID"}</Label>
                         <Input
                           id="ch-ig-uid"
                           value={instagramUserId}
@@ -985,8 +1057,9 @@ export function CreateChannelDialog({
                             Conectar com a Meta
                           </p>
                           <p className="mt-1 text-xs text-[var(--text-muted)]">
-                            Obtenha credenciais automaticamente com login Meta.
-                            Token, Phone ID e WABA ID são configurados de forma segura.
+                            {d4
+                              ? "Entre com a sua conta da Meta. O Bwipo preenche o número e a conta sozinho."
+                              : "Obtenha credenciais automaticamente com login Meta. Token, Phone ID e WABA ID são configurados de forma segura."}
                           </p>
                           <Button
                             type="button"
@@ -1018,7 +1091,7 @@ export function CreateChannelDialog({
                         {showManualConfig ? (
                           <div className="space-y-3 rounded-lg border bg-[var(--glass-bg-overlay)] p-3">
                             <div className="space-y-2">
-                              <Label htmlFor="ch-token">Access Token</Label>
+                              <Label htmlFor="ch-token">{d4 ? "Token de acesso" : "Access Token"}</Label>
                               <Input
                                 id="ch-token"
                                 type="password"
@@ -1029,7 +1102,7 @@ export function CreateChannelDialog({
                               />
                             </div>
                             <div className="space-y-2">
-                              <Label htmlFor="ch-pnid">Phone Number ID</Label>
+                              <Label htmlFor="ch-pnid">{d4 ? "ID do número de telefone" : "Phone Number ID"}</Label>
                               <Input
                                 id="ch-pnid"
                                 value={phoneNumberId}
@@ -1039,7 +1112,7 @@ export function CreateChannelDialog({
                             </div>
                             <div className="space-y-2">
                               <Label htmlFor="ch-waba">
-                                Business Account ID (WABA)
+                                {d4 ? "ID da conta do WhatsApp Business" : "Business Account ID (WABA)"}
                               </Label>
                               <Input
                                 id="ch-waba"
@@ -1051,7 +1124,9 @@ export function CreateChannelDialog({
                               />
                             </div>
                             <p className="text-xs text-[var(--text-muted)]">
-                              O webhook é configurado automaticamente pelo CRM ao finalizar. Você não precisa mexer no painel Meta.
+                              {d4
+                                ? "O Bwipo liga o recebimento das mensagens sozinho. Você não precisa mexer no painel da Meta."
+                                : "O webhook é configurado automaticamente pelo CRM ao finalizar. Você não precisa mexer no painel Meta."}
                             </p>
                           </div>
                         ) : null}
@@ -1059,7 +1134,7 @@ export function CreateChannelDialog({
                     ) : (
                       <>
                         <div className="space-y-2">
-                          <Label htmlFor="ch-token">Access Token</Label>
+                          <Label htmlFor="ch-token">{d4 ? "Token de acesso" : "Access Token"}</Label>
                           <Input
                             id="ch-token"
                             type="password"
@@ -1070,7 +1145,7 @@ export function CreateChannelDialog({
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="ch-pnid">Phone Number ID</Label>
+                          <Label htmlFor="ch-pnid">{d4 ? "ID do número de telefone" : "Phone Number ID"}</Label>
                           <Input
                             id="ch-pnid"
                             value={phoneNumberId}
@@ -1080,7 +1155,7 @@ export function CreateChannelDialog({
                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="ch-waba">
-                            Business Account ID (WABA)
+                            {d4 ? "ID da conta do WhatsApp Business" : "Business Account ID (WABA)"}
                           </Label>
                           <Input
                             id="ch-waba"
@@ -1102,7 +1177,9 @@ export function CreateChannelDialog({
                           />
                         </div>
                         <p className="text-xs text-[var(--text-muted)]">
-                          O webhook é configurado automaticamente pelo CRM ao finalizar. Você não precisa mexer no painel Meta.
+                          {d4
+                                ? "O Bwipo liga o recebimento das mensagens sozinho. Você não precisa mexer no painel da Meta."
+                                : "O webhook é configurado automaticamente pelo CRM ao finalizar. Você não precisa mexer no painel Meta."}
                         </p>
                       </>
                     )}
