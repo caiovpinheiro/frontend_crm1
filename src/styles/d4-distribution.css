@@ -340,6 +340,8 @@
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--d-control); padding: 0 20px; border: 0; border-radius: var(--radius-pill); background: var(--d-field); color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button:hover { background: var(--d-field-hover); }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button[type="submit"] { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button[data-d4-variant="primary"] { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button[data-d4-variant="primary"]:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 90%, var(--foreground)); }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button[disabled] { opacity: 0.5; cursor: not-allowed; }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"] [role="switch"] { min-width: 44px; }

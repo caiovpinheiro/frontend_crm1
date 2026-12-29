@@ -134,7 +134,8 @@
    Painel 720 (r28); o fundo leva a cor da nota (protótipo: 8% da cor sobre --popover; aqui a cor do CRM é pastel,
    então entra mais forte, como no cartão). */
 .ui-d4 .d4-kn { --d4-k: var(--popover); width: min(720px, calc(100vw - 24px)); max-width: 720px; background: color-mix(in oklab, var(--d4-k) var(--d4-kn-mix, 45%), var(--popover)); }
-.ui-d4 .d4-kn .d4-kn-head { padding-right: 132px; background: transparent; }
+/* cabeçalho e rodapé ficam presos quando a nota rola: levam a mesma cor da janela para o texto não aparecer por trás */
+.ui-d4 .d4-kn .d4-kn-head { padding-right: 132px; background: color-mix(in oklab, var(--d4-k) var(--d4-kn-mix, 45%), var(--popover)); }
 .ui-d4 .d4-kn-ctx { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ui-d4 .d4-kn-ctx-t { display: grid; min-width: 0; }
 .ui-d4 .d4-kn-tile { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 13px; background: var(--d-selected); color: var(--primary-text); }
@@ -211,7 +212,7 @@
 .ui-d4 .d4-kn-by { display: flex; align-items: center; gap: 10px; min-height: var(--d-control); }
 .ui-d4 .d4-kn-by > span { display: grid; }
 .ui-d4 .d4-kn-by strong { font: 700 0.875rem/1.25rem var(--font-sans); }
-.ui-d4 .d4-kn .d4-kn-foot { justify-content: flex-start; flex-wrap: wrap; gap: 8px 12px; background: transparent; }
+.ui-d4 .d4-kn .d4-kn-foot { justify-content: flex-start; flex-wrap: wrap; gap: 8px 12px; background: color-mix(in oklab, var(--d4-k) var(--d4-kn-mix, 45%), var(--popover)); }
 .ui-d4 .d4-kn-gap { flex: 1; }
 /* As 10 cores do CRM (7 no protótipo) cabem na mesma linha de "Concluir". */
 @media (min-width: 761px) {

@@ -3904,6 +3904,8 @@
 /* contorno tracejado em volta do card (protótipo .dz-page[data-org] .dz-item) no lugar do traço cheio por dentro */
 .ui-d4 .d4-dz-orgmode [data-grid-cell], .ui-d4 .d4-dz-orgitem { outline: 2px dashed color-mix(in oklab, var(--primary) 45%, transparent); outline-offset: 4px; border-radius: var(--radius-card); }
 .ui-d4 .d4-dz-orgmode [data-grid-edit-outline] { display: none; }
+/* o item da grade corta o que passa dele; sem isto o contorno só aparecia nos cantos */
+.ui-d4 .d4-dz-orgmode .react-grid-layout > .react-grid-item { overflow: visible; }
 .ui-d4 .d4-dz-orgmode [data-grid-measure] { padding-top: 48px; }
 .ui-d4 .d4-dz-orgmode .d4-dz-orgbar, .ui-d4 .d4-dz-orgitem > .d4-dz-orgbar { top: 0; left: 0; max-width: 100%; }
 /* celular: a barra tem o lugar dela em cima do card, como no protótipo */
@@ -3918,7 +3920,7 @@
 @media (max-width: 760px) {
   .ui-d4 .d4-dz-head .d4-ph-find > .d4-dz-clock { grid-column: 1 / -1; }
   .ui-d4 .d4-dz-clock > .d4-dz-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; height: 44px; min-height: 0; padding: 4px; }
-  .ui-d4 .d4-dz-clock > .d4-dz-seg > .d4-seg-item { width: auto; height: 36px; min-height: 0; }
+  .ui-d4 .d4-dz-clock > .d4-dz-seg > .d4-seg-item { justify-content: center; width: auto; height: 36px; min-height: 0; }
 }
 
 /* Adicionar card (protótipo openAdd, .dz-cat / .dz-dyn, d4-dash.css 300-304) */
