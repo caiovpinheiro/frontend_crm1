@@ -613,7 +613,7 @@ export function MetaConfigPanel({ channel, onSaved, onCancel, details }: MetaCon
               Cancelar
             </Button>
           ) : null}
-          <Button type="button" disabled={saveMutation.isPending || !channelName.trim()} onClick={() => saveMutation.mutate()}>
+          <Button type="button" disabled={saveMutation.isPending} onClick={() => saveMutation.mutate()}>
             {saveMutation.isPending ? "Salvando…" : "Salvar"}
           </Button>
         </DialogFooter>

@@ -25,7 +25,7 @@ export function ChannelConfigTopD4({
 }) {
   return (
     <>
-      <D4Field id={id} label="Nome do canal" error={name.trim() ? undefined : "Dê um nome ao canal."}>
+      <D4Field id={id} label="Nome do canal">
         <D4Input value={name} autoComplete="off" onChange={(e) => onName(e.target.value)} />
       </D4Field>
       <ChannelTeamPendingD4 id={`${id}-team`} hint="Conversas novas deste canal entram na fila desta equipe." />
