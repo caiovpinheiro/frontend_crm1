@@ -3903,6 +3903,26 @@
   .ui-d4 .d4-dz-clock > .d4-dz-seg > .d4-seg-item { width: auto; height: 36px; min-height: 0; }
 }
 
+/* Adicionar card (protótipo openAdd, .dz-cat / .dz-dyn, d4-dash.css 300-304) */
+.ui-d4 .d4-dz-addseg { display: flex; width: 100%; margin-bottom: 16px; background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-dz-cat-t { margin: 0 0 8px; color: var(--muted-foreground); font: var(--d-type-label); }
+.ui-d4 .d4-dz-cat { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-dz-cat-i { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; background: transparent; color: var(--foreground); font: var(--d-type-body); text-align: left; cursor: pointer; }
+.ui-d4 .d4-dz-cat-i > svg { flex: none; width: 20px; height: 20px; }
+.ui-d4 .d4-dz-cat-i > svg.d4-dz-cat-plus { width: 16px; height: 16px; }
+.ui-d4 .d4-dz-cat-i > span:first-of-type { flex: 1; min-width: 0; }
+.ui-d4 .d4-dz-cat-i:hover:not(:disabled) { background: var(--d-field); }
+.ui-d4 .d4-dz-cat-i:disabled { color: var(--muted-foreground); cursor: default; }
+.ui-d4 .d4-dz-cat-i:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-dz-dyn { display: grid; gap: 16px; }
+.ui-d4 .d4-dz-dyn .d4-dz-addseg { margin-bottom: 0; }
+.ui-d4 .d4-dz-dyn .d4-dz-chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; }
+.ui-d4 .d4-dz-dyn .d4-dz-chip > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-dz-chip[aria-checked="true"] { border-color: transparent; background: var(--d-tile); color: var(--d-tile-fg); font-weight: 600; }
+.ui-d4 .d4-dz-dyn-go { justify-self: start; }
+.ui-d4 .d4-dz-dyn-go:disabled { opacity: 0.5; }
+@media (max-width: 760px) { .ui-d4 .d4-dz-dyn-go { justify-self: stretch; min-height: 48px; } }
+
 /* Dashboard: a área que rola vai até as bordas da tela, para não cortar a sombra e o contorno dos cards */
 .ui-d4 .d4-dz-main > .d4-dz-scroller { margin-inline: -12px -24px; padding-inline: 12px 24px; }
 .ui-d4 .d4-dz-flow > div > [data-grid-cell] { overflow: visible; }
