@@ -2344,9 +2344,11 @@ export function ContactFormDialog({
       title={isEdit ? "Editar contato" : "Novo contato"}
       description={isEdit ? name || contact?.name : d4 ? "Só o nome é obrigatório." : "Cadastre um contato e vincule empresa e tags."}
       icon={
-        <FormDialogIcon>
-          {isEdit ? <Pencil className="size-4" /> : <UserPlus className="size-4" />}
-        </FormDialogIcon>
+        d4 && !isEdit ? undefined : (
+          <FormDialogIcon>
+            {isEdit ? <Pencil className="size-4" /> : <UserPlus className="size-4" />}
+          </FormDialogIcon>
+        )
       }
       size="md"
       busy={pending}

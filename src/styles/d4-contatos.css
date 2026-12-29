@@ -55,7 +55,7 @@
   .ui-d4 .d4-cf-2 { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-cf-newtag .d4-btn { min-height: 44px; }
 }
-.ui-d4 .d4-cf-3 { display: grid; grid-template-columns: 1fr 1.4fr 0.7fr; gap: 16px; align-items: start; min-width: 0; }
+.ui-d4 .d4-cf-3 { display: grid; grid-template-columns: 1.2fr 0.7fr 1.3fr; gap: 16px; align-items: start; min-width: 0; }
 @media (max-width: 760px) { .ui-d4 .d4-cf-3 { grid-template-columns: minmax(0, 1fr); } }
 .ui-d4 .d4-pending { display: flex; flex-wrap: wrap; gap: 8px; opacity: 0.5; pointer-events: none; cursor: not-allowed; }
 .ui-d4 .d4-fp-card .d4-fld-ctl:disabled { opacity: 0.5; cursor: not-allowed; }

@@ -1504,13 +1504,15 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
       dirty={d4 && open && !!(name || cnpj || phone || email || cep || city || uf || address || industry)}
       description={d4 ? "Digite o CNPJ para preencher os dados ou cadastre à mão." : "Cadastre uma empresa no CRM."}
       icon={
-        <FormDialogIcon>
-          <FormDialogGlyphPlus>
-            <Building2 className="size-4" />
-          </FormDialogGlyphPlus>
-        </FormDialogIcon>
+        d4 ? undefined : (
+          <FormDialogIcon>
+            <FormDialogGlyphPlus>
+              <Building2 className="size-4" />
+            </FormDialogGlyphPlus>
+          </FormDialogIcon>
+        )
       }
-      size="lg"
+      size={d4 ? "md" : "lg"}
       footer={
         <>
           <ButtonGlass variant="glass" size="sm" type="button" onClick={() => onOpenChange(false)} className={formDialogCancelClass}>Cancelar</ButtonGlass>
@@ -1537,17 +1539,21 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
           <D4Field label="Nome fantasia" optional hint={<D4PendingBadge title="O nome fantasia ainda não é guardado." />}>
             <D4Input disabled placeholder="Como a empresa é conhecida" />
           </D4Field>
+          {/* Ordem do protótipo; depois do Site vêm os campos que só o CRM tem. */}
           <div className="d4-cf-2">
             <D4Field label="Segmento" optional>
               <D4Input value={industry} onChange={(e) => setIndustry(e.target.value)} placeholder="Ex.: Varejo alimentar" autoComplete="off" />
             </D4Field>
-            <D4Field label="Telefone" optional>
-              <D4Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 3333-4444" autoComplete="off" />
-            </D4Field>
-          </div>
-          <div className="d4-cf-2">
             <D4Field label="Porte (funcionários)" hint={<D4PendingBadge title="O porte da empresa ainda não é guardado." />}>
               <D4Select aria-label="Porte (funcionários)" disabled options={[{ value: "", label: "Não informado" }]} value="" />
+            </D4Field>
+          </div>
+          <div className="d4-cf-3">
+            <D4Field label="Cidade" optional>
+              <D4Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="São Paulo" autoComplete="off" />
+            </D4Field>
+            <D4Field label="Estado" optional>
+              <D4Input value={uf} onChange={(e) => setUf(e.target.value)} placeholder="UF" autoComplete="off" />
             </D4Field>
             <D4Field label="Responsável" hint={<D4PendingBadge title="O responsável pela empresa ainda não é guardado." />}>
               <D4Select aria-label="Responsável" disabled options={[{ value: "", label: "Sem responsável" }]} value="" />
@@ -1556,20 +1562,17 @@ export function CreateCompanyDialog({ open, onOpenChange }: { open: boolean; onO
           <D4Field label="Site" optional hint={<D4PendingBadge title="O site da empresa ainda não é guardado." />}>
             <D4Input disabled placeholder="empresa.com.br" />
           </D4Field>
-          <D4Field label="E-mail" optional>
-            <D4Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="contato@empresa.com" autoComplete="off" />
-          </D4Field>
-          <div className="d4-cf-3">
-            <D4Field label="CEP" optional>
-              <D4Input value={cep} onChange={(e) => setCep(e.target.value)} placeholder="00000-000" autoComplete="off" />
+          <div className="d4-cf-2">
+            <D4Field label="Telefone" optional>
+              <D4Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(11) 3333-4444" autoComplete="off" />
             </D4Field>
-            <D4Field label="Cidade" optional>
-              <D4Input value={city} onChange={(e) => setCity(e.target.value)} placeholder="São Paulo" autoComplete="off" />
-            </D4Field>
-            <D4Field label="Estado" optional>
-              <D4Input value={uf} onChange={(e) => setUf(e.target.value)} placeholder="UF" autoComplete="off" />
+            <D4Field label="E-mail" optional>
+              <D4Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="contato@empresa.com" autoComplete="off" />
             </D4Field>
           </div>
+          <D4Field label="CEP" optional>
+            <D4Input value={cep} onChange={(e) => setCep(e.target.value)} placeholder="00000-000" autoComplete="off" />
+          </D4Field>
           <D4Field label="Endereço da empresa" optional>
             <D4Input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Rua, número, complemento" autoComplete="off" />
           </D4Field>
