@@ -70,7 +70,7 @@ export function D4QrItem({
   keepFocus?: boolean;
   disabled?: boolean;
   busy?: boolean;
-  /** Sem endereço, o lápis fica desligado com `editHint`. */
+  /** Sem endereço, o lápis fica desligado com `editHint`; sem os dois, não há lápis. */
   editHref?: string;
   editHint?: string;
   onEditNavigate?: () => void;
@@ -94,17 +94,19 @@ export function D4QrItem({
           <span className="d4-qr-body">{body}</span>
         </button>
       </div>
-      <div role="gridcell">
-        {editHref ? (
-          <Link href={editHref} className="d4-qr-edit" aria-label={`Editar ${shortcut}`} onClick={onEditNavigate}>
-            <IconPencil aria-hidden />
-          </Link>
-        ) : (
-          <button type="button" className="d4-qr-edit" aria-label={`Editar ${shortcut}`} aria-disabled="true" title={editHint}>
-            <IconPencil aria-hidden />
-          </button>
-        )}
-      </div>
+      {editHref || editHint ? (
+        <div role="gridcell">
+          {editHref ? (
+            <Link href={editHref} className="d4-qr-edit" aria-label={`Editar ${shortcut}`} onClick={onEditNavigate}>
+              <IconPencil aria-hidden />
+            </Link>
+          ) : (
+            <button type="button" className="d4-qr-edit" aria-label={`Editar ${shortcut}`} aria-disabled="true" title={editHint}>
+              <IconPencil aria-hidden />
+            </button>
+          )}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -125,8 +127,8 @@ export function RespostasRapidasD4<T extends Item>({
   canManage,
   onPick,
   onOpenWhatsappTemplates,
-  newHref = NEW_HREF,
-  editHrefOf = editHref,
+  insertOnly = false,
+  filters,
 }: {
   open: boolean;
   onClose: () => void;
@@ -140,12 +142,13 @@ export function RespostasRapidasD4<T extends Item>({
   contactName: string | null;
   preview: (item: T) => string;
   pendingId: string | null;
-  canManage: boolean;
+  canManage?: boolean;
   onPick: (item: T) => void;
   onOpenWhatsappTemplates?: () => void;
-  /** Onde se cria e se edita o que a lista mostra. Padrão: Modelos internos. */
-  newHref?: string;
-  editHrefOf?: (id: string) => string;
+  /** Só escolher e inserir (raio do campo de mensagem): sem criar, editar nem templates. */
+  insertOnly?: boolean;
+  /** Filtro entre a busca e a lista (grupos do raio). */
+  filters?: React.ReactNode;
 }) {
   const [idx, setIdx] = React.useState(0);
   const listRef = React.useRef<HTMLDivElement>(null);
@@ -193,8 +196,8 @@ export function RespostasRapidasD4<T extends Item>({
 
   const novaHint = "Só gestores criam modelos";
   const newButton = (label: string, small = false) =>
-    canManage ? (
-      <Link href={newHref} className="d4-qr-btn" data-d4-qr={small ? "sm" : "secondary"} onClick={onClose}>
+    insertOnly ? null : canManage ? (
+      <Link href={NEW_HREF} className="d4-qr-btn" data-d4-qr={small ? "sm" : "secondary"} onClick={onClose}>
         <IconPlus aria-hidden />
         {label}
       </Link>
@@ -248,7 +251,7 @@ export function RespostasRapidasD4<T extends Item>({
           kind="empty"
           icon={IconBolt}
           title="Nenhuma resposta rápida ainda"
-          text="Salve as frases que você mais repete e insira com um atalho."
+          text={insertOnly ? "Crie em Configurações, Respostas rápidas." : "Salve as frases que você mais repete e insira com um atalho."}
           actions={newButton("Criar a primeira", true)}
         />
       </div>
@@ -258,7 +261,7 @@ export function RespostasRapidasD4<T extends Item>({
       <div className="d4-qr-none-li">
         <p className="d4-qr-none">
           <IconSearch aria-hidden />
-          Nenhuma resposta para “{query}”.
+          {query.trim() ? <>Nenhuma resposta para “{query}”.</> : "Nenhuma resposta neste grupo."}
         </p>
         {newButton("Criar resposta com este atalho", true)}
       </div>
@@ -278,8 +281,8 @@ export function RespostasRapidasD4<T extends Item>({
           disabled={Boolean(pendingId)}
           busy={busy}
           onPick={() => onPick(t)}
-          editHref={canManage ? editHrefOf(t.id) : undefined}
-          editHint="Só gestores editam modelos"
+          editHref={canManage && !insertOnly ? editHref(t.id) : undefined}
+          editHint={insertOnly ? undefined : "Só gestores editam modelos"}
           onEditNavigate={onClose}
         />
       );
@@ -294,10 +297,12 @@ export function RespostasRapidasD4<T extends Item>({
       description={description}
       maxHeight={666}
       footer={
-        <>
-          {waButton}
-          {newButton("Nova resposta")}
-        </>
+        insertOnly ? undefined : (
+          <>
+            {waButton}
+            {newButton("Nova resposta")}
+          </>
+        )
       }
     >
       <div className="d4-qr">
@@ -315,6 +320,7 @@ export function RespostasRapidasD4<T extends Item>({
           activeId={active ? optionId(active) : undefined}
           onKeyDown={onKeyDown}
         />
+        {filters}
         <div
           ref={listRef}
           className="d4-qr-list"

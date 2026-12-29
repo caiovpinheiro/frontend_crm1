@@ -4,10 +4,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/hooks/use-user-role", () => ({ useUserRole: () => ({ isManagerUp: true }) }));
-vi.mock("../template-picker-popover", () => ({
-  WhatsappTemplatePickerModal: ({ open }: { open: boolean }) => (open ? <p>janela de templates</p> : null),
-}));
 vi.mock("@/features/inbox-v2/api", () => ({}));
 
 import { QuickReplyButtonD4 } from "../quick-reply-button-d4";
@@ -33,20 +29,20 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function setup(whatsapp = true) {
+function setup() {
   document.documentElement.classList.add("ui-d4");
-  const fetchMock = vi.fn(async () => new Response(JSON.stringify(ROWS), { status: 200 }));
+  const fetchMock = vi.fn(
+    async (url: string) => new Response(JSON.stringify(String(url).endsWith("/groups") ? [{ id: "g", name: "Vendas", order: 0 }] : ROWS), { status: 200 }),
+  );
   vi.stubGlobal("fetch", fetchMock);
   const onSend = vi.fn();
   const onOpenChange = vi.fn();
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <QuickReplyButtonD4
-        conversationId="c1"
         contactName="Ana Costa"
         onSend={onSend}
         onOpenChange={onOpenChange}
-        onPickTemplate={whatsapp ? vi.fn() : undefined}
       />
     </QueryClientProvider>,
   );
@@ -61,7 +57,7 @@ describe("Respostas rápidas pelo raio (D4)", () => {
     openWindow();
     expect(onOpenChange).toHaveBeenLastCalledWith(true);
     fireEvent.click((await screen.findByText("Saudação")).closest("button")!);
-    expect(fetchMock.mock.calls.map((c) => (c as unknown[])[0])).toEqual(["/api/settings/quick-replies"]);
+    expect(fetchMock.mock.calls.map((c) => c[0]).sort()).toEqual(["/api/settings/quick-replies", "/api/settings/quick-replies/groups"]);
     expect(onSend).toHaveBeenCalledExactlyOnceWith({
       id: "q1",
       title: "Saudação",
@@ -72,25 +68,28 @@ describe("Respostas rápidas pelo raio (D4)", () => {
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
   });
 
-  it("sem texto não entra na lista; a busca acha pelo grupo; criar e editar vão para Respostas rápidas", async () => {
+  it("sem texto não entra na lista; o filtro por grupo e a busca funcionam juntos", async () => {
     setup();
     openWindow();
     await screen.findByText("Saudação");
     expect(screen.queryByText("Vazia")).toBeNull();
-    fireEvent.change(screen.getByRole("combobox", { hidden: true }), { target: { value: "vendas" } });
-    expect(screen.getAllByRole("row", { hidden: true })).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "Editar /saudacao", hidden: true }).getAttribute("href")).toBe(
-      "/settings/quick-replies?edit=q1",
-    );
-    expect(screen.getByRole("link", { name: "Nova resposta", hidden: true }).getAttribute("href")).toBe(
-      "/settings/quick-replies?new=1",
-    );
+    const rows = () => screen.queryAllByRole("row", { hidden: true });
+    const chip = (name: string) => screen.getByRole("button", { name, hidden: true });
+    expect(rows()).toHaveLength(2);
+    fireEvent.click(chip("Sem grupo"));
+    expect(rows()).toHaveLength(1);
+    expect(screen.queryByText("Saudação")).toBeNull();
+    fireEvent.change(screen.getByRole("combobox", { hidden: true }), { target: { value: "olá" } });
+    expect(rows()).toHaveLength(0);
+    fireEvent.click(chip("Todas"));
+    expect(rows()).toHaveLength(1);
   });
 
-  it("Templates do WhatsApp abre a janela de templates da conversa", async () => {
+  it("só escolhe: sem criar, editar nem templates", async () => {
     setup();
     openWindow();
-    fireEvent.click(await screen.findByRole("button", { name: "Templates do WhatsApp", hidden: true }));
-    expect(screen.getByText("janela de templates")).toBeTruthy();
+    await screen.findByText("Saudação");
+    expect(screen.queryAllByRole("link", { hidden: true })).toEqual([]);
+    expect(screen.queryByRole("button", { name: /Editar|Nova resposta|Templates/, hidden: true })).toBeNull();
   });
 });

@@ -4,6 +4,9 @@
 .ui-d4 .d4-qr > * { flex: none; }
 /* controles dentro do dialog em fundo de campo, sem sombra (protótipo dialog.dlg: --ctl-bg: var(--d-field)) */
 .ui-d4 .d4-qr .d4-search { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-qr-groups { display: flex; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
+.ui-d4 .d4-qr-groups > .d4-chip { flex: none; background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-qr-groups > .d4-chip[aria-pressed="true"] { background: var(--d-selected); }
 .ui-d4 .d4-qr-list { display: flex; flex-direction: column; gap: 6px; max-height: min(360px, 44dvh); margin: 0; padding: 2px; overflow: auto; list-style: none; }
 .ui-d4 .d4-qr-item { display: flex; align-items: center; gap: 4px; padding-right: 8px; border-radius: 12px; flex: none; }
 .ui-d4 .d4-qr-cell { display: flex; flex: 1; min-width: 0; }

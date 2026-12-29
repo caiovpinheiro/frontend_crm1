@@ -10,7 +10,6 @@
  * - "Importar respostas padrão" (só no CRM) fica no ⋯ do cartão.
  */
 import * as React from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { IconBolt, IconDots, IconDownload, IconPaperclip, IconPencil, IconPlus, IconSearch, IconTrash, IconX } from "@tabler/icons-react";
 import { toast } from "sonner";
@@ -90,29 +89,6 @@ export function QuickRepliesD4() {
     [replies, q],
   );
   const n = replies.length;
-
-  // `?new=1` abre a janela vazia; `?edit=<id>` (lápis da janela da conversa) abre a resposta. Depois o parâmetro sai.
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const askNew = searchParams.get("new") === "1";
-  const askEdit = searchParams.get("edit");
-  React.useEffect(() => {
-    if (!askNew && (!askEdit || isLoading)) return;
-    queueMicrotask(() => {
-      if (askNew) setEditing("new");
-      else {
-        const row = replies.find((r) => r.id === askEdit);
-        if (row) setEditing(row);
-        else if (!isError) toast.error("Resposta não encontrada.");
-      }
-      const sp = new URLSearchParams(searchParams.toString());
-      sp.delete("new");
-      sp.delete("edit");
-      const qs = sp.toString();
-      router.replace(qs ? `${pathname}?${qs}` : pathname);
-    });
-  }, [askNew, askEdit, isLoading, isError, replies, router, pathname, searchParams]);
 
   const newBtn = (
     <button type="button" className="d4-btn d4-btn-primary" onClick={() => setEditing("new")}>

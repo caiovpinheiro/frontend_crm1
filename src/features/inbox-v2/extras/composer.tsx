@@ -998,8 +998,6 @@ export function Composer({
             />
             <QuickReplyButtonD4
               disabled={busy}
-              conversationId={conversationId}
-              channelId={selectedChannelId ?? conversationChannelId ?? null}
               contactName={templateContext?.contact?.name ?? contactName ?? null}
               onSend={insertQuickReply}
               onOpenChange={(next) => {
@@ -1008,9 +1006,6 @@ export function Composer({
                   setNoteMode(false);
                 }
               }}
-              onPickTemplate={
-                whatsappFeatures ? (tpl) => setPendingTemplate(whatsappTemplateToPending(tpl)) : undefined
-              }
             />
             <ComposerMenu
               conversationId={conversationId}
