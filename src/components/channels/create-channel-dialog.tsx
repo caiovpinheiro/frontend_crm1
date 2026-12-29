@@ -197,6 +197,8 @@ export function CreateChannelDialog({
   const [instagramUserId, setInstagramUserId] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Nova interface: falta o nome; o aviso fica no próprio campo. */
+  const [nameMissing, setNameMissing] = useState(false);
   const [showManualConfig, setShowManualConfig] = useState(false);
   const [showIgCrmLogin, setShowIgCrmLogin] = useState(false);
   // Webhook opcional para clientes que preferem usar o proprio App Meta:
@@ -258,6 +260,7 @@ export function CreateChannelDialog({
     setBusinessAccountId("");
     setInstagramUserId("");
     setError(null);
+    setNameMissing(false);
     setSubmitting(false);
     setShowManualConfig(false);
     setShowIgCrmLogin(false);
@@ -500,6 +503,12 @@ export function CreateChannelDialog({
   }
 
   async function submit() {
+    if (d4 && step === 1 && !name.trim()) {
+      setError(null);
+      setNameMissing(true);
+      document.getElementById("ch-name")?.focus();
+      return;
+    }
     if (!channelType || !name.trim()) {
       setError("Preencha o nome do canal.");
       return;
@@ -778,11 +787,19 @@ export function CreateChannelDialog({
                     setError(null);
                   }}
                 />
-                <D4Field id="ch-name" label="Nome do canal" hint="É como a equipe vê o canal na Inbox.">
+                <D4Field
+                  id="ch-name"
+                  label="Nome do canal"
+                  hint="É como a equipe vê o canal na Inbox."
+                  error={nameMissing ? "Dê um nome ao canal." : undefined}
+                >
                   <D4Input
                     value={name}
                     autoComplete="off"
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      setNameMissing(false);
+                    }}
                     placeholder={CHANNEL_NAME_PLACEHOLDER_D4[channelType ?? "WHATSAPP"]}
                   />
                 </D4Field>

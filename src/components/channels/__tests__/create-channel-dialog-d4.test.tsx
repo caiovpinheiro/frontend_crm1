@@ -98,6 +98,20 @@ it("API oficial à mão usa a mesma rota e o mesmo corpo", async () => {
   expect(posts[0]).toEqual({ url: "/api/channels/manual-cloud", body: { name: "Oficial", accessToken: "tk", phoneNumberId: "1", wabaId: "2" } });
 });
 
+it("sem nome: o erro fica no campo Nome, com o foco nele, e nada é chamado", () => {
+  setup();
+  typeName("   ");
+  fireEvent.click(btn("Criar canal"));
+  const field = screen.getByLabelText("Nome do canal") as HTMLInputElement;
+  expect(field.getAttribute("aria-invalid")).toBe("true");
+  const said = (field.getAttribute("aria-describedby") ?? "").split(" ").map((id) => document.getElementById(id)?.textContent).join(" ");
+  expect(said).toContain("Dê um nome ao canal.");
+  expect(document.activeElement).toBe(field);
+  expect(posts).toEqual([]);
+  typeName("Vendas");
+  expect(screen.queryByText("Dê um nome ao canal.")).toBeNull();
+});
+
 it("clássica: três passos, sem nada marcado", () => {
   h.d4 = false;
   setup();
