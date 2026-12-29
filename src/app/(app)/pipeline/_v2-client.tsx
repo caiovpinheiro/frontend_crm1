@@ -1800,6 +1800,7 @@ export default function KanbanV2ClientPage({
                     pipelineId={pipelineId}
                     statusFilter={status}
                     pinnedNote={pinnedNote}
+                    dealTitle={dealDetail?.title}
                   />
                 ),
                 timeline: <DealTimelineTab dealId={activeDealId} />,

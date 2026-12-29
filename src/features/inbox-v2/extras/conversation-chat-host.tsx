@@ -147,6 +147,8 @@ export interface ConversationChatHostProps {
   d4MenuLead?: (close: () => void) => ReactNode;
   /** D4: texto ao lado do canal, no lugar do Nº (Flow: título do negócio, protótipo `.ix-who`). */
   d4HeadContext?: string | null;
+  /** D4: título do negócio na aba Notas ("em <negócio>"), quando a tela já o tem. */
+  dealTitle?: string | null;
   /** D4: canal ao lado do nome, na mesma linha e sem o Nº (página do negócio, protótipo `.b-dconv-who`). */
   d4HeadInline?: boolean;
   /** D4: botão Voltar no cabeçalho (Flow no celular, protótipo `.b-fl-back`). */
@@ -220,6 +222,7 @@ export function ConversationChatHost({
   d4HeaderTrailingSlot,
   d4MenuLead,
   d4HeadContext,
+  dealTitle,
   d4HeadInline = false,
   d4OnBack,
   floatingCallSlot,
@@ -833,6 +836,7 @@ export function ConversationChatHost({
               dealId={dealId}
               pipelineId={pipelineId}
               pinnedNote={effectivePinnedNote}
+              dealTitle={dealTitle}
             />
           ) : undefined
         }

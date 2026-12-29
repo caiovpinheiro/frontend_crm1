@@ -21,7 +21,7 @@ function setup(rows: unknown[], ok = true) {
   vi.stubGlobal("fetch", fetchMock);
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <DealNotesTab dealId="d1" />
+      <DealNotesTab dealId="d1" dealTitle="Plano Pro" />
     </QueryClientProvider>,
   );
   return fetchMock;
@@ -50,6 +50,12 @@ describe("aba Notas (D4)", () => {
       expect((screen.getByRole("button", { name }) as HTMLButtonElement).disabled).toBe(true);
     }
     expect((screen.getByRole("checkbox", { name: "Só eu vejo" }) as HTMLInputElement).disabled).toBe(true);
+  });
+
+  it("em <negócio> só nas notas deste negócio, não nas do contato", async () => {
+    setup([{ ...NOTE, dealId: "d1" }, { ...NOTE, id: "n2", dealId: null }, { ...NOTE, id: "n3", dealId: "d2" }]);
+    expect((await screen.findAllByText("Pediu desconto")).length).toBe(3);
+    expect(screen.getAllByText(/ · em Plano Pro$/).length).toBe(1);
   });
 
   it("erro ao carregar não vira lista vazia", async () => {

@@ -981,6 +981,7 @@ export default function InboxV2ClientPage({
       dealId={firstDealId}
       notes={dealNotes}
       pipelineId={firstDealPipelineId}
+      dealTitle={firstDeal?.title}
     />
   ) : (
     <NoDealTab message="Vincule um negocio a este contato para registrar notas." />

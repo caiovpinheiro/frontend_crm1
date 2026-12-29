@@ -36,6 +36,7 @@ interface DealNote {
   id: string;
   content: string;
   createdAt: string;
+  dealId?: string | null;
   user: { id: string; name: string; email?: string | null };
 }
 
@@ -48,6 +49,8 @@ interface DealNotesTabProps {
   statusFilter?: unknown;
   /** Nota fixada da conversa vinculada ao deal, se existir. */
   pinnedNote?: PinnedNote | null;
+  /** Nova interface: título do negócio, quando a tela já o tem ("há 2 h · em …"). */
+  dealTitle?: string | null;
 }
 
 const dealNotesKey = (dealId: string) => ["deal-notes", dealId] as const;
@@ -67,7 +70,7 @@ function formatDateTime(iso: string): string {
   }
 }
 
-export function DealNotesTab({ dealId, pinnedNote }: DealNotesTabProps) {
+export function DealNotesTab({ dealId, pinnedNote, dealTitle }: DealNotesTabProps) {
   const queryClient = useQueryClient();
   const d4 = useUiD4Active();
   const [draft, setDraft] = useState("");
@@ -121,6 +124,8 @@ export function DealNotesTab({ dealId, pinnedNote }: DealNotesTabProps) {
     return (
       <DealNotesD4
         notes={notes}
+        dealId={dealId}
+        dealTitle={dealTitle}
         pinnedNote={pinnedNote}
         isLoading={isLoading}
         isError={isError}

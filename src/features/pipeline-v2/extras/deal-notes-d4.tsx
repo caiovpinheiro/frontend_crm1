@@ -53,7 +53,7 @@ function NoteCard({
         {who ? <D4Avatar name={who} size="sm" srLabel={false} /> : null}
         <div className="d4-dnote-who">
           <strong>{who ?? "Autor não informado"}</strong>
-          {time ? <span>{time}</span> : null}
+          {time ? <span title={time}>{time}</span> : null}
         </div>
         {pinned ? (
           <D4Badge tone="warning" icon={<IconPinned aria-hidden />}>
@@ -83,6 +83,8 @@ function NoteCard({
 
 export function DealNotesD4({
   notes,
+  dealId,
+  dealTitle,
   pinnedNote,
   isLoading,
   isError,
@@ -92,7 +94,10 @@ export function DealNotesD4({
   onSubmit,
   saving,
 }: {
-  notes: { id: string; content: string; createdAt: string; user: { name: string } | null }[];
+  notes: { id: string; content: string; createdAt: string; dealId?: string | null; user: { name: string } | null }[];
+  dealId?: string;
+  /** A lista traz também notas do contato: "em <negócio>" só nas que são deste negócio. */
+  dealTitle?: string | null;
   pinnedNote?: { content: string; senderName?: string | null; time?: string | null } | null;
   isLoading: boolean;
   isError: boolean;
@@ -170,7 +175,9 @@ export function DealNotesD4({
           <NoteCard
             key={n.id}
             who={n.user?.name ?? null}
-            time={noteTimeD4(n.createdAt)}
+            time={[noteTimeD4(n.createdAt), dealTitle && n.dealId && n.dealId === dealId ? `em ${dealTitle}` : ""]
+              .filter(Boolean)
+              .join(" · ")}
             content={n.content}
             actions
             pendingBadge={i === 0}

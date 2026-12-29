@@ -1157,6 +1157,7 @@ export function SalesHubView({
               onResolved={handleConversationResolved}
               searchControlRef={chatSearchRef}
               d4OnBack={d4 ? handleDeselectDeal : undefined}
+              dealTitle={activeDeal?.title}
               d4HeadContext={d4 ? (activeDeal?.title ?? detailDeal?.name ?? null) : null}
               d4MenuLead={
                 // D4: "Ocultar eventos" já está no ⋯ (mesmo hook); aqui só "Conversas do contato".
