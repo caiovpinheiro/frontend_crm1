@@ -3,6 +3,7 @@ import Link from "next/link";
 import { IconActivity as Activity, IconBuilding as Building2, IconCreditCard as CreditCard, IconLayoutDashboard as LayoutDashboard, IconShieldCheck as ShieldCheck } from "@tabler/icons-react";
 
 import { auth } from "@/lib/auth-public";
+import { AdminFrame } from "./_d4/admin-d4";
 
 /**
  * Layout do painel admin EduIT. Gated a super-admins — o middleware ja
@@ -23,8 +24,10 @@ export default async function AdminLayout({
     redirect("/");
   }
 
+  // Nova interface: a moldura D4 vem do AdminFrame; na clássica ele devolve este cabeçalho e o <main> iguais.
   return (
-    <div className="flex min-h-screen flex-col">
+    <AdminFrame
+      classicHeader={
       <header className="glass-overlay sticky top-0 z-40 rounded-none border-x-0 border-t-0">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
@@ -75,9 +78,9 @@ export default async function AdminLayout({
           </nav>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-        {children}
-      </main>
-    </div>
+      }
+    >
+      {children}
+    </AdminFrame>
   );
 }

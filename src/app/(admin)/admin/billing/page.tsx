@@ -4,16 +4,20 @@ import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { apiServerGet } from "@/lib/api-server";
 
+import { AdminD4Switch } from "../../_d4/admin-d4";
+import { BillingD4 } from "./billing-d4";
+import { formatNumber, formatUsage, pct } from "./billing-format";
+
 export const dynamic = "force-dynamic";
 
-type MeterDescriptor = { key: string; label?: string };
-type PlanDescriptor = {
+export type MeterDescriptor = { key: string; label?: string };
+export type PlanDescriptor = {
   key: string;
   name: string;
   priceUsd: number;
   limits: Record<string, number | null>;
 };
-type OrgRow = {
+export type OrgRow = {
   id: string;
   name: string;
   slug: string;
@@ -31,7 +35,7 @@ type OrgRow = {
   limits: Record<string, number | null>;
   overLimit: Record<string, boolean>;
 };
-type BillingResponse = {
+export type BillingResponse = {
   organizations: OrgRow[];
   totals: {
     mrrUsd: number;
@@ -54,27 +58,6 @@ const STATUS_BADGE: Record<
   CANCELED: { label: "Cancelada", variant: "secondary" },
 };
 
-function formatBytes(n: number): string {
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 ** 2) return `${(n / 1024).toFixed(1)} KB`;
-  if (n < 1024 ** 3) return `${(n / 1024 ** 2).toFixed(1)} MB`;
-  return `${(n / 1024 ** 3).toFixed(2)} GB`;
-}
-
-function formatNumber(n: number): string {
-  return new Intl.NumberFormat("pt-BR").format(n);
-}
-
-function formatUsage(meterKey: string, value: number): string {
-  if (meterKey === "storage_bytes") return formatBytes(value);
-  return formatNumber(value);
-}
-
-function pct(used: number, limit: number | null): number | null {
-  if (limit === null || limit === 0) return null;
-  return Math.min(100, Math.round((used / limit) * 100));
-}
-
 export default async function AdminBillingPage() {
   /**
    * No frontend separado todos os dados de billing vivem no backend.
@@ -86,6 +69,7 @@ export default async function AdminBillingPage() {
 
   if (!data) {
     return (
+      <AdminD4Switch d4={<BillingD4 data={null} />}>
       <div className="flex flex-col gap-6">
         <PageHeader
           icon={<CreditCard />}
@@ -97,6 +81,7 @@ export default async function AdminBillingPage() {
           Sem permissão ou backend indisponível.
         </div>
       </div>
+      </AdminD4Switch>
     );
   }
 
@@ -107,6 +92,7 @@ export default async function AdminBillingPage() {
   ).length;
 
   return (
+    <AdminD4Switch d4={<BillingD4 data={data} />}>
     <div className="flex flex-col gap-6">
       <PageHeader
         icon={<CreditCard />}
@@ -291,6 +277,7 @@ export default async function AdminBillingPage() {
         </div>
       </details>
     </div>
+    </AdminD4Switch>
   );
 }
 

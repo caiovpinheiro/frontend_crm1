@@ -11,6 +11,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
+import { D4OptionCard, D4OptionGroup } from "@/components/crm/d4/d4-field-controls"
+import { D4FootButtons } from "@/components/crm/janelas-d4/foot"
+import { DialogClose } from "@/components/ui/dialog"
+import { useUiD4Active } from "@/hooks/use-ui-d4-active"
 import { cn } from "@/lib/utils"
 
 const OPTIONS: Array<{ hours: number; label: string }> = [
@@ -28,6 +32,7 @@ const OPTIONS: Array<{ hours: number; label: string }> = [
  * `null` se o agente cancelar.
  */
 export function usePinDurationDialog() {
+  const d4 = useUiD4Active();
   const [open, setOpen] = React.useState(false);
   const [selected, setSelected] = React.useState(24 * 7);
   const resolveRef = React.useRef<((v: number | null) => void) | null>(null);
@@ -46,7 +51,34 @@ export function usePinDurationDialog() {
     setOpen(false);
   }
 
-  const dialog = (
+  const dialog = d4 ? (
+    // Nova interface: janela de formulário com as durações em cartões.
+    <Dialog open={open} onOpenChange={(o) => { if (!o) finish(null); }}>
+      <DialogContent size="sm">
+        <DialogHeader>
+          <DialogTitle>Fixar mensagem</DialogTitle>
+          <DialogDescription>Você pode desafixar a mensagem a qualquer momento.</DialogDescription>
+        </DialogHeader>
+        <DialogClose />
+        <D4OptionGroup legend="Por quanto tempo ela fica fixada?" columns={1}>
+          {OPTIONS.map((opt) => (
+            <D4OptionCard
+              key={opt.hours}
+              type="radio"
+              name="d4-pin-duration"
+              title={opt.label}
+              checked={selected === opt.hours}
+              data-autofocus={selected === opt.hours ? "" : undefined}
+              onChange={() => setSelected(opt.hours)}
+            />
+          ))}
+        </D4OptionGroup>
+        <DialogFooter>
+          <D4FootButtons onCancel={() => finish(null)} go="Fixar" onGo={() => finish(selected)} />
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ) : (
     <Dialog open={open} onOpenChange={(o) => { if (!o) finish(null); }}>
       <DialogContent size="sm">
         <DialogHeader>

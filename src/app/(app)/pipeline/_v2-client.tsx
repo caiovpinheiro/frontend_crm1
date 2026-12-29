@@ -1712,6 +1712,7 @@ export default function KanbanV2ClientPage({
               pipelineId={pipelineId}
               statusFilter={status}
               dealTitle={dealDetail?.title ?? null}
+              lossSummary={dealSummary(dealDetail)}
               onDeleted={() => setActiveDeal(null)}
             />
           ) : undefined
@@ -1941,6 +1942,8 @@ export default function KanbanV2ClientPage({
         // O diálogo fecha no onConfirm, então não há risco de duplo submit.
         title="Mover para Perdido"
         description="Informe o motivo da perda para concluir a movimentação."
+        // Resumo do negócio no topo da janela (só a nova interface mostra).
+        summary={lostDealSummary(board, pendingLostMove?.dealId)}
         onConfirm={(reason) => {
           if (!pendingLostMove) return;
           commitMove({ ...pendingLostMove, lostReason: reason });
@@ -1987,6 +1990,22 @@ export default function KanbanV2ClientPage({
 // StageDropdown — dropdown glass para troca de fase na sidebar.
 // Reusa o estilo de PipelineSwitcher / AssigneePopover.
 // ─────────────────────────────────────────────────────────────────
+
+function lostDealSummary(stages: Parameters<typeof toKanbanColumns>[0], dealId: string | undefined) {
+  return dealSummary(dealId ? stages.flatMap((stage) => stage.deals).find((d) => d.id === dealId) : undefined);
+}
+
+function dealSummary(
+  deal: { title: string; value?: unknown; contact?: { name?: string | null } | null } | null | undefined,
+) {
+  if (!deal) return null;
+  const value = Number(deal.value);
+  return {
+    title: deal.title,
+    subtitle: deal.contact?.name ?? undefined,
+    value: Number.isFinite(value) ? formatBrlD4(value) : undefined,
+  };
+}
 
 function StageDropdown({
   stages,
@@ -2636,6 +2655,7 @@ function PanelMoreActions({
   pipelineId,
   statusFilter,
   dealTitle,
+  lossSummary,
   onDeleted,
 }: {
   dealId: string;
@@ -2643,6 +2663,7 @@ function PanelMoreActions({
   pipelineId: string | null;
   statusFilter: StatusFilter;
   dealTitle: string | null;
+  lossSummary: ReturnType<typeof dealSummary>;
   onDeleted: () => void;
 }) {
   const d4 = useUiD4Active();
@@ -2655,6 +2676,7 @@ function PanelMoreActions({
         pipelineId={pipelineId}
         statusFilter={statusFilter}
         onDeleted={onDeleted}
+        lossSummary={lossSummary}
         ariaLabel={dealTitle ? `Mais ações de ${dealTitle}` : "Mais ações"}
         trigger={
           <span className="d4-btn" data-variant="icon" title="Mais ações">
@@ -2798,6 +2820,7 @@ const BoardDealCard = memo(function BoardDealCard({
             onMoveStage={requestMoveMenu}
             onChangeOwner={canChangeOwner ? requestOwnerMenu : undefined}
             ariaLabel={`Mais ações de ${raw?.title?.trim() || deal.name}`}
+            lossSummary={dealSummary(raw)}
             trigger={
               <span className="d4-btn" data-variant="icon" title="Mais ações">
                 <IconDots aria-hidden />

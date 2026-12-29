@@ -38,7 +38,7 @@ import {
   IconUserOff,
   IconMessageCircle,
 } from "@tabler/icons-react";
-import { Building2, Check, Pencil, Search, UserPlus, Users, X } from "lucide-react";
+import { Pencil, Search, UserPlus, Users } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -49,6 +49,8 @@ import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { DataView, DataRow } from "@/components/automations/data-view";
 import { ViewToggle, useCardsTableView, type CardsTableView } from "@/components/automations/view-toggle";
 import { PageChrome } from "@/components/crm/page-header";
+import { CompanyPicker } from "@/components/crm/company-picker";
+import { ContactTagsD4 } from "@/components/crm/janelas-d4/contact-tags";
 import { SectionHeader } from "@/components/crm/section-header";
 import { D4Period, D4_PERIOD_PRESET_KEYS_90 } from "@/components/crm/d4/d4-period";
 import {
@@ -115,7 +117,6 @@ import {
   useCreateContact,
   useDeleteContact,
   useUpdateContact,
-  useCompanies,
 } from "@/features/directory-v2/hooks";
 import {
   addContactTag,
@@ -137,7 +138,6 @@ import { D4_NO_PERSON, D4PersonSelect } from "@/components/crm/d4/d4-person-sele
 import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { useTeamUsers } from "@/features/inbox-v2/hooks";
-import { createTag } from "@/features/inbox-v2/api";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { D4Menu } from "@/components/crm/d4/d4-menu";
 import { D4State } from "@/components/crm/d4/d4-state";
@@ -2107,7 +2107,8 @@ export function ConfirmDeleteDialog({ open, count, pending, name, onCancel, onCo
   const d4 = useUiD4Active();
   if (d4) {
     // Protótipo (dlg-c1-excluir-contato / dlg-c1-excluir-massa): lista do que será afetado;
-    // em massa, digitar a quantidade. Texto segue o backend: negócios e conversas só perdem o vínculo.
+    // em massa, digitar a quantidade. Excluir apaga as conversas (com as mensagens), as notas e as
+    // tarefas do contato; os negócios ficam no funil, sem contato (deleteContact no backend).
     const one = count === 1;
     const n = count.toLocaleString("pt-BR");
     return (
@@ -2124,33 +2125,38 @@ export function ConfirmDeleteDialog({ open, count, pending, name, onCancel, onCo
         destructive
         consequences={[
           one
-            ? "Negócios e conversas deste contato perdem o vínculo e ficam só com o número."
-            : "Negócios e conversas desses contatos perdem o vínculo e ficam só com o número.",
-          one ? "Os dados do contato são removidos da base." : `Os dados dos ${n} contatos são removidos da base.`,
+            ? "As conversas deste contato são apagadas, com todas as mensagens."
+            : "As conversas destes contatos são apagadas, com todas as mensagens.",
+          one
+            ? "As notas e as tarefas do contato também são apagadas."
+            : "As notas e as tarefas dos contatos também são apagadas.",
         ]}
         icon={<IconTrash size={24} stroke={2} />}
         extra={
-          one ? (
-            <fieldset className="d4-del-deals" disabled aria-describedby="d4-del-pend">
-              <legend>O que fazer com os negócios?</legend>
-              <label><input type="radio" name="d4-del-deals" defaultChecked /> <span>Manter no funil, sem contato</span></label>
-              <label><input type="radio" name="d4-del-deals" /> <span>Excluir junto com o contato</span></label>
-              <p id="d4-del-pend" className="d4-meta">Dado pendente: a API ainda não deixa escolher. Hoje os negócios ficam no funil, sem contato.</p>
-            </fieldset>
-          ) : (
-            <p className="d4-del-csv">
-              <span>Quer guardar uma cópia?</span>{" "}
-              <D4Tip label="Dado pendente: a exportação ainda não aceita só os selecionados." hold>
-                <button type="button" className="d4-link" disabled>
-                  Exportar os {n} contatos em CSV
-                </button>
-              </D4Tip>
-            </p>
-          )
+          <>
+            <p className="d4-meta">Os negócios ficam no funil, sem contato.</p>
+            {one ? (
+              <fieldset className="d4-del-deals" disabled aria-describedby="d4-del-pend">
+                <legend>O que fazer com os negócios?</legend>
+                <label><input type="radio" name="d4-del-deals" defaultChecked /> <span>Manter no funil, sem contato</span></label>
+                <label><input type="radio" name="d4-del-deals" /> <span>Excluir junto com o contato</span></label>
+                <p id="d4-del-pend" className="d4-meta">Dado pendente: ainda não dá para escolher.</p>
+              </fieldset>
+            ) : (
+              <p className="d4-del-csv">
+                <span>Quer guardar uma cópia?</span>{" "}
+                <D4Tip label="Dado pendente: a exportação ainda não aceita só os selecionados." hold>
+                  <button type="button" className="d4-link" disabled>
+                    Exportar os {n} contatos em CSV
+                  </button>
+                </D4Tip>
+              </p>
+            )}
+          </>
         }
         footerExtra={
           one ? (
-            <D4Tip label="Dado pendente: a API ainda não arquiva contatos.">
+            <D4Tip label="Dado pendente: ainda não dá para arquivar contatos.">
               <ButtonGlass type="button" variant="glass" aria-disabled>
                 <IconArchive size={16} /> Arquivar
               </ButtonGlass>
@@ -2212,8 +2218,6 @@ export function ContactFormDialog({
   const [saving, setSaving] = useState(false);
   const d4 = useUiD4Active();
   const [ownerId, setOwnerId] = useState<string | null>(null);
-  const [newTag, setNewTag] = useState("");
-  const [creatingTag, setCreatingTag] = useState(false);
   const [tried, setTried] = useState(false);
   const { data: teamUsers = [] } = useTeamUsers(open && d4);
   const createMut = useCreateContact();
@@ -2240,7 +2244,6 @@ export function ContactFormDialog({
       setOwnerId(null);
     }
     setTagQuery("");
-    setNewTag("");
     setTried(false);
     createMut.reset();
     updateMut.reset();
@@ -2277,28 +2280,6 @@ export function ContactFormDialog({
       companyId !== initial.company ||
       ownerId !== initial.owner ||
       [...selectedTagIds].sort().join(",") !== initial.tags);
-
-  async function handleCreateTag() {
-    const t = newTag.trim();
-    if (!t || creatingTag) return;
-    const hit = availableTags.find((x) => x.name.toLowerCase() === t.toLowerCase());
-    if (hit) {
-      setSelectedTagIds((prev) => (prev.includes(hit.id) ? prev : [...prev, hit.id]));
-      setNewTag("");
-      return;
-    }
-    setCreatingTag(true);
-    try {
-      const created = await createTag({ name: t });
-      await qc.invalidateQueries({ queryKey: ["v2-contact-tags"] });
-      setSelectedTagIds((prev) => [...prev, created.id]);
-      setNewTag("");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Não foi possível criar a tag.");
-    } finally {
-      setCreatingTag(false);
-    }
-  }
 
   function toggleTag(id: string) {
     setSelectedTagIds((prev) =>
@@ -2414,37 +2395,7 @@ export function ContactFormDialog({
               <D4Select aria-label="Canal preferido" disabled options={[{ value: "", label: "Não informado" }]} value="" />
             </D4Field>
           </div>
-          <fieldset className="d4-cf-tags">
-            <legend className="d4-fld-label">Tags{selectedTagIds.length > 0 ? ` (${selectedTagIds.length})` : ""}</legend>
-            <div className="d4-cf-chips">
-              {availableTags.length === 0 ? <span className="d4-meta">Nenhuma tag ainda. Crie a primeira abaixo.</span> : null}
-              {availableTags.slice(0, 40).map((t) => (
-                <button key={t.id} type="button" className="d4-chip" aria-pressed={tagSet.has(t.id)} onClick={() => toggleTag(t.id)}>
-                  <i className="d4-cf-dot" style={{ background: t.color ?? "var(--primary)" }} aria-hidden />
-                  <span>{t.name}</span>
-                </button>
-              ))}
-            </div>
-            <div className="d4-cf-newtag">
-              <D4Input
-                aria-label="Nova tag"
-                value={newTag}
-                onChange={(e) => setNewTag(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    void handleCreateTag();
-                  }
-                }}
-                placeholder="Nova tag"
-                autoComplete="off"
-              />
-              <button type="button" className="d4-btn" disabled={!newTag.trim() || creatingTag} onClick={() => void handleCreateTag()}>
-                <IconPlus aria-hidden />
-                <span>Adicionar</span>
-              </button>
-            </div>
-          </fieldset>
+          <ContactTagsD4 availableTags={availableTags} selectedIds={selectedTagIds} onChange={setSelectedTagIds} />
         </form>
       ) : (
       <form id="contact-form-sheet" onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -2507,78 +2458,5 @@ export function ContactFormDialog({
       </form>
       )}
     </FormDialog>
-  );
-}
-
-function CompanyPicker({ valueId, valueName, onChange }: {
-  valueId: string | null; valueName: string | null;
-  onChange: (id: string | null, name: string | null) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [q, setQ] = useState("");
-  const [debounced, setDebounced] = useState("");
-
-  useEffect(() => {
-    const t = setTimeout(() => setDebounced(q.trim()), 250);
-    return () => clearTimeout(t);
-  }, [q]);
-
-  const { data, isLoading } = useCompanies({ search: debounced || undefined, page: 1, perPage: 20, enabled: open });
-  const options = data?.items ?? [];
-
-  return (
-    <div className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className={cn(formControlClass, "flex w-full items-center justify-start gap-2 px-3 text-left outline-none focus:border-primary focus:ring-2 focus:ring-primary/20")}
-      >
-        {valueName ? (
-          <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-[13px] text-foreground">
-            <Building2 className="size-3.5 shrink-0 text-primary" />
-            <span className="truncate">{valueName}</span>
-            {valueId ? (
-              <span
-                role="button"
-                tabIndex={0}
-                aria-label="Remover vínculo de empresa"
-                onClick={(e) => { e.stopPropagation(); onChange(null, null); }}
-                className="flex size-4 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary hover:text-destructive"
-              >
-                <X className="size-3" />
-              </span>
-            ) : null}
-          </span>
-        ) : (
-          <span className="flex min-w-0 items-center gap-2 text-[13px] text-muted-foreground">
-            <Building2 className="size-4 shrink-0" />
-            Sem empresa vinculada
-          </span>
-        )}
-      </button>
-      {open && (
-        <div className="absolute left-0 right-0 top-[calc(100%+4px)] z-10 max-h-56 overflow-hidden rounded-xl border border-border bg-card shadow-lg">
-          <div className="flex items-center gap-2 border-b border-border px-2.5 py-2">
-            <Search className="size-3.5 text-muted-foreground" />
-            <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar empresa..." className="w-full bg-transparent text-[13px] text-foreground outline-none" />
-          </div>
-          <div className="max-h-44 overflow-y-auto py-1">
-            {isLoading ? (
-              <div className="px-3 py-2 text-[12px] text-muted-foreground">Carregando...</div>
-            ) : options.length === 0 ? (
-              <div className="px-3 py-2 text-[12px] text-muted-foreground">{debounced ? "Nenhuma empresa encontrada." : "Digite para buscar."}</div>
-            ) : options.map((co) => {
-              const active = co.id === valueId;
-              return (
-                <button key={co.id} type="button" onClick={() => { onChange(co.id, co.name); setOpen(false); setQ(""); }} className="flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-[13px] text-foreground hover:bg-secondary">
-                  <span className="truncate">{co.name}</span>
-                  {active && <Check className="size-3.5 shrink-0 text-primary" />}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
-    </div>
   );
 }
