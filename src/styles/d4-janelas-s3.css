@@ -81,7 +81,7 @@
 .ui-d4 .d4-jan-tplrow > .d4-jan-row[aria-pressed="true"] { background: transparent; }
 .ui-d4 .d4-jan-tplic { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--d-selected); color: var(--primary-text); }
 .ui-d4 .d4-jan-tplrow .d4-jan-row-t > b { font-family: var(--font-mono); white-space: normal; overflow-wrap: anywhere; }
-.ui-d4 .d4-jan-tplrow .d4-jan-row-t > .d4-badge { justify-self: start; margin-top: 4px; }
+.ui-d4 .d4-jan-tplrow .d4-jan-row-t > .d4-badge { justify-self: start; margin-top: 4px; color: var(--d4-t-fg, var(--status-neutral-fg)); font-weight: 500; }
 .ui-d4 .d4-jan-tplrow .d4-jan-row-t > .d4-jan-body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
 .ui-d4 .d4-jan-icbtn { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; margin-top: 8px; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); cursor: pointer; }
 .ui-d4 .d4-jan-icbtn:hover { background: var(--d-field); color: var(--foreground); }
