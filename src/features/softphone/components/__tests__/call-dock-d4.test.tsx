@@ -58,7 +58,26 @@ describe("CallDockD4", () => {
     expect(p.onToggleMute).toHaveBeenCalledOnce();
     expect(p.onToggleHold).toHaveBeenCalledOnce();
     expect(p.onHangup).toHaveBeenCalledOnce();
-    expect(btn("Transferir").disabled).toBe(true);
+  });
+
+  it("Transferir parece desligado e o toque mostra o motivo na tela", () => {
+    render(<CallDockD4 {...props({ state: "ringing" })} />);
+    const transfer = btn("Transferir");
+    expect(transfer.getAttribute("aria-disabled")).toBe("true");
+    const why = /não é possível transferir/;
+    expect(screen.queryByText(why)).toBeNull();
+    fireEvent.click(transfer);
+    expect(screen.getByText(why).getAttribute("role")).toBe("status");
+    fireEvent.click(transfer);
+    expect(screen.queryByText(why)).toBeNull();
+  });
+
+  it("Salvar desligado diz por quê: procurando ou busca que falhou", () => {
+    const { rerender } = render(<CallDockD4 {...props({ person: undefined })} />);
+    expect(btn("Salvar").disabled).toBe(true);
+    expect(screen.getByText("Procurando o contato…")).toBeTruthy();
+    rerender(<CallDockD4 {...props({ person: undefined, personFailed: true })} />);
+    expect(screen.getByText(/Não foi possível conferir/)).toBeTruthy();
   });
 
   it("teclado envia o tom e mostra o que foi enviado", () => {
@@ -79,6 +98,7 @@ describe("CallDockD4", () => {
     const note = screen.getByRole<HTMLTextAreaElement>("textbox", { name: /Nota da ligação/ });
     expect(note.disabled).toBe(true);
     expect(screen.getByText("Dado pendente").closest("label")).toBeTruthy();
+    expect(screen.getByText(/Ainda não é possível guardar a nota/)).toBeTruthy();
   });
 
   it("chamando: só Nota e Encerrar ficam ligados", () => {
@@ -191,6 +211,7 @@ describe("CallTabulationD4", () => {
     const onOpenChange = vi.fn();
     render(<CallTabulationD4 open onOpenChange={onOpenChange} who="Ana Costa" seconds={83} />);
     expect(await screen.findByText(/Ana Costa · duração 01:23/)).toBeTruthy();
+    expect(screen.getByText(/Ainda não é possível guardar o resultado/)).toBeTruthy();
     const radios = await screen.findAllByRole("radio");
     expect(radios).toHaveLength(8);
     for (const el of [...radios, screen.getByRole("textbox"), screen.getByRole("checkbox"), btn("Salvar tabulação")]) expect(el.matches(":disabled")).toBe(true);

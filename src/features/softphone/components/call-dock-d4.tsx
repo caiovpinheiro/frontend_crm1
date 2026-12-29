@@ -39,7 +39,8 @@ const END = { [CALL_END_ATTR]: "" };
 
 const EDGE = 8;
 const NOTE_PENDING = "Dado pendente: o servidor ainda não guarda a nota da ligação.";
-const TRANSFER_PENDING = "Transferir a ligação ainda não está disponível.";
+const NOTE_REASON = "Ainda não é possível guardar a nota da ligação.";
+const TRANSFER_PENDING = "Ainda não é possível transferir a ligação por aqui.";
 
 export type CallDockState = "incoming" | "ringing" | "live" | "hold";
 
@@ -51,6 +52,8 @@ export type CallDockD4Props = {
   number: string;
   /** Contato do número; nulo = fora da base; `undefined` = ainda não se sabe. */
   person: CallPerson | null | undefined;
+  /** A busca do contato falhou (com `person` indefinido). */
+  personFailed?: boolean;
   onAnswer: () => void;
   onHangup: () => void;
   onToggleMute: () => void;
@@ -60,6 +63,8 @@ export type CallDockD4Props = {
   /** Só a vitrine: no lugar, sem flutuar nem arrastar. */
   inline?: boolean;
 };
+
+type DockPanel = "keys" | "note" | "transfer";
 
 function clock(ms: number): string {
   const s = Math.floor(ms / 1000);
@@ -73,9 +78,9 @@ function statusText(state: CallDockState, muted: boolean): string {
   return muted ? "Em ligação · microfone mudo" : "Em ligação";
 }
 
-export function CallDockD4({ state, muted, durationMs, number, person, onAnswer, onHangup, onToggleMute, onToggleHold, onTone, onSaveContact, inline }: CallDockD4Props) {
+export function CallDockD4({ state, muted, durationMs, number, person, personFailed, onAnswer, onHangup, onToggleMute, onToggleHold, onTone, onSaveContact, inline }: CallDockD4Props) {
   const [collapsed, setCollapsed] = React.useState(false);
-  const [panel, setPanel] = React.useState<"keys" | "note" | null>(null);
+  const [panel, setPanel] = React.useState<DockPanel | null>(null);
   const [tones, setTones] = React.useState("");
   const panelId = React.useId();
   const dockRef = React.useRef<HTMLElement>(null);
@@ -85,7 +90,7 @@ export function CallDockD4({ state, muted, durationMs, number, person, onAnswer,
   const incoming = state === "incoming";
   const min = collapsed && !incoming;
   const waiting = state === "ringing";
-  const toggle = (next: "keys" | "note") => setPanel((p) => (p === next ? null : next));
+  const toggle = (next: DockPanel) => setPanel((p) => (p === next ? null : next));
 
   return (
     <section
@@ -145,7 +150,7 @@ export function CallDockD4({ state, muted, durationMs, number, person, onAnswer,
       {min ? null : (
         <div className="d4-cl-dockbody">
           <p className="d4-meta d4-cl-num d4-cl-docksub">
-            {person ? [number, person.company].filter(Boolean).join(" · ") : person === null ? "Número fora da base de contatos" : "\u00a0"}
+            {person ? [number, person.company].filter(Boolean).join(" · ") : person === null ? "Número fora da base de contatos" : personFailed ? "Não foi possível conferir se o número é de um contato" : "Procurando o contato…"}
           </p>
           {incoming ? (
             <div className="d4-cl-answer">
@@ -164,7 +169,7 @@ export function CallDockD4({ state, muted, durationMs, number, person, onAnswer,
                 <Control icon={muted ? IconMicrophoneOff : IconMicrophone} label={muted ? "Mudo ligado" : "Mudo"} pressed={muted} disabled={waiting} onClick={onToggleMute} />
                 <Control icon={state === "hold" ? IconPlayerPlay : IconPlayerPause} label={state === "hold" ? "Retomar" : "Espera"} pressed={state === "hold"} disabled={waiting} onClick={onToggleHold} />
                 <Control icon={IconKeyboard} label="Teclado" pressed={panel === "keys"} controls={panelId} disabled={waiting} onClick={() => toggle("keys")} />
-                <Control icon={IconArrowForwardUp} label="Transferir" title={TRANSFER_PENDING} disabled />
+                <Control icon={IconArrowForwardUp} label="Transferir" title={TRANSFER_PENDING} controls={panelId} unavailable onClick={() => toggle("transfer")} />
                 <Control icon={IconNote} label="Nota" pressed={panel === "note"} controls={panelId} onClick={() => toggle("note")} />
                 {person ? (
                   <Link className="d4-cl-ctl" href={`/contacts/${person.id}`}>
@@ -194,6 +199,7 @@ export function CallDockD4({ state, muted, durationMs, number, person, onAnswer,
                 ) : panel === "note" ? (
                   <D4Field
                     disabled
+                    hint={NOTE_REASON}
                     label={
                       <>
                         Nota da ligação <D4PendingBadge title={NOTE_PENDING} />
@@ -203,6 +209,10 @@ export function CallDockD4({ state, muted, durationMs, number, person, onAnswer,
                     <D4Textarea rows={3} placeholder="O que foi combinado?" />
                   </D4Field>
                 ) : null}
+                {/* Sempre no DOM: o leitor de tela só anuncia texto que entra em região já existente. */}
+                <p className="d4-meta d4-cl-dockwhy" role="status">
+                  {panel === "transfer" ? TRANSFER_PENDING : ""}
+                </p>
               </div>
               <button type="button" className="d4-btn d4-cl-endbtn d4-cl-end" onClick={onHangup} {...END}>
                 <IconPhoneOff aria-hidden />
@@ -216,9 +226,9 @@ export function CallDockD4({ state, muted, durationMs, number, person, onAnswer,
   );
 }
 
-function Control({ icon: Ic, label, pressed, controls, title, disabled, onClick }: { icon: Icon; label: string; pressed?: boolean; controls?: string; title?: string; disabled?: boolean; onClick?: () => void }) {
+function Control({ icon: Ic, label, pressed, controls, title, disabled, unavailable, onClick }: { icon: Icon; label: string; pressed?: boolean; controls?: string; title?: string; disabled?: boolean; /** Sem função no CRM: parece desligado, mas o toque mostra o motivo. */ unavailable?: boolean; onClick?: () => void }) {
   return (
-    <button type="button" className="d4-cl-ctl" aria-pressed={pressed} aria-controls={controls} title={title} disabled={disabled} onClick={onClick}>
+    <button type="button" className="d4-cl-ctl" aria-pressed={pressed} aria-controls={controls} title={title} disabled={disabled} aria-disabled={unavailable || undefined} onClick={onClick}>
       <span className="d4-cl-ctlic">
         <Ic aria-hidden />
       </span>

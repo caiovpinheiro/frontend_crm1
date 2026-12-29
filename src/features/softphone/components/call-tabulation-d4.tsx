@@ -16,7 +16,7 @@ import {
   IconThumbUp,
 } from "@tabler/icons-react";
 
-import { D4Checkbox, D4Field, D4Textarea } from "@/components/crm/d4";
+import { D4Callout, D4Checkbox, D4Field, D4Textarea } from "@/components/crm/d4";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import {
   Dialog,
@@ -65,6 +65,7 @@ export function CallTabulationD4({
           </DialogDescription>
         </DialogHeader>
         <DialogClose />
+        <D4Callout tone="info">Ainda não é possível guardar o resultado, a nota nem a tarefa de retorno.</D4Callout>
         <fieldset className="d4-fld d4-fld-set" disabled>
           <legend className="d4-fld-label">
             Resultado <D4PendingBadge title={PENDING} />

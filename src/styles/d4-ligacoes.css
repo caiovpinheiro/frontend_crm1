@@ -149,7 +149,10 @@
 .ui-d4 .d4-cl-ctl[aria-pressed="true"] > .d4-cl-ctlic { background: var(--primary); color: var(--primary-foreground); }
 .ui-d4 .d4-cl-ctl:disabled { opacity: 0.45; cursor: not-allowed; }
 .ui-d4 .d4-cl-ctl:disabled:hover > .d4-cl-ctlic { background: var(--d-field); }
-.ui-d4 .d4-cl-dockpanel:empty { display: none; }
+.ui-d4 .d4-cl-dockwhy { margin: 0; color: var(--foreground); }
+/* sem nada aberto, o espaço do painel (só o aviso vazio) não soma no vão de 14px */
+.ui-d4 .d4-cl-dockpanel:has(> .d4-cl-dockwhy:empty:only-child) { margin-top: -14px; }
+.ui-d4 .d4-cl-ctl[aria-disabled="true"] > * { opacity: 0.45; }
 .ui-d4 .d4-cl-tones { min-height: 36px; margin: 0 0 8px; padding: 8px 12px; border-radius: 12px; background: var(--d-field); font: 600 1rem/1.25rem var(--font-sans); overflow-wrap: anywhere; text-align: center; }
 .ui-d4 .d4-cl-dock .d4-cl-key { height: 44px; font-size: 1.125rem; }
 .ui-d4 .d4-cl-dock .d4-cl-keyl { display: none; }

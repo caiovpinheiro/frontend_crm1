@@ -47,6 +47,7 @@ export function CallDockLiveD4({ softphone }: { softphone: Softphone }) {
       number={number?.display ?? remoteNumber ?? "Desconhecido"}
       // Busca que falhou fica como "não se sabe": não dá para dizer que está fora da base.
       person={known ?? (number ? found.data : null)}
+      personFailed={found.isError}
       onAnswer={softphone.answer}
       onHangup={softphone.hangup}
       onToggleMute={softphone.toggleMute}
