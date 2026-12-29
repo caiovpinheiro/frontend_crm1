@@ -359,7 +359,7 @@ function CallRowD4({ call, open, onToggle }: { call: CallRecord; open: boolean; 
         <div className="d4-cl-detail" id={detailId}>
           {call.recordUrl ? (
             <>
-              <CallPlayerD4 src={call.recordUrl} seconds={call.durationSeconds} who={name ?? phone} />
+              <CallPlayerD4 autoPlay src={call.recordUrl} seconds={call.durationSeconds} who={name ?? phone} />
               <CallSummaryD4 />
             </>
           ) : missed ? (
@@ -399,10 +399,20 @@ const safeHref = (src: string) => (/^https?:\/\//i.test(src) || /^\/(?!\/)/.test
 
 /**
  * Player da gravação como o do protótipo: tocar/pausar, tempo, barra com bolinha, duração,
- * velocidade e baixar, ligados ao mesmo `<audio src={recordUrl}>` de sempre. Abre pausado,
- * com a duração da ligação até o áudio informar a dele.
+ * velocidade e baixar, ligados ao mesmo `<audio src={recordUrl}>` de sempre. Mostra a duração
+ * da ligação até o áudio informar a dele. Com `autoPlay` (lista de ligações), já abre tocando.
  */
-export function CallPlayerD4({ src, seconds, who }: { src: string; seconds: number | null; who: string }) {
+export function CallPlayerD4({
+  src,
+  seconds,
+  who,
+  autoPlay = false,
+}: {
+  src: string;
+  seconds: number | null;
+  who: string;
+  autoPlay?: boolean;
+}) {
   const ref = React.useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = React.useState(false);
   const [cur, setCur] = React.useState(0);
@@ -411,6 +421,14 @@ export function CallPlayerD4({ src, seconds, who }: { src: string; seconds: numb
   const dur = mediaDur || seconds || 0;
   const speedText = String(speed).replace(".", ",");
   const href = safeHref(src);
+
+  // Como o `AudioPlayer` da interface atual: toca ao montar e pausa ao fechar.
+  React.useEffect(() => {
+    const a = ref.current;
+    if (!a || !autoPlay) return;
+    a.play().catch(() => setPlaying(false));
+    return () => a.pause();
+  }, [src, autoPlay]);
 
   const sync = () => {
     const a = ref.current;

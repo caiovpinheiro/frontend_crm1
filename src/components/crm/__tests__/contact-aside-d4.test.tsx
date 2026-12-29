@@ -5,7 +5,7 @@
  * segmentado e blocos marcados com `data-d4-part`; recolhido some (reabre
  * pelo botão "Negócio" do cabeçalho da conversa).
  */
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -49,6 +49,7 @@ vi.mock("@/features/conversations-settings/hooks/use-departments", () => ({
 }));
 
 import { ContactAside } from "@/components/crm/contact-aside";
+import { D4Menu, type D4MenuItem } from "@/components/crm/d4";
 import { TooltipProvider } from "@/components/crm/tooltip-glass";
 
 type Contact = Parameters<typeof ContactAside>[0]["contact"];
@@ -210,8 +211,40 @@ describe("ContactAside (D4)", () => {
     expect(document.querySelector(".d4-hero-top > h2")?.textContent).toBe("Implantação CRM Acme");
     expect(document.querySelector(".d4-ficha-head")).toBeNull();
     expect(screen.queryByText(/toque para expandir/)).toBeNull();
-    // sem a troca foco/compacta ao lado de Perfil | Produto
-    expect(screen.queryByRole("button", { name: "Visão compacta" })).toBeNull();
+  });
+
+  // Produção (9d527c29, contact-aside.tsx:1249 e use-aside-view-mode.ts): foco ou compacta, guardada no
+  // navegador em `crm:aside-view-mode`. Na nova interface a troca mora no ⋯ da ficha.
+  const comMenuFor = {
+    ...contact,
+    deals: [{ ...contact.deals![0], menuFor: (_: D4MenuItem[], extra: D4MenuItem[] = []) => <D4Menu label="Mais ações do negócio" menuLabel="Ações do negócio" items={extra} /> }],
+  } as unknown as Contact;
+  it.each([
+    ["com negócio, no ⋯ do cartão", comMenuFor, "Mais ações do negócio"],
+    ["sem negócio, no ⋯ do cabeçalho", { ...contact, deals: [] } as unknown as Contact, "Mais ações da ficha"],
+  ])("visão compacta %s: marca o estado e lembra a escolha", async (_nome, quem, botao) => {
+    const abrir = async () => {
+      fireEvent.click(screen.getByRole("button", { name: botao }));
+      return screen.findByRole("menuitemcheckbox", { name: "Visão compacta" });
+    };
+    const views = () => new Set(Array.from(document.querySelectorAll(".d4-ficha-kv")).map((el) => el.getAttribute("data-view")));
+    const first = render(wrap(<ContactAside contact={quem} />));
+    expect(screen.queryByRole("button", { name: /^Visão/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Campos do contato/ }));
+    const flds = () => document.querySelector(".d4-ficha-flds")?.getAttribute("data-view") ?? null;
+    expect(flds()).toBeNull();
+    const item = await abrir();
+    expect(item.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(item);
+    await waitFor(() => expect(flds()).toBe("compact"));
+    expect(views().has("focus")).toBe(false);
+    expect(window.localStorage.getItem("crm:aside-view-mode")).toBe("compact");
+    first.unmount();
+    render(wrap(<ContactAside contact={quem} />));
+    const again = await abrir();
+    expect(again.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(again);
+    await waitFor(() => expect(window.localStorage.getItem("crm:aside-view-mode")).toBe("focus"));
   });
 
   it("nenhum campo ou ação da ficha sumiu", () => {

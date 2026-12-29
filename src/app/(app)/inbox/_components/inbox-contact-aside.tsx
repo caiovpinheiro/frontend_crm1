@@ -107,7 +107,7 @@ export function InboxContactAside({
   // Nova interface: ⋯ do cartão azul — abre a página do negócio (mesma rota do Pipeline) e
   // troca entre os negócios do contato (antes, uma faixa escura acima do cartão; o protótipo
   // não tem essa faixa). Ao lado, o "Fixar painel" do protótipo.
-  const dealMenu = (d: { id: string; number: number | null; title: string }, switchTo: D4MenuItem[] = []) =>
+  const dealMenu = (d: { id: string; number: number | null; title: string }, switchTo: D4MenuItem[] = [], extra: D4MenuItem[] = []) =>
     d4 ? (
       <>
         <D4Menu
@@ -124,6 +124,7 @@ export function InboxContactAside({
             ...(switchTo.length > 0
               ? [{ label: "Trocar de negócio", icon: IconArrowsExchange, separated: true, children: switchTo }]
               : []),
+            ...extra.map((item, i) => (i === 0 ? { ...item, separated: true } : item)),
           ]}
         />
         {d4Pin ? (
@@ -145,7 +146,7 @@ export function InboxContactAside({
 
   // Injeta funnelSegments + stageDropdownSlot + assigneeSlot apenas no primeiro deal.
   const dealsWithSlots = (contactAsideView.deals ?? []).map((d, idx) => {
-    const menuFor = d4 ? (switchTo: D4MenuItem[]) => dealMenu(d, switchTo) : undefined;
+    const menuFor = d4 ? (switchTo: D4MenuItem[], extra?: D4MenuItem[]) => dealMenu(d, switchTo, extra) : undefined;
     if (idx !== 0) return { ...d, menuSlot: dealMenu(d), menuFor };
     const dealOwnerSlot = firstDealId ? (
         <InboxDealOwnerSlot

@@ -338,6 +338,7 @@
 .ui-d4 .d4-j2-pending { color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-j2-setrow { padding: 14px 16px; border-radius: 16px; background: var(--d-field); }
 .ui-d4 .d4-j2-sort { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-j2-sort[data-d4-off] { opacity: 0.5; }
 .ui-d4 .d4-j2-sitem { display: grid; grid-template-columns: auto auto minmax(0, 1.4fr) minmax(120px, 0.8fr) auto; align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px 10px 8px; border-radius: 16px; background: var(--d-work); outline: 2px solid transparent; outline-offset: -2px; }
 .ui-d4 .d4-j2-sitem:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .ui-d4 .d4-j2-sitem[data-over] { outline-color: var(--d-selected-rule, var(--primary)); background: var(--d-selected); }

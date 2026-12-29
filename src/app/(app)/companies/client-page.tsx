@@ -1389,7 +1389,6 @@ export function ConfirmDeleteDialog({ open, count, pending, name, onCancel, onCo
           "Os contatos vinculados são preservados e ficam sem empresa.",
           one ? "Os dados da empresa são removidos da base." : `Os dados das ${n} empresas são removidos da base.`,
         ]}
-        typeToConfirm={one ? undefined : String(count)}
         confirmLabel={one ? "Excluir empresa" : `Excluir ${n} empresas`}
         pendingLabel="Excluindo…"
         pending={pending}

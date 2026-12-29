@@ -47,8 +47,8 @@ function lastAccess(u: TeamUserD4): string | null {
 
 /**
  * Usuários e equipes na nova interface (protótipo d4-b.js `usersHtml`): a
- * tabela Usuário (com presença) · Papel · Equipe · Status · Último acesso · ⋯,
- * a linha dos convites pendentes e o rodapé. Função e telefonia ficam na
+ * tabela Usuário (com presença) · Função · Equipe · Status · Último acesso · ⋯,
+ * a linha dos convites pendentes e o rodapé. Trocar função e telefonia fica na
  * janela de editar; senha e excluir, no ⋯. O que a API não traz aparece como
  * "Dado pendente". Não busca nem grava nada: a tela passa os dados e os handlers.
  */
@@ -96,8 +96,9 @@ export function TeamUsersD4({
   onBulkDelete: () => void;
   dirFor: (field: "name" | "email") => SortDir;
   onSort: (field: "name" | "email") => void;
+  /** Nome da função da pessoa (Administrador, Gestor, Operador ou personalizada). */
   roleLabel: (id: string) => string;
-  /** Papel de administrador (etiqueta azul, como o "Gerente" do protótipo). */
+  /** Administrador (etiqueta azul, como o "Gerente" do protótipo). */
   isAdminUser: (id: string) => boolean;
   onEdit: (id: string) => void;
   onPassword: (id: string) => void;
@@ -212,7 +213,7 @@ export function TeamUsersD4({
                   </th>
                 ) : null}
                 <D4SortTh label="Usuário" dir={dirFor("name")} onSort={() => onSort("name")} />
-                <th scope="col">Papel</th>
+                <th scope="col">Função</th>
                 <th scope="col" className="d4-cj-hide-sm">Equipe</th>
                 <th scope="col">Status</th>
                 <th scope="col" className="d4-cj-hide-md">Último acesso</th>
@@ -258,7 +259,7 @@ export function TeamUsersD4({
                         </div>
                       </div>
                     </td>
-                    <td data-label="Papel">
+                    <td data-label="Função">
                       <D4Badge tone={isAdminUser(u.id) ? "info" : "neutral"}>{roleLabel(u.id)}</D4Badge>
                     </td>
                     <td className="d4-cj-hide-sm" data-label="Equipe">
@@ -318,7 +319,7 @@ export function TeamUsersD4({
                       </div>
                     </div>
                   </td>
-                  <td data-label="Papel">
+                  <td data-label="Função">
                     <span className="d4-meta">—</span>
                   </td>
                   <td className="d4-cj-hide-sm" data-label="Equipe">

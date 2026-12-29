@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 /** Janela de excluir contato(s): o texto diz o que a exclusão apaga de verdade e o que fica. */
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const ui = vi.hoisted(() => ({ d4: true }));
@@ -53,6 +53,18 @@ describe("Excluir contatos na nova interface", () => {
     ]);
     expect(screen.getByText("Os negócios ficam no funil, sem contato.")).toBeTruthy();
     expect(dialogText()).not.toMatch(/vínculo|servidor|\bAPI\b/);
+  });
+
+  // Produção (9d527c29, contacts/client-page.tsx:1802): a janela pergunta e o botão já vale, sem digitar nada.
+  it("vários contatos: a janela continua, sem digitar a quantidade, e um clique confirma", async () => {
+    const onConfirm = vi.fn();
+    render(<ConfirmDeleteDialog open count={3} pending={false} onCancel={vi.fn()} onConfirm={onConfirm} />);
+    const ok = (await screen.findByRole("button", { name: "Excluir 3 contatos" })) as HTMLButtonElement;
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(dialogText()).not.toMatch(/digite/i);
+    expect(onConfirm).not.toHaveBeenCalled();
+    fireEvent.click(ok);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
   it("clássica: o aviso continua o mesmo", () => {

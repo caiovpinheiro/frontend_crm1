@@ -535,6 +535,7 @@ export function Composer({
   if (d4) {
     const moreItems: D4MenuItem[] = [
       { label: "Enviar imagem", icon: IconPhoto, onSelect: () => imageRef.current?.click() },
+      { label: "Arquivos desta conversa", icon: IconFile, onSelect: () => setAttachOpen(true) },
       { label: "Figurinha", icon: IconSticker, onSelect: () => setPicker("sticker") },
       { label: "Gravar áudio", icon: IconMicrophone, onSelect: () => void startRecording() },
       { label: "Negrito", icon: IconBold, separated: true, shortcut: "⌘B", onSelect: () => wrapSelection("*") },
@@ -688,10 +689,9 @@ export function Composer({
                 type="button"
                 className="d4-btn"
                 data-variant="icon"
-                onClick={() => setAttachOpen(true)}
+                onClick={() => fileRef.current?.click()}
                 aria-label="Anexar arquivo"
                 title="Anexar arquivo"
-                aria-haspopup="dialog"
               >
                 <IconPaperclip aria-hidden />
               </button>
@@ -799,6 +799,18 @@ export function Composer({
             stageFiles(files);
             setAttachOpen(false);
             requestAnimationFrame(() => textareaRef.current?.focus());
+          }}
+        />
+        <input
+          ref={fileRef}
+          type="file"
+          multiple
+          hidden
+          aria-hidden="true"
+          tabIndex={-1}
+          onChange={(e) => {
+            stageFiles(Array.from(e.target.files ?? []));
+            e.target.value = "";
           }}
         />
         <input

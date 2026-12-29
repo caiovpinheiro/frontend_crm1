@@ -37,18 +37,20 @@ export function dashboardPeriodPatch(
   return { period: "custom", startDate: value.from || undefined, endDate: value.to || undefined };
 }
 
-/** Lista do protótipo (`PERIODS` em d4-dash.js). Ontem e Mês passado seguem valendo por "Personalizado". */
-const MENU: readonly { key: "today" | "last_7" | "last_30" | "this_month" | "custom"; label: string }[] = [
+/** Lista do protótipo (`PERIODS` em d4-dash.js) com Ontem e Mês passado, que a interface atual já oferece. */
+const MENU: readonly { key: (typeof DASHBOARD_PRESETS)[number] | "custom"; label: string }[] = [
   { key: "today", label: "Hoje" },
+  { key: "yesterday", label: "Ontem" },
   { key: "last_7", label: "Últimos 7 dias" },
   { key: "last_30", label: "Últimos 30 dias" },
   { key: "this_month", label: "Mês atual" },
+  { key: "last_month", label: "Mês passado" },
   { key: "custom", label: "Personalizado" },
 ];
 
 /**
  * Nova interface (D4): período do dashboard, no desenho do protótipo: menu de opções únicas
- * (Hoje, 7 dias, 30 dias, Mês atual, Personalizado) e, em "Personalizado", De/Até com "Aplicar".
+ * (atalhos e Personalizado) e, em "Personalizado", De/Até com "Aplicar".
  * Nunca fica vazio; o padrão continua "Hoje".
  */
 export function DashboardPeriodD4({
@@ -67,7 +69,7 @@ export function DashboardPeriodD4({
   const [from, setFrom] = useState(range.from);
   const [to, setTo] = useState(range.to);
 
-  const menuKey = key === "today" || key === "last_7" || key === "last_30" || key === "this_month" ? key : "custom";
+  const menuKey = key ?? "custom";
   const text = key
     ? key === "this_month"
       ? "Mês atual"

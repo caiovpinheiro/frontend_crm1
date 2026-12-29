@@ -2,6 +2,7 @@
 
 /**
  * Janela "Anexar arquivo" do Bwipo Chat na nova interface (protótipo `dlg-c2-anexar`, d4-c2.js).
+ * Abre pelo ⋯ do campo de mensagem ("Arquivos desta conversa"); o clipe vai direto à escolha do arquivo.
  * "Escolher do computador" e arrastar põem os arquivos no composer, como o clipe da clássica.
  * "Arquivos desta conversa" lista os anexos já enviados na sala (dados das mensagens carregadas):
  * "Ver" abre o arquivo; "Anexar" de novo fica desligado (dado pendente: a API de envio só
