@@ -235,7 +235,7 @@ export function ProductDialogD4(p: ProductDialogD4Props) {
           <D4OptionGroup
             legend="Tipo de produto"
             className="d4-o2-opt3"
-            hint="Vaga e outras especializações vêm do que o catálogo escolhido liga."
+            hint="O catálogo escolhido pode trazer mais campos, como os de vaga."
           >
             {CREATE_TYPES.map((t) => (
               <D4OptionCard
