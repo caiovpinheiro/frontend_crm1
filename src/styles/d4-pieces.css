@@ -2747,7 +2747,7 @@
 .ui-d4 .d4-ag-name > a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ui-d4 .d4-ag-name > a:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 .ui-d4 .d4-ag-goal { margin: 0; color: var(--muted-foreground); font: var(--d-type-body); text-wrap: pretty; }
-.ui-d4 .d4-ag-stats { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 12px; margin: 0; padding: 12px; border-radius: 16px; background: var(--d-field); }
+.ui-d4 .d4-ag-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 12px; border-radius: 16px; background: var(--d-field); }
 .ui-d4 .d4-ag-stats > div { display: grid; align-content: space-between; gap: 2px; min-width: 0; }
 .ui-d4 .d4-ag-stats dt { color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-ag-stats dd { margin: 0; font: 600 1rem/1.375rem var(--font-sans); font-variant-numeric: tabular-nums; }
