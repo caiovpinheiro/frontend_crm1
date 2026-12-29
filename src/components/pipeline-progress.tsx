@@ -60,8 +60,9 @@ export type PipelineProgressSummary = {
   /** `null`: a parte dos indicadores falhou (nova interface mostra "—"). */
   wonCount: number | null;
   wonValue: number | null;
-  lostCount: number;
-  lostValue: number;
+  /** `null`: o servidor não mandou a etapa Perdido (nova interface mostra "—"). */
+  lostCount: number | null;
+  lostValue: number | null;
   /**
    * `lostCount`/`lostValue` são o estoque de hoje nas etapas Perdido do
    * funil (não as perdas do período). Ausente = comportamento antigo.
@@ -569,8 +570,8 @@ function D4SummaryColumn({ summary }: { summary: PipelineProgressSummary }) {
           <span className="d4-fn-name" title={summary.lostIsStock ? LOST_STOCK_TITLE : undefined}>
             Perdidos
           </span>
-          <span className="d4-fn-count">{formatCount(summary.lostCount)}</span>
-          <span className="d4-fn-val">{formatMoney(summary.lostValue)}</span>
+          <span className="d4-fn-count">{summary.lostCount == null ? "—" : formatCount(summary.lostCount)}</span>
+          <span className="d4-fn-val">{summary.lostValue == null ? "—" : formatMoney(summary.lostValue)}</span>
           {summary.lostIsStock ? (
             <>
               <span className="d4-meta">na etapa hoje</span>
@@ -710,10 +711,10 @@ function SummaryColumn({ summary }: { summary: PipelineProgressSummary }) {
           Perdidos
         </p>
         <p className="mt-2 font-display text-[22px] font-bold leading-none tabular-nums text-[var(--pipeline-danger)]">
-          {formatCount(summary.lostCount)}
+          {formatCount(summary.lostCount ?? 0)}
         </p>
         <p className="mt-1 font-body text-[12px] text-[var(--pipeline-text-secondary)]">
-          {formatMoney(summary.lostValue)}
+          {formatMoney(summary.lostValue ?? 0)}
         </p>
         {summary.lostIsStock ? (
           <>
@@ -894,6 +895,7 @@ export function PipelineProgress({
     const pending = [
       stages.some((st) => st.exited == null) ? EXITED_PENDING_TITLE : null,
       summary.lostIsStock && summary.lostSentInPeriod == null ? SENT_PENDING_TITLE : null,
+      summary.lostCount == null ? "Dado pendente: ainda não recebemos quantos negócios estão na etapa Perdido." : null,
     ].filter(Boolean);
     return (
       <section className="d4-scard d4-dz-card" aria-labelledby={labelId}>
