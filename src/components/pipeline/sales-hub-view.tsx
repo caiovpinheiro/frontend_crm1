@@ -1204,13 +1204,14 @@ export function SalesHubView({
                   : undefined
               }
               d4HeaderTrailingSlot={
-                // Sem o negócio nesta página do funil não há painel para abrir: o botão não faria nada.
-                d4 && activeDeal ? (
+                // Sem o negócio nesta página do funil não há painel para abrir: o botão fica à vista, desligado.
+                d4 ? (
                   <button
                     type="button"
                     className="d4-btn d4-ix-side"
-                    aria-pressed={detailsOpen}
-                    title="Detalhes do negócio"
+                    aria-pressed={detailsOpen && !!activeDeal}
+                    disabled={!activeDeal}
+                    title={activeDeal ? "Detalhes do negócio" : "Este negócio não está na fila aberta. Abra pelo Kanban ou pela Lista para ver os detalhes."}
                     onClick={() => setDetailsOpen((v) => !v)}
                   >
                     <IconLayoutSidebarRight aria-hidden />
