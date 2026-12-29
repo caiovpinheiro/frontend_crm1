@@ -2908,7 +2908,7 @@
 .ui-d4 .d4-ag-tabs > .d4-ix-tab[aria-current="page"]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--primary); }
 /* O texto só para leitor de tela se prende à coluna, não à página. */
 .ui-d4 .d4-ag-main { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
-.ui-d4 .d4-ag-parts { display: flex; flex-wrap: wrap; gap: 8px; }
+.ui-d4 .d4-ag-parts { display: flex; flex-wrap: wrap; gap: 8px; padding-left: 20px; }
 .ui-d4 .d4-ag-desc { margin: 0; color: var(--muted-foreground); font: var(--d-type-body); text-wrap: pretty; overflow-wrap: anywhere; }
 .ui-d4 .d4-ag-kl { padding: 0; border: 0; border-radius: var(--radius-tag); background: none; color: var(--primary-text); font: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .ui-d4 .d4-ag-kl:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
@@ -3174,7 +3174,7 @@
 /* ═══ Agentes de IA — Conhecimento e Assuntos e ações (protótipo d4-ag.js: SABE e CUIDA) ═══ */
 .ui-d4 .d4-ag-flow[data-cols="1"] { --d4-cols: 1; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .ui-d4 .d4-ag-flow > .d4-ag-parts { grid-column: 1 / -1; }
-.ui-d4 .d4-ag-parts[data-inset] { margin-bottom: 4px; padding-left: 20px; }
+.ui-d4 .d4-ag-parts[data-inset] { margin-bottom: 4px; }
 .ui-d4 .d4-ag-dlg .d4-ag-flow[data-cols] { gap: 16px; }
 .ui-d4 .d4-ag-chead > .d4-ag-acts { flex: none; }
 .ui-d4 .d4-ag-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
@@ -3309,7 +3309,6 @@
 .ui-d4 .d4-ag-always > li { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ui-d4 .d4-ag-always > li > svg { flex: none; width: 16px; height: 16px; color: var(--status-success-fg); }
 @media (max-width: 760px) {
-  .ui-d4 .d4-ag-parts[data-inset] { padding-left: 0; }
   .ui-d4 .d4-ag-chead:has(> .d4-ag-acts) { flex-wrap: wrap; }
   .ui-d4 .d4-ag-chead:has(> .d4-ag-acts) > .d4-scard-title { flex: 0 1 auto; max-width: calc(100% - 48px); }
   .ui-d4 .d4-ag-chead > .d4-ag-acts { flex: 1 1 auto; justify-content: flex-start; }
