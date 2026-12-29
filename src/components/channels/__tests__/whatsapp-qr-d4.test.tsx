@@ -52,15 +52,11 @@ it("mostra o canal, o número e o código; não pede código novo com o atual va
   expect(calls.filter((c) => c.startsWith("POST"))).toEqual([]);
 });
 
-it("Já li o código só confere o status", async () => {
-  setup();
-  await screen.findByAltText("QR Code para conectar Vendas");
-  fireEvent.click(btn("Já li o código"));
-  expect(await screen.findByText("Ainda não conectou")).toBeTruthy();
-  expect(new Set(calls)).toEqual(new Set(["GET /api/channels/c1/qr", "GET /api/channels/c1/status"]));
+it("a janela percebe sozinha que conectou", async () => {
   h.status = "CONNECTED";
-  fireEvent.click(btn("Já li o código"));
+  setup();
   expect(await screen.findByText("WhatsApp conectado")).toBeTruthy();
+  expect(calls.filter((c) => c.startsWith("POST"))).toEqual([]);
 });
 
 it("código vencido: Gerar novo código usa a rota de conectar", async () => {
@@ -75,5 +71,4 @@ it("clássica: a janela de sempre", () => {
   h.d4 = false;
   setup();
   expect(screen.getByText("Escaneie o QR Code com WhatsApp")).toBeTruthy();
-  expect(screen.queryByText("Já li o código")).toBeNull();
 });

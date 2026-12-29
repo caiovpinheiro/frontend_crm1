@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCheck, IconCircleCheck, IconClock, IconLoader2, IconQrcode, IconRefresh } from "@tabler/icons-react";
+import { IconCircleCheck, IconClock, IconLoader2, IconQrcode, IconRefresh } from "@tabler/icons-react";
 
 import { D4Callout } from "@/components/crm/d4";
 import { FormDialog } from "@/components/ui/form-dialog";
@@ -23,11 +23,8 @@ export function WhatsappQrD4({
   success,
   secondsLeft,
   regenerating,
-  checking,
-  notYet,
   onRegenerate,
   onRetry,
-  onCheck,
 }: {
   channel: ApiChannel | null;
   open: boolean;
@@ -38,18 +35,13 @@ export function WhatsappQrD4({
   success: boolean;
   secondsLeft: number;
   regenerating: boolean;
-  /** "Já li o código" em andamento. */
-  checking: boolean;
-  /** Conferiu e o servidor ainda não vê o canal conectado. */
-  notYet: boolean;
   onRegenerate: () => void;
   onRetry: () => void;
-  onCheck: () => void;
 }) {
   const phone = channel?.phoneNumber ? (formatPhoneText(channel.phoneNumber) ?? channel.phoneNumber) : null;
   /** Canal que nunca conectou: não há o que "voltar" nem conversa antiga. */
   const first = !channel?.lastConnectedAt && !phone;
-  const wait = regenerating || (!qrCode && !expired && !error) ? "Gerando o código…" : checking ? "Verificando a conexão…" : null;
+  const wait = regenerating || (!qrCode && !expired && !error) ? "Gerando o código…" : null;
   const showCode = Boolean(qrCode) && !expired && !error;
 
   return (
@@ -75,16 +67,6 @@ export function WhatsappQrD4({
             </button>
             <button type="button" className="d4-btn" data-variant="ghost" onClick={() => onOpenChange(false)}>
               Cancelar
-            </button>
-            <button
-              type="button"
-              className="d4-btn d4-btn-primary d4-cj-qrbtn"
-              data-autofocus
-              disabled={!showCode || checking || regenerating}
-              onClick={onCheck}
-            >
-              <IconCheck aria-hidden />
-              Já li o código
             </button>
           </>
         )
@@ -112,10 +94,6 @@ export function WhatsappQrD4({
             ) : expired ? (
               <D4Callout tone="warning" title="O código venceu">
                 Gere um novo código e leia com o celular.
-              </D4Callout>
-            ) : notYet ? (
-              <D4Callout tone="warning" title="Ainda não conectou">
-                Se você já leu o código, aguarde alguns segundos. A janela avisa quando conectar.
               </D4Callout>
             ) : null}
             <div className="d4-cj-qrgrid">

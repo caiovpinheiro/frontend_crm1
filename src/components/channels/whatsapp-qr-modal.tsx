@@ -73,8 +73,6 @@ export function WhatsappQrModal({
 }: WhatsappQrModalProps) {
   const queryClient = useQueryClient();
   const d4 = useUiD4Active();
-  const [checking, setChecking] = useState(false);
-  const [notYet, setNotYet] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(QR_TTL_SEC);
   const [manualExpired, setManualExpired] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -89,8 +87,6 @@ export function WhatsappQrModal({
     setManualExpired(false);
     setSuccess(false);
     setRegenerating(false);
-    setChecking(false);
-    setNotYet(false);
     if (timerRef.current) {
       clearInterval(timerRef.current);
       timerRef.current = null;
@@ -134,7 +130,7 @@ export function WhatsappQrModal({
 
   const qrCode = qrData?.qrCode ?? null;
 
-  const { data: statusData, refetch: refetchStatus } = useQuery({
+  const { data: statusData } = useQuery({
     queryKey: ["channel-status", channelId, open],
     enabled: open && !!channelId && !success,
     queryFn: () => fetchStatus(channelId),
@@ -226,15 +222,6 @@ export function WhatsappQrModal({
     !qrError &&
     !showExpired;
 
-  /** Nova interface, "Já li o código": confere agora o mesmo status que a janela já confere sozinha. */
-  async function handleCheck() {
-    setNotYet(false);
-    setChecking(true);
-    const res = await refetchStatus();
-    setChecking(false);
-    setNotYet(res.data?.status !== "CONNECTED");
-  }
-
   if (d4) {
     return (
       <WhatsappQrD4
@@ -247,14 +234,8 @@ export function WhatsappQrModal({
         success={success}
         secondsLeft={secondsLeft}
         regenerating={regenerating}
-        checking={checking}
-        notYet={notYet}
-        onRegenerate={() => {
-          setNotYet(false);
-          void handleRegenerate();
-        }}
+        onRegenerate={() => void handleRegenerate()}
         onRetry={() => void refetchQr()}
-        onCheck={() => void handleCheck()}
       />
     );
   }
