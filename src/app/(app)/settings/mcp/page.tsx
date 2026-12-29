@@ -1,13 +1,12 @@
-import { Suspense } from "react";
-
+import { D4BootSuspense } from "@/components/crm/d4/d4-boot-suspense";
 import McpSettingsClientPage from "./client-page";
 
 export const dynamic = "force-dynamic";
 
 export default function McpSettingsPage() {
   return (
-    <Suspense fallback={null}>
+    <D4BootSuspense>
       <McpSettingsClientPage />
-    </Suspense>
+    </D4BootSuspense>
   );
 }

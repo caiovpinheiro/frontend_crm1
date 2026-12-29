@@ -4,8 +4,7 @@
  * feito no client (useWidgets) e reforçado pelo backend em todas as rotas.
  */
 
-import { Suspense } from "react";
-
+import { D4BootSuspense } from "@/components/crm/d4/d4-boot-suspense";
 import { DistributionEntry } from "./d4/distribution-entry";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 
@@ -15,8 +14,8 @@ export default function DistributionPage() {
   // Suspense: o client lê `?tab=` (deep-link da aba Cobertura) com
   // `useSearchParams`.
   return (
-    <Suspense fallback={null}>
+    <D4BootSuspense>
       <DistributionEntry navRail={<NavRailSpacer />} />
-    </Suspense>
+    </D4BootSuspense>
   );
 }

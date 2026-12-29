@@ -87,9 +87,25 @@ function scopeLabel(row: Template): string {
   return row.courseLevel ? `${KIND_LABEL.COURSE} · ${COURSE_LEVEL_LABEL[row.courseLevel]}` : "Curso · todos os níveis";
 }
 
-function fillSample(content: string, variables: Variable[]): string {
+/** `{{parcelas}}` ou com conta: `{{-1(parcelas)}}`, `{{+1(parcelas)}}`. */
+const VARIABLE_RE = /\{\{\s*(?:([+-])\s*(\d+)\s*\(\s*([a-zA-Z0-9_.]+)\s*\)|([a-zA-Z0-9_.]+))\s*\}\}/g;
+
+/** Igual ao backend (product-messages.ts). Soma ou subtrai do valor ("12" - 1 → "11"; "164,70" + 1 → "165,70"). Sem número → vazio. */
+function shiftValue(value: string, sign: string, amount: string): string {
+  const raw = value.trim();
+  if (!/^\d+([.,]\d+)?$/.test(raw)) return "";
+  const result = Number(raw.replace(",", ".")) + (sign === "-" ? -1 : 1) * Number(amount);
+  const decimals = raw.split(/[.,]/)[1]?.length ?? 0;
+  const text = result.toFixed(decimals);
+  return raw.includes(",") ? text.replace(".", ",") : text;
+}
+
+export function fillSample(content: string, variables: Variable[]): string {
   const map = new Map(variables.map((v) => [v.key, v.sample]));
-  return content.replace(/\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}/g, (_, key: string) => map.get(key.toLowerCase()) ?? "");
+  return content.replace(VARIABLE_RE, (_, sign?: string, amount?: string, mathKey?: string, key?: string) => {
+    if (sign && amount && mathKey) return shiftValue(map.get(mathKey.toLowerCase()) ?? "", sign, amount);
+    return map.get((key ?? "").toLowerCase()) ?? "";
+  });
 }
 
 export function ProductMessagesPage() {
@@ -633,6 +649,9 @@ function MessageDialog({
           </button>
         ))}
       </div>
+      <p className="mt-1.5 text-[11px] text-muted-foreground">
+        {"Para somar ou subtrair: {{-1(parcelas)}} ou {{+1(parcelas)}}"}
+      </p>
 
       <label className={cn(formLabelClass, "mt-4")}>Mensagem</label>
       <Textarea

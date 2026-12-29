@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { D4ErrorState } from "@/components/crm/d4/d4-error-state";
 import { CARD_SURFACE_CLASS } from "@/components/crm/sortable-header";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
+import { finishD4Boot } from "@/lib/d4-boot";
 import { isStaleChunkError, reloadOnceForStaleChunk } from "@/lib/stale-chunk-error";
 
 export default function AppError({
@@ -17,6 +18,7 @@ export default function AppError({
 }) {
   const d4 = useUiD4Active();
   useEffect(() => {
+    finishD4Boot();
     logger.error("app-error", error.message, { digest: error.digest ?? "" });
     if (reloadOnceForStaleChunk(error)) return;
     if (isStaleChunkError(error)) return;
