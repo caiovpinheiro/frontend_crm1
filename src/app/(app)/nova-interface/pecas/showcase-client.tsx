@@ -27,7 +27,7 @@ import {
 } from "@/components/crm/d4";
 import { useUiVariant } from "@/hooks/use-ui-variant";
 
-import { CallDockShowcase, CallWindowsShowcase } from "./calls-showcase";
+import { CallDockShowcase } from "./calls-showcase";
 
 const TAGS: D4TagItem[] = [
   { id: "1", name: "VIP", color: "ambar" },
@@ -231,10 +231,6 @@ export default function ShowcaseClient() {
 
           <Section id="Ligação" title="Painel da ligação" rule="Chamando, em ligação, em espera e recebida. Ligação simulada: nada disca.">
             <CallDockShowcase />
-          </Section>
-
-          <Section id="Discador" title="Discador e tabulação" rule="Janelas com dados de exemplo. A tabulação fica desligada até o servidor ter onde guardar.">
-            <CallWindowsShowcase />
           </Section>
 
           <Section id="Juntas" title="Card de negócio montado com as peças" rule="Só demonstração da combinação; o card real entra quando o Pipeline for portado.">

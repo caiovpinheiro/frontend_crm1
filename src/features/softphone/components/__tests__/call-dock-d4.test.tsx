@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-/** Painel da ligação da nova interface, a troca com a clássica e a tabulação desligada. */
+/** Painel da ligação da nova interface e a troca com a clássica. */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -19,7 +19,6 @@ vi.mock("@/features/directory-v2/api", () => ({ fetchContacts }));
 
 import { rememberCallTarget } from "../../lib/call-target";
 import { CallDockD4, type CallDockD4Props } from "../call-dock-d4";
-import { CallTabulationD4 } from "../call-tabulation-d4";
 import { SoftphoneWidget } from "../softphone-widget";
 
 const ana = { id: "c1", name: "Ana Costa", avatarUrl: null, company: "Acme" };
@@ -203,7 +202,6 @@ describe("SoftphoneWidget", () => {
     expect(btn("Atender")).toBeTruthy();
   });
 
-  // Enquanto o servidor não tem onde guardar o resultado, a tabulação não se abre sozinha.
   it.each([
     ["encerrada por aqui", { status: "call_active" }, "Encerrar", null],
     ["encerrada pelo outro lado", { status: "call_active" }, null, null],
@@ -213,7 +211,7 @@ describe("SoftphoneWidget", () => {
     ["recebida e perdida", { callDirection: "inbound" }, null, null],
     ["discagem que falhou", {}, null, "HTTP 502"],
     ["queda no meio da ligação", { status: "call_active" }, null, "Conexão perdida"],
-  ])("ligação %s: o painel some e a tabulação não abre", async (_nome, during, press, error) => {
+  ])("ligação %s: o painel some e nada mais abre", async (_nome, during, press, error) => {
     document.documentElement.classList.add(UI_D4_CLASS);
     rememberCallTarget("+5511987654321", ana);
     const qc = client();
@@ -224,11 +222,10 @@ describe("SoftphoneWidget", () => {
     expect(live.hangup).toHaveBeenCalledTimes(press ? 1 : 0);
     phone.value = state({ status: "registered", callDirection: null, remoteNumber: null, error });
     rerender(tree(qc));
-    // a janela só abriria um quadro depois
+    // uma janela só abriria um quadro depois
     await new Promise((r) => setTimeout(r, 60));
     expect(screen.queryByRole("region", { name: "Ligação em andamento" })).toBeNull();
     expect(document.querySelector("dialog")).toBeNull();
-    expect(screen.queryByText("Como foi a ligação?")).toBeNull();
   });
 
   it("número que a regra não lê não é dado como fora da base", () => {
@@ -261,21 +258,5 @@ describe("SoftphoneWidget", () => {
     rerender(tree(qc));
     expect(toast.error).not.toHaveBeenCalled();
     expect(container.textContent).toBe("");
-  });
-});
-
-describe("CallTabulationD4", () => {
-  it("tudo desligado, com o selo nos rótulos; Tabular depois fecha", async () => {
-    document.documentElement.classList.add(UI_D4_CLASS);
-    const onOpenChange = vi.fn();
-    render(<CallTabulationD4 open onOpenChange={onOpenChange} who="Ana Costa" seconds={83} />);
-    expect(await screen.findByText(/Ana Costa · duração 01:23/)).toBeTruthy();
-    expect(screen.getByText(/Ainda não é possível guardar o resultado/)).toBeTruthy();
-    const radios = await screen.findAllByRole("radio");
-    expect(radios).toHaveLength(8);
-    for (const el of [...radios, screen.getByRole("textbox"), screen.getByRole("checkbox"), btn("Salvar tabulação")]) expect(el.matches(":disabled")).toBe(true);
-    expect(screen.getAllByText("Dado pendente")).toHaveLength(2);
-    fireEvent.click(btn("Tabular depois"));
-    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });
