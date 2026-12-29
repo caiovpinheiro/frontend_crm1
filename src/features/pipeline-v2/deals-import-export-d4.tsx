@@ -49,6 +49,7 @@ import {
 import { usePipelinesQuery, type PipelineListItemDto } from "@/features/shared/queries/pipelines";
 import { apiUrl } from "@/lib/api";
 import { detectDelimiter, normalizeCsvHeader, parseCsv, parseXlsx } from "@/lib/csv-parse";
+import type { ImportMode } from "@/lib/import-models";
 
 import {
   SYSTEM_FIELDS,
@@ -97,7 +98,8 @@ export function ImportDealsDialogD4({
   /** Só o que a pessoa trocou; o resto é a sugestão. */
   const [overrides, setOverrides] = React.useState<Record<string, string>>({});
   const [tried, setTried] = React.useState(false);
-  const [dup, setDup] = React.useState<"upsert" | "create">("upsert");
+  // Como na importação atual: por padrão só cria; atualizar os existentes é escolha explícita.
+  const [importMode, setImportMode] = React.useState<ImportMode>("create");
   const [busy, setBusy] = React.useState(false);
   const [operationId, setOperationId] = React.useState<string | null>(null);
   const [operationTotal, setOperationTotal] = React.useState<number | undefined>(undefined);
@@ -133,11 +135,7 @@ export function ImportDealsDialogD4({
       const f = customFields.find((x) => normalizeCsvHeader(x.name) === norm || normalizeCsvHeader(x.label) === norm);
       if (f) out[h] = `cf:${f.id}`;
     }
-    // Só vale sugestão que exista na lista de campos do negócio (o apelido global "telefone → phone"
-    // é de contatos e deixaria a caixa vazia marcada como "Sugerido").
-    const dealKeys = new Set(SYSTEM_FIELDS.deals.map((f) => f.key));
-    for (const [h, k] of Object.entries(auto)) if (dealKeys.has(k)) out[h] = k;
-    return out;
+    return { ...out, ...auto };
   }, [headers, customFields, auto]);
   const mapping = React.useMemo(() => ({ ...suggested, ...overrides }), [suggested, overrides]);
 
@@ -149,6 +147,9 @@ export function ImportDealsDialogD4({
     ],
     [customFields],
   );
+  // O apelido global "telefone → phone" é de contatos: segue no envio, como na importação atual,
+  // mas não está na lista de campos do negócio (a caixa mostra "Não importar").
+  const known = React.useMemo(() => new Set(fieldOptions.map((o) => o.value)), [fieldOptions]);
 
   const ingest = async (f: File) => {
     setBusy(true);
@@ -197,8 +198,8 @@ export function ImportDealsDialogD4({
       fd.append("file", new Blob([csv], { type: "text/csv;charset=utf-8" }), "import.csv");
       fd.append("delimiter", ",");
       fd.append("tag", `importar_${todayYmd()}`);
-      fd.append("updateExisting", String(dup === "upsert"));
-      fd.append("importMode", dup);
+      fd.append("updateExisting", "true");
+      fd.append("importMode", importMode);
       const res = await fetch(apiUrl("/api/deals/import"), { method: "POST", body: fd });
       const json = (await res.json().catch(() => ({}))) as ImportResult | { operationId?: string; total?: number; message?: string };
       if (!res.ok) {
@@ -361,7 +362,7 @@ export function ImportDealsDialogD4({
               </div>
               <ul className="d4-ie-map" aria-label="Colunas da planilha">
                 {headers.map((h) => {
-                  const v = mapping[h] ?? "";
+                  const v = known.has(mapping[h] ?? "") ? (mapping[h] ?? "") : "";
                   const ex = example(h);
                   return (
                     <li key={h} className="d4-ie-maprow">
@@ -412,17 +413,15 @@ export function ImportDealsDialogD4({
                 </div>
               </div>
               <fieldset className="d4-ie-fs">
-                <legend className="d4-ie-label">
-                  O que fazer com os negócios que já existem (mesmo ID de origem ou número do negócio)?
-                </legend>
+                <legend className="d4-ie-label">Modo de importação</legend>
                 {(
                   [
-                    ["upsert", "Atualizar o negócio existente", "Grava nele os valores da planilha."],
-                    ["create", "Pular essas linhas", "O negócio fica como está."],
+                    ["create", "Leads novos", "Cria novos negócios. Se o lead já existir (mesmo ID de origem), é ignorado — sem duplicar."],
+                    ["update", "Atualizar existentes", "Casa por Número do negócio ou ID de origem (external_id) e atualiza os dados. Linhas sem correspondência são ignoradas."],
                   ] as const
                 ).map(([v, t, d]) => (
                   <label key={v} className="d4-ie-chk">
-                    <input type="radio" name="dup" value={v} checked={dup === v} onChange={() => setDup(v)} />
+                    <input type="radio" name="importMode" value={v} checked={importMode === v} onChange={() => setImportMode(v)} />
                     <span>
                       {t}
                       <span className="d4-meta">{d}</span>
