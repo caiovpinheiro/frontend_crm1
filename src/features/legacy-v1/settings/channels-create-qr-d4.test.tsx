@@ -1,10 +1,10 @@
 /** @vitest-environment jsdom */
-/** Adicionar canal por QR Code: na nova interface, criar abre o código na hora, com um só pedido de conexão. */
+/** Adicionar canal por QR Code: criar só cria, como na produção; o código vem no Reconectar. */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ d4: true, calls: [] as string[], createFails: false, connectFails: false, created: false, gate: null as Promise<void> | null }));
+const m = vi.hoisted(() => ({ d4: true, calls: [] as string[], created: false }));
 vi.mock("@/hooks/use-ui-d4-active", () => ({ useUiD4Active: () => m.d4 }));
 vi.mock("@/hooks/use-facebook-login", () => ({ useFacebookLogin: () => ({ sdkReady: false, isConfigured: false }) }));
 vi.mock("@/app/(app)/settings/_v2-shell", () => ({ useSettingsHeaderSlots: () => null }));
@@ -33,20 +33,16 @@ beforeEach(() => {
   proto.close = function (this: HTMLDialogElement) {
     this.removeAttribute("open");
   };
-  Object.assign(m, { d4: true, calls: [], createFails: false, connectFails: false, created: false, gate: null });
+  Object.assign(m, { d4: true, calls: [], created: false });
   vi.stubGlobal("fetch", async (i: RequestInfo | URL, init?: RequestInit) => {
     const call = `${init?.method ?? "GET"} ${new URL(String(i), "http://x").pathname}`;
     m.calls.push(call);
     if (call === "GET /api/channels") return json(m.created ? [CH] : []);
     if (call === "POST /api/channels") {
-      if (m.createFails) return json({ message: "Limite de canais." }, 400);
       m.created = true;
       return json({ channel: CH }, 201);
     }
-    if (call === "POST /api/channels/n1/connect") {
-      await m.gate;
-      return m.connectFails ? json({ message: "Fila fora do ar." }, 500) : json({ status: "CONNECTING" });
-    }
+    if (call === "POST /api/channels/n1/connect") return json({ status: "CONNECTING" });
     if (call === "GET /api/channels/n1/qr") return json({ qrCode: "data:image/png;base64,AA==", status: "QR_READY" });
     if (call === "GET /api/channels/n1/status") return json({ status: "QR_READY" });
     throw new Error(`chamada fora do simulado: ${call}`);
@@ -69,76 +65,35 @@ async function setup() {
   await act(() => new Promise((r) => setTimeout(r, 20)));
 }
 const button = (name: string) => screen.getByRole("button", { name, hidden: true }) as HTMLButtonElement;
-async function create() {
-  await setup();
-  fireEvent.change(document.getElementById("ch-name")!, { target: { value: "Vendas" } });
-  const go = button("Continuar");
-  fireEvent.click(go);
-  fireEvent.click(go);
-}
 const posts = () => m.calls.filter((c) => c.startsWith("POST"));
 
-it("cria uma vez, pede a conexão uma vez e só depois busca o código", async () => {
-  await create();
-  expect(await screen.findByText("Conectar Vendas")).toBeTruthy();
-  expect(await screen.findByAltText("QR Code para conectar Vendas")).toBeTruthy();
-  expect(posts()).toEqual(["POST /api/channels", "POST /api/channels/n1/connect"]);
-  expect(m.calls.indexOf("GET /api/channels/n1/qr")).toBeGreaterThan(m.calls.indexOf("POST /api/channels/n1/connect"));
-});
-
-it("criação falhou: erro na janela de criar e nada de código", async () => {
-  m.createFails = true;
-  await create();
-  // Um aviso só, na parte fixa da janela (o rodapé, junto dos botões).
-  const msg = await screen.findByText("Limite de canais.");
-  expect(msg.closest('[role="alert"]')).toBeTruthy();
-  expect(msg.closest(".d4-cj-chfoot")!.contains(button("Continuar"))).toBe(true);
-  expect(screen.getAllByRole("alert", { hidden: true })).toHaveLength(1);
-  expect(posts()).toEqual(["POST /api/channels"]);
-  expect(screen.queryByText("Conectar Vendas")).toBeNull();
-});
-
-it("conexão falhou: a janela do código mostra o erro e tenta de novo; o canal fica na lista", async () => {
-  m.connectFails = true;
-  await create();
-  expect(await screen.findByText("Fila fora do ar.")).toBeTruthy();
-  expect(m.calls).not.toContain("GET /api/channels/n1/qr");
-  expect(await screen.findByRole("button", { name: "Mais ações de Vendas", hidden: true })).toBeTruthy();
-  m.connectFails = false;
-  fireEvent.click(button("Tentar de novo"));
-  expect(await screen.findByAltText("QR Code para conectar Vendas")).toBeTruthy();
-  expect(posts().filter((c) => c.endsWith("/connect"))).toHaveLength(2);
-});
-
-it("fechou antes da resposta: a janela não volta sozinha", async () => {
-  let release = () => {};
-  m.gate = new Promise<void>((r) => (release = r));
-  await create();
-  const dlg = (await screen.findByText("Conectar Vendas")).closest("dialog")!;
-  const cancel = within(dlg).getByRole("button", { name: "Cancelar", hidden: true });
-  fireEvent.pointerDown(cancel);
-  fireEvent.click(cancel);
-  await waitFor(() => expect(screen.queryByText("Conectar Vendas")).toBeNull());
-  await act(async () => {
-    release();
-    await new Promise((r) => setTimeout(r, 50));
-  });
-  expect(screen.queryByText("Conectar Vendas")).toBeNull();
-  expect(posts()).toHaveLength(2);
-});
-
-it("clássica: criar não pede conexão", async () => {
-  m.d4 = false;
+it.each([true, false])("criar só cria: a conexão espera o clique da pessoa (nova interface: %s)", async (d4) => {
+  m.d4 = d4;
   await setup();
-  fireEvent.click(within(document.querySelector("dialog[open]") as HTMLElement).getByText("WhatsApp"));
-  fireEvent.click(button("Continuar"));
-  fireEvent.click(screen.getByText("WhatsApp QR Code"));
-  fireEvent.click(button("Continuar"));
-  fireEvent.change(document.getElementById("ch-name")!, { target: { value: "Vendas" } });
-  fireEvent.click(button("Criar canal"));
+  const dlg = document.querySelector("dialog[open]") as HTMLElement;
+  if (d4) {
+    fireEvent.change(document.getElementById("ch-name")!, { target: { value: "Vendas" } });
+    fireEvent.click(button("Continuar"));
+  } else {
+    fireEvent.click(within(dlg).getByText("WhatsApp"));
+    fireEvent.click(button("Continuar"));
+    fireEvent.click(screen.getByText("WhatsApp QR Code"));
+    fireEvent.click(button("Continuar"));
+    fireEvent.change(document.getElementById("ch-name")!, { target: { value: "Vendas" } });
+    fireEvent.click(button("Criar canal"));
+  }
   await waitFor(() => expect(m.created).toBe(true));
   await act(() => new Promise((r) => setTimeout(r, 50)));
   expect(posts()).toEqual(["POST /api/channels"]);
+  expect(screen.queryByText("Conectar Vendas")).toBeNull();
+});
+
+it("Reconectar pede a conexão uma vez e abre o código", async () => {
+  m.created = true;
+  await setup();
+  fireEvent.click((await screen.findAllByRole("button", { name: /^Reconectar.*Vendas/, hidden: true }))[0]!);
+  expect(await screen.findByAltText("QR Code para conectar Vendas")).toBeTruthy();
+  expect(posts()).toEqual(["POST /api/channels/n1/connect"]);
 });
 
 it("canal esperando a leitura: por extenso na nova interface, texto de sempre na clássica", async () => {
