@@ -235,8 +235,23 @@ describe("Bwipo Chat D4 — conversa", () => {
       fireEvent.keyDown(box, { key: "Enter" });
     });
     expect(onSend).toHaveBeenCalledWith({ content: "Boa!", attachments: [] });
-    expect(screen.getByRole("button", { name: "Anexar arquivo" }).getAttribute("aria-haspopup")).toBe("dialog");
     expect(screen.getByRole("button", { name: "Enviar mensagem" })).toBeTruthy();
+  });
+
+  // Produção (9d527c29, composer.tsx:881 e 917-926): o clipe abre direto a escolha do arquivo.
+  it("o clipe abre a escolha do arquivo sem janela no meio e o arquivo entra na mensagem", () => {
+    render(<Composer variant="d4" roomId="r-com" placeholder="Mensagem" onSend={onSend} />);
+    const opened: HTMLInputElement[] = [];
+    const click = vi.spyOn(HTMLInputElement.prototype, "click").mockImplementation(function (this: HTMLInputElement) {
+      opened.push(this);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Anexar arquivo" }));
+    click.mockRestore();
+    expect(opened).toHaveLength(1);
+    expect([opened[0].type, opened[0].multiple, opened[0].accept]).toEqual(["file", true, ""]);
+    expect(screen.queryByRole("heading", { name: "Anexar arquivo" })).toBeNull();
+    fireEvent.change(opened[0], { target: { files: [new File(["x"], "Contrato.pdf", { type: "application/pdf" })] } });
+    expect(within(screen.getByRole("list", { name: "Anexos desta mensagem" })).getByText(/Contrato\.pdf/)).toBeTruthy();
   });
 
   it("arquivo da conversa: tipo, tamanho e quando", () => {
