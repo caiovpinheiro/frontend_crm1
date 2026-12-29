@@ -127,15 +127,28 @@ describe("DealDetailPanel (D4) — cartão azul no desenho da ficha", () => {
     expect(document.querySelector(".d4-dws-side .d4-hero-title, .d4-dws-side .d4-hero-tools")).toBeNull();
   });
 
-  it("painel/Flow: Voltar, mais ações e fixar no topo do cartão; título embaixo; sem recolher", () => {
+  it("painel/Flow: Voltar, mais ações e fixar no topo do cartão; título embaixo; recolher como em 9d527c29", () => {
     const onClose = renderPanel({ crmOnly: true }, vi.fn());
     const tools = document.querySelector(".d4-hero-tools") as HTMLElement;
     for (const name of ["Voltar", "Mais ações", "Fixar painel"]) {
       expect(within(tools).getByRole("button", { name })).toBeTruthy();
     }
     expect(document.querySelector(".d4-hero-top .d4-hero-title")?.textContent).toBe(deal.name);
-    expect(screen.queryByRole("button", { name: "Recolher cabeçalho" })).toBeNull();
-    fireEvent.click(within(tools).getByRole("button", { name: "Voltar" }));
+    fireEvent.click(within(tools).getByRole("button", { name: "Recolher cabeçalho" }));
+    expect(document.querySelector(".d4-hero-val")).toBeNull();
+    expect(document.querySelector(".d4-hero-title")?.textContent).toBe(deal.name);
+    expect(window.localStorage.getItem("deal-aside-hero-collapsed")).toBe("1");
+    cleanup();
+    // A escolha fica guardada; na página do negócio (≥ 768 px) o cartão não recolhe.
+    renderPanel();
+    expect(document.querySelector(".d4-hero-val")).not.toBeNull();
+    expect(screen.queryByRole("button", { name: /cabeçalho$/ })).toBeNull();
+    cleanup();
+    renderPanel({ crmOnly: true }, onClose);
+    expect(document.querySelector(".d4-hero-val")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Expandir cabeçalho" }));
+    expect(document.querySelector(".d4-hero-val")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
     expect(onClose).toHaveBeenCalled();
   });
 
@@ -184,12 +197,17 @@ describe("DealDetailPanel (D4) — cartão azul no desenho da ficha", () => {
 });
 
 describe("DealDetailPanel (D4) — blocos da lateral", () => {
-  it("Perfil/Produto sem a troca foco/compacta", () => {
+  it("Perfil/Produto e a troca foco/compacta, que começa em foco e fica guardada", () => {
     renderPanel();
     const bar = screen.getByRole("navigation", { name: "Alternar entre Perfil e Produto" });
     expect(within(bar).getByRole("button", { name: "Perfil" }).getAttribute("aria-pressed")).toBe("true");
-    expect(within(bar).queryByRole("button", { name: "Visão compacta" })).toBeNull();
     expect(document.querySelector(".d4-ficha-kv")?.getAttribute("data-view")).toBe("focus");
+    expect(document.querySelector(".d4-ficha-flds")?.getAttribute("data-view")).toBeNull();
+    fireEvent.click(within(bar).getByRole("button", { name: "Visão compacta" }));
+    for (const list of document.querySelectorAll(".d4-ficha-kv, .d4-ficha-flds")) {
+      expect(list.getAttribute("data-view")).toBe("compact");
+    }
+    expect(window.localStorage.getItem("crm:aside-view-mode")).toBe("compact");
     fireEvent.click(within(bar).getByRole("button", { name: "Produto" }));
     expect(screen.getByLabelText("Produtos do negócio")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Arrastar bloco Produtos" })).toBeTruthy();

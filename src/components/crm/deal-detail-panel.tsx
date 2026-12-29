@@ -894,8 +894,8 @@ export function DealDetailPanel({
 
   // ── Nova interface (D4): blocos da lateral no desenho da ficha ──────────
   // Mesmos dados, editores, permissões e chamadas dos blocos atuais; só o desenho muda.
-  // O protótipo tem uma visão só (rótulo em cima, duas colunas); a compacta fica na interface atual.
-  const d4View: AsideViewMode = "focus"
+  // Começa na visão do protótipo (rótulo em cima, duas colunas); a compacta é escolha da pessoa.
+  const d4View: AsideViewMode = viewMode
   const contactInvalidateKeys: unknown[][] = deal.contactId ? [["contact-sidebar", deal.contactId]] : []
   const nativeEditorD4 = (
     key: "name" | "phone" | "email" | "source",
@@ -1201,7 +1201,7 @@ export function DealDetailPanel({
             {dealConfigOpen && resolvedDealConfig ? <div className="d4-ficha-config">{resolvedDealConfig}</div> : null}
             <D4FichaMissingAlert labels={dealFieldsMissingD4} variant={crmOnly ? "ix" : "side"} />
             {customFieldGroups.map((g) => {
-              const list = <D4FichaFields>{g.fields.map(dealFieldRowD4)}</D4FichaFields>
+              const list = <D4FichaFields view={d4View}>{g.fields.map(dealFieldRowD4)}</D4FichaFields>
               if (!g.title) return <div key={g.id}>{list}</div>
               return (
                 <CustomFieldGroupBlock
@@ -1482,6 +1482,9 @@ export function DealDetailPanel({
                       </>
                     ) : undefined
                   }
+                  // Como antes: recolhe no Flow e no celular; na página (≥ 768 px) o cartão só tem o miolo.
+                  onToggleCollapsed={crmOnly || isMobile ? toggleHeroCollapsed : undefined}
+                  collapsed={(crmOnly || isMobile) && heroCollapsed}
                   badges={crmOnly || isMobile}
                   stage={stageDropdownSlot}
                   stageLabel={deal.stage ?? "Em processo"}
@@ -1696,6 +1699,8 @@ export function DealDetailPanel({
                   items={D4_TAB_ITEMS}
                   value={activeSidebarTab}
                   onChange={setActiveSidebarTab}
+                  view={viewMode}
+                  onViewChange={setViewMode}
                 />
                 <div data-d4-part="aside" className="d4-ficha-pane aside-scrollbar min-h-0 flex-1">
                   {activeSidebarTab === "perfil" ? (

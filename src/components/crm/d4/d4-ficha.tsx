@@ -265,6 +265,9 @@ export interface D4DealCardProps {
   onBack?: () => void;
   /** ⋯ e fixar, antes do Fechar. */
   actions?: React.ReactNode;
+  /** Recolhe o miolo do cartão (só com título: na página do negócio não há o que recolher). */
+  onToggleCollapsed?: () => void;
+  collapsed?: boolean;
   onClose?: () => void;
   closeLabel?: string;
   /** Selos de ganho/perda dentro do cartão. Na página do negócio eles ficam no cabeçalho da página. */
@@ -297,6 +300,8 @@ export function D4DealCard({
   caption,
   onBack,
   actions,
+  onToggleCollapsed,
+  collapsed,
   onClose,
   closeLabel,
   badges = true,
@@ -320,6 +325,8 @@ export function D4DealCard({
         caption={caption}
         onBack={onBack}
         actions={actions}
+        onToggleCollapsed={onToggleCollapsed}
+        collapsed={collapsed}
         onClose={onClose}
         closeLabel={closeLabel}
       >
@@ -345,10 +352,10 @@ export function D4DealCard({
 
 /* ───────── Campos do negócio (protótipo `.f1-rows`) ───────── */
 
-/** Lista de campos: uma linha por campo, rótulo em cima e valor embaixo, com o lápis à direita. */
-export function D4FichaFields({ id, label, children }: { id?: string; label?: string; children: React.ReactNode }) {
+/** Lista de campos: uma linha por campo, rótulo em cima e valor embaixo, com o lápis à direita. `compact`: rótulo ao lado do valor. */
+export function D4FichaFields({ id, label, view, children }: { id?: string; label?: string; view?: D4FichaView; children: React.ReactNode }) {
   return (
-    <dl id={id} className="d4-ficha-flds" aria-label={label}>
+    <dl id={id} className="d4-ficha-flds" data-view={view === "compact" ? view : undefined} aria-label={label}>
       {children}
     </dl>
   );

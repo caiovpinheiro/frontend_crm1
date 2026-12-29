@@ -136,6 +136,8 @@
 .ui-d4 .d4-ficha-flds { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; margin: 0; }
 .ui-d4 .d4-ficha-fld { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 2px; min-width: 0; min-height: 44px; padding: 6px 0; border-bottom: 1px solid var(--d-divider); }
 .ui-d4 .d4-ficha-fld:last-child { border-bottom: 0; }
+/* Visão compacta: rótulo ao lado do valor. Com o editor aberto, o campo volta a ocupar a linha. */
+.ui-d4 .d4-ficha-flds[data-view="compact"] .d4-ficha-fld:not(:has(.d4-ed)) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: 8px; }
 /* Campos do contato: nativos e personalizados em listas seguidas, com o mesmo divisor entre elas. */
 .ui-d4 .d4-ficha-c > .d4-ficha-flds + div { border-top: 1px solid var(--d-divider); }
 .ui-d4 .d4-ficha-fld > dt { display: flex; align-items: baseline; gap: 2px; min-width: 0; color: var(--muted-foreground); font: var(--d-type-meta); }
