@@ -80,9 +80,7 @@ import { formatPhoneDisplay } from "@/lib/phone";
 import { rowButtonProps } from "@/lib/row-button-props";
 import { ChatAvatar } from "@/components/inbox/chat-avatar";
 import { ContactMobileCards } from "./_components/contact-mobile-cards";
-import { ContactDuplicateNotice } from "./_components/contact-duplicate-notice";
 import { DuplicateMergeD4 } from "./_components/duplicate-merge-d4";
-import { useContactDuplicate } from "./_components/use-contact-duplicate";
 import { AVATAR_SIZE } from "@/lib/avatar";
 import {
   OmnisearchHitAvatar,
@@ -2218,15 +2216,9 @@ export function ContactFormDialog({
   const createMut = useCreateContact();
   const updateMut = useUpdateContact();
   const qc = useQueryClient();
-  // Nova interface, só contato novo: avisa quando o telefone ou o e-mail já é de alguém.
-  const checksDup = d4 && !isEdit;
-  const dup = useContactDuplicate(phone, email);
-  const resetDup = dup.reset;
-  const [checkingDup, setCheckingDup] = useState(false);
 
   useEffect(() => {
     if (!open) return;
-    resetDup();
     if (contact) {
       setName(contact.name);
       setEmail(contact.email ?? "");
@@ -2255,7 +2247,7 @@ export function ContactFormDialog({
     .filter((t) => t.name.toLowerCase().includes(tagQuery.trim().toLowerCase()))
     .slice(0, 40);
   const tagSet = new Set(selectedTagIds);
-  const pending = saving || checkingDup || createMut.isPending || updateMut.isPending;
+  const pending = saving || createMut.isPending || updateMut.isPending;
 
   // Nova interface: erro embaixo do campo, só depois de tentar salvar (ou de sair do campo).
   const nameErr = !name.trim() ? "Informe o nome do contato." : name.trim().length < 2 ? "Nome muito curto. Escreva o nome completo." : "";
@@ -2305,14 +2297,6 @@ export function ContactFormDialog({
       if (pending || nameErr || emailErr || phoneErr) return;
     }
     if (!n || pending) return;
-    // Aviso já na tela = "Criar mesmo assim": salva como sempre. Sem aviso, espera a conferência
-    // (com limite); só para aqui se ela achar alguém. Falha ou demora não impede criar.
-    if (checksDup && !dup.match) {
-      setCheckingDup(true);
-      const found = await dup.settle();
-      setCheckingDup(false);
-      if (found) return;
-    }
     setSaving(true);
     const body = {
       name: n,
@@ -2363,24 +2347,23 @@ export function ContactFormDialog({
       footer={
         <>
           <ButtonGlass variant="glass" size="sm" type="button" onClick={() => onOpenChange(false)} disabled={pending} className={formDialogCancelClass}>Cancelar</ButtonGlass>
-          <ButtonGlass variant={checksDup && dup.match ? "glass" : "primary"} size="sm" type="submit" form="contact-form-sheet" disabled={(!d4 && !name.trim()) || pending} className={formDialogPrimaryClass}>
-            {checkingDup ? "Conferindo…" : pending ? "Salvando..." : checksDup && dup.match ? "Criar mesmo assim" : isEdit ? "Salvar" : d4 ? "Criar contato" : "Criar"}
+          <ButtonGlass variant="primary" size="sm" type="submit" form="contact-form-sheet" disabled={(!d4 && !name.trim()) || pending} className={formDialogPrimaryClass}>
+            {pending ? "Salvando..." : isEdit ? "Salvar" : d4 ? "Criar contato" : "Criar"}
           </ButtonGlass>
         </>
       }
     >
       {d4 ? (
         <form id="contact-form-sheet" onSubmit={handleSubmit} noValidate className="d4-cf">
-          {checksDup && dup.match ? <ContactDuplicateNotice field={dup.match.field} contact={dup.match.contact} /> : null}
           <D4Field label="Nome completo" required error={tried ? nameErr : ""}>
             <D4Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Paula Vasconcelos" autoComplete="off" />
           </D4Field>
           <div className="d4-cf-2">
             <D4Field label="Telefone" error={tried || phone ? phoneErr : ""}>
-              <D4Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} onBlur={() => { if (checksDup) void dup.check("phone", phone); }} placeholder="+55 31 99999-0000" autoComplete="off" />
+              <D4Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+55 31 99999-0000" autoComplete="off" />
             </D4Field>
             <D4Field label="E-mail" error={tried || email ? emailErr : ""}>
-              <D4Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => { if (checksDup) void dup.check("email", email); }} placeholder="nome@empresa.com.br" autoComplete="off" />
+              <D4Input type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nome@empresa.com.br" autoComplete="off" />
             </D4Field>
           </div>
           <div className="d4-cf-2">
@@ -2408,7 +2391,6 @@ export function ContactFormDialog({
             </D4Field>
           </div>
           <ContactTagsD4 availableTags={availableTags} selectedIds={selectedTagIds} onChange={setSelectedTagIds} />
-          {checksDup && dup.failed ? <p className="d4-meta" role="status">Não deu para conferir se este contato já existe.</p> : null}
         </form>
       ) : (
       <form id="contact-form-sheet" onSubmit={handleSubmit} className="flex flex-col gap-4">
