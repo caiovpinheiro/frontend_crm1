@@ -12,7 +12,6 @@ import {
   IconPencil,
   IconList,
   IconLayoutGrid,
-  IconUsers,
   IconPhone,
   IconMail,
   IconSettings,
