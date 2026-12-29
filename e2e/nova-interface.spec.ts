@@ -167,6 +167,7 @@ test("barra lateral híbrida: grupo \"Aplicativos\" abre por clique e por teclad
     await expect(grupo).toHaveAttribute("aria-expanded", "true");
     await page.keyboard.press("Escape");
     await expect(grupo).toHaveAttribute("aria-expanded", "false");
+    await expect(grupo).toBeFocused();
     await page.keyboard.press("ArrowRight");
     await expect(grupo).toHaveAttribute("aria-expanded", "true");
     // Escolher um destino navega e acende o grupo.
