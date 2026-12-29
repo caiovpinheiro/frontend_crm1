@@ -669,7 +669,8 @@ test("Empresas: abre a ficha de uma empresa", async ({ page, ui, pageErrors }) =
     await page.locator(".d4-ph-do .d4-btn[data-variant=\"icon\"]").last().click();
     await page.getByRole("menuitem", { name: "Ver em lista" }).click();
     await expect(acme.locator('.d4-avatar[data-shape="square"]')).toBeVisible();
-    await expect(acme.locator(".d4-list-deal .d4-caption")).toContainText("acme.com");
+    // Protótipo: a segunda linha da empresa é o segmento; o site fica na ficha.
+    await expect(acme.locator(".d4-list-deal .d4-caption")).toContainText("Software");
   } else {
     await expect(page.locator(".d4-list-contact")).toHaveCount(0);
   }
@@ -1035,7 +1036,7 @@ test("Automações: filtros, erro, menu, tabela e Nova automação", async ({ pa
   if (ui === "d4") {
     const cartoes = page.getByRole("list", { name: "Automações" }).locator(":scope > li");
     await expect(cartoes).toHaveCount(10);
-    await expect(page.getByRole("region", { name: "Automações para corrigir" })).toContainText("AR Pós-Graduação – MSG");
+    await expect(page.getByRole("region", { name: "Automações com erro" })).toContainText("AR Pós-Graduação – MSG");
     await page.getByRole("button", { name: /^Pausadas/ }).click();
     await expect(cartoes).toHaveCount(5);
     await page.getByRole("searchbox").fill("zzz");
