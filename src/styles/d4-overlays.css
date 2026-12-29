@@ -94,8 +94,9 @@
   .ui-d4 [data-d4-part="dlg-panel"] { width: 100%; max-width: none; max-height: calc(100dvh - 40px - var(--d4-kb, 0px)); margin: 0; border-radius: 28px 28px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
   .ui-d4 [data-d4-part="dlg"]:is(dialog) > [data-d4-part="dlg-panel"] { animation-name: d4-sheet-up; }
   .ui-d4 [data-d4-part="dlg-panel"]:is(.d4-dlg-tall) { height: calc(100dvh - 40px - var(--d4-kb, 0px)); }
-  .ui-d4 [data-d4-part="dlg-panel"]::before { content: ""; position: absolute; top: 8px; left: 50%; z-index: 4; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--border-control); }
-  .ui-d4 [data-d4-part="dlg-close"] { right: 12px; width: 44px; height: 44px; }
+  .ui-d4 [data-d4-part="dlg-panel"]::before { content: ""; align-self: center; flex: none; z-index: 4; width: 40px; height: 4px; margin-top: 8px; border-radius: 2px; background: var(--border-control); }
+  /* A alça ocupa 12px (8 + 4) e empurra o cabeçalho, como .dlg::before; o X de 44px fica centrado no de 40 do protótipo. */
+  .ui-d4 [data-d4-part="dlg-close"] { top: 26px; right: 12px; width: 44px; height: 44px; }
   .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] { flex-direction: column-reverse; align-items: stretch; }
   .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > * { width: 100%; margin-right: 0; }
   .ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-foot"] > button { min-height: 48px; }
@@ -113,11 +114,6 @@
 .ui-d4 [data-d4-confirm] [data-d4-part="dlg-foot"] > .d4-btn-p[data-d4-variant] { border-width: 0; }
 /* Botão extra de quem chama (footerExtra, ex.: Arquivar) no mesmo .btn. */
 .ui-d4 [data-d4-confirm] [data-d4-part="dlg-foot"] > [data-d4-variant]:not(.d4-btn-p) { gap: 8px; padding: 0 18px; border-width: 0; font: 500 0.875rem/1.25rem var(--font-sans); }
-/* Celular: a alça da folha do protótipo (.dlg::before, 8 + 4px) empurra o cabeçalho 12px; X de 44px centrado no de 40 do protótipo. */
-@media (max-width: 760px) {
-  .ui-d4 [data-d4-confirm] [data-d4-part="dlg-flow"] [data-d4-part="dlg-head"] { padding-top: 36px; }
-  .ui-d4 [data-d4-confirm] [data-d4-part="dlg-close"] { top: 26px; }
-}
 .ui-d4 [data-d4-part="confirm-stack"] { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
 /* Título e texto como .dlg-title + .dlg-desc (margin-top 4 do texto, sem vão extra). */
 .ui-d4 [data-d4-part="confirm-text"] { display: flex; flex-direction: column; min-width: 0; }

@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 import { type QuickReplyCatalogItem } from "./quick-reply-catalog";
 
-function fromSettings(row: QuickReply): QuickReplyCatalogItem | null {
+export function quickReplyFromSettings(row: QuickReply): QuickReplyCatalogItem | null {
   const content = (row.content ?? "").trim();
   if (!content) return null;
   return {
@@ -68,7 +68,7 @@ export function QuickReplyPopover({
   const items = useMemo(
     () =>
       (repliesQ.data ?? [])
-        .map(fromSettings)
+        .map(quickReplyFromSettings)
         .filter((item): item is QuickReplyCatalogItem => !!item),
     [repliesQ.data],
   );

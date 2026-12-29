@@ -41,7 +41,7 @@ describe("ChatArea D4", () => {
     expect(html).toContain('class="d4-ix-conv');
     expect(html).toContain('class="d4-ix-head"');
     expect(html).toContain('aria-label="Voltar para a lista"');
-    expect(html).toContain("<h2>Maria Silva</h2>");
+    expect(html).toContain('<h2 title="Maria Silva">Maria Silva</h2>');
     expect(html).toContain('data-testid="sub"');
     expect(html).toContain('aria-label="Buscar na conversa"');
     expect(html).toContain(">Encerrar</button>");

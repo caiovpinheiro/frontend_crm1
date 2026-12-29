@@ -66,6 +66,18 @@
 .ui-d4 .d4-ix-who[data-inline] > div > .d4-channel-chip { height: 22px; padding: 0; background: transparent; color: var(--foreground); font: var(--d-type-label); }
 .ui-d4 .d4-ix-who[data-inline] > div > .d4-channel-chip > svg { width: 22px; height: 22px; margin-left: 0; padding: 4px; }
 .ui-d4 .d4-ix-who[data-inline] > div > .d4-channel-chip > span { color: var(--foreground); }
+/* Página do negócio no celular (protótipo `.b-dconv-head` até 760 px): foto, nome com o canal embaixo e Encerrar à vista
+   (na Inbox ele fica no "+" e no ⋯; aqui o "+" não encerra). Botões com 36 px de altura e 44 de toque. */
+@media (max-width: 767px) {
+  .ui-d4 .d4-dws-c .d4-ix-head > .d4-avc { display: inline-flex; }
+  .ui-d4 .d4-dws-c .d4-ix-head > .d4-avatar { display: inline-grid; }
+  .ui-d4 .d4-dws-c .d4-ix-head .d4-ix-resolve { display: inline-flex; }
+  .ui-d4 .d4-dws-c .d4-ix-head .d4-ix-resolve, .ui-d4 .d4-dws-c .d4-ix-head .d4-ix-own { position: relative; width: 44px; padding: 0; justify-content: center; }
+  .ui-d4 .d4-dws-c .d4-ix-head .d4-ix-resolve::after, .ui-d4 .d4-dws-c .d4-ix-head .d4-ix-own::after { content: ""; position: absolute; inset: -4px 0; }
+  .ui-d4 .d4-dws-c .d4-ix-who > h2 { flex: 0 1 100%; }
+  .ui-d4 .d4-dws-c .d4-ix-who > div > .d4-channel-chip { width: auto; justify-content: flex-start; }
+  .ui-d4 .d4-dws-c .d4-ix-who > div > .d4-channel-chip > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}
 /* Com o painel aberto (conversa ~500 px) o protótipo mantém o avatar, o nome do canal e "Negócio" com texto
    (no celular, abaixo de 460 px, ficam só os ícones). */
 @container d4conv (min-width: 460px) and (max-width: 500px) {
@@ -206,3 +218,71 @@
 .ui-d4 .d4-ix-msheet .d4-ficha[data-d4-part="cas-in"] { padding: 20px; border-radius: 28px; box-shadow: none; }
 /* "Criado em" na linha: 14/400 na cor do texto (protótipo `td:nth-child(8)`), não o cinza de legenda. */
 .ui-d4 .d4-dl [data-d4-col="createdAt"] > .d4-meta { color: var(--foreground); font: 400 0.875rem/1.25rem var(--font-sans); }
+
+/* ═══ Abas Tarefas e Notas da conversa e do negócio (protótipo `.b-fl-pad` + `.row`) ═══ */
+.ui-d4 .d4-dtab { container-type: inline-size; padding: 4px 2px 12px; }
+.ui-d4 .d4-dtab-bar { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.ui-d4 .d4-dtab-new { height: 40px; padding: 0 16px; }
+.ui-d4 .d4-dtab-list { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-dtab-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; min-height: 56px; padding: 10px 16px; border-radius: 16px; background: var(--d-card-bg); box-shadow: var(--elev-1); }
+.ui-d4 .d4-dtab-tile { display: grid; flex: none; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-tag); background: var(--d-tile); color: var(--d-tile-fg); }
+.ui-d4 .d4-dtab-tile[data-tone="danger"] { background: var(--status-danger-soft); color: var(--status-danger-fg); }
+.ui-d4 .d4-dtab-tile[data-tone="success"] { background: var(--status-success-soft); color: var(--status-success-fg); }
+.ui-d4 .d4-dtab-tile > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-dtab-main { display: flex; flex: 1 1 0; flex-direction: column; gap: 2px; min-width: 0; }
+.ui-d4 .d4-dtab-title { padding: 0; border: 0; background: none; color: inherit; font: 500 0.875rem/1.25rem var(--font-sans); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.ui-d4 .d4-dtab-title::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
+.ui-d4 .d4-dtab-title:focus-visible { outline: 0; }
+.ui-d4 .d4-dtab-title:focus-visible::after { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-dtab-meta { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-dtab-end { display: flex; flex: none; align-items: center; gap: 8px; margin-left: auto; }
+.ui-d4 .d4-dtab-end > .d4-btn { position: relative; z-index: 1; height: 40px; background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-dtab-end > .d4-btn:not(:disabled):hover { background: var(--d-field-hover); }
+.ui-d4 .d4-dtab-end > .d4-btn[data-variant="icon"] { width: 40px; }
+@container (max-width: 520px) {
+  .ui-d4 .d4-dtab-end { flex: 1 1 100%; margin-left: 40px; }
+  .ui-d4 .d4-dtab-end > .d4-badge { margin-right: auto; }
+}
+@media (pointer: coarse) {
+  .ui-d4 .d4-dtab-new, .ui-d4 .d4-dtab-end > .d4-btn { height: 44px; }
+  .ui-d4 .d4-dtab-end > .d4-btn[data-variant="icon"] { width: 44px; }
+}
+
+/* Notas (protótipo `.b-notecomp` + `.note`) */
+.ui-d4 .d4-dnotes { display: flex; flex-direction: column; gap: 12px; min-width: 0; height: 100%; min-height: 0; padding: 4px 2px 12px; overflow-y: auto; }
+.ui-d4 .d4-dnotes > * { flex: none; }
+.ui-d4 .d4-dnew[data-d4-part="note-comp"] { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.ui-d4 .d4-dnew:focus-within { outline: var(--focus-ring-width) solid color-mix(in oklab, var(--focus-ring-color) 55%, transparent); }
+.ui-d4 .d4-dnew > label { color: var(--foreground); font: var(--d-type-label); }
+.ui-d4 .d4-dnew[data-d4-part="note-comp"] > textarea { width: 100%; min-height: 72px; max-height: 160px; padding: 8px 8px 0; border: 0; background: transparent; resize: none; outline: 0; }
+.ui-d4 .d4-dnew-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ui-d4 .d4-dnew-foot > .d4-btn { height: 40px; }
+.ui-d4 .d4-dnew-foot > .d4-btn-primary { margin-left: auto; }
+.ui-d4 .d4-dnew-foot > .d4-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-dnew-check { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; opacity: 0.6; color: var(--foreground); font: var(--d-type-label); cursor: not-allowed; }
+.ui-d4 .d4-dnew-check > input { width: 18px; height: 18px; margin: 0; }
+.ui-d4 .d4-dnew-check > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-dnote-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-width: 0; margin-bottom: 8px; }
+.ui-d4 .d4-dnote-who { display: grid; flex: 1; min-width: 0; }
+.ui-d4 .d4-dnote-who > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--note-fg-label); font: var(--d-type-label); font-weight: 600; }
+.ui-d4 .d4-dnote-who > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-dnote-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 10px; }
+/* 32px como o .btn-sm do protótipo (44px no toque, abaixo) */
+.ui-d4 .d4-dnote-acts > .d4-btn { height: 32px; }
+.ui-d4 .d4-dnote-acts > .d4-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (max-width: 767px), (pointer: coarse) {
+  .ui-d4 .d4-dnew-foot > .d4-btn, .ui-d4 .d4-dnote-acts > .d4-btn { height: 44px; }
+  .ui-d4 .d4-dnew[data-d4-part="note-comp"] > textarea { font-size: 16px; line-height: 1.5rem; }
+}
+
+/* Celular: "Salvar nota" à esquerda, como no protótipo. Só o selo muda de lugar no desenho; a ordem do foco é a mesma. */
+@media (max-width: 760px) {
+  .ui-d4 .d4-dnew-foot > .d4-btn-primary { margin-left: 0; }
+  .ui-d4 .d4-dnew-foot > .d4-badge { order: 1; }
+}
+
+/* Linha do tempo da conversa: as linhas são `.d4-tl` (d4-pieces.css) */
+.ui-d4 .d4-tlpane { display: flex; flex-direction: column; gap: 12px; min-width: 0; height: 100%; min-height: 0; padding: 4px 2px 12px; overflow-y: auto; }
+.ui-d4 .d4-tlpane > * { flex: none; }
+.ui-d4 .d4-tlpane > .d4-btn { align-self: center; height: 40px; }
+@media (max-width: 767px), (pointer: coarse) { .ui-d4 .d4-tlpane > .d4-btn { height: 44px; } }

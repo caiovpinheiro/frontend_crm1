@@ -15,7 +15,6 @@ import { AppLoading } from "@/components/crm/app-loading"
 import { ConversationHistoryLoadRing, ConversationThreadSkeleton } from "@/components/crm/conversation-skeleton"
 import { ChatAvatar } from "@/components/inbox/chat-avatar"
 import { D4Avatar } from "@/components/crm/d4"
-import { useD4HeadOwnFit } from "@/components/crm/d4/use-d4-head-own-fit"
 import { AVATAR_SIZE, avatarInitials } from "@/lib/avatar"
 import { MessageBubble, ConnectionDivider, MessageChannelSeal, ConversationClosedMarker, TicketDivider, DaySeparator, formatChatDayLabel, StickyDayPill, useStickyDayLabel, type Message } from "./message-bubble"
 import {
@@ -382,9 +381,6 @@ export function ChatArea({
     enabled: searchActive,
   })
   const searchInputRef = useRef<HTMLInputElement>(null)
-  // D4: nome do contato inteiro; sem espaço para os dois nomes, a pílula do responsável fica só avatar.
-  const d4HeadRef = useRef<HTMLElement>(null)
-  useD4HeadOwnFit(d4HeadRef, !!d4)
   const openSearch = useCallback(() => {
     setActiveTab("conversa")
     setSearchOpen(true)
@@ -858,7 +854,7 @@ export function ChatArea({
     >
       {d4 ? (
         <>
-          <header ref={d4HeadRef} className="d4-ix-head">
+          <header className="d4-ix-head">
             {d4.onBack ? (
               <button
                 type="button"
@@ -879,7 +875,7 @@ export function ChatArea({
               srLabel={false}
             />
             <div className="d4-ix-who" data-inline={d4.inline || undefined}>
-              <h2>{contact.name}</h2>
+              <h2 title={contact.name || undefined}>{contact.name}</h2>
               {d4.sub ? <div>{d4.sub}</div> : null}
             </div>
             {typingHint ? (

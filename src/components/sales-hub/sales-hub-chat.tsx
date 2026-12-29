@@ -45,6 +45,7 @@ export type SalesHubChatProps = {
   d4HeaderTrailingSlot?: React.ReactNode;
   d4MenuLead?: (close: () => void) => React.ReactNode;
   d4HeadContext?: string | null;
+  dealTitle?: string | null;
   /** D4: Voltar no cabeçalho da conversa (só aparece no celular). */
   d4OnBack?: () => void;
   /** Abre a busca inline do ChatArea a partir de fora (ver ChatArea). */
@@ -80,6 +81,7 @@ export function SalesHubChat({
   d4HeaderTrailingSlot,
   d4MenuLead,
   d4HeadContext,
+  dealTitle,
   d4OnBack,
   searchControlRef,
   onConversationReopened,
@@ -119,6 +121,7 @@ export function SalesHubChat({
       d4HeaderTrailingSlot={d4HeaderTrailingSlot}
       d4MenuLead={d4MenuLead}
       d4HeadContext={d4HeadContext}
+      dealTitle={dealTitle}
       d4OnBack={d4OnBack}
       d4={d4}
       searchControlRef={searchControlRef}

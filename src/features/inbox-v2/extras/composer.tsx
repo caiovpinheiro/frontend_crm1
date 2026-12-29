@@ -53,6 +53,7 @@ import {
   isChannelMismatch,
 } from "./channel-switch-confirm";
 import { ComposerMenu } from "./composer-menu";
+import { QuickReplyButtonD4 } from "./quick-reply-button-d4";
 import { QuickReplyPopover } from "./quick-reply-popover";
 import type { QuickReplyCatalogItem } from "./quick-reply-catalog";
 import { ScheduledMessagesBanner } from "./scheduled-messages-banner";
@@ -995,9 +996,11 @@ export function Composer({
               busy={busy}
               insertEmoji={insertEmoji}
             />
-            <QuickReplyPopover
+            <QuickReplyButtonD4
               disabled={busy}
-              sending={busy}
+              conversationId={conversationId}
+              channelId={selectedChannelId ?? conversationChannelId ?? null}
+              contactName={templateContext?.contact?.name ?? contactName ?? null}
               onSend={insertQuickReply}
               onOpenChange={(next) => {
                 if (next) {
@@ -1005,6 +1008,9 @@ export function Composer({
                   setNoteMode(false);
                 }
               }}
+              onPickTemplate={
+                whatsappFeatures ? (tpl) => setPendingTemplate(whatsappTemplateToPending(tpl)) : undefined
+              }
             />
             <ComposerMenu
               conversationId={conversationId}

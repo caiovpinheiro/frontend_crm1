@@ -62,17 +62,10 @@ import { useContactSources } from "@/hooks/use-contact-sources";
 import { useMyPermissions } from "@/hooks/use-my-permissions";
 import { useIsDesktop } from "@/hooks/use-media-query";
 import { useLiveFilter } from "@/hooks/use-live-filter";
-import { D4MultiSelect, D4Select } from "@/components/crm/d4/d4-select";
 import { D4Avatar } from "@/components/crm/d4/d4-avatar";
-import { D4_NO_PERSON, D4PersonSelect, type D4Person } from "@/components/crm/d4/d4-person-select";
-import { D4StageSelect, type D4PipelineChoice } from "@/components/crm/d4/d4-stage-select";
-import {
-  D4FilterCard,
-  D4FilterPanel,
-  D4FilterPill,
-  D4FilterRow,
-} from "@/components/crm/d4/d4-filter-panel";
-import { formControlClass } from "@/components/ui/form-dialog";
+import { type D4Person } from "@/components/crm/d4/d4-person-select";
+import { type D4PipelineChoice } from "@/components/crm/d4/d4-stage-select";
+import { D4FilterPanel } from "@/components/crm/d4/d4-filter-panel";
 
 interface InboxFilterButtonProps {
   value: InboxFilters;
@@ -1174,82 +1167,8 @@ export function InboxFilterButton({
       }),
     }));
   })();
-  const d4OwnerSelect = (
-    <D4PersonSelect
-      multiple
-      aria-label="Responsável"
-      people={d4People}
-      noneLabel="Sem responsável"
-      placeholder="Selecionar responsáveis…"
-      value={draft.withoutOwner ? [D4_NO_PERSON, ...selectedOwnerIds] : selectedOwnerIds}
-      onValueChange={(next) =>
-        change((d) => {
-          if (next.includes(D4_NO_PERSON) && !d.withoutOwner) {
-            return { ...d, withoutOwner: true, ownerId: undefined, ownerIds: undefined };
-          }
-          const ids = next.filter((id) => id !== D4_NO_PERSON);
-          return { ...d, withoutOwner: undefined, ownerId: undefined, ownerIds: ids.length ? ids : undefined };
-        })
-      }
-    />
-  );
-  const d4ChannelSelect = (
-    <D4Select
-      aria-label="Canal"
-      placeholder="Selecionar canal…"
-      searchable={channelOptions.length > 6}
-      searchPlaceholder="Buscar canal…"
-      options={channelOptions.map((ch) => {
-        const badge = channelStatusBadge(ch);
-        const phone = formatConnectionPhone(ch.phoneNumber);
-        return {
-          value: ch.id,
-          label: ch.name,
-          searchText: [ch.name, phone, ch.type, badge].filter(Boolean).join(" "),
-          description: phone ?? undefined,
-          trailing: badge ?? undefined,
-        };
-      })}
-      value={selectedChannelIds(draft)[0]}
-      onValueChange={(v) =>
-        change((d) => {
-          const current = selectedChannelIds(d)[0];
-          if (current === v) return { ...d, channel: undefined, channelIds: undefined };
-          return { ...d, channel: undefined, channelIds: [v] };
-        })
-      }
-    />
-  );
-  const d4StageSelect = (
-    <D4StageSelect
-      multiple
-      aria-label="Negócio na etapa"
-      pipelines={d4Pipelines}
-      placeholder="Selecionar etapas…"
-      value={selectedStageIds}
-      onValueChange={(next) =>
-        change((d) => ({ ...d, stageId: undefined, stageIds: next.length ? next : undefined }))
-      }
-    />
-  );
-  const d4SourceSelect = (
-    <D4MultiSelect
-      aria-label="Origem"
-      placeholder="Selecionar origem…"
-      searchable={contactSources.length > 6}
-      searchPlaceholder="Buscar origem…"
-      emptyText="Nenhuma origem cadastrada."
-      options={[
-        { value: SOURCE_NONE, label: "Sem origem", searchText: "Sem origem" },
-        ...contactSources.map((source) => ({ value: source, label: source, searchText: source })),
-      ]}
-      value={selectedSources}
-      onValueChange={(next) => change((d) => ({ ...d, sources: next.length ? next : undefined }))}
-    />
-  );
-
-  // Nova interface, computador: miolo do protótipo #dlg-q1-filtros em 3 colunas (.b-f2-cols):
-  // Ordenar e Segmentar | abas Conversa e Negócio | Tags. Mesmos critérios e mesmas mudanças.
+  // Nova interface: miolo do protótipo #dlg-q1-filtros em 3 colunas (.b-f2-cols):
+  // Ordenar e Segmentar | abas Conversa e Negócio | Tags; na tela estreita, uma embaixo da outra. Mesmos critérios e mesmas mudanças.
   const exceptions = [
     { id: "no_reply", label: "Sem resposta" },
     { id: "open_24h", label: "Abertas > 24h" },
@@ -1587,7 +1506,6 @@ export function InboxFilterButton({
 
   // Nova interface: painel D4 em cartões, cada clique já aplica (ordenar não conta).
   const d4Count = draftCount - (sortIdFromFilters(draft) !== DEFAULT_SORT_ID ? 1 : 0);
-  const sessionCount = (draft.windowState ? 1 : 0) + (draft.sessionExpiresWithinHours != null ? 1 : 0);
   const d4Panel = (
     <D4FilterPanel
       open={open}
@@ -1599,158 +1517,10 @@ export function InboxFilterButton({
       description="Ordenação, responsável, canal, etapa, origem e tags"
       criteriaFoot={{ total: matchTotal, one: "conversa", many: "conversas", none: "nenhuma conversa" }}
       windowed
-      layout={isDesktop ? "free" : "cards"}
+      layout="free"
       wide={isDesktop}
     >
-      {isDesktop ? d4Cols : <>
-      <D4FilterCard title="Ordenar">
-        {SORT_OPTIONS.map((opt) => (
-          <D4FilterRow
-            key={opt.id}
-            kind="radio"
-            checked={sortIdFromFilters(draft) === opt.id}
-            onClick={() =>
-              change((d) => ({ ...d, sortBy: opt.sortBy, sortOrder: opt.sortOrder }))
-            }
-          >
-            {opt.label}
-          </D4FilterRow>
-        ))}
-      </D4FilterCard>
-      <D4FilterCard
-        title="Sessão da Meta"
-        hint="Aberta, fechada ou prestes a expirar"
-        count={sessionCount}
-        onClear={() =>
-          change((d) => ({ ...d, windowState: undefined, sessionExpiresWithinHours: undefined }))
-        }
-      >
-        {(["open", "closed"] as const).map((state) => (
-          <D4FilterPill
-            key={state}
-            selected={draft.windowState === state}
-            onClick={() =>
-              change((d) => ({ ...d, windowState: d.windowState === state ? undefined : state }))
-            }
-          >
-            {state === "open" ? "Aberta" : "Fechada"}
-          </D4FilterPill>
-        ))}
-        {[1, 2, 4, 6, 12].map((hours) => (
-          <D4FilterPill
-            key={hours}
-            selected={draft.sessionExpiresWithinHours === hours}
-            onClick={() =>
-              change((d) => ({
-                ...d,
-                sessionExpiresWithinHours: d.sessionExpiresWithinHours === hours ? undefined : hours,
-              }))
-            }
-          >
-            {`Expira em ${hours}h`}
-          </D4FilterPill>
-        ))}
-        <input
-          type="number"
-          min={0.1}
-          max={23.9}
-          step={0.5}
-          aria-label="Sessão expira em até (horas)"
-          value={draft.sessionExpiresWithinHours ?? ""}
-          onChange={(event) => {
-            const hours = Number(event.target.value);
-            change(
-              (d) => ({
-                ...d,
-                sessionExpiresWithinHours:
-                  Number.isFinite(hours) && hours > 0 && hours < 24 ? hours : undefined,
-              }),
-              { typing: true },
-            );
-          }}
-          placeholder="Outro valor (0–24h)"
-          className={cn(formControlClass, "h-9 w-full text-sm")}
-        />
-      </D4FilterCard>
-      <D4FilterCard
-        title="Última mensagem"
-        hint="Quem falou por último"
-        count={draft.lastMessageDirection ? 1 : 0}
-        onClear={() => change((d) => ({ ...d, lastMessageDirection: undefined }))}
-      >
-        {(["out", "in"] as const).map((dir) => (
-          <D4FilterPill
-            key={dir}
-            selected={draft.lastMessageDirection === dir}
-            onClick={() =>
-              change((d) => ({
-                ...d,
-                lastMessageDirection: d.lastMessageDirection === dir ? undefined : dir,
-              }))
-            }
-          >
-            {dir === "out" ? "Agente" : "Cliente"}
-          </D4FilterPill>
-        ))}
-      </D4FilterCard>
-      <D4FilterCard
-        title="Responsável"
-        count={ownerActive ? 1 : 0}
-        onClear={() =>
-          change((d) => ({ ...d, ownerId: undefined, ownerIds: undefined, withoutOwner: undefined }))
-        }
-      >
-        {d4OwnerSelect}
-      </D4FilterCard>
-      <D4FilterCard
-        title="Canal"
-        count={hasChannelFilter(draft) ? 1 : 0}
-        onClear={() => change((d) => ({ ...d, channel: undefined, channelIds: undefined }))}
-      >
-        {d4ChannelSelect}
-      </D4FilterCard>
-      <D4FilterCard
-        title="Negócio na etapa"
-        count={selectedStageIds.length > 0 ? 1 : 0}
-        onClear={() => change((d) => ({ ...d, stageId: undefined, stageIds: undefined }))}
-      >
-        {d4StageSelect}
-      </D4FilterCard>
-      <D4FilterCard
-        title="Origem"
-        count={selectedSources.length > 0 ? 1 : 0}
-        onClear={() => change((d) => ({ ...d, sources: undefined }))}
-      >
-        {d4SourceSelect}
-      </D4FilterCard>
-      <D4FilterCard
-        title="Tags"
-        count={selectedTagIds.length > 0 ? 1 : 0}
-        onClear={() => change((d) => ({ ...d, tagIds: undefined }))}
-      >
-        <input
-          type="search"
-          value={tagQuery}
-          onChange={(e) => setTagQuery(e.target.value)}
-          placeholder="Localizar tags…"
-          aria-label="Localizar tags"
-          className={cn(formControlClass, "h-9 w-full text-sm")}
-        />
-        {filteredTags.map((tag) => (
-          <D4FilterPill
-            key={tag.id}
-            selected={selectedTagIds.includes(tag.id)}
-            onClick={() => toggleTag(tag.id)}
-            dotColor={tag.color ?? undefined}
-          >
-            {tag.name}
-          </D4FilterPill>
-        ))}
-        {filteredTags.length === 0 ? (
-          <p>{tagQuery.trim() ? "Nenhuma tag encontrada." : "Nenhuma tag cadastrada."}</p>
-        ) : null}
-      </D4FilterCard>
-      </>}
+      {d4Cols}
     </D4FilterPanel>
   );
 

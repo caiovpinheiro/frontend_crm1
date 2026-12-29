@@ -39,6 +39,7 @@ import { toast } from "sonner";
 import { ChatArea } from "@/components/crm/chat-area";
 import { D4ChannelChip } from "@/components/crm/d4";
 import { RequirePermission } from "@/components/auth/require-permission";
+import { useIsMobile } from "@/hooks/use-media-query";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { FavoritesPanel } from "@/components/crm/favorites-panel";
 import type { Message as BubbleMessage } from "@/components/crm/message-bubble";
@@ -89,6 +90,7 @@ import { DealCallButton } from "@/features/softphone/components/deal-call-button
 import { isSessionClosedError, SESSION_CLOSED_TOAST } from "./channel-switch-confirm";
 import { AssigneePopover } from "./assignee-popover";
 import { Composer } from "./composer";
+import { ComposerAutomationsButtonD4 } from "./composer-automations-d4";
 import { SignatureMenuRow } from "./composer/signature-menu-row";
 import { ConversationResolveButton } from "./conversation-resolve-button";
 import { ConversationActionsMenu } from "./conversation-actions-menu";
@@ -145,6 +147,8 @@ export interface ConversationChatHostProps {
   d4MenuLead?: (close: () => void) => ReactNode;
   /** D4: texto ao lado do canal, no lugar do Nº (Flow: título do negócio, protótipo `.ix-who`). */
   d4HeadContext?: string | null;
+  /** D4: título do negócio na aba Notas ("em <negócio>"), quando a tela já o tem. */
+  dealTitle?: string | null;
   /** D4: canal ao lado do nome, na mesma linha e sem o Nº (página do negócio, protótipo `.b-dconv-who`). */
   d4HeadInline?: boolean;
   /** D4: botão Voltar no cabeçalho (Flow no celular, protótipo `.b-fl-back`). */
@@ -218,6 +222,7 @@ export function ConversationChatHost({
   d4HeaderTrailingSlot,
   d4MenuLead,
   d4HeadContext,
+  dealTitle,
   d4HeadInline = false,
   d4OnBack,
   floatingCallSlot,
@@ -670,6 +675,7 @@ export function ConversationChatHost({
   );
 
   const d4Ui = useUiD4Active() && d4;
+  const isMobile = useIsMobile();
   // D4: linha abaixo do nome no cabeçalho (protótipo `.ix-head`): canal e Nº.
   const d4Head = d4Ui
     ? {
@@ -736,6 +742,17 @@ export function ConversationChatHost({
           disabled={sending}
         />
       )}
+      {/* Protótipo (d4-b.js, `cvTools`): no celular a engrenagem das automações fica no cabeçalho,
+          porque sai do campo de mensagem. */}
+      {d4HeadInline && isMobile && contactId ? (
+        <ComposerAutomationsButtonD4
+          head
+          contactId={contactId}
+          contactName={contactName}
+          conversationId={conversationId}
+          dealId={dealId ?? null}
+        />
+      ) : null}
     </>
   ) : null;
 
@@ -825,6 +842,7 @@ export function ConversationChatHost({
               dealId={dealId}
               pipelineId={pipelineId}
               pinnedNote={effectivePinnedNote}
+              dealTitle={dealTitle}
             />
           ) : undefined
         }

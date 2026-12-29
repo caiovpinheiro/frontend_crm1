@@ -768,7 +768,7 @@ export default function InboxV2ClientPage({
     [d4Ui],
   );
 
-  // D4: título na linha das filas; o resumo (contagens que a API manda por fila) é a dica dele.
+  // D4: faixa de título da página, com o resumo (contagens que a API manda por fila).
   const d4Header = useMemo(() => {
     if (!d4Ui || !pageHeader) return undefined;
     const n = (id: string) => (tabCounts?.[id as keyof typeof tabCounts] as number | undefined) ?? 0;
@@ -780,8 +780,6 @@ export default function InboxV2ClientPage({
 
   const conversationColumnNode = (
     <ConversationColumn
-      // D4: no computador e no tablet o título mora na faixa da página (InboxPageHeadD4).
-      d4Title={layout === "mobile" ? d4Header : undefined}
       conversations={conversationCards}
       activeConversationId={
         foundActiveRow?.id ?? stickyRow?.id ?? activeId ?? undefined
@@ -938,6 +936,7 @@ export default function InboxV2ClientPage({
             value={convWidth}
             onChange={setConvWidth}
             onLive={onListLive}
+            className={d4Ui ? "d4-ix-rs" : undefined}
             min={INBOX_LIST_DRAG.min}
             max={INBOX_LIST_DRAG.max}
           />
@@ -982,6 +981,7 @@ export default function InboxV2ClientPage({
       dealId={firstDealId}
       notes={dealNotes}
       pipelineId={firstDealPipelineId}
+      dealTitle={firstDeal?.title}
     />
   ) : (
     <NoDealTab message="Vincule um negócio a este contato para registrar notas." />

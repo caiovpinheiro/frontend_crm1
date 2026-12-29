@@ -93,7 +93,7 @@ describe("janelas do campo de mensagem — D4", () => {
     expect(box.getAttribute("aria-activedescendant")).toBe("slash-opt-0");
     fireEvent.keyDown(box, { key: "ArrowDown" });
     expect(onSearchKeyDown).toHaveBeenCalled();
-    const opt = screen.getByRole("option", { name: /Saudação/, hidden: true });
+    const opt = screen.getByRole("row", { name: /Saudação/, hidden: true });
     fireEvent.click(opt.querySelector(".d4-qr-main")!);
     expect(onSelectItem).toHaveBeenCalledWith(slashState.items[0]);
   });
