@@ -135,15 +135,22 @@
    Linha 1: título, funil e resumo | "Novo negócio" e ⋯. Linha 2: busca, Filtrar, Período, Filtros salvos,
    Cards | Tabela | (à direita) Kanban · Flow · Lista. Os controles da linha 2 levam texto (≥ 1280). */
 @media (min-width: 761px) {
-  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; }
+  /* 3 colunas: as ações da linha 1 ocupam 2 e 3, para a busca global não estreitar a linha 2 */
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-main { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 16px; align-items: center; }
   .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-bar { display: contents; }
   .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-id { grid-column: 1; grid-row: 1; }
-  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-do { grid-column: 2; grid-row: 1; justify-self: end; margin-left: 0; }
-  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-find { grid-column: 1; grid-row: 2; justify-content: flex-start; min-width: 0; }
-  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-modes { grid-column: 2; grid-row: 2; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-do { grid-column: 2 / 4; grid-row: 1; justify-self: end; margin-left: 0; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-find { grid-column: 1 / 3; grid-row: 2; justify-content: flex-start; min-width: 0; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-modes { grid-column: 3; grid-row: 2; }
   /* a área da busca leva também o Filtrar (103 + 8): a busca fica com 375 a 1440 e 420 a partir de ~1620 */
   .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-search { flex: 0 1 auto; width: calc(min(420px, 26vw) + 111px); min-width: 200px; max-width: none; }
   .ui-d4 .d4-pipe-head.d4-pipe-list .d4-psum { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: nowrap; }
+}
+/* tablet em pé: o resumo cobria o seletor do funil; fica só para o leitor de tela */
+@media (min-width: 761px) and (max-width: 899px) {
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-acc { min-width: 0; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-pill { min-width: 0; max-width: 100%; }
+  .ui-d4 .d4-pipe-head.d4-pipe-list .d4-psum { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (min-width: 1280px) {
   .ui-d4 .d4-pipe-head.d4-pipe-list .d4-ph-find .d4-per-trigger.d4-btn { position: static; width: auto; padding: 0 18px; gap: 8px; }

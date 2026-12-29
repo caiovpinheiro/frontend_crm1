@@ -51,7 +51,7 @@ export function NoDealTab({ message }: { message: string }) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-2 p-8 text-center text-[var(--text-muted)]">
       <div className="font-display text-[13px] font-semibold">
-        Nenhum negocio vinculado
+        Nenhum negócio vinculado
       </div>
       <p className="max-w-xs text-[12px]">{message}</p>
     </div>

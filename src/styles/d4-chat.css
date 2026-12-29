@@ -377,6 +377,8 @@
 /* "Mais emojis" (EmojiPicker completo): busca, abas de categoria e a grade de 44px */
 .ui-d4 .d4-chat-emo-all { display: flex; flex-direction: column; gap: 10px; width: min(332px, calc(100vw - 56px)); }
 .ui-d4 .d4-chat-emo-find { width: auto; height: 40px; }
+/* no painel em coluna, o `flex: 1 1 0` da busca no celular achatava o campo */
+.ui-d4 .d4-chat-emo-all > .d4-chat-emo-find { flex: none; }
 .ui-d4 .d4-chat-emo-find > svg { width: 18px; height: 18px; }
 .ui-d4 .d4-chat-emo-find > input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--foreground); font: inherit; outline: 0; }
 .ui-d4 .d4-chat-emo-find > input::placeholder { color: var(--muted-foreground); opacity: 1; }

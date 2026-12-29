@@ -168,6 +168,8 @@
 .ui-d4 .d4-ficha-cf .d4-ficha-blk-head > h2 { flex: 1 1 auto; }
 /* Protótipo (`.blk h3 > :last-child { margin-left: auto }`): o título fica junto da engrenagem, o ícone à esquerda. */
 .ui-d4 .d4-ficha-cf .d4-ficha-blk-head > h2 > span:last-child { margin-left: auto; }
+/* Conversa sem negócio: só ícone, título e engrenagem; o título fica ao lado do ícone. */
+.ui-d4 .d4-ficha-cf-none .d4-ficha-blk-head > h2 > span:last-child { margin-left: 0; }
 .ui-d4 .d4-ficha-cf .d4-ficha-blk-head > .d4-ficha-acts { margin: 0; }
 .ui-d4 .d4-ficha-cf .d4-ficha-c { display: grid; gap: 10px; min-width: 0; }
 .ui-d4 .d4-ficha-cf .d4-ficha-flds { border-radius: 16px; background: var(--card); overflow: hidden; }

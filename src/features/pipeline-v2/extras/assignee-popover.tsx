@@ -194,6 +194,8 @@ export function AssigneePopover({
             : currentOwnerName ?? "Selecionar responsável"
         }
         side="top"
+        // D4: com o menu aberto a dica some; no toque ela ficava por cima da tag do card.
+        className={d4 && open ? "hidden" : undefined}
       >
         <button
           ref={triggerRef}

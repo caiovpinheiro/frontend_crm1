@@ -148,7 +148,7 @@ export function FiltersPopover({
 
       <div className="max-h-[60vh] overflow-y-auto p-2">
         {/* RESPONSAVEL */}
-        <FilterSection title="Responsavel">
+        <FilterSection title="Responsável">
           {users.length === 0 ? (
             <Empty label="Nenhum usuario disponivel" />
           ) : (

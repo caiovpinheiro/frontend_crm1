@@ -16,7 +16,7 @@ vi.mock("next-auth/react", () => ({
   useSession: () => ({ data: { user: { id: "me", name: "Ana" } }, status: "authenticated" }),
 }));
 vi.mock("@/hooks/use-my-permissions", () => ({ useCan: () => true }));
-vi.mock("@/components/pipeline/deal-detail/sidebar", () => ({ DealProductsSection: () => null }));
+vi.mock("@/components/pipeline/deal-detail/sidebar", () => ({ DealProductsSection: () => null, DealQuotasSection: () => null }));
 vi.mock("@/components/pipeline/deal-detail/deal-companies-section", () => ({
   DealCompaniesSection: () => null,
   useDealCompanyList: () => ({ data: d4Acts.companies, isLoading: false }),

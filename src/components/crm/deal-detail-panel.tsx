@@ -19,7 +19,8 @@ import {
   formatBrlD4,
   daysSinceD4,
   formatCalendarDateD4,
-  formatDealHeaderCaptionD4,
+  formatDealStageCaptionD4,
+  type D4FunnelStage,
 } from "@/components/crm/d4"
 import {
   D4DealCard,
@@ -145,6 +146,7 @@ import { InlineFieldEditor } from "@/components/crm/fields/inline-field-editor"
 import { InlineNativeEditor } from "@/components/crm/fields/inline-native-editor"
 import { DealLostReasonD4 } from "@/components/crm/deal-lost-reason-field-d4"
 import { DealLostReasonField } from "@/components/crm/deal-lost-reason-field"
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge"
 import { D4TrackedBlock } from "@/components/crm/d4/d4-tracked-block"
 import {
   TrackedInfoSection,
@@ -166,6 +168,8 @@ export interface DealDetail {
   /** Número sequencial do contato por organização. */
   contactNumber?: number | null
   name: string
+  /** Título do negócio. Só a nova interface usa (cabeçalho); sem ele, vale o nome do contato. */
+  title?: string | null
   initials: string
   avatarColor: string
   phone?: string
@@ -294,7 +298,7 @@ interface DealDetailPanelProps {
    * Cada item: { id, name, color, position } — renderizados em ordem de position.
    * Se ausente, cai nos STAGES/FUNNEL_PALETTE hardcoded.
    */
-  funnelSegments?: { id: string; name: string; color: string; position: number; /** Probabilidade de ganho da etapa (board). */ winProbability?: number | null }[]
+  funnelSegments?: { id: string; name: string; color: string; position: number; /** Etapas de fim do funil (nova interface). */ isWon?: boolean; isLost?: boolean; /** Probabilidade de ganho da etapa (board). */ winProbability?: number | null }[]
   /**
    * Conexão (Channel) por onde o contato está conversando (qual WhatsApp).
    * Exibida como chip no header do contato — distingue quando a pessoa fala
@@ -1148,9 +1152,9 @@ export function DealDetailPanel({
               </D4FichaRow>
             ) : null}
             {!crmOnly && dealOpenD4 ? (
-              <D4FichaRow label="Tempo na etapa" empty={stageDaysD4 == null}>
+              <D4FichaRow label="Tempo na etapa">
                 {stageDaysD4 == null
-                  ? "dado pendente"
+                  ? <D4PendingBadge title="Dado pendente: não há registro de quando este negócio entrou na etapa." />
                   : stageDaysD4 === 0
                     ? "Entrou hoje"
                     : `${stageDaysD4} ${stageDaysD4 === 1 ? "dia" : "dias"}`}
@@ -1471,7 +1475,7 @@ export function DealDetailPanel({
                 <D4DealCard
                   status={deal.status}
                   stageIndex={currentSegIdx}
-                  title={!crmOnly && !isMobile ? undefined : deal.name}
+                  title={!crmOnly && !isMobile ? undefined : deal.title?.trim() || deal.name}
                   caption={dealCaptionD4(deal, sortedFunnel, currentSegIdx)}
                   onBack={crmOnly ? onClose : undefined}
                   actions={
@@ -2773,17 +2777,14 @@ function formatMoney(v: number | string | null | undefined): string | undefined 
   return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
 }
 
-/** Legenda K05 da D4: "#N · funil · Etapa X de Y" (sem funil carregado, só "#N · funil"). */
+/** Legenda K05 da D4: "#N · funil · Etapa X de Y", "Ganho" ou "Perdido" (sem funil carregado, só "#N · funil"). */
 function dealCaptionD4(
   deal: DealDetail,
-  sortedFunnel: { id: string; name: string; color: string; position: number }[] | null | undefined,
+  sortedFunnel: readonly D4FunnelStage[] | null | undefined,
   currentSegIdx: number,
 ): string {
-  const total = sortedFunnel?.length ?? 0
   const number = deal.number ?? deal.id.slice(-6).toUpperCase()
-  return total > 0 && currentSegIdx >= 0
-    ? formatDealHeaderCaptionD4(number, deal.pipelineName ?? "Funil de vendas", currentSegIdx + 1, total)
-    : `#${number} · ${deal.pipelineName ?? "Funil de vendas"}`
+  return formatDealStageCaptionD4(number, deal.pipelineName?.trim() || "—", sortedFunnel ?? [], currentSegIdx)
 }
 
 /**
@@ -2818,7 +2819,7 @@ function DealPageHeadD4({
         <IconArrowLeft aria-hidden />
       </button>
       <div className="d4-dws-head-main">
-        <h1 className="d4-dws-title">{deal.name}</h1>
+        <h1 className="d4-dws-title">{deal.title?.trim() || deal.name}</h1>
         <div className="d4-dws-sub">
           <span>{caption}</span>
           <D4DealBadges

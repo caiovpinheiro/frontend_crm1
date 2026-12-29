@@ -18,6 +18,7 @@ import { AppLoading } from "@/components/crm/app-loading";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { PipelineHeader } from "@/components/crm/pipeline-header";
 import { SavedFiltersButtonD4 } from "@/features/pipeline-v2/extras/pipeline-bar-tools-d4";
+import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { PageActionsMenu, type PageActionsMenuItem } from "@/components/crm/page-toolbar";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
@@ -428,6 +429,7 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
     () => visibleBoardStages(stages, filters),
     [stages, filters],
   );
+  const queueTotal = queueStages.reduce((n, s) => n + (s.totalCount ?? s.deals.length), 0);
 
   const dealById = useMemo(() => {
     const map = new Map<string, (typeof stages)[number]["deals"][number]>();
@@ -557,9 +559,10 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
         sanitizeContactName(dealDetail.contact?.name) ||
         personNameFromDealTitle(dealDetail.title) ||
         "Sem nome";
-      const ownerName = dealDetail.owner?.name?.trim() || "Sem responsavel";
+      const ownerName = dealDetail.owner?.name?.trim() || "Sem responsável";
       return {
         id: dealDetail.id,
+        title: dealDetail.title ?? null,
         number: (dealDetail as { number?: number }).number ?? null,
         contactId: dealDetail.contact?.id ?? null,
         contactNumber:
@@ -601,9 +604,10 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
       sanitizeContactName(boardDealSeed.contact?.name) ||
       personNameFromDealTitle(boardDealSeed.title) ||
       "Sem nome";
-    const ownerName = boardDealSeed.owner?.name?.trim() || "Sem responsavel";
+    const ownerName = boardDealSeed.owner?.name?.trim() || "Sem responsável";
     return {
       id: boardDealSeed.id,
+      title: boardDealSeed.title ?? null,
       number: boardDealSeed.number ?? null,
       contactId: boardDealSeed.contact?.id ?? null,
       contactNumber: boardDealSeed.contact?.number ?? null,
@@ -671,6 +675,7 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
         <PipelineHeader
           tabsOverride={<></>}
           activeView="flow"
+          globalSearch={d4 ? <D4Cmdk variant="icon" /> : undefined}
           // Só a nova interface mostra o botão; na atual, "Adicionar negócio" segue no menu.
           onNewDeal={stages[0] ? () => setAddStageId(stages[0].id) : undefined}
           onViewChange={(view) => {
@@ -679,14 +684,30 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
             router.push(pathForPipelineView(view));
           }}
           titleAccessory={
-            <PipelineSwitcher
-              variant={d4 ? "d4" : "icon"}
-              selectedId={pipelineId}
-              onChange={(id) => {
-                setPipelineId(id);
-                setActiveDeal(null);
-              }}
-            />
+            <>
+              <PipelineSwitcher
+                variant={d4 ? "d4" : "icon"}
+                selectedId={pipelineId}
+                onChange={(id) => {
+                  setPipelineId(id);
+                  setActiveDeal(null);
+                }}
+              />
+              {/* Resumo em pílula, como no Kanban e na Lista: o mesmo total da fila. */}
+              {d4 && !boardError ? (
+                <p className="d4-psum" aria-live="polite">
+                  <span className="d4-psum-i">
+                    {boardPending ? (
+                      "Contando…"
+                    ) : (
+                      <>
+                        <strong>{queueTotal.toLocaleString("pt-BR")}</strong> {queueTotal === 1 ? "negócio" : "negócios"}
+                      </>
+                    )}
+                  </span>
+                </p>
+              ) : null}
+            </>
           }
           searchSlot={
             <PipelineSearchFilterBar
@@ -702,9 +723,9 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
               optionsLoading={filterOptionsLoading}
               sortKey={sortKey}
               onSortKeyChange={setSortKey}
-              placeholder="Buscar no funil…"
+              placeholder={d4 ? "Pesquisar e filtrar…" : "Buscar no funil…"}
               pipelineId={pipelineId}
-              matchCount={queueStages.reduce((n, s) => n + (s.totalCount ?? s.deals.length), 0)}
+              matchCount={queueTotal}
               boardStages
               onFilterPanelOpenChange={setFilterPanelOpen}
               onPickDeal={(deal) => {

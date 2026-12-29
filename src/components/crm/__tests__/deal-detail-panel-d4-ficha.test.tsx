@@ -13,7 +13,7 @@ vi.mock("next-auth/react", () => ({
   useSession: () => ({ data: { user: { id: "me", name: "Ana" } }, status: "authenticated" }),
 }));
 vi.mock("@/hooks/use-my-permissions", () => ({ useCan: () => true }));
-vi.mock("@/components/pipeline/deal-detail/sidebar", () => ({ DealProductsSection: () => null }));
+vi.mock("@/components/pipeline/deal-detail/sidebar", () => ({ DealProductsSection: () => null, DealQuotasSection: () => null }));
 vi.mock("@/components/pipeline/deal-detail/deal-companies-section", () => ({
   DealCompaniesSection: () => null,
   useDealCompanyList: () => ({ data: d4Acts.companies, isLoading: false }),
@@ -216,7 +216,7 @@ describe("DealDetailPanel (D4) — blocos da lateral", () => {
     expect(labels).toEqual(["Valor", "Probabilidade", "Tempo na etapa", "Empresa", "Criado em"]);
     expect(within(block).getByText("02/12")).toBeTruthy();
     // Sem a data de entrada na etapa (API), o tempo fica como dado pendente.
-    expect(within(block).getByText("dado pendente")).toBeTruthy();
+    expect(within(block).getByText("Dado pendente").className).toContain("d4-badge");
     const campos = screen.getByRole("region", { name: "Campos do negócio" });
     expect([...campos.querySelectorAll(".d4-ficha-fld > dt")].map((n) => n.textContent)).toEqual(["Segmento", "Observação"]);
     expect(campos.querySelector(".d4-ficha-kv")).toBeNull();

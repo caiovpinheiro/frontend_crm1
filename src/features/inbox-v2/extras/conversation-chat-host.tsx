@@ -256,6 +256,8 @@ export function ConversationChatHost({
   const [templateOpen, setTemplateOpen] = useState(false);
   const [externalTemplate, setExternalTemplate] = useState<PendingTemplate | null>(null);
   const [favoritesOpen, setFavoritesOpen] = useState(false);
+  // D4: "Encerrar conversa" do ⋯ usa o botão do cabeçalho.
+  const [d4ResolveRequest, setD4ResolveRequest] = useState(0);
 
   // Trocar de conversa sem remontar (host sem `key`) limpa o estado local
   // — padrão "estado derivado da prop anterior" (sem efeito extra).
@@ -720,6 +722,7 @@ export function ConversationChatHost({
       {convFeatures.showResolveInFunnel === false ? null : (
         <ConversationResolveButton
           variant="d4"
+          openRequest={d4ResolveRequest}
           conversationId={conversationId}
           isResolved={isResolved}
           departmentId={departmentId ?? null}
@@ -752,6 +755,9 @@ export function ConversationChatHost({
             onOpenFavorites={openFavorites}
             variant={d4Ui ? "d4" : undefined}
             d4Lead={d4Ui ? d4MenuLead : undefined}
+            onToggleResolve={
+              d4Ui && convFeatures.showResolveInFunnel !== false ? () => setD4ResolveRequest((n) => n + 1) : undefined
+            }
             d4Footer={
               d4Ui ? (
                 <SignatureMenuRow

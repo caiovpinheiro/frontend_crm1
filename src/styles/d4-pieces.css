@@ -83,7 +83,8 @@
 .ui-d4 .d4-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--control-h-sm); padding: 0 12px; border: 0; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); color: var(--foreground); font: 500 0.8125rem/1.125rem var(--font-sans); white-space: nowrap; cursor: pointer; min-width: 0; }
 .ui-d4 .d4-btn:hover { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
-.ui-d4 .d4-btn:disabled { cursor: default; }
+/* desligado (protótipo `.btn:disabled, .btn[aria-disabled="true"]`) */
+.ui-d4 .d4-btn:disabled, .ui-d4 .d4-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 .ui-d4 .d4-btn > svg { width: 16px; height: 16px; flex: none; }
 .ui-d4 .d4-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-btn[data-variant="ghost"] { background: transparent; box-shadow: none; }
@@ -251,6 +252,8 @@
 .ui-d4 .d4-hero-own button, .ui-d4 .d4-hero-own button > span { border-color: transparent; border-radius: var(--radius-pill); background: var(--d4-hero-fg); color: var(--d4-hero); box-shadow: var(--elev-1); }
 .ui-d4 .d4-hero-own button .truncate { color: var(--d4-hero); }
 .ui-d4 .d4-hero-own button:hover { background: color-mix(in oklab, var(--d4-hero) 8%, var(--d4-hero-fg)); }
+/* no escuro, o fundo de mouse em cima do botão comum apagava o nome dentro da pílula clara */
+.ui-d4 .d4-hero-own button > .d4-btn:hover { background: color-mix(in oklab, var(--d4-hero) 8%, var(--d4-hero-fg)); }
 .ui-d4 .d4-hero-val { margin: 0; font: var(--d-type-body); }
 .ui-d4 .d4-hero-val strong { color: var(--d4-hero-fg); font-weight: 600; font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-hero-progress { display: flex; gap: 4px; margin: 0; padding: 6px 0; list-style: none; }
@@ -555,6 +558,9 @@
   .ui-d4 .d4-pipe-views > .d4-seg-item > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 899px) { .ui-d4 .d4-pipe-head .d4-lst-sv { display: none; } }
+/* celular: a busca global fica na barra de cima, sem uma segunda lupa no cabeçalho do funil; no tablet em pé a lupa
+   zerava o campo de busca, e fica de fora */
+@media (max-width: 899px) { .ui-d4 .d4-pipe-head .d4-ph-do > .d4-btn[aria-keyshortcuts] { display: none; } }
 @media (max-width: 1359px) {
   .ui-d4 .d4-pipe-head .d4-psum { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
@@ -662,7 +668,14 @@
 .ui-d4 .d4-pop-h { margin: 0; padding: 8px 10px 6px; color: var(--muted-foreground); font: 600 0.75rem/1rem var(--font-sans); }
 .ui-d4 .d4-pop-none { margin: 0; padding: 4px 10px 10px; }
 .ui-d4 .d4-pop-ck { cursor: pointer; }
-.ui-d4 .d4-pop-ck > input { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--primary); }
+/* protótipo: linha com ✓ à direita quando ligada (a caixa de marcar fica só para teclado e leitor de tela) */
+.ui-d4 .d4-pop-ck { position: relative; }
+.ui-d4 .d4-pop-ck > svg { width: 16px; height: 16px; margin-left: auto; color: var(--foreground); }
+.ui-d4 .d4-pop-ck:has(> input:checked) { background: var(--d-selected); }
+.ui-d4 .d4-pop-ck:has(> input:focus-visible) { background: var(--ctl-bg-hover); outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
+.ui-d4 .d4-pop-ck[data-off] { color: var(--muted-foreground); cursor: default; }
+.ui-d4 .d4-pop-ck[data-off]:hover { background: transparent; }
+.ui-d4 .d4-pop-ck > .d4-badge { margin-left: auto; }
 
 /* Menu "/" (janela Respostas rápidas do protótipo) no computador: acima do campo de mensagem,
    sem escurecer a conversa; até 666 de altura como a janela do protótipo, a lista rola por dentro. */
@@ -953,6 +966,13 @@
 .ui-d4 .d4-ix-own > svg, .ui-d4 .d4-ix-resolve > svg, .ui-d4 .d4-ix-side > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-ix-cmenu { position: absolute; top: calc(100% + 8px); right: 0; z-index: var(--z-popover, 50); }
 .ui-d4 .d4-ix-cmenu-sub { position: absolute; top: 0; right: calc(100% + 4px); z-index: 1; max-height: 240px; overflow-y: auto; }
+.ui-d4 .d4-ix-cmenu-dept { position: relative; }
+.ui-d4 .d4-ix-cmenu-dept > .d4-menu-item { white-space: nowrap; }
+.ui-d4 .d4-menu-item > .d4-ix-cmenu-go { width: 16px; height: 16px; margin-left: auto; }
+/* celular: não há espaço ao lado; a lista de departamentos abre dentro do próprio menu */
+/* celular baixo: o menu rola em vez de passar do fim da tela (71 px = onde ele começa) */
+@media (max-width: 760px) { .ui-d4 .d4-ix-cmenu { max-height: calc(100dvh - 83px); overflow-y: auto; } }
+@media (max-width: 760px) { .ui-d4 .d4-ix-cmenu-sub { position: static; max-width: none; padding: 0 0 0 32px; box-shadow: none; } }
 .ui-d4 .d4-ix-find { flex: none; padding: 0 6px; }
 @container d4conv (max-width: 640px) {
   .ui-d4 .d4-ix-own .d4-ix-own-n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -1153,6 +1173,9 @@
 @media (hover: none) { .ui-d4 .d4-bub-react-btn { opacity: 1; pointer-events: auto; } }
 .ui-d4 .d4-msg-menu { z-index: 100; width: 232px; max-width: calc(100vw - 16px); padding: 6px; }
 .ui-d4 .d4-msg-menu-wide { width: 296px; }
+.ui-d4 .d4-msg-emos { padding: 4px; }
+.ui-d4 .d4-msg-emos > .d4-chat-emo-all { width: auto; }
+@media (max-width: 760px) { .ui-d4 .d4-msg-emos .d4-search > input { font-size: 1rem; } }
 .ui-d4 .d4-msg-quick { display: flex; align-items: center; justify-content: space-between; gap: 2px; padding: 2px 2px 6px; margin-bottom: 4px; border-bottom: 1px solid var(--d-divider); }
 .ui-d4 .d4-msg-emo { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: transparent; font-size: 1.125rem; cursor: pointer; }
 .ui-d4 .d4-msg-emo:hover { background: var(--d-field-hover); }
@@ -1179,6 +1202,11 @@
 .ui-d4 .d4-xfer-list .d4-own-ck { width: 16px; height: 16px; margin-left: auto; color: var(--muted-foreground); }
 .ui-d4 .d4-xfer-scope { border-top: 1px solid var(--d-divider); padding-top: 8px; }
 .ui-d4 .d4-xfer-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 8px 2px 2px; border-top: 1px solid var(--d-divider); }
+/* a janela mora dentro do cabeçalho da conversa: sem isto os dois botões herdam o fundo cinza de `.d4-ix-head .d4-btn` */
+.ui-d4 .d4-ix-head .d4-xfer-foot > .d4-btn { height: var(--control-h-md); background: transparent; }
+.ui-d4 .d4-ix-head .d4-xfer-foot > .d4-btn:hover { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-ix-head .d4-xfer-foot > .d4-btn-primary { background: var(--primary); }
+.ui-d4 .d4-ix-head .d4-xfer-foot > .d4-btn-primary:hover { background: color-mix(in oklab, var(--primary) 88%, black); }
 
 /* ═══ Inbox — painel do negócio à direita (d4-b.js ixDealAside: .aside.b-ix-aside + .b-dhero) ═══ */
 .ui-d4 [data-d4-part="cas-in"] { gap: 14px; padding: 20px; border: 0; border-radius: 28px; background: var(--d-card-bg); box-shadow: var(--d-card-shadow); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -1243,8 +1271,10 @@
 .ui-d4 .d4-dws-title { margin: 0; font: 700 1.375rem/1.875rem var(--font-sans); color: var(--foreground); overflow-wrap: anywhere; }
 .ui-d4 .d4-dws-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; font: 400 0.875rem/1.25rem var(--font-sans); color: var(--muted-foreground); }
 .ui-d4 .d4-dws-acts { display: flex; flex: none; align-items: center; gap: 8px; margin-top: 8px; }
-.ui-d4 .d4-dws-more button { width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--ctl-shadow); color: var(--foreground); }
+.ui-d4 .d4-dws-more button { display: inline-grid; place-items: center; padding: 0; width: 40px; height: 40px; border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--ctl-shadow); color: var(--foreground); }
 .ui-d4 .d4-dws-more button:hover { background: var(--ctl-bg-hover); }
+.ui-d4 .d4-dws-more button > .d4-btn { width: 100%; height: 100%; overflow: visible; }
+.ui-d4 .d4-dws-more button > .d4-btn > svg { width: 20px; height: 20px; }
 .ui-d4 .d4-dws-grid { column-gap: 2px; } /* + alça de 16 px = vão de 20 px (protótipo .b-dws-grid) */
 .ui-d4 .d4-dws-side { gap: 14px; padding: 20px; border: 0; border-radius: 28px; background: var(--card); box-shadow: var(--d-card-shadow); backdrop-filter: none; }
 .ui-d4 .d4-dws-side > div { padding: 0; }
@@ -1338,6 +1368,10 @@
 .ui-d4 .d4-dl > [data-d4-part="list-row"] > :not(.d4-dl-hit) input,
 .ui-d4 .d4-dl > [data-d4-part="list-row"] > :not(.d4-dl-hit) label { pointer-events: auto; }
 .ui-d4 .d4-dl-check { display: flex; align-items: center; }
+/* caixa do protótipo (`.check` nativo): 20 px, canto quase reto e borda cinza que se vê sobre o cartão */
+.ui-d4 .d4-dl [role="checkbox"] { width: 20px; height: 20px; }
+.ui-d4 .d4-dl [role="checkbox"] > span { width: 20px; height: 20px; border-radius: 3px; color: var(--primary-foreground); }
+.ui-d4 .d4-dl [role="checkbox"][aria-checked="false"] > span { border-color: var(--muted-foreground); background: Field; color: transparent; }
 .ui-d4 .d4-dl [data-d4-col="actions"] { display: flex; justify-content: center; }
 /* toque: área de 44 px nas pílulas e no "⋯" (o desenho continua o mesmo; o botão externo é transparente) */
 @media (max-width: 760px), (pointer: coarse) {

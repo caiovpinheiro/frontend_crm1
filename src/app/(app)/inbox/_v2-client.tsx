@@ -984,7 +984,7 @@ export default function InboxV2ClientPage({
       pipelineId={firstDealPipelineId}
     />
   ) : (
-    <NoDealTab message="Vincule um negocio a este contato para registrar notas." />
+    <NoDealTab message="Vincule um negócio a este contato para registrar notas." />
   );
   // Timeline da CONVERSA (nao do deal) — sempre disponivel quando ha
   // conversa ativa, mesmo sem deal vinculado. Ver AGENT.md "ID de
@@ -1006,7 +1006,7 @@ export default function InboxV2ClientPage({
       />
     </div>
   ) : (
-    <NoDealTab message="Vincule um negocio a este contato para registrar tarefas." />
+    <NoDealTab message="Vincule um negócio a este contato para registrar tarefas." />
   );
   // IB8: aba "Chamadas" no topo do inbox, igual ao DealDetailPanel. Lista
   // os logs de telefonia do contato ativo. Usamos `activeContactId` (nao
@@ -1019,6 +1019,7 @@ export default function InboxV2ClientPage({
 
   // D4: "Transferir conversa" no ⋯ do cabeçalho abre o mesmo popover do composer.
   const [d4TransferRequest, setD4TransferRequest] = useState(0);
+  const [d4ResolveRequest, setD4ResolveRequest] = useState(0);
   const markResolvedLocally = (id: string) => {
     setStickyRow((prev) =>
       prev?.id === id
@@ -1149,6 +1150,7 @@ export default function InboxV2ClientPage({
                 </RequirePermission>
                 <ConversationResolveButton
                   variant="d4"
+                  openRequest={d4ResolveRequest}
                   conversationId={conversationApiId}
                   isResolved={activeRow.status === "RESOLVED"}
                   departmentId={activeRow.departmentId ?? activeRow.department?.id ?? null}
@@ -1186,6 +1188,7 @@ export default function InboxV2ClientPage({
             <ConversationActionsMenu
               variant={d4Ui ? "d4" : undefined}
               onTransfer={d4Ui ? () => setD4TransferRequest((n) => n + 1) : undefined}
+              onToggleResolve={d4Ui ? () => setD4ResolveRequest((n) => n + 1) : undefined}
               d4Footer={
                 d4Ui ? (
                   <SignatureMenuRow
@@ -1337,8 +1340,9 @@ export default function InboxV2ClientPage({
             }
           />
         }
+        // D4: sem botão flutuante de ligar (como no Pipeline); "Ligar" fica nas ações rápidas do painel.
         floatingCallSlot={
-          isDesktop || isTablet ? (
+          !d4Ui && (isDesktop || isTablet) ? (
             <DealCallButton
               fab
               dealId={firstDealId}

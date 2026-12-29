@@ -7,7 +7,7 @@
  */
 import * as React from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { IconPlus, IconTag, IconX } from "@tabler/icons-react";
+import { IconPlus, IconReceipt, IconTag, IconX } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { D4Badge } from "@/components/crm/d4/d4-deal-pieces";
@@ -107,60 +107,8 @@ export function DealQuotasD4({ dealId }: { dealId: string }) {
   const hasDiscount = priceFull !== null && priceFinal !== null && priceFinal < priceFull;
 
   return (
-    <D4FichaBlock title="Cotas e descontos" icon={<IconTag />} meta={linked.length > 0 ? <span>{linked.length}</span> : undefined}>
+    <D4FichaBlock title="Cotas / Descontos" icon={<IconReceipt />} meta={linked.length > 0 ? <span>{linked.length}</span> : undefined}>
       <div className="d4-prod">
-        <div className="d4-prod-bar">
-          <span className="d4-prod-count" />
-          <button
-            type="button"
-            className="d4-btn d4-prod-add"
-            onClick={() => setShowAdd((v) => !v)}
-            aria-label={showAdd ? "Fechar busca de cota" : "Adicionar cota"}
-            aria-expanded={showAdd}
-          >
-            {showAdd ? <IconX aria-hidden /> : <IconPlus aria-hidden />}
-            <span>{showAdd ? "Fechar" : "Adicionar"}</span>
-          </button>
-        </div>
-
-        {showAdd ? (
-          <div className="d4-prod-add-pane">
-            {available.length === 0 ? (
-              <p className="d4-ficha-none d4-prod-none">Nenhuma cota disponível.</p>
-            ) : (
-              <ul className="d4-prod-opts">
-                {available.map((q) => (
-                  <li key={q.id}>
-                    <button
-                      type="button"
-                      className="d4-prod-opt"
-                      disabled={q.linked || selectMutation.isPending}
-                      onClick={() => selectMutation.mutate(q.id)}
-                    >
-                      <span className="d4-prod-opt-t">
-                        <b>{q.categoryName ?? q.name}</b>
-                        {q.balance !== null && q.balance <= 3 && q.balance > 0 ? (
-                          <em>
-                            {q.balance} restante{q.balance === 1 ? "" : "s"}
-                          </em>
-                        ) : null}
-                        <small>
-                          {q.balance === null ? "Ilimitada" : `Saldo ${q.balance}`}
-                          {" • "}
-                          {formatValidity(q.validTo)}
-                          {q.exclusionGroup ? ` • grupo ${q.exclusionGroup}` : ""}
-                          {q.maxStacks > 1 ? ` • combina até ${q.maxStacks}` : ""}
-                        </small>
-                      </span>
-                      <span className="d4-prod-price">− {formatDiscount(q.discountType, q.discountValue)}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ) : null}
-
         {isPending ? (
           <D4ListSkeleton rows={1} label="Carregando cotas…" />
         ) : isError ? (
@@ -178,9 +126,7 @@ export function DealQuotasD4({ dealId }: { dealId: string }) {
             />
           </div>
         ) : linked.length === 0 ? (
-          <div className="d4-prod-state">
-            <D4State kind="empty" icon={IconTag} headingLevel={4} title="Nenhuma cota vinculada." text="Use Adicionar para aplicar uma cota de desconto." />
-          </div>
+          <p className="d4-ficha-none">Nenhuma cota ou desconto aplicado.</p>
         ) : (
           <>
             <ul className="d4-prod-list">
@@ -234,6 +180,55 @@ export function DealQuotasD4({ dealId }: { dealId: string }) {
             ) : null}
           </>
         )}
+
+        {/* Protótipo: "Adicionar cota" embaixo; a escolha abre logo acima do botão. */}
+        {showAdd ? (
+          <div className="d4-prod-add-pane">
+            {available.length === 0 ? (
+              <p className="d4-ficha-none d4-prod-none">Nenhuma cota disponível.</p>
+            ) : (
+              <ul className="d4-prod-opts">
+                {available.map((q) => (
+                  <li key={q.id}>
+                    <button
+                      type="button"
+                      className="d4-prod-opt"
+                      disabled={q.linked || selectMutation.isPending}
+                      onClick={() => selectMutation.mutate(q.id)}
+                    >
+                      <span className="d4-prod-opt-t">
+                        <b>{q.categoryName ?? q.name}</b>
+                        {q.balance !== null && q.balance <= 3 && q.balance > 0 ? (
+                          <em>
+                            {q.balance} restante{q.balance === 1 ? "" : "s"}
+                          </em>
+                        ) : null}
+                        <small>
+                          {q.balance === null ? "Ilimitada" : `Saldo ${q.balance}`}
+                          {" • "}
+                          {formatValidity(q.validTo)}
+                          {q.exclusionGroup ? ` • grupo ${q.exclusionGroup}` : ""}
+                          {q.maxStacks > 1 ? ` • combina até ${q.maxStacks}` : ""}
+                        </small>
+                      </span>
+                      <span className="d4-prod-price">− {formatDiscount(q.discountType, q.discountValue)}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ) : null}
+        <button
+          type="button"
+          className="d4-btn d4-prod-add d4-prod-add-end"
+          onClick={() => setShowAdd((v) => !v)}
+          aria-label={showAdd ? "Fechar busca de cota" : undefined}
+          aria-expanded={showAdd}
+        >
+          {showAdd ? <IconX aria-hidden /> : <IconPlus aria-hidden />}
+          <span>{showAdd ? "Fechar" : "Adicionar cota"}</span>
+        </button>
       </div>
     </D4FichaBlock>
   );
