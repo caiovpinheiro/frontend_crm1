@@ -251,3 +251,10 @@
 .ui-d4 .d4-mt-off:not(:has(> :not(legend))) > legend { margin-bottom: 0; }
 .ui-d4 .d4-mt-off .d4-chip { opacity: 0.6; cursor: not-allowed; }
 .ui-d4 .d4-mt-off > p { margin: 0; }
+
+/* ═══ Caixas de seleção de Contatos e Empresas: 20 px, canto quase reto e borda cinza (protótipo `.check` nativo) ═══
+   Mesmos valores da Lista do funil (`.d4-dl [role="checkbox"]`, d4-pieces.css). Com área de toque o quadrado é o
+   `span` de dentro; sem ela, é o próprio botão. */
+.ui-d4 .d4-scr-under [role="checkbox"] { width: 20px; height: 20px; }
+.ui-d4 .d4-scr-under [role="checkbox"]:not(:has(> span)), .ui-d4 .d4-scr-under [role="checkbox"] > span { width: 20px; height: 20px; border-radius: 3px; color: var(--primary-foreground); }
+.ui-d4 .d4-scr-under [role="checkbox"][aria-checked="false"]:not(:has(> span)), .ui-d4 .d4-scr-under [role="checkbox"][aria-checked="false"] > span { border-color: var(--muted-foreground); background: Field; color: transparent; }
