@@ -50,6 +50,19 @@ describe("d4-pieces.css", () => {
     expect(m![1]).toMatch(/var\(--d-canvas\)/);
   });
 
+  it("contorno de foco do campo de mensagem: nenhum contêiner entre ele e a página recorta", () => {
+    const m = css.match(/([^{}]*\.d4-ix-page,[^{}]*)\{ overflow: visible; \}/);
+    expect(m).not.toBeNull();
+    for (const alvo of [
+      '.ui-d4 [data-d4-part="sbody"]:has(> .d4-ix-page)', // Bwipo Chat e Grupos WhatsApp
+      '.ui-d4 .d4-ix[data-aside="true"] > :nth-child(3)', // lateral da Inbox
+      ".ui-d4 .d4-dws-c > div:has(> .d4-ix-conv)", // detalhe do negócio
+      ".ui-d4 .d4-fl-host[data-fl-deal] .d4-fl-chat", // Flow
+    ]) expect(m![1]).toContain(alvo);
+    // Flow: o painel fechado fica fora da grade, então na horizontal ela continua recortando.
+    expect(css).toMatch(/\.d4-fl-host\[data-fl-deal\] \.d4-fl-main \{ overflow-x: clip; \}/);
+  });
+
   it("não redefine tokens fora do prefixo --d4-", () => {
     const decl = [...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]);
     expect(decl.filter((d) => !d.startsWith("--d4-"))).toEqual([]);

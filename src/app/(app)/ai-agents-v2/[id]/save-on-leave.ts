@@ -17,15 +17,13 @@ export type SaveTrack = {
   sent: number;
   /** Por que o último salvamento falhou. */
   error: unknown;
-  /** A tela já saiu (só na nova interface). */
+  /** A tela já saiu. */
   left: boolean;
 };
 
 export const newSaveTrack = (): SaveTrack => ({ running: null, sent: 0, error: null, left: false });
 
 type Options = {
-  /** Só na nova interface. Falso = nada acontece ao sair. */
-  enabled: boolean;
   agentId: string;
   agentName: string;
   dirty: boolean;
@@ -40,6 +38,7 @@ type Options = {
  * Sair do editor (seta, menu, voltar do navegador ou do celular) antes do
  * salvamento automático grava o que faltava: o mesmo pedido que o atraso
  * mandaria, uma vez só. Se falhar, um aviso que não some sozinho diz o motivo.
+ * Vale nas duas interfaces; o aviso sai no `Toaster` de cada uma.
  */
 export function useSaveOnLeave(options: Options): void {
   const latest = React.useRef(options);
@@ -50,8 +49,7 @@ export function useSaveOnLeave(options: Options): void {
   React.useEffect(() => {
     latest.current.track.current.left = false;
     return () => {
-      const { enabled, dirty, agentId, track } = latest.current;
-      if (!enabled) return;
+      const { dirty, agentId, track } = latest.current;
       track.current.left = true;
       if (!dirty && !track.current.running) return;
       const run = finish(latest.current).finally(() => {

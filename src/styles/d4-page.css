@@ -231,3 +231,8 @@
   .ui-d4 .d4-dz-head.d4-ph-tight, .ui-d4 .d4-tk-tasks > .d4-ph, .ui-d4 .d4-rp-page > .d4-ph { padding-bottom: 0; }
   .ui-d4 .d4-dz-head .d4-ph-id { align-items: flex-start; }
 }
+/* pouco espaço (barra lateral expandida, 1280): a busca encolhe antes de o período passar por cima das abas */
+@container d4-find (max-width: 460px) {
+  .ui-d4 .d4-dz-head .d4-ph-find > .d4-ph-search { flex: 1 1 0; }
+  .ui-d4 .d4-dz-head.d4-ph .d4-ph-search .d4-search { flex: 1 1 0; width: auto; min-width: 0; }
+}

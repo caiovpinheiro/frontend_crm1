@@ -94,6 +94,8 @@
 .ui-d4 .d4-link { padding: 0; border: 0; background: none; color: var(--primary-text); font: inherit; text-decoration: underline; cursor: pointer; }
 .ui-d4 .d4-link:disabled { opacity: 0.5; cursor: not-allowed; }
 
+.ui-d4 .d4-steps { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; flex-wrap: wrap; }
+
 /* ═══ Mesclar contatos (protótipo c1 .mg) ═══ */
 .ui-d4 .d4-mg { display: grid; gap: 16px; min-width: 0; }
 .ui-d4 .d4-mg + .d4-mg { margin-top: 12px; padding-top: 24px; border-top: 1px solid var(--d-divider); }
@@ -184,12 +186,20 @@
   .ui-d4 .d4-ct-list [data-d4-part="list-row"] .d4-list-contact > :first-child { opacity: 1 !important; }
 }
 
-/* ═══ Chips na linha do cabeçalho (protótipo): só a partir de 1900px; abaixo, linha própria ═══ */
+/* ═══ Chips na linha do cabeçalho: no celular e no tablet, linha própria. A partir de 1280px, pela largura que
+   sobra ao lado do título (muda com a barra lateral): a busca encolhe até 200px e, se ainda faltar, os chips
+   saem (Lead e Cliente seguem no painel Filtros, que conta o ativo). O título nunca corta. ═══ */
 .ui-d4 .d4-seg-in { display: none; }
 @media (min-width: 1280px) {
   .ui-d4 .d4-seg-in { display: flex; flex: none; min-width: 0; }
   .ui-d4 .d4-segbar { display: none; }
-  .ui-d4 .d4-sfb:has(.d4-seg-in) > .d4-search { flex: 0 0 299px; min-width: 299px; }
+  .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-id { flex: none; }
+  .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-bar { container: d4-ct-bar / inline-size; position: relative; z-index: 30; flex: 1 1 0; }
+  .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-find { flex: 1 1 0; }
+  .ui-d4 .d4-ph .d4-sfb:has(.d4-seg-in) > .d4-search { flex: 0 1 299px; min-width: 200px; }
+}
+@container d4-ct-bar (max-width: 1160px) {
+  .ui-d4 .d4-seg-in { display: none; }
 }
 .ui-d4 .d4-ct-list .d4-list-contact > .d4-list-deal { flex: 1 1 0; min-width: 0; }
 .ui-d4 .d4-ct-list .d4-list-contact > .d4-avatar { flex: none; }
@@ -264,6 +274,8 @@
 .ui-d4 .d4-ec-top .d4-avatar { width: 48px; height: 48px; font-size: 1.125rem; }
 
 /* Excluir contato: o que não é apagado, abaixo da lista vermelha */
+.ui-d4 .d4-ct-kept { margin: 0; color: var(--muted-foreground); font: var(--d-type-body); }
+
 /* Menu ⋯ da ficha: "Arquivar" desligado parece desligado (texto apagado, sem realce ao passar). */
 .ui-d4 .d4-menu-item.d4-ct-off, .ui-d4 .d4-menu-item.d4-ct-off:hover { background: transparent; color: var(--muted-foreground); cursor: not-allowed; }
 .ui-d4 .d4-menu-item.d4-ct-off > svg { opacity: 0.6; }

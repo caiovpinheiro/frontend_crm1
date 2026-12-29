@@ -646,8 +646,9 @@ export default function V2ContactsClientPage() {
   const activeFilterCount = tagIds.length;
   const periodActive = !!(createdFrom || createdTo || updatedFrom || updatedTo);
 
-  /** Nova interface: o painel Filtros também reúne período e "sem responsável". */
-  const filtrosCount = activeFilterCount + (d4 ? (periodActive ? 1 : 0) + (segment === "sem-resp" ? 1 : 0) : 0);
+  /** Nova interface: o painel Filtros também reúne período, "sem responsável" e a etapa (Lead, Cliente). */
+  const panelSegment = segment === "sem-resp" || segment === "leads" || segment === "clientes";
+  const filtrosCount = activeFilterCount + (d4 ? (periodActive ? 1 : 0) + (panelSegment ? 1 : 0) : 0);
 
   function clearPanelFilters() {
     setTagIds([]);
@@ -656,7 +657,7 @@ export default function V2ContactsClientPage() {
       setCreatedTo("");
       setUpdatedFrom("");
       setUpdatedTo("");
-      if (segment === "sem-resp") setSegment(null);
+      if (panelSegment) setSegment(null);
     }
   }
 
@@ -2134,7 +2135,7 @@ export function ConfirmDeleteDialog({ open, count, pending, name, onCancel, onCo
                 <legend>O que fazer com os negócios?</legend>
                 <label><input type="radio" name="d4-del-deals" defaultChecked /> <span>Manter no funil, sem contato</span></label>
                 <label><input type="radio" name="d4-del-deals" /> <span>Excluir junto com o contato</span></label>
-                <p id="d4-del-pend"><D4PendingBadge title="Ainda não dá para escolher: hoje os negócios sempre ficam no funil." /></p>
+                <p id="d4-del-pend" className="d4-meta">Dado pendente: ainda não dá para escolher.</p>
               </fieldset>
             ) : (
               <p className="d4-del-csv">

@@ -1365,7 +1365,7 @@ export default function AIAgentV2EditPage() {
     // Parado sem internet e a tela já saiu: a saída já mandou (ou avisou).
     mutationFn: async () => (saveTrack.current.left ? undefined : saveNow()),
   });
-  useSaveOnLeave({ enabled: d4, agentId: id, agentName: name, dirty, editVersion, track: saveTrack, save: saveNow, queryClient });
+  useSaveOnLeave({ agentId: id, agentName: name, dirty, editVersion, track: saveTrack, save: saveNow, queryClient });
 
   // Ligar com a versão publicada sem número: ele assumiria as conversas novas
   // de qualquer número sem agente próprio. Só liga depois de confirmar.

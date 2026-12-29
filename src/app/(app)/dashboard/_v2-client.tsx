@@ -945,7 +945,7 @@ function ManagerHome({
                   return (
                     <TaskInsightCard
                       title={def.title}
-                      total={block?.total ?? 0}
+                      total={block?.total ?? null}
                       groups={block?.groups ?? []}
                       chartType={def.chartType}
                     />

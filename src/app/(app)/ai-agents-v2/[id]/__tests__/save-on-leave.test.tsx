@@ -48,7 +48,6 @@ beforeEach(() => {
   draftReply = null;
   metaReply = null;
   server = { name: "Ana", active: false, draftVersion: 3, lastVersionNumber: 2 };
-  document.documentElement.classList.add("ui-d4");
   window.history.replaceState(null, "", "/ai-agents-v2/a1?section=quem");
   apiFetch.mockImplementation(async (url: string, init?: RequestInit) => {
     const agent = () => json({ id: "a1", ...server, config: {}, draftConfig: {}, publishedConfig: {}, hasUnpublishedChanges: false });
@@ -84,7 +83,19 @@ async function open(client = newClient()) {
 }
 const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 30))));
 
-describe("sair do editor do agente", () => {
+describe.each([
+  { ui: "clássica", d4: false },
+  { ui: "nova", d4: true },
+])("sair do editor do agente na interface $ui", ({ d4 }) => {
+  beforeEach(() => {
+    document.documentElement.classList.toggle("ui-d4", d4);
+  });
+
+  it("abre a interface certa", async () => {
+    const { container } = await open();
+    expect(container.querySelector('nav[aria-label="Seções do agente"].lg\\:w-\\[216px\\]') === null).toBe(d4);
+  });
+
   it("mexer e sair antes de 1,5 s grava uma vez, com a alteração e sem publicar nem ligar", async () => {
     const { field, unmount } = await open();
     fireEvent.change(field, { target: { value: "Bia" } });
@@ -183,15 +194,5 @@ describe("sair do editor do agente", () => {
     server.name = "Bia";
     release(json({ id: "a1", ...server }));
     expect((await again).field.value).toBe("Bia");
-  });
-
-  it("na interface clássica, sair continua sem gravar", async () => {
-    document.documentElement.classList.remove("ui-d4");
-    const { field, unmount } = await open();
-    fireEvent.change(field, { target: { value: "Bia" } });
-    unmount();
-    await settle();
-    expect(puts()).toHaveLength(0);
-    expect(toastError).not.toHaveBeenCalled();
   });
 });
