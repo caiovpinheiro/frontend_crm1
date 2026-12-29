@@ -45,6 +45,7 @@ import {
   num,
   waitLabel,
 } from "./dist-parts";
+import { QueueRowActions, useQueueActions } from "./queue-actions";
 import type { DistTabContext } from "./tabs";
 import { useNow } from "./use-now";
 
@@ -216,6 +217,7 @@ function Kpis({ ctx, now }: { ctx: DistTabContext; now: number }) {
 
 function QueueCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number; deptFilter: string | null }) {
   const retry = useRetryPending();
+  const actions = useQueueActions(ctx.responsibles);
   // Paginação por cursor, como na clássica: a página 1 vem do casco; as seguintes são buscadas aqui.
   const [cursors, setCursors] = useState<(string | null)[]>([null]);
   const [page, setPage] = useState(1);
@@ -333,9 +335,12 @@ function QueueCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number;
                       {q.reason}
                     </p>
                   </div>
-                  <D4Badge tone={danger ? "danger" : "neutral"} icon={<IconClock aria-hidden />}>
-                    Esperando {waitLabel(q.waitingMin)}
-                  </D4Badge>
+                  <div className="d4-dist-qend">
+                    <D4Badge tone={danger ? "danger" : "neutral"} icon={<IconClock aria-hidden />}>
+                      Esperando {waitLabel(q.waitingMin)}
+                    </D4Badge>
+                    <QueueRowActions row={{ p, q }} actions={actions} />
+                  </div>
                 </li>
               );
             })}
@@ -359,6 +364,7 @@ function QueueCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number;
           ) : null}
         </>
       )}
+      {actions.dialogs}
     </section>
   );
 }

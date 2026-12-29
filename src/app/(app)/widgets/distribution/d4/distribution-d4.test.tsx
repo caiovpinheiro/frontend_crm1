@@ -5,7 +5,7 @@
  * (filtros, Em pausa, Editar/Redistribuir, limite inline).
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render as rtlRender, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render as rtlRender, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -26,6 +26,9 @@ const m = vi.hoisted(() => ({
   updateSettings: vi.fn(),
   updateResp: vi.fn(),
   retry: vi.fn(),
+  can: [] as string[],
+  execute: vi.fn(),
+  assign: vi.fn(),
   simulate: vi.fn(),
   setStatus: vi.fn(),
   realtime: vi.fn(),
@@ -88,6 +91,7 @@ vi.mock("@/features/distribution/hooks", () => ({
   useDistributionSettings: () => m.settings,
   useUpdateDistributionSettings: () => ({ mutate: m.updateSettings, isPending: false, variables: undefined }),
   useUpdateResponsible: () => ({ mutate: m.updateResp, isPending: false }),
+  useExecuteDistribution: () => ({ mutateAsync: m.execute, isPending: false }),
   useRetryPending: () => ({ mutate: m.retry, isPending: false }),
   useSimulateDistribution: () => ({ mutate: m.simulate, isPending: false, data: undefined, error: null }),
   useSetAgentStatus: () => ({ mutate: m.setStatus }),
@@ -95,6 +99,13 @@ vi.mock("@/features/distribution/hooks", () => ({
   useDistributionLogsFeed: () => m.feed,
   useDistributionLogs: () => ({ data: { pages: [{ items: [] }] }, isLoading: false, error: null, refetch: vi.fn(), hasNextPage: false, isFetchingNextPage: false, fetchNextPage: vi.fn() }),
   useDistributionDepartmentStats: () => ({ data: { departments: [] } }),
+}));
+vi.mock("@/hooks/use-my-permissions", async (orig) => ({
+  ...(await orig<typeof import("@/hooks/use-my-permissions")>()),
+  useCan: (key: string) => m.can.includes(key),
+}));
+vi.mock("@/features/inbox-v2/hooks/use-conversation-actions", () => ({
+  useAssignConversation: () => ({ mutateAsync: m.assign, isPending: false }),
 }));
 vi.mock("./tab-cobertura", () => ({ TabCobertura: () => <div>painel da cobertura</div> }));
 vi.mock("./historico-leads", () => ({ HistoricoLeads: () => <div>histórico por leads</div> }));
@@ -158,6 +169,9 @@ beforeEach(() => {
   m.settings = { data: { enabled: true, mode: "smart", respectDepartment: true, autoOnInbound: true, fallbackDepartmentId: null }, isLoading: false };
   m.widgets = { isLoading: false, data: { items: [{ slug: "smart_distribution", installed: true }] } };
   for (const f of [m.replace, m.updateSettings, m.updateResp, m.retry, m.simulate, m.setStatus, m.realtime, m.toast.success, m.toast.error, m.toast.warning, m.toast.info]) f.mockReset();
+  m.can = [];
+  m.execute.mockReset().mockResolvedValue({ success: true, reason: "ASSIGNED", selectedUserId: "u3", selectedUserName: "Carla Mendes", evaluated: [] });
+  m.assign.mockReset().mockResolvedValue({});
   m.respOpts.length = 0;
   m.pendOpts.length = 0;
 });
@@ -286,6 +300,78 @@ describe("Distribuição D4 — Ao vivo", () => {
     expect(screen.getByText(/Esperando 40 min/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Reprocessar agora/ }));
     expect(m.retry).toHaveBeenCalled();
+  });
+
+  const dlg = () => document.querySelector("dialog") as HTMLElement;
+  const inDlg = (name: string) => [...dlg().querySelectorAll("button")].find((b) => b.textContent === name) as HTMLButtonElement;
+
+  it("sem permissão a fila não mostra Distribuir nem Escolher pessoa", () => {
+    render(<DistributionEntry />);
+    expect(screen.queryByRole("button", { name: /^Distribuir / })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Escolher pessoa/ })).toBeNull();
+  });
+
+  it("cada botão segue a permissão que o servidor cobra", () => {
+    m.can = ["conversation:claim"];
+    render(<DistributionEntry />);
+    expect(screen.getByRole("button", { name: "Distribuir Sérgio Paiva #5124" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^Escolher pessoa/ })).toBeNull();
+    cleanup();
+    m.can = ["conversation:transfer"];
+    render(<DistributionEntry />);
+    expect(screen.queryByRole("button", { name: /^Distribuir / })).toBeNull();
+    expect(screen.getByRole("button", { name: "Escolher pessoa para Sérgio Paiva #5124" })).toBeTruthy();
+  });
+
+  it("Distribuir confirma a conversa e o destino; cancelar não chama; confirmar chama uma vez", async () => {
+    m.can = ["distribution:execute"];
+    render(<DistributionEntry />);
+    const open = () => fireEvent.click(screen.getByRole("button", { name: "Distribuir Sérgio Paiva #5124" }));
+    open();
+    expect(dlg().textContent).toContain("Distribuir Sérgio Paiva #5124?");
+    expect(dlg().textContent).toContain("em Suporte");
+    fireEvent.click(inDlg("Cancelar"));
+    expect(m.execute).not.toHaveBeenCalled();
+    open();
+    const ok = inDlg("Distribuir");
+    fireEvent.click(ok);
+    fireEvent.click(ok);
+    await waitFor(() => expect(m.toast.success).toHaveBeenCalledWith("Distribuído para Carla Mendes (Suporte)."));
+    expect(m.execute).toHaveBeenCalledTimes(1);
+    expect(m.execute).toHaveBeenCalledWith({ conversationId: "p1", contactId: undefined, departmentIds: ["d2"] });
+  });
+
+  it("Escolher pessoa: ninguém vem marcado, a confirmação diz conversa e pessoa, uma chamada só", async () => {
+    m.can = ["conversation:reassign_others"];
+    render(<DistributionEntry />);
+    fireEvent.click(screen.getByRole("button", { name: "Escolher pessoa para Sérgio Paiva #5124" }));
+    expect(inDlg("Entregar").disabled).toBe(true);
+    const radios = [...dlg().querySelectorAll<HTMLInputElement>("input[type=radio]")];
+    // Quem é do departamento vem primeiro; quem não participa não aparece.
+    expect(radios.map((r) => r.closest("label")!.querySelector("strong")!.textContent)).toEqual(["Carla Mendes", "Ana Souza", "Bruno Lima"]);
+    fireEvent.click(radios[1]!);
+    fireEvent.click(inDlg("Entregar"));
+    expect(m.assign).not.toHaveBeenCalled();
+    await waitFor(() => expect(dlg().textContent).toContain("Entregar Sérgio Paiva #5124 para Ana Souza?"));
+    const ok = inDlg("Entregar");
+    fireEvent.click(ok);
+    fireEvent.click(ok);
+    await waitFor(() => expect(m.toast.success).toHaveBeenCalledWith("Sérgio Paiva #5124 foi para Ana Souza."));
+    expect(m.assign).toHaveBeenCalledTimes(1);
+    expect(m.assign).toHaveBeenCalledWith({ conversationId: "p1", assignedToId: "u1" });
+  });
+
+  it("falha ao entregar fica escrita na janela", async () => {
+    m.can = ["conversation:transfer"];
+    m.assign.mockRejectedValue(new Error("Sem permissão para esta atribuição."));
+    render(<DistributionEntry />);
+    fireEvent.click(screen.getByRole("button", { name: /^Escolher pessoa/ }));
+    fireEvent.click(dlg().querySelector("input[type=radio]")!);
+    fireEvent.click(inDlg("Entregar"));
+    await waitFor(() => expect(dlg().textContent).toContain("para Carla Mendes?"));
+    fireEvent.click(inDlg("Entregar"));
+    await waitFor(() => expect(dlg().textContent).toContain("Sem permissão para esta atribuição."));
+    expect(m.toast.success).not.toHaveBeenCalled();
   });
 
   it("Pausar atualização para o polling e o tempo real; retomar volta", () => {
