@@ -887,10 +887,10 @@ function Stat({
           ? "d4-fxc-st nodrag flex flex-1 flex-col items-center"
           : "nodrag flex flex-1 flex-col items-center rounded-lg py-1 transition-colors hover:bg-muted"
       }
-      title={`Ver logs de ${label.toLowerCase()}`}
+      title={`Ver ${d4 ? "registros" : "logs"} de ${label.toLowerCase()}`}
     >
       <span className={d4 ? "d4-fxc-num" : "text-sm font-semibold"} style={d4 ? undefined : { color }}>
-        {value}
+        {d4 ? value.toLocaleString("pt-BR") : value}
       </span>
       <span
         className={d4 ? "d4-fxc-stl" : "text-[10px] uppercase tracking-wide text-muted-foreground"}

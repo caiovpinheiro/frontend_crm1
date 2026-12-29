@@ -247,7 +247,7 @@ export function LogsModal({
                         d4 && "d4-count",
                       )}
                     >
-                      {t.count}
+                      {d4 ? t.count.toLocaleString("pt-BR") : t.count}
                     </span>
                     {active && (
                       <span className={cn("absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-[var(--brand-primary)]", d4 && "d4-fxl-ul")} />
