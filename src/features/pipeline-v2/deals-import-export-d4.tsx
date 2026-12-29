@@ -18,6 +18,7 @@ import {
   IconCircleCheck,
   IconCloudUpload,
   IconCopy,
+  IconDeviceFloppy,
   IconDownload,
   IconInfoCircle,
   IconPencil,
@@ -31,7 +32,8 @@ import { toast } from "sonner";
 import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4Callout } from "@/components/crm/d4/d4-callout";
 import { D4Badge } from "@/components/crm/d4/d4-deal-pieces";
-import { D4Field } from "@/components/crm/d4/d4-field";
+import { D4Checkbox } from "@/components/crm/d4/d4-field-controls";
+import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4Steps, type D4Step } from "@/components/crm/d4/d4-steps";
 import { BulkOperationProgressDialog } from "@/components/pipeline/bulk-operation-progress-dialog";
@@ -48,8 +50,8 @@ import {
 } from "@/components/ui/dialog";
 import { usePipelinesQuery, type PipelineListItemDto } from "@/features/shared/queries/pipelines";
 import { apiUrl } from "@/lib/api";
-import { detectDelimiter, normalizeCsvHeader, parseCsv, parseXlsx } from "@/lib/csv-parse";
-import type { ImportMode } from "@/lib/import-models";
+import { detectDelimiter, normalizeCsvHeader, parseCsv, parseXlsx, type CsvDelimiter } from "@/lib/csv-parse";
+import { deleteImportModel, getImportModels, saveImportModel, type ImportMode } from "@/lib/import-models";
 
 import {
   SYSTEM_FIELDS,
@@ -76,6 +78,8 @@ const STEP_DESC = ["escolha a planilha e o funil.", "confira as colunas.", "revi
 const nf = (n: number) => n.toLocaleString("pt-BR");
 const plural = (n: number, um: string, varios: string) => `${nf(n)} ${n === 1 ? um : varios}`;
 
+const isSheet = (f: File) => /\.(xlsx|xls|ods)$/i.test(f.name);
+
 /* ═══════════════ Importar ═══════════════ */
 
 export function ImportDealsDialogD4({
@@ -97,6 +101,13 @@ export function ImportDealsDialogD4({
   const [tried, setTried] = React.useState(false);
   // Como na importação atual: por padrão só cria; atualizar os existentes é escolha explícita.
   const [importMode, setImportMode] = React.useState<ImportMode>("create");
+  const [updateExisting, setUpdateExisting] = React.useState(true);
+  const [delimiter, setDelimiter] = React.useState<CsvDelimiter>(",");
+  const [skipHeader, setSkipHeader] = React.useState(true);
+  const [tag, setTag] = React.useState(`importar_${todayYmd()}`);
+  const [savedModels, setSavedModels] = React.useState(() => getImportModels("deals"));
+  const [selectedModel, setSelectedModel] = React.useState("");
+  const [modelName, setModelName] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [operationId, setOperationId] = React.useState<string | null>(null);
   const [operationTotal, setOperationTotal] = React.useState<number | undefined>(undefined);
@@ -153,15 +164,20 @@ export function ImportDealsDialogD4({
     return [...fieldOptions, { value: k, label: label.replace(/ \(.*\)$/, "") }];
   };
 
-  const ingest = async (f: File) => {
+  /** `forced`: separador escolhido na tela; sem ele, o do arquivo é detectado. */
+  const ingest = async (f: File, forced?: CsvDelimiter) => {
     setBusy(true);
     setReadError(null);
     try {
-      const lower = f.name.toLowerCase();
-      const parsed =
-        lower.endsWith(".xlsx") || lower.endsWith(".xls") || lower.endsWith(".ods")
-          ? await parseXlsx(await f.arrayBuffer())
-          : await f.text().then((t) => parseCsv(t, detectDelimiter(t)));
+      let parsed: { headers: string[]; rows: Record<string, string>[] };
+      if (isSheet(f)) {
+        parsed = await parseXlsx(await f.arrayBuffer());
+      } else {
+        const text = await f.text();
+        const d = forced ?? detectDelimiter(text);
+        parsed = parseCsv(text, d);
+        setDelimiter(d);
+      }
       if (parsed.headers.length === 0) throw new Error("sem cabeçalho");
       const auto = autoMapColumns(parsed.headers, "deals");
       setFile(f);
@@ -184,7 +200,35 @@ export function ImportDealsDialogD4({
     setRows([]);
     setAuto({});
     setOverrides({});
+    setSelectedModel("");
+    setModelName("");
     if (inputRef.current) inputRef.current.value = "";
+  };
+
+  // Modelos de importação: os mesmos da importação atual (guardados neste navegador).
+  const applyModel = (id: string) => {
+    setSelectedModel(id);
+    const m = savedModels.find((x) => x.id === id);
+    if (!m) return;
+    setOverrides(Object.fromEntries(headers.map((h) => [h, m.columnMapping[h] ?? ""])));
+    setDelimiter(m.delimiter);
+    setSkipHeader(m.skipHeader);
+    setUpdateExisting(m.updateExisting);
+    if (m.importMode) setImportMode(m.importMode);
+    toast.success(`Modelo "${m.name}" aplicado.`);
+  };
+  const saveModel = () => {
+    const name = modelName.trim();
+    if (!name) return;
+    saveImportModel({ name, entity: "deals", columnMapping: mapping, delimiter, skipHeader, updateExisting, importMode });
+    setSavedModels(getImportModels("deals"));
+    setModelName("");
+    toast.success(`Modelo "${name}" salvo.`);
+  };
+  const removeModel = () => {
+    deleteImportModel(selectedModel);
+    setSavedModels(getImportModels("deals"));
+    setSelectedModel("");
   };
 
   const issue = headers.some((h) => mapping[h]) ? "" : "Indique o campo de ao menos uma coluna da planilha.";
@@ -200,8 +244,8 @@ export function ImportDealsDialogD4({
       const fd = new FormData();
       fd.append("file", new Blob([csv], { type: "text/csv;charset=utf-8" }), "import.csv");
       fd.append("delimiter", ",");
-      fd.append("tag", `importar_${todayYmd()}`);
-      fd.append("updateExisting", "true");
+      if (tag.trim()) fd.append("tag", tag.trim());
+      fd.append("updateExisting", String(updateExisting));
       fd.append("importMode", importMode);
       const res = await fetch(apiUrl("/api/deals/import"), { method: "POST", body: fd });
       const json = (await res.json().catch(() => ({}))) as ImportResult | { operationId?: string; total?: number; message?: string };
@@ -269,7 +313,7 @@ export function ImportDealsDialogD4({
             <>
               {readError ? (
                 <D4Callout tone="danger" icon={IconAlertCircle} title={`Não deu para ler “${readError}”`}>
-                  Aceitamos CSV ou Excel (.csv, .xlsx, .ods) de até 10 MB.
+                  Aceitamos CSV ou Excel (.csv, .xlsx, .xls, .ods) de até 10 MB.
                 </D4Callout>
               ) : null}
               {file ? (
@@ -325,7 +369,7 @@ export function ImportDealsDialogD4({
                 ref={inputRef}
                 type="file"
                 className="d4-sr"
-                accept=".csv,.xlsx,.ods"
+                accept=".csv,.xlsx,.xls,.ods,text/csv"
                 tabIndex={-1}
                 aria-label="Escolher planilha"
                 onChange={(e) => {
@@ -400,6 +444,43 @@ export function ImportDealsDialogD4({
                   );
                 })}
               </ul>
+              <div className="d4-ie-grid2">
+                <div className="d4-imp-inline">
+                  <D4Field label="Modelo salvo">
+                    <D4Select
+                      options={[
+                        { value: "", label: "Nenhum (escolha atual)" },
+                        ...savedModels.map((m) => ({ value: m.id, label: m.name })),
+                      ]}
+                      value={selectedModel}
+                      onValueChange={applyModel}
+                    />
+                  </D4Field>
+                  {selectedModel ? (
+                    <ButtonGlass type="button" variant="glass" size="sm" className="d4-ie-ghost" onClick={removeModel} aria-label="Remover modelo" title="Remover modelo">
+                      <IconX aria-hidden />
+                    </ButtonGlass>
+                  ) : null}
+                </div>
+                <D4Field label="Delimitador" hint={file && isSheet(file) ? "Não se aplica a planilhas." : undefined}>
+                  <D4Select
+                    options={[
+                      { value: ";", label: "Ponto e vírgula ( ; )" },
+                      { value: ",", label: "Vírgula ( , )" },
+                      { value: "\t", label: "Tabulação" },
+                    ]}
+                    value={delimiter}
+                    onValueChange={(v) => { if (file) void ingest(file, v as CsvDelimiter); }}
+                    disabled={!file || isSheet(file)}
+                  />
+                </D4Field>
+              </div>
+              <D4Checkbox
+                label="Não importe a primeira linha"
+                description="Ela contém os nomes dos campos."
+                checked={skipHeader}
+                onChange={(e) => setSkipHeader(e.target.checked)}
+              />
             </>
           ) : null}
 
@@ -439,6 +520,23 @@ export function ImportDealsDialogD4({
                   </label>
                 ))}
               </fieldset>
+              <D4Field label="Criar tag" optional>
+                <D4Input value={tag} onChange={(e) => setTag(e.target.value)} placeholder="Nome da tag" />
+              </D4Field>
+              <div className="d4-imp-inline">
+                <D4Field label="Salvar modelo">
+                  <D4Input
+                    value={modelName}
+                    onChange={(e) => setModelName(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === "Enter") saveModel(); }}
+                    placeholder="Nome para salvar o mapeamento"
+                  />
+                </D4Field>
+                <ButtonGlass type="button" variant="glass" size="sm" className="d4-btn-p" onClick={saveModel} disabled={!modelName.trim()}>
+                  <IconDeviceFloppy aria-hidden />
+                  <span>Salvar modelo</span>
+                </ButtonGlass>
+              </div>
               <p className="d4-ie-total" aria-live="polite">
                 <IconInfoCircle aria-hidden />
                 <span>
