@@ -418,8 +418,16 @@ export function TemplatePickerList({
         <D4PickSearch value={query} onChange={onQueryChange} placeholder="Buscar por nome ou texto" label="Buscar template" autoFocus />
         <div className="d4-jan-chips" role="group" aria-label="Categoria">
           {chips.map((chip) => (
-            <button key={chip.id} type="button" className="d4-tchip" aria-pressed={category === chip.id} onClick={() => onCategoryChange(chip.id)}>
-              {chip.label}
+            <button
+              key={chip.id}
+              type="button"
+              className="d4-tchip"
+              aria-pressed={category === chip.id}
+              // Só a estrela: o filtro é do CRM e, com o texto, caía sozinho na segunda linha.
+              {...(chip.id === "FAVORITES" ? { "aria-label": chip.label, title: chip.label, "data-icon-only": "" } : {})}
+              onClick={() => onCategoryChange(chip.id)}
+            >
+              {chip.id !== "FAVORITES" ? chip.label : category === chip.id ? <IconStarFilled aria-hidden /> : <IconStar aria-hidden />}
             </button>
           ))}
         </div>

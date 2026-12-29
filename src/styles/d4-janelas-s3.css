@@ -42,6 +42,7 @@
 /* Pílulas de escolha (protótipo .chip) e trilho segmentado na largura toda. */
 .ui-d4 .d4-jan-chips { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .ui-d4 .d4-jan-chips > .d4-tchip { max-width: 100%; height: auto; min-height: var(--d-control); white-space: normal; text-align: left; }
+.ui-d4 .d4-jan-chips > .d4-tchip[data-icon-only] { justify-content: center; min-width: 44px; padding: 0 12px; }
 .ui-d4 .d4-jan-chips > .d4-tchip:not([aria-pressed="true"]) { background: var(--d-field); box-shadow: none; }
 .ui-d4 .d4-jan-tabs { max-height: 240px; overflow-y: auto; overscroll-behavior: contain; padding: 3px; }
 .ui-d4 .d4-jan-path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
