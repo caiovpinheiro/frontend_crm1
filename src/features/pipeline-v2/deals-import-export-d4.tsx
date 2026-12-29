@@ -434,7 +434,7 @@ export function ImportDealsDialogD4({
                     onValueChange={(v) => { setPipeId(v); setStageId(""); }}
                   />
                 </D4Field>
-                <D4Field label="Etapa alvo" optional hint="Todos os negócios importados entram nesta etapa.">
+                <D4Field label="Etapa alvo" optional hint={stageId ? "Todos os negócios importados entram nesta etapa." : undefined}>
                   <D4Select
                     options={[
                       { value: "", label: "Usar a etapa da planilha (coluna Etapa)" },

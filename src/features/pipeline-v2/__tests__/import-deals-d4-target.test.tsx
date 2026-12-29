@@ -14,6 +14,7 @@ vi.mock("@/components/pipeline/bulk-operation-progress-dialog", () => ({ BulkOpe
 import { chooseFile, click, fileRead, pick, queued, renderClassic, renderD4, sentRequest, stubFetch, toLastStepD4 } from "./import-deals-d4-harness";
 
 const COM_ETAPA = "Título;Pipeline;Etapa\nAcme;Pós-venda;Entrada\nBeta;Vendas;Ganho";
+const AVISO_ETAPA = "Todos os negócios importados entram nesta etapa.";
 const SEM_ETAPA = "Título;CPF\nAcme;1";
 
 async function sendD4(csv: string, before: () => void = () => {}) {
@@ -58,7 +59,9 @@ describe("Importar negócios no Kanban (D4): funil e etapa, como em 9d527c29", (
   it("funil e etapa escolhidos: vão nas linhas, inclusive etapa de ganho", async () => {
     const { body } = await sendD4(SEM_ETAPA, () => {
       pick(/Funil de destino/, "Vendas");
+      expect(screen.queryByText(AVISO_ETAPA)).toBeNull();
       pick(/Etapa alvo/, "Ganho");
+      expect(screen.getByText(AVISO_ETAPA)).toBeTruthy();
     });
     expect(body.file).toBe("title,pipeline_name,stage_id\nAcme,Vendas,s2");
   });
