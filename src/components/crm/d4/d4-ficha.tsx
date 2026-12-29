@@ -265,6 +265,8 @@ export interface D4DealCardProps {
   onBack?: () => void;
   /** ⋯ e fixar, antes do Fechar. */
   actions?: React.ReactNode;
+  /** Mostra só botões, título e legenda; quem recolhe e abre é o ⋯. */
+  collapsed?: boolean;
   onClose?: () => void;
   closeLabel?: string;
   /** Selos de ganho/perda dentro do cartão. Na página do negócio eles ficam no cabeçalho da página. */
@@ -297,6 +299,7 @@ export function D4DealCard({
   caption,
   onBack,
   actions,
+  collapsed,
   onClose,
   closeLabel,
   badges = true,
@@ -320,6 +323,7 @@ export function D4DealCard({
         caption={caption}
         onBack={onBack}
         actions={actions}
+        collapsed={collapsed}
         onClose={onClose}
         closeLabel={closeLabel}
       >

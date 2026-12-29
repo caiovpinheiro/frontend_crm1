@@ -188,21 +188,16 @@ function sameFilters(a: AdvancedDealFilters, b: AdvancedDealFilters): boolean {
 }
 
 /**
- * O que o usuário pode fazer num filtro — espelho da regra do backend
- * (services/saved-filters.ts), só para não oferecer um clique que a API recusa:
- * editar/excluir = quem criou, ou administrador/gestor se o filtro for compartilhado;
- * ligar o compartilhamento = só administrador/gestor (desligar, quem pode editar).
+ * O que o usuário pode fazer num filtro, como na produção: marcar como padrão em qualquer um;
+ * compartilhar e excluir só nos próprios (administrador e gestor também). A API decide o resto.
  */
-export function savedFilterRights(sf: Pick<SavedFilter, "userId" | "isShared">, userId: string | undefined, isManager: boolean) {
+export function savedFilterRights(sf: Pick<SavedFilter, "userId">, userId: string | undefined) {
   const mine = !sf.userId || sf.userId === userId;
-  const edit = mine || (sf.isShared && isManager);
   return {
     mine,
-    pin: edit,
-    share: edit && (sf.isShared || isManager),
-    del: edit,
-    pinWhy: "Só quem criou este filtro pode mudar o padrão",
-    shareWhy: !edit ? "Só quem criou este filtro pode mudar o compartilhamento" : "Só administrador ou gestor pode compartilhar filtros",
+    share: mine,
+    del: mine,
+    shareWhy: "Só quem criou este filtro pode mudar o compartilhamento",
     delWhy: "Só quem criou este filtro pode excluí-lo",
   };
 }
@@ -274,7 +269,7 @@ function SavedFilterRow({
           sf.isDefault ? "Remover padrão" : "Marcar como padrão",
           sf.isDefault ? <IconPinned aria-hidden="true" /> : <IconPin aria-hidden="true" />,
           onPin,
-          { pressed: sf.isDefault, allowed: can.pin, why: can.pinWhy },
+          { pressed: sf.isDefault },
         )}
         {tool(
           sf.isShared ? "Deixar de compartilhar" : "Compartilhar com a equipe",
@@ -438,7 +433,7 @@ export function SavedFiltersButtonD4({
                 key={sf.id}
                 sf={sf}
                 on={sameFilters(filters, sf.filterConfig)}
-                can={savedFilterRights(sf, currentUserId, isManager)}
+                can={savedFilterRights(sf, currentUserId)}
                 onApply={() => {
                   onApply(sf.filterConfig);
                   setOpen(false);

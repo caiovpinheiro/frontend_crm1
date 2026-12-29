@@ -4,13 +4,15 @@
  * Etiquetas do negócio na nova interface (D4): até 2, "+N" e o botão que abre a
  * lista. Mesmas chamadas e o mesmo cache de hoje: na Inbox, os do
  * `DealTagsPopover`; com `board` (Kanban e Flow), os do `TagsPopover`, que
- * também atualiza o card na hora e permite criar tag.
+ * também atualiza o card na hora e permite criar tag. No Pipeline marcar e
+ * desmarcar é rascunho até "Salvar", como no `TagsPopover`; na Inbox grava a cada clique.
  */
-import { useMemo, useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconPlus } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4ChoiceLayer, D4Tag, D4TagList, splitTagsD4, useD4Choice } from "@/components/crm/d4";
 import { useAddDealTag, useDealTags, useRemoveDealTag } from "@/features/pipeline-v2/hooks";
 import { addDealTag, listTags, removeDealTag, type DealTag } from "@/features/pipeline-v2/api/deal-tags";
@@ -44,8 +46,8 @@ export function DealTagsD4({
       if (!dealId) throw new Error("Negócio não encontrado.");
       if (board) {
         if (create) await addToBoard.mutateAsync({ dealId, tagName: create });
-        for (const tagId of add) await addToBoard.mutateAsync({ dealId, tagId });
         for (const tagId of remove) await removeFromBoard.mutateAsync({ dealId, tagId });
+        for (const tagId of add) await addToBoard.mutateAsync({ dealId, tagId });
         return;
       }
       for (const tagId of add) await addDealTag(dealId, { tagId });
@@ -65,11 +67,48 @@ export function DealTagsD4({
   const selected = useMemo(() => currentTags.map((t) => t.id), [currentTags]);
   const { visible, hidden } = splitTagsD4(currentTags);
 
+  /** Pipeline: o que estava marcado ao abrir e o que a pessoa marcou; fechar sem salvar descarta. */
+  const [baseline, setBaseline] = useState<string[]>([]);
+  const [draft, setDraft] = useState<string[]>([]);
+  const value = board ? draft : selected;
+  const base = board ? baseline : selected;
+
+  function diff(next: string[]) {
+    return { add: next.filter((id) => !base.includes(id)), remove: base.filter((id) => !next.includes(id)) };
+  }
+  const pending = diff(value);
+  const hasChanges = pending.add.length > 0 || pending.remove.length > 0;
+
   function change(next: string[]) {
     if (save.isPending) return;
-    const add = next.filter((id) => !selected.includes(id));
-    const remove = selected.filter((id) => !next.includes(id));
-    if (add.length || remove.length) save.mutate({ add, remove });
+    if (board) return setDraft(next);
+    const d = diff(next);
+    if (d.add.length || d.remove.length) save.mutate(d);
+  }
+
+  function toggle() {
+    if (!choice.open) {
+      setBaseline(selected);
+      setDraft(selected);
+    }
+    choice.toggle();
+  }
+
+  /** Criar grava na hora (como hoje) e a tag nova já entra marcada. */
+  function create(name: string) {
+    if (save.isPending) return;
+    save.mutate(
+      { add: [], remove: [], create: name },
+      {
+        onSuccess: async () => {
+          const { data } = await boardTags.refetch();
+          const made = data?.find((t) => t.name.toLowerCase() === name.trim().toLowerCase());
+          if (!made) return;
+          setBaseline((b) => [...b.filter((id) => id !== made.id), made.id]);
+          setDraft((d) => [...d.filter((id) => id !== made.id), made.id]);
+        },
+      },
+    );
   }
 
   return (
@@ -97,7 +136,7 @@ export function DealTagsD4({
         aria-expanded={choice.open}
         aria-label="Editar tags do negócio"
         title="Editar tags"
-        onClick={choice.toggle}
+        onClick={toggle}
       >
         <IconPlus aria-hidden />
       </button>
@@ -107,14 +146,31 @@ export function DealTagsD4({
           searchPlaceholder="Buscar tag…"
           label="Tags do negócio"
           tags={(tagsQuery.data ?? []).map((t) => ({ ...t, disabled: save.isPending }))}
-          value={selected}
+          value={value}
           onValueChange={change}
           loading={tagsQuery.isLoading}
           error={tagsQuery.isError ? "Não foi possível carregar as tags." : undefined}
           onRetry={() => void tagsQuery.refetch()}
           emptyText="Nenhuma tag encontrada."
-          onCreate={board ? (name) => !save.isPending && save.mutate({ add: [], remove: [], create: name }) : undefined}
+          onCreate={board ? create : undefined}
         />
+        {board ? (
+          <div className="flex justify-end gap-2 p-2">
+            <ButtonGlass type="button" variant="glass" size="sm" className="h-10 max-md:h-11" disabled={save.isPending} onClick={choice.close}>
+              Cancelar
+            </ButtonGlass>
+            <ButtonGlass
+              type="button"
+              variant="primary"
+              size="sm"
+              className="h-10 max-md:h-11"
+              disabled={!hasChanges || save.isPending}
+              onClick={() => save.mutate(pending, { onSuccess: choice.close })}
+            >
+              {save.isPending ? "Salvando…" : "Salvar"}
+            </ButtonGlass>
+          </div>
+        ) : null}
       </D4ChoiceLayer>
     </div>
   );
