@@ -108,7 +108,7 @@ import { useLiveFilter } from "@/hooks/use-live-filter";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
 import { CompanyCardsD4 } from "./_components/company-cards-d4";
-import { CompanyMobileListD4, companyMenuItemsD4 } from "./_components/company-mobile-list-d4";
+import { CompanyMobileListD4, companyMenuItemsD4, companySubtitleD4 } from "./_components/company-mobile-list-d4";
 import { D4Field, D4Input } from "@/components/crm/d4/d4-field";
 import { D4Select } from "@/components/crm/d4/d4-select";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
@@ -1286,7 +1286,7 @@ function CardsView({
                     {c.name}
                   </button>
                   <span className="d4-caption">
-                    {[c.number != null ? `#${c.number}` : "", c.domain ?? ""].filter(Boolean).join(" · ") || "Sem e-mail"}
+                    {companySubtitleD4(c)}
                   </span>
                 </div>
               </div>

@@ -255,7 +255,7 @@ function contactCellD4(key: string, c: ContactListItemDto): React.ReactNode | un
   switch (key) {
     case "tags": {
       const { visible, hidden } = splitTagsD4(c.tags ?? []);
-      if (!visible.length) return <span className="d4-cell-muted">Sem tags</span>;
+      if (!visible.length) return <span className="d4-cell-muted">—</span>;
       return (
         <div className="d4-tags">
           {visible.map((t) => (
@@ -809,7 +809,7 @@ export default function V2ContactsClientPage() {
             ),
             primary: canCreateContact ? (
               <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={() => setCreateOpen(true)}>
-                <IconPlus aria-hidden />
+                <IconUserPlus aria-hidden />
                 <span>Novo contato</span>
               </button>
             ) : undefined,
@@ -1832,17 +1832,10 @@ function ContactRowIdentity({
   jobTitleFieldId?: string;
 }) {
   if (d4) {
-    // Nova interface: avatar de 36 px com o canal no canto (K01/K02).
+    // Nova interface: avatar de 44 px (protótipo). Sem selo de canal: a lista não recebe o canal do contato.
     return (
       <div className="d4-list-contact">
-        <D4Avatar
-          size="sm"
-          name={c.name}
-          seed={c.id}
-          imageUrl={c.avatarUrl ?? null}
-          channel={c.phone ? "whatsapp" : null}
-          srLabel={false}
-        />
+        <D4Avatar size="md" name={c.name} seed={c.id} imageUrl={c.avatarUrl ?? null} srLabel={false} />
         <div className="d4-list-deal">
           <button
             type="button"

@@ -167,6 +167,8 @@
 }
 .ui-d4 .d4-ct-list .d4-list-contact > .d4-list-deal { flex: 1 1 0; min-width: 0; }
 .ui-d4 .d4-ct-list .d4-list-contact > .d4-avatar { flex: none; }
+/* Empresas: quadrado de 40 px na lista (protótipo), também no celular. */
+.ui-d4 .d4-ct-list .d4-avatar[data-shape="square"], .ui-d4 .d4-mct .d4-avatar[data-shape="square"] { width: 40px; height: 40px; font-size: 1rem; }
 .ui-d4 .d4-ct-list [aria-label="Redimensionar coluna"] { display: none; }
 .ui-d4 .d4-ct-list > :first-child > *, .ui-d4 .d4-ct-list > :first-child > *::before, .ui-d4 .d4-ct-list > :first-child > *::after { border: 0; box-shadow: none; }
 
