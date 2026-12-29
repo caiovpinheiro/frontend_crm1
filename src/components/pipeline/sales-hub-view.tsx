@@ -1306,6 +1306,8 @@ export function SalesHubView({
             )}
             aria-label="Detalhes do negócio"
             aria-hidden={!detailsOpen}
+            // D4: fechado, continua montado para a animação; nada dentro recebe foco nem é lido.
+            inert={d4 && !detailsOpen ? true : undefined}
             onMouseEnter={handleAsideMouseEnter}
             onMouseLeave={handleAsideMouseLeave}
           >
