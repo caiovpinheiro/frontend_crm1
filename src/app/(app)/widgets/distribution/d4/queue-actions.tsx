@@ -172,7 +172,7 @@ export function QueueRowActions({ row, actions }: { row: QueueRow; actions: Retu
   return (
     <span className="d4-dist-qacts">
       {distribute ? (
-        <button type="button" className="d4-btn d4-dist-field" aria-label={`Distribuir ${label}`} onClick={() => distribute(row)}>
+        <button type="button" className="d4-btn d4-btn-field" aria-label={`Distribuir ${label}`} onClick={() => distribute(row)}>
           <IconArrowsShuffle aria-hidden />
           <span>Distribuir</span>
         </button>

@@ -601,7 +601,10 @@ export function TaskList({
                     Concluída
                   </D4Badge>
                 ) : null}
-                <D4Badge icon={<ty.icon aria-hidden />}>{ty.label}</D4Badge>
+                <span className="d4-badge d4-tk-type" data-tc={a.kind}>
+                  <ty.icon aria-hidden />
+                  {ty.label}
+                </span>
                 {a.dealId && a.dealTitle ? (
                   <Link className="d4-tk-link" href={`/pipeline/${a.dealId}`}>
                     {a.dealTitle}
@@ -614,9 +617,6 @@ export function TaskList({
               </span>
             </div>
             <div className="d4-tk-end">
-              <span className="d4-tk-tile" data-tc={a.kind}>
-                <ty.icon aria-hidden />
-              </span>
               {a.assigneeLabel ? (
                 a.assigneeType === "user" || !a.assigneeType ? (
                   <span title={a.assigneeLabel}>

@@ -78,6 +78,13 @@ afterEach(() => {
 });
 
 describe("Tarefas D4", () => {
+  it("o selo do tipo leva a cor do tipo e o ícone não se repete na ponta da linha", () => {
+    setup();
+    const badge = within(section("Tarde")).getByText("Ligação");
+    expect(badge.getAttribute("data-tc")).toBe("ligacao");
+    expect(badge.closest("li")!.querySelector(".d4-tk-tile")).toBeNull();
+  });
+
   it("separa a Lista em Atrasadas, Manhã, Tarde e Amanhã (outros dias ficam fora)", () => {
     setup();
     expect(within(section("Atrasadas")).getByText("Proposta atrasada")).toBeTruthy();

@@ -84,6 +84,8 @@
 .ui-d4 .d4-btn:hover { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 .ui-d4 .d4-btn:disabled { cursor: default; }
+.ui-d4 .d4-btn.d4-btn-field { background: var(--d-field); box-shadow: none; } /* botão comum dentro de cartão: cinza, como o btn-secondary do protótipo */
+.ui-d4 .d4-btn.d4-btn-field:hover { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-btn > svg { width: 16px; height: 16px; flex: none; }
 .ui-d4 .d4-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-btn[data-variant="ghost"] { background: transparent; box-shadow: none; }
@@ -2354,6 +2356,12 @@
 .ui-d4 .d4-tk-link { color: var(--primary-text); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
 .ui-d4 .d4-tk-link:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; border-radius: 4px; }
 .ui-d4 .d4-tk-end { display: flex; align-items: center; gap: 8px; }
+.ui-d4 .d4-tk-type[data-tc] { --d4-tc: var(--tag-azul); background: color-mix(in oklab, var(--d4-tc) 16%, var(--card)); color: var(--foreground); }
+.ui-d4 .d4-tk-type[data-tc="reuniao"] { --d4-tc: var(--tag-magenta); }
+.ui-d4 .d4-tk-type[data-tc="email"] { --d4-tc: var(--tag-ceu); }
+.ui-d4 .d4-tk-type[data-tc="tarefa"] { --d4-tc: var(--tag-ambar); }
+.ui-d4 .d4-tk-type[data-tc="evento"] { --d4-tc: var(--tag-rosa); }
+.ui-d4 .d4-tk-type[data-tc="whatsapp"] { --d4-tc: var(--tag-verde); }
 .ui-d4 .d4-tk-tile { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--d-tile); color: var(--d-tile-fg); }
 .ui-d4 .d4-tk-tile > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-tk-dept { max-width: 120px; overflow: hidden; color: var(--muted-foreground); font: var(--d-type-meta); text-overflow: ellipsis; white-space: nowrap; }

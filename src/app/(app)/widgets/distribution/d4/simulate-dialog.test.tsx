@@ -49,6 +49,17 @@ describe("SimulateDialog", () => {
     expect(screen.getByRole("button", { name: "Fechar" })).toBeTruthy();
   });
 
+  it("Departamento, Perfil e Dono aparecem desligados, com selo e motivo", () => {
+    render(<SimulateDialog open onOpenChange={() => {}} />);
+    for (const name of ["Departamento", "Perfil do lead", "Dono do contato"]) {
+      const field = screen.getByLabelText(new RegExp(name), { selector: "button,select,input" }) as HTMLButtonElement;
+      expect(field.disabled).toBe(true);
+    }
+    const badges = screen.getAllByText("Dado pendente");
+    expect(badges).toHaveLength(3);
+    for (const b of badges) expect(b.title).toMatch(/^Ainda não dá/);
+  });
+
   it("volta 2 (F): ao fechar, o foco volta para quem abriu", async () => {
     function Host() {
       const [open, setOpen] = useState(false);
