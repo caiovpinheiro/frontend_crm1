@@ -8,7 +8,6 @@ import {
   IconDots,
   IconMessageCircle,
   IconPlug,
-  IconPlugConnected,
   IconPlus,
   IconQrcode,
   IconRefresh,
@@ -17,13 +16,15 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Badge, D4Callout, D4Menu, D4SettingsCard, D4State, type D4MenuItem } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { formatPhoneText } from "@/components/crm/d4/d4-field-format";
 import type { ApiChannel } from "@/components/channels/types";
 
 /** Fatos do cartão do protótipo que a lista de canais da API ainda não traz. */
 const PENDING_FACTS: { label: string; why: string }[] = [
   { label: "Conversas abertas", why: "a lista de canais não traz a contagem de conversas abertas por canal." },
-  { label: "Equipe padrão", why: "o canal ainda não tem equipe padrão no backend." },
-  { label: "Saudação automática", why: "o canal ainda não tem saudação automática no backend." },
+  { label: "Equipe padrão", why: "o Bwipo ainda não guarda uma equipe padrão por canal." },
+  { label: "Saudação automática", why: "o Bwipo ainda não guarda uma saudação por canal." },
 ];
 
 /** Cor do ícone por canal (d4-pieces.css `[data-d4-channel]`, como o `data-channel` do protótipo). */
@@ -36,6 +37,10 @@ const CHANNEL_KEY: Record<string, string> = {
 };
 
 const isDown = (c: ApiChannel) => c.status === "DISCONNECTED" || c.status === "FAILED";
+/** Só o WhatsApp por QR Code conecta lendo o código. */
+const byQr = (c: ApiChannel) => c.provider === "BAILEYS_MD";
+/** Instagram e Facebook: o servidor não barra as mensagens de um canal desconectado. */
+const stillReceives = (c: ApiChannel) => c.type === "INSTAGRAM" || c.type === "FACEBOOK";
 
 /**
  * Canais na nova interface (protótipo d4-s2.js `channelsHtml` / `chCard`): um
@@ -56,6 +61,8 @@ export function ChannelsCardsD4({
   onRefresh,
   onAdd,
   onClearFilters,
+  onlyDown,
+  onOnlyDown,
   onConnect,
   onQr,
   onConfigure,
@@ -77,6 +84,9 @@ export function ChannelsCardsD4({
   onRefresh: () => void;
   onAdd: () => void;
   onClearFilters: () => void;
+  /** A lista mostra só os desconectados (botão do aviso, com mais de um fora do ar). */
+  onlyDown: boolean;
+  onOnlyDown: (next: boolean) => void;
   onConnect: (ch: ApiChannel) => void;
   onQr: (ch: ApiChannel) => void;
   onConfigure: (ch: ApiChannel) => void;
@@ -84,7 +94,8 @@ export function ChannelsCardsD4({
   onDelete: (ch: ApiChannel) => void;
 }) {
   const on = all.filter((c) => c.status === "CONNECTED").length;
-  const down = all.find(isDown);
+  const downs = all.filter(isDown);
+  const down = downs.length === 1 ? downs[0] : undefined;
   const meta = all.length
     ? `${on} de ${all.length} ${all.length === 1 ? "canal conectado" : "canais conectados"}`
     : "Nenhum canal ainda";
@@ -140,7 +151,23 @@ export function ChannelsCardsD4({
             </button>
           }
         >
-          Enquanto isso, a Inbox não recebe mensagens deste canal.
+          {stillReceives(down)
+            ? "Conecte de novo para o canal voltar ao normal."
+            : "Enquanto isso, a Inbox não recebe mensagens deste canal."}
+        </D4Callout>
+      ) : null}
+      {downs.length > 1 ? (
+        <D4Callout
+          tone="warning"
+          icon={IconPlug}
+          title={`${downs.length} canais desconectados`}
+          actions={
+            <button type="button" className="d4-btn d4-btn-sm" onClick={() => onOnlyDown(!onlyDown)}>
+              {onlyDown ? "Ver todos os canais" : "Ver os desconectados"}
+            </button>
+          }
+        >
+          {downs.map((c) => c.name).join(", ")}
         </D4Callout>
       ) : null}
       {toolbar ? <div className="d4-cj-cardbar">{toolbar}</div> : null}
@@ -187,7 +214,7 @@ export function ChannelsCardsD4({
                     <h3 className="d4-cj-ch-name">{ch.name}</h3>
                     <p className="d4-meta">
                       {type}
-                      {ch.phoneNumber ? ` · ${ch.phoneNumber}` : ""}
+                      {ch.phoneNumber ? ` · ${formatPhoneText(ch.phoneNumber) ?? ch.phoneNumber}` : ""}
                     </p>
                   </div>
                   <D4Badge
@@ -200,15 +227,19 @@ export function ChannelsCardsD4({
                 {off ? (
                   <p className="d4-cj-ch-warn">
                     <IconAlertTriangle aria-hidden />
-                    <span>Canal desconectado. Mensagens novas não chegam e os envios falham.</span>
+                    <span>
+                      {stillReceives(ch)
+                        ? "Canal desconectado. Conecte de novo para ele voltar ao normal."
+                        : "Canal desconectado. Mensagens novas não chegam e os envios falham."}
+                    </span>
                   </p>
                 ) : (
                   <dl className="d4-cj-ch-facts">
                     {PENDING_FACTS.map((f) => (
                       <div key={f.label}>
                         <dt>{f.label}</dt>
-                        <dd className="d4-cj-ch-pend" title={`Dado pendente: ${f.why}`}>
-                          Dado pendente
+                        <dd>
+                          <D4PendingBadge title={`Dado pendente: ${f.why}`} />
                         </dd>
                       </div>
                     ))}
@@ -217,11 +248,11 @@ export function ChannelsCardsD4({
                 <div className="d4-cj-ch-act">
                   {off ? (
                     <button type="button" className="d4-btn d4-btn-primary" onClick={() => onConnect(ch)} disabled={busy}>
-                      {ch.type === "WHATSAPP" ? <IconQrcode aria-hidden /> : <IconPlugConnected aria-hidden />}
+                      {byQr(ch) ? <IconQrcode aria-hidden /> : <IconRefresh aria-hidden />}
                       Reconectar<span className="d4-sr"> {ch.name}</span>
                     </button>
                   ) : null}
-                  {qr ? (
+                  {qr && byQr(ch) ? (
                     <button type="button" className="d4-btn d4-btn-primary" onClick={() => onQr(ch)}>
                       <IconQrcode aria-hidden />
                       Ver QR<span className="d4-sr"> de {ch.name}</span>

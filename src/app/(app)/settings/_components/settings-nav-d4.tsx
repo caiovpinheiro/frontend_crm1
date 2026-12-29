@@ -26,6 +26,7 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Badge } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 
 import { useMyPermissions } from "@/hooks/use-my-permissions";
 import { useUserRole } from "@/hooks/use-user-role";
@@ -117,14 +118,14 @@ const D4_EXTRA: Record<string, SettingsNavItemD4Data> = {
     label: "Dados da empresa",
     icon: IconBuilding,
     href: null,
-    pending: "Dado pendente: o backend ainda não tem a edição dos dados da empresa fora do onboarding.",
+    pending: "os dados da empresa ainda não podem ser alterados depois do cadastro.",
   },
   billing: {
     id: "billing",
     label: "Faturamento",
     icon: IconReceipt,
     href: null,
-    pending: "Dado pendente: o CRM ainda não tem plano, cobrança nem faturas.",
+    pending: "o Bwipo ainda não mostra plano, cobrança nem faturas.",
   },
 };
 
@@ -348,12 +349,17 @@ function SettingsNavItemD4({ item, active }: { item: SettingsNavItemD4Data; acti
       </span>
       <span className="d4-setnav-t">{item.label}</span>
       {item.eyebrow ? <D4Badge tone="info">{item.eyebrow}</D4Badge> : null}
-      {item.pending ? <span className="d4-sr">. {item.pending}</span> : null}
+      {item.pending ? (
+        <>
+          <D4PendingBadge className="d4-cj-navpend" title={`Dado pendente: ${item.pending}`} />
+          <span className="d4-sr">: {item.pending}</span>
+        </>
+      ) : null}
     </>
   );
   if (!item.href) {
     return (
-      <span className="d4-setnav-a" aria-disabled="true" title={item.pending}>
+      <span className="d4-setnav-a" aria-disabled="true" title={`Dado pendente: ${item.pending}`}>
         {body}
       </span>
     );

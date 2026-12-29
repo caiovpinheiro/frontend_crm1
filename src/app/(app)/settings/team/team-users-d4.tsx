@@ -17,6 +17,7 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Avatar, D4Badge, D4Menu, D4SettingsCard, D4SortTh, D4State } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4SelectHint, useD4SelectMode } from "../_components/d4-select-mode";
 
@@ -32,9 +33,11 @@ export type TeamUserD4 = {
   lastSeenAt?: string | null;
 };
 
+export type TeamInviteD4 = { id: string; email: string; role: string; roleLabel: string };
+
 const PENDING_TEAM = "a lista de usuários não traz a equipe (departamento) de cada pessoa.";
 const PENDING_LAST = "a lista de usuários ainda não traz o último acesso.";
-const PENDING_INVITES = "a API ainda não lista os convites pendentes, nem reenvia um convite.";
+const PENDING_INVITE_TEAM = "o convite não guarda a equipe da pessoa.";
 
 /** "Dado pendente" quando a API não manda presença nem último acesso; "—" só para quem nunca entrou. */
 function lastAccess(u: TeamUserD4): string | null {
@@ -48,7 +51,7 @@ function lastAccess(u: TeamUserD4): string | null {
 /**
  * Usuários e equipes na nova interface (protótipo d4-b.js `usersHtml`): a
  * tabela Usuário (com presença) · Papel · Equipe · Status · Último acesso · ⋯,
- * a linha dos convites pendentes e o rodapé. Função e telefonia ficam na
+ * as linhas dos convites pendentes (só administrador) e o rodapé. Papel de Permissões e telefonia ficam na
  * janela de editar; senha e excluir, no ⋯. O que a API não traz aparece como
  * "Dado pendente". Não busca nem grava nada: a tela passa os dados e os handlers.
  */
@@ -74,6 +77,11 @@ export function TeamUsersD4({
   onEdit,
   onPassword,
   onDelete,
+  invites,
+  invitesError,
+  onRetryInvites,
+  resendingId,
+  onResendInvite,
   error,
   footer,
   toolbar,
@@ -102,6 +110,13 @@ export function TeamUsersD4({
   onEdit: (id: string) => void;
   onPassword: (id: string) => void;
   onDelete: (id: string) => void;
+  /** Convites ainda não aceitos: a tela só busca para administrador. */
+  invites: TeamInviteD4[];
+  invitesError: boolean;
+  onRetryInvites: () => void;
+  /** Convite em envio: trava os botões até o servidor responder. */
+  resendingId: string | null;
+  onResendInvite: (id: string) => void;
   error?: string | null;
   footer?: ReactNode;
   /** Busca e Filtrar, dentro do cartão. */
@@ -262,9 +277,7 @@ export function TeamUsersD4({
                       <D4Badge tone={isAdminUser(u.id) ? "info" : "neutral"}>{roleLabel(u.id)}</D4Badge>
                     </td>
                     <td className="d4-cj-hide-sm" data-label="Equipe">
-                      <span className="d4-cj-pend" title={`Dado pendente: ${PENDING_TEAM}`}>
-                        Dado pendente
-                      </span>
+                      <D4PendingBadge title={`Dado pendente: ${PENDING_TEAM}`} />
                     </td>
                     <td data-label="Status">
                       <D4Badge tone="success" icon={<IconCheck aria-hidden />}>
@@ -273,9 +286,7 @@ export function TeamUsersD4({
                     </td>
                     <td className="d4-cj-hide-md" data-label="Último acesso">
                       {lastAccess(u) === null ? (
-                        <span className="d4-cj-pend" title={`Dado pendente: ${PENDING_LAST}`}>
-                          Dado pendente
-                        </span>
+                        <D4PendingBadge title={`Dado pendente: ${PENDING_LAST}`} />
                       ) : (
                         <span className="d4-meta d4-num">{lastAccess(u)}</span>
                       )}
@@ -288,7 +299,7 @@ export function TeamUsersD4({
                           menuLabel={`Ações de ${u.name}`}
                           align="end"
                           items={[
-                            { label: "Editar, função e telefonia", icon: IconPencil, onSelect: () => onEdit(u.id) },
+                            { label: "Editar, papel e telefonia", icon: IconPencil, onSelect: () => onEdit(u.id) },
                             { label: "Trocar senha", icon: IconKey, onSelect: () => onPassword(u.id) },
                             {
                               label: "Excluir usuário",
@@ -304,48 +315,65 @@ export function TeamUsersD4({
                   </tr>
                 );
               })}
-              {isAdmin && !hasFilters ? (
+              {isAdmin && !hasFilters && invitesError ? (
                 <tr className="d4-cj-invite">
-                  {showChecks ? <td className="d4-stbl-ck" /> : null}
-                  <td className="d4-stbl-main">
-                    <div className="d4-team-user">
-                      <span className="d4-cj-tile" aria-hidden>
-                        <IconMail />
-                      </span>
-                      <div className="d4-team-who">
-                        <span className="d4-team-name">Convites pendentes</span>
-                        <span className="d4-meta">Quem ainda não aceitou o convite aparece aqui.</span>
-                      </div>
+                  <td colSpan={showChecks ? 7 : 6}>
+                    <div className="d4-cj-inverr" role="alert">
+                      <span>Não foi possível carregar os convites pendentes.</span>
+                      <button type="button" className="d4-btn" onClick={onRetryInvites}>
+                        Tentar de novo
+                      </button>
                     </div>
-                  </td>
-                  <td data-label="Papel">
-                    <span className="d4-meta">—</span>
-                  </td>
-                  <td className="d4-cj-hide-sm" data-label="Equipe">
-                    <span className="d4-meta">—</span>
-                  </td>
-                  <td data-label="Status">
-                    <D4Badge tone="warning" icon={<IconClock aria-hidden />}>
-                      <span title={`Dado pendente: ${PENDING_INVITES}`}>Dado pendente</span>
-                    </D4Badge>
-                  </td>
-                  <td className="d4-cj-hide-md" data-label="Último acesso">
-                    <span className="d4-meta">—</span>
-                  </td>
-                  <td className="d4-stbl-act">
-                    <button
-                      type="button"
-                      className="d4-btn"
-                      data-d4-pending=""
-                      aria-disabled="true"
-                      title={`Dado pendente: ${PENDING_INVITES}`}
-                      onClick={(e) => e.preventDefault()}
-                    >
-                      Reenviar
-                    </button>
                   </td>
                 </tr>
               ) : null}
+              {isAdmin && !hasFilters
+                ? invites.map((inv) => {
+                    const busy = resendingId === inv.id;
+                    return (
+                      <tr key={inv.id} className="d4-cj-invite">
+                        {showChecks ? <td className="d4-stbl-ck" /> : null}
+                        <td className="d4-stbl-main">
+                          <div className="d4-team-user">
+                            <span className="d4-cj-tile" aria-hidden>
+                              <IconMail />
+                            </span>
+                            <div className="d4-team-who">
+                              <span className="d4-team-name">{inv.email}</span>
+                              <span className="d4-meta">Ainda não aceitou o convite</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td data-label="Papel">
+                          <D4Badge tone={inv.role === "ADMIN" ? "info" : "neutral"}>{inv.roleLabel}</D4Badge>
+                        </td>
+                        <td className="d4-cj-hide-sm" data-label="Equipe">
+                          <D4PendingBadge title={`Dado pendente: ${PENDING_INVITE_TEAM}`} />
+                        </td>
+                        <td data-label="Status">
+                          <D4Badge tone="warning" icon={<IconClock aria-hidden />}>
+                            Convite pendente
+                          </D4Badge>
+                        </td>
+                        <td className="d4-cj-hide-md" data-label="Último acesso">
+                          <span className="d4-meta">—</span>
+                        </td>
+                        <td className="d4-stbl-act">
+                          <button
+                            type="button"
+                            className="d4-btn"
+                            aria-label={`${busy ? "Reenviando" : "Reenviar"} convite para ${inv.email}`}
+                            aria-busy={busy || undefined}
+                            disabled={resendingId !== null}
+                            onClick={() => onResendInvite(inv.id)}
+                          >
+                            {busy ? "Reenviando…" : "Reenviar"}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                : null}
             </tbody>
           </table>
         </div>

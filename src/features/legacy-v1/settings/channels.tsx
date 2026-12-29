@@ -1,7 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { D4Badge, type D4Tone } from "@/components/crm/d4";
+import { D4Badge, D4Field, D4Input, formatPhoneText, type D4Tone } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { D4CfgAffected } from "@/components/crm/d4/d4-config-j2";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { ChannelsCardsD4 } from "./channels-d4";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -9,9 +11,11 @@ import {
   IconBrandFacebook,
   IconBrandInstagram,
   IconBrandWhatsapp,
+  IconHistory,
   IconLayoutGrid,
   IconLoader2,
   IconMail,
+  IconPlug,
   IconPlus,
   IconQrcode,
   IconRadio,
@@ -26,6 +30,7 @@ import { apiUrl } from "@/lib/api";
 import { useConfirm } from "@/hooks/use-confirm";
 import { cn } from "@/lib/utils";
 
+import { ChannelConfigTopD4 } from "@/components/channels/channel-config-d4";
 import { ChannelPipelineSelect } from "@/components/channels/channel-pipeline-select";
 import { CreateChannelDialog } from "@/components/channels/create-channel-dialog";
 import { MetaConfigPanel } from "@/components/channels/meta-config-panel";
@@ -116,6 +121,19 @@ const STATUS_LABEL: Record<string, string> = {
   FAILED: "Falha",
 };
 
+/**
+ * Nova interface: o que muda ao desconectar. No servidor, WhatsApp e Webchat param
+ * de receber e enviar; Instagram, Facebook e E-mail só ganham o status de desconectado.
+ */
+function disconnectEffectD4(type: string): string {
+  if (type === "WHATSAPP" || type === "WEBCHAT")
+    return "A Inbox para de receber e enviar por este canal até você conectar de novo.";
+  const base = "O canal fica como desconectado até você conectar de novo.";
+  return type === "INSTAGRAM" || type === "FACEBOOK"
+    ? `${base} Mensagens do ${TYPE_LABEL[type]} ainda podem chegar na Inbox.`
+    : base;
+}
+
 /** Nova interface: cabeçalho do Configurar como o protótipo ("Configurar <nome>", tipo · número). */
 function ChannelConfigHeadD4({ channel }: { channel: ApiChannel }) {
   return (
@@ -123,7 +141,7 @@ function ChannelConfigHeadD4({ channel }: { channel: ApiChannel }) {
       <DialogTitle>Configurar {channel.name}</DialogTitle>
       <DialogDescription>
         {TYPE_LABEL[channel.type] ?? channel.type}
-        {channel.phoneNumber ? ` · ${channel.phoneNumber}` : ""}
+        {channel.phoneNumber ? ` · ${formatPhoneText(channel.phoneNumber) ?? channel.phoneNumber}` : ""}
       </DialogDescription>
     </DialogHeader>
   );
@@ -148,8 +166,8 @@ function ChannelDetailsD4({ channel }: { channel: ApiChannel }) {
         {created ? (
           <dd className="d4-num">{created}</dd>
         ) : (
-          <dd className="d4-cj-pend" title="Dado pendente: a API não informa a data de criação deste canal.">
-            Dado pendente
+          <dd>
+            <D4PendingBadge title="Dado pendente: a data de criação deste canal não foi informada." />
           </dd>
         )}
       </div>
@@ -422,6 +440,17 @@ export default function SettingsChannelsPage({
       description: "Desconectar este canal?",
       confirmLabel: "Desconectar",
       variant: "destructive",
+      // Nova interface: a janela do protótipo (qual canal, o que acontece e o que fica). A ação é a mesma.
+      ...(d4
+        ? {
+            title: `Desconectar ${ch.name}?`,
+            description: disconnectEffectD4(ch.type),
+            model2: true,
+            closeButton: true,
+            icon: <IconPlug size={24} stroke={2} />,
+            extra: <D4CfgAffected items={[{ icon: <IconHistory aria-hidden />, text: "O histórico das conversas continua salvo" }]} />,
+          }
+        : {}),
     });
     if (ok) disconnectMutation.mutate(ch.id);
   }
@@ -698,6 +727,13 @@ export default function SettingsChannelsPage({
           onClearFilters={() => {
             setSearch("");
             setStatusFilter("all");
+            setKpiFilter("");
+          }}
+          onlyDown={kpiFilter === "DISCONNECTED_FAILED"}
+          onOnlyDown={(next) => {
+            setSearch("");
+            setStatusFilter("all");
+            setKpiFilter(next ? "DISCONNECTED_FAILED" : "");
           }}
           onConnect={handleConnect}
           onQr={openQr}
@@ -961,13 +997,13 @@ export default function SettingsChannelsPage({
               <DialogTitle>Configurar Webchat</DialogTitle>
             </DialogHeader>
           )}
-          {d4 && webchatChannel ? <ChannelDetailsD4 channel={webchatChannel} /> : null}
           {webchatChannel && d4 ? (
             <div className="d4-cj-chcfg">
               <WebchatConfigPanel
                 key={webchatChannel.id}
                 channel={webchatChannel}
                 onSaved={() => setWebchatChannel(null)}
+                details={<ChannelDetailsD4 channel={webchatChannel} />}
               />
             </div>
           ) : webchatChannel ? (
@@ -1001,7 +1037,7 @@ export default function SettingsChannelsPage({
           if (!o) setMetaChannel(null);
         }}
       >
-        <DialogContent size="lg">
+        <DialogContent size={d4 ? "md" : "lg"}>
           {d4 && metaChannel ? (
             <ChannelConfigHeadD4 channel={metaChannel} />
           ) : (
@@ -1015,11 +1051,13 @@ export default function SettingsChannelsPage({
             </DialogTitle>
           </DialogHeader>
           )}
-          {d4 && metaChannel ? <ChannelDetailsD4 channel={metaChannel} /> : null}
           {metaChannel && d4 ? (
-            <div className="d4-cj-chcfg">
-              <MetaConfigPanel channel={metaChannel} onSaved={() => setMetaChannel(null)} />
-            </div>
+            <MetaConfigPanel
+              channel={metaChannel}
+              onSaved={() => setMetaChannel(null)}
+              onCancel={() => setMetaChannel(null)}
+              details={<ChannelDetailsD4 channel={metaChannel} />}
+            />
           ) : metaChannel ? (
             <MetaConfigPanel channel={metaChannel} onSaved={() => setMetaChannel(null)} />
           ) : null}
@@ -1041,7 +1079,16 @@ export default function SettingsChannelsPage({
               <DialogTitle>Configurar canal</DialogTitle>
             </DialogHeader>
           )}
-          {d4 && simpleChannel ? <ChannelDetailsD4 channel={simpleChannel} /> : null}
+          {d4 && simpleChannel ? (
+            <div className="d4-cj-cfg">
+              <ChannelConfigTopD4 id="simp-name" name={simpleName} onName={setSimpleName} />
+              <ChannelDetailsD4 channel={simpleChannel} />
+              <D4Field id="simp-phone" label="Número com DDD" optional>
+                <D4Input value={simplePhone} inputMode="tel" onChange={(e) => setSimplePhone(e.target.value)} />
+              </D4Field>
+              <ChannelPipelineSelect id="simp-pipeline" value={simplePipelineId} onChange={setSimplePipelineId} />
+            </div>
+          ) : (
           <div className="space-y-4 py-2">
             <div className="space-y-2">
               <Label htmlFor="simp-name">Nome</Label>
@@ -1065,6 +1112,7 @@ export default function SettingsChannelsPage({
               onChange={setSimplePipelineId}
             />
           </div>
+          )}
           <DialogFooter>
             <ButtonGlass
               type="button"

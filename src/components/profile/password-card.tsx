@@ -336,7 +336,7 @@ export function PasswordCard({ d4Layout }: { d4Layout?: "security" } = {}) {
             if (!passwordMutation.isPending) setDialogOpen(o);
           }}
           busy={passwordMutation.isPending}
-          size="sm"
+          size="md"
           title="Trocar senha"
           description="Você continua conectado neste dispositivo."
           footer={

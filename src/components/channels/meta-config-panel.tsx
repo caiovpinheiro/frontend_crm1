@@ -3,7 +3,7 @@
 import { apiUrl, getApiBaseUrl } from "@/lib/api";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
 import { IconCheck as Check, IconCopy as Copy, IconExternalLink as ExternalLink, IconEye as Eye, IconEyeOff as EyeOff, IconLoader2 as Loader2, IconRefresh as RefreshCw, IconShieldCheck as ShieldCheck, IconWebhook as Webhook } from "@tabler/icons-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import {
   DialogClose,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -23,6 +24,8 @@ import { cn } from "@/lib/utils";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { redirectToMetaConnect } from "@/lib/meta-connect-start";
 
+import { D4Field, D4Input, D4Switch } from "@/components/crm/d4";
+import { ChannelConfigGroupD4, ChannelConfigTopD4, ChannelSecretD4 } from "./channel-config-d4";
 import { ChannelPipelineSelect } from "./channel-pipeline-select";
 import type { ApiChannel } from "./types";
 import { parseChannelConfigRecord } from "./types";
@@ -65,9 +68,12 @@ async function fetchStatus(channelId: string): Promise<StatusResponse> {
 export type MetaConfigPanelProps = {
   channel: ApiChannel;
   onSaved?: () => void;
+  /** Nova interface: Cancelar no rodapé e Provedor, Tipo e Criado em depois dos campos do protótipo. */
+  onCancel?: () => void;
+  details?: ReactNode;
 };
 
-export function MetaConfigPanel({ channel, onSaved }: MetaConfigPanelProps) {
+export function MetaConfigPanel({ channel, onSaved, onCancel, details }: MetaConfigPanelProps) {
   const queryClient = useQueryClient();
   const cfg = useMemo(
     () => parseChannelConfigRecord(channel.config),
@@ -296,6 +302,325 @@ export function MetaConfigPanel({ channel, onSaved }: MetaConfigPanelProps) {
       })
       .finally(() => setManualReconnecting(false));
   };
+
+  const webhookDialog = (
+    <Dialog open={webhookOpen} onOpenChange={setWebhookOpen}>
+      <DialogContent size="md" className="z-(--z-sheet)">
+        <DialogClose />
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Webhook className="size-4 text-[var(--brand-primary)]" />
+            {d4 ? "Recebimento das mensagens" : "Webhook"}
+          </DialogTitle>
+          <DialogDescription>
+            {isInstagram
+              ? "No produto Instagram do mesmo app do token: cole a URL e o token, assine o campo messages e use a chave secreta do app do Instagram."
+              : isGlobalApp
+              ? d4
+                ? "O Bwipo já cuida disso. Use os dados abaixo só se a sua empresa tem um aplicativo próprio na Meta."
+                : "A assinatura do webhook é gerenciada pelo App do CRM. Use os dados abaixo apenas se mantém um App Meta próprio."
+              : "Configure a URL e o token abaixo no painel Meta (developers.facebook.com → seu app → WhatsApp → Configuração)."}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-1.5">
+          <Label className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
+            {d4 ? "Endereço para a Meta (URL)" : "Callback URL"}
+          </Label>
+          <div className="flex gap-2">
+            <Input
+              readOnly
+              value={webhookUrl}
+              className="font-mono text-xs"
+              onFocus={(e) => e.currentTarget.select()}
+            />
+            <TooltipGlass label="Copiar URL" side="top">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="gap-1.5 px-3"
+                onClick={() => copyToClipboard(webhookUrl, "url")}
+              >
+                {copiedField === "url" ? (
+                  <Check className="size-3.5 text-[var(--color-success)]" />
+                ) : (
+                  <Copy className="size-3.5" />
+                )}
+              </Button>
+            </TooltipGlass>
+          </div>
+          {!webhookPathId ? (
+            <p className="text-xs text-[var(--color-warning)]">
+              {d4 ? "Faltou o identificador da empresa. Recarregue a página." : "Organization slug ausente — recarregue a página."}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="space-y-1.5">
+          <Label className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
+            {d4 ? "Token de verificação" : "Verify Token"}
+          </Label>
+          <div className="flex gap-2">
+            <Input
+              type="text"
+              value={verifyToken}
+              onChange={(e) => setVerifyToken(e.target.value)}
+              placeholder={d4 ? "Toque em Gerar para criar um token" : "Clique em 'Gerar' pra criar um token aleatório"}
+              className="font-mono text-xs"
+            />
+            <TooltipGlass label="Gerar token aleatório" side="top">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="px-3 text-xs"
+                onClick={() => setVerifyToken(generateVerifyToken())}
+              >
+                Gerar
+              </Button>
+            </TooltipGlass>
+            <TooltipGlass label="Copiar token" side="top">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="gap-1.5 px-3"
+                disabled={!verifyToken.trim()}
+                onClick={() => copyToClipboard(verifyToken, "token")}
+              >
+                {copiedField === "token" ? (
+                  <Check className="size-3.5 text-[var(--color-success)]" />
+                ) : (
+                  <Copy className="size-3.5" />
+                )}
+              </Button>
+            </TooltipGlass>
+          </div>
+          <p className="text-xs text-[var(--text-muted)]">
+            Cole o mesmo valor no campo &quot;Verify Token&quot; do painel Meta.
+            Salve aqui ANTES de clicar em &quot;Verify and save&quot; no painel da Meta.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <Button
+            type="button"
+            size="sm"
+            className="gap-1.5"
+            disabled={saveMutation.isPending || !webhookPathId}
+            onClick={() => saveMutation.mutate()}
+          >
+            {saveMutation.isPending ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : (
+              <Webhook className="size-3.5" />
+            )}
+            {d4 ? "Salvar e ativar o endereço" : "Salvar e ativar URL de callback"}
+          </Button>
+          {saveMutation.isSuccess ? (
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-success)]">
+              <Check className="size-3.5" />
+              {d4 ? "Endereço ativo. Agora confirme no painel da Meta." : "URL ativa — verifique no painel Meta."}
+            </span>
+          ) : (
+            <span className="text-xs text-[var(--text-muted)]">
+              {d4 ? "Salva o token para a Meta conferir o endereço." : "Grava o verifyToken/credenciais para a Meta validar a URL."}
+            </span>
+          )}
+        </div>
+
+        <details className="text-xs text-[var(--text-muted)]">
+          <summary className="cursor-pointer font-medium hover:text-[var(--text-primary)]">
+            Como configurar no painel Meta?
+          </summary>
+          <ol className="mt-2 ml-4 list-decimal space-y-1">
+            {isInstagram ? (
+              <>
+                <li>Salve o canal aqui — token de verificação e chave secreta precisam estar gravados antes da Meta verificar.</li>
+                <li>No mesmo app do token: produto Instagram → Webhooks.</li>
+                <li>Cole a URL e o token acima e clique em Verificar e salvar.</li>
+                <li>Assine o campo <span className="font-mono">messages</span>.</li>
+                <li>Use a chave secreta do app do Instagram, não Configurações → Básico.</li>
+              </>
+            ) : (
+              <>
+            <li>
+              {d4
+                ? "Salve o canal aqui: o token de verificação e a chave secreta precisam estar salvos antes de a Meta conferir."
+                : "Salve o canal aqui — verifyToken e appSecret precisam estar gravados no banco antes da Meta tentar verificar."}
+            </li>
+            <li>No painel Meta: <span className="font-mono">developers.facebook.com</span> → seu app → WhatsApp → Configuração.</li>
+            <li>Em &quot;Webhook&quot; clique em &quot;Editar&quot;, cole a URL e o token acima e clique em &quot;Verify and save&quot;.</li>
+            <li>Subscreva o campo <span className="font-mono">messages</span> (e <span className="font-mono">calls</span> se usar ligações).</li>
+              </>
+            )}
+          </ol>
+        </details>
+      </DialogContent>
+    </Dialog>
+  );
+
+  if (d4) {
+    const reconnectLabel = isInstagram ? "Reconectar" : "Renovar o recebimento";
+    return (
+      <div className="d4-cj-cfg">
+        <ChannelConfigTopD4 id="meta-channel-name" name={channelName} onName={setChannelName} />
+        {details}
+
+        <ChannelConfigGroupD4 title="Contatos deste canal">
+          <D4Field id="meta-app-name" label="Fonte do contato" hint="Origem anotada em quem chega por este canal. Em branco, usa o nome do canal.">
+            <D4Input
+              value={appName}
+              onChange={(e) => setAppName(e.target.value)}
+              placeholder={isInstagram ? "Ex.: Instagram da loja" : "Ex.: WhatsApp de vendas"}
+            />
+          </D4Field>
+          <ChannelPipelineSelect id="meta-default-pipeline" value={defaultPipelineId} onChange={setDefaultPipelineId} />
+          {!isInstagram ? (
+            <D4Switch
+              checked={sendReadReceipts}
+              onCheckedChange={setSendReadReceipts}
+              label="Confirmação de leitura"
+              description="O contato vê o visto azul quando alguém da equipe abre a conversa. Desligado, ele também não vê “digitando…”."
+            />
+          ) : null}
+        </ChannelConfigGroupD4>
+
+        <ChannelConfigGroupD4
+          title="Conexão com a Meta"
+          text={
+            isInstagram
+              ? "Usa o aplicativo da sua empresa na Meta."
+              : isGlobalApp
+                ? "O Bwipo cuida do recebimento das mensagens. Não precisa configurar nada no painel da Meta."
+                : "Usa um aplicativo próprio da sua empresa na Meta."
+          }
+        >
+          <div className="d4-cj-cfgbtns">
+            {!isInstagram ? (
+              <button type="button" className="d4-btn d4-cj-btn-soft" disabled={centralBusy} onClick={() => void beginCentralConnect()}>
+                {wasEmbeddedSignup ? "Reconectar com a Meta" : "Conectar com a Meta"}
+              </button>
+            ) : null}
+            {isGlobalApp || isInstagram ? (
+              <button type="button" className="d4-btn d4-cj-btn-soft" disabled={manualReconnecting} onClick={handleManualReconnect}>
+                <RefreshCw aria-hidden />
+                {reconnectLabel}
+              </button>
+            ) : null}
+            <button type="button" className="d4-btn d4-cj-btn-soft" disabled={testQuery.isFetching} onClick={() => void testQuery.refetch()}>
+              <ShieldCheck aria-hidden />
+              Testar conexão
+            </button>
+            <button type="button" className="d4-btn d4-cj-btn-soft" onClick={() => setWebhookOpen(true)}>
+              <Webhook aria-hidden />
+              Dados do recebimento
+            </button>
+          </div>
+          <div role="status" className="d4-cj-cfgmsg">
+            {testQuery.isError ? <p data-tone="danger">Não foi possível testar a conexão agora.</p> : null}
+            {testQuery.data && !testQuery.isFetching ? (
+              <p data-tone={statusOk ? "success" : "danger"}>
+                {statusOk ? "Conexão funcionando." : statusBad ? "A conexão falhou." : "O canal não está conectado."}
+              </p>
+            ) : null}
+            {manualReconnectSuccess ? (
+              <p data-tone="success">{isInstagram ? "Token conferido com a Meta." : "Recebimento renovado."}</p>
+            ) : null}
+            {manualReconnectError ? <p data-tone="danger">{manualReconnectError}</p> : null}
+            {centralError ? <p data-tone="danger">{centralError}</p> : null}
+          </div>
+        </ChannelConfigGroupD4>
+
+        <ChannelConfigGroupD4 title="Dados da conta na Meta" text="O que já está salvo aparece escondido.">
+          <ChannelSecretD4
+            id="meta-access-token"
+            name="metaAccessToken"
+            label="Token de acesso"
+            what="token"
+            value={accessToken}
+            onChange={(e) => setAccessToken(e.target.value)}
+            placeholder={
+              showTokenHint && initialToken ? `Salvo: ${maskSecret(initialToken)}` : isInstagram ? "Cole o token do Instagram" : "Cole o token da Meta"
+            }
+            hint={
+              accessToken && !isInstagram && accessToken.length < 50
+                ? "Token curto demais. Os da Meta começam com EAA e têm mais de 200 letras."
+                : initialToken
+                  ? "Deixe em branco para manter o que está salvo."
+                  : undefined
+            }
+          />
+          {!isInstagram ? (
+            <div className="d4-sform-2">
+              <D4Field id="meta-pnid" label="ID do número de telefone">
+                <D4Input value={phoneNumberId} onChange={(e) => setPhoneNumberId(e.target.value)} />
+              </D4Field>
+              <D4Field id="meta-waba" label="ID da conta do WhatsApp">
+                <D4Input value={businessAccountId} onChange={(e) => setBusinessAccountId(e.target.value)} />
+              </D4Field>
+              <D4Field id="meta-app-id" label="ID do aplicativo" hint="Só para criar templates com imagem, vídeo ou documento.">
+                <D4Input value={metaAppId} onChange={(e) => setMetaAppId(e.target.value)} />
+              </D4Field>
+            </div>
+          ) : null}
+          {!isGlobalApp || isInstagram ? (
+            <ChannelSecretD4
+              id="meta-app-secret"
+              name="metaAppSecret"
+              label={isInstagram ? "Chave secreta do aplicativo do Instagram" : "Chave secreta do aplicativo"}
+              what="chave secreta"
+              value={appSecret}
+              onChange={(e) => setAppSecret(e.target.value)}
+              placeholder={initialAppSecret ? `Salva: ${maskSecret(initialAppSecret)}` : "Cole a chave"}
+              hint={
+                isInstagram
+                  ? "Fica no produto Instagram do aplicativo, não em Configurações › Básico."
+                  : "Na Meta, fica em Configurações › Básico do seu aplicativo."
+              }
+            />
+          ) : null}
+          <details>
+            <summary>Ajuda</summary>
+            {isInstagram ? (
+              <p>O token e os dados do recebimento precisam ser do mesmo aplicativo. No produto Instagram, marque o campo messages.</p>
+            ) : (
+              <>
+                <p>Para receber ligações, marque também o campo calls no painel da Meta, além de messages.</p>
+                <p>
+                  <a className="d4-link" href={META_DOCS_URL} target="_blank" rel="noopener noreferrer">
+                    Guia da Meta para mensagens
+                  </a>{" "}
+                  ·{" "}
+                  <a className="d4-link" href="https://developers.facebook.com/docs/whatsapp/cloud-api/calling" target="_blank" rel="noopener noreferrer">
+                    Guia da Meta para ligações
+                  </a>
+                </p>
+              </>
+            )}
+          </details>
+        </ChannelConfigGroupD4>
+
+        <DialogFooter>
+          {saveMutation.isError ? (
+            <p className="d4-cj-cfgerr" role="alert">
+              {saveMutation.error instanceof Error ? saveMutation.error.message : "Erro ao salvar."}
+            </p>
+          ) : null}
+          {onCancel ? (
+            <Button type="button" variant="ghost" data-d4-role="cancel" onClick={onCancel}>
+              Cancelar
+            </Button>
+          ) : null}
+          <Button type="button" disabled={saveMutation.isPending || !channelName.trim()} onClick={() => saveMutation.mutate()}>
+            {saveMutation.isPending ? "Salvando…" : "Salvar"}
+          </Button>
+        </DialogFooter>
+        {webhookDialog}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">
@@ -808,155 +1133,7 @@ export function MetaConfigPanel({ channel, onSaved }: MetaConfigPanelProps) {
         </Button>
       </div>
 
-      <Dialog open={webhookOpen} onOpenChange={setWebhookOpen}>
-        <DialogContent size="md" className="z-(--z-sheet)">
-          <DialogClose />
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Webhook className="size-4 text-[var(--brand-primary)]" />
-              Webhook
-            </DialogTitle>
-            <DialogDescription>
-              {isInstagram
-                ? "No produto Instagram do mesmo app do token: cole a URL e o token, assine o campo messages e use a chave secreta do app do Instagram."
-                : isGlobalApp
-                ? "A assinatura do webhook é gerenciada pelo App do CRM. Use os dados abaixo apenas se mantém um App Meta próprio."
-                : "Configure a URL e o token abaixo no painel Meta (developers.facebook.com → seu app → WhatsApp → Configuração)."}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-1.5">
-            <Label className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
-              Callback URL
-            </Label>
-            <div className="flex gap-2">
-              <Input
-                readOnly
-                value={webhookUrl}
-                className="font-mono text-xs"
-                onFocus={(e) => e.currentTarget.select()}
-              />
-              <TooltipGlass label="Copiar URL" side="top">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="gap-1.5 px-3"
-                  onClick={() => copyToClipboard(webhookUrl, "url")}
-                >
-                  {copiedField === "url" ? (
-                    <Check className="size-3.5 text-[var(--color-success)]" />
-                  ) : (
-                    <Copy className="size-3.5" />
-                  )}
-                </Button>
-              </TooltipGlass>
-            </div>
-            {!webhookPathId ? (
-              <p className="text-xs text-[var(--color-warning)]">
-                Organization slug ausente — recarregue a página.
-              </p>
-            ) : null}
-          </div>
-
-          <div className="space-y-1.5">
-            <Label className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
-              Verify Token
-            </Label>
-            <div className="flex gap-2">
-              <Input
-                type="text"
-                value={verifyToken}
-                onChange={(e) => setVerifyToken(e.target.value)}
-                placeholder="Clique em 'Gerar' pra criar um token aleatório"
-                className="font-mono text-xs"
-              />
-              <TooltipGlass label="Gerar token aleatório" side="top">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="px-3 text-xs"
-                  onClick={() => setVerifyToken(generateVerifyToken())}
-                >
-                  Gerar
-                </Button>
-              </TooltipGlass>
-              <TooltipGlass label="Copiar token" side="top">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="gap-1.5 px-3"
-                  disabled={!verifyToken.trim()}
-                  onClick={() => copyToClipboard(verifyToken, "token")}
-                >
-                  {copiedField === "token" ? (
-                    <Check className="size-3.5 text-[var(--color-success)]" />
-                  ) : (
-                    <Copy className="size-3.5" />
-                  )}
-                </Button>
-              </TooltipGlass>
-            </div>
-            <p className="text-xs text-[var(--text-muted)]">
-              Cole o mesmo valor no campo &quot;Verify Token&quot; do painel Meta.
-              Salve aqui ANTES de clicar em &quot;Verify and save&quot; no painel da Meta.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <Button
-              type="button"
-              size="sm"
-              className="gap-1.5"
-              disabled={saveMutation.isPending || !webhookPathId}
-              onClick={() => saveMutation.mutate()}
-            >
-              {saveMutation.isPending ? (
-                <Loader2 className="size-3.5 animate-spin" />
-              ) : (
-                <Webhook className="size-3.5" />
-              )}
-              Salvar e ativar URL de callback
-            </Button>
-            {saveMutation.isSuccess ? (
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-success)]">
-                <Check className="size-3.5" />
-                URL ativa — verifique no painel Meta.
-              </span>
-            ) : (
-              <span className="text-xs text-[var(--text-muted)]">
-                Grava o verifyToken/credenciais para a Meta validar a URL.
-              </span>
-            )}
-          </div>
-
-          <details className="text-xs text-[var(--text-muted)]">
-            <summary className="cursor-pointer font-medium hover:text-[var(--text-primary)]">
-              Como configurar no painel Meta?
-            </summary>
-            <ol className="mt-2 ml-4 list-decimal space-y-1">
-              {isInstagram ? (
-                <>
-                  <li>Salve o canal aqui — token de verificação e chave secreta precisam estar gravados antes da Meta verificar.</li>
-                  <li>No mesmo app do token: produto Instagram → Webhooks.</li>
-                  <li>Cole a URL e o token acima e clique em Verificar e salvar.</li>
-                  <li>Assine o campo <span className="font-mono">messages</span>.</li>
-                  <li>Use a chave secreta do app do Instagram, não Configurações → Básico.</li>
-                </>
-              ) : (
-                <>
-              <li>Salve o canal aqui — verifyToken e appSecret precisam estar gravados no banco antes da Meta tentar verificar.</li>
-              <li>No painel Meta: <span className="font-mono">developers.facebook.com</span> → seu app → WhatsApp → Configuração.</li>
-              <li>Em &quot;Webhook&quot; clique em &quot;Editar&quot;, cole a URL e o token acima e clique em &quot;Verify and save&quot;.</li>
-              <li>Subscreva o campo <span className="font-mono">messages</span> (e <span className="font-mono">calls</span> se usar ligações).</li>
-                </>
-              )}
-            </ol>
-          </details>
-        </DialogContent>
-      </Dialog>
+      {webhookDialog}
     </div>
   );
 }

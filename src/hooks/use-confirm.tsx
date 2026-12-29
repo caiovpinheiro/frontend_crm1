@@ -39,6 +39,12 @@ type ConfirmOptions = {
   consequences?: React.ReactNode[];
   /** Só D4: conteúdo abaixo da lista (a mesma opção do confirm-dialog). */
   extra?: React.ReactNode;
+  /** Só D4: ícone de contexto no quadrado ao lado do título (com `model2`). */
+  icon?: React.ReactNode;
+  /** Só D4: janela com o ícone de contexto mesmo sem `consequences`. */
+  model2?: boolean;
+  /** Só D4: X "Fechar" na janela com ícone. */
+  closeButton?: boolean;
   /** Só D4: texto exato a digitar para liberar o botão (ação em massa). */
   typeToConfirm?: string;
 };
@@ -94,6 +100,9 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
           destructive={opts.variant === "destructive" || opts.destructive}
           consequences={opts.consequences}
           extra={opts.extra}
+          icon={opts.icon}
+          model2={opts.model2}
+          closeButton={opts.closeButton}
           typeToConfirm={opts.typeToConfirm}
           onCancel={() => handleResult(false)}
           onConfirm={() => handleResult(true)}

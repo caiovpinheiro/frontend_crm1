@@ -1,7 +1,7 @@
 "use client";
 
 import { apiUrl } from "@/lib/api";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   IconKey,
   IconMail,
@@ -151,6 +151,9 @@ async function parseJsonError(res: Response, fallback: string): Promise<never> {
   const data = (await res.json().catch(() => ({}))) as { message?: string };
   throw new Error(typeof data.message === "string" ? data.message : fallback);
 }
+
+const TEAM_INVITES_KEY = ["team-invites"] as const;
+type PendingInvite = { id: string; email: string; role: string };
 
 export default function TeamV2ClientPage() {
   return (
@@ -468,9 +471,48 @@ function TeamContent() {
       setInviteEmail("");
       setInviteRoleId("");
       setInvitePermissions(DEFAULT_INVITE_PERMISSIONS);
+      if (d4) void qc.invalidateQueries({ queryKey: TEAM_INVITES_KEY });
     },
     onError: (err) =>
       toast.error(err instanceof Error ? err.message : "Erro ao enviar convite."),
+  });
+
+  // Nova interface: convites ainda não aceitos. As duas rotas só atendem administrador.
+  const pendingInvites = useQuery({
+    queryKey: TEAM_INVITES_KEY,
+    enabled: d4 && isAdmin,
+    queryFn: async () => {
+      const res = await fetch(apiUrl("/api/invites"));
+      if (!res.ok) await parseJsonError(res, "Erro ao carregar convites.");
+      const data = (await res.json()) as { invites?: PendingInvite[] };
+      return Array.isArray(data.invites) ? data.invites : [];
+    },
+  });
+
+  // Manda e-mail: só no clique, uma vez, sem nova tentativa automática. O ref
+  // segura o segundo clique que chega antes de o botão travar na tela.
+  const resendingRef = React.useRef(false);
+  const resendInvite = useMutation({
+    retry: false,
+    mutationFn: async (inviteId: string) => {
+      const res = await fetch(apiUrl("/api/invites/resend"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ inviteId }),
+      });
+      if (!res.ok) await parseJsonError(res, "Erro ao reenviar convite.");
+      return (await res.json()) as { email?: string; sent?: boolean };
+    },
+    onSuccess: (r) => {
+      if (r.sent === true) toast.success(`Convite reenviado para ${r.email}.`);
+      else toast.error("O convite foi renovado, mas o e-mail não saiu. Tente de novo.");
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Erro ao reenviar convite."),
+    // O servidor troca o convite por um novo: espera a lista nova antes de liberar o botão.
+    onSettled: async () => {
+      await qc.invalidateQueries({ queryKey: TEAM_INVITES_KEY });
+      resendingRef.current = false;
+    },
   });
 
   const deleteUser = useMutation({
@@ -633,12 +675,12 @@ function TeamContent() {
   }, [editFnRole, baseRoleOptions]);
 
   const inviteRoleField = (
-      <div className="grid gap-1.5">
-        <span className="text-sm font-medium">Função</span>
+      <div className={d4 ? "d4-sfld" : "grid gap-1.5"}>
+        <span className={d4 ? "d4-cj-lbl" : "text-sm font-medium"}>{d4 ? "Papel" : "Função"}</span>
         <DropdownGlass
           options={baseRoleOptions}
           value={inviteRoleId || undefined}
-          placeholder="Selecione a função"
+          placeholder={d4 ? "Selecione o papel" : "Selecione a função"}
           onValueChange={(next) => setInviteRoleId(next)}
           matchTriggerWidth
           triggerClassName="w-full"
@@ -735,7 +777,7 @@ function TeamContent() {
           dirFor={dirFor}
           onSort={toggleSort}
           // Papel = o papel de acesso do CRM (o mesmo que conta os administradores);
-          // a Função fica na janela de editar.
+          // o papel de Permissões fica na janela de editar.
           roleLabel={(id) => {
             const r = usersById.get(id)?.role as string | undefined;
             return (r && ACCESS_ROLE_LABEL[r]) ?? r ?? "—";
@@ -752,6 +794,20 @@ function TeamContent() {
           onDelete={(id) => {
             const u = usersById.get(id);
             if (u) setDeleteTarget(u);
+          }}
+          invites={(pendingInvites.data ?? []).map((i) => ({
+            id: i.id,
+            email: i.email,
+            role: i.role,
+            roleLabel: ACCESS_ROLE_LABEL[i.role] ?? i.role,
+          }))}
+          invitesError={pendingInvites.isError}
+          onRetryInvites={() => void pendingInvites.refetch()}
+          resendingId={resendInvite.isPending ? (resendInvite.variables ?? null) : null}
+          onResendInvite={(id) => {
+            if (resendingRef.current) return;
+            resendingRef.current = true;
+            resendInvite.mutate(id);
           }}
           error={isError && error instanceof Error ? error.message : null}
           toolbar={searchNode}

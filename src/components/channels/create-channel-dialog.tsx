@@ -4,7 +4,7 @@ import { apiUrl, getApiBaseUrl, parseApiResponse } from "@/lib/api";
 import { redirectToMetaConnect } from "@/lib/meta-connect-start";
 import { isAllowedOAuthPopupOrigin } from "@/lib/oauth-message-origin";
 import type { ChannelProvider, ChannelType } from "@/lib/prisma-enum-types";
-import { IconAt as AtSign, IconCheck as Check, IconChevronDown as ChevronDown, IconChevronLeft as ChevronLeft, IconCopy as Copy, IconExternalLink as ExternalLink, IconGlobe as Globe, IconLoader2 as Loader2, IconMail as Mail, IconMessageCircle as MessageCircle, IconQrcode as QrCode, IconShare2 as Share2, IconSparkles as Sparkles, IconWebhook as Webhook } from "@tabler/icons-react";
+import { IconAt as AtSign, IconBrandFacebook, IconBrandInstagram, IconBrandWhatsapp, IconWorld, IconCheck as Check, IconChevronDown as ChevronDown, IconChevronLeft as ChevronLeft, IconCopy as Copy, IconExternalLink as ExternalLink, IconGlobe as Globe, IconLoader2 as Loader2, IconMail as Mail, IconMessageCircle as MessageCircle, IconQrcode as QrCode, IconShare2 as Share2, IconSparkles as Sparkles, IconWebhook as Webhook } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 
 import type { ApiChannel } from "./types";
@@ -25,18 +25,89 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { useFacebookLogin } from "@/hooks/use-facebook-login";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
-import { ChannelChoiceListD4 } from "./channel-choice-d4";
-
-/** Cor do ícone na lista da nova interface (`.d4-cj-ch-ic[data-d4-channel]`). */
-const D4_CHANNEL: Record<string, string> = {
-  WHATSAPP: "whatsapp",
-  INSTAGRAM: "instagram",
-  FACEBOOK: "instagram",
-  EMAIL: "email",
-  WEBCHAT: "webchat",
-};
+import { D4Field, D4Input } from "@/components/crm/d4";
+import { ChannelChoiceListD4, type ChannelChoiceD4 } from "./channel-choice-d4";
+import { ChannelAccountD4, ChannelTeamPendingD4 } from "./channel-pending-d4";
 
 type Step = 1 | 2 | 3;
+
+type KindD4 = ChannelChoiceD4 & {
+  type: ChannelType;
+  provider: ChannelProvider;
+  /** Número, perfil, página ou site: o Bwipo descobre na conexão. */
+  account?: { label: string; hint: string };
+  /** Só o nome basta: a mesma janela cria o canal. Os outros seguem para a conexão. */
+  createsHere?: boolean;
+};
+
+/**
+ * Nova interface: um tipo por linha, com os dois WhatsApp separados (protótipo d4-s2.js, `CH_TYPES`).
+ * O Facebook não está no protótipo e fica porque o CRM já conecta. Sem o selo "Só gerentes":
+ * POST /api/channels e /api/channels/manual-cloud não olham o papel (só `withOrgContext`).
+ */
+const KINDS_D4: KindD4[] = [
+  {
+    value: "whatsapp-qr",
+    type: "WHATSAPP",
+    provider: "BAILEYS_MD",
+    label: "WhatsApp por QR Code",
+    description: "Conecta um número lendo o código no celular",
+    icon: <IconBrandWhatsapp />,
+    channel: "whatsapp",
+    account: { label: "Número com DDD", hint: "O Bwipo preenche sozinho quando você lê o código no celular." },
+    createsHere: true,
+  },
+  {
+    value: "whatsapp-api",
+    type: "WHATSAPP",
+    provider: "META_CLOUD_API",
+    label: "WhatsApp API oficial (Meta)",
+    description: "Para templates e envios em volume",
+    icon: <IconBrandWhatsapp />,
+    channel: "whatsapp",
+    account: { label: "Número com DDD", hint: "Vem da sua conta da Meta quando você conectar." },
+  },
+  {
+    value: "instagram",
+    type: "INSTAGRAM",
+    provider: "META_CLOUD_API",
+    label: "Instagram",
+    description: "Directs e respostas a stories",
+    icon: <IconBrandInstagram />,
+    channel: "instagram",
+    account: { label: "Perfil", hint: "Vem da sua conta do Instagram quando você conectar." },
+  },
+  {
+    value: "facebook",
+    type: "FACEBOOK",
+    provider: "META_CLOUD_API",
+    label: "Facebook",
+    description: "Mensagens da página no Messenger",
+    icon: <IconBrandFacebook />,
+    channel: "instagram",
+    account: { label: "Página", hint: "Você escolhe a página depois de entrar com o Facebook." },
+  },
+  {
+    value: "email",
+    type: "EMAIL",
+    provider: "META_CLOUD_API",
+    label: "E-mail",
+    description: "Uma caixa compartilhada da equipe",
+    icon: <Mail />,
+    channel: "email",
+  },
+  {
+    value: "webchat",
+    type: "WEBCHAT",
+    provider: "WEBCHAT",
+    label: "Webchat",
+    description: "Janela de conversa no seu site",
+    icon: <IconWorld />,
+    channel: "webchat",
+    account: { label: "Site", hint: "Você libera os sites e copia o código na próxima janela." },
+    createsHere: true,
+  },
+];
 
 const TYPES: {
   type: ChannelType;
@@ -126,6 +197,8 @@ export function CreateChannelDialog({
   const [instagramUserId, setInstagramUserId] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Nova interface: falta o nome; o aviso fica no próprio campo. */
+  const [nameMissing, setNameMissing] = useState(false);
   const [showManualConfig, setShowManualConfig] = useState(false);
   const [showIgCrmLogin, setShowIgCrmLogin] = useState(false);
   // Webhook opcional para clientes que preferem usar o proprio App Meta:
@@ -187,6 +260,8 @@ export function CreateChannelDialog({
     setBusinessAccountId("");
     setInstagramUserId("");
     setError(null);
+    setNameMissing(false);
+    if (d4) setMetaAppId("");
     setSubmitting(false);
     setShowManualConfig(false);
     setShowIgCrmLogin(false);
@@ -429,6 +504,12 @@ export function CreateChannelDialog({
   }
 
   async function submit() {
+    if (d4 && step === 1 && !name.trim()) {
+      setError(null);
+      setNameMissing(true);
+      document.getElementById("ch-name")?.focus();
+      return;
+    }
     if (!channelType || !name.trim()) {
       setError("Preencha o nome do canal.");
       return;
@@ -437,12 +518,14 @@ export function CreateChannelDialog({
 
     if (channelType === "INSTAGRAM") {
       if (!accessToken.trim()) {
-        setError("Preencha o Token de acesso do App da empresa.");
+        setError(d4 ? "Preencha o token de acesso." : "Preencha o Token de acesso do App da empresa.");
         return;
       }
       if (!webhookInfo) {
         setError(
-          "Abra o Webhook, cole a URL no App Meta e informe o App Secret. Depois clique em Criar canal.",
+          d4
+            ? "Abra Dados do recebimento, copie o endereço para a Meta e informe a chave secreta. Depois clique em Criar canal."
+            : "Abra o Webhook, cole a URL no App Meta e informe o App Secret. Depois clique em Criar canal.",
         );
         void fetchWebhookInfo();
         return;
@@ -450,7 +533,9 @@ export function CreateChannelDialog({
       if (!appSecret.trim()) {
         setWebhookModalOpen(true);
         setError(
-          "Cole o App Secret do seu App Meta no modal Webhook antes de criar o canal.",
+          d4
+            ? "Cole a chave secreta do aplicativo em Dados do recebimento antes de criar o canal."
+            : "Cole o App Secret do seu App Meta no modal Webhook antes de criar o canal.",
         );
         return;
       }
@@ -499,7 +584,9 @@ export function CreateChannelDialog({
     if (prov === "META_CLOUD_API") {
       if (!accessToken.trim() || !phoneNumberId.trim() || !businessAccountId.trim()) {
         setError(
-          "Preencha Token de acesso, ID do número de telefone e WABA ID.",
+          d4
+            ? "Preencha o token de acesso, o ID do número de telefone e o ID da conta do WhatsApp Business."
+            : "Preencha Token de acesso, ID do número de telefone e WABA ID.",
         );
         return;
       }
@@ -507,7 +594,9 @@ export function CreateChannelDialog({
       // e obrigatorio pra validar assinatura dos POSTs recebidos.
       if (webhookInfo && !appSecret.trim()) {
         setError(
-          "Cole o App Secret do seu App Meta no botão Webhook antes de criar o canal.",
+          d4
+            ? "Cole a chave secreta do aplicativo em Dados do recebimento antes de criar o canal."
+            : "Cole o App Secret do seu App Meta no botão Webhook antes de criar o canal.",
         );
         return;
       }
@@ -576,6 +665,15 @@ export function CreateChannelDialog({
     }
   }
 
+  // Nova interface: já abre com o primeiro tipo marcado, como no protótipo.
+  if (d4 && open && step === 1 && channelType === null) {
+    setChannelType("WHATSAPP");
+    setProvider("BAILEYS_MD");
+  }
+  const d4Kind = d4
+    ? KINDS_D4.find((k) => k.type === channelType && (k.type !== "WHATSAPP" || k.provider === provider))
+    : undefined;
+
   const effectiveProvider = channelType
     ? providerForType(channelType, provider)
     : null;
@@ -595,7 +693,7 @@ export function CreateChannelDialog({
           className="gap-1"
           onClick={() => {
             if (step === 3) {
-              if (channelType === "WHATSAPP") setStep(2);
+              if (channelType === "WHATSAPP" && !d4) setStep(2);
               else setStep(1);
             } else if (step === 2) {
               setStep(1);
@@ -623,19 +721,25 @@ export function CreateChannelDialog({
             ) : (
               <Webhook className="size-3.5" />
             )}
-            Webhook
+            {d4 ? "Dados do recebimento" : "Webhook"}
           </Button>
         ) : null}
         <Button type="button" variant="ghost" onClick={() => handleOpenChange(false)}>
           Cancelar
         </Button>
-        {step < 3 ? (
+        {step === 1 && d4Kind?.createsHere ? (
+          <Button type="button" onClick={() => void submit()} disabled={submitting}>
+            {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
+            Criar canal
+          </Button>
+        ) : step < 3 ? (
           <Button
             type="button"
             disabled={step === 1 ? !channelType : !canAdvanceFromStep2()}
             onClick={() => {
               if (step === 1 && channelType) {
-                if (channelType === "WHATSAPP") setStep(2);
+                if (d4) setError(null);
+                if (channelType === "WHATSAPP" && !d4) setStep(2);
                 else setStep(3);
               } else if (step === 2) {
                 setStep(3);
@@ -676,26 +780,43 @@ export function CreateChannelDialog({
       }
       footer={sheetFooter}
     >
-        <div className={cn("space-y-6", d4 && "d4-cj-chcfg")}>
+        <div className={cn("space-y-6", d4 && "d4-cj-chcfg", d4 && step === 1 && "d4-cj-chform")}>
             {step === 1 && d4 ? (
-              <ChannelChoiceListD4
-                legend="Tipo de canal"
-                name="d4-channel-type"
-                value={channelType}
-                options={TYPES.map(({ type, label, description, icon: Icon }) => ({
-                  value: type,
-                  label,
-                  description,
-                  icon: <Icon />,
-                  channel: D4_CHANNEL[type],
-                }))}
-                onChange={(next) => {
-                  const type = next as ChannelType;
-                  setChannelType(type);
-                  if (type === "WEBCHAT") setProvider("WEBCHAT");
-                  else if (type !== "WHATSAPP") setProvider("META_CLOUD_API");
-                }}
-              />
+              <>
+                <ChannelChoiceListD4
+                  legend="Tipo de canal"
+                  name="d4-channel-type"
+                  value={d4Kind?.value ?? null}
+                  options={KINDS_D4}
+                  onChange={(next) => {
+                    const kind = KINDS_D4.find((k) => k.value === next);
+                    if (!kind) return;
+                    setChannelType(kind.type);
+                    setProvider(kind.provider);
+                    setError(null);
+                  }}
+                />
+                <D4Field
+                  id="ch-name"
+                  label="Nome do canal"
+                  hint="É como a equipe vê o canal na Inbox."
+                  error={nameMissing ? "Dê um nome ao canal." : undefined}
+                >
+                  <D4Input
+                    value={name}
+                    autoComplete="off"
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      setNameMissing(false);
+                    }}
+                    placeholder={CHANNEL_NAME_PLACEHOLDER_D4[channelType ?? "WHATSAPP"]}
+                  />
+                </D4Field>
+                {d4Kind?.account ? (
+                  <ChannelAccountD4 id="ch-account-d4" label={d4Kind.account.label} hint={d4Kind.account.hint} />
+                ) : null}
+                <ChannelTeamPendingD4 id="ch-team-d4" />
+              </>
             ) : step === 1 ? (
               <div className="grid gap-3 sm:grid-cols-2">
                 {TYPES.map(({ type, label, description, icon: Icon, cardClass }) => (
@@ -736,30 +857,7 @@ export function CreateChannelDialog({
               </div>
             ) : null}
 
-            {step === 2 && channelType === "WHATSAPP" && d4 ? (
-              <ChannelChoiceListD4
-                legend="Como conectar o WhatsApp"
-                name="d4-channel-provider"
-                value={provider}
-                options={[
-                  {
-                    value: "BAILEYS_MD",
-                    label: "WhatsApp por QR Code",
-                    description: "Qualquer número, lendo o código no celular. Sem templates nem verificação da Meta.",
-                    icon: <QrCode />,
-                    channel: "whatsapp",
-                  },
-                  {
-                    value: "META_CLOUD_API",
-                    label: "WhatsApp API oficial (Meta)",
-                    description: "Templates, selo de verificado e cobrança por conversa. Pede token e IDs do Meta Business.",
-                    icon: <MessageCircle />,
-                    channel: "whatsapp",
-                  },
-                ]}
-                onChange={(next) => setProvider(next as ChannelProvider)}
-              />
-            ) : step === 2 && channelType === "WHATSAPP" ? (
+            {step === 2 && channelType === "WHATSAPP" ? (
               <div className="grid gap-3">
                 <button
                   type="button"
@@ -833,7 +931,7 @@ export function CreateChannelDialog({
                         , {d4 ? "não" : "nao"} a de Configurações → Básico. 3. Criar canal.
                       </p>
                       <div className="space-y-2">
-                        <Label htmlFor="ch-ig-token">Access Token</Label>
+                        <Label htmlFor="ch-ig-token">{d4 ? "Token de acesso" : "Access Token"}</Label>
                         <Input
                           id="ch-ig-token"
                           type="password"
@@ -844,7 +942,7 @@ export function CreateChannelDialog({
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="ch-ig-uid">Instagram User ID</Label>
+                        <Label htmlFor="ch-ig-uid">{d4 ? "ID do usuário do Instagram" : "Instagram User ID"}</Label>
                         <Input
                           id="ch-ig-uid"
                           value={instagramUserId}
@@ -985,8 +1083,9 @@ export function CreateChannelDialog({
                             Conectar com a Meta
                           </p>
                           <p className="mt-1 text-xs text-[var(--text-muted)]">
-                            Obtenha credenciais automaticamente com login Meta.
-                            Token, Phone ID e WABA ID são configurados de forma segura.
+                            {d4
+                              ? "Entre com a sua conta da Meta. O Bwipo preenche o número e a conta sozinho."
+                              : "Obtenha credenciais automaticamente com login Meta. Token, Phone ID e WABA ID são configurados de forma segura."}
                           </p>
                           <Button
                             type="button"
@@ -1018,7 +1117,7 @@ export function CreateChannelDialog({
                         {showManualConfig ? (
                           <div className="space-y-3 rounded-lg border bg-[var(--glass-bg-overlay)] p-3">
                             <div className="space-y-2">
-                              <Label htmlFor="ch-token">Access Token</Label>
+                              <Label htmlFor="ch-token">{d4 ? "Token de acesso" : "Access Token"}</Label>
                               <Input
                                 id="ch-token"
                                 type="password"
@@ -1029,7 +1128,7 @@ export function CreateChannelDialog({
                               />
                             </div>
                             <div className="space-y-2">
-                              <Label htmlFor="ch-pnid">Phone Number ID</Label>
+                              <Label htmlFor="ch-pnid">{d4 ? "ID do número de telefone" : "Phone Number ID"}</Label>
                               <Input
                                 id="ch-pnid"
                                 value={phoneNumberId}
@@ -1039,7 +1138,7 @@ export function CreateChannelDialog({
                             </div>
                             <div className="space-y-2">
                               <Label htmlFor="ch-waba">
-                                Business Account ID (WABA)
+                                {d4 ? "ID da conta do WhatsApp Business" : "Business Account ID (WABA)"}
                               </Label>
                               <Input
                                 id="ch-waba"
@@ -1051,7 +1150,9 @@ export function CreateChannelDialog({
                               />
                             </div>
                             <p className="text-xs text-[var(--text-muted)]">
-                              O webhook é configurado automaticamente pelo CRM ao finalizar. Você não precisa mexer no painel Meta.
+                              {d4
+                                ? "O Bwipo liga o recebimento das mensagens sozinho. Você não precisa mexer no painel da Meta."
+                                : "O webhook é configurado automaticamente pelo CRM ao finalizar. Você não precisa mexer no painel Meta."}
                             </p>
                           </div>
                         ) : null}
@@ -1059,7 +1160,7 @@ export function CreateChannelDialog({
                     ) : (
                       <>
                         <div className="space-y-2">
-                          <Label htmlFor="ch-token">Access Token</Label>
+                          <Label htmlFor="ch-token">{d4 ? "Token de acesso" : "Access Token"}</Label>
                           <Input
                             id="ch-token"
                             type="password"
@@ -1070,7 +1171,7 @@ export function CreateChannelDialog({
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="ch-pnid">Phone Number ID</Label>
+                          <Label htmlFor="ch-pnid">{d4 ? "ID do número de telefone" : "Phone Number ID"}</Label>
                           <Input
                             id="ch-pnid"
                             value={phoneNumberId}
@@ -1080,7 +1181,7 @@ export function CreateChannelDialog({
                         </div>
                         <div className="space-y-2">
                           <Label htmlFor="ch-waba">
-                            Business Account ID (WABA)
+                            {d4 ? "ID da conta do WhatsApp Business" : "Business Account ID (WABA)"}
                           </Label>
                           <Input
                             id="ch-waba"
@@ -1102,7 +1203,9 @@ export function CreateChannelDialog({
                           />
                         </div>
                         <p className="text-xs text-[var(--text-muted)]">
-                          O webhook é configurado automaticamente pelo CRM ao finalizar. Você não precisa mexer no painel Meta.
+                          {d4
+                                ? "O Bwipo liga o recebimento das mensagens sozinho. Você não precisa mexer no painel da Meta."
+                                : "O webhook é configurado automaticamente pelo CRM ao finalizar. Você não precisa mexer no painel Meta."}
                         </p>
                       </>
                     )}
@@ -1146,11 +1249,13 @@ export function CreateChannelDialog({
         <DialogContent size="md" panelClassName="max-h-[90vh]">
           <DialogHeader className="text-left">
             <DialogTitle className="flex items-center gap-2">
-              <Webhook className="size-5 text-[var(--brand-primary)]" />
-              Webhook
+              {d4 ? null : <Webhook className="size-5 text-[var(--brand-primary)]" />}
+              {d4 ? "Recebimento das mensagens" : "Webhook"}
             </DialogTitle>
             <DialogDescription>
-              {channelType === "INSTAGRAM"
+              {d4
+                ? "Copie os dois dados para o painel da Meta. Depois cole aqui a chave secreta do aplicativo."
+                : channelType === "INSTAGRAM"
                 ? "No produto Instagram do mesmo app do token: Webhooks → URL + token, campo messages, e a chave secreta do app do Instagram."
                 : "Cole a URL e o token no painel Meta. Depois informe o App Secret abaixo."}
             </DialogDescription>
@@ -1160,14 +1265,20 @@ export function CreateChannelDialog({
             <div className="mt-2 space-y-5">
               {webhookInfo.warning ? (
                 <div className="rounded-md border border-[var(--color-warn-border)] bg-[var(--color-warn-bg)] p-3 text-xs text-[var(--color-warn-text)] dark:text-[var(--color-warning)]/70">
+                  {d4 ? (
+                    "Atenção: confira se o endereço abaixo é o endereço público do Bwipo antes de colar no painel da Meta."
+                  ) : (
+                    <>
                   <strong>Atenção:</strong> {webhookInfo.warning} Confira se a
                   URL abaixo aponta pro domínio público do backend antes de
                   colar no painel Meta.
+                    </>
+                  )}
                 </div>
               ) : null}
               <div className="space-y-2">
                 <Label className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                  Webhook URL
+                  {d4 ? "Endereço para a Meta (URL)" : "Webhook URL"}
                 </Label>
                 <div className="flex gap-2">
                   <Input
@@ -1182,7 +1293,7 @@ export function CreateChannelDialog({
                     size="sm"
                     className="px-3"
                     onClick={() => copyToClipboard(webhookInfo.callbackUrl, "url")}
-                    aria-label="Copiar Webhook URL"
+                    aria-label={d4 ? "Copiar endereço para a Meta" : "Copiar Webhook URL"}
                   >
                     {copiedField === "url" ? (
                       <Check className="size-3.5 text-[var(--color-success)]" />
@@ -1228,7 +1339,9 @@ export function CreateChannelDialog({
                 <Label className="text-xs font-semibold uppercase tracking-wide text-[var(--text-muted)]">
                   {channelType === "INSTAGRAM"
                     ? "Chave secreta do app do Instagram"
-                    : "App Secret"}
+                    : d4
+                      ? "Chave secreta do aplicativo"
+                      : "App Secret"}
                 </Label>
                 <Input
                   type="password"
@@ -1237,15 +1350,21 @@ export function CreateChannelDialog({
                   placeholder={
                     channelType === "INSTAGRAM"
                       ? "Chave secreta do app do Instagram (obrigatório)"
-                      : "App Secret do seu App Meta (obrigatório)"
+                      : d4
+                        ? "Chave secreta (obrigatório)"
+                        : "App Secret do seu App Meta (obrigatório)"
                   }
                   className="font-mono text-xs"
                   autoComplete="off"
                 />
                 <p className="text-[11px] text-[var(--text-muted)]">
                   {channelType === "INSTAGRAM"
-                    ? "Produto Instagram → API setup → Chave secreta do app do Instagram. Não use Configurações → Básico (isso é o App Secret do Facebook e a Meta rejeita a assinatura do Direct)."
-                    : "Meta Developers → Configurações → Básico → App Secret → \"Mostrar\". Usado para validar a assinatura dos webhooks recebidos."}
+                    ? d4
+                      ? "No painel da Meta: produto Instagram, na configuração da API. Não é a chave de Configurações, Básico: com ela as mensagens não chegam."
+                      : "Produto Instagram → API setup → Chave secreta do app do Instagram. Não use Configurações → Básico (isso é o App Secret do Facebook e a Meta rejeita a assinatura do Direct)."
+                    : d4
+                      ? "No painel da Meta: Configurações, Básico, Chave secreta do aplicativo. O Bwipo usa para confirmar que a mensagem veio da Meta."
+                      : "Meta Developers → Configurações → Básico → App Secret → \"Mostrar\". Usado para validar a assinatura dos webhooks recebidos."}
                 </p>
               </div>
 
@@ -1257,7 +1376,7 @@ export function CreateChannelDialog({
                   className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--brand-primary)] hover:underline"
                 >
                   <ExternalLink className="size-3.5" />
-                  Meta Developers
+                  {d4 ? "Abrir o painel da Meta" : "Meta Developers"}
                 </a>
               </div>
 
@@ -1270,7 +1389,7 @@ export function CreateChannelDialog({
                     <>
                       <li>{d4 ? "Abra o App Meta da sua empresa" : "Abra o App Meta da empresa (DNA)"} em developers.facebook.com — o mesmo app do token</li>
                       <li>Produto Instagram → Webhooks (API com login do Instagram)</li>
-                      <li>Cole a Webhook URL e o Token de verificação e clique em Verificar e salvar</li>
+                      <li>Cole {d4 ? "o endereço" : "a Webhook URL"} e o Token de verificação e clique em Verificar e salvar</li>
                       <li>Assine o campo <span className="font-mono">messages</span></li>
                       <li>Cole a chave secreta do app do Instagram (produto Instagram), não Configurações → Básico</li>
                     </>
@@ -1279,7 +1398,7 @@ export function CreateChannelDialog({
                       <li>Acessar Meta Developers</li>
                       <li>No menu à esquerda, clique em &quot;WhatsApp &gt; Configuração&quot;</li>
                       <li>Clique em &quot;Editar&quot;, na área de Webhook</li>
-                      <li>Informe o valor de &quot;Webhook URL&quot; no campo &quot;URL de retorno de chamada&quot;</li>
+                      <li>Informe {d4 ? "o endereço para a Meta" : <>o valor de &quot;Webhook URL&quot;</>} no campo &quot;URL de retorno de chamada&quot;</li>
                       <li>Informe o valor de &quot;Token de verificação&quot; no campo &quot;Verificar token&quot;</li>
                       <li>Clique em &quot;Verificar e salvar&quot; para finalizar a configuração</li>
                     </>

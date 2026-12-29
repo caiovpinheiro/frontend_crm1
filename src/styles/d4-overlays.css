@@ -34,7 +34,8 @@
 .ui-d4 [data-d4-part="dlg-flow"] > :first-child:not([data-d4-part]) { margin-top: 24px; }
 .ui-d4 [data-d4-part="dlg-flow"] > form:has(> [data-d4-part="dlg-foot"]) { display: flex; flex-direction: column; gap: 16px; }
 .ui-d4 [data-d4-part="dlg-flow"] [data-d4-part="dlg-head"] { position: sticky; top: 0; z-index: 2; margin: 0 -24px; padding: 24px 24px 8px; background: var(--popover); }
-.ui-d4 [data-d4-part="dlg-flow"]:has(> [data-d4-part="dlg-close"]) [data-d4-part="dlg-head"] { padding-right: 72px; }
+.ui-d4 [data-d4-part="dlg-flow"]:has(> [data-d4-part="dlg-close"]) [data-d4-part="dlg-head"] { padding-right: 68px; }
+.ui-d4 [data-d4-part="dlg-panel"] [data-d4-part="dlg-head"].pe-\[72px\] { padding-right: 68px; }
 .ui-d4 [data-d4-part="dlg-flow"] [data-d4-part="dlg-foot"] { position: sticky; bottom: -24px; z-index: 2; margin: 0 -24px -24px; padding: 16px 24px 24px; background: var(--popover); }
 
 /* Campos dentro do diálogo: o mesmo campo cheio do protótipo (sem borda, fundo --d-field).
@@ -115,6 +116,8 @@
 /* Botão extra de quem chama (footerExtra, ex.: Arquivar) no mesmo .btn. */
 .ui-d4 [data-d4-confirm] [data-d4-part="dlg-foot"] > [data-d4-variant]:not(.d4-btn-p) { gap: 8px; padding: 0 18px; border-width: 0; font: 500 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 [data-d4-part="confirm-stack"] { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; min-width: 0; }
+/* Com o X (protótipo d4-s2 confirmDlg): o ícone fica ao lado do título. */
+.ui-d4 [data-d4-part="confirm-stack"][data-d4-row] { flex-direction: row; }
 /* Título e texto como .dlg-title + .dlg-desc (margin-top 4 do texto, sem vão extra). */
 .ui-d4 [data-d4-part="confirm-text"] { display: flex; flex-direction: column; min-width: 0; }
 .ui-d4 [data-d4-part="confirm-ic"] { display: grid; flex: none; width: 48px; height: 48px; place-items: center; border-radius: 16px; background: var(--status-danger-soft); color: var(--status-danger-fg); }
@@ -264,6 +267,10 @@
 @media (max-width: 760px), (pointer: coarse) {
   .ui-d4 .d4-tk-picked > button { width: 44px; height: 44px; }
   .ui-d4 .d4-fld-ctl, .ui-d4 .d4-fld-bare { font-size: 1rem; }
+  /* Todo campo de janela em 16px: abaixo disso o iPhone aproxima a tela ao tocar. */
+  .ui-d4 [data-d4-part="dlg-panel"] :where(input:not([type="checkbox"]):not([type="radio"])) { font-size: 1rem; }
+  .ui-d4 [data-d4-part="dlg-panel"] :where(textarea) { font-size: 1rem; }
+  .ui-d4 [data-d4-part="dlg-panel"] :where(select) { font-size: 1rem; }
   .ui-d4 .d4-fld-ctl { min-height: 44px; }
   .ui-d4 .d4-fld-area { min-height: 96px; }
   .ui-d4 .d4-opt-grid { grid-template-columns: minmax(0, 1fr); }
