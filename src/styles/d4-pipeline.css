@@ -84,6 +84,10 @@
   .ui-d4 .d4-dws-c .d4-ix-head .d4-ix-resolve, .ui-d4 .d4-fl-chat .d4-ix-head .d4-ix-resolve { position: relative; display: inline-flex; width: 44px; padding: 0; justify-content: center; }
   .ui-d4 .d4-dws-c .d4-ix-head .d4-ix-resolve::after, .ui-d4 .d4-fl-chat .d4-ix-head .d4-ix-resolve::after { content: ""; position: absolute; inset: -4px 0; }
 }
+/* Flow em telas muito estreitas: a lupa também sai, para o nome do contato caber ("Buscar na conversa" está no ⋯). */
+@media (max-width: 389px) {
+  .ui-d4 .d4-fl-chat .d4-ix-head .d4-ix-tool[aria-label="Buscar na conversa"] { display: none; }
+}
 /* Com o painel aberto (conversa ~500 px) o protótipo mantém o avatar, o nome do canal e "Negócio" com texto
    (no celular, abaixo de 460 px, ficam só os ícones). */
 @container d4conv (min-width: 460px) and (max-width: 500px) {

@@ -192,6 +192,15 @@ describe("ConversationActionsMenu variant d4", () => {
     expect(onToggleResolve).toHaveBeenCalledTimes(1);
   });
 
+  it("Buscar na conversa do ⋯ abre a busca e fecha o menu", () => {
+    const onSearch = vi.fn();
+    render(withQuery(<ConversationActionsMenu conversationId="c1" isResolved={false} variant="d4" onSearchInConversation={onSearch} />));
+    fireEvent.click(screen.getByRole("button", { name: "Mais ações da conversa" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Buscar na conversa" }));
+    expect(onSearch).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
   it("Encerrar do ⋯ e do cabeçalho pedem a mesma permissão", () => {
     h.denied = "conversation:resolve";
     render(

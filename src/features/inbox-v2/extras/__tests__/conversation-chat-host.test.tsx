@@ -995,6 +995,15 @@ describe("ConversationChatHost — nova interface (D4) na página do negócio", 
     expect(Number(screen.getByTestId("d4-resolve").dataset.request)).toBe(before + 1);
   });
 
+  // Abaixo de 390 px a lupa sai do cabeçalho do Flow (d4-pipeline.css): o ⋯ precisa abrir a mesma busca.
+  it("d4 + ui-d4 (Flow): o ⋯ abre a busca da conversa", () => {
+    document.documentElement.classList.add("ui-d4");
+    const open = vi.fn();
+    renderHost({ d4: true, d4HeadContext: "Plano Anual", searchControlRef: { current: { open } } });
+    act(() => lastKebab().onSearchInConversation());
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
   it("d4 + ui-d4: sem o botão flutuante de ligar (Ligar fica nas ações rápidas da ficha)", () => {
     document.documentElement.classList.add("ui-d4");
     renderHost({ d4: true });
