@@ -154,6 +154,11 @@
   .ui-d4 .d4-ph-do > .d4-tip-hold > .d4-btn { min-height: 44px; }
   .ui-d4 .d4-ph-back { width: 44px; height: 44px; }
 }
+/* Tela muito estreita: com o texto, "Demandas" ficaria cortado; volta o botão redondo (o nome segue para o leitor de tela). */
+@media (max-width: 379px) {
+  .ui-d4 .d4-dm-page > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn { width: 44px; padding: 0; }
+  .ui-d4 .d4-dm-page > .d4-ph .d4-ph-do > .d4-tk-new.d4-btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 
 /* ═══ Barra de seleção em massa (protótipo .bulkbar) ═══ */
 .ui-d4 .d4-selbar { display: flex; align-items: center; gap: 8px; box-sizing: border-box; max-width: calc(100vw - 24px); padding: 8px 8px 8px 20px; border-radius: var(--radius-pill); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); }
