@@ -213,10 +213,12 @@ describe("DealDetailPanel (D4) — blocos da lateral", () => {
     renderPanel({ deal: { ...deal, createdAt: "2026-12-02T10:00:00Z" } });
     const block = screen.getByRole("region", { name: /^Negócio/ });
     const labels = [...block.querySelectorAll(".d4-ficha-kv dt")].map((n) => n.textContent);
-    expect(labels).toEqual(["Valor", "Probabilidade", "Tempo na etapa", "Empresa", "Criado em"]);
+    expect(labels).toEqual(["Valor", "Probabilidade", "Tempo na etapa Dado pendente", "Empresa", "Criado em"]);
     expect(within(block).getByText("02/12")).toBeTruthy();
-    // Sem a data de entrada na etapa (API), o tempo fica como dado pendente.
-    expect(within(block).getByText("Dado pendente").className).toContain("d4-badge");
+    // Sem a data de entrada na etapa (API): selo no rótulo e "—" no valor.
+    const pending = within(block).getByText("Dado pendente");
+    expect(pending.className).toContain("d4-badge");
+    expect(pending.closest("dt")!.nextElementSibling!.textContent).toBe("—");
     const campos = screen.getByRole("region", { name: "Campos do negócio" });
     expect([...campos.querySelectorAll(".d4-ficha-fld > dt")].map((n) => n.textContent)).toEqual(["Segmento", "Observação"]);
     expect(campos.querySelector(".d4-ficha-kv")).toBeNull();

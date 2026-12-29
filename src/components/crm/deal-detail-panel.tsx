@@ -1156,9 +1156,13 @@ export function DealDetailPanel({
               </D4FichaRow>
             ) : null}
             {!crmOnly && dealOpenD4 ? (
-              <D4FichaRow label="Tempo na etapa">
+              <D4FichaRow
+                label="Tempo na etapa"
+                empty={stageDaysD4 == null}
+                badge={stageDaysD4 == null ? <D4PendingBadge title="Não há registro de quando este negócio entrou na etapa." /> : undefined}
+              >
                 {stageDaysD4 == null
-                  ? <D4PendingBadge title="Dado pendente: não há registro de quando este negócio entrou na etapa." />
+                  ? "—"
                   : stageDaysD4 === 0
                     ? "Entrou hoje"
                     : `${stageDaysD4} ${stageDaysD4 === 1 ? "dia" : "dias"}`}

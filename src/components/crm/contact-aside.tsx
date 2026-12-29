@@ -1148,9 +1148,14 @@ export function ContactAside({
           {activeDeal?.stageName ? <D4FichaRow label="Etapa">{activeDeal.stageName}</D4FichaRow> : null}
           {/* Protótipo: "Score de engajamento N de 100" com barra. A API não devolve essa nota
               (leadScore é outra conta e passa de 100): a barra fica vazia e desligada, com "Dado pendente". */}
-          <D4FichaRow label="Score de engajamento" wide empty>
+          <D4FichaRow
+            label="Score de engajamento"
+            badge={<D4PendingBadge title="O CRM ainda não calcula a nota de engajamento de 0 a 100." />}
+            wide
+            empty
+          >
             <span className="d4-ficha-score">
-              <span><D4PendingBadge title="Dado pendente: o CRM ainda não calcula a nota de engajamento de 0 a 100." /></span>
+              <span>—</span>
               <span className="d4-ficha-meter" role="meter" aria-label="Score de engajamento" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} aria-valuetext="Dado pendente" data-off="">
                 <span />
               </span>

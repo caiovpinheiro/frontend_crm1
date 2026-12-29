@@ -638,11 +638,14 @@ export function D4FichaList({
 
 export function D4FichaRow({
   label,
+  badge,
   wide = false,
   empty = false,
   children,
 }: {
   label: string;
+  /** Selo ao lado do rótulo (`D4PendingBadge`); o valor fica "—". */
+  badge?: React.ReactNode;
   /** Na visão foco, ocupa a linha inteira. */
   wide?: boolean;
   /** Valor ausente: texto apagado. */
@@ -651,7 +654,10 @@ export function D4FichaRow({
 }) {
   return (
     <div data-wide={wide ? "" : undefined}>
-      <dt>{label}</dt>
+      <dt data-badge={badge ? "" : undefined}>
+        {label}
+        {badge ? <> {badge}</> : null}
+      </dt>
       <dd data-empty={empty ? "" : undefined}>{children}</dd>
     </div>
   );
