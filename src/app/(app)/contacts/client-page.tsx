@@ -1978,7 +1978,7 @@ function CardsView({
         return (
           <DataRow
             key={c.id}
-            {...(d4 ? {} : rowButtonProps(() => onEdit(c)))}
+            {...rowButtonProps(() => onEdit(c), d4 ? c.name : undefined)}
             data-d4-part={d4 || view === "cards" ? "list-row" : undefined}
             data-selected={isSelected ? "" : undefined}
             onClick={() => onEdit(c)}
@@ -2047,7 +2047,7 @@ function CardsView({
               return (
                 <DataRow
                   key={`${c.id}-lg`}
-                  {...(d4 ? {} : rowButtonProps(() => onEdit(c)))}
+                  {...rowButtonProps(() => onEdit(c), d4 ? c.name : undefined)}
                   data-d4-part={d4 || view === "cards" ? "list-row" : undefined}
                   data-selected={isSelected ? "" : undefined}
                   onClick={() => onEdit(c)}
