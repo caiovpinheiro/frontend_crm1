@@ -2354,7 +2354,7 @@ export function ContactFormDialog({
             <D4Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex.: Paula Vasconcelos" autoComplete="off" />
           </D4Field>
           <div className="d4-cf-2">
-            <D4Field label="Telefone" hint="Telefone ou e-mail: um dos dois basta.">
+            <D4Field label="Telefone">
               <D4Input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+55 31 99999-0000" autoComplete="off" />
             </D4Field>
             <D4Field label="E-mail">

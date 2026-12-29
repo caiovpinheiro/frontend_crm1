@@ -49,6 +49,8 @@ const button = (name: string) => screen.getByRole("button", { name, hidden: true
 describe("Novo/Editar contato (D4)", () => {
   it("criar: sem nome o botão fica desligado; nome de uma letra e telefone curto são enviados", async () => {
     show(null);
+    // Só o nome é obrigatório; em 9d527c29 (client-page.tsx:1963-1964) o Telefone não tem dica.
+    expect(screen.queryByText(/um dos dois basta/)).toBeNull();
     expect(button("Criar contato").disabled).toBe(true);
     fireEvent.change(field(/^Nome completo/), { target: { value: " J " } });
     fireEvent.change(field(/^Telefone/), { target: { value: "190" } });
