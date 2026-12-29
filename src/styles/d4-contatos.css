@@ -69,12 +69,7 @@
 .ui-d4 .d4-link { padding: 0; border: 0; background: none; color: var(--primary-text); font: inherit; text-decoration: underline; cursor: pointer; }
 .ui-d4 .d4-link:disabled { opacity: 0.5; cursor: not-allowed; }
 
-/* ═══ Importar planilha: etapas (protótipo c1 .steps) ═══ */
 .ui-d4 .d4-steps { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; flex-wrap: wrap; }
-.ui-d4 .d4-step { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 12px 4px 4px; border-radius: 9999px; background: var(--d-work); color: var(--muted-foreground); font: var(--d-type-label); }
-.ui-d4 .d4-step-n { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 9999px; background: var(--d-tile); color: var(--d-tile-fg); font-size: 12px; font-weight: 600; }
-.ui-d4 .d4-step[data-state="current"] { background: var(--d-selected); color: var(--foreground); }
-.ui-d4 .d4-step[data-state="current"] .d4-step-n, .ui-d4 .d4-step[data-state="done"] .d4-step-n { background: var(--primary); color: var(--primary-foreground); }
 
 /* ═══ Mesclar contatos (protótipo c1 .mg) ═══ */
 .ui-d4 .d4-mg { display: grid; gap: 12px; padding: 16px; border-radius: 16px; background: var(--d-work); }
@@ -94,18 +89,6 @@
 /* ═══ Tabela de Contatos: nome quebra linha em vez de cortar (protótipo .b-cell-title) ═══ */
 .ui-d4 .d4-row-more { display: flex; justify-content: flex-end; }
 
-/* ═══ Importar: etapa Revisar ═══ */
-.ui-d4 .d4-rv { display: grid; gap: 14px; }
-.ui-d4 .d4-rv-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
-.ui-d4 .d4-rv-stats > div { padding: 12px 14px; border-radius: 14px; background: var(--d-work); }
-.ui-d4 .d4-rv-stats dt { color: var(--muted-foreground); font: var(--d-type-label); }
-.ui-d4 .d4-rv-stats dd { margin: 0; font: 600 1.25rem/1.75rem var(--font-sans); }
-.ui-d4 .d4-rv-prev { display: grid; gap: 4px; overflow-x: auto; }
-.ui-d4 .d4-rv-row { display: grid; gap: 8px; padding: 8px 12px; border-radius: 12px; background: var(--d-field); min-width: 0; }
-.ui-d4 .d4-rv-row > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ui-d4 .d4-rv-h { background: transparent; color: var(--muted-foreground); font: var(--d-type-label); }
-.ui-d4 .d4-rv-warn { margin: 0; padding: 12px 16px 12px 32px; border-radius: 14px; background: var(--status-warning-bg, var(--d-work)); }
-.ui-d4 .d4-rv-act { display: flex; justify-content: flex-end; gap: 8px; }
 
 /* ═══ Lista (Contatos e Empresas): cartão por linha como a tabela do protótipo (.table / .b-tbl) ═══ */
 /* Protótipo: cabeçalho de 42px a 16px da barra (68 em 1440), 1ª linha colada nele (110), 8px entre linhas. */

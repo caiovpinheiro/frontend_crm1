@@ -152,4 +152,19 @@ describe("ImportPanel — empresas", () => {
     expect(lines).toHaveLength(4);
     expect(lines[3]).toContain(",Gamma Group,");
   });
+
+  it("na clássica, 'Fechar' no resultado volta ao começo", async () => {
+    fetchMock.mockImplementation(async () =>
+      new Response(JSON.stringify({ created: 1, updated: 0, skipped: 0, totalRows: 1, failed: [] }), { status: 200 }),
+    );
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <ImportPanel fixedEntity="companies" onDone={() => {}} />
+      </QueryClientProvider>,
+    );
+    await upload("Nome\nAcme");
+    fireEvent.click(screen.getByRole("button", { name: /Importar agora/ }));
+    fireEvent.click(await screen.findByRole("button", { name: "Fechar" }));
+    expect(screen.getByText("Arraste o arquivo aqui")).toBeTruthy();
+  });
 });
