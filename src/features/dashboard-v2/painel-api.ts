@@ -138,7 +138,8 @@ export type PainelLossReasonsCard = {
 export type PainelEventCard = {
   eventType: string;
   title: string;
-  value: number;
+  /** `null` = sem resposta do servidor; 0 só quando ele respondeu 0. */
+  value: number | null;
   unit: "count" | "money" | "duration";
   byUser: { id: string; name: string; value: number }[];
   href?: string;
