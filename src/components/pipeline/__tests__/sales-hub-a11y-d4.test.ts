@@ -25,4 +25,12 @@ describe("Flow com negócio aberto (D4)", () => {
     expect(mobile).toMatch(/^@media \(max-width: 767px\) \{\n[^}]*display: none; \}/);
     expect(css).toMatch(/@media \(min-width: 768px\) \{\n {2}\.ui-d4 \.d4-fl-h1 \{ display: none; \}/);
   });
+
+  it("celular, negócio aberto por link fora desta página do funil: conversa no lugar da fila, com Voltar", () => {
+    expect(view).toContain("const dealOnScreen = Boolean(activeDeal) || (d4 && Boolean(activeDealId));");
+    expect(view).toContain('!dealOnScreen && "hidden md:flex"');
+    expect(view).toMatch(/dealOnScreen\s*\? "hidden min-w-0 md:flex"/);
+    expect(view).toMatch(/d4-fl-solo md:hidden">\s*<button[^>]*onClick=\{handleDeselectDeal\}/);
+    expect(host).toContain("dealMissing={dealFailed && !dealDetail}");
+  });
 });

@@ -450,7 +450,7 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
     }
   }, [activeDealId, dealById, normalizeDealId, syncDealNumber]);
 
-  const { data: dealDetail } = useDealDetail(activeDealId);
+  const { data: dealDetail, isError: dealFailed } = useDealDetail(activeDealId);
 
   useEffect(() => {
     normalizeDealId(dealDetail?.id);
@@ -803,6 +803,7 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
             activeDealId={resolvedDealId}
             onActiveDealChange={setActiveDeal}
             detailDeal={detailDeal}
+            dealMissing={dealFailed && !dealDetail}
             customFieldsSlot={customFieldsSlot}
             contactFieldConfigSlot={
               <RequirePermission permission="settings:custom_fields">
