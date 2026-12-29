@@ -8,8 +8,11 @@ import { AppLoading } from "@/components/crm/app-loading";
 import { d4LoadingKind } from "@/components/crm/d4/d4-loading-skeleton";
 import { RouteLoading } from "@/components/crm/page-loading";
 
-const nav = vi.hoisted(() => ({ path: "/dashboard" as string | null }));
-vi.mock("next/navigation", () => ({ usePathname: () => nav.path }));
+const nav = vi.hoisted(() => ({ path: "/dashboard" as string | null, query: "" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => nav.path,
+  useSearchParams: () => new URLSearchParams(nav.query),
+}));
 vi.mock("@/components/crm/nav-rail-spacer", () => ({ NavRailSpacer: () => null }));
 
 const kind = () => document.querySelector("[data-d4-loading]")?.getAttribute("data-d4-loading") ?? null;
@@ -26,6 +29,7 @@ function applyCss() {
 beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_UI_D4_TOGGLE", "1");
   nav.path = "/dashboard";
+  nav.query = "";
 });
 afterEach(() => {
   cleanup();
@@ -74,6 +78,21 @@ describe("AppLoading na nova interface", () => {
     expect(kind()).toBe("bento");
     view.rerender(<AppLoading skeleton="form" />);
     expect(kind()).toBe("form");
+  });
+
+  it.each([
+    ["/inbox", "", false],
+    ["/inbox", "tab=entrada&c=", false],
+    ["/inbox", "c=123", true],
+    ["/inbox", "conversationId=abc", true],
+    ["/pipeline/flow", "", true],
+  ])("%s?%s: conversa desenhada = %s", (path, query, conversa) => {
+    nav.path = path;
+    nav.query = query;
+    render(<AppLoading />);
+    expect(kind()).toBe("split");
+    expect(document.querySelectorAll(".d4-apl-side .d4-apl-card")).toHaveLength(5);
+    expect(document.querySelector(".d4-apl-conv") !== null).toBe(conversa);
   });
 
   it("RouteLoading repassa o desenho", () => {

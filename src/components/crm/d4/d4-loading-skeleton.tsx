@@ -1,7 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+
+import { inboxConversationParam } from "@/features/inbox-v2/hooks/use-inbox-url-sync";
 
 import { D4Skeleton } from "./d4-skeleton";
 import "@/styles/d4-carregamento.css";
@@ -169,7 +171,7 @@ function BoardSkeleton() {
 }
 
 /** Lista + conversa: protótipo `d4.html` `skBody("split")`. Em espaço estreito (a coluna da lista, celular) fica só a lista. */
-function SplitSkeleton() {
+function SplitSkeleton({ conversation }: { conversation: boolean }) {
   return (
     <div className="d4-apl-split">
       <div className="d4-apl-side">
@@ -182,28 +184,30 @@ function SplitSkeleton() {
           </div>
         ))}
       </div>
-      <div className="d4-apl-conv">
-        <div className="d4-apl-card">
-          <D4Skeleton width="40%" height={20} />
+      {conversation ? (
+        <div className="d4-apl-conv">
+          <div className="d4-apl-card">
+            <D4Skeleton width="40%" height={20} />
+          </div>
+          <div className="d4-apl-thread">
+            <D4Skeleton width="46%" height={44} radius={18} />
+            <D4Skeleton width="38%" height={44} radius={18} />
+            <D4Skeleton className="d4-apl-mine" width="52%" height={44} radius={18} />
+          </div>
+          <D4Skeleton height={96} radius={24} />
         </div>
-        <div className="d4-apl-thread">
-          <D4Skeleton width="46%" height={44} radius={18} />
-          <D4Skeleton width="38%" height={44} radius={18} />
-          <D4Skeleton className="d4-apl-mine" width="52%" height={44} radius={18} />
-        </div>
-        <D4Skeleton height={96} radius={24} />
-      </div>
+      ) : null}
     </div>
   );
 }
 
-const DRAWINGS: Record<D4LoadingKind, (path: string | null) => ReactNode> = {
+const DRAWINGS: Record<D4LoadingKind, (path: string | null, conversation: boolean) => ReactNode> = {
   list: (path) => <ListSkeleton inSettings={path?.startsWith("/settings") ?? false} />,
   cards: () => <CardsSkeleton />,
   form: () => <FormSkeleton />,
   bento: () => <BentoSkeleton />,
   board: () => <BoardSkeleton />,
-  split: () => <SplitSkeleton />,
+  split: (_path, conversation) => <SplitSkeleton conversation={conversation} />,
 };
 
 /**
@@ -211,13 +215,33 @@ const DRAWINGS: Record<D4LoadingKind, (path: string | null) => ReactNode> = {
  * cliente: só depende do que recebe. É o que qualquer capa de carregamento da
  * nova interface deve usar, para uma não saltar para a outra.
  */
-export function D4LoadingDrawing({ kind, path, head }: { kind: D4LoadingKind; path: string | null; head?: boolean }) {
+export function D4LoadingDrawing({
+  kind,
+  path,
+  head,
+  conversation = true,
+}: {
+  kind: D4LoadingKind;
+  path: string | null;
+  head?: boolean;
+  /** Só no `split`: sem conversa escolhida, a direita fica vazia. */
+  conversation?: boolean;
+}) {
   return (
     <>
       {head ? <PageHead /> : null}
-      {DRAWINGS[kind](path)}
+      {DRAWINGS[kind](path, conversation)}
     </>
   );
+}
+
+/**
+ * Inbox: a conversa só é desenhada quando o endereço traz uma; sem ela a tela mostra
+ * "Selecione uma conversa". Só esta rota lê a query: ela é dinâmica, e nas páginas
+ * estáticas `useSearchParams` exigiria `<Suspense>`.
+ */
+function InboxDrawing(props: { path: string | null; head: boolean }) {
+  return <D4LoadingDrawing kind="split" {...props} conversation={inboxConversationParam(useSearchParams()) !== null} />;
 }
 
 /**
@@ -228,9 +252,15 @@ export function D4LoadingDrawing({ kind, path, head }: { kind: D4LoadingKind; pa
 export function D4LoadingSkeleton({ kind, head }: { kind?: D4LoadingKind; head?: boolean }) {
   const pathname = usePathname();
   const resolved = kind ?? d4LoadingKind(pathname);
+  const withHead = head ?? HEADLESS_ROUTES.test(cleanPath(pathname));
+  const inbox = resolved === "split" && /^\/inbox(\/|$)/.test(pathname ?? "");
   return (
     <div className="d4-apl-sk hidden" data-d4-loading={resolved} aria-hidden>
-      <D4LoadingDrawing kind={resolved} path={pathname} head={head ?? HEADLESS_ROUTES.test(cleanPath(pathname))} />
+      {inbox ? (
+        <InboxDrawing path={pathname} head={withHead} />
+      ) : (
+        <D4LoadingDrawing kind={resolved} path={pathname} head={withHead} />
+      )}
     </div>
   );
 }
