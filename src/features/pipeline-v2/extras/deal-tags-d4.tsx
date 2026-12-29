@@ -12,6 +12,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconPlus } from "@tabler/icons-react";
 import { toast } from "sonner";
 
+import { ButtonGlass } from "@/components/crm/button-glass";
 import { D4ChoiceLayer, D4Tag, D4TagList, splitTagsD4, useD4Choice } from "@/components/crm/d4";
 import { useAddDealTag, useDealTags, useRemoveDealTag } from "@/features/pipeline-v2/hooks";
 import { addDealTag, listTags, removeDealTag, type DealTag } from "@/features/pipeline-v2/api/deal-tags";
@@ -155,17 +156,19 @@ export function DealTagsD4({
         />
         {board ? (
           <div className="flex justify-end gap-2 p-2">
-            <button type="button" className="d4-btn" disabled={save.isPending} onClick={choice.close}>
+            <ButtonGlass type="button" variant="glass" size="sm" className="h-10 max-md:h-11" disabled={save.isPending} onClick={choice.close}>
               Cancelar
-            </button>
-            <button
+            </ButtonGlass>
+            <ButtonGlass
               type="button"
-              className="d4-btn d4-btn-primary"
+              variant="primary"
+              size="sm"
+              className="h-10 max-md:h-11"
               disabled={!hasChanges || save.isPending}
               onClick={() => save.mutate(pending, { onSuccess: choice.close })}
             >
               {save.isPending ? "Salvando…" : "Salvar"}
-            </button>
+            </ButtonGlass>
           </div>
         ) : null}
       </D4ChoiceLayer>
