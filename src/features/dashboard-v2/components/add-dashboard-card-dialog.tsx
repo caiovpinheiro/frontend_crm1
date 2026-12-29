@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { IconChartBar, IconPlus } from "@tabler/icons-react";
+import { IconChartBar, IconCheck, IconPlus } from "@tabler/icons-react";
 import { LayoutDashboard } from "lucide-react";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
@@ -132,14 +132,6 @@ export function AddDashboardCardDialog({
   function reset() {
     setTitle("");
     setChartType(DEFAULT_CARD_CHART_TYPE);
-  }
-
-  /** Nova interface: tocar no gráfico pronto já o coloca no painel (protótipo `add-ready`). */
-  function addPreset(id: string) {
-    if (present.has(id)) return;
-    onAddPreset(id);
-    reset();
-    onOpenChange(false);
   }
 
   function submit() {
@@ -347,8 +339,8 @@ export function AddDashboardCardDialog({
             </>          );
 
   if (d4) {
-    // Protótipo d4-dash.js `openAdd()`: Prontos | Dinâmico numa faixa; os prontos são uma lista em que
-    // tocar adiciona e o que já está no painel fica desligado.
+    // Protótipo d4-dash.js `openAdd()`: Prontos | Dinâmico numa faixa e os prontos em lista, com o que
+    // já está no painel desligado. Tocar só escolhe; quem adiciona é o botão, como na clássica.
     const dynamic = mode === "dynamic" && !presetsOnly;
     return (
       <FormDialog
@@ -381,10 +373,14 @@ export function AddDashboardCardDialog({
                 const already = present.has(item.id);
                 return (
                   <li key={item.id}>
-                    <button type="button" className="d4-dz-cat-i" disabled={already} onClick={() => addPreset(item.id)}>
+                    <button type="button" className="d4-dz-cat-i" disabled={already} aria-pressed={already ? undefined : presetId === item.id} onClick={() => setPresetId(item.id)}>
                       <IconChartBar aria-hidden="true" />
                       <span>{item.label}</span>
-                      {already ? <span>Já no painel</span> : <IconPlus aria-hidden="true" className="d4-dz-cat-plus" />}
+                      {already ? (
+                        <span>Já no painel</span>
+                      ) : presetId === item.id ? (
+                        <IconCheck aria-hidden="true" className="d4-dz-cat-plus" />
+                      ) : null}
                     </button>
                   </li>
                 );
@@ -423,12 +419,12 @@ export function AddDashboardCardDialog({
                 />
               </div>
             ) : null}
-            <button type="button" className="d4-btn d4-btn-primary d4-dz-dyn-go" disabled={!canSubmit} onClick={submit}>
-              <IconPlus aria-hidden="true" />
-              Adicionar card
-            </button>
           </div>
         )}
+        <button type="button" className="d4-btn d4-btn-primary d4-dz-dyn-go" disabled={!canSubmit} onClick={submit}>
+          <IconPlus aria-hidden="true" />
+          {dynamic ? "Adicionar card" : "Adicionar"}
+        </button>
       </FormDialog>
     );
   }

@@ -31,13 +31,18 @@ afterEach(() => {
 });
 
 describe("Adicionar card (D4)", () => {
-  it("o que já está no painel fica desligado; tocar no outro adiciona uma vez e fecha", () => {
+  it("o que já está no painel fica desligado; tocar no outro só escolhe, e Adicionar adiciona e fecha", () => {
     const fns = open();
     const has = screen.getByText("Indicadores").closest("button")!;
     expect(has.disabled).toBe(true);
     fireEvent.click(has);
+    const add = screen.getByText("Adicionar").closest("button")!;
+    expect(add.disabled).toBe(true);
+    const funnel = screen.getByText("Funil e progresso").closest("button")!;
+    fireEvent.click(funnel);
+    expect(funnel.getAttribute("aria-pressed")).toBe("true");
     expect(fns.onAddPreset).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByText("Funil e progresso"));
+    fireEvent.click(add);
     expect(fns.onAddPreset).toHaveBeenCalledTimes(1);
     expect(fns.onAddPreset).toHaveBeenCalledWith("funnel");
     expect(fns.onOpenChange).toHaveBeenCalledWith(false);

@@ -4021,6 +4021,7 @@
 .ui-d4 .d4-dz-cat-i > svg.d4-dz-cat-plus { width: 16px; height: 16px; }
 .ui-d4 .d4-dz-cat-i > span:first-of-type { flex: 1; min-width: 0; }
 .ui-d4 .d4-dz-cat-i:hover:not(:disabled) { background: var(--d-field); }
+.ui-d4 .d4-dz-cat-i[aria-pressed="true"] { background: var(--d-selected); }
 .ui-d4 .d4-dz-cat-i:disabled { color: var(--muted-foreground); cursor: default; }
 .ui-d4 .d4-dz-cat-i:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 .ui-d4 .d4-dz-dyn { display: grid; gap: 16px; }
@@ -4028,9 +4029,9 @@
 .ui-d4 .d4-dz-dyn .d4-dz-chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; }
 .ui-d4 .d4-dz-dyn .d4-dz-chip > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-dz-chip[aria-checked="true"] { border-color: transparent; background: var(--d-tile); color: var(--d-tile-fg); font-weight: 600; }
-.ui-d4 .d4-dz-dyn-go { justify-self: start; }
+.ui-d4 .d4-dz-dyn-go { margin-top: 16px; }
 .ui-d4 .d4-dz-dyn-go:disabled { opacity: 0.5; }
-@media (max-width: 760px) { .ui-d4 .d4-dz-dyn-go { justify-self: stretch; min-height: 48px; } }
+@media (max-width: 760px) { .ui-d4 .d4-dz-dyn-go { width: 100%; min-height: 48px; } }
 
 /* Dashboard: a área que rola vai até as bordas da tela, para não cortar a sombra e o contorno dos cards. A tela não
    tem espaço dos lados (globals-v2.css); quem afasta o conteúdo é o cabeçalho e o recuo desta área. */
