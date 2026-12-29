@@ -379,7 +379,8 @@ function RadioList({
   }
 
   return (
-    <div className="d4-xfd-list" role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
+    // Enviando, as linhas ficam desligadas: a própria lista recebe o foco para poder rolar pelo teclado.
+    <div className="d4-xfd-list" role="radiogroup" aria-label={label} tabIndex={disabled ? 0 : undefined} onKeyDown={onKeyDown}>
       {rows.map((r) => (
         <button
           key={r.id}
