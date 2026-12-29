@@ -91,10 +91,40 @@
 
 /* celular: título do detalhe da campanha quebra em vez de cortar */
 @media (max-width: 760px) {
-  .ui-d4 .d4-cd-page .d4-ph-id { flex-wrap: wrap; }
-  .ui-d4 .d4-cd-page .d4-ph-title { flex: 1 1 calc(100% - 60px); white-space: normal; overflow: visible; }
-  .ui-d4 .d4-cd-page .d4-ph-sub { flex: 1 1 100%; }
+  /* protótipo: "← Campanhas" e os botões em cima; título e resumo embaixo, na largura toda */
+  .ui-d4 .d4-cd-page > .d4-ph .d4-ph-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 8px; }
+  .ui-d4 .d4-cd-page > .d4-ph .d4-ph-main::after, .ui-d4 .d4-cd-page > .d4-ph .d4-ph-find { display: none; }
+  .ui-d4 .d4-cd-page > .d4-ph .d4-ph-id { display: contents; }
+  .ui-d4 .d4-cd-page > .d4-ph .d4-ph-back { grid-area: 1 / 1; justify-self: start; }
+  .ui-d4 .d4-cd-page > .d4-ph .d4-ph-do { grid-area: 1 / 2; align-self: center; }
+  .ui-d4 .d4-cd-page > .d4-ph .d4-ph-title { grid-area: 2 / 1 / auto / -1; white-space: normal; overflow: visible; }
+  .ui-d4 .d4-cd-page > .d4-ph .d4-ph-sub { grid-area: 3 / 1 / auto / -1; }
+  /* um botão só: com o texto, como no protótipo */
+  .ui-d4 .d4-cd-page > .d4-ph .d4-ph-do > .d4-btn:only-child { width: auto; padding: 0 16px; }
+  .ui-d4 .d4-cd-page > .d4-ph .d4-ph-do > .d4-btn:only-child > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }
+/* 1280 em diante com Pausar · Encerrar · Duplicar: a busca fica com o texto (sem o ⌘K); sem espaço, só a lupa, redonda */
+@container d4-glob (min-width: 190px) and (max-width: 319px) {
+  .ui-d4 .d4-cd-page .d4-ix-cmdk { flex: 1 1 auto; width: 100%; padding: 0 16px; justify-content: flex-start; }
+  .ui-d4 .d4-cd-page .d4-ix-cmdk > span { position: static; flex: 1; width: auto; height: auto; overflow: hidden; clip-path: none; }
+}
+@container d4-glob (max-width: 189px) {
+  .ui-d4 .d4-cd-page .d4-ix-cmdk { flex: none; width: 40px; }
+}
+
+/* Reenviar para falhas (protótipo dlg de reenvio): motivos em linhas, com o que entra em destaque */
+.ui-d4 [data-d4-part="confirm-ic"][data-d4-tone="info"] { background: var(--status-info-soft); color: var(--status-info-fg); }
+.ui-d4 .d4-cd-retry-list { display: grid; max-height: 40vh; margin: 0; padding: 0; overflow-y: auto; list-style: none; font: var(--d-type-body); }
+.ui-d4 .d4-cd-retry-list > li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 4px; min-height: 40px; padding: 8px 0; }
+.ui-d4 .d4-cd-retry-list > li + li { border-top: 1px solid var(--border); }
+.ui-d4 .d4-cd-retry-list > li > svg { width: 16px; height: 16px; color: var(--muted-foreground); }
+.ui-d4 .d4-cd-retry-list strong { font-weight: 400; overflow-wrap: anywhere; }
+.ui-d4 .d4-cd-retry-list > li[data-on] strong { font-weight: 600; }
+.ui-d4 .d4-cd-retry-list b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-cd-retry-txt { display: grid; gap: 8px; color: var(--muted-foreground); font: var(--d-type-body); }
+.ui-d4 .d4-cd-retry-txt > p { margin: 0; overflow-wrap: anywhere; }
+.ui-d4 .d4-cd-retry-txt strong { color: var(--foreground); font-weight: 600; }
+.ui-d4 .d4-cd-hint { margin: 0; color: var(--muted-foreground); font: var(--d-type-body); }
 .ui-d4 .d4-cd-by { display: inline-flex; align-items: center; gap: 8px; }
 /* publicar: aviso numa linha só (protótipo dlg-ag-pub) */
 .ui-d4 .d4-ag-realwarn { display: flex; align-items: center; gap: 8px; margin: 0; }

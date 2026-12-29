@@ -8,6 +8,9 @@
 /* no cabeçalho da página: intervalo por extenso ou só o ícone (d4-page.css decide pelo espaço) */
 .ui-d4 .d4-per-slot { display: flex; flex: none; min-width: 0; }
 .ui-d4 .d4-per-trigger.d4-fbtn { flex: none; max-width: 300px; }
+/* dentro de um painel de filtros o nome aparece sempre, também no celular (na barra da tela, estreita, fica só o ícone) */
+.ui-d4 .d4-fp .d4-per-trigger.d4-fbtn { position: static; width: auto; max-width: 100%; padding: 0 16px; justify-content: flex-start; }
+.ui-d4 .d4-fp .d4-per-trigger.d4-fbtn > span { position: static; width: auto; height: auto; overflow: hidden; clip-path: none; }
 /* ocupa a largura do campo (filtros da tela e painel de filtros) */
 .ui-d4 .d4-per-trigger.d4-per-fill { width: 100%; height: var(--d-control); justify-content: flex-start; }
 

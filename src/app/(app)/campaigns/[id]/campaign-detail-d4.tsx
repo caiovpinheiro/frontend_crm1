@@ -61,7 +61,7 @@ export interface CampaignDetailD4Props {
   failed: number;
   busy: boolean;
   onAction: (a: CampaignAction) => void;
-  /** Botão de reenvio ("Reenviar para falhas (N)") e a tabela de destinatários (já existiam). */
+  /** Botão de reenvio ("Reenviar para falhas") e a tabela de destinatários (já existiam). */
   retry: React.ReactNode;
   recipients: React.ReactNode;
   /** Template achado entre os aprovados do canal (`/api/whatsapp-template-configs/approved`). */
@@ -129,7 +129,7 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
       <main className="d4-tk-page d4-ag-page d4-cd-page min-w-0 overflow-auto">
         <D4PageHeader
           as="header"
-          back={{ href: "/campaigns", label: "Campanhas" }}
+          back={{ href: "/campaigns", label: "Campanhas", text: true, className: "d4-k1-back" }}
           title={<span title={c.name}>{c.name}</span>}
           subtitle={<span title={p.dates || undefined}>{[channel, when(c)].filter(Boolean).join(" · ")}</span>}
           globalSearch={<D4Cmdk />}
@@ -150,7 +150,7 @@ export function CampaignDetailD4(p: CampaignDetailD4Props) {
             ) : undefined
           }
           secondaryAction={
-            <button type="button" className="d4-btn" disabled title="Duplicar: dado pendente (precisa de rota no backend)">
+            <button type="button" className="d4-btn" disabled title="Dado pendente: ainda não dá para duplicar uma campanha.">
               <IconCopy aria-hidden />
               <span>Duplicar</span>
             </button>

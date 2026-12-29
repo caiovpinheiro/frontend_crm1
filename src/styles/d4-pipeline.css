@@ -9,6 +9,8 @@
 .ui-d4 .d4-grid-rs:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
 .ui-d4 .d4-grid-rs:focus-visible::before, .ui-d4 .d4-grid-rs[data-drag]::before { height: 64px; background: var(--primary); }
 .ui-d4 .d4-grid-rs[data-drag] { background: color-mix(in oklab, var(--primary) 12%, transparent); }
+/* Arrastando, a coluna segue o cursor sem a animação de abrir: atrasada, soltava o cursor fora da alça e o painel fechava. */
+.ui-d4 .d4-fl-main:has(> .d4-grid-rs[data-drag]) { transition: none; }
 @media (hover: hover) {
   .ui-d4 .d4-grid-rs:hover { background: color-mix(in oklab, var(--primary) 12%, transparent); }
   .ui-d4 .d4-grid-rs:hover::before { height: 64px; background: var(--primary); }
@@ -104,6 +106,7 @@
 }
 /* No computador o protótipo não tem Voltar na conversa nem no cartão azul (o painel fecha no ✕). */
 @media (min-width: 768px) {
+  .ui-d4 .d4-fl-h1 { display: none; }
   .ui-d4 .d4-fl-chat .d4-ix-head .d4-ix-back, .ui-d4 .d4-fl-aside .d4-hero-back { display: none; }
 }
 

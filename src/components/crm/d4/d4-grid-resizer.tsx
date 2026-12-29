@@ -81,12 +81,13 @@ export function D4GridResizer({ k, min, max, side, col, chat, label, controls, o
     const { h, grid, c } = parts();
     if (!h || !grid || !c) return;
     const s = d4Scale();
-    const g = grid.getBoundingClientRect();
     const r = c.getBoundingClientRect();
     const gap = parseFloat(getComputedStyle(grid).columnGap) || 20;
-    const x = ((side === "end" ? r.right : r.left) - g.left) / s + (side === "end" ? gap / 2 : -gap / 2) - 8;
+    // Posição de layout (a grade é a referência): o painel do Flow entra deslizando com `transform`, que o
+    // getBoundingClientRect conta e o ResizeObserver não avisa; medida no meio do caminho, a alça ficava sobre ele.
+    const x = c.offsetLeft + (side === "end" ? c.offsetWidth + gap / 2 : -gap / 2) - 8;
     h.style.left = `${Math.round(x)}px`;
-    h.style.top = `${Math.round((r.top - g.top) / s)}px`;
+    h.style.top = `${c.offsetTop}px`;
     h.style.height = `${Math.round(r.height / s)}px`;
     const w = String(Math.round(r.width / s));
     if (h.getAttribute("aria-valuenow") !== w) {

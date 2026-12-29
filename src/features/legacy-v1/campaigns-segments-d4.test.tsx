@@ -73,11 +73,24 @@ describe("SegmentsD4", () => {
     expect(dlg.textContent).toContain("Os contatos não são apagados, só o agrupamento. Não dá para desfazer.");
     expect(dlg.textContent).not.toMatch(/perdem o vínculo/);
     expect(dlg.textContent).toContain("Confira antes se alguma campanha em rascunho ou agendada usa este segmento.");
-    // Modelo 2: sem X "Fechar" e com o foco inicial em Cancelar.
-    expect(dlg.querySelector('[aria-label="Fechar"]')).toBeNull();
+    // Como no protótipo: X "Fechar" no canto e foco inicial em Cancelar.
+    expect(dlg.querySelector('[aria-label="Fechar"]')).not.toBeNull();
+    // O X não muda o desenho: ícone em cima do título e repetido no botão.
+    expect(dlg.querySelector('[data-d4-part="confirm-stack"]')?.hasAttribute("data-d4-row")).toBe(false);
+    expect(dlg.querySelector('[data-d4-part="confirm-go-ic"]')).not.toBeNull();
     await waitFor(() => expect(document.activeElement?.textContent).toMatch(/Cancelar/));
     expect(onDelete).not.toHaveBeenCalled();
     fireEvent.click([...dlg.querySelectorAll("button")].find((b) => /Excluir segmento/.test(b.textContent ?? ""))!);
     await waitFor(() => expect(onDelete).toHaveBeenCalledWith("s1"));
+  });
+
+  it("o X do Excluir fecha sem apagar", async () => {
+    ui();
+    onDelete.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Excluir" }));
+    await waitFor(() => expect(document.querySelector("dialog")).not.toBeNull());
+    fireEvent.click(document.querySelector('dialog [aria-label="Fechar"]')!);
+    await waitFor(() => expect(document.querySelector("dialog[open]")).toBeNull());
+    expect(onDelete).not.toHaveBeenCalled();
   });
 });

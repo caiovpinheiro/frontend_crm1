@@ -65,6 +65,9 @@ it("nova interface: diz o canal, o efeito e que o histórico fica; a chamada nã
   expect(dlg.textContent).toContain("A Inbox para de receber e enviar por este canal até você conectar de novo.");
   expect(within(dlg).getByRole("list").textContent).toBe("O histórico das conversas continua salvo");
   expect(within(dlg).getByRole("button", { name: "Fechar" })).toBeTruthy();
+  // Desenho próprio desta janela: ícone ao lado do título e botão sem ícone (`iconBeside`).
+  expect(dlg.querySelector('[data-d4-part="confirm-stack"]')?.hasAttribute("data-d4-row")).toBe(true);
+  expect(dlg.querySelector('[data-d4-part="confirm-go-ic"]')).toBeNull();
   expect(m.calls.some((c) => c.startsWith("POST"))).toBe(false);
   fireEvent.click(within(dlg).getByRole("button", { name: "Desconectar" }));
   await waitFor(() => expect(m.calls.filter((c) => c.startsWith("POST"))).toEqual(["POST /api/channels/c1/disconnect"]));

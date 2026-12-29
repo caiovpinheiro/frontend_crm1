@@ -2,7 +2,9 @@
 
 import * as React from "react";
 
-import { buildEmailSrcDoc, decodeIfQuotedPrintable } from "../lib/email-srcdoc";
+import { useThemeV2 } from "@/hooks/use-theme-v2";
+
+import { buildEmailSrcDoc, decodeIfQuotedPrintable, emailHasOwnColors } from "../lib/email-srcdoc";
 
 // Re-export: outros componentes (email-list, email-reader, ...) importam daqui.
 export { decodeIfQuotedPrintable };
@@ -20,18 +22,30 @@ export { decodeIfQuotedPrintable };
  * Auto-redimensiona pela altura real do body, com `ResizeObserver` para
  * conteúdo que cresce após carregar (imagens lazy, web fonts).
  */
-export function HtmlEmailFrame({ html }: { html: string }) {
+export function HtmlEmailFrame({ html, d4 = false }: { html: string; d4?: boolean }) {
   const iframeRef = React.useRef<HTMLIFrameElement>(null);
-  const [height, setHeight] = React.useState<number>(400);
+  const [height, setHeight] = React.useState<number>(d4 ? 120 : 400);
+  const { theme } = useThemeV2();
+  // Nova interface no escuro: e-mail só de texto usa as cores do tema, sem quadro;
+  // e-mail com cores próprias fica num papel branco (as cores dele contam com isso).
+  const dark = d4 && theme === "dark";
+  const paper = React.useMemo(() => dark && emailHasOwnColors(html), [dark, html]);
+  const themed = dark && !paper;
 
-  const srcDoc = React.useMemo(() => buildEmailSrcDoc(html), [html]);
+  const srcDoc = React.useMemo(() => buildEmailSrcDoc(html, { dark: themed }), [html, themed]);
 
   const measure = React.useCallback(() => {
     const doc = iframeRef.current?.contentDocument;
     if (!doc?.body) return;
+    if (d4) {
+      // Altura do conteúdo: `scrollHeight` do documento nunca fica menor que a do próprio quadro.
+      const content = Math.max(doc.documentElement.getBoundingClientRect().height, doc.body.scrollHeight);
+      if (content > 0) setHeight(Math.ceil(content));
+      return;
+    }
     const h = Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight) + 24;
     setHeight(h);
-  }, []);
+  }, [d4]);
 
   function handleLoad() {
     measure();
@@ -61,7 +75,8 @@ export function HtmlEmailFrame({ html }: { html: string }) {
       sandbox="allow-same-origin allow-popups"
       title="Conteúdo do e-mail"
       className="w-full border-0 block"
-      style={{ height }}
+      data-email-paper={paper ? "" : undefined}
+      style={d4 ? { height, colorScheme: themed ? "dark" : "light" } : { height }}
     />
   );
 }

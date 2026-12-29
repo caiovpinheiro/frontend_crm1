@@ -245,6 +245,38 @@ describe("Agentes de IA (D4)", () => {
     expect(m.calls.find((c) => c.method === "POST")?.body).toEqual({ name: "Bia", preset: "blank" });
   });
 
+  it.each([
+    [false, "no computador abre com o foco no Nome"],
+    [true, "em tela de toque não põe o foco no Nome (não sobe o teclado)"],
+  ])("Novo agente (toque: %s): %s", async (touch) => {
+    // jsdom não tem showModal/close.
+    const proto = HTMLDialogElement.prototype;
+    const original = { showModal: proto.showModal, close: proto.close };
+    proto.showModal = function () {
+      this.setAttribute("open", "");
+    };
+    proto.close = function () {
+      this.removeAttribute("open");
+    };
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: touch && q.includes("coarse"),
+      media: q,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    try {
+      await setup();
+      fireEvent.click(screen.getAllByRole("button", { name: "Novo agente" })[0]);
+      const input = await screen.findByLabelText("Nome do agente");
+      const panel = input.closest('[data-d4-part="dlg-panel"]');
+      await waitFor(() => expect(document.activeElement).toBe(touch ? panel : input));
+    } finally {
+      cleanup();
+      vi.unstubAllGlobals();
+      Object.assign(proto, original);
+    }
+  });
+
   it("clássica: mesma tela de antes, sem peças da D4", async () => {
     m.d4 = false;
     await setup();

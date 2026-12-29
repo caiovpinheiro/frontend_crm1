@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { IconChartBar, IconPlus } from "@tabler/icons-react";
 import { LayoutDashboard } from "lucide-react";
 
 import { ButtonGlass } from "@/components/crm/button-glass";
@@ -25,6 +26,7 @@ import {
   type NegociosCustomCard,
 } from "@/features/dashboard-v2/use-negocios-grid";
 import { LOSS_REASONS_EVENT } from "@/features/dashboard-v2/painel-api";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
 import { SelectSwitch } from "@/components/crm/d4/d4-select-switch";
 
@@ -92,6 +94,7 @@ export function AddDashboardCardDialog({
   onCreate: (card: NegociosCustomCard) => void;
   presetsOnly?: boolean;
 }) {
+  const d4 = useUiD4Active();
   const [mode, setMode] = useState<CatalogMode>("preset");
   const [kind, setKind] = useState<DynamicKind>("event");
   const [presetId, setPresetId] = useState(presets[0]?.id ?? "usage");
@@ -121,9 +124,22 @@ export function AddDashboardCardDialog({
   // O "Uso do sistema" é sempre em barras: o estilo só vale para cards personalizados.
   const showChartType = mode === "dynamic" && kind !== "stage";
 
+  function pickKind(id: DynamicKind) {
+    setKind(id);
+    if (id === "users" && eventType === LOSS_REASONS_EVENT) setEventType("messages_in");
+  }
+
   function reset() {
     setTitle("");
     setChartType(DEFAULT_CARD_CHART_TYPE);
+  }
+
+  /** Nova interface: tocar no gráfico pronto já o coloca no painel (protótipo `add-ready`). */
+  function addPreset(id: string) {
+    if (present.has(id)) return;
+    onAddPreset(id);
+    reset();
+    onOpenChange(false);
   }
 
   function submit() {
@@ -221,6 +237,202 @@ export function AddDashboardCardDialog({
             ? Boolean(fieldId)
             : true;
 
+  const titlePlaceholder =
+    kind === "customField"
+      ? selectedField?.label
+      : kind === "users"
+        ? `Por usuários · ${selectedEvent?.label ?? ""}`
+        : selectedEvent?.label;
+
+  /** Campos do tipo escolhido no Dinâmico: os mesmos nas duas interfaces. */
+  const kindFields = kind === "customField" ? (
+            <>
+              <span className={formLabelClass}>Campo do negócio</span>
+              <SelectSwitch
+                className={formControlClass}
+                d4Label="Campo do negócio"
+                d4ClassName="w-full"
+                value={fieldId}
+                onValueChange={setFieldId}
+                options={[{ value: "", label: "Selecione" }, ...fields.map((f) => ({ value: f.id, label: f.label }))]}
+              />
+              {canSum ? (
+                <>
+                  <span className={`${formLabelClass} mt-4`}>Agregação</span>
+                  <SelectSwitch
+                    className={formControlClass}
+                    d4Label="Agregação"
+                    d4ClassName="w-full"
+                    value={agg}
+                    onValueChange={(v) => setAgg(v as "count" | "sum")}
+                    options={[
+                      { value: "count", label: "Contagem" },
+                      { value: "sum", label: "Soma" },
+                    ]}
+                  />
+                </>
+              ) : null}
+            </>
+          ) : kind === "stage" || kind === "inboundStage" ? (
+            <>
+              <span className={formLabelClass}>Fase</span>
+              {kind === "inboundStage" ? (
+                <p className="mb-2 text-sm text-muted-foreground">
+                  Deals abertos nesta fase com mensagem do cliente ainda sem resposta do consultor, da campanha ou da automação.
+                </p>
+              ) : null}
+              <SelectSwitch
+                className={formControlClass}
+                d4Label="Etapa"
+                d4ClassName="w-full"
+                value={stageId}
+                onValueChange={setStageId}
+                options={[
+                  { value: "", label: "Selecione" },
+                  ...stages.map((s) => ({
+                    value: s.id,
+                    label: `${s.name}${kind === "stage" && present.has(stageWidgetId(s.id)) ? " (já no painel)" : ""}`,
+                  })),
+                ]}
+              />
+            </>
+          ) : kind === "tasks" ? (
+            <>
+              <span className={formLabelClass}>Agrupar por</span>
+              <p className="mb-2 text-sm text-muted-foreground">
+                Tarefas em aberto no período, com o prazo de cada uma.
+              </p>
+              <div className={d4 ? "d4-seg d4-dz-addseg" : "flex gap-2"}>
+                {(
+                  [
+                    ["user", "Usuário"],
+                    ["department", "Departamento"],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setTaskGroup(id)}
+                    aria-pressed={d4 ? taskGroup === id : undefined}
+                    className={d4 ? "d4-seg-item" : pillClass(taskGroup === id)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : kind === "inboundOwners" ? (
+            <p className="mb-2 text-sm text-muted-foreground">
+              Leads deste funil com mensagem do cliente ainda sem resposta do consultor, da campanha ou da automação.
+            </p>
+          ) : (
+            <>
+              <span className={formLabelClass}>{kind === "users" ? "Métrica" : "Evento"}</span>
+              {kind === "users" ? (
+                <p className="mb-2 text-sm text-muted-foreground">
+                  O gráfico é distribuído por usuário.
+                </p>
+              ) : null}
+              <SelectSwitch
+                className={formControlClass}
+                d4Label="Tipo de evento"
+                d4ClassName="w-full"
+                value={eventType}
+                onValueChange={setEventType}
+                options={eventOptions
+                  // Motivo de perda é por motivo, não por usuário.
+                  .filter((o) => kind !== "users" || o.id !== LOSS_REASONS_EVENT)
+                  .map((o) => ({ value: o.id, label: o.label }))}
+              />
+            </>          );
+
+  if (d4) {
+    // Protótipo d4-dash.js `openAdd()`: Prontos | Dinâmico numa faixa; os prontos são uma lista em que
+    // tocar adiciona e o que já está no painel fica desligado.
+    const dynamic = mode === "dynamic" && !presetsOnly;
+    return (
+      <FormDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        title="Adicionar card"
+        description={
+          presetsOnly
+            ? "Insira gráficos prontos no painel."
+            : "Insira gráficos prontos ou crie indicadores dinâmicos por campo, fase ou usuários."
+        }
+        size="md"
+      >
+        {presetsOnly ? null : (
+          <div className="d4-seg d4-dz-addseg" role="group" aria-label="Tipo de card">
+            {MODE_OPTIONS.map(([id, label]) => (
+              <button key={id} type="button" className="d4-seg-item" aria-pressed={mode === id} onClick={() => setMode(id)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+        {!dynamic ? (
+          <>
+            <p className="d4-dz-cat-t" id="d4-dz-cat-t">
+              Gráfico pronto
+            </p>
+            <ul className="d4-dz-cat" aria-labelledby="d4-dz-cat-t">
+              {presets.map((item) => {
+                const already = present.has(item.id);
+                return (
+                  <li key={item.id}>
+                    <button type="button" className="d4-dz-cat-i" disabled={already} onClick={() => addPreset(item.id)}>
+                      <IconChartBar aria-hidden="true" />
+                      <span>{item.label}</span>
+                      {already ? <span>Já no painel</span> : <IconPlus aria-hidden="true" className="d4-dz-cat-plus" />}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        ) : (
+          <div className="d4-dz-dyn">
+            <div>
+              <span className={formLabelClass}>Tipo</span>
+              <SelectSwitch
+                className={formControlClass}
+                d4Label="Tipo"
+                d4ClassName="w-full"
+                value={kind}
+                onValueChange={(v) => pickKind(v as DynamicKind)}
+                options={DYNAMIC_KINDS.map(([value, label]) => ({ value, label }))}
+              />
+            </div>
+            <div>{kindFields}</div>
+            {showChartType ? (
+              <div>
+                <span className={formLabelClass}>Estilo do gráfico</span>
+                <ChartTypePicker value={chartType} onChange={setChartType} />
+              </div>
+            ) : null}
+            {kind !== "stage" ? (
+              <div>
+                <span className={formLabelClass}>Título</span>
+                <InputGlass
+                  className={formControlClass}
+                  aria-label="Título"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder={titlePlaceholder}
+                />
+              </div>
+            ) : null}
+            <button type="button" className="d4-btn d4-btn-primary d4-dz-dyn-go" disabled={!canSubmit} onClick={submit}>
+              <IconPlus aria-hidden="true" />
+              Adicionar card
+            </button>
+          </div>
+        )}
+      </FormDialog>
+    );
+  }
+
   return (
     <FormDialog
       open={open}
@@ -298,10 +510,7 @@ export function AddDashboardCardDialog({
               <button
                 key={id}
                 type="button"
-                onClick={() => {
-                  setKind(id);
-                  if (id === "users" && eventType === LOSS_REASONS_EVENT) setEventType("messages_in");
-                }}
+                onClick={() => pickKind(id)}
                 className={pillClass(kind === id)}
               >
                 {label}
@@ -309,106 +518,7 @@ export function AddDashboardCardDialog({
             ))}
           </div>
 
-          {kind === "customField" ? (
-            <>
-              <span className={formLabelClass}>Campo do negócio</span>
-              <SelectSwitch
-                className={formControlClass}
-                d4Label="Campo do negócio"
-                d4ClassName="w-full"
-                value={fieldId}
-                onValueChange={setFieldId}
-                options={[{ value: "", label: "Selecione" }, ...fields.map((f) => ({ value: f.id, label: f.label }))]}
-              />
-              {canSum ? (
-                <>
-                  <span className={`${formLabelClass} mt-4`}>Agregação</span>
-                  <SelectSwitch
-                    className={formControlClass}
-                    d4Label="Agregação"
-                    d4ClassName="w-full"
-                    value={agg}
-                    onValueChange={(v) => setAgg(v as "count" | "sum")}
-                    options={[
-                      { value: "count", label: "Contagem" },
-                      { value: "sum", label: "Soma" },
-                    ]}
-                  />
-                </>
-              ) : null}
-            </>
-          ) : kind === "stage" || kind === "inboundStage" ? (
-            <>
-              <span className={formLabelClass}>Fase</span>
-              {kind === "inboundStage" ? (
-                <p className="mb-2 text-sm text-muted-foreground">
-                  Deals abertos nesta fase com mensagem do cliente ainda sem resposta do consultor, da campanha ou da automação.
-                </p>
-              ) : null}
-              <SelectSwitch
-                className={formControlClass}
-                d4Label="Etapa"
-                d4ClassName="w-full"
-                value={stageId}
-                onValueChange={setStageId}
-                options={[
-                  { value: "", label: "Selecione" },
-                  ...stages.map((s) => ({
-                    value: s.id,
-                    label: `${s.name}${kind === "stage" && present.has(stageWidgetId(s.id)) ? " (já no painel)" : ""}`,
-                  })),
-                ]}
-              />
-            </>
-          ) : kind === "tasks" ? (
-            <>
-              <span className={formLabelClass}>Agrupar por</span>
-              <p className="mb-2 text-sm text-muted-foreground">
-                Tarefas em aberto no período, com o prazo de cada uma.
-              </p>
-              <div className="flex gap-2">
-                {(
-                  [
-                    ["user", "Usuário"],
-                    ["department", "Departamento"],
-                  ] as const
-                ).map(([id, label]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setTaskGroup(id)}
-                    className={pillClass(taskGroup === id)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </>
-          ) : kind === "inboundOwners" ? (
-            <p className="mb-2 text-sm text-muted-foreground">
-              Leads deste funil com mensagem do cliente ainda sem resposta do consultor, da campanha ou da automação.
-            </p>
-          ) : (
-            <>
-              <span className={formLabelClass}>{kind === "users" ? "Métrica" : "Evento"}</span>
-              {kind === "users" ? (
-                <p className="mb-2 text-sm text-muted-foreground">
-                  O gráfico é distribuído por usuário.
-                </p>
-              ) : null}
-              <SelectSwitch
-                className={formControlClass}
-                d4Label="Tipo de evento"
-                d4ClassName="w-full"
-                value={eventType}
-                onValueChange={setEventType}
-                options={eventOptions
-                  // Motivo de perda é por motivo, não por usuário.
-                  .filter((o) => kind !== "users" || o.id !== LOSS_REASONS_EVENT)
-                  .map((o) => ({ value: o.id, label: o.label }))}
-              />
-            </>
-          )}
+          {kindFields}
         </>
       )}
 
@@ -430,13 +540,7 @@ export function AddDashboardCardDialog({
             className={formControlClass}
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            placeholder={
-              kind === "customField"
-                ? selectedField?.label
-                : kind === "users"
-                  ? `Por usuários · ${selectedEvent?.label ?? ""}`
-                  : selectedEvent?.label
-            }
+            placeholder={titlePlaceholder}
           />
         </>
       ) : null}

@@ -37,6 +37,7 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Select, D4Switch, D4State } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { cn } from "@/lib/utils";
 
@@ -126,7 +127,11 @@ export function ComposeDialogD4({
         open={open}
         onOpenChange={(o) => !o && onClose()}
         title={D4_TITLES[draft.mode]}
-        description={<span className="d4-em-save">Rascunho automático: dado pendente</span>}
+        description={(
+          <span className="d4-em-save">
+            Rascunho automático <D4PendingBadge title="Ainda não dá para guardar rascunho: o que você escrever some se fechar a janela." />
+          </span>
+        )}
         size="2xl"
         busy={c.loading}
         dirty={dirty}
@@ -265,7 +270,11 @@ export function ComposeDialogD4({
         ) : null}
 
         <div className="d4-em-switch">
-          <D4Switch checked={false} disabled title={EMAIL_PENDING} label="Incluir assinatura" description="Assinatura de e-mail: dado pendente no servidor" onCheckedChange={() => undefined} />
+          <D4Switch checked={false} disabled title={EMAIL_PENDING} label={
+              <>
+                Incluir assinatura <D4PendingBadge title="Ainda não dá para cadastrar a assinatura do e-mail." />
+              </>
+            } onCheckedChange={() => undefined} />
         </div>
 
         {c.errors.send || c.attachmentsError ? (
@@ -388,7 +397,7 @@ export function AttachDialogD4({
           })}
         </ul>
       ) : (
-        <p className="d4-em-meta">Nenhum arquivo anexado. Os arquivos desta conversa ainda não vêm do servidor (dado pendente).</p>
+        <p className="d4-em-meta">Nenhum arquivo anexado. Os arquivos desta conversa ainda não aparecem aqui.</p>
       )}
     </FormDialog>
   );

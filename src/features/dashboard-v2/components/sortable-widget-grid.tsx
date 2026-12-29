@@ -48,6 +48,7 @@ import {
   type Layout,
 } from "@/features/dashboard-v2/use-negocios-grid";
 import type { LayoutChangeSource } from "@/features/dashboard-v2/layout-remote-gate";
+import { D4Menu, type D4MenuItem } from "@/components/crm/d4";
 import { cn } from "@/lib/utils";
 
 import "react-grid-layout/css/styles.css";
@@ -216,8 +217,8 @@ export function SortableWidgetGrid({
   onRemove?: (id: string) => void;
   /** Só D4: "Concluir organização" da faixa azul (protótipo `dz-org-help`). */
   onDoneOrganizing?: () => void;
-  /** D4: ações extras (importar/exportar layout) na faixa do modo Organizar. */
-  d4Actions?: React.ReactNode;
+  /** D4: ações extras (importar/exportar layout), no ⋯ da faixa do modo Organizar. */
+  d4Actions?: D4MenuItem[];
 }) {
   const { confirm, dialog: confirmDialog } = useConfirm();
   // Abaixo do desktop não há grid em pixels: grade CSS fluida (ver fluid-grid.ts).
@@ -518,8 +519,11 @@ export function SortableWidgetGrid({
       <>
         {organizing && d4 ? (
           <div className="d4-dz-orghelp" role="note">
+            <GripVertical aria-hidden="true" />
             <p>Use as setas do card para reordenar.</p>
-            {d4Actions}
+            {d4Actions?.length ? (
+              <D4Menu label="Mais ações do painel" menuLabel="Ações do painel" items={d4Actions} align="end" />
+            ) : null}
             {onDoneOrganizing ? (
               <button type="button" className="d4-btn d4-btn-primary" onClick={onDoneOrganizing}>
                 Concluir organização
@@ -537,7 +541,7 @@ export function SortableWidgetGrid({
               <div
                 key={id}
                 data-widget-id={id}
-                className={cn("relative min-w-0", fluidSpanClass(item?.w ?? 12))}
+                className={cn("relative min-w-0", fluidSpanClass(item?.w ?? 12), organizing && d4 && "d4-dz-orgitem")}
               >
                 {render(id)}
                 {organizing ? (
@@ -617,12 +621,22 @@ export function SortableWidgetGrid({
       {organizing && d4 ? (
         <div className="d4-dz-orghelp" role="note">
           <GripVertical aria-hidden="true" />
-          <p>Arraste os cards ou use as setas para reordenar. Puxe o canto inferior direito para redimensionar.</p>
-          <button type="button" className="d4-btn d4-dz-fit" onClick={fitHeightsToContent}>
-            <FoldVertical aria-hidden="true" />
-            <span>Ajustar alturas ao conteúdo</span>
-          </button>
-          {d4Actions}
+          <p title="Puxe o canto inferior direito do card para mudar o tamanho.">
+            Arraste os cards ou use as setas para reordenar.
+          </p>
+          <D4Menu
+            label="Mais ações do painel"
+            menuLabel="Ações do painel"
+            align="end"
+            items={[
+              {
+                label: "Ajustar alturas ao conteúdo",
+                iconNode: <FoldVertical aria-hidden="true" />,
+                onSelect: fitHeightsToContent,
+              },
+              ...(d4Actions ?? []),
+            ]}
+          />
           {onDoneOrganizing ? (
             <button type="button" className="d4-btn d4-btn-primary" onClick={onDoneOrganizing}>
               Concluir organização

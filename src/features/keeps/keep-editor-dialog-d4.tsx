@@ -27,6 +27,7 @@ import {
   IconArchive,
   IconArrowBackUp,
   IconAt,
+  IconBriefcase,
   IconCheck,
   IconCircleCheck,
   IconFile,
@@ -48,6 +49,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4Avatar, D4Select } from "@/components/crm/d4";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { isSafeHref } from "@/lib/safe-href";
@@ -630,6 +632,26 @@ function EditorBody(p: KeepEditorDialogD4Props & { isNew: boolean; dirty: boolea
                 </span>
               );
             })}
+          </div>
+        ) : null}
+
+        {isNew && empty && !list ? (
+          <div className="d4-kn-start">
+            <p>Folha em branco. Comece do jeito que preferir:</p>
+            <div>
+              <button type="button" className="d4-kn-chip" onClick={toggleTaskMode}>
+                <IconListCheck aria-hidden />
+                Lista de tarefas
+              </button>
+              <button type="button" className="d4-kn-chip" disabled title={PENDING_MENTION}>
+                <IconAt aria-hidden />
+                Mencionar alguém <D4PendingBadge title={PENDING_MENTION} />
+              </button>
+              <button type="button" className="d4-kn-chip" disabled title={PENDING_LINK}>
+                <IconBriefcase aria-hidden />
+                Vincular a um negócio <D4PendingBadge title={PENDING_LINK} />
+              </button>
+            </div>
           </div>
         ) : null}
 

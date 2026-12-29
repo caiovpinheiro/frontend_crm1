@@ -85,6 +85,8 @@
 .ui-d4 .d4-btn:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 /* desligado (protótipo `.btn:disabled, .btn[aria-disabled="true"]`) */
 .ui-d4 .d4-btn:disabled, .ui-d4 .d4-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.ui-d4 .d4-btn.d4-btn-field { background: var(--d-field); box-shadow: none; } /* botão comum dentro de cartão: cinza, como o btn-secondary do protótipo */
+.ui-d4 .d4-btn.d4-btn-field:hover { background: var(--ctl-bg-hover); }
 .ui-d4 .d4-btn > svg { width: 16px; height: 16px; flex: none; }
 .ui-d4 .d4-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-btn[data-variant="ghost"] { background: transparent; box-shadow: none; }
@@ -1805,6 +1807,8 @@
   .ui-d4 .d4-dz-head .d4-ph-id > .d4-sr { position: static; width: auto; height: auto; margin: 2px 0 0; overflow: hidden; clip: auto; clip-path: none; color: var(--muted-foreground); font: var(--d-type-body); text-overflow: ellipsis; white-space: nowrap; }
   .ui-d4 .d4-dz-head .d4-ph-id { min-height: 0; }
   .ui-d4 .d4-dz-head .d4-ph-do { order: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px 0 8px; }
+  .ui-d4 .d4-dz-head .d4-ph-do:has(> .d4-dz-org[aria-pressed="true"]) { grid-template-columns: minmax(0, 1fr); }
+  .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org[aria-pressed="true"] { background: var(--d-selected); color: var(--foreground); }
   .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn[data-variant="icon"] { display: none; } /* a lupa global fica no topo do celular */
   .ui-d4 .d4-dz-head .d4-ph-do > .d4-tip-hold:has(> .d4-btn[data-variant="icon"]) { display: none; }
   .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-org, .ui-d4 .d4-dz-head .d4-ph-do > .d4-btn.d4-dz-add { position: static; width: auto; height: 48px; padding: 0 16px; }
@@ -1813,6 +1817,7 @@
   .ui-d4 .d4-dz-head .d4-ph-find { order: 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .ui-d4 .d4-dz-head .d4-ph-search, .ui-d4 .d4-dz-head .d4-ph-search > div, .ui-d4 .d4-dz-head .d4-sfb { display: contents; }
   .ui-d4 .d4-dz-head .d4-ph-find .d4-search { grid-column: 1 / -1; }
+  .ui-d4 .d4-dz-head .d4-ph-find .d4-search > input { font-size: 1rem; }
   .ui-d4 .d4-dz-head .d4-ph-find .d4-fbtn { position: relative; width: auto; padding: 0 16px; }
   .ui-d4 .d4-dz-head .d4-ph-find .d4-fbtn > span:not(.d4-count) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .ui-d4 .d4-dz-head .d4-ph-modes { order: 4; overflow: visible; }
@@ -2018,6 +2023,11 @@
 .ui-d4 .d4-dz-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .ui-d4 .d4-dz-chip { height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: transparent; color: var(--muted-foreground); font: var(--d-type-label); cursor: pointer; }
 .ui-d4 .d4-dz-chip:hover { color: var(--foreground); }
+/* Etiquetas do painel de filtros do Dashboard (dz-opt do protótipo): contorno, sem sombra, 32px */
+.ui-d4 .d4-dz-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.ui-d4 .d4-dz-opts .d4-fp-pill { position: relative; height: 32px; min-height: 32px; padding: 0 12px; border: 1px solid var(--border); background: transparent; box-shadow: none; color: var(--muted-foreground); font: var(--d-type-label); }
+.ui-d4 .d4-dz-opts .d4-fp-pill[aria-pressed="true"] { padding: 0 12px; border-color: transparent; outline: 0; background: var(--d-tile); color: var(--d-tile-fg); font-weight: 600; }
+.ui-d4 .d4-dz-opts .d4-fp-pill:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-dz-chip[aria-pressed="true"] { border-color: transparent; background: var(--d-tile); color: var(--d-tile-fg); font-weight: 600; }
 /* Mapa de calor: o invólucro focável rola; o da grade não. */
 .ui-d4 .d4-dz-heat { min-width: 0; overflow-x: auto; border-radius: 8px; }
@@ -2041,6 +2051,9 @@
 }
 @media (max-width: 760px), (pointer: coarse) {
   .ui-d4 .d4-dz-chip, .ui-d4 .d4-dz-th { min-height: 44px; }
+  /* desenho de 32px, toque de 44px */
+  .ui-d4 .d4-dz-opts { gap: 12px 6px; }
+  .ui-d4 .d4-dz-opts .d4-fp-pill::before { content: ""; position: absolute; inset: -7px -1px; }
 }
 /* ── Dashboard › Atendimentos, parte E: equipe e tabulações (protótipo wDeptHour…wTabLog) ── */
 .ui-d4 .d4-kpi-value[data-text] { white-space: normal; overflow-wrap: anywhere; font: 600 1.0625rem/1.5rem var(--font-sans); letter-spacing: 0; }
@@ -2395,6 +2408,12 @@
 .ui-d4 .d4-tk-link { color: var(--primary-text); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
 .ui-d4 .d4-tk-link:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; border-radius: 4px; }
 .ui-d4 .d4-tk-end { display: flex; align-items: center; gap: 8px; }
+.ui-d4 .d4-tk-type[data-tc] { --d4-tc: var(--tag-azul); background: color-mix(in oklab, var(--d4-tc) 16%, var(--card)); color: var(--foreground); }
+.ui-d4 .d4-tk-type[data-tc="reuniao"] { --d4-tc: var(--tag-magenta); }
+.ui-d4 .d4-tk-type[data-tc="email"] { --d4-tc: var(--tag-ceu); }
+.ui-d4 .d4-tk-type[data-tc="tarefa"] { --d4-tc: var(--tag-ambar); }
+.ui-d4 .d4-tk-type[data-tc="evento"] { --d4-tc: var(--tag-rosa); }
+.ui-d4 .d4-tk-type[data-tc="whatsapp"] { --d4-tc: var(--tag-verde); }
 .ui-d4 .d4-tk-tile { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--d-tile); color: var(--d-tile-fg); }
 .ui-d4 .d4-tk-tile > svg { width: 16px; height: 16px; }
 .ui-d4 .d4-tk-dept { max-width: 120px; overflow: hidden; color: var(--muted-foreground); font: var(--d-type-meta); text-overflow: ellipsis; white-space: nowrap; }
@@ -2575,6 +2594,7 @@
   .ui-d4 .d4-tk-today { height: 44px; }
   .ui-d4 .d4-tk-fopts > .d4-tchip { height: 44px; }
   .ui-d4 .d4-tk-fsearch { height: 44px; }
+  .ui-d4 .d4-tk-fsearch > input { font-size: 1rem; }
 }
 /* Tarefas: alvos de 44px no toque sem mudar o desenho (mesmo recurso da ficha do contato) */
 @media (max-width: 760px), (pointer: coarse) {
@@ -2818,6 +2838,7 @@
 /* Novo agente */
 .ui-d4 .d4-ag-new { display: grid; gap: 16px; }
 .ui-d4 .d4-ag-new input { height: var(--d-control); }
+.ui-d4 .d4-ag-dlg .d4-ag-new input:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 0; }
 .ui-d4 .d4-ag-field { display: grid; gap: 6px; min-width: 0; }
 .ui-d4 .d4-ag-field > p { margin: 0; }
 .ui-d4 .d4-ag-err { color: var(--status-danger-fg); font: var(--d-type-meta); }
@@ -3916,16 +3937,67 @@
 .ui-d4 .d4-dz-orghelp > svg { width: 16px; height: 16px; flex: none; }
 .ui-d4 .d4-dz-orghelp > p { margin: 0; flex: 1 1 0; min-width: 0; }
 .ui-d4 .d4-dz-orghelp > .d4-btn { flex: none; white-space: nowrap; }
-@media (max-width: 1100px) { .ui-d4 .d4-dz-orghelp { flex-wrap: wrap; } .ui-d4 .d4-dz-orghelp > p { flex: 1 1 100%; } }
-.ui-d4 .d4-dz-orghelp > .d4-btn-primary { margin-left: 0; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-dz-orghelp { flex-wrap: wrap; justify-content: flex-end; }
+  .ui-d4 .d4-dz-orghelp > p { flex: 1 1 calc(100% - 24px); }
+  .ui-d4 .d4-dz-orghelp > .d4-btn-primary { min-height: 44px; }
+}
+.ui-d4 .d4-dz-orghelp > .d4-btn-primary { height: 32px; margin-left: 0; padding: 0 12px; font: 500 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 .d4-dz-orgbar { position: absolute; top: 6px; left: 6px; z-index: 20; display: flex; align-items: center; gap: 4px; max-width: calc(100% - 12px); padding: 4px 4px 4px 10px; border-radius: var(--radius-pill); background: var(--card); box-shadow: var(--elev-1); }
 .ui-d4 .d4-dz-orglabel { min-width: 0; margin-right: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--d-type-label); }
-.ui-d4 .d4-dz-orgbtn { display: inline-grid; flex: none; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--muted-foreground); cursor: pointer; }
+.ui-d4 .d4-dz-orgbtn { display: inline-grid; flex: none; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--foreground); cursor: pointer; }
 .ui-d4 .d4-dz-orgbtn:hover:not(:disabled) { background: var(--ctl-bg-hover); color: var(--foreground); }
 .ui-d4 .d4-dz-orgbtn:disabled { opacity: 0.4; cursor: default; }
-.ui-d4 .d4-dz-orgbtn > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-dz-orgbtn > svg { width: 20px; height: 20px; }
+.ui-d4 .d4-dz-orgbtn.dashboard-grid-grip { width: 24px; color: var(--muted-foreground); }
+.ui-d4 .d4-dz-orgbtn.dashboard-grid-grip > svg { width: 16px; height: 16px; }
 @media (pointer: coarse) { .ui-d4 .d4-dz-orgbtn { width: 44px; height: 44px; } }
-.ui-d4 .d4-dz-orgmode [data-grid-measure] { padding-top: 46px; }
+/* contorno tracejado em volta do card (protótipo .dz-page[data-org] .dz-item) no lugar do traço cheio por dentro */
+.ui-d4 .d4-dz-orgmode [data-grid-cell], .ui-d4 .d4-dz-orgitem { outline: 2px dashed color-mix(in oklab, var(--primary) 45%, transparent); outline-offset: 4px; border-radius: var(--radius-card); }
+.ui-d4 .d4-dz-orgmode [data-grid-edit-outline] { display: none; }
+/* o item da grade corta o que passa dele; sem isto o contorno só aparecia nos cantos */
+.ui-d4 .d4-dz-orgmode .react-grid-layout > .react-grid-item { overflow: visible; }
+.ui-d4 .d4-dz-orgmode [data-grid-measure] { padding-top: 48px; }
+.ui-d4 .d4-dz-orgmode .d4-dz-orgbar, .ui-d4 .d4-dz-orgitem > .d4-dz-orgbar { top: 0; left: 0; max-width: 100%; }
+/* celular: a barra tem o lugar dela em cima do card, como no protótipo */
+.ui-d4 .d4-dz-orgitem { padding-top: 48px; }
+@media (pointer: coarse) { .ui-d4 .d4-dz-orgitem { padding-top: 60px; } }
+/* o contorno passa 6px do card: a distância entre os cards e o topo dá o espaço */
+.ui-d4 .d4-dz-orghelp + * { margin-top: 6px; }
+
+/* Atendimentos: verde de "Finalizadas" (protótipo --dz-c3; no escuro, em globals-v2.css) */
+.ui-d4 .d4-dz-main { --d4-dz-c3: oklch(0.697 0.135 172.1); }
+/* celular: Comercial | Corrido na largura toda, como as abas */
+@media (max-width: 760px) {
+  .ui-d4 .d4-dz-head .d4-ph-find > .d4-dz-clock { grid-column: 1 / -1; }
+  .ui-d4 .d4-dz-clock > .d4-dz-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; height: 44px; min-height: 0; padding: 4px; }
+  .ui-d4 .d4-dz-clock > .d4-dz-seg > .d4-seg-item { justify-content: center; width: auto; height: 36px; min-height: 0; }
+}
+
+/* Adicionar card (protótipo openAdd, .dz-cat / .dz-dyn, d4-dash.css 300-304) */
+.ui-d4 .d4-dz-addseg { display: flex; width: 100%; margin-bottom: 16px; background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-dz-cat-t { margin: 0 0 8px; color: var(--muted-foreground); font: var(--d-type-label); }
+.ui-d4 .d4-dz-cat { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ui-d4 .d4-dz-cat-i { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 12px; background: transparent; color: var(--foreground); font: var(--d-type-body); text-align: left; cursor: pointer; }
+.ui-d4 .d4-dz-cat-i > svg { flex: none; width: 20px; height: 20px; }
+.ui-d4 .d4-dz-cat-i > svg.d4-dz-cat-plus { width: 16px; height: 16px; }
+.ui-d4 .d4-dz-cat-i > span:first-of-type { flex: 1; min-width: 0; }
+.ui-d4 .d4-dz-cat-i:hover:not(:disabled) { background: var(--d-field); }
+.ui-d4 .d4-dz-cat-i:disabled { color: var(--muted-foreground); cursor: default; }
+.ui-d4 .d4-dz-cat-i:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
+.ui-d4 .d4-dz-dyn { display: grid; gap: 16px; }
+.ui-d4 .d4-dz-dyn .d4-dz-addseg { margin-bottom: 0; }
+.ui-d4 .d4-dz-dyn .d4-dz-chip { display: inline-flex; align-items: center; gap: 6px; height: 36px; }
+.ui-d4 .d4-dz-dyn .d4-dz-chip > svg { width: 16px; height: 16px; }
+.ui-d4 .d4-dz-chip[aria-checked="true"] { border-color: transparent; background: var(--d-tile); color: var(--d-tile-fg); font-weight: 600; }
+.ui-d4 .d4-dz-dyn-go { justify-self: start; }
+.ui-d4 .d4-dz-dyn-go:disabled { opacity: 0.5; }
+@media (max-width: 760px) { .ui-d4 .d4-dz-dyn-go { justify-self: stretch; min-height: 48px; } }
+
+/* Dashboard: a área que rola vai até as bordas da tela, para não cortar a sombra e o contorno dos cards */
+.ui-d4 .d4-dz-main > .d4-dz-scroller { margin-inline: -12px -24px; padding-inline: 12px 24px; }
+.ui-d4 .d4-dz-flow > div > [data-grid-cell] { overflow: visible; }
+@media (max-width: 767px) { .ui-d4 .d4-dz-main > .d4-dz-scroller { margin-inline: -16px; padding-inline: 16px; } }
 
 /* Atendimentos · mapa de calor por hora (protótipo .dz-heat / .dz-scale, d4-dash.css 188-205) */
 .ui-d4 .d4-dz-hm-grid { display: grid; gap: 3px; min-width: 520px; align-items: center; }
@@ -3940,7 +4012,7 @@
 .ui-d4 .d4-dz-hm-scale > span:last-child { margin-left: 4px; }
 
 /* Funil: dado que a API ainda não devolveu (saíram, enviados no período) */
-.ui-d4 .d4-fn-out[data-pending], .ui-d4 .d4-meta[data-pending] { color: var(--muted-foreground); font-style: italic; }
+.ui-d4 .d4-fn-out[data-pending], .ui-d4 .d4-meta[data-pending] { color: var(--muted-foreground); }
 
 /* Funil: as colunas ocupam a altura do card (sem faixa vazia embaixo quando a célula é mais alta que o conteúdo) */
 .ui-d4 .d4-fn { flex: 1 1 auto; min-height: 0; }

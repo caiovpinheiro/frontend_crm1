@@ -66,6 +66,8 @@
 .ui-d4 .d4-dist-qmain { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ui-d4 .d4-dist-qmain > p { margin: 0; }
 .ui-d4 .d4-dist-qtitle { overflow-wrap: anywhere; }
+.ui-d4 .d4-dist-qend { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.ui-d4 .d4-dist-qacts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .ui-d4 .d4-dist-qmeta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 
 /* Carga da equipe */
@@ -75,7 +77,7 @@
 .ui-d4 .d4-dist-gt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 4px; }
 .ui-d4 .d4-dist-ld { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(88px, 130px) auto auto; align-items: center; gap: 4px 12px; min-height: 52px; padding: 4px 0; }
 .ui-d4 .d4-dist-ldn { display: flex; flex-direction: column; min-width: 0; }
-.ui-d4 .d4-dist-ldn > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.ui-d4 .d4-dist-ldn > strong { overflow-wrap: anywhere; font-weight: 600; }
 .ui-d4 .d4-dist-ldq { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .ui-d4 .d4-dist-ldq > .d4-progress { flex: 1; min-width: 40px; }
 .ui-d4 .d4-dist-lds { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
@@ -235,6 +237,8 @@
 .ui-d4 .d4-dist-pick { display: flex; flex-direction: column; gap: 4px; max-height: 50vh; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
 .ui-d4 .d4-dist-pickr { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 8px; border-radius: 12px; cursor: pointer; }
 .ui-d4 .d4-dist-pickr:hover { background: var(--d-field); }
+.ui-d4 .d4-dist-pickr > .d4-badge { margin-left: auto; }
+.ui-d4 .d4-dist-pickr .d4-dist-radio { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
 .ui-d4 .d4-dist-pickr .d4-check { width: 20px; height: 20px; margin: 0; accent-color: var(--primary); }
 
 @media (max-width: 1100px) {
@@ -278,7 +282,9 @@
   .ui-d4 .d4-dist-tools .d4-ag-search, .ui-d4 .d4-dist-tools .d4-lp-select { flex: 1 1 100%; height: 44px; }
   .ui-d4 .d4-dist-pres { flex: 1 1 100%; }
   .ui-d4 .d4-dist-qi { grid-template-columns: auto minmax(0, 1fr); }
-  .ui-d4 .d4-dist-qi > .d4-badge { grid-column: 2; justify-self: start; }
+  .ui-d4 .d4-dist-qend { grid-column: 2; align-items: flex-start; }
+  .ui-d4 .d4-dist-qacts { justify-content: flex-start; margin-top: 4px; }
+  .ui-d4 .d4-dist-qacts > .d4-btn { min-height: 44px; }
   .ui-d4 .d4-dist-feed > li { grid-template-columns: 28px minmax(0, 1fr); }
   .ui-d4 .d4-dist-feed > li > time { grid-column: 2; grid-row: 2; }
   .ui-d4 .d4-dist-fic { grid-row: 1; }
@@ -336,6 +342,8 @@
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: var(--d-control); padding: 0 20px; border: 0; border-radius: var(--radius-pill); background: var(--d-field); color: var(--foreground); font: 600 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button:hover { background: var(--d-field-hover); }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button[type="submit"] { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button[data-d4-variant="primary"] { background: var(--primary); color: var(--primary-foreground); }
+.ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button[data-d4-variant="primary"]:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 90%, var(--foreground)); }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button[disabled] { opacity: 0.5; cursor: not-allowed; }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-foot"] > button:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: 2px; }
 .ui-d4 .d4-dist-on [data-d4-part="dlg-panel"] [role="switch"] { min-width: 44px; }
@@ -348,4 +356,10 @@
   .ui-d4 .d4-dist-page .d4-callout > .d4-btn { flex: 1 1 100%; min-height: 44px; margin-left: 0; }
   .ui-d4 .d4-dist-tools .d4-lp-select { flex: 1 1 calc(50% - 6px); min-width: 0; }
   .ui-d4 .d4-dist-viewbar .d4-seg { height: 44px; }
+}
+
+/* Simular: Departamento, Perfil e Dono (o protótipo põe os três lado a lado) */
+.ui-d4 .d4-dist-sim-f { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 760px) {
+  .ui-d4 .d4-dist-sim-f { grid-template-columns: minmax(0, 1fr); }
 }
