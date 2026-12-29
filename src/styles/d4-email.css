@@ -210,6 +210,7 @@
 .ui-d4 .d4-em-ib:disabled { opacity: 0.45; cursor: not-allowed; }
 
 @media (max-width: 760px) {
+  .ui-d4 .d4-em-dlg { width: 100%; max-width: none; }
   .ui-d4 .d4-em-form { grid-template-columns: 52px minmax(0, 1fr); }
   .ui-d4 .d4-em-torow { flex-wrap: wrap; }
   .ui-d4 .d4-em-ghost, .ui-d4 .d4-em-sm { height: 36px; }

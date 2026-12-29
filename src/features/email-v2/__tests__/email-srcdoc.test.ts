@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildEmailSrcDoc,
   decodeIfQuotedPrintable,
+  emailHasOwnColors,
   EMAIL_FRAME_CSP,
   EMAIL_FRAME_CSP_META,
   sanitizeEmailHtml,
@@ -69,5 +70,21 @@ describe("decodeIfQuotedPrintable", () => {
 
   it("cai para windows-1252 quando não é UTF-8 válido", () => {
     expect(decodeIfQuotedPrintable("=E7=E3=FA")).toBe("çãú");
+  });
+});
+
+describe("e-mail no escuro (nova interface)", () => {
+  it("só entra cor escura quando pedido, e a proteção continua", () => {
+    expect(buildEmailSrcDoc("<p>oi</p>")).not.toContain("color-scheme: dark");
+    const doc = buildEmailSrcDoc("<p>oi</p>", { dark: true });
+    expect(doc).toContain("color-scheme: dark");
+    expect(doc).toContain(EMAIL_FRAME_CSP_META);
+  });
+
+  it("reconhece e-mail com cor própria (esse fica no papel branco)", () => {
+    expect(emailHasOwnColors('<p style="margin:0;color:#333">oi</p>')).toBe(true);
+    expect(emailHasOwnColors('<td bgcolor="#fff">oi</td>')).toBe(true);
+    expect(emailHasOwnColors("<style>p{margin:0}</style>")).toBe(true);
+    expect(emailHasOwnColors("<p>oi, qual a cor: azul?</p>")).toBe(false);
   });
 });
