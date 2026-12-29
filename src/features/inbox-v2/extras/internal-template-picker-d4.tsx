@@ -10,7 +10,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
-import { IconBolt, IconPencil, IconPlus, IconSearch, IconTemplate } from "@tabler/icons-react";
+import { IconBolt, IconPencil, IconPlus, IconSearch, IconStar, IconStarFilled, IconTemplate } from "@tabler/icons-react";
 
 import { D4State } from "@/components/crm/d4/d4-state";
 import { InboxPickerDialogD4, InboxPickerSearchD4, InboxPickerStateD4 } from "./inbox-picker-d4";
@@ -53,6 +53,8 @@ export function D4QrItem({
   keepFocus,
   disabled,
   busy,
+  favorite,
+  onToggleFavorite,
   editHref,
   editHint,
   onEditNavigate,
@@ -68,6 +70,9 @@ export function D4QrItem({
   keepFocus?: boolean;
   disabled?: boolean;
   busy?: boolean;
+  /** Estrela de favorito do menu "/"; sem `onToggleFavorite` ela não aparece. */
+  favorite?: boolean;
+  onToggleFavorite?: () => void;
   /** Sem endereço, o lápis fica desligado com `editHint`. */
   editHref?: string;
   editHint?: string;
@@ -90,6 +95,20 @@ export function D4QrItem({
         </span>
         <span className="d4-qr-body">{body}</span>
       </button>
+      {onToggleFavorite ? (
+        <button
+          type="button"
+          className="d4-qr-edit d4-qr-fav"
+          tabIndex={-1}
+          aria-pressed={Boolean(favorite)}
+          aria-label={favorite ? `Remover ${title} dos favoritos` : `Adicionar ${title} aos favoritos`}
+          title={favorite ? "Remover dos favoritos" : "Favoritar"}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={onToggleFavorite}
+        >
+          {favorite ? <IconStarFilled aria-hidden /> : <IconStar aria-hidden />}
+        </button>
+      ) : null}
       {editHref ? (
         <Link href={editHref} className="d4-qr-edit" aria-label={`Editar ${shortcut}`} onClick={onEditNavigate}>
           <IconPencil aria-hidden />
@@ -119,7 +138,7 @@ export function D4QrGroup({
     <li className="d4-qr-group" role="group" aria-label={label}>
       <p className="d4-qr-group-h" aria-hidden>
         <span>{label}</span>
-        {typeof count === "number" ? <span className="d4-count">{count}</span> : null}
+        {typeof count === "number" ? <span className="d4-count" data-d4-quiet>{count}</span> : null}
         {hint ? <span className="d4-qr-group-hint">{hint}</span> : null}
       </p>
       <ul role="presentation">{children}</ul>

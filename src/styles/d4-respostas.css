@@ -52,3 +52,6 @@
   .ui-d4 .d4-qr-btn[data-d4-qr="ghost"], .ui-d4 .d4-qr-btn[data-d4-qr="secondary"] { width: 100%; height: var(--d-control-cta); }
   .ui-d4 .d4-qr-btn[data-d4-qr="sm"] { min-height: 44px; }
 }
+
+/* Estrela do menu "/": cheia e âmbar no favorito. */
+.ui-d4 .d4-qr-fav[aria-pressed="true"] { color: var(--warning); }
