@@ -898,7 +898,9 @@ export function FilterModalThreeCol({
           <QuickFiltersList draft={draft} onApply={applyWhole} orientation="stack">
             {onSortKeyChange ? (
               <section className="d4-f2-card" data-on={sortKey !== "default" ? "true" : undefined}>
-                <h3 className="d4-f2-label">Ordenar</h3>
+                <div className="d4-f2-card-h">
+                  <h3 className="d4-f2-label">Ordenar</h3>
+                </div>
                 <D4Select
                   aria-label="Ordenar"
                   options={SORT_OPTIONS.map((opt) => ({ value: opt.key, label: opt.label }))}
