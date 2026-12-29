@@ -418,17 +418,17 @@ function ContactMoreMenu({
                 }}
               >
                 <IconUsersGroup aria-hidden />
-                <span className="d4-menu-txt">
+                <span className="d4-menu-t">
                   <span>Mesclar com duplicata…</span>
-                  <span className="d4-meta">Comparar campo a campo com um registro repetido</span>
+                  <span className="d4-menu-d">Comparar campo a campo com um registro repetido</span>
                 </span>
               </button>
               <D4Tip label="Dado pendente: ainda não dá para arquivar contatos." side="left">
-                <button type="button" role="menuitem" className="d4-menu-item" aria-disabled="true">
+                <button type="button" role="menuitem" className="d4-menu-item d4-ct-off" aria-disabled="true">
                   <IconArchive aria-hidden />
-                  <span className="d4-menu-txt">
-                    <span>Arquivar</span>
-                    <span className="d4-meta">Dado pendente: sai da lista; dá para desfazer</span>
+                  <span className="d4-menu-t">
+                    <span className="d4-ct-offt">Arquivar <D4PendingBadge title="Ainda não dá para arquivar contatos." /></span>
+                    <span className="d4-menu-d">Sai da lista; dá para desfazer</span>
                   </span>
                 </button>
               </D4Tip>
