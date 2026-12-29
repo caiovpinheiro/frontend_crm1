@@ -428,3 +428,5 @@
 .ui-d4 .d4-cj-apicard .d4-stbl tbody tr[data-d4-off] .d4-scell .d4-scell-t { opacity: 1; }
 /* Aviso dentro de janela (Chave criada): corpo de 14px/20px como o .callout-text do protótipo, não os 16px da janela. */
 .ui-d4 .d4-cj-form .d4-callout { font: var(--d-type-body); }
+/* Convidar: "Papel" com a letra de "Equipe" ao lado (o campo de papel não é um <label>). */
+.ui-d4 .d4-sfld > .d4-cj-lbl { color: var(--foreground); font: var(--d-type-label); }

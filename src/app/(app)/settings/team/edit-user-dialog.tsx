@@ -55,7 +55,7 @@ export function EditUserDialog({
   roleOptions: RoleOption[];
   roleId?: string;
   onOpenChange: (open: boolean) => void;
-  /** Nova interface: o que saiu da linha da tabela (ex.: telefonia), depois da Função. */
+  /** Nova interface: o que saiu da linha da tabela (ex.: telefonia), depois do papel. */
   extra?: React.ReactNode;
 }) {
   const qc = useQueryClient();
@@ -135,7 +135,7 @@ export function EditUserDialog({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ roleId: editRoleId }),
         });
-        if (!roleRes.ok) await parseJsonError(roleRes, "Erro ao atualizar função.");
+        if (!roleRes.ok) await parseJsonError(roleRes, d4 ? "Erro ao atualizar papel." : "Erro ao atualizar função.");
       }
     },
     onSuccess: async () => {
@@ -340,11 +340,11 @@ export function EditUserDialog({
           </div>
 
           <div className="grid gap-1.5">
-            <span className="text-sm font-medium">Função</span>
+            <span className="text-sm font-medium">{d4 ? "Papel" : "Função"}</span>
             <DropdownGlass
               options={roleOptions}
               value={editRoleId}
-              placeholder="Definir função"
+              placeholder={d4 ? "Definir papel" : "Definir função"}
               onValueChange={(next) => setEditRoleId(next)}
               matchTriggerWidth
               triggerClassName="w-full"

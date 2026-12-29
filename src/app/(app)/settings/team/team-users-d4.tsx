@@ -288,7 +288,7 @@ export function TeamUsersD4({
                           menuLabel={`Ações de ${u.name}`}
                           align="end"
                           items={[
-                            { label: "Editar, função e telefonia", icon: IconPencil, onSelect: () => onEdit(u.id) },
+                            { label: "Editar, papel e telefonia", icon: IconPencil, onSelect: () => onEdit(u.id) },
                             { label: "Trocar senha", icon: IconKey, onSelect: () => onPassword(u.id) },
                             {
                               label: "Excluir usuário",
