@@ -16,13 +16,15 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Badge, D4Callout, D4Menu, D4SettingsCard, D4State, type D4MenuItem } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { formatPhoneText } from "@/components/crm/d4/d4-field-format";
 import type { ApiChannel } from "@/components/channels/types";
 
 /** Fatos do cartão do protótipo que a lista de canais da API ainda não traz. */
 const PENDING_FACTS: { label: string; why: string }[] = [
   { label: "Conversas abertas", why: "a lista de canais não traz a contagem de conversas abertas por canal." },
-  { label: "Equipe padrão", why: "o canal ainda não tem equipe padrão no backend." },
-  { label: "Saudação automática", why: "o canal ainda não tem saudação automática no backend." },
+  { label: "Equipe padrão", why: "o Bwipo ainda não guarda uma equipe padrão por canal." },
+  { label: "Saudação automática", why: "o Bwipo ainda não guarda uma saudação por canal." },
 ];
 
 /** Cor do ícone por canal (d4-pieces.css `[data-d4-channel]`, como o `data-channel` do protótipo). */
@@ -212,7 +214,7 @@ export function ChannelsCardsD4({
                     <h3 className="d4-cj-ch-name">{ch.name}</h3>
                     <p className="d4-meta">
                       {type}
-                      {ch.phoneNumber ? ` · ${ch.phoneNumber}` : ""}
+                      {ch.phoneNumber ? ` · ${formatPhoneText(ch.phoneNumber) ?? ch.phoneNumber}` : ""}
                     </p>
                   </div>
                   <D4Badge
@@ -236,8 +238,8 @@ export function ChannelsCardsD4({
                     {PENDING_FACTS.map((f) => (
                       <div key={f.label}>
                         <dt>{f.label}</dt>
-                        <dd className="d4-cj-ch-pend" title={`Dado pendente: ${f.why}`}>
-                          Dado pendente
+                        <dd>
+                          <D4PendingBadge title={`Dado pendente: ${f.why}`} />
                         </dd>
                       </div>
                     ))}

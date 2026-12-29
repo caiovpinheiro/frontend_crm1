@@ -17,6 +17,7 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Avatar, D4Badge, D4Menu, D4SettingsCard, D4SortTh, D4State } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4SelectHint, useD4SelectMode } from "../_components/d4-select-mode";
 
@@ -34,7 +35,7 @@ export type TeamUserD4 = {
 
 const PENDING_TEAM = "a lista de usuários não traz a equipe (departamento) de cada pessoa.";
 const PENDING_LAST = "a lista de usuários ainda não traz o último acesso.";
-const PENDING_INVITES = "a API ainda não lista os convites pendentes, nem reenvia um convite.";
+const PENDING_INVITES = "o Bwipo ainda não lista os convites pendentes, nem reenvia um convite.";
 
 /** "Dado pendente" quando a API não manda presença nem último acesso; "—" só para quem nunca entrou. */
 function lastAccess(u: TeamUserD4): string | null {
@@ -48,7 +49,7 @@ function lastAccess(u: TeamUserD4): string | null {
 /**
  * Usuários e equipes na nova interface (protótipo d4-b.js `usersHtml`): a
  * tabela Usuário (com presença) · Papel · Equipe · Status · Último acesso · ⋯,
- * a linha dos convites pendentes e o rodapé. Função e telefonia ficam na
+ * a linha dos convites pendentes e o rodapé. Papel de Permissões e telefonia ficam na
  * janela de editar; senha e excluir, no ⋯. O que a API não traz aparece como
  * "Dado pendente". Não busca nem grava nada: a tela passa os dados e os handlers.
  */
@@ -262,9 +263,7 @@ export function TeamUsersD4({
                       <D4Badge tone={isAdminUser(u.id) ? "info" : "neutral"}>{roleLabel(u.id)}</D4Badge>
                     </td>
                     <td className="d4-cj-hide-sm" data-label="Equipe">
-                      <span className="d4-cj-pend" title={`Dado pendente: ${PENDING_TEAM}`}>
-                        Dado pendente
-                      </span>
+                      <D4PendingBadge title={`Dado pendente: ${PENDING_TEAM}`} />
                     </td>
                     <td data-label="Status">
                       <D4Badge tone="success" icon={<IconCheck aria-hidden />}>
@@ -273,9 +272,7 @@ export function TeamUsersD4({
                     </td>
                     <td className="d4-cj-hide-md" data-label="Último acesso">
                       {lastAccess(u) === null ? (
-                        <span className="d4-cj-pend" title={`Dado pendente: ${PENDING_LAST}`}>
-                          Dado pendente
-                        </span>
+                        <D4PendingBadge title={`Dado pendente: ${PENDING_LAST}`} />
                       ) : (
                         <span className="d4-meta d4-num">{lastAccess(u)}</span>
                       )}

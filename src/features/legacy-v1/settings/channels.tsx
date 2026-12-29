@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { D4Badge, type D4Tone } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4CfgAffected } from "@/components/crm/d4/d4-config-j2";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { ChannelsCardsD4 } from "./channels-d4";
@@ -164,8 +165,8 @@ function ChannelDetailsD4({ channel }: { channel: ApiChannel }) {
         {created ? (
           <dd className="d4-num">{created}</dd>
         ) : (
-          <dd className="d4-cj-pend" title="Dado pendente: a API não informa a data de criação deste canal.">
-            Dado pendente
+          <dd>
+            <D4PendingBadge title="Dado pendente: a data de criação deste canal não foi informada." />
           </dd>
         )}
       </div>

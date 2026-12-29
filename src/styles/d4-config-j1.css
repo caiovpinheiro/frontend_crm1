@@ -122,7 +122,6 @@
 .ui-d4 .d4-cj-ch-facts > div { display: grid; gap: 2px; min-width: 0; }
 .ui-d4 .d4-cj-ch-facts dt { color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-cj-ch-facts dd { margin: 0; color: var(--foreground); font: var(--d-type-label); overflow-wrap: anywhere; }
-.ui-d4 .d4-cj-ch-facts .d4-cj-ch-pend { color: var(--muted-foreground); font-weight: 400; cursor: help; }
 .ui-d4 .d4-cj-ch-warn { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--status-danger-soft); color: var(--foreground); font: var(--d-type-body); }
 .ui-d4 .d4-cj-ch-warn > svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--status-danger-fg); }
 .ui-d4 .d4-cj-ch-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; }
@@ -299,7 +298,6 @@
 .ui-d4 .d4-cj-depdlg .border { border-color: transparent; }
 .ui-d4 .d4-cj-depdlg [class~="bg-[var(--glass-bg-overlay)]"] { background: var(--d-field); }
 .ui-d4 .d4-cj-depdlg label.uppercase { color: var(--foreground); font: var(--d-type-label); letter-spacing: normal; text-transform: none; }
-.ui-d4 .d4-cj-chdet dd.d4-cj-pend { color: var(--muted-foreground); font: var(--d-type-meta); }
 /* Adicionar canal no celular: rodapé empilhado na largura toda (os botões ficam num grupo interno). */
 @media (max-width: 760px) {
   .ui-d4 .d4-cj-chfoot { flex-direction: column-reverse; align-items: stretch; }
@@ -436,3 +434,7 @@
   .ui-d4 [data-d4-part="sbody"] .d4-sopt:not(.d4-s1-opts > .d4-sopt) .d4-sw::after { width: 26px; height: 26px; }
   .ui-d4 [data-d4-part="sbody"] .d4-sopt:not(.d4-s1-opts > .d4-sopt) .d4-sw[aria-checked="true"]::after { transform: translateX(20px); }
 }
+/* Menu: item desligado apagado, com o selo "Dado pendente" legível. */
+.ui-d4 .d4-setnav .d4-setnav-a[aria-disabled="true"] { opacity: 1; }
+.ui-d4 .d4-setnav .d4-setnav-a[aria-disabled="true"] > .d4-setnav-ic, .ui-d4 .d4-setnav .d4-setnav-a[aria-disabled="true"] > .d4-setnav-t { opacity: 0.5; }
+.ui-d4 .d4-setnav-a > .d4-cj-navpend { flex: none; }
