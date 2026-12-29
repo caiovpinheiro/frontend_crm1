@@ -205,33 +205,15 @@ describe("ReportsD4", () => {
     const ok = screen.getByRole("button", { name: "Exportar CSV" });
     expect(ok.getAttribute("aria-disabled")).toBeNull();
     fireEvent.click(ok);
-    // Abre a janela do protótipo; só baixa ao confirmar.
-    expect(onExport).not.toHaveBeenCalled();
-    fireEvent.click(within(document.querySelector("dialog")!).getByText("Exportar CSV"));
     expect(onExport).toHaveBeenCalledTimes(1);
     expect(document.querySelector("dialog")).toBeNull();
   });
 
-  it("Exportar: o que o CRM ainda não escolhe fica desligado, com selo; Cancelar não baixa", () => {
+  it("Exportar numa aba com arquivo próprio baixa o dela no primeiro clique", () => {
     const onExportTab = vi.fn();
     render(<Page initialTab="vendas" onExportTab={onExportTab} canExportTab={() => true} />);
     fireEvent.click(screen.getByRole("button", { name: "Exportar CSV" }));
-    const dialog = document.querySelector("dialog")!;
-    expect(within(dialog).getByText("Exportar relatório de Vendas")).toBeTruthy();
-    const boxes = Array.from(dialog.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
-    expect(boxes.map((b) => [b.checked, b.disabled])).toEqual([
-      [false, true],
-      [true, true],
-      [true, true],
-      [true, true],
-    ]);
-    // Tabelas, Indicadores (fora do arquivo) e Separador.
-    expect(within(dialog).getAllByText("Dado pendente")).toHaveLength(3);
-    fireEvent.click(within(dialog).getByText("Cancelar"));
-    expect(onExportTab).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole("button", { name: "Exportar CSV" }));
-    fireEvent.click(within(document.querySelector("dialog")!).getByText("Exportar CSV"));
+    expect(document.querySelector("dialog")).toBeNull();
     expect(onExportTab).toHaveBeenCalledTimes(1);
     expect(onExportTab).toHaveBeenCalledWith("vendas");
     expect(onExport).not.toHaveBeenCalled();

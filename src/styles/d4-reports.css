@@ -300,11 +300,3 @@
 .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-card-head { align-items: center; }
 .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-card-head > div:not(.d4-k1-card-act) { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
 .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-card-head > div > .d4-rp-meta { margin: 0; text-align: right; }
-
-/* Exportar relatório (protótipo d4-m2.js openExport) */
-.ui-d4 .d4-rp-ex { display: grid; gap: 16px; }
-.ui-d4 .d4-rp-ex > fieldset { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.ui-d4 .d4-rp-ex legend { margin-bottom: 8px; padding: 0; color: var(--foreground); font: var(--d-type-label); }
-.ui-d4 .d4-rp-ex fieldset > label { display: flex; align-items: center; gap: 12px; cursor: not-allowed; font: var(--d-type-body); }
-.ui-d4 .d4-rp-ex fieldset > label > input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--primary); }
-@media (max-width: 760px) { .ui-d4 .d4-rp-ex fieldset > label { min-height: 44px; } .ui-d4 .d4-rp-ex > fieldset { gap: 0; } }
