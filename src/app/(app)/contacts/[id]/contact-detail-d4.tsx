@@ -77,6 +77,7 @@ import { rewriteNumericPath } from "@/lib/public-path";
 import type { ActivityKind } from "@/lib/activities-data";
 
 import { ConfirmDeleteDialog, ContactFormDialog, DuplicatesSheet } from "../client-page";
+import { formatPhoneDisplay } from "@/lib/phone";
 import { useCan } from "@/hooks/use-my-permissions";
 import { lifecycleLabel } from "./lifecycle";
 
@@ -530,7 +531,7 @@ function DataCard({ contact: c, stage }: { contact: ContactDetailDto; stage: str
         <Field icon={IconPhone} label="Telefone">
           {c.phone ? (
             <span className="d4-ct-val">
-              <span className="d4-ct-num">{c.phone}</span>
+              <span className="d4-ct-num">{formatPhoneDisplay(c.phone) || c.phone}</span>
               <CopyButton value={c.phone} label="Telefone" />
             </span>
           ) : (
