@@ -56,6 +56,8 @@ export type ConfirmDialogD4Props = {
   model2?: boolean;
   /** Ícone de contexto do modelo 2 (padrão: lixeira). Ex.: sair, escudo. */
   icon?: React.ReactNode;
+  /** Modelo 2 com o X "Fechar" no canto (protótipo "Excluir o segmento?"). */
+  closeButton?: boolean;
   /** Conteúdo extra entre a lista de consequências e o texto a digitar. */
   extra?: React.ReactNode;
   /** Botão extra no rodapé, entre Cancelar e Confirmar (ex.: "Arquivar"). */
@@ -110,6 +112,7 @@ function ConfirmBody({
   listed,
   icon,
   extra,
+  closeButton,
   footerExtra,
   tone,
   listLabel = "O que acontece ao confirmar",
@@ -149,7 +152,7 @@ function ConfirmBody({
         )}
       </DialogHeader>
 
-      {listed ? null : (
+      {listed && !closeButton ? null : (
         // Modelo 1: X do protótipo. Fecha como Cancelar; travado enquanto a ação roda (busy).
         <DialogClose />
       )}

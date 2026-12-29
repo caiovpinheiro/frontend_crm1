@@ -186,6 +186,7 @@ export function SegmentsD4(p: SegmentsD4Props) {
       confirmLabel: "Excluir segmento",
       pendingLabel: "Excluindo…",
       destructive: true,
+      closeButton: true,
       action: async () => {
         const r = await p.onDelete(seg.id);
         setSel(null);
