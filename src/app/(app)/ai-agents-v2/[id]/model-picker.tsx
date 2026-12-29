@@ -149,7 +149,7 @@ export function ModelPicker({
     const price = !selected
       ? ""
       : priced
-        ? `US$ ${formatPrice(selected.inputPer1M)} por milhão de tokens de entrada · US$ ${formatPrice(selected.outputPer1M)} de saída (${priceSourceLabel(selected)}).`
+        ? `US$ ${formatPrice(selected.inputPer1M, true)} por milhão de tokens de entrada · US$ ${formatPrice(selected.outputPer1M, true)} de saída (${priceSourceLabel(selected)}).`
         : selected.priceSource === "unknown"
           ? "Preço desconhecido."
           : "";
@@ -176,7 +176,7 @@ export function ModelPicker({
           />
         </FieldD4>
         {selected?.missing ? <p className="d4-ag-warn">O provedor não listou este modelo na última atualização. Ele pode ter sido aposentado ou a chave não tem acesso.</p> : null}
-        {notice ? <p className="d4-ag-warn">{notice}</p> : null}
+        {notice ? <p className="d4-ag-warn">{modelCostNotice(selected, true)}</p> : null}
         <div className="d4-ag-line">
           <p className="d4-ag-hint">{catalog.isLoading ? "Carregando…" : `${models.length} modelos na lista. ${lastRefreshLabel(catalog.data?.lastRefresh)}`}</p>
           {canManage ? (
@@ -424,7 +424,7 @@ function ModelMenuD4({
                           <span className="d4-ag-hint">{m.id}</span>
                         </span>
                         <span className="d4-ag-mprice">
-                          <span className="d4-ag-hint">{modelPriceLabel(m) || "—"}</span>
+                          <span className="d4-ag-hint">{modelPriceLabel(m, true) || "—"}</span>
                           {conversationCostLabel(m, usage) ? <span className="d4-ag-hint">{conversationCostLabel(m, usage)}</span> : null}
                         </span>
                       </button>
@@ -519,6 +519,7 @@ function ModelBadges({ m }: { m: CatalogModelOption }) {
 }
 
 function PriceDialog({ model, onClose, onSaved }: { model: CatalogModelOption; onClose: () => void; onSaved: (models: CatalogModelOption[]) => void }) {
+  const d4 = useAgentFormD4();
   const [input, setInput] = React.useState(model.inputPer1M != null ? String(model.inputPer1M) : "");
   const [output, setOutput] = React.useState(model.outputPer1M != null ? String(model.outputPer1M) : "");
   const save = useMutation({
@@ -560,7 +561,7 @@ function PriceDialog({ model, onClose, onSaved }: { model: CatalogModelOption; o
           </div>
           {model.priceSource === "unknown" && (
             <p className="text-xs text-muted-foreground">
-              Hoje a estimativa usa US$ {formatPrice(model.estimateInputPer1M)} / {formatPrice(model.estimateOutputPer1M)} (o mais caro do provedor).
+              Hoje a estimativa usa US$ {formatPrice(model.estimateInputPer1M, d4)} / {formatPrice(model.estimateOutputPer1M, d4)} (o mais caro do provedor).
             </p>
           )}
           <div className="flex justify-end gap-2">

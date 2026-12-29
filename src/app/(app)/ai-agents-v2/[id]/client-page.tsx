@@ -4479,7 +4479,7 @@ function StepMaterials({
               rows={items.map((d) => ({
                 id: d.id,
                 title: d.title,
-                meta: `${formatFileSize(d.sizeBytes)} · enviado em ${formatDate(d.createdAt)}`,
+                meta: `${formatFileSize(d.sizeBytes).replace(".", ",")} · enviado em ${formatDate(d.createdAt)}`,
                 status: d.status,
                 chunks: d.chunkCount ?? 0,
                 error: d.errorMessage,
@@ -9010,8 +9010,8 @@ function SpendingCapCard({
   /** Modelo escolhido: avisa quando o preço é desconhecido ou informado pela organização. */
   model?: CatalogModelOption;
 }) {
-  const costNotice = modelCostNotice(model);
   const d4 = useAgentFormD4();
+  const costNotice = modelCostNotice(model, d4);
   const cap = (getPath(config, "costCap", null) as { maxUsdPerDay?: number; maxUsdPerMonth?: number } | null) ?? null;
   const tokens = Number(getPath(config, "dailyTokenCap", 0) ?? 0);
   const setCap = (key: "maxUsdPerDay" | "maxUsdPerMonth", raw: string) => {

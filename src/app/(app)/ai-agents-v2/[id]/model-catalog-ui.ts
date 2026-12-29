@@ -47,16 +47,17 @@ export type LastRefresh = { at: string; userId: string | null; userName: string 
 
 export const PROVIDER_LABEL: Record<ModelProvider, string> = { openai: "OpenAI", anthropic: "Anthropic" };
 
-export function formatPrice(v?: number | null): string {
+/** `cents`: sempre com centavos ("1,60"), como a nova interface mostra. */
+export function formatPrice(v?: number | null, cents = false): string {
   if (v === undefined || v === null || !Number.isFinite(v)) return "—";
-  return v.toLocaleString("pt-BR", { minimumFractionDigits: v < 1 ? 2 : 0, maximumFractionDigits: 2 });
+  return v.toLocaleString("pt-BR", { minimumFractionDigits: cents || v < 1 ? 2 : 0, maximumFractionDigits: 2 });
 }
 
 /** O que aparece à direita do modelo: preço ou "Preço desconhecido". */
-export function modelPriceLabel(m: CatalogModelOption): string {
+export function modelPriceLabel(m: CatalogModelOption, cents = false): string {
   if (m.priceSource === "unknown" || m.inputPer1M === null || m.outputPer1M === null) return "Preço desconhecido";
   if (m.inputPer1M === undefined) return "";
-  return `US$ ${formatPrice(m.inputPer1M)} / ${formatPrice(m.outputPer1M)}`;
+  return `US$ ${formatPrice(m.inputPer1M, cents)} / ${formatPrice(m.outputPer1M, cents)}`;
 }
 
 /** De onde vem o preço, para a dica e o subtítulo. */
@@ -72,10 +73,10 @@ export function priceSourceLabel(m: CatalogModelOption): string {
 }
 
 /** Aviso sobre o custo do modelo escolhido; vazio quando o preço é o oficial ou o de tabela. */
-export function modelCostNotice(m: CatalogModelOption | undefined): string {
+export function modelCostNotice(m: CatalogModelOption | undefined, cents = false): string {
   if (!m) return "";
   if (m.priceSource === "unknown") {
-    return `Preço desconhecido: a estimativa de gasto e o limite usam US$ ${formatPrice(m.estimateInputPer1M)} / ${formatPrice(m.estimateOutputPer1M)} por 1 milhão de tokens (o mais caro do provedor na lista): a página oficial de preços não lista este modelo. O admin pode preencher o preço. O limite corta antes, nunca depois.`;
+    return `Preço desconhecido: a estimativa de gasto e o limite usam US$ ${formatPrice(m.estimateInputPer1M, cents)} / ${formatPrice(m.estimateOutputPer1M, cents)} por 1 milhão de tokens (o mais caro do provedor na lista): a página oficial de preços não lista este modelo. O admin pode preencher o preço. O limite corta antes, nunca depois.`;
   }
   if (m.priceSource === "org") return "Gasto estimado pelo preço que a organização informou para este modelo.";
   return "";

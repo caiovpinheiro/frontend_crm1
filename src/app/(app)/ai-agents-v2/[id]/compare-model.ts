@@ -199,6 +199,11 @@ export function money(v: number, digits = 2): string {
   return `US$ ${v.toFixed(digits)}`;
 }
 
+/** Nova interface: "US$ 0,42". */
+export function moneyD4(v: number, digits = 2): string {
+  return money(v, digits).replace(".", ",");
+}
+
 export function isHit(item: Item): boolean {
   return !!item.outcome && OUTCOME[item.outcome].hit;
 }
