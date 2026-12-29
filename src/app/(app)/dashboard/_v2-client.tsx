@@ -62,6 +62,7 @@ import { useUserRole } from "@/hooks/use-user-role";
 import { useIsMobile } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
+import { ActivityStatsError } from "@/features/activity-feed/use-activity-stats";
 import { AddDashboardCardDialog } from "@/features/dashboard-v2/components/add-dashboard-card-dialog";
 import { DashboardSearchFilterBar } from "@/features/dashboard-v2/components/dashboard-filters";
 import { DashboardPeriodD4 } from "@/features/dashboard-v2/components/dashboard-period-d4";
@@ -967,7 +968,12 @@ function ManagerHome({
                 }
                 if (def.type === "event") {
                   const hit = eventCards.find((e) => e.card.id === def.id);
-                  const data = hit?.data;
+                  const stats = hit?.stats;
+                  if (stats && dealCardWaiting(stats)) {
+                    return <PainelSkeleton className="min-h-32" />;
+                  }
+                  // Sem a resposta, nenhum número (nem 0).
+                  const data = stats && !stats.data ? undefined : hit?.data;
                   const rows = (data?.byUser ?? []).filter((r) =>
                     filters.userIds.length ? filters.userIds.includes(r.id) : true,
                   );
@@ -978,6 +984,7 @@ function ManagerHome({
                       unit={data?.unit ?? "count"}
                       rows={rows.map((r) => ({ id: r.id, name: r.name, value: r.value }))}
                       href={data?.href}
+                      error={stats?.isError && !stats.data ? eventCardError(stats) : undefined}
                     />
                   );
                 }
@@ -1491,6 +1498,14 @@ function Shell({
       </main>
     </div>
   );
+}
+
+/** Card de evento sem o número: sem acesso pelo papel não oferece repetir. */
+function eventCardError(query: { error: unknown; refetch: () => unknown }) {
+  if (query.error instanceof ActivityStatsError && query.error.status === 403) {
+    return { message: "Só administradores e gestores veem este número." };
+  }
+  return { message: "Não foi possível carregar", onRetry: () => void query.refetch() };
 }
 
 function QueryState({

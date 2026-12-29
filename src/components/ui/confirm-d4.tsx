@@ -60,6 +60,12 @@ export type ConfirmDialogD4Props = {
   extra?: React.ReactNode;
   /** Botão extra no rodapé, entre Cancelar e Confirmar (ex.: "Arquivar"). */
   footerExtra?: React.ReactNode;
+  /** Modelo 2 de aviso: quadrado laranja e botão de confirmar sem ícone (protótipo d4-s1.js `dlg-s1-perm`). */
+  tone?: "warning";
+  /** Largura da janela: `sm` (padrão) ou `md`. */
+  size?: "sm" | "md";
+  /** Nome da lista para leitor de tela. */
+  listLabel?: string;
   /** Muda a cada confirm() novo: zera o texto digitado quando um segundo confirm() troca o conteúdo. */
   turn?: number;
   onCancel: () => void;
@@ -79,7 +85,7 @@ export function ConfirmDialogD4(props: ConfirmDialogD4Props) {
       dismissOnOutside={!strict}
     >
       <DialogContent
-        size="sm"
+        size={props.size ?? "sm"}
         role={strict ? "alertdialog" : undefined}
         data-d4-confirm={listed ? "list" : "simple"}
       >
@@ -105,6 +111,8 @@ function ConfirmBody({
   icon,
   extra,
   footerExtra,
+  tone,
+  listLabel = "O que acontece ao confirmar",
   onCancel,
   onConfirm,
 }: ConfirmDialogD4Props & { strict: boolean; listed: boolean }) {
@@ -131,7 +139,7 @@ function ConfirmBody({
       <DialogHeader>
         {listed ? (
           <div data-d4-part="confirm-stack">
-            <span data-d4-part="confirm-ic" aria-hidden="true">
+            <span data-d4-part="confirm-ic" data-d4-tone={tone} aria-hidden="true">
               {mark}
             </span>
             <div data-d4-part="confirm-text">{heading}</div>
@@ -147,7 +155,7 @@ function ConfirmBody({
       )}
 
       {items.length > 0 ? (
-        <ul data-d4-part="confirm-list" aria-label="O que acontece ao confirmar">
+        <ul data-d4-part="confirm-list" aria-label={listLabel}>
           {items.map((item, i) => (
             // Protótipo: o triângulo fica só nos itens da lista (d4.html .confirm-list).
             <li key={i}>
@@ -216,7 +224,7 @@ function ConfirmBody({
           onClick={confirm}
         >
           {/* Modelo 2 destrutivo: o botão repete o ícone do quadrado (protótipo "Excluir negócio"). */}
-          {listed && destructive && !pending ? (
+          {listed && destructive && !tone && !pending ? (
             <span data-d4-part="confirm-go-ic" aria-hidden="true">
               {mark}
             </span>

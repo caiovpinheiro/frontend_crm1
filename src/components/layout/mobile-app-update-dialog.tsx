@@ -35,6 +35,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { ConfirmDialogD4 } from "@/components/ui/confirm-d4";
+import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { CLIENT_REVISION, useAppRevision } from "@/hooks/use-app-revision";
 import { useIsMobile } from "@/hooks/use-media-query";
 import { clearWebCachesAndReload } from "@/lib/hard-reload";
@@ -53,6 +55,7 @@ function isNativePlatform(): boolean {
 
 export function MobileAppUpdateDialog() {
   const isMobile = useIsMobile();
+  const d4 = useUiD4Active();
   const [isNative, setIsNative] = React.useState(false);
   const [open, setOpen] = React.useState(false);
   const [pendingRevision, setPendingRevision] = React.useState<string | null>(null);
@@ -90,6 +93,20 @@ export function MobileAppUpdateDialog() {
 
   function handleReload() {
     void clearWebCachesAndReload();
+  }
+
+  if (d4) {
+    return (
+      <ConfirmDialogD4
+        open={open}
+        title="Atualização disponível"
+        description="O CRM foi atualizado. Feche o aplicativo e abra novamente para aplicar as alterações."
+        cancelLabel="Agora não"
+        confirmLabel="Atualizar agora"
+        onCancel={handleDismiss}
+        onConfirm={handleReload}
+      />
+    );
   }
 
   return (
