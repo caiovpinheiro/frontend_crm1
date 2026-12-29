@@ -242,6 +242,12 @@
 .ui-d4 .d4-dtab-tile[data-tone="danger"] { background: var(--status-danger-soft); color: var(--status-danger-fg); }
 .ui-d4 .d4-dtab-tile[data-tone="success"] { background: var(--status-success-soft); color: var(--status-success-fg); }
 .ui-d4 .d4-dtab-tile > svg { width: 20px; height: 20px; }
+/* Botão de concluir e reabrir: o desenho segue com 28 px; a área de toque tem 44. */
+.ui-d4 button.d4-dtab-tile { position: relative; z-index: 1; padding: 0; border: 0; cursor: pointer; }
+.ui-d4 button.d4-dtab-tile::after { content: ""; position: absolute; inset: -8px; border-radius: 12px; }
+.ui-d4 button.d4-dtab-tile:not(:disabled):hover { filter: brightness(0.95); }
+.ui-d4 button.d4-dtab-tile:disabled { cursor: progress; }
+.ui-d4 button.d4-dtab-tile:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); }
 .ui-d4 .d4-dtab-main { display: flex; flex: 1 1 0; flex-direction: column; gap: 2px; min-width: 0; }
 .ui-d4 .d4-dtab-title { padding: 0; border: 0; background: none; color: inherit; font: 500 0.875rem/1.25rem var(--font-sans); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
 .ui-d4 .d4-dtab-title::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }

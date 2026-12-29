@@ -4,7 +4,7 @@
  * Aba Tarefas da conversa e do negócio na nova interface (protótipo d4-b.js, `flTabBody` "tasks"):
  * uma linha por tarefa com ícone do tipo, hora · responsável e situação. Só desenho: buscar,
  * criar, executar, concluir e excluir são os de `ActivitiesPanel`. Sem botão dentro de botão:
- * o título é o botão que abre os detalhes e a área dele cobre a linha.
+ * o título é o botão que abre os detalhes e a área dele cobre a linha; o ícone conclui e reabre.
  */
 import {
   IconAlertTriangle,
@@ -14,7 +14,6 @@ import {
   IconNotes,
   IconPlayerPlay,
   IconPlus,
-  IconRotate,
   IconTrash,
 } from "@tabler/icons-react";
 
@@ -121,9 +120,6 @@ export function ActivitiesListD4({
             ...(!a.completed && !a.startedBy
               ? [{ label: "Executar", icon: IconPlayerPlay, disabled: togglePending, onSelect: () => onStart(a) }]
               : []),
-            ...(a.completed
-              ? [{ label: "Marcar como pendente", icon: IconRotate, disabled: togglePending, onSelect: () => onToggle(a) }]
-              : []),
             {
               label: "Excluir",
               icon: IconTrash,
@@ -134,10 +130,18 @@ export function ActivitiesListD4({
           ];
           return (
             <li key={a.id} className="d4-dtab-row">
-              <span className="d4-dtab-tile" data-tone={late ? "danger" : a.completed ? "success" : undefined}>
+              {/* Conclui e reabre com um clique, como o ícone da interface clássica. */}
+              <button
+                type="button"
+                className="d4-dtab-tile"
+                data-tone={late ? "danger" : a.completed ? "success" : undefined}
+                aria-label={`${a.completed ? "Marcar como pendente" : "Marcar como concluída"}: ${a.title}`}
+                title={`${ty.label} · ${a.completed ? "Marcar como pendente" : "Marcar como concluída"}`}
+                disabled={togglePending}
+                onClick={() => onToggle(a)}
+              >
                 <ty.icon aria-hidden />
-                <span className="d4-sr">{ty.label}</span>
-              </span>
+              </button>
               <div className="d4-dtab-main">
                 <button type="button" className="d4-dtab-title" aria-haspopup="dialog" onClick={() => onOpenDetails(a)}>
                   {a.title}

@@ -38,18 +38,26 @@ describe("aba Tarefas (D4)", () => {
     expect(screen.getByText("A fazer")).toBeTruthy();
   });
 
-  it("⋯ executa, reabre e exclui com as mesmas ações", () => {
+  it("o ícone conclui e reabre com um clique, sem abrir os detalhes", () => {
     const open = task({});
     const done = task({ id: "t2", title: "Enviar proposta", completed: true });
-    const { onStart, onToggle, onDelete } = setup([open, done]);
+    const { onToggle, onComplete, onOpenDetails } = setup([open, done]);
+    fireEvent.click(screen.getByRole("button", { name: "Marcar como concluída: Ligar para a Ana" }));
+    fireEvent.click(screen.getByRole("button", { name: "Marcar como pendente: Enviar proposta" }));
+    expect(onToggle.mock.calls).toEqual([[open], [done]]);
+    expect(onComplete).not.toHaveBeenCalled();
+    expect(onOpenDetails).not.toHaveBeenCalled();
+  });
+
+  it("⋯ executa e exclui com as mesmas ações", () => {
+    const open = task({});
+    const done = task({ id: "t2", title: "Enviar proposta", completed: true });
+    const { onStart, onDelete } = setup([open, done]);
     fireEvent.click(screen.getByRole("button", { name: "Mais ações: Ligar para a Ana" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Executar" }));
     expect(onStart).toHaveBeenCalledExactlyOnceWith(open);
     fireEvent.click(screen.getByRole("button", { name: "Mais ações: Enviar proposta" }));
     expect(screen.queryByRole("menuitem", { name: "Executar" })).toBeNull();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Marcar como pendente" }));
-    expect(onToggle).toHaveBeenCalledExactlyOnceWith(done);
-    fireEvent.click(screen.getByRole("button", { name: "Mais ações: Enviar proposta" }));
     fireEvent.click(screen.getByRole("menuitem", { name: "Excluir" }));
     expect(onDelete).toHaveBeenCalledExactlyOnceWith("t2");
   });
