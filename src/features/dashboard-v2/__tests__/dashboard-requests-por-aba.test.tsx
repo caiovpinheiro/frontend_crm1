@@ -559,9 +559,12 @@ describe.each([
     tempo: { ok: true, data: { firstResponse: { medianMs, meanMs: medianMs, sample: 0 } } },
   });
 
-  /** O que o card mostra depois do título. */
-  const shown = (title: string) =>
-    screen.getByRole("heading", { name: title }).closest(".d4-dz-cm")?.querySelector(".d4-dz-cm-n")?.textContent;
+  /** O número do card: na nova interface, `.d4-dz-cm-n`; na atual, logo depois do título. */
+  const shown = (title: string) => {
+    const heading = screen.getByRole("heading", { name: title });
+    const card = heading.closest(".d4-dz-cm");
+    return (card ? card.querySelector(".d4-dz-cm-n") : heading.nextElementSibling)?.textContent;
+  };
 
   async function open(cards: typeof extraCards = []) {
     openTab = "deals";
