@@ -273,6 +273,8 @@
   .ui-d4 .d4-std > .d4-ph-main:has(> .d4-ph-tabs) { flex-wrap: wrap; row-gap: 0; }
   .ui-d4 .d4-std .d4-ph-tabs { order: 6; flex: 1 1 100%; margin-top: 8px; }
   .ui-d4 .d4-std .d4-ph-tabs > .d4-stabs { border-bottom: 1px solid var(--d-divider); }
+  /* medida de quanto o cabeçalho pede numa linha (d4HeaderNeed) */
+  .ui-d4 .d4-std[data-d4-measure] .d4-ph-id, .ui-d4 .d4-std[data-d4-measure] .d4-ph-bar { flex: none; width: max-content; }
   /* seletor simples (conta, funil, pessoa): mesma pele dos botões do cabeçalho */
   .ui-d4 .d4-std .d4-sel { flex: none; width: auto; max-width: 220px; height: 40px; padding: 0 12px 0 16px; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); }
   .ui-d4 .d4-std .d4-sel:hover:not(:disabled) { background: var(--ctl-bg-hover); }

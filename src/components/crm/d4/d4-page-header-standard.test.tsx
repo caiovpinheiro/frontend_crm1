@@ -14,13 +14,13 @@ vi.mock("./d4-page-header-layout", async (original) => {
     get D4_HEADER_LAYOUT() {
       return layout.value;
     },
-    d4HeaderLines: (w: number, h: number) => real.d4HeaderLines(w, h, layout.value),
+    d4HeaderLines: (w: number, h: number, o: Parameters<typeof real.d4HeaderLines>[2]) => real.d4HeaderLines(w, h, { ...o, layout: layout.value }),
   };
 });
 
 import { D4PageHeader, type D4HeaderStandard } from "./d4-page-header";
 import { D4HeaderChips, D4SectionTabs } from "./d4-header-parts";
-import { d4HeaderLines, fitD4Header } from "./d4-page-header-layout";
+import { d4HeaderLines, d4HeaderNeed, fitD4Header } from "./d4-page-header-layout";
 
 (globalThis as unknown as { ResizeObserver: unknown }).ResizeObserver = class {
   observe() {}
@@ -70,12 +70,58 @@ describe("D4PageHeader padrão", () => {
     expect(names(container)).toEqual(["título", "Buscar ou ir para"]);
   });
 
-  it("uma linha só com janela e cabeçalho largos; abaixo disso, duas; na arrumação duas, sempre duas", () => {
-    expect(d4HeaderLines(1360, 1250)).toBe(1);
-    expect(d4HeaderLines(1359, 1250)).toBe(2);
-    expect(d4HeaderLines(1440, 1200)).toBe(2);
+  it("o que não cabe folgado: uma linha só com janela e cabeçalho largos; na arrumação duas, sempre duas", () => {
+    const need = () => 3000;
+    expect(d4HeaderLines(1360, 1250, { need })).toBe(1);
+    expect(d4HeaderLines(1359, 1250, { need })).toBe(2);
+    expect(d4HeaderLines(1440, 1200, { need })).toBe(2);
     layout.value = "duas";
-    expect(d4HeaderLines(1920, 1800)).toBe(2);
+    expect(d4HeaderLines(1920, 1800, { need })).toBe(2);
+  });
+
+  it("se tudo cabe, uma linha em qualquer largura", () => {
+    expect(d4HeaderLines(1440, 1200, { need: () => 900 })).toBe(1);
+    expect(d4HeaderLines(1024, 914, { need: () => 890 })).toBe(1);
+    expect(d4HeaderLines(1024, 914, { need: () => 915 })).toBe(2);
+  });
+
+  it.each([
+    ["pela largura do conteúdo", 900, 1024, (d: number) => [1024, 920 + d]],
+    ["pela janela", 3000, 1360, (d: number) => [1356 + d, 1300]],
+  ] as const)("1 px a mais e a menos não troca a arrumação (%s)", (_, need, __, at) => {
+    let was: 1 | 2 | undefined;
+    let trocas = 0;
+    for (const d of [...Array(60).keys()].map((n) => n - 40).concat([...Array(60).keys()].map((n) => 19 - n), [4, 5, 4, 3, 4, 5, 4, 3])) {
+      const [w, h] = at(d);
+      const next = d4HeaderLines(w, h, { need: () => need, was });
+      if (was && next !== was) trocas++;
+      was = next;
+    }
+    // sobe: uma; desce: uma; no vai-e-vem do fim passa para uma linha e fica
+    expect(trocas).toBe(3);
+  });
+
+  it("a medida guarda lugar para os números e devolve o cabeçalho como estava", () => {
+    const need = (n: string) => {
+      const { container, unmount } = render(<D4PageHeader title="Campanhas" standard={{ ...all, summary: { items: [<strong key="n">{n}</strong>, "em andamento"] } }} />);
+      const root = container.querySelector<HTMLElement>(".d4-std")!;
+      root.dataset.d4Lines = "2";
+      root.dataset.d4Tight = "1 2";
+      root.dataset.d4Chips = "menu";
+      root.querySelectorAll(".d4-psum-i")[1]!.setAttribute("data-off", "");
+      const antes = root.outerHTML;
+      // jsdom não desenha: 8 px por caractere, só no número e em quem o contém
+      const spy = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+        return { width: this.matches("strong, .d4-ph-id") ? n.length * 8 : 0 } as DOMRect;
+      });
+      const v = d4HeaderNeed(root);
+      spy.mockRestore();
+      expect(root.outerHTML.replace(' style=""', "")).toBe(antes);
+      unmount();
+      return v;
+    };
+    expect(need("9")).toBe(need("10"));
+    expect(need("9")).toBe(need("41.007"));
   });
 });
 
@@ -97,15 +143,23 @@ describe("peças do cabeçalho", () => {
     expect(screen.getByRole("tab", { name: /Equipe/ }).tabIndex).toBe(-1);
   });
 
-  it("atalhos: sem espaço viram um botão com a escolha antes de o resumo perder item; o menu escolhe igual", () => {
+  it("atalhos: só viram um botão depois de o resumo ficar no primeiro número, e antes de os filtros virarem ícone; o menu escolhe igual", () => {
     const on = vi.fn();
     const chips = <D4HeaderChips label="Filtrar por status" options={[{ id: "", label: "Todas" }, { id: "x", label: "Com erro", count: 2 }]} value="x" onChange={on} />;
     const { container } = render(<D4PageHeader title="Campanhas" standard={{ ...all, shortcuts: chips }} />);
     const root = container.querySelector<HTMLElement>(".d4-std")!;
-    let n = 0;
-    fitD4Header(root, { lines: 1, overflows: () => n++ < 1 });
-    expect(root.dataset.d4Chips).toBe("menu");
-    expect(root.querySelector(".d4-psum-i[data-off]")).toBeNull();
+    /** Finge que só cabe depois de `steps` apertos. */
+    const aperta = (steps: number, lines: 1 | 2 = 1) => {
+      let n = 0;
+      fitD4Header(root, { lines, overflows: () => n++ < steps });
+      return [root.querySelectorAll(".d4-psum-i[data-off]").length, root.dataset.d4Chips ?? "", root.dataset.d4Tight];
+    };
+    expect(aperta(1)).toEqual([1, "", ""]);
+    expect(aperta(2)).toEqual([2, "", ""]);
+    expect(aperta(3)).toEqual([2, "menu", ""]);
+    expect(aperta(4)).toEqual([2, "menu", "1"]);
+    // em duas linhas o resumo fica em outra linha: quem não cabia eram os atalhos, e ele volta inteiro
+    expect(aperta(3, 2)).toEqual([0, "menu", ""]);
     fitD4Header(root, { lines: 1, overflows: () => false });
     expect(root.dataset.d4Chips).toBeUndefined();
     const botao = screen.getByRole("button", { name: "Filtrar por status: Com erro" });

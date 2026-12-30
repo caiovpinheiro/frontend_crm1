@@ -5,7 +5,7 @@ import Link from "next/link";
 import { IconArrowLeft, IconRefresh } from "@tabler/icons-react";
 
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
-import { D4_HEADER_LAYOUT, d4HeaderLines, fitD4Header } from "@/components/crm/d4/d4-page-header-layout";
+import { D4_HEADER_LAYOUT, d4HeaderLines, d4HeaderNeed, fitD4Header } from "@/components/crm/d4/d4-page-header-layout";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4ActiveFiltersSlot } from "@/components/crm/d4-active-filters";
 import { usePublishStickyChromeHeight, PAGE_HEADER_STICKY_ATTR } from "@/components/crm/page-header";
@@ -151,6 +151,7 @@ function useHeaderFit(ref: React.RefObject<HTMLElement | null>, leadOnly: boolea
   const observer = React.useRef<ResizeObserver | null>(null);
   const seen = React.useRef(new WeakSet<Element>());
   const lead = React.useRef(leadOnly);
+  const lines = React.useRef<1 | 2 | undefined>(undefined);
   // a cada desenho: o conteúdo (número, nome do funil, contagem de filtros) pode ter mudado de largura
   React.useLayoutEffect(() => {
     const root = ref.current;
@@ -158,7 +159,8 @@ function useHeaderFit(ref: React.RefObject<HTMLElement | null>, leadOnly: boolea
     lead.current = leadOnly;
     const fit = () => {
       if (!root.clientWidth || window.innerWidth <= 760) return;
-      fitD4Header(root, { lines: d4HeaderLines(window.innerWidth, root.clientWidth), leadOnly: lead.current });
+      lines.current = d4HeaderLines(window.innerWidth, root.clientWidth, { need: () => d4HeaderNeed(root), was: lines.current });
+      fitD4Header(root, { lines: lines.current, leadOnly: lead.current });
     };
     fit();
     observer.current ??= new ResizeObserver(fit);
