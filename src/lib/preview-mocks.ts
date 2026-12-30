@@ -1509,7 +1509,7 @@ function distReasons(p: DistPerson): string[] {
 function distDto(p: DistPerson) {
   const reasons = distReasons(p);
   return {
-    userId: p.userId, name: p.name, email: p.email, avatarUrl: null, role: p.role, participates: p.participates,
+    userId: p.userId, name: p.name, email: p.email, avatarUrl: null, role: p.role, participates: p.participates, visibleInCoverage: p.visibleInCoverage,
     queueLimit: p.queueLimit, volume: p.volume, type: p.type, paused: p.paused, preLunchStopMinutes: p.preLunchStopMinutes,
     lastExecutionAt: p.lastExecutionAt,
     departments: p.deptIds.map((id) => ({ id, name: DIST_DEPTS.find((d) => d.id === id)?.name ?? id, weight: p.deptWeights[id] ?? null })),
@@ -1719,7 +1719,7 @@ const ROUTES: { test: (url: URL, method: string) => boolean; handler: MockHandle
       const p = DIST_PEOPLE.find((x) => x.userId === u.pathname.split("/").pop());
       if (!p) return { ok: true };
       const b = parseMockBody(init) as Record<string, unknown> & { schedule?: Partial<DistPerson["schedule"]>; departmentIds?: string[] };
-      for (const k of ["participates", "paused", "queueLimit", "volume", "type", "preLunchStopMinutes"] as const) {
+      for (const k of ["participates", "paused", "queueLimit", "volume", "type", "preLunchStopMinutes", "visibleInCoverage"] as const) {
         if (b[k] !== undefined) (p as Record<string, unknown>)[k] = b[k];
       }
       if (b.departmentIds) p.deptIds = b.departmentIds;
