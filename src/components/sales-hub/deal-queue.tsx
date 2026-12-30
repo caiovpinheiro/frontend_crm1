@@ -52,6 +52,7 @@ import {
   computePopoverPosition,
   usePortalPopover,
 } from "@/features/pipeline-v2/extras/use-portal-popover";
+import { d4PortalZoom } from "@/lib/ui-variant";
 
 type StatusFilter = "OPEN" | "WON" | "LOST" | "ALL";
 export type DealQueueSortMode = "message_new" | "message_old";
@@ -162,6 +163,7 @@ export function DealQueueSortMenu({
                 aria-label="Ordenar"
                 className="d4-menu"
                 style={{
+                  ...d4PortalZoom(),
                   position: "fixed",
                   top: position.top,
                   left: position.left,
@@ -273,6 +275,7 @@ export function DealQueueSortMenu({
               role="listbox"
               className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-white shadow-[0_12px_32px_rgba(15,23,42,0.18)] v2-dark:bg-[#1a1f2e] v2-dark:shadow-[0_12px_32px_rgba(0,0,0,0.55)]"
               style={{
+                ...d4PortalZoom(),
                 position: "fixed",
                 top: position.top,
                 left: position.left,

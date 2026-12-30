@@ -170,6 +170,7 @@ import {
   isEmptyFilters,
   type AdvancedDealFilters,
 } from "@/components/pipeline/kanban-filters/types";
+import { d4LayoutRect, d4PortalZoom, d4Viewport } from "@/lib/ui-variant";
 
 /**
  * Modelo Kommo: ganho/perdido são ESTÁGIOS fixos no fim do funil (não
@@ -2124,14 +2125,15 @@ function StageDropdown({
   // direita do trigger quando o menu vazaria da viewport.
   useLayoutEffect(() => {
     if (!open || !triggerRef.current) return;
-    const b = triggerRef.current.getBoundingClientRect();
+    const b = d4LayoutRect(triggerRef.current);
+    const vw = d4Viewport().width;
     const longest = stages.reduce((n, s) => Math.max(n, s.name.length), 0);
     // Largura suficiente para nomes longos (+ espaco p/ badge "Atual")
     const menuWidth = Math.min(
       Math.max(240, longest * 9 + 72),
-      Math.min(340, window.innerWidth - 16),
+      Math.min(340, vw - 16),
     );
-    const wouldOverflow = b.left + menuWidth > window.innerWidth - 8;
+    const wouldOverflow = b.left + menuWidth > vw - 8;
     const left = wouldOverflow ? Math.max(8, b.right - menuWidth) : b.left;
     setPos({ top: b.bottom + 6, left, width: menuWidth });
   }, [open, stages]);
@@ -2175,7 +2177,7 @@ function StageDropdown({
           // evita translucidez sobre o kanban (DD2 - jun/26).
           <div
             id="pipeline-stage-dropdown-menu"
-            style={{ position: "fixed", top: pos.top, left: pos.left, width: pos.width }}
+            style={{ ...d4PortalZoom(), position: "fixed", top: pos.top, left: pos.left, width: pos.width }}
             className="z-(--z-popover) overflow-hidden rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-white py-1 shadow-[0_8px_24px_rgba(15,20,40,0.14)] v2-dark:bg-[#1a1f2e] v2-dark:shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
           >
             <MoveToStageMenu
@@ -2364,13 +2366,14 @@ function CardMoveDropdown({
       const anchor =
         btnRef.current.closest(".d4-deal")?.querySelector<HTMLElement>(".d4-deal-more button") ??
         btnRef.current;
-      const r = anchor.getBoundingClientRect();
-      const w = Math.min(340, window.innerWidth - 16);
-      const left = Math.max(8, Math.min(r.left + w > window.innerWidth - 8 ? r.right - w : r.left, window.innerWidth - w - 8));
-      const below = window.innerHeight - r.bottom;
+      const r = d4LayoutRect(anchor);
+      const vp = d4Viewport();
+      const w = Math.min(340, vp.width - 16);
+      const left = Math.max(8, Math.min(r.left + w > vp.width - 8 ? r.right - w : r.left, vp.width - w - 8));
+      const below = vp.height - r.bottom;
       setCoords(
         below < 360 && r.top > below
-          ? { left, bottom: window.innerHeight - r.top + 6 }
+          ? { left, bottom: vp.height - r.top + 6 }
           : { left, top: r.bottom + 6 },
       );
       setOpen((v) => (force ? true : !v));
@@ -2398,6 +2401,7 @@ function CardMoveDropdown({
         <div
           ref={menuRef}
           style={{
+            ...d4PortalZoom(),
             position: "fixed",
             top: coords.top,
             bottom: coords.bottom,
@@ -3235,7 +3239,7 @@ function PipelineKebabMenuClassic({
     }
     function updateRect() {
       const el = resolveAnchor();
-      if (el) setRect(el.getBoundingClientRect());
+      if (el) setRect(d4LayoutRect(el));
     }
     updateRect();
     window.addEventListener("scroll", updateRect, true);
@@ -3270,7 +3274,7 @@ function PipelineKebabMenuClassic({
   // Altura disponível no viewport — menu rola internamente se passar disso.
   const margin = 8;
   const viewportH =
-    typeof window !== "undefined" ? window.innerHeight : 800;
+    typeof window !== "undefined" ? d4Viewport().height : 800;
   const spaceBelow = viewportH - rect.bottom - margin;
   const spaceAbove = rect.top - margin;
   const idealH = 420;
@@ -3285,7 +3289,7 @@ function PipelineKebabMenuClassic({
   return createPortal(
     <div
       ref={menuRef}
-      style={{ top, left, maxHeight }}
+      style={{ ...d4PortalZoom(), top, left, maxHeight }}
       className="scrollbar-thin fixed z-[60] w-52 overflow-y-auto overscroll-contain rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg-modal)] shadow-[0_8px_28px_rgba(15,23,42,0.13)] [-webkit-overflow-scrolling:touch] v2-dark:shadow-[0_8px_28px_rgba(0,0,0,0.55)]"
     >
       {onNewDeal && (

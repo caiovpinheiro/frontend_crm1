@@ -30,6 +30,7 @@ import {
   useSetDealStatus,
 } from "@/features/pipeline-v2/hooks";
 import type { DealStatus, StatusFilter } from "@/features/pipeline-v2/api";
+import { d4PortalZoom, d4LayoutRect, d4Viewport } from "@/lib/ui-variant";
 
 /** Exclusão de um negócio na nova interface: o que o servidor apaga e o que continua. */
 const DELETE_DEAL_COPY = {
@@ -108,13 +109,14 @@ export function DealActionsMenu({
     if (!open) return;
     // Calcula posição fixed a partir do trigger para escapar de overflow:hidden
     if (containerRef.current) {
-      const rect = containerRef.current.getBoundingClientRect();
+      const rect = d4LayoutRect(containerRef.current);
+      const vw = d4Viewport().width;
       // D4 (protótipo): o menu abre a partir da borda esquerda do botão; perto
       // da borda direita da tela, alinha pela direita para não sair dela.
-      const fitsLeft = rect.left + 248 <= window.innerWidth - 8;
+      const fitsLeft = rect.left + 248 <= vw - 8;
       setDropdownPos({
         top: rect.bottom + 6,
-        right: window.innerWidth - rect.right,
+        right: vw - rect.right,
         left: variant === "d4" && fitsLeft ? rect.left : null,
       });
     }
@@ -212,6 +214,7 @@ export function DealActionsMenu({
           ref={dropdownRef}
           className="d4-menu"
           style={{
+            ...d4PortalZoom(),
             position: "fixed",
             top: dropdownPos.top,
             ...(dropdownPos.left != null ? { left: dropdownPos.left } : { right: dropdownPos.right }),

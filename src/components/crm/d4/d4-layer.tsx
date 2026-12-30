@@ -16,7 +16,7 @@ import { d4Scale } from "@/lib/ui-variant";
  * esses dois seguem com a posição deles; aqui fica o resto.
  *
  * Todas as medidas são px da janela. Quem desenha o painel decide a escala:
- * `D4Layer` aplica `--d-scale` por dentro, menus usam a densidade do CSS.
+ * `D4Layer` aplica `--d-scale` por dentro; nos menus o `zoom` é do próprio elemento fixo.
  */
 export type D4LayerSide = "top" | "bottom" | "left" | "right";
 export type D4LayerAlign = "start" | "center" | "end";
@@ -103,6 +103,7 @@ function anchorRect(anchor: D4LayerAnchor): D4LayerRect | null {
  * Posição de um elemento `fixed` junto do gatilho; acompanha rolagem, tamanho
  * da janela e do conteúdo. `null` até a primeira medida (desenhe invisível).
  * `contentRef` aponta o elemento que rola; `scaled` diz que ele tem o `zoom` da D4.
+ * `"self"`: o próprio elemento posicionado tem o `zoom` (menus), então a posição volta em px de layout.
  */
 export function useLayerPosition(
   open: boolean,
@@ -113,7 +114,7 @@ export function useLayerPosition(
     align,
     offset,
     scaled = false,
-  }: { side?: D4LayerSide; align?: D4LayerAlign; offset?: number; scaled?: boolean } = {},
+  }: { side?: D4LayerSide; align?: D4LayerAlign; offset?: number; scaled?: boolean | "self" } = {},
 ): D4LayerPlacement | null {
   const [placement, setPlacement] = React.useState<D4LayerPlacement | null>(null);
   const anchorRef = React.useRef(anchor);
@@ -130,7 +131,7 @@ export function useLayerPosition(
       const scale = scaled ? d4Scale() : 1;
       // scrollHeight é a altura natural mesmo com o corte de maxHeight aplicado.
       const border = content.offsetHeight - content.clientHeight;
-      const next = placeLayer({
+      const placed = placeLayer({
         anchor: rect,
         size: { width: content.offsetWidth * scale, height: (content.scrollHeight + border) * scale },
         viewport: { width: document.documentElement.clientWidth, height: window.innerHeight },
@@ -138,6 +139,10 @@ export function useLayerPosition(
         align,
         offset,
       });
+      const next =
+        scaled === "self"
+          ? { ...placed, top: placed.top / scale, left: placed.left / scale, maxHeight: placed.maxHeight / scale }
+          : placed;
       setPlacement((prev) =>
         prev &&
         prev.top === next.top &&

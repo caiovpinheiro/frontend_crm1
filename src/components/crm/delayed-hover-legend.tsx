@@ -5,6 +5,7 @@ import { createPortal } from "react-dom"
 
 import { cn } from "@/lib/utils"
 import { tooltipMotionClass, tooltipSurfaceClass } from "@/components/crm/tooltip-glass"
+import { d4PortalZoom, d4Scale } from "@/lib/ui-variant"
 
 const DEFAULT_DELAY_MS = 1500
 const OFFSET_Y = 18
@@ -100,8 +101,9 @@ export function DelayedHoverLegend({
                 tooltipMotionClass,
               )}
               style={{
-                left: Math.min(pos.x, window.innerWidth - 24),
-                top: Math.min(pos.y, window.innerHeight - 24),
+                ...d4PortalZoom(),
+                left: Math.min(pos.x, window.innerWidth - 24) / d4Scale(),
+                top: Math.min(pos.y, window.innerHeight - 24) / d4Scale(),
                 transform: "translateX(-50%)",
               }}
             >

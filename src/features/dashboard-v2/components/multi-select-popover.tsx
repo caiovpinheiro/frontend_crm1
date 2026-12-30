@@ -25,6 +25,7 @@ import {
 } from "@/features/pipeline-v2/extras/use-portal-popover";
 
 import { matchMultiSelectOptions, type MultiSelectOption } from "./multi-select-popover.utils";
+import { d4PortalZoom } from "@/lib/ui-variant";
 export type { MultiSelectOption } from "./multi-select-popover.utils";
 export { matchMultiSelectOptions } from "./multi-select-popover.utils";
 
@@ -179,7 +180,7 @@ export function MultiSelectPopover({
         createPortal(
           <div
             ref={popoverRef}
-            style={{ top: position.top, left: position.left, width }}
+            style={{ ...d4PortalZoom(), top: position.top, left: position.left, width }}
             className={cn(
               "fixed overflow-hidden rounded-[var(--radius-lg)] border border-[var(--glass-border)] bg-[var(--glass-bg-modal)] shadow-[var(--glass-shadow-lg)] backdrop-blur-xl",
               // Dentro de <dialog> o painel tem z-50; --z-popover (80) já

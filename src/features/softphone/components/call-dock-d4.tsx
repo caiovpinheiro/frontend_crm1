@@ -28,6 +28,7 @@ import {
 
 import { D4Avatar } from "@/components/crm/d4";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
+import { d4Scale } from "@/lib/ui-variant";
 
 const EDGE = 8;
 const PENDING = "Ainda não funciona no painel da ligação.";
@@ -186,8 +187,9 @@ function useDockDrag(ref: React.RefObject<HTMLElement | null>) {
   const [dragging, setDragging] = React.useState(false);
 
   const inside = React.useCallback(({ x, y }: Point): Point => {
-    const w = ref.current?.offsetWidth ?? 0;
-    const h = ref.current?.offsetHeight ?? 0;
+    // O painel mora dentro da área com zoom: `pos` é em px da janela, o estilo divide.
+    const w = (ref.current?.offsetWidth ?? 0) * d4Scale();
+    const h = (ref.current?.offsetHeight ?? 0) * d4Scale();
     return {
       x: Math.max(EDGE, Math.min(x, window.innerWidth - w - EDGE)),
       y: Math.max(EDGE, Math.min(y, window.innerHeight - h - EDGE)),
@@ -221,7 +223,7 @@ function useDockDrag(ref: React.RefObject<HTMLElement | null>) {
 
   return {
     dragging,
-    style: pos ? ({ left: pos.x, top: pos.y, right: "auto", bottom: "auto" } as React.CSSProperties) : undefined,
+    style: pos ? ({ left: pos.x / d4Scale(), top: pos.y / d4Scale(), right: "auto", bottom: "auto" } as React.CSSProperties) : undefined,
     grip: {
       onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
         const box = ref.current?.getBoundingClientRect();

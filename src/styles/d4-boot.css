@@ -6,7 +6,7 @@
 /* Lugar da barra lateral: as variáveis da barra de verdade (globals-v2.css). Ela usa `zoom`, que encolhe
    o canto e não a largura; aqui basta escalar o canto. */
 .ui-d4 .d4-boot-rail { position: absolute; inset: 0 auto 0 0; width: var(--nav-rail-w); border-radius: 0 calc(24px * var(--d4-rail-scale, 1)) calc(24px * var(--d4-rail-scale, 1)) 0; background: var(--d4-rail-bg, var(--panel)); }
-.ui-d4 .d4-boot-main { display: flex; flex-direction: column; gap: 14px; box-sizing: border-box; height: 100%; padding: 12px 24px 16px calc(var(--nav-rail-w) + 12px); }
+.ui-d4 .d4-boot-main { zoom: var(--d-scale, 1); display: flex; flex-direction: column; gap: 14px; box-sizing: border-box; height: 100%; padding: 12px 24px 16px calc(var(--nav-rail-w) + 12px); }
 .ui-d4 .d4-boot-head { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 16px; height: 40px; }
 .ui-d4 .d4-boot-body { flex: 1; min-height: 0; overflow: hidden; }
 @media (max-width: 767px) {

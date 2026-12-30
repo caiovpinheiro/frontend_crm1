@@ -87,16 +87,16 @@
 .ui-d4 .d4-layer:not([data-sheet]) > .d4-layer-panel { animation: d4-pop-in var(--d-motion, 200ms) var(--d-ease, ease-out); }
 .ui-d4 .d4-layer-pad { padding: 16px; }
 .ui-d4 .d4-layer[data-sheet] { inset: 0; display: flex; align-items: flex-end; padding-bottom: var(--d4-kb, 0px); background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
-.ui-d4 .d4-layer[data-sheet] > .d4-layer-panel { position: relative; width: 100%; max-width: none; max-height: calc(100dvh - 40px - var(--d4-kb, 0px)); padding-top: 28px; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); border-radius: 28px 28px 0 0; animation: d4-sheet-up var(--d-motion-panel, 280ms) var(--d-ease, ease-out); }
+.ui-d4 .d4-layer[data-sheet] > .d4-layer-panel { position: relative; width: 100%; max-width: none; max-height: calc((100dvh - 40px - var(--d4-kb, 0px)) / var(--d-scale, 1)); padding-top: 28px; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); border-radius: 28px 28px 0 0; animation: d4-sheet-up var(--d-motion-panel, 280ms) var(--d-ease, ease-out); }
 .ui-d4 .d4-layer[data-sheet] > .d4-layer-panel::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--border-control); }
 
 /* ═══ Celular: a janela vira folha presa embaixo e sobe com o teclado ═══ */
 @media (max-width: 760px) {
   .ui-d4 [data-d4-part="dlg"] { align-items: flex-end; padding: 0; }
   .ui-d4 [data-d4-part="dlg"]:is(dialog) { padding: 0 0 var(--d4-kb, 0px); }
-  .ui-d4 [data-d4-part="dlg-panel"] { width: 100%; max-width: none; max-height: calc(100dvh - 40px - var(--d4-kb, 0px)); margin: 0; border-radius: 28px 28px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .ui-d4 [data-d4-part="dlg-panel"] { width: 100%; max-width: none; max-height: calc((100dvh - 40px - var(--d4-kb, 0px)) / var(--d-scale, 1)); margin: 0; border-radius: 28px 28px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
   .ui-d4 [data-d4-part="dlg"]:is(dialog) > [data-d4-part="dlg-panel"] { animation-name: d4-sheet-up; }
-  .ui-d4 [data-d4-part="dlg-panel"]:is(.d4-dlg-tall) { height: calc(100dvh - 40px - var(--d4-kb, 0px)); }
+  .ui-d4 [data-d4-part="dlg-panel"]:is(.d4-dlg-tall) { height: calc((100dvh - 40px - var(--d4-kb, 0px)) / var(--d-scale, 1)); }
   .ui-d4 [data-d4-part="dlg-panel"]::before { content: ""; align-self: center; flex: none; z-index: 4; width: 40px; height: 4px; margin-top: 8px; border-radius: 2px; background: var(--border-control); }
   /* A alça ocupa 12px (8 + 4) e empurra o cabeçalho, como .dlg::before; o X de 44px fica centrado no de 40 do protótipo. */
   .ui-d4 [data-d4-part="dlg-close"] { top: 26px; right: 12px; width: 44px; height: 44px; }
@@ -290,13 +290,14 @@
 /* ═══ Menu (peça 5: crm/d4/d4-menu.tsx; ui/dropdown-menu e PageActionsMenu na D4) ═══
    `.d4-menu-layer` não tem caixa no computador (o menu é o elemento fixo); no celular vira a folha de baixo. */
 .ui-d4 .d4-menu-layer { display: contents; }
-.ui-d4 .d4-menu-layer > [role="menu"] { box-sizing: border-box; max-width: calc(100vw - 16px); overflow-y: auto; overscroll-behavior: contain; outline: none; }
-.ui-d4 .d4-menu-layer > .d4-menu { max-width: min(340px, calc(100vw - 16px)); }
+/* O zoom é do próprio menu: `useLayerPosition` já devolve a posição dividida pela escala. */
+.ui-d4 .d4-menu-layer > [role="menu"] { zoom: var(--d-scale, 1); box-sizing: border-box; max-width: calc((100vw - 16px) / var(--d-scale, 1)); overflow-y: auto; overscroll-behavior: contain; outline: none; }
+.ui-d4 .d4-menu-layer > .d4-menu { max-width: min(340px, calc((100vw - 16px) / var(--d-scale, 1))); }
 /* Item com o selo "Dado pendente": o nome cabe inteiro ao lado dele. */
-.ui-d4 .d4-menu-layer > .d4-menu:has(.d4-badge) { max-width: min(400px, calc(100vw - 16px)); }
+.ui-d4 .d4-menu-layer > .d4-menu:has(.d4-badge) { max-width: min(400px, calc((100vw - 16px) / var(--d-scale, 1))); }
 .ui-d4 .d4-menu-layer:not([data-sheet]) > [role="menu"] { animation: d4-pop-in var(--d-motion, 200ms) var(--d-ease, ease-out); }
 .ui-d4 .d4-menu-layer[data-sheet] { position: fixed; inset: 0; z-index: var(--z-popover, 80); display: flex; align-items: flex-end; background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
-.ui-d4 .d4-menu-layer[data-sheet] > [role="menu"] { position: relative; width: 100%; min-width: 0; max-width: none; max-height: calc(100dvh - 40px); margin: 0; padding: 28px 8px calc(16px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 28px 28px 0 0; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); animation: d4-sheet-up var(--d-motion-panel, 280ms) var(--d-ease, ease-out); }
+.ui-d4 .d4-menu-layer[data-sheet] > [role="menu"] { position: relative; width: 100%; min-width: 0; max-width: none; max-height: calc((100dvh - 40px) / var(--d-scale, 1)); margin: 0; padding: 28px 8px calc(16px + env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 28px 28px 0 0; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); animation: d4-sheet-up var(--d-motion-panel, 280ms) var(--d-ease, ease-out); }
 .ui-d4 .d4-menu-layer[data-sheet] > [role="menu"]::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--border-control); }
 .ui-d4 .d4-menu-layer[data-sheet] [role^="menuitem"] { min-height: 48px; }
 /* Partes do item */
@@ -406,7 +407,10 @@
 .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] { left: 50%; right: auto; width: max-content; max-width: min(560px, calc(100vw - 24px)); translate: -50% 0; cursor: pointer; }
 /* celular: o sonner põe width:100% junto com left/right de 12px e a lista passa da tela; sem isso o aviso não fica no centro */
 @media (max-width: 600px) { .ui-d4 .d4-toaster[data-sonner-toaster] { width: auto; } }
-.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] { --d4-toast-ic-bg: var(--d-tile); --d4-toast-ic-fg: var(--d-tile-fg); align-items: center; gap: 12px; min-height: 48px; padding: 6px 20px; border: 0; border-radius: 24px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-3); font: 500 0.875rem/1.25rem var(--font-sans); pointer-events: auto; }
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] { --d4-toast-ic-bg: var(--d-tile); --d4-toast-ic-fg: var(--d-tile-fg); align-items: center; gap: calc(12px * var(--d-scale, 1)); min-height: calc(48px * var(--d-scale, 1)); padding: calc(6px * var(--d-scale, 1)) calc(20px * var(--d-scale, 1)); border: 0; border-radius: 24px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-3); font: 500 0.875rem/1.25rem var(--font-sans); pointer-events: auto; }
+/* Celular: o zoom vai nas partes de dentro, não no aviso nem na lista: o sonner mede a altura do aviso em px da
+   janela e a devolve como altura e deslocamento; com zoom ali os avisos empilhados se sobrepõem. */
+.ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] > * { zoom: var(--d-scale, 1); }
 .ui-d4 .d4-toaster [data-sonner-toast][data-type="success"] { --d4-toast-ic-bg: var(--status-success-soft); --d4-toast-ic-fg: var(--status-success-fg); }
 .ui-d4 .d4-toaster [data-sonner-toast][data-type="error"] { --d4-toast-ic-bg: var(--status-danger-soft); --d4-toast-ic-fg: var(--status-danger-fg); }
 .ui-d4 .d4-toaster [data-sonner-toast][data-type="warning"] { --d4-toast-ic-bg: var(--status-warning-soft); --d4-toast-ic-fg: var(--status-warning-fg); }
@@ -427,7 +431,7 @@
   .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-button]:hover { background: color-mix(in oklab, var(--primary) 16%, var(--card)); }
 }
 @media (pointer: coarse), (max-width: 760px) {
-  .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] { padding-right: 60px; }
+  .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] { padding-right: calc(60px * var(--d-scale, 1)); }
   .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-button] { min-height: 44px; }
   .ui-d4 .d4-toaster [data-sonner-toast][data-styled="true"] [data-close-button] { right: 4px; width: 44px; height: 44px; }
 }
@@ -463,7 +467,7 @@
 /* ═══ Paleta "Buscar ou ir para" (protótipo #dlg-palette, d4.html: dialog.dlg.pal e .pal-*) ═══
    680 px de largura, 120 px do topo; campo de 64 px; atalhos em blocos de 60 px; opções de 48 px.
    No celular (≤ 760 px) abre presa ao topo, cantos de baixo arredondados e sem o rodapé de teclas. */
-.ui-d4 .d4-pal { width: min(680px, calc(100vw - 24px)); max-width: none; max-height: min(72dvh, 640px); margin: min(14dvh, 120px) auto auto; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius-shell); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); font: var(--d-type-body); }
+.ui-d4 .d4-pal { zoom: var(--d-scale, 1); width: min(680px, calc((100vw - 24px) / var(--d-scale, 1))); max-width: none; max-height: min(calc(72dvh / var(--d-scale, 1)), 640px); margin: min(14dvh, 120px) auto auto; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius-shell); background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-4); font: var(--d-type-body); }
 .ui-d4 .d4-pal[open] { display: flex; flex-direction: column; animation: d4-pop-in var(--d-motion-panel) var(--d-ease); }
 .ui-d4 .d4-pal::backdrop { background: var(--backdrop); backdrop-filter: blur(var(--backdrop-blur)); }
 .ui-d4 .d4-pal-search { display: flex; align-items: center; flex: none; gap: 10px; height: 64px; padding: 0 12px 0 22px; border-bottom: 1px solid var(--d-divider); color: var(--muted-foreground); }
@@ -497,7 +501,7 @@
 .ui-d4 .d4-pal-keys { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
 .ui-d4 .d4-pal-kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 7px; background: var(--d-field); color: var(--muted-foreground); font: 500 0.75rem/1 var(--font-mono); }
 @media (max-width: 760px) {
-  .ui-d4 .d4-pal { inset: 0 0 auto 0; width: 100%; max-height: calc(100dvh - 24px); margin: 0; border-radius: 0 0 var(--radius-shell) var(--radius-shell); }
+  .ui-d4 .d4-pal { inset: 0 0 auto 0; width: 100%; max-height: calc((100dvh - 24px) / var(--d-scale, 1)); margin: 0; border-radius: 0 0 var(--radius-shell) var(--radius-shell); }
   .ui-d4 .d4-pal-close { width: 44px; height: 44px; }
   .ui-d4 .d4-pal-foot { display: none; }
 }

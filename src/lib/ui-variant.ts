@@ -70,3 +70,34 @@ export function d4Scale(): number {
   );
   return v > 0 ? v : 1;
 }
+
+/** `zoom` da D4 para o que abre solto no `body` (fora do `.v2-root`, que já o aplica).
+ *  Vazio na interface atual. Quem usa posiciona com `d4LayoutRect` e `d4Viewport`. */
+export function d4PortalZoom(): { zoom?: string } {
+  return isUiD4Now() ? { zoom: "var(--d-scale, 1)" } : {};
+}
+
+/** Retângulo do elemento em px de layout: o que `top/left` de um elemento com o zoom da D4
+ *  espera. Com escala 1 é o próprio `getBoundingClientRect`. */
+export function d4LayoutRect(el: Element): DOMRect {
+  const r = el.getBoundingClientRect();
+  const s = d4Scale();
+  if (s === 1) return r;
+  const out = {
+    x: r.left / s,
+    y: r.top / s,
+    top: r.top / s,
+    left: r.left / s,
+    right: r.right / s,
+    bottom: r.bottom / s,
+    width: r.width / s,
+    height: r.height / s,
+  };
+  return { ...out, toJSON: () => out };
+}
+
+/** Janela em px de layout da D4 (par de `d4LayoutRect`). */
+export function d4Viewport(): { width: number; height: number } {
+  const s = d4Scale();
+  return { width: window.innerWidth / s, height: window.innerHeight / s };
+}

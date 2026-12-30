@@ -121,6 +121,15 @@ describe("D4ContextMenu", () => {
     expect(menu.style.position).toBe("fixed");
   });
 
+  it("na escala do celular, a posição volta em px de layout (o zoom é do próprio menu)", () => {
+    document.documentElement.style.setProperty("--d-scale", "0.8");
+    render(<ContextHarness onClose={vi.fn()} />);
+    const menu = screen.getByRole("menu", { name: "Ações do ponto" });
+    document.documentElement.style.removeProperty("--d-scale");
+    expect(menu.style.top).toBe("100px");
+    expect(menu.style.left).toBe("150px");
+  });
+
   it("Esc chama onClose(true)", () => {
     const onClose = vi.fn();
     render(<ContextHarness onClose={onClose} />);

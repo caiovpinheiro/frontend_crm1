@@ -47,7 +47,7 @@
 }
 @media (max-width: 760px) {
   /* celular: cartão a 8 px das bordas (protótipo), não a folha colada nelas; alvos de 44 */
-  .ui-d4 .d4-layer[data-sheet] > .d4-pop-sv { flex: 1 1 auto; width: auto; max-width: none; max-height: calc(100dvh - 72px - var(--d4-kb, 0px)); margin: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); padding: 16px; border-radius: 18px; }
+  .ui-d4 .d4-layer[data-sheet] > .d4-pop-sv { flex: 1 1 auto; width: auto; max-width: none; max-height: calc((100dvh - 72px - var(--d4-kb, 0px)) / var(--d-scale, 1)); margin: 0 8px calc(8px + env(safe-area-inset-bottom, 0px)); padding: 16px; border-radius: 18px; }
   .ui-d4 .d4-layer[data-sheet] > .d4-pop-sv::before { display: none; }
   /* o protótipo não escurece o Pipeline atrás do cartão */
   .ui-d4 .d4-layer[data-sheet]:has(> .d4-pop-sv) { background: transparent; backdrop-filter: none; }

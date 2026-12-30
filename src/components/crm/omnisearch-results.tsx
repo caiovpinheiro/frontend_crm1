@@ -16,6 +16,7 @@ import { AVATAR_SIZE } from "@/lib/avatar";
 import { cn } from "@/lib/utils";
 
 import type { OmnisearchCoords } from "./use-omnisearch-menu";
+import { d4PortalZoom, d4Scale } from "@/lib/ui-variant";
 
 export function OmnisearchResultsPanel({
   coords,
@@ -103,16 +104,19 @@ export function OmnisearchResultsPanel({
 
 /** D4: mesma conta de posição das outras camadas (largura real, sem sair da tela, altura que cabe). */
 function panelStyleD4(coords: OmnisearchCoords): React.CSSProperties {
-  const viewport = { width: document.documentElement.clientWidth, height: window.innerHeight };
-  const width = Math.min(Math.max(coords.width, 360), viewport.width - 16);
+  // O painel leva o zoom da D4: a conta inteira é em px de layout.
+  const s = d4Scale();
+  const viewport = { width: document.documentElement.clientWidth / s, height: window.innerHeight / s };
+  const anchor = { top: coords.top / s, left: coords.left / s, width: coords.width / s };
+  const width = Math.min(Math.max(anchor.width, 360), viewport.width - 16);
   const { top, left, maxHeight } = placeLayer({
-    anchor: { top: coords.top, bottom: coords.top, left: coords.left, right: coords.left + coords.width },
+    anchor: { top: anchor.top, bottom: anchor.top, left: anchor.left, right: anchor.left + anchor.width },
     size: { width, height: 0 },
     viewport,
     offset: 0,
     flip: false,
   });
-  return { top, left, width, maxHeight: Math.min(maxHeight, 512) };
+  return { ...d4PortalZoom(), top, left, width, maxHeight: Math.min(maxHeight, 512) };
 }
 
 export function OmnisearchKbd({ children }: { children: React.ReactNode }) {

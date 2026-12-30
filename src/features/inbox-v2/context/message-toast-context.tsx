@@ -10,6 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { isTabAlertActive, setTabAlert } from "@/lib/tab-badge";
 import { cn } from "@/lib/utils";
 import type { TeamChatMessage } from "@/features/team-chat/types";
+import { d4PortalZoom } from "@/lib/ui-variant";
 
 export type InboxMessageToastPayload = {
   conversationId?: string;
@@ -517,6 +518,7 @@ export function MessageToastProvider({ children }: { children: React.ReactNode }
         createPortal(
           <div
             className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2"
+            style={d4PortalZoom()}
             aria-live="polite"
             aria-atomic="true"
           >

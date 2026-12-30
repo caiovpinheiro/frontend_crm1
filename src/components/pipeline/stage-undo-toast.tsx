@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { d4PortalZoom } from "@/lib/ui-variant";
 
 const DISMISS_MS = 5000;
 
@@ -60,6 +61,7 @@ export function StageUndoToast({
         setCycle((n) => n + 1);
       }}
       className="pointer-events-auto fixed right-4 top-4 z-[80] w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border bg-card shadow-lg"
+      style={d4PortalZoom()}
     >
       <div className="flex items-center gap-3 p-3">
         <div className="min-w-0 flex-1">

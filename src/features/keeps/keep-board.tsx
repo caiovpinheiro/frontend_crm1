@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 
 import { KeepCard } from "./keep-card";
 import type { KeepNote } from "./types";
+import { d4PortalZoom, d4Scale } from "@/lib/ui-variant";
 
 const GRID = "grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 
@@ -294,7 +295,7 @@ export function KeepBoard({
             <div
               data-keep-float=""
               className="pointer-events-none fixed z-[80]"
-              style={{ left: drag.x, top: drag.y, width: drag.w }}
+              style={{ ...d4PortalZoom(), left: drag.x / d4Scale(), top: drag.y / d4Scale(), width: drag.w / d4Scale() }}
             >
               {renderCard ? (
                 <CardSlot render={renderCard} note={drag.note} floating onOpen={() => undefined} />

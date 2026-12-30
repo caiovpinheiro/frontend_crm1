@@ -32,6 +32,7 @@ import {
   computePopoverPosition,
   usePortalPopover,
 } from "@/features/pipeline-v2/extras/use-portal-popover";
+import { d4PortalZoom } from "@/lib/ui-variant";
 
 interface TagsPopoverProps {
   conversationId: string | null;
@@ -172,6 +173,7 @@ export function TagsPopover({
               onMouseDown={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
               style={{
+                ...d4PortalZoom(),
                 position: "fixed",
                 top: pos.top,
                 left: pos.left,

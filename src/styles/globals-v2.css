@@ -1460,6 +1460,10 @@ html.ui-d4 .v2-root {
    Quem recorta o que rola continua sendo a própria área que rola. */
 .ui-d4 div:has(> [data-page-scroll]):has(> :not([data-page-scroll]) .d4-sfb) { overflow: visible; }
 
+/* Menus e dicas do Radix: ele mede e posiciona a casca; o zoom fica no filho, e a conta dele segue certa.
+   A altura livre que ele informa é em px da janela, por isso divide. */
+.ui-d4 [data-radix-popper-content-wrapper] > * { --radix-dropdown-menu-content-available-height: calc(var(--radix-popper-available-height) / var(--d-scale, 1)) !important; --radix-dropdown-menu-trigger-width: calc(var(--radix-popper-anchor-width) / var(--d-scale, 1)) !important; zoom: var(--d-scale, 1); }
+
 /* Celular D4: barra do topo fixa (52px) e barra de baixo flutuante
    (64px + 12px da borda) — o miolo das telas fica entre as duas. */
 @media (max-width: 767px) {
