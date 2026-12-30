@@ -53,6 +53,11 @@ describe("Linha do tempo do negócio (D4)", () => {
     expect(dealTimelineEntryD4(ev({ type: "MESSAGE_FAILED" })).text).toBe("Falha no envio");
   });
 
+  it("mudança de valor sai em reais, com a mesma frase da linha do tempo da conversa", () => {
+    const text = dealTimelineEntryD4(ev({ type: "FIELD_UPDATED", meta: { field: "value", from: "24000", to: "28500" } })).text;
+    expect(text.replace(/\s/g, " ")).toBe("Alterou o valor de R$ 24.000,00 para R$ 28.500,00");
+  });
+
   it("por dia, só a hora à direita, com autor e a automação de origem", () => {
     setup({
       data: [
