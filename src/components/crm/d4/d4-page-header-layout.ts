@@ -1,16 +1,28 @@
 /**
  * Arrumação do cabeçalho padrão da nova interface: ÚNICO lugar que decide.
- * - "uma": uma linha; sem espaço (janela abaixo de 1360 px ou barra lateral aberta) quebra em duas.
+ * - "uma": uma linha se tudo cabe nela, em qualquer largura; se não cabe, uma linha apertada só com janela e cabeçalho
+ *   largos, e duas abaixo disso.
  * - "duas": sempre duas linhas, com a busca geral em campo.
  */
 export type D4HeaderLayout = "uma" | "duas";
 
 export const D4_HEADER_LAYOUT: D4HeaderLayout = "uma";
 
-/** Janela mínima para caber numa linha (protótipo). */
+/** Janela mínima para apertar numa linha o que não cabe folgado (protótipo). */
 export const D4_HEADER_MIN_WINDOW = 1360;
-/** Largura mínima do próprio cabeçalho para uma linha: a que ele tem em 1360 com a barra lateral recolhida, menos a folga da rolagem. */
+/** Largura mínima do próprio cabeçalho para isso: a que ele tem em 1360 com a barra lateral recolhida, menos a folga da rolagem. */
 export const D4_HEADER_MIN_WIDTH = 1230;
+
+/** Folga entre passar para uma linha e voltar para duas: 1 px a mais ou a menos não troca a arrumação. */
+export const D4_HEADER_HOLD = 24;
+
+/**
+ * Largura guardada para cada número (até 999.999), medida ou não: "9" virar "10" ou "41.007" não muda a conta de linhas.
+ */
+const NUMBER_ROOM = [
+  [".d4-psum strong", 52],
+  [".d4-ph-chips :is(.d4-ag-n, .d4-count)", 40],
+] as const;
 
 /** Quantas vezes o cabeçalho ainda aperta depois do resumo: 1 filtros, 2 visões e secundárias, 3 ação principal (só ícone). */
 const TIGHT_STEPS = [1, 2, 3] as const;
@@ -26,15 +38,49 @@ const BOXES = ".d4-ph-id, .d4-ph-bar, .d4-ph-find, .d4-ph-search, .d4-sfb, .d4-p
 /** Folga: o selo de contagem fica 4 px para fora do botão só com ícone. */
 const SLACK = 5;
 
-/** Algum pedaço do cabeçalho passa da própria caixa? */
+/** Algum pedaço do cabeçalho passa da própria caixa? Vale também para a que encolheu até 0 (a da busca). */
 function headerOverflows(main: Element): boolean {
-  return [main, ...main.querySelectorAll(BOXES)].some((el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + SLACK);
+  return [main, ...main.querySelectorAll(BOXES)].some((el) => el.scrollWidth > el.clientWidth + SLACK);
+}
+
+/**
+ * Largura do cabeçalho inteiro numa linha, sem apertar nada (busca com 300, resumo e atalhos completos). Mede e devolve
+ * tudo como estava; a altura fica presa durante a medida para a página não rolar.
+ */
+export function d4HeaderNeed(root: HTMLElement): number {
+  const main = root.querySelector<HTMLElement>(".d4-ph-main");
+  const parts = [...root.querySelectorAll<HTMLElement>(".d4-ph-id, .d4-ph-bar")];
+  if (!main || !parts.length) return 0;
+  const { d4Lines, d4Tight, d4Chips } = root.dataset;
+  const minHeight = root.style.minHeight;
+  const off = [...root.querySelectorAll(".d4-psum-i[data-off]")];
+  root.style.minHeight = `${root.offsetHeight}px`;
+  root.dataset.d4Lines = "1";
+  root.dataset.d4Tight = "";
+  delete root.dataset.d4Chips;
+  off.forEach((el) => el.removeAttribute("data-off"));
+  root.dataset.d4Measure = "";
+
+  const width = (el: Element) => el.getBoundingClientRect().width;
+  let need = parts.reduce((sum, el) => sum + width(el), (parseFloat(getComputedStyle(main).columnGap) || 0) * (parts.length - 1));
+  for (const [selector, room] of NUMBER_ROOM) {
+    root.querySelectorAll(selector).forEach((el) => (need += Math.max(0, room - width(el))));
+  }
+
+  delete root.dataset.d4Measure;
+  off.forEach((el) => el.setAttribute("data-off", ""));
+  if (d4Chips) root.dataset.d4Chips = d4Chips;
+  root.dataset.d4Tight = d4Tight ?? "";
+  root.dataset.d4Lines = d4Lines;
+  root.style.minHeight = minHeight;
+  return Math.ceil(need);
 }
 
 /**
  * Faz o conteúdo caber, do mais folgado ao mais apertado, na mesma ordem em todas as telas: itens do resumo saem
- * inteiros, da direita para a esquerda (o primeiro fica); depois os filtros viram ícone; por fim visões, secundárias
- * e a ação principal. Escreve só atributos (`data-d4-lines`, `data-d4-tight`, `data-off`): o visual é do d4-page.css.
+ * inteiros, da direita para a esquerda, até ficar só o primeiro; depois os atalhos em pílulas viram um botão com menu
+ * (em quem usa `D4HeaderChips`); depois os filtros viram ícone; por fim visões, secundárias e a ação principal.
+ * Em duas linhas o resumo e os atalhos não dividem espaço: se quem não cabia eram os atalhos, o resumo volta inteiro. Escreve só atributos (`data-d4-lines`, `data-d4-chips`, `data-d4-tight`, `data-off`): o visual é do d4-page.css.
  */
 export function fitD4Header(
   root: HTMLElement,
@@ -51,7 +97,18 @@ export function fitD4Header(
   let tight = 0;
   let shown = leadOnly && lines === 1 ? Math.min(1, items.length) : items.length;
   show(shown);
-  while (shown > 1 && overflows(main)) show(--shown);
+  delete root.dataset.d4Chips;
+  const shrinkPill = () => {
+    while (shown > 1 && overflows(main)) show(--shown);
+  };
+  shrinkPill();
+  if (root.querySelector(".d4-hchips") && overflows(main)) {
+    root.dataset.d4Chips = "menu";
+    if (lines === 2) {
+      show((shown = items.length));
+      shrinkPill();
+    }
+  }
   for (const step of TIGHT_STEPS) {
     if (!overflows(main)) break;
     tight = step;
@@ -76,8 +133,17 @@ export function fitD4Header(
   }
 }
 
-/** Uma ou duas linhas, igual em todas as telas: sai da constante, da janela e da largura do cabeçalho. */
-export function d4HeaderLines(windowWidth: number, headerWidth: number, layout: D4HeaderLayout = D4_HEADER_LAYOUT): 1 | 2 {
+/**
+ * Uma ou duas linhas, igual em todas as telas. `need` é a largura de tudo numa linha (`d4HeaderNeed`; só é medida quando
+ * decide) e `was`, a arrumação atual: quem já está em uma linha só sai dela quando falta espaço de fato.
+ */
+export function d4HeaderLines(
+  windowWidth: number,
+  headerWidth: number,
+  { need, was, layout = D4_HEADER_LAYOUT }: { need: () => number; was?: 1 | 2; layout?: D4HeaderLayout },
+): 1 | 2 {
   if (layout === "duas") return 2;
-  return windowWidth < D4_HEADER_MIN_WINDOW || headerWidth < D4_HEADER_MIN_WIDTH ? 2 : 1;
+  const hold = was === 1 ? D4_HEADER_HOLD : 0;
+  if (windowWidth >= D4_HEADER_MIN_WINDOW - hold && headerWidth >= D4_HEADER_MIN_WIDTH - hold) return 1;
+  return need() + D4_HEADER_HOLD - hold <= headerWidth ? 1 : 2;
 }

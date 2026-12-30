@@ -8,7 +8,7 @@
  * Amanhã) com concluir na linha. Parte B (`tasks-d4-cal.tsx`): grade de
  * horários de Dia/Semana, Agenda do dia e a janelinha do evento.
  */
-import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
+import { D4HeaderChips } from "@/components/crm/d4/d4-header-parts";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4FilterCard, D4FilterPanel, D4FilterPill } from "@/components/crm/d4/d4-filter-panel";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -39,6 +39,7 @@ import {
   type Icon as TablerIcon,
 } from "@tabler/icons-react";
 
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { D4Avatar, D4Badge, D4Period, D4State } from "@/components/crm/d4";
 import {
@@ -159,6 +160,8 @@ export function TasksD4({
   pendingId?: string | null;
 }) {
   const now = useNow();
+  // O corte do CSS do cabeçalho: até aqui tipos, visões e filtros ficam nas linhas de baixo.
+  const phone = useMediaQuery("(max-width: 760px)");
   const [view, setViewState] = useState<TasksD4View>("lista");
   const [cursor, setCursor] = useState(() => new Date());
   const [type, setType] = useState<TypeFilter>("all");
@@ -279,6 +282,37 @@ export function TasksD4({
     );
   }
 
+  const dayText = longDay(now);
+  const views = (
+    <div className="d4-seg d4-tk-views" role="group" aria-label="Visualização">
+      {VIEWS.map((v) => (
+        <button key={v.id} type="button" className="d4-seg-item" aria-pressed={view === v.id} onClick={() => setView(v.id)}>
+          <v.icon aria-hidden />
+          <span data-l={v.label}>{v.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+  // No computador a busca fica no cabeçalho; no celular, dentro do painel de filtros.
+  const filters = (
+    <FiltersButton
+      count={activeFilters - (!phone && search.trim() ? 1 : 0)}
+      search={search}
+      onSearch={phone ? setSearch : undefined}
+      situation={situation}
+      onSituation={setSituation}
+      from={from}
+      to={to}
+      onRange={(f, t) => {
+        setFrom(f);
+        setTo(t);
+      }}
+      scope={scope}
+      onScope={onScopeChange}
+      onClear={clearFilters}
+    />
+  );
+
   return (
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
       <NavRailSpacer />
@@ -286,84 +320,96 @@ export function TasksD4({
         <D4PageHeader
           as="header"
           title="Tarefas"
-          globalSearch={<D4Cmdk />}
-          subtitle={`${longDay(now)} · ${plural(pendingToday, "pendente hoje", "pendentes hoje")}`}
-          primary={
-            <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={onCreate}>
-              <IconPlus aria-hidden />
-              <span>Nova tarefa</span>
-            </button>
-          }
+          hint={dayText}
+          standard={{
+            phoneGap: 8,
+            phoneSubtitle: `${dayText} · ${plural(pendingToday, "pendente hoje", "pendentes hoje")}`,
+            summary:
+              loading || error
+                ? undefined
+                : {
+                    items: [
+                      <><strong>{pendingToday}</strong> {pendingToday === 1 ? "pendente hoje" : "pendentes hoje"}</>,
+                      <><strong>{doneToday}</strong> de {todays.length} concluídas</>,
+                    ],
+                  },
+            ...(phone
+              ? null
+              : {
+                  search: (
+                    <label className="d4-search">
+                      <IconSearch aria-hidden />
+                      <input
+                        type="search"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Buscar tarefas"
+                        aria-label="Buscar tarefas"
+                        autoComplete="off"
+                      />
+                    </label>
+                  ),
+                  filters,
+                  shortcuts: <D4HeaderChips label="Filtrar por tipo" options={TYPES.map((t) => ({ ...t, tone: t.id === "all" ? undefined : t.id }))} value={type} onChange={setType} />,
+                  views,
+                }),
+            primary: (
+              <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={onCreate}>
+                <IconPlus aria-hidden />
+                <span>Nova tarefa</span>
+              </button>
+            ),
+          }}
         />
 
-        <div className="d4-tk-bar" role="group" aria-label="Filtrar por tipo">
-          {TYPES.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              className="d4-tchip"
-              data-tc={t.id === "all" ? undefined : t.id}
-              aria-pressed={type === t.id}
-              onClick={() => setType(t.id)}
-            >
-              <t.icon aria-hidden />
-              {t.label}
-            </button>
-          ))}
-          <span className="d4-tk-spacer" />
-          <span className="d4-tk-prog">
-            <span
-              className="d4-progress"
-              role="img"
-              aria-label={`${doneToday} de ${todays.length} concluídas hoje`}
-            >
-              <span style={{ width: `${Math.round((doneToday / (todays.length || 1)) * 100)}%` }} />
-            </span>
-            <span aria-hidden>
-              {doneToday} de {todays.length} concluídas hoje
-            </span>
-          </span>
-        </div>
-
-        <div className="d4-tk-nav">
-          <div className="d4-seg d4-tk-views" role="group" aria-label="Visualização">
-            {VIEWS.map((v) => (
+        {phone ? (
+          <div className="d4-tk-bar" role="group" aria-label="Filtrar por tipo">
+            {TYPES.map((t) => (
               <button
-                key={v.id}
+                key={t.id}
                 type="button"
-                className="d4-seg-item"
-                aria-pressed={view === v.id}
-                onClick={() => setView(v.id)}
+                className="d4-tchip"
+                data-tc={t.id === "all" ? undefined : t.id}
+                aria-pressed={type === t.id}
+                onClick={() => setType(t.id)}
               >
-                <v.icon aria-hidden />
-                {v.label}
+                <t.icon aria-hidden />
+                {t.label}
               </button>
             ))}
+            <span className="d4-tk-spacer" />
+            <span className="d4-tk-prog">
+              <span
+                className="d4-progress"
+                role="img"
+                aria-label={`${doneToday} de ${todays.length} concluídas hoje`}
+              >
+                <span style={{ width: `${Math.round((doneToday / (todays.length || 1)) * 100)}%` }} />
+              </span>
+              <span aria-hidden>
+                {doneToday} de {todays.length} concluídas hoje
+              </span>
+            </span>
           </div>
-          <span className="d4-tk-spacer" />
-          {view !== "lista" ? (
-            <>
-              <RangeNav part="step" view={view} cursor={cursor} tasks={filtered.map((i) => i.task)} now={now} onCursor={setCursor} />
-              <RangeNav part="title" view={view} cursor={cursor} tasks={filtered.map((i) => i.task)} now={now} onCursor={setCursor} />
-            </>
-          ) : null}
-          <FiltersButton
-            count={activeFilters}
-            search={search}
-            onSearch={setSearch}
-            situation={situation}
-            onSituation={setSituation}
-            from={from}
-            to={to}
-            onRange={(f, t) => {
-              setFrom(f);
-              setTo(t);
-            }}
-            scope={scope}
-            onScope={onScopeChange}
-            onClear={clearFilters}
-          />
-        </div>
+        ) : null}
+
+        {phone || view !== "lista" ? (
+          <div className="d4-tk-nav">
+            {phone ? (
+              <>
+                {views}
+                <span className="d4-tk-spacer" />
+              </>
+            ) : null}
+            {view !== "lista" ? (
+              <>
+                <RangeNav part="step" view={view} cursor={cursor} tasks={filtered.map((i) => i.task)} now={now} onCursor={setCursor} />
+                <RangeNav part="title" view={view} cursor={cursor} tasks={filtered.map((i) => i.task)} now={now} onCursor={setCursor} />
+              </>
+            ) : null}
+            {phone ? filters : null}
+          </div>
+        ) : null}
 
         {body}
       </main>
@@ -1009,7 +1055,8 @@ function FiltersButton({
 }: {
   count: number;
   search: string;
-  onSearch: (s: string) => void;
+  /** Sem ela a busca não aparece no painel (já está no cabeçalho). */
+  onSearch?: (s: string) => void;
   situation: TaskSituationFilter;
   onSituation: (s: TaskSituationFilter) => void;
   from: string;
@@ -1032,7 +1079,7 @@ function FiltersButton({
       <button
         ref={triggerRef}
         type="button"
-        className="d4-btn d4-tk-filters"
+        className={`d4-btn d4-tk-filters${onSearch ? "" : " d4-fbtn"}`}
         data-on={count > 0 || undefined}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -1054,13 +1101,15 @@ function FiltersButton({
         label="Filtros das tarefas"
         description="Cada escolha já vale na lista."
       >
-        <D4FilterCard title="Busca" count={search.trim() ? 1 : 0} onClear={() => onSearch("")}>
-          <label className="d4-tk-fsearch">
-            <IconSearch aria-hidden />
-            <span className="d4-sr">Buscar tarefas</span>
-            <input type="search" value={search} placeholder="Buscar tarefas" onChange={(e) => onSearch(e.target.value)} />
-          </label>
-        </D4FilterCard>
+        {onSearch ? (
+          <D4FilterCard title="Busca" count={search.trim() ? 1 : 0} onClear={() => onSearch("")}>
+            <label className="d4-tk-fsearch">
+              <IconSearch aria-hidden />
+              <span className="d4-sr">Buscar tarefas</span>
+              <input type="search" value={search} placeholder="Buscar tarefas" onChange={(e) => onSearch(e.target.value)} />
+            </label>
+          </D4FilterCard>
+        ) : null}
         <D4FilterCard title="Situação" count={situation !== "all" ? 1 : 0} onClear={() => onSituation("all")}>
           {SITUATION_OPTIONS.map((o) => (
             <D4FilterPill key={o.id} selected={situation === o.id} onClick={() => onSituation(o.id)}>

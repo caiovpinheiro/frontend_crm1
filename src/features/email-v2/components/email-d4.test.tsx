@@ -54,11 +54,18 @@ describe("EmailD4", () => {
     const p = props();
     render(<EmailD4 {...p} />);
     expect(screen.getByRole("heading", { name: "E-mail" })).toBeTruthy();
-    expect(screen.getByText("marina@atlas.com.br · 1 não lido")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "E-mail" }).title).toBe("marina@atlas.com.br");
+    expect(document.querySelector(".d4-psum")?.textContent).toBe("1 não lido");
     const pastas = screen.getByRole("group", { name: "Pastas" });
     expect(pastas.querySelector('[aria-pressed="true"]')?.textContent).toContain("Entrada");
-    expect((screen.getByRole("button", { name: /Rascunhos/ }) as HTMLButtonElement).disabled).toBe(true);
-    expect((screen.getByRole("button", { name: /Arquivados/ }) as HTMLButtonElement).disabled).toBe(true);
+    // Sem dado na API: ficam no ⋯, desligadas.
+    fireEvent.click(screen.getByRole("button", { name: "Mais ações de e-mail" }));
+    for (const nome of [/Rascunhos/, /Arquivados/]) {
+      const item = screen.getByRole("menuitem", { name: nome });
+      expect((item as HTMLButtonElement).disabled).toBe(true);
+      expect(item.textContent).toMatch(/dado pendente/i);
+    }
+    fireEvent.keyDown(document, { key: "Escape" });
     fireEvent.click(screen.getByRole("button", { name: /Enviados/ }));
     expect(p.onSelectFolder).toHaveBeenCalledWith("SENT");
     fireEvent.click(screen.getByRole("button", { name: /Escrever/ }));
@@ -99,7 +106,11 @@ describe("EmailD4", () => {
     };
     const lixo = props({ activeId: "1", detail, selectedFolder: "TRASH" });
     render(<EmailD4 {...lixo} />);
-    expect(screen.getByText("Excluir para sempre: dado pendente").getAttribute("title")).toContain("ainda não dá para excluir para sempre");
+    fireEvent.click(screen.getByRole("button", { name: "Mais ações de e-mail" }));
+    const sempre = screen.getByRole<HTMLButtonElement>("menuitem", { name: /Excluir para sempre/ });
+    expect(sempre.disabled).toBe(true);
+    expect(sempre.textContent).toContain("Dado pendente");
+    fireEvent.click(screen.getByRole("button", { name: "Mais ações de e-mail" }));
     fireEvent.click(abrir());
     expect(lixo.onTrash).not.toHaveBeenCalled();
     cleanup();

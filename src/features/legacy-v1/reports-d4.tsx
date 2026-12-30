@@ -1,7 +1,8 @@
 "use client";
 
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
-import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
+import { D4SectionTabs } from "@/components/crm/d4/d4-header-parts";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import * as React from "react";
 import { toast } from "sonner";
@@ -24,6 +25,7 @@ import {
   IconHeadset,
   IconLock,
   IconSend,
+  type Icon as TablerIcon,
 } from "@tabler/icons-react";
 
 import { D4Kpi, D4Period, D4Select, D4State, type D4PeriodValue } from "@/components/crm/d4";
@@ -108,7 +110,7 @@ export type ReportsD4Props = {
 };
 
 export type ReportsD4Tab = "vendas" | "atendimento" | "financeiro";
-const TABS: { id: ReportsD4Tab; label: string; icon: React.ComponentType<{ "aria-hidden"?: boolean }> }[] = [
+const TABS: { id: ReportsD4Tab; label: string; icon: TablerIcon }[] = [
   { id: "vendas", label: "Vendas", icon: IconChartBar },
   { id: "atendimento", label: "Atendimento", icon: IconHeadset },
   { id: "financeiro", label: "Financeiro", icon: IconLock },
@@ -152,6 +154,8 @@ function dayLabel(date: string): string {
 export function ReportsD4(props: ReportsD4Props) {
   const { summary, daily, meta, loading, error, formatUSD, costPerMsg } = props;
 
+  // O corte do CSS do cabeçalho: até aqui abas, período e escopo ficam na barra de baixo.
+  const phone = useMediaQuery("(max-width: 760px)");
   const [tab, setTab] = React.useState<ReportsD4Tab>(props.initialTab ?? "vendas");
   const msgLoading = (
     <>
@@ -315,14 +319,37 @@ export function ReportsD4(props: ReportsD4Props) {
 
   const exportDisabled = props.denied && tab === "financeiro" ? true : tab === "financeiro" || !props.onExportTab ? !props.canExport : !(props.canExportTab?.(tab) ?? false);
   const scopeLabel = "Toda a organização";
-  const onTabKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-    e.preventDefault();
-    const i = TABS.findIndex((t) => t.id === tab);
-    const next = TABS[(i + (e.key === "ArrowRight" ? 1 : -1) + TABS.length) % TABS.length];
-    setTab(next.id);
-    e.currentTarget.querySelector<HTMLButtonElement>(`[data-tab="${next.id}"]`)?.focus();
-  };
+  const tabs = (
+    <D4SectionTabs
+      className="d4-rp-tabs"
+      label="Tipo de relatório"
+      idPrefix="d4-rp-tab-"
+      panelId={() => "d4-rp-panel"}
+      tabs={TABS}
+      value={tab}
+      onChange={(id) => setTab(id as typeof tab)}
+    />
+  );
+  const period = (
+    <D4Period
+      className={phone ? "d4-fbtn d4-rp-per" : "d4-fbtn"}
+      required
+      reset={props.initialPeriod}
+      value={{ from: props.from, to: props.to }}
+      onChange={(p) => props.onPeriodChange(p)}
+    />
+  );
+  const scope = (
+    <D4Tip label="Dado pendente: por enquanto os dados são da organização inteira" side="bottom" hold holdClassName="d4-rp-scope-tip">
+      <D4Select
+        aria-label="Escopo dos dados (dado pendente: por enquanto os dados são da organização inteira)"
+        value="org"
+        disabled
+        className={phone ? "d4-rp-scope" : undefined}
+        options={[{ value: "org", label: scopeLabel }]}
+      />
+    </D4Tip>
+  );
 
   return (
     <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
@@ -332,67 +359,36 @@ export function ReportsD4(props: ReportsD4Props) {
           as="header"
           title="Relatórios"
           hint="Vendas, atendimento e custos de mensagens. Mensagens e custos: apenas canal Meta Cloud API (mensagens via Baileys QR não aparecem aqui)."
-          subtitle={`Dados de ${scopeLabel.toLowerCase()} · ${periodLong(props.from, props.to)}`}
-          tools={<D4Cmdk />}
-          primary={
-            <button
-              type="button"
-              className="d4-btn d4-tk-new"
-              data-d4-cta
-              onClick={() => {
-                if (exportDisabled) return;
-                if (tab === "financeiro" || !props.onExportTab) props.onExport();
-                else props.onExportTab(tab);
-              }}
-              aria-disabled={exportDisabled || undefined}
-            >
-              <IconDownload aria-hidden />
-              <span>Exportar CSV</span>
-            </button>
-          }
+          standard={{
+            phoneSubtitle: `Dados de ${scopeLabel.toLowerCase()} · ${periodLong(props.from, props.to)}`,
+            selector: phone ? null : scope,
+            filters: phone ? null : period,
+            primary: (
+              <button
+                type="button"
+                className="d4-btn d4-tk-new"
+                data-d4-cta
+                onClick={() => {
+                  if (exportDisabled) return;
+                  if (tab === "financeiro" || !props.onExportTab) props.onExport();
+                  else props.onExportTab(tab);
+                }}
+                aria-disabled={exportDisabled || undefined}
+              >
+                <IconDownload aria-hidden />
+                <span>Exportar CSV</span>
+              </button>
+            ),
+            tabs: phone ? null : tabs,
+          }}
         />
-        <div className="d4-rp-bar">
-          <div className="d4-lst-tabs d4-rp-tabs" role="tablist" aria-label="Tipo de relatório" onKeyDown={onTabKey}>
-            {TABS.map((t) => {
-              const on = t.id === tab;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="tab"
-                  id={`d4-rp-tab-${t.id}`}
-                  data-tab={t.id}
-                  aria-selected={on}
-                  aria-controls="d4-rp-panel"
-                  tabIndex={on ? 0 : -1}
-                  data-d4-part="tab"
-                  data-d4-active={on ? "" : undefined}
-                  onClick={() => setTab(t.id)}
-                >
-                  <t.icon aria-hidden />
-                  {t.label}
-                </button>
-              );
-            })}
+        {phone ? (
+          <div className="d4-rp-bar">
+            {tabs}
+            {period}
+            {scope}
           </div>
-          <span className="d4-tk-spacer" />
-          <D4Period
-            className="d4-fbtn d4-rp-per"
-            required
-            reset={props.initialPeriod}
-            value={{ from: props.from, to: props.to }}
-            onChange={(p) => props.onPeriodChange(p)}
-          />
-          <D4Tip label="Dado pendente: por enquanto os dados são da organização inteira" side="bottom" hold holdClassName="d4-rp-scope-tip">
-            <D4Select
-              aria-label="Escopo dos dados (dado pendente: por enquanto os dados são da organização inteira)"
-              value="org"
-              disabled
-              className="d4-rp-scope"
-              options={[{ value: "org", label: scopeLabel }]}
-            />
-          </D4Tip>
-        </div>
+        ) : null}
         {tab === "financeiro" && !props.denied ? (
           <div className="d4-rp-syncrow">
             <SyncPill meta={meta} hasMetaData={props.hasMetaData} />

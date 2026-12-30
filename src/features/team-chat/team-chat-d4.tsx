@@ -7,7 +7,7 @@
  * pendências, busca e detalhes vêm de `TeamChatApp` (as mesmas chamadas da clássica).
  *
  * O que o CRM tem e o protótipo não desenha fica no lugar mais próximo do padrão D4:
- * busca da lista e o ⋯ (Nova conversa, Novo grupo, Mostrar, Minhas pendências) no topo da lista;
+ * busca da lista e o ⋯ (Novo grupo, Mostrar, Minhas pendências) no topo da lista (Nova conversa: no cabeçalho; no celular, no mesmo ⋯);
  * Fixar, Arquivar e Silenciar no ⋯ de cada linha (e no botão direito); Detalhes e Favoritar no
  * cabeçalho da conversa. Cargo do colega ("Gerente comercial") e Thread com respostas: dado pendente.
  */
@@ -37,7 +37,6 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Avatar, D4ContextMenu, D4Menu, D4Skeleton, D4State, type D4MenuItem } from "@/components/crm/d4";
-import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { D4LoadError } from "@/components/crm/d4/d4-error-state";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
@@ -107,6 +106,8 @@ export interface TeamChatD4Props {
 }
 
 export function TeamChatD4(p: TeamChatD4Props) {
+  // O corte do CSS do cabeçalho: no celular "Nova conversa" continua no ⋯ da lista.
+  const phone = useMediaQuery("(max-width: 760px)");
   const unreadTotal = useMemo(
     () => [...p.groups, ...p.directs.map((d) => d.room).filter((r): r is TeamChatRoom => !!r)].reduce((n, r) => n + (r.unread || 0), 0),
     [p.groups, p.directs],
@@ -116,8 +117,28 @@ export function TeamChatD4(p: TeamChatD4Props) {
       className="d4-ix-ph d4-chat-ph"
       sticky={false}
       title="Bwipo Chat"
-      subtitle={unreadSubtitle(unreadTotal)}
-      globalSearch={<D4Cmdk />}
+      hint="Chat interno do time"
+      standard={{
+        phoneGap: 8,
+        phoneSubtitle: unreadSubtitle(unreadTotal),
+        summary: p.loading || p.error
+          ? undefined
+          : {
+              items: [
+                unreadTotal > 0 ? (
+                  <><strong>{unreadTotal.toLocaleString("pt-BR")}</strong> {unreadTotal === 1 ? "não lida" : "não lidas"}</>
+                ) : (
+                  "tudo lido"
+                ),
+              ],
+            },
+        primary: phone ? null : (
+          <button type="button" className="d4-btn d4-btn-primary" onClick={p.onNew}>
+            <IconMessagePlus aria-hidden />
+            <span>Nova conversa</span>
+          </button>
+        ),
+      }}
     />
   );
 
@@ -153,7 +174,7 @@ export function TeamChatD4(p: TeamChatD4Props) {
     <div className="d4-ix-page d4-chat-page">
       {head}
       <div className="d4-chat" data-open={p.open ? "" : undefined} data-aside={p.aside ? "" : undefined}>
-        <ChatListD4 {...p} />
+        <ChatListD4 {...p} phone={phone} />
         {p.conv ?? (
           <section className="d4-chat-conv d4-chat-pane" aria-label="Conversa">
             {p.error ? (
@@ -182,7 +203,7 @@ export function TeamChatD4(p: TeamChatD4Props) {
   );
 }
 
-function ChatListD4(p: TeamChatD4Props) {
+function ChatListD4(p: TeamChatD4Props & { phone: boolean }) {
   const [query, setQuery] = useState("");
   // Mesma preferência da clássica. A D4 só monta no navegador (useUiD4Active vale false no SSR).
   const [tab, setTab] = useState<TeamChatListTab>(readStoredTab);
@@ -248,7 +269,7 @@ function ChatListD4(p: TeamChatD4Props) {
   };
 
   const menu: D4MenuItem[] = [
-    { label: "Nova conversa", icon: IconMessagePlus, onSelect: p.onNew },
+    ...(p.phone ? [{ label: "Nova conversa", icon: IconMessagePlus, onSelect: p.onNew }] : []),
     { label: "Novo grupo", icon: IconUsersPlus, onSelect: p.onNewGroup },
     ...TEAM_CHAT_LIST_TABS.map((t, i) => ({
       label: t.label,

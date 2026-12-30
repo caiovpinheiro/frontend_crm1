@@ -19,7 +19,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { IconCalendarEvent, IconPhone, IconRefresh, IconSettings } from "@tabler/icons-react";
+import { IconCalendarEvent, IconDots, IconPhone, IconRefresh, IconSettings, IconUsers, IconVolume } from "@tabler/icons-react";
 import { toast } from "sonner";
 
 import { AppLoading } from "@/components/crm/app-loading";
@@ -35,13 +35,23 @@ import {
 import { useCallsWidget } from "@/features/softphone/hooks/use-calls-widget";
 import { syncCalls } from "@/features/softphone/api/extensions";
 import { useRouter } from "next/navigation";
-import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
+import { D4HeaderChips } from "@/components/crm/d4/d4-header-parts";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { D4CardSkeleton, D4Menu, D4State } from "@/components/crm/d4";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { D4Period, D4_PERIOD_PRESET_KEYS_90 } from "@/components/crm/d4/d4-period";
 import { todayIso, triggerLabel } from "@/components/crm/d4/d4-period-presets";
-import { CallsSubtitleD4, CallsToolbarD4, segmentOf } from "@/features/softphone/components/calls-d4";
+import {
+  CALLS_PENDING,
+  CALLS_SEGMENTS,
+  CallsSearchD4,
+  CallsStatusSelectD4,
+  CallsSubtitleD4,
+  CallsToolbarD4,
+  segmentOf,
+  type CallsSegment,
+} from "@/features/softphone/components/calls-d4";
 
 const noopSubscribe = () => () => {};
 const DIAL_PENDING = "Ainda não é possível discar por aqui.";
@@ -104,9 +114,40 @@ export default function CallsClientPage({ navRail }: CallsClientPageProps = {}) 
     }
   }, [callsWidget.enabled, syncMutation]);
 
+  // O corte do CSS do cabeçalho: até aqui os filtros ficam na barra de baixo e no ⋯.
+  const phone = useMediaQuery("(max-width: 760px)");
+  const [total, setTotal] = useState<number>();
+  const ready = hydrated && !callsWidget.isLoading;
+  const enabled = ready && callsWidget.enabled === true;
+
   if (d4) {
-    const ready = hydrated && !callsWidget.isLoading;
-    const enabled = ready && callsWidget.enabled === true;
+    const segment = segmentOf(filters.direction, filters.status);
+    const onSegment = (sg: CallsSegment) =>
+      setFilters((f) => ({
+        ...f,
+        direction: sg === "in" ? "INBOUND" : sg === "out" ? "OUTBOUND" : undefined,
+        status: sg === "missed" ? "MISSED" : f.status === "MISSED" ? undefined : f.status,
+      }));
+    const onStatus = (v: string) => setFilters((f) => ({ ...f, status: (v || undefined) as CallsFilterState["status"] }));
+    // No computador é um botão do cabeçalho; no celular abre pelo "Período" do ⋯.
+    const periodPicker = (fromMenu: boolean) => (
+      <D4Period
+        className="d4-fbtn"
+        {...(fromMenu
+          ? {
+              anchorOnly: true,
+              open: periodOpen,
+              onOpenChange: (next: boolean) => {
+                setPeriodOpen(next);
+                if (!next) menuWrapRef.current?.querySelector("button")?.focus();
+              },
+            }
+          : null)}
+        presets={D4_PERIOD_PRESET_KEYS_90}
+        value={{ from: filters.dateFrom ?? "", to: filters.dateTo ?? "" }}
+        onChange={({ from, to }) => setFilters((f) => ({ ...f, dateFrom: from || undefined, dateTo: to || undefined }))}
+      />
+    );
     return (
       <div className="v2-screen grid grid-cols-[var(--nav-rail-w,72px)_1fr] gap-4 overflow-hidden p-4">
         {navRail ?? <NavRailSpacer />}
@@ -114,56 +155,88 @@ export default function CallsClientPage({ navRail }: CallsClientPageProps = {}) 
           <D4PageHeader
             as="header"
             title="Ligações"
-            globalSearch={<D4Cmdk />}
-            subtitle={<CallsSubtitleD4 enabled={enabled} />}
-            menu={
-              <span ref={menuWrapRef} className="d4-cl-menuwrap">
-              <D4Menu
-                label="Mais ações de ligações"
-                menuLabel="Ações de ligações"
-                align="end"
-                items={[
-                  {
-                    label: "Período",
-                    icon: IconCalendarEvent,
-                    description: filters.dateFrom || filters.dateTo
-                      ? triggerLabel({ from: filters.dateFrom ?? "", to: filters.dateTo ?? "" }, todayIso(), D4_PERIOD_PRESET_KEYS_90)
-                      : "Todas as datas",
-                    disabled: !enabled,
-                    onSelect: () => setPeriodOpen(true),
-                  },
-                  {
-                    label: syncMutation.isPending ? "Sincronizando…" : "Sincronizar com a Api4com",
-                    icon: IconRefresh,
-                    loading: syncMutation.isPending,
-                    disabled: !enabled,
-                    onSelect: () => syncMutation.mutate(),
-                  },
-                  { label: "Configurações do softphone", icon: IconSettings, onSelect: () => router.push("/widgets?configure=calls_history") },
-                ]}
-              />
-              <D4Period
-                anchorOnly
-                open={periodOpen}
-                onOpenChange={(next) => {
-                  setPeriodOpen(next);
-                  if (!next) menuWrapRef.current?.querySelector("button")?.focus();
-                }}
-                presets={D4_PERIOD_PRESET_KEYS_90}
-                value={{ from: filters.dateFrom ?? "", to: filters.dateTo ?? "" }}
-                onChange={({ from, to }) => setFilters((f) => ({ ...f, dateFrom: from || undefined, dateTo: to || undefined }))}
-              />
-              </span>
-            }
-            primary={
-              <>
-                <D4PendingBadge title={DIAL_PENDING} />
-                <button type="button" className="d4-btn d4-tk-new" data-d4-cta disabled title={DIAL_PENDING}>
-                  <IconPhone aria-hidden />
-                  <span>Discar</span>
-                </button>
-              </>
-            }
+            standard={{
+              phoneGap: 8,
+              phoneSubtitle: <CallsSubtitleD4 enabled={enabled} />,
+              summary: enabled
+                ? {
+                    items: [
+                      total === undefined ? null : <><strong>{total.toLocaleString("pt-BR")}</strong> {total === 1 ? "ligação" : "ligações"}</>,
+                      <CallsSubtitleD4 key="ramal" enabled />,
+                    ],
+                  }
+                : undefined,
+              ...(phone || !enabled
+                ? null
+                : {
+                    search: <CallsSearchD4 placeholder="Nome ou número…" value={search} onChange={setSearch} />,
+                    filters: (
+                      <>
+                        {periodPicker(false)}
+                        <CallsStatusSelectD4 value={filters.status ?? ""} onChange={onStatus} />
+                      </>
+                    ),
+                    shortcuts: <D4HeaderChips label="Direção" options={CALLS_SEGMENTS} value={segment} onChange={onSegment} />,
+                    // Traz as ligações novas da Api4com e recarrega a lista: é o "atualizar" desta tela.
+                    refresh: {
+                      label: "Sincronizar com a Api4com",
+                      onRefresh: () => syncMutation.mutate(),
+                      refreshing: syncMutation.isPending,
+                      status: "Sincronizando…",
+                    },
+                  }),
+              primary: (
+                <>
+                  {phone ? <D4PendingBadge title={DIAL_PENDING} /> : null}
+                  <button type="button" className="d4-btn d4-tk-new" data-d4-cta disabled title={DIAL_PENDING}>
+                    <IconPhone aria-hidden />
+                    <span>Discar</span>
+                  </button>
+                </>
+              ),
+              menu: (
+                <span ref={menuWrapRef} className="d4-cl-menuwrap">
+                  <D4Menu
+                    label="Mais ações de ligações"
+                    menuLabel="Ações de ligações"
+                    icon={phone ? undefined : IconDots}
+                    align="end"
+                    items={[
+                      ...(phone
+                        ? [
+                            {
+                              label: "Período",
+                              icon: IconCalendarEvent,
+                              description: filters.dateFrom || filters.dateTo
+                                ? triggerLabel({ from: filters.dateFrom ?? "", to: filters.dateTo ?? "" }, todayIso(), D4_PERIOD_PRESET_KEYS_90)
+                                : "Todas as datas",
+                              disabled: !enabled,
+                              onSelect: () => setPeriodOpen(true),
+                            },
+                            {
+                              label: syncMutation.isPending ? "Sincronizando…" : "Sincronizar com a Api4com",
+                              icon: IconRefresh,
+                              loading: syncMutation.isPending,
+                              disabled: !enabled,
+                              onSelect: () => syncMutation.mutate(),
+                            },
+                          ]
+                        : []),
+                      { label: "Configurações do softphone", icon: IconSettings, onSelect: () => router.push("/widgets?configure=calls_history") },
+                      // sem dado na API: no celular são botões desligados da barra; no computador ficam aqui
+                      ...(phone
+                        ? []
+                        : [
+                            { label: "Discar", icon: IconPhone, disabled: true, pending: DIAL_PENDING, separated: true },
+                            { label: "Só com gravação", icon: IconVolume, disabled: true, pending: CALLS_PENDING },
+                            { label: "Filtrar por atendente", icon: IconUsers, disabled: true, pending: CALLS_PENDING },
+                          ]),
+                    ]}
+                  />
+                  {phone ? periodPicker(true) : null}
+                </span>
+              ),
+            }}
           />
           {!ready ? (
             <D4CardSkeleton cards={4} label="Carregando o histórico…" />
@@ -186,21 +259,18 @@ export default function CallsClientPage({ navRail }: CallsClientPageProps = {}) 
                 setSearch("");
                 setFilters({});
               }}
+              onTotal={setTotal}
               d4Toolbar={
-                <CallsToolbarD4
-                  search={search}
-                  onSearch={setSearch}
-                  segment={segmentOf(filters.direction, filters.status)}
-                  onSegment={(sg) =>
-                    setFilters((f) => ({
-                      ...f,
-                      direction: sg === "in" ? "INBOUND" : sg === "out" ? "OUTBOUND" : undefined,
-                      status: sg === "missed" ? "MISSED" : f.status === "MISSED" ? undefined : f.status,
-                    }))
-                  }
-                  status={filters.status ?? ""}
-                  onStatus={(v) => setFilters((f) => ({ ...f, status: (v || undefined) as CallsFilterState["status"] }))}
-                />
+                phone ? (
+                  <CallsToolbarD4
+                    search={search}
+                    onSearch={setSearch}
+                    segment={segment}
+                    onSegment={onSegment}
+                    status={filters.status ?? ""}
+                    onStatus={onStatus}
+                  />
+                ) : null
               }
             />
           )}

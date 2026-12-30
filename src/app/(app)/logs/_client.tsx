@@ -76,7 +76,9 @@ import { SearchFilterBar } from "@/components/crm/search-filter-bar";
 import { FilterChip } from "@/components/crm/filter-popover";
 import { FilterSidebarDialog } from "@/components/crm/filter-sidebar-dialog";
 import { D4Period, D4_PERIOD_PRESET_KEYS_90 } from "@/components/crm/d4/d4-period";
-import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
+import { D4HeaderChips, D4SectionTabs } from "@/components/crm/d4/d4-header-parts";
+import { D4ViewSeg } from "@/components/crm/d4/d4-segment-chips";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import {
   PeriodCalendarButton,
   PeriodIsoRangePanel,
@@ -697,6 +699,8 @@ export default function LogsClientPage() {
 
   // Nova interface (D4), aba Eventos: linhas resolvidas, pessoas e período do segmentado.
   const d4Feed = d4 && isFeed;
+  // O corte do CSS do cabeçalho D4: até aqui os filtros de cada aba ficam na linha de baixo.
+  const phone = useMediaQuery("(max-width: 760px)");
   const { data: d4People = [] } = useTeamUsersQuery(d4Feed);
   const d4Rows = React.useMemo(() => (d4Feed ? allItems.map(toLogRowD4) : []), [d4Feed, allItems]);
   const d4PeriodKey = logsPeriodKeyOf(feedPeriod);
@@ -723,6 +727,82 @@ export default function LogsClientPage() {
     setStageTo([]);
     setOwnerUserIds([]);
   };
+
+  const callsOn = callsWidget.enabled === true;
+  const d4Tabs = LOG_TABS.map((label, index) => ({
+    key: String(index),
+    label,
+    badge: index === 1 && typeof callsTotal === "number" ? callsTotal : undefined,
+  }));
+  const d4Person = (
+    <D4Select
+      className={phone ? "d4-k1-lg-who" : undefined}
+      aria-label="Pessoa"
+      value={ownerUserIds.length === 1 ? ownerUserIds[0] : ownerUserIds.length > 1 ? "__many" : ""}
+      onValueChange={(v) => {
+        // "Automações e sistema" é o filtro Ator: abre onde ele fica.
+        if (v === "__sys") setD4FiltersOpen(true);
+        else if (v !== "__many") setOwnerUserIds(v ? [v] : []);
+      }}
+      options={[
+        { value: "", label: "Todas as pessoas" },
+        ...(ownerUserIds.length > 1 ? [{ value: "__many", label: `${ownerUserIds.length} pessoas` }] : []),
+        ...[...d4People]
+          .sort((a, b) => (a.name || "").localeCompare(b.name || "", "pt-BR"))
+          .map((u) => ({ value: u.id, label: u.name || "Sem nome" })),
+        { value: "__sys", label: "Automações e sistema", description: "Veja em Mais filtros › Ator" },
+        { value: "__ext", label: "Contatos", disabled: true, description: "Dado pendente: ainda não dá para filtrar os eventos feitos por contatos." },
+      ]}
+    />
+  );
+  const d4FeedSearch = (
+    <FeedSearchFilterBar
+      d4Placeholder={phone ? "Buscar por pessoa ou contato" : "Pessoa ou contato…"}
+      d4FiltersOpen={d4FiltersOpen}
+      onD4FiltersOpenChange={setD4FiltersOpen}
+      d4AfterSearch={
+        phone ? (
+          <>
+            <LogsPeriodSegD4
+              value={d4PeriodKey}
+              onChange={(k) => setFeedPeriod(systemUsagePeriodFromIso(presetRange(k, todayIso())))}
+            />
+            {d4Person}
+          </>
+        ) : undefined
+      }
+      search={q}
+      onSearch={setQ}
+      entity={entity}
+      onEntityChange={setEntity}
+      actor={actor}
+      onActorChange={setActor}
+      stagePipelineId={stagePipelineId}
+      onStagePipelineChange={setStagePipelineId}
+      stageFrom={stageFrom}
+      onStageFromChange={setStageFrom}
+      stageTo={stageTo}
+      onStageToChange={setStageTo}
+      ownerUserIds={ownerUserIds}
+      onOwnerUserIdsChange={setOwnerUserIds}
+    />
+  );
+  const d4CallsSearch = (
+    <CallsSearchFilterBar search={callsSearch} onSearch={setCallsSearch} filters={callsFilters} onFiltersChange={setCallsFilters} />
+  );
+  const d4PeriodPicker = isUsage ? (
+    <SystemUsagePeriodD4 key="usage" required value={usagePeriod} onChange={setUsagePeriod} />
+  ) : isCalls ? (
+    <D4Period
+      key="calls"
+      className="d4-fbtn"
+      presets={D4_PERIOD_PRESET_KEYS_90}
+      value={{ from: callsFilters.dateFrom ?? "", to: callsFilters.dateTo ?? "" }}
+      onChange={({ from, to }) => setCallsFilters((prev) => ({ ...prev, dateFrom: from || undefined, dateTo: to || undefined }))}
+    />
+  ) : (
+    <SystemUsagePeriodD4 key="feed" value={feedPeriod} onChange={setFeedPeriod} />
+  );
 
   if (accessReady && !canOpen) return <RestrictedScreen />;
 
@@ -824,73 +904,116 @@ export default function LogsClientPage() {
             </>
           }
           d4Slots={{
-            // O topo é o mesmo nas quatro abas; os filtros de cada aba ficam na linha de baixo.
-            subtitle: d4Feed ? d4Subtitle : LOGS_SUBTITLE_D4,
-            globalSearch: <D4Cmdk />,
+            // O topo é o mesmo nas quatro abas; no celular os filtros de cada aba ficam na linha de baixo.
             className: "d4-k1-ph",
-            primary: d4Feed ? <LogsExportD4 summary={d4PeriodSummary} /> : undefined,
-            menu: d4Feed ? (
-              <span ref={d4MenuWrapRef} className="d4-k1-menuwrap">
+            standard: {
+              phoneGap: 16,
+              phoneSubtitle: d4Feed ? d4Subtitle : LOGS_SUBTITLE_D4,
+              summary: d4Feed && d4PeriodSummary ? { items: [d4PeriodSummary] } : undefined,
+              ...(phone
+                ? null
+                : {
+                    search: d4Feed ? d4FeedSearch : isCalls && callsOn ? d4CallsSearch : null,
+                    filters: (
+                      <>
+                        {isCalls && !callsOn ? null : d4PeriodPicker}
+                        {d4Feed ? d4Person : null}
+                      </>
+                    ),
+                    shortcuts: d4Feed ? (
+                      <D4HeaderChips
+                        label="Tipo de evento"
+                        options={d4Types
+                          .filter((t) => !t.pending)
+                          .map((t) => ({ id: t.value, label: t.label, icon: t.icon, count: t.value === "ALL" ? undefined : (t.count ?? undefined) }))}
+                        value={entity}
+                        onChange={setEntity}
+                      />
+                    ) : null,
+                    views: (isCalls && callsOn) || isUsage ? <D4ViewSeg value={view} onChange={setView} /> : null,
+                    refresh: isCalls && callsOn
+                      ? {
+                          label: "Sincronizar",
+                          onRefresh: () => callsSyncMutation.mutate(),
+                          refreshing: callsSyncMutation.isPending,
+                          status: "Sincronizando…",
+                        }
+                      : undefined,
+                  }),
+              primary: d4Feed ? <LogsExportD4 summary={d4PeriodSummary} /> : undefined,
+              menu: d4Feed ? (
+                <span ref={d4MenuWrapRef} className="d4-k1-menuwrap">
+                  <D4Menu
+                    label="Mais ações de logs"
+                    menuLabel="Ações de logs"
+                    icon={IconDots}
+                    align="end"
+                    items={[
+                      ...(phone ? [{ label: "Período personalizado", icon: IconCalendarEvent, onSelect: () => setD4PeriodOpen(true) }] : []),
+                      { label: "Mais filtros", icon: IconAdjustmentsHorizontal, description: "Ator, responsáveis e fase do funil", separated: phone, onSelect: () => setD4FiltersOpen(true) },
+                      { label: "Limpar filtros", icon: IconX, disabled: !hasFilters, onSelect: clearFeedFilters },
+                      { label: "Modo demonstração", icon: IconTestPipe, checked: demo, separated: true, onSelect: () => setDemo((d) => !d) },
+                      // tipos sem filtro na API: no celular são pílulas desligadas; no computador ficam aqui
+                      ...(phone
+                        ? []
+                        : d4Types.filter((t) => t.pending).map((t) => ({ group: "Tipo de evento", label: t.label, icon: t.icon, disabled: true, pending: t.pending }))),
+                    ]}
+                  />
+                  {phone ? (
+                    <D4Period
+                      anchorOnly
+                      open={d4PeriodOpen}
+                      onOpenChange={(next) => {
+                        setD4PeriodOpen(next);
+                        if (!next) d4MenuWrapRef.current?.querySelector("button")?.focus();
+                      }}
+                      presets={D4_PERIOD_PRESET_KEYS_90}
+                      reset="last_30"
+                      value={{ from: dateToIso(feedPeriod.range.from), to: dateToIso(feedPeriod.range.to) }}
+                      onChange={(next) => setFeedPeriod(systemUsagePeriodFromIso(next))}
+                    />
+                  ) : null}
+                </span>
+              ) : isCalls && callsOn ? (
+                // Mesmas ações do menu clássico de Chamadas, no menu D4 e com o mesmo ⋯ de Eventos.
                 <D4Menu
-                  label="Mais ações de logs"
-                  menuLabel="Ações de logs"
+                  label="Mais ações de chamadas"
+                  menuLabel="Ações de chamadas"
                   icon={IconDots}
                   align="end"
                   items={[
-                    { label: "Período personalizado", icon: IconCalendarEvent, onSelect: () => setD4PeriodOpen(true) },
-                    { label: "Mais filtros", icon: IconAdjustmentsHorizontal, description: "Ator, responsáveis e fase do funil", separated: true, onSelect: () => setD4FiltersOpen(true) },
-                    { label: "Limpar filtros", icon: IconX, disabled: !hasFilters, onSelect: clearFeedFilters },
-                    { label: "Modo demonstração", icon: IconTestPipe, checked: demo, separated: true, onSelect: () => setDemo((d) => !d) },
+                    ...(phone
+                      ? [
+                          {
+                            label: callsSyncMutation.isPending ? "Sincronizando…" : "Sincronizar",
+                            icon: IconRefresh,
+                            emphasis: true,
+                            loading: callsSyncMutation.isPending,
+                            onSelect: () => callsSyncMutation.mutate(),
+                          },
+                        ]
+                      : []),
+                    {
+                      label: "Configurações",
+                      icon: IconSettings,
+                      separated: phone,
+                      onSelect: () => router.push("/widgets?configure=calls_history"),
+                    },
                   ]}
                 />
-                <D4Period
-                  anchorOnly
-                  open={d4PeriodOpen}
-                  onOpenChange={(next) => {
-                    setD4PeriodOpen(next);
-                    if (!next) d4MenuWrapRef.current?.querySelector("button")?.focus();
-                  }}
-                  presets={D4_PERIOD_PRESET_KEYS_90}
-                  reset="last_30"
-                  value={{ from: dateToIso(feedPeriod.range.from), to: dateToIso(feedPeriod.range.to) }}
-                  onChange={(next) => setFeedPeriod(systemUsagePeriodFromIso(next))}
-                />
-              </span>
-            ) : isCalls && callsWidget.enabled === true ? (
-              // Mesmas ações do menu clássico de Chamadas, no menu D4 e com o mesmo ⋯ de Eventos.
-              <D4Menu
-                label="Mais ações de chamadas"
-                menuLabel="Ações de chamadas"
-                icon={IconDots}
-                align="end"
-                items={[
-                  {
-                    label: callsSyncMutation.isPending ? "Sincronizando…" : "Sincronizar",
-                    icon: IconRefresh,
-                    emphasis: true,
-                    loading: callsSyncMutation.isPending,
-                    onSelect: () => callsSyncMutation.mutate(),
-                  },
-                  {
-                    label: "Configurações",
-                    icon: IconSettings,
-                    separated: true,
-                    onSelect: () => router.push("/widgets?configure=calls_history"),
-                  },
-                ]}
-              />
-            ) : undefined,
-            tabs: (
-                <HeaderTabs
-                  tabs={LOG_TABS.map((label, index) => ({
-                    key: String(index),
-                    label,
-                    badge: index === 1 && typeof callsTotal === "number" ? callsTotal : undefined,
-                  }))}
+              ) : undefined,
+              tabs: phone ? (
+                <HeaderTabs tabs={d4Tabs} value={String(activeTab)} onChange={(v) => setActiveTab(Number(v))} />
+              ) : (
+                <D4SectionTabs
+                  label="Seções de Logs"
+                  idPrefix="d4-lg-t-"
+                  tabs={d4Tabs.map((t) => ({ id: t.key, label: t.label, count: t.badge?.toLocaleString("pt-BR") }))}
                   value={String(activeTab)}
                   onChange={(v) => setActiveTab(Number(v))}
                 />
-            ),
+              ),
+            },
           }}
           menu={isFeed || (isCalls && callsWidget.enabled === true)}
           menuSlot={
@@ -924,36 +1047,11 @@ export default function LogsClientPage() {
       >
         <div data-d4-part={d4 ? "sbody" : undefined} className="contents">
 
-        {d4 && !isFeed && (!isCalls || callsWidget.enabled === true) ? (
+        {phone && d4 && !isFeed && (!isCalls || callsOn) ? (
           <div className="d4-k1-lg-tools">
             <div className={`d4-k1-lg-bar d4-k1-lg-tabbar${isCalls ? "" : " d4-k1-lg-perwide"}`}>
-              {isCalls ? (
-                <CallsSearchFilterBar
-                  search={callsSearch}
-                  onSearch={setCallsSearch}
-                  filters={callsFilters}
-                  onFiltersChange={setCallsFilters}
-                />
-              ) : null}
-              {isStats ? (
-                <SystemUsagePeriodD4 key="feed" value={feedPeriod} onChange={setFeedPeriod} />
-              ) : isUsage ? (
-                <SystemUsagePeriodD4 key="usage" required value={usagePeriod} onChange={setUsagePeriod} />
-              ) : (
-                <D4Period
-                  key="calls"
-                  className="d4-fbtn"
-                  presets={D4_PERIOD_PRESET_KEYS_90}
-                  value={{ from: callsFilters.dateFrom ?? "", to: callsFilters.dateTo ?? "" }}
-                  onChange={({ from, to }) =>
-                    setCallsFilters((prev) => ({
-                      ...prev,
-                      dateFrom: from || undefined,
-                      dateTo: to || undefined,
-                    }))
-                  }
-                />
-              )}
+              {isCalls ? d4CallsSearch : null}
+              {d4PeriodPicker}
               {isCalls || isUsage ? (
                 <span className="d4-k1-lg-view">
                   <ViewToggle value={view} onChange={setView} />
@@ -983,54 +1081,7 @@ export default function LogsClientPage() {
                 </D4Callout>
               ) : null
             }
-            searchBar={
-              <FeedSearchFilterBar
-                d4Placeholder="Buscar por pessoa ou contato"
-                d4FiltersOpen={d4FiltersOpen}
-                onD4FiltersOpenChange={setD4FiltersOpen}
-                d4AfterSearch={
-                  <>
-                    <LogsPeriodSegD4
-                      value={d4PeriodKey}
-                      onChange={(k) => setFeedPeriod(systemUsagePeriodFromIso(presetRange(k, todayIso())))}
-                    />
-                    <D4Select
-                      className="d4-k1-lg-who"
-                      aria-label="Pessoa"
-                      value={ownerUserIds.length === 1 ? ownerUserIds[0] : ownerUserIds.length > 1 ? "__many" : ""}
-                      onValueChange={(v) => {
-                        // "Automações e sistema" é o filtro Ator: abre onde ele fica.
-                        if (v === "__sys") setD4FiltersOpen(true);
-                        else if (v !== "__many") setOwnerUserIds(v ? [v] : []);
-                      }}
-                      options={[
-                        { value: "", label: "Todas as pessoas" },
-                        ...(ownerUserIds.length > 1 ? [{ value: "__many", label: `${ownerUserIds.length} pessoas` }] : []),
-                        ...[...d4People]
-                          .sort((a, b) => (a.name || "").localeCompare(b.name || "", "pt-BR"))
-                          .map((u) => ({ value: u.id, label: u.name || "Sem nome" })),
-                        { value: "__sys", label: "Automações e sistema", description: "Veja em Mais filtros › Ator" },
-                        { value: "__ext", label: "Contatos", disabled: true, description: "Dado pendente: ainda não dá para filtrar os eventos feitos por contatos." },
-                      ]}
-                    />
-                  </>
-                }
-                search={q}
-                onSearch={setQ}
-                entity={entity}
-                onEntityChange={setEntity}
-                actor={actor}
-                onActorChange={setActor}
-                stagePipelineId={stagePipelineId}
-                onStagePipelineChange={setStagePipelineId}
-                stageFrom={stageFrom}
-                onStageFromChange={setStageFrom}
-                stageTo={stageTo}
-                onStageToChange={setStageTo}
-                ownerUserIds={ownerUserIds}
-                onOwnerUserIdsChange={setOwnerUserIds}
-              />
-            }
+            searchBar={phone ? d4FeedSearch : undefined}
             filtering={hasFilters}
             query={qDebounced.trim()}
             onClearFilters={clearFeedFilters}
@@ -1905,7 +1956,7 @@ function FeedSearchFilterBar({
         value={search}
         onChange={onSearch}
         placeholder={d4Placeholder ?? "Pesquisar e filtrar eventos..."}
-        ariaLabel={d4Placeholder ?? "Buscar e filtrar eventos"}
+        ariaLabel={d4Placeholder ? "Buscar por pessoa ou contato" : "Buscar e filtrar eventos"}
         afterSearch={d4AfterSearch}
         withFilter={!controlled}
         filterOpen={open}

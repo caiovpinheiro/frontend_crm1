@@ -33,7 +33,8 @@ import {
   IconX,
 } from "@tabler/icons-react";
 
-import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
+import { D4HeaderChips } from "@/components/crm/d4/d4-header-parts";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { D4Avatar, D4Menu, D4Select, D4State } from "@/components/crm/d4";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
@@ -91,6 +92,8 @@ export interface EmailD4Props {
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export function EmailD4(p: EmailD4Props) {
+  // O corte do CSS do cabeçalho: até aqui pastas, busca e conta ficam na barra de baixo.
+  const phone = useMediaQuery("(max-width: 760px)");
   const [selecting, setSelecting] = React.useState(false);
   const listRef = React.useRef<HTMLDivElement>(null);
   const account = p.accounts.find((a) => a.id === p.selectedAccountId);
@@ -111,30 +114,91 @@ export function EmailD4(p: EmailD4Props) {
   ];
   const curFolder = folders.find((f) => f.on);
 
+  const loadingAccounts = p.accountsLoading && !p.accounts.length;
+  const folderOptions = folders
+    .filter((f) => !f.disabled)
+    .map((f) => ({ id: f.id, label: f.label, icon: f.Icon, count: f.count || undefined, countLabel: f.count ? plural(f.count, "não lido", "não lidos") : undefined }));
+  const searchField = (
+    <label className="d4-search d4-em-search">
+      <IconSearch aria-hidden />
+      <input type="search" value={p.search} onChange={(e) => p.onSearch(e.target.value)} placeholder={phone ? "Buscar por remetente, assunto ou conteúdo" : "Buscar e-mails…"} aria-label="Buscar e-mails" autoComplete="off" />
+      {p.search ? (
+        <button type="button" className="d4-em-clear" aria-label="Limpar busca" onClick={() => p.onSearch("")}>
+          <IconX aria-hidden />
+        </button>
+      ) : null}
+    </label>
+  );
+  const unreadChip = (
+    <button type="button" className="d4-tchip d4-em-chip" aria-pressed={p.unreadOnly} onClick={() => p.onUnreadOnly(!p.unreadOnly)}>
+      <IconMailOpened aria-hidden />
+      Não lidos
+    </button>
+  );
+  const accountSelect =
+    p.accounts.length > 1 ? (
+      <D4Select
+        className="d4-em-acc"
+        aria-label="Conta"
+        value={p.selectedAccountId ?? "all"}
+        onValueChange={(v) => p.onSelectAccount(v === "all" ? undefined : v)}
+        options={[{ value: "all", label: "Todas as contas" }, ...p.accounts.map((a) => ({ value: a.id, label: a.email }))]}
+      />
+    ) : null;
+
   const header = (
     <D4PageHeader
       as="header"
       title="E-mail"
-      globalSearch={<D4Cmdk />}
-      subtitle={p.accountsLoading && !p.accounts.length ? "Carregando contas…" : subtitle}
-      menu={
-        <D4Menu
-          label="Mais ações de e-mail"
-          menuLabel="Ações de e-mail"
-          align="end"
-          items={[
-            { label: p.refreshing ? "Atualizando…" : "Atualizar", icon: IconRefresh, loading: p.refreshing, disabled: !p.accounts.length, onSelect: p.onRefresh },
-            { label: selecting ? "Sair da seleção" : "Selecionar e-mails", icon: IconListCheck, disabled: !p.emails.length && !selecting, onSelect: () => { setSelecting((s) => !s); p.setSelected([]); } },
-            { label: "Regras", icon: IconAdjustments, disabled: !p.accounts.length, onSelect: p.onOpenRules },
-          ]}
-        />
-      }
-      primary={
-        <button type="button" className="d4-btn d4-tk-new d4-em-new" data-d4-cta onClick={p.onNew} disabled={!p.accounts.length}>
-          <IconPencil aria-hidden />
-          <span>Escrever</span>
-        </button>
-      }
+      hint={who}
+      standard={{
+        phoneGap: 8,
+        phoneSubtitle: loadingAccounts ? "Carregando contas…" : subtitle,
+        summary: p.accounts.length
+          ? { items: [unread ? <><strong>{unread.toLocaleString("pt-BR")}</strong> {unread === 1 ? "não lido" : "não lidos"}</> : "tudo lido"] }
+          : undefined,
+        ...(phone || !p.accounts.length
+          ? null
+          : {
+              selector: accountSelect,
+              search: searchField,
+              shortcuts: (
+                <>
+                  <D4HeaderChips label="Pastas" options={folderOptions} value={curFolder?.id ?? null} onChange={(id) => folders.find((f) => f.id === id)?.onClick?.()} />
+                  {unreadChip}
+                </>
+              ),
+              refresh: { label: "Atualizar e-mails", onRefresh: p.onRefresh, refreshing: p.refreshing, status: "Atualizando e-mails" },
+            }),
+        primary: (
+          <button type="button" className="d4-btn d4-tk-new d4-em-new" data-d4-cta onClick={p.onNew} disabled={!p.accounts.length}>
+            <IconPencil aria-hidden />
+            <span>Escrever</span>
+          </button>
+        ),
+        menu: (
+          <D4Menu
+            label="Mais ações de e-mail"
+            menuLabel="Ações de e-mail"
+            icon={phone ? undefined : IconDots}
+            align="end"
+            items={[
+              ...(phone
+                ? [{ label: p.refreshing ? "Atualizando…" : "Atualizar", icon: IconRefresh, loading: p.refreshing, disabled: !p.accounts.length, onSelect: p.onRefresh }]
+                : []),
+              { label: selecting ? "Sair da seleção" : "Selecionar e-mails", icon: IconListCheck, disabled: !p.emails.length && !selecting, onSelect: () => { setSelecting((s) => !s); p.setSelected([]); } },
+              { label: "Regras", icon: IconAdjustments, disabled: !p.accounts.length, onSelect: p.onOpenRules },
+              // sem dado na API: no celular são pastas desligadas da barra; no computador ficam aqui
+              ...(phone
+                ? []
+                : [
+                    ...folders.filter((f) => f.disabled).map((f) => ({ group: "Pastas", label: f.label, icon: f.Icon, disabled: true, pending: EMAIL_PENDING })),
+                    ...(p.selectedFolder === "TRASH" ? [{ label: "Excluir para sempre", icon: IconTrash, disabled: true, pending: EMAIL_DELETE_PENDING, separated: true }] : []),
+                  ]),
+            ]}
+          />
+        ),
+      }}
     />
   );
 
@@ -255,46 +319,29 @@ export function EmailD4(p: EmailD4Props) {
   return (
     <div className="d4-em-page">
       {header}
-      <div className="d4-em-bar">
-        <div className="d4-em-folders" role="group" aria-label="Pastas">
-          {folders.map((f) => (
-            <button key={f.id} type="button" className="d4-tchip d4-em-chip" aria-pressed={f.on} disabled={f.disabled} title={f.disabled ? EMAIL_PENDING : undefined} onClick={f.onClick}>
-              <f.Icon aria-hidden />
-              {f.label}
-              {f.count ? (
-                <span className="d4-em-cnt" aria-label={plural(f.count, "não lido", "não lidos")}>
-                  {f.count}
-                </span>
-              ) : null}
-            </button>
-          ))}
-        </div>
-        <div className="d4-em-tools">
-          {p.selectedFolder === "TRASH" ? <D4PendingBadge title={EMAIL_DELETE_PENDING} text="Excluir para sempre: dado pendente" /> : null}
-          <label className="d4-search d4-em-search">
-            <IconSearch aria-hidden />
-            <input type="search" value={p.search} onChange={(e) => p.onSearch(e.target.value)} placeholder="Buscar por remetente, assunto ou conteúdo" aria-label="Buscar e-mails" autoComplete="off" />
-            {p.search ? (
-              <button type="button" className="d4-em-clear" aria-label="Limpar busca" onClick={() => p.onSearch("")}>
-                <IconX aria-hidden />
+      {phone ? (
+        <div className="d4-em-bar">
+          <div className="d4-em-folders" role="group" aria-label="Pastas">
+            {folders.map((f) => (
+              <button key={f.id} type="button" className="d4-tchip d4-em-chip" aria-pressed={f.on} disabled={f.disabled} title={f.disabled ? EMAIL_PENDING : undefined} onClick={f.onClick}>
+                <f.Icon aria-hidden />
+                {f.label}
+                {f.count ? (
+                  <span className="d4-em-cnt" aria-label={plural(f.count, "não lido", "não lidos")}>
+                    {f.count}
+                  </span>
+                ) : null}
               </button>
-            ) : null}
-          </label>
-          <button type="button" className="d4-tchip d4-em-chip" aria-pressed={p.unreadOnly} onClick={() => p.onUnreadOnly(!p.unreadOnly)}>
-            <IconMailOpened aria-hidden />
-            Não lidos
-          </button>
-          {p.accounts.length > 1 ? (
-            <D4Select
-              className="d4-em-acc"
-              aria-label="Conta"
-              value={p.selectedAccountId ?? "all"}
-              onValueChange={(v) => p.onSelectAccount(v === "all" ? undefined : v)}
-              options={[{ value: "all", label: "Todas as contas" }, ...p.accounts.map((a) => ({ value: a.id, label: a.email }))]}
-            />
-          ) : null}
+            ))}
+          </div>
+          <div className="d4-em-tools">
+            {p.selectedFolder === "TRASH" ? <D4PendingBadge title={EMAIL_DELETE_PENDING} text="Excluir para sempre: dado pendente" /> : null}
+            {searchField}
+            {unreadChip}
+            {accountSelect}
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <div className="d4-em-split" data-open={open ? "" : undefined}>
         <section className="d4-em-listwrap" aria-label="Mensagens">

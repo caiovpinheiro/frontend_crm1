@@ -665,9 +665,8 @@ test("Empresas: abre a ficha de uma empresa", async ({ page, ui, pageErrors }) =
   // Nova interface: avatar quadrado só em Empresas (K14); na atual, nenhum.
   const acme = page.locator('[data-d4-part="list-row"]').filter({ hasText: "Acme Tech" });
   if (ui === "d4") {
-    // Protótipo: Empresas abre em Cartões; a lista (linhas com avatar quadrado) vem do ⋯ › "Ver em lista".
-    await page.locator(".d4-ph-do .d4-btn[data-variant=\"icon\"]").last().click();
-    await page.getByRole("menuitem", { name: "Ver em lista" }).click();
+    // Empresas abre em Cartões; a lista (linhas com avatar quadrado) vem do segmentado do cabeçalho.
+    await page.getByRole("group", { name: "Modo de visualização" }).getByRole("button", { name: "Lista" }).click();
     await expect(acme.locator('.d4-avatar[data-shape="square"]')).toBeVisible();
     // Protótipo: a segunda linha da empresa é o segmento; o e-mail é conferido na janela da empresa.
     await expect(acme.locator(".d4-list-deal .d4-caption")).toContainText("Software");
@@ -739,8 +738,14 @@ test("Tarefas: Lista em blocos, concluir na linha, janelinha do evento e trocar 
     // Blocos da Lista: Atrasadas (ontem) e Amanhã sempre têm tarefa nos dados de prévia.
     await expect(page.getByRole("heading", { level: 2, name: "Atrasadas" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 2, name: "Amanhã" })).toBeVisible();
-    const tipos = page.getByRole("group", { name: "Filtrar por tipo" });
-    await expect(tipos.getByRole("button", { name: "Todas" })).toHaveAttribute("aria-pressed", "true");
+    // Tipos no cabeçalho: nesta largura as pílulas cabem num botão com a escolha e a lista em menu.
+    const tipos = page.getByRole("button", { name: /^Filtrar por tipo/ });
+    const escolherTipo = async (nome: string) => {
+      await tipos.click();
+      await page.getByRole("menuitemradio", { name: nome }).click();
+      await expect(tipos).toHaveAccessibleName(`Filtrar por tipo: ${nome}`);
+    };
+    await expect(tipos).toHaveAccessibleName("Filtrar por tipo: Todas");
     // Concluir e desfazer pela caixa da linha.
     const caixa = page.getByRole("checkbox", { name: "Concluída: Follow-up Acme" });
     await caixa.click();
@@ -748,7 +753,7 @@ test("Tarefas: Lista em blocos, concluir na linha, janelinha do evento e trocar 
     await page.getByRole("button", { name: "Desfazer" }).first().click();
     await expect(caixa).toHaveAttribute("aria-checked", "false");
     // Filtro por tipo e volta.
-    await tipos.getByRole("button", { name: "Reuniões" }).click();
+    await escolherTipo("Reuniões");
     await expect(page.getByText("Follow-up Acme")).toHaveCount(0);
     // Um bloco só ocupa a largura toda da lista.
     const blocos = page.locator(".d4-planner > .d4-scard");
@@ -756,7 +761,7 @@ test("Tarefas: Lista em blocos, concluir na linha, janelinha do evento e trocar 
     const lista = await page.locator(".d4-planner").boundingBox();
     const bloco1 = await blocos.boundingBox();
     expect(Math.abs((lista?.width ?? 0) - (bloco1?.width ?? -1))).toBeLessThan(2);
-    await tipos.getByRole("button", { name: "Todas" }).click();
+    await escolherTipo("Todas");
     // Visões: Dia (grade + Agenda do dia + janelinha), Semana e Mês.
     const visoes = page.getByRole("group", { name: "Visualização" });
     await visoes.getByRole("button", { name: "Dia" }).click();
@@ -792,15 +797,14 @@ test("Agentes de IA: filtros, tabela, menu, desligar com confirmação e Novo ag
     await expect(lista.getByRole("listitem")).toHaveCount(2);
     await filtros.getByRole("button", { name: "Todos" }).click();
     // Tabela e volta.
-    // Cartões|Tabela fica no ⋯ do cabeçalho, como no protótipo.
-    await page.getByRole("button", { name: "Mais ações", exact: true }).click();
-    await page.getByRole("menuitemradio", { name: "Tabela" }).click();
+    // Cartões|Lista fica no segmentado do cabeçalho.
+    const formato = page.getByRole("group", { name: "Formato da lista" });
+    await formato.getByRole("button", { name: "Lista" }).click();
     await expect(page.getByRole("table")).toContainText("128 conversas");
     // Modelo e gasto de hoje saíram do cartão (fora do protótipo) e ficam na tabela.
     await expect(page.getByRole("table")).toContainText("GPT-4.1 mini");
     await expect(page.getByRole("table")).toContainText("≈ US$ 1,84");
-    await page.getByRole("button", { name: "Mais ações", exact: true }).click();
-    await page.getByRole("menuitemradio", { name: "Cartões" }).click();
+    await formato.getByRole("button", { name: "Cartões" }).click();
     // "⋯" abre, Esc fecha e devolve o foco.
     const mais = page.getByRole("button", { name: "Mais ações de Suporte técnico" });
     await mais.click();
@@ -1157,7 +1161,9 @@ test("Campanhas: cartões, chip Com erro e filtro", async ({ page, ui, pageError
   if (ui === "d4") {
     const cartoes = page.locator(".d4-cpn-cards > li");
     await expect(cartoes).toHaveCount(8);
-    const chip = page.getByRole("button", { name: /^Com erro/ });
+    // Status no cabeçalho: nesta largura, um botão com a escolha e a lista em menu.
+    await page.getByRole("button", { name: /^Filtrar por status/ }).click();
+    const chip = page.getByRole("menuitemradio", { name: /^Com erro/ });
     await expect(chip).toBeVisible();
     await chip.click();
     await expect(cartoes).toHaveCount(1);

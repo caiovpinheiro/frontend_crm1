@@ -267,8 +267,6 @@
 
 /* ═══ Celular: um painel por vez; a conversa abre em tela cheia com Voltar ═══ */
 @media (max-width: 760px) {
-  .ui-d4 .d4-chat-ph .d4-ph-title { font: 700 24px / 30px var(--font-sans); }
-  .ui-d4 .d4-chat-ph .d4-ph-find { display: none; }
   .ui-d4 .d4-chat { grid-template-columns: minmax(0, 1fr); }
   .ui-d4 .d4-chat:not([data-open]) > .d4-chat-conv, .ui-d4 .d4-chat[data-open] > .d4-chat-list { display: none; }
   .ui-d4 .d4-chat-head .d4-ix-back { display: inline-flex; }

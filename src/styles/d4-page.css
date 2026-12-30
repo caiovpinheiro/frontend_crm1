@@ -21,6 +21,14 @@
 .ui-d4 .d4-ph-acc[data-end] { margin-left: auto; }
 .ui-d4 .d4-ph-bar { display: flex; flex: 0 1 auto; align-items: center; gap: 8px; min-width: 0; margin-left: auto; }
 .ui-d4 .d4-ph-modes { display: flex; align-items: center; flex: none; min-width: 0; }
+/* abas de seção (D4SectionTabs): sublinhadas, iguais em todas as telas */
+.ui-d4 .d4-stabs { display: flex; flex: none; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--d-divider); }
+.ui-d4 .d4-stab { position: relative; display: inline-flex; flex: none; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 0; border-radius: 10px 10px 0 0; background: none; color: var(--muted-foreground); font: 500 0.875rem/1.25rem var(--font-sans); white-space: nowrap; cursor: pointer; }
+.ui-d4 .d4-stab > svg { width: 16px; height: 16px; flex: none; }
+.ui-d4 .d4-stab:hover { color: var(--foreground); }
+.ui-d4 .d4-stab[aria-selected="true"] { color: var(--foreground); font-weight: 600; }
+.ui-d4 .d4-stab[aria-selected="true"]::after { content: ""; position: absolute; right: 12px; bottom: -1px; left: 12px; height: 3px; border-radius: 3px 3px 0 0; background: var(--primary); }
+.ui-d4 .d4-stab:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
 /* abas: linha própria que rola (a partir de 1280, na linha do título; ver abaixo) */
 .ui-d4 .d4-ph-tabs { order: 9; flex: 1 1 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .ui-d4 .d4-ph-find, .ui-d4 .d4-ph-do { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -28,10 +36,9 @@
 .ui-d4 .d4-ph-do { flex: none; }
 .ui-d4 .d4-ph-global { flex: 0 1 320px; min-width: 0; }
 /* >= 1280: a área da busca fica com o espaço que sobra depois do título e dos botões; se não couber 320px
-   (ex.: detalhe da campanha com Pausar · Encerrar · Duplicar), vira só o ícone em vez de cortar o texto ou espremer o título.
-   Chat, Grupos WhatsApp e Keeps têm área fixa (d4-moldura.css) e ficam de fora. */
+   (ex.: detalhe da campanha com Pausar · Encerrar · Duplicar), vira só o ícone em vez de cortar o texto ou espremer o título. */
 @media (min-width: 1280px) {
-  .ui-d4 .d4-ph:not(.d4-ix-ph) .d4-ph-find:has(> .d4-ph-global):not(:has(.d4-ph-search)) { container: d4-glob / inline-size; }
+  .ui-d4 .d4-ph .d4-ph-find:has(> .d4-ph-global):not(:has(.d4-ph-search)) { container: d4-glob / inline-size; }
 }
 @container d4-glob (max-width: 319px) {
   .ui-d4 .d4-ix-cmdk { width: 40px; min-width: 0; padding: 0; justify-content: center; }
@@ -80,18 +87,8 @@
   .ui-d4 .d4-ph-find:where(.d4-ph:not(.d4-std) *):has(.d4-per-trigger):has(.d4-ph-search) { position: relative; z-index: 30; min-width: 320px; container: d4-find / inline-size; }
 }
 @container d4-find (max-width: 560px) {
-  .ui-d4 .d4-ph:not(.d4-dz-head) .d4-ph-find .d4-per-trigger { width: 40px; padding: 0; position: relative; }
-  .ui-d4 .d4-ph:not(.d4-dz-head) .d4-ph-find .d4-per-trigger > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-/* Dashboard: o protótipo mantém o nome do período ao lado da busca (que cede espaço); só vira ícone abaixo disto */
-@container d4-find (max-width: 420px) {
-  .ui-d4 .d4-dz-head .d4-ph-find .d4-per-trigger { width: 40px; padding: 0; position: relative; }
-  .ui-d4 .d4-dz-head .d4-ph-find .d4-per-trigger > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-/* Dashboard: mais um controle ao lado da busca (relógio) */
-@container d4-find (max-width: 720px) {
-  .ui-d4 .d4-ph-find:has([aria-label="Relógio dos tempos"]) .d4-per-trigger { width: 40px; padding: 0; position: relative; }
-  .ui-d4 .d4-ph-find:has([aria-label="Relógio dos tempos"]) .d4-per-trigger > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-ph .d4-ph-find .d4-per-trigger { width: 40px; padding: 0; position: relative; }
+  .ui-d4 .d4-ph .d4-ph-find .d4-per-trigger > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 /* título e resumo na mesma linha: resumo na linha de base do título (protótipo .page-head > :first-child { align-items: baseline }),
    com o título no meio da faixa de 40px (5px acima, como no protótipo) */
@@ -123,6 +120,9 @@
   .ui-d4 .d4-ph .d4-ph-modes .d4-seg-item:has(> span) { padding-inline: 14px; }
   /* quebra de linha depois de título e ⋯/ação, para busca e modos não subirem para ela */
   .ui-d4 .d4-ph-main:has(.d4-ph-find)::after, .ui-d4 .d4-ph-main:has(.d4-ph-modes)::after { content: ""; order: 2; flex: 1 1 100%; height: 0; margin-top: -8px; }
+  /* `phoneGap`: a quebra com 8px (o vão das linhas) ou 16px */
+  .ui-d4 .d4-std[data-d4-phgap] > .d4-ph-main::after { content: ""; order: 2; flex: 1 1 100%; height: 0; margin: 0; }
+  .ui-d4 .d4-std[data-d4-phgap="16"] > .d4-ph-main::after { height: 8px; }
   .ui-d4 .d4-ph .d4-ph-find .d4-search, .ui-d4 .d4-ph .d4-ph-find .d4-fbtn, .ui-d4 .d4-ph .d4-ph-modes .d4-seg { height: 44px; }
   /* botões com ícone e rótulo na linha do título: só o ícone (o rótulo fica para o leitor de tela) */
   .ui-d4 .d4-ph-do > .d4-btn:has(> svg):has(> span) { width: 44px; padding: 0; position: relative; }
@@ -148,10 +148,10 @@
   .ui-d4 .d4-ph-do .d4-btn[data-variant="icon"] { width: 44px; height: 44px; }
   .ui-d4 .d4-ph-title { font: 700 1.5rem/1.875rem var(--font-sans); }
   .ui-d4 .d4-ph-sub { margin-top: 2px; }
-  /* a busca global fica na barra do app no celular (protótipo); a Inbox mantém a dela (d4-moldura.css) */
+  /* a busca global fica na barra do app no celular (protótipo) */
   .ui-d4 .d4-ph-global { display: none; }
   /* só a busca global (que não aparece aqui): a linha dela também sai */
-  .ui-d4 .d4-tk-tasks > .d4-ph .d4-ph-find, .ui-d4 .d4-em-page > .d4-ph .d4-ph-find, .ui-d4 .d4-dm-page > .d4-ph .d4-ph-find, .ui-d4 .d4-cl-page > .d4-ph .d4-ph-find { display: none; }
+  .ui-d4 .d4-dm-page > .d4-ph .d4-ph-find { display: none; }
   .ui-d4 .d4-ph-search { flex: 1 1 0; max-width: none; }
   .ui-d4 .d4-ph-acc { max-width: 100%; margin-top: 4px; overflow-x: auto; scrollbar-width: none; }
   .ui-d4 .d4-ph-acc[data-fills] { flex: 1 1 0; }
@@ -218,26 +218,9 @@
 .ui-d4 .d4-dz-range-row > label { display: grid; flex: 1; gap: 2px; min-width: 0; }
 .ui-d4 .d4-dz-range-row .d4-fld-ctl { height: 36px; min-width: 0; }
 
-/* Dashboard: lupa da busca global (protótipo .dz-page > .page-head .cmdk recolhida): cor apagada e ícone de 20px; no celular some, como no protótipo (a lupa do topo atende). */
-.ui-d4 .d4-dz-head .d4-ph-do > button.d4-btn[data-variant="icon"][aria-haspopup="dialog"] { color: var(--muted-foreground); }
-.ui-d4 .d4-dz-head .d4-ph-do > button.d4-btn[data-variant="icon"][aria-haspopup="dialog"] > svg { width: 20px; height: 20px; }
-@media (max-width: 760px) {
-  .ui-d4 .d4-dz-head .d4-ph-do > button.d4-btn[data-variant="icon"][aria-haspopup="dialog"] { display: none; }
-}
-
-/* Dashboard (protótipo .dz-head): busca estreita; o espaço que sobra fica entre o período e as abas */
+/* Topo (SPEC-GLOBAL §6): o conteúdo começa a 12px abaixo da linha de 40px (64 em 1440) */
 @media (min-width: 1280px) {
-  .ui-d4 .d4-dz-head .d4-ph-find:has(.d4-per-trigger):has(.d4-ph-search) { justify-content: flex-start; min-width: 0; }
-  .ui-d4 .d4-dz-head .d4-ph-search { flex: 0 0 auto; }
-  .ui-d4 .d4-dz-head .d4-ph .d4-ph-search .d4-search { flex: 0 0 215px; width: 215px; }
-  /* Topo (SPEC-GLOBAL §6): o conteúdo começa a 12px abaixo da linha de 40px (64 em 1440; Dashboard: 64 também). O título do Dashboard fica em y=12 (sem controles na linha de 30px), não centrado na linha de 40px. */
   .ui-d4 .d4-dz-head.d4-ph-tight, .ui-d4 .d4-tk-tasks > .d4-ph, .ui-d4 .d4-rp-page > .d4-ph { padding-bottom: 0; }
-  .ui-d4 .d4-dz-head .d4-ph-id { align-items: flex-start; }
-}
-/* pouco espaço (barra lateral expandida, 1280): a busca encolhe antes de o período passar por cima das abas */
-@container d4-find (max-width: 460px) {
-  .ui-d4 .d4-dz-head .d4-ph-find > .d4-ph-search { flex: 1 1 0; }
-  .ui-d4 .d4-dz-head.d4-ph .d4-ph-search .d4-search { flex: 1 1 0; width: auto; min-width: 0; }
 }
 
 /* ═══ Cabeçalho padrão (.d4-std): posições fixas, igual em todas as telas ═══
@@ -283,9 +266,25 @@
   .ui-d4 .d4-std[data-d4-lines="2"] .d4-ph-id { order: 1; flex: 1 1 0; }
   .ui-d4 .d4-std[data-d4-lines="2"] .d4-ph-do { order: 2; margin-left: 0; }
   /* a quebra vale 12px; sem nada na segunda linha (Inbox) ela não existe */
-  .ui-d4 .d4-std[data-d4-lines="2"] > .d4-ph-main:has(.d4-ph-find)::after { content: ""; order: 3; flex: 1 1 100%; height: 12px; }
+  .ui-d4 .d4-std[data-d4-lines="2"] > .d4-ph-main:has(.d4-ph-find)::after, .ui-d4 .d4-std[data-d4-lines="2"] > .d4-ph-main:has(.d4-ph-modes)::after { content: ""; order: 3; flex: 1 1 100%; height: 12px; }
   .ui-d4 .d4-std[data-d4-lines="2"] .d4-ph-find { order: 4; }
   .ui-d4 .d4-std[data-d4-lines="2"] .d4-ph-modes { order: 5; }
+  /* abas de seção: faixa própria, 8px abaixo, com uma ou duas linhas em cima */
+  .ui-d4 .d4-std > .d4-ph-main:has(> .d4-ph-tabs) { flex-wrap: wrap; row-gap: 0; }
+  .ui-d4 .d4-std .d4-ph-tabs { order: 6; flex: 1 1 100%; margin-top: 8px; }
+  .ui-d4 .d4-std .d4-ph-tabs > .d4-stabs { border-bottom: 1px solid var(--d-divider); }
+  /* medida de quanto o cabeçalho pede numa linha (d4HeaderNeed) */
+  .ui-d4 .d4-std[data-d4-measure] .d4-ph-id, .ui-d4 .d4-std[data-d4-measure] .d4-ph-bar { flex: none; width: max-content; }
+  /* seletor simples (conta, funil, pessoa): mesma pele dos botões do cabeçalho */
+  .ui-d4 .d4-std .d4-sel { flex: none; width: auto; max-width: 220px; height: 40px; padding: 0 12px 0 16px; border-radius: var(--radius-pill); background: var(--ctl-bg); box-shadow: var(--ctl-shadow); }
+  .ui-d4 .d4-std .d4-sel:hover:not(:disabled) { background: var(--ctl-bg-hover); }
+  /* atalhos (D4HeaderChips): pílulas; quando não cabem, um botão só com a lista em menu */
+  .ui-d4 .d4-std .d4-hchips { display: flex; flex: none; }
+  .ui-d4 .d4-std .d4-hchips > .d4-hchips-m { display: none; }
+  .ui-d4 .d4-std[data-d4-chips="menu"] .d4-hchips > .d4-hchips-m { display: inline-flex; }
+  .ui-d4 .d4-std[data-d4-chips="menu"] .d4-hchips > .d4-ph-group { display: none; }
+  .ui-d4 .d4-std .d4-hchips-m > svg:last-child { width: 16px; height: 16px; }
+  .ui-d4 .d4-std[data-d4-tight~="1"] .d4-hchips-m > svg:last-child { display: none; }
   /* arrumação "duas": a busca geral é um campo, e é ela que cede primeiro */
   .ui-d4 .d4-std[data-d4-layout="duas"] .d4-ph-do > .d4-ix-cmdk { flex: none; width: 320px; padding: 0 16px; font-weight: 400; }
   .ui-d4 .d4-std[data-d4-layout="duas"][data-d4-tight~="1"] .d4-ph-do > .d4-ix-cmdk { width: 200px; }
@@ -299,7 +298,7 @@
   .ui-d4 .d4-std[data-d4-tight~="1"] .d4-ph-find .d4-per-trigger > .d4-count,
   .ui-d4 .d4-std[data-d4-tight~="1"] .d4-ph-find .d4-fbtn > .d4-count { position: absolute; top: -4px; right: -4px; }
   /* aperto 2: troca de visualização e ações secundárias */
-  .ui-d4 .d4-std[data-d4-tight~="2"] .d4-ph-modes .d4-seg-item { position: relative; width: 40px; padding: 0; justify-content: center; }
+  .ui-d4 .d4-std[data-d4-tight~="2"] .d4-ph-modes .d4-seg-item:has(> svg) { position: relative; width: 40px; padding: 0; justify-content: center; }
   .ui-d4 .d4-std[data-d4-tight~="2"] .d4-ph-do > .d4-btn[data-d4-sec] { position: relative; width: 40px; padding: 0; }
   /* aperto 3: ação principal */
   .ui-d4 .d4-std[data-d4-tight~="3"] .d4-ph-do > .d4-btn-primary,
@@ -307,7 +306,7 @@
   .ui-d4 .d4-std[data-d4-tight~="1"] .d4-ph-find .d4-pipe-tool > span:not(.d4-count),
   .ui-d4 .d4-std[data-d4-tight~="1"] .d4-ph-find .d4-per-trigger > span:not(.d4-count),
   .ui-d4 .d4-std[data-d4-tight~="1"] .d4-ph-find .d4-fbtn > span:not(.d4-count),
-  .ui-d4 .d4-std[data-d4-tight~="2"] .d4-ph-modes .d4-seg-item > span,
+  .ui-d4 .d4-std[data-d4-tight~="2"] .d4-ph-modes .d4-seg-item:has(> svg) > span,
   .ui-d4 .d4-std[data-d4-tight~="2"] .d4-ph-do > .d4-btn[data-d4-sec] > span,
   .ui-d4 .d4-std[data-d4-tight~="3"] .d4-ph-do > .d4-btn-primary > span,
   .ui-d4 .d4-std[data-d4-tight~="3"] .d4-ph-do > .d4-tk-new > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

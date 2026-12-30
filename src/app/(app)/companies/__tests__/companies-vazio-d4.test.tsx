@@ -43,7 +43,7 @@ it("segmento sem busca fala em filtros; com busca digitada continua falando em b
   expect(screen.getByText("Limpe os filtros para ver todas as empresas.")).toBeTruthy()
   expect(screen.queryByRole("button", { name: "Limpar busca" })).toBeNull()
 
-  fireEvent.change(screen.getAllByPlaceholderText("Buscar por nome, segmento ou cidade")[0], { target: { value: "Xis" } })
+  fireEvent.change(screen.getAllByPlaceholderText("Buscar empresas…")[0], { target: { value: "Xis" } })
   await act(async () => { await new Promise((r) => setTimeout(r, 600)) })
   expect(screen.getByText("Nenhuma empresa para “Xis”")).toBeTruthy()
   expect(screen.getByText("Confira a grafia ou limpe a busca.")).toBeTruthy()

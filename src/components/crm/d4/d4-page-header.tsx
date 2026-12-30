@@ -5,7 +5,7 @@ import Link from "next/link";
 import { IconArrowLeft, IconRefresh } from "@tabler/icons-react";
 
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
-import { D4_HEADER_LAYOUT, d4HeaderLines, fitD4Header } from "@/components/crm/d4/d4-page-header-layout";
+import { D4_HEADER_LAYOUT, d4HeaderLines, d4HeaderNeed, fitD4Header } from "@/components/crm/d4/d4-page-header-layout";
 import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4ActiveFiltersSlot } from "@/components/crm/d4-active-filters";
 import { usePublishStickyChromeHeight, PAGE_HEADER_STICKY_ATTR } from "@/components/crm/page-header";
@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
  * Cabeçalho padrão: as posições são fixas, a tela só entrega o conteúdo de cada uma.
  * Esquerda: título · `selector` · `summary` · `search` · `filters` · `shortcuts`.
  * Direita: `views` · busca geral (a peça desenha) · `refresh` · `secondary` · `primary` · `menu`.
+ * Embaixo, na largura toda: `tabs`.
  */
 export interface D4HeaderStandard {
   /** Ex.: funil. */
@@ -32,12 +33,24 @@ export interface D4HeaderStandard {
   /** Troca de visualização. */
   views?: React.ReactNode;
   /** Só onde a tela já sabe se atualizar. */
-  refresh?: { label: string; onRefresh: () => void; refreshing: boolean; status: string };
+  refresh?: {
+    label: string;
+    onRefresh: () => void;
+    refreshing: boolean;
+    status: string;
+    /** Texto da dica quando diz mais que o nome (ex.: a hora da última atualização). */
+    tip?: string;
+    disabled?: boolean;
+  };
   /** Ações secundárias (botões com ícone e nome; marque com `data-d4-sec`). */
   secondary?: React.ReactNode;
   primary?: React.ReactNode;
   /** Menu ⋯, sempre o último. */
   menu?: React.ReactNode;
+  /** Só no celular: respiro (px) embaixo da linha do título, o mesmo que a tela tinha antes do cabeçalho padrão. */
+  phoneGap?: 8 | 16;
+  /** Abas de seção (`D4SectionTabs`): faixa própria embaixo do cabeçalho. */
+  tabs?: React.ReactNode;
 }
 
 export interface D4PageHeaderProps {
@@ -138,6 +151,7 @@ function useHeaderFit(ref: React.RefObject<HTMLElement | null>, leadOnly: boolea
   const observer = React.useRef<ResizeObserver | null>(null);
   const seen = React.useRef(new WeakSet<Element>());
   const lead = React.useRef(leadOnly);
+  const lines = React.useRef<1 | 2 | undefined>(undefined);
   // a cada desenho: o conteúdo (número, nome do funil, contagem de filtros) pode ter mudado de largura
   React.useLayoutEffect(() => {
     const root = ref.current;
@@ -145,7 +159,8 @@ function useHeaderFit(ref: React.RefObject<HTMLElement | null>, leadOnly: boolea
     lead.current = leadOnly;
     const fit = () => {
       if (!root.clientWidth || window.innerWidth <= 760) return;
-      fitD4Header(root, { lines: d4HeaderLines(window.innerWidth, root.clientWidth), leadOnly: lead.current });
+      lines.current = d4HeaderLines(window.innerWidth, root.clientWidth, { need: () => d4HeaderNeed(root), was: lines.current });
+      fitD4Header(root, { lines: lines.current, leadOnly: lead.current });
     };
     fit();
     observer.current ??= new ResizeObserver(fit);
@@ -166,7 +181,7 @@ function useHeaderFit(ref: React.RefObject<HTMLElement | null>, leadOnly: boolea
 }
 
 function StandardHeader({ title, hint, back, standard, as: Tag = "div", className, sticky = true }: D4PageHeaderProps & { standard: D4HeaderStandard }) {
-  const { selector, summary, phoneSubtitle, search, filters, shortcuts, views, refresh, secondary, primary, menu } = standard;
+  const { selector, summary, phoneSubtitle, search, filters, shortcuts, views, refresh, secondary, primary, menu, tabs, phoneGap } = standard;
   const ref = React.useRef<HTMLDivElement>(null);
   usePublishStickyChromeHeight(ref);
   useHeaderFit(ref, Boolean(summary?.leadOnly));
@@ -181,6 +196,7 @@ function StandardHeader({ title, hint, back, standard, as: Tag = "div", classNam
         {...stickyAttr}
         className={cn("d4-ph d4-std", className)}
         data-d4-layout={D4_HEADER_LAYOUT}
+        data-d4-phgap={phoneGap}
         data-d4-lines={D4_HEADER_LAYOUT === "duas" ? "2" : "1"}
       >
         <div className="d4-ph-main">
@@ -216,14 +232,14 @@ function StandardHeader({ title, hint, back, standard, as: Tag = "div", classNam
               <D4Cmdk variant={D4_HEADER_LAYOUT === "duas" ? "box" : "icon"} />
               {refresh ? (
                 <>
-                  <D4Tip label={refresh.label}>
+                  <D4Tip label={refresh.tip ?? refresh.label}>
                     <button
                       type="button"
                       className="d4-btn"
                       data-variant="icon"
                       aria-label={refresh.label}
                       onClick={refresh.onRefresh}
-                      disabled={refresh.refreshing}
+                      disabled={refresh.refreshing || refresh.disabled}
                     >
                       <IconRefresh aria-hidden className={refresh.refreshing ? "animate-spin" : undefined} />
                     </button>
@@ -236,6 +252,7 @@ function StandardHeader({ title, hint, back, standard, as: Tag = "div", classNam
               {menu}
             </div>
           </div>
+          {has(tabs) ? <div className="d4-ph-tabs">{tabs}</div> : null}
         </div>
         <div ref={setRow} className="d4-factive-row" />
       </Tag>

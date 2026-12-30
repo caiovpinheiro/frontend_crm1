@@ -86,6 +86,46 @@ export function segmentOf(direction?: CallDirection, status?: CallStatus): Calls
 
 /* ───────────── Barra de filtros ───────────── */
 
+/** Direção em pílulas no cabeçalho (computador). */
+export const CALLS_SEGMENTS: { id: CallsSegment; label: string; icon?: typeof IconPhone }[] = [
+  { id: "all", label: "Todas" },
+  { id: "in", label: "Entrada", icon: IconPhoneIncoming },
+  { id: "out", label: "Saída", icon: IconPhoneOutgoing },
+  { id: "missed", label: "Perdidas", icon: IconPhoneOff },
+];
+
+export function CallsSearchD4({ value, onChange, placeholder = "Buscar por nome ou número" }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
+  return (
+    <label className="d4-search d4-cl-search">
+      <IconSearch aria-hidden />
+      <input
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        aria-label="Buscar por nome ou número"
+        autoComplete="off"
+      />
+    </label>
+  );
+}
+
+export function CallsStatusSelectD4({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <D4Select
+      className="d4-cl-sel"
+      aria-label="Status da ligação"
+      value={value}
+      onValueChange={onChange}
+      options={[
+        { value: "", label: "Qualquer status" },
+        ...(["ANSWERED", "COMPLETED", "MISSED", "BUSY", "FAILED"] as const).map((k) => ({ value: k, label: STATUS[k].label })),
+      ]}
+    />
+  );
+}
+
+/** Barra embaixo do cabeçalho, só no celular: no computador os mesmos filtros ficam no cabeçalho. */
 export function CallsToolbarD4({
   search,
   onSearch,
@@ -101,29 +141,13 @@ export function CallsToolbarD4({
   status: string;
   onStatus: (s: string) => void;
 }) {
-  const segs: { id: CallsSegment; label: string; icon?: React.ReactNode }[] = [
-    { id: "all", label: "Todas" },
-    { id: "in", label: "Entrada", icon: <IconPhoneIncoming aria-hidden /> },
-    { id: "out", label: "Saída", icon: <IconPhoneOutgoing aria-hidden /> },
-    { id: "missed", label: "Perdidas", icon: <IconPhoneOff aria-hidden /> },
-  ];
   return (
     <div className="d4-cl-tools">
-      <label className="d4-search d4-cl-search">
-        <IconSearch aria-hidden />
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => onSearch(e.target.value)}
-          placeholder="Buscar por nome ou número"
-          aria-label="Buscar por nome ou número"
-          autoComplete="off"
-        />
-      </label>
+      <CallsSearchD4 value={search} onChange={onSearch} />
       <div className="d4-seg d4-cl-seg" role="group" aria-label="Direção">
-        {segs.map((s) => (
+        {CALLS_SEGMENTS.map((s) => (
           <button key={s.id} type="button" className="d4-seg-item" aria-pressed={segment === s.id} onClick={() => onSegment(s.id)}>
-            {s.icon}
+            {s.icon ? <s.icon aria-hidden /> : null}
             {s.label}
           </button>
         ))}
@@ -132,16 +156,7 @@ export function CallsToolbarD4({
         <IconVolume aria-hidden />
         Com gravação
       </button>
-      <D4Select
-        className="d4-cl-sel"
-        aria-label="Status da ligação"
-        value={status}
-        onValueChange={onStatus}
-        options={[
-          { value: "", label: "Qualquer status" },
-          ...(["ANSWERED", "COMPLETED", "MISSED", "BUSY", "FAILED"] as const).map((k) => ({ value: k, label: STATUS[k].label })),
-        ]}
-      />
+      <CallsStatusSelectD4 value={status} onChange={onStatus} />
       <D4Select className="d4-cl-sel" aria-label="Atendente" value="" disabled title={CALLS_PENDING} onValueChange={() => undefined} options={[{ value: "", label: "Toda a equipe" }]} />
     </div>
   );

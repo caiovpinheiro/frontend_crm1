@@ -8,7 +8,8 @@
 import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
 import { D4SeeIn } from "@/components/crm/d4/d4-see-in";
-import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
+import { D4HeaderChips } from "@/components/crm/d4/d4-header-parts";
+import { D4ViewSeg } from "@/components/crm/d4/d4-segment-chips";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -52,6 +53,8 @@ const FILTERS: { id: AgentsFilter; label: string }[] = [
   { id: "on", label: "Ligados" },
   { id: "off", label: "Desligados" },
 ];
+
+const ABOUT = "Agentes que atendem, qualificam e chamam a equipe na hora certa";
 
 const plural = (n: number, one: string, many: string) => `${n.toLocaleString("pt-BR")} ${n === 1 ? one : many}`;
 const nameOf = (a: V2AgentRow) => a.name || "Agente sem nome";
@@ -102,6 +105,21 @@ export function AgentsListD4(props: AgentsListD4Props) {
       <IconPlus aria-hidden />
       <span>Novo agente</span>
     </button>
+  );
+
+  const ready = !loading && !props.denied && !error;
+  const searchField = (
+    <label className="d4-search d4-ag-search">
+      <IconSearch aria-hidden />
+      <input
+        type="search"
+        value={query}
+        onChange={(e) => props.onQueryChange(e.target.value)}
+        placeholder="Pesquisar agente…"
+        aria-label="Pesquisar agente"
+        autoComplete="off"
+      />
+    </label>
   );
 
   let body: React.ReactNode;
@@ -159,20 +177,46 @@ export function AgentsListD4(props: AgentsListD4Props) {
         <D4PageHeader
           as="header"
           title="Agentes de IA"
-          subtitle="Agentes que atendem, qualificam e chamam a equipe na hora certa"
-          globalSearch={<D4Cmdk />}
-          menu={
-            <D4Menu
-              label="Mais ações"
-              menuLabel="Visualização da lista"
-              align="end"
-              items={[
-                { group: "Visualização", label: "Cartões", icon: IconLayoutGrid, checked: view === "cards", radio: true, onSelect: () => props.onViewChange("cards") },
-                { group: "Visualização", label: "Tabela", icon: IconLayoutList, checked: view === "tabela", radio: true, onSelect: () => props.onViewChange("tabela") },
-              ]}
-            />
-          }
-          primary={newButton}
+          hint={ABOUT}
+          standard={{
+            phoneGap: 16,
+            phoneSubtitle: ABOUT,
+            summary: ready
+              ? {
+                  items: [
+                    <><strong>{agents.length.toLocaleString("pt-BR")}</strong> {agents.length === 1 ? "agente" : "agentes"}</>,
+                    <><strong>{on.toLocaleString("pt-BR")}</strong> {on === 1 ? "ligado" : "ligados"}</>,
+                  ],
+                }
+              : undefined,
+            ...(phone || !ready
+              ? null
+              : {
+                  search: searchField,
+                  shortcuts: (
+                    <D4HeaderChips
+                      label="Filtrar agentes"
+                      options={FILTERS.map((f) => ({ ...f, count: counts[f.id] }))}
+                      value={filter}
+                      onChange={props.onFilterChange}
+                    />
+                  ),
+                  views: <D4ViewSeg value={view} onChange={props.onViewChange} />,
+                }),
+            primary: newButton,
+            // no computador as visões estão no cabeçalho e o menu não teria mais nada
+            menu: phone ? (
+              <D4Menu
+                label="Mais ações"
+                menuLabel="Visualização da lista"
+                align="end"
+                items={[
+                  { group: "Visualização", label: "Cartões", icon: IconLayoutGrid, checked: view === "cards", radio: true, onSelect: () => props.onViewChange("cards") },
+                  { group: "Visualização", label: "Tabela", icon: IconLayoutList, checked: view === "tabela", radio: true, onSelect: () => props.onViewChange("tabela") },
+                ]}
+              />
+            ) : undefined,
+          }}
         />
 
         {loading ? (
@@ -237,32 +281,24 @@ export function AgentsListD4(props: AgentsListD4Props) {
                 />
               </section>
 
-              <div className="d4-ag-tools">
-                <label className="d4-search d4-ag-search">
-                  <IconSearch aria-hidden />
-                  <input
-                    type="search"
-                    value={query}
-                    onChange={(e) => props.onQueryChange(e.target.value)}
-                    placeholder="Pesquisar agente…"
-                    aria-label="Pesquisar agente"
-                    autoComplete="off"
-                  />
-                </label>
-                <div className="d4-ag-filters" role="group" aria-label="Filtrar agentes">
-                  {FILTERS.map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      className="d4-tchip"
-                      aria-pressed={filter === f.id}
-                      onClick={() => props.onFilterChange(f.id)}
-                    >
-                      {f.label} <span className="d4-ag-n">{counts[f.id].toLocaleString("pt-BR")}</span>
-                    </button>
-                  ))}
+              {phone ? (
+                <div className="d4-ag-tools">
+                  {searchField}
+                  <div className="d4-ag-filters" role="group" aria-label="Filtrar agentes">
+                    {FILTERS.map((f) => (
+                      <button
+                        key={f.id}
+                        type="button"
+                        className="d4-tchip"
+                        aria-pressed={filter === f.id}
+                        onClick={() => props.onFilterChange(f.id)}
+                      >
+                        {f.label} <span className="d4-ag-n">{counts[f.id].toLocaleString("pt-BR")}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              ) : null}
 
               {body}
             </div>

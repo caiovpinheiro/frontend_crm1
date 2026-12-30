@@ -4,7 +4,7 @@
  * Logs › Eventos na nova interface (D4) — protótipo d4-m3.js (`logsPage`): barra (busca, período
  * Hoje · Ontem · 7 dias, pessoa), chips de tipo, um cartão por dia com os eventos (pessoa ou
  * sistema, texto, hora · tipo · origem) e "Detalhes" que abre o que mudou (antes e depois), os
- * dados do evento e os atalhos. Só apresentação: busca, filtros, período e paginação ficam em
+ * dados do evento e os atalhos. No computador a barra e os chips ficam no cabeçalho da página. Só apresentação: busca, filtros, período e paginação ficam em
  * `_client.tsx`, com as mesmas chamadas da clássica.
  *
  * O CRM tem também o período de 30 dias (o padrão da tela), o filtro de ator e o de fase do funil
@@ -126,7 +126,7 @@ export interface LogsFeedD4Props {
   demoBanner: React.ReactNode;
   /** Aviso de escopo do protótipo (callout), com o texto do CRM. */
   scope: React.ReactNode;
-  /** Barra: busca + Filtrar (peça da tela) com o período e a pessoa no meio. */
+  /** Barra do celular: busca + Filtrar (peça da tela) com o período e a pessoa no meio. Sem ela (computador) os chips também não aparecem. */
   searchBar: React.ReactNode;
   filtering: boolean;
   /** Texto buscado (o que já foi para a API), para o vazio dizer o que não foi encontrado. */
@@ -460,39 +460,41 @@ export function LogsFeedD4(p: LogsFeedD4Props) {
   return (
     <div className="d4-k1-lg">
       {p.scope}
-      <div className="d4-k1-lg-tools">
-        <div className="d4-k1-lg-bar">
-          {p.searchBar}
-          {p.filtering ? (
-            <button type="button" className="d4-btn d4-k1-tbtn" data-variant="ghost" onClick={p.onClearFilters}>
-              <IconX aria-hidden />
-              Limpar filtros
-            </button>
-          ) : null}
-        </div>
-        <div className="d4-k1-lg-types" role="group" aria-label="Tipo de evento">
-          {p.types.map((t) => {
-            const Icon = t.icon;
-            return (
-              <button
-                key={t.value}
-                type="button"
-                className="d4-tchip d4-k1-lg-chip"
-                aria-pressed={p.type === t.value}
-                disabled={!!t.pending}
-                title={t.pending}
-                onClick={() => p.onType(t.value)}
-              >
-                <Icon aria-hidden />
-                <span>{t.label}</span>
-                {t.value !== "ALL" && !t.pending && t.count != null ? (
-                  <span className="d4-k1-lg-n d4-k1-num">{t.count.toLocaleString("pt-BR")}</span>
-                ) : null}
+      {p.searchBar ? (
+        <div className="d4-k1-lg-tools">
+          <div className="d4-k1-lg-bar">
+            {p.searchBar}
+            {p.filtering ? (
+              <button type="button" className="d4-btn d4-k1-tbtn" data-variant="ghost" onClick={p.onClearFilters}>
+                <IconX aria-hidden />
+                Limpar filtros
               </button>
-            );
-          })}
+            ) : null}
+          </div>
+          <div className="d4-k1-lg-types" role="group" aria-label="Tipo de evento">
+            {p.types.map((t) => {
+              const Icon = t.icon;
+              return (
+                <button
+                  key={t.value}
+                  type="button"
+                  className="d4-tchip d4-k1-lg-chip"
+                  aria-pressed={p.type === t.value}
+                  disabled={!!t.pending}
+                  title={t.pending}
+                  onClick={() => p.onType(t.value)}
+                >
+                  <Icon aria-hidden />
+                  <span>{t.label}</span>
+                  {t.value !== "ALL" && !t.pending && t.count != null ? (
+                    <span className="d4-k1-lg-n d4-k1-num">{t.count.toLocaleString("pt-BR")}</span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      ) : null}
       {p.demoBanner}
       <div className="d4-k1-lg-body" aria-busy={p.loading}>
         {body}

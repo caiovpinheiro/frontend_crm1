@@ -119,7 +119,7 @@ import { D4Tip } from "@/components/crm/d4/d4-tip";
 import { D4Menu } from "@/components/crm/d4/d4-menu";
 import { D4State } from "@/components/crm/d4/d4-state";
 import { D4ListSkeleton } from "@/components/crm/d4/d4-skeleton";
-import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { D4SegmentChips } from "@/components/crm/d4/d4-segment-chips";
 import { D4SelectionBar } from "@/components/crm/d4/d4-selection-bar";
 import { D4Avatar, formatCalendarDateD4 } from "@/components/crm/d4";
@@ -283,6 +283,8 @@ function fmtDateBR(iso: string | null | undefined): string {
 
 export default function V2CompaniesClientPage() {
   const d4 = useUiD4Active();
+  // O corte do CSS do cabeçalho: até aqui a busca e as visões ficam na linha de baixo.
+  const phone = useMediaQuery("(max-width: 760px)");
   const { status, data: sessionData } = useSession();
   const canFetch = status !== "unauthenticated";
   // Import/export no backend exigem ADMIN/MANAGER + a permissão da ação.
@@ -473,8 +475,9 @@ export default function V2CompaniesClientPage() {
 
   const actionsMenu = (
             <ActionsMenu
-              view={view}
-              onView={setView}
+              // no computador as visões estão no cabeçalho
+              view={phone ? view : undefined}
+              onView={phone ? setView : undefined}
               onAdd={() => setCreateOpen(true)}
               onColumns={() => setColumnsOpen(true)}
               canImport={canImportCompany}
@@ -514,6 +517,18 @@ export default function V2CompaniesClientPage() {
       }))}
     />
   ) : null;
+  const viewSeg = (
+    <div className="d4-seg" role="group" aria-label="Modo de visualização">
+      <button type="button" className="d4-seg-item" aria-pressed={view === "cards"} onClick={() => setView("cards")}>
+        <IconLayoutGrid aria-hidden />
+        <span data-l="Cartões">Cartões</span>
+      </button>
+      <button type="button" className="d4-seg-item" aria-pressed={view === "tabela"} onClick={() => setView("tabela")}>
+        <IconList aria-hidden />
+        <span data-l="Lista">Lista</span>
+      </button>
+    </div>
+  );
   const isLoading = query.isLoading && items.length === 0;
 
   function requestEdit(c: CompanyListItemDto) {
@@ -540,7 +555,7 @@ export default function V2CompaniesClientPage() {
         activeCount={activeFilterCount}
         onClear={clearPanelFilters}
         onPick={handlePickSearchCompany}
-        segmentChips={segChips}
+        segmentChips={phone ? segChips : undefined}
         periodNode={periodNode}
         periodActive={!!(createdFrom || createdTo)}
         onApply={(next) => {
@@ -586,32 +601,34 @@ export default function V2CompaniesClientPage() {
           }
           actions={<ViewToggle value={view} onChange={setView} />}
           d4Slots={{
-            // O período mora no painel Filtros; "" evita o gatilho clássico no cabeçalho.
-            period: "",
-            subtitle: statsQuery.data?.withContacts != null ? <span className="d4-co-sub">{`${statsQuery.data.withContacts.toLocaleString("pt-BR")} ${statsQuery.data.withContacts === 1 ? "empresa vinculada" : "empresas vinculadas"} aos contatos`}</span> : undefined,
-            tools: <D4Cmdk />,
-            primary: (
-              <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={() => setCreateOpen(true)}>
-                <IconPlus aria-hidden />
-                <span>Nova empresa</span>
-              </button>
-            ),
+            standard: {
+              summary: statsQuery.data?.total != null
+                ? {
+                    items: [
+                      <><strong>{statsQuery.data.total.toLocaleString("pt-BR")}</strong> {statsQuery.data.total === 1 ? "empresa" : "empresas"}</>,
+                      statsQuery.data.withContacts != null ? (
+                        <><strong>{statsQuery.data.withContacts.toLocaleString("pt-BR")}</strong> {statsQuery.data.withContacts === 1 ? "vinculada" : "vinculadas"} aos contatos</>
+                      ) : null,
+                    ],
+                  }
+                : undefined,
+              phoneSubtitle: statsQuery.data?.withContacts != null ? `${statsQuery.data.withContacts.toLocaleString("pt-BR")} ${statsQuery.data.withContacts === 1 ? "empresa vinculada" : "empresas vinculadas"} aos contatos` : undefined,
+              ...(phone ? null : { search: searchBar, shortcuts: segChips, views: viewSeg }),
+              primary: (
+                <button type="button" className="d4-btn d4-tk-new" data-d4-cta onClick={() => setCreateOpen(true)}>
+                  <IconPlus aria-hidden />
+                  <span>Nova empresa</span>
+                </button>
+              ),
+              menu: actionsMenu,
+            },
           }}
           menuSlot={actionsMenu}
         >
-          {d4 ? (
+          {d4 && phone ? (
             <div className="d4-co-bar">
               {searchBar}
-              <div className="d4-seg" role="group" aria-label="Modo de visualização">
-                <button type="button" className="d4-seg-item" aria-pressed={view === "cards"} onClick={() => setView("cards")}>
-                  <IconLayoutGrid aria-hidden />
-                  <span>Cartões</span>
-                </button>
-                <button type="button" className="d4-seg-item" aria-pressed={view === "tabela"} onClick={() => setView("tabela")}>
-                  <IconList aria-hidden />
-                  <span>Lista</span>
-                </button>
-              </div>
+              {viewSeg}
             </div>
           ) : null}
         </SectionHeader>
@@ -857,6 +874,7 @@ export function CompaniesSearchFilterBar({
   }, [open, sortBy, sortOrder, stateFilter, cityFilter, industryFilter]);
 
   const sortKey = `${draft.sortBy}:${draft.sortOrder}`;
+  const phone = useMediaQuery("(max-width: 760px)");
   const localCount = (draft.state ? 1 : 0) + (draft.city ? 1 : 0) + (draft.industry ? 1 : 0);
   const draftActiveCount = localCount;
 
@@ -881,7 +899,7 @@ export function CompaniesSearchFilterBar({
         value={search}
         onChange={onSearch}
         afterSearch={d4 && segmentChips ? <div className="d4-co-chips" data-testid="companies-segment-chips">{segmentChips}</div> : undefined}
-        placeholder={d4 ? "Buscar por nome, segmento ou cidade" : "Pesquisar e filtrar..."}
+        placeholder={d4 ? (phone ? "Buscar por nome, segmento ou cidade" : "Buscar empresas…") : "Pesquisar e filtrar..."}
         filterLabel={d4 ? "Filtros" : undefined}
         ariaLabel="Buscar e filtrar empresas"
         filterOpen={open}

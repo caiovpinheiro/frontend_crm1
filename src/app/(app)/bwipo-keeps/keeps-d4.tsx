@@ -8,7 +8,7 @@
  * O CRM não tem notas da equipe, vínculo com negócio/contato nem link de nota: "Compartilhadas",
  * "Copiar link" e "Compartilhar com a equipe" ficam no lugar do protótipo, desligados (dado pendente).
  * O que o CRM tem e o protótipo não desenha fica perto: Lixeira (chip), Favoritar (no ⋯),
- * filtro de cor, Keeps/Categorias e Importar (no ⋯ do cabeçalho).
+ * filtro de cor, Keeps/Categorias (no cabeçalho; no celular, no ⋯) e Importar (no ⋯ do cabeçalho).
  */
 import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import {
@@ -16,6 +16,8 @@ import {
   IconArrowBackUp,
   IconCopy,
   IconDots,
+  IconFolders,
+  IconLayoutGrid,
   IconLink,
   IconLock,
   IconPalette,
@@ -75,18 +77,6 @@ export function KeepsSubtitleD4({ items }: { items: KeepNote[] }) {
   );
 }
 
-export function KeepsCmdkD4() {
-  return (
-    <button type="button" className="d4-search d4-ix-cmdk" disabled title="Busca global: ainda não disponível na nova interface">
-      <IconSearch aria-hidden />
-      <span>Buscar ou ir para…</span>
-      <kbd className="d4-ix-kbd" aria-hidden="true">
-        ⌘K
-      </kbd>
-    </button>
-  );
-}
-
 export function KeepsNewButtonD4({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" className="d4-btn d4-btn-primary d4-kp-new" onClick={onClick}>
@@ -96,6 +86,48 @@ export function KeepsNewButtonD4({ onClick }: { onClick: () => void }) {
   );
 }
 
+/** Motivo do "Compartilhadas" desligado (chip no celular, item do ⋯ no computador). */
+export const KEEPS_SHARED_PENDING = "Notas da equipe: dado pendente (o CRM ainda não compartilha notas)";
+
+/** Chips que funcionam, também em pílulas no cabeçalho (computador). */
+export const KEEPS_CHIPS: { id: KeepsChipD4; label: string }[] = [
+  { id: "all", label: "Todas" },
+  { id: "pinned", label: "Fixadas" },
+  { id: "lists", label: "Listas" },
+  { id: "archive", label: "Arquivadas" },
+  { id: "trash", label: "Lixeira" },
+];
+
+export function KeepsSearchD4({ q, onQ }: { q: string; onQ: (q: string) => void }) {
+  return (
+    <label className="d4-search d4-kp-search">
+      <IconSearch aria-hidden />
+      <span className="d4-sr">Buscar nas notas</span>
+      <input type="search" value={q} onChange={(e) => onQ(e.target.value)} placeholder="Buscar nas notas" autoComplete="off" />
+    </label>
+  );
+}
+
+/** Keeps (mural) ou Categorias, no cabeçalho do computador; no celular ficam no ⋯. */
+export function KeepsViewSegD4({ mode, onChange }: { mode: "normal" | "categories"; onChange: (m: "normal" | "categories") => void }) {
+  return (
+    <div className="d4-seg" role="group" aria-label="Ver como" data-tour="keeps-view-mode">
+      {KEEPS_VIEWS.map((v) => (
+        <button key={v.id} type="button" className="d4-seg-item" aria-pressed={mode === v.id} onClick={() => onChange(v.id)}>
+          <v.icon aria-hidden />
+          <span data-l={v.label}>{v.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const KEEPS_VIEWS = [
+  { id: "normal", label: "Keeps", icon: IconLayoutGrid },
+  { id: "categories", label: "Categorias", icon: IconFolders },
+] as const;
+
+/** Barra embaixo do cabeçalho, só no celular. */
 export function KeepsToolbarD4({
   q,
   onQ,
@@ -113,20 +145,13 @@ export function KeepsToolbarD4({
   extra?: ReactNode;
 }) {
   const chips: { id: KeepsChipD4 | "shared"; label: string }[] = [
-    { id: "all", label: "Todas" },
-    { id: "pinned", label: "Fixadas" },
-    { id: "lists", label: "Listas" },
+    ...KEEPS_CHIPS.slice(0, 3),
     { id: "shared", label: "Compartilhadas" },
-    { id: "archive", label: "Arquivadas" },
-    { id: "trash", label: "Lixeira" },
+    ...KEEPS_CHIPS.slice(3),
   ];
   return (
     <div className="d4-kp-tools">
-      <label className="d4-search d4-kp-search">
-        <IconSearch aria-hidden />
-        <span className="d4-sr">Buscar nas notas</span>
-        <input type="search" value={q} onChange={(e) => onQ(e.target.value)} placeholder="Buscar nas notas" autoComplete="off" />
-      </label>
+      <KeepsSearchD4 q={q} onQ={onQ} />
       <div className="d4-kp-chips" role="group" aria-label="Filtros">
         {chips.map((c) =>
           c.id === "shared" ? (
@@ -136,7 +161,7 @@ export function KeepsToolbarD4({
               className="d4-kp-chip"
               aria-pressed={false}
               disabled
-              title="Notas da equipe: dado pendente (o CRM ainda não compartilha notas)"
+              title={KEEPS_SHARED_PENDING}
             >
               {c.label}
             </button>

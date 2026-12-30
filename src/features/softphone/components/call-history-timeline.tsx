@@ -36,6 +36,8 @@ interface CallHistoryTimelineProps {
   /** Nova interface: barra de filtros (vai entre os indicadores e a lista) e limpar filtros. */
   d4Toolbar?: ReactNode;
   onClearFilters?: () => void;
+  /** Total que a lista já recebe (para o resumo do cabeçalho); `undefined` enquanto não chega. */
+  onTotal?: (total: number | undefined) => void;
 }
 
 function formatDuration(sec: number | null) {
@@ -118,6 +120,7 @@ export function CallHistoryTimeline({
   filters: externalFilters = {},
   d4Toolbar,
   onClearFilters,
+  onTotal,
 }: CallHistoryTimelineProps) {
   const d4 = useUiD4Active();
   const [page, setPage] = useState(1);
@@ -152,6 +155,9 @@ export function CallHistoryTimeline({
     queryKey: ["calls", filters],
     queryFn: () => listCalls(filters),
   });
+
+  const received = data?.total;
+  useEffect(() => onTotal?.(received), [onTotal, received]);
 
   const calls = data?.calls ?? [];
   const total = data?.total ?? 0;

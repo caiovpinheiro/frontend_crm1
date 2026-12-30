@@ -50,13 +50,26 @@ describe("AnalyticsD4", () => {
     const why = document.getElementById(exp.getAttribute("aria-describedby") ?? "");
     expect(why?.textContent).toBe("Dado pendente: a exportação desta tela ainda não existe.");
     expect(exp.getAttribute("title")).toMatch(/^Dado pendente/);
-    // No celular o selo fica sob a data, longe do botão: o texto diz a que se refere.
-    expect(screen.getByText("Exportar relatório: dado pendente").closest("[title]")?.getAttribute("title")).toBe(why?.textContent);
-    for (const badge of screen.getAllByText("Dado pendente")) {
-      expect(badge.closest("[title]")?.getAttribute("title")).toBe(why?.textContent);
-    }
+    // O selo escrito fica no ⋯.
+    fireEvent.click(screen.getByRole("button", { name: "Mais ações" }));
+    const item = screen.getByRole("menuitem", { name: /Exportar relatório/ });
+    expect((item as HTMLButtonElement).disabled).toBe(true);
+    expect(item.textContent).toContain("Dado pendente");
     expect(screen.getByText("Total de negócios")).toBeTruthy();
     expect(screen.getByText("Conversas ativas")).toBeTruthy();
+  });
+});
+
+describe("AnalyticsD4 no celular", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("o selo do Exportar fica sob a data e diz a que se refere", () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("760"), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
+    render(
+      <AnalyticsD4 title="Visão geral" subtitle="Métricas" tabs={[]} tab="a" onTab={vi.fn()} period={{ from: "2026-12-01", to: "2026-12-26" }} periodPreset={null} presets={["last_7"]} resetPeriod="last_30" onPeriod={vi.fn()} exportPending>
+        <p>corpo</p>
+      </AnalyticsD4>,
+    );
+    expect(screen.getByText("Exportar relatório: dado pendente").closest("[title]")?.getAttribute("title")).toBe("Dado pendente: a exportação desta tela ainda não existe.");
   });
 });
 

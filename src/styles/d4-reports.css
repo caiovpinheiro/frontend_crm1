@@ -209,19 +209,10 @@
   .ui-d4 .d4-rp-data > summary { min-height: 44px; }
 }
 
-/* ───────── Abas Vendas · Atendimento · Financeiro (protótipo #/reports) ───────── */
+/* ───────── Celular: abas, período e escopo numa barra embaixo do cabeçalho ───────── */
 .ui-d4 .d4-rp-bar { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
-.ui-d4 .d4-rp-bar > .d4-rp-tabs { flex: 1 1 auto; min-width: 0; margin: 0; border-bottom: 0; }
-.ui-d4 .d4-rp-tabs > [data-d4-part="tab"] > svg { width: 16px; height: 16px; flex: none; }
-/* Seletores do cabeçalho (protótipo: caixas brancas de 190×40, raio 14, seta ▾, sem ícone) e botão secundário do estado sem acesso (fundo de campo) */
-@media (min-width: 761px) {
-  .ui-d4 .d4-rp-scope { flex: none; width: 190px; }
-  .ui-d4 .d4-rp-per, .ui-d4 .d4-rp-scope { height: 40px; border-radius: 14px; background: var(--card); box-shadow: none; justify-content: space-between; padding: 0 12px; }
-  .ui-d4 .d4-rp-per > svg, .ui-d4 .d4-rp-scope > svg { display: none; }
-  .ui-d4 .d4-rp-per { width: 190px; flex: none; }
-  .ui-d4 .d4-rp-per::after, .ui-d4 .d4-rp-scope::after { content: ""; flex: none; width: 0; height: 0; margin-left: 8px; border: 4px solid transparent; border-top: 5px solid currentColor; border-bottom: 0; }
-  .ui-d4 .d4-rp-scope { opacity: 1; color: var(--muted-foreground); }
-}
+.ui-d4 .d4-rp-bar > .d4-rp-tabs { flex: 1 1 100%; gap: 0; border-bottom: 0; }
+.ui-d4 .d4-rp-tabs > .d4-stab[aria-selected="true"]::after { bottom: 0; }
 .ui-d4 .d4-rp-ask { height: 40px; padding: 0 20px; background: var(--d-field); box-shadow: none; font: 500 0.875rem/1.25rem var(--font-sans); }
 .ui-d4 .d4-rp-ask:hover { background: var(--d-field-hover); }
 .ui-d4 .d4-rp-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--d-gap); }
@@ -274,8 +265,6 @@
   .ui-d4 .d4-rp-bento > [data-span="c8"], .ui-d4 .d4-rp-bento > [data-span="c4"], .ui-d4 .d4-rp-bento > [data-span="c6"] { grid-column: span 12; }
 }
 @media (max-width: 760px) {
-  .ui-d4 .d4-rp-bar > .d4-rp-tabs { flex: 1 1 100%; }
-  .ui-d4 .d4-rp-tabs > [data-d4-part="tab"] { min-height: 44px; }
   .ui-d4 .d4-rp-funnel > li { grid-template-columns: minmax(0, 1fr) auto; }
   .ui-d4 .d4-rp-fn-track { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; }
   .ui-d4 .d4-rp-mbars { height: auto; grid-template-columns: minmax(0, 1fr); gap: 6px; }
@@ -289,7 +278,6 @@
   .ui-d4 .d4-rp-rank:not(.d4-k1-an-rank) > li > strong:last-child { white-space: nowrap; }
   .ui-d4 .d4-rp-scope { width: auto; flex: 1 1 100%; }
   /* protótipo: "Este mês" e "Toda a organização" escritos, lado a lado, à esquerda */
-  .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-bar > .d4-tk-spacer { display: none; }
   .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-bar > .d4-rp-per { width: auto; min-width: 152px; height: 44px; padding: 0 14px; justify-content: space-between; border-radius: 14px; background: var(--card); box-shadow: none; }
   .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-bar > .d4-rp-per > span { position: static; width: auto; height: auto; overflow: hidden; clip-path: none; }
   .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-bar > .d4-rp-per > svg { display: none; }

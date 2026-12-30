@@ -10,7 +10,8 @@
  */
 import { D4DeniedState } from "@/components/crm/d4/d4-denied-state";
 import { D4PageHeader } from "@/components/crm/d4/d4-page-header";
-import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
+import { D4HeaderChips } from "@/components/crm/d4/d4-header-parts";
+import { D4ViewSeg } from "@/components/crm/d4/d4-segment-chips";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -26,6 +27,7 @@ import {
   IconCircleCheck,
   IconClock,
   IconCopy,
+  IconDots,
   IconEye,
   IconLayoutGrid,
   IconLayoutList,
@@ -45,6 +47,7 @@ import {
   IconUsers,
   IconUsersGroup,
   IconWorld,
+  type Icon as TablerIcon,
 } from "@tabler/icons-react";
 
 import type { CardsTableView } from "@/components/automations/view-toggle";
@@ -116,7 +119,7 @@ export interface CampaignsListD4Props {
 const hrefOf = (c: CampaignListItem) => `/campaigns/${c.number ?? c.id}`;
 
 /** Selo por status — "Com erro" no lugar de "Falhou" (decisão D16, só na D4). */
-const BADGES: Record<CampaignStatus, { label: string; tone?: "info" | "success" | "warning" | "danger"; icon: React.ComponentType<{ "aria-hidden"?: boolean }> }> = {
+const BADGES: Record<CampaignStatus, { label: string; tone?: "info" | "success" | "warning" | "danger"; icon: TablerIcon }> = {
   DRAFT: { label: "Rascunho", icon: IconPencil },
   SCHEDULED: { label: "Agendada", tone: "info", icon: IconCalendarTime },
   PROCESSING: { label: "Processando", tone: "info", icon: IconLoader2 },
@@ -245,6 +248,28 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
     </Link>
   );
 
+  const about = orgName ? `Disparos em massa por WhatsApp · ${orgName}` : "Disparos em massa por WhatsApp";
+  const inProgress = (counts.SENDING ?? 0) + (counts.PROCESSING ?? 0);
+  const searchField = (
+    <label className="d4-search d4-ag-search">
+      <IconSearch aria-hidden />
+      <input
+        type="search"
+        value={query}
+        onChange={(e) => props.onQueryChange(e.target.value)}
+        placeholder={phone ? "Buscar campanha, template ou segmento" : "Buscar campanha…"}
+        aria-label="Buscar campanha por nome ou segmento"
+        autoComplete="off"
+      />
+    </label>
+  );
+  const statusOptions = CAMPAIGN_STATUS_FILTERS.map((f) => ({
+    id: f.value as string,
+    label: f.value === "FAILED" ? "Com erro" : f.label,
+    icon: f.value ? BADGES[f.value as CampaignStatus]?.icon : undefined,
+    count: f.value === "" ? kpiItems?.length : kpiItems ? (counts[f.value as CampaignStatus] ?? 0) : undefined,
+  }));
+
   let body: React.ReactNode;
   if (loading) {
     body = (
@@ -325,35 +350,65 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
         <D4PageHeader
           as="header"
           title="Campanhas"
-          subtitle={orgName ? `Disparos em massa por WhatsApp · ${orgName}` : "Disparos em massa por WhatsApp"}
-          globalSearch={<D4Cmdk />}
-          tools={
-            <Link href="/campaigns/segments" className="d4-btn d4-cpn-seg">
-              <IconUsersGroup aria-hidden />
-              <span>Segmentos</span>
-            </Link>
-          }
-          menu={
-            <D4Menu
-              label="Visualização e ordem"
-              menuLabel="Visualização, ordem e seção"
-              align="end"
-              items={[
-                { group: "Visualização", label: "Cartões", icon: IconLayoutGrid, checked: view === "cards", radio: true, onSelect: () => props.onViewChange("cards") },
-                { group: "Visualização", label: "Tabela", icon: IconLayoutList, checked: view === "tabela", radio: true, onSelect: () => props.onViewChange("tabela") },
-                ...SORT_KEYS.map((k) => ({
-                  group: "Ordenar por",
-                  label: SORT_LABEL[k],
-                  icon: IconArrowsSort,
-                  checked: props.sortKey === k,
-                  radio: true,
-                  onSelect: () => props.onSortChange(k),
-                })),
-                { group: "Seção", label: "Automações", icon: IconSpeakerphone, onSelect: () => router.push("/automations") },
-              ]}
-            />
-          }
-          primary={newButton}
+          hint={about}
+          standard={{
+            phoneGap: 16,
+            phoneSubtitle: about,
+            summary: kpiItems
+              ? {
+                  items: [
+                    <><strong>{nf(kpiItems.length)}</strong> {kpiItems.length === 1 ? "campanha" : "campanhas"}</>,
+                    <><strong>{nf(inProgress)}</strong> em andamento</>,
+                  ],
+                }
+              : undefined,
+            ...(phone
+              ? null
+              : {
+                  search: searchField,
+                  shortcuts: <D4HeaderChips label="Filtrar por status" options={statusOptions} value={filter} onChange={props.onFilterChange} />,
+                  views: <D4ViewSeg value={view} onChange={props.onViewChange} />,
+                  refresh: {
+                    label: "Atualizar campanhas",
+                    onRefresh: props.onRefresh,
+                    refreshing: props.refreshing,
+                    status: "Atualizando campanhas",
+                    tip: updatedTime ? `Atualizar · atualizado às ${updatedTime}` : "Atualizar",
+                  },
+                }),
+            secondary: (
+              <Link href="/campaigns/segments" className="d4-btn d4-cpn-seg" data-d4-sec>
+                <IconUsersGroup aria-hidden />
+                <span>Segmentos</span>
+              </Link>
+            ),
+            primary: newButton,
+            menu: (
+              <D4Menu
+                label={phone ? "Visualização e ordem" : "Mais ações"}
+                menuLabel={phone ? "Visualização, ordem e seção" : "Ordem e seção"}
+                icon={phone ? undefined : IconDots}
+                align="end"
+                items={[
+                  ...(phone
+                    ? [
+                        { group: "Visualização", label: "Cartões", icon: IconLayoutGrid, checked: view === "cards", radio: true, onSelect: () => props.onViewChange("cards") },
+                        { group: "Visualização", label: "Tabela", icon: IconLayoutList, checked: view === "tabela", radio: true, onSelect: () => props.onViewChange("tabela") },
+                      ]
+                    : []),
+                  ...SORT_KEYS.map((k) => ({
+                    group: "Ordenar por",
+                    label: SORT_LABEL[k],
+                    icon: IconArrowsSort,
+                    checked: props.sortKey === k,
+                    radio: true,
+                    onSelect: () => props.onSortChange(k),
+                  })),
+                  { group: "Seção", label: "Automações", icon: IconSpeakerphone, onSelect: () => router.push("/automations") },
+                ]}
+              />
+            ),
+          }}
         />
 
         <>
@@ -366,61 +421,37 @@ export function CampaignsListD4(props: CampaignsListD4Props) {
               {props.channelDown ? <ChannelCallout notice={props.channelDown} /> : null}
               <Kpis items={kpiItems} />
 
-              <div className="d4-ag-tools d4-cpn-tools">
-                <label className="d4-search d4-ag-search">
-                  <IconSearch aria-hidden />
-                  <input
-                    type="search"
-                    value={query}
-                    onChange={(e) => props.onQueryChange(e.target.value)}
-                    placeholder="Buscar campanha, template ou segmento"
-                    aria-label="Buscar campanha por nome ou segmento"
-                    autoComplete="off"
-                  />
-                </label>
-                <div className="d4-ag-filters d4-cpn-chips" role="group" aria-label="Filtrar por status">
-                  {CAMPAIGN_STATUS_FILTERS.map((f) => {
-                    const label = f.value === "FAILED" ? "Com erro" : f.label;
-                    const ChipIcon = f.value ? BADGES[f.value as CampaignStatus]?.icon : undefined;
-                    const count =
-                      f.value === ""
-                        ? (kpiItems?.length ?? undefined)
-                        : kpiItems
-                          ? (counts[f.value as CampaignStatus] ?? 0)
-                          : undefined;
-                    return (
-                      <button
-                        key={f.value || "all"}
-                        type="button"
-                        className="d4-tchip"
-                        aria-pressed={filter === f.value}
-                        onClick={() => props.onFilterChange(f.value)}
-                      >
-                        {ChipIcon ? React.createElement(ChipIcon, { "aria-hidden": true }) : null}
-                        {label} {count === undefined ? null : <span className="d4-ag-n">{nf(count)}</span>}
+              {phone ? (
+                <div className="d4-ag-tools d4-cpn-tools">
+                  {searchField}
+                  <div className="d4-ag-filters d4-cpn-chips" role="group" aria-label="Filtrar por status">
+                    {statusOptions.map((o) => (
+                      <button key={o.id || "all"} type="button" className="d4-tchip" aria-pressed={filter === o.id} onClick={() => props.onFilterChange(o.id)}>
+                        {o.icon ? <o.icon aria-hidden /> : null}
+                        {o.label} {o.count === undefined ? null : <span className="d4-ag-n">{nf(o.count)}</span>}
                       </button>
-                    );
-                  })}
+                    ))}
+                  </div>
+                  <div className="d4-cpn-end">
+                    {updatedTime ? (
+                      <span className="d4-meta d4-cpn-upd" suppressHydrationWarning>
+                        Atualizado às {updatedTime}
+                      </span>
+                    ) : null}
+                    <button
+                      type="button"
+                      className="d4-btn"
+                      disabled={props.refreshing}
+                      aria-label={props.refreshing ? "Atualizando campanhas" : "Atualizar campanhas"}
+                      title={updatedTime ? `Atualizar · atualizado às ${updatedTime}` : "Atualizar"}
+                      onClick={props.onRefresh}
+                    >
+                      <IconRefresh aria-hidden />
+                      <span>Atualizar</span>
+                    </button>
+                  </div>
                 </div>
-                <div className="d4-cpn-end">
-                  {updatedTime ? (
-                    <span className="d4-meta d4-cpn-upd" suppressHydrationWarning>
-                      Atualizado às {updatedTime}
-                    </span>
-                  ) : null}
-                  <button
-                    type="button"
-                    className="d4-btn"
-                    disabled={props.refreshing}
-                    aria-label={props.refreshing ? "Atualizando campanhas" : "Atualizar campanhas"}
-                    title={updatedTime ? `Atualizar · atualizado às ${updatedTime}` : "Atualizar"}
-                    onClick={props.onRefresh}
-                  >
-                    <IconRefresh aria-hidden />
-                    <span>Atualizar</span>
-                  </button>
-                </div>
-              </div>
+              ) : null}
 
               {body}
             </div>

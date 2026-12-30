@@ -113,8 +113,6 @@
 /* ═══ Celular: um painel por vez ═══ */
 @media (max-width: 760px) {
   /* cabeçalho: título 24/30, sem ⌘K (a busca mora no topo do celular), Atualizar com o texto */
-  .ui-d4 .d4-wg-ph .d4-ph-title { font: 700 24px / 30px var(--font-sans); }
-  .ui-d4 .d4-wg-ph .d4-ph-find { display: none; }
   .ui-d4 .d4-wg-ph .d4-ph-do > .d4-wg-sync { width: auto; height: 44px; padding: 0 14px; }
   .ui-d4 .d4-wg-ph .d4-ph-do > .d4-wg-sync > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .ui-d4 .d4-ix-page > .d4-wg-ph { margin-bottom: 6px; }

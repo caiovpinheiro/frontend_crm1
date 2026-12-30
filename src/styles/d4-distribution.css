@@ -1,22 +1,13 @@
 /* ═══ Distribuição (protótipo d4-dist.css `.ds-*`; abas Ao vivo e Equipe) ═══ */
-.ui-d4 .d4-dist-ph .d4-ph-do { gap: 8px 12px; }
-.ui-d4 .d4-dist-ph .d4-ph-title { flex: none; }
 .ui-d4 .d4-dist-onoff { font: var(--d-type-label); color: var(--foreground); }
 .ui-d4 .d4-dist-page .d4-sw[aria-disabled="true"] { opacity: 0.55; cursor: default; }
 
-/* Abas sublinhadas */
-.ui-d4 .d4-dist-tabs { display: flex; flex: none; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--d-divider); }
-.ui-d4 .d4-dist-tab { position: relative; display: inline-flex; flex: none; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: 0; border-radius: 10px 10px 0 0; background: none; color: var(--muted-foreground); font: 500 0.875rem/1.25rem var(--font-sans); white-space: nowrap; cursor: pointer; }
-.ui-d4 .d4-dist-tab:hover { color: var(--foreground); }
-.ui-d4 .d4-dist-tab[aria-selected="true"] { color: var(--foreground); font-weight: 600; }
-.ui-d4 .d4-dist-tab[aria-selected="true"]::after { content: ""; position: absolute; right: 12px; bottom: -1px; left: 12px; height: 3px; border-radius: 3px 3px 0 0; background: var(--primary); }
-.ui-d4 .d4-dist-tab:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
 .ui-d4 .d4-dist-page [role="tabpanel"] { display: flex; flex-direction: column; gap: 12px; min-width: 0; outline: none; }
 .ui-d4 .d4-dist-page [role="tabpanel"] > .d4-callout { margin: 0; }
 .ui-d4 .d4-dist-page .d4-callout > .d4-btn { flex: none; align-self: center; margin-left: auto; }
 .ui-d4 .d4-dist-body { gap: 20px; }
 
-/* Controles da Ao vivo (hora do último dado, pausar, departamento), na linha do título */
+/* Controles da Ao vivo (hora do último dado, pausar, departamento), no cabeçalho */
 .ui-d4 .d4-dist-livebar { display: flex; flex: 0 1 auto; align-items: center; gap: 8px; min-width: 0; }
 .ui-d4 .d4-dist-live { display: inline-flex; flex: none; align-items: center; gap: 8px; }
 .ui-d4 .d4-dist-livebar > .d4-btn { height: var(--control-h-md); }
@@ -27,22 +18,11 @@
 .ui-d4 .d4-dist-dept-pick > svg { width: 16px; height: 16px; flex: none; }
 .ui-d4 .d4-dist-livebar > .d4-btn[data-on], .ui-d4 .d4-dist-dept-pick[aria-expanded="true"] { background: var(--d-selected); color: var(--primary-text); }
 .ui-d4 .d4-dist-onoff-m { display: none; }
-@media (min-width: 761px) { .ui-d4 .d4-dist-onoff { white-space: nowrap; } }
-/* tablet em pé: "Simular" em ícone, para título, controles e ação caberem numa linha */
-@media (min-width: 761px) and (max-width: 959px) {
-  .ui-d4 .d4-dist-ph .d4-ph-do > .d4-btn-primary { position: relative; width: var(--control-h-md); padding: 0; }
-  .ui-d4 .d4-dist-ph .d4-ph-do > .d4-btn-primary > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-/* abas na linha do título: um pouco mais juntas */
-@media (min-width: 1280px) {
-  .ui-d4 .d4-dist-ph .d4-dist-tab { height: 40px; padding: 0 10px; }
-  .ui-d4 .d4-dist-ph .d4-dist-tab[aria-selected="true"]::after { right: 8px; bottom: 0; left: 8px; }
-  .ui-d4 .d4-dist-ph { container: d4-dist-head / inline-size; position: relative; z-index: 30; }
-}
-/* sem lugar para tudo numa linha (depende da barra lateral): as abas descem, como abaixo de 1280px */
-@container d4-dist-head (max-width: 1230px) {
-  .ui-d4 .d4-dist-ph .d4-ph-main { flex-wrap: wrap; }
-  .ui-d4 .d4-dist-ph .d4-ph-tabs { order: 9; flex: 1 1 100%; }
+@media (min-width: 761px) {
+  .ui-d4 .d4-dist-onoff { flex: none; white-space: nowrap; }
+  /* sem espaço no cabeçalho: só "Ligada" ou "Desligada" (o nome inteiro segue para o leitor de tela) */
+  .ui-d4 .d4-std[data-d4-tight~="2"] .d4-dist-onoff:not([data-long]) > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ui-d4 .d4-std[data-d4-tight~="2"] .d4-dist-onoff-m { display: inline; }
 }
 .ui-d4 .d4-dist-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted-foreground); }
 .ui-d4 .d4-dist-live[data-on] .d4-dist-dot { background: var(--status-success-solid); }
@@ -275,7 +255,8 @@
 }
 @media (max-width: 760px) {
   /* linha 1: título; linha 2: interruptor ("Ligada") e Simular com o nome; linha 3: controles da aba, se houver; depois as abas */
-  .ui-d4 .d4-dist-ph .d4-ph-do { display: contents; }
+  .ui-d4 .d4-dist-ph .d4-ph-do, .ui-d4 .d4-dist-ph .d4-ph-find, .ui-d4 .d4-dist-ph .d4-ph-modes { display: contents; }
+  .ui-d4 .d4-dist-ph .d4-ph-main::after { display: none; }
   .ui-d4 .d4-dist-ph .d4-ph-do > .d4-btn-primary { order: 2; height: 44px; }
   .ui-d4 .d4-dist-ph .d4-ph-id { flex: 1 1 100%; }
   .ui-d4 .d4-dist-ph .d4-dist-onoff { order: 1; flex: 0 1 auto; min-height: 44px; margin-left: auto; }
@@ -287,7 +268,6 @@
   .ui-d4 .d4-dist-clock { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ui-d4 .d4-dist-dept-pick { max-width: 120px; }
   .ui-d4 .d4-dist-page .d4-sw[data-size="lg"]::before { content: ""; position: absolute; inset: -8px 0; }
-  .ui-d4 .d4-dist-tab { height: 44px; }
   .ui-d4 .d4-dist-tools .d4-btn { min-height: 44px; }
   .ui-d4 .d4-dist-tools .d4-ag-search, .ui-d4 .d4-dist-tools .d4-lp-select { flex: 1 1 100%; height: 44px; }
   .ui-d4 .d4-dist-pres { flex: 1 1 100%; }
