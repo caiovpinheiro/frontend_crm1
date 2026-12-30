@@ -31,7 +31,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("PipelineHeader D4", () => {
-  it("ordem da linha: funil, busca, período, salvos, visões, Novo negócio e mais ações (protótipo)", () => {
+  it("ordem da linha: funil, busca, período, salvos, visões, busca geral, Novo negócio e mais ações", () => {
     const onView = vi.fn();
     const onNew = vi.fn();
     const { container } = render(<PipelineHeader {...props} activeView="flow" onViewChange={onView} onNewDeal={onNew} />);
@@ -45,6 +45,7 @@ describe("PipelineHeader D4", () => {
       "Kanban",
       "Flow",
       "Lista",
+      "Buscar ou ir para",
       "Novo negócio",
       "Mais ações",
     ]);

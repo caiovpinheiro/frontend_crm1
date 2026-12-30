@@ -103,6 +103,7 @@ function SectionHeaderD4({
   return (
     <div className="d4-sh">
       <D4PageHeader
+        standard={d4Slots?.standard}
         title={title}
         back={back}
         accessory={d4Slots && "accessory" in d4Slots ? d4Slots.accessory : titleAccessory}

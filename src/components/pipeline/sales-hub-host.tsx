@@ -18,7 +18,6 @@ import { AppLoading } from "@/components/crm/app-loading";
 import { NavRailSpacer } from "@/components/crm/nav-rail-spacer";
 import { PipelineHeader } from "@/components/crm/pipeline-header";
 import { SavedFiltersButtonD4 } from "@/features/pipeline-v2/extras/pipeline-bar-tools-d4";
-import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { PageActionsMenu, type PageActionsMenuItem } from "@/components/crm/page-toolbar";
 import { TooltipGlass } from "@/components/crm/tooltip-glass";
@@ -676,7 +675,22 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
         <PipelineHeader
           tabsOverride={<></>}
           activeView="flow"
-          globalSearch={d4 ? <D4Cmdk variant="icon" /> : undefined}
+          // Resumo em pílula, como no Kanban e na Lista: o mesmo total da fila.
+          summary={
+            d4 && !boardError
+              ? {
+                  items: [
+                    boardPending ? (
+                      "Contando…"
+                    ) : (
+                      <>
+                        <strong>{queueTotal.toLocaleString("pt-BR")}</strong> {queueTotal === 1 ? "negócio" : "negócios"}
+                      </>
+                    ),
+                  ],
+                }
+              : undefined
+          }
           // Só a nova interface mostra o botão; na atual, "Adicionar negócio" segue no menu.
           onNewDeal={stages[0] ? () => setAddStageId(stages[0].id) : undefined}
           onViewChange={(view) => {
@@ -685,30 +699,14 @@ export function SalesHubHost({ showPipelineName = false }: SalesHubHostProps = {
             router.push(pathForPipelineView(view));
           }}
           titleAccessory={
-            <>
-              <PipelineSwitcher
-                variant={d4 ? "d4" : "icon"}
-                selectedId={pipelineId}
-                onChange={(id) => {
-                  setPipelineId(id);
-                  setActiveDeal(null);
-                }}
-              />
-              {/* Resumo em pílula, como no Kanban e na Lista: o mesmo total da fila. */}
-              {d4 && !boardError ? (
-                <p className="d4-psum" aria-live="polite">
-                  <span className="d4-psum-i">
-                    {boardPending ? (
-                      "Contando…"
-                    ) : (
-                      <>
-                        <strong>{queueTotal.toLocaleString("pt-BR")}</strong> {queueTotal === 1 ? "negócio" : "negócios"}
-                      </>
-                    )}
-                  </span>
-                </p>
-              ) : null}
-            </>
+            <PipelineSwitcher
+              variant={d4 ? "d4" : "icon"}
+              selectedId={pipelineId}
+              onChange={(id) => {
+                setPipelineId(id);
+                setActiveDeal(null);
+              }}
+            />
           }
           searchSlot={
             <PipelineSearchFilterBar

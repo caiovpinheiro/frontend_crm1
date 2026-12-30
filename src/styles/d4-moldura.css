@@ -2,41 +2,27 @@
    Tudo fora da área de mensagens: faixa de título da página, selo de canal da ficha,
    empresa no cabeçalho da conversa e o "Fixar painel" do cartão azul. Escala 1: px do protótipo. */
 
-/* faixa de título (protótipo .page-head: 40px de altura, 12px até as colunas) */
+/* faixa de título: peça comum (.d4-std, d4-page.css); 12px até as colunas */
 .ui-d4 .d4-ix-page > .d4-ix-ph { flex: none; padding-bottom: 0; margin-bottom: 12px; }
-.ui-d4 .d4-ix-ph .d4-ph-title { font: 700 22px / 30px var(--font-sans); }
-.ui-d4 .d4-ix-ph .d4-ph-find { flex: none; margin-left: auto; }
-/* a busca encosta em "Nova conversa": o espaço livre fica todo antes dela */
-@media (min-width: 1280px) { .ui-d4 .d4-ix-ph .d4-ph-find + .d4-ph-do { margin-left: 0; } }
-.ui-d4 .d4-ix-ph .d4-ph-global { display: flex; flex: none; }
-/* busca global: peça .d4-ix-cmdk (D4Cmdk) em d4-pieces.css; na Inbox não encolhe e vira só a lupa abaixo de 1280px */
-.ui-d4 .d4-ix-ph .d4-ix-cmdk { flex: none; width: 320px; }
-/* Nova conversa (protótipo .btn-primary.btn-lg: 40px, 0 16px, ícone 20, texto 14/600) */
 .ui-d4 .d4-ix-new { height: 40px; padding: 0 16px; gap: 8px; font: 600 14px / 20px var(--font-sans); }
 .ui-d4 .d4-ix-new > svg { width: 20px; height: 20px; }
-@media (max-width: 1279px) {
-  .ui-d4 .d4-ix-ph .d4-ph-global { flex: none; }
-  .ui-d4 .d4-ix-ph .d4-ix-cmdk { width: 40px; padding: 0; justify-content: center; }
-  .ui-d4 .d4-ix-ph .d4-ix-cmdk > span, .ui-d4 .d4-ix-ph .d4-ix-cmdk > .d4-ix-kbd { display: none; }
+/* celular (protótipo .page-head até 760 px): resumo embaixo do título; "Atualizar" e "Nova conversa" por extenso à
+   direita, o selo embaixo */
+@media (max-width: 760px) {
+  .ui-d4 .d4-ix-ph-m .d4-ph-main { flex-wrap: nowrap; align-items: flex-start; gap: 12px; }
+  .ui-d4 .d4-ix-ph-m .d4-ph-id { display: block; flex: 1 1 0; }
+  .ui-d4 .d4-ix-ph-m .d4-ph-title { font: 700 1.5rem/1.875rem var(--font-sans); }
+  .ui-d4 .d4-ix-ph-m .d4-ph-sub { display: block; margin: 2px 0 0; font: 400 14px / 20px var(--font-sans); white-space: normal; }
+  .ui-d4 .d4-ix-ph-m .d4-ph-do { display: grid; flex: none; grid-template-columns: auto auto; justify-items: end; align-items: center; gap: 4px 8px; margin-left: 0; }
+  .ui-d4 .d4-ix-ph-m .d4-ph-do > .d4-badge { grid-column: 1 / -1; }
+  .ui-d4 .d4-ix-ph-m .d4-ph-do > .d4-ix-new { width: auto; height: 44px; padding: 0 16px; }
+  .ui-d4 .d4-ix-ph-m .d4-ph-do > .d4-ix-new > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }
-/* título e resumo não cedem; com o resumo largo (contagens altas, menu lateral aberto) quem encolhe é a busca global */
-.ui-d4 .d4-ix-ph .d4-ph-title, .ui-d4 .d4-ix-ph .d4-psum { flex: none; }
-@media (min-width: 1280px) {
-  .ui-d4 .d4-ix-ph .d4-ph-id { flex: none; }
-  .ui-d4 .d4-ix-ph .d4-ph-find, .ui-d4 .d4-ix-ph .d4-ph-global, .ui-d4 .d4-ix-ph .d4-ix-cmdk { flex: 0 1 auto; min-width: 0; }
+/* telas estreitas: a coluna do resumo ganha o que falta para ele caber em duas linhas */
+@media (max-width: 380px) {
+  .ui-d4 .d4-ix-ph-m .d4-ph-main { gap: 8px; }
+  .ui-d4 .d4-ix-ph-m .d4-ph-do > .d4-ix-new { padding: 0 12px; }
 }
-/* celular e tablet em pé: como no Pipeline, sem lugar na linha o resumo fica só para o leitor de tela */
-@media (max-width: 959px) {
-  .ui-d4 .d4-ix-ph .d4-psum { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
-/* celular (protótipo .page-head até 760 px): "Atualizar" e "Nova conversa" por extenso à direita, o selo embaixo */
-.ui-d4 .d4-ix-ph-m .d4-ph-main { flex-wrap: nowrap; align-items: flex-start; gap: 12px; }
-.ui-d4 .d4-ix-ph-m .d4-ph-id { display: block; flex: 1 1 0; }
-.ui-d4 .d4-ix-ph-m .d4-ph-title { font: 700 1.5rem/1.875rem var(--font-sans); }
-.ui-d4 .d4-ix-ph-m .d4-ph-do { display: grid; flex: none; grid-template-columns: auto auto; justify-items: end; align-items: center; gap: 4px 8px; margin-left: 0; }
-.ui-d4 .d4-ix-ph-m .d4-ph-do > .d4-badge { grid-column: 1 / -1; }
-.ui-d4 .d4-ix-ph-m .d4-ph-do > .d4-ix-new { width: auto; height: 44px; padding: 0 16px; }
-.ui-d4 .d4-ix-ph-m .d4-ph-do > .d4-ix-new > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 
 /* cabeçalho da conversa: empresa do contato em cinza depois do canal (protótipo .ix-who > div > span) */
 .ui-d4 .d4-ix-co { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -54,7 +54,6 @@ import {
   type DealListTab,
 } from "@/components/crm/deal-list-table";
 import { PipelineSearchFilterBar } from "@/components/pipeline/kanban-filters/v2/search-filter-bar";
-import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { PipelinePeriodCalendar } from "@/components/pipeline/kanban-filters/pipeline-period-calendar";
 import {
   filtersNeedOptions,
@@ -403,7 +402,26 @@ export default function V2PipelineListClientPage() {
         header={
         <PipelineHeader
           activeView="list"
-          globalSearch={d4 ? <D4Cmdk /> : undefined}
+          summary={
+            d4
+              ? {
+                  filtered: listFiltering,
+                  items: listCounting
+                    ? ["Contando…"]
+                    : [
+                        <Fragment key="total">
+                          <strong>{total.toLocaleString("pt-BR")}</strong> {total === 1 ? "negócio" : "negócios"}
+                        </Fragment>,
+                        // Protótipo: "N abertos" (o "R$ em aberto" precisa de total do backend; não somamos só a página).
+                        openCount != null ? (
+                          <Fragment key="abertos">
+                            <strong>{openCount.toLocaleString("pt-BR")}</strong> {openCount === 1 ? "aberto" : "abertos"}
+                          </Fragment>
+                        ) : null,
+                      ],
+                }
+              : undefined
+          }
           // Só a nova interface mostra o botão; na atual, "Adicionar negócio" segue no menu.
           onNewDeal={() => setAddOpen(true)}
           onViewChange={(view) => {
@@ -413,33 +431,14 @@ export default function V2PipelineListClientPage() {
           }}
           titleAccessory={
             d4 ? (
-              <>
-                <PipelineSwitcher
-                  variant="d4"
-                  selectedId={pipelineId}
-                  onChange={(id) => {
-                    setPipelineId(id);
-                    setPage(1);
-                  }}
-                />
-                <p className="d4-psum" data-f={listFiltering ? "" : undefined} aria-live="polite">
-                  <span className="d4-psum-i">
-                    {listCounting ? (
-                      "Contando…"
-                    ) : (
-                      <>
-                        <strong>{total.toLocaleString("pt-BR")}</strong> {total === 1 ? "negócio" : "negócios"}
-                      </>
-                    )}
-                  </span>
-                  {/* Protótipo: "N abertos" (o "R$ em aberto" precisa de total do backend; não somamos só a página). */}
-                  {openCount != null ? (
-                    <span className="d4-psum-i">
-                      <strong>{openCount.toLocaleString("pt-BR")}</strong> {openCount === 1 ? "aberto" : "abertos"}
-                    </span>
-                  ) : null}
-                </p>
-              </>
+              <PipelineSwitcher
+                variant="d4"
+                selectedId={pipelineId}
+                onChange={(id) => {
+                  setPipelineId(id);
+                  setPage(1);
+                }}
+              />
             ) : (
             <div className="flex items-center gap-2">
               <PipelineSwitcher
@@ -504,27 +503,11 @@ export default function V2PipelineListClientPage() {
             </>
           }
           tools={
-            <>
-              {/* No celular a busca precisa do lugar: os salvos seguem no painel Filtrar. */}
-              <span className="d4-lst-sv">
-                <SavedFiltersButtonD4
-                  filters={filters}
-                  onApply={setFilters}
-                  currentUserId={(session?.user as { id?: string } | undefined)?.id}
-                />
-              </span>
-              {/* Protótipo `.b-lview`: Cards | Tabela com texto (some no celular, onde a lista é sempre de cartões). */}
-              <div className="d4-seg d4-lview" role="group" aria-label="Modo de visualização">
-                <button type="button" className="d4-seg-item" aria-pressed={view === "cards"} onClick={() => setView("cards")}>
-                  <IconLayoutGrid aria-hidden="true" />
-                  <span>Cards</span>
-                </button>
-                <button type="button" className="d4-seg-item" aria-pressed={view === "tabela"} onClick={() => setView("tabela")}>
-                  <IconTable aria-hidden="true" />
-                  <span>Tabela</span>
-                </button>
-              </div>
-            </>
+            <SavedFiltersButtonD4
+              filters={filters}
+              onApply={setFilters}
+              currentUserId={(session?.user as { id?: string } | undefined)?.id}
+            />
           }
           tabsOverride={
             <PageSegmentedControl

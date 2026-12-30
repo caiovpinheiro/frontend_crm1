@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 /**
- * Cabeçalho da Inbox na nova interface: resumo das filas na pílula do Pipeline
+ * Cabeçalho da Inbox na nova interface: resumo das filas (pílula no computador, texto no celular)
  * e "Atualizar fila" sempre à vista (computador e celular).
  */
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -19,10 +19,18 @@ afterEach(cleanup);
 const summary = { entrada: 1139, esperando: 2, erro: 12345 };
 
 describe.each([false, true])("InboxPageHeadD4 (celular: %s)", (mobile) => {
-  it("resumo em pílula, com ponto de milhar e os números em negrito", () => {
+  it("resumo das filas à vista: pílula no computador, texto embaixo do título no celular", () => {
     const { container } = render(
       <InboxPageHeadD4 mobile={mobile} title="Inbox" summary={summary} onRefresh={() => {}} refreshing={false} />,
     );
+    if (mobile) {
+      expect(container.querySelector(".d4-ph-sub")?.textContent).toBe(
+        "1.139 na Entrada · 2 aguardando resposta · 12.345 com erro",
+      );
+      expect(container.querySelector(".d4-psum")).toBeNull();
+      return;
+    }
+    expect(container.querySelector(".d4-ph-sub")).toBeNull();
     const items = [...container.querySelectorAll(".d4-psum > .d4-psum-i")];
     expect(items.map((i) => i.querySelector("strong")?.textContent)).toEqual(["1.139", "2", "12.345"]);
     expect(container.querySelector(".d4-psum")?.textContent).toBe(
@@ -30,9 +38,9 @@ describe.each([false, true])("InboxPageHeadD4 (celular: %s)", (mobile) => {
     );
   });
 
-  it("sem contagens: sem pílula, e o Atualizar continua", () => {
+  it("sem contagens: sem resumo, e o Atualizar continua", () => {
     const { container } = render(<InboxPageHeadD4 mobile={mobile} title="Inbox" onRefresh={() => {}} refreshing={false} />);
-    expect(container.querySelector(".d4-psum")).toBeNull();
+    expect(container.querySelector(".d4-psum, .d4-ph-sub")).toBeNull();
     expect(screen.getByRole("button", { name: "Atualizar fila" })).toBeTruthy();
   });
 

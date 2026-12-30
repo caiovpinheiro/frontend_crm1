@@ -84,7 +84,7 @@ describe("InboxShell D4 no celular", () => {
     expect(container.querySelector(".d4-ix-mconv")).toBeNull();
     expect(screen.getByText("lista")).toBeTruthy();
     expect(screen.getByRole("heading", { level: 1, name: "Inbox" })).toBeTruthy();
-    expect(container.querySelector(".d4-psum")?.textContent).toBe("6 na Entrada, 7 aguardando resposta, 1 com erro");
+    expect(container.querySelector(".d4-ph-sub")?.textContent).toBe("6 na Entrada · 7 aguardando resposta · 1 com erro");
     expect(screen.getByRole("button", { name: "Atualizar fila" })).toBeTruthy();
     // Sem fluxo no CRM: visível, desligado e com o selo.
     expect((screen.getByRole("button", { name: "Nova conversa" }) as HTMLButtonElement).disabled).toBe(true);

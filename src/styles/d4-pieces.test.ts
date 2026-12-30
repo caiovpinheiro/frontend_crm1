@@ -105,8 +105,18 @@ describe("d4-pieces.css", () => {
     expect(css).not.toMatch(/\[data-d4-kc-off\] \.d4-deal \{ min-height: 0; \}/);
   });
 
-  it("cabeçalho do Pipeline: Período só com o ícone, o intervalo ativo por extenso", () => {
-    expect(css).toMatch(/\.ui-d4 \.d4-pipe-head \.d4-ph-find \.d4-per-trigger:not\(\[data-on="true"\]\) > span \{ position: absolute;/);
+  it("cabeçalho padrão: filtros, visões e ação principal só perdem o texto no passo de aperto de cada um, e ele segue no leitor", () => {
+    const passo = (n: number, alvo: string) =>
+      expect(css).toMatch(new RegExp(`\\.ui-d4 \\.d4-std\\[data-d4-tight~="${n}"\\] ${alvo} > span[^{}]*\\{ position: absolute; width: 1px;`));
+    passo(1, "\\.d4-ph-find \\.d4-per-trigger");
+    passo(1, "\\.d4-ph-find \\.d4-fbtn");
+    passo(2, "\\.d4-ph-modes \\.d4-seg-item");
+    passo(3, "\\.d4-ph-do > \\.d4-btn-primary");
+    expect(css).toMatch(/\.ui-d4 \.d4-std \.d4-psum-i\[data-off\] \{ position: absolute;/);
+  });
+
+  it("cabeçalho padrão: nenhuma tela arruma o computador por conta própria", () => {
+    expect(css).not.toMatch(/\.d4-lview|\.d4-psum-x|\.d4-pipe-list|\.d4-lst-sv/);
   });
 
   it("cabeçalho da conversa com a IA atendendo: os botões perdem o texto antes de o nome do contato sumir", () => {

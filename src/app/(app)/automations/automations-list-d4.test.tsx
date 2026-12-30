@@ -180,7 +180,7 @@ describe("Automações (D4)", () => {
     const ok = await card("Boas-vindas");
     expect(screen.queryByRole("link", { name: /Nova automação/ })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Mais ações de automações" }));
-    expect(screen.getByRole("menuitem", { name: "Ver em lista" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Ir para Campanhas" })).toBeTruthy();
     expect(screen.queryByRole("menuitem", { name: "Importar .json" })).toBeNull();
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
     expect(screen.queryByRole("switch")).toBeNull();
@@ -294,8 +294,7 @@ describe("Automações (D4)", () => {
   it("tabela mantém as mesmas informações", async () => {
     setup();
     await card("Boas-vindas");
-    fireEvent.click(screen.getByRole("button", { name: "Mais ações de automações" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: "Ver em lista" }));
+    fireEvent.click(within(screen.getByRole("group", { name: "Formato da lista" })).getByRole("button", { name: "Lista" }));
     const row = within(screen.getByRole("link", { name: "Cobrança" }).closest("tr") as HTMLElement);
     expect(await row.findByText("Com erro")).toBeTruthy();
     expect(row.getByRole("switch", { name: "Pausar Cobrança" })).toBeTruthy();
