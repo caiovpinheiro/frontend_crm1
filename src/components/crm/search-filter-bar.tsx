@@ -149,6 +149,7 @@ export function SearchFilterBar({
   leading,
   chips,
   onClearChips,
+  clearChipsLabel,
   children,
   variant,
   afterSearch,
@@ -179,6 +180,8 @@ export function SearchFilterBar({
   chips?: ActiveFilterChipModel[]
   /** D4: "Limpar tudo" na linha de filtros ativos. */
   onClearChips?: () => void
+  /** D4: texto do botão de limpar os filtros ativos (ver `D4ActiveFilters`). */
+  clearChipsLabel?: string
   children?: ReactNode
   /** Só D4: entre a busca e o botão de filtros (ex.: chips de segmento do protótipo). */
   afterSearch?: ReactNode
@@ -245,7 +248,7 @@ export function SearchFilterBar({
             </button>
           ) : null}
         </div>
-        {hasChips ? <D4ActiveFilters chips={chips!} onClear={onClearChips} /> : null}
+        {hasChips ? <D4ActiveFilters chips={chips!} onClear={onClearChips} clearLabel={clearChipsLabel} /> : null}
         {afterSearch}
         {showFilter
           ? (filterSlot ?? (

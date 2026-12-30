@@ -31,6 +31,8 @@ export type FilterSearchTriggerProps = {
   chips?: ActiveFilterChipModel[];
   /** D4: "Limpar tudo" na linha de filtros ativos. */
   onClearChips?: () => void;
+  /** D4: texto do botão de limpar os filtros ativos. */
+  clearChipsLabel?: string;
   /** Nova interface (D4): busca e "Filtrar" separados. */
   variant?: "glass" | "d4";
 };
@@ -50,6 +52,7 @@ export function FilterSearchTrigger({
   filterLabel,
   chips,
   onClearChips,
+  clearChipsLabel,
   variant,
 }: FilterSearchTriggerProps) {
   void _tooltipLabel;
@@ -70,6 +73,7 @@ export function FilterSearchTrigger({
       filterLabel={filterLabel}
       chips={chips}
       onClearChips={onClearChips}
+      clearChipsLabel={clearChipsLabel}
       variant={variant}
     />
   );

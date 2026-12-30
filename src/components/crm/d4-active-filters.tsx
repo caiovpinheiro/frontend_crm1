@@ -16,9 +16,12 @@ export const D4ActiveFiltersSlot = createContext<HTMLElement | null>(null)
 export function D4ActiveFilters({
   chips,
   onClear,
+  clearLabel,
 }: {
   chips: ActiveFilterChipModel[]
   onClear?: () => void
+  /** Só o texto, sem ícone (Inbox: "Limpar"). Sem ele, "× Limpar tudo". */
+  clearLabel?: string
 }) {
   const slot = useContext(D4ActiveFiltersSlot)
   if (chips.length === 0) return null
@@ -28,7 +31,7 @@ export function D4ActiveFilters({
         {chips.length} {chips.length === 1 ? "filtro ativo" : "filtros ativos"}
       </span>
       {chips.map((chip) => {
-        const label = chip.count != null ? `${chip.title}: ${chip.count}` : chip.title
+        const label = chip.textD4 ?? (chip.count != null ? `${chip.title}: ${chip.count}` : chip.title)
         return (
           <button
             key={chip.id}
@@ -38,8 +41,8 @@ export function D4ActiveFilters({
             onClick={chip.onRemove}
           >
             <span>
-              {chip.title}
-              {chip.count != null ? (
+              {chip.textD4 ?? chip.title}
+              {chip.textD4 == null && chip.count != null ? (
                 <>
                   : <strong>{chip.count}</strong>
                 </>
@@ -51,8 +54,8 @@ export function D4ActiveFilters({
       })}
       {onClear ? (
         <button type="button" className="d4-fclear" onClick={onClear}>
-          <IconX aria-hidden="true" />
-          <span>Limpar tudo</span>
+          {clearLabel ? null : <IconX aria-hidden="true" />}
+          <span>{clearLabel ?? "Limpar tudo"}</span>
         </button>
       ) : null}
     </div>
