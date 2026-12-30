@@ -74,7 +74,7 @@ import { FormDialog } from "@/components/ui/form-dialog";
 import { useCan } from "@/hooks/use-my-permissions";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { D4State } from "@/components/crm/d4";
-import { ListStatusTabsD4 } from "./list-status-tabs-d4";
+import { ListStatusTabsD4, listTabCounts } from "./list-status-tabs-d4";
 import { useDealListRowActionsD4 } from "./list-row-actions-d4";
 import { useStuckTimeout } from "@/hooks/use-stuck-timeout";
 
@@ -545,7 +545,10 @@ export default function V2PipelineListClientPage() {
         {d4 ? (
           <ListStatusTabsD4
             value={listStatusTab}
-            counts={tabCounts}
+            counts={listTabCounts(listStatusTab, total, {
+              totalKnown,
+              isPlaceholderData: dealsQuery.isPlaceholderData,
+            })}
             onChange={(tab) => setStatusTab(tab)}
           />
         ) : null}
