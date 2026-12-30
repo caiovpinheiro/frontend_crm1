@@ -158,6 +158,8 @@ export interface CallsListD4Props {
   stats: { answered: number; missed: number; avg: number; rate: number };
   toolbar: React.ReactNode;
   filtering: boolean;
+  /** Texto buscado: o vazio diz o que não foi encontrado. */
+  query?: string;
   onClearFilters: () => void;
   page: number;
   lastPage: number;
@@ -209,7 +211,7 @@ export function CallsListD4(p: CallsListD4Props) {
           <D4State
             icon={IconSearch}
             title="Nenhuma ligação com esses filtros"
-            text="Confira a grafia ou limpe os filtros."
+            text={p.query ? `Nada encontrado para “${p.query}”. Busque por nome ou número.` : "Mude o filtro de direção, de status ou o período."}
             actions={
               <button type="button" className="d4-btn d4-cl-primary" onClick={p.onClearFilters}>
                 <IconX aria-hidden />
@@ -257,10 +259,10 @@ export function CallsListD4(p: CallsListD4Props) {
         <span>Indicadores das ligações desta página da lista, com os filtros aplicados. &quot;Ligações no período&quot; conta todas as páginas.</span>
       </p>
       <div className="d4-cl-stick">{p.toolbar}</div>
-      <div className="d4-cl-body" aria-busy={p.loading}>
+      <div className="d4-cl-body" aria-busy={p.loading} data-fill={!dash && p.calls.length === 0 ? "" : undefined}>
         {list}
       </div>
-      {!p.loading && !p.error && p.total > 0 ? (
+      {!dash && (p.total > 0 || p.filtering) ? (
         <PaginationGlass
           variant="d4"
           total={p.total}

@@ -122,7 +122,10 @@ describe("CallsListD4", () => {
   });
 
   it("vazio por filtro oferece Limpar filtros", () => {
-    render(<CallsListD4 {...props({ calls: [], total: 0, filtering: true })} />);
+    render(<CallsListD4 {...props({ calls: [], total: 0, filtering: true, query: "zzzz" })} />);
+    expect(screen.getByText("Nada encontrado para “zzzz”. Busque por nome ou número.")).toBeTruthy();
+    expect(screen.getByText("0 ligações")).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: "Páginas" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Limpar filtros/ }));
     expect(onClear).toHaveBeenCalled();
   });

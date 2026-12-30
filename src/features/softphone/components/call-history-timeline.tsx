@@ -202,6 +202,7 @@ export function CallHistoryTimeline({
         stats={stats}
         toolbar={d4Toolbar}
         filtering={Boolean(search?.trim() || externalFilters.direction || externalFilters.status || externalFilters.dateFrom || externalFilters.dateTo)}
+        query={search?.trim()}
         onClearFilters={() => onClearFilters?.()}
         page={page}
         lastPage={lastPage}

@@ -18,6 +18,9 @@
 .ui-d4 .d4-cl-chip:disabled { opacity: 0.55; cursor: not-allowed; }
 .ui-d4 .d4-cl-tools .d4-cl-sel { width: 190px; flex: none; background: var(--card); box-shadow: var(--elev-1); }
 .ui-d4 .d4-cl-body { display: flex; flex-direction: column; gap: 20px; min-width: 0; margin-top: -6px; }
+/* sem linhas: o cartão ocupa a altura que sobra até o rodapé (protótipo .m3-fill) */
+.ui-d4 .d4-cl-body[data-fill] { flex: 1 0 auto; }
+.ui-d4 .d4-cl-body[data-fill] > .d4-cl-day { flex: 1 0 auto; }
 .ui-d4 .d4-cl-primary { height: var(--d-control); padding: 0 18px; background: var(--primary); box-shadow: var(--elev-1); color: var(--primary-foreground); font: 500 0.875rem/1.25rem var(--font-sans); text-decoration: none; }
 .ui-d4 .d4-cl-primary:hover { background: color-mix(in oklab, var(--primary) 88%, black); }
 .ui-d4 .d4-cl-page .d4-tk-new:disabled { background: var(--primary); opacity: 0.5; cursor: not-allowed; }
