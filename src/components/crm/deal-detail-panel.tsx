@@ -326,7 +326,7 @@ interface DealDetailPanelProps {
    * Nova interface (D4): a consulta do negócio falhou. Com ela e sem `deal`, a lateral
    * mostra o estado de erro com "Tentar de novo" no lugar do esqueleto.
    */
-  loadError?: { onRetry: () => void } | null
+  loadError?: { onRetry: () => void; /** O servidor respondeu que o negócio não existe (404). */ notFound?: boolean } | null
   /** Nova interface: não lidas na aba "Conversa" (o número que o cartão do funil já traz). */
   unreadCount?: number | null
 }
@@ -774,6 +774,28 @@ export function DealDetailPanel({
         </div>
       </aside>
     );
+    // D4: o servidor respondeu 404 → aviso na página inteira (protótipo `dealPage`), sem "Tentar de novo".
+    if (d4 && loadError?.notFound) {
+      const missing = (
+        <D4State
+          icon={IconBriefcase}
+          headingLevel={crmOnly ? 2 : 1}
+          title="Negócio não encontrado"
+          text="Volte ao funil para escolher outro negócio."
+          actions={
+            <button type="button" className="d4-btn" onClick={onClose}>
+              Voltar ao Pipeline
+            </button>
+          }
+        />
+      );
+      if (crmOnly) return <div className="flex h-full min-h-0 w-full flex-col overflow-hidden">{missing}</div>;
+      return (
+        <div className="fixed inset-0 z-50" data-d4-part="dws-root">
+          <div className="flex h-full flex-col p-4 d4-dws">{missing}</div>
+        </div>
+      );
+    }
     // D4: consulta falhou → estado de erro com "Tentar de novo" no lugar do esqueleto.
     const loadingAside =
       d4 && loadError ? (

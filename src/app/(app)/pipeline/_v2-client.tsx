@@ -51,6 +51,7 @@ import { formatBrlD4, formatBrlWholeD4 } from "@/components/crm/d4/format";
 import { D4Cmdk } from "@/components/crm/d4/d4-cmdk";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { DealStageD4 } from "@/components/crm/deal-slots-d4";
+import { ApiError } from "@/lib/api";
 import { BoardNoResultsD4, boardHasNoResults } from "@/components/pipeline/board-no-results-d4";
 import { D4FichaButton } from "@/components/crm/d4/d4-ficha";
 import { DealTagsD4 } from "@/features/pipeline-v2/extras/deal-tags-d4";
@@ -811,6 +812,7 @@ export default function KanbanV2ClientPage({
   const {
     data: dealDetail,
     isError: dealDetailFailed,
+    error: dealDetailError,
     refetch: refetchDealDetail,
   } = useDealDetail(activeDealId);
   // D4: edição rápida do contato aberta pelo lápis do bloco Contato (diálogo controlado).
@@ -1526,7 +1528,12 @@ export default function KanbanV2ClientPage({
         deal={dealDetailVm ?? undefined}
         unreadCount={d4Ui ? activeDealUnread : undefined}
         loadError={
-          d4Ui && activeDealId && !dealDetailVm && dealDetailFailed ? { onRetry: () => void refetchDealDetail() } : null
+          d4Ui && activeDealId && !dealDetailVm && dealDetailFailed
+            ? {
+                notFound: dealDetailError instanceof ApiError && dealDetailError.status === 404,
+                onRetry: () => void refetchDealDetail(),
+              }
+            : null
         }
         siblingDeals={(dealContact?.deals ?? []).map((item) => ({
           id: item.id,

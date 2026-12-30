@@ -3,7 +3,7 @@
  * Mantém URLs idênticas à tela legada do CRM.
  */
 
-import { apiUrl } from "@/lib/api";
+import { ApiError, apiUrl } from "@/lib/api";
 
 import type { BoardDealDto } from "./types";
 
@@ -81,8 +81,10 @@ export async function getDeal(dealId: string): Promise<BoardDealDto & {
   const res = await fetch(apiUrl(`/api/deals/${dealId}`));
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(
+    // Com o status: a tela separa "não encontrado" (404) de falha de conexão.
+    throw new ApiError(
       typeof data?.message === "string" ? data.message : "Erro ao carregar deal",
+      res.status,
     );
   }
   return data;

@@ -216,6 +216,16 @@ describe("DealDetailPanel (D4) — cartão azul no desenho da ficha", () => {
     expect(document.querySelector(".d4-callout")?.textContent).toContain("Preço");
   });
 
+  it("negócio que não existe (404): aviso do protótipo, sem Tentar de novo", () => {
+    const onClose = vi.fn();
+    renderPanel({ deal: undefined, onClose, loadError: { onRetry: vi.fn(), notFound: true } });
+    expect(screen.getByRole("heading", { name: "Negócio não encontrado" })).toBeTruthy();
+    expect(screen.queryByText("Não foi possível carregar o negócio")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Tentar de novo" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Voltar ao Pipeline" }));
+    expect(onClose).toHaveBeenCalled();
+  });
+
   it("erro ao carregar: estado com Tentar de novo", () => {
     const onRetry = vi.fn();
     renderPanel({ deal: undefined, loadError: { onRetry } });
