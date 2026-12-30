@@ -300,3 +300,5 @@
 .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-card-head { align-items: center; }
 .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-card-head > div:not(.d4-k1-card-act) { display: flex; flex: 1; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
 .ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-card-head > div > .d4-rp-meta { margin: 0; text-align: right; }
+/* Cartão mais alto por causa do vizinho: título e conteúdo ficam no alto, a sobra fica embaixo (protótipo). */
+.ui-d4 .d4-rp-page:not(.d4-k1-an-page) .d4-rp-card { align-content: start; }
