@@ -37,6 +37,7 @@ import {
 } from "@tabler/icons-react";
 
 import { D4Avatar, D4Badge, D4Callout, D4Kpi, D4Select, D4State, formatPhoneText, type D4Tone } from "@/components/crm/d4";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { PaginationGlass } from "@/components/crm/pagination-glass";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery } from "@tanstack/react-query";
@@ -45,7 +46,7 @@ import { useDealDial } from "../hooks/use-deal-dial";
 import { useSoftphone } from "../hooks/use-softphone";
 import type { CallDirection, CallRecord, CallStatus } from "../api/types";
 
-export const CALLS_PENDING = "Dado pendente: o servidor ainda não devolve esta informação.";
+export const CALLS_PENDING = "Dado pendente: esta informação ainda não chega ao CRM.";
 
 export function callDuration(sec: number | null): string {
   if (!sec) return "—";
@@ -497,9 +498,9 @@ export function CallPlayerD4({
   );
 }
 
-const SUMMARY_PENDING = "Dado pendente: o servidor ainda não gera o resumo da gravação.";
+const SUMMARY_PENDING = "O CRM ainda não faz o resumo das gravações.";
 
-/** Resumo da Bwipo IA (bloco roxo do protótipo). A API não devolve transcrição nem resumo: fica desligado. */
+/** Resumo da Bwipo IA (bloco roxo do protótipo). A API não devolve transcrição nem resumo: fica desligado, com o selo. */
 export function CallSummaryD4() {
   return (
     <div className="d4-cl-sum" aria-disabled="true" title={SUMMARY_PENDING}>
@@ -507,9 +508,10 @@ export function CallSummaryD4() {
         <D4Badge tone="ai" icon={<IconSparkles aria-hidden />}>
           Resumo da Bwipo IA
         </D4Badge>
+        <D4PendingBadge title={SUMMARY_PENDING} />
         <span className="d4-cl-meta">Gerado a partir da transcrição. Confira antes de usar.</span>
       </p>
-      <p className="d4-cl-meta">{SUMMARY_PENDING}</p>
+      <p className="d4-cl-meta">—</p>
       <div className="d4-cl-sumgrid">
         <div>
           <p className="d4-cl-sumlabel">Assuntos</p>

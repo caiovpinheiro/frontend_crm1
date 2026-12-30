@@ -181,7 +181,11 @@ describe("CallPlayerD4 / CallSummaryD4", () => {
     const { container } = render(<CallSummaryD4 />);
     const box = container.querySelector(".d4-cl-sum") as HTMLElement;
     expect(box.getAttribute("aria-disabled")).toBe("true");
-    expect(box.getAttribute("title")).toMatch(/^Dado pendente: /);
+    const badge = screen.getByText("Dado pendente");
+    expect(badge.previousElementSibling?.textContent).toBe("Resumo da Bwipo IA");
+    expect(badge.title).toBe("O CRM ainda não faz o resumo das gravações.");
+    expect(screen.getAllByText("—")).toHaveLength(3);
+    expect(container.innerHTML).not.toMatch(/servidor/i);
     expect(screen.getByText("Assuntos")).toBeTruthy();
     expect(screen.getByText("Próximo passo")).toBeTruthy();
   });
