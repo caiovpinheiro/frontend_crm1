@@ -53,6 +53,7 @@ import {
   D4TableToggle,
   useD4TableView,
 } from "@/components/crm/dashboard/d4-dash-pieces";
+import { D4ChartTooltip } from "@/components/crm/dashboard/d4-chart-parts";
 import { dayLabelBR } from "@/features/dashboard-v2/outlier-axis";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { PipelineProgress } from "@/components/pipeline-progress";
@@ -571,7 +572,7 @@ function DealEvolution({
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
             <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
             <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11 }} width={32} />
-            <Tooltip />
+            {d4 ? <D4ChartTooltip bars total /> : <Tooltip />}
             {evo.stages.map((s, i) => (
               <Bar
                 key={s.id}
@@ -596,7 +597,7 @@ function DealEvolution({
             <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
             <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
             <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11 }} width={32} />
-            <Tooltip />
+            {d4 ? <D4ChartTooltip total /> : <Tooltip />}
             {evo.stages.map((s) => (
               <Area
                 key={s.id}

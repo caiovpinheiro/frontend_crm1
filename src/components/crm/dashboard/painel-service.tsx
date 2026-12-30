@@ -61,6 +61,7 @@ import {
   D4TableToggle,
   useD4TableView,
 } from "@/components/crm/dashboard/d4-dash-pieces";
+import { D4ChartTooltip } from "@/components/crm/dashboard/d4-chart-parts";
 import { HeatmapGrid } from "@/components/crm/heatmap-grid";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { KpiCard } from "@/components/crm/kpi-card";
@@ -650,7 +651,7 @@ function VolumeDayChart({ chartData, d4 = false }: { chartData: VolumeDay[]; d4?
               domain={clipped ? [0, analysis.cap] : [0, "auto"]}
               allowDataOverflow={clipped}
             />
-            <Tooltip />
+            {d4 ? <D4ChartTooltip bars /> : <Tooltip />}
             <Bar dataKey="started" name="Iniciadas" fill="var(--color-primary)" radius={[4, 4, 0, 0]}>
               {chartData.map((d) => (
                 <Cell
@@ -861,6 +862,8 @@ function msToMinutes(ms: number | null): number | null {
   return Math.round((ms / 60_000) * 10) / 10;
 }
 
+const minutesLabel = (v: number) => `${v.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} min`;
+
 function MsDayChart({
   title,
   subtitle,
@@ -919,7 +922,11 @@ function MsDayChart({
                 width={36}
                 tickFormatter={(v) => `${v}m`}
               />
-              <Tooltip formatter={(v) => [`${v} min`, title]} />
+              {d4 ? (
+                <D4ChartTooltip format={minutesLabel} />
+              ) : (
+                <Tooltip formatter={(v) => [`${v} min`, title]} />
+              )}
               <Area
                 type="monotone"
                 dataKey="minutes"
@@ -1003,7 +1010,7 @@ function DailySeriesChart({
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                   <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
                   <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11 }} width={32} />
-                  <Tooltip />
+                  {d4 ? <D4ChartTooltip /> : <Tooltip />}
                   {series.map((s) => (
                     <Line
                       key={s.key}
@@ -1021,7 +1028,7 @@ function DailySeriesChart({
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                   <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
                   <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11 }} width={32} />
-                  <Tooltip />
+                  {d4 ? <D4ChartTooltip bars total /> : <Tooltip />}
                   {series.map((s, i) => (
                     <Bar
                       key={s.key}
@@ -1038,7 +1045,7 @@ function DailySeriesChart({
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
                   <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
                   <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11 }} width={32} />
-                  <Tooltip />
+                  {d4 ? <D4ChartTooltip total /> : <Tooltip />}
                   {series.map((s) => (
                     <Area
                       key={s.key}

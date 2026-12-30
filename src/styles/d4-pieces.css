@@ -1966,6 +1966,13 @@
 .ui-d4 .d4-dz-legend > li { display: flex; align-items: center; gap: 6px; }
 .ui-d4 .d4-dz-legend-sw { width: 10px; height: 10px; border-radius: 3px; background: var(--primary); }
 .ui-d4 .d4-dz-legend-sw[data-soft] { background: color-mix(in oklab, var(--primary) 42%, var(--d-card-bg)); }
+/* Balão dos gráficos (protótipo .dz-tip) */
+.ui-d4 .d4-dz-tip { display: grid; gap: 4px; min-width: 140px; max-width: 280px; padding: 10px 12px; border-radius: 12px; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--elev-3); font: var(--d-type-label); }
+.ui-d4 .d4-dz-tip-t { font-weight: 400; color: var(--muted-foreground); }
+.ui-d4 .d4-dz-tip-r { display: grid; grid-template-columns: 14px auto minmax(0, 1fr); gap: 6px; align-items: center; }
+.ui-d4 .d4-dz-tip-r > strong { font-weight: 700; font-variant-numeric: tabular-nums; }
+.ui-d4 .d4-dz-tip-r > span:last-child { overflow: hidden; font-weight: 400; color: var(--muted-foreground); text-overflow: ellipsis; white-space: nowrap; }
+.ui-d4 .d4-dz-tip-k { width: 14px; height: 3px; border-radius: 2px; }
 .ui-d4 .d4-dz-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
 .ui-d4 .d4-dz-stats > div { display: grid; gap: 2px; min-width: 0; padding: 12px 14px; border-radius: 14px; background: var(--d-field); }
 .ui-d4 .d4-dz-stats dd { display: grid; gap: 2px; margin: 0; }
