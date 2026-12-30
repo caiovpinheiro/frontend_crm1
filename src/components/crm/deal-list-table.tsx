@@ -258,7 +258,7 @@ export function DealListTable({
       ...columns
         .filter((c) => !hide.includes(c.key))
         .flatMap((c) => [
-          `minmax(${D4_MIN_PX[c.key]}px, ${getWidth(c.key, c.minPx)}fr)`,
+          `minmax(${tagsColumn ? D4_MIN_PX[c.key] : c.minPx}px, ${getWidth(c.key, c.minPx)}fr)`,
           ...(tagsColumn && c.key === "dealTitle" ? [D4_TAGS_TRACK] : []),
         ]),
       ...(d4Actions ? ["64px"] : []),
