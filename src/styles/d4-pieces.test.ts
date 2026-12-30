@@ -93,4 +93,16 @@ describe("d4-pieces.css", () => {
   it("cabeçalho do Pipeline: Período só com o ícone, o intervalo ativo por extenso", () => {
     expect(css).toMatch(/\.ui-d4 \.d4-pipe-head \.d4-ph-find \.d4-per-trigger:not\(\[data-on="true"\]\) > span \{ position: absolute;/);
   });
+
+  it("cabeçalho da conversa com a IA atendendo: os botões perdem o texto antes de o nome do contato sumir", () => {
+    const bloco = (max: number) => css.match(new RegExp(`@container d4conv \\(max-width: ${max}px\\) \\{\\s*((?:[^{}]+\\{[^{}]*\\}\\s*)*)\\}`))?.[1] ?? "";
+    // A 1440 com a lateral aberta a conversa tem 656px: Assumir, Encerrar e o responsável já estão só com o ícone.
+    expect(bloco(900)).toMatch(/\.d4-ix-take \{ width: 36px;/);
+    expect(bloco(900)).toMatch(/\.d4-ix-take > span \{ position: absolute;/);
+    expect(bloco(740)).toMatch(/\.d4-ix-take ~ \.d4-ix-resolve \{ width: 36px;/);
+    expect(bloco(700)).toMatch(/:has\(> \.d4-ix-take\) \.d4-ix-own-n \{ position: absolute;/);
+    expect(bloco(560)).toMatch(/\.d4-ix-take ~ \.d4-ix-side \{ width: 36px;/);
+    // Some da tela, não do leitor.
+    expect(bloco(900) + bloco(740) + bloco(700) + bloco(560)).not.toMatch(/display: none/);
+  });
 });

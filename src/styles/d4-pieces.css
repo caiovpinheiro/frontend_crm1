@@ -1017,9 +1017,25 @@
 }
 .ui-d4 .d4-cfind-n { flex: none; font: 500 0.75rem/1rem var(--font-sans); font-variant-numeric: tabular-nums; }
 .ui-d4 .d4-cfind .d4-search-clear:disabled { opacity: 0.4; cursor: default; }
-@container d4conv (max-width: 640px) {
+/* Com a IA atendendo há um botão a mais: o nome do contato vem antes do texto dos botões, que ficam só com o ícone
+   conforme a conversa estreita (na ordem: Assumir atendimento, Encerrar, o responsável e, por último, Negócio). */
+@container d4conv (max-width: 900px) {
   .ui-d4 .d4-ix-take { width: 36px; padding: 0; }
-  .ui-d4 .d4-ix-own .d4-ix-own-n, .ui-d4 .d4-ix-take > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ui-d4 .d4-ix-take > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@container d4conv (max-width: 740px) {
+  .ui-d4 .d4-ix-take ~ .d4-ix-resolve { width: 36px; padding: 0; }
+  .ui-d4 .d4-ix-take ~ .d4-ix-resolve > .d4-ix-resolve-x { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@container d4conv (max-width: 700px) {
+  .ui-d4 .d4-ix-acts:has(> .d4-ix-take) .d4-ix-own-n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@container d4conv (max-width: 640px) {
+  .ui-d4 .d4-ix-own .d4-ix-own-n { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@container d4conv (max-width: 560px) {
+  .ui-d4 .d4-ix-take ~ .d4-ix-side { width: 36px; padding: 0; }
+  .ui-d4 .d4-ix-take ~ .d4-ix-side > .d4-ix-side-x { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @container d4conv (max-width: 500px) {
   /* (o protótipo declara gap 8 / padding-inline 12 aqui, mas a regra base
