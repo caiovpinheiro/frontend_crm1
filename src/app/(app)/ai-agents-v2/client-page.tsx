@@ -204,6 +204,7 @@ export default function AIAgentsV2ListClientPage() {
         description: "As conversas dos números dele passam para a distribuição normal até você ligar de novo.",
         confirmLabel: "Desligar",
         cancelLabel: "Cancelar",
+        softCancel: true,
       });
       if (!ok) return;
     }

@@ -66,6 +66,8 @@ export type ConfirmDialogD4Props = {
   footerExtra?: React.ReactNode;
   /** Quadrado laranja no lugar do vermelho (protótipo d4-s1.js `dlg-s1-perm`). Em "Descartar…" já é o padrão. */
   tone?: "warning";
+  /** Cancelar cinza em janela não destrutiva (protótipo d4-ag.js `confirmDlg`). O padrão é sem fundo. */
+  softCancel?: boolean;
   /** Largura da janela: `sm` (padrão) ou `md`. */
   size?: "sm" | "md";
   /** Nome da lista para leitor de tela. */
@@ -118,6 +120,7 @@ function ConfirmBody({
   closeButton,
   footerExtra,
   tone,
+  softCancel,
   listLabel = "O que acontece ao confirmar",
   onCancel,
   onConfirm,
@@ -214,7 +217,7 @@ function ConfirmBody({
           variant="glass"
           className="d4-btn-p"
           // Destrutivo: Cancelar com fundo (não some ao lado do botão de perigo) e foco inicial nele.
-          data-d4-role={strict ? undefined : "cancel"}
+          data-d4-role={strict ? undefined : softCancel ? "cancel-soft" : "cancel"}
           data-autofocus={strict ? "" : undefined}
           aria-disabled={pending || undefined}
           onClick={() => {

@@ -87,6 +87,9 @@
 .ui-d4 .d4-btn:disabled, .ui-d4 .d4-btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 .ui-d4 .d4-btn.d4-btn-field { background: var(--d-field); box-shadow: none; } /* botão comum dentro de cartão: cinza, como o btn-secondary do protótipo */
 .ui-d4 .d4-btn.d4-btn-field:hover { background: var(--ctl-bg-hover); }
+/* botão dentro de cartão, com o hover do protótipo (`.surface, .card` trocam os tokens do btn-secondary) */
+.ui-d4 .d4-btn.d4-btn-card { background: var(--d-field); box-shadow: none; }
+.ui-d4 .d4-btn.d4-btn-card:hover { background: var(--d-field-hover); }
 .ui-d4 .d4-btn > svg { width: 16px; height: 16px; flex: none; }
 .ui-d4 .d4-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-d4 .d4-btn[data-variant="ghost"] { background: transparent; box-shadow: none; }

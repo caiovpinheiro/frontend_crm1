@@ -397,7 +397,7 @@ export function WaTemplatesListD4(p: WaTemplatesListD4Props) {
             actions={
               <button
                 type="button"
-                className="d4-btn"
+                className="d4-btn d4-btn-card"
                 onClick={() => {
                   setSearch("");
                   setFilter("all");

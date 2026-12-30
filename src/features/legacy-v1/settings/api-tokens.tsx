@@ -158,6 +158,7 @@ export default function ApiTokensPage() {
               destructive: true,
               // Nova interface: sem volta, modelo 2 com a lixeira (protótipo confirmDlg, icon "trash").
               model2: true,
+              closeButton: true,
               action: () => deleteMutation.mutateAsync(t.id),
             })
           }

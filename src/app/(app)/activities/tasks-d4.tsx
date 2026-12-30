@@ -503,7 +503,7 @@ function Planner({
             }
             actions={
               type !== "all" ? (
-                <button type="button" className="d4-btn" onClick={onClearType}>
+                <button type="button" className="d4-btn d4-btn-card" onClick={onClearType}>
                   Limpar filtro
                 </button>
               ) : undefined

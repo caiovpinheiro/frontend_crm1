@@ -137,6 +137,7 @@ function MaterialDialog({
   ready,
   onConfirm,
   wide,
+  softCancel,
   children,
 }: DialogShell & {
   title: string;
@@ -145,6 +146,8 @@ function MaterialDialog({
   ready: boolean;
   onConfirm: () => void;
   wide?: boolean;
+  /** Cancelar cinza, como o protótipo em "Adicionar arquivo" e "Adicionar texto". */
+  softCancel?: boolean;
   children: React.ReactNode;
 }) {
   const ref = useFirstField(open);
@@ -159,7 +162,7 @@ function MaterialDialog({
       className="d4-ag-dlg"
       footer={
         <>
-          <ButtonGlass type="button" variant="glass" className={formDialogCancelClass} onClick={onClose} disabled={pending}>
+          <ButtonGlass type="button" variant="glass" data-d4-role={softCancel ? "cancel-soft" : undefined} className={formDialogCancelClass} onClick={onClose} disabled={pending}>
             Cancelar
           </ButtonGlass>
           <ButtonGlass type="button" variant="primary" className={formDialogPrimaryClass} onClick={onConfirm} disabled={!ready || pending}>
@@ -184,6 +187,7 @@ export function AddFileDialogD4({ file, onFile, onAdd, ...shell }: DialogShell &
   return (
     <MaterialDialog
       {...shell}
+      softCancel
       title="Adicionar arquivo"
       description="O sistema lê o texto do arquivo e divide em trechos. PDF escaneado (foto) não é lido."
       confirm="Adicionar"
@@ -208,6 +212,7 @@ export function AddTextDialogD4({
   return (
     <MaterialDialog
       {...shell}
+      softCancel
       title="Adicionar texto"
       description="Cole um texto ou uma lista de perguntas e respostas. O sistema divide em trechos para ele consultar."
       confirm="Adicionar"
