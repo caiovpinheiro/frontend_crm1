@@ -45,6 +45,7 @@ import { DIST_TAB_PANELS } from "./tab-registry";
 import { DIST_TAB_ORDER, parseDistTab, type DistPeriod, type DistTab, type DistTabContext } from "./tabs";
 import { ViewModeBar, num } from "./dist-parts";
 import { AoVivoControls } from "./tab-ao-vivo";
+import { useCanOpenTeamDepartments } from "./use-team-departments-access";
 
 const noopSubscribe = () => () => {};
 const sessionSnapshot = (key: string) => () => {
@@ -88,6 +89,7 @@ export function DistributionD4() {
   }, []);
   const access = useDistributionAccess();
   const { canOpen, accessReady, canFetch, canManage, currentUserId, currentUserImage } = access;
+  const canOpenTeamDepartments = useCanOpenTeamDepartments();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -198,6 +200,7 @@ export function DistributionD4() {
   const ctx: DistTabContext = {
     canOpen,
     canManage,
+    canOpenTeamDepartments,
     currentUserId,
     currentUserImage,
     responsibles: respQuery.data?.responsibles ?? [],

@@ -7,6 +7,7 @@
  * No topo, "Como a conversa chega a um departamento" (modo, respeitar departamento
  * e destino sem departamento).
  */
+import Link from "next/link";
 import { useState } from "react";
 import { IconBuilding, IconClockHour4, IconPlayerPlay, IconUsers } from "@tabler/icons-react";
 import { toast } from "sonner";
@@ -31,10 +32,12 @@ import type { LeadsDepartmentSummaryDto } from "@/features/distribution/leads-ty
 import { DeptOrgCard } from "./dept-org-card";
 import { DistSwitch, displayName, num } from "./dist-parts";
 import type { DistTabContext } from "./tabs";
+import { TEAM_DEPARTMENTS_HREF } from "./use-team-departments-access";
 
 const noop = () => undefined;
 const DEPT_PENDING =
-  "O tipo, o que fazer quando ninguém pode receber, o alerta de espera e os membros ainda não mudam por departamento nesta tela.";
+  "O tipo, o que fazer quando ninguém pode receber e o alerta de espera ainda não mudam por departamento nesta tela.";
+const MEMBERS_WHERE = "Os membros mudam em Configurações › Equipe › Departamentos";
 
 const DAY_SHORT = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
@@ -99,7 +102,7 @@ function DeptCard({ d, ctx, stat, locked }: { d: Department; ctx: DistTabContext
           <dd data-tone={stat && stat.pending > 0 ? "warning" : undefined}>{stat ? num(stat.pending) : "—"}</dd>
         </div>
       </dl>
-      {/* Um selo só por cartão: os três campos e "Membros" têm o mesmo motivo. */}
+      {/* Um selo só por cartão: os três campos têm o mesmo motivo. */}
       <D4Field label="Tipo de distribuição" badge={<D4PendingBadge title={DEPT_PENDING} />} disabled>
         <D4Select
           value=""
@@ -127,15 +130,18 @@ function DeptCard({ d, ctx, stat, locked }: { d: Department; ctx: DistTabContext
           <IconClockHour4 aria-hidden /> {hoursLabel(d)}
         </span>
         <span className="d4-tk-spacer" />
-        <button type="button" className="d4-btn" data-variant="ghost" disabled title="Os membros ainda não mudam por aqui.">
-          <IconUsers aria-hidden />
-          <span>Membros</span>
-        </button>
+        {ctx.canOpenTeamDepartments ? (
+          <Link href={TEAM_DEPARTMENTS_HREF} className="d4-btn" data-variant="ghost" title={MEMBERS_WHERE}>
+            <IconUsers aria-hidden />
+            <span>Membros</span>
+          </Link>
+        ) : null}
         <button type="button" className="d4-btn" aria-haspopup="dialog" onClick={ctx.openSimulate}>
           <IconPlayerPlay aria-hidden />
           <span>Simular</span>
         </button>
       </footer>
+      <p className="d4-meta">{MEMBERS_WHERE}</p>
     </section>
   );
 }

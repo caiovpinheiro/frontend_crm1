@@ -46,6 +46,8 @@ export interface DistTabContext {
   /** Abre a tela (regra da navegação); é também a única condição da janela do Expediente, na Cobertura. */
   canOpen: boolean;
   canManage: boolean;
+  /** Pode abrir Configurações › Equipe › Departamentos (onde os membros mudam). */
+  canOpenTeamDepartments: boolean;
   currentUserId: string | null;
   currentUserImage: string | null;
   responsibles: DistributionResponsibleDto[];
