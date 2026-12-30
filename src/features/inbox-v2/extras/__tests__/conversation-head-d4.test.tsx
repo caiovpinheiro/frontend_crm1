@@ -15,6 +15,7 @@ const h = vi.hoisted(() => ({
   users: [{ id: "u1", name: "Thiago Souza", email: "t@x", imageUrl: null, type: "HUMAN" }],
 }));
 
+vi.mock("@/hooks/use-my-permissions", () => ({ useMyPermissions: () => ({ data: { permissions: ["*"] } }), useCan: () => true }));
 vi.mock("next-auth/react", () => ({
   useSession: () => ({ data: { user: { id: "me", name: "Ana" } }, status: "authenticated" }),
 }));

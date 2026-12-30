@@ -17,6 +17,7 @@ const h = vi.hoisted(() => ({
   ],
 }));
 
+vi.mock("@/hooks/use-my-permissions", () => ({ useMyPermissions: () => ({ data: { permissions: ["*"] } }), useCan: () => true }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 vi.mock("next-auth/react", () => ({ useSession: () => ({ data: { user: { id: "u2" } } }) }));
 vi.mock("@/components/crm/tooltip-glass", () => ({ TooltipGlass: ({ children }: { children: ReactNode }) => <>{children}</> }));
@@ -193,7 +194,7 @@ describe("Janela Transferir conversa (D4)", () => {
     expect(dialog().querySelector("textarea")!.disabled).toBe(true);
     expect(dialog().querySelector<HTMLInputElement>('input[type="checkbox"]')!.disabled).toBe(true);
     const why = [...dialog().querySelectorAll('[data-d4-tone="warning"][title]')].map((b) => b.getAttribute("title"));
-    expect(why).toHaveLength(3);
+    expect(why).toHaveLength(2);
     expect(why.join(" ")).toContain("Nenhuma mensagem é enviada");
   });
 
@@ -251,4 +252,13 @@ describe("Janela Transferir conversa (D4)", () => {
     expect(guarded).toHaveLength(2);
   });
 
+
+  it("fila de cada pessoa: leva a Distribuição; por departamento o dado ainda não existe", () => {
+    openFromMenu();
+    const cap = () => dialog().querySelector(".d4-xfd-cap")!;
+    expect(cap().textContent).toBe("Fila de conversas de cada pessoaVeja em Distribuição");
+    expect(cap().querySelector("a")?.getAttribute("href")).toBe("/widgets/distribution");
+    fireEvent.click(inDialog().getByRole("button", { ...q, name: "Departamento" }));
+    expect(cap().textContent).toContain("Dado pendente");
+  });
 });
