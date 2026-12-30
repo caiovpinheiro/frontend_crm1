@@ -4,7 +4,7 @@
  * 500 na principal, ou 403 num pedaço, não pode virar "sem acesso". Na clássica o estado novo não aparece.
  */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ComponentType } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -174,5 +174,20 @@ describe("Logs, primeira abertura", () => {
     expect(screen.getByLabelText("Carregando logs").childElementCount).toBe(0);
     expect(screen.queryByRole("heading", { name: "Logs" })).toBeNull();
     expect(container.querySelector(".d4-k1-lg-sk")).toBeNull();
+  });
+});
+
+describe.each([
+  ["Contatos", ContactsPage, /\/api\/contacts\?/, "Nenhum contato para “zzqq”", "Nenhum contato ainda", "tabler-icon-users"],
+  ["Empresas", CompaniesPage, /\/api\/companies\?/, "Nenhuma empresa para “zzqq”", "Nenhuma empresa ainda", "tabler-icon-building"],
+] as const)("%s: ícone da lista vazia", (_nome, Tela, path, semResultado, vazio, icone) => {
+  it("busca sem resultado mostra a lupa; vazio sem busca mantém o ícone da tela", async () => {
+    mount(Tela, path, 200);
+    const estado = async (t: string) => (await screen.findByRole("heading", { name: t }, { timeout: 3000 })).closest(".d4-state")!;
+    expect((await estado(vazio)).querySelector(`.${icone}`)).not.toBeNull();
+    fireEvent.change(screen.getAllByPlaceholderText(/Buscar|Pesquisar/)[0], { target: { value: "zzqq" } });
+    const e = await estado(semResultado);
+    expect(e.querySelector(".tabler-icon-search")).not.toBeNull();
+    expect(e.querySelector(`.${icone}`)).toBeNull();
   });
 });
