@@ -247,12 +247,13 @@
 @media (max-width: 760px) {
   /* Protótipo: busca e Cartões/Lista (com nome) na mesma linha; situações e Filtros, que o protótipo não tem, na de baixo. */
   .ui-d4 .d4-co-bar { flex-wrap: wrap; gap: 8px; }
-  .ui-d4 .d4-co-bar > .d4-sfb { display: contents; }
-  .ui-d4 .d4-co-bar > .d4-sfb > .d4-search { order: 1; flex: 1 1 96px; width: auto; min-width: 0; height: 44px; }
+  .ui-d4 .d4-co-bar :has(.d4-sfb), .ui-d4 .d4-co-bar .d4-sfb { display: contents; }
+  .ui-d4 .d4-co-bar .d4-sfb > .d4-search { order: 1; flex: 1 1 96px; width: auto; min-width: 0; height: 44px; }
   .ui-d4 .d4-co-bar > .d4-seg { order: 2; margin-left: 0; }
+  .ui-d4 .d4-co-bar > .d4-seg > .d4-seg-item { width: auto; padding: 0 12px; }
   .ui-d4 .d4-co-bar > .d4-seg > .d4-seg-item > span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-  .ui-d4 .d4-co-bar > .d4-sfb > .d4-co-chips { order: 3; flex: 1 1 calc(100% - 60px); overflow-x: auto; }
-  .ui-d4 .d4-co-bar > .d4-sfb > .d4-fbtn { order: 4; height: 44px; }
+  .ui-d4 .d4-co-bar .d4-sfb > .d4-co-chips { order: 3; flex: 1 1 calc(100% - 60px); overflow-x: auto; }
+  .ui-d4 .d4-co-bar .d4-sfb > .d4-fbtn { order: 4; height: 44px; }
 }
 
 /* Cartão de empresa: avatar de 48px (protótipo .avatar-lg), não os 56px do avatar grande genérico. */
