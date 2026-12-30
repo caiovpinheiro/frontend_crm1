@@ -199,9 +199,11 @@
   .ui-d4 .d4-selbar[data-placement="fixed"] { bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
   .ui-d4 .d4-selbar { padding-left: 16px; gap: 4px; }
   .ui-d4 .d4-selbar-count { margin-right: 0; }
-  .ui-d4 .d4-selbar-acts { gap: 4px; }
-  .ui-d4 .d4-selbar-btn { width: 44px; min-height: 44px; padding: 0; }
-  .ui-d4 .d4-selbar-btn > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* ações com texto; o que não cabe rola para o lado, como no protótipo (a barra de salvar não rola) */
+  .ui-d4 .d4-selbar:not(.d4-savebar) { gap: 8px; width: max-content; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+  .ui-d4 .d4-selbar:not(.d4-savebar)::-webkit-scrollbar { display: none; }
+  .ui-d4 .d4-selbar-acts { flex: none; }
+  .ui-d4 .d4-selbar-btn { min-height: 44px; }
   .ui-d4 .d4-selbar-all { min-height: 44px; padding: 0 10px; }
   .ui-d4 .d4-selbar-x { min-width: 44px; min-height: 44px; }
   .ui-d4 .d4-selbar-gap { height: 160px; }

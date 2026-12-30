@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { IconDots, IconX, type Icon as TablerIcon } from "@tabler/icons-react";
+import { IconX, type Icon as TablerIcon } from "@tabler/icons-react";
 
 import { D4Layer, anyLayerOpen } from "@/components/crm/d4/d4-layer";
 import { D4MenuPopup, type D4MenuItem } from "@/components/crm/d4/d4-menu";
@@ -11,7 +11,6 @@ import { D4Tip } from "@/components/crm/d4/d4-tip";
 function HintTip({ hint, disabled, children }: { hint?: string; disabled?: boolean; children: React.ReactElement<{ title?: string }> }) {
   return hint ? <D4Tip label={hint} side="top" hold={Boolean(disabled)}>{children}</D4Tip> : children;
 }
-import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
 export interface D4SelectionAction {
@@ -50,8 +49,6 @@ export interface D4SelectionBarProps {
   reserveSpace?: boolean;
   /** Esc limpa a seleção (só sem camada aberta nem campo em foco). Padrão: sim. */
   escapeClears?: boolean;
-  /** Quantas ações ficam à vista no celular; as outras vão para o ⋯. */
-  phoneInline?: number;
   className?: string;
 }
 
@@ -67,7 +64,7 @@ function typing(el: EventTarget | null): boolean {
 
 /**
  * Barra de seleção em massa da nova interface (protótipo `.bulkbar`): "N selecionados",
- * ações (ícone + texto; no celular as que não cabem vão para o ⋯), "Selecionar todos" e
+ * ações (ícone + texto; no celular a barra rola para o lado), "Selecionar todos" e
  * Limpar. Perigo por último. Não grava nem busca nada: só chama o que a tela passa.
  *
  * Receita (Contatos / Empresas): `<D4SelectionBar count={ids.size} onClear={clear}
@@ -87,13 +84,10 @@ export function D4SelectionBar({
   placement = "fixed",
   reserveSpace = true,
   escapeClears = true,
-  phoneInline = 2,
   className,
 }: D4SelectionBarProps) {
-  const phone = useMediaQuery("(max-width: 760px)");
   const [open, setOpen] = React.useState<string | null>(null);
   const refs = React.useRef(new Map<string, HTMLButtonElement | null>());
-  const moreRef = React.useRef<HTMLButtonElement>(null);
   const active = count > 0;
 
   const onClearRef = React.useRef(onClear);
@@ -114,28 +108,10 @@ export function D4SelectionBar({
   if (!active) return null;
 
   const sorted = [...actions.filter((a) => a.tone !== "danger"), ...actions.filter((a) => a.tone === "danger")];
-  const inlineCount = phone ? Math.max(0, phoneInline) : sorted.length;
-  // No celular, ações com painel livre não cabem num menu: ficam à vista.
-  const overflow = phone ? sorted.slice(inlineCount).filter((a) => !a.panel) : [];
-  const visible = sorted.filter((a) => !overflow.includes(a));
-  const selectAllInMenu = phone && onSelectAll && !allSelected;
-  const overflowItems: D4MenuItem[] = ([
-    ...(selectAllInMenu ? [{ label: selectAllLabel, onSelect: onSelectAll }] : []),
-    ...overflow.map((a) => ({
-    label: a.label,
-    icon: a.icon,
-    iconNode: a.iconNode,
-    disabled: a.disabled,
-    description: a.hint,
-    tone: a.tone === "danger" ? ("danger" as const) : undefined,
-    separated: a.tone === "danger" ? true : undefined,
-    ...(a.items ? { children: a.items } : { onSelect: a.onSelect }),
-  })),
-  ] as D4MenuItem[]);
   const close = () => {
     const k = open;
     setOpen(null);
-    if (k) (k === "__more" ? moreRef.current : refs.current.get(k))?.focus();
+    if (k) refs.current.get(k)?.focus();
   };
   const word = count === 1 ? noun.one : noun.other;
 
@@ -145,7 +121,7 @@ export function D4SelectionBar({
         {count} {word}
       </span>
       <div className="d4-selbar-acts">
-        {visible.map((a) => {
+        {sorted.map((a) => {
           const Icon = a.icon;
           const hasPop = Boolean(a.items || a.panel);
           return (
@@ -161,7 +137,6 @@ export function D4SelectionBar({
                 disabled={a.disabled}
                 aria-haspopup={hasPop ? (a.panel ? "dialog" : "menu") : undefined}
                 aria-expanded={hasPop ? open === a.key : undefined}
-                aria-label={phone ? a.label : undefined}
                 onClick={() => (hasPop ? setOpen(open === a.key ? null : a.key) : a.onSelect?.())}
               >
                 {Icon ? <Icon aria-hidden /> : a.iconNode}
@@ -196,37 +171,8 @@ export function D4SelectionBar({
             </React.Fragment>
           );
         })}
-        {overflowItems.length > 0 ? (
-          <>
-            <button
-              ref={moreRef}
-              type="button"
-              className="d4-btn d4-selbar-btn"
-              data-variant="icon"
-              aria-haspopup="menu"
-              aria-expanded={open === "__more"}
-              aria-label="Mais ações"
-              onClick={() => setOpen(open === "__more" ? null : "__more")}
-            >
-              <IconDots aria-hidden />
-            </button>
-            {open === "__more" ? (
-              <D4MenuPopup
-                anchor={moreRef}
-                side="top"
-                align="end"
-                label="Mais ações"
-                items={overflowItems}
-                onClose={(refocus) => {
-                  setOpen(null);
-                  if (refocus) moreRef.current?.focus();
-                }}
-              />
-            ) : null}
-          </>
-        ) : null}
       </div>
-      {onSelectAll && !allSelected && !phone ? (
+      {onSelectAll && !allSelected ? (
         <button type="button" className="d4-btn d4-selbar-all" onClick={onSelectAll}>
           <span>{selectAllLabel}</span>
         </button>
