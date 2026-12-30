@@ -20,6 +20,7 @@ import {
   IconReceipt,
   IconRefresh,
   IconShieldCheck,
+  IconTable,
   IconTrophy,
 } from "@tabler/icons-react";
 
@@ -167,7 +168,30 @@ function PendingBlock({ children }: { children: React.ReactNode }) {
 /* ───────── Vendas ───────── */
 
 const STAGE_VARS = ["--d-stage-1", "--d-stage-2", "--d-stage-3", "--d-stage-4", "--status-success"];
-const MONTHS = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const MONTHS_LONG = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+
+/**
+ * Mês que ainda não fechou dentro do período pedido: o do último dia com dado (`to`, ou hoje se `to` já passou de hoje),
+ * quando esse dia não é o fim do mês ou é o próprio dia de hoje. `null` = todos os meses estão fechados.
+ */
+export function partialMonth(to: string | undefined, today = new Date()): { year: number; month: number; day: number } | null {
+  if (!to) return null;
+  const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const end = to < iso ? to : iso;
+  const [year, month, day] = end.split("-").map(Number) as [number, number, number];
+  if (end !== iso && day === new Date(year, month, 0).getDate()) return null;
+  return { year, month: month - 1, day };
+}
+
+function TableSummary() {
+  return (
+    <summary>
+      <IconTable aria-hidden />
+      Ver dados em tabela
+    </summary>
+  );
+}
 
 const VS = "vs. período anterior";
 
@@ -189,35 +213,56 @@ export function SalesKpis({ compare }: { compare: ReportQuery<SalesCompare> }) {
 }
 
 export function SalesBlocks({ sales }: { sales: ReportsSalesData }) {
+  const partial = partialMonth(sales.revenueTo);
+  const year = sales.revenueTo?.slice(0, 4);
   return (
     <div className="d4-rp-bento">
       <Card cls="c6" icon={IconFilter} id="d4-rp-funnel-t" title="Funil de conversão" meta={sales.funnelName ? `Funil ${sales.funnelName}` : undefined}>
         <Chart q={sales.funnel} empty={(d) => d.length === 0}>
-          {(rows) => <FunnelRowsD4 rows={rows} />}
+          {(rows) => <FunnelRowsD4 rows={rows} legend />}
         </Chart>
       </Card>
 
-      <Card cls="c6" icon={IconChartBar} id="d4-rp-rev-t" title="Receita por mês" meta="Ano do período · em milhares de R$">
+      <Card cls="c6" icon={IconChartBar} id="d4-rp-rev-t" title="Receita por mês" meta={`${year ?? "Ano do período"} · em milhares de R$`}>
         <Chart q={sales.revenue} empty={(d) => d.length === 0}>
           {(rows) => {
             const months = rows.map((r) => {
               const dt = new Date(r.date);
-              return { label: MONTHS[dt.getUTCMonth()] ?? r.date, v: Math.round((r.revenue / 1000) * 10) / 10 };
+              return {
+                label: MONTHS[dt.getUTCMonth()] ?? r.date,
+                v: Math.round((r.revenue / 1000) * 10) / 10,
+                partial: !!partial && dt.getUTCFullYear() === partial.year && dt.getUTCMonth() === partial.month,
+              };
             });
             const max = Math.max(...months.map((m) => m.v), 1) * 1.06;
             return (
               <>
                 <ol className="d4-rp-mbars" aria-label="Receita ganha por mês">
                   {months.map((m, i) => (
-                    <li key={m.label + i}>
+                    <li key={m.label + i} data-partial={m.partial ? "" : undefined}>
                       <span className="d4-rp-mbar-v d4-num">{m.v.toLocaleString("pt-BR")}</span>
                       <span className="d4-rp-mbar-col" style={{ "--v": `${(m.v / max) * 100}%` } as React.CSSProperties} />
-                      <span className="d4-rp-mbar-l">{m.label}</span>
+                      <span className="d4-rp-mbar-l">
+                        {m.label}
+                        {m.partial ? <span className="d4-sr"> (parcial)</span> : null}
+                      </span>
                     </li>
                   ))}
                 </ol>
+                <ul className="d4-rp-legend">
+                  {months.some((m) => !m.partial) ? (
+                    <li>
+                      <span className="d4-rp-mk" aria-hidden /> Mês fechado
+                    </li>
+                  ) : null}
+                  {partial && months.some((m) => m.partial) ? (
+                    <li>
+                      <span className="d4-rp-mk" data-partial="" aria-hidden /> {MONTHS_LONG[partial.month]} parcial, até o dia {partial.day}
+                    </li>
+                  ) : null}
+                </ul>
                 <details className="d4-rp-data">
-                  <summary>Ver dados em tabela</summary>
+                  <TableSummary />
                   <div className="d4-stbl-wrap">
                     <table className="d4-stbl d4-rp-tbl">
                       <thead>
@@ -229,7 +274,10 @@ export function SalesBlocks({ sales }: { sales: ReportsSalesData }) {
                       <tbody>
                         {months.map((m, i) => (
                           <tr key={m.label + i}>
-                            <td data-label="Mês">{m.label}</td>
+                            <td data-label="Mês">
+                              {m.label}
+                              {m.partial ? " (parcial)" : ""}
+                            </td>
                             <td data-label="Receita (R$ mil)" data-d4-align="right" className="d4-num">{m.v.toLocaleString("pt-BR")}</td>
                           </tr>
                         ))}
@@ -273,7 +321,7 @@ export function SalesBlocks({ sales }: { sales: ReportsSalesData }) {
                   ))}
                 </ol>
                 <details className="d4-rp-data">
-                  <summary>Ver dados em tabela</summary>
+                  <TableSummary />
                   <div className="d4-stbl-wrap">
                     <table className="d4-stbl d4-rp-tbl">
                       <thead>
@@ -307,7 +355,7 @@ export function SalesBlocks({ sales }: { sales: ReportsSalesData }) {
 }
 
 /** Funil em barras (protótipo de Relatórios) + "Ver dados em tabela". Serve a Relatórios e a Analytics. */
-export function FunnelRowsD4({ rows }: { rows: FunnelRow[] }) {
+export function FunnelRowsD4({ rows, legend = false }: { rows: FunnelRow[]; legend?: boolean }) {
   const sorted = [...rows].sort((a, b) => a.stagePosition - b.stagePosition);
   const top = Math.max(sorted[0]?.dealCount ?? 0, 1);
   return (
@@ -336,8 +384,17 @@ export function FunnelRowsD4({ rows }: { rows: FunnelRow[] }) {
           </li>
         ))}
       </ol>
+      {legend ? (
+        <ul className="d4-rp-legend" aria-hidden>
+          {sorted.map((r, i) => (
+            <li key={r.stageName + i}>
+              <span className="d4-rp-mk" style={{ background: `var(${STAGE_VARS[Math.min(i, STAGE_VARS.length - 1)]})` }} /> {r.stageName}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <details className="d4-rp-data">
-        <summary>Ver dados em tabela</summary>
+        <TableSummary />
         <div className="d4-stbl-wrap">
           <table className="d4-stbl d4-rp-tbl">
             <thead>
@@ -428,7 +485,7 @@ export function ServiceBlocks({ service }: { service: ReportsServiceData }) {
                   ))}
                 </ul>
                 <details className="d4-rp-data">
-                  <summary>Ver dados em tabela</summary>
+                  <TableSummary />
                   <div className="d4-stbl-wrap">
                     <table className="d4-stbl d4-rp-tbl">
                       <thead>
@@ -488,7 +545,7 @@ export function ServiceBlocks({ service }: { service: ReportsServiceData }) {
                   ))}
                 </ol>
                 <details className="d4-rp-data">
-                  <summary>Ver dados em tabela</summary>
+                  <TableSummary />
                   <div className="d4-stbl-wrap">
                     <table className="d4-stbl d4-rp-tbl">
                       <thead>

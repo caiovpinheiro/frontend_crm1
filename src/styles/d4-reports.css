@@ -170,11 +170,13 @@
 .ui-d4 .d4-rp-data > summary {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   min-height: 28px;
   color: var(--primary-text, var(--primary));
   font: var(--d-type-label);
   cursor: pointer;
 }
+.ui-d4 .d4-rp-data > summary > svg { flex: none; width: 16px; height: 16px; }
 .ui-d4 .d4-rp-data > summary:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: var(--focus-ring-offset); border-radius: 6px; }
 .ui-d4 .d4-rp-tbl td { height: auto; padding: 10px 16px; }
 .ui-d4 .d4-rp-total > td { border-top: 1px solid var(--d-divider); background: var(--d-field); font-weight: 600; }
@@ -247,6 +249,9 @@
 .ui-d4 .d4-rp-mbar-v { font-weight: 600; color: var(--foreground); }
 .ui-d4 .d4-rp-mbar-col { width: 100%; max-width: 44px; height: calc(var(--v) * 0.78); border-radius: 8px; background: var(--d-chart-1); }
 .ui-d4 .d4-rp-mbar-l { color: var(--d-chart-axis); }
+.ui-d4 .d4-rp-mbars > [data-partial] > .d4-rp-mbar-col { background: var(--d-chart-fill); outline: 2px dashed var(--d-chart-1); outline-offset: -2px; }
+.ui-d4 .d4-rp-mk { flex: none; width: 12px; height: 12px; border-radius: 4px; background: var(--d-chart-1); }
+.ui-d4 .d4-rp-mk[data-partial] { background: var(--d-chart-fill); outline: 2px dashed var(--d-chart-1); outline-offset: -2px; }
 
 /* Ranking (protótipo .rank) */
 .ui-d4 .d4-rp-rank { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }

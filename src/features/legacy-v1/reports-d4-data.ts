@@ -48,6 +48,8 @@ export type ReportsSalesData = {
   funnel: ReportQuery<FunnelRow[]>;
   funnelName: string | null;
   revenue: ReportQuery<RevenueRow[]>;
+  /** Último dia pedido em `revenue` ("AAAA-MM-DD"). */
+  revenueTo?: string;
   team: ReportQuery<TeamRow[]>;
 };
 export type ReportsServiceData = { inbox: ReportQuery<InboxMetrics> };
@@ -140,7 +142,7 @@ export function useReportsSalesData(from: string, to: string, enabled: boolean):
     f.data = [];
   } else if (pipelines.isLoading) f.loading = true;
   if (pipelines.isError) f.error = true;
-  return { compare: wrap(compare), funnel: f, funnelName: pipeline?.name ?? null, revenue: wrap(revenue), team: wrap(team) };
+  return { compare: wrap(compare), funnel: f, funnelName: pipeline?.name ?? null, revenue: wrap(revenue), revenueTo: to, team: wrap(team) };
 }
 
 export function useReportsServiceData(from: string, to: string, enabled: boolean): ReportsServiceData {
