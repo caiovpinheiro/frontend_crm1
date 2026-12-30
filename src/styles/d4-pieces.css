@@ -2843,6 +2843,7 @@
 .ui-d4 .d4-me-menu { display: grid; padding: 6px; }
 .ui-d4 .d4-me-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 6px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--foreground); text-align: left; cursor: pointer; }
 .ui-d4 .d4-me-item[data-size="short"] { min-height: 44px; }
+.ui-d4 .d4-me-org > .d4-me-org-k { font: 600 0.6875rem/1rem var(--font-sans); letter-spacing: 0.02em; text-transform: uppercase; }
 .ui-d4 .d4-me-item:hover { background: var(--d-chrome-hover); }
 .ui-d4 .d4-me-item:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring-color); outline-offset: -2px; }
 .ui-d4 .d4-me-item > svg { flex: none; width: 20px; height: 20px; color: var(--muted-foreground); }

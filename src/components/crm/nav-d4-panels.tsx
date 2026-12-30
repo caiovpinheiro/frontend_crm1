@@ -362,6 +362,8 @@ export function NavAccountBody({
   return (
     <>
       <div className="d4-me-org">
+        {/* só para quem pode trocar de conta, como no protótipo (d4-sw.js curLabel) */}
+        {canSwitchOrg ? <span className="d4-me-org-k">Conta atual</span> : null}
         <strong>{orgName || "Minha empresa"}</strong>
         <span>Plano e usuários: dado pendente</span>
       </div>
