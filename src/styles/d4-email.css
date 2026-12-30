@@ -123,7 +123,9 @@
 .ui-d4 .d4-em-form { display: grid; grid-template-columns: 60px minmax(0, 1fr); align-items: center; gap: 10px 12px; }
 .ui-d4 .d4-em-lbl { color: var(--muted-foreground); font: 500 0.8125rem/1.125rem var(--font-sans); }
 .ui-d4 .d4-em-ctl { width: 100%; min-width: 0; }
-.ui-d4 .d4-em-tpl { width: calc(100% - 12px); }
+.ui-d4 .d4-em-tplrow, .ui-d4 .d4-em-later { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ui-d4 .d4-em-tplrow > .d4-em-ctl { flex: 1 1 auto; width: auto; }
+.ui-d4 .d4-em-ccs > .d4-badge, .ui-d4 .d4-em-tplrow > .d4-badge, .ui-d4 .d4-em-later > .d4-badge { flex: none; }
 .ui-d4 .d4-em-full { grid-column: 2; }
 .ui-d4 .d4-em-err { margin: 0; color: var(--destructive); font: var(--d-type-meta); }
 .ui-d4 .d4-em-torow { display: flex; align-items: center; gap: 4px; min-width: 0; }
@@ -222,6 +224,7 @@
   .ui-d4 .d4-em-wide { display: none; }
   .ui-d4 .d4-em-foot { flex-direction: column-reverse; align-items: stretch; }
   .ui-d4 .d4-em-foot > .d4-btn { justify-content: center; width: 100%; height: 48px; }
+  .ui-d4 .d4-em-later > .d4-btn { flex: 1 1 auto; order: -1; justify-content: center; height: 48px; }
   .ui-d4 .d4-em-foot-sp { display: none; }
   .ui-d4 .d4-em-lbstage { grid-template-columns: minmax(0, 1fr); padding-bottom: 80px; }
   .ui-d4 .d4-em-nav { display: none; }
