@@ -778,7 +778,7 @@ function TimelineCard({ contactId }: { contactId: string }) {
           placeholder="Escreva uma nota…"
           autoComplete="off"
         />
-        <button type="submit" className="d4-btn" disabled={!note.trim() || addNote.isPending}>
+        <button type="submit" className="d4-btn d4-btn-field" disabled={!note.trim() || addNote.isPending}>
           <IconNote aria-hidden="true" />
           <span>{addNote.isPending ? "Salvando…" : "Adicionar nota"}</span>
         </button>
