@@ -63,6 +63,7 @@ import {
   type DemandStage,
 } from "@/features/demands/types";
 
+export const DEMAND_ARCHIVE_PENDING = "Dado pendente: o CRM ainda não arquiva demandas.";
 export const DEMAND_PENDING = "Dado pendente: o servidor ainda não devolve esta informação.";
 
 export const KIND_META: Record<DemandItemKind, { tone: D4Tone; icon: TablerIcon }> = {
@@ -546,7 +547,7 @@ function Board(props: BoardProps) {
             : { label: "Assumir como responsável", icon: IconUserPlus, onSelect: () => props.onAssign(item, props.meId) },
         ]
       : []),
-    { label: "Arquivar", description: "Dado pendente no servidor", icon: IconArchive, disabled: true, separated: true },
+    { label: "Arquivar", pending: DEMAND_ARCHIVE_PENDING, icon: IconArchive, disabled: true, separated: true },
     ...(can.edit ? [{ label: "Excluir…", icon: IconTrash, tone: "danger" as const, onSelect: () => props.onDelete(item) }] : []),
   ];
 
