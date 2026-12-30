@@ -370,6 +370,11 @@
     + var(--d4-kc-on-val, 1) * (var(--d4-kc-val) + var(--d4-kc-gap)) + var(--d4-kc-on-next, 1) * (var(--d4-kc-next) + var(--d4-kc-gap))
     + var(--d4-kc-on-tags, 1) * (var(--d4-kc-tags) + var(--d4-kc-gap)) + var(--d4-kc-on-foot, 1) * (var(--d4-kc-foot) + var(--d4-kc-gap)));
 }
+/* Cartão fora da tela: o navegador não calcula estilo, posição nem pintura do que está dentro dele (com centenas
+   de cartões, era isso que travava a busca e o arrastar). Continua na página para Tab, leitor de tela e busca do
+   navegador. A altura não muda porque o min-height acima já é a altura do cartão; o que tem "Campos do card"
+   (.d4-kc-flds) passa desse mínimo e por isso fica de fora: sem altura certa, a rolagem pularia. */
+.ui-d4 .d4-board .d4-deal:not(:has(> .d4-kc-flds)) { content-visibility: auto; }
 .ui-d4 .d4-deal > * { flex: none; min-width: 0; }
 .ui-d4 .d4-deal > .d4-deal-top { height: var(--d4-kc-top); padding: 0; gap: 10px; align-items: center; }
 .ui-d4 .d4-deal .d4-deal-id { gap: 0; }
