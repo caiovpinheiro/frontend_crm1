@@ -105,10 +105,11 @@ vi.mock("./historico-leads", () => ({ HistoricoLeads: () => <div>histórico por 
 vi.mock("./tab-equipe-leads", () => ({ TabEquipeLeads: () => <div>visão por leads</div> }));
 vi.mock("../client-page", () => ({ default: () => <div>tela clássica</div> }));
 vi.mock("@/features/distribution/edit-responsible-dialog", () => ({
-  EditResponsibleDialog: (p: { responsible: { name: string }; canEditCoverage?: boolean; onGoTeam?: (v: "smart" | "leads") => void }) => (
+  EditResponsibleDialog: (p: { responsible: { name: string }; canEditCoverage?: boolean; onGo?: (v: "smart" | "leads" | "cobertura") => void }) => (
     <div role="dialog" data-cov={String(p.canEditCoverage)}>
       editar {p.responsible.name}
-      <button onClick={() => p.onGoTeam?.("leads")}>atalho cotas</button>
+      <button onClick={() => p.onGo?.("leads")}>atalho cotas</button>
+      <button onClick={() => p.onGo?.("cobertura")}>atalho fim de semana</button>
     </div>
   ),
 }));
@@ -437,6 +438,13 @@ describe("Distribuição D4 — atalho de Editar pessoa", () => {
     expect(screen.getByText("visão por leads")).toBeTruthy();
     expect(m.updateResp).not.toHaveBeenCalled();
     expect(m.updateSettings).not.toHaveBeenCalled();
+  });
+  it("fim de semana leva à Cobertura", () => {
+    render(<DistributionEntry />);
+    fireEvent.click(screen.getAllByRole("button", { name: /^Editar / })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "atalho fim de semana" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(m.replace.mock.calls.at(-1)![0]).toContain("tab=cobertura");
   });
 });
 

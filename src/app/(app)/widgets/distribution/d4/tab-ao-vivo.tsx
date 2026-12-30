@@ -461,11 +461,12 @@ function LoadCard({ ctx, now, deptFilter }: { ctx: DistTabContext; now: number; 
           responsible={editing}
           onClose={() => setEditing(null)}
           canEditCoverage={ctx.canOpen}
-          onGoTeam={
+          onGo={
             ctx.canOpen
-              ? (view) => {
+              ? (to) => {
                   setEditing(null);
-                  ctx.setViewMode(view);
+                  if (to === "cobertura") return ctx.goTab("cobertura");
+                  ctx.setViewMode(to);
                   ctx.goTab("equipe");
                 }
               : undefined

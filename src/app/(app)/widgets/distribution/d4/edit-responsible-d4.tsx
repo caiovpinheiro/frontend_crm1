@@ -31,6 +31,9 @@ const EXTRA_DAYS = [
 ];
 const noop = () => undefined;
 
+/** Atalhos da janela: Equipe em Inteligente, Equipe em Por Leads, ou Cobertura. */
+export type EditShortcut = "smart" | "leads" | "cobertura";
+
 export interface EditResponsibleD4Props {
   r: DistributionResponsibleDto;
   participates: boolean;
@@ -71,7 +74,7 @@ export interface EditResponsibleD4Props {
   visible: boolean | undefined;
   setVisible: (v: boolean) => void;
   canEditCoverage: boolean;
-  onGoTeam?: (view: "smart" | "leads") => void;
+  onGo?: (to: EditShortcut) => void;
 }
 
 function Opt({ title, hint, children }: { title: string; hint?: string; children: (labelId: string) => ReactNode }) {
@@ -102,15 +105,15 @@ export function EditResponsibleD4(p: EditResponsibleD4Props) {
   const { r } = p;
   const now = useNow(30_000);
   const seen = agoLabel(r.lastSeenAt, now);
-  const { weekdays, visible, onGoTeam } = p;
+  const { weekdays, visible, onGo } = p;
   const saved = r.schedule?.weekdays;
   const daysEditable = p.canEditCoverage && Array.isArray(saved);
   const days = [...DAYS, ...EXTRA_DAYS.filter((d) => saved?.includes(d.value))];
   const toggleDay = (day: number) =>
     p.setWeekdays(weekdays.includes(day) ? weekdays.filter((d) => d !== day) : [...weekdays, day].sort((a, b) => a - b));
   const goTeam = (view: "smart" | "leads", what: string) =>
-    onGoTeam ? (
-      <button type="button" className="d4-link" aria-label={`Alterar em Equipe: ${what}`} onClick={() => onGoTeam(view)}>
+    onGo ? (
+      <button type="button" className="d4-link" aria-label={`Alterar em Equipe: ${what}`} onClick={() => onGo(view)}>
         Alterar em Equipe
       </button>
     ) : undefined;
@@ -221,6 +224,16 @@ export function EditResponsibleD4(p: EditResponsibleD4Props) {
         ) : daysEditable && weekdays.length === 1 ? (
           <p className="d4-meta">Deixe pelo menos um dia marcado.</p>
         ) : null}
+        <p className="d4-meta">
+          Fim de semana: altere em{" "}
+          {onGo ? (
+            <button type="button" className="d4-link" onClick={() => onGo("cobertura")}>
+              Cobertura › Editar expediente
+            </button>
+          ) : (
+            "Cobertura › Editar expediente"
+          )}
+        </p>
         <ul className="d4-dist-fopts">
           <Opt title="Trabalha no sábado" hint="No sábado vale o horário próprio, sem almoço.">
             {(id) => <DistSwitch checked={p.saturdayEnabled} labelledBy={id} onToggle={() => p.setSaturdayEnabled(!p.saturdayEnabled)} />}

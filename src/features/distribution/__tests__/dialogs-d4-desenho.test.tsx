@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 /** Editar e Redistribuir na D4: desenho do protótipo, e o MESMO envio da interface clássica. */
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { DistributionResponsibleDto } from "../types";
@@ -189,13 +189,63 @@ describe("Editar pessoa: dias e lista de cobertura", () => {
     expect(sent().schedule.weekdays).toEqual([0]);
   });
 
-  it("os atalhos levam à visão certa da Equipe e não gravam", () => {
-    const onGoTeam = vi.fn();
-    open({}, { onGoTeam });
+  it("sem mudança, os atalhos vão direto e não gravam", () => {
+    const onGo = vi.fn();
+    open({}, { onGo });
     fireEvent.click(screen.getByRole("button", { name: "Alterar em Equipe: presença" }));
     fireEvent.click(screen.getByRole("button", { name: "Alterar em Equipe: cotas por leads" }));
-    expect(onGoTeam.mock.calls).toEqual([["smart"], ["leads"]]);
+    fireEvent.click(screen.getByRole("button", { name: "Cobertura › Editar expediente" }));
+    expect(onGo.mock.calls).toEqual([["smart"], ["leads"], ["cobertura"]]);
+    expect(screen.queryByText("Descartar alterações?")).toBeNull();
     expect(h.update).not.toHaveBeenCalled();
+  });
+
+  it("com mudança não salva, o atalho pergunta; continuar mantém a janela e o que foi mexido", async () => {
+    const onGo = vi.fn();
+    const onClose = vi.fn();
+    open({}, { onGo, onClose });
+    fireEvent.click(day("Sex"));
+    fireEvent.click(screen.getByRole("button", { name: "Cobertura › Editar expediente" }));
+    expect(await screen.findByText("Descartar alterações?")).toBeTruthy();
+    expect(onGo).not.toHaveBeenCalled();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Continuar editando", hidden: true }));
+    await waitFor(() => expect(screen.queryByText("Descartar alterações?")).toBeNull());
+    expect(onGo).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(day("Sex").checked).toBe(true);
+    // Voltar ao valor de antes deixa de ser mudança.
+    fireEvent.click(day("Sex"));
+    fireEvent.click(screen.getByRole("button", { name: "Alterar em Equipe: presença" }));
+    expect(onGo.mock.calls).toEqual([["smart"]]);
+  });
+
+  it("com mudança não salva, descartar segue o atalho sem gravar nem passar pelo fechar", async () => {
+    const onGo = vi.fn();
+    const onClose = vi.fn();
+    open({}, { onGo, onClose });
+    fireEvent.click(coverage()!);
+    fireEvent.click(screen.getByRole("button", { name: "Alterar em Equipe: cotas por leads" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Descartar", hidden: true }));
+    await waitFor(() => expect(onGo.mock.calls).toEqual([["leads"]]));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(h.update).not.toHaveBeenCalled();
+  });
+
+  it("Cancelar não pergunta, mesmo com mudança (como na produção)", () => {
+    const onClose = vi.fn();
+    open({}, { onClose });
+    fireEvent.click(day("Sex"));
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("Descartar alterações?")).toBeNull();
+  });
+
+  it("sem o atalho, a linha do fim de semana é só texto", () => {
+    open();
+    expect(screen.getByText(/^Fim de semana: altere em/).textContent).toBe("Fim de semana: altere em Cobertura › Editar expediente");
+    expect(screen.queryByRole("button", { name: /Cobertura/ })).toBeNull();
   });
 });
 

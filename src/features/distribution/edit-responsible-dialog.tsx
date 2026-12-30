@@ -8,7 +8,8 @@ import { useModalA11y } from "@/features/distribution/use-modal-a11y";
 import { useSheetOpenMark } from "@/components/crm/d4/d4-sheet-open";
 import { useUiD4Active } from "@/hooks/use-ui-d4-active";
 import { cn } from "@/lib/utils";
-import { EditResponsibleD4 } from "@/app/(app)/widgets/distribution/d4/edit-responsible-d4";
+import { DialogDiscardPrompt } from "@/components/ui/dialog-discard";
+import { EditResponsibleD4, type EditShortcut } from "@/app/(app)/widgets/distribution/d4/edit-responsible-d4";
 import { firstName } from "@/app/(app)/widgets/distribution/d4/dist-parts";
 import { useUpdateResponsible } from "@/features/distribution/hooks";
 import { type DistributionResponsibleDto } from "@/features/distribution/types";
@@ -19,14 +20,14 @@ export function EditResponsibleDialog({
   responsible,
   onClose,
   canEditCoverage = false,
-  onGoTeam,
+  onGo,
 }: {
   responsible: DistributionResponsibleDto;
   onClose: () => void;
   /** Só D4: pode mudar dias e "aparece na cobertura" (quem abre a janela do Expediente na aba Cobertura). */
   canEditCoverage?: boolean;
-  /** Só D4: leva à aba Equipe, onde presença (Inteligente) e cotas (Por Leads) mudam. */
-  onGoTeam?: (view: "smart" | "leads") => void;
+  /** Só D4: atalhos para onde presença, cotas e fim de semana mudam. Com mudança não salva, pergunta antes. */
+  onGo?: (to: EditShortcut) => void;
 }) {
   const updateMut = useUpdateResponsible();
   const deptsQuery = useDepartments();
@@ -77,6 +78,34 @@ export function EditResponsibleDialog({
     ),
   );
 
+  // Retrato dos campos para saber se há mudança não salva (a ordem de marcar não conta).
+  const fields = JSON.stringify([
+    participates, paused, queueLimit, volume, type, startTime, endTime, lunchStart, lunchEnd, preLunchStop,
+    saturdayEnabled, satStart, satEnd, visible,
+    [...weekdays].sort(),
+    [...deptIds].sort(),
+    Object.entries(deptWeights).filter(([, v]) => v !== "").sort(([a], [b]) => a.localeCompare(b)),
+  ]);
+  const [initialFields] = useState(fields);
+  const [leaving, setLeaving] = useState<EditShortcut | null>(null);
+  // Esc com a pergunta aberta responde só a ela (o valor cai depois do evento que a fechou).
+  const asking = useRef(false);
+  const go = onGo
+    ? (to: EditShortcut) => {
+        if (fields === initialFields) return onGo(to);
+        asking.current = true;
+        setLeaving(to);
+      }
+    : undefined;
+  const answerLeave = (discard: boolean) => {
+    const to = leaving;
+    setLeaving(null);
+    window.setTimeout(() => {
+      asking.current = false;
+    }, 0);
+    if (discard && to) onGo?.(to);
+  };
+
   const toggleDept = (id: string) =>
     setDeptIds((cur) =>
       cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id],
@@ -84,7 +113,7 @@ export function EditResponsibleDialog({
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && !asking.current) onClose();
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -146,7 +175,7 @@ export function EditResponsibleDialog({
   };
 
   if (d4) {
-    return createPortal(
+    const panel = createPortal(
       // O papel de diálogo não vale em `form`: fica no fundo que envolve o painel.
       <div
         data-d4-part="dlg"
@@ -173,7 +202,7 @@ export function EditResponsibleDialog({
             {...{ participates, setParticipates, paused, setPaused, queueLimit, setQueueLimit, volume, setVolume, type, setType }}
             {...{ startTime, setStartTime, endTime, setEndTime, lunchStart, setLunchStart, lunchEnd, setLunchEnd, preLunchStop, setPreLunchStop }}
             {...{ saturdayEnabled, setSaturdayEnabled, satStart, setSatStart, satEnd, setSatEnd, deptIds, toggleDept, deptWeights }}
-            {...{ weekdays, setWeekdays, visible, setVisible, canEditCoverage, onGoTeam }}
+            {...{ weekdays, setWeekdays, visible, setVisible, canEditCoverage, onGo: go }}
             departments={deptsQuery.data}
             departmentsLoading={deptsQuery.isLoading}
             setDeptWeight={(id, v) => setDeptWeights((cur) => ({ ...cur, [id]: v }))}
@@ -190,6 +219,13 @@ export function EditResponsibleDialog({
         </form>
       </div>,
       document.body,
+    );
+    // Fora do painel: o clique na pergunta não pode chegar ao fundo dele, que fecha a janela.
+    return (
+      <>
+        {panel}
+        {leaving ? <DialogDiscardPrompt onAnswer={answerLeave} /> : null}
+      </>
     );
   }
 
