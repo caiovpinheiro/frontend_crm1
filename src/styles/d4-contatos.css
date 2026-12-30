@@ -135,7 +135,7 @@
 @media (hover: hover) {
   .ui-d4 .d4-ct-list > :first-child:hover > .d4-ct-check + *,
   .ui-d4 .d4-ct-list > :first-child:focus-within > .d4-ct-check + *,
-  .ui-d4 .d4-ct-sel > :first-child > .d4-ct-check + * { padding-left: 52px; }
+  .ui-d4 .d4-ct-list.d4-ct-sel > :first-child > .d4-ct-check + * { padding-left: 52px; }
 }
 .ui-d4 .d4-ct-list [data-d4-part="list-row"] { position: relative; gap: 0; min-height: 64px; padding: 8px 0; border-radius: 16px; }
 .ui-d4 .d4-ct-list [data-d4-part="list-row"] > * { padding: 0 var(--d4-ct-pad); min-width: 0; }
@@ -204,7 +204,6 @@
 @media (max-width: 380px) { .ui-d4 .d4-mct-co .d4-avatar { display: none; } }
 
 /* ═══ Cabeçalho no celular (protótipo): título + resumo, Importar/Novo contato lado a lado (48px), busca ═══ */
-@media (min-width: 761px) { .ui-d4 .d4-ph-sub > .d4-co-sub { margin: 4px 0 0; } }
 @media (max-width: 760px) {
   .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-id { flex: 1 1 100%; }
   .ui-d4 .d4-ph-main:has(.d4-seg-in) .d4-ph-sub { display: block; margin: 2px 0 0; }
@@ -229,13 +228,9 @@
 @media (max-width: 760px) { .ui-d4 .d4-ct-hmenu .d4-btn, .ui-d4 .d4-ct-menurow .d4-btn { width: 44px; height: 44px; } }
 /* fim */
 
-/* ═══ Empresas · linha própria de busca e visão (protótipo .toolbar: busca 380px à esquerda, Cartões/Lista à direita) ═══ */
+/* ═══ Empresas no celular · linha própria de busca e visão ═══ */
 .ui-d4 .d4-sh:has(> .d4-co-bar) > .d4-ph { padding-bottom: 0; }
 .ui-d4 .d4-co-bar { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 0 10px; }
-.ui-d4 .d4-co-bar > .d4-sfb { flex: 1 1 auto; min-width: 0; }
-.ui-d4 .d4-co-bar .d4-search { flex: 0 1 380px; width: 380px; min-width: 140px; height: 40px; }
-.ui-d4 .d4-co-bar .d4-fbtn { height: 40px; }
-.ui-d4 .d4-co-bar > .d4-seg { flex: none; margin-left: auto; }
 .ui-d4 .d4-co-chips { display: flex; flex: none; min-width: 0; }
 @media (max-width: 760px) {
   /* Protótipo: busca e Cartões/Lista (com nome) na mesma linha; situações e Filtros, que o protótipo não tem, na de baixo. */
