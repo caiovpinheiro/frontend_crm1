@@ -164,7 +164,9 @@
 .ui-d4 .d4-dist-card .d4-dist-chip:not([aria-pressed="true"]) { background: var(--d-field); box-shadow: none; }
 .ui-d4 .d4-dist-selall { display: inline-flex; align-items: center; gap: 8px; min-height: var(--control-h-sm); color: var(--foreground); font: var(--d-type-label); cursor: pointer; }
 .ui-d4 .d4-dist-cv .d4-scard-head { flex-wrap: wrap; }
-.ui-d4 .d4-dist-cv-leg { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 0 auto; padding: 0; list-style: none; color: var(--muted-foreground); font: var(--d-type-meta); }
+.ui-d4 .d4-dist-cv-intro { display: grid; gap: 12px; }
+.ui-d4 .d4-dist-cv-intro > p { margin: 0; }
+.ui-d4 .d4-dist-cv-leg { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; list-style: none; color: var(--muted-foreground); font: var(--d-type-meta); }
 .ui-d4 .d4-dist-cv-leg > li { display: inline-flex; align-items: center; gap: 8px; }
 .ui-d4 .d4-dist-cv-sw { width: 24px; height: 12px; border-radius: 4px; background: var(--d-field); }
 .ui-d4 .d4-dist-cv-sw[data-kind="gap"] { background: var(--status-danger-soft); box-shadow: inset 0 0 0 1px var(--status-danger-solid); }
