@@ -47,6 +47,7 @@ import { OrgSwitcherDialog } from "@/components/crm/org-switcher-dialog";
 import { navAlertForHref, useNavMessageAlerts } from "@/components/layout/nav-message-alerts";
 import { requestCreate, type CreateIntent } from "@/hooks/use-create-intent";
 import { useMyPermissions } from "@/hooks/use-my-permissions";
+import { D4PendingBadge } from "@/components/crm/d4/d4-pending-badge";
 import { useOrganization } from "@/hooks/use-organization";
 import { useUserRole } from "@/hooks/use-user-role";
 import { useSidebarPreferences } from "@/features/sidebar/hooks";
@@ -142,6 +143,9 @@ export function MobileShellD4() {
           </span>
           <span className="d4-mtop-name">
             {/* linha do plano escondida até o backend mandar (o cartão do avatar segue com "dado pendente") */}
+            <span className="d4-mtop-plan">
+              — <D4PendingBadge title="O plano da empresa ainda não chega nesta tela." />
+            </span>
             <strong>{companyName || "Bwipo"}</strong>
           </span>
         </Link>
