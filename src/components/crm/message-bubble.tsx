@@ -106,6 +106,8 @@ export const MessageBubble = memo(function MessageBubble({
     message.messageType !== "whatsapp_call_recording"
   const [actionsMenuOpen, setActionsMenuOpen] = useState(false)
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  /** O toque em curso foi o que abriu o menu (toque longo). */
+  const longPressOpened = useRef(false)
   const clearLongPress = useCallback(() => {
     if (longPressTimer.current) {
       clearTimeout(longPressTimer.current)
@@ -117,6 +119,7 @@ export const MessageBubble = memo(function MessageBubble({
     if (!hasActionsMenu) return
     clearLongPress()
     longPressTimer.current = setTimeout(() => {
+      longPressOpened.current = true
       setActionsMenuOpen(true)
     }, MENU_LONG_PRESS_MS)
   }, [hasActionsMenu, clearLongPress])
@@ -195,10 +198,16 @@ export const MessageBubble = memo(function MessageBubble({
           e.preventDefault()
           setActionsMenuOpen(true)
         },
-        onTouchStart: startLongPress,
+        onTouchStart: (e: TouchEvent<HTMLDivElement>) => {
+          longPressOpened.current = false
+          // O menu está num portal, mas os eventos dele sobem até aqui pelo React.
+          if (e.currentTarget.contains(e.target as Node)) startLongPress()
+        },
         onTouchEnd: (e: TouchEvent<HTMLDivElement>) => {
-          // Toque longo já abriu: não dispara o click sintético do browser.
-          if (actionsMenuOpen) e.preventDefault()
+          // Só o toque longo que abriu o menu perde o click do browser; os
+          // toques seguintes (itens do menu, reações) precisam dele.
+          if (longPressOpened.current) e.preventDefault()
+          longPressOpened.current = false
           clearLongPress()
         },
         onTouchMove: clearLongPress,
