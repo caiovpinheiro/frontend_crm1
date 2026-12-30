@@ -81,11 +81,10 @@ export async function getDeal(dealId: string): Promise<BoardDealDto & {
   const res = await fetch(apiUrl(`/api/deals/${dealId}`));
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    // Com o status: a tela separa "não encontrado" (404) de falha de conexão.
-    throw new ApiError(
-      typeof data?.message === "string" ? data.message : "Erro ao carregar deal",
-      res.status,
-    );
+    const message = typeof data?.message === "string" ? data.message : "Erro ao carregar deal";
+    // Só o 404 leva o status: a tela separa "não encontrado" de falha de conexão. Os outros erros seguem
+    // sem status, como antes, para a nova tentativa das consultas não mudar.
+    throw res.status === 404 ? new ApiError(message, 404) : new Error(message);
   }
   return data;
 }
